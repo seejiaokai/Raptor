@@ -103,7 +103,7 @@ import { wireRowSelect } from './select'
 import { wirePinch } from '../../ui/pinchzoom'
 import { flushSync } from 'react-dom'
 import { LW_ZOOM_MAX, lwMonthFitZoom, roundZoom } from './lwzoom'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
 import { changedBoxes } from './sheetcount'
 import { useVersion } from './useStore'
 import { CalIcon, GearIcon } from '../../ui/icons'
@@ -518,7 +518,7 @@ export function OilTracker({ person, onClose, onGranted }: {
         <div className="bidsheet-hd">
           <span className="who">OIL TRACKER</span>
           <span className="dt">settings · squadron-wide</span>
-          <button className="x" data-testid="oil-close" onClick={onClose} aria-label="Close">✕</button>
+          <SheetX testid="oil-close" label="Close" />
         </div>
         {/* a failed save's warning, under this full-screen sheet's own head: the sheet lies over Raptor's top bar, whose
             own warning cannot be seen from here ([SAVE-NOTE-COVERS], D587 — Astra's read, F1; ui/SaveStatus.tsx) */}
@@ -831,7 +831,7 @@ export function OilTracker({ person, onClose, onGranted }: {
       <div className="bidsheet-hd">
         <span className="who">OIL TRACKER</span>
         <span className="dt">{admin ? 'one row per person · the oldest credit is used first' : 'one row per person'}</span>
-        <button className="x" data-testid="oil-close" onClick={onClose} aria-label="Close">✕</button>
+        <SheetX testid="oil-close" label="Close" />
       </div>
       {/* a failed save's warning, under this full-screen sheet's own head: the sheet lies over Raptor's top bar, whose
           own warning cannot be seen from here ([SAVE-NOTE-COVERS], D587 — Astra's read, F1; ui/SaveStatus.tsx) */}

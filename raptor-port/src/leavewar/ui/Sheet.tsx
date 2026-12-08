@@ -12,8 +12,8 @@
 // the grid, and the manning counts behind an open sheet are exactly what
 // somebody is reading while they decide.
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createPortal, flushSync } from 'react-dom'
 import './bidpicker.css'
 import { setWarWindowsProbe, warWindowGone, subscribeBands, warBand } from '../../state/typing-hold'
 import { setWarSheetsProbe, type FormCount } from '../../state/guard'
@@ -24,6 +24,7 @@ import { holdPageScroll } from '../../ui/floatwin'
 import { screenBox } from '../../ui/kbscroll'
 import { topSheet } from '../../ui/sheetfocus'
 import { usePhone } from './phone'
+import { askSheet, blurIn, gridDay, sheetCountAsks, tappedControl } from './sheetask'
 
 /* THE PAGE STAYS FULLY SCROLLABLE UNDER A SHEET (owner, 28 Aug 26 — "enable
    me to still scroll up and down when this window is opened … on the desktop
@@ -94,10 +95,13 @@ function useMoveBand(panelRef: { current: HTMLDivElement | null }, onClose: () =
      picked 149 — close this to go on." and the window under it is read only, every control greyed — its title strip with
      the ✕ and the band's Close still working (ui/heldro.ts); picking 142 again gives the window back as it was */
   const ro = !!band?.ro
+  /* …AND "DISCARD WHAT YOU TYPED?", DRAWN INSIDE IT, STAYS LIVE (G1-6a — the second check's F8; his D3442 reading 17: "the
+     window's own ✕ asks"): the card for the ✕ is a part drawn later inside the window, and the lock catches those — dead, its
+     ✕ could never close the window. Live, as the Input window keeps its own card (ui/InputWindow.tsx) */
   useLayoutEffect(() => {
     const panel = panelRef.current
     if (!ro || !slot || !panel) return
-    return holdReadOnly(panel, '.bidsheet-hd, .moveband-slot')
+    return holdReadOnly(panel, '.bidsheet-hd, .moveband-slot, .askcard')
   }, [panelRef, ro, slot])
   if (!band || !slot) return null
   return createPortal(<MoveBandView band={band} onClose={onClose} testid="move-band" closeClass="pchip" />, slot)
@@ -155,7 +159,7 @@ export const KEYBOARD_MIN = 120
    produces them; `click` is the one the shield also acts on. */
 const SHIELDED = ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'touchcancel', 'mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu'] as const
 
-function useGridPan(movedRef: { current: boolean }, closeRef: { current: () => void }) {
+function useGridPan(movedRef: { current: boolean }, tapRef: { current: (t: EventTarget | null) => void }) {
   const scrimRef = useRef<HTMLDivElement>(null)
   // A layout effect: the scrim must be out of the finger's way, and the
   // shield in place, before a finger can land on the freshly-opened sheet.
@@ -192,7 +196,10 @@ function useGridPan(movedRef: { current: boolean }, closeRef: { current: () => v
       /* …nor a sheet's own part drawn on the page outside its panel (`.sheet-part`): the Events list's note with Undo after a
          delete stands at the foot of the screen, and shielded, its Undo was eaten and the list CLOSED (the Events walk's F1,
          29 Oct 26) */
-      if (el?.closest('.bidsheet, .dcal-layer, .sheet-part')) return
+      /* …nor "Discard what you typed?" (G1-6a — the second check's F10): asked at a tap outside, it hangs from the control
+         tapped — the squadron button (round three's 121 picture 2), a grid day — outside every sheet; shielded, a tap on
+         Keep editing was eaten and, on its click, closed the sheet it was asked for */
+      if (el?.closest('.bidsheet, .dcal-layer, .sheet-part, .askcard')) return
       /* …nor a pop-up of the app's own (`.airpop` on <body> — the document viewer a document chip opens, ui/DocViewer.tsx;
          the OIL question and its kin): every one is drawn ABOVE every sheet — a raised sheet included (bidpicker.css lifts
          them over it while it is up) — so a tap there is a tap on it, as the mouse's scrim, lying under it, already makes it.
@@ -201,7 +208,8 @@ function useGridPan(movedRef: { current: boolean }, closeRef: { current: () => v
       if (el?.closest('.airpop')) return
       e.stopPropagation()
       if (e.type === 'mousedown') e.preventDefault()
-      if (e.type === 'click') closeRef.current()
+      /* the tap closes the sheet — by its way out that asks first (G1-6a: the tap handed on, for the control it landed on) */
+      if (e.type === 'click') tapRef.current(t)
     }
     if (coarse) for (const type of SHIELDED) document.addEventListener(type, shield, true)
 
@@ -269,7 +277,7 @@ function useGridPan(movedRef: { current: boolean }, closeRef: { current: () => v
       scrim.removeEventListener('pointercancel', upOrCancel)
       scrim.removeEventListener('wheel', wheel)
     }
-  }, [movedRef, closeRef])
+  }, [movedRef, tapRef])
   return scrimRef
 }
 
@@ -437,6 +445,37 @@ function useKeyboardInset(panelRef: { current: HTMLDivElement | null }) {
   }, [panelRef])
 }
 
+/* "DISCARD WHAT YOU TYPED?" AT THE WINDOW'S OWN WAYS OUT (G1-6a — his D3413 140 A, 7 Dec 26: "✕ and Escape ask on every window
+   as a tap outside does (D3364's 121), Cancel never"; D3364 121 A: a tap outside a sheet that closes on it asks too, two or
+   more boxes lost; the G1-6 brief's Revision 3 and its two Fable checks). Asked at the way out — the head ✕, a tap outside
+   (the scrim's click on a desktop, the shield's on a touch screen) and Escape — never inside the window's close, which is
+   also its Save's, its Cancel's and the doors' own closer (MARK, above; the first check's F3). The window's own count
+   decides (`count`, two boxes or a file picked — sheetask.ts sheetCountAsks); fewer, it closes at once as before.
+   - THE ✕ is every window's own guarded close, handed down to its head (SheetX, below — every head ✕ of the Leave War uses
+     it, counted or not, for the box left first: the check's question 5 and F6; a roll-call test holds the list).
+   - WHERE THE CARD HANGS: from the ✕ pressed; at Escape from the window's own ✕ (D1626's reading of a key, told to him on
+     card 154 part 1); at a tap outside from what the tap landed on where that is a control (round three's 121 picture 2,
+     the squadron button; a grid day — sheetask.ts tappedControl), else from the ✕ (121 picture 4, a desktop's click
+     beside the window). A control inside one of the scheduler's movable windows lies under a sheet drawn over it (the
+     raised sheet's layers, bidpicker.css): there the card hangs from the ✕ (the builder's reading, the second check's
+     browser case 6).
+   - DISCARD closes it exactly as that way out does today, and does nothing more: the shield or the scrim took the tap, so
+     the squadron menu is not opened, the day not opened (the check's "traps", Discard does what the press does today).
+   - BLUR FIRST at the ✕ and a tap outside, never at Escape (sheetask.ts blurIn — the builder's reading of the survey's
+     finding 1). */
+const SheetX_CTX = createContext<((at: HTMLElement) => void) | null>(null)
+
+/** THE HEAD ✕ OF A LEAVE WAR WINDOW — its own guarded close (above). Drawn by each window in its head (`.bidsheet-hd`), in
+ *  place of a bare button: what Discard closes by is the window's own `onClose`, the very close its ✕ called before. */
+export function SheetX({ testid, label }: { testid: string; label: string }) {
+  const press = useContext(SheetX_CTX)
+  return (
+    <button type="button" className="x" data-sheet-x="" data-testid={testid} aria-label={label} onClick={e => press?.(e.currentTarget)}>
+      ✕
+    </button>
+  )
+}
+
 export function Sheet({
   testid,
   label,
@@ -507,10 +546,30 @@ export function Sheet({
   /* (its count as of its last draw, read by the guard when asked — G1-1) */
   const countRef = useRef<FormCount | null>(count)
   useLayoutEffect(() => { countRef.current = count })
-  const scrimRef = useGridPan(movedRef, closeRef)
   const phone = usePhone()
   const asPage = page && phone
   const panelRef = useSheetDrag(!full && !asPage)
+  /* LEAVING BY A WAY OUT THAT ASKS (G1-6a, above): `how` the way, `at` the control the card hangs from (none: the window's
+     own ✕), `close` what Discard runs — the window's own close of the moment. The box holding the keys left first at a
+     press, never at Escape; then the count, as that left it */
+  const leave = (how: 'x' | 'tap' | 'esc', at: HTMLElement | null, close: () => void = () => closeRef.current()) => {
+    const panel = panelRef.current
+    if (how !== 'esc') blurIn(panel)
+    if (!panel || !sheetCountAsks(countRef.current)) { close(); return }
+    const x = panel.querySelector<HTMLElement>('[data-sheet-x]') ?? panel.querySelector<HTMLElement>('.bidsheet-hd button.x')
+    void askSheet(panel, at && at.isConnected ? at : x).then(go => { if (go) close() })
+  }
+  const leaveRef = useRef(leave)
+  useLayoutEffect(() => { leaveRef.current = leave })
+  /* a tap outside on a touch screen: the card from the control the tap landed on, where it is one and lies above this
+     window's layer — never inside one of the scheduler's movable windows under it (above) */
+  const tapRef = useRef((t: EventTarget | null) => {
+    const c = tappedControl(t)
+    leaveRef.current('tap', c && !c.closest('.floatwin') ? c : null)
+  })
+  const scrimRef = useGridPan(movedRef, tapRef)
+  /* the head ✕'s press, handed down to SheetX — one function for the window's life, the latest `leave` read through its ref */
+  const xPress = useRef((at: HTMLElement) => leaveRef.current('x', at)).current
   useKeyboardInset(panelRef)
   useEffect(() => {
     const n = panelRef.current
@@ -543,7 +602,8 @@ export function Sheet({
   }, [panelRef])
   const onScrimClick = () => {
     if (movedRef.current) { movedRef.current = false; return }
-    onClose()
+    /* a desktop's click beside the window lands on the scrim — no control: the card from the ✕ (121 picture 4) */
+    leave('tap', null)
   }
   /* ESCAPE CLOSES IT (bug sweep, 28 Aug 26). Every other dismissible surface in
      the app already answers Escape — the input editor peels one layer at a
@@ -586,9 +646,14 @@ export function Sheet({
       if ((e.target as Element | null)?.closest?.('.sheet-part')) return
       /* …and a question hanging from one of its buttons (owner D1628 — the posting's "Delete Hex?", ui/AskCard.tsx) opened
          last too: it answers Escape itself, with its safe answer, and the sheet stays (the walk of 4 Nov 26, S5) */
-      if (panelRef.current?.querySelector('.askcard')) return
+      /* …ANYWHERE on the page (G1-6a — the second check's F10): "Discard what you typed?" asked at a tap outside hangs from
+         the control tapped, outside this window, and this listener, added before the card's, hears the key first — it
+         would ask again and the card jump to the ✕. The card answers it (Keep editing) */
+      if (document.querySelector('.askcard')) return
       e.stopPropagation()
-      closeRef.current()
+      /* Escape asks as the ✕ does, the card from the ✕ (his D3413 140 A; card 154 part 1) — and leaves no box first: Escape
+         abandons (the first check's F1) */
+      leaveRef.current('esc', null)
     }
     document.addEventListener('keydown', esc, true)
     return () => document.removeEventListener('keydown', esc, true)
@@ -619,9 +684,13 @@ export function Sheet({
       const parts = [...document.querySelectorAll<HTMLElement>('.sheet-part')].flatMap(p => [...p.querySelectorAll<HTMLElement>(SEL)])
       const f = [...panel.querySelectorAll<HTMLElement>(SEL), ...parts].filter(el => !el.closest('[hidden], [inert]'))
       const inside = (el: HTMLElement) => panel.contains(el) || !!el.closest('.sheet-part')
+      const at = document.activeElement as HTMLElement | null
+      /* …AND LEAVES TAB TO "DISCARD WHAT YOU TYPED?" WHILE THE KEYS ARE IN IT (G1-6a — the second check's F10; round three's
+         finding 11, 121's finding 1): hung from a control outside the window, the card is outside the panel, and this hold
+         pulled the keys off it back to the window's first button. The card keeps its own Tab round */
+      if (at && typeof at.closest === 'function' && at.closest('.askcard')) return
       if (!f.length) { e.preventDefault(); return }
       const first = f[0]!, last = f[f.length - 1]!
-      const at = document.activeElement as HTMLElement | null
       if (!at || !inside(at)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return }
       if (!e.shiftKey && at === last) { e.preventDefault(); first.focus() }
       else if (e.shiftKey && at === first) { e.preventDefault(); last.focus() }
@@ -638,6 +707,40 @@ export function Sheet({
      AND OVER THE WAR'S OWN NON-BLOCKING PANEL (M1's walk, S29): with a drag-selected block's panel up, the "Open for
      bidding" window (a blocking sheet, opened from the chip above the grid) came up at the panel's own layer, under it,
      unseen - the chip seemed to do nothing, and the panel took the presses meant for the window's months. */
+  /* A WINDOW THAT DOES NOT BLOCK, AND A CLICK ON A GRID DAY (G1-6a — the second check's F3; his D3364 121 A; card 154 part 1,
+     "a tap on another day … asks, right under … the day"). The panel for picked days and the Required panel leave the grid
+     working (D641), and a plain click on a day closes them and opens that day (gridclick.ts — a listener on the document's
+     way back up, after the day has already opened). Where the panel's count asks, the click is asked on its way DOWN, on the
+     grid's own element (below the document, so a drag's own trailing click, swallowed at the document — select.ts — never
+     reaches it): the click held, the card from the day. Keep editing: nothing closes, nothing opens. Discard: the panel
+     closed by its own close, committed at once, then the day pressed as that click would have — its window opens, as today.
+     Fewer boxes: nothing held, the bubble listener closes it as today. A layout effect: gone in the same commit as the panel,
+     so the day pressed after Discard is never caught here again */
+  useLayoutEffect(() => {
+    if (modal) return
+    const grid = document.querySelector<HTMLElement>('.mx-wrap')
+    if (!grid) return
+    /* (the day pressed again after Discard passes untouched, whatever the close left on the page) */
+    let passing = false
+    const onClick = (e: MouseEvent) => {
+      const day = gridDay(e.target)
+      const panel = panelRef.current
+      if (passing || !day || !panel) return
+      blurIn(panel)
+      if (!sheetCountAsks(countRef.current)) return
+      e.stopPropagation()
+      e.preventDefault()
+      void askSheet(panel, day).then(go => {
+        if (!go) return
+        flushSync(() => closeRef.current())
+        if (!day.isConnected) return
+        passing = true
+        try { day.click() } finally { passing = false }
+      })
+    }
+    grid.addEventListener('click', onClick, true)
+    return () => grid.removeEventListener('click', onClick, true)
+  }, [modal, panelRef])
   const over = raised || (modal && typeof document !== 'undefined' && !!document.querySelector('.floatwin, .bidsheet.nonmodal'))
   return (
     <>
@@ -651,7 +754,7 @@ export function Sheet({
       {modal && <div ref={scrimRef} className={`sheetscrim${over ? ' raised' : ''}`} data-testid="sheet-scrim" aria-hidden="true" onClick={onScrimClick} />}
       {/* eslint-disable-next-line react-doctor/prefer-html-dialog -- a <dialog> opens in the browser's top layer, above the app's own stacking order, with its own backdrop and focus rules; the Leave War's windows are layered and placed on purpose (a raised window over another, the non-blocking ones) */}
       <div ref={panelRef} className={`bidsheet${narrow ? ' narrow' : ''}${full ? ' full' : ''}${asPage ? ' fullpage' : ''}${modal ? '' : ' nonmodal'}${over ? ' raised' : ''}`} data-testid={testid} role="dialog" aria-label={label}>
-        {children}
+        <SheetX_CTX.Provider value={xPress}>{children}</SheetX_CTX.Provider>
       </div>
       {moveBand}
     </>

@@ -61,7 +61,7 @@ import {
   updateEventType,
 } from '../state/store'
 import { RangePicker, type Range } from './RangePicker'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
 import { changedBoxes } from './sheetcount'
 import { closingForDoor } from '../../state/guard'
 import { shortSpan } from './dates'
@@ -432,9 +432,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
         <button className="evtypes-open" data-testid="event-edit-types" onClick={() => setView('types')}>
           Edit presets
         </button>
-        <button className="x" data-testid="event-cancel" onClick={onClose} aria-label="Cancel">
-          ✕
-        </button>
+        <SheetX testid="event-cancel" label="Cancel" />
       </div>
 
       {/* PRESETS — the squadron's ready-made events, the picked one lit; then "Other…". */}

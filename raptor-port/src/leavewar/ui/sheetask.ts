@@ -1,0 +1,85 @@
+/* "DISCARD WHAT YOU TYPED?" AT A LEAVE WAR WINDOW'S OWN WAYS OUT (G1-6a — his D3413 140 A: "✕ and Escape ask on every window
+   as a tap outside does … Cancel never"; D3364 121 A: a tap outside a sheet that closes on it asks too; D3349: two or more
+   boxes; the brief docs/superpowers/briefs/2026-12-08-msq-guard-g1-6-brief.md, Revision 3, and its second Fable check
+   …-g1-6b-brief-fable-check.md F1, F3, F4, F5). The few small pieces the window frame (Sheet.tsx) and the OIL tracker
+   (OilTracker.tsx) share — each asks through the app's one helper (ui/discard.ts askDiscard), which counts nothing and
+   closes nothing: the caller asks at its own way out, never inside the window's close (the first check's F3 — that close is
+   also its Cancel's, its Save's and the doors' own). */
+import { flushSync } from 'react-dom'
+import { askDiscard } from '../../ui/discard'
+import { DISCARD_NAMES, sheetHead } from '../../ui/discard-names'
+import { guardRow, countAsks } from '../../ui/guard'
+import type { FormCount } from '../../state/guard'
+
+/** a Leave War window's count asks (two boxes, or a file picked — the guard's own threshold for its `lwsheet` row) */
+export function sheetCountAsks(c: FormCount | null | undefined): boolean {
+  const row = guardRow('lwsheet')
+  return !!c && !!row && countAsks(row, c)
+}
+
+/** ask about one Leave War window: named by its head as a person sees it (the names table, ui/discard-names.ts — the
+ *  second check's part 1b: not discardName, which traces a count back to its panel; the window has its panel in hand) */
+export function askSheet(panel: HTMLElement, at: HTMLElement | null): Promise<boolean> {
+  return askDiscard({ forms: [{ name: DISCARD_NAMES.lwsheet({ head: sheetHead(panel) }), open: () => panel.isConnected, el: () => panel }], at })
+}
+
+/* BLUR FIRST — FOR A PRESS, NEVER FOR ESCAPE (the survey's finding 1; the first check's F1 and F6; the builder's reading, named
+   in the report): on his iPhone a tap moves no focus and the browser sends no blur for a box taken off the page, so a box
+   that saves only when left (Grades' names, the OIL tracker's "OIL lasts", a held bid's words) lost what was typed when its
+   window closed by its ✕ or a tap outside — a desktop's click already leaves the box first. So at the head ✕ and a tap
+   outside, the box holding the keys inside the window is left first, and what it saves is saved, before anything is counted
+   or closed — exactly what a desktop's click does today, no more (the second check's F9: its own leave, never the doors'
+   silent one). Escape never comes here: Escape abandons, as everywhere in the app. */
+const TYPED_BOX = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
+export function blurIn(panel: Element | null): void {
+  if (typeof document === 'undefined' || !panel) return
+  const a = document.activeElement as HTMLElement | null
+  if (!a || a === document.body || !panel.contains(a) || typeof a.blur !== 'function' || !a.matches?.(TYPED_BOX)) return
+  flushSync(() => a.blur())
+}
+
+/* WHAT A TAP OUTSIDE HANGS THE CARD FROM (the second check's F4 — his D3364 "the card at the control pressed, on a phone as
+   on a desktop"; card 154 part 1, "right under … the day"): taken from the event the listener heard itself, never from the
+   last press noted — (a) a grid day of the Leave War, the `td` itself, never the box inside it; (b) in the OIL tracker an
+   award's own box or a name; (c) a control by ui/lastpress.ts's own list. Anything else — a scrim, bare page, a heading — is
+   no control: null, and the caller hangs the card from the window's ✕ (or the stand-in, below). */
+const PRESSABLE = 'button, [role="button"], a[href], [tabindex]:not([tabindex="-1"]), input, select, textarea'
+const DAY = /^(cell|event|req|avail)-/
+/** a day of the Leave War's grid a press landed in — the cells `gridclick.ts` closes the non-blocking panels on */
+export function gridDay(t: EventTarget | null): HTMLElement | null {
+  const el = t instanceof Element ? t : t instanceof Node ? t.parentElement : null
+  const td = el?.closest<HTMLElement>('.mx td[data-testid]') ?? null
+  return td && DAY.test(td.getAttribute('data-testid') ?? '') ? td : null
+}
+export function tappedControl(t: EventTarget | null): HTMLElement | null {
+  const el = t instanceof Element ? t : t instanceof Node ? t.parentElement : null
+  if (!el) return null
+  return gridDay(el) ?? el.closest<HTMLElement>('.oil-e, [data-oilpick]') ?? el.closest<HTMLElement>(PRESSABLE)
+}
+
+/* A STAND-IN FOR THE ✕ A FORM DOES NOT HAVE (the second check's F1; his D3436 152 A — "a window with no ✕ shows the question at
+   its top right corner, where a ✕ would be"; his D3442 reading 13 — the credit bar "shows the question over its right end"):
+   an empty span inside the form, out of the way of every press, 44px wide, its right edge 8px in from the form's right and
+   its foot `below` px under the form's top; the card then hangs from it by its own rule (9px under it, right edges together)
+   — 8px in and 48px down, as a window's ✕ card stands; at the screen's foot (the credit bar) the card goes above it by
+   itself. Inside the form, so it follows a slide of the list. A table drawn with a zoom scales the span with it, so its
+   place is measured once and put right. Gone when the question is answered (the undo returned). */
+export function standIn(form: HTMLElement, below: number): { el: HTMLElement; gone: () => void } {
+  const el = document.createElement('span')
+  el.setAttribute('aria-hidden', 'true')
+  el.className = 'discard-standin'
+  const put = (k: number) => {
+    el.style.cssText = `position:absolute;right:${8 / k}px;top:${below / k}px;width:${44 / k}px;height:0;pointer-events:none`
+  }
+  /* positioned for the span only where the form is not already (the check: "check, do not assume") — put back after */
+  const was = form.style.position
+  const positioned = getComputedStyle(form).position !== 'static'
+  if (!positioned) form.style.position = 'relative'
+  put(1)
+  form.appendChild(el)
+  /* (a zoomed table: the span's right edge measured from the form's, against the 8px asked for) */
+  const fr = form.getBoundingClientRect(), sr = el.getBoundingClientRect()
+  const k = fr.width > 0 && sr.width > 0 ? sr.width / 44 : 1
+  if (Math.abs(k - 1) > 0.01) put(k)
+  return { el, gone: () => { el.remove(); if (!positioned) form.style.position = was } }
+}

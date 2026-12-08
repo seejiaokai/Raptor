@@ -24,7 +24,7 @@ import { LeaveWords, ReqWordsRows, type FlushRef } from './ReqWords'
 import { draftOf, patchOf, runEnd, type ReqDraft } from './reqdraft'
 import { DecideMark, DeleteChip, MoveChip } from './SheetActions'
 import { decideLook } from './bidhelpers'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
 import { changedBoxes } from './sheetcount'
 import { PlacedOne } from './PlacedLine'
 import { placedFacts } from './placedfacts'
@@ -370,7 +370,7 @@ export function DayListSheet({
       <div className="bidsheet-hd">
         <span className="who">{callsign}</span>
         <span className="dt when">{dayLabel(date)}</span>
-        <button className="x" data-testid="daylist-close" onClick={onClose} aria-label="Close">✕</button>
+        <SheetX testid="daylist-close" label="Close" />
       </div>
       {/* WHAT THE CLASH MEANS, TO WHOEVER IS READING IT (CURRENT-STATE item A,
           20 Sep 26). The one line here used to be written for an admin — "an

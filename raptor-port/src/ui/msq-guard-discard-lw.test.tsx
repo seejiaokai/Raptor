@@ -1,0 +1,461 @@
+// @vitest-environment jsdom
+/* THE GUARD RAIL'S STEP G1-6a, PART (1) — "DISCARD WHAT YOU TYPED?" AT A LEAVE WAR WINDOW'S ✕, A TAP OUTSIDE AND ESCAPE (chat
+   325, 8–9 Dec 26; the brief docs/superpowers/briefs/2026-12-08-msq-guard-g1-6-brief.md, Revision 3 over Revision 2 over the
+   body, and its two Fable checks …-g1-6-brief-fable-check.md and …-g1-6b-brief-fable-check.md).
+
+   His D3413 140 A: "✕ and Escape ask on every window as a tap outside does (D3364's 121), Cancel never"; D3364 121 A: a tap
+   outside a sheet that closes on it asks too; D3349: two or more boxes filled or changed. Discard closes the window as its
+   ✕ does today, Keep editing leaves it open as it stood (143 A), the caret back in his box (142 A). Fewer boxes, Cancel and
+   Save close as today. The card hangs from the ✕ pressed; at Escape from the window's own ✕ (told to him on card 154 part 1);
+   a tap outside from the control the tap landed on (round three's 121 picture 2, the squadron button), else from the ✕
+   (121 picture 4).
+
+   And the survey's finding 1 (the builder's reading, named in the report): at the head ✕ and a tap outside the box holding
+   the keys is left first, so what it saves when left is saved — on his iPhone a tap moves no focus; never at Escape (the
+   first check's F1: a half-typed "OIL lasts" figure must never be saved by Escape).
+
+   jsdom lays nothing out: here the card's control, its words and what each answer does; the browser file proves where the
+   card stands and that the middle of Keep editing is that button. */
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { DiscardCard } from './DiscardCard'
+import { discardStanding, askDiscard } from './discard'
+import { initStore, setRole, getState, liveGrades } from '../leavewar/state/store'
+import { memoryBackend } from '../leavewar/state/storage'
+import { elevenCounters } from '../leavewar/testkit'
+import { ManningSheet } from '../leavewar/ui/ManningSheet'
+import { CounterForm } from '../leavewar/ui/CounterForm'
+import { GradesSheet } from '../leavewar/ui/GradesSheet'
+import { OilTracker } from '../leavewar/ui/OilTracker'
+import { EventSheet } from '../leavewar/ui/EventSheet'
+import { setBands } from '../state/typing-hold'
+import { pickBand } from '../state/typing-hold'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+beforeEach(() => { initStore(memoryBackend()); elevenCounters(); setRole('admin') })
+afterEach(async () => {
+  await act(async () => { discardStanding()?.answer(false) })
+  /* a press off a card eats the rest of that press until the next one begins (ui/AskCard.tsx swallowRest, rule 3): one
+     begun here, so no test's clicks are eaten by the one before */
+  document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 99, pointerType: 'mouse', isPrimary: true }))
+  setBands(null, null)
+  cleanup()
+  delete (window as any).matchMedia
+  document.querySelectorAll('[data-test-outside]').forEach(n => n.remove())
+})
+
+const tid = (t: string) => document.querySelector<HTMLElement>(`[data-testid="${t}"]`)
+const card = () => tid('discard-card')
+const cardSub = () => card()?.querySelector('.askcard-sub')?.textContent ?? null
+const settle = async () => { await act(async () => { await Promise.resolve(); await Promise.resolve() }) }
+const stored = () => JSON.stringify(getState())
+async function click(el: Element | null, what: string) {
+  expect(el, `${what} is drawn`).not.toBeNull()
+  await act(async () => { fireEvent.click(el!, { detail: 1 }) })
+  await settle()
+}
+async function type(t: string, value: string) {
+  const el = tid(t)
+  expect(el, `${t} is drawn`).not.toBeNull()
+  await act(async () => { el!.focus(); fireEvent.change(el!, { target: { value } }) })
+}
+async function escape() {
+  await act(async () => { fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' }) })
+  await settle()
+}
+/* a press off the card, as a browser sends it (a primary pointer: AskCard takes a non-primary one for a second finger) */
+async function pointerPress(el: Element, what: string) {
+  expect(el, what).not.toBeNull()
+  await act(async () => {
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 9, pointerType: 'mouse', isPrimary: true }))
+    fireEvent.mouseDown(el); fireEvent.mouseUp(el); fireEvent.click(el, { detail: 1 })
+  })
+  await settle()
+}
+/* HIS iPHONE: a touch screen — the sheet's page-wide shield takes a tap outside (Sheet.tsx useGridPan); the Leave War's own
+   phone width left alone (a desktop's layout, so only the pointer changes) */
+function touchScreen() {
+  ;(window as any).matchMedia = (q: string) => ({ matches: q.includes('pointer: coarse'), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })
+}
+/* a control outside the sheet — the top bar's squadron button of round three's 121 picture 2 */
+function outsideButton(): { el: HTMLButtonElement; pressed: () => number } {
+  let n = 0
+  const el = document.createElement('button')
+  el.textContent = '149'
+  el.setAttribute('data-test-outside', '')
+  el.addEventListener('click', () => { n++ })
+  document.body.appendChild(el)
+  return { el, pressed: () => n }
+}
+async function tapOutside(el: Element) {
+  await act(async () => {
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 3, pointerType: 'touch', isPrimary: true }))
+    el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerId: 3, pointerType: 'touch', isPrimary: true }))
+    fireEvent.click(el, { detail: 1 })
+  })
+  await settle()
+}
+
+/* A Manning row's two numbers — the window with two boxes changed */
+function manningTwo(onClose: () => void = () => {}) {
+  render(<><ManningSheet ruleId="sets" onClose={onClose} onEdit={() => {}} /><DiscardCard /></>)
+}
+async function twoBoxes() {
+  await type('thresh-amber', '6')
+  await type('thresh-red', '3')
+}
+
+describe('G1-6a (1) — the roll-call: every Leave War window\'s head ✕ is the window\'s own guarded close (the second check\'s part 1d, F6)', () => {
+  const DIR = join(__dirname, '..', 'leavewar', 'ui')
+  const files = readdirSync(DIR).filter(f => f.endsWith('.tsx') && !f.includes('.test.'))
+  it('no head ✕ is a bare button any more — "Back" on the presets alone (`types-back`), by name', () => {
+    const bare: string[] = []
+    for (const f of files) {
+      const src = readFileSync(join(DIR, f), 'utf8')
+      for (const m of src.matchAll(/<button\b[^>]*className="x"[^>]*>/g)) {
+        /* (SheetX's own button, in the frame, is the guarded close itself) */
+        if (!m[0].includes('data-testid="types-back"') && !m[0].includes('data-sheet-x')) bare.push(`${f}: ${m[0].slice(0, 80)}`)
+      }
+    }
+    expect(bare).toEqual([])
+  })
+  /* (the check's part 1d names its twelve and ten more — twenty-two, in seventeen files; its "twenty-one" is a slip of the sum:
+     every one of them but "Back" is a ✕, and every one is counted here) */
+  it('twenty-two head ✕ use it, in the seventeen files the check counted, each inside a window frame', () => {
+    let n = 0
+    const by: string[] = []
+    for (const f of files) {
+      const src = readFileSync(join(DIR, f), 'utf8')
+      const k = [...src.matchAll(/<SheetX\b/g)].length
+      if (k) { n += k; by.push(f); expect(src, `${f} draws a <Sheet>`).toMatch(/<Sheet\b/) }
+    }
+    expect(n).toBe(22)
+    expect(by.length).toBe(17)
+  })
+})
+
+describe('G1-6a (1) — a Leave War window\'s ✕ asks at two boxes (his D3413 140 A)', () => {
+  it('its ✕: the card hangs from that ✕, inside the window, the window named by its head; the window still open', async () => {
+    let closed = 0
+    manningTwo(() => { closed++ })
+    await twoBoxes()
+    const x = tid('manning-info-close')
+    await click(x, 'the window\'s ✕')
+    expect(card(), 'the card').not.toBeNull()
+    expect(discardStanding()?.at, 'hung from the ✕ pressed (his D1626, D3364)').toBe(x)
+    expect(card()?.closest('.bidsheet'), 'drawn inside the window').toBe(tid('manning-sheet'))
+    expect(cardSub(), 'the window named by its head (ui/discard-names.ts)').toMatch(/:/)
+    expect(closed, 'not closed').toBe(0)
+  })
+  it('Keep editing — the window open as typed, the caret back in his box, nothing stored', async () => {
+    let closed = 0
+    manningTwo(() => { closed++ })
+    const before = stored()
+    await twoBoxes()
+    await click(tid('manning-info-close'), 'the ✕')
+    await click(tid('discard-stay'), 'Keep editing')
+    expect(card(), 'the card gone').toBeNull()
+    expect(closed, 'still open').toBe(0)
+    expect((tid('thresh-red') as HTMLInputElement).value, 'as typed').toBe('3')
+    expect(document.activeElement, 'the caret back in his box (142 A)').toBe(tid('thresh-red'))
+    expect(stored(), 'nothing stored').toBe(before)
+  })
+  it('Discard — closed by the window\'s own close, once; nothing stored', async () => {
+    let closed = 0
+    manningTwo(() => { closed++ })
+    const before = stored()
+    await twoBoxes()
+    await click(tid('manning-info-close'), 'the ✕')
+    await click(tid('discard-go'), 'Discard')
+    expect(card()).toBeNull()
+    expect(closed, 'closed once').toBe(1)
+    expect(stored(), 'nothing stored').toBe(before)
+  })
+  it('the ✕ pressed again by a pointer while the card stands: Keep editing, nothing closes (a press off the card — D3225)', async () => {
+    let closed = 0
+    manningTwo(() => { closed++ })
+    await twoBoxes()
+    await click(tid('manning-info-close'), 'the ✕')
+    await pointerPress(tid('manning-info-close')!, 'the ✕ again')
+    expect(card(), 'the card gone').toBeNull()
+    expect(closed, 'nothing closed').toBe(0)
+  })
+  it('the window gone by another road while the card stands: no card left on screen', async () => {
+    const r = render(<><ManningSheet ruleId="sets" onClose={() => {}} onEdit={() => {}} /><DiscardCard /></>)
+    await twoBoxes()
+    await click(tid('manning-info-close'), 'the ✕')
+    expect(card()).not.toBeNull()
+    await act(async () => { r.rerender(<><DiscardCard /></>) })
+    await settle()
+    expect(card(), 'no card for a window no longer there').toBeNull()
+  })
+  it('a second ask while the card stands (a door by the keys): one card, never two', async () => {
+    manningTwo()
+    await twoBoxes()
+    await click(tid('manning-info-close'), 'the ✕')
+    await act(async () => { void askDiscard({ forms: [{ name: 'Another', open: () => true, el: () => null }], at: null }) })
+    await settle()
+    expect(document.querySelectorAll('[data-testid="discard-card"]').length).toBe(1)
+    expect(cardSub()).toBe('Another')
+  })
+  it('PIN — one box: the ✕ closes quietly, no card', async () => {
+    let closed = 0
+    manningTwo(() => { closed++ })
+    await type('thresh-amber', '6')
+    await click(tid('manning-info-close'), 'the ✕')
+    expect(card()).toBeNull()
+    expect(closed).toBe(1)
+  })
+  it('PIN — Cancel never asks (140 A): a counter\'s Cancel with two boxes changed closes, no card', async () => {
+    let closed = 0
+    render(<><CounterForm ruleId="sets" onClose={() => { closed++ }} /><DiscardCard /></>)
+    await type('cform-name', 'NVG PILOTS')
+    await click(tid('cform-mode-team'), 'Teams')
+    await click(tid('cform-cancel'), 'Cancel')
+    expect(card()).toBeNull()
+    expect(closed).toBe(1)
+  })
+  it('PIN — Save with two boxes changed: saved and closed, no card', async () => {
+    let closed = 0
+    render(<><CounterForm ruleId="sets" onClose={() => { closed++ }} /><DiscardCard /></>)
+    await type('cform-name', 'NVG PILOTS')
+    await click(tid('cform-mode-team'), 'Teams')
+    await click(tid('cform-save'), 'Save')
+    expect(card()).toBeNull()
+    expect(closed).toBe(1)
+    expect(stored()).toContain('NVG PILOTS')
+  })
+})
+
+describe('G1-6a (1) — Escape asks, the card from the window\'s own ✕; nothing blurred (his D3413 140 A; the first check\'s F1)', () => {
+  it('Escape at two boxes: the card from the ✕ (card 154 part 1 — told), the window open', async () => {
+    let closed = 0
+    manningTwo(() => { closed++ })
+    await twoBoxes()
+    await escape()
+    expect(card(), 'the card').not.toBeNull()
+    expect(discardStanding()?.at, 'from the window\'s ✕').toBe(tid('manning-info-close'))
+    expect(closed).toBe(0)
+  })
+  it('Escape on the card: Keep editing — the window still open', async () => {
+    let closed = 0
+    manningTwo(() => { closed++ })
+    await twoBoxes()
+    await escape()
+    await escape()
+    expect(card()).toBeNull()
+    expect(closed).toBe(0)
+  })
+  it('PIN — Escape at one box closes quietly', async () => {
+    let closed = 0
+    manningTwo(() => { closed++ })
+    await type('thresh-amber', '6')
+    await escape()
+    expect(card()).toBeNull()
+    expect(closed).toBe(1)
+  })
+})
+
+describe('G1-6a (1) — a tap outside asks (his D3364 121 A)', () => {
+  it('a desktop\'s click beside the window (the scrim): the card from the window\'s ✕ (121 picture 4)', async () => {
+    let closed = 0
+    manningTwo(() => { closed++ })
+    await twoBoxes()
+    await click(tid('sheet-scrim'), 'the page beside the window')
+    expect(card(), 'the card').not.toBeNull()
+    expect(discardStanding()?.at).toBe(tid('manning-info-close'))
+    expect(closed).toBe(0)
+  })
+  it('his iPhone, a tap on the squadron button: the card from that button (121 picture 2); the button not pressed', async () => {
+    touchScreen()
+    let closed = 0
+    manningTwo(() => { closed++ })
+    await twoBoxes()
+    const b = outsideButton()
+    await tapOutside(b.el)
+    expect(card(), 'the card').not.toBeNull()
+    expect(discardStanding()?.at, 'from the control tapped').toBe(b.el)
+    expect(closed).toBe(0)
+    expect(b.pressed(), 'the shield took the tap — the button did nothing').toBe(0)
+  })
+  it('his iPhone: Keep editing on a card outside the window is pressable — the shield spares it (F10); the window open', async () => {
+    touchScreen()
+    let closed = 0
+    manningTwo(() => { closed++ })
+    await twoBoxes()
+    const b = outsideButton()
+    await tapOutside(b.el)
+    await tapOutside(tid('discard-stay')!)
+    expect(card(), 'answered').toBeNull()
+    expect(closed, 'the window still open').toBe(0)
+    expect((tid('thresh-red') as HTMLInputElement).value).toBe('3')
+  })
+  it('his iPhone: Discard — closed once; the tap did nothing more (the button not pressed)', async () => {
+    touchScreen()
+    let closed = 0
+    manningTwo(() => { closed++ })
+    await twoBoxes()
+    const b = outsideButton()
+    await tapOutside(b.el)
+    await tapOutside(tid('discard-go')!)
+    expect(closed).toBe(1)
+    expect(b.pressed()).toBe(0)
+  })
+  it('his iPhone, a tap on bare page: the card from the window\'s ✕', async () => {
+    touchScreen()
+    manningTwo()
+    await twoBoxes()
+    const bare = document.createElement('div')
+    bare.setAttribute('data-test-outside', '')
+    document.body.appendChild(bare)
+    await tapOutside(bare)
+    expect(discardStanding()?.at).toBe(tid('manning-info-close'))
+  })
+  it('a card outside the window: Escape is the card\'s — Keep editing, the window still open (F10)', async () => {
+    touchScreen()
+    let closed = 0
+    manningTwo(() => { closed++ })
+    await twoBoxes()
+    await tapOutside(outsideButton().el)
+    expect(card()).not.toBeNull()
+    await escape()
+    expect(card()).toBeNull()
+    expect(closed).toBe(0)
+  })
+  it('a card outside the window: Tab stays in the card — the window\'s Tab hold lets it be (F10, 121\'s finding 1)', async () => {
+    touchScreen()
+    manningTwo()
+    await twoBoxes()
+    await tapOutside(outsideButton().el)
+    expect(document.activeElement, 'Keep editing holds the keys').toBe(tid('discard-stay'))
+    await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Tab' }) })
+    expect(card()?.contains(document.activeElement), 'the keys still in the card').toBe(true)
+  })
+  it('PIN — one box: a tap outside closes quietly', async () => {
+    let closed = 0
+    manningTwo(() => { closed++ })
+    await type('thresh-amber', '6')
+    await click(tid('sheet-scrim'), 'the page beside the window')
+    expect(card()).toBeNull()
+    expect(closed).toBe(1)
+  })
+})
+
+describe('G1-6a (1) — under the read-only strip (his squadron changed under the window — the second check\'s F8; his D3442 reading 17)', () => {
+  it('the ✕ asks, and the card\'s answers are live; the strip\'s Close asks nothing', async () => {
+    let closed = 0
+    manningTwo(() => { closed++ })
+    await twoBoxes()
+    await act(async () => { setBands(pickBand('142', '149'), null) })
+    await settle()
+    await click(tid('manning-info-close'), 'the ✕')
+    expect(card()).not.toBeNull()
+    expect(card()!.closest('[inert]'), 'the card is not locked with the window').toBeNull()
+    await click(tid('discard-stay'), 'Keep editing')
+    expect(card()).toBeNull()
+    expect(closed).toBe(0)
+    await click(tid('manning-info-close'), 'the ✕ again')
+    await click(tid('discard-go'), 'Discard')
+    expect(closed).toBe(1)
+  })
+  it('PIN — the strip\'s Close: closed, no card, nothing saved (his D3442 reading 17, D2243 Q7)', async () => {
+    let closed = 0
+    manningTwo(() => { closed++ })
+    const before = stored()
+    await twoBoxes()
+    await act(async () => { setBands(pickBand('142', '149'), null) })
+    await settle()
+    const close = document.querySelector<HTMLElement>('[data-testid="move-band"] button')
+    await click(close, 'the strip\'s Close')
+    expect(card()).toBeNull()
+    expect(closed).toBe(1)
+    expect(stored()).toBe(before)
+  })
+})
+
+describe('G1-6a (1) — the box holding the keys is left first, at a press, never at Escape (the survey\'s finding 1; the first check\'s F1, F6)', () => {
+  const gradeId = () => liveGrades()[0]!.id
+  const gradeName = () => liveGrades().find(g => g.id === gradeId())!.name
+  async function gradesTyped() {
+    render(<><GradesSheet anchor={null} onClose={() => {}} /><DiscardCard /></>)
+    const box = tid(`grade-name-${gradeId()}`)!
+    await act(async () => { box.focus(); fireEvent.change(box, { target: { value: 'Senior pilot A' } }) })
+    expect(document.activeElement).toBe(box)
+  }
+  it('Grades\' name box, still focused (his iPhone — a tap moves no focus): its ✕ saves the name, no card (never counted)', async () => {
+    await gradesTyped()
+    await click(tid('grades-close'), 'the ✕')
+    expect(card()).toBeNull()
+    expect(gradeName()).toBe('Senior pilot A')
+  })
+  it('PIN — Grades\' name box: Escape saves nothing (Escape abandons)', async () => {
+    await gradesTyped()
+    const was = liveGrades().find(g => g.id === gradeId())!.name
+    await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) })
+    await settle()
+    cleanup()
+    expect(gradeName()).toBe(was)
+  })
+  async function oilLasts() {
+    render(<><OilTracker person={null} onClose={() => {}} /><DiscardCard /></>)
+    await click(tid('oil-settings'), 'the ⚙')
+    await click(tid('oil-exp-days'), 'Days')
+    const box = tid('oil-exp-n')!
+    await act(async () => { box.focus(); fireEvent.change(box, { target: { value: '9' } }) })
+  }
+  const expiry = () => JSON.stringify(getState().oilPolicy.expiry)
+  it('the OIL tracker\'s settings, "OIL lasts" changed and still focused: its ✕ saves it, once, no card', async () => {
+    await oilLasts()
+    await click(tid('oil-close'), 'the ✕')
+    expect(card()).toBeNull()
+    expect(expiry()).toBe(JSON.stringify({ n: 9, unit: 'days' }))
+  })
+  it('the same, a tap outside on his iPhone: saved, no card', async () => {
+    touchScreen()
+    await oilLasts()
+    const bare = document.createElement('div')
+    bare.setAttribute('data-test-outside', '')
+    document.body.appendChild(bare)
+    await tapOutside(bare)
+    expect(card()).toBeNull()
+    expect(expiry()).toBe(JSON.stringify({ n: 9, unit: 'days' }))
+  })
+  it('PIN — "OIL lasts" changed and focused: Escape saves nothing, no balance moved (the first check\'s F1)', async () => {
+    await oilLasts()
+    const was = expiry()
+    await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) })
+    await settle()
+    cleanup()
+    expect(expiry()).toBe(was)
+  })
+  it('the event\'s presets opened from an event with two boxes changed; a preset\'s name retyped to one taken, still focused; a tap outside: the box puts its name back, the reason is shown, the card stands (F9); Keep editing keeps the window and the reason', async () => {
+    touchScreen()
+    let closed = 0
+    render(<><EventSheet line={0} date="2026-03-02" fresh onClose={() => { closed++ }} /><DiscardCard /></>)
+    /* the event's two boxes: a name, and its grid short form */
+    const quick = document.querySelector<HTMLElement>('[data-testid="event-quickpicks"] button')
+    await click(quick, 'a preset')
+    await type('event-text', 'Exercise')
+    await click(tid('event-edit-types'), 'Edit presets')
+    const names = [...document.querySelectorAll<HTMLInputElement>('[data-testid^="evtype-name-"]')]
+    const taken = names[0]!.value
+    const box = names[1]!
+    const was = box.value
+    await act(async () => { box.focus(); fireEvent.change(box, { target: { value: taken } }) })
+    const bare = document.createElement('div')
+    bare.setAttribute('data-test-outside', '')
+    document.body.appendChild(bare)
+    await tapOutside(bare)
+    await settle()
+    expect(box.value, 'its old name back, as a desktop click outside does today').toBe(was)
+    expect(tid('event-problem')?.textContent ?? '', 'the reason shown').not.toBe('')
+    expect(card(), 'the card for the event\'s own boxes').not.toBeNull()
+    expect(closed).toBe(0)
+    await tapOutside(tid('discard-stay')!)
+    expect(card()).toBeNull()
+    expect(tid('event-types-sheet'), 'the presets as they stood').not.toBeNull()
+    expect(tid('event-problem')?.textContent ?? '', 'the reason still readable').not.toBe('')
+  })
+})

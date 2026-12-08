@@ -26,7 +26,7 @@ import {
 import { closeDates, getState, openDates, setStretch, type OpenResult } from '../state/store'
 import { CalIcon } from '../../ui/icons'
 import { RangePicker, type Range } from './RangePicker'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
 import { changedBoxes } from './sheetcount'
 import { shortSpan } from './dates'
 import { usePhone } from './phone'
@@ -214,7 +214,7 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
       <div className="bidsheet-hd">
         <span className="who">Open for bidding</span>
         <span className="dt">{period.name}</span>
-        <button className="x" data-testid="open-dates-close" onClick={onClose} aria-label="Close">✕</button>
+        <SheetX testid="open-dates-close" label="Close" />
       </div>
       <div
         ref={stripRef}

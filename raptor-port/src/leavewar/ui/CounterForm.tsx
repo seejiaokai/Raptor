@@ -54,7 +54,7 @@ import {
 } from '../engine'
 import { deleteManningRule, getState, saveAvailRow, saveManningRule } from '../state/store'
 import { reqRowNames } from '../sync'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
 import { changedBoxes } from './sheetcount'
 import { useVersion } from './useStore'
 import './bidpicker.css'
@@ -355,7 +355,7 @@ export function CounterForm({ ruleId, onClose }: {
       <div className="bidsheet-hd">
         <span className="who">{existing ? existing.label : 'New counter'}</span>
         <span className="dt">{avail ? 'for the SANS calendar' : existing ? 'edit this counter' : 'build a counting rule'}</span>
-        <button className="x" data-testid="cform-close" onClick={onClose} aria-label="Close">✕</button>
+        <SheetX testid="cform-close" label="Close" />
       </div>
 
       <div className="bidsheet-row cf-row">
