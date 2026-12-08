@@ -31,7 +31,7 @@ import { PEOPLE } from '../engine/people'
 import { resetSession, notify } from '../state/store'
 import { SESSION } from '../state/auth'
 import { setPage } from '../state/view'
-import { RETRY_MIN_MS, takeReopen } from '../ui/pagedownload'
+import { REOPEN_KEY, RETRY_MIN_MS, takeReopen } from '../ui/pagedownload'
 import { saveWaiting } from '../storage/savewait'
 
 export const PA_ANSWER_MAX_MS = 10_000
@@ -73,7 +73,7 @@ export function paState(): PaState { return state }
 export function resetPaSignInForTests(): void {
   if (clock) clearTimeout(clock)
   if (retryHeld !== null) clearTimeout(retryHeld)
-  retryHeld = null
+  retryHeld = null; heldNote = null
   clock = null; state = 'idle'; attempt = 0; primed = null; settled = []; ask = askPlayer; libraryFailed = false
   reloadPage = () => { window.location.reload() }
 }
@@ -96,6 +96,8 @@ function leave(next: Exclude<PaState, 'idle' | 'waiting'>): void {
   clock = null
   state = next
   try { notify() } catch { faulted(attempt); return }
+  /* the outcome stands: a reopen note read on the way here is spent */
+  heldNote = null
   release()
 }
 /* let go everyone waiting on the outcome (startPaSignIn) — the last step of every way out */
@@ -110,16 +112,43 @@ function release(): void {
    be half made (the round-2 security read, 10 Dec 26, finding 2). For the current attempt it always ends the same way,
    whatever had been reached: no session (cleared in a try of its own), the state 'noanswer' — the Retry page, whose
    Retry asks again — the screen told if it can be, and only then start-up let go. One fixed line, naming nothing of
-   the answer or the fault. Never throws. */
+   the answer or the fault. Never throws, and no step of it can stop the next: the attempt is checked first, and the
+   line, the session's clearing, the note's return and the telling each sit in a try of their own — with the console
+   itself failing after a failed telling, start-up once waited for ever under the claw (the round-4 reads, 10 Dec 26:
+   Astra 1, Opus 3). */
 function faulted(tag: number): void {
-  console.warn('TALON: the sign-in could not be finished')
   if (tag !== attempt) return
+  say('TALON: the sign-in could not be finished')
   if (clock) clearTimeout(clock)
   clock = null
   try { resetSession(null) } catch { /* the page below still comes */ }
+  putNoteBack()
   state = 'noanswer'
   try { notify() } catch { /* the first paint reads the state itself */ }
   release()
+}
+/* the console's one line, which may itself fail (a console replaced by the page around the app) and stop nothing */
+function say(line: string): void { try { console.warn(line) } catch { /* said or not, the sign-in goes on */ } }
+
+/* THE REOPEN NOTE IS SPENT ONLY ONCE THE OUTCOME STANDS (Astra's round-4 read, 10 Dec 26, finding 3). The note of the
+   page a failed-download Retry asked to reopen (pagedownload.ts) is read and thrown away as the outcome is made; a
+   fault after that — the screen's telling failing — ended on the Retry page with the note gone, so the Retry that then
+   got in opened the first page. The note's own words are kept while the outcome is made and, on a fault, written back
+   exactly as they were: its age still runs from when it was written, and a note this same page wrote (never one for a
+   sign-in here) reads as no note and so is never kept. */
+let heldNote: string | null = null
+function useNote(): string | null {
+  let words: string | null = null
+  try { words = sessionStorage.getItem(REOPEN_KEY) } catch { /* storage refused: no note */ }
+  const back = takeReopen()
+  heldNote = back ? words : null
+  return back
+}
+function putNoteBack(): void {
+  const words = heldNote
+  heldNote = null
+  if (words === null) return
+  try { sessionStorage.setItem(REOPEN_KEY, words) } catch { /* storage refused: the first page opens, as before */ }
 }
 
 /* the clock and the player's refusals both land here */
@@ -145,7 +174,7 @@ function resultFor(slot: keyof typeof SLOTS): SignIn {
    thrown away whatever the result — only someone let into the app goes to the page it names */
 function makeSession(result: SignIn): void {
   resetSession(sessionFor(result))
-  const back = takeReopen()
+  const back = useNote()
   if (back && result.kind === 'ok') setPage(back)
   leave('in')
 }
@@ -158,19 +187,19 @@ async function onAnswer(tag: number, answer: unknown): Promise<void> {
   /* only the pair is read — never a name or an address, which the player may also send */
   const user = (answer as any)?.user
   const key = user ? identityKey(user.tenantId, user.objectId) : null
-  if (!key) { takeReopen(); leave('refused'); return }
+  if (!key) { useNote(); leave('refused'); return }
   let hex: string
   try { hex = await digestHex(key) } catch { noAnswer(tag); return }
   if (tag !== attempt || state !== 'waiting') return
   const slot = matchTrial(hex)
-  if (!slot) { takeReopen(); leave('refused'); return }
+  if (!slot) { useNote(); leave('refused'); return }
   makeSession(resultFor(slot))
 }
 
 function attach(p: Promise<unknown>, tag: number): void {
   clock = setTimeout(() => noAnswer(tag), PA_ANSWER_MAX_MS)
   p.then(a => onAnswer(tag, a).catch(() => faulted(tag)), () => {
-    console.warn('TALON: Microsoft did not answer who is signed in')
+    say('TALON: Microsoft did not answer who is signed in')
     noAnswer(tag)
   })
 }
@@ -199,11 +228,17 @@ export function setPaReloadSeam(fn: (() => void) | null): void { reloadPage = fn
    own busy look — the one it wears while Microsoft is asked — for one round of the claw (pagedownload.ts RETRY_MIN_MS,
    about 1.3 s), then comes back. Nothing new on screen. */
 let retryHeld: ReturnType<typeof setTimeout> | null = null
+const RETRY_RETELL_MS = 250
 /** The Retry button is busy: Microsoft is being asked, or a press that could not reload is being shown as tried. */
 export function paRetryBusy(): boolean { return state === 'waiting' || retryHeld !== null }
 function holdRetry(): void {
   if (retryHeld !== null) return
-  retryHeld = setTimeout(() => { retryHeld = null; try { notify() } catch { /* the next paint reads it */ } }, RETRY_MIN_MS)
+  /* the round over, the button must come back: if telling the screen faults, it is told once more a moment later
+     (the round-4 Opus read, 10 Dec 26, finding 5 — it stayed busy and unpressable until something else repainted) */
+  retryHeld = setTimeout(() => {
+    retryHeld = null
+    try { notify() } catch { setTimeout(() => { try { notify() } catch { /* the next paint reads it */ } }, RETRY_RETELL_MS) }
+  }, RETRY_MIN_MS)
   notify()
 }
 

@@ -84,7 +84,9 @@ One module-level record, never React state (StrictMode runs effects twice; the m
   current attempt: any session cleared, the state `'noanswer'` (never left at `'in'` or `'refused'`), one fixed console
   line. Every way out tells the screen first and lets the waiting start-up go last, so start-up never goes on with a
   session a fault then clears. *(Added 10 Dec 26 — the round-2 security read, finding 2; made true of every way out
-  after Astra's round-3 read, finding 1.)*
+  after Astra's round-3 read, finding 1.)* No step of that recovery can stop the next: the attempt is checked first,
+  and the console line may itself fail without holding anything up *(added 10 Dec 26 — the round-4 reads, Astra 1,
+  Opus 3)*. If the busy round's end cannot be told to the screen, it is told once more a moment later *(Opus 5)*.
 - Every answer, rejection and clock is tagged with the attempt it belongs to. The one guard, first line of each
   handler: **`if (tag !== attempt || state !== 'waiting') return`** — so an answer that lands after either page, after
   the session is made, or for an attempt a Retry has replaced, does nothing at all (contract (d)).
@@ -249,6 +251,10 @@ step, once per made session**, exactly as the sign-in card does:
 - `'refused'` → read and thrown away (nothing more can happen on this page);
 - `'noanswer'` → **not touched**: he may press the sign-in Retry and get in, and the page must still reopen then. The
   note's own ten-minute age bounds it.
+- a fault of the app's own after the note was read (§1) → the note is **written back exactly as it was**, its age
+  still running from when it was written, so the Retry that then gets in opens the page, once. A note this same page
+  wrote is never kept. *(Added 10 Dec 26 — Astra's round-4 read, finding 3: the note was spent before the outcome
+  stood, and the page was lost.)*
 
 Whether the note survives a reload inside the player's frame at all — it sits in the frame's session storage, which an
 iPhone may wipe — is the walk's to answer; if not, the first page opens, as the code already allows.

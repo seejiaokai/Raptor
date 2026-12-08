@@ -20,8 +20,9 @@ import * as auth from '../state/auth'
 import * as view from '../state/view'
 import { PEOPLE } from '../engine/people'
 import { identityKey, setTrialDigestsSeam } from './identity'
-import { PA_ANSWER_MAX_MS, paState, primePaAnswer, resetPaSignInForTests, retryPaSignIn, setAskSeam, setPaReloadSeam, startPaSignIn } from './signin'
-import { noteReopen, REOPEN_KEY } from '../ui/pagedownload'
+import { PA_ANSWER_MAX_MS, paRetryBusy, paState, primePaAnswer, resetPaSignInForTests, retryPaSignIn, setAskSeam, setPaReloadSeam, startPaSignIn } from './signin'
+import { noteReopen, REOPEN_KEY, RETRY_MIN_MS } from '../ui/pagedownload'
+import { watchSaves } from '../storage/savewait'
 
 const T = '00000000-0000-4000-8000-000000000001'
 const ADMIN = '00000000-0000-4000-8000-000000000003'
@@ -248,7 +249,7 @@ describe('(d) two pages, late and stale answers', () => {
       expect(paState()).toBe('refused')
     }
   })
-  it('a second answer after the session is made changes nothing (no second resetSession)', async () => {
+  it('the first ask’s answer, landing after a Retry’s ask has signed him in, is dropped as an older attempt’s: no second session', async () => {
     /* a second answer that really arrives (Astra's round-3 read, 10 Dec 26: a promise answers once, so resolving the
        same one again delivered nothing): the first ask goes unanswered past the clock, the Retry's ask signs him in,
        and only then does the first ask's answer land — for the other account */
@@ -346,29 +347,38 @@ describe('(d) two pages, late and stale answers', () => {
      (Retry reloading, not asking). Every way out now tells the screen first; a fault there ends as "hasn't answered",
      with no session, and only then is start-up let go. One case a way out: the answer, the refusal, the clock. */
   describe('a fault in telling the screen, on each way out', () => {
-    const ways: [string, (c: any[]) => Promise<void>][] = [
-      ['a listed account’s answer', async c => { c[0].resolve(answer(T, ADMIN)); await flush() }],
-      ['a refusal', async c => { c[0].resolve(answer(T, OTHER)); await flush() }],
-      ['the clock', async () => { await vi.advanceTimersByTimeAsync(PA_ANSWER_MAX_MS) }],
+    /* the state each way out has reached when it tells the screen: the fault below is thrown only then — and, for the
+       answer, only with the session made — so it is provably the telling's own, never one raised earlier by something
+       the session's making calls (the round-4 Opus read, 10 Dec 26, finding 4) */
+    const ways: [string, 'in' | 'refused' | 'noanswer', (c: any[]) => Promise<void>][] = [
+      ['a listed account’s answer', 'in', async c => { c[0].resolve(answer(T, ADMIN)); await flush() }],
+      ['a refusal', 'refused', async c => { c[0].resolve(answer(T, OTHER)); await flush() }],
+      ['the clock', 'noanswer', async () => { await vi.advanceTimersByTimeAsync(PA_ANSWER_MAX_MS) }],
     ]
-    for (const [what, run] of ways) {
-      it(`${what}: start-up sees "hasn't answered" and no session; nothing uncaught; Retry asks again`, async () => {
+    /* and again with the console itself failing: the fault's one line must not be able to stop the recovery (the
+       round-4 reads, 10 Dec 26 — Astra 1, Opus 3: start-up then waited for ever under the claw) */
+    for (const consoleFails of [false, true]) for (const [what, reached, run] of ways) {
+      it(`${what}${consoleFails ? ', the console failing too' : ''}: start-up sees "hasn't answered" and no session; nothing uncaught; Retry asks again`, async () => {
         const uncaught: unknown[] = []
         const onUncaught = (e: unknown) => { uncaught.push(e) }
         process.on('unhandledRejection', onUncaught)
         process.on('uncaughtException', onUncaught)
-        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => { if (consoleFails) throw new Error('the console failed') })
         try {
           const calls = player(); primePaAnswer()
           const seen: unknown[] = []
           void startPaSignIn().then(() => { seen.push(paState(), auth.SESSION) })
           await flush()
-          vi.mocked(store.notify).mockImplementationOnce(() => { throw new Error('a fault in the repaint') })
+          let thrown = 0
+          vi.mocked(store.notify).mockImplementation(() => {
+            if (thrown === 0 && paState() === reached && (reached !== 'in' || auth.SESSION)) { thrown++; throw new Error('a fault in the repaint') }
+          })
           await run(calls)
+          expect(thrown, 'the fault was raised in the telling itself').toBe(1)
           expect(seen, 'what start-up sees the moment it is let go').toEqual(['noanswer', null])
           expect(paState()).toBe('noanswer')
           expect(auth.SESSION).toBeNull()
-          expect(warn.mock.calls).toEqual([['TALON: the sign-in could not be finished']])
+          if (!consoleFails) expect(warn.mock.calls).toEqual([['TALON: the sign-in could not be finished']])
           let reloads = 0
           setPaReloadSeam(() => { reloads++ })
           retryPaSignIn()
@@ -385,6 +395,45 @@ describe('(d) two pages, late and stale answers', () => {
         }
       })
     }
+    it('a refusal by the player, the console failing: still the Retry page, start-up let go, nothing uncaught', async () => {
+      const uncaught: unknown[] = []
+      const onUncaught = (e: unknown) => { uncaught.push(e) }
+      process.on('unhandledRejection', onUncaught)
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => { throw new Error('the console failed') })
+      try {
+        const calls = player(); primePaAnswer()
+        let done = false
+        void startPaSignIn().then(() => { done = true })
+        calls[0].reject(new Error('refused by the player')); await flush()
+        expect([paState(), done]).toEqual(['noanswer', true])
+        vi.useRealTimers()
+        await new Promise(res => setTimeout(res, 30))
+        expect(uncaught).toEqual([])
+      } finally {
+        process.off('unhandledRejection', onUncaught)
+        warn.mockRestore()
+      }
+    })
+  })
+  /* the round-4 Opus read, 10 Dec 26, finding 5: a fault in the repaint when the busy round ends left the button busy
+     and unpressable until something else repainted */
+  it('the busy round after a press that could not reload: its end is told again if the telling faults', async () => {
+    watchSaves({ status: 'failed' } as any)
+    try {
+      retryPaSignIn()
+      expect(paRetryBusy()).toBe(true)
+      vi.mocked(store.notify).mockClear()
+      vi.mocked(store.notify).mockImplementationOnce(() => { throw new Error('a fault in the repaint') })
+      await vi.advanceTimersByTimeAsync(RETRY_MIN_MS)
+      expect(paRetryBusy(), 'the round is over').toBe(false)
+      expect(vi.mocked(store.notify), 'told once, and it faulted').toHaveBeenCalledTimes(1)
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(vi.mocked(store.notify), 'told again, so the button comes back').toHaveBeenCalledTimes(2)
+    } finally {
+      watchSaves(null)
+      vi.mocked(store.notify).mockReset()
+      vi.mocked(store.notify).mockImplementation((await vi.importActual<any>('../state/store')).notify)
+    }
   })
 })
 
@@ -396,6 +445,37 @@ describe('(f) the page a failed-download Retry asked to reopen (D1635)', () => {
     await signInWith(answer(T, ADMIN))
     expect(view.CURPAGE).toBe('leavewar')
     expect(sessionStorage.getItem(REOPEN_KEY)).toBeNull()
+  })
+  /* Astra's round-4 read, 10 Dec 26, finding 3: the note was used up before the screen was told, so a fault there lost
+     the page — the Retry that then got in opened the first page */
+  it('a fresh note + a good answer whose telling faults → the note is kept as it was; the Retry that gets in opens the page, once', async () => {
+    const at = Date.now() - 60_000
+    note('tracker', at)
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const calls = player(); primePaAnswer(); void startPaSignIn()
+      await flush()
+      let thrown = 0
+      vi.mocked(store.notify).mockImplementation(() => {
+        if (thrown === 0 && paState() === 'in' && auth.SESSION) { thrown++; throw new Error('a fault in the repaint') }
+      })
+      calls[0].resolve(answer(T, ADMIN)); await flush()
+      expect([thrown, paState(), auth.SESSION]).toEqual([1, 'noanswer', null])
+      expect(JSON.parse(sessionStorage.getItem(REOPEN_KEY)!), 'the note as it was written, its age with it').toEqual({ page: 'tracker', at })
+      expect(view.CURPAGE, 'nobody is in, so no page was opened').not.toBe('tracker')
+      retryPaSignIn(); calls[1].resolve(answer(T, ADMIN)); await flush()
+      expect(auth.SESSION).toMatchObject({ user: 'acad' })
+      expect(view.CURPAGE).toBe('tracker')
+      expect(sessionStorage.getItem(REOPEN_KEY), 'used once').toBeNull()
+      /* and not a second time: a later sign-in on a fresh state opens the first page */
+      store.resetSession(null); resetPaSignInForTests(); setTrialDigestsSeam(() => DIGESTS)
+      await signInWith(answer(T, ADMIN))
+      expect(view.CURPAGE).not.toBe('tracker')
+    } finally {
+      vi.mocked(store.notify).mockReset()
+      vi.mocked(store.notify).mockImplementation((await vi.importActual<any>('../state/store')).notify)
+      warn.mockRestore()
+    }
   })
   it('a fresh note + an off result → the note is gone, the page not used', async () => {
     note('tracker'); acct('acad').on = false

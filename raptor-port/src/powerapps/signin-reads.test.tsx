@@ -66,7 +66,7 @@ describe('the gate’s fallback page has a working way forward (Opus F1, Fable F
     expect(reloads).toBe(1)
     await act(async () => { r.unmount() }); h.remove()
   })
-  it('but never while a save waits: the press does nothing until the save has landed (the fix read, F1)', async () => {
+  it('but never while a save waits: the press reloads nothing until the save has landed (the fix read, F1)', async () => {
     let reloads = 0
     setPaReloadSeam(() => { reloads++ })
     await signInAs(ADMIN)
@@ -78,7 +78,8 @@ describe('the gate’s fallback page has a working way forward (Opus F1, Fable F
       watchSaves({ status: 'saved' } as any)
       retryPaSignIn()
       expect(reloads).toBe(1)
-    } finally { watchSaves(null) }
+      /* (the first press started the button's busy round — the next test's; its real timer is cleared here) */
+    } finally { watchSaves(null); resetPaSignInForTests() }
   })
   /* the round-3 Opus read, 10 Dec 26, finding 2: that press showed nothing at all and the button stayed live. As for the
      failed-page Retry (D1636), a press that cannot reload still reads as tried: the button's own busy look for one
