@@ -2,7 +2,7 @@
 
 **What it is (D1532, D3076):** Raptor as it is today — saving in the browser, no database — put inside Power Apps as a
 code app on his own test account, so he can test Microsoft's sign-in, his iPhone and the Power Apps player himself.
-About 2 days of work. Then [DB-LIMITS-TEST] (D3190) on the same environment. The database step stays at the end
+About 2 days of work. Beside it, once his test account is ready, [DB-LIMITS-TEST] (D3389, which replaced D3190) on the same environment. The database step stays at the end
 (D473); nothing of Raptor's real table list is built here (D1749, D1571).
 
 **Sources:** the move plan `2026-10-31-m365-move-plan.md` (points 6, 25, 26, 31; §Platform flags), the research
