@@ -454,6 +454,18 @@ into the batch comes after G1-2b, G1-3's other presses, G1-4, G1-6 and G1's full
 152 — days, not hours; it will message this chat naming the batch commit. Its note for that row: the table's new column
 "counts typed boxes" stays unset (a slid colour never asks), and the row needs no door in `state/guard.ts`. Left: (1)
 D3360 with D3363 on its word; (2) R5 drawn, then put; (3) BL5, then the join.
+**8 Dec 26 (chat 322) — R5 DRAWN AND PUT (card 155):** with eight squadrons (Saber, a master admin, sees all) Admin →
+Display's preview cuts its Show row at its edge — after 151 on a desktop (seven fit, measured 336 wide), after 150 on a
+phone (five and a sliver, 304 wide) — and, being a look (`inert`), cannot be slid, so a squadron opened past the edge
+never shows its slide there. Drawn on the real app at 402 and 1536 (`scripts/handpass/c322/c322-r5-draw.mjs`, no
+errors): A, the preview's row wraps, its second line starting under the first button (recommended — the preview is there
+to show the colours, his D3400 card 130; the real bell stays one sliding row, D2321); B, the row moves along to the
+squadron open; C, leave it. Words: Opus drafted, a fresh Fable adjusted (15 changes, two counts corrected against the
+pictures); both in `raptor-port/docs/mock/2026-12-08-display-r5/`, with the page and its pictures. Put on the bell's own
+page https://claude.ai/artifact/EFCm8ZCPKFvrfGVsUm539b (cards 128–136 left it, answered — D3400, D3401); card 155 taken
+with the guard rail chat (323) told. **Waiting on his answer.** On A: a stylesheet change to the preview's row only
+(`ui/scheduler/15-admin-help.css`, beside `.bl-preview`) and a test naming his ruling; a LOOK. Left: (1) his answer to
+155, then its build; (2) D3360 with D3363 on the guard rail's word; (3) BL5, then the join.
 **To do (as filed):** step 0 first — a fresh Fable's read of §21.3 and §19.5–§19.8, §19.13 against his answers and every later ruling (D2728; D2825 has since dropped every refusal, which sets D2731 Q4's "Blocked:" note aside — the census §3 names the one question that leaves). Then BL0, BL1, BL3, BL4 are ready; BL2 waits on that one answer for its unsaved-colour piece. Each step red first; the readers of §21.3.
 **His answers of 5 Dec 26 (the night questions page):** D3326 — a man named on a one-squadron bell still wears his home number (to build; today plain); D3327 (look only) — as built: an off Show button plain grey, one left on the app's light blue with no numbers, "Made an admin of 149 · Kestrel", no new line on a sign-in undone and redone, numbers only when two or more are on, a member's grey number, "moved to" by the line's own day, no home number on a posting line, 150's approved blue; D3328 — each squadron keeps the starting colour it was made with (the saved slot, as built); D3329 — bug reports for master admins only, everywhere: Help's list hidden from other admins, only master admins' bells ring, always, even for a squadron switched off under Show (to build, with BL4). Still his, not answered: 107 — an unsaved colour change at a squadron pick (with every refusal dropped by D2825), and whether Reset acts at the press or on Save (drawn first, with BL2).
 **His D3337 and D3338 (5 Dec 26, cards 110 and 111, "110 T1, 111 U1"):** D3337 — BL3's Signed line reads "Saber · 142" for a man of another squadron, the number his squadron on the day he signed, kept with the published day (the drawing `raptor-port/docs/mock/2026-12-05-s3-signed-line/card-T.md`); D3338 — BL4 starts now in chat A283, a fresh Fable helper building it red first to D3329, with its own bug check.

@@ -4022,3 +4022,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** To build the parent, the changed files were put back to HEAD in the working copy, built, then restored. The code check (React Doctor) was running in the background over the same working copy and read the files at an unknown moment during the swap, so its "no new finding" could not be trusted and had to be run again (about 10 minutes).
 **Suggested improvement:** walk-scripts.md's two-frozen-builds pattern: build the parent from a separate copy (a `git archive` of the parent commit with the picture excludes, or a second worktree), never by swapping files in the working copy; or, at the least, start no background check until both builds exist.
 **Principle:** Never mutate a working tree that a long-running background job is reading; build alternate versions from a separate copy.
+
+### Observation 1265: A question card's per-device count written from one device's measurement
+
+**Status:** OPEN
+**Date:** 2026-12-08
+**Session context:** chat 322 drawing R5 (Admin → Display's preview row cut at its edge) as a question card, phone and desktop (numbered past 1264 on claude/rules-tighten-b-312)
+**Skill:** brainstorming (mockups-on-the-real-app.md)
+**Type:** open-source
+**Phase/Area:** writing the card's words from the drawing script's measurements
+
+**Issue:** The drawing script measured where the row was cut on each device (desktop: seven buttons fit; phone: five and a sliver), but the draft card said "seven or more squadrons" and "nothing tells him more are hidden" for both. Both were true only of the desktop. The fresh word reader caught them by checking each claim against each picture; without that read the card would have put a wrong threshold to the owner.
+**Suggested improvement:** in the mock-ups guide, a step before drafting: list every number or "nothing shows" claim the card will make, and fill it per device from the script's own measurement file, never from the picture looked at last; the word reader's brief always says "check every claim against every picture, device by device".
+**Principle:** A claim about what a screen shows holds per device; write each device's figure from its own measurement, and have the reviewer check claims picture by picture.
