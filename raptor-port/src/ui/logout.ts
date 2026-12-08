@@ -29,11 +29,12 @@ export function setReloadSeam(fn: () => void): () => void { const prev = reloadP
 
 /* G1-3 — "DISCARD WHAT YOU TYPED?" AT LOGOUT (his D3349, D3413 138 A; D2592's order — one question at a time, never one over
    the other; the G1-3 brief, docs/superpowers/briefs/2026-12-08-msq-guard-g1-3-brief.md, its Revision 2 items 3–5). The ask
-   sits HERE, inside the one Logout, so no press of it can miss it (the brief's F6). The order, until he answers the
-   questions his look holds (Revision 2 item 4):
+   sits HERE, inside the one Logout, so no press of it can miss it (the brief's F6). The order while the questions his look
+   holds wait (Revision 2 item 4):
    (a) a CHANGED Input window is left exactly as today — not asked about here, and left out of the card (its own question at
        Logout, and the case of it beside another form, are not drawn: they wait for him). An UNCHANGED one is closed with no
-       question before the Tracker's question, so it never stands over it (F3 — the builder's reading, named in its report);
+       question before the Tracker's question, so it never stands over it (F3 — a choice of this build, listed in its
+       report for his look);
    (b) G1's card for every other counted form — a sign-out loses them all — hanging from the Logout pressed (drawn: round
        two's picture 02, on the top bar and in the ☰ menu). Keep editing: he stays signed in, nothing changed. Discard: on;
    (c) the Tracker's own question about unsaved chart edits (D129). Discard, then the Tracker's Stay: today's road — he
