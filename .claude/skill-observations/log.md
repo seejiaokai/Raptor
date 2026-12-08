@@ -2786,3 +2786,42 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The wait loop asked "is any run of commit X queued or in progress?" twenty seconds after the push. GitHub had not yet created any run for X, so the answer was no and the loop ended at once, printing the previous commit's results as if they were the new ones. Worse, no run for X ever came: the pull request had begun to clash with `main` (another chat merged notes in between), and a clashing pull request starts no checks. Only reading the commit ids in the printed lines showed the mistake.
 **Suggested improvement:** The wait first waits for at least one run whose commit is the one pushed (with a time limit), and if none appears, checks whether the pull request can merge (`gh pr view <n> --json mergeable`) and says so; then waits for each to finish and reads its conclusion (Observation 936). Belongs in the committed wait script [CHECK-TOOLS-HARDEN] (y) names.
 **Principle:** A wait for something to finish must first see it start; "nothing is running" is equally true before it has begun, and a run that never starts needs its own check.
+
+### Observation 1262: A script edited while a background run of it is still going runs stray lines
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** Talon rehearsal 2, chat A (319) — a multi-step bash script (`part4.sh <step>`) run step by step in the background while a reader's fixes were folded into the same file (number taken past 1261, the highest on the other open branches)
+**Skill:** New skill candidate: running a rehearsal or runbook from scripts
+**Type:** open-source
+**Phase/Area:** Running a step of a script in the background while working on its later steps
+
+**Issue:** One step of a step-by-step bash script was running in the background (about five minutes). Meanwhile a reader's fixes to a LATER step were edited into the same file, which made it longer. Bash reads a script from disk as it goes: when the running step ended, bash carried on reading the edited file from the byte where the old file had ended, landed mid-line in another step, and ran a fragment of it — here harmless (a read of a file not yet made, then a stop), but the same slip a few lines earlier would have run a step that rewrites history. The run's exit code also became the fragment's, not the step's.
+**Suggested improvement:** Every background run of a step script runs a frozen copy (`cp step.sh run/step-<name>.sh; bash run/step-<name>.sh <step>`), never the file being edited; or the script wraps its whole body in a function called on its last line (`main "$@"; exit`), so bash has parsed it all before running any of it. Put the rule in the runbook's ground rules and in the walk-scripts guide.
+**Principle:** A shell script is read while it runs; never edit a script while any run of it is in flight — run a frozen copy, or make the script parse whole before it starts.
+
+### Observation 1264: A push run inside a script is invisible to a command-line push guard
+
+**Status:** OPEN
+**Date:** 2026-12-08
+**Session context:** Talon rehearsal 2, part 9 (chat 319): a trial push of a rewritten history to a private practice project, meant to prove the PC's push guard lets the real day's batch lines through. (Numbered past 1263, held on another branch.)
+**Skill:** New skill candidate: guarded-push-rehearsal
+**Type:** open-source
+**Phase/Area:** Writing a script that pushes, where a hook guards pushes
+
+**Issue:** The first draft ran every git push inside a bash script; the agent's tool call was only `bash part9.sh batch`. A PreToolUse push guard reads the command line it is handed, so it never saw the pushes, and the rehearsal would have "passed" without proving the guard accepts the real day's lines or how long its look-ups take. A fresh reader caught it before the first push.
+**Suggested improvement:** Where a guard or hook is part of what a rehearsal proves, the script only prepares and prints the exact push line (and writes it to a file); the agent runs that saved line as its own tool call; a separate step reads the result back. Say in the record which pushes went through the guard.
+**Principle:** A rehearsal proves only the path it actually takes: if a safeguard watches commands, the command must reach it in the same form the real day will use.
+
+### Observation 1267: A line handed to the person to paste is tried first in the shell they will paste it into
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** Talon rehearsal 2, part 9 — the owner pasted the trial push of `main` into the app's Terminal panel (numbered past 1265–1266, found on another open branch)
+**Skill:** New skill candidate: handing a command to a non-technical person
+**Type:** open-source
+**Phase/Area:** Preparing a command the person runs themselves
+
+**Issue:** The line `git -C <bare copy> push …` had been checked only in the agent's own shell (Git Bash), where it worked. The person's Terminal panel opened PowerShell with a different environment, whose git refused a bare repository named with `-C` ("safe.bareRepository is 'explicit'"). Nothing was sent, but the person met a fatal error and had to come back with a screenshot; the form `git --git-dir=<bare copy> …` worked there.
+**Suggested improvement:** Before a line goes to the person, run a harmless read-only twin of it (the same program, the same way of naming the folder, e.g. `git --git-dir=<copy> rev-parse main`) in the very shell they will use — here the PowerShell tool, or the terminal tab itself — and send only a form that passed there.
+**Principle:** A command proven in the agent's shell is not proven in the person's: environments differ in settings that only show at run time, so test the exact shape in the person's own shell first.
