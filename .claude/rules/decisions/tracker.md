@@ -87,13 +87,13 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - Deleting a ball wipes its marks (a new ball with the same code starts ungraded, not counted in Overall) and its typed details, a built-in chart's shipped wording not being typed work; both at ✓ Save changes (and "Revert edits only", for the balls the edits had added); an undo before the save brings them back [D124, D130].
 - The reorder windows (courses, syllabi, crew) take a finger drag in the app's own look: the grip ⠿, not ☰, the carried row ringed, one landing line in the gap, never a box, the list scrolling at its edge; a mouse drag wears the same; the grip's touch area is bigger than it looks, as drawn [D922, D924].
 - "Drag a row, or use ▲/▼." is deleted from all three windows, each one's second sentence kept, "This sets the order of the Syllabus dropdown for every course." among them [D924].
-- A change to a student's pace, either end date or his lull periods is an undo step (↶ / Ctrl+Z, ↷ / Ctrl+Y) from the app's top bar, the Tracker's own pair gone; not undoable: adding, removing or renaming students, courses and syllabi; event details; Import [D372, D347, D348, D1538].
+- A change to a student's pace, either end date or his lull periods is an undo step (↶ / Ctrl+Z, ↷ / Ctrl+Y) from the app's top bar, the Tracker's own pair gone; not undoable: adding, removing or renaming students, courses and syllabi; event details; Import [D372, D348, D1538].
 
 ## Built, held by tests
 - Built, held by tests (each named by a test; the detail is in the app and its full row): D122, D123, D126, D127, D128, D129, D157, D370, D371, D462, D463, D981, D982, D1002, D1004, D1006, D1007, D1015, D1860.
 
 ## From other areas (each stated on its own area's file)
-- The design file's (the screen rules the Tracker shares: bands, marks, menus, legends, search boxes, rings, drags, the gear): D1901, D1655, D1667, D347, D348, D672, D1706, D1703, D1793, D1700, D1792, D1704, D1701, D926, D1134, D1127, D1122, D1567, D1607, D1610, D1611, D1632, D1631, D1633, D1638, D1635, D876, D887, D1614, D895, D1509, D1707.
+- The design file's (the screen rules the Tracker shares: bands, marks, menus, legends, search boxes, rings, drags, the gear): D1901, D1655, D1667, D348, D672, D1706, D1793, D1792, D1701, D926, D1134, D1127, D1122, D1567, D1611, D1632, D1638, D1635, D876, D1614, D895, D1707.
 - The Inputs pages' (edge lists, title pencil, cut inputs): D900, D893, D897, D919, D999.
 - The Leave War's (glow, pinch, scroll, order, the day in view; the half as .5, the Tracker's ½ kept until he says): D881, D1287, D1246, D1397, D1290, D1449.
 - The scheduler's (the one calendar, names at the time, the keys, a flash): D796, D797, D800, D824, D1012, D1020, D1589, D1081, D1412, D1038.
