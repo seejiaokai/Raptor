@@ -155,3 +155,20 @@ part that fails and is changed gets its own fresh check before it runs again.
   Parts 0–8 run before it, so his yes is not waited on.
 - **At the end:** the filled table in plain words — passed, failed or not run, each with its number — the measured
   size and times, and what is left before his go.
+
+## What the run of 8 Dec 26 taught (chats 319 and 320) — for the day's own run
+
+- **Run every script from a frozen copy** (`CH/run/`), never the file being edited: bash reads a script as it runs, so
+  an edit made while a step ran in the background made it read on into the new file's end and run a fragment of
+  the next step (part 4, no harm, checked).
+- **A file removed in a bare copy goes through `update-index --index-info` with a mode-0 line** (or `-z` input):
+  `update-index --force-remove` needs a work tree and fails in a bare one (part 12's first run).
+- **A push is run by the agent as its own command,** printed by the script and run as printed: the push guard reads
+  only the agent's own command line, so a push inside a script passes unseen.
+- **Every line he pastes names a bare copy with `git --git-dir=<copy> …`, never `git -C <copy> …`:** his Terminal
+  panel's git refuses a bare copy named with `-C` (`safe.bareRepository` is `explicit` there).
+- **A read loop never uses bash's `$_`** as its variable: it is never empty, so the loop runs one turn too many.
+- **A keep file of a branch with no walk pictures holds one blank line,** never 0 bytes — the "empty file" bar
+  trips only on a missing file or a 0-byte one.
+- **Never run a browser check alongside a unit suite,** even a short one: it made the suite time out (chat B).
+- **A helper's report is taken from its transcript by script** when its own Write is refused.
