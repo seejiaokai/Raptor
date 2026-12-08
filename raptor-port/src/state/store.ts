@@ -1243,7 +1243,9 @@ export function initStore(policy: { seedDemo: boolean } = { seedDemo: true }) {
     seedDemoSans()
     /* demo-only medical lifecycle rows + placeholder documents (same boot-only
        home and blindness guarantee — see state/demoseed.ts) */
-    seedDemoMedical(docAdd)
+    /* added quietly: nobody attached these, so a drawer that failed or is slow to open must not greet a first
+       start with "Couldn't save that document" (state/docs.ts docAdd `quiet`) */
+    seedDemoMedical(f => docAdd(f, { quiet: true }))
     /* one input filed for several people, so every list shows a shared input from the first look (state/demoseed.ts) */
     seedDemoGroup()
     /* an input filed for ALL AVAIL and an Event filed for ALL, so both are on every list from the first look */

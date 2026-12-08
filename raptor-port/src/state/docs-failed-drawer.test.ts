@@ -2,7 +2,7 @@
    document drawer fails to open, a later upload is shown from memory, never written, and NO warning fires — so the
    file is gone after a reload and nobody was told. Written as tests that fail before the fix (bug-check order §4). */
 import { describe, expect, it, afterAll, afterEach, vi } from 'vitest'
-import { docAdd, docBoot, docGet } from './docs'
+import { docAdd, docBoot, docGet, docWritesWaiting } from './docs'
 import type { DocDurable, DocRec } from './docs'
 
 const png = () => new Blob([new Uint8Array(4)], { type: 'image/png' }) as any
@@ -83,10 +83,11 @@ describe('a new document when the drawer failed to open (Astra, hosting trial)',
   describe('a save the drawer never confirms', () => {
     afterEach(() => { vi.useRealTimers() })
 
-    /* a drawer whose opening never settles, with a put the test settles by hand (or never) */
+    /* an OPEN drawer with a put the test settles by hand (or never). Until round 4 this was a drawer whose opening
+       never settles; an upload behind one of those is now told at once (the round 4 group below), so the wait's own
+       cases — nothing before the limit, once at it — are held on a drawer that opened and then stopped answering. */
     function silent(put: () => Promise<void>): DocDurable {
-      const late = new Promise<DocRec[]>(() => {})
-      return { load: () => Promise.reject(Object.assign(new Error('slow'), { late })), put }
+      return { load: () => Promise.resolve([]), put }
     }
 
     it('warns once when the save is still unconfirmed after the limit', async () => {
@@ -179,6 +180,172 @@ describe('a new document when the drawer failed to open (Astra, hosting trial)',
       await flush()
       expect(docGet('doc-earlier-boot-late')).toBeNull()
       expect(told, 'and the screens are not told').toBe(0)
+    })
+  })
+
+  /* the two blind reads of the finished fix (10 Dec 26). */
+  describe('round 4: the drawer still opening, the same drawer started twice, a write from an earlier start, the demo', () => {
+    afterEach(() => { vi.useRealTimers() })
+    const flush = () => new Promise(r => setTimeout(r, 0))
+    const row = (id: string): DocRec => ({ id, name: 'old.png', mime: 'image/png', size: 4, blob: png() })
+    /* a drawer start-up stopped waiting for: its opening is settled by the test, or never */
+    function opening(put: () => Promise<void> = () => new Promise<void>(() => {})) {
+      let open!: (rows: DocRec[]) => void, fail!: () => void
+      const late = new Promise<DocRec[]>((res, rej) => { open = res; fail = () => rej(new Error('gone')) })
+      late.catch(() => {})
+      const d: DocDurable = { load: () => Promise.reject(Object.assign(new Error('slow'), { late })), put }
+      return { d, open: (rows: DocRec[] = []) => open(rows), fail: () => fail() }
+    }
+    /* a drawer that opened at once */
+    const opened = (put: () => Promise<void>): DocDurable => ({ load: () => Promise.resolve([]), put })
+
+    /* (a) a reload inside the ten seconds lost the file with nothing said: the wait died with the page */
+    it('an upload while the drawer is still opening warns at once, before any wait', async () => {
+      vi.useFakeTimers()
+      const warned: DocRec[] = []
+      await docBoot(opening().d, r => { warned.push(r) })
+      const { id } = docAdd(png())
+      expect(warned.map(r => r.id), 'told at once').toEqual([id])
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(warned.map(r => r.id), 'and only once').toEqual([id])
+    })
+
+    it('once the drawer has opened after all, a new upload is silent again', async () => {
+      const warned: DocRec[] = []
+      const o = opening(() => Promise.resolve())
+      await docBoot(o.d, r => { warned.push(r) })
+      const first = docAdd(png()).id
+      o.open()
+      await flush()
+      docAdd(png())
+      expect(warned.map(r => r.id)).toEqual([first])
+    })
+
+    it('counts the writes not yet confirmed, for the leave-page guard', async () => {
+      let done!: () => void
+      await docBoot(opened(() => new Promise<void>(res => { done = res })))
+      expect(docWritesWaiting()).toBe(0)
+      docAdd(png())
+      expect(docWritesWaiting()).toBe(1)
+      done()
+      await flush()
+      expect(docWritesWaiting()).toBe(0)
+    })
+
+    it('a refused write stops counting too', async () => {
+      let refuse!: () => void
+      await docBoot(opened(() => new Promise<void>((_, rej) => { refuse = () => rej(new Error('full')) })), () => {})
+      docAdd(png())
+      expect(docWritesWaiting()).toBe(1)
+      refuse()
+      await flush()
+      expect(docWritesWaiting()).toBe(0)
+    })
+
+    /* (b) the late answers went by which drawer, not which start */
+    it('the same drawer started twice: the first start failing late does not take the drawer away', async () => {
+      const warned: DocRec[] = []
+      const put: string[] = []
+      let failLate!: () => void
+      const late = new Promise<DocRec[]>((_, rej) => { failLate = () => rej(new Error('gone')) })
+      late.catch(() => {})
+      let n = 0
+      const d: DocDurable = {
+        load: () => (n++ ? Promise.resolve([]) : Promise.reject(Object.assign(new Error('slow'), { late }))),
+        put: r => { put.push(r.id); return Promise.resolve() },
+      }
+      await docBoot(d, r => { warned.push(r) })
+      await docBoot(d, r => { warned.push(r) })
+      failLate()
+      await flush()
+      const { id } = docAdd(png())
+      expect(put, 'still written to the drawer').toEqual([id])
+      expect(warned).toEqual([])
+    })
+
+    it('the same drawer started twice: the first start opening late fills nothing and tells no screen', async () => {
+      let openLate!: (rows: DocRec[]) => void
+      const late = new Promise<DocRec[]>(res => { openLate = res })
+      let n = 0
+      const d: DocDurable = {
+        load: () => (n++ ? Promise.resolve([]) : Promise.reject(Object.assign(new Error('slow'), { late }))),
+        put: () => Promise.resolve(),
+      }
+      let told = 0
+      await docBoot(d, undefined, () => { told++ })
+      await docBoot(d, undefined, () => { told++ })
+      openLate([row('doc-same-drawer-late')])
+      await flush()
+      expect(docGet('doc-same-drawer-late')).toBeNull()
+      expect(told).toBe(0)
+    })
+
+    /* (c) an old write warned through whichever callback the next start brought */
+    it('a write still waiting when the app starts its drawer again never warns the new start, and leaves no wait', async () => {
+      vi.useFakeTimers()
+      const old: DocRec[] = [], fresh: DocRec[] = []
+      await docBoot(opened(() => new Promise<void>(() => {})), r => { old.push(r) })
+      docAdd(png())
+      await docBoot(opened(() => Promise.resolve()), r => { fresh.push(r) })
+      expect(vi.getTimerCount(), 'the old wait is gone').toBe(0)
+      expect(docWritesWaiting(), 'and it no longer holds the page').toBe(0)
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(fresh).toEqual([])
+      expect(old).toEqual([])
+    })
+
+    it('nor when the old write is refused afterwards', async () => {
+      const fresh: DocRec[] = []
+      let refuse!: () => void
+      await docBoot(opened(() => new Promise<void>((_, rej) => { refuse = () => rej(new Error('full')) })), () => {})
+      docAdd(png())
+      await docBoot(opened(() => Promise.resolve()), r => { fresh.push(r) })
+      refuse()
+      await flush()
+      expect(fresh).toEqual([])
+      expect(docWritesWaiting()).toBe(0)
+    })
+
+    it('nor when the next start has no drawer at all', async () => {
+      vi.useFakeTimers()
+      const old: DocRec[] = []
+      await docBoot(opened(() => new Promise<void>(() => {})), r => { old.push(r) })
+      docAdd(png())
+      await docBoot(null)
+      expect(vi.getTimerCount()).toBe(0)
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(old).toEqual([])
+    })
+
+    /* (d) the demo's own certificates raised the warning on the first screen, though nobody had attached anything */
+    it('a quiet add (the demo seed) never warns, with the drawer failed or still opening; a person\'s upload still does', async () => {
+      vi.useFakeTimers()
+      const warned: DocRec[] = []
+      await docBoot(broken(), r => { warned.push(r) })
+      expect(docAdd(png(), { quiet: true }).id, 'still stored for this session').not.toBe('')
+      expect(warned).toEqual([])
+      const { id } = docAdd(png())
+      expect(warned.map(r => r.id)).toEqual([id])
+
+      warned.length = 0
+      await docBoot(opening().d, r => { warned.push(r) })
+      docAdd(png(), { quiet: true })
+      expect(vi.getTimerCount(), 'no wait is kept for it').toBe(0)
+      expect(docWritesWaiting(), 'and it never holds the page').toBe(0)
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(warned).toEqual([])
+    })
+
+    it('the app\'s first start seeds its demo certificates without a warning', async () => {
+      const warned: DocRec[] = []
+      await docBoot(broken(), r => { warned.push(r) })
+      const { initStore } = await import('./store')
+      const inputs = await import('../engine/inputs')
+      initStore()
+      expect(inputs.INPUTS.some((r: any) => r.docId && docGet(r.docId)), 'the demo did seed certificates').toBe(true)
+      expect(warned).toEqual([])
+      const { id } = docAdd(png())
+      expect(warned.map(r => r.id)).toEqual([id])
     })
   })
 
