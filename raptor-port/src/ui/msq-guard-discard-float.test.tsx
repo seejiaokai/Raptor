@@ -10,8 +10,8 @@
 
    THE FIVE COUNTED WINDOWS (the second check's part 5 item 8): Inputs calendar settings, SANS calendar settings, a holiday,
    Every Monday, and the Calendar — whose ✕ also closes the holiday, Every-Monday and read-in sheet forms drawn with it. The
-   card hangs from the ✕ pressed; at Escape from the window's own ✕ (his D1626 — "one raised by a key with no control
-   (Escape) hangs from the control that does the same thing (the ✕)"). The Input window keeps its own question (his D1622,
+   card hangs from the ✕ pressed; at Escape from the window's own ✕, as the Input window's own question does at its ✕ and
+   Escape, which every similar question follows (his D1626). The Input window keeps its own question (his D1622,
    D3413 141 A) — never doubled; the four windows that only show things never ask.
 
    jsdom lays nothing out: here the card's control, its words and what each answer does; the browser file proves where the

@@ -172,6 +172,21 @@ export function trackerFormWindow(count) {
   if (!formWinFn) return null
   try { const w = formWinFn(count); return typeof w === 'string' ? w : null } catch (_) { return null }
 }
+/* G1-6b — "DISCARD WHAT YOU TYPED?" AT THE WAYS OUT OF THE TRACKER'S THREE FORMS (his D3413 140 A: "✕ and Escape ask on every
+   window as a tap outside does … Cancel never"; D3364 121 A; the G1-6 brief's Revision 3 and its second Fable check, F7):
+   "Edit details", "Edit poke-ball" and the flex settings ask first, at their surround (the flex settings' scrim), Escape and
+   the flex settings' ✕ — never at Cancel or Save. The question is the app's, so the app hands its asker in here, the way it
+   hands in "is he an admin?" above (ui/trackerdiscard.ts, loaded with the app); the Tracker calls it at those ways out
+   (core.js closeAsking) with the window's TRK_WINDOWS id and the way's own control (the flex ✕), or none. null — nothing to
+   ask (no form of that window holds two changed boxes, or nobody handed an asker in): close at once, in this same turn;
+   else a promise, true for Discard. */
+let discardAskFn = null
+export function setTrackerDiscardAsk(fn) { discardAskFn = typeof fn === 'function' ? fn : null }
+/** @param {string} win @param {Element | null} [at] @returns {Promise<boolean> | null} */
+export function trackerDiscardAsk(win, at) {
+  if (!discardAskFn) return null
+  try { const p = discardAskFn(win, at || null); return p && typeof p.then === 'function' ? p : null } catch (_) { return null }
+}
 let askingFn = null
 export function onTrackerAsking(f) { askingFn = typeof f === 'function' ? f : null }
 /** the Tracker's unsaved-edits question is up — asked by a pick or a sign-out, over whatever page he is on */

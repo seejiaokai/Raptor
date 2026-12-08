@@ -16,7 +16,7 @@ import * as FMT from './fileFormat.js';
 import * as FS from './fileStore.js';
 import { normalizeImport as normalizeFile, STUDENT_GUARD_MSG, STUDENT_CHART_MSG, sameDef, remapStudentsSyl } from './fileTransfer.js';
 import { findEvents } from './eventOrder.js';
-import { onTrackerSessionEnd, onBeforeTrackerLogout, onBeforeTrackerSwitch, trackerIsAdmin, onTrackerWindows, onTrackerAsking, onTrackerCloseShown, onTrackerCloseOpen, onTrackerStay, onTrackerEndArrange, onTrackerFormCount, onTrackerFormWindow } from '../role.js';
+import { onTrackerSessionEnd, onBeforeTrackerLogout, onBeforeTrackerSwitch, trackerIsAdmin, onTrackerWindows, onTrackerAsking, onTrackerCloseShown, onTrackerCloseOpen, onTrackerStay, onTrackerEndArrange, onTrackerFormCount, onTrackerFormWindow, trackerDiscardAsk } from '../role.js';
 /* Raptor's one edge feel (D899) */
 import { edgePan } from '../../ui/edgescroll';
 import { getPeople, onPeople, whoami, whoamiId, getGonePeople, onGonePeople, getMedInputs, onMedInputs } from '../people.js';
@@ -214,6 +214,24 @@ export function setTrkFormCount(win, count) {
 onTrackerFormCount(() => TRK_WINDOWS.filter(w => formCounts.has(w.id) && w.open()).map(w => formCounts.get(w.id)));
 /* the window a count came from — the very object handed over above, still open (G1-2: the card names that window) */
 onTrackerFormWindow(c => TRK_WINDOWS.find(w => formCounts.get(w.id) === c && w.open())?.id ?? null);
+/* G1-6b — "DISCARD WHAT YOU TYPED?" AT A FORM'S WAY OUT (his D3413 140 A: "✕ and Escape ask on every window as a tap
+   outside does … Cancel never"; D3364 121 A; the G1-6 brief's Revision 3, its second Fable check's F7): "Edit details",
+   "Edit poke-ball" and the flex settings ask at their surround (the flex settings' scrim), at Escape and at the flex ✕ —
+   each of those ways calls this in place of its close, with the window's TRK_WINDOWS id and the way's own control (the
+   flex ✕), or none. The app answers across role.js (trackerDiscardAsk): nothing to ask → `close` at once, in this turn,
+   as before; else the card stands, and only Discard runs `close` — the way's own close, unchanged. Never called by Cancel,
+   Save or the doors' closer (onTrackerCloseOpen): they close as before (the first Fable check's F3).
+   WHILE A CARD THE TRACKER ASKED STANDS (`discardAsking`, set as the seam is called and cleared as its answer settles —
+   counted, so a second ask that replaced the first never clears it early), the keys rest on the card's Keep editing: the
+   Delete and Ctrl+Z handlers below do nothing then, as they do behind the Tracker's own question (`dlg`). */
+let discardAsking = 0;
+export function closeAsking(win, at, close) {
+  const p = trackerDiscardAsk(win, at);
+  if (!p) { close(); return; }
+  discardAsking++;
+  const done = () => { discardAsking--; };
+  p.then(go => { done(); if (go) close(); }, done);
+}
 /* THE ONE CLOSER of the windows that only show things — each by its own way of closing, as a press outside or ✕ closes it;
    `id` one of them, or none for all. A door calls it only once its change is going through (ui/guard.ts closeShown). */
 onTrackerCloseShown(id => {
@@ -3604,6 +3622,8 @@ export function handleUndoKey(e) {
   const t = e.target;
   if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
   if (dlg) return;
+  /* (nor under "Discard what you typed?" asked of a form here — G1-6b, closeAsking: no chart step undone behind it) */
+  if (discardAsking) return;
   e.preventDefault();
   if (k === 'y' || e.shiftKey) doRedo(); else doUndo();
 }
@@ -6888,13 +6908,14 @@ export function handleEscapeKey(e) {
   if (copyOpen) { e.preventDefault(); closeCopy(); return; }
   /* The three editors (event details, the reorder list, the poke-ball editor)
      and the raw event list were the last dialogs Escape did nothing for. */
-  if (infoId != null) { e.preventDefault(); closeInfo(); return; }
+  /* ("Edit details" and "Edit poke-ball" ask "Discard what you typed?" first, at two boxes changed — G1-6b, closeAsking) */
+  if (infoId != null) { e.preventDefault(); closeAsking('infoId', null, closeInfo); return; }
   if (failLog) { e.preventDefault(); closeFailLog(); return; }
   if (downLog) { e.preventDefault(); closeDownLog(); return; }
   if (pop) { e.preventDefault(); closePop(); return; }
   if (showAllOpen) { e.preventDefault(); closeShowAll(); return; }
   if (ordMode) { e.preventDefault(); closeOrd(); return; }
-  if (editId != null) { e.preventDefault(); closeEdit(); return; }
+  if (editId != null) { e.preventDefault(); closeAsking('editId', null, closeEdit); return; }
   if (sylModalOpen) { e.preventDefault(); closeModal(); return; }
   if (!arrangeMode || tool !== 'line' || !drawing) return;
   e.preventDefault(); finishLine(drawing.pts.length >= 2);
@@ -6906,6 +6927,8 @@ export async function handleDeleteKey(e) {
      "Delete …?" queued behind the first, and Backspace in the question's own text box
      deleted a selected line (the leftovers' walk, walker a F2). Ctrl+Z already waits. */
   if (dlg) return;
+  /* (nor under "Discard what you typed?" asked of a form here — G1-6b, closeAsking: its Keep editing holds the keys) */
+  if (discardAsking) return;
   if (!arrangeMode) return;
   /* a date box is a place the key used to EDIT (it cleared a typed date): since the boxes became buttons (D801) the
      key pressed there fell through to the chart and deleted the selected line (the read of 13 Oct 26 — F8) */

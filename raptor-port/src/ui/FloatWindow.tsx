@@ -54,8 +54,8 @@
    counted form names the guard's rows its ✕ loses (ui/guard.ts — the holiday form its own; the Calendar the three forms
    drawn with it, which its ✕ closes too). With two or more boxes changed in one of them (his D3349, D3364), its ✕ and
    Escape ask first, through the one helper (ui/discard.ts): the card hangs from the ✕ pressed, and at Escape from the
-   window's own ✕ (his D1626 — "one raised by a key with no control (Escape) hangs from the control that does the same
-   thing (the ✕)"), drawn inside the window (ui/AskCard.tsx). Discard closes it as its ✕ does (`onClose`); Keep editing
+   window's own ✕ — as the Input window's own question does at its ✕ and Escape, which every similar question follows (his
+   D1626) — drawn inside the window (ui/AskCard.tsx). Discard closes it as its ✕ does (`onClose`); Keep editing
    leaves it open as it stood (143 A). Fewer boxes: it closes at once, as before. The question is asked here, at the way
    out, never inside the form's own close, which is also its Cancel's, its Save's and the doors' closer (the first Fable
    check's F3). The card's own Escape is the newest of the app's Escape list, which marks the key used, so the Escape

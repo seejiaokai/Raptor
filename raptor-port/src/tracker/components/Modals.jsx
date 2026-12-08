@@ -269,8 +269,10 @@ export function EditModal() {
   return (
     <>
       {(id != null || core.sylModalOpen) && (
-        /* role="presentation": the shade, not a control — a tap on it closes the editor, as Escape does */
-        <div className="overlay" id="overlay" style={{ display: 'block' }} role="presentation" onClick={() => { core.closeModal(); core.closeEdit(); }}></div>
+        /* role="presentation": the shade, not a control — a tap on it closes the editor, as Escape does; with two of the
+           poke-ball editor's boxes changed it asks "Discard what you typed?" first, Discard running both closes as today
+           (his D3413 140 A, D3364 121 A — G1-6b, core.js closeAsking; the syllabus editor alone asks nothing) */
+        <div className="overlay" id="overlay" style={{ display: 'block' }} role="presentation" onClick={() => core.closeAsking('editId', null, () => { core.closeModal(); core.closeEdit(); })}></div>
       )}
       {id != null && core.byid[id] && <EditModalInner key={id} id={id} />}
     </>
@@ -301,8 +303,9 @@ function InfoModalInner({ id }) {
   return (
     <>
       {/* above #showAllPanel (81) so it can never open behind the Show All list */}
-      {/* role="presentation": the shade, not a control — a tap on it closes the window, as Escape does */}
-      <div className="overlay" id="infoOverlay" style={{ zIndex: 90, display: 'block' }} role="presentation" onClick={core.closeInfo}></div>
+      {/* role="presentation": the shade, not a control — a tap on it closes the window, as Escape does; with two boxes
+          changed it asks "Discard what you typed?" first (his D3413 140 A, D3364 121 A — G1-6b, core.js closeAsking) */}
+      <div className="overlay" id="infoOverlay" style={{ zIndex: 90, display: 'block' }} role="presentation" onClick={() => core.closeAsking('infoId', null, core.closeInfo)}></div>
       <div className="modal" id="infoModal" style={{ zIndex: 91, width: 'min(440px,94vw)', display: 'block' }}>
         <h2 id="infoTitle">{id} — details</h2>
         <div className="field"><label htmlFor="ifName">Name</label><input id="ifName" style={{ flex: 1 }} value={name} onChange={e => setName(e.target.value)} /></div>
