@@ -44,6 +44,10 @@ export function Drawer() {
     ['admin', 'Admin', !!admin],
   ]
   const close = () => { setDrawer(false); notify() }
+  /* THE SWITCH LINE (G1-2b — his D3349; card 154, picture 02; the Fable check F7): the door is pressed before the menu closes,
+     so "Discard what you typed?" hangs from the line inside the open menu — closed once he answers, either way (after Discard
+     the switch's own notes and the Tracker's question need it gone, D2627 A16); with no card it closes at once */
+  const switchLine = () => { void switchRoleView({ from: 'drawer' }); const s = discardStanding(); if (s && s.at?.closest('#drawer')) { void s.done.then(() => { if (!discardStanding()) { setDrawer(false); notify() } }); notify(); return } setDrawer(false); notify() }
   /* THE PAGE BEHIND THE DRAWER DOES NOT SCROLL (owner's iPhone, 6 Sep 26 — "I
      should not be able to slide scroll when I'm on this page with a page
      behind me … sometimes instead of scrolling the side bar, it scrolls the
@@ -146,11 +150,9 @@ export function Drawer() {
             with the window in sight (D2627 A16) */}
         {/* …and on a squadron he only views there is no switch line, either way (D2655 D10; the step-0 read's F12 —
             perms.ts maySwitchViewHere): he picks his own squadron first */}
-        {/* G1-2b (his D3349; card 154, picture 02; the Fable check F7): the door is pressed before the menu closes, so
-            "Discard what you typed?" hangs from this line inside the open menu — closed once he answers, either way (after
-            Discard the switch's own notes and the Tracker's question need it gone, D2627 A16); with no card it closes at once */}
+        {/* G1-2b (his D3349; card 154, picture 02; the Fable check F7): switchLine, above */}
         {maySwitchViewHere() && <div className="drawer-row"><button className="abtn" id="drawerRole"
-          onClick={() => { void switchRoleView({ from: 'drawer' }); const s = discardStanding(); if (s && s.at?.closest('#drawer')) { void s.done.then(() => { if (!discardStanding()) { setDrawer(false); notify() } }); notify(); return } setDrawer(false); notify() }}>{admin ? 'Switch to the member view' : 'Back to the admin view'}</button></div>}
+          onClick={switchLine}>{admin ? 'Switch to the member view' : 'Back to the admin view'}</button></div>}
         {/* G1-3 (his D3413 138 A; round two's drawing 02, the phone): Logout's "Discard what you typed?" hangs from this
             button inside the menu, so the menu is no longer closed before Logout runs — logOut closes it once the card is
             answered, either way, and at once where nothing is asked (the G1-3 brief's F1, F2) */}

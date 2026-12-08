@@ -243,3 +243,155 @@ test('G1-2a on his iPhone: the form scrolled out of view, Keep editing brings it
   expect(ini, `Initials in view: ${ini.hit}`).toEqual({ same: true, hit: ini.hit })
   expect(await page.evaluate(() => document.activeElement?.id)).toBe('accAddIni')
 })
+
+/* G1-2b — THE BELL, THE ☰ MENU'S SQUADRON ROW AND SWITCH LINE, THE NAME BADGE, "EDIT ON 142 →" AND KEEP EDITING'S ADMIN
+   SECTION IN A REAL BROWSER (chat 323, the night of 8 Dec 26 — the G1-2 brief's Revision 4 and 4a, its Fable check F5, F6,
+   F7, F8, F9, F10; card 154's 01, 02, 03, 04a, 06). At each, the point at the middle of Keep editing IS that button, the card
+   wholly on screen and hung 9px from the control pressed: the ☰ presses at his iPhone's 402 × 874 only (no ☰ menu on a
+   desktop), the badge at a desktop only (hidden on the phone), a bell line at both. The lit bell's card hangs from the bell as
+   G1-3b's tests above prove at both sizes (an access request needs a stranger's sign-up — not driven here) */
+const CARD_IN = (host: string) => `${host} > ${CARD}`
+/* one of 142's inputs, read while 142 is in view */
+async function an142Input(page: Page): Promise<string> {
+  const iid: string = await page.evaluate(() => String(((window as any).INPUTS as any[]).find(r => r && r.iid && r.person)?.iid ?? ''))
+  expect(iid, 'the premise: a 142 input').not.toBe('')
+  return iid
+}
+/* a line about that input put in Saber's bell (his home's lines always show in it) */
+async function pushLine(page: Page, iid: string) {
+  await page.evaluate(i => {
+    const w = window as any
+    const me = Object.keys(w.PEOPLE).find(id => w.PEOPLE[id] && w.PEOPLE[id].cs === 'Saber')
+    w.NOTICES.push({ id: 'e2eg12b', to: me, by: null, at: Date.now(), iid: i, name: 'x', day: '2026-07-15', what: [{ k: 'in' }], u: 'u142' })
+    w.renderSchedule()
+  }, iid)
+}
+async function pick149(page: Page) {
+  await page.locator('#sqnMenuBtn').click()
+  await page.locator('#sqnMenu .sqm-row[data-unit="u149"]').click()
+  await page.waitForFunction(() => (document.querySelector('#sqnMenuBtn')?.getAttribute('aria-label') ?? '').startsWith('Squadron 149 '))
+}
+
+for (const size of [{ name: 'his iPhone', width: 402, height: 874 }, { name: 'a desktop', width: 1536, height: 864 }]) {
+  test(`G1-2b at ${size.name}: a bell line about another squadron — the card under the line inside the bell's list, the middle of Keep editing is that button; Keep editing closes the list`, async ({ page }) => {
+    await page.setViewportSize({ width: size.width, height: size.height })
+    await login(page)
+    const iid = await an142Input(page)
+    await pick149(page)
+    await users(page)
+    await addPersonTwo(page)
+    await pushLine(page, iid)
+    await page.locator('#notifyBell').click()
+    const line = '[data-testid="bell-line-e2eg12b"]'
+    await page.locator(line).click()
+    await page.waitForSelector(CARD)
+    expect(await page.locator(CARD_IN('.bell-list')).count(), 'drawn inside the bell\'s list').toBe(1)
+    await keepIsKeep(page, line)
+    await page.locator('[data-testid="discard-stay"]').click()
+    await expect(page.locator(CARD)).toHaveCount(0)
+    await expect(page.locator('[data-testid="bell-list"]'), 'the list closed').toHaveCount(0)
+    expect(await page.locator('#sqnMenuBtn').getAttribute('aria-label'), 'still 149').toMatch(/^Squadron 149 /)
+    expect(await page.locator('#accAddIni').inputValue()).toBe('BK')
+  })
+}
+
+test('G1-2b on his iPhone: the ☰ menu\'s squadron row — the card inside the open menu under the row, the middle of Keep editing is that button; Keep editing closes the menu', async ({ page }) => {
+  await page.setViewportSize({ width: 402, height: 874 })
+  await login(page)
+  await users(page)
+  await addPersonTwo(page)
+  await page.locator('#burger').click()
+  await page.waitForSelector('#drawer.open')
+  await page.locator('#drawerSqnBtn').click()
+  const row = '#drawerSqnList .sqm-row[data-unit="u149"]'
+  await page.locator(row).click()
+  await page.waitForSelector(CARD)
+  expect(await page.locator(CARD_IN('#drawer .drawer-sqn')).count(), 'drawn inside the ☰ menu\'s squadron list').toBe(1)
+  await keepIsKeep(page, row)
+  await page.locator('[data-testid="discard-stay"]').click()
+  await expect(page.locator(CARD)).toHaveCount(0)
+  await expect(page.locator('#drawer.open'), 'the menu closed').toHaveCount(0)
+  expect(await page.evaluate(() => document.activeElement?.id)).toBe('accAddIni')
+})
+
+test('G1-2b on his iPhone: the ☰ menu\'s switch line — the card inside the open menu, the middle of Keep editing is that button', async ({ page }) => {
+  await page.setViewportSize({ width: 402, height: 874 })
+  await login(page)
+  await users(page)
+  await addPersonTwo(page)
+  await page.locator('#burger').click()
+  await page.waitForSelector('#drawer.open')
+  await page.locator('#drawerRole').click()
+  await page.waitForSelector(CARD)
+  expect(await page.locator(CARD_IN('#drawer .drawer-panel')).count()).toBe(1)
+  await keepIsKeep(page, '#drawerRole')
+  await page.locator('[data-testid="discard-go"]').click()
+  await expect(page.locator('#drawer.open'), 'the menu closed').toHaveCount(0)
+  await expect(page.locator('#accAddBlock'), 'the form gone with the switch').toHaveCount(0)
+})
+
+test('G1-2b on a desktop: the name badge — the middle of Keep editing is that button, the card 9px from the badge', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 864 })
+  await login(page)
+  await users(page)
+  await addPersonTwo(page)
+  await page.locator('#roleBadge').click()
+  await page.waitForSelector(CARD)
+  await keepIsKeep(page, '#roleBadge')
+  await page.locator('[data-testid="discard-stay"]').click()
+  expect(await page.evaluate(() => document.activeElement?.id)).toBe('accAddIni')
+})
+
+test('G1-2b on a desktop: the badge with the Input window changed on Inputs — the card over the window, the middle of Keep editing is that button (F9 2)', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 864 })
+  await login(page)
+  await page.evaluate(() => (window as any).go('inputs'))
+  await page.waitForFunction(() => (window as any).CURPAGE === 'inputs')
+  await page.locator('#inpCal [data-icday]').nth(10).click({ position: { x: 8, y: 8 } })
+  await page.locator('#icPopAdd').click()
+  await expect(page.locator('[data-testid="win-inputedit"]')).toBeVisible()
+  await page.fill('#inpEditRmk', 'one change')
+  await page.locator('#roleBadge').click()
+  await page.waitForSelector(CARD)
+  expect((await page.locator(`${CARD} .askcard-sub`).textContent()) ?? '').toMatch(/^New input/)
+  await keepIsKeep(page, '#roleBadge')
+  await page.locator('[data-testid="discard-go"]').click()
+  await expect(page.locator('[data-testid="win-inputedit"]'), 'the window gone').toHaveCount(0)
+})
+
+test('G1-2b on a desktop: "Edit on 142 →" with "Add a person" typed beside a 142 man\'s short row — the card from the link, the middle of Keep editing is that button', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 864 })
+  await login(page)
+  await pick149(page)
+  await users(page)
+  await addPersonTwo(page)
+  const fold = page.locator('#page-admin [data-testid="acc-folds"] [data-fold="u142"]')
+  if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click()
+  await page.locator('#page-admin [data-testid="acc-folds"] .acc-list[data-unit="u142"] .acc-row .acc-tap').first().click()
+  await page.waitForSelector('#accEdEditOn')
+  expect(await page.locator('#accAddIni').inputValue(), 'the premise: the form kept beside the row').toBe('BK')
+  await page.locator('#accEdEditOn').click()
+  await page.waitForSelector(CARD)
+  expect(await page.locator(`${CARD} .askcard-sub`).textContent()).toBe('Add a person')
+  await keepIsKeep(page, '#accEdEditOn')
+})
+
+for (const size of [{ name: 'his iPhone', width: 402, height: 874 }, { name: 'a desktop', width: 1536, height: 864 }]) {
+  test(`G1-2b at ${size.name}: "Add a person" typed, Squadrons then shown, a pick — Keep editing shows Users again, Initials focused and in view under everything pinned (ruled D3442, reading 1; F8)`, async ({ page }) => {
+    await page.setViewportSize({ width: size.width, height: size.height })
+    await login(page)
+    await users(page)
+    await addPersonTwo(page)
+    const back = page.locator('#page-admin .adm-back')
+    if (await back.isVisible()) await back.click()
+    await page.locator('#page-admin .adm-cat', { hasText: 'Squadrons' }).first().click()
+    await expect(page.locator('#admSquadrons.on')).toHaveCount(1)
+    await openMenuPress149(page)
+    await page.locator('[data-testid="discard-stay"]').click()
+    await expect(page.locator(CARD)).toHaveCount(0)
+    await expect(page.locator('#admUsers.on'), 'Users shown again').toHaveCount(1)
+    expect(await page.evaluate(() => document.activeElement?.id), 'the caret in Initials').toBe('accAddIni')
+    const ini = await atMiddle(page, '#accAddIni')
+    expect(ini, `Initials in view: ${ini.hit}`).toEqual({ same: true, hit: ini.hit })
+  })
+}

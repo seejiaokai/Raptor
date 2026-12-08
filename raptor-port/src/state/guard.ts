@@ -21,19 +21,17 @@ export type GuardOpts = {
      it the whole way, never a module flag of one turn; good until the press ends. Step 5 asks again only for a counted
      form it does not name (R2-1) */
   discard?: string[]
-  /* A ROAD THAT REACHES THE CLOSING WITH NO CARD YET, NAMED (the G1-2 brief's Fable check F4): the step that will give it
-     the question — 'undrawn' (a press whose card is not drawn for him yet: the ☰ menu's row and switch line, "Edit on 142 →",
-     the name badge, the Input window's chip — the brief's Revision 2 point 2), 'G1-2b' (the bell's taps, the page door, the
-     OIL list's card), 'G1-4' (the Undo's row 21 and its page landing). The choke point lets exactly these through; each step
-     removes its own mark.
-     AT THE PAGE DOOR WITHIN ONE SQUADRON (G1-3b — the G1-3 brief's Revision 3, its Fable check F4): 'undrawn' is the mark of
-     a press of state/store.ts setPage whose card is not drawn yet (a bell line that changes the page, the bell's OIL tap,
-     the welcome card's "Check my quals", the Calendar's "Add a leave period for …", Quals' "+ Add person", the OIL list's
-     card), put at the press's own call — the door asks every other press. On the other squadron's road the door drops it,
-     so that road keeps its own mark, 'G1-2b' */
+  /* A ROAD THAT REACHES THE CLOSING OR A PAGE CHANGE WITH NO CARD YET, NAMED (the G1-2 brief's Fable check F4): the step that
+     will give it the question — 'undrawn' (a press of the same-squadron page door whose card is not drawn for him yet: a
+     bell line of the same squadron that changes the page, the bell's OIL tap there, the welcome card's "Check my quals", the
+     Calendar's "Add a leave period for …", Quals' "+ Add person", the OIL list's card — put at the press's own call, G1-3b;
+     they wait for card 156), 'G1-4' (the Undo's row 21 and its page landing). The choke point lets exactly these through;
+     each step removes its own mark. Since G1-2b no squadron door carries one: the pick's and the switch's every press, the
+     bell's taps and the other squadron's page door ask (his D3349, card 154). On that page door's road the same-squadron
+     'undrawn' is dropped (state/store.ts otherRoad), so it asks; the Undo's 'G1-4' is kept */
   asks?: DiscardMark
 }
-export type DiscardMark = 'undrawn' | 'G1-2b' | 'G1-4'
+export type DiscardMark = 'undrawn' | 'G1-4'
 /* what refuses: the kind of thing open, the row's id and the page the thing is drawn on ('any' for one drawn over every
    page). Since his D2825 (step KR) the one kind is a change not saved (D2594); the window and the row being edited,
    which refused before, went from here in KR-5. The note (ui/guardnote.ts) reads `id` to find its row and hands `reason`

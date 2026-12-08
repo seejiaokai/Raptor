@@ -80,7 +80,8 @@ export function makeEntryChecker(deps: CheckerDeps): Checker {
   const hooks: EntryChecker = {
     /* 3. THE CHOKE POINT (G1-2 — his D3349; the KR plan §16.2, F19, R2-4; the G1-2 brief's Fable check F4): the closing a
        door makes never drops a form whose count asks unless the press carries his Discard for it — or the named mark of a
-       road that has no card yet ('undrawn', 'G1-2b', 'G1-4'), which the step that builds its card removes. At the entry
+       road that has no card yet ('G1-4' — the Undo's; 'undrawn' reaches no closing since G1-2b), which the step that builds
+       its card removes. At the entry
        itself the forms are already closed, so this is told as the closing starts (state/guard.ts closeOpen) */
     closing(skip, pass) {
       if (raw || deps.rawByName?.() || pass.asks) return
