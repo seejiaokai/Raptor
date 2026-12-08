@@ -3039,3 +3039,22 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The first bring-in of the day had already carried seven of main's archived rows (D121, D560, D564, D1003, D1170, D1790, D1791) into the branch. By the second bring-in main had moved those same rows into a new dated section, so git showed one clash: this side empty, main's side the full section. Taking main's side kept the rows twice — once where the first merge had put them, once in main's section. The helper said nothing, and the inventory check passed; only a manual count of each ruling number found it.
 **Suggested improvement:** In the merge steps (`raptor-port/scripts/records-merge.mjs`, or the document check's inventory), fail when a ruling number has more than one row in DECISIONS-ARCHIVE.md, naming the numbers; until then, after settling the archive, run a one-line count: `grep -o '^| D[0-9]* |' DECISIONS-ARCHIVE.md | sort | uniq -d`.
 **Principle:** A merge that keeps one side of a moved block can double what the other side already holds elsewhere: after any merge of an append-only record, count each key once.
+
+
+### Observation 1279: Fix-read loops on one piece of code have no stopping rule; each blind re-read found smaller things
+
+**Status:** OPEN
+**Date:** 9 Dec 26
+**Session context:** chat 329's overnight run: Astra's owed read of the hosting trial's sign-in, fixed by a fresh Fable, each round re-read blind by Astra and a fresh Opus (numbered past 1278 on `claude/chains-inputs-330`)
+**Skill:** overnight (Part 2), and the bug-check order's §4 (the reads, fixes, re-read loop)
+**Type:** open-source
+**Phase/Area:** the reads → fix → re-read loop after a code read
+
+**Issue:** Four rounds ran: each re-read of the fixes found new, smaller cases, mostly in the fixes' own new tests and guard code. Round 1: a medium, three lows. Round 4: guard edge cases, two untested claims, two unprotected repaints. None was a way in. The design red-team has a cap of about three rounds; the fix-read loop has none, so the host decided alone to stop after round 4 and file the rest. Each round cost about 15–20 minutes and four helper runs.
+
+**Suggested improvement:** In the bug-check order §4 (and the overnight guide's Part 2), state a stopping rule for fix re-reads:
+- After the second re-read, only a finding that reaches the change's own risk (here, a way in or a lost save) is fixed in the loop.
+- Gaps in the fixes' own tests or guards are filed with the job and named in the report.
+- The rounds run are named in the report.
+
+**Principle:** A review loop needs an exit defined by severity, not by silence. Blind readers will always find something smaller in fresh code, including the code written to answer them.
