@@ -536,7 +536,7 @@ const sameShown = (x: Shown | null, y: Shown | null): boolean => JSON.stringify(
 /* THE SHORT ROW'S HOLD OF HIS ACCESS (U6, his D3101 — above): his sign-in AND ITS NAME, his role as the Role box would
    read it (the master admin mark first), whether it is switched on, and every squadron's line he holds — not only the
    page's: "another admin changed that man" is any of them; his own name, callsign and seat are not access and stay out
-   (ruled D3168, 3 Dec 26 — answering D3101's reading, the build's reading 2: only his sign-in or access stops a Save on
+   (ruled D3168, 3 Dec 26 — his answer to D3101's open point, U6's build report §1 item 2: only his sign-in or access stops a Save on
    the short row; his callsign, name or seat alone does not). Taken at the press that
    opened the row (judgedNow) and read again only at its Save; null on the whole and the archived row, whose copy
    (`shown`) already holds all of this and is compared on every draw.
