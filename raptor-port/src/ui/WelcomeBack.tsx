@@ -36,8 +36,11 @@ export function WelcomeBack() {
   return (
     <div className="back-prompt welcome-back" id="welcomeBack">
       <span><b>Welcome back, {p.cs}</b> — check your quals and CAT.</span>
-      {/* ("Discard what you typed?" is not drawn for this press yet: its mark, at its own call — the G1-3 brief's Revision 3) */}
-      <button className="abtn primary" id="welcomeCheck" onClick={() => seen(() => { focusQualsRow(id); setPage('quals', { asks: 'undrawn' }) })}>Check my quals</button>
+      {/* ("Discard what you typed?" first where Quals' page change loses a form of two boxes — his D3446, card 156 part 1, round
+          four's picture 04. What the press sets — his card seen, his row outlined — goes on the door's `then` (the KR-4 rule), so
+          Keep editing writes nothing; a mark the app refuses now warns on Quals, not on the page he was on — READING D3446: the
+          agent's R4) */}
+      <button className="abtn primary" id="welcomeCheck" onClick={() => { setPage('quals', {}, () => seen(() => focusQualsRow(id))) }}>Check my quals</button>
       <button className="abtn" id="welcomeLater" onClick={() => seen()}>Later</button>
     </div>
   )

@@ -69,10 +69,19 @@ import {
 } from '../leavewar/sync'
 import './postout.css'
 import { DateBox } from './DateBox'
-import { useGuardSection, useGuardOpen, useGuardClosesAt } from './guard'
+import { useGuardSection, useGuardOpen, useGuardClosesAt, formCount } from './guard'
 import { askDiscardAt, type StepChange } from '../state/guard'
+import { setRingLoses } from './topstate'
 
 const P = (pid: string): any => (PEOPLE as any)[pid]
+/* ROW 6'S READER, INSTALLED INTO THE BELL'S SEAM AS THIS FILE LOADS (G1-5 — the brief's Fable check F2; ui/topstate.ts
+   ringAsks): the rows a bell line's ring on this page would close — the man's row and the archived man's, while open and
+   about another man than the line's (the ring leaves his own row open — useRingLanding). The man compared as text on both
+   sides */
+setRingLoses(pid => (['userrow', 'archrow'] as const).filter(id => {
+  const c = formCount(id)
+  return !!c && String(c.record?.id ?? '') !== String(pid)
+}))
 const cs = (pid: string) => (P(pid) ? String(P(pid).cs) : '')
 /* `unit` — whose men are offered: the page's squadron by default; a request's own squadron when approving it (§5) */
 function PuckSelect(p: { id: string; value: string; keep?: string; unit?: string; onChange: (v: string) => void }) {
