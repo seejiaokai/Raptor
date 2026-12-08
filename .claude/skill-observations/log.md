@@ -3865,3 +3865,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** A background vitest run written as `cd /d/raptor-work/.../raptor-port && npx vitest ...` was refused by the [BG-CWD-GUARD] hook as if it never moved into raptor-port; the hook's suggested path is the main folder on C, which would run the main folder's code, not the chat copy's. Run in the foreground instead (it fit the 10-minute limit).
 **Suggested improvement:** the guard to accept a drive path in either spelling (`/d/...` and `D:/...`) to a raptor-port folder, and its message to name the chat's own copy where the chat works on D, never the main folder.
 **Principle:** a guard's suggested fix must point at the copy the caller is working in; a fix aimed at another folder silently tests the wrong code.
+
+### Observation 1245: Question cards re-asked settled rulings; the check that found it was one pointed question per card
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** Chat 321, round three of the "Discard what you typed?" questions page (cards 145-154)
+**Skill:** New skill candidate: putting-questions-to-the-owner (or the brainstorming skill's questions-page step)
+**Type:** open-source
+**Phase/Area:** drafting question cards from builders' briefs, and the read before they are put
+
+**Issue:** Opus drafted ten cards from the builders' briefs, turning every open point a brief listed (placements to show, readings, items "held until he answers") into an A/B card. A fresh Fable then read them for clarity and truth and caught three re-asks. When the owner asked "does 150 make sense?", a second read asked one pointed question per card ("is this already settled by his rulings? quote it; else name exactly what is open") and found seven of ten were settled or were showings, one false "Today" line, and one recommendation (148 A) that silently changed an earlier ruling of his. Each such card had a B that only said "make an exception to your own rule".
+**Suggested improvement:** every card, in the draft, carries a filled "Already ruled?" field: the ruling's own words quoted, or the exact point still open; a card whose B is only "an exception to your rule, no reason" is not a card but a told line; a recommendation that changes an earlier ruling says so on the card. The reader's brief asks that question first, per card, before wording.
+**Principle:** a review finds what its brief asks about; "is this card needed at all?" must be asked explicitly, card by card, with the ruling quoted, or a clarity read will polish questions that should never have been asked.
