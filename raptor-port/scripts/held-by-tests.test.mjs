@@ -614,6 +614,38 @@ test('carries: a running copy spelled with an escape is the same title and must 
   assert.deepEqual(carries(`// D512 — ${ASK}\nit('counts ', () => {})\nit(\`counts \${x}\`, () => {})\n`, 'counts ', ['D512']), [])
 })
 
+/* Astra's read of that fix (8 Dec 26, chat 322): one identity for a title everywhere the check compares them */
+test('carries: "${" written as text — in quotes, or escaped in a template — is no hole; such duplicates are the same title (Astra, fix read 2, 1)', () => {
+  const quoted = `// D512 — ${ASK}\nit('counts \${x}', () => {})\nit('\\x63ounts \${x}', () => {})\n`
+  assert.deepEqual(carries(quoted, 'counts ${x}', ['D512']), ['D512', 'the words "ask him before changing"'])
+  const tpl = `// D512 — ${ASK}\nit(\`counts \\\${x}\`, () => {})\nit(\`\\x63ounts \\\${x}\`, () => {})\n`
+  assert.deepEqual(carries(tpl, 'counts \\${x}', ['D512']), ['D512', 'the words "ask him before changing"'])
+})
+
+test('carries: a line continuation written CR LF does not hide a duplicate (Astra, fix read 2, 2)', () => {
+  const src = `// D512 — ${ASK}\nit('counts', () => {});\nit('co\\\r\nunts', () => {});\n`
+  assert.deepEqual(carries(src, 'counts', ['D512']), ['D512', 'the words "ask him before changing"'])
+})
+
+test('carries: a template\'s own line break, CR or CR LF, is a line feed — never the escape \\r (Astra, fix read 2, 3)', () => {
+  const differ = `// D512 — ${ASK}\nit('a\\rb', () => {});\nit(\`a\rb\`, () => {});\n`
+  assert.deepEqual(carries(differ, 'a\\rb', ['D512']), [])
+  for (const br of ['\r', '\r\n']) {
+    const same = `// D512 — ${ASK}\nit('a\\nb', () => {});\nit(\`a${br}b\`, () => {});\n`
+    assert.deepEqual(carries(same, 'a\\nb', ['D512']), ['D512', 'the words "ask him before changing"'])
+  }
+})
+
+test('carries: a register title with an impossible escape is no crash — no test has it (fresh Opus, fix read 2, F4)', () => {
+  assert.equal(carries("it('x', () => {})\n", '\\u{110000}', ['D512']), null)
+})
+
+test('findTitle: a test is found by its title however it is spelled, either way round (Astra, fix read 2, 4)', () => {
+  assert.equal(findTitle("it('\\x63ounts', () => {})", 'counts'), 'held')
+  assert.equal(findTitle("it('counts', () => {})", '\\x63ounts'), 'held')
+  assert.equal(findTitle('it(`counts ${n}`, () => {})', 'counts 1'), 'missing')
+})
+
 test('carries: a title\'s escapes are decoded before the number and the words are looked for (fixes round 2, Astra 2)', () => {
   assert.deepEqual(carries("it('D512 - ask\\x20him before changing', () => {})\n", 'D512 - ask\\x20him before changing', ['D512']), [])
   assert.deepEqual(carries("it('\\u0044512 - ask him before changing', () => {})\n", '\\u0044512 - ask him before changing', ['D512']), [])

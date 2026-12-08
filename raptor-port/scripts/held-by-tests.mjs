@@ -151,7 +151,8 @@ function lex(src, { jsx = true } = {}) {
   const quoted = (j, q) => {
     while (j < n) {
       const c = src[j]
-      if (c === '\\') { j += 2; continue }
+      /* a line continuation written CR LF is one escape: stepping two left the LF to end the string (Astra, fix read 2) */
+      if (c === '\\') { j += src[j + 1] === '\r' && src[j + 2] === '\n' ? 3 : 2; continue }
       if (c === q) return j + 1
       if (c === '\n') return j
       j++
@@ -663,7 +664,7 @@ export function testsIn(source, { jsx = true } = {}) {
       if (scope === null) flags.push({ ...s, form: `${s.form} at the file's top level` })
       else if (scope.suite && within(scope, d)) flags.push({ ...s, form: `${s.form} in its describe` })
     }
-    return { title: d.title, state: worst(flags), forms: [...new Set(flags.map(f => f.form))] }
+    return { title: d.title, template: isTemplateTitle(toks, d), state: worst(flags), forms: [...new Set(flags.map(f => f.form))] }
   })
 }
 
@@ -674,7 +675,8 @@ export function testsIn(source, { jsx = true } = {}) {
    fail; 'conditional' — whether it runs is decided as the tests run (`skipIf(x)`, `runIf(x)`, `test.skip(x, …)`), which
    no reading of the text can settle. Of several declarations of one title the likeliest to run speaks. */
 export function explainTitle(source, title, opts) {
-  const tests = testsIn(source, opts).filter(x => x.title === title)
+  const all = testsIn(source, opts)
+  const tests = all.filter(sameTitleAs(all, title))
   if (!tests.length) return { state: 'missing', forms: [] }
   return tests.reduce((a, x) => (RANK[x.state] < RANK[a.state] ? x : a))
 }
@@ -706,7 +708,8 @@ const HEADING_TRY = /held\s+under\s*:?\s*d\s*\d+\s*:/i
    never evaluated. The runner guard (held-by-runners.mjs) shares this one decoder (Part B fixes round 2, Astra 2). */
 export function unescapeSource(s) {
   return s.replace(/\\(u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|\r\n|[\s\S])/g, (_, e) => {
-    if (e[0] === 'u' && e[1] === '{') return String.fromCodePoint(parseInt(e.slice(2, -1), 16))
+    /* past U+10FFFF no code point exists: left as written, never a crash of the check (fresh Opus, fix read 2, F4) */
+    if (e[0] === 'u' && e[1] === '{') { const cp = parseInt(e.slice(2, -1), 16); return cp <= 0x10ffff ? String.fromCodePoint(cp) : '\\' + e }
     if (e[0] === 'u' && e.length === 5) return String.fromCharCode(parseInt(e.slice(1), 16))
     if (e[0] === 'x' && e.length === 3) return String.fromCharCode(parseInt(e.slice(1), 16))
     if (e === '\n' || e === '\r\n' || e === '\r' || e.charCodeAt(0) === 0x2028 || e.charCodeAt(0) === 0x2029) return ''
@@ -746,6 +749,29 @@ const withoutHoles = s => {
     out += s[i++]
   }
   return out
+}
+/* ONE identity for a test's title, wherever the check compares titles (Astra's and a fresh Opus's reads of the fixes,
+   8 Dec 26, chat 322): the runner sees a title's value, not its spelling — `it('\x63ounts')` runs as "counts". A quoted
+   title is its decoded value; a template with no real `${…}` (an escaped `\${` is text) its decoded value after its own
+   line breaks, CR or CR LF, become LF, as JavaScript reads them; a template with a real `${…}` has no value the check can
+   know without running it (null), and is matched by its spelling only. Same spelling always matches; otherwise the
+   values must be equal. The cited title's value is read as written in a quote, and as every declaration spelled exactly
+   like it reads, so neither spelling hides the other. Known limit: a title made by code (`String.raw`, a constant inside
+   `${…}`) is no literal and is not seen. */
+const isTemplateTitle = (toks, d) => { const tok = toks[d.from + 1]; return tok?.t === 'str' && tok.q === '`' }
+export function titleKey(spelling, template) {
+  if (!template) return unescapeSource(spelling)
+  if (withoutHoles(spelling) !== spelling) return null
+  return unescapeSource(spelling.replace(/\r\n?/g, '\n'))
+}
+/* a test of `decls` ({ title, template }) that is the cited title */
+function sameTitleAs(decls, title) {
+  const keys = new Set([titleKey(title, false), ...decls.filter(d => d.title === title).map(d => titleKey(d.title, d.template))].filter(k => k !== null))
+  return d => {
+    if (d.title === title) return true
+    const k = titleKey(d.title, d.template)
+    return k !== null && keys.has(k)
+  }
 }
 const MARK_SHAPE = 'write it on a line of its own, exactly "Held under D3380: D<n>" (several rulings: "Held under D3380: D<n>, D<m>")'
 export const ASK_WORDS = 'ask him before changing'
@@ -794,23 +820,16 @@ export function carries(source, title, ids, { jsx = true } = {}) {
      declarations (not a describe, a literal title) in the same order, so the two lists pair by index */
   const states = testsIn(source, { jsx })
   const all = scan(toks).decls.filter(d => !d.suite && d.title !== null)
-  /* one title, however it is spelled (Astra's read of the fixes, 8 Dec 26): the runner sees `it('\x63ounts')` as
-     "counts", so a copy spelled with an escape is the same running test and is cited too — matched by the decoded value
-     on both sides; a template with a `${…}` is matched only by its spelling, its value unknown without running it */
-  const valueOf = (spelling, template) => (template && spelling.includes('${') ? null : unescapeSource(spelling))
-  const cited = valueOf(title, title.includes('${'))
-  const same = d => {
-    if (d.title === title) return true
-    const tok = toks[d.from + 1]
-    const v = valueOf(d.title, tok?.t === 'str' && tok.q === '`')
-    return cited !== null && v !== null && v === cited
-  }
-  const named = all.filter(same)
+  /* one title, however it is spelled (titleKey, above): a copy spelled with an escape is the same running test, so it is
+     cited too and must carry the mark (Astra's read of the fixes, 8 Dec 26) */
+  const same = sameTitleAs(all.map(d => ({ title: d.title, template: isTemplateTitle(toks, d) })), title)
+  const sameDecl = d => same({ title: d.title, template: isTemplateTitle(toks, d) })
+  const named = all.filter(sameDecl)
   if (!named.length) return null
   /* only a copy that RUNS can carry the mark (fixes round 1, C1): the register check and the runner guard hold a title by
      its running copy, so a skipped, inverted or conditional copy carrying the words would vouch for a test that does not.
      No running copy: the mark is carried by nothing, and the rows' own checks say why */
-  const tests = all.filter((d, i) => same(d) && states[i]?.state === 'held')
+  const tests = all.filter((d, i) => sameDecl(d) && states[i]?.state === 'held')
   const clean = t => t.replace(/^\s*\*+/gm, ' ').replace(/\s+/g, ' ')
   const words = `the words "${ASK_WORDS}"`
   /* EVERY running copy must carry it (fixes round 2, Astra 1): the register cites a title, so each running test of that
