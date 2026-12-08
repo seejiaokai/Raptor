@@ -1829,8 +1829,12 @@ export function openWarAt(iso: string, personId?: string | null, first?: () => v
      door asks nothing for it, and `go` then put the other war on screen, the panel gone with its boxes. Asked here, before
      the page door, with the line's own answers carried (`pass`): Keep editing — nothing, the line left unread (as D3442
      reading 2 does for the bell); Discard — the war's windows closed, then the page door, his answer carried with it */
+  const enter = (pass: PageOpts) => {
+    setPage('leavewar', pass, () => { go(); raptorNotify() })
+    raptorNotify()
+  }
   const to = warHolding(rawState().wars, iso)
-  askWarSwitch(!!to && to.period.id !== rawState().currentId, null, p => { setPage('leavewar', p, () => { go(); raptorNotify() }); raptorNotify() }, pass)
+  askWarSwitch(!!to && to.period.id !== rawState().currentId, null, enter, pass)
   raptorNotify()
 }
 
