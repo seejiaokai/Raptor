@@ -522,7 +522,8 @@ const sameShown = (x: Shown | null, y: Shown | null): boolean => JSON.stringify(
 /* THE SHORT ROW'S HOLD OF HIS ACCESS (U6, his D3101 — above): his sign-in AND ITS NAME, his role as the Role box would
    read it (the master admin mark first), whether it is switched on, and every squadron's line he holds — not only the
    page's: "another admin changed that man" is any of them; his own name, callsign and seat are not access and stay out
-   (READING D3101 — the build's reading 2, docs/superpowers/briefs/2026-12-03-msq-s2-u6-build-report.md §1). Taken at the press that
+   (ruled D3168, 3 Dec 26 — answering D3101's reading, the build's reading 2: only his sign-in or access stops a Save on
+   the short row; his callsign, name or seat alone does not). Taken at the press that
    opened the row (judgedNow) and read again only at its Save; null on the whole and the archived row, whose copy
    (`shown`) already holds all of this and is compared on every draw.
    THE SIGN-IN'S NAME IS PART OF HIS SIGN-IN (fix round 3 — Astra 1, the host's settling): it was left out, so another
