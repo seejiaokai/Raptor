@@ -2877,3 +2877,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** To show the allowed-list lines mattered, the scanner was run by hand on each commit with an empty ignore file: no findings — the same as with the list, so the proof showed nothing. Run through the project's own scan script instead (the list file swapped out, then put back and compared byte for byte), each commit was flagged without the lines and clean with them. The hand-built command differed from the project's in a way that changed the result.
 **Suggested improvement:** Prove a guard change both ways through the same runner the project uses (its script, its options), varying only the one input changed; treat "clean both ways" as a failed proof, never as a pass; restore and byte-compare the varied input after.
 **Principle:** A negative test only counts if it can fail: run it through the real path, change one thing, and distrust a result that does not move.
+
+### Observation 1272: Open-ended blind reads of rule wording never converge — switch to a narrow verification read after round three
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** Chat 323 — two rule lines shortened to fit a size-capped rulings page, then reworded by a fresh Fable helper and read blind by Astra and a fresh Opus (numbered past 1270–1271, held on other branches).
+**Skill:** New skill candidate: rule-wording loop (Fable writes, two blind readers check)
+**Type:** open-source
+**Phase/Area:** the read loop after a rewrite
+
+**Issue:** Five open-ended rounds ("does the new line keep the whole meaning?") each returned new edge-case readings, some pulling opposite ways (one reader wanted a clause to need the owner's call, the other wanted it standing). Only when the brief changed to a narrow verification read — the list of fixes asked for, FIXED / NOT FIXED, plus only problems the latest touch introduced, with a "settled, not findings" list — did both readers converge in two rounds. Separately, an Edit to add the "not findings" note to a brief failed (file not read first) while the readers were launched in the same message, so one round ran without the exclusion and re-raised settled points.
+**Suggested improvement:** After about three open-ended rounds, brief the next read as a verification read: the fixes asked for, FIXED / NOT FIXED with quoted words, new problems from the latest touch only, and a "settled, not findings" paragraph; build briefs with a script or the Write tool and check the file before launching any reader.
+**Principle:** An open question to a careful reader always yields another corner; convergence comes from narrowing the question to the fixes asked for, and a brief's exclusions only count if the file was checked before the readers start.
