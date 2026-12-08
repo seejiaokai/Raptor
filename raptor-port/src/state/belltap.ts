@@ -112,8 +112,10 @@ export const tapLoses = (page: string | null | undefined): DiscardWhich => (page
  *  step KR-4 the page door can stop after its first ask passed (a save its closing started, then "Not saved"), and a
  *  stopped tap says no "waiting for access" (the brief's F2) */
 /*  `carried` — his "Discard" answer, when the tap is run again after it (G1-2b — the Fable check F1): handed to the entry and
-    to the page door's ask, whose kept press is the one the page door's landing then reads */
-export function openBellRequest(open: (then: () => void) => void, toast: (s: string) => void, carried?: readonly string[]): boolean {
+    to the page door's ask, whose kept press is the one the page door's landing then reads — and to `open` itself, as `o`
+    (G1-5 — the brief's §6.3: the run again re-calls the same `open`, which never sees a new `carried`, so the page change it
+    makes carries the answer from here, and a form already named is never asked about twice) */
+export function openBellRequest(open: (then: () => void, o: GuardOpts) => void, toast: (s: string) => void, carried?: readonly string[]): boolean {
   const rq = newestBellRequest()
   if (!rq) return false
   const again = (c: readonly string[] | undefined = carried) => { openBellRequest(open, toast, c) }
@@ -125,7 +127,7 @@ export function openBellRequest(open: (then: () => void) => void, toast: (s: str
     const here = pageUnit('own')
     const num = unitById(here)?.num ?? here
     toast(`${waitingCount()} waiting for access to ${num}`)
-  })
+  }, o)
   return true
 }
 

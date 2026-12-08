@@ -513,12 +513,15 @@ describe('G1-2b (a) — pins', () => {
     expect(drawnPage()).toBe('help')
     expect(helpForm()).toEqual(HELP_TYPED)
   })
-  it('pin: a line of his own squadron pressed on his own squadron enters nothing and asks nothing here (card 156 waits: the same-squadron line keeps its mark)', async () => {
+  /* (re-pointed at G1-5 — his D3446, card 156 part 1, round four's picture 01: the same-squadron line's mark went; it enters
+     nothing, and its page change asks — once — the card naming the form, Discard taking him to the input) */
+  it('a line of his own squadron pressed on his own squadron enters nothing; its page change asks once, then Discard opens Inputs (his D3446)', async () => {
     await app('hunter')
     await addPersonTwo()
     const inp = of('u142')
     await pressLine(inputLine(PID.hunter, 'u142', inp))
-    expect(card()).toBeNull()
-    expect([UNIT, CURPAGE]).toEqual(['u142', 'inputs'])
+    expect([cardSub(), cards(), UNIT, CURPAGE]).toEqual(['Add a person', 1, 'u142', 'admin'])
+    await press(tid('discard-go'), 'Discard')
+    expect([card(), UNIT, CURPAGE]).toEqual([null, 'u142', 'inputs'])
   })
 })

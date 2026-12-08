@@ -6,7 +6,8 @@
    Laid out from Admin → Users' own parts, as drawn: a "Squadrons · N" heading over a row per squadron (its place today
    and its people), "+ New squadron" under them for a master admin only, then "Places · N", a row per place (the
    squadrons at it and its time zone for today, "142 · 149 · Perth · GMT+8"). A tapped row opens its form underneath, one
-   at a time, as a person's row does on Users.
+   at a time, as a person's row does on Users — and, as there, another row or "+ New squadron" pressed over a form with two
+   or more boxes changed asks "Discard what you typed?" first (his D3413 139 A; G1-5).
    - A squadron's row opens only for an admin of it (the move door's own check, units.ts mayMoveUnit): its Place list,
      ending "+ New place…", which opens the new place's name and time zone in the same form (D2298) — the move and its
      new place one command — and D2306's line "Saved at once. The new place applies from tomorrow." (D2119, D2160).
@@ -18,8 +19,16 @@
      would take (units.ts firstAdminProblem) — and D2306's line with the number typed filled in; Save makes the
      squadron, its place row, the new place if one is typed and the first admin's Plan as ONE command (addUnit). The new
      squadron's row then wears the app's just-added mark for its six seconds (D850, D876 — Users' acc-ring). */
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { HOOKS } from '../engine/hooks'
+import { askDiscardAt } from '../state/guard'
+
+/* THE OPEN ROW'S TOP RIGHT CORNER, FOR "DISCARD WHAT YOU TYPED?" AT ESCAPE (G1-5 part (g) — his D3452, card 159 A; the same
+   mark as Admin → Users', ui/UsersPanel.tsx ASK_CORNER: the card stands 8px in from the row's right edge, 48px down from its
+   top, as ui/AskCard.tsx stands it in a window with no ✕ — named for his look in the G1-5 report as R15, reached without the card's file) */
+const ASK_CORNER = { position: 'absolute', right: 8, top: 39, width: 44, height: 0, pointerEvents: 'none' } as const
+const AT_CORNER = { position: 'relative' } as const
+const Corner = () => <span data-ask-corner="" aria-hidden="true" style={ASK_CORNER} />
 import { useEscRow } from './sheetfocus'
 import { notify } from '../state/store'
 import { addUnit, moveUnit, setPlace, placeChangeProblem, mayMoveUnit, placeById, placeOfOn, places, todayIso, type UnitSave, type NewPlace } from '../state/units'
@@ -202,15 +211,55 @@ export function SquadronsPanel({ shown = true }: { shown?: boolean } = {}) {
   const pls = placeRows(today)
   const making = !!open && open.kind === 'new'
   const isOpen = (kind: 'unit' | 'place', id: string) => !!open && open.kind === kind && open.id === id
-  const toggle = (kind: 'unit' | 'place', id: string) => setOpen(isOpen(kind, id) ? null : { kind, id })
+  /* ANOTHER FORM OPENED IN THE PLACE OF A HALF-TYPED ONE ASKS FIRST (G1-5 — his D3413 139 A: "another squadron's row with
+     '+ New squadron' half filled asks first"; the page's "another row opened on Users or Squadrons" read as covering every
+     way round — named for his look in the G1-5 report: R6). The one open form with two or more boxes changed → "Discard what you
+     typed?" under the row or button pressed, the form named (ui/discard-names.ts); fewer, it opens quietly, as before.
+     Discard opens the one pressed only where the open form is still the one asked about and the one pressed can still
+     be opened — its row still listed, a squadron's still his to move, "+ New squadron" still a master admin's; else
+     nothing opens (the Fable check's F1). Keep editing: nothing opens */
+  const formOf = (o: Exclude<Open, null>): string => (o.kind === 'unit' ? 'sqnmove' : o.kind === 'place' ? 'placeedit' : 'newsqn')
+  const same = (a: Open, b: Open): boolean => JSON.stringify(a) === JSON.stringify(b)
+  const canOpen = (o: Exclude<Open, null>): boolean => {
+    const d = todayIso()
+    return o.kind === 'new' ? actorIsMaster()
+      : o.kind === 'unit' ? squadronRows(d).some(r => r.id === o.id) && mayMoveUnit(o.id)
+        : placeRows(d).some(r => r.id === o.id)
+  }
+  const swapTo = (next: Exclude<Open, null>) => {
+    if (open && !same(open, next)) {
+      const was = open
+      const asked = askDiscardAt({}, [formOf(open)])
+      if (asked) {
+        void asked.go.then(go => { if (go && canOpen(next)) setOpen(cur => (same(cur, was) ? next : cur)) })
+        return
+      }
+    }
+    setOpen(next)
+  }
+  /* THE OPEN ROW CLOSED BY ITS OWN NAME PRESSED AGAIN, OR BY ESCAPE — ASKING FIRST (G1-5 part (g) — his D3452: card 160 A, "a
+     squadron's row on Admin → Squadrons pressed again the same", the card under the name; card 159 A, at Escape the card at
+     the row's own top right corner, `at`): two or more boxes changed → "Discard what you typed?"; Discard closes it where it
+     is still the row asked about; fewer, it closes at once as before */
+  const closeAsking = (at?: HTMLElement | null) => {
+    const was = open
+    const asked = was ? askDiscardAt({}, [formOf(was)], at ?? undefined) : null
+    if (!asked) { setOpen(null); return }
+    void asked.go.then(go => { if (go) setOpen(cur => (same(cur, was) ? null : cur)) })
+  }
+  const toggle = (kind: 'unit' | 'place', id: string) => (isOpen(kind, id) ? closeAsking() : swapTo({ kind, id }))
   const close = () => setOpen(null)
   /* ESCAPE CLOSES AN OPENED ROW AS ITS CANCEL DOES ((p), his D2396: "The rows on Admin → Squadrons, which open the same way,
-     get the same"), while this page is on his screen. "+ New squadron" is a form of typed words, not a row: it is left. */
+     get the same" — narrowed by D3413 140 A and D3452: over two or more boxes changed it asks first, above), while this page
+     is on his screen. "+ New squadron" is a form of typed words, not a row: it is left. Its closer reads the latest draw */
   const rowKey = shown && open && open.kind !== 'new' ? `${open.kind}:${open.id}` : null
-  useEscRow(rowKey, k => {
+  const rowEl = (k: string) => {
     const [kind, id] = [k.slice(0, k.indexOf(':')), k.slice(k.indexOf(':') + 1)]
     return document.querySelector<HTMLElement>(`.acc-row[data-${kind}="${CSS.escape(id)}"]`)
-  }, close)
+  }
+  const escRef = useRef<() => void>(() => {})
+  useLayoutEffect(() => { escRef.current = () => { closeAsking(rowKey ? rowEl(rowKey)?.querySelector<HTMLElement>(':scope > [data-ask-corner]') ?? null : null) } })
+  useEscRow(rowKey, rowEl, () => escRef.current())
   return (
     <>
       <h4 className="adm-sub">Squadrons · {sq.length}</h4>
@@ -219,7 +268,9 @@ export function SquadronsPanel({ shown = true }: { shown?: boolean } = {}) {
           const may = mayMoveUnit(r.id)
           const on = may && isOpen('unit', r.id)
           return (
-            <div key={r.id} className={'acc-row od-row' + (on ? ' od-row-on' : '') + (ring === r.id ? ' acc-ring' : '')} data-unit={r.id}>
+            <div key={r.id} className={'acc-row od-row' + (on ? ' od-row-on' : '') + (ring === r.id ? ' acc-ring' : '')} data-unit={r.id}
+              style={on ? AT_CORNER : undefined}>
+              {on && <Corner />}
               <button className="acc-main acc-tap" disabled={!may} onClick={() => toggle('unit', r.id)}
                 title={may ? `Change ${r.num}'s place` : `Only an admin of ${r.num} can change its place.`}>
                 <span className="acc-name">{r.num}</span>
@@ -233,7 +284,7 @@ export function SquadronsPanel({ shown = true }: { shown?: boolean } = {}) {
         {making && master && <NewSquadron onClose={close} onMade={id => { setOpen(null); setRing(id) }} />}
       </div>
       {master && !making && (
-        <div className="sq-add"><button className="abtn" id="sqNew" onClick={() => setOpen({ kind: 'new' })}>+ New squadron</button></div>
+        <div className="sq-add"><button className="abtn" id="sqNew" onClick={() => swapTo({ kind: 'new' })}>+ New squadron</button></div>
       )}
       <div className="sq-places">
         <h4 className="adm-sub">Places · {pls.length}</h4>
@@ -241,7 +292,8 @@ export function SquadronsPanel({ shown = true }: { shown?: boolean } = {}) {
           {pls.map(r => {
             const on = isOpen('place', r.id)
             return (
-              <div key={r.id} className={'acc-row od-row' + (on ? ' od-row-on' : '')} data-place={r.id}>
+              <div key={r.id} className={'acc-row od-row' + (on ? ' od-row-on' : '')} data-place={r.id} style={on ? AT_CORNER : undefined}>
+                {on && <Corner />}
                 <button className="acc-main acc-tap" onClick={() => toggle('place', r.id)} title={`Change ${r.name}`}>
                   <span className="acc-name">{r.name}</span>
                   <span className="acc-sub">{r.sub}</span>

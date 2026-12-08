@@ -58,12 +58,18 @@ async function drawerPick(u: string) {
   if (!DRAWER) await doing(() => setDrawer(true))
   await press($('#drawerSqnBtn'), 'the ☰ menu\'s squadron button')
   await press($(`#drawerSqnList .sqm-row[data-unit="${u}"]`), `the ☰ menu's row of ${u}`)
-  /* (re-pointed at G1-2b — his D3349, card 154's 01: the ☰ menu's row now asks "Discard what you typed?" first where a form
-     the pick loses holds enough; these tests are of what the pick does once it goes through, so the press answers Discard
-     where the card stands — the question itself is ui/msq-guard-discard-switch.test.tsx's) */
+}
+/* (re-pointed at G1-2b — his D3349, card 154's 01: the ☰ menu's row now asks "Discard what you typed?" first where a form the
+   pick loses holds enough; the tests of what the pick does once it goes through press Discard where the card stands — the
+   question itself is ui/msq-guard-discard-switch.test.tsx's. Split at G1-5 part (e): throughBy asserts the card BEFORE the
+   answer, so it presses drawerPick and answers itself) */
+async function drawerPickDiscard(u: string) {
+  await drawerPick(u)
   if (tid('discard-card')) await press(tid('discard-go'), 'Discard')
 }
-const LISTS ={ 'the bar\'s list': topPick, 'the ☰ menu\'s list': drawerPick } as const
+const LISTS ={ 'the bar\'s list': topPick, 'the ☰ menu\'s list': drawerPickDiscard } as const
+/* (the presses alone, the card left standing — throughBy's) */
+const ASK_LISTS = { 'the bar\'s list': topPick, 'the ☰ menu\'s list': drawerPick } as const
 type ListName = keyof typeof LISTS
 
 /* ---- what a refusal leaves (note, nothingHeld and answeringSaver moved whole to test-support/msq-guard-testkit.ts at step K5:
@@ -101,13 +107,14 @@ async function refusedBy(list: ListName, u: string, r: GuardRow) {
  *  window, a row or a form; "Not saved" still refuses (refusedBy, word for word) */
 async function throughBy(list: ListName, u: string, r: GuardRow) {
   const atRisk = formsAtRisk().length > 0
-  await LISTS[list](u)
+  await ASK_LISTS[list](u)
   await settle()
-  /* RE-POINTED AT G1-2a (chat 321 — his D3349, D3364, D3413): at the bar's list a form whose count asks (one change in the
-     Input window, 141 A; a sheet read in, Q-B2; two boxes elsewhere) is asked about first, "Discard what you typed?";
-     Discard answers it and the press then goes through exactly as D2825 says, which is what this asserts. The ☰ menu's
-     list asks nothing yet (its card is not drawn — the G1-2 brief's Revision 2 point 2) */
-  expect(!!tid('discard-card'), 'the card exactly where a form is at risk at the bar\'s list').toBe(atRisk && list === 'the bar\'s list')
+  /* RE-POINTED AT G1-2a (chat 321 — his D3349, D3364, D3413): a form whose count asks (one change in the Input window, 141 A;
+     a sheet read in, Q-B2; two boxes elsewhere) is asked about first, "Discard what you typed?"; Discard answers it and the
+     press then goes through exactly as D2825 says, which is what this asserts. Both lists ask: the ☰ menu's since G1-2b
+     (card 154's 01) — asserted here before Discard is pressed (re-pointed at G1-5 part (e): the old helper answered Discard
+     itself, so this line held nothing for the ☰ menu's list) */
+  expect(!!tid('discard-card'), 'the card exactly where a form is at risk, at either list').toBe(atRisk)
   if (tid('discard-card')) await press(tid('discard-go'), 'Discard')
   expect(UNIT, 'through').toBe(u)
   expect(note(), 'no note').toBe('')
@@ -130,7 +137,7 @@ describe('B1, B2 — a pick with a window open goes through, the window closed (
   }
   it('B2 (pin, today\'s too) — a pick from the ☰ menu that goes through leaves the menu open, as today (D2384)', async () => {
     await app('saber')
-    await drawerPick('u149')
+    await drawerPickDiscard('u149')
     expect(UNIT).toBe('u149')
     expect(DRAWER, 'the ☰ menu still open').toBe(true)
     expect(note()).toBe('')
@@ -460,7 +467,7 @@ describe('B20 — a save still going (D2627 A9): the pick waits for the saver\'s
     await app('hunter')
     const s = answeringSaver()
     s.change()
-    await drawerPick('u149')
+    await drawerPickDiscard('u149')
     await act(async () => { await new Promise(r => setTimeout(r, 400)) })
     await settle()
     expect({ unit: UNIT, status: s.pm.status, note: note() }).toEqual({ unit: 'u142', status: 'saving', note: '' })
@@ -586,9 +593,9 @@ describe('B16 — no press leaves a held window', () => {
     nothingHeld()
     expect(INPEDIT, 'the window closed, none held').toBeNull()
     expect(pageUnit('own')).toBe('u142')
-    await drawerPick('u142')
+    await drawerPickDiscard('u142')
     await OPEN.inputedit!.open()
-    await drawerPick(third.u150)
+    await drawerPickDiscard(third.u150)
     expect(UNIT, 'through').toBe(third.u150)
     nothingHeld()
     expect(INPEDIT, 'the window closed, none held').toBeNull()

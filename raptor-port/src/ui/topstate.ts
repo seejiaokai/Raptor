@@ -25,8 +25,31 @@ import { PEOPLE } from '../engine/people'
 import { unreadFor, markNoticeRead } from '../state/noticeseen'
 import { trackerUndoApi, onTrackerUndo, trackerUndoVersion } from '../tracker/undo-bridge.js'
 import { trackerCover } from '../state/typing-hold'
-import { saidByGuard } from '../state/guard'
+import { saidByGuard, askDiscardAt, type GuardOpts } from '../state/guard'
 import { undoPress } from '../state/undo-wire'
+import { CURPAGE } from '../state/view'
+
+/* ROW 6 — A BELL LINE ABOUT ANOTHER MAN OVER HIS OPEN, CHANGED ROW ON ADMIN → USERS (G1-5 — his D3446, card 156 part 1, round
+   four's picture 03): the rows such a line's ring would close, read through a seam of this file's own (the G1-5 brief's
+   Fable check F2): ui/guard.ts installs the guard as it loads, and the bell's code is loaded by many tests with no guard,
+   so this file never imports it. ui/UsersPanel.tsx — which loads with the app's shell — installs the reader as it loads:
+   of the man's row and the archived man's, those open and about another man than the line's. With nothing installed
+   nothing is at risk (no Users page, no open row) */
+let ringLoses: (pid: string) => readonly string[] = () => []
+export function setRingLoses(fn: ((pid: string) => readonly string[]) | null): void { ringLoses = fn ?? (() => []) }
+/* (asked only where the line's squadron is the one shown — enterForLine answered 'here' — and Admin is the page shown, so
+   the ring changes no page and the page door asks nothing; before anything is marked read or the list closed. Discard
+   runs the line again carrying his answer (openNotice's own `again`, which checks the line is still his); Keep editing
+   leaves the line unread, its list closed by the card — D3442 reading 2. True — asked: the tap stops here) */
+function ringAsks(pid: string, where: LineEntry, o: GuardOpts, again: (c?: readonly string[]) => void): boolean {
+  if (where !== 'here' || CURPAGE !== 'admin') return false
+  const lost = ringLoses(pid)
+  if (!lost.length) return false
+  const asked = askDiscardAt(o, lost)
+  if (!asked) return false
+  void asked.go.then(go => { if (go) again([...(o.discard ?? []), ...asked.named]) })
+  return true
+}
 
 /* ---- the Sync chip (a demonstration toggle — there is no server yet; the one state for both bars) ---- */
 let FASTSYNC = false
@@ -59,9 +82,11 @@ export function bellTap(from?: HTMLElement | null, carried?: readonly string[]):
   /* AN ACCESS REQUEST (§15 D3, his D2325 — picture f9): the newest unseen one of the squadrons switched on in his bell, its
      squadron entered when it is not the page's, then Admin → Users there — "1 waiting for access to 149"
      (state/belltap.ts) — the words said only once Admin is the page shown (the page door's `then`, step KR-4) */
-  /* (not drawn yet for "Discard what you typed?": the mark at this call, never in state/belltap.ts — the G1-3 brief's
-     Revision 3, its Fable check F4, F7) */
-  if (openBellRequest(then => openAdminUsers({}, then, { asks: 'undrawn' }), s => HOOKS.toast(s), carried)) return
+  /* ("Discard what you typed?" first where the page change loses a form of two boxes — his D3446, card 156 part 1, the lit
+     bell as card 154's picture 04; named for his look in the G1-5 report: R1, R13 — the card hanging from the bell. The answer the
+     entry already took travels in `o`, handed on by openBellRequest at every run; the bell's list closed first, so the
+     card never stands under it — the G1-5 brief's Fable check F4) */
+  if (openBellRequest((then, o) => { if (BELLLIST) setBellList(false); openAdminUsers({}, then, { door: 'bell', ...o }) }, s => HOOKS.toast(s), carried)) return
   /* A BUG REPORT (G1-3b — his D3349; drawn on card 154, picture 04): Help through the page door, which asks "Discard what you
      typed?" first, hanging from the bell, where a form the page change loses holds two boxes; the toast is said only once
      Help is the page shown (the door's `then`), so Keep editing says nothing. Its count is read at the press — Help marks
@@ -96,8 +121,11 @@ export function bellTap(from?: HTMLElement | null, carried?: readonly string[]):
          squadron (a moved man's old input), the window opens where he is (D2621). */
       const w = enterForLine(inputSqn(row, pageUnit('own')), c => bellTap(from, c ?? carried), 'bell', carried ? { discard: [...carried] } : {}, tapLoses('inputs'))
       if (w === 'asked' || w === 'refused') return
+      /* (the page change asks "Discard what you typed?" first, the card from the bell, carrying any answer the entry took —
+         his D3446, card 156 part 1; named for his look in the G1-5 report: R1, R13. The bell's list closed first: the Fable check F4) */
+      if (BELLLIST) setBellList(false)
       openInputOnPage(oilHit.iid, () => { HOOKS.toast('Weekend/PH work — confirm your OIL'); setOilAsk(oilHit.iid) },
-        () => { const m = me(); return !!m && oilPendingFor(m).some(h => h.iid === oilHit.iid) }, { door: 'bell', asks: 'undrawn' })
+        () => { const m = me(); return !!m && oilPendingFor(m).some(h => h.iid === oilHit.iid) }, { door: 'bell', ...(carried ? { discard: [...carried] } : {}) })
       return
     }
   }
@@ -254,9 +282,12 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
   if (po) {
     const p: any = (PEOPLE as any)[po.who]
     if (!p || p.deleted || p.special) { markNoticeRead(n.id); notify(); return }
-    /* (every bell line of the same squadron that changes the page carries the mark of a press not drawn yet, in the literal it
-       hands the door — never in `o`, which enterForLine shares: the G1-3 brief's Revision 3, its Fable check F4) */
-    openAdminUsers({ person: po.who }, () => { markNoticeRead(n.id); setBellList(false) }, { asks: 'undrawn' })
+    /* (every bell line of the same squadron asks "Discard what you typed?" where it loses a form of two boxes — his D3446,
+       card 156 part 1: from another page the page door asks, carrying any answer already given (named for his look in the G1-5 report:
+       R1); from Admin → Users already shown, the ring over another man's open, changed row asks here — row 6, round
+       four's picture 03) */
+    if (ringAsks(String(po.who), where, o, again)) return
+    openAdminUsers({ person: po.who }, () => { markNoticeRead(n.id); setBellList(false) }, { door: 'line', ...o })
     return
   }
   /* A SQUADRON'S PLAN LINE (U2 — the plan §21.2 Q4, as far as today's page allows, on the posting line's road above): its
@@ -266,14 +297,19 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
      squadron's heading) are U3's and U5's, each added with its own step. */
   if (kindOf(n) === 'sqplan') {
     if (!page) { markNoticeRead(n.id); notify(); return }
-    openAdminUsers({ person: String(((n.what || [])[0] as any).who) }, () => { markNoticeRead(n.id); setBellList(false) }, { asks: 'undrawn' })
+    /* (asks as a posting line does, above — row 6 here, the page door from another page) */
+    const who = String(((n.what || [])[0] as any).who)
+    if (ringAsks(who, where, o, again)) return
+    openAdminUsers({ person: who }, () => { markNoticeRead(n.id); setBellList(false) }, { door: 'line', ...o })
     return
   }
   /* HIS SANS DAYS WITH NOTHING FILED (owner D2338 — "a tap opening the SANS calendar"): the Inputs page's SANS tab, at the
      month of the first of the days, that day's window open (ui/SansCal.tsx spends the ask) — a desktop and a phone alike */
   const due = sansDueOf(n)
   if (due) {
-    setPage('inputs', { door: 'line', ...o, asks: 'undrawn' }, () => {
+    /* ("Discard what you typed?" first, as every line of his own squadron — his D3446, card 156 part 3: "would ask the same
+       way"; named for his look in the G1-5 report: R2, never drawn) */
+    setPage('inputs', { door: 'line', ...o }, () => {
       markNoticeRead(n.id)
       setBellList(false)
       if (INPVIEW === 'med') setInpView('cal')
@@ -288,12 +324,14 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
     const p: any = (n.what || [])[0]
     const day = p.k === 'lw' && p.to ? String(p.to) : String(p.a)
     openWarAt(day, p.k === 'lwopen' || (p.k === 'lwback' && (p.d === 'open' || p.d === 'close')) ? null : n.to,
-      () => { markNoticeRead(n.id); setBellList(false) }, { asks: 'undrawn' })
+      () => { markNoticeRead(n.id); setBellList(false) }, { door: 'line', ...o })
     notify(); return
   }
   const row = inpById(n.iid)
   if (!row) { markNoticeRead(n.id); HOOKS.toast('That input is gone'); notify(); return }
-  openInputOnPage(n.iid, () => { markNoticeRead(n.id); setBellList(false) }, () => stillHis(n), { door: 'line', ...o, asks: 'undrawn' })
+  /* (a Leave War line, above, and an input's line ask "Discard what you typed?" first — his D3446, card 156 part 1,
+     round four's pictures 02 and 01) */
+  openInputOnPage(n.iid, () => { markNoticeRead(n.id); setBellList(false) }, () => stillHis(n), { door: 'line', ...o })
 }
 /* AN INPUT'S WINDOW OPENS ONCE ITS PAGE IS THERE (the night of 24 Nov 26, the re-walk's B1 —
    tracker/msq-bell-input-ask.test.tsx). The Inputs page is asked for first. Where the Tracker holds unsaved chart edits on
@@ -364,9 +402,12 @@ const runUndo = (): void => {
   const r = globalUndo(); if (!r.ok && r.reason && !saidByGuard(r.reason)) HOOKS.toast(r.reason, 'warn'); notify()
 }
 const runRedo = (): void => { const r = globalRedo(); if (!r.ok && r.reason && !saidByGuard(r.reason)) HOOKS.toast(r.reason, 'warn'); notify() }
-/* (no closer is handed, so after Discard a form the step closes where it stands closes as it does today, by its own judge
-   and with its own note — ruled D3442, card 154's reading 10, says no second note, "its picture shown before it is built":
-   handing ui/guard.ts closeNamedForm as undoPress's third argument here, on both lines, is what builds it) */
+/* (after Discard at an Undo or Redo the forms its step closes where they stand are closed quietly first, so none says its own
+   note beside "Undid: …" — his D3442 reading 10 and D3446, card 158; G1-5 part (d). The closer is ui/guard.ts closeNamedForm,
+   handed in through this file's seam — never imported here (the Fable check's F2): ui/UsersPanel.tsx installs it as it loads) */
+let namedCloser: ((id: string) => void) | null = null
+export function setNamedFormCloser(fn: ((id: string) => void) | null): void { namedCloser = fn }
+const closeNamed = (id: string): void => { namedCloser?.(id) }
 export function globalUndoEngine(): UndoEngine {
   const us = undoState()
   return {
@@ -374,8 +415,8 @@ export function globalUndoEngine(): UndoEngine {
     canRedo: us.canRedo,
     undoTitle: us.undoLabel ? `Undo — ${us.undoLabel}` : (us.undoWhy || 'Undo'),
     redoTitle: us.redoLabel ? `Redo — ${us.redoLabel}` : (us.redoWhy || 'Redo'),
-    undo: () => offCaret(() => undoPress('undo', runUndo)),
-    redo: () => offCaret(() => undoPress('redo', runRedo)),
+    undo: () => offCaret(() => undoPress('undo', runUndo, closeNamed)),
+    redo: () => offCaret(() => undoPress('redo', runRedo, closeNamed)),
   }
 }
 /* THE TRACKER'S OWN HISTORY (D349 (2): "the Tracker's own Undo and Redo move to the top bar too", still taking back the

@@ -1232,9 +1232,10 @@ export function QualsPage() {
           <button id="qViewA" className={qSeatView === 'ALL' ? 'on' : ''} aria-pressed={qSeatView === 'ALL'} onClick={() => setSeat('ALL')}>All</button>
         </div>
         <div className="grow"></div>
-        {/* ("Discard what you typed?" is not drawn for this press yet: its mark, at its own call — the G1-3 brief's Revision 3) */}
+        {/* (no mark: the page door asks by itself, as at every page change — but nothing of two boxes can be open on Quals, so in
+            practice it never asks; his D3446, card 156 part 3: "It never asks" — named for his look in the G1-5 report: R9) */}
         {admin && <button className="abtn" id="qAddToggle" title="Add a new person on Admin → Users"
-          onClick={() => openAdminUsers({ newPerson: true }, undefined, { asks: 'undrawn' })}>+ Add person</button>}
+          onClick={() => openAdminUsers({ newPerson: true })}>+ Add person</button>}
       </div>
       {/* D284 (26 Sep 26): he's back — restored, or his account enabled — and the admin is asked to check his quals and
           CAT, with a way straight to his row; lined up with the table (D294 (3)). It changes nothing. */}
