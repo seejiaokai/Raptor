@@ -661,6 +661,25 @@ test('a cited title with an impossible escape matches only its own spelling, nev
   assert.ok(titleMatcher('\\u{110000}').error)
 })
 
+test('a spelling that names tests running under different titles is refused, never held (fresh Opus, fix read 4, 1)', () => {
+  const loop = "for (const n of [1, 2]) it.skip(`counts the hours ${n}`, () => {})\nit.skip('counts the hours ${n}', () => {})\n"
+  const marked = `// D512 — ${ASK}\nit(\`counts the hours \\\${n}\`, () => {})\n`
+  assert.equal(findTitle(loop + marked, 'counts the hours ${n}'), 'conditional')
+  const runs = "for (const n of [1, 2]) it.skip(`counts the hours ${n}`, () => {})\n" + `// D512 — ${ASK}\nit('counts the hours \${n}', () => {})\n`
+  assert.equal(findTitle(runs, 'counts the hours ${n}'), 'conditional')
+  assert.match(explainTitle(runs, 'counts the hours ${n}').forms.join(' '), /different/)
+  /* a loop alone is one test, however many cases it makes */
+  assert.equal(findTitle("for (const n of [1, 2]) it(`counts the hours ${n}`, () => {})\n", 'counts the hours ${n}'), 'held')
+})
+
+test('an impossible escape is seen however many digits it is written with (fresh Opus, fix read 4, 2)', () => {
+  const long = '\\u{' + '0'.repeat(40) + '110000}'
+  const src = `// D512 — ${ASK}\nit('\\${long}', () => {});\n`
+  assert.equal(findTitle(src, long), 'missing')
+  assert.equal(carries(src, long, ['D512']), null)
+  assert.ok(titleMatcher(long).error)
+})
+
 test('carries: a register title with an impossible escape is no crash — no test has it (fresh Opus, fix read 2, F4)', () => {
   assert.equal(carries("it('x', () => {})\n", '\\u{110000}', ['D512']), null)
 })

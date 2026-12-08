@@ -678,6 +678,8 @@ export function explainTitle(source, title, opts) {
   const all = testsIn(source, opts)
   const tests = all.filter(sameTitleAs(all, title))
   if (!tests.length) return { state: 'missing', forms: [] }
+  /* FAIL CLOSED (fresh Opus, fix read 4): which of them the register means cannot be told, so none speaks for it */
+  if (spellingNamesTwo(all, title)) return { state: 'conditional', forms: ['this spelling names tests that run under different titles (a loop and a quoted copy of its text) — cite one test with a written-out title'] }
   return tests.reduce((a, x) => (RANK[x.state] < RANK[a.state] ? x : a))
 }
 export const findTitle = (source, title, opts) => explainTitle(source, title, opts).state
@@ -721,7 +723,7 @@ export function unescapeSource(s) {
 export function impossibleEscape(s) {
   for (let i = 0; i < s.length; i++) {
     if (s[i] !== '\\') continue
-    const m = /^u\{([0-9a-fA-F]+)\}/.exec(s.slice(i + 1, i + 40))
+    const m = /^u\{([0-9a-fA-F]+)\}/.exec(s.slice(i + 1))
     if (m && parseInt(m[1], 16) > 0x10ffff) return true
     i++
   }
@@ -776,13 +778,21 @@ export function titleKey(spelling, template) {
   if (withoutHoles(spelling) !== spelling) return null
   return unescapeSource(spelling.replace(/\r\n?/g, '\n'))
 }
+/* do the tests spelled exactly like `title` run under more than one title? A real `${…}` template is its own identity
+   (its spelling and kind); every other test is its value */
+function spellingNamesTwo(decls, title) {
+  const ids = new Set(decls.filter(d => d.title === title).map(d => titleKey(d.title, d.template) ?? `\u0000template:${d.title}`))
+  return ids.size > 1
+}
 /* a test of `decls` ({ title, template }) that is the cited title */
 function sameTitleAs(decls, title) {
   /* the cited title is what the tests spelled exactly like it are — their own kinds and values; only when none is, its
      value read as a quote, and never for a spelling with a real `${…}`: else another test whose text happened to read
      the same would lend the cited one its running state and its mark (fresh Opus and Astra, fix read 3) */
   const exact = decls.filter(d => d.title === title)
-  const keys = new Set((exact.length ? exact.map(d => titleKey(d.title, d.template)) : withoutHoles(title) === title ? [titleKey(title, false)] : []).filter(k => k !== null))
+  /* one spelling naming tests that run under different titles (a loop and a quoted copy of its text) is refused by
+     explainTitle (spellingNamesTwo); here it matches by spelling only (fresh Opus, fix read 4) */
+  const keys = new Set((spellingNamesTwo(decls, title) ? [] : exact.length ? exact.map(d => titleKey(d.title, d.template)) : withoutHoles(title) === title ? [titleKey(title, false)] : []).filter(k => k !== null))
   return d => {
     if (d.title === title) return true
     const k = titleKey(d.title, d.template)
