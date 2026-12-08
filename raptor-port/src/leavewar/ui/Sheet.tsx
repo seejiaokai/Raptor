@@ -529,7 +529,8 @@ export function Sheet({
    *  boxes filled or changed since it opened, from the sheet's own state, given on every draw; none (the default) for a
    *  sheet that holds nothing a close drops — it only shows, or saves as it changes or as it closes (Q-G). */
   count?: FormCount | null
-  /** EVERY APPLIED UNDO OR REDO CLOSES IT (G1-4 — his rule, card 154 part 1; the G1-4 brief's second Fable check F1): the panel
+  /** EVERY APPLIED UNDO OR REDO CLOSES IT (G1-4 — his D3413, an Undo or Redo that would close the form asks first, drawn for
+   *  this panel on card 154 part 1; the G1-4 brief's second Fable check F1): the panel
    *  for a block of picked days, whose selection the step's own signal drops — so the Undo's question asks about it
    *  (state/guard.ts WarSheet). None for every other sheet */
   goesAt?: 'restore'

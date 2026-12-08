@@ -324,7 +324,7 @@ export const GUARD_ROWS: readonly GuardRow[] = [
      closing closes it (closeOpen), nor counts it open at an entry — Help is shown on every squadron (his D2381), so a pick
      or the view switch leaves it shown and loses none of it, and the door's ask leaves it out ('all' — losesOf, below).
      open() — its page is up, so a card naming it stands while it does; its own box for Keep editing's caret, `sel` */
-  { ...no('helpbug', 'Help\'s bug report', 'ui/HelpPage.tsx', 'his D3442 (reading 6): counted at a page change and at Logout (`form`); no squadron door closes it — Help stays shown on every squadron', () => formCount('helpbug') != null), sel: '#bugFile', form: { at: 2, page: true } },
+  { ...no('helpbug', 'Help\'s bug report', 'ui/HelpPage.tsx', 'his D3442 (reading 6): counted at a page change and at Logout (`form`). No squadron door closes it: Help is shown on every squadron (his D2381), so a pick or the view switch loses none of it, and his D3349 asks only where a form would be lost', () => formCount('helpbug') != null), sel: '#bugFile', form: { at: 2, page: true } },
   no('calnote', 'a calendar\'s "+ Note"', 'ui/InputsCal.tsx', H13),
   no('balfig', 'a Balances figure box', 'leavewar/ui/BalancesPage.tsx', H13),
   no('logicsearch', 'the Logic search box', 'ui/LogicPage.tsx', H13),
@@ -709,7 +709,8 @@ const isStep = (w: DiscardWhich): w is DiscardStep => typeof w === 'object' && !
    their own page's judge, which reads far more than one record (his access, his home, his callsign, who is looking…), so
    the page hands its judge over the rows as the step would leave them (useGuardClosesAt — UsersPanel's closesAt): at risk
    where it says the step closes the form; in `after` alike, as a removal is.
-   THE LEAVE WAR'S PANEL FOR PICKED DAYS (his rule, card 154 part 1, "So it will ask"; the second Fable check's F1): every
+   THE LEAVE WAR'S PANEL FOR PICKED DAYS (his D3413: an Undo or Redo that would close the form asks first — drawn for this
+   panel on card 154 part 1, "So it will ask", a picture with no ruling number of its own; the second Fable check's F1): every
    applied Undo or Redo drops it by the step's own signal — but a step of the mission roles alone (`restores` false) — so a
    sheet that says so (state/guard.ts WarSheet `goesAt: 'restore'`) is at risk at every such step; no war sheet's record is
    read (the war's settings record is coarse: it would ask where the sheet stays open). Never in `after`: it goes by the

@@ -53,9 +53,11 @@
    a tap outside does … Cancel never"; G1-6b — the G1-6 brief's Revision 3 and its two Fable checks). A window holding a
    counted form names the guard's rows its ✕ loses (ui/guard.ts — the holiday form its own; the Calendar the three forms
    drawn with it, which its ✕ closes too). With two or more boxes changed in one of them (his D3349, D3364), its ✕ and
-   Escape ask first, through the one helper (ui/discard.ts): the card hangs from the ✕ pressed, and at Escape from the
-   window's own ✕ — as the Input window's own question does at its ✕ and Escape, which every similar question follows (his
-   D1626) — drawn inside the window (ui/AskCard.tsx). Discard closes it as its ✕ does (`onClose`); Keep editing
+   Escape ask first, through the one helper (ui/discard.ts): the card hangs from the ✕ pressed (his D1626, D3364: the card
+   at the control pressed), and at Escape from the window's own ✕ — as the Input window's own question does at its ✕ and
+   Escape; that this question is one of the "similar" ones D1626 says follow it, and that Escape's card hangs from the ✕,
+   are how D1626's row words what "similar" covers, not his own words (the fix round's item 7, Fable's F5) — drawn inside
+   the window (ui/AskCard.tsx). Discard closes it as its ✕ does (`onClose`); Keep editing
    leaves it open as it stood (143 A). Fewer boxes: it closes at once, as before. The question is asked here, at the way
    out, never inside the form's own close, which is also its Cancel's, its Save's and the doors' closer (the first Fable
    check's F3). The card's own Escape is the newest of the app's Escape list, which marks the key used, so the Escape
@@ -269,7 +271,8 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
          was typed in it. Every window here asks `defaultPrevented` first. */
       e.preventDefault()
       e.stopPropagation()
-      /* (a window with `asks`: asked first, the card hanging from its own ✕ — his D1626) */
+      /* (a window with `asks`: asked first, the card hanging from its own ✕ — at the ✕ pressed his D1626; at Escape, as
+         D1626's row words a key that presses no control, not his own words) */
       if (asksRef.current) leave(xBtn.current)
       else closeRef.current()
     }

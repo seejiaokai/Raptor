@@ -190,7 +190,8 @@ export function rawOnPurpose(): void { installed.checker?.raw() }
 /* `count` (G1-1 — his D3349, D3364 Q-A: "a Leave War sheet that loses its words" is a form): how many of the sheet's boxes
    a door would lose — read when asked, from the sheet's own state; no `count`, nothing it holds is lost (a sheet whose
    words are kept as it closes, Q-G) */
-/* `goesAt` (G1-4 — his rule, card 154 part 1: "So it will ask"; the G1-4 brief's second Fable check F1): 'restore' — a sheet
+/* `goesAt` (G1-4 — his D3413: an Undo or Redo that would close the form asks first; drawn for this panel on card 154 part 1,
+   "So it will ask", a picture with no ruling number of its own; the G1-4 brief's second Fable check F1): 'restore' — a sheet
    every applied Undo or Redo closes (the panel for a block of picked days: the step's own signal drops the selection), so an
    Undo or Redo asks about it; none — a step leaves it open, or no press of the Undo reaches it while it is up (it blocks the
    page). Never read from the sheet's record: the war's settings record is coarse, and would ask where the sheet stays open */
