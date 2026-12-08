@@ -21,7 +21,7 @@ import { SESSION } from '../state/auth'
 import { pageOffered } from '../state/perms'
 import { noteKeptName } from './signinhold'
 import { askDiscardAt } from '../state/guard'
-import { guardRow, formsAtRisk, closeNamedForm, closeAsADoor } from './guard'
+import { guardRow, formsAtRisk, closeNamedForm, closeAsADoor, GUARD_ROWS } from './guard'
 
 let reloadPage: () => void = () => { window.location.reload() }
 /** replace the page reload (tests); returns the one it replaced */
@@ -69,6 +69,12 @@ export async function logOut(o: LogOutOpts = {}): Promise<boolean> {
   closeAsADoor(() => {
     for (const id of discard ?? []) closeNamedForm(id)
     closeUnchangedInput()
+    /* …AND, HIS DISCARD GIVEN, EVERY OTHER OPEN FORM, BELOW THE ASKING COUNT TOO (G1-fix2 item 10 — the second reads' Astra 4;
+       his D3413 144 A, "Discard closes every open form"; ruled D3442, card 154's reading 11: Discard, then the Tracker's Stay,
+       leaves him signed in on the Tracker with what he discarded gone). Closed by each form's own quiet closer, in the same
+       closing mode. Only here: an Undo still closes only what its step closes, and a Logout that asked nothing closes
+       nothing before the Tracker's question, as before */
+    if (asked) for (const row of GUARD_ROWS) if (row.form && row.open()) closeNamedForm(row.id)
   })
   /* the Tracker tab comes forward for its question only where it is offered: in the member view over a draft held on
      another squadron, opening it would count as opening one of his own pages and move the Tracker off that draft

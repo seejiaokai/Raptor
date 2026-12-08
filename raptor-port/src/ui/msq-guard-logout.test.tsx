@@ -416,3 +416,37 @@ describe('G1-3 — the test set-ups\' check of a page change (F10, told from sta
     setEntryChecker(INSTALLED.hooks)
   })
 })
+
+/* G1-FIX2 ITEM 10 — LOGOUT'S DISCARD CLOSES EVERY OPEN FORM, BELOW THE ASKING COUNT TOO (the second reads' Astra 4): his D3442
+   reading 11 — at Logout, Discard then the Tracker's Stay leaves him signed in on the Tracker with what he discarded gone —
+   and his D3413 144 A, "Discard closes every open form". Logout closed only the forms its card named, so a one-box form
+   (here "Add a holiday" with only its name) stayed open after Stay. Only at Logout: an Undo still closes only what its step
+   closes. */
+describe('G1-fix2 item 10 — Logout\'s Discard closes every open form, a one-box one too (Astra 4)', () => {
+  it('"Add a person" at two boxes and "Add a holiday" at one, unsaved chart edits; Logout, Discard: the one-box form closed before the Tracker\'s question, and still after Stay', async () => {
+    await app('hunter')
+    await goTracker()
+    await chartEdit()
+    await addPersonTwo()
+    await OPEN.holiday!.open()
+    expect(holidayOpen(), 'the premise: the holiday form open').toBe(true)
+    expect(formsAtRisk().map(f => f.row.id), 'the premise: only "Add a person" asks').toEqual(['addperson'])
+    await barLogout()
+    expect(cardWords()?.sub, 'the card names the one that asks').toBe('Add a person')
+    await press(tid('discard-go'), 'Discard')
+    await untilTrackerAsks()
+    expect(holidayOpen(), 'closed before the Tracker\'s question').toBe(false)
+    await act(async () => { C.dlgClose(false); await Promise.resolve() })
+    await settle()
+    expect(SESSION, 'signed in').toBeTruthy()
+    expect([holidayOpen(), addForm(), bandit()], 'every form gone, nothing added').toEqual([false, null, false])
+  })
+  it('PIN — Keep editing at Logout: both forms as they were', async () => {
+    await app('hunter')
+    await addPersonTwo()
+    await OPEN.holiday!.open()
+    await barLogout()
+    await press(tid('discard-stay'), 'Keep editing')
+    expect([holidayOpen(), addForm()]).toEqual([true, { cs: 'Bandit', ini: 'BK' }])
+  })
+})
