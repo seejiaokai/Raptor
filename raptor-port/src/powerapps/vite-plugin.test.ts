@@ -45,5 +45,8 @@ describe('the Power Apps page', () => {
     expect(head.indexOf(firstScript)).toBeGreaterThan(head.indexOf('<meta charset="UTF-8" />'))
     expect(EARLY_REFUSALS.source).toContain("addEventListener('securitypolicyviolation'")
     expect(withEarlyRefusals('<head><title>x</title></head>'), 'no charset line: the build refuses').toBeNull()
+    /* the fresh Opus read (9 Dec 26, F4): read the same in any character set, and a new file whenever its words change */
+    expect(/^[\x20-\x7e\n]*$/.test(EARLY_REFUSALS.source), 'plain ASCII').toBe(true)
+    expect(EARLY_REFUSALS.fileName).toMatch(/^assets\/head-refusals-[0-9a-f]{8}\.js$/)
   })
 })

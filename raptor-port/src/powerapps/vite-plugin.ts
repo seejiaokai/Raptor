@@ -75,10 +75,14 @@ export function moveInlineScripts(html: string): { html: string; files: MovedScr
    folds it in and sets it to null. It keeps no address, only the same counts by rule and kind of address as
    refusals.ts refusalKind (its kind test copied word for word; refusals.test.ts runs this file and checks the two
    agree), so a page whose app never starts holds no document's address and does not grow with each refusal (Astra's
-   read, 9 Dec 26, F2). A file of its own, as the player allows no script written inside the page. */
+   read, 9 Dec 26, F2). A file of its own, as the player allows no script written inside the page. Plain ASCII (the
+   dot between rule and kind written as an escape), because a classic script is read in whatever character set the
+   server names, unlike the app's module files; and named by its words, as the moved scripts are, so a cached old copy
+   can never outlive a republish (the fresh Opus read, 9 Dec 26, F4). */
+const EARLY_SOURCE = "window.talonRefusalsEarly={};document.addEventListener('securitypolicyviolation',function(e){var t=window.talonRefusalsEarly;if(!t)return;var u=e.blockedURI||'',d=e.effectiveDirective||e.violatedDirective||'unknown',k;if(/^(inline|eval|data|blob|filesystem)$/i.test(u))k=u.toLowerCase();else if(/^[a-z][a-z0-9+.-]*:/i.test(u)&&!/^https?:/i.test(u))k=u.slice(0,u.indexOf(':')).toLowerCase();else{try{k=new URL(u).origin===location.origin?'self':'other site'}catch(x){k=u?'other':'none'}}var n=d+' \\u00b7 '+k;t[n]=(t[n]||0)+1})\n"
 export const EARLY_REFUSALS = {
-  fileName: 'assets/head-refusals.js',
-  source: "window.talonRefusalsEarly={};document.addEventListener('securitypolicyviolation',function(e){var t=window.talonRefusalsEarly;if(!t)return;var u=e.blockedURI||'',d=e.effectiveDirective||e.violatedDirective||'unknown',k;if(/^(inline|eval|data|blob|filesystem)$/i.test(u))k=u.toLowerCase();else if(/^[a-z][a-z0-9+.-]*:/i.test(u)&&!/^https?:/i.test(u))k=u.slice(0,u.indexOf(':')).toLowerCase();else{try{k=new URL(u).origin===location.origin?'self':'other site'}catch(x){k=u?'other':'none'}}var n=d+' · '+k;t[n]=(t[n]||0)+1})\n",
+  fileName: `assets/head-refusals-${createHash('sha256').update(EARLY_SOURCE).digest('hex').slice(0, 8)}.js`,
+  source: EARLY_SOURCE,
 }
 const CHARSET = '<meta charset="UTF-8" />'
 
