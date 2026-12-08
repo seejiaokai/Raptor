@@ -157,3 +157,38 @@ describe('G1-6d (b) — the Calendar asked for at another month: nothing typed i
     }
   })
 })
+
+/* G1-FIX2 ITEM 16 — "CALENDAR…" PRESSED AGAIN MOVES TO THE MONTH ASKED FOR (the full check's C-E15, walker W-C2 on the frozen
+   build): asked for again at another month, every form in the Calendar is kept and nothing is asked (G1-6d (b), above) — but
+   when the date asked for was the same date it had been asked for before (the Calendar first opened on that month, then its
+   own arrows moved it away), the Calendar stayed where the arrows had left it. Each ask now moves it, the same date or not,
+   forms kept — typed or not. */
+describe('G1-fix2 item 16 — "Calendar…" asked for again at the month it first opened on, after its arrows moved it', () => {
+  for (const via of [viaInputsSettings, viaSansSettings, viaSansDay]) {
+    it(`nothing typed, the Calendar moved back to May by its arrows, then "Calendar…" (${via.name}): July shown, nothing asked`, async () => {
+      await app('hunter')
+      await via()
+      expect(month(), 'the premise: opened on July').toBe('July 2026')
+      await press(tid('days-prev'), 'the previous month')
+      await press(tid('days-prev'), 'the previous month')
+      expect(month(), 'the premise: moved to May').toBe('May 2026')
+      await doing(() => {})
+      await via()
+      expect(month(), 'the month asked for').toBe('July 2026')
+      expect(tid('discard-card')).toBeNull()
+    })
+  }
+  it('"Add a holiday" half typed, the Calendar moved to June: "Calendar…" again — July shown, the form kept', async () => {
+    await app('hunter')
+    await viaInputsSettings()
+    await press(tid('days-prev'), 'the previous month')
+    await press(tid('hol-add'), '+ Add')
+    await typeIn('[data-testid="hol-name"]', 'Founders')
+    await typeIn('[data-testid="hol-short"]', 'FDY')
+    expect(month(), 'the premise: June').toBe('June 2026')
+    await viaInputsSettings()
+    expect(month(), 'the month asked for').toBe('July 2026')
+    expect([val('[data-testid="hol-name"]'), val('[data-testid="hol-short"]')], 'the holiday form as typed').toEqual(['Founders', 'FDY'])
+    expect(tid('discard-card')).toBeNull()
+  })
+})

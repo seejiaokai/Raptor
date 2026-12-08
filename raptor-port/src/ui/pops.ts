@@ -163,7 +163,10 @@ export type { AvailWin, AvailBox } from '../state/view'
    above), so the Leave War's settings can open it on the month the war is showing. It is one of the windows that do NOT
    block the page (D641, ui/FloatWindow.tsx), so it is deliberately NOT in windowOverSchedule below. */
 export let DAYSWIN: string | null = null
-export function setDaysWin(iso: string | null) { DAYSWIN = iso }
+/* EACH ASK COUNTED (G1-fix2 item 16 — the full check's C-E15): the Calendar moves to the month asked for at every ask, even
+   one for the very date it was first asked for, after its own arrows moved it away (ui/DaysWindow.tsx useMonthAsked) */
+export let DAYSWIN_ASK = 0
+export function setDaysWin(iso: string | null) { DAYSWIN = iso; if (iso) DAYSWIN_ASK++ }
 /* THE SANS CALENDAR'S SETTINGS (plan §3.5 "The gear"; owner D618, D639) — the window behind that calendar's gear:
    the three day colours, the SANS late cut-off, and the door to Days. A flag HERE, not state of the calendar, because
    the Logic page's row opens the same window (D639: one setting, two ways in). Like Days it does not block the page

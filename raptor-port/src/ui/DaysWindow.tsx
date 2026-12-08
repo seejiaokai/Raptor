@@ -36,7 +36,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
    week already owns `.day` — a date button classed `day` grew as tall as a day card (seen in the first look). */
 import { FloatWin } from './FloatWindow'
 import { MoonIcon, SunIcon } from './icons'
-import { DAYSWIN, setDaysWin } from './pops'
+import { DAYSWIN, DAYSWIN_ASK, setDaysWin } from './pops'
 import { useVersion } from './useStore'
 import { notify } from '../state/store'
 import { adminOfUnit } from '../state/perms'
@@ -125,28 +125,31 @@ export function DaysWindow({ unit }: { unit?: string } = {}) {
      D3364 Q-B2; his D3452 since: "'Calendar…' pressed again at another month keeps a half-typed holiday, 'Every …' or a
      sheet read in, and moves to the month asked for, nothing asked"). Now asking again for another month moves the month
      shown (DaysBody, below) and loses nothing; another squadron still starts afresh */
-  return <DaysBody key={u} at={DAYSWIN} unit={u} />
+  return <DaysBody key={u} at={DAYSWIN} ask={DAYSWIN_ASK} unit={u} />
 }
 
 /* THE MONTH SHOWN: it opens on the date asked for, moves by its arrows, and a new date asked for (another "Calendar…" while
    it is open) moves it to that month — only the month: the side form, the Holidays list (its year, a sheet read in) and the
    tab stay as they are (G1-6d). Set while it is drawn with the new date — React's own way to put state right when a prop
-   changes, before the frame is shown (an effect does it one frame late) */
+   changes, before the frame is shown (an effect does it one frame late).
+   …AT EVERY ASK, THE SAME DATE TOO (G1-fix2 item 16 — the full check's C-E15, walker W-C2): read by the date alone, an ask
+   for the very date it was first asked for — opened on July, its own arrows moved to May, "Calendar…" pressed again on July
+   — changed nothing, and the Calendar stayed on May. Each ask is counted (ui/pops.ts DAYSWIN_ASK), so each one moves it */
 type YM = { y: number; m: number }
 const monthOf = (iso: string): YM => ({ y: +iso.slice(0, 4), m: +iso.slice(5, 7) })
-function useMonthAsked(at: string): [YM, React.Dispatch<React.SetStateAction<YM>>] {
+function useMonthAsked(at: string, ask: number): [YM, React.Dispatch<React.SetStateAction<YM>>] {
   const [ym, setYm] = useState(() => monthOf(at))
-  const [atSeen, setAtSeen] = useState(at)
-  if (atSeen !== at) { setAtSeen(at); setYm(monthOf(at)) }
+  const [seen, setSeen] = useState(ask)
+  if (seen !== ask) { setSeen(ask); setYm(monthOf(at)) }
   return [ym, setYm]
 }
 
-function DaysBody({ at, unit }: { at: string; unit: string }) {
+function DaysBody({ at, ask, unit }: { at: string; ask: number; unit: string }) {
   useVersion()
   useWarFacts()
   const narrow = useMedia(NARROW)
   const tabbed = useMedia(TABBED)
-  const [ym, setYm] = useMonthAsked(at)
+  const [ym, setYm] = useMonthAsked(at, ask)
   const [err, setErr] = useState('')
   const [tab, setTab] = useState<'month' | 'holidays'>('month')
   /* the Holidays list's own year — it starts on the year Days opened on, then moves by its own ‹ › */
