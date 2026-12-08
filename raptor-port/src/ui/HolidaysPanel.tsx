@@ -377,8 +377,9 @@ export function HolidayForm({ line, year, onClose }: {
     if (why) { setWaiting(false); setErr(why) }
   }
 
+  /* its ✕ and Escape ask "Discard what you typed?" at two boxes changed, Cancel never (his D3413 140 A — FloatWindow's `asks`) */
   return (
-    <FloatWin id="holiday" title={line ? 'Change a holiday' : 'Add a holiday'} testid="win-holiday" className="everywin holwin" onClose={onClose}>
+    <FloatWin id="holiday" title={line ? 'Change a holiday' : 'Add a holiday'} testid="win-holiday" className="everywin holwin" onClose={onClose} asks={['holiday']}>
       {/* "OFF DAYS STAY EACH SQUADRON'S OWN" (his D2190 point 2 — the approved drawing b1-8, redraw-b1.mjs b8): at the
           right of the Kind label, on its own row so the window grows no taller, in the Days window's hint look; an Off
           day stays a dated entry of one squadron's. The label's word alone names the group; the line describes it. */}

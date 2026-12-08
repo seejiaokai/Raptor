@@ -78,8 +78,9 @@ export function EveryWeekday({ wd, from: from0, unit, onClose }: {
 
   const fromSaid = validIso(from) ? sayDateYY(from) : '…'
   const untilSaid = validIso(until) ? sayDateYY(until) : '…'
+  /* its ✕ and Escape ask "Discard what you typed?" at two boxes changed, Cancel never (his D3413 140 A — FloatWindow's `asks`) */
   return (
-    <FloatWin id="everywd" title={`Every ${name}`} testid="win-every" className="everywin" onClose={onClose}>
+    <FloatWin id="everywd" title={`Every ${name}`} testid="win-every" className="everywin" onClose={onClose} asks={['everywd']}>
       <div className="every-lab" id="everyClsLab">Flying</div>
       <div className="every-seg" role="group" aria-labelledby="everyClsLab">
         {CHOICES.map(c => (

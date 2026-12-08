@@ -190,9 +190,11 @@ function DaysBody({ at, unit }: { at: string; unit: string }) {
     slideIn(parts.current.querySelector(s.part === 'month' ? '[data-testid="days-grid"]' : '[data-testid="hol-list"], [data-testid="hol-empty"]'), s.dir)
   }, [ym.y, ym.m, holYear])
 
+  /* ITS ✕ AND ESCAPE CLOSE THE FORMS DRAWN WITH IT (Every Monday, a holiday, a holiday sheet read in), so they ask for those
+     forms first, at two boxes changed — a sheet read in always (his D3413 140 A, D3364 Q-B2 — FloatWindow's `asks`) */
   return (
     <>
-    <FloatWin id="days" title="Calendar" sub="admins only" testid="win-days" className={'dayswin' + (tabbed ? '' : ' two')} onClose={close}>
+    <FloatWin id="days" title="Calendar" sub="admins only" testid="win-days" className={'dayswin' + (tabbed ? '' : ' two')} onClose={close} asks={['holiday', 'everywd', 'holimport']}>
       {tabbed && (
         <div className="days-tabs" role="tablist" aria-label="Calendar" data-testid="days-tabs">
           {(['month', 'holidays'] as const).map(k => (

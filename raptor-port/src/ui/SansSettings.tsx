@@ -104,8 +104,9 @@ function Body({ unit }: { unit: string }) {
     </label>
   )
 
+  /* its ✕ and Escape ask "Discard what you typed?" at two boxes changed, Cancel never (his D3413 140 A — FloatWindow's `asks`) */
   return (
-    <FloatWin id="sansset" title="SANS calendar settings" sub="admins only" testid="win-sansset" className="sanswin" onClose={close}>
+    <FloatWin id="sansset" title="SANS calendar settings" sub="admins only" testid="win-sansset" className="sanswin" onClose={close} asks={['sansset']}>
       <form className="sset" onSubmit={e => { e.preventDefault(); save() }}>
         <div className="sset-sec">Calendar</div>
         <div className="sset-line">

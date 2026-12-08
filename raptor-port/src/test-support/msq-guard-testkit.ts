@@ -408,7 +408,17 @@ export const OPEN: Record<string, Opener> = {
   },
   holimport: {
     open: openHolImport,
-    outs: { Cancel: x('hol-pv-cancel'), 'the Calendar\'s ✕': x('win-days-x') },
+    /* RE-POINTED (G1-6b — his D3413 140 A, "✕ and Escape ask on every window", and D3364 Q-B2, "a sheet read in always
+       asks"): the Calendar's ✕ over a sheet read in now asks "Discard what you typed?" first; Discard closes it as the ✕
+       did, so the way out is the ✕ and then Discard — the card required, never skipped */
+    outs: {
+      Cancel: x('hol-pv-cancel'),
+      'the Calendar\'s ✕, then Discard': async () => {
+        await press(tid('win-days-x'), 'the Calendar\'s ✕')
+        expect(tid('discard-card'), 'a sheet read in asks at the Calendar\'s ✕ (his D3413 140 A, D3364 Q-B2)').not.toBeNull()
+        await press(tid('discard-go'), 'Discard')
+      },
+    },
   },
   oilrevise: {
     open: openOilRevise,
