@@ -1,6 +1,6 @@
 # Section 1 (the guard rail), step G1-3 — "Discard what you typed?" at a page change within one squadron, at Logout, and at a bell line of the same squadron (drafted 8 Dec 26)
 
-**Status: REVISION 2 — a fresh Fable's check FOLDED IN (his D3350), chat 321, 8 Dec 26.** The check:
+**Status: REVISION 3 at the foot (chat 323, 8 Dec 26 — G1-3b, the second build) wins over everything; then REVISION 2 — a fresh Fable's check FOLDED IN (his D3350), chat 321, 8 Dec 26.** The check:
 `2026-12-08-msq-guard-g1-3-brief-fable-check.md` beside this file (F1–F13 and its answers to the eight questions).
 **Read §"Revision 2" at the foot FIRST: where it and the sections above differ, it wins.** The names G1-2a's build
 changed are corrected in place below (the check's F5). The presses not drawn wait for his look (D1625, D3080) — the
@@ -396,3 +396,127 @@ Each with the pieces that wait and the recommendation put to him (the check's "F
 
 The check's figure: **about 10–12 h** for the whole; **about 3–4 h** for what can be built before his look (item 3).
 One builder, after G1-2b is joined; never beside G1-4 (D3423). This brief is now about 42 KB (Draft 1 was 29 KB).
+
+
+## Revision 3 — the second build, G1-3b (chat 323, 8 Dec 26) — this section wins over every section above
+
+**Why:** his round three is answered (D3436, 8 Dec 26 — card 148 A) and round three's card 154 showed him, as his own
+rule already ("1. Already your rule — nothing to do"), the card at three more presses of this step, with pictures; he
+raised no objection. So three things move out of "Waits for his answer" and are built now. Everything else there still
+waits. The Logout part built in G1-3 (report `2026-12-08-msq-guard-g1-3-report.md`) is the base: read that report
+whole first — its roll-call table, its built shape and its Coordinator's correction.
+
+Read before you build, besides what the brief names: **D3436's full row** (`grep -h '^| D3436 |'
+.claude/decisions-full/*.md`) and D3413's (its six `READING, OPEN` marks); round three's page text
+(`raptor-port/docs/mock/2026-12-08-g1-round3/page/index.html` — cards 148 and 154) and the pictures named below.
+
+### What G1-3b builds
+
+1. **Logout with the Input window changed — ONE card (D3436, card 148 A; picture `03-logout-two-forms-desktop-crop.png`:
+   "Add a holiday · New input, Dec 15").** Logout asks the one "Discard what you typed?" question, **the Input window
+   named on its grey line with anything else half typed, never the window's own question first**; Keep editing keeps
+   him signed in, nothing changed, the window as typed; the Tracker's question comes last (D2592's order). This replaces
+   Revision 2 item 4's step (a) and the readings tied to it:
+   - `ui/logout.ts`: the skip of `'inputedit', 'inputdlg'` goes. The Input window counts at **one** change (its rows'
+     `form: { at: 1 }`, D3413 141 A) — so the window alone with one change raises the card at Logout too.
+   - **On Discard** the Input window is closed, changed or not, **before** the Tracker's question, so it never stands over
+     it (F3's reason, now for both shapes and both states) — by its row's own quiet close (`ui/guard.ts
+     closeInputWindow`, `setInpEdit(null)` — never its ✕, which asks). Where nothing is asked (no counted form, or the
+     window unchanged), the unchanged window is closed as G1-3 built. Keep editing closes nothing.
+   - Its own question "This input has unsaved changes. Close it and lose them?" stays at its ✕ (and at a pick, and at
+     another input opened over it — F6, R2-6, unchanged). G1 never doubles it: at Logout it is never asked.
+   - The name on the grey line is the names table's (`ui/discard-names.ts`: the window's own title, "New input, Dec 15"
+     / "Ranger, Mon 9 Mar"). No new word.
+   - **Still not built, and not G1-3b's:** D2592's phone road (how Logout is reached on a phone while a window covers the
+     ☰ button). Name it in the report as still open; touch nothing of it.
+   - The code comments: `logout.ts`'s header and the `READING D3413` on the changed-window fold are rewritten to cite
+     **D3436** (`ruled D3436`); the reading about an unchanged window closed before the Tracker's question keeps its
+     `READING D3413` (still open — told on card 154, not answered).
+2. **Row 1 — the top bar's page tabs** (card 154, picture `01-page-tab-desktop-crop.png`: Inputs pressed with "Add a
+   person" showing "Bandit" and "BK"; the question right under "Inputs"). Click, Enter and Space alike.
+3. **Row 2 — the ☰ menu's page links** (card 154, picture `02-menu-page-link-phone-crop.png`: the question inside the
+   menu, right under the page name tapped, covering the names below it until he answers). The menu stays open under the
+   card (it is already a host, `DiscardCard.tsx MENU_HOSTS`'s `#drawer .drawer-panel`); **Keep editing closes the menu**
+   (the told reading, card 154 section 2 — `READING D3413`, as Logout's); Discard closes it and the page changes.
+   `Drawer.tsx go` today calls `setPage(p); setDrawer(false)` at once — it becomes the door's `then` / the menu callback,
+   as the ☰ Logout's `menu` is; the menu is never closed before the answer.
+4. **Row 7 — the bell's bug-report tap** (card 154, pictures `04-bell-bug-report-desktop-crop.png` and
+   `04-bell-bug-report-phone-crop.png`: the question right under the bell). `ui/topstate.ts bellTap`'s bug-report branch
+   says its toast only once Help is the page shown — the door's `then` — so Keep editing says nothing and marks nothing;
+   on Help already, nothing is asked and the toast is said at once (today). `ui/topbits.tsx` (the bell chat's file) is
+   **not** edited: the bell button is the control pressed (`lastPressed()`); no host is needed (the card portals beside
+   it) — if it is, STOP and report.
+
+### How — the door asks by default; the presses not yet drawn carry the mark
+
+- **The store's same-squadron branch (`state/store.ts setPage`, the `p === view.CURPAGE || pageOffered(p)` branch) now
+  ASKS** — through the seam, `askDiscardAt(opts, 'page')` (G1-3's `DiscardWhich`), before `view.setPage`, where the press
+  carries neither an answer (`discard`) nor a mark (`asks`), and `p !== view.CURPAGE`. While the card stands it returns
+  `'asked'`; on Discard the press is run again on the store's one re-run road with the answer in its opts (F1 — `then`
+  once, with `waited` true after a card); on Keep editing nothing happens and `then` never runs.
+- **Fail-safe, not fail-open (D754, the coordinator's decision):** the one `'undrawn'` default in that branch goes.
+  Instead **each press still undrawn carries `asks: 'undrawn'` at its own call site** — rows 5, 8, 9, 10 (every bell line
+  of the same squadron that changes page: the SANS reminder, `openWarAt`, `openAdminUsers` from a line and from Quals'
+  "+ Add person", `openInputOnPage` and the bell's OIL tap, `openBellRequest`; the welcome card's "Check my quals"; the
+  Calendar's "Add a leave period for …"), and any other caller the roll-call finds that is neither drawn nor a "must
+  not". So a NEW caller of the page door asks by default, and today's quiet roads are kept exactly where they are
+  named. Where one helper serves both a drawn and an undrawn press (`openAdminUsers`), the mark is passed by the undrawn
+  caller, never baked into the helper. The roll-call (R11) changes from "one 'undrawn' tag" to **the list of callers
+  carrying it**, each with its row — a caller added or dropped fails it. Rows 11, 12, 13 (no counted page form can be
+  open there) carry nothing and ask nothing — pinned as today. Row 14 carries Logout's answer, unchanged. Rows 15, 16,
+  21 unchanged (G1-2b's and G1-4's).
+- **Row 6 (the same-squadron ring on Admin → Users already shown) stays MISSING** — undrawn; nothing built.
+- Everything Revision 2 and the body say about the carried answer (F1, F3's trap: a caller that builds its own opts —
+  here Shell's `nav`, Drawer's `go`, `bellTap`), Keep editing (the caret back in the last box, scrolling only, his
+  iPhone's keyboard — inside the press's own handler), Safari's focus (F9's trap: a box that saves on leave is saved once,
+  never again at Discard), "Not saved" never stopping a page change, and "a form that survives a page change is never
+  named nor closed" (`READING D3413`) holds for rows 1, 2 and 7.
+
+### Still waiting — not built in G1-3b
+
+- **Rows 5, 6, 8, 9, 10** and the Input window's "Back to the admin view" chip — card 154 section 3: "Still to draw, each
+  shown to you before it is built". They keep today's quiet road, each by its own `'undrawn'` mark.
+- **Help's bug report as a form** — card 154 section 2 put it as a reading ("Help's bug report counts … Not built yet");
+  he has not answered it. **Not built** (DECISIONS.md, "A reading": never built on until he answers). The report names it.
+- The holiday form → Every Monday (card 154 section 3, a question for the next round).
+
+### Tests first — each seen failing on the old code
+
+In a new file or in `msq-guard-logout.test.tsx` / a new `msq-guard-pagedoor.test.tsx` (the builder's choice, said in the
+report); the Logout tests whose premise D3436 changes are re-pointed with **D3436** named, never weakened:
+- **Logout:** the Input window changed (one change) and "Add a holiday" half typed → ONE card naming both (the
+  picture's order is the names' order as `formsAtRisk` gives it — say which); the window's own question never shown;
+  Keep editing → signed in, the window and the holiday form as typed; Discard → the window closed **before** the
+  Tracker's question (with unsaved chart edits: never over it), signed out; the Input window alone with one change → the
+  card names it; Discard then the Tracker's Stay → signed in on the Tracker, the window gone, nothing stored (today's
+  road, `READING D3413`); the ☰ Logout the same, the menu closed before the Tracker's question.
+- **Row 1:** "Add a person" two boxes typed on Admin → Users, the Inputs tab clicked → the card at the tab; Keep editing →
+  still Admin, the form as typed, the caret back, nothing stored; Discard → Inputs shown, the form gone, nothing stored;
+  Enter and Space the same; one box → no card, the page changes; the tab of the page shown → nothing; the two settings
+  windows each two changes, a tab pressed → one card naming both, Discard closes both; a `page: false` form (the Input
+  window at one change, the Calendar's holiday form, a Leave War sheet, a Tracker window) → no card, still open after.
+- **Row 2:** the same at a ☰ page link, the card inside `#drawer .drawer-panel`, the menu open under it; Keep editing → the
+  menu closed, the page unchanged; Discard → the menu closed, the page changed; nothing typed → the menu closes and the
+  page changes at once, as today.
+- **Row 7:** a bug report unseen, "Add a person" typed, the lit bell tapped → the card under the bell, no toast yet;
+  Keep editing → no toast, still Admin, the report still unseen; Discard → Help shown, then the toast; on Help already →
+  no card, the toast at once.
+- **Each caller that builds its own opts:** Discard → exactly one card, `then` exactly once (F1).
+- **The roll-call:** a new caller of the page door with no mark → the door asks (a planted test); the `'undrawn'` list
+  exact; a press of each undrawn row with "Add a person" typed → no card, the page changes quietly, as today (pins).
+- **The browser file** (`e2e/msq-guard-discard.spec.ts`, under the checks lock, its port checked free first): on his
+  iPhone (402 × 874) a ☰ page link, on a desktop (1536 × 864) a top-bar tab and the lit bell, and Logout with the Input
+  window and "Add a holiday" — the point at the middle of Keep editing is that button, the card wholly on screen, 9px
+  from the control.
+
+### Off limits (unchanged, plus)
+
+As the body's "Off limits"; plus `ui/topbits.tsx` (the bell chat's — read only), `ui/HelpPage.tsx` (nothing built there
+until he answers). The seam and the asker (`state/guard.ts`, `ui/guard.ts`) may change only as rows 1, 2, 7 need; G1-2a's
+helper's behaviour stays. **No word on screen changes** — the card and its names are G1-2a's.
+
+### Size and order
+
+About **4–5 h**. One builder (his D3423 — never beside G1-2b, G1-4 or G1-6). After it: G1-2b, G1-4, G1-6, then G1-5,
+G1's FULL check and the join. Report: `2026-12-08-msq-guard-g1-3b-report.md`, its roll-call table refilled (no blank
+cell), failing-first evidence per test, every reading met named.
