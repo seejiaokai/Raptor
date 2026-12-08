@@ -2906,6 +2906,20 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Principle:** When a records job will be run dozens of times, the trial run's own briefs and scripts are the skill — save them as you go, so the next batch starts from them rather than from the ruling's prose.
 **Reference file:** raptor-port/docs/superpowers/briefs/2026-12-09-chains-trial-tracker/results.md
 
+### Observation 1275: Rewriting a ruling's sentence does not carry its plain-text requirements — copy them first
+
+**Status:** OPEN
+**Date:** 2026-12-09
+**Session context:** Chat 328, [RULES-CHAINS-RESTATE] batch 2 (the design page). 1273 is on another branch and 1274 on `claude/chains-trial-328` (the candidate skill for this job), so this note takes 1275.
+**Skill:** New skill candidate: rules-chain-restate (see Observation 1274)
+**Type:** open-source
+**Phase/Area:** between writing the restated sentences and the blind reads
+
+**Issue:** Of the eight gaps the two blind readers found in round 1, four were requirements an old ruling held as plain text, not in its bold rule — exact on-screen words and buttons, a look copied from another card, a list of approved readings, a reading kept as a reading. The writer rewrote the carriers' rule sentences faithfully, but those plain-text points had nowhere to go and were lost with the archived row. A further round was spent on a scope fenced by "already in the app", which moves with the day it is read.
+**Suggested improvement:** In the job's steps, after the writer's sentences and before the readers: for each old row, list every sentence outside its bold rule that still binds (words, looks, approvals, readings) and copy each unchanged into the carrier's background, marked by source; and in the writer's brief, forbid scoping an "only" by "already", "now" or a date of drawing — fence it by the set the old ruling named.
+**Principle:** When one record absorbs another, the absorbing record's headline is not the whole of what the old one bound; carry the old one's binding fine print across verbatim before anyone checks, and scope every "only" by a fixed set, never by a moving now.
+**Reference file:** raptor-port/docs/superpowers/briefs/2026-12-09-chains-design/results.md
+
 ### Observation 1254: A new chat's first git switch can meet the working copy still being trimmed
 
 **Status:** OPEN
@@ -2999,7 +3013,7 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** When the shape of an answer is unknown, do not infer meaning from key names: sweep keys and values at every depth, accept only ids and names the private configuration lists (anything else refuses), also ask the one form the vendor documents (here the plain-words answer) and require both to agree; pin the first real answer in a test with made-up values.
 **Principle:** A fail-closed check on an undocumented format must be an allow-list of expected values over the whole text, not a set of guesses about where a bad value would sit.
 
-### Observation 1275: A vendor "free trial" checkout can renew into paid by itself — read the renewal panel before the order button
+### Observation 1276: A vendor "free trial" checkout can renew into paid by itself — read the renewal panel before the order button
 
 **Status:** OPEN
 **Date:** 2026-12-09
