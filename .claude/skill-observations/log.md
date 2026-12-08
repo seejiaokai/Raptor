@@ -4074,3 +4074,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** The first part list named each bell line on the build by whether it wore a number in the new column (the feature under check). On the build before the feature no line wore one, so every state stopped with "NOT CHECKED — no such line": red, but for the wrong reason, and with no list of what was wrong. Naming the lines by their words alone (what each line is) let the old build be measured: 86 differences listed (the number missing from the column, the names 39px left, the home number grey and the wrong number, the Show buttons in the app's blue), and 102 on the build between the column and its colours — the proof that the green on the built branch means something.
 **Suggested improvement:** In walk-scripts.md §10 (or record.mjs's header on writing a spec): "a state's reach names the build's parts by what they ARE (words, ids, role), never by the marks the drawing checks — and every new part list is run once on a build from before the change, where it must go red with a list of differences, not with 'not checked'".
 **Principle:** A check's way of finding its subject must not depend on the property it checks, or a build without the property is never measured — it only fails to be found; prove a new check by running it where it must find differences.
+
+### Observation 1273: A box measured inside a stretching cell measures the cell
+
+**Status:** OPEN
+**Date:** 9 Dec 26
+**Session context:** Chat 327, the bell section's browser test (BL5): holding a narrower squadron number centred in a column sized by an unseen stack of every number
+**Skill:** New skill candidate: browser-geometry-tests
+**Type:** open-source
+**Phase/Area:** writing a layout assertion in a real-browser test
+
+**Issue:** The column is one grid cell holding every number, unseen, under the shown one; the test checked "the column is as wide as the widest number" by comparing the column with the widest box in it. Every box in a grid cell stretches to the cell, so each box's width was the column's — the check compared the column with itself and could never fail. It surfaced only when a new test asserted "15" is narrower than "142" and measured 0px difference.
+**Suggested improvement:** For any "sized by its content" assertion, measure the content's own need (a Range over its text plus padding and edges, or the element laid out alone), never the element's box where a grid, flex or table parent can stretch it; and prove each new geometry check by breaking the property on purpose (a copy of the built CSS with one declaration removed) and seeing only that check fail.
+**Principle:** A measurement taken inside a layout that stretches its children reads the container, not the child; measure the child's intrinsic need, and prove a check by a deliberate break before trusting a green.
