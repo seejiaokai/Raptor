@@ -15,6 +15,7 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { StrictMode, useState } from 'react'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { discardStanding } from './discard'
 import { withThird, third, signInAs, PID, ACCT, SIGN, moveMan, on, pastMidnight } from '../test-support/msq-world'
 import { UsersPanel } from './UsersPanel'
 import { App } from './App'
@@ -642,6 +643,13 @@ describe('pins', () => {
     await act(async () => { pastMidnight() })
     expect({ form: !!p.$('#accAddBlock'), counted: workOn('addperson'), day: boxDay('#accAddPostIn') }).toEqual({ form: true, counted: false, day: '2026-07-16' })
   })
+  /* (re-pointed at G1-5 part (g) — his D3452, card 159 A: Escape over two or more boxes changed asks "Discard what you typed?"
+     first; answered Discard, it empties and folds the form exactly as these pins hold. Cancel never asks, his D3413 140 A) */
+  async function discardAtEscape() {
+    const asked = discardStanding()
+    expect(asked, 'two boxes at Escape: the question stands').not.toBeNull()
+    await act(async () => { asked!.answer(true); await Promise.resolve(); await Promise.resolve() })
+  }
   it('pin: Cancel and Escape empty and fold the form, the keys back on "+ Add a person"', async () => {
     signInAs('saber')
     const p = panel()
@@ -651,6 +659,7 @@ describe('pins', () => {
       else {
         ;(p.$('#accAddCs') as HTMLInputElement).focus()
         await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) })
+        await discardAtEscape()
       }
       expect({ form: !!p.$('#accAddBlock'), counted: workOn('addperson'), keys: document.activeElement?.id ?? null }, out)
         .toEqual({ form: false, counted: false, keys: 'accAddOpen' })
@@ -677,6 +686,7 @@ describe('pins', () => {
     await typeBandit(p)
     ;(p.$('#accAddCs') as HTMLInputElement).focus()
     await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) })
+    await discardAtEscape()
     expect(open(), 'the add form\'s Escape').toEqual({ row: true, give: true, add: false })
     await p.press('#accEdCancel')
     expect(open(), 'the row\'s Cancel').toEqual({ row: false, give: true, add: false })

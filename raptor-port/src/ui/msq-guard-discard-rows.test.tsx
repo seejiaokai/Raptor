@@ -25,7 +25,9 @@ import { units, places } from '../state/units'
 import { pageUnit } from '../state/perms'
 import { discardStanding } from './discard'
 import { pickDate } from './datecal-testkit'
-import { $, tid, app, press, settle, typeIn, doing, guardTeardown, goAdmin, openArchRow } from '../test-support/msq-guard-testkit'
+import { $, tid, app, press, settle, typeIn, doing, guardTeardown, goAdmin, openArchRow, escape } from '../test-support/msq-guard-testkit'
+import { tapLine, line } from '../test-support/msq-guard-drops-kit'
+import { PID } from '../test-support/msq-world'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 withThird()
@@ -307,5 +309,161 @@ describe('G1-5 (a) — Admin → Squadrons: one form open at a time (his D3413 1
     await typeIn('#plName', 'Renamed')
     await press($('#sqNew'), '+ New squadron')
     expect([card(), $('[data-new-sqn]') !== null]).toEqual([null, true])
+  })
+})
+
+/* ================= G1-5 part (g) — his D3452 (9 Dec 26, round five "all as recommended") ================= */
+/* card 159 A: Escape over a form with two or more boxes changed asks, the card at the open form's own top right corner,
+   inside it (AskCard's no-control place with the form as the frame — right −8, top +48, as his D3436 152 A for a window
+   with no ✕); card 160 A: the open row's own name pressed again asks, the card under the name; card 161: Keep editing at a
+   card naming a row his search hides clears the search, the row shown with the keys in its box */
+const corner = (sel: string) => $(`${sel} [data-ask-corner]`)
+const rowOf = (pid: string) => `.acc-row.od-row-on[data-person="${pid}"]`
+async function focusIn(sel: string) { await act(async () => { ($(sel) as HTMLElement).focus() }) }
+
+describe('G1-5 (g) card 159 A — Escape over a changed Admin form asks, the card at the form\'s top right corner (his D3452)', () => {
+  it('Hex\'s row, two boxes, Escape: the card from the row\'s corner, "Hex"; Keep editing — as typed, the keys in his box; Escape, Discard — closed, the keys on his row', async () => {
+    await app('hunter')
+    await hexTwoBoxes()
+    await focusIn('#accEdName')
+    await escape()
+    cardStands('Hex', corner(rowOf(HEX)))
+    await press(tid('discard-stay'), 'Keep editing')
+    expect([openPid(), typedName(), $('[data-editing]')!.contains(document.activeElement)]).toEqual([HEX, TYPED, true])
+    await escape()
+    cardStands('Hex', corner(rowOf(HEX)))
+    await press(tid('discard-go'), 'Discard')
+    expect([openPid(), noted()]).toEqual([null, false])
+    expect(document.activeElement, 'the keys back on his row').toBe(tapOf(HEX))
+  })
+  it('(pin) one box: Escape closes Hex\'s row quietly, as today', async () => {
+    await app('hunter')
+    await goAdmin()
+    await press(tapOf(HEX), 'Hex\'s row')
+    await typeIn('#accEdName', TYPED)
+    await focusIn('#accEdName')
+    await escape()
+    expect([card(), openPid()]).toEqual([null, null])
+  })
+  it('the archived man\'s row, two boxes, Escape: the card names him, from the row\'s corner', async () => {
+    await app('hunter')
+    await openArchRow()
+    const pid = $('#accArCs')?.closest('[data-person]')?.getAttribute('data-person') ?? null
+    await typeIn('#accArCs', 'Zed')
+    pickDate($('#accArPostIn')!, '2026-07-20'); await settle()
+    await focusIn('#accArCs')
+    await escape()
+    cardStands(String((PEOPLE as any)[pid!].cs), corner(`.acc-row[data-person="${pid}"]`))
+    await press(tid('discard-stay'), 'Keep editing')
+    expect(($('#accArCs') as HTMLInputElement).value).toBe('Zed')
+  })
+  it('"Add a person", two boxes, Escape: the card from the form\'s corner, "Add a person"; Discard — folded, nothing added', async () => {
+    await app('hunter')
+    await goAdmin()
+    await press($('#accAddOpen'), '+ Add a person')
+    await typeIn('#accAddCs', 'Bandit')
+    await typeIn('#accAddIni', 'BK')
+    await focusIn('#accAddIni')
+    await escape()
+    cardStands('Add a person', corner('#accAddBlock'))
+    await press(tid('discard-stay'), 'Keep editing')
+    expect(($('#accAddCs') as HTMLInputElement).value).toBe('Bandit')
+    await escape()
+    await press(tid('discard-go'), 'Discard')
+    expect([$('#accAddBlock'), Object.values(PEOPLE).some((p: any) => p?.cs === 'Bandit')]).toEqual([null, false])
+  })
+  it('a place\'s row on Admin → Squadrons, name and time zone changed, Escape: the card "Place: …" from its corner; Discard — closed, unchanged', async () => {
+    await app('saber')
+    await goAdmin('Squadrons')
+    const pl = places()[0]!
+    await press($(`.acc-row[data-place="${pl.id}"] .acc-tap`), 'a place\'s row')
+    await typeIn('#plName', 'Renamed')
+    await pick('#plTz', otherOption('#plTz'))
+    await focusIn('#plName')
+    await escape()
+    cardStands(`Place: ${pl.name}`, corner(`.acc-row[data-place="${pl.id}"]`))
+    await press(tid('discard-go'), 'Discard')
+    expect([$('[data-placing]'), places().find(x => x.id === pl.id)!.name]).toEqual([null, pl.name])
+  })
+  it('149\'s row, a new place named, Escape: the card "149\'s place" from its corner; Keep editing — as typed', async () => {
+    await app('saber')
+    await goAdmin('Squadrons')
+    const u = units().find(x => String(x.num) === '149')!.id
+    await press($(`.acc-row[data-unit="${u}"] .acc-tap`), '149\'s row')
+    await pick('#sqPlace', '+new')
+    await typeIn('#sqPlaceName', 'Darwin')
+    await focusIn('#sqPlaceName')
+    await escape()
+    cardStands('149\'s place', corner(`.acc-row[data-unit="${u}"]`))
+    await press(tid('discard-stay'), 'Keep editing')
+    expect(($('#sqPlaceName') as HTMLInputElement).value).toBe('Darwin')
+  })
+})
+
+describe('G1-5 (g) card 160 A — the open row\'s own name pressed again asks, the card under the name (his D3452)', () => {
+  it('Hex\'s row, two boxes, his name pressed again: the card under it; Keep editing — as typed; again, Discard — folded', async () => {
+    await app('hunter')
+    await hexTwoBoxes()
+    await press(tapOf(HEX), 'Hex\'s name again')
+    cardStands('Hex', tapOf(HEX))
+    await press(tid('discard-stay'), 'Keep editing')
+    expect([openPid(), typedName()]).toEqual([HEX, TYPED])
+    await press(tapOf(HEX), 'Hex\'s name again')
+    await press(tid('discard-go'), 'Discard')
+    expect([openPid(), noted()]).toEqual([null, false])
+  })
+  it('(pin) one box: his name pressed again folds the row quietly', async () => {
+    await app('hunter')
+    await goAdmin()
+    await press(tapOf(HEX), 'Hex\'s row')
+    await typeIn('#accEdName', TYPED)
+    await press(tapOf(HEX), 'Hex\'s name again')
+    expect([card(), openPid()]).toEqual([null, null])
+  })
+  it('a place\'s row on Admin → Squadrons, two boxes, its name pressed again: the card; Discard — folded, unchanged', async () => {
+    await app('saber')
+    await goAdmin('Squadrons')
+    const pl = places()[0]!
+    const tap = () => $(`.acc-row[data-place="${pl.id}"] .acc-tap`)
+    await press(tap(), 'a place\'s row')
+    await typeIn('#plName', 'Renamed')
+    await pick('#plTz', otherOption('#plTz'))
+    await press(tap(), 'its name again')
+    cardStands(`Place: ${pl.name}`, tap())
+    await press(tid('discard-go'), 'Discard')
+    expect([$('[data-placing]'), places().find(x => x.id === pl.id)!.name]).toEqual([null, pl.name])
+  })
+})
+
+describe('G1-5 (g) card 161 — Keep editing at a card naming a row his search hides clears the search (his D3452, D3413 142 A)', () => {
+  it('Hex\'s row, two boxes, "outl" typed in the search, Outlaw\'s row pressed: the card "Hex"; Keep editing — the search cleared, Hex\'s row shown as typed, the keys in it', async () => {
+    await app('hunter')
+    await hexTwoBoxes()
+    await typeIn('#accFind', 'outl')
+    expect($(rowOf(HEX)), 'the premise: Hex\'s row hidden by the search').toBeNull()
+    await press(tapOf(OUTLAW), 'Outlaw\'s row')
+    cardStands('Hex', tapOf(OUTLAW))
+    await press(tid('discard-stay'), 'Keep editing')
+    await settle()
+    expect([($('#accFind') as HTMLInputElement).value, openPid(), typedName()]).toEqual(['', HEX, TYPED])
+    expect($('[data-editing]')!.contains(document.activeElement), 'the keys in Hex\'s row').toBe(true)
+  })
+  it('the same at a bell line\'s card (row 6): Keep editing clears the search, Hex\'s row shown', async () => {
+    await app('hunter')
+    await hexTwoBoxes()
+    await typeIn('#accFind', 'outl')
+    await tapLine(line(PID.hunter, 'u142', { k: 'sqplan', who: OUTLAW, c: 'given', num: '142' }))
+    expect(cardSub(), 'the card stands').toBe('Hex')
+    await press(tid('discard-stay'), 'Keep editing')
+    await settle()
+    expect([($('#accFind') as HTMLInputElement).value, openPid(), typedName()]).toEqual(['', HEX, TYPED])
+  })
+  it('(pin) Discard at that card: the search kept, Outlaw\'s row open', async () => {
+    await app('hunter')
+    await hexTwoBoxes()
+    await typeIn('#accFind', 'outl')
+    await press(tapOf(OUTLAW), 'Outlaw\'s row')
+    await press(tid('discard-go'), 'Discard')
+    expect([($('#accFind') as HTMLInputElement).value, openPid()]).toEqual(['outl', OUTLAW])
   })
 })

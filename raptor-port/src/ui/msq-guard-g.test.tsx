@@ -16,6 +16,7 @@
    wide the search grows are the browser's to measure (the e2e of step K12), not this file's. */
 import { describe, it, expect, afterEach } from 'vitest'
 import { render, act, fireEvent, cleanup } from '@testing-library/react'
+import { discardStanding } from './discard'
 import { withThird, third, signInAs, worlds, PID } from '../test-support/msq-world'
 import { INPUTS, idsOf, inputSquadrons } from '../engine/inputs'
 import { NOTICES } from '../state/notices'
@@ -185,6 +186,12 @@ describe('G4 — Cancel and Escape shut it empty; an add leaves it open and empt
     await fillAll()
     ;($('#accAddCs') as HTMLInputElement).focus()
     await esc()
+    /* (re-pointed at G1-5 part (g) — his D3452, card 159 A: Escape over two or more boxes changed asks "Discard what you
+       typed?" first; answered Discard, it is the same as Cancel, which is what this holds) */
+    const asked = discardStanding()
+    expect(asked, 'every field changed: the question stands').not.toBeNull()
+    await act(async () => { asked!.answer(true); await Promise.resolve(); await Promise.resolve() })
+    await settle()
     expect(form(), 'the form is gone').toBeNull()
     expect(opener(), 'the opener is back').not.toBeNull()
     expect(document.activeElement, 'the keys back on the opener').toBe(opener())

@@ -11,6 +11,7 @@
    and View of 150, is the one who opens the windows; Wed 15 Jul 26, 09:00. */
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, act, fireEvent, cleanup } from '@testing-library/react'
+import { discardStanding } from './discard'
 import { withThird, third, signInAs, PID, ACCT, moveMan, pastMidnight } from '../test-support/msq-world'
 import { App } from './App'
 import { INPUTS, inpId } from '../engine/inputs'
@@ -404,6 +405,13 @@ describe('A6 (K2b) — "Add a person" (§18.3; D2598: counted once something is 
       expect(named(), 'the premise').toBe('addperson')
       if (how === 'Escape') ($('#accAddCs') as HTMLInputElement).focus()
       await out()
+      /* (re-pointed at G1-5 part (g) — his D3452, card 159 A: Escape over two or more boxes changed asks first; answered
+         Discard, it folds the form as before — Cancel never asks, his D3413 140 A) */
+      if (how === 'Escape') {
+        const asked = discardStanding()
+        expect(asked, 'Escape: the question stands').not.toBeNull()
+        await act(async () => { asked!.answer(true); await Promise.resolve(); await Promise.resolve() })
+      }
       expect(whatIsOpen()).toBeNull()
       expect($('#accAddBlock'), 'folded shut').toBeNull()
       await press($('#accAddOpen'), '+ Add a person')

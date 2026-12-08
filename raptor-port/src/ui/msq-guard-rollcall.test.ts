@@ -1330,17 +1330,19 @@ const OPENER_ROLL: OpenerRoll[] = [
   { file: 'ui/UsersPanel.tsx', at: "    openWork('give', { id: r.id, ...giveFrom(r), drawn: { onScreen: shown } })", now: 'asks', why: 'another request\'s Give access: asks first over one with two boxes changed (his D3413 139 A)' },
   { file: 'ui/UsersPanel.tsx', at: "openWork('add', addFrom())", now: 'must not', why: '"+ Add a person": an open, typed form is never replaced (his D2826) and the opener is not drawn while it is open (D2726)' },
   { file: 'ui/UsersPanel.tsx', at: 'useRowReports(openPid, openOn, typed, () => closeRow())', now: 'must not', why: 'the doors\' quiet closer, handed to the guard: the door asks before it closes (G1-2)' },
-  { file: 'ui/UsersPanel.tsx', at: 'if (editing === pid && (rowPlace === null || rowPlace === at)) { closeRow(); return }', now: 'MISSING', why: 'the open row\'s own name pressed again folds it with no question — his D3452 (card 160 A) asks: G1-5 part (g)' },
+  { file: 'ui/UsersPanel.tsx', at: '    if (!asked) { closeRow(); return }', now: 'asks', why: 'closeAsking — the open row\'s own name pressed again (his D3452, card 160 A, the card under the name) and Escape (card 159 A, the card at its corner): after the ask, nothing at risk' },
   { file: 'ui/UsersPanel.tsx', at: 'if (over) closeRow()', n: 2, now: 'must not', why: 'a heading folded over the open row closes it as its Cancel does (his D2654 E9h, standing after D3349 — the reading under card 160, D3452)' },
-  { file: 'ui/UsersPanel.tsx', at: 'useEscRow(drawn && editing ?', now: 'MISSING', why: 'Escape on an open row closes it quietly — his D3452 (card 159 A) asks over two boxes: G1-5 part (g)' },
-  { file: 'ui/UsersPanel.tsx', at: "const off = escCloses(() => addRef.current, shutAdd, null, { id: 'accAddBlock' })", now: 'MISSING', why: 'Escape on "Add a person" closes it quietly — his D3452 (card 159 A) asks over two boxes: G1-5 part (g)' },
+  { file: 'ui/UsersPanel.tsx', at: 'useEscRow(drawn && editing ?', now: 'asks', why: 'Escape on an open row (whole or archived): escRowAsking → closeAsking, the card at the row\'s top right corner (his D3452, card 159 A)' },
+  { file: 'ui/UsersPanel.tsx', at: "const off = escCloses(() => addRef.current, () => { latest.current?.escAdd() }", now: 'asks', why: 'Escape on "Add a person": escAdd, the card at the form\'s top right corner (his D3452, card 159 A)' },
+  { file: 'ui/UsersPanel.tsx', at: '    if (!asked) { shutAdd(); return }', now: 'asks', why: 'escAdd: after the ask, nothing at risk — never inside shutAdd, its Cancel and the doors\' quiet closer (the G1-6 check\'s F3)' },
   { file: 'ui/UsersPanel.tsx', at: 'onClick={() => shutAdd()}>Cancel', now: 'must not', why: 'Cancel never asks: it already means "throw it away" (his D3413 140 A)' },
   { file: 'ui/SquadronsPanel.tsx', at: 'if (go && canOpen(next)) setOpen(cur => (same(cur, was) ? next : cur))', now: 'asks', why: 'the Discard of the ask opens the one pressed, where the open form is still the one asked about (F1)' },
   { file: 'ui/SquadronsPanel.tsx', at: '    setOpen(next)', now: 'asks', why: 'another squadron\'s or place\'s row, or "+ New squadron", over the open form (swapTo): asks first (his D3413 139 A; READING D3413 R6)' },
-  { file: 'ui/SquadronsPanel.tsx', at: '(isOpen(kind, id) ? setOpen(null) : swapTo({ kind, id }))', now: 'MISSING', why: 'the open row\'s own name pressed again folds it with no question — his D3452 (card 160 A, "a squadron\'s row … the same") asks: G1-5 part (g)' },
+  { file: 'ui/SquadronsPanel.tsx', at: '    if (!asked) { setOpen(null); return }', now: 'asks', why: 'closeAsking — the open row\'s own name pressed again (his D3452, card 160 A, "a squadron\'s row … the same") and Escape (card 159 A): after the ask, nothing at risk' },
+  { file: 'ui/SquadronsPanel.tsx', at: 'if (go) setOpen(cur => (same(cur, was) ? null : cur))', now: 'asks', why: 'closeAsking\'s Discard: closes the row only where it is still the one asked about' },
   { file: 'ui/SquadronsPanel.tsx', at: 'const close = () => setOpen(null)', now: 'must not', why: 'Cancel, Save and the door\'s quiet closer (his D3413 140 A; a door asks before it closes)' },
   { file: 'ui/SquadronsPanel.tsx', at: 'onMade={id => { setOpen(null); setRing(id) }}', now: 'must not', why: 'after the new squadron is written: nothing typed is lost' },
-  { file: 'ui/SquadronsPanel.tsx', at: 'useEscRow(rowKey, k => {', now: 'MISSING', why: 'Escape on a squadron\'s or a place\'s row closes it quietly — his D3452 (card 159 A) asks over two boxes: G1-5 part (g)' },
+  { file: 'ui/SquadronsPanel.tsx', at: 'useEscRow(rowKey, rowEl, () => escRef.current())', now: 'asks', why: 'Escape on a squadron\'s or a place\'s row: closeAsking from the latest draw, the card at the row\'s top right corner (his D3452, card 159 A)' },
 ]
 /* the judge's openings inside a draw (useOpenWorkJudged) — never in another's place (the Fable check's table, U17) */
 const JUDGE_OPENINGS: { at: string; why: string }[] = [
@@ -1395,6 +1397,12 @@ describe('R12 — G1-5: every opener of a form in another\'s place on Users and 
     expect(askBefore(constBody(users, 'openGive'), "askDiscardAt({}, ['giveaccess'])", "openWork('give'"), 'openGive').toBe(true)
     expect(askBefore(constBody(sqns, 'swapTo'), 'askDiscardAt({}, [formOf(open)])', 'setOpen(next)'), 'swapTo').toBe(true)
     expect(/onClick=\{\(\) => swapTo\(\{ kind: 'new' \}\)\}/.test(sqns), '"+ New squadron" goes through swapTo').toBe(true)
+    /* (G1-5 part (g) — his D3452: the row's own name pressed again and Escape ask before they close) */
+    expect(askBefore(constBody(users, 'closeAsking'), "askDiscardAt({}, ['userrow', 'archrow'], at ?? undefined)", 'closeRow()'), 'Users closeAsking').toBe(true)
+    expect(askBefore(constBody(users, 'escAdd'), "askDiscardAt({}, ['addperson'], cornerOf(addRef.current))", 'shutAdd()'), 'escAdd').toBe(true)
+    expect(askBefore(constBody(sqns, 'closeAsking'), 'askDiscardAt({}, [formOf(was)], at ?? undefined)', 'setOpen(null)'), 'Squadrons closeAsking').toBe(true)
+    expect(/editing === pid && \(rowPlace === null \|\| rowPlace === at\)\) \{ closeAsking\(\); return \}/.test(users), 'his name pressed again: closeAsking').toBe(true)
+    expect(/isOpen\(kind, id\) \? closeAsking\(\) : swapTo/.test(sqns), 'a Squadrons row pressed again: closeAsking').toBe(true)
   })
   it('row 6 (U12): the ring\'s ask sits in openNotice before both of its openAdminUsers calls, after their "no row" returns; ui/topstate.ts imports nothing from ui/guard.ts (the Fable check\'s F2)', () => {
     const src = uncomment(read('ui/topstate.ts'))

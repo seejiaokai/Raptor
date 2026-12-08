@@ -25,7 +25,9 @@
    state/accounts.ts, not on screen. */
 import { SrchIcon } from './icons'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { createPortal, flushSync } from 'react-dom'
+import { discardStanding } from './discard'
+import { lastCaret, caretBack } from './lastcaret'
 import { UsersJumps, useWide, usePinnedTop, useListRemade, useNameInSight, atPage, keyScrolls } from './UsersJumps'
 import { PEOPLE, nameToId, archivedHolders } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
@@ -55,7 +57,7 @@ import {
 } from './usersfilter-model'
 import { UsersFilterBox, ShowingLine, FILTER_ESC } from './UsersFilter'
 import { useEscRow, escCloses, escToTop, keysBack } from './sheetfocus'
-import { notify } from '../state/store'
+import { notify, subscribe } from '../state/store'
 /* ("Edit on 142 →" — the pick's own door and the app's one landing road: editOnPress) */
 import { UNIT } from '../engine/unitview'
 import { pickSquadron } from '../state/pick'
@@ -63,13 +65,13 @@ import { openAdminUsers } from './adminopen'
 import { enteredByPick } from '../state/typing-hold'
 import { deletePerson, effectiveToday } from '../state/person-delete'
 import { updatePersonField } from '../state/quals-write'
-import { markBack } from '../state/view'
+import { markBack, requestAdminUsers } from '../state/view'
 import {
   postingHeldNote, postingPendingTag, postingAheadOf, archivedLine, archivePerson, restoreArchivedPerson, restoreArchivedAs, restoreProblem,
 } from '../leavewar/sync'
 import './postout.css'
 import { DateBox } from './DateBox'
-import { useGuardSection, useGuardOpen, useGuardClosesAt, formCount, closeNamedForm } from './guard'
+import { useGuardSection, useGuardOpen, useGuardClosesAt, formCount, closeNamedForm, usersOutOfSight } from './guard'
 import { askDiscardAt, type StepChange } from '../state/guard'
 import { setRingLoses, setNamedFormCloser } from './topstate'
 
@@ -86,6 +88,18 @@ setRingLoses(pid => (['userrow', 'archrow'] as const).filter(id => {
    card 158: after Discard no second note), through the same seam: this file loads with the app's shell (Shell → AdminPage),
    and with it ui/guard.ts, whose closer it is */
 setNamedFormCloser(closeNamedForm)
+/* THE OPEN FORM'S TOP RIGHT CORNER, FOR "DISCARD WHAT YOU TYPED?" AT ESCAPE (G1-5 part (g) — his D3452, card 159 A: "the card
+   at the open form's top right corner, inside it", one place for every form with no ✕, as his D3436 152 A for a window):
+   a mark of no size the card hangs from, so it stands where ui/AskCard.tsx's no-control place stands in a window — 8px in
+   from the form's right edge, 48px down from its top (round five measured right −8, top +48), its small pointer 22px from
+   the card's right. A Users row and "Add a person" are no window, so the card's own frame cannot be them: this mark,
+   inside the form, is its control instead (READING D3452: the agent's — the place his card drew, reached without the card's
+   file). Drawn only while the form is open; never pressed, never read aloud */
+const ASK_CORNER = { position: 'absolute', right: 8, top: 39, width: 44, height: 0, pointerEvents: 'none' } as const
+const AT_CORNER = { position: 'relative' } as const
+const Corner = () => <span data-ask-corner="" aria-hidden="true" style={ASK_CORNER} />
+/** the open form's corner mark, where the card at Escape hangs */
+const cornerOf = (form: Element | null): HTMLElement | null => form?.querySelector<HTMLElement>(':scope > [data-ask-corner]') ?? null
 const cs = (pid: string) => (P(pid) ? String(P(pid).cs) : '')
 /* `unit` — whose men are offered: the page's squadron by default; a request's own squadron when approving it (§5) */
 function PuckSelect(p: { id: string; value: string; keep?: string; unit?: string; onChange: (v: string) => void }) {
@@ -1161,7 +1175,9 @@ function PersonRow(p: {
   const openOn = p.open ? p.openOn ?? null : null
   const short = p.open ? !!openOn?.short : foreignHere(p.pid)
   return (
-    <div className={'acc-row od-row' + (p.open ? ' od-row-on' : '') + (p.ringed ? ' acc-ring' : '')} data-person={p.pid} {...(a && !short ? { 'data-acct': a.id } : {})}>
+    <div className={'acc-row od-row' + (p.open ? ' od-row-on' : '') + (p.ringed ? ' acc-ring' : '')} data-person={p.pid} {...(a && !short ? { 'data-acct': a.id } : {})}
+      style={p.open ? AT_CORNER : undefined}>
+      {p.open && <Corner />}
       <button className="acc-main acc-tap" disabled={!!own} onClick={p.onToggle}
         title={own ? 'Your own account — another admin can change it' : `Change ${callsign}`}>
         <span className="acc-name">{callsign}{other && !p.bare && <span className="acc-sqn" data-testid={`sqn-${p.pid}`}>{other}</span>}</span>
@@ -1383,7 +1399,9 @@ function ArchivedRow(p: {
   /* (the belt — kindOf's comment, above: never another squadron's archived man on this page) */
   if (foreignHere(p.pid)) return null
   return (
-    <div className={'acc-row od-row' + (p.open ? ' od-row-on' : '') + (p.ringed ? ' acc-ring' : '')} data-person={p.pid} data-archived="1" {...(a ? { 'data-acct': a.id } : {})}>
+    <div className={'acc-row od-row' + (p.open ? ' od-row-on' : '') + (p.ringed ? ' acc-ring' : '')} data-person={p.pid} data-archived="1" {...(a ? { 'data-acct': a.id } : {})}
+      style={p.open ? AT_CORNER : undefined}>
+      {p.open && <Corner />}
       <button className="acc-main acc-tap" onClick={p.onToggle} title={`Restore or delete ${callsign}`}>
         <span className="acc-name">{callsign}</span>
         <span className="acc-sub">{a ? <b>{a.name}</b> : 'no sign-in'}{' · '}{seatText(person)}</span>
@@ -2555,10 +2573,12 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   useEffect(() => {
     /* only while it is on his screen (Users chosen), as the opened row's Escape; an open Filter panel answers first */
     if (!adding || !p.shown) return
-    const off = escCloses(() => addRef.current, shutAdd, null, { id: 'accAddBlock' })
+    /* (over two or more boxes changed it asks first, the card at the form's top right corner — G1-5 part (g), his D3452,
+       card 159 A: escAdd, read from the latest draw) */
+    const off = escCloses(() => addRef.current, () => { latest.current?.escAdd() }, null, { id: 'accAddBlock' })
     escToTop(FILTER_ESC)
     return off
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- on the form's opening and closing only: shutAdd calls setters alone
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- on the form's opening and closing only: what Escape runs is read from the latest draw
   }, [adding, p.shown])
   useEffect(() => {
     if (adding || !addShutting.current) return
@@ -2736,7 +2756,10 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      boxes changed it asks first, below) */
   const toggle = (pid: string, at: string) => {
     /* (an archived man's row stands in the Archived fold alone: no place to choose — rowPlace null) */
-    if (editing === pid && (rowPlace === null || rowPlace === at)) { closeRow(); return }
+    /* HIS OWN NAME PRESSED AGAIN folds the row — over two or more boxes changed it asks "Discard what you typed?" first, the
+       card under the name (G1-5 part (g) — his D3452, card 160 A); fewer, it folds quietly as before. Discard folds it, where
+       it is still his open row; Keep editing leaves it */
+    if (editing === pid && (rowPlace === null || rowPlace === at)) { closeAsking(); return }
     /* ANOTHER ROW OPENED IN THE PLACE OF A HALF-TYPED ONE ASKS FIRST (G1-5 — his D3413 139 A, D3349; round two's picture
        03): the open row, whole or archived, with two or more boxes changed → "Discard what you typed?" under the row
        pressed, named by its callsign (a short row holds one box: it never asks). Keep editing — nothing opens. Discard —
@@ -2841,9 +2864,63 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   }
   /* THE PAGE AS IT NOW STANDS, FOR AN ANSWER GIVEN LATER (G1-5): written after every commit (the pattern of FloatWindow.tsx's
      closeRef), so a Discard pressed after the card stood a while opens from the latest draw, never this press's closure */
-  const latest = useRef<{ work: OpenWork; openRow: (pid: string, at: string) => void; openGiveFor: (id: string) => void; canOpen: (pid: string, at: string) => boolean } | null>(null)
-  useLayoutEffect(() => { latest.current = { work, openRow, openGiveFor, canOpen } })
-  /* ESCAPE CLOSES THE OPENED ROW AS ITS CANCEL DOES ((p), his D2396): nothing saved, no question, the keys back on the row;
+  /* THE OPEN ROW CLOSED BY ITS OWN NAME PRESSED AGAIN, OR BY ESCAPE — ASKING FIRST (G1-5 part (g) — his D3452: card 160 A, the
+     card under the name, the control pressed; card 159 A, at Escape the card at the row's own top right corner, `at`): two
+     or more boxes changed → "Discard what you typed?"; Discard closes it where it is still the row asked about; fewer, it
+     closes at once as before (D2396 (p), as his D3413 140 A and D3452 narrowed it). Never inside closeRow, which is the
+     doors' quiet closer too (the G1-6 check's F3) */
+  const closeAsking = (at?: HTMLElement | null) => {
+    const was = editing
+    const asked = was ? askDiscardAt({}, ['userrow', 'archrow'], at ?? undefined) : null
+    if (!asked) { closeRow(); return }
+    void asked.go.then(go => { const l = latest.current; if (go && l && l.work.row?.pid === was) l.closeRow() })
+  }
+  /* …and "Add a person" at Escape (card 159 A — the card at the form's top right corner); never inside shutAdd, its Cancel
+     and the doors' quiet closer */
+  const escAdd = () => {
+    const asked = askDiscardAt({}, ['addperson'], cornerOf(addRef.current))
+    if (!asked) { shutAdd(); return }
+    void asked.go.then(go => { if (go && latest.current?.work.add) latest.current.shutAdd() })
+  }
+  /* KEEP EDITING BRINGS BACK A ROW HIS SEARCH OR A FILTER TICK HIDES (his D3452, card 161 — D3413 142 A, D3442 reading 1):
+     at any card that named the open row, Keep editing while the row is not drawn for the search or the ticks lets go of
+     the search, and of the ticks where they still hide it (READING D3452: the agent's, from D3005 and D3007 — a bell tap on
+     a hidden man lets go of them), Users brought back where another section shows; the row then shown with the keys in
+     the box typed in last, else its first box. The card itself finds no box in a row that is not drawn, so this follows
+     its answer (desktop work, his D820: a step after the press, not inside its handler) */
+  const rowHidden = (): boolean => !!editing && !rowInView(view, editing, archOpenNow) && (!!q || filterCount(filt) > 0)
+  const reveal = (pid: string) => {
+    flushSync(() => {
+      if (find) setFind('')
+      if (filterCount(filt) > 0 && !listedWithoutSearch(pid, filt)) setFilt(NO_FILTER)
+      if (usersOutOfSight()) { requestAdminUsers(false); notify() }
+    })
+    const form = document.querySelector<HTMLElement>(`[data-person="${CSS.escape(pid)}"].od-row-on`)
+    if (!form) return
+    const last = lastCaret()
+    const box = last && form.contains(last.box) ? last.box : form.querySelector<HTMLElement>('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])')
+    if (!box) return
+    box.scrollIntoView?.({ block: 'nearest' })
+    caretBack(box)
+  }
+  const watched = useRef<object | null>(null)
+  useEffect(() => subscribe(() => {
+    const s = discardStanding(), l = latest.current
+    if (!s || s === watched.current || !l) return
+    watched.current = s
+    const pid = l.work.row?.pid
+    if (!pid || !s.forms.some(f => f.name === cs(pid))) return
+    void s.done.then(go => { const m = latest.current; if (!go && !discardStanding() && m && m.work.row?.pid === pid && m.rowHidden()) m.reveal(pid) })
+  }), [])
+  const latest = useRef<{
+    work: OpenWork; openRow: (pid: string, at: string) => void; openGiveFor: (id: string) => void; canOpen: (pid: string, at: string) => boolean
+    closeRow: () => void; closeAsking: (at?: HTMLElement | null) => void; shutAdd: () => void; escAdd: () => void; rowHidden: () => boolean; reveal: (pid: string) => void
+  } | null>(null)
+  useLayoutEffect(() => { latest.current = { work, openRow, openGiveFor, canOpen, closeRow, closeAsking, shutAdd, escAdd, rowHidden, reveal } })
+  /* (Escape's closers, handed once to their listeners and reading the latest draw) */
+  const escRowAsking = () => { latest.current?.closeAsking(cornerOf(document.querySelector('.acc-row.od-row-on[data-person]'))) }
+  /* ESCAPE CLOSES THE OPENED ROW AS ITS CANCEL DOES ((p), his D2396 — narrowed by D3413 140 A and D3452: over two or more boxes
+     changed it asks "Discard what you typed?" first): nothing saved, the keys back on the row;
      an open Filter panel answers first. Only while the row is on his screen: Users chosen, the row not hidden by a tick
      or the search. */
   /* (WHERE HE STANDS IN TWO PLACES — decision 1 — THE COPY THAT WAS OPENED, open and closed alike: the row is named to
@@ -2851,7 +2928,9 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      keys go back to the row just closed and never to his other copy higher up the page (fix round 1 — the read of four's
      Astra 3); where a regrouping has since taken him from that place, his row wherever the page now draws it; and
      where the row closed under a heading that folds back with it, that heading — escBackAt, fix round 2) */
-  useEscRow(drawn && editing ? `${rowPlace ?? ARCH_AT}|${editing}` : null, escRowAt, closeRow, FILTER_ESC, escBackAt)
+  /* (…and over two or more boxes changed it asks first, the card at the row's own top right corner — G1-5 part (g), his
+     D3452, card 159 A: closeAsking, read from the latest draw; the keys go back as before once it closes) */
+  useEscRow(drawn && editing ? `${rowPlace ?? ARCH_AT}|${editing}` : null, escRowAt, escRowAsking, FILTER_ESC, escBackAt)
   /* (the ring on his one row where he stands in two places: People's where he is there, else the block's (its named rows,
      then "View only" — U5's R9), else his group's — a landing opens the block or his group for him only where he is not
      on People: landFold) */
@@ -2992,7 +3071,8 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
       </div>
       {addT && (
         <>
-          <div id="accAddBlock" className="od-add" ref={addRef}>
+          <div id="accAddBlock" className="od-add" ref={addRef} style={AT_CORNER}>
+            <Corner />
             {/* "ADD A PERSON" — the page's own section heading (.adm-sub draws it in capitals), as "Waiting for access" */}
             <h4 className="adm-sub">Add a person</h4>
             {/* every change sets its field's mark, inline (the plan's §1.2 — AddTyped) */}
