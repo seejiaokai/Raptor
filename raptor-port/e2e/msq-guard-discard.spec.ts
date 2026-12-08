@@ -9,7 +9,7 @@
      picture 06A; F6: scrolling only).
    Saber (`ad`) is the master admin of 142, so the Schedules menu lists 142 and 149. */
 import { expect, test, type Page } from '@playwright/test'
-import { login } from './app'
+import { login, go } from './app'
 
 async function users(page: Page) {
   await page.evaluate(() => (window as any).go('admin'))
@@ -1055,3 +1055,87 @@ test('G1-6c on a desktop: the Calendar\'s leave-period buttons with "Add a perso
   await expect(page.locator('[data-testid="win-holiday"]'), 'the holiday form stays').toBeVisible()
   await expect(page.locator('[data-testid="hol-name"]')).toHaveValue('National Day')
 })
+
+/* G1-6d — THE INPUTS PAGE'S "DEFAULT WINDOW" AND ADMIN → DATA'S CLEAR FORMS, IN A REAL BROWSER (chat 325, 9 Dec 26 — his
+   D3446, card 156 part 2; round four's pictures 07 and 08). Saber, 142's master admin. On a desktop the top bar's page tab,
+   on his iPhone (402 × 874, touch) the ☰ menu's page link: the card hangs 9px from the control pressed, wholly on screen, and
+   the point at the middle of Keep editing IS that button. The dates pop-up closes at the press outside and stands again
+   behind the card (picture 07); Keep editing gives the caret back to Weeks ahead. Pictures to D:/raptor-work/325/walks/g1-6d/
+   (his D3374 — never into the project). */
+const G16D = 'D:/raptor-work/325/walks/g1-6d'
+async function defaultWindowTwo(page: Page) {
+  await go(page, 'inputs')
+  await page.locator('#inListBtn').click()
+  await page.locator('#inRangeBtn').click()
+  await page.locator('#inRangeEdit').click()
+  const w0 = Number(await page.locator('#inLookWeeks').inputValue())
+  await page.locator('#inLookWeeks').fill(String(w0 + 2))
+  await page.locator('#inLookSun').click()
+  return { weeks: String(w0 + 2), sunday: await page.locator('#inLookSun').isChecked() }
+}
+async function dataRangePicked(page: Page, idp: string) {
+  await page.evaluate(() => (window as any).go('admin'))
+  await page.waitForFunction(() => (window as any).CURPAGE === 'admin')
+  await page.locator('#page-admin .adm-cat', { hasText: 'Data' }).first().click()
+  await page.locator(`#${idp}Mode`).selectOption('range')
+  const run = `[data-testid="${idp}Run"]`
+  for (let i = 0; i < 40; i++) {
+    const at = await page.locator(run).first().getAttribute('data-month')
+    if (at === '2026-12') break
+    await page.locator(`[data-testid="${idp}Run-${(at ?? '') < '2026-12' ? 'next' : 'prev'}"]`).click()
+  }
+  await page.locator(`[data-testid="${idp}Run-day-2026-12-01"]`).click()
+  await page.locator(`[data-testid="${idp}Run-day-2026-12-04"]`).click()
+  await expect(page.locator(`#${idp}Run`)).toHaveAttribute('data-to', '2026-12-04')
+}
+for (const size of [{ name: 'a desktop', width: 1536, height: 864, touch: false }, { name: 'his iPhone', width: 402, height: 874, touch: true }]) {
+  test.describe(`G1-6d at ${size.name}`, () => {
+    test.use({ viewport: { width: size.width, height: size.height }, hasTouch: size.touch })
+    const pageAway = async (page: Page, to: string) => {
+      if (!size.touch) { const tab = `#topnav a[data-page="${to}"]`; await page.locator(tab).click(); return tab }
+      await page.locator('#burger').tap()
+      await page.waitForSelector('#drawer.open')
+      const link = `#drawerNav a[data-page="${to}"]`
+      await page.locator(link).tap()
+      return link
+    }
+    const who = size.touch ? 'phone' : 'desktop'
+    test('"Default window" changed in two boxes, a page pressed: the card names it (picture 07), the pop-up behind it; Keep editing gives Weeks ahead the caret; Discard leaves', async ({ page }) => {
+      await login(page)
+      const want = await defaultWindowTwo(page)
+      const at = await pageAway(page, 'quals')
+      await page.waitForSelector(CARD)
+      expect(await page.locator(`${CARD} .askcard-sub`).textContent()).toBe('Default window')
+      await expect(page.locator('#inRangePop'), 'the dates pop-up stands behind the card (picture 07)').toBeVisible()
+      await page.screenshot({ path: `${G16D}/defwin-card-${who}.png` })
+      await keepIsKeep(page, at)
+      if (size.touch) await page.locator('[data-testid="discard-stay"]').tap(); else await page.locator('[data-testid="discard-stay"]').click()
+      await expect(page.locator(CARD)).toHaveCount(0)
+      expect(await page.evaluate(() => (window as any).CURPAGE)).toBe('inputs')
+      await expect(page.locator('#inLookWeeks')).toHaveValue(want.weeks)
+      expect(await page.locator('#inLookSun').isChecked()).toBe(want.sunday)
+      expect(await page.evaluate(() => document.activeElement?.id), 'the caret back in Weeks ahead').toBe('inLookWeeks')
+      await page.screenshot({ path: `${G16D}/defwin-kept-${who}.png` })
+      await pageAway(page, 'quals')
+      await page.waitForSelector(CARD)
+      if (size.touch) await page.locator('[data-testid="discard-go"]').tap(); else await page.locator('[data-testid="discard-go"]').click()
+      await page.waitForFunction(() => (window as any).CURPAGE === 'quals')
+    })
+    test('"Clear old clutter": a date range picked, a page pressed — the card names it (picture 08); Keep editing keeps the form as picked, nothing cleared', async ({ page }) => {
+      await login(page)
+      await dataRangePicked(page, 'admWipe')
+      const label = await page.locator('#admWipe').textContent()
+      const at = await pageAway(page, 'inputs')
+      await page.waitForSelector(CARD)
+      expect(await page.locator(`${CARD} .askcard-sub`).textContent()).toBe('Clear old clutter')
+      await page.screenshot({ path: `${G16D}/clearold-card-${who}.png` })
+      await keepIsKeep(page, at)
+      if (size.touch) await page.locator('[data-testid="discard-stay"]').tap(); else await page.locator('[data-testid="discard-stay"]').click()
+      await expect(page.locator(CARD)).toHaveCount(0)
+      expect(await page.evaluate(() => (window as any).CURPAGE)).toBe('admin')
+      await expect(page.locator('#admWipeMode')).toHaveValue('range')
+      await expect(page.locator('#admWipeRun')).toHaveAttribute('data-from', '2026-12-01')
+      expect(await page.locator('#admWipe').textContent(), 'not armed: nothing cleared').toBe(label)
+    })
+  })
+}

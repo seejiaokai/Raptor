@@ -122,16 +122,23 @@ export function DaysWindow({ unit }: { unit?: string } = {}) {
   /* KEYED BY THE SQUADRON ALONE (G1-6d — a blind Fable read of chat 325, reproduced): keyed by the date asked for too, a
      "Calendar…" pressed at another month (either calendar's settings, a SANS day, the Leave War's settings) rebuilt the
      body, and a holiday sheet read in, a half-typed holiday or a changed "Every …" went with it, nothing asked (his D3349,
-     D3364 Q-B2). Now asking again for another month moves the month shown (DaysBody's useOnChange, below) and loses
-     nothing; another squadron still starts afresh */
+     D3364 Q-B2; his D3452 since: "'Calendar…' pressed again at another month keeps a half-typed holiday, 'Every …' or a
+     sheet read in, and moves to the month asked for, nothing asked"). Now asking again for another month moves the month
+     shown (DaysBody, below) and loses nothing; another squadron still starts afresh */
   return <DaysBody key={u} at={DAYSWIN} unit={u} />
 }
 
-/** runs `reset` while the component is drawn with a new `value` — React's own way to put state right when a prop changes,
- *  before the frame is shown (ui/HolidaysPanel.tsx's own, the same pattern) */
-function useOnChange<T>(value: T, reset: () => void) {
-  const [seen, setSeen] = useState(value)
-  if (seen !== value) { setSeen(value); reset() }
+/* THE MONTH SHOWN: it opens on the date asked for, moves by its arrows, and a new date asked for (another "Calendar…" while
+   it is open) moves it to that month — only the month: the side form, the Holidays list (its year, a sheet read in) and the
+   tab stay as they are (G1-6d). Set while it is drawn with the new date — React's own way to put state right when a prop
+   changes, before the frame is shown (an effect does it one frame late) */
+type YM = { y: number; m: number }
+const monthOf = (iso: string): YM => ({ y: +iso.slice(0, 4), m: +iso.slice(5, 7) })
+function useMonthAsked(at: string): [YM, React.Dispatch<React.SetStateAction<YM>>] {
+  const [ym, setYm] = useState(() => monthOf(at))
+  const [atSeen, setAtSeen] = useState(at)
+  if (atSeen !== at) { setAtSeen(at); setYm(monthOf(at)) }
+  return [ym, setYm]
 }
 
 function DaysBody({ at, unit }: { at: string; unit: string }) {
@@ -139,10 +146,7 @@ function DaysBody({ at, unit }: { at: string; unit: string }) {
   useWarFacts()
   const narrow = useMedia(NARROW)
   const tabbed = useMedia(TABBED)
-  const [ym, setYm] = useState(() => ({ y: +at.slice(0, 4), m: +at.slice(5, 7) }))
-  /* a new date asked for (another "Calendar…" while it is open) moves the month shown to it — only the month: the side
-     form, the Holidays list (its year, a sheet read in) and the tab stay as they are (G1-6d) */
-  useOnChange(at, () => setYm({ y: +at.slice(0, 4), m: +at.slice(5, 7) }))
+  const [ym, setYm] = useMonthAsked(at)
   const [err, setErr] = useState('')
   const [tab, setTab] = useState<'month' | 'holidays'>('month')
   /* the Holidays list's own year — it starts on the year Days opened on, then moves by its own ‹ › */

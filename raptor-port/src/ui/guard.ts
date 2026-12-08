@@ -95,6 +95,7 @@ export type GuardRowId =
   | 'board' | 'oilearn' | 'arm' | 'restarm' | 'unpubarm' | 'lgedit' | 'qedit' | 'secdef' | 'oilbar' | 'welcome'
   | 'unsaved'
   | 'daynote' | 'helpbug' | 'calnote' | 'balfig' | 'logicsearch' | 'qualsfilter'
+  | 'defwin' | 'clearold' | 'clearlog'
 
 export type GuardRow = {
   id: GuardRowId
@@ -311,6 +312,17 @@ export const GUARD_ROWS: readonly GuardRow[] = [
      or the view switch leaves it shown and loses none of it, and the door's ask leaves it out ('all' — losesOf, below).
      open() — its page is up, so a card naming it stands while it does; its own box for Keep editing's caret, `sel` */
   { ...no('helpbug', 'Help\'s bug report', 'ui/HelpPage.tsx', 'his D3442 (reading 6): counted at a page change and at Logout (`form`); no squadron door closes it — Help stays shown on every squadron', () => formCount('helpbug') != null), sel: '#bugFile', form: { at: 2, page: true } },
+  /* The Inputs page's "Default window" and Admin → Data's two clear forms are forms (his D3446, 8 Dec 26 — card 156 part 2:
+     "the Inputs page's 'Default window' counts as a form (Weeks ahead and 'run to that week's Sunday'), and Admin → Data's
+     two clear forms count ('Old clutter' and 'Edit history': the Period and its dates; a date alone is one box)"; pictures 07
+     and 08 of round four). Help's bug report's shape (G1-3b — the coordinator's grant for G1-6d): two boxes, counted by their
+     page (ui/InputsPage.tsx, ui/AdminPage.tsx useGuardCount), lost at a page change and at Logout; 'no' rows for the doors, so
+     no squadron door closes or asks about them. open() — a form reporting a count; `sel` its own box, for Keep editing:
+     the Inputs page's dates button and its pop-up together (the pop-up closes at a press outside, the draft kept — the page
+     opens it again while the card names it), each clear form's own block */
+  { ...no('defwin', 'the Inputs page\'s "Default window"', 'ui/InputsPage.tsx', 'his D3446 (card 156 part 2): counted at a page change and at Logout (`form`), in Help\'s bug report\'s shape', () => formCount('defwin') != null), sel: '#inRangeWrap', form: { at: 2, page: true } },
+  { ...no('clearold', 'Admin → Data\'s "Old clutter"', 'ui/AdminPage.tsx', 'his D3446 (card 156 part 2): counted at a page change and at Logout (`form`), in Help\'s bug report\'s shape', () => formCount('clearold') != null), sel: '#admWipeForm', form: { at: 2, page: true } },
+  { ...no('clearlog', 'Admin → Data\'s "Edit history"', 'ui/AdminPage.tsx', 'his D3446 (card 156 part 2): counted at a page change and at Logout (`form`), in Help\'s bug report\'s shape', () => formCount('clearlog') != null), sel: '#admLogForm', form: { at: 2, page: true } },
   no('calnote', 'a calendar\'s "+ Note"', 'ui/InputsCal.tsx', H13),
   no('balfig', 'a Balances figure box', 'leavewar/ui/BalancesPage.tsx', H13),
   no('logicsearch', 'the Logic search box', 'ui/LogicPage.tsx', H13),
@@ -336,6 +348,7 @@ export const GUARD_ORDER: readonly GuardRowId[] = [
   'belllist', 'sqnlist', 'drawer', 'insmenu', 'boardmenus', 'datecal', 'medcal', 'icpick',
   'board', 'oilearn', 'arm', 'restarm', 'unpubarm', 'lgedit', 'qedit', 'secdef', 'oilbar', 'welcome',
   'daynote', 'helpbug', 'calnote', 'balfig', 'logicsearch', 'qualsfilter',
+  'defwin', 'clearold', 'clearlog',
   'unsaved',
 ]
 const BY_ID = new Map(GUARD_ROWS.map(r => [r.id, r]))

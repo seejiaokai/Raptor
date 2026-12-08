@@ -96,6 +96,13 @@ export const DISCARD_NAMES = {
   helpbug: (() => 'Report a problem') as Namer,
   /* a Tracker window: its heading without the dash, "ST-02 details" — read from the window whose count asks */
   trk: (d => (d?.shown ? oneName(d.shown.replace(/\s+—\s+/, ' ')) : 'Tracker window')) as Namer,
+
+  /* G1-6d — the Inputs page's "Default window" and Admin → Data's two clear forms, named as he approved them (his D3446, card
+     156 part 2: "named on the grey line 'Default window', 'Clear old clutter', 'Clear edit history'", each taken from the
+     form's own button) */
+  defwin: (() => 'Default window') as Namer,
+  clearold: (() => 'Clear old clutter') as Namer,
+  clearlog: (() => 'Clear edit history') as Namer,
 } as const
 export type NamedForm = keyof typeof DISCARD_NAMES
 /** the card's second line as words: each form's name, the one on top first, joined by the app's middle dot */
