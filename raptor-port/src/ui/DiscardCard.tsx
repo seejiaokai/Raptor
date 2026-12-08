@@ -16,12 +16,15 @@
      default); Tab and Shift+Tab stay inside the card; a press off the card is Keep editing (AskCard, D3225).
    - KEEP EDITING (142 A; F2): the caret goes back to the box he typed or picked in last (ui/lastcaret.ts) where that box is
      in a form the card named; else the first box of the first form named (the brief's Revision 2 point 4 — ruled D3442, card 154's
-     reading 3). The form is brought into view first when the box is out of view — by scrolling
-     only (his ruling covers scrolling; Revision 2 point 3: a form scrolling cannot reach is left where it is, the card's
-     second line having named it), clear of everything pinned at the top (round two's 06A). All inside the press's own
-     handler — never after a timer or a smooth scroll — so his iPhone raises its keyboard. */
+     reading 3). The form is brought into view first when the box is out of view: its own part of Admin shown again where
+     another part shows (ruled D3442, card 154's reading 1 — never another page), then scrolled, clear of everything pinned
+     at the top (round two's 06A). All inside the press's own handler — never after a timer or a smooth scroll — so his
+     iPhone raises its keyboard. */
 import { useEffect, useLayoutEffect, type KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { createPortal } from 'react-dom'
+import { createPortal, flushSync } from 'react-dom'
+import { requestAdminUsers, requestAdminSquadrons } from '../state/view'
+import { notify } from '../state/store'
+import { usersOutOfSight, squadronsOutOfSight } from './guard'
 import { AskCard } from './AskCard'
 import { useVersion } from './useStore'
 import { discardStanding, discardStale, type DiscardStanding } from './discard'
@@ -100,6 +103,15 @@ function caretBox(s: DiscardStanding): { box: HTMLElement; form: HTMLElement } |
 function keepEditing(s: DiscardStanding): void {
   const to = caretBox(s)
   if (to) {
+    /* THE FORM'S OWN PART OF ADMIN SHOWN FIRST (ruled D3442, card 154's reading 1 — Keep editing brings Users back into view
+       with the cursor in his box when he had moved to Squadrons, "on another part of Admin too"; the G1-2b brief's Fable check
+       F8): both lists stay mounted while another section shows, so the form keeps its words; Admin takes one outside request
+       for its section (state/view.ts), committed at once so the box can be measured and take the keys in this same press.
+       Read by the guard's own section report, so his iPhone's "‹ back to the list of sections" is caught too. Never another
+       page: both are true only while Admin is mounted */
+    const sec = to.form.closest('#admUsers, #admSquadrons')
+    if (sec?.id === 'admUsers' && usersOutOfSight()) flushSync(() => { requestAdminUsers(false); notify() })
+    else if (sec?.id === 'admSquadrons' && squadronsOutOfSight()) flushSync(() => { requestAdminSquadrons(); notify() })
     bringIntoView(to.form, to.box, s.at?.closest<HTMLElement>(MENU_HOSTS) ?? null)
     caretBack(to.box)
   }
