@@ -2825,3 +2825,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** each round closed its cases and the next readers found new ones — `${` written as text, CR LF line continuations, a template's own line break, an impossible `\u{…}`, a loop and a quoted copy sharing one spelling, an escape written with 40 leading zeros. Two rounds' fixes themselves loosened the check (a skipped loop read "held"). No real test file in the project has any of these shapes; about 0.7 million tokens went on them.
 **Suggested improvement:** when a reader's finding is about an input shape the parser half-understands, the second round's fix is a fail-closed guard (refuse what it cannot read plainly, with a message saying how to write it) rather than another exact emulation; the brief for later rounds asks only "can a held ruling wrongly pass in a realistic file", and anything more exotic is filed; say the round cap at the start.
 **Principle:** A check that imitates a language's semantics in text will always have another corner; past the first round, refusing the unclear case is cheaper and safer than emulating it, and each extra emulation is a new place to loosen the check.
+
+### Observation 1272: Open-ended blind reads of rule wording never converge — switch to a narrow verification read after round three
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** Chat 323 — two rule lines shortened to fit a size-capped rulings page, then reworded by a fresh Fable helper and read blind by Astra and a fresh Opus (numbered past 1270–1271, held on other branches).
+**Skill:** New skill candidate: rule-wording loop (Fable writes, two blind readers check)
+**Type:** open-source
+**Phase/Area:** the read loop after a rewrite
+
+**Issue:** Five open-ended rounds ("does the new line keep the whole meaning?") each returned new edge-case readings, some pulling opposite ways (one reader wanted a clause to need the owner's call, the other wanted it standing). Only when the brief changed to a narrow verification read — the list of fixes asked for, FIXED / NOT FIXED, plus only problems the latest touch introduced, with a "settled, not findings" list — did both readers converge in two rounds. Separately, an Edit to add the "not findings" note to a brief failed (file not read first) while the readers were launched in the same message, so one round ran without the exclusion and re-raised settled points.
+**Suggested improvement:** After about three open-ended rounds, brief the next read as a verification read: the fixes asked for, FIXED / NOT FIXED with quoted words, new problems from the latest touch only, and a "settled, not findings" paragraph; build briefs with a script or the Write tool and check the file before launching any reader.
+**Principle:** An open question to a careful reader always yields another corner; convergence comes from narrowing the question to the fixes asked for, and a brief's exclusions only count if the file was checked before the readers start.
