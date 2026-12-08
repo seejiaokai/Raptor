@@ -25,7 +25,7 @@ import { askDiscardAt } from '../state/guard'
 
 /* THE OPEN ROW'S TOP RIGHT CORNER, FOR "DISCARD WHAT YOU TYPED?" AT ESCAPE (G1-5 part (g) — his D3452, card 159 A; the same
    mark as Admin → Users', ui/UsersPanel.tsx ASK_CORNER: the card stands 8px in from the row's right edge, 48px down from its
-   top, as ui/AskCard.tsx stands it in a window with no ✕ — READING D3452: the agent's, reached without the card's file) */
+   top, as ui/AskCard.tsx stands it in a window with no ✕ — named for his look in the G1-5 report as R15, reached without the card's file) */
 const ASK_CORNER = { position: 'absolute', right: 8, top: 39, width: 44, height: 0, pointerEvents: 'none' } as const
 const AT_CORNER = { position: 'relative' } as const
 const Corner = () => <span data-ask-corner="" aria-hidden="true" style={ASK_CORNER} />
@@ -213,7 +213,7 @@ export function SquadronsPanel({ shown = true }: { shown?: boolean } = {}) {
   const isOpen = (kind: 'unit' | 'place', id: string) => !!open && open.kind === kind && open.id === id
   /* ANOTHER FORM OPENED IN THE PLACE OF A HALF-TYPED ONE ASKS FIRST (G1-5 — his D3413 139 A: "another squadron's row with
      '+ New squadron' half filled asks first"; the page's "another row opened on Users or Squadrons" read as covering every
-     way round — READING D3413: the agent's R6). The one open form with two or more boxes changed → "Discard what you
+     way round — named for his look in the G1-5 report: R6). The one open form with two or more boxes changed → "Discard what you
      typed?" under the row or button pressed, the form named (ui/discard-names.ts); fewer, it opens quietly, as before.
      Discard opens the one pressed only where the open form is still the one asked about and the one pressed can still
      be opened — its row still listed, a squadron's still his to move, "+ New squadron" still a master admin's; else

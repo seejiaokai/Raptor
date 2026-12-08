@@ -10,7 +10,7 @@
    opens, the first one's typing dropped with no note (the replace is his own act).
    F1 (the Fable check): Discard opens the pressed one only where, read from the latest render, the open form is still the
    one asked about AND the thing pressed can still be opened — else nothing opens and the open form stays as typed (the
-   agent's reading R11).
+   named for his look in the G1-5 report as R11).
 
    Written FIRST and seen failing on the code before G1-5 (no card: the press swapped the row at once), but for the pins.
    The world: three squadrons (withThird) — Hunter (admin of 142) or Saber (its master admin) signed in; Hex and Outlaw,

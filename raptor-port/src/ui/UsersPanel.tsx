@@ -93,7 +93,7 @@ setNamedFormCloser(closeNamedForm)
    a mark of no size the card hangs from, so it stands where ui/AskCard.tsx's no-control place stands in a window — 8px in
    from the form's right edge, 48px down from its top (round five measured right −8, top +48), its small pointer 22px from
    the card's right. A Users row and "Add a person" are no window, so the card's own frame cannot be them: this mark,
-   inside the form, is its control instead (READING D3452: the agent's — the place his card drew, reached without the card's
+   inside the form, is its control instead (named for his look in the G1-5 report as R15 — the place his card drew, reached without the card's
    file). Drawn only while the form is open; never pressed, never read aloud */
 const ASK_CORNER = { position: 'absolute', right: 8, top: 39, width: 44, height: 0, pointerEvents: 'none' } as const
 const AT_CORNER = { position: 'relative' } as const
@@ -536,7 +536,7 @@ const sameShown = (x: Shown | null, y: Shown | null): boolean => JSON.stringify(
 /* THE SHORT ROW'S HOLD OF HIS ACCESS (U6, his D3101 — above): his sign-in AND ITS NAME, his role as the Role box would
    read it (the master admin mark first), whether it is switched on, and every squadron's line he holds — not only the
    page's: "another admin changed that man" is any of them; his own name, callsign and seat are not access and stay out
-   (ruled D3168, 3 Dec 26 — his answer to D3101's open point, U6's build report §1 item 2: only his sign-in or access stops a Save on
+   (his D3168, 3 Dec 26 — his answer to D3101's open point, U6's build report §1 item 2: only his sign-in or access stops a Save on
    the short row; his callsign, name or seat alone does not). Taken at the press that
    opened the row (judgedNow) and read again only at its Save; null on the whole and the archived row, whose copy
    (`shown`) already holds all of this and is compared on every draw.
@@ -2765,7 +2765,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
        pressed, named by its callsign (a short row holds one box: it never asks). Keep editing — nothing opens. Discard —
        the row pressed opens from the page as it then stands (`latest`), only where the open row is still the one asked
        about and the man pressed can still be opened there; else nothing opens and nothing closes (the Fable check's F1;
-       READING D3413: the agent's R11). The first row's typing goes as the press drops it today — no note: the replace is
+       named for his look in the G1-5 report: R11). The first row's typing goes as the press drops it today — no note: the replace is
        his own act */
     if (editing) {
       const was = editing
@@ -2884,7 +2884,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   }
   /* KEEP EDITING BRINGS BACK A ROW HIS SEARCH OR A FILTER TICK HIDES (his D3452, card 161 — D3413 142 A, D3442 reading 1):
      at any card that named the open row, Keep editing while the row is not drawn for the search or the ticks lets go of
-     the search, and of the ticks where they still hide it (READING D3452: the agent's, from D3005 and D3007 — a bell tap on
+     the search, and of the ticks where they still hide it (named for his look in the G1-5 report as R16, from D3005 and D3007 — a bell tap on
      a hidden man lets go of them), Users brought back where another section shows; the row then shown with the keys in
      the box typed in last, else its first box. The card itself finds no box in a row that is not drawn, so this follows
      its answer (desktop work, his D820: a step after the press, not inside its handler) */

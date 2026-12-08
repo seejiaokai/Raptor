@@ -38,8 +38,8 @@ export function WelcomeBack() {
       <span><b>Welcome back, {p.cs}</b> — check your quals and CAT.</span>
       {/* ("Discard what you typed?" first where Quals' page change loses a form of two boxes — his D3446, card 156 part 1, round
           four's picture 04. What the press sets — his card seen, his row outlined — goes on the door's `then` (the KR-4 rule), so
-          Keep editing writes nothing; a mark the app refuses now warns on Quals, not on the page he was on — READING D3446: the
-          agent's R4) */}
+          Keep editing writes nothing; a mark the app refuses now warns on Quals, not on the page he was on — named for his look in
+          the G1-5 report: R4) */}
       <button className="abtn primary" id="welcomeCheck" onClick={() => { setPage('quals', {}, () => seen(() => focusQualsRow(id))) }}>Check my quals</button>
       <button className="abtn" id="welcomeLater" onClick={() => seen()}>Later</button>
     </div>

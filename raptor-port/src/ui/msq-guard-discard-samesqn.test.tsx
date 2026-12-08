@@ -139,7 +139,7 @@ describe('G1-5 (b) row 6 — a line about another man of 142 over Hex\'s open, c
     await press(tid('discard-go'), 'Discard')
     expect([ringed(OUTLAW), openPid(), isUnread(n), count()]).toEqual([true, null, false, 1])
   })
-  it('Squadrons showing, Hex\'s row changed out of sight: the card; Keep editing — Users shown again, the keys in Hex\'s box (D3442 reading 1; READING D3446: the agent\'s R12)', async () => {
+  it('Squadrons showing, Hex\'s row changed out of sight: the card; Keep editing — Users shown again, the keys in Hex\'s box (D3442 reading 1; named for his look in the G1-5 report: R12)', async () => {
     await app('hunter')
     await hexTwoBoxes()
     await press([...document.querySelectorAll('.adm-cat')].find(b => b.textContent?.startsWith('Squadrons')) || null, 'Admin\'s Squadrons')
@@ -217,7 +217,7 @@ describe('G1-5 (b) row 5 — a line of 142 opening another page asks over "Add a
     await press(tid('discard-go'), 'Discard')
     expect([CURPAGE, isUnread(n)]).toEqual(['leavewar', false])
   })
-  it('his SANS reminder: the card; Discard — the SANS calendar (READING D3446: the agent\'s R2, card 156 part 3)', async () => {
+  it('his SANS reminder: the card; Discard — the SANS calendar (named for his look in the G1-5 report: R2, card 156 part 3)', async () => {
     await app('hunter')
     await addPersonTwo()
     const n = sansReminder(PID.hunter)
@@ -226,7 +226,7 @@ describe('G1-5 (b) row 5 — a line of 142 opening another page asks over "Add a
     await press(tid('discard-go'), 'Discard')
     expect([CURPAGE, INPMODE, isUnread(n)]).toEqual(['inputs', 'sans', false])
   })
-  it('a posting line from Help, "Report a problem" typed: the card; Discard — Admin, Outlaw ringed (READING D3446: the agent\'s R1)', async () => {
+  it('a posting line from Help, "Report a problem" typed: the card; Discard — Admin, Outlaw ringed (named for his look in the G1-5 report: R1)', async () => {
     await app('hunter')
     await helpTyped()
     const n = postLine(OUTLAW)

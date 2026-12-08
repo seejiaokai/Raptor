@@ -1233,7 +1233,7 @@ export function QualsPage() {
         </div>
         <div className="grow"></div>
         {/* (no mark: the page door asks by itself, as at every page change — but nothing of two boxes can be open on Quals, so in
-            practice it never asks; his D3446, card 156 part 3: "It never asks" — READING D3446: the agent's R9) */}
+            practice it never asks; his D3446, card 156 part 3: "It never asks" — named for his look in the G1-5 report: R9) */}
         {admin && <button className="abtn" id="qAddToggle" title="Add a new person on Admin → Users"
           onClick={() => openAdminUsers({ newPerson: true })}>+ Add person</button>}
       </div>

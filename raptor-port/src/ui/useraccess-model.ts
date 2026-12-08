@@ -95,7 +95,7 @@ export const newDayWords = 'It is a new day, so Post in now shows today. Check i
    the mark: a change of his sign-in in what the access readers read of it (below), or ANY change of a line his sign-in
    holds: given, lowered, ended, or ended and made again (a new row each time, so only the record of changes shows it).
    What a sign-in's row also keeps that is no access (what he has read of his bell, the moments) is not counted, nor his
-   callsign or seat (ruled D3168, 3 Dec 26, and D3167 for his own Undo counted too — his answer to D3101's open point,
+   callsign or seat (his D3168, 3 Dec 26, and D3167 for his own Undo counted too — his answer to D3101's open point,
    U6's build report §1 item 2). A record of changes shorter than the mark (it
    was cleared) can answer nothing: read as changed.
    HIS SIGN-IN IS READ THE STORE'S OWN WAY, BEFORE AND AFTER EACH COMMAND — THE COUNT KEEPS NO RULE OF ITS OWN (U6 fix

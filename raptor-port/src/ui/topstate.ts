@@ -83,7 +83,7 @@ export function bellTap(from?: HTMLElement | null, carried?: readonly string[]):
      squadron entered when it is not the page's, then Admin → Users there — "1 waiting for access to 149"
      (state/belltap.ts) — the words said only once Admin is the page shown (the page door's `then`, step KR-4) */
   /* ("Discard what you typed?" first where the page change loses a form of two boxes — his D3446, card 156 part 1, the lit
-     bell as card 154's picture 04; READING D3446: the agent's R1, R13 — the card hanging from the bell. The answer the
+     bell as card 154's picture 04; named for his look in the G1-5 report: R1, R13 — the card hanging from the bell. The answer the
      entry already took travels in `o`, handed on by openBellRequest at every run; the bell's list closed first, so the
      card never stands under it — the G1-5 brief's Fable check F4) */
   if (openBellRequest((then, o) => { if (BELLLIST) setBellList(false); openAdminUsers({}, then, { door: 'bell', ...o }) }, s => HOOKS.toast(s), carried)) return
@@ -122,7 +122,7 @@ export function bellTap(from?: HTMLElement | null, carried?: readonly string[]):
       const w = enterForLine(inputSqn(row, pageUnit('own')), c => bellTap(from, c ?? carried), 'bell', carried ? { discard: [...carried] } : {}, tapLoses('inputs'))
       if (w === 'asked' || w === 'refused') return
       /* (the page change asks "Discard what you typed?" first, the card from the bell, carrying any answer the entry took —
-         his D3446, card 156 part 1; READING D3446: the agent's R1, R13. The bell's list closed first: the Fable check F4) */
+         his D3446, card 156 part 1; named for his look in the G1-5 report: R1, R13. The bell's list closed first: the Fable check F4) */
       if (BELLLIST) setBellList(false)
       openInputOnPage(oilHit.iid, () => { HOOKS.toast('Weekend/PH work — confirm your OIL'); setOilAsk(oilHit.iid) },
         () => { const m = me(); return !!m && oilPendingFor(m).some(h => h.iid === oilHit.iid) }, { door: 'bell', ...(carried ? { discard: [...carried] } : {}) })
@@ -283,7 +283,7 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
     const p: any = (PEOPLE as any)[po.who]
     if (!p || p.deleted || p.special) { markNoticeRead(n.id); notify(); return }
     /* (every bell line of the same squadron asks "Discard what you typed?" where it loses a form of two boxes — his D3446,
-       card 156 part 1: from another page the page door asks, carrying any answer already given (READING D3446: the agent's
+       card 156 part 1: from another page the page door asks, carrying any answer already given (named for his look in the G1-5 report:
        R1); from Admin → Users already shown, the ring over another man's open, changed row asks here — row 6, round
        four's picture 03) */
     if (ringAsks(String(po.who), where, o, again)) return
@@ -308,7 +308,7 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
   const due = sansDueOf(n)
   if (due) {
     /* ("Discard what you typed?" first, as every line of his own squadron — his D3446, card 156 part 3: "would ask the same
-       way"; READING D3446: the agent's R2, never drawn) */
+       way"; named for his look in the G1-5 report: R2, never drawn) */
     setPage('inputs', { door: 'line', ...o }, () => {
       markNoticeRead(n.id)
       setBellList(false)
