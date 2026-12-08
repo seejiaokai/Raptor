@@ -971,6 +971,37 @@ async function J() {
       'The Tracker\'s "Edit details" (ST-02) with Hours and Crew changed, Escape pressed. It has no ✕, so the card stands at its top right corner, where a ✕ would be.')
   } finally { await browser.close() }
 }
+/* (j2) card 152's choice B: the same "Edit details" (ST-02), Hours and Crew changed, Escape — the card hangs from the
+   window's Cancel button instead of its top right corner */
+async function J2() {
+  const dev = DEVICES.desk
+  log(`\n== J2 ${dev.name}: "Edit details", Escape — the card from Cancel ==`)
+  const { browser, page } = await newPage(dev, 'J2')
+  try {
+    await goPage(page, dev, 'tracker')
+    await page.waitForSelector('#flowSvg', { state: 'visible', timeout: 30000 }); await sleep(1500)
+    await page.locator('#flowSvg text', { hasText: 'ST-02' }).first().click({ force: true })
+    await page.waitForSelector('#popEditInfo', { state: 'visible' })
+    await page.click('#popEditInfo')
+    await page.waitForSelector('#infoModal', { state: 'visible' })
+    const hrs0 = await page.inputValue('#ifHrs'), crew0 = await page.inputValue('#ifCrew')
+    await setVal(page, '#ifHrs', '2.0 Hrs')
+    await setVal(page, '#ifCrew', 'UP/UW')
+    const at = '#infoModal #ifCancel'
+    const s = await page.evaluate(at => { const m = document.querySelector('#infoModal'); return { title: document.querySelector('#infoTitle').textContent.trim(), cancel: document.querySelector(at)?.textContent.trim(), buttons: [...m.querySelectorAll('button')].filter(b => b.offsetWidth).map(b => b.textContent.trim()) } }, at)
+    s.changed = { hours: `"${hrs0}" → "2.0 Hrs"`, crew: `"${crew0}" → "UP/UW"` }
+    log('    the window:', s)
+    if (s.cancel !== 'Cancel') fail('no Cancel button in the window')
+    fact('J2', s)
+    const name = s.title.replace(/\s+—\s+/, ' ')
+    /* Escape was the press, not Cancel: Cancel is not dashed, so the picture never says Cancel was pressed */
+    await card(page, at, name, null)
+    await keysOnKeep(page); await page.mouse.move(700, 860)
+    await measure(page, 'J2-details-escape-cancel-desktop', at)
+    await shot(page, '10b-edit-details-escape-cancel-desktop', ['#infoModal', '.g1-card'],
+      'B: the card hangs from Cancel. It covers nothing he changed, but points at the one button that never asks.')
+  } finally { await browser.close() }
+}
 /* (k) the OIL tracker's credit bar: Cinch tapped, 1 day and "Weekend recovery" typed; then (phone) a tap on Drifter's
    3 Jan award — the card hangs from the place tapped; (desktop) a click on bare page — the bar has no ✕, so the card
    stands at the bar's top right corner */
@@ -1097,7 +1128,7 @@ async function N() {
       `A tap on Ranger's 16 Dec (dashed) on his iPhone while Cinch's 13 Dec window is half typed ("Family trip", AM). The card hangs from the day.`)
   } finally { await browser.close() }
 }
-const ALL_FLOWS = { A, B, C, D, E, F, G, H, I, J, K, L, M, N }
+const ALL_FLOWS = { A, B, C, D, E, F, G, H, I, J, J2, K, L, M, N }
 
 ;(async () => {
   log(VERSION, '—', new Date().toISOString(), '— origin', ORIGIN, ONLY ? `— only ${ONLY}` : '')
