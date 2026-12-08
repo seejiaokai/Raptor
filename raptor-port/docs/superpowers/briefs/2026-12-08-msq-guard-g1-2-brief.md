@@ -305,3 +305,76 @@ yes.**
 **Size, Revision 3:** G1-2b — the bell, about 3–4 h; the five presses of item 4 once he says yes, about 2–3 h (one call
 each, the G1-2a report). **About 5–7 h** in all — the planner's estimate, not a check's. This section is about 10 KB; the
 brief with it about 29 KB.
+
+
+## Revision 4 — G1-2b now, all of it (chat 323, the night of 8 Dec 26) — this section wins over Revision 3 and everything above
+
+**Why:** since Revision 3, (a) **G1-3b is built** (`ae10c7cf8`; its report `…/briefs/2026-12-08-msq-guard-g1-3b-report.md`
+— read it whole, with its Fable check `…-g1-3b-brief-fable-check.md`): the page door within one squadron now asks by
+default, the presses not drawn carry `asks: 'undrawn'` at their own call sites, Logout names every form, the Input window
+included; (b) **his round three is answered**: card 154 part 1 showed him the ☰ menu's squadron row (01), its switch line
+(02), the name badge (03), a bell line about another squadron (04a), the lit bell (04b) and "Edit on 142 →" (06) **as his
+rule already** — he raised no objection — and **his D3442** ("All 17 as written", 8 Dec 26) made card 154 part 2's
+readings his rule, among them reading 1: **Keep editing brings Users back into view with the cursor in his box when he
+had moved to Squadrons** (Revision 3's "Waits" 4, choice 08B); (c) **round four's drawing** (`D:/raptor-work/323/`, to be
+copied to `raptor-port/docs/mock/2026-12-08-g1-round4/`) found the Input window's "Back to the admin view" chip
+**unreachable** — switching to the member view closes the Input window first — and pressed the name badge with a changed
+Input window: **the switch dropped it with no question** (today's `'undrawn'` road).
+
+So **"Waits for his answer" 1, 3, 4 and 5 are settled** (1 and 3 his rule as drawn and told; 4 by D3442 reading 1; 5 by
+D3442 reading 3); 2 (the chip) needs nothing built — a test pins that no press reaches it; 6 stands as told.
+
+### What G1-2b builds — one builder, red first
+
+1. **The bell** — Revision 3 item 2 whole (a bell line, the lit bell, the bell's OIL tap, the SANS reminder and a
+   holiday's line, where the tap brings another squadron, or brings his own back through `ownFirst`), F3's carried answer
+   at each `again`, Discard → exactly one card. The bell's list a host in `MENU_HOSTS` by a portal, one layer above 500;
+   `ui/topbits.tsx` is NOT edited (the bell chat's file).
+2. **Revision 3 item 3 — the `'G1-2b'` mark leaves every road** (`enterForLine`, `landThrough`'s default), the choke
+   point then holding them with no exception — **confirmed by the coordinator** (the planner's fold). **G1-3b's Fable
+   check F4:** an `'undrawn'` mark carried by a same-squadron press must never travel onto this road; G1-3b strips it at
+   `setPage`'s other branch — keep that, and test that a marked press on that road now asks.
+3. **Revision 3 item 4 — the switch and the pick's undrawn presses, all of them now** (his rule, card 154 part 1): the ☰
+   menu's squadron row (`.drawer-sqn` host, one layer above 440, the menu not closed and the keys not moved before the
+   answer), the ☰ menu's switch line (`ui/Drawer.tsx` must not close the menu before the door — as G1-3b did for the ☰
+   page links; `discardFirst` in `switchFrom` and `afterSwitchAsk`), the name badge (the same switch road), "Edit on
+   142 →" (as Revision 3 corrects it: the card only from another two-box form on the page). Each drops its `'undrawn'`
+   mark (`state/pick.ts pickPress`, `state/store.ts closeThenSwitch`); the `DiscardMark` comment in `state/guard.ts`
+   rewritten.
+4. **The Input window at the switch** — counted at **one** change (`form: { at: 1 }`, his D3413 141 A) and named on the
+   switch's card, closed on Discard. A view switch closes it where a page change does not (G1-3b's "kept, so not
+   asked" is the page door's alone — never borrowed here). Test: the badge with Remarks typed in a new input → the card
+   names "New input, …"; Keep editing → still the admin view, the window as typed; Discard → the member view, the window
+   gone, nothing stored.
+5. **The chip:** a test that no press reaches the "Back to the admin view" chip with the Input window open (the switch
+   closes the window first) — nothing else built for it.
+6. **Keep editing brings the form back where scrolling cannot (his D3442 reading 1 — Revision 3 "Waits" 4's 08B):**
+   "Add a person" half typed on Admin → Users, Squadrons then shown, a pick, Keep editing → Users shown again, the form
+   in view just under everything pinned, the caret back in his box, the menu closed. Today (G1-2a) he stays on
+   Squadrons, the form out of sight — change it, red first, in the Keep editing path (`ui/DiscardCard.tsx`'s bring-into-view;
+   the Admin section shown by Admin's own section setter — read `ui/AdminPage.tsx` only, never edit it: it is the bell
+   chat's; if showing Users needs an edit there, STOP and report). Only another part of the same page, never another page.
+7. **G1-3b's open item 1:** the other squadron's page door names a form that only the page change loses (Help's "Report
+   a problem", the settings windows) — a pick from Help with Help's form two boxes typed lands on another squadron's page
+   only if Help is not offered there; read whether that can happen (Help is offered on every squadron) and test the
+   answer; if no press reaches it, pin it so.
+8. **G1-4's carried line** (the G1-4 brief's Revision 3, row 13: `landThrough` drops the answer) — fixed here if it is on
+   G1-2b's road, with its test; else left to G1-4 and named.
+9. **Words:** the card's names table (`ui/discard-names.ts`) — "SANS calendar settings", "Holiday sheet", "Place of 149"
+   were owed a fresh Fable's word read (Revision 3 item 5). That read is the coordinator's, after the build, beside the
+   code reads; the builder adds no new name.
+
+### Tests and checks
+
+As Revision 2 and 3 list, plus items 4–8 above; the browser file (`e2e/msq-guard-discard.spec.ts`) gains a bell line and
+the lit bell (desktop and his iPhone), the ☰ squadron row and switch line (402 × 874 only), the name badge (desktop only),
+"Edit on 142 →" — at each, the point at the middle of Keep editing is that button, the card wholly on screen, 9px from the
+control. Under the checks lock: the build and the browser file, its port checked free first. The guard rail's test files,
+the touched files' own tests, `lint:changed`, `docsize`, `npm run readings` (none of G1-2b's).
+
+### Off limits (unchanged, plus)
+
+`ui/AdminPage.tsx`, `ui/guardnote.ts`, `ui/topbits.tsx`, `ui/DisplayPanel.tsx` (the bell chat's — read only); `undo/timeline.ts`;
+`src/engine/`; `ui/UsersPanel.tsx` (read only — G1-5's next); the Leave War's sheet files. No new words on screen.
+
+**Size:** about 6–8 h (the bell 3–4 h, the switch and pick presses 2–3 h, items 4–8 about 1–2 h). One builder (D3423).

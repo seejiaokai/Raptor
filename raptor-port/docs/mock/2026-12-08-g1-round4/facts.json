@@ -1,0 +1,330 @@
+{
+  "R5-input-today-desktop": {
+    "line": "LLThu 17 Dec You were added · Hunter now",
+    "page": "page-inputs",
+    "listOpen": false,
+    "sheets": [
+      [
+        "win-inputedit",
+        1090,
+        96,
+        430,
+        744,
+        "411"
+      ]
+    ],
+    "addPerson": false,
+    "addPersonAfterGoingBack": {
+      "form": false,
+      "cs": null,
+      "ini": null
+    }
+  },
+  "R5-leave-today-desktop": {
+    "line": "Your leaveTue 22 Dec LL added and approved · Hunter now",
+    "page": "page-leavewar",
+    "listOpen": false,
+    "sheets": [],
+    "addPerson": false,
+    "addPersonAfterGoingBack": {
+      "form": false,
+      "cs": null,
+      "ini": null
+    }
+  },
+  "R5-input-desktop": {
+    "line": "LLThu 17 Dec You were added · Hunter now",
+    "what": "the input line (\"LL · Thu 17 Dec · You were added · Hunter\")"
+  },
+  "R5-input-phone": {
+    "line": "LLThu 17 Dec You were added · Hunter now",
+    "what": "the input line (\"LL · Thu 17 Dec · You were added · Hunter\")"
+  },
+  "R5-leave-desktop": {
+    "line": "Your leaveTue 22 Dec LL added and approved · Hunter now",
+    "what": "the Leave War line (\"Your leave · Tue 22 Dec · LL added and approved · Hunter\")"
+  },
+  "R6-today": {
+    "line": "KestrelTue 8 Dec Given Plan of 142 · Hunter now",
+    "page": "page-admin",
+    "listOpen": false,
+    "sheets": [],
+    "addPerson": false,
+    "aceRow": {
+      "open": false,
+      "signIn": null
+    },
+    "kestrelRow": {
+      "shown": true,
+      "cls": "acc-row od-row"
+    },
+    "note": ""
+  },
+  "R6": {
+    "line": "KestrelTue 8 Dec Given Plan of 142 · Hunter now",
+    "aceRow": {
+      "head": "Ace",
+      "signIn": "ace",
+      "role": "Admin"
+    }
+  },
+  "R8": {
+    "signedIn": "Hunter (ad2), archived and restored by Saber",
+    "welcome": "Welcome back, Hunter — check your quals and CAT. Check my quals Later"
+  },
+  "R9-alone": {
+    "button": "hol-wait-period: Add a leave period for 1 Feb – 31 Dec…",
+    "page": "page-leavewar",
+    "windows": [
+      [
+        "win-days",
+        14,
+        96,
+        1094,
+        547,
+        "410"
+      ],
+      [
+        "win-holiday",
+        16,
+        96,
+        380,
+        744,
+        "411"
+      ]
+    ],
+    "holidayKept": "Founders Day",
+    "newPeriodSheet": true,
+    "its": "1 Feb 28 – 31 Dec 28",
+    "card": false
+  },
+  "R9": {
+    "windows": [
+      [
+        "win-days",
+        14,
+        96,
+        1094,
+        547,
+        "410"
+      ],
+      [
+        "win-holiday",
+        16,
+        96,
+        380,
+        744,
+        "411"
+      ]
+    ],
+    "waiting": true,
+    "name": "Founders Day",
+    "button": "Add a leave period for 1 Feb – 31 Dec…",
+    "free": "free"
+  },
+  "R8-today": {
+    "page": "page-quals",
+    "welcome": false,
+    "note": "",
+    "addPersonAfterGoingBack": {
+      "form": false,
+      "cs": null,
+      "ini": null
+    }
+  },
+  "Q1-today": {
+    "name": "Founders Day",
+    "dates": [
+      "2026-12-21",
+      "2026-12-21"
+    ],
+    "mon": "under .every-lab",
+    "fri": "free",
+    "friLabel": "Every Friday…",
+    "afterPress": {
+      "windows": [
+        [
+          "win-days",
+          14,
+          96,
+          1094,
+          547,
+          "410"
+        ],
+        [
+          "win-every",
+          16,
+          96,
+          380,
+          420,
+          "411"
+        ],
+        [
+          "win-inputsset",
+          1120,
+          96,
+          400,
+          504,
+          "410"
+        ]
+      ],
+      "holidayForm": false,
+      "nameBoxLeft": false,
+      "everyTitle": "Every Friday",
+      "note": "",
+      "addAgainName": "",
+      "addAgainFrom": ""
+    }
+  },
+  "Q1": {
+    "name": "Founders Day",
+    "dates": [
+      "2026-12-21",
+      "2026-12-21"
+    ],
+    "mon": "under .every-lab",
+    "fri": "free",
+    "friLabel": "Every Friday…"
+  },
+  "Q2-today": {
+    "weeks": "2 → 4",
+    "sunday": "not ticked → ticked",
+    "rangeBefore": "8 Dec → 22 Dec",
+    "afterPress": {
+      "page": "page-quals",
+      "note": "",
+      "rangeAfter": "8 Dec → 22 Dec",
+      "editorOpen": false,
+      "defaultButton": "Next 2 weeks",
+      "pencil": true
+    }
+  },
+  "Q2": {
+    "weeks": "2 → 4",
+    "sunday": "not ticked → ticked",
+    "rangeBefore": "8 Dec → 22 Dec"
+  },
+  "Q3-today": {
+    "period": "A date range",
+    "dates": [
+      "2026-12-01",
+      "2026-12-04"
+    ],
+    "said": "Tue 1 Dec 26 to Fri 4 Dec 26",
+    "button": "Clear old clutter…",
+    "afterPress": {
+      "page": "page-inputs",
+      "note": "",
+      "periodAfter": "Anything older than a date",
+      "datesAfter": "Pick a date▾"
+    }
+  },
+  "Q3": {
+    "period": "A date range",
+    "dates": [
+      "2026-12-01",
+      "2026-12-04"
+    ],
+    "said": "Tue 1 Dec 26 to Fri 4 Dec 26",
+    "button": "Clear old clutter…"
+  },
+  "CHIP-hunter-149": {
+    "staged": "Kestrel gave Hunter Plan of 149; Hunter picked 149, opened a new input on the Inputs calendar, typed \"Dental check\", pressed his name badge",
+    "before": {
+      "bar": "149TALON",
+      "badge": "Hunter · Admin",
+      "window": [
+        [
+          "win-inputsday",
+          1090,
+          96,
+          430,
+          213,
+          "410"
+        ],
+        [
+          "win-inputedit",
+          1090,
+          96,
+          430,
+          744,
+          "411"
+        ]
+      ]
+    },
+    "after": {
+      "page": "page-viewsched",
+      "badge": "Hunter · View only",
+      "card": false,
+      "windows": [],
+      "dialog": false,
+      "chip": false,
+      "note": ""
+    }
+  },
+  "BADGE-saber-142": {
+    "before": {
+      "badge": "Saber · Admin",
+      "window": [
+        [
+          "win-inputsday",
+          1090,
+          96,
+          430,
+          213,
+          "410"
+        ],
+        [
+          "win-inputedit",
+          1090,
+          96,
+          430,
+          744,
+          "411"
+        ]
+      ],
+      "title": "New input · Dec 15"
+    },
+    "after": {
+      "page": "page-inputs",
+      "badge": "Saber · Member",
+      "card": false,
+      "windows": [],
+      "note": "",
+      "backInAdmin": {
+        "badge": "Saber · Admin",
+        "windows": []
+      }
+    }
+  },
+  "QUALS": {
+    "view": [
+      "qFilter"
+    ],
+    "edit": {
+      "outsideTheTable": [
+        "qFilter"
+      ],
+      "inTheTable": 136,
+      "newQual": false
+    },
+    "read": "the new qualification counts as one box (ui/QualsPage.tsx, boxes: 1); Edit quals saves each change as it is made (ui/guard.ts, the qedit row: \"a mode … every change saved as made\") — read from the code, not pressed"
+  },
+  "SANS": {
+    "weekOnEditSchedule": [
+      "Jul 13 · Today",
+      "Jul 14",
+      "Jul 15",
+      "Jul 16",
+      "Jul 17",
+      "Jul 18",
+      "Jul 19"
+    ],
+    "today": "2026-12-08",
+    "sabersBell": {
+      "lit": false,
+      "lines": []
+    },
+    "read": "the reminder lists only days from today on which he sits in a flying seat or a sim with nothing filed (leavewar/sansunfiled.ts unfiledNow) — today is the clock's, 8 Dec 26 (leavewar/engine/period.ts localToday); the one week planned is 13–19 Jul 26 (its \"Today\" mark is the demo week's own) and no week from 8 Dec is planned, so there are none"
+  }
+}
