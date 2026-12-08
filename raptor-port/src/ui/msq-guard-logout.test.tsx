@@ -9,8 +9,8 @@
    G1-3 that was drawn, so the only one built (Revision 2 item 3).
 
    Logout's order while the questions his look holds wait (Revision 2 item 4): a CHANGED Input window is left exactly as
-   today and left out of G1's card; an UNCHANGED one is closed with no question before the Tracker's question (F3 — READING D3413, a
-   choice of this build, listed in its report for his look); then
+   today and left out of G1's card; an UNCHANGED one is closed with no question before the Tracker's question (F3 — ruled D3442,
+   card 154's reading 12; the changed window on the card, his D3436, is G1-3b's); then
    G1's card for every other counted form; then the Tracker's question. Discard, then the Tracker's Stay: today's road —
    signed in, on the Tracker, the form gone, nothing stored (item 5 — a reading, told to him).
 
