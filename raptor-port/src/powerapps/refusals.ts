@@ -28,7 +28,12 @@ export function installRefusalCount(target: Document = document): RefusalTally {
      count then stops for good (Fable's walk design and Astra's read, 9 Dec 26) */
   const early = w.talonRefusalsEarly
   if (early && typeof early === 'object') {
-    for (const [k, n] of Object.entries(early)) if (typeof n === 'number') tally[k] = (tally[k] || 0) + n
+    for (const [k, n] of Object.entries(early)) {
+      if (typeof n !== 'number' || n < 1) continue
+      tally[k] = (tally[k] || 0) + n
+      /* its one console line, as for a kind first seen after start-up (a fresh Fable read, 9 Dec 26, F3) */
+      console.warn(`[talon] the player refused: ${k}`)
+    }
   }
   w.talonRefusalsEarly = null
   target.addEventListener('securitypolicyviolation', (ev: Event) => {

@@ -38,15 +38,19 @@ describe('what the player refuses', () => {
      icon, a preloaded file — fired before the listener existed and was never counted. The page's first script now keeps
      them in `talonRefusalsEarly`; the count folds them in and stops that list growing. */
   it('counts what was refused before the app started', () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const w = window as unknown as { talonRefusalsEarly: unknown }
     w.talonRefusalsEarly = { 'style-src-elem · inline': 2, 'img-src · data': 1 }
     const doc = document.implementation.createHTMLDocument('t')
     const tally = installRefusalCount(doc)
     expect(tally).toEqual({ 'style-src-elem · inline': 2, 'img-src · data': 1 })
     expect(w.talonRefusalsEarly, 'the early count stops counting once folded in').toBeNull()
+    /* a fresh Fable read (9 Dec 26, F3): a kind first seen before start-up still gets its one console line */
+    expect(warn.mock.calls.map(c => String(c[0])).sort()).toEqual([
+      '[talon] the player refused: img-src · data', '[talon] the player refused: style-src-elem · inline'])
     refuse(doc, 'img-src', 'data')
     expect(tally['img-src · data']).toBe(2)
+    expect(warn, 'no second line for a kind already said').toHaveBeenCalledTimes(2)
   })
 
   /* Astra's read (9 Dec 26, F2): if the app never starts, nothing folds the early list in — so the page's first script
@@ -60,10 +64,15 @@ describe('what the player refuses', () => {
       ['img-src', 'blob:https://app.example/secret-1'], ['img-src', 'blob:https://app.example/secret-2'],
       ['img-src', 'data'], ['script-src-elem', 'inline'], ['connect-src', `${location.origin}/page-files.json`],
       ['frame-src', 'https://elsewhere.example/medical.pdf'], ['', ''],
+      /* more kinds (a fresh Fable read, 9 Dec 26, 4c): non-web schemes with an address, eval, a bare unknown word */
+      ['connect-src', 'wss://socket.example/secret-3'], ['script-src', 'chrome-extension://abcdef/secret-4.js'],
+      ['script-src', 'eval'], ['script-src', 'wasm-eval'],
     ]
     for (const [d, u] of seen) refuse(document, d, u)
+    /* a browser that fills only the older name of the rule */
+    document.dispatchEvent(Object.assign(new Event('securitypolicyviolation'), { effectiveDirective: '', violatedDirective: 'img-src', blockedURI: 'data' }))
     const want: Record<string, number> = {}
-    for (const [d, u] of seen) { const k = refusalKind(d, u); want[k] = (want[k] || 0) + 1 }
+    for (const [d, u] of [...seen, ['img-src', 'data']]) { const k = refusalKind(d, u); want[k] = (want[k] || 0) + 1 }
     expect(w.talonRefusalsEarly).toEqual(want)
     expect(JSON.stringify(w.talonRefusalsEarly), 'no address kept').not.toMatch(/secret|medical|page-files|example/)
     expect(Object.keys(document)).toEqual(before)

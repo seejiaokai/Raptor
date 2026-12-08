@@ -21,7 +21,7 @@
         the Power Apps build; and one more Power Apps build, with an empty env folder, carries neither digest.
    It never reads or writes his real private file. Exit 0 = all held; 1 = a check failed, each failure named. */
 import { createHash } from 'node:crypto'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -146,6 +146,14 @@ try {
     const head = [...paPage.matchAll(/<script src="\.\/(assets\/head-[0-9a-f]{8}\.js)"><\/script>/g)].map(m => m[1])
     if (head.length !== 1 || !readFileSync(join(pa, head[0]), 'utf8').includes("meta[name=viewport]"))
       failures.push('the Power Apps page does not load the phone-size script from its own file')
+    /* the early refusal count (9 Dec 26, a fresh Fable read 4a): the page's FIRST script, from its own file in the build,
+       counting by rule and kind */
+    const first = paPage.match(/<script[^>]*src="\.\/([^"]+)"/)
+    if (!first || !/^assets\/head-refusals-[0-9a-f]{8}\.js$/.test(first[1]))
+      failures.push('the Power Apps page does not load the early refusal count as its first script')
+    else if (!existsSync(join(pa, first[1])) || !readFileSync(join(pa, first[1]), 'utf8').includes('talonRefusalsEarly'))
+      failures.push('the early refusal count is not in the Power Apps build')
+    if (anyFileHas(def, 'talonRefusalsEarly').length) failures.push('the normal build carries the early refusal count')
     /* T2: the planted ids' digests are in the Power Apps build and in neither normal one; the sign-in card is not in the
        Power Apps build at all (its gate is the only thing drawn with nobody signed in); and a Power Apps build made with
        no private file carries two empty digests, so it lets nobody in */
