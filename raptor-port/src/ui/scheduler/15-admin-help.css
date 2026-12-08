@@ -292,6 +292,14 @@
 /* the preview: the bell's own list drawn in the page, not floating over it */
 #page-admin .bell-list.bl-preview{position:static;width:100%;max-width:none;max-height:none;margin:8px 0 0;box-shadow:none;z-index:auto}
 #page-admin .bell-list.bl-preview .bl-line{cursor:default}
+/* its Show buttons wrap, never cut at the edge (his D3443, card 155 — Look only: [MSQ-S3-BELL]; the drawing
+   docs/mock/2026-12-08-display-r5/ picture A): the preview is a look, never slid, so every squadron's colour must show
+   at once. The buttons sit in their own box beside "Show" (ui/topbits.tsx BellShowRow), which wraps them, each line
+   starting under the first button, 6 apart as across; "Show" stays level with the first line. The real bell's row
+   (02-shell.css .bl-sqns) still slides as one row (D2321). Held by e2e/msq-s3-display-wrap.spec.ts. */
+#page-admin .bl-preview .bl-sqns{align-items:baseline;overflow:visible;flex-shrink:1}
+#page-admin .bl-preview .bl-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0;flex:0 1 auto}
+#page-admin .bl-preview .bl-chips .fchip{flex:0 0 auto}
 @media (min-width:1100px){
   #page-admin .dsp-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:start}
   #page-admin .dsp-preview{margin-top:0}

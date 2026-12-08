@@ -197,17 +197,23 @@ function BellLine({ n, pid, marks, now }: { n: Notice; pid: string | null; marks
    switched-on recipe itself (.fchip.on: the colour, its edge at .6, its fill at .16). A button switched OFF keeps the
    plain grey chip (the step-0 read's F5: an off button's look was never shown to him — left out, put to him with this
    step's look). One squadron switched on: no colour anywhere, its button the app's own switched-on look. */
+/* IN ADMIN → DISPLAY'S PREVIEW (`allOn`) THE BUTTONS WRAP (his D3443, card 155, 8 Dec 26 — Look only: [MSQ-S3-BELL]):
+   the preview is a look (`inert`), never slid, so a row cut at its edge hid the colours past it (with eight squadrons,
+   after 151 on a desktop and 150 on a phone). There the buttons sit in a box of their own beside "Show", which wraps
+   them onto further lines, each starting under the first button (ui/scheduler/15-admin-help.css .bl-chips). The real
+   bell keeps its one sliding row and its markup unchanged (D2321). Held by e2e/msq-s3-display-wrap.spec.ts. */
 function BellShowRow({ pid, sqns, last, coloured, allOn = false }: { pid: string; sqns: { id: string; num: string }[]; last: boolean; coloured: boolean; allOn?: boolean }) {
   const over = useContext(ColourOver)
+  const chips = sqns.map(s => {
+    const shown = allOn || bellShows(pid, s.id)
+    const c = coloured && shown ? colourOf(pid, s.id, over) : null
+    return <button type="button" key={s.id} className={'fchip' + (shown ? ' on' : '') + (c ? ' sqc' : '')} aria-pressed={shown}
+      style={c ? sqcStyle(c) : undefined} onClick={() => { setBellSquadron(s.id, !shown); notify() }}>{s.num}</button>
+  })
   return (
     <span className={'bl-sqns' + (last ? ' last' : '')} role="group" aria-labelledby={allOn ? undefined : 'blShowLbl'} data-testid={allOn ? undefined : 'bell-show'}>
       <span className="bl-more" id={allOn ? undefined : 'blShowLbl'}>Show</span>
-      {sqns.map(s => {
-        const shown = allOn || bellShows(pid, s.id)
-        const c = coloured && shown ? colourOf(pid, s.id, over) : null
-        return <button type="button" key={s.id} className={'fchip' + (shown ? ' on' : '') + (c ? ' sqc' : '')} aria-pressed={shown}
-          style={c ? sqcStyle(c) : undefined} onClick={() => { setBellSquadron(s.id, !shown); notify() }}>{s.num}</button>
-      })}
+      {allOn ? <span className="bl-chips">{chips}</span> : chips}
     </span>
   )
 }
