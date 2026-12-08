@@ -22,7 +22,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseRegister, unescapeSource } from './held-by-tests.mjs'
+import { parseRegister, unescapeSource, impossibleEscape } from './held-by-tests.mjs'
 
 export const CANARY = 'held-by-runners canary — switched off on purpose; the runner guard must read it as skipped'
 export const CANARY_FILES = { unit: 'src/testing/held-by-runners-canary.test.ts', geometry: 'e2e/held-by-runners-canary.spec.ts' }
@@ -43,6 +43,7 @@ export function titleMatcher(source) {
   if (/%[sdifjoO#%]/.test(source) || /(^|[^\\])\$[A-Za-z_]/.test(source.replace(/\$\{/g, ''))) {
     return { error: 'a test.each title (%s or $name) — the guard cannot tell its cases apart; cite a test with a written-out title' }
   }
+  if (impossibleEscape(source)) return { error: 'a title with a \\u{…} escape past U+10FFFF, which no string can hold — cite the test\'s title as it is written' }
   const parts = [], holes = []
   let i = 0, fixed = ''
   while (i < source.length) {

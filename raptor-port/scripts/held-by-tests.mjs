@@ -716,6 +716,17 @@ export function unescapeSource(s) {
     return { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f', v: '\v', 0: '\0' }[e] ?? e
   })
 }
+/* a `\u{…}` past U+10FFFF: no string can hold it, so a title spelled with one has no value — it matches only its own
+   spelling, and the runner guard refuses it (Astra, fix read 3: decoded as written, it matched a test spelled '\\u{…}') */
+export function impossibleEscape(s) {
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] !== '\\') continue
+    const m = /^u\{([0-9a-fA-F]+)\}/.exec(s.slice(i + 1, i + 40))
+    if (m && parseInt(m[1], 16) > 0x10ffff) return true
+    i++
+  }
+  return false
+}
 /* past the `}` that closes a `${…}`, from just after its `${`: a brace inside a quoted string or a nested template (with
    its own holes) is text, not code, and never ends the hole (fixes round 3, F2: `${f('}', '…')}` ended at the quoted
    brace and let the words after it count) */
@@ -760,13 +771,18 @@ const withoutHoles = s => {
    `${…}`) is no literal and is not seen. */
 const isTemplateTitle = (toks, d) => { const tok = toks[d.from + 1]; return tok?.t === 'str' && tok.q === '`' }
 export function titleKey(spelling, template) {
+  if (impossibleEscape(spelling)) return null
   if (!template) return unescapeSource(spelling)
   if (withoutHoles(spelling) !== spelling) return null
   return unescapeSource(spelling.replace(/\r\n?/g, '\n'))
 }
 /* a test of `decls` ({ title, template }) that is the cited title */
 function sameTitleAs(decls, title) {
-  const keys = new Set([titleKey(title, false), ...decls.filter(d => d.title === title).map(d => titleKey(d.title, d.template))].filter(k => k !== null))
+  /* the cited title is what the tests spelled exactly like it are — their own kinds and values; only when none is, its
+     value read as a quote, and never for a spelling with a real `${…}`: else another test whose text happened to read
+     the same would lend the cited one its running state and its mark (fresh Opus and Astra, fix read 3) */
+  const exact = decls.filter(d => d.title === title)
+  const keys = new Set((exact.length ? exact.map(d => titleKey(d.title, d.template)) : withoutHoles(title) === title ? [titleKey(title, false)] : []).filter(k => k !== null))
   return d => {
     if (d.title === title) return true
     const k = titleKey(d.title, d.template)

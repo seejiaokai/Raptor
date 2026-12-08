@@ -10,6 +10,7 @@ import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { tmpdir } from 'node:os'
 import { parseRegister, findTitle, explainTitle, checkRegister, heldMarks, carries, heldUnder } from './held-by-tests.mjs'
+import { titleMatcher } from './held-by-runners.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -634,6 +635,30 @@ test('carries: a template\'s own line break, CR or CR LF, is a line feed — nev
     const same = `// D512 — ${ASK}\nit('a\\nb', () => {});\nit(\`a${br}b\`, () => {});\n`
     assert.deepEqual(carries(same, 'a\\nb', ['D512']), ['D512', 'the words "ask him before changing"'])
   }
+})
+
+test('a cited title with a real ${…} is a loop\'s title: a plain test whose text happens to read "${n}" never stands for it (fresh Opus, fix read 3)', () => {
+  const src = `for (const n of [1, 2]) it.skip(\`the long loop title \${n}\`, () => {})\n// D512 — ${ASK}\nit(\`the long loop title \\\${n}\`, () => {})\n`
+  assert.equal(findTitle(src, 'the long loop title ${n}'), 'skipped')
+  assert.deepEqual(carries(src, 'the long loop title ${n}', ['D512']), ['D512', 'the words "ask him before changing"'])
+  const gone = `// D512 — ${ASK}\nit('\\x74he long loop title \${n}', () => {})\n`
+  assert.equal(findTitle(gone, 'the long loop title ${n}'), 'missing')
+  assert.equal(carries(gone, 'the long loop title ${n}', ['D512']), null)
+})
+
+test('a cited title spelled exactly like a test is that test: another test with the same text by another spelling never lends it its state (Astra, fix read 3, 1)', () => {
+  const cr = "it.skip(`a\rb`, () => {});\n" + `// D512 — ${ASK}\n` + "it('a\\rb', () => {});\n"
+  assert.equal(findTitle(cr, 'a\rb'), 'skipped')
+  assert.deepEqual(carries(cr, 'a\rb', ['D512']), ['D512', 'the words "ask him before changing"'])
+  const loop = "const n = 1\nit.skip(`counts the hours ${n}`, () => {})\n" + `// D512 — ${ASK}\n` + "it('\\x63ounts the hours ${n}', () => {})\n"
+  assert.equal(findTitle(loop, 'counts the hours ${n}'), 'skipped')
+})
+
+test('a cited title with an impossible escape matches only its own spelling, never a test whose text reads the same (Astra, fix read 3, 2)', () => {
+  const src = `// D512 — ${ASK}\nit('\\\\u{110000}', () => {});\n`
+  assert.equal(findTitle(src, '\\u{110000}'), 'missing')
+  assert.equal(carries(src, '\\u{110000}', ['D512']), null)
+  assert.ok(titleMatcher('\\u{110000}').error)
 })
 
 test('carries: a register title with an impossible escape is no crash — no test has it (fresh Opus, fix read 2, F4)', () => {
