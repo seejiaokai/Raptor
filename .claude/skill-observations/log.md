@@ -4035,3 +4035,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** The drawing script measured where the row was cut on each device (desktop: seven buttons fit; phone: five and a sliver), but the draft card said "seven or more squadrons" and "nothing tells him more are hidden" for both. Both were true only of the desktop. The fresh word reader caught them by checking each claim against each picture; without that read the card would have put a wrong threshold to the owner.
 **Suggested improvement:** in the mock-ups guide, a step before drafting: list every number or "nothing shows" claim the card will make, and fill it per device from the script's own measurement file, never from the picture looked at last; the word reader's brief always says "check every claim against every picture, device by device".
 **Principle:** A claim about what a screen shows holds per device; write each device's figure from its own measurement, and have the reviewer check claims picture by picture.
+
+### Observation 1270: The handoff's opening line makes a fresh copy even when the branch's own copy already exists
+
+**Status:** OPEN
+**Date:** 2026-12-08
+**Session context:** chat 324, the bell section's BL5 on `claude/msq-s3-bell-next` (numbered past 1266–1269, which other branches hold)
+**Skill:** session-handoff
+**Type:** internal
+**Phase/Area:** Step 1, "The opening line he pastes" — the required ListAgents sentence's worktree fallback
+
+**Issue:** The required sentence tells a continuing chat to run `git worktree add <new folder> claude/<name>` whenever the main folder holds changes not its own. Here a full checkout took about ten minutes (the whole picture history written out, then slimmed) plus a package install, and the outgoing chat's own copy — released, packages installed — sat beside it unused; the sentence as written would also fail outright on the same path ("already exists"). Chat 324 had to adapt the sentence to "reuse the released copy, add one only if it is gone".
+**Suggested improvement:** in the required sentence, for a continuing branch: "if the outgoing chat's block names a released copy of the branch, use it (`git -C <folder> switch claude/<name>`, then pull); only if it is gone, `git worktree add` …" — and have the block's Branch line always name that copy's folder.
+**Principle:** A handoff that ends in a released working copy should hand the copy on, not just the branch; making a fresh copy is the fallback.
