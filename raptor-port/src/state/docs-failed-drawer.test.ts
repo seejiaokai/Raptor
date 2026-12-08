@@ -2,7 +2,7 @@
    document drawer fails to open, a later upload is shown from memory, never written, and NO warning fires — so the
    file is gone after a reload and nobody was told. Written as tests that fail before the fix (bug-check order §4). */
 import { describe, expect, it, afterAll, afterEach, vi } from 'vitest'
-import { docAdd, docBoot, docGet, docWritesWaiting } from './docs'
+import { DOC_PUT_LIMIT_MS, docAdd, docBoot, docGet, docWritesWaiting } from './docs'
 import type { DocDurable, DocRec } from './docs'
 
 const png = () => new Blob([new Uint8Array(4)], { type: 'image/png' }) as any
@@ -346,6 +346,81 @@ describe('a new document when the drawer failed to open (Astra, hosting trial)',
       expect(warned).toEqual([])
       const { id } = docAdd(png())
       expect(warned.map(r => r.id)).toEqual([id])
+    })
+  })
+
+  /* the last blind reads (10 Dec 26). */
+  describe('round 5: a warned write stops holding the page, the wait is three seconds, nothing is left unhandled', () => {
+    afterEach(() => { vi.useRealTimers() })
+    const flush = () => new Promise(r => setTimeout(r, 0))
+    const opened = (put: () => Promise<void>): DocDurable => ({ load: () => Promise.resolve([]), put })
+
+    /* (1) a write never confirmed kept "Leave site?" up for the rest of the visit */
+    it('a write stops being counted once its wait has warned; a late landing takes nothing more off', async () => {
+      vi.useFakeTimers()
+      const warned: DocRec[] = []
+      let land!: () => void
+      await docBoot(opened(() => new Promise<void>(res => { land = res })), r => { warned.push(r) })
+      docAdd(png())
+      expect(docWritesWaiting()).toBe(1)
+      await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS)
+      expect(warned).toHaveLength(1)
+      expect(docWritesWaiting(), 'told, so no longer held').toBe(0)
+      /* a second upload is counted on its own, and the first landing late does not take it off */
+      docAdd(png())
+      expect(docWritesWaiting()).toBe(1)
+      land()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(docWritesWaiting(), 'the second landed; the first was already off').toBe(0)
+      expect(warned).toHaveLength(1)
+    })
+
+    it('an upload behind a drawer still opening is told at once, so it is never counted', async () => {
+      vi.useFakeTimers()
+      const warned: DocRec[] = []
+      const late = new Promise<DocRec[]>(() => {})
+      await docBoot({ load: () => Promise.reject(Object.assign(new Error('slow'), { late })), put: () => new Promise<void>(() => {}) }, r => { warned.push(r) })
+      docAdd(png()); docAdd(png()); docAdd(png())
+      expect(warned).toHaveLength(3)
+      expect(docWritesWaiting()).toBe(0)
+      expect(vi.getTimerCount(), 'and no wait is kept for a write already told').toBe(0)
+    })
+
+    /* (3) the wait's length */
+    it('the wait is three seconds: nothing a moment before, the warning at it', async () => {
+      vi.useFakeTimers()
+      expect(DOC_PUT_LIMIT_MS).toBe(3000)
+      const warned: DocRec[] = []
+      await docBoot(opened(() => new Promise<void>(() => {})), r => { warned.push(r) })
+      const { id } = docAdd(png())
+      await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS - 1)
+      expect(warned).toEqual([])
+      await vi.advanceTimersByTimeAsync(1)
+      expect(warned.map(r => r.id)).toEqual([id])
+    })
+
+    /* (4) an overtaken start left its slow drawer's later failure with nobody listening. No `late.catch` here on
+       purpose: every other case in this file hides exactly that. */
+    it('an overtaken start still listens to its slow drawer: its later failure is not an unhandled one', async () => {
+      const unhandled: unknown[] = []
+      const seen = (e: unknown) => { unhandled.push(e) }
+      process.on('unhandledRejection', seen)
+      try {
+        let failLate!: () => void, slow!: () => void
+        const late = new Promise<DocRec[]>((_, rej) => { failLate = () => rej(new Error('gone for good')) })
+        const a: DocDurable = {
+          load: () => new Promise<DocRec[]>((_, rej) => { slow = () => rej(Object.assign(new Error('slow'), { late })) }),
+          put: () => Promise.resolve(),
+        }
+        const first = docBoot(a)
+        await docBoot(null)
+        slow()
+        await first
+        failLate()
+        await flush()
+        await flush()
+        expect(unhandled).toEqual([])
+      } finally { process.off('unhandledRejection', seen) }
     })
   })
 

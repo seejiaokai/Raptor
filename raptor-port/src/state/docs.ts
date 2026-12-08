@@ -50,12 +50,12 @@ let onDurableError: ((rec: DocRec) => void) | null = null
    showed all session and was silently gone on reload, with nobody told */
 let durableFailed = false
 /* how long a write may stay unconfirmed before the person is told. A healthy
-   drawer commits in milliseconds; the only long wait is a write queued behind
-   a drawer still opening, and start-up itself gives that opening 10 s
-   (storage/docstore.ts OPEN_LIMIT_MS) before calling it slow — so the same
-   10 s here never fires on a healthy save. Stated locally: this file takes
-   nothing from src/storage. */
-const DOC_PUT_LIMIT_MS = 10_000
+   write of even an 8 MB file lands in well under a second, so three seconds
+   never fires on one. It was ten (the last blind reads, 10 Dec 26): a write
+   held up behind another tab on a phone, followed by a reload, is untold for
+   exactly the length of this wait — and putting the input's window away takes
+   longer than three seconds, so by then the person has been told. */
+export const DOC_PUT_LIMIT_MS = 3000
 /* which docBoot call is the current one. A drawer's opening is awaited, so a
    second docBoot can finish while the first is still opening; what the first
    then answers — a failure or its files — belongs to a boot that is over, and
@@ -65,18 +65,31 @@ const DOC_PUT_LIMIT_MS = 10_000
 let bootCount = 0
 /* start-up stopped waiting for the drawer and its opening has neither
    succeeded nor failed yet. A file attached now is queued behind that opening
-   and may never land — and the ten-second wait below dies with the page, so a
+   and may never land — and the wait below dies with the page, so a
    reload inside it lost the file with nothing said (the two blind reads of 10
    Dec 26). While this stands an upload is told at once; a phone gets no
    "Leave site?" to fall back on. */
 let durableOpening = false
-/* the current boot's writes not yet confirmed, and their waits: the leave-page
-   guard holds the page while any is outstanding (storage/boot.ts guardUnload),
-   and a new boot drops them all — an old write is not the new boot's to count,
-   to wait for or to warn about */
+/* the current boot's writes neither confirmed nor yet warned about, and their
+   waits: the leave-page guard holds the page while any is outstanding
+   (storage/boot.ts guardUnload), sign-out and a failed page's Retry hold their
+   reload (storage/savewait.ts), and a new boot drops them all — an old write
+   is not the new boot's to count, to wait for or to warn about */
 let writesWaiting = 0
 const waits = new Set<ReturnType<typeof setTimeout>>()
 export function docWritesWaiting(): number { return writesWaiting }
+/* told the moment the count returns to nothing — a reload held back for a
+   document write is owed, and no text save need ever come to wake it
+   (storage/savewait.ts onSavesLanded). Returns the way to stop listening. */
+const landed = new Set<() => void>()
+export function onDocWritesLanded(fn: () => void): () => void {
+  landed.add(fn)
+  return () => { landed.delete(fn) }
+}
+function uncountWrite(): void {
+  if (writesWaiting > 0) writesWaiting--
+  if (!writesWaiting) [...landed].forEach(fn => fn())
+}
 
 /* Boot the durable drawer (main.tsx, browser backend only). Fill the cache
    from it so the viewer's synchronous docGet finds a reloaded file. A null
@@ -95,16 +108,23 @@ export async function docBoot(store: DocDurable | null, onError?: (rec: DocRec) 
   /* the boot before this one is over: its unconfirmed writes no longer hold
      the page and their waits go with them — the warning of one of them, were
      it to fire now, would arrive through a callback it was never given to */
+  const held = writesWaiting
   writesWaiting = 0
   waits.forEach(w => clearTimeout(w))
   waits.clear()
+  if (held) [...landed].forEach(fn => fn())
   if (!store) return
   let rows: DocRec[]
   try { rows = await store.load() }
   catch (e: any) {
     /* a later docBoot began while this drawer was opening: its failure is not
-       the drawer now in use's, and must not take that one away */
-    if (boot !== bootCount) return
+       the drawer now in use's, and must not take that one away. Its slow
+       opening, if it has one, is still listened to — to nothing — or that
+       opening failing later would be a rejection nobody handles */
+    if (boot !== bootCount) {
+      if (e && e.late && typeof e.late.then === 'function') e.late.then(undefined, () => {})
+      return
+    }
     /* the drawer is only slow (storage/docstore.ts DrawerSlow — start-up stopped waiting): boot goes on, saves wait
        for it and go through, and its files fill the cache the moment it opens — never left memory-only for a slow
        but healthy drawer (chat 295's fix re-read, Astra F1). Gone for good once that load fails too. */
@@ -187,7 +207,21 @@ export function docAdd(file: { name?: any, type?: any, size?: any } & Blob, opts
        callback, and nothing at all once a later boot has begun — read at the
        moment of the warning, an old write warned through the next boot's */
     const boot = bootCount, tell = onDurableError
-    const fail = () => { if (told || boot !== bootCount) return; told = true; if (tell) tell(dr) }
+    /* this write's wait and its place in the count, both given up together and
+       once only — when it lands, when it is refused, or when the person has
+       been told: a write still counted after its warning held "Leave site?"
+       and the sign-out's reload for the rest of the visit, and one that lands
+       after that must not take a second one off (the last blind reads, 10 Dec
+       26). A later boot has already zeroed the count, so its old writes take
+       nothing off. */
+    let wait: ReturnType<typeof setTimeout> | null = null, counted = false
+    const done = () => {
+      if (wait) { clearTimeout(wait); waits.delete(wait); wait = null }
+      if (!counted) return
+      counted = false
+      if (boot === bootCount) uncountWrite()
+    }
+    const fail = () => { done(); if (told || boot !== bootCount) return; told = true; if (tell) tell(dr) }
     try {
       const p = durable.put(dr)
       /* the quiet add listens only so a refused write is not an unhandled one */
@@ -199,19 +233,16 @@ export function docAdd(file: { name?: any, type?: any, size?: any } & Blob, opts
            one. Cleared the moment the write settles, so a healthy save leaves
            no timer behind; a write that lands after the warning says nothing
            more (the warning said "may not", and early beats silent). */
-        const wait = setTimeout(() => { waits.delete(wait); fail() }, DOC_PUT_LIMIT_MS)
+        wait = setTimeout(fail, DOC_PUT_LIMIT_MS)
         waits.add(wait)
+        counted = true
         writesWaiting++
-        /* counted until it settles either way — a refused write was told, and
-           holding the page for it would hold it for ever; a later boot has
-           already zeroed the count, so its old writes take nothing off */
-        const settled = () => { clearTimeout(wait); waits.delete(wait); if (boot === bootCount) writesWaiting-- }
-        p.then(settled, () => { settled(); fail() })
+        p.then(done, fail)
       }
     } catch { if (!quiet) fail() }
-    /* queued behind a drawer that has not opened: told now, not in ten
-       seconds (durableOpening, above); the wait and a later refusal then say
-       nothing more for this upload */
+    /* queued behind a drawer that has not opened: told now, not after the
+       wait (durableOpening, above) — and so neither waited for nor counted;
+       a later refusal then says nothing more for this upload */
     if (durableOpening && !quiet) fail()
   } else if (durableFailed && !quiet) {
     /* the drawer never opened, so there is nothing to write to: this file
