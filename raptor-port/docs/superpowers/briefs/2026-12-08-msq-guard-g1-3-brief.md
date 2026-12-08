@@ -520,3 +520,40 @@ helper's behaviour stays. **No word on screen changes** — the card and its nam
 About **4–5 h**. One builder (his D3423 — never beside G1-2b, G1-4 or G1-6). After it: G1-2b, G1-4, G1-6, then G1-5,
 G1's FULL check and the join. Report: `2026-12-08-msq-guard-g1-3b-report.md`, its roll-call table refilled (no blank
 cell), failing-first evidence per test, every reading met named.
+
+
+### Revision 3a — the Fable check folded in, and his D3442 (chat 323, 8 Dec 26) — wins over Revision 3 where they differ
+
+The check: `2026-12-08-msq-guard-g1-3b-brief-fable-check.md` beside this file (F1–F12, its caller table, "For him"
+1–5). **Apply every fix F1–F12 exactly as its "Fix" block words it**, with these coordinator's decisions on top:
+
+1. **F5 — the names' order follows picture 03, the window in front first** ("Add a holiday · New input, Dec 15" where the
+   holiday form is in front): sort as the check says (only floating windows now up, front first, in the slots they
+   held); `msq-guard-discard.test.tsx`'s order test stays green. Never `GUARD_ORDER` alone.
+2. **F8 — taken.** Discard at Logout closes every form the card named (D3413 144 A; his D3442 reading 11: "what he
+   discarded is gone"), each by its row's own quiet close, then the unchanged Input window, then the Tracker's question.
+   The G1-3 pin "the Tracker cannot come forward → the form still open" is re-pointed, D3413 144 A and D3442 named.
+3. **F10 — the marks.** His D3442 (8 Dec 26, "All 17 as written") answered every reading card 154 part 2 put to him;
+   D3413's and D3364's open readings are marked answered. So every `READING D3413` / `READING D3364` the build touches
+   or adds becomes **`ruled D3442`** (with the reading's number on card 154 where it helps); closing a changed Input
+   window at Discard cites "his D3413 144 A" and "his D3436" in plain words — **never `ruled D<n>` for a ruling that
+   answered no recorded reading** (the gate refuses it; `ruled` names only D3442 here). `npm run readings` must list
+   none of G1-3b's.
+4. **Help's bug report is now his rule (D3442 reading 6) — built in G1-3b, red first.** A guard row for the Help
+   page's "Report a problem" form (`ui/HelpPage.tsx` `#bugFile`: the Category pick and the "What happened" words), `form:
+   { at: 2, page: true }`, counted by G1-1's seam (`useGuardCount`) — a box counts only if changed from how it opened
+   (the Category off its first choice; any words typed); after Send report the form is empty again (count 0). Its name
+   on the card's grey line is its own heading, **"Report a problem"** (the names table, `ui/discard-names.ts` — no new
+   word). Tests: Category picked and words typed on Help, a page tab pressed → the card names "Report a problem"; Keep
+   editing → still Help, both kept; Discard → the page changes, the form empty when Help is opened again; Logout the
+   same; words alone or Category alone → no card; the roll-call's table gains its row. `ui/HelpPage.tsx` comes off the
+   "Off limits" list for this only (it is no other chat's file — checked: the bell branch does not touch it).
+5. **"For him" 2 and 3 are not G1-3b's:** the Inputs page's "Default window" and Admin → Data's two clear forms (to the
+   next round, beside the holiday → Every Monday question); the lit bell for an access request or an OIL question of his
+   own squadron stays with the undrawn bell lines (row 5). **"For him" 5** (D2592's phone road) stays open, named.
+6. **F4 and F7 are taken whole** — the mark never leaks onto the other squadron's road (G1-2b's), and the roll-call sees
+   marks passed through the helpers. The check's caller table is the roll-call's starting list; `ui/UsersPanel.tsx`
+   l.1000 stays unedited ("carries nothing, because…").
+
+**Size:** the check's **6–7 h**, plus about 1 h for Help's form — **7–8 h**. Report as Revision 3 says; also each F
+fix named with the test that holds it.
