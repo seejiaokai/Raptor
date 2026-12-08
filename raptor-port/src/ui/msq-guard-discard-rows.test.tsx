@@ -467,3 +467,50 @@ describe('G1-5 (g) card 161 — Keep editing at a card naming a row his search h
     expect([($('#accFind') as HTMLInputElement).value, openPid()]).toEqual(['outl', OUTLAW])
   })
 })
+
+/* G1-FIX2 ITEM 15 — ESCAPE ON "+ NEW SQUADRON" (the full check's C-A09 / C-E08, reproduced by the host on the frozen build):
+   every other Admin form — "Add a person", a Users row, a squadron's row, a place's row — closes on Escape, quietly at one box,
+   and asks at two, the card at the form's top right corner (his D3452 card 159 A; D3413 140 A); "+ New squadron" did nothing
+   on Escape. It now does the same, with the same corner mark — THE COORDINATOR'S READING (no ruling names "+ New squadron"'s
+   Escape; D3452 159 A names the squadron's and the place's rows, and "Add a person" asks so), put to him. */
+describe('G1-fix2 item 15 — Escape on "+ New squadron" (the coordinator\'s reading, as its siblings, D3452 159 A)', () => {
+  const unitsNow = () => units().map(u => u.id).sort().join(',')
+  async function newSquadron(two: boolean) {
+    await app('saber')
+    await goAdmin('Squadrons')
+    await press($('#sqNew'), '+ New squadron')
+    await typeIn('#sqNewNum', '249')
+    if (two) await pick('#sqNewAdmin', otherOption('#sqNewAdmin'))
+    await focusIn('#sqNewNum')
+  }
+  it('two boxes (the number and a first admin), Escape: the card from the form\'s corner, "New squadron"; the form as typed', async () => {
+    const before = unitsNow()
+    await newSquadron(true)
+    await escape()
+    cardStands('New squadron', corner('[data-new-sqn]'))
+    expect(($('#sqNewNum') as HTMLInputElement | null)?.value).toBe('249')
+    expect(unitsNow()).toBe(before)
+  })
+  it('Keep editing: the form as typed, the keys in its box; Escape, Discard: the form closed, no squadron made, the keys on "+ New squadron"', async () => {
+    const before = unitsNow()
+    await newSquadron(true)
+    await escape()
+    await press(tid('discard-stay'), 'Keep editing')
+    expect([($('#sqNewNum') as HTMLInputElement | null)?.value, $('[data-new-sqn]')!.contains(document.activeElement)]).toEqual(['249', true])
+    await escape()
+    await press(tid('discard-go'), 'Discard')
+    expect([$('[data-new-sqn]'), unitsNow()]).toEqual([null, before])
+    expect(document.activeElement, 'the keys back on "+ New squadron"').toBe($('#sqNew'))
+  })
+  it('one box (the number alone), Escape: closed quietly, no squadron made', async () => {
+    const before = unitsNow()
+    await newSquadron(false)
+    await escape()
+    expect([card(), $('[data-new-sqn]'), unitsNow()]).toEqual([null, null, before])
+  })
+  it('PIN — its Cancel never asks', async () => {
+    await newSquadron(true)
+    await press($('#sqNewCancel'), 'Cancel')
+    expect([card(), $('[data-new-sqn]')]).toEqual([null, null])
+  })
+})

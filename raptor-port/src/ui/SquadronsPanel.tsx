@@ -123,7 +123,9 @@ function NewSquadron(p: { onClose: () => void; onMade: (id: string) => void }) {
   const faCs = fa ? String((PEOPLE as any)[fa.pid]?.cs ?? '') : null
   const save = () => run(addUnit(num, pickOf(pick), admin || undefined), null, r => { if (r.id) p.onMade(r.id) })
   return (
-    <div className="acc-row od-row od-row-on" data-new-sqn="1">
+    <div className="acc-row od-row od-row-on" data-new-sqn="1" style={AT_CORNER}>
+      {/* (its top right corner, for "Discard what you typed?" at Escape — as its siblings' — G1-fix2 item 15) */}
+      <Corner />
       <div className="acc-main">
         <span className="acc-name">New squadron</span>
         <span className="acc-sub">Not saved yet</span>
@@ -251,15 +253,22 @@ export function SquadronsPanel({ shown = true }: { shown?: boolean } = {}) {
   const close = () => setOpen(null)
   /* ESCAPE CLOSES AN OPENED ROW AS ITS CANCEL DOES ((p), his D2396: "The rows on Admin → Squadrons, which open the same way,
      get the same" — narrowed by D3413 140 A and D3452: over two or more boxes changed it asks first, above), while this page
-     is on his screen. "+ New squadron" is a form of typed words, not a row: it is left. Its closer reads the latest draw */
-  const rowKey = shown && open && open.kind !== 'new' ? `${open.kind}:${open.id}` : null
+     is on his screen. Its closer reads the latest draw.
+     …AND "+ NEW SQUADRON" THE SAME (G1-fix2 item 15 — the full check's C-A09 / C-E08): it was left out as "a form of typed
+     words, not a row", so Escape did nothing on it while every other Admin form — "Add a person" among them — closes on
+     Escape, quietly at one box, asking at two with the card at its top right corner (his D3452 card 159 A, D3413 140 A).
+     THE COORDINATOR'S READING (no ruling names this form's Escape), put to him: it does the same, the same corner mark, the
+     keys back on "+ New squadron" once it closes */
+  const rowKey = shown && open ? (open.kind === 'new' ? (master ? 'new:' : null) : `${open.kind}:${open.id}`) : null
   const rowEl = (k: string) => {
+    if (k === 'new:') return document.querySelector<HTMLElement>('[data-new-sqn]')
     const [kind, id] = [k.slice(0, k.indexOf(':')), k.slice(k.indexOf(':') + 1)]
     return document.querySelector<HTMLElement>(`.acc-row[data-${kind}="${CSS.escape(id)}"]`)
   }
   const escRef = useRef<() => void>(() => {})
   useLayoutEffect(() => { escRef.current = () => { closeAsking(rowKey ? rowEl(rowKey)?.querySelector<HTMLElement>(':scope > [data-ask-corner]') ?? null : null) } })
-  useEscRow(rowKey, rowEl, () => escRef.current())
+  useEscRow(rowKey, rowEl, () => escRef.current(), undefined,
+    k => (k === 'new:' ? document.querySelector<HTMLElement>('#sqNew') : rowEl(k)?.querySelector<HTMLElement>('.acc-tap') ?? null))
   return (
     <>
       <h4 className="adm-sub">Squadrons · {sq.length}</h4>
