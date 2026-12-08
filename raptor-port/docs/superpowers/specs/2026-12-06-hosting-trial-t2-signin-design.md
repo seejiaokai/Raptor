@@ -77,8 +77,14 @@ One module-level record, never React state (StrictMode runs effects twice; the m
   fresh fetch of the file is made first — in this build the player refuses the app's own fetches, as for the
   failed-download Retry (§4; `ui/pageload.tsx`, T3 (a)); whether the player's reload alone brings the file back on an
   iPhone is the walk's to answer. The same page, words and button. *(Added 10 Dec 26 — the round-2 Opus read,
-  finding 1.)* A fault of the app's own while an answer is handled clears any session and goes to `'noanswer'` at
-  once, with one fixed console line *(added 10 Dec 26 — the round-2 security read, finding 2)*.
+  finding 1.)* A press that cannot reload because a save still waits shows the button's own busy look for one round
+  of the claw, about 1.3 s, then the button comes back (D1636) *(added 10 Dec 26 — the round-3 Opus read, finding 2)*.
+- A fault of the app's own, on any way out of `'waiting'` — while an answer or a refusal is handled, when the clock
+  runs out, or in telling the screen of the outcome, even after the session is made — always ends the same way for the
+  current attempt: any session cleared, the state `'noanswer'` (never left at `'in'` or `'refused'`), one fixed console
+  line. Every way out tells the screen first and lets the waiting start-up go last, so start-up never goes on with a
+  session a fault then clears. *(Added 10 Dec 26 — the round-2 security read, finding 2; made true of every way out
+  after Astra's round-3 read, finding 1.)*
 - Every answer, rejection and clock is tagged with the attempt it belongs to. The one guard, first line of each
   handler: **`if (tag !== attempt || state !== 'waiting') return`** — so an answer that lands after either page, after
   the session is made, or for an attempt a Retry has replaced, does nothing at all (contract (d)).
@@ -230,8 +236,10 @@ request form, which this build never shows.
 ## 4. The page to reopen after a Retry of a failed download (D1635)
 
 Two different Retries exist now; keep them apart in code names and in the report: **the failed-download Retry**
-(`pagedownload.ts`, T3 (a)) reloads the app and leaves a note of the page; **the sign-in Retry** (§5.2) only asks
-Microsoft again.
+(`pagedownload.ts`, T3 (a)) reloads the app and leaves a note of the page; **the sign-in Retry** (§5.2) asks
+Microsoft again — except where asking again on the same page cannot help (Microsoft's library did not download, or
+the page stands for a session lost some other way), where it too reloads the page, leaving any note as it is (§1,
+`retryPaSignIn()`; corrected 10 Dec 26 — this line read "only asks Microsoft again").
 
 After the failed-download Retry's reload, this sign-in runs. `takeReopen()` is called **inside the session-making
 step, once per made session**, exactly as the sign-in card does:

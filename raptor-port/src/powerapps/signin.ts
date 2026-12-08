@@ -31,7 +31,7 @@ import { PEOPLE } from '../engine/people'
 import { resetSession, notify } from '../state/store'
 import { SESSION } from '../state/auth'
 import { setPage } from '../state/view'
-import { takeReopen } from '../ui/pagedownload'
+import { RETRY_MIN_MS, takeReopen } from '../ui/pagedownload'
 import { saveWaiting } from '../storage/savewait'
 
 export const PA_ANSWER_MAX_MS = 10_000
@@ -72,6 +72,8 @@ export function paState(): PaState { return state }
 /** Back to nothing asked (tests). */
 export function resetPaSignInForTests(): void {
   if (clock) clearTimeout(clock)
+  if (retryHeld !== null) clearTimeout(retryHeld)
+  retryHeld = null
   clock = null; state = 'idle'; attempt = 0; primed = null; settled = []; ask = askPlayer; libraryFailed = false
   reloadPage = () => { window.location.reload() }
 }
@@ -85,14 +87,39 @@ export function primePaAnswer(): void {
   try { primed = quiet(ask()) } catch { primed = Promise.reject(new Error('ask threw')); quiet(primed) }
 }
 
+/* EVERY WAY OUT OF 'waiting' ENDS HERE — the answer, the refusal, the clock. The screen is told FIRST and the waiting
+   start-up let go LAST: let go first, a fault in the telling came after start-up had gone on with a session, which was
+   then cleared with the state left 'in' (Astra's round-3 read, 10 Dec 26, finding 1). A fault in the telling ends as
+   any fault of the app's own does (faulted, below). Never throws. */
 function leave(next: Exclude<PaState, 'idle' | 'waiting'>): void {
   if (clock) clearTimeout(clock)
   clock = null
   state = next
+  try { notify() } catch { faulted(attempt); return }
+  release()
+}
+/* let go everyone waiting on the outcome (startPaSignIn) — the last step of every way out */
+function release(): void {
   const waiters = settled
   settled = []
   for (const w of waiters) w()
-  notify()
+}
+
+/* A FAULT OF THE APP'S OWN while an answer, a refusal or the clock is handled — the session's making failing part-way,
+   the screen's telling failing — was caught by nothing: the claw stood the whole ten seconds, over a session that might
+   be half made (the round-2 security read, 10 Dec 26, finding 2). For the current attempt it always ends the same way,
+   whatever had been reached: no session (cleared in a try of its own), the state 'noanswer' — the Retry page, whose
+   Retry asks again — the screen told if it can be, and only then start-up let go. One fixed line, naming nothing of
+   the answer or the fault. Never throws. */
+function faulted(tag: number): void {
+  console.warn('TALON: the sign-in could not be finished')
+  if (tag !== attempt) return
+  if (clock) clearTimeout(clock)
+  clock = null
+  try { resetSession(null) } catch { /* the page below still comes */ }
+  state = 'noanswer'
+  try { notify() } catch { /* the first paint reads the state itself */ }
+  release()
 }
 
 /* the clock and the player's refusals both land here */
@@ -140,20 +167,9 @@ async function onAnswer(tag: number, answer: unknown): Promise<void> {
   makeSession(resultFor(slot))
 }
 
-/* a fault of the app's own while an answer is handled — the session's making failing part-way, say — was caught by
-   nothing: the claw stood the whole ten seconds, over a session that might be half made (the round-2 security read,
-   10 Dec 26, finding 2). Any session is cleared, in a try of its own, and the Retry page comes at once; one fixed line,
-   naming nothing of the answer or the fault. Never throws. */
-function answerFaulted(tag: number): void {
-  console.warn('TALON: the sign-in could not be finished')
-  if (tag !== attempt) return
-  try { resetSession(null) } catch { /* the page below still comes */ }
-  try { if (state === 'waiting') noAnswer(tag); else notify() } catch { /* nothing more to do */ }
-}
-
 function attach(p: Promise<unknown>, tag: number): void {
   clock = setTimeout(() => noAnswer(tag), PA_ANSWER_MAX_MS)
-  p.then(a => onAnswer(tag, a).catch(() => answerFaulted(tag)), () => {
+  p.then(a => onAnswer(tag, a).catch(() => faulted(tag)), () => {
     console.warn('TALON: Microsoft did not answer who is signed in')
     noAnswer(tag)
   })
@@ -178,13 +194,33 @@ let reloadPage: () => void = () => { window.location.reload() }
 /** replace the fallback's reload (tests); null puts the browser's back */
 export function setPaReloadSeam(fn: (() => void) | null): void { reloadPage = fn ?? (() => { window.location.reload() }) }
 
-/** The sign-in Retry (the "Microsoft hasn't answered yet" page): asks again, with a fresh clock. */
+/* A PRESS THAT CANNOT RELOAD STILL READS AS TRIED (D1636, the failed-page Retry's rule; the round-3 Opus read, 10 Dec
+   26, finding 2): with a save still waiting the press showed nothing and the button stayed live. The button takes its
+   own busy look — the one it wears while Microsoft is asked — for one round of the claw (pagedownload.ts RETRY_MIN_MS,
+   about 1.3 s), then comes back. Nothing new on screen. */
+let retryHeld: ReturnType<typeof setTimeout> | null = null
+/** The Retry button is busy: Microsoft is being asked, or a press that could not reload is being shown as tried. */
+export function paRetryBusy(): boolean { return state === 'waiting' || retryHeld !== null }
+function holdRetry(): void {
+  if (retryHeld !== null) return
+  retryHeld = setTimeout(() => { retryHeld = null; try { notify() } catch { /* the next paint reads it */ } }, RETRY_MIN_MS)
+  notify()
+}
+
+/** The Retry of the "Microsoft hasn't answered yet" page. What a press does, by where the sign-in stands:
+ *  - no answer came (the clock, a refusal by the player, an empty answer, a fault of the app's own): asks Microsoft
+ *    again, with a fresh clock;
+ *  - Microsoft's library itself did not download, or the page stands for a session lost some other way ('idle', or
+ *    'in' with nobody signed in): reloads the page, which asks from the start — or, while a save still waits, reloads
+ *    nothing and shows the button busy for one round of the claw;
+ *  - a session in use, "not on the list", or an ask already waiting: nothing. */
 export function retryPaSignIn(): void {
   /* the same page also stands for a session lost by a route nobody foresaw (the design §1: "a page with a way forward"):
      there nothing is waiting to be asked again, and the library keeps its first answer for the life of the page, so the
      way forward is a fresh page, which asks Microsoft from the start (T2's code read, 7 Dec 26: Opus F1, Fable F1) */
   /* never over a save still waiting — the app never reloads then (storage/savewait.ts; ui/pageload.tsx, ui/logout.ts
-     the same): the press does nothing until the "Not saved" band's own Retry has landed it (the fix read, 7 Dec 26: F1) */
+     the same): the press reloads nothing until the "Not saved" band's own Retry has landed it (the fix read, 7 Dec 26:
+     F1), and shows as tried meanwhile (holdRetry, above) */
   /* and never under a session in use: the page is drawn only with nobody signed in, and a press that reached here any
      other way must not take the app from a person working in it (Astra's read of T2, 9 Dec 26, finding 3) */
   if (SESSION) return
@@ -195,7 +231,11 @@ export function retryPaSignIn(): void {
      refuse the app's own fetches, so it could never come and the reload would never follow (pageload.tsx, T3 (a)).
      Whether the player's reload alone brings a failed file back on an iPhone is the trial walk's to answer, as it is
      for that Retry. The reopen note is left as it is, so the page it names still opens after the fresh sign-in. */
-  if (state === 'in' || state === 'idle' || (state === 'noanswer' && libraryFailed)) { if (!saveWaiting()) reloadPage(); return }
+  if (state === 'in' || state === 'idle' || (state === 'noanswer' && libraryFailed)) {
+    if (saveWaiting()) holdRetry()
+    else reloadPage()
+    return
+  }
   if (state !== 'noanswer') return
   attempt += 1
   state = 'waiting'

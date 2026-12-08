@@ -16,7 +16,7 @@
    sign-in and access screens do (D1657, D1901). No name or address of the person is shown: none is ever read. */
 import { useVersion } from '../ui/useStore'
 import { SaveBand, useBandUp } from '../ui/SaveStatus'
-import { paState, retryPaSignIn } from './signin'
+import { paRetryBusy, paState, retryPaSignIn } from './signin'
 
 // eslint-disable-next-line react-doctor/only-export-components -- the two pages' words he approved (D3383), read by the gate and by its tests, which hold them to those words
 export const PA_WORDS = {
@@ -43,7 +43,9 @@ export function PaGate() {
   const bandUp = useBandUp()
   const st = paState()
   const refused = st === 'refused'
-  const busy = st === 'waiting'
+  /* busy while Microsoft is asked — and, for one round of the claw, after a press that could not reload because a save
+     still waits, so that press reads as tried (D1636; signin.ts holdRetry): the same look, nothing new */
+  const busy = paRetryBusy()
   const w = refused ? PA_WORDS.refused : PA_WORDS.noanswer
   return (
     <div className={'login' + (bandUp ? ' band-up' : '')} id="login">

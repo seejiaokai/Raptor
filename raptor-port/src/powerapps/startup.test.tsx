@@ -68,6 +68,11 @@ describe('start-up with Microsoft’s library failing to download', () => {
       watchSaves({ status: 'failed' } as any)
       retry.click()
       expect([reloads, lib.loads]).toEqual([0, 1])
+      /* that press reads as tried (D1636; the round-3 Opus read, finding 2): the button busy for one round of the claw,
+         then back */
+      await vi.waitFor(() => { expect([retry.disabled, retry.textContent]).toEqual([true, 'Asking Microsoft…']) })
+      await vi.waitFor(() => { expect([retry.disabled, retry.textContent]).toEqual([false, 'Retry']) }, { timeout: 5_000 })
+      expect([reloads, lib.loads]).toEqual([0, 1])
       watchSaves(real as any)
       retry.click()
       expect(reloads, 'a fresh page').toBe(1)

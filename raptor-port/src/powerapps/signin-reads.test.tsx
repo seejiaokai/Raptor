@@ -16,7 +16,8 @@ import * as auth from '../state/auth'
 import { identityKey, setTrialDigestsSeam } from './identity'
 import { paState, primePaAnswer, resetPaSignInForTests, retryPaSignIn, setAskSeam, setPaReloadSeam, startPaSignIn } from './signin'
 import { watchSaves } from '../storage/savewait'
-import { PaGate } from './PaGate'
+import { PaGate, PA_WORDS } from './PaGate'
+import { RETRY_MIN_MS } from '../ui/pagedownload'
 import { privateFileRefusal, trialDigestsFrom } from './vite-plugin'
 import { installProbeBridge } from '../probe-bridge'
 
@@ -78,6 +79,37 @@ describe('the gate’s fallback page has a working way forward (Opus F1, Fable F
       retryPaSignIn()
       expect(reloads).toBe(1)
     } finally { watchSaves(null) }
+  })
+  /* the round-3 Opus read, 10 Dec 26, finding 2: that press showed nothing at all and the button stayed live. As for the
+     failed-page Retry (D1636), a press that cannot reload still reads as tried: the button's own busy look for one
+     round of the claw, about 1.3 s, then back — no new words, no new look */
+  it('a press while a save waits reads as tried: the button’s busy look for one claw round, then Retry again; no fresh page, no ask', async () => {
+    let reloads = 0
+    setPaReloadSeam(() => { reloads++ })
+    setAskSeam(() => { asks++; return new Promise(() => {}) })
+    watchSaves({ status: 'failed' } as any)
+    vi.useFakeTimers()
+    const h = document.createElement('div'); document.body.appendChild(h)
+    const r = createRoot(h)
+    try {
+      await act(async () => { r.render(<PaGate />) })
+      const b = () => h.querySelector('#paRetry') as HTMLButtonElement
+      expect([b().disabled, b().textContent]).toEqual([false, PA_WORDS.noanswer.btn])
+      await act(async () => { b().click() })
+      expect([b().disabled, b().textContent], 'busy at once').toEqual([true, PA_WORDS.noanswer.busy])
+      await act(async () => { vi.advanceTimersByTime(RETRY_MIN_MS - 50) })
+      expect(b().disabled, 'still busy just short of one round').toBe(true)
+      await act(async () => { vi.advanceTimersByTime(50) })
+      expect([b().disabled, b().textContent], 'back after one round').toEqual([false, PA_WORDS.noanswer.btn])
+      expect([reloads, asks, paState()]).toEqual([0, 0, 'idle'])
+      /* the save lands: the next press gets its fresh page */
+      watchSaves({ status: 'saved' } as any)
+      await act(async () => { b().click() })
+      expect([reloads, asks]).toEqual([1, 0])
+    } finally {
+      await act(async () => { r.unmount() }); h.remove()
+      vi.useRealTimers(); watchSaves(null)
+    }
   })
   /* Astra's read of T2, 9 Dec 26, finding 3 — the fallback page from every state it can stand for, and the three things
      its Retry must never replace */

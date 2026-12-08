@@ -11,7 +11,7 @@ vi.mock('../state/accounts', async orig => {
 })
 vi.mock('../state/store', async orig => {
   const real: any = await orig()
-  return { ...real, resetSession: vi.fn(real.resetSession) }
+  return { ...real, resetSession: vi.fn(real.resetSession), notify: vi.fn(real.notify) }
 })
 
 import * as accounts from '../state/accounts'
@@ -249,18 +249,25 @@ describe('(d) two pages, late and stale answers', () => {
     }
   })
   it('a second answer after the session is made changes nothing (no second resetSession)', async () => {
+    /* a second answer that really arrives (Astra's round-3 read, 10 Dec 26: a promise answers once, so resolving the
+       same one again delivered nothing): the first ask goes unanswered past the clock, the Retry's ask signs him in,
+       and only then does the first ask's answer land — for the other account */
     const calls = player(); primePaAnswer(); void startPaSignIn()
-    calls[0].resolve(answer(T, ADMIN)); await flush()
+    await vi.advanceTimersByTimeAsync(PA_ANSWER_MAX_MS)
+    retryPaSignIn()
+    calls[1].resolve(answer(T, ADMIN)); await flush()
+    expect(auth.SESSION).toMatchObject({ user: 'acad' })
     vi.mocked(store.resetSession).mockClear()
     /* signed in, so Retry does nothing at all — no fresh page, no new ask (Astra's read of T2, 9 Dec 26, finding 3) */
     let reloads = 0
     setPaReloadSeam(() => { reloads++ })
     retryPaSignIn()
     expect(reloads).toBe(0)
-    expect(calls).toHaveLength(1)
+    expect(calls).toHaveLength(2)
     calls[0].resolve(answer(T, MEMBER)); await flush()
     expect(vi.mocked(store.resetSession)).not.toHaveBeenCalled()
     expect(auth.SESSION).toMatchObject({ user: 'acad' })
+    expect(paState()).toBe('in')
   })
   it('startPaSignIn resolves on every outcome and never rejects', async () => {
     for (const run of [
@@ -332,6 +339,51 @@ describe('(d) two pages, late and stale answers', () => {
     } finally {
       process.off('unhandledRejection', onUncaught)
       warn.mockRestore()
+    }
+  })
+  /* Astra's round-3 read, 10 Dec 26, finding 1: the waiting start-up was let go BEFORE the screen was told, so a fault
+     in that telling came after start-up had gone on with a session — which was then cleared with the state left 'in'
+     (Retry reloading, not asking). Every way out now tells the screen first; a fault there ends as "hasn't answered",
+     with no session, and only then is start-up let go. One case a way out: the answer, the refusal, the clock. */
+  describe('a fault in telling the screen, on each way out', () => {
+    const ways: [string, (c: any[]) => Promise<void>][] = [
+      ['a listed account’s answer', async c => { c[0].resolve(answer(T, ADMIN)); await flush() }],
+      ['a refusal', async c => { c[0].resolve(answer(T, OTHER)); await flush() }],
+      ['the clock', async () => { await vi.advanceTimersByTimeAsync(PA_ANSWER_MAX_MS) }],
+    ]
+    for (const [what, run] of ways) {
+      it(`${what}: start-up sees "hasn't answered" and no session; nothing uncaught; Retry asks again`, async () => {
+        const uncaught: unknown[] = []
+        const onUncaught = (e: unknown) => { uncaught.push(e) }
+        process.on('unhandledRejection', onUncaught)
+        process.on('uncaughtException', onUncaught)
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        try {
+          const calls = player(); primePaAnswer()
+          const seen: unknown[] = []
+          void startPaSignIn().then(() => { seen.push(paState(), auth.SESSION) })
+          await flush()
+          vi.mocked(store.notify).mockImplementationOnce(() => { throw new Error('a fault in the repaint') })
+          await run(calls)
+          expect(seen, 'what start-up sees the moment it is let go').toEqual(['noanswer', null])
+          expect(paState()).toBe('noanswer')
+          expect(auth.SESSION).toBeNull()
+          expect(warn.mock.calls).toEqual([['TALON: the sign-in could not be finished']])
+          let reloads = 0
+          setPaReloadSeam(() => { reloads++ })
+          retryPaSignIn()
+          expect([reloads, calls.length, paState()], 'Retry asks Microsoft again; no fresh page').toEqual([0, 2, 'waiting'])
+          vi.useRealTimers()
+          await new Promise(res => setTimeout(res, 30))
+          expect(uncaught).toEqual([])
+        } finally {
+          process.off('unhandledRejection', onUncaught)
+          process.off('uncaughtException', onUncaught)
+          vi.mocked(store.notify).mockReset()
+          vi.mocked(store.notify).mockImplementation((await vi.importActual<any>('../state/store')).notify)
+          warn.mockRestore()
+        }
+      })
     }
   })
 })
