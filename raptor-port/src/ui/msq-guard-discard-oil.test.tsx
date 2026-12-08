@@ -624,3 +624,47 @@ describe('G1-fix2 item 3 — Enter on another award or correction asks as a clic
     expect(award(a14)?.classList.contains('editing')).toBe(true)
   })
 })
+
+/* ITEM 4 — AFTER DISCARD THE HELD CLICK ON AN ICON (Opus F1 — its proof, proof-oil-svg.test.tsx, taken in): a mouse's click
+   on the gear lands on its drawn icon (an <svg>), which has no click() of its own — the press again after Discard threw, the
+   settings never opened. Card 154 part 1: "After Discard the tap does what it would have done". */
+describe('G1-fix2 item 4 — after Discard the held click on an icon does what it would have done (Opus F1)', () => {
+  const settingsOpen = () => /settings/.test(document.querySelector('[data-testid="oil-sheet"] .bidsheet-hd .dt')?.textContent ?? '')
+  it('the editor at two, a click on the gear\'s drawn icon, Discard: the settings open, nothing thrown; the ledger as it was', async () => {
+    const errors: unknown[] = []
+    const onRej = (e: unknown) => { errors.push(e) }
+    process.on('unhandledRejection', onRej)
+    try {
+      await tracker()
+      const before = oilRecord()
+      await editorTwo()
+      const svg = tid('oil-settings')?.querySelector('svg') ?? null
+      expect(svg, 'the premise: the gear draws an icon').not.toBeNull()
+      await click(svg, 'the gear\'s icon')
+      expect(card(), 'the premise: it asks').not.toBeNull()
+      await click(tid('discard-go'), 'Discard')
+      await settle()
+      expect(errors.map(String), 'nothing thrown by the press again').toEqual([])
+      expect(settingsOpen(), 'the settings opened').toBe(true)
+      expect(oilRecord()).toBe(before)
+    } finally { process.off('unhandledRejection', onRej) }
+  })
+  it('the bar at two, a click on the Range button\'s drawn calendar, Discard: the bar folds, the range picker opens', async () => {
+    await tracker()
+    await barTwo()
+    const svg = tid('oil-range-pick')?.querySelector('svg') ?? null
+    expect(svg, 'the premise: the Range button draws an icon').not.toBeNull()
+    await click(svg, 'the calendar icon')
+    expect(card()).not.toBeNull()
+    await click(tid('discard-go'), 'Discard')
+    expect(tid('oil-credit-panel')).toBeNull()
+    expect(document.querySelector('.oil-pickrow'), 'the range picker open').not.toBeNull()
+  })
+  it('PIN — the click on the gear button itself: the settings open after Discard, as before', async () => {
+    await tracker()
+    await editorTwo()
+    await click(tid('oil-settings'), 'the gear')
+    await click(tid('discard-go'), 'Discard')
+    expect(settingsOpen()).toBe(true)
+  })
+})

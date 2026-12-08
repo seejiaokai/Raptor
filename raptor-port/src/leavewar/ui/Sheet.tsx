@@ -24,7 +24,7 @@ import { holdPageScroll } from '../../ui/floatwin'
 import { screenBox } from '../../ui/kbscroll'
 import { topSheet } from '../../ui/sheetfocus'
 import { usePhone } from './phone'
-import { askSheet, blurIn, gridDay, sheetCountAsks, tappedControl } from './sheetask'
+import { askSheet, blurIn, gridDay, pressAgain, sheetCountAsks, tappedControl } from './sheetask'
 
 /* THE PAGE STAYS FULLY SCROLLABLE UNDER A SHEET (owner, 28 Aug 26 — "enable
    me to still scroll up and down when this window is opened … on the desktop
@@ -734,9 +734,9 @@ export function Sheet({
       void askSheet(panel, day).then(go => {
         if (!go) return
         flushSync(() => closeRef.current())
-        if (!day.isConnected) return
-        passing = true
-        try { day.click() } finally { passing = false }
+        /* (the one helper the OIL tracker's click-away shares — G1-fix2 item 4, sheetask.ts pressAgain: a day is pressed
+           itself, as before, and nothing once it has left the page) */
+        pressAgain(day, on => { passing = on })
       })
     }
     grid.addEventListener('click', onClick, true)

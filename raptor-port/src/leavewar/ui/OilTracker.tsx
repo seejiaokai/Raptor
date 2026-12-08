@@ -105,7 +105,7 @@ import { flushSync } from 'react-dom'
 import { LW_ZOOM_MAX, lwMonthFitZoom, roundZoom } from './lwzoom'
 import { Sheet, SheetX } from './Sheet'
 import { changedBoxes, formsOneByOne } from './sheetcount'
-import { standIn, tappedControl } from './sheetask'
+import { pressAgain, standIn, tappedControl } from './sheetask'
 import { askDiscard } from '../../ui/discard'
 import { asGiven, DISCARD_NAMES, sheetHead } from '../../ui/discard-names'
 import { useVersion } from './useStore'
@@ -538,9 +538,8 @@ export function OilTracker({ person, onClose, onGranted }: {
         stand?.gone()
         if (!go) return
         flushSync(shut)
-        if (!t || !t.isConnected) return
-        passing = true
-        try { (t as HTMLElement).click() } finally { passing = false }
+        /* (an icon clicked — the ⚙'s drawn <svg> — is pressed by its control: G1-fix2 item 4, sheetask.ts pressAgain) */
+        pressAgain(t, on => { passing = on })
       })
     }
     document.addEventListener('pointerdown', onDown, true)

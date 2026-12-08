@@ -58,6 +58,24 @@ export function tappedControl(t: EventTarget | null): HTMLElement | null {
   return gridDay(el) ?? el.closest<HTMLElement>('.oil-e, [data-oilpick]') ?? el.closest<HTMLElement>(PRESSABLE)
 }
 
+/* THE HELD CLICK PRESSED AGAIN AFTER DISCARD (card 154 part 1 — "After Discard the tap does what it would have done"; G1-fix2
+   item 4, the second reads' Opus F1, and the tidiness notes of all three: one helper for the OIL tracker's click-away and the
+   grid's listener in Sheet.tsx, which each wrote it apart). What a mouse's click lands on is often a drawn icon inside a
+   button (the OIL tracker's ⚙, its Range calendar) — an <svg>, which has no click() of its own: pressed so, it threw and
+   the press was lost. Pressed again: the element itself where it is one of the page's own (as before), else the control
+   around it, else a click sent to it as the browser sends one — never anything once it has left the page. `hold` is the
+   caller's own "pass this one through" flag, set only while the press runs, so its listener lets it by. */
+export function pressAgain(t: EventTarget | null, hold: (on: boolean) => void): void {
+  const el = t instanceof Element ? t : t instanceof Node ? t.parentElement : null
+  if (!el || !el.isConnected) return
+  const again = el instanceof HTMLElement ? el : el.closest<HTMLElement>('button, [role="button"], a, label')
+  hold(true)
+  try {
+    if (again) again.click()
+    else el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+  } finally { hold(false) }
+}
+
 /* A STAND-IN FOR THE ✕ A FORM DOES NOT HAVE (the second check's F1; his D3436 152 A — "a window with no ✕ shows the question at
    its top right corner, where a ✕ would be"; his D3442 reading 13 — the credit bar "shows the question over its right end"):
    an empty span inside the form, out of the way of every press, as wide as the card (27-ask-card.css: min(300px, the
