@@ -2864,3 +2864,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The line `git -C <bare copy> push …` had been checked only in the agent's own shell (Git Bash), where it worked. The person's Terminal panel opened PowerShell with a different environment, whose git refused a bare repository named with `-C` ("safe.bareRepository is 'explicit'"). Nothing was sent, but the person met a fatal error and had to come back with a screenshot; the form `git --git-dir=<bare copy> …` worked there.
 **Suggested improvement:** Before a line goes to the person, run a harmless read-only twin of it (the same program, the same way of naming the folder, e.g. `git --git-dir=<copy> rev-parse main`) in the very shell they will use — here the PowerShell tool, or the terminal tab itself — and send only a form that passed there.
 **Principle:** A command proven in the agent's shell is not proven in the person's: environments differ in settings that only show at run time, so test the exact shape in the person's own shell first.
+
+### Observation 1271: A "without the fix" proof run by hand, outside the project's own runner, came back falsely clean
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** Talon preparation — proving three new lines on the secrets scan's allowed list are what silences three findings (numbered past 1270, found on another open branch)
+**Skill:** New skill candidate: proving a guard change both ways
+**Type:** open-source
+**Phase/Area:** The negative half of a proof (the check must fail without the change)
+
+**Issue:** To show the allowed-list lines mattered, the scanner was run by hand on each commit with an empty ignore file: no findings — the same as with the list, so the proof showed nothing. Run through the project's own scan script instead (the list file swapped out, then put back and compared byte for byte), each commit was flagged without the lines and clean with them. The hand-built command differed from the project's in a way that changed the result.
+**Suggested improvement:** Prove a guard change both ways through the same runner the project uses (its script, its options), varying only the one input changed; treat "clean both ways" as a failed proof, never as a pass; restore and byte-compare the varied input after.
+**Principle:** A negative test only counts if it can fail: run it through the real path, change one thing, and distrust a result that does not move.
