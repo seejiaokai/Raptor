@@ -1270,3 +1270,59 @@ test.describe('G1-fix2 item 13 on his iPhone (402 × 874, touch): a double tap o
     expect(w.page, `an ordinary tap after the double-tap time presses what is under it: ${was}`).not.toBe('admin')
   })
 })
+
+/* ITEM 14 — THE BROWSER'S OWN TEXT UNDO BEHIND A STANDING CARD (the full check's C-G07(i), on a desktop and a phone; W-E saw
+   the same on the Tracker's Crew box): with a door's card standing over "Add a person", Ctrl+Z emptied Initials behind it,
+   the card still up. His D3349: nothing moves before his answer. While the card stands the keys that edit text in a box
+   behind it do nothing — Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z (Cmd on a Mac). */
+test.describe('G1-fix2 item 14 on a desktop (1536 × 864): the text undo keys do nothing behind a standing card', () => {
+  test.use({ viewport: { width: 1536, height: 864 } })
+  /* (`redo` — something left for the browser's redo to put back: Initials typed over with "QQ", then that undone, so a redo
+     key behind the card would bring "QQ" back) */
+  async function typedThenCard(page: Page, redo = false) {
+    await login(page)
+    await users(page)
+    await page.locator('#accAddOpen').click()
+    await page.waitForSelector('#accAddBlock')
+    await page.locator('#accAddCs').click()
+    await page.keyboard.type('Bandit')
+    await page.locator('#accAddIni').click()
+    await page.keyboard.type('BK')
+    if (redo) {
+      await page.keyboard.press('Control+a')
+      await page.keyboard.type('QQ')
+      await page.keyboard.press('Control+z')
+      expect(await page.locator('#accAddIni').inputValue(), 'the premise: "QQ" undone, left for a redo').toBe('BK')
+    }
+    await openMenuPress149(page)
+  }
+  const boxes = (page: Page) => page.evaluate(() => [(document.querySelector('#accAddCs') as HTMLInputElement).value, (document.querySelector('#accAddIni') as HTMLInputElement).value])
+  for (const k of ['Control+z', 'Control+y', 'Control+Shift+z', 'Meta+z']) {
+    test(`${k} with the card standing: the boxes as typed, the card still up`, async ({ page }) => {
+      await typedThenCard(page, k === 'Control+y' || k === 'Control+Shift+z')
+      await page.keyboard.press(k)
+      await page.keyboard.press(k)
+      await page.waitForTimeout(200)
+      await page.screenshot({ path: `${FIX2}/item14-${k.replace(/[^a-z]/gi, '')}-desktop.png` })
+      expect(await boxes(page), 'nothing moved behind the card').toEqual(['Bandit', 'BK'])
+      await expect(page.locator(CARD)).toHaveCount(1)
+    })
+  }
+  test('Ctrl+Z with the keys in Initials while the card stands: the boxes as typed', async ({ page }) => {
+    await typedThenCard(page)
+    await page.evaluate(() => (document.querySelector('#accAddIni') as HTMLInputElement).focus())
+    await page.keyboard.press('Control+z')
+    await page.waitForTimeout(200)
+    expect(await boxes(page)).toEqual(['Bandit', 'BK'])
+    await expect(page.locator(CARD)).toHaveCount(1)
+  })
+  test('(pin) Keep editing, then Ctrl+Z in Initials: the browser\'s undo works again', async ({ page }) => {
+    await typedThenCard(page)
+    await page.locator('[data-testid="discard-stay"]').click()
+    await expect(page.locator(CARD)).toHaveCount(0)
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('accAddIni')
+    await page.keyboard.press('Control+z')
+    await page.waitForTimeout(200)
+    expect((await boxes(page))[1], 'the undo took the typing back').not.toBe('BK')
+  })
+})
