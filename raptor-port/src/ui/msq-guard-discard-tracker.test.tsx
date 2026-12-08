@@ -401,3 +401,45 @@ describe('G1-fix item 1 — under a DOOR\'s card the Tracker\'s Ctrl+Z and Delet
     expect(C.SYL.length, 'the step undone: the event added is gone').toBe(n - 1)
   })
 })
+
+/* THE FIX ROUND'S ITEM 5 (chat 325 — Astra's first-run claim): the Tracker's Export window — "Charts", "Students & courses"
+   and the syllabi ticked (one control however many ticks it holds, his D3364 Q-B) — was never counted, so a pick closed it
+   with both choices changed and nothing asked (his D3349: two boxes changed are never lost silently; D3364: every window
+   with boxes he fills). Now it counts as the Tracker's other three forms do, across the same bridge. */
+describe('G1-fix item 5 — the Tracker\'s Export window at a door (his D3349, D3364)', () => {
+  async function exportTwo() {
+    await app('hunter'); await goTracker()
+    await act(async () => { await C.openCopy() })
+    await settle()
+    expect($('#copyModal'), 'the premise: Export is up').not.toBeNull()
+    await press($('#copyCharts'), 'Charts')
+    await press($('#copyStudents'), 'Students & courses')
+    expect([C.copyOpts.charts, C.copyOpts.students], 'the premise: both changed').toEqual([false, true])
+  }
+  it('"Charts" and "Students & courses" both changed, 149 picked: the card names "Export"; still 142, both as ticked', async () => {
+    await exportTwo()
+    await topPickByKeys('u149')
+    expect(cardSub()).toBe('Export')
+    expect(UNIT).toBe('u142')
+    expect([C.copyOpen, C.copyOpts.charts, C.copyOpts.students]).toEqual([true, false, true])
+  })
+  it('Keep editing: Export still up, as ticked; Discard: 149 entered, Export closed', async () => {
+    await exportTwo()
+    await topPickByKeys('u149')
+    await press(tid('discard-stay'), 'Keep editing')
+    expect([UNIT, C.copyOpen, C.copyOpts.students]).toEqual(['u142', true, true])
+    await topPickByKeys('u149')
+    await press(tid('discard-go'), 'Discard')
+    await settle()
+    expect([UNIT, C.copyOpen]).toEqual(['u149', false])
+  })
+  it('(pin) one box changed (Students & courses alone): the pick goes on quietly, Export closed', async () => {
+    await app('hunter'); await goTracker()
+    await act(async () => { await C.openCopy() })
+    await settle()
+    await press($('#copyStudents'), 'Students & courses')
+    await topPickByKeys('u149')
+    expect(card()).toBeNull()
+    expect([UNIT, C.copyOpen]).toEqual(['u149', false])
+  })
+})

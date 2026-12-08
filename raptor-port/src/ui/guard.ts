@@ -651,7 +651,7 @@ setGuardCloseOpen(guardCloseOpen)
    bring the form into view, never to decide whether to ask); a Leave War sheet, its own panel; a Tracker form, the window
    that reported this count — its row's `sel` matches five windows, and the first of them on the page may not be the form
    that asks (Show All, open under "Edit details") */
-const TRK_FORM_EL: Readonly<Record<string, string>> = { infoId: '#infoModal', editId: '#editModal', flexWinOpen: '#trkFlexWin' }
+const TRK_FORM_EL: Readonly<Record<string, string>> = { infoId: '#infoModal', editId: '#editModal', flexWinOpen: '#trkFlexWin', copyOpen: '#copyModal' }
 function formEl(f: FormAtRisk): HTMLElement | null {
   if (typeof document === 'undefined' || !f.row.sel) return null
   if (f.row.id === 'lwsheet') { const k = warSheetKeyOf(f.count); if (k instanceof HTMLElement) return k }

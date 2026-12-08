@@ -589,11 +589,19 @@ export function OrdModal() {
 function CopyModalInner() {
   const ids = core.orderedSylIds();          /* copyPick keys by syllabus id (§9) */
   const picked = ids.filter(id => core.copyPick[id]).length;
+  /* A FORM OF THREE BOXES (the fix round's item 5, chat 325 — Astra's first-run claim; his D3349, D3364: every window with
+     boxes he fills; one control one box however many ticks it holds, Q-B): "Charts", "Students & courses" and the syllabi
+     ticked, each against how the window opened, reported like the Tracker's other three forms (formcount.js), so a door —
+     a pick, the view switch, the bell, Logout — asks "Discard what you typed?" first at two; one closes quietly */
+  const ticks = ids.filter(id => core.copyPick[id]).join('|');
+  const now = [core.copyOpts.charts, core.copyOpts.students, ticks];
+  const [opened] = useState(now);
+  useTrkFormCount('copyOpen', now, opened);
   return (
     <>
       {/* role="presentation": the shade, not a control — a tap on it closes the window, as Escape does */}
       <div className="overlay" id="copyOverlay" style={{ zIndex: 90, display: 'block' }} role="presentation" onClick={core.closeCopy}></div>
-      <div className="modal" id="copyModal" style={{ zIndex: 91, width: 'min(460px, 92vw)', display: 'block' }}>
+      <div className="modal" id="copyModal" aria-label="Export" style={{ zIndex: 91, width: 'min(460px, 92vw)', display: 'block' }}>
         <div style={{ fontWeight: 600, marginBottom: 10 }}>Export</div>
         <div className="mini" style={{ marginBottom: 10 }}>
           A copy of the Tracker's data as a file. Tick both for a full backup you can bring back with Import; charts only to hand a syllabus over. Nothing here is changed.
