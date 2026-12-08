@@ -261,8 +261,25 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      in the event and one in the add row ask nothing). A preset's own name,
      short form and kind save as they are left or tapped: never counted (Q-G). Its record, an event already on the day:
      the one its Save writes in the change stream — the war's own record, `lw.war/<id>`, which holds every event of the
-     war (state/store.ts lwDecompose, saveEvent); none for a new event or the presets alone. */
-  const evBoxes: unknown[] = [text, pressed, otherKind, gridTyped ? grid : '', scope, mode, range]
+     war (state/store.ts lwDecompose, saveEvent); none for a new event or the presets alone.
+     EACH CONTROL BY WHAT IT SHOWS (the fix round's item 4, chat 325 — Astra's finding 5; his D3364 Q-B, one control one box,
+     counted if changed from how it opened): never the window's own working values (`pressed`, `otherKind`), which an
+     already-lit preset pressed again changed twice while the preset shown and the event saved stayed the same —
+     - the Name: what he typed, but a preset's own name is the preset's (rule B, above: "it was never a name of this event's
+       own"), so typing one lights its preset and counts once, and pressing another preset, which empties it, counts once;
+     - the preset row: the preset it lights, once he has pressed one or the Name lights one; else as it opened;
+     - the Kind row: only while it is shown, under "Other…", and only once it differs from the kind the app last put there —
+       as it opened, or carried in from the preset lit when "Other…" was pressed (D3364's row, told on his page and not
+       contradicted: a box the app fills itself is not counted — here applied to the kind carried in, the builder's
+       choice, named in the fix round's report; `kindAt`, below). */
+  const [openPick] = useState(pick)
+  const [kindAt, setKindAt] = useState(otherKind)
+  const evBoxes: unknown[] = [
+    named >= 0 ? '' : text,
+    pressed !== null || named >= 0 ? pick : openPick,
+    pick === 'other' && otherKind !== kindAt,
+    gridTyped ? grid : '', scope, mode, range,
+  ]
   const [evOpened] = useState(() => evBoxes)
   const [addBoxes, setAddBoxes] = useState(0)
   const count = {
@@ -328,7 +345,10 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      can be given another kind there; choosing Note for a preset's name hands it back to its preset (rule B). */
   const pressOther = () => {
     setProblem('')
-    setOtherKind(pick === 'other' ? otherKind : preset ? preset.kind : null)
+    const carried = pick === 'other' ? otherKind : preset ? preset.kind : null
+    setOtherKind(carried)
+    /* (the kind the app puts in the Kind row — his own choice, made under "Other…" already, is never reset as the app's) */
+    if (pick !== 'other') setKindAt(carried)
     setPressed('other')
   }
   /* Choose a kind in the Kind row; the one already lit, pressed again, goes back to Note. */

@@ -116,7 +116,11 @@ describe('G1-1 — the event window (event-sheet) and its presets (event-types-s
     press('event-quick-0')
     expect(counts()).toEqual([1])
     press('event-other')
-    expect(counts()).toEqual([2])       // the pick ("Other…") and the kind it carries in, the preset's
+    /* (RE-POINTED at the fix round's item 4, chat 325 — his D3364 Q-B, one control one box; Astra's finding 5: the kind
+       "Other…" carries in from the preset is the app's, not a second box — it read [2] before; a kind chosen is a box) */
+    expect(counts()).toEqual([1])       // the pick ("Other…"); the kind it carries in is the app's
+    press('event-tag-work')
+    expect(counts()).toEqual([2])
   })
   it('On grid: the app\'s suggestion is not counted; typed, it is (survey row 8: counted only once typed)', () => {
     render(<EventSheet line={0} date="2026-01-05" onClose={() => {}} />)
@@ -170,6 +174,64 @@ describe('G1-1 — the event window (event-sheet) and its presets (event-types-s
     press('evtype-kind-0-work')
     expect(counts()).toEqual([0])
     type('evtype-add-name', 'Stand-down')
+    expect(counts()).toEqual([1])
+  })
+})
+
+/* ---- the fix round's item 4 (chat 325 — Astra's finding 5): the preset row and the Kind row counted by what they show --------
+   His D3364 (Q-B): one control one box, counted while its value differs from how the form opened. The window kept two of
+   its own working values — the preset he pressed, and the kind under "Other…" — and counted each as a box: an already-lit
+   preset pressed again changed both while the preset shown and the event saved stayed the same (two boxes: a door asked).
+   Now the preset row counts by the preset it lights, and the Kind row only while it is shown under "Other…", against the
+   kind the app last put in it (as it opened, or carried in from a preset at "Other…" — D3364's row, told on his page and
+   not contradicted: a box the app fills itself is not counted; applied here to the kind carried in, the builder's choice,
+   named in the fix round's report). */
+describe('G1-fix item 4 — the preset row and the Kind row, one control one box (his D3364 Q-B)', () => {
+  it('a preset saved, the event opened again, its lit preset pressed again: nothing changed — 0', () => {
+    let saved = false
+    const first = render(<EventSheet line={0} date="2026-01-05" onClose={() => { saved = true }} />)
+    press('event-quick-0')
+    press('event-apply')
+    expect(saved, 'the premise: saved').toBe(true)
+    first.unmount()
+    render(<EventSheet line={0} date="2026-01-05" onClose={() => {}} />)
+    expect(screen.getByTestId('event-quick-0').getAttribute('aria-pressed'), 'the premise: lit as it opens').toBe('true')
+    expect(counts()).toEqual([0])
+    press('event-quick-0')
+    expect(counts()).toEqual([0])
+  })
+  it('the seed\'s PH opened, another preset pressed then PH again: one box, then none', () => {
+    render(<EventSheet line={0} date="2026-01-01" onClose={() => {}} />)
+    expect((screen.getByTestId('event-text') as HTMLInputElement).value, 'the premise: the seed\'s PH').toBe('PH')
+    expect(screen.getByTestId('event-quick-0').getAttribute('aria-pressed'), 'the premise: PH lit').toBe('true')
+    expect(counts()).toEqual([0])
+    press('event-quick-1')
+    expect(counts(), 'another preset lit: the preset row, one box').toEqual([1])
+    press('event-quick-0')
+    expect(counts(), 'back to the preset it opened on').toEqual([0])
+  })
+  it('"Other…" pressed with a preset lit: the kind it carries in is the app\'s, not a box; a kind chosen then is', () => {
+    render(<EventSheet line={0} date="2026-01-05" onClose={() => {}} />)
+    press('event-quick-0')
+    press('event-other')
+    /* (re-points the G1-1 test above, "a preset picked is a box; 'Other…' and a kind are boxes", which counted the carried
+       kind — 2 — as typed work: his D3364 Q-B, one control one box) */
+    expect(counts(), 'the preset row alone').toEqual([1])
+    const k = screen.getByTestId('event-kindrow').querySelector<HTMLElement>('[aria-pressed="false"]')!
+    fireEvent.click(k)
+    expect(counts(), 'a kind chosen: a second box').toEqual([2])
+  })
+  it('"Other…" with nothing lit, then a kind: two boxes', () => {
+    render(<EventSheet line={0} date="2026-01-05" onClose={() => {}} />)
+    press('event-other')
+    expect(counts()).toEqual([1])
+    press('event-tag-off')
+    expect(counts()).toEqual([2])
+  })
+  it('a preset\'s own name typed into a new event: one act, one box (the Name; the preset it lights follows it)', () => {
+    render(<EventSheet line={0} date="2026-01-05" onClose={() => {}} />)
+    type('event-text', 'PH')
+    expect(screen.getByTestId('event-quick-0').getAttribute('aria-pressed'), 'the premise: PH lit by its name').toBe('true')
     expect(counts()).toEqual([1])
   })
 })
