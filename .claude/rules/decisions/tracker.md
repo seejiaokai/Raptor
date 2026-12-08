@@ -38,7 +38,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 ## Look
 - The flight symbol is the tapered wing, so the label reads clearly: sloping leading edges, a curved lower wing, the nose and tail as they were, a clear blue backing behind the label; the blocky wide wing stays rejected [D566].
 - Ball and ring size, palette, his fonts, charts and details, and how a ball is marked and tapped stay unless he changes them [D566].
-- The private pictures behind the symbol stay outside the repository; no student name, mark or date is copied from them [D566].
+- The private pictures behind the symbol are kept locally and stay private, never published and never put in the repository; no student name, mark or date from them is put into the repository [D566].
 
 ## Moving
 - On a phone the chart and the Info half are scrolled by the phone itself, its frame rate, glide, bounce and touch-to-stop meeting the glide's rulings below [D992, D985, D986, D987].
