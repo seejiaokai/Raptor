@@ -35,7 +35,9 @@ import { closeBellList } from './topstate'
    behaviour unchanged) */
 /* …and the bell's list (G1-2b — card 154's 04a: the card under the line, the list open under it; a portal into the list, so a
    press on the card is a press inside it and the list's own press-outside closer leaves it) */
-const MENU_HOSTS = '.sqm-wrap, #drawer .drawer-panel, .bell-list'
+/* …and the ☰ menu's squadron list (G1-2b — card 154's 01: the nearest host is taken, so a row of that list hangs its card
+   inside `.drawer-sqn`, whose own focus-leaving closer then never closes the list as the card takes the keys) */
+const MENU_HOSTS = '.sqm-wrap, #drawer .drawer-sqn, #drawer .drawer-panel, .bell-list'
 const TYPED = 'input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), [contenteditable]:not([contenteditable="false"])'
 
 /* WHAT STAYS PINNED AT THE TOP while the page scrolls (the top bar, Admin's own strip of jumps on a phone): found by what

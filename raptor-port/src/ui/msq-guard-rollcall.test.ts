@@ -917,11 +917,16 @@ const DOOR_CALLERS: { file: string; fn: DoorFn; line: string; why: string }[] = 
   { file: 'state/store.ts', fn: 'enterSquadron', line: "if (pageUnit('own', iso) !== ownWas) { enterSquadron(UNIT, false, true); markEntryTried() }", why: 'enterRoleView — the switch moving his own pages (rows 3–5)' },
   { file: 'state/store.ts', fn: 'switchRoleInForce', line: "if (!switchRoleInForce(toMember ? 'main' : 'admin')) return false", why: 'switchRoleBody — the view switch\'s body, behind switchRoleView and the raw switch (rows 3–5)' },
   { file: 'ui/Shell.tsx', fn: 'switchRoleView', line: "onClick={() => { void switchRoleView({ from: 'bar' }) }}>{mineCs ? `${mineCs} · ` : ''}{roleWord}</button>", why: 'the role badge (row 3) — the same caller; its words read from roleWord since step BL3 ("View only" where he only views, D2628 C7, D2655 D10)' },
-  { file: 'ui/Drawer.tsx', fn: 'switchRoleView', line: "onClick={() => { setDrawer(false); notify(); void switchRoleView({ from: 'drawer' }) }}>{admin ? 'Switch to the member view' : 'Back to the admin view'}</button></div>}", why: 'the ☰ menu\'s switch (row 4)' },
+  /* (re-pointed at G1-2b — his D3349, card 154's 02: the door is pressed before the menu closes, so "Discard what you typed?"
+     hangs from the line inside the open menu; the Fable check F7) */
+  { file: 'ui/Drawer.tsx', fn: 'switchRoleView', line: "onClick={() => { void switchRoleView({ from: 'drawer' }); const s = discardStanding(); if (s && s.at?.closest('#drawer')) { void s.done.then(() => { if (!discardStanding()) { setDrawer(false); notify() } }); notify(); return } setDrawer(false); notify() }}>{admin ? 'Switch to the member view' : 'Back to the admin view'}</button></div>}", why: 'the ☰ menu\'s switch (row 4)' },
   { file: 'ui/InputWindow.tsx', fn: 'switchRoleView', line: 'onClick={() => { void switchRoleView(CHIP_SWITCH) }}>{chipAt.text}</button>', why: 'the Input window\'s own chip (row 5)' },
   { file: 'ui/SquadronMenu.tsx', fn: 'pickSquadron', line: "void pickSquadron(u, { from: 'bar' })", why: 'the bar\'s Schedules list (row 1) — the door first, the keys back after (KR-3, the brief\'s F2); since G1-2a the list stays open under "Discard what you typed?" until it is answered' },
   /* (its answer kept since KR's FULL check, FX4: a pick refused late closes the menu — the same door, the same call) */
   { file: 'ui/Drawer.tsx', fn: 'pickSquadron', line: "const r = pickSquadron(u, { from: 'drawer' })", why: 'the ☰ menu\'s list (row 2)' },
+  /* (G1-2b — his D3349, card 154's 01; the Fable check F6: the door is pressed before the list is tidied, so a pick refused for
+     "Not saved" — which closes the menu first, as before, D2627 A16 — is its own call of the same door) */
+  { file: 'ui/Drawer.tsx', fn: 'pickSquadron', line: "if (pickRefused(u)) { setOpen(null); setDrawer(false); notify(); void pickSquadron(u, { from: 'drawer' }); return }", why: 'the ☰ menu\'s list (row 2), refused for "Not saved": the menu closed first' },
   { file: 'ui/UsersPanel.tsx', fn: 'pickSquadron', line: 'const r = pickSquadron(home)', why: '"Edit on 142 →" (D2652 N5, S2 step U3) — a pick, through its own door' },
   /* (the four enterForLine lines re-pointed at G1-2b — his D3349, card 154's 04a and 04b: each bell door asks "Discard what
      you typed?" first, so each caller hands on its tap's carried answer and what the tap loses — the Fable check F1, F4) */

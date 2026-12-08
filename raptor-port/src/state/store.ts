@@ -53,7 +53,7 @@ import { endUndoSession } from '../undo/timeline'
 import { setRole as lwSetRole } from '../leavewar/state/store'
 import { endTrackerSession, trackerSwitchNeeds, trackerSwitchAskAtDoor, trackerStayStanding, trackerEndArrange } from '../tracker/role.js'
 import { refuse, closeOpen, checkEntry, rawOnPurpose, passOf, askDiscardAt, type GuardOpts, type PagePass } from './guard'
-import { saveGoing, waitForSave, dropDoorWait, closeThenEnter } from './doorwait'
+import { saveGoing, waitForSave, dropDoorWait, closeThenEnter, discardFirst } from './doorwait'
 import { rebindStorageUnit, storageHeld } from '../tracker/storage.js'
 import { isHydrated, hydratePlan, hydrateRolesFor, persistWb } from './persist'
 import { deferEffect, CmdRefused, setPermissionResolver, commitProjection, onPipelineBegin, deriveActor, definePermission, anyone, activeEnvelope, isCommitting } from '../command'
@@ -979,6 +979,11 @@ function switchFrom(opts: GuardOpts): void | Promise<void> {
   const toMember = isAdmin()
   if (refuse(switchDoor(toMember), '', opts)) return
   if (saveGoing()) return waitForSave().then(r => { if (r === 'go') return switchFrom(opts) })
+  /* 3a — "Discard what you typed?" first (G1-2b — his D3349; card 154's 02 and 03: the ☰ menu's switch line and the name
+     badge), the Input window at one change among the forms (his D3413 141 A); Discard → the whole order again, carrying the
+     answer (step 5), as the pick's door has it (state/pick.ts) */
+  const discard = discardFirst(opts)
+  if (discard) return discard.then(o => { if (o) return switchFrom(o) })
   const ask = trackerSwitchAskAtDoor(toMember ? 'the member view' : 'the admin view', !toMember)
   if (!ask) return closeThenSwitch(toMember, opts)
   return ask.then(go => { if (go) return afterSwitchAsk(toMember, opts) })
@@ -987,13 +992,15 @@ function afterSwitchAsk(toMember: boolean, opts: GuardOpts): void | Promise<void
   if (!maySwitchViewHere() || isAdmin() !== toMember) return
   if (refuse(switchDoor(toMember), '', opts)) return
   if (saveGoing()) return waitForSave().then(r => { if (r === 'go') return afterSwitchAsk(toMember, opts) })
+  /* (3a again, for a form at risk the answer it carries does not name — one opened while the Tracker asked) */
+  const discard = discardFirst(opts)
+  if (discard) return discard.then(o => { if (o) return afterSwitchAsk(toMember, o) })
   return closeThenSwitch(toMember, opts)
 }
-/* steps 6 to 8: `opts.skip` (the chip's own window) travels with the one press the whole way. No press of the switch asks
-   "Discard what you typed?" yet — the name badge, the ☰ menu's switch line and the Input window's chip are not drawn for
-   him (the G1-2 brief's Revision 2 point 2): each reaches the closing with the mark of a press not drawn yet */
+/* steps 6 to 8: `opts` (the chip's own window left out, the answer the press carries) travels with the one press the whole
+   way into the closing — every press of the switch asks first since G1-2b, so none carries a mark */
 function closeThenSwitch(toMember: boolean, opts: GuardOpts): void | Promise<void> {
-  return closeThenEnter({ ...opts, asks: opts.asks ?? 'undrawn' }, () => !maySwitchViewHere() || isAdmin() !== toMember || refuse(switchDoor(toMember), '', opts), enterRoleView)
+  return closeThenEnter(opts, () => !maySwitchViewHere() || isAdmin() !== toMember || refuse(switchDoor(toMember), '', opts), enterRoleView)
 }
 
 /* ---- PER-WEEK SESSION STASH (the other half of the .wk selector) ----

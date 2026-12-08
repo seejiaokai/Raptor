@@ -58,8 +58,12 @@ async function drawerPick(u: string) {
   if (!DRAWER) await doing(() => setDrawer(true))
   await press($('#drawerSqnBtn'), 'the ☰ menu\'s squadron button')
   await press($(`#drawerSqnList .sqm-row[data-unit="${u}"]`), `the ☰ menu's row of ${u}`)
+  /* (re-pointed at G1-2b — his D3349, card 154's 01: the ☰ menu's row now asks "Discard what you typed?" first where a form
+     the pick loses holds enough; these tests are of what the pick does once it goes through, so the press answers Discard
+     where the card stands — the question itself is ui/msq-guard-discard-switch.test.tsx's) */
+  if (tid('discard-card')) await press(tid('discard-go'), 'Discard')
 }
-const LISTS = { 'the bar\'s list': topPick, 'the ☰ menu\'s list': drawerPick } as const
+const LISTS ={ 'the bar\'s list': topPick, 'the ☰ menu\'s list': drawerPick } as const
 type ListName = keyof typeof LISTS
 
 /* ---- what a refusal leaves (note, nothingHeld and answeringSaver moved whole to test-support/msq-guard-testkit.ts at step K5:

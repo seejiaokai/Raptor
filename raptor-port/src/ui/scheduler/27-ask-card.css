@@ -42,3 +42,6 @@
 /* …and the bell's list (G1-2b — card 154's 04a; the G1-2b brief's Fable check F5): the list is 500 (02-shell.css .bell-list), so a card drawn
    inside it under a line stands above it and above its lines */
 .bell-list > .askcard{z-index:501}
+/* …and the ☰ menu's squadron list (G1-2b — card 154's 01; the Fable check F6): inside the menu's own layer (440), above the
+   menu's head and its page names */
+.drawer-sqn > .askcard{z-index:441}

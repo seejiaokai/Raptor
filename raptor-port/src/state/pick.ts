@@ -13,7 +13,7 @@
    through state/store.ts switchRoleView, never here.
    NOTHING OPEN REFUSES IT (his D2825, step KR-3): what is open closes at the pick and anything half typed is dropped, with
    no note; "Not saved" still refuses it (D2594). A FORM WITH TWO OR MORE BOXES CHANGED IS ASKED ABOUT FIRST (his D3349 —
-   step G1-2a): "Discard what you typed?" at the top bar's list (step 3a below). Three presses reach this door: the top bar's list, the ☰ menu's list and
+   steps G1-2a, G1-2b): "Discard what you typed?" at every press (step 3a below). Three presses reach this door: the top bar's list, the ☰ menu's list and
    Admin → Users' "Edit on 142 →" (ui/UsersPanel.tsx editOnPress). */
 import { UNIT } from '../engine/unitview'
 import { enterSquadron, notify } from './store'
@@ -91,15 +91,14 @@ export function trackerAtDoor(u: string): Promise<boolean> | null {
       Retry note, the squadron unchanged, what closed staying closed; a press meanwhile drops it, nothing said;
    8. the entry (enterPicked).
    With no save going and no question to ask the pick is synchronous, as today: UNIT has changed when this returns. */
-/* G1-2a — WHICH PRESSES OF THE PICK ASK "DISCARD WHAT YOU TYPED?" (step 3a, doorwait.ts discardFirst): the top bar's list
-   alone, the one press whose card he has seen drawn (G1-0's drawing — the G1-2 brief's Revision 2 point 2). The ☰ menu's
-   list and Admin → Users' "Edit on 142 →" carry the mark of a press not drawn yet ('undrawn'): they close a form quietly,
-   as before, until their cards are drawn and built; each is then added by giving its press no mark. */
-const pickPress = (opts: GuardOpts): GuardOpts => (opts.from === 'bar' || opts.asks ? opts : { ...opts, asks: 'undrawn' })
+/* EVERY PRESS OF THE PICK ASKS "DISCARD WHAT YOU TYPED?" (step 3a, doorwait.ts discardFirst — his D3349): the top bar's list
+   (G1-2a, G1-0's drawing), the ☰ menu's list and Admin → Users' "Edit on 142 →" (G1-2b — drawn and shown to him on card 154,
+   01 and 06). "Edit on 142 →" asks only for another form open on the page: the short row it sits in holds one choice at most,
+   so it never asks by itself (the placements' fact 1) */
 export function pickSquadron(u: string, opts: GuardOpts = {}): void | Promise<void> {
   /* a press of a door drops a press still waiting for a save (the plan's reading, named for him) */
   dropDoorWait()
-  return pickFrom(u, pickPress(opts))
+  return pickFrom(u, opts)
 }
 function pickFrom(u: string, opts: GuardOpts): void | Promise<void> {
   if (u === UNIT) return

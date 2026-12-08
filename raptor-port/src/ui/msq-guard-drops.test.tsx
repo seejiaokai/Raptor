@@ -112,6 +112,8 @@ async function topPickDiscard(u: string) {
    These tests are of what the door does once the press goes through, so the press answers Discard where the card stands; the
    question itself is ui/msq-guard-discard-bell.test.tsx's. Where nothing is at risk, or the press is refused, no card comes */
 async function discardIfAsked() { if (tid('discard-card')) await press(tid('discard-go'), 'Discard') }
+/* (…and since part (b) the ☰ menu's row, its switch line and the name badge — card 154's 01, 02, 03 — the same way) */
+async function andDiscard(f: () => Promise<void>) { await f(); await discardIfAsked() }
 async function tapLineD(n: Notice) { await tapLine(n); await discardIfAsked() }
 async function pressD(el: Element | null, what: string) { await press(el, what); await discardIfAsked() }
 const DOORS: Record<string, Door> = {
@@ -125,21 +127,21 @@ const DOORS: Record<string, Door> = {
   'the pick, by the ☰ menu\'s list': {
     prep: async () => { await app('hunter') },
     win: hunterWindow,
-    press: () => drawerPick('u149'),
+    press: () => andDiscard(() => drawerPick('u149')),
     through: () => { expect(UNIT, '149 in view').toBe('u149') },
     ending: GUARD_ENDINGS.pick('149'),
   },
   'the switch to the member view, by the name badge': {
     prep: async () => { await app('hunter'); await doing(() => setPage('viewsched')) },
     win: hunterWindow,
-    press: () => badge(),
+    press: () => andDiscard(() => badge()),
     through: () => { expect(isAdmin(), 'the member view').toBe(false) },
     ending: GUARD_ENDINGS.toMember,
   },
   'the switch to the member view, by the ☰ menu': {
     prep: async () => { await app('hunter'); await doing(() => setPage('viewsched')) },
     win: hunterWindow,
-    press: () => drawerRole(),
+    press: () => andDiscard(() => drawerRole()),
     through: () => { expect(isAdmin(), 'the member view').toBe(false) },
     ending: GUARD_ENDINGS.toMember,
   },
@@ -147,7 +149,7 @@ const DOORS: Record<string, Door> = {
     /* (his own input, filed first: in the member view the window he may type in is his own) */
     prep: async () => { await app('hunter'); const mine = await fileFor(PID.hunter, 'LL', '2026-07-28'); await badge(); expect(isAdmin(), 'the premise: the member view').toBe(false); return mine },
     win: async mine => { await windowWithWords(mine) },
-    press: () => badge(),
+    press: () => andDiscard(() => badge()),
     through: () => { expect(isAdmin(), 'back to the admin view').toBe(true) },
     ending: GUARD_ENDINGS.toAdmin,
   },
@@ -889,7 +891,7 @@ describe('D8 — row 13\'s landing and its Redo (D2825)', () => {
    chat A297 (KR-3) and each seen failing on the code before it. */
 const DOOR9: Record<string, { press: () => Promise<void>; asks: string; went: () => boolean }> = {
   'the pick of 149 (the bar\'s list)': { press: () => topPickDiscard('u149'), asks: 'Save them before switching to 149?', went: () => UNIT === 'u149' },
-  'the switch to the member view (the name badge)': { press: () => badge(), asks: 'Save them before switching to the member view?', went: () => !isAdmin() },
+  'the switch to the member view (the name badge)': { press: () => andDiscard(() => badge()), asks: 'Save them before switching to the member view?', went: () => !isAdmin() },
 }
 describe('D9 — the order at the pick and the switch: the Tracker\'s question before anything closes; at the switch, a box saved into its own squadron first (D2825, D2838, the KR plan §5)', () => {
   for (const [name, d] of Object.entries(DOOR9)) {

@@ -146,8 +146,11 @@ export function Drawer() {
             with the window in sight (D2627 A16) */}
         {/* …and on a squadron he only views there is no switch line, either way (D2655 D10; the step-0 read's F12 —
             perms.ts maySwitchViewHere): he picks his own squadron first */}
+        {/* G1-2b (his D3349; card 154, picture 02; the Fable check F7): the door is pressed before the menu closes, so
+            "Discard what you typed?" hangs from this line inside the open menu — closed once he answers, either way (after
+            Discard the switch's own notes and the Tracker's question need it gone, D2627 A16); with no card it closes at once */}
         {maySwitchViewHere() && <div className="drawer-row"><button className="abtn" id="drawerRole"
-          onClick={() => { setDrawer(false); notify(); void switchRoleView({ from: 'drawer' }) }}>{admin ? 'Switch to the member view' : 'Back to the admin view'}</button></div>}
+          onClick={() => { void switchRoleView({ from: 'drawer' }); const s = discardStanding(); if (s && s.at?.closest('#drawer')) { void s.done.then(() => { if (!discardStanding()) { setDrawer(false); notify() } }); notify(); return } setDrawer(false); notify() }}>{admin ? 'Switch to the member view' : 'Back to the admin view'}</button></div>}
         {/* G1-3 (his D3413 138 A; round two's drawing 02, the phone): Logout's "Discard what you typed?" hangs from this
             button inside the menu, so the menu is no longer closed before Logout runs — logOut closes it once the card is
             answered, either way, and at once where nothing is asked (the G1-3 brief's F1, F2) */}
@@ -205,11 +208,29 @@ function DrawerSquadron() {
      the drawing p3-p); any other pick leaves the menu open (D2384), the keys coming back to the list's button — AFTER the
      door, never before it: the door's closing leaves a box still being typed in first, while this squadron is in view, so
      it saves here or drops a value it refuses silently (his D2838; the KR plan §5 step 6a) */
+  /* "DISCARD WHAT YOU TYPED?" HANGS FROM THE ROW PRESSED, THE LIST AND THE MENU OPEN UNDER IT (G1-2b — his D3349; card 154,
+     picture 01; the G1-2b brief's Fable check F6): so the door is pressed before the list is tidied. Where its card stands in
+     this list nothing is closed and the keys stay on the card until he answers; then the list closes, and the ☰ menu too after
+     Keep editing (ruled D3442, card 154's reading 2) or where the Tracker's question follows (never under the panel); after
+     Discard the menu stays open (D2384), the keys back on the list's button. A newer card (a second row pressed by the keys)
+     keeps the list for itself. A pick refused for "Not saved" closes the menu first, as before */
   const pick = (u: string) => {
-    setOpen(null)
-    const closesMenu = pickRefused(u) || pickWillAsk(u)
-    if (closesMenu) { setDrawer(false); notify() }
+    if (pickRefused(u)) { setOpen(null); setDrawer(false); notify(); void pickSquadron(u, { from: 'drawer' }); return }
+    const willAsk = pickWillAsk(u)
     const r = pickSquadron(u, { from: 'drawer' })
+    const s = discardStanding()
+    if (s && s.at && wrap.current?.contains(s.at)) {
+      void s.done.then(go => {
+        if (discardStanding()) return
+        setOpen(null)
+        if (!go || pickWillAsk(u)) { setDrawer(false); notify() }
+        else btn.current?.focus()
+      })
+      return
+    }
+    setOpen(null)
+    const closesMenu = willAsk
+    if (closesMenu) { setDrawer(false); notify() }
     if (!closesMenu) btn.current?.focus()
     /* …AND A PICK REFUSED LATE CLOSES IT TOO (KR's FULL check, 6 Dec 26 — the fresh Opus's F1): `closesMenu` is read before
        the door, but since his D2825 a pick can be refused after it — the save its own closing started (a box left as the

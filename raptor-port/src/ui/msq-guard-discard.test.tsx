@@ -340,21 +340,25 @@ describe('G1-2a — the choke point and the roads with no card yet (F4, F19, R2-
     await addPersonTwo()
     expect(() => closeOpen([], { asks: 'G1-4' } as any)).not.toThrow()
   })
-  it('the ☰ menu\'s row asks nothing yet (undrawn — Revision 2 point 2): the pick goes through as today', async () => {
+  /* (re-pointed at G1-2b — his D3349, drawn and shown to him on card 154, 01 and 06: the ☰ menu's row and "Edit on 142 →" now
+     ask; their whole set is ui/msq-guard-discard-switch.test.tsx's) */
+  it('the ☰ menu\'s row asks now (card 154, 01): the card, still 142; Discard — 149', async () => {
     await app('hunter')
     await addPersonTwo()
     await doing(() => setDrawer(true))
     await press($('#drawerSqnBtn'), 'the ☰ menu\'s squadron button')
     await press($('#drawerSqnList .sqm-row[data-unit="u149"]'), 'the ☰ menu\'s row of 149')
-    expect(card()).toBeNull()
+    expect(card()).not.toBeNull()
+    expect(UNIT).toBe('u142')
+    await press(tid('discard-go'), 'Discard')
     expect(UNIT).toBe('u149')
   })
-  it('"Edit on 142 →" and a door called with no press named ask nothing yet: the pick carries the mark', async () => {
+  it('a door called with no press named asks too ("Edit on 142 →" is one — card 154, 06): no road of the pick carries a mark', async () => {
     await app('hunter')
     await addPersonTwo()
-    await act(async () => { await pickSquadron('u149') })
+    await act(async () => { void pickSquadron('u149') })
     await settle()
-    expect(card()).toBeNull()
-    expect(UNIT).toBe('u149')
+    expect(card()).not.toBeNull()
+    expect(UNIT).toBe('u142')
   })
 })
