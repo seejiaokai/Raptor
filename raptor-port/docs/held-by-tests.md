@@ -29,9 +29,20 @@ Playwright's and Vitest's own settings when CI is set); and a weakened assertion
 an assertion named here either supplies proved cover in the same change or puts the line back on its page
 (`bug-check-checklist.md`). It errs the other way, loud, never silent, on an ordinary object's own method called
 `skip`, `fail`, `todo` or `fixme`, a skip in a function never called, and a helper whose name a local shadows:
-rewrite it in a shape the check reads, or cite another test. The sound guard, filed as a follow-up in the backlog
-item [RULES-PAGES-TIGHTEN], is to ask the test runners which named titles actually ran and passed in GitHub's run,
-never the source text.
+rewrite it in a shape the check reads, or cite another test. The sound guard asks the test runners instead: since
+8 Dec 26 (pull request 918) GitHub's run fails a row whose test did not run and pass there
+(`scripts/held-by-runners.mjs`).
+
+**A ruling held under D3380 (his D3380, D3393).** A new ruling that only settles how one built thing behaves leaves
+its page once a test holds it whole: its line comes here, whole, as an entry whose section carries, on a line of its
+own, the mark `Held under D3380: D<n>` (several rulings: `D<n>, D<m>`). The document check then takes that ruling as
+stated with no page line — but only while every test the entry cites carries the ruling's number and the words "ask
+him before changing", in its title or in a comment inside it or just above it; a test elsewhere naming the number does
+not count, and a mark in any other shape, or with no test under it, fails loud. What the check cannot judge is the
+readers': that the mark names a live ruling; that it is not one that always stays on the pages (his tastes and
+standing preferences, how we work, who may do what, what is saved, OIL, the published record); that the tests cover
+every claim; and that each was seen failing with the app broken on purpose. That each ran and passed in GitHub's run
+is the runner guard's.
 
 **The shape of an entry** — the check reads only the table rows: the second cell is the test file (from
 `raptor-port/`), the third the test's title exactly as its source writes it, each in a code span; a row naming a
