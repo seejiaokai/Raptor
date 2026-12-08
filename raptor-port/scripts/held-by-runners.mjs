@@ -22,7 +22,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseRegister } from './held-by-tests.mjs'
+import { parseRegister, unescapeSource, impossibleEscape } from './held-by-tests.mjs'
 
 export const CANARY = 'held-by-runners canary — switched off on purpose; the runner guard must read it as skipped'
 export const CANARY_FILES = { unit: 'src/testing/held-by-runners-canary.test.ts', geometry: 'e2e/held-by-runners-canary.spec.ts' }
@@ -31,15 +31,9 @@ const MIN_FIXED = 12
 /* ---------- titles: from the register's source form to what a runner reports ---------- */
 
 /* Undo the escapes a JavaScript string or template literal may hold. The register quotes a title as its source writes
-   it (`squadron\'s`); the runner reports the string's value (`squadron's`). */
-export function unescapeSource(s) {
-  return s.replace(/\\(u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|[\s\S])/g, (_, e) => {
-    if (e[0] === 'u' && e[1] === '{') return String.fromCodePoint(parseInt(e.slice(2, -1), 16))
-    if (e[0] === 'u' && e.length === 5) return String.fromCharCode(parseInt(e.slice(1), 16))
-    if (e[0] === 'x' && e.length === 3) return String.fromCharCode(parseInt(e.slice(1), 16))
-    return { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f', v: '\v', 0: '\0' }[e] ?? e
-  })
-}
+   it (`squadron\'s`); the runner reports the string's value (`squadron's`). One decoder, shared with the mark's check
+   (held-by-tests.mjs carries — Part B fixes round 2, Astra 2): it lives there, and is re-exported here. */
+export { unescapeSource }
 
 /* A row's title as a matcher. A plain title must equal the reported one. A template title (`${page}` — a test made in a
    loop) becomes a pattern, each `${…}` matching any text, and it needs MIN_FIXED fixed characters or more, or it would
@@ -49,6 +43,7 @@ export function titleMatcher(source) {
   if (/%[sdifjoO#%]/.test(source) || /(^|[^\\])\$[A-Za-z_]/.test(source.replace(/\$\{/g, ''))) {
     return { error: 'a test.each title (%s or $name) — the guard cannot tell its cases apart; cite a test with a written-out title' }
   }
+  if (impossibleEscape(source)) return { error: 'a title with a \\u{…} escape past U+10FFFF, which no string can hold — cite the test\'s title as it is written' }
   const parts = [], holes = []
   let i = 0, fixed = ''
   while (i < source.length) {

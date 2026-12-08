@@ -316,6 +316,29 @@ scenario('…an HTML comment is not a look-only home (Astra 1)', true, c => { wi
 scenario('the page repair the refusal names clears it: the rule stated on the page, "Look only" off its row (Astra 2)', false, c => withPage(c, { topic: ['- Rule five holds on every screen of the other area [D5].', '- The small arrows are drawn 44 wide on this window [D7].'] }, { full: withD7, ids: 'D7, D6, D5' }))
 scenario('"Look only" that does not open the home cell is no mark: the ruling is owed a page line as before', true, c => withLook(c, { full: topOf(OTHER_FULL0, fullRow('D7', 'g', 'filed as [CHARLIE]; Look only: [CHARLIE]')) }), { mustSay: 'D7 is a live ruling of .claude/rules/decisions/other.md, a page, and no statement states it' })
 scenario('a look-only choice that changes a ruling the page states is still cited on that line (the change marks stand)', true, c => withLook(c, { full: topOf(narrowD5(OTHER_FULL0).replace('BY D2: only on Mondays', 'BY D7: only on Mondays'), fullRow('D7', 'g', 'Look only: [CHARLIE]')) }), { mustSay: 'states D5 but does not cite D7' })
+/* A RULING HELD UNDER D3380 (his D3380, D3393 — the plan 2026-12-07-held-by-runners-plan.md §2, Part B, 8 Dec 26): a new
+   ruling that only settles how one built thing behaves leaves its page once a test holds it whole; its register entry
+   carries "Held under D3380: D<n>", and every test the entry cites must itself carry D<n> and "ask him before changing"
+   in its title or a comment inside it or just above it — the old finder (any test anywhere naming it) does not count.
+   Written red first (chat 318). */
+const ASKW = 'his ruling — ask him before changing'
+const withHeld = (c, { mark = 'Held under D3380: D7', test = `// D7 — ${ASKW}\nit('the arrows keep their place', () => {})\n`, stated = false, elsewhere = false } = {}) => {
+  withPage(c, stated ? { topic: ['- Rule five holds on every screen of the other area [D5].', '- The arrows keep their place on this window [D7].'] } : {}, { full: withD7, ids: 'D7, D6, D5' })
+  c.write('raptor-port/docs/held-by-tests.md', ['# Built rules held by tests', '', '## The other page', '', '#### Line: The arrows keep their place… [D7]', '', '> - The arrows keep their place on this window [D7].', '', ...(mark ? [mark, ''] : []), '| Claim | Test file | Title |', '|---|---|---|', '| 1 The arrows keep their place | `src/held.test.ts` | `the arrows keep their place` |', ''].join('\n'))
+  c.write('raptor-port/src/held.test.ts', test)
+  /* a test elsewhere that names D7 with the words: the old finder would take it — the mark must not */
+  if (elsewhere) c.write('raptor-port/src/other.test.ts', `it('D7 — ${ASKW}', () => {})\n`)
+}
+scenario('a ruling held under D3380, its cited test carrying its number and the words: no page line owed (D3380, D3393)', false, c => withHeld(c))
+scenario('…its cited test lacking the number fails, by name — another test naming it does not count', true, c => withHeld(c, { test: `// ${ASKW}\nit('the arrows keep their place', () => {})\n`, elsewhere: true }), { mustSay: 'D7 is marked "Held under D3380"' })
+scenario('…its cited test lacking "ask him before changing" fails, by name', true, c => withHeld(c, { test: "// D7\nit('the arrows keep their place', () => {})\n" }), { mustSay: 'the words "ask him before changing"' })
+scenario('…the number and the words only in a comment far from the test fail', true, c => withHeld(c, { test: `// D7 — ${ASKW}\n\nconst far = 1\n\nit('the arrows keep their place', () => {})\n` }), { mustSay: 'D7 is marked "Held under D3380"' })
+scenario('…marked, held, and still stated on its page as well: passes', false, c => withHeld(c, { stated: true }))
+scenario('…the same entry with no mark: the ruling is unstated, as before', true, c => withHeld(c, { mark: null }), { mustSay: 'D7 is a live ruling of .claude/rules/decisions/other.md, a page, and no statement states it' })
+scenario('…a malformed mark fails loud, by line', true, c => withHeld(c, { mark: 'Held under D3380 D7' }), { mustSay: 'Held under D3380: D' })
+/* fixes round 2, Astra 3: a mark in a list's, a heading's or a quote's shape fails loud too — even with the ruling still
+   stated on its page, so the page line cannot hide the bad mark */
+for (const bad of ['1. Held under D3380: D7', '### Held under D3380: D7', '> Held under D3380: D7']) scenario(`…a mark written "${bad}" fails loud, the ruling still stated on its page (Astra 3)`, true, c => withHeld(c, { mark: bad, stated: true }), { mustSay: 'a mark not in its one shape' })
 scenario('the map of a converted area naming a ruling its full-text file does not hold', true, c => withPage(c, {}, { ids: 'D7, D6, D5' }), { mustSay: 'does not match the files' })
 scenario('the map of a converted area missing a ruling of its full-text file', true, c => withPage(c, {}, { ids: 'D6' }), { mustSay: 'does not match the files' })
 scenario('the general area converted — loaded in every chat, it needs no Settled or From other areas section', false, c => c.write(AREA, GENERAL_PAGE))
@@ -383,6 +406,10 @@ mover('the recorder takes a look-only choice its item names, and prints the edit
 mover('the recorder\'s missing-item refusal gives the complete page repair (Astra 2)', false, { prep: c => { withLook(c, { item: 'GONE', cite: false }); c.commit('a look-only choice of an item not in the backlog') }, args: ['--rulings'], check: (c, r) => /no test names D7 — name it in the test that holds it, or state the rule on .* and take "Look only" off its row/.test(r.stdout + r.stderr) ? '' : 'the repair was not complete' })
 mover('the recorder refuses a home that is only a comment (Astra 1)', false, { prep: c => { withLook(c, { cite: false }); intoCharlie(c, '<!-- D7 -->'); c.commit('a look-only choice named only in a comment') }, args: ['--rulings'], check: (c, r) => /D7: its row says "Look only: \[CHARLIE\]", but that item never names D7/.test(r.stdout + r.stderr) ? '' : 'the edit owed was not printed' })
 mover('…and with the item naming it, the recorder has nothing owed', true, { prep: c => { withLook(c); c.commit('a look-only choice its item names') }, args: ['--rulings'], check: (c, r) => /STATE ON THE PAGES/.test(r.stdout) ? 'an edit was still owed' : '' })
+/* a ruling held under D3380 (his D3380, D3393): the recorder reads the mark as the gate does */
+mover('the recorder takes a ruling held under D3380 with no page line: nothing owed', true, { prep: c => { withHeld(c); c.commit('a ruling held under D3380') }, args: ['--rulings'], check: (c, r) => /STATE ON THE PAGES/.test(r.stdout) ? 'an edit was still owed' : '' })
+mover('…and names a malformed mark, as the gate does (fixes round 1)', false, { prep: c => { withHeld(c, { mark: 'Held under D3380 D7' }); c.commit('a malformed mark') }, args: ['--rulings'], check: (c, r) => /line 9 — a mark not in its one shape/.test(r.stdout + r.stderr) ? '' : 'the malformed mark was not named' })
+mover('…and prints the edit owed when its cited test lacks the number', false, { prep: c => { withHeld(c, { test: `// ${ASKW}\nit('the arrows keep their place', () => {})\n` }); c.commit('a held ruling whose test lacks its number') }, args: ['--rulings'], check: (c, r) => /D7 is marked "Held under D3380"/.test(r.stdout + r.stderr) ? '' : 'the edit owed was not printed' })
 { /* read directly from pageDebts — the gate's and the recorder's one reading */
   const RLk = await import(pathToFileURL(join(HERE, 'docsize-rulings.mjs')).href)
   const row = (d, home = 'x') => `| ${d} | 4 Dec 26 | w | **Rule ${d}.** | ${home} |`
@@ -407,6 +434,17 @@ mover('…and with the item naming it, the recorder has nothing owed', true, { p
     ['the backlog\'s items: each to the next heading, code blocks skipped', [[...items.keys()].join('+'), /D2/.test(items.get('ARROWS')), /D2/.test(items.get('OTHER'))].join(','), 'ARROWS+OTHER,true,false'],
   ]
   for (const [name, got, want] of cases) { const ok = got === want; if (!ok) failed++; console.log(`${ok ? 'PASS' : 'MISS'}  look-only: ${name} — expected [${want}], got [${got}]`) }
+  /* a ruling held under D3380 (his D3380, D3393): pageDebts's sixth argument, the register's marks, d -> { at, problems } */
+  const held = (marks, named = []) => say(RLk.pageDebts([{ f: 'trk.md', text: page.replace('- The first rule is stated here in words [D1].', '- Nothing is stated here in words at all.').replace('- Nothing settled here at all [D1].', '- Nothing settled here at all.'), homes: new Set(['trk.md']), area: 'trk.md' }],
+    new Map([['D1', { line: row('D1'), area: 'trk.md' }]]), new Map(), id => named.includes(id), undefined, marks === undefined ? undefined : id => marks[id]))
+  const heldCases = [
+    ['no reader of marks: unstated as today', held(undefined), 'unstated:D1'],
+    ['marked, every cited test carrying it: nothing owed, no page line', held({ D1: { at: 'reg line 9', problems: [] } }), ''],
+    ['marked, a cited test lacking it: owed, by name', held({ D1: { at: 'reg line 9', problems: ['x'] } }), 'held:D1'],
+    ['…and a test elsewhere naming it does not rescue it (the old finder does not count)', held({ D1: { at: 'reg line 9', problems: ['x'] } }, ['D1']), 'held:D1'],
+    ['another ruling marked: this one still unstated', held({ D9: { at: 'reg line 9', problems: [] } }), 'unstated:D1'],
+  ]
+  for (const [name, got, want] of heldCases) { const ok = got === want; if (!ok) failed++; console.log(`${ok ? 'PASS' : 'MISS'}  held under D3380: ${name} — expected [${want}], got [${got}]`) }
 }
 
 /* ---- Astra's review, 23 Sep 26: one scenario per finding, and the gaps it named ---- */

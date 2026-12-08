@@ -9,7 +9,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'nod
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { tmpdir } from 'node:os'
-import { parseRegister, findTitle, explainTitle, checkRegister } from './held-by-tests.mjs'
+import { parseRegister, findTitle, explainTitle, checkRegister, heldMarks, carries, heldUnder } from './held-by-tests.mjs'
+import { titleMatcher } from './held-by-runners.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -487,4 +488,306 @@ test('a register that does not exist is one failure', () => {
 
 test('the real register in the repository passes', () => {
   assert.deepEqual(checkRegister({ registerPath: join(ROOT, 'docs/held-by-tests.md'), root: ROOT }), [])
+})
+
+/* ---------- the mark "Held under D3380: D…" (his D3380, D3393 — Part B of the plan
+   docs/superpowers/plans/2026-12-07-held-by-runners-plan.md §2) ----------
+   A register entry moved under the new rule carries the mark; each test it cites must itself carry every ruling the
+   mark names AND the words "ask him before changing", in its title or a comment inside it or just above it. Written
+   red first, 8 Dec 26 (chat 318). */
+
+const ENTRY = (mark, rows) => ['# Register', '', '## A page', '', '#### Line: a rule… [D512]', '', '> - a rule [D512].', '', ...(mark === null ? [] : [mark, '']), '| Claim | Test file | Title |', '|---|---|---|', ...rows, ''].join('\n')
+
+test('the mark: read from its entry, with the entry\'s rows', () => {
+  const m = heldMarks(ENTRY('Held under D3380: D512, D513', ['| a | `src/x.test.ts` | `counts` |']))
+  assert.deepEqual(m.errors, [])
+  assert.equal(m.entries.length, 1)
+  assert.deepEqual(m.entries[0].ids, ['D512', 'D513'])
+  assert.equal(m.entries[0].line, 9)
+  assert.deepEqual(m.entries[0].rows.map(r => r.title), ['counts'])
+})
+
+test('an entry with no mark is no marked entry; the register\'s head speaking of the mark mid-sentence is not one', () => {
+  const head = '# Register\n\nAn entry may carry the mark `Held under D3380: D####` on a line of its own.\n'
+  assert.deepEqual(heldMarks(head + ENTRY(null, ['| a | `src/x.test.ts` | `counts` |']).replace('# Register\n', '')), { entries: [], errors: [] })
+})
+
+test('a malformed mark is a loud error, never passed over', () => {
+  for (const bad of ['Held under D3380: 512', 'Held under D3380 D512', 'held under D3380: D512', '**Held under D3380:** D512', '- Held under D3380: D512',
+    'Held under D3393: D512', 'Held under D3380: D512 and D513', 'Held under D3380: D512.', 'Held under D3380:', '`Held under D3380: D512`']) {
+    const m = heldMarks(ENTRY(bad, ['| a | `src/x.test.ts` | `counts` |']))
+    assert.equal(m.entries.length, 0, bad)
+    assert.equal(m.errors.length, 1, bad)
+    assert.equal(m.errors[0].line, 9, bad)
+    assert.match(m.errors[0].error, /Held under D3380: D/, bad)
+  }
+})
+
+test('a mark before any entry\'s heading, two marks in one entry, or an entry citing no test, is an error', () => {
+  assert.equal(heldMarks('Held under D3380: D512\n\n#### Line: x\n').errors.length, 1)
+  const two = heldMarks(ENTRY('Held under D3380: D512\nHeld under D3380: D513', ['| a | `src/x.test.ts` | `counts` |']))
+  assert.equal(two.errors.length, 1)
+  assert.match(two.errors[0].error, /two marks/)
+  const none = heldMarks(ENTRY('Held under D3380: D512', []))
+  assert.equal(none.errors.length, 1)
+  assert.match(none.errors[0].error, /cites no test/)
+})
+
+test('a mark inside a code fence is an example, not a mark', () => {
+  assert.deepEqual(heldMarks('# R\n\n```\nHeld under D3380: D512\n```\n'), { entries: [], errors: [] })
+})
+
+const ASK = 'his ruling — ask him before changing'
+test('carries: the number and the words in the title', () => {
+  assert.deepEqual(carries(`it('D512 counts the hours — ${ASK}', () => {})`, `D512 counts the hours — ${ASK}`, ['D512']), [])
+})
+
+test('carries: the number and the words in a comment inside the test', () => {
+  const src = `it('counts the hours', () => {\n  // D512, ${ASK}\n  expect(1).toBe(1)\n})\n`
+  assert.deepEqual(carries(src, 'counts the hours', ['D512']), [])
+})
+
+test('carries: in a comment just above the test, a block comment over several lines too', () => {
+  assert.deepEqual(carries(`// D512 — ${ASK}\nit('counts the hours', () => {})\n`, 'counts the hours', ['D512']), [])
+  assert.deepEqual(carries(`/* D512: his ruling — ask him\n * before changing */\nit('counts the hours', () => {})\n`, 'counts the hours', ['D512']), [])
+  assert.deepEqual(carries(`// D512\n// ${ASK}\ntest('counts the hours', () => {})\n`, 'counts the hours', ['D512']), [])
+})
+
+test('carries: the number missing — named', () => {
+  assert.deepEqual(carries(`it('counts the hours — ${ASK}', () => {})`, `counts the hours — ${ASK}`, ['D512']), ['D512'])
+  /* D5120 and D512.5 are not D512 */
+  assert.deepEqual(carries(`it('D5120 D512.5 — ${ASK}', () => {})`, `D5120 D512.5 — ${ASK}`, ['D512']), ['D512'])
+})
+
+test('carries: the words missing — named', () => {
+  assert.deepEqual(carries("it('D512 counts the hours', () => {})", 'D512 counts the hours', ['D512']), ['the words "ask him before changing"'])
+})
+
+test('carries: every ruling the mark names must be carried', () => {
+  assert.deepEqual(carries(`it('D512 — ${ASK}', () => {})`, `D512 — ${ASK}`, ['D512', 'D513']), ['D513'])
+})
+
+test('carries: words only in a comment far from the test count for nothing', () => {
+  const blank = `// D512 — ${ASK}\n\nit('counts the hours', () => {})\n`
+  assert.deepEqual(carries(blank, 'counts the hours', ['D512']), ['D512', 'the words "ask him before changing"'])
+  const top = `// D512 — ${ASK}\nconst x = 1\nit('counts the hours', () => {})\n`
+  assert.deepEqual(carries(top, 'counts the hours', ['D512']), ['D512', 'the words "ask him before changing"'])
+  /* above the describe, not the test */
+  const desc = `// D512 — ${ASK}\ndescribe('hours', () => {\n  it('counts the hours', () => {})\n})\n`
+  assert.deepEqual(carries(desc, 'counts the hours', ['D512']), ['D512', 'the words "ask him before changing"'])
+  /* inside the NEXT test */
+  const next = `it('counts the hours', () => {})\nit('other', () => {\n  // D512 — ${ASK}\n})\n`
+  assert.deepEqual(carries(next, 'counts the hours', ['D512']), ['D512', 'the words "ask him before changing"'])
+})
+
+test('carries: a string in the test\'s body is no comment — it counts for nothing', () => {
+  const src = `it('counts the hours', () => {\n  expect(1, 'D512 — ${ASK}').toBe(1)\n})\n`
+  assert.deepEqual(carries(src, 'counts the hours', ['D512']), ['D512', 'the words "ask him before changing"'])
+})
+
+test('carries: a title no test has is null', () => {
+  assert.equal(carries("it('other', () => {})", 'counts the hours', ['D512']), null)
+})
+
+/* the rule (fixes round 1, C1; round 2, Astra 1): the register cites a title, so EVERY running copy of it is cited and
+   each must carry the mark — a skipped, inverted or conditional copy carries nothing and is not counted */
+test('carries: of two running tests of one title, one carrying is NOT enough — each must (fixes round 2, Astra 1)', () => {
+  const src = `it('counts', () => {})\n// D512 — ${ASK}\nit('counts', () => {})\n`
+  assert.deepEqual(carries(src, 'counts', ['D512']), ['D512', 'the words "ask him before changing"'])
+  const two = `describe('a', () => {\n  // D512 — ${ASK}\n  it('counts', () => {})\n})\ndescribe('b', () => {\n  it('counts', () => {})\n})\n`
+  assert.deepEqual(carries(two, 'counts', ['D512']), ['D512', 'the words "ask him before changing"'])
+})
+
+test('carries: two running copies that both carry it pass (fixes round 2, Astra 1)', () => {
+  const src = `// D512 — ${ASK}\nit('counts', () => {})\n// D512 — ${ASK}\nit('counts', () => {})\n`
+  assert.deepEqual(carries(src, 'counts', ['D512']), [])
+})
+
+/* Astra's read of the fixes (8 Dec 26, chat 322): a copy whose title is spelled with an escape is the same running test
+   — the runner sees "counts" both times — so it is cited too and must carry the mark; either spelling may be the cited one */
+test('carries: a running copy spelled with an escape is the same title and must carry it too (Astra, fix read)', () => {
+  const src = `// D512 — ${ASK}\nit('counts', () => {})\nit('\\x63ounts', () => {})\n`
+  assert.deepEqual(carries(src, 'counts', ['D512']), ['D512', 'the words "ask him before changing"'])
+  assert.deepEqual(carries(src, '\\x63ounts', ['D512']), ['D512', 'the words "ask him before changing"'])
+  const both = `// D512 — ${ASK}\nit('counts', () => {})\n// D512 — ${ASK}\nit('\\x63ounts', () => {})\n`
+  assert.deepEqual(carries(both, 'counts', ['D512']), [])
+  /* a template with a hole is never decoded into a match: its value is not known without running it */
+  assert.deepEqual(carries(`// D512 — ${ASK}\nit('counts ', () => {})\nit(\`counts \${x}\`, () => {})\n`, 'counts ', ['D512']), [])
+})
+
+/* Astra's read of that fix (8 Dec 26, chat 322): one identity for a title everywhere the check compares them */
+test('carries: "${" written as text — in quotes, or escaped in a template — is no hole; such duplicates are the same title (Astra, fix read 2, 1)', () => {
+  const quoted = `// D512 — ${ASK}\nit('counts \${x}', () => {})\nit('\\x63ounts \${x}', () => {})\n`
+  assert.deepEqual(carries(quoted, 'counts ${x}', ['D512']), ['D512', 'the words "ask him before changing"'])
+  const tpl = `// D512 — ${ASK}\nit(\`counts \\\${x}\`, () => {})\nit(\`\\x63ounts \\\${x}\`, () => {})\n`
+  assert.deepEqual(carries(tpl, 'counts \\${x}', ['D512']), ['D512', 'the words "ask him before changing"'])
+})
+
+test('carries: a line continuation written CR LF does not hide a duplicate (Astra, fix read 2, 2)', () => {
+  const src = `// D512 — ${ASK}\nit('counts', () => {});\nit('co\\\r\nunts', () => {});\n`
+  assert.deepEqual(carries(src, 'counts', ['D512']), ['D512', 'the words "ask him before changing"'])
+})
+
+test('carries: a template\'s own line break, CR or CR LF, is a line feed — never the escape \\r (Astra, fix read 2, 3)', () => {
+  const differ = `// D512 — ${ASK}\nit('a\\rb', () => {});\nit(\`a\rb\`, () => {});\n`
+  assert.deepEqual(carries(differ, 'a\\rb', ['D512']), [])
+  for (const br of ['\r', '\r\n']) {
+    const same = `// D512 — ${ASK}\nit('a\\nb', () => {});\nit(\`a${br}b\`, () => {});\n`
+    assert.deepEqual(carries(same, 'a\\nb', ['D512']), ['D512', 'the words "ask him before changing"'])
+  }
+})
+
+test('a cited title with a real ${…} is a loop\'s title: a plain test whose text happens to read "${n}" never stands for it (fresh Opus, fix read 3)', () => {
+  const src = `for (const n of [1, 2]) it.skip(\`the long loop title \${n}\`, () => {})\n// D512 — ${ASK}\nit(\`the long loop title \\\${n}\`, () => {})\n`
+  assert.equal(findTitle(src, 'the long loop title ${n}'), 'skipped')
+  assert.deepEqual(carries(src, 'the long loop title ${n}', ['D512']), ['D512', 'the words "ask him before changing"'])
+  const gone = `// D512 — ${ASK}\nit('\\x74he long loop title \${n}', () => {})\n`
+  assert.equal(findTitle(gone, 'the long loop title ${n}'), 'missing')
+  assert.equal(carries(gone, 'the long loop title ${n}', ['D512']), null)
+})
+
+test('a cited title spelled exactly like a test is that test: another test with the same text by another spelling never lends it its state (Astra, fix read 3, 1)', () => {
+  const cr = "it.skip(`a\rb`, () => {});\n" + `// D512 — ${ASK}\n` + "it('a\\rb', () => {});\n"
+  assert.equal(findTitle(cr, 'a\rb'), 'skipped')
+  assert.deepEqual(carries(cr, 'a\rb', ['D512']), ['D512', 'the words "ask him before changing"'])
+  const loop = "const n = 1\nit.skip(`counts the hours ${n}`, () => {})\n" + `// D512 — ${ASK}\n` + "it('\\x63ounts the hours ${n}', () => {})\n"
+  assert.equal(findTitle(loop, 'counts the hours ${n}'), 'skipped')
+})
+
+test('a cited title with an impossible escape matches only its own spelling, never a test whose text reads the same (Astra, fix read 3, 2)', () => {
+  const src = `// D512 — ${ASK}\nit('\\\\u{110000}', () => {});\n`
+  assert.equal(findTitle(src, '\\u{110000}'), 'missing')
+  assert.equal(carries(src, '\\u{110000}', ['D512']), null)
+  assert.ok(titleMatcher('\\u{110000}').error)
+})
+
+test('a spelling that names tests running under different titles is refused, never held (fresh Opus, fix read 4, 1)', () => {
+  const loop = "for (const n of [1, 2]) it.skip(`counts the hours ${n}`, () => {})\nit.skip('counts the hours ${n}', () => {})\n"
+  const marked = `// D512 — ${ASK}\nit(\`counts the hours \\\${n}\`, () => {})\n`
+  assert.equal(findTitle(loop + marked, 'counts the hours ${n}'), 'conditional')
+  const runs = "for (const n of [1, 2]) it.skip(`counts the hours ${n}`, () => {})\n" + `// D512 — ${ASK}\nit('counts the hours \${n}', () => {})\n`
+  assert.equal(findTitle(runs, 'counts the hours ${n}'), 'conditional')
+  assert.match(explainTitle(runs, 'counts the hours ${n}').forms.join(' '), /different/)
+  /* a loop alone is one test, however many cases it makes */
+  assert.equal(findTitle("for (const n of [1, 2]) it(`counts the hours ${n}`, () => {})\n", 'counts the hours ${n}'), 'held')
+})
+
+test('an impossible escape is seen however many digits it is written with (fresh Opus, fix read 4, 2)', () => {
+  const long = '\\u{' + '0'.repeat(40) + '110000}'
+  const src = `// D512 — ${ASK}\nit('\\${long}', () => {});\n`
+  assert.equal(findTitle(src, long), 'missing')
+  assert.equal(carries(src, long, ['D512']), null)
+  assert.ok(titleMatcher(long).error)
+})
+
+test('carries: a register title with an impossible escape is no crash — no test has it (fresh Opus, fix read 2, F4)', () => {
+  assert.equal(carries("it('x', () => {})\n", '\\u{110000}', ['D512']), null)
+})
+
+test('findTitle: a test is found by its title however it is spelled, either way round (Astra, fix read 2, 4)', () => {
+  assert.equal(findTitle("it('\\x63ounts', () => {})", 'counts'), 'held')
+  assert.equal(findTitle("it('counts', () => {})", '\\x63ounts'), 'held')
+  assert.equal(findTitle('it(`counts ${n}`, () => {})', 'counts 1'), 'missing')
+})
+
+test('carries: a title\'s escapes are decoded before the number and the words are looked for (fixes round 2, Astra 2)', () => {
+  assert.deepEqual(carries("it('D512 - ask\\x20him before changing', () => {})\n", 'D512 - ask\\x20him before changing', ['D512']), [])
+  assert.deepEqual(carries("it('\\u0044512 - ask him before changing', () => {})\n", '\\u0044512 - ask him before changing', ['D512']), [])
+  assert.deepEqual(carries("it('\\u{44}512 - ask him before \\\nchanging', () => {})\n", '\\u{44}512 - ask him before \\\nchanging', ['D512']), [])
+  /* a ${…} is never evaluated: its text is not the words */
+  assert.deepEqual(carries('it(`D512 - ${"ask him before changing"}`, () => {})\n', 'D512 - ${"ask him before changing"}', ['D512']), ['the words "ask him before changing"'])
+})
+
+test('carries: a brace inside a string within ${…} does not end the hole early (fixes round 3, F2)', () => {
+  const title = "D512 ${f('}', 'ask him before changing')}"
+  assert.deepEqual(carries('it(`' + title + '`, () => {})\n', title, ['D512']), ['the words "ask him before changing"'])
+  const nested = 'D512 ${g(`}${"{"}`, "ask him before changing")}'
+  assert.deepEqual(carries('it(`' + nested + '`, () => {})\n', nested, ['D512']), ['the words "ask him before changing"'])
+})
+
+test('prose wrapped to a line starting "held under" with no ruling number after it is no mark try (fixes round 3, F1)', () => {
+  const text = ENTRY('Held under D3380: D512', ['| a | `src/x.test.ts` | `counts` |']).replace('> - a rule [D512].', '> - a rule [D512].\n\nThe same claim is\nheld under line 533 as a second row.')
+  const m = heldMarks(text)
+  assert.deepEqual(m.errors, [])
+  assert.equal(m.entries.length, 1)
+  /* a heading naming D3380 and then words, no colon, is a heading, not a mark try — the agent's decision */
+  const h = heldMarks('# R\n\n## Held under D3380 — how it works\n\nText.\n')
+  assert.deepEqual(h.errors, [])
+})
+
+test('a mark in any other shape — numbered, a heading, quoted, a bullet, bold — is a loud error (fixes round 2, Astra 3)', () => {
+  for (const bad of ['1. Held under D3380: D512', '### Held under D3380: D512', '> Held under D3380: D512', '- Held under D3380: D512', '**Held under D3380: D512**', '2) Held under D3380: D512']) {
+    const m = heldMarks(ENTRY(bad, ['| a | `src/x.test.ts` | `counts` |']))
+    assert.equal(m.entries.length, 0, bad)
+    assert.equal(m.errors.length, 1, bad)
+    assert.equal(m.errors[0].line, 9, bad)
+  }
+})
+
+test('carries: a skipped copy of the title carries nothing for the running copy (fixes round 1, C1)', () => {
+  assert.deepEqual(carries("it.skip('counts', () => {\n  // D512 — ask him before changing\n})\nit('counts', () => {})\n", 'counts', ['D512']), ['D512', 'the words "ask him before changing"'])
+  assert.deepEqual(carries(`// D512 — ${ASK}\nit.skip('counts', () => {})\nit('counts', () => {})\n`, 'counts', ['D512']), ['D512', 'the words "ask him before changing"'])
+})
+
+test('carries: a comment ending the previous test\'s closing line is not just above the next (fixes round 1, C2)', () => {
+  assert.deepEqual(carries(`it('a', () => {\n}) // D512 — ${ASK}\nit('counts', () => {})\n`, 'counts', ['D512']), ['D512', 'the words "ask him before changing"'])
+  /* on the test's own line, with no line break between, it still counts */
+  assert.deepEqual(carries(`it('a', () => {}); /* D512 — ${ASK} */ it('counts', () => {})\n`, 'counts', ['D512']), [])
+  /* a comment on a line of its own above, after a closing line, still counts */
+  assert.deepEqual(carries(`it('a', () => {\n})\n// D512 — ${ASK}\nit('counts', () => {})\n`, 'counts', ['D512']), [])
+})
+
+const markedFolder = (mark, testSrc, rows = ['| a | `src/x.test.ts` | `counts the hours` |']) => folder({ 'docs/held-by-tests.md': ENTRY(mark, rows), 'src/x.test.ts': testSrc })
+
+test('heldUnder: a marked entry whose test carries both is held, no problem', () => {
+  const dir = markedFolder('Held under D3380: D512', `// D512 — ${ASK}\nit('counts the hours', () => {})\n`)
+  try {
+    const h = heldUnder({ registerPath: join(dir, 'docs/held-by-tests.md'), root: dir })
+    assert.deepEqual(h.fails, [])
+    assert.deepEqual([...h.marks.keys()], ['D512'])
+    assert.deepEqual(h.marks.get('D512').problems, [])
+    assert.match(h.marks.get('D512').at, /docs\/held-by-tests\.md line 9/)
+    assert.deepEqual(checkRegister({ registerPath: join(dir, 'docs/held-by-tests.md'), root: dir }), [])
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('heldUnder: a cited test lacking the number, or the words, is a problem naming the row and what is missing', () => {
+  for (const [src, want] of [[`// ${ASK}\nit('counts the hours', () => {})\n`, /line 13: .*"counts the hours".* D512/], ["// D512\nit('counts the hours', () => {})\n", /line 13: .*"counts the hours".*ask him before changing/]]) {
+    const dir = markedFolder('Held under D3380: D512', src)
+    try {
+      const p = heldUnder({ registerPath: join(dir, 'docs/held-by-tests.md'), root: dir }).marks.get('D512').problems
+      assert.equal(p.length, 1)
+      assert.match(p[0], want)
+    } finally { rmSync(dir, { recursive: true, force: true }) }
+  }
+})
+
+test('heldUnder: every row of the entry is checked — one carrying test does not cover another that does not', () => {
+  const dir = folder({
+    'docs/held-by-tests.md': ENTRY('Held under D3380: D512', ['| a | `src/x.test.ts` | `counts the hours` |', '| b | `src/x.test.ts` | `sorts the list` |']),
+    'src/x.test.ts': `// D512 — ${ASK}\nit('counts the hours', () => {})\nit('sorts the list', () => {})\n`,
+  })
+  try {
+    const p = heldUnder({ registerPath: join(dir, 'docs/held-by-tests.md'), root: dir }).marks.get('D512').problems
+    assert.equal(p.length, 1)
+    assert.match(p[0], /"sorts the list"/)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('heldUnder: a cited test that cannot be found is a problem too (never held by default)', () => {
+  const dir = markedFolder('Held under D3380: D512', "it('other', () => {})\n")
+  try {
+    const p = heldUnder({ registerPath: join(dir, 'docs/held-by-tests.md'), root: dir }).marks.get('D512').problems
+    assert.equal(p.length, 1)
+    assert.match(p[0], /no test titled "counts the hours"/)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('checkRegister: a malformed mark fails the register, by line', () => {
+  const dir = markedFolder('Held under D3380 D512', `// D512 — ${ASK}\nit('counts the hours', () => {})\n`)
+  try {
+    const f = checkRegister({ registerPath: join(dir, 'docs/held-by-tests.md'), root: dir })
+    assert.equal(f.length, 1, f.join('\n'))
+    assert.match(f[0], /held-by-tests\.md line 9 — .*Held under D3380: D/)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
 })
