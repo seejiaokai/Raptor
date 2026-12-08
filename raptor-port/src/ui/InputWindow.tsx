@@ -41,6 +41,7 @@ import { TypeLegend } from './TypeLegend'
 import { clickedOutside } from './outside'
 import { useSheetFocus, topSheet, escListTop } from './sheetfocus'
 import { AskCard, useOffCard } from './AskCard'
+import { discardStanding } from './discard'
 import { lastPressed } from './lastpress'
 import { useGuardCount } from './guard'
 import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, oilAnswered, oilUnansweredDay, oilSummary, oilDayLabel, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, WIN_FIELDS, draftChanges, fieldSame, fieldPart, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage } from './inputedit'
@@ -555,9 +556,9 @@ export function InputEditor() {
       else if (takeOut) setTakeOut(false)
       /* A WINDOW HOLDING TYPED WORDS ASKS FIRST (F2 of the 3 Nov 26 re-check): one Escape threw away what was typed, with
          no word. With anything of his not saved — a field, or who it is for — it asks; nothing typed, it closes. */
-      /* (the Inputs page's window; the schedule's pop-up closes on a tap outside it as well, and keeps that way) */
-      else if (win && unsavedNow()) { setEscAsk(true); bringForward('inputedit') }
-      else close()
+      /* …IN BOTH SHAPES (his D3442 reading 14; card 154 part 1 — G1-6c): the schedule's own pop-up asks its own question
+         too, after one change (D3413 141 A), as its ✕ and its grey surround do (askClose) */
+      else askClose()
     }
     document.addEventListener('keydown', esc, true)
     return () => document.removeEventListener('keydown', esc, true)
@@ -584,9 +585,13 @@ export function InputEditor() {
   /* THE WINDOW'S ✕ ASKS AS ESCAPE DOES (owner D1622, 3 Nov 26): with anything of his not saved, ✕ puts up the same
      "Close it and lose them?" question — a ✕ is easy to hit by mistake; with nothing typed it closes at once. Cancel keeps
      `close` and asks nothing: it already means "throw this away". Pressed again while the question stands it changes
-     nothing (the question stays); over the swap's question it asks the close question in its place. */
+     nothing (the question stays); over the swap's question it asks the close question in its place.
+     THE SCHEDULE'S OWN POP-UP ASKS THE SAME (his D3442 reading 14 — "the Input window on the schedule asks after one change
+     at a tap on its grey surround, as at its ✕"; card 154 part 1 — "its ✕ and Escape ask the same question the Inputs page's
+     window asks, right under the ✕"; G1-6c): its ✕, Escape and the grey surround come here, its own question, never G1's
+     card. Only the movable window is brought forward — the pop-up is no window in the order (ui/winorder.ts). */
   const askClose = () => {
-    if (unsavedNow()) { setSwap(null); setEscAsk(true); bringForward('inputedit') }
+    if (unsavedNow()) { setSwap(null); setEscAsk(true); if (win) bringForward('inputedit') }
     else close()
   }
   /* the "?" card beside Type takes Escape only while this window is the one in front (ui/TypeLegend.tsx) */
@@ -1490,6 +1495,12 @@ export function InputEditor() {
      Enter on Save. The first press on the question in front was then a press off the card behind it: it closed the card
      and did nothing else (ui/AskCard.tsx useOffCard). The card is answered as its Cancel — Keep editing, Keep, Stay in —
      the moment the question in front opens ("adjust state while rendering"). */
+  /* …NOR BESIDE "DISCARD WHAT YOU TYPED?" (G1-6c; the brief's "one card, the door's, never two"): a door reached by the keys
+     while its own "Close it and lose them?" stands — a squadron pick, the view switch, Logout, an Undo that removes its
+     input — asks G1's card about this very window, and closes it by its quiet close on Discard. Its own card steps down as
+     its "Keep editing" the moment G1's card is up, as it does when a press lands on another card (ui/AskCard.tsx useOffCard):
+     one question on screen at a time. Nothing is lost by it — what he typed stays until he answers G1's card. */
+  if (escAsk && discardStanding()) setEscAsk(false)
   if (docConf || upConf || medConf || oilConf) {
     if (escAsk) setEscAsk(false)
     if (swap) setSwap(null)
@@ -1499,6 +1510,24 @@ export function InputEditor() {
   /* the band of a window held across his squadron change (above) — the Leave War windows' own band and look
      (ui/MoveBand.tsx); "Close" closes the window, nothing saved */
   const moveBand = heldBand ? <MoveBandView band={heldBand} onClose={close} testid="inped-moveband" closeClass="abtn" /> : null
+  /* ESCAPE OR ✕ OVER UNSAVED WORK (F2 of the 3 Nov 26 re-check; ✕ since D1622). A SMALL CARD HANGING FROM THE ✕
+     (owner D1626, 3 Nov 26, design C — "if u want to close, you position your hand to reach it"): the question
+     stands where the hand already is, pointing at the ✕, and covers the form's top only while it is up. Its
+     anchor has no height and sticks to the top of the window's body, so the form never moves and a scrolled
+     form still shows the card under the ✕. ONE CARD, DRAWN IN BOTH SHAPES (G1-6c — his D3442 reading 14, card 154 part 1;
+     drawn: round three's 09a, 09b): in the schedule's pop-up it stands right under the pop-up's head, under its ✕. */
+  const xCard = escAsk && !swap && (
+    <div className="inped-xask-at">
+      {/* eslint-disable-next-line react-doctor/prefer-html-dialog -- a question inside this window: it leaves the page behind working (D641) and hangs from the window's own ✕; a <dialog> would open in the top layer over every window */}
+      <div ref={escCard} className="inped-xask" data-testid="inped-escask" role="alertdialog" aria-label="Unsaved changes">
+        <span className="inped-xask-q">This input has unsaved changes. Close it and lose them?</span>
+        <span className="inped-xask-btns">
+          <button type="button" className="abtn danger" data-testid="inped-escask-go" onClick={close}>Discard and close</button>
+          <button type="button" className="abtn primary" data-testid="inped-escask-stay" autoFocus onClick={() => setEscAsk(false)}>Keep editing</button>
+        </span>
+      </div>
+    </div>
+  )
   if (win) return (<>
     <FloatWin id="inputedit" title={(isNew ? 'New input' : who) + (when ? ' · ' + when : '')} testid="win-inputedit" className="inpedwin" onClose={askClose}
       mark={cxMark || undefined}>
@@ -1515,23 +1544,7 @@ export function InputEditor() {
             <button type="button" className="abtn primary" data-testid="inped-swap-stay" autoFocus onClick={() => setSwap(null)}>Keep editing</button>
           </AskCard>
         )}
-        {/* ESCAPE OR ✕ OVER UNSAVED WORK (F2 of the 3 Nov 26 re-check; ✕ since D1622). A SMALL CARD HANGING FROM THE ✕
-            (owner D1626, 3 Nov 26, design C — "if u want to close, you position your hand to reach it"): the question
-            stands where the hand already is, pointing at the ✕, and covers the form's top only while it is up. Its
-            anchor has no height and sticks to the top of the window's body, so the form never moves and a scrolled
-            form still shows the card under the ✕. */}
-        {escAsk && !swap && (
-          <div className="inped-xask-at">
-            {/* eslint-disable-next-line react-doctor/prefer-html-dialog -- a question inside this window: it leaves the page behind working (D641) and hangs from the window's own ✕; a <dialog> would open in the top layer over every window */}
-            <div ref={escCard} className="inped-xask" data-testid="inped-escask" role="alertdialog" aria-label="Unsaved changes">
-              <span className="inped-xask-q">This input has unsaved changes. Close it and lose them?</span>
-              <span className="inped-xask-btns">
-                <button type="button" className="abtn danger" data-testid="inped-escask-go" onClick={close}>Discard and close</button>
-                <button type="button" className="abtn primary" data-testid="inped-escask-stay" autoFocus onClick={() => setEscAsk(false)}>Keep editing</button>
-              </span>
-            </div>
-          </div>
-        )}
+        {xCard}
         {/* A FIELD CHANGED BOTH WAYS — his, in the window, and someone's on the page behind it: listed, each with its
             two values and a choice. Nothing of his is thrown away, and nothing is saved over theirs unasked. */}
         {clash.length > 0 && draft && (
@@ -1563,15 +1576,16 @@ export function InputEditor() {
   /* the dialog's second shape, off the Inputs page: drawn while inputDlgDrawn() — !!INPEDIT && CURPAGE !== 'inputs', the
      one predicate the guard reads too (ui/windrawn.ts); here `win` is false, so it is `open` exactly as before */
   return (
-    // eslint-disable-next-line react-doctor/no-static-element-interactions -- a press on the veil around the schedule's pop-up closes it (a click outside, D1 of the pop-up rule); the keyboard closes it with Escape; moved whole from inputedit.tsx on 3 Nov 26 with this finding already on it (D1534: the area's findings ride with its batch)
+    // eslint-disable-next-line react-doctor/no-static-element-interactions -- a press on the veil around the schedule's pop-up closes it (a click outside, D1 of the pop-up rule), asking first over unsaved work (his D3442 reading 14); the keyboard closes it with Escape; moved whole from inputedit.tsx on 3 Nov 26 with this finding already on it (D1534: the area's findings ride with its batch)
     <div className="airpop" id="inpEditPop" hidden={!inputDlgDrawn()} ref={pop}
-      onClick={e => { if (clickedOutside(e, 'inpEditPop')) close() }}>
+      onClick={e => { if (clickedOutside(e, 'inpEditPop')) askClose() }}>
       <div className="airpop-box inpedbox" ref={box} tabIndex={-1} style={{ outline: 'none' }}>
         <div className="airpop-head">
           <b id="inpEditTitle">{isNew ? 'New input' : who}{when ? ' · ' + when : ''}</b>
           {cxMark}
-          <button className="x" id="inpEditClose" aria-label="Close" onClick={close}>✕</button>
+          <button className="x" id="inpEditClose" aria-label="Close" onClick={askClose}>✕</button>
         </div>
+        {xCard}
         {chipAt && (
           <button type="button" className="abtn rolechip tgl inped-rolechip" data-testid="inped-rolechip" title="Back to the admin view"
             style={{ position: 'fixed', left: chipAt.left, top: chipAt.top, width: chipAt.width, height: chipAt.height, margin: 0 }}
