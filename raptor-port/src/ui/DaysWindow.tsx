@@ -119,9 +119,19 @@ export function DaysWindow({ unit }: { unit?: string } = {}) {
   /* (its month and its tags come through the Leave War's join, leavewar/sync.ts flyMonth, asked for this squadron's
      plan — the one it writes) */
   const u = unit ?? winUnit('days')
-  /* keyed by the date it was asked for, so asking again for another month (the Leave War's settings, on the month the
-     war is showing) opens on that month */
-  return <DaysBody key={DAYSWIN + '|' + u} at={DAYSWIN} unit={u} />
+  /* KEYED BY THE SQUADRON ALONE (G1-6d — a blind Fable read of chat 325, reproduced): keyed by the date asked for too, a
+     "Calendar…" pressed at another month (either calendar's settings, a SANS day, the Leave War's settings) rebuilt the
+     body, and a holiday sheet read in, a half-typed holiday or a changed "Every …" went with it, nothing asked (his D3349,
+     D3364 Q-B2). Now asking again for another month moves the month shown (DaysBody's useOnChange, below) and loses
+     nothing; another squadron still starts afresh */
+  return <DaysBody key={u} at={DAYSWIN} unit={u} />
+}
+
+/** runs `reset` while the component is drawn with a new `value` — React's own way to put state right when a prop changes,
+ *  before the frame is shown (ui/HolidaysPanel.tsx's own, the same pattern) */
+function useOnChange<T>(value: T, reset: () => void) {
+  const [seen, setSeen] = useState(value)
+  if (seen !== value) { setSeen(value); reset() }
 }
 
 function DaysBody({ at, unit }: { at: string; unit: string }) {
@@ -130,6 +140,9 @@ function DaysBody({ at, unit }: { at: string; unit: string }) {
   const narrow = useMedia(NARROW)
   const tabbed = useMedia(TABBED)
   const [ym, setYm] = useState(() => ({ y: +at.slice(0, 4), m: +at.slice(5, 7) }))
+  /* a new date asked for (another "Calendar…" while it is open) moves the month shown to it — only the month: the side
+     form, the Holidays list (its year, a sheet read in) and the tab stay as they are (G1-6d) */
+  useOnChange(at, () => setYm({ y: +at.slice(0, 4), m: +at.slice(5, 7) }))
   const [err, setErr] = useState('')
   const [tab, setTab] = useState<'month' | 'holidays'>('month')
   /* the Holidays list's own year — it starts on the year Days opened on, then moves by its own ‹ › */
