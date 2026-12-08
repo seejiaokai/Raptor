@@ -32,7 +32,8 @@ rulings down at the moment (D1556).
   size, a place, a word, a count — goes, with its number, in that work's backlog item and its plan, if it has one, its
   row's last cell opening `Look only: [ITEM-ID]`; who may do what, what is saved or recorded, how every screen behaves,
   what a fresh model would get wrong untold, and one in doubt, go on the page; a build is finished only when a test
-  holds each such choice, naming its ruling (`DECISIONS.md`).
+  holds each such choice, naming its ruling (`DECISIONS.md`). A ruling that only settles how one built thing behaves
+  leaves its page once a test holds it whole, for the register of rules held by tests (D3380, D3393 — `DECISIONS.md`).
 - **Put it where it belongs, not where you happen to be working** — the error both misses shared.
 
 ## Two catches, because the moment will sometimes be missed
@@ -40,7 +41,7 @@ rulings down at the moment (D1556).
 1. **The checkpoint sweep.** Before any handoff, any commit that closes a piece of work, and any report that calls
    something done: re-read what he actually said this session, list every ruling, and check each one is in its area's
    rulings file **and** in its real home — and that every ruling it replaced or restates in full (D971, D3244), and every
-   one-off permission it spent, is marked and archived (`DECISIONS.md` step 2).
+   one-off permission it spent, is marked and archived (`DECISIONS.md` step 2; a spent one-off needs no fresh reader, D3398).
 2. **The report line.** Every closing report carries, beside Status / Changes / Checks / Walk:
    `Rulings: <n> recorded → <area file(s)> (D<x>–D<y>)` — or `Rulings: none this session`. A field that cannot be
    filled without doing the thing makes a miss visible to him, not just to you — the same shape as the `Walk:` line.

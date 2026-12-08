@@ -2787,6 +2787,125 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** The wait first waits for at least one run whose commit is the one pushed (with a time limit), and if none appears, checks whether the pull request can merge (`gh pr view <n> --json mergeable`) and says so; then waits for each to finish and reads its conclusion (Observation 936). Belongs in the committed wait script [CHECK-TOOLS-HARDEN] (y) names.
 **Principle:** A wait for something to finish must first see it start; "nothing is running" is equally true before it has begun, and a run that never starts needs its own check.
 
+### Observation 1262: A size estimate from a sample was put to him as the job's worth; checked line by line it was a fifth of that
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** chat 318, overnight — [RULES-PAGES-TIGHTEN]: Fable's short list of the scheduler's "settled" lines (D3399) and the plan to move its "Not built yet" lines (D3397). Numbered past 1261, the highest on the open branches (`claude/msq-s1-guard-6ae5e1` and others) when written.
+**Skill:** New skill candidate: sizing a records job before he rules on it
+**Type:** open-source
+**Phase/Area:** the figures put to him before he approves a tidy-up
+
+**Issue:** He approved both steps on figures from a sample: "a third to a half of the section, about 4–6% of the page" for the settled lines, and "24,226 bytes, 17% of the page" for the unbuilt lines. Checked line by line the same night, the first freed 0.9% (7 of 66 lines — the rest were "not a fault" or "do not bring back" lines that must stay), and the second 3.3% (16 of its "unbuilt" lines were already partly built, and his own earlier ruling kept the permission lines on the page) — found only once a second reader red-teamed the plan. The section's size had been read as the size of the win.
+**Suggested improvement:** before a tidy-up's figure goes to him as its worth, sort a full pass of the lines by the stay-rules (one cheap read, no move), and give the movable figure, not the section's size; a plan's "none of these is built" claim is checked by searching the source for each line's rulings before the plan is written.
+**Principle:** The size of a section is not the size of the change; measure what can actually move under the standing rules before the cost-benefit is put to the decider.
+
+### Observation 1264: The block mover cannot move a page line whose ruling is leaving with it
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** chat 322, [RULES-PAGES-TIGHTEN] — moving the scheduler page's seven ticked settled lines to the archive (D3432); numbered past 1263, which `claude/msq-s3-bell-next` holds
+**Skill:** New skill candidate: archive-a-ticked-ruling (or the recording steps in `DECISIONS.md`, step 2, and `backlog-archive.mjs --move`)
+**Type:** internal
+**Phase/Area:** moving a page line and retiring its ruling in one change
+
+**Issue:** `backlog-archive.mjs --move` checks the document inventory after every single move and puts both files back if it is not clean. A page line that cites a live ruling cannot leave first (the ruling is then stated nowhere — the check fails), and its row cannot be marked first either (a marked ruling still cited on a page is "stale" — the check fails). So the one tool meant for moving text refused all five numbered lines; chat 322 moved them with a small script that kept the tool's own checks (each line found exactly once, landing once in the destination, its hash printed), marked the rows, then ran `--rulings`.
+**Suggested improvement:** let `--move` take several anchors in one run together with `--retire D<n>:<mark>` (or a `--then-rulings` switch), so the lines leave, the rows are marked and `--rulings` runs before the one inventory check; or document in `DECISIONS.md` step 2 that a ticked line's move is done by mark → move → `--rulings` with the mover's checks kept by hand.
+**Principle:** A guard that checks the whole state after every step must allow a multi-step change whose middle states are invalid — give it a transaction, or the operator works around it by hand.
+
+### Observation 1265: A parser check's fix reads can cascade on ever more exotic inputs — fail closed by round two
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** chat 322, the held-by-tests check's title matching (pull request 925) — Astra's owed read found an escaped duplicate test title; four fix rounds followed, each read blind by Astra and a fresh Opus
+**Skill:** bug-check order (§4, the readers) — or a new skill candidate: fixing a source-text parser under adversarial review
+**Type:** open-source
+**Phase/Area:** fixing a reader's finding in a check that reads source code as text
+
+**Issue:** each round closed its cases and the next readers found new ones — `${` written as text, CR LF line continuations, a template's own line break, an impossible `\u{…}`, a loop and a quoted copy sharing one spelling, an escape written with 40 leading zeros. Two rounds' fixes themselves loosened the check (a skipped loop read "held"). No real test file in the project has any of these shapes; about 0.7 million tokens went on them.
+**Suggested improvement:** when a reader's finding is about an input shape the parser half-understands, the second round's fix is a fail-closed guard (refuse what it cannot read plainly, with a message saying how to write it) rather than another exact emulation; the brief for later rounds asks only "can a held ruling wrongly pass in a realistic file", and anything more exotic is filed; say the round cap at the start.
+**Principle:** A check that imitates a language's semantics in text will always have another corner; past the first round, refusing the unclear case is cheaper and safer than emulating it, and each extra emulation is a new place to loosen the check.
+
+### Observation 1268: A script edited while a background run of it is still going runs stray lines
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** Talon rehearsal 2, chat A (319) — a multi-step bash script (`part4.sh <step>`) run step by step in the background while a reader's fixes were folded into the same file (number taken past 1261, the highest on the other open branches)
+**Skill:** New skill candidate: running a rehearsal or runbook from scripts
+**Type:** open-source
+**Phase/Area:** Running a step of a script in the background while working on its later steps
+
+**Issue:** One step of a step-by-step bash script was running in the background (about five minutes). Meanwhile a reader's fixes to a LATER step were edited into the same file, which made it longer. Bash reads a script from disk as it goes: when the running step ended, bash carried on reading the edited file from the byte where the old file had ended, landed mid-line in another step, and ran a fragment of it — here harmless (a read of a file not yet made, then a stop), but the same slip a few lines earlier would have run a step that rewrites history. The run's exit code also became the fragment's, not the step's.
+**Suggested improvement:** Every background run of a step script runs a frozen copy (`cp step.sh run/step-<name>.sh; bash run/step-<name>.sh <step>`), never the file being edited; or the script wraps its whole body in a function called on its last line (`main "$@"; exit`), so bash has parsed it all before running any of it. Put the rule in the runbook's ground rules and in the walk-scripts guide.
+**Principle:** A shell script is read while it runs; never edit a script while any run of it is in flight — run a frozen copy, or make the script parse whole before it starts.
+
+### Observation 1269: A push run inside a script is invisible to a command-line push guard
+
+**Status:** OPEN
+**Date:** 2026-12-08
+**Session context:** Talon rehearsal 2, part 9 (chat 319): a trial push of a rewritten history to a private practice project, meant to prove the PC's push guard lets the real day's batch lines through. (Numbered past 1263, held on another branch.)
+**Skill:** New skill candidate: guarded-push-rehearsal
+**Type:** open-source
+**Phase/Area:** Writing a script that pushes, where a hook guards pushes
+
+**Issue:** The first draft ran every git push inside a bash script; the agent's tool call was only `bash part9.sh batch`. A PreToolUse push guard reads the command line it is handed, so it never saw the pushes, and the rehearsal would have "passed" without proving the guard accepts the real day's lines or how long its look-ups take. A fresh reader caught it before the first push.
+**Suggested improvement:** Where a guard or hook is part of what a rehearsal proves, the script only prepares and prints the exact push line (and writes it to a file); the agent runs that saved line as its own tool call; a separate step reads the result back. Say in the record which pushes went through the guard.
+**Principle:** A rehearsal proves only the path it actually takes: if a safeguard watches commands, the command must reach it in the same form the real day will use.
+
+### Observation 1267: A line handed to the person to paste is tried first in the shell they will paste it into
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** Talon rehearsal 2, part 9 — the owner pasted the trial push of `main` into the app's Terminal panel (numbered past 1265–1266, found on another open branch)
+**Skill:** New skill candidate: handing a command to a non-technical person
+**Type:** open-source
+**Phase/Area:** Preparing a command the person runs themselves
+
+**Issue:** The line `git -C <bare copy> push …` had been checked only in the agent's own shell (Git Bash), where it worked. The person's Terminal panel opened PowerShell with a different environment, whose git refused a bare repository named with `-C` ("safe.bareRepository is 'explicit'"). Nothing was sent, but the person met a fatal error and had to come back with a screenshot; the form `git --git-dir=<bare copy> …` worked there.
+**Suggested improvement:** Before a line goes to the person, run a harmless read-only twin of it (the same program, the same way of naming the folder, e.g. `git --git-dir=<copy> rev-parse main`) in the very shell they will use — here the PowerShell tool, or the terminal tab itself — and send only a form that passed there.
+**Principle:** A command proven in the agent's shell is not proven in the person's: environments differ in settings that only show at run time, so test the exact shape in the person's own shell first.
+
+### Observation 1271: A "without the fix" proof run by hand, outside the project's own runner, came back falsely clean
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** Talon preparation — proving three new lines on the secrets scan's allowed list are what silences three findings (numbered past 1270, found on another open branch)
+**Skill:** New skill candidate: proving a guard change both ways
+**Type:** open-source
+**Phase/Area:** The negative half of a proof (the check must fail without the change)
+
+**Issue:** To show the allowed-list lines mattered, the scanner was run by hand on each commit with an empty ignore file: no findings — the same as with the list, so the proof showed nothing. Run through the project's own scan script instead (the list file swapped out, then put back and compared byte for byte), each commit was flagged without the lines and clean with them. The hand-built command differed from the project's in a way that changed the result.
+**Suggested improvement:** Prove a guard change both ways through the same runner the project uses (its script, its options), varying only the one input changed; treat "clean both ways" as a failed proof, never as a pass; restore and byte-compare the varied input after.
+**Principle:** A negative test only counts if it can fail: run it through the real path, change one thing, and distrust a result that does not move.
+
+### Observation 1272: Open-ended blind reads of rule wording never converge — switch to a narrow verification read after round three
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** Chat 323 — two rule lines shortened to fit a size-capped rulings page, then reworded by a fresh Fable helper and read blind by Astra and a fresh Opus (numbered past 1270–1271, held on other branches).
+**Skill:** New skill candidate: rule-wording loop (Fable writes, two blind readers check)
+**Type:** open-source
+**Phase/Area:** the read loop after a rewrite
+
+**Issue:** Five open-ended rounds ("does the new line keep the whole meaning?") each returned new edge-case readings, some pulling opposite ways (one reader wanted a clause to need the owner's call, the other wanted it standing). Only when the brief changed to a narrow verification read — the list of fixes asked for, FIXED / NOT FIXED, plus only problems the latest touch introduced, with a "settled, not findings" list — did both readers converge in two rounds. Separately, an Edit to add the "not findings" note to a brief failed (file not read first) while the readers were launched in the same message, so one round ran without the exclusion and re-raised settled points.
+**Suggested improvement:** After about three open-ended rounds, brief the next read as a verification read: the fixes asked for, FIXED / NOT FIXED with quoted words, new problems from the latest touch only, and a "settled, not findings" paragraph; build briefs with a script or the Write tool and check the file before launching any reader.
+**Principle:** An open question to a careful reader always yields another corner; convergence comes from narrowing the question to the fixes asked for, and a brief's exclusions only count if the file was checked before the readers start.
+
+
+### Observation 1274: Restating old ruling chains page by page has a clear, repeatable shape
+
+**Status:** OPEN
+**Date:** 2026-12-09
+**Session context:** Chat 328, the one-page trial of [RULES-CHAINS-RESTATE] on the Tracker page (his D3448); 1273 was the highest number on any branch, so this note takes 1274.
+**Skill:** New skill candidate: rules-chain-restate
+**Type:** internal
+**Phase/Area:** the whole job — listing chains, writing, reading, applying
+
+**Issue:** The trial ran in seven steps that will repeat for about 27 more batches: a script lists the page's own chains (a cited ruling of the page's area whose full row carries a later NARROWED/ANSWERED mark); a fresh Fable helper decides each chain A/B/C and writes the rule sentences and page lines to a file; a host script applies them as exact replacements (each must match once); `backlog-archive.mjs --rulings` moves the marked rows; Astra and a fresh Opus read a folder of before/after/diff blind; Fable fixes; both re-read the fixes only. Two traps met: the backlog's line tripwire (results belong in the trial folder, a one-line pointer in the item) and the shell's script guard on an inline script holding a backslash.
+**Suggested improvement:** If he says go for the remaining pages, write the steps as a short skill (or a section of the rules-diet guide), with the two scripts (`list-chains.mjs.txt`, `apply-batch1.mjs.txt` in `raptor-port/docs/superpowers/briefs/2026-12-09-chains-trial-tracker/`) made proper scripts, the reader brief as a template, and the three kinds of chain to leave alone (a later ruling on another page; a row keeping an unconfirmed reading; a ruling held whole by a test).
+**Principle:** When a records job will be run dozens of times, the trial run's own briefs and scripts are the skill — save them as you go, so the next batch starts from them rather than from the ruling's prose.
+**Reference file:** raptor-port/docs/superpowers/briefs/2026-12-09-chains-trial-tracker/results.md
+
 ### Observation 1254: A new chat's first git switch can meet the working copy still being trimmed
 
 **Status:** OPEN

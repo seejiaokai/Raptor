@@ -439,7 +439,14 @@ export const sectionAt = (text, line) => (sectionsOf(text).filter(s => s.line < 
    enough then, the work being unbuilt — and { …, why: 'gone' } once the item has left and no test names it. A caller that
    passes no `itemOf` reads no backlog, and the mark counts for nothing. Every other check stands: a line that states a
    ruling such a choice changes still cites it (the change marks), so a page never goes stale behind one. */
-export function pageDebts(sources, live, archived, namedByTest, itemOf) {
+/* A RULING HELD UNDER D3380 (his D3380, D3393 — the plan raptor-port/docs/superpowers/plans/2026-12-07-held-by-runners-plan.md
+   §2, Part B, 8 Dec 26): `heldOf` (d -> { at, problems } for a ruling whose entry in the register of rules held by tests
+   carries "Held under D3380: D<n>", else nothing — held-by-tests.mjs heldUnder) lets a live ruling stand with no page line
+   and no number on a "Built, held by tests" line, while every test its entry cites carries its number and "ask him before
+   changing" (namedByTest, the any-test-anywhere finder, does not count here). Entries whose tests do not owe
+   { kind: 'held', d, area, at, problems } — whether or not a page still states it: the mark claims a hold that is not
+   there. A caller that passes no `heldOf` reads no register, and a mark counts for nothing. */
+export function pageDebts(sources, live, archived, namedByTest, itemOf, heldOf) {
   const out = [], stated = new Set(), pointed = new Map(), pages = new Set(sources.filter(s => s.area).map(s => s.area))
   for (const { f, text, homes } of sources) for (const s of statementsOf(text)) {
     if (s.kind === 'bullet' && BUILT_LINE.test(s.text) && homes.size && isTrialPage(text)) {
@@ -468,6 +475,11 @@ export function pageDebts(sources, live, archived, namedByTest, itemOf) {
   for (const [d, r] of live) {
     const cells = cellsOf(r.line)
     if (!pages.has(r.area) || isRetired(cells)) continue
+    const held = heldOf ? heldOf(d) : null
+    if (held) {
+      if (held.problems.length) out.push({ kind: 'held', d, area: r.area, at: held.at, problems: held.problems })
+      continue
+    }
     const item = itemOf ? lookItemOf(cells) : null
     if (item) {
       const text = itemOf(item)

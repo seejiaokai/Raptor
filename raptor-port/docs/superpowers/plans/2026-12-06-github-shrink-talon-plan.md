@@ -29,7 +29,7 @@ same 101,186 pictures under the walk folders. A plan only: nothing here has been
   what is on it — before you say go.
 - **How big:** about 2.4 GB instead of about 10 GB (the first estimate, 1 GB, left the approved drawings
   out; the second, 2 GB, left out the pages and folders above — the readers caught both). The second rehearsal
-  measures it exactly before your go.
+  measured it on 8 Dec 26: 2.33 GiB, 2.4 GB on disk.
 - **The old Raptor project is not touched.** It stays on GitHub as the archive, pictures and all. An old pull
   request number (say "826") means the one in the archive; talon starts counting again from 1. An old walk's
   pictures can still be fetched from the archive when a job needs them.
@@ -40,7 +40,11 @@ same 101,186 pictures under the walk folders. A plan only: nothing here has been
   iPhone — and a new Home Screen icon, if you made one for the old link; your saved data comes along, the browser
   keeps it under the same site). The live app on Vercel keeps its address.
 - **When:** after the multi-squadron batch is merged live, on your new account, with no other chat running. About
-  half a day, most of it waiting; the second rehearsal's measured times go in here before your go.
+  half a day, most of it waiting. The second rehearsal's times (8 Dec 26): the copy of the backup about 40
+  minutes; the list of pictures kept about 4–5 minutes, made three times; the slimming itself under a minute; its
+  check about 3½ minutes; pressing every control of every mock-up page, old against new, about 1½ hours; the tests
+  about 15 minutes; the secrets scan about 2 minutes; the upload a few minutes — your own pasted line took about 40
+  seconds.
 - **What you do yourself** (each spelled out at its step, with what you will see): say yes to one small download
   before the rehearsal (the secrets scanner, from its makers' own page — without it nothing can be checked for
   keys before it is public, so the job waits for it); copy one backup file to your external drive; paste one line
@@ -71,7 +75,7 @@ Line numbers are as read on 6 Dec 26; each is read again on the day before it is
 | Notes and scripts naming `seejiaokai/Raptor` or `/Raptor/` (searched again 7 Dec 26 on `main`) | `raptor-port/docs/shipping-steps.md` (76, 109 — the guide every merge opens), `gates-and-deploy.md` (249, 251, 257, 688), `data-schema.md` (33), `file-map.md`, `guide-full.md` (523–526), `raptor-port/CLAUDE.md` (109), `raptor-port/src/storage/dataspace.ts` (comment, 4–5), `raptor-port/scripts/handpass/live-check.mjs` (14, 33) and `bre-pages-check.mjs` (5, 6), `HANDOFF.md`, `OUTSTANDING.md` (354, 488). Left as dated stories: `deploy.yml` 173, the four `docs/mock/2026-12-01-al-look-readings/index*.html` pages, the old jobs' local-server walk scripts (`pfm-serve.mjs`, `pfm-probe.mjs`, `lw-pages-check.mjs`), archives | step 6.2 |
 | The secrets scan's allow-list | `.gitleaksignore` — 21 lines begin with a commit id; every id changes in talon. A whole-history finding turns a run red only on a **manual** run; on a pull request or a push it is a warning (`secrets-scan.yml`, its header) | re-keyed from the commit map and proven by a strict whole-history scan **before** anything is pushed (step 3.8), and by the manual run after the merge (step 6.5) |
 | The walk pictures | `raptor-port/docs/img/handpass/` on `main`: 101,186 picture files, 12,337 MB (`.png` 101,086, `.jpg` 68, `.webp` 32; no other picture or video kind, no upper-case ending); 394 folders at its top; about 3,700 other files there (results, notes, pages, scripts) which all stay | the pictures not on the keep list leave the history (step 2.4) |
-| The pictures that must stay — **the keep list** | found by script (appendix A) plus a hand-kept list (appendix D, 28 lines); measured 7 Dec 26 on backup 1: **8,485 on `main`, 909 MB; 10,423 paths with all 110 unmerged branches**; the reasons, the counts and the checks are in §The keep list. 231 pages (`.html`) outside the app's own code: 171 under `docs/mock/`, 32 inside the walk folders — questions and mock-up pages put to him among them | saved, shown to him, used by the filter, proven after it (steps 1.5, 2.3, 2.4, 3.3–3.5) |
+| The pictures that must stay — **the keep list** | found by script (appendix A) plus a hand-kept list (appendix D, 29 lines since 8 Dec 26); measured 7 Dec 26 on backup 1: **8,485 on `main`, 909 MB; 10,423 paths with all 110 unmerged branches**; the reasons, the counts and the checks are in §The keep list. 231 pages (`.html`) outside the app's own code: 171 under `docs/mock/`, 32 inside the walk folders — questions and mock-up pages put to him among them | saved, shown to him, used by the filter, proven after it (steps 1.5, 2.3, 2.4, 3.3–3.5) |
 | Lean copies | `raptor-port/scripts/lean-copy.mjs` (rule: media files under `raptor-port/docs/img/handpass/`, never a path with a `/drawcheck/` or `/drawcheck-records/` folder in it); its hooks in `.claude/settings.json`; git's own two hooks live in the main folder's `.git/hooks`, put there by `install`. Its `get` reads the copy's own project, so after the switch it can fetch a kept picture and **cannot** fetch a dropped one; its note and the guide (`gates-and-deploy.md` §Lean working copies) say every old picture "stays in the main folder and on GitHub" | the note, its test and the guide corrected (step 6.2); `install` run again in the new main folder (step 7.5); fetching an old walk from the archive is step 6.2's tested recipe |
 | The push guard | `.claude/hooks/push-guard.mjs` — refuses any push landing on `main`, on any remote; `--all` / `--mirror` / `--branches`; **and any branch pattern with a `*`**; it looks each named branch up on GitHub; no override | he pastes the push of `main` (step 4.3); every other branch goes by its own name, about 50 a push (step 4.4); never edited |
 | The main folder's own git settings | `core.autocrlf=false`, `user.name=Claude`, `user.email=noreply@anthropic.com`, `extensions.worktreeConfig=true`, `push.default=upstream`. A fresh clone on this PC takes `core.autocrlf=true` and then fails 5 test files (first rehearsal) | every clone of talon is made with `-c core.autocrlf=false`; the new main folder gets all five, read back (step 7.2) |
@@ -159,7 +163,9 @@ picture stay; only plain walk pictures leave. A path is kept when any of these h
   keeping both costs less than risking the second. The `q`+number rule likewise catches one walk folder (6 pictures).
 - **(e) the extra-keep list** (round 2, rows 3 and 11; round 3, row 1) — `K/extra-keep.txt` (appendix D): pictures
   the host adds by hand, one line each with its reason — a picture, a folder, or a name with `*`. Today
-  28 lines, 614 pictures on `main` (456, 27 MB for this reason alone): nine lines for
+  29 lines, 618 pictures on `main` (28 lines and 614 on 7 Dec; the 29th, `2026-10-19-rally-changes/final/`'s four
+  final pictures for his look, added 8 Dec 26 from rehearsal 2's hand read, D3447 — measured on backup 1's `main`:
+  8,489 kept, the four among them as `e:extra`, exit 0): nine lines for
   the folders and patterns that **open** backlog items name for a finding not yet fixed or a picture not yet put
   to him; and nineteen for **pictures put to him that no rule finds** — fifteen the Opus reader of round 3 found
   and worded (the three close-question designs, the "+ Medical" button's variations, the talon name and lockup
@@ -320,7 +326,10 @@ in before any line is given to him. The keep folder: `K` = `D:/raptor-work/keep/
 `D:/raptor-work/github-backup-2026-12-06.git`, `HP` = `raptor-port/docs/img/handpass`. **Every command the agent
 runs here is run in Git Bash** (the Bash tool), `certutil` and `gh` included — in PowerShell `sort` and `>` are other
 things, and a comparison would fail falsely (round 3, row 8); the lines he pastes are written for the Terminal he
-is told to open. Every git command that prints file names carries `-c core.quotepath=false` or `-z` (some pictures
+is told to open, and **a git line he pastes names a bare copy with `git --git-dir=<copy> …`, never `git -C <copy> …`**
+— the app's Terminal panel refused `-C` on a bare copy in rehearsal 2 (`safe.bareRepository` is `explicit` there;
+D3447); before a line goes to him, a harmless read of the same form (`git --git-dir=<copy> rev-parse main`) is run in
+PowerShell first. Every git command that prints file names carries `-c core.quotepath=false` or `-z` (some pictures
 have `✕` in their names, which git otherwise prints quoted — the "34 files ending `png"`" of the first draft were
 only that). **Every comparison of branch heads uses one shape — the id, a tab, the full name, sorted:** `git -C
 <repo> for-each-ref --format="%(objectname)%09%(refname)" refs/heads | sort` for a copy on the PC, `git ls-remote
@@ -617,15 +626,20 @@ The model: Fable, high (his rule for a risky one-off). Record his go as a ruling
   **secret scanning and its push protection on** (step 5.2's `PATCH`, done here so the project's own protection
   stands before the first push — round 2, row 11), read back. *Not tried: whether GitHub takes that setting on an
   empty project. If it refuses, say so, go on, and set it at 5.2 — step 3.8's strict scan is the guard that the
-  pushed history is clean, and the account's own push protection, if he has it on, is a second.*
-- [ ] 4.2 `git -C D:/raptor-work/<chat>/talon.git remote add talon NEW`.
-- [ ] 4.3 **His step — one pasted line.** `main` is expected to be over GitHub's 2 GB-a-push limit (rehearsal 2 says), so the agent first pushes
-  older stretches of `main` — each a commit id it names, each under 2 GB, sizes from rehearsal 2 — to branches
+  pushed history is clean, and the account's own push protection, if he has it on, is a second.* Rehearsal 2's
+  private project refused it ("not available for this repository"): still untried on a public one.
+- [ ] 4.2 `git -C D:/raptor-work/<chat>/talon.git remote add talon NEW`, then `git -C D:/raptor-work/<chat>/talon.git
+  config --unset-all remote.talon.fetch` (rehearsal 2's check: without it a push would write `refs/remotes/talon/*`
+  into the mirror); `git -C … remote -v` shows `talon` alone.
+- [ ] 4.3 **His step — one pasted line.** Rehearsal 2 measured `main`'s whole history at 1.80 GB on 8 Dec 26 —
+  **under** GitHub's 2 GB-a-push limit, but growing about 0.4 GB a fortnight — so it is measured again on the day
+  (pack each tenth of `main`'s first-parent line, as rehearsal 2's `part9-measure`), and the agent first pushes
+  older stretches of `main` — each a commit id it names, each under 2 GB; rehearsal 2 used one, `main` as of 2 Nov — to branches
   `load-1`, `load-2`… (`git push talon <new id>:refs/heads/load-1`; none lands on `main`, so the guard lets them
   through), so that his push carries only the last stretch. Then he is sent, in one message:
   *"Open the Terminal panel in the Claude app (or Windows Terminal — either works). Paste this one line and press
-  Enter:* `git -C D:/raptor-work/<chat>/talon.git push talon main` *(the chat's real folder written in). A GitHub
-  sign-in window may open — sign in as yourself. It takes about <rehearsal 2's time>. It worked if the last lines
+  Enter:* `git --git-dir=D:/raptor-work/<chat>/talon.git push talon main` *(the chat's real folder written in). A GitHub
+  sign-in window may open — sign in as yourself. It takes about a minute. It worked if the last lines
   include* `* [new branch]      main -> main`*. If you see* `rejected`*,* `remote: error` *or* `GH013`*, change
   nothing — copy what it says to me."* **Then, in this order** (round 2, row 5 — the first branch pushed into an
   empty project, `load-1`, became its default branch, and GitHub refuses to delete a default branch): `gh api -X
@@ -634,8 +648,9 @@ The model: Fable, high (his rule for a risky one-off). Record his go as a ruling
   NEW` shows `main` alone. If push protection refuses a push (`GH013`), stop: read what it names; nothing is
   bypassed without his word (D1408).
 - [ ] 4.4 The agent pushes every other branch **by its own name, about 50 names a push, never a pattern**: a script
-  prints the push lines from `old-heads.txt` without `main` and `gh-pages` (701 names → 15 lines of the form `git -C
-  …/talon.git push talon <name> <name> …`), each run as printed; the guard looks every name up, so small batches
+  prints the push lines from `old-heads.txt` without `main` and `gh-pages` (700 names → 14 lines of the form `git -C
+  …/talon.git push talon <name> <name> …`; rehearsal 2's first 50 took 5.5 s), each run as printed — by the agent as
+  its own command, never inside a script, which the guard cannot read; the guard looks every name up, so small batches
   stay inside its time. Never `--all`, `--mirror`, `--branches`, a `*`; nothing aimed at `main`. No tags exist.
 - [ ] 4.5 Check: `git ls-remote --heads NEW | sort` equals the mirror's heads in the same shape, id for id; default
   branch is `main`; `git ls-remote --heads OLD | sort` still equals `R/old-heads.txt` (nobody pushed to the old
@@ -931,31 +946,44 @@ and step 1.6 may not be asked.
 
 | Check | Result | Number or evidence |
 |---|---|---|
-| The three scripts and the extra-keep list in `K` equal appendices A–D (`cmp` with a copy cut from this file) | not run | |
-| Tool versions: Python, `git_filter_repo`, git, the shell (Git Bash); the scanner of 0.3 on the PC, its checksum | not run | |
-| `live-branches.txt` by step 1.2's line: every unmerged branch (as many as the line gives without its last `grep`, the stale file being empty), how many, the oldest; the aged-branch fixture's picture on the list | not run | |
-| The stale, unmerged branch fixture: left off the list by step 1.2's line; the keep-list script runs through after 2.2's deletions; with a list made without the last `grep` it stops with nothing written | not run | |
-| The baseline list (`K/r2/day`): paths, MB, by reason; the hand read of its three lists done, lines added or none | not run | |
-| References removed before the filter (`refs/pull/*`, `gh-pages`; `stale-heads.txt` empty): how many | not run | |
-| The keep list from the mirror (`K/r2/final`) byte-identical to the baseline (2.3); time for one run | not run | |
-| The extra-keep list: its `e:extra` lines on the list (614 expected on `main`) and passed by V5; one scratch-added picture shows with `e:extra`; a line matching nothing writes nothing and the re-run is accepted | not run | |
-| The filter's command line as typed (the mirror's full path its second argument, no `cd`, plain `python`), its run time, its output saved | not run | |
-| The filter's guard: a scratch clone that is not bare, a bare one outside `D:/raptor-work/`, a bare one named as a backup — each refused with nothing run, its references unchanged | not run | |
-| The commit map: lines, none mapped to nothing; `boundary.txt` written | not run | |
-| 3.1–3.3 the verifier: V0, V1, V2, V3, V4, V5 each; the keep files it read, checked against the live-branch list | not run | |
-| The verifier's negative tests fail as they must, each running through to the end: step 0.2's four; a live-branch list with a branch too many, one with a branch missing, no list given | not run | |
-| 3.4 the keep-list script on the new history keeps the same pictures by id and path, `main` and every live branch; the lines whose reasons changed, none lost; no new "named but absent" line; the named folders and examples | not run | |
-| 3.5 every page (231 expected), every state: pages opened, controls pressed, pictures loading old / new, pages or states that differ (0 to pass); `allavail-common`'s Desktop state shows its two pictures in the new | not run | |
-| 3.6 size after repack (was 1.41 GiB without the kept pictures; expected about 2.4 GB); `fsck --full` | not run | |
-| 3.7 build; unit tests of both projects; the original's 728/0; `docsize`; Docs guard self-tests; drawing-check tests | not run | |
-| Every file under `raptor-port/docs/mock/` has the old `main`'s id | not run | |
-| 3.8 the strict whole-history secrets scan with the re-keyed allow-list | not run | |
-| Trial push to private `talon-rehearsal`: time; stretches `main` needed; default branch set to `main` and read back, then the load branches deleted; a 50-name batch line and a `load-1` push accepted by the guard | not run | |
+| The three scripts and the extra-keep list in `K` equal appendices A–D (`cmp` with a copy cut from this file) | passed | Cut from `main`'s copy of this file: keep-list 22,124 bytes, filter 3,630, verify 8,297, extra-keep 3,371 (28 lines); each byte-identical to chat 308's cut, copied into `K` and compared again |
+| Tool versions: Python, `git_filter_repo`, git, the shell (Git Bash); the scanner of 0.3 on the PC, its checksum | passed | Python 3.14.7, `import git_filter_repo` ok, git 2.55.0.windows.5, Git Bash, node 24.21.0; gitleaks 8.30.1, its download's SHA-256 (`d29144de…afc4e`) equal to the release's checksum list, unpacked into its own empty folder |
+| `live-branches.txt` by step 1.2's line: every unmerged branch (as many as the line gives without its last `grep`, the stale file being empty), how many, the oldest; the aged-branch fixture's picture on the list | passed | 110 on backup 1; without the last `grep` 110, byte-identical; the oldest `claude/read-handoff-tnpepg` (last commit 9 Aug 26). The aged fixture (cut from `main` as of 1 Oct, its picture named nowhere on `main`) made 111, its picture kept as `b:plans:file` |
+| The stale, unmerged branch fixture: left off the list by step 1.2's line; the keep-list script runs through after 2.2's deletions; with a list made without the last `grep` it stops with nothing written | passed | Left off (110, equal to the real list); after 2.2's deletions in the copy, exit 0, 266 s; the list without the last `grep` (111) stops, exit 1, "Not a valid object name stale-proof", no folder written |
+| The baseline list (`K/r2/day`): paths, MB, by reason; the hand read of its three lists done, lines added or none | passed | Exit 0, 251 s; `main`: 101,186 pictures, 8,485 kept (909.4 MB), 92,701 dropped; 10,423 paths in all; 614 `e:extra` (by reason: the files in `K/r2/day`). Hand read of 52 lines (39 folders, 9 option names, 4 pages): none added in the rehearsal; **one recommended for the day's extra-keep list at 1.5: `2026-10-19-rally-changes/final/`** (4 pictures its sheet calls "final pictures for his look") |
+| References removed before the filter (`refs/pull/*`, `gh-pages`; `stale-heads.txt` empty): how many | passed | 919 (913 `refs/pull/*/head`, 5 `refs/pull/*/merge`, `gh-pages`), the list equal to backup 1's own; `stale-heads.txt` 0 bytes; 701 heads left, no other reference |
+| The keep list from the mirror (`K/r2/final`) byte-identical to the baseline (2.3); time for one run | passed | Byte-identical, its page lists too; 286 s (251 s on backup 1, 134 s on the new history) |
+| The extra-keep list: its `e:extra` lines on the list (614 expected on `main`) and passed by V5; one scratch-added picture shows with `e:extra`; a line matching nothing writes nothing and the re-run is accepted | passed | 614 on `main`, every row checked by V5; a dropped picture added in a scratch copy kept as `e:extra`; a line matching nothing stops, exit 1, nothing written; the re-run into the same folder accepted, exit 0 |
+| The filter's command line as typed (the mirror's full path its second argument, no `cd`, plain `python`), its run time, its output saved | passed | `python K/talon-filter.py R/final/talon-keep-list.txt D:/raptor-work/319/rehearsal2.git` — exit 0, 33 s (11,201 commits, history written in 13.7 s); output `K/r2/final/filter-run.txt`; the mirror's remotes after: none |
+| The filter's guard: a scratch clone that is not bare, a bare one outside `D:/raptor-work/`, a bare one named as a backup — each refused with nothing run, its references unchanged | passed | Each exit 1, refused for its own reason ("not a bare repository", "not under D:/raptor-work/", "a backup, by its name"), nothing run, references unchanged |
+| The commit map: lines, none mapped to nothing; `boundary.txt` written | passed | 11,202 lines (a header and 11,201), 0 mapped to nothing; `boundary.txt`: old `main` `115ff8108…`, new `17e164ea4…` = the mirror's `main` |
+| 3.1–3.3 the verifier: V0, V1, V2, V3, V4, V5 each; the keep files it read, checked against the live-branch list | passed | 206 s, all pass: V0 701 listed, 0 missing; V1 701/701; V2 `main` 9,278/9,278 commits, all 11,201/11,201; V3 0 dropped pictures left; V4 701 tips, 10,261,177 files compared, 0 differ; V5 111 keep files = `main` + the 110, 295,706 kept rows by path and id, 0 missing. 67 branches with no walk pictures have a keep file of one blank line, never empty |
+| The verifier's negative tests fail as they must, each running through to the end: step 0.2's four; a live-branch list with a branch too many, one with a branch missing, no list given | passed | All seven exit 1 and run to the count: a kept picture removed (V5, also V2, V4); a dropped picture left in (V3); a stray keep file (V5 names it); a list naming no branch; one too many; one missing; none |
+| 3.4 the keep-list script on the new history keeps the same pictures by id and path, `main` and every live branch; the lines whose reasons changed, none lost; no new "named but absent" line; the named folders and examples | passed | 134 s; 111 keep files each side, id and path equal in every one; reasons: 190 lines gained, 0 lost (on `main` the five `2026-11-03-talon/names` pictures gaining `b:mock-page:file-elsewhere`, as the plan foresaw); no new "named but absent"; all 18 named folders and the 4 single examples as the plan counts |
+| 3.5 every page (231 expected), every state: pages opened, controls pressed, pictures loading old / new, pages or states that differ (0 to pass); `allavail-common`'s Desktop state shows its two pictures in the new | passed | Chat B: 231 pages, 0 failing; 8,195 controls pressed each side, 8,426 states compared; 608 pictures reached only by a link checked; 828 dead in both (never committed — not the shrink's); 84 min. Two planted failures caught in their own states, `allavail-common`'s only in Desktop; passed again put back. The 37 pages' 860 screenshots looked at (`D:/raptor-work/320/mock-pages/`). Not covered: background pictures (2 pages), video, two presses in a row, keyboard-only controls, hover, sliders and text boxes, timed swaps (6 pages), preloaded pictures, links to another page beyond the file's presence |
+| 3.6 size after repack (was 1.41 GiB without the kept pictures; expected about 2.4 GB); `fsck --full` | passed | Chat B: 2.33 GiB after `gc --aggressive` (2.4 GB on disk), one pack, 163,357 objects; `fsck --full` clean; 350 s |
+| 3.7 build; unit tests of both projects; the original's 728/0; `docsize`; Docs guard self-tests; drawing-check tests | passed (one failed run explained) | Chat B, old and new alike: build; 17,176 unit tests passed, 0 failed; 728/0; `docsize`; 388 self-test scenarios; the Docs guard 220/220; the drawing check 22/22. The new copy's first unit run failed 7 tests because chat B ran a browser check alongside it; re-run alone, the old copy's exact counts |
+| Every file under `raptor-port/docs/mock/` has the old `main`'s id | passed | 5,991 entries old and new, byte-identical |
+| 3.8 the strict whole-history secrets scan with the re-keyed allow-list | failed, then passed | The re-keyed list (21 lines, 12 ids, each checked by a fresh Fable) passed its self-test; the scan found 3 `generic-api-key` lines in three walk scripts of 1–3 Dec 26 — picture file names, already in Raptor's history, after the 31 Oct scan the list was made from. On his D3435 they were counted as not secrets in a working copy of the list: 9,843 commits and 740 merges, nothing found, 117 s. **Done 8 Dec 26 (D3447):** the three lines on the project's own allowed list by file and line; Raptor's whole history scanned with it, nothing found (10,112 commits, 754 merges) |
+| Trial push to private `talon-rehearsal`: time; stretches `main` needed; default branch set to `main` and read back, then the load branches deleted; a 50-name batch line and a `load-1` push accepted by the guard | passed | `main`'s whole history packs to 1.80 GB — **under** the 2 GB limit (16 Oct 0.71 GB, 2 Nov 1.05 GB, 20 Nov 1.44 GB): one stretch was used anyway to prove the way, `load-1` = `main` as of 2 Nov, 1.05 GB in 65 s, accepted by the guard; his own pasted line then sent the rest of `main`, 722 MiB in about 40 s (19 MiB/s). Default set to `main` and read back, `load-1` deleted, `main` alone; a 50-name batch line accepted by the guard, 5.5 s; 51 branches on the project equal the mirror's, id for id. GitHub refused its secret scanning on a private project ("not available"), so 4.1 stays untried for a public talon; it warned (not refused) of one 58.41 MB file, `2026-10-02-rally-workspan-evidence.zip`, over its 50 MB advice. **His first paste was refused, nothing sent:** his Terminal panel's git will not open a bare copy named with `-C` (`safe.bareRepository` is `explicit` there); `git --git-dir=<copy> …` works — every line he pastes on the day uses that form |
 | One old walk fetched from the archive to D by 6.2's recipe: time, pictures counted | not run | |
 | The agent's Write and Edit into a separate clone: allowed or refused | not run | |
 | Step 6's way back, on the PC, three cases — a change merged, one on a new branch, one on an old carried-over branch: each recovery branch equals its talon tip, dropped pictures aside; the third carries that one commit's files only | not run | |
 | The old copies after the swap, on a throwaway set — one inside the main folder, one beside it, a new copy of the same inside name: `git worktree repair` with the paths re-ties both old ones, leaves the new one, all three read back | not run | |
-| `talon-rehearsal` deleted (his clicks, his go) | not run | |
+| `talon-rehearsal` deleted (his clicks, his go) | not run | Waiting on his clicks, put to him at the end of part 9 (8 Dec 26) |
+| Backup 1 only read: its references compared after parts 6 and 12 and at the end | passed | 1,620 lines, byte-identical to `R/b1-refs-before.txt`: chat B after part 6; chat A after part 1, after part 12's copies were made, and at the end, after part 9 |
+
+Run on 8 Dec 26 by chat 319 (chat A: parts 0–5, 8, 9, 12, 14) and chat 320 (chat B: parts 6, 7, 10, 11, 13 —
+its own lines in `K/r2/chat-b-results.md`), both Opus, with seven narrow Fable checks (his D3421, D3422); the
+running log `D:/raptor-work/319/log.md`. **Failed on the way, and what was done:** part 12's first run (chat A's
+own removal step used a command git refuses in a bare copy — put back, fixed, re-read by a fresh Fable, then
+passed); part 8's scan (three old findings, judged on his D3435, then passed); the new copy's first unit run (chat
+B's browser check alongside — re-run alone, passed); part 9's ready check (a loop in chat A's script ran one turn
+too many and refused; fixed, passed) and his first paste (`-C` on a bare copy, refused before anything was sent;
+`--git-dir=` works). Every script ran from a frozen copy after part 4's slip (a script edited while it ran read on
+into its new end). **Not covered:** a push refused by GitHub's push protection (`GH013`) — the private practice
+project has none, so 4.3's stop is unproven; secret scanning on a public project (4.1); the page check's gaps
+listed in its row (3.5).
 
 ## Not determined when this was written
 
@@ -985,7 +1013,8 @@ and step 1.6 may not be asked.
   stories for folders — a change to appendix A's class table, read once more before it runs.
 - ~~Rules (b) and (e) do not reach an unmerged branch older than 30 days~~ — round 3, row 5: every unmerged branch
   is read, whatever its age (110 on backup 1).- **How long the keep list takes for every unmerged branch** — about 4 minutes for 111 on 7 Dec; it
-  runs three times on the day (1.5, 2.3, 3.4). Rehearsal 2 times it.
+  runs three times on the day (1.5, 2.3, 3.4). Rehearsal 2 timed it: 251 s on backup 1, 286 s on the mirror, 134 s
+  on the new history.
 - **Whether step 3.5's script can press every control of every page** — written as a rule (every button, tab,
   option; a state that cannot be pressed in both checkouts fails), not yet written as a script; Astra's proof by
   hand on one page (`D:/raptor-work/303/copy3/.astra-out/page-proof/`) is the model. Rehearsal 2 writes and runs
@@ -1472,7 +1501,7 @@ console.log(bad ? `\n${bad} CHECK(S) FAILED — stop` : '\nALL PASS')
 process.exit(bad ? 1 : 0)
 ```
 
-## Appendix D — `extra-keep.txt` (the hand-kept list of 7 Dec 26, 28 lines, unchanged by revision 5 and read by its every run; each line is a path, one tab, its reason — the tab must survive the copy)
+## Appendix D — `extra-keep.txt` (the hand-kept list of 7 Dec 26, 28 lines, unchanged by revision 5 and read by its every run — 29 since 8 Dec 26, when D3447 added `rally-changes/final/` from rehearsal 2's hand read; each line is a path, one tab, its reason — the tab must survive the copy)
 
 ```text
 # extra-keep.txt — pictures added to the keep list by hand, each with its reason. One line each: <what><TAB><reason>.
@@ -1499,6 +1528,7 @@ process.exit(bad ? 1 : 0)
 2026-10-27-trk-scrollbars/*.png	the question page's pictures (D1405, D1406)
 2026-10-17-allavail-common/*.png	today and proposed for the questions of D955
 2026-10-19-rally-changes/*.png	the candidate marks put to him (D1035-D1037)
+2026-10-19-rally-changes/final/	the four final pictures for his look (its sheet: "Final pictures for his look"); found by rehearsal 2's hand read, added on his D3447
 2026-11-04-topbar-names/topbar/	shown by the questions page docs/mock/2026-11-04-topbar-names (D1643)
 2026-11-08-lw-pin-last-frame/pics/	shown by the page docs/mock/2026-11-08-lw-pin-last-frame
 2026-10-11-group-input-one-row/w2/s6-before.png	shown by docs/mock/leftovers-built-14oct.html
