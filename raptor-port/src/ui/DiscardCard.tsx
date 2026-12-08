@@ -33,6 +33,7 @@ import { lastCaret, caretBack } from './lastcaret'
 import { escCloses } from './sheetfocus'
 import { closeBellList } from './topstate'
 import { bringForward } from './winorder'
+import { DRAWER, setDrawer } from './pops'
 
 /* the menus a card hangs INSIDE, above their own layer (F1) — 27-ask-card.css lifts a card drawn in each: the top bar's
    squadron menu; the ☰ menu's panel (G1-3 — Logout's card, round two's drawing 02, the phone: a host added, the helper's
@@ -104,6 +105,12 @@ function caretBox(s: DiscardStanding): { box: HTMLElement; form: HTMLElement } |
 function keepEditing(s: DiscardStanding): void {
   const to = caretBox(s)
   if (to) {
+    /* THE ☰ MENU IT WAS ASKED FROM CLOSED FIRST (the fix round's item 3, chat 325 — Astra's finding 4; Keep editing closes the
+       menu it was asked from, ruled D3442, card 154's reading 2): the menu holds the page still while open and, as it closes
+       on the page and squadron it opened on, puts the page's old scroll back (Drawer.tsx). Closed after the form was brought
+       into view, it scrolled the form out of sight again; closed here, committed at once, its old scroll is put back first
+       and the form is brought into view after it. Every other way the menu closes is as before */
+    if (DRAWER && s.at?.closest('#drawer')) flushSync(() => { setDrawer(false); notify() })
     /* THE FORM'S OWN PART OF ADMIN SHOWN FIRST (ruled D3442, card 154's reading 1 — Keep editing brings Users back into view
        with the cursor in his box when he had moved to Squadrons, "on another part of Admin too"; the G1-2b brief's Fable check
        F8): both lists stay mounted while another section shows, so the form keeps its words; Admin takes one outside request

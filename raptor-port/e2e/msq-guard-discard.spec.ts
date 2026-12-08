@@ -1139,3 +1139,81 @@ for (const size of [{ name: 'a desktop', width: 1536, height: 864, touch: false 
     })
   })
 }
+
+/* THE FIX ROUND (chat 325) — ITEMS 2 AND 3 ON HIS IPHONE (402 × 874, touch), Astra's findings 3 and 4, each read on the screen
+   after everything has settled: the box holding the keys is what lies at its own middle (document.elementFromPoint), so it is
+   in front of every window and in view. jsdom lays nothing out and stacks nothing, so these two are proved here.
+   - item 2: Keep editing gave the keys back to the settings window's box but left the Calendar it opened in front of it — on
+     a phone the Calendar fills the screen (his D3413 142 A: Keep editing brings the form back into view);
+   - item 3: Keep editing scrolled "Add a person" back into view, then the ☰ menu's closing put the page's old scroll back,
+     so the form went out of view again. */
+const FIX = 'D:/raptor-work/325/walks/g1-fix'
+test.describe('G1-fix on his iPhone (402 × 874, touch)', () => {
+  test.use({ viewport: { width: 402, height: 874 }, hasTouch: true })
+  for (const c of [
+    { name: 'Inputs calendar settings', tab: null, gear: '#inGear', win: 'inputsset', days: 'iset-days', one: async (p: Page) => { await p.locator('[data-testid="iset-memberfile"]').tap() }, box: '[data-testid="iset-lead"]' },
+    { name: 'SANS calendar settings', tab: '#inSansMode', gear: '[data-testid="sc-gear"]', win: 'sansset', days: 'sset-days', one: async (p: Page) => { await p.locator('[data-testid="sset-yellow"]').fill('2') }, box: '[data-testid="sset-amber"]' },
+  ]) {
+    test(`item 2: ${c.name} at two boxes, its "Calendar…" over it, 149 picked from the top bar, Keep editing — the settings window in front, its box at its own middle holding the keys`, async ({ page }) => {
+      await login(page)
+      await go(page, 'inputs')
+      if (c.tab) await page.locator(c.tab).tap()
+      await page.locator(c.gear).tap()
+      await expect(page.locator(`[data-testid="win-${c.win}"]`)).toBeVisible()
+      await c.one(page)
+      await page.locator(c.box).fill(c.win === 'sansset' ? '5' : '10')
+      await page.locator(`[data-testid="${c.days}"]`).tap()
+      await expect(page.locator('[data-testid="win-days"]')).toBeVisible()
+      expect(await page.evaluate(() => document.querySelector('.floatwin.front')?.getAttribute('data-winid')), 'the premise: the Calendar in front').toBe('days')
+      await page.locator('#sqnMenuBtn').tap()
+      await page.locator('#sqnMenu .sqm-row[data-unit="u149"]').tap()
+      await page.waitForSelector(CARD)
+      await page.locator('[data-testid="discard-stay"]').tap()
+      await expect(page.locator(CARD)).toHaveCount(0)
+      await page.waitForTimeout(300)
+      await page.screenshot({ path: `${FIX}/item2-kept-phone-${c.win}.png` })
+      expect(await page.evaluate(() => document.querySelector('.floatwin.front')?.getAttribute('data-winid')), 'the settings window in front').toBe(c.win)
+      const at = await atMiddle(page, c.box)
+      expect(at, `the box at its own middle: ${at.hit}`).toEqual({ same: true, hit: at.hit })
+      expect(await page.evaluate(s => document.activeElement === document.querySelector(s), c.box), 'the keys in it').toBe(true)
+      await expect(page.locator('[data-testid="win-days"]'), 'the Calendar still open').toHaveCount(1)
+      expect(await page.locator(c.box).inputValue(), 'as typed').toBe(c.win === 'sansset' ? '5' : '10')
+    })
+  }
+  test('item 3: "Add a person" scrolled out of view, a ☰ menu page link, Keep editing — after the menu has closed and settled, Initials at its own middle, holding the keys', async ({ page }) => {
+    await login(page)
+    await users(page)
+    await addPersonTwo(page)
+    await page.evaluate(() => window.scrollBy(0, 1400))
+    await page.waitForTimeout(200)
+    const before = await page.evaluate(() => document.querySelector('#accAddBlock')!.getBoundingClientRect().bottom)
+    expect(before, 'the premise: the form above the screen').toBeLessThan(60)
+    await page.locator('#burger').tap()
+    await page.waitForSelector('#drawer.open')
+    await page.locator('#drawerNav a[data-page="inputs"]').tap()
+    await page.waitForSelector(CARD)
+    await page.locator('[data-testid="discard-stay"]').tap()
+    await expect(page.locator(CARD)).toHaveCount(0)
+    await expect(page.locator('#drawer.open'), 'the menu closed').toHaveCount(0)
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: `${FIX}/item3-kept-phone.png` })
+    const ini = await atMiddle(page, '#accAddIni')
+    expect(ini, `Initials in view after the menu's cleanup: ${ini.hit}`).toEqual({ same: true, hit: ini.hit })
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('accAddIni')
+    expect(await page.evaluate(() => (window as any).CURPAGE)).toBe('admin')
+  })
+  test('item 3 (pin): the ☰ menu opened and closed by Escape with nothing asked — the page\'s scroll as it was', async ({ page }) => {
+    await login(page)
+    await users(page)
+    await page.evaluate(() => window.scrollBy(0, 600))
+    await page.waitForTimeout(200)
+    const y = await page.evaluate(() => (document.scrollingElement || document.documentElement).scrollTop)
+    expect(y, 'the premise: scrolled').toBeGreaterThan(100)
+    await page.locator('#burger').tap()
+    await page.waitForSelector('#drawer.open')
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#drawer.open')).toHaveCount(0)
+    await page.waitForTimeout(200)
+    expect(await page.evaluate(() => (document.scrollingElement || document.documentElement).scrollTop)).toBe(y)
+  })
+})
