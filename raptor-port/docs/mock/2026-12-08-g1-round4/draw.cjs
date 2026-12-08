@@ -21,7 +21,9 @@ const VERSION = 'g1-round4 draw v1'
 const ORIGIN = process.env.G1_ORIGIN || 'http://localhost:4296/'
 const ONLY = process.env.ONLY || ''
 const ROOT = __dirname
-const OUT = ONLY ? path.join(ROOT, 'only-' + ONLY) : ROOT
+/* HERE=1 with ONLY: the one flow's pictures, facts and measures into this folder itself (round four's second part, added
+   after the first run — nothing else in the folder is touched) */
+const OUT = ONLY && !process.env.HERE ? path.join(ROOT, 'only-' + ONLY) : ROOT
 const LOGDIR = process.env.LOGDIR || 'D:/raptor-work/323/draw4-out'
 const CHROMIUM = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium'
 const launchOptions = fs.existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {}
@@ -1217,8 +1219,193 @@ async function SANS() {
   } finally { await browser.close() }
 }
 
-const EXPL = { X1, X2, X3, X4, X5, X6, X7, X8, X9, X10, X11 }
-const ALL_FLOWS = { R5, R6, R8, R9, R8today, Q1, Q2, Q3, CHIP, BADGE, QUALS, SANS }
+/* ============================================================================ ROUND FOUR'S SECOND PART (the same night) */
+/* Bandit added on 142's Users and given a sign-in ("bandit") — round three's staging, copied; returns his id. The sign-in
+   given is the step the top bar's Undo would take back. */
+async function banditWithSignIn(page, dev) {
+  await toUsers(page, dev)
+  await page.click('#accAddOpen')
+  await setVal(page, '#accAddCs', 'Bandit'); await setVal(page, '#accAddIni', 'BK')
+  await pick(page, '#accAddSeat', 'Pilot'); await pick(page, '#accAddCat', 'C')
+  await page.click('#accAdd'); await sleep(900)
+  const pid = await page.$$eval('[data-testid="acc-groups"] .acc-row', rs => rs.find(r => /Bandit/.test(r.querySelector('.acc-name')?.textContent || ''))?.dataset.person)
+  if (!pid) fail('Bandit was not added')
+  await page.click(`.acc-row[data-person="${pid}"] .acc-tap`); await sleep(400)
+  await setVal(page, `.acc-row[data-person="${pid}"] #accGiveName`, 'bandit')
+  await page.click(`.acc-row[data-person="${pid}"] #accGive`); await sleep(900)
+  log(`    Bandit added (${pid}) and given the sign-in "bandit"; the note "${await toast(page)}"`)
+  return pid
+}
+/* his row open again, the sign-in and the role changed (two boxes) — round three's */
+async function banditRowTwoBoxes(page, pid) {
+  const R = `.acc-row[data-person="${pid}"]`
+  if (!(await vis(page, `${R} #accEdName`))) { await page.click(`${R} .acc-tap`); await sleep(400) }
+  await setVal(page, `${R} #accEdName`, 'bandit.k')
+  const role = await page.$eval(`${R} #accEdRole`, s => [...s.options].find(o => !o.selected)?.textContent.trim())
+  await pick(page, `${R} #accEdRole`, role)
+  return { head: await page.$eval(`${R} .acc-name`, e => e.textContent.trim()), role }
+}
+/* the grey note as it stands on screen: its words and its box */
+const noteRead = page => page.evaluate(() => {
+  const t = document.querySelector('#toastEl'); if (!t) return null
+  const r = t.getBoundingClientRect(), cs = getComputedStyle(t)
+  return { text: t.textContent.trim(), shown: r.width > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) > 0.05, box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], cls: t.className }
+})
+
+/* ---- U: "No second note after Discard at an Undo" — today (the note shows) and as ruled (no note) ---- */
+async function U() {
+  const dev = DEVICES.desk
+  for (const res of ['today', 'ruled']) {
+    log(`\n== U ${dev.name}: Undo with Bandit's row open, two boxes changed — ${res} ==`)
+    const { browser, page } = await newPage(dev, 'U' + res)
+    try {
+      const pid = await banditWithSignIn(page, dev)
+      const R = `.acc-row[data-person="${pid}"]`
+      /* (the note of the sign-in given gone by itself first, so the only note on screen after Undo is Undo's) */
+      for (let i = 0; i < 40 && (await noteRead(page))?.shown; i++) await sleep(250)
+      const row = await banditRowTwoBoxes(page, pid)
+      const u = await undoRead(page)
+      const before = { rowHead: row.head, signIn: await page.inputValue(`${R} #accEdName`), role: row.role, undo: u, undoFree: await under(page, '#undoBtn'), note: await noteRead(page) }
+      log('    before Undo:', before)
+      if (u.disabled || before.undoFree !== 'free') fail('Undo cannot be pressed')
+      await page.hover('#undoBtn')
+      await page.mouse.click(...(await centre(page, '#undoBtn')))
+      await sleep(500)
+      const after = { rowOpen: await vis(page, `${R} #accEdName`), rowShown: await vis(page, R), signInNow: await page.$eval(`${R} .acc-name`, e => e.closest('.acc-row').innerText.replace(/\s+/g, ' ').slice(0, 120)).catch(() => null), question: await vis(page, '.askcard'), note: await noteRead(page), redo: await undoRead(page, '#redoBtn') }
+      log('    Undo pressed (today: no question yet — the guard at Undo is not built):', after)
+      if (after.rowOpen) fail('the row did not close')
+      if (!after.note || !after.note.shown) fail('no grey note after Undo')
+      if (res === 'today') {
+        fact('U-today', { staged: 'Saber (admin) added Bandit (pilot) on 142\'s Admin → Users and gave him the sign-in "bandit" (the step Undo takes back); his row opened again, sign-in "bandit" → "bandit.k" and the role changed; Undo on the top bar pressed', before, after })
+        await pressed(page, '#undoBtn')
+        await page.mouse.move(1300, 860)
+        const cap = `Today: Undo pressed with Bandit's row open, his sign-in and role changed. The step is taken back, the row closes and a note at the screen's foot says "${after.note.text}"`
+        await shot(page, '09a-undo-note-today-desktop', [R, '#toastEl'], cap)
+        continue
+      }
+      /* AS RULED: the same moment after "Discard" on the card — the row closed, the step taken back, and no grey note. The
+         note's element is hidden in this picture only (the drawing's; nothing here is built), its place marked dashed. */
+      const place = after.note.box
+      await page.evaluate(b => {
+        const t = document.querySelector('#toastEl'); t.style.setProperty('visibility', 'hidden', 'important')
+        const d = document.createElement('div'); d.className = 'g1-nonote'
+        Object.assign(d.style, { position: 'fixed', left: b[0] + 'px', top: b[1] + 'px', width: b[2] + 'px', height: b[3] + 'px', border: '2px dashed #ff2d95', borderRadius: '10px', boxSizing: 'border-box', zIndex: 2000, pointerEvents: 'none', background: 'rgba(14,17,21,.88)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: "600 12px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif", color: '#ff8cc6' })
+        d.textContent = 'No note here'
+        document.body.appendChild(d)
+      }, place)
+      fact('U-ruled', { drawn: 'the same moment after Discard on the card: the row closed, the step taken back; the grey note hidden in the picture only, its place marked dashed ("No note here")', noteHidden: after.note.text, noteBox: place })
+      await page.mouse.move(1300, 860)
+      await shot(page, '09b-undo-no-note-ruled-desktop', [R, '.g1-nonote'],
+        'As ruled: the same Undo, after "Discard" on the question. The step is taken back and the row closes, and no note shows: he has just chosen to discard.')
+    } finally { await browser.close() }
+  }
+}
+
+/* ---- LW: the Leave War's events window's own Undo, Cinch's picked days half typed — is the picked-days panel still open? ---- */
+async function LW() {
+  const dev = DEVICES.desk
+  log(`\n== LW ${dev.name}: Cinch's 14–16 Dec picked and typed, then the war's settings → Events, a delete, the note's Undo ==`)
+  const { browser, page } = await newPage(dev, 'LW')
+  try {
+    await toLeaveWar(page, dev)
+    if (!(await dragDays(page, 'snap', '2026-12-14', '2026-12-16'))) fail('no panel for the days dragged')
+    const head = await page.$eval(T('select-sheet') + ' .bidsheet-hd', e => e.innerText.replace(/\s+/g, ' ').trim())
+    await setVal(page, T('sel-remarks'), 'Family trip')
+    await press(page, dev, T('sel-portion-am'))
+    const am = await page.$eval(T('sel-portion-am'), b => b.getAttribute('aria-pressed'))
+    log(`    the panel "${head}"; Remarks "Family trip"; AM pressed: ${am}`)
+    if (am !== 'true') fail('AM did not take')
+    const gear = { free: await under(page, T('settings-open')) }
+    log('    the war\'s gear:', gear)
+    await press(page, dev, T('settings-open')); await sleep(500)
+    const s1 = { panel: await vis(page, T('select-sheet')), remarks: await page.inputValue(T('sel-remarks')).catch(() => null), sheets: await page.$$eval('.bidsheet, [data-testid$="-sheet"]', es => es.filter(e => e.getBoundingClientRect().width).map(e => e.dataset.testid || e.className.split(' ')[0])), question: await vis(page, '.askcard'), note: await toast(page) }
+    log('    after the gear:', s1)
+    await dbg(page, 'LW-after-gear')
+    if (!(await vis(page, T('settings-events')))) { fact('LW', { panelHead: head, afterGear: s1, reached: false }); fail('no "Events…" after the gear') }
+    await press(page, dev, T('settings-events')); await sleep(700)
+    const s2 = { panel: await vis(page, T('select-sheet')), remarks: await page.inputValue(T('sel-remarks')).catch(() => null), events: await vis(page, T('events-sheet')), sheets: await page.$$eval('.bidsheet, [data-testid$="-sheet"]', es => es.filter(e => e.getBoundingClientRect().width).map(e => e.dataset.testid || e.className.split(' ')[0])), question: await vis(page, '.askcard'), note: await toast(page) }
+    log('    after "Events…":', s2)
+    await dbg(page, 'LW-after-events')
+    const x = await page.$$eval('[data-testid^="evdel-"]', es => es.filter(e => e.getBoundingClientRect().width).map(e => e.dataset.testid))
+    log('    the events\' ✕:', x.slice(0, 6), x.length)
+    if (!x.length) fail('no event to delete')
+    const del = T(x[0])
+    const evName = await page.$eval(T('evline-' + x[0].slice(6)), e => e.innerText.replace(/\s+/g, ' ').trim()).catch(() => null)
+    await press(page, dev, del); await sleep(300)
+    const asked = await page.$eval(T('evkind-' + x[0].slice(6)), e => e.textContent.trim()).catch(() => null)
+    await press(page, dev, del); await sleep(600)
+    const s3 = { deleted: evName, askedFirst: asked, undoNote: await page.$eval(T('events-undo-note'), e => e.innerText.replace(/\s+/g, ' ').trim()).catch(() => null), undoFree: await under(page, T('events-undo')), panel: await vis(page, T('select-sheet')), remarks: await page.inputValue(T('sel-remarks')).catch(() => null), am: await page.$eval(T('sel-portion-am'), b => b.getAttribute('aria-pressed')).catch(() => null), events: await vis(page, T('events-sheet')), sheets: await page.$$eval('.bidsheet, [data-testid$="-sheet"]', es => es.filter(e => e.getBoundingClientRect().width).map(e => { const r = e.getBoundingClientRect(); return [e.dataset.testid || e.className.split(' ')[0], Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), getComputedStyle(e).zIndex] })), topUndo: await undoRead(page) }
+    log('    after the delete:', s3)
+    await dbg(page, 'LW-after-delete')
+    /* where the note stands, and what is over its Undo — read three times (a note that slides in is read once settled) */
+    for (const wait of [0, 600, 1500]) {
+      await sleep(wait)
+      s3['noteAt' + wait] = await page.evaluate(() => {
+        const n = document.querySelector('[data-testid="events-undo-note"]'), b = document.querySelector('[data-testid="events-undo"]')
+        if (!n || !b) return 'no note'
+        const r = n.getBoundingClientRect(), br = b.getBoundingClientRect(), cs = getComputedStyle(n)
+        const stack = document.elementsFromPoint(br.left + br.width / 2, br.top + br.height / 2).slice(0, 5).map(e => (e.dataset.testid || e.className.toString().split(' ')[0] || e.tagName))
+        const anc = []; for (let e = n.parentElement; e && e !== document.body; e = e.parentElement) { const s = getComputedStyle(e); if (s.transform !== 'none' || s.overflow !== 'visible' || s.zIndex !== 'auto') anc.push([e.dataset.testid || e.className.toString().split(' ')[0], s.transform !== 'none' ? 'transform' : '', s.overflow, s.zIndex]) }
+        return { note: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], undo: [Math.round(br.left), Math.round(br.top), Math.round(br.width), Math.round(br.height)], opacity: cs.opacity, z: cs.zIndex, position: cs.position, stack, ancestors: anc }
+      })
+      log(`    the note after ${wait} more ms:`, s3['noteAt' + wait])
+    }
+    s3.undoFree = await under(page, T('events-undo'))
+    await dbg(page, 'LW-note-settled')
+    fact('LW', { staged: 'Saber (admin) on the Leave War dragged Cinch\'s 14–16 Dec, typed "Family trip" in Remarks and pressed AM; then the war\'s gear, "Events…", an event\'s ✕ twice (deleted), the note\'s Undo', panelHead: head, afterGear: s1, afterEvents: s2, afterDelete: s3 })
+    if (!s3.undoNote) fail('no note after the delete')
+    if (!s3.panel) { log('    THE PICKED-DAYS PANEL IS GONE by the time the note\'s Undo shows: no card is drawn (it would never ask)'); return }
+    const at = T('events-undo')
+    /* LOOKED LIKE A FAULT (reported, nothing fixed): with the picked-days panel open, the events window is raised over the
+       floating windows (layer 481 — Sheet.tsx: a blocking sheet is raised while a non-blocking one is open) and the note,
+       at the screen's foot on layer 420, stands under it — its Undo neither seen nor pressable by a pointer. The fact
+       picture first (no card), then the note lifted over the window IN THE PICTURE ONLY, so the card can hang from it. */
+    if (s3.undoFree !== 'free') {
+      fact('LW-note-hidden', { undoFree: s3.undoFree, note: s3.noteAt1500, why: 'the events window is raised (layer 481) because the picked-days panel, a non-blocking window, is open; the note stands on layer 420 at the screen\'s foot, under it' })
+      await page.mouse.move(1300, 860)
+      await shot(page, '10a-events-note-hidden-today-desktop', [T('events-sheet')],
+        'Today: an event just deleted in the events window, with the panel for Cinch\'s picked days open under it. The note with Undo ("PH deleted") stands at the screen\'s foot under the events window: it cannot be seen or pressed.')
+      await page.$eval(T('events-undo-note'), n => n.style.setProperty('z-index', '482', 'important'))
+      s3.undoFreeLifted = await under(page, at)
+      log('    the note lifted over the window (the picture only): its Undo', s3.undoFreeLifted)
+      if (s3.undoFreeLifted !== 'free') fail('the note\'s Undo cannot be pressed even lifted')
+    }
+    /* the panel still open under the events window: the card under the note's Undo, over the events window */
+    await page.hover(at)
+    await card(page, at, 'Selected days', null, { minZ: 420 })
+    if (!(await keysOnKeep(page))) {
+      /* the events window holds Tab inside itself: the keys put on Keep editing by the drawing itself (focus with its ring) */
+      const ok = await page.evaluate(() => { const b = document.querySelector('.g1-stay'); b.focus({ focusVisible: true }); return document.activeElement === b && b.matches(':focus-visible') })
+      log('    the keys put on Keep editing by the drawing (focus with its ring):', ok)
+      if (!ok) fail('the keys could not be shown on Keep editing')
+    }
+    await page.mouse.move(1300, 860)
+    await measure(page, 'LW-events-undo-desktop', at)
+    await shot(page, '10-events-window-undo-desktop', [T('events-sheet'), '.g1-card', T('events-undo-note')],
+      'The Undo in the events window\'s note pressed (an event just deleted) with the panel for Cinch\'s picked days half typed ("Family trip", AM) under the window. The card hangs from that Undo; its grey line names "Selected days". (Today that note stands hidden under the events window while the panel is open: lifted over it for this picture.)')
+  } finally { await browser.close() }
+}
+
+/* the control for LW's fault: the same delete with nothing picked on the grid — is the note's Undo seen then? */
+async function X12() {
+  const dev = DEVICES.desk
+  log(`\n== X12 ${dev.name}: the events window's delete with no picked-days panel ==`)
+  const { browser, page } = await newPage(dev, 'X12')
+  try {
+    await toLeaveWar(page, dev)
+    await press(page, dev, T('settings-open')); await sleep(500)
+    await press(page, dev, T('settings-events')); await sleep(700)
+    const x = await page.$$eval('[data-testid^="evdel-"]', es => es.filter(e => e.getBoundingClientRect().width).map(e => e.dataset.testid))
+    await press(page, dev, T(x[0])); await sleep(300); await press(page, dev, T(x[0])); await sleep(900)
+    const s = { events: await page.$eval(T('events-sheet'), e => [e.className, getComputedStyle(e).zIndex]), note: await page.$eval(T('events-undo-note'), e => e.innerText.replace(/\s+/g, ' ')).catch(() => null), undoFree: await under(page, T('events-undo')) }
+    log('    no panel:', s)
+    fact('X12-no-panel', s)
+    await dbg(page, 'X12-no-panel')
+  } finally { await browser.close() }
+}
+
+const EXPL = { X1, X2, X3, X4, X5, X6, X7, X8, X9, X10, X11, X12 }
+const ALL_FLOWS = { R5, R6, R8, R9, R8today, Q1, Q2, Q3, CHIP, BADGE, QUALS, SANS, U, LW }
 
 /* ================================================================================================== THE RUNNER */
 ;(async () => {
@@ -1230,8 +1417,8 @@ const ALL_FLOWS = { R5, R6, R8, R9, R8today, Q1, Q2, Q3, CHIP, BADGE, QUALS, SAN
   else for (const [n, f] of Object.entries(FLOWS)) await run(n, f)
   if (!ONLY || !EXPL[ONLY]) {
     const prev = f => { try { return JSON.parse(fs.readFileSync(path.join(OUT, f), 'utf8')) } catch { return {} } }
-    fs.writeFileSync(path.join(OUT, 'facts.json'), JSON.stringify(ONLY ? { ...prev('facts.json'), ...FACTS } : FACTS, null, 2))
-    fs.writeFileSync(path.join(OUT, 'measures.json'), JSON.stringify(ONLY ? { ...prev('measures.json'), ...MEASURES } : MEASURES, null, 2))
+    if (!ONLY || Object.keys(FACTS).length) fs.writeFileSync(path.join(OUT, 'facts.json'), JSON.stringify(ONLY ? { ...prev('facts.json'), ...FACTS } : FACTS, null, 2))
+    if (!ONLY || Object.keys(MEASURES).length) fs.writeFileSync(path.join(OUT, 'measures.json'), JSON.stringify(ONLY ? { ...prev('measures.json'), ...MEASURES } : MEASURES, null, 2))
   }
   fs.writeFileSync(path.join(LOGDIR, ONLY ? `run-${ONLY}.log` : 'run.log'), LOG.join('\n') + '\n')
   log(ERRORS.length ? `${ERRORS.length} console/page/HTTP error(s)` : 'no console error, page error or 4xx')

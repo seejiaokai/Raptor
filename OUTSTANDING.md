@@ -121,6 +121,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [CAL-DAY-DOTS] — his D3039 (1 Dec 26): a tiny coloured dot under each held day on the small calendar (Pick a range, an input's window), half a dot for a half day — drawn and approved; a day with overlapping inputs shows a dot for each (D3041); not built.
 - [LEAVE-CHANGE-STARTS-CLEAN] — his D3037 (1 Dec 26): any change to a leave removes its remarks and Document, warned first; the grid's Move and the Inputs window's date change keep them today — drawn first; not built.
 - [LW-OLD-FINDS-226] — five older Leave War faults chat 226's walk and reads found (Away line's run sum, lit silent Undo after a Delete, the midnight ring, a press outside an Inputs window, a member keeping the war-approved mark); not built.
+- [LW-EVENTS-NOTE-UNDER] — with days picked on the Leave War, an event deleted in the events window shows its Undo note hidden under the window (8 Dec 26); a small layer fix, a picture for his look.
 - [LW-SILENT-DROPS] — three places on the Leave War where typed words are dropped without a word today, found by the guard rail's count (8 Dec 26): the Event sheet's presets and back, the presets' Done, the OIL tracker's ⚙; not built, for his look.
 - [LW-HOURS-BY-LENGTH] — his D2968 (29 Nov 26): a leave with set hours counts 0.5 or 1 by its length, not by which side of noon; his D3031: six hours or less a half day, more a whole day, the half by the side of noon its middle falls on; across noon built (PR 875); his D3046 (a leave wholly in one half by its length, a medical's leftover keeping its half) not built.
 - [LW-PERIODS-MANAGE] — his D2890, D2891 (28 Nov 26): "+ New period" at the top of the period list; delete or archive a period, its effects drawn and put to him first; not built.
@@ -1034,6 +1035,17 @@ L7 (the rename box's serif letters in WebKit) and a real-iPhone tap of Done with
 - The new day window carries it in its build (the case list `raptor-port/docs/superpowers/specs/2026-12-01-day-window-combinations.md`, its D3037 note). What is built today and keeps them: a leave moved on the Leave War grid (Move, a drag), a leave's kind changed in the bid windows, a leave's dates, half or hours changed in its own window on the Inputs page or the Leave War. Each of those is changed to this rule, drawn for him first (D1625), the warning words a fresh Fable's (D2441).
 - A bid replaced by leave filed on the Inputs page: its remark and document go with it, the leave starts clean, the bell line as built (his D3044, 2 Dec 26, replacing D2959) — nothing built to undo; the build of D2957 adds no moving.
 - **Where:** with the day window's build (D3027), or sooner as a job of its own if he says.
+
+### [LW-EVENTS-NOTE-UNDER] The events window's "deleted" note and its Undo sit hidden under the window while days are picked (filed 8 Dec 26, chat 323) — OPEN
+
+**What:** pressed on the running app by round four's drawing helper (`raptor-port/docs/mock/2026-12-08-g1-round4/README.md`,
+"Looked like a fault"; `facts.json` `LW-note-hidden`, `X12-no-panel`): on the Leave War, with the picked-days panel
+open (days dragged for a person), the war's gear → "Events…" → a holiday deleted: the window is lifted above the panel
+(layer 481) while its note "PH deleted" with its Undo stays at 420 — under the window, unseen and unclickable for its 7
+seconds; the top bar's Undo still takes the delete back. With no days picked the window stays at 80 and the note shows.
+Today's fault, on `main` as on the guard branch; not G1's — G1-4 pins it and builds the question for that Undo (his
+D3413 137 A) so it comes the day the note can be pressed. **To do:** lift the note with its window (one rule in the Leave
+War's window layers), red first, a picture of the note over the window; a job of its own, his look on the picture.
 
 ### [LW-SILENT-DROPS] Three places on the Leave War drop typed words without a word, today (filed 8 Dec 26, chat 321) — OPEN
 

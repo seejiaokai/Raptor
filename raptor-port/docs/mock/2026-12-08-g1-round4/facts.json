@@ -326,5 +326,234 @@
       "lines": []
     },
     "read": "the reminder lists only days from today on which he sits in a flying seat or a sim with nothing filed (leavewar/sansunfiled.ts unfiledNow) — today is the clock's, 8 Dec 26 (leavewar/engine/period.ts localToday); the one week planned is 13–19 Jul 26 (its \"Today\" mark is the demo week's own) and no week from 8 Dec is planned, so there are none"
+  },
+  "U-today": {
+    "staged": "Saber (admin) added Bandit (pilot) on 142's Admin → Users and gave him the sign-in \"bandit\" (the step Undo takes back); his row opened again, sign-in \"bandit\" → \"bandit.k\" and the role changed; Undo on the top bar pressed",
+    "before": {
+      "rowHead": "Bandit",
+      "signIn": "bandit.k",
+      "role": "Admin",
+      "undo": {
+        "disabled": false,
+        "title": "Undo — giving a sign-in"
+      },
+      "undoFree": "free",
+      "note": {
+        "text": "Bandit can sign in now",
+        "shown": false,
+        "box": [
+          690,
+          800,
+          157,
+          38
+        ],
+        "cls": ""
+      }
+    },
+    "after": {
+      "rowOpen": false,
+      "rowShown": true,
+      "signInNow": "Bandit no sign-in · Pilot · CAT C",
+      "question": false,
+      "note": {
+        "text": "Bandit’s row changed while it was open, so nothing was saved. Open it again.",
+        "shown": true,
+        "box": [
+          541,
+          800,
+          454,
+          38
+        ],
+        "cls": ""
+      },
+      "redo": {
+        "disabled": false,
+        "title": "Redo — giving a sign-in"
+      }
+    }
+  },
+  "U-ruled": {
+    "drawn": "the same moment after Discard on the card: the row closed, the step taken back; the grey note hidden in the picture only, its place marked dashed (\"No note here\")",
+    "noteHidden": "Bandit’s row changed while it was open, so nothing was saved. Open it again.",
+    "noteBox": [
+      541,
+      800,
+      454,
+      38
+    ]
+  },
+  "LW": {
+    "staged": "Saber (admin) on the Leave War dragged Cinch's 14–16 Dec, typed \"Family trip\" in Remarks and pressed AM; then the war's gear, \"Events…\", an event's ✕ twice (deleted), the note's Undo",
+    "panelHead": "Cinch 14–16 Dec · 3 days Auto-approve ✕",
+    "afterGear": {
+      "panel": true,
+      "remarks": "Family trip",
+      "sheets": [
+        "select-sheet",
+        "settings-sheet"
+      ],
+      "question": false,
+      "note": ""
+    },
+    "afterEvents": {
+      "panel": true,
+      "remarks": "Family trip",
+      "events": true,
+      "sheets": [
+        "select-sheet",
+        "events-sheet"
+      ],
+      "question": false,
+      "note": ""
+    },
+    "afterDelete": {
+      "deleted": "Thu 1 Jan PH Public holiday ✕",
+      "askedFirst": "Delete — sure?",
+      "undoNote": "PH deleted Undo",
+      "undoFree": "under .hol-line[evline-0-2026-12-25]",
+      "panel": true,
+      "remarks": "Family trip",
+      "am": "true",
+      "events": true,
+      "sheets": [
+        [
+          "select-sheet",
+          488,
+          585,
+          560,
+          265,
+          "80"
+        ],
+        [
+          "events-sheet",
+          208,
+          579,
+          1120,
+          271,
+          "481"
+        ]
+      ],
+      "topUndo": {
+        "disabled": false,
+        "title": "Undo — removing the event “PH” on 1 Jan"
+      },
+      "noteAt0": {
+        "note": [
+          685,
+          796,
+          165,
+          50
+        ],
+        "undo": [
+          779,
+          807,
+          57,
+          28
+        ],
+        "opacity": "1",
+        "z": "420",
+        "position": "fixed",
+        "stack": [
+          "evline-0-2026-12-25",
+          "hol-list",
+          "events-sec-holidays",
+          "events-list",
+          "events-sheet"
+        ],
+        "ancestors": []
+      },
+      "noteAt600": {
+        "note": [
+          685,
+          796,
+          165,
+          50
+        ],
+        "undo": [
+          779,
+          807,
+          57,
+          28
+        ],
+        "opacity": "1",
+        "z": "420",
+        "position": "fixed",
+        "stack": [
+          "evline-0-2026-12-25",
+          "hol-list",
+          "events-sec-holidays",
+          "events-list",
+          "events-sheet"
+        ],
+        "ancestors": []
+      },
+      "noteAt1500": {
+        "note": [
+          685,
+          796,
+          165,
+          50
+        ],
+        "undo": [
+          779,
+          807,
+          57,
+          28
+        ],
+        "opacity": "1",
+        "z": "420",
+        "position": "fixed",
+        "stack": [
+          "evline-0-2026-12-25",
+          "hol-list",
+          "events-sec-holidays",
+          "events-list",
+          "events-sheet"
+        ],
+        "ancestors": []
+      },
+      "undoFreeLifted": "free"
+    }
+  },
+  "LW-note-hidden": {
+    "undoFree": "under .hol-line[evline-0-2026-12-25]",
+    "note": {
+      "note": [
+        685,
+        796,
+        165,
+        50
+      ],
+      "undo": [
+        779,
+        807,
+        57,
+        28
+      ],
+      "opacity": "1",
+      "z": "420",
+      "position": "fixed",
+      "stack": [
+        "evline-0-2026-12-25",
+        "hol-list",
+        "events-sec-holidays",
+        "events-list",
+        "events-sheet"
+      ],
+      "ancestors": []
+    },
+    "why": "the events window is raised (layer 481) because the picked-days panel, a non-blocking window, is open; the note stands on layer 420 at the screen's foot, under it"
+  },
+  "X12-no-panel": {
+    "staged": "the control for LW: Saber on the Leave War, nothing picked on the grid; the war's gear, \"Events…\", an event's ✕ twice (deleted)",
+    "read": {
+      "events": [
+        "bidsheet",
+        "80"
+      ],
+      "note": "PH deleted Undo",
+      "undoFree": "free"
+    },
+    "meaning": "with no picked-days panel open the events window stays on its own layer (80) and the note (420) stands over it, its Undo free — so the note is hidden only while the panel is open (the window raised to 481)"
   }
 }

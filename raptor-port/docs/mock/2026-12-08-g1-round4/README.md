@@ -5,7 +5,8 @@ Drawn for his next round by a fresh Opus helper for chat 323, from the brief
 Input window's "Back to the admin view" chip, and three cases (a holiday's form and a weekday's heading; the Inputs page's
 "Default window"; Admin → Data's two clear forms). Build `dist-g1draw4` of `claude/msq-s1-guard-6ae5e1` at 86108b676
 (G1-1, G1-2a and G1-3's Logout built), served on port 4296, signed in as Saber (`ad`, the master admin of 142) unless
-said. Nothing under `src` was changed; nothing here is built. The page source is `page/index.html` (cards **156** and
+said. A second part, drawn the same night by another fresh Opus helper, adds pictures 09a, 09b, 10a and 10 (card **158**,
+and a line under card 156's part 1) — see "The second part" below. Nothing under `src` was changed; nothing here is built. The page source is `page/index.html` (cards **156** and
 **157** — the coordinator moved the numbering from 155 to 156 on 8 Dec); not published.
 
 **Sizes:** a desktop 1536 × 864, Chromium, 2×; his iPhone 402 × 874, WebKit, touch, 3× (as rounds one to three).
@@ -40,6 +41,10 @@ drawn, is tagged a grey **Today** instead of **New**.
 | 07 | `07-default-window-page-tab-desktop` | desktop | Q2. The card under the Quals tab, grey line "Default window". |
 | 08b | `08b-clear-old-clutter-today-desktop` | desktop | Q3, today. Admin → Data, "Clear old clutter…": "A date range", 1–4 Dec picked; Inputs pressed, then Admin → Data again: "Anything older than a date", nothing picked, no note. |
 | 08 | `08-clear-old-clutter-page-tab-desktop` | desktop | Q3. The card under the Inputs tab, grey line "Clear old clutter". |
+| 09a | `09a-undo-note-today-desktop` | desktop | Second part, card 158, **Today** (grey tag). Saber added Bandit (Pilot, CAT C) on 142's Users and gave him the sign-in "bandit"; his row open again, sign-in "bandit.k" and Role → Admin (two boxes); the top bar's Undo ("Undo — giving a sign-in") pressed: no question (not built), the sign-in taken back, the row closed ("no sign-in · Pilot · CAT C"), and the note at the screen's foot, amber-edged: "Bandit’s row changed while it was open, so nothing was saved. Open it again." Crop: the row and the note. |
+| 09b | `09b-undo-no-note-ruled-desktop` | desktop | Second part, card 158, **New**, as he ruled (D3442, reading 10): the same moment after "Discard" on the card — the row closed, **no note**. The note's element is hidden in this picture only (`visibility:hidden`, the drawing's), its place marked by a dashed box reading "No note here". |
+| 10a | `10a-events-note-hidden-today-desktop` | desktop | Second part, **Today**, a fact picture (not on the page). Cinch's 14–16 Dec dragged, "Family trip" and AM; the war's gear → "Events…"; the first holiday ("PH", 1 Jan) ✕ pressed twice ("Delete — sure?", then deleted): the note "PH deleted · Undo" stands **under** the events window — not seen, not pressable. See "Looked like a fault". |
+| 10 | `10-events-window-undo-desktop` | desktop | Second part, a line under card 156 part 1. The same, the note lifted over the events window **in the picture only**; the card hangs from the note's Undo, **above** it (no room below), over the events window, grey line "Selected days"; the keys on Keep editing (put there by the drawing — the window holds Tab inside itself). |
 
 ## Not drawn, and why
 
@@ -102,6 +107,7 @@ drawn, is tagged a grey **Today** instead of **New**.
 | 06 Friday's heading | 300 × 111.7 | 9 | left edges together (+0.7) | 420 | "Add a holiday", 1 line | 70 / 98 × 36 |
 | 07 Quals tab | 300 × 111.7 | 9 | left edges together (+0.6) | 65 | "Default window", 1 line | 70 / 98 × 36 |
 | 08 Inputs tab | 300 × 111.7 | 9 | left edges together | 65 | "Clear old clutter", 1 line | 70 / 98 × 36 |
+| 10 the events window's Undo | 300 × 111.7 | 9.3 above | right edges together (−0.6) | 487 (the lifted note's 482 + 5) | "Selected days", 1 line | 70 / 98 × 36 |
 
 Every card stands inside the screen and on top where it stands. Look A read back on each: surface rgb(20, 24, 29), edge
 rgb(57, 66, 77) 1px.
@@ -113,3 +119,32 @@ rgb(57, 66, 77) 1px.
 card, the Input window gone; the badge pressed again (back to the admin view): no window (`BADGE-saber-142`). The same for
 Hunter on 149 with one change (`CHIP-hunter-149`). His rules say the switch to or from the member view asks (D3349) and the
 Input window asks at one change (D3413 141 A).
+
+**The events window's note hides under the events window while the picked-days panel is open** (second part). On the Leave
+War with Cinch's 14–16 Dec picked (the panel open, "Family trip", AM), the war's gear → "Events…" → a holiday's ✕ twice: the
+holiday is deleted and its note "PH deleted · Undo" is made, but it cannot be seen or pressed — the point at its Undo is the
+window's last holiday line (`LW`, `LW-note-hidden`; fact picture 10a). The cause, read from the code: a blocking sheet is
+raised to layer 481 while a non-blocking one (the picked-days panel) is open (`leavewar/ui/Sheet.tsx`, `over`;
+`bidpicker.css` `.bidsheet.raised`), and the note, a part of the sheet drawn on the page at the screen's foot
+(`.secdef-snack`, layer 420), stays under it. The control (`X12-no-panel`, pressed): with nothing picked the events window
+stays on layer 80 and the note's Undo is free. A pointer cannot reach that Undo for its 7 seconds; the top bar's Undo still
+takes the delete back.
+
+## The second part (8 Dec 26, the same night)
+
+From the coordinator's message to a fresh Opus helper: two more drawings, each fact pressed and read back first.
+Run with `HERE=1 ONLY=U` and `HERE=1 ONLY=LW` (from `raptor-port/`): a flow's pictures, facts and measures go into this
+folder itself, merged into `facts.json` and `measures.json`; nothing else here is touched. `ONLY=X12` is the control for
+the fault above (log only; its fact was added to `facts.json` by hand from the log, `D:/raptor-work/323/draw4-out/run-X12.log`).
+
+1. **"No second note after Discard at an Undo"** (his D3442, reading 10) — card 158: 09a (today) beside 09b (as ruled).
+   Facts (pressed, `U-today`): today the top bar's Undo asks nothing yet (G1-4 not built); it takes back giving the
+   sign-in, the row closes, and the note reads "Bandit’s row changed while it was open, so nothing was saved. Open it again."
+   — amber-edged, at the screen's foot (541, 800, 454 × 38), not a plain grey note. Readings: the "as ruled" picture is the
+   moment after Discard with no card left on screen; the place the note stood is marked dashed, so the absence can be seen.
+2. **The Leave War's events window's own Undo** — the panel is **still open** under the events window at that moment
+   (pressed, `LW`: after the gear both the panel and the settings sheet; after "Events…" both the panel and the events
+   window; after the delete the panel still there, "Family trip" and AM kept, the events window over it). So a card is
+   drawn (10), hanging from the note's Undo, above it (no room below: the Undo's foot is 29px from the screen's foot), its
+   grey line "Selected days". The note had to be lifted over the window for the picture — today it is hidden (the fault
+   above); 10a is the fact as it stands.
