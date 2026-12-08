@@ -227,9 +227,18 @@ export async function typeIn(sel: string, value: string) {
 }
 /* a man of the page's squadron with a sign-in, never the one signed in (his own row does not open) */
 export const otherMan = (): string => Object.keys(PEOPLE).find(id => { const p = (PEOPLE as any)[id]; return !p.special && !p.archived && id !== me() && homeOn(id, todayIso()) === pageUnit('own') && !!document.querySelector(`[data-person="${id}"] .acc-tap:not([disabled])`) })!
-export async function goAdmin(cat: 'Users' | 'Squadrons' = 'Users') {
+export async function goAdmin(cat: 'Users' | 'Squadrons' | 'Data' = 'Users') {
   await doing(() => setPage('admin'))
   await press([...document.querySelectorAll('.adm-cat')].find(b => b.textContent?.startsWith(cat)) || null, `Admin's ${cat}`)
+}
+/* Admin → Data's clear form `idp` (admWipe, admLog): opened on Data, its Period changed — one thing changed (the fix round's
+   item 9: a row a door closes); its way out, the Period put back as it opens */
+const clearPeriod = async (idp: string, m: string) => { await act(async () => { fireEvent.change($(`#${idp}Mode`)!, { target: { value: m } }) }); await settle() }
+function clearOpener(idp: string): Opener {
+  return {
+    open: async () => { await goAdmin('Data'); await clearPeriod(idp, 'on') },
+    outs: { 'put back as it opened': () => clearPeriod(idp, 'before') },
+  }
 }
 export async function openUserRow() {
   await goAdmin()
@@ -468,6 +477,23 @@ export const OPEN: Record<string, Opener> = {
       'an add that lands': async () => { await typeIn('#accAddSeat', 'FCP'); await typeIn('#accAddCat', 'B'); await press($('#accAdd'), 'Add person') },
     },
   },
+  /* the fix round's item 9 (chat 325): the Inputs page's "Default window" and Admin → Data's two clear forms, rows a door
+     closes (his D3446, D3349) — each opened, then one thing changed */
+  defwin: {
+    open: async () => {
+      await doing(() => { setPage('inputs'); setInpView('table'); setInpMode('member') })
+      await press($('#inRangeBtn'), 'the dates button')
+      await press($('#inRangeEdit'), '"Default window"')
+      await act(async () => { fireEvent.click($('#inLookSun')!) })
+      await settle()
+    },
+    outs: {
+      Cancel: sel('#inLookCancel'),
+      'put back as it opened': async () => { await act(async () => { fireEvent.click($('#inLookSun')!) }); await settle() },
+    },
+  },
+  clearold: clearOpener('admWipe'),
+  clearlog: clearOpener('admLog'),
   oilday: {
     open: async () => { await doing(() => setOilList({ from: '2026-07-18', to: '2026-07-18', name: 'Holiday' })) },
     outs: { '✕': x('win-oilday-x'), 'Close or Later': async () => press(tid('odl-close') || tid('odl-later'), 'Close or Later'), Escape: escape },
