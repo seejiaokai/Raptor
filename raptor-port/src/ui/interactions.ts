@@ -26,6 +26,7 @@ import { schedWrite, schedWriteValue, SCHED_TYPES, commitUnpublish } from '../st
 import { refuseForTime } from '../state/timeguard'
 import { gapBoxesIn } from './timegap-paint'
 import { oilCreditBidAgainst, createOilPeriodFor, showPeriodOf } from '../leavewar/sync'
+import { askWarSwitch } from '../leavewar/ui/sheetask'
 import { scrollToWarnFocus, queueHold, warnWeekId, bringIntoView } from './highlights'
 import { STORE_CFG, addStore, delStore, renameStore, moveStore, storesSave, storesText } from '../engine'
 import { logAction } from '../engine/editlog'
@@ -1917,17 +1918,27 @@ export function routeClick(e: MouseEvent) {
     e.stopPropagation()
     if (!canEditSched()) { HOOKS.toast('Only a scheduler can create a Leave War period', 'warn')   /* (the app's name — his D2521 S3) */; return }
     const yr = String(mkp.dataset.mkperiod || '')
-    const made = createOilPeriodFor(yr)
-    if (made === 'created') {
-      HOOKS.toast(`The ${yr} Leave War period is created. Open its dates for bidding here.`, 'ok')
-      showPeriodOf(`${yr}-01-01`)
-      /* (through the page door — step K6, R5 (b): a page always offered here, so it goes as before) */
-      setPage('leavewar'); notify()
-    } else if (made === 'overlap') {
-      HOOKS.toast(`A leave war already covers part of ${yr}. Open the Leave War and extend it instead.`, 'warn')
-    } else {
-      HOOKS.toast(`The ${yr} period could not be created`, 'warn')
-    }
+    /* ASKED FIRST, ONE CARD, BEFORE ANYTHING IS MADE (G1-fix3 item 4 — the third reads' Opus F1 step 3, Fable F2 step 3; his
+       D3349, D3436 "one press, one question"): the new period put on screen drops "Selected days" or the Required panel, kept
+       across the page change (D3442 reading 8), and the page change loses the schedule's own forms — so where either would
+       lose two boxes, one "Discard what you typed?" at this button names them all (leavewar/ui/sheetask.ts askWarSwitch,
+       `alsoPage`); Keep editing — nothing created, nothing moved; Discard — the forms closed, then made, the Leave War on it,
+       his answer carried to the page door so it asks nothing more. Nothing at risk: at once, as before. The right is judged
+       again after the wait */
+    askWarSwitch(true, mkp, pass => {
+      if (!canEditSched()) return
+      const made = createOilPeriodFor(yr)
+      if (made === 'created') {
+        HOOKS.toast(`The ${yr} Leave War period is created. Open its dates for bidding here.`, 'ok')
+        showPeriodOf(`${yr}-01-01`)
+        /* (through the page door — step K6, R5 (b): a page always offered here, so it goes as before) */
+        setPage('leavewar', pass); notify()
+      } else if (made === 'overlap') {
+        HOOKS.toast(`A leave war already covers part of ${yr}. Open the Leave War and extend it instead.`, 'warn')
+      } else {
+        HOOKS.toast(`The ${yr} period could not be created`, 'warn')
+      }
+    }, {}, true)
     return
   }
   const wo = t.closest('[data-woff]') as HTMLElement | null

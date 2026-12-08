@@ -17,6 +17,7 @@ import { warAutoName } from './warname'
 import './bidpicker.css'
 import { Sheet, SheetX } from './Sheet'
 import { changedBoxes } from './sheetcount'
+import { askOtherSheets } from './sheetask'
 
 const WHY: Record<string, string> = {
   overlap: 'Those dates overlap a leave war that already exists. A day can only belong to one.',
@@ -58,6 +59,17 @@ export function WarSheet({ onClose, initial = null, raised = false }: {
 
   const ready = Boolean(name.trim() && start && end)
 
+  /* ANOTHER LEAVE WAR WINDOW ASKED ABOUT FIRST (G1-fix3 item 4 — the third reads' Opus F1, Fable F2, Astra's claim; his
+     D3349): Create puts the new period on screen, which drops "Selected days" or the Required panel with what was typed.
+     Where another of the war's windows would lose two boxes, "Discard what you typed?" first, at Create, before anything is
+     made (sheetask.ts askOtherSheets — this window's own count left out, Create being its Save): Keep editing — nothing
+     created, every window as typed; Discard — the other windows closed as a door closes them, then created and switched.
+     Nothing at risk: created at once, as before. createWar judges his right again after the wait */
+  const createPress = (btn: HTMLElement) => {
+    const asked = askOtherSheets(btn.closest('.bidsheet'), btn)
+    if (!asked) { create(); return }
+    void asked.then(go => { if (go) create() })
+  }
   const create = () => {
     const result = createWar(name, start, end)
     if (result === 'created') {
@@ -129,7 +141,7 @@ export function WarSheet({ onClose, initial = null, raised = false }: {
         <span className="lab" />
         {/* It lands in draft and does not take the screen — opening it is a
             separate act, taken when the schedule firms up. */}
-        <button className="dchip approve" data-testid="war-create" disabled={!ready} onClick={create}>
+        <button className="dchip approve" data-testid="war-create" disabled={!ready} onClick={e => createPress(e.currentTarget)}>
           Create
         </button>
         <span className="note">Starts in draft. Any span, down to a single month.</span>

@@ -242,17 +242,20 @@ export function closeWarShown(): void { for (const s of [...sheetsNow()]) if (s.
    the next turn closes. THE LIST STAYS HONEST: a sheet leaves it only as it unmounts (leavewar/ui/Sheet.tsx), never because
    it was asked to close. A close that leaves its sheet in the list is a fault, never a wait: the loop stops and says so
    (false), and the door must not enter. No door calls it yet (KR-2's closing step will, with closingForDoor() set). */
-export function closeWarAll(commit: (fn: () => void) => void = fn => fn()): boolean {
+/* `keep` — one sheet's own panel (its `key`) left open, every other closed as above: the new-period window's Create, which
+   asks about the other windows a new period on screen would drop and must not close itself (G1-fix3 item 4 — WarSheet.tsx) */
+export function closeWarAll(commit: (fn: () => void) => void = fn => fn(), keep?: object): boolean {
   const same = (a: WarSheet, b: WarSheet) => (a.key !== undefined ? a.key === b.key : a === b)
+  const others = () => sheetsNow().filter(s => keep === undefined || s.key !== keep)
   /* (a bound, never a count he can reach: each turn closes a sheet or stops) */
   for (let turn = 0; turn < 64; turn++) {
-    const list = sheetsNow()
+    const list = others()
     if (!list.length) return true
     const top = list[list.length - 1]!
     commit(() => top.close())
     if (sheetsNow().some(s => same(s, top))) return false
   }
-  return sheetsNow().length === 0
+  return others().length === 0
 }
 
 /* A DOOR IS CLOSING WHAT IS OPEN (step KR — the plan §3 "A value a box refuses on leaving", §5 step 6a; Astra 5, Astra 6,

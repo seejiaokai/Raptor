@@ -10,7 +10,7 @@ import { flushSync } from 'react-dom'
 import { askDiscard } from '../../ui/discard'
 import { sheetFormName } from '../../ui/discard-names'
 import { guardRow, countAsks, closeAsADoor, closeNamedForm, pageLostIds } from '../../ui/guard'
-import { askDiscardAt, type FormCount, type GuardOpts } from '../../state/guard'
+import { askDiscardAt, warSheetCounts, warSheetKeyOf, closeWarAll, type FormCount, type GuardOpts } from '../../state/guard'
 
 /** a Leave War window's count asks (two boxes, or a file picked — the guard's own threshold for its `lwsheet` row) */
 export function sheetCountAsks(c: FormCount | null | undefined): boolean {
@@ -55,6 +55,26 @@ export function askWarSwitch(differs: boolean, at: HTMLElement | null, go: (pass
     if (!ok) return
     if (a.named.includes('lwsheet')) closeAsADoor(() => closeNamedForm('lwsheet'))
     go({ ...pass, discard: [...(pass.discard ?? []), ...a.named] })
+  })
+}
+
+/* THE OTHER LEAVE WAR WINDOWS, FROM ONE OF THEM (G1-fix3 item 4 — the third reads' Opus F1, Fable F2, Astra's claim; his
+   D3349): the new-period window's Create puts the new period on screen, which drops "Selected days" and the Required panel,
+   so before anything is made it asks about every OTHER Leave War window that would lose two boxes — its own count left out,
+   Create being its Save. Each named as a door's card names it (sheetFormName). null — none asks: the caller goes on at once.
+   Else his answer: Keep editing — false, nothing closed; Discard — those windows closed as a door closes them (their own
+   close, the closing mode), `own` left open, then true */
+export function askOtherSheets(own: Element | null, at: HTMLElement): Promise<boolean> | null {
+  const risk = warSheetCounts().filter(c => warSheetKeyOf(c) !== own && sheetCountAsks(c))
+  if (!risk.length) return null
+  const forms = risk.map(c => {
+    const p = warSheetKeyOf(c)
+    const el = p instanceof HTMLElement ? p : null
+    return { name: sheetFormName(el, c.name), open: () => !!el?.isConnected, el: () => (c.sel ? el?.querySelector<HTMLElement>(c.sel) : null) ?? el }
+  })
+  return askDiscard({ forms, at }).then(go => {
+    if (go) closeAsADoor(() => { closeWarAll(flushSync, own ?? undefined) })
+    return go
   })
 }
 

@@ -14,6 +14,10 @@
    Through the real Leave War page (the app, Hunter — 142's admin, whose 142 holds two wars: JAN – DEC 26, y2026, on screen,
    and JAN – DEC 27, y2027), never a hand-made grid. */
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { askNewWar } from '../leavewar/ui/warask'
+import { routeClick } from './interactions'
 import { act, fireEvent } from '@testing-library/react'
 import { withThird, PID, ACCT, SIGN } from '../test-support/msq-world'
 import { apprMode, setApprMode, subscribeLwNav } from '../leavewar/ui/lwnav'
@@ -36,10 +40,15 @@ import { line, tapLine } from '../test-support/msq-guard-drops-kit'
 
 /* the clash list the bar reads, handed in where a test says so (leavewar/clashperiod.test.tsx's way: a real clash in another
    period needs a published weekend in another year's schedule) — the real one otherwise */
-const fake = vi.hoisted(() => ({ list: null as any[] | null }))
+const fake = vi.hoisted(() => ({ list: null as any[] | null, elsewhere: null as any[] | null }))
 vi.mock('../leavewar/sync', async orig => {
   const real = await orig<typeof import('../leavewar/sync')>()
   return { ...real, getClashes: () => fake.list ?? real.getClashes() }
+})
+/* (Approvals' "+N pending in …" for the other war, handed in where item 4's test says so — the real count otherwise) */
+vi.mock('../leavewar/approvals', async orig => {
+  const real = await orig<typeof import('../leavewar/approvals')>()
+  return { ...real, pendingElsewhere: () => fake.elsewhere ?? real.pendingElsewhere() }
 })
 
 withThird()
@@ -269,6 +278,178 @@ describe('G1-fix3 item 3 — a bell line about the other war, tapped from anothe
     await press(tid('discard-stay'), 'Keep editing')
     await settle()
     expect([card(), CURPAGE, war(), remarks()?.value, addCs()]).toEqual([null, 'admin', 'y2026', 'Family trip', 'Bandit'])
+  })
+})
+
+/* G1-FIX3 ITEM 4 — A NEW PERIOD CREATED OVER "SELECTED DAYS" WITH TWO BOXES (the third reads' Fable F2 = Opus F1 = Astra's
+   claim; his D3349): Create puts the new period on screen (his rule of 2 Sep 26), and the panel went with its boxes, nothing
+   asked. Built Opus's way: before anything is created, where another Leave War window would lose two boxes (the new-period
+   window's own count left out — Create is its Save), "Discard what you typed?" at Create; Keep editing — nothing created, the
+   panel and the new-period window as typed; Discard — the other windows closed as a door closes them, then created and
+   switched. The schedule's "Create the period" the same, one card with the page's forms (item 3). Proofs:
+   reads3/opus-scratch/proof-warswitch-roads.test.tsx, reads3/fable-scratch/fable-proof-newwar.test.tsx, taken in. */
+describe('G1-fix3 item 4 — a new period created over two typed boxes of "Selected days"', () => {
+  const wars = () => lwState().wars.map(w => w.period.id).join(',')
+  async function newWarSheetOver(both = true) {
+    await typedPanel(both)
+    await act(async () => { askNewWar({ from: '2028-01-01', to: '2028-12-31' }) })
+    await settle()
+    expect(tid('war-sheet'), 'the premise: the new-period window').not.toBeNull()
+    expect(panel(), 'the premise: "Selected days" still open under it').not.toBeNull()
+  }
+  it('Create: the card at Create, naming "Selected days"; nothing created while it stands, the panel as typed', async () => {
+    await newWarSheetOver()
+    const before = wars()
+    await press(tid('war-create'), 'Create')
+    expect(card(), 'it asks').not.toBeNull()
+    expect(cardSub()).toBe('Selected days')
+    expect(discardStanding()?.at, 'the card at Create').toBe(tid('war-create'))
+    expect([wars(), war(), remarks()?.value]).toEqual([before, 'y2026', 'Family trip'])
+  })
+  it('Keep editing: nothing created; JAN – DEC 26, the panel and the new-period window as typed', async () => {
+    await newWarSheetOver()
+    const before = wars()
+    await press(tid('war-create'), 'Create')
+    await press(tid('discard-stay'), 'Keep editing')
+    expect([card(), wars(), war(), remarks()?.value, !!tid('war-sheet')]).toEqual([null, before, 'y2026', 'Family trip', true])
+  })
+  it('Discard: the panel closed, the new period made and on screen, the new-period window gone', async () => {
+    await newWarSheetOver()
+    await press(tid('war-create'), 'Create')
+    await press(tid('discard-go'), 'Discard')
+    await settle()
+    expect([card(), panel(), tid('war-sheet')]).toEqual([null, null, null])
+    expect(lwState().period.start, 'the new period on screen').toBe('2028-01-01')
+  })
+  it('PIN — one box: Create makes it and switches at once, nothing asked, as before', async () => {
+    await newWarSheetOver(false)
+    await press(tid('war-create'), 'Create')
+    expect(card()).toBeNull()
+    expect(lwState().period.start).toBe('2028-01-01')
+  })
+  /* (the same window, its dates still to pick — Create stays greyed until they are; its Create is the one pressed above) */
+  it('the Period list\'s own "+ New period" line opens the same window over the panel, asking nothing as it opens', async () => {
+    await typedPanel()
+    const sel = tid('war-picker') as HTMLSelectElement
+    const newLine = tid('war-new') as HTMLOptionElement
+    await act(async () => { sel.focus(); fireEvent.change(sel, { target: { value: newLine.value } }) })
+    await settle()
+    expect(tid('war-sheet'), 'the premise: the new-period window').not.toBeNull()
+    expect(card(), 'opening it asks nothing').toBeNull()
+    expect([war(), remarks()?.value], 'the panel as typed under it').toEqual(['y2026', 'Family trip'])
+  })
+})
+
+describe('G1-fix3 item 4 — the schedule\'s "Create the period" over "Selected days" kept across the page change', () => {
+  /** the schedule's own offer for a year with no period (ui/html.ts, ui/board.ts draw it; routed by ui/interactions.ts) */
+  function offer(yr = '2028'): HTMLButtonElement {
+    const b = document.createElement('button')
+    b.dataset.mkperiod = yr
+    b.setAttribute('data-test-offer', '')
+    b.addEventListener('click', e => routeClick(e))
+    document.body.appendChild(b)
+    return b
+  }
+  afterEach(() => { document.querySelectorAll('[data-test-offer]').forEach(n => n.remove()) })
+  async function onScheduleWithPanel(both = true) {
+    await typedPanel(both)
+    await doing(() => { setPage('editsched') })
+    expect(CURPAGE, 'the premise: on the schedule').toBe('editsched')
+    expect(remarks()?.value, 'the premise: the panel kept across the page change').toBe('Family trip')
+  }
+  const wars = () => lwState().wars.map(w => w.period.id).join(',')
+  it('two boxes: the card at the offer, "Selected days"; Keep editing — nothing created, still the schedule, the panel as typed', async () => {
+    await onScheduleWithPanel()
+    const before = wars()
+    const b = offer()
+    await press(b, 'Create the 2028 period')
+    expect(cardSub()).toBe('Selected days')
+    expect(discardStanding()?.at).toBe(b)
+    await press(tid('discard-stay'), 'Keep editing')
+    expect([card(), wars(), CURPAGE, war(), remarks()?.value]).toEqual([null, before, 'editsched', 'y2026', 'Family trip'])
+  })
+  it('two boxes, Discard: one card only; the period made, the Leave War on it, the panel gone', async () => {
+    await onScheduleWithPanel()
+    await press(offer(), 'Create the 2028 period')
+    await press(tid('discard-go'), 'Discard')
+    await settle()
+    expect(card(), 'one press, one question').toBeNull()
+    expect([CURPAGE, lwState().period.start, panel()]).toEqual(['leavewar', '2028-01-01', null])
+  })
+  it('PIN — one box: made and taken there at once, nothing asked, as before', async () => {
+    await onScheduleWithPanel(false)
+    await press(offer(), 'Create the 2028 period')
+    expect([card(), CURPAGE, lwState().period.start]).toEqual([null, 'leavewar', '2028-01-01'])
+  })
+})
+
+/* G1-FIX3 ITEM 4 — APPROVALS' "+N PENDING IN …" (the third reads' Fable F2, Opus F1 step 4: check first whether "Selected
+   days" can still be up while the Approvals page is shown) */
+describe('G1-fix3 item 4 — Approvals\' "+N pending in …" over "Selected days" (still up under the Approvals page)', () => {
+  afterEach(() => { fake.elsewhere = null; setApprMode('off') })
+  async function onApprovals(both = true) {
+    fake.elsewhere = [{ warId: 'y2027', name: 'JAN – DEC 27', n: 2 }]
+    await typedPanel(both)
+    await press(tid('lw-tab-approvals'), 'Approvals')
+    await settle()
+    expect(panel(), 'the fact: "Selected days" stays up under the Approvals page').not.toBeNull()
+    expect(card(), 'the Approvals tab asks nothing').toBeNull()
+    const go = tid('appr-elsewhere')
+    expect(go, 'the premise: "+2 pending in JAN – DEC 27"').not.toBeNull()
+    return go!
+  }
+  it('two boxes: the card at it, "Selected days"; Keep editing — still JAN – DEC 26, the panel as typed; Discard — JAN – DEC 27', async () => {
+    const go = await onApprovals()
+    await press(go, '+2 pending in JAN – DEC 27')
+    expect(cardSub()).toBe('Selected days')
+    expect(discardStanding()?.at).toBe(go)
+    await press(tid('discard-stay'), 'Keep editing')
+    expect([card(), war(), remarks()?.value]).toEqual([null, 'y2026', 'Family trip'])
+    await press(tid('appr-elsewhere'), '+2 pending in JAN – DEC 27')
+    await press(tid('discard-go'), 'Discard')
+    expect([card(), war(), panel()]).toEqual([null, 'y2027', null])
+  })
+  it('PIN — one box: JAN – DEC 27 at once, nothing asked', async () => {
+    const go = await onApprovals(false)
+    await press(go, '+2 pending in JAN – DEC 27')
+    expect([card(), war()]).toEqual([null, 'y2027'])
+  })
+})
+
+/* G1-FIX3 ITEM 4 — THE ROLL-CALL OF EVERY WAR SWITCH (the third reads' Opus F1 step 5): a war put on screen drops "Selected
+   days" and the Required panel (Matrix.tsx, keyed on the period), so every call of `selectWar(` outside the tests is listed
+   here with its cell — HAS IT (the ask it goes through, checked to stand in its file) or MUST NOT (why it needs none). A new
+   call, or one moved, fails this until it is given its cell — so a war switch cannot be missed again (F1 and F2 were). */
+describe('G1-fix3 item 4 — the roll-call: every war switch asks first, or says why it need not', () => {
+  const SRC = join(__dirname, '..')
+  type Cell = { file: string; n: number; cell: 'has it' | 'must not'; because: string; holds?: RegExp }
+  const ROLL: Cell[] = [
+    { file: 'leavewar/ui/Chrome.tsx', n: 3, cell: 'has it', because: 'the Period picker and a clash line (goClash → goClashWar) — askWarSwitch before each (G1-fix2 item 7)', holds: /askWarSwitch\(to !== period\.id[\s\S]*askWarSwitch\(!!c\.war && c\.war !== period\.id, at, \(\) => goClashWar\(c\)\)/ },
+    { file: 'leavewar/sync.ts', n: 2, cell: 'has it', because: 'openWarAt\'s go — askWarSwitch in openWarAt (item 7, one card with the page\'s forms: G1-fix3 item 3); showPeriodOf — its one caller, the schedule\'s "Create the period", asks first (G1-fix3 item 4)', holds: /askWarSwitch\(!!to && to\.period\.id !== rawState\(\)\.currentId, null, enter, pass, !there\)/ },
+    { file: 'leavewar/ui/ApprovalsPage.tsx', n: 1, cell: 'has it', because: '"+N pending in …" — askWarSwitch at the button (G1-fix3 item 4)', holds: /askWarSwitch\(e\.warId !== getState\(\)\.period\.id, ev\.currentTarget, \(\) => selectWar\(e\.warId\)\)/ },
+    { file: 'leavewar/ui/WarSheet.tsx', n: 1, cell: 'has it', because: 'Create — askOtherSheets before anything is made (G1-fix3 item 4)', holds: /askOtherSheets\(btn\.closest\('\.bidsheet'\), btn\)/ },
+    { file: 'state/undo-wire.ts', n: 1, cell: 'must not', because: 'an Undo or Redo of a war\'s step: the Undo\'s own ask has already asked about the panel (G1-4 — ui/guard.ts stepAtRisk, the panel\'s goesAt \'restore\')' },
+  ]
+  const calls = (body: string) => body.split('\n').filter(l => /\bselectWar\(/.test(l) && !/export function selectWar\(/.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l)).length
+  function walk(dir: string, out: string[] = []): string[] {
+    for (const n of readdirSync(dir, { withFileTypes: true })) {
+      const p = join(dir, n.name)
+      if (n.isDirectory()) { if (!['test-support', 'testing', '__proof__'].includes(n.name)) walk(p, out) }
+      else if (/\.(ts|tsx)$/.test(n.name) && !/\.test\.tsx?$/.test(n.name)) out.push(p)
+    }
+    return out
+  }
+  it('every file calling selectWar( is on the roll, with as many calls as its cell names', () => {
+    const found = walk(SRC).map(p => ({ file: p.slice(SRC.length + 1).split('\\').join('/'), n: calls(readFileSync(p, 'utf8')) })).filter(x => x.n > 0)
+    expect(found.sort((a, b) => a.file.localeCompare(b.file))).toEqual(ROLL.map(r => ({ file: r.file, n: r.n })).sort((a, b) => a.file.localeCompare(b.file)))
+  })
+  it('each "has it" cell: the ask it goes through still stands in its file', () => {
+    for (const r of ROLL.filter(x => x.cell === 'has it')) expect(readFileSync(join(SRC, r.file), 'utf8'), `${r.file} — ${r.because}`).toMatch(r.holds!)
+  })
+  it('showPeriodOf (a war switch by itself) has one caller, the schedule\'s "Create the period", inside its ask', () => {
+    const users = walk(SRC).filter(p => /\bshowPeriodOf\(/.test(readFileSync(p, 'utf8'))).map(p => p.slice(SRC.length + 1).split('\\').join('/')).sort()
+    expect(users).toEqual(['leavewar/sync.ts', 'ui/interactions.ts'])
+    expect(readFileSync(join(SRC, 'ui/interactions.ts'), 'utf8')).toMatch(/askWarSwitch\(true, mkp, pass => \{[\s\S]{0,400}showPeriodOf\(/)
   })
 })
 
