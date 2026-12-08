@@ -175,6 +175,15 @@ function IntField({ testid, label, value, min, max, onCommit }: {
    is one — so what it drives stays whole: the row is scrolled into view AND
    lit (`here` on the row, `oiltracker.css`). Opening on a person is a live
    feature; only opening on a day went. */
+/* ENTER PRESSES AN ENTRY AS A CLICK DOES (G1-fix2 item 3 — the second reads' Astra 2): an award's or a correction's Enter
+   called its opening straight, never a click — and the click-away below hears only clicks, so an award edited with two
+   boxes changed was replaced by the one pressed with nothing asked. One opening path for the mouse and the keys: the
+   entry is pressed with a click of no count (a click from the keys — judged only by where it lands), which the click-away
+   hears and asks about as it does a mouse's; Discard then presses the entry again, once, while it is still on the page */
+function pressAsClick(el: HTMLElement): void {
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+}
+
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function, react-doctor/no-giant-component -- the tracker's grid, its grant and edit forms and its settings share one set of state (the open editor, the archive, the range, the pinch); split, its hooks and the order its layout effects run in would move
 export function OilTracker({ person, onClose, onGranted }: {
   /** Scroll to this person's row on open (the Cinch's OIL BAL); `null` opens
@@ -736,7 +745,7 @@ export function OilTracker({ person, onClose, onGranted }: {
           role={canEdit ? 'button' : undefined}
           tabIndex={canEdit ? 0 : undefined}
           onClick={canEdit ? () => startEdit(c) : undefined}
-          onKeyDown={canEdit ? e => { if (e.key === 'Enter') startEdit(c) } : undefined}
+          onKeyDown={canEdit ? e => { if (e.key === 'Enter') { e.preventDefault(); pressAsClick(e.currentTarget) } } : undefined}
           title={canEdit ? 'Tap to edit this credit' : undefined}
         >
           <div className="l1">
@@ -810,7 +819,7 @@ export function OilTracker({ person, onClose, onGranted }: {
         role={canEdit ? 'button' : undefined}
         tabIndex={canEdit ? 0 : undefined}
         onClick={canEdit ? startCorrEdit : undefined}
-        onKeyDown={canEdit ? e => { if (e.key === 'Enter') startCorrEdit() } : undefined}
+        onKeyDown={canEdit ? e => { if (e.key === 'Enter') { e.preventDefault(); pressAsClick(e.currentTarget) } } : undefined}
       >
         <div className="l1">
           <span className="amt">−{show(d.amount)}</span>
@@ -870,7 +879,7 @@ export function OilTracker({ person, onClose, onGranted }: {
                does, so it is pressed as a click, which the click-away hears and asks about; any other name by the keys
                picks or takes off as before, nothing closed) */
             const L = live.current
-            if (L.bar && L.barBoxes >= 2 && L.pickedIds.length === 1 && L.pickedIds[0] === p.id) e.currentTarget.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+            if (L.bar && L.barBoxes >= 2 && L.pickedIds.length === 1 && L.pickedIds[0] === p.id) pressAsClick(e.currentTarget)
             else toggle(p.id)
           } : undefined}
         >

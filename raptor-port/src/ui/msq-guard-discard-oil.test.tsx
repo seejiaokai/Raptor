@@ -16,7 +16,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { DiscardCard } from './DiscardCard'
 import { discardStanding } from './discard'
-import { setRole, getState, grantTo } from '../leavewar/state/store'
+import { setRole, getState, grantTo, removeLedgerEntry } from '../leavewar/state/store'
 import { elevenCounters } from '../leavewar/testkit'
 import { OilTracker } from '../leavewar/ui/OilTracker'
 import { warSheetCounts, askDiscardAt } from '../state/guard'
@@ -514,12 +514,113 @@ describe('G1-fix2 item 2 (b) — the last picked man\'s own name pressed again (
     expect(tid('oil-credit-panel')).toBeNull()
     expect(nameOf('slipway')!.getAttribute('aria-pressed')).toBe('false')
   })
-  it('two men picked and a reason typed, one taken off: no card, the bar stays for the other, as typed', async () => {
+  it('two men picked and a reason typed, one taken off: no card, the bar stays for the other, as typed (the other man\'s own name, one of two)', async () => {
     await tracker()
     await barTwo()
     await click(otherName(), 'another man\'s name')
     await click(nameOf('slipway'), 'his own name again, one of two')
     expect(card()).toBeNull()
     expect((tid('oil-reason') as HTMLInputElement).value).toBe('Det recovery')
+  })
+})
+
+/* ITEM 3 — ENTER ON ANOTHER AWARD OR CORRECTION (Astra 2): the award and correction entries' keys opened the entry pressed
+   by calling its opening straight, never a click the click-away hears — so an edited award was replaced with nothing asked.
+   One guarded opening path for the mouse and the keys: Enter presses the entry as a click does. Keep editing keeps the
+   editor as typed; Discard opens the entry pressed, once, only if it still exists; the ledger unchanged either way. */
+const enter = async (el: HTMLElement | null, what: string) => {
+  expect(el, `${what} is drawn`).not.toBeNull()
+  await act(async () => { el!.focus(); fireEvent.keyDown(el!, { key: 'Enter' }) })
+  await settle()
+}
+let corr = ''
+async function withCorrection() {
+  expect(grantTo(['slipway'], 'oil', -0.5, '2026-02-01', 'Double entry', '')).toBeNull()
+  corr = getState().ledger.at(-1)!.id
+}
+describe('G1-fix2 item 3 — Enter on another award or correction asks as a click does (Astra 2)', () => {
+  it('the 3 Jan editor at two boxes, Enter on the 14 Mar award: the card from that award; the editor as typed; the ledger as it was', async () => {
+    await tracker()
+    const before = oilRecord()
+    await editorTwo()
+    expect(warSheetCounts().map(c => c.boxes)).toContain(2)
+    await enter(award(a14), 'the 14 Mar award')
+    expect(card(), 'it asks').not.toBeNull()
+    expect(discardStanding()?.at).toBe(award(a14))
+    expect(award(a3)?.classList.contains('editing'), 'still the 3 Jan editor').toBe(true)
+    expect((tid('oil-edit-reason') as HTMLInputElement).value).toBe('Weekend recovery (CNY)')
+    expect(oilRecord()).toBe(before)
+  })
+  it('Keep editing: the editor as typed, the 14 Mar award not opened', async () => {
+    await tracker()
+    const before = oilRecord()
+    await editorTwo()
+    await enter(award(a14), 'the 14 Mar award')
+    await click(tid('discard-stay'), 'Keep editing')
+    expect(award(a3)?.classList.contains('editing')).toBe(true)
+    expect((tid('oil-edit-given') as HTMLInputElement).value).toBe('OC Ops')
+    expect(award(a14)?.classList.contains('editing')).toBe(false)
+    expect(oilRecord()).toBe(before)
+  })
+  it('Discard: the 14 Mar award opens, once; the ledger as it was', async () => {
+    await tracker()
+    const before = oilRecord()
+    await editorTwo()
+    await enter(award(a14), 'the 14 Mar award')
+    await click(tid('discard-go'), 'Discard')
+    expect(card()).toBeNull()
+    expect(award(a14)?.classList.contains('editing'), 'that award opens').toBe(true)
+    expect(document.querySelectorAll('.oil-e.editing').length, 'one editor').toBe(1)
+    expect(oilRecord()).toBe(before)
+  })
+  it('Discard, the award pressed gone meanwhile: nothing opens, nothing thrown', async () => {
+    await tracker()
+    await editorTwo()
+    await enter(award(a14), 'the 14 Mar award')
+    expect(card()).not.toBeNull()
+    await act(async () => { expect(removeLedgerEntry(a14), 'the premise: the award deleted meanwhile').toBe(true) })
+    await settle()
+    const before = oilRecord()
+    await click(tid('discard-go'), 'Discard')
+    expect(document.querySelectorAll('.oil-e.editing').length, 'nothing open').toBe(0)
+    expect(oilRecord()).toBe(before)
+  })
+  it('Enter on a correction, the award editor at two: the card; Discard opens the correction', async () => {
+    await withCorrection()
+    await tracker()
+    const before = oilRecord()
+    await editorTwo()
+    await enter(award(corr), 'the correction')
+    expect(card(), 'it asks').not.toBeNull()
+    expect(award(a3)?.classList.contains('editing')).toBe(true)
+    await click(tid('discard-go'), 'Discard')
+    expect(award(corr)?.classList.contains('editing'), 'the correction opens').toBe(true)
+    expect(oilRecord()).toBe(before)
+  })
+  it('the correction\'s editor at two, Enter on an award: the card; the correction as typed', async () => {
+    await withCorrection()
+    await tracker()
+    const before = oilRecord()
+    await click(award(corr), 'the correction')
+    await type('oil-edit-amt', '1')
+    await type('oil-edit-reason', 'Double entry, fixed')
+    await enter(award(a14), 'the 14 Mar award')
+    expect(card(), 'it asks').not.toBeNull()
+    expect((tid('oil-edit-reason') as HTMLInputElement).value).toBe('Double entry, fixed')
+    expect(oilRecord()).toBe(before)
+  })
+  it('PIN — one box: Enter on another award closes the editor and opens that one, no card', async () => {
+    await tracker()
+    await click(award(a3), 'the 3 Jan award')
+    await type('oil-edit-reason', 'Weekend recovery (CNY)')
+    await enter(award(a14), 'the 14 Mar award')
+    expect(card()).toBeNull()
+    expect(award(a14)?.classList.contains('editing')).toBe(true)
+    expect(award(a3)?.classList.contains('editing')).toBe(false)
+  })
+  it('PIN — nothing open: Enter on an award opens it', async () => {
+    await tracker()
+    await enter(award(a14), 'the 14 Mar award')
+    expect(award(a14)?.classList.contains('editing')).toBe(true)
   })
 })
