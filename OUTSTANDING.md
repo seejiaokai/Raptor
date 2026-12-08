@@ -486,7 +486,22 @@ the bell (D1494; `raptor-port/scripts/drawcheck/specs/` has none) against `e3d-d
 (`scripts/drawcheck/msq-s3-display-redraw.mjs`, the recipe redrawn) fits, the recipe run on `b9a7fcc23`'s build (it
 builds with `npx vite build` from a `git archive` of `raptor-port/src` and its neighbours; this test's set-up does NOT
 run there — that build's Users row differs — so the redraw needs that build's own world, `scripts/handpass/n176/world.mjs`);
-(b) a fresh, blind Opus read of the test, asked what it misses (§8). Then the join, after messaging the guard rail chat.
+(b) a fresh, blind Opus read of the test, asked what it misses (§8) — DONE the same evening (the report whole:
+`raptor-port/docs/superpowers/briefs/2026-12-08-msq-s3-bl5-test-read-opus.md`, 11 findings and a scope note). TAKEN:
+1 (the column's unseen stack read — every number the lines wear, hidden, in one cell, the column as wide as the widest;
+a fourth squadron 1500 with no line switched on, held to add nothing), 2 (one box tall, on the name's row, within 4px —
+2.2px off centre as built), 3 (the edge at .6 and fill at .16 on the numbers, the home number and the Show buttons), 4
+(an unread line required; "Mark all read", every colour and recipe kept, nothing faded, no blue dot), 5 (the title row
+never spills, in place of a check that measured nothing), 8 in part (no other line wears a home number), 10 (waits on
+conditions; the Duty line named), 11 (Hunter's Show row 142 and 149 only; his lines wear 142). Seen failing again on
+`8669721e9` (the colour cases), passing here, 6 of 6. NOT taken, said in the test's header: 1b — a narrower number in a
+wider column (no line of a squadron with a number of another length can be raised by presses; 142 and 149 are alike in
+the PC's font); 6 (the one-squadron place check left under 20px); 7 (an off Show button's grey, held in the unit test);
+9 (the phone run at scale 1 without touch, the section's house pattern; his iPhone's look covers it); 12 — (a) above.
+**Found while scouting (a):** `scripts/handpass/n176/world.mjs` replays whole on `b9a7fcc23`'s build served at
+`localhost:4700` (chat 324, every step "Saved"); but the n176 drawing scripts save into the APPROVED folder
+`docs/mock/2026-11-25-msq-pick-guard-q3/drawn/` — the replay must run from a copy whose `DRAWN` points to a scratch
+folder, or it overwrites the approved pictures. Then the join, after messaging the guard rail chat.
 **To do (as filed):** step 0 first — a fresh Fable's read of §21.3 and §19.5–§19.8, §19.13 against his answers and every later ruling (D2728; D2825 has since dropped every refusal, which sets D2731 Q4's "Blocked:" note aside — the census §3 names the one question that leaves). Then BL0, BL1, BL3, BL4 are ready; BL2 waits on that one answer for its unsaved-colour piece. Each step red first; the readers of §21.3.
 **His answers of 5 Dec 26 (the night questions page):** D3326 — a man named on a one-squadron bell still wears his home number (to build; today plain); D3327 (look only) — as built: an off Show button plain grey, one left on the app's light blue with no numbers, "Made an admin of 149 · Kestrel", no new line on a sign-in undone and redone, numbers only when two or more are on, a member's grey number, "moved to" by the line's own day, no home number on a posting line, 150's approved blue; D3328 — each squadron keeps the starting colour it was made with (the saved slot, as built); D3329 — bug reports for master admins only, everywhere: Help's list hidden from other admins, only master admins' bells ring, always, even for a squadron switched off under Show (to build, with BL4). Still his, not answered: 107 — an unsaved colour change at a squadron pick (with every refusal dropped by D2825), and whether Reset acts at the press or on Save (drawn first, with BL2).
 **His D3337 and D3338 (5 Dec 26, cards 110 and 111, "110 T1, 111 U1"):** D3337 — BL3's Signed line reads "Saber · 142" for a man of another squadron, the number his squadron on the day he signed, kept with the published day (the drawing `raptor-port/docs/mock/2026-12-05-s3-signed-line/card-T.md`); D3338 — BL4 starts now in chat A283, a fresh Fable helper building it red first to D3329, with its own bug check.
