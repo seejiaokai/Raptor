@@ -733,7 +733,7 @@ const DOOR_CENSUS: { file: string; at: string; kind: DoorKind; fn?: string; why:
   { file: 'ui/topstate.ts', at: "setPage('inputs', { door: 'line', ...o }, () =>", kind: 'then', fn: 'openNotice', why: 'his SANS reminder: the line read, the list closed, the tab, month and day set on the door\'s then — openNotice asks first' },
   { file: 'ui/adminopen.ts', at: "setPage('admin', pass, () =>", kind: 'then', fn: 'openAdminUsers', why: 'the Users intent (and the caller\'s marks) on the door\'s then' },
   { file: 'leavewar/sync.ts', at: "setPage('leavewar', pass, () => { go()", kind: 'then', fn: 'openWarAt', why: 'the war selected, Approvals and Balances put away, the ring asked for, on the door\'s then' },
-  { file: 'leavewar/sync.ts', at: "setPage('leavewar', pass, () => { askNewWar", kind: 'then', fn: 'openNewPeriod', why: 'the new-period ask left on the door\'s then' },
+  { file: 'leavewar/sync.ts', at: "setPage('leavewar', o, () => { askNewWar", kind: 'then', fn: 'openNewPeriod', why: 'the new-period ask left on the door\'s then' },
   /* (K7b: snapView asks the Undo's own door, stepPage — the same question, the page set with no notify of its own, so the
      landing enters his own squadron on the step's own notify, after its writes; still an 'answer', its then only on went) */
   /* (re-pointed at G1-4 — his D3413 137 A: the call now carries his answer from the Undo's hook; its kind unchanged) */
@@ -1169,7 +1169,7 @@ const PAGE_ROLL: PageRoll[] = [
   { file: 'ui/topstate.ts', at: "setPage('inputs', { door: 'line', ...o }, () =>", row: '5', now: 'asks', why: 'his SANS reminder — asks like every line of his own squadron (his D3446, card 156 part 3: "would ask the same way" — G1-5), carrying the press\'s answer in `o`' },
   { file: 'ui/adminopen.ts', at: "setPage('admin', pass, () =>", row: '5, 6, 10, 15', now: 'helper', why: 'openAdminUsers hands on its caller\'s opts — a posting or Plan line, an access request, Quals\' "+ Add person", "Edit on 142 →" (the helpers\' roll-call)' },
   { file: 'leavewar/sync.ts', at: "setPage('leavewar', pass, () => { go()", row: '5', now: 'helper', why: 'openWarAt hands on its caller\'s opts — a Leave War line (the helpers\' roll-call)' },
-  { file: 'leavewar/sync.ts', at: "setPage('leavewar', pass, () => { askNewWar", row: '9', now: 'helper', why: 'openNewPeriod hands on its caller\'s opts — the Calendar\'s "Add a leave period for …" (the helpers\' roll-call)' },
+  { file: 'leavewar/sync.ts', at: "setPage('leavewar', o, () => { askNewWar", row: '9', now: 'helper', why: 'openNewPeriod hands on its caller\'s opts — the Calendar\'s "Add a leave period for …" (the helpers\' roll-call)' },
   /* (re-pointed at G1-4 — his D3413 137 A: asked in the Undo's hook before the step, the page change carrying his answer) */
   { file: 'state/undo-wire.ts', at: "stepPage(land.primary, answered ? { discard: [...answered] } : {}) !== 'went'", row: '16', now: 'asks', why: 'the Undo\'s own page landing: asked in the Undo\'s hook before the step (a card at the page would stop the page but not the step)' },
 ]
@@ -1666,6 +1666,7 @@ describe('G1-fix4 item 3 — every caller of the door helpers passes a `still`, 
 type StandsRoll = { file: string; at: string; stands: 'hands' | 'must not'; via?: string; holds?: string; holdsIn?: string; why: string }
 const O_LINE = 'const o: GuardOpts = { line: n.id, ...(carried ? { discard: [...carried] } : {}), still: stands, gone: () => again() }'
 const O_INPUT = 'opts = { ...opts, still: goes }'
+const O_PERIOD = 'const o: PageOpts = { ...pass, still: () => (!pass.still || pass.still()) && free() }'
 const NO_FORM_LW = 'pressed on the Leave War, where no counted page form can be open: no card can stand at its page change'
 const STANDS_ROLL: StandsRoll[] = [
   /* the page door's own callers (R11 (a)) */
@@ -1684,7 +1685,7 @@ const STANDS_ROLL: StandsRoll[] = [
   { file: 'ui/topstate.ts', at: "setPage('inputs', { door: 'line', ...o }, () =>", stands: 'hands', via: '...o', holds: O_LINE, why: 'his SANS reminder: the bell line\'s own opts — a reminder that left his bell under the card opens nothing (G1-fix7)' },
   { file: 'ui/adminopen.ts', at: "setPage('admin', pass, () =>", stands: 'hands', via: 'pass', holds: "setPage('admin', pass, () =>", why: 'openAdminUsers hands on its caller\'s opts whole — each caller has its row below' },
   { file: 'leavewar/sync.ts', at: "setPage('leavewar', pass, () => { go()", stands: 'hands', via: 'pass', holds: 'still: pass.still, refused: pass.gone }, enter)', why: 'openWarAt hands on its caller\'s opts whole, and judges the same `still` at its own question first — its caller has its row below' },
-  { file: 'leavewar/sync.ts', at: "setPage('leavewar', pass, () => { askNewWar", stands: 'hands', via: 'pass', holds: "setPage('leavewar', pass, () => { askNewWar", why: 'openNewPeriod hands on its caller\'s opts whole — each caller has its row below' },
+  { file: 'leavewar/sync.ts', at: "setPage('leavewar', o, () => { askNewWar", stands: 'hands', via: 'o', holds: O_PERIOD, why: 'openNewPeriod builds it for every caller, over any `still` its caller hands: the same person, the same squadron, Create still not refused for these dates (`free` — createWarProblem; G1-fix8 item 3)' },
   { file: 'state/undo-wire.ts', at: "stepPage(land.primary, answered ? { discard: [...answered] } : {}) !== 'went'", stands: 'must not', why: 'the Undo\'s own page landing: asked in the Undo\'s hook before the step, which re-judges the step itself (rerun); stepPage raises no card' },
   /* the helpers' callers (R11 (a2)) */
   { file: 'ui/topstate.ts', at: 'openAdminUsers({}, then', stands: 'hands', via: '...o', holdsIn: 'state/belltap.ts', holds: 'const o: GuardOpts = { ...(carried ? { discard: [...carried] } : {}), still: waiting }', why: 'the bell\'s access request: openBellRequest builds it into the opts it hands to `open` — the request still waiting, the same person (G1-fix7)' },
@@ -1696,8 +1697,10 @@ const STANDS_ROLL: StandsRoll[] = [
   { file: 'ui/OilDayList.tsx', at: 'openInputOnPage(iid', stands: 'hands', via: 'openInputOnPage(', holdsIn: 'ui/topstate.ts', holds: O_INPUT, why: 'the OIL list\'s card: openInputOnPage builds it — the same person, the input still there' },
   { file: 'ui/QualsPage.tsx', at: 'openAdminUsers({ newPerson: true }', stands: 'must not', why: 'Quals\' "+ Add person": a blank form on Admin → Users, nothing of it that can go; nothing of two boxes can be open on Quals, so no card stands' },
   { file: 'ui/UsersPanel.tsx', at: 'openAdminUsers({ person: p.pid, open: true })', stands: 'must not', why: '"Edit on 142 →" lands on Admin already shown: the page asked for is the page shown, so the page door asks nothing and no card can stand' },
-  { file: 'ui/HolidaysPanel.tsx', at: 'openNewPeriod(g.from', stands: 'must not', why: 'not a bell press: it opens the Leave War\'s own New-period window, which reads the dates afresh and whose Create refuses a period made meanwhile (createWarProblem). A run of dates covered while the card stands still costs him the page\'s form — named in the G1-fix7 report, not built' },
-  { file: 'ui/HolidaysPanel.tsx', at: 'openNewPeriod(gap.from', stands: 'must not', why: 'as the button above: the New-period window reads the dates afresh; the gap covered under the card is named in the G1-fix7 report, not built' },
+  /* (re-pointed at G1-fix8 item 3 — the fresh Opus's L1, Astra 4 of fix round 7's reads: both were "must not" with a reason
+     that said the target can go. openNewPeriod now builds the `still` itself, so each button hands it by calling it) */
+  { file: 'ui/HolidaysPanel.tsx', at: 'openNewPeriod(g.from', stands: 'hands', via: 'openNewPeriod(', holdsIn: 'leavewar/sync.ts', holds: O_PERIOD, why: 'the Calendar\'s "Add a period for …": openNewPeriod builds it — a period made over those dates under the card, Discard keeps the page\'s form and asks for no new period (G1-fix8 item 3)' },
+  { file: 'ui/HolidaysPanel.tsx', at: 'openNewPeriod(gap.from', stands: 'hands', via: 'openNewPeriod(', holdsIn: 'leavewar/sync.ts', holds: O_PERIOD, why: 'the waiting holiday\'s "Add a leave period for …": as the button above, built by openNewPeriod (G1-fix8 item 3)' },
   { file: 'leavewar/ui/Chrome.tsx', at: "c.wayOut === 'inputs' && c.iid && openInputWindow(", stands: 'must not', why: NO_FORM_LW },
   { file: 'leavewar/ui/Chrome.tsx', at: "c.wayOut === 'war' && c.iid && openInputWindow(", stands: 'must not', why: NO_FORM_LW },
   { file: 'leavewar/ui/ClosedNoteSheet.tsx', at: 'openInputsPage()', stands: 'must not', why: NO_FORM_LW },
@@ -1733,6 +1736,10 @@ describe('G1-fix7 item 3 — every page-door caller hands its `still`, or says w
     expect(body).toContain('const stands = (): boolean => tapStands(n)')
     expect(body).toContain(O_LINE)
     expect(body).toContain("enterForLine(u, again, 'line', o, tapLoses(lineOpens(n, 'entered')), stands)")
+    /* (G1-fix8 item 3) the new period's `still` is built in openNewPeriod itself, from Create's own test */
+    const period = fnBody(uncomment(read('leavewar/sync.ts')), 'openNewPeriod')!
+    expect(period).toContain(O_PERIOD)
+    expect(period).toContain("const free = (): boolean => me() === who && pageUnit('own') === unit && !createWarProblem('a period', from, to)")
     /* no branch spells a `still` or a `gone` of its own: the two in the body are the one opts' */
     expect(body.split('still:').length - 1, 'one still').toBe(1)
     expect(body.split('gone:').length - 1, 'one gone').toBe(1)

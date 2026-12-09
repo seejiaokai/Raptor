@@ -5101,8 +5101,19 @@ export function openNewPeriod(from: string, to: string, pass: PageOpts = {}): vo
   /* (asks first, step K6 — the plan §4.5: refused, the new-period ask is not left) */
   if (ownPageRefused('leavewar')) return
   if (!validIso(from) || !validIso(to) || to < from) return
+  /* THE DATES STILL HIS TO MAKE A PERIOD OVER — the press's own "still stands", BUILT HERE for every caller (G1-fix8 item 3 —
+     his D2233; Astra's read of fix round 7, finding 4, the fresh Opus's L1): the same person signed in, his own pages
+     still the same squadron's, and Create still not refused for these dates — the sheet's own test, writing nothing
+     (createWarProblem: an admin, no period over any of them; the name is the sheet's to ask, so one is stood in). Judged
+     by the page door after its "Discard what you typed?" card or a wait, before anything closes (state/store.ts
+     goneSince). Before, a period made over the dates while the card stood, Discard dropped the page's form and left the
+     ask for a new period whose Create then refuses. Built into this function, never left to a caller: the Calendar's
+     two buttons, and any button after them, hand it by calling this. A caller's own `still` is judged with it */
+  const who = me(), unit = pageUnit('own')
+  const free = (): boolean => me() === who && pageUnit('own') === unit && !createWarProblem('a period', from, to)
+  const o: PageOpts = { ...pass, still: () => (!pass.still || pass.still()) && free() }
   /* (the ask is left once the page is there — the door's `then`, step KR-4, F2: a door stopped after its ask leaves none) */
-  setPage('leavewar', pass, () => { askNewWar({ from, to }); raptorNotify() })
+  setPage('leavewar', o, () => { askNewWar({ from, to }); raptorNotify() })
   raptorNotify()
 }
 

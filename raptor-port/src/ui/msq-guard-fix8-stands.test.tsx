@@ -236,3 +236,57 @@ describe('G1-fix8 item 2 — the bell\'s OIL tap is the question pressed, never 
   })
 })
 
+/* ================= item 3 — the Calendar's leave-period buttons ================= */
+describe('G1-fix8 item 3 — the Calendar\'s leave-period buttons, a period made over those dates while the card stands (Astra 4, Opus L1)', () => {
+  const Y = 2031
+  const asked = () => !!peekNewWarAsk() || !!tid('war-sheet')
+  async function ready() {
+    await app('hunter')
+    await doing(() => { expect(createWar('Q1', `${Y}-01-01`, `${Y}-03-31`), 'the premise: Q1 made').toBe('created') })
+    await goAdmin('Users')
+    await addPersonTwo()
+    await doing(() => setDaysWin(`${Y}-03-01`))
+    expect(tid('win-days'), 'the premise: the Calendar up').not.toBeNull()
+  }
+  /** a holiday on a date no period covers, Save pressed: kept waiting, its "Add a leave period for …" offered */
+  async function holidayWaiting() {
+    await press(tid('hol-add'), '+ Add')
+    await typeIn('[data-testid="hol-name"]', 'National Day')
+    const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
+    const calAt = () => { const [m, y] = tid('holcal-title')!.querySelector('.dcal-my')!.textContent!.trim().split(/\s+/); return +y! * 12 + MONTHS.indexOf(m!.toLowerCase()) }
+    for (let d = Y * 12 + 7 - calAt(); d !== 0; d += d > 0 ? -1 : 1) await press(tid(d > 0 ? 'holcal-next' : 'holcal-prev'), 'the calendar\'s arrow')
+    await press(tid(`holcal-day-${Y}-08-09`), 'a day on its calendar')
+    await press(tid(`holcal-day-${Y}-08-09`), 'the same day again')
+    await press(tid('hol-save'), 'Save')
+    expect(tid('hol-wait-period'), 'the premise: "Add a leave period for …" offered').not.toBeNull()
+  }
+  const BUTTONS: Array<{ what: string; ready: () => Promise<void>; at: () => HTMLElement | null }> = [
+    { what: '"Add a period for …" on the year\'s list', ready: async () => {}, at: () => tid(`hol-new-period-${Y}-04-01`) },
+    { what: '"Add a leave period for …" in the waiting holiday form', ready: holidayWaiting, at: () => tid('hol-wait-period') },
+  ]
+  for (const b of BUTTONS) {
+    it(`${b.what}: the rest of the year covered while the card stands: Discard — still Admin, "Add a person" as typed, no new period asked for`, async () => {
+      await ready()
+      await b.ready()
+      await press(b.at(), b.what)
+      expect(cardSub(), 'the premise: the card, naming "Add a person"').toBe('Add a person')
+      await doing(() => { expect(createWar(`Rest of ${Y}`, `${Y}-04-01`, `${Y}-12-31`), 'the premise: the covering period made').toBe('created') })
+      expect(discardStanding(), 'the premise: the card still stands').not.toBeNull()
+      expect(addForm(), 'the premise: "Add a person" as typed').toEqual(TWO)
+      await press(tid('discard-go'), 'Discard')
+      expect(CURPAGE, 'still Admin: a new period over those dates would be refused').toBe('admin')
+      expect(addForm(), '"Add a person" as typed').toEqual(TWO)
+      expect(asked(), 'no new period asked for').toBe(false)
+      expect(discardStanding(), 'no second card').toBeNull()
+    })
+    it(`(control) ${b.what}, the dates still uncovered: Discard — the Leave War, its new period asked for, the form gone`, async () => {
+      await ready()
+      await b.ready()
+      await press(b.at(), b.what)
+      expect(cardSub(), 'the premise: the card').toBe('Add a person')
+      await press(tid('discard-go'), 'Discard')
+      expect([CURPAGE, asked(), addForm(), bandit()]).toEqual(['leavewar', true, null, false])
+    })
+  }
+})
+
