@@ -1099,7 +1099,13 @@ function editOnPress(p: { pid: string; on: OpenedOn; typed: Typed; onClose: (fou
   const home = p.on.home
   if (!home || !mayEditOn(p.pid, home)) { notify(); return }
   const landed = () => { if (UNIT === home && mayEditOn(p.pid, home)) openAdminUsers({ person: p.pid, open: true }) }
-  const r = pickSquadron(home)
+  /* THE TARGET, CAPTURED AT THE PRESS AND HANDED TO THE PICK (G1-fix8 item 1 — Astra's read of fix round 7, finding 2): the
+     same person signed in, the man still his home squadron's own, the admin still its admin — judged by the pick after
+     every wait ("Discard what you typed?", a save, the Tracker's question) and before anything closes. Gone: nothing is
+     closed or picked, and the page is drawn again, so its own judging closes his row and says its one note (his D2730
+     Q13 — never a second note from here) */
+  const who = me()
+  const r = pickSquadron(home, { still: () => me() === who && mayEditOn(p.pid, home), gone: () => notify() })
   if (r) void r.then(landed)
   else landed()
 }

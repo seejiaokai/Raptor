@@ -912,6 +912,7 @@ export function doorCallers(rel: string, raw: string): string[] {
   }
   return out
 }
+const EDIT_ON_PICK = 'const r = pickSquadron(home, { still: () => me() === who && mayEditOn(p.pid, home), gone: () => notify() })'
 /* the callers as they stand at K7, each with the door it is and §4.1's row */
 const DOOR_CALLERS: { file: string; fn: DoorFn; line: string; why: string }[] = [
   { file: 'state/pick.ts', fn: 'enterSquadron', line: "enterSquadron(u, holdNow() === 'war', true)", why: 'enterPicked — the pick\'s entry (rows 1, 2)' },
@@ -932,7 +933,9 @@ const DOOR_CALLERS: { file: string; fn: DoorFn; line: string; why: string }[] = 
   /* (G1-2b — his D3349, card 154's 01; the Fable check F6: the door is pressed before the list is tidied, so a pick refused for
      "Not saved" — which closes the menu first, as before, D2627 A16 — is its own call of the same door) */
   { file: 'ui/Drawer.tsx', fn: 'pickSquadron', line: "if (pickRefused(u)) { setOpen(null); setDrawer(false); notify(); void pickSquadron(u, { from: 'drawer' }); return }", why: 'the ☰ menu\'s list (row 2), refused for "Not saved": the menu closed first' },
-  { file: 'ui/UsersPanel.tsx', fn: 'pickSquadron', line: 'const r = pickSquadron(home)', why: '"Edit on 142 →" (D2652 N5, S2 step U3) — a pick, through its own door' },
+  /* (re-pointed at G1-fix8 item 1 — Astra's read of fix round 7, finding 2: the press hands the pick its own `still`, the man
+     still that squadron's and the admin still its admin; PICK_STANDS, below) */
+  { file: 'ui/UsersPanel.tsx', fn: 'pickSquadron', line: EDIT_ON_PICK, why: '"Edit on 142 →" (D2652 N5, S2 step U3) — a pick, through its own door' },
   /* (the four enterForLine lines re-pointed at G1-2b — his D3349, card 154's 04a and 04b: each bell door asks "Discard what
      you typed?" first, so each caller hands on its tap's carried answer and what the tap loses — the Fable check F1, F4) */
   /* (and re-pointed at G1-fix5 item 9 — Astra's finding 3: each caller hands its whole pending tap, read without writing, as
@@ -944,6 +947,24 @@ const DOOR_CALLERS: { file: string; fn: DoorFn; line: string; why: string }[] = 
   { file: 'ui/topstate.ts', fn: 'enterForLine', line: "const w = enterForLine(inputSqn(row, pageUnit('own')), c => bellTap(from, c ?? carried), 'bell', carried ? { discard: [...carried] } : {}, tapLoses('inputs'), oilStill)", why: 'bellTap — the bell\'s own OIL tap, the input\'s squadron first (row 9, §5.3)' },
   { file: 'ui/OilDayList.tsx', fn: 'enterForLine', line: "const w = enterForLine(inputSqn(r, pageUnit('own')), again, 'card', o, tapLoses('inputs'), () => !!inpById(iid))", why: 'openInput — a card of the OIL list, the input\'s squadron first (row 10, §5.3)' },
 ]
+/* (G1-fix8 item 1) what each press of the pick opens beyond the squadron itself, by its call's line */
+const PICK_ONLY = 'a pick from the list of squadrons: it opens the squadron itself and nothing on it — the pick\'s own mayRead judges that after every wait'
+const PICK_STANDS: Record<string, { stands: 'hands' | 'must not'; why: string }> = {
+  "void pickSquadron(u, { from: 'bar' })": { stands: 'must not', why: PICK_ONLY },
+  "const r = pickSquadron(u, { from: 'drawer' })": { stands: 'must not', why: PICK_ONLY },
+  "if (pickRefused(u)) { setOpen(null); setDrawer(false); notify(); void pickSquadron(u, { from: 'drawer' }); return }": { stands: 'must not', why: PICK_ONLY },
+  [EDIT_ON_PICK]: { stands: 'hands', why: '"Edit on 142 →" goes on to open the man\'s whole row on 142: the same person signed in, the man still 142\'s own, the admin still its admin (mayEditOn)' },
+}
+function pickStandsProblems(callers: readonly { file: string; fn: string; line: string }[], roll: Record<string, { stands: 'hands' | 'must not'; why: string }> = PICK_STANDS): string[] {
+  const out: string[] = []
+  for (const c of callers.filter(x => x.fn === 'pickSquadron')) {
+    const r = roll[c.line]
+    if (!r) { out.push(`${c.file}: "${c.line}" says neither that it hands the pick a \`still\` nor why it must not`); continue }
+    if (r.stands === 'hands' && !/\bstill:\s*\(\) =>\s*[^)]*\w\(/.test(c.line)) out.push(`${c.file}: "${c.line}" hands no \`still\` that reads anything`)
+    if (r.why.length < 16) out.push(`${c.file}: "${c.line}": no reason`)
+  }
+  return out
+}
 function callerProblems(files: Record<string, string>): string[] {
   const want = DOOR_CALLERS.map(c => `${c.file}: ${c.fn}: ${c.line}`)
   const found = Object.entries(files).flatMap(([rel, raw]) => doorCallers(rel, raw))
@@ -961,6 +982,25 @@ describe('R5 (a) — the doors are these, and no others (a pin: the list as it s
     expect(callerProblems({ ...files, 'ui/new.tsx': "pickSquadron('u149')" })).toEqual(["ui/new.tsx: pickSquadron: pickSquadron('u149') — a door's caller the roll-call does not know: add it to §4.1's table and here"])
     expect(doorCallers('ui/x.ts', "enterSquadron(u, held)\nexport function enterForLine(u) {}\n/* switchRoleView() */\n// pickSquadron(u)")).toEqual([])
     expect(doorCallers('ui/x.ts', "enterSquadron(f(a, b), [1, 2], true)")).toHaveLength(1)
+  })
+  /* G1-FIX8 ITEM 1 — EVERY PRESS OF THE PICK SAYS WHETHER IT STILL STANDS (his D2233; Astra's read of fix round 7, finding 2).
+     The pick judges the squadron itself after every wait (mayRead). A press that goes on to open something there — a man's
+     whole row — also hands the pick a `still` about that thing, judged in the same places (state/pick.ts `stands`,
+     `goneNow`); a press that opens the squadron and nothing on it must not. A new caller of the pick fails here until it
+     says which */
+  it('G1-fix8 item 1: each caller of pickSquadron hands its `still`, or says why it must not; the pick judges it after every wait, before anything closes', () => {
+    expect(pickStandsProblems(DOOR_CALLERS)).toEqual([])
+    const pick = uncomment(read('state/pick.ts'))
+    expect(pick).toContain('const stands = (u: string, opts: GuardOpts): boolean => mayRead(u) && (!opts.still || opts.still())')
+    for (const fn of ['pickFrom', 'afterAsk', 'closeThenPick']) expect(fnBody(pick, fn)!, fn).toContain('goneNow(u, opts)')
+    expect(fnBody(pick, 'pickFrom')!, 'the Tracker\'s question judges it before Save or Discard acts').toContain('trackerAtDoor(u, () => stands(u, opts))')
+    expect(fnBody(pick, 'closeThenPick')!, 'and the closing\'s last step').toContain("() => u === UNIT || refuse('pick', u, opts) || goneNow(u, opts)")
+    /* (the check's own test, true on any code) a planted caller with no row, a "hands" with no `still` on its call, and a row
+       with no reason are each reported */
+    const planted = [...DOOR_CALLERS, { file: 'ui/new.tsx', fn: 'pickSquadron', line: "const r = pickSquadron(home, { from: 'bar' })", why: 'x' }]
+    expect(pickStandsProblems(planted).some(p => /says neither/.test(p))).toBe(true)
+    expect(pickStandsProblems(DOOR_CALLERS, { ...PICK_STANDS, ["void pickSquadron(u, { from: 'bar' })"]: { stands: 'hands', why: 'a made-up row for this check' } }).some(p => /hands no `still`/.test(p))).toBe(true)
+    expect(pickStandsProblems(DOOR_CALLERS, { ...PICK_STANDS, [EDIT_ON_PICK]: { stands: 'must not', why: 'short' } }).some(p => /no reason/.test(p))).toBe(true)
   })
 })
 
@@ -1469,7 +1509,9 @@ const STILL_ROLL: StillCell[] = [
   /* (re-pointed at G1-fix7 — Astra's read of fix round 6, finding 1 step 4: "must not" was untrue for a line that leaves his
      bell while the card stands; the bell line's own `still`, in its opts, is now this question's too) */
   { file: 'leavewar/sync.ts', helper: 'askWarSwitch', at: 'enter)', cell: 'hands on', holds: 'still: pass.still, refused: pass.gone }, enter)', why: 'a bell line about the other war of his own squadron: the press\'s own `still` (the line still in his bell and still one that opens something — ui/topstate.ts tapStands) judged after the card before the Leave War windows close, its `gone` run instead (G1-fix7)' },
-  { file: 'state/pick.ts', helper: 'trackerAtDoor', at: 'trackerAtDoor(u)', cell: 'its default', why: 'the pick: the default `still` is the pick\'s own — the squadron still his to read (mayRead, G1-fix4 item 2)' },
+  /* (re-pointed at G1-fix8 item 1: was "its default" — mayRead alone; the pick now hands the question its `stands`, mayRead
+     and the press's own `still` together, so "Edit on 142 →" with the man moved away is a Stay) */
+  { file: 'state/pick.ts', helper: 'trackerAtDoor', at: 'trackerAtDoor(u, () => stands(u, opts))', cell: 'hands on', holds: 'const stands = (u: string, opts: GuardOpts): boolean => mayRead(u) && (!opts.still || opts.still())', why: 'the pick: the squadron still his to read (mayRead, G1-fix4 item 2) and the press\'s own `still`, handed on (G1-fix8 item 1)' },
   { file: 'state/belltap.ts', helper: 'trackerAtDoor', at: 'trackerAtDoor(u, still)', cell: 'has it', calls: 'ownPageMayBe', why: 'the bell\'s door: its own first check — his pages may still be the line\'s squadron (G1-fix4 item 2)' },
   { file: 'state/pick.ts', helper: 'trackerSwitchAskAtDoor', at: 'false, still)', cell: 'hands on', holds: 'trackerSwitchAskAtDoor(String(unitById(u)?.num ?? u), false, still)', why: 'trackerAtDoor hands on its caller\'s `still` (G1-fix4 item 2)' },
   { file: 'state/pick.ts', helper: 'trackerSwitchAsk', at: 'return trackerSwitchAsk(', cell: 'must not', why: 'askBeforeEntering — no caller since step KR-4 (its own comment); a new caller would come through this roll' },

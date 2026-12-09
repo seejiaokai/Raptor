@@ -36,6 +36,21 @@ import { saveGoing, waitForSave, dropDoorWait, closeThenEnter, discardFirst } fr
 function mayRead(u: string): boolean {
   return readableUnits(todayIso()).includes(u)
 }
+/* THE PRESS'S OWN "STILL STANDS", JUDGED WITH HIS RIGHT (G1-fix8 item 1 — his D2233; Astra's read of fix round 7, finding 2):
+   a pick that goes on to open something on the squadron picked — "Edit on 142 →", a man's whole row there — hands the pick
+   its own `still` (state/guard.ts GuardOpts: the man still that squadron's, the admin still its admin), and the pick judges
+   it wherever it judges mayRead: after the card's wait, a save's, inside the Tracker's question before Save or Discard
+   acts, and before anything closes. Before, his move landing while "Discard what you typed?" stood, Discard closed the
+   other form and picked 142, and only the landing then found no row to open. False: nothing is asked, closed or picked,
+   and its `gone` runs (the page drawn again, so its own judging closes the row and says its one note) */
+const stands = (u: string, opts: GuardOpts): boolean => mayRead(u) && (!opts.still || opts.still())
+/* true — the press stops here: his right gone (silent, as built), or its own `still` false (its `gone` run) */
+function goneNow(u: string, opts: GuardOpts): boolean {
+  if (!mayRead(u)) return true
+  if (!opts.still || opts.still()) return false
+  opts.gone?.()
+  return true
+}
 function movesTrackerAway(u: string): boolean {
   const bound = trkUnitNow()
   return !!bound && (ownPageIfPicked(u) !== bound || !ownPageMayBe(u))
@@ -118,18 +133,19 @@ function pickFrom(u: string, opts: GuardOpts): void | Promise<void> {
   if (u === UNIT) return
   /* a squadron he can no longer read (his right gone while the card stood) stops here, before the Tracker is asked about
      it (G1-fix3 item 1 — the third reads' security S1: it asked "…switching to 149?" and its Discard dropped his edits) */
-  if (!mayRead(u)) return
+  if (goneNow(u, opts)) return
   if (refuse('pick', u, opts)) return
   if (saveGoing()) return waitForSave().then(r => { if (r === 'go') return pickFrom(u, opts) })
   /* 3a — his question first; Discard → the whole order again, carrying the answer (step 5) */
   const discard = discardFirst(opts)
   if (discard) return discard.then(o => { if (o) return pickFrom(u, o) })
-  const ask = trackerAtDoor(u)
+  const ask = trackerAtDoor(u, () => stands(u, opts))
   if (!ask) return closeThenPick(u, opts)
-  return ask.then(go => { if (go) return afterAsk(u, opts) })
+  /* (a Stay — his own, or the question's because the press no longer stood: there its `gone` runs, as after every wait) */
+  return ask.then(go => { if (go) return afterAsk(u, opts); goneNow(u, opts) })
 }
 function afterAsk(u: string, opts: GuardOpts): void | Promise<void> {
-  if (u === UNIT || !mayRead(u) || refuse('pick', u, opts)) return
+  if (u === UNIT || goneNow(u, opts) || refuse('pick', u, opts)) return
   if (saveGoing()) return waitForSave().then(r => { if (r === 'go') return afterAsk(u, opts) })
   /* (3a again, for a form at risk the answer it carries does not name — one opened while the Tracker asked) */
   const discard = discardFirst(opts)
@@ -146,6 +162,6 @@ function afterAsk(u: string, opts: GuardOpts): void | Promise<void> {
    anything closes; the check in the last step stays, for a right lost during a save the closing waits for. (Silent, as
    the last step's check is: a note saying why is his call) */
 function closeThenPick(u: string, opts: GuardOpts): void | Promise<void> {
-  if (!mayRead(u)) return
-  return closeThenEnter(opts, () => u === UNIT || refuse('pick', u, opts) || !mayRead(u), () => enterPicked(u))
+  if (goneNow(u, opts)) return
+  return closeThenEnter(opts, () => u === UNIT || refuse('pick', u, opts) || goneNow(u, opts), () => enterPicked(u))
 }

@@ -209,7 +209,11 @@ describe('decision 13 — the destination judged again (Astra 6)', () => {
     expect({ unit: UNIT, whole: !!$('#accEdRole'), note: note(), q13: q13(PID.ranger), link: !!link() })
       .toEqual({ unit: 'u149', whole: false, note: '', q13: 0, link: false })
   })
-  it('his right lowered while the pick waited for a save: the pick lands, no whole row is opened', async () => {
+  /* (re-pointed at G1-fix8 item 1 — Astra's read of fix round 7, finding 2: was "the pick lands, no whole row is opened" —
+     142 picked for an edit he may no longer make. The press's own `still` is judged by the pick after the wait, before
+     anything closes: no longer an admin of the man's squadron, nothing is picked — he stays on 149. No whole row opens, as
+     before) */
+  it('his right lowered while the pick waited for a save: nothing is picked, no whole row is opened', async () => {
     await kestrelWithPlan142()
     const s = answeringSaver()
     s.change()
@@ -219,7 +223,7 @@ describe('decision 13 — the destination judged again (Astra 6)', () => {
     await s.answer(true)
     await act(async () => { await new Promise(r => setTimeout(r, 30)) })
     await settle()
-    expect({ unit: UNIT, whole: !!$('#accEdRole'), open: !!$(`.acc-row.od-row-on[data-person="${PID.ranger}"]`) }).toEqual({ unit: 'u142', whole: false, open: false })
+    expect({ unit: UNIT, whole: !!$('#accEdRole'), open: !!$(`.acc-row.od-row-on[data-person="${PID.ranger}"]`) }).toEqual({ unit: 'u149', whole: false, open: false })
   })
   it('pin: the save landed and his right unchanged — the whole row opens after the wait', async () => {
     await kestrelWithPlan142()

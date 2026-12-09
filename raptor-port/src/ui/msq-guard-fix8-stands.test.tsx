@@ -1,0 +1,158 @@
+// @vitest-environment jsdom
+/* G1'S EIGHTH FIX ROUND — THE PRESSES THAT ARE NOT THE BELL'S LINES JUDGE AGAIN WHETHER THEY STILL STAND (chat 332, 9 Dec 26;
+   the coordinator's prompt D:/raptor-work/332/g1-fix8-builder-prompt.md over the three blind reads of fix round 7 —
+   docs/superpowers/briefs/2026-12-09-msq-guard-g1h-read-{astra,opus,security}.md; filed as [G1-FIX8]).
+
+   His D3349: Discard closes the form "and the press goes through". Fix round 7 made "does this tap still stand" the default
+   for every bell line; its reads found the same family one step out — a press whose target can go while "Discard what you
+   typed?" stands, and which found that out only after the form was dropped:
+   1. "Edit on 142 →" — the man moved to another squadron meanwhile: Discard closed "Add a person" and picked 142, where the
+      landing then opened nothing (Astra 2 — `edit-on-target-moves-during-question`);
+   2. the lit bell's access request — answered meanwhile, another request still waiting: Discard ran the bell again, which
+      took the OTHER request under the same answer (Astra 3 — `access-request-does-not-retarget-after-discard`); the bell's
+      OIL tap restarted the whole tap the same way;
+   3. the Calendar's "Add a period for …" and "Add a leave period for …" — a period made over those dates meanwhile: Discard
+      dropped the page's form and asked for a new period whose Create then refuses (Astra 4, Opus L1 —
+      `calendar-gap-covered-during-question`, through both buttons);
+   4. the bell's bug-report tap named no door, so the test set-ups' check could not see it (Opus L2).
+
+   Written FIRST and seen failing on 9ca9240e6, but for the controls (the target still there: Discard goes through, as
+   before). The world: three squadrons (withThird) — Hunter (admin of 142, Plan of 149, only views 150); Ranger, 142's
+   member. Tests press as a person does. */
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { act, fireEvent } from '@testing-library/react'
+import { withThird, third, signInAs, PID, moveMan, at } from '../test-support/msq-world'
+import { UNIT } from '../engine/unitview'
+import { PEOPLE } from '../engine/people'
+import { INPUTS } from '../engine/inputs'
+import { HOOKS } from '../engine/hooks'
+import { CURPAGE } from '../state/view'
+import { homeOn, todayIso } from '../state/units'
+import { requestAccess, declineRequest, unseenRequests } from '../state/accounts'
+import { bellRequests, newestBellRequest } from '../state/belltap'
+import { fileReport, bugAlert } from '../state/reports'
+import { BUG_CATS } from '../state/reports-model'
+import { createWar } from '../leavewar/state/store'
+import { oilPendingFor } from '../leavewar/sync'
+import { peekNewWarAsk } from '../leavewar/ui/warask'
+import { INSTALLED } from '../testing/entry-checker'
+import { INPEDIT, OILASK, setDaysWin } from './pops'
+import { commitNewInput } from './inputedit'
+import { discardStanding } from './discard'
+import { openAdminUsers } from './adminopen'
+import { $, tid, app, press, settle, doing, guardTeardown, topPick, openAddForm, typeIn, goAdmin, goTracker, chartEdit, C } from '../test-support/msq-guard-testkit'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+let unToast: (() => void) | null = null
+let unPress: (() => void) | null = null
+afterEach(async () => { unToast?.(); unToast = null; unPress?.(); unPress = null; await guardTeardown() })
+
+const card = () => tid('discard-card')
+const cardSub = () => card()?.querySelector('.askcard-sub')?.textContent ?? null
+const addForm = () => ($('#accAddBlock') ? { cs: ($('#accAddCs') as HTMLInputElement)?.value, ini: ($('#accAddIni') as HTMLInputElement)?.value } : null)
+const TWO = { cs: 'Bandit', ini: 'BK' }
+const bandit = () => Object.values(PEOPLE).some((p: any) => p && p.cs === 'Bandit')
+async function addPersonTwo() {
+  await openAddForm()
+  await typeIn('#accAddCs', 'Bandit')
+  await act(async () => { ($('#accAddIni') as HTMLElement).focus() })
+  await typeIn('#accAddIni', 'BK')
+}
+async function deskPress(el: Element | null, what: string) {
+  expect(el, `${what} is drawn`).not.toBeNull()
+  await act(async () => { (el as HTMLElement).focus() })
+  await press(el, what)
+}
+function toasts(): string[] {
+  const said: string[] = []
+  const was = HOOKS.toast
+  HOOKS.toast = (...a: any[]) => { said.push(String(a[0])); return (was as any)?.(...a) }
+  unToast = () => { HOOKS.toast = was }
+  return said
+}
+const TYPED = 'KEEP THIS REPORT'
+const helpKept = () => [CURPAGE, ($('#bugCat') as HTMLSelectElement | null)?.value ?? null, ($('#bugText') as HTMLTextAreaElement | null)?.value ?? null]
+const HELP = ['help', BUG_CATS[1], TYPED]
+async function helpTyped() {
+  await press($('#topnav a[data-page="help"]'), 'the Help tab')
+  expect($('#bugFile'), 'the premise: Help\'s form').not.toBeNull()
+  await act(async () => { fireEvent.change($('#bugCat')!, { target: { value: BUG_CATS[1] } }) })
+  await act(async () => { ($('#bugText') as HTMLElement).focus() })
+  await act(async () => { fireEvent.change($('#bugText')!, { target: { value: TYPED } }) })
+  await settle()
+}
+/** the clock past midnight with nothing redrawn (ui/msq-s2-u3-edit.test.tsx's: no focus event, so the app is not woken) */
+function midnightQuietly() {
+  const d = new Date()
+  vi.setSystemTime(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 0, 0, 1))
+}
+
+/* ================= item 1 — "Edit on 142 →" ================= */
+describe('G1-fix8 item 1 — "Edit on 142 →", the man moved to another squadron while the card stands (Astra 2)', () => {
+  const link = () => $('#page-admin #accEdEditOn')
+  /** Hunter on 149's Admin → Users */
+  async function on149() {
+    await app('hunter')
+    await topPick('u149')
+    await doing(() => { openAdminUsers({}) })
+    expect([UNIT, CURPAGE], 'the premise: 149\'s Admin → Users').toEqual(['u149', 'admin'])
+  }
+  /** Ranger's (142's member) short row open under "▸ 142", its link drawn */
+  async function openRanger() {
+    const head = $('#page-admin [data-testid="acc-folds"] [data-fold="u142"]')
+    expect(head, 'the premise: "▸ 142" drawn').not.toBeNull()
+    if (head!.getAttribute('aria-expanded') !== 'true') await press(head, '"▸ 142"')
+    await press($(`#page-admin [data-testid="acc-folds"] .acc-list[data-unit="u142"] .acc-row[data-person="${PID.ranger}"] .acc-tap`), 'his row')
+    expect(link(), 'the premise: "Edit on 142 →"').not.toBeNull()
+  }
+  const rangerOpenWhole = () => !!$(`#page-admin .acc-row[data-person="${PID.ranger}"]`)?.classList.contains('od-row-on')
+
+  it('"Add a person" typed, the link pressed, his move to 150 landing while the card stands: Discard — still 149, "Add a person" as typed, nothing picked', async () => {
+    await on149()
+    expect(moveMan(PID.ranger, third.u150), 'the premise: Ranger moves to 150 from tomorrow').toMatchObject({ ok: true })
+    await addPersonTwo()
+    await openRanger()
+    expect(addForm(), 'the premise: "Add a person" kept beside his row').toEqual(TWO)
+    await deskPress(link(), '"Edit on 142 →"')
+    expect(cardSub(), 'the premise: the card, naming "Add a person"').toBe('Add a person')
+    midnightQuietly()
+    expect(homeOn(PID.ranger, todayIso()), 'the premise: Ranger is 150\'s now').toBe(third.u150)
+    expect([UNIT, !!discardStanding()], 'the premise: still 149, the card still standing').toEqual(['u149', true])
+    await press(tid('discard-go'), 'Discard')
+    expect(UNIT, 'nothing picked: 142\'s page has no whole row of his to open').toBe('u149')
+    expect(CURPAGE).toBe('admin')
+    expect(addForm(), '"Add a person" as typed').toEqual(TWO)
+    expect(bandit(), 'nothing added').toBe(false)
+    expect(discardStanding(), 'no second card').toBeNull()
+  })
+  it('(control) he is still 142\'s: Discard — 142, his whole row open, the form gone', async () => {
+    await on149()
+    await addPersonTwo()
+    await openRanger()
+    await deskPress(link(), '"Edit on 142 →"')
+    expect(cardSub(), 'the premise: the card').toBe('Add a person')
+    expect(homeOn(PID.ranger, todayIso()), 'the premise: Ranger still 142\'s').toBe('u142')
+    await press(tid('discard-go'), 'Discard')
+    expect([UNIT, CURPAGE, rangerOpenWhole()]).toEqual(['u142', 'admin', true])
+    expect(addForm(), 'the form gone').toBeNull()
+  })
+  it('unsaved chart edits instead, his move landing while the Tracker\'s question stands: "Discard them" — a Stay: the chart edits kept, still 149', async () => {
+    await app('hunter')
+    await topPick('u149')
+    await goTracker()
+    await chartEdit()
+    await doing(() => { openAdminUsers({}) })
+    expect([UNIT, CURPAGE], 'the premise: 149\'s Admin → Users').toEqual(['u149', 'admin'])
+    expect(moveMan(PID.ranger, third.u150), 'the premise: Ranger moves to 150 from tomorrow').toMatchObject({ ok: true })
+    await openRanger()
+    await deskPress(link(), '"Edit on 142 →"')
+    await vi.waitFor(() => expect(C.dlg?.msg, 'the premise: the Tracker\'s question').toContain('Save them before switching to 142?'), { timeout: 5000, interval: 10 })
+    midnightQuietly()
+    expect(homeOn(PID.ranger, todayIso()), 'the premise: Ranger is 150\'s now').toBe(third.u150)
+    await press($('#dlgAlt'), 'Discard them')
+    await settle()
+    expect([UNIT, C.sylDirty], 'a Stay: 149, the chart edits kept').toEqual(['u149', true])
+  })
+})
+
