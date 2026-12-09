@@ -490,9 +490,9 @@ describe('G1-fix3 item 4 — the roll-call: every war switch asks first, or says
   const SRC = join(__dirname, '..')
   type Cell = { file: string; n: number; cell: 'has it' | 'must not'; because: string; holds?: RegExp }
   const ROLL: Cell[] = [
-    { file: 'leavewar/ui/Chrome.tsx', n: 3, cell: 'has it', because: 'the Period picker and a clash line (goClash → goClashWar) — askWarSwitch before each (G1-fix2 item 7)', holds: /askWarSwitch\(\{[^\n]*\}, \(\) => selectWar\(to\)\)[\s\S]*askWarSwitch\(\{[^\n]*\}, \(\) => goClashWar\(c\)\)/ },
-    { file: 'leavewar/sync.ts', n: 2, cell: 'has it', because: 'openWarAt\'s go — askWarSwitch in openWarAt (item 7, one card with the page\'s forms: G1-fix3 item 3); showPeriodOf — its one caller, the schedule\'s "Create the period", asks first (G1-fix3 item 4)', holds: /askWarSwitch\(\{[^\n]*\}, enter\)/ },
-    { file: 'leavewar/ui/ApprovalsPage.tsx', n: 1, cell: 'has it', because: '"+N pending in …" — askWarSwitch at the button (G1-fix3 item 4)', holds: /askWarSwitch\(\{[^\n]*\}, \(\) => selectWar\(e\.warId\)\)/ },
+    { file: 'leavewar/ui/Chrome.tsx', n: 3, cell: 'has it', because: 'the Period picker and a clash line (goClash → goClashWar) — askWarSwitch before each (G1-fix2 item 7)', holds: /askWarSwitch\(\{ differs: to !== period\.id,[^\n]*\}, \(\) => selectWar\(to\)\)[\s\S]*askWarSwitch\(\{ differs: !!c\.war && c\.war !== period\.id,[^\n]*\}, \(\) => goClashWar\(c\)\)/ },
+    { file: 'leavewar/sync.ts', n: 2, cell: 'has it', because: 'openWarAt\'s go — askWarSwitch in openWarAt (item 7, one card with the page\'s forms: G1-fix3 item 3); showPeriodOf — its one caller, the schedule\'s "Create the period", asks first (G1-fix3 item 4)', holds: /askWarSwitch\(\{ differs: !!to && to\.period\.id !== rawState\(\)\.currentId,[^\n]*\}, enter\)/ },
+    { file: 'leavewar/ui/ApprovalsPage.tsx', n: 1, cell: 'has it', because: '"+N pending in …" — askWarSwitch at the button (G1-fix3 item 4)', holds: /askWarSwitch\(\{ differs: e\.warId !== getState\(\)\.period\.id,[^\n]*\}, \(\) => selectWar\(e\.warId\)\)/ },
     { file: 'leavewar/ui/WarSheet.tsx', n: 1, cell: 'has it', because: 'Create — askOtherSheets before anything is made (G1-fix3 item 4)', holds: /askOtherSheets\(\{ own: btn\.closest\('\.bidsheet'\)/ },
     { file: 'state/undo-wire.ts', n: 1, cell: 'must not', because: 'an Undo or Redo of a war\'s step: the Undo\'s own ask has already asked about the panel (G1-4 — ui/guard.ts stepAtRisk, the panel\'s goesAt \'restore\')' },
   ]
@@ -512,10 +512,21 @@ describe('G1-fix3 item 4 — the roll-call: every war switch asks first, or says
   it('each "has it" cell: the ask it goes through still stands in its file', () => {
     for (const r of ROLL.filter(x => x.cell === 'has it')) expect(readFileSync(join(SRC, r.file), 'utf8'), `${r.file} — ${r.because}`).toMatch(r.holds!)
   })
+  /* G1-FIX5 ITEM 6 (the fifth reads' Fable F4): fix round 4 re-pointed these patterns at the options object and let them
+     take ANY object, so a `differs: false` written by mistake — the card never asked — passed. Each pins its call's own
+     `differs` test again; a mistaken one fails, here planted in every askWarSwitch cell's file */
+  it('G1-fix5 item 6 — each askWarSwitch cell pins its own `differs`: a `differs: false` planted in its file fails it', () => {
+    for (const r of ROLL.filter(x => x.cell === 'has it' && /askWarSwitch/.test(String(x.holds)))) {
+      const body = readFileSync(join(SRC, r.file), 'utf8')
+      const planted = body.replace(/askWarSwitch\(\{ differs: [^,]+,/g, 'askWarSwitch({ differs: false,')
+      expect(planted, `${r.file}: the plant took`).not.toBe(body)
+      expect(r.holds!.test(planted), `${r.file} — a mistaken differs fails its cell`).toBe(false)
+    }
+  })
   it('showPeriodOf (a war switch by itself) has one caller, the schedule\'s "Create the period", inside its ask', () => {
     const users = walk(SRC).filter(p => /\bshowPeriodOf\(/.test(readFileSync(p, 'utf8'))).map(p => p.slice(SRC.length + 1).split('\\').join('/')).sort()
     expect(users).toEqual(['leavewar/sync.ts', 'ui/interactions.ts'])
-    expect(readFileSync(join(SRC, 'ui/interactions.ts'), 'utf8')).toMatch(/askWarSwitch\(\{[^\n]*\}, pass => \{[\s\S]{0,400}showPeriodOf\(/)
+    expect(readFileSync(join(SRC, 'ui/interactions.ts'), 'utf8')).toMatch(/askWarSwitch\(\{ differs: true,[^\n]*\}, pass => \{[\s\S]{0,400}showPeriodOf\(/)
   })
 })
 
