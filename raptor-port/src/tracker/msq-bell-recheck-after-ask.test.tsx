@@ -27,7 +27,7 @@ import { SESSION, ME, setSession, setMe } from '../state/auth'
 import { todayIso, removeGrant } from '../state/units'
 import { pageUnit, setTrkUnitProbe } from '../state/perms'
 import { notify, switchRoleView, switchRoleViewRaw } from '../state/store'
-import { CURPAGE, setPage } from '../state/view'
+import { CURPAGE, setPage, ADMINOPEN } from '../state/view'
 import { pickSquadron } from '../state/pick'
 import { UNIT } from '../engine/unitview'
 import { HOOKS } from '../engine/hooks'
@@ -188,6 +188,46 @@ describe('a bell line pressed over unsaved chart edits, the right behind it ende
       await tidy()
     })
   }
+
+  /* G1-FIX6 ITEM 2 — A SQUADRON'S PLAN LINE, ITS MAN OFF THAT SQUADRON'S LIST WHILE THE TRACKER ASKS (the sixth reads' Opus
+     F1, Fable F2, security S1): item 9's whole-tap check read `lineOpensNothing`, which did not know the Plan line's own
+     rule (no row on that squadron's Admin → Users today — a separate first check of the tap), so "Discard them" dropped
+     (or "Save them" saved) the chart for a tap that then opened nothing. The Plan line's rule is now in that one predicate */
+  const planLineOf = (tag: string): Notice => ({ id: 'fix6-plan-' + tag, to: PID.hunter, by: PID.saber, at: Date.now(), iid: '', name: '', day: '2026-07-15',
+    what: [{ k: 'sqplan', who: PID.osprey, c: 'given', num: '149' }], fu: ['u149'], u: 'u149' } as unknown as Notice)
+  for (const [how, v] of [['Discard them', '__alt__'], ['Save them', true]] as const) {
+    it(`G1-fix6 item 2 — a Plan line, its man archived on 149 while the question stands, "${how}": still 142, the chart untouched`, async () => {
+      await chartEdit('FIX6-PLAN-' + String(v))
+      const line = planLineOf(String(v))
+      expect(noticeLive(line), 'the premise: the line is in his bell').toBe(true)
+      await act(async () => { openNotice(line); await tick() })
+      expect(C.dlg?.msg, 'the premise: the question is asked (the man listed at the press)').toContain('Save them before switching to 149?')
+      // any: the engine's person record is untyped (a verbatim port, src/engine/people.ts)
+      const p: any = (PEOPLE as any)[PID.osprey]
+      const was = p.archived
+      try {
+        /* another admin's archive of Osprey arrives — Hunter, his squadron and his Plan of 149 unchanged */
+        p.archived = true
+        await act(async () => { notify(); await tick() })
+        expect(C.dlg, 'the premise: the question still stands').toBeTruthy()
+        await answer(v)
+        await act(async () => { await settle() })
+        expect([UNIT, CURPAGE], 'nothing entered, nothing opened').toEqual(['u142', 'viewsched'])
+        expect(C.sylDirty, 'the chart change still unsaved and intact').toBe(true)
+      } finally { p.archived = was; await tidy() }
+    })
+  }
+  it('(control, G1-fix6 item 2) the Plan line\'s man still listed: Discard enters 149 and opens Admin → Users at his row', async () => {
+    await chartEdit('FIX6-PLAN-CTL')
+    await act(async () => { openNotice(planLineOf('ctl')); await tick() })
+    expect(C.dlg?.msg, 'the premise: the question is asked').toContain('Save them before switching to 149?')
+    await answer('__alt__')
+    await act(async () => { await settle() })
+    const r = [UNIT, CURPAGE, ADMINOPEN?.person ?? null, C.sylDirty]
+    await tidy()
+    await pick('u142')
+    expect(r, '149\'s Admin → Users at Osprey\'s row, the chart edits dropped').toEqual(['u149', 'admin', PID.osprey, false])
+  })
 
   it('(control) the Plan still his: Discard enters 149 and opens the line\'s input', async () => {
     await chartEdit('F3-KEPT')

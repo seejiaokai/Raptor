@@ -194,12 +194,20 @@ export const LINE_KINDS: Record<string, Opens> = {
 const kindOf = (n: Notice): string => String(((n.what || [])[0] as any)?.k ?? '')
 /* a line that will open nothing whatever squadron is in view (openNotice asks it before entering — KR's FULL check, FX1):
    an input's line whose input is gone, a posting line whose man is gone or a placeholder, a kind this table does not
-   know; his own account's line is not one of these (it opens nothing by design and enters nothing — its own branch) */
+   know; his own account's line is not one of these (it opens nothing by design and enters nothing — its own branch).
+   THE ONE PREDICATE (G1-fix6 item 2 — the sixth reads' Opus F1, Fable F2, security S1): a SQUADRON'S PLAN LINE whose man
+   has no row on that squadron's Admin → Users today (`planRow`) is one of these too. It was a separate first check of the
+   tap, so item 9's whole-tap check (the `valid` handed to enterForLine below), which reads only this, missed it: the man
+   archived while "Save them before switching to 149?" stood, Discard dropped (Save saved) the chart for a tap that then
+   opened nothing. Both the tap's first check and its `valid` now read this one body. A SANS-days line is not folded in:
+   what it opens (`sansLine`, `sansDueOf`) reads only the line's own days, fixed when it was tapped, so it cannot turn to
+   nothing while the Tracker asks */
 function lineOpensNothing(n: Notice): boolean {
   if (isAcctNotice(n)) return false
   const f = LINE_KINDS[kindOf(n)]
   if (!f) return true
   if (f === inputLine) return !inpById(n.iid)
+  if (f === planLine) return !planRow(n)
   const po = postOf(n)
   if (!po) return false
   const man: any = (PEOPLE as any)[po.who]
@@ -236,8 +244,8 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
   /* A PLAN LINE THAT WILL OPEN NOTHING ENTERS NOTHING (U2 fix round 1, fix 7 — the host's addition, agreed with chat 204):
      a man with no row on that squadron's Admin → Users today (archived, deleted, a placeholder, or on no list of it) —
      asked BEFORE the squadron is entered, so the tap never moves him to 149 for nothing: entering would close what he had
-     open and drop his typing (D2825). The line is read and stays as the record (D1691) */
-  if (kindOf(n) === 'sqplan' && !planRow(n)) { markNoticeRead(n.id); notify(); return }
+     open and drop his typing (D2825). The line is read and stays as the record (D1691). (Since G1-fix6 item 2 asked by
+     `lineOpensNothing`, the next check — the one body the whole-tap check after the Tracker's question reads too) */
   /* …AND SO DOES EVERY OTHER LINE THAT WILL OPEN NOTHING (KR's FULL check, the walk's W52 — the fresh Fable's F1, the fresh
      Opus's F3): an input's line whose input is gone ("Deleted …" lines are all of these), a posting line whose man is
      gone or a placeholder, a line of a kind this table does not know. Until KR-4 such a tap was refused while a window
