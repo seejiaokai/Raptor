@@ -191,7 +191,12 @@ function landOwn(want: string | null, kept: KeptDoor | null): Promise<boolean> |
   if (want != null) view.setPage(pageBack(), APP_MOVE.pageBack)
   const done: Promise<boolean> = asked.then(go => {
     if (LANDASK === done) LANDASK = null
-    return go ? landAfterAsk(want, kept, home) : false
+    if (go) return landAfterAsk(want, kept, home)
+    /* (a Stay — his own, or the question's because the press no longer stood: where it no longer stands, its `gone` runs
+       here too, as after every other wait — a bell line read, "That input is gone", his D3368; G1-fix7 item 4, the fresh
+       Opus's read of fix round 6, F3. A press that still stands and was answered Stay: nothing, as before) */
+    if (kept) goneSince(kept.opts)
+    return false
   })
   return done
 }
