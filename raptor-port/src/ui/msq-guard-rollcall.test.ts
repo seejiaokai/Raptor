@@ -1759,3 +1759,47 @@ describe('G1-fix7 item 3 — every page-door caller hands its `still`, or says w
     expect(standsProblems(files, lied).some(p => /names a bell door/.test(p))).toBe(true)
   })
 })
+
+/* G1-FIX9 ITEM 2 — A `still` HANDED TO THE PAGE DOOR WITH NO DOOR NAMED IS NOT DROPPED (chat 332, 9 Dec 26; his D2233; the
+   security read of fix round 8, S9-1). The page door keeps the turn's first press (state/store.ts PRESSED) for a later call
+   that names no door — and handed that kept door back as it was, so a `still` the later call carried was lost
+   (openNewPeriod's, on the road that brings his own squadron back first). So: every call of the page door that hands a
+   `still` names its `door` on the call (a fresh kept door is built for it), OR `pressDoor` is shown to merge the caller's
+   `still` and `gone` into the door it reuses — the text of its body, below. With the merge out, each such call is named. */
+const DOOR_MERGES = [
+  'if (door === undefined && PRESSED) return ownOnto(PRESSED, opts)',
+]
+const OWN_ONTO = [
+  'if (!opts?.still && !opts?.gone) return k',
+  'const still = was && own && was !== own ? () => was() && own() : own ?? was',
+  "return { ...k, opts: { ...k.opts, ...(still ? { still } : {}), ...(opts.gone ? { gone: opts.gone } : {}) } }",
+]
+function doorlessStillProblems(files: Record<string, string>, roll: readonly StandsRoll[] = STANDS_ROLL): string[] {
+  const store = uncomment(files['state/store.ts'] ?? '')
+  const merges = DOOR_MERGES.every(t => (fnBody(store, 'pressDoor') ?? '').includes(t)) && OWN_ONTO.every(t => (fnBody(store, 'ownOnto') ?? '').includes(t))
+  if (merges) return []
+  return pageDoorLines(files)
+    .filter(c => (/\bstill\s*:/.test(c.line) || roll.some(r => r.stands === 'hands' && r.file === c.file && c.line.includes(r.at))) && !/\bdoor\s*:/.test(c.line))
+    .map(c => `${c.file}: "${c.line}" hands a \`still\` and names no door — pressDoor would drop it on a reused door`)
+}
+describe('G1-fix9 item 2 — a `still` handed with no door named: the page door merges it into the door it reuses', () => {
+  it('pressDoor merges a door-less caller\'s `still` and `gone`, so no call of the page door loses its own', () => {
+    expect(doorlessStillProblems(allSrc())).toEqual([])
+  })
+  it('(the scan\'s own check, true on any code) the merge taken out, openNewPeriod\'s call is named — and a planted caller with it', () => {
+    const files = allSrc()
+    const store = files['state/store.ts']!
+    const old = store.split(DOOR_MERGES[0]!).join('if (door === undefined && PRESSED) return PRESSED')
+    expect(old, 'the plant took').not.toBe(store)
+    const found = doorlessStillProblems({ ...files, 'state/store.ts': old })
+    expect(found.some(p => /leavewar\/sync\.ts: "setPage\('leavewar', o, \(\) => \{ askNewWar/.test(p)), 'openNewPeriod\'s own call').toBe(true)
+    const planted = doorlessStillProblems({ ...files, 'state/store.ts': old, 'ui/x.tsx': "import { setPage } from '../state/store'\nsetPage('quals', { still: () => ok() }, () => { go() })" })
+    expect(planted.some(p => /ui\/x\.tsx/.test(p)), 'a planted caller').toBe(true)
+    /* a call that names its door is never named: a fresh kept door is built for it */
+    expect(found.some(p => /door: 'bell'|door: 'line'/.test(p))).toBe(false)
+    /* half a merge is no merge: the caller's `gone` left out */
+    const noGone = store.split(", ...(opts.gone ? { gone: opts.gone } : {})").join('')
+    expect(noGone, 'the plant took').not.toBe(store)
+    expect(doorlessStillProblems({ ...files, 'state/store.ts': noGone }).length).toBeGreaterThan(0)
+  })
+})

@@ -272,8 +272,21 @@ let KEPT: KeptDoor | null = null
    the first ask's door, so a refusal after the Tracker's question still says the line's or the bell's own ending, at its
    own control, never the page door's silence. Good for the synchronous turn it was set in. */
 let PRESSED: KeptDoor | null = null
+/* …AND THE CALLER'S OWN `still` AND `gone` GO ONTO THE DOOR IT REUSES (G1-fix9 item 2 — his D2233; the security read of fix
+   round 8, S9-1): a caller that names no door may still hand its own "does this press still stand" (leavewar/sync.ts
+   openNewPeriod builds one for every caller). Before, the kept door came back as it was, so that `still` was dropped —
+   after the card, a save or the landing's question nothing judged the press again, and it went through for a step that
+   then did not happen. Now: its `still` is judged with the kept door's own (both, where each has one), its `gone` takes the
+   kept door's place; the door's name, its line and the rest of its opts stay the first press's. A copy — the turn's kept
+   door itself is never changed */
+function ownOnto(k: KeptDoor, opts: GuardOpts | undefined): KeptDoor {
+  if (!opts?.still && !opts?.gone) return k
+  const was = k.opts.still, own = opts.still
+  const still = was && own && was !== own ? () => was() && own() : own ?? was
+  return { ...k, opts: { ...k.opts, ...(still ? { still } : {}), ...(opts.gone ? { gone: opts.gone } : {}) } }
+}
 function pressDoor(door: string | undefined, opts: GuardOpts | undefined): KeptDoor {
-  if (door === undefined && PRESSED) return PRESSED
+  if (door === undefined && PRESSED) return ownOnto(PRESSED, opts)
   const k: KeptDoor = { door: door ?? 'page', opts: opts ?? {} }
   if (!PRESSED) { PRESSED = k; queueMicrotask(() => { PRESSED = null }) }
   return k

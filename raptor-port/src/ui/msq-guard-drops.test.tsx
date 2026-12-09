@@ -1200,13 +1200,26 @@ describe('D11 — a landing stopped by a save its closing started: he stays wher
       d.nothingSet(c)
     })
   }
-  it('openNewPeriod from a squadron he only views (Ranger on 149, driven as its button drives it — a belt, as B28): no new-period ask pending', async () => {
-    await app('ranger'); const win = await fileFor(PID.ranger, 'LL', '2026-07-27'); await topPick('u149')
-    await windowWithWords(win)
+  /* (re-pointed at G1-fix9 item 2 — the security read of fix round 8, S9-1: it was Ranger on 149, a member, for whom Create
+     refuses. The function's own `still` — no longer dropped on this road — now stops his press after the card, before
+     anything closes, so no landing is reached: his case is the test after this one. The landing stopped by a save is
+     this test's point, so its caller is one whose press stands: Hunter, 142's admin, on 150) */
+  it('openNewPeriod from a squadron he only views (Hunter on 150, a direct call no button makes — a belt, as B28): no new-period ask pending', async () => {
+    await app('hunter'); await topPick(third.u150)
+    await windowWithWords(ownInput())
     const s = closingStartsSave()
     await doing(() => { openNewPeriod('2031-03-01', '2031-03-31') }); await discardIfAsked()
     await s.answer(false)
-    expect([peekNewWarAsk(), UNIT, CURPAGE, INPEDIT]).toEqual([null, 'u149', 'viewsched', null])
+    expect([peekNewWarAsk(), UNIT, CURPAGE, INPEDIT]).toEqual([null, third.u150, 'viewsched', null])
+  })
+  it('openNewPeriod by one for whom Create refuses (Ranger, a member, on 149 — a direct call no button makes): Discard closes nothing — his window as typed, no ask pending (G1-fix9 item 2)', async () => {
+    await app('ranger'); const win = await fileFor(PID.ranger, 'LL', '2026-07-27'); await topPick('u149')
+    await windowWithWords(win)
+    await doing(() => { openNewPeriod('2031-03-01', '2031-03-31') })
+    expect(tid('discard-card'), 'the premise: the card stands').not.toBeNull()
+    await discardIfAsked()
+    expect([peekNewWarAsk(), UNIT, CURPAGE, INPEDIT?.iid ?? null]).toEqual([null, 'u149', 'viewsched', win.iid ?? null])
+    expect(INPEDIT, 'his window still open').not.toBeNull()
   })
 })
 

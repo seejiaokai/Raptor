@@ -33,7 +33,8 @@ import { bellRequests, newestBellRequest } from '../state/belltap'
 import { fileReport, bugAlert } from '../state/reports'
 import { BUG_CATS } from '../state/reports-model'
 import { createWar } from '../leavewar/state/store'
-import { oilPendingFor } from '../leavewar/sync'
+import { oilPendingFor, openNewPeriod } from '../leavewar/sync'
+import { pageUnit } from '../state/perms'
 import { peekNewWarAsk } from '../leavewar/ui/warask'
 import { INSTALLED } from '../testing/entry-checker'
 import { INPEDIT, OILASK, setDaysWin } from './pops'
@@ -395,5 +396,42 @@ describe('G1-fix9 item 1 — "Edit on 142 →", the man deleted while the card s
       await settle()
       expect({ unit: UNIT, open: rangerOpenWhole() }).toEqual({ unit: 'u142', open: true })
     } finally { saver.status = 'idle' }
+  })
+})
+
+/* item 2 — openNewPeriod's built-in `still`, on the road that brings his own squadron back first (the security read of fix
+   round 8, S9-1): its first statement asks the page door with no door named, which keeps `{ door: 'page', opts: {} }` for
+   the turn; its page change, naming no door either, was then handed that kept door — without its `still`. So a period made
+   over the dates while the card stood, Discard dropped Help's report and went to the Leave War, with no new period asked
+   for. A DIRECT CALL NO BUTTON MAKES TODAY: both callers are the Calendar's buttons, and the Calendar is never up on a
+   squadron he only views. The reader's proof, taken in, with its control. Seen failing first on fc2fef389. */
+describe('G1-fix9 item 2 — openNewPeriod called from a squadron he only views: a direct call, no button reaches it today (security S9-1)', () => {
+  const FROM = '2031-08-01', TO = '2031-08-31'
+  async function called() {
+    await app('hunter')
+    await topPick(third.u150)
+    expect([UNIT, pageUnit('own')], 'the premise: 150 in view, his own pages 142\'s').toEqual([third.u150, 'u142'])
+    await helpTyped()
+    await act(async () => { openNewPeriod(FROM, TO) })
+    await settle()
+    expect(discardStanding(), 'the premise: the card stands').not.toBeNull()
+    expect(helpKept(), 'the premise: Help as typed').toEqual(HELP)
+  }
+  it('a period made over the dates while the card stands: Discard — Help as typed, still 150, no new period asked for', async () => {
+    await called()
+    await doing(() => { expect(createWar('Cover', '2031-01-01', '2031-12-31'), 'the premise: the covering period made').toBe('created') })
+    await press(tid('discard-go'), 'Discard')
+    await settle()
+    expect(helpKept(), 'Help kept as typed').toEqual(HELP)
+    expect(UNIT, 'still 150').toBe(third.u150)
+    expect(!!peekNewWarAsk(), 'no new period asked for').toBe(false)
+    expect(discardStanding(), 'no second card').toBeNull()
+  })
+  it('(control) the dates still free: Discard — 142\'s Leave War, its new period asked for', async () => {
+    await called()
+    await press(tid('discard-go'), 'Discard')
+    await settle()
+    expect([UNIT, CURPAGE], '142\'s Leave War').toEqual(['u142', 'leavewar'])
+    expect(!!peekNewWarAsk() || !!tid('war-sheet'), 'the new period asked for').toBe(true)
   })
 })
