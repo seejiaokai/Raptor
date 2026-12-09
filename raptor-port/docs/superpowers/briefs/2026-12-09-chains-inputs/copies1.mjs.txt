@@ -1,0 +1,30 @@
+// Fix round 1, the host's part: plain text of leaving rows copied unchanged into carriers' background (readers of
+// 9 Dec 26), each with a short host note where the text has since changed.
+import fs from 'fs';
+const root = process.argv[2];
+const fp = root + '/.claude/decisions-full/inputs.md';
+const arch = fs.readFileSync(root + '/DECISIONS-ARCHIVE.md', 'utf8').split('\n');
+let f = fs.readFileSync(fp, 'utf8');
+const rowOf = (lines, d) => lines.find((l) => l.startsWith(`| ${d} |`));
+const grab = (d, start, end) => {
+  const r = rowOf(arch, d);
+  const i = r.indexOf(start);
+  const j = r.indexOf(end, i);
+  if (i < 0 || j < 0) { console.log('not found in ' + d + ': ' + start); process.exit(1); }
+  return r.slice(i, j + end.length);
+};
+const marker = 'written by a fresh Fable helper (D3450).';
+const add = (d, text) => {
+  const lines = f.split('\n');
+  const k = lines.findIndex((l) => l.startsWith(`| ${d} |`));
+  const n = lines[k].split(marker).length - 1;
+  if (n !== 1) { console.log(`marker ${n}x in ${d}`); process.exit(1); }
+  lines[k] = lines[k].replace(marker, () => marker + ' ' + text);
+  f = lines.join('\n');
+};
+add('D617', 'From D569\'s row, unchanged (the fresh Opus reader of 9 Dec 26): "' + grab('D569', 'Private images stay local;', 'live authority.') + '"');
+add('D630', 'From D620\'s row, unchanged (the fresh Opus reader of 9 Dec 26): "' + grab('D620', '(4) his reference pictures are another squadron', 'described in words in the design note.') + '"');
+add('D649', 'From D647\'s row, unchanged (Astra\'s read of 9 Dec 26) — the button is now "Calendar…", the window "Calendar" (D675): "' + grab('D647', '(5) his question, answered: "Day settings" opens Days on that month', 'so its word says where it goes.') + '"');
+add('D977', 'From D960\'s row, unchanged (Astra\'s read of 9 Dec 26) — of the three, the List\'s small print has since been narrowed to "By Saber" only where someone else filed it or it is for several people (D729\'s V2, now D1841 and D724): "' + grab('D960', 'It narrows D629 for the Medical card only', 'keep the full line).') + '"');
+fs.writeFileSync(fp, f);
+console.log('copies added');
