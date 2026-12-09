@@ -50,7 +50,7 @@
  * --reads [--verbose] prints what a chat reads, in tokens, by kind of job — docsize-reads.mjs (D1735; a report, never a gate).
  * The closing report copies the `Docs:` and `docsize:` lines this prints (bug-check-order §9). */
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
-import { join, dirname } from 'node:path'
+import { join, dirname, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import * as RL from './docsize-rulings.mjs'
@@ -1121,34 +1121,89 @@ function skillLogNumbers() {
   }
   return fails
 }
-/* EVERY APP FILE ON THE FILE MAP (chat 334, 10 Dec 26). The rule was always "a new, renamed or deleted file → the file
-   map, in the same change" (doc-structure.md), kept by hand; on 10 Dec 26 27 files under raptor-port/src were found named
-   nowhere in docs/file-map.md, some there since September. So: a code file under raptor-port/src that is not a test is
-   named in the map — by its file name, as a whole name (`fake.ts` is not named by `_fake.ts`, `lift.ts` not by
-   `lift.tsx`), or by a backticked pattern that has a folder and a `*` in its last part only (`scheduler/*.css`). By name,
-   not by path: the map's tables write each path from their own folder, so a name two files share counts for both. A
-   pattern with no folder (`*.ts`) would cover everything, so it covers nothing. Untracked files count — this runs at the
-   end of every turn, before anything is committed. */
+/* EVERY APP FILE ON THE FILE MAP (chat 334, 10 Dec 26; reworked by chat 335 the same day, after Astra's and a fresh
+   Opus's reads). The rule was always "a new, renamed or deleted file → the file map, in the same change"
+   (doc-structure.md), kept by hand; on 10 Dec 26 27 files under raptor-port/src were found named nowhere in
+   docs/file-map.md, some there since September. So: a code file under raptor-port/src that is not a test has a ROW.
+   - Only the table rows under "## File map" count — never the dated notes above it or prose beside a table: chat 334's
+     first version read the whole map, so a note alone passed, and five files passed on another file's name (A1).
+   - Each path is read from its own table's folder, the one its "### `raptor-port/src/<folder>/`" heading names: `../`
+     leaves that folder; a path starting `src/` or `raptor-port/` is read from the project instead (the Tooling table
+     writes them so). A table under any other heading is read from raptor-port/.
+   - A bare name (no folder in it) names a file directly in its table's folder, or in a folder the row's first cell
+     names (`| \`engine/\` | … \`codes.ts\` … |`) — never a file of the same name somewhere deeper.
+   - A pattern needs a folder and a `*` in its last part only (`ui/scheduler/*.css`), read from its table's folder like
+     a path, and covers that one folder: `*.ts` alone would cover everything, so it covers nothing.
+   - A test is a file whose own name holds `.test.` or `.spec.` (a test helper `x.test.helpers.ts` too — A5).
+   - The list of files is git's, read with -z, so a name outside plain letters is not printed in quotes and skipped (A4).
+     Untracked files count (this runs at the end of every turn, before anything is committed); a file gone from the disk
+     does not.
+   - "## Rows owed": the files that had no row when this check came in, one `raptor-port/src/…` path a line, each waiting
+     for its row ([FILE-MAP-ROWS-OWED]). The list only shrinks: a path the base's list lacks fails (unless the base had no
+     list at all), and a path whose file is gone, or that has its row now, must leave it. */
 const FILE_MAP = 'raptor-port/docs/file-map.md'
 const MAP_CODE = /\.(ts|tsx|js|jsx|mjs|cjs|css)$/
-const MAP_TEST = /\.(test|spec)\.[a-z]+$/
+const isMapTest = f => /\.(test|spec)\./.test(f.slice(f.lastIndexOf('/') + 1))
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-function fileMapGaps(listed) {
-  const code = listed.filter(f => f.startsWith('raptor-port/src/') && MAP_CODE.test(f) && !MAP_TEST.test(f))
-  if (!code.length) return []
-  const map = readNow(FILE_MAP)
-  if (!map) return [`${FILE_MAP} is gone — it is the map of every source file (doc-structure.md); restore it from the base (git show <base>:${FILE_MAP})`]
-  const patterns = [...map.matchAll(/`([^`\s]+)`/g)].map(m => m[1])
-    .filter(p => p.includes('*') && p.includes('/') && !p.slice(0, p.lastIndexOf('/')).includes('*'))
-    .map(p => new RegExp('(^|/)' + p.split('*').map(reEsc).join('[^/]*') + '$'))
-  const named = f => {
-    const name = f.slice(f.lastIndexOf('/') + 1)
-    return new RegExp(`(^|[^\\w.-])${reEsc(name)}(?![\\w-])`).test(map) || patterns.some(p => p.test(f))
+/* the map's table rows, read as paths: { named: Set of paths, covers: [RegExp] } — or null with no "## File map" */
+function fileMapRows(map) {
+  const lines = map.split('\n').map(l => l.replace(/\r$/, ''))
+  const start = lines.findIndex(l => /^## File map\s*$/.test(l))
+  if (start < 0) return null
+  const named = new Set(), covers = []
+  let folder = 'raptor-port/'
+  for (const l of lines.slice(start + 1)) {
+    if (/^## /.test(l)) break
+    if (/^### /.test(l)) { const h = /^### `(raptor-port\/[^`\s]*\/)`/.exec(l); folder = h ? h[1] : 'raptor-port/'; continue }
+    if (!l.startsWith('|')) continue
+    const rowDirs = [...(l.split('|')[1] || '').matchAll(/`([^`\s]+\/)`/g)].map(m => m[1])
+    for (const [, t] of l.matchAll(/`([^`\s]+)`/g)) {
+      const from = t.startsWith('raptor-port/') ? [''] : t.startsWith('src/') ? ['raptor-port/']
+        : t.includes('/') ? [folder] : [folder, ...rowDirs.map(d => folder + d)]
+      for (const b of from) {
+        const p = posix.normalize(b + t)
+        if (p.startsWith('../')) continue
+        if (!p.includes('*')) { named.add(p); continue }
+        if (t.includes('/') && !p.slice(0, p.lastIndexOf('/')).includes('*')) covers.push(new RegExp('^' + p.split('*').map(reEsc).join('[^/]*') + '$'))
+      }
+    }
   }
-  const gaps = code.filter(f => !named(f))
-  if (!gaps.length) return []
-  const shown = gaps.slice(0, 30).join(', ')
-  return [`${gaps.length} code file(s) under raptor-port/src that ${FILE_MAP} names nowhere: ${shown}${gaps.length > 30 ? ` … and ${gaps.length - 30} more` : ''} — add a row for each to its folder's table there, saying what it does (doc-structure.md: a new, renamed or deleted file → the file map, in the same change)`]
+  return { named, covers }
+}
+/* the "## Rows owed" list: the paths of its "- `…`" lines, or null with no such heading */
+function rowsOwed(map) {
+  const lines = map.split('\n').map(l => l.replace(/\r$/, ''))
+  const start = lines.findIndex(l => /^## Rows owed\b/.test(l))
+  if (start < 0) return null
+  const owed = []
+  for (const l of lines.slice(start + 1)) {
+    if (/^#{1,2} /.test(l)) break
+    const m = /^- `([^`]+)`/.exec(l)
+    if (m) owed.push(m[1])
+  }
+  return owed
+}
+function fileMapGaps() {
+  const z = (...a) => (tryGit(...a) || '').split('\0').filter(Boolean)
+  const code = [...new Set([...z('ls-files', '-z', '--', 'raptor-port/src'), ...z('ls-files', '-z', '--others', '--exclude-standard', '--', 'raptor-port/src')])]
+    .filter(f => MAP_CODE.test(f) && !isMapTest(f) && existsSync(join(REPO, f)))
+  const map = readNow(FILE_MAP)
+  if (!code.length) return []
+  if (!map) return [`${FILE_MAP} is gone — it is the map of every source file (doc-structure.md); restore it from the base (git show <base>:${FILE_MAP})`]
+  const rows = fileMapRows(map)
+  if (!rows) return [`${FILE_MAP} has no "## File map" heading — the tables of every source file sit under it, and only their rows count; put it back above the first "### \`raptor-port/src/…/\`" table`]
+  const hasRow = f => rows.named.has(f) || rows.covers.some(p => p.test(f))
+  const fails = [], owed = rowsOwed(map) || [], owedAtBase = rowsOwed(readBase(FILE_MAP))
+  const onDisk = new Set(code)
+  const added = owedAtBase ? owed.filter(f => !owedAtBase.includes(f)) : []
+  if (added.length) fails.push(`${FILE_MAP} "## Rows owed" gained ${added.join(', ')} — that list only shrinks ([FILE-MAP-ROWS-OWED]): give the file its row in its folder's table instead, saying what it does`)
+  const gone = owed.filter(f => !onDisk.has(f) && !added.includes(f))
+  if (gone.length) fails.push(`${FILE_MAP} "## Rows owed" lists ${gone.join(', ')}, which is gone (or is a test) — take its line out of the list`)
+  const done = owed.filter(f => onDisk.has(f) && hasRow(f))
+  if (done.length) fails.push(`${FILE_MAP} "## Rows owed" lists ${done.join(', ')}, which has its row now — take its line out of the list`)
+  const gaps = code.filter(f => !hasRow(f) && !owed.includes(f))
+  if (gaps.length) fails.push(`${gaps.length} code file(s) under raptor-port/src with no row in ${FILE_MAP}: ${gaps.slice(0, 30).join(', ')}${gaps.length > 30 ? ` … and ${gaps.length - 30} more` : ''} — add a row for each to its folder's table under "## File map", its path written from that table's folder (\`../\` to leave it), saying what it does; a dated note above the tables does not count (doc-structure.md: a new, renamed or deleted file → the file map, in the same change)`)
+  return fails
 }
 
 function structure() {
@@ -1157,7 +1212,7 @@ function structure() {
     ...checkRegister({ registerPath: join(ROOT, 'docs/held-by-tests.md'), root: ROOT })], warns = []
   const tree = treeNow()
   const listed = [...new Set([...tree.tracked, ...tree.others])].filter(tree.onDisk)
-  fails.push(...fileMapGaps(listed))
+  fails.push(...fileMapGaps())
   const atBase = new Set(BASE ? (tryGit('ls-tree', '-r', '--name-only', BASE) || '').split('\n').filter(Boolean) : [])
   const isNew = f => BASE && !atBase.has(f)
   const md = listed.filter(f => f.endsWith('.md'))
