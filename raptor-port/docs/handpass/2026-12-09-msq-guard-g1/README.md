@@ -630,16 +630,18 @@ result is its scenarios' result above. New lessons from this check (faults the w
 
 | New lesson | Found by | Written as |
 |---|---|---|
-| A card a person answers: walk a double tap on each answer, and the text-undo keys while it stands | W-F C-G08, C-G07 (i) → fix 2 items 13, 14 (only a real browser shows them) | Owed |
-| A door reached by the keys while a modal pop-up covers the bar: the card may stand under the pop-up | W-C1 C-A02, W-C2 C-E12 | Owed |
-| A control that opens a form in place: press it again with two boxes typed | R1 → fix 3 item 8 | Owed |
-| A press that waits on a question: take the right away while the question stands, then answer it the destructive way | fix 4's roll-call found a fourth door the reads had not named (the member-view switch, finding 35) — fix 4 report | Owed |
-| A roll-call of helpers by name misses the next helper: list what loses work (every asking helper's callers), and make each cell name what its check reads | fix 4's roll-call listed five helpers and the day list's new door was built on a sixth (finding 38) — fix 5 report | Owed |
-| A thing kept while a window is up must be let go when that window leaves the screen for any reason — test the window going by a road other than its own Close (its subject emptied, deleted, moved) | the day list's hold outlived the list (finding 46) — fix 6 report | Owed |
-| A safeguard a caller must remember to ask for will be missed by the next caller — build it into the one place every caller passes, and make its absence fail a test | the page door's re-check was opt-in (findings 50–52) — fix 7 report, "Lesson for the walks" | Owed |
+| A card a person answers: walk a double tap on each answer, and the text-undo keys while it stands | W-F C-G08, C-G07 (i) → fix 2 items 13, 14 (only a real browser shows them) | Lesson 55 |
+| A door reached by the keys while a modal pop-up covers the bar: the card may stand under the pop-up | W-C1 C-A02, W-C2 C-E12 | Lesson 56 |
+| A control that opens a form in place: press it again with two boxes typed | R1 → fix 3 item 8 | Lesson 57 |
+| A press that waits on a question: take the right away while the question stands, then answer it the destructive way | fix 4's roll-call found a fourth door the reads had not named (the member-view switch, finding 35) — fix 4 report | Lesson 58 |
+| A roll-call of helpers by name misses the next helper: list what loses work (every asking helper's callers), and make each cell name what its check reads | fix 4's roll-call listed five helpers and the day list's new door was built on a sixth (finding 38) — fix 5 report | Lesson 59 |
+| A thing kept while a window is up must be let go when that window leaves the screen for any reason — test the window going by a road other than its own Close (its subject emptied, deleted, moved) | the day list's hold outlived the list (finding 46) — fix 6 report | Lesson 60 |
+| A safeguard a caller must remember to ask for will be missed by the next caller — build it into the one place every caller passes, and make its absence fail a test | the page door's re-check was opt-in (findings 50–52) — fix 7 report, "Lesson for the walks" | Lesson 61 |
+| When a press waits, ask what it was for — the thing, not the kind of thing — and judge that same thing again; a run again that looks afresh can find a different target | the access request and the bell's OIL tap, run again after Discard, took another than the one pressed (finding 56) — fix 8 report, "Lesson for the walks" | Lesson 62 |
 
-Owed: none of these seven is yet written into the order's §7.11 (its last lesson is 54 on this branch; check every branch for the
-next free number before writing them). Every closing report names these; he may strike any (D1297).
+Written: all eight are in the order's §7.11 as lessons 55–62, by a fresh Fable (chat 332, 9 Dec 26; no branch held a lesson
+past 54), and wait for one fresh reader. The eighth, from fix round 8, is a lesson of its own: lesson 61's check was already
+built into that press, and the fault still came through. Every closing report names these; he may strike any (D1297).
 
 ## 16. §12's boxes
 
