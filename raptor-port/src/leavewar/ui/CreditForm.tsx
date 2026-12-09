@@ -54,8 +54,12 @@ export function DayChip({ testid, value, today, onPick }: {
  * one or many people — on OIL (the tracker, and the figures bar's OIL column)
  * and, since 6 Sep 26, on ANY pool from the figures bar, where a plain pool
  * takes the number alone (`reasonRequired`, the store's own predicate — the
- * date is today, the approver is stamped). Its own component so its draft
- * state resets with the people it is for (the caller keys it).
+ * date is today, the approver is stamped). Its own component, holding its
+ * draft (amount, sign, date, reason, given-by). NOT KEYED BY THE PEOPLE IT IS
+ * FOR since G1-fix2 item 2: the OIL tracker keeps the draft when a man is
+ * added or taken off, and the men credited are read from `ids` at Save, so
+ * the bar credits exactly the men it names; the draft starts afresh only when
+ * the bar folds (no man left) and is drawn again.
  */
 export function CreditForm({ counter, ids, who, today, initialAmount = '1', autoFocus = false, onDone, onCancel, onCount }: {
   counter: CounterName

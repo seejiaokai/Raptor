@@ -192,8 +192,10 @@ export function resetAnswerTwin(): void {
    keeps its own text undo for the page: with "Discard what you typed?" standing, Ctrl+Z emptied the boxes behind it, the
    card still up, and Ctrl+Y or Ctrl+Shift+Z put back what had been undone. While a question card stands those keys do
    nothing — Ctrl or Cmd with Z, Y, or Shift and Z — heard on the window first, so neither the browser nor any of the app's
-   own key handlers acts on them; and an undo or redo the browser starts another way (a menu, an iPhone's shake) is refused
-   as it begins. Every other key, the card's own buttons and Escape, Enter and Tab among them, is as before. (Armed as the
+   own key handlers acts on them; and an undo or redo the browser starts another way (its Edit menu, an iPhone's shake) is
+   meant to be refused as it begins, through its `beforeinput` — UNSEEN ON HIS iPHONE: whether Safari lets a shake's undo be
+   refused so has not been seen (the third reads' Fable note, item 14); a walk settles it — shake his iPhone with a card
+   standing over typed boxes. Every other key, the card's own buttons and Escape, Enter and Tab among them, is as before. (Armed as the
    card is drawn, before any key can land.)
    EVERY QUESTION CARD, NOT ONE (G1-fix3 item 6 — the third reads' Opus L1, reproduced with real keys: behind the Input
    window's own "Close it and lose them?" Ctrl+Z put the Remarks back to what they were, the question still up). So the

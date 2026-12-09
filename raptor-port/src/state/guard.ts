@@ -200,9 +200,11 @@ export type WarSheet = { showOnly: boolean; close: () => void; key?: object; cou
    or changed, `always` for a sheet read in or a file picked, and the record it edits where it has one. Here so the war's
    list can carry one with no import of a screen */
 /* `parts` (the fix round's item 6, chat 325 — his D3413 144 A, "each form is counted on its own, never added up"): a window
-   holding two forms (the OIL tracker's award editor and its credit bar) hands a door one count a form — `warSheetCounts`
-   reads the parts in the window's place — while the window's own ✕ and tap outside still read its one count to decide
-   whether to ask, and since G1-fix2 item 6 name each part that asks, as a door does. `name` — the words a form gives itself
+   holding two forms (the OIL tracker's award editor and its credit bar) hands one count a form. Read in two ways, as built
+   (brought up to date at G1-fix3 item 7): every ask over the war's windows from outside one — a door, a war switch, the
+   new-period window's Create — reads the parts in the window's place (`warSheetCounts`), each judged and named on its own;
+   the window's own ✕, Escape and tap outside decide by the window's one count and, since G1-fix2 item 6, name each part
+   that asks (leavewar/ui/sheetask.ts askSheet). `name` — the words a form gives itself
    on the card's grey line, printed as given (the credit bar's "OIL credits · Cinch" — his D3442 reading 13); none, the
    window's head names it. `sel` — where a part stands inside its window, for Keep editing at the window's own card */
 export type FormCount = { boxes: number; always?: boolean; record?: { coll: string; id: string }; name?: string; sel?: string; parts?: readonly FormCount[] }
