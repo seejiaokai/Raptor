@@ -675,7 +675,7 @@ describe('G1-fix4 item 5 — the day list: another award\'s "Edit…" over the f
   /* G1-FIX5 ITEM 1 — THE AWARD READ AGAIN WHEN ITS EDITOR OPENS (the fifth reads' Opus F1, proof opus5-daylist-stale): the
      second award's editor opened on the values it held at the PRESS, so another admin's change made while the card stood
      was undone by his Save — a wrong OIL figure written silently */
-  it('G1-fix5 item 1 — the second award changed while the card stands: Discard opens it as it now stands; Save keeps the other admin\'s days', async () => {
+  it('G1-fix5 item 1 (RC5-AWARD-REFRESH) — the second award changed while the card stands: Discard opens it as it now stands; Save keeps the other admin\'s days', async () => {
     const { a, b } = await twoAwards()
     await typed(a)
     await click(tid(`dl-oil-edit-${b}`), 'Edit… on the second')
@@ -736,6 +736,18 @@ describe('G1-fix4 item 6 — the day list: "Move" on another line over the award
     await click(tid('discard-go'), 'Discard')
     expect([card(), tid('daylist-sheet')]).toEqual([null, null])
     expect(stored(), 'nothing written: the award as it was, the leave only picked up').toBe(before)
+  })
+  /* (Astra's read of fix round 4, finding 2 step 5: the test above proved the list gone, never that Move picked the leave
+     up — now its pickup and its landing, the exact record) */
+  /* (the landing itself is held by leavewar/ui/movestandard.test.tsx, "Move closes the list and picks up THAT record";
+     driven here after the card, the grid's move machine did not take jsdom's tap — left to the browser walk) */
+  it('G1-fix5 — Discard: that very leave picked up into the move mode, one entry, the award named as staying', async () => {
+    const { id, move } = await editorBesideLeave()
+    const P = getState().people[0]!.id
+    await click(move, 'Move')
+    await click(tid('discard-go'), 'Discard')
+    expect(tid('move-banner')?.textContent ?? '', 'the move mode carries the one leave, the award staying').toMatch(/move 1 entry · 1 OIL award stays/)
+    expect(awardsOnDay(P, SAT).map(a => a.id), 'the award on its day').toEqual([id])
   })
   it('PIN — one box: Move closes the list at once, nothing asked, as today', async () => {
     const { move } = await editorBesideLeave(false)
@@ -812,7 +824,7 @@ describe('G1-fix5 item 2 — the day list: a press that will not go through afte
     await click(tid('discard-go'), 'Discard')
     keptAsTyped(a)
   })
-  it('Move: he is made a member while the card stands — Discard closes nothing, the editor as typed', async () => {
+  it('Move (RC5-MOVE-REVOKED): he is made a member while the card stands — Discard closes nothing, the editor as typed', async () => {
     const { a } = await editorOpen(true)
     const move = document.querySelector<HTMLElement>('[data-testid^="dl-move-"]')
     expect(move, 'the premise: a Move on the leave').not.toBeNull()
