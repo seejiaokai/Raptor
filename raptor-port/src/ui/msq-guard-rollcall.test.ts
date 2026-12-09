@@ -1439,23 +1439,68 @@ describe('R12 — G1-5: every opener of a form in another\'s place on Users and 
    would stop the press) — so the next door cannot be added without one: a new call fails here until it is given its cell.
    Its first run found one more of the same shape — the switch to the member view (state/store.ts switchFrom; its test in
    state/msq-guard-pick-rights.test.tsx). */
-type StillCell = { file: string; helper: string; at: string; cell: 'has it' | 'its default' | 'must not'; why: string }
-const STILL_HELPERS = ['askWarSwitch', 'askOtherSheets', 'trackerSwitchAskAtDoor', 'trackerSwitchAsk', 'trackerAtDoor']
+/* G1-FIX5 ITEM 2 — THE ROLL WIDENED TO THE ASKING HELPERS (the fifth reads' Opus F2, Fable F3, the security read's tidiness
+   note): the day list's own helper `askEditorThen` was built on `askSheet`, which this roll did not read, and had the very
+   fault it exists to catch. So every call of the app's asking helpers is on it too — `askSheet`, `askDiscard`, `askDiscardAt`
+   and the day list's `askEditorThen` — and two more cells: HANDS ON (a helper judging or handing on its own caller's `still`,
+   `holds` the exact place it does so) and IN ITS THEN (a door that re-judges its press in its own answer's step, before
+   anything closes, `holds` the place). And a HAS IT cell names the function its `still` calls (`calls`), the `still`
+   read inline (`still: …`) or from its named definition above the call (`name`) — so `still: () => true` fails. */
+type StillCell = {
+  file: string; helper: string; at: string; why: string
+  cell: 'has it' | 'its default' | 'must not' | 'hands on' | 'in its then'
+  /** has it: the function the `still` calls; name: the `still`'s name where it is passed by name (default `still`) */
+  calls?: string; name?: string
+  /** hands on, in its then: the exact text, in the same file, where the `still` is judged or handed on, or the press re-judged */
+  holds?: string
+  /** the call's whole line is `at` (where `at` alone is also part of another call's line) */
+  whole?: boolean
+}
+const STILL_HELPERS = ['askWarSwitch', 'askOtherSheets', 'trackerSwitchAskAtDoor', 'trackerSwitchAsk', 'trackerAtDoor', 'askSheet', 'askDiscard', 'askDiscardAt', 'askEditorThen']
 const STILL_ROLL: StillCell[] = [
-  { file: 'leavewar/ui/Chrome.tsx', helper: 'askWarSwitch', at: 'goClashWar(c)', cell: 'has it', why: 'the clash line: the strip is an admin\'s — role admin judged before the panel closes (G1-fix4 item 1, security S2)' },
-  { file: 'leavewar/ui/WarSheet.tsx', helper: 'askOtherSheets', at: "btn.closest('.bidsheet')", cell: 'has it', why: 'Create: no createWarProblem — a period made meanwhile or his right gone closes nothing (G1-fix4 item 1)' },
-  { file: 'ui/interactions.ts', helper: 'askWarSwitch', at: 'at: mkp', cell: 'has it', why: '"Create the period": canEditSched() and no createOilPeriodProblem (G1-fix4 item 1)' },
+  { file: 'leavewar/ui/Chrome.tsx', helper: 'askWarSwitch', at: 'goClashWar(c)', cell: 'has it', calls: 'getState', why: 'the clash line: the strip is an admin\'s — role admin judged before the panel closes (G1-fix4 item 1, security S2)' },
+  { file: 'leavewar/ui/WarSheet.tsx', helper: 'askOtherSheets', at: "btn.closest('.bidsheet')", cell: 'has it', calls: 'createWarProblem', why: 'Create: no createWarProblem — a period made meanwhile or his right gone closes nothing (G1-fix4 item 1)' },
+  { file: 'ui/interactions.ts', helper: 'askWarSwitch', at: 'at: mkp', cell: 'has it', calls: 'canEditSched', why: '"Create the period": canEditSched() and no createOilPeriodProblem (G1-fix4 item 1)' },
   { file: 'leavewar/ui/Chrome.tsx', helper: 'askWarSwitch', at: 'selectWar(to)', cell: 'must not', why: 'the Period picker: viewing another period needs no right — every user may view any period (the picker lists every war to everyone); a change of squadron or person answers the card Keep editing (ui/discard.ts)' },
   { file: 'leavewar/ui/ApprovalsPage.tsx', helper: 'askWarSwitch', at: 'selectWar(e.warId)', cell: 'must not', why: 'Approvals\' "+N pending in …": the same as the Period picker — the war switch needs no right (the security read\'s negative; the coordinator\'s "none needed")' },
   { file: 'leavewar/sync.ts', helper: 'askWarSwitch', at: 'enter)', cell: 'must not', why: 'a bell line about the other war of his own squadron: the Leave War page and any period on it are every user\'s to view; what its page door may still stop after the closing (a save it started) is his D3368\'s ruled case' },
   { file: 'state/pick.ts', helper: 'trackerAtDoor', at: 'trackerAtDoor(u)', cell: 'its default', why: 'the pick: the default `still` is the pick\'s own — the squadron still his to read (mayRead, G1-fix4 item 2)' },
-  { file: 'state/belltap.ts', helper: 'trackerAtDoor', at: 'trackerAtDoor(u, still)', cell: 'has it', why: 'the bell\'s door: its own first check — his pages may still be the line\'s squadron (G1-fix4 item 2)' },
-  { file: 'state/pick.ts', helper: 'trackerSwitchAskAtDoor', at: 'false, still)', cell: 'has it', why: 'trackerAtDoor hands on its caller\'s `still` (G1-fix4 item 2)' },
+  { file: 'state/belltap.ts', helper: 'trackerAtDoor', at: 'trackerAtDoor(u, still)', cell: 'has it', calls: 'ownPageMayBe', why: 'the bell\'s door: its own first check — his pages may still be the line\'s squadron (G1-fix4 item 2)' },
+  { file: 'state/pick.ts', helper: 'trackerSwitchAskAtDoor', at: 'false, still)', cell: 'hands on', holds: 'trackerSwitchAskAtDoor(String(unitById(u)?.num ?? u), false, still)', why: 'trackerAtDoor hands on its caller\'s `still` (G1-fix4 item 2)' },
   { file: 'state/pick.ts', helper: 'trackerSwitchAsk', at: 'return trackerSwitchAsk(', cell: 'must not', why: 'askBeforeEntering — no caller since step KR-4 (its own comment); a new caller would come through this roll' },
-  { file: 'state/store.ts', helper: 'trackerSwitchAskAtDoor', at: "'the member view'", cell: 'has it', why: 'the switch to or from the member view: its own right, maySwitchViewHere() and the view unchanged (G1-fix4 item 3, this roll-call\'s find)' },
+  { file: 'state/store.ts', helper: 'trackerSwitchAskAtDoor', at: "'the member view'", cell: 'has it', calls: 'maySwitchViewHere', why: 'the switch to or from the member view: its own right, maySwitchViewHere() and the view unchanged (G1-fix4 item 3, this roll-call\'s find)' },
   { file: 'state/store.ts', helper: 'trackerSwitchAskAtDoor', at: 'unitById(home)', cell: 'must not', why: 'the landing on his own squadron (landOwn): his home is always his to read, so no right can go under the question; after it only "Not saved" stops it (D2594), a state of his own work' },
-  { file: 'tracker/role.js', helper: 'trackerSwitchAskAtDoor', at: 'trackerSwitchAskAtDoor(to, back, still)', cell: 'has it', why: 'its own wait for an earlier question: the same `still` handed on' },
-  { file: 'tracker/role.js', helper: 'trackerSwitchAsk', at: 'trackerSwitchAsk(to, back, still)', cell: 'has it', why: 'the door\'s ask: the same `still` handed on to the question (core.js judges it after his answer)' },
+  { file: 'tracker/role.js', helper: 'trackerSwitchAskAtDoor', at: 'trackerSwitchAskAtDoor(to, back, still)', cell: 'hands on', holds: 'const p = trackerSwitchAskAtDoor(to, back, still)', why: 'its own wait for an earlier question: the same `still` handed on' },
+  { file: 'tracker/role.js', helper: 'trackerSwitchAsk', at: 'trackerSwitchAsk(to, back, still)', cell: 'hands on', holds: 'return trackerSwitchAsk(to, back, still)', why: 'the door\'s ask: the same `still` handed on to the question (core.js judges it after his answer)' },
+  /* G1-fix5 item 2 — the asking helpers' callers */
+  { file: 'leavewar/ui/DayList.tsx', helper: 'askEditorThen', at: 'setEditing(null), adminNow', cell: 'has it', name: 'adminNow', calls: 'getState', why: '"Edit…" again on the award open: an admin\'s button — role admin as the war\'s store reads it now (G1-fix5 item 2)' },
+  { file: 'leavewar/ui/DayList.tsx', helper: 'askEditorThen', at: 'openFresh(id), awardStill(id)', cell: 'has it', name: 'awardStill', calls: 'oilOnDay', why: 'another award\'s "Edit…": role admin and that award still on the day (G1-fix5 item 2; its editor read afresh, item 1)' },
+  { file: 'leavewar/ui/DayList.tsx', helper: 'askEditorThen', at: 'moveStill(id)', cell: 'has it', name: 'moveStill', calls: 'movableRecords', why: 'Move: the record still one this role may move — the store\'s own rule, which reads the role (G1-fix5 item 2)' },
+  { file: 'leavewar/ui/DayList.tsx', helper: 'askSheet', at: 'askSheet(panel, btn, count)', cell: 'hands on', holds: 'if (go && still()) then()', why: 'askEditorThen\'s own ask: its caller\'s `still` judged after his answer, before the press runs (its three callers above)' },
+  { file: 'leavewar/ui/sheetask.ts', helper: 'askDiscardAt', at: "askDiscardAt(pass, alsoPage ? ['lwsheet'", cell: 'hands on', holds: 'if (!ok || !stands(still)) return', why: 'askWarSwitch\'s own ask: its caller\'s `still` judged after his answer, before the windows close (its callers above)' },
+  { file: 'leavewar/ui/sheetask.ts', helper: 'askDiscard', at: 'return askDiscard({ forms, at }).then(', cell: 'hands on', holds: 'if (!go || !stands(still)) return false', why: 'askOtherSheets\' own ask: its caller\'s `still` judged after his answer, before the windows close (its caller above)' },
+  { file: 'leavewar/ui/sheetask.ts', helper: 'askDiscard', at: 'return askDiscard({ forms, at })', whole: true, cell: 'must not', why: 'askSheet\'s own body: it only asks and closes nothing — each of its callers is on this roll' },
+  { file: 'ui/guard.ts', helper: 'askDiscard', at: 'go: askDiscard({ forms, at: where })', cell: 'must not', why: 'the guard\'s askDiscardAt\'s own body: it only asks and closes nothing — each caller of askDiscardAt is on this roll' },
+  { file: 'ui/trackerdiscard.ts', helper: 'askDiscard', at: 'const p = askDiscard({ forms, at })', cell: 'must not', why: 'the Tracker\'s own windows (Edit details, Edit poke-ball — his D3436 152 A): Escape or a press outside is the window\'s own close, the closing is the press itself, whatever changes under the card' },
+  { file: 'leavewar/ui/EventSheet.tsx', helper: 'askSheet', at: 'typesBack()', cell: 'must not', why: 'the presets window\'s "‹" — its ✕ (G1-fix2 item 8): the step back is the press itself; no right or record of the war can stop it' },
+  { file: 'leavewar/ui/Sheet.tsx', helper: 'askSheet', at: 'if (go) close()', cell: 'must not', why: 'a Leave War window\'s ✕, Escape or a tap outside (his D3413 140 A, D3364 121 A): the window\'s own close is the press itself' },
+  { file: 'leavewar/ui/Sheet.tsx', helper: 'askSheet', at: 'askSheet(panel, day, countRef.current)', cell: 'must not', why: 'a press on a grid day outside the window: the close is the tap outside, ruled (D3364 121 A); the day is then pressed again by its own handler, which reads the day afresh, nothing once the day has left the page (sheetask.ts pressAgain)' },
+  { file: 'leavewar/ui/OilTracker.tsx', helper: 'askDiscard', at: 'at: ctl ?? stand?.el ?? null', cell: 'must not', why: 'a press outside the award editor or the credit bar: the close is ruled for the press (his D2176, D3364); the control is then pressed again by its own handler, which reads the award afresh, nothing once it has left the page' },
+  { file: 'ui/FloatWindow.tsx', helper: 'askDiscard', at: 'if (go) closeRef.current()', cell: 'must not', why: 'a floating window\'s ✕ or Escape: the window\'s own close is the press itself' },
+  { file: 'ui/DaysWindow.tsx', helper: 'askDiscard', at: 'if (go) setSide(to)', cell: 'must not', why: 'the Calendar\'s side form swapped for another (D3413 139 A, D3446): no right is read inside the Calendar window, and the new form is the Calendar\'s own blank or line form' },
+  { file: 'state/belltap.ts', helper: 'askDiscardAt', at: 'askDiscardAt(opts, loses)', cell: 'must not', why: 'closes nothing itself: Discard runs the bell line again from its first check (`again`), which closes only at the change' },
+  { file: 'state/doorwait.ts', helper: 'askDiscardAt', at: 'askDiscardAt(opts)', cell: 'must not', why: 'closes nothing itself: Discard hands his answer back and the door runs its steps 1–3 again before closing anything (discardFirst)' },
+  { file: 'state/store.ts', helper: 'askDiscardAt', at: "askDiscardAt(o, 'page')", cell: 'must not', why: 'the page door: closes nothing itself — Discard runs setPage again, from its first check, carrying his answer' },
+  { file: 'state/store.ts', helper: 'askDiscardAt', at: "askDiscardAt(k.opts, p != null ? 'signout' : 'all')", cell: 'must not', why: 'the kept door (ownFirst): closes nothing itself — Discard runs the door again, judging whether it is still his to open' },
+  { file: 'state/undo-wire.ts', helper: 'askDiscardAt', at: 'askDiscardAt(held ?', cell: 'must not', why: 'Undo and Redo: closes nothing itself — Discard runs the press again, and closes only where the step is seen taken (rerun)' },
+  { file: 'ui/topstate.ts', helper: 'askDiscardAt', at: 'askDiscardAt(o, lost)', cell: 'must not', why: 'the bell line on Admin: closes nothing itself — Discard runs the line again (openNotice\'s `again`, which checks the line is still his)' },
+  { file: 'ui/logout.ts', helper: 'askDiscardAt', at: "askDiscardAt({}, 'signout')", cell: 'must not', why: 'Logout is never refused (D2592, D3436; D3442 reading 11): nothing can change under the card that stops the signing out' },
+  { file: 'ui/SquadronsPanel.tsx', helper: 'askDiscardAt', at: 'askDiscardAt({}, [formOf(open)])', cell: 'in its then', holds: 'if (go && canOpen(next)) setOpen(cur => (same(cur, was) ? next : cur))', why: 'another row: re-judged in its answer\'s step — the row may still be opened and the open one is still the one asked about — before the first closes (one setOpen)' },
+  { file: 'ui/SquadronsPanel.tsx', helper: 'askDiscardAt', at: 'askDiscardAt({}, [formOf(was)], at ?? undefined)', cell: 'must not', why: 'the row\'s own fold (its name pressed again, Escape — D3452): the closing is the press itself, only the row asked about' },
+  { file: 'ui/UsersPanel.tsx', helper: 'askDiscardAt', at: "askDiscardAt({}, ['userrow', 'archrow'])", cell: 'in its then', holds: 'if (go && l && l.work.row?.pid === was && l.canOpen(pid, at)) l.openRow(pid, at)', why: 'another person\'s row: re-judged in its answer\'s step on the page as it stands (`latest`, canOpen) before the first row is replaced' },
+  { file: 'ui/UsersPanel.tsx', helper: 'askDiscardAt', at: "askDiscardAt({}, ['giveaccess'])", cell: 'in its then', holds: 'if (go && l && l.work.give?.id === was) l.openGiveFor(r.id)', why: 'another request\'s Give access: re-judged in its answer\'s step — the request still waiting (openGiveFor reads it afresh, nothing if gone) before the first is replaced' },
+  { file: 'ui/UsersPanel.tsx', helper: 'askDiscardAt', at: "askDiscardAt({}, ['userrow', 'archrow'], at ?? undefined)", cell: 'must not', why: 'the row\'s own fold (its name pressed again, Escape — D3452): the closing is the press itself, only the row asked about' },
+  { file: 'ui/UsersPanel.tsx', helper: 'askDiscardAt', at: "askDiscardAt({}, ['addperson']", cell: 'must not', why: '"Add a person"\'s Escape (D3452 159 A): the closing is the press itself' },
 ]
 function stillCalls(files: Record<string, string>): { file: string; helper: string; line: string }[] {
   const out: { file: string; helper: string; line: string }[] = []
@@ -1468,16 +1513,38 @@ function stillCalls(files: Record<string, string>): { file: string; helper: stri
   }
   return out
 }
+const cellAt = (r: StillCell, line: string) => (r.whole ? line.trim() === r.at : line.includes(r.at))
+/* what a "has it" `still` runs: inline (`still: …` on the call's line), else its named definition, the nearest
+   `const <name> = …` above the call in the same file (G1-fix5 item 2) */
+function stillBody(src: string, line: string, name: string): string | null {
+  const inline = /\bstill\s*:\s*(.*)$/.exec(line)
+  if (inline) return inline[1]!
+  if (!new RegExp(`\\b${name}\\b`).test(line)) return null
+  const lines = uncomment(src).split('\n')
+  const at = lines.findIndex(l => l === line)
+  for (let i = (at < 0 ? lines.length : at) - 1; i >= 0; i--) {
+    const m = new RegExp(`\\bconst ${name}\\s*=\\s*(.*)$`).exec(lines[i]!)
+    if (m) return m[1]!
+  }
+  return null
+}
 function stillProblems(files: Record<string, string>, roll: StillCell[]): string[] {
   const calls = stillCalls(files)
   const p: string[] = []
   for (const c of calls) {
-    if (!roll.some(r => r.file === c.file && r.helper === c.helper && c.line.includes(r.at))) p.push(`${c.file}: ${c.helper}( not in the roll-call — "${c.line.trim()}"`)
+    if (!roll.some(r => r.file === c.file && r.helper === c.helper && cellAt(r, c.line))) p.push(`${c.file}: ${c.helper}( not in the roll-call — "${c.line.trim()}"`)
   }
   for (const r of roll) {
-    const at = calls.filter(c => c.file === r.file && c.helper === r.helper && c.line.includes(r.at))
+    const at = calls.filter(c => c.file === r.file && c.helper === r.helper && cellAt(r, c.line))
     if (at.length !== 1) { p.push(`${r.file} ${r.helper} "${r.at}": ${at.length} lines found`); continue }
-    if (r.cell === 'has it' && !/\bstill\b/.test(at[0]!.line)) p.push(`${r.file} ${r.helper} "${r.at}": no \`still\` on the call`)
+    if (r.cell === 'has it') {
+      const body = stillBody(files[r.file]!, at[0]!.line, r.name ?? 'still')
+      if (body === null) p.push(`${r.file} ${r.helper} "${r.at}": no \`still\` on the call`)
+      else if (!r.calls || !new RegExp(`\\b${r.calls}\\(`).test(body)) p.push(`${r.file} ${r.helper} "${r.at}": its \`still\` calls no ${r.calls ?? '(no function named)'} — "${body.trim()}"`)
+    }
+    if ((r.cell === 'hands on' || r.cell === 'in its then') && (!r.holds || !uncomment(files[r.file]!).includes(r.holds))) {
+      p.push(`${r.file} ${r.helper} "${r.at}": where it judges or hands on its \`still\` ("${r.holds ?? ''}") is not in the file`)
+    }
     if (r.why.length < 16) p.push(`${r.file} ${r.helper} "${r.at}": no reason`)
   }
   return p
@@ -1495,5 +1562,16 @@ describe('G1-fix4 item 3 — every caller of the door helpers passes a `still`, 
     const lost = files['leavewar/ui/Chrome.tsx']!.split(", still: () => getState().role === 'admin' }").join(' }')
     expect(stillProblems({ ...files, 'leavewar/ui/Chrome.tsx': lost }, STILL_ROLL).some(p => /no `still` on the call/.test(p))).toBe(true)
     expect(stillCalls({ 'a.ts': 'export function askWarSwitch(o) {}\n/* askWarSwitch({}) */\n// trackerAtDoor(u)' })).toEqual([])
+  })
+  /* G1-fix5 item 2 (the fifth reads' Opus and security tidiness notes): a "has it" cell that only needs the word `still` on
+     the line passed `still: () => true` — so each names the function its `still` calls, and a bare answer fails */
+  it('G1-fix5 item 2 — a `still` that calls nothing (a bare `() => true`) fails its "has it" cell, inline or named', () => {
+    const files = allSrc()
+    const bare = files['leavewar/ui/Chrome.tsx']!.split("still: () => getState().role === 'admin'").join('still: () => true')
+    expect(stillProblems({ ...files, 'leavewar/ui/Chrome.tsx': bare }, STILL_ROLL).some(p => /calls no getState/.test(p))).toBe(true)
+    const named = files['leavewar/ui/DayList.tsx']!.split('const moveStill = (id: string) => () => movableRecords(').join('const moveStill = (id: string) => () => true || (')
+    expect(stillProblems({ ...files, 'leavewar/ui/DayList.tsx': named }, STILL_ROLL).some(p => /calls no movableRecords/.test(p))).toBe(true)
+    /* a new press of the day list, or a new caller of the asking helpers, is reported until it is given its cell */
+    expect(stillProblems({ ...files, 'leavewar/ui/x.tsx': 'askEditorThen(btn, () => go(), () => true)\nvoid askSheet(p, b, c).then(go => { if (go) x() })' }, STILL_ROLL).filter(p => /not in the roll-call/.test(p))).toHaveLength(2)
   })
 })

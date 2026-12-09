@@ -16,7 +16,7 @@ import { canDecide, canEditRow, codeInWords, codeOf, displayCell, type Period, t
 import { AM, FULL, isLeaveCode, offWar, PM, portionOf, type Contrib, type DayView, type Win } from '../engine/dayview'
 import { creditWorthText } from '../engine/credit'
 import { creditGiver, type Half, type NoticeRec, type RequestRec } from '../engine/warrecs'
-import { ackReplacement, canBidOn, ownPendingOnClosedDay, changeAbsenceById, clearRecordById, decideRequestById, defaultAwardHalf, editAward, movableRecords, oilOnDay, recordsAt, setRequestWords, type OilShown } from '../state/store'
+import { ackReplacement, getState, canBidOn,ownPendingOnClosedDay, changeAbsenceById, clearRecordById, decideRequestById, defaultAwardHalf, editAward, movableRecords, oilOnDay, recordsAt, setRequestWords, type OilShown } from '../state/store'
 import { bidHeldWhy, docGet, openInputDocs, openRequestDocs, replacedCarry, rowDocIds } from '../sync'
 import { setLeaveRemarks } from '../../ui/inputedit'
 import { EntryBox } from './BidBits'
@@ -177,12 +177,26 @@ export function DayListSheet({
      as before */
   const editorCount = () => (editing !== null && oilRecs.some(r => r.id === editing)
     ? { boxes: changedBoxes([eWhy, eWho, eDays, eHalf], eOpened) } : null)
-  const askEditorThen = (btn: HTMLElement, then: () => void) => {
+  /* THE PRESS JUDGED AGAIN AFTER THE CARD (G1-fix5 item 2 — the fifth reads' Opus F2, Fable F2; as the war's door helpers,
+     G1-fix4 item 1, sheetask.ts): each press hands its own `still` — is it still one that would go through — judged first,
+     before anything is asked, and again right after his Discard, before anything closes: false — nothing closed, nothing
+     done, the editor as typed, no note. Before, a Discard dropped the editor's two boxes for a Move whose leave had been
+     deleted meanwhile, or for another award's "Edit…" after his admin was taken. Required, so a new press cannot leave it
+     out (the roll-call in ui/msq-guard-rollcall.test.ts names each one's) */
+  const askEditorThen = (btn: HTMLElement, then: () => void, still: () => boolean) => {
+    if (!still()) return
     const count = editorCount()
     const panel = btn.closest<HTMLElement>('.bidsheet')
-    if (panel && count && sheetCountAsks(count)) { void askSheet(panel, btn, count).then(go => { if (go) then() }); return }
+    if (panel && count && sheetCountAsks(count)) { void askSheet(panel, btn, count).then(go => { if (go && still()) then() }); return }
     then()
   }
+  /* the three `still`s, read from the war's store as it stands, never the list's props of the press: "Edit…" is an admin's
+     (its button is drawn for an admin only); another award's "Edit…" needs that award still on the day; Move needs the
+     record still one this role may move — the store's own rule, which reads the role too (`movableRecords`: an admin's
+     leave, or a man's own bid — so a member's Move of his own bid is not refused here) */
+  const adminNow = () => getState().role === 'admin'
+  const awardStill = (id: string) => () => adminNow() && oilOnDay(personId, date).some(r => r.id === id && r.award)
+  const moveStill = (id: string) => () => movableRecords([{ personId, date }]).some(m => m.id === id)
   const openEditor = (id: string, rec: OilShown) => {
     setEditing(id); setEWhy(rec.note ?? ''); setEWho(rec.givenBy ?? ''); setEDays(String(rec.days)); setEHalf(rec.half ?? null)
     setEOpened([rec.note ?? '', rec.givenBy ?? '', String(rec.days), rec.half ?? null])
@@ -193,11 +207,13 @@ export function DayListSheet({
      said). The deferred step reads the award as it stands when it runs; gone — it opens nothing. (The OIL tracker's own
      award switch presses the award's box again after Discard, so it reads the award afresh already; Admin's rows re-read
      through `latest` / `canOpen`; Move hands on ids only.) */
+  const openFresh = (id: string) => () => {
+    const now = oilOnDay(personId, date).find(r => r.id === id && r.award)
+    if (now) openEditor(id, now)
+  }
   const editPress = (btn: HTMLElement, id: string) => {
-    askEditorThen(btn, editing === id ? () => setEditing(null) : () => {
-      const now = oilOnDay(personId, date).find(r => r.id === id && r.award)
-      if (now) openEditor(id, now)
-    })
+    if (editing === id) askEditorThen(btn, () => setEditing(null), adminNow)
+    else askEditorThen(btn, openFresh(id), awardStill(id))
   }
   const deciding = canDecide(role)
   /* a bid of this day may be deleted where the day is open for this person — or, on a day since closed, his own
@@ -210,7 +226,7 @@ export function DayListSheet({
      same button as the one-day and drag-selection sheets; an award, leave filed on the Inputs page, a medical never. */
   const movableIds = new Set(movableRecords([{ personId, date }]).map(m => m.id))
   const moveBtn = (id: string) => (onMove && movableIds.has(id)
-    ? [<MoveChip key="mv" testid={`dl-move-${id}`} onClick={e => askEditorThen(e.currentTarget, () => { flushOf(id); onMove({ personId, date, id }) })} />]
+    ? [<MoveChip key="mv" testid={`dl-move-${id}`} onClick={e => askEditorThen(e.currentTarget, () => { flushOf(id); onMove({ personId, date, id }) }, moveStill(id))} />]
     : [])
   /* The reader's OWN undecided bids on this day, in the words the box uses —
      what the clash line names so a member can see his leave is still there. A

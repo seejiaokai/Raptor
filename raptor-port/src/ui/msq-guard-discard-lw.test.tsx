@@ -22,7 +22,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { DiscardCard } from './DiscardCard'
 import { discardStanding, askDiscard } from './discard'
-import { setRole, getState, liveGrades, setDayAward, placeApproved, awardsOnDay, grantTo, editAward } from '../leavewar/state/store'
+import { setRole, getState, liveGrades, setDayAward, placeApproved, awardsOnDay, grantTo, editAward, clearRecordById, changeAbsenceById } from '../leavewar/state/store'
 import { Matrix } from '../leavewar/ui/Matrix'
 import { elevenCounters } from '../leavewar/testkit'
 import { ManningSheet } from '../leavewar/ui/ManningSheet'
@@ -740,5 +740,84 @@ describe('G1-fix4 item 6 — the day list: "Move" on another line over the award
     const { move } = await editorBesideLeave(false)
     await click(move, 'Move')
     expect([card(), tid('daylist-sheet')]).toEqual([null, null])
+  })
+})
+
+/* G1-FIX5 ITEM 2 — THE DAY LIST'S HELPER JUDGES THE PRESS AGAIN AFTER THE CARD (the fifth reads' Opus F2, Fable F2 — proof
+   fable5-daylist-move-gone, its cases one and two): `askEditorThen` took no `still`, so a Discard dropped the award editor's
+   typing for a press that could no longer go through — the leave deleted or his admin taken while the card stood. Now each
+   press hands its own `still`, judged before the card and again after his answer, before anything closes: false — nothing
+   closed, nothing done, the editor as typed (as the war's door helpers, G1-fix4 item 1). The presses that DO still go
+   through are held by the item 5, 6 and fix3 item 8 tests above. */
+describe('G1-fix5 item 2 — the day list: a press that will not go through after the card closes nothing', () => {
+  const SAT = '2026-01-03'
+  const why = (id: string) => (tid(`oil-edit-why-${id}`) as HTMLInputElement | null)?.value ?? null
+  const given = (id: string) => (tid(`oil-edit-given-${id}`) as HTMLInputElement | null)?.value ?? null
+  /* a day of two awards and approved leave, so the list stays a list whatever one press takes away */
+  async function editorOpen(withLeave: boolean, third = false) {
+    const P = getState().people[0]!.id
+    expect(setDayAward(P, SAT, 1, { note: 'Exercise recovery', givenBy: 'OC Ops' }), 'the premise: the first award').toBeNull()
+    expect(grantTo([P], 'oil', 1, SAT, 'Standby', 'CO'), 'the premise: a second award').toBeNull()
+    if (third) expect(grantTo([P], 'oil', 1, SAT, 'Third', 'CO'), 'the premise: a third award').toBeNull()
+    if (withLeave) expect(placeApproved([{ personId: P, date: SAT }], 'LL').written, 'the premise: approved leave beside them').toBe(1)
+    const [a, b] = awardsOnDay(P, SAT)
+    render(<><Matrix /><DiscardCard /></>)
+    await click(tid(`cell-${P}-${SAT}`), 'the day')
+    expect(tid('daylist-sheet'), 'the premise: the day list').not.toBeNull()
+    await click(tid(`dl-oil-edit-${a!.id}`), 'Edit… on the first')
+    await type(`oil-edit-why-${a!.id}`, 'Recovery, typed')
+    await type(`oil-edit-given-${a!.id}`, 'Typed giver')
+    return { P, a: a!.id, b: b!.id }
+  }
+  async function meanwhile(what: string, body: () => unknown) {
+    expect(card(), 'the premise: the card stands').not.toBeNull()
+    await act(async () => { body(); raptorNotify() })
+    await settle()
+    expect(card(), `the premise: the card still stands after ${what}`).not.toBeNull()
+  }
+  const keptAsTyped = (a: string) => {
+    expect(card(), 'the card answered').toBeNull()
+    expect([!!tid('daylist-sheet'), why(a), given(a)], 'the list kept, the editor as typed').toEqual([true, 'Recovery, typed', 'Typed giver'])
+  }
+  it('another award\'s "Edit…": he is made a member while the card stands — Discard opens nothing, the first editor as typed', async () => {
+    const { a, b } = await editorOpen(false)
+    await click(tid(`dl-oil-edit-${b}`), 'Edit… on the second')
+    await meanwhile('he is made a member', () => setRole('member'))
+    await click(tid('discard-go'), 'Discard')
+    keptAsTyped(a)
+    expect(why(b), 'the second never opened').toBeNull()
+  })
+  it('another award\'s "Edit…": that award deleted while the card stands — Discard opens nothing, the first editor as typed', async () => {
+    const { P, a, b } = await editorOpen(false, true)
+    await click(tid(`dl-oil-edit-${b}`), 'Edit… on the second')
+    await meanwhile('the second award deleted', () => { expect(clearRecordById(P, SAT, b), 'the premise: deleted').toBe(true) })
+    await click(tid('discard-go'), 'Discard')
+    keptAsTyped(a)
+  })
+  it('"Edit…" again on the award open: he is made a member while the card stands — Discard folds nothing, the editor as typed', async () => {
+    const { a } = await editorOpen(false)
+    await click(tid(`dl-oil-edit-${a}`), 'Edit… again on the first')
+    await meanwhile('he is made a member', () => setRole('member'))
+    await click(tid('discard-go'), 'Discard')
+    keptAsTyped(a)
+  })
+  it('Move: the leave deleted while the card stands — Discard closes nothing, nothing picked up, the editor as typed', async () => {
+    const { P, a } = await editorOpen(true)
+    const move = document.querySelector<HTMLElement>('[data-testid^="dl-move-"]')
+    expect(move, 'the premise: a Move on the leave').not.toBeNull()
+    const leaveId = move!.getAttribute('data-testid')!.slice('dl-move-'.length)
+    await click(move, 'Move')
+    await meanwhile('the leave deleted', () => { expect(changeAbsenceById(P, SAT, leaveId, 'removed'), 'the premise: removed').toBeNull() })
+    await click(tid('discard-go'), 'Discard')
+    keptAsTyped(a)
+  })
+  it('Move: he is made a member while the card stands — Discard closes nothing, the editor as typed', async () => {
+    const { a } = await editorOpen(true)
+    const move = document.querySelector<HTMLElement>('[data-testid^="dl-move-"]')
+    expect(move, 'the premise: a Move on the leave').not.toBeNull()
+    await click(move, 'Move')
+    await meanwhile('he is made a member', () => setRole('member'))
+    await click(tid('discard-go'), 'Discard')
+    keptAsTyped(a)
   })
 })
