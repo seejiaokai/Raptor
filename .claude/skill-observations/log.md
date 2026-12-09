@@ -2947,3 +2947,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** Before archiving, list every live row whose mark names a leaving ruling (one grep for "BY D<n>" per leaving number) and point each mark at the carrier, a note after the bold mark saying whose it was; put this in the job's steps beside "other pages' lists drop the leaving numbers".
 **Principle:** Retiring a record means updating every live reference to it, including references inside other records' history marks, not only the visible lists.
 **Reference file:** raptor-port/docs/superpowers/briefs/2026-12-09-chains-inputs/results.md
+
+### Observation 1283: A coverage check that matches names by substring passes files it should fail
+
+**Status:** OPEN
+**Date:** 10 Dec 26
+**Session context:** chat 334 — the file map's gaps, and a document check that fails a code file the map names nowhere (numbered past 1282, the highest on the open branches)
+**Skill:** verification-before-completion
+**Type:** open-source
+**Phase/Area:** checking a claim of "every X is listed in Y"
+
+**Issue:** The first count of code files missing from the file map searched the map for each file's name as plain text. It reported 27. The check built afterwards matched whole names only, and found a 28th: `state/screen.ts` had passed the first count because its name sits inside `ui/onscreen.ts`, which the map does name. The same flaw would have let `fake.ts` pass on `_fake.ts` and `lift.ts` on `lift.tsx`.
+**Suggested improvement:** In the skill's list of evidence that does not prove a claim, add: a presence search by plain substring; require whole-name boundaries (or exact paths) when checking that every item of one list appears in another, and test the matcher with a name that is a substring of another.
+**Principle:** A coverage check is only as strict as its matcher: substring matching turns near-misses into false passes, so match whole tokens and prove it with a case built to fool it.
