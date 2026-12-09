@@ -1,0 +1,26 @@
+// Fix round 1: Fable's replacement sentences (by row, the old sentence named on the line before each block) and page lines.
+import fs from 'fs';
+const [root, fixFile] = process.argv.slice(2);
+const die = (m) => { console.log('STOP: ' + m); process.exit(1); };
+const once = (s, a, b, w) => { const n = s.split(a).length - 1; if (n !== 1) die(`MATCH ${n}x ${w}`); return s.replace(a, () => b); };
+const t = fs.readFileSync(fixFile, 'utf8').replace(/\r/g, '');
+const fp = root + '/.claude/decisions-full/inputs.md';
+let f = fs.readFileSync(fp, 'utf8');
+let n = 0;
+for (const m of t.matchAll(/^Row (D\d+), sentence \d+ \(replaces "([\s\S]*?)"\)\n>>>\n([\s\S]*?)\n<<</gm)) {
+  const [, d, oldS, newS] = m;
+  const lines = f.split('\n');
+  const k = lines.findIndex((l) => l.startsWith(`| ${d} |`));
+  lines[k] = once(lines[k], `**${oldS}**`, newS.trim(), d);
+  f = lines.join('\n');
+  n++;
+}
+if (n !== 4) die('sentences ' + n);
+fs.writeFileSync(fp, f);
+const pp = root + '/.claude/rules/decisions/inputs.md';
+let p = fs.readFileSync(pp, 'utf8');
+const pairs = [...t.matchAll(/^OLD: (.*)\nNEW: (.*)$/gm)];
+if (pairs.length !== 4) die('pairs ' + pairs.length);
+for (const [, a, b] of pairs) p = once(p, a, b, a.slice(0, 50));
+fs.writeFileSync(pp, p);
+console.log('fix 1 applied: sentences ' + n + ', page lines ' + pairs.length);
