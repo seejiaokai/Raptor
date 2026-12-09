@@ -83,12 +83,16 @@ export function trackerSwitchNeeds() {
 /* …AND BEFORE THE SWITCH TO THE MEMBER VIEW AND BACK (his D2627 A20; the guard rail's plan §4.4, step K5): asked always,
    both ways, wherever there are unsaved chart edits — on his own squadron too. `to` is what the question names: a pick
    hands the squadron's number ("…before switching to 142?" — byte for byte as before), the view switch "the member view",
-   or "the admin view" with `back` ("…before switching back to the admin view?") */
-export function trackerSwitchAsk(to, back = false) {
+   or "the admin view" with `back` ("…before switching back to the admin view?").
+   `still` (G1-fix4 item 2 — the fourth reads' security S1, Fable F4): the caller's own "is this press still one that would
+   go through", handed to the question and judged right after his answer, before Save or Discard acts — false is a Stay
+   (core.js). Raptor's door helpers judge the same way before they close anything (leavewar/ui/sheetask.ts) */
+/** @param {string} to @param {boolean} [back] @param {() => boolean} [still] */
+export function trackerSwitchAsk(to, back = false, still = undefined) {
   if (!beforeSwitch) return null
   try {
     if (!beforeSwitch.needs()) return null
-    return standing(Promise.resolve(beforeSwitch.ask(String(to), !!back)).then(v => v !== false, () => true))
+    return standing(Promise.resolve(beforeSwitch.ask(String(to), !!back, still)).then(v => v !== false, () => true))
   } catch (_) { return null }
 }
 /* …AS A DOOR THAT GOES THROUGH ASKS IT (step KR-2 — his D2825, which keeps this question and drops every refusal for open
@@ -109,17 +113,23 @@ export function trackerSwitchAsk(to, back = false) {
    through state/pick.ts trackerAtDoor) and the landing (state/store.ts landOwn) do too. */
 let stayFn = null
 export function onTrackerStay(f) { stayFn = typeof f === 'function' ? f : null }
-/** @param {string} to @param {boolean} [back] @returns {Promise<boolean> | null} */
-export function trackerSwitchAskAtDoor(to, back = false) {
+/* (`still` — handed on to the question, as trackerSwitchAsk's: G1-fix4 item 2) */
+/** @param {string} to @param {boolean} [back] @param {() => boolean} [still] @returns {Promise<boolean> | null} */
+export function trackerSwitchAskAtDoor(to, back = false, still = undefined) {
   if (!beforeSwitch) return null
   if (asked) {
     const old = asked
     if (stayFn) { try { stayFn() } catch (_) { /* never stops a door */ } }
-    return old.then(() => { const p = trackerSwitchAskAtDoor(to, back); return p === null ? true : p })
+    /* (after that wait the press is judged before its own question is drawn: one that will not go through asks nothing) */
+    return old.then(() => {
+      if (typeof still === 'function' && !still()) return false
+      const p = trackerSwitchAskAtDoor(to, back, still)
+      return p === null ? true : p
+    })
   }
   if (!trackerSwitchNeeds()) return null
   trackerCloseOpen('dlg')
-  return trackerSwitchAsk(to, back)
+  return trackerSwitchAsk(to, back, still)
 }
 /* …AND A DOOR THAT GOES THROUGH WITH NOTHING TO ASK OF ITS OWN (step KR-3 — a pick that leaves the Tracker where it is,
    state/pick.ts): a question another press left standing (the sign-out's or a door's) is answered Stay, as above — its own

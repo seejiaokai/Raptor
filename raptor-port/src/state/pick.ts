@@ -29,7 +29,8 @@ import { saveGoing, waitForSave, dropDoorWait, closeThenEnter, discardFirst } fr
    offered (D2637, D2381). The bell's entry never reaches the last: it stops first at a squadron his own pages may not be
    (state/belltap.ts enterForLine). */
 /* the squadron picked is still his to read today — asked first in every step of the door that may have waited (the card's
-   wait, a save's, the Tracker's question): his right may go meanwhile (another admin takes his Plan of it), and a pick he
+   wait, a save's, the Tracker's question — inside it, before Save or Discard acts: trackerAtDoor's `still`, G1-fix4 item 2):
+   his right may go meanwhile (another admin takes his Plan of it), and a pick he
    may no longer make must ask nothing, close nothing and drop nothing (G1-6d, G1-fix2 item 11, G1-fix3 item 1 — the
    security reads of chat 325) */
 function mayRead(u: string): boolean {
@@ -77,9 +78,14 @@ function enterPicked(u: string): void {
    by the keys — its shade covers the bar) is answered Stay and waited for all the same: the earlier press never goes on
    after this one, as a press waiting for a save is dropped by the next (state/doorwait.ts); and nothing stays open at the
    entry (the KR plan §5 step 6d). Shared with the bell's door (state/belltap.ts enterForLine — step KR-4, never a copy of
-   its own). */
-export function trackerAtDoor(u: string): Promise<boolean> | null {
-  if (movesTrackerAway(u)) return trackerSwitchAskAtDoor(String(unitById(u)?.num ?? u))
+   its own).
+   …ITS QUESTION HANDED THE PRESS'S OWN `still` (G1-fix4 item 2 — the fourth reads' security S1, Fable F4): judged inside the
+   Tracker right after his answer, before Save or Discard acts — a press that no longer stands is a Stay. The pick's: the
+   squadron is still his to read (mayRead); the bell's door hands its own (state/belltap.ts — his pages may still be the
+   line's squadron). Before, his right taken while this question stood, "Discard them" dropped his chart edits and the pick
+   then stopped at afterAsk — the edits gone for a pick that never happened */
+export function trackerAtDoor(u: string, still: () => boolean = () => mayRead(u)): Promise<boolean> | null {
+  if (movesTrackerAway(u)) return trackerSwitchAskAtDoor(String(unitById(u)?.num ?? u), false, still)
   return trackerStayStanding()
 }
 /* THE PICK'S DOOR (his D2825 — the KR plan §5; D2594, D2627 A9, A13, A20, D2838). In this order, each check made again after

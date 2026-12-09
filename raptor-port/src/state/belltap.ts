@@ -89,7 +89,10 @@ export function enterForLine(u: string | null | undefined, again?: (carried?: re
   if (saveGoing()) { waitThenAgain(again, opts.discard); return 'asked' }
   const d = askDiscardAt(opts, loses)
   if (d) { void d.go.then(go => { if (go && again) again([...(opts.discard ?? []), ...d.named]) }); return 'asked' }
-  const ask = trackerAtDoor(u)
+  /* (the Tracker's question judges this door's own first check again right after his answer, before Save or Discard acts —
+     his pages may still be the line's squadron: G1-fix4 item 2, the fourth reads' security S1. Before, his right gone while
+     it stood, "Discard them" dropped the chart edits and the tap run again stopped at 'no') */
+  const ask = trackerAtDoor(u, () => ownPageMayBe(u))
   if (ask) { void ask.then(go => { if (go && again) again(opts.discard) }); return 'asked' }
   if (!closeOpen(opts.skip ?? [], passOf(opts))) return 'refused'
   if (saveGoing()) { waitThenAgain(again, opts.discard); return 'asked' }

@@ -127,16 +127,22 @@ async function discardChartEdits(keepEditor = false) {
    up (another of the Tracker's) is answered first: the pick waits.
    THE VIEW SWITCH ASKS THE SAME QUESTION (his D2627 A20 — step K5): `to` is "the member view", or "the admin view" with
    `back`, so its last line reads "…before switching to the member view?" or "…before switching back to the admin view?";
-   a pick's stays "…before switching to 142?", byte for byte. */
+   a pick's stays "…before switching to 142?", byte for byte.
+   THE PRESS JUDGED AGAIN BEFORE SAVE OR DISCARD ACTS (G1-fix4 item 2 — the fourth reads' security S1, Fable F4): `still`, the
+   caller's own "is this press still one that would go through" (state/pick.ts trackerAtDoor — his right to read the
+   squadron picked; the bell's, that his pages may be its squadron), read right after his answer: a press that no longer
+   stands is a Stay — nothing saved, nothing discarded. Before, his Plan of 149 taken while this question stood, "Discard
+   them" dropped the chart edits here and the pick then stopped, the edits gone for a pick that never happened. */
 export let switchAsking = false;
 onBeforeTrackerSwitch({
   needs: () => !!sylDirty,
-  ask: async (to, back) => {
+  ask: async (to, back, still) => {
     if (dlg) return false;
     switchAsking = true; notify();
     try {
       const c = await uiChoice('You have unsaved chart edits on “' + curSylName() + '”.\n\nSave them before switching ' + (back ? 'back to ' : 'to ') + to + '?', 'Save them', 'Discard them', 'Stay');
       if (c === 'cancel') return false;
+      if (typeof still === 'function' && !still()) return false;
       cancelGestures();
       if (c === 'ok') return await saveForQuestion();
       await discardChartEdits();

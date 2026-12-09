@@ -143,6 +143,23 @@ describe('a bell line pressed over unsaved chart edits, the right behind it ende
     await tidy()
   })
 
+  /* G1-FIX4 ITEM 2 — THE BELL'S TWIN OF THE PICK'S (the fourth reads' security S1, its "not proved, the same shape"): the
+     tap above opened nothing, but his "Discard them" had already dropped the chart edits inside the Tracker, for an entry
+     that then never happened. The bell's door now hands the Tracker its own `still` — his pages may still be the line's
+     squadron (state/belltap.ts, through state/pick.ts trackerAtDoor) — judged right after his answer, before Discard acts */
+  it('G1-fix4 item 2 — the same, "Discard them": his chart edits kept, nothing entered', async () => {
+    await chartEdit('FIX4-BELL')
+    const row = plant({ iid: 'fix4-osprey', person: PID.osprey, type: 'ATT C', date: 'Jul 15', by: PID.hunter })
+    await act(async () => { openNotice(filerLine(row)); await tick() })
+    expect(C.dlg?.msg, 'the premise: the question is asked').toContain('Save them before switching to 149?')
+    expect(asOther('saber', () => removeGrant(ACCT.hunter, 'u149')), 'Saber takes his Plan of 149').toMatchObject({ ok: true })
+    await answer('__alt__')   /* Discard them */
+    await act(async () => { await settle() })
+    expect([UNIT, INPEDIT], 'nothing entered, nothing opened').toEqual(['u142', null])
+    expect(C.sylDirty, 'his chart edits kept: the entry never happened').toBe(true)
+    await tidy()
+  })
+
   it('(control) the Plan still his: Discard enters 149 and opens the line\'s input', async () => {
     await chartEdit('F3-KEPT')
     const row = plant({ iid: 'f3-osprey-2', person: PID.osprey, type: 'ATT C', date: 'Jul 15', by: PID.hunter })

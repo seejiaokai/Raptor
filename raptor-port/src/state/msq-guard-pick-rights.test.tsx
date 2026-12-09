@@ -172,3 +172,59 @@ describe('G1-fix3 item 1 — a pick his rights no longer allow asks the Tracker 
     expect(String(C.dlg?.msg ?? ''), 'the Tracker asks, naming 149').toMatch(/149/)
   })
 })
+
+/* G1-FIX4 ITEM 2 — HIS RIGHT TAKEN WHILE THE TRACKER'S OWN QUESTION STANDS (the fourth reads' security S1, Fable F4): with no
+   form typed the pick of 149 goes straight to "Save them before switching to 149?". His Plan of 149 taken while it stands, his
+   "Discard them" dropped the chart edits inside the Tracker before the pick could judge anything, and the pick then stopped
+   (mayRead) — the edits gone for a pick that never happened. The pick now hands the Tracker its own `still` (state/pick.ts
+   trackerAtDoor → tracker/role.js → core.js), judged right after his answer, before Save or Discard acts: false is a Stay.
+   Proofs: D:/raptor-work/325/reads4/security-scratch/sec-trk-question-rights.test.tsx and fable-scratch/fable4-trk-rights
+   .test.tsx, taken in. The bell's road, which waits on the same question: tracker/msq-bell-recheck-after-ask.test.tsx. */
+describe('G1-fix4 item 2 — his right taken while the Tracker\'s own question stands', () => {
+  afterEach(async () => {
+    if (C.dlg) await act(async () => { C.dlgClose(false); await Promise.resolve() })
+    if (C.sylDirty) await act(async () => { await C.discardForTests?.(); await settle() })
+  })
+  const tick = () => new Promise(r => setTimeout(r, 0))
+  async function trackerAsks() {
+    await app('hunter')
+    await goTracker()
+    await chartEdit()
+    await deskPress($('#sqnMenuBtn'), 'the squadron button')
+    await deskPress($('#sqnMenu .sqm-row[data-unit="u149"]'), 'the row of 149')
+    await act(async () => { await tick(); await tick() })
+    await settle()
+    expect(tid('discard-card'), 'the premise: no "Discard what you typed?"').toBeNull()
+    expect(String(C.dlg?.msg ?? ''), 'the premise: the Tracker asks about 149').toMatch(/149/)
+  }
+  async function planGoes() {
+    await act(async () => { dropHuntersPlanOf149(); notify() })
+    await settle()
+    expect(readableUnits(todayIso()).includes('u149'), 'the premise: 149 no longer his to read').toBe(false)
+    expect(C.dlg, 'the premise: the question still stands').toBeTruthy()
+  }
+  async function answer(v: unknown) {
+    await act(async () => { C.dlgClose(v); await tick(); await tick() })
+    await settle()
+  }
+  it('"Discard them": his chart edits kept, 142 stays', async () => {
+    await trackerAsks()
+    await planGoes()
+    await answer('__alt__')
+    expect(UNIT, 'never entered').toBe('u142')
+    expect(C.sylDirty, 'his chart edits kept: the pick never happened').toBe(true)
+  })
+  it('"Save them": nothing saved for a pick that will not happen — the edits still unsaved, 142 stays', async () => {
+    await trackerAsks()
+    await planGoes()
+    await answer(true)
+    expect(UNIT, 'never entered').toBe('u142')
+    expect(C.sylDirty, 'not saved: a save never runs for a pick that will not happen').toBe(true)
+  })
+  it('(control) his Plan kept: "Discard them" drops the edits and enters 149, as before', async () => {
+    await trackerAsks()
+    await answer('__alt__')
+    expect(UNIT, 'entered').toBe('u149')
+    expect(C.sylDirty, 'the edits dropped, as he answered').toBe(false)
+  })
+})
