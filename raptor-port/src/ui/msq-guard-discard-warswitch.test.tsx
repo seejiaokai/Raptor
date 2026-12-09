@@ -828,7 +828,7 @@ describe('G1-fix5 item 5 — the war picked taken away while the card stands (an
   }
   async function undoneMeanwhile(id: string) {
     expect(card(), 'the premise: the card stands').not.toBeNull()
-    await act(async () => { expect(loadWars(JSON.parse(JSON.stringify(rawState().wars.filter(w => w.period.id !== id))), rawState().currentId), 'the premise: landed').toBe(true); notify() })
+    await act(async () => { expect(loadWars(structuredClone(rawState().wars.filter(w => w.period.id !== id)), rawState().currentId), 'the premise: landed').toBe(true); notify() })
     await settle()
     expect(lwState().wars.some(w => w.period.id === id), 'the premise: the period gone').toBe(false)
     expect(card(), 'the premise: the card still stands').not.toBeNull()
