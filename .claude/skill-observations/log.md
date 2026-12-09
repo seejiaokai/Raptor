@@ -3085,3 +3085,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** Before archiving, list every live row whose mark names a leaving ruling (one grep for "BY D<n>" per leaving number) and point each mark at the carrier, a note after the bold mark saying whose it was; put this in the job's steps beside "other pages' lists drop the leaving numbers".
 **Principle:** Retiring a record means updating every live reference to it, including references inside other records' history marks, not only the visible lists.
 **Reference file:** raptor-port/docs/superpowers/briefs/2026-12-09-chains-inputs/results.md
+
+### Observation 1281: A re-taken picture viewed under its old file name showed the old picture
+
+**Status:** OPEN
+**Date:** 9 Dec 26
+**Session context:** chat 331, pictures of the document warning's proposed words for his look
+**Skill:** New skill candidate: walk pictures (raptor-port/docs/walk-scripts.md §5)
+**Type:** open-source
+**Phase/Area:** checking a picture after a fix to the script that made it
+
+**Issue:** a mock-up script was fixed (the note's edge should be grey) and re-run, writing over the same file names. Opening the picture again showed the old amber edge, twice, though the page's own computed colour logged at the moment of the picture was grey; a copy under a new name showed grey. The image viewer had served a stale copy of a file it had opened before, and two rounds went to chasing a fault that was already fixed.
+**Suggested improvement:** a re-take writes to a new file name or a new numbered folder each run (the script's version in the name), and the check after a fix opens only the new name; a script logs the measured property beside each picture so a mismatch with what is seen is caught at once.
+**Principle:** when a viewer may cache by path, a changed file at the same path is not proof of a change; give every re-take its own name.
