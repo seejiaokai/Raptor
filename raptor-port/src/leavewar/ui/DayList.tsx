@@ -128,7 +128,7 @@ function readOnly(id: string, row: Pick<WarInput, 'remarks' | 'docId' | 'docIds'
 
 // eslint-disable-next-line react-doctor/no-giant-component -- the day's list draws every record of one day, each with its own rights and actions, from one read of the day; split, the order the entries keep (an action never moves one) would be worked out in two places
 export function DayListSheet({
-  personId, callsign, date, view, role, viewer, period, onMove, onClose, note,
+  personId, callsign, date, view, role, viewer, period, onMove, onClose, onHold, note,
 }: {
   personId: string
   callsign: string
@@ -141,6 +141,9 @@ export function DayListSheet({
    *  modality and I can choose what to move"): the matrix closes the list and carries exactly this record, by its id. */
   onMove?: (rec: { personId: string; date: string; id: string }) => void
   onClose: () => void
+  /** the award editor is drawn: the grid keeps this list up until it is closed, whatever another line's press leaves on the
+   *  day (G1-fix5 item 3 — Matrix.tsx `listHeld`) */
+  onHold?: () => void
   /** a note the window it replaced was showing — the one-day window's "kept pending — <the reason>" when the bid it placed
    *  made this list open in its place (the fixes' round 3b): it stands here until the next action says something else */
   note?: string
@@ -167,14 +170,24 @@ export function DayListSheet({
      as typed; Discard — it folds, nothing saved; one box — it folds quietly, as before.
      ASK ABOUT THE AWARD EDITOR, THEN DO THE PRESS — ONE HELPER FOR EVERY PRESS OF THIS LIST THAT LOSES IT (G1-fix4 items 5
      and 6 — the fourth reads' Fable F2 and F3, Opus F2 and F3, the security read's aside C; his D3349: two boxes are never
-     lost silently). Three presses lose the editor's typing: "Edit…" again on its own award (above); "Edit…" on ANOTHER award
+     lost silently). Three presses asked here lose the editor's typing (the fourth reads named them; the fifth found three
+     more, below): "Edit…" again on its own award (above); "Edit…" on ANOTHER award
      of the day, which opened that award's editor over it, nothing asked — THE COORDINATOR'S READING, by analogy with
      D3452 160 A (another row opened over a half-typed one asks, as D3413 139 A); and "Move" on another line, which closed
      the whole list straight away (Matrix.tsx onMove) — THE COORDINATOR'S READING: Move is a door (another line's button that
      closes the window), not this editor's Cancel, which D3413 140 A spares. Each now counts the editor as the window's own
      count does (only while it is drawn — its award still on the day): at two boxes "Discard what you typed?" first, the card
      under the button pressed; Keep editing — nothing, the editor as typed; Discard — the press goes on. One box: at once,
-     as before */
+     as before.
+     THE OTHER LINES' DELETE AND "OK, SEEN" LOSE NOTHING NOW, AND ASK NOTHING (G1-fix5 item 3 — the fifth reads' Opus F3,
+     Fable F1): Delete on the leave's line, a bid's Delete and "OK, seen" on a notice, leaving the day with one entry, took
+     the whole list away (the grid opens the list only for a day of several — Matrix.tsx `listOpen`), the typing with it,
+     nothing asked. The list now tells the grid when its editor is drawn (`onHold`), and the grid keeps it up until the list
+     itself is closed: the press goes through, the editor stays as typed — nothing lost, so nothing to ask */
+  const editorDrawn = editing !== null && oilOnDay(personId, date).some(r => r.id === editing)
+  const holdRef = useRef(onHold)
+  useEffect(() => { holdRef.current = onHold })
+  useEffect(() => { if (editorDrawn) holdRef.current?.() }, [editorDrawn])
   const editorCount = () => (editing !== null && oilRecs.some(r => r.id === editing)
     ? { boxes: changedBoxes([eWhy, eWho, eDays, eHalf], eOpened) } : null)
   /* THE PRESS JUDGED AGAIN AFTER THE CARD (G1-fix5 item 2 — the fifth reads' Opus F2, Fable F2; as the war's door helpers,

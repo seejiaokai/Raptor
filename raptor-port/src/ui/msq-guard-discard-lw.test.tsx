@@ -22,7 +22,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { DiscardCard } from './DiscardCard'
 import { discardStanding, askDiscard } from './discard'
-import { setRole, getState, liveGrades, setDayAward, placeApproved, awardsOnDay, grantTo, editAward, clearRecordById, changeAbsenceById } from '../leavewar/state/store'
+import { setRole, getState, liveGrades, setDayAward, placeApproved, awardsOnDay, grantTo, editAward, clearRecordById, changeAbsenceById, setCell, recordsAt } from '../leavewar/state/store'
 import { Matrix } from '../leavewar/ui/Matrix'
 import { elevenCounters } from '../leavewar/testkit'
 import { ManningSheet } from '../leavewar/ui/ManningSheet'
@@ -33,7 +33,8 @@ import { EventSheet } from '../leavewar/ui/EventSheet'
 import { setBands } from '../state/typing-hold'
 import { pickBand } from '../state/typing-hold'
 import { withThird } from '../test-support/msq-world'
-import { notify as raptorNotify } from '../state/store'
+import { notify as raptorNotify, writeInputs } from '../state/store'
+import { INPUTS } from '../engine/inputs'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 /* three squadrons, as every guard file sets up (his D2630) — the Leave War store below is set afresh for each test */
@@ -819,5 +820,93 @@ describe('G1-fix5 item 2 — the day list: a press that will not go through afte
     await meanwhile('he is made a member', () => setRole('member'))
     await click(tid('discard-go'), 'Discard')
     keptAsTyped(a)
+  })
+})
+
+/* G1-FIX5 ITEM 3 — THE DAY LIST KEPT WHILE ITS AWARD EDITOR IS DRAWN (the fifth reads' Opus F3, Fable F1 — proofs
+   opus5-daylist-delete and fable5-daylist-move-gone case three): Delete on the leave's line, a bid's Delete and "OK, seen" on
+   a replaced-bid notice — another line's button — left the day with one entry, so the grid swapped the list for that one
+   entry's window (Matrix.tsx `listOpen` reads the day's corner mark) and the award editor's typing went with it, nothing
+   asked (his D3349: two boxes are never lost silently). Now the list stays up while its award editor is drawn, until the
+   list itself is closed: the press goes through, the editor stays as typed, nothing is asked. A day still holding two
+   entries after the press kept its list already and asks nothing (the pin). */
+describe('G1-fix5 item 3 — the day list: another line\'s Delete or "OK, seen" keeps the list and the award editor as typed', () => {
+  const SAT = '2026-01-03'
+  const why = (id: string) => (tid(`oil-edit-why-${id}`) as HTMLInputElement | null)?.value ?? null
+  const given = (id: string) => (tid(`oil-edit-given-${id}`) as HTMLInputElement | null)?.value ?? null
+  /* Drifter: not the signed-in person, so an input filed over his bid leaves him a "your bid was replaced" notice */
+  const who = () => getState().people[2]!.id
+  async function editorOpen(id: string, P: string) {
+    render(<><Matrix /><DiscardCard /></>)
+    await click(tid(`cell-${P}-${SAT}`), 'the day')
+    expect(tid('daylist-sheet'), 'the premise: the day list').not.toBeNull()
+    await click(tid(`dl-oil-edit-${id}`), 'Edit…')
+    await type(`oil-edit-why-${id}`, 'Recovery, typed')
+    await type(`oil-edit-given-${id}`, 'Typed giver')
+  }
+  const keptAsTyped = (id: string) => {
+    expect(card(), 'nothing asked').toBeNull()
+    expect([!!tid('daylist-sheet'), why(id), given(id)], 'the list kept, the editor as typed').toEqual([true, 'Recovery, typed', 'Typed giver'])
+  }
+  it('Delete on the approved leave beside the award: the leave deleted, the list and the editor as typed, nothing asked', async () => {
+    const P = who()
+    expect(setDayAward(P, SAT, 3, { note: 'Exercise recovery', givenBy: 'OC Ops' }), 'the premise: the award').toBeNull()
+    expect(placeApproved([{ personId: P, date: SAT }], 'LL').written, 'the premise: approved leave beside it').toBe(1)
+    const id = awardsOnDay(P, SAT)[0]!.id
+    await editorOpen(id, P)
+    await click(document.querySelector('[data-testid^="dl-remove-"]'), 'Delete on the leave')
+    keptAsTyped(id)
+    expect(document.querySelector('[data-testid^="dl-remove-"]'), 'the leave deleted: its line gone from the list').toBeNull()
+  })
+  it('Delete on a pending bid beside the award: the bid deleted, the list and the editor as typed, nothing asked', async () => {
+    const P = who()
+    expect(setDayAward(P, SAT, 1, { note: 'Exercise recovery', givenBy: 'OC Ops' }), 'the premise: the award').toBeNull()
+    expect(setCell(P, SAT, 'LL'), 'the premise: a bid beside it').toBe(true)
+    const bid = recordsAt(P, SAT).find(r => r.kind === 'request')!
+    const id = awardsOnDay(P, SAT)[0]!.id
+    await editorOpen(id, P)
+    await click(tid(`dl-clear-${bid.id}`), 'Delete on the bid')
+    expect(recordsAt(P, SAT).some(r => r.kind === 'request'), 'the bid deleted').toBe(false)
+    keptAsTyped(id)
+  })
+  it('"OK, seen" on a replaced-bid notice beside the award: the notice seen, the list and the editor as typed, nothing asked', async () => {
+    const P = who()
+    expect(setDayAward(P, SAT, 1, { note: 'Exercise recovery', givenBy: 'OC Ops' }), 'the premise: the award').toBeNull()
+    expect(setCell(P, SAT, 'LL'), 'the premise: his bid').toBe(true)
+    /* a medical filed over his bid replaces it and leaves him the notice; the medical then taken off, the notice stays */
+    expect(writeInputs(() => { INPUTS.unshift({ iid: 'g1f5n', person: P, type: 'ATT C', date: 'Jan 03', yr: 2026, allday: true, remarks: '', mod: '2026-01-01' } as never) }), 'the premise: the medical filed').toBe(true)
+    expect(writeInputs(() => { INPUTS.splice(INPUTS.findIndex(r => (r as { iid?: unknown }).iid === 'g1f5n'), 1) }), 'the premise: the medical taken off').toBe(true)
+    raptorNotify()
+    const notice = recordsAt(P, SAT).find(r => r.kind === 'notice')
+    expect(notice, 'the premise: the notice on the day, beside the award').toBeTruthy()
+    const id = awardsOnDay(P, SAT)[0]!.id
+    await editorOpen(id, P)
+    await click(tid(`dl-seen-${notice!.id}`), '"OK, seen"')
+    expect(recordsAt(P, SAT).some(r => r.kind === 'notice'), 'the notice seen').toBe(false)
+    keptAsTyped(id)
+  })
+  it('PIN — a day still holding two entries after the Delete: the list kept, nothing asked, as before', async () => {
+    const P = who()
+    expect(setDayAward(P, SAT, 1, { note: 'Exercise recovery', givenBy: 'OC Ops' }), 'the premise: the first award').toBeNull()
+    expect(grantTo([P], 'oil', 1, SAT, 'Standby', 'CO'), 'the premise: a second award').toBeNull()
+    expect(placeApproved([{ personId: P, date: SAT }], 'LL').written, 'the premise: approved leave beside them').toBe(1)
+    const id = awardsOnDay(P, SAT)[0]!.id
+    await editorOpen(id, P)
+    await click(document.querySelector('[data-testid^="dl-remove-"]'), 'Delete on the leave')
+    keptAsTyped(id)
+  })
+  it('once the list is closed by its ✕ (the editor saved first), the day opens as any day of one entry does', async () => {
+    const P = who()
+    expect(setDayAward(P, SAT, 3, { note: 'Exercise recovery', givenBy: 'OC Ops' }), 'the premise: the award').toBeNull()
+    expect(placeApproved([{ personId: P, date: SAT }], 'LL').written, 'the premise: approved leave beside it').toBe(1)
+    const id = awardsOnDay(P, SAT)[0]!.id
+    await editorOpen(id, P)
+    await click(document.querySelector('[data-testid^="dl-remove-"]'), 'Delete on the leave')
+    await click(tid(`oil-edit-save-${id}`), 'Save')
+    expect(awardsOnDay(P, SAT)[0]!.reason, 'saved').toBe('Recovery, typed')
+    await click(tid('daylist-close'), 'the list\'s ✕')
+    expect(tid('daylist-sheet'), 'the list closed').toBeNull()
+    await click(tid(`cell-${P}-${SAT}`), 'the day again')
+    expect(tid('daylist-sheet'), 'a day of one entry opens its own window, never the list').toBeNull()
   })
 })
