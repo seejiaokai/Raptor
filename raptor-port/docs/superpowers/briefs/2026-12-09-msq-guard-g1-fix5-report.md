@@ -165,7 +165,7 @@ All from `raptor-port`; logs in `D:/raptor-work/325/gfix5/`.
 | Each item's new tests, alone | PASS (logs `i<N>-green*.txt`) |
 | The neighbours by path filter, under the checks lock — `src/ui/msq-`, `src/leavewar/`, `src/state/`, `src/tracker/`, and the Input window's, the bell's, the OIL / medical / document / upchit sheets', the question cards' files (`final-neigh.txt`) | 828 files: 13771 passed, 5 expected fail, 21 skipped, 9 to-do, **1 failed** — `msq-guard-drops.test.tsx` D10 (the page door from the member view held over 149) **timed out at 20 s** under the run's load, as in fix rounds 3 and 4 |
 | That file alone (`final-rerun.txt`) | PASS — 89 passed, 2 to-do (a timeout under load, not a fault; it walks the landing this round changed, and passes) |
-| `npm run lint:changed` (`lint.txt`, `lint2.txt`, `lint3.txt`) | first run could not compare (the machine loaded); second: 1 new finding — a JSON copy in item 5's test, changed to `structuredClone`; third: LINT |
+| `npm run lint:changed` (`lint.txt`, `lint2.txt`, `lint3.txt`) | first run could not compare (the machine loaded); second: 1 new finding — a JSON copy in item 5's test, changed to `structuredClone` (item 5's tests passed again); third: PASS — "no new finding" (the lines after it in `lint3.txt` are left over from the second run's text, the file overwritten shorter) |
 | `npm run docsize` (`docsize.txt`) | PASS — "docsize OK — every record accounted for" (its sizes only report: over, deferred by D29, not this round's) |
 | `npm run readings` (`readings.txt`) | exit 0 — "Readings open: 26 (9 not asked)", as before this round; no reading words added |
 | Under the checks lock: `npm run build` (`final-build.txt`) | PASS |
