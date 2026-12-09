@@ -22,7 +22,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { DiscardCard } from './DiscardCard'
 import { discardStanding, askDiscard } from './discard'
-import { setRole, getState, liveGrades, setDayAward, placeApproved, awardsOnDay } from '../leavewar/state/store'
+import { setRole, getState, liveGrades, setDayAward, placeApproved, awardsOnDay, grantTo } from '../leavewar/state/store'
 import { Matrix } from '../leavewar/ui/Matrix'
 import { elevenCounters } from '../leavewar/testkit'
 import { ManningSheet } from '../leavewar/ui/ManningSheet'
@@ -601,5 +601,74 @@ describe('G1-fix3 item 8 — the day list\'s "Edit…" pressed again on the awar
     await type(`oil-edit-why-${id}`, 'Recovery')
     await click(tid(`dl-oil-edit-${id}`), 'Edit… again')
     expect([card(), why(id)]).toEqual([null, null])
+  })
+})
+
+/* G1-FIX4 ITEMS 5 AND 6 — THE DAY LIST'S OTHER PRESSES OVER THE AWARD EDITOR'S TWO TYPED BOXES (the fourth reads' Fable F2 and
+   F3, Opus F2 and F3, the security read's aside C; fix round 3's found-not-fixed). One helper in DayList.tsx asks about the
+   award editor, then does the press — the same award's "Edit…" (fix round 3's item 8), ANOTHER award's "Edit…" (item 5) and
+   "Move" on another line (item 6):
+   - item 5: a day holding two awards (awards add up — grantTo beside setDayAward), the first's editor at two boxes, "Edit…"
+     on the second — THE COORDINATOR'S READING, by analogy with D3452 160 A (another row opened over a half-typed one asks,
+     as D3413 139 A): the card under that "Edit…"; Keep editing — the first editor as typed; Discard — the second's opens
+     on its own values, nothing saved; one box — it switches quietly;
+   - item 6: "Move" on the leave of the same day — THE COORDINATOR'S READING: Move is a door (another line's button that
+     closes the window), not this editor's Cancel (D3413 140 A spares Cancel only): the card under Move; Keep editing — the
+     list and the editor as typed, nothing picked up; Discard — the list closed and the leave picked up, as Move does
+     today; one box — as today.
+   Proofs taken in: D:/raptor-work/325/reads4/fable-scratch/fable4-daylist-other-award.test.tsx, fable4-daylist-move
+   .test.tsx; opus-scratch/proof-daylist-other-award.test.tsx, proof-daylist-move.test.tsx. */
+describe('G1-fix4 item 5 — the day list: another award\'s "Edit…" over the first\'s two typed boxes (the coordinator\'s reading, as D3452 160 A)', () => {
+  const SAT = '2026-01-03'
+  const why = (id: string) => (tid(`oil-edit-why-${id}`) as HTMLInputElement | null)?.value ?? null
+  async function twoAwards() {
+    const P = getState().people[0]!.id
+    expect(setDayAward(P, SAT, 1, { note: 'Exercise recovery', givenBy: 'OC Ops' }), 'the premise: the first award').toBeNull()
+    expect(grantTo([P], 'oil', 1, SAT, 'Standby', 'CO'), 'the premise: a second award on the same day (awards add up)').toBeNull()
+    const [a, b] = awardsOnDay(P, SAT)
+    expect(awardsOnDay(P, SAT).length, 'the premise: two awards on the day').toBe(2)
+    render(<><Matrix /><DiscardCard /></>)
+    await click(tid(`cell-${P}-${SAT}`), 'the day')
+    expect(tid('daylist-sheet'), 'the premise: the day list').not.toBeNull()
+    await click(tid(`dl-oil-edit-${a!.id}`), 'Edit… on the first')
+    expect(why(a!.id), 'the premise: the first award\'s editor open').not.toBeNull()
+    return { a: a!.id, b: b!.id }
+  }
+  async function typed(id: string, both = true) {
+    await type(`oil-edit-why-${id}`, 'Recovery, typed')
+    if (both) await type(`oil-edit-given-${id}`, 'Typed giver')
+  }
+  it('two boxes typed in the first, "Edit…" on the second: the card under that "Edit…", the day list named; the first as typed, the second not opened, nothing saved', async () => {
+    const { a, b } = await twoAwards()
+    const before = stored()
+    await typed(a)
+    await click(tid(`dl-oil-edit-${b}`), 'Edit… on the second')
+    expect(card(), 'it asks').not.toBeNull()
+    expect(discardStanding()?.at, 'the card under the "Edit…" pressed').toBe(tid(`dl-oil-edit-${b}`))
+    expect(cardSub(), 'the day list named as a door names it').toMatch(/^\S+, Sat 3 Jan$/)
+    expect([why(a), why(b)]).toEqual(['Recovery, typed', null])
+    expect(stored()).toBe(before)
+  })
+  it('Keep editing: the first editor as typed, the second not opened', async () => {
+    const { a, b } = await twoAwards()
+    await typed(a)
+    await click(tid(`dl-oil-edit-${b}`), 'Edit… on the second')
+    await click(tid('discard-stay'), 'Keep editing')
+    expect([card(), why(a), (tid(`oil-edit-given-${a}`) as HTMLInputElement | null)?.value, why(b)]).toEqual([null, 'Recovery, typed', 'Typed giver', null])
+  })
+  it('Discard: the second\'s editor opens on its own values, the first gone, nothing saved', async () => {
+    const { a, b } = await twoAwards()
+    const before = stored()
+    await typed(a)
+    await click(tid(`dl-oil-edit-${b}`), 'Edit… on the second')
+    await click(tid('discard-go'), 'Discard')
+    expect([card(), why(a), why(b)]).toEqual([null, null, 'Standby'])
+    expect(stored()).toBe(before)
+  })
+  it('PIN — one box: "Edit…" on the second switches quietly, as before', async () => {
+    const { a, b } = await twoAwards()
+    await typed(a, false)
+    await click(tid(`dl-oil-edit-${b}`), 'Edit… on the second')
+    expect([card(), why(a), why(b)]).toEqual([null, null, 'Standby'])
   })
 })
