@@ -201,7 +201,7 @@ export function DayListSheet({
      same button as the one-day and drag-selection sheets; an award, leave filed on the Inputs page, a medical never. */
   const movableIds = new Set(movableRecords([{ personId, date }]).map(m => m.id))
   const moveBtn = (id: string) => (onMove && movableIds.has(id)
-    ? [<MoveChip key="mv" testid={`dl-move-${id}`} onClick={() => { flushOf(id); onMove({ personId, date, id }) }} />]
+    ? [<MoveChip key="mv" testid={`dl-move-${id}`} onClick={e => askEditorThen(e.currentTarget, () => { flushOf(id); onMove({ personId, date, id }) })} />]
     : [])
   /* The reader's OWN undecided bids on this day, in the words the box uses —
      what the clash line names so a member can see his leave is still there. A

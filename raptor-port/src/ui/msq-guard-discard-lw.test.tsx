@@ -672,3 +672,52 @@ describe('G1-fix4 item 5 — the day list: another award\'s "Edit…" over the f
     expect([card(), why(a), why(b)]).toEqual([null, null, 'Standby'])
   })
 })
+
+describe('G1-fix4 item 6 — the day list: "Move" on another line over the award editor\'s two typed boxes (the coordinator\'s reading: Move is a door, not Cancel)', () => {
+  const SAT = '2026-01-03'
+  const why = (id: string) => (tid(`oil-edit-why-${id}`) as HTMLInputElement | null)?.value ?? null
+  async function editorBesideLeave(both = true) {
+    const P = getState().people[0]!.id
+    expect(setDayAward(P, SAT, 3, { note: 'Exercise recovery', givenBy: 'OC Ops' }), 'the premise: the award set').toBeNull()
+    expect(placeApproved([{ personId: P, date: SAT }], 'LL').written, 'the premise: approved leave beside it').toBe(1)
+    const id = awardsOnDay(P, SAT)[0]!.id
+    render(<><Matrix /><DiscardCard /></>)
+    await click(tid(`cell-${P}-${SAT}`), 'the day')
+    expect(tid('daylist-sheet'), 'the premise: the day list').not.toBeNull()
+    await click(tid(`dl-oil-edit-${id}`), 'Edit…')
+    await type(`oil-edit-why-${id}`, 'Recovery, typed')
+    if (both) await type(`oil-edit-given-${id}`, 'Typed giver')
+    const move = document.querySelector<HTMLElement>('[data-testid^="dl-move-"]')
+    expect(move, 'the premise: a Move on the leave of the same day').not.toBeNull()
+    return { id, move: move! }
+  }
+  it('two boxes: the card under Move, the day list named; the list and the editor as typed, nothing picked up', async () => {
+    const { id, move } = await editorBesideLeave()
+    const before = stored()
+    await click(move, 'Move')
+    expect(card(), 'it asks').not.toBeNull()
+    expect(discardStanding()?.at, 'the card under Move').toBe(move)
+    expect(cardSub()).toMatch(/^\S+, Sat 3 Jan$/)
+    expect([!!tid('daylist-sheet'), why(id)]).toEqual([true, 'Recovery, typed'])
+    expect(stored()).toBe(before)
+  })
+  it('Keep editing: the list and the editor as typed', async () => {
+    const { id, move } = await editorBesideLeave()
+    await click(move, 'Move')
+    await click(tid('discard-stay'), 'Keep editing')
+    expect([card(), !!tid('daylist-sheet'), why(id), (tid(`oil-edit-given-${id}`) as HTMLInputElement | null)?.value]).toEqual([null, true, 'Recovery, typed', 'Typed giver'])
+  })
+  it('Discard: the list closed, the leave picked up as Move does, nothing saved', async () => {
+    const { move } = await editorBesideLeave()
+    const before = stored()
+    await click(move, 'Move')
+    await click(tid('discard-go'), 'Discard')
+    expect([card(), tid('daylist-sheet')]).toEqual([null, null])
+    expect(stored(), 'nothing written: the award as it was, the leave only picked up').toBe(before)
+  })
+  it('PIN — one box: Move closes the list at once, nothing asked, as today', async () => {
+    const { move } = await editorBesideLeave(false)
+    await click(move, 'Move')
+    expect([card(), tid('daylist-sheet')]).toEqual([null, null])
+  })
+})
