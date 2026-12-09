@@ -111,34 +111,39 @@ export function bellTap(from?: HTMLElement | null, carried?: readonly string[]):
      for a scheduler only — state/notices.ts noticeLive, the one body; the break tests of 13 Oct 26 showed a second
      test of it here decided nothing) */
   const oilHit = mine ? oilPendingFor(mine).find(h => !holidayLineOn(mine, h.iso)) || null : null
-  if (oilHit) {
-    const row = inpById(oilHit.iid)
-    if (row) {
-      /* (…and still his to answer once a question it waited for is answered — openInputOnPage, below). THE BELL'S OIL TAP
-         THROUGH THE PAGE DOOR (step K6 — the plan §4.1 row 9, §4.5; F2b): it sets nothing before the page, so it asks
-         nothing itself; the window, its toast and the OIL question are all the door's `then`, so none opens behind a
-         refusal.
-         …AND THE INPUT'S OWN SQUADRON FIRST (step K9 — the plan §5.3; his D2621: "a bell line about such an input brings
-         its squadron into view first"; state/inputsqn.ts INPUT_DOORS 'belloil'): refused, or waiting for the Tracker's
-         question or a save, nothing opens and the bell is pressed again once answered; where his pages may never be its
-         squadron (a moved man's old input), the window opens where he is (D2621).
-         (the whole tap judged after the Tracker's answer, before it saves or drops the chart: the input still there and its
-         OIL question still his — G1-fix5 item 9, Astra's finding 3) */
-      const oilStill = () => { const m = me(); return !!m && !!inpById(oilHit.iid) && oilPendingFor(m).some(h => h.iid === oilHit.iid) }
-      const w = enterForLine(inputSqn(row, pageUnit('own')), c => bellTap(from, c ?? carried), 'bell', carried ? { discard: [...carried] } : {}, tapLoses('inputs'), oilStill)
-      if (w === 'asked' || w === 'refused') return
-      /* (the page change asks "Discard what you typed?" first, the card from the bell, carrying any answer the entry took —
-         his D3446, card 156 part 1; named for his look in the G1-5 report: R1, R13. The bell's list closed first: the Fable check F4) */
-      if (BELLLIST) setBellList(false)
-      openInputOnPage(oilHit.iid, () => { HOOKS.toast('Weekend/PH work — confirm your OIL'); setOilAsk(oilHit.iid) },
-        () => { const m = me(); return !!m && oilPendingFor(m).some(h => h.iid === oilHit.iid) }, { door: 'bell', ...(carried ? { discard: [...carried] } : {}) })
-      return
-    }
-  }
+  if (oilHit && inpById(oilHit.iid)) { oilTap(oilHit.iid, mine, carried, true); return }
   /* the view's own alert, as before */
   if (bellLit()) { clearBell(); HOOKS.toast('Notifications cleared'); notify(); return }
   setBellList(!BELLLIST, from && from.id ? from.id : '')
   notify()
+}
+/* THE BELL'S OIL TAP, BOUND TO THE QUESTION PRESSED (G1-fix8 item 2 — his D2233; Astra's read of fix round 7, finding 3, "the
+   same rule to the bell's OIL continuation"): every run again of the tap — after the entry's "Discard what you typed?" card,
+   the Tracker's question, a save it waited for — is this same input's question, judged first thing. Before, the run again
+   was the whole bell again (`bellTap`), carrying his answer: the question he pressed answered or its input deleted while
+   the card stood, Discard took whatever the bell found next — a request for access that had come in, another input's
+   question — under the same answer, Help's report gone for a thing he never pressed. Gone on a run again: nothing opens,
+   nothing is said, he stays where he was (as the access request: the bell pressed again would open something else) */
+function oilTap(iid: string, who: ReturnType<typeof me>, carried: readonly string[] | undefined, first: boolean): void {
+  const oilStill = () => { const m = me(); return !!m && m === who && !!inpById(iid) && oilPendingFor(m).some(h => h.iid === iid) }
+  const row = inpById(iid)
+  if (!row || (!first && !oilStill())) { notify(); return }
+  /* (…and still his to answer once a question it waited for is answered — openInputOnPage, below). THE BELL'S OIL TAP
+     THROUGH THE PAGE DOOR (step K6 — the plan §4.1 row 9, §4.5; F2b): it sets nothing before the page, so it asks
+     nothing itself; the window, its toast and the OIL question are all the door's `then`, so none opens behind a
+     refusal.
+     …AND THE INPUT'S OWN SQUADRON FIRST (step K9 — the plan §5.3; his D2621: "a bell line about such an input brings
+     its squadron into view first"; state/inputsqn.ts INPUT_DOORS 'belloil'): refused, or waiting for the Tracker's
+     question or a save, nothing opens and the tap runs again once answered; where his pages may never be its
+     squadron (a moved man's old input), the window opens where he is (D2621).
+     (the whole tap judged after the Tracker's answer, before it saves or drops the chart: the input still there and its
+     OIL question still his — G1-fix5 item 9, Astra's finding 3) */
+  const w = enterForLine(inputSqn(row, pageUnit('own')), c => oilTap(iid, who, c ?? carried, false), 'bell', carried ? { discard: [...carried] } : {}, tapLoses('inputs'), oilStill)
+  if (w === 'asked' || w === 'refused') return
+  /* (the page change asks "Discard what you typed?" first, the card from the bell, carrying any answer the entry took —
+     his D3446, card 156 part 1; named for his look in the G1-5 report: R1, R13. The bell's list closed first: the Fable check F4) */
+  if (BELLLIST) setBellList(false)
+  openInputOnPage(iid, () => { HOOKS.toast('Weekend/PH work — confirm your OIL'); setOilAsk(iid) }, oilStill, { door: 'bell', ...(carried ? { discard: [...carried] } : {}) })
 }
 /* a tap on a line: the input's own window — or, where it has since been deleted, the words; either way that line is read */
 /* A LINE OF ANOTHER SQUADRON (batch 1's second half §7 item 5, R9 — state/belltap.ts enterForLine): its squadron (the

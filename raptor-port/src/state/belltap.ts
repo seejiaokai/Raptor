@@ -133,25 +133,33 @@ export const tapLoses = (page: string | null | undefined): DiscardWhich => (page
 export function openBellRequest(open: (then: () => void, o: GuardOpts) => void, toast: (s: string) => void, carried?: readonly string[]): boolean {
   const rq = newestBellRequest()
   if (!rq) return false
-  const again = (c: readonly string[] | undefined = carried) => { openBellRequest(open, toast, c) }
+  requestTap(open, toast, rq, me(), carried, true)
+  return true
+}
+/* THE TAP IS BOUND TO THE REQUEST PRESSED — ITS ID AND SQUADRON (G1-fix8 item 2 — his D2233; Astra's read of fix round 7,
+   finding 3): every run again of the tap — after the entry's "Discard what you typed?" card, the Tracker's question, a save
+   it waited for — is this same request's, judged first thing. Before, the run again picked the newest waiting request
+   afresh: the 149 request he pressed answered while the card stood, Discard took the 142 request under the same answer —
+   Help's report gone for a request he never pressed. Gone on a run again: nothing, as below (no `gone`) */
+function requestTap(open: (then: () => void, o: GuardOpts) => void, toast: (s: string) => void, rq: AccessRequest, who: ReturnType<typeof me>, carried: readonly string[] | undefined, first: boolean): void {
+  const again = (c: readonly string[] | undefined = carried) => { requestTap(open, toast, rq, who, c, false) }
   /* THE REQUEST STILL WAITING, AND HE STILL THE ONE WHO PRESSED — the tap's one "still stands", built once into its opts
      (G1-fix7 — the reads of fix round 6: Opus F2, Astra 2): judged after the Tracker's answer before it saves or drops the
      chart (G1-fix5 item 9, the entry's `valid`), and — riding in `o` to `open` — by the page door after its "Discard what
      you typed?" card or a wait (state/store.ts goneSince). Before, a request another admin answered while that card stood
      still took him off Help, the report gone, to say "0 waiting for access to 142". No `gone`: the bell pressed again
      with nothing left would open its list — he stays where he was, nothing said */
-  const who = me()
-  const waiting = (): boolean => me() === who && bellRequests().some(x => x.id === rq.id)
+  const waiting = (): boolean => me() === who && bellRequests().some(x => x.id === rq.id && x.unit === rq.unit)
+  if (!first && !waiting()) return
   const o: GuardOpts = { ...(carried ? { discard: [...carried] } : {}), still: waiting }
   const w = enterForLine(rq.unit, again, 'bell', o, tapLoses('admin'), waiting)
-  if (w === 'asked' || w === 'refused') return true
-  if (ownPageRefused('admin', 'bell', o, again)) return true
+  if (w === 'asked' || w === 'refused') return
+  if (ownPageRefused('admin', 'bell', o, again)) return
   open(() => {
     const here = pageUnit('own')
     const num = unitById(here)?.num ?? here
     toast(`${waitingCount()} waiting for access to ${num}`)
   }, o)
-  return true
 }
 
 /** THE SQUADRON NUMBERS ON A BELL LINE (step BL1 of the guard rail's plan, §19.5 as the bell section's step-0 read states

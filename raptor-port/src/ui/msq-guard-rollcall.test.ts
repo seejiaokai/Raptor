@@ -832,9 +832,26 @@ describe('R5 (c) — every call of the page door, with its kind (the plan §4.5\
     expect(gate < call, 'before the call').toBe(true)
   })
   it('the bell\'s access request asks the page door before Admin → Users opens and before its toast', () => {
-    const body = fnBody(uncomment(read('state/belltap.ts')), 'openBellRequest')!
+    const body = fnBody(uncomment(read('state/belltap.ts')), 'requestTap')!
     const ask = body.search(/ownPageRefused\('admin', 'bell'/), open = body.search(/\bopen\(/)
     expect(ask > -1 && ask < open).toBe(true)
+  })
+  /* G1-fix8 item 2 (Astra's read of fix round 7, finding 3): a run again of the bell's own taps is the same request's, the
+     same OIL question's — never the bell picking afresh under an answer he gave for another thing */
+  it('G1-fix8 item 2: the bell\'s two own taps run again bound to what was pressed — the request picked once, the OIL question never through bellTap again', () => {
+    const bell = uncomment(read('state/belltap.ts')), top = uncomment(read('ui/topstate.ts'))
+    expect(fnBody(bell, 'openBellRequest')!.split('newestBellRequest(').length - 1, 'picked once, at the press').toBe(1)
+    const tap = fnBody(bell, 'requestTap')!
+    expect(tap).not.toContain('newestBellRequest(')
+    expect(tap).not.toContain('openBellRequest(')
+    expect(tap).toContain('const again = (c: readonly string[] | undefined = carried) => { requestTap(open, toast, rq, who, c, false) }')
+    expect(tap).toContain('const waiting = (): boolean => me() === who && bellRequests().some(x => x.id === rq.id && x.unit === rq.unit)')
+    expect(tap).toContain('if (!first && !waiting()) return')
+    const oil = fnBody(top, 'oilTap')!
+    expect(oil).not.toContain('bellTap(')
+    expect(oil).toContain('c => oilTap(iid, who, c ?? carried, false)')
+    expect(oil).toContain('if (!row || (!first && !oilStill())) { notify(); return }')
+    expect(fnBody(top, 'bellTap')!.split('bellTap(').length - 1, 'bellTap never calls itself').toBe(0)
   })
   it('the scan catches a planted caller, a then dropped, an answer not tested and an ask-first line gone', () => {
     const files = allSrc()
@@ -944,7 +961,7 @@ const DOOR_CALLERS: { file: string; fn: DoorFn; line: string; why: string }[] = 
   { file: 'ui/topstate.ts', fn: 'enterForLine', line: "const where = isAcctNotice(n) ? 'here' : enterForLine(u, again, 'line', o, tapLoses(lineOpens(n, 'entered')), stands)", why: 'openNotice — a bell line (rows 6, 7, 9b, 11, 15)' },
   /* step K9 (§10 step 7, §5.3 — his D2403, D2621): the two doors into an input's window that bring the input's own
      squadron into view first (state/inputsqn.ts INPUT_DOORS 'belloil', 'oilcard') */
-  { file: 'ui/topstate.ts', fn: 'enterForLine', line: "const w = enterForLine(inputSqn(row, pageUnit('own')), c => bellTap(from, c ?? carried), 'bell', carried ? { discard: [...carried] } : {}, tapLoses('inputs'), oilStill)", why: 'bellTap — the bell\'s own OIL tap, the input\'s squadron first (row 9, §5.3)' },
+  { file: 'ui/topstate.ts', fn: 'enterForLine', line: "const w = enterForLine(inputSqn(row, pageUnit('own')), c => oilTap(iid, who, c ?? carried, false), 'bell', carried ? { discard: [...carried] } : {}, tapLoses('inputs'), oilStill)", why: 'oilTap — the bell\'s own OIL tap, the input\'s squadron first (row 9, §5.3); its run again bound to the question pressed (G1-fix8 item 2)' },
   { file: 'ui/OilDayList.tsx', fn: 'enterForLine', line: "const w = enterForLine(inputSqn(r, pageUnit('own')), again, 'card', o, tapLoses('inputs'), () => !!inpById(iid))", why: 'openInput — a card of the OIL list, the input\'s squadron first (row 10, §5.3)' },
 ]
 /* (G1-fix8 item 1) what each press of the pick opens beyond the squadron itself, by its call's line */
@@ -1170,7 +1187,7 @@ const LOGOUT_ROLL: PageRoll[] = [
 type HelperRoll = { file: string; at: string; row: string; now: 'mark' | 'nothing'; why: string }
 const HELPER_ROLL: HelperRoll[] = [
   { file: 'ui/topstate.ts', at: 'openAdminUsers({}, then', row: '5', now: 'nothing', why: 'the bell\'s access request (openBellRequest) asks: his D3446, card 156 part 1 — G1-5; it carries the press\'s answer, so a form already named is never asked about twice (openBellRequest hands it on as `o`)' },
-  { file: 'ui/topstate.ts', at: 'openInputOnPage(oilHit.iid', row: '5', now: 'nothing', why: 'the bell\'s OIL tap asks: his D3446, card 156 part 1 — G1-5; it carries the press\'s answer, so a form already named is never asked about twice' },
+  { file: 'ui/topstate.ts', at: 'openInputOnPage(iid, () => { HOOKS.toast(', row: '5', now: 'nothing', why: 'the bell\'s OIL tap asks: his D3446, card 156 part 1 — G1-5; it carries the press\'s answer, so a form already named is never asked about twice' },
   { file: 'ui/topstate.ts', at: 'openAdminUsers({ person: po.who }', row: '5, 6', now: 'nothing', why: 'a posting line asks: his D3446, card 156 part 1 — G1-5; it carries the press\'s answer, so a form already named is never asked about twice; on Admin already shown, row 6 asks first in openNotice (ringAsks)' },
   { file: 'ui/topstate.ts', at: 'openAdminUsers({ person: who }', row: '5, 6', now: 'nothing', why: 'a squadron\'s Plan line asks: his D3446, card 156 part 1 — G1-5; it carries the press\'s answer, so a form already named is never asked about twice; row 6 the same' },
   { file: 'ui/topstate.ts', at: 'openWarAt(day', row: '5', now: 'nothing', why: 'a Leave War line asks: his D3446, card 156 part 1 — G1-5; it carries the press\'s answer, so a form already named is never asked about twice (round four 02)' },
@@ -1671,7 +1688,7 @@ const STANDS_ROLL: StandsRoll[] = [
   { file: 'state/undo-wire.ts', at: "stepPage(land.primary, answered ? { discard: [...answered] } : {}) !== 'went'", stands: 'must not', why: 'the Undo\'s own page landing: asked in the Undo\'s hook before the step, which re-judges the step itself (rerun); stepPage raises no card' },
   /* the helpers' callers (R11 (a2)) */
   { file: 'ui/topstate.ts', at: 'openAdminUsers({}, then', stands: 'hands', via: '...o', holdsIn: 'state/belltap.ts', holds: 'const o: GuardOpts = { ...(carried ? { discard: [...carried] } : {}), still: waiting }', why: 'the bell\'s access request: openBellRequest builds it into the opts it hands to `open` — the request still waiting, the same person (G1-fix7)' },
-  { file: 'ui/topstate.ts', at: 'openInputOnPage(oilHit.iid', stands: 'hands', via: 'oilPendingFor(m).some(h => h.iid === oilHit.iid)', holds: O_INPUT, why: 'the bell\'s OIL tap: its own test (the question still his) built into the page door\'s `still` by openInputOnPage, with the input still there' },
+  { file: 'ui/topstate.ts', at: 'openInputOnPage(iid, () => { HOOKS.toast(', stands: 'hands', via: 'oilStill', holds: O_INPUT, why: 'the bell\'s OIL tap: its own test (the same person, the question still his — oilStill) built into the page door\'s `still` by openInputOnPage, with the input still there' },
   { file: 'ui/topstate.ts', at: 'openAdminUsers({ person: po.who }', stands: 'hands', via: '...o', holds: O_LINE, why: 'a posting line: the bell line\'s own opts — the man deleted under the card opens nothing, the line read (G1-fix7; D1691)' },
   { file: 'ui/topstate.ts', at: 'openAdminUsers({ person: who }', stands: 'hands', via: '...o', holds: O_LINE, why: 'a squadron\'s Plan line: the bell line\'s own opts — the man archived under the card opens nothing, the line read (G1-fix7; D1691)' },
   { file: 'ui/topstate.ts', at: 'openWarAt(day', stands: 'hands', via: '...o', holds: O_LINE, why: 'a Leave War line: the bell line\'s own opts — a line that left his bell under the card opens nothing (G1-fix7)' },

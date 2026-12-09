@@ -156,3 +156,83 @@ describe('G1-fix8 item 1 — "Edit on 142 →", the man moved to another squadro
   })
 })
 
+/* ================= item 2 — the lit bell's access request ================= */
+describe('G1-fix8 item 2 — the lit bell\'s access request is the one pressed, never another after Discard (Astra 3)', () => {
+  function ask(mail: string, cs: string, ini: string, unit: string, h: number, m: number) {
+    at('2026-07-15', h, m)
+    signInAs(mail)
+    expect(requestAccess({ cs, ini, seat: 'FCP', cat: 'C' }, unit), `the premise: ${cs}'s request made`).toBeNull()
+  }
+  /** two unseen requests — the older for 142, the newest for 149 — Hunter on 142's Help with a report typed, the bell pressed */
+  async function bellOverHelp() {
+    await app('hunter')
+    ask('old142@mail', 'Old142', 'O1', 'u142', 9, 0)
+    ask('new149@mail', 'New149', 'N1', 'u149', 9, 1)
+    signInAs('hunter'); await doing(() => {})
+    expect(bellRequests().map(r => r.unit).sort(), 'the premise: both light his bell').toEqual(['u142', 'u149'])
+    expect(newestBellRequest()?.unit, 'the premise: the newest is 149\'s').toBe('u149')
+    expect(UNIT, 'the premise: 142 in view').toBe('u142')
+    await helpTyped()
+    const said = toasts()
+    await press($('#notifyBell'), 'the lit bell')
+    expect(discardStanding(), 'the premise: the card stands').not.toBeNull()
+    expect(helpKept(), 'the premise: Help as typed').toEqual(HELP)
+    return said
+  }
+  const waitingSaid = (said: string[]) => said.filter(s => /waiting for access/.test(s))
+  it('the 149 request answered while the card stands, 142\'s still waiting: Discard — Help and both fields kept, 142, no "waiting for access" said', async () => {
+    const said = await bellOverHelp()
+    const rq149 = unseenRequests().find(r => r.unit === 'u149')!
+    await doing(() => { expect(declineRequest(rq149.id), 'the premise: the 149 request answered').toBeNull() })
+    expect(bellRequests().map(r => r.unit), 'the premise: only 142\'s waits now').toEqual(['u142'])
+    expect(discardStanding(), 'the premise: the card still stands').not.toBeNull()
+    await press(tid('discard-go'), 'Discard')
+    expect([UNIT, ...helpKept()], 'Help kept: the request pressed is gone, and no other is taken under his answer').toEqual(['u142', ...HELP])
+    expect(waitingSaid(said), 'nothing said').toEqual([])
+    expect(discardStanding(), 'no second card').toBeNull()
+    expect(bellRequests().length, '142\'s request still unseen, the bell still lit').toBe(1)
+  })
+  it('(control) both still waiting: Discard — 149, Admin → Users, "1 waiting for access to 149"', async () => {
+    const said = await bellOverHelp()
+    await press(tid('discard-go'), 'Discard')
+    expect([UNIT, CURPAGE, waitingSaid(said)]).toEqual(['u149', 'admin', ['1 waiting for access to 149']])
+  })
+})
+
+/* ================= item 2 — the bell's OIL tap, which ran the whole bell again ================= */
+describe('G1-fix8 item 2 — the bell\'s OIL tap is the question pressed, never another after Discard', () => {
+  function file(start: string): any {
+    const before = new Set(INPUTS.map((r: any) => r.iid))
+    expect(commitNewInput({ allday: true, half: '', sTime: '', eTime: '', remarks: '', sans: null, docIds: [], person: PID.hunter, type: 'Duty', start, end: start, title: 'Weekend duty' } as any), `filed: ${start}`).toBe(true)
+    return INPUTS.find((r: any) => !before.has(r.iid))
+  }
+  /** Hunter with two 142 weekend duties unanswered, on 149's Help with a report typed, the bell pressed */
+  async function bellOverHelp() {
+    await app('hunter')
+    file('2026-07-18'); file('2026-07-19')
+    await doing(() => {})
+    const pending = oilPendingFor(PID.hunter).map(h => String(h.iid))
+    expect(pending.length, 'the premise: two OIL questions wait').toBe(2)
+    await topPick('u149')
+    await helpTyped()
+    await press($('#notifyBell'), 'the bell')
+    expect(discardStanding(), 'the premise: the card stands (the tap brings 142 into view and leaves Help)').not.toBeNull()
+    expect([UNIT, ...helpKept()], 'the premise: 149, Help as typed').toEqual(['u149', ...HELP])
+    return pending
+  }
+  it('the question pressed gone while the card stands (its input deleted), another still waiting: Discard — 149, Help and both fields kept, no window, no OIL question', async () => {
+    const pending = await bellOverHelp()
+    await doing(() => { INPUTS.splice(INPUTS.findIndex((r: any) => String(r.iid) === pending[0]), 1) })
+    expect(oilPendingFor(PID.hunter).map(h => String(h.iid)), 'the premise: only the other waits now').toEqual([pending[1]])
+    expect(discardStanding(), 'the premise: the card still stands').not.toBeNull()
+    await press(tid('discard-go'), 'Discard')
+    expect([UNIT, ...helpKept()], 'Help kept: the question pressed is gone, and no other is taken under his answer').toEqual(['u149', ...HELP])
+    expect([INPEDIT, OILASK], 'no window, no OIL question').toEqual([null, null])
+  })
+  it('(control) both still waiting: Discard — 142, Inputs, the window of the question pressed', async () => {
+    const pending = await bellOverHelp()
+    await press(tid('discard-go'), 'Discard')
+    expect([UNIT, CURPAGE, String(INPEDIT?.iid)]).toEqual(['u142', 'inputs', pending[0]])
+  })
+})
+
