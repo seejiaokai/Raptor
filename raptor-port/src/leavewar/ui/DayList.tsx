@@ -187,8 +187,17 @@ export function DayListSheet({
     setEditing(id); setEWhy(rec.note ?? ''); setEWho(rec.givenBy ?? ''); setEDays(String(rec.days)); setEHalf(rec.half ?? null)
     setEOpened([rec.note ?? '', rec.givenBy ?? '', String(rec.days), rec.half ?? null])
   }
-  const editPress = (btn: HTMLElement, id: string, rec: OilShown) => {
-    askEditorThen(btn, editing === id ? () => setEditing(null) : () => openEditor(id, rec))
+  /* THE AWARD READ AGAIN WHEN ITS EDITOR OPENS (G1-fix5 item 1 — the fifth reads' Opus F1): the editor used to open on the
+     record of the PRESS, which after "Discard what you typed?" may be any time later — another admin's change made while the
+     card stood was then shown as the old values, and his Save wrote the old days back over it (a wrong OIL figure, nothing
+     said). The deferred step reads the award as it stands when it runs; gone — it opens nothing. (The OIL tracker's own
+     award switch presses the award's box again after Discard, so it reads the award afresh already; Admin's rows re-read
+     through `latest` / `canOpen`; Move hands on ids only.) */
+  const editPress = (btn: HTMLElement, id: string) => {
+    askEditorThen(btn, editing === id ? () => setEditing(null) : () => {
+      const now = oilOnDay(personId, date).find(r => r.id === id && r.award)
+      if (now) openEditor(id, now)
+    })
   }
   const deciding = canDecide(role)
   /* a bid of this day may be deleted where the day is open for this person — or, on a day since closed, his own
@@ -350,7 +359,7 @@ export function DayListSheet({
            this the ruling quietly stopped being true on exactly the days
            N16 creates. One door: `editAward` writes all three fields as a
            single step, so one undo takes the whole change back. */
-        actions.push(<button key="ed" className="dchip" data-testid={`dl-oil-edit-${c.id}`} onClick={e => editPress(e.currentTarget, c.id, rec)}>Edit…</button>)
+        actions.push(<button key="ed" className="dchip" data-testid={`dl-oil-edit-${c.id}`} onClick={e => editPress(e.currentTarget, c.id)}>Edit…</button>)
         actions.push(<DeleteChip key="cl" testid={`dl-clear-${c.id}`} onClick={() => act(() => clearRecordById(personId, date, c.id))} />)
       }
       const from = !rec || rec.award ? ''

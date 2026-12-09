@@ -22,7 +22,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { DiscardCard } from './DiscardCard'
 import { discardStanding, askDiscard } from './discard'
-import { setRole, getState, liveGrades, setDayAward, placeApproved, awardsOnDay, grantTo } from '../leavewar/state/store'
+import { setRole, getState, liveGrades, setDayAward, placeApproved, awardsOnDay, grantTo, editAward } from '../leavewar/state/store'
 import { Matrix } from '../leavewar/ui/Matrix'
 import { elevenCounters } from '../leavewar/testkit'
 import { ManningSheet } from '../leavewar/ui/ManningSheet'
@@ -670,6 +670,27 @@ describe('G1-fix4 item 5 — the day list: another award\'s "Edit…" over the f
     await typed(a, false)
     await click(tid(`dl-oil-edit-${b}`), 'Edit… on the second')
     expect([card(), why(a), why(b)]).toEqual([null, null, 'Standby'])
+  })
+  /* G1-FIX5 ITEM 1 — THE AWARD READ AGAIN WHEN ITS EDITOR OPENS (the fifth reads' Opus F1, proof opus5-daylist-stale): the
+     second award's editor opened on the values it held at the PRESS, so another admin's change made while the card stood
+     was undone by his Save — a wrong OIL figure written silently */
+  it('G1-fix5 item 1 — the second award changed while the card stands: Discard opens it as it now stands; Save keeps the other admin\'s days', async () => {
+    const { a, b } = await twoAwards()
+    await typed(a)
+    await click(tid(`dl-oil-edit-${b}`), 'Edit… on the second')
+    expect(card(), 'the premise: the card stands').not.toBeNull()
+    /* another admin's change to the second award while the card stands */
+    expect(editAward(b, { note: 'Standby (changed meanwhile)', days: 2 }), 'the premise: the award changed').toBeNull()
+    await act(async () => { raptorNotify() })
+    await settle()
+    expect(card(), 'the premise: the card still stands').not.toBeNull()
+    expect(tid(`oil-detail-why-${b}`)?.textContent, 'the premise: the list shows the change').toBe('Standby (changed meanwhile)')
+    await click(tid('discard-go'), 'Discard')
+    expect([why(b), (tid(`oil-edit-days-${b}`) as HTMLInputElement | null)?.value], 'the editor on the award as it stands').toEqual(['Standby (changed meanwhile)', '2'])
+    await type(`oil-edit-given-${b}`, 'Ops desk')
+    await click(tid(`oil-edit-save-${b}`), 'Save')
+    const now = awardsOnDay(getState().people[0]!.id, SAT).find(r => r.id === b)
+    expect([now?.amount, now?.givenBy], 'the other admin\'s 2 days kept, only the giver typed changed').toEqual([2, 'Ops desk'])
   })
 })
 
