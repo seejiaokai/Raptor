@@ -74,6 +74,7 @@ function makeRepo(live = LIVE0) {
   w('OUTSTANDING.md', live); w('OUTSTANDING-ARCHIVE.md', ARCH0); w('DECISIONS.md', DEC0); w(AREA, AREA0); w(FULL, FULL0); w('DECISIONS-ARCHIVE.md', DARCH0)
   w('HANDOFF.md', HANDOFF0)
   w('raptor-port/src/app.ts', 'export const a = 1\n')
+  w('raptor-port/docs/file-map.md', '# The file map\n\n| file | what it does |\n|---|---|\n| `app.ts` | the app |\n')   // every code file is on it (chat 334)
   w('docs/home.md', 'Where the facts of CHARLIE now live.\n')
   g('add', '-A'); g('commit', '-q', '-m', 'base')
   const base = g('rev-parse', 'HEAD').trim()
@@ -1298,6 +1299,23 @@ scenario('a .gitignore left in a merge conflict', true, c => {
   c.git('switch', '-q', 'older'); spawnSync('git', ['merge', '--no-edit', 'main'], { cwd: c.dir })
 }, { mustSay: 'merge conflict' })
 scenario('a new picture forced in while making a merge', true, c => { olderBranch(c); c.git('merge', '-q', '--no-commit', '--no-ff', 'older'); c.write('raptor-port/docs/img/handpass/2026-12-07-x/m.png', 'new'); c.git('add', '-f', '--', 'raptor-port/docs/img/handpass/2026-12-07-x/m.png'); c.git('commit', '-q', '--no-edit') }, { mustSay: SAID })
+
+/* EVERY APP FILE ON THE FILE MAP (chat 334, 10 Dec 26 — 27 files under raptor-port/src were found named nowhere in
+   docs/file-map.md). A code file that is not a test is named there by its file name, or covered by a backticked
+   pattern with a folder and a * in its last part only. */
+const MAPF = 'raptor-port/docs/file-map.md'
+const mapRowFor = name => c => c.edit(MAPF, t => t + '| `' + name + '` | what it does |\n')
+scenario('file map: a new code file named nowhere in it', true, c => c.write('raptor-port/src/ui/newthing.ts', 'export const n = 1\n'), { mustSay: 'raptor-port/src/ui/newthing.ts' })
+scenario('file map: …a committed .tsx, .css and .d.ts, each named', true, c => { for (const f of ['ui/Panel.tsx', 'ui/panel.css', 'types.d.ts']) c.write('raptor-port/src/' + f, '\n'); c.commit('three files') }, { mustSay: '3 code file(s)', base: 'HEAD' })
+scenario('file map: a new code file with its row', false, c => { c.write('raptor-port/src/ui/newthing.ts', 'export const n = 1\n'); mapRowFor('newthing.ts')(c) })
+scenario('file map: a test file needs no row', false, c => { c.write('raptor-port/src/ui/newthing.test.ts', "it('x', () => {})\n"); c.write('raptor-port/src/ui/Panel.spec.tsx', '\n') })
+scenario('file map: a pattern with a folder covers its files', false, c => { c.write('raptor-port/src/ui/scheduler/30-new.css', '\n'); mapRowFor('scheduler/*.css')(c) })
+scenario('file map: …but not a file in another folder', true, c => { c.write('raptor-port/src/ui/other/30-new.css', '\n'); mapRowFor('scheduler/*.css')(c) }, { mustSay: 'raptor-port/src/ui/other/30-new.css' })
+scenario('file map: a pattern with no folder covers nothing', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); mapRowFor('*.ts')(c) }, { mustSay: 'raptor-port/src/ui/newthing.ts' })
+scenario('file map: a name inside a longer name does not count', true, c => { c.write('raptor-port/src/command/fake.ts', '\n'); mapRowFor('_fake.ts')(c) }, { mustSay: 'raptor-port/src/command/fake.ts' })
+scenario('file map: …nor a name that runs on into a longer one', true, c => { c.write('raptor-port/src/ui/lift.ts', '\n'); mapRowFor('lift.tsx')(c) }, { mustSay: 'raptor-port/src/ui/lift.ts' })
+scenario('file map: a deleted file needs no row', false, c => { c.git('rm', '-q', 'raptor-port/src/app.ts'); c.edit(MAPF, t => t.replace('| `app.ts` | the app |\n', '')) })
+scenario('file map: the map itself gone', true, c => c.git('rm', '-q', MAPF), { mustSay: 'raptor-port/docs/file-map.md is gone' })
 
 /* THE STOP HOOK (A8) — needs bash; skipped, and said so, where there is none. */
 const HOOK = join(HERE, '..', '..', '.claude', 'hooks', 'backlog-guard.sh')

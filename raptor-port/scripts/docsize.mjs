@@ -1121,12 +1121,43 @@ function skillLogNumbers() {
   }
   return fails
 }
+/* EVERY APP FILE ON THE FILE MAP (chat 334, 10 Dec 26). The rule was always "a new, renamed or deleted file → the file
+   map, in the same change" (doc-structure.md), kept by hand; on 10 Dec 26 27 files under raptor-port/src were found named
+   nowhere in docs/file-map.md, some there since September. So: a code file under raptor-port/src that is not a test is
+   named in the map — by its file name, as a whole name (`fake.ts` is not named by `_fake.ts`, `lift.ts` not by
+   `lift.tsx`), or by a backticked pattern that has a folder and a `*` in its last part only (`scheduler/*.css`). By name,
+   not by path: the map's tables write each path from their own folder, so a name two files share counts for both. A
+   pattern with no folder (`*.ts`) would cover everything, so it covers nothing. Untracked files count — this runs at the
+   end of every turn, before anything is committed. */
+const FILE_MAP = 'raptor-port/docs/file-map.md'
+const MAP_CODE = /\.(ts|tsx|js|jsx|mjs|cjs|css)$/
+const MAP_TEST = /\.(test|spec)\.[a-z]+$/
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+function fileMapGaps(listed) {
+  const code = listed.filter(f => f.startsWith('raptor-port/src/') && MAP_CODE.test(f) && !MAP_TEST.test(f))
+  if (!code.length) return []
+  const map = readNow(FILE_MAP)
+  if (!map) return [`${FILE_MAP} is gone — it is the map of every source file (doc-structure.md); restore it from the base (git show <base>:${FILE_MAP})`]
+  const patterns = [...map.matchAll(/`([^`\s]+)`/g)].map(m => m[1])
+    .filter(p => p.includes('*') && p.includes('/') && !p.slice(0, p.lastIndexOf('/')).includes('*'))
+    .map(p => new RegExp('(^|/)' + p.split('*').map(reEsc).join('[^/]*') + '$'))
+  const named = f => {
+    const name = f.slice(f.lastIndexOf('/') + 1)
+    return new RegExp(`(^|[^\\w.-])${reEsc(name)}(?![\\w-])`).test(map) || patterns.some(p => p.test(f))
+  }
+  const gaps = code.filter(f => !named(f))
+  if (!gaps.length) return []
+  const shown = gaps.slice(0, 30).join(', ')
+  return [`${gaps.length} code file(s) under raptor-port/src that ${FILE_MAP} names nowhere: ${shown}${gaps.length > 30 ? ` … and ${gaps.length - 30} more` : ''} — add a row for each to its folder's table there, saying what it does (doc-structure.md: a new, renamed or deleted file → the file map, in the same change)`]
+}
+
 function structure() {
   /* the register of rules held by tests (his D3306, D3307): a test title it names, gone or skipped, holds nothing */
   const fails = [...guidePairing(), ...designCheckerCopies(), ...skillLogNumbers(),
     ...checkRegister({ registerPath: join(ROOT, 'docs/held-by-tests.md'), root: ROOT })], warns = []
   const tree = treeNow()
   const listed = [...new Set([...tree.tracked, ...tree.others])].filter(tree.onDisk)
+  fails.push(...fileMapGaps(listed))
   const atBase = new Set(BASE ? (tryGit('ls-tree', '-r', '--name-only', BASE) || '').split('\n').filter(Boolean) : [])
   const isNew = f => BASE && !atBase.has(f)
   const md = listed.filter(f => f.endsWith('.md'))
