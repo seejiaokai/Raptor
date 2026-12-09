@@ -110,7 +110,8 @@ the later merge keeps both (D78).
 - **The walk in the player** (scenarios: `raptor-port/docs/superpowers/briefs/2026-12-09-hosting-trial-walk-combined.md`; log: `D:\raptor-work\327\walks\2026-12-09-hosting-trial\log.md`):
   - The tools cannot read inside Microsoft's frame, nor click it while the pane is hidden.
   - Passed: an edit kept across reloads; Saber back after every reload; the three settings forms; all three exports and print open Windows windows (his confirmation).
-  - For him: W2 (documents), W13, W14, Ranger, a third account (his call), private windows, his iPhone, the sign-in fixes in the player.
+  - His look, 9 Dec ~11:55: Saber and Ranger, each in his own browser, are two separate worlds — what one does, the other does not see (as the trial means, each browser its own data). Asked, not yet answered: whether Ranger's own input stayed after a reload.
+  - For him: W2 (documents), W13, W14, Ranger's remaining checks, a third account (his call), private windows, his iPhone, the sign-in fixes in the player.
 - **Running when written:** nothing.
   - Delete once he has looked (D3373): the builders' worktrees `C:\Users\User\projects\Raptor\.claude\worktrees\agent-a38aba201d201a677` (locked) and `agent-aa9fc2adc256f7a68`, and `D:\raptor-work\329\copy-*`.
   - The walk folders in `D:\raptor-work\329\walks\` stay 2 weeks past merge live (D3391).
