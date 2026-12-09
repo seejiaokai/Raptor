@@ -444,7 +444,7 @@ page-door call with a `then` must hand `still` or a named "always, because …" 
 | 15 | W-A C-A09 / E08 | Escape on "+ New squadron" does nothing | YES | **Fixed** fix 2 item 15 → PASS R7 step 15 |
 | 16 | W-C2 C-E15 | "Calendar…" asked again keeps the forms but stays on the old month | by the builder | **Fixed** fix 2 item 16 → R7 step 16 walker FAIL, host judged PASS (the walker misread the month asked for) |
 | 17 | Fable F2 (reads2) | A new drag replaces "Selected days" with two boxes typed, nothing asked | as built, pinned | **His question** — READING D642 (§11); RECORD R3 |
-| 18 | W-C1 C-A02 (P), W-C2 C-E12 (D) | A door reached BY KEYS while a modal pop-up is open: the card stands behind the pop-up's backdrop | walker evidence; keys-only, not a phone route | Owed: not yet filed in `OUTSTANDING.md` — the card under a modal pop-up when a door is reached by keys (an iPad with a keyboard would meet it); lesson (§15) |
+| 18 | W-C1 C-A02 (P), W-C2 C-E12 (D) | A door reached BY KEYS while a modal pop-up is open: the card stands behind the pop-up's backdrop | walker evidence; keys-only, not a phone route | **Filed [G1-CARD-UNDER-POPUP-KEYS]** (chat 332) — the card under a modal pop-up when a door is reached by keys (an iPad with a keyboard would meet it); lesson 56 (§15) |
 | 19 | W-A C-C06 | Two forms in two Admin sections: one card (right), but Keep editing leaves Squadrons shown, the caret in "New squadron" | — | **Not a fault** — nothing lost; for him as a reading (§11) |
 | 20 | Security S1 (reads3) | His Plan of 149 taken while the card stands: Discard → the Tracker still asks "Save them before switching to 149?"; "Discard them" drops chart edits | YES (`host-sec-pick-trk-rights`) | **Fixed** fix 3 item 1; R9 step 1 real NOT WALKED (two tabs) — the test carries it (§8) |
 | 21 | Security S2 (reads3) | A clash line answered Discard after he lost admin flashes Approvals | YES (`host-sec-clash-demoted`) | **Fixed** fix 3 item 2; R9 step 2 NOT WALKED (no clash line; two tabs) — the test carries it |
@@ -525,7 +525,7 @@ built Opus's way, "Keep editing creates nothing" — the fix 3 report and R9 (no
 | The award editor's Cancel with the bar at two boxes asks about the bar | host's judgement (consistent with "Cancel never asks about its own form") | for him | R1 RECORD |
 | The builders' readings: fix 2's twelve, fix 3's eight (each report's "builder's readings"); fix 4's six, fix 5's seven, fix 6's five, fix 7's seven (the rows above) | builders' | to put to him | — |
 | Earlier marks owed from fix round 1 (D1626, D3413, D3442, D3364 — state.md ~04:40) | builder's | Owed: at the close the full rows of D1626, D3442 and D3364 carry no READING mark, and D3413's carries only the Keep-editing caret reading (above) — to mark READING, OPEN, or put to him | — |
-| New words on the card (RECORD — D2441, a fresh Fable reads them): "New squadron", "149's place", "Place: Home base", "Inputs calendar settings", "SANS calendar settings", "Holiday sheet", "Every Monday", "Edit poke-ball", "Flex settings", "Event presets", "New event", "Selected days", "Required P" / "Req P", "New leave war", "Event 1", "New counter", "Counter: Crew sets", "Crew sets: what this row counts", "Ranger, Tue 20 Jan", "Ranger, 19–21 Jan" | — | Owed: a fresh Fable's word read (D2441) not yet run | the walkers' RECORD rows |
+| New words on the card (RECORD — D2441, a fresh Fable reads them): "New squadron", "149's place", "Place: Home base", "Inputs calendar settings", "SANS calendar settings", "Holiday sheet", "Every Monday", "Edit poke-ball", "Flex settings", "Event presets", "New event", "Selected days", "Required P" / "Req P", "New leave war", "Event 1", "New counter", "Counter: Crew sets", "Crew sets: what this row counts", "Ranger, Tue 20 Jan", "Ranger, 19–21 Jan" | — | **Read by a fresh Fable (D2441, chat 332 — `D:/raptor-work/332/card-words-fable.md`):** nineteen of twenty stand as drafted, each the form's own heading; one adjusted — on a phone the Required figures panel's card says "Required P" / "Required P and W" in full, not the phone head's "Req P" (it reads as a code, and the card often hangs from the ☰ menu with the panel out of sight) — built red first (`leavewar/ui/reqpanel.test.tsx`, `D:/raptor-work/332/gword/red.txt`). To tell him: "SANS calendar settings" (the window's exact title) differs from the "SANS settings" in his ruled example (D3364) | the walkers' RECORD rows |
 
 ## 12. What was NOT walked, and why
 
@@ -640,7 +640,9 @@ result is its scenarios' result above. New lessons from this check (faults the w
 | When a press waits, ask what it was for — the thing, not the kind of thing — and judge that same thing again; a run again that looks afresh can find a different target | the access request and the bell's OIL tap, run again after Discard, took another than the one pressed (finding 56) — fix 8 report, "Lesson for the walks" | Lesson 62 |
 
 Written: all eight are in the order's §7.11 as lessons 55–62, by a fresh Fable (chat 332, 9 Dec 26; no branch held a lesson
-past 54), and wait for one fresh reader. The eighth, from fix round 8, is a lesson of its own: lesson 61's check was already
+past 54). One fresh reader (a fresh Opus, chat 332 — `D:/raptor-work/332/lessons-read.md`) found seven sound and lesson 56's
+"filed" untrue (finding 18 was still owed to the backlog — now filed, [G1-CARD-UNDER-POPUP-KEYS]); the writer applied its
+rewordings to 55–57 and 59–62. The eighth, from fix round 8, is a lesson of its own: lesson 61's check was already
 built into that press, and the fault still came through. Every closing report names these; he may strike any (D1297).
 
 ## 16. §12's boxes

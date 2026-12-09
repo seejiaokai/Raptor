@@ -264,6 +264,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [MSQ-PICK-GUARD] — his guard rail (D2403, since D2825): a pick, the view switch, a bell line or an Undo moving the squadron go through, what is open closing, only "Not saved" refusing; KR built and checked on its own branch (KR-7 waits on Q1), then G1 (D3349, D3364, D3413 — round two answered 7 Dec 26, all as recommended) by the KR plan §16.3, then the join into pull request 826, before "merge live".
 - [G1-FIX8] — G1's fix rounds 8 and 9 BUILT and read clean (chat 332, 9 Dec 26: Fable; Astra, a fresh Opus, the security reader); the short walk of fixes 6–9 done; left: his readings with pictures, the filed notes (its "Left").
 - [G1-OIL-CARD-DRAWING] — the OIL list's input card drops another page's form without asking (G1's roll-call row 24, undrawn): drawn for his approval first (D1625), then built.
+- [G1-CARD-UNDER-POPUP-KEYS] — a door reached by the KEYS while a pop-up is open: "Discard what you typed?" stands behind the pop-up's backdrop (G1 finding 18; an iPad with a keyboard would meet it).
 - [MSQ-NIGHT-153-OPEN] — what the night of 24 Nov 26's last reads and walks left on pull request 826: two medium faults that let a Plan holder or master admin change a 142 input under a bar saying 149 (the OIL list, the bell's OIL line), the Tracker's press handling (medium and three low), five questions for him, three low faults; fix before "merge live".
 - [ROLE-BOX-CUT-IPHONE] — on an iPhone, Admin → Users' Role box cuts "Admin — schedules and manages" off mid-word (found 22 Nov 26); fixed with batch 1's second half
 - [ACCOUNT-STATUS-TOLD] — a person told on his own bell when his account status changes (D2251); drawn first
@@ -439,6 +440,17 @@ owed for fixes 6–8 (the sheet's §7f), and O1 put to him with a picture.
 **Sources:** `raptor-port/docs/superpowers/briefs/2026-12-09-msq-guard-g1h-read-astra.md` (its 2–4),
 `…-g1h-read-opus.md` (L1, L2, O1, O2), `…-g1h-read-security.md` (leftovers), `…-g1-fix7-report.md` ("Not changed, noted"); the
 evidence sheet `raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md` §10, findings 56–58.
+
+### [G1-CARD-UNDER-POPUP-KEYS] "Discard what you typed?" stands behind a pop-up when a door is reached by the keys (filed 9 Dec 26, chat 332 — G1's finding 18, found by chat 325's walkers) — OPEN
+
+**What:** with a modal pop-up open (the Input window, a Calendar sheet), a door reached by the KEYS (a page tab by Tab and
+Enter, a shortcut) raises the card, but it stands behind the pop-up's backdrop, so it cannot be seen or answered until the
+pop-up is closed. Walkers W-C1 (C-A02, phone size) and W-C2 (C-E12, desktop) met it; a finger cannot reach those doors with the
+pop-up open (it covers the top bar), so only a keyboard reaches it — an iPad or a desktop with a keyboard. Not a phone route;
+nothing is lost (the card waits), but the person sees nothing happen. **To do:** the card drawn above any open pop-up, or the
+door's keys ignored while a modal pop-up stands — a design question for him with a picture first (D1625), then built red first.
+**Sources:** the G1 sheet `raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md` §10 finding 18, §7a (W-C1, W-C2);
+the order's §7.11 lesson 56.
 
 ### [G1-OIL-CARD-DRAWING] The OIL list's input card drops another page's form without asking — a drawing for his approval first (filed 9 Dec 26, chat 325 — Astra's read of G1's fix round 7, finding 1) — OPEN, a drawing first
 
