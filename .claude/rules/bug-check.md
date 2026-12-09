@@ -48,10 +48,11 @@ Then, before you execute anything:
 - §4 of the order decides it, not habit. Its short form: scenario design first — ask them what is missing, not whether
   the code is wrong; Sol 6.1's second read of the code only on money, published records, permissions or persistence,
   and only on his call; and never another static review when what is missing is someone running the app — that one is
-  called review pile-on (D353, D590, D601, D790, D903, D1734, D1738, D1739, D1761, D1770).
+  called review pile-on (D353, D590, D601, D790, D3471, D903, D1734, D1738, D1739, D1761, D1770).
 - **Who builds and who reads is stated once,** in `.claude/rules/decisions/how-we-work.md` §Models and readers (D2460).
 - One line of it, for this check: where Fable reads code, it is a fresh, blind helper beside Astra's and the fresh Opus
-  read, never in their place (D903, D1770, D2258, D2440).
+  read, never in their place — save as the stand-in that page names, once Astra's allowance is used up on an ordinary,
+  low-risk change (D903, D1770, D3471, D2258, D2440).
 
 ## What is not a finding (D56) — read this before you spend anything
 
