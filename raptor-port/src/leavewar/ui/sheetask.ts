@@ -71,15 +71,20 @@ export type WarSwitchAsk = DoorAsk & {
   pass?: GuardOpts
   /** the press changes the page too: the forms that page change loses are named on the same card */
   alsoPage?: boolean
+  /** said when his Discard finds the press no longer stands (`still` false after his answer, nothing closed) — a refusal
+   *  that must say why (G1-fix5 item 4 — the fifth reads' Opus F4: a Create refused in silence reads as broken); none —
+   *  silent, as the pick's own rights check is (a lost right, the clash line) */
+  refused?: () => void
 }
 const stands = (still?: () => boolean): boolean => !still || still()
 export function askWarSwitch(o: WarSwitchAsk, go: (pass: GuardOpts) => void): void {
-  const { differs, at = null, pass = {}, alsoPage = false, still } = o
+  const { differs, at = null, pass = {}, alsoPage = false, still, refused } = o
   if (!stands(still)) return
   const a = differs ? askDiscardAt(pass, alsoPage ? ['lwsheet', ...pageLostIds()] : ['lwsheet'], at ?? undefined) : null
   if (!a) { go(pass); return }
   void a.go.then(ok => {
-    if (!ok || !stands(still)) return
+    if (!ok) return
+    if (!stands(still)) { refused?.(); return }
     if (a.named.includes('lwsheet')) closeAsADoor(() => closeNamedForm('lwsheet'))
     go({ ...pass, discard: [...(pass.discard ?? []), ...a.named] })
   })

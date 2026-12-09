@@ -75,7 +75,10 @@ export function WarSheet({ onClose, initial = null, raised = false }: {
     if (createWarProblem(name, start, end)) { create(); return }
     const asked = askOtherSheets({ own: btn.closest('.bidsheet'), at: btn, still: () => !createWarProblem(name, start, end) })
     if (!asked) { create(); return }
-    void asked.then(go => { if (go) create() })
+    /* A CREATE REFUSED AFTER THE CARD SAYS WHY (G1-fix5 item 4 — the fifth reads' Opus F4): a period made meanwhile over these
+       dates was refused in silence after his Discard; `create()` writes nothing on a refusal and says its sentence, so it is
+       called then too (and after Keep editing, where the dates are now taken: the sentence is true, nothing is made) */
+    void asked.then(go => { if (go || createWarProblem(name, start, end)) create() })
   }
   const create = () => {
     const result = createWar(name, start, end)

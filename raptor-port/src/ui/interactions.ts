@@ -1935,7 +1935,11 @@ export function routeClick(e: MouseEvent) {
     }
     const problem = createOilPeriodProblem(yr)
     if (problem) { refused(problem); return }
-    askWarSwitch({ differs: true, at: mkp, alsoPage: true, still: () => canEditSched() && !createOilPeriodProblem(yr) }, pass => {
+    /* (a period made meanwhile, found after his Discard: its note said then too, nothing closed — G1-fix5 item 4, the fifth
+       reads' Opus F4; a right gone alone stays silent, as the pick's — every period is every user's to view, so the note
+       tells nobody anything his rights hide) */
+    const refusedNow = () => { const p = createOilPeriodProblem(yr); if (p) refused(p) }
+    askWarSwitch({ differs: true, at: mkp, alsoPage: true, refused: refusedNow, still: () => canEditSched() && !createOilPeriodProblem(yr) }, pass => {
       if (!canEditSched()) return
       const made = createOilPeriodFor(yr)
       if (made === 'created') {
