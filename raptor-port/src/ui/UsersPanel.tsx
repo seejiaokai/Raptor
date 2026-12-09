@@ -1079,7 +1079,14 @@ function ForeignEditor(p: {
    WHO SEES IT: whoever may act as an admin of his home squadron that day — its own admins, a Plan holder of it, a master
    admin (adminOfUnit, read afresh on every draw) — while the man is still that squadron's own; never Kestrel (149's own
    admin) on Ranger's (142's member) row. Shown on a row with no sign-in too, beside Cancel (decision 5). */
-const mayEditOn = (pid: string, home: string): boolean => adminOfUnit(home) && homeOn(pid, todayIso()) === home
+/* (THE MAN HIMSELF STILL THERE — G1-fix9 item 1, Astra's read of fix round 8, finding 1: a current person record, not
+   deleted, not a special one — a deleted man keeps his home history, so his home alone still answered true, and Discard
+   dropped the typed form for 142's page, where he has no row. An archived man is not turned away here: his row is still
+   one to open) */
+const mayEditOn = (pid: string, home: string): boolean => {
+  const man = P(pid)
+  return !!man && !man.deleted && !man.special && adminOfUnit(home) && homeOn(pid, todayIso()) === home
+}
 const editOnHome = (pid: string, on: OpenedOn): string | null =>
   on.home && on.home !== on.unit && mayEditOn(pid, on.home) ? on.home : null
 /* THE PRESS, in this order:
@@ -1089,7 +1096,8 @@ const editOnHome = (pid: string, on: OpenedOn): string | null =>
       man no longer its own, and nothing is picked — the page drawn again, so the link goes; nothing said, no new words
       being written for it (decision 13; D1625);
    3. the pick's own door (state/pick.ts pickSquadron — K4), with no `from`: what it refuses changes nothing, its
-      "Blocked:" note where the door puts it (decision 6); it may wait for a save or ask the Tracker's question first;
+      "Blocked:" note where the door puts it (decision 6); after a wait (a card, a save, the Tracker's question) the pick
+      judges the target again itself and stops before anything closes (the `still` below — G1-fix8 item 1);
    4. once it has landed — the squadron picked in view — the destination judged once more (decision 13: a right lowered
       while the door waited opens no whole row); then the app's one landing road, Admin → Users at his row, opened whole
       and ringed, the Filter's ticks and the search let go (`open` — decisions 6 and 12). A pick refused, or a Stay to

@@ -40,7 +40,7 @@ import { INPEDIT, OILASK, setDaysWin } from './pops'
 import { commitNewInput } from './inputedit'
 import { discardStanding } from './discard'
 import { openAdminUsers } from './adminopen'
-import { $, tid, app, press, settle, doing, guardTeardown, topPick, openAddForm, typeIn, goAdmin, goTracker, chartEdit, C } from '../test-support/msq-guard-testkit'
+import { $, tid, app, press, settle, doing, guardTeardown, topPick, openAddForm, typeIn, goAdmin, goTracker, chartEdit, C, saver, answeringSaver } from '../test-support/msq-guard-testkit'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 withThird()
@@ -304,5 +304,96 @@ describe('G1-fix8 item 4 — the bell\'s bug-report tap reaches the page door as
     await press($('#notifyBell'), 'the lit bell')
     expect(CURPAGE, 'the premise: Help opened').toBe('help')
     expect(seen, 'one press at the page door: the bell\'s, with its still').toEqual([['bell', true]])
+  })
+})
+
+/* ================= G1'S NINTH FIX ROUND (chat 332, 9 Dec 26 — the coordinator's prompt D:/raptor-work/332/g1-fix9-builder-prompt.md
+   over the three blind reads of fix round 8; his D2233) =================
+   item 1 — "Edit on 142 →", the man DELETED while the card stands (Astra's read of fix round 8, finding 1): a deleted man
+   keeps his home history, so the press's `still` (an admin of his home, the man still its own) answered true — Discard
+   dropped "Add a person" and went to 142, where he has no row; "Discard them" dropped the chart edits the same way. The
+   host's proof, taken in, with the save-wait case Astra asks for. Seen failing first on bacebeaf4. */
+describe('G1-fix9 item 1 — "Edit on 142 →", the man deleted while the card stands (Astra 1)', () => {
+  const link = () => $('#page-admin #accEdEditOn')
+  async function on149() {
+    await app('hunter')
+    await topPick('u149')
+    await doing(() => { openAdminUsers({}) })
+    expect([UNIT, CURPAGE], 'the premise: 149\'s Admin → Users').toEqual(['u149', 'admin'])
+  }
+  async function openRanger() {
+    const head = $('#page-admin [data-testid="acc-folds"] [data-fold="u142"]')
+    expect(head, 'the premise: "▸ 142" drawn').not.toBeNull()
+    if (head!.getAttribute('aria-expanded') !== 'true') await press(head, '"▸ 142"')
+    await press($(`#page-admin [data-testid="acc-folds"] .acc-list[data-unit="u142"] .acc-row[data-person="${PID.ranger}"] .acc-tap`), 'his row')
+    expect(link(), 'the premise: "Edit on 142 →"').not.toBeNull()
+  }
+  /** a deletion coming in from another admin: the man marked deleted and archived, his home history as it was */
+  const deleteRanger = async () => {
+    await doing(() => {
+      Object.assign((PEOPLE as any)[PID.ranger], { deleted: true, deletedFrom: todayIso(), archived: true, archivedBy: 'del' })
+    })
+    expect((PEOPLE as any)[PID.ranger].deleted, 'the premise: Ranger deleted').toBe(true)
+    expect(homeOn(PID.ranger, todayIso()), 'the premise: his home history unchanged').toBe('u142')
+  }
+  const rangerOpenWhole = () => !!$(`#page-admin .acc-row[data-person="${PID.ranger}"]`)?.classList.contains('od-row-on')
+
+  it('"Add a person" typed, the link pressed, Ranger deleted while the card stands: Discard — still 149, the form as typed, nothing picked', async () => {
+    await on149()
+    await addPersonTwo()
+    await openRanger()
+    await deskPress(link(), '"Edit on 142 →"')
+    expect(cardSub(), 'the premise: the card, naming "Add a person"').toBe('Add a person')
+    await deleteRanger()
+    expect(!!discardStanding(), 'the premise: the card still standing').toBe(true)
+    await press(tid('discard-go'), 'Discard')
+    expect([UNIT, CURPAGE], 'still 149\'s Admin: 142\'s page has no row of his to open').toEqual(['u149', 'admin'])
+    expect(addForm(), '"Add a person" as typed').toEqual(TWO)
+    expect(bandit(), 'nothing added').toBe(false)
+    expect(rangerOpenWhole(), 'no row of his opened').toBe(false)
+    expect(discardStanding(), 'no second card').toBeNull()
+  })
+  it('unsaved chart edits, Ranger deleted while the Tracker\'s question stands: "Discard them" — a Stay: the chart edits kept, still 149', async () => {
+    await app('hunter')
+    await topPick('u149')
+    await goTracker()
+    await chartEdit()
+    await doing(() => { openAdminUsers({}) })
+    await openRanger()
+    await deskPress(link(), '"Edit on 142 →"')
+    await vi.waitFor(() => expect(C.dlg?.msg, 'the premise: the Tracker\'s question').toContain('Save them before switching to 142?'), { timeout: 5000, interval: 10 })
+    await deleteRanger()
+    await press($('#dlgAlt'), 'Discard them')
+    await settle()
+    expect([UNIT, C.sylDirty], 'a Stay: 149, the chart edits kept').toEqual(['u149', true])
+  })
+  it('the pick waiting for a save, Ranger deleted meanwhile, the save landed: nothing is picked, no row of his opened', async () => {
+    await on149()
+    await openRanger()
+    const s = answeringSaver()
+    try {
+      s.change()
+      await press(link(), '"Edit on 142 →"')
+      expect(UNIT, 'the premise: the pick waits for the save').toBe('u149')
+      await deleteRanger()
+      await s.answer(true)
+      await act(async () => { await new Promise(r => setTimeout(r, 30)) })
+      await settle()
+      expect({ unit: UNIT, open: rangerOpenWhole() }).toEqual({ unit: 'u149', open: false })
+    } finally { saver.status = 'idle' }
+  })
+  it('(control) the save landed, Ranger still 142\'s: 142, his whole row open', async () => {
+    await on149()
+    await openRanger()
+    const s = answeringSaver()
+    try {
+      s.change()
+      await press(link(), '"Edit on 142 →"')
+      expect(UNIT, 'the premise: the pick waits for the save').toBe('u149')
+      await s.answer(true)
+      await act(async () => { await new Promise(r => setTimeout(r, 30)) })
+      await settle()
+      expect({ unit: UNIT, open: rangerOpenWhole() }).toEqual({ unit: 'u142', open: true })
+    } finally { saver.status = 'idle' }
   })
 })
