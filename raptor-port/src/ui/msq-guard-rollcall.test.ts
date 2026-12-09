@@ -1591,3 +1591,105 @@ describe('G1-fix4 item 3 — every caller of the door helpers passes a `still`, 
     expect(stillProblems({ ...files, 'leavewar/ui/x.tsx': 'askEditorThen(btn, () => go(), () => true)\nvoid askSheet(p, b, c).then(go => { if (go) x() })' }, STILL_ROLL).filter(p => /not in the roll-call/.test(p))).toHaveLength(2)
   })
 })
+
+/* G1-FIX7 ITEM 3 — EVERY PAGE-DOOR CALLER SAYS WHETHER ITS PRESS STILL STANDS (chat 325, 9 Dec 26; his D2233; the reads of fix
+   round 6: the fresh Fable's tidiness note 2, the security read's note 3). The page door judges a press again after its
+   "Discard what you typed?" card, a save it waited for or a landing after a wait ONLY by the `still` the press handed it
+   (state/store.ts goneSince). Handing it was opt-in, so each round found the next caller that had not. So every call of the
+   page door (R11 (a)'s lines) and of its helpers (R11 (a2)'s calls) has a row here:
+   - 'hands'    — it hands the page door a `still`: `via` is the text on the call that carries it (`...o` — the bell's own opts,
+                  built once; `pass` / `opts` — a helper handing on its caller's; `still:` inline), `holds` the exact text, in
+                  `holdsIn` (the same file unless named), where that `still` is built or handed on;
+   - 'must not' — nothing the press opens can go while a card stands, or no card can stand: with the reason.
+   A call that names a bell door ('line', 'bell', 'card' — state/guard.ts STILL_DOORS) must be 'hands', whatever its row
+   says. The second hold is the test set-ups' checker, loud in every test at the page door itself (testing/entry-checker.ts
+   `press`; ui/msq-guard-tap-stands.test.tsx). */
+type StandsRoll = { file: string; at: string; stands: 'hands' | 'must not'; via?: string; holds?: string; holdsIn?: string; why: string }
+const O_LINE = 'const o: GuardOpts = { line: n.id, ...(carried ? { discard: [...carried] } : {}), still: stands, gone: () => again() }'
+const O_INPUT = 'opts = { ...opts, still: goes }'
+const NO_FORM_LW = 'pressed on the Leave War, where no counted page form can be open: no card can stand at its page change'
+const STANDS_ROLL: StandsRoll[] = [
+  /* the page door's own callers (R11 (a)) */
+  { file: 'ui/Shell.tsx', at: 'const nav = (p: string) => { setPage(p)', stands: 'must not', why: 'a page tab opens the page itself, nothing on it: a page no longer offered after the card is the page door\'s own road (pageOffered, read afresh at the run again)' },
+  { file: 'ui/Drawer.tsx', at: 'const go = () => { const r = setPage(p)', stands: 'must not', why: 'a ☰ menu page link, as a page tab: the page itself, read afresh at the run again' },
+  { file: 'ui/Login.tsx', at: 'setPage(back)', stands: 'must not', why: 'a sign-in reopening its page: a fresh session holds no form, so no card can stand' },
+  { file: 'ui/logout.ts', at: "setPage('tracker', discard", stands: 'must not', why: 'the Tracker brought forward at Logout carries Logout\'s answer: the page door asks nothing more, and the Tracker page is the target itself' },
+  { file: 'probe-bridge.ts', at: 'w.setPage = (p: string) => { setPage(p)', stands: 'must not', why: 'a test aid, not a press' },
+  { file: 'ui/topstate.ts', at: "setPage('help', { still: () => bugAlert() }, () =>", stands: 'hands', via: 'still: () => bugAlert()', holds: "setPage('help', { still: () => bugAlert() }", why: 'the bell\'s bug-report tap: a report still new to him — seen meanwhile on his other device, or his right to read them gone, Discard changes nothing and says no "new bug report" (G1-fix7)' },
+  { file: 'ui/interactions.ts', at: "setPage('leavewar', pass); notify()", stands: 'must not', why: 'Edit Schedule\'s "create the period": judged by its own ask before it (askWarSwitch\'s `still` — canEditSched, no createOilPeriodProblem — on the door helpers\' roll), whose answer names every form, so the page door raises no card' },
+  { file: 'leavewar/sync.ts', at: "if (CURPAGE !== 'inputs') setPage('inputs')", stands: 'must not', why: NO_FORM_LW },
+  { file: 'ui/WelcomeBack.tsx', at: "setPage('quals', {}, () =>", stands: 'must not', why: 'the welcome card\'s "Check my quals": Quals is the target itself, and what its `then` marks (his card seen, his row outlined) is about himself, read as it runs' },
+  { file: 'ui/topstate.ts', at: "setPage('inputs', opts, waited =>", stands: 'hands', via: 'opts', holds: O_INPUT, why: 'openInputOnPage builds it for every caller: the same person, the caller\'s own test, the input still there (`goes`)' },
+  { file: 'leavewar/sync.ts', at: "setPage('inputs', {}, () =>", stands: 'must not', why: 'openInputWindow, ' + NO_FORM_LW },
+  { file: 'ui/topstate.ts', at: "ownSquadronFirst({ door: 'line', ...o }, () =>", stands: 'hands', via: '...o', holds: O_LINE, why: 'a holiday\'s line: the bell line\'s own opts, built once (the line still in his bell)' },
+  { file: 'ui/topstate.ts', at: "setPage('inputs', { door: 'line', ...o }, () =>", stands: 'hands', via: '...o', holds: O_LINE, why: 'his SANS reminder: the bell line\'s own opts — a reminder that left his bell under the card opens nothing (G1-fix7)' },
+  { file: 'ui/adminopen.ts', at: "setPage('admin', pass, () =>", stands: 'hands', via: 'pass', holds: "setPage('admin', pass, () =>", why: 'openAdminUsers hands on its caller\'s opts whole — each caller has its row below' },
+  { file: 'leavewar/sync.ts', at: "setPage('leavewar', pass, () => { go()", stands: 'hands', via: 'pass', holds: 'still: pass.still, refused: pass.gone }, enter)', why: 'openWarAt hands on its caller\'s opts whole, and judges the same `still` at its own question first — its caller has its row below' },
+  { file: 'leavewar/sync.ts', at: "setPage('leavewar', pass, () => { askNewWar", stands: 'hands', via: 'pass', holds: "setPage('leavewar', pass, () => { askNewWar", why: 'openNewPeriod hands on its caller\'s opts whole — each caller has its row below' },
+  { file: 'state/undo-wire.ts', at: "stepPage(land.primary, answered ? { discard: [...answered] } : {}) !== 'went'", stands: 'must not', why: 'the Undo\'s own page landing: asked in the Undo\'s hook before the step, which re-judges the step itself (rerun); stepPage raises no card' },
+  /* the helpers' callers (R11 (a2)) */
+  { file: 'ui/topstate.ts', at: 'openAdminUsers({}, then', stands: 'hands', via: '...o', holdsIn: 'state/belltap.ts', holds: 'const o: GuardOpts = { ...(carried ? { discard: [...carried] } : {}), still: waiting }', why: 'the bell\'s access request: openBellRequest builds it into the opts it hands to `open` — the request still waiting, the same person (G1-fix7)' },
+  { file: 'ui/topstate.ts', at: 'openInputOnPage(oilHit.iid', stands: 'hands', via: 'oilPendingFor(m).some(h => h.iid === oilHit.iid)', holds: O_INPUT, why: 'the bell\'s OIL tap: its own test (the question still his) built into the page door\'s `still` by openInputOnPage, with the input still there' },
+  { file: 'ui/topstate.ts', at: 'openAdminUsers({ person: po.who }', stands: 'hands', via: '...o', holds: O_LINE, why: 'a posting line: the bell line\'s own opts — the man deleted under the card opens nothing, the line read (G1-fix7; D1691)' },
+  { file: 'ui/topstate.ts', at: 'openAdminUsers({ person: who }', stands: 'hands', via: '...o', holds: O_LINE, why: 'a squadron\'s Plan line: the bell line\'s own opts — the man archived under the card opens nothing, the line read (G1-fix7; D1691)' },
+  { file: 'ui/topstate.ts', at: 'openWarAt(day', stands: 'hands', via: '...o', holds: O_LINE, why: 'a Leave War line: the bell line\'s own opts — a line that left his bell under the card opens nothing (G1-fix7)' },
+  { file: 'ui/topstate.ts', at: 'openInputOnPage(n.iid', stands: 'hands', via: '...o', holds: O_LINE, why: 'an input\'s line: the bell line\'s own opts, and openInputOnPage\'s own `goes` over them (G1-fix6 item 3)' },
+  { file: 'ui/OilDayList.tsx', at: 'openInputOnPage(iid', stands: 'hands', via: 'openInputOnPage(', holdsIn: 'ui/topstate.ts', holds: O_INPUT, why: 'the OIL list\'s card: openInputOnPage builds it — the same person, the input still there' },
+  { file: 'ui/QualsPage.tsx', at: 'openAdminUsers({ newPerson: true }', stands: 'must not', why: 'Quals\' "+ Add person": a blank form on Admin → Users, nothing of it that can go; nothing of two boxes can be open on Quals, so no card stands' },
+  { file: 'ui/UsersPanel.tsx', at: 'openAdminUsers({ person: p.pid, open: true })', stands: 'must not', why: '"Edit on 142 →" lands on Admin already shown: the page asked for is the page shown, so the page door asks nothing and no card can stand' },
+  { file: 'ui/HolidaysPanel.tsx', at: 'openNewPeriod(g.from', stands: 'must not', why: 'not a bell press: it opens the Leave War\'s own New-period window, which reads the dates afresh and whose Create refuses a period made meanwhile (createWarProblem). A run of dates covered while the card stands still costs him the page\'s form — named in the G1-fix7 report, not built' },
+  { file: 'ui/HolidaysPanel.tsx', at: 'openNewPeriod(gap.from', stands: 'must not', why: 'as the button above: the New-period window reads the dates afresh; the gap covered under the card is named in the G1-fix7 report, not built' },
+  { file: 'leavewar/ui/Chrome.tsx', at: "c.wayOut === 'inputs' && c.iid && openInputWindow(", stands: 'must not', why: NO_FORM_LW },
+  { file: 'leavewar/ui/Chrome.tsx', at: "c.wayOut === 'war' && c.iid && openInputWindow(", stands: 'must not', why: NO_FORM_LW },
+  { file: 'leavewar/ui/ClosedNoteSheet.tsx', at: 'openInputsPage()', stands: 'must not', why: NO_FORM_LW },
+]
+const BELL_DOOR = /door:\s*'(line|bell|card)'/
+function standsProblems(files: Record<string, string>, roll: readonly StandsRoll[] = STANDS_ROLL): string[] {
+  const found = [...pageDoorLines(files), ...Object.entries(files).flatMap(([file, raw]) => helperCalls(raw).map(line => ({ file, line })))]
+  const out = rollProblems(found, roll)
+  for (const c of found) {
+    const r = roll.find(x => x.file === c.file && c.line.includes(x.at))
+    if (BELL_DOOR.test(c.line) && r && r.stands !== 'hands') out.push(`${c.file}: "${c.line}" names a bell door — its press hands its \`still\``)
+    if (!r || r.stands !== 'hands') continue
+    if (!r.via || !c.line.includes(r.via)) out.push(`${c.file}: "${r.at}" hands no \`still\` — "${r.via ?? ''}" is not on the call`)
+    const home = files[r.holdsIn ?? r.file]
+    if (!r.holds || !home || !uncomment(home).includes(r.holds)) out.push(`${c.file}: "${r.at}" — where its \`still\` is built or handed on ("${r.holds ?? ''}") is not in ${r.holdsIn ?? r.file}`)
+  }
+  for (const r of roll) if (r.why.length < 16) out.push(`${r.file} "${r.at}": no reason`)
+  return out
+}
+describe('G1-fix7 item 3 — every page-door caller hands its `still`, or says why it must not', () => {
+  it('every call of the page door and of its helpers has its row, found once; each "hands" carries it on the call and its building stands', () => {
+    expect(standsProblems(allSrc())).toEqual([])
+    expect(STANDS_ROLL.length, 'R11 (a)\'s rows and (a2)\'s, one each').toBe(PAGE_ROLL.length + HELPER_ROLL.length)
+  })
+  it('the page door tells the test set-ups\' checker of every press, first thing — setPage and ownSquadronFirst', () => {
+    const src = uncomment(read('state/store.ts'))
+    for (const fn of ['setPage', 'ownSquadronFirst']) expect(firstStatement(fnBody(src, fn)!), fn).toBe('checkPress(o.door, o)')
+  })
+  it('the one body: the tap\'s `still` is tapStands, built once into openNotice\'s opts and handed to the entry as its whole-tap check', () => {
+    const src = uncomment(read('ui/topstate.ts'))
+    expect(src).toContain('const tapStands = (n: Notice): boolean => stillHis(n) && !lineOpensNothing(n)')
+    const body = fnBody(src, 'openNotice')!
+    expect(body).toContain('const stands = (): boolean => tapStands(n)')
+    expect(body).toContain(O_LINE)
+    expect(body).toContain("enterForLine(u, again, 'line', o, tapLoses(lineOpens(n, 'entered')), stands)")
+    /* no branch spells a `still` or a `gone` of its own: the two in the body are the one opts' */
+    expect(body.split('still:').length - 1, 'one still').toBe(1)
+    expect(body.split('gone:').length - 1, 'one gone').toBe(1)
+  })
+  it('(the scan\'s own check, true on any code) a planted caller is reported; a bell press that lost its opts, and an opts that lost its `still`, are caught', () => {
+    const files = allSrc()
+    expect(standsProblems({ ...files, 'ui/x.tsx': "import { openAdminUsers } from './adminopen'\nopenAdminUsers({ person: pid }, then, { door: 'line' })" }).some(p => /not in the roll-call/.test(p))).toBe(true)
+    const top = files['ui/topstate.ts']!
+    const noOpts = top.split("openAdminUsers({ person: who }, () => { markNoticeRead(n.id); setBellList(false) }, { door: 'line', ...o })").join("openAdminUsers({ person: who }, () => { markNoticeRead(n.id); setBellList(false) }, { door: 'line', line: n.id })")
+    expect(noOpts, 'the plant took').not.toBe(top)
+    expect(standsProblems({ ...files, 'ui/topstate.ts': noOpts }).some(p => /openAdminUsers\(\{ person: who \}" hands no `still`/.test(p))).toBe(true)
+    const noStill = top.split(', still: stands, gone: () => again() }').join(' }')
+    expect(noStill, 'the plant took').not.toBe(top)
+    expect(standsProblems({ ...files, 'ui/topstate.ts': noStill }).filter(p => /where its `still` is built/.test(p)).length).toBeGreaterThan(4)
+    /* a row that says "must not" for a call naming a bell door is refused, whatever its reason */
+    const lied = STANDS_ROLL.map(r => (r.at === 'openWarAt(day' ? { ...r, stands: 'must not' as const } : r))
+    expect(standsProblems(files, lied).some(p => /names a bell door/.test(p))).toBe(true)
+  })
+})
