@@ -225,11 +225,13 @@ export function Topbar() {
         aria-label="View — which leave period"
         value={period.id}
         /* (another war asks first over two typed boxes of "Selected days" or the Required panel — G1-fix2 item 7,
-           sheetask.ts askWarSwitch, the coordinator's reading; Keep editing leaves this list on the war on screen) */
+           sheetask.ts askWarSwitch, the coordinator's reading; Keep editing leaves this list on the war on screen; the
+           period picked still one of the squadron's after his Discard, before the panel closes — an Undo of its Create can
+           take it away while the card stands: G1-fix5 item 5, the fifth reads' Opus F5) */
         onChange={e => {
           const to = e.target.value
           if (to === NEW_PERIOD) setMaking(true)
-          else askWarSwitch({ differs: to !== period.id, at: e.currentTarget }, () => selectWar(to))
+          else askWarSwitch({ differs: to !== period.id, at: e.currentTarget, still: () => getState().wars.some(w => w.period.id === to) }, () => selectWar(to))
         }}
       >
         {role === 'admin' && <option value={NEW_PERIOD} data-testid="war-new">+ New period</option>}

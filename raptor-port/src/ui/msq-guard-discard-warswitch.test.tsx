@@ -28,7 +28,7 @@ import { roleOf } from '../state/perms'
 import { PEOPLE } from '../engine/people'
 import { homeOn, todayIso } from '../state/units'
 import { warSheetCounts } from '../state/guard'
-import { getState as lwState, createWar } from '../leavewar/state/store'
+import { getState as lwState, createWar, loadWars, rawState } from '../leavewar/state/store'
 import { isUnread } from '../state/noticeseen'
 import type { Notice } from '../state/notices'
 import { discardStanding } from './discard'
@@ -796,5 +796,56 @@ describe('G1-fix2 item 7 — OPEN QUESTION, pinned as today: a new drag across o
     expect(remarks()?.value ?? '', 'today: the remarks gone').toBe('')
     expect(tid('sel-portion-am')?.classList.contains('on'), 'today: AM no longer picked').toBe(false)
     expect(war()).toBe('y2026')
+  })
+})
+
+/* G1-FIX5 ITEM 5 — THE PERIOD PICKER AND APPROVALS' "+N PENDING IN …": THE WAR PICKED STILL THERE (the fifth reads' Opus F5):
+   no period is ever deleted, but an Undo of a Create (the admin who made it, while his card stood) takes it away; Discard
+   then closed "Selected days" for a switch that did nothing (selectWar ignores an id it does not know). Now each passes a
+   `still` — the war picked is still one of the squadron's — judged after his answer before anything closes: gone — the
+   panel kept as typed, the war on screen unchanged */
+describe('G1-fix5 item 5 — the war picked taken away while the card stands (an Undo of its Create): Discard closes nothing', () => {
+  afterEach(() => { fake.elsewhere = null; setApprMode('off') })
+  /* a period made, then taken away while the card stands — another admin's Undo of his own Create landing (no period is
+     deleted any other way). Landed as data, as another person's change arrives (the store's live swap, loadWars), never
+     this browser's own step back: his own Undo would be a door of its own, and its restore drops the grid's gestures */
+  async function madeThenGone(): Promise<string> {
+    expect(createWar('2028', '2028-01-01', '2028-12-31'), 'the premise: a 2028 period').toBe('created')
+    await act(async () => { notify() })
+    await settle()
+    return lwState().wars.find(w => w.period.start === '2028-01-01')!.period.id
+  }
+  async function undoneMeanwhile(id: string) {
+    expect(card(), 'the premise: the card stands').not.toBeNull()
+    await act(async () => { expect(loadWars(JSON.parse(JSON.stringify(rawState().wars.filter(w => w.period.id !== id))), rawState().currentId), 'the premise: landed').toBe(true); notify() })
+    await settle()
+    expect(lwState().wars.some(w => w.period.id === id), 'the premise: the period gone').toBe(false)
+    expect(card(), 'the premise: the card still stands').not.toBeNull()
+    expect(remarks()?.value, 'the premise: the panel still as typed').toBe('Family trip')
+  }
+  const keptOnScreen = () => {
+    expect(card(), 'the card answered').toBeNull()
+    expect([war(), !!panel(), remarks()?.value], 'the war on screen unchanged, the panel as typed').toEqual(['y2026', true, 'Family trip'])
+  }
+  it('the Period picker: the 2028 period picked, undone while the card stands, Discard — the panel kept, still JAN – DEC 26', async () => {
+    await typedPanel()
+    const id = await madeThenGone()
+    await pickPeriod(id)
+    await undoneMeanwhile(id)
+    await press(tid('discard-go'), 'Discard')
+    await settle()
+    keptOnScreen()
+  })
+  it('Approvals\' "+N pending in 2028": undone while the card stands, Discard — the panel kept, still JAN – DEC 26', async () => {
+    await typedPanel()
+    const id = await madeThenGone()
+    fake.elsewhere = [{ warId: id, name: '2028', n: 1 }]
+    await press(tid('lw-tab-approvals'), 'Approvals')
+    await settle()
+    await press(tid('appr-elsewhere'), '+1 pending in 2028')
+    await undoneMeanwhile(id)
+    await press(tid('discard-go'), 'Discard')
+    await settle()
+    keptOnScreen()
   })
 })
