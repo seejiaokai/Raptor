@@ -28,14 +28,14 @@ import { roleOf } from '../state/perms'
 import { PEOPLE } from '../engine/people'
 import { homeOn, todayIso } from '../state/units'
 import { warSheetCounts } from '../state/guard'
-import { getState as lwState } from '../leavewar/state/store'
+import { getState as lwState, createWar } from '../leavewar/state/store'
 import { isUnread } from '../state/noticeseen'
 import type { Notice } from '../state/notices'
 import { discardStanding } from './discard'
 import { $, tid, app, press, settle, guardTeardown, goLeaveWar, openAddForm, typeIn, doing } from '../test-support/msq-guard-testkit'
 import { CURPAGE, setPage, setInpView, setInpMode } from '../state/view'
 import { inputsLookahead } from './InputsPage'
-import { line, tapLine } from '../test-support/msq-guard-drops-kit'
+import { line, tapLine, toastCount, toastsSince } from '../test-support/msq-guard-drops-kit'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 /* the clash list the bar reads, handed in where a test says so (leavewar/clashperiod.test.tsx's way: a real clash in another
@@ -424,10 +424,10 @@ describe('G1-fix3 item 4 — the roll-call: every war switch asks first, or says
   const SRC = join(__dirname, '..')
   type Cell = { file: string; n: number; cell: 'has it' | 'must not'; because: string; holds?: RegExp }
   const ROLL: Cell[] = [
-    { file: 'leavewar/ui/Chrome.tsx', n: 3, cell: 'has it', because: 'the Period picker and a clash line (goClash → goClashWar) — askWarSwitch before each (G1-fix2 item 7)', holds: /askWarSwitch\(to !== period\.id[\s\S]*askWarSwitch\(!!c\.war && c\.war !== period\.id, at, \(\) => goClashWar\(c\)\)/ },
-    { file: 'leavewar/sync.ts', n: 2, cell: 'has it', because: 'openWarAt\'s go — askWarSwitch in openWarAt (item 7, one card with the page\'s forms: G1-fix3 item 3); showPeriodOf — its one caller, the schedule\'s "Create the period", asks first (G1-fix3 item 4)', holds: /askWarSwitch\(!!to && to\.period\.id !== rawState\(\)\.currentId, null, enter, pass, !there\)/ },
-    { file: 'leavewar/ui/ApprovalsPage.tsx', n: 1, cell: 'has it', because: '"+N pending in …" — askWarSwitch at the button (G1-fix3 item 4)', holds: /askWarSwitch\(e\.warId !== getState\(\)\.period\.id, ev\.currentTarget, \(\) => selectWar\(e\.warId\)\)/ },
-    { file: 'leavewar/ui/WarSheet.tsx', n: 1, cell: 'has it', because: 'Create — askOtherSheets before anything is made (G1-fix3 item 4)', holds: /askOtherSheets\(btn\.closest\('\.bidsheet'\), btn\)/ },
+    { file: 'leavewar/ui/Chrome.tsx', n: 3, cell: 'has it', because: 'the Period picker and a clash line (goClash → goClashWar) — askWarSwitch before each (G1-fix2 item 7)', holds: /askWarSwitch\(\{[^\n]*\}, \(\) => selectWar\(to\)\)[\s\S]*askWarSwitch\(\{[^\n]*\}, \(\) => goClashWar\(c\)\)/ },
+    { file: 'leavewar/sync.ts', n: 2, cell: 'has it', because: 'openWarAt\'s go — askWarSwitch in openWarAt (item 7, one card with the page\'s forms: G1-fix3 item 3); showPeriodOf — its one caller, the schedule\'s "Create the period", asks first (G1-fix3 item 4)', holds: /askWarSwitch\(\{[^\n]*\}, enter\)/ },
+    { file: 'leavewar/ui/ApprovalsPage.tsx', n: 1, cell: 'has it', because: '"+N pending in …" — askWarSwitch at the button (G1-fix3 item 4)', holds: /askWarSwitch\(\{[^\n]*\}, \(\) => selectWar\(e\.warId\)\)/ },
+    { file: 'leavewar/ui/WarSheet.tsx', n: 1, cell: 'has it', because: 'Create — askOtherSheets before anything is made (G1-fix3 item 4)', holds: /askOtherSheets\(\{ own: btn\.closest\('\.bidsheet'\)/ },
     { file: 'state/undo-wire.ts', n: 1, cell: 'must not', because: 'an Undo or Redo of a war\'s step: the Undo\'s own ask has already asked about the panel (G1-4 — ui/guard.ts stepAtRisk, the panel\'s goesAt \'restore\')' },
   ]
   const calls = (body: string) => body.split('\n').filter(l => /\bselectWar\(/.test(l) && !/export function selectWar\(/.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l)).length
@@ -449,7 +449,7 @@ describe('G1-fix3 item 4 — the roll-call: every war switch asks first, or says
   it('showPeriodOf (a war switch by itself) has one caller, the schedule\'s "Create the period", inside its ask', () => {
     const users = walk(SRC).filter(p => /\bshowPeriodOf\(/.test(readFileSync(p, 'utf8'))).map(p => p.slice(SRC.length + 1).split('\\').join('/')).sort()
     expect(users).toEqual(['leavewar/sync.ts', 'ui/interactions.ts'])
-    expect(readFileSync(join(SRC, 'ui/interactions.ts'), 'utf8')).toMatch(/askWarSwitch\(true, mkp, pass => \{[\s\S]{0,400}showPeriodOf\(/)
+    expect(readFileSync(join(SRC, 'ui/interactions.ts'), 'utf8')).toMatch(/askWarSwitch\(\{[^\n]*\}, pass => \{[\s\S]{0,400}showPeriodOf\(/)
   })
 })
 
@@ -500,6 +500,139 @@ describe('G1-fix3 item 2 — a clash line answered Discard after he lost admin p
     await press(go, 'the clash line')
     await press(tid('discard-go'), 'Discard')
     expect([card(), war(), apprMode()]).toEqual([null, 'y2027', 'page'])
+  })
+})
+
+/* G1-FIX4 ITEM 1 — A PRESS THAT WILL NOT GO THROUGH CLOSES NOTHING (the fourth reads' security S2 and its aside A, Fable F1,
+   Opus F1; his D3349 "Discard closes the form … and the press goes through"). Three rounds of reads found doors whose rights
+   or validity check ran only after the card's Discard had already closed "Selected days", so the typing went for a step that
+   then never happened. Now the door helpers (leavewar/ui/sheetask.ts askWarSwitch, askOtherSheets) take the caller's `still`
+   — is the press still one that would go through — judged before anything is asked and again right after his answer, before
+   anything closes; false: nothing closed, nothing done, no note. And a Create that would be refused (the dates over a period
+   already there) is refused at once, its own sentence or note said, nothing asked (leavewar/state/store.ts
+   createWarProblem — the same tests createWar makes, writing nothing). Proofs taken in: D:/raptor-work/325/reads4/
+   security-scratch/sec-rights-after-discard.test.tsx (its four), fable-scratch/fable4-create-refused.test.tsx,
+   opus-scratch/proof-create-overlap.test.tsx and proof-offer-overlap.test.tsx. */
+describe('G1-fix4 item 1 — a press that will not go through closes nothing', () => {
+  afterEach(() => { setApprMode('off'); document.querySelectorAll('[data-test-offer]').forEach(n => n.remove()) })
+  const wars = () => lwState().wars.map(w => w.period.id).join(',')
+  function asSaber<T>(body: () => T): T {
+    const s0 = SESSION, m0 = ME
+    const s = sessionFor(signIn(SIGN.saber[0], SIGN.saber[1]))
+    setSession(s); setMe(s.pid)
+    try { return body() } finally { setSession(s0); setMe(m0) }
+  }
+  /* another admin's change while the card stands: the same man, the same squadron, so the card is not stale */
+  async function demoteHunter() {
+    expect(asSaber(() => updateAccount(ACCT.hunter, { role: 'main' })), 'Saber makes Hunter a member').toBeNull()
+    await act(async () => { notify() })
+    await settle()
+    expect(roleOf(), 'the premise: Hunter is now a member').toBe('member')
+    expect(card(), 'the premise: the card still stands').not.toBeNull()
+  }
+  function offer(yr = '2028'): HTMLButtonElement {
+    const b = document.createElement('button')
+    b.dataset.mkperiod = yr
+    b.setAttribute('data-test-offer', '')
+    b.addEventListener('click', e => routeClick(e))
+    document.body.appendChild(b)
+    return b
+  }
+  async function newWarSheet(from: string, to: string) {
+    await act(async () => { askNewWar({ from, to }) })
+    await settle()
+    expect(tid('war-sheet'), 'the premise: the new-period window').not.toBeNull()
+    expect(panel(), 'the premise: "Selected days" still open under it').not.toBeNull()
+  }
+  const kept = () => {
+    expect(card(), 'the card answered').toBeNull()
+    expect(panel(), 'the panel kept: the press never went through').not.toBeNull()
+    expect(remarks()?.value, 'the panel as typed').toBe('Family trip')
+  }
+
+  it('the clash line: made a member while the card stands, Discard — nothing moved, the panel kept as typed', async () => {
+    fake.list = [{ person: PID.osprey, date: '2027-01-11', inputCode: 'FO', bidCode: 'LL', kind: 'leave', wayOut: 'bid', war: 'y2027' }]
+    await typedPanel()
+    await press(tid('clash-go-0') ?? tid('clash-row-0'), 'the clash line')
+    expect(card(), 'the premise: the card stands').not.toBeNull()
+    await demoteHunter()
+    await press(tid('discard-go'), 'Discard')
+    await settle()
+    expect([war(), apprMode()], 'nothing moved').toEqual(['y2026', 'off'])
+    kept()
+  })
+  it('the schedule\'s "Create the period": made a member while the card stands, Discard — nothing made, still the schedule, the panel kept', async () => {
+    await typedPanel()
+    await doing(() => { setPage('editsched') })
+    const before = wars()
+    await press(offer(), 'Create the 2028 period')
+    expect(card(), 'the premise: the card stands').not.toBeNull()
+    await demoteHunter()
+    await press(tid('discard-go'), 'Discard')
+    await settle()
+    /* (a member is not offered Edit Schedule: the app's own standing check moves him to the View-only schedule — not the
+       press, which takes him nowhere) */
+    expect([wars(), CURPAGE !== 'leavewar'], 'nothing made, not taken to the Leave War').toEqual([before, true])
+    kept()
+  })
+  it('the new-period window\'s Create: made a member while the card stands, Discard — nothing made, the panel kept', async () => {
+    await typedPanel()
+    await newWarSheet('2028-01-01', '2028-12-31')
+    const before = wars()
+    await press(tid('war-create'), 'Create')
+    expect(card(), 'the premise: the card stands').not.toBeNull()
+    await demoteHunter()
+    await press(tid('discard-go'), 'Discard')
+    await settle()
+    expect([wars(), war()], 'nothing made, the war on screen unchanged').toEqual([before, 'y2026'])
+    kept()
+  })
+  it('the new-period window\'s Create over a period already there (1 Mar – 30 Apr 27): nothing asked — the sentence at once, nothing made, the panel kept', async () => {
+    await typedPanel()
+    await newWarSheet('2027-03-01', '2027-04-30')
+    const before = wars()
+    await press(tid('war-create'), 'Create')
+    expect(card(), 'nothing asked for a Create that will be refused').toBeNull()
+    expect(tid('war-problem')?.textContent ?? '', 'the refusal said at once, naming the period it hits').toMatch(/already covered by JAN - DEC 27/)
+    expect([wars(), war(), !!tid('war-sheet')]).toEqual([before, 'y2026', true])
+    kept()
+  })
+  it('the same over a period reaching into the next (1 Jun 27 – 31 May 28): nothing asked, nothing made, the panel kept', async () => {
+    await typedPanel()
+    await newWarSheet('2027-06-01', '2028-05-31')
+    const before = wars()
+    await press(tid('war-create'), 'Create')
+    expect(card()).toBeNull()
+    expect(tid('war-problem')?.textContent ?? '').toMatch(/already covered/)
+    expect(wars()).toBe(before)
+    kept()
+  })
+  it('the schedule\'s "Create the 2028 period" where a period covers part of 2028: nothing asked — its note at once, nothing made, still the schedule, the panel kept', async () => {
+    await typedPanel()
+    expect(createWar('MAR 28', '2028-03-01', '2028-03-31'), 'the premise: a one-month period in 2028').toBe('created')
+    await settle()
+    await doing(() => { setPage('editsched') })
+    expect(remarks()?.value, 'the premise: the panel kept across the page change').toBe('Family trip')
+    const before = wars(), t0 = toastCount()
+    await press(offer(), 'Create the 2028 period')
+    expect(card(), 'nothing asked for a period that will not be made').toBeNull()
+    expect(toastsSince(t0), 'its own note, at once').toEqual(['A leave war already covers part of 2028. Open the Leave War and extend it instead.'])
+    expect([wars(), CURPAGE]).toEqual([before, 'editsched'])
+    kept()
+  })
+  it('a period made over the same dates while the card stands (another admin\'s Create landing): Discard — nothing made twice, the panel kept', async () => {
+    await typedPanel()
+    await newWarSheet('2028-01-01', '2028-12-31')
+    await press(tid('war-create'), 'Create')
+    expect(card(), 'the premise: the card stands').not.toBeNull()
+    expect(createWar('2028', '2028-01-01', '2028-12-31'), 'the premise: the same dates made meanwhile').toBe('created')
+    await act(async () => { notify() })
+    await settle()
+    const between = wars()
+    await press(tid('discard-go'), 'Discard')
+    await settle()
+    expect([wars(), war()], 'nothing made twice, the war on screen unchanged').toEqual([between, 'y2026'])
+    kept()
   })
 })
 

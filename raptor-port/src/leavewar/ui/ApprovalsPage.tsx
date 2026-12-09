@@ -468,7 +468,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
       {/* (asks first where "Selected days" or the Required panel, still up under this page, would lose two boxes — the
           period switched drops it: G1-fix3 item 4, sheetask.ts askWarSwitch, the card at this button) */}
       {elsewhere.map(e => (
-        <button key={e.warId} type="button" className="appr-elsewhere" data-testid="appr-elsewhere" onClick={ev => askWarSwitch(e.warId !== getState().period.id, ev.currentTarget, () => selectWar(e.warId))}>
+        <button key={e.warId} type="button" className="appr-elsewhere" data-testid="appr-elsewhere" onClick={ev => askWarSwitch({ differs: e.warId !== getState().period.id, at: ev.currentTarget }, () => selectWar(e.warId))}>
           {/* on a phone "+2 in JAN – DEC 27 ›" — the period's own name, "pending" dropped — so it stands on the title's line
               (his D1444); the desktop keeps its words */}
           +{e.n}{phone ? '' : ' pending'} in {e.name} ›

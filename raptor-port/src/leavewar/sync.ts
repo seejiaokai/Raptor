@@ -123,6 +123,7 @@ import {
   type ReqWords,
   clearRaptorCell,
   createWar,
+  createWarProblem,
   selectWar,
   figureCtxOf,
   getState,
@@ -451,8 +452,15 @@ export function installAbsenceDoor(): void {
  *  would let one man hold leave on it twice. */
 export function createOilPeriodFor(year: string): string {
   const y = String(year || '').trim()
+  return createOilPeriodProblem(y) ?? createWar(y, `${y}-01-01`, `${y}-12-31`)
+}
+/** WOULD createOilPeriodFor REFUSE — the same tests, writing nothing (G1-fix4 item 1 — leavewar/state/store.ts
+ *  createWarProblem): null where it would create, else the refusal. The schedule's "Create the period" asks it before
+ *  "Discard what you typed?", and again after his answer, before anything closes (ui/interactions.ts) */
+export function createOilPeriodProblem(year: string): string | null {
+  const y = String(year || '').trim()
   if (!/^\d{4}$/.test(y)) return 'backwards'
-  return createWar(y, `${y}-01-01`, `${y}-12-31`)
+  return createWarProblem(y, `${y}-01-01`, `${y}-12-31`)
 }
 /* THE LEAVE WAR SHOWS THE PERIOD JUST MADE (M1's walk, A-F3): the schedule's "Create the period" brought the Leave War to
    the front on the period it was showing, while its note said to open the new one's dates "here". The Leave War's own
@@ -1836,7 +1844,7 @@ export function openWarAt(iso: string, personId?: string | null, first?: () => v
   const to = warHolding(rawState().wars, iso)
   /* (`!there` — tapped from another page, the forms that page change loses are named on the same card: one press, one
      question — G1-fix3 item 3, the third reads' Fable F1 and Opus F2) */
-  askWarSwitch(!!to && to.period.id !== rawState().currentId, null, enter, pass, !there)
+  askWarSwitch({ differs: !!to && to.period.id !== rawState().currentId, pass, alsoPage: !there }, enter)
   raptorNotify()
 }
 

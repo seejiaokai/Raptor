@@ -25,7 +25,7 @@ import { notify, loadWeek, commitSetDayApproved, commitPublishALDay, writeInputs
 import { schedWrite, schedWriteValue, SCHED_TYPES, commitUnpublish } from '../state/sched-commit'
 import { refuseForTime } from '../state/timeguard'
 import { gapBoxesIn } from './timegap-paint'
-import { oilCreditBidAgainst, createOilPeriodFor, showPeriodOf } from '../leavewar/sync'
+import { oilCreditBidAgainst, createOilPeriodFor, createOilPeriodProblem, showPeriodOf } from '../leavewar/sync'
 import { askWarSwitch } from '../leavewar/ui/sheetask'
 import { scrollToWarnFocus, queueHold, warnWeekId, bringIntoView } from './highlights'
 import { STORE_CFG, addStore, delStore, renameStore, moveStore, storesSave, storesText } from '../engine'
@@ -1923,9 +1923,19 @@ export function routeClick(e: MouseEvent) {
        across the page change (D3442 reading 8), and the page change loses the schedule's own forms — so where either would
        lose two boxes, one "Discard what you typed?" at this button names them all (leavewar/ui/sheetask.ts askWarSwitch,
        `alsoPage`); Keep editing — nothing created, nothing moved; Discard — the forms closed, then made, the Leave War on it,
-       his answer carried to the page door so it asks nothing more. Nothing at risk: at once, as before. The right is judged
-       again after the wait */
-    askWarSwitch(true, mkp, pass => {
+       his answer carried to the page door so it asks nothing more. Nothing at risk: at once, as before.
+       A PERIOD THAT WILL NOT BE MADE ASKS NOTHING (G1-fix4 item 1 — the fourth reads' Fable F1, Opus F1, the security read's
+       S2 and aside A): a year another period already reaches is refused at once, its note said, nothing asked, nothing
+       closed (before, Discard closed "Selected days" and only then was the period refused). The same test and his right to
+       edit the schedule are the ask's `still`, judged again after his Discard BEFORE anything closes: a right gone or a
+       period made meanwhile closes nothing and makes nothing. The checks inside stay, as the belt */
+    const refused = (made: string) => {
+      if (made === 'overlap') HOOKS.toast(`A leave war already covers part of ${yr}. Open the Leave War and extend it instead.`, 'warn')
+      else HOOKS.toast(`The ${yr} period could not be created`, 'warn')
+    }
+    const problem = createOilPeriodProblem(yr)
+    if (problem) { refused(problem); return }
+    askWarSwitch({ differs: true, at: mkp, alsoPage: true, still: () => canEditSched() && !createOilPeriodProblem(yr) }, pass => {
       if (!canEditSched()) return
       const made = createOilPeriodFor(yr)
       if (made === 'created') {
@@ -1933,12 +1943,8 @@ export function routeClick(e: MouseEvent) {
         showPeriodOf(`${yr}-01-01`)
         /* (through the page door — step K6, R5 (b): a page always offered here, so it goes as before) */
         setPage('leavewar', pass); notify()
-      } else if (made === 'overlap') {
-        HOOKS.toast(`A leave war already covers part of ${yr}. Open the Leave War and extend it instead.`, 'warn')
-      } else {
-        HOOKS.toast(`The ${yr} period could not be created`, 'warn')
-      }
-    }, {}, true)
+      } else refused(made)
+    })
     return
   }
   const wo = t.closest('[data-woff]') as HTMLElement | null

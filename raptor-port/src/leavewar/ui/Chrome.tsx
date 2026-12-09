@@ -229,7 +229,7 @@ export function Topbar() {
         onChange={e => {
           const to = e.target.value
           if (to === NEW_PERIOD) setMaking(true)
-          else askWarSwitch(to !== period.id, e.currentTarget, () => selectWar(to))
+          else askWarSwitch({ differs: to !== period.id, at: e.currentTarget }, () => selectWar(to))
         }}
       >
         {role === 'admin' && <option value={NEW_PERIOD} data-testid="war-new">+ New period</option>}
@@ -329,12 +329,14 @@ export function StageBar({ manningOpen = true, onManning, extra }: { manningOpen
     if (c.wayOut === 'inputs' && c.iid && openInputWindow(c.iid)) return
     /* his D1542: no row to open the day on — the leave the war approved in its own window on the Inputs page */
     if (!hasRow(c.person) && c.wayOut === 'war' && c.iid && openInputWindow(c.iid)) return
-    askWarSwitch(!!c.war && c.war !== period.id, at, () => goClashWar(c))
+    /* (`still` — the clash strip is an admin's: judged before the card and again after his answer, BEFORE the panel closes
+       (G1-fix4 item 1 — the fourth reads' security S2): an admin made a member while the card stood keeps his typing, the
+       press doing nothing. The state read then, never the role this render drew with) */
+    askWarSwitch({ differs: !!c.war && c.war !== period.id, at, still: () => getState().role === 'admin' }, () => goClashWar(c))
   }
   const goClashWar = (c: SyncClash) => {
-    /* judged again after the card's wait (G1-fix3 item 2 — the third reads' security S2): the clash strip is an admin's, and
-       an admin made a member while the card stood must not be put on Approvals by its Discard — as the pick and the page
-       doors judge again after theirs. The state read now, never the role this render drew with */
+    /* the belt (G1-fix3 item 2): the same right judged once more as it goes — askWarSwitch's `still` has already judged it
+       before the panel closed (G1-fix4 item 1) */
     if (getState().role !== 'admin') return
     if (!hasRow(c.person)) {
       /* (his D1542, as above) a bid on the Approvals page (the clash's own period on screen first), his request on that day

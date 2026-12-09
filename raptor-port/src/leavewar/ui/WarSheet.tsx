@@ -10,7 +10,7 @@
 
 import { useState } from 'react'
 import { addDays, localToday } from '../engine'
-import { clashingWar, createWar, focusDay, getState, selectWar } from '../state/store'
+import { clashingWar, createWar, createWarProblem, focusDay, getState, selectWar } from '../state/store'
 import { RangePicker, type Range } from './RangePicker'
 import { shortSpan } from './dates'
 import { warAutoName } from './warname'
@@ -64,9 +64,16 @@ export function WarSheet({ onClose, initial = null, raised = false }: {
      Where another of the war's windows would lose two boxes, "Discard what you typed?" first, at Create, before anything is
      made (sheetask.ts askOtherSheets — this window's own count left out, Create being its Save): Keep editing — nothing
      created, every window as typed; Discard — the other windows closed as a door closes them, then created and switched.
-     Nothing at risk: created at once, as before. createWar judges his right again after the wait */
+     Nothing at risk: created at once, as before.
+     A CREATE THAT WILL BE REFUSED ASKS NOTHING (G1-fix4 item 1 — the fourth reads' Fable F1, Opus F1, the security read's
+     aside A): dates over a period already there, backwards, no name or no right — `create()` at once, its sentence said,
+     nothing asked, nothing closed (before, Discard closed "Selected days" and only then was Create refused). And the same
+     test is the ask's `still`, judged again after his Discard before anything closes: a period made meanwhile over these
+     dates, or his right gone, closes nothing and makes nothing, as the helper's every `still` (createWar judges it once more
+     as the belt) */
   const createPress = (btn: HTMLElement) => {
-    const asked = askOtherSheets(btn.closest('.bidsheet'), btn)
+    if (createWarProblem(name, start, end)) { create(); return }
+    const asked = askOtherSheets({ own: btn.closest('.bidsheet'), at: btn, still: () => !createWarProblem(name, start, end) })
     if (!asked) { create(); return }
     void asked.then(go => { if (go) create() })
   }

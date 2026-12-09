@@ -48,11 +48,38 @@ export function askSheet(panel: HTMLElement, at: HTMLElement | null, count?: For
    already closed "Selected days" when the page door's second card was answered Keep editing — the press never made, the
    panel gone. Keep editing: nothing closed, nothing moved. The Leave War windows are closed here only where the card named
    them; a page's form alone at risk leaves them to the war switch, as one box always was */
-export function askWarSwitch(differs: boolean, at: HTMLElement | null, go: (pass: GuardOpts) => void, pass: GuardOpts = {}, alsoPage = false): void {
+/* THE PRESS JUDGED BEFORE ANYTHING CLOSES (G1-fix4 item 1 — the fourth reads' security S2, Fable F1, Opus F1, and all three
+   tidiness notes; his D3349: "Discard closes the form … and the press goes through"). Three rounds of reads found doors whose
+   rights or validity check sat inside `go`, after the windows had already closed, so a Discard dropped the typing for a step
+   that then never happened (an admin made a member while the card stood; a period made meanwhile over the same dates). So
+   each caller hands its own `still` — is this press still one that would go through — and it is judged FIRST, before
+   anything is asked (on the road with no card too), and AGAIN right after his answer, before anything closes: false —
+   nothing closed, nothing done, no note (as the pick's own check is silent: state/pick.ts mayRead). The checks inside each
+   `go` stay, as the belt. One options object, never bare booleans (the tidiness notes) */
+export type DoorAsk = {
+  /** the control pressed: the card hangs from it */
+  at?: HTMLElement | null
+  /** is the press still one that would go through — judged before the card and again after his answer, before anything
+   *  closes; none — nothing that can change under the card would stop it (the roll-call in
+   *  ui/msq-guard-discard-warswitch.test.tsx names why, for each caller) */
+  still?: () => boolean
+}
+export type WarSwitchAsk = DoorAsk & {
+  /** whether the press changes the war on screen — none, it goes at once */
+  differs: boolean
+  /** the press's own opts, carried to `go` with his answer */
+  pass?: GuardOpts
+  /** the press changes the page too: the forms that page change loses are named on the same card */
+  alsoPage?: boolean
+}
+const stands = (still?: () => boolean): boolean => !still || still()
+export function askWarSwitch(o: WarSwitchAsk, go: (pass: GuardOpts) => void): void {
+  const { differs, at = null, pass = {}, alsoPage = false, still } = o
+  if (!stands(still)) return
   const a = differs ? askDiscardAt(pass, alsoPage ? ['lwsheet', ...pageLostIds()] : ['lwsheet'], at ?? undefined) : null
   if (!a) { go(pass); return }
   void a.go.then(ok => {
-    if (!ok) return
+    if (!ok || !stands(still)) return
     if (a.named.includes('lwsheet')) closeAsADoor(() => closeNamedForm('lwsheet'))
     go({ ...pass, discard: [...(pass.discard ?? []), ...a.named] })
   })
@@ -63,8 +90,11 @@ export function askWarSwitch(differs: boolean, at: HTMLElement | null, go: (pass
    so before anything is made it asks about every OTHER Leave War window that would lose two boxes — its own count left out,
    Create being its Save. Each named as a door's card names it (sheetFormName). null — none asks: the caller goes on at once.
    Else his answer: Keep editing — false, nothing closed; Discard — those windows closed as a door closes them (their own
-   close, the closing mode), `own` left open, then true */
-export function askOtherSheets(own: Element | null, at: HTMLElement): Promise<boolean> | null {
+   close, the closing mode), `own` left open, then true. `still` (G1-fix4 item 1, above): judged first — false, a promise of
+   false, nothing asked — and again after his Discard, before anything closes — false, nothing closed */
+export function askOtherSheets(o: DoorAsk & { own: Element | null; at: HTMLElement }): Promise<boolean> | null {
+  const { own, at, still } = o
+  if (!stands(still)) return Promise.resolve(false)
   const risk = warSheetCounts().filter(c => warSheetKeyOf(c) !== own && sheetCountAsks(c))
   if (!risk.length) return null
   const forms = risk.map(c => {
@@ -73,8 +103,9 @@ export function askOtherSheets(own: Element | null, at: HTMLElement): Promise<bo
     return { name: sheetFormName(el, c.name), open: () => !!el?.isConnected, el: () => (c.sel ? el?.querySelector<HTMLElement>(c.sel) : null) ?? el }
   })
   return askDiscard({ forms, at }).then(go => {
-    if (go) closeAsADoor(() => { closeWarAll(flushSync, own ?? undefined) })
-    return go
+    if (!go || !stands(still)) return false
+    closeAsADoor(() => { closeWarAll(flushSync, own ?? undefined) })
+    return true
   })
 }
 

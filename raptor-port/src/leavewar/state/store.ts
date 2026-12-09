@@ -6632,6 +6632,25 @@ export function clashingWar(start: string, end: string): Period | null {
 export type CreateWarResult = 'created' | 'overlap' | 'backwards' | 'unnamed' | 'forbidden'
 
 /**
+ * WOULD `createWar` REFUSE — the same tests, writing nothing (G1-fix4 item 1 — the fourth reads' Fable F1, Opus F1, the
+ * security read's aside A): null where it would create, else the refusal it would give. `createWar` calls it first, so the
+ * two can never differ. Asked by a Create before "Discard what you typed?" (WarSheet.tsx, ui/interactions.ts "Create the
+ * period"), so a Create that will be refused says why at once, asking nothing and closing nothing — and again after his
+ * answer, before anything closes (leavewar/ui/sheetask.ts `still`): a period made meanwhile, or his right gone, closes
+ * nothing for a Create that then never happens.
+ */
+export function createWarProblem(name: string, start: string, end: string): Exclude<CreateWarResult, 'created'> | null {
+  // Checked here rather than trusted to the hidden button: the role switch
+  // is unguarded, so the store is the only place this can actually mean
+  // anything. See `docs/known-gaps.md`.
+  if (state.role !== 'admin') return 'forbidden'
+  if (!name.trim()) return 'unnamed'
+  if (end < start) return 'backwards'
+  if (state.wars.some(w => overlapping(w.period, { start, end }))) return 'overlap'
+  return null
+}
+
+/**
  * Create a leave war over any span the admin asks for, down to a single
  * month. A quarter is the common case, not a rule.
  *
@@ -6645,18 +6664,9 @@ export type CreateWarResult = 'created' | 'overlap' | 'backwards' | 'unnamed' | 
  * with nothing downstream able to say which war was the real one.
  */
 export function createWar(name: string, start: string, end: string): CreateWarResult {
-  // Checked here rather than trusted to the hidden button: the role switch
-  // is unguarded, so the store is the only place this can actually mean
-  // anything. See `docs/known-gaps.md`.
-  if (state.role !== 'admin') return 'forbidden'
-
-  const clean = name.trim()
-  if (!clean) return 'unnamed'
-  if (end < start) return 'backwards'
-
-  const war = makeWar(`war-${start}-${end}`, clean, start, end)
-  if (state.wars.some(w => overlapping(w.period, war.period))) return 'overlap'
-
+  const problem = createWarProblem(name, start, end)
+  if (problem) return problem
+  const war = makeWar(`war-${start}-${end}`, name.trim(), start, end)
   state = withCurrent({ ...state, wars: [...state.wars, war] })
   persistNotify()
   return 'created'
