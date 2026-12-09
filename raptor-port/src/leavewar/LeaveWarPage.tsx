@@ -124,7 +124,9 @@ function Body() {
       {/* an admin's only (the belt of G1-fix3 item 2 — the third reads' security S2): Chrome's own effect switches the mode
           off for anyone else, one render late; no road may paint the page for a member before it */}
       {mode !== 'off' && admin && <ApprovalsPage shown={mode === 'page'} />}
-      {mode === 'bar' && <SlimBar />}
+      {/* (the slim "Back to Approvals" bar the same, an admin's only — G1-fix4 item 4, the fourth reads' security B: it was
+          drawn for one more render for an admin made a member, its "N pending" still showing) */}
+      {mode === 'bar' && admin && <SlimBar />}
       {page === 'balances' && <BalancesPage />}
     </>
   )

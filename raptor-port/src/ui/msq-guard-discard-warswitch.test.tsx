@@ -50,6 +50,13 @@ vi.mock('../leavewar/approvals', async orig => {
   const real = await orig<typeof import('../leavewar/approvals')>()
   return { ...real, pendingElsewhere: () => fake.elsewhere ?? real.pendingElsewhere() }
 })
+/* (G1-fix4 item 4: the role the Leave War read at each draw of the slim "Back to Approvals" bar — the real bar otherwise) */
+const slim = vi.hoisted(() => ({ roles: [] as string[] }))
+vi.mock('../leavewar/ui/ApprovalsPage', async orig => {
+  const real = await orig<typeof import('../leavewar/ui/ApprovalsPage')>()
+  const { getState } = await import('../leavewar/state/store')
+  return { ...real, SlimBar: () => { slim.roles.push(String(getState().role)); return real.SlimBar() } }
+})
 
 withThird()
 beforeEach(() => { fake.list = null })
@@ -692,6 +699,39 @@ describe('G1-fix4 item 1 — a press that will not go through closes nothing', (
     await settle()
     expect([wars(), war()], 'nothing made twice, the war on screen unchanged').toEqual([between, 'y2026'])
     kept()
+  })
+})
+
+/* G1-FIX4 ITEM 4 — THE SLIM "BACK TO APPROVALS" BAR IS AN ADMIN'S (the fourth reads' security B): the Approvals page is drawn
+   for an admin only (G1-fix3 item 2), but the slim bar beside it was not, so an admin made a member while it stood saw its
+   "N pending" for one more draw, until Chrome's effect switched the mode off. No harm (he saw that figure a moment before);
+   drawn for an admin only now, as the page is (leavewar/LeaveWarPage.tsx). */
+describe('G1-fix4 item 4 — the slim "Back to Approvals" bar is never drawn for a member', () => {
+  afterEach(() => { setApprMode('off') })
+  function asSaber<T>(body: () => T): T {
+    const s0 = SESSION, m0 = ME
+    const s = sessionFor(signIn(SIGN.saber[0], SIGN.saber[1]))
+    setSession(s); setMe(s.pid)
+    try { return body() } finally { setSession(s0); setMe(m0) }
+  }
+  it('Hunter on the slim bar, made a member: the bar never drawn for him as a member, and gone', async () => {
+    await app('hunter')
+    await goLeaveWar()
+    await doing(() => { setApprMode('bar') })
+    expect(tid('appr-slim'), 'the premise: the slim bar up').not.toBeNull()
+    slim.roles.length = 0
+    expect(asSaber(() => updateAccount(ACCT.hunter, { role: 'main' })), 'Saber makes Hunter a member').toBeNull()
+    await act(async () => { notify() })
+    await settle()
+    expect(lwState().role, 'the premise: the war reads him as a member').toBe('member')
+    expect(slim.roles, 'never drawn while the war reads him a member').not.toContain('member')
+    expect([tid('appr-slim'), apprMode()]).toEqual([null, 'off'])
+  })
+  it('(control) an admin: the slim bar drawn, as before', async () => {
+    await app('hunter')
+    await goLeaveWar()
+    await doing(() => { setApprMode('bar') })
+    expect(tid('appr-slim')).not.toBeNull()
   })
 })
 
