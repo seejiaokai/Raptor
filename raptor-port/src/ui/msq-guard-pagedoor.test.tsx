@@ -507,8 +507,12 @@ describe('G1-3b — the presses not drawn yet carry \'undrawn\' and stay quiet, 
     await addPersonTwo()
     const src = (await import('node:fs')).readFileSync(`${process.cwd()}/src/ui/HolidaysPanel.tsx`, 'utf8')
     expect(src, 'the Calendar\'s buttons carry no mark (his D3446)').not.toMatch(/openNewPeriod\([^)]*asks: 'undrawn'/)
-    const { openNewPeriod } = await import('../leavewar/sync')
-    await act(async () => { openNewPeriod('2026-08-01', '2026-08-31') })
+    const { openNewPeriod, uncoveredIn } = await import('../leavewar/sync')
+    /* (re-pointed at G1-fix8 item 3: the dates were Aug 2026, which a leave period already covers — a press the Calendar's
+       button, drawn only for dates no period covers, never makes; openNewPeriod now judges after Discard that a period
+       could still be made over them. Dates no period covers, as the button hands) */
+    expect(uncoveredIn(2031), 'the premise: no leave period covers 2031').toEqual([{ from: '2031-01-01', to: '2031-12-31' }])
+    await act(async () => { openNewPeriod('2031-08-01', '2031-08-31') })
     await settle()
     expect(cardSub()).toBe('Add a person')
     expect(CURPAGE, 'nothing moves under the card').toBe('admin')
