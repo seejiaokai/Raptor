@@ -41,6 +41,9 @@ let unToast: (() => void) | null = null
 afterEach(async () => { restore?.(); restore = null; unToast?.(); unToast = null; await guardTeardown() })
 
 const TYPED = 'KEEP THIS REPORT'
+/* (G1-fix8 item 5 — the fresh Opus's O2 of fix round 7's reads: "the line read" after Discard had no premise; the press
+   alone, its card standing, reads nothing) */
+const UNREAD = 'the premise: the line unread while the card stands'
 const tab = (p: string) => $(`#topnav a[data-page="${p}"]`)
 const helpKept = () => [CURPAGE, ($('#bugCat') as HTMLSelectElement | null)?.value ?? null, ($('#bugText') as HTMLTextAreaElement | null)?.value ?? null]
 const HELP = ['help', BUG_CATS[1], TYPED]
@@ -82,6 +85,7 @@ describe('G1-fix7 — a 142 Plan or posting line from Help typed, the man gone w
       const n = make(OUTLAW)
       await tapLine(n)
       expect(discardStanding(), 'the premise: the card stands').not.toBeNull()
+      expect(isUnread(n), UNREAD).toBe(true)
       expect(helpKept(), 'the premise: Help as typed').toEqual(HELP)
       const said = toasts()
       await manGone(field)
@@ -98,6 +102,7 @@ describe('G1-fix7 — a 142 Plan or posting line from Help typed, the man gone w
       const n = make(OUTLAW)
       await tapLine(n)
       expect(discardStanding(), 'the premise: the card stands').not.toBeNull()
+      expect(isUnread(n), UNREAD).toBe(true)
       await press(tid('discard-go'), 'Discard')
       expect([CURPAGE, ringed(OUTLAW), isUnread(n)]).toEqual(['admin', true, false])
     })
@@ -118,6 +123,7 @@ describe('G1-fix7 — the same lines pressed from 150, which he only views (the 
       const n = make(OUTLAW)
       await tapLine(n)
       expect(discardStanding(), 'the premise: the card stands').not.toBeNull()
+      expect(isUnread(n), UNREAD).toBe(true)
       await manGone(field)
       await press(tid('discard-go'), 'Discard')
       expect([UNIT, ...helpKept()], 'still 150, Help as typed').toEqual([third.u150, ...HELP])
@@ -130,6 +136,7 @@ describe('G1-fix7 — the same lines pressed from 150, which he only views (the 
     const n = planLine(OUTLAW)
     await tapLine(n)
     expect(discardStanding(), 'the premise: the card stands').not.toBeNull()
+    expect(isUnread(n), UNREAD).toBe(true)
     await press(tid('discard-go'), 'Discard')
     expect([UNIT, CURPAGE, ringed(OUTLAW), isUnread(n)]).toEqual(['u142', 'admin', true, false])
   })
@@ -189,6 +196,7 @@ describe('G1-fix7 — a Leave War line and his SANS reminder from Help typed, th
       const n = make()
       await tapLine(n)
       expect(discardStanding(), 'the premise: the card stands').not.toBeNull()
+      expect(isUnread(n), UNREAD).toBe(true)
       /* the line leaves his bell (state/notices.ts noticeLive is the list's one body; here its first half — no longer his) */
       const was = n.to
       restore = () => { (n as any).to = was }
@@ -204,6 +212,7 @@ describe('G1-fix7 — a Leave War line and his SANS reminder from Help typed, th
       const n = make()
       await tapLine(n)
       expect(discardStanding(), 'the premise: the card stands').not.toBeNull()
+      expect(isUnread(n), UNREAD).toBe(true)
       await press(tid('discard-go'), 'Discard')
       expect([opened(), isUnread(n)]).toEqual([true, false])
     })
