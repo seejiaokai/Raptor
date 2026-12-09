@@ -15,7 +15,7 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { act, cleanup, render } from '@testing-library/react'
 import { DiscardCard } from './DiscardCard'
 import { askDiscard, discardStanding } from './discard'
-import { resetAnswerTwin } from './AskCard'
+import { AskCard, resetAnswerTwin } from './AskCard'
 import { withThird } from '../test-support/msq-world'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -154,6 +154,24 @@ describe('G1-fix2 item 14 — the text-undo keys refused while the card stands',
     expect(chord('z')).toBe(true)
     await act(async () => { discardStanding()?.answer(false) })
     expect(chord('z')).toBe(false)
+  })
+})
+
+/* G1-FIX3 ITEM 6 — EVERY QUESTION CARD HOLDS THE KEYS (the third reads' Opus L1, reproduced in a real browser behind the Input
+   window's own question — e2e/msq-guard-discard.spec.ts): the block lives in AskCard, so any question drawn with it holds
+   Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z while it stands — here a plain question card, not "Discard what you typed?" */
+describe('G1-fix3 item 6 — any question card holds the text-undo keys while it stands', () => {
+  it('a plain question card (another of the app\'s questions): Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z refused; gone, the keys are the box\'s own', async () => {
+    const form = document.createElement('div')
+    form.innerHTML = '<input id="box" value="typed">'
+    document.body.appendChild(form)
+    const at = document.createElement('button'); document.body.appendChild(at)
+    const view = render(<AskCard at={at} onCancel={() => {}} testid="plain-ask" label="Delete Hex?" question="Delete Hex?"><button type="button">Delete</button></AskCard>)
+    expect(document.querySelector('[data-testid="plain-ask"]'), 'the premise: the card stands').not.toBeNull()
+    expect([chord('z'), chord('y'), chord('Z', { shiftKey: true })]).toEqual([true, true, true])
+    expect(chord('a'), 'Ctrl+A passes').toBe(false)
+    view.unmount()
+    expect(chord('z'), 'gone: Ctrl+Z is the box\'s own').toBe(false)
   })
 })
 

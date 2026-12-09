@@ -187,6 +187,39 @@ export function resetAnswerTwin(): void {
   answerOff?.()
 }
 
+/* NOTHING MOVES BEHIND A QUESTION BEFORE HIS ANSWER (G1-fix2 item 14 — the full check's C-G07(i) on a desktop and a phone,
+   and W-E on the Tracker's Crew box; his D3349: Keep editing leaves him where he was, the form as it stood). The browser
+   keeps its own text undo for the page: with "Discard what you typed?" standing, Ctrl+Z emptied the boxes behind it, the
+   card still up, and Ctrl+Y or Ctrl+Shift+Z put back what had been undone. While a question card stands those keys do
+   nothing — Ctrl or Cmd with Z, Y, or Shift and Z — heard on the window first, so neither the browser nor any of the app's
+   own key handlers acts on them; and an undo or redo the browser starts another way (a menu, an iPhone's shake) is refused
+   as it begins. Every other key, the card's own buttons and Escape, Enter and Tab among them, is as before. (Armed as the
+   card is drawn, before any key can land.)
+   EVERY QUESTION CARD, NOT ONE (G1-fix3 item 6 — the third reads' Opus L1, reproduced with real keys: behind the Input
+   window's own "Close it and lose them?" Ctrl+Z put the Remarks back to what they were, the question still up). So the
+   block lives here: every AskCard holds it while it is drawn ("Discard what you typed?" among them), and a question drawn
+   without AskCard — the Input window's own (InputWindow.tsx) — calls it while its card stands. `on` — the card stands */
+// eslint-disable-next-line react-doctor/only-export-components -- the question cards' one key rule, beside the card that holds it; the Input window's own card, drawn without AskCard, calls it too
+export function useNoTextUndoBehind(on: boolean): void {
+  useLayoutEffect(() => {
+    if (!on) return
+    const keys = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return
+      const k = e.key.toLowerCase()
+      if (k !== 'z' && k !== 'y') return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+    }
+    const edits = (e: InputEvent) => { if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') e.preventDefault() }
+    window.addEventListener('keydown', keys, true)
+    window.addEventListener('beforeinput', edits, true)
+    return () => {
+      window.removeEventListener('keydown', keys, true)
+      window.removeEventListener('beforeinput', edits, true)
+    }
+  }, [on])
+}
+
 /** a press anywhere off `card` answers the card so (its Cancel), and presses nothing else — while `cancel` is given */
 export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: (() => void) | null | undefined): void {
   const cancelRef = useRef(cancel)
@@ -267,6 +300,8 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
   }, [!onEscape])  // eslint-disable-line react-hooks/exhaustive-deps -- armed once while a handler is given; the latest is read through escRef
   const card = useRef<HTMLDivElement>(null)
   useOffCard(card, onCancel)
+  /* (the text-undo keys held while it stands — every question card, G1-fix3 item 6) */
+  useNoTextUndoBehind(true)
   const [pos, setPos] = useState<{ left: number; top: number; px: number; side: 'below' | 'above' } | null>(null)
   /* THE CARD ANSWERS A TAP ITSELF (the walk's P-F2, chat 246 — WebKit, his iPhone's engine): a finger on the card's words
      lands on something that answers no tap, and WebKit then moves the tap to the nearest thing near the finger that does

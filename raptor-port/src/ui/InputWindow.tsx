@@ -40,7 +40,7 @@ import { DateBox } from './DateBox'
 import { TypeLegend } from './TypeLegend'
 import { clickedOutside } from './outside'
 import { useSheetFocus, topSheet, escListTop } from './sheetfocus'
-import { AskCard, useOffCard } from './AskCard'
+import { AskCard, useOffCard, useNoTextUndoBehind } from './AskCard'
 import { discardStanding } from './discard'
 import { lastPressed } from './lastpress'
 import { useGuardCount } from './guard'
@@ -281,6 +281,9 @@ export function InputEditor() {
   /* …and, a card hanging from the ✕, a press off it is its "Keep editing" (his D3225 — ui/AskCard.tsx useOffCard) */
   const escCard = useRef<HTMLDivElement>(null)
   useOffCard(escCard, escAsk && !swap ? () => setEscAsk(false) : null)
+  /* …and the text-undo keys held while it stands, as every question card holds them (G1-fix3 item 6 — the third reads'
+     Opus L1, reproduced: Ctrl+Z behind it put the Remarks back to what they were, the question still up) */
+  useNoTextUndoBehind(escAsk && !swap)
   const swapOk = useRef(false)
   /* THE QUESTION IS ABOUT AN INPUT OF THE SQUADRON IT WAS ASKED ON, AND GOES WITH A PICK (the night of 24 Nov 26, the
      re-walk's C1; his D2323 — ui/msq-pick-swap-question.test.tsx). Left up across a pick, its "Discard and open" took up

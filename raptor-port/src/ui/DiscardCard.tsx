@@ -163,30 +163,8 @@ export function DiscardCard() {
     if (!s) return
     return escCloses(cardOnPage, () => { const t = discardStanding(); if (t) keepEditing(t) })
   }, [s])
-  /* NOTHING MOVES BEHIND IT BEFORE HIS ANSWER (G1-fix2 item 14 — the full check's C-G07(i) on a desktop and a phone, and W-E
-     on the Tracker's Crew box; his D3349: Keep editing leaves him where he was, the form as it stood). The browser keeps its
-     own text undo for the page: with the card standing, Ctrl+Z emptied the boxes behind it, the card still up, and Ctrl+Y or
-     Ctrl+Shift+Z put back what had been undone. While the card stands those keys do nothing — Ctrl or Cmd with Z, Y, or Shift
-     and Z — heard on the window first, so neither the browser nor any of the app's own key handlers acts on them; and an undo
-     or redo the browser starts another way (a menu, an iPhone's shake) is refused as it begins. Every other key, the card's
-     own buttons and Escape, Enter and Tab among them, is as before. (Armed as the card is drawn, before any key can land) */
-  useLayoutEffect(() => {
-    if (!s) return
-    const keys = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || e.altKey) return
-      const k = e.key.toLowerCase()
-      if (k !== 'z' && k !== 'y') return
-      e.preventDefault()
-      e.stopImmediatePropagation()
-    }
-    const edits = (e: InputEvent) => { if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') e.preventDefault() }
-    window.addEventListener('keydown', keys, true)
-    window.addEventListener('beforeinput', edits, true)
-    return () => {
-      window.removeEventListener('keydown', keys, true)
-      window.removeEventListener('beforeinput', edits, true)
-    }
-  }, [s])
+  /* NOTHING MOVES BEHIND IT BEFORE HIS ANSWER (G1-fix2 item 14): the text-undo keys are held while the card stands — since
+     G1-fix3 item 6 by the card itself, as every question card holds them (AskCard.tsx useNoTextUndoBehind) */
   if (!s) return null
   /* (an answer pressed by a pointer: the second tap of the same double tap presses nothing that arrives under it — G1-fix2
      item 13, AskCard.tsx eatAnswerTwin; a press off the card is already eaten whole there) */

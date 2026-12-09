@@ -1327,3 +1327,47 @@ test.describe('G1-fix2 item 14 on a desktop (1536 × 864): the text undo keys do
     expect((await boxes(page))[1], 'the undo took the typing back').not.toBe('BK')
   })
 })
+
+/* G1-FIX3 ITEM 6 — THE INPUT WINDOW'S OWN QUESTION AND THE TEXT UNDO KEYS (the third reads' Opus L1, a lead: item 14 blocked
+   the keys only while "Discard what you typed?" stands; the Input window's own "This input has unsaved changes. Close it and
+   lose them?" — at its ✕, its grey surround and Escape, his D1622 — is another question card, and nothing there blocked
+   them). Real keys, a real browser: the Remarks retyped by the keys (so the browser's own undo has something to take back),
+   the window's ✕, then Ctrl+Z and Ctrl+Y with its card standing. His D3349: nothing moves behind a card before his answer. */
+const FIX3 = 'D:/raptor-work/325/walks/g1-fix3'
+test.describe('G1-fix3 item 6 on a desktop (1536 × 864): the text undo keys behind the Input window\'s own question', () => {
+  test.use({ viewport: { width: 1536, height: 864 } })
+  async function ownCardOverTyping(page: Page) {
+    await login(page)
+    await popUpOneChange(page)
+    const rmk = page.locator('#inpEditRmk')
+    await rmk.click()
+    await page.keyboard.press('Control+a')
+    await page.keyboard.type('Overseas leave')
+    await expect(rmk).toHaveValue('Overseas leave')
+    await page.locator('#inpEditClose').click()
+    await page.waitForSelector(OWN)
+    await expect(page.locator(OWN)).toContainText('Close it and lose them?')
+  }
+  for (const k of ['Control+z', 'Control+y', 'Control+Shift+z']) {
+    test(`${k} with the window's own question standing: the Remarks as typed, the question still up`, async ({ page }) => {
+      await ownCardOverTyping(page)
+      if (k !== 'Control+z') { await page.keyboard.press('Control+z'); await page.keyboard.press('Control+z') }   /* (something for a redo — refused or not) */
+      const before = await page.locator('#inpEditRmk').inputValue()
+      await page.keyboard.press(k)
+      await page.keyboard.press(k)
+      await page.waitForTimeout(200)
+      await page.screenshot({ path: `${FIX3}/item6-${k.replace(/[^a-z]/gi, '')}-desktop.png` })
+      expect(await page.locator('#inpEditRmk').inputValue(), 'nothing moved behind the question').toBe(k === 'Control+z' ? 'Overseas leave' : before)
+      await expect(page.locator(OWN)).toHaveCount(1)
+    })
+  }
+  test('(pin) Keep editing, then Ctrl+Z in the Remarks: the browser\'s undo works again', async ({ page }) => {
+    await ownCardOverTyping(page)
+    await page.locator('[data-testid="inped-escask-stay"]').click()
+    await expect(page.locator(OWN)).toHaveCount(0)
+    await page.locator('#inpEditRmk').click()
+    await page.keyboard.press('Control+z')
+    await page.waitForTimeout(200)
+    expect(await page.locator('#inpEditRmk').inputValue(), 'the undo took the typing back').not.toBe('Overseas leave')
+  })
+})
