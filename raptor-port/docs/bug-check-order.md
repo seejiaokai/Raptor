@@ -1328,21 +1328,24 @@ typed?" (9 Dec 26; the findings are numbered in its evidence sheet, `docs/handpa
    walkers, not by a test).** A fast double tap on Discard pressed 149's "Quals" in the ☰ menu, which stood under the
    finger once the card had gone. Ctrl+Z, the browser's own undo, emptied the boxes behind the card while it stood. The
    unit tests' browser runs neither a double tap's timing nor the browser's undo of typing. Later rounds found the same
-   keys taking typing away behind the Input window's own question and its four question sheets (findings 25, 34, 44). **Lesson:** every question
-   card or sheet a person answers is walked in a real browser with a fast double tap on each answer — a picture after,
-   and the walk asks what the second tap pressed — and with Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z while it stands, the boxes
-   behind it read before and after.
+   keys taking typing away behind the Input window's own question and its four question sheets, wherever they open —
+   over the window or over the page (findings 25, 34, 44). **Lesson:** every question card or sheet a person answers is
+   walked in a real browser with a fast double tap on each answer — a picture after, and the walk asks what the second
+   tap pressed — and with Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z while it stands, the boxes behind it read before and after.
 56. **A door reached by the keys while a pop-up covers the bar (G1's FULL check, 9 Dec 26 — finding 18; caught by the
    walkers).** With the schedule's Input pop-up open, a squadron picked by the keys, and Logout by the keys, brought the
-   question card up behind the pop-up's backdrop, which covered its buttons. A finger cannot reach those doors there, so
-   only a walker using the keys met it. Filed, not fixed. **Lesson:** for every pop-up that covers the bar, the walk
+   question card up behind the pop-up's backdrop, which covered its buttons. Only the keys reach those doors there, so
+   only a walker using the keys met it. Filed, not fixed (`[G1-CARD-UNDER-POPUP-KEYS]`). **Lesson:** for every pop-up that covers the bar, the walk
    reaches each door behind it by the keys as well, and asks whether the card that comes stands in front of the pop-up
    and can be answered.
-57. **A control that opens a form, pressed once only (G1's FULL check, 9 Dec 26 — findings 26, 30; the first caught by
-   the second walk, not by the tests or the reads).** The Leave War day list's "Edit…", pressed again on the OIL award
-   already open, folded the editor and dropped two typed boxes, nothing asked. "Edit…" on another award of the same day
-   did the same. **Lesson:** every control that opens a form in place is pressed again with the form open and two boxes
-   typed — on its own row, and on another row — and the walk asks whether the typing is kept or asked about.
+57. **A control that opens a form, pressed once only (G1's FULL check, 9 Dec 26 — findings 26, 30, 31, 39; the first
+   caught by the second walk, not by the tests or the reads).** The Leave War day list's "Edit…", pressed again on the
+   OIL award already open, folded the editor and dropped two typed boxes, nothing asked. "Edit…" on another award of
+   the same day opened that award instead, the typing dropped the same way. Move and Delete on another line of the list
+   lost it too. The walk could not press another award: no day in the demo held two. **Lesson:** every control that
+   opens a form in place is pressed again with the form open and two boxes typed — on its own row, and on another row —
+   and every other control on the same list (Move, Delete) is pressed the same way; the walk asks whether the typing is
+   kept or asked about, and where the demo has no second row, the walk makes one (lesson 25).
 58. **A press that waits on a question, the right to it taken meanwhile (G1's FULL check, 9 Dec 26 — findings 27, 28,
    35).** While "Discard what you typed?" or the Tracker's "Save them before switching to 149?" stood, another admin
    took his right away. Discard, or "Discard them", still dropped his typing or his chart edits, and only then was the
@@ -1351,32 +1354,33 @@ typed?" (9 Dec 26; the findings are numbered in its evidence sheet, `docs/handpa
    where the right is taken away while the question stands and the question is then answered the way that loses work —
    nothing may close and nothing may be dropped; the roll-call lists every place that waits; and where two admins
    cannot be walked, a named test carries the case.
-59. **A roll-call that listed the code's helpers by name (G1's FULL check, 9 Dec 26 — findings 37, 38).** Fix round 4's
-   roll-call listed, by name, five helpers that ask the question. The very next door, the day list's, was built on a
+59. **A roll-call that listed by name the pieces of code that ask the question (G1's FULL check, 9 Dec 26 — findings
+   37, 38).** Fix round 4's roll-call listed five of them, by name. The very next door, the day list's, was built on a
    sixth, and its presses judged nothing after the card: Discard dropped two typed boxes for a Move whose leave had been
-   deleted meanwhile. **Lesson:** a roll-call lists what can lose work — every place that calls any helper that asks,
-   found by a search, never a list of names — and each "has it" cell names what its check reads; a check that reads
-   nothing fails.
+   deleted meanwhile. **Lesson:** a roll-call lists what can lose work — every place that calls any piece of code that
+   asks, found by a search (lesson 14), never a list of names — and each "has it" cell names what its check reads; a
+   check that reads nothing fails.
 60. **A thing kept while a window is up, kept after the window had gone (G1's FULL check, 9 Dec 26 — finding 46).** Fix
    round 5 kept the day list up beside the award editor. The day was then emptied by its own Deletes, so the list went
    and the day's own window opened. When one entry arrived on the day, the list jumped back over that window, and what
-   he had typed there (Remarks, "till") was lost. **Lesson:** a thing kept while a window is up is let go when that
+   he had typed there (Remarks, "till") was lost, nothing asked. **Lesson:** a thing kept while a window is up is let go when that
    window leaves the screen for any reason; the scenarios send the window away by a road other than its own Close — its
    subject emptied, deleted, moved — and then ask what comes back.
 61. **A safeguard each press had to remember to ask for (G1's FULL check, 9 Dec 26 — findings 48, 50–52; it came back
    after fix round 6).** Fix round 6 made the page judge a bell press again after its card, but only for a press that
    asked for it, and only the input's line did. The reads then found the Plan line, the posting line, the access
-   request, the Leave War line and the SANS reminder without it: with the man archived while the card stood, Discard
-   dropped Help's report and opened Admin → Users for nothing. **Lesson:** a safeguard is built into the one place
-   every caller passes, and a test fails a caller that arrives without it; when a fix gives one press a check, the
-   roll-call lists every other press on the same road, each with its has it / must not, because….
+   request, the Leave War line and the SANS reminder without it: on a Plan or posting line, with the man archived while
+   the card stood, Discard dropped Help's report and opened Admin → Users for nothing. **Lesson:** a safeguard is built
+   into the one place every press passes, and a test fails a press that arrives without it; when a fix gives one press
+   a check, the roll-call lists every other press on the same road, each with its has it / must not, because….
 62. **A press run again that looked afresh (G1's FULL check, 9 Dec 26 — finding 56; the reads of fix round 7).** Two
-   access requests waited and he pressed the lit bell. The newest was answered while the card stood, and Discard took
-   the other request under the same answer — Help's report gone for a request he had not pressed. The bell's OIL tap
-   ran the whole bell again the same way. The check of lesson 61 was already built into this press; run again after
-   Discard, the press picked the newest request afresh. **Lesson:** when a press waits, ask what it was for — the thing, not the
-   kind of thing — and judge that same thing again after the wait; every such scenario holds two of the kind, the one
-   pressed going while the question stands, and asks that nothing is done to the other.
+   access requests waited and he pressed the lit bell. The newest was answered while the card stood, and Discard then
+   acted on the other, older request instead — Admin → Users opened and Help's report was gone, for a request he had
+   not pressed. The bell's OIL tap ran the whole bell again the same way. The check of lesson 61 was already built into
+   this press; run again after Discard, the press picked the newest request afresh. **Lesson:** when a press waits, ask
+   what it was for — the thing, not the kind of thing — and judge that same thing again after the wait; every such
+   scenario holds two of the kind, the one pressed going while the question stands, and asks that nothing is done to
+   the other.
 
 ## 8. Making the checks FIND rather than CONFIRM
 
