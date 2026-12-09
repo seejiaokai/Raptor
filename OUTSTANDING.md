@@ -265,6 +265,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [G1-FIX8] — G1's fix rounds 8 and 9 BUILT and read clean (chat 332, 9 Dec 26: Fable; Astra, a fresh Opus, the security reader); the short walk of fixes 6–9 done; left: his readings with pictures, the filed notes (its "Left").
 - [G1-OIL-CARD-DRAWING] — the OIL list's input card drops another page's form without asking (G1's roll-call row 24, undrawn): drawn for his approval first (D1625), then built.
 - [G1-CARD-UNDER-POPUP-KEYS] — a door reached by the KEYS while a pop-up is open: "Discard what you typed?" stands behind the pop-up's backdrop (G1 finding 18; an iPad with a keyboard would meet it).
+- [G1-OLDER-DROPS] — three older drops G1's walk met: the narrow Calendar's Month tab drops a sheet read in; the Tracker's Export window's surround and Escape; Keep editing cannot bring Admin → Data's section or a Default window behind a SANS / Medical tab into view.
 - [MSQ-NIGHT-153-OPEN] — what the night of 24 Nov 26's last reads and walks left on pull request 826: two medium faults that let a Plan holder or master admin change a 142 input under a bar saying 149 (the OIL list, the bell's OIL line), the Tracker's press handling (medium and three low), five questions for him, three low faults; fix before "merge live".
 - [ROLE-BOX-CUT-IPHONE] — on an iPhone, Admin → Users' Role box cuts "Admin — schedules and manages" off mid-word (found 22 Nov 26); fixed with batch 1's second half
 - [ACCOUNT-STATUS-TOLD] — a person told on his own bell when his account status changes (D2251); drawn first
@@ -440,6 +441,16 @@ owed for fixes 6–8 (the sheet's §7f), and O1 put to him with a picture.
 **Sources:** `raptor-port/docs/superpowers/briefs/2026-12-09-msq-guard-g1h-read-astra.md` (its 2–4),
 `…-g1h-read-opus.md` (L1, L2, O1, O2), `…-g1h-read-security.md` (leftovers), `…-g1-fix7-report.md` ("Not changed, noted"); the
 evidence sheet `raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md` §10, findings 56–58.
+
+### [G1-OLDER-DROPS] Three older drops G1's walk met, older than G1 (filed 9 Dec 26, chat 332 — chat 325's walkers and Astra's reads) — OPEN
+
+**What:** (1) the narrow Calendar's **Month** tab drops a holiday sheet read in and not yet added, asking nothing (W-C2
+C-E17; Astra's read of fix round 2, A2; also G1-6d's open item 4); (2) the Tracker's **Export** window — its surround and
+Escape do not follow the other windows' rules (W-E C-A21); (3) **Keep editing** cannot bring Admin → Data's section, or a
+Default window behind a SANS / Medical tab, into view — the form is kept but out of sight (W-A C-C13; G1-6d's open items).
+Nothing is lost in (2) and (3); (1) loses a sheet read in. **To do:** each judged against D3349 / D3413 and fixed red first,
+or put to him where a reading is needed; (1) first. **Sources:** the G1 sheet `raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md`
+§10 "Older, known open", `docs/superpowers/briefs/…-g1-6d-report.md`.
 
 ### [G1-CARD-UNDER-POPUP-KEYS] "Discard what you typed?" stands behind a pop-up when a door is reached by the keys (filed 9 Dec 26, chat 332 — G1's finding 18, found by chat 325's walkers) — OPEN
 
