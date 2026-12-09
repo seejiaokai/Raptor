@@ -170,6 +170,65 @@ describe('G1-fix2 item 7 — the Period picker (the coordinator\'s reading: a pr
   })
 })
 
+/* G1-FIX4 ITEM 8 — THE REQUIRED PANEL AT A WAR SWITCH (added by the coordinator during the round, from the earlier Opus read:
+   fix round 2's item 7 names "Selected days" and the Required panel, and only "Selected days" was tested at a war switch).
+   The Required panel — a drag along a Required row — also leaves the grid working (his D641), and a war put on screen drops
+   it with what was typed. Two boxes (a number and "From … on"): the card at the picker, named by the panel's own title; Keep
+   editing — still JAN – DEC 26, the panel as typed; Discard — JAN – DEC 27, the panel gone. One box: switched quietly. */
+describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 2 item 7\'s other panel)', () => {
+  const req = () => tid('req-panel')
+  const num = () => tid('req-panel-num') as HTMLInputElement | null
+  async function typedReq(both = true) {
+    await app('hunter')
+    await goLeaveWar()
+    expect(war(), 'the premise: JAN – DEC 26 on screen').toBe('y2026')
+    const from = tid('req-p-2026-07-20'), to = tid('req-p-2026-07-21')
+    expect(from && to, 'the premise: the Required row P drawn').toBeTruthy()
+    ;(document as any).elementFromPoint = () => to
+    await act(async () => {
+      from!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'mouse', clientX: 5, clientY: 5, button: 0 }))
+      window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, pointerType: 'mouse', clientX: 40, clientY: 5 }))
+      window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, pointerType: 'mouse', button: 0 }))
+      await new Promise(r => setTimeout(r, 2))
+    })
+    await settle()
+    ;(document as any).elementFromPoint = () => null
+    expect(req(), 'the premise: the Required panel open').not.toBeNull()
+    await act(async () => { num()!.focus(); fireEvent.change(num()!, { target: { value: '4' } }) })
+    await settle()
+    if (both) await press(tid('req-panel-run'), '"From … on"')
+    expect(warSheetCounts().some(c => c.boxes >= 2), 'the premise: two boxes, or one').toBe(both)
+  }
+  it('two boxes, JAN – DEC 27 picked: the card at the picker, named by the panel\'s title; still JAN – DEC 26, the panel as typed', async () => {
+    await typedReq()
+    const title = String(tid('req-panel-title')?.textContent ?? '')
+    expect(title, 'the premise: the panel\'s own title').not.toBe('')
+    await pickPeriod('y2027')
+    expect(card(), 'it asks').not.toBeNull()
+    expect(cardSub()).toBe(title)
+    expect(discardStanding()?.at, 'the card at the picker').toBe(tid('war-picker'))
+    expect([war(), num()?.value]).toEqual(['y2026', '4'])
+  })
+  it('Keep editing: still JAN – DEC 26, the panel as typed', async () => {
+    await typedReq()
+    await pickPeriod('y2027')
+    await press(tid('discard-stay'), 'Keep editing')
+    expect([card(), war(), !!req(), num()?.value]).toEqual([null, 'y2026', true, '4'])
+  })
+  it('Discard: JAN – DEC 27 on screen, the panel gone', async () => {
+    await typedReq()
+    await pickPeriod('y2027')
+    await press(tid('discard-go'), 'Discard')
+    await settle()
+    expect([card(), req(), war()]).toEqual([null, null, 'y2027'])
+  })
+  it('PIN — one box: JAN – DEC 27 picked quietly', async () => {
+    await typedReq(false)
+    await pickPeriod('y2027')
+    expect([card(), war()]).toEqual([null, 'y2027'])
+  })
+})
+
 describe('G1-fix2 item 7 — a clash line of the other war (the coordinator\'s reading, as the Period picker)', () => {
   async function clashPanel(both = true) {
     fake.list = [{ person: PID.hunter, date: '2027-01-11', inputCode: 'FO', bidCode: 'LL', kind: 'duty', wayOut: 'war', war: 'y2027' }]
