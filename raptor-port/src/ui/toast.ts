@@ -226,7 +226,8 @@ export function toast(msg:any,kind:any,part?:ToastPart){
      message: the flat time as a floor, then reading time on top, capped so a
      runaway message cannot park a toast on screen for ever. */
   const hold=Math.min(12000,Math.max(tint||blocked?4200:2600,String(msg).length*60+1200));
-  if(toastT)clearTimeout(toastT); toastT=setTimeout(()=>{ t.style.opacity='0';
+  toastEnd=Date.now()+hold;
+  if(toastT)clearTimeout(toastT); toastT=setTimeout(()=>{ toastEnd=0; t.style.opacity='0';
     /* the reader's copy goes with it, where it is still this note's — no stale words for a reader to meet later */
     const r=$('srSay'); if(r&&r.textContent===String(msg==null?'':msg))r.textContent='' },hold);
 }
@@ -235,5 +236,9 @@ export function toast(msg:any,kind:any,part?:ToastPart){
    reading time and was still on screen when the next person signed in on the same
    browser. Every other transient already ends at the session reset (VIEW_RESET
    'session', ui/pops.ts); the toast joins them. */
-export function clearToast(){ if(toastT){clearTimeout(toastT);toastT=null} if(sayT){clearTimeout(sayT);sayT=null} if(typeof document==='undefined')return; const t=$('toastEl'); if(t)t.style.opacity='0'; const r=$('srSay'); if(r)r.textContent='' }   // no DOM in the node tests that sign in and out; the reader's copy goes with the note, so the next person to sign in never finds the last one's words
+/* HOW LONG THE NOTE ON SCREEN STILL HOLDS, in ms — 0 when none is up (his D3459, 9 Dec 26: sign-out's reload waits for a
+   warning raised after it to be read — ui/logout.ts) */
+let toastEnd=0;
+export function toastLeftMs():number{ return toastEnd?Math.max(0,toastEnd-Date.now()):0 }
+export function clearToast(){ toastEnd=0; if(toastT){clearTimeout(toastT);toastT=null} if(sayT){clearTimeout(sayT);sayT=null} if(typeof document==='undefined')return; const t=$('toastEl'); if(t)t.style.opacity='0'; const r=$('srSay'); if(r)r.textContent='' }   // no DOM in the node tests that sign in and out; the reader's copy goes with the note, so the next person to sign in never finds the last one's words
 VIEW_RESET.push({ name: 'TOAST', scopes: ['session'], reset: clearToast })

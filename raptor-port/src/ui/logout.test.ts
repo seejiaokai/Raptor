@@ -2,8 +2,9 @@
 /* SIGN-OUT RELOADS THE PAGE (multi-squadron batch 1, step 2 — ui/logout.ts). With two units the memory holds more than
    one squadron's world, so sign-out ends the session, sends every queued save, and only then reloads; while a save is
    still waiting it does not reload (on an iPhone a reload would lose it unasked). */
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { logOut, setReloadSeam } from './logout'
+import { toast, clearToast } from './toast'
 import { watchSaves } from '../storage/savewait'
 import { resetSession } from '../state/store'
 import * as auth from '../state/auth'
@@ -70,5 +71,61 @@ describe('sign-out', () => {
     resetSession({ user: 'ad9', role: 'admin' })
     land()
     expect(calls).toEqual(['flush'])
+  })
+
+  /* HIS D3459 (9 Dec 26): sign-out with a document's save still unconfirmed waits to reload until the warning has had its
+     normal time on screen, so it can be read; the warning is never carried across the reload. Sign-out itself takes any
+     note already up off the screen (clearToast, [ACCOUNTS]); what this holds is a warning raised AFTER sign-out — a
+     document write refused or late — whose landing would otherwise reload the page the same instant. */
+  describe('D3459 — a warning raised after sign-out is read before the reload', () => {
+    const WARN = "Couldn't save that document: it may be gone after a reload. Keep your own copy."
+    afterEach(() => { clearToast(); vi.useRealTimers() })
+
+    it('D3459: the owed reload waits for the warning on screen, then reloads, once', async () => {
+      vi.useFakeTimers()
+      const { saver, land } = failingSaver()
+      watchSaves(saver as any)
+      expect(await logOut()).toBe(true)
+      toast(WARN, 'blocked')
+      land()
+      expect(calls, 'not over the warning').toEqual(['flush'])
+      vi.advanceTimersByTime(3000)
+      expect(calls, 'still being read').toEqual(['flush'])
+      vi.advanceTimersByTime(12000)
+      expect(calls).toEqual(['flush', 'reload (signed in: no)'])
+      vi.advanceTimersByTime(20000)
+      expect(calls.length, 'once').toBe(2)
+    })
+
+    it('D3459: someone signing in while the warning is read is never signed out by it', async () => {
+      vi.useFakeTimers()
+      const { saver, land } = failingSaver()
+      watchSaves(saver as any)
+      expect(await logOut()).toBe(true)
+      toast(WARN, 'blocked')
+      land()
+      resetSession({ user: 'ad9', role: 'admin' })
+      vi.advanceTimersByTime(15000)
+      expect(calls).toEqual(['flush'])
+    })
+
+    it('D3459: a warning raised while the saves are sent holds the at-once reload the same way', async () => {
+      vi.useFakeTimers()
+      let status: 'saved' | 'unsaved' = 'unsaved'
+      watchSaves({ get status() { return status }, flush: async () => { calls.push('flush'); toast(WARN, 'blocked'); status = 'saved' } } as any)
+      expect(await logOut()).toBe(true)
+      expect(calls).toEqual(['flush'])
+      vi.advanceTimersByTime(15000)
+      expect(calls).toEqual(['flush', 'reload (signed in: no)'])
+    })
+
+    it('D3459: with no note up the reload is at once, as before', async () => {
+      vi.useFakeTimers()
+      const { saver, land } = failingSaver()
+      watchSaves(saver as any)
+      expect(await logOut()).toBe(true)
+      land()
+      expect(calls).toEqual(['flush', 'reload (signed in: no)'])
+    })
   })
 })

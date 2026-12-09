@@ -18,6 +18,7 @@ import { resetSession, notify, setPage } from '../state/store'
 import { trackerMayLogOut } from '../tracker/role.js'
 import { flushSaves, saveWaiting, onSavesLanded } from '../storage/savewait'
 import { SESSION } from '../state/auth'
+import { toastLeftMs } from './toast'
 
 let reloadPage: () => void = () => { window.location.reload() }
 /** replace the page reload (tests); returns the one it replaced */
@@ -34,13 +35,31 @@ export async function logOut(): Promise<boolean> {
   if (!go) return false
   resetSession(null); notify()
   await flushSaves()
-  if (!saveWaiting()) { reloadPage(); return true }
+  if (!saveWaiting()) { reloadOnceRead(); return true }
   /* …and the reload is OWED, not dropped (the full check of multi-squadron batch 1, 18 Nov 26 — the blind reads found
      the next person, of the other squadron, signing in on this same page and getting the first squadron's Tracker, which
      keeps the squadron it first loaded for the life of the page, tracker/storage.js). The moment the waiting save lands
      — his Retry, or the saver getting through by itself — and nobody has signed in since, the page reloads: the sign-in
      screen comes back as it was, now with nothing of the last person's squadron in memory. Someone signed in before it
      landed keeps his session (a reload would sign him out unasked). */
-  onSavesLanded(() => { if (!SESSION) reloadPage() })
+  onSavesLanded(reloadOnceRead)
   return true
+}
+
+/* THE RELOAD WAITS FOR A WARNING TO BE READ (his D3459, 9 Dec 26). Sign-out takes any note already up off the screen
+   (clearToast at the session reset — [ACCOUNTS]), so a note still up here was raised after it: above all a document's
+   save refused or late, whose landing would otherwise reload the page the same instant and wipe the warning unread.
+   The page waits for the note's own time on screen (ui/toast.ts toastLeftMs — about 4.2–7 s by its length), then
+   reloads, if nobody has signed in meanwhile; a save that started waiting meanwhile owes the reload again. The warning
+   is never carried across the reload: the fresh page starts with no note, so the next person at this computer never
+   reads of a file that is not theirs. Nothing new on screen. */
+function reloadOnceRead(): void {
+  if (SESSION) return
+  const left = toastLeftMs()
+  if (!left) { reloadPage(); return }
+  setTimeout(() => {
+    if (SESSION) return
+    if (saveWaiting()) { onSavesLanded(reloadOnceRead); return }
+    reloadOnceRead()
+  }, left)
 }
