@@ -101,12 +101,14 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [UI-CONSISTENCY-LOOK] — the whole app looked over for the same thing drawn differently (D1124): rounds 1–3 answered and live; round 4 (findings 12, 15, 17, 18; the gear and calendar drawn as ruled — D1509, D1508) ANSWERED 5 Nov 26 "all as recommended" (D1701–D1707, with D1700) — BUILT, bug-checked and LIVE on his "merge live" of 5 Nov 26 (pull request 643), with his answer to the one question, A (D1708 — where the Inputs row wraps, the filters and gear at the LEFT of the second line), drawn and approved ("Yes"); round 5 (the 👁 line, the Inputs ⤢) after — its (e), the phone day bar's marks (D1793), BUILT and bug-checked 8 Nov 26 by chat 5 (`claude/pr-oil-earn-ffbf07`, pull request 679).
 - [INPUTS-LIVE-LEFT] — what the Inputs pages' work left: readings he has not answered, his iPhone looks, three unconfirmed observations.
 - [SANS-PREVIOUS-REPORT-OFFER] — a previous evening's availability is not combined with the day's — his rule first; with caps and ops limits.
+- [HOLIDAY-FORM-AFTER-UNDO] — the "Change a holiday" form stays open on old values after the top bar's Undo; its Save refuses safely, nothing lost — close or refresh it, for his look (G1's walk, 9 Dec 26).
 
 - [ROUND3-SMALL-BUILDS] — five small builds from round 3's small points (his D2858): the export's draft words, the day's figures, the crew list by the day, the SANS counts by the day, an offer's window.
 
 **OIL**
 - [OIL-UNANSWERED-NOTE-OVERRIDE] — the publish note says "nobody on it earns OIL" for an unanswered input a scheduler switched a man on for; reword only where true, drawn first.
 - [OIL-LIST-EMPTIED-HOLD] — the OIL list emptied behind a held name signs nothing and says nothing; drawn first, put to him.
+- [AWARD-EDIT-STALE-DAYS] — an OIL award editor already open while another admin changes that award's days: Save writes the old days back, a wrong OIL figure (older than G1; found 9 Dec 26) — send only the changed boxes, or refuse; red first, two readers.
 - [OIL-INERT-WHY-CX-INFO] — in OIL Earn a cancelled or ⓘ row with times says "This row gives him no working hours to count OIL from" (as D1783 ruled); a finer reason is his question.
 - [OIL-EARN-WORDS-LEFT] — two OIL Earn wordings not ruled: the switch's passing note "…and the marks underneath are back" and an item's hover "the day blanket is on" — his look.
 - [OIL-WINDOW-FOOT-SHAPE] — in OIL Earn the ALL AVAIL window's foot gives an inert man's reason as "<callsign> — <reason>", where the board now says "Nothing changed for <callsign>. <Reason>." — older; his question.
@@ -123,6 +125,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [LW-OLD-FINDS-226] — five older Leave War faults chat 226's walk and reads found (Away line's run sum, lit silent Undo after a Delete, the midnight ring, a press outside an Inputs window, a member keeping the war-approved mark); not built.
 - [LW-EVENTS-NOTE-UNDER] — with days picked on the Leave War, an event deleted in the events window shows its Undo note hidden under the window (8 Dec 26); a small layer fix, a picture for his look.
 - [LW-SILENT-DROPS] — three places on the Leave War where typed words are dropped without a word today, found by the guard rail's count (8 Dec 26): the Event sheet's presets and back, the presets' Done, the OIL tracker's ⚙; not built, for his look.
+- [LW-SELDAYS-AFTER-HOME] — "Selected days" for a 149 man stays open over 142's war after a lowered right sends him home; nothing writable, his figures shown a moment (older; found 9 Dec 26) — a war-swap design question first.
 - [LW-HOURS-BY-LENGTH] — his D2968 (29 Nov 26): a leave with set hours counts 0.5 or 1 by its length, not by which side of noon; his D3031: six hours or less a half day, more a whole day, the half by the side of noon its middle falls on; across noon built (PR 875); his D3046 (a leave wholly in one half by its length, a medical's leftover keeping its half) not built.
 - [LW-PERIODS-MANAGE] — his D2890, D2891 (28 Nov 26): "+ New period" at the top of the period list; delete or archive a period, its effects drawn and put to him first; not built.
 - [LW-MONTH-EDGES] — his D3022, D3024 (1 Dec 26): a thin cyan line down the grid where each month starts; chosen, not built.
@@ -205,6 +208,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [TRK-NO-TYPED-STUDENT] — no Tracker student can be added by a typed name (his D1931, 8 Nov 26): + Add loses its "Or type a callsign" box and adds nothing when the search matches nobody or nobody is on the roster; drawn for him first (D1625). Today it still adds a typed name, linked to nobody.
 - [TRK-DOWN-DAYS-CANCELLED] — a cancelled medical input still counts toward a student's down days; left open for his look when the down days were built (18 Oct 26), carried by no item since.
 - [TRK-LEAVEFLOW-DISCARD] — the Tracker's "Discard them and add (or rename) a course?" clears the unsaved mark without reloading the chart; a cancelled next prompt leaves the dropped edits drawn as saved (found 23 Nov 26, older).
+- [TRACKER-QUESTION-UNDO-KEYS] — the Tracker's own question box ("Save them before switching to 149?") does not hold the text-undo keys, as the Input window's sheets now do; check in a real browser first (G1's fix 4 report, 9 Dec 26).
 - *(The Tracker's database-step items are in that group below.)*
 
 **People, accounts and Quals**
@@ -258,6 +262,8 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [NEW-SQN-NUMBER-TEXT] — "+ New squadron" takes any text as the squadron's number ("ABCDEFGH1234"), no note — his to rule what a number may be (seen at chat A282's walk).
 - [MSQ-S2-U7] — Admin → Users' last step: the note for a callsign held by another squadron's archived man ("Is this him?" / "Someone new"), ruled and drawn, not built; then the section's browser test file.
 - [MSQ-PICK-GUARD] — his guard rail (D2403, since D2825): a pick, the view switch, a bell line or an Undo moving the squadron go through, what is open closing, only "Not saved" refusing; KR built and checked on its own branch (KR-7 waits on Q1), then G1 (D3349, D3364, D3413 — round two answered 7 Dec 26, all as recommended) by the KR plan §16.3, then the join into pull request 826, before "merge live".
+- [G1-FIX8] — G1's next job: fix round 8 by Fable (D2233) — "Edit on 142 →", the access request's identity after Discard, the Calendar's "Add a leave period for …" and the bug-report tap's door judged again after the card; then the short walk owed for fixes 6–8 (9 Dec 26).
+- [G1-OIL-CARD-DRAWING] — the OIL list's input card drops another page's form without asking (G1's roll-call row 24, undrawn): drawn for his approval first (D1625), then built.
 - [MSQ-NIGHT-153-OPEN] — what the night of 24 Nov 26's last reads and walks left on pull request 826: two medium faults that let a Plan holder or master admin change a 142 input under a bar saying 149 (the OIL list, the bell's OIL line), the Tracker's press handling (medium and three low), five questions for him, three low faults; fix before "merge live".
 - [ROLE-BOX-CUT-IPHONE] — on an iPhone, Admin → Users' Role box cuts "Admin — schedules and manages" off mid-word (found 22 Nov 26); fixed with batch 1's second half
 - [ACCOUNT-STATUS-TOLD] — a person told on his own bell when his account status changes (D2251); drawn first
@@ -393,6 +399,83 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ---
 
 ## Items
+
+### [G1-FIX8] G1's fix round 8: the presses that are not the bell's judge again whether they still stand (filed 9 Dec 26, chat 325 — the reads of fix round 7) — OPEN, the guard rail's next job
+
+**What:** fix round 7 built "does this tap still stand" into every bell press by default (the page door judges it again after
+its card, a save wait and a landing). Its three blind reads found no rights hole, but the same family one step out — presses
+that are not the bell's, whose target can go while "Discard what you typed?" stands: (1) "Edit on 142 →" (`ui/UsersPanel.tsx`
+~l.1101, `state/pick.ts` ~l.117, l.148) checks the man's new home only after the other form was discarded and 142 picked; (2) the
+access-request bell, after Discard, re-picks the newest waiting request (`state/belltap.ts` ~l.97, l.134) — maybe another than
+the one pressed, so Help's report is lost for a request already answered; the bell's OIL tap restarts the whole tap the same way;
+(3) the Calendar's "Add a leave period for …" buttons (`ui/HolidaysPanel.tsx` ~l.221, l.445) hand no check — a period made over
+those dates meanwhile, Discard drops the page's form and opens the new-period window, whose Create then refuses; their roll-call
+rows say "must not" though their reason says the target can go; (4) the bug-report bell tap (`ui/topstate.ts` ~l.100) carries no
+door name, so the test-set-up check cannot see it. Also Opus's O2 (a test premise — the line unread before the press — never
+asserted) and O1, a reading for him: a page tab whose page stops being offered while the card stands lands him on View-only
+Sched with Help's form gone — does the press "go through" (D3349)?
+**To do:** Fable builds it (his D2233 — a returning fault; this family has come back after rounds 4–7), red first from Astra's
+proposed proofs (`edit-on-target-moves-during-question`, `access-request-does-not-retarget-after-discard`,
+`calendar-gap-covered-during-question`) and Opus's L1, L2 fixes: each press captures its target at the press and hands a check
+judged after every wait, before anything closes; the request bound to its own id and squadron; the Calendar rows "hands"; the
+bug tap named `door: 'bell'`. Readers: Astra, a fresh Opus and the security reader (D1411 — rights are read). Then the short walk
+owed for fixes 6–8 (the sheet's §7f), and O1 put to him with a picture.
+**Sources:** `raptor-port/docs/superpowers/briefs/2026-12-09-msq-guard-g1h-read-astra.md` (its 2–4),
+`…-g1h-read-opus.md` (L1, L2, O1, O2), `…-g1h-read-security.md` (leftovers), `…-g1-fix7-report.md` ("Not changed, noted"); the
+evidence sheet `raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md` §10, findings 56–58.
+
+### [G1-OIL-CARD-DRAWING] The OIL list's input card drops another page's form without asking — a drawing for his approval first (filed 9 Dec 26, chat 325 — Astra's read of G1's fix round 7, finding 1) — OPEN, a drawing first
+
+**What:** with "Add a person" typed (two boxes) on Admin → Users and a day's OIL list open over it, pressing an input's card in
+the list opens the Input window on Inputs at once — the form gone, nothing asked (`ui/OilDayList.tsx` ~l.159 carries
+`asks: 'undrawn'`). G1's roll-call row 24, MISSING — undrawn; walked RECORD (R2, C-B14). The card at this press is new on screen,
+so it is drawn first (D1625).
+**To do:** draw "Discard what you typed?" at the list's input card on his iPhone and a desktop and put it to him; on his yes,
+remove the bypass, keeping the list's own skip, the input's check and the carried Discard answer — Keep editing keeps the form;
+Discard opens the input, the OIL list left open, no OIL answer written; the roll-call row and the older test that expects the
+silent loss updated; red first (Astra's proof `oil-card-keeps-add-person-until-discard`).
+**Sources:** `raptor-port/docs/superpowers/briefs/2026-12-09-msq-guard-g1h-read-astra.md` finding 1; the evidence sheet
+`raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md` §3 row 24, §10 finding 55.
+
+### [AWARD-EDIT-STALE-DAYS] An OIL award editor already open while another admin changes that award's days: Save writes the old days back (filed 9 Dec 26, chat 325 — the security read of G1's fix round 5, aside A1) — OPEN
+
+**What:** older than G1. An admin has an OIL award's editor open; meanwhile another admin changes that award to 2 days; he types
+only a new reason and presses Save — the editor sends every box, so the "1" his days box still shows is written back: a wrong OIL
+figure, nothing said. (G1's fix 5 item 1 reads the award afresh when the editor opens after the card; this is an editor already
+open before the other change.) Not proved.
+**To do:** red first; send only the boxes changed from what the editor opened on, or refuse the Save with a sentence when the
+stored award differs from it. OIL — two readers (D590).
+**Sources:** `raptor-port/docs/superpowers/briefs/2026-12-09-msq-guard-g1f-read-security.md` (Aside A1, with the fix); the
+evidence sheet `raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md` §10 "Filed tonight" (a).
+
+### [LW-SELDAYS-AFTER-HOME] "Selected days" for a 149 man stays open over 142's war after a lowered right sends him home (filed 9 Dec 26, chat 325 — the security read of G1's fix round 4, side observation) — OPEN
+
+**What:** older than G1. Hunter on 149 (his Plan) opens "Selected days" on a 149 man (Kes); another admin lowers his Plan of 149
+to View; the app takes him home to 142 — the war becomes 142's, but the panel for Kes stays open over it, showing Kes's figures
+and every action for one more moment. Nothing can be written ("Nothing could be written. Those cells are already holding leave
+or a medical."), so nothing lands in the wrong squadron.
+**To do:** whether the panel closes when the war changes squadron is a question for the war-swap design; red first once settled.
+**Sources:** `raptor-port/docs/superpowers/briefs/2026-12-09-msq-guard-g1e-read-security.md` (its section 5, side observation;
+proof `sec5-held-war`); the evidence sheet `raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md` §10 (b).
+
+### [HOLIDAY-FORM-AFTER-UNDO] The "Change a holiday" form stays open on old values after the top bar's Undo (filed 9 Dec 26, chat 325 — G1's walk, R10, finding 32) — OPEN, a small fix for his look
+
+**What:** Leave War → gear → Calendar…, a holiday renamed and saved, its "Change a holiday" form opened again, then the top
+bar's Undo: the board stays, the list is put back, but the form stays open on the old values. Its Save refuses safely ("That
+holiday is no longer there — it was changed on the Leave War."), nothing made again. Not a fault — nothing lost or written.
+**To do:** the form closes or refreshes on an Undo; a picture before and after for his look.
+**Sources:** the evidence sheet `raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md` §7d (C-D08 row), §10 finding 32;
+pictures `D:/raptor-work/325/fullcheck/walk/r10/D-s06change-06-after-undo.png`, `D-s06change-08-after-save.png` (on D, his D3391).
+
+### [TRACKER-QUESTION-UNDO-KEYS] The Tracker's own question box does not hold the undo keys (filed 9 Dec 26, chat 325 — G1's fix round 4 report) — OPEN, to check first
+
+**What:** the Input window's own question and its four sheets hold the text-undo keys while they stand (G1's fix 3 item 6, fix
+4 item 7, fix 5 item 8), so Ctrl+Z cannot change a box behind them; the Tracker's own question box ("Save them before switching
+to 149?") was not in those briefs and was not checked.
+**To do:** check in a real browser whether Ctrl+Z / Ctrl+Y behind it change a box; if so, hold the keys there as in the sheets,
+red first.
+**Sources:** `raptor-port/docs/superpowers/briefs/2026-12-09-msq-guard-g1-fix4-report.md` ("Not changed, noted"); the evidence
+sheet `raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md` §10 (d).
 
 ### [QCARD-REDESIGN] The question card redesigned once, for every card that hangs from a pressed control (his D3361, 5 Dec 26, chat A297) — OPEN: he picked look A, Panel (D3365); the build is next, a job of its own
 
@@ -3423,6 +3506,7 @@ design short form, each whole. Then options for which of them stop loading there
 
 | The job | Who did read it | What it went without |
 |---|---|---|
+| **9 Dec 26 —** G1's FULL check (chat 325, the night of 9 Dec 26) on `claude/msq-s1-guard-6ae5e1`: seven fix rounds, each read blind (the sheet `raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md` §9) | a fresh Opus, a fresh Fable (rounds 1–6; Fable built round 7) and the security reader (D1411) every round, all whole; Astra whole on fix rounds 3–7 | Astra's whole read of the build with fix round 1 (partial — truncated) and of fix round 2 (stopped by its service, "model at capacity") — both partial, no stand-in (D2232) |
 | The general rulings page's D3271 line reworded (chat 263, 4 Dec 26) on `claude/plan-banner-241` (pull request 886, merged on his "merge live"): chat 255's "where he approves a newer drawing it becomes the one — the look banner's is his version E" shortened to fit the page's hard limit, first to "the last he approves wins", then, on the read, to "his latest approved drawing wins" | a fresh, blind Opus reader, for meaning only (it found the first shortening named no drawing — it could read as the last departure he okayed winning, loosening D1478; its fix taken) | Astra's read of a rule's rewording (D1738, D1770); he made no call on it when he gave "merge live" — his to call or drop (D761) |
 | The read of four on Admin → Users step U2's fix round 12 (chat A217, 29 Nov 26) on `claude/msq-s2-users-685735`: `6b43ea8cd..6af2aca1a` (a store enlists only as itself and as it stood when the command began) | a fresh Fable, a fresh, blind Opus reader and the security reader (D1411) — all whole | Astra's code read — stopped by its service as a "cybersecurity risk" after one finding (saved, reproduced); not run again (his D2953) |
 | The read of four on Admin → Users step U2's fix round 11 (chat A217, 29 Nov 26) on `claude/msq-s2-users-685735`: `c5ebaa86a..6b43ea8cd` (a guarded row written only inside its own command's apply; every settings row refused bare) | a fresh Fable, a fresh, blind Opus reader and the security reader (D1411) — all whole | Astra's code read — stopped by its service as a "cybersecurity risk" after about 271,000 tokens, with no report saved; not run again (his D2953) |
