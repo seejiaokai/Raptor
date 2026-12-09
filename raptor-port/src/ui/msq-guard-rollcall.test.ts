@@ -1429,3 +1429,71 @@ describe('R12 — G1-5: every opener of a form in another\'s place on Users and 
     expect(askBefore("{ setOpen(next); askDiscardAt({}, [formOf(open)]) }", 'askDiscardAt({}, [formOf(open)])', 'setOpen(next)')).toBe(false)
   })
 })
+
+/* G1-FIX4 ITEM 3 — EVERY CALLER OF THE DOOR HELPERS PASSES A `still`, OR SAYS WHY IT NEED NOT. Three rounds of blind reads kept
+   finding doors whose rights or validity check ran only after the forms (or the Tracker's chart edits) were already gone,
+   for a step that then never happened. The fix was made in the shared helpers (G1-fix4 items 1 and 2): each takes the
+   caller's `still` — is the press still one that would go through — judged before anything closes, saves or discards. This
+   roll-call lists every call of those helpers outside the tests, with its cell — HAS IT (a `still` on the call), ITS DEFAULT
+   (the helper's own default `still` is the caller's), or MUST NOT (why nothing that can change while the question stands
+   would stop the press) — so the next door cannot be added without one: a new call fails here until it is given its cell.
+   Its first run found one more of the same shape — the switch to the member view (state/store.ts switchFrom; its test in
+   state/msq-guard-pick-rights.test.tsx). */
+type StillCell = { file: string; helper: string; at: string; cell: 'has it' | 'its default' | 'must not'; why: string }
+const STILL_HELPERS = ['askWarSwitch', 'askOtherSheets', 'trackerSwitchAskAtDoor', 'trackerSwitchAsk', 'trackerAtDoor']
+const STILL_ROLL: StillCell[] = [
+  { file: 'leavewar/ui/Chrome.tsx', helper: 'askWarSwitch', at: 'goClashWar(c)', cell: 'has it', why: 'the clash line: the strip is an admin\'s — role admin judged before the panel closes (G1-fix4 item 1, security S2)' },
+  { file: 'leavewar/ui/WarSheet.tsx', helper: 'askOtherSheets', at: "btn.closest('.bidsheet')", cell: 'has it', why: 'Create: no createWarProblem — a period made meanwhile or his right gone closes nothing (G1-fix4 item 1)' },
+  { file: 'ui/interactions.ts', helper: 'askWarSwitch', at: 'at: mkp', cell: 'has it', why: '"Create the period": canEditSched() and no createOilPeriodProblem (G1-fix4 item 1)' },
+  { file: 'leavewar/ui/Chrome.tsx', helper: 'askWarSwitch', at: 'selectWar(to)', cell: 'must not', why: 'the Period picker: viewing another period needs no right — every user may view any period (the picker lists every war to everyone); a change of squadron or person answers the card Keep editing (ui/discard.ts)' },
+  { file: 'leavewar/ui/ApprovalsPage.tsx', helper: 'askWarSwitch', at: 'selectWar(e.warId)', cell: 'must not', why: 'Approvals\' "+N pending in …": the same as the Period picker — the war switch needs no right (the security read\'s negative; the coordinator\'s "none needed")' },
+  { file: 'leavewar/sync.ts', helper: 'askWarSwitch', at: 'enter)', cell: 'must not', why: 'a bell line about the other war of his own squadron: the Leave War page and any period on it are every user\'s to view; what its page door may still stop after the closing (a save it started) is his D3368\'s ruled case' },
+  { file: 'state/pick.ts', helper: 'trackerAtDoor', at: 'trackerAtDoor(u)', cell: 'its default', why: 'the pick: the default `still` is the pick\'s own — the squadron still his to read (mayRead, G1-fix4 item 2)' },
+  { file: 'state/belltap.ts', helper: 'trackerAtDoor', at: 'trackerAtDoor(u, still)', cell: 'has it', why: 'the bell\'s door: its own first check — his pages may still be the line\'s squadron (G1-fix4 item 2)' },
+  { file: 'state/pick.ts', helper: 'trackerSwitchAskAtDoor', at: 'false, still)', cell: 'has it', why: 'trackerAtDoor hands on its caller\'s `still` (G1-fix4 item 2)' },
+  { file: 'state/pick.ts', helper: 'trackerSwitchAsk', at: 'return trackerSwitchAsk(', cell: 'must not', why: 'askBeforeEntering — no caller since step KR-4 (its own comment); a new caller would come through this roll' },
+  { file: 'state/store.ts', helper: 'trackerSwitchAskAtDoor', at: "'the member view'", cell: 'has it', why: 'the switch to or from the member view: its own right, maySwitchViewHere() and the view unchanged (G1-fix4 item 3, this roll-call\'s find)' },
+  { file: 'state/store.ts', helper: 'trackerSwitchAskAtDoor', at: 'unitById(home)', cell: 'must not', why: 'the landing on his own squadron (landOwn): his home is always his to read, so no right can go under the question; after it only "Not saved" stops it (D2594), a state of his own work' },
+  { file: 'tracker/role.js', helper: 'trackerSwitchAskAtDoor', at: 'trackerSwitchAskAtDoor(to, back, still)', cell: 'has it', why: 'its own wait for an earlier question: the same `still` handed on' },
+  { file: 'tracker/role.js', helper: 'trackerSwitchAsk', at: 'trackerSwitchAsk(to, back, still)', cell: 'has it', why: 'the door\'s ask: the same `still` handed on to the question (core.js judges it after his answer)' },
+]
+function stillCalls(files: Record<string, string>): { file: string; helper: string; line: string }[] {
+  const out: { file: string; helper: string; line: string }[] = []
+  for (const [file, raw] of Object.entries(files)) {
+    for (const line of uncomment(raw).split('\n')) {
+      for (const h of STILL_HELPERS) {
+        if (new RegExp(`\\b${h}\\(`).test(line) && !new RegExp(`function ${h}\\(`).test(line)) out.push({ file, helper: h, line })
+      }
+    }
+  }
+  return out
+}
+function stillProblems(files: Record<string, string>, roll: StillCell[]): string[] {
+  const calls = stillCalls(files)
+  const p: string[] = []
+  for (const c of calls) {
+    if (!roll.some(r => r.file === c.file && r.helper === c.helper && c.line.includes(r.at))) p.push(`${c.file}: ${c.helper}( not in the roll-call — "${c.line.trim()}"`)
+  }
+  for (const r of roll) {
+    const at = calls.filter(c => c.file === r.file && c.helper === r.helper && c.line.includes(r.at))
+    if (at.length !== 1) { p.push(`${r.file} ${r.helper} "${r.at}": ${at.length} lines found`); continue }
+    if (r.cell === 'has it' && !/\bstill\b/.test(at[0]!.line)) p.push(`${r.file} ${r.helper} "${r.at}": no \`still\` on the call`)
+    if (r.why.length < 16) p.push(`${r.file} ${r.helper} "${r.at}": no reason`)
+  }
+  return p
+}
+describe('G1-fix4 item 3 — every caller of the door helpers passes a `still`, or says why it need not', () => {
+  it('every call outside the tests is on the roll, each found once; each "has it" passes a `still`; each carries its reason', () => {
+    expect(stillProblems(allSrc(), STILL_ROLL)).toEqual([])
+  })
+  it('"its default": trackerAtDoor\'s own default `still` stands (the pick\'s mayRead)', () => {
+    expect(uncomment(read('state/pick.ts'))).toContain('export function trackerAtDoor(u: string, still: () => boolean = () => mayRead(u))')
+  })
+  it('(the scan\'s own check, true on any code) a planted caller is reported; a `still` lost is caught; a definition and a comment are no call', () => {
+    const files = allSrc()
+    expect(stillProblems({ ...files, 'ui/x.tsx': "askWarSwitch({ differs: true }, () => go())" }, STILL_ROLL).some(p => /not in the roll-call/.test(p))).toBe(true)
+    const lost = files['leavewar/ui/Chrome.tsx']!.split(", still: () => getState().role === 'admin' }").join(' }')
+    expect(stillProblems({ ...files, 'leavewar/ui/Chrome.tsx': lost }, STILL_ROLL).some(p => /no `still` on the call/.test(p))).toBe(true)
+    expect(stillCalls({ 'a.ts': 'export function askWarSwitch(o) {}\n/* askWarSwitch({}) */\n// trackerAtDoor(u)' })).toEqual([])
+  })
+})

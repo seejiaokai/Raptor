@@ -12,7 +12,10 @@
    The world: three squadrons (test-support/msq-world.ts withThird); Hunter 142's admin with Plan of 149. */
 import { describe, it, expect, afterEach } from 'vitest'
 import { act } from '@testing-library/react'
-import { withThird, ACCT, mem } from '../test-support/msq-world'
+import { withThird, ACCT, SIGN, mem } from '../test-support/msq-world'
+import { updateAccount, signIn, sessionFor } from './accounts'
+import { SESSION, ME, setSession, setMe } from './auth'
+import { isAdmin } from './perms'
 import { UNIT } from '../engine/unitview'
 import { store } from '../engine/hooks'
 import { unitsLoad, todayIso } from './units'
@@ -226,5 +229,44 @@ describe('G1-fix4 item 2 — his right taken while the Tracker\'s own question s
     await answer('__alt__')
     expect(UNIT, 'entered').toBe('u149')
     expect(C.sylDirty, 'the edits dropped, as he answered').toBe(false)
+  })
+})
+
+/* G1-FIX4 ITEM 3 — THE ROLL-CALL'S FIND: THE SWITCH TO THE MEMBER VIEW (ui/msq-guard-rollcall.test.ts, the roll-call of every
+   caller of the door helpers). The view switch asks the Tracker's question too ("…before switching to the member view?"),
+   and its right was judged only after it (state/store.ts afterSwitchAsk: `!maySwitchViewHere() || isAdmin() !== toMember`)
+   — the same shape as the pick's: his admin taken while the question stood, "Discard them" dropped the chart edits, then
+   the switch stopped. It now hands the question its own `still`, the same test, judged before Save or Discard acts. */
+describe('G1-fix4 item 3 — the roll-call\'s find: the switch to the member view, his admin taken while the Tracker asks', () => {
+  afterEach(async () => {
+    if (C.dlg) await act(async () => { C.dlgClose(false); await Promise.resolve() })
+    if (C.sylDirty) await act(async () => { await C.discardForTests?.(); await settle() })
+  })
+  const tick = () => new Promise(r => setTimeout(r, 0))
+  function asSaber<T>(body: () => T): T {
+    const s0 = SESSION, m0 = ME
+    const s = sessionFor(signIn(SIGN.saber[0], SIGN.saber[1]))
+    setSession(s); setMe(s.pid)
+    try { return body() } finally { setSession(s0); setMe(m0) }
+  }
+  async function switchAsks() {
+    await app('hunter')
+    await goTracker()
+    await chartEdit()
+    await deskPress($('#roleBadge'), 'the name badge')
+    await act(async () => { await tick(); await tick() })
+    await settle()
+    expect(String(C.dlg?.msg ?? ''), 'the premise: the Tracker asks about the member view').toMatch(/switching to the member view/)
+  }
+  it('"Discard them" after Saber made him a member: his chart edits kept', async () => {
+    await switchAsks()
+    expect(asSaber(() => updateAccount(ACCT.hunter, { role: 'main' })), 'Saber makes Hunter a member').toBeNull()
+    await act(async () => { notify() })
+    await settle()
+    expect(isAdmin(), 'the premise: no longer an admin').toBe(false)
+    expect(C.dlg, 'the premise: the question still stands').toBeTruthy()
+    await act(async () => { C.dlgClose('__alt__'); await tick(); await tick() })
+    await settle()
+    expect(C.sylDirty, 'his chart edits kept: the switch never happened').toBe(true)
   })
 })

@@ -986,7 +986,10 @@ function switchFrom(opts: GuardOpts): void | Promise<void> {
      answer (step 5), as the pick's door has it (state/pick.ts) */
   const discard = discardFirst(opts)
   if (discard) return discard.then(o => { if (o) return switchFrom(o) })
-  const ask = trackerSwitchAskAtDoor(toMember ? 'the member view' : 'the admin view', !toMember)
+  /* (the question handed the switch's own right, judged before Save or Discard acts — G1-fix4 item 3, the roll-call's find:
+     his admin taken while it stood, "Discard them" dropped the chart edits and afterSwitchAsk then stopped the switch) */
+  const still = () => maySwitchViewHere() && isAdmin() === toMember
+  const ask = trackerSwitchAskAtDoor(toMember ? 'the member view' : 'the admin view', !toMember, still)
   if (!ask) return closeThenSwitch(toMember, opts)
   return ask.then(go => { if (go) return afterSwitchAsk(toMember, opts) })
 }
