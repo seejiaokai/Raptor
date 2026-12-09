@@ -61,7 +61,7 @@ None: no console error, page error or 4xx response in any run.
 
 ## NOT walked, and why
 - **Chromium's real save window:** it opens a Windows window, so it was stood in for. His own export on 9 Dec showed that window offers the name; that run was named the day before, which is what this job fixes.
-- **His iPhone:** the export there is his look.
+- **His iPhone:** the export there is his look. **Done 9 Dec 26 ~11:30:** "Yeah the export works on my phone", on this pull request's preview.
 
 ## The reads
 - Astra, blind, on an exported copy (`D:\raptor-work\329\reads\astra-j4.md`): no finding. Checked under world time, Singapore, Los Angeles and Kiritimati, at Singapore midnight, the year end, the leap day and an explicit offset.
