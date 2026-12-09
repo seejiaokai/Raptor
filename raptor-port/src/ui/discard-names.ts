@@ -62,7 +62,8 @@ export function sheetHead(panel: Element | null): SheetHead | null {
   const act = hd.querySelector('.po-act')
   return {
     sheet: panel.getAttribute('data-testid') ?? '',
-    who: text(hd.querySelector('.who')),
+    /* a head shortened for a phone hands the card its full name (`data-card-name` — the Required figures panel) */
+    who: hd.querySelector('.who')?.getAttribute('data-card-name') ?? text(hd.querySelector('.who')),
     part: act ? '' : text(hd.querySelector('.dt')),
     act: act ? text(act) : null,
   }

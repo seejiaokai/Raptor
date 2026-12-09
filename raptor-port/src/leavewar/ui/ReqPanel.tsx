@@ -82,6 +82,11 @@ export function ReqPanel({ pick, include, onInclude, onClose }: {
   const title = both
     ? (std ? (phone ? 'Req P and W' : 'Required P and W') : `${reqName('req-p')} and ${reqName('req-w')}`)
     : (phone ? reqShort(one) : reqName(one))
+  /* the card's name for this panel is always the full one — "Req P" on a phone's narrow head reads as a code on the
+     card, which often hangs from the ☰ menu with the panel out of sight (chat 332, the fresh Fable word read, D2441) */
+  const cardTitle = both
+    ? (std ? 'Required P and W' : `${reqName('req-p')} and ${reqName('req-w')}`)
+    : reqName(one)
   const cells = plan.take.length * pick.rows.length
   const stored = getFlyPlan()
   const seatPatch = <T,>(v: T): { p?: T; w?: T } => ({ ...(pick.rows.includes('p') ? { p: v } : {}), ...(pick.rows.includes('w') ? { w: v } : {}) })
@@ -115,7 +120,7 @@ export function ReqPanel({ pick, include, onInclude, onClose }: {
     <Sheet testid="req-panel" label="Required figures for the picked days" onClose={onClose} modal={false}
       count={{ boxes: changedBoxes([num, mode], ['', 'days']) }}>
       <div className="bidsheet-hd">
-        <span className="who" data-testid="req-panel-title">{title}</span>
+        <span className="who" data-testid="req-panel-title" data-card-name={cardTitle}>{title}</span>
         <span className="dt" data-testid="req-panel-span">
           {mode === 'run'
             ? `from ${dayLabel(plan.runStart)} onward`
