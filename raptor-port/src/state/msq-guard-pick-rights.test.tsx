@@ -269,4 +269,54 @@ describe('G1-fix4 item 3 — the roll-call\'s find: the switch to the member vie
     await settle()
     expect(C.sylDirty, 'his chart edits kept: the switch never happened').toBe(true)
   })
+  /* G1-FIX5 ITEM 7 (Fable's note on fix round 4: the test went one way only) — "Save them" the same way, and the way back
+     to the admin view, both answers: a question whose switch no longer stands saves nothing and drops nothing */
+  async function demoted() {
+    expect(asSaber(() => updateAccount(ACCT.hunter, { role: 'main' })), 'Saber makes Hunter a member').toBeNull()
+    await act(async () => { notify() })
+    await settle()
+    expect(C.dlg, 'the premise: the question still stands').toBeTruthy()
+  }
+  async function answer(v: unknown) {
+    await act(async () => { C.dlgClose(v); await tick(); await tick() })
+    await settle()
+  }
+  it('G1-fix5 item 7 — "Save them" after Saber made him a member: nothing saved, the edits still unsaved', async () => {
+    await switchAsks()
+    await demoted()
+    await answer(true)
+    expect([C.sylDirty, isAdmin()], 'not saved, and no member view entered by the press').toEqual([true, false])
+  })
+  /* in the member view (his admin kept, the view switched first with nothing unsaved), chart edits, the name badge → "…before
+     switching to the admin view?"; Saber makes him a member — the member view's switch is an admin's, so it no longer stands */
+  async function backAsks() {
+    await app('hunter')
+    await deskPress($('#roleBadge'), 'the name badge: to the member view')
+    await act(async () => { await tick(); await tick() })
+    await settle()
+    expect(isAdmin(), 'the premise: the member view').toBe(false)
+    await goTracker()
+    await chartEdit()
+    await deskPress($('#roleBadge'), 'the name badge: back to the admin view')
+    await act(async () => { await tick(); await tick() })
+    await settle()
+    expect(String(C.dlg?.msg ?? ''), 'the premise: the Tracker asks about the admin view').toMatch(/switching back to the admin view/)
+  }
+  it('G1-fix5 item 7 — the way back: "Discard them" after Saber made him a member: his chart edits kept, still the member view', async () => {
+    await backAsks()
+    await demoted()
+    await answer('__alt__')
+    expect([C.sylDirty, isAdmin()], 'the edits kept, the switch never happened').toEqual([true, false])
+  })
+  it('G1-fix5 item 7 — the way back: "Save them" after Saber made him a member: nothing saved, still the member view', async () => {
+    await backAsks()
+    await demoted()
+    await answer(true)
+    expect([C.sylDirty, isAdmin()], 'not saved, the switch never happened').toEqual([true, false])
+  })
+  it('G1-fix5 item 7 (control) — the way back, his admin kept: "Discard them" drops the edits and returns to the admin view', async () => {
+    await backAsks()
+    await answer('__alt__')
+    expect([C.sylDirty, isAdmin()], 'the edits dropped, the admin view').toEqual([false, true])
+  })
 })
