@@ -717,7 +717,7 @@ const DOOR_CENSUS: { file: string; at: string; kind: DoorKind; fn?: string; why:
   { file: 'probe-bridge.ts', at: 'w.setPage = (p: string) => { setPage(p)', kind: 'last', why: 'the developer\'s browser tests only' },
   /* (G1-3b: the toast moved onto the door's then — row 7, the Fable check's F9 — so it is said only once Help is shown) */
   /* (the three rows' call text re-pointed at G1-fix7: the bell's presses hand their `still` — each row's kind unchanged) */
-  { file: 'ui/topstate.ts', at: "setPage('help', { still: () => bugAlert() }, () =>", kind: 'then', why: 'the bell\'s bug alert: Help is always offered; its toast on the door\'s then' },
+  { file: 'ui/topstate.ts', at: "setPage('help', { door: 'bell', still: () => me() === who && bugAlert() }, () =>", kind: 'then', why: 'the bell\'s bug alert: Help is always offered; its toast on the door\'s then' },
   /* (G1-fix3 item 4 re-pointed its words: the call now carries the answer of the war switch's ask before it — its kind unchanged) */
   { file: 'ui/interactions.ts', at: "setPage('leavewar', pass); notify()", kind: 'last', why: '"make a period" needs canEditSched(), false on a squadron he only views, so its page is always offered' },
   { file: 'leavewar/sync.ts', at: "if (CURPAGE !== 'inputs') setPage('inputs')", kind: 'last', why: 'openInputsPage: nothing after the page but a redraw' },
@@ -1156,7 +1156,7 @@ const PAGE_ROLL: PageRoll[] = [
   { file: 'ui/Login.tsx', at: 'setPage(back)', row: '13', now: 'must not', why: 'a sign-in reopening its page: a fresh session holds no form' },
   { file: 'ui/logout.ts', at: "setPage('tracker', discard", row: '14', now: 'carries', why: 'the Tracker brought forward for its question at Logout carries Logout\'s answer — never asks again (F3)' },
   { file: 'probe-bridge.ts', at: 'w.setPage = (p: string) => { setPage(p)', row: '18', now: 'must not', why: 'a test aid, not a press' },
-  { file: 'ui/topstate.ts', at: "setPage('help', { still: () => bugAlert() }, () =>", row: '7', now: 'asks', why: 'the bell\'s bug-report tap — its toast on the door\'s then, the bell\'s list closed first (drawn: card 154, picture 04; F9)' },
+  { file: 'ui/topstate.ts', at: "setPage('help', { door: 'bell', still: () => me() === who && bugAlert() }, () =>", row: '7', now: 'asks', why: 'the bell\'s bug-report tap — its toast on the door\'s then, the bell\'s list closed first (drawn: card 154, picture 04; F9)' },
   /* (re-pointed at G1-fix3 item 4 — the third reads' Opus F1, Fable F2: the period made puts it on screen, which drops "Selected
      days" kept across the page change, so the press asks first — sheetask.ts askWarSwitch with the page's forms, one card — and
      the page door carries that answer; still no counted page form can be open on Edit Schedule) */
@@ -1675,7 +1675,7 @@ const STANDS_ROLL: StandsRoll[] = [
   { file: 'ui/Login.tsx', at: 'setPage(back)', stands: 'must not', why: 'a sign-in reopening its page: a fresh session holds no form, so no card can stand' },
   { file: 'ui/logout.ts', at: "setPage('tracker', discard", stands: 'must not', why: 'the Tracker brought forward at Logout carries Logout\'s answer: the page door asks nothing more, and the Tracker page is the target itself' },
   { file: 'probe-bridge.ts', at: 'w.setPage = (p: string) => { setPage(p)', stands: 'must not', why: 'a test aid, not a press' },
-  { file: 'ui/topstate.ts', at: "setPage('help', { still: () => bugAlert() }, () =>", stands: 'hands', via: 'still: () => bugAlert()', holds: "setPage('help', { still: () => bugAlert() }", why: 'the bell\'s bug-report tap: a report still new to him — seen meanwhile on his other device, or his right to read them gone, Discard changes nothing and says no "new bug report" (G1-fix7)' },
+  { file: 'ui/topstate.ts', at: "setPage('help', { door: 'bell', still: () => me() === who && bugAlert() }, () =>", stands: 'hands', via: 'still: () => me() === who && bugAlert()', holds: "setPage('help', { door: 'bell', still: () => me() === who && bugAlert() }", why: 'the bell\'s bug-report tap: a report still new to him — seen meanwhile on his other device, or his right to read them gone, Discard changes nothing and says no "new bug report" (G1-fix7)' },
   { file: 'ui/interactions.ts', at: "setPage('leavewar', pass); notify()", stands: 'must not', why: 'Edit Schedule\'s "create the period": judged by its own ask before it (askWarSwitch\'s `still` — canEditSched, no createOilPeriodProblem — on the door helpers\' roll), whose answer names every form, so the page door raises no card' },
   { file: 'leavewar/sync.ts', at: "if (CURPAGE !== 'inputs') setPage('inputs')", stands: 'must not', why: NO_FORM_LW },
   { file: 'ui/WelcomeBack.tsx', at: "setPage('quals', {}, () =>", stands: 'must not', why: 'the welcome card\'s "Check my quals": Quals is the target itself, and what its `then` marks (his card seen, his row outlined) is about himself, read as it runs' },

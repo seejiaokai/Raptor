@@ -290,3 +290,19 @@ describe('G1-fix8 item 3 — the Calendar\'s leave-period buttons, a period made
   }
 })
 
+/* ================= item 4 — the bell's bug-report tap names its door ================= */
+describe('G1-fix8 item 4 — the bell\'s bug-report tap reaches the page door as the bell\'s press (Opus L2)', () => {
+  it('the page door is told door \'bell\', with its `still` — so the test set-ups\' check sees it like every other bell press', async () => {
+    signInAs('osprey'); expect(fileReport('Quals', 'The quals page froze'), 'the premise: a report filed').not.toBeNull()
+    signInAs('saber'); await doing(() => {})
+    await app('saber')
+    expect(bugAlert(), 'the premise: the report lights his bell').toBe(true)
+    const seen: Array<[string | undefined, boolean]> = []
+    const was = INSTALLED.hooks.press
+    INSTALLED.hooks.press = (door, opts) => { seen.push([door, typeof opts.still === 'function']); was?.(door, opts) }
+    unPress = () => { INSTALLED.hooks.press = was }
+    await press($('#notifyBell'), 'the lit bell')
+    expect(CURPAGE, 'the premise: Help opened').toBe('help')
+    expect(seen, 'one press at the page door: the bell\'s, with its still').toEqual([['bell', true]])
+  })
+})

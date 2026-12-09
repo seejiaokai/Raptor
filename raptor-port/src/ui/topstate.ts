@@ -96,8 +96,14 @@ export function bellTap(from?: HTMLElement | null, carried?: readonly string[]):
     if (BELLLIST) setBellList(false)
     /* (…and judged again after that card: a report still new to him — G1-fix7; seen meanwhile on his other device, or his
        right to read them gone, Discard changes nothing and says nothing. No `gone`: the bell pressed again would open
-       something else) */
-    setPage('help', { still: () => bugAlert() }, () => { HOOKS.toast(`${n} new bug report${n === 1 ? '' : 's'}`) })
+       something else)
+       …NAMED AS THE BELL'S PRESS (G1-fix8 item 4 — the fresh Opus's L2, the security read's leftovers): `door: 'bell'`, so
+       the test set-ups' check sees it as it sees every bell press (state/guard.ts STILL_DOORS) — with no door named, the
+       page door let it pass unseen and only the roll-call's text held its `still`. Help is offered on every squadron, so
+       the name is never used for a refusal's ending on this road. And the same person: a card that outlived a sign-out
+       would not be the next person's press */
+    const who = me()
+    setPage('help', { door: 'bell', still: () => me() === who && bugAlert() }, () => { HOOKS.toast(`${n} new bug report${n === 1 ? '' : 's'}`) })
     notify(); return
   }
   const mine = me()
