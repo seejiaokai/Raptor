@@ -190,6 +190,12 @@ export function InputEditor() {
   const [oilConf, setOilConf] = useState<any>(null)
   /* the medical-document ask (owner, [SYNC-INTEG]) — {who, typeLabel}; null = no sheet */
   const [docConf, setDocConf] = useState<any>(null)
+  /* …AND THE TEXT-UNDO KEYS HELD WHILE ONE OF THEM STANDS IN FRONT OF THE FORM (G1-fix4 item 7 — the fourth reads' Fable
+     note, reproduced in a real browser: with the OIL question up at Save, Ctrl+Z took the last letters off the Remarks behind
+     it, Ctrl+Y put them back, the question still up). These four are questions drawn as sheets of their own, not question
+     cards, so fix round 3's item 6 did not reach them; none holds a box to type in (UpchitConfirm, MedClashConfirm,
+     OilConfirm, DocConfirm), so nothing typed inside one loses its own undo. As every question card holds them (AskCard.tsx) */
+  useNoTextUndoBehind(!!(upConf || medConf || oilConf || docConf))
   const box = useRef<HTMLDivElement>(null)
   const keepDraft = useRef(false)
   /* A WINDOW ON THE INPUTS PAGE (owner D641: "an input or a commitment being filed" is one of the windows that drag

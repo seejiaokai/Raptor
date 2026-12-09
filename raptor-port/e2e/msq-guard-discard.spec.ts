@@ -1371,3 +1371,57 @@ test.describe('G1-fix3 item 6 on a desktop (1536 × 864): the text undo keys beh
     expect(await page.locator('#inpEditRmk').inputValue(), 'the undo took the typing back').not.toBe('Overseas leave')
   })
 })
+
+/* G1-FIX4 ITEM 7 — THE TEXT UNDO KEYS BEHIND A QUESTION DRAWN AS ITS OWN SHEET OVER THE INPUT WINDOW (the fourth reads' Fable
+   note, to check in a real browser — jsdom has no undo of its own): fix round 3's item 6 held Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z
+   while a question card stands; the questions drawn as their own sheets in front of the Input window's form — the OIL
+   question at Save among them (the others: the medical clash, the document ask, the upchit summary) — are not question
+   cards. Fable's steps: the Input window, the Remarks typed, the OIL question raised at Save, Ctrl+Z, the Remarks looked
+   at. A new Training input on a Saturday asks the OIL question at Save (e2e/oilwait.spec.ts's own road). */
+const FIX4 = 'D:/raptor-work/325/walks/g1-fix4'
+const FIX4_MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
+test.describe('G1-fix4 item 7 on a desktop (1536 × 864): the text undo keys behind the OIL question at Save', () => {
+  test.use({ viewport: { width: 1536, height: 864 } })
+  async function oilQuestionOverTyping(page: Page) {
+    const SAT = '2026-07-18'
+    await login(page)
+    await go(page, 'inputs')
+    if (await page.locator('#inCalBtn').getAttribute('aria-pressed') !== 'true') await page.locator('#inCalBtn').click()
+    await expect(page.locator('#inpCal')).toBeVisible()
+    for (let i = 0; i < 36 && !(await page.locator(`[data-icday="${SAT}"]`).count()); i++) {
+      const [m, y] = (await page.locator('#inpCal .ic-mon').innerText()).trim().toLowerCase().split(/\s+/)
+      const at = +y! * 12 + FIX4_MONTHS.findIndex(x => x.startsWith(m!)), want = 2026 * 12 + 6
+      await page.locator(at < want ? '#icNext' : '#icPrev').click()
+    }
+    await page.locator(`[data-icday="${SAT}"]`).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('[data-testid="win-inputsday"]')).toBeVisible()
+    await page.locator('#icPopAdd').click()
+    await expect(page.locator('#inpEditPop #inpEditType')).toBeVisible()
+    await page.selectOption('#inpEditPop #inpEditType', 'Training')
+    await page.selectOption('#inpEditPop #inpEditPerson', 'bane')
+    const ad = page.locator('#inpEditPop #inpEditAllday')
+    if (await ad.count() && await ad.isChecked()) await ad.click()
+    await page.fill('#inpEditPop #inpEditStart', '09:00'); await page.fill('#inpEditPop #inpEditEnd', '12:00')
+    await page.fill('#inpEditPop #inpEditOwnTitle', 'Range brief')
+    const rmk = page.locator('#inpEditPop #inpEditRmk')
+    await rmk.click()
+    await page.keyboard.type('Overseas leave')
+    await expect(rmk).toHaveValue('Overseas leave')
+    await page.locator('#inpEditSave').click()
+    await expect(page.locator('[data-testid="oilconf"]'), 'the premise: the OIL question at Save').toBeVisible()
+  }
+  for (const k of ['Control+z', 'Control+y', 'Control+Shift+z']) {
+    test(`${k} with the OIL question standing: the Remarks as typed, the question still up`, async ({ page }) => {
+      await oilQuestionOverTyping(page)
+      if (k !== 'Control+z') { await page.keyboard.press('Control+z'); await page.keyboard.press('Control+z') }   /* (something for a redo — refused or not) */
+      const before = await page.locator('#inpEditPop #inpEditRmk').inputValue()
+      await page.keyboard.press(k)
+      await page.keyboard.press(k)
+      await page.waitForTimeout(200)
+      await page.screenshot({ path: `${FIX4}/item7-${k.replace(/[^a-z]/gi, '')}-desktop.png` })
+      expect(await page.locator('#inpEditPop #inpEditRmk').inputValue(), 'nothing moved behind the question').toBe(k === 'Control+z' ? 'Overseas leave' : before)
+      await expect(page.locator('[data-testid="oilconf"]')).toBeVisible()
+    })
+  }
+})
