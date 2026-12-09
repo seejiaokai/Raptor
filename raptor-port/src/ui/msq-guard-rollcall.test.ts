@@ -716,7 +716,8 @@ const DOOR_CENSUS: { file: string; at: string; kind: DoorKind; fn?: string; why:
   { file: 'ui/logout.ts', at: "setPage('tracker', discard", kind: 'last', why: 'guarded by pageOffered on the same line' },
   { file: 'probe-bridge.ts', at: 'w.setPage = (p: string) => { setPage(p)', kind: 'last', why: 'the developer\'s browser tests only' },
   /* (G1-3b: the toast moved onto the door's then — row 7, the Fable check's F9 — so it is said only once Help is shown) */
-  { file: 'ui/topstate.ts', at: "setPage('help', {}, () =>", kind: 'then', why: 'the bell\'s bug alert: Help is always offered; its toast on the door\'s then' },
+  /* (the three rows' call text re-pointed at G1-fix7: the bell's presses hand their `still` — each row's kind unchanged) */
+  { file: 'ui/topstate.ts', at: "setPage('help', { still: () => bugAlert() }, () =>", kind: 'then', why: 'the bell\'s bug alert: Help is always offered; its toast on the door\'s then' },
   /* (G1-fix3 item 4 re-pointed its words: the call now carries the answer of the war switch's ask before it — its kind unchanged) */
   { file: 'ui/interactions.ts', at: "setPage('leavewar', pass); notify()", kind: 'last', why: '"make a period" needs canEditSched(), false on a squadron he only views, so its page is always offered' },
   { file: 'leavewar/sync.ts', at: "if (CURPAGE !== 'inputs') setPage('inputs')", kind: 'last', why: 'openInputsPage: nothing after the page but a redraw' },
@@ -936,8 +937,8 @@ const DOOR_CALLERS: { file: string; fn: DoorFn; line: string; why: string }[] = 
      you typed?" first, so each caller hands on its tap's carried answer and what the tap loses — the Fable check F1, F4) */
   /* (and re-pointed at G1-fix5 item 9 — Astra's finding 3: each caller hands its whole pending tap, read without writing, as
      the entry's `valid`, judged with the Tracker's answer) */
-  { file: 'state/belltap.ts', fn: 'enterForLine', line: "const w = enterForLine(rq.unit, again, 'bell', o, tapLoses('admin'), () => bellRequests().some(x => x.id === rq.id))", why: 'openBellRequest — the bell itself (row 8)' },
-  { file: 'ui/topstate.ts', fn: 'enterForLine', line: "const where = isAcctNotice(n) ? 'here' : enterForLine(u, again, 'line', o, tapLoses(lineOpens(n, 'entered')), () => stillHis(n) && !lineOpensNothing(n))", why: 'openNotice — a bell line (rows 6, 7, 9b, 11, 15)' },
+  { file: 'state/belltap.ts', fn: 'enterForLine', line: "const w = enterForLine(rq.unit, again, 'bell', o, tapLoses('admin'), waiting)", why: 'openBellRequest — the bell itself (row 8)' },
+  { file: 'ui/topstate.ts', fn: 'enterForLine', line: "const where = isAcctNotice(n) ? 'here' : enterForLine(u, again, 'line', o, tapLoses(lineOpens(n, 'entered')), stands)", why: 'openNotice — a bell line (rows 6, 7, 9b, 11, 15)' },
   /* step K9 (§10 step 7, §5.3 — his D2403, D2621): the two doors into an input's window that bring the input's own
      squadron into view first (state/inputsqn.ts INPUT_DOORS 'belloil', 'oilcard') */
   { file: 'ui/topstate.ts', fn: 'enterForLine', line: "const w = enterForLine(inputSqn(row, pageUnit('own')), c => bellTap(from, c ?? carried), 'bell', carried ? { discard: [...carried] } : {}, tapLoses('inputs'), oilStill)", why: 'bellTap — the bell\'s own OIL tap, the input\'s squadron first (row 9, §5.3)' },
@@ -1098,7 +1099,7 @@ const PAGE_ROLL: PageRoll[] = [
   { file: 'ui/Login.tsx', at: 'setPage(back)', row: '13', now: 'must not', why: 'a sign-in reopening its page: a fresh session holds no form' },
   { file: 'ui/logout.ts', at: "setPage('tracker', discard", row: '14', now: 'carries', why: 'the Tracker brought forward for its question at Logout carries Logout\'s answer — never asks again (F3)' },
   { file: 'probe-bridge.ts', at: 'w.setPage = (p: string) => { setPage(p)', row: '18', now: 'must not', why: 'a test aid, not a press' },
-  { file: 'ui/topstate.ts', at: "setPage('help', {}, () =>", row: '7', now: 'asks', why: 'the bell\'s bug-report tap — its toast on the door\'s then, the bell\'s list closed first (drawn: card 154, picture 04; F9)' },
+  { file: 'ui/topstate.ts', at: "setPage('help', { still: () => bugAlert() }, () =>", row: '7', now: 'asks', why: 'the bell\'s bug-report tap — its toast on the door\'s then, the bell\'s list closed first (drawn: card 154, picture 04; F9)' },
   /* (re-pointed at G1-fix3 item 4 — the third reads' Opus F1, Fable F2: the period made puts it on screen, which drops "Selected
      days" kept across the page change, so the press asks first — sheetask.ts askWarSwitch with the page's forms, one card — and
      the page door carries that answer; still no counted page form can be open on Edit Schedule) */
@@ -1465,7 +1466,9 @@ const STILL_ROLL: StillCell[] = [
   { file: 'ui/interactions.ts', helper: 'askWarSwitch', at: 'at: mkp', cell: 'has it', calls: 'canEditSched', why: '"Create the period": canEditSched() and no createOilPeriodProblem (G1-fix4 item 1)' },
   { file: 'leavewar/ui/Chrome.tsx', helper: 'askWarSwitch', at: 'selectWar(to)', cell: 'has it', calls: 'getState', why: 'the Period picker: the period picked still one of the squadron\'s — an Undo of its Create can take it away under the card (G1-fix5 item 5, the fifth reads\' Opus F5); viewing a period needs no right, and a change of squadron or person answers the card Keep editing (ui/discard.ts)' },
   { file: 'leavewar/ui/ApprovalsPage.tsx', helper: 'askWarSwitch', at: 'selectWar(e.warId)', cell: 'has it', calls: 'getState', why: 'Approvals\' "+N pending in …": as the Period picker — the period still there (G1-fix5 item 5); the war switch needs no right' },
-  { file: 'leavewar/sync.ts', helper: 'askWarSwitch', at: 'enter)', cell: 'must not', why: 'a bell line about the other war of his own squadron: the Leave War page and any period on it are every user\'s to view; what its page door may still stop after the closing (a save it started) is his D3368\'s ruled case' },
+  /* (re-pointed at G1-fix7 — Astra's read of fix round 6, finding 1 step 4: "must not" was untrue for a line that leaves his
+     bell while the card stands; the bell line's own `still`, in its opts, is now this question's too) */
+  { file: 'leavewar/sync.ts', helper: 'askWarSwitch', at: 'enter)', cell: 'hands on', holds: 'still: pass.still, refused: pass.gone }, enter)', why: 'a bell line about the other war of his own squadron: the press\'s own `still` (the line still in his bell and still one that opens something — ui/topstate.ts tapStands) judged after the card before the Leave War windows close, its `gone` run instead (G1-fix7)' },
   { file: 'state/pick.ts', helper: 'trackerAtDoor', at: 'trackerAtDoor(u)', cell: 'its default', why: 'the pick: the default `still` is the pick\'s own — the squadron still his to read (mayRead, G1-fix4 item 2)' },
   { file: 'state/belltap.ts', helper: 'trackerAtDoor', at: 'trackerAtDoor(u, still)', cell: 'has it', calls: 'ownPageMayBe', why: 'the bell\'s door: its own first check — his pages may still be the line\'s squadron (G1-fix4 item 2)' },
   { file: 'state/pick.ts', helper: 'trackerSwitchAskAtDoor', at: 'false, still)', cell: 'hands on', holds: 'trackerSwitchAskAtDoor(String(unitById(u)?.num ?? u), false, still)', why: 'trackerAtDoor hands on its caller\'s `still` (G1-fix4 item 2)' },

@@ -94,7 +94,10 @@ export function bellTap(from?: HTMLElement | null, carried?: readonly string[]):
   if (bugAlert()) {
     const n = unseenReports()
     if (BELLLIST) setBellList(false)
-    setPage('help', {}, () => { HOOKS.toast(`${n} new bug report${n === 1 ? '' : 's'}`) })
+    /* (…and judged again after that card: a report still new to him — G1-fix7; seen meanwhile on his other device, or his
+       right to read them gone, Discard changes nothing and says nothing. No `gone`: the bell pressed again would open
+       something else) */
+    setPage('help', { still: () => bugAlert() }, () => { HOOKS.toast(`${n} new bug report${n === 1 ? '' : 's'}`) })
     notify(); return
   }
   const mine = me()
@@ -213,6 +216,17 @@ function lineOpensNothing(n: Notice): boolean {
   const man: any = (PEOPLE as any)[po.who]
   return !man || !!man.deleted || !!man.special
 }
+/* DOES THIS TAP STILL STAND — THE ONE BODY (G1-fix7 — his D2233; the four reads of fix round 6: Astra 1, Opus F1 and its
+   tidiness note 2, Fable F1 and F2, security S1): the line still in his bell and still one that opens something. Asked after
+   every wait a tap can meet — the Tracker's question (state/belltap.ts enterForLine's `valid`), the page door's "Discard
+   what you typed?" card on either road, a save it waited for, the landing after a wait (state/store.ts goneSince) — before
+   anything closes, saves or changes page. It was written out per branch and handed over per branch, so each round of reads
+   found the next branch that had not: the Plan line, the posting line, the Leave War line, his SANS reminder. openNotice
+   now builds it ONCE into the press's own opts (`o`), which every branch hands on, so no branch spells it and none can
+   leave it out; the page door is loud, in every test, about a bell press that hands none (testing/entry-checker.ts
+   `press`). The tap's first check is its second half alone (`lineOpensNothing` — read, and for an input "That input is
+   gone"); its first half is `again`'s own check, which runs nothing for a line no longer his */
+const tapStands = (n: Notice): boolean => stillHis(n) && !lineOpensNothing(n)
 /** the page a tap on `n` will open, or null (none, or a kind the table does not know) */
 export function lineOpens(n: Notice, where: LineEntry): string | null {
   if (isAcctNotice(n)) return null
@@ -239,8 +253,13 @@ export function lineOpens(n: Notice, where: LineEntry): string | null {
    at this tap, handed back by its door when the tap runs again; it is in `o`, which the page door keeps for the landing, so
    no ask of this tap asks twice. A tap not run again (Keep editing, a line no longer his) drops it */
 export function openNotice(n: Notice, carried?: readonly string[]): void {
-  const o = { line: n.id, ...(carried ? { discard: [...carried] } : {}) }
   const again = (c: readonly string[] | undefined = carried) => { if (stillHis(n)) openNotice(n, c); else notify() }
+  /* THE PRESS'S OWN OPTS, BUILT ONCE (G1-fix7 — `tapStands`, above): the line, his answer, and for every door after it
+     `still` — does this tap still stand — and `gone` — the tap again, whose first check then says what is gone: an
+     input's line read and "That input is gone" (his D3368), a Plan or posting line only read (D1691), a line no longer
+     his nothing at all. Every branch below hands `o` on whole; none adds its own */
+  const stands = (): boolean => tapStands(n)
+  const o: GuardOpts = { line: n.id, ...(carried ? { discard: [...carried] } : {}), still: stands, gone: () => again() }
   /* A PLAN LINE THAT WILL OPEN NOTHING ENTERS NOTHING (U2 fix round 1, fix 7 — the host's addition, agreed with chat 204):
      a man with no row on that squadron's Admin → Users today (archived, deleted, a placeholder, or on no list of it) —
      asked BEFORE the squadron is entered, so the tap never moves him to 149 for nothing: entering would close what he had
@@ -259,7 +278,7 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
      — Help's "Report a problem", his D3442 reading 6; the Fable check's F4. And the whole tap, judged after the Tracker's
      answer before it saves or drops the chart: the line still his and still one that opens something — G1-fix5 item 9,
      Astra's finding 3; gone, the tap runs again and the first check above says so, his D3368) */
-  const where = isAcctNotice(n) ? 'here' : enterForLine(u, again, 'line', o, tapLoses(lineOpens(n, 'entered')), () => stillHis(n) && !lineOpensNothing(n))
+  const where = isAcctNotice(n) ? 'here' : enterForLine(u, again, 'line', o, tapLoses(lineOpens(n, 'entered')), stands)
   /* the Tracker's question for unsaved chart edits is up first (§16 D2′), or a save still going: the tap goes on once it
      is answered; refused: the note under the line, nothing else */
   if (where === 'asked' || where === 'refused') return
@@ -345,8 +364,9 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
   /* (a Leave War line, above, and an input's line ask "Discard what you typed?" first — his D3446, card 156 part 1,
      round four's pictures 02 and 01) — and where the input is gone by the time that card or a wait is answered, the page
      door changes nothing and runs the tap again (`gone`), so the first check above says so: read, "That input is gone"
-     (his D3368; G1-fix6 item 3 — Astra's read of fix round 5, finding 2) */
-  openInputOnPage(n.iid, () => { markNoticeRead(n.id); setBellList(false) }, () => stillHis(n), { door: 'line', ...o, gone: () => again() })
+     (his D3368; G1-fix6 item 3 — Astra's read of fix round 5, finding 2; since G1-fix7 `gone` rides in `o`, as for every
+     branch above) */
+  openInputOnPage(n.iid, () => { markNoticeRead(n.id); setBellList(false) }, stands, { door: 'line', ...o })
 }
 /* AN INPUT'S WINDOW OPENS ONCE ITS PAGE IS THERE (the night of 24 Nov 26, the re-walk's B1 —
    tracker/msq-bell-input-ask.test.tsx). The Inputs page is asked for first. Where the Tracker holds unsaved chart edits on

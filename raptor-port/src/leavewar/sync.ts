@@ -1844,7 +1844,10 @@ export function openWarAt(iso: string, personId?: string | null, first?: () => v
   const to = warHolding(rawState().wars, iso)
   /* (`!there` — tapped from another page, the forms that page change loses are named on the same card: one press, one
      question — G1-fix3 item 3, the third reads' Fable F1 and Opus F2) */
-  askWarSwitch({ differs: !!to && to.period.id !== rawState().currentId, pass, alsoPage: !there }, enter)
+  /* (the press's own "still stands" — a bell line's, in its opts — is this question's too: judged after its card BEFORE the
+     Leave War windows close, its `gone` run instead; the page door judges the same `still` after its own card — G1-fix7,
+     Astra's read of fix round 6, finding 1 step 4) */
+  askWarSwitch({ differs: !!to && to.period.id !== rawState().currentId, pass, alsoPage: !there, still: pass.still, refused: pass.gone }, enter)
   raptorNotify()
 }
 

@@ -80,6 +80,9 @@ export type EntryChecker = {
   /** a real page change (state/view.ts setPage — G1-3, its brief's F10): from, to, and what it carries — a counted form a
    *  page change loses, open with neither his answer nor a mark nor the app's own move named, fails the test */
   page?: (from: string, to: string, pass: PagePass) => void
+  /** a press at the page door (state/store.ts setPage, ownSquadronFirst — G1-fix7): its door and opts — a bell press
+   *  (STILL_DOORS, below) that hands no `still` fails the test */
+  press?: (door: string | undefined, opts: GuardOpts) => void
   leave:(door: string, to: string, opts: GuardOpts) => void
   refused: (door: string, to: string, opts: GuardOpts, r: GuardRefusal) => void
   entry: (what: 'enter' | 'switch', to: string) => void
@@ -186,6 +189,16 @@ export function askDiscardAt(opts: GuardOpts, which: DiscardWhich = 'all', at?: 
 export type PagePass = ClosePass & { app?: string }
 /** a real page change is about to happen (state/view.ts setPage): the checker's page check (a no-op in the app) */
 export function checkPageChange(from: string, to: string, pass: PagePass): void { installed.checker?.page?.(from, to, pass) }
+/* THE DOORS WHOSE PRESS OWES THE PAGE DOOR ITS `still` (G1-fix7 — his D2233; the reads of fix round 6, all four): a bell
+   line ('line'), the bell's own taps ('bell') and the OIL list's card ('card') are each about a thing that can go while
+   "Discard what you typed?" stands — an input, a man's row, a request, the line itself — and the page door judges a press
+   again after a wait only by the `still` it was handed (state/store.ts goneSince). Handing it was opt-in, so each round of
+   reads found the next branch that had not. Now the bell's own code builds it once for every branch (ui/topstate.ts
+   openNotice's `o`, openInputOnPage; state/belltap.ts openBellRequest's `o`), and the page door tells the test set-ups'
+   checker of every press: one by these doors with none fails the test it happens in — in the app, a no-op */
+export const STILL_DOORS: readonly string[] = ['line', 'bell', 'card']
+/** a press is at the page door (state/store.ts setPage, ownSquadronFirst): the checker's press check (a no-op in the app) */
+export function checkPress(door: string | undefined, opts: GuardOpts): void { installed.checker?.press?.(door, opts) }
 /* tests only (§3.4): the checker that runs under every test — installed by the test set-ups (step K7) */
 export function setEntryChecker(c: EntryChecker | null): void { installed.checker = c }
 /** an entry by press or the role switch is about to go through: the checker's first check (a no-op in the app) */

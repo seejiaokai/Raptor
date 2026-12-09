@@ -134,9 +134,16 @@ export function openBellRequest(open: (then: () => void, o: GuardOpts) => void, 
   const rq = newestBellRequest()
   if (!rq) return false
   const again = (c: readonly string[] | undefined = carried) => { openBellRequest(open, toast, c) }
-  const o: GuardOpts = carried ? { discard: [...carried] } : {}
-  /* (the request still waiting, judged after the Tracker's answer before it saves or drops the chart — G1-fix5 item 9) */
-  const w = enterForLine(rq.unit, again, 'bell', o, tapLoses('admin'), () => bellRequests().some(x => x.id === rq.id))
+  /* THE REQUEST STILL WAITING, AND HE STILL THE ONE WHO PRESSED — the tap's one "still stands", built once into its opts
+     (G1-fix7 — the reads of fix round 6: Opus F2, Astra 2): judged after the Tracker's answer before it saves or drops the
+     chart (G1-fix5 item 9, the entry's `valid`), and — riding in `o` to `open` — by the page door after its "Discard what
+     you typed?" card or a wait (state/store.ts goneSince). Before, a request another admin answered while that card stood
+     still took him off Help, the report gone, to say "0 waiting for access to 142". No `gone`: the bell pressed again
+     with nothing left would open its list — he stays where he was, nothing said */
+  const who = me()
+  const waiting = (): boolean => me() === who && bellRequests().some(x => x.id === rq.id)
+  const o: GuardOpts = { ...(carried ? { discard: [...carried] } : {}), still: waiting }
+  const w = enterForLine(rq.unit, again, 'bell', o, tapLoses('admin'), waiting)
   if (w === 'asked' || w === 'refused') return true
   if (ownPageRefused('admin', 'bell', o, again)) return true
   open(() => {

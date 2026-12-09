@@ -301,7 +301,7 @@ describe('G1-3b — the store\'s page door asks by default; one re-run road (F1)
     const spy: EntryChecker = { ...base, closing: (s, p) => { marks.push(p.asks); base.closing?.(s, p) } }
     setEntryChecker(spy)
     try {
-      await act(async () => { doorSetPage('inputs', { door: 'line', asks: 'undrawn' }) })
+      await act(async () => { doorSetPage('inputs', { door: 'line', asks: 'undrawn', still: () => true }) })
       await settle()
     } finally { setEntryChecker(base) }
     expect(marks.length, 'the landing\'s closing ran').toBeGreaterThan(0)

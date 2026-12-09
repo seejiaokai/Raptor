@@ -52,7 +52,7 @@ import { holdNow, setBands, warBand, setHoldRelease, setEnteredByPick, enteredBy
 import { endUndoSession } from '../undo/timeline'
 import { setRole as lwSetRole } from '../leavewar/state/store'
 import { endTrackerSession, trackerSwitchNeeds, trackerSwitchAskAtDoor, trackerStayStanding, trackerEndArrange } from '../tracker/role.js'
-import { refuse, closeOpen, checkEntry, rawOnPurpose, passOf, askDiscardAt, type GuardOpts, type PagePass } from './guard'
+import { refuse, closeOpen, checkEntry, checkPress, rawOnPurpose, passOf, askDiscardAt, type GuardOpts, type PagePass } from './guard'
 import { saveGoing, waitForSave, dropDoorWait, closeThenEnter, discardFirst } from './doorwait'
 import { rebindStorageUnit, storageHeld } from '../tracker/storage.js'
 import { isHydrated, hydratePlan, hydrateRolesFor, persistWb } from './persist'
@@ -316,6 +316,8 @@ function goneSince(o: GuardOpts | undefined): boolean {
 const otherRoad = (o: PageOpts): PageOpts => (o.asks === 'undrawn' ? (({ asks: _samePage, ...r }) => r)(o) : o)
 /** THE PAGE DOOR — every page change by a press */
 export function setPage(p: string, o: PageOpts = {}, then?: (waited: boolean) => void): PageGo {
+  /* (a bell press hands its `still` — the test set-ups' check, a no-op in the app: G1-fix7, state/guard.ts STILL_DOORS) */
+  checkPress(o.door, o)
   if (p === view.CURPAGE || pageOffered(p)) {
     /* G1-3b — A PAGE CHANGE WITHIN ONE SQUADRON ASKS (his D3349, D3413; drawn on card 154 for the top bar's page tabs, the ☰
        menu's page links and the bell's bug-report tap — the G1-3 brief's Revision 3 and its Fable check F1): with two or more
@@ -351,6 +353,7 @@ export function setPage(p: string, o: PageOpts = {}, then?: (waited: boolean) =>
  *  squadron `then` runs at once; on another, his own squadron comes back first — the guard, the wait, the Tracker's
  *  question and the second ask — and `then` only once it is in view */
 export function ownSquadronFirst(o: PageOpts, then: (waited: boolean) => void): PageGo {
+  checkPress(o.door, o)
   if (!awayFromOwn()) { then(false); return 'went' }
   const { door, opts } = doorOf(o)
   return ownFirst(null, pressDoor(door, opts), () => { ownSquadronFirst(o, then) }, then)

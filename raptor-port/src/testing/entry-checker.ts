@@ -44,7 +44,7 @@
    - BY NAME: RAW_BY_NAME below — a test that makes it any other way (a raw switchRoleInForce, a page set raw so that the
      landing enters), by its file and full name, with the reason. */
 import { afterEach, beforeAll, beforeEach, expect } from 'vitest'
-import { setEntryChecker, type EntryChecker, type GuardOpts } from '../state/guard'
+import { setEntryChecker, STILL_DOORS, type EntryChecker, type GuardOpts } from '../state/guard'
 
 /* by name: { file — the test file's path under src/, test — its full name as vitest gives it (describe > … > test),
    why }. Matched exactly. */
@@ -97,6 +97,14 @@ export function makeEntryChecker(deps: CheckerDeps): Checker {
       if (raw || deps.rawByName?.() || pass.asks || pass.app) return
       const left = (deps.pageAtRisk?.() ?? []).filter(id => !pass.discard?.includes(id))
       if (left.length) fail(`[entry-checker] the page changed (${from} → ${to}) with "${[...new Set(left)].join(', ')}" at risk and no Discard carried — a press asks "Discard what you typed?" first (G1-3, his D3349), or carries the mark of a road with no card yet, or names the app's own move`)
+    },
+    /* 5. A BELL PRESS HANDS THE PAGE DOOR ITS `still` (G1-fix7 — state/guard.ts STILL_DOORS): the page door judges a press
+       again after its "Discard what you typed?" card or a wait only by the `still` it was handed, so a bell line, the bell
+       or the OIL list's card reaching it with none would drop his typing for a target gone meanwhile. Told from
+       state/store.ts setPage and ownSquadronFirst as the press arrives, before anything is asked */
+    press(door, opts) {
+      if (!door || !STILL_DOORS.includes(door) || opts.still) return
+      fail(`[entry-checker] a press by the door '${door}' reached the page door with no \`still\` — a bell press says whether it still stands after a wait (ui/topstate.ts tapStands, built into openNotice's opts; G1-fix7), so its target gone under "Discard what you typed?" drops nothing`)
     },
     leave(door, _to, opts) {
       const mine: Leave = { door, opts }

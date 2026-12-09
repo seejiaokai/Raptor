@@ -487,7 +487,7 @@ describe('G1-2b (a) — the other squadron\'s page door carries the Undo\'s answ
     await app('hunter')
     await topPick(third.u150)
     await helpTyped()
-    await act(async () => { doorSetPage('inputs', { door: 'line', asks: 'undrawn' }) })
+    await act(async () => { doorSetPage('inputs', { door: 'line', asks: 'undrawn', still: () => true }) })
     await settle()
     expect(cardSub()).toBe('Report a problem')
     expect(UNIT).toBe(third.u150)
