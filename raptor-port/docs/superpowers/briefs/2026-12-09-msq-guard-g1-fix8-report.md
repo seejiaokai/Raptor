@@ -131,4 +131,19 @@ All from `raptor-port`; logs in `D:/raptor-work/332/gfix8/`.
 | Check | Result |
 |---|---|
 | Each item's new tests, alone | PASS (`i1-green.txt` … `i5-green.txt`); the new file whole: 12 passed; the roll-call: 80 passed |
-| The neighbours by path filter, under the checks lock, after all items — `src/ui/msq-guard-`, `src/state/`, `src/tracker/msq-`, `src/ui/topstate`, `src/ui/Holi
+| The neighbours by path filter, under the checks lock, after all items — `src/ui/msq-guard-`, `src/state/`, `src/tracker/msq-`, `src/ui/topstate`, `src/ui/Holidays`, `src/ui/holidays`, `src/ui/Users`, `src/ui/msq-`, `src/leavewar/ui/warask` (`final-neigh.txt`) | 379 files: 6250 passed, 1 expected fail, 1 skipped, 9 to-do, **1 failed** — an older pin in `ui/msq-guard-pagedoor.test.tsx` that called `openNewPeriod` for Aug 2026, dates a leave period already covers (a press the Calendar's button never makes). Re-pointed to dates no period covers, with that premise asserted; its file then run alone (`pagedoor.txt`): **41 passed**. The whole filter was not run a second time |
+| Under the lock: `npm run build` (`final-build.txt`) | PASS |
+| Under the lock: `e2e/msq-guard-discard.spec.ts`, every project (`final-e2e.txt`) | PASS — 62 passed, port 4394 |
+| `npm run lint:changed` (`lint.txt`) | PASS — "no new finding" |
+| `npm run docsize` (`docsize.txt`) | PASS — "docsize OK — every record accounted for" (its standing note, "OVER by 1634, deferred (D29)", is the branch's) |
+| The full unit suite | NOT RUN, as briefed (the coordinator runs it) |
+
+The build, the browser test and the lint ran before that one test file was re-pointed; no app code changed after them.
+
+No browser case was added: every case is held by unit tests that press the real controls in jsdom.
+
+## Lesson for the walks (D1297)
+
+**"When a press waits, ask what it was FOR — the thing, not the kind of thing — and judge that same thing again; a run again
+that looks afresh can find a different target."** Filed here for the coordinator to write into the order's §7.11 if he keeps
+it. (Not written into the order by the builder.)
