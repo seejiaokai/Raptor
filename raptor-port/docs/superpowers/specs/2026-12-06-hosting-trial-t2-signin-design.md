@@ -79,6 +79,11 @@ One module-level record, never React state (StrictMode runs effects twice; the m
   iPhone is the walk's to answer. The same page, words and button. *(Added 10 Dec 26 — the round-2 Opus read,
   finding 1.)* A press that cannot reload because a save still waits shows the button's own busy look for one round
   of the claw, about 1.3 s, then the button comes back (D1636) *(added 10 Dec 26 — the round-3 Opus read, finding 2)*.
+  *(Changed 9 Dec 26 by his D3456: for that round the button is grey and unpressable and still reads "Retry", with no
+  new words; "Asking Microsoft…" shows only while Microsoft is asked. One press is enough: the reload it could not
+  make is owed, and the page reloads by itself the moment the save lands — if nobody has signed in since, the sign-in
+  still stands where only a fresh page helps, and no newer save waits. The button is never left grey waiting for the
+  save.)*
 - A fault of the app's own, on any way out of `'waiting'` — while an answer or a refusal is handled, when the clock
   runs out, or in telling the screen of the outcome, even after the session is made — always ends the same way for the
   current attempt: any session cleared, the state `'noanswer'` (never left at `'in'` or `'refused'`), one fixed console

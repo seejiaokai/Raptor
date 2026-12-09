@@ -6,8 +6,9 @@
      saved only in the stranger's own browser, where no admin sees it (D3365; D293's "Request access" stands in every
      other build). Its words as drawn (D3383): no word "trial", no "can't be added".
    - anything else with no session → "Microsoft hasn't answered yet" (§5.2), with Retry — so a session lost by a route
-     nobody foresaw lands on a page with a way forward, never a blank screen. While Retry waits its button reads
+     nobody foresaw lands on a page with a way forward, never a blank screen. While Microsoft is asked its button reads
      "Asking Microsoft…" and cannot be pressed again; its colour stays, only its words change (the look page's note).
+     A press that must wait for a save holds it grey for one round of the claw, still reading "Retry" (D3456).
    While the first answer is awaited this is never mounted: boot() holds the first paint and the start-up claw shows,
    nothing added (D3381).
 
@@ -38,14 +39,22 @@ export const PA_WORDS = {
   },
 } as const
 
+/* THE HELD RETRY'S GREY (his D3456, 9 Dec 26; drawn for him first). Set on the button itself: the sign-in card's `.go`
+   has no unpressable look of its own, and a rule added to the shared stylesheet would change the normal build. Solid,
+   never see-through (a half-transparent cyan over a dark card reads as a fault — the day button's note,
+   scheduler/04-pucks-sections.css); the app's own greys; the hover's brightening off. */
+const HELD_LOOK = { background: 'var(--edge-2)', color: 'var(--ink-2)', cursor: 'default', filter: 'none' } as const
+
 export function PaGate() {
   useVersion()
   const bandUp = useBandUp()
   const st = paState()
   const refused = st === 'refused'
-  /* busy while Microsoft is asked — and, for one round of the claw, after a press that could not reload because a save
-     still waits, so that press reads as tried (D1636; signin.ts holdRetry): the same look, nothing new */
+  /* unpressable while Microsoft is asked — "Asking Microsoft…", those words for that alone — and, for one round of the
+     claw, after a press that could not reload because a save still waits, so that press reads as tried (D1636;
+     signin.ts holdRetry): grey, its word still "Retry", no new words (D3456) */
   const busy = paRetryBusy()
+  const asking = st === 'waiting'
   const w = refused ? PA_WORDS.refused : PA_WORDS.noanswer
   return (
     <div className={'login' + (bandUp ? ' band-up' : '')} id="login">
@@ -59,8 +68,9 @@ export function PaGate() {
           <h2 className="acc-h">{w.h}</h2>
           {w.p.map(t => <p className="acc-p" key={t}>{t}</p>)}
           {!refused && (
-            <button type="button" className="go" id="paRetry" disabled={busy} aria-busy={busy || undefined}
-              onClick={() => retryPaSignIn()}>{busy ? PA_WORDS.noanswer.busy : PA_WORDS.noanswer.btn}</button>
+            <button type="button" className="go" id="paRetry" disabled={busy} aria-busy={asking || undefined}
+              style={busy && !asking ? HELD_LOOK : undefined}
+              onClick={() => retryPaSignIn()}>{asking ? PA_WORDS.noanswer.busy : PA_WORDS.noanswer.btn}</button>
           )}
         </div>
       </div>

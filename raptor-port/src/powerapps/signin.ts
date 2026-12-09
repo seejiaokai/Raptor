@@ -32,7 +32,7 @@ import { resetSession, notify } from '../state/store'
 import { SESSION } from '../state/auth'
 import { setPage } from '../state/view'
 import { REOPEN_KEY, RETRY_MIN_MS, takeReopen } from '../ui/pagedownload'
-import { saveWaiting } from '../storage/savewait'
+import { onSavesLanded, saveWaiting } from '../storage/savewait'
 
 export const PA_ANSWER_MAX_MS = 10_000
 
@@ -74,6 +74,7 @@ export function resetPaSignInForTests(): void {
   if (clock) clearTimeout(clock)
   if (retryHeld !== null) clearTimeout(retryHeld)
   retryHeld = null; heldNote = null
+  owedReload?.(); owedReload = null
   clock = null; state = 'idle'; attempt = 0; primed = null; settled = []; ask = askPlayer; libraryFailed = false
   reloadPage = () => { window.location.reload() }
 }
@@ -224,12 +225,14 @@ let reloadPage: () => void = () => { window.location.reload() }
 export function setPaReloadSeam(fn: (() => void) | null): void { reloadPage = fn ?? (() => { window.location.reload() }) }
 
 /* A PRESS THAT CANNOT RELOAD STILL READS AS TRIED (D1636, the failed-page Retry's rule; the round-3 Opus read, 10 Dec
-   26, finding 2): with a save still waiting the press showed nothing and the button stayed live. The button takes its
-   own busy look — the one it wears while Microsoft is asked — for one round of the claw (pagedownload.ts RETRY_MIN_MS,
-   about 1.3 s), then comes back. Nothing new on screen. */
+   26, finding 2): with a save still waiting the press showed nothing and the button stayed live. The button is held
+   unpressable for one round of the claw (pagedownload.ts RETRY_MIN_MS, about 1.3 s), then comes back — grey and still
+   reading "Retry" (his D3456, 9 Dec 26; PaGate.tsx draws it): "Asking Microsoft…" is only for when Microsoft is asked.
+   Nothing new on screen. */
 let retryHeld: ReturnType<typeof setTimeout> | null = null
 const RETRY_RETELL_MS = 250
-/** The Retry button is busy: Microsoft is being asked, or a press that could not reload is being shown as tried. */
+/** The Retry button cannot be pressed: Microsoft is being asked, or a press that could not reload is being shown as
+    tried. The gate tells the two apart by the state: only 'waiting' is the ask. */
 export function paRetryBusy(): boolean { return state === 'waiting' || retryHeld !== null }
 function holdRetry(): void {
   if (retryHeld !== null) return
@@ -242,20 +245,38 @@ function holdRetry(): void {
   notify()
 }
 
+/* the sign-in stands where only a fresh page is a way forward (retryPaSignIn, below, says why for each) */
+function wantsFreshPage(): boolean { return state === 'in' || state === 'idle' || (state === 'noanswer' && libraryFailed) }
+
+/* THE RELOAD A PRESS COULD NOT MAKE IS OWED, NOT DROPPED (his D3456, 9 Dec 26; as the sign-out's is, ui/logout.ts): one
+   press is enough. The moment the waiting save lands — the "Not saved" band's Retry, or the saver getting through by
+   itself — the page reloads with nothing more to press, if that press would still reload it: nobody signed in since,
+   the sign-in still where only a fresh page helps, and no newer save waiting. Listened for once however often Retry
+   is pressed; the button is never held for it — its one round is holdRetry's own. The reopen note is left as it is. */
+let owedReload: (() => void) | null = null
+function oweReload(): void {
+  if (owedReload) return
+  owedReload = onSavesLanded(() => {
+    owedReload = null
+    if (SESSION || !wantsFreshPage() || saveWaiting()) return
+    reloadPage()
+  })
+}
+
 /** The Retry of the "Microsoft hasn't answered yet" page. What a press does, by where the sign-in stands:
  *  - no answer came (the clock, a refusal by the player, an empty answer, a fault of the app's own): asks Microsoft
  *    again, with a fresh clock;
  *  - Microsoft's library itself did not download, or the page stands for a session lost some other way ('idle', or
- *    'in' with nobody signed in): reloads the page, which asks from the start — or, while a save still waits, reloads
- *    nothing and shows the button busy for one round of the claw;
+ *    'in' with nobody signed in): reloads the page, which asks from the start — or, while a save still waits, holds
+ *    the button for one round of the claw and reloads by itself once the save has landed;
  *  - a session in use, "not on the list", or an ask already waiting: nothing. */
 export function retryPaSignIn(): void {
   /* the same page also stands for a session lost by a route nobody foresaw (the design §1: "a page with a way forward"):
      there nothing is waiting to be asked again, and the library keeps its first answer for the life of the page, so the
      way forward is a fresh page, which asks Microsoft from the start (T2's code read, 7 Dec 26: Opus F1, Fable F1) */
   /* never over a save still waiting — the app never reloads then (storage/savewait.ts; ui/pageload.tsx, ui/logout.ts
-     the same): the press reloads nothing until the "Not saved" band's own Retry has landed it (the fix read, 7 Dec 26:
-     F1), and shows as tried meanwhile (holdRetry, above) */
+     the same): the press reloads nothing until that save has landed (the fix read, 7 Dec 26: F1), shows as tried
+     meanwhile (holdRetry, above), and its reload then follows by itself (oweReload, above — D3456) */
   /* and never under a session in use: the page is drawn only with nobody signed in, and a press that reached here any
      other way must not take the app from a person working in it (Astra's read of T2, 9 Dec 26, finding 3) */
   if (SESSION) return
@@ -266,9 +287,9 @@ export function retryPaSignIn(): void {
      refuse the app's own fetches, so it could never come and the reload would never follow (pageload.tsx, T3 (a)).
      Whether the player's reload alone brings a failed file back on an iPhone is the trial walk's to answer, as it is
      for that Retry. The reopen note is left as it is, so the page it names still opens after the fresh sign-in. */
-  if (state === 'in' || state === 'idle' || (state === 'noanswer' && libraryFailed)) {
-    if (saveWaiting()) holdRetry()
-    else reloadPage()
+  if (wantsFreshPage()) {
+    if (saveWaiting()) { oweReload(); holdRetry() }
+    else { owedReload?.(); owedReload = null; reloadPage() }
     return
   }
   if (state !== 'noanswer') return

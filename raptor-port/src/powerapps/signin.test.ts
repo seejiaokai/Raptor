@@ -437,6 +437,75 @@ describe('(d) two pages, late and stale answers', () => {
   })
 })
 
+/* his D3456, 9 Dec 26: a Retry pressed while a save still waits must reload the page, which is never done over an
+   unsaved change — so the reload is owed, and made by itself the moment the save lands, with nothing more to press */
+describe('(e2) the fresh page a Retry could not make while a save waited is owed, and made once the save lands', () => {
+  /* a saver the test moves by hand: its state, and the listeners savewait.ts onSavesLanded hangs on it */
+  function saver(status: string) {
+    const fns = new Set<() => void>()
+    const p = { status, onStatus: (fn: () => void) => { fns.add(fn); return () => { fns.delete(fn) } } }
+    watchSaves(p as any)
+    return { set: (to: string) => { p.status = to; for (const fn of [...fns]) fn() }, listeners: () => fns.size }
+  }
+  let reloads = 0
+  beforeEach(() => { reloads = 0; setPaReloadSeam(() => { reloads++ }) })
+  afterEach(() => { watchSaves(null) })
+
+  it('the save landing makes exactly one fresh page, by itself, the button never left grey waiting for it (D3456)', async () => {
+    const sv = saver('failed')
+    retryPaSignIn()
+    expect([reloads, paRetryBusy()]).toEqual([0, true])
+    await vi.advanceTimersByTimeAsync(RETRY_MIN_MS)
+    expect([reloads, paRetryBusy()], 'the round over, the save still waiting: pressable, nothing reloaded').toEqual([0, false])
+    sv.set('saving')
+    expect(reloads, 'on its way is not landed').toBe(0)
+    sv.set('saved')
+    expect(reloads, 'landed: the page carries on by itself').toBe(1)
+    sv.set('unsaved'); sv.set('saved')
+    expect([reloads, sv.listeners()], 'owed once, made once').toEqual([1, 0])
+  })
+  it('a save that lands inside the grey round makes the fresh page at once (D3456)', () => {
+    const sv = saver('unsaved')
+    retryPaSignIn()
+    sv.set('saved')
+    expect(reloads).toBe(1)
+  })
+  it('a save that lands after someone is signed in makes no fresh page (D3456)', async () => {
+    const sv = saver('failed')
+    retryPaSignIn()
+    store.resetSession({ name: 'ad', role: 'admin', pid: 'stiff' } as any)
+    expect(auth.SESSION).toBeTruthy()
+    sv.set('saved')
+    expect(reloads).toBe(0)
+  })
+  it('two presses while the save waits make one fresh page (D3456)', async () => {
+    const sv = saver('failed')
+    retryPaSignIn()
+    retryPaSignIn()
+    await vi.advanceTimersByTimeAsync(RETRY_MIN_MS)
+    retryPaSignIn()
+    expect(sv.listeners(), 'listened for once').toBe(1)
+    sv.set('saved')
+    expect(reloads).toBe(1)
+  })
+  it('the sign-in having moved on to asking Microsoft, the save landing makes no fresh page (D3456)', async () => {
+    const sv = saver('failed')
+    retryPaSignIn()
+    player(); primePaAnswer(); void startPaSignIn()
+    expect(paState()).toBe('waiting')
+    sv.set('saved')
+    expect(reloads).toBe(0)
+  })
+  it('a press once the save has landed makes its one fresh page, and nothing is owed after it (D3456)', async () => {
+    const sv = saver('failed')
+    retryPaSignIn()
+    /* landed without the saver saying so through its listeners */
+    watchSaves({ status: 'saved' } as any)
+    retryPaSignIn()
+    expect([reloads, sv.listeners()]).toEqual([1, 0])
+  })
+})
+
 describe('(f) the page a failed-download Retry asked to reopen (D1635)', () => {
   /* a note written by an earlier page: this page's own noteReopen marks it as its own, so the note is written raw */
   const note = (page: string, at = Date.now()) => sessionStorage.setItem(REOPEN_KEY, JSON.stringify({ page, at }))

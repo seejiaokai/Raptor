@@ -14,7 +14,7 @@ import * as accounts from '../state/accounts'
 import * as store from '../state/store'
 import * as auth from '../state/auth'
 import { identityKey, setTrialDigestsSeam } from './identity'
-import { paState, primePaAnswer, resetPaSignInForTests, retryPaSignIn, setAskSeam, setPaReloadSeam, startPaSignIn } from './signin'
+import { PA_ANSWER_MAX_MS, paState, primePaAnswer, resetPaSignInForTests, retryPaSignIn, setAskSeam, setPaReloadSeam, startPaSignIn } from './signin'
 import { watchSaves } from '../storage/savewait'
 import { PaGate, PA_WORDS } from './PaGate'
 import { RETRY_MIN_MS } from '../ui/pagedownload'
@@ -82,9 +82,10 @@ describe('the gate’s fallback page has a working way forward (Opus F1, Fable F
     } finally { watchSaves(null); resetPaSignInForTests() }
   })
   /* the round-3 Opus read, 10 Dec 26, finding 2: that press showed nothing at all and the button stayed live. As for the
-     failed-page Retry (D1636), a press that cannot reload still reads as tried: the button's own busy look for one
-     round of the claw, about 1.3 s, then back — no new words, no new look */
-  it('a press while a save waits reads as tried: the button’s busy look for one claw round, then Retry again; no fresh page, no ask', async () => {
+     failed-page Retry (D1636), a press that cannot reload still reads as tried — and by his D3456 (9 Dec 26) it reads so
+     without a word changing: the button goes grey for one round of the claw, about 1.3 s, still reading "Retry", then
+     comes back; "Asking Microsoft…" is only for when Microsoft is asked */
+  it('a press while a save waits makes no fresh page: the button stays "Retry", grey and unpressable for one claw round, then pressable again (D3456)', async () => {
     let reloads = 0
     setPaReloadSeam(() => { reloads++ })
     setAskSeam(() => { asks++; return new Promise(() => {}) })
@@ -95,18 +96,46 @@ describe('the gate’s fallback page has a working way forward (Opus F1, Fable F
     try {
       await act(async () => { r.render(<PaGate />) })
       const b = () => h.querySelector('#paRetry') as HTMLButtonElement
-      expect([b().disabled, b().textContent]).toEqual([false, PA_WORDS.noanswer.btn])
+      const look = () => [b().disabled, b().textContent, b().style.background !== '']
+      expect(look()).toEqual([false, PA_WORDS.noanswer.btn, false])
       await act(async () => { b().click() })
-      expect([b().disabled, b().textContent], 'busy at once').toEqual([true, PA_WORDS.noanswer.busy])
+      expect(look(), 'grey at once, its word unchanged').toEqual([true, PA_WORDS.noanswer.btn, true])
       await act(async () => { vi.advanceTimersByTime(RETRY_MIN_MS - 50) })
-      expect(b().disabled, 'still busy just short of one round').toBe(true)
+      expect(look(), 'still grey just short of one round').toEqual([true, PA_WORDS.noanswer.btn, true])
       await act(async () => { vi.advanceTimersByTime(50) })
-      expect([b().disabled, b().textContent], 'back after one round').toEqual([false, PA_WORDS.noanswer.btn])
+      expect(look(), 'back after one round, the save still waiting').toEqual([false, PA_WORDS.noanswer.btn, false])
       expect([reloads, asks, paState()]).toEqual([0, 0, 'idle'])
-      /* the save lands: the next press gets its fresh page */
-      watchSaves({ status: 'saved' } as any)
+    } finally {
+      await act(async () => { r.unmount() }); h.remove()
+      vi.useRealTimers(); watchSaves(null)
+    }
+  })
+  it('"Asking Microsoft…" shows only while Microsoft is asked, never on a press that waits for a save (D3456)', async () => {
+    setPaReloadSeam(() => {})
+    setAskSeam(() => { asks++; return new Promise(() => {}) })
+    vi.useFakeTimers()
+    const h = document.createElement('div'); document.body.appendChild(h)
+    const r = createRoot(h)
+    try {
+      /* no answer in ten seconds: the Retry page, whose Retry asks Microsoft again */
+      primePaAnswer(); void startPaSignIn()
+      await act(async () => { vi.advanceTimersByTime(PA_ANSWER_MAX_MS) })
+      expect(paState()).toBe('noanswer')
+      await act(async () => { r.render(<PaGate />) })
+      const b = () => h.querySelector('#paRetry') as HTMLButtonElement
+      const look = () => [b().disabled, b().textContent, b().style.background !== '']
+      expect(look()).toEqual([false, PA_WORDS.noanswer.btn, false])
       await act(async () => { b().click() })
-      expect([reloads, asks]).toEqual([1, 0])
+      expect(asks, 'Microsoft is asked again').toBe(2)
+      expect(look(), 'asking: the words change, the colour stays').toEqual([true, PA_WORDS.noanswer.busy, false])
+      await act(async () => { vi.advanceTimersByTime(PA_ANSWER_MAX_MS) })
+      expect(look(), 'no answer again').toEqual([false, PA_WORDS.noanswer.btn, false])
+      /* the page now stands for a session lost some other way, a save waiting: that press asks nobody */
+      resetPaSignInForTests(); setPaReloadSeam(() => {})
+      watchSaves({ status: 'failed' } as any)
+      await act(async () => { store.notify() })
+      await act(async () => { b().click() })
+      expect([asks, ...look()], 'held, never "Asking Microsoft…"').toEqual([2, true, PA_WORDS.noanswer.btn, true])
     } finally {
       await act(async () => { r.unmount() }); h.remove()
       vi.useRealTimers(); watchSaves(null)
