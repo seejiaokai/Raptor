@@ -3027,7 +3027,7 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** A guided-set-up checklist: before any order or start button, read the commitment length, the amount due today, the date and amount of the first charge, and whether it renews to paid; switch auto-renew off straight after unless he chose otherwise; name the button not to press (e.g. "Cancel subscription" ends the trial now) when it sits beside the one to press; when a documented menu path is missing, give the direct address and two fallbacks in one message.
 **Principle:** In a vendor's billing flow, "free" describes today only; the renewal terms decide the cost, and they are read on the live page before the confirming click, not taken from documentation.
 
-### Observation 1277: After a records merge, the archive can hold the same ruling row twice
+### Observation 1280: After a records merge, the archive can hold the same ruling row twice
 
 **Status:** OPEN
 **Date:** 9 Dec 26
@@ -3058,3 +3058,30 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 - The rounds run are named in the report.
 
 **Principle:** A review loop needs an exit defined by severity, not by silence. Blind readers will always find something smaller in fresh code, including the code written to answer them.
+### Observation 1277: Build a blind reader's comparison copy from the commits, not the working copy
+
+**Status:** OPEN
+**Date:** 9 Dec 26
+**Session context:** [RULES-CHAINS-RESTATE] on the Inputs page (chat 330), the round-2 blind read (1276 is the M365 hosting branch's)
+**Skill:** New skill candidate: rules-chain-restate (see Observation 1274)
+**Type:** open-source
+**Phase/Area:** preparing the readers' folder
+
+**Issue:** The host built the round-2 readers' patch with `git diff HEAD~1 -- .claude`, which compares the working copy, not the commit. Another chat's uncommitted settings change in the shared checkout rode into the patch; both blind readers (Astra and a fresh Opus) spent their one finding on it, though it was never on the branch.
+**Suggested improvement:** In the job's read-folder step, always diff commit to commit (`git diff origin/main..HEAD`, `git diff HEAD~1..HEAD`) and copy files with `git show <commit>:<path>`, never from the working tree; check the patch's file list against `git show --stat` before sending it.
+**Principle:** What a reviewer reads must be exactly what will ship; build it from the recorded history, never from a working directory that other hands can touch.
+**Reference file:** raptor-port/docs/superpowers/briefs/2026-12-09-chains-inputs/results.md
+
+### Observation 1278: When a record leaves, repoint the live records whose marks name it
+
+**Status:** OPEN
+**Date:** 9 Dec 26
+**Session context:** [RULES-CHAINS-RESTATE] on the Inputs page (chat 330)
+**Skill:** New skill candidate: rules-chain-restate (see Observation 1274)
+**Type:** open-source
+**Phase/Area:** archiving the old rows
+
+**Issue:** Three rows that stayed live carried a change mark naming a ruling this batch archived. The gate requires a page line stating a ruling to cite its changer, so it demanded the archived number back on three lines, and the archive tool rolled every file back. A note placed inside the mark failed too, because the gate reads every number from "BY" to the colon.
+**Suggested improvement:** Before archiving, list every live row whose mark names a leaving ruling (one grep for "BY D<n>" per leaving number) and point each mark at the carrier, a note after the bold mark saying whose it was; put this in the job's steps beside "other pages' lists drop the leaving numbers".
+**Principle:** Retiring a record means updating every live reference to it, including references inside other records' history marks, not only the visible lists.
+**Reference file:** raptor-port/docs/superpowers/briefs/2026-12-09-chains-inputs/results.md
