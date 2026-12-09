@@ -3891,3 +3891,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** The backup copied each file to the scratchpad under its bare file name. Two of the five were both named guard.ts in different folders, so the second copy overwrote the first. The put-back then wrote one file's content over the other, and the byte comparison passed because it compared against the same overwritten backup. The type check caught it at the next build ("no exported member"); the lost edit was re-applied by hand.
 **Suggested improvement:** In the red-first section, when setting already-written code back to the last commit, keep the backups by full relative path (or skip backups entirely: commit-free tools such as writing the committed version to a temp path and comparing with the working file), and check the put-back against the version control diff (the changed-files list and line counts) rather than against the backup alone.
 **Principle:** A backup keyed by a name that is not unique is not a backup; verify a restore against an independent record (the diff), never against the copy that may itself be wrong.
+
+### Observation 1282: Fix reports keep listing "another admin meanwhile" re-walk steps that this build can never walk
+
+**Status:** OPEN
+**Date:** 2026-12-09
+**Session context:** chat 332, G1's fix rounds 8 and 9 and the short walk owed for fixes 6-9 (numbered past 1281, the highest on any open branch: claude/m365-hosting-trial-264)
+**Skill:** New skill candidate: fix-round re-walk planning (the bug-check order §5 "re-walk what the fixes touched", walk-scripts §3)
+**Type:** open-source
+**Phase/Area:** the builder's "Re-walk steps" section and the walker's brief
+
+**Issue:** Fix rounds 6-9 each wrote re-walk steps that need a second admin's (or a second device's) change to land while a question card stands. In this build two tabs or devices never see each other's change (no live sync until the database), so two chats in a row (325, 332) had to discover and write "NOT WALKED" for most of them. One step also needed a control that does not exist yet (moving a man to another squadron waits for Transfer). The walk owed shrank to the controls, and the "meanwhile" halves stood only on unit tests that write the other admin's change into the store.
+**Suggested improvement:** In the fix builder's brief and the walk brief, state up front which kinds of "meanwhile" change the running build can deliver to an open tab (the clock, the same tab's own actions) and which it cannot (another person, another device). The builder marks each re-walk step walkable or not on that basis, and names the unit test that carries each unwalkable one. Before a step that needs a set-up control, the walk brief checks that the control exists in the build.
+**Principle:** A re-walk plan is only as good as the build's ability to reproduce the set-up; name what the running system cannot deliver before writing steps that depend on it, and point each unwalkable step at the test that stands in for it.
