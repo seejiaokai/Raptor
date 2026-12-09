@@ -31,6 +31,12 @@ export type GuardOpts = {
      it asks. Since G1-4 the Undo and Redo carry none either: they ask in their own hook (state/undo-wire.ts squadronRefusal,
      his D3413 137 A), and their closing and page changes carry his answer */
   asks?: DiscardMark
+  /* THE PRESS'S OWN "STILL GOES THROUGH", FOR THE LANDING'S TRACKER QUESTION (G1-fix5 item 9 — Astra's read of fix round 4,
+     finding 3): a press whose page change lands him on his own squadron, the Tracker held on another, is asked "Save them
+     before switching to …?" by the landing (state/store.ts landOwn); what it opens after (the bell's OIL question, still his)
+     was judged only once the landing had saved or dropped the chart. Handed here, the landing's question judges it after
+     his answer, before Save or Discard acts: false — a Stay, nothing landed, nothing opened */
+  still?: () => boolean
 }
 export type DiscardMark = 'undrawn'
 /* what refuses: the kind of thing open, the row's id and the page the thing is drawn on ('any' for one drawn over every

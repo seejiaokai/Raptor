@@ -118,8 +118,11 @@ export function bellTap(from?: HTMLElement | null, carried?: readonly string[]):
          …AND THE INPUT'S OWN SQUADRON FIRST (step K9 — the plan §5.3; his D2621: "a bell line about such an input brings
          its squadron into view first"; state/inputsqn.ts INPUT_DOORS 'belloil'): refused, or waiting for the Tracker's
          question or a save, nothing opens and the bell is pressed again once answered; where his pages may never be its
-         squadron (a moved man's old input), the window opens where he is (D2621). */
-      const w = enterForLine(inputSqn(row, pageUnit('own')), c => bellTap(from, c ?? carried), 'bell', carried ? { discard: [...carried] } : {}, tapLoses('inputs'))
+         squadron (a moved man's old input), the window opens where he is (D2621).
+         (the whole tap judged after the Tracker's answer, before it saves or drops the chart: the input still there and its
+         OIL question still his — G1-fix5 item 9, Astra's finding 3) */
+      const oilStill = () => { const m = me(); return !!m && !!inpById(oilHit.iid) && oilPendingFor(m).some(h => h.iid === oilHit.iid) }
+      const w = enterForLine(inputSqn(row, pageUnit('own')), c => bellTap(from, c ?? carried), 'bell', carried ? { discard: [...carried] } : {}, tapLoses('inputs'), oilStill)
       if (w === 'asked' || w === 'refused') return
       /* (the page change asks "Discard what you typed?" first, the card from the bell, carrying any answer the entry took —
          his D3446, card 156 part 1; named for his look in the G1-5 report: R1, R13. The bell's list closed first: the Fable check F4) */
@@ -245,8 +248,10 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
   const mine = me()
   const u = sansDueOf(n) && !n.u && mine ? homeOn(mine, todayIso()) : n.u
   /* (what the tap loses: the forms the entry's closing closes, and those of the page shown where the tap then opens another
-     — Help's "Report a problem", his D3442 reading 6; the Fable check's F4) */
-  const where = isAcctNotice(n) ? 'here' : enterForLine(u, again, 'line', o, tapLoses(lineOpens(n, 'entered')))
+     — Help's "Report a problem", his D3442 reading 6; the Fable check's F4. And the whole tap, judged after the Tracker's
+     answer before it saves or drops the chart: the line still his and still one that opens something — G1-fix5 item 9,
+     Astra's finding 3; gone, the tap runs again and the first check above says so, his D3368) */
+  const where = isAcctNotice(n) ? 'here' : enterForLine(u, again, 'line', o, tapLoses(lineOpens(n, 'entered')), () => stillHis(n) && !lineOpensNothing(n))
   /* the Tracker's question for unsaved chart edits is up first (§16 D2′), or a save still going: the tap goes on once it
      is answered; refused: the note under the line, nothing else */
   if (where === 'asked' || where === 'refused') return
@@ -351,6 +356,11 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
    carried to the door and the landing. Exported for the OIL list's card (ui/OilDayList.tsx). */
 export function openInputOnPage(iid: string, first?: () => void, still?: () => boolean, opts: PageOpts = {}): void {
   const who = me()
+  /* (the same test handed to the landing's Tracker question, judged before it saves or drops the chart — G1-fix5 item 9,
+     state/guard.ts GuardOpts `still`; the test below stays, as the belt) */
+  const goes = () => me() === who && (!still || still()) && !!inpById(iid)
+  // eslint-disable-next-line no-param-reassign -- the press's opts carried on with its own `still` added, the call's words kept as the page door's roll-calls read them
+  opts = { ...opts, still: goes }
   setPage('inputs', opts, waited => {
     if (waited && (me() !== who || (still && !still()))) return
     const row = inpById(iid)

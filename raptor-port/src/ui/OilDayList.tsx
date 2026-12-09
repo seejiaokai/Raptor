@@ -151,7 +151,8 @@ function Body({ from, to, unit, name, fresh, plain, hold }: { from: string; to: 
     const o = { skip: ['oilday'], ...(carried ? { discard: [...carried] } : {}) }
     const iid = String(r.iid)
     const again = (c: readonly string[] | undefined = carried) => { const x = inpById(iid); if (x) openInput(x, c) }
-    const w = enterForLine(inputSqn(r, pageUnit('own')), again, 'card', o, tapLoses('inputs'))
+    /* (the card's input still there, judged after the Tracker's answer before it saves or drops the chart — G1-fix5 item 9) */
+    const w = enterForLine(inputSqn(r, pageUnit('own')), again, 'card', o, tapLoses('inputs'), () => !!inpById(iid))
     if (w === 'asked' || w === 'refused') return
     /* ("Discard what you typed?" is not drawn for this card yet: its mark in this literal only, never in `o`, which
        enterForLine shares — the G1-3 brief's Revision 3, its Fable check F3, F4) */

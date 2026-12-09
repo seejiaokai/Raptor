@@ -22,7 +22,7 @@ import * as st from './storage.js'
 import { TrackerPage } from './TrackerPage'
 import { Whiteboard } from '../storage/whiteboard'
 import { trackerTarget } from '../storage/adapters'
-import { saveAccess, signIn, sessionFor } from '../state/accounts'
+import { saveAccess, signIn, sessionFor, requestAccess, accountsLoad, requestByName, declineRequest } from '../state/accounts'
 import { SESSION, ME, setSession, setMe } from '../state/auth'
 import { todayIso, removeGrant } from '../state/units'
 import { pageUnit, setTrkUnitProbe } from '../state/perms'
@@ -160,6 +160,35 @@ describe('a bell line pressed over unsaved chart edits, the right behind it ende
     await tidy()
   })
 
+  /* G1-FIX5 ITEM 9 — THE LINE'S TARGET GONE WHILE THE TRACKER ASKS (Astra's read of fix round 4, finding 3, RC5-BELL-GONE):
+     the bell's `still` judged only his right to the squadron, so with the input deleted while "Save them before switching to
+     149?" stood, "Discard them" dropped (or "Save them" saved) the chart for a tap that then found the input gone. The bell's
+     door now judges the whole pending tap (state/belltap.ts enterForLine's `valid` — the line still his and its input still
+     there, read without writing): false — the chart untouched (a Stay), and the tap run again, which handles the line as his
+     D3368 says: no squadron entered, his open work kept, the line read, "That input is gone" */
+  for (const [how, v] of [['Discard them', '__alt__'], ['Save them', true]] as const) {
+    it(`G1-fix5 item 9 — RC5-BELL-GONE: the input deleted while the question stands, "${how}": still 142, the chart untouched, the line read, "That input is gone"`, async () => {
+      await chartEdit('RC5-BELL-GONE-' + String(v))
+      const row = plant({ iid: 'rc5-gone-' + String(v), person: PID.osprey, type: 'ATT C', date: 'Jul 15', by: PID.hunter })
+      const line = filerLine(row)
+      await act(async () => { openNotice(line); await tick() })
+      expect(C.dlg?.msg, 'the premise: the question is asked').toContain('Save them before switching to 149?')
+      expect(C.sylDirty, 'the premise: the chart dirty').toBe(true)
+      /* an incoming deletion of that input — the viewer, his squadron and his Plan of 149 unchanged */
+      await act(async () => { INPUTS.splice(INPUTS.indexOf(row), 1); notify(); await tick() })
+      expect(C.dlg, 'the premise: the question still stands').toBeTruthy()
+      const t0 = (HOOKS.toast as any).mock.calls.length
+      await answer(v)
+      await act(async () => { await settle() })
+      expect([UNIT, CURPAGE, INPEDIT], 'still on 142, no input window').toEqual(['u142', 'viewsched', null])
+      expect(C.sylDirty, 'the chart change still unsaved and intact').toBe(true)
+      /* (said by the tap's own first check for a line that opens nothing — the one that also marks it read; this line is
+         made here, not stored, so its read mark cannot be watched) */
+      expect((HOOKS.toast as any).mock.calls.slice(t0).map((c: any[]) => String(c[0])), 'his D3368: said once').toEqual(['That input is gone'])
+      await tidy()
+    })
+  }
+
   it('(control) the Plan still his: Discard enters 149 and opens the line\'s input', async () => {
     await chartEdit('F3-KEPT')
     const row = plant({ iid: 'f3-osprey-2', person: PID.osprey, type: 'ATT C', date: 'Jul 15', by: PID.hunter })
@@ -196,6 +225,8 @@ describe('the bell\'s own OIL question, pressed in the member view over a held d
     expect(INPEDIT, 'no window for a question that is gone').toBeNull()
     expect(OILASK, 'and no OIL question left armed for the next window').toBeNull()
     expect(saidOil(), '"confirm your OIL" is not said').toBe(false)
+    /* G1-fix5 item 9 (Astra's finding 3): and the chart is not dropped for a tap that will open nothing */
+    expect(C.sylDirty, 'G1-fix5 item 9 — the chart change still unsaved').toBe(true)
     await tidy()
     await act(async () => { if (CURPAGE !== 'viewsched') setPage('viewsched'); notify(); await settle() })
   })
@@ -225,6 +256,80 @@ describe('the bell\'s own OIL question, pressed in the member view over a held d
     await tidy()
     await act(async () => { switchRoleView(); await settle() })
   })
+})
+/* G1-FIX5 ITEM 9 — THE ACCESS REQUEST'S ROAD (Astra's finding 3, "cover the access-request route"): the lit bell over unsaved
+   chart edits opens 149's newest waiting request; answered by another admin while the Tracker's question stands, the chart is
+   neither dropped nor saved for a tap that will open nothing */
+describe('G1-fix5 item 9 — the bell\'s access request answered by another admin while the Tracker asks', () => {
+  /* (each test its own asker and its own chart edit's name: a name already on the chart asks something else) */
+  async function requestAsked(tag: string) {
+    signInAs(`newb-${tag}@mail`)
+    expect(requestAccess({ cs: `NB${tag}`.slice(0, 14), ini: 'NB', seat: 'FCP', cat: 'C' }, 'u149'), 'the premise: a request to join 149').toBeNull()
+    accountsLoad()
+    const id = requestByName(`newb-${tag}@mail`)!.id
+    signInAs('hunter')
+    await act(async () => { setPage('viewsched'); notify(); await settle() })
+    await chartEdit(`RC5-ACCESS-${tag}`)
+    await act(async () => { bellTap(); await tick() })
+    expect(C.dlg?.msg, 'the premise: the question is asked').toContain('Save them before switching to 149?')
+    return id
+  }
+  for (const [how, v] of [['Discard them', '__alt__'], ['Save them', true]] as const) {
+    it(`declined by Saber while the question stands, "${how}": still 142, the chart untouched`, async () => {
+      const id = await requestAsked(v === true ? 's' : 'd')
+      expect(asOther('saber', () => declineRequest(id)), 'Saber declines it').toBeNull()
+      await act(async () => { notify(); await tick() })
+      expect(C.dlg, 'the premise: the question still stands').toBeTruthy()
+      await answer(v)
+      await act(async () => { await settle() })
+      expect([UNIT, CURPAGE], 'still on 142, nothing opened').toEqual(['u142', 'viewsched'])
+      expect(C.sylDirty, 'the chart change still unsaved and intact').toBe(true)
+      await tidy()
+    })
+  }
+  it('(control) still waiting: "Discard them" enters 149 on its Waiting list, the edits dropped', async () => {
+    const id = await requestAsked('c')
+    await answer('__alt__')
+    await act(async () => { await settle() })
+    expect([UNIT, CURPAGE, C.sylDirty]).toEqual(['u149', 'admin', false])
+    asOther('saber', () => declineRequest(id))
+    await tidy()
+    await pick('u142')
+  })
+})
+/* G1-FIX5 ITEM 9 — THE BELL'S OIL QUESTION BY A PRESS (Astra's finding 3, "the pending-OIL route"): Hunter on 149 by his own
+   pick, unsaved chart edits on its Tracker, the bell's own OIL question for his 142 duty — the entry's question "Save them
+   before switching to 142?"; answered by someone else meanwhile, the chart is neither dropped nor saved */
+describe('G1-fix5 item 9 — the bell\'s OIL question answered by someone else while the Tracker asks (on 149 by a pick)', () => {
+  const SAT = '2026-07-18'
+  async function oilAsked(tag: string) {
+    await pick('u149')
+    await chartEdit(`RC5-OIL-${tag}`)
+    const row = plant({ iid: `rc5-oil-${tag}`, person: PID.hunter, type: 'Duty', date: 'Jul 18' })
+    expect(oilPendingFor(PID.hunter).map(h => h.iid), 'the premise: his weekend duty waits for an OIL answer').toContain(row.iid)
+    await act(async () => { bellTap(); await tick() })
+    expect(C.dlg?.msg, 'the premise: the question is asked').toContain('Save them before switching to 142?')
+    return row
+  }
+  for (const [how, v] of [['Discard them', '__alt__'], ['Save them', true]] as const) {
+    it(`answered meanwhile, "${how}": still 149, no window, the chart untouched`, async () => {
+      const row = await oilAsked(v === true ? 's' : 'd')
+      row.oil = { [SAT]: 0 }   /* an admin's No, arrived meanwhile */
+      expect(oilPendingFor(PID.hunter).map(h => h.iid), 'the premise: nothing left to ask').not.toContain(row.iid)
+      await answer(v)
+      await act(async () => { await settle() })
+      expect([UNIT, INPEDIT], 'not moved, nothing opened').toEqual(['u149', null])
+      expect(C.sylDirty, 'the chart change still unsaved and intact').toBe(true)
+      await tidy()
+      /* (home again by the pick, its own question answered "Discard them" if the chart still asks) */
+      await act(async () => {
+        const p = pickSquadron('u142')
+        for (let i = 0; i < 20 && !C.dlg; i++) await tick()
+        if (C.dlg) C.dlgClose('__alt__')
+        await p; await settle()
+      })
+    })
+  }
 })
 /* (PEOPLE is read only so the planted inputs name real people) */
 void PEOPLE

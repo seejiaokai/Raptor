@@ -163,7 +163,9 @@ function landOnOwnPage(step: KeptDoor | null): void {
 function landOwn(want: string | null, kept: KeptDoor | null): Promise<boolean> | null {
   const home = myUnit(todayIso())
   const trk = trkUnitNow()
-  const asked = storageHeld() && trk && trk !== home ? trackerSwitchAskAtDoor(String(unitById(home)?.num ?? home)) : kept ? trackerStayStanding() : null
+  /* (the press's own "still goes through", where it handed one — G1-fix5 item 9, state/guard.ts GuardOpts `still`: judged
+     after his answer before Save or Discard acts; his home itself is always his, so none is needed for the landing) */
+  const asked = storageHeld() && trk && trk !== home ? trackerSwitchAskAtDoor(String(unitById(home)?.num ?? home), false, kept?.opts.still) : kept ? trackerStayStanding() : null
   if (!asked) {
     /* "NOT SAVED" AND A SAVE STILL GOING ARE ASKED BEFORE ANYTHING CLOSES (KR's FULL check, 6 Dec 26 — the fresh Fable's
        F2; the plan §5, steps 2 and 3 before 6). A press through setPage or ownSquadronFirst asked both in this same turn,

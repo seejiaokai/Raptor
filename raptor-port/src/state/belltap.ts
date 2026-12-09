@@ -81,8 +81,14 @@ export type LineEntry = 'here' | 'entered' | 'no' | 'asked' | 'refused'
  *  every other `again` hands back what the press already carries — so a tap run again after the Tracker's question, or a
  *  save it waited for, never asks twice (the G1-2b brief's Fable check F1). `loses` — the forms the tap loses: every form
  *  the closing closes ('all'), or with them a form only the page change after the entry loses ('signout' — Help's "Report
- *  a problem", his D3442 reading 6: the caller knows what its tap opens — tapLoses, below; F4). */
-export function enterForLine(u: string | null | undefined, again?: (carried?: readonly string[]) => void, door = 'line', opts: GuardOpts = {}, loses: DiscardWhich = 'all'): LineEntry {
+ *  a problem", his D3442 reading 6: the caller knows what its tap opens — tapLoses, below; F4).
+ *  `valid` — THE WHOLE PENDING TAP, READ WITHOUT WRITING (G1-fix5 item 9 — Astra's read of fix round 4, finding 3): what the
+ *  caller's tap, run again, would still open — the line still his and its input still there, the OIL question still his, the
+ *  request still waiting. Judged with his right in the Tracker's `still`, so a target gone while "Save them before
+ *  switching to …?" stands leaves the chart untouched (a Stay — before, "Discard them" dropped it, or "Save them" saved it,
+ *  for a tap that then found nothing); and the tap is then run again, so its own first checks handle what is gone (an
+ *  input's line: no squadron entered, his open work kept, the line read, "That input is gone" — his D3368). */
+export function enterForLine(u: string | null | undefined, again?: (carried?: readonly string[]) => void, door = 'line', opts: GuardOpts = {}, loses: DiscardWhich = 'all', valid?: () => boolean): LineEntry {
   if (!u || u === pageUnit('own')) return 'here'
   if (!ownPageMayBe(u)) return 'no'
   if (refuse(door, u, opts)) return 'refused'
@@ -92,9 +98,14 @@ export function enterForLine(u: string | null | undefined, again?: (carried?: re
   /* (the Tracker's question judges this door's own first check again right after his answer, before Save or Discard acts —
      his pages may still be the line's squadron: G1-fix4 item 2, the fourth reads' security S1. Before, his right gone while
      it stood, "Discard them" dropped the chart edits and the tap run again stopped at 'no') */
-  const still = () => ownPageMayBe(u)
+  const still = () => ownPageMayBe(u) && (!valid || valid())
   const ask = trackerAtDoor(u, still)
-  if (ask) { void ask.then(go => { if (go && again) again(opts.discard) }); return 'asked' }
+  /* (Save or Discard: the tap again, as before. A bell LINE answered as a Stay — his own, or because the target went
+     meanwhile — with the target gone and his right kept: the line again too, so its own first check says what is gone and
+     marks it read, nothing entered — his D3368. The bell's own taps and the OIL list's card simply stay: run again, a tap of
+     the bell with nothing left to open would open the bell's list instead. His right gone: nothing, as before) */
+  const sayGone = () => door === 'line' && !!valid && ownPageMayBe(u) && !valid()
+  if (ask) { void ask.then(go => { if (again && (go || sayGone())) again(opts.discard) }); return 'asked' }
   if (!closeOpen(opts.skip ?? [], passOf(opts))) return 'refused'
   if (saveGoing()) { waitThenAgain(again, opts.discard); return 'asked' }
   enterSquadron(u, holdNow() === 'war', true)
@@ -124,7 +135,8 @@ export function openBellRequest(open: (then: () => void, o: GuardOpts) => void, 
   if (!rq) return false
   const again = (c: readonly string[] | undefined = carried) => { openBellRequest(open, toast, c) }
   const o: GuardOpts = carried ? { discard: [...carried] } : {}
-  const w = enterForLine(rq.unit, again, 'bell', o, tapLoses('admin'))
+  /* (the request still waiting, judged after the Tracker's answer before it saves or drops the chart — G1-fix5 item 9) */
+  const w = enterForLine(rq.unit, again, 'bell', o, tapLoses('admin'), () => bellRequests().some(x => x.id === rq.id))
   if (w === 'asked' || w === 'refused') return true
   if (ownPageRefused('admin', 'bell', o, again)) return true
   open(() => {
