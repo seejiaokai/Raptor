@@ -310,7 +310,11 @@ export function Matrix() {
      `listOpen` false (it reads the day's corner mark), so the list was swapped for that entry's own window and the award
      editor's typing went with it, nothing asked. The list says when its editor is drawn (DayList `onHold`); from then the
      cell keeps its list until the list is closed or another cell opens — nothing dropped, nothing new asked. Kept by CELL,
-     gone with the cell, as the note above */
+     gone with the cell, as the note above.
+     …AND GONE WITH THE LIST (G1-fix6 item 1 — the sixth reads' Fable F1, Opus F2): a day emptied by the list's own Deletes
+     took the list off the screen but left the hold, so the first entry to arrive brought the list back over the day's own
+     window, its typing gone. The list says when it leaves the screen (DayList `onRelease`, on unmount) and the hold of its
+     own cell goes; the reset on `openKey` below stays as the belt */
   const [listHeld, setListHeld] = useState<string | null>(null)
   useEffect(() => { setListHeld(k => (k === openKey ? k : null)) }, [openKey])
   /* …HANDED OVER ONCE (round 3c, R3c-2 — the third blind read's 3): kept by cell alone, every later day's list of the same
@@ -4435,6 +4439,7 @@ export function Matrix() {
           }}
           onClose={close}
           onHold={() => setListHeld(openKey)}
+          onRelease={() => setListHeld(k => (k === openKey ? null : k))}
           note={keptNote && keptNote.key === openKey ? keptNote.text : undefined}
         />
       )}

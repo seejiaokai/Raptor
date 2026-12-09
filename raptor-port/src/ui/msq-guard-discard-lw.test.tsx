@@ -921,4 +921,57 @@ describe('G1-fix5 item 3 — the day list: another line\'s Delete or "OK, seen" 
     await click(tid(`cell-${P}-${SAT}`), 'the day again')
     expect(tid('daylist-sheet'), 'a day of one entry opens its own window, never the list').toBeNull()
   })
+  /* G1-fix6 item 1 — THE HOLD GOES WITH THE LIST (the sixth reads' Fable F1, Opus F2): the day emptied, the list left the
+     screen but the grid kept its hold by cell, so the first entry to arrive swapped the day's own window for the list, its
+     typing gone. The list now says when it leaves the screen, and the hold goes with it */
+  const emptiedThenOneArrives = async (P: string) => {
+    expect(recordsAt(P, SAT).length + awardsOnDay(P, SAT).length, 'the premise: the day emptied').toBe(0)
+    expect(tid('daylist-sheet'), 'the premise: the list gone with the emptied day').toBeNull()
+    expect(document.querySelector('.bidsheet'), 'the premise: the day\'s own window up').not.toBeNull()
+    /* one entry arrives on the day (another admin's leave, or his own placed from the window now up) */
+    await act(async () => { expect(placeApproved([{ personId: P, date: SAT }], 'LL').written).toBe(1); raptorNotify() })
+    await settle()
+  }
+  it('G1-fix6 item 1 (Fable F1) — the editor drawn once and saved, the day emptied, one entry arrives: the day\'s own window stays, never the list', async () => {
+    const P = who()
+    expect(setDayAward(P, SAT, 1, { note: 'Exercise recovery', givenBy: 'OC Ops' }), 'the premise: the award').toBeNull()
+    expect(placeApproved([{ personId: P, date: SAT }], 'LL').written, 'the premise: approved leave beside it').toBe(1)
+    const id = awardsOnDay(P, SAT)[0]!.id
+    await editorOpen(id, P)
+    await click(tid(`oil-edit-save-${id}`), 'Save')
+    await click(document.querySelector('[data-testid^="dl-remove-"]'), 'Delete on the leave')
+    expect(tid('daylist-sheet'), 'the premise: held — the list still up').not.toBeNull()
+    await click(tid(`dl-clear-${id}`), 'Delete on the award')
+    await emptiedThenOneArrives(P)
+    expect(tid('daylist-sheet'), 'a day of one entry never opens the list').toBeNull()
+  })
+  it('G1-fix6 item 1 (Opus F2) — the editor typed, the leave deleted, the award deleted, a leave lands: the day\'s own window, never the list', async () => {
+    const P = who()
+    expect(setDayAward(P, SAT, 3, { note: 'Exercise recovery', givenBy: 'OC Ops' }), 'the premise: the award').toBeNull()
+    expect(placeApproved([{ personId: P, date: SAT }], 'LL').written, 'the premise: approved leave beside it').toBe(1)
+    const id = awardsOnDay(P, SAT)[0]!.id
+    await editorOpen(id, P)
+    await click(document.querySelector('[data-testid^="dl-remove-"]'), 'Delete on the leave')
+    keptAsTyped(id)
+    await click(tid(`dl-clear-${id}`), 'Delete on the award')
+    await emptiedThenOneArrives(P)
+    expect(tid('daylist-sheet'), 'a day of one entry never opens the list').toBeNull()
+    expect(document.querySelector('.bidsheet'), 'the day\'s own window still up').not.toBeNull()
+  })
+  it('PIN (G1-fix6 item 1) — a mere re-draw does not let the hold go: held at one entry, the store changes elsewhere — the list and the editor as typed', async () => {
+    const P = who()
+    expect(setDayAward(P, SAT, 3, { note: 'Exercise recovery', givenBy: 'OC Ops' }), 'the premise: the award').toBeNull()
+    expect(placeApproved([{ personId: P, date: SAT }], 'LL').written, 'the premise: approved leave beside it').toBe(1)
+    const id = awardsOnDay(P, SAT)[0]!.id
+    await editorOpen(id, P)
+    await click(document.querySelector('[data-testid^="dl-remove-"]'), 'Delete on the leave')
+    keptAsTyped(id)
+    /* another man's day changes, and the store says so again: the grid and the list draw again, the list stays mounted */
+    const other = getState().people[3]!.id
+    await act(async () => { expect(placeApproved([{ personId: other, date: SAT }], 'LL').written).toBe(1); raptorNotify() })
+    await settle()
+    await act(async () => { raptorNotify() })
+    await settle()
+    keptAsTyped(id)
+  })
 })

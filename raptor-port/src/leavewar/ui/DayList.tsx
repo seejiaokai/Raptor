@@ -128,7 +128,7 @@ function readOnly(id: string, row: Pick<WarInput, 'remarks' | 'docId' | 'docIds'
 
 // eslint-disable-next-line react-doctor/no-giant-component -- the day's list draws every record of one day, each with its own rights and actions, from one read of the day; split, the order the entries keep (an action never moves one) would be worked out in two places
 export function DayListSheet({
-  personId, callsign, date, view, role, viewer, period, onMove, onClose, onHold, note,
+  personId, callsign, date, view, role, viewer, period, onMove, onClose, onHold, onRelease, note,
 }: {
   personId: string
   callsign: string
@@ -144,6 +144,9 @@ export function DayListSheet({
   /** the award editor is drawn: the grid keeps this list up until it is closed, whatever another line's press leaves on the
    *  day (G1-fix5 item 3 — Matrix.tsx `listHeld`) */
   onHold?: () => void
+  /** the list has left the screen, for any reason (closed, its day emptied, another cell opened): the grid's hold goes
+   *  with it (G1-fix6 item 1 — Matrix.tsx `listHeld`) */
+  onRelease?: () => void
   /** a note the window it replaced was showing — the one-day window's "kept pending — <the reason>" when the bid it placed
    *  made this list open in its place (the fixes' round 3b): it stands here until the next action says something else */
   note?: string
@@ -188,6 +191,13 @@ export function DayListSheet({
   const holdRef = useRef(onHold)
   useEffect(() => { holdRef.current = onHold })
   useEffect(() => { if (editorDrawn) holdRef.current?.() }, [editorDrawn])
+  /* THE HOLD GOES WITH THE LIST (G1-fix6 item 1 — the sixth reads' Fable F1, Opus F2): a day emptied by the list's own
+     Deletes took the list off the screen without telling the grid, so its hold stayed on the cell and the first entry to
+     arrive swapped the day's own window for the list, its typing gone, nothing asked. The list now says so when it leaves
+     the screen, for any reason; a mere re-draw does not (the list is keyed by its cell, so it stays mounted) */
+  const releaseRef = useRef(onRelease)
+  useEffect(() => { releaseRef.current = onRelease })
+  useEffect(() => () => { releaseRef.current?.() }, [])
   const editorCount = () => (editing !== null && oilRecs.some(r => r.id === editing)
     ? { boxes: changedBoxes([eWhy, eWho, eDays, eHalf], eOpened) } : null)
   /* THE PRESS JUDGED AGAIN AFTER THE CARD (G1-fix5 item 2 — the fifth reads' Opus F2, Fable F2; as the war's door helpers,
