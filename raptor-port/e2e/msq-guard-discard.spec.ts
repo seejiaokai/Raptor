@@ -1425,3 +1425,54 @@ test.describe('G1-fix4 item 7 on a desktop (1536 × 864): the text undo keys beh
     })
   }
 })
+
+/* G1-FIX5 ITEM 8 — THE SAME FOUR SHEETS DRAWN OUTSIDE THE INPUT WINDOW (Fable's note on fix round 4, not proved: a row's OIL
+   chip on the Inputs list, ui/InputsPage.tsx; the OIL wait, ui/OilWaitSheet.tsx; the medical move's question,
+   ui/MedMoveConfirm.tsx — none held the keys). Checked first in a real browser, as the brief asked: the Input window open
+   on the Inputs list with Remarks typed, a row's "OIL" chip pressed behind it — its question drawn over the page — then
+   Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z. */
+const FIX5 = 'D:/raptor-work/325/walks/g1-fix5'
+test.describe('G1-fix5 item 8 on a desktop (1536 × 864): the text undo keys behind a row\'s OIL question, the Input window open', () => {
+  test.use({ viewport: { width: 1536, height: 864 } })
+  /* `redo` — something for a redo prepared BEFORE the question stands (Astra's note on fix round 4's own test: a redo prepared
+     under the question proves nothing when the question already holds Undo) */
+  async function rowOilOverTyping(page: Page, redo = false) {
+    await login(page)
+    /* a weekend duty of Ranger's with its OIL answered: the row's "OIL" chip to change it */
+    const filed = await page.evaluate(() => (window as any).fileInput({ iid: 'g1f5-oil', person: 'bane', type: 'Duty', date: 'Dec 12', yr: 2026, allday: true, oil: { '2026-12-12': 1 } }))
+    expect(filed, 'the premise: the duty filed').toBeTruthy()
+    await go(page, 'inputs')
+    await page.locator('#inListBtn').click()
+    await expect(page.locator('#inListBtn')).toHaveAttribute('aria-pressed', 'true')
+    await page.screenshot({ path: `${FIX5}/item8-list-desktop.png` })
+    const chip = page.locator('button.roil[data-oilrev]').first()
+    await expect(chip, 'the premise: a row\'s OIL chip on the list').toBeAttached()
+    /* the Input window, a new input, Remarks typed */
+    await page.locator('#inNew').click()
+    const rmk = page.locator('#inpEditPop #inpEditRmk')
+    await expect(rmk).toBeVisible()
+    await rmk.click()
+    await page.keyboard.type('Overseas leave')
+    await expect(rmk).toHaveValue('Overseas leave')
+    if (redo) {
+      await page.keyboard.press('Control+z')
+      await expect(rmk, 'the premise: the browser\'s own undo works before the question').not.toHaveValue('Overseas leave')
+    }
+    await chip.scrollIntoViewIfNeeded()
+    await chip.click()
+    await expect(page.locator('[data-testid="oilconf"]'), 'the premise: the row\'s OIL question over the page').toBeVisible()
+    await expect(page.locator('#inpEditPop'), 'the premise: the Input window still open behind it').toBeVisible()
+  }
+  for (const k of ['Control+z', 'Control+y', 'Control+Shift+z']) {
+    test(`${k} with the row's OIL question standing: the Remarks as typed`, async ({ page }) => {
+      await rowOilOverTyping(page, k !== 'Control+z')
+      const before = await page.locator('#inpEditPop #inpEditRmk').inputValue()
+      await page.keyboard.press(k)
+      await page.keyboard.press(k)
+      await page.waitForTimeout(200)
+      await page.screenshot({ path: `${FIX5}/item8-${k.replace(/[^a-z]/gi, '')}-desktop.png` })
+      expect(await page.locator('#inpEditPop #inpEditRmk').inputValue(), 'nothing moved behind the question').toBe(before)
+      await expect(page.locator('[data-testid="oilconf"]')).toBeVisible()
+    })
+  }
+})
