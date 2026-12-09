@@ -74,7 +74,7 @@ export function resetPaSignInForTests(): void {
   if (clock) clearTimeout(clock)
   if (retryHeld !== null) clearTimeout(retryHeld)
   retryHeld = null; heldNote = null
-  owedReload?.(); owedReload = null
+  owedReload?.(); owedReload = null; freshPageAt = 0
   clock = null; state = 'idle'; attempt = 0; primed = null; settled = []; ask = askPlayer; libraryFailed = false
   reloadPage = () => { window.location.reload() }
 }
@@ -259,8 +259,20 @@ function oweReload(): void {
   owedReload = onSavesLanded(() => {
     owedReload = null
     if (SESSION || !wantsFreshPage() || saveWaiting()) return
-    reloadPage()
+    askFreshPage()
   })
+}
+
+/* ONE FRESH PAGE AT A TIME (Astra's read of 495d8c09d, 9 Dec 26, finding 1): once a fresh page is on its way, a press
+   before it replaces this one asked for it again — on a slow line, restarting the loading. Every reload of this Retry
+   comes here. The mark lapses after FRESH_PAGE_GRACE_MS, so a reload the browser called off (its own "Leave site?"
+   question, answered Stay) never leaves the button dead for good. */
+const FRESH_PAGE_GRACE_MS = 10_000
+let freshPageAt = 0
+function askFreshPage(): void {
+  if (freshPageAt && Date.now() - freshPageAt < FRESH_PAGE_GRACE_MS) return
+  freshPageAt = Date.now()
+  reloadPage()
 }
 
 /** The Retry of the "Microsoft hasn't answered yet" page. What a press does, by where the sign-in stands:
@@ -289,7 +301,7 @@ export function retryPaSignIn(): void {
      for that Retry. The reopen note is left as it is, so the page it names still opens after the fresh sign-in. */
   if (wantsFreshPage()) {
     if (saveWaiting()) { oweReload(); holdRetry() }
-    else { owedReload?.(); owedReload = null; reloadPage() }
+    else { owedReload?.(); owedReload = null; askFreshPage() }
     return
   }
   if (state !== 'noanswer') return

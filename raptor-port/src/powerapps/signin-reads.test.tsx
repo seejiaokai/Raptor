@@ -100,6 +100,11 @@ describe('the gate’s fallback page has a working way forward (Opus F1, Fable F
       expect(look()).toEqual([false, PA_WORDS.noanswer.btn, false])
       await act(async () => { b().click() })
       expect(look(), 'grey at once, its word unchanged').toEqual([true, PA_WORDS.noanswer.btn, true])
+      /* the fresh Opus read of 495d8c09d (9 Dec 26): the grey itself, solid — the app's own greys, the hover's brightening
+         off — and no "busy" told to a screen reader, since nothing is being asked */
+      const st = b().style
+      expect([st.background, st.color, st.filter, b().getAttribute('aria-busy')], 'the held grey, as drawn')
+        .toEqual(['var(--edge-2)', 'var(--ink-2)', 'none', null])
       await act(async () => { vi.advanceTimersByTime(RETRY_MIN_MS - 50) })
       expect(look(), 'still grey just short of one round').toEqual([true, PA_WORDS.noanswer.btn, true])
       await act(async () => { vi.advanceTimersByTime(50) })
@@ -128,6 +133,7 @@ describe('the gate’s fallback page has a working way forward (Opus F1, Fable F
       await act(async () => { b().click() })
       expect(asks, 'Microsoft is asked again').toBe(2)
       expect(look(), 'asking: the words change, the colour stays').toEqual([true, PA_WORDS.noanswer.busy, false])
+      expect(b().getAttribute('aria-busy'), 'busy is told only while Microsoft is asked').toBe('true')
       await act(async () => { vi.advanceTimersByTime(PA_ANSWER_MAX_MS) })
       expect(look(), 'no answer again').toEqual([false, PA_WORDS.noanswer.btn, false])
       /* the page now stands for a session lost some other way, a save waiting: that press asks nobody */

@@ -504,6 +504,31 @@ describe('(e2) the fresh page a Retry could not make while a save waited is owed
     retryPaSignIn()
     expect([reloads, sv.listeners()]).toEqual([1, 0])
   })
+  /* Astra's read of 495d8c09d (9 Dec 26, finding 1): once the owed fresh page is on its way, a press before the new page
+     replaces this one asked for it a second time — on a slow line that restarts the loading */
+  it('a press after the owed fresh page has started asks for no second one (D3456)', async () => {
+    const sv = saver('failed')
+    retryPaSignIn()
+    await vi.advanceTimersByTimeAsync(RETRY_MIN_MS)
+    sv.set('saved')
+    expect(reloads).toBe(1)
+    retryPaSignIn()
+    retryPaSignIn()
+    expect(reloads, 'the page already on its way').toBe(1)
+  })
+  it('a press after an at-once fresh page asks for no second one either (D3456)', () => {
+    saver('saved')
+    retryPaSignIn()
+    retryPaSignIn()
+    expect(reloads).toBe(1)
+  })
+  it('a fresh page the browser called off leaves the button working again after a while (D3456)', async () => {
+    saver('saved')
+    retryPaSignIn()
+    await vi.advanceTimersByTimeAsync(10_001)
+    retryPaSignIn()
+    expect(reloads, 'never dead for good').toBe(2)
+  })
 })
 
 describe('(f) the page a failed-download Retry asked to reopen (D1635)', () => {
