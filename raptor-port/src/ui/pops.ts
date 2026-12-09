@@ -223,6 +223,10 @@ export const POPS_RESET: { name: string; reset: () => void }[] = [
   { name: 'DRAWER', reset: () => setDrawer(false) },
   { name: 'WEEKCAL', reset: () => setWeekCal(false) },
   { name: 'DAYSWIN', reset: () => setDaysWin(null) },
+  /* (its count of asks back to its start — G1-fix7 item 5: added by G1-fix2 item 16 with no entry here, so one person's
+     count rode into the next person's session; the window itself is closed by the line above, so nothing reads the count
+     until the next ask) */
+  { name: 'DAYSWIN_ASK', reset: () => { DAYSWIN_ASK = 0 } },
   { name: 'SANSSET', reset: () => setSansSet(false) },
   { name: 'INPSET', reset: () => setInpSet(false) },
   { name: 'OILLIST', reset: () => setOilList(null) },
