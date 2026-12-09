@@ -1,5 +1,7 @@
 # The file map — where each source file lives and what it does
 
+10 Dec 26 on `claude/file-map-check-334` (chat 335 — the check reworked after Astra's and a fresh Opus's reads). Only the table rows under "## File map" now count, each path read from its own table's folder; the 172 files named only in notes, prose or by a wrong-folder path are listed under "## Rows owed" ([FILE-MAP-ROWS-OWED]), a list that only shrinks. **Corrected:** `verid.ts` (an id comes back when a withdrawn amendment is reissued), `../storage/memory.ts` (not every test), `dragdbg.ts` (a corner-tap listener while off), `lift.ts` (the Tracker's reorder dialog only), `../command/permissions.ts` (the resolver is `state/store.ts`'s to install); the state table's `storage/` paths now `../storage/`.
+
 10 Dec 26 on `claude/file-map-check-334` (chat 334 — the file map's gaps, found 10 Dec 26). **Added to the map below:** 27 app files it named nowhere — in the engine table `canonical.ts`, `newid.ts`, `note.ts`, `rowids.ts`, `verid.ts` and `../command/` `actor.ts`, `harness.ts`, `latch.ts`, `permissions.ts`, `util.ts`, `_fake.ts`; in the store's `disclosure.ts`, `idle.ts`, `lwseen.ts`, `storage/browser.ts`, `memory.ts`, `postman.ts`; in the UI's `dragdbg.ts`, `lift.ts`, `../vite-env.d.ts`; the Leave War's `state/screen.ts` (found only by the new check: its name stood inside `src/ui/onscreen.ts`), `engine/credit.ts`, `leaveyear.ts`, `months.ts`, `ui/RangePicker.tsx`; the Tracker's `components/ShowAllPanel.jsx`, `ZoomControls.jsx` (the 10 Dec search's other find, `scheduler/19-availability.css`, is covered by the `scheduler/*.css` row). **Changed:** `scripts/docsize.mjs` (fails a code file under `raptor-port/src`, not a test, that this map names nowhere — by its file name, or by a backticked pattern with a folder, `*` in its last part only) and `scripts/docsize-selftest.mjs` (its eleven cases, and the self-test's small repo now carries a map).
 
 7 Dec 26 on `claude/rules-tighten-304` (chat 304 — [HELD-BY-RUNNERS], his D3392; plan `docs/superpowers/plans/2026-12-07-held-by-runners-plan.md` §1). **New:** `scripts/held-by-runners.mjs` + `.test.mjs` (the runner guard: reads every unit and browser leg's JSON report and fails unless every test the register `docs/held-by-tests.md` names ran and passed in GitHub's run), `src/testing/held-by-runners-canary.test.ts` and `e2e/held-by-runners-canary.spec.ts` (one test each, switched off on purpose, which the guard must read as skipped). **Changed:** `../.github/workflows/deploy.yml` (each test leg keeps its runner's report; the job `held by the runners`; the push trigger as `paths:` so a change to the register runs the tests), `../.github/workflows/docs-guard.yml` (runs the guard's tests), `scripts/ci/checks-passed.mjs` + `.test.mjs` (the guard a gate; the register never a note), `playwright.config.ts` (the canary in the raptor project).
@@ -841,6 +843,183 @@ in `docs/handpass/2026-10-04-flight-centre-options-picture-read.md`. Private moc
 D565 annotated taper: `docs/superpowers/specs/2026-10-04-flight-leading-edge-taper.md`; specific picture/challenge
 in `docs/handpass/2026-10-04-flight-leading-edge-taper-picture-read.md`; old options preserved.
 
+## Rows owed
+
+The app's code files that had no row in the tables below when the document check began to require one (chat 335, 10 Dec 26 — [FILE-MAP-ROWS-OWED]): each was named only in a dated note above, in prose, or by a path written from the wrong folder. Each still needs its row, in its folder's table, saying what it does; when it has one, its line here goes. This list only shrinks: the check refuses a new line (a new file gets its row instead), and a line whose file is gone or has its row.
+
+- `raptor-port/src/command/commit.ts`
+- `raptor-port/src/command/door.ts`
+- `raptor-port/src/command/index.ts`
+- `raptor-port/src/command/registry.ts`
+- `raptor-port/src/command/types.ts`
+- `raptor-port/src/engine/grouprows.ts`
+- `raptor-port/src/engine/inputown.ts`
+- `raptor-port/src/engine/insights-config.ts`
+- `raptor-port/src/engine/medical.ts`
+- `raptor-port/src/engine/mission-role.ts`
+- `raptor-port/src/engine/qualcols.ts`
+- `raptor-port/src/engine/quarantine.ts`
+- `raptor-port/src/engine/roster.ts`
+- `raptor-port/src/engine/rowinput.ts`
+- `raptor-port/src/engine/schema.ts`
+- `raptor-port/src/engine/timegaps.ts`
+- `raptor-port/src/engine/unitview.ts`
+- `raptor-port/src/engine/week149.ts`
+- `raptor-port/src/engine/world.ts`
+- `raptor-port/src/leavewar/engine/availrows.ts`
+- `raptor-port/src/leavewar/engine/eventlist.ts`
+- `raptor-port/src/leavewar/engine/eventshort.ts`
+- `raptor-port/src/leavewar/engine/fixedrows.ts`
+- `raptor-port/src/leavewar/engine/holidays.ts`
+- `raptor-port/src/leavewar/engine/holidaysheet.ts`
+- `raptor-port/src/leavewar/engine/index.ts`
+- `raptor-port/src/leavewar/engine/whatif.ts`
+- `raptor-port/src/leavewar/sansunfiled.ts`
+- `raptor-port/src/leavewar/schedrecs.ts`
+- `raptor-port/src/leavewar/state/daypanel.ts`
+- `raptor-port/src/leavewar/state/foreign.ts`
+- `raptor-port/src/leavewar/testing/eleven.ts`
+- `raptor-port/src/leavewar/ui/BidBits.tsx`
+- `raptor-port/src/leavewar/ui/BidPicker.tsx`
+- `raptor-port/src/leavewar/ui/CountRows.tsx`
+- `raptor-port/src/leavewar/ui/EventsSheet.tsx`
+- `raptor-port/src/leavewar/ui/LeaveButtons.tsx`
+- `raptor-port/src/leavewar/ui/NamePuck.tsx`
+- `raptor-port/src/leavewar/ui/OilAmount.tsx`
+- `raptor-port/src/leavewar/ui/ReqNameForm.tsx`
+- `raptor-port/src/leavewar/ui/ReqPanel.tsx`
+- `raptor-port/src/leavewar/ui/ReqWords.tsx`
+- `raptor-port/src/leavewar/ui/WarSheet.tsx`
+- `raptor-port/src/leavewar/ui/chrome.css`
+- `raptor-port/src/leavewar/ui/colwindow.ts`
+- `raptor-port/src/leavewar/ui/dates.ts`
+- `raptor-port/src/leavewar/ui/dayclock.ts`
+- `raptor-port/src/leavewar/ui/gridclick.ts`
+- `raptor-port/src/leavewar/ui/inview.ts`
+- `raptor-port/src/leavewar/ui/lwnav.ts`
+- `raptor-port/src/leavewar/ui/lwzoom.ts`
+- `raptor-port/src/leavewar/ui/monthview.ts`
+- `raptor-port/src/leavewar/ui/more-testkit.ts`
+- `raptor-port/src/leavewar/ui/myleave.ts`
+- `raptor-port/src/leavewar/ui/phone.ts`
+- `raptor-port/src/leavewar/ui/reanchor.ts`
+- `raptor-port/src/leavewar/ui/reqpick.ts`
+- `raptor-port/src/leavewar/ui/screenfit.ts`
+- `raptor-port/src/leavewar/ui/useStore.ts`
+- `raptor-port/src/leavewar/ui/warask.ts`
+- `raptor-port/src/main.tsx`
+- `raptor-port/src/state/cutoff.ts`
+- `raptor-port/src/state/flyplan-model.suite.ts`
+- `raptor-port/src/state/flyplan-model.ts`
+- `raptor-port/src/state/flyplan.ts`
+- `raptor-port/src/state/inputstamp.ts`
+- `raptor-port/src/state/lastadmin.ts`
+- `raptor-port/src/state/memberfile.ts`
+- `raptor-port/src/state/mission-roles.ts`
+- `raptor-port/src/state/notices.ts`
+- `raptor-port/src/state/noticeseen.ts`
+- `raptor-port/src/state/people-settings-commit.ts`
+- `raptor-port/src/state/people-settings-wire.ts`
+- `raptor-port/src/state/plan-foreign.ts`
+- `raptor-port/src/state/plan.ts`
+- `raptor-port/src/state/reports.ts`
+- `raptor-port/src/state/sign-more.ts`
+- `raptor-port/src/state/timeguard.ts`
+- `raptor-port/src/state/typing-hold.ts`
+- `raptor-port/src/state/units-model.ts`
+- `raptor-port/src/state/units.ts`
+- `raptor-port/src/storage/backend.ts`
+- `raptor-port/src/storage/reset.ts`
+- `raptor-port/src/storage/savewait.ts`
+- `raptor-port/src/storage/unitid.ts`
+- `raptor-port/src/storage/whiteboard.ts`
+- `raptor-port/src/test-support/msq-world.ts`
+- `raptor-port/src/test-support/world.ts`
+- `raptor-port/src/testing/drawn.ts`
+- `raptor-port/src/testing/enumguard.ts`
+- `raptor-port/src/testing/sanscover.ts`
+- `raptor-port/src/testing/scheduler-css.ts`
+- `raptor-port/src/testing/shard-plan.ts`
+- `raptor-port/src/testing/timed-sequencer.ts`
+- `raptor-port/src/testing/unit-times.ts`
+- `raptor-port/src/tracker/app/popPlace.js`
+- `raptor-port/src/tracker/components/ArrangeTools.jsx`
+- `raptor-port/src/tracker/components/DateBox.jsx`
+- `raptor-port/src/tracker/components/Glyphs.jsx`
+- `raptor-port/src/tracker/components/Header.jsx`
+- `raptor-port/src/tracker/components/Modals.jsx`
+- `raptor-port/src/tracker/components/Pop.jsx`
+- `raptor-port/src/tracker/components/SidePanel.jsx`
+- `raptor-port/src/tracker/components/legendSamples.js`
+- `raptor-port/src/ui/AskCard.tsx`
+- `raptor-port/src/ui/CutFields.tsx`
+- `raptor-port/src/ui/DateBox.tsx`
+- `raptor-port/src/ui/DaysWindow.tsx`
+- `raptor-port/src/ui/EveryWeekday.tsx`
+- `raptor-port/src/ui/HolidaysPanel.tsx`
+- `raptor-port/src/ui/InputCard.tsx`
+- `raptor-port/src/ui/InputsSettings.tsx`
+- `raptor-port/src/ui/MonthJump.tsx`
+- `raptor-port/src/ui/MoveBand.tsx`
+- `raptor-port/src/ui/OilDayList.tsx`
+- `raptor-port/src/ui/OilWaitSheet.tsx`
+- `raptor-port/src/ui/PeoplePick.tsx`
+- `raptor-port/src/ui/SansCal.tsx`
+- `raptor-port/src/ui/SansDay.tsx`
+- `raptor-port/src/ui/SansSettings.tsx`
+- `raptor-port/src/ui/SaveStatus.tsx`
+- `raptor-port/src/ui/ScheduleInsightsMenu.tsx`
+- `raptor-port/src/ui/TypeLegend.tsx`
+- `raptor-port/src/ui/boardland.ts`
+- `raptor-port/src/ui/bootclaw.ts`
+- `raptor-port/src/ui/caldays.ts`
+- `raptor-port/src/ui/calpick.ts`
+- `raptor-port/src/ui/cutdraft.ts`
+- `raptor-port/src/ui/datecal-testkit.ts`
+- `raptor-port/src/ui/daysfmt.ts`
+- `raptor-port/src/ui/dayswap.ts`
+- `raptor-port/src/ui/edgescroll.ts`
+- `raptor-port/src/ui/glyphs.ts`
+- `raptor-port/src/ui/inputcard-model.ts`
+- `raptor-port/src/ui/inputscal-model.ts`
+- `raptor-port/src/ui/lastpress.ts`
+- `raptor-port/src/ui/mission-role-offer.ts`
+- `raptor-port/src/ui/morebelow.ts`
+- `raptor-port/src/ui/navfold.ts`
+- `raptor-port/src/ui/nopagezoom.ts`
+- `raptor-port/src/ui/oilday.ts`
+- `raptor-port/src/ui/oilputback.ts`
+- `raptor-port/src/ui/oilsign.ts`
+- `raptor-port/src/ui/oilwait.ts`
+- `raptor-port/src/ui/onscreen.ts`
+- `raptor-port/src/ui/outside.ts`
+- `raptor-port/src/ui/owncal.ts`
+- `raptor-port/src/ui/pageclaw.ts`
+- `raptor-port/src/ui/pagedownload.ts`
+- `raptor-port/src/ui/pageload.tsx`
+- `raptor-port/src/ui/pen.ts`
+- `raptor-port/src/ui/peoplepick-model.ts`
+- `raptor-port/src/ui/pinchzoom.ts`
+- `raptor-port/src/ui/placedline.ts`
+- `raptor-port/src/ui/reqdoor.ts`
+- `raptor-port/src/ui/reqrow.ts`
+- `raptor-port/src/ui/sans-calendar-model.ts`
+- `raptor-port/src/ui/sansadd.ts`
+- `raptor-port/src/ui/sanscal-model.ts`
+- `raptor-port/src/ui/savestatus-source.ts`
+- `raptor-port/src/ui/seen.ts`
+- `raptor-port/src/ui/sheetfocus.ts`
+- `raptor-port/src/ui/sideswipe.ts`
+- `raptor-port/src/ui/swdebug.ts`
+- `raptor-port/src/ui/timegap-paint.ts`
+- `raptor-port/src/ui/topbarvar.ts`
+- `raptor-port/src/ui/usemedia.ts`
+- `raptor-port/src/undo/derive.ts`
+- `raptor-port/src/undo/describe.ts`
+- `raptor-port/src/undo/index.ts`
+- `raptor-port/src/undo/timeline.ts`
+- `raptor-port/src/undo/types.ts`
+
 ## File map
 
 ### `raptor-port/src/engine/` — the rules engine (DOM-free)
@@ -886,11 +1065,11 @@ in `docs/handpass/2026-10-04-flight-leading-edge-taper-picture-read.md`; old opt
 | `newid.ts` | **The one opaque-id minter** (13 Sep 26, `[ARCH-STACK]` step 1A) — `newId(prefix)`: random, so two browsers never mint the same id; never parsed, never printed. Its own zero-import module so any engine file can mint without an import loop. Behind a row's `rid` (`rowids.ts`), an input's `iid` and a day-note line's id. |
 | `note.ts` | **A day-note line is `{ rid, t }`** (13 Sep 26, `[ARCH-STACK]` step 1A) — a note was a bare string and could carry no stable id. `Note`, `noteText` (reads an old bare string too), `mkNote` (no `rid` yet; `rowids.ts ensureRowIds` mints it). Notes are still addressed by position (`dn:di.i`). |
 | `rowids.ts` | **Stable row ids** (10 Sep 26) — every schedule row carries an opaque `rid`, minted at creation, never printed. `ensureRowIds` is the ONE walk that mints a missing id and re-mints a duplicate; `rowsOf`, `stripRowIds` (a copy), `ridKey` / `posKey` / `ridWriteKey` / `isRowKey` (position key ↔ rid key), `migrateBookKeys`, `migrateLegacyIds`, `backfillSnapshotIds`. Used across the engine, the store, history and the board. |
-| `verid.ts` | **A published version's id** (12 Sep 26, the amendment core build, phase 1c) — the day's full date + `#` + its sequence (`2026-07-13#0` the Original, `#1` AL1), never reused; the label is display only. `dayIso`, `verId`, `parseVerId`, `verIso`, `verSeq`, `isValidVerId`, `verSeqLabel` / `verIdLabel`. Pure. |
+| `verid.ts` | **A published version's id** (12 Sep 26, the amendment core build, phase 1c) — the day's full date + `#` + its sequence (`2026-07-13#0` the Original, `#1` AL1); the same id comes back when a withdrawn amendment is issued again, because the next sequence counts only the live amendments (pinned by `state/unpublish-commit.test.ts`), so it never tells two issuances apart; the label is display only. `dayIso`, `verId`, `parseVerId`, `verIso`, `verSeq`, `isValidVerId`, `verSeqLabel` / `verIdLabel`. Pure. |
 | `../command/actor.ts` | **Who is acting** (16 Sep 26, `[ARCH-STACK]` step 2; `[ACCOUNTS]` 26 Sep 26) — `deriveActor()` builds the `Actor` a command commits as from the session and the signed-in person (a person without access is `pending` / `off`, never the system); `systemActor()` is the headless one for seeding and `loadWeek`. Read by `command/commit.ts`, `state/perms.ts`, `state/sched-commit.ts`. |
 | `../command/harness.ts` | **The invariant harness** (16 Sep 26, `[ARCH-STACK]` step 2) — each invariant is `hard` (checked at the commit gate; a breach rolls the commit back), `advisory` (scheduling rules, tested, never refused) or `frozen`. `defineInvariant`, `invariants`, `checkHardInvariants`, `installBaselineInvariants` (`change-well-formed`). Called by `command/commit.ts`, `state/store.ts`. |
 | `../command/latch.ts` | **The suppression contexts** (16 Sep 26, `[ARCH-STACK]` step 2) — the old side effects (notify, `histPush`, persist, toast, the edit log) are held during a commit and released on success; each carries the lock state of the moment it was raised (the history lock, the Leave War lock, syncing), re-applied when released. `registerEffectContext`, `captureContexts`, `installContexts`. Read by `command/commit.ts`. |
-| `../command/permissions.ts` | **The command gate's permissions** (16 Sep 26, `[ARCH-STACK]` step 2) — every command type is registered with a check before it can commit; `authorize` passes the system actor, refuses an unregistered type, else asks the one resolver `state/perms.ts` installs (`setPermissionResolver`, D200). `definePermission`, `anyone` / `adminOnly` / `ownOrAdmin`, `hasPermission`, `registeredTypes`. |
+| `../command/permissions.ts` | **The command gate's permissions** (16 Sep 26, `[ARCH-STACK]` step 2) — every command type is registered with a check before it can commit; `authorize` passes the system actor, refuses an unregistered type, else asks the one resolver, `state/perms.ts`'s `cmdAuthorize`, which `state/store.ts` installs (`setPermissionResolver`, D200); with none installed (a test that never boots the store), the type's own registered check. `definePermission`, `anyone` / `adminOnly` / `ownOrAdmin`, `hasPermission`, `registeredTypes`. |
 | `../command/util.ts` | **Two helpers of the command layer** (16 Sep 26, `[ARCH-STACK]` step 2) — `deepClone` and `deepEqual` (key order ignored, so a record replaced by an identical one is no change). Used by `command/commit.ts`, `command/door.ts`, `state/perms.ts`, `undo/timeline.ts`, `leavewar/sansunfiled.ts`. |
 | `../command/_fake.ts` | **A fake store for the command layer's tests** (16 Sep 26) — `makeStore(key, collection)`: an in-memory store with capture, restore, records, signature and write, plus `set` / `del` / `get`. Imported by tests only, so it never reaches the built app. |
 | `index.ts` | The barrel — re-exports every module above. UI and probes import from `../engine`, so a new engine file wants a line here. |
@@ -901,8 +1080,8 @@ in `docs/handpass/2026-10-04-flight-leading-edge-taper-picture-read.md`; old opt
 | `apprseen.ts` | **The Leave War overhaul's M4 (27 Oct 26).** When each admin last opened the Leave War's Approvals (`settings/apprseen:<pid>`): written when he opens the tab by `lw.apprseen`, his own row, never an Undo step; the previous moment is what "New" counts from |
 | `store.ts` | `notify()`/subscribe/version plus the narrow `notifyBoard()`/`subscribeBoard()` lane used by day-only board navigation, so a swipe does not wake the seven-day edit week; `wireStore()` maps HOOKS→global notify (including the role-aware `editMode()`); **`resetSession()` — the ONE session-change path, used by every login and logout**; **`loadWeek(v)` — the ONE week-change path** (21 Aug 26): swaps DAYS/DATES in place (INPUTS is GLOBAL since 22 Aug 26 — NOT swapped; it clears each input's `acc` so `autoAcceptSeedInputs` re-lands the date-matching rows onto the fresh days), `resetSched()`, clears day-index/iid view state, revalidates and re-baselines history so no state crosses a week; write helpers; `initStore()` boot (wires, **rulesLoad**, merges every authored week's inputs into the global INPUTS once, validate, history baseline). |
 | `demoseed.ts` | **Demo-only SANS Availability seed** (14 Aug 26) — `seedDemoSans()` pushes six records straight into `INPUTS`, called from `initStore()` at BOOT, deliberately NOT part of `engine/inputs.ts`'s seed array: every parity gate and the ~40 snapshot-reset tests read `INPUTS` pristine (none call `initStore()`), so they stay blind to these rows by construction while a real built app still sees them. Idempotent (guarded per person+date, `stores-boot.test.ts` boots twice). Rules: `docs/engine-rules.md` §SANS Availability. |
-| `docs.ts` / `storage/docstore.ts` | **The supporting-document store (27 Aug 26; made durable 8 Sep 26)** — the home of the medical inputs' mandatory paperwork (`docAdd`/`docGet`/`docHas`, `DOC_MAX` 8 MB, images + PDFs). `docBackend.impl` is an in-memory cache (the SYNC read path the viewer needs in render); behind it a per-browser **IndexedDB** drawer (`raptor-docs`, `docstore.ts`), wired by `docBoot` from `main.tsx` on the BrowserBackend only (dev/tests/`?fresh` stay memory-only). `docAdd` writes through; `docBoot` fills the cache back at boot and advances the id counter past every stored id (a reset `seq` must not reuse a hydrated `doc<N>`); a corrupt row is skipped, a drawer that won't open falls back to memory-only. Deliberately NOT on `HOOKS.storeBackend` (a ~5 MB JSON seam a couple of photos would overflow is the wrong home for blobs); the drawer is the seam the future SHARED database replaces. APPEND-ONLY — undo can resurrect a deleted input and must find its document — and input records carry only the `docId` string, so history snapshots never copy a file. Object URLs are minted/revoked only by the viewer. Pinned in `docs.test.ts`. |
-| `storage/dataspace.ts` / `storage/dataspace-boot.ts` | **A preview link's own saved data** (his D3356, 5 Dec 26, [PAGES-FOLLOWS-MAIN]): every page under https://seejiaokai.github.io/ shares one browser store, so a preview build (`VITE_DATA_SPACE=pr-<n>`, set by `.github/workflows/pages.yml`) replaces localStorage, sessionStorage and indexedDB, before any other module runs, with views that read and write only keys and databases named `space:<n>:…` — listing, counting and clearing only those; `dataspace-boot.ts` is main.tsx's first import and does nothing without the setting (the main link, Vercel, local builds, tests). Refuses to start when the browser will not let a store be replaced. A few seconds after each start a preview clears every other preview's data, open or closed, asking GitHub nothing (`clearOtherSpaces`, his D3367), removing first each one's token `space-live:pr-<m>`, so an open tab of it saves nothing more; a start with no token throws away what the space still holds and starts from the demo data. Each start stamps `space-open:pr-<m>`; the clean-up never clears a preview opened after it started. The documents drawer (`docstore.ts`) lets go when another tab deletes it; start-up stops waiting for it after 10 seconds, and once it opens its files fill the cache and the screens redraw. Test: `storage/dataspace.test.ts`. |
+| `docs.ts` / `../storage/docstore.ts` | **The supporting-document store (27 Aug 26; made durable 8 Sep 26)** — the home of the medical inputs' mandatory paperwork (`docAdd`/`docGet`/`docHas`, `DOC_MAX` 8 MB, images + PDFs). `docBackend.impl` is an in-memory cache (the SYNC read path the viewer needs in render); behind it a per-browser **IndexedDB** drawer (`raptor-docs`, `docstore.ts`), wired by `docBoot` from `main.tsx` on the BrowserBackend only (dev/tests/`?fresh` stay memory-only). `docAdd` writes through; `docBoot` fills the cache back at boot and advances the id counter past every stored id (a reset `seq` must not reuse a hydrated `doc<N>`); a corrupt row is skipped, a drawer that won't open falls back to memory-only. Deliberately NOT on `HOOKS.storeBackend` (a ~5 MB JSON seam a couple of photos would overflow is the wrong home for blobs); the drawer is the seam the future SHARED database replaces. APPEND-ONLY — undo can resurrect a deleted input and must find its document — and input records carry only the `docId` string, so history snapshots never copy a file. Object URLs are minted/revoked only by the viewer. Pinned in `docs.test.ts`. |
+| `../storage/dataspace.ts` / `../storage/dataspace-boot.ts` | **A preview link's own saved data** (his D3356, 5 Dec 26, [PAGES-FOLLOWS-MAIN]): every page under https://seejiaokai.github.io/ shares one browser store, so a preview build (`VITE_DATA_SPACE=pr-<n>`, set by `.github/workflows/pages.yml`) replaces localStorage, sessionStorage and indexedDB, before any other module runs, with views that read and write only keys and databases named `space:<n>:…` — listing, counting and clearing only those; `dataspace-boot.ts` is main.tsx's first import and does nothing without the setting (the main link, Vercel, local builds, tests). Refuses to start when the browser will not let a store be replaced. A few seconds after each start a preview clears every other preview's data, open or closed, asking GitHub nothing (`clearOtherSpaces`, his D3367), removing first each one's token `space-live:pr-<m>`, so an open tab of it saves nothing more; a start with no token throws away what the space still holds and starts from the demo data. Each start stamps `space-open:pr-<m>`; the clean-up never clears a preview opened after it started. The documents drawer (`docstore.ts`) lets go when another tab deletes it; start-up stops waiting for it after 10 seconds, and once it opens its files fill the cache and the screens redraw. Test: `../storage/dataspace.test.ts`. |
 | `dropflag.ts` | **The drop delta** (5 Sep 26): `warnDelta(before, after)` — the warnings a write raised that were not there before (hard + advisory, ordered as the puck's chip ranks), `flagDrop` toasts the first in the validator's words (red for hard, `Sun ·` when the breach is on another day, `(+N more)`), `NEWFLAGS`/`isNewFlag` — the pucks `highlights.ts` blinks (`.flagnew`) after the repaint. Fed by `drag.ts done()` and `view.ts placeArmed`; `barDrop`/slotBar is its fallback voice. |
 | `view.ts` | UI state the engine reads: CURPAGE, SBDAY, ROSDAY, ARM, selection (SELID/WFOCUS/PFOCUS/DWOPEN/HLSET/SEARCH — clicking a puck lights every copy of that person), `afterSchedMutate()`, `focusWarn`, `setPage` (which sweeps body-level popups, closes the board, and captures the day being left), setters. Also `DPREV`/`prunePreviews` (the edit surfaces' version previews) and **`VWORK`/`toggleViewWork`** (15 Aug 26 — which PUBLISHED days the VIEW page is showing the live working copy for instead of its frozen issued default; deliberately NOT DPREV, so the two pages' choices can never cross — `docs/ui-contracts.md`). Also `CARRYDAY`/`weekLeftDay`/`scrollWeekToDay` — the day carried between View-only and Edit Schedule; the two geometry helpers live here, not in `ui/pan.ts`, because `pan.ts` already imports this module and `setPage` is the one moment the outgoing week still has layout. Contract: `docs/ui-contracts.md` §The day carries across a page switch. Also `AVSHUT`/`toggleAvail` (Available-crew fold — Aug 26 it names the days a scheduler COLLAPSED, since the panel is OPEN by default now; was `AVOPEN`, the open-set, before the owner flipped the default) and **`PIOPEN`/`togglePInputs`** (Aug 26 — the Personal Inputs fold, collapsed by default; same session-only pattern, cleared on session/week change). Also the Aug-26 session-only registries, all on the LATEOFF pattern and cleared on session/week change: **`BELLLIT`/`markBell`/`bellLit`/`clearBell`** (the top-bar notification glow, keyed `page|person`), **`WARNOFF`/`warnMuteKey`/`warnShown`/`toggleWarnOff`** + **`WMOPEN`/`toggleWarnMuted`** (a muted board check, keyed by the warning's day\|code\|people\|message content so it auto-re-arms when the situation changes, and its per-day "show the hidden ones" reveal — WARNOFF rides the history snapshot now so a mute is an undo step), and **`NOTEPUB`/`notePub`/`toggleNotePub`** (Aug 26 — a scheduler note flagged to show on the view-only week, keyed by the note's funnel key). |
 | `history.ts` | HIST snapshots, `histPush`/`histApply`, undo/redo bodies. The snapshot carries `view.WARNOFF` (as `wo`, array) since Aug 26, so muting/un-muting a board check is an ordinary undo step (owner: "when I click undo I should revert my hidden warning changes"); it is the ONE session-view set in the snapshot — folds, previews and late marks stay out. |
@@ -917,16 +1096,16 @@ in `docs/handpass/2026-10-04-flight-leading-edge-taper-picture-read.md`; old opt
 | `roster-restore.ts` | **What an Undo or Redo of a roster or settings step re-checks** (the change-recording re-test B5, `[UNDO-ROSTER-SETTINGS]`, 28 Sep 26): `rosterRestoreProblem(changes, dir)` over ONE combined candidate (every people + settings image laid over the live roster and accounts) — one callsign on the roster (D286, PID-01), a man the restore would remove still named somewhere (fail closed), and the accounts through `accounts.ts accountsRestoreProblem` (the write path's own guards). Asked before the view moves (`undo-wire.ts restoreRefusal`) and again inside the restore (`undo/timeline.ts applyRestore`). Never compares a role (`perms-scan.test.ts`). Pinned in `roster-restore.test.ts`. The undo's wiring itself — the stores, the cutover, the page an undo lands on (`landingOf`), the name in a refusal — is `undo-wire.ts`; the engine is `src/undo/` (`timeline.ts`, `describe.ts` — the one vocabulary; `timeline-cr.test.ts` models D148, the seen marks, D350's words and the posting pass). |
 | `quals-write.ts` | **The Quals page's one write** (`[ACCOUNTS]` / D149, 26 Sep 26): `updatePersonField(pid, op)` — a closed set of ops (a tick, CAT, initials, flight, remarks, callsign via `renameCallsign`), the permission asked BEFORE anything moves, the whole edit one people command naming its row. Pinned in `quals-write.test.ts` (every column × every kind of person). |
 | `seeds.ts` / `../boot.ts` / `../bootpolicy.ts` | **`[DB-READINESS]` group A, phase 5 (30 Sep 26 — never seed demo data into a shared store).** `src/bootpolicy.ts`: the BOOT POLICY, read by `main.tsx` from the build's settings — `seedDemo` (`VITE_SEED_DEMO`; the demo by default) and the shared store's first admin (`VITE_BOOTSTRAP_ADMIN` — a sign-in name and a person, or a person IT made); a setting that will not read is kept as `invalid`. `src/boot.ts`: THE BOOT, moved whole out of `main.tsx` (same order) so tests drive the real one — `bootApp(backend, policy)`; `bootstrapFirstAdmin` makes a shared store's first admin in the boot's one group, idempotent, and throws `BootConfigError` before anything is written when it cannot (`main.tsx` says "RAPTOR is not set up yet"); a boot that fails drops its whole group (`openBootGroup().abort`). `seeds.ts`: `resetSeedWorld(seedDemo)` — every boot resets the live requests, roster, loaded week, schedule book, saved weeks and planning calendar IN PLACE, from frozen copies of the demo (`WEEK1_INPUTS_SNAP`, `PEOPLE_SEED_SNAP`, `WEEK1_DAYS_SNAP`) or to blank, and switches the authored demo weeks (`engine/weeks-data.ts setAuthoredWeeks`) and the seeded accounts (`accounts.ts setAccountSeeds`); `seedDemoNow()` hands the Tracker the policy through its page seam. Tests: `src/boot.test.ts`, `src/boot-walk.test.tsx`, `src/leavewar/emptywar.test.tsx`, `src/tracker/trk-nocourse.test.tsx`. |
-| `rowmap.ts` / `storage/schema.ts` / `storage/fold.ts` / `storage/client.ts` | **`[DB-READINESS]` group A, phase 0 (30 Sep 26 — the frame for saving one row per thing).** `rowmap.ts`: the ONE mapper from a logical record (the command layer's) to the stored row it lives in, and the stream consumer that writes those rows at phase 9 of every command, inside its one saved group (wired by `persist.ts wirePersist`; a row is removed only for an explicit delete; each phase adds its own mapper — phase 1 the schedule's weeks, a COMPOSER in `persist.ts` that builds a day row from the day, its book slice and its mutes; phase 2 the requests, the roster and the planning calendar, a plain mapper each). `storage/schema.ts`: the store's own stamp `settings/schema` as ONE object (`stage`, `dataFormatVersion`, `initialized`, `appliedAt`, `minClient` — the design's `SchemaVersion`), `storeInitialized` ("has this store started?" — replaced the sniffs of `inputs/all` and `leavewar/wars`), `openBootGroup` (a first boot's seed and `initialized` saved as one group, sealed in `main.tsx`), `refuseAhead` (a newer store is never touched). `storage/fold.ts`: the one-time conversion of old blobs to rows — a converter per old kind of record, a manifest that keeps the format at 5 until EVERY converter is registered, and, at boot, one durable group per converter — the started mark first, the stamp at 6 last, the store asked first whether it can hold the largest group (`StoreFullError` if not, nothing written; the group-A final read, Fable F3) (phase 1 registered the weeks converter, `state/weekrows.ts weeksConverter`; phase 2 the inputs, people and plan converters, `state/persist.ts`). `storage/client.ts`: `clientBootId()`, one id per page life (names the change-log batches from phase 4). Plan: `docs/superpowers/plans/2026-09-30-db-readiness-group-a-plan.md`. |
-| `changebatch.ts` / `storage/tables.ts` / `settingsrows.ts` | **`[DB-READINESS]` group A, phase 4 (30 Sep 26).** `changebatch.ts`: THE CHANGE LOG — one `changes/<clientBootId>-<first seq>` batch per saved group (`{ type, seqs, actorId, at, items: [{ table, key, op }] }` — a pure invalidation log), built by the whiteboard's seal (`storage/whiteboard.ts setSealer`) inside the group it names; `wireChangeBatches` wraps the command layer's transaction door (the outermost command names the batch — `command/commit.ts TxnInfo`) and collects every envelope that lands in the group; the newest 200 kept (the stand-in's purge). `storage/tables.ts`: `tableOf` — the design table each stored row belongs to (plan §2.5's matrix; the Tracker's per-student records as `data-model.md` §5 maps them — a mark `Attempt`, dates `Enrolment`, pace and lulls `CoursePlan`). `settingsrows.ts`: the fold's `elog` and `accounts` converters — the old whole-list `elog` / `changeseen` / `accounts` / `accessreqs` records into one row each, line numbers into positions. Tests: `storage/seal.test.ts`, `changebatch.test.ts`, `changebatch-rollcall.test.ts` (every save after boot carries its batch, the named exempt writer; the stand-in reader), `elog-rows.test.ts`, `accounts-rows.test.ts` (two admins at once), `settingsrows.test.ts`, `tracker/trk-restore.test.ts`. |
-| `storage/keyowner.ts` | **Whose is each stored record — a squadron's or everyone's** (the multi-squadron build, batch 1, step 0 — the key inventory, plan `docs/superpowers/plans/2026-11-17-multi-sqn-build-batches.md` §3.4). `ownerOf(collection, id)` answers `'unit'` (one squadron's — the schedule, the planning calendar, Logic, the templates, the flying plan, the change history, the Leave War and the Tracker whole) or `'community'` (people, accounts, inputs, notices, every seen record, the stamp, the change log), or null for a record on neither list; the module singletons listed the same way. Test: `storage/keyowner.test.ts` — every key a demo boot stores, every settings key or prefix the source names, no key on both lists, each listed singleton still exported. The list for people: `data-schema.md` §Whose is each record. |
+| `rowmap.ts` / `../storage/schema.ts` / `../storage/fold.ts` / `../storage/client.ts` | **`[DB-READINESS]` group A, phase 0 (30 Sep 26 — the frame for saving one row per thing).** `rowmap.ts`: the ONE mapper from a logical record (the command layer's) to the stored row it lives in, and the stream consumer that writes those rows at phase 9 of every command, inside its one saved group (wired by `persist.ts wirePersist`; a row is removed only for an explicit delete; each phase adds its own mapper — phase 1 the schedule's weeks, a COMPOSER in `persist.ts` that builds a day row from the day, its book slice and its mutes; phase 2 the requests, the roster and the planning calendar, a plain mapper each). `../storage/schema.ts`: the store's own stamp `settings/schema` as ONE object (`stage`, `dataFormatVersion`, `initialized`, `appliedAt`, `minClient` — the design's `SchemaVersion`), `storeInitialized` ("has this store started?" — replaced the sniffs of `inputs/all` and `leavewar/wars`), `openBootGroup` (a first boot's seed and `initialized` saved as one group, sealed in `main.tsx`), `refuseAhead` (a newer store is never touched). `../storage/fold.ts`: the one-time conversion of old blobs to rows — a converter per old kind of record, a manifest that keeps the format at 5 until EVERY converter is registered, and, at boot, one durable group per converter — the started mark first, the stamp at 6 last, the store asked first whether it can hold the largest group (`StoreFullError` if not, nothing written; the group-A final read, Fable F3) (phase 1 registered the weeks converter, `state/weekrows.ts weeksConverter`; phase 2 the inputs, people and plan converters, `state/persist.ts`). `../storage/client.ts`: `clientBootId()`, one id per page life (names the change-log batches from phase 4). Plan: `docs/superpowers/plans/2026-09-30-db-readiness-group-a-plan.md`. |
+| `changebatch.ts` / `../storage/tables.ts` / `settingsrows.ts` | **`[DB-READINESS]` group A, phase 4 (30 Sep 26).** `changebatch.ts`: THE CHANGE LOG — one `changes/<clientBootId>-<first seq>` batch per saved group (`{ type, seqs, actorId, at, items: [{ table, key, op }] }` — a pure invalidation log), built by the whiteboard's seal (`../storage/whiteboard.ts setSealer`) inside the group it names; `wireChangeBatches` wraps the command layer's transaction door (the outermost command names the batch — `command/commit.ts TxnInfo`) and collects every envelope that lands in the group; the newest 200 kept (the stand-in's purge). `../storage/tables.ts`: `tableOf` — the design table each stored row belongs to (plan §2.5's matrix; the Tracker's per-student records as `data-model.md` §5 maps them — a mark `Attempt`, dates `Enrolment`, pace and lulls `CoursePlan`). `settingsrows.ts`: the fold's `elog` and `accounts` converters — the old whole-list `elog` / `changeseen` / `accounts` / `accessreqs` records into one row each, line numbers into positions. Tests: `../storage/seal.test.ts`, `changebatch.test.ts`, `changebatch-rollcall.test.ts` (every save after boot carries its batch, the named exempt writer; the stand-in reader), `elog-rows.test.ts`, `accounts-rows.test.ts` (two admins at once), `settingsrows.test.ts`, `tracker/trk-restore.test.ts`. |
+| `../storage/keyowner.ts` | **Whose is each stored record — a squadron's or everyone's** (the multi-squadron build, batch 1, step 0 — the key inventory, plan `docs/superpowers/plans/2026-11-17-multi-sqn-build-batches.md` §3.4). `ownerOf(collection, id)` answers `'unit'` (one squadron's — the schedule, the planning calendar, Logic, the templates, the flying plan, the change history, the Leave War and the Tracker whole) or `'community'` (people, accounts, inputs, notices, every seen record, the stamp, the change log), or null for a record on neither list; the module singletons listed the same way. Test: `../storage/keyowner.test.ts` — every key a demo boot stores, every settings key or prefix the source names, no key on both lists, each listed singleton still exported. The list for people: `data-schema.md` §Whose is each record. |
 | `weekrows.ts` | **`[DB-READINESS]` group A, phase 1 (30 Sep 26).** A saved week as the rows of IT's tables: the week row (the two format stamps `v`, `am`), a day row for each day someone has saved — a missing one reads as the week untouched (the group-wide walk's H3) — (the day and every field that names it — the marks split by the day their key names, every day-indexed map, the muted warnings), one row per ISSUANCE (`:is:<verId>~<n>` — the Original is sequence 0, n the withdrawals before it went out; append-only) and one per RETRACTION (`:rx:<verId>~<n>`, an Unpublish). `splitWeek` / `joinWeek` (and their object forms `splitParts` / `joinParts`), `issuedBook` (issuances + retractions → the book's Originals, live amendments and retired log), `parseRowId` (issuance-first — a verId carries `#`). A key or field naming no single day fails with `RowShapeError`; `al` and `un` are not stored. Used by the command layer's per-day records (`sched-commit.ts` decompose). |
 | `disclosure.ts` | **Which issued versions the shared record holds** (17 Sep 26, `[ARCH-STACK]` step 2; his ruling of that day) — undo of a version the database never registered is silent; once registered, the undo goes on the record. `discloseIssued`, `issuedDisclosed`, `disclosedIssuedIds`. Read by `sched-commit.ts`; nothing reports a registration until the database step. |
 | `idle.ts` | **How long since the person last did anything** (5 Sep 26; his word of 4 Sep 26, the Leave War pre-warm) — one timestamp bumped by passive pointer, key, wheel, touch and scroll listeners: `msSinceInput`, `markInput`, `installIdleTracking` (from `ui/Shell.tsx`). The Leave War's `Matrix.tsx` draws its first months only while his hands are off. |
 | `lwseen.ts` | **When each person last opened his own window on the Leave War** (28 Oct 26, the overhaul's M5a — D1231, D1481) — `settings/lwseen:<pid>` = `{ at }`, his own row only, written by `lw.seen` when he opens it, never an Undo step; the previous moment is what "new" counts from. `lwSeenAt`, `openOwnWindow`. `apprseen.ts`'s pattern. |
-| `storage/browser.ts` | **The demo site's backend** (8 Sep 26) — `BrowserBackend`: each record in localStorage at `raptor:<collection>/<id>`; the old `sqn142_*` and `ocu:*` keys imported once (never deleted, a ledger so a resume never doubles one); the all-or-nothing group journal (`JOURNAL_KEY`) replayed at boot. Wired by `boot.ts` and `storage/boot.ts`. |
-| `storage/memory.ts` | **The mock database** (8 Sep 26) — `MemoryBackend`, behind the whiteboard in development and every test: a clean start each time, the timing tests' knobs (`latency`, `failNext`, `dropOne`, `shuffle`) and a `journal` of every call, each `putMany` numbered as one group. |
-| `storage/postman.ts` | **The postman — write behind** (8 Sep 26; groups one at a time since `[ARCH-STACK-4]` phase 0) — sends the whiteboard's changes to the backend: at most one group in flight and one pending, merged latest-wins and sent as ONE `putMany` after 300 ms; a failed group retries under the pending one, backing off 1 s → 30 s, never rolling back. `Postman`, `SaveStatus`. |
+| `../storage/browser.ts` | **The demo site's backend** (8 Sep 26) — `BrowserBackend`: each record in localStorage at `raptor:<collection>/<id>`; the old `sqn142_*` and `ocu:*` keys imported once (never deleted, a ledger so a resume never doubles one); the all-or-nothing group journal (`JOURNAL_KEY`) replayed at boot. Wired by `boot.ts` and `../storage/boot.ts`. |
+| `../storage/memory.ts` | **The mock database** (8 Sep 26) — `MemoryBackend`, the default behind the whiteboard in development (`VITE_STORAGE=browser` picks the browser one there), in tests and with `?fresh=1` (`boot.ts`); a test may make another backend itself: a clean start each time, the timing tests' knobs (`latency`, `failNext`, `dropOne`, `shuffle`) and a `journal` of every call, each `putMany` numbered as one group. |
+| `../storage/postman.ts` | **The postman — write behind** (8 Sep 26; groups one at a time since `[ARCH-STACK-4]` phase 0) — sends the whiteboard's changes to the backend: at most one group in flight and one pending, merged latest-wins and sent as ONE `putMany` after 300 ms; a failed group retries under the pending one, backing off 1 s → 30 s, never rolling back. `Postman`, `SaveStatus`. |
 
 ### `raptor-port/src/ui/` — components and builders
 | file | what it does |
@@ -994,8 +1173,8 @@ in `docs/handpass/2026-10-04-flight-leading-edge-taper-picture-read.md`; old opt
 | `scheduler.css` / `scheduler/*.css` | **D540/D541 mechanical split (3 Oct 26):** the entry eagerly imports 22 contiguous screen/shared runs in the original cascade order; later overrides stay late. Ownership/order: `docs/superpowers/plans/2026-10-03-css-split-plan.md`. The ported stylesheet — it carries MEASURED contracts, not preferences. **App-wide text-selection baseline (2 Sep 26, owner ask): `html{user-select:none;-webkit-touch-callout:none}` near the top, with `input,textarea,select,[contenteditable]` handed `user-select:text` (and callout back) — so click-only chrome (nav tabs, buttons, pucks, grid cells, chips) never paints a blue text range on a tap-hold, while typed/edited text still selects. Leave War is in the same document, so this covers it too; its scoped editable-cell opt-ins keep winning. When you add a new EDITABLE surface or a block of real content that must be copyable, add a `user-select:text` opt-in for it — a new contenteditable/input is already covered.** |
 | `postout.css` | **The posting-out work's styles** (`[POST-OUT-OUTCOMES]`, 27 Sep 26) — the Users editor's Delete confirm, the "he's back" prompt (Quals' Archived Rename / Restore-as boxes went with `[ONE-DOOR]`, which adds the one-door rows — the dots, `.od-*` — and his welcome note) and its row outline (`.back-hl`), the member-view badge button — kept OUT of `scheduler.css` (the overlap with the parallel chats). Imported by `QualsPage.tsx` / `UsersPanel.tsx` / `WelcomeBack.tsx`. |
 | `../probe-bridge.ts` | Window bridge for the browser probes. It deliberately mirrors the WHOLE engine API, not just what a probe uses today — keep it in sync when adding engine API. Since the merge it also carries `w.lwSetRole`, the Leave War e2e suite's mid-test role switch (same precedent as `w.setPage`). |
-| `dragdbg.ts` | **An optional on-screen drag readout** (3 Sep 26) — for a drag that fails on a browser with no developer tools; off and attached to nothing unless `?dragdbg=1` / `#dragdbg`, or five taps on the top-left corner (`cornerTapCounts`). `DBG.*` calls in `drag.ts` fill a panel that ignores the pointer and holds each drag's values until the next press. `initDragDbg`. |
-| `lift.ts` | **One lift for every drag** (7 Sep 26; his word of 6 Sep 26 — one even glow, a flash where it lands) — the DOM steps only, the look is CSS: `liftOn` / `liftOff`, `landOn`, `frameLift` / `frameLand` (one overlay frame for a thing of many cells, placed by `boxOf`), `markLand` + `paintLand` (the flash after a rebuild). Used by every drag: the board, the calendars, Quals, the Leave War, the Tracker. |
+| `dragdbg.ts` | **An optional on-screen drag readout** (3 Sep 26) — for a drag that fails on a browser with no developer tools; off unless `?dragdbg=1` / `#dragdbg`, or five taps on the top-left corner (`cornerTapCounts`); while off, only a light corner-tap listener is attached (`wireCorner`), so the taps can be counted. `DBG.*` calls in `drag.ts` fill a panel that ignores the pointer and holds each drag's values until the next press. `initDragDbg`. |
+| `lift.ts` | **One lift for every drag** (7 Sep 26; his word of 6 Sep 26 — one even glow, a flash where it lands) — the DOM steps only, the look is CSS: `liftOn` / `liftOff`, `landOn`, `frameLift` / `frameLand` (one overlay frame for a thing of many cells, placed by `boxOf`), `markLand` + `paintLand` (the flash after a rebuild). Used by the drags of the board, the calendars, Quals and the Leave War, and by the Tracker's reorder dialog for its landing flash (`markLand` / `paintLand`, from `components/Modals.jsx`); the Tracker's chart moves its balls with its own drag in `app/core.js`. |
 | `../vite-env.d.ts` | **The build tool's type line** (31 Jul 26, the scaffold) — `/// <reference types="vite/client" />`, so TypeScript knows `import.meta.env` and asset imports. Nothing imports it. |
 
 ### `raptor-port/src/leavewar/` — the Leave War tab (a second app, vendored 16 Aug 26)
