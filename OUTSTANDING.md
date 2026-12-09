@@ -262,7 +262,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [NEW-SQN-NUMBER-TEXT] — "+ New squadron" takes any text as the squadron's number ("ABCDEFGH1234"), no note — his to rule what a number may be (seen at chat A282's walk).
 - [MSQ-S2-U7] — Admin → Users' last step: the note for a callsign held by another squadron's archived man ("Is this him?" / "Someone new"), ruled and drawn, not built; then the section's browser test file.
 - [MSQ-PICK-GUARD] — his guard rail (D2403, since D2825): a pick, the view switch, a bell line or an Undo moving the squadron go through, what is open closing, only "Not saved" refusing; KR built and checked on its own branch (KR-7 waits on Q1), then G1 (D3349, D3364, D3413 — round two answered 7 Dec 26, all as recommended) by the KR plan §16.3, then the join into pull request 826, before "merge live".
-- [G1-FIX8] — G1's fix rounds 8 and 9 BUILT and read clean (chat 332, 9 Dec 26: Fable; Astra, a fresh Opus, the security reader); left: the short walk owed for fixes 6–9, his readings with pictures, the filed notes (its "Left").
+- [G1-FIX8] — G1's fix rounds 8 and 9 BUILT and read clean (chat 332, 9 Dec 26: Fable; Astra, a fresh Opus, the security reader); the short walk of fixes 6–9 done; left: his readings with pictures, the filed notes (its "Left").
 - [G1-OIL-CARD-DRAWING] — the OIL list's input card drops another page's form without asking (G1's roll-call row 24, undrawn): drawn for his approval first (D1625), then built.
 - [MSQ-NIGHT-153-OPEN] — what the night of 24 Nov 26's last reads and walks left on pull request 826: two medium faults that let a Plan holder or master admin change a 142 input under a bar saying 149 (the OIL list, the bell's OIL line), the Tracker's press handling (medium and three low), five questions for him, three low faults; fix before "merge live".
 - [ROLE-BOX-CUT-IPHONE] — on an iPhone, Admin → Users' Role box cuts "Admin — schedules and manages" off mid-word (found 22 Nov 26); fixed with batch 1's second half
@@ -407,9 +407,9 @@ first; its blind reads: security no rights hole and one latent weakness (S9-1), 
 readings), Astra one high (the man **deleted** while the card stands). The host reproduced both. Fix round 9 by Fable
 (`fc2fef389`, `128ab1b41`) closed them; its narrow reads — Astra, a fresh Opus, the security reader — found nothing. Full
 unit suite on `bacebeaf4`: 21795 passed, 0 failed; the original app's 728 passed. Evidence: the G1 sheet §8–§11, findings
-56–60. **Left:** (1) the short walk of fixes 6–9 — only what one person on one device can make; every "another admin
-meanwhile" step is NOT WALKED (two tabs never see each other's change until the database) — brief
-`D:/raptor-work/332/walk-brief.md`; (2) his readings with pictures (D994 — when he says): O1, Opus L1 (the Calendar's buttons
+56–60. The short walk of fixes 6–9 DONE (W6, chat 332 — the sheet §7f: every step walked PASS; the moved-man step and
+every "another admin meanwhile" half NOT WALKED, no move control until Transfer and no live sync until the database).
+**Left:** (1) —; (2) his readings with pictures (D994 — when he says): O1, Opus L1 (the Calendar's buttons
 silent when the dates were covered), fix 8's builder's readings (a right lowered → nothing picked, Opus L2); (3) filed notes,
 no current code reaches them: the merged page door runs the kept press's `gone` for the caller's failure (security note,
 Opus N1 — fix: each press's own `gone` for its own failure); a door-less caller's `discard`/`skip`/`asks` still dropped on a

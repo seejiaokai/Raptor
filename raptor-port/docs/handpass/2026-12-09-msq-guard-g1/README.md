@@ -23,7 +23,7 @@ round 2's plan `fullcheck/rewalk-plan.md`, its traps `fullcheck/round2-traps.md`
 (fix round 7's — Astra, a fresh Opus, the security reader; at `a7c424ca0`). Run unattended (his `/overnight` "Go", Medium); he was awake from 12:19 and gave "Fix them now" (fix round 6) and "A"
 (fix round 7) himself.
 
-`Walk: docs/handpass/2026-12-09-msq-guard-g1/README.md · 4321 pictures · 59 surfaces · 165 orders · MISSING: fixed 48 (findings 1–16, 20–31, 34–48, 50–54) / ruled 0 — 3 put to him as readings (findings 17, 19, 49) / filed 9 in 6 items ([G1-FIX8] — four presses that are not the bell's; [G1-OIL-CARD-DRAWING]; [AWARD-EDIT-STALE-DAYS]; [LW-SELDAYS-AFTER-HOME]; [HOLIDAY-FORM-AFTER-UNDO]; [TRACKER-QUESTION-UNDO-KEYS]) — owed to file: finding 18 and the three older known-open drops (§10)`
+`Walk: docs/handpass/2026-12-09-msq-guard-g1/README.md · 4485 pictures (W6, chat 332: +164) · 59 surfaces · 174 orders (W6: +9) · MISSING: fixed 53 (findings 1–16, 20–31, 34–48, 50–54, 56–60 — 56–58 by fix round 8, 59–60 by fix round 9) / ruled 0 — 3 put to him as readings (findings 17, 19, 49) / filed 6 in 5 items (the [G1-FIX8] three since fixed, above; [G1-OIL-CARD-DRAWING]; [AWARD-EDIT-STALE-DAYS]; [LW-SELDAYS-AFTER-HOME]; [HOLIDAY-FORM-AFTER-UNDO]; [TRACKER-QUESTION-UNDO-KEYS]) — owed to file: finding 18 and the three older known-open drops (§10)`
 
 How counted: **pictures** — every PNG under `D:/raptor-work/325/fullcheck/walk/`, recounted at the close: 4321 (round 1's walker
 folders 2232, round 2's 1682, R9's 126, R10's 99, R11's 98, the host's 20, walkers' scratch 64); no re-walk after fix round 6
@@ -307,6 +307,27 @@ not a press). The weekly allowance (93% at ~14:40) closed the night before a wal
 1536 × 864: the day list emptied by its own Deletes, then one entry arriving (fix 6 item 1); fix 7's steps 1–5 — two devices
 signed in as two admins where a real second device is possible, else named NOT WALKED again with why; and fix round 8's own
 steps. No pictures exist for this round.
+
+**Walked — W6 (chat 332, 9 Dec 26), one Sonnet walker (D3362)** on the frozen build of `128ab1b41` (bundle
+`index-C1M9V3qS.js`, `D:/raptor-work/332/frozen-128ab1b41`, port 4391), P = WebKit 402 × 874 touch, D = Chromium 1536 × 864;
+brief `D:/raptor-work/332/walk-brief.md`, report `D:/raptor-work/332/walk/w6-report.md`, 164 pictures in
+`D:/raptor-work/332/walk/pics/` (kept on D, his D3391). Set-ups only through the app's own controls.
+- **S3 — fix 6 item 1, D and P: PASS.** The day list with the award editor typed: Delete on the leave — the list stays, Reason
+  and Given by as typed; Delete on the award — the day empty, the day's own window up, never the list; one entry placed from
+  that window — the one-entry window, no list.
+- **S2 — the controls of fix 8 (step 6) and fix 9 (step 3): PASS.** (a) "Edit on 142 →" over "Add a person", D and P: Keep
+  editing — still 149, the form as typed; Discard — 142, Ranger's whole row open, the form gone, no second card. (b) The
+  bug-report bell over a two-box form, D and P: Discard — Help, "1 new bug report"; nothing typed — Help at once, no card
+  (fix 8 step 5). (c) The access-request bell, D (a request made on the sign-in screen's own route): Keep editing — Help as
+  typed; Discard — Admin → Users, "1 waiting for access to 142". (d) The Calendar, D (a Jan–Mar 2028 period made through
+  the Leave War's own "+ New period"): Discard — the Leave War with "New leave war" for 1 Apr – 31 Dec 28. Every card: its
+  words, each button the element at its middle, wholly on screen, one card.
+- **NOT WALKED:** S1 (fix 8 step 1, the man moved while the card stands, by the clock) — the app has no control that moves a
+  man to another squadron yet (D3164: a move waits for Transfer); pictured `ex1-D-ranger-open.png`, `ex3-D-sq142.png`,
+  `ex6-D-cell.png`. Every "another admin / his other device meanwhile" half of fix 7 steps 1–5, fix 8 steps 2–4 and fix 9
+  steps 1–2 — two tabs are two devices and never see each other's change until the database; carried by the tests (§8).
+- Console errors, page errors, 4xx: none in the final runs. The host opened the deciding pictures (`s2-D-a-discarded`,
+  `s2-D-c-discarded`, `s2-D-d-discarded`, `s2-D-d-error` — misnamed, the screen before the press, no error) — each agrees.
 
 ## 8. Cases carried by a test
 
