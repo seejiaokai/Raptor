@@ -20,6 +20,7 @@ import { withThird, signInAs, PID } from '../test-support/msq-world'
 import { UNIT } from '../engine/unitview'
 import { PEOPLE } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
+import { INPUTS } from '../engine/inputs'
 import { type Notice } from '../state/notices'
 import { CURPAGE, INPMODE } from '../state/view'
 import { isUnread } from '../state/noticeseen'
@@ -305,6 +306,63 @@ describe('G1-5 (b) row 5 — a line of 142 opening another page asks over "Add a
     await addPersonTwo()
     await press($('#notifyBell'), 'the bell')
     expect([card(), CURPAGE, addForm()]).toEqual([null, 'admin', { cs: 'Bandit', ini: 'BK' }])
+  })
+})
+
+/* G1-FIX6 ITEM 3 — THE PAGE DOOR JUDGES THE PRESS AGAIN AFTER ITS CARD (Astra's read of fix round 5, finding 2): a bell line
+   of 142 about an input, pressed on 142's Help with "Report a problem" typed, asks first; the input deleted while the card
+   stood, Discard left Help — the report gone — for Inputs with no window, the line unread, nothing said. The input line hands
+   its whole tap (the line still his, the input still there) to the page door, judged after Discard before anything changes:
+   false — Help as typed, and the tap run again, which handles the line as his D3368 says (read, "That input is gone") */
+describe('G1-fix6 item 3 — a 142 input line from Help typed, the input deleted while the card stands', () => {
+  const helpKept = () => [CURPAGE, ($('#bugCat') as HTMLSelectElement | null)?.value ?? null, ($('#bugText') as HTMLTextAreaElement | null)?.value ?? null]
+  async function helpThenTap() {
+    await app('hunter')
+    await press(tab('help'), 'the Help tab')
+    expect($('#bugFile'), 'the premise: Help\'s form').not.toBeNull()
+    await act(async () => { fireEvent.change($('#bugCat')!, { target: { value: BUG_CATS[1] } }) })
+    await act(async () => { ($('#bugText') as HTMLElement).focus() })
+    await act(async () => { fireEvent.change($('#bugText')!, { target: { value: 'KEEP THIS REPORT' } }) })
+    await settle()
+    const inp = of('u142')
+    const n = inputLine(PID.hunter, 'u142', inp)
+    await tapLine(n)
+    cardInList('Report a problem')
+    expect(helpKept(), 'the premise: Help shown, both fields as typed').toEqual(['help', BUG_CATS[1], 'KEEP THIS REPORT'])
+    return { inp, n }
+  }
+  it('Discard: Help and both fields kept, no Input window, the line read, "That input is gone" once', async () => {
+    const { inp, n } = await helpThenTap()
+    const said = toasts()
+    const at = INPUTS.indexOf(inp)
+    try {
+      /* an incoming deletion of that input while the card stands — the viewer, his squadron and his rights unchanged */
+      await doing(() => { INPUTS.splice(at, 1) })
+      expect(discardStanding(), 'the premise: the card still stands').not.toBeNull()
+      await press(tid('discard-go'), 'Discard')
+      expect(helpKept(), 'Help and both fields kept').toEqual(['help', BUG_CATS[1], 'KEEP THIS REPORT'])
+      expect(INPEDIT, 'no Input window').toBeNull()
+      expect(isUnread(n), 'the line read (his D3368)').toBe(false)
+      expect(said.filter(s => s === 'That input is gone'), 'said once (his D3368)').toEqual(['That input is gone'])
+    } finally { if (!INPUTS.includes(inp)) INPUTS.splice(at, 0, inp) }
+  })
+  it('(control) the input still there: Discard — Inputs, the input\'s window open, the line read', async () => {
+    const { inp, n } = await helpThenTap()
+    await press(tid('discard-go'), 'Discard')
+    expect([CURPAGE, INPEDIT?.iid, isUnread(n)]).toEqual(['inputs', inp.iid, false])
+  })
+  it('(pin) Keep editing: Help and both fields as typed, the line unread', async () => {
+    const { n } = await helpThenTap()
+    await press(tid('discard-stay'), 'Keep editing')
+    expect([...helpKept(), isUnread(n)]).toEqual(['help', BUG_CATS[1], 'KEEP THIS REPORT', true])
+  })
+  it('(pin) the Inputs tab pressed over Help typed: the card; Discard — Inputs, as before', async () => {
+    await app('hunter')
+    await helpTyped()
+    await press(tab('inputs'), 'the Inputs tab')
+    expect(discardStanding(), 'the card stands').not.toBeNull()
+    await press(tid('discard-go'), 'Discard')
+    expect(CURPAGE).toBe('inputs')
   })
 })
 

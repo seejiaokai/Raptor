@@ -35,8 +35,15 @@ export type GuardOpts = {
      finding 3): a press whose page change lands him on his own squadron, the Tracker held on another, is asked "Save them
      before switching to …?" by the landing (state/store.ts landOwn); what it opens after (the bell's OIL question, still his)
      was judged only once the landing had saved or dropped the chart. Handed here, the landing's question judges it after
-     his answer, before Save or Discard acts: false — a Stay, nothing landed, nothing opened */
+     his answer, before Save or Discard acts: false — a Stay, nothing landed, nothing opened.
+     …AND BY THE PAGE DOOR AFTER EVERY WAIT (G1-fix6 item 3 — Astra's read of fix round 5, finding 2): after the
+     "Discard what you typed?" card (the same squadron's page change, and the kept door's on the other road), after a save
+     it waited for, and before the landing's closing that follows a wait (state/store.ts goneSince) — false: nothing closes,
+     the page does not change, and `gone` runs */
   still?: () => boolean
+  /* WHAT A PRESS WHOSE `still` FAILED AFTER A WAIT DOES INSTEAD (G1-fix6 item 3): a bell line runs its whole tap again, so
+     its own first checks say what is gone (an input's line: read, "That input is gone" — his D3368); none — nothing */
+  gone?: () => void
 }
 export type DiscardMark = 'undrawn'
 /* what refuses: the kind of thing open, the row's id and the page the thing is drawn on ('any' for one drawn over every

@@ -1492,8 +1492,11 @@ const STILL_ROLL: StillCell[] = [
   { file: 'ui/DaysWindow.tsx', helper: 'askDiscard', at: 'if (go) setSide(to)', cell: 'must not', why: 'the Calendar\'s side form swapped for another (D3413 139 A, D3446): no right is read inside the Calendar window, and the new form is the Calendar\'s own blank or line form' },
   { file: 'state/belltap.ts', helper: 'askDiscardAt', at: 'askDiscardAt(opts, loses)', cell: 'must not', why: 'closes nothing itself: Discard runs the bell line again from its first check (`again`), which closes only at the change' },
   { file: 'state/doorwait.ts', helper: 'askDiscardAt', at: 'askDiscardAt(opts)', cell: 'must not', why: 'closes nothing itself: Discard hands his answer back and the door runs its steps 1–3 again before closing anything (discardFirst)' },
-  { file: 'state/store.ts', helper: 'askDiscardAt', at: "askDiscardAt(o, 'page')", cell: 'must not', why: 'the page door: closes nothing itself — Discard runs setPage again, from its first check, carrying his answer' },
-  { file: 'state/store.ts', helper: 'askDiscardAt', at: "askDiscardAt(k.opts, p != null ? 'signout' : 'all')", cell: 'must not', why: 'the kept door (ownFirst): closes nothing itself — Discard runs the door again, judging whether it is still his to open' },
+  /* (re-pointed at G1-fix6 item 3 — Astra's read of fix round 5, finding 2: "runs setPage again" did not run the press again —
+     the page changed and Help's report went before the press's `then` found its input gone. Each now judges the press's own
+     `still`, handed in its opts, after Discard and before anything changes — goneSince) */
+  { file: 'state/store.ts', helper: 'askDiscardAt', at: "askDiscardAt(o, 'page')", cell: 'hands on', holds: 'if (!go || goneSince(o)) return', why: 'the page door within one squadron: after Discard the press\'s own `still` (the bell\'s input line: still his, its input still there) is judged before the page changes; false — nothing changes, the press\'s `gone` runs (the line again: read, "That input is gone", his D3368)' },
+  { file: 'state/store.ts', helper: 'askDiscardAt', at: "askDiscardAt(k.opts, p != null ? 'signout' : 'all')", cell: 'hands on', holds: 'if (!go || goneSince(k.opts)) return', why: 'the kept door (ownFirst): after Discard the press\'s own `still` is judged before the door runs again and the landing closes anything; false — nothing closes, its `gone` runs' },
   { file: 'state/undo-wire.ts', helper: 'askDiscardAt', at: 'askDiscardAt(held ?', cell: 'must not', why: 'Undo and Redo: closes nothing itself — Discard runs the press again, and closes only where the step is seen taken (rerun)' },
   { file: 'ui/topstate.ts', helper: 'askDiscardAt', at: 'askDiscardAt(o, lost)', cell: 'must not', why: 'the bell line on Admin: closes nothing itself — Discard runs the line again (openNotice\'s `again`, which checks the line is still his)' },
   { file: 'ui/logout.ts', helper: 'askDiscardAt', at: "askDiscardAt({}, 'signout')", cell: 'must not', why: 'Logout is never refused (D2592, D3436; D3442 reading 11): nothing can change under the card that stops the signing out' },
@@ -1554,6 +1557,14 @@ function stillProblems(files: Record<string, string>, roll: StillCell[]): string
 describe('G1-fix4 item 3 — every caller of the door helpers passes a `still`, or says why it need not', () => {
   it('every call outside the tests is on the roll, each found once; each "has it" passes a `still`; each carries its reason', () => {
     expect(stillProblems(allSrc(), STILL_ROLL)).toEqual([])
+  })
+  /* G1-fix6 item 3 (Astra's read of fix round 5, finding 2): the page door's other waits judge the press's `still` too — the
+     save the kept door waited for, and the landing after a wait (its Tracker question judges it itself, above) */
+  it('G1-fix6 item 3 — the page door judges the press\'s `still` after every wait: its card (both roads), a save waited for, the landing after a wait', () => {
+    const src = uncomment(read('state/store.ts'))
+    expect(src).toContain("if (r === 'go' && !goneSince(k.opts)) again()")
+    expect(fnBody(src, 'landAfterAsk')).toContain('if (kept && goneSince(kept.opts)) return false')
+    expect(fnBody(src, 'goneSince')).toContain('o.gone?.()')
   })
   it('"its default": trackerAtDoor\'s own default `still` stands (the pick\'s mayRead)', () => {
     expect(uncomment(read('state/pick.ts'))).toContain('export function trackerAtDoor(u: string, still: () => boolean = () => mayRead(u))')

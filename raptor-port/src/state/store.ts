@@ -196,6 +196,7 @@ function landOwn(want: string | null, kept: KeptDoor | null): Promise<boolean> |
   return done
 }
 function landAfterAsk(want: string | null, kept: KeptDoor | null, home: string): boolean | Promise<boolean> {
+  if (kept && goneSince(kept.opts)) return false
   if (kept && refuse(kept.door, home, kept.opts)) return false
   if (kept && saveGoing()) return waitForSave().then(r => r === 'go' && landAfterAsk(want, kept, home))
   const r = landThrough(want, kept, home)
@@ -297,6 +298,19 @@ export function ownSquadronRefused(door?: string, opts?: GuardOpts, again?: () =
   if (!awayFromOwn()) return false
   return ownRefused(pressDoor(door, opts), again)
 }
+/* THE PRESS JUDGED AGAIN AFTER A WAIT (G1-fix6 item 3 — Astra's read of fix round 5, finding 2): a press that handed its
+   own `still` (state/guard.ts GuardOpts — the bell's input line: the line still his, its input still there) is judged
+   after the page door's "Discard what you typed?" card, after a save it waited for, and before a landing's closing that
+   follows a wait — before anything closes or the page changes. Before, the same squadron's page change after Discard left
+   Help and dropped "Report a problem" for an input deleted while the card stood, and only then found it gone. False: its
+   `gone` runs (a bell line's tap again — read, "That input is gone", his D3368) and this door does nothing more. Never on
+   a press's first run: what it opens there is judged by the press itself, as before */
+function goneSince(o: GuardOpts | undefined): boolean {
+  if (!o?.still || o.still()) return false
+  o.gone?.()
+  notify()
+  return true
+}
 /* the opts a press takes onto the other squadron's road: the same-squadron door's own mark left behind (G1-2b — the Fable
    check F3) */
 const otherRoad = (o: PageOpts): PageOpts => (o.asks === 'undrawn' ? (({ asks: _samePage, ...r }) => r)(o) : o)
@@ -316,7 +330,7 @@ export function setPage(p: string, o: PageOpts = {}, then?: (waited: boolean) =>
       const asked = askDiscardAt(o, 'page')
       if (asked) {
         void asked.go.then(go => {
-          if (!go) return
+          if (!go || goneSince(o)) return
           setPage(p, { ...o, discard: [...(o.discard ?? []), ...asked.named] }, then ? () => then(true) : undefined)
           notify()
         })
@@ -375,7 +389,7 @@ export function stepPage(p: string, o: GuardOpts = {}): PageGo {
 /* one body for both (§4.5: the page door is ownSquadronFirst plus view.setPage, so the two can never differ) */
 function ownFirst(p: string | null, k: KeptDoor, again: () => void, then?: (waited: boolean) => void): PageGo {
   if (refuse(k.door, myUnit(todayIso()), k.opts)) return 'refused'
-  if (saveGoing()) { void waitForSave().then(r => { if (r === 'go') again() }); return 'asked' }
+  if (saveGoing()) { void waitForSave().then(r => { if (r === 'go' && !goneSince(k.opts)) again() }); return 'asked' }
   /* "DISCARD WHAT YOU TYPED?" FIRST (G1-2b — his D3349; a bell line of his own squadron pressed while he views another, the
      one road a person takes to this door — the placements' fact 2; the G1-2b brief's Fable check F2): after the refusal and
      the save wait, before the page and the landing (whose Tracker question comes after it — Q-I), never in landOwn (an
@@ -387,7 +401,7 @@ function ownFirst(p: string | null, k: KeptDoor, again: () => void, then?: (wait
   const d = askDiscardAt(k.opts, p != null ? 'signout' : 'all')
   if (d) {
     void d.go.then(go => {
-      if (!go) return
+      if (!go || goneSince(k.opts)) return
       const k2: KeptDoor = { ...k, opts: { ...k.opts, discard: [...(k.opts.discard ?? []), ...d.named] } }
       const then2 = then ? () => then(true) : undefined
       const run = (): void => { ownFirst(p, k2, run, then2) }

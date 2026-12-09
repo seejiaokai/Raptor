@@ -343,8 +343,10 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
   const row = inpById(n.iid)
   if (!row) { markNoticeRead(n.id); HOOKS.toast('That input is gone'); notify(); return }
   /* (a Leave War line, above, and an input's line ask "Discard what you typed?" first — his D3446, card 156 part 1,
-     round four's pictures 02 and 01) */
-  openInputOnPage(n.iid, () => { markNoticeRead(n.id); setBellList(false) }, () => stillHis(n), { door: 'line', ...o })
+     round four's pictures 02 and 01) — and where the input is gone by the time that card or a wait is answered, the page
+     door changes nothing and runs the tap again (`gone`), so the first check above says so: read, "That input is gone"
+     (his D3368; G1-fix6 item 3 — Astra's read of fix round 5, finding 2) */
+  openInputOnPage(n.iid, () => { markNoticeRead(n.id); setBellList(false) }, () => stillHis(n), { door: 'line', ...o, gone: () => again() })
 }
 /* AN INPUT'S WINDOW OPENS ONCE ITS PAGE IS THERE (the night of 24 Nov 26, the re-walk's B1 —
    tracker/msq-bell-input-ask.test.tsx). The Inputs page is asked for first. Where the Tracker holds unsaved chart edits on
@@ -365,7 +367,8 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
 export function openInputOnPage(iid: string, first?: () => void, still?: () => boolean, opts: PageOpts = {}): void {
   const who = me()
   /* (the same test handed to the landing's Tracker question, judged before it saves or drops the chart — G1-fix5 item 9,
-     state/guard.ts GuardOpts `still`; the test below stays, as the belt) */
+     state/guard.ts GuardOpts `still`; and to the page door after its card or a wait, before anything closes or the page
+     changes — G1-fix6 item 3, state/store.ts goneSince; the test below stays, as the belt) */
   const goes = () => me() === who && (!still || still()) && !!inpById(iid)
   // eslint-disable-next-line no-param-reassign -- the press's opts carried on with its own `still` added, the call's words kept as the page door's roll-calls read them
   opts = { ...opts, still: goes }
