@@ -100,6 +100,16 @@ Not walked: the sign-in runs only inside Microsoft's player, which the tools can
 
 Round 4's re-read left small gaps, filed under [M365-HOSTING-TRIAL], not fixed. Reports: `docs/superpowers/briefs/2026-12-09-hosting-trial-fixreads/t2/`.
 
+## W14 — an unsaved input left open overnight in the player (his own hand, 9–11 Dec 26)
+
+In his own Chrome private window, in the Power Apps player, signed in as Ranger (member): a new OL input on 2 Dec, remark "test", not added, left open from about 12:20 on 9 Dec until 11 Dec. Done by him, reported to chat 341 with two pictures:
+1. **Looked first:** still RANGER · MEMBER; the "New input · Dec 2" panel still open, OL, "test". Over it, Microsoft's own player box "Sign in required — Please select sign in to continue" (the player's sign-in had run out overnight; not the app's).
+2. **Signed in again himself** (Microsoft's box): the page did NOT reload; still Ranger · Member, the panel and "test" untouched.
+3. **Add:** "Ranger · OL" on Wed 2 Dec — yes.
+4. **F5:** the OL still on 2 Dec, still Ranger · Member — yes.
+
+**Result: passes.** The player's expired sign-in, and signing in again, cost nothing: the unsaved input survived, saved, and outlived a reload under the same person. Pictures: his, in the chat (not kept in the project).
+
 ## Gates
 Touched tests (after round 6): 2127 passed, 1 expected fail; `npm run build` 0; `npm run check:powerapps-build` OK; `npm run lint:changed` no new finding; GitHub's run on the pushed commit: see the closing report. After T2's four rounds: `src/powerapps` 94/94, the two source scans 9/9, the build check's tests 2/2, `npm run build` 0, `check:powerapps-build --baseline` OK (normal build identical), `lint:changed` and `docsize` clean; GitHub's runs on rounds 1–3 green (round 4: the closing report).
 
