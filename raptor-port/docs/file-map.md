@@ -1,5 +1,7 @@
 # The file map — where each source file lives and what it does
 
+10 Dec 26 on `claude/file-map-rows-owed-336` (chat 338 — [FILE-MAP-ROWS-OWED]). **Added to the tables below:** a row for each of the 172 files "## Rows owed" listed, each drafted from its own file and checked against it; the list is now empty. The command layer's five go in the engine table beside its other `../command/` rows, the storage's five in the store's table beside its `../storage/` rows; four new tables hold `undo/`, `testing/`, `test-support/` and the start-up file `main.tsx`.
+
 10 Dec 26 on `claude/file-map-check-334` (chat 335 — the check reworked after Astra's and a fresh Opus's reads). Only the table rows under "## File map" now count, each path read from its own table's folder; the 172 files named only in notes, prose or by a wrong-folder path are listed under "## Rows owed" ([FILE-MAP-ROWS-OWED]), a list that only shrinks. **Corrected:** `verid.ts` (an id comes back when a withdrawn amendment is reissued), `../storage/memory.ts` (not every test), `dragdbg.ts` (a corner-tap listener while off), `lift.ts` (the Tracker's reorder dialog only), `../command/permissions.ts` (the resolver is `state/store.ts`'s to install); the state table's `storage/` paths now `../storage/`.
 
 10 Dec 26 on `claude/file-map-check-334` (chat 334 — the file map's gaps, found 10 Dec 26). **Added to the map below:** 27 app files it named nowhere — in the engine table `canonical.ts`, `newid.ts`, `note.ts`, `rowids.ts`, `verid.ts` and `../command/` `actor.ts`, `harness.ts`, `latch.ts`, `permissions.ts`, `util.ts`, `_fake.ts`; in the store's `disclosure.ts`, `idle.ts`, `lwseen.ts`, `storage/browser.ts`, `memory.ts`, `postman.ts`; in the UI's `dragdbg.ts`, `lift.ts`, `../vite-env.d.ts`; the Leave War's `state/screen.ts` (found only by the new check: its name stood inside `src/ui/onscreen.ts`), `engine/credit.ts`, `leaveyear.ts`, `months.ts`, `ui/RangePicker.tsx`; the Tracker's `components/ShowAllPanel.jsx`, `ZoomControls.jsx` (the 10 Dec search's other find, `scheduler/19-availability.css`, is covered by the `scheduler/*.css` row). **Changed:** `scripts/docsize.mjs` (fails a code file under `raptor-port/src`, not a test, that this map names nowhere — by its file name, or by a backticked pattern with a folder, `*` in its last part only) and `scripts/docsize-selftest.mjs` (its eleven cases, and the self-test's small repo now carries a map).
@@ -847,178 +849,7 @@ in `docs/handpass/2026-10-04-flight-leading-edge-taper-picture-read.md`; old opt
 
 The app's code files that had no row in the tables below when the document check began to require one (chat 335, 10 Dec 26 — [FILE-MAP-ROWS-OWED]): each was named only in a dated note above, in prose, or by a path written from the wrong folder. Each still needs its row, in its folder's table, saying what it does; when it has one, its line here goes. This list only shrinks: the check refuses a new line (a new file gets its row instead), and a line whose file is gone or has its row.
 
-- `raptor-port/src/command/commit.ts`
-- `raptor-port/src/command/door.ts`
-- `raptor-port/src/command/index.ts`
-- `raptor-port/src/command/registry.ts`
-- `raptor-port/src/command/types.ts`
-- `raptor-port/src/engine/grouprows.ts`
-- `raptor-port/src/engine/inputown.ts`
-- `raptor-port/src/engine/insights-config.ts`
-- `raptor-port/src/engine/medical.ts`
-- `raptor-port/src/engine/mission-role.ts`
-- `raptor-port/src/engine/qualcols.ts`
-- `raptor-port/src/engine/quarantine.ts`
-- `raptor-port/src/engine/roster.ts`
-- `raptor-port/src/engine/rowinput.ts`
-- `raptor-port/src/engine/schema.ts`
-- `raptor-port/src/engine/timegaps.ts`
-- `raptor-port/src/engine/unitview.ts`
-- `raptor-port/src/engine/week149.ts`
-- `raptor-port/src/engine/world.ts`
-- `raptor-port/src/leavewar/engine/availrows.ts`
-- `raptor-port/src/leavewar/engine/eventlist.ts`
-- `raptor-port/src/leavewar/engine/eventshort.ts`
-- `raptor-port/src/leavewar/engine/fixedrows.ts`
-- `raptor-port/src/leavewar/engine/holidays.ts`
-- `raptor-port/src/leavewar/engine/holidaysheet.ts`
-- `raptor-port/src/leavewar/engine/index.ts`
-- `raptor-port/src/leavewar/engine/whatif.ts`
-- `raptor-port/src/leavewar/sansunfiled.ts`
-- `raptor-port/src/leavewar/schedrecs.ts`
-- `raptor-port/src/leavewar/state/daypanel.ts`
-- `raptor-port/src/leavewar/state/foreign.ts`
-- `raptor-port/src/leavewar/testing/eleven.ts`
-- `raptor-port/src/leavewar/ui/BidBits.tsx`
-- `raptor-port/src/leavewar/ui/BidPicker.tsx`
-- `raptor-port/src/leavewar/ui/CountRows.tsx`
-- `raptor-port/src/leavewar/ui/EventsSheet.tsx`
-- `raptor-port/src/leavewar/ui/LeaveButtons.tsx`
-- `raptor-port/src/leavewar/ui/NamePuck.tsx`
-- `raptor-port/src/leavewar/ui/OilAmount.tsx`
-- `raptor-port/src/leavewar/ui/ReqNameForm.tsx`
-- `raptor-port/src/leavewar/ui/ReqPanel.tsx`
-- `raptor-port/src/leavewar/ui/ReqWords.tsx`
-- `raptor-port/src/leavewar/ui/WarSheet.tsx`
-- `raptor-port/src/leavewar/ui/chrome.css`
-- `raptor-port/src/leavewar/ui/colwindow.ts`
-- `raptor-port/src/leavewar/ui/dates.ts`
-- `raptor-port/src/leavewar/ui/dayclock.ts`
-- `raptor-port/src/leavewar/ui/gridclick.ts`
-- `raptor-port/src/leavewar/ui/inview.ts`
-- `raptor-port/src/leavewar/ui/lwnav.ts`
-- `raptor-port/src/leavewar/ui/lwzoom.ts`
-- `raptor-port/src/leavewar/ui/monthview.ts`
-- `raptor-port/src/leavewar/ui/more-testkit.ts`
-- `raptor-port/src/leavewar/ui/myleave.ts`
-- `raptor-port/src/leavewar/ui/phone.ts`
-- `raptor-port/src/leavewar/ui/reanchor.ts`
-- `raptor-port/src/leavewar/ui/reqpick.ts`
-- `raptor-port/src/leavewar/ui/screenfit.ts`
-- `raptor-port/src/leavewar/ui/useStore.ts`
-- `raptor-port/src/leavewar/ui/warask.ts`
-- `raptor-port/src/main.tsx`
-- `raptor-port/src/state/cutoff.ts`
-- `raptor-port/src/state/flyplan-model.suite.ts`
-- `raptor-port/src/state/flyplan-model.ts`
-- `raptor-port/src/state/flyplan.ts`
-- `raptor-port/src/state/inputstamp.ts`
-- `raptor-port/src/state/lastadmin.ts`
-- `raptor-port/src/state/memberfile.ts`
-- `raptor-port/src/state/mission-roles.ts`
-- `raptor-port/src/state/notices.ts`
-- `raptor-port/src/state/noticeseen.ts`
-- `raptor-port/src/state/people-settings-commit.ts`
-- `raptor-port/src/state/people-settings-wire.ts`
-- `raptor-port/src/state/plan-foreign.ts`
-- `raptor-port/src/state/plan.ts`
-- `raptor-port/src/state/reports.ts`
-- `raptor-port/src/state/sign-more.ts`
-- `raptor-port/src/state/timeguard.ts`
-- `raptor-port/src/state/typing-hold.ts`
-- `raptor-port/src/state/units-model.ts`
-- `raptor-port/src/state/units.ts`
-- `raptor-port/src/storage/backend.ts`
-- `raptor-port/src/storage/reset.ts`
-- `raptor-port/src/storage/savewait.ts`
-- `raptor-port/src/storage/unitid.ts`
-- `raptor-port/src/storage/whiteboard.ts`
-- `raptor-port/src/test-support/msq-world.ts`
-- `raptor-port/src/test-support/world.ts`
-- `raptor-port/src/testing/drawn.ts`
-- `raptor-port/src/testing/enumguard.ts`
-- `raptor-port/src/testing/sanscover.ts`
-- `raptor-port/src/testing/scheduler-css.ts`
-- `raptor-port/src/testing/shard-plan.ts`
-- `raptor-port/src/testing/timed-sequencer.ts`
-- `raptor-port/src/testing/unit-times.ts`
-- `raptor-port/src/tracker/app/popPlace.js`
-- `raptor-port/src/tracker/components/ArrangeTools.jsx`
-- `raptor-port/src/tracker/components/DateBox.jsx`
-- `raptor-port/src/tracker/components/Glyphs.jsx`
-- `raptor-port/src/tracker/components/Header.jsx`
-- `raptor-port/src/tracker/components/Modals.jsx`
-- `raptor-port/src/tracker/components/Pop.jsx`
-- `raptor-port/src/tracker/components/SidePanel.jsx`
-- `raptor-port/src/tracker/components/legendSamples.js`
-- `raptor-port/src/ui/AskCard.tsx`
-- `raptor-port/src/ui/CutFields.tsx`
-- `raptor-port/src/ui/DateBox.tsx`
-- `raptor-port/src/ui/DaysWindow.tsx`
-- `raptor-port/src/ui/EveryWeekday.tsx`
-- `raptor-port/src/ui/HolidaysPanel.tsx`
-- `raptor-port/src/ui/InputCard.tsx`
-- `raptor-port/src/ui/InputsSettings.tsx`
-- `raptor-port/src/ui/MonthJump.tsx`
-- `raptor-port/src/ui/MoveBand.tsx`
-- `raptor-port/src/ui/OilDayList.tsx`
-- `raptor-port/src/ui/OilWaitSheet.tsx`
-- `raptor-port/src/ui/PeoplePick.tsx`
-- `raptor-port/src/ui/SansCal.tsx`
-- `raptor-port/src/ui/SansDay.tsx`
-- `raptor-port/src/ui/SansSettings.tsx`
-- `raptor-port/src/ui/SaveStatus.tsx`
-- `raptor-port/src/ui/ScheduleInsightsMenu.tsx`
-- `raptor-port/src/ui/TypeLegend.tsx`
-- `raptor-port/src/ui/boardland.ts`
-- `raptor-port/src/ui/bootclaw.ts`
-- `raptor-port/src/ui/caldays.ts`
-- `raptor-port/src/ui/calpick.ts`
-- `raptor-port/src/ui/cutdraft.ts`
-- `raptor-port/src/ui/datecal-testkit.ts`
-- `raptor-port/src/ui/daysfmt.ts`
-- `raptor-port/src/ui/dayswap.ts`
-- `raptor-port/src/ui/edgescroll.ts`
-- `raptor-port/src/ui/glyphs.ts`
-- `raptor-port/src/ui/inputcard-model.ts`
-- `raptor-port/src/ui/inputscal-model.ts`
-- `raptor-port/src/ui/lastpress.ts`
-- `raptor-port/src/ui/mission-role-offer.ts`
-- `raptor-port/src/ui/morebelow.ts`
-- `raptor-port/src/ui/navfold.ts`
-- `raptor-port/src/ui/nopagezoom.ts`
-- `raptor-port/src/ui/oilday.ts`
-- `raptor-port/src/ui/oilputback.ts`
-- `raptor-port/src/ui/oilsign.ts`
-- `raptor-port/src/ui/oilwait.ts`
-- `raptor-port/src/ui/onscreen.ts`
-- `raptor-port/src/ui/outside.ts`
-- `raptor-port/src/ui/owncal.ts`
-- `raptor-port/src/ui/pageclaw.ts`
-- `raptor-port/src/ui/pagedownload.ts`
-- `raptor-port/src/ui/pageload.tsx`
-- `raptor-port/src/ui/pen.ts`
-- `raptor-port/src/ui/peoplepick-model.ts`
-- `raptor-port/src/ui/pinchzoom.ts`
-- `raptor-port/src/ui/placedline.ts`
-- `raptor-port/src/ui/reqdoor.ts`
-- `raptor-port/src/ui/reqrow.ts`
-- `raptor-port/src/ui/sans-calendar-model.ts`
-- `raptor-port/src/ui/sansadd.ts`
-- `raptor-port/src/ui/sanscal-model.ts`
-- `raptor-port/src/ui/savestatus-source.ts`
-- `raptor-port/src/ui/seen.ts`
-- `raptor-port/src/ui/sheetfocus.ts`
-- `raptor-port/src/ui/sideswipe.ts`
-- `raptor-port/src/ui/swdebug.ts`
-- `raptor-port/src/ui/timegap-paint.ts`
-- `raptor-port/src/ui/topbarvar.ts`
-- `raptor-port/src/ui/usemedia.ts`
-- `raptor-port/src/undo/derive.ts`
-- `raptor-port/src/undo/describe.ts`
-- `raptor-port/src/undo/index.ts`
-- `raptor-port/src/undo/timeline.ts`
-- `raptor-port/src/undo/types.ts`
+Empty since 10 Dec 26 (chat 338): every one of the 172 has its row. The heading stays, with nothing under it — the check fails a branch that drops it, so no branch can start a fresh list.
 
 ## File map
 
@@ -1072,7 +903,26 @@ The app's code files that had no row in the tables below when the document check
 | `../command/permissions.ts` | **The command gate's permissions** (16 Sep 26, `[ARCH-STACK]` step 2) — every command type is registered with a check before it can commit; `authorize` passes the system actor, refuses an unregistered type, else asks the one resolver, `state/perms.ts`'s `cmdAuthorize`, which `state/store.ts` installs (`setPermissionResolver`, D200); with none installed (a test that never boots the store), the type's own registered check. `definePermission`, `anyone` / `adminOnly` / `ownOrAdmin`, `hasPermission`, `registeredTypes`. |
 | `../command/util.ts` | **Two helpers of the command layer** (16 Sep 26, `[ARCH-STACK]` step 2) — `deepClone` and `deepEqual` (key order ignored, so a record replaced by an identical one is no change). Used by `command/commit.ts`, `command/door.ts`, `state/perms.ts`, `undo/timeline.ts`, `leavewar/sansunfiled.ts`. |
 | `../command/_fake.ts` | **A fake store for the command layer's tests** (16 Sep 26) — `makeStore(key, collection)`: an in-memory store with capture, restore, records, signature and write, plus `set` / `del` / `get`. Imported by tests only, so it never reaches the built app. |
+| `../command/commit.ts` | The commit gate and transaction engine: `commit(cmd)` authorizes, snapshots enlisted stores, runs the reducer, derives record-level Changes, checks conflicts and invariants, rolls back on failure, then emits a numbered envelope and drains post-commit subscribers. Called by every write path, undo/timeline and `command/index.ts`. |
+| `../command/door.ts` | The record-oriented storage door contract (`Door`: get/put/delete with version check, subscribe) plus `MemoryDoor`, an in-memory test double that models the 412-style conflict on a stale versioned put. Re-exported through `command/index.ts` and used by the command tests only. |
+| `../command/index.ts` | Public surface of the command layer: re-exports `commit`, `onCommit`, the command types, actor, permission and invariant helpers, and the `cmd*` aliases. It leaves out `commitAs`, which only internal wiring imports from `./commit`. Imported by state, undo and the tests. |
+| `../command/registry.ts` | The record registry: classifies each persisted key as a durable record, a boot migration or a view preference (`registerRecord`, `recordEntries`) and holds `LOGICAL_TO_BLOB`, the map from logical collection to its storage blob. Read by command tests, `command/harness.ts` and `command/index.ts`. |
+| `../command/types.ts` | Type definitions for the command layer: `Command`, `Change`, `CommitEnvelope`, `Actor`, `Origin`, `Scope`, `Module`, `LogicalCollection` and the transaction types. Imported by commit, door, actor, permissions, harness and the undo types. |
 | `index.ts` | The barrel — re-exports every module above. UI and probes import from `../engine`, so a new engine file wants a line here. |
+| `grouprows.ts` | Decides whose pucks a ground row draws and in what order: `rowPeopleDrawn` returns an input row's named people by callsign, then its placeholder, each keeping its positional key. Read by the week, the board, the next-week peek and print builders. |
+| `inputown.ts` | The writers for who is in an input, which is stored as one record with a list of people: `putPerson`, `takePerson`, `swapPerson`, `ownInputOf`. They rewrite old one-person records to the people list and are called inside the Inputs write command. |
+| `insights-config.ts` | Holds the on/off setting for tracking blue/red sorties in Insights, read from the stored `insights` setting. Exports `missionTracking`, `insightsLoad` and `setMissionTracking`, which repaints Edit Schedule. Absent or malformed data means Off. |
+| `medical.ts` | Medical Tracker derivations, worked out at read time from the Inputs with an as-of date: who is medically down (`medDownAsOf`), who owes an upchit (`pendingUpchits`), and who upchitted. Also holds the planners that trim an older medical input. Stores nothing. |
+| `mission-role.ts` | Pure engine side of mission role answers (blue or red per formation): the saved-format types, the mission context text, `encodeRoleId`, and `validRoleSeeds` for template seeds. Used by day templates, Insights and the state layer's `mission-roles`. |
+| `qualcols.ts` | The one list of qualification columns a squadron uses and their order: `qualCols`, `qualColsOf`, `setQualCols` and the default set. The Quals page and the Leave War roster both read it, so a newly added column shows up in both. |
+| `quarantine.ts` | The single classifier for read-only quarantined weeks and dates: `stashProtected`, `protectedDates`, `inputProtected`. Shared by the UI, the state layer and the engine's input-filing code so that no writer can edit a date another reader treats as frozen. |
+| `roster.ts` | Says who belongs to a squadron on a date (`rosterOf`) while the people list stays one community list. State installs the home-unit resolver with `setHomeResolver`. With no resolver, everyone belongs to the boot squadron. Used by every surface that lists people. |
+| `rowinput.ts` | Makes one man's row follow him to an input of his own when a shared input's row is changed: `rowInputOf`, `noteOwnOf`, `noteRowCut`, `noteRowSwap`, `unavailFaces`. Used by the board and week doors, the Inputs editor and the arming check in `slots`. |
+| `schema.ts` | Declares the record shapes (Person, Input, Day, and the seat and qualification-level lists) as types so a seed field that is not declared fails the build. Declarations only, checked against live seed data by `schema.test.ts`. |
+| `timegaps.ts` | The one place that decides which items of a day are missing a start or end time: `dayTimeGaps` and `timeGapsOf`. Blocks sign-off and Publish day and AL, and drives the red outlines on the board. |
+| `unitview.ts` | Holds which squadron's schedule the scheduler's singletons currently hold (`UNIT`, default 142, set only through `setUnitInView`) and `inView` for qualifying record ids with it. Read by the engine, the state layer and boot. |
+| `week149.ts` | Demo data: the second demo squadron's (149) own week on the same dates as 142's first authored week, plain and with no deliberate warnings. `week149Days` is read through `weeks-data` only while the authored demo weeks are on. |
+| `world.ts` | A small shared flag for the working versus official document version the reads are resolving (`getWorld`, `setWorld`), plus the frozen-filing map for the official run. It lets validate and weekctx share it without an import cycle. |
 
 ### `raptor-port/src/state/` — the store
 | file | what it does |
@@ -1106,6 +956,31 @@ The app's code files that had no row in the tables below when the document check
 | `../storage/browser.ts` | **The demo site's backend** (8 Sep 26) — `BrowserBackend`: each record in localStorage at `raptor:<collection>/<id>`; the old `sqn142_*` and `ocu:*` keys imported once (never deleted, a ledger so a resume never doubles one); the all-or-nothing group journal (`JOURNAL_KEY`) replayed at boot. Wired by `boot.ts` and `../storage/boot.ts`. |
 | `../storage/memory.ts` | **The mock database** (8 Sep 26) — `MemoryBackend`, the default behind the whiteboard in development (`VITE_STORAGE=browser` picks the browser one there), in tests and with `?fresh=1` (`boot.ts`); a test may make another backend itself: a clean start each time, the timing tests' knobs (`latency`, `failNext`, `dropOne`, `shuffle`) and a `journal` of every call, each `putMany` numbered as one group. |
 | `../storage/postman.ts` | **The postman — write behind** (8 Sep 26; groups one at a time since `[ARCH-STACK-4]` phase 0) — sends the whiteboard's changes to the backend: at most one group in flight and one pending, merged latest-wins and sent as ONE `putMany` after 300 ms; a failed group retries under the pending one, backing off 1 s → 30 s, never rolling back. `Postman`, `SaveStatus`. |
+| `../storage/backend.ts` | The storage contract every backend implements (`Backend`: `loadAll`, `put`, `remove`, all-or-nothing group writes), with the `Collection` names, `Snapshot` and `Entry` types and key helpers (`recordKey`, `splitKey`). Used by boot, persist, the Leave War store and the Memory, Browser and Dataverse backends. |
+| `../storage/reset.ts` | The schema-reset rule: `SCHEMA_VERSION`, the list of collections cleared when a stored data shape changed incompatibly (`RESET`), and `wipeDue` / `resetPreSchema`, which clear an older browser's saved data so the seed reloads. Called from boot and tests. |
+| `../storage/savewait.ts` | Tracks whether a save is still waiting: `watchSaves` is handed the save queue once at startup (`main.tsx`), and `saveWaiting`, `onSavesLanded` and `flushSaves` let Retry on a failed page load and sign-out hold off reloading until saves land. |
+| `../storage/unitid.ts` | The one encoding of a unit-qualified record id, `<unit>@<id>` (`UNIT_SEP`, `split`, `localOf`). Pure, no imports. Engine, state, undo and storage use it to tell a squadron's record from the id it had before units. |
+| `../storage/whiteboard.ts` | The app's synchronous in-memory working store, filled once from the backend at boot (`Whiteboard`). Writes go out to listeners as one group per command via `transaction()`, `commit()`, `abort()` and `rollbackTo()`; the save queue (postman) is the only thing that then writes to the backend. Used by boot, the command layer and many tests. |
+| `cutoff.ts` | The door a settings window writes a calendar's late cut-off through (`getCut`, for the Inputs and SANS calendars). Checks the four values against the engine's ranges and saves through the Logic page's commit as one Undo step. |
+| `flyplan-model.suite.ts` | Test-only shared suite (`flyplanModelSuite`) for the flying plan resolver, run twice: by `flyplan-model.test.ts` and by the Leave War time-zone test under a hostile time zone. |
+| `flyplan-model.ts` | Pure flying plan records (day, weekly rule, run) and the one resolver `planFor` that every surface uses for a day's class and required pilots and WSOs. All date maths is ISO strings through UTC. Used by the flying plan store, Leave War and units. |
+| `flyplan.ts` | The flying plan's store: reads (`getFlyPlan`, `getTones`) and typed admin commands (`setFlyDays` and others) over per-day, per-rule and per-run settings rows. Each change is one Undo step; Leave War reads it through `leavewar/sync`. |
+| `inputstamp.ts` | Stamps who placed an input and when, and who last changed it: `stampPlaced` and `stampChanged`. Called by every door that makes or changes an input (the editor, the Inputs list, Leave War approvals, medical splits). |
+| `lastadmin.ts` | The one last-admin rule: `lastAdminBreach` answers whether a step would leave a squadron with no admin, over every relevant date. Both the doors (accounts, units) and the commit gate ask it, so the refusal and its words agree. |
+| `memberfile.ts` | The single writer for the squadron setting that lets members file duties and commitments for other people (`setMembersFile`, `membersFileOf`; absent means on). An admin-only switch behind the Inputs calendar's gear, read live by permissions. |
+| `mission-roles.ts` | Saves Insights' blue/red mission role answers and template seeds as guarded records through the command stream (`readRole`, `roleReader`, `roleRecordId`). Used by the store, persist, undo wiring and the board. |
+| `notices.ts` | The bell's notices for "someone changed an input you are in": the saved record shape (`Notice`) with who was told, who changed it, the input and what happened, plus the readers and wording parts. Used by Leave War, accounts and the bell. |
+| `noticeseen.ts` | Each person's own record of which bell notices he has read (`noticeSeenLoad`, `isUnread`, `unreadFor`), kept apart from the notice so reading never alters it and so never breaks the maker's Undo. Drives the bell's unread count. |
+| `people-settings-commit.ts` | Routes people and all durable settings writes through the command gate and change stream at the one persist seam. Defines `SETTINGS_KEYS` and the settings row prefixes, and the settings store used for rollback, Undo and reload. |
+| `people-settings-wire.ts` | One registration call, `registerPeopleSettingsCommandLayer`, that hands the save layer its loaders and command types from accounts, changes, notice-seen, Leave War seen and the flying plan. Run once at start-up by the store; avoids import cycles. |
+| `plan-foreign.ts` | Keeps the stored planning calendar (notes and day titles) of a squadron not currently loaded (`keepPlan`, `keptPlan`), so a plan record routes to its own squadron's calendar. Used by the schedule commit store, person delete, undo and the store. |
+| `plan.ts` | The Inputs page's planning layer: the scheduler's loose notes (`PLANPUCKS`) and one-line day remarks (`DAYRMK`), saved as the `plan` record. They never touch slots, waves or input records. Also holds helpers such as `setDayRemark` and `planMoveBlock`. |
+| `reports.ts` | Bug reports filed from the Help tab: `fileReport`, `reportRows`, the category list and an in-session `REPORTS` array. Kept across sign-outs so the admin who signs in next finds the report and a lit bell. |
+| `sign-more.ts` | Hands the engine the extra people the sign-off boxes (SKED CK, PLANNED BY, APPROVED BY) offer after the day's own people: admins holding Plan, and master admins. Runs as a side effect at load; read by the board's HTML builder. |
+| `timeguard.ts` | The refusal when a sign-off, Publish day or Publish AL is pressed while an item is missing a time: `timeRefusal`, `refuseForTime`, and the "Blocked:" wording. Uses `engine/timegaps`; called by the schedule commit, the interactions and the OIL sign step. |
+| `typing-hold.ts` | Holds a squadron swap while an open Leave War window has typed work, and supplies the band wording when a change could not be saved (`schedMoveBand`, `setWarWindowsProbe`). Used by the Leave War windows and the store's squadron entry. |
+| `units-model.ts` | The pure half of squadrons, places, homes and rights: row prefixes, stored-row checks, ids, the GMT label and the resolvers for a person's level in a unit. Used by `state/units`, the permissions commit gate, accounts, notices and boot. |
+| `units.ts` | The reads and typed commands for squadrons, places, homes and rights, kept as settings rows written through `commitSettingsIntent` with read-back (`unitsLoad`, `todayIso`, `DEMO_HOME`). Used by boot, Leave War sync, accounts, changes and notices. |
 
 ### `raptor-port/src/ui/` — components and builders
 | file | what it does |
@@ -1176,6 +1051,69 @@ The app's code files that had no row in the tables below when the document check
 | `dragdbg.ts` | **An optional on-screen drag readout** (3 Sep 26) — for a drag that fails on a browser with no developer tools; off unless `?dragdbg=1` / `#dragdbg`, or five taps on the top-left corner (`cornerTapCounts`); while off, only a light corner-tap listener is attached (`wireCorner`), so the taps can be counted. `DBG.*` calls in `drag.ts` fill a panel that ignores the pointer and holds each drag's values until the next press. `initDragDbg`. |
 | `lift.ts` | **One lift for every drag** (7 Sep 26; his word of 6 Sep 26 — one even glow, a flash where it lands) — the DOM steps only, the look is CSS: `liftOn` / `liftOff`, `landOn`, `frameLift` / `frameLand` (one overlay frame for a thing of many cells, placed by `boxOf`), `markLand` + `paintLand` (the flash after a rebuild). Used by the drags of the board, the calendars, Quals and the Leave War, and by the Tracker's reorder dialog for its landing flash (`markLand` / `paintLand`, from `components/Modals.jsx`); the Tracker's chart moves its balls with its own drag in `app/core.js`. |
 | `../vite-env.d.ts` | **The build tool's type line** (31 Jul 26, the scaffold) — `/// <reference types="vite/client" />`, so TypeScript knows `import.meta.env` and asset imports. Nothing imports it. |
+| `AskCard.tsx` | A small question card (`AskCard`) that hangs from the control just pressed, below it or above it with a pointer, kept inside its window. Used by the Leave War's BidPicker and SelectSheet, the Inputs calendar and the input window for confirm questions. |
+| `CutFields.tsx` | The shared fields of the late cut-off setting (days before, or a weekday some weeks before), with a worked example date beneath. `CutFields` is drawn in both the Inputs settings window and the SANS settings window. |
+| `DateBox.tsx` | The app's own date box (`DateBox`): a button showing the date in words that opens the floating calendar over the page. Also exports `Layer` and `useTapPatch`. Used by the input window, the Leave War's bid, credit and selection sheets, Admin, Users, "Every weekday" and the month jump. |
+| `DaysWindow.tsx` | The Days window (`DaysWindow`, admins only): a draggable month where each date is set to day, night or no-fly flying, with holiday tags shown. Mounted once in App and opened from the Inputs and SANS calendars. Hosts the Every-weekday and Holidays panels. |
+| `EveryWeekday.tsx` | The "Every weekday" window (`EveryWeekday`) opened from a weekday heading in Days. It saves or removes a repeating day, night or no-fly rule from a start date onward. Called only by `DaysWindow`. |
+| `HolidaysPanel.tsx` | The year's public holidays list for Days (`HolidaysPanel`) and the add/change/remove window (`HolidayForm`). It reads and writes the Leave War's own holiday record, using its range calendar. |
+| `InputCard.tsx` | `InputCard` draws one input as a card: colour square, names, kind, LATE and OIL tags, hours, title and remark. Shared by the Inputs calendar's opened day, the Inputs list on a phone and the OIL day list. Its content comes from `inputcard-model.ts`. |
+| `InputsSettings.tsx` | The Inputs calendar's settings window (`InputsSettings`, admins only), behind its gear. It sets the Inputs late cut-off and the switch letting members file for others. Nothing is saved until Save. Mounted in App and opened from the Logic page too. |
+| `MonthJump.tsx` | The clickable month-and-year title ("JUL 2027 ▾") on the Inputs and SANS calendars (`MonthJump`). A tap opens the floating month and year wheels to jump quickly to another month. |
+| `MoveBand.tsx` | `MoveBandView`, the band with a Close button shown when the user's squadron changes under a page they are typing in. Used by Leave War windows, the Tracker chart editor and the input window. |
+| `OilDayList.tsx` | The one OIL list window (`OilDayList`, schedulers only): every input of a day needing an OIL answer, with Yes (FO/HO), No, and Yes to all or No to all, saved in one go. Opens after a holiday is saved or from the schedulers' bell. |
+| `OilWaitSheet.tsx` | Puts the OIL question to a scheduler before a swap, add or move is made (`OilWait`), and draws the "Not swapped — OIL not answered" bar (`OilBar`, `OilBand`) under the top bar. Used in App, the Scheduler Board, Medical and Shell. |
+| `PeoplePick.tsx` | The people picker of the input window (`PeoplePick`): one person from an A-to-Z list, or "Several people" as grouped pucks, limited by who may file for whom. Also exports `PlaceholderGroup`. Used by the input window and the Inputs page. |
+| `SansCal.tsx` | The SANS calendar's month (`SansCal`, tones in `sansCalTones`): each date shows how many more pilots and WSOs are still needed, with who has committed, no-fly, holiday and Off-day tags. Dates are picked with `calpick`. Used by the Inputs page. |
+| `SansDay.tsx` | The day opened on the SANS calendar (`SansDay`), a draggable window showing the working of how many are still needed and listing each person as a puck with who placed them and when. Opened from `SansCal`. |
+| `SansSettings.tsx` | The SANS calendar's settings window (`SansSettings`, admins only), behind its gear. It sets the amber, red and third colour thresholds and the SANS late cut-off. Nothing is saved until Save. Mounted in App and opened from the Logic page too. |
+| `SaveStatus.tsx` | The Saving… / Not saved indicator and its failed-save band. `SaveStatus` shows it in the top bar. `SaveBand` repeats it under full-screen surfaces such as the board and OIL tracker. Also exports `useSaveFailed`, `useBandUp`, `SplitWords`. |
+| `ScheduleInsightsMenu.tsx` | The phone-only "⋯" More schedule options menu (`ScheduleInsightsMenu`) on the Edit Schedule and View Schedule week pages. Its one item, Insights, opens the insights panel. Rendered in Shell. |
+| `TypeLegend.tsx` | The "?" button beside Type in the input window (`TypeLegend`), opening a popover that says what each input kind means and costs. It is generated from the engine's input rules. Used by `InputWindow`. |
+| `boardland.ts` | For Undo and Redo on the Scheduler Board: `boardLandKeys` finds what a step changes on the day, and `bringBoardChangeOnScreen` scrolls the first change into view only if it is off screen. Called by `state/undo-wire.ts`. |
+| `bootclaw.ts` | `dismissBootClaw` removes the loading claw drawn in index.html, with a short fade or at once for reduced motion. Called by main.tsx after the first render, and when boot fails, and by `pageclaw.ts`. |
+| `caldays.ts` | Pointer helpers for the two month calendars: `dayAtPoint` finds the date under a pointer even through an input bar lying over it (dates carry `data-icday`). Also exports `dayEl`, `heldOn`, `strayCancel`, `once`. Used by `calpick.ts` and `caldrag.ts`. |
+| `calpick.ts` | The pointer machine for the Inputs and SANS month calendars (`initCalPick`): tap opens a day, a quick sideways swipe turns the month, a mouse drag or a hold-then-drag picks a range of days. Also exports the hold, slop and swipe thresholds. |
+| `cutdraft.ts` | The typed draft of a late cut-off (`CutDraft`) with `cutDraftOf` and `cutRuleOf`, which convert between a draft and a cut-off rule. A bad day count stays as typed. Used by `CutFields` and the Inputs and SANS settings windows. |
+| `datecal-testkit.ts` | Test helper only, used by unit tests. It drives the app's date calendar and date box as a person does (`calMonth`, `calPage`, `calShow`, `calRow`, `boxValue`, `pickDate`): open the box, turn to the month, tap the date. |
+| `daysfmt.ts` | Pure date words and small date sums (weekday and month names, the `SAY` class wording, `isoToday`, the `sayDate` helpers), so Days, "Every weekday", the date box, the calendars, the cut-off fields and Admin say a date the same way. |
+| `dayswap.ts` | Repaints a changed day of a schedule week by swapping only the changed blocks (`chunksOf`, `swapDay`) instead of rewriting the whole day, to make drops fast. Used by Edit Schedule's week, View Schedule's week and the Scheduler Board. |
+| `edgescroll.ts` | Edge auto-scroll for drags: the view pans when a mouse or finger is carried near a scroll edge (`findScroller`, plus the `EDGE` and `TOUCH_*` constants). Used by the Leave War's Matrix and select, the Tracker and the Inputs calendar. |
+| `glyphs.ts` | The line-drawing markup for the app's icons: gear, reorder, templates, reset, phone and desktop (`GEAR_INNER` and others). Fed to the React icons and to the HTML builders for the board, the waves menu and Auto sort buttons. |
+| `inputcard-model.ts` | The pure content of an input card (`cardOf`, `CardFacts`): who, kind, title, remark, LATE and "By" wording, so the Inputs calendar's opened day, the Inputs list and the input window agree. Drawn by `InputCard`. |
+| `inputscal-model.ts` | The pure layout of the Inputs month: which bar goes on which line of which week (`BarItem`, `WeekBars`), the "+N more" lines, tints and the person filter (`EVERYONE`, `personFilterValue`). Used by `InputsCal`, `InputsPage` and the changes model. |
+| `lastpress.ts` | Remembers the control last pressed or keyed (`lastPressed`), so a question raised by a press elsewhere, such as the input window's "Open the other input and lose them?", can hang its `AskCard` from that control. |
+| `mission-role-offer.ts` | Transient adapter on the Scheduler Board and Edit Schedule week that offers a mission-role choice beside a programme row's remarks field without replacing the row or moving focus or selection. `installMissionRoleOffers` is wired from App; the decision goes through the typed mission-role intent. |
+| `morebelow.ts` | Counts the lines of a scroll list that are not wholly in view, for the "↓ N more" cue at a list's foot. `countNotWhollyInView` is the pure count; a hook recounts on scroll, render and resize. Used by the bell list and the Leave War day panel. |
+| `navfold.ts` | Decides whether the top bar's page names fit beside TALON or fold into the ☰ side menu. It measures the bar in use (`mustFold`, `namesFit`, `wireNavFold`) and always folds on a phone held sideways (`SIDEWAYS_PHONE`). Called by Shell. |
+| `nopagezoom.ts` | On touch-first screens, cancels the iPhone's page-level pinch gesture events so only the grids zoom, never the page. `installNoPageZoom` is called at start-up from main; desktops are left alone. |
+| `oilday.ts` | The save behind the one OIL list (`OilDayList`), where a scheduler answers Yes or No for every input of a day that has no OIL answer. `saveOilDay` writes all the picks as one change (one Undo step); `adminOfList` and `outOfDateSaid` support it. Also used by the Holidays list and the sign-off boxes. |
+| `oilputback.ts` | Works out which inputs a whole-day replacement put back that still need an OIL answer. Shared by "Load onto working copy" and "Switch to this plan". `oilPutBackWatch` is taken before the replacement; `oilNeedSaid` words the note, and the OIL list opens if any need an answer. |
+| `oilsign.ts` | The sign-off box's write, and the OIL question it asks first: `signPick` opens the day's unanswered-OIL list before recording the name, `writeSign` records it, and `holdSave`, `holdLater` and their neighbours handle the list's Save and Later. Used by Shell and `OilDayList`. |
+| `oilwait.ts` | Holds a swap, add or move whose OIL question is unanswered, so nothing is written until it is answered. `holdForOil`, `answerOilWait` and `leaveOilWait` drive the OIL question sheet, the flash and the "OIL not answered" bar. Called by the input row door, the Unavailable row and the Inputs calendar drag. |
+| `onscreen.ts` | Answers whether a row is wholly on screen between the sticky top bar and the window foot, and scrolls the least needed to show it (`rowOnScreen`, `bringRowOnScreen`, `scrollToShow`). Used before landings on Quals, the Inputs list and calendar, Medical and the board. |
+| `outside.ts` | One test for "a click on a pop-up's dark surround" that ignores drags beginning inside the window and released outside. `clickedOutside` (by id) and `clickedSurround` (by class) are used by the pop-up windows and confirmation sheets. |
+| `owncal.ts` | Reads and writes the Inputs calendar's own planning calendar (notes and day titles) for the page's squadron, not just the schedule picked. `calUnit`, `calNow`, `writeCal` and `readCal` are used by the Inputs calendar and its drag code. |
+| `pageclaw.ts` | The loading claw shown over the page area (under the top bar) while a slow page, the Leave War or the Tracker, is still downloading. `<PageClaw>` raises it, `raisePageClaw` and `dismissPageClaw` fade it out once the page is drawn. Used by pageload. |
+| `pagedownload.ts` | Non-component helpers for pageload: `pageDownload` makes a lazy page with its source path, `isDownloadFailure` recognises a page file that failed to download in any browser, plus the build's page-file list. Used by Shell and Login. |
+| `pageload.tsx` | Wraps a lazily downloaded page (Leave War, Tracker) so a failed download shows a "Couldn't open" card with Retry, which reloads the app, instead of blanking the whole app. A hidden pre-warm shows nothing. Used by Shell. |
+| `pen.ts` | The app's one pencil icon drawing, `PEN_INNER`, plus `penSvg` for the string-built screens. React's `PenIcon` in icons.tsx reuses it, so every edit pencil looks the same on every device. Used by board, interactions and icons. |
+| `peoplepick-model.ts` | The people picker's readings, split out of PeoplePick.tsx: who the picker offers (archived, placeholders and non-SANS people left out where they do not apply) and what is wrong with the people picked. Used by the Input window. |
+| `pinchzoom.ts` | Shared pinch-to-zoom for the Scheduler Board's desktop layout on a phone, Quals' table and the Leave War grids. It stretches the thing as a picture while fingers move, writes the zoom once at lift, and holds off the browser's own pinch. |
+| `placedline.ts` | Builds the small-print "Placed by X · date, time" line, with "for Y" or a people count and "changed by", from an input's filer and modified stamps. `placedLine` is shown on the SANS and Inputs calendars' opened day, the List, the editor foot and the document viewer. |
+| `reqdoor.ts` | The one door for a hand on a puck where a Board or Edit Schedule row came from an input: placing, taking, moving and marking (`rowPut`, `rowTake`, `rowMove`, `rowMark`). Changes go to the input itself; OIL questions are raised. Called by drag, the right-click remove and the store's writers. |
+| `reqrow.ts` | The door for typing in a request row's name, times or remark on the schedule: `reqRowText` sends the edit to the underlying input instead of the schedule's own layer, answering none, saved or refused. Asked first by the week's focus-out, the board and the store's text writer. |
+| `sans-calendar-model.ts` | Small pure filter for the Inputs page's two modes: `inputsInMode` splits member rows from SANS availability rows and hides a SANS availability with no SANS day for its person. Used by InputsCal and InputsPage. |
+| `sansadd.ts` | The one way the SANS calendar starts a new SANS availability ("+ Commitment"), for one day or a dragged run. `maySansAdd` decides who may (a SANS member for himself, an admin for anyone); `openSansAdd` opens the input window with Fly ticked, except on a no-fly day. |
+| `sanscal-model.ts` | Pure reading of the SANS calendar's days: what a date cell prints (`sansCell`: sun/moon or NF, holiday tag, needed pilots and WSOs, committed counts) and how an opened day groups people (`sansDayGroups`: WSOs to fly, pilots to fly, OFT/AMT only). Used by the SANS calendar and Inputs cards. |
+| `savestatus-source.ts` | Holds the save-status source for the Saved / Saving / Not saved indicator: `setSaveStatusSource` takes the storage postman from main, plus subscribe, `read`, `readFailed` and whether the browser keeps storage. SaveStatus.tsx draws the band from it. |
+| `seen.ts` | Decides whether an "Input added" or "Input updated" note is needed, by checking whether the just-saved input's marked row, bar or card is already in view. `noteUnlessSeen` stays silent if seen and waits briefly if scrolling. Used by the Input window. |
+| `sheetfocus.ts` | Makes a question sheet or window take the keyboard when it opens, keep Tab inside while open, close on Escape and hand focus back on close (`useSheetFocus`, `useEscWindow`, the menu keys). Used by the OIL, upchit and medical questions, the input window, the board's dialogs and the Leave War's windows. |
+| `sideswipe.ts` | Touch-only sideways swipe that turns a page: a month in the Calendar window or a year in the Holidays list, anywhere on the element and never pressing a date. Mouse is untouched. Used by DateCal and DaysWindow. |
+| `swdebug.ts` | Debug aid: with `?swdebug` in the address, prints an on-screen log of each phone swipe the week page reads (`swLog`). Does nothing otherwise and changes no behaviour. Used by pan.ts. |
+| `timegap-paint.ts` | Paints the grey or red outline round an empty time box that the end-time rule names, on Edit Schedule's week and the Scheduler Board. It sets attributes in one pass from refreshHighlights, only on boxes that can be typed in. Used by board, DraftsModal and highlights. |
+| `topbarvar.ts` | Measures the fixed top bar's live height and keeps it as the `--topbar-h` CSS variable, so sticky panels (such as Edit Schedule's crew panel) sit under it. `syncTopbarVar` is called by Shell. |
+| `usemedia.ts` | React hook `useMedia(query)` that follows a CSS media query live (a phone turned, a window narrowed), for places where the wording changes with room. Returns false where there is no browser. Used by the Inputs calendar and page, Medical and the SANS calendar. |
 
 ### `raptor-port/src/leavewar/` — the Leave War tab (a second app, vendored 16 Aug 26)
 | file | what it does |
@@ -1239,6 +1177,47 @@ The app's code files that had no row in the tables below when the document check
 | `engine/months.ts` | **The month-jump strip's months** (vendored 17 Aug 26) — `monthsIn(start, end)`: each month a war covers, as `{ label, first }`, `first` the first day of it the war holds; the year in the label only when the war crosses one. |
 | `state/screen.ts` | **Whether the Leave War is on screen** (5 Sep 26, the slow-computer speed-up) — a tiny signal kept off the war's store, so flipping it never re-draws the whole grid: `isLwOnScreen`, `setLwOnScreen`, `subLwScreen`; `lwLeft` tells every listener the war was left even when the flag was already off (29 Oct 26 — an armed "Really reset?" or Delete over Balances or Approvals was never told). The grid's fill draws a small window while hidden and the whole year while shown. |
 | `ui/RangePicker.tsx` | **One calendar, two taps — start, then end** (vendored 17 Aug 26; since D901, 15 Oct 26, it draws the app's one date calendar, `ui/DateCal.tsx`) — `RangePicker` hands back a `Range` `{ from, to }`; `clear` adds "Clear dates". Used for a leave bid, a new war, the bidding dates, an event's dates, the OIL tracker's range and the Calendar window's holiday form. |
+| `engine/availrows.ts` | The two built-in Available P and Available W count rows in the Manning block, and their rule. `availHave` is the one head-count (SANS men never counted); `availVerdict` gives amber/red as points against that day's Required. Read by the grid, bid windows, day panel and SANS calendar. |
+| `engine/eventlist.ts` | Pure reader for the Events list: `eventLines` turns the Event rows over the period in View into one line per event (merged bands, and runs of next-door days with the same word, are one line), each with its kind. `ui/EventsSheet.tsx` draws it. |
+| `engine/eventshort.ts` | The one rule for an event's short form (1-3 capital letters or digits, no space) a day cell prints. `normShort` checks every write and read; `derivedShort` makes one from a name; `SHORT_RULE` is the refusal sentence. Used by events, holidays and period code. |
+| `engine/fixedrows.ts` | Order of the Manning block: `blockOrder` mixes the squadron's counters with the four fixed rows (Required P/W, Available P/W) from the saved order. Also the Required rows' rename limits (`REQ_NAME_MAX`, `reqNameToKeep`). |
+| `engine/holidays.ts` | Pure writers for the Holidays list: `withHoliday` writes a public holiday or Off day as a tagged day event or one merged band on a Period, `withoutHoliday` removes it only if unchanged, and `freeEventLine` finds a free Event row. Store commands wrap these. |
+| `engine/holidaysheet.ts` | The Holidays list's file format: `holidaySheetRows` writes the rows for Export sheet, and `readHolidaySheet` leniently reads an imported spreadsheet into holidays or "not read" lines with how to fix them. Columns From, To, Name, Kind, On grid. |
+| `engine/index.ts` | Barrel for the engine folder: re-exports the engine modules so the UI and tests import from `../engine`. A new engine module needs a line here. |
+| `engine/whatif.ts` | Works out what a bid would do to manning before it is placed. `dayWhatIf` gives the Available row before/after and each Manning row turned amber or red, from the same rules as the grid. Used by the bid window's top line in `BidPicker`. |
+| `sansunfiled.ts` | Works out a SANS man's bell line listing his planned flying or sim days with nothing filed since his posting date. Also holds the take-back/undo wording helpers (`sansUnfiledDays`, `sansUnfiledLines`, `sansTakeBack`). Called from `sync.ts`. |
+| `schedrecs.ts` | The Leave War's single doorway to the schedule's stored inputs and roster. It types them as `WarInput` records and exports `warInputs`, `warLines`, `rosterBody`; used by `absences.ts`. |
+| `state/daypanel.ts` | Reader for the Day panel opened by tapping a date heading. `dayPanelData` gives that day's open status, events, Required/Available figures, each Manning row's amber/red, and who is away, from the same evaluation the grid uses. |
+| `state/foreign.ts` | A small second store for another squadron's stored war, used by Admin → Users' Archive, Restore, Restore as and Delete of a person in another squadron. `readForeign`/`foreignWar` read and write that squadron's profile, records and ledger rows. Called from `sync.ts`. |
+| `testing/eleven.ts` | Test data only: the eleven counters the Leave War used to start with, as `ELEVEN_COUNTERS`. The app ships with no counters, and tests make these through the counter writer. Not in the app bundle. |
+| `ui/BidBits.tsx` | Shared pieces of the bid windows: the "Approve what I enter" switch and its remembered choice (`ApproveSwitch`, `useApproveMemory`), the "⋯" menu button (`MoreButton`), and the coloured entry box (`EntryBox`). Used by the one-day, drag-selection and day-list windows. |
+| `ui/BidPicker.tsx` | The bid sheets: `BidPicker` (the one-day window for placing leave and its portion) plus the Raptor, Award, Post out and Post in sheets. Opened from the grid (`Matrix`) as a bottom sheet. |
+| `ui/CountRows.tsx` | Draws the Manning block's rows in the grid: counters and the four fixed Required/Available rows with their per-day figures and amber/red verdicts, in the arrange (drag) mode and with delete. `CountRows` is mounted by `Matrix`. |
+| `ui/EventsSheet.tsx` | The Events list window opened from ⚙ Settings (admin only): Squadron events and Holidays as two lists, one line per event with kind, plus "＋ Event" and "Edit presets". Draws `eventLines` data. Mounted by `Matrix`. |
+| `ui/LeaveButtons.tsx` | The leave buttons in the bid windows: `LeaveButtons` (two rows of four, each showing its code and the balance left after placing it, in the kind's colour), `GrantOilButton` and `DutyButtons`. Used by the one-day and drag-selection windows. |
+| `ui/NamePuck.tsx` | `NamePuck` draws a person's name and role chip as the schedule's own puck on the grid. Used for the grid rows (`MatrixRows`) and the phone's frozen name copy (`Matrix`). |
+| `ui/OilAmount.tsx` | The Grant OIL amount control: quick picks "HO · 0.5" and "FO · 1", an "other" box, and the Give button. `OilAmount` is shared by the one-day window and the drag window. |
+| `ui/ReqNameForm.tsx` | The small rename window for a Required row (Required P or W): one name box with Save and Cancel, opened by an admin tapping the row's name. `ReqNameForm` saves through `setReqName`; opened from `FlyRows`. |
+| `ui/ReqPanel.tsx` | The Required panel: after dragging across the Required rows, an admin types one number and applies it to the picked days or from a date on. Non-blocking, so the grid behind stays live. `ReqPanel`, opened by `FlyRows`. |
+| `ui/ReqWords.tsx` | The Document and Remarks rows of a leave request, shared by the one-day, drag-selection and closed-day windows (`ReqWordsRows`, `LeaveWords`, `WordsRow`). Rows only draw and report; the window decides when to save. |
+| `ui/WarSheet.tsx` | The "new period" sheet for creating a leave war: a name and two dates (any span down to one month). `WarSheet` is opened from the top row (`Chrome`) and `LeaveWarPage`. |
+| `ui/chrome.css` | Stylesheet for the Leave War's top row and page chrome, nested under `#page-leavewar` so its class names cannot bleed into the scheduler's CSS. Also the phone layout rules at 430px and no tap highlight. Imported by `Chrome.tsx`. |
+| `ui/colwindow.ts` | Column window for the grid: decides which months of the war are actually drawn (the rest are placeholders) so the 365-column grid stays fast. Exports `windowAround`, `clampWin`, `inWindow`, `isFullYear`. Used by `Matrix`. |
+| `ui/dates.ts` | Display-only date text, built by slicing strings (no `Date`, so no timezone drift): `shortDate` ("5 Jan 27"), `shortSpan`, `dayLabel` and related. Used across the store, sync and bid windows. |
+| `ui/dayclock.ts` | Keeps "today" right when the page stays open past midnight: `installDayClock` sets a timer for just after local midnight and rechecks when the page is shown again, then tells the store. Installed by `LeaveWarPage`. |
+| `ui/gridclick.ts` | `useCloseOnCellClick`: closes a non-blocking panel (the Required panel, the picked-people's-days panel) when a plain click lands on a grid cell. Used by `ReqPanel` and `SelectSheet`. |
+| `ui/inview.ts` | Pure check, `columnInView`, for whether a day's column is wholly on screen beside the frozen name columns. `Matrix` uses it so Undo and Redo don't scroll the grid when the change is already visible. |
+| `ui/lwnav.ts` | Holds "asks" from the Leave War's top row to the grid (open the grid, the OIL tracker on a person, Settings, the person window), kept outside the store. Also tracks whether the OIL tracker is up. Used by the top row, Approvals, Balances and `sync.ts`. |
+| `ui/lwzoom.ts` | The zoom limits for the grid and the OIL tab: `LW_ZOOM_MAX` (1.4) and `lwMonthFitZoom`, the lowest zoom at which a whole month fits across a phone. Used by `Matrix`, `OilTracker` and the Balances page. |
+| `ui/monthview.ts` | Pure `monthInView`: from measured column positions, works out which month the grid is showing, so the month strip can mark where you are. `Matrix` does the measuring. |
+| `ui/more-testkit.ts` | Test helper only: `more(id)` opens the "⋯" menu in the bid windows first, then returns the menu's button, so unit tests press Grant OIL, Post out and Post in as a person would. |
+| `ui/myleave.ts` | Reads the "My leave" figures shown at the top of the Leave War for the signed-in person: LVE left, OIL, days pending and next leave (`myLeaveOf`, `pendingDaysOf`, `nextLeaveOf`). Used by the top row (`Chrome`). |
+| `ui/phone.ts` | `usePhone`: live answer to whether the page is phone-width (max 430px, same query as the stylesheets) for components that must draw differently on a phone. Used by the top row, Approvals, Balances and cell insight. |
+| `ui/reanchor.ts` | Decides how the grid puts its first day back after a redraw: skip (don't disturb a touch fling), land exactly on the frozen edge after a jump, or shift. `reanchorPlan`, `landingScroll`, `leftTheLanding`. Used by `Matrix`. |
+| `ui/reqpick.ts` | `planPick`: decides which days of a picked block take the Required panel's number. No-fly days are left out, ordinary days always take it, and weekend, holiday or Off days only when the pick is all of them. Used by `ReqPanel` and `FlyRows`. |
+| `ui/screenfit.ts` | Fits a page to the screen height under the tab row so it scrolls inside itself (`fitToScreen`, `screenHeight`), using the true unrounded height. Shared by the Balances page and, on a PC, the Approvals page. |
+| `ui/useStore.ts` | `useVersion`: a hook that re-renders a component whenever the Leave War's store changes. Used by Chrome, Approvals, Balances, the counter form and other screens. |
+| `ui/warask.ts` | Holds a request to open the New-period sheet on given dates, until the top row (`Chrome`) takes it. `askNewWar` is called from the Holidays list via `sync.ts`; kept outside the store since it is not saved or undone. |
 
 ### `raptor-port/src/tracker/` — the Tracker tab (a third app, vendored 7 Sep 26)
 | file | what it does |
@@ -1273,6 +1252,46 @@ The app's code files that had no row in the tables below when the document check
 | `../../docs/tracker/` | `known-gaps.md` (carried gaps + traps, with the merge preamble) and `specs/` (the three design docs the standalone app was built from). |
 | `components/ShowAllPanel.jsx` | **The Show All list** (vendored 7 Sep 26) — every syllabus event grouped by category, a "filter…" box, each row's type, crew and prerequisites, the active student's grade; Edit opens a small in-place editor (`SaEdit`: name, format, hours, crew, prerequisites; "Reset to doc"). Drawn while `core.showAllOpen`; mounted by `App.jsx`. |
 | `components/ZoomControls.jsx` | **The two zoom boxes** (vendored 7 Sep 26) — `SideZoomCtl` zooms the info panel (10–160%) so it can be screenshot whole; `FlowZoomCtl` the flow chart (through `core.setFlowZoom`, hidden while arranging). Each − / + / reset. Mounted by `App.jsx`. |
+| `app/popPlace.js` | Pure placement rule `placePop(g)` for the Tracker's marking pop-up: under the event if it fits, else slide the chart, else hold it between the chart top and the event, with the `POP_*` margins. Called by `components/Pop.jsx`. |
+| `components/ArrangeTools.jsx` | The Tracker's arrange toolbar for the Flow chart: tool buttons (Move, Select, Connect, Delete and others) drawn with the line glyphs. Rendered by `tracker/App.jsx`. |
+| `components/DateBox.jsx` | The Tracker's date box wrapper around the app's `DateBox`: it shows what is typed and saves only on blur, Enter or unmount (`onCommit`), putting back a half-typed or refused value. Used by `SidePanel.jsx` and `Modals.jsx`. |
+| `components/Glyphs.jsx` | The Tracker's drawn line-icon components (pen, list, trash, connect, hand, upload and others): some reuse the app's `ui/icons`, the rest are drawn here. Imported by App, Header, Modals, ArrangeTools, Pop, SidePanel and others. |
+| `components/Header.jsx` | The Tracker's top bar and its menus: file, course and syllabus menus, search, legend and flex settings, and the Info, List and Export/Import buttons. Menus stay in the DOM and are hidden with CSS. Rendered by `tracker/App.jsx`. |
+| `components/Modals.jsx` | The Tracker's modal dialogs: the in-page confirm/prompt/alert/choice dialog with its roster picker, and the other popups such as Restore and the reorder drag. Rendered by `tracker/App.jsx`. |
+| `components/Pop.jsx` | The Tracker's event pop-up for grading and dating an event: the done-on date row, grades and failure rows. It positions itself with `placePop` from `app/popPlace.js` and is rendered by `tracker/App.jsx`. |
+| `components/SidePanel.jsx` | The Tracker's side panel for the selected event or student: its date boxes, notes and lull-period calendar (`lullCells`). It uses the Tracker's `DateBox` and is rendered by `tracker/App.jsx`. |
+| `components/legendSamples.js` | The Legend's sample-ball data (`KINDS` for event kinds, `GRADES` for the grade ring), kept apart from `Legend.jsx` so that file exports only its component. Imported by `Legend.jsx` and `trk-palette.test.ts`. |
+
+### `raptor-port/src/undo/` — the top bar's Undo and Redo
+| file | what it does |
+|---|---|
+| `derive.ts` | Pure helpers for the undo timeline: record keys stamped with the squadron (`recordKeyIn`, `stampOf`), record-to-context and record-to-owner derivations, and the inverse of a change list. Used by `undo/timeline.ts`, `state/undo-wire.ts` and `ui/boardland.ts`. |
+| `describe.ts` | The one central describer of undo steps: `describeEntry(entry)` and `bubbleText(entry, dir)` turn an `UndoEntry` into the plain-words label for the Undo/Redo bubble, button hover and change history, with a generic fallback and a phrase table. Re-exported by `undo/index.ts`. |
+| `index.ts` | Public surface of the global undo: re-exports `installUndo`, `globalUndo`, `globalRedo`, `undoState`, the store and hook registration functions, the describers and the entry types. Imported by the state layer and tests. |
+| `timeline.ts` | The one global undo timeline: subscribes to the command stream, folds each user action and its caused children into an `UndoEntry`, and runs undo and redo by replaying recorded inverse changes through each store's write seam. Drives the top bar's Undo/Redo via `state/undo-wire.ts`. |
+| `types.ts` | Type definitions for undo: `UndoEntry` (a user action plus its caused changes, reversible as one step), `RecordCtx` (week, war, course or page context to load before reversing) and `RecordOwner`, plus re-exported command types. Imported by `timeline.ts`, `derive.ts` and `describe.ts`. |
+
+### `raptor-port/src/testing/` — the test runner's helpers (no app code)
+| file | what it does |
+|---|---|
+| `drawn.ts` | Test helper `drawnAs(svg, inner)`: true when an element's svg holds exactly the given shapes, for tests of drawn marks. Imported by the tests only. The test config does not use it. |
+| `enumguard.ts` | Test helper that counts how many times each source file loops over a whole list, with comments, strings and imports stripped. It backs the roster-readers, inputs-for-readers and unit-setting guard tests. Test-only; the test config does not use it. |
+| `sanscover.ts` | Test fixture `coverSans()`: files all-day SANS availability for every SANS man on every loaded day, so tests not about SANS availability do not trigger its warning. Test-only, used by 13 test files. The test config does not use it. |
+| `scheduler-css.ts` | Test-only reader of the scheduler stylesheet: `SCHEDULER_PARTS` and `schedulerParts()` list and read the ordered CSS part files behind the one `scheduler.css` import, for the CSS and UI tests. The test config does not use it. |
+| `shard-plan.ts` | Splits the unit-test files across GitHub's parallel runners by measured time (`planShards`, `pathHash`), using `unit-times.ts`. It has no imports. `vite.config.ts` uses it indirectly through `timed-sequencer.ts`, and `scripts/unit-times.mjs` imports it. |
+| `timed-sequencer.ts` | The test run's custom sequencer, `TimedSequencer`: with `--shard=k/n` it runs that machine's share of the time-based plan, otherwise vitest's usual order with longest files first on a share. `vite.config.ts` loads it as `test.sequence.sequencer`. |
+| `unit-times.ts` | Generated table `UNIT_TIMES` of each unit test file's measured milliseconds on GitHub, written by `scripts/unit-times.mjs` (do not edit by hand). `shard-plan.ts` and `timed-sequencer.ts` read it, so the test config uses it indirectly. |
+
+### `raptor-port/src/test-support/` — worlds the tests build (no app code)
+| file | what it does |
+|---|---|
+| `msq-world.ts` | Test-only (never imported by the app): `useMsqWorld()` sets up the two-squadron demo world with seeded sign-ins (`signInAs`), clock helpers (`on`, `at`, `pastMidnight`) and `moveMan` / `acrossMove` for moving a person between squadrons. Used by the multi-squadron tests in engine, leavewar and state. |
+| `world.ts` | Test-only (never imported by the app): `settleWorld()` re-reads the schedule and people saved baselines after a test resets their memory outside a command, so the next command's diff is not wrong. Called from `msq-world.ts` and several tests. |
+
+### `raptor-port/src/` — the start-up file
+| file | what it does |
+|---|---|
+| `main.tsx` | The app's entry point and composition root: opens the preview's data space, picks the storage backend and boot policy, runs `bootApp`, hooks up the save indicator, unload guard and Tracker save status, installs the probe bridge on local hosts only, then renders `App`. On boot failure it draws a Retry screen. |
 
 ### Tooling
 | file | what it does |
