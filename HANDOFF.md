@@ -25,8 +25,10 @@ the later merge keeps both (D78).
 accounts' page limit 51800 → 53000, D3600, its own commit `8af63bac2`); D3360 + D3363 built red first (`11834c722`), fix
 rounds 1 (`74a13bc99`) and 2 after three blind code reads and a fix read; WALK by two Sonnet walkers, 0 faults (the sheet
 `raptor-port/docs/handpass/2026-12-11-msq-s3-d3360.md`). For him: Q1 (D3363 against D3368), R1, R2 — `OUTSTANDING.md`
-[MSQ-S3-BELL], 11 Dec 26. Step D (the full gate set under the checks lock) and the join: chat 344's report. Supersedes
-the "Unfinished" (b) below.
+[MSQ-S3-BELL], 11 Dec 26. Step D on his PC under the checks lock: the gate set's two failures were this branch's own
+(the guard rail's roll-call scans, U6's Tab test after the join's Display) and are fixed (`9916090ef`, `ab764a259`); then
+the full unit suite 1,327 files, 0 failed, and the failed browser file 9 of 9; build, tfin, smoke, rulecheck, docsize
+pass (the sheet §12). The join into the batch: chat 344's. Supersedes the "Unfinished" (b) below.
 ### CHAT 327 — 9 DEC 26 (Opus 5.5, high) — the bell section ([MSQ-S3-BELL]), continuing chat 326: BL5's browser test now HOLDS a narrower number standing centred in the wider column, and its old "as wide as the widest" check made real; D3360 waits for the guard rail chat's word — written 09 Dec 26 00:50 — verify before use
 - **Where it started:** chat 326's pick-up (a). This folder (`C:/Users/User/projects/Raptor/.claude/worktrees/msq-s3-bell-next-920cbc`) was clean, mine, level with `origin/main`, so the branch was switched here. Tier NONE — no app file changed (a browser test, its records).
 - **Shipped (this branch, no pull request):** `raptor-port/e2e/msq-s3-bell.spec.ts` — a fifth test a size: Saber makes squadron 15 (two digits; 1500 stays a squadron with no line), adds Gull on its page, files him a Duty, makes that day 15's holiday with OIL "Later" (the part list's way, at a desktop's size); his bell's "15" held centred in a column as wide as "142" — its letters measured by a range, its box filling the column — 1500 never in the stack. Found while writing it: every box in the column's grid cell stretches to the column, so chat 324's "as wide as the widest" compared the column with itself; `columnHolds` now compares it with what the widest number needs (letters plus padding and edges). `fileDuty` returns its day and answers "No document" / OK as the part list does. Records: the item's 9 Dec (chat 327) paragraph and its priority line, `file-map.md`, `playwright.config.ts`'s note. Skill note 1273.
