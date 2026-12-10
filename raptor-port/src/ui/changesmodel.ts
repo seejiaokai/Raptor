@@ -462,6 +462,13 @@ function netRows(dates: string[], undone: Set<string>, keep: (r: ELogRow) => boo
     if (EMPTY(elogVal(first, 'from')) === EMPTY(elogVal(last, 'to'))) { rs.forEach(r => swap.set(r, null)); continue }
     if (rs.length < 2) continue
     rs.forEach(r => swap.set(r, null))
+    /* …but a place a man LEFT, that another man later CAME INTO, keeps its first line (him off) and its last (the other
+       on) as they are: each is half of a move whose other half stands on another place, and pairs with it below — joined
+       into one "him → the other" line, both moves fell apart and two moves read "3 changes" (W1-3 of chat 345's walk;
+       D118: a move counts one) */
+    const leftFirst = !!EMPTY(elogVal(first, 'from')) && !EMPTY(elogVal(first, 'to'))
+    const cameLast = !EMPTY(elogVal(last, 'from')) && !!EMPTY(elogVal(last, 'to'))
+    if (leftFirst && cameLast) { swap.set(first, first); swap.set(last, last); continue }
     swap.set(last, { ...last, from: first.from })
   }
   /* A SIGN-OFF BOX COUNTS AS IT STANDS NOW (F4 of chat 345's walk — W2-1, W3-1.6; his D3461: a thing put back counts

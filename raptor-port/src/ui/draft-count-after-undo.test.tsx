@@ -175,6 +175,26 @@ describe('[DRAFT-COUNT-AFTER-UNDO] a day not yet published counts the net change
     expect(linesFor([fri()]).length, 'the window still lists all four lines (D338)').toBe(4)
   })
 
+  /* W1-3 of chat 345's walk (dispositioned by chat 346): a man moved out of his row, then a second man moved into the row
+     he left — two moves — read "3 changes" (the walk: "4" with a time beside them, the window's tab 3). The row he left
+     holds two lines of two different moves; netting that row into one line broke both moves apart. D118: a move counts
+     one. */
+  it('W1-3: a man moved out of his row, then another moved into the row he left → "2 changes" (D118: a move counts one)', () => {
+    asSaber()
+    /* the fixture: two of Friday's free rows seated before any change is made (as the demo's Monday seats them) */
+    const [a, b, f] = freeRows() as [number, number, number]
+    const rows = ((DAYS[FRI] as any).allhands as any[])
+    rows[a].who = PID.hunter; rows[b].who = PID.ranger
+    const manA = onRow(a), manB = onRow(b)
+    fromRow(a, f!)
+    expect(count().all, 'one move').toBe(1)
+    fromRow(b, a)
+    expect(onRow(a), 'the second man is in the row the first left').toBe(manB)
+    expect(onRow(f!)).toBe(manA)
+    expect(count().all, 'two moves').toBe(2)
+    expect(linesFor([fri()]).length, 'the window lists the two moves, a line each').toBe(2)
+  })
+
   it('F4: a box signed, then the day changed under it (the box reads empty, to be signed again) → the change alone; put back → the sign-off alone', () => {
     asSaber()
     const [x] = freeRows()
