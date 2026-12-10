@@ -55,8 +55,8 @@
    drawn with it, which its ✕ closes too). With two or more boxes changed in one of them (his D3349, D3364), its ✕ and
    Escape ask first, through the one helper (ui/discard.ts): the card hangs from the ✕ pressed (his D1626, D3364: the card
    at the control pressed), and at Escape from the window's own ✕ — as the Input window's own question does at its ✕ and
-   Escape; that this question is one of the "similar" ones D1626 says follow it, and that Escape's card hangs from the ✕,
-   are how D1626's row words what "similar" covers, not his own words (the fix round's item 7, Fable's F5) — drawn inside
+   Escape; that Escape, a key that presses no control, hangs its card from the ✕ on a window that has one is not in his
+   words (READING D1626; a window with no ✕ he ruled, D3436) — drawn inside
    the window (ui/AskCard.tsx). Discard closes it as its ✕ does (`onClose`); Keep editing
    leaves it open as it stood (143 A). Fewer boxes: it closes at once, as before. The question is asked here, at the way
    out, never inside the form's own close, which is also its Cancel's, its Save's and the doors' closer (the first Fable
@@ -271,8 +271,8 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
          was typed in it. Every window here asks `defaultPrevented` first. */
       e.preventDefault()
       e.stopPropagation()
-      /* (a window with `asks`: asked first, the card hanging from its own ✕ — at the ✕ pressed his D1626; at Escape, as
-         D1626's row words a key that presses no control, not his own words) */
+      /* (a window with `asks`: asked first, the card hanging from its own ✕ — at the ✕ pressed his D1626; at Escape, a
+         key that presses no control, the ✕ is not in his words: READING D1626) */
       if (asksRef.current) leave(xBtn.current)
       else closeRef.current()
     }

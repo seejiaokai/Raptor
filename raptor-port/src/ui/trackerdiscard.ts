@@ -20,8 +20,8 @@
      under the window's top; AskCard's own rule (9px under the control, right edges together) then puts the card 8px in and
      48px down, as round three's picture 10 draws it;
    - the flex settings: laid exactly over its ✕ (the second Fable check's F2), so the card hangs from where the ✕ stands —
-     the ✕ pressed (his D1626), and at Escape and a tap on the scrim, which press no control, that same ✕ (as D1626's row
-     words a key that presses no control, not his own words — the fix round's item 7, Fable's F5).
+     the ✕ pressed (his D1626), and at Escape and a tap on the scrim, which press no control, that same ✕ (not in his
+     words: READING D1626 — the fix round's item 7, Fable's F5).
    The stand-in shows nothing and takes no press; it is taken away as the question is answered. */
 import { formsAtRisk, discardName } from './guard'
 import { askDiscard, discardStanding } from './discard'

@@ -411,7 +411,7 @@ readings), Astra one high (the man **deleted** while the card stands). The host 
 unit suite on `bacebeaf4`: 21795 passed, 0 failed; the original app's 728 passed. Evidence: the G1 sheet §8–§11, findings
 56–60. The short walk of fixes 6–9 DONE (W6, chat 332 — the sheet §7f: every step walked PASS; the moved-man step and
 every "another admin meanwhile" half NOT WALKED, no move control until Transfer and no live sync until the database).
-**Left:** (1) —; (2) his readings with pictures (D994 — when he says): O1, Opus L1 (the Calendar's buttons
+**Left:** (1) —; (2) his readings with pictures (D994 — when he says) — fix round 1's four marks now on the rows (D1626, D3413, D3442, D3364, READING, OPEN, chat 340): O1, Opus L1 (the Calendar's buttons
 silent when the dates were covered), fix 8's builder's readings (a right lowered → nothing picked, Opus L2); (3) filed notes,
 no current code reaches them: the merged page door runs the kept press's `gone` for the caller's failure (security note,
 Opus N1 — fix: each press's own `gone` for its own failure); a door-less caller's `discard`/`skip`/`asks` still dropped on a

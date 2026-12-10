@@ -453,7 +453,7 @@ function useKeyboardInset(panelRef: { current: HTMLDivElement | null }) {
    decides (`count`, two boxes or a file picked — sheetask.ts sheetCountAsks); fewer, it closes at once as before.
    - THE ✕ is every window's own guarded close, handed down to its head (SheetX, below — every head ✕ of the Leave War uses
      it, counted or not, for the box left first: the check's question 5 and F6; a roll-call test holds the list).
-   - WHERE THE CARD HANGS: from the ✕ pressed; at Escape from the window's own ✕ (D1626's reading of a key, told to him on
+   - WHERE THE CARD HANGS: from the ✕ pressed; at Escape from the window's own ✕ (READING D1626, of a key, told to him on
      card 154 part 1); at a tap outside from what the tap landed on where that is a control (round three's 121 picture 2,
      the squadron button; a grid day — sheetask.ts tappedControl), else from the ✕ (121 picture 4, a desktop's click
      beside the window). A control inside one of the scheduler's movable windows lies under a sheet drawn over it (the
@@ -655,9 +655,9 @@ export function Sheet({
          would ask again and the card jump to the ✕. The card answers it (Keep editing) */
       if (document.querySelector('.askcard')) return
       e.stopPropagation()
-      /* Escape asks as the ✕ does (his D3413 140 A), the card from the ✕ — where it hangs is D1626's row reading of a key that
-         presses no control, not his own words (told to him on card 154 part 1) — and leaves no box first: Escape
-         abandons (the first check's F1) */
+      /* Escape asks as the ✕ does (his D3413 140 A), the card from the ✕ — where it hangs at a key that
+         presses no control is not in his words (READING D1626; told to him on card 154 part 1) — and leaves no box
+         first: Escape abandons (the first check's F1) */
       leaveRef.current('esc', null)
     }
     document.addEventListener('keydown', esc, true)

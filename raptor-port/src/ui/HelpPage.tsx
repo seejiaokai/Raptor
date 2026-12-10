@@ -74,8 +74,8 @@ export function HelpPage() {
      differs from how the form stands since it opened or was last sent (D3364 Q-B) — the Category off its first choice, any
      words typed — reported to the guard (ui/guard.ts `helpbug`), which is handed how the form is emptied, for Discard at
      Logout. After Send report the words are gone and the Category stays as picked, so the form holds nothing (count 0) — the
-     Category kept as the form's new starting point is the builder's choice (G1-3b), not his D3442's words (the fix round's
-     item 7, Fable's F5) */
+     Category kept as the form's new starting point, counted from there, is not in his words (READING D3442; built by
+     G1-3b — the fix round's item 7, Fable's F5) */
   const [catAt, setCatAt] = useState<string>(BUG_CATS[0]!)
   const [cat, setCat] = useState<string>(BUG_CATS[0]!)
   const [words, setWords] = useState('')

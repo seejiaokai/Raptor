@@ -271,8 +271,8 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      - the preset row: the preset it lights, once he has pressed one or the Name lights one; else as it opened;
      - the Kind row: only while it is shown, under "Other…", and only once it differs from the kind the app last put there —
        as it opened, or carried in from the preset lit when "Other…" was pressed (D3364's row, told on his page and not
-       contradicted: a box the app fills itself is not counted — here applied to the kind carried in, the builder's
-       choice, named in the fix round's report; `kindAt`, below). */
+       contradicted: a box the app fills itself is not counted — applied here to the kind carried in, which is not in
+       his words: READING D3364; `kindAt`, below). */
   const [openPick] = useState(pick)
   const [kindAt, setKindAt] = useState(otherKind)
   const evBoxes: unknown[] = [
