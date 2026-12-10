@@ -37,9 +37,9 @@ Not your question: whether the code does it (that is tested elsewhere), wording 
 | 5 | D2654 | D2825, D2836, D3349 | NARROWED — E1's refusal, E5, E7's refusal gone; E2–E4, E6, E8, E9 (where no refusal) stand | each E-letter right? |
 | 6 | D2627 | D2825 | NARROWED — A6, A7 notes, A8, A18 refusals for a window gone, A10 order only for Retry; A9, A11–A16 apply to the "Not saved" stop; A1, A3, A4, A19, A20 stand | each A-letter right? |
 | 7 | D2729 | D2825, D3349 | NARROWED — Q2's refusal gone (one box, no question); Q3/Q4 words gone, Q4's order kept for G1 (marked as the agent's reading); Q9 as D2742 narrowed it | each Q right? |
-| 8 | D3377 | D3378 | REPLACED by chat 301 (how far his old account's weekly allowance may run) — owed since 7 Dec | anything left? |
+| 8 | D3488 | D3378 | REPLACED by chat 301 (how far his old account's weekly allowance may run) — owed since 7 Dec | anything left? |
 
-For pair 8 read `grep -h '^| D3377 |\|^| D3378 |' .claude/decisions-full/*.md DECISIONS-ARCHIVE.md` and the line on
+For pair 8 read `grep -h '^| D3488 |\|^| D3378 |' .claude/decisions-full/*.md DECISIONS-ARCHIVE.md` and the line on
 `.claude/rules/decisions/how-we-work.md` that cites D3378.
 
 Also check the two rewritten page lines against the marks: do they state the rule as it now stands, cite no replaced
