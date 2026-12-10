@@ -4253,3 +4253,29 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** Chat 332 committed eleven deciding pictures under `docs/img/handpass/` on 9 Dec, two days after his D3374 moved walk pictures out of the project (kept ones go to `docs/handpass/kept/<date>-<job>/`). Its own document check passed, measured against the branch's old fork point; the walk-picture test failed only once the batch came in. Being pushed, the check's own remedy was a new branch without those commits (`claude/msq-s1-guard-340`), and every handoff line naming the old branch had to move.
 **Suggested improvement:** Where a walk or handoff step copies deciding pictures into the project, name the folder `raptor-port/docs/handpass/kept/<date>-<job>/` in the step itself, and have the closing step run the document check with `origin/main` fetched fresh, before the push.
 **Principle:** A rule enforced by comparing against the main line is only seen by branches that have fetched it; check against a fresh main before pushing anything that rule governs.
+
+### Observation 1291: A rulings merge that stops on rows both sides changed is unblocked by a small commit before it, not by hand-merging the tables
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 342, bringing `main` into the guard rail branch (the multi-squadron batch's route)
+**Skill:** New skill candidate: joining a section branch into its batch (today `raptor-port/docs/shipping-steps.md` and the settle step)
+**Type:** internal
+**Phase/Area:** `backlog-archive.mjs --rulings --merge` stopping on "resolve it by hand"
+
+**Issue:** The rulings merge stopped on six rows: rows this branch changed that `main` also changed or retired, one retired here and changed there, one filed on both sides with different text. It reads the three sides from git, never from disk, so editing the conflicted files does not help, and the full-row tables themselves held a dozen text clashes (`main` had added a note to many rows). Setting this branch's six rows back to the merge base's text (or to `main`'s, for the same ruling) in a commit before the merge let the tool settle everything; this branch's own changes went back onto `main`'s rows afterwards, by a script reading them from the commit before.
+**Suggested improvement:** In the merge steps: when `--merge` stops on rows, commit the "reset to base" for exactly those rows first (the commit hook does not run the document check), redo the merge, and put the branch's changes back from the earlier commit. Snapshot each settled state with `git write-tree`, and keep every hand join as a script that checks the shape it expects, so a redone merge replays them in seconds.
+**Principle:** When a merge tool reads only committed history, change the history it reads rather than the files it ignores.
+
+### Observation 1292: Two chains of chats picked the same chat number and nearly the same ruling numbers on the same evening
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 342, the guard rail, beside the hosting trial's chain (chats 341, 343)
+**Skill:** session-handoff (the opening line's "next free number")
+**Type:** internal
+**Phase/Area:** numbering chats and rulings across parallel chains
+
+**Issue:** Both chains' opening lines said "the next free number in main's HANDOFF.md and the live chats' titles"; neither title carried a number, so both took 341. The trial chat then announced its next rulings "from D3490" just as this chat took D3490–D3492 for renumbers. Caught only because the trial chat messaged its overlaps; settled by message (this chat 342; the trial from D3493, D3499 kept for this chat).
+**Suggested improvement:** A chat sets its title to start with its number in its first minute (D1744 asks it) and says the number and the ruling numbers it will take to every live chat before using them.
+**Principle:** A shared counter read by two people at once needs a claim, not a look.
