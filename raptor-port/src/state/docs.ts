@@ -186,7 +186,10 @@ function newDocId(): string {
    raise the warning, keep no wait and never hold the page — on a first start
    with the drawer failed or slow the first screen showed "Couldn't save that
    document" to a person who had attached nothing (the fresh read, 10 Dec 26) */
-export function docAdd(file: { name?: any, type?: any, size?: any } & Blob, opts?: { quiet?: boolean }): { id: string, why: string } {
+/* `onLost` and `track` are one pick's (docPick, below): `onLost` stands in for the boot's warning for this upload, and
+   `track` is handed this upload's wait, so the pick can say every file of it in one note */
+export type DocUpload = { id: string, name: string, unsure: () => boolean, hush: () => void }
+export function docAdd(file: { name?: any, type?: any, size?: any } & Blob, opts?: { quiet?: boolean, onLost?: (rec: DocRec) => void, track?: (u: DocUpload) => void }): { id: string, why: string } {
   if (!file) return { id: '', why: 'No file was chosen' }
   if (!docAccepts(file.type)) return { id: '', why: 'That file is not a photo or a PDF' }
   if (+file.size > DOC_MAX) return { id: '', why: 'That file is over 8 MB — attach a smaller photo or PDF' }
@@ -206,7 +209,7 @@ export function docAdd(file: { name?: any, type?: any, size?: any } & Blob, opts
     /* the warning belongs to the boot this upload was made under: its own
        callback, and nothing at all once a later boot has begun — read at the
        moment of the warning, an old write warned through the next boot's */
-    const boot = bootCount, tell = onDurableError
+    const boot = bootCount, tell = (opts && opts.onLost) || onDurableError
     /* this write's wait and its place in the count, both given up together and
        once only — when it lands, when it is refused, or when the person has
        been told: a write still counted after its warning held "Leave site?"
@@ -245,6 +248,8 @@ export function docAdd(file: { name?: any, type?: any, size?: any } & Blob, opts
         waits.add(wait)
         counted = true
         writesWaiting++
+        /* its pick may say it with another file's warning, a moment early: told then, still counted until it settles */
+        if (opts && opts.track) opts.track({ id, name: rec.name, unsure: () => counted && !told, hush: () => { told = true } })
         p.then(done, fail)
       }
     } catch { if (!quiet) fail() }
@@ -257,9 +262,61 @@ export function docAdd(file: { name?: any, type?: any, size?: any } & Blob, opts
        lives in memory only and will not survive a reload. Say so through the
        same warning a dropped write raises, once for this upload — silent
        only when memory-only was asked for (docBoot(null)) */
-    if (onDurableError) onDurableError({ id, ...rec })
+    const t = (opts && opts.onLost) || onDurableError
+    if (t) t({ id, ...rec })
   }
   return { id, why: '' }
+}
+
+/* ---- THE WARNING'S WORDS, AND ONE PICK, ONE NOTE ([DOC-WARNING-WORDS] — his D3457, D3458, D3463, 9 Dec 26; the look
+   page https://claude.ai/artifact/5v5LeoNNFBEnQgHZudARYz, A1 and B1; the words an Opus draft reviewed by a fresh Fable,
+   D2441: docs/superpowers/briefs/2026-12-09-hosting-trial-fixreads/words/) ----
+   A file the browser could not keep is said in his words — never "your browser storage may be full", which can lead a
+   person to clear the site's data and wipe everything the app keeps in that browser (D3458). The lead "Couldn't save that
+   document:" stays whatever follows: the note's bold lead is cut at its first colon (ui/toast.ts blockedParts), and the
+   demo seed's quiet check reads it. Alone, "it"; beside a refusal, or for two files, each file by name. */
+export function docWarning(names: readonly string[]): string {
+  const lead = "Couldn't save that document:"
+  if (!names.length) return `${lead} it may be gone after a reload. Keep your own copy.`
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+  return `${lead} ${list} may be gone after a reload. Keep your own ${names.length > 1 ? 'copies' : 'copy'}.`
+}
+/* a refusal said beside the warning names its file ("photo2.jpg is over 8 MB — …"); said alone it keeps "That file" */
+const namedWhy = (name: string, why: string) => (why.startsWith('That file ') ? `${name} ${why.slice('That file '.length)}` : `${name}: ${why}`)
+/* SEVERAL FILES PICKED AT ONCE (the one Document button — ui/InputWindow.tsx DocField): each stored as docAdd stores it;
+   what the pick says is said as ONE note (D3457, D3463). A file not kept and a file refused: one grey note, the warning
+   first, then the refusal, each naming its file. Two files not kept: said once, both named. A warning that comes late — a
+   write refused, or unconfirmed after DOC_PUT_LIMIT_MS — still leads and still carries the pick's refusals (the refusal
+   said at once on its own would otherwise be replaced: Fable's view of 9 Dec 26); any other file of the pick still
+   unconfirmed at that moment is said in the same note and not again (it was started in the same instant, so its own wait
+   is up within moments). Said inside the write's own warning, before the write is let go: a sign-out waiting on it reads
+   the note's time on screen as it wakes (ui/logout.ts, D3459). A pick with nothing lost says each refusal as it always did.
+   Returns the ids stored, in the pick's order. */
+export function docPick(files: readonly any[], say: (msg: string, kind: 'blocked' | 'warn') => void): string[] {
+  const ids: string[] = [], bare: string[] = [], refused: string[] = [], lost: string[] = []
+  const ups: DocUpload[] = []
+  let picking = true
+  const note = (names: readonly string[]) => [docWarning(names.length > 1 || refused.length ? names : []), ...refused].join(' · ')
+  const onLost = (rec: DocRec) => {
+    if (picking) { if (!lost.includes(rec.name)) lost.push(rec.name); return }
+    const names: string[] = []
+    for (const u of ups) {
+      if (u.id !== rec.id && !u.unsure()) continue
+      if (u.id !== rec.id) u.hush()
+      if (!names.includes(u.name)) names.push(u.name)
+    }
+    say(note(names.length ? names : [rec.name]), 'blocked')
+  }
+  try {
+    for (const f of files) {
+      const { id, why } = docAdd(f, { onLost, track: u => { ups.push(u) } })
+      if (!id) { bare.push(why); refused.push(namedWhy(String((f && f.name) || 'document'), why)); continue }
+      ids.push(id)
+    }
+  } finally { picking = false }
+  if (lost.length) say(note(lost), 'blocked')
+  else bare.forEach(m => say(m, 'warn'))
+  return ids
 }
 export function docGet(id: any) { return (id && docBackend.impl.get(String(id))) || null }
 export function docHas(id: any) { return !!docGet(id) }
