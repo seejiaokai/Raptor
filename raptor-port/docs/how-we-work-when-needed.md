@@ -4,8 +4,8 @@ Moved whole from `.claude/rules/decisions/how-we-work.md`, the general rulings p
 (D2460) and, for §Order of work, §Secrets and the repo, §Multi-squadron reads and one-offs, §Design jobs and the React
 Doctor lines, in the removal round of 10 Dec 26 (D3475): the general rules whose detail matters at one moment — a
 change to how the rules are kept, work on the database step or the code check, an unattended run, a compaction,
-picking or ordering a job, a change to the repo's secrets, visibility, hosting or links, a read or fix of the
-multi-squadron build, one of the design jobs. Each keeps a short statement on the page, its rulings cited after it,
+picking or ordering a job, taking up or updating an outside skill, guide or tool, a change to the repo's secrets,
+visibility, hosting or links, a read or fix of the multi-squadron build, one of the design jobs. Each keeps a short statement on the page, its rulings cited after it,
 naming its section here: **open the section before acting at that moment, never from memory.** A new ruling of one of
 these sections is stated here in full, its number beside it, and cited on the page's line for the section — that line
 reworded to state the rule itself where it binds work done outside the section's moment (`DECISIONS.md`, the steps for
