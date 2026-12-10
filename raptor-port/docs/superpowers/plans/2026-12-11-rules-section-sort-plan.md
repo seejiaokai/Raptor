@@ -100,6 +100,12 @@ first (9 more, 37 in all). The fix commit (50a77f6f3) has its own narrow read by
 - **Not changed:** no `main` to measure from (Astra 4) — true of the whole gate, not new; GitHub always has it. About 2%
   of today's general lines would fail if written new (Opus F7) — the every-chat escape covers them; the replay of
   `main`'s 49 changes found one failure, rightly.
+- **Two fix rounds more** (the order's cap, about three): a fresh Opus read 50a77f6f3 — rewording a general line had
+  become "new" (8 lines), a trailing bare § made a general line a pointer; a second fresh Opus read 4d49a121d — a
+  "most rulings are old" test let new lines through, and the bring-in fix needed `main`'s exact tip. All fixed with
+  tests (40 in all). **The final replay of `main`'s 49 changes** fails twice: D3471 (right) and D3076 — a line rewritten
+  to replace D1682 with the hosting trial's start, opening on "M365"; defensible today, since the guide's §The platform
+  and the database now holds the hosting trial; the escape covers it otherwise.
 - **Not held by a test:** the merge-in-progress wiring in `docsize.mjs` (tried by hand only, as above); the gate's own
   self-test builds such repos, but each case adds to its run, which [DOCS-GUARD-SELFTEST-TIME] already watches.
 
