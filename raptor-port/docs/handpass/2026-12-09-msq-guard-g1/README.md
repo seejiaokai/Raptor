@@ -703,5 +703,5 @@ Owed, on his iPhone (and the desktop where marked), once the coordinator asks:
     builder and Opus's O1 (§11). No pictures yet — none was walked.
 
 The `walk/…` pictures above are under `D:/raptor-work/325/fullcheck/walk/` and stay on D (his D3391). Owed: the few deciding
-pictures copied into `docs/img/handpass/2026-12-09-msq-guard-g1/` before his look (D3391 keeps each job's few deciding pictures
+pictures copied into `docs/handpass/kept/2026-12-09-msq-guard-g1/` before his look (D3391 keeps each job's few deciding pictures
 in the project).
