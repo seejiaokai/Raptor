@@ -73,9 +73,37 @@ test('the times file holds every project split by time, each file a time in mill
   }
 })
 
+/* every `part: k/n` of a project in deploy.yml, as [k, n] pairs (the fresh Opus code read, 11 Dec 26: a part left out
+   of the list leaves every other leg green, its `verify` passing and the runner guard blind to the missing files) */
+export function partsInWorkflow(yml, project) {
+  const re = new RegExp(`- project: ${project}\\r?\\n\\s+part: (\\d+)/(\\d+)\\r?\\n`, 'g')
+  return [...yml.matchAll(re)].map((m) => [Number(m[1]), Number(m[2])])
+}
+
+/* red unless the parts are exactly 1/n to n/n of one n, each once */
+export function partsComplete(pairs) {
+  if (!pairs.length) return 'no part is listed'
+  const n = pairs[0][1]
+  if (pairs.some(([, m]) => m !== n)) return 'the parts do not share one count'
+  const ks = pairs.map(([k]) => k).sort((a, b) => a - b)
+  const want = Array.from({ length: n }, (_, i) => i + 1)
+  return JSON.stringify(ks) === JSON.stringify(want) ? null : `the parts are ${ks.join(', ')} of ${n}, not 1 to ${n} once each`
+}
+
+test('a part list with one left out, one twice or two counts is red', () => {
+  assert.equal(partsComplete([[1, 3], [2, 3], [3, 3]]), null)
+  assert.match(partsComplete([[1, 4], [2, 4], [4, 4]]), /not 1 to 4/)
+  assert.match(partsComplete([[1, 2], [1, 2]]), /not 1 to 2/)
+  assert.match(partsComplete([[1, 2], [2, 3]]), /one count/)
+  assert.match(partsComplete([]), /no part/)
+})
+
 test('deploy.yml splits the scheduler\'s browser legs by part, each running its files, naming its part and checking its report', () => {
   const yml = readFileSync(new URL('../../../.github/workflows/deploy.yml', import.meta.url), 'utf8')
-  for (const k of [1, 2, 3, 4]) assert.match(yml, new RegExp(`- project: raptor\\n\\s+part: ${k}/4\\n`))
+  for (const p of SPLIT_BY_TIME) {
+    const pairs = partsInWorkflow(yml, p)
+    assert.equal(partsComplete(pairs), null, `${p}: ${partsComplete(pairs)}`)
+  }
   assert.match(yml, /node scripts\/ci\/e2e-parts\.mjs args /)
   assert.match(yml, /E2E_PART=/)
   assert.match(yml, /node scripts\/ci\/e2e-parts\.mjs verify /)
