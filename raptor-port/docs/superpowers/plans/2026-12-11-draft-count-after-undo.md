@@ -85,6 +85,11 @@ A new `netLinesFor(dates, isNew)` beside `linesFor`, read by every COUNT (never 
 - **F3:** "new to you" is the net change over the lines new to you alone; `all` over every line.
 - **A place that changed is ONE change**, first `from` to last `to` (a man put on, moved off and dragged back on counts
   one) — needed by the drag-back test.
+- **The count's room is kept** (found by GitHub's run of c0a7e91fa, `e2e/board-undo-land.spec.ts`, 7 phone cases): on a
+  phone the chip sits on a line of its own, so a count going back to nothing at an Undo moved the board 26 px. A day
+  that holds any history line keeps the chip's room, unseen and untouchable (`chgDayHasLines`; `ui/html.ts` the day
+  head and the board's day line) — a day that never changed looks as before. Red without it on his PC (7 failed), green
+  with it (36 passed). For the walk: check the kept room looks like nothing on the phone and the desktop.
 - Known limits kept (Fable's list): a man moved A → B → C by two drags counts 2; a row added then deleted counts 2;
   keyless lines (an input's times, a Quals detail) are not netted; a people-only step on two squadrons' men leaves the
   other squadron's line counted; an admin's sweep that deletes an Undo line but keeps its change makes it count again.

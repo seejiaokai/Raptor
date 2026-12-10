@@ -483,6 +483,21 @@ export function chgDayCounts(di: number): { fresh: number; all: number } {
   const d = weekDates(CURWEEK)[+di]
   return (d && MEMO.v[d]) || { fresh: 0, all: 0 }
 }
+/* does the day hold any line of the history at all, whatever its net count — so a heading whose count went back to
+   nothing (a change and its Undo) keeps the count's room and nothing under it moves ([DRAFT-COUNT-AFTER-UNDO]: on his
+   iPhone the chip sits on a line of its own, and losing it moved the board under the person's finger at an Undo — the
+   board's own test, e2e/board-undo-land.spec.ts, D672). Before the net count, a day with lines always showed one. */
+let LINES = { k: '', v: new Set<string>() }
+export function chgDayHasLines(di: number): boolean {
+  const k = memoKey()
+  if (LINES.k !== k) {
+    const v = new Set<string>(), days = weekDates(CURWEEK)
+    for (const r of ELOG.rows) for (const d of days) if (rowTouches(r, d)) v.add(d)
+    LINES = { k, v }
+  }
+  const d = weekDates(CURWEEK)[+di]
+  return !!d && LINES.v.has(d)
+}
 
 /* the admin's icon: what is new to you across the loaded week, a line once. Read on every render of the top bar, so the
    everyday reading (who is looking now) is kept with the chips' counts (Fable's final read, F6); a test's own reading
