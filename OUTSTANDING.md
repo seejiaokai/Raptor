@@ -266,6 +266,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [G1-OIL-CARD-DRAWING] — the OIL list's input card drops another page's form without asking (G1's roll-call row 24, undrawn): drawn for his approval first (D1625), then built.
 - [G1-CARD-UNDER-POPUP-KEYS] — a door reached by the KEYS while a pop-up is open: "Discard what you typed?" stands behind the pop-up's backdrop (G1 finding 18; an iPad with a keyboard would meet it).
 - [G1-OLDER-DROPS] — three older drops G1's walk met: the narrow Calendar's Month tab drops a sheet read in; the Tracker's Export window's surround and Escape; Keep editing cannot bring Admin → Data's section or a Default window behind a SANS / Medical tab into view.
+- [CARD-OLDER-PLACING] — three older question-card faults the card-placing walk met: the Tracker's corner card stays put when the window narrows; the OIL bar's card 8 not 9 from its edge; "Delete this input?" lets a fast second tap open the input under it.
 - [MSQ-NIGHT-153-OPEN] — what the night of 24 Nov 26's last reads and walks left on pull request 826: two medium faults that let a Plan holder or master admin change a 142 input under a bar saying 149 (the OIL list, the bell's OIL line), the Tracker's press handling (medium and three low), five questions for him, three low faults; fix before "merge live".
 - [ROLE-BOX-CUT-IPHONE] — on an iPhone, Admin → Users' Role box cuts "Admin — schedules and manages" off mid-word (found 22 Nov 26); fixed with batch 1's second half
 - [ACCOUNT-STATUS-TOLD] — a person told on his own bell when his account status changes (D2251); drawn first
@@ -465,6 +466,22 @@ Default window behind a SANS / Medical tab, into view — the form is kept but o
 Nothing is lost in (2) and (3); (1) loses a sheet read in. **To do:** each judged against D3349 / D3413 and fixed red first,
 or put to him where a reading is needed; (1) first. **Sources:** the G1 sheet `raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md`
 §10 "Older, known open", `docs/superpowers/briefs/…-g1-6d-report.md`.
+
+### [CARD-OLDER-PLACING] Three older faults of question cards the card-placing walk met — none from that change (filed 11 Dec 26, chat 344 — job 1's WALK check of `88de0e171`) — OPEN
+**What:** each reproduced by the host on the build of `88de0e171` AND on the code before it (`2db029ea4`): (1) the Tracker's
+"Edit details" / "Edit poke-ball" card has no control, so it hangs from a stand-in placed once at the window's corner; with
+it up, a window 1px narrower moves the centred window half a pixel and not the card — 7.5, then 7.0 in from the right
+instead of 8; a large resize leaves it far off. (2) The OIL credit bar's card stands 8.0 above the bar's outer edge (8.2 in
+WebKit at 125%), and the award editor's corner card 9 in where 8 is the rule: each hangs from an invisible stand-in placed
+1px inside the panel's border; the Leave War browser test's ±1 accepts both. (3) "Delete this input?" on the phone: a fast
+double tap on Keep — the first tap closes the card, the second lands on the input card under it and opens its window
+(nothing changed or lost); "Discard what you typed?" already swallows the second tap (G1 fix 2, item 13), the other cards
+do not (the order's §7.11 lesson 55's case).
+**To do:** red first each — (1) the stand-in follows its window (or is re-placed on resize); (2) the stand-in on the
+panel's outer edge, and the leavewar spec's tolerance tightened with it; (3) the second tap swallowed for every question
+card, as the discard card does. Low; with the guard rail's next fix round or the batch's tidy-up (D490). **Sources:** the
+sheet `raptor-port/docs/handpass/2026-12-11-askcard-fraction.md` §14; its kept pictures
+`docs/handpass/kept/2026-12-11-askcard-fraction/`.
 
 ### [G1-CARD-UNDER-POPUP-KEYS] "Discard what you typed?" stands behind a pop-up when a door is reached by the keys (filed 9 Dec 26, chat 332 — G1's finding 18, found by chat 325's walkers) — OPEN
 
