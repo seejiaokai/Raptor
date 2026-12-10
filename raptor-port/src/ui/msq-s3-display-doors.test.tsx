@@ -10,8 +10,8 @@
    A refusal stays a refusal: under "Not saved" (D2594) a line of another squadron is refused, stays unread and closes
    nothing — the slide stays; a line of the squadron in view is not refused, is read, and drops it as ever (the code
    reads' F1, chat 344). A line whose target is gone — its input since deleted, its man gone — keeps it: his D3368, the
-   later ruling ("he stays where he was with his open work kept"), followed until he answers the clash with D3363 (READING D3363; put to
-   him, 11 Dec 26).
+   later ruling ("he stays where he was with his open work kept"), the clash with D3363 answered by him on 11 Dec 26:
+   the slide kept (ruled D3602).
    Every press is the whole sequence on the real controls, in the whole app (test-support/msq-guard-testkit.ts app). Written
    FIRST and seen failing on the code as it stood, but for the tests marked pins (the view switch, and the man gone: kept
    since fix round 1, its test added in round 2 at the fix read's F2).

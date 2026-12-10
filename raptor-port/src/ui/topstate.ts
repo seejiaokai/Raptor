@@ -278,7 +278,7 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
      before it is read). BUT A LINE WHOSE TARGET IS GONE (its input since deleted, a man gone, a Plan line with no row — the
      first check, lineOpensNothing — and the belts below for an input or a man gone and a kind this table does not know) is
      read with `markNoticeRead` alone: his D3368, later than D3363, "takes him nowhere — he stays where he was with his open
-     work kept"; the clash put to him (11 Dec 26), the later ruling followed until he answers (READING D3363). A line that opens nothing BY
+     work kept"; the clash put to him (11 Dec 26), he answered: the slide kept (ruled D3602). A line that opens nothing BY
      DESIGN still drops it as D3363 says: his own account's line (D2309), and a line of a squadron his pages may never be
      (the `where === 'no'` branch and the Plan line's `!page`) — D3368 names a line whose target is gone, not these (the
      fix read of round 1, F1, chat 344) */

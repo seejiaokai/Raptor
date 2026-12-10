@@ -717,7 +717,7 @@ red first (`11834c722`) and bug-checked WALK:** a colour slid on Admin → Displ
 the pick, the view switch, a bell line once read, an Undo or Redo taken (the guard rail's row `dispslide`). Two Sonnet
 walkers, 16 scenarios + C34, C44, C45, C46 + the plain-user round, desktop and phone, 0 faults, 0 errors; Astra, a fresh
 Opus and a fresh Fable read blind — two faults fixed red first in round 1 (`74a13bc99`), a third in round 2 (the sheet
-`raptor-port/docs/handpass/2026-12-11-msq-s3-d3360.md` §11). **For him (morning):** Q1 — D3363 ("a bell line drops the
+`raptor-port/docs/handpass/2026-12-11-msq-s3-d3360.md` §11). **For him (morning):** [Q1 ANSWERED 11 Dec 26, his "Q2 as recommended" to chat 344: the slide kept — D3602; the man-gone and Plan-row cases marked the agent's reading] Q1 — D3363 ("a bell line drops the
 slide") against his later D3368 ("a line that opens nothing leaves his open work kept") for a line whose input, man or
 Plan row is gone: the later followed until he answers (the full row of D3363); R1 — the bell button itself drops nothing,
 only a line pressed (card 125 pictured the button); R2 — picking the squadron already in view is no pick, so the slide
