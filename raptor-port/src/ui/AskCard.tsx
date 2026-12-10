@@ -332,7 +332,10 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
       const fr = fw ? fw.getBoundingClientRect() : null
       const lo = fr && fr.width >= 316 ? Math.max(EDGE, fr.left + 4) : EDGE
       const hi = fr && fr.width >= 316 ? Math.min(vw - EDGE, fr.right - 4) : vw - EDGE
-      const W = c.offsetWidth, H = c.offsetHeight
+      /* the card's size as drawn, parts of a pixel kept (chat 344): offsetWidth and offsetHeight are whole pixels, so a card
+         112.3 tall hung above its control stood 9.3 from it, and one at the control's right edge a part of a pixel off it */
+      const o = c.getBoundingClientRect()
+      const W = o.width, H = o.height
       let left: number, top: number, side: 'below' | 'above' = 'below'
       if (r) {
         const mid = (r.left + r.right) / 2
@@ -349,10 +352,15 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
       const px = r ? Math.min(Math.max((r.left + r.right) / 2 - left, 14), W - 14) : W - 22
       /* a sheet moved by a transform is the fixed card's frame of reference: where the card stands now, less the left and
          top it was given, is where (0, 0) lands — subtracted */
-      const o = c.getBoundingClientRect()
       const ox = o.left - (parseFloat(c.style.left) || 0), oy = o.top - (parseFloat(c.style.top) || 0)
-      const next = { left: Math.round(left - ox), top: Math.round(top - oy), px: Math.round(px), side }
-      setPos(p => p && p.left === next.left && p.top === next.top && p.px === next.px && p.side === next.side ? p : next)
+      /* NOT ROUNDED to whole pixels (chat 344): a control whose edge sits on a part of a pixel — a top-bar tab under
+         Linux's fonts, its lower edge at 47.5 — put a rounded card 9.5 from it, and on his iPhone, three screen dots to a
+         pixel, a rounded half pixel is a dot or two out. Placed exactly, the gap is GAP on any font, and the browser lines
+         both edges up with the screen's dots alike. The layout keeps a place to 1/64 of a pixel, so one read back can
+         differ from the one given by under that: not a move, and no new place is set for it. */
+      const next = { left: left - ox, top: top - oy, px: Math.round(px), side }
+      const same = (a: number, b: number) => Math.abs(a - b) < 0.05
+      setPos(p => p && same(p.left, next.left) && same(p.top, next.top) && p.px === next.px && p.side === next.side ? p : next)
     }
     place()
     window.addEventListener('resize', place)

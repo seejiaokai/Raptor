@@ -65,11 +65,14 @@ for (const size of [{ name: 'his iPhone', width: 402, height: 874 }, { name: 'a 
    2026-12-08-msq-guard-g1-3-brief.md, its Revision 2 item 3 and its Fable check F12; round two's drawing 02): on his iPhone
    the ☰ menu's Logout, the card inside the open menu; on a desktop the top bar's Logout. At each, the point at the middle of
    Keep editing IS that button, the card wholly on screen and hung 9px from the Logout pressed (ui/AskCard.tsx GAP). The
-   page links, the tabs and the bell, drawn since on card 154, are G1-3b's, below */
+   page links, the tabs and the bell, drawn since on card 154, are G1-3b's, below.
+   The gap is read to a tenth of a pixel, never rounded to a whole one: the card is placed exactly (chat 344), so a control
+   whose edge sits on a part of a pixel still has it 9.0 away — a whole-pixel rounding hid a card put 9.5 away as "10" on
+   GitHub's Linux fonts and would have passed one 9.4 away as "9" */
 const placeOf = (page: Page, card: string, control: string) => page.evaluate(([c, k]) => {
   const a = document.querySelector<HTMLElement>(c)!.getBoundingClientRect(), b = document.querySelector<HTMLElement>(k)!.getBoundingClientRect()
   const gap = a.top >= b.bottom ? a.top - b.bottom : b.top - a.bottom
-  return { onScreen: a.left >= 0 && a.top >= 0 && a.right <= window.innerWidth && a.bottom <= window.innerHeight, gap: Math.round(gap) }
+  return { onScreen: a.left >= 0 && a.top >= 0 && a.right <= window.innerWidth && a.bottom <= window.innerHeight, gap: Math.round(gap * 10) / 10 }
 }, [card, control] as const)
 const CARD = '[data-testid="discard-card"]'
 
@@ -193,6 +196,27 @@ for (const size of [{ name: 'his iPhone', width: 402, height: 874 }, { name: 'a 
     await expect(page.locator('#notifyBell.on'), 'the report still unseen').toHaveCount(1)
   })
 }
+
+/* A TAB WHOSE LOWER EDGE SITS ON HALF A PIXEL (chat 344 — GitHub's run of pull request 826: under Linux's fonts the top
+   bar's tabs end on a part of a pixel, and the card, then placed on whole pixels, stood 9.5 from the tab). Here the tabs'
+   line height is forced to 19.5px, so the tab ends on a half pixel on this PC too: the card still hangs exactly 9 from it */
+test('G1-3b on a desktop: a top-bar tab ending on half a pixel — the card still exactly 9px from it', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 864 })
+  await login(page)
+  await page.addStyleTag({ content: '#topnav a{line-height:19.5px !important}' })
+  await users(page)
+  await addPersonTwo(page)
+  const tab = '#topnav a[data-page="inputs"]'
+  await page.locator(tab).click()
+  await page.waitForSelector(CARD)
+  const raw = await page.evaluate(k => {
+    const a = document.querySelector<HTMLElement>('[data-testid="discard-card"]')!.getBoundingClientRect(), b = document.querySelector<HTMLElement>(k)!.getBoundingClientRect()
+    return { tabBottom: b.bottom, gap: a.top - b.bottom }
+  }, tab)
+  expect(raw.tabBottom % 1, `the premise: the tab ends on a part of a pixel (${raw.tabBottom})`).not.toBe(0)
+  expect(Math.abs(raw.gap - 9), `exactly 9px from the tab (measured ${raw.gap}, the tab's lower edge at ${raw.tabBottom})`).toBeLessThan(0.05)
+  await keepIsKeep(page, tab)
+})
 
 test('G1-3b on a desktop: Logout with the Input window changed and "Add a holiday" half typed — ONE card, "Add a holiday · …" (picture 03), the middle of Keep editing is that button', async ({ page }) => {
   await page.setViewportSize({ width: 1536, height: 864 })
@@ -431,14 +455,14 @@ test('G1-4 on a desktop: the top bar\'s Undo of "+ New squadron" with 151 in vie
   expect(keep, `the middle of Keep editing: ${keep.hit}`).toEqual({ same: true, hit: keep.hit })
   const go = await atMiddle(page, '[data-testid="discard-go"]')
   expect(go.same, `the middle of Discard: ${go.hit}`).toBe(true)
-  /* measured unrounded: Undo's lower edge sits on a part of a pixel, and the card is placed on whole pixels (AskCard rounds
-     its top), so the gap is 9px and under one more — placeOf's rounding would call 9.5 "10" */
+  /* measured unrounded: Undo's lower edge sits on a part of a pixel; the card was then placed on whole pixels (AskCard
+     rounded its top, 9.5 away), and since chat 344 is placed exactly — 9px, to well under a tenth of a pixel */
   const raw = await page.evaluate(() => {
     const a = document.querySelector('[data-testid="discard-card"]')!.getBoundingClientRect(), b = document.querySelector('#undoBtn')!.getBoundingClientRect()
     return { gap: a.top - b.bottom, undoBottom: b.bottom, onScreen: a.left >= 0 && a.top >= 0 && a.right <= innerWidth && a.bottom <= innerHeight }
   })
   expect(raw.onScreen, 'the card wholly on screen').toBe(true)
-  expect(raw.gap >= 9 && raw.gap < 10, `9px under Undo (measured ${raw.gap}, Undo's lower edge at ${raw.undoBottom})`).toBe(true)
+  expect(Math.abs(raw.gap - 9) < 0.1, `9px under Undo (measured ${raw.gap}, Undo's lower edge at ${raw.undoBottom})`).toBe(true)
   expect(await inView(page), 'nothing taken yet').toBe('Squadron 151')
   await page.locator('[data-testid="discard-go"]').click()
   await expect(page.locator(CARD)).toHaveCount(0)
@@ -508,7 +532,7 @@ async function nineUnder(page: Page, control: string) {
     return { gap: a.top - b.bottom, onScreen: a.left >= 0 && a.top >= 0 && a.right <= innerWidth && a.bottom <= innerHeight }
   }, control)
   expect(raw.onScreen, 'the card wholly on screen').toBe(true)
-  expect(raw.gap >= 9 && raw.gap < 10, `9px under ${control} (measured ${raw.gap})`).toBe(true)
+  expect(Math.abs(raw.gap - 9) < 0.1, `9px under ${control} (measured ${raw.gap})`).toBe(true)
 }
 
 test('G1-4 (e) on a desktop: Hex\'s row with two boxes, the top bar\'s Undo of his sign-in\'s rename — the card 9px under Undo; Keep editing keeps it; Discard takes the step, the row closed', async ({ page }) => {
