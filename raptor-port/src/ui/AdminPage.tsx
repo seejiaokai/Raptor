@@ -42,6 +42,7 @@ import { DateBox } from './DateBox'
 import { DateCal } from './DateCal'
 import { sayDateYY } from './daysfmt'
 import { sqnNum } from './export'
+import { useGuardOpen } from './guard'
 
 /* The rail is data-driven so a new settings category is one row here plus its
    panel below — nothing else in the layout moves. */
@@ -85,17 +86,32 @@ const catsFor = (pid: string | null): typeof CATS => (displayHasSection(pid) ? [
 type ClearProps = {
   idp: string; act: string; note: string; zero: string; unit: [string, string]
   run: (mode: ClearMode, a: string, b: string, dry?: boolean) => number
+  /* the guard's row for this form (G1-6d, below) — none in its own test */
+  guard?: 'clearold' | 'clearlog'
 }
 /* exported for its own test (ui/adminclear.test.tsx) — it is drawn only by this page */
 export function ClearControl(props: ClearProps) {
   useVersion()
   return <ClearForm key={UNIT} {...props} />
 }
+/* A FORM OF TWO BOXES (G1-6d — his D3446, card 156 part 2: "Admin → Data's two clear forms count ('Old clutter' and 'Edit
+   history': the Period and its dates; a date alone is one box)"; picture 08): the Period off its first choice, and its dates
+   (one control however many days it holds — D3364 Q-B), reported to the guard (ui/guard.ts `clearold`, `clearlog`), so a page
+   change and Logout — and, since the fix round's item 9 (chat 325), a pick of another squadron and the view switch — ask
+   "Discard what you typed?" first at two. Its closer, handed over while the form is drawn, puts the form back as it opens —
+   disarmed, nothing cleared; every door's closing runs it, and neither answer ever clears anything. No row (its own test):
+   nothing reported. (Each row named in a call of its own, so the guard's roll-call reads that this frame hands it over) */
+function useClearCounted(guard: ClearProps['guard'], mode: ClearMode, a: string, b: string, reset: () => void): void {
+  const boxes = (mode !== 'before' ? 1 : 0) + (a || b ? 1 : 0)
+  useGuardOpen('clearold', guard === 'clearold', reset, guard === 'clearold' && boxes > 0, { boxes })
+  useGuardOpen('clearlog', guard === 'clearlog', reset, guard === 'clearlog' && boxes > 0, { boxes })
+}
 function ClearForm(props: ClearProps) {
   const [mode, setMode] = useState<ClearMode>('before')
   const [a, setA] = useState('')
   const [b, setB] = useState('')
   const [armed, setArmed] = useState(-1)
+  useClearCounted(props.guard, mode, a, b, () => { setMode('before'); setA(''); setB(''); setArmed(-1) })
   const ready = !!a && (mode !== 'range' || !!b)
   const go = () => {
     if (!canEditSched() || !ready) return
@@ -119,7 +135,7 @@ function ClearForm(props: ClearProps) {
     <div className="mfield"><label htmlFor={id}>{lbl}</label>
       <DateBox id={id} label={lbl} value={v} onChange={x => { set(x); setB(''); setArmed(-1) }} /></div>
   )
-  return (<div className="adm-clear">
+  return (<div className="adm-clear" id={props.idp + 'Form'}>
     {/* each label names its box (React Doctor label-has-associated-control, 8 Nov 26): a press on "Period" puts the keys
         on its list; "Dates" heads a calendar, not a box, so it is the label's look on a plain line that names the
         calendar for a screen reader; nothing drawn changes */}
@@ -415,7 +431,7 @@ export function AdminPage() {
                   #admWipeMode/#admWipeDate/#admWipe — and, for a date range, the one
                   calendar #admWipeRun (two date boxes until [ONE-DATE-CALENDAR], 13 Oct 26). */}
               <h4 className="adm-sub">Old clutter</h4>
-              <ClearControl idp="admWipe" act="Clear old clutter…"
+              <ClearControl idp="admWipe" act="Clear old clutter…" guard="clearold"
                 zero="No old clutter in that period" unit={['item', 'items']}
                 note="Removes only old calendar pucks and day notes in the chosen period. It never deletes a leave, medical or duty entry (so no balance changes), never a saved week, and never the week you're viewing. Anything only partly inside the period is kept whole."
                 run={clearHistoryData} />
@@ -441,7 +457,7 @@ export function AdminPage() {
                   and the schedule itself is untouched. Permanent for real even
                   today — the edit log was never inside the undo snapshot. */}
               <h4 className="adm-sub">Edit history</h4>
-              <ClearControl idp="admLog" act="Clear edit history…"
+              <ClearControl idp="admLog" act="Clear edit history…" guard="clearlog"
                 zero="No edits on record in that period" unit={['entry', 'entries']}
                 note="Permanently removes entries from the edit history — the record of who changed what — made in the chosen period. The schedule itself is not touched."
                 run={clearEditHistory} />

@@ -43,7 +43,7 @@
 // 142, 150 and 149 ("1 input needs an OIL answer · Saber"); Hunter's bell his own account's line, "Duty / You were added
 // · Saber" and 149's holiday line. NOT the drawing's world, and so NOT COMPARED: the lines' days and ages, the holidays'
 // names ("Squadron Day" drawn), and the order and count of the lines, so the list's height; each line is matched by its
-// words, never by its place in the list nor by the marks it wears (skill note 1272).
+// words, never by its place in the list nor by the marks it wears (skill note 1298).
 //
 // Check a build:  node scripts/drawcheck/check.mjs scripts/drawcheck/specs/msq-s3-bell.mjs --dist dist --out <folder>
 // Seen able to fail: chat 326's runs, in [MSQ-S3-BELL]'s 8 Dec (chat 326) paragraph.
@@ -207,7 +207,7 @@ async function showOn(page, nums) {
   }
 }
 /* each line named by its words alone, never by the marks it wears — so a build that draws no number (or draws it
-   elsewhere) is still measured, its missing or misplaced numbers listed as differences (skill note 1272). `hunters`:
+   elsewhere) is still measured, its missing or misplaced numbers listed as differences (skill note 1298). `hunters`:
    Hunter's own bell, where "Given Plan of 149" is his own account's line; in Saber's it is the line about Hunter */
 const tagLines = (page, hunters = false) => page.evaluate(([L, hunters]) => {
   const lines = [...document.querySelectorAll(L + ' .bl-line')].filter(e => e.getBoundingClientRect().height > 0)

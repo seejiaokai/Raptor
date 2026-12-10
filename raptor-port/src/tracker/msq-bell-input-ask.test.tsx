@@ -31,7 +31,9 @@ import { INPEDIT, setInpEdit } from '../ui/pops'
 import { openNotice } from '../ui/topstate'
 import { PEOPLE } from '../engine/people'
 import { INPUTS } from '../engine/inputs'
-import type { Notice } from '../state/notices'
+import { NOTICES, type Notice } from '../state/notices'
+import { isUnread } from '../state/noticeseen'
+import { HOOKS } from '../engine/hooks'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 const C: any = core
@@ -149,4 +151,43 @@ describe('a bell line that opens an input, pressed in the member view over a hel
     expect(dead($('#inpEditRmk')) && !!document.querySelector('[data-heldro]'), 'not held').toBe(false)
     await act(async () => { setInpEdit(null); switchRoleView(); await settle() })
   })
+})
+
+/* G1-FIX7 ITEM 4 (the fresh Opus's read of fix round 6, F3 — low): THE LANDING'S OWN TRACKER QUESTION, THE INPUT GONE WHILE IT
+   STANDS. The question judges the press's `still` after his answer and stays (the chart kept, nothing entered — G1-fix5 item
+   9), but the press's `gone` never ran on this road: the line stayed unread and nothing was said, where every other wait
+   says it — the line read, "That input is gone" (his D3368). Reached by no press since D2627 A20 (the held draft is made by
+   the raw switch, above); built so the claim "a `gone` step after every wait" holds on this road too. */
+describe('G1-fix7 item 4 — the landing\'s Tracker question with the line\'s input gone: the line read, "That input is gone" (by the raw switch)', () => {
+  for (const [name, ans] of [['Discard them', '__alt__'], ['Stay', false]] as const) {
+    it(`${name}: the chart kept, where he was, no window — the line read, the words said once`, async () => {
+      await heldDraft('F3-' + name.slice(0, 4).toUpperCase())
+      const row = row142()
+      const n = lineFor(row)
+      const said: string[] = []
+      const was = HOOKS.toast
+      HOOKS.toast = (...a: any[]) => { said.push(String(a[0])); return (was as any)?.(...a) }
+      const at = INPUTS.indexOf(row)
+      /* (the line in his bell's own store, so that reading it can be recorded) */
+      NOTICES.push(n)
+      try {
+        await act(async () => { openNotice(n); await tick() })
+        expect(C.dlg?.msg, 'the premise: the question is asked').toContain('Save them before switching to 142?')
+        expect(isUnread(n), 'the premise: the line unread').toBe(true)
+        /* an incoming deletion of that input while the question stands */
+        await act(async () => { INPUTS.splice(at, 1); notify(); await settle() })
+        expect(C.dlg?.msg, 'the premise: the question still stands').toContain('Save them before switching to 142?')
+        await answer(ans)
+        await act(async () => { await settle() })
+        expect([CURPAGE, UNIT, S.storageUnit(), C.sylDirty, INPEDIT], 'the chart kept, where he was, no window').toEqual(['viewsched', 'u149', 'u149', true, null])
+        expect(isUnread(n), 'the line read (his D3368)').toBe(false)
+        expect(said.filter(x => x === 'That input is gone'), 'said once').toEqual(['That input is gone'])
+      } finally {
+        HOOKS.toast = was
+        if (NOTICES.includes(n)) NOTICES.splice(NOTICES.indexOf(n), 1)
+        if (!INPUTS.includes(row)) INPUTS.splice(at, 0, row)
+      }
+      await discardNow()
+    })
+  }
 })

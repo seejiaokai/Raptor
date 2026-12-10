@@ -17,6 +17,10 @@ lands on the short form, which names the section here. The rulings behind each l
   request that changes only notes goes live by itself once its run is green: the agent checks the file list, merges and
   says so in its report. A rules-diet step waits for his "merge live" all the same, even one that changes only notes
   (D60, D1407, D1737, D1980); an unattended run's notes wait for the morning unless he gave "auto merge live" (D1093).
+  On trial 8 to 15 Dec 26 (D3430): a chat's notes-only changes do not merge by themselves — they ride with its job's
+  next merge, on his "merge live"; a chat whose whole work is notes merges them once, at its close (the agent's
+  reading); a notes change he asks to go live at once still does. At the week's end, 15 Dec 26, the agent reports the
+  catch-ups to him and he rules to keep or drop the trial (D3430).
 - "Only notes" means every file is one of: the rulings files (`.claude/rules/decisions/`, `.claude/decisions-full/`,
   `DECISIONS*.md`), `HANDOFF.md`, `OUTSTANDING*.md`, evidence sheets and their pictures (`raptor-port/docs/handpass/`,
   the picture folders) and the other reference documents under `raptor-port/docs/` — never a working guide, and never
@@ -187,7 +191,7 @@ lands on the short form, which names the section here. The rulings behind each l
   always reports, the one check GitHub can require — `raptor-port/docs/gates-and-deploy.md`), but the Docs guard
   (`docs-guard.yml`, two to three billed minutes) still runs on every pull request and every push to `main`.
 - That is an exemption from the gates only: a change of notes only (the "only notes" list of §"Push" and "merge live") merges by itself once its run is
-  green (a rules-diet step on his word all the same), and any other docs change — a rule that governs the agent, a
+  green (a rules-diet step on his word all the same; till 15 Dec 26 only with its job's next merge, D3430), and any other docs change — a rule that governs the agent, a
   hook, a setting, a working guide, a workflow — still merges only on his "merge live" (D1407, D1737, D1980).
 - A pull request that mixes code and docs runs everything — and GitHub judges the whole pull request, so once it
   carries code even a notes-only push re-runs every gate (D151).

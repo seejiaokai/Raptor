@@ -191,14 +191,16 @@ describe('nothing in flight lands in the other squadron', () => {
   /* RE-POINTED AT STEP K4 (his D2403 — a pick of another squadron is refused while a window is open): until K4 the pick
      went through and took the question with it; now the question, a window of the Tracker, refuses the pick, and the
      expectation is the refusal — the question still 142's, over 142's Tracker, and nothing of its job in 149 */
-  it('a question open on 142 at the pick refuses it (D2403): 142 still in view, the question still up, and its job writes nothing into 149', async () => {
+  /* RE-POINTED AGAIN AT STEP KR-3 (his D2825 — a pick goes through, what is open closes): the question's box closes at
+     the pick, its job ended as cancelled, and nothing of it lands in 149 */
+  it('a question open on 142 at the pick: through, the box closed, its job ended, and its job writes nothing into 149 (D2825)', async () => {
     await pick('u149'); await pick('u142')
     const was149 = recordsOf('u149')
     const job = C.addCourse(); await until(() => C.dlg)
     await pick('u149')
-    expect({ unit: UNIT, trk: S.storageUnit() }, 'refused').toEqual({ unit: 'u142', trk: 'u142' })
-    expect(C.dlg, 'the question still up, 142\'s').toBeTruthy()
-    await act(async () => { C.dlgClose(null); await job })
+    expect({ unit: UNIT, trk: S.storageUnit() }, 'through').toEqual({ unit: 'u149', trk: 'u149' })
+    expect(C.dlg ?? null, 'the box closed').toBeNull()
+    await act(async () => { await job })
     expect(recordsOf('u149'), '149\'s records untouched').toEqual(was149)
   })
 
@@ -211,8 +213,8 @@ describe('nothing in flight lands in the other squadron', () => {
     expect(recordsOf('u149')).toEqual(was149)
   })
 
-  /* RE-POINTED AT STEP K4 (D2403), as the one above: the import's box up at the pick now refuses it */
-  it('an import\'s box up at the pick refuses it (D2403): 142 still in view, the box still up; nothing of its file lands in 149', async () => {
+  /* RE-POINTED AT STEP K4 (D2403), as the one above, and AGAIN AT KR-3 (D2825): the import's box closes at the pick */
+  it('an import\'s box up at the pick: through, the box closed; nothing of its file lands in 149 (D2825)', async () => {
     await pick('u149'); await pick('u142')
     const was149 = recordsOf('u149')
     const file = await C.collectCharts([C.curSylId()])
@@ -221,12 +223,12 @@ describe('nothing in flight lands in the other squadron', () => {
     const job = C.importClick()
     await until(() => C.dlg)
     await pick('u149')
-    expect({ unit: UNIT, trk: S.storageUnit() }, 'refused').toEqual({ unit: 'u142', trk: 'u142' })
-    expect(C.dlg, 'the box still up').toBeTruthy()
-    await act(async () => { C.dlgClose(null); await job })
+    expect({ unit: UNIT, trk: S.storageUnit() }, 'through').toEqual({ unit: 'u149', trk: 'u149' })
+    expect(C.dlg ?? null, 'the box closed').toBeNull()
+    await act(async () => { await job })
     delete (window as any).__pickOpenForTests
     expect(recordsOf('u149')).toEqual(was149)
-    expect(C.dlg).toBeNull()
+    expect(C.dlg ?? null).toBeNull()
   })
 
   it('a mark pressed in the same moment as the pick is saved in 142 alone', async () => {
@@ -471,7 +473,8 @@ describe('nothing of the old squadron stays live over the new one', () => {
   /* ITS SHOW ALL HALF RE-POINTED AT STEP K4 (D2403): Show All is a window that refuses (his E9b reading — never put to him
      singly), so a pick with it up is refused; closed, the pick goes through. The editor and the marking pop-up halves are
      as before (a mode, and a window that closes by itself — D2597) */
-  it('the chart editor and the marking pop-up close at the pick; Show All up refuses it (D2403), and once closed the pick goes through with every window shut', async () => {
+  /* (AND ITS SHOW ALL HALF AGAIN AT KR-3, D2825: Show All closes at the pick, which goes through) */
+  it('the chart editor, the marking pop-up and Show All close at the pick, which goes through with every window shut (D2825)', async () => {
     C.toggleArrange()
     await pick('u149')
     expect(C.arrangeMode, 'Edit chart layout').toBe(false)
@@ -483,10 +486,7 @@ describe('nothing of the old squadron stays live over the new one', () => {
     await pick('u142')
     C.openShowAll()
     await pick('u149')
-    expect({ unit: UNIT, open: C.showAllOpen }, 'refused, Show All still up').toEqual({ unit: 'u142', open: true })
-    await act(async () => { C.closeShowAll(); notify() })
-    await pick('u149')
-    expect(UNIT).toBe('u149')
+    expect({ unit: UNIT, open: C.showAllOpen }, 'through, Show All closed').toEqual({ unit: 'u149', open: false })
     expect(C.showAllOpen).toBe(false)
     expect(C.editId).toBeNull()
     expect(C.sylModalOpen).toBe(false)

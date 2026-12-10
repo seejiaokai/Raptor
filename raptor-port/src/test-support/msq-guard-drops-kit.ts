@@ -40,9 +40,12 @@ export function storedAnywhere(needle: string): string[] {
 /** the toasts said since `from` (HOOKS.toast is mocked by the world) */
 export const toastsSince = (from: number): string[] => (HOOKS.toast as any).mock.calls.slice(from).map((c: any[]) => String(c[0]))
 export const toastCount = (): number => (HOOKS.toast as any).mock.calls.length
-/** D2825's "no note": nothing on the note's box, and no "Blocked:" toast said since `from` */
-export function noNote(from: number) {
-  expect(note(), 'no note').toBe('')
+/** D2825's "no note": nothing on the note's box, and no "Blocked:" toast said since `from`. `undoStep`: the press was an
+ *  Undo that went through, so its own "Undid: …" bubble may stand — D1582's words for every Undo, not a note about the
+ *  closed work (KR-4; ruled D3368) */
+export function noNote(from: number, undoStep = false) {
+  if (undoStep) expect(note(), 'no note of the door\'s own — only the Undo\'s "Undid: …"').toMatch(/^(Undid: .*)?$/)
+  else expect(note(), 'no note').toBe('')
   expect(toastsSince(from).filter(t => t.startsWith('Blocked:')), 'no "Blocked:" toast').toEqual([])
 }
 

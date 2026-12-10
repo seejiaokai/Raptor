@@ -80,6 +80,7 @@ function Body() {
   const mode = useSyncExternalStore(subscribeLwNav, apprMode, apprMode)
   const page = useSyncExternalStore(subscribeLwNav, lwPage, lwPage)
   useSyncExternalStore(subscribeLwNav, lwNavVersion, lwNavVersion)
+  const admin = useSyncExternalStore(subscribe, () => getState().role === 'admin')
   /* TWO MORE WINDOWS OVER THE GRID, handed to its double-tap guard (gridguard.ts — the two blind reads of 15 Nov 26):
      the slim "Back to Approvals" bar at the screen's foot (its ✕; "Back ▴" arms it too, harmlessly — the grid is then
      hidden behind Approvals) and the scheduler's Calendar window from ⚙ (its ✕, over the pinned dates once the page is
@@ -120,8 +121,12 @@ function Body() {
         {/* the grid's own bar now stands on the grid card (Matrix renders StageBar — D1254) */}
         <GridM />
       </div>
-      {mode !== 'off' && <ApprovalsPage shown={mode === 'page'} />}
-      {mode === 'bar' && <SlimBar />}
+      {/* an admin's only (the belt of G1-fix3 item 2 — the third reads' security S2): Chrome's own effect switches the mode
+          off for anyone else, one render late; no road may paint the page for a member before it */}
+      {mode !== 'off' && admin && <ApprovalsPage shown={mode === 'page'} />}
+      {/* (the slim "Back to Approvals" bar the same, an admin's only — G1-fix4 item 4, the fourth reads' security B: it was
+          drawn for one more render for an admin made a member, its "N pending" still showing) */}
+      {mode === 'bar' && admin && <SlimBar />}
       {page === 'balances' && <BalancesPage />}
     </>
   )

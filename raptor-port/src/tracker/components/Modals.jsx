@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as core from '../app/core.js';
 import { isComposing } from './keys.js';
 import { DateBox } from './DateBox.jsx';
+import { useTrkFormCount } from './formcount.js';
 /* Restore wears the app's drawn Reset arrow in place of its typed one, as Reset layout does (owner D1792 (c), 8 Nov 26 — "put back") */
 import { ResetGlyph, SrchGlyph } from './Glyphs.jsx';
 import { edgeAutoScroll } from '../../ui/edgescroll';
@@ -230,6 +231,9 @@ function EditModalInner({ id }) {
   const [pre, setPre] = useState(d.pre || '');
   const [links, setLinks] = useState(() => (ev.prereqs || []).join(', '));
   const [err, setErr] = useState('');
+  /* (the event editor of Edit chart layout: six boxes — G1-1, Q-A) */
+  const [opened] = useState(() => [text, type, num, crew, pre, links]);
+  useTrkFormCount('editId', [text, type, num, crew, pre, links], opened);
   const save = async () => {
     const e = await core.saveEdit({ text, type, num, crew, pre, links });
     if (e) setErr(e);
@@ -265,8 +269,10 @@ export function EditModal() {
   return (
     <>
       {(id != null || core.sylModalOpen) && (
-        /* role="presentation": the shade, not a control — a tap on it closes the editor, as Escape does */
-        <div className="overlay" id="overlay" style={{ display: 'block' }} role="presentation" onClick={() => { core.closeModal(); core.closeEdit(); }}></div>
+        /* role="presentation": the shade, not a control — a tap on it closes the editor, as Escape does; with two of the
+           poke-ball editor's boxes changed it asks "Discard what you typed?" first, Discard running both closes as today
+           (his D3413 140 A, D3364 121 A — G1-6b, core.js closeAsking; the syllabus editor alone asks nothing) */
+        <div className="overlay" id="overlay" style={{ display: 'block' }} role="presentation" onClick={() => core.closeAsking('editId', null, () => { core.closeModal(); core.closeEdit(); })}></div>
       )}
       {id != null && core.byid[id] && <EditModalInner key={id} id={id} />}
     </>
@@ -281,6 +287,9 @@ function InfoModalInner({ id }) {
   const [hrs, setHrs] = useState(init.hrs || '');
   const [crew, setCrew] = useState(init.crew || '');
   const [pre, setPre] = useState(init.pre || '');
+  /* ("Edit details": five boxes — G1-1, Q-A; "Reset to doc" fills them by his press, so what it changes counts) */
+  const [opened] = useState(() => [name, fmtV, hrs, crew, pre]);
+  useTrkFormCount('infoId', [name, fmtV, hrs, crew, pre], opened);
   /* "Reset to doc" puts the source document's wording back in the BOXES; Save
      keeps it, Cancel drops it. It used to save on the press, so the Cancel
      beside it cancelled nothing, and on a ball the user made — which has no
@@ -294,8 +303,9 @@ function InfoModalInner({ id }) {
   return (
     <>
       {/* above #showAllPanel (81) so it can never open behind the Show All list */}
-      {/* role="presentation": the shade, not a control — a tap on it closes the window, as Escape does */}
-      <div className="overlay" id="infoOverlay" style={{ zIndex: 90, display: 'block' }} role="presentation" onClick={core.closeInfo}></div>
+      {/* role="presentation": the shade, not a control — a tap on it closes the window, as Escape does; with two boxes
+          changed it asks "Discard what you typed?" first (his D3413 140 A, D3364 121 A — G1-6b, core.js closeAsking) */}
+      <div className="overlay" id="infoOverlay" style={{ zIndex: 90, display: 'block' }} role="presentation" onClick={() => core.closeAsking('infoId', null, core.closeInfo)}></div>
       <div className="modal" id="infoModal" style={{ zIndex: 91, width: 'min(440px,94vw)', display: 'block' }}>
         <h2 id="infoTitle">{id} — details</h2>
         <div className="field"><label htmlFor="ifName">Name</label><input id="ifName" style={{ flex: 1 }} value={name} onChange={e => setName(e.target.value)} /></div>
@@ -579,11 +589,19 @@ export function OrdModal() {
 function CopyModalInner() {
   const ids = core.orderedSylIds();          /* copyPick keys by syllabus id (§9) */
   const picked = ids.filter(id => core.copyPick[id]).length;
+  /* A FORM OF THREE BOXES (the fix round's item 5, chat 325 — Astra's first-run claim; his D3349, D3364: every window with
+     boxes he fills; one control one box however many ticks it holds, Q-B): "Charts", "Students & courses" and the syllabi
+     ticked, each against how the window opened, reported like the Tracker's other three forms (formcount.js), so a door —
+     a pick, the view switch, the bell, Logout — asks "Discard what you typed?" first at two; one closes quietly */
+  const ticks = ids.filter(id => core.copyPick[id]).join('|');
+  const now = [core.copyOpts.charts, core.copyOpts.students, ticks];
+  const [opened] = useState(now);
+  useTrkFormCount('copyOpen', now, opened);
   return (
     <>
       {/* role="presentation": the shade, not a control — a tap on it closes the window, as Escape does */}
       <div className="overlay" id="copyOverlay" style={{ zIndex: 90, display: 'block' }} role="presentation" onClick={core.closeCopy}></div>
-      <div className="modal" id="copyModal" style={{ zIndex: 91, width: 'min(460px, 92vw)', display: 'block' }}>
+      <div className="modal" id="copyModal" aria-label="Export" style={{ zIndex: 91, width: 'min(460px, 92vw)', display: 'block' }}>
         <div style={{ fontWeight: 600, marginBottom: 10 }}>Export</div>
         <div className="mini" style={{ marginBottom: 10 }}>
           A copy of the Tracker's data as a file. Tick both for a full backup you can bring back with Import; charts only to hand a syllabus over. Nothing here is changed.

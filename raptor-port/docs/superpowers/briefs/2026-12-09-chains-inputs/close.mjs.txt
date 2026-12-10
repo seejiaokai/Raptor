@@ -1,0 +1,30 @@
+// Close of batch 3: D3454 spent (its row marked; the How we work line cites D3448 alone again), the backlog's
+// priority line and item, and this chat's HANDOFF block in place of chat 328's (both its pull requests live).
+import fs from 'fs';
+const root = process.argv[2];
+const once = (s, a, b, w) => { const n = s.split(a).length - 1; if (n !== 1) { console.log(`MATCH ${n}x ${w}`); process.exit(1); } return s.replace(a, () => b); };
+const ed = (p, a, b, w) => { const fp = root + '/' + p; fs.writeFileSync(fp, once(fs.readFileSync(fp, 'utf8'), a, b, w)); };
+ed('.claude/decisions-full/how-we-work.md', '| D3454 | 9 Dec 26 | ', '| D3454 | 9 Dec 26 | **SPENT 9 Dec 26 — the Inputs page\'s old chains restated, chat 330, branch `claude/chains-inputs-330`.** ', 'D3454 mark');
+ed('.claude/rules/decisions/how-we-work.md', 'is still restated [D3448, D3454].', 'is still restated [D3448].', 'hww cite');
+ed('OUTSTANDING.md', 'the design page (pull request 932) LIVE 9 Dec 26, chat 328; each further page waits for his go; results: `raptor-port/docs/superpowers/briefs/2026-12-09-chains-trial-tracker/results.md` and `…/2026-12-09-chains-design/results.md`.',
+  'the design page (pull request 932) LIVE 9 Dec 26, chat 328; on his go D3454 the Inputs page DONE 9 Dec 26, chat 330 (pull request 933, waiting for his "merge live"); each further page waits for his go; results: `raptor-port/docs/superpowers/briefs/2026-12-09-chains-trial-tracker/results.md`, `…/2026-12-09-chains-design/results.md` and `…/2026-12-09-chains-inputs/results.md`.', 'priority line');
+ed('OUTSTANDING.md', 'its figures, what it taught and every report: `raptor-port/docs/superpowers/briefs/2026-12-09-chains-trial-tracker/results.md`.',
+  'its figures, what it taught and every report: `raptor-port/docs/superpowers/briefs/2026-12-09-chains-trial-tracker/results.md`. **The Inputs page — DONE 9 Dec 26, chat 330, on `claude/chains-inputs-330`** (pull request 933, on his go D3454): of its 50 chains, 41 old rulings restated and archived, 2 kept with reasons, 7 waiting for the pages their later rulings sit on; two blind rounds, 7 points found and fixed; about 3% of a week; results: `raptor-port/docs/superpowers/briefs/2026-12-09-chains-inputs/results.md`.', 'item');
+const hp = root + '/HANDOFF.md';
+let h = fs.readFileSync(hp, 'utf8');
+const a = h.indexOf('<!-- now:claude/chains-design-328 -->');
+const b = h.indexOf('<!-- now:claude/talon-prep-319 -->');
+if (a < 0 || b < a) { console.log('328 block not found'); process.exit(1); }
+const block = `<!-- now:claude/chains-inputs-330 -->
+### CHAT 330 — [RULES-CHAINS-RESTATE] on the Inputs page, on his go D3454, DONE; pull request 933 waits for his "merge live" — written 9 Dec 26, about 03:45 — verify before use
+- **On this branch, \`claude/chains-inputs-330\` (from \`main\` after pull requests 931 and 932):** of the Inputs page's 50 old chains, 41 old rulings restated into their carriers and archived (20 rows rewritten, 48 plain-text spans of the leaving rows copied unchanged into the carriers), 2 kept with reasons (D792, D897), 7 waiting for the pages their later rulings sit on (D633, D655, D712, D795, D919, D1304, D1372). 41 Inputs-page lines (37 citations only, 4 reworded); six lines on How we work, the scheduler, design and Leave War pages drop or swap the leaving numbers; marks on D568, D1188, D1304 point at the carriers. D3454 recorded, spent and archived at the close. Chat 328's two pull requests are live, so its block is removed; its residue is the backlog item.
+- **How it was checked:** every rule word by fresh Fable helpers (D3450); Astra and a fresh Opus blind, two rounds — round 1 found 7 points, all fixed; round 2 of the fixes, both clean. docsize OK, rulecheck OK. Results, figures, lessons, every brief and report: \`raptor-port/docs/superpowers/briefs/2026-12-09-chains-inputs/results.md\`.
+- **Told before editing shared pages:** chats 325 and 327 (multi-squadron branches) and the M365 hosting chat (which also took the number 329). Whichever merges second brings \`main\` in and keeps both (records-merge, then \`backlog-archive.mjs --rulings --merge\`).
+- **Pick up here:** (1) his "merge live" for pull request 933 (a rules-diet step: never by itself), then the four merge steps (\`shipping.md\`); (2) his go for the next page, in a fresh chat — recommended People & accounts (34 chains) as the next small one, then How we work (101); the scheduler (237) and Leave War (203) are big; the riskiest pages (OIL, who may do what, the published record, saved data) last. Opening line, on his go: "Chat 331: read HANDOFF.md, chat 330's block, and the three results files of [RULES-CHAINS-RESTATE]. Restate the <page>'s old chains on his go, on a fresh branch level with main: git fetch origin, then git switch -c claude/chains-<page>-331 origin/main. Check you are Opus 5.5; every rule's words go to a fresh Fable helper (D3450)." Chat 330's copies \`D:/raptor-work/330/\` deleted once 933 is live.
+- **Rulings:** D3454 (recorded, spent, archived) → How we work · **Walk:** none — no app file · **Reads owed:** none · **Next chat number:** 331 · **Model:** Opus 5.5 (Fable 5.2 for every rule's words) · **Skill notes:** see the log
+<!-- /now -->
+
+`;
+h = h.slice(0, a) + block + h.slice(b);
+fs.writeFileSync(hp, h);
+console.log('close prepared');

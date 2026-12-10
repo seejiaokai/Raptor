@@ -35,6 +35,7 @@ import { elogWhen } from '../engine/editlog'
 import { units, unitById } from '../state/units'
 import { BUG_CATS, fileReport, reportRows, markReportsSeen, type BugReport } from '../state/reports'
 import { useVersion } from './useStore'
+import { useGuardCount, useGuardCloses } from './guard'
 
 /* one report row — the same line for the master admins' list and a filer's own
    list; `who` is dropped on his own (it is always himself), and `num` — its
@@ -68,6 +69,22 @@ export function HelpPage() {
   const all = mayReadAllReports()
   const catRef = useRef<HTMLSelectElement>(null)
   const txtRef = useRef<HTMLTextAreaElement>(null)
+  /* "REPORT A PROBLEM" IS A FORM (G1-3b — his D3442, 8 Dec 26, card 154's reading 6: Help's bug report, what it is about and
+     its words, counts, so a page change and Logout ask "Discard what you typed?" first): two boxes, each counted while it
+     differs from how the form stands since it opened or was last sent (D3364 Q-B) — the Category off its first choice, any
+     words typed — reported to the guard (ui/guard.ts `helpbug`), which is handed how the form is emptied, for Discard at
+     Logout. After Send report the words are gone and the Category stays as picked, so the form holds nothing (count 0) — the
+     Category kept as the form's new starting point, counted from there, is not in his words (READING D3442; built by
+     G1-3b — the fix round's item 7, Fable's F5) */
+  const [catAt, setCatAt] = useState<string>(BUG_CATS[0]!)
+  const [cat, setCat] = useState<string>(BUG_CATS[0]!)
+  const [words, setWords] = useState('')
+  useGuardCount('helpbug', { boxes: (cat !== catAt ? 1 : 0) + (words !== '' ? 1 : 0) })
+  useGuardCloses('helpbug', true, () => {
+    if (catRef.current) catRef.current.value = BUG_CATS[0]!
+    if (txtRef.current) txtRef.current.value = ''
+    setCatAt(BUG_CATS[0]!); setCat(BUG_CATS[0]!); setWords('')
+  })
   /* which rows were NEW TO THIS MASTER ADMIN when he opened the page — handed back once by
      the markReportsSeen that writes his own "seen" rows, so the NEW badges last this visit. Local
      chrome, like the Admin page's armed counts. */
@@ -87,6 +104,7 @@ export function HelpPage() {
     const r = fileReport(catRef.current!.value, txtRef.current!.value)
     if (!r) return HOOKS.toast('Describe the problem first — a sentence is plenty')
     txtRef.current!.value = ''
+    setWords(''); setCatAt(cat)
     HOOKS.toast('Report sent — thank you')
     notify()
   }
@@ -105,11 +123,11 @@ export function HelpPage() {
             (owner D3339, 5 Dec 26 — Fable's words; Look only: [MSQ-S3-BELL]) */}
         <p className="adm-note help-lead">Spotted something wrong, or something that could work better? Only the master admins see your report.</p>
         <div className="mfield"><label htmlFor="bugCat">Category</label>
-          <select id="bugCat" ref={catRef} aria-label="What the report is about">
+          <select id="bugCat" ref={catRef} aria-label="What the report is about" onChange={e => setCat(e.target.value)}>
             {BUG_CATS.map(c => <option key={c} value={c}>{c}</option>)}
           </select></div>
         <div className="mfield"><label htmlFor="bugText">What happened</label>
-          <textarea id="bugText" ref={txtRef} rows={4} maxLength={1000}
+          <textarea id="bugText" ref={txtRef} rows={4} maxLength={1000} onChange={e => setWords(e.target.value)}
             placeholder="What were you doing, and what went wrong?" /></div>
         <button className="abtn primary" id="bugSend" style={{ width: '100%' }} onClick={send}>Send report</button>
         {!all && rows.length > 0 && <div className="buglist" id="bugMine">

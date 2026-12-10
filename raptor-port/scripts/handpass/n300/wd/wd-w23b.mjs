@@ -1,0 +1,51 @@
+import { K, say, sleep, pressAt, vis, state, topbar, pressText } from './wd-lib.mjs'
+const s = await K.open('base'); const { page } = s
+const stored = t => page.evaluate(t => { let n = 0; for (let i = 0; i < localStorage.length; i++) { const v = localStorage.getItem(localStorage.key(i)) || ''; if (v.includes(t)) n += v.split(t).length - 1 } return n }, t)
+const vals = () => page.evaluate(() => [...document.querySelectorAll('#page-logic input:not([type=checkbox])')].filter(b => b.getBoundingClientRect().width > 1).map(b => b.value).slice(0, 6).join(' / '))
+const sqList = async () => { await pressAt(s, '#sqnMenuBtn', 600); const r = await page.evaluate(() => [...document.querySelectorAll('.sqm-row')].filter(e => e.getBoundingClientRect().width > 1).map(e => e.textContent.replace(/\s+/g, ' ').trim())); await s.page.keyboard.press('Escape'); await sleep(300); return r }
+const goLogic = async () => { await K.go(s, 'logic'); await page.waitForSelector('#lgEdit', { state: 'visible', timeout: 15000 }).catch(() => say('no lgEdit')); await sleep(500) }
+await K.signIn(s, 'ad')
+// baseline on 142
+await goLogic()
+await pressAt(s, '#lgEdit', 2500)
+say('142 logic baseline', await vals(), await K.curPage(s), JSON.stringify(await state(s)))
+await K.shot(s, 'w23b-0-baseline')
+await pressAt(s, '#lgDone', 700)
+// make 151
+await K.adminCat(s, 'Squadrons'); await sleep(700)
+await pressAt(s, '#sqNew', 800)
+await page.evaluate(() => { const inp = [...document.querySelectorAll('#page-admin input')].find(b => b.getBoundingClientRect().width > 1 && b.placeholder === '150'); inp.setAttribute('data-wdn', '1') })
+await pressAt(s, '[data-wdn="1"]', 200); await page.keyboard.type('151', { delay: 30 })
+await page.selectOption('#sqNewAdmin', { label: 'Kestrel · 149' })
+await pressText(s, '^Save$', 1500)
+say('list after create', JSON.stringify(await sqList()))
+await K.pick(s, 151); await sleep(1500)
+say('on 151', JSON.stringify(await state(s)))
+await goLogic()
+await pressAt(s, '#lgEdit', 2500)
+// first text box
+await page.evaluate(() => { const b = [...document.querySelectorAll('#page-logic input:not([type=checkbox])')].filter(b => b.getBoundingClientRect().width > 1 && b.id !== 'lgSearch')[0]; b.setAttribute('data-wdb', '1') })
+await pressAt(s, '[data-wdb="1"]', 200); await page.keyboard.press('Control+A'); await page.keyboard.type('9h13', { delay: 40 })
+say('typed', await page.evaluate(() => document.querySelector('[data-wdb="1"]').value), 'focus', await page.evaluate(() => document.activeElement?.tagName))
+await K.shot(s, 'w23b-1-151-typed')
+await pressAt(s, '#undoBtn', 1800)
+say('AFTER UNDO', JSON.stringify(await state(s)))
+await K.shot(s, 'w23b-2-after-undo')
+say('edit mode? lgDone visible', await page.evaluate(() => { const d = document.getElementById('lgDone'); return !!d && d.getBoundingClientRect().width > 1 }), 'curpage', await K.curPage(s))
+say('list after undo', JSON.stringify(await sqList()))
+say('stored 9h13', await stored('9h13'))
+say('topbar undo/redo', JSON.stringify((await topbar(s)).filter(t => /undo|redo/i.test(t))))
+say('toast', (await state(s)).toast)
+// 142 logic value after
+await goLogic()
+await pressAt(s, '#lgEdit', 2500)
+say('142 logic after', await vals())
+await pressAt(s, '#lgDone', 700)
+// Redo
+await pressAt(s, '#redoBtn', 1800)
+say('AFTER REDO', JSON.stringify(await state(s)))
+await K.shot(s, 'w23b-3-after-redo')
+say('list after redo', JSON.stringify(await sqList()))
+say('stored 9h13 after redo', await stored('9h13'))
+say('errs', JSON.stringify(s.errs))
+await K.done(s); await K.closeAll()

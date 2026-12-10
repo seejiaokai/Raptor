@@ -7,8 +7,8 @@
    no note; "Not saved" still stops a door (D2594). KR-1 builds every closer with no door calling one yet, so nothing a
    person sees changes in this step: each test here calls a row's own `close` from ui/guard.ts GUARD_ROWS — the very
    function a door's closing step will call (KR-2) — and reads that it alone shuts its row and writes nothing its own way
-   out does not write today. One describe a family of rows. Admin → Users' four rows are KR-1b's (another section's file
-   first): the roll-call's R10 names them.
+   out does not write today. One describe a family of rows. Admin → Users' four rows are KR-1b's (chat A291, 5 Dec 26 —
+   docs/superpowers/briefs/2026-12-05-msq-s1-kr1b-brief.md): their own describe, after Admin → Squadrons'.
 
    The world: three squadrons (test-support/msq-world.ts withThird). Hunter is 142's admin with Plan of 149; Saber the
    master admin. Wed 15 Jul 26. */
@@ -34,8 +34,13 @@ import { whatIsOpen } from './guard'
 import {
   $, C, OPEN, TRK_OPENERS, TRK_WB, app, asSaber, doing, goAdmin, goLeaveWar, goTracker, guardTeardown, named, openHolidayNoLeave,
   openOilRevise, openQualsNew, openTrkAsk, ownInput, press, rosterMan, row, settle, tid, typeIn,
+  openUserRow, openArchRow, openGiveAccess, openAddForm,
 } from '../test-support/msq-guard-testkit'
-import { WORDS, windowWithWords, wordsGone, storedAnywhere } from '../test-support/msq-guard-drops-kit'
+import { WORDS, windowWithWords, wordsGone, storedAnywhere, toastCount, toastsSince } from '../test-support/msq-guard-drops-kit'
+import { PEOPLE } from '../engine/people'
+import { ELOG } from '../engine/editlog'
+import { NOTICES } from '../state/notices'
+import { ACCOUNTS_LIST, ACCESS_REQS } from '../state/accounts'
 import { closeAlone, isOpen, isShut } from '../test-support/msq-guard-closers-kit'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -269,6 +274,105 @@ describe('Quals\' new qualification and Admin → Squadrons\' three rows — eac
     expect(await closeAlone('placeedit'), 'nothing written').toEqual([])
     expect($('[data-placing]'), 'the row closed').toBeNull()
     expect(storedAnywhere('Home base two'), 'stored nowhere').toEqual([])
+  })
+})
+
+/* ================= Admin → Users' four rows (KR-1b) ================= */
+/* STEP KR-1b (chat A291, 5 Dec 26; the brief docs/superpowers/briefs/2026-12-05-msq-s1-kr1b-brief.md, the plan §3's table,
+   row "userrow, archrow, giveaccess, addperson", and §10): each row's close is the page's own silent close, called with NO
+   argument — closeRow() for a man's row and an archived man's, Give access's closeGive(), the add form's shutAdd — handed over
+   by ui/UsersPanel.tsx while the row or form is OPEN, changed or not (205's answer, 27 Nov: an opened, unchanged row closes at
+   a door too). Each lets go, says nothing and writes nothing: the people, the accounts and the requests, the bell's lines,
+   the change history and every store as they were, no note, and the typing gone when it is opened again. What a row COUNTS
+   (what a door that still refuses refuses for) is unchanged until the doors are converted (KR-3, KR-4): an opened, unchanged
+   row still counts nothing, so no refusal is added — as Admin → Squadrons' rows in KR-1a. */
+/** what Admin → Users can write: the people, the accounts and the requests, the bell's lines, the change history */
+const usersNow = (): string => JSON.stringify({ people: PEOPLE, accounts: ACCOUNTS_LIST, reqs: ACCESS_REQS, bell: NOTICES, log: ELOG.rows.length })
+/** the row's close alone, and what it left: nothing written anywhere, no note said */
+async function closesSilently(id: string): Promise<void> {
+  const users = usersNow(), t0 = toastCount()
+  expect(await closeAlone(id), `${id}: nothing written to any store`).toEqual([])
+  expect(usersNow(), `${id}: the people, accounts, requests, bell lines and change history as they were`).toBe(users)
+  expect(toastsSince(t0), `${id}: no note`).toEqual([])
+}
+const boxValue = (sel: string): string => ($(sel) as HTMLInputElement | HTMLSelectElement | null)?.value ?? ''
+describe('Admin → Users\' four rows — each closed by the page\'s own silent close, called with no argument: nothing written, no note (D2825, KR-1b)', () => {
+  it('a man\'s row with his sign-in changed: closed, nothing written, no note; opened again, the typing gone', async () => {
+    await app('hunter')
+    await OPEN.userrow!.open()
+    isOpen('userrow')
+    await closesSilently('userrow')
+    isShut('userrow')
+    expect($('[data-editing]'), 'the row closed').toBeNull()
+    await openUserRow()
+    expect($('[data-editing]'), 'the premise: opened again').not.toBeNull()
+    expect(boxValue('#accEdName, #accGiveName'), 'the typing gone').not.toBe('someone.else@mail')
+    expect(named(), 'opened again, unchanged: counting nothing').toBeNull()
+  })
+  it('a man\'s row opened and left unchanged (it counts nothing): its close is held all the same, and closes it (205\'s answer)', async () => {
+    await app('hunter')
+    await openUserRow()
+    expect([named(), !!$('[data-editing]')], 'the premise: open, counting nothing').toEqual([null, true])
+    await closesSilently('userrow')
+    expect($('[data-editing]'), 'the row closed').toBeNull()
+  })
+  it('an archived man\'s row with his callsign changed: closed, nothing written, no note; opened again, the typing gone', async () => {
+    await app('hunter')
+    await OPEN.archrow!.open()
+    isOpen('archrow')
+    const pid = $('[data-restoring]')!.getAttribute('data-restoring')!
+    await closesSilently('archrow')
+    isShut('archrow')
+    expect($('[data-restoring]'), 'the row closed').toBeNull()
+    if (!$(`#accArchList [data-person="${pid}"] .acc-tap`)) await press($('#accArchToggle'), 'Archived')
+    await press($(`#accArchList [data-person="${pid}"] .acc-tap`), 'the archived man\'s row again')
+    expect($('[data-restoring]'), 'the premise: opened again').not.toBeNull()
+    expect(boxValue('#accArCs'), 'the typing gone').not.toBe('Zed')
+  })
+  it('an archived man\'s row opened and left unchanged: its close is held all the same, and closes it (205\'s answer)', async () => {
+    await app('hunter')
+    await openArchRow()
+    expect([named(), !!$('[data-restoring]')], 'the premise: open, counting nothing').toEqual([null, true])
+    await closesSilently('archrow')
+    expect($('[data-restoring]'), 'the row closed').toBeNull()
+  })
+  it('Give access with Admin picked: closed, no access given and the request still waiting, no note; opened again, Member', async () => {
+    await app('hunter')
+    await OPEN.giveaccess!.open()
+    isOpen('giveaccess')
+    await closesSilently('giveaccess')
+    isShut('giveaccess')
+    expect($('[data-approving]'), 'the form closed').toBeNull()
+    expect(ACCESS_REQS.some(r => r.cs === 'Newface'), 'the request still waiting').toBe(true)
+    await press($('[data-approve]'), 'Give access again')
+    expect($('[data-approving]'), 'the premise: opened again').not.toBeNull()
+    expect(boxValue('#apvRole'), 'the pick gone').toBe('main')
+  })
+  it('Give access opened and left unchanged: its close is held all the same, and closes it (205\'s answer)', async () => {
+    await app('hunter')
+    await openGiveAccess()
+    expect([named(), !!$('[data-approving]')], 'the premise: open, counting nothing').toEqual([null, true])
+    await closesSilently('giveaccess')
+    expect($('[data-approving]'), 'the form closed').toBeNull()
+  })
+  it('"Add a person" with a callsign typed: closed, no one added, no note; opened again, empty', async () => {
+    await app('hunter')
+    await OPEN.addperson!.open()
+    isOpen('addperson')
+    await closesSilently('addperson')
+    isShut('addperson')
+    expect($('#accAddBlock'), 'the form closed').toBeNull()
+    expect(storedAnywhere('Nova'), 'no one added: Nova stored nowhere').toEqual([])
+    await press($('#accAddOpen'), '+ Add a person again')
+    expect($('#accAddBlock'), 'the premise: opened again').not.toBeNull()
+    expect(boxValue('#accAddCs'), 'the typing gone').toBe('')
+  })
+  it('"Add a person" opened and left blank (it counts nothing): its close is held all the same, and closes it (205\'s answer)', async () => {
+    await app('hunter')
+    await openAddForm()
+    expect([named(), !!$('#accAddBlock')], 'the premise: open, counting nothing').toEqual([null, true])
+    await closesSilently('addperson')
+    expect($('#accAddBlock'), 'the form closed').toBeNull()
   })
 })
 

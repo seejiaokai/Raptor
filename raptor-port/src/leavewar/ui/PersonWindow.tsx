@@ -37,7 +37,7 @@ import { FigBox } from './BalancesPage'
 import { figWords, saveTypedFigure } from './balancefigs'
 import { LeaveLine } from './LeaveLine'
 import { datesWords, inYear, pastYears, personLeave, type PwLine, type YearPick } from './personleave'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
 import { usePhone } from './phone'
 import { useVersion } from './useStore'
 import './personwindow.css'
@@ -243,7 +243,7 @@ export function PersonWindow({ person, since, hasRow, onClose, onOil, onGo }: {
     <Sheet testid="person-window" label={`${name}'s leave`} onClose={onClose} modal={false}>
       <div className="bidsheet-hd">
         <span className="who" data-testid="pw-name">{name}</span>
-        <button className="x" data-testid="pw-close" onClick={onClose} aria-label="Close">✕</button>
+        <SheetX testid="pw-close" label="Close" />
       </div>
       <div className="m5-body">
         <div className="r7-hd zz-balhd">

@@ -15,7 +15,7 @@ import { CURPAGE } from '../state/view'
 import { BELLLIST } from './pops'
 import { NOTICES, type Notice } from '../state/notices'
 import { isUnread } from '../state/noticeseen'
-import { saveAccess, updateAccount } from '../state/accounts'
+import { saveAccess, updateAccount, ACCOUNTS_LIST } from '../state/accounts'
 import { lineOpens } from './topstate'
 import { hasUsersRow } from './userslist-model'
 import { todayIso } from '../state/units'
@@ -89,7 +89,9 @@ describe('U2 fix 7, re-pointed by U3 (R8, D2730 Q4) — a tap on a Plan line abo
     await press(tid(`bell-line-${n!.id}`), 'the line')
     await opensHisFold(n!, PID.hunter, third.u150, PID.kestrel)
   })
-  it('asked before 149 is entered (the host\'s addition): Hunter on 142\'s Admin → Users, a row open with typing, taps "Plan of 149 ended" about Mako — he stays on 142, his row and typing stay; the line stays unread under the Blocked note (U3)', async () => {
+  /* (re-pointed at step KR-4 — his D2825: was "he stays on 142, his row and typing stay; the line stays unread under the Blocked
+     note (U3)". The row with typing is open work: the line closes it, the typing dropped, and goes through to Mako's fold) */
+  it('a row open with typing (the host\'s addition, U3): Hunter on 142\'s Admin → Users taps "Plan of 149 ended" about Mako — the row closed, its typing saved nowhere, 149 entered, Mako\'s fold opened and ringed, the line read, no note (D2825)', async () => {
     signInAs('kestrel')
     expect(saveAccess(ACCT.mako, { grants: { u149: 'plan' } }), 'setup: given').toBeNull()
     expect(saveAccess(ACCT.mako, { grants: { u149: 'none' } }), 'setup: ended').toBeNull()
@@ -102,13 +104,15 @@ describe('U2 fix 7, re-pointed by U3 (R8, D2730 Q4) — a tap on a Plan line abo
     await press($(`[data-person="${man}"] .acc-tap`), 'his row')
     expect($('#accEdName'), 'the premise: the row is open').not.toBeNull()
     await typeIn('#accEdName', 'typed@mail')
+    const accounts = JSON.stringify(ACCOUNTS_LIST)
     await pressLine(n)
-    /* U3 (R8, D2730 Q4): Mako has a row on 149's Admin → Users now, in 150's fold, so this line opens something — it is no
-       longer a line that opens nothing. What the case was added for still holds and is kept: asked before 149 is
-       entered, Hunter stays on 142 with his row and his typing. The one change: the tap is refused rather than spent on
-       nothing, so the line stays unread, as a refused tap leaves it (D2627 A11, msq-s2-u2-tap's open-window case). */
-    expect({ unit: UNIT, page: CURPAGE, open: !!$('#accEdName'), typed: ($('#accEdName') as HTMLInputElement | null)?.value, unread: isUnread(n, PID.hunter), blocked: /Blocked/.test(document.body.textContent ?? '') })
-      .toEqual({ unit: 'u142', page: 'admin', open: true, typed: 'typed@mail', unread: true, blocked: true })
+    /* U3 (R8, D2730 Q4): Mako has a row on 149's Admin → Users now, in 150's fold, so this line opens something. Since step
+       KR-4 (his D2825) the open row no longer refuses it: closed by its own way out, its typing dropped, and the line goes
+       on to Mako's fold — the line read, nothing said */
+    expect({ open: !!$('#accEdName') && ($('#accEdName') as HTMLInputElement).value === 'typed@mail', blocked: /Blocked/.test(document.body.textContent ?? '') }, 'the typed row gone, no note')
+      .toEqual({ open: false, blocked: false })
+    expect(JSON.stringify(ACCOUNTS_LIST), 'the typing saved nowhere').toBe(accounts)
+    await opensHisFold(n, PID.mako, third.u150, PID.hunter)
   })
   it('held: "Given Plan of 149" still opens 149\'s Admin → Users at his row, ringed — he holds Plan, so he has a row', async () => {
     signInAs('kestrel')

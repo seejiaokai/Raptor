@@ -193,28 +193,10 @@ const landedOffTheAdminPage = () => {
   expect($('.acc-edit'), 'premise: his open row is gone').toBeNull()
 }
 const nothingSaved = (acct: string) => expect(accountById(acct)!.name, 'nothing typed was saved').not.toBe('typed@mail')
-/* SINCE THE CORE'S K4 (the pick's door — his D2403, D2595, D2627 A6; the plan's V4c): a pick while the open row holds his
-   typing is REFUSED — the grey "Blocked:" note names the way out, the squadron and the page stay, the row stays open with
-   what he typed, nothing is written and no "row changed" note is said. These helpers hold that, then put the row back as
-   it opened (his typing taken back by hand, so the row holds no change) — the ruled way to the state the §12 tests below
-   were written for: an open row, and his own pick. */
-const blockedNote = () => (document.getElementById('toastEl')?.textContent ?? '').trim()
-async function pickRefusedOverTyping(to: string, num: string, acct: string) {
-  const unit0 = UNIT, own0 = pageUnit('own'), page0 = CURPAGE
-  await pick(to)
-  await settle()
-  expect(UNIT, 'K4: the pick is refused — the squadron in view stays').toBe(unit0)
-  expect(pageUnit('own'), 'K4: his own pages stay').toBe(own0)
-  expect(CURPAGE, 'K4: the page stays').toBe(page0)
-  expect(blockedNote(), 'K4: the grey note, his D2627 A6 words').toBe(`Blocked: save or cancel the open row, then pick ${num}.`)
-  expect(($('#accEdName') as HTMLInputElement | null)?.value, 'K4: the row still open with his typing').toBe('typed@mail')
-  nothingSaved(acct)
-  expect(anyRowNote(), 'K4: no "row changed" note').toBe(0)
-}
-async function putTypingBack(acct: string) {
-  await act(async () => { fireEvent.change($('#accEdName')!, { target: { value: accountById(acct)!.name } }) })
-  expect($('#accEdName'), 'premise: the row is still open, holding no change').not.toBeNull()
-}
+/* FROM K4 TO KR-3 a pick or the switch while the open row held his typing was refused (his D2403, D2595, D2627 A6), and
+   the §12 tests below put his typing back by hand before their pick. Since KR-3 (his D2825) the pick and the switch go
+   through: the row closes, his typing is dropped, nothing is written and nothing is said — the tests below press with
+   the typing still in the row. */
 
 /* ---- §12 THE NOTE WHEN THE APP ITSELF TAKES THE ADMIN PAGE AWAY (the brief's item 1 — the Opus read 1, the Fable read 1) ----
    Hunter has a row open on 149's Admin → Users with a rename typed. Another admin LOWERS his Plan of 149 to View: the same
@@ -301,15 +283,11 @@ describe('§12 — the whole app: the Admin page taken away under an open row sa
   /* (re-pointed since the core's K5, by name — was "silent: the switch to the member view (his name badge) with the row
      open on a squadron he works by his Plan: his own pages go home and the Admin page goes — no note"; with his rename
      typed the switch is now refused (D2403, D2996), so the open row is first put back as it opened) */
-  it('the switch to the member view (his name badge) from 149\'s Admin → Users: refused while the row holds his typing (K5); with the row open and his typing put back, his own pages go home and the Admin page goes — no note', async () => {
+  /* (re-pointed again at KR-3, his D2825: the switch goes through with his typing in the row, the row closed and his
+     typing dropped — no note) */
+  it('the switch to the member view (his name badge) from 149\'s Admin → Users with the row holding his typing: through (D2825) — the row closed, his typing dropped, his own pages go home and the Admin page goes — no note', async () => {
     await hunterOn149()
-    await pressApp('#roleBadge', 'his name badge')
-    expect(isAdmin(), 'K5: the switch is refused — still the admin view').toBe(true)
-    expect(blockedNote(), 'K5: the grey note').toBe('Blocked: save or cancel the open row, then switch to the member view.')
-    expect(($('#accEdName') as HTMLInputElement | null)?.value, 'K5: the row still open with his typing').toBe('typed@mail')
-    nothingSaved(ACCT.osprey)
-    expect(anyRowNote(), 'K5: no "row changed" note').toBe(0)
-    await putTypingBack(ACCT.osprey)
+    expect(($('#accEdName') as HTMLInputElement | null)?.value, 'premise: the row open with his typing').toBe('typed@mail')
     await pressApp('#roleBadge', 'his name badge')
     expect(isAdmin(), 'the member view is on').toBe(false)
     expect(pageUnit('own'), 'premise: in the member view his own pages are his home\'s').toBe('u142')
@@ -321,10 +299,8 @@ describe('§12 — the whole app: the Admin page taken away under an open row sa
   /* (re-pointed since the core's K4, by name — was "silent: his own pick of a squadron he only views (150), from 149's
      Admin → Users with the row open: the Admin page goes with the pick — no note"; with his rename typed the pick is now
      refused, so the open row is first put back as it opened) */
-  it('his own pick of a squadron he only views (150), from 149\'s Admin → Users: refused while the row holds his typing (K4); with the row open and his typing put back, the Admin page goes with the pick — no note', async () => {
+  it('his own pick of a squadron he only views (150), from 149\'s Admin → Users with the row holding his typing: through (D2825, KR-3; was refused at K4) — the row closed, his typing dropped, the Admin page goes with the pick — no note', async () => {
     await hunterOn149()
-    await pickRefusedOverTyping(third.u150, '150', ACCT.osprey)
-    await putTypingBack(ACCT.osprey)
     await pick(third.u150)
     await settle()
     expect(UNIT, 'premise: 150 in view').toBe(third.u150)
@@ -342,10 +318,8 @@ describe('§12 — the whole app: the Admin page taken away under an open row sa
      own Admin → Users with Ranger's row open — the Admin page goes with the row; back on 142's Admin → Users the row is
      closed and nothing is said"; the brief's "for now, a pick closes an open row and drops what was typed in it" ended
      with K4: a row with his typing refuses the pick) */
-  it('Hunter\'s View-only pick of 150 from 142\'s own Admin → Users with Ranger\'s row open: refused while it holds his typing (K4); with his typing put back the Admin page goes with the row; back on 142\'s Admin → Users the row is closed and nothing is said', async () => {
+  it('Hunter\'s View-only pick of 150 from 142\'s own Admin → Users with Ranger\'s row holding his typing: through (D2825, KR-3; was refused at K4) — the Admin page goes with the row, his typing dropped; back on 142\'s Admin → Users the row is closed and nothing is said', async () => {
     await appOnUsers('hunter', PID.ranger)
-    await pickRefusedOverTyping(third.u150, '150', ACCT.ranger)
-    await putTypingBack(ACCT.ranger)
     await pick(third.u150)
     await settle()
     expect(pageUnit('own'), 'his own pages stay 142\'s').toBe('u142')
@@ -362,10 +336,8 @@ describe('§12 — the whole app: the Admin page taken away under an open row sa
   /* (re-pointed since the core's K4, by name — was "silent: his own pick where the Admin page stays (Saber picks 149 with
      Ranger's row open — the Fable read's soundness test): the row closes, no note; Ranger found again on 149's page is
      the short row") */
-  it('his own pick where the Admin page stays (Saber picks 149 with Ranger\'s row open — the Fable read\'s soundness test): refused while the row holds his typing (K4); with his typing put back the row closes at the pick, no note; Ranger found again on 149\'s page is the short row', async () => {
+  it('his own pick where the Admin page stays (Saber picks 149 with Ranger\'s row holding his typing — the Fable read\'s soundness test): through (D2825, KR-3; was refused at K4) — the row closes at the pick, his typing dropped, no note; Ranger found again on 149\'s page is the short row', async () => {
     await appOnUsers('saber', PID.ranger)
-    await pickRefusedOverTyping('u149', '149', ACCT.ranger)
-    await putTypingBack(ACCT.ranger)
     await pick('u149')
     await settle()
     expect(CURPAGE).toBe('admin')

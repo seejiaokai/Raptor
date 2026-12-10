@@ -959,7 +959,10 @@ export function wireMove(
     e.stopPropagation(); e.preventDefault()   // never open the cell's own sheet
     opts.onPick(date)
   }
-  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); opts.onCancel() } }
+  /* (Escape with "Discard what you typed?" standing — a door's card, the top bar's Undo or a pick — is the card's: its Keep
+     editing, the move kept. Heard here first, on the document before the card's own listener, it ended the move and the
+     key went on to the card too — G1-6a, the reader finding "Escape over a door's card") */
+  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('.askcard')) { e.stopPropagation(); opts.onCancel() } }
   // Right-click cancels the move on a desktop (owner, 27 Aug 26 — "if I want to
   // cancel, I can just right click to deselect what I selected"): swallow the
   // browser context menu and drop the block, the mouse equivalent of Escape.

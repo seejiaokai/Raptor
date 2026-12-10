@@ -16,8 +16,9 @@
    ENTERING IS NAVIGATION, NOT A COMMAND: nothing saved, the Undo list untouched (D148), by the one entry sign-in and
    midnight take (state/store.ts enterSquadron), an open Leave War window holding the war's step (state/typing-hold.ts).
    Phase 3's squadron menu routes its pick through the same entry; the pick's own question for unsaved Tracker edits
-   (§16 D2′) is asked here too (state/pick.ts askBeforeEntering — night job 2, 23 Nov 26), and an entry made here counts
-   as his pick for the band of a window left open (state/typing-hold.ts enteredByPick).
+   (§16 D2′) is asked here too (night job 2, 23 Nov 26; since step KR-4 through the pick's own step, state/pick.ts
+   trackerAtDoor), and an entry made here counts as his pick for the band of a window left open
+   (state/typing-hold.ts enteredByPick).
    - THE SQUADRON NUMBERS on a line (lineSqn, lineHome, at the foot — night job 4, 23 Nov 26; since step BL1, his D2624,
      every line's own squadron and a named man's home, while more than one squadron is switched on): read by the bell's
      list. */
@@ -25,12 +26,13 @@ import { unseenRequests, currentAdminAccountId, waitingCount, type AccessRequest
 import { bellShows, bellShown } from './bellsqn'
 import { me, pageUnit, ownPageMayBe } from './perms'
 import { enterSquadron, ownPageRefused } from './store'
-import { askBeforeEntering } from './pick'
-import { refuse, closeShown, type GuardOpts } from './guard'
+import { trackerAtDoor } from './pick'
+import { refuse, closeOpen, passOf, askDiscardAt, type GuardOpts, type DiscardWhich } from './guard'
 import { saveGoing, waitForSave } from './doorwait'
 import { holdNow } from './typing-hold'
 import { unitById, homeOn, todayIso } from './units'
 import { lineUnit, isAcctNotice, type Notice } from './notices'
+import { CURPAGE } from './view'
 
 /** the unseen requests that light HIS bell — those of the squadrons switched on in it */
 export function bellRequests(): AccessRequest[] {
@@ -49,43 +51,115 @@ export function newestBellRequest(): AccessRequest | null {
 export type LineEntry = 'here' | 'entered' | 'no' | 'asked' | 'refused'
 /** bring the page to squadron `u` for a line or request about it: 'here' — his own pages already are `u`'s (or the line
  *  names none, stored before — D56); 'entered' — `u` entered; 'no' — his own pages may not be `u`'s; 'asked' — the
- *  Tracker's question for unsaved chart edits is up first (state/pick.ts askBeforeEntering, §16 D2′ — the menu's own
- *  question), or a save still going is waited for: the caller stops, and `again` runs the tap once more after Save or
- *  Discard, or once the save has landed (nothing after Stay); 'refused' — the guard refused it (below): the caller stops.
- *  THE BELL'S DOOR (step K6 — the guard rail's plan §4.1 rows 6, 8, 15, §4.2, §4.5; his D2403, D2996, D2627 A8, A9, A10,
- *  A11, A13): where it would enter, a window that counts open, a row or form holding a change or a failed save refuses
- *  it before the Tracker's question, the "Blocked:" note under the pressed line ("…then press this line again.") or the
- *  bell ("…then press the bell again."); a save still going is waited for, the doors' one wait (state/doorwait.ts).
- *  'here' and 'no' ask nothing here: what such a tap then opens is the page door's to judge (state/store.ts setPage).
- *  The windows that only show things close and the edit modes end in the run that enters, never earlier (§4.2 step 6) —
- *  after the question, since `again` re-runs the whole tap, so the guard is asked again then too (§4.2 step 5). */
-export function enterForLine(u: string | null | undefined, again?: () => void, door = 'line', opts: GuardOpts = {}): LineEntry {
+ *  Tracker's question for unsaved chart edits is up first (§16 D2′ — the menu's own question), or a save still going is
+ *  waited for — one the door's own closing started among them: the caller stops, and `again` runs the tap once more after
+ *  Save or Discard, or once the save has landed (nothing after Stay); 'refused' — the guard refused it, or what was open
+ *  could not all be closed: the caller stops.
+ *  THE BELL'S DOOR, A DOOR THAT GOES THROUGH (step KR-4 — his D2825; the KR plan §5; D2594, D2627 A9, A13, A20, D2838):
+ *  nothing open refuses it — what is open closes and anything half typed is dropped, with no note; "Not saved" still
+ *  refuses it, the Retry note under the pressed line ("…then press this line again.") or the bell ("…then press the bell
+ *  again."). Its doors: a bell line ('line'), the lit bell and the bell's OIL tap ('bell'), the OIL list's card ('card' —
+ *  `opts.skip` its own list, left open). In this order, the whole tap run again by `again` after anything that waited, so
+ *  every check is made again then (§5 step 5):
+ *  1. the squadron already his pages' → 'here'; one his pages may never be → 'no' (nothing asked: what such a tap then
+ *     opens is the page door's to judge — state/store.ts setPage);
+ *  2. "Not saved" → refused, nothing closed, nothing changed (state/guard.ts refuse — the one refusal left);
+ *  3. a save still going → the doors' one wait (state/doorwait.ts);
+ *  4. the Tracker (state/pick.ts trackerAtDoor — the pick's own step, shared, never copied): its question where the entry
+ *     moves it, a box another of its jobs asked ended first; where it does not, a question another press left standing is
+ *     answered Stay and waited for. Stay: nothing closed, nothing changed;
+ *  6. what is open closed (state/guard.ts closeOpen, `opts.skip` left out) — the focused box left first while this
+ *     squadron is still in view, so a box that saves as it is left saves here;
+ *  7. a save that closing started → the same wait, then the tap again (landed: through; "Not saved": refused with the
+ *     Retry note, what closed staying closed); a press meanwhile drops it, nothing said;
+ *  8. the entry, as built. Nothing the caller would set is set before this answers: a caller sets what it sets only on
+ *     'here', 'entered' or 'no'.
+ *  "DISCARD WHAT YOU TYPED?" FIRST (G1-2b — his D3349: a bell line is one of the ways a form is lost; drawn and shown to him
+ *  on card 154, 04a and 04b; the KR plan §16.2 step 3a): after 1–3, before the Tracker (4) — this question first, then the
+ *  Tracker's (Q-I). A form the tap would lose holding enough → the card at the control pressed; 'asked'. Keep editing:
+ *  nothing more, the line unread. Discard: `again` is handed his answer (the forms named, with any the press carried), and
+ *  every other `again` hands back what the press already carries — so a tap run again after the Tracker's question, or a
+ *  save it waited for, never asks twice (the G1-2b brief's Fable check F1). `loses` — the forms the tap loses: every form
+ *  the closing closes ('all'), or with them a form only the page change after the entry loses ('signout' — Help's "Report
+ *  a problem", his D3442 reading 6: the caller knows what its tap opens — tapLoses, below; F4).
+ *  `valid` — THE WHOLE PENDING TAP, READ WITHOUT WRITING (G1-fix5 item 9 — Astra's read of fix round 4, finding 3): what the
+ *  caller's tap, run again, would still open — the line still his and its input still there, the OIL question still his, the
+ *  request still waiting. Judged with his right in the Tracker's `still`, so a target gone while "Save them before
+ *  switching to …?" stands leaves the chart untouched (a Stay — before, "Discard them" dropped it, or "Save them" saved it,
+ *  for a tap that then found nothing); and the tap is then run again, so its own first checks handle what is gone (an
+ *  input's line: no squadron entered, his open work kept, the line read, "That input is gone" — his D3368). */
+export function enterForLine(u: string | null | undefined, again?: (carried?: readonly string[]) => void, door = 'line', opts: GuardOpts = {}, loses: DiscardWhich = 'all', valid?: () => boolean): LineEntry {
   if (!u || u === pageUnit('own')) return 'here'
   if (!ownPageMayBe(u)) return 'no'
   if (refuse(door, u, opts)) return 'refused'
-  if (saveGoing()) { void waitForSave().then(r => { if (r === 'go' && again) again() }); return 'asked' }
-  const ask = askBeforeEntering(u)
-  if (ask) { void ask.then(go => { if (go && again) again() }); return 'asked' }
-  closeShown()
+  if (saveGoing()) { waitThenAgain(again, opts.discard); return 'asked' }
+  const d = askDiscardAt(opts, loses)
+  if (d) { void d.go.then(go => { if (go && again) again([...(opts.discard ?? []), ...d.named]) }); return 'asked' }
+  /* (the Tracker's question judges this door's own first check again right after his answer, before Save or Discard acts —
+     his pages may still be the line's squadron: G1-fix4 item 2, the fourth reads' security S1. Before, his right gone while
+     it stood, "Discard them" dropped the chart edits and the tap run again stopped at 'no') */
+  const still = () => ownPageMayBe(u) && (!valid || valid())
+  const ask = trackerAtDoor(u, still)
+  /* (Save or Discard: the tap again, as before. A bell LINE answered as a Stay — his own, or because the target went
+     meanwhile — with the target gone and his right kept: the line again too, so its own first check says what is gone and
+     marks it read, nothing entered — his D3368. The bell's own taps and the OIL list's card simply stay: run again, a tap of
+     the bell with nothing left to open would open the bell's list instead. His right gone: nothing, as before) */
+  const sayGone = () => door === 'line' && !!valid && ownPageMayBe(u) && !valid()
+  if (ask) { void ask.then(go => { if (again && (go || sayGone())) again(opts.discard) }); return 'asked' }
+  if (!closeOpen(opts.skip ?? [], passOf(opts))) return 'refused'
+  if (saveGoing()) { waitThenAgain(again, opts.discard); return 'asked' }
   enterSquadron(u, holdNow() === 'war', true)
   return pageUnit('own') === u ? 'entered' : 'no'
 }
+/* the doors' one wait, then the tap run again from its first check — never a wait of this door's own; the answer the press
+   carries handed back with it */
+function waitThenAgain(again?: (carried?: readonly string[]) => void, carried?: readonly string[]): void {
+  void waitForSave().then(r => { if (r === 'go' && again) again(carried) })
+}
+/** what a bell tap loses beyond what the closing closes: a tap that opens a page other than the one shown loses that
+ *  page's forms too (Help's "Report a problem" — his D3442 reading 6; the G1-2b brief's Fable check F4) */
+export const tapLoses = (page: string | null | undefined): DiscardWhich => (page && page !== CURPAGE ? 'signout' : 'all')
 
 /** the bell's tap on an access request: false when none lights his bell. The toast names the squadron landed on. Refused
  *  (its squadron's entry, or Admin through the page door where the squadron in view does not offer it): the tap was
- *  taken — true — Admin → Users not opened, no toast, the request still unseen and the bell still lit (B9) */
-export function openBellRequest(open: () => void, toast: (s: string) => void): boolean {
+ *  taken — true — Admin → Users not opened, no toast, the request still unseen and the bell still lit (B9).
+ *  `open` — Admin → Users opened through the page door, handed the toast as what it runs once the page is there: since
+ *  step KR-4 the page door can stop after its first ask passed (a save its closing started, then "Not saved"), and a
+ *  stopped tap says no "waiting for access" (the brief's F2) */
+/*  `carried` — his "Discard" answer, when the tap is run again after it (G1-2b — the Fable check F1): handed to the entry and
+    to the page door's ask, whose kept press is the one the page door's landing then reads — and to `open` itself, as `o`
+    (G1-5 — the brief's §6.3: the run again re-calls the same `open`, which never sees a new `carried`, so the page change it
+    makes carries the answer from here, and a form already named is never asked about twice) */
+export function openBellRequest(open: (then: () => void, o: GuardOpts) => void, toast: (s: string) => void, carried?: readonly string[]): boolean {
   const rq = newestBellRequest()
   if (!rq) return false
-  const again = () => { openBellRequest(open, toast) }
-  const w = enterForLine(rq.unit, again, 'bell')
-  if (w === 'asked' || w === 'refused') return true
-  if (ownPageRefused('admin', 'bell', {}, again)) return true
-  const here = pageUnit('own')
-  const num = unitById(here)?.num ?? here
-  open()
-  toast(`${waitingCount()} waiting for access to ${num}`)
+  requestTap(open, toast, rq, me(), carried, true)
   return true
+}
+/* THE TAP IS BOUND TO THE REQUEST PRESSED — ITS ID AND SQUADRON (G1-fix8 item 2 — his D2233; Astra's read of fix round 7,
+   finding 3): every run again of the tap — after the entry's "Discard what you typed?" card, the Tracker's question, a save
+   it waited for — is this same request's, judged first thing. Before, the run again picked the newest waiting request
+   afresh: the 149 request he pressed answered while the card stood, Discard took the 142 request under the same answer —
+   Help's report gone for a request he never pressed. Gone on a run again: nothing, as below (no `gone`) */
+function requestTap(open: (then: () => void, o: GuardOpts) => void, toast: (s: string) => void, rq: AccessRequest, who: ReturnType<typeof me>, carried: readonly string[] | undefined, first: boolean): void {
+  const again = (c: readonly string[] | undefined = carried) => { requestTap(open, toast, rq, who, c, false) }
+  /* THE REQUEST STILL WAITING, AND HE STILL THE ONE WHO PRESSED — the tap's one "still stands", built once into its opts
+     (G1-fix7 — the reads of fix round 6: Opus F2, Astra 2): judged after the Tracker's answer before it saves or drops the
+     chart (G1-fix5 item 9, the entry's `valid`), and — riding in `o` to `open` — by the page door after its "Discard what
+     you typed?" card or a wait (state/store.ts goneSince). Before, a request another admin answered while that card stood
+     still took him off Help, the report gone, to say "0 waiting for access to 142". No `gone`: the bell pressed again
+     with nothing left would open its list — he stays where he was, nothing said */
+  const waiting = (): boolean => me() === who && bellRequests().some(x => x.id === rq.id && x.unit === rq.unit)
+  if (!first && !waiting()) return
+  const o: GuardOpts = { ...(carried ? { discard: [...carried] } : {}), still: waiting }
+  const w = enterForLine(rq.unit, again, 'bell', o, tapLoses('admin'), waiting)
+  if (w === 'asked' || w === 'refused') return
+  if (ownPageRefused('admin', 'bell', o, again)) return
+  open(() => {
+    const here = pageUnit('own')
+    const num = unitById(here)?.num ?? here
+    toast(`${waitingCount()} waiting for access to ${num}`)
+  }, o)
 }
 
 /** THE SQUADRON NUMBERS ON A BELL LINE (step BL1 of the guard rail's plan, §19.5 as the bell section's step-0 read states

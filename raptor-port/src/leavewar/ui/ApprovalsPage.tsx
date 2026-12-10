@@ -37,6 +37,7 @@ import { ringCell } from './cellring'
 import { RangePicker, type Range } from './RangePicker'
 import { DecideMark } from './SheetActions'
 import { decideLook } from './bidhelpers'
+import { askWarSwitch } from './sheetask'
 import { usePhone } from './phone'
 import { fitToScreen } from './screenfit'
 import { useVersion } from './useStore'
@@ -464,8 +465,11 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
             with nothing new they would say the pending ones came since he last looked */}
         {pendingRows.length} pending{newCount ? ` · ${newCount} new` : ''}{!phone && prev && newCount ? ` since you last looked, ${dow(isoOf(prev))} ${dm(isoOf(prev))} ${placedWords(prev).split(' ').pop()}` : ''}
       </span>
+      {/* (asks first where "Selected days" or the Required panel, still up under this page, would lose two boxes — the
+          period switched drops it: G1-fix3 item 4, sheetask.ts askWarSwitch, the card at this button; the period still one
+          of the squadron's after his Discard, before the panel closes — G1-fix5 item 5, as the Period picker) */}
       {elsewhere.map(e => (
-        <button key={e.warId} type="button" className="appr-elsewhere" data-testid="appr-elsewhere" onClick={() => selectWar(e.warId)}>
+        <button key={e.warId} type="button" className="appr-elsewhere" data-testid="appr-elsewhere" onClick={ev => askWarSwitch({ differs: e.warId !== getState().period.id, at: ev.currentTarget, still: () => getState().wars.some(w => w.period.id === e.warId) }, () => selectWar(e.warId))}>
           {/* on a phone "+2 in JAN – DEC 27 ›" — the period's own name, "pending" dropped — so it stands on the title's line
               (his D1444); the desktop keeps its words */}
           +{e.n}{phone ? '' : ' pending'} in {e.name} ›

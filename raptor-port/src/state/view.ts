@@ -17,6 +17,7 @@ import { hideKey } from '../engine/warnhide'
 import { canEditSched } from './auth'
 import { me } from './perms'
 import { flagDrop } from './dropflag'
+import { checkPageChange, type PagePass } from './guard'
 
 /* the repaint/gesture call sites inside these verbatim bodies route through
    the hooks — no-ops headless, mapped to the store's notify() when wired */
@@ -616,7 +617,13 @@ export const WEEK_EL:any={viewsched:'vWeek',editsched:'eWeek'}
 let NAVGEN=0
 export function bumpNav(){ NAVGEN++ }
 export function navGen(){ return NAVGEN }
-export function setPage(p:any){
+/* `pass` — what the page change carries (G1-3, its brief's F10; state/guard.ts PagePass): his answer to "Discard what you
+   typed?", the mark of a road with no card yet, or the app's own move named. Told to the test set-ups' checker on a real
+   change, before anything closes — the one place every page change passes, so a press that changed the page by another
+   road than the store's door, carrying none, fails its test where a counted form a page change loses is open. In the app
+   the call does nothing. */
+export function setPage(p:any, pass:PagePass={}){
+  if(p!==CURPAGE)checkPageChange(String(CURPAGE),String(p),pass);
   if(p!==CURPAGE)NAVGEN++;   // a real page change invalidates a pending template-apply confirm
   /* a page navigation dismisses the transient "set default?" offer — it belongs
      to the drag that raised it on the page being left (31 Aug 26 bug pass). */

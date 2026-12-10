@@ -15,6 +15,7 @@ import { bringRowOnScreen, rowOnScreen } from './onscreen'
 import { INPUTS, inputLines, inputsListed, inpLabel, inpKindTag, isLateInput, lateNote, isSansAvail, sansLetters, baseYear, dateOrd, nowStamp, idsOf, facesOf, remarksShown, typeMatches, typeFilterLabel, typeGroup } from '../engine/inputs'
 import { OilConfirm } from './OilConfirm'
 import { useGuardOpen } from './guard'
+import { discardStanding } from './discard'
 import { PEOPLE } from '../engine/people'
 import { hhmm } from '../engine/time'
 import { HOOKS } from '../engine/hooks'
@@ -269,6 +270,8 @@ export function InputsPage() {
   const [lookEdit, setLookEdit] = useState(false)
   const [lookWeeks, setLookWeeks] = useState(() => String(inputsLookahead().weeks))
   const [lookSun, setLookSun] = useState(() => inputsLookahead().toSunday)
+  /* what the editor opened with — its two boxes are counted against it (G1-6d, below) */
+  const [lookAt, setLookAt] = useState(() => ({ weeks: String(inputsLookahead().weeks), sun: inputsLookahead().toSunday }))
   const [calOpen, setCalOpen] = useState(false)
   const [sort, setSort] = useState({ key: 'start', dir: 1 })
   /* Rows just added, newest first, and rows still flashing — each held by its input's ID, never its index (adding,
@@ -396,13 +399,43 @@ export function InputsPage() {
      day stayed up, and the key seemed dead). It listens only while the List is the view shown. */
   const listShown = tab === 'inputs' && INPVIEW === 'table'
   const rangeRef = useRef<HTMLDivElement>(null)
+  /* "DEFAULT WINDOW" IS A FORM (G1-6d — his D3446, card 156 part 2: "the Inputs page's 'Default window' counts as a form
+     (Weeks ahead and 'run to that week's Sunday')"; picture 07): two boxes, each counted while it differs from how the editor
+     opened (D3364 Q-B), reported to the guard (ui/guard.ts `defwin`) while the editor is open for an admin, so a page change,
+     the bell's tap that opens another page, Logout — and, since the fix round's item 9 (chat 325), a pick of another
+     squadron, the view switch and a bell line on this page — ask "Discard what you typed?" first at two; one closes quietly.
+     Its closer, handed over while the editor is open, closes the editor and saves nothing: every door's closing runs it, so
+     the editor never stands over another squadron's setting with this one's draft (its Save wrote it there). (`lookMay` —
+     the one question whether the editor is drawn, asked once a render: the pencil below reads it too) */
+  const lookMay = isAdmin()
+  /* …AND IT GOES WITH THE SQUADRON IT OPENED ON (chat 325, G1-fix2 item 1 — the second reads' Opus F5, the security read's
+     note, Fable S1): the app's own move — his midnight posting, a right lowered (state/store.ts maybeReenter →
+     enterSquadron) — is no door, so no door's closing ran, and the editor stood over the new squadron with the old one's
+     draft; its Save wrote it there. A change he did not press asks nothing (D3413, told and not contradicted); the editor
+     closes, nothing saved, as the Inputs and SANS settings windows close once the page is another squadron's
+     (state/cutoff.ts winStale — no note, as there: D2263's note is not built yet). Closed during the draw (useMonthAsked's
+     shape), so the old draft is never drawn over the new squadron; Save refuses on its own as well, a belt. */
+  const [lookUnit, setLookUnit] = useState<string | null>(null)
+  const lookStale = lookEdit && lookUnit !== inputsPageUnit()
+  if (lookStale) { setLookEdit(false); setLookUnit(null) }
+  const lookCount = lookEdit && !lookStale && lookMay ?(lookWeeks !== lookAt.weeks ? 1 : 0) + (lookSun !== lookAt.sun ? 1 : 0) : null
+  useGuardOpen('defwin', lookEdit, () => { setLookEdit(false) }, !!lookCount, lookCount == null ? null : { boxes: lookCount })
+  /* …AND THE CARD STANDS OVER IT, THE DATES POP-UP OPEN (picture 07): a press outside closes the pop-up (below) but keeps the
+     editor's draft, so the press on a page tab or the ☰ menu closed it before the card came; while a card names this form
+     the pop-up is opened again, so the form stands in view behind the card and Keep editing finds its box (his D3413 142 A) */
+  const mineAsked = !!discardStanding()?.forms.some(f => { try { return !!rangeRef.current && f.el() === rangeRef.current } catch { return false } })
+  useEffect(() => { if (mineAsked && lookEdit && listShown) setCalOpen(true) }, [mineAsked, lookEdit, listShown])
   useEffect(() => {
     if (!calOpen || !listShown) return
     const away = (e: Event) => {
+      /* (a press on the card "Discard what you typed?" is its answer, never a press outside — G1-6d) */
+      if ((e.target as Element | null)?.closest?.('[data-testid="discard-card"]')) return
       if (!rangeRef.current || !rangeRef.current.contains(e.target as Node)) setCalOpen(false)
     }
     const esc = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
+      /* (the card "Discard what you typed?" hears Escape as Keep editing — never this pop-up's, under it — G1-6d) */
+      if (discardStanding()) return
       /* NOT WHILE A BLOCKING POP-UP IS IN FRONT (Astra's read of this batch, 10 Oct 26 — finding 3). The row's chips are
          buttons now, so the keyboard can open the document viewer or the OIL question OVER this calendar with no
          press outside to close it first — and this listener, first in line, kept Escape from the pop-up the person
@@ -715,7 +748,7 @@ export function InputsPage() {
   const listTools = (<>
     {phone && newBtn}
     {/* the window of dates, picked on a two-click calendar: first click is the from-date, second the to-date */}
-    <div className="inrange" hidden={!listUp} ref={rangeRef}>
+    <div className="inrange" id="inRangeWrap" hidden={!listUp} ref={rangeRef}>
       <button className={'abtn' + (calOpen ? ' primary' : '')} id="inRangeBtn"
         aria-expanded={calOpen} onClick={() => { if (phone) setFiltersOpen(false); setCalOpen(o => !o) }}><CalIcon /><span className="inrange-t">{rangeLabel}</span></button>
       {calOpen && (
@@ -735,10 +768,10 @@ export function InputsPage() {
           {/* The admin's pencil: how far ahead the page looks by default.
               Admin only, and re-checked at the write (`setLookahead` is the
               one path) rather than merely hidden here. */}
-          {isAdmin() && (
+          {lookMay && (
             <div className="inrange-cfg" id="inRangeCfg">
               {!lookEdit && (
-                <button className="abtn ghost" id="inRangeEdit" onClick={() => { const la = inputsLookahead(); setLookWeeks(String(la.weeks)); setLookSun(la.toSunday); setLookEdit(true) }}>
+                <button className="abtn ghost" id="inRangeEdit" onClick={() => { const la = inputsLookahead(); setLookWeeks(String(la.weeks)); setLookSun(la.toSunday); setLookAt({ weeks: String(la.weeks), sun: la.toSunday }); setLookUnit(inputsPageUnit()); setLookEdit(true) }}>
                   <PenIcon />Default window
                 </button>
               )}
@@ -753,6 +786,8 @@ export function InputsPage() {
                   </label>
                   <button className="abtn primary" id="inLookSave" onClick={() => {
                     if (!isAdmin()) return
+                    /* (the belt — G1-fix2 item 1, above: never one squadron's draft written as another's) */
+                    if (lookUnit !== inputsPageUnit()) { setLookEdit(false); setLookUnit(null); return }
                     if (!setInputsLookahead(lookWeeks, lookSun)) {
                       // a refused value goes back to the live one on screen,
                       // never left looking saved

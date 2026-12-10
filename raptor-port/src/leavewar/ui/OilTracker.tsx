@@ -103,7 +103,11 @@ import { wireRowSelect } from './select'
 import { wirePinch } from '../../ui/pinchzoom'
 import { flushSync } from 'react-dom'
 import { LW_ZOOM_MAX, lwMonthFitZoom, roundZoom } from './lwzoom'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
+import { changedBoxes, formsOneByOne } from './sheetcount'
+import { pressAgain, standIn, tappedControl } from './sheetask'
+import { askDiscard } from '../../ui/discard'
+import { sheetFormName } from '../../ui/discard-names'
 import { useVersion } from './useStore'
 import { CalIcon, GearIcon } from '../../ui/icons'
 import './bidpicker.css'
@@ -171,6 +175,15 @@ function IntField({ testid, label, value, min, max, onCommit }: {
    is one — so what it drives stays whole: the row is scrolled into view AND
    lit (`here` on the row, `oiltracker.css`). Opening on a person is a live
    feature; only opening on a day went. */
+/* ENTER PRESSES AN ENTRY AS A CLICK DOES (G1-fix2 item 3 — the second reads' Astra 2): an award's or a correction's Enter
+   called its opening straight, never a click — and the click-away below hears only clicks, so an award edited with two
+   boxes changed was replaced by the one pressed with nothing asked. One opening path for the mouse and the keys: the
+   entry is pressed with a click of no count (a click from the keys — judged only by where it lands), which the click-away
+   hears and asks about as it does a mouse's; Discard then presses the entry again, once, while it is still on the page */
+function pressAsClick(el: HTMLElement): void {
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+}
+
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function, react-doctor/no-giant-component -- the tracker's grid, its grant and edit forms and its settings share one set of state (the open editor, the archive, the range, the pinch); split, its hooks and the order its layout effects run in would move
 export function OilTracker({ person, onClose, onGranted }: {
   /** Scroll to this person's row on open (the Cinch's OIL BAL); `null` opens
@@ -231,6 +244,10 @@ export function OilTracker({ person, onClose, onGranted }: {
   const [eHalf, setEHalf] = useState<Half | null>(null)
   const [eErr, setEErr] = useState('')
   const [armDel, setArmDel] = useState<string | null>(null)
+  /* (G1-1: the editor's boxes as it opened — an award's or a correction's — and the credit bar's count, for the sheet's
+     count below) */
+  const [eOpened, setEOpened] = useState<{ corr: boolean; boxes: unknown[] } | null>(null)
+  const [barBoxes, setBarBoxes] = useState(0)
   /* [LW-ARMS-PAGE-LEAVE-REST] (27 Oct 26): every armed second tap here is taken back when the Leave War leaves the screen — the
        page is kept mounted, so the question could wait across a page switch for a tap from someone who no longer knows it
        was the second (the reason the posting doors' asks are taken back too, D1102) */
@@ -403,17 +420,12 @@ export function OilTracker({ person, onClose, onGranted }: {
   // outside the bar, so a press in it (`.dcal-layer`, its veil and its patch
   // too) is the bar's — or every press in it closed the bar before the date
   // was picked (found by the walk, 15 Oct 26).
+  //   ON THE LET-GO NOW, AND ASKED (G1-6a): the fold is heard in the editor's click-away below — one listener, one question
+  // for whatever a click closes (the second Fable check's F5) — so it folds on the click, never the press that starts it:
+  // a slide of the list folds nothing. That rule is his D2176's ("a slide of the list is not a click and closes nothing"), of
+  // the award editor; carrying it to the credit bar is the builder's change (G1-6a, named in its report) — the builder's
+  // reading, not his words (READING D2176): whether the bar should fold on the press, as before, is his to say.
   const hasSel = admin && sel.size > 0
-  useEffect(() => {
-    if (!hasSel) return
-    const onDown = (e: PointerEvent) => {
-      const t = e.target as HTMLElement | null
-      if (t?.closest('[data-testid="oil-credit-panel"]') || t?.closest('[data-oilpick]') || t?.closest('.dcal-layer')) return
-      setSel(new Set())
-    }
-    document.addEventListener('pointerdown', onDown, true)
-    return () => document.removeEventListener('pointerdown', onDown, true)
-  }, [hasSel])
 
   // A tap outside the open RANGE date picker folds it away, the same way the
   // credit bar closes on an outside tap (owner, 2 Sep 26). Taps inside the
@@ -445,6 +457,7 @@ export function OilTracker({ person, onClose, onGranted }: {
      dropped ("its known that the change is discarded"); a tap on another award opens that one, as before. */
   const startEdit = (c: OilCredit) => {
     setEditId(c.ledgerId!); setEAmt(String(c.amount)); setEDate(c.date); setEReason(c.reason); setEGiven(c.givenBy ?? ''); setEErr(''); setArmDel(null); eIsCorr.current = false; setEHalf(c.half ?? null)
+    setEOpened({ corr: false, boxes: [String(c.amount), c.half ?? null, c.reason, c.givenBy ?? ''] })
   }
   /* A CLICK, never the press that starts it: a slide of the list (on a phone, how Delete is reached zoomed in — his D2175)
      starts with a press outside the editor and ends in no click, so it never closes it. A press in the editor, or in the
@@ -458,27 +471,99 @@ export function OilTracker({ person, onClose, onGranted }: {
      the last mouse press, which may have been in the reason box (chat 105's fix read, 2 and 4). Let go inside counts only
      after a real drag (more than 4px): a still press outside, the list moving under it (a picker closing above), is a
      click outside (the fix read, round 3). */
+  /* ONE LISTENER, ONE QUESTION, FOR WHATEVER THAT CLICK CLOSES (G1-6a — the second Fable check's F5; his D2176 narrowed by
+     D3364 121 A: with two of the editor's boxes changed a click outside it asks "Discard what you typed?" first; his D3442
+     reading 7: the credit bar asks with the person picked and a box typed, picked alone it folds quietly). The editor's
+     click-away and the bar's fold were two listeners; asked each by itself, one click raised two cards, the second silently
+     answering the first. Now this one click works out what it closes: the editor, if the click is outside it (the test
+     above, word for word); the bar, if the click is outside the bar, not on a name and not in the date calendar (the bar's
+     own test, kept). A click that closes the whole tracker — its head ✕, or a press outside the window (the scrim, the
+     touch screen's shield) — is the window's to ask, once, for its whole count (Sheet.tsx): this stands aside.
+     - neither asks: exactly as before — the editor closes, the bar folds;
+     - one or both ask: the click is held; ONE card naming each form that asks, the editor first ("OIL tracker" — his D3442
+       reading 16; the bar in its own words, "OIL credits · Cinch" — reading 13), hung from what was clicked (an award, a
+       name, a control — sheetask.ts tappedControl) or, on bare page, from a stand-in for the ✕ the form has not (his
+       D3436 152 A: its top right corner; the bar's at its top edge, so the card stands over its right end — 11b);
+     - Discard: each form closed by its own way, committed, then the held click pressed again — another award opens, a name
+       is picked (card 154 part 1, "After Discard the tap does what it would have done"); Keep editing: nothing.
+     Nothing here writes the OIL record: the card, Keep editing and Discard only close what is open (his D25 — OIL is owed). */
+  const live = useRef({ editing: false, editBoxes: 0, bar: false, barBoxes: 0, barName: '', pickedIds: [] as string[] })
+  const anyOpen = editId !== null || hasSel
   useEffect(() => {
-    if (editId === null) return
+    if (!anyOpen) return
     const mine = (t: EventTarget | null) => !!(t as HTMLElement | null)?.closest?.('.oil-e.editing, .dcal-layer')
     let downInside = false, upInside = false, x0 = 0, y0 = 0
+    /* (the click pressed again after Discard passes untouched) */
+    let passing = false
     const onDown = (e: PointerEvent) => { downInside = mine(e.target); upInside = false; x0 = e.clientX; y0 = e.clientY }
     const onUp = (e: PointerEvent) => { upInside = mine(e.target) && Math.hypot(e.clientX - x0, e.clientY - y0) > 4 }
     const onClick = (e: MouseEvent) => {
       const pressed = e.detail > 0 && (downInside || upInside)
       downInside = false; upInside = false
-      if (pressed || mine(e.target)) return
-      setEditId(null); setArmDel(null)
+      if (passing) return
+      const t = e.target instanceof Element ? e.target : null
+      /* a press on the card itself is the card's */
+      if (t?.closest('.askcard')) return
+      const sheet = document.querySelector<HTMLElement>('[data-testid="oil-sheet"]')
+      /* the whole tracker's close: its head ✕, or a press outside the window — the window asks, once */
+      if (t && (t.closest('[data-sheet-x]') || (sheet && !sheet.contains(t) && !t.closest('.dcal-layer, .airpop')))) return
+      const L = live.current
+      const edClose = L.editing && !(pressed || mine(e.target))
+      const barClose = L.bar && !t?.closest('[data-testid="oil-credit-panel"], [data-oilpick], .dcal-layer')
+      /* THE LAST PICKED MAN'S OWN NAME, PRESSED AGAIN, FOLDS THE BAR (G1-fix2 item 2 (b) — the second reads' Fable F1, Astra
+         1): a name is the bar's list, never a way out of it — but taking off the only man left folds it, so with two boxes
+         it asks, the card under his name, as an Admin row's own name pressed again does (his D3492 card 160 A). THE
+         COORDINATOR'S READING, by analogy with D3492 — no ruling names the credit bar's names; put to him. Its fold is the
+         name's own press: never folded by `shut` below (the toggle would pick him again), the held click pressed again
+         after Discard takes him off, as it does today */
+      const nameRow = t?.closest('[data-oilpick]')?.closest('[data-oilrow]')?.getAttribute('data-oilrow') ?? null
+      const nameFold = L.bar && nameRow !== null && L.pickedIds.length === 1 && L.pickedIds[0] === nameRow
+      const shut = () => {
+        if (edClose) { setEditId(null); setArmDel(null) }
+        if (barClose) setSel(new Set())
+      }
+      const edAsk = edClose && L.editBoxes >= 2
+      const barAsk = (barClose || nameFold) && L.barBoxes >= 2
+      if (!edAsk && !barAsk) { shut(); return }
+      e.stopPropagation()
+      e.preventDefault()
+      const edEl = () => document.querySelector<HTMLElement>('.oil-e.editing')
+      const barEl = () => document.querySelector<HTMLElement>('[data-testid="oil-credit-panel"]')
+      const forms = [
+        /* (named by the one rule every way of asking uses — G1-fix2 item 6, discard-names.ts sheetFormName) */
+        ...(edAsk ? [{ name: sheetFormName(sheet), open: () => !!edEl(), el: edEl }] : []),
+        ...(barAsk ? [{ name: sheetFormName(sheet, L.barName), open: () => !!barEl(), el: barEl }] : []),
+      ]
+      const ctl = tappedControl(t)
+      const form = edAsk ? edEl() : barEl()
+      const stand = !ctl && form ? standIn(form, edAsk ? 39 : 0) : null
+      void askDiscard({ forms, at: ctl ?? stand?.el ?? null }).then(go => {
+        stand?.gone()
+        if (!go) return
+        flushSync(shut)
+        /* (an icon clicked — the ⚙'s drawn <svg> — is pressed by its control: G1-fix2 item 4, sheetask.ts pressAgain) */
+        pressAgain(t, on => { passing = on })
+      })
     }
+    /* THE CLICK IS HEARD ON THE TRACKER'S OWN WINDOW, NOT THE DOCUMENT (G1-fix2 item 5 — the second reads' Fable F3): a drag
+       across the names leaves a click behind, which the drag swallows on the document (select.ts swallowNextClick). Heard on
+       the document too, and added first, this listener heard that click before the swallow did — it asked, and Discard then
+       pressed the name again, taking off the man the drag had just picked. On the window, below the document, the drag's
+       swallow is heard first, as the Leave War grid's own listener is placed for the same reason (Sheet.tsx). Nothing else is
+       lost: a click outside the window was already the window's to ask about (above), and a click in the date calendar —
+       drawn on the page, outside the window — closes neither form. The press and the let-go stay on the document: they only
+       note where a press began and ended. (One change, the builder's: a click in an app pop-up drawn on the page over the
+       tracker no longer closes the editor or folds the bar — it is not the tracker's page.) */
+    const panel = document.querySelector<HTMLElement>('[data-testid="oil-sheet"]')
     document.addEventListener('pointerdown', onDown, true)
     document.addEventListener('pointerup', onUp, true)
-    document.addEventListener('click', onClick, true)
+    panel?.addEventListener('click', onClick, true)
     return () => {
       document.removeEventListener('pointerdown', onDown, true)
       document.removeEventListener('pointerup', onUp, true)
-      document.removeEventListener('click', onClick, true)
+      panel?.removeEventListener('click', onClick, true)
     }
-  }, [editId])
+  }, [anyOpen, view])
   /* A CORRECTION's editor has no "given by" box, so the save leaves the one it has alone — it used to send the blank and
      wipe it (Astra's final read, OA-002) */
   const eIsCorr = useRef(false)   // a ref: never drawn, read only by the save
@@ -488,17 +573,45 @@ export function OilTracker({ person, onClose, onGranted }: {
     setEditId(null)
     done()
   }
+  /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349, D3364 Q-A, Q-B, D3413 — two boxes ask; the survey
+     docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md rows 10 and 11). ONE count for the tracker — the
+     credit bar is drawn inside this sheet, not a sheet of its own — from its two forms, each counted on its own (below):
+     - the award editor's amount, half, reason and given by, or the correction editor's amount, date and reason, against
+       the values the tap opened it on (an award's date is shown, never changed — not a box);
+     - the people picked for a credit, one box, and the credit bar's own boxes (CreditForm hands its count up);
+     - its settings' chips and number boxes save as they change or are left: never counted (Q-G; the number boxes' blur
+       is the survey's finding 1, G1-2's).
+     Its record, an entry being edited: its own ledger row, `lw.ledger/<id>` (state/store.ts lwDecompose —
+     updateLedgerEntry addresses it by that id); a new credit has none. */
+  const editBoxes = editId === null || !eOpened ? 0
+    : changedBoxes(eOpened.corr ? [eAmt, eDate, eReason] : [eAmt, eHalf, eReason, eGiven], eOpened.boxes)
+  const picked = admin && orderIds.some(id => sel.has(id)) ? 1 : 0
+  /* TWO FORMS, COUNTED ONE BY ONE (his D3413 144 A — "each form is counted on its own, never added up"; the reader finding
+     relayed by the coordinator, 9 Dec 26): the award editor is one form, the person picked and the bar's own boxes another
+     (his D3442 reading 7). One box in each asks nothing; the tracker's count is what the forms that ask hold. A DOOR reads
+     the two apart (`parts` — the fix round's item 6, chat 325): its card names the editor "OIL tracker" by the window's head
+     (D3442 reading 16) and the bar in its own words, "OIL credits · Cinch" (reading 13), as this window's own card does */
+  const edRecord = editId !== null ? { record: { coll: 'lw.ledger', id: editId } } : {}
+  const pickedIds = orderIds.filter(id => sel.has(id))
+  const barName = `OIL credits · ${namesOf(pickedIds)}`
+  const count = {
+    boxes: formsOneByOne(editBoxes, picked + barBoxes), ...edRecord,
+    parts: [{ boxes: editBoxes, sel: '.oil-e.editing', ...edRecord }, { boxes: picked + barBoxes, name: barName, sel: '[data-testid="oil-credit-panel"]' }],
+  }
+  useLayoutEffect(() => {
+    live.current = { editing: editId !== null, editBoxes, bar: hasSel, barBoxes: picked + barBoxes, barName, pickedIds }
+  })
   /* ---- SETTINGS (admin) ------------------------------------------------ */
   if (view === 'settings' && admin) {
     const exp = oilPolicy.expiry
     const setUnit = (unit: OilExpiryUnit) =>
       setOilPolicy({ expiry: { n: exp?.unit === unit ? exp.n : unit === 'days' ? 90 : 6, unit } })
     return (
-      <Sheet testid="oil-sheet" label="OIL tracker settings" onClose={onClose} full>
+      <Sheet testid="oil-sheet" label="OIL tracker settings" onClose={onClose} full count={count}>
         <div className="bidsheet-hd">
           <span className="who">OIL TRACKER</span>
           <span className="dt">settings · squadron-wide</span>
-          <button className="x" data-testid="oil-close" onClick={onClose} aria-label="Close">✕</button>
+          <SheetX testid="oil-close" label="Close" />
         </div>
         {/* a failed save's warning, under this full-screen sheet's own head: the sheet lies over Raptor's top bar, whose
             own warning cannot be seen from here ([SAVE-NOTE-COVERS], D587 — Astra's read, F1; ui/SaveStatus.tsx) */}
@@ -644,7 +757,7 @@ export function OilTracker({ person, onClose, onGranted }: {
           role={canEdit ? 'button' : undefined}
           tabIndex={canEdit ? 0 : undefined}
           onClick={canEdit ? () => startEdit(c) : undefined}
-          onKeyDown={canEdit ? e => { if (e.key === 'Enter') startEdit(c) } : undefined}
+          onKeyDown={canEdit ? e => { if (e.key === 'Enter') { e.preventDefault(); pressAsClick(e.currentTarget) } } : undefined}
           title={canEdit ? 'Tap to edit this credit' : undefined}
         >
           <div className="l1">
@@ -708,7 +821,8 @@ export function OilTracker({ person, onClose, onGranted }: {
     }
     const canEdit = admin && d.source === 'correction'
     const startCorrEdit = () => {
-      setEditId(d.ledgerId!); setEAmt(String(-d.amount)); setEDate(d.date); setEReason(d.reason); setEGiven(''); setEErr(''); setArmDel(null); eIsCorr.current = true }
+      setEditId(d.ledgerId!); setEAmt(String(-d.amount)); setEDate(d.date); setEReason(d.reason); setEGiven(''); setEErr(''); setArmDel(null); eIsCorr.current = true
+      setEOpened({ corr: true, boxes: [String(-d.amount), d.date, d.reason] }) }
     return (
       <div
         key={d.id}
@@ -717,7 +831,7 @@ export function OilTracker({ person, onClose, onGranted }: {
         role={canEdit ? 'button' : undefined}
         tabIndex={canEdit ? 0 : undefined}
         onClick={canEdit ? startCorrEdit : undefined}
-        onKeyDown={canEdit ? e => { if (e.key === 'Enter') startCorrEdit() } : undefined}
+        onKeyDown={canEdit ? e => { if (e.key === 'Enter') { e.preventDefault(); pressAsClick(e.currentTarget) } } : undefined}
       >
         <div className="l1">
           <span className="amt">−{show(d.amount)}</span>
@@ -770,7 +884,16 @@ export function OilTracker({ person, onClose, onGranted }: {
           aria-pressed={admin ? on : undefined}
           tabIndex={admin ? 0 : undefined}
           onClick={admin ? () => toggle(p.id) : undefined}
-          onKeyDown={admin ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(p.id) } } : undefined}
+          onKeyDown={admin ? e => {
+            if (e.key !== 'Enter' && e.key !== ' ') return
+            e.preventDefault()
+            /* (G1-fix2 item 2 (b): the only man left, the bar holding two boxes — his name by the keys folds it as a click
+               does, so it is pressed as a click, which the click-away hears and asks about; any other name by the keys
+               picks or takes off as before, nothing closed) */
+            const L = live.current
+            if (L.bar && L.barBoxes >= 2 && L.pickedIds.length === 1 && L.pickedIds[0] === p.id) pressAsClick(e.currentTarget)
+            else toggle(p.id)
+          } : undefined}
         >
           <span className="who">{p.callsign}</span>
           <span className={`catchip ${catClass(p)}`}>{catText(p)}</span>
@@ -799,7 +922,7 @@ export function OilTracker({ person, onClose, onGranted }: {
   }
 
   return (
-    <Sheet testid="oil-sheet" label="OIL tracker" onClose={onClose} full>
+    <Sheet testid="oil-sheet" label="OIL tracker" onClose={onClose} full count={count}>
       {/* EVERYTHING OVER THE LIST IS ONE SOLID SURFACE (his D1518, 29 Oct 26 — the pinned-part sweep, 30 Oct 26): the head,
           the tools row, and the legend or the date picker when open stand still while the list scrolls under its top edge.
           Apart, they had no fill of their own and stood a few pixels off one another and off the list, so a list drawn past
@@ -810,7 +933,7 @@ export function OilTracker({ person, onClose, onGranted }: {
       <div className="bidsheet-hd">
         <span className="who">OIL TRACKER</span>
         <span className="dt">{admin ? 'one row per person · the oldest credit is used first' : 'one row per person'}</span>
-        <button className="x" data-testid="oil-close" onClick={onClose} aria-label="Close">✕</button>
+        <SheetX testid="oil-close" label="Close" />
       </div>
       {/* a failed save's warning, under this full-screen sheet's own head: the sheet lies over Raptor's top bar, whose
           own warning cannot be seen from here ([SAVE-NOTE-COVERS], D587 — Astra's read, F1; ui/SaveStatus.tsx) */}
@@ -886,7 +1009,11 @@ export function OilTracker({ person, onClose, onGranted }: {
         {!anyBox && <div className="note oil-empty" data-testid="oil-empty">Nothing in this window.</div>}
       </div>
       {admin && selIds.length > 0 && (
-        <CreditForm key={selIds.join('|')} counter="oil" ids={selIds} who={`OIL credits · ${namesOf(selIds)}`} today={today} onDone={() => { setSel(new Set()); done() }} />
+        /* NOT KEYED BY THE MEN PICKED (G1-fix2 item 2 (a) — the second reads' Fable F1, Astra 1): a man added or taken off is
+           a change of the bar's list, never a new bar — keyed by the pick, it was rebuilt at every name pressed (the mouse,
+           the keys, a drag), its amount, date, reason and given-by gone with nothing asked. It reads `ids` at Save and
+           works an HO's half out from them on every draw. Folded (no man left), it goes, and opens afresh */
+        <CreditForm counter="oil" ids={selIds} who={`OIL credits · ${namesOf(selIds)}`} today={today} onDone={() => { setSel(new Set()); done() }} onCount={setBarBoxes} />
       )}
       {admin && selIds.length === 0 && (
         <div className="oil-bar idle" data-testid="oil-bar-idle">Tap a name to credit OIL · hold and drag down the names to pick several</div>

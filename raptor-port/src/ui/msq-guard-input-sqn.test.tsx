@@ -32,7 +32,7 @@ import { NOTICES, noticesFor, noticeLive } from '../state/notices'
 import { unreadFor, isUnread } from '../state/noticeseen'
 import { docBackend } from '../state/docs'
 import { HOOKS } from '../engine/hooks'
-import { guardWords, whatIsOpen } from './guard'
+import { whatIsOpen } from './guard'
 import { rawEnter } from '../test-support/raw-entry'
 import { MM, OPEN, app, doing, press, settle, tap, topPick, goTracker, goLeaveWar, chartEdit, guardTeardown, note, nothingHeld, tid } from '../test-support/msq-guard-testkit'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -297,23 +297,22 @@ describe('F1 — the bell\'s OIL tap brings the input\'s squadron into view (D26
   })
 })
 
-describe('F2 — …and is refused with a window open (D2627 A8)', () => {
-  it('Hunter on 149 with an Input window open: the bell refused — "…then press the bell again.", 149, the open window kept, no OIL question, no toast but the note', async () => {
+/* (re-pointed at step KR-4 — his D2825: was "the bell refused — '…then press the bell again.', 149, the open window kept, no
+   OIL question, no toast but the note". The window is open work: the bell closes it and goes through, as F1 does) */
+describe('F2 — …and goes through with a window open, the window closed (D2825; was D2627 A8)', () => {
+  it('Hunter on 149 with an Input window open: the bell goes through — the old window closed, 142, Inputs, his weekend duty\'s window with its OIL question, no note', async () => {
     await app('hunter')
-    await ownWeekendDuty()
+    const d = await ownWeekendDuty()
     await topPick('u149')
     await OPEN.inputedit!.open()
     const open = INPEDIT
-    const w = whatIsOpen()
-    expect(w?.row.id, 'the premise: the window counts').toBe('inputedit')
-    const words = guardWords(w!.reason, w!.row, 'bell', '')
-    expect(words, 'the premise: the bell\'s words, read from the tables').toBeTruthy()
-    expect(words!.endsWith('press the bell again.'), 'the bell\'s own ending [ruled]').toBe(true)
+    expect(whatIsOpen()?.row.id, 'the premise: the window counts').toBe('inputedit')
     const t0 = said().length
     await press($('#notifyBell'), 'the bell')
-    expect([UNIT, INPEDIT, OILASK]).toEqual(['u149', open, null])
-    expect(note()).toBe(words)
-    expect(said().slice(t0).filter(t => !t.startsWith('Blocked:')), 'no toast but the note').toEqual([])
+    expect([UNIT, CURPAGE, INPEDIT?.iid], 'through: 142, Inputs, his duty\'s window').toEqual(['u142', 'inputs', d.iid])
+    expect(INPEDIT, 'not the window that was open').not.toBe(open)
+    expect(note(), 'no note').toBe('')
+    expect(said().slice(t0), 'only its OIL question\'s words, no "Blocked:"').toEqual(['Weekend/PH work — confirm your OIL'])
     nothingHeld()
   })
 })

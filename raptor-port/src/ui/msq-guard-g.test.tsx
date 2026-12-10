@@ -16,6 +16,7 @@
    wide the search grows are the browser's to measure (the e2e of step K12), not this file's. */
 import { describe, it, expect, afterEach } from 'vitest'
 import { render, act, fireEvent, cleanup } from '@testing-library/react'
+import { discardStanding } from './discard'
 import { withThird, third, signInAs, worlds, PID } from '../test-support/msq-world'
 import { INPUTS, idsOf, inputSquadrons } from '../engine/inputs'
 import { NOTICES } from '../state/notices'
@@ -33,11 +34,12 @@ import { addPersonAndAccount, accountByName } from '../state/accounts'
 import { effectiveToday } from '../state/person-delete'
 import { readForeign } from '../leavewar/state/foreign'
 import { boxValue, pickDate } from './datecal-testkit'
-import { whatIsOpen, closeShown, guardWords, guardRow, GUARD_LEADS, GUARD_ENDINGS } from './guard'
+import { whatIsOpen, closeShown } from './guard'
 import { VCONF, ruleFmt } from '../engine/rules'
 import { LGEDIT, setLgEdit } from '../state/auth'
-import { setOilList, INPEDIT } from './pops'
-import { tap } from '../test-support/msq-guard-testkit'
+import { setOilList, INPEDIT, OILLIST } from './pops'
+import { tap, saver } from '../test-support/msq-guard-testkit'
+import { watchSaves } from '../storage/savewait'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 withThird()
@@ -184,6 +186,12 @@ describe('G4 — Cancel and Escape shut it empty; an add leaves it open and empt
     await fillAll()
     ;($('#accAddCs') as HTMLInputElement).focus()
     await esc()
+    /* (re-pointed at G1-5 part (g) — his D3492, card 159 A: Escape over two or more boxes changed asks "Discard what you
+       typed?" first; answered Discard, it is the same as Cancel, which is what this holds) */
+    const asked = discardStanding()
+    expect(asked, 'every field changed: the question stands').not.toBeNull()
+    await act(async () => { asked!.answer(true); await Promise.resolve(); await Promise.resolve() })
+    await settle()
     expect(form(), 'the form is gone').toBeNull()
     expect(opener(), 'the opener is back').not.toBeNull()
     expect(document.activeElement, 'the keys back on the opener').toBe(opener())
@@ -408,40 +416,48 @@ describe('G1 — a pick ends Logic\'s and Quals\' edit mode (D2627 A4)', () => {
     expect($(`td.qcell[data-q="${q}"]`)!.innerHTML, 'the tick saved in 142\'s record').toBe(after)
   })
 
-  it('a pick refused for an open window: the mode still on', async () => {
+  /* (KR-3, D2825: a window no longer refuses a pick — it closes and the pick goes through, the mode ended with it; the
+     pick refused for "Not saved" keeps the mode, as a refusal changes nothing) */
+  it('a pick with an open window: through, the window closed, the mode ended; a pick refused for a change not saved: the mode still on', async () => {
     await onPage('logic')
     await press($('#lgEdit'), 'Logic\'s ✎ Edit')
     await act(async () => { setOilList({ from: '2026-07-18', to: '2026-07-18', name: 'Holiday' }); notify() })
     await settle()
     expect(whatIsOpen()?.row.id, 'the premise: the OIL list counts').toBe('oilday')
     await pickBy('u149')
+    expect(UNIT, 'through').toBe('u149')
+    expect({ list: OILLIST, done: shown('#lgDone'), mode: !!LGEDIT }, 'the list closed, the mode ended').toEqual({ list: null, done: false, mode: false })
+    await pickBy('u142')
+    await press($('#lgEdit'), 'Logic\'s ✎ Edit')
+    saver.status = 'failed'; await act(async () => { watchSaves(saver as any); notify() })
+    await settle()
+    await pickBy('u149')
     expect(UNIT, 'refused').toBe('u142')
     expect({ done: shown('#lgDone'), mode: !!LGEDIT }, 'still in edit mode').toEqual({ done: true, mode: true })
-    await act(async () => { setOilList(null); notify() })
+    saver.status = 'idle'; await act(async () => { watchSaves(null); notify() })
+    document.getElementById('toastEl')?.remove()
   })
 
-  it('"LOW LEVEL" typed in Add qualification, then a pick: refused under its own lead, the words in the box, the mode on; the box cleared, the pick again: through, and 149\'s Quals opens with Edit and an empty box (D2729 Q2)', async () => {
+  it('"LOW LEVEL" typed in Add qualification, then a pick: through, the words gone, the mode ended, and 149\'s Quals opens with Edit and an empty box; back on 142 the box empty too (D2825, KR-3; was refused under its own lead, D2729 Q2)', async () => {
     await onPage('quals')
     await press($('#qEdit'), 'Quals\' ✎ Edit')
     await press($('#qEditQuals'), 'Edit quals')
     await type('#qNewQual', 'LOW LEVEL')
     await settle()
     expect(whatIsOpen()?.row.id, 'the premise').toBe('qualsnew')
-    const words = guardWords('row', guardRow('qualsnew')!, 'pick', 'u149')
-    expect(words).toBe(`Blocked: ${GUARD_LEADS.newQual}, then ${GUARD_ENDINGS.pick('149')}`)
-    await pickBy('u149')
-    expect(UNIT, 'refused').toBe('u142')
-    expect((document.getElementById('toastEl')?.textContent || '').trim(), 'its own lead').toBe(words)
-    expect(($('#qNewQual') as HTMLInputElement).value, 'the words kept').toBe('LOW LEVEL')
-    expect(shown('#qSave'), 'the mode on').toBe(true)
-    await type('#qNewQual', '')
-    await settle()
+    document.getElementById('toastEl')?.remove()
     await pickBy('u149')
     expect(UNIT, 'through').toBe('u149')
-    expect({ edit: shown('#qEdit'), done: shown('#qSave') }).toEqual({ edit: true, done: false })
+    expect((document.getElementById('toastEl')?.textContent || '').trim(), 'no note').toBe('')
+    expect({ edit: shown('#qEdit'), done: shown('#qSave') }, 'the mode ended').toEqual({ edit: true, done: false })
     await press($('#qEdit'), '✎ Edit')
     await press($('#qEditQuals'), 'Edit quals')
-    expect(($('#qNewQual') as HTMLInputElement).value, 'an empty box').toBe('')
+    expect(($('#qNewQual') as HTMLInputElement).value, '149: an empty box').toBe('')
+    await press($('#qSave'), 'Done')
+    await pickBy('u142')
+    await press($('#qEdit'), '✎ Edit')
+    await press($('#qEditQuals'), 'Edit quals')
+    expect(($('#qNewQual') as HTMLInputElement).value, '142: the words gone').toBe('')
   })
 
   /* G1's bell-line sentence (§18.1, Opus F-d) — step K6's, the bell's door: a line's entering run ends the modes as a pick

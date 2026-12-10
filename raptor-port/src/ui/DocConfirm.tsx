@@ -12,6 +12,7 @@
 import { useEffect, useRef } from 'react'
 import { clickedSurround } from './outside'
 import { useSheetFocus } from './sheetfocus'
+import { useNoTextUndoBehind } from './AskCard'
 
 export function DocConfirm({ who, typeLabel, leave = false, onUpload, onNoDoc }: {
   who: string
@@ -23,6 +24,8 @@ export function DocConfirm({ who, typeLabel, leave = false, onUpload, onNoDoc }:
   /** file the input with no document */
   onNoDoc: () => void
 }) {
+  /* the text-undo keys held while it stands, wherever it opens (G1-fix5 item 8, as OilConfirm.tsx says); no box to type in */
+  useNoTextUndoBehind(true)
   /* its own Escape = the safe choice (Upload = keep filling), the OilConfirm
      idiom — cancel THIS sheet only, don't let it bubble to close the editor */
   useEffect(() => {

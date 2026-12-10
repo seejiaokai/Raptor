@@ -13,33 +13,38 @@ import { holdNow } from '../state/typing-hold'
 import { unitById } from '../state/units'
 import { refuse, closeOpen, type GuardOpts } from '../state/guard'
 import { saveGoing, waitForSave, dropDoorWait, closeThenEnter } from '../state/doorwait'
-import { NO_BLOCK_DOORS } from '../ui/guard'
 import { setPage } from '../state/view'
 import { setTplEdit } from '../ui/pops'
 import { trackerSwitchAskAtDoor } from '../tracker/role.js'
 import { $, app, doing, settle, answeringSaver } from './msq-guard-testkit'
+import { formsAtRisk } from '../ui/guard'
 
-/** the door joins the set of doors converted to D2825 for this test only (ui/guard.ts NO_BLOCK_DOORS — empty as shipped);
- *  the test's afterEach empties the set again */
-export function noBlock(door: string): void { NO_BLOCK_DOORS.add(door) }
-export function noBlockClear(): void { NO_BLOCK_DOORS?.clear?.() }
+/* (the set of doors converted to D2825 a test could add a door to — ui/guard.ts NO_BLOCK_DOORS, with noBlock and
+   noBlockClear here — went at step KR-4: every door refuses only "Not saved" now) */
+
+/* THE PRESS'S ANSWER, AS A DOOR CARRIES IT SINCE G1-2 (his D3349; the choke point — src/testing/entry-checker.ts): a door
+   reaches its closing only once he has answered "Discard what you typed?" for every form at risk (its step 3a, before
+   the closing — ui/msq-guard-discard.test.tsx tests the question). These tests are of the closing itself, which is
+   unchanged, so their press carries that answer — re-pointed at G1-2a, chat 321, never weakened: what they assert of the
+   closing is as it was */
+const answered = (skip: readonly string[]): { discard: string[] } => ({ discard: formsAtRisk(skip).map(f => f.row.id) })
 
 /** the closing step called as a door calls it, the page settled after; its answer handed back */
 export async function closeAll(skip: readonly string[] = []): Promise<boolean> {
   let ok: boolean | null = null
-  await act(async () => { ok = closeOpen(skip) })
+  await act(async () => { ok = closeOpen(skip, answered(skip)) })
   await settle()
   return ok as unknown as boolean
 }
 
-/** A DOOR MADE OF KR-2'S PIECES ALONE, in the plan's order (§5): 1 a change at all; 2 the guard (with the door in
- *  NO_BLOCK_DOORS: only "Not saved" refuses); 3 a save still going, waited for, then from 1; 4 the Tracker's question, as a
+/** A DOOR MADE OF KR-2'S PIECES ALONE, in the plan's order (§5): 1 a change at all; 2 the guard (since KR-4, for
+ *  every door: only "Not saved" refuses); 3 a save still going, waited for, then from 1; 4 the Tracker's question, as a
  *  door that goes through asks it (3b and 4 inside it); 5 after it, from 1; 6–8 what is open closed, a save the closing
  *  started waited for, the entry. `door` names the press for the note's ending ('pick' — "…then pick 149.") */
 export function krDoor(u: string, opts: GuardOpts = {}, door = 'pick'): void | Promise<void> {
   dropDoorWait()
   const tail = (): void | Promise<void> =>
-    closeThenEnter(opts.skip, () => u === UNIT || refuse(door, u, opts), () => { enterSquadron(u, holdNow() === 'war', true); notify() })
+    closeThenEnter({ ...opts, ...answered(opts.skip ?? []) }, () => u === UNIT || refuse(door, u, opts), () => { enterSquadron(u, holdNow() === 'war', true); notify() })
   const from = (): void | Promise<void> => {
     if (u === UNIT || refuse(door, u, opts)) return
     if (saveGoing()) return waitForSave().then(r => { if (r === 'go') return from() })
@@ -82,5 +87,16 @@ export async function templateTypedAndWatched() {
   const impl: any = storeBackend.impl
   const set = impl.setItem
   impl.setItem = (k: string, v: string) => { set(k, v); if (k.includes('dutytpl')) s.change() }
+  /* put back by unwatchTemplates (the test file's afterEach — step KR-4, the Fable check's F9, the twin of the drops
+     file's KR-3 fix): the store's own write restored and any save still out answered, so no later test meets this test's
+     stand-in or a save it left waiting */
+  unwatch = async () => { impl.setItem = set; for (let i = 0; i < 4; i++) await s.answer(true) }
   return s
+}
+let unwatch: (() => Promise<void>) | null = null
+/** the store's own write put back after templateTypedAndWatched — called from afterEach; nothing to do where none was used */
+export async function unwatchTemplates(): Promise<void> {
+  const u = unwatch
+  unwatch = null
+  if (u) await u()
 }

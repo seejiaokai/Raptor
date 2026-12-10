@@ -36,10 +36,9 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - Each person reopens the Tracker on his own last course, chart and student, on that browser, never another's; someone new starts on the first course, its last-graded student, else the first; a half-typed day in Done on or Failed on is refused, never recorded as today, an empty box still meaning today [D376, D292, D377].
 
 ## Look
-- The flight balls' labels are made clearer, the reading goal kept; that alone approved no shape, size or palette; the blocky wide wing was rejected [D560, D564].
-- The flight symbol is the tapered wing: sloping leading edges, a curved lower wing, the nose and tail as they were, a clear blue backing behind the label [D566].
-- Ball and ring size, palette, his fonts, charts and details, and how a ball is marked and tapped stay unless he changes them [D566, D564].
-- The private pictures behind the symbol stay outside the repository; no student name, mark or date is copied from them [D560, D564, D566].
+- The flight symbol is the tapered wing, so the label reads clearly: sloping leading edges, a curved lower wing, the nose and tail as they were, a clear blue backing behind the label; the blocky wide wing stays rejected [D566].
+- Ball and ring size, palette, his fonts, charts and details, and how a ball is marked and tapped stay unless he changes them [D566].
+- The private pictures behind the symbol are kept locally and stay private, never published and never put in the repository; no student name, mark or date from them is put into the repository [D566].
 
 ## Moving
 - On a phone the chart and the Info half are scrolled by the phone itself, its frame rate, glide, bounce and touch-to-stop meeting the glide's rulings below [D992, D985, D986, D987].
@@ -50,17 +49,17 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - The chart lands its event mid-box wherever it can, never with empty space above the chart's start in view (an event near the top sits as high as the chart goes); one body does every landing: a crew pick, a search, the start-up, a person's own place, the Tracker coming back on screen [D984].
 
 ## Marking
-- When the window would not fit below the event tapped, the chart slides the event up under the tabs with its own smooth scroll, only as far as needed, staying there after Close, and the window opens whole below it, phone and desktop; the landing is unchanged, the slide coming only as the window opens [D1790, D1861, D1935, D1290, D984].
-- An event too near the chart's end to slide falls back to the page's option B: nothing moves, the window stands above the event — kept, his word [D1790, D1861, D1935].
-- As built: above the event the window is whole where it fits, else held between the tabs and the event, scrolling inside, a desktop the same under the Tracker's bar, no new words; the chart's end may stop the slide short while the window still fits; while sliding the chart takes no press, no key but Escape and Tab; less motion jumps; the window shows once the chart rests [D1790, D1861, D1935].
+- When the window would not fit below the event tapped, the chart slides the event up under the tabs with its own smooth scroll, only as far as needed, staying there after Close, and the window opens whole below it, phone and desktop; the landing is unchanged, the slide coming only as the window opens [D1935, D1861, D1290, D984].
+- For an event too near the chart's end to slide, nothing moves and the window stands above the event, not below — kept as built, his word [D1935].
+- As built: above the event the window is whole where it fits, else held between the tabs and the event, scrolling inside, a desktop the same under the Tracker's bar, no new words; the chart's end may stop the slide short while the window still fits; while sliding the chart takes no press, no key but Escape and Tab; less motion jumps; the window shows once the chart rests [D1935, D1861].
 - On a screen too short for the window (a phone on its side) the chart lifts the event as high as it may go and the window opens under it, scrolling inside itself, as built: the event stays in view, the grade buttons show first [D1861].
 - The three date boxes (a course date, Done on, Failed on) open the app's one calendar, a tap picking; his fallback stands: if a tap proves too easy to get wrong there, a tick at the top right of the calendar's head, the Tracker alone [D801, D796].
 - The attempt history is what the pop-up keeps (each failure with its day, then the day it was done, each stamped with who marked it) with the Failures card; no second list; a grade changed later is a correction, not another try [D979].
 
 ## Bar and Find
 - On a desktop the labels Crew, Course and Syllabus take the small spaced capitals of Quals' "Viewing" (size, weight, spacing, grey), words kept, nothing moved; the phone has no labels [D1136].
-- The search magnifier is the app's own, its handle as long as every other search box's, the shorter drawing gone; on a phone the Find ✕ empties the box and puts Find away (keyboard down, tabs back) as Escape does, its hover words "Clear the search and close Find"; a pick from the list puts Find away on purpose [D1900, D1791, D1935, D1127].
-- Kept as built, his word: the phone's way holds wherever Find is the strip, up to 1050 wide, a narrow desktop too; wider, the ✕ stays in the box and only clears ("Clear the search"), the keys staying in the box or, from the keyboard, going back to the magnifier [D1791, D1935].
+- The search magnifier is the app's own, its handle as long as every other search box's, the shorter drawing gone; on a phone the Find ✕ empties the box and puts Find away (keyboard down, tabs back) as Escape does, its hover words "Clear the search and close Find"; a pick from the list puts Find away on purpose [D1900, D1935, D1127].
+- Kept as built, his word: the phone's way holds wherever Find is the strip, up to 1050 wide, a narrow desktop too; wider, the ✕ stays in the box and only clears ("Clear the search"), the keys staying in the box or, from the keyboard, going back to the magnifier [D1935].
 
 ## Layout and import
 - The chart's drags (a ball, a line's end, a bend handle) carried to the edge pan the chart at the feel of the app's other edge scrolls; a fix that would add a look waits for him [D899].
@@ -76,30 +75,30 @@ His words, the agent's readings (never stated here as his rule) and the history 
 
 ## Built, stated here: their tests hold only part
 - The event box's hint reads "e.g. Lecture, OFT/AMT, 2 x F-15"; the syllabus data and the smoke lines checking it stay outside every privacy sweep [D64, D62, D63].
-- A member can do everything an admin can, the File menu too: Import (a chart after its question, students and marks after one yes), Export (names and marks when ticked, the warning kept); only the flex settings are an admin's; the app's other roles are untouched [D121, D1014].
-- A course start is entered when a student is added (a date box atop "+ Add", today by default, above the list since a tap on a name adds him at once) and changed in the Info panel where the Upchit box was, no clear cross, no height added [D1003, D1004, D1005, D1018, D1931].
+- A member can do everything an admin can, the File menu too: Import (a chart after its question, students and marks after one yes), Export (names and marks when ticked, the warning kept); only the flex settings are an admin's; the app's other roles are untouched [D1014].
+- A course start is entered when a student is added (a date box atop "+ Add", today by default, above the list since a tap on a name adds him at once) and changed in the Info panel where the Upchit box was, no clear cross, no height added [D1005, D1931, D1018].
 - On a touch screen the chart draws no scroll bars yet scrolls, glides and pinches; the Info half, Show All and every window keep theirs; a desktop with a mouse keeps the chart's and the Info panel's [D1406].
 - On a desktop one Tab stop (not one per event) takes the keys into the chart; → the next event along a line, ← the one it needs first, ↑ ↓ the one above or below, the event wearing the plain blue ring, no glow; Enter opens the pop-up, the keyboard inside; Escape returns to the same event; with two events to go to, the build chooses and says so [D980].
 - A day after today is refused in Done on, Failed on, Last Flown (Syllabus) and Last Flown (Currency): the box goes back to what it had, one line says the day cannot be after today, nothing saved, no undo step; the end dates A and B take any day [D374, D56].
-- Every control on the bar is as tall as its dropdowns, 30 on a desktop, 26 on a phone, the bar no taller (except where a narrow desktop wraps it, Settled) and nothing moving; with the gear and Legend added it stays two rows on a phone, one on a desktop [D1170, D1171, D487, D1018].
+- Every control on the bar is as tall as its dropdowns, 30 on a desktop, 26 on a phone, the bar no taller (except where a narrow desktop wraps it, Settled) and nothing moving; with the gear and Legend added it stays two rows on a phone, one on a desktop [D1171, D487, D1018].
 - The bar's buttons, the menu items and the Students card wear the app's line icons (the pencils the one solid pencil; ⓘ, ☰ before Show All, ⇪ before File, the bar's ^, the phone's "Flow chart" tab's map; Reorder, Duplicate, Import and the empty Tracker's "Import a file…", Export, Delete, the × on each student), nothing moving, no button changing what it does; on a phone the Flow chart, Info and Show All tabs sit joined in one box [D1132, D1134, D919, D1135].
 - Each tool of Edit chart layout takes a drawn mark, as drawn: Move a hand, Select a dashed box, Select all a ticked box, Connect two joined points, Delete the bin, Line a line, Arrow a headed line, Edit lines a curve, Fit four corners, Reset layout a turning-back arrow, Edit events the list; Merge and Unmerge keep their words alone; the lull's Copy to… the copy mark, its × the drawn ✕; copy, bin, list and ✕ the Tracker's own, the rest new in the same style [D1705].
 - On a short screen (a phone on its side) Edit chart layout folds its tools into one row: the tool in use with its one-line hint, Fit and "Tools ▾", which opens the whole set over the chart (a tap outside closes it); the double-click note, hint line and Flow, Info and Show All tabs step aside; upright phones and computers keep the strip [D373].
 - Deleting a ball wipes its marks (a new ball with the same code starts ungraded, not counted in Overall) and its typed details, a built-in chart's shipped wording not being typed work; both at ✓ Save changes (and "Revert edits only", for the balls the edits had added); an undo before the save brings them back [D124, D130].
 - The reorder windows (courses, syllabi, crew) take a finger drag in the app's own look: the grip ⠿, not ☰, the carried row ringed, one landing line in the gap, never a box, the list scrolling at its edge; a mouse drag wears the same; the grip's touch area is bigger than it looks, as drawn [D922, D924].
 - "Drag a row, or use ▲/▼." is deleted from all three windows, each one's second sentence kept, "This sets the order of the Syllabus dropdown for every course." among them [D924].
-- A change to a student's pace, either end date or his lull periods is an undo step (↶ / Ctrl+Z, ↷ / Ctrl+Y) from the app's top bar, the Tracker's own pair gone; not undoable: adding, removing or renaming students, courses and syllabi; event details; Import [D372, D347, D348, D1538].
+- A change to a student's pace, either end date or his lull periods is an undo step (↶ / Ctrl+Z, ↷ / Ctrl+Y) from the app's top bar, the Tracker's own pair gone; not undoable: adding, removing or renaming students, courses and syllabi; event details; Import [D372, D348, D1538].
 
 ## Built, held by tests
 - Built, held by tests (each named by a test; the detail is in the app and its full row): D122, D123, D126, D127, D128, D129, D157, D370, D371, D462, D463, D981, D982, D1002, D1004, D1006, D1007, D1015, D1860.
 
 ## From other areas (each stated on its own area's file)
-- The design file's (the screen rules the Tracker shares: bands, marks, menus, legends, search boxes, rings, drags, the gear): D1901, D1655, D1667, D347, D348, D672, D1706, D1703, D1793, D1700, D1792, D1704, D1701, D926, D1134, D1127, D1122, D1567, D1607, D1610, D1611, D1632, D1631, D1633, D1638, D1635, D876, D887, D1614, D895, D1509, D1707.
+- The design file's (the screen rules the Tracker shares: bands, marks, menus, legends, search boxes, rings, drags, the gear): D1901, D1655, D1667, D348, D672, D1706, D1793, D1792, D1701, D926, D1134, D1127, D1122, D1567, D1611, D1632, D1638, D1635, D876, D1614, D895, D1707.
 - The Inputs pages' (edge lists, title pencil, cut inputs): D900, D893, D897, D919, D999.
 - The Leave War's (glow, pinch, scroll, order, the day in view; the half as .5, the Tracker's ½ kept until he says): D881, D1287, D1246, D1397, D1290, D1449.
 - The scheduler's (the one calendar, names at the time, the keys, a flash): D796, D797, D800, D824, D1012, D1020, D1589, D1081, D1412, D1038.
 - The scheduler's page no longer loads through the performance guide or the ripple map, so a Tracker job that opens only the Tracker's own files does not have it (the sign-out file and a Tracker mock-up still load it): it is opened before changing what the line above governs, or how a time reads (its §Settled: every time 08:00) [D1949].
 - People and accounts' (a deleted man, one database): D299, D300, D1105, D1101, D292.
-- People and accounts' — the Tracker follows the squadron picked, with no sign-out: D2395 (replacing D2318's hold until sign-out); unsaved chart edits asked about first, at the switch to the member view too: D2318, D2403, D2596, D2597, D2594, D2825, D3349, and before a pick of a squadron he only views too: D2637.
+- People and accounts' — the Tracker follows the squadron picked, with no sign-out: D2395 (replacing D2318's hold until sign-out); unsaved chart edits asked about first, at the switch to the member view too: D2318, D2403, D2596, D2597, D2594, D2825, D3349, D3364, D3413, and before a pick of a squadron he only views too: D2637.
 - The IT flow guide's (the Tracker in full, checked in the app): D414.
 - How we work's (privacy, the one table, React Doctor, strict checks, the lock, the graph, pinned cells, stored data, the public repo): D62, D63, D1587, D473, D1534, D1537, D228, D774, D1281, D487, D56, D106, D1530.

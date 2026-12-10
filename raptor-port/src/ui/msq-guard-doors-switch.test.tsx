@@ -8,8 +8,9 @@
    note, its two endings), D2596, D2597 (a window that only shows things closes by itself and the switch goes through),
    D2627 A9 (a save still going is waited for), A10 (one reason at a time), A13 (a failed save: the Retry note), A16 (a
    refusal from the ☰ menu closes the menu, the note at the foot), A20 (unsaved chart edits are asked about at the switch,
-   both ways, on his own squadron too), D2654 E3 (the chart editor open with nothing moved closes at the switch), D2742 (no
-   give-up: the door waits on the saver's own answer), D2630 (three squadrons in the picker).
+   both ways, on his own squadron too), D2654 E3 (the chart editor open with nothing moved closes at the switch), D2827 B
+   (…on his own squadron too — step KR-6; on the way back to the admin view too, his D3379), D2742 (no give-up: the
+   door waits on the saver's own answer), D2630 (three squadrons in the picker).
 
    EVERY PRESS IS THE WHOLE SEQUENCE ON THE REAL CONTROLS (§4.7's paragraph): the name badge (#roleBadge) alone; ☰, then
    "Switch to the member view" / "Back to the admin view" (#drawerRole) — never a call of switchRoleView; the Input window's
@@ -90,6 +91,19 @@ async function refusedBy(control: ControlName, r: GuardRow) {
   }
   nothingHeld()
 }
+/** KR-3 (his D2825): what the switch by `control` with open work leaves once it no longer refuses for it — through (the
+ *  role in force flipped), no note, the work closed (its box gone), nothing held. Replaces refusedBy where the refusal was
+ *  for a window, a row or a form; "Not saved" still refuses (refusedBy, word for word) */
+async function throughBy(control: ControlName, r: GuardRow) {
+  const admin = isAdmin()
+  await CONTROLS[control]()
+  await settle()
+  expect(isAdmin(), 'through').toBe(!admin)
+  expect(note(), 'no note').toBe('')
+  expect(whatIsOpen(), 'nothing left open').toBeNull()
+  if (r.sel) expect(drawnBox(r.sel), `${r.id} closed, gone from the page`).toBe(false)
+  nothingHeld()
+}
 /** the Tracker's question, up: its words, as drawn (D2627 A20) — `back` the switch back to the admin view (words-read N7) */
 async function asked(back = false) {
   const to = back ? 'back to the admin view' : 'to the member view'
@@ -135,23 +149,25 @@ const WHO: Record<string, { who: 'hunter' | 'saber'; at?: () => string }> = {
   /* (on 149, whose men have inputs to open — 150's one man, its first admin, has none) */
   'a master admin on 149': { who: 'saber', at: () => 'u149' },
 }
-const REASONS: Record<string, { id: string; lead: () => string; open: () => Promise<void> }> = {
-  'a window open': { id: 'inputdlg', lead: () => GUARD_LEADS.window, open: async () => { await doing(() => { setPage('viewsched'); setInpEdit(ownInput()) }) } },
+const REASONS: Record<string, { id: string; lead?: () => string; open: () => Promise<void> }> = {
+  'a window open': { id: 'inputdlg', open: async () => { await doing(() => { setPage('viewsched'); setInpEdit(ownInput()) }) } },
   'a change not saved': { id: 'unsaved', lead: () => GUARD_LEADS.retry, open: () => OPEN.unsaved!.open() },
 }
-describe('B5 — the view switch, both ways, both controls, refused (D2403, D2996)', () => {
+describe('B5 — the view switch, both ways, both controls: a change not saved refused, a window closed and through (D2403, D2996; KR-3, D2825)', () => {
   for (const [whoName, w] of Object.entries(WHO)) {
     for (const [reasonName, reason] of Object.entries(REASONS)) {
       for (const control of Object.keys(CONTROLS) as ControlName[]) {
         for (const back of [false, true]) {
-          it(`${whoName}, ${reasonName}, ${back ? 'back to the admin view' : 'to the member view'} — by ${control}: refused, "…then ${back ? 'switch back to the admin view' : 'switch to the member view'}."`, async () => {
+          const refuses = reason.id === 'unsaved'
+          it(`${whoName}, ${reasonName}, ${back ? 'back to the admin view' : 'to the member view'} — by ${control}: ${refuses ? `refused, "…then ${back ? 'switch back to the admin view' : 'switch to the member view'}."` : 'through, the window closed, no note'}`, async () => {
             await app(w.who)
             if (w.at) await topPick(w.at())
             if (back) { await badge(); expect(isAdmin(), 'the premise: in the member view').toBe(false) }
             await reason.open()
             expect(named(), `the premise: ${reason.id} counts`).toBe(reason.id)
+            if (!refuses) { await throughBy(control, row(reason.id)); expect(INPEDIT, 'the window closed').toBeNull(); return }
             await refusedBy(control, row(reason.id))
-            expect(note(), 'the ruled words').toBe(`Blocked: ${reason.lead()}, then ${back ? GUARD_ENDINGS.toAdmin : GUARD_ENDINGS.toMember}`)
+            expect(note(), 'the ruled words').toBe(`Blocked: ${reason.lead!()}, then ${back ? GUARD_ENDINGS.toAdmin : GUARD_ENDINGS.toMember}`)
           })
         }
       }
@@ -186,16 +202,16 @@ describe('B4b — every window that only shows things closes, and the switch goe
     }
   }
   for (const id of ['avail', 'chg', 'insights', 'lwday'] as const) {
-    it(`${id} with an Input window open beside it: the badge refused, and ${id} still open`, async () => {
+    it(`${id} with an Input window open beside it: the badge goes through, both closed, no note (D2825, KR-3; was refused)`, async () => {
       await app('hunter')
       await SHOWN[id]!.open()
       await doing(() => { setInpEdit(ownInput()) })
       expect(named(), 'the premise: the Input window counts').toBe('inputdlg')
-      const words = noteFor()
       await badge()
-      expect(isAdmin()).toBe(true)
-      expect(note()).toBe(words)
-      expect(SHOWN[id]!.shut(), `${id} still open`).toBe(false)
+      expect(isAdmin()).toBe(false)
+      expect(note()).toBe('')
+      expect(SHOWN[id]!.shut(), `${id} closed`).toBe(true)
+      expect(INPEDIT, 'the Input window closed').toBeNull()
     })
   }
   it('back to the admin view: Insights opened in the member view closes, the switch goes through', async () => {
@@ -229,32 +245,39 @@ describe('B10 — a change not saved: the saver made to fail', () => {
 })
 
 describe('B12, B13 — two reasons, one at a time (D2627 A10); a refusal before the Tracker\'s question', () => {
-  it('B12: a window and a failed save — the window\'s note; the window closed, pressed again: the Retry note; never the Tracker\'s question', async () => {
+  /* (KR-3, D2825: a window no longer refuses, so B12's two reasons are one — "Not saved" — said first, the window left
+     open by the refusal; B13: the Tracker's question is asked BEFORE anything closes — the KR plan §5 step 4) */
+  it('B12: a window and a failed save — the Retry note, the window still open (nothing closes before step 2); never the Tracker\'s question', async () => {
     await app('hunter')
     await OPEN.oilday!.open()
     await OPEN.unsaved!.open()
     await badge()
-    expect(note()).toBe(`Blocked: ${GUARD_LEADS.window}, then ${GUARD_ENDINGS.toMember}`)
-    await press(tid('win-oilday-x'), 'the OIL list\'s ✕')
-    await drawerRole()
     expect(note()).toBe(`Blocked: ${GUARD_LEADS.retry}, then ${GUARD_ENDINGS.toMember}`)
     expect(isAdmin()).toBe(true)
+    expect(tid('win-oilday-x'), 'the OIL list still open').not.toBeNull()
     expect(C.dlg ?? null, 'no question').toBeNull()
   })
-  it('B13: a window open and unsaved chart edits: refused, the Tracker\'s question never raised (core.dlg null)', async () => {
+  it('B13: a window open and unsaved chart edits: the Tracker\'s question first, the window still open under it; Stay → still open; Discard → closed, the member view', async () => {
     await app('hunter')
     await goTracker()
     await chartEdit()
     await OPEN.inputedit!.open()
     await badge()
-    expect(isAdmin()).toBe(true)
-    expect(note().startsWith(`Blocked: ${GUARD_LEADS.window}`)).toBe(true)
-    expect(C.dlg ?? null, 'no question was raised').toBeNull()
+    await asked()
+    expect({ admin: isAdmin(), note: note(), window: !!INPEDIT }).toEqual({ admin: true, note: '', window: true })
+    await press($('#dlgCancel'), 'Stay')
+    expect({ admin: isAdmin(), window: !!INPEDIT }, 'Stay').toEqual({ admin: true, window: true })
+    await badge()
+    await asked()
+    await press($('#dlgAlt'), 'Discard them')
+    await vi.waitFor(() => expect(isAdmin(), 'Discard: the member view').toBe(false), { timeout: 5000, interval: 10 })
+    expect(INPEDIT, 'the window closed').toBeNull()
+    expect(note()).toBe('')
   })
 })
 
 /* ================= B11 — the switch half ================= */
-describe('B11 — Admin\'s unsaved work refuses the switch to the member view (D2595, D2598)', () => {
+describe('B11 — Admin\'s unsaved work closes and the switch to the member view goes through (D2825, KR-3; was refused, D2595, D2598)', () => {
   const CASES: Record<string, { open: () => Promise<void>; id: string }> = {
     'a Users row with a letter typed': { id: 'userrow', open: async () => { await openUserRow(); const b = $('#accEdName, #accGiveName') as HTMLInputElement; await typeIn('#accEdName, #accGiveName', b.value + 'x') } },
     'a Users row with only the Role changed': { id: 'userrow', open: async () => { await openUserRow(); const r = $('#accEdRole, #accGiveRole') as HTMLSelectElement; await typeIn('#accEdRole, #accGiveRole', r.value === 'admin' ? 'main' : 'admin') } },
@@ -270,12 +293,12 @@ describe('B11 — Admin\'s unsaved work refuses the switch to the member view (D
   }
   for (const [name, c] of Object.entries(CASES)) {
     for (const control of Object.keys(CONTROLS) as ControlName[]) {
-      it(`${name} — by ${control}: refused under its own lead, the row or form still open on Admin`, async () => {
+      it(`${name} — by ${control}: through, the row or form closed, no note, off Admin onto View-only Sched`, async () => {
         await app('hunter')
         await c.open()
         expect(named(), 'the premise').toBe(c.id)
-        await refusedBy(control, row(c.id))
-        expect(CURPAGE, 'still on Admin').toBe('admin')
+        await throughBy(control, row(c.id))
+        expect(CURPAGE, 'off Admin, as with nothing changed').toBe('viewsched')
       })
     }
   }
@@ -355,15 +378,154 @@ describe('B14 — the Tracker\'s question at the switch to the member view (D262
     expect(C.arrangeMode, 'the editor closed').toBeFalsy()
     expect({ trk: storageUnit(), held: storageHeld(), cover: trackerCover() }).toEqual({ trk: 'u142', held: false, cover: null })
   })
-  it('(pin, today\'s too) Saber on his own 142, Edit chart layout open and nothing moved: his pages do not move, so the switch leaves the editor open (the plan §4.4 step 5 closes it only where they move)', async () => {
+  /* (KR-6, his D2827 B: this was the pin of the old behaviour — "his pages do not move, so the switch leaves the editor
+     open"; it is now test 1 of the block below, rewritten, its premise kept) */
+})
+
+/* ================= KR-6 — "Edit chart layout" closes at the switch on his own squadron too (his D2827 B) =================
+   Where the switch does not move his pages (his own squadron in view) nothing closed the chart editor: the Tracker stayed
+   on the same squadron, so the close at a move (D2654 E3) never ran. D2827 B: it closes there too, "as on another" — with
+   nothing moved, at once; with moves unsaved the Tracker's question asks first (D2627 A20). Saber, the master admin, on his
+   own 142. Each test's premise on the line before the press (the brief's F1). Test 2 goes the other way: the switch back
+   to the admin view closes it too (his D3379, "both ways" — the planner's reading until he answered it, the plan §13 R9);
+   test 6 makes the same switch to the member view from another page, and rests on D2827 B alone. */
+describe('KR-6 — "Edit chart layout" left open closes at the view switch on his own squadron too (D2827 B)', () => {
+  /** Saber at home on the Tracker, an unsaved chart edit (the kit's edit leaves the editor), the editor opened again */
+  async function editorWithMove(): Promise<string> {
+    await app('saber')
+    await goTracker()
+    const id = await newEvent()
+    await trkDo(() => C.toggleArrange())
+    return id
+  }
+  it('1. (D2827 B) Saber on his own 142, Edit chart layout open and nothing moved, the badge: no question, the member view, the editor closed, the Tracker still on 142', async () => {
     await app('saber')
     await goTracker()
     await trkDo(() => C.toggleArrange())
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty }, 'the premise').toEqual({ editor: true, dirty: false })
     await badge()
-    expect(isAdmin()).toBe(false)
+    expect(C.dlg ?? null, 'no question').toBeNull()
+    expect(isAdmin(), 'the member view, at once').toBe(false)
     await trkSettled()
-    expect({ editor: !!C.arrangeMode, trk: storageUnit() }).toEqual({ editor: true, trk: 'u142' })
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty }, 'the editor closed, nothing unsaved').toEqual({ editor: false, dirty: false })
+    expect({ trk: storageUnit(), held: storageHeld(), cover: trackerCover() }).toEqual({ trk: 'u142', held: false, cover: null })
+  })
+  /* KR-6'S READ (a fresh Fable, F1, 7 Dec 26): the held-press line in core.js's closer had no test. A ball pressed and
+     moved on the chart when the switch goes through: the press is ended first, so its lift after the switch saves no move
+     he was never asked about (his D3379 — "as on another", where follow() ends it the same way). A PIN OF THE OUTCOME
+     ONLY: chat 301 took that line out and this test still passed (7 Dec 26) — in this test browser the press does not
+     become a drag the line must end, so the line itself is still unproven here; a real-browser check is filed. */
+  it('9. (pin; D2827 B, his D3379 — a held press) a ball held and moved at the badge: the editor closed, the lift after it moves nothing and leaves nothing unsaved, no box', async () => {
+    const ptr = (type: string, x: number, y: number) => {
+      const e = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, buttons: 1 })
+      Object.defineProperty(e, 'pointerType', { value: 'mouse' }); Object.defineProperty(e, 'pointerId', { value: 7 })
+      Object.defineProperty(e, 'isPrimary', { value: true })
+      return e
+    }
+    await app('saber')
+    await goTracker()
     await trkDo(() => C.toggleArrange())
+    await trkDo(() => C.setTool('move'))
+    const ball = document.querySelector('#flowSvg .ball') as SVGElement | null
+    expect(ball, 'the premise: a ball to press').toBeTruthy()
+    await act(async () => {
+      ball!.dispatchEvent(ptr('pointerdown', 200, 200))
+      ball!.dispatchEvent(ptr('pointermove', 260, 240)); window.dispatchEvent(ptr('pointermove', 260, 240))
+    })
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty }, 'the premise: editing, the press held, nothing unsaved yet').toEqual({ editor: true, dirty: false })
+    await badge()
+    expect(isAdmin(), 'the member view').toBe(false)
+    await act(async () => {
+      for (const t of [ball, document.getElementById('flowSvg'), window]) t?.dispatchEvent(ptr('pointerup', 260, 240))
+    })
+    await trkSettled()
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty, box: C.dlg ?? null }, 'the editor closed, the lift moved nothing, no box').toEqual({ editor: false, dirty: false, box: null })
+  })
+  it('2. (D2827 B, his D3379 — back) Saber in the member view on 142, the editor opened again, nothing moved, the badge back: the admin view, the editor closed', async () => {
+    await app('saber')
+    await badge()
+    expect(isAdmin(), 'the premise: the member view').toBe(false)
+    await goTracker()
+    await trkDo(() => C.toggleArrange())
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty }, 'the premise').toEqual({ editor: true, dirty: false })
+    await badge()
+    expect(C.dlg ?? null, 'no question').toBeNull()
+    expect(isAdmin(), 'the admin view, at once').toBe(true)
+    await trkSettled()
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty }, 'the editor closed').toEqual({ editor: false, dirty: false })
+    expect({ trk: storageUnit(), held: storageHeld(), cover: trackerCover() }).toEqual({ trk: 'u142', held: false, cover: null })
+  })
+  it('3. (pin, today\'s too) a move unsaved, the editor open, the badge: the Tracker\'s question; Discard them → the member view, the editor closed, the move gone', async () => {
+    const id = await editorWithMove()
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty }, 'the premise').toEqual({ editor: true, dirty: true })
+    await badge()
+    await asked()
+    await press($('#dlgAlt'), 'Discard them')
+    await vi.waitFor(() => expect(isAdmin(), 'the member view').toBe(false), { timeout: 5000, interval: 10 })
+    await trkSettled()
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty, kept: !!C.byid[id], stored: storedHas('u142', id) }).toEqual({ editor: false, dirty: false, kept: false, stored: false })
+  })
+  it('4. (pin, today\'s too) a move unsaved, the editor open, the badge, Stay: nothing switched, the editor still open, the move still there', async () => {
+    const id = await editorWithMove()
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty }, 'the premise').toEqual({ editor: true, dirty: true })
+    await badge()
+    await asked()
+    await press($('#dlgCancel'), 'Stay')
+    expect({ admin: isAdmin(), editor: !!C.arrangeMode, dirty: !!C.sylDirty, kept: !!C.byid[id] }).toEqual({ admin: true, editor: true, dirty: true, kept: true })
+    await trkDo(() => C.toggleArrange())
+  })
+  it('5. (D2827 B) a move unsaved, the editor open, the badge, Save them: saved in 142\'s record, the member view, the editor closed', async () => {
+    const id = await editorWithMove()
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty }, 'the premise').toEqual({ editor: true, dirty: true })
+    await badge()
+    await asked()
+    await press($('#dlgOk'), 'Save them')
+    await vi.waitFor(() => expect(isAdmin(), 'the member view').toBe(false), { timeout: 5000, interval: 10 })
+    await trkSettled()
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty, kept: !!C.byid[id], stored: storedHas('u142', id) }).toEqual({ editor: false, dirty: false, kept: true, stored: true })
+  })
+  it('6. (D2827 B) the editor left open, nothing moved, then Inputs: the badge there → the member view, the editor closed (whatever page he is on)', async () => {
+    await app('saber')
+    await goTracker()
+    await trkDo(() => C.toggleArrange())
+    await doing(() => setPage('inputs'))
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty, page: CURPAGE }, 'the premise').toEqual({ editor: true, dirty: false, page: 'inputs' })
+    await badge()
+    expect(isAdmin(), 'the member view').toBe(false)
+    await trkSettled()
+    expect(C.arrangeMode, 'the editor closed').toBeFalsy()
+  })
+  it('7. (pin, today\'s too) the editor open, nothing moved, the saver made to fail: the badge → the Retry note, the admin view still, the editor still open', async () => {
+    await app('saber')
+    await goTracker()
+    await trkDo(() => C.toggleArrange())
+    await OPEN.unsaved!.open()
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty, named: named() }, 'the premise').toEqual({ editor: true, dirty: false, named: 'unsaved' })
+    await badge()
+    expect(note()).toBe(`Blocked: ${GUARD_LEADS.retry}, then ${GUARD_ENDINGS.toMember}`)
+    expect({ admin: isAdmin(), editor: !!C.arrangeMode }, 'nothing closed under a refusal').toEqual({ admin: true, editor: true })
+    saver.status = 'idle'
+    await doing(() => {})
+    await trkDo(() => C.toggleArrange())
+  })
+  /* (its first half — the box gone, no event added, the member view — held on the code before KR-6 too; its last line, the
+     editor closed, is D2827 B's and failed there) */
+  it('8. (D2827 B; the order) the editor open with "Add event"\'s name box up, nothing unsaved: the badge → the box gone, no event added, the member view, the editor closed', async () => {
+    await app('saber')
+    await goTracker()
+    await trkDo(() => C.toggleArrange())
+    const n = C.SYL.length
+    await act(async () => {
+      void C.addModule('acad')
+      await vi.waitFor(() => expect(C.dlg, 'the new event\'s name is asked').toBeTruthy(), { timeout: 5000, interval: 5 })
+    })
+    await settle()
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty, box: !!C.dlg }, 'the premise').toEqual({ editor: true, dirty: false, box: true })
+    await badge()
+    await trkSettled()
+    expect(isAdmin(), 'the member view').toBe(false)
+    expect({ box: C.dlg ?? null, drawn: !!$('#dlgCancel'), events: C.SYL.length, dirty: !!C.sylDirty }, 'the box gone, no event added').toEqual({ box: null, drawn: false, events: n, dirty: false })
+    expect(C.arrangeMode, 'the editor closed').toBeFalsy()
   })
 })
 
@@ -406,32 +568,35 @@ describe('B15 — the Tracker\'s question at the switch back to the admin view (
 
 /* ================= B16 ================= */
 describe('B16 — no press leaves a window held by the member view', () => {
-  it('a refused switch with an Input window on his own Inputs, by each control: no held band, no role chip, the window live', async () => {
+  it('the switch with an Input window on his own Inputs, by the badge, then again by the ☰ menu: through each time, the window closed, no held band, no role chip (D2825, KR-3; was refused)', async () => {
     await app('hunter')
     await OPEN.inputedit!.open()
     await badge()
-    expect(isAdmin(), 'refused by the badge').toBe(true)
+    expect(isAdmin(), 'through by the badge').toBe(false)
     nothingHeld()
+    expect(INPEDIT, 'the window closed, none held').toBeNull()
+    await badge()
+    await OPEN.inputedit!.open()
     await drawerRole()
-    expect(isAdmin(), 'refused by the ☰ menu').toBe(true)
+    expect(isAdmin(), 'through by the ☰ menu').toBe(false)
     nothingHeld()
-    expect(INPEDIT, 'his window still his').not.toBeNull()
-    expect(drawnBox('[data-testid="win-inputedit"]'), 'still drawn').toBe(true)
+    expect(INPEDIT, 'the window closed, none held').toBeNull()
   })
   /* the road the member view's band came from (his D2389): a Plan holder on 149 with an Input window open there — before K5
-     the switch went through and held the window under "Member view.", its chip lifted above the shade */
-  it('Hunter by his Plan on 149, an Input window over its View-only Sched: refused by each control, no "Member view." band, no chip', async () => {
+     the switch went through and held the window under "Member view.", its chip lifted above the shade; K5 refused it; KR-3
+     closes it (D2825) — never held */
+  it('Hunter by his Plan on 149, an Input window over its View-only Sched: through by each control, the window closed, no "Member view." band, no chip', async () => {
     await app('hunter')
     await topPick('u149')
-    await doing(() => { setPage('viewsched'); setInpEdit(ownInput()) })
-    expect(named(), 'the premise').toBe('inputdlg')
-    await badge()
-    expect(isAdmin(), 'refused by the badge').toBe(true)
-    nothingHeld()
-    await drawerRole()
-    expect(isAdmin(), 'refused by the ☰ menu').toBe(true)
-    nothingHeld()
-    expect(INPEDIT, 'the window still open').not.toBeNull()
+    for (const control of Object.keys(CONTROLS) as ControlName[]) {
+      if (!isAdmin()) await badge()
+      await doing(() => { setPage('viewsched'); setInpEdit(ownInput()) })
+      expect(named(), 'the premise').toBe('inputdlg')
+      await CONTROLS[control]()
+      expect(isAdmin(), `through by ${control}`).toBe(false)
+      nothingHeld()
+      expect(INPEDIT, 'the window closed').toBeNull()
+    }
   })
 })
 
@@ -556,10 +721,12 @@ describe('B21 — sign-out and the next person', () => {
   it('a refused switch, then Logout: the note gone, nothing open, whatIsOpen() null for the next sign-in', async () => {
     const prev = setReloadSeam(() => {})
     try {
+      /* (KR-3: the refusal is "Not saved"'s — a window no longer refuses, D2825 — the save made good before Logout) */
       await app('hunter')
-      await OPEN.oilday!.open()
+      await OPEN.unsaved!.open()
       await badge()
       expect(note(), 'the premise: refused').not.toBe('')
+      saver.status = 'idle'; await doing(() => {})
       await doing(() => setDrawer(true))
       await press($('#drawerLogout'), 'Logout')
       await vi.waitFor(() => expect(SESSION, 'signed out').toBeNull(), { timeout: 5000, interval: 10 })

@@ -486,7 +486,9 @@ describe('§39 — Give access, changed, across a squadron pick', () => {
      it now REFUSES the pick (his D2598, D2403, D2627 A6 — "Blocked: finish or cancel giving access, then pick 149."), so
      the changed form is never carried across a pick. Its Role then put back to Member, the open form holds no change, and
      the pick goes through: the purpose kept — a form open at a pick is never brought back open) */
-  it('a pick of 142 while Give access holds a change: refused, the "Blocked:" note, the form open with its change and counted; its change put back, picked away to 142: the form is gone and not counted; back on 149 the request waits with its Give access button, the form closed, nothing counted', async () => {
+  /* (re-pointed again at KR-3, his D2825: the pick goes through with the change in the form — the form closed, its change
+     dropped, nothing written, nothing said; the purpose kept — a form open at a pick is never brought back open) */
+  it('a pick of 142 while Give access holds a change: through (D2825, KR-3; refused from K4) — the form gone, its change dropped and not counted, nothing written, no note; back on 149 the request waits with its Give access button, the form closed, nothing counted', async () => {
     signInAs('newface@mail')
     expect(requestAccess({ cs: 'Newface', ini: 'NF', seat: 'FCP', cat: 'C' }, 'u149'), 'setup: a stranger asks to join 149').toBeNull()
     signInAs('hunter')
@@ -498,22 +500,12 @@ describe('§39 — Give access, changed, across a squadron pick', () => {
     expect(workOn('giveaccess'), 'premise: counted').toBe(true)
     spy.calls.length = 0
     vi.mocked(HOOKS.toast).mockClear()
+    document.getElementById('toastEl')?.remove()
     await pick('u142')
-    /* K4: refused — 149's page stays, the form stays open with its change, still counted, nothing written */
-    expect(pageUnit('own'), 'K4: the pick is refused — 149\'s page stays').toBe('u149')
-    expect((document.getElementById('toastEl')?.textContent ?? '').trim(), 'K4: the grey note, his D2627 A6 words')
-      .toBe('Blocked: finish or cancel giving access, then pick 142.')
-    expect(p.$('[data-approving]'), 'K4: the form still open').not.toBeNull()
-    expect((p.$('#apvRole') as HTMLSelectElement | null)?.value, 'K4: its change kept').toBe('admin')
-    expect(workOn('giveaccess'), 'K4: still counted').toBe(true)
-    expect(spy.calls, 'K4: nothing written').toEqual([])
-    expect(anyRowNote(), 'K4: no "row changed" note').toBe(0)
-    /* its Role put back to Member: the open form holds no change */
-    await act(async () => { fireEvent.change(p.$('#apvRole')!, { target: { value: 'main' } }) })
-    expect(workOn('giveaccess'), 'premise: unchanged — not counted').toBe(false)
-    expect(p.$('[data-approving]'), 'premise: the form still open').not.toBeNull()
-    await pick('u142')
-    expect(pageUnit('own')).toBe('u142')
+    expect(pageUnit('own'), 'through').toBe('u142')
+    expect((document.getElementById('toastEl')?.textContent ?? '').trim(), 'no note').toBe('')
+    expect(spy.calls, 'nothing written').toEqual([])
+    expect(anyRowNote(), 'no "row changed" note').toBe(0)
     expect(p.$('[data-approving]'), 'on 142: no form').toBeNull()
     expect(workOn('giveaccess'), 'on 142: not counted').toBe(false)
     await pick('u149')

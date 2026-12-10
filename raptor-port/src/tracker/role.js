@@ -83,12 +83,16 @@ export function trackerSwitchNeeds() {
 /* …AND BEFORE THE SWITCH TO THE MEMBER VIEW AND BACK (his D2627 A20; the guard rail's plan §4.4, step K5): asked always,
    both ways, wherever there are unsaved chart edits — on his own squadron too. `to` is what the question names: a pick
    hands the squadron's number ("…before switching to 142?" — byte for byte as before), the view switch "the member view",
-   or "the admin view" with `back` ("…before switching back to the admin view?") */
-export function trackerSwitchAsk(to, back = false) {
+   or "the admin view" with `back` ("…before switching back to the admin view?").
+   `still` (G1-fix4 item 2 — the fourth reads' security S1, Fable F4): the caller's own "is this press still one that would
+   go through", handed to the question and judged right after his answer, before Save or Discard acts — false is a Stay
+   (core.js). Raptor's door helpers judge the same way before they close anything (leavewar/ui/sheetask.ts) */
+/** @param {string} to @param {boolean} [back] @param {() => boolean} [still] */
+export function trackerSwitchAsk(to, back = false, still = undefined) {
   if (!beforeSwitch) return null
   try {
     if (!beforeSwitch.needs()) return null
-    return standing(Promise.resolve(beforeSwitch.ask(String(to), !!back)).then(v => v !== false, () => true))
+    return standing(Promise.resolve(beforeSwitch.ask(String(to), !!back, still)).then(v => v !== false, () => true))
   } catch (_) { return null }
 }
 /* …AS A DOOR THAT GOES THROUGH ASKS IT (step KR-2 — his D2825, which keeps this question and drops every refusal for open
@@ -104,20 +108,39 @@ export function trackerSwitchAsk(to, back = false) {
      its own door then does nothing — and this press waits until it has settled whole, its clean-up included, before
      asking its own; so the flag that says the question is up is never cleared under the new question (the plan's
      reading R5).
-   Resolves as trackerSwitchAsk does: null — nothing to ask; else a promise, true to go on. No door calls it until KR-3. */
+   Resolves as trackerSwitchAsk does: null — nothing to ask; else a promise, true to go on. Since KR-3 the pick (state/pick.ts, behind its movesTrackerAway gate) and the
+   view switch both ways (state/store.ts switchFrom) call it; since KR-4 the bell's door (state/belltap.ts enterForLine,
+   through state/pick.ts trackerAtDoor) and the landing (state/store.ts landOwn) do too. */
 let stayFn = null
 export function onTrackerStay(f) { stayFn = typeof f === 'function' ? f : null }
-/** @param {string} to @param {boolean} [back] @returns {Promise<boolean> | null} */
-export function trackerSwitchAskAtDoor(to, back = false) {
+/* (`still` — handed on to the question, as trackerSwitchAsk's: G1-fix4 item 2) */
+/** @param {string} to @param {boolean} [back] @param {() => boolean} [still] @returns {Promise<boolean> | null} */
+export function trackerSwitchAskAtDoor(to, back = false, still = undefined) {
   if (!beforeSwitch) return null
   if (asked) {
     const old = asked
     if (stayFn) { try { stayFn() } catch (_) { /* never stops a door */ } }
-    return old.then(() => { const p = trackerSwitchAskAtDoor(to, back); return p === null ? true : p })
+    /* (after that wait the press is judged before its own question is drawn: one that will not go through asks nothing) */
+    return old.then(() => {
+      if (typeof still === 'function' && !still()) return false
+      const p = trackerSwitchAskAtDoor(to, back, still)
+      return p === null ? true : p
+    })
   }
   if (!trackerSwitchNeeds()) return null
   trackerCloseOpen('dlg')
-  return trackerSwitchAsk(to, back)
+  return trackerSwitchAsk(to, back, still)
+}
+/* …AND A DOOR THAT GOES THROUGH WITH NOTHING TO ASK OF ITS OWN (step KR-3 — a pick that leaves the Tracker where it is,
+   state/pick.ts): a question another press left standing (the sign-out's or a door's) is answered Stay, as above — its own
+   press then does nothing — and this press waits until it has settled whole before it goes on, so the earlier press never
+   goes on after this one and nothing is left open at the entry. null — no question stands; else a promise, always true. */
+/** @returns {Promise<boolean> | null} */
+export function trackerStayStanding() {
+  if (!asked) return null
+  const old = asked
+  if (stayFn) { try { stayFn() } catch (_) { /* never stops a door */ } }
+  return old.then(() => true, () => true)
 }
 
 /* THE GUARD RAIL'S VIEW OF THE TRACKER'S WINDOWS (the guard rail's plan, docs/superpowers/plans/
@@ -136,6 +159,52 @@ export function trackerWindowsOpen() {
   if (!windowsFn) return []
   try { const w = windowsFn(); return Array.isArray(w) ? w : [] } catch (_) { return [] }
 }
+/* G1-1 — HOW MUCH EACH OF THE TRACKER'S FORMS HOLDS (his D3349, D3364 Q-A: "every window or row he fills in" — "Edit
+   details", the event editor of Edit chart layout and the flex settings; the KR plan §16.3): one `{ boxes, always? }` a form
+   open now — one box each of its fields typed or picked differently from how it opened — each form on its own (D3413,
+   144 A). The Tracker hands its answer over as it loads; never loaded: none. Read by ui/guard.ts (the `trk` row's
+   counts), never by the Tracker itself. */
+let formFn = null
+export function onTrackerFormCount(f) { formFn = typeof f === 'function' ? f : null }
+/** the Tracker's forms open now, each its count — none while it is not loaded or no form of it is open */
+export function trackerFormCount() {
+  if (!formFn) return []
+  try { const c = formFn(); return Array.isArray(c) ? c.filter(x => x && typeof x.boxes === 'number') : [] } catch (_) { return [] }
+}
+/* …AND WHICH WINDOW A COUNT IS (G1-2 — the card's second line names the form whose count asks: a fresh Fable's read of the
+   names, "Back to the builder" 2): the TRK_WINDOWS id of the window that reported this very count (one of
+   trackerFormCount's), so ui/guard.ts reads the name from that window and never from the first Tracker window on the page
+   (Show All's, open under "Edit details", would be named instead). Never loaded: null. */
+let formWinFn = null
+export function onTrackerFormWindow(f) { formWinFn = typeof f === 'function' ? f : null }
+/** the TRK_WINDOWS id of the window whose count this is — null if none of the open forms reported it */
+export function trackerFormWindow(count) {
+  if (!formWinFn) return null
+  try { const w = formWinFn(count); return typeof w === 'string' ? w : null } catch (_) { return null }
+}
+/* G1-6b — "DISCARD WHAT YOU TYPED?" AT THE WAYS OUT OF THE TRACKER'S THREE FORMS (his D3413 140 A: "✕ and Escape ask on every
+   window as a tap outside does … Cancel never"; D3364 121 A; the G1-6 brief's Revision 3 and its second Fable check, F7):
+   "Edit details", "Edit poke-ball" and the flex settings ask first, at their surround (the flex settings' scrim), Escape and
+   the flex settings' ✕ — never at Cancel or Save. The question is the app's, so the app hands its asker in here, the way it
+   hands in "is he an admin?" above (ui/trackerdiscard.ts, loaded with the app); the Tracker calls it at those ways out
+   (core.js closeAsking) with the window's TRK_WINDOWS id and the way's own control (the flex ✕), or none. null — nothing to
+   ask (no form of that window holds two changed boxes, or nobody handed an asker in): close at once, in this same turn;
+   else a promise, true for Discard. */
+let discardAskFn = null
+export function setTrackerDiscardAsk(fn) { discardAskFn = typeof fn === 'function' ? fn : null }
+/** @param {string} win @param {Element | null} [at] @returns {Promise<boolean> | null} */
+export function trackerDiscardAsk(win, at) {
+  if (!discardAskFn) return null
+  try { const p = discardAskFn(win, at || null); return p && typeof p.then === 'function' ? p : null } catch (_) { return null }
+}
+/* ANY "DISCARD WHAT YOU TYPED?" CARD STANDING, WHICHEVER PRESS ASKED IT (the fix round's item 1, chat 325 — Astra's finding 1):
+   a door's card (a squadron picked, the view switch, the bell, an Undo, Logout) as well as one the Tracker asked itself. The
+   app hands its reader in here (ui/trackerdiscard.ts — ui/discard.ts discardStanding); the Tracker's Ctrl+Z and Delete stand
+   aside while it says yes (core.js handleUndoKey, handleDeleteKey), so no chart step is made behind the question. No reader
+   handed in (the Tracker alone, its own tests): false */
+let cardStandingFn = null
+export function setTrackerCardStanding(fn) { cardStandingFn = typeof fn === 'function' ? fn : null }
+export function trackerCardStanding() { if (!cardStandingFn) return false; try { return !!cardStandingFn() } catch (_) { return false } }
 let askingFn = null
 export function onTrackerAsking(f) { askingFn = typeof f === 'function' ? f : null }
 /** the Tracker's unsaved-edits question is up — asked by a pick or a sign-out, over whatever page he is on */
@@ -155,3 +224,12 @@ let closeOpenFn = null
 export function onTrackerCloseOpen(f) { closeOpenFn = typeof f === 'function' ? f : null }
 /** closes a Tracker window that refuses a door, by its id — or, with none, every one open; a job's question ended first */
 export function trackerCloseOpen(id) { if (!closeOpenFn) return; try { closeOpenFn(id) } catch (_) { /* never stops a door */ } }
+/* …AND "EDIT CHART LAYOUT" LEFT OPEN, AT THE VIEW SWITCH THAT DOES NOT MOVE HIS PAGES (step KR-6 — his D2827 B, 27 Nov 26:
+   it closes at the member-view switch on his own squadron too, as on another, where the Tracker's move closes it, D2654
+   E3). The editor is a mode, not a window (TRK_WINDOWS' `counts: 'no'`), so no door's closer reaches it; state/store.ts
+   enterRoleView calls this once the switch has gone through with his pages where they were. core.js leaves the editor by
+   the very path "✓ Done editing chart" runs, dropping nothing. Never loaded: nothing to close. */
+let endArrangeFn = null
+export function onTrackerEndArrange(f) { endArrangeFn = typeof f === 'function' ? f : null }
+/** leaves "Edit chart layout" if it is open, as its own Done does — nothing saved, nothing dropped */
+export function trackerEndArrange() { if (!endArrangeFn) return; try { endArrangeFn() } catch (_) { /* never stops a door */ } }

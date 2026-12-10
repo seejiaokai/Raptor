@@ -23,6 +23,9 @@ import { AvailWindow } from './AvailWindow'
 import { DaysWindow } from './DaysWindow'
 import { SansSettings } from './SansSettings'
 import { InputsSettings } from './InputsSettings'
+import { DiscardCard } from './DiscardCard'
+/* the Tracker's three forms ask "Discard what you typed?" through its bridge — the app's asker handed in as it loads (G1-6b) */
+import './trackerdiscard'
 import { installMissionRoleOffers, reconcileMissionRoleOffer } from './mission-role-offer'
 
 export function App() {
@@ -59,5 +62,5 @@ export function App() {
   if (!SESSION) return <Login />
   const who = roleOf()
   if (who === 'pending' || who === 'off') return <AccessScreen />
-  return <><Shell /><SchedBoard /><CxDialog /><SortAllDialog /><InputEditor /><MedMoveConfirm /><OilWait /><DocViewer /><DutyTplModal /><WaveTplModal /><DayTplModal /><DraftsModal /><SecDefaultSnackbar /><AvailWindow /><ChangesWindow /><DaysWindow /><SansSettings /><InputsSettings /><OilDayList /></>
+  return <><Shell /><SchedBoard /><CxDialog /><SortAllDialog /><InputEditor /><MedMoveConfirm /><OilWait /><DocViewer /><DutyTplModal /><WaveTplModal /><DayTplModal /><DraftsModal /><SecDefaultSnackbar /><AvailWindow /><ChangesWindow /><DaysWindow /><SansSettings /><InputsSettings /><OilDayList /><DiscardCard /></>
 }

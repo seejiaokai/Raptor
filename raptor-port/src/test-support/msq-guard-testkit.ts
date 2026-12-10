@@ -25,9 +25,10 @@ import { openDayPanel, dayPanelDate, closeDayPanel } from '../leavewar/ui/daypan
 import { setStorageKept } from '../ui/savestatus-source'
 import { watchSaves } from '../storage/savewait'
 import { _resetFloatWins } from '../ui/winorder'
+import { resetAnswerTwin } from '../ui/AskCard'
 import { UNIT } from '../engine/unitview'
-import { GUARD_ROWS, whatIsOpen, closeShown, guardAsk, guardCloseShown, rowRefuses, workOn, type GuardRow } from '../ui/guard'
-import { setGuardAsk, setGuardClose } from '../state/guard'
+import { GUARD_ROWS, whatIsOpen, closeShown, guardAsk, guardCloseShown, guardCloseOpen, rowRefuses, workOn, type GuardRow } from '../ui/guard'
+import { setGuardAsk, setGuardClose, setGuardCloseOpen } from '../state/guard'
 import { DAYSWIN, INPSET, SANSSET } from '../ui/pops'
 import { LGEDIT, setLgEdit } from '../state/auth'
 import { switchRoleView } from '../state/store'
@@ -123,7 +124,11 @@ export async function guardTeardown() {
      Cleared here as every other window above is */
   setCxt(null); setSortAll(null)
   setStorageKept(true); watchSaves(null); _resetFloatWins()
-  setGuardAsk(guardAsk); setGuardClose(guardCloseShown)
+  /* (the eater of an answer's double-tap twin — module state with half a second to run: a test ending on an answer never
+     eats the next test's first press; G1-fix3 item 5, the third reads' Opus F3) */
+  resetAnswerTwin()
+  /* (the closing step too — a test that spies on it, the pins of nothing closing at a change he did not make, step KR-4) */
+  setGuardAsk(guardAsk); setGuardClose(guardCloseShown); setGuardCloseOpen(guardCloseOpen)
   sweepLeft(); armed = true
 }
 
@@ -132,7 +137,10 @@ export const tid = (t: string) => $(`[data-testid="${t}"]`)
 export const settle = async () => { await act(async () => { await Promise.resolve(); await Promise.resolve() }) }
 export async function press(el: Element | null, what = 'the control') {
   expect(el, `${what} is drawn`).not.toBeNull()
-  await act(async () => { fireEvent.pointerDown(el!); fireEvent.mouseDown(el!); fireEvent.mouseUp(el!); fireEvent.click(el!) })
+  /* the click carries its count (detail 1), as a person's press does: a click with no count is what a key on a focused
+     button sends, and the menus read it so (ui/SquadronMenu.tsx, ui/Drawer.tsx — `e.detail === 0` opens their list by the
+     keys, the keys put on a row). A press that is meant as a key is the drops kit's keyPress (chat A297, KR-3) */
+  await act(async () => { fireEvent.pointerDown(el!); fireEvent.mouseDown(el!); fireEvent.mouseUp(el!); fireEvent.click(el!, { detail: 1 }) })
   await settle()
 }
 /* a tap on a calendar's day: the press and the lift in one moment, then the click a browser sends (inputscal.test.tsx) */
@@ -223,9 +231,18 @@ export async function typeIn(sel: string, value: string) {
 }
 /* a man of the page's squadron with a sign-in, never the one signed in (his own row does not open) */
 export const otherMan = (): string => Object.keys(PEOPLE).find(id => { const p = (PEOPLE as any)[id]; return !p.special && !p.archived && id !== me() && homeOn(id, todayIso()) === pageUnit('own') && !!document.querySelector(`[data-person="${id}"] .acc-tap:not([disabled])`) })!
-export async function goAdmin(cat: 'Users' | 'Squadrons' = 'Users') {
+export async function goAdmin(cat: 'Users' | 'Squadrons' | 'Data' = 'Users') {
   await doing(() => setPage('admin'))
   await press([...document.querySelectorAll('.adm-cat')].find(b => b.textContent?.startsWith(cat)) || null, `Admin's ${cat}`)
+}
+/* Admin → Data's clear form `idp` (admWipe, admLog): opened on Data, its Period changed — one thing changed (the fix round's
+   item 9: a row a door closes); its way out, the Period put back as it opens */
+const clearPeriod = async (idp: string, m: string) => { await act(async () => { fireEvent.change($(`#${idp}Mode`)!, { target: { value: m } }) }); await settle() }
+function clearOpener(idp: string): Opener {
+  return {
+    open: async () => { await goAdmin('Data'); await clearPeriod(idp, 'on') },
+    outs: { 'put back as it opened': () => clearPeriod(idp, 'before') },
+  }
 }
 export async function openUserRow() {
   await goAdmin()
@@ -404,7 +421,17 @@ export const OPEN: Record<string, Opener> = {
   },
   holimport: {
     open: openHolImport,
-    outs: { Cancel: x('hol-pv-cancel'), 'the Calendar\'s ✕': x('win-days-x') },
+    /* RE-POINTED (G1-6b — his D3413 140 A, "✕ and Escape ask on every window", and D3364 Q-B2, "a sheet read in always
+       asks"): the Calendar's ✕ over a sheet read in now asks "Discard what you typed?" first; Discard closes it as the ✕
+       did, so the way out is the ✕ and then Discard — the card required, never skipped */
+    outs: {
+      Cancel: x('hol-pv-cancel'),
+      'the Calendar\'s ✕, then Discard': async () => {
+        await press(tid('win-days-x'), 'the Calendar\'s ✕')
+        expect(tid('discard-card'), 'a sheet read in asks at the Calendar\'s ✕ (his D3413 140 A, D3364 Q-B2)').not.toBeNull()
+        await press(tid('discard-go'), 'Discard')
+      },
+    },
   },
   oilrevise: {
     open: openOilRevise,
@@ -454,6 +481,23 @@ export const OPEN: Record<string, Opener> = {
       'an add that lands': async () => { await typeIn('#accAddSeat', 'FCP'); await typeIn('#accAddCat', 'B'); await press($('#accAdd'), 'Add person') },
     },
   },
+  /* the fix round's item 9 (chat 325): the Inputs page's "Default window" and Admin → Data's two clear forms, rows a door
+     closes (his D3446, D3349) — each opened, then one thing changed */
+  defwin: {
+    open: async () => {
+      await doing(() => { setPage('inputs'); setInpView('table'); setInpMode('member') })
+      await press($('#inRangeBtn'), 'the dates button')
+      await press($('#inRangeEdit'), '"Default window"')
+      await act(async () => { fireEvent.click($('#inLookSun')!) })
+      await settle()
+    },
+    outs: {
+      Cancel: sel('#inLookCancel'),
+      'put back as it opened': async () => { await act(async () => { fireEvent.click($('#inLookSun')!) }); await settle() },
+    },
+  },
+  clearold: clearOpener('admWipe'),
+  clearlog: clearOpener('admLog'),
   oilday: {
     open: async () => { await doing(() => setOilList({ from: '2026-07-18', to: '2026-07-18', name: 'Holiday' })) },
     outs: { '✕': x('win-oilday-x'), 'Close or Later': async () => press(tid('odl-close') || tid('odl-later'), 'Close or Later'), Escape: escape },
