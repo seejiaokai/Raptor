@@ -1,6 +1,6 @@
 # The file map — where each source file lives and what it does
 
-10 Dec 26 on `claude/file-map-rows-owed-336` (chat 338 — [FILE-MAP-ROWS-OWED]). **Added to the tables below:** a row for each of the 172 files "## Rows owed" listed, each drafted from its own file and checked against it; the list is now empty. The command layer's five go in the engine table beside its other `../command/` rows, the storage's five in the store's table beside its `../storage/` rows; four new tables hold `undo/`, `testing/`, `test-support/` and the start-up file `main.tsx`.
+10 Dec 26 on `claude/file-map-rows-owed-336` (chat 339 — [FILE-MAP-ROWS-OWED]). **Added to the tables below:** a row for each of the 172 files "## Rows owed" listed, each drafted from its own file and checked against it; the list is now empty. The command layer's five go in the engine table beside its other `../command/` rows, the storage's five in the store's table beside its `../storage/` rows; four new tables hold `undo/`, `testing/`, `test-support/` and the start-up file `main.tsx`.
 
 10 Dec 26 on `claude/file-map-check-334` (chat 335 — the check reworked after Astra's and a fresh Opus's reads). Only the table rows under "## File map" now count, each path read from its own table's folder; the 172 files named only in notes, prose or by a wrong-folder path are listed under "## Rows owed" ([FILE-MAP-ROWS-OWED]), a list that only shrinks. **Corrected:** `verid.ts` (an id comes back when a withdrawn amendment is reissued), `../storage/memory.ts` (not every test), `dragdbg.ts` (a corner-tap listener while off), `lift.ts` (the Tracker's reorder dialog only), `../command/permissions.ts` (the resolver is `state/store.ts`'s to install); the state table's `storage/` paths now `../storage/`.
 
@@ -849,7 +849,7 @@ in `docs/handpass/2026-10-04-flight-leading-edge-taper-picture-read.md`; old opt
 
 The app's code files that had no row in the tables below when the document check began to require one (chat 335, 10 Dec 26 — [FILE-MAP-ROWS-OWED]): each was named only in a dated note above, in prose, or by a path written from the wrong folder. Each still needs its row, in its folder's table, saying what it does; when it has one, its line here goes. This list only shrinks: the check refuses a new line (a new file gets its row instead), and a line whose file is gone or has its row.
 
-Empty since 10 Dec 26 (chat 338): every one of the 172 has its row. The heading stays, with nothing under it — the check fails a branch that drops it, so no branch can start a fresh list.
+Empty since 10 Dec 26 (chat 339): every one of the 172 has its row. The heading stays, with nothing under it — the check fails a branch that drops it, so no branch can start a fresh list.
 
 ## File map
 

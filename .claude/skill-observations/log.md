@@ -2979,7 +2979,7 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 
 **Status:** OPEN
 **Date:** 10 Dec 26
-**Session context:** chat 338 — [FILE-MAP-ROWS-OWED] finished; the item to the archive by `backlog-archive.mjs`
+**Session context:** chat 339 — [FILE-MAP-ROWS-OWED] finished; the item to the archive by `backlog-archive.mjs`
 **Skill:** New skill candidate: closing a backlog item (the project's archive steps)
 **Type:** internal
 **Phase/Area:** archiving a finished backlog item
