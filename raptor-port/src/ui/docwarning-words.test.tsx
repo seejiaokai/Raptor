@@ -1,0 +1,118 @@
+// @vitest-environment jsdom
+/* [DOC-WARNING-WORDS] A and B — the document warning's words and the one note for one pick (his D3457, D3458, D3463,
+   9 Dec 26; the look page https://claude.ai/artifact/5v5LeoNNFBEnQgHZudARYz, A1 and B1). A file the browser could not
+   keep is said in his words — "it may be gone after a reload. Keep your own copy." — never "your browser storage may be
+   full", which can lead a person to clear the site's data and wipe everything the app keeps in that browser (D3458).
+   Two files picked at once, one not kept and one refused as over 8 MB: ONE grey note, the warning first, then the
+   refusal, each naming its file (D3457, D3463) — also when the warning comes late (a write refused, or unconfirmed
+   after 3 s: Fable's view, "force the warning first"); two files not kept are said once, both named. The words were
+   drafted by Opus and reviewed by a fresh Fable (D2441): docs/superpowers/briefs/2026-12-09-hosting-trial-fixreads/words/.
+   Driven through the app's one Document button (ui/InputWindow.tsx DocField) as the browser hands it files. */
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { act, useState } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { DocField } from './InputWindow'
+import { HOOKS } from '../engine/hooks'
+import { initStore } from '../state/store'
+import { docBoot, docWarning, DOC_PUT_LIMIT_MS, type DocDurable } from '../state/docs'
+
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+const ONE = "Couldn't save that document: it may be gone after a reload. Keep your own copy."
+const JOINED = "Couldn't save that document: scan1.jpg may be gone after a reload. Keep your own copy. · photo2.jpg is over 8 MB — attach a smaller photo or PDF"
+const TWO = "Couldn't save that document: scan1.jpg and photo2.jpg may be gone after a reload. Keep your own copies."
+const TOO_BIG = 'That file is over 8 MB — attach a smaller photo or PDF'
+
+const file = (name: string, mb = 0.001) => {
+  const f = new File(['x'], name, { type: name.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg' })
+  Object.defineProperty(f, 'size', { value: Math.round(mb * 1024 * 1024) })
+  return f
+}
+/* a drawer that never opens; one that opens but never answers a write; a healthy one */
+const broken = (): DocDurable => ({ load: () => Promise.reject(new Error('no drawer')), put: () => Promise.resolve() })
+const silent = (): DocDurable => ({ load: () => Promise.resolve([]), put: () => new Promise<void>(() => {}) })
+const healthy = (): DocDurable => ({ load: () => Promise.resolve([]), put: () => Promise.resolve() })
+
+let host: HTMLDivElement | null = null, root: Root | null = null
+function Harness() { const [ids, setIds] = useState<string[]>([]); return <DocField ids={ids} onIds={setIds} viewRow={() => ({ person: 'bane', type: 'OML' })} /> }
+async function mount() {
+  host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
+  await act(async () => { root!.render(<Harness />) })
+}
+async function pick(...files: File[]) {
+  const input = host!.querySelector('.docfield input[type=file]') as HTMLInputElement
+  Object.defineProperty(input, 'files', { configurable: true, value: files })
+  await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })) })
+}
+let said: [string, any][] = []
+
+beforeAll(() => {
+  ;(URL as any).createObjectURL = vi.fn(() => 'blob:stub')
+  ;(URL as any).revokeObjectURL = vi.fn()
+  initStore()
+})
+afterEach(async () => {
+  if (root) await act(async () => { root!.unmount() })
+  host?.remove(); host = null; root = null
+  vi.useRealTimers(); vi.restoreAllMocks()
+})
+afterAll(async () => { await docBoot(null) })
+async function start(drawer: DocDurable) {
+  await docBoot(drawer)
+  said = []
+  vi.spyOn(HOOKS, 'toast').mockImplementation((m: any, k: any) => { said.push([String(m), k]) })
+  await mount()
+}
+
+describe('[DOC-WARNING-WORDS] B — the warning\'s words (D3458, D3463)', () => {
+  it('the warning on its own reads his words, never "storage may be full"', () => {
+    expect(docWarning([])).toBe(ONE)
+    expect(ONE).not.toMatch(/storage|full|clear/i)
+  })
+  it('one file the drawer could not keep: one grey note in his words', async () => {
+    await start(broken())
+    await pick(file('scan1.jpg'))
+    expect(said).toEqual([[ONE, 'blocked']])
+  })
+})
+
+describe('[DOC-WARNING-WORDS] A — one pick, one note (D3457, D3463)', () => {
+  it('a file not kept and a file over 8 MB: one grey note, the warning first, each file named', async () => {
+    await start(broken())
+    await pick(file('scan1.jpg'), file('photo2.jpg', 9))
+    expect(said).toEqual([[JOINED, 'blocked']])
+  })
+  it('…in either order of the pick: still the warning first', async () => {
+    await start(broken())
+    await pick(file('photo2.jpg', 9), file('scan1.jpg'))
+    expect(said).toEqual([[JOINED, 'blocked']])
+  })
+  it('two files not kept: said once, both named', async () => {
+    await start(broken())
+    await pick(file('scan1.jpg'), file('photo2.jpg'))
+    expect(said).toEqual([[TWO, 'blocked']])
+  })
+  it('a warning that comes late (no answer in 3 s) still leads, and the refusal is not lost', async () => {
+    vi.useFakeTimers()
+    await start(silent())
+    await pick(file('scan1.jpg'), file('photo2.jpg', 9))
+    expect(said, 'at once: the refusal, as today').toEqual([[TOO_BIG, 'warn']])
+    await act(async () => { vi.advanceTimersByTime(DOC_PUT_LIMIT_MS + 200) })
+    expect(said.slice(1), 'then: one grey note, the warning first, then the refusal').toEqual([[JOINED, 'blocked']])
+  })
+  it('two late warnings of one pick: said once, both named', async () => {
+    vi.useFakeTimers()
+    await start(silent())
+    await pick(file('scan1.jpg'), file('photo2.jpg'))
+    expect(said).toEqual([])
+    await act(async () => { vi.advanceTimersByTime(DOC_PUT_LIMIT_MS + 200) })
+    expect(said).toEqual([[TWO, 'blocked']])
+  })
+  it('(control) a healthy drawer: a file over 8 MB is refused as today, and nothing else is said', async () => {
+    vi.useFakeTimers()
+    await start(healthy())
+    await pick(file('scan1.jpg'), file('photo2.jpg', 9))
+    await act(async () => { vi.advanceTimersByTime(DOC_PUT_LIMIT_MS + 200) })
+    expect(said).toEqual([[TOO_BIG, 'warn']])
+  })
+})
