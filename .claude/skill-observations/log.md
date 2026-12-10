@@ -3176,3 +3176,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** Three runs of the archive command refused before it moved the row. (1) The `**REPLACED BY D<n> (<date>).**` mark was put at the head of the "what it means" cell; the tool reads it only right after the date (the words cell's start), so it still treated D3384 as live and asked for a page line stating it. (2) The NARROWED marks on D761, D1770 and D2444 were re-pointed as "NARROWED … BY D3384, RESTATED … BY D3464", and then as "BY D3464 (first … by D3384 …)"; the tool takes every ruling number inside a mark as a ruling that changes the row, so it asked for D3384 to be cited on 14 page lines — the opposite of archiving it.
 **Suggested improvement:** In DECISIONS.md step 2, one sentence: "When the old ruling had narrowed others, re-point each NARROWED mark to the new ruling alone — no other ruling number inside the mark (name the old one in words, or leave it to the archive row); the REPLACED mark goes right after the date, before his words." Or make the tool say which mark it read and where.
 **Principle:** A record format read by a tool must be written the tool's way; when a step's wording ("start the cell right after the date") is precise, follow it literally rather than by sense.
+
+### Observation 1299: A global text swap in an edit script changed a date as well as the count it meant to fix
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** Chat 346 (the hosting trial's FULL check) put a helper's roll-call into the evidence sheet by a script; the script's row count was wrong (26, not 27), and it was corrected by swapping every "26" in the script for "27". Numbered past 1298, the highest on the open branches (the guard rail and batch chats), not on this branch.
+**Skill:** New skill candidate: edit-scripts (the project's notes on writing one-off edit scripts)
+**Type:** open-source
+**Phase/Area:** correcting a constant in a script already written
+
+**Issue:** The swap also turned the note's date "11 Dec 26" into "11 Dec 27" inside the text the script wrote into a tracked document; it was caught only by reading the inserted line back. A constant and a date shared the same digits.
+**Suggested improvement:** When a value in a script must change, change it at its one site (a named constant, or an edit of the exact line), never by a whole-file text swap; after any scripted write into a document, read back the lines it wrote before committing.
+**Principle:** A text swap meant for one value reaches every place the same characters occur; name the value once and change it there, and read back what a script wrote.
