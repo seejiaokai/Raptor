@@ -1,7 +1,7 @@
 # KR-8 — the fresh reader's check of each ruling pair: the read
 
 Fresh, blind reader, 7 Dec 26, branch `claude/msq-s1-guard-6ae5e1` (commit `af8371a7b`). Read: the brief; the full rows of
-D2825, D2741, D2813, D2814, D2740, D2654, D2627, D2729, D3349, D3364, D2836, D2742, D2594, D3191, D3377, D3378 (shell grep);
+D2825, D2741, D2813, D2814, D2740, D2654, D2627, D2729, D3349, D3364, D2836, D2742, D2594, D3191, D3488, D3378 (shell grep);
 the People & accounts page lines the brief names (104, 105, 185–187, 191–193); the How we work lines 158–159; the plan
 §0 and §12. Nothing else. No file changed but this one.
 
@@ -70,10 +70,10 @@ kept") — taken away by D2825; the mark's "no question (one box, D3349)" is a c
 kept for G1's question, marked "the agent's reading, for G1-1" — correctly labelled. Q9 as D2742 narrowed it — right (the
 Retry refusal it ends in is the "Not saved" stop D2825 keeps). Q1, Q5–Q8, Q10 and the open reach-test reading stand.
 
-**8. D3377 → D3378 (REPLACED) — HOLDS.** Every clause of D3377 is carried by D3378, restated whole: the account ending 9
+**8. D3488 → D3378 (REPLACED) — HOLDS.** Every clause of D3488 is carried by D3378, restated whole: the account ending 9
 Dec 26; past about 93% in steps; reading the figure before each; at the line, or with no room for the next step, stop at
 the last finished step, pushed, and hand off; the next account keeps D3191's 98%, marked "the agent's reading, as
-D3377's". Only the figure changes (99% → 100%). D3191's mark matches. Side note on the How we work line 158 (the line
+D3488's". Only the figure changes (99% → 100%). D3191's mark matches. Side note on the How we work line 158 (the line
 citing D3378): it does not carry D3378's "pushing after each" step nor "the little he says lies past 100% for the wrap-up
 only" — a limit on what that room is for. Suggested for line 158: "…reading the figure before each and pushing after
 each, … (100% till 9 Dec 26, any room past it for the wrap-up only)…". Line 159 is consistent.
