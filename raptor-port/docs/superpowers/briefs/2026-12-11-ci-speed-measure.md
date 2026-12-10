@@ -64,5 +64,9 @@ they are split across the machines.
   full check), and against the runner guard's register check (D3392), which reads every named test on every run.
   Not recommended.
 
+**His answer (11 Dec 26, D3900): "A and Fable plan"** — A is built now; a fresh Fable writes a plan for when GitHub
+runs every test and when only the tests of the areas a change touches (a smarter C, keeping a full run before his
+"merge live"), read blind by Astra and a fresh Opus and put to him before any of it is built.
+
 Not offered: bigger, paid GitHub machines (billed by the minute even on a public project — deploy.yml's header, D822);
 more caching (setup is already under half a minute a leg).

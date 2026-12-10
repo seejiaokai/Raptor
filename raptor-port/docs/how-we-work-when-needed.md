@@ -92,6 +92,7 @@ a converted area). His words and the readings he was told are in the full rows,
 
 ## Order of work
 
+- GitHub's run on a pull request is made shorter — [CI-SPEED] [D3900]: one-off, on his "A and Fable plan": GitHub's test work is to be evened out across its machines now (option A of [CI-SPEED]), live only on his "merge live"; beside it a fresh Fable writes a plan for when GitHub runs every test and when only the tests of the areas a change touches, read blind by Astra and a fresh Opus and put to him before any of it is built; D1089 stands until he rules.
 - The faults Fable's reads of 21–22 Nov found outside the two-squadron work are fixed now, a job of their own from `main`, the OIL one first [D2268].
 - Every bell line saying an earlier line no longer stands is reworded in the plain style of the SANS lines, an input's "Deleted" line too, a job of its own after them, drawn first, Fable rewording — [BELL-WORDS-CLEAR] [D2392, D2393, D2563].
 - Fable fixes the lapse that let a builder's reading pass as his rule through every layer (lesson 32), the rules made clearer if needed, and plans and reviews an audit of the designs and the app's words against his rulings, Opus doing the work; both of Fable's plans go ahead, the audit's core first — OIL, the published schedule, permissions, SANS and inputs, the bell, the builders' readings in the code — low-harm questions in one list — [READINGS-LAPSE-FIX] [D2567, D2610].
