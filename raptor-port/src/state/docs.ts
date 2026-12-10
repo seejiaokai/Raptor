@@ -192,7 +192,7 @@ function newDocId(): string {
 /* `onLost` and `track` are one pick's (docPick, below): `onLost` stands in for the boot's warning for this upload, and
    `track` is handed this upload's wait, so the pick can say every file of it in one note */
 export type DocUpload = { id: string, name: string, unsure: () => boolean, hush: () => void }
-export function docAdd(file: { name?: any, type?: any, size?: any } & Blob, opts?: { quiet?: boolean, onLost?: (rec: DocRec) => void, track?: (u: DocUpload) => void }): { id: string, why: string } {
+export function docAdd(file: { name?: any, type?: any, size?: any } & Blob, opts?: { quiet?: boolean, onLost?: (rec: DocRec, why?: 'late' | 'refused') => void, track?: (u: DocUpload) => void }): { id: string, why: string } {
   if (!file) return { id: '', why: 'No file was chosen' }
   if (!docAccepts(file.type)) return { id: '', why: 'That file is not a photo or a PDF' }
   if (+file.size > DOC_MAX) return { id: '', why: 'That file is over 8 MB — attach a smaller photo or PDF' }
@@ -236,9 +236,11 @@ export function docAdd(file: { name?: any, type?: any, size?: any } & Blob, opts
        screen while nobody is signed in (sign-out's reload waits for it — ui/logout.ts), never to someone else who signed
        in on this page before it came — the next person at this computer never reads of a file not theirs */
     const by = whoIsIn()
-    const fail = () => {
+    /* why it is told: 'late' — unconfirmed after the wait; 'refused' — the drawer said no (a pick says the other files
+       still unconfirmed only with a late one — R8 of chat 346's reads) */
+    const fail = (why: 'late' | 'refused' = 'refused') => {
       try {
-        if (!told && boot === bootCount) { told = true; const now = whoIsIn(); if (tell && (now === null || now === by)) tell(dr) }
+        if (!told && boot === bootCount) { told = true; const now = whoIsIn(); if (tell && (now === null || now === by)) tell(dr, why) }
       } finally { done() }
     }
     try {
@@ -252,19 +254,19 @@ export function docAdd(file: { name?: any, type?: any, size?: any } & Blob, opts
            one. Cleared the moment the write settles, so a healthy save leaves
            no timer behind; a write that lands after the warning says nothing
            more (the warning said "may not", and early beats silent). */
-        wait = setTimeout(fail, DOC_PUT_LIMIT_MS)
+        wait = setTimeout(() => fail('late'), DOC_PUT_LIMIT_MS)
         waits.add(wait)
         counted = true
         writesWaiting++
         /* its pick may say it with another file's warning, a moment early: told then, still counted until it settles */
         if (opts && opts.track) opts.track({ id, name: rec.name, unsure: () => counted && !told, hush: () => { told = true } })
-        p.then(done, fail)
+        p.then(done, () => fail('refused'))
       }
     } catch { if (!quiet) fail() }
     /* queued behind a drawer that has not opened: told now, not after the
        wait (durableOpening, above) — and so neither waited for nor counted;
        a later refusal then says nothing more for this upload */
-    if (durableOpening && !quiet) fail()
+    if (durableOpening && !quiet) fail('late')
   } else if (durableFailed && !quiet) {
     /* the drawer never opened, so there is nothing to write to: this file
        lives in memory only and will not survive a reload. Say so through the
@@ -295,9 +297,10 @@ const namedWhy = (name: string, why: string) => (why.startsWith('That file ') ? 
    what the pick says is said as ONE note (D3457, D3463). A file not kept and a file refused: one grey note, the warning
    first, then the refusal, each naming its file. Two files not kept: said once, both named. A warning that comes late — a
    write refused, or unconfirmed after DOC_PUT_LIMIT_MS — still leads and still carries the pick's refusals (the refusal
-   said at once on its own would otherwise be replaced: Fable's view of 9 Dec 26); any other file of the pick still
-   unconfirmed at that moment is said in the same note and not again (it was started in the same instant, so its own wait
-   is up within moments). Said inside the write's own warning, before the write is let go: a sign-out waiting on it reads
+   said at once on its own would otherwise be replaced: Fable's view of 9 Dec 26); with a warning that came because its
+   wait ran out, any other file of the pick still unconfirmed is said in the same note and not again (started in the same
+   instant, its own wait is up within moments). A refused write is said alone, with the pick's refusals: the others may
+   still land, and a file kept must never be named "may be gone" (R8 of chat 346's reads). Said inside the write's own warning, before the write is let go: a sign-out waiting on it reads
    the note's time on screen as it wakes (ui/logout.ts, D3459). A pick with nothing lost says each refusal as it always did.
    Returns the ids stored, in the pick's order. */
 export function docPick(files: readonly any[], say: (msg: string, kind: 'blocked' | 'warn') => void): string[] {
@@ -305,10 +308,10 @@ export function docPick(files: readonly any[], say: (msg: string, kind: 'blocked
   const ups: DocUpload[] = []
   let picking = true
   const note = (names: readonly string[]) => [docWarning(names.length > 1 || refused.length ? names : []), ...refused].join(' · ')
-  const onLost = (rec: DocRec) => {
+  const onLost = (rec: DocRec, why: 'late' | 'refused' = 'refused') => {
     if (picking) { if (!lost.includes(rec.name)) lost.push(rec.name); return }
     const names = new Set<string>()
-    for (const u of ups) {
+    if (why === 'late') for (const u of ups) {
       if (u.id !== rec.id && !u.unsure()) continue
       if (u.id !== rec.id) u.hush()
       names.add(u.name)

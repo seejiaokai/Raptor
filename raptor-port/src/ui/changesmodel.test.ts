@@ -598,3 +598,56 @@ describe('a standby row on the changes window', () => {
     expect(itemOf(row({ key: 'ff:1.0.0.to', lbl: 'VL · take-off' })).detail, 'a live flying row').toBe('Take-off')
   })
 })
+
+describe('R1 (chat 346 reads — Opus 1, Fable F1): a publish withdrawn by the Unpublish button is no netting point', () => {
+  const SODB = { key: 'a:1.5.0', lbl: 'Programme · SODB' }
+  const TUE = '2026-07-14'
+  it('put on before the publish, the Original withdrawn, taken off after → no count (the man is where he started)', () => {
+    put(row({ ...SODB, from: '—', to: 'bane', step: 'p.s1' }), row({ lbl: 'Published — the Original', sect: 'day', step: 'p.s6' }),
+      row({ lbl: 'The Original withdrawn', sect: 'day', step: 'p.s7' }), row({ ...SODB, from: 'bane', to: '—', step: 'p.s8' }))
+    expect(linesFor([TUE], newTo('stiff')), 'the window still lists all four').toHaveLength(4)
+    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(0)
+  })
+  it('a published day whose amendment is withdrawn: the netting point goes back to the Original\'s publish', () => {
+    put(row({ ...SODB, from: '—', to: 'bane' }), row({ lbl: 'Published — the Original', sect: 'day' }),
+      row({ ...SODB, from: 'bane', to: 'hex' }), row({ lbl: 'Published — AL1', sect: 'day' }),
+      row({ lbl: 'AL1 withdrawn', sect: 'day' }), row({ ...SODB, from: 'hex', to: 'bane' }))
+    /* after the Original: bane → hex, then hex → bane — put back; the AL1 publish and its withdrawal count nothing; before
+       the Original's publish (the put-on and the publish's own line) counts as it always did (F2 above) */
+    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(2)
+  })
+  it('(left as it was) a publish still standing is the netting point: put on, published, taken off → 3 (F2 above)', () => {
+    put(row({ ...SODB, from: '—', to: 'bane' }), row({ lbl: 'Published — the Original', sect: 'day' }), row({ ...SODB, from: 'bane', to: '—' }))
+    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(3)
+  })
+  it('(left as it was) the Undo of an Unpublish leaves the publish standing', () => {
+    put(row({ ...SODB, from: '—', to: 'bane' }), row({ lbl: 'Published — the Original', sect: 'day' }),
+      row({ lbl: 'The Original withdrawn', sect: 'day', step: 'p.s7' }), row({ lbl: 'Undo — Unpublish', sect: 'day', rv: 'undo', steps: ['p.s7'] }),
+      row({ ...SODB, from: 'bane', to: '—' }))
+    expect(dayCounts(newTo('stiff'))[TUE]!.all, 'the put-on, the publish, the take-off — the withdrawal and its Undo nothing').toBe(3)
+  })
+})
+
+describe('R5 (chat 346 reads — Astra 4, Fable F3): a note’s words and its public / scheduler-only switch count apart', () => {
+  /* state/changelines.ts keeps the switch's line under the note's own key ("pn:<day>") — the key its words ride too */
+  const NOTE = { key: 'pn:1', lbl: 'Programme notes' }
+  const PUB = { ...NOTE, lbl: 'Programme notes · view-only' }
+  const TUE = '2026-07-14'
+  it('made public, its words changed, made scheduler-only again → "1 change" (the words)', () => {
+    put(row({ ...PUB, from: 'scheduler-only', to: 'public', step: 'p.s1' }),
+      row({ ...NOTE, from: 'old words', to: 'new words', step: 'p.s2' }),
+      row({ ...PUB, from: 'public', to: 'scheduler-only', step: 'p.s3' }))
+    expect(linesFor([TUE], newTo('stiff')), 'the window still lists all three').toHaveLength(3)
+    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(1)
+  })
+  it('its words changed, then made public → "2 changes"', () => {
+    put(row({ ...NOTE, from: 'old words', to: 'new words', step: 'p.s2' }),
+      row({ ...PUB, from: 'scheduler-only', to: 'public', step: 'p.s1' }))
+    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(2)
+  })
+  it('words typed back by hand, then public and back again → no count (before: "1 change")', () => {
+    put(row({ ...NOTE, from: 'old words', to: 'new words' }), row({ ...NOTE, from: 'new words', to: 'old words' }),
+      row({ ...PUB, from: 'scheduler-only', to: 'public' }), row({ ...PUB, from: 'public', to: 'scheduler-only' }))
+    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(0)
+  })
+})

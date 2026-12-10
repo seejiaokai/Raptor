@@ -3189,3 +3189,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The swap also turned the note's date "11 Dec 26" into "11 Dec 27" inside the text the script wrote into a tracked document; it was caught only by reading the inserted line back. A constant and a date shared the same digits.
 **Suggested improvement:** When a value in a script must change, change it at its one site (a named constant, or an edit of the exact line), never by a whole-file text swap; after any scripted write into a document, read back the lines it wrote before committing.
 **Principle:** A text swap meant for one value reaches every place the same characters occur; name the value once and change it there, and read back what a script wrote.
+
+### Observation 1300: Blind readers running at once each need their own copy of the code
+
+**Status:** OPEN
+**Date:** 2026-12-11
+**Session context:** Chat 346/350, the hosting trial's FULL check: three code readers (Astra, a fresh Opus, a fresh Fable) read one exported copy of the branch at the same time, each writing proof tests into it
+**Skill:** New skill candidate: blind-code-read (the project's codex-guide recipe, "Reading a commit")
+**Type:** open-source
+**Phase/Area:** setting up the readers' working copies
+
+**Issue:** The three readers shared one exported copy. Each wrote its proof-test files into that copy while it ran, so a reader could see another reader's proof files and their names, which breaks the readers' blindness. Each file was moved out as its reader finished, but by then the others could already have seen it. (Numbered 1300, past the msq branches' 1298 and this branch's 1299.)
+**Suggested improvement:** In the read-a-commit recipe, make one exported copy per reader a fixed step (named by the reader, e.g. `rc-astra`, `rc-opus`, `rc-fable`), each with its own dependency link, and say that a shared copy is never used for readers running at the same time.
+**Principle:** Independent reviewers working at the same time must not share a writable workspace: anything one writes there is evidence the others can see.

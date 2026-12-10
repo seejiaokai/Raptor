@@ -108,6 +108,20 @@ describe('[DOC-WARNING-WORDS] A — one pick, one note (D3457, D3463)', () => {
     await act(async () => { vi.advanceTimersByTime(DOC_PUT_LIMIT_MS + 200) })
     expect(said).toEqual([[TWO, 'blocked']])
   })
+  /* R8 of chat 346's reads (Opus 4): a write the drawer REFUSES quickly is said at once — and the pick's other file, its
+     write still under way and about to land, was named with it as "may be gone": a file that was kept */
+  it('R8: one file refused at once, the other kept a moment later → only the refused one is said', async () => {
+    vi.useFakeTimers()
+    await start({
+      load: () => Promise.resolve([]),
+      put: r => r.name === 'scan1.jpg'
+        ? new Promise<void>((_, no) => { setTimeout(() => no(new Error('quota')), 50) })
+        : new Promise<void>(ok => { setTimeout(ok, 250) }),
+    })
+    await pick(file('scan1.jpg'), file('photo2.jpg'))
+    await act(async () => { await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS + 200) })
+    expect(said, 'scan1 alone — photo2 was kept').toEqual([[ONE, 'blocked']])
+  })
   it('(control) a healthy drawer: a file over 8 MB is refused as today, and nothing else is said', async () => {
     vi.useFakeTimers()
     await start(healthy())

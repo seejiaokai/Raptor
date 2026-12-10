@@ -33,7 +33,7 @@
    The subscriber is registered once, at boot (initStore). */
 import { onCommit, activeEnvelope } from '../command'
 import type { CommitEnvelope, Change } from '../command/types'
-import { ELOG, logAction, keyLabel, elogStepId, type LineAt } from '../engine/editlog'
+import { ELOG, logAction, keyLabel, elogStepId, elogStepUnits, type LineAt } from '../engine/editlog'
 import { stepSeqs } from '../undo/timeline'
 import { parseHideDetail } from '../engine/hidedetail'
 import { decodeRoleId, roleAnswerName, roleSideWord } from '../engine/mission-role'
@@ -694,7 +694,16 @@ export function logReversed(entry: { label?: string; forward?: Change[]; madeAt?
      26 — Astra 5). A step made before this page life kept it (none now) reads the squadron now, as before. */
   const seq = (entry as any).seq
   const unit = (typeof seq === 'number' && LINE_UNIT.has(seq) ? LINE_UNIT.get(seq) : peopleLineUnit(entry.forward || [], typeof entry.madeAt === 'number' ? dayOfMs(entry.madeAt) : rosterToday())) || undefined
-  const say = (text: string, at: LineAt) => logAction(null, text, unit ? { ...at, ...rev, unit } : { ...at, ...rev })
+  /* …and any other step's Undo goes where the step's own lines were filed (R6 of chat 346's reads, Fable F2): a 142 man's
+     input changed with 149 in view is filed in 142, and its Undo filed in 149 left 142 counting the change taken back
+     (D3461). A step filed in two squadrons gets its line in each; a step with no line known this page life, the squadron
+     in view, as before */
+  const homes = unit ? [] : elogStepUnits(rev.steps)
+  const say = (text: string, at: LineAt) => {
+    if (unit) logAction(null, text, { ...at, ...rev, unit })
+    else if (homes.length) for (const h of homes) logAction(null, text, { ...at, ...rev, unit: h })
+    else logAction(null, text, { ...at, ...rev })
+  }
   if (!sorted.length) {
     /* an Undo line only where its change wrote a line of its own (the change-recording plan §11.9, walker A2-F5): the
        roster, the war's ledger and its postings write theirs dated today (changeLinesFor below), so their Undo does too;

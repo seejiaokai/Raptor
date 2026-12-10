@@ -152,6 +152,24 @@ const mintLineId = () => `${PAGE}.${(++LINE_N).toString(36).padStart(6, '0')}`
 /* a step's identity on the saved lines: this page life's part and the command's number — `<page>.s<seq>`, never the shape
    of a lineId. An Undo reaches only this page life's steps, so the number needs no more than the page to be unique. */
 export const elogStepId = (seq: number) => `${PAGE}.s${seq.toString(36)}`
+/* WHERE EACH STEP'S LINES WERE FILED, this page life (R6 of chat 346's reads, Fable F2): a step's line about one man is
+   filed in HIS squadron, whatever squadron is in view (push, below) — so its Undo's line, which names nobody, must go
+   there too, or the two never meet in one list and that squadron still counts the change taken back (D3461). The newest
+   500 steps, as state/changelines.ts LINE_UNIT keeps them; an Undo reaches only this page life's steps. */
+const STEP_UNITS = new Map<string, Set<string>>()
+const STEP_UNITS_CAP = 500
+function noteStepUnit(step: string, u: string): void {
+  const s = STEP_UNITS.get(step)
+  if (s) { s.add(u); return }
+  STEP_UNITS.set(step, new Set([u]))
+  if (STEP_UNITS.size > STEP_UNITS_CAP) STEP_UNITS.delete(STEP_UNITS.keys().next().value as string)
+}
+/* the squadrons the given steps' lines were filed in, this page life — none known: [] */
+export function elogStepUnits(steps: readonly string[]): string[] {
+  const out = new Set<string>()
+  for (const st of steps) for (const u of STEP_UNITS.get(st) || []) out.add(u)
+  return [...out]
+}
 /* the history's order: (t, lineId) — a position is the pair */
 export type LinePos = { at: number; lineId: string }
 export const posOf = (r: { t: number; lineId: string }): LinePos => ({ at: r.t, lineId: r.lineId })
@@ -482,6 +500,7 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
     /* the step it is a line of, asked as it is kept — inside its command (the state layer answers: state/store.ts) */
     const st = row.rv ? null : HOOKS.elogStep()
     const r = { ...row, u, lineId: mintLineId(), seq: ELOG.next++, ...(st != null ? { step: elogStepId(st) } : {}) } as ELogRow
+    if (r.step) noteStepUnit(r.step, u)
     /* the list in memory is the unit in view's only (elogLoad); another squadron's line is saved, and read with it */
     if (u === UNIT) ELOG.rows.push(r)
     writeRow(r)

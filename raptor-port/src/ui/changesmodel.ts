@@ -25,7 +25,7 @@ import { ridKey, posKey } from '../engine/rowids'
 import { PEOPLE } from '../engine/people'
 import { INPUTS, idsOf, inpById, inpLabel, leadOf } from '../engine/inputs'
 import { namesOf } from './inputscal-model'
-import { dayApproved, approvedDays, signShown, SIGN_ROLES } from '../engine/publish'
+import { SCHED, dayApproved, approvedDays, signShown, SIGN_ROLES } from '../engine/publish'
 import { inVersionLook } from './html'
 
 export type CLine = {
@@ -443,15 +443,41 @@ function signLine(r: ELogRow, wkDates: string[], cut: Map<string, number>): { di
 }
 /* a publish's own line (state/changelines.ts boundaryLines): the day's issued version starts here */
 const isPublishLine = (r: ELogRow) => !r.key && r.sect === 'day' && r.lbl.startsWith('Published — ')
+/* the version a publish line issues, and the one a withdrawal line takes back (the same writer: "Published — the
+   Original" / "Published — AL1"; "The Original withdrawn" / "AL1 withdrawn") — '' for any other line */
+const publishVer = (r: ELogRow) => (isPublishLine(r) ? r.lbl.slice('Published — '.length).toLowerCase() : '')
+const withdrawVer = (r: ELogRow) => (!r.key && r.sect === 'day' && /^(The Original|AL\d+) withdrawn$/.test(r.lbl) ? r.lbl.slice(0, -' withdrawn'.length).toLowerCase() : '')
+/* a note's public / scheduler-only switch (state/changelines.ts, sched.notePub): "<note> · view-only", public ↔ scheduler-only */
+const PUB_VALS = ['public', 'scheduler-only']
+const isPubSwitch = (r: ELogRow) => !!r.key && !isPersonKey(r.key) && r.lbl.endsWith(' · view-only') && PUB_VALS.includes(r.from) && PUB_VALS.includes(r.to)
 function netRows(dates: string[], undone: Set<string>, keep: (r: ELogRow) => boolean): ELogRow[] {
   const rows = ELOG.rows.filter(r => dates.some(d => rowTouches(r, d)) && !r.rv && !(r.step && undone.has(r.step)) && keep(r))
-  const cut = new Map<string, number>(), want = new Set(dates)
-  /* a publish taken back by Undo is no cut: the day is not published again (chat 345's walk, W2-1; Fable's M1) */
-  for (const r of ELOG.rows) if (r.date && isPublishLine(r) && want.has(r.date) && !(r.step && undone.has(r.step))) cut.set(r.date, Math.max(cut.get(r.date) ?? 0, r.seq))
+  const want = new Set(dates)
+  /* THE NETTING POINT: the day's newest publish still standing. A publish taken back by Undo is no cut — the day is not
+     published again (chat 345's walk, W2-1; Fable's M1); nor is one withdrawn by the day's Unpublish button (R1 of chat
+     346's reads — Opus 1, Fable F1: the Unpublish left the withdrawn publish as the cut, and "a man put on, four
+     sign-offs, published, unpublished" read "7 changes" where its Undo reads "1"). Oldest first, per day, a stack of the
+     publishes standing: a withdrawal takes off the newest of its own version ("The Original withdrawn" takes "Published —
+     the Original"), so a withdrawn amendment puts the cut back on the version before it. A publish and its withdrawal are
+     a thing put back (D3461): both lines count nothing (the writer's reading, put to him) */
+  const stacks = new Map<string, { ver: string; r: ELogRow }[]>(), spent = new Set<ELogRow>()
+  for (const r of ELOG.rows) {
+    if (!r.date || !want.has(r.date) || (r.step && undone.has(r.step))) continue
+    const ver = publishVer(r)
+    if (ver) { stacks.set(r.date, [...(stacks.get(r.date) || []), { ver, r }]); continue }
+    const wv = withdrawVer(r)
+    if (!wv) continue
+    const st = stacks.get(r.date) || []
+    for (let i = st.length - 1; i >= 0; i--) if (st[i]!.ver === wv) { spent.add(st[i]!.r); spent.add(r); st.splice(i, 1); break }
+  }
+  const cut = new Map<string, number>()
+  for (const [d, st] of stacks) if (st.length) cut.set(d, st[st.length - 1]!.r.seq)
   const byPlace = new Map<string, ELogRow[]>()
   for (const r of rows) {
     if (!r.key || r.seq <= (cut.get(r.date || '') ?? 0)) continue
-    const k = `${r.date}|${r.key}`
+    /* a note's words and its public / scheduler-only switch ride one key (state/changelines.ts, sched.notePub): netted
+       together, a real change of words could count nothing — so the switch nets apart (R5 of chat 346's reads) */
+    const k = `${r.date}|${r.key}${isPubSwitch(r) ? '|pub' : ''}`
     byPlace.set(k, [...(byPlace.get(k) || []), r])
   }
   /* a place that changed nothing drops out; one that changed is ONE change, from its first "from" to its last "to" (its
@@ -495,6 +521,7 @@ function netRows(dates: string[], undone: Set<string>, keep: (r: ELogRow) => boo
     if (box[s.role]) lastSigned.set(`${s.di}|${s.role}`, r)
   }
   for (const r of lastSigned.values()) swap.set(r, r)
+  for (const r of rows) if (spent.has(r)) swap.set(r, null)   // a publish withdrawn, and its withdrawal: nothing (above)
   if (!swap.size) return rows
   const out: ELogRow[] = []
   for (const r of rows) { const s = swap.has(r) ? swap.get(r) : r; if (s) out.push(s) }
@@ -520,9 +547,10 @@ export function dayCounts(isNew: IsNew = r => isNewToMe(r)): Record<string, { fr
 }
 /* ONE DAY'S COUNTS for the day's chip (ui/html.ts dayStatHTML — drawn on every render of every day heading), memoised
    on everything that can change them: the history (its next number and its length — a sweep shortens it), the seen
-   record, the loaded week and who is looking */
+   record, the loaded week, who is looking, and the sign-off boxes as they stand (the netting reads them — signShown —
+   and the app empties them itself, writing no line: a publish's Undo, schedPostRestore; R10 of chat 346's reads) */
 let MEMO = { k: '', v: {} as Record<string, { fresh: number; all: number }>, week: -1 }
-const memoKey = () => `${ELOG.next}|${ELOG.rows.length}|${SEEN_VER}|${CURWEEK}|${me() || ''}`
+const memoKey = () => `${ELOG.next}|${ELOG.rows.length}|${SEEN_VER}|${CURWEEK}|${me() || ''}|${JSON.stringify(SCHED.sign || {})}`   // the names in the boxes: small; what they signed changes only with a line
 export function chgDayCounts(di: number): { fresh: number; all: number } {
   const k = memoKey()
   if (MEMO.k !== k) MEMO = { k, v: dayCounts(), week: -1 }

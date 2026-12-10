@@ -17,8 +17,8 @@ import { applyDrop, setDrag } from './drag'
 import { boardMbtn, cxCommit } from './board'
 import { chgDayCounts, linesFor, weekNew } from './changesmodel'
 import { writeSign } from './oilsign'
-import { SCHED, dayApproved, signShown } from '../engine/publish'
-import { commitSetDayApproved } from '../state/sched-commit'
+import { SCHED, dayApproved, signShown, signClear } from '../engine/publish'
+import { commitSetDayApproved, commitUnpublish } from '../state/sched-commit'
 
 const WEEK0 = JSON.stringify(DAYS)
 beforeEach(() => { DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0)) })
@@ -206,5 +206,41 @@ describe('[DRAFT-COUNT-AFTER-UNDO] a day not yet published counts the net change
     expect(globalUndo().ok, 'the drop undone').toBe(true)
     expect(signShown(FRI).cur, 'the content put back: the name returns').toBe(PID.saber)
     expect(count().all, 'the sign-off alone').toBe(1)
+  })
+
+  /* R10 of chat 346's reads (Fable F6, Astra's tidiness note): the count reads the boxes as they stand, and the app can
+     empty them without writing a line (state/sched-commit.ts schedPostRestore → signClear). The day's chip remembers its
+     count between redraws; it must notice the boxes changed. No press found that empties them with no line at all — this
+     holds the memory to the boxes, so a later one cannot leave a stale count. */
+  /* R1 of chat 346's reads (Opus 1, Fable F1): the same day as F4's publish case, the publish taken back by the day's own
+     Unpublish button instead of the top bar's Undo. The withdrawn publish stayed the day's netting point, so the man and
+     the four sign-offs before it counted as written and the publish and its withdrawal counted too: "7 changes". A publish
+     and its withdrawal count nothing — the writer's reading of D3461 (a thing put back), put to him. */
+  it('R1: a man put on, four sign-offs, published, then the Unpublish button → "1 change" (the man), as by Undo', () => {
+    asSaber()
+    const [x] = freeRows()
+    fromCrewList(PID.hunter, x!)
+    signAll(PID.saber)
+    expect(count().all, 'the man and four sign-offs').toBe(5)
+    expect((commitSetDayApproved(FRI, true) as { ok?: boolean }).ok, 'Publish day').toBe(true)
+    expect((commitUnpublish(FRI) as { ok?: boolean }).ok, 'the Unpublish button').toBe(true)
+    expect(dayApproved(FRI), 'the day is not published').toBe(false)
+    expect(count().all, 'the man alone').toBe(1)
+    expect(linesFor([fri()]).length, 'the window still lists every line: the man, four sign-offs, the publish, its withdrawal').toBe(7)
+  })
+  it('R1: signed, published and unpublished, nothing else → no count', () => {
+    asSaber()
+    signAll(PID.saber)
+    expect((commitSetDayApproved(FRI, true) as { ok?: boolean }).ok, 'Publish day').toBe(true)
+    expect((commitUnpublish(FRI) as { ok?: boolean }).ok, 'the Unpublish button').toBe(true)
+    expect(count().all).toBe(0)
+  })
+
+  it('R10: the boxes emptied with no line written → the chip\'s remembered count follows them', () => {
+    asSaber()
+    writeSign(FRI, 'cur', PID.saber)
+    expect(count().all, 'the sign-off').toBe(1)
+    signClear(FRI)
+    expect(count().all, 'the box is empty: nothing').toBe(0)
   })
 })

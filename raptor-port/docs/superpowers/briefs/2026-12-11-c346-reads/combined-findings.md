@@ -35,3 +35,27 @@ undone line's person is the Undo's (D148).
 
 **Tidiness** (filed, not fixed): the four reports' notes — stale comments in `logout.ts` (the note holds up to 12 s, not
 4.2–7), `changesmodel.ts` header and step-2 comment, `docPick`'s "within moments", the first test's "two free rows".
+
+## Chat 350 — where each stands (11 Dec 26)
+
+- **Reproduced by the host, every one now:** R1 (Opus proof 2, Fable proofs 3 and 3b), R4 (Opus proof 3, Fable proof 4),
+  R5 (Fable proof 2 too), R6 (Fable proof 1), R7 (Opus proof 1), R8 (Opus proof 4) — each failed on 68d3aa686 as its
+  reader said; the three control cases passed.
+- **Fixed, red first (each new test failed on the code before the fix — the run kept, `D:/raptor-work/350/`):**
+  - R1 — `ui/changesmodel.ts netRows`: the netting point is the newest publish still standing; a withdrawal takes off
+    the newest of its own version; the publish and its withdrawal count nothing (**a reading, put to him**). Tests:
+    `ui/draft-count-after-undo.test.tsx` (the Unpublish button, "1 change" and none), `ui/changesmodel.test.ts` (a
+    withdrawn AL1 puts the cut back on the Original; two "left as it was" cases).
+  - R2 + R3 — a fresh Fable helper: `ui/logout.ts`, `ui/toast.ts`, `ui/Login.tsx`; tests in `ui/logout.test.ts`
+    (5 failed before, 14 pass after). R2: Sign in pressed during the warning's wait reloads the page first and lets
+    nobody in on the old one (a wrong password keeps its message); where a save is still waiting, as before (the older
+    accepted gap — named to him). R3: a document warning already up at the press keeps its remaining time (**the
+    reading of D3459, named to him**); every other note still goes.
+  - R5 — `netRows`: the note's public / scheduler-only switch nets apart from its words. Tests: `changesmodel.test.ts`.
+  - R6 — `engine/editlog.ts` keeps, this page life, the squadrons each step's lines were filed in (`elogStepUnits`);
+    `state/changelines.ts logReversed` files the Undo / Redo line there. Test: `state/multi-sqn-job2-elogundo.test.ts`.
+    A Fable read of the fix is owed (two squadrons).
+  - R8 — `state/docs.ts`: a lost file is told with its reason (`late` / `refused`); only a late one names the pick's
+    other unconfirmed files. Test: `ui/docwarning-words.test.tsx`.
+  - R10 — the chip's memory key carries the sign-off boxes' names. Test: `draft-count-after-undo.test.tsx`.
+- **Waiting on him:** R4 and R7 (his questions), R9 (new words: Opus draft, Fable review, his look).
