@@ -299,13 +299,13 @@ export function docPick(files: readonly any[], say: (msg: string, kind: 'blocked
   const note = (names: readonly string[]) => [docWarning(names.length > 1 || refused.length ? names : []), ...refused].join(' · ')
   const onLost = (rec: DocRec) => {
     if (picking) { if (!lost.includes(rec.name)) lost.push(rec.name); return }
-    const names: string[] = []
+    const names = new Set<string>()
     for (const u of ups) {
       if (u.id !== rec.id && !u.unsure()) continue
       if (u.id !== rec.id) u.hush()
-      if (!names.includes(u.name)) names.push(u.name)
+      names.add(u.name)
     }
-    say(note(names.length ? names : [rec.name]), 'blocked')
+    say(note(names.size ? [...names] : [rec.name]), 'blocked')
   }
   try {
     for (const f of files) {
