@@ -160,6 +160,15 @@ test('an old line that grows a sentence with a new ruling, most of its rulings o
   assert.deepEqual(run(now, { pageBase: page }).filter(p => p.strong), [])
 })
 
+test('a new line citing two older general rulings beside its new one is still a new line (round-two read: S1, S1c)', () => {
+  const page = real(RL.GENERAL_PAGE), guide = real(RL.WHEN_NEEDED)
+  for (const line of ['- Unattended runs now send his phone a Teams note at every finished job [D9990, D5, D7].',
+    '- Compaction is now held whenever a walk is running in another chat [D9991, D68, D69].']) {
+    const got = RL.sortProblems({ pageNow: page.replace('## Records\n', '## Records\n' + line + '\n'), pageBase: page, guideNow: guide, rows: new Map(), allowed: new Set() })
+    assert.ok(got.some(p => p.strong), `not failed: ${line}`)
+  }
+})
+
 test('a new line citing one older ruling beside its new one is still a new line (Opus F2)', () => {
   const now = add('- The compaction guard stays off on weekend runs as well [D9700, D20].')
   const got = run(now)

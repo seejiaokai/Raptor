@@ -605,7 +605,14 @@ export function sortProblems({ pageNow, pageBase, guideNow, guideBase = guideNow
      small words with a long one */
   const wordsOf = t => new Set(bare(t).toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])
   const baseWordSets = base.map(s => wordsOf(s.text))
-  const isOld = t => { const w = wordsOf(t); return w.size > 0 && baseWordSets.some(b => 2 * [...w].filter(x => b.has(x)).length > Math.max(w.size, b.size)) }
+  /* ... or an old line that GREW: it keeps more than half of one base line's own words AND shares a ruling with it (the
+     replay: D3076's sentence added to the Tracker-graph line; the round-two read: a bare "most rulings are old" test had
+     let new lines citing two older general rulings through) */
+  const isOld = (t, cites) => {
+    const w = wordsOf(t)
+    return w.size > 0 && base.some((s, i) => { const b = baseWordSets[i], shared = [...w].filter(x => b.has(x)).length
+      return 2 * shared > Math.max(w.size, b.size) || (2 * shared > b.size && [...cites].some(d => s.cites.has(d))) })
+  }
   /* a section's OWN rulings: stated in its part of the guide — today's or the base's, so a ruling replaced and archived
      in this change still ties its replacement to the section (Astra 1) — and on the base page cited only on its pointer
      lines */
@@ -641,9 +648,7 @@ export function sortProblems({ pageNow, pageBase, guideNow, guideBase = guideNow
            multi-squadron bullets went to §Order of work by hand); words anywhere else are only a note */
         /* a new line is one whose words, its numbers taken out, are mostly on no line of the base page — whatever it
            cites (the Opus read's F2: citing one older ruling beside the new one had made it "old") */
-        /* ... or one where more than half its rulings are already on the base page: an old line that grew a sentence
-           (the replay of `main`'s history: D3076's sentence on the Tracker-graph line) — exactly half is new (F2) */
-        const fresh = s2.cites.size > 0 && !isOld(s2.text) && 2 * [...s2.cites].filter(x => baseCites.has(x)).length <= s2.cites.size
+        const fresh = s2.cites.size > 0 && !isOld(s2.text, s2.cites)
         for (const [name, re] of Object.entries(SECTION_WORDS)) {
           const m = re.exec(s2.text)
           if (!m || !secs.some(x => x.name === name)) continue
