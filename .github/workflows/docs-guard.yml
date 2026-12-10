@@ -32,7 +32,10 @@ jobs:
     runs-on: ubuntu-latest
     # 5 -> 10, 28 Sep 26 (owner, in the same request as D391's guide step): the self-test grew to ~180 cases with real `git merge` fixtures in
     # the rulings slim-down (D390) and now takes two to three minutes here, so five left no room for a slow runner.
-    timeout-minutes: 10
+    # 10 -> 15, 10 Dec 26 (owner D3487, a one-off): the checkout below downloads the whole history, walk pictures and
+    # all (about 10 GB until [GITHUB-SHRINK]) - about 4 minutes, but 9 on a slow day; 4 of about 200 runs in the week
+    # to 10 Dec 26 were cut off at 10 minutes while still passing (gates-and-deploy.md, "The Docs guard's time limit").
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -70,6 +73,11 @@ jobs:
       # by tests; these prove it still fails a test title gone or skipped (a second or less).
       - name: The held-rules check's tests
         run: node --test raptor-port/scripts/held-by-tests.test.mjs
+      # The runner guard's own tests ([HELD-BY-RUNNERS], his D3392, 7 Dec 26): the deploy workflow's job "held by the
+      # runners" reads the test runners' reports; these prove it still fails a named test skipped, failed, missing or
+      # inverted, a leg with no report, and a canary it cannot read (a second or less).
+      - name: The runner guard's tests
+        run: node --test raptor-port/scripts/held-by-runners.test.mjs
       - name: Inventory and ceilings against the base
         env:
           DOCSGUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

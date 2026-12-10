@@ -132,6 +132,10 @@ function lex(src, { jsx = true } = {}) {
      searched for skips all the same — a skip there is one the check cannot place, so it fails closed (the second fix
      round, Astra 1: `<div x={(ctx.skip(), 1)} />` and `${ctx.skip()}` read held) */
   const embedded = []
+  /* every comment, { start, end, text } in source order — read only by `carries` below (the mark "Held under D3380",
+     his D3380, D3393: a held test carries its ruling's number and "ask him before changing" in a comment inside it or
+     just above it); the scan of declarations never sees them */
+  const comments = []
   const inner = j => { const r = code(j, true); embedded.push(...r.toks); return r.end }
   /* past a template literal's closing backtick, from just after its opening one; a `${…}` is lexed as code */
   const template = j => {
@@ -147,7 +151,8 @@ function lex(src, { jsx = true } = {}) {
   const quoted = (j, q) => {
     while (j < n) {
       const c = src[j]
-      if (c === '\\') { j += 2; continue }
+      /* a line continuation written CR LF is one escape: stepping two left the LF to end the string (Astra, fix read 2) */
+      if (c === '\\') { j += src[j + 1] === '\r' && src[j + 2] === '\n' ? 3 : 2; continue }
       if (c === q) return j + 1
       if (c === '\n') return j
       j++
@@ -213,17 +218,17 @@ function lex(src, { jsx = true } = {}) {
     while (i < n) {
       const c = src[i]
       if (ws(c)) { i++; continue }
-      if (c === '/' && src[i + 1] === '/') { while (i < n && src[i] !== '\n') i++; continue }
-      if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); i = e < 0 ? n : e + 2; continue }
+      if (c === '/' && src[i + 1] === '/') { const s = i; while (i < n && src[i] !== '\n') i++; comments.push({ start: s, end: i, text: src.slice(s + 2, i) }); continue }
+      if (c === '/' && src[i + 1] === '*') { const s = i, e = src.indexOf('*/', i + 2); i = e < 0 ? n : e + 2; comments.push({ start: s, end: i, text: src.slice(s + 2, e < 0 ? n : e) }); continue }
       if (c === "'" || c === '"') {
         const end = quoted(i + 1, c)
         const closed = src[end - 1] === c && end - 1 > i
-        push({ t: 'str', raw: src.slice(i + 1, closed ? end - 1 : end) })
+        push({ t: 'str', q: c, raw: src.slice(i + 1, closed ? end - 1 : end) })
         i = end; continue
       }
       if (c === '`') {
         const end = template(i + 1)
-        push({ t: 'str', raw: src.slice(i + 1, end - 1) })
+        push({ t: 'str', q: '`', raw: src.slice(i + 1, end - 1) })
         i = end; continue
       }
       if (c === '/' && exprStart()) {
@@ -257,7 +262,8 @@ function lex(src, { jsx = true } = {}) {
     }
     return { toks, end: n }
   }
-  return { toks: code(0, false).toks, embedded }
+  const toks = code(0, false).toks
+  return { toks, embedded, comments: comments.sort((a, b) => a.start - b.start) }
 }
 
 /* For each opening bracket's index, its closing bracket's index (unclosed ones run to the end). */
@@ -658,7 +664,7 @@ export function testsIn(source, { jsx = true } = {}) {
       if (scope === null) flags.push({ ...s, form: `${s.form} at the file's top level` })
       else if (scope.suite && within(scope, d)) flags.push({ ...s, form: `${s.form} in its describe` })
     }
-    return { title: d.title, state: worst(flags), forms: [...new Set(flags.map(f => f.form))] }
+    return { title: d.title, template: isTemplateTitle(toks, d), state: worst(flags), forms: [...new Set(flags.map(f => f.form))] }
   })
 }
 
@@ -669,11 +675,247 @@ export function testsIn(source, { jsx = true } = {}) {
    fail; 'conditional' — whether it runs is decided as the tests run (`skipIf(x)`, `runIf(x)`, `test.skip(x, …)`), which
    no reading of the text can settle. Of several declarations of one title the likeliest to run speaks. */
 export function explainTitle(source, title, opts) {
-  const tests = testsIn(source, opts).filter(x => x.title === title)
+  const all = testsIn(source, opts)
+  const tests = all.filter(sameTitleAs(all, title))
   if (!tests.length) return { state: 'missing', forms: [] }
+  /* FAIL CLOSED (fresh Opus, fix read 4): which of them the register means cannot be told, so none speaks for it */
+  if (spellingNamesTwo(all, title)) return { state: 'conditional', forms: ['this spelling names tests that run under different titles (a loop and a quoted copy of its text) — cite one test with a written-out title'] }
   return tests.reduce((a, x) => (RANK[x.state] < RANK[a.state] ? x : a))
 }
 export const findTitle = (source, title, opts) => explainTitle(source, title, opts).state
+
+/* ---------- the mark "Held under D3380: D…" (his D3380, D3393 — Part B of the plan
+   docs/superpowers/plans/2026-12-07-held-by-runners-plan.md §2, built by chat 318, 8 Dec 26) ----------
+   A new ruling that only settles how one built thing behaves leaves its rulings page once a test holds it whole; its
+   line moves to the register, and the entry carries, on a line of its own, `Held under D3380: D<n>` (or `D<n>, D<m>`).
+   The document check (docsize-rulings.mjs pageDebts) then takes D<n> as homed with no page line — but only while EVERY
+   test the entry cites carries every ruling the mark names AND the words "ask him before changing", in its title or a
+   comment inside it or just above it. Any test anywhere naming the number (testNamer, D1941's finder) does not count.
+   What this cannot judge — whether the mark names a live ruling, whether that ruling is of a kind that always stays on
+   the pages, whether the tests hold every claim, the proof by breaking the app — is the readers' (the plan F-§2); the
+   runner guard (held-by-runners.mjs, Part A) already fails a row whose test did not run and pass in GitHub's run. */
+export const HELD_RULE = 'D3380'
+const MARK_LINE = /^Held under D3380: (D\d+(?:, D\d+)*)$/
+/* any line that LOOKS like a try at the mark — a quote, a list or numbered-list marker, a heading, emphasis or code ticks
+   before "held under", any case — is read as one, so a mark in a near-miss shape fails loud instead of being passed over
+   (fixes round 2, Astra 3: "1. Held under …" and "### Held under …" were neither). Only the bare line is the mark. A try
+   needs a ruling number after the words, so prose wrapped onto a line that opens "held under line 533…" is no try (fixes
+   round 3, F1); and a heading is a try only with a colon after that number ("### Held under D3380: D512"), so a heading
+   naming D3380 and then words ("## Held under D3380 — how it works") stays a heading — the agent's decision. */
+const MARK_TRY = /^(?:[\s>*_`+#-]|\d+[.)])*held\s+under\s*:?\s*d\s*\d/i
+const HEADING_TRY = /held\s+under\s*:?\s*d\s*\d+\s*:/i
+
+/* Undo the escapes a JavaScript string or template literal may hold: `\xHH`, `\uHHHH`, `\u{…}`, the one-character
+   escapes, and a line continuation (a backslash before a line break is nothing). A `${…}` is left as it is written —
+   never evaluated. The runner guard (held-by-runners.mjs) shares this one decoder (Part B fixes round 2, Astra 2). */
+export function unescapeSource(s) {
+  return s.replace(/\\(u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|\r\n|[\s\S])/g, (_, e) => {
+    /* past U+10FFFF no code point exists: left as written, never a crash of the check (fresh Opus, fix read 2, F4) */
+    if (e[0] === 'u' && e[1] === '{') { const cp = parseInt(e.slice(2, -1), 16); return cp <= 0x10ffff ? String.fromCodePoint(cp) : '\\' + e }
+    if (e[0] === 'u' && e.length === 5) return String.fromCharCode(parseInt(e.slice(1), 16))
+    if (e[0] === 'x' && e.length === 3) return String.fromCharCode(parseInt(e.slice(1), 16))
+    if (e === '\n' || e === '\r\n' || e === '\r' || e.charCodeAt(0) === 0x2028 || e.charCodeAt(0) === 0x2029) return ''
+    return { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f', v: '\v', 0: '\0' }[e] ?? e
+  })
+}
+/* a `\u{…}` past U+10FFFF: no string can hold it, so a title spelled with one has no value — it matches only its own
+   spelling, and the runner guard refuses it (Astra, fix read 3: decoded as written, it matched a test spelled '\\u{…}') */
+export function impossibleEscape(s) {
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] !== '\\') continue
+    const m = /^u\{([0-9a-fA-F]+)\}/.exec(s.slice(i + 1))
+    if (m && parseInt(m[1], 16) > 0x10ffff) return true
+    i++
+  }
+  return false
+}
+/* past the `}` that closes a `${…}`, from just after its `${`: a brace inside a quoted string or a nested template (with
+   its own holes) is text, not code, and never ends the hole (fixes round 3, F2: `${f('}', '…')}` ended at the quoted
+   brace and let the words after it count) */
+const holeEnd = (s, j) => {
+  let depth = 1
+  while (j < s.length) {
+    const c = s[j]
+    if (c === '\\') { j += 2; continue }
+    if (c === "'" || c === '"') { j++; while (j < s.length && s[j] !== c) j += s[j] === '\\' ? 2 : 1; j++; continue }
+    if (c === '`') {
+      j++
+      while (j < s.length && s[j] !== '`') {
+        if (s[j] === '\\') { j += 2; continue }
+        if (s[j] === '$' && s[j + 1] === '{') { j = holeEnd(s, j + 2); continue }
+        j++
+      }
+      j++; continue
+    }
+    if (c === '{') depth++
+    else if (c === '}' && !--depth) return j + 1
+    j++
+  }
+  return j
+}
+/* a template literal's text with each `${…}` taken out (never evaluated) — its expressions are code, not words */
+const withoutHoles = s => {
+  let out = '', i = 0
+  while (i < s.length) {
+    if (s[i] === '\\') { out += s.slice(i, i + 2); i += 2; continue }
+    if (s[i] === '$' && s[i + 1] === '{') { out += ' '; i = holeEnd(s, i + 2); continue }
+    out += s[i++]
+  }
+  return out
+}
+/* ONE identity for a test's title, wherever the check compares titles (Astra's and a fresh Opus's reads of the fixes,
+   8 Dec 26, chat 322): the runner sees a title's value, not its spelling — `it('\x63ounts')` runs as "counts". A quoted
+   title is its decoded value; a template with no real `${…}` (an escaped `\${` is text) its decoded value after its own
+   line breaks, CR or CR LF, become LF, as JavaScript reads them; a template with a real `${…}` has no value the check can
+   know without running it (null), and is matched by its spelling only. Same spelling always matches; otherwise the
+   values must be equal. The cited title's value is read as written in a quote, and as every declaration spelled exactly
+   like it reads, so neither spelling hides the other. Known limit: a title made by code (`String.raw`, a constant inside
+   `${…}`) is no literal and is not seen. */
+const isTemplateTitle = (toks, d) => { const tok = toks[d.from + 1]; return tok?.t === 'str' && tok.q === '`' }
+export function titleKey(spelling, template) {
+  if (impossibleEscape(spelling)) return null
+  if (!template) return unescapeSource(spelling)
+  if (withoutHoles(spelling) !== spelling) return null
+  return unescapeSource(spelling.replace(/\r\n?/g, '\n'))
+}
+/* do the tests spelled exactly like `title` run under more than one title? A real `${…}` template is its own identity
+   (its spelling and kind); every other test is its value */
+function spellingNamesTwo(decls, title) {
+  const ids = new Set(decls.filter(d => d.title === title).map(d => titleKey(d.title, d.template) ?? `\u0000template:${d.title}`))
+  return ids.size > 1
+}
+/* a test of `decls` ({ title, template }) that is the cited title */
+function sameTitleAs(decls, title) {
+  /* the cited title is what the tests spelled exactly like it are — their own kinds and values; only when none is, its
+     value read as a quote, and never for a spelling with a real `${…}`: else another test whose text happened to read
+     the same would lend the cited one its running state and its mark (fresh Opus and Astra, fix read 3) */
+  const exact = decls.filter(d => d.title === title)
+  /* one spelling naming tests that run under different titles (a loop and a quoted copy of its text) is refused by
+     explainTitle (spellingNamesTwo); here it matches by spelling only (fresh Opus, fix read 4) */
+  const keys = new Set((spellingNamesTwo(decls, title) ? [] : exact.length ? exact.map(d => titleKey(d.title, d.template)) : withoutHoles(title) === title ? [titleKey(title, false)] : []).filter(k => k !== null))
+  return d => {
+    if (d.title === title) return true
+    const k = titleKey(d.title, d.template)
+    return k !== null && keys.has(k)
+  }
+}
+const MARK_SHAPE = 'write it on a line of its own, exactly "Held under D3380: D<n>" (several rulings: "Held under D3380: D<n>, D<m>")'
+export const ASK_WORDS = 'ask him before changing'
+
+/* The register's marked entries: { entries: [{ line — the mark's, ids, rows — parseRegister's rows between the entry's
+   heading and the next heading }], errors: [{ line, error }] }. An entry is a heading's section. A line inside a code
+   fence is an example, never a mark (the fence rule parseRegister reads). */
+export function heldMarks(text) {
+  const lines = text.split(/\r?\n/), heads = [], errors = []
+  let fence = null
+  lines.forEach((raw, i) => {
+    const line = raw.trim().replace(/^(?:>\s?)+/, '').trim()
+    if (fence) { if (new RegExp(`^${fence.ch === '`' ? '`' : '~'}{${fence.len},}\\s*$`).test(line)) fence = null; return }
+    const f = /^(`{3,}|~{3,})(.*)$/.exec(line)
+    if (f && !(f[1][0] === '`' && f[2].includes('`'))) { fence = { ch: f[1][0], len: f[1].length }; return }
+    /* the try is read before the heading: "### Held under …" is a mark in the wrong shape, not an entry's heading; and the
+       mark is the bare line itself — one in a quote is in the wrong shape too (fixes round 2, Astra 3) */
+    const tried = MARK_TRY.test(raw.trim()) && (!/^#{1,6}\s/.test(line) || HEADING_TRY.test(line))
+    if (!tried && /^#{1,6}\s/.test(line)) { heads.push({ line: i + 1, marks: [] }); return }
+    if (!tried) return
+    const m = MARK_LINE.exec(raw.trim())
+    if (!m) errors.push({ line: i + 1, error: `a mark not in its one shape — ${MARK_SHAPE}` })
+    else if (!heads.length) errors.push({ line: i + 1, error: `a mark before any entry's heading — put it under the entry it marks; ${MARK_SHAPE}` })
+    else heads[heads.length - 1].marks.push({ line: i + 1, ids: [...new Set(m[1].split(', '))] })
+  })
+  const rows = parseRegister(text), entries = []
+  heads.forEach((h, k) => {
+    if (!h.marks.length) return
+    if (h.marks.length > 1) { errors.push({ line: h.marks[1].line, error: `two marks in one entry (the first on line ${h.marks[0].line}) — ${MARK_SHAPE}, once` }); return }
+    const end = heads[k + 1]?.line ?? Infinity
+    const mine = rows.filter(r => r.line > h.line && r.line < end)
+    if (!mine.length) { errors.push({ line: h.marks[0].line, error: 'a marked entry that cites no test — a ruling leaves its page only once a test holds it whole (D3380, D3393)' }); return }
+    entries.push({ line: h.marks[0].line, ids: h.marks[0].ids, rows: mine })
+  })
+  return { entries, errors: errors.sort((a, b) => a.line - b.line) }
+}
+
+/* What a test of this title does NOT carry, of each ruling in `ids` and the words "ask him before changing" — read in its
+   title, in a comment inside the test, and in the comments just above it (each separated from the next, and the last
+   from the test, only by spaces and at most one line break). [] when EVERY running test of the title carries all (a
+   skipped copy is not counted); otherwise what any of them lacks; null when no test has the title. A string in the
+   test's body is no comment. */
+export function carries(source, title, ids, { jsx = true } = {}) {
+  const { toks, comments } = lex(source, { jsx })
+  /* each declaration beside its state: testsIn reads the same source through the same lexer and scan, and keeps the same
+     declarations (not a describe, a literal title) in the same order, so the two lists pair by index */
+  const states = testsIn(source, { jsx })
+  const all = scan(toks).decls.filter(d => !d.suite && d.title !== null)
+  /* one title, however it is spelled (titleKey, above): a copy spelled with an escape is the same running test, so it is
+     cited too and must carry the mark (Astra's read of the fixes, 8 Dec 26) */
+  const same = sameTitleAs(all.map(d => ({ title: d.title, template: isTemplateTitle(toks, d) })), title)
+  const sameDecl = d => same({ title: d.title, template: isTemplateTitle(toks, d) })
+  const named = all.filter(sameDecl)
+  if (!named.length) return null
+  /* only a copy that RUNS can carry the mark (fixes round 1, C1): the register check and the runner guard hold a title by
+     its running copy, so a skipped, inverted or conditional copy carrying the words would vouch for a test that does not.
+     No running copy: the mark is carried by nothing, and the rows' own checks say why */
+  const tests = all.filter((d, i) => sameDecl(d) && states[i]?.state === 'held')
+  const clean = t => t.replace(/^\s*\*+/gm, ' ').replace(/\s+/g, ' ')
+  const words = `the words "${ASK_WORDS}"`
+  /* EVERY running copy must carry it (fixes round 2, Astra 1): the register cites a title, so each running test of that
+     title is cited; what any one of them lacks is missing */
+  const lacking = new Set(tests.length ? [] : [...ids, words])
+  for (const d of tests) {
+    /* the title as its value, not its spelling (fixes round 2, Astra 2): its escapes decoded, a template's `${…}` taken
+       out unevaluated — an x-escape of a space is a space, a u-escape of D is a D, and words inside an expression are
+       code */
+    const tok = toks[d.from + 1]
+    const value = unescapeSource(tok?.t === 'str' && tok.q === '`' ? withoutHoles(d.title) : d.title)
+    const start = toks[d.k].pos, end = d.to < toks.length ? toks[d.to].pos + 1 : source.length
+    const near = comments.filter(c => c.start >= start && c.end <= end)
+    let at = start
+    for (let j = comments.length - 1; j >= 0; j--) {
+      const c = comments[j]
+      if (c.end > at) continue
+      const gap = source.slice(c.end, at)
+      if (/\S/.test(gap) || (gap.match(/\n/g) || []).length > 1) break
+      /* a comment across a line break counts only if it starts its own line — one ending the line of the code before it
+         (`}) // D512 …` closing the previous test) belongs to that code (fixes round 1, C2); on the test's own line, with
+         no break between, it counts */
+      if (gap.includes('\n') && /\S/.test(source.slice(source.lastIndexOf('\n', c.start - 1) + 1, c.start))) break
+      near.push(c); at = c.start
+    }
+    const text = [value, ...near.map(c => c.text)].map(clean).join(' ')
+    for (const id of ids) if (!new RegExp(`\\b${id}\\b(?!\\.\\d)`).test(text)) lacking.add(id)
+    if (!text.toLowerCase().includes(ASK_WORDS)) lacking.add(words)
+  }
+  /* in a steady order: the rulings as the mark names them, then the words */
+  return [...ids, words].filter(x => lacking.has(x))
+}
+
+/* The register's marks, checked: { marks: Map d -> { at, problems: [] }, fails: [] }. `fails` — a mark the check cannot
+   read (checkRegister fails on each); `problems` — each cited test of the entry that cannot be read or does not carry
+   what it must (pageDebts makes each a debt of its ruling). A ruling marked in two entries is held only if both hold. */
+export function heldUnder({ registerPath, root }) {
+  const marks = new Map(), fails = []
+  if (!existsSync(registerPath)) return { marks, fails }   // checkRegister fails a missing register by itself
+  const name = relative(root, registerPath).replace(/\\/g, '/')
+  const { entries, errors } = heldMarks(readFileSync(registerPath, 'utf8'))
+  for (const e of errors) fails.push(`${name} line ${e.line} — ${e.error}`)
+  for (const e of entries) {
+    const problems = []
+    for (const row of e.rows) {
+      if (row.error) { problems.push(`line ${row.line} cannot be read (${row.error})`); continue }
+      const path = join(root, row.file)
+      if (!existsSync(path)) { problems.push(`line ${row.line}: no such test file \`${row.file}\``); continue }
+      const miss = carries(readFileSync(path, 'utf8'), row.title, e.ids, { jsx: row.file.endsWith('.tsx') })
+      if (miss === null) problems.push(`line ${row.line}: no test titled "${row.title}" in \`${row.file}\``)
+      else if (miss.length) problems.push(`line ${row.line}: the test "${row.title}" (\`${row.file}\`) does not carry ${miss.join(' or ')} in its title or a comment inside it or just above it`)
+    }
+    const at = `${name} line ${e.line}`
+    for (const d of e.ids) {
+      const prev = marks.get(d)
+      marks.set(d, prev ? { at: `${prev.at} and ${at}`, problems: [...prev.problems, ...problems] } : { at, problems })
+    }
+  }
+  return { marks, fails }
+}
 
 /* ---------- the check ---------- */
 
@@ -718,5 +960,8 @@ export function checkRegister({ registerPath, root }) {
     else if (state === 'inverted') fails.push(`${at} — the test "${row.title}" runs as one that must fail (${how}), so it holds the opposite of its claim; ${FIX}`)
     else if (state === 'conditional') fails.push(`${at} — the test "${row.title}" runs only on a condition (${how}); a test the register names must run unconditionally; ${FIX}`)
   }
+  /* a mark "Held under D3380" the check cannot read fails here, loud (his D3380, D3393); what its tests carry is
+     pageDebts's, per ruling */
+  fails.push(...heldUnder({ registerPath, root }).fails)
   return fails
 }

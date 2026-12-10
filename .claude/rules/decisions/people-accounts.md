@@ -236,5 +236,5 @@ Loads by itself with any accounts, sign-in, Admin → Users, Quals, one-door or 
 - The scheduler's (the published day, the delete's lines, sign-offs, the history, bell lines, the date calendar, one seat, a shared input): D44, D45, D103, D337, D710, D186, D212, D169, D338, D1693, D1699, D1710, D1589, D796, D797, D1099, D762, D660.
 - The Tracker's: D981, D376.
 - The Inputs pages' (Quals' drag, filing): D893, D655, D658, D763.
-- The design file's (the waiting screen, the failed-save band, TALON, no glow, the delete card, the pinch, the pencil, the search box, undo): D1649, D1650, D1654, D1656, D1657, D1664, D1590, D1606, D1608, D887, D1614, D1627, D1628, D1567, D1134, D1127, D672.
+- The design file's (the waiting screen, the failed-save band, TALON, no glow, the delete card, the pinch, the pencil, the search box, undo): D1650, D1654, D1656, D1657, D1664, D1590, D1606, D1608, D1614, D1628, D1567, D1134, D1127, D672.
 - How we work's (a scheduler always an admin, the one undo, "Clear edit history…", the security read, the type setting, the hosting trial, the one table): D785, D350, D148, D1752, D1411, D1536, D1537, D1532, D3076, D1662, D1749, D1571, D473, D1587.

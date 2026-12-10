@@ -1248,7 +1248,7 @@ landing time too, and ran over the people column beside a duty's start (measured
 In those narrow time boxes the tag is its own line under the digits (`scheduler.css`, the rule after the generic
 `[data-alc]::after`), whole at every width; the time keeps its underline. The board's times are inputs and wear the
 AL-coloured outline instead, unchanged. Pinned by `e2e/geometry.spec.ts` ("a changed time's AL tag sits under the time").
-**AL8 and every later AL wear AL7's orange (D362, 29 Sep 26 — left as it is):** the tag's number tells them apart; no new colours. (Set aside by [AL-LOOK] above: they share AL7's pink — D2619, D2982.)
+**AL7 and every later AL share pink (D2619, D2982 — [AL-LOOK] above):** the number and the key tell them apart; no new colours. (Before it, AL8 and later wore AL7's orange — D362, 29 Sep 26, replaced by D2982.)
 Pending marks split by surface (owner request, Aug 26): on `#eWeek` and
 `#schedBoard`, `data-aln` items are painted DOTTED in the upcoming AL's colour
 (solid means issued, dotted means coming); the view-only page keeps the neutral
@@ -11827,7 +11827,7 @@ sim row its own "Assumed sim length") and the chip shows. The window's title nam
 an hour assumed", and its flags measure that hour. **Where OIL is decided, the admin is told:** the "Who earns OIL" half
 reads "No OIL worked out — this row has no end time.", so does the row's switch in OIL Earn mode (its title), and so does each man's puck in that half — a tap on him keeps the reason in the footer (Fable's final read F1) —
 nobody is credited from a guessed hour; "who's available", open to everyone, carries the assumed hour only. The crowd is
-frozen at publication like any other (D44), so a later change — the Logic tab's length included — reads pending (D45). **Kept as built on his look (D361, 29 Sep 26):** the count stays a plain number (a "~" mark was declined); a "?" where a row has no timing or no end time is filed, `[ROW-NO-TIME-MARK]`.
+frozen at publication like any other (D44), so a later change — the Logic tab's length included — reads pending (D45). **Kept as built on his look (D361, 29 Sep 26):** the count stays a plain number (a "~" mark was declined); a "?" where a row has no timing or no end time was filed, `[ROW-NO-TIME-MARK]`, and is replaced by the end-time outline (D2852, `[END-TIME-GUARD]`, live 27 Nov 26).
 **A row with NO start** (or one that starts and ends at the same minute) still counts nobody, but its placeholder wears
 a "?" chip of its own (class `nostart`, title "No start time — give it a time to count who can attend" / "It starts and
 ends at the same time — …"), never the older issued day's "?" (a record kept before membership was); its tap opens the

@@ -50,12 +50,12 @@
  * --reads [--verbose] prints what a chat reads, in tokens, by kind of job — docsize-reads.mjs (D1735; a report, never a gate).
  * The closing report copies the `Docs:` and `docsize:` lines this prints (bug-check-order §9). */
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
-import { join, dirname } from 'node:path'
+import { join, dirname, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import * as RL from './docsize-rulings.mjs'
 import { check as readingsCheck } from './readings.mjs'
-import { checkRegister } from './held-by-tests.mjs'
+import { checkRegister, heldUnder } from './held-by-tests.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = join(ROOT, '..')
@@ -130,7 +130,9 @@ const FILES = [
      ruling overwrites another is a live rule every session must carry, the moment a ruling is heard. 145 -> 160,
      28 Sep 26 (owner, D390): how a ruling is read and filed now that each loads as one line — open its full row
      before acting on its detail; search the full-text folder with the shell — is a live rule every session carries. */
-  ['.claude/rules/record-decisions.md',  0,   93],   // 160 -> 93 (8 Nov 26): a checklist of 84 lines (D1735) - the head of the bug-check row above
+  /* record-decisions 93 -> 95 (8 Dec 26, chat 318, on his "merge live"): one pointer to DECISIONS.md's new paragraph
+     "A ruling held by tests" (D3380, D3393), beside the look-only pointer. Room, not a target (D141). */
+  ['.claude/rules/record-decisions.md',  0,   95],   // 160 -> 93 (8 Nov 26): a checklist of 84 lines (D1735) - the head of the bug-check row above
   /* plain-language 60 -> 70 and shipping 110 -> 115 (16 Oct 26, the documents tidy after pull request 519 went live): both
      crossed with his rulings of 15 Oct 26 on when the preview link, the pictures and the handoff prompt come (D904-D906)
      and that pictures come whenever anything on screen is talked about (D921) - live rules every chat must carry before
@@ -207,7 +209,7 @@ const FILES = [
      filed two open items ([CSS-SCOPE-GUARD], [ASK-PAGE-CHECK]) and added open points to [CHECK-TOOLS-HARDEN],
      [RULE-FILE-LESSONS] and [START-CONTEXT-AUDIT]; none is finished. An open item is never trimmed to fit (D141, D29).
      About 60 lines above what it holds, as before. */
-  ['OUTSTANDING.md',                     1, 3655],   // 3635 -> 3655 (6 Dec 26, the disk-clean-up chat - merged only on his "merge live"): a tripwire (D141) - his D3374, D3375 and D3376 file three new open items ([WALK-PICS-TO-D], [WALK-LOOK-TRIAL], [GITHUB-SHRINK]) and their priority lines, 3,648 lines; every line open work; 3625 -> 3635 (6 Dec 26, the disk-clean-up chat, pull request 911 - merged only on his "merge live"): a tripwire (D141) - `main` stood at 3,628 lines, 3 over, after pull request 910 merged with code while the size check was deferred (D29), so no notes-only change could pass; this branch adds nothing to it, and nothing there is this chat's to archive; 3615 -> 3625 (5 Dec 26, chat 292 — merged only on his "merge live"): a tripwire (D141) — his D3356 files one new open item, [VERCEL-CATCH-UP], and its priority line, 3,617 lines; every line open work, nothing here this chat's to archive; 3605 -> 3615 (5 Dec 26, coordinator C286 — merged only on his "merge live"): a tripwire (D141) — `main` stood at 3,607, two over, after pull request 896 merged with code, so no notes-only change from any chat could pass; every line open work as far as the coordinator could judge (nothing clearly finished to archive; the owed sweep is a job of its own); 3590 -> 3605 (5 Dec 26, chat A279 — merged only on his "merge live"): a tripwire (D141) — `main` stood at 3,596, six over, when pull request 901 merged; this branch adds one open item, [INSIGHTS-STANDBY-KEY] (his D3309), and its priority line, 7 lines: 3,603; no finished item here is this chat's to archive; 3580 -> 3590 (4 Dec 26, chat 263): a tripwire (D141) — bringing `main` into claude/plan-banner-241 joins this branch's open [PLAN-BANNER-IN-USE] and [BANNER-OLD-FINDS] lines with main's 3,577: 3,583 lines, every line open work; 3560 -> 3580 (4 Dec 26, chat 265 — merged only on his "merge live" of pull request 882): a tripwire (D141) — bringing `main` into claude/docs-pictures-234 joins both sides' 3550 -> 3560 raises, 3,577 lines; every line open work. This branch's: 3550 -> 3560 (4 Dec 26, chat 245): his D3156–D3160 and D3175–D3178 added to [DOC-ONE-BUTTON] and filed [DOC-APPROVE-IN-VIEWER]. Main's: 3550 -> 3560 (3 Dec 26, chat 239 — merged only on his "merge live", with the Traffic fix): a tripwire (D141) — his D3141's [TRAFFIC-FROZEN], a fault found on `main` by the [SEL-JUMP] plan's red team, took it 3 over; every line open work. Before: 3530 -> 3550 (2 Dec 26, chat 227 — merged only on his "merge live"): a tripwire (D141) — `main` stood at 3,536 lines, 6 over, after pull request 875 merged with code while the size check was deferred (D29), so no notes-only change could pass; this branch adds his D3048's [DOC-ONE-BUTTON], 3,543 in all; every line open work. Before: 3520 -> 3530 (1 Dec 26, chat 226): a tripwire (D141) - the five older Leave War faults the night's walk and reads found, filed as one open item; every line open work. 3490 -> 3520 (1 Dec 26, chat 226 — merged only on his "merge live", with the day-window branch): a tripwire (D141) — bringing `main` into the day-window branch joined both sides' open items, 3,514 lines, every line open work; the branch's own earlier raise, 3480 -> 3490 (29 Nov 26, chat 221), for his D2968's [LW-HOURS-BY-LENGTH], met main's same figure. Before on main: 3480 -> 3490 (29 Nov 26, chat 220 — merged only on his "merge live", with the View-only look's branch): a tripwire (D141) — `main` stood at 3,488 lines, 8 over, after pull requests 866 and 867 merged with code; the one finished item, [READINGS-CHECK-NARROW] (live, pull request 866), archived, leaving 3,483, every other line open work. Before: 3460 -> 3480 (28 Nov 26, chat 198 — merged only on his "merge live", with the notes branch): a tripwire (D141) — bringing `main` into `claude/leave-points-notifications-7a2f04` joined both sides' open items ([LW-PERIODS-MANAGE], [COMBINED-INPUT-ROWS] beside [VERCEL-NOT-CHASED], [LW-POSTIN-BALANCE]), 3,464 lines after [LW-DECIDE-LOOK] left; nothing there is finished; 3440 -> 3460 (28 Nov 26, chat 211 — merged only on his "merge live", with the readings-lapse branch): a tripwire (D141) — bringing `main` into `claude/readings-lapse-fix-fdbb3c` joined both sides' new open items (3,458 lines); the one finished item, [OIL-LATER-PASSES-ON] (live, pull request 860), archived; the rest open work. Before: 3340 -> 3440 (27 Nov 26, chat 206 — put to him, merged only on his "merge live"): a tripwire (D141) — the file stood at 3,379 lines on `main`, 39 over, merged with code while the size check was deferred (D29), so no notes-only change could pass; every line open work; the archive pass at the next sweep brings it back down. Before: 3330 -> 3340 (26 Nov 26, chat 200 — put to him, merged only on his "merge live"): a tripwire (D141) — the file stood exactly at 3,330, so the one new open item [LW-POSTIN-BALANCE] (his D2747, D2749, D2810, filed by D201) took it 6 over; every line open work, the last sweep (25 Nov 26) found nothing finished to archive. Before: 3310 -> 3330 (25 Nov 26, chat 183 — put to him, merged only on his "merge live"): a tripwire (D141) — the file stands at 3,323 lines on `main`, 13 over, again merged with code while the size check was deferred (D29: pull requests 845 and 843 — [SHARED-ROW-HELD-LEFTOVERS] and its four added findings, every line open work), so no notes-only change could pass; the sweep of the same morning (below) found nothing more to archive. Before: 3030 -> 3310 (25 Nov 26, chat 176, on his word "Raise"): a tripwire (D141) — the file stood at 3,309 lines; a sweep of all 198 items found only two finished ([WALK-SCRIPT-UTF8], [LW-PO-DAYS-DRAWING], archived), every other item open work, so the archive pass that the two raises below counted on frees nothing more. Before: 2910 -> 3030 (24 Nov 26, the settings health-check chat): a tripwire (D141) — the file stood at 2,982 lines on `main`, 72 over, merged with code while the size check was deferred (D29), so no docs-only change could pass; plus the 31 lines of [TURN-END-CHECK-SLOW], every line open work; the archive pass of the finished items is still owed, then this comes back down. Before: 2830 -> 2910 (22 Nov 26, chat 132): a tripwire (D141) — batch 1 merged (pull request 806) and three new open items ([FABLE-READ-FAULTS], [MSQ-MIDNIGHT-CLOCK], [SCHED-RIGHT-EDGE]); the archive pass of batch 1's finished items is owed at the next handoff, then this comes back down
+  ['OUTSTANDING.md',                     1, 3680],   // 3675 -> 3680 (10 Dec 26, chat 335): a tripwire (D141) - [FILE-MAP-ROWS-OWED] filed (172 files owed their map row), no finished item left to move out. 3660 -> 3675 (10 Dec 26, chat 333 - merged only on his "merge live"): a tripwire (D141) - his D3475 files [HOW-WE-WORK-SHORTEN] and D201 files [MODEL-RULES-RIPPLE], and his D3477 files [AGENTS-NOT-FOR-CLAUDE]: three items and their three priority lines, the backlog their only home;   // 3655 -> 3660 (8 Dec 26, chat 322 - merged only on his "merge live" of pull request 925): a tripwire (D141) - D3434 files [PLAN-AHEAD-ACTIVE] again (its only home, a handoff block, had gone) and the fresh reader's finding gives D3244's chains their own item, [RULES-CHAINS-RESTATE], as [RULES-PAGES-TIGHTEN] closes (D3441); a stale priority line ([ROW-NO-TIME-MARK], archived 27 Nov) removed; 3,659 lines, every line open work; 3635 -> 3655 (6 Dec 26, the disk-clean-up chat - merged only on his "merge live"): a tripwire (D141) - his D3374, D3375 and D3376 file three new open items ([WALK-PICS-TO-D], [WALK-LOOK-TRIAL], [GITHUB-SHRINK]) and their priority lines, 3,648 lines; every line open work; 3625 -> 3635 (6 Dec 26, the disk-clean-up chat, pull request 911 - merged only on his "merge live"): a tripwire (D141) - `main` stood at 3,628 lines, 3 over, after pull request 910 merged with code while the size check was deferred (D29), so no notes-only change could pass; this branch adds nothing to it, and nothing there is this chat's to archive; 3615 -> 3625 (5 Dec 26, chat 292 — merged only on his "merge live"): a tripwire (D141) — his D3356 files one new open item, [VERCEL-CATCH-UP], and its priority line, 3,617 lines; every line open work, nothing here this chat's to archive; 3605 -> 3615 (5 Dec 26, coordinator C286 — merged only on his "merge live"): a tripwire (D141) — `main` stood at 3,607, two over, after pull request 896 merged with code, so no notes-only change from any chat could pass; every line open work as far as the coordinator could judge (nothing clearly finished to archive; the owed sweep is a job of its own); 3590 -> 3605 (5 Dec 26, chat A279 — merged only on his "merge live"): a tripwire (D141) — `main` stood at 3,596, six over, when pull request 901 merged; this branch adds one open item, [INSIGHTS-STANDBY-KEY] (his D3309), and its priority line, 7 lines: 3,603; no finished item here is this chat's to archive; 3580 -> 3590 (4 Dec 26, chat 263): a tripwire (D141) — bringing `main` into claude/plan-banner-241 joins this branch's open [PLAN-BANNER-IN-USE] and [BANNER-OLD-FINDS] lines with main's 3,577: 3,583 lines, every line open work; 3560 -> 3580 (4 Dec 26, chat 265 — merged only on his "merge live" of pull request 882): a tripwire (D141) — bringing `main` into claude/docs-pictures-234 joins both sides' 3550 -> 3560 raises, 3,577 lines; every line open work. This branch's: 3550 -> 3560 (4 Dec 26, chat 245): his D3156–D3160 and D3175–D3178 added to [DOC-ONE-BUTTON] and filed [DOC-APPROVE-IN-VIEWER]. Main's: 3550 -> 3560 (3 Dec 26, chat 239 — merged only on his "merge live", with the Traffic fix): a tripwire (D141) — his D3141's [TRAFFIC-FROZEN], a fault found on `main` by the [SEL-JUMP] plan's red team, took it 3 over; every line open work. Before: 3530 -> 3550 (2 Dec 26, chat 227 — merged only on his "merge live"): a tripwire (D141) — `main` stood at 3,536 lines, 6 over, after pull request 875 merged with code while the size check was deferred (D29), so no notes-only change could pass; this branch adds his D3048's [DOC-ONE-BUTTON], 3,543 in all; every line open work. Before: 3520 -> 3530 (1 Dec 26, chat 226): a tripwire (D141) - the five older Leave War faults the night's walk and reads found, filed as one open item; every line open work. 3490 -> 3520 (1 Dec 26, chat 226 — merged only on his "merge live", with the day-window branch): a tripwire (D141) — bringing `main` into the day-window branch joined both sides' open items, 3,514 lines, every line open work; the branch's own earlier raise, 3480 -> 3490 (29 Nov 26, chat 221), for his D2968's [LW-HOURS-BY-LENGTH], met main's same figure. Before on main: 3480 -> 3490 (29 Nov 26, chat 220 — merged only on his "merge live", with the View-only look's branch): a tripwire (D141) — `main` stood at 3,488 lines, 8 over, after pull requests 866 and 867 merged with code; the one finished item, [READINGS-CHECK-NARROW] (live, pull request 866), archived, leaving 3,483, every other line open work. Before: 3460 -> 3480 (28 Nov 26, chat 198 — merged only on his "merge live", with the notes branch): a tripwire (D141) — bringing `main` into `claude/leave-points-notifications-7a2f04` joined both sides' open items ([LW-PERIODS-MANAGE], [COMBINED-INPUT-ROWS] beside [VERCEL-NOT-CHASED], [LW-POSTIN-BALANCE]), 3,464 lines after [LW-DECIDE-LOOK] left; nothing there is finished; 3440 -> 3460 (28 Nov 26, chat 211 — merged only on his "merge live", with the readings-lapse branch): a tripwire (D141) — bringing `main` into `claude/readings-lapse-fix-fdbb3c` joined both sides' new open items (3,458 lines); the one finished item, [OIL-LATER-PASSES-ON] (live, pull request 860), archived; the rest open work. Before: 3340 -> 3440 (27 Nov 26, chat 206 — put to him, merged only on his "merge live"): a tripwire (D141) — the file stood at 3,379 lines on `main`, 39 over, merged with code while the size check was deferred (D29), so no notes-only change could pass; every line open work; the archive pass at the next sweep brings it back down. Before: 3330 -> 3340 (26 Nov 26, chat 200 — put to him, merged only on his "merge live"): a tripwire (D141) — the file stood exactly at 3,330, so the one new open item [LW-POSTIN-BALANCE] (his D2747, D2749, D2810, filed by D201) took it 6 over; every line open work, the last sweep (25 Nov 26) found nothing finished to archive. Before: 3310 -> 3330 (25 Nov 26, chat 183 — put to him, merged only on his "merge live"): a tripwire (D141) — the file stands at 3,323 lines on `main`, 13 over, again merged with code while the size check was deferred (D29: pull requests 845 and 843 — [SHARED-ROW-HELD-LEFTOVERS] and its four added findings, every line open work), so no notes-only change could pass; the sweep of the same morning (below) found nothing more to archive. Before: 3030 -> 3310 (25 Nov 26, chat 176, on his word "Raise"): a tripwire (D141) — the file stood at 3,309 lines; a sweep of all 198 items found only two finished ([WALK-SCRIPT-UTF8], [LW-PO-DAYS-DRAWING], archived), every other item open work, so the archive pass that the two raises below counted on frees nothing more. Before: 2910 -> 3030 (24 Nov 26, the settings health-check chat): a tripwire (D141) — the file stood at 2,982 lines on `main`, 72 over, merged with code while the size check was deferred (D29), so no docs-only change could pass; plus the 31 lines of [TURN-END-CHECK-SLOW], every line open work; the archive pass of the finished items is still owed, then this comes back down. Before: 2830 -> 2910 (22 Nov 26, chat 132): a tripwire (D141) — batch 1 merged (pull request 806) and three new open items ([FABLE-READ-FAULTS], [MSQ-MIDNIGHT-CLOCK], [SCHED-RIGHT-EDGE]); the archive pass of batch 1's finished items is owed at the next handoff, then this comes back down
   /* THE RULINGS (owner, D136 + D137, 24 Sep 26). They are MEANT to grow, so each ceiling is its target,
      and a rulings file is NEVER trimmed to fit: at a ceiling, archive what is replaced or spent
      (DECISIONS.md, step 2) and then RAISE the ceiling here, with the reason. DECISIONS.md is now only
@@ -232,7 +234,10 @@ const FILES = [
   /* 120 -> 140 (4 Dec 26, chat 258 — merged only on his "merge live"): the recording steps gained his D3241, D3243 (the
      paragraph "A look-only design choice", 13 lines) and D3244 (step 2 states restating whole as the usual way, 5 lines) —
      the head of this file is those steps' one full home; the always-loaded rule files only point to it */
-  ['DECISIONS.md',                       1,  140],   // 95 -> 96 (1 Nov 26, D1554): the map gained ONE row - the screen-design rulings' own area file
+  /* 140 -> 152 (8 Dec 26, chat 318 — merged only on his "merge live"): the recording steps gained his D3380, D3393 (the
+     paragraph "A ruling held by tests", 12 lines), the same shape as the look-only paragraph above — its one full home;
+     record-decisions.md only points to it. Room, not a target (D141). */
+  ['DECISIONS.md',                       1,  152],   // 95 -> 96 (1 Nov 26, D1554): the map gained ONE row - the screen-design rulings' own area file
 ]
 /* THE AREA RULINGS FILES — a tripwire in UTF-8 BYTES of the whole file, frontmatter and every section included (owner,
    D390 narrowing D141, 28 Sep 26): since each ruling became ONE short line, a line count cannot see a file growing
@@ -914,7 +919,9 @@ function rulings(allow) {
      (a narrowing is cited on the line it narrows — the plan's readers, H1b and Astra's finding 2); and no citation of a
      ruling archived as replaced (D201: the line is rewritten in the same change), nor of a number that is no ruling. One
      kind of live ruling is NOT owed a statement (his D3241, D3243, 4 Dec 26): a look-only design choice, its row's last
-     cell opening "Look only: [ITEM]" — owed instead its job's backlog item naming it, then a test naming it. The
+     cell opening "Look only: [ITEM]" — owed instead its job's backlog item naming it, then a test naming it. Nor a ruling
+     held under D3380 (his D3380, D3393): its register entry's mark "Held under D3380: D<n>" stands for it while every test
+     the entry cites carries its number and "ask him before changing". The
      check sees citations, not meaning: whether a line says what its rulings say is the fresh reader's, from the
      conversion's account. The always-loaded rules files join the last two checks once the general page converts. */
   if (pageOf.size) {
@@ -930,8 +937,12 @@ function rulings(allow) {
     /* a look-only design choice (his D3241, D3243 — docsize-rulings.mjs LOOK_ONLY): homed in its job's backlog item while
        that is in the backlog, then held by a test that names it — the check moves, it does not go */
     const backlogItems = RL.itemTexts(readNow(LIVE))
-    for (const x of RL.pageDebts(sources, live, archived, RL.testNamer(ROOT), id => backlogItems.get(id))) fails.push(
-      x.kind === 'look' ? (x.why === 'item'
+    /* a ruling held under D3380 (his D3380, D3393 — held-by-tests.mjs heldUnder): its register entry's mark, and what its
+       cited tests carry, stand for a page line */
+    const heldMarks = heldUnder({ registerPath: join(ROOT, 'docs/held-by-tests.md'), root: ROOT }).marks
+    for (const x of RL.pageDebts(sources, live, archived, RL.testNamer(ROOT), id => backlogItems.get(id), id => heldMarks.get(id))) fails.push(
+      x.kind === 'held' ? `${x.d} is marked "Held under D3380" (${x.at}), but ${x.problems.join('; ')} — every test its entry cites must carry ${x.d} and the words "ask him before changing" in its title, or in a comment inside it or just above it; a test elsewhere naming it does not count (D3380, D3393): add them to the test, or state the rule on its page again and take the mark off`
+      : x.kind === 'look' ? (x.why === 'item'
         ? `${x.d} is a look-only choice homed in [${x.item}], and that item never names ${x.d} — write the choice, with its number, in the item in ${LIVE} (and in its plan), where the chat that builds it will read it (D3241); or state the rule on its page and take "Look only" off its row`
         : `${x.d} is a look-only choice of [${x.item}], which is not in ${LIVE}, and no test names ${x.d} — a build is finished only when a test holds each such choice and names its ruling (D3243): name ${x.d} in the test that holds it, or state the rule on its page and take "Look only" off its row`)
       : x.kind === 'built' ? (x.why === 'area'
@@ -1110,12 +1121,106 @@ function skillLogNumbers() {
   }
   return fails
 }
+/* EVERY APP FILE ON THE FILE MAP (chat 334, 10 Dec 26; reworked by chat 335 the same day, after Astra's and a fresh
+   Opus's reads). The rule was always "a new, renamed or deleted file → the file map, in the same change"
+   (doc-structure.md), kept by hand; on 10 Dec 26 27 files under raptor-port/src were found named nowhere in
+   docs/file-map.md, some there since September. So: a code file under raptor-port/src that is not a test has a ROW.
+   - Only the table rows under "## File map" count — never the dated notes above it or prose beside a table: chat 334's
+     first version read the whole map, so a note alone passed, and five files passed on another file's name (A1).
+   - Each path is read from its own table's folder, the one its "### `raptor-port/src/<folder>/`" heading names: `../`
+     leaves that folder; a path starting `src/` or `raptor-port/` is read from the project instead (the Tooling table
+     writes them so). A table under any other heading is read from raptor-port/.
+   - A bare name (no folder in it) names a file directly in its table's folder, or in a folder the row's first cell
+     names (`| \`engine/\` | … \`codes.ts\` … |`) — never a file of the same name somewhere deeper.
+   - A pattern needs a folder and a `*` in its last part only (`ui/scheduler/*.css`), read from its table's folder like
+     a path, and covers that one folder: `*.ts` alone would cover everything, so it covers nothing.
+   - A test is a file whose own name holds `.test.` or `.spec.` (a test helper `x.test.helpers.ts` too — A5).
+   - The list of files is git's, read with -z, so a name outside plain letters is not printed in quotes and skipped (A4).
+     Untracked files count (this runs at the end of every turn, before anything is committed); a file gone from the disk
+     does not.
+   - "## Rows owed": the files that had no row when this check came in, one `raptor-port/src/…` path a line, each waiting
+     for its row ([FILE-MAP-ROWS-OWED]). The list only shrinks: a path the base's list lacks fails (unless the base had no
+     list at all), and a path whose file is gone, or that has its row now, must leave it. */
+const FILE_MAP = 'raptor-port/docs/file-map.md'
+const MAP_CODE = /\.(ts|tsx|js|jsx|mjs|cjs|css)$/
+const isMapTest = f => /\.(test|spec)\./.test(f.slice(f.lastIndexOf('/') + 1))
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/* the map's table rows, read as paths: { named: Set of paths, covers: [RegExp] } — or null with no "## File map" */
+function fileMapRows(map) {
+  const lines = map.split('\n').map(l => l.replace(/\r$/, ''))
+  const start = lines.findIndex(l => /^## File map\s*$/.test(l))
+  if (start < 0) return null
+  const named = new Set(), covers = []
+  let folder = 'raptor-port/'
+  /* one way to read a written path, for a file, a pattern and a folder alike (Astra's re-read 1, chat 335): from the
+     project when it starts `raptor-port/` or `src/`, else from the table's folder; spaces inside a name are kept (2) */
+  const resolve = t => posix.normalize(t.startsWith('raptor-port/') ? t : t.startsWith('src/') ? 'raptor-port/' + t : folder + t)
+  for (const l of lines.slice(start + 1)) {
+    if (/^## /.test(l)) break
+    if (/^### /.test(l)) { const h = /^### `(raptor-port\/[^`]*\/)`/.exec(l); folder = h ? h[1] : 'raptor-port/'; continue }
+    if (!l.startsWith('|')) continue
+    const rowDirs = [...(l.split('|')[1] || '').matchAll(/`([^`*]+\/)`/g)].map(m => resolve(m[1]))
+    for (const [, t] of l.matchAll(/`([^`]+)`/g)) {
+      if (t.includes('*')) {
+        /* a pattern: a folder, and a * in its last part only — judged as written, before ../ is folded away, so
+           `ui/*\/../*.ts` is no pattern at all (Astra's re-read 3) */
+        const cut = t.lastIndexOf('/')
+        if (cut < 0 || t.slice(0, cut).includes('*')) continue
+        const p = resolve(t)
+        if (!p.startsWith('../')) covers.push(new RegExp('^' + p.split('*').map(reEsc).join('[^/]*') + '$'))
+        continue
+      }
+      for (const p of t.includes('/') ? [resolve(t)] : [resolve(t), ...rowDirs.map(d => posix.normalize(d + '/' + t))]) if (!p.startsWith('../')) named.add(p)
+    }
+  }
+  return { named, covers }
+}
+/* the "## Rows owed" list: the paths of its "- `…`" lines, or null with no such heading */
+function rowsOwed(map) {
+  const lines = map.split('\n').map(l => l.replace(/\r$/, ''))
+  const start = lines.findIndex(l => /^## Rows owed\b/.test(l))
+  if (start < 0) return null
+  const owed = []
+  for (const l of lines.slice(start + 1)) {
+    if (/^#{1,2} /.test(l)) break
+    const m = /^- `([^`]+)`/.exec(l)
+    if (m) owed.push(m[1])
+  }
+  return owed
+}
+function fileMapGaps() {
+  const z = (...a) => (tryGit(...a) || '').split('\0').filter(Boolean)
+  const code = [...new Set([...z('ls-files', '-z', '--', 'raptor-port/src'), ...z('ls-files', '-z', '--others', '--exclude-standard', '--', 'raptor-port/src')])]
+    .filter(f => MAP_CODE.test(f) && !isMapTest(f) && existsSync(join(REPO, f)))
+  const map = readNow(FILE_MAP)
+  if (!code.length) return []
+  if (!map) return [`${FILE_MAP} is gone — it is the map of every source file (doc-structure.md); restore it from the base (git show <base>:${FILE_MAP})`]
+  const rows = fileMapRows(map)
+  if (!rows) return [`${FILE_MAP} has no "## File map" heading — the tables of every source file sit under it, and only their rows count; put it back above the first "### \`raptor-port/src/…/\`" table`]
+  const hasRow = f => rows.named.has(f) || rows.covers.some(p => p.test(f))
+  const fails = [], owed = rowsOwed(map) || [], owedAtBase = rowsOwed(readBase(FILE_MAP))
+  const onDisk = new Set(code)
+  /* the heading never leaves once it is there: with it gone at the base, the next branch could start a fresh list
+     (Astra's re-read, chat 335) — so it stays, with no line under it once every file has its row */
+  if (owedAtBase && !rowsOwed(map)) fails.push(`${FILE_MAP} lost its "## Rows owed" heading — keep it (with no line under it once every file has its row): without it at the base, the next branch could start a new list ([FILE-MAP-ROWS-OWED])`)
+  const added = owedAtBase ? owed.filter(f => !owedAtBase.includes(f)) : []
+  if (added.length) fails.push(`${FILE_MAP} "## Rows owed" gained ${added.join(', ')} — that list only shrinks ([FILE-MAP-ROWS-OWED]): give the file its row in its folder's table instead, saying what it does`)
+  const gone = owed.filter(f => !onDisk.has(f) && !added.includes(f))
+  if (gone.length) fails.push(`${FILE_MAP} "## Rows owed" lists ${gone.join(', ')}, which is gone (or is a test) — take its line out of the list`)
+  const done = owed.filter(f => onDisk.has(f) && hasRow(f))
+  if (done.length) fails.push(`${FILE_MAP} "## Rows owed" lists ${done.join(', ')}, which has its row now — take its line out of the list`)
+  const gaps = code.filter(f => !hasRow(f) && !owed.includes(f))
+  if (gaps.length) fails.push(`${gaps.length} code file(s) under raptor-port/src with no row in ${FILE_MAP}: ${gaps.slice(0, 30).join(', ')}${gaps.length > 30 ? ` … and ${gaps.length - 30} more` : ''} — add a row for each to its folder's table under "## File map", its path written from that table's folder (\`../\` to leave it), saying what it does; a dated note above the tables does not count (doc-structure.md: a new, renamed or deleted file → the file map, in the same change)`)
+  return fails
+}
+
 function structure() {
   /* the register of rules held by tests (his D3306, D3307): a test title it names, gone or skipped, holds nothing */
   const fails = [...guidePairing(), ...designCheckerCopies(), ...skillLogNumbers(),
     ...checkRegister({ registerPath: join(ROOT, 'docs/held-by-tests.md'), root: ROOT })], warns = []
   const tree = treeNow()
   const listed = [...new Set([...tree.tracked, ...tree.others])].filter(tree.onDisk)
+  fails.push(...fileMapGaps())
   const atBase = new Set(BASE ? (tryGit('ls-tree', '-r', '--name-only', BASE) || '').split('\n').filter(Boolean) : [])
   const isNew = f => BASE && !atBase.has(f)
   const md = listed.filter(f => f.endsWith('.md'))

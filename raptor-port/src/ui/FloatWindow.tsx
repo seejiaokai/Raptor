@@ -56,7 +56,7 @@
    Escape ask first, through the one helper (ui/discard.ts): the card hangs from the ✕ pressed (his D1626, D3364: the card
    at the control pressed), and at Escape from the window's own ✕ — as the Input window's own question does at its ✕ and
    Escape; that Escape, a key that presses no control, hangs its card from the ✕ on a window that has one is not in his
-   words (READING D1626; a window with no ✕ he ruled, D3436) — drawn inside
+   words (READING D1628; a window with no ✕ he ruled, D3436) — drawn inside
    the window (ui/AskCard.tsx). Discard closes it as its ✕ does (`onClose`); Keep editing
    leaves it open as it stood (143 A). Fewer boxes: it closes at once, as before. The question is asked here, at the way
    out, never inside the form's own close, which is also its Cancel's, its Save's and the doors' closer (the first Fable
@@ -272,7 +272,7 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
       e.preventDefault()
       e.stopPropagation()
       /* (a window with `asks`: asked first, the card hanging from its own ✕ — at the ✕ pressed his D1626; at Escape, a
-         key that presses no control, the ✕ is not in his words: READING D1626) */
+         key that presses no control, the ✕ is not in his words: READING D1628) */
       if (asksRef.current) leave(xBtn.current)
       else closeRef.current()
     }

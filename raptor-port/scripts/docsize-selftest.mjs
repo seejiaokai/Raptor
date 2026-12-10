@@ -74,6 +74,7 @@ function makeRepo(live = LIVE0) {
   w('OUTSTANDING.md', live); w('OUTSTANDING-ARCHIVE.md', ARCH0); w('DECISIONS.md', DEC0); w(AREA, AREA0); w(FULL, FULL0); w('DECISIONS-ARCHIVE.md', DARCH0)
   w('HANDOFF.md', HANDOFF0)
   w('raptor-port/src/app.ts', 'export const a = 1\n')
+  w('raptor-port/docs/file-map.md', '# The file map\n\n## Rows owed\n\n## File map\n\n### `raptor-port/src/` — the app\n| file | what it does |\n|---|---|\n| `app.ts` | the app |\n')   // every code file is on it (chat 334, 335)
   w('docs/home.md', 'Where the facts of CHARLIE now live.\n')
   g('add', '-A'); g('commit', '-q', '-m', 'base')
   const base = g('rev-parse', 'HEAD').trim()
@@ -316,6 +317,29 @@ scenario('…an HTML comment is not a look-only home (Astra 1)', true, c => { wi
 scenario('the page repair the refusal names clears it: the rule stated on the page, "Look only" off its row (Astra 2)', false, c => withPage(c, { topic: ['- Rule five holds on every screen of the other area [D5].', '- The small arrows are drawn 44 wide on this window [D7].'] }, { full: withD7, ids: 'D7, D6, D5' }))
 scenario('"Look only" that does not open the home cell is no mark: the ruling is owed a page line as before', true, c => withLook(c, { full: topOf(OTHER_FULL0, fullRow('D7', 'g', 'filed as [CHARLIE]; Look only: [CHARLIE]')) }), { mustSay: 'D7 is a live ruling of .claude/rules/decisions/other.md, a page, and no statement states it' })
 scenario('a look-only choice that changes a ruling the page states is still cited on that line (the change marks stand)', true, c => withLook(c, { full: topOf(narrowD5(OTHER_FULL0).replace('BY D2: only on Mondays', 'BY D7: only on Mondays'), fullRow('D7', 'g', 'Look only: [CHARLIE]')) }), { mustSay: 'states D5 but does not cite D7' })
+/* A RULING HELD UNDER D3380 (his D3380, D3393 — the plan 2026-12-07-held-by-runners-plan.md §2, Part B, 8 Dec 26): a new
+   ruling that only settles how one built thing behaves leaves its page once a test holds it whole; its register entry
+   carries "Held under D3380: D<n>", and every test the entry cites must itself carry D<n> and "ask him before changing"
+   in its title or a comment inside it or just above it — the old finder (any test anywhere naming it) does not count.
+   Written red first (chat 318). */
+const ASKW = 'his ruling — ask him before changing'
+const withHeld = (c, { mark = 'Held under D3380: D7', test = `// D7 — ${ASKW}\nit('the arrows keep their place', () => {})\n`, stated = false, elsewhere = false } = {}) => {
+  withPage(c, stated ? { topic: ['- Rule five holds on every screen of the other area [D5].', '- The arrows keep their place on this window [D7].'] } : {}, { full: withD7, ids: 'D7, D6, D5' })
+  c.write('raptor-port/docs/held-by-tests.md', ['# Built rules held by tests', '', '## The other page', '', '#### Line: The arrows keep their place… [D7]', '', '> - The arrows keep their place on this window [D7].', '', ...(mark ? [mark, ''] : []), '| Claim | Test file | Title |', '|---|---|---|', '| 1 The arrows keep their place | `src/held.test.ts` | `the arrows keep their place` |', ''].join('\n'))
+  c.write('raptor-port/src/held.test.ts', test)
+  /* a test elsewhere that names D7 with the words: the old finder would take it — the mark must not */
+  if (elsewhere) c.write('raptor-port/src/other.test.ts', `it('D7 — ${ASKW}', () => {})\n`)
+}
+scenario('a ruling held under D3380, its cited test carrying its number and the words: no page line owed (D3380, D3393)', false, c => withHeld(c))
+scenario('…its cited test lacking the number fails, by name — another test naming it does not count', true, c => withHeld(c, { test: `// ${ASKW}\nit('the arrows keep their place', () => {})\n`, elsewhere: true }), { mustSay: 'D7 is marked "Held under D3380"' })
+scenario('…its cited test lacking "ask him before changing" fails, by name', true, c => withHeld(c, { test: "// D7\nit('the arrows keep their place', () => {})\n" }), { mustSay: 'the words "ask him before changing"' })
+scenario('…the number and the words only in a comment far from the test fail', true, c => withHeld(c, { test: `// D7 — ${ASKW}\n\nconst far = 1\n\nit('the arrows keep their place', () => {})\n` }), { mustSay: 'D7 is marked "Held under D3380"' })
+scenario('…marked, held, and still stated on its page as well: passes', false, c => withHeld(c, { stated: true }))
+scenario('…the same entry with no mark: the ruling is unstated, as before', true, c => withHeld(c, { mark: null }), { mustSay: 'D7 is a live ruling of .claude/rules/decisions/other.md, a page, and no statement states it' })
+scenario('…a malformed mark fails loud, by line', true, c => withHeld(c, { mark: 'Held under D3380 D7' }), { mustSay: 'Held under D3380: D' })
+/* fixes round 2, Astra 3: a mark in a list's, a heading's or a quote's shape fails loud too — even with the ruling still
+   stated on its page, so the page line cannot hide the bad mark */
+for (const bad of ['1. Held under D3380: D7', '### Held under D3380: D7', '> Held under D3380: D7']) scenario(`…a mark written "${bad}" fails loud, the ruling still stated on its page (Astra 3)`, true, c => withHeld(c, { mark: bad, stated: true }), { mustSay: 'a mark not in its one shape' })
 scenario('the map of a converted area naming a ruling its full-text file does not hold', true, c => withPage(c, {}, { ids: 'D7, D6, D5' }), { mustSay: 'does not match the files' })
 scenario('the map of a converted area missing a ruling of its full-text file', true, c => withPage(c, {}, { ids: 'D6' }), { mustSay: 'does not match the files' })
 scenario('the general area converted — loaded in every chat, it needs no Settled or From other areas section', false, c => c.write(AREA, GENERAL_PAGE))
@@ -383,6 +407,10 @@ mover('the recorder takes a look-only choice its item names, and prints the edit
 mover('the recorder\'s missing-item refusal gives the complete page repair (Astra 2)', false, { prep: c => { withLook(c, { item: 'GONE', cite: false }); c.commit('a look-only choice of an item not in the backlog') }, args: ['--rulings'], check: (c, r) => /no test names D7 — name it in the test that holds it, or state the rule on .* and take "Look only" off its row/.test(r.stdout + r.stderr) ? '' : 'the repair was not complete' })
 mover('the recorder refuses a home that is only a comment (Astra 1)', false, { prep: c => { withLook(c, { cite: false }); intoCharlie(c, '<!-- D7 -->'); c.commit('a look-only choice named only in a comment') }, args: ['--rulings'], check: (c, r) => /D7: its row says "Look only: \[CHARLIE\]", but that item never names D7/.test(r.stdout + r.stderr) ? '' : 'the edit owed was not printed' })
 mover('…and with the item naming it, the recorder has nothing owed', true, { prep: c => { withLook(c); c.commit('a look-only choice its item names') }, args: ['--rulings'], check: (c, r) => /STATE ON THE PAGES/.test(r.stdout) ? 'an edit was still owed' : '' })
+/* a ruling held under D3380 (his D3380, D3393): the recorder reads the mark as the gate does */
+mover('the recorder takes a ruling held under D3380 with no page line: nothing owed', true, { prep: c => { withHeld(c); c.commit('a ruling held under D3380') }, args: ['--rulings'], check: (c, r) => /STATE ON THE PAGES/.test(r.stdout) ? 'an edit was still owed' : '' })
+mover('…and names a malformed mark, as the gate does (fixes round 1)', false, { prep: c => { withHeld(c, { mark: 'Held under D3380 D7' }); c.commit('a malformed mark') }, args: ['--rulings'], check: (c, r) => /line 9 — a mark not in its one shape/.test(r.stdout + r.stderr) ? '' : 'the malformed mark was not named' })
+mover('…and prints the edit owed when its cited test lacks the number', false, { prep: c => { withHeld(c, { test: `// ${ASKW}\nit('the arrows keep their place', () => {})\n` }); c.commit('a held ruling whose test lacks its number') }, args: ['--rulings'], check: (c, r) => /D7 is marked "Held under D3380"/.test(r.stdout + r.stderr) ? '' : 'the edit owed was not printed' })
 { /* read directly from pageDebts — the gate's and the recorder's one reading */
   const RLk = await import(pathToFileURL(join(HERE, 'docsize-rulings.mjs')).href)
   const row = (d, home = 'x') => `| ${d} | 4 Dec 26 | w | **Rule ${d}.** | ${home} |`
@@ -407,6 +435,17 @@ mover('…and with the item naming it, the recorder has nothing owed', true, { p
     ['the backlog\'s items: each to the next heading, code blocks skipped', [[...items.keys()].join('+'), /D2/.test(items.get('ARROWS')), /D2/.test(items.get('OTHER'))].join(','), 'ARROWS+OTHER,true,false'],
   ]
   for (const [name, got, want] of cases) { const ok = got === want; if (!ok) failed++; console.log(`${ok ? 'PASS' : 'MISS'}  look-only: ${name} — expected [${want}], got [${got}]`) }
+  /* a ruling held under D3380 (his D3380, D3393): pageDebts's sixth argument, the register's marks, d -> { at, problems } */
+  const held = (marks, named = []) => say(RLk.pageDebts([{ f: 'trk.md', text: page.replace('- The first rule is stated here in words [D1].', '- Nothing is stated here in words at all.').replace('- Nothing settled here at all [D1].', '- Nothing settled here at all.'), homes: new Set(['trk.md']), area: 'trk.md' }],
+    new Map([['D1', { line: row('D1'), area: 'trk.md' }]]), new Map(), id => named.includes(id), undefined, marks === undefined ? undefined : id => marks[id]))
+  const heldCases = [
+    ['no reader of marks: unstated as today', held(undefined), 'unstated:D1'],
+    ['marked, every cited test carrying it: nothing owed, no page line', held({ D1: { at: 'reg line 9', problems: [] } }), ''],
+    ['marked, a cited test lacking it: owed, by name', held({ D1: { at: 'reg line 9', problems: ['x'] } }), 'held:D1'],
+    ['…and a test elsewhere naming it does not rescue it (the old finder does not count)', held({ D1: { at: 'reg line 9', problems: ['x'] } }, ['D1']), 'held:D1'],
+    ['another ruling marked: this one still unstated', held({ D9: { at: 'reg line 9', problems: [] } }), 'unstated:D1'],
+  ]
+  for (const [name, got, want] of heldCases) { const ok = got === want; if (!ok) failed++; console.log(`${ok ? 'PASS' : 'MISS'}  held under D3380: ${name} — expected [${want}], got [${got}]`) }
 }
 
 /* ---- Astra's review, 23 Sep 26: one scenario per finding, and the gaps it named ---- */
@@ -1260,6 +1299,59 @@ scenario('a .gitignore left in a merge conflict', true, c => {
   c.git('switch', '-q', 'older'); spawnSync('git', ['merge', '--no-edit', 'main'], { cwd: c.dir })
 }, { mustSay: 'merge conflict' })
 scenario('a new picture forced in while making a merge', true, c => { olderBranch(c); c.git('merge', '-q', '--no-commit', '--no-ff', 'older'); c.write('raptor-port/docs/img/handpass/2026-12-07-x/m.png', 'new'); c.git('add', '-f', '--', 'raptor-port/docs/img/handpass/2026-12-07-x/m.png'); c.git('commit', '-q', '--no-edit') }, { mustSay: SAID })
+
+/* EVERY APP FILE ON THE FILE MAP (chat 334, 10 Dec 26 — 27 files under raptor-port/src were found named nowhere in
+   docs/file-map.md; reworked by chat 335 after Astra's and a fresh Opus's reads). A code file that is not a test has a
+   row: only the table rows under "## File map" count, each path read from its own table's folder (the folder its
+   "### `raptor-port/src/<folder>/`" heading names; `../` leaves it; a `src/…` path is read from raptor-port/), a bare
+   name only in its own folder (or the folder its row's first cell names), a pattern only with a folder and a * in its
+   last part only. A file listed under "## Rows owed" waits for its row — a list that may only shrink. The fixture's map
+   (makeRepo) has an empty "## Rows owed" and one table, `raptor-port/src/`, ending the file, so a row added at the end
+   is read from raptor-port/src/. */
+const MAPF = 'raptor-port/docs/file-map.md'
+const mapRowFor = name => c => c.edit(MAPF, t => t + '| `' + name + '` | what it does |\n')
+const mapTable = (folder, ...rows) => c => c.edit(MAPF, t => t + '\n### `' + folder + '` — a table\n| file | what it does |\n|---|---|\n' + rows.map(r => '| ' + r + ' | what it does |\n').join(''))
+const owe = (...paths) => c => c.edit(MAPF, t => t.replace('## Rows owed\n', '## Rows owed\n' + paths.map(p => '- `' + p + '`\n').join('')))
+scenario('file map: a new code file named nowhere in it', true, c => c.write('raptor-port/src/ui/newthing.ts', 'export const n = 1\n'), { mustSay: 'raptor-port/src/ui/newthing.ts' })
+scenario('file map: …a committed .tsx, .css and .d.ts, each named', true, c => { for (const f of ['ui/Panel.tsx', 'ui/panel.css', 'types.d.ts']) c.write('raptor-port/src/' + f, '\n'); c.commit('three files') }, { mustSay: '3 code file(s)', base: 'HEAD' })
+scenario('file map: a new code file with its row', false, c => { c.write('raptor-port/src/ui/newthing.ts', 'export const n = 1\n'); mapRowFor('ui/newthing.ts')(c) })
+scenario('file map: …in its own folder\'s table', false, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); mapTable('raptor-port/src/ui/', '`newthing.ts`')(c) })
+scenario('file map: …or named inside its folder\'s row', false, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); c.edit(MAPF, t => t + '| `ui/` | the screens: `newthing.ts` and the rest |\n') })
+scenario('file map: …or reached by ../ from another folder\'s table', false, c => { c.write('raptor-port/src/command/newthing.ts', '\n'); mapTable('raptor-port/src/engine/', '`../command/newthing.ts`')(c) })
+scenario('file map: a bare name in a table of another folder does not count', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); mapRowFor('newthing.ts')(c) }, { mustSay: 'raptor-port/src/ui/newthing.ts' })
+scenario('file map: …nor a path read from the wrong folder', true, c => { c.write('raptor-port/src/storage/newthing.ts', '\n'); mapTable('raptor-port/src/state/', '`storage/newthing.ts`')(c) }, { mustSay: 'raptor-port/src/storage/newthing.ts' })
+scenario('file map: a file of the same name in another folder does not count (Astra and Opus A1)', true, c => { c.write('raptor-port/src/engine/world.ts', '\n'); c.write('raptor-port/src/test-support/world.ts', '\n'); mapRowFor('test-support/world.ts')(c) }, { mustSay: 'raptor-port/src/engine/world.ts' })
+scenario('file map: a name in a dated note above the tables does not count (A1)', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); c.edit(MAPF, t => t.replace('# The file map\n', '# The file map\n\n10 Dec 26: added `ui/newthing.ts` and `raptor-port/src/ui/newthing.ts`.\n')) }, { mustSay: 'raptor-port/src/ui/newthing.ts' })
+scenario('file map: a name in prose under a table does not count', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); c.edit(MAPF, t => t + '\nAlso `ui/newthing.ts`, written beside the table.\n') }, { mustSay: 'raptor-port/src/ui/newthing.ts' })
+scenario('file map: a test file needs no row', false, c => { c.write('raptor-port/src/ui/newthing.test.ts', "it('x', () => {})\n"); c.write('raptor-port/src/ui/Panel.spec.tsx', '\n') })
+scenario('file map: …nor a test helper named .test. inside (A5)', false, c => { c.write('raptor-port/src/ui/newthing.test.helpers.ts', '\n'); c.write('raptor-port/src/ui/x.spec.kit.tsx', '\n') })
+scenario('file map: a pattern with a folder covers its files', false, c => { c.write('raptor-port/src/ui/scheduler/30-new.css', '\n'); mapRowFor('ui/scheduler/*.css')(c) })
+scenario('file map: …but not a file in another folder', true, c => { c.write('raptor-port/src/ui/other/30-new.css', '\n'); mapRowFor('ui/scheduler/*.css')(c) }, { mustSay: 'raptor-port/src/ui/other/30-new.css' })
+scenario('file map: …nor one in a deeper folder of the same name (A2)', true, c => { c.write('raptor-port/src/ui/scheduler/30-new.css', '\n'); mapRowFor('scheduler/*.css')(c) }, { mustSay: 'raptor-port/src/ui/scheduler/30-new.css' })
+scenario('file map: a ../ pattern covers its folder (Astra A3)', false, c => { c.write('raptor-port/src/command/newthing.ts', '\n'); mapTable('raptor-port/src/engine/', '`../command/*.ts`')(c) })
+scenario('file map: a pattern in a dated note covers nothing (A2)', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); c.edit(MAPF, t => t.replace('# The file map\n', '# The file map\n\n10 Dec 26: React Doctor ran over `ui/*.ts`.\n')) }, { mustSay: 'raptor-port/src/ui/newthing.ts' })
+scenario('file map: a pattern with no folder covers nothing, not even a file in the table\'s own folder (Astra\'s re-read 4)', true, c => { c.write('raptor-port/src/newthing.ts', '\n'); mapRowFor('*.ts')(c) }, { mustSay: 'raptor-port/src/newthing.ts' })
+scenario('file map: a * in a folder part is no pattern, even one ../ would fold away (Astra\'s re-read 3)', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); mapRowFor('ui/*/../*.ts')(c) }, { mustSay: 'raptor-port/src/ui/newthing.ts' })
+scenario('file map: a row\'s folder written from src/ names its files (Astra\'s re-read 1)', false, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); c.edit(MAPF, t => t + '| `src/ui/` | the screens: `newthing.ts` |\n') })
+scenario('file map: …or written from raptor-port/', false, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); c.edit(MAPF, t => t + '| `raptor-port/src/ui/` | the screens: `newthing.ts` |\n') })
+scenario('file map: a name with a space in it is read whole (Astra\'s re-read 2)', false, c => { c.write('raptor-port/src/ui/new thing.ts', '\n'); mapRowFor('ui/new thing.ts')(c) })
+scenario('file map: …and without its row fails', true, c => c.write('raptor-port/src/ui/new thing.ts', '\n'), { mustSay: 'raptor-port/src/ui/new thing.ts' })
+scenario('file map: the "## Rows owed" heading may not leave once the base has it', true, c => c.edit(MAPF, t => t.replace('## Rows owed\n', '')), { mustSay: 'lost its "## Rows owed" heading' })
+scenario('file map: a name inside a longer name does not count', true, c => { c.write('raptor-port/src/command/fake.ts', '\n'); mapRowFor('command/_fake.ts')(c) }, { mustSay: 'raptor-port/src/command/fake.ts' })
+scenario('file map: …nor a name that runs on into a longer one', true, c => { c.write('raptor-port/src/ui/lift.ts', '\n'); mapRowFor('ui/lift.tsx')(c) }, { mustSay: 'raptor-port/src/ui/lift.ts' })
+scenario('file map: …nor one with a second ending (Astra A1: newthing.ts.ts)', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); mapRowFor('ui/newthing.ts.ts')(c) }, { mustSay: 'raptor-port/src/ui/newthing.ts' })
+scenario('file map: a name outside plain letters is still read (A4), untracked', true, c => c.write('raptor-port/src/ui/café.ts', '\n'), { mustSay: 'raptor-port/src/ui/café.ts' })
+scenario('file map: …and committed', true, c => { c.write('raptor-port/src/ui/café.ts', '\n'); c.commit('a name with an accent') }, { mustSay: 'raptor-port/src/ui/café.ts' })
+scenario('file map: …and with its row, passes', false, c => { c.write('raptor-port/src/ui/café.ts', '\n'); mapRowFor('ui/café.ts')(c) })
+scenario('file map: a file gone from the disk needs no row, the other still checked (A6)', false, c => { c.write('raptor-port/src/ui/two.ts', '\n'); mapRowFor('ui/two.ts')(c); c.commit('a second file'); rmSync(join(c.dir, 'raptor-port/src/app.ts')); c.edit(MAPF, t => t.replace('| `app.ts` | the app |\n', '')) })
+scenario('file map: …while a file still there without its row fails', true, c => { c.write('raptor-port/src/ui/two.ts', '\n'); c.commit('a second file'); rmSync(join(c.dir, 'raptor-port/src/app.ts')); c.edit(MAPF, t => t.replace('| `app.ts` | the app |\n', '')) }, { mustSay: 'raptor-port/src/ui/two.ts' })
+scenario('file map: the map itself gone', true, c => c.git('rm', '-q', MAPF), { mustSay: 'raptor-port/docs/file-map.md is gone' })
+scenario('file map: the map without its "## File map" heading', true, c => c.edit(MAPF, t => t.replace('## File map\n', '')), { mustSay: 'has no "## File map" heading' })
+scenario('file map: a file owed its row, owed at the base, passes', false, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); owe('raptor-port/src/ui/newthing.ts')(c); c.commit('owed') }, { base: 'HEAD' })
+scenario('file map: a file newly added to the rows owed fails — the list only shrinks', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); owe('raptor-port/src/ui/newthing.ts')(c) }, { mustSay: 'only shrinks' })
+scenario('file map: …unless the base had no list at all', false, c => { c.edit(MAPF, t => t.replace('## Rows owed\n', '')); c.commit('no list'); c.write('raptor-port/src/ui/newthing.ts', '\n'); c.edit(MAPF, t => t.replace('## File map\n', '## Rows owed\n- `raptor-port/src/ui/newthing.ts`\n\n## File map\n')) }, { base: 'HEAD' })
+scenario('file map: a file owed that now has its row must leave the list', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); owe('raptor-port/src/ui/newthing.ts')(c); c.commit('owed'); mapRowFor('ui/newthing.ts')(c) }, { mustSay: 'has its row now', base: 'HEAD' })
+scenario('file map: a file owed that is gone must leave the list', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); owe('raptor-port/src/ui/newthing.ts')(c); c.commit('owed'); c.git('rm', '-q', 'raptor-port/src/ui/newthing.ts') }, { mustSay: 'is gone', base: 'HEAD' })
 
 /* THE STOP HOOK (A8) — needs bash; skipped, and said so, where there is none. */
 const HOOK = join(HERE, '..', '..', '.claude', 'hooks', 'backlog-guard.sh')
