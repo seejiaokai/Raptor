@@ -543,7 +543,10 @@ export function guideSections(text) {
   }
   return out
 }
-const sectionNamed = (secs, said) => { const s = (said || '').trim().toLowerCase(); return secs.find(x => s.startsWith(x.name.toLowerCase())) || null }
+/* the section a "§…" names: its heading's name, whole — "§Compactions" is not §Compaction (the Opus read's tidiness note) */
+const sectionNamed = (secs, said) => { const s = (said || '').trim().toLowerCase(); return secs.find(x => { const n = x.name.toLowerCase(); return s.startsWith(n) && !/[\p{L}\p{N}]/u.test(s.charAt(n.length)) }) || null }
+/* any "§<name>", the guide's file named before it or not ("account rota: §Compaction" — the Opus read's F3) */
+const BARE = /§\s*([^`|;:,.\[(]+)/g
 /* "…when-needed.md` §X", "…when-needed.md`, §X"; a follow-on opens "Of that section:", "Also of it, …:" (Fable's
    review 7, 11 Dec 26: a comma before §, or words before the colon, had made a pointer line read as general) */
 const POINTS = /how-we-work-when-needed\.md`?[,\s]*§\s*([^`|;:,.\[(]+)/g
@@ -552,11 +555,14 @@ const FOLLOW_ON = /^(?:Of that section|Also of it|Also stated there|Of the diet)
    would switch the layout clues off without a sound (Fable's review 4) */
 export function pointerProblems(pageNow, guideNow) {
   const secs = guideSections(guideNow), sts = statementsOf(pageNow).filter(s => s.kind !== 'heading'), out = []
-  if (!secs.length || !sts.length) return out
+  if (!sts.length) return out
+  /* a guide gone or emptied would switch the whole sort off (Astra 3, 11 Dec 26) */
+  if (!secs.length) return [`${WHEN_NEEDED} is missing or has no "## " sections — the general rulings page points to its sections (D2460, D3475): restore it from the base`]
   const pointed = new Set()
   for (const st of sts) {
     const said = [...st.text.matchAll(POINTS)].map(m => m[1]), of = /^Of §([^:]+):/.exec(st.text)
     if (of) said.push(of[1])
+    for (const m of st.text.matchAll(BARE)) { const sec = sectionNamed(secs, m[1]); if (sec) pointed.add(sec.name) }
     for (const s of said) { const sec = sectionNamed(secs, s); if (sec) pointed.add(sec.name); else out.push(`${stem(GENERAL_PAGE)} line ${st.line} points to §${s.trim()}, which is no section of ${WHEN_NEEDED} — a section renamed or gone: point the line at the section's name as the guide's heading has it`) }
   }
   for (const s of secs) if (!pointed.has(s.name)) out.push(`§${s.name} of ${WHEN_NEEDED} has no line on ${stem(GENERAL_PAGE)} pointing to it — each section keeps a short line on the page naming it (D2460, D3475); add it, or name the section as the line has it`)
@@ -568,8 +574,7 @@ function pointersOf(statements, secs) {
   let prev = null
   return statements.map(st => {
     let own = null
-    for (const m of st.text.matchAll(POINTS)) { own = sectionNamed(secs, m[1]); if (own) break }
-    if (!own) { const of = /^Of §([^:]+):/.exec(st.text); if (of) own = sectionNamed(secs, of[1]) }
+    for (const m of st.text.matchAll(BARE)) { own = sectionNamed(secs, m[1]); if (own) break }
     if (!own && prev && FOLLOW_ON.test(st.text)) own = prev
     prev = own
     return own ? own.name : null
@@ -581,14 +586,22 @@ const numSort = (a, b) => +a.slice(1) - +b.slice(1)
    bind every chat; `oldRulings`: every ruling that had a row at the base, the archive's included — one of those is never
    new, however the page cites it (Fable's review 3: `main` archived D569 on 9 Dec, a branch forked before still cited
    it, and against `main`'s tip — GitHub's base — it read as new and failed). */
-export function sortProblems({ pageNow, pageBase, guideNow, rows, allowed, oldRulings = new Set() }) {
+export function sortProblems({ pageNow, pageBase, guideNow, guideBase = guideNow, rows, allowed, oldRulings = new Set() }) {
   const secs = guideSections(guideNow)
-  const stated = citesIn(guideNow).all /* anywhere in the guide, its head included (the move's own D2460 is cited there) */
+  /* stated: cited in a statement of the guide, its head included (the move's own D2460 is cited there) — never in a
+     hidden comment, which states nothing (Astra 3, 11 Dec 26) */
+  const stated = new Set(statementsOf(guideNow).flatMap(s => [...s.cites]))
   const base = statementsOf(pageBase).filter(s => s.kind !== 'heading'), now = statementsOf(pageNow).filter(s => s.kind !== 'heading')
   const baseCites = new Set(base.flatMap(s => [...s.cites]))
-  /* a section's OWN rulings: stated in its part of the guide, and on the base page cited only on its pointer lines */
-  const basePtr = pointersOf(base, secs), owner = new Map()
-  for (const s of secs) for (const d of s.cites) owner.set(d, owner.has(d) ? null : s.name)
+  /* a line's words without its citations: a line whose words stand and only its rulings change is not a new line (Astra 2) */
+  const bare = t => t.replace(/\[[^\]]*\bD\d+[^\]]*\]/g, ' ').replace(/\bD\d+(?:\s*[–-]\s*D\d+)?\b/g, ' ').replace(/\s+/g, ' ').trim()
+  const baseWords = new Set(base.map(s => bare(s.text)))
+  /* a section's OWN rulings: stated in its part of the guide — today's or the base's, so a ruling replaced and archived
+     in this change still ties its replacement to the section (Astra 1) — and on the base page cited only on its pointer
+     lines */
+  const basePtr = pointersOf(base, secs), owner = new Map(), mark = (d, name) => owner.set(d, owner.has(d) && owner.get(d) !== name ? null : name)
+  for (const s of secs) for (const d of s.cites) mark(d, s.name)
+  for (const s of guideSections(guideBase)) if (secs.some(x => x.name === s.name)) for (const d of s.cites) if (!stated.has(d)) mark(d, s.name)
   base.forEach((st, i) => { for (const d of st.cites) if (owner.get(d) && basePtr[i] !== owner.get(d)) owner.set(d, null) })
   const ownOf = d => owner.get(d) || null
   const nowPtr = pointersOf(now, secs)
@@ -597,9 +610,10 @@ export function sortProblems({ pageNow, pageBase, guideNow, rows, allowed, oldRu
     for (const d of [...st.cites].sort(numSort)) {
       if (seen.has(d) || baseCites.has(d) || oldRulings.has(d) || stated.has(d) || allowed.has(d)) continue
       seen.add(d)
-      /* a clue from the page's layout or the rulings' own records is STRONG and fails; one from words alone is weak and
-         only noted — replayed over the page's 49 changes on `main` from 24 Nov to 11 Dec 26, words named a section 8
-         times, 6 of them wrongly ("M365" in a chat-numbering line, "unattended" in a line on answering him) */
+      /* a clue from the page's layout or the rulings' own records is STRONG and fails; a section's words fail only as the
+         opening of a new line (below), elsewhere they are weak and only noted — replayed over the page's 49 changes on
+         `main` from 24 Nov to 11 Dec 26, words anywhere named a section 8 times, 6 of them wrongly ("M365" in a
+         chat-numbering line, "unattended" in a line on answering him) */
       const hints = new Map(), hint = (name, why, strong = true, likely = false) => {
         if (!name) return
         const was = hints.get(name), rank = h => (h.strong ? 2 : 0) + (h.likely ? 0 : 1)
@@ -615,7 +629,9 @@ export function sortProblems({ pageNow, pageBase, guideNow, rows, allowed, oldRu
         /* words: a NEW line (fewer than half its rulings on the base page) that OPENS with a section's words fails, as
            "a section, likely §X" — the word can pick the wrong one (Fable's review 1: on 11 Dec 26 the three new
            multi-squadron bullets went to §Order of work by hand); words anywhere else are only a note */
-        const fresh = s2.cites.size > 0 && 2 * [...s2.cites].filter(x => baseCites.has(x)).length < s2.cites.size
+        /* a new line is one whose words, its numbers taken out, are on no line of the base page — whatever it cites
+           (the Opus read's F2: citing one older ruling beside the new one had made it "old") */
+        const fresh = s2.cites.size > 0 && !baseWords.has(bare(s2.text))
         for (const [name, re] of Object.entries(SECTION_WORDS)) {
           const m = re.exec(s2.text)
           if (!m || !secs.some(x => x.name === name)) continue
@@ -648,11 +664,14 @@ export function sortMessage(p) {
   if (!p.strong) return `${p.d} is new on the general rulings page (line ${p.line}) and may belong to ${where} — ${why}; if it does, ${fix}`
   return `${p.d} is new on the general rulings page (line ${p.line}) and stated nowhere in ${WHEN_NEEDED}, but it belongs to ${where} (${why}): ${fix}. If it truly binds every chat and belongs on the page alone, say so in the commit: Docs-guard-allow: every-chat:${p.d} (a ruling renumbered later needs its new number declared)`
 }
+/* what `main` added to a page since the branch left it — none projected while `main` is being brought in, when the page
+   on disk may already hold it (Astra 5, 11 Dec 26) */
+export const mainGrowth = ({ mainBytes, baseBytes, merging, hasMain = false }) => merging || hasMain ? 0 : mainBytes - baseBytes /* hasMain: this commit already holds main's tip — main itself, or after the bring-in (the Opus read's F6) */
 /* the room left on a rulings page under its hard limit (D1932), said on every run so a raise is seen coming; with
    `mainGrowth` (bytes `main` added to the page since the fork), the room once `main` comes in too (Fable's review 6) */
 export function roomLine(f, bytes, limit, mainGrowth = 0) {
   const left = limit - bytes, head = `  ${stem(f)}: ${bytes} of ${limit} bytes — `
-  const after = mainGrowth ? `; once main comes in (it added ${mainGrowth} since this branch left it), ${limit - bytes - mainGrowth < 0 ? `${bytes + mainGrowth - limit} OVER` : `${limit - bytes - mainGrowth} left`}` : ''
+  const after = mainGrowth ? `; once main comes in (it ${mainGrowth > 0 ? `added ${mainGrowth}` : `took out ${-mainGrowth}`} since this branch left it), ${limit - bytes - mainGrowth < 0 ? `${bytes + mainGrowth - limit} OVER` : `${limit - bytes - mainGrowth} left`}` : ''
   if (left < 0) return `${head}${-left} OVER${after}`
   if (left >= STATEMENT_MAX) return `${head}${left} left${after}`
   return `${head}${left} left${after}; a new line of up to ${STATEMENT_MAX} characters may not fit: ${f === GENERAL_PAGE ? `state a when-needed section's ruling in ${WHEN_NEEDED}, or raise the limit as the page's limit rule allows (D1932)` : `tighten the page's wording, no rule dropped, or raise the limit as the page's limit rule allows (D1932)`}`

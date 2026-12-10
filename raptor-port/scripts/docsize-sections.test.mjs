@@ -28,8 +28,8 @@ const PAGE = ['# How we work', '', '<!-- shape: page -->', '', '## Records',
   '- Of that section: the guard is off when he is away [D22].',
   '- The repo stays public until he says otherwise; open `raptor-port/docs/how-we-work-when-needed.md` §Secrets and the repo [D30, D31].', ''].join('\n')
 const row = (d, meaning, home = '`.claude/rules/decisions/how-we-work.md`') => RL.cellsOf(`| ${d} | 11 Dec 26 | his words | **The rule of ${d}.** ${meaning} | ${home} |`)
-const run = (pageNow, { guide = GUIDE, pageBase = PAGE, rows = new Map(), allowed = new Set(), oldRulings = new Set() } = {}) =>
-  RL.sortProblems({ pageNow, pageBase, guideNow: guide, rows, allowed, oldRulings })
+const run = (pageNow, { guide = GUIDE, guideBase = guide, pageBase = PAGE, rows = new Map(), allowed = new Set(), oldRulings = new Set() } = {}) =>
+  RL.sortProblems({ pageNow, pageBase, guideNow: guide, guideBase, rows, allowed, oldRulings })
 const add = (line, after = '## Long runs') => PAGE.replace(after, after + '\n' + line)
 const sectionsOf = probs => probs.map(p => `${p.d}:${p.sections.map(s => s.name).join('+')}`)
 
@@ -122,6 +122,60 @@ test('the page and the guide must meet: a § the guide lacks, or a section no li
   assert.match(renamed[0], /points to §Compaction, which is no section of/)
   assert.match(renamed[1], /§Saving the chat of .* has no line on how-we-work\.md pointing to it/)
   assert.deepEqual(RL.pointerProblems(real(RL.GENERAL_PAGE), real(RL.WHEN_NEEDED)), [])
+})
+
+/* Astra's read of 8667f29e5 (11 Dec 26) */
+test('a line whose words stand and only its rulings change is not a new line (Astra 2)', () => {
+  const page = PAGE.replace('Records state the decision, not the transcript', 'Answer his questions in full, even on an unattended run')
+  assert.equal(run(page.replace('[D1, D2]', '[D95]'), { pageBase: page }).some(p => p.strong), false)
+})
+
+test('a ruling that replaces an archived one of a section is tied to that section, by the base guide (Astra 1)', () => {
+  /* the old D31 is archived and gone from today's guide; the new D99 replaces it, written on a general line */
+  const now = add('- Run the scan once a week and record its result [D99].')
+  const guideNow = GUIDE.replace('[D30, D31].', '[D30].')
+  const rows = new Map([['D99', row('D99', 'Plain.')], ['D31', RL.cellsOf('| D31 | 1 Dec 26 | w | **REPLACED BY D99 (11 Dec 26).** **The old rule.** x | y |')]])
+  const got = run(now, { guide: guideNow, guideBase: GUIDE, rows })
+  assert.deepEqual(got.map(p => `${p.d}:${p.sections.filter(s => s.strong).map(s => s.name)}`), ['D99:Secrets and the repo'])
+})
+
+test('an empty guide is an error, never a pass (Astra 3)', () => {
+  assert.ok(RL.pointerProblems(PAGE, '').length)
+})
+
+test('a ruling named only in a hidden comment of the guide is not stated there (Astra 3)', () => {
+  const now = PAGE.replace('§Compaction [D20, D21, D22]', '§Compaction [D20, D21, D22, D90]')
+  assert.ok(run(now, { guide: GUIDE + '\n<!-- D90 -->\n' }).some(p => p.strong))
+})
+
+test('while main is being brought in, the room "once main comes in" is not projected (Astra 5)', () => {
+  assert.equal(RL.mainGrowth({ mainBytes: 18000, baseBytes: 17000, merging: true }), 0)
+  assert.equal(RL.mainGrowth({ mainBytes: 18000, baseBytes: 17000, merging: false }), 1000)
+})
+
+/* the fresh Opus read of 8667f29e5 (11 Dec 26) */
+test('a new line citing one older ruling beside its new one is still a new line (Opus F2)', () => {
+  const now = add('- The compaction guard stays off on weekend runs as well [D9700, D20].')
+  const got = run(now)
+  assert.equal(got.length, 1)
+  assert.equal(got[0].strong, true)
+})
+
+test('a bare §Name naming a guide section is a pointer, and a bare § naming nothing is no problem (Opus F3)', () => {
+  const page = PAGE.replace('not the transcript [D1, D2].', 'not the transcript; account rota: §Compaction [D21, D22]. See also §7.0 of the order.')
+  assert.deepEqual(RL.pointerProblems(page, GUIDE), [])
+  const got = run(page.replace('[D21, D22]', '[D21, D22, D9704]'), { pageBase: page })
+  assert.deepEqual(got.map(p => `${p.d}:${p.sections.filter(s => s.strong).map(s => s.name)}`), ['D9704:Compaction'])
+})
+
+test('a section name that only begins another word is not that section (Opus tidiness)', () => {
+  const page = PAGE.replace('not the transcript [D1, D2].', 'not the transcript; see §Compactions of another file [D1, D2].')
+  assert.deepEqual(run(page.replace('[D1, D2]', '[D1, D2, D9705]'), { pageBase: page }), [])
+})
+
+test('on main itself, or once main is in, the room is not projected again; a shrink is said as one (Opus F6)', () => {
+  assert.equal(RL.mainGrowth({ mainBytes: 18000, baseBytes: 17000, merging: false, hasMain: true }), 0)
+  assert.equal(RL.roomLine('.claude/rules/decisions/oil.md', 17000, 18200, -300), '  oil.md: 17000 of 18200 bytes — 1200 left; once main comes in (it took out 300 since this branch left it), 1500 left')
 })
 
 test('a ruling cited in the guide\'s opening paragraph counts as stated there', () => {
