@@ -20,6 +20,13 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/docs-guard-timeout-338 -->
+### CHAT 338 — his corrections D3483–D3485 LIVE 10 Dec 26 (pull request 942, his "merge live"); the Docs guard's time limit 10 → 15 minutes on his "A" (D3487) waits for his "merge live" — written 10 Dec 26 — verify before use
+- **Live:** three lines on the general rulings page, §Showing him, asking him (D3483–D3485), the page's limit 41,950 (D3486, spent); the seven private memory notes they came from retired. **This branch:** GitHub's document check may run 15 minutes, not 10 (`.github/workflows/docs-guard.yml`; `raptor-port/docs/gates-and-deploy.md`, "The Docs guard's time limit") — 4 of about 200 runs in a week were cut off while passing, the slow part the download of the whole history; [GITHUB-SHRINK] is the real fix. D3486's rule sentence, written without the fresh Fable read D3473 asks, read now with D3487's.
+- **Next:** his "merge live" — a change under `.github/`, never notes-only.
+- **Rulings:** D3483–D3485 → how-we-work; D3486, D3487 (one-offs, spent, archived) · **Walk:** none — no app file · **Reads owed:** none · **Next chat number:** 340 (the file-map chat took 339) · **Model:** any, for the merge steps · **Skill notes:** none this chat
+<!-- /now -->
+
 <!-- now:claude/file-map-rows-owed-336 -->
 ### CHAT 339 — [FILE-MAP-ROWS-OWED] done: every app file has its row in the file map; its pull request waits for his "merge live" — written 10 Dec 26 — verify before use
 - **Where it started:** his opening line (chat 335's); begun as chat 338, renumbered 339 because the corrections chat took 338 and merged first. The main folder had an edit to `.claude/launch.json` that this chat did not make, so the work ran in its own copy, `C:/Users/User/projects/Raptor-rows-owed`, on the branch itself. Chat 335 confirmed it held nothing of the job.
@@ -27,13 +34,6 @@ the later merge keeps both (D78).
 - **Branch:** `claude/file-map-rows-owed-336`. Changes `raptor-port/docs/file-map.md`, `OUTSTANDING.md`, `OUTSTANDING-ARCHIVE.md`, `HANDOFF.md` and the skill-notes log (note 1285). The log is not on the notes-only list (`raptor-port/docs/shipping-steps.md`), so the pull request waits for his "merge live" (the agent's reading); then the four merge steps (`shipping.md`).
 - **Next:** the multi-squadron branches still add unmapped files (`ui/windrawn.ts`, `test-support/msq-guard-drops-kit.ts`, `state/inputsqn.ts`, `ui/guardnote.ts`, `test-support/msq-guard-testkit.ts`, `test-support/raw-entry.ts`). Once this is live, bringing `main` into them fails each by name, with what to do: each gets its row then. Chat 335's old copy, `D:/raptor-work/chats/Raptor/stoic-tesla-59b4c6`, and this chat's copy may go in the weekly sweep, on his go (D3373).
 - **Rulings:** none this chat · **Walk:** none — no app file changed · **Reads owed:** none · **Next chat number:** 340 · **Model:** Opus 5.5 host; Sonnet 5.5 helpers drafting
-<!-- /now -->
-
-<!-- now:claude/corrections-to-rulings -->
-### CHAT 338 — his corrections on how chats speak to him, out of the agent's private notes, recorded as rulings D3483–D3485; the pull request waits for his "merge live" — written 10 Dec 26 — verify before use
-- **Done on the branch:** three lines on the general rulings page, §Showing him, asking him — words to use (D3483), answering a mid-run question by ending the turn, links in the final message, one-line replies in a list round (D3484), lists for others as plain-text files, setup steps he does himself (D3485); each drafted by Opus, read and adjusted once by a fresh Fable helper (D3473), shown to him and approved ("yes to all three"). The page's limit raised 40,160 → 41,950 on his one-off "raise" (D3486, spent, archived); the page 41,914 bytes. The seven private memory notes they came from retired, unchanged, to the notes' retired folder of 10 Dec 26 (on his PC, outside the project).
-- **Next:** his "merge live" — the change touches the page limits script, so it is not notes-only.
-- **Rulings:** D3483–D3485 → how-we-work; D3486 (one-off, spent, archived) · **Walk:** none — no app file · **Reads owed:** none · **Next chat number:** 339 · **Model:** any, for the merge steps · **Skill notes:** none this chat
 <!-- /now -->
 
 <!-- now:claude/chains-inputs-330 -->

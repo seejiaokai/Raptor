@@ -303,7 +303,10 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   reports, and is the one check GitHub can require — required on `main` since 8 Nov 26, his click adding it to the ruleset "main: secrets scan" beside the secrets scan (a workflow `paths-ignore` skips reports nothing, and a required
   check that never reports leaves a pull request waiting for ever). "checks passed" fails if any gate failed or was
   cancelled, or if code changed and no whole gate run passed (a skipped gate reports success, so it is never taken as
-  a pass). The Docs guard (`docs-guard.yml`) still runs on every PR and every push to `main`, and runs the document check's
+  a pass). **The Docs guard's time limit** is 15 minutes since 10 Dec 26 (his D3487, a one-off; 10 before): its
+  checkout downloads the whole history, walk pictures and all — about 4 minutes, 9 on a slow day — and 4 of about 200
+  runs that week were cut off at 10 while still passing; a run cancelled at the limit is a slow download, not a fault —
+  read its steps' times, then re-run it once (`gh run rerun <run> --failed`). The Docs guard (`docs-guard.yml`) still runs on every PR and every push to `main`, and runs the document check's
   self-test — so a change to that check's own scripts runs `node raptor-port/scripts/docsize-selftest.mjs` (10 to 20
   minutes, in the background with no `timeout` around it: a limit that kills a case's child check reads as that case
   failing, and exit code 124 is the limit, not the script — 9 Nov 26) on the PC before the push, and a new rule gets self-test cases of its own (9 Nov 26: 8 cases red, met only
