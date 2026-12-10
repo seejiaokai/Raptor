@@ -20,11 +20,11 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
-<!-- now:claude/corrections-to-rulings -->
-### CHAT 338 — his corrections on how chats speak to him, out of the agent's private notes, recorded as rulings D3483–D3485; the pull request waits for his "merge live" — written 10 Dec 26 — verify before use
-- **Done on the branch:** three lines on the general rulings page, §Showing him, asking him — words to use (D3483), answering a mid-run question by ending the turn, links in the final message, one-line replies in a list round (D3484), lists for others as plain-text files, setup steps he does himself (D3485); each drafted by Opus, read and adjusted once by a fresh Fable helper (D3473), shown to him and approved ("yes to all three"). The page's limit raised 40,160 → 41,950 on his one-off "raise" (D3486, spent, archived); the page 41,914 bytes. The seven private memory notes they came from retired, unchanged, to the notes' retired folder of 10 Dec 26 (on his PC, outside the project).
-- **Next:** his "merge live" — the change touches the page limits script, so it is not notes-only.
-- **Rulings:** D3483–D3485 → how-we-work; D3486 (one-off, spent, archived) · **Walk:** none — no app file · **Reads owed:** none · **Next chat number:** 339 · **Model:** any, for the merge steps · **Skill notes:** none this chat
+<!-- now:claude/docs-guard-timeout-338 -->
+### CHAT 338 — his corrections D3483–D3485 LIVE 10 Dec 26 (pull request 942, his "merge live"); the Docs guard's time limit 10 → 15 minutes on his "A" (D3487) waits for his "merge live" — written 10 Dec 26 — verify before use
+- **Live:** three lines on the general rulings page, §Showing him, asking him (D3483–D3485), the page's limit 41,950 (D3486, spent); the seven private memory notes they came from retired. **This branch:** GitHub's document check may run 15 minutes, not 10 (`.github/workflows/docs-guard.yml`; `raptor-port/docs/gates-and-deploy.md`, "The Docs guard's time limit") — 4 of about 200 runs in a week were cut off while passing, the slow part the download of the whole history; [GITHUB-SHRINK] is the real fix. D3486's rule sentence, written without the fresh Fable read D3473 asks, read now with D3487's.
+- **Next:** his "merge live" — a change under `.github/`, never notes-only.
+- **Rulings:** D3483–D3485 → how-we-work; D3486, D3487 (one-offs, spent, archived) · **Walk:** none — no app file · **Reads owed:** none · **Next chat number:** 340 (the file-map chat took 339) · **Model:** any, for the merge steps · **Skill notes:** none this chat
 <!-- /now -->
 
 <!-- now:claude/file-map-check-334 -->
