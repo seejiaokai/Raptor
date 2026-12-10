@@ -1559,7 +1559,18 @@ const st = structure()
 /* The readings (his D2567, D2610 — readings.mjs): a tag with no open mark, and a comment this branch adds that speaks
    of a reading untagged. Run with the inventory, so the Stop hook and GitHub's run both enforce it. */
 const rd = readingsCheck({ repo: REPO, base: BASE })
-let failures = [...inv.fails.map(f => `inventory: ${f}`), ...hm.fails.map(f => `homes: ${f}`), ...rulings(allow).map(f => `rulings: ${f}`), ...st.fails.map(f => `structure: ${f}`), ...rd.fails.map(f => `readings: ${f}`), ...walkPictures().map(f => `pictures: ${f}`)]
+/* The when-needed sort ([RULES-SECTION-SORT], chat 347, 11 Dec 26 — docsize-rulings.mjs sortProblems): a ruling new on
+   the general page that belongs to a section of the when-needed guide and is stated nowhere there. A clue from the
+   page's layout or the rulings' records fails; a clue from words alone is a note. Run with the inventory, so the Stop
+   hook catches it as the ruling is recorded, not at the next bring-in of `main`. Without a base it reads nothing: every
+   ruling would look new. */
+const sorted = BASE ? RL.sortProblems({ pageNow: readNow(RL.GENERAL_PAGE), pageBase: readBase(RL.GENERAL_PAGE), guideNow: readNow(RL.WHEN_NEEDED),
+  rows: new Map(identityRows('now').filter(r => r.kind === 'full' && !RL.isRetired(RL.cellsOf(r.line))).map(r => [r.d, RL.cellsOf(r.line)])), allowed: RL.everyChatAllowed(allow) }) : []
+for (const p of sorted.filter(p => !p.strong)) console.log(`  note: ${RL.sortMessage(p)}`)
+/* the room left on each rulings page under its hard limit (D1932), on every run, so a raise is seen coming */
+console.log('  room left on the rulings pages (hard limits, D1932):')
+for (const [f, , limit] of PAGE_LIMITS) if (existsSync(join(REPO, f))) console.log(RL.roomLine(f, Buffer.byteLength(readNow(f), 'utf8'), limit))
+let failures = [...inv.fails.map(f => `inventory: ${f}`), ...hm.fails.map(f => `homes: ${f}`), ...rulings(allow).map(f => `rulings: ${f}`), ...sorted.filter(p => p.strong).map(p => `rulings: ${RL.sortMessage(p)}`), ...st.fails.map(f => `structure: ${f}`), ...rd.fails.map(f => `readings: ${f}`), ...walkPictures().map(f => `pictures: ${f}`)]
 for (const w of [...inv.warns, ...st.warns]) console.log(`  note: ${w}`)
 /* the look-only choices this change keeps off the pages (D3241, D3243), named for whoever reads the change: the check
    cannot tell a look from a rule, so the sorting is read by a person */

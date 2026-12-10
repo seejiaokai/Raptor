@@ -510,3 +510,114 @@ export function backMarks(fullRows /* Map d -> cells */) {
   }
   return out
 }
+
+/* THE WHEN-NEEDED SORT — [RULES-SECTION-SORT] (chat 347, 11 Dec 26, on his word that morning). A new general ruling of
+   one of the guide's sections (the rules diet, the database step, overnight runs, compaction, the order of work, secrets
+   and the repo, the multi-squadron reads and one-offs, the design jobs) is stated in full in WHEN_NEEDED and only cited
+   on the page's line for that section (DECISIONS.md, the steps for a converted area — D2460, D3475). Nothing checked it:
+   a line put on the general page instead passed until the page hit its hard limit (D1932), and every bring-in of `main`
+   left rulings to sort by hand (chat 342, 11 Dec 26). This names the section at the moment the ruling is recorded.
+   A ruling is the check's only when it is NEW on the page (cited nowhere on it at the base) and stated nowhere in the
+   guide; then each clue below that points at a section names it — the check cannot read meaning, so it fails only on a
+   clue, and a ruling that truly binds every chat is declared in the commit (`Docs-guard-allow: every-chat:D<n>`). */
+export const GENERAL_PAGE = '.claude/rules/decisions/how-we-work.md'
+export const WHEN_NEEDED = 'raptor-port/docs/how-we-work-when-needed.md'
+/* each section's own words — a line speaking of its subject. Kept to words that name the section's moment, never a
+   general one; the tests fail when the guide gains, loses or renames a section without this list following it. */
+export const SECTION_WORDS = {
+  'The rules diet': /\brules diet\b/i,
+  'The platform and the database': /\b(?:database step|Dataverse|Power Apps|M365|IT side|React Doctor)\b/i,
+  'Overnight runs': /\b(?:overnight|unattended)\b/i,
+  'Compaction': /\bcompact(?:s|ed|ing|ion)?\b/i,
+  'Design jobs': /\b(?:wording pass|consistency look|writing guide)\b/i,
+  'Secrets and the repo': /\b(?:secrets?|push protection|SWiFT|Vercel|the repo (?:stays|is) public|runner)\b/i,
+  'Multi-squadron reads and one-offs': /\b(?:multi-squadron|detachment build|section chats?)\b/i,
+  'Order of work': /\b(?:queued jobs|outside skill|order of work)\b/i,
+}
+/* the guide's sections: each `## ` heading's name (before any " — "), and every ruling its body cites */
+export function guideSections(text) {
+  const out = []
+  for (const st of statementsOf(text)) {
+    if (st.kind === 'heading' && /^##\s/.test(st.text)) { out.push({ name: st.text.replace(/^##\s+/, '').split(' — ')[0].trim(), cites: new Set() }); continue }
+    if (out.length) for (const d of st.cites) out[out.length - 1].cites.add(d)
+  }
+  return out
+}
+const sectionNamed = (secs, said) => { const s = (said || '').trim().toLowerCase(); return secs.find(x => s.startsWith(x.name.toLowerCase())) || null }
+const POINTS = /how-we-work-when-needed\.md`?\s*§\s*([^`|;:,.\[(]+)/g
+const FOLLOW_ON = /^(?:Of that section|Also of it|Also stated there|Of the diet\b[^:]*)\s*:/i
+/* which section each statement of the page points to: a line naming the guide's §X, "Of §X:", or a follow-on line
+   ("Of that section:", "Also of it:" …) right after one — null for a general line */
+function pointersOf(statements, secs) {
+  let prev = null
+  return statements.map(st => {
+    let own = null
+    for (const m of st.text.matchAll(POINTS)) { own = sectionNamed(secs, m[1]); if (own) break }
+    if (!own) { const of = /^Of §([^:]+):/.exec(st.text); if (of) own = sectionNamed(secs, of[1]) }
+    if (!own && prev && FOLLOW_ON.test(st.text)) own = prev
+    prev = own
+    return own ? own.name : null
+  })
+}
+const numSort = (a, b) => +a.slice(1) - +b.slice(1)
+/* [{ d, line, sections: [{ name, why }] }] — every ruling new on the page, stated nowhere in the guide, that a clue ties
+   to a section. `rows`: Map d -> full-row cells (live rulings); `allowed`: rulings declared to bind every chat. */
+export function sortProblems({ pageNow, pageBase, guideNow, rows, allowed }) {
+  const secs = guideSections(guideNow)
+  const stated = citesIn(guideNow).all /* anywhere in the guide, its head included (the move's own D2460 is cited there) */
+  const base = statementsOf(pageBase).filter(s => s.kind !== 'heading'), now = statementsOf(pageNow).filter(s => s.kind !== 'heading')
+  const baseCites = new Set(base.flatMap(s => [...s.cites]))
+  /* a section's OWN rulings: stated in its part of the guide, and on the base page cited only on its pointer lines */
+  const basePtr = pointersOf(base, secs), owner = new Map()
+  for (const s of secs) for (const d of s.cites) owner.set(d, owner.has(d) ? null : s.name)
+  base.forEach((st, i) => { for (const d of st.cites) if (owner.get(d) && basePtr[i] !== owner.get(d)) owner.set(d, null) })
+  const ownOf = d => owner.get(d) || null
+  const nowPtr = pointersOf(now, secs)
+  const out = [], seen = new Set()
+  now.forEach((st, i) => {
+    for (const d of [...st.cites].sort(numSort)) {
+      if (seen.has(d) || baseCites.has(d) || stated.has(d) || allowed.has(d)) continue
+      seen.add(d)
+      /* a clue from the page's layout or the rulings' own records is STRONG and fails; one from words alone is weak and
+         only noted — replayed over the page's 49 changes on `main` from 24 Nov to 11 Dec 26, words named a section 8
+         times, 6 of them wrongly ("M365" in a chat-numbering line, "unattended" in a line on answering him) */
+      const hints = new Map(), hint = (name, why, strong = true) => { if (name && (!hints.has(name) || (strong && !hints.get(name).strong))) hints.set(name, { why, strong }) }
+      /* every statement now citing it */
+      now.forEach((s2, j) => {
+        if (!s2.cites.has(d)) return
+        if (nowPtr[j]) hint(nowPtr[j], `its line on the page points to §${nowPtr[j]}`)
+        const others = [...s2.cites].filter(x => x !== d), count = new Map()
+        for (const x of others) { const o = ownOf(x); if (o) count.set(o, (count.get(o) || 0) + 1) }
+        for (const [name, n] of count) if (n >= 2 && 2 * n > others.length) hint(name, `${n} of the ${others.length} other rulings it cites are §${name}'s own`)
+        for (const [name, re] of Object.entries(SECTION_WORDS)) { const m = re.exec(s2.text); if (m && secs.some(x => x.name === name)) hint(name, `its line speaks of "${m[0]}"`, false) }
+      })
+      /* its full row: where it says it lives, and the rulings it changes */
+      const cells = rows.get(d)
+      if (cells) {
+        for (const m of (cells[cells.length - 1] || '').matchAll(POINTS)) { const s = sectionNamed(secs, m[1]); if (s) hint(s.name, `its full row names §${s.name}`) }
+        const changed = new Set()
+        for (const cell of [cells[2], cells[3]]) for (const m of (cell || '').matchAll(VERB)) changed.add(m[2])
+        for (const [older, oc] of rows) if (older !== d && marksOf(oc).has(d)) changed.add(older)
+        for (const older of [...changed].sort(numSort)) hint(ownOf(older), `it changes ${older}, §${ownOf(older)}'s own`)
+      }
+      if (hints.size) { const sections = [...hints].map(([name, h]) => ({ name, ...h })); out.push({ d, line: st.line, strong: sections.some(x => x.strong), sections }) }
+    }
+  })
+  return out
+}
+export const everyChatAllowed = tokens => new Set([...tokens].map(t => /^every-chat:(D\d+)$/i.exec(t)).filter(Boolean).map(m => m[1].toUpperCase()))
+/* a strong problem's words fail the gate; a weak one's are printed as a note — the same sections, said as a question */
+export function sortMessage(p) {
+  const named = p.strong ? p.sections.filter(s => s.strong) : p.sections
+  const where = `${named.map(s => '§' + s.name).join(' or ')} of ${WHEN_NEEDED}`, why = named.map(s => s.why).join('; ')
+  const fix = `state it in full there, its number beside it, and cite it on the page's line for that section, rewording that line only where the rule binds work done outside the section's moment (DECISIONS.md, the steps for a converted area — D2460, D3475)`
+  if (!p.strong) return `${p.d} is new on the general rulings page (line ${p.line}) and may belong to ${where} — ${why}; if it does, ${fix}`
+  return `${p.d} is new on the general rulings page (line ${p.line}) and stated nowhere in ${WHEN_NEEDED}, but it belongs to ${where} — ${why}: ${fix}. If it truly binds every chat and belongs on the page alone, say so in the commit: Docs-guard-allow: every-chat:${p.d}`
+}
+/* the room left on a rulings page under its hard limit (D1932), said on every run so a raise is seen coming */
+export function roomLine(f, bytes, limit) {
+  const left = limit - bytes, head = `  ${stem(f)}: ${bytes} of ${limit} bytes — `
+  if (left < 0) return `${head}${-left} OVER`
+  if (left >= STATEMENT_MAX) return `${head}${left} left`
+  return `${head}${left} left; a new line of up to ${STATEMENT_MAX} characters may not fit: ${f === GENERAL_PAGE ? `state a when-needed section's ruling in ${WHEN_NEEDED}, or ask him for a raise (D1932)` : `tighten the page's wording, no rule dropped, or ask him for a raise (D1932)`}`
+}

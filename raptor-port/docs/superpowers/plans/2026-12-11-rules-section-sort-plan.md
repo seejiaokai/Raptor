@@ -1,0 +1,64 @@
+# [RULES-SECTION-SORT] — the new rules sorter: plan (chat 347, 11 Dec 26)
+
+**The item:** `OUTSTANDING.md` [RULES-SECTION-SORT] (filed by chat 342 on the multi-squadron batch branch; not yet on
+`main`). His words, 11 Dec 26: *"when we will fix that new rules are sorted appropriately once there's a new one so that
+we don't need to Keep sorting them when we bring in main"*; then to build it, in parallel with [CI-SPEED].
+
+**The problem.** Since 10 Dec 26 (D3475, D3481) a new general ruling of one of the when-needed sections — the rules
+diet, the platform and the database, overnight runs, compaction, design jobs, secrets and the repo, multi-squadron reads
+and one-offs, order of work — is stated in full in `raptor-port/docs/how-we-work-when-needed.md` (the guide) and only
+cited on the general rulings page's line for that section (`DECISIONS.md`, the steps for a converted area). Nothing
+checks it. A line put on the page instead passes every check until the page reaches its hard limit (D1932). At chat
+342's bring-in of `main` into the batch, the batch's lines took the page about 3,400 bytes over, and they had to be
+sorted into the guide by hand.
+
+## What is built (first version, red first — 23 tests)
+
+1. **The sort check** — `docsize-rulings.mjs` `sortProblems`, run by `docsize.mjs` in the inventory (so the end-of-turn
+   check catches it as the ruling is recorded, and GitHub's Docs guard too). A ruling is the check's only when it is
+   **new on the page** (cited nowhere on the page at the base — the fork point from `main`) and **stated nowhere in the
+   guide** (any D-number anywhere in it, its opening paragraph included). For such a ruling it looks for clues tying it
+   to a guide section:
+   - **Strong (fail):**
+     - S1: its line on the page points to §X — names `how-we-work-when-needed.md` §X, or reads "Of §X:", or is a follow-on
+       line ("Of that section:", "Also of it:", "Also stated there:", "Of the diet…:") right after one that does.
+     - S2: most of its line's other cited rulings are §X's own — at least 2, and more than half. A section's own ruling is
+       one stated in that section of the guide and, on the base page, cited only on §X's pointer lines.
+     - S3: its full row's last cell ("where it lives") names `how-we-work-when-needed.md` §X.
+     - S4: it changes a §X-own ruling — its full row says "narrows / amends / replaces / extends … D<n>" (the existing
+       back-mark verbs), or that older row carries a mark naming it (NARROWED … BY D<new>).
+   - **Weak (a note only, printed by `npm run docsize`):** S5, its line uses that section's own words — a short list per
+     section in `SECTION_WORDS` (e.g. "multi-squadron", "section chat"; "overnight", "unattended"; "database step",
+     "Dataverse", "M365"). A test fails if the guide gains, loses or renames a section without the list following.
+   - The failure names the section(s), the clue, what to do (state it in full in the guide, cite it on the page's line
+     for that section) and the way out: a ruling that truly binds every chat is declared in the commit with
+     `Docs-guard-allow: every-chat:D<n>`.
+2. **The room left** — every run of `docsize.mjs` (both the full run and the inventory) prints, for every page with a
+   hard limit, its bytes, its limit and the room left; under 600 bytes (one full line) it says a new line may not fit
+   and what to do (for the general page: state a section's ruling in the guide, or ask him for a raise, D1932).
+
+**Why words are only a note.** Replayed over the page's 49 changes on `main` from 24 Nov to 11 Dec 26 (the guide's
+life), the first version fired 8 times. Words alone named a section 6 times, all wrongly ("M365" in the chat-numbering
+line, "rules diet" in the coordinator line, "unattended" in a line on answering him, "Power Apps" in the app-speed job).
+Of the layout clues: D2460 was a false alarm, now fixed (it is cited in the guide's opening paragraph); D3471 was right —
+the guide states it today, added by hand later. On the batch branch's history the layout clues named only the batch's
+D3432 (rules diet, 8 of 10 cited rulings), also right.
+
+**What it cannot catch (said to him).** A new bullet citing only new rulings, with no line it joins, no full-row clue
+and none of the section's words. One that speaks the section's words is only noted. The real cases of 11 Dec were
+mostly lines added onto a section's pointer line (the overnight 30-minute rule, security on the database line), and
+those fail. The batch's new multi-squadron bullets were noted, not failed.
+
+## Steps left
+
+1. A fresh Fable review of this plan and the code, on his word (11 Dec 26) — its changes made before anything else.
+2. `DECISIONS.md` §the steps for a converted area: one sentence naming the check and the way out. That is a rule line,
+   so a fresh Fable helper reads and adjusts it (D3473).
+3. `.github/workflows/docs-guard.yml`: one step running `docsize-sections.test.mjs` (chat 346 told first — it owns
+   [CI-SPEED]).
+4. `raptor-port/docs/file-map.md` (the new test file), `gates-and-deploy.md` if a trap is met, the failure footer in
+   `docsize.mjs` naming `every-chat:D<n>`.
+5. Reads: Astra, and beside it a fresh, blind Opus reader of the code (a check script: a guide change's two readers,
+   D1734, D1738). Then the pull request, GitHub's run green, his "merge live" (a check script, never notes-only).
+6. Tell chat 344: once this is live, the batch's next bring-in of `main` will fail on any batch ruling still on the page
+   that belongs to a section — the failure names the section.
