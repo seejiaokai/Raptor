@@ -3137,3 +3137,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The item's heading was changed from "— OPEN" to "— DONE …" before the move, as a natural way to mark it finished. The mover's inventory check compares every line with the base, found the heading did not arrive unchanged, refused, and put both files back. Archived items all keep "— OPEN" in their titles; the done state has to go in a new line under the heading. Nothing says so where the mover's steps are written, so the first try costs a run of the whole document check.
 **Suggested improvement:** In `doc-structure.md` §When it leaves (or the mover's usage note): "never edit an item's existing lines before the move — add a **Done:** line under its heading instead; the title keeps its status word."
 **Principle:** A move checked byte for byte forbids edits to the moved text, so the place to record "done" must be a new line, and the instructions for the move should say so up front.
+
+### Observation 1291: A mark stamped at a write choke point misses the writes that land just after their command
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 343, [DRAFT-COUNT-AFTER-UNDO] — tying each history line to its Undo step (numbered past 1290, the highest on any branch)
+**Skill:** New skill candidate: plan-read-before-stored-change
+**Type:** open-source
+**Phase/Area:** planning a change that adds a field to saved records; the blind read before the build
+
+**Issue:** the plan stamped each history line with the command running when it was kept. A fresh reader of the plan, before any code, found that several everyday actions write their line just AFTER their command (held, then flushed through a command of its own at the end of the turn), so the stamp would have been empty for them and their Undo would still have counted. The plan had called this a rare edge; it was the cancel, the day template and the OIL switches. A test reading the count synchronously also missed the line, which is kept a microtask later.
+**Suggested improvement:** in a plan that stamps records at a write choke point, list every path a record reaches storage by (inside the command, adopted from before it, written by a listener during delivery, flushed after it) and give each a test; a test of a deferred write awaits the turn's end before reading.
+**Principle:** a stamp taken "at the moment of writing" is only as complete as the list of moments a write can happen in; ask a blind reader for the paths that write outside the obvious one before building.
