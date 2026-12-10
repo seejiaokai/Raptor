@@ -102,7 +102,9 @@ test.describe('U6 fix round 1 — the stuck top row on his PC (1536×730 at 125%
       await wheelTo(page, 1500)
       await expect(page.locator('#accTop[data-stuck]'), 'premise: the top row stuck under the bar').toHaveCount(1)
       const y1 = await y(page)
-      await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#page-admin button.adm-cat')].find(b => /^\s*Data/.test(b.textContent || ''))!.focus({ preventScroll: true }))
+      /* (the column's LAST entry, whatever it is: "Data" until the bell section's Admin → Display came after it — the
+         join of 11 Dec 26, chat 344's night helper; Display is his where his bell carries more than one squadron) */
+      await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#page-admin button.adm-cat')].at(-1)!.focus({ preventScroll: true }))
       for (const id of ['accFind', 'accFilter', 'accAddOpen']) {
         await page.keyboard.press('Tab')
         await rest(page)
