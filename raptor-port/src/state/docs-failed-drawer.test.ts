@@ -4,6 +4,7 @@
 import { describe, expect, it, afterAll, afterEach, vi } from 'vitest'
 import { DOC_PUT_LIMIT_MS, docAdd, docBoot, docGet, docWritesWaiting } from './docs'
 import type { DocDurable, DocRec } from './docs'
+import * as auth from './auth'
 
 const png = () => new Blob([new Uint8Array(4)], { type: 'image/png' }) as any
 
@@ -455,5 +456,56 @@ describe('a new document when the drawer failed to open (Astra, hosting trial)',
     await docBoot(null, r => { warned.push(r) })
     docAdd(png())
     expect(warned).toEqual([])
+  })
+
+  /* CHAT 345's FULL CHECK, walker W5-7 (11 Dec 26; Fable's M5, Astra's scenario 5 — designed blind, reproduced on the
+     built app, picture `w5-W5-7-D-LATE3sMatonce-wait-t2509`): an admin attaches a file whose save is refused 3 s later,
+     signs out at once, and a member signs in on the same page within a second — sign-out's reload is then rightly given
+     up (ui/logout.ts: never sign out someone who signed in), and the admin's late "Couldn't save that document" note was
+     drawn over the member's schedule. His D3459: the warning is never shown where the next person at that computer would
+     read of a file not theirs. The warning belongs to the person who attached the file: shown to him, or on the sign-in
+     screen while nobody is signed in (D3459's wait), never to someone else; its write still stops being counted. */
+  describe('a late warning and the next person at this computer (D3459)', () => {
+    afterEach(() => { vi.useRealTimers(); auth.setSession(null) })
+    const refusedAfter = (ms: number): DocDurable => ({
+      load: () => Promise.resolve([]),
+      put: () => new Promise<void>((_, rej) => { setTimeout(() => rej(new Error('refused')), ms) }),
+    })
+
+    it('is not told to a different person who signed in before it came; the write stops counting', async () => {
+      vi.useFakeTimers()
+      const warned: DocRec[] = []
+      auth.setSession({ user: 'ad', role: 'admin' })
+      await docBoot(refusedAfter(2500), r => { warned.push(r) })
+      docAdd(png())
+      auth.setSession(null)                                  // signs out
+      auth.setSession({ user: 'us', role: 'main' })          // the next person signs in at once
+      await vi.advanceTimersByTimeAsync(2500)
+      expect(warned, 'the member never reads of the admin\'s file').toEqual([])
+      expect(docWritesWaiting(), 'the refused write is not left holding the page').toBe(0)
+    })
+
+    it('is still told on the sign-in screen while nobody has signed in (D3459)', async () => {
+      vi.useFakeTimers()
+      const warned: DocRec[] = []
+      auth.setSession({ user: 'ad', role: 'admin' })
+      await docBoot(refusedAfter(2500), r => { warned.push(r) })
+      const { id } = docAdd(png())
+      auth.setSession(null)
+      await vi.advanceTimersByTimeAsync(2500)
+      expect(warned.map(r => r.id)).toEqual([id])
+    })
+
+    it('is told to the same person, still signed in or signed in again', async () => {
+      vi.useFakeTimers()
+      const warned: DocRec[] = []
+      auth.setSession({ user: 'ad', role: 'admin' })
+      await docBoot(refusedAfter(2500), r => { warned.push(r) })
+      const a = docAdd(png()).id
+      auth.setSession(null); auth.setSession({ user: 'ad', role: 'admin' })
+      const b = docAdd(png()).id
+      await vi.advanceTimersByTimeAsync(2500)
+      expect(warned.map(r => r.id)).toEqual([a, b])
+    })
   })
 })

@@ -140,6 +140,29 @@ No clash found among them: D3461 replaced D3460 wholly; D3462 narrows D170 and D
 ## The reads
 
 ## What the walk and reads found, and each disposition
+Walkers' reports: `D:/raptor-work/345/walks/w1…w5/w<n>-report.md`, pictures `D:/raptor-work/345/walks/2026-12-11-w<n>/`.
+W1, W2, W4, W5 reported; **W3 still out when chat 345 handed off** (its report will be `w3/w3-report.md`). No console or
+page error in any world. A comparison build of `main` 63d74ccfe: `D:/raptor-work/345/build-main-63d74cc` (serve it with
+`C345_BUILD=<it>` before any walk script).
+| # | Found | Reproduced by the host | Disposition |
+|---|---|---|---|
+| F1 | W2-1: a publish taken back by Undo still cut the netting — on before it, off by hand after it, counted 2 (Fable M1) | YES — the history dumped by `D:/raptor-work/345/walks/c345-probe-w21.mjs`: the publish line's step listed in the Undo's `steps`, still used as the cut | **FIXED red-first** — `changesmodel.ts netRows` skips an undone publish line; `changesmodel.test.ts` "a publish taken back by Undo is no cut" failed before (2), passes after |
+| F2 | W5-7: an admin's late "Couldn't save that document" note drawn over the next person's (a member's) schedule, when the member signed in before the refused save came (Fable M5, Astra 5) | YES — the walker's picture `w5-W5-7-D-LATE3sMatonce-wait-t2509` opened by the host (the note over "RANGER · MEMBER") | **FIXED red-first** — `state/docs.ts` docAdd: a late warning goes to the person who attached, or to the sign-in screen while nobody is in, never to someone else; `docs-failed-drawer.test.ts` "a late warning and the next person…" (3 cases; the first failed before). For the security read |
+| F3 | W1-6: a desk's and a programme row's start typed back still read "1 change" | YES — `c345-probe-time.mjs`: the first line's `from` is "0700" (the demo seed's stored form), the last `to` "07:00" | **NOT A FINDING (D56)** — only the demo weeks (`engine/data.ts`, `week2.ts`, `week149.ts`) store a time without its colon; every typed time is stored "HH:MM". Named on his look card |
+| F4 | W2-1: after the publish's Undo the four sign-off lines still count ("4 to sign" again, the heading "4 changes" once F1 is fixed) — keyless lines, not marked by the publish's Undo | YES — same history dump: "Signed · CUR CK · Blade" ×4, steps s2–s5, the Undo's `steps` only s6 | **OPEN — a fault, the next chat:** W3-1 (reported after the handoff block was first written) FAILS the same way on the sign-off's OWN Undo: CUR CK signed, Undo ("Undid: a sign-off", the box empty again) — the heading still "1 change", after a redraw too (pictures `2026-12-11-w3/w3-sign-run1`, `w3-1-run3/06-*`). So the sign-off line is not marked undone even by its own Undo: diagnose (its line's `step` against the Undo's `steps` — dump `window.ELOG.rows` as `c345-probe-w21.mjs` does), fix red-first; then F4's publish case follows (the publish's Undo taking the sign-offs back) |
+| F15 | W3: 28 of 29 kinds of change return to their count after Undo; records — removing a document is a second change ("2 changes"); in a medical clash, Undo goes back to after the first medical; LL on a weekend raises no OIL question | walker | **AS BUILT / FOR HIS LOOK** — not walked: W3-6, W3-7 (no second squadron in this build), Upchit, a mission-role answer, an AMT block's delete |
+| F5 | W4-5 (Fable M3, Astra 22): a member, and an admin on View-only Sched, have no way into the changes window for a day whose count came back to nothing (no clock, no History button there, the chip hidden) | walker's pictures, W4-5 — to open | **QUESTION FOR HIM** (D171 (3), D3462) — next chat |
+| F6 | W1-8: on the phone the kept room makes a changed-and-undone day's heading 28 px taller than a never-changed day's (113 vs 85; desktop equal) | walker's picture `P-s8 04-geo-Mon-undone-room` — to open | **FOR HIS LOOK** (something he will see, D1625): the builder's choice, not a ruling |
+| F7 | W4-2, W4-3 (i), C4b: someone else's change put back by hand by A, or seen in between then undone — "1 new" for A | walker's pictures | **READINGS TO SHOW HIM** (D3462's reading, lesson 32) |
+| F8 | W4-6 / Fable M11: the changes window's own numbers and the phone's "History on · 4 changes" count lines, not the net change | walker's pictures | **FOR HIS LOOK** (D338 lets the lists keep both lines; the numbers are unruled) |
+| F9 | W2-4: a saved plan's Day details says "2 changes" while its heading has none; the ORIG tag stays in the Original look | walker's pictures | **OPEN** — compare with `main` (the comparison build), then fix or file |
+| F10 | W5-5 / F-D12: a note already up when Logout is pressed is taken down at once (sign-out's [ACCOUNTS] clear) | by the code (`ui/logout.ts` comment) | **AS BUILT** — D3459 covers a warning raised after the press; shown to him as a reading |
+| F11 | W5-2: a late-failing pick shows the amber unnamed "over 8 MB" note first, then the grey joined note | walker's times | **AS BUILT** (Fable's view of 9 Dec, D3457's technical note) — told him |
+| F12 | W2-6: two tabs of one person — a stale tab's Undo / Redo goes through after the other tab changed the same place | two live tabs only | **NOT FILED YET** — reproduce in one tab first (walk-scripts §3); two tabs are two devices |
+| F13 | W5-13: the note stands over an input window's footer buttons | walker's pictures | **OPEN** — compare with `main` (the note's place is not this change's) |
+| F14 | W5-3 / Fable M8: two files of one name are said as one ("copy") | walker | **FILE** — rare; [DOC-WARNING-WORDS] follow-up |
+Walker read errors the host caught: W5-5b "no note ever drawn" — false; the picture `w5-W5-5b-D-LATE1s-t2528` shows the note
+on the sign-in screen before the reload (D3459 PASS).
 
 ## Gates
 

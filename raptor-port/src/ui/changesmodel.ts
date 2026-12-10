@@ -432,7 +432,8 @@ const isPublishLine = (r: ELogRow) => !r.key && r.sect === 'day' && r.lbl.starts
 function netRows(dates: string[], undone: Set<string>, keep: (r: ELogRow) => boolean): ELogRow[] {
   const rows = ELOG.rows.filter(r => dates.some(d => rowTouches(r, d)) && !r.rv && !(r.step && undone.has(r.step)) && keep(r))
   const cut = new Map<string, number>(), want = new Set(dates)
-  for (const r of ELOG.rows) if (r.date && isPublishLine(r) && want.has(r.date)) cut.set(r.date, Math.max(cut.get(r.date) ?? 0, r.seq))
+  /* a publish taken back by Undo is no cut: the day is not published again (chat 345's walk, W2-1; Fable's M1) */
+  for (const r of ELOG.rows) if (r.date && isPublishLine(r) && want.has(r.date) && !(r.step && undone.has(r.step))) cut.set(r.date, Math.max(cut.get(r.date) ?? 0, r.seq))
   const byPlace = new Map<string, ELogRow[]>()
   for (const r of rows) {
     if (!r.key || r.seq <= (cut.get(r.date || '') ?? 0)) continue

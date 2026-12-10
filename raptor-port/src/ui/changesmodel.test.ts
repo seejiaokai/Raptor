@@ -385,6 +385,16 @@ describe('the counts read the net change (D3461, D3462)', () => {
     put(row({ ...SODB, from: '—', to: 'bane', step: 'p.s2' }), row({ lbl: 'Undo — x', sect: 'day', rv: 'undo', steps: ['p.s2'] }))
     expect(weekNew(newTo('stiff'))).toBe(0)
   })
+  /* chat 345's FULL check, walker W2-1 (11 Dec 26; Fable's M1, designed blind, reproduced on the built app — the history
+     the probe dumped: the put-on, "Published — the Original" (its step undone by the next line), the take-off by hand):
+     a publish taken back by Undo leaves the day not yet published, so it is no cut — the man put on before it and taken
+     off by hand after it net to nothing, as on any draft day (D3461, D118) */
+  it('a publish taken back by Undo is no cut: on before it, off after it by hand, counts nothing (D3461)', () => {
+    put(row({ ...SODB, from: '—', to: 'bane', step: 'p.s1' }), row({ lbl: 'Published — the Original', sect: 'day', step: 'p.s6' }),
+      row({ lbl: 'Undo — publishing a day', sect: 'day', rv: 'undo', steps: ['p.s6'] }), row({ ...SODB, from: 'bane', to: '—', step: 'p.s8' }))
+    expect(dayCounts(newTo('stiff'))[TUE]).toEqual({ fresh: 0, all: 0 })
+    expect(linesFor([TUE], newTo('stiff')), 'the window still lists all four').toHaveLength(4)
+  })
 })
 
 /* SEVERAL PEOPLE FILED TOGETHER ARE ONE ITEM (owner D663, 7 Oct 26: "in the changes window a group filing is one item —

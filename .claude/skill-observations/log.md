@@ -3163,3 +3163,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** his rule (D1086, D1089, D902) is that on his PC only the tests of what changed run, GitHub's run being the full check. The chat still ran 395 files (about 8 minutes) and then started 700 more "because the day heading is drawn everywhere" — duplicating GitHub's run and costing his time at a handoff. The one wide run that earned its time was reproducing GitHub's failed phone test, red without the fix and green with it.
 **Suggested improvement:** a guard or a checklist line before any local test run of more than a few files: name why GitHub's run cannot cover it (reproducing its failure, a stacked or private pull request, a walk) — else push and read the run next turn.
 **Principle:** where a remote run is the full check, a local run must name what the remote run cannot tell you; "it touches a lot" is the remote run's job.
+
+### Observation 1293: Retiring a restated ruling — the archive tool reads every ruling number in a mark
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** Chat 345 archiving D3384 as restated by D3464, after a fresh reader's check of the pair (numbered past main's 1285 and the guard-rail and batch branches' 1292)
+**Skill:** New skill candidate: retiring a ruling (the steps at the head of DECISIONS.md, step 2, and `backlog-archive.mjs --rulings`)
+**Type:** internal
+**Phase/Area:** step 2's marks — the REPLACED mark's place, and the NARROWED marks on the rulings the old one had narrowed
+
+**Issue:** Three runs of the archive command refused before it moved the row. (1) The `**REPLACED BY D<n> (<date>).**` mark was put at the head of the "what it means" cell; the tool reads it only right after the date (the words cell's start), so it still treated D3384 as live and asked for a page line stating it. (2) The NARROWED marks on D761, D1770 and D2444 were re-pointed as "NARROWED … BY D3384, RESTATED … BY D3464", and then as "BY D3464 (first … by D3384 …)"; the tool takes every ruling number inside a mark as a ruling that changes the row, so it asked for D3384 to be cited on 14 page lines — the opposite of archiving it.
+**Suggested improvement:** In DECISIONS.md step 2, one sentence: "When the old ruling had narrowed others, re-point each NARROWED mark to the new ruling alone — no other ruling number inside the mark (name the old one in words, or leave it to the archive row); the REPLACED mark goes right after the date, before his words." Or make the tool say which mark it read and where.
+**Principle:** A record format read by a tool must be written the tool's way; when a step's wording ("start the cell right after the date") is precise, follow it literally rather than by sense.

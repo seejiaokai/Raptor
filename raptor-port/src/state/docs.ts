@@ -28,6 +28,7 @@
 export type DocRec = { id: string, name: string, mime: string, size: number, blob: Blob }
 /* the durable drawer behind the cache — implemented by storage/docstore for
    the built site, left null (memory-only) everywhere else */
+import { SESSION } from './auth'
 export interface DocDurable {
   load(): Promise<DocRec[]>
   /* resolves when the write is durably committed, rejects if it fails — so a
@@ -37,6 +38,8 @@ export interface DocDurable {
 }
 const mem = new Map<string, { name: string, mime: string, size: number, blob: Blob }>()
 export const docBackend: any = { impl: mem }
+/* who is signed in on this page now — null when nobody is (the sign-in screen); read when a late warning comes (docAdd) */
+const whoIsIn = (): string | null => (SESSION ? String(SESSION.user ?? SESSION.pid ?? '') : null)
 
 let durable: DocDurable | null = null
 /* how a failed durable write reaches the user (a toast, wired by main.tsx) —
@@ -229,9 +232,14 @@ export function docAdd(file: { name?: any, type?: any, size?: any } & Blob, opts
        (the sign-out's — storage/savewait.ts onSavesLanded), and released first
        the page reloaded before the warning was said. Released all the same if
        the warning itself throws, or the count would hold the page for good. */
+    /* …and to the PERSON who attached it (his D3459; chat 345's walk, W5-7, 11 Dec 26): told to him, or on the sign-in
+       screen while nobody is signed in (sign-out's reload waits for it — ui/logout.ts), never to someone else who signed
+       in on this page before it came — the next person at this computer never reads of a file not theirs */
+    const by = whoIsIn()
     const fail = () => {
-      try { if (!told && boot === bootCount) { told = true; if (tell) tell(dr) } }
-      finally { done() }
+      try {
+        if (!told && boot === bootCount) { told = true; const now = whoIsIn(); if (tell && (now === null || now === by)) tell(dr) }
+      } finally { done() }
     }
     try {
       const p = durable.put(dr)
