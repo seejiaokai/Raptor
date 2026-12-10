@@ -275,10 +275,13 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
      D3363; dropSlide, below). Every branch marks the line read only once its door let it through — never refused, never
      on Keep editing or a Stay (D2627 A11: a stopped line stays unread) — so the slide goes exactly when the line does, a
      "Not saved" standing or not (it refuses only a line that would enter another squadron, D2594 — and that line returns
-     before it is read). BUT A LINE THAT OPENS NOTHING (its input since deleted, a man gone, a Plan line with no row, a kind
-     this table does not know, a squadron his pages may never be — lineOpensNothing and its belts below) is read with
-     `markNoticeRead` alone: his D3368, later than D3363, "takes him nowhere — he stays
-     where he was with his open work kept"; the clash put to him (11 Dec 26), the later ruling followed until he answers */
+     before it is read). BUT A LINE WHOSE TARGET IS GONE (its input since deleted, a man gone, a Plan line with no row — the
+     first check, lineOpensNothing — and the belts below for an input or a man gone and a kind this table does not know) is
+     read with `markNoticeRead` alone: his D3368, later than D3363, "takes him nowhere — he stays where he was with his open
+     work kept"; the clash put to him (11 Dec 26), the later ruling followed until he answers (READING D3363). A line that opens nothing BY
+     DESIGN still drops it as D3363 says: his own account's line (D2309), and a line of a squadron his pages may never be
+     (the `where === 'no'` branch and the Plan line's `!page`) — D3368 names a line whose target is gone, not these (the
+     fix read of round 1, F1, chat 344) */
   const read = (): void => { dropSlide(); markNoticeRead(n.id) }
   /* A PLAN LINE THAT WILL OPEN NOTHING ENTERS NOTHING (U2 fix round 1, fix 7 — the host's addition, agreed with chat 204):
      a man with no row on that squadron's Admin → Users today (archived, deleted, a placeholder, or on no list of it) —
@@ -306,7 +309,7 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
   const page = lineOpens(n, where)
   if (page && ownPageRefused(page, 'line', o, again)) return
   if (where === 'no' && (postOf(n) || isWarNotice(n) || kindOf(n) === 'oilhol')) {
-    markNoticeRead(n.id); notify(); return
+    read(); notify(); return
   }
   /* a holiday's line opens the ONE list for its dates ([OIL-ASK-NOTIFY], owner D783 (6): "a tap opening the list") — it
      is about no single input, so it is asked before any input is looked for (Fable's read of the plan, A6) */
@@ -348,7 +351,7 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
      so is a line of a squadron his pages may never be. Q4's folds ("From other squadrons", "View only", the other
      squadron's heading) are U3's and U5's, each added with its own step. */
   if (kindOf(n) === 'sqplan') {
-    if (!page) { markNoticeRead(n.id); notify(); return }
+    if (!page) { read(); notify(); return }
     /* (asks as a posting line does, above — row 6 here, the page door from another page) */
     const who = String(((n.what || [])[0] as any).who)
     if (ringAsks(who, where, o, again)) return

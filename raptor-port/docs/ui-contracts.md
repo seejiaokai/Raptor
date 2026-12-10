@@ -5505,11 +5505,12 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   (`ui/guard.ts` `dispslide`, no form — never asked about), its close handed over while a squadron is open, counted while
   a slide stands; every door's closing closes it; an Undo or Redo whose step was taken, and a bell line once it is read,
   close it too where they keep the squadron and the page (`ui/topstate.ts` dropSlide). A line or an Undo refused under
-  "Not saved" (D2594) or stopped by a question closes nothing. **A line that opens nothing** (its input since deleted, a
-  man gone, a squadron his pages may never be) keeps it, his D3368 ("he stays where he was with his open work kept") —
-  later than D3363; the clash put to him 11 Dec 26, the later ruling followed until he answers. Built:
+  "Not saved" (D2594) or stopped by a question closes nothing. **A line whose target is gone** (its input since deleted,
+  its man gone, a Plan line with no row) keeps it, his D3368 ("he stays where he was with his open work kept") — later
+  than D3363; the clash put to him 11 Dec 26, the later ruling followed until he answers (READING D3363). A line that opens nothing by
+  design — his own account's (D2309) — still drops it. Built:
   `ui/DisplayPanel.tsx`. Tests: `ui/msq-s3-display.test.tsx` (V39, V40, V42, V43, V44, V45, V46),
-  `ui/msq-s3-display-doors.test.tsx` (the five doors, the refusals, a line that opens nothing).
+  `ui/msq-s3-display-doors.test.tsx` (the five doors, the refusals, two lines whose target is gone).
 
 ## A cancelled input on the Inputs pages and on the schedule's own line (owner D760, D767, D768 — 12 Oct 26; step 5)
 

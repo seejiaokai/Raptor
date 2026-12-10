@@ -695,6 +695,19 @@ centred, the box no longer stretched — ONLY the new test fails, both sizes (th
 the builds before BL1a (`598d582c6`, 8 of 8 fail) and BL1b (`8669721e9`, 6 fail, the new one among them). Its runs and
 the broken copies: `D:/raptor-work/327`. Tier NONE — no app file changed. **Left:** D3360 with D3363 on the guard
 rail's word, then a short re-walk of C34, C44, C45, C46, and the join.
+**11 Dec 26 (chat 344's night helper) — the batch `3c032f6ef` joined into this branch (`1ed0a288c`); D3360 + D3363 BUILT
+red first (`11834c722`) and bug-checked WALK:** a colour slid on Admin → Display and not saved is dropped, nothing said, at
+the pick, the view switch, a bell line once read, an Undo or Redo taken (the guard rail's row `dispslide`). Two Sonnet
+walkers, 16 scenarios + C34, C44, C45, C46 + the plain-user round, desktop and phone, 0 faults, 0 errors; Astra, a fresh
+Opus and a fresh Fable read blind — two faults fixed red first in round 1 (`74a13bc99`), a third in round 2 (the sheet
+`raptor-port/docs/handpass/2026-12-11-msq-s3-d3360.md` §11). **For him (morning):** Q1 — D3363 ("a bell line drops the
+slide") against his later D3368 ("a line that opens nothing leaves his open work kept") for a line whose input, man or
+Plan row is gone: the later followed until he answers (the full row of D3363); R1 — the bell button itself drops nothing,
+only a line pressed (card 125 pictured the button); R2 — picking the squadron already in view is no pick, so the slide
+stays. **Filed, not fixed:** after a door drops the slide while a slider held the keys, the keys go to the page, not the
+row (Fable's N1 — no door the walk pressed left them there); the phone's squadron list stayed open after a tap on its dimmed
+backdrop at the screen's foot (W12, not this change); two installers of the same closer (Users and Display), tidiness.
+**Left:** the join into the batch (chat 344).
 **To do (as filed):** step 0 first — a fresh Fable's read of §21.3 and §19.5–§19.8, §19.13 against his answers and every later ruling (D2728; D2825 has since dropped every refusal, which sets D2731 Q4's "Blocked:" note aside — the census §3 names the one question that leaves). Then BL0, BL1, BL3, BL4 are ready; BL2 waits on that one answer for its unsaved-colour piece. Each step red first; the readers of §21.3.
 **His answers of 5 Dec 26 (the night questions page):** D3326 — a man named on a one-squadron bell still wears his home number (to build; today plain); D3327 (look only) — as built: an off Show button plain grey, one left on the app's light blue with no numbers, "Made an admin of 149 · Kestrel", no new line on a sign-in undone and redone, numbers only when two or more are on, a member's grey number, "moved to" by the line's own day, no home number on a posting line, 150's approved blue; D3328 — each squadron keeps the starting colour it was made with (the saved slot, as built); D3329 — bug reports for master admins only, everywhere: Help's list hidden from other admins, only master admins' bells ring, always, even for a squadron switched off under Show (to build, with BL4). Still his, not answered: 107 — an unsaved colour change at a squadron pick (with every refusal dropped by D2825), and whether Reset acts at the press or on Save (drawn first, with BL2).
 **His D3337 and D3338 (5 Dec 26, cards 110 and 111, "110 T1, 111 U1"):** D3337 — BL3's Signed line reads "Saber · 142" for a man of another squadron, the number his squadron on the day he signed, kept with the published day (the drawing `raptor-port/docs/mock/2026-12-05-s3-signed-line/card-T.md`); D3338 — BL4 starts now in chat A283, a fresh Fable helper building it red first to D3329, with its own bug check.

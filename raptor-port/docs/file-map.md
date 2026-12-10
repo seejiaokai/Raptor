@@ -4,7 +4,12 @@
 **Changed:** `src/ui/guard.ts` (the row `dispslide`), `src/ui/DisplayPanel.tsx` (its close handed to the guard rail),
 `src/ui/topstate.ts` (`dropSlide` — an Undo or Redo taken and a bell line gone through drop it), `src/ui/msq-s3-display.test.tsx`
 (its head's pointer), `src/test-support/msq-guard-testkit.ts` (the row's opener and ways out). **New:**
-`src/ui/msq-s3-display-doors.test.tsx` (the five doors in the whole app, and the refusal under "Not saved").
+`src/ui/msq-s3-display-doors.test.tsx` (the five doors in the whole app, the refusals under "Not saved", two lines whose
+target is gone). **Its bug check:** the sheet `docs/handpass/2026-12-11-msq-s3-d3360.md`, the briefs, scenario lists and
+reads in `docs/handpass/2026-12-11-msq-s3-d3360-reports/`, the deciding pictures in
+`docs/handpass/kept/2026-12-11-bell-join/`, and the walk scripts `scripts/handpass/c344/` (the host's probe
+`c344-host-probe.mjs`; walker A's `c344-a-*`, its helpers `c344-a-h.mjs`; walker B's `c344-b-*`, its helpers
+`c344-b-lib.mjs` — over `../c299/c299-a-lib.mjs`, unedited).
 
 5 Dec 26 on `claude/msq-s3-bell-next` (chat 298 — his D3359, Reset; BL2's drawing check). **Changed:**
 `src/state/displaycolours.ts` (`resetSquadronColour` — his own colour for one squadron taken out of his row),

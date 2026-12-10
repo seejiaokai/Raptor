@@ -9,9 +9,12 @@
    - the top bar's Undo and Redo of a step that leaves him on Display (D3363).
    A refusal stays a refusal: under "Not saved" (D2594) a line of another squadron is refused, stays unread and closes
    nothing — the slide stays; a line of the squadron in view is not refused, is read, and drops it as ever (the code
-   reads' F1, chat 344). A line that opens nothing — its input since deleted — keeps it: his D3368, the later ruling ("he
-   stays where he was with his open work kept"), followed until he answers the clash with D3363 (put to him, 11 Dec 26).   Every press is the whole sequence on the real controls, in the whole app (test-support/msq-guard-testkit.ts app). Written
-   FIRST and seen failing on the code as it stood, but for the tests marked pins (the view switch).
+   reads' F1, chat 344). A line whose target is gone — its input since deleted, its man gone — keeps it: his D3368, the
+   later ruling ("he stays where he was with his open work kept"), followed until he answers the clash with D3363 (READING D3363; put to
+   him, 11 Dec 26).
+   Every press is the whole sequence on the real controls, in the whole app (test-support/msq-guard-testkit.ts app). Written
+   FIRST and seen failing on the code as it stood, but for the tests marked pins (the view switch, and the man gone: kept
+   since fix round 1, its test added in round 2 at the fix read's F2).
    The world: three squadrons (test-support/msq-world.ts withThird). */
 import { describe, it, expect, afterEach, beforeEach } from 'vitest'
 import { act, fireEvent } from '@testing-library/react'
@@ -182,4 +185,20 @@ describe('D3363 — the view switch, a bell line, Undo and Redo drop it as the p
     expect($('[data-testid="display-page"]'), 'still on Display').not.toBeNull()
     expect(row149()!.classList.contains('open'), 'his open work kept: the slide stays').toBe(true)
   })
+  it('READING, PUT TO HIM: a posting line whose man is gone opens nothing and keeps the slide (his D3368, later than D3363)', async () => {
+    await app('saber')
+    const n = { id: 'dspd5', to: PID.saber, by: null, at: Date.now() - 4000, iid: '', name: '', day: '2026-07-15', u: 'u142', what: [{ k: 'po', who: 'no-such-man', o: 'overseas', acct: true }] } as unknown as Notice
+    await doing(() => { NOTICES.push(n) })
+    await goDisplay()
+    await slide149()
+    await press($('.bellbtn'), 'the bell')
+    await press($(`[data-testid="bell-line-${n.id}"]`), 'the line of a man since gone')
+    expect(isUnread(n, PID.saber), 'the line read').toBe(false)
+    expect($('[data-testid="display-page"]'), 'still on Display').not.toBeNull()
+    expect(row149()!.classList.contains('open'), 'his open work kept: the slide stays').toBe(true)
+  })
+  /* (Not here: a line of a squadron his pages may never be, which drops the slide as his own account's line does — the fix
+     read's F1. No route reaches it from Display: the bell draws no line of a squadron outside his bell, and Display is his
+     only where his bell carries two squadrons, each of them his pages — the Plan of one is its full access, View brings no
+     Display. Tried three ways, 11 Dec 26, chat 344's night helper) */
 })
