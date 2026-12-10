@@ -49,6 +49,34 @@ and none of the section's words. One that speaks the section's words is only not
 mostly lines added onto a section's pointer line (the overnight 30-minute rule, security on the database line), and
 those fail. The batch's new multi-squadron bullets were noted, not failed.
 
+## Fable's review (11 Dec 26, on his word) and what changed
+
+A fresh Fable helper read this plan and the first version (commit f7fab5a2a), blind to the replay's reasoning. The host
+reproduced each finding acted on: the three multi-squadron bullets went to §Order of work by hand; a branch citing a
+ruling `main` has since archived read it as new; a renamed section switched the layout clues off. Each fix has a
+test that failed on the first version (6 tests; 28 now).
+1. **Most of the real case was only noted** (15 of 21 hand-sorted rulings sat in three new bullets with no layout
+   clue). → A new line (fewer than half its rulings on the base page) whose first ~80 characters hold a section's
+   words now **fails**, worded "a section of the guide, likely §X — pick it by the rule's subject", since the word can
+   pick the wrong section. Words elsewhere stay a note.
+2. **Notes and room lines are not seen at the end of a turn** (the end-of-turn guard is silent on a pass and shows only
+   failure lines). → The guard now says plainly, for a sort failure, that nothing was lost and what to do. Notes still
+   show only in `npm run docsize`: a passing turn cannot print without stopping the chat, and a note must not stop it.
+3. **GitHub could fail a ruling the branch never touched** (D569: archived on `main` 9 Dec, still cited on a branch
+   forked before). → A ruling that had a row at the base, the archive's included, is never new.
+4. **A renamed guide section switched the clues off without a sound.** → The check fails when the page points to a §
+   the guide lacks, or a guide section has no pointer line (`pointerProblems`; today all eight meet).
+5. **An unreadable base page made every ruling look new.** → Skipped, with a printed note.
+6. **"Ask him for a raise" will be wrong once the batch's D3600 lands.** → "raise the limit as the page's limit rule
+   allows (D1932)"; and where `main` has moved on since the fork, the room once it comes in is printed too.
+7. **A comma before §, or words before a follow-on's colon,** made a pointer line read as general. → Both read now.
+8. **"Stated in the guide" is any mention anywhere** (a passing "narrowed by D<n>" passes it). Low; not changed —
+   filed as [RULES-SORT-STATED-LOOSE].
+- The escape was judged sound (trailers read from the base to the branch tip; `main`'s never leak in); the failure now
+  says a renumbered ruling needs its new number declared, and every run prints each declaration with its page line.
+- Replayed again over `main`'s 49 changes to the page: it fails once (D3471 — right: the guide states it today) and
+  notes six.
+
 ## Steps left
 
 1. A fresh Fable review of this plan and the code, on his word (11 Dec 26) — its changes made before anything else.
