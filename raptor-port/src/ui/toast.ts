@@ -226,8 +226,8 @@ export function toast(msg:any,kind:any,part?:ToastPart){
      message: the flat time as a floor, then reading time on top, capped so a
      runaway message cannot park a toast on screen for ever. */
   const hold=Math.min(12000,Math.max(tint||blocked?4200:2600,String(msg).length*60+1200));
-  toastEnd=Date.now()+hold;
-  if(toastT)clearTimeout(toastT); toastT=setTimeout(()=>{ toastEnd=0; t.style.opacity='0';
+  toastEnd=Date.now()+hold; toastUp={msg:String(msg==null?'':msg),kind};
+  if(toastT)clearTimeout(toastT); toastT=setTimeout(()=>{ toastEnd=0; toastUp=null; t.style.opacity='0';
     /* the reader's copy goes with it, where it is still this note's — no stale words for a reader to meet later */
     const r=$('srSay'); if(r&&r.textContent===String(msg==null?'':msg))r.textContent='' },hold);
 }
@@ -237,8 +237,17 @@ export function toast(msg:any,kind:any,part?:ToastPart){
    browser. Every other transient already ends at the session reset (VIEW_RESET
    'session', ui/pops.ts); the toast joins them. */
 /* HOW LONG THE NOTE ON SCREEN STILL HOLDS, in ms — 0 when none is up (his D3459, 9 Dec 26: sign-out's reload waits for a
-   warning raised after it to be read — ui/logout.ts) */
+   warning to be read — ui/logout.ts) */
 let toastEnd=0;
 export function toastLeftMs():number{ return toastEnd?Math.max(0,toastEnd-Date.now()):0 }
-export function clearToast(){ toastEnd=0; if(toastT){clearTimeout(toastT);toastT=null} if(sayT){clearTimeout(sayT);sayT=null} if(typeof document==='undefined')return; const t=$('toastEl'); if(t)t.style.opacity='0'; const r=$('srSay'); if(r)r.textContent='' }   // no DOM in the node tests that sign in and out; the reader's copy goes with the note, so the next person to sign in never finds the last one's words
+/* THE NOTE ON SCREEN NOW — its words and kind, null when none is up — and THE ONE WAY A NOTE OUTLIVES A SESSION RESET
+   (the reads of 11 Dec 26, combined R3; his D3459). Sign-out's reset takes every note down; a document warning already
+   up at the press was going with them, unread, and the page reloading at once. ui/logout.ts asks what is up and, for
+   that warning alone, runs its reset inside keepToast: the note stays, with the time it had left, on its own timer.
+   Only for the length of that one call — the next person's sign-in is a reset outside it and takes the note down. */
+let toastUp:{msg:string,kind:any}|null=null;
+export function toastShowing():{msg:string,kind:any}|null{ return toastLeftMs()?toastUp:null }
+let KEEP=false;
+export function keepToast<T>(fn:()=>T):T{ KEEP=true; try{ return fn() } finally{ KEEP=false } }
+export function clearToast(){ if(KEEP)return; toastEnd=0; toastUp=null; if(toastT){clearTimeout(toastT);toastT=null} if(sayT){clearTimeout(sayT);sayT=null} if(typeof document==='undefined')return; const t=$('toastEl'); if(t)t.style.opacity='0'; const r=$('srSay'); if(r)r.textContent='' }   // no DOM in the node tests that sign in and out; the reader's copy goes with the note, so the next person to sign in never finds the last one's words
 VIEW_RESET.push({ name: 'TOAST', scopes: ['session'], reset: clearToast })

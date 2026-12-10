@@ -18,7 +18,8 @@ import { resetSession, notify, setPage } from '../state/store'
 import { trackerMayLogOut } from '../tracker/role.js'
 import { flushSaves, saveWaiting, onSavesLanded } from '../storage/savewait'
 import { SESSION } from '../state/auth'
-import { toastLeftMs } from './toast'
+import { toastLeftMs, toastShowing, keepToast } from './toast'
+import { docWarning } from '../state/docs'
 
 let reloadPage: () => void = () => { window.location.reload() }
 /** replace the page reload (tests); returns the one it replaced */
@@ -33,7 +34,14 @@ export async function logOut(): Promise<boolean> {
   if (import.meta.env.MODE === 'powerapps') return false
   const go =await trackerMayLogOut(() => { setPage('tracker'); notify() })
   if (!go) return false
-  resetSession(null); notify()
+  /* A DOCUMENT WARNING ALREADY UP AT THE PRESS STAYS FOR THE TIME IT HAD LEFT (the reads of 11 Dec 26, combined R3 —
+     his D3459: the reload waits "until the warning has had its normal time on screen"; that this covers a warning
+     raised BEFORE the press, not only after it, is the agent's reading, named to him). The session reset takes every
+     other note down, as it always did ([ACCOUNTS]); this one it leaves, and reloadOnceRead below waits for it. */
+  const up = toastShowing()
+  if (up && up.kind === 'blocked' && up.msg.startsWith(DOC_WARNING_LEAD)) keepToast(() => resetSession(null))
+  else resetSession(null)
+  notify()
   await flushSaves()
   if (!saveWaiting()) { reloadOnceRead(); return true }
   /* …and the reload is OWED, not dropped (the full check of multi-squadron batch 1, 18 Nov 26 — the blind reads found
@@ -46,20 +54,43 @@ export async function logOut(): Promise<boolean> {
   return true
 }
 
+/* the lead every document warning opens with (state/docs.ts docWarning — it "stays whatever follows", D3458) */
+const DOC_WARNING_LEAD = docWarning([]).split(':')[0] + ':'
+
 /* THE RELOAD WAITS FOR A WARNING TO BE READ (his D3459, 9 Dec 26). Sign-out takes any note already up off the screen
-   (clearToast at the session reset — [ACCOUNTS]), so a note still up here was raised after it: above all a document's
-   save refused or late, whose landing would otherwise reload the page the same instant and wipe the warning unread.
-   The page waits for the note's own time on screen (ui/toast.ts toastLeftMs — about 4.2–7 s by its length), then
-   reloads, if nobody has signed in meanwhile; a save that started waiting meanwhile owes the reload again. The warning
-   is never carried across the reload: the fresh page starts with no note, so the next person at this computer never
-   reads of a file that is not theirs. Nothing new on screen. */
+   (clearToast at the session reset — [ACCOUNTS]) save a document warning, kept for the time it had left (logOut, above);
+   so a note still up here is that one, or one raised after the press: above all a document's save refused or late,
+   whose landing would otherwise reload the page the same instant and wipe the warning unread.
+   The page waits for the note's own time on screen (ui/toast.ts toastLeftMs — from 4.2 s up to 12 s by its length),
+   then reloads, if nobody has signed in meanwhile; a save that started waiting meanwhile owes the reload again. The
+   warning is never carried across the reload: the fresh page starts with no note, so the next person at this computer
+   never reads of a file that is not theirs. Nothing new on screen. */
+let NOTE_WAIT: ReturnType<typeof setTimeout> | null = null
 function reloadOnceRead(): void {
   if (SESSION) return
   const left = toastLeftMs()
   if (!left) { reloadPage(); return }
-  setTimeout(() => {
+  if (NOTE_WAIT) clearTimeout(NOTE_WAIT)
+  NOTE_WAIT = setTimeout(() => {
+    NOTE_WAIT = null
     if (SESSION) return
     if (saveWaiting()) { onSavesLanded(reloadOnceRead); return }
     reloadOnceRead()
   }, left)
+}
+
+/* THE NEXT PERSON PRESSES SIGN IN DURING THAT WAIT — THE PAGE RELOADS FIRST (the security read of 11 Dec 26, finding 1 —
+   combined R2). The wait is spent on a page not yet reloaded, where the sign-in form works; a sign-in there used to
+   drop the reload for good (the timer found someone in and gave up), and the next person worked on a page still
+   holding the last squadron — its Tracker above all, kept for the life of the page. So the sign-in form (ui/Login.tsx)
+   asks reloadHeldForNote before it lets anyone in, and where the reload is held only for the note it calls
+   reloadNowForSignIn instead: the page reloads to a clean sign-in, and the person signs in there. The warning's reader
+   has left the keyboard, and it is never shown to the next person anyway (D3459). Nothing is lost by it — no save is
+   waiting; where one IS (the older owed path, above) the sign-in goes on as before, since a reload would lose the save.
+   The sign-in is never carried across the reload: a "signed in" mark kept for it would be a way in with no password. */
+export function reloadHeldForNote(): boolean { return NOTE_WAIT != null && !SESSION && !saveWaiting() }
+export function reloadNowForSignIn(): void {
+  if (NOTE_WAIT) clearTimeout(NOTE_WAIT)
+  NOTE_WAIT = null
+  reloadPage()
 }

@@ -13,6 +13,7 @@ import { resetSession, notify } from '../state/store'
 import { setPage } from '../state/view'
 import { takeReopen } from './pagedownload'
 import { SaveBand, useBandUp } from './SaveStatus'
+import { reloadHeldForNote, reloadNowForSignIn } from './logout'
 
 export function Login() {
   const [user, setUser] = useState('')
@@ -26,6 +27,10 @@ export function Login() {
     const r = signIn(user, pass)
     if (r.kind === 'bad') { setErr('Incorrect username or password.'); return }
     setErr('')
+    /* sign-out's reload still held for a warning to be read (ui/logout.ts, his D3459): the page reloads FIRST and nobody
+       is let in on this one, which still holds the last person's squadron (the security read of 11 Dec 26 — R2). The
+       person signs in on the clean page; a wrong password, above, keeps its message and the wait. */
+    if (reloadHeldForNote()) { reloadNowForSignIn(); return }
     /* resetSession (state/store.ts), not the bare setSession — a login must land
        the incoming session on a clean view, not whatever page/selection/preview
        the PREVIOUS session (on a shared browser) left behind. */
