@@ -504,8 +504,9 @@ export function useGuardCloses(id: GuardRowId, on: boolean, close: () => void): 
    above in one call, so the count and its unmount are exactly theirs. `counts` — what the row counts while its door still
    refuses: until each door was converted (KR-3, KR-4) a row kept refusing for exactly what it refused for before, so an
    Admin row opened and left unchanged still counts nothing (D2598); its close is held all the while it is open, changed or
-   not (205's answer: an opened row is closed at a door). Since KR-4 no door refuses for it, and `counts` feeds only the
-   test set-ups' second check (nothing opens behind a refusal). `counts`, and with it the two hooks above, stay until G1-1
+   not (205's answer: an opened row is closed at a door). Since KR-4 no door refuses for it, and `counts` feeds the
+   test set-ups' second check (nothing opens behind a refusal) — and closeNamedForm's open(): Admin → Display's row
+   (`dispslide`) is closed by an Undo, a Redo or a bell line only while it counts, a slide not saved (D3363). `counts`, and with it the two hooks above, stay until G1-1
    is built (KR-5 Part B). */
 export function useGuardOpen(id: GuardRowId, open: boolean, close: () => void, counts: boolean = open, count?: FormCount | null): void {
   useGuardWork(id, counts)
@@ -780,7 +781,8 @@ function frontFirst(risk: FormAtRisk[]): FormAtRisk[] {
 }
 /** a form the card named, closed by its row's own quiet close (G1-3b — Discard at Logout closes every form it named, his
  *  D3413 144 A; the Fable check's F8) — never a ✕ that asks. Help's bug report, which no door closes, by the clearing its
- *  page hands over (useGuardCloses) */
+ *  page hands over (useGuardCloses). Also Admin → Display's open squadron, no form, at an Undo, a Redo or a bell line that
+ *  keeps him on Display (ui/topstate.ts dropSlide — his D3363) */
 export function closeNamedForm(id: string): void {
   const row = BY_ID.get(id as GuardRowId)
   if (!row?.open()) return

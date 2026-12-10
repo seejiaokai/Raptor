@@ -7,8 +7,10 @@
    - the switch to the member view and back (D3363 — today already: Admin is not his in the member view);
    - a bell line that leaves him on Display (his own account's line — it opens nothing: D2309) (D3363);
    - the top bar's Undo and Redo of a step that leaves him on Display (D3363).
-   And a refusal stays a refusal: under "Not saved" (D2594) a bell line is refused and closes nothing — the slide stays.
-   Every press is the whole sequence on the real controls, in the whole app (test-support/msq-guard-testkit.ts app). Written
+   A refusal stays a refusal: under "Not saved" (D2594) a line of another squadron is refused, stays unread and closes
+   nothing — the slide stays; a line of the squadron in view is not refused, is read, and drops it as ever (the code
+   reads' F1, chat 344). A line that opens nothing — its input since deleted — keeps it: his D3368, the later ruling ("he
+   stays where he was with his open work kept"), followed until he answers the clash with D3363 (put to him, 11 Dec 26).   Every press is the whole sequence on the real controls, in the whole app (test-support/msq-guard-testkit.ts app). Written
    FIRST and seen failing on the code as it stood, but for the tests marked pins (the view switch).
    The world: three squadrons (test-support/msq-world.ts withThird). */
 import { describe, it, expect, afterEach, beforeEach } from 'vitest'
@@ -24,6 +26,7 @@ import { guardSay } from './guardnote'
 import { clearToast } from './toast'
 import { whatIsOpen } from './guard'
 import { watchSaves } from '../storage/savewait'
+import { isUnread } from '../state/noticeseen'
 import { $, app, doing, press, typeIn, guardTeardown, topPick, saver } from '../test-support/msq-guard-testkit'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -113,6 +116,9 @@ describe('D3363 — the view switch, a bell line, Undo and Redo drop it as the p
     expect($('[data-testid="display-page"]'), 'still on Display').not.toBeNull()
     dropped(before)
   })
+  /* (In this test world the Undo of "+ New squadron" leaves Admin on Display; in the real app it lands on Admin → Squadrons
+     — the host's probe, chat 344 — and Display goes with the page. So this test holds the Undo's own drop, the belt for any
+     step whose landing keeps Display on screen; the walk holds the real landing) */
   it('the top bar\'s Undo and Redo of a step that leaves him on Display drop it, each', async () => {
     await app('saber')
     /* a step of Admin's own: "+ New squadron" 151, saved by its own Save */
@@ -133,16 +139,47 @@ describe('D3363 — the view switch, a bell line, Undo and Redo drop it as the p
     expect($('[data-testid="display-page"]'), 'the premise: Redo leaves him on Display').not.toBeNull()
     dropped(before)
   })
-  it('under "Not saved" a bell line is refused and closes nothing: the slide stays (D2594)', async () => {
+  it('under "Not saved" a line of another squadron is refused: unread, its note said, the slide stays (D2594, D2627 A11)', async () => {
     await app('saber')
-    const n = { id: 'dspd2', to: PID.saber, by: PID.kestrel, at: Date.now() - 4000, iid: '', name: '', day: '2026-07-15', what: [{ k: 'acct', c: 'plan', num: '149' }] } as unknown as Notice
+    const n = { id: 'dspd2', to: PID.saber, by: null, at: Date.now() - 4000, iid: '', name: '', day: '2026-07-15', u: 'u149', what: [{ k: 'po', who: PID.osprey, o: 'overseas', acct: true }] } as unknown as Notice
     await doing(() => { NOTICES.push(n) })
     await goDisplay()
     await slide149()
+    await press($('.bellbtn'), 'the bell')
+    /* (his bell carries his primary squadron's lines by default — D2198: 149 switched on under Show, by its button) */
+    const show149 = [...document.querySelectorAll<HTMLElement>('[data-testid="bell-list"] .bl-sqns button')].find(b => b.textContent?.trim() === '149')
+    if (show149 && show149.getAttribute('aria-pressed') !== 'true') await press(show149, 'Show 149')
+    saver.status = 'failed'; await doing(() => { watchSaves(saver as any) })
+    if (!$(`[data-testid="bell-line-${n.id}"]`)) await press($('.bellbtn'), 'the bell')
+    await press($(`[data-testid="bell-line-${n.id}"]`), 'a 149 line, 142 in view')
+    expect(said.map(s => s.door), 'refused, its note said').toEqual(['line'])
+    expect(isUnread(n, PID.saber), 'the line still unread').toBe(true)
+    expect(row149()!.classList.contains('open'), 'the slide stays open').toBe(true)
+    saver.status = 'idle'; await doing(() => {})
+  })
+  it('under "Not saved" his own account\'s line is not refused: read, nothing said, the slide dropped as ever (the reads\' F1)', async () => {
+    await app('saber')
+    const n = { id: 'dspd3', to: PID.saber, by: PID.kestrel, at: Date.now() - 4000, iid: '', name: '', day: '2026-07-15', what: [{ k: 'acct', c: 'plan', num: '149' }] } as unknown as Notice
+    await doing(() => { NOTICES.push(n) })
+    await goDisplay()
+    const before = await slide149()
     saver.status = 'failed'; await doing(() => { watchSaves(saver as any) })
     await press($('.bellbtn'), 'the bell')
     await press($(`[data-testid="bell-line-${n.id}"]`), 'his own account\'s line')
-    expect(row149()!.classList.contains('open'), 'the slide stays open').toBe(true)
+    expect(isUnread(n, PID.saber), 'the line read').toBe(false)
+    dropped(before)
     saver.status = 'idle'; await doing(() => {})
+  })
+  it('READING, PUT TO HIM: a line whose input is gone opens nothing and keeps his open work — the slide stays (his D3368, later than D3363)', async () => {
+    await app('saber')
+    const n = { id: 'dspd4', to: PID.saber, by: null, at: Date.now() - 4000, iid: 'no-such-input', name: 'x', day: '2026-07-15', u: 'u142', what: [{ k: 'in' }] } as unknown as Notice
+    await doing(() => { NOTICES.push(n) })
+    await goDisplay()
+    await slide149()
+    await press($('.bellbtn'), 'the bell')
+    await press($(`[data-testid="bell-line-${n.id}"]`), 'the line of an input since deleted')
+    expect(isUnread(n, PID.saber), 'the line read').toBe(false)
+    expect($('[data-testid="display-page"]'), 'still on Display').not.toBeNull()
+    expect(row149()!.classList.contains('open'), 'his open work kept: the slide stays').toBe(true)
   })
 })
