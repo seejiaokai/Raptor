@@ -574,7 +574,11 @@ function pointersOf(statements, secs) {
   let prev = null
   return statements.map(st => {
     let own = null
-    for (const m of st.text.matchAll(BARE)) { own = sectionNamed(secs, m[1]); if (own) break }
+    /* a pointer line names the guide's file before the §, or opens "Of §X:" — a bare "§X" at the end of a general line
+       ("account rota: §Compaction") does not make the whole line the section's (the fix read's 2, 11 Dec 26); it still
+       counts for pointerProblems */
+    for (const m of st.text.matchAll(POINTS)) { own = sectionNamed(secs, m[1]); if (own) break }
+    if (!own) { const of = /^Of §([^:]+):/.exec(st.text); if (of) own = sectionNamed(secs, of[1]) }
     if (!own && prev && FOLLOW_ON.test(st.text)) own = prev
     prev = own
     return own ? own.name : null
@@ -595,7 +599,13 @@ export function sortProblems({ pageNow, pageBase, guideNow, guideBase = guideNow
   const baseCites = new Set(base.flatMap(s => [...s.cites]))
   /* a line's words without its citations: a line whose words stand and only its rulings change is not a new line (Astra 2) */
   const bare = t => t.replace(/\[[^\]]*\bD\d+[^\]]*\]/g, ' ').replace(/\bD\d+(?:\s*[–-]\s*D\d+)?\b/g, ' ').replace(/\s+/g, ' ').trim()
-  const baseWords = new Set(base.map(s => bare(s.text)))
+  /* a line is OLD when it shares more than half of the longer one's words with one line of the base page — a line
+     reworded to carry a new ruling (D3244's usual way) is not new (the fix read's 1: exact words alone made 8 reworded
+     general lines fail); measured against the longer of the two, so a short new line is not "old" for sharing its
+     small words with a long one */
+  const wordsOf = t => new Set(bare(t).toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])
+  const baseWordSets = base.map(s => wordsOf(s.text))
+  const isOld = t => { const w = wordsOf(t); return w.size > 0 && baseWordSets.some(b => 2 * [...w].filter(x => b.has(x)).length > Math.max(w.size, b.size)) }
   /* a section's OWN rulings: stated in its part of the guide — today's or the base's, so a ruling replaced and archived
      in this change still ties its replacement to the section (Astra 1) — and on the base page cited only on its pointer
      lines */
@@ -629,9 +639,11 @@ export function sortProblems({ pageNow, pageBase, guideNow, guideBase = guideNow
         /* words: a NEW line (fewer than half its rulings on the base page) that OPENS with a section's words fails, as
            "a section, likely §X" — the word can pick the wrong one (Fable's review 1: on 11 Dec 26 the three new
            multi-squadron bullets went to §Order of work by hand); words anywhere else are only a note */
-        /* a new line is one whose words, its numbers taken out, are on no line of the base page — whatever it cites
-           (the Opus read's F2: citing one older ruling beside the new one had made it "old") */
-        const fresh = s2.cites.size > 0 && !baseWords.has(bare(s2.text))
+        /* a new line is one whose words, its numbers taken out, are mostly on no line of the base page — whatever it
+           cites (the Opus read's F2: citing one older ruling beside the new one had made it "old") */
+        /* ... or one where more than half its rulings are already on the base page: an old line that grew a sentence
+           (the replay of `main`'s history: D3076's sentence on the Tracker-graph line) — exactly half is new (F2) */
+        const fresh = s2.cites.size > 0 && !isOld(s2.text) && 2 * [...s2.cites].filter(x => baseCites.has(x)).length <= s2.cites.size
         for (const [name, re] of Object.entries(SECTION_WORDS)) {
           const m = re.exec(s2.text)
           if (!m || !secs.some(x => x.name === name)) continue

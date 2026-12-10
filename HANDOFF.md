@@ -20,11 +20,12 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
-<!-- now:claude/docs-guard-timeout-338 -->
-### CHAT 338 — his corrections D3483–D3485 LIVE 10 Dec 26 (pull request 942, his "merge live"); the Docs guard's time limit 10 → 15 minutes on his "A" (D3487) waits for his "merge live" — written 10 Dec 26 — verify before use
-- **Live:** three lines on the general rulings page, §Showing him, asking him (D3483–D3485), the page's limit 41,950 (D3486, spent); the seven private memory notes they came from retired. **This branch:** GitHub's document check may run 15 minutes, not 10 (`.github/workflows/docs-guard.yml`; `raptor-port/docs/gates-and-deploy.md`, "The Docs guard's time limit") — 4 of about 200 runs in a week were cut off while passing, the slow part the download of the whole history; [GITHUB-SHRINK] is the real fix. D3486's rule sentence, written without the fresh Fable read D3473 asks, read now with D3487's.
-- **Next:** his "merge live" — a change under `.github/`, never notes-only.
-- **Rulings:** D3483–D3485 → how-we-work; D3486, D3487 (one-offs, spent, archived) · **Walk:** none — no app file · **Reads owed:** none · **Next chat number:** 340 (the file-map chat took 339) · **Model:** any, for the merge steps · **Skill notes:** none this chat
+<!-- now:claude/rules-sort-347-10e7e0 -->
+### CHAT 347 — the new rules sorter [RULES-SECTION-SORT], built and read; pull request 945 waits for his "merge live" — written 11 Dec 26
+- **Built (branch `claude/rules-sort-347-10e7e0`, pull request 945, nothing on `main`):** the document check fails a ruling new on the general rulings page that belongs to a section of `raptor-port/docs/how-we-work-when-needed.md` and is not stated there, naming the section; words further into a line are a note; the page's pointers and the guide's sections must meet; every run prints the room left on each rulings page, and the room once `main` comes in. Escape: `Docs-guard-allow: every-chat:D<n>`. The recording steps (`DECISIONS.md`) name it, that clause read and adjusted by a fresh Fable (D3473). Plan, Fable's review (his word), both code reads and what each changed: `raptor-port/docs/superpowers/plans/2026-12-11-rules-section-sort-plan.md`. Tests: `raptor-port/scripts/docsize-sections.test.mjs`, 37, run by the Docs guard.
+- **Reads:** Fable on the plan (his word); Astra and a fresh, blind Opus on the code; a fresh Opus on the fix commit — none owed. **Filed:** [RULES-SORT-STATED-LOOSE] (Fable's point 8, low).
+- **Tell chat 344 / the batch:** the item itself sits on the batch branch's `OUTSTANDING.md`, not on `main` — archive it there once this is live. After this merges, the batch's next bring-in of `main` fails on any batch ruling still on the page that belongs to a section, naming it.
+- **Rulings:** none (his "fable can u also review the plan" — an instruction for this job) · **Walk:** NOT DONE — no app surface changed (tier NONE; a check script and its hook) · **Next:** GitHub's run green on the last commit, then his "merge live" (a check script, a hook and a workflow — never notes-only). Chat 338's merged block (pull request 944, nothing open) removed here for room.
 <!-- /now -->
 
 <!-- now:claude/file-map-rows-owed-336 -->

@@ -1574,7 +1574,9 @@ if (sortSkip && sortPage) console.log(`  note: the when-needed sort did not run 
    lines, its rulings, its every-chat declarations — is not this branch's new work, and counts as old (the Opus read's
    F1: a ruling `main` added had failed every turn of an open merge) */
 const merging = tryGit('rev-parse', '--verify', '--quiet', 'MERGE_HEAD') !== null
-const mergeHead = merging ? tryGit('rev-parse', 'MERGE_HEAD').trim() : null
+/* only a merge of `main` itself: another branch's new rulings are this change's to sort (the fix read's (b)) */
+const mainNow = ['origin/main', 'main'].map(r => tryGit('rev-parse', '--verify', '--quiet', `${r}^{commit}`)?.trim()).filter(Boolean)
+const mergeHead = merging ? [tryGit('rev-parse', 'MERGE_HEAD')?.trim()].find(h => h && mainNow.includes(h)) || null : null
 const atMerge = f => mergeHead ? (tryGit('show', `${mergeHead}:${f}`) || '') : ''
 const mergeRows = mergeHead ? [DECISIONS, RULINGS_ARCHIVE, ...(tryGit('ls-tree', '-r', '--name-only', mergeHead, '--', RULINGS_DIR, FULL_DIR) || '').split('\n').filter(f => f.endsWith('.md'))].flatMap(f => rulingRowsIn(f, atMerge(f)).map(r => r.d)) : []
 const mergeAllowed = mergeHead && BASE ? RL.everyChatAllowed(new Set((tryGit('log', `${BASE}..${mergeHead}`, '--format=%(trailers:key=Docs-guard-allow,valueonly)') || '').split(/[,\s]+/).filter(Boolean))) : new Set()

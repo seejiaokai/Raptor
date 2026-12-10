@@ -77,6 +77,32 @@ test that failed on the first version (6 tests; 28 now).
 - Replayed again over `main`'s 49 changes to the page: it fails once (D3471 — right: the guide states it today) and
   notes six.
 
+## The code reads (11 Dec 26) and what changed
+
+Astra (`gpt-6-astra`, an exported copy of 8667f29e5) and a fresh, blind Opus read the code under one brief
+(`D:/raptor-work/347/read-brief.md`). The host reproduced each finding acted on; each fix has a test that failed
+first (9 more, 37 in all). The fix commit (50a77f6f3) has its own narrow read by a fresh Opus (§5, "a fix is new code").
+- **A ruling `main` brought in failed every turn of an open merge** (Opus F1) — the base is still the old fork point
+  while MERGE_HEAD exists. → What the merge brings — its page lines, rulings and every-chat declarations — counts as
+  old. Reproduced in a throwaway clone: failed before, clean after.
+- **"New line" was decided by how many of its rulings were old** (Astra 2, Opus F2): swapping an old line's rulings made
+  it "new"; citing one older ruling beside a new one made it "old". → A new line is one whose words, numbers taken
+  out, are on no line of the base page.
+- **A replacement of an archived section ruling slipped through** (Astra 1). → Archived rows are read, and the base
+  guide's sections too.
+- **An empty guide switched the check off; a hidden comment counted as stating a ruling** (Astra 3, Opus F5). → Both
+  fail.
+- **A bare "§Compaction" was not read as a pointer** (Opus F3). → Read, when it names a section's heading whole.
+- **The room once `main` comes in was projected mid-merge, and on `main` itself** (Astra 5, Opus F6). → Not then; a
+  shrink is said as one.
+- **The end-of-turn guard's advice** (Astra 6, Opus F4): a pointer mismatch gets its own; "restore it from the base"
+  only when another failure is there.
+- **Not changed:** no `main` to measure from (Astra 4) — true of the whole gate, not new; GitHub always has it. About 2%
+  of today's general lines would fail if written new (Opus F7) — the every-chat escape covers them; the replay of
+  `main`'s 49 changes found one failure, rightly.
+- **Not held by a test:** the merge-in-progress wiring in `docsize.mjs` (tried by hand only, as above); the gate's own
+  self-test builds such repos, but each case adds to its run, which [DOCS-GUARD-SELFTEST-TIME] already watches.
+
 ## Steps left
 
 1. A fresh Fable review of this plan and the code, on his word (11 Dec 26) — its changes made before anything else.

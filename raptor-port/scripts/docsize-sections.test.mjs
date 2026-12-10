@@ -154,6 +154,12 @@ test('while main is being brought in, the room "once main comes in" is not proje
 })
 
 /* the fresh Opus read of 8667f29e5 (11 Dec 26) */
+test('an old line that grows a sentence with a new ruling, most of its rulings old, is not a new line (replay: D3076)', () => {
+  const page = PAGE.replace('not the transcript [D1, D2].', 'not the transcript; the graph waits [D1, D2].')
+  const now = page.replace('the graph waits [D1, D2].', 'the graph waits [D1, D2]. The M365 hosting trial starts now on his word, beside the building [D9706, D1].')
+  assert.deepEqual(run(now, { pageBase: page }).filter(p => p.strong), [])
+})
+
 test('a new line citing one older ruling beside its new one is still a new line (Opus F2)', () => {
   const now = add('- The compaction guard stays off on weekend runs as well [D9700, D20].')
   const got = run(now)
@@ -161,11 +167,24 @@ test('a new line citing one older ruling beside its new one is still a new line 
   assert.equal(got[0].strong, true)
 })
 
-test('a bare §Name naming a guide section is a pointer, and a bare § naming nothing is no problem (Opus F3)', () => {
-  const page = PAGE.replace('not the transcript [D1, D2].', 'not the transcript; account rota: §Compaction [D21, D22]. See also §7.0 of the order.')
-  assert.deepEqual(RL.pointerProblems(page, GUIDE), [])
-  const got = run(page.replace('[D21, D22]', '[D21, D22, D9704]'), { pageBase: page })
-  assert.deepEqual(got.map(p => `${p.d}:${p.sections.filter(s => s.strong).map(s => s.name)}`), ['D9704:Compaction'])
+test('a bare §Name at the end of a general line counts for the pointer check, but does not make the line a pointer (Opus F3, then the fix read\'s 2)', () => {
+  const page = PAGE.replace('not the transcript [D1, D2].', 'not the transcript; account rota: §Compaction [D1, D2]. See also §7.0 of the order.')
+  assert.deepEqual(RL.pointerProblems(page, GUIDE.replace('## Compaction', '## Compaction')), [])
+  /* a general rule added to that general line is not failed as §Compaction's */
+  assert.deepEqual(run(page.replace('[D1, D2]', '[D1, D2, D9704]'), { pageBase: page }).filter(p => p.strong), [])
+})
+
+/* the fresh Opus read of the fix commit 50a77f6f3 (11 Dec 26) */
+test('a general line reworded with a new ruling is not a new line; a brand-new one opening the same words still fails (fix read 1)', () => {
+  const page = real(RL.GENERAL_PAGE), guide = real(RL.WHEN_NEEDED)
+  const old = page.split('\n').find(l => l.startsWith('- At the database step Admin → Data'))
+  assert.ok(old, 'the database-step line is no longer on the page in these words: update this test')
+  const reworded = old.replace('so nobody erases', 'so that nobody ever erases').replace(/\[D1752\]/, '[D1752, D9998]')
+  assert.notEqual(reworded, old)
+  const got = RL.sortProblems({ pageNow: page.replace(old, reworded), pageBase: page, guideNow: guide, rows: new Map(), allowed: new Set() })
+  assert.deepEqual(got.filter(p => p.strong), [])
+  const fresh = page.replace('## Records\n', '## Records\n- At the database step the bell sends a Teams message for every new line [D9997].\n')
+  assert.ok(RL.sortProblems({ pageNow: fresh, pageBase: page, guideNow: guide, rows: new Map(), allowed: new Set() }).some(p => p.strong))
 })
 
 test('a section name that only begins another word is not that section (Opus tidiness)', () => {

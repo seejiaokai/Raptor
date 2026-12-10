@@ -34,7 +34,8 @@ out=$(node "$script" --inventory 2>&1) && exit 0
   if printf '%s\n' "$out" | grep -q "$pointing"; then
     echo "The general rulings page's pointer lines and the sections of raptor-port/docs/how-we-work-when-needed.md no longer meet — the line above says which; name each section on the page exactly as the guide's heading has it (no trailer clears this)."
   fi
-  if printf '%s\n' "$out" | grep -E '^\s+- ' | grep -v "$sorting" | grep -vq "$pointing"; then
+  # ... and always when neither of those two is the failure — a crash prints no "  - " line (the fix read's (c))
+  if printf '%s\n' "$out" | grep -E '^\s+- ' | grep -v "$sorting" | grep -vq "$pointing" || ! printf '%s\n' "$out" | grep -q "$sorting\|$pointing"; then
     echo "Restore it from the base before stopping. If it is deliberate, declare it in the commit (a Docs-guard-allow: trailer)."
     echo "A rulings map out of step, a new full row not yet converted to its short line, or a replaced/spent ruling still live: node raptor-port/scripts/backlog-archive.mjs --rulings (it names any row it refuses, and the fix)"
   fi
