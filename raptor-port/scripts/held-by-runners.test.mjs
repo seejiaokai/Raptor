@@ -328,10 +328,10 @@ test('Fable 21: a unit result with no title of its own is never matched by its d
   assert.equal(fails(register(['src/a.test.ts', 'D1 it holds']), run({ unit1: [f] })).length, 1)
 })
 
-test('the real deploy.yml names ten unit legs and eight browser legs — the scheduler\'s four split by time, the phone set in two', async () => {
+test('the real deploy.yml names nine unit legs and eight browser legs — the scheduler\'s four split by time, the phone set in two', async () => {
   const { readFileSync } = await import('node:fs')
   const yml = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8')
-  assert.equal(legsOf(yml, 'unit').length, 10)
+  assert.equal(legsOf(yml, 'unit').length, 9)
   assert.deepEqual(legsOf(yml, 'geometry'), [
     'geometry-raptor-part1of4', 'geometry-raptor-part2of4', 'geometry-raptor-part3of4', 'geometry-raptor-part4of4',
     'geometry-lw-phone-1of2', 'geometry-lw-phone-2of2', 'geometry-lw-desktop-1of2', 'geometry-lw-desktop-2of2',

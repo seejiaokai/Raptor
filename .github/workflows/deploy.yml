@@ -377,15 +377,17 @@ jobs:
           - project: raptor
             shard: 6/6
           # the Leave War in four too (13 Oct 26, the first run with the split above): its heavier half took 15m28s on that
-          # run - 4 to 8 minutes on the day's earlier ones - and was the slowest leg by seven minutes
+          # run - 4 to 8 minutes on the day's earlier ones - and was the slowest leg by seven minutes. THREE since
+          # 11 Dec 26 ([CI-SPEED], D3900): split by fresh times its four ran 3.6 to 5.5 minutes of tests while the
+          # Leave War phone browser set took a machine of its own, and a run asking for more than the free plan's 20
+          # machines at once kept a long leg waiting 3.3 minutes (run 48670865890) - three carry about 6.3 each, inside
+          # the slowest browser part's 7; the scheduler keeps six, its unit time about doubling with the multi-squadron batch
           - project: leavewar
-            shard: 1/4
+            shard: 1/3
           - project: leavewar
-            shard: 2/4
+            shard: 2/3
           - project: leavewar
-            shard: 3/4
-          - project: leavewar
-            shard: 4/4
+            shard: 3/3
     steps:
       - uses: actions/checkout@v4
         with:

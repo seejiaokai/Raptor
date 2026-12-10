@@ -9,7 +9,7 @@
    Every leg works the plan out again from the same two inputs — the project's file list as Playwright itself lists it
    (`playwright test --list`, the config's own testMatch: never a copy of it) and the times file — so the parts are
    the same on every machine of one run, cover every file once, and a file the times do not know (a new one) is given
-   the list's mean time. A leg then checks its own report afterwards (`--verify`): exactly its files ran, no more, no
+   the list's mean time. A leg then checks its own report afterwards (`verify`): exactly its files ran, no more, no
    fewer — so a filter that matched too much or too little fails the leg instead of passing over a file.
 
      node scripts/ci/e2e-parts.mjs args <project> <k/n>          the leg's file arguments for `playwright test`

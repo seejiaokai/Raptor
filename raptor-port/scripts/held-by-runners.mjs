@@ -122,7 +122,8 @@ export function fromPlaywright(report) {
 
 /* The legs of one job's matrix: `geometry-lw-phone-all`, `unit-raptor-3of6` — the same names the workflow's step
    writes. Read from the job's block of deploy.yml: its `include:` entries, each a `project:` (quoted or not) and an
-   optional `shard: k/n`, in either order. Anything else inside the list — another key, a line it cannot read, an entry
+   optional `shard: k/n` — or, on a browser leg split by time, `part: k/n`, named `…-part<k>of<n>` ([CI-SPEED],
+   D3900) — in either order. Anything else inside the list — another key, a line it cannot read, an entry
    with no project — THROWS: a leg the guard cannot name would be a leg whose report it never asks for (Astra's read,
    7 Dec 26: a quoted name was left out in silence). */
 export function legsOf(workflow, job) {
