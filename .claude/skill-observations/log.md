@@ -3150,3 +3150,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** the plan stamped each history line with the command running when it was kept. A fresh reader of the plan, before any code, found that several everyday actions write their line just AFTER their command (held, then flushed through a command of its own at the end of the turn), so the stamp would have been empty for them and their Undo would still have counted. The plan had called this a rare edge; it was the cancel, the day template and the OIL switches. A test reading the count synchronously also missed the line, which is kept a microtask later.
 **Suggested improvement:** in a plan that stamps records at a write choke point, list every path a record reaches storage by (inside the command, adopted from before it, written by a listener during delivery, flushed after it) and give each a test; a test of a deferred write awaits the turn's end before reading.
 **Principle:** a stamp taken "at the moment of writing" is only as complete as the list of moments a write can happen in; ask a blind reader for the paths that write outside the obvious one before building.
+
+### Observation 1292: Wide local test runs crept back while GitHub's run is the full check
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 343, [DRAFT-COUNT-AFTER-UNDO] — he asked "why do I need to go through 700 test files" and "be smart about it, knowing when to test and when not to"
+**Skill:** New skill candidate: test-scope-before-push
+**Type:** internal
+**Phase/Area:** checking a change before pushing it
+
+**Issue:** his rule (D1086, D1089, D902) is that on his PC only the tests of what changed run, GitHub's run being the full check. The chat still ran 395 files (about 8 minutes) and then started 700 more "because the day heading is drawn everywhere" — duplicating GitHub's run and costing his time at a handoff. The one wide run that earned its time was reproducing GitHub's failed phone test, red without the fix and green with it.
+**Suggested improvement:** a guard or a checklist line before any local test run of more than a few files: name why GitHub's run cannot cover it (reproducing its failure, a stacked or private pull request, a walk) — else push and read the run next turn.
+**Principle:** where a remote run is the full check, a local run must name what the remote run cannot tell you; "it touches a lot" is the remote run's job.
