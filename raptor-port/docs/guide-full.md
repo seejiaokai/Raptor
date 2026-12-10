@@ -463,8 +463,8 @@ of the log and of the OPEN notes stands.
   (the 6 Aug lesson) — and since `[ACCOUNTS]` (26 Sep 26, D200 (3)) every one of them asks ONE module,
   `src/state/perms.ts`, which mirrors `docs/data-model.md` §11 (drift-tested; a gate anywhere else fails
   `perms-scan.test.ts`): a new rule goes into `perms.ts` and §11 TOGETHER. And never present
-  the prototype auth as security: since D59 (23 Sep 26) the repo is private and the
-  app sits behind his Vercel sign-in, but that is Vercel's lock, not the app's — until the database,
+  the prototype auth as security: the GitHub links are public (D3356, 5 Dec 26), and Vercel's sign-in (D59)
+  protects only Vercel's own copy, a lock that was never the app's — until the database,
   accounts live in one browser and the sign-in only stands for Microsoft's, and anything genuinely
   sensitive stays out of the demo data.
 

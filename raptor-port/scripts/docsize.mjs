@@ -139,7 +139,7 @@ const FILES = [
   /* NEW 24 Sep 26 (owner, D140 + D143): the two rule files every chat carries so the structure and the way a
      change ships are in force before any project file is read. Ceilings set at what they hold plus room. */
   ['.claude/rules/doc-structure.md',     0,  106],   // 100 -> 106 (8 Nov 26): a checklist of 96 lines, wrapped (D1735) - the head of the bug-check row above
-  ['.claude/rules/shipping.md',          0,  115],   // 185 -> 115 (24 Nov 26, claude/rules-tighten-158, owner D2460): the short form, 100 lines - every rule and the moment to open its steps; the full wording moved whole to raptor-port/docs/shipping-steps.md. Before that: 172 -> 185 (8 Nov 26, claude/merge-one-at-a-time): D1746 - every merge into main under the merge lock and a level check, its four steps, each command whole on one line; a live rule every chat ships by, none moved out; 135 -> 172 (8 Nov 26): a checklist of 156 lines, wrapped, fewer bytes (D1735) - the head of the bug-check row above; 130 → 135 (21 Oct 26): D1093 (his "auto merge live" covers a run) and D1097 (a notification at every stop that waits on him) — live rules every chat ships by, none moved out; 115 → 130 (20 Oct 26): D1086–D1088 — which machine runs the full check, batches by area, the one run after "merge live"; rules every chat ships by
+  ['.claude/rules/shipping.md',          0,  120],   // 115 -> 120 (6 Dec 26, the disk-clean-up chat, pull request 911 - merged only on his "merge live"): a tripwire (D141) - `main` stood at 117 lines, 2 over, after pull request 910 merged with code while the size check was deferred (D29), so no notes-only change could pass; this branch adds nothing to it; 185 -> 115 (24 Nov 26, claude/rules-tighten-158, owner D2460): the short form, 100 lines - every rule and the moment to open its steps; the full wording moved whole to raptor-port/docs/shipping-steps.md. Before that: 172 -> 185 (8 Nov 26, claude/merge-one-at-a-time): D1746 - every merge into main under the merge lock and a level check, its four steps, each command whole on one line; a live rule every chat ships by, none moved out; 135 -> 172 (8 Nov 26): a checklist of 156 lines, wrapped, fewer bytes (D1735) - the head of the bug-check row above; 130 → 135 (21 Oct 26): D1093 (his "auto merge live" covers a run) and D1097 (a notification at every stop that waits on him) — live rules every chat ships by, none moved out; 115 → 130 (20 Oct 26): D1086–D1088 — which machine runs the full check, batches by area, the one run after "merge live"; rules every chat ships by
   /* 961 -> 1000, 23 Sep 26 ([DOCS-GUARD] step 1). Already at 969: the two OIL merges (#424, #425)
      added lines inside code changes, which is exactly what F3 now allows and defers. HANDOFF must
      accept a known-issue entry during a fix (CLAUDE.md), so it carries declared headroom. */
@@ -207,7 +207,7 @@ const FILES = [
      filed two open items ([CSS-SCOPE-GUARD], [ASK-PAGE-CHECK]) and added open points to [CHECK-TOOLS-HARDEN],
      [RULE-FILE-LESSONS] and [START-CONTEXT-AUDIT]; none is finished. An open item is never trimmed to fit (D141, D29).
      About 60 lines above what it holds, as before. */
-  ['OUTSTANDING.md',                     1, 3615],   // 3605 -> 3615 (5 Dec 26, coordinator C286 — merged only on his "merge live"): a tripwire (D141) — `main` stood at 3,607, two over, after pull request 896 merged with code, so no notes-only change from any chat could pass; every line open work as far as the coordinator could judge (nothing clearly finished to archive; the owed sweep is a job of its own); 3590 -> 3605 (5 Dec 26, chat A279 — merged only on his "merge live"): a tripwire (D141) — `main` stood at 3,596, six over, when pull request 901 merged; this branch adds one open item, [INSIGHTS-STANDBY-KEY] (his D3309), and its priority line, 7 lines: 3,603; no finished item here is this chat's to archive; 3580 -> 3590 (4 Dec 26, chat 263): a tripwire (D141) — bringing `main` into claude/plan-banner-241 joins this branch's open [PLAN-BANNER-IN-USE] and [BANNER-OLD-FINDS] lines with main's 3,577: 3,583 lines, every line open work; 3560 -> 3580 (4 Dec 26, chat 265 — merged only on his "merge live" of pull request 882): a tripwire (D141) — bringing `main` into claude/docs-pictures-234 joins both sides' 3550 -> 3560 raises, 3,577 lines; every line open work. This branch's: 3550 -> 3560 (4 Dec 26, chat 245): his D3156–D3160 and D3175–D3178 added to [DOC-ONE-BUTTON] and filed [DOC-APPROVE-IN-VIEWER]. Main's: 3550 -> 3560 (3 Dec 26, chat 239 — merged only on his "merge live", with the Traffic fix): a tripwire (D141) — his D3141's [TRAFFIC-FROZEN], a fault found on `main` by the [SEL-JUMP] plan's red team, took it 3 over; every line open work. Before: 3530 -> 3550 (2 Dec 26, chat 227 — merged only on his "merge live"): a tripwire (D141) — `main` stood at 3,536 lines, 6 over, after pull request 875 merged with code while the size check was deferred (D29), so no notes-only change could pass; this branch adds his D3048's [DOC-ONE-BUTTON], 3,543 in all; every line open work. Before: 3520 -> 3530 (1 Dec 26, chat 226): a tripwire (D141) - the five older Leave War faults the night's walk and reads found, filed as one open item; every line open work. 3490 -> 3520 (1 Dec 26, chat 226 — merged only on his "merge live", with the day-window branch): a tripwire (D141) — bringing `main` into the day-window branch joined both sides' open items, 3,514 lines, every line open work; the branch's own earlier raise, 3480 -> 3490 (29 Nov 26, chat 221), for his D2968's [LW-HOURS-BY-LENGTH], met main's same figure. Before on main: 3480 -> 3490 (29 Nov 26, chat 220 — merged only on his "merge live", with the View-only look's branch): a tripwire (D141) — `main` stood at 3,488 lines, 8 over, after pull requests 866 and 867 merged with code; the one finished item, [READINGS-CHECK-NARROW] (live, pull request 866), archived, leaving 3,483, every other line open work. Before: 3460 -> 3480 (28 Nov 26, chat 198 — merged only on his "merge live", with the notes branch): a tripwire (D141) — bringing `main` into `claude/leave-points-notifications-7a2f04` joined both sides' open items ([LW-PERIODS-MANAGE], [COMBINED-INPUT-ROWS] beside [VERCEL-NOT-CHASED], [LW-POSTIN-BALANCE]), 3,464 lines after [LW-DECIDE-LOOK] left; nothing there is finished; 3440 -> 3460 (28 Nov 26, chat 211 — merged only on his "merge live", with the readings-lapse branch): a tripwire (D141) — bringing `main` into `claude/readings-lapse-fix-fdbb3c` joined both sides' new open items (3,458 lines); the one finished item, [OIL-LATER-PASSES-ON] (live, pull request 860), archived; the rest open work. Before: 3340 -> 3440 (27 Nov 26, chat 206 — put to him, merged only on his "merge live"): a tripwire (D141) — the file stood at 3,379 lines on `main`, 39 over, merged with code while the size check was deferred (D29), so no notes-only change could pass; every line open work; the archive pass at the next sweep brings it back down. Before: 3330 -> 3340 (26 Nov 26, chat 200 — put to him, merged only on his "merge live"): a tripwire (D141) — the file stood exactly at 3,330, so the one new open item [LW-POSTIN-BALANCE] (his D2747, D2749, D2810, filed by D201) took it 6 over; every line open work, the last sweep (25 Nov 26) found nothing finished to archive. Before: 3310 -> 3330 (25 Nov 26, chat 183 — put to him, merged only on his "merge live"): a tripwire (D141) — the file stands at 3,323 lines on `main`, 13 over, again merged with code while the size check was deferred (D29: pull requests 845 and 843 — [SHARED-ROW-HELD-LEFTOVERS] and its four added findings, every line open work), so no notes-only change could pass; the sweep of the same morning (below) found nothing more to archive. Before: 3030 -> 3310 (25 Nov 26, chat 176, on his word "Raise"): a tripwire (D141) — the file stood at 3,309 lines; a sweep of all 198 items found only two finished ([WALK-SCRIPT-UTF8], [LW-PO-DAYS-DRAWING], archived), every other item open work, so the archive pass that the two raises below counted on frees nothing more. Before: 2910 -> 3030 (24 Nov 26, the settings health-check chat): a tripwire (D141) — the file stood at 2,982 lines on `main`, 72 over, merged with code while the size check was deferred (D29), so no docs-only change could pass; plus the 31 lines of [TURN-END-CHECK-SLOW], every line open work; the archive pass of the finished items is still owed, then this comes back down. Before: 2830 -> 2910 (22 Nov 26, chat 132): a tripwire (D141) — batch 1 merged (pull request 806) and three new open items ([FABLE-READ-FAULTS], [MSQ-MIDNIGHT-CLOCK], [SCHED-RIGHT-EDGE]); the archive pass of batch 1's finished items is owed at the next handoff, then this comes back down
+  ['OUTSTANDING.md',                     1, 3655],   // 3635 -> 3655 (6 Dec 26, the disk-clean-up chat - merged only on his "merge live"): a tripwire (D141) - his D3374, D3375 and D3376 file three new open items ([WALK-PICS-TO-D], [WALK-LOOK-TRIAL], [GITHUB-SHRINK]) and their priority lines, 3,648 lines; every line open work; 3625 -> 3635 (6 Dec 26, the disk-clean-up chat, pull request 911 - merged only on his "merge live"): a tripwire (D141) - `main` stood at 3,628 lines, 3 over, after pull request 910 merged with code while the size check was deferred (D29), so no notes-only change could pass; this branch adds nothing to it, and nothing there is this chat's to archive; 3615 -> 3625 (5 Dec 26, chat 292 — merged only on his "merge live"): a tripwire (D141) — his D3356 files one new open item, [VERCEL-CATCH-UP], and its priority line, 3,617 lines; every line open work, nothing here this chat's to archive; 3605 -> 3615 (5 Dec 26, coordinator C286 — merged only on his "merge live"): a tripwire (D141) — `main` stood at 3,607, two over, after pull request 896 merged with code, so no notes-only change from any chat could pass; every line open work as far as the coordinator could judge (nothing clearly finished to archive; the owed sweep is a job of its own); 3590 -> 3605 (5 Dec 26, chat A279 — merged only on his "merge live"): a tripwire (D141) — `main` stood at 3,596, six over, when pull request 901 merged; this branch adds one open item, [INSIGHTS-STANDBY-KEY] (his D3309), and its priority line, 7 lines: 3,603; no finished item here is this chat's to archive; 3580 -> 3590 (4 Dec 26, chat 263): a tripwire (D141) — bringing `main` into claude/plan-banner-241 joins this branch's open [PLAN-BANNER-IN-USE] and [BANNER-OLD-FINDS] lines with main's 3,577: 3,583 lines, every line open work; 3560 -> 3580 (4 Dec 26, chat 265 — merged only on his "merge live" of pull request 882): a tripwire (D141) — bringing `main` into claude/docs-pictures-234 joins both sides' 3550 -> 3560 raises, 3,577 lines; every line open work. This branch's: 3550 -> 3560 (4 Dec 26, chat 245): his D3156–D3160 and D3175–D3178 added to [DOC-ONE-BUTTON] and filed [DOC-APPROVE-IN-VIEWER]. Main's: 3550 -> 3560 (3 Dec 26, chat 239 — merged only on his "merge live", with the Traffic fix): a tripwire (D141) — his D3141's [TRAFFIC-FROZEN], a fault found on `main` by the [SEL-JUMP] plan's red team, took it 3 over; every line open work. Before: 3530 -> 3550 (2 Dec 26, chat 227 — merged only on his "merge live"): a tripwire (D141) — `main` stood at 3,536 lines, 6 over, after pull request 875 merged with code while the size check was deferred (D29), so no notes-only change could pass; this branch adds his D3048's [DOC-ONE-BUTTON], 3,543 in all; every line open work. Before: 3520 -> 3530 (1 Dec 26, chat 226): a tripwire (D141) - the five older Leave War faults the night's walk and reads found, filed as one open item; every line open work. 3490 -> 3520 (1 Dec 26, chat 226 — merged only on his "merge live", with the day-window branch): a tripwire (D141) — bringing `main` into the day-window branch joined both sides' open items, 3,514 lines, every line open work; the branch's own earlier raise, 3480 -> 3490 (29 Nov 26, chat 221), for his D2968's [LW-HOURS-BY-LENGTH], met main's same figure. Before on main: 3480 -> 3490 (29 Nov 26, chat 220 — merged only on his "merge live", with the View-only look's branch): a tripwire (D141) — `main` stood at 3,488 lines, 8 over, after pull requests 866 and 867 merged with code; the one finished item, [READINGS-CHECK-NARROW] (live, pull request 866), archived, leaving 3,483, every other line open work. Before: 3460 -> 3480 (28 Nov 26, chat 198 — merged only on his "merge live", with the notes branch): a tripwire (D141) — bringing `main` into `claude/leave-points-notifications-7a2f04` joined both sides' open items ([LW-PERIODS-MANAGE], [COMBINED-INPUT-ROWS] beside [VERCEL-NOT-CHASED], [LW-POSTIN-BALANCE]), 3,464 lines after [LW-DECIDE-LOOK] left; nothing there is finished; 3440 -> 3460 (28 Nov 26, chat 211 — merged only on his "merge live", with the readings-lapse branch): a tripwire (D141) — bringing `main` into `claude/readings-lapse-fix-fdbb3c` joined both sides' new open items (3,458 lines); the one finished item, [OIL-LATER-PASSES-ON] (live, pull request 860), archived; the rest open work. Before: 3340 -> 3440 (27 Nov 26, chat 206 — put to him, merged only on his "merge live"): a tripwire (D141) — the file stood at 3,379 lines on `main`, 39 over, merged with code while the size check was deferred (D29), so no notes-only change could pass; every line open work; the archive pass at the next sweep brings it back down. Before: 3330 -> 3340 (26 Nov 26, chat 200 — put to him, merged only on his "merge live"): a tripwire (D141) — the file stood exactly at 3,330, so the one new open item [LW-POSTIN-BALANCE] (his D2747, D2749, D2810, filed by D201) took it 6 over; every line open work, the last sweep (25 Nov 26) found nothing finished to archive. Before: 3310 -> 3330 (25 Nov 26, chat 183 — put to him, merged only on his "merge live"): a tripwire (D141) — the file stands at 3,323 lines on `main`, 13 over, again merged with code while the size check was deferred (D29: pull requests 845 and 843 — [SHARED-ROW-HELD-LEFTOVERS] and its four added findings, every line open work), so no notes-only change could pass; the sweep of the same morning (below) found nothing more to archive. Before: 3030 -> 3310 (25 Nov 26, chat 176, on his word "Raise"): a tripwire (D141) — the file stood at 3,309 lines; a sweep of all 198 items found only two finished ([WALK-SCRIPT-UTF8], [LW-PO-DAYS-DRAWING], archived), every other item open work, so the archive pass that the two raises below counted on frees nothing more. Before: 2910 -> 3030 (24 Nov 26, the settings health-check chat): a tripwire (D141) — the file stood at 2,982 lines on `main`, 72 over, merged with code while the size check was deferred (D29), so no docs-only change could pass; plus the 31 lines of [TURN-END-CHECK-SLOW], every line open work; the archive pass of the finished items is still owed, then this comes back down. Before: 2830 -> 2910 (22 Nov 26, chat 132): a tripwire (D141) — batch 1 merged (pull request 806) and three new open items ([FABLE-READ-FAULTS], [MSQ-MIDNIGHT-CLOCK], [SCHED-RIGHT-EDGE]); the archive pass of batch 1's finished items is owed at the next handoff, then this comes back down
   /* THE RULINGS (owner, D136 + D137, 24 Sep 26). They are MEANT to grow, so each ceiling is its target,
      and a rulings file is NEVER trimmed to fit: at a ceiling, archive what is replaced or spent
      (DECISIONS.md, step 2) and then RAISE the ceiling here, with the reason. DECISIONS.md is now only
@@ -1348,6 +1348,99 @@ if (process.argv.includes('--marks')) {
   process.exit(0)
 }
 
+/* WALK PICTURES STAY OUT OF THE PROJECT (his D3374, [WALK-PICS-TO-D], 7 Dec 26). A walk still takes its pictures, but
+   they stay in the chat's folder on D (`D:/raptor-work/<chat>/walks/`); the project keeps the approved drawings, the
+   drawing check's record folders and, per job, the few pictures that decided something, beside the evidence sheet
+   (`raptor-port/docs/handpass/kept/`). `.gitignore` leaves new walk pictures out, so this fails only a picture forced in
+   (`git add -f`) — the backstop the talon plan's step 0.4 asks for: one walk committed puts the gigabytes back.
+   The change dates itself: a commit counts only if its own `.gitignore` carries the walk-pictures line, so a branch's
+   commits from before this change (the multi-squadron batch's walks) pass, and a commit made after it — on any branch
+   that has brought it in by a merge — does not (a rebase re-makes old commits under the rule, and they then fail).
+   Every commit since the base is read, not only the tip: a picture committed and then taken out again still carries its
+   bytes to GitHub (Astra's read, 7 Dec 26). New CONTENT counts — a new picture, or an old tracked one re-drawn (a tracked
+   file is never hidden by `.gitignore`; Opus's read) — and a merge counts only what matches none of its parents, so a
+   picture an older branch brings in by merge passes, committed or still staged. With no base (no `main` here at all)
+   only what is staged is read; GitHub's run always has one. */
+const WALK_DIR = 'raptor-port/docs/img/handpass/'
+const WALK_RULE = 'raptor-port/docs/img/handpass/**/*.png' // the .gitignore line that marks the change
+const isWalkPic = p => p.startsWith(WALK_DIR) && /\.(png|jpe?g|webp|gif|mp4|webm)$/i.test(p) && !/\/(drawcheck|drawcheck-records)\//.test(p)
+const ignoresWalkPics = text => splitLines(text || '').some(l => l.trim() === WALK_RULE)
+function walkPictures() {
+  /* the self-test's way to make one git read fail (DOCSGUARD_FAIL_GIT, a piece of its command line): a read that fails
+     must stop the check, never pass a picture — Astra's re-reads twice found one that passed */
+  const failing = process.env.DOCSGUARD_FAIL_GIT
+  const wgit = (...args) => failing && args.join(' ').includes(failing) ? null : tryGit(...args)
+  const need = (...args) => { const out = wgit(...args); if (out === null) throw new Error(`git ${args.slice(0, 2).join(' ')} failed`); return out }
+  const z = s => s.split('\0').filter(Boolean)
+  /* the walk pictures whose content differs from each of `against` — what matches any one of them is inherited, not new */
+  const newAgainst = (against, target) => {
+    const sets = against.map(a => new Set(z(need('diff', ...target(a), '--name-only', '-z', '--no-renames', '--diff-filter=AMT', '--', WALK_DIR)).filter(isWalkPic)))
+    return sets.length ? [...sets[0]].filter(p => sets.every(s => s.has(p))) : []
+  }
+  /* whether `rev` (a commit, or ':' for what is staged) carries the rule. Only a .gitignore git says is ABSENT means
+     "no rule"; a read that fails stops the check (Astra's re-read: a failed read passed a picture as "no rule") */
+  /* read once per distinct .gitignore, by its id — asking per commit doubled the turn-end check on a long branch (Opus's
+     third read: 300 walk commits, 8 s became 15 s); a .gitignore left in a merge conflict is named, since "run again"
+     cannot help it */
+  const ruledCache = new Map(), ruledBlob = new Map()
+  const ruledAt = rev => {
+    if (!ruledCache.has(rev)) {
+      const entry = rev === ':' ? need('ls-files', '--stage', '-z', '--', '.gitignore') : need('ls-tree', '-z', rev, '--', '.gitignore')
+      if (rev === ':' && / [123]\t/.test(entry)) throw new Error('.gitignore has a merge conflict — settle it, keeping the walk-pictures block whole, then run again')
+      const id = entry ? entry.split(/\s+/)[rev === ':' ? 1 : 2] : null
+      if (id && !ruledBlob.has(id)) ruledBlob.set(id, ignoresWalkPics(need('cat-file', 'blob', id)))
+      ruledCache.set(rev, id ? ruledBlob.get(id) : false)
+    }
+    return ruledCache.get(rev)
+  }
+  /* bytes the base's history already holds are not new: an old picture moved, or put back after a delete (Fable's read;
+     the whole history, not the base's tree alone — Astra's third read: one deleted on main, then restored, failed).
+     Asked only once a picture is found; about a second on the full project */
+  let baseBlobs = null
+  const atBase = id => {
+    if (!BASE) return false
+    baseBlobs ??= new Set(splitLines(need('rev-list', '--objects', '--no-object-names', BASE, '--', WALK_DIR)).filter(Boolean))
+    return baseBlobs.has(id)
+  }
+  try {
+    // the marker line tidied away (it looks like a copy of the any-case line below it) would switch the check off
+    if (BASE && ruledAt(BASE) && !ruledAt(':')) return [`the walk-pictures line left .gitignore — put back exactly: ${WALK_RULE} (his D3374; this check finds the change by it)`]
+    const head = need('rev-parse', 'HEAD').trim()
+    const bad = new Map() // picture -> where it came in
+    if (BASE && BASE !== head) {
+      /* a commit made after the rule reached the base's own line is under it even on a branch that never brought `main`
+         in — that branch's guides still say "commit the pictures" (Fable's read: such a walk passed GitHub's run) */
+      /* the rule's time read from the first of the base, origin/main and main that carries it: a local run's base is the
+         branch's old fork point, without the rule (Opus's third read: such a walk passed until GitHub's run) */
+      const ruleRef = [BASE, ...['origin/main', 'main'].map(r => wgit('rev-parse', '--verify', '--quiet', `${r}^{commit}`)?.trim())].find(r => r && ruledAt(r))
+      const since = ruleRef ? Number(splitLines(need('log', '--first-parent', '-m', '--format=%ct', `-S${WALK_RULE}`, ruleRef, '--', '.gitignore')).filter(Boolean).pop() ?? Infinity) : Infinity
+      for (const line of splitLines(need('rev-list', '--full-history', '--timestamp', head, `^${BASE}`, '--', WALK_DIR)).filter(Boolean)) {
+        const [when, c] = line.split(' ')
+        if (!ruledAt(c) && !(Number(when) > since)) continue
+        const parents = need('show', '-s', '--format=%P', c).trim().split(/\s+/).filter(Boolean)
+        const fresh = parents.length ? newAgainst(parents, p => [p, c])
+          : z(need('diff-tree', '-r', '--root', '--name-only', '-z', '--no-renames', '--diff-filter=AMT', c, '--', WALK_DIR)).filter(isWalkPic)
+        for (const p of fresh) if (!bad.has(p) && !atBase(need('rev-parse', `${c}:${p}`).trim())) bad.set(p, `commit ${c.slice(0, 9)}`)
+      }
+    }
+    // staged and not yet committed, read against HEAD and any merge under way, under the STAGED .gitignore
+    if (ruledAt(':')) {
+      const mergeFile = need('rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD').trim()
+      const tips = [head, ...(existsSync(mergeFile) ? splitLines(readFileSync(mergeFile, 'utf8')).map(s => s.trim()).filter(Boolean) : [])]
+      for (const p of newAgainst(tips, t => ['--cached', t])) if (!bad.has(p) && !atBase(need('rev-parse', `:${p}`).trim())) bad.set(p, 'staged')
+    }
+    if (!bad.size) return []
+    const list = [...bad].slice(0, 5).map(([p, w]) => `${p} (${w})`).join(', ')
+    return [`${bad.size} walk picture(s) saved into the project after his D3374: ${list}${bad.size > 5 ? ` … and ${bad.size - 5} more` : ''}. ` +
+      `A walk's pictures stay in D:/raptor-work/<chat>/walks/; the few that decided something are copied to raptor-port/docs/handpass/kept/<date>-<job>/. ` +
+      `Staged only: a new one comes out with git rm --cached -- <file> (it stays on disk); a re-drawn old one — first copy the new picture to the walk's folder on D — goes back with git restore --source=HEAD --staged --worktree -- <file>. ` +
+      `Committed, not pushed: take it out of those commits (git reset --soft to before them, then commit again without it). ` +
+      `Pushed: a new branch from main carrying the work without those commits, and a new pull request — raptor-port/docs/walk-scripts.md §5.`]
+  } catch (e) {
+    return [`the walk-picture check could not finish (${e.message}) — run npm run docsize again; it never passes a change it could not read`]
+  }
+}
+
 /* ---------- run ---------- */
 const allow = allowances()
 const paths = changedPaths()
@@ -1361,7 +1454,7 @@ const st = structure()
 /* The readings (his D2567, D2610 — readings.mjs): a tag with no open mark, and a comment this branch adds that speaks
    of a reading untagged. Run with the inventory, so the Stop hook and GitHub's run both enforce it. */
 const rd = readingsCheck({ repo: REPO, base: BASE })
-let failures = [...inv.fails.map(f => `inventory: ${f}`), ...hm.fails.map(f => `homes: ${f}`), ...rulings(allow).map(f => `rulings: ${f}`), ...st.fails.map(f => `structure: ${f}`), ...rd.fails.map(f => `readings: ${f}`)]
+let failures = [...inv.fails.map(f => `inventory: ${f}`), ...hm.fails.map(f => `homes: ${f}`), ...rulings(allow).map(f => `rulings: ${f}`), ...st.fails.map(f => `structure: ${f}`), ...rd.fails.map(f => `readings: ${f}`), ...walkPictures().map(f => `pictures: ${f}`)]
 for (const w of [...inv.warns, ...st.warns]) console.log(`  note: ${w}`)
 /* the look-only choices this change keeps off the pages (D3241, D3243), named for whoever reads the change: the check
    cannot tell a look from a rule, so the sorting is read by a person */

@@ -1440,7 +1440,10 @@ typed?" (9 Dec 26; the findings are numbered in its evidence sheet, `docs/handpa
 ## 9. The evidence, and the owner's sixty-second check
 
 One file per build, mostly tables, plus a folder of pictures, written DURING the walk:
-`docs/handpass/<date>-<feature>.md`, pictures in `docs/img/handpass/<date>-<feature>/`. Lay down every section
+`docs/handpass/<date>-<feature>.md`, pictures in the chat's folder on D, `D:/raptor-work/<chat>/walks/<date>-<feature>/`,
+never in the project (his D3391): kept there until two weeks after the job is merged live; the few that decided
+something — a fault, a fix's proof, what he approved — and one picture of the everything-day per walk copied to
+`docs/handpass/kept/<date>-<feature>/`, which the sheet links (`docs/walk-scripts.md` §5). Lay down every section
 below as an empty heading when the sheet is created, with the roll-call table drawn — one row per surface — so a
 row nobody walked shows as a blank during the walk, not at the close. Before the sheet goes to a reader, every
 test or file that a "proved by" cell names is checked to exist: a plan's "proved by" is a promise, the sheet's
@@ -1474,9 +1477,9 @@ budget is a failure — that change IS the trim pass.
 **The owner checks five things, in a minute:**
 
 1. Is there a sheet, linked from the report? No sheet, no walk.
-2. Open the pictures. Can he see the everything-day — a flying line, an SC shift, a desk, a sim, a
-   ground row, a Common Programme row, an input, an ALL AVAIL, a man with a warning? Pictures of
-   one kind of row mean it was not walked.
+2. Open the pictures the sheet links. Can he see the everything-day — a flying line, an SC shift, a desk, a sim, a
+   ground row, a Common Programme row, an input, an ALL AVAIL, a man with a warning? Its one kept picture is there
+   for this (his D3391); pictures of one kind of row mean it was not walked.
 3. Does every roll-call row have a mark in every column, and every MISSING a disposition?
 4. Does every order on the list — both directions, and the after-publish ones — have a result, with the
    walked ones and the ones carried by a test told apart?

@@ -8,9 +8,11 @@ lands on the short form, which names the section here. The rulings behind each l
 
 ## "Push" and "merge live"
 
-- Push a branch freely; ask before `main`. A branch push changes nothing official and — when it changes the app; a
-  notes-only push normally skips the build (D2032) — gives him a Vercel link to look at, so it needs no permission; `main` stays gated behind his "merge live" — "push" and "merge live" are not the same
-  thing (D60, D1407, D1737, D1980).
+- Push a branch freely; ask before `main`. A branch push changes nothing official and — once its pull request is open
+  — rebuilds that pull request's own GitHub preview link while its whole change holds app changes (one whose whole
+  change is notes only has none);
+  Vercel builds `main` only (D3355, D3356), so it needs no permission; `main` stays gated behind his "merge live" —
+  "push" and "merge live" are not the same thing (D60, D1407, D1737, D1980).
 - Nothing reaches `main` without his explicit "merge live", whatever the change that touches the app — but a pull
   request that changes only notes goes live by itself once its run is green: the agent checks the file list, merges and
   says so in its report. A rules-diet step waits for his "merge live" all the same, even one that changes only notes
@@ -57,8 +59,8 @@ lands on the short form, which names the section here. The rulings behind each l
   above. Not a notes-only pull request (D1407, D1737, D1980) nor the D1795/D1796 chats' own rule; never stacked on another's branch.
 - Change → its own tests green locally (the whole gate set too once the repo is private again — §The checks) → commit
   and push to the session branch (one open pull request accumulates the lot) → once the work is ready for his look
-  (built and checked) and its Vercel preview is Ready, send him the link — not after every push of unfinished work
-  (D905, D906).
+  (built and checked) and its GitHub preview link serves the pushed commit's build (below), send him that link — not
+  after every push of unfinished work (D905, D906, D3356).
 - The link and the pictures come whenever you need him to review something, and when the work is done (D906).
 - Do not go quiet waiting on the checks — take the next change. While a preview or a check run cooks he will hand you
   more work: take it; never idle waiting on a rollout.
@@ -71,22 +73,28 @@ lands on the short form, which names the section here. The rulings behind each l
   never discover it at "merge live".
 - A green pull request sitting open is the intended resting state, not a thing to finish. The link never gates the
   merge — only his "merge live" does.
-- Where the link is: the `vercel[bot]` comment on the pull request (its Preview URL is stable per branch), or the
-  Preview deployment of the branch's head commit on GitHub (`gh api repos/<owner>/<repo>/deployments`, then its
-  statuses — the URL rides the status). Hand it to him every time.
-- Vercel is his surface, never your drive target: it sits behind his Vercel sign-in, so he can open it and your
-  browser cannot (it answers with a 302 to `vercel.com/sso-api`). Your fast surface is the local
-  `npm run build && npx vite preview` — the same bundle, byte for byte (`raptor-port/CLAUDE.md` §Build & verify).
-- The preview is not a gate: `vercel.json` at the repo root builds `raptor-port` for every push that changes the app — a notes-only push normally skips the build; a first deployment or an uncertain comparison still builds (D2032) — untested, so a red
-  preview is still just a preview — correctness rides the gates.
+- Where the link is (D3356): `https://seejiaokai.github.io/Raptor/pr/<number>/`, built by the pull request's run of the
+  "GitHub link and previews" workflow (`.github/workflows/pages.yml`), whose summary names the link, the commit and its
+  page's bundle file. Before sending it, check the run's summary names the pushed head commit — a pull request that
+  clashes with `main` gets no new run, so bring `main` in and push first — then that the link serves that bundle —
+  `curl -s <link> | grep -o 'assets/index-[^"]*\.js'` equal to the summary's — since GitHub Pages can serve the old page
+  for up to about ten minutes after a publish. Each preview keeps its own saved data on his phone (`raptor-port/src/storage/dataspace.ts`),
+  so he starts it on the demo data with its own sign-in. A chat never pushes `gh-pages` by hand. Hand it to him every
+  time; a Vercel link only when he asks for one (D3356).
+- Vercel is never your drive target: it sits behind his Vercel sign-in, so he can open it and your browser cannot (it
+  answers with a 302 to `vercel.com/sso-api`). Your fast surface is the local `npm run build && npx vite preview` — the
+  same bundle, byte for byte (`raptor-port/CLAUDE.md` §Build & verify); the GitHub links are public, so you can open them
+  too.
+- The preview link is not a gate: it is built from GitHub's trial merge of the pull request into `main` as soon as the
+  code builds, before the tests finish — a red preview is still just a preview; correctness rides the gates.
 
 ## Ship once per session, at the end (10 Aug 26) — moved whole to `raptor-port/docs/archive/rule-files-2026-11-02.md` (D1556); its live points are in "The loop" and "The checks" (D1086, D1087)
 
-## "Done" means LIVE — and live means ON VERCEL
+## "Done" means LIVE — on the GitHub link, Vercel brought up to date
 
 - On his "merge live": the job's closing records were pushed before his look was asked for, written to be true once it
   is live; merge at once if the run on the last pushed commit is green and the branch is level with `main`, under the
-  merge lock, then confirm the live app as below (a later Production deployment whose commit holds the merge counts) —
+  merge lock, then confirm the live app as below (a later build whose commit holds the merge counts) —
   nothing is pushed between his word and the merge, except bringing `main` in when the branch is behind it (step 2
   above) (D1742, D78, D1746).
 - If his look brings a change, the fix and its records are pushed together and his look is asked again — so too when
@@ -97,18 +105,26 @@ lands on the short form, which names the section here. The rulings behind each l
   never twice for the same work; an unattended run keeps its one at the end (D1097, D596).
 - A green check is not done, and a merged pull request is not done. Once he has said "merge live" — never before —
   carry it the whole way without checking in: merge when the pull request's checks are green → `main`'s own run goes
-  green (on GitHub's machines while the repo is public, on his PC once it is private) → Vercel reports the live app
-  READY (the Production deployment for that `main` commit — `gh api repos/<owner>/<repo>/deployments?environment=Production`,
-  then its statuses) → one notification, with the link (D143). A merge whose every changed file Vercel
+  green (on GitHub's machines while the repo is public, on his PC once it is private) → the "GitHub link and previews"
+  run's main-link job publishes that commit (its summary names it; `curl -s https://seejiaokai.github.io/Raptor/ | grep
+  -o 'assets/index-[^"]*\.js'` serves the same bundle, allowing GitHub Pages about ten minutes; the merged pull
+  request's own preview is taken down by its closing run) → Vercel reports the live app READY (the Production deployment
+  for that `main` commit — `gh api repos/<owner>/<repo>/deployments?environment=Production`, then its statuses), or its
+  daily limit refuses it (its own message says so): then done once the GitHub link shows the merge (the agent's
+  reading), the report saying Vercel is behind; the chat brings it up to date once its limit allows, by the way
+  [VERCEL-CATCH-UP] sets — open until built, nothing pushed to `main` for it meanwhile — no Promote asked of him (D2906,
+  D3356) → one notification, with the GitHub link (D143, D3356). The main link publishes main's newest commit once the
+  checked one, or one only notes came after, passed its checks; a rebuild by hand (Actions → "GitHub link and previews"
+  → Run workflow) publishes the newest main commit whose checks passed, never an unchecked one. A merge whose every changed file Vercel
   counts as a note — the "only notes" list, and anything under `raptor-port/docs/`, a working guide there included
   (`raptor-port/scripts/vercel-ignore.mjs`) — normally starts no build on Vercel (D2032): a confirmed skip shows as
   Canceled and leaves the existing app serving — check it as `gates-and-deploy.md` "A notes-only push skips its build"
   says, and report it merged without waiting for a new READY deployment; if it builds instead, wait for READY
   (corrected 24 Nov 26, D201).
 - His "merge live" (or "merge now") means his own look is done — never ask him about it again (D1640).
-- His look on his phone replaces the live-page look the agent used to do on GitHub Pages (gone since D59 and D343, the
-  repo public again since D106, D1530): the live app sits behind his sign-in, and the agent is never given a login to
-  it (D143).
+- His look on his phone is on the GitHub links — a job's preview, then the main link once merged; Vercel sits behind
+  his sign-in, the agent is never given a login to it (D143), and its link is sent only when he asks (D3353, D3356;
+  the earlier "no GitHub Pages" wording of D59 and D343 narrowed by D3356).
 - During an unattended run a question is not a reason to stop or to notify: park it in the run's one list and carry on
   with everything else; preview links and questions go in the closing report; one notification, when the run ends or
   when nothing authorised can continue (D596).

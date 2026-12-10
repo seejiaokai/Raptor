@@ -1,6 +1,7 @@
 # THE CHECKS: build the React port and run every gate — on each pull request into main, so a red pull request is
-# caught BEFORE the merge (owner ask, 5 Aug 26), and on each push to main. This workflow PUBLISHES NOTHING: the live
-# app is Vercel's, which builds every push by itself (vercel.json at the repo root; "done" means live on Vercel — D143).
+# caught BEFORE the merge (owner ask, 5 Aug 26), and on each push to main. This workflow PUBLISHES NOTHING: the GitHub
+# link and each pull request's preview are published by pages.yml once this workflow's run passes (D3353, D3356), and
+# Vercel builds `main` only by itself (vercel.json at the repo root, D3355).
 # It once also published to GitHub Pages; that site is gone since the repo first went private (D59, 23 Sep 26) and is
 # not coming back (D343) — the `deploy` job at the end is that publish, switched off, kept with its story. The
 # workflow's `name:` and its concurrency group (`pages`, `pages-pr-<n>`) keep their Pages-era words on purpose:
@@ -681,6 +682,11 @@ jobs:
 
   # Publishes only when every gate above is green: a failed or cancelled
   # `needs` job skips this one, so nothing deploys red.
+  #
+  # REPLACED 5 Dec 26 (his D3353, D3356, [PAGES-FOLLOWS-MAIN]): the GitHub link and every
+  # pull request's preview are published by .github/workflows/pages.yml (to the gh-pages
+  # branch, after this workflow's run on main passes). This job stays switched off; its
+  # story below is history.
   #
   # OFF — no public GitHub web address (D343, 28 Sep 26: his "Disregard the public
   # website for GitHub"). It was switched back on for under an hour the same day
