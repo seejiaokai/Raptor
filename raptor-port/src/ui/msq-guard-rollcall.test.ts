@@ -790,8 +790,10 @@ function censusProblems(files: Record<string, string>): string[] {
            a posting line whose man is gone — asked the same way before the squadron is entered (its own line,
            `lineOpensNothing(n)`) */
         const ask = body.search(/ownPageRefused\(page, 'line', o, again\)/), close = body.search(/setBellList\(/)
-        const opensNothing = (l: string) => /!LINE_KINDS\[kindOf\(n\)\]/.test(l) || /kindOf\(n\) === 'sqplan' && !planRow\(n\)/.test(l) || /lineOpensNothing\(n\)/.test(l)
-        const readsBefore = ask < 0 ? [] : body.slice(0, ask).split('\n').filter(l => /markNoticeRead\(/.test(l) && !opensNothing(l))
+        /* (and the line that only defines `read` — the mark plus Display's slide dropped, his D3363 — which marks nothing
+           where it stands) */
+        const opensNothing = (l: string) => /^\s*const read = /.test(l) || /!LINE_KINDS\[kindOf\(n\)\]/.test(l) || /kindOf\(n\) === 'sqplan' && !planRow\(n\)/.test(l) || /lineOpensNothing\(n\)/.test(l)
+        const readsBefore = ask < 0 ? [] : body.slice(0, ask).split('\n').filter(l => /markNoticeRead\(|\bread\(\)/.test(l) && !opensNothing(l))
         if (ask < 0 || close < 0 || ask > close || readsBefore.length) out.push(`${c.file}: ${c.fn} does not ask the page door before it marks a line read`)
       } else if (!/^if \(ownPageRefused\('[a-z]+'\)\) return\b/.test(firstStatement(body))) {
         out.push(`${c.file}: ${c.fn}'s first statement is not its ownPageRefused line ("${firstStatement(body)}")`)
@@ -1476,7 +1478,7 @@ describe('R12 — G1-5: every opener of a form in another\'s place on Users and 
     const post = body.indexOf('if (ringAsks(String(po.who), where, o, again)) return'), postOpen = body.indexOf('openAdminUsers({ person: po.who }')
     const postNoRow = body.indexOf('if (!p || p.deleted || p.special) { markNoticeRead(n.id); notify(); return }')
     const plan = body.indexOf('if (ringAsks(who, where, o, again)) return'), planOpen = body.indexOf('openAdminUsers({ person: who }')
-    const planNoRow = body.indexOf('if (!page) { markNoticeRead(n.id); notify(); return }')
+    const planNoRow = body.indexOf('if (!page) { read(); notify(); return }')
     expect([post, plan, postNoRow, planNoRow].every(i => i > -1), 'each found').toBe(true)
     expect([postNoRow < post, post < postOpen, planNoRow < plan, plan < planOpen], 'the order').toEqual([true, true, true, true])
     const ring = fnBody(src, 'ringAsks')!
@@ -1748,7 +1750,7 @@ describe('G1-fix7 item 3 — every page-door caller hands its `still`, or says w
     const files = allSrc()
     expect(standsProblems({ ...files, 'ui/x.tsx': "import { openAdminUsers } from './adminopen'\nopenAdminUsers({ person: pid }, then, { door: 'line' })" }).some(p => /not in the roll-call/.test(p))).toBe(true)
     const top = files['ui/topstate.ts']!
-    const noOpts = top.split("openAdminUsers({ person: who }, () => { markNoticeRead(n.id); setBellList(false) }, { door: 'line', ...o })").join("openAdminUsers({ person: who }, () => { markNoticeRead(n.id); setBellList(false) }, { door: 'line', line: n.id })")
+    const noOpts = top.split("openAdminUsers({ person: who }, () => { read(); setBellList(false) }, { door: 'line', ...o })").join("openAdminUsers({ person: who }, () => { read(); setBellList(false) }, { door: 'line', line: n.id })")
     expect(noOpts, 'the plant took').not.toBe(top)
     expect(standsProblems({ ...files, 'ui/topstate.ts': noOpts }).some(p => /openAdminUsers\(\{ person: who \}" hands no `still`/.test(p))).toBe(true)
     const noStill = top.split(', still: stands, gone: () => again() }').join(' }')
