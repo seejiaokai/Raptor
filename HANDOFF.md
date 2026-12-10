@@ -20,11 +20,11 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
-<!-- now:claude/docs-guard-timeout-338 -->
-### CHAT 338 — his corrections D3483–D3485 LIVE 10 Dec 26 (pull request 942, his "merge live"); the Docs guard's time limit 10 → 15 minutes on his "A" (D3487) waits for his "merge live" — written 10 Dec 26 — verify before use
-- **Live:** three lines on the general rulings page, §Showing him, asking him (D3483–D3485), the page's limit 41,950 (D3486, spent); the seven private memory notes they came from retired. **This branch:** GitHub's document check may run 15 minutes, not 10 (`.github/workflows/docs-guard.yml`; `raptor-port/docs/gates-and-deploy.md`, "The Docs guard's time limit") — 4 of about 200 runs in a week were cut off while passing, the slow part the download of the whole history; [GITHUB-SHRINK] is the real fix. D3486's rule sentence, written without the fresh Fable read D3473 asks, read now with D3487's.
-- **Next:** his "merge live" — a change under `.github/`, never notes-only.
-- **Rulings:** D3483–D3485 → how-we-work; D3486, D3487 (one-offs, spent, archived) · **Walk:** none — no app file · **Reads owed:** none · **Next chat number:** 340 (the file-map chat took 339) · **Model:** any, for the merge steps · **Skill notes:** none this chat
+<!-- now:claude/ci-speed-346-ca6c22 -->
+### CHAT 346 — [CI-SPEED]: GitHub's run measured, three ways to cut it put to him (11 Dec 26) — written 11 Dec 26 — verify before use
+- **Done:** ten pull-request runs measured job by job; findings in the item and `raptor-port/docs/superpowers/briefs/2026-12-11-ci-speed-measure.md`. Near `main` about 10 min, the batch 13–18; the cause is uneven parts (a 7-week-old unit timing list, browser parts by count, the Leave War phone set on one machine) and, on the batch, one 11-minute test file. Options A (recommended) / B / C put to him. Nothing under `.github/` changed.
+- **Next:** his pick. On A: refresh `src/testing/unit-times.ts` (`node scripts/unit-times.mjs` on green runs of `main` and the batch), split the browser parts by measured time (a file list per part, with a check that every spec runs in exactly one), split lw-phone in two; Astra reads; merges only on his "merge live". B needs chat 344 (its files).
+- **Rulings:** none yet (D3900–D3919 reserved for this chat) · **Walk:** none — no app file · **Reads owed:** none · **Model:** Opus 5.5 (ran at medium thinking; high asked, the guard refuses a self-change) · **Skill notes:** none this chat
 <!-- /now -->
 
 <!-- now:claude/file-map-rows-owed-336 -->
