@@ -2974,3 +2974,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** Chat 334 wrote its handoff block ("Nothing moved: it waits for his yes") and gave him an opening line telling the next chat to move the approved memory notes. He then said "Yes, move all 29" in chat 334, which moved them at once — but neither the block nor the opening line was updated. Chat 335 had to search chat 334's transcript to find the notes were already moved; a less careful chat could have moved them twice or reported work as its own.
 **Suggested improvement:** In the skill's closing steps: when anything the block or the opening line names is done after the handoff is written, rewrite the block (or, if the allowance forbids a push, say so in the closing message and name what the next chat should skip).
 **Principle:** A handoff is a snapshot; any step done after it is written makes it wrong until it is rewritten, so the last act before stopping is checking the handoff against what was actually done.
+
+### Observation 1285: The archive mover refuses a finished item whose title line was changed
+
+**Status:** OPEN
+**Date:** 10 Dec 26
+**Session context:** chat 339 — [FILE-MAP-ROWS-OWED] finished; the item to the archive by `backlog-archive.mjs`
+**Skill:** New skill candidate: closing a backlog item (the project's archive steps)
+**Type:** internal
+**Phase/Area:** archiving a finished backlog item
+
+**Issue:** The item's heading was changed from "— OPEN" to "— DONE …" before the move, as a natural way to mark it finished. The mover's inventory check compares every line with the base, found the heading did not arrive unchanged, refused, and put both files back. Archived items all keep "— OPEN" in their titles; the done state has to go in a new line under the heading. Nothing says so where the mover's steps are written, so the first try costs a run of the whole document check.
+**Suggested improvement:** In `doc-structure.md` §When it leaves (or the mover's usage note): "never edit an item's existing lines before the move — add a **Done:** line under its heading instead; the title keeps its status word."
+**Principle:** A move checked byte for byte forbids edits to the moved text, so the place to record "done" must be a new line, and the instructions for the move should say so up front.
