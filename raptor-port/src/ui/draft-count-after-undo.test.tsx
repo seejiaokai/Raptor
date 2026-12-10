@@ -16,6 +16,9 @@ import { globalUndo, globalRedo } from '../undo/timeline'
 import { applyDrop, setDrag } from './drag'
 import { boardMbtn, cxCommit } from './board'
 import { chgDayCounts, linesFor, weekNew } from './changesmodel'
+import { writeSign } from './oilsign'
+import { SCHED, dayApproved, signShown } from '../engine/publish'
+import { commitSetDayApproved } from '../state/sched-commit'
 
 const WEEK0 = JSON.stringify(DAYS)
 beforeEach(() => { DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0)) })
@@ -122,5 +125,66 @@ describe('[DRAFT-COUNT-AFTER-UNDO] a day not yet published counts the net change
     elogLoad()
     expect(ELOG.rows.length, 'every line read back').toBe(n)
     expect(count().all).toBe(0)
+  })
+
+  /* F4 of chat 345's walk (W3-1.6): a sign-off and its own Undo still read "1 change" — a sign-off is kept in the day's
+     book record, which the Undo's line writer placed on no day, so the Undo wrote no line and nothing marked the
+     sign-off's line taken back. Driven through the box's own write (ui/oilsign.ts writeSign) and the top bar's Undo. */
+  it('F4: a sign-off, then its Undo → no count; Redo → "1 change"; the window lists all three lines', () => {
+    asSaber()
+    writeSign(FRI, 'cur', PID.hunter)
+    expect(SCHED.sign?.[FRI]?.cur, 'CUR CK is signed').toBe(PID.hunter)
+    expect(count().all, 'the sign-off: 1 change').toBe(1)
+    expect(globalUndo().ok, 'the top bar\'s Undo').toBe(true)
+    expect(SCHED.sign?.[FRI]?.cur || '', 'the box is empty again').toBe('')
+    expect(count().all, 'after the Undo: no count').toBe(0)
+    expect(globalRedo().ok, 'the top bar\'s Redo').toBe(true)
+    expect(count().all, 'after the Redo: 1 change').toBe(1)
+    expect(linesFor([fri()]).length, 'the window: the sign-off, its Undo, its Redo').toBe(3)
+  })
+
+  /* F4's publish case (chat 345's walk, W2-1): a man put on, the four boxes signed, the day published, then the publish
+     undone. The Undo clears the four boxes on purpose — a pulled-back day must be signed again before it goes out
+     (state/sched-commit.ts schedPostRestore, GU5-005) — so the day's net change is the man alone, yet it read "5 changes":
+     the four sign-off lines were not the Undo's own steps and still counted. A box's sign-offs count as the box stands now:
+     a day's boxes start empty (a fresh day, and every publish spends them), so a box signed now is one change, an empty box
+     none, however often it was signed, cleared or re-signed. */
+  const signAll = (who: string) => { for (const r of ['cur', 'sked', 'plan', 'appr']) writeSign(FRI, r, who) }
+  it('F4 (W2-1): a man put on, four sign-offs, published, the publish undone → "1 change" (the man)', () => {
+    asSaber()
+    const [x] = freeRows()
+    fromCrewList(PID.hunter, x!)
+    signAll(PID.saber)
+    expect(count().all, 'the man and four sign-offs').toBe(5)
+    expect((commitSetDayApproved(FRI, true) as { ok?: boolean }).ok, 'Publish day').toBe(true)
+    expect(dayApproved(FRI), 'the day is published').toBe(true)
+    expect(globalUndo().ok, 'the publish undone').toBe(true)
+    expect(dayApproved(FRI), 'the day is not published').toBe(false)
+    expect(Object.values(SCHED.sign?.[FRI] || {}).filter(Boolean), 'the Undo cleared the four boxes').toEqual([])
+    expect(count().all, 'the man alone').toBe(1)
+  })
+
+  it('F4: a box signed, then cleared by hand → none; signed by one man and re-signed by another → "1 change"', () => {
+    asSaber()
+    writeSign(FRI, 'cur', PID.hunter)
+    writeSign(FRI, 'cur', '')
+    expect(count().all, 'signed and cleared: nothing changed').toBe(0)
+    writeSign(FRI, 'cur', PID.hunter)
+    writeSign(FRI, 'cur', PID.saber)
+    expect(count().all, 'the box now signed: one change').toBe(1)
+    expect(linesFor([fri()]).length, 'the window still lists all four lines (D338)').toBe(4)
+  })
+
+  it('F4: a box signed, then the day changed under it (the box reads empty, to be signed again) → the change alone; put back → the sign-off alone', () => {
+    asSaber()
+    const [x] = freeRows()
+    writeSign(FRI, 'cur', PID.saber)
+    expect(count().all, 'the sign-off').toBe(1)
+    fromCrewList(PID.hunter, x!)
+    expect(signShown(FRI).cur, 'the box reads empty: the day moved out from under it').toBe('')
+    expect(count().all, 'the man alone — the box shows no sign-off').toBe(1)
+    expect(globalUndo().ok, 'the drop undone').toBe(true)
+    expect(signShown(FRI).cur, 'the content put back: the name returns').toBe(PID.saber)
+    expect(count().all, 'the sign-off alone').toBe(1)
   })
 })

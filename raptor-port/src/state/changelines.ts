@@ -33,7 +33,7 @@
    The subscriber is registered once, at boot (initStore). */
 import { onCommit, activeEnvelope } from '../command'
 import type { CommitEnvelope, Change } from '../command/types'
-import { logAction, keyLabel, elogStepId, type LineAt } from '../engine/editlog'
+import { ELOG, logAction, keyLabel, elogStepId, type LineAt } from '../engine/editlog'
 import { stepSeqs } from '../undo/timeline'
 import { parseHideDetail } from '../engine/hidedetail'
 import { decodeRoleId, roleAnswerName, roleSideWord } from '../engine/mission-role'
@@ -671,12 +671,20 @@ export function logReversed(entry: { label?: string; forward?: Change[]; madeAt?
        new, for a note moved) — the fresh read of the night, 2 */
     else if (c.collection === 'plan' && localOf(id).startsWith('pp:')) for (const e of [c.before, c.after]) { const d = e && (e as any).date; if (typeof d === 'string') days.add(d) }
   }
-  const sorted = [...days].filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort()
-  const what = `${dir === 'undo' ? 'Undo' : 'Redo'}${entry.label ? ' — ' + entry.label : ''}`
   /* WHICH STEPS IT REVERSED ([DRAFT-COUNT-AFTER-UNDO] — his D3461, D3462): the step and every change the app folded into
      it, on each of its lines — so a day's count takes back the step's own lines and this one with them (ui/changesmodel.ts
      netLines), on every day the step touched, across a reload */
   const rev = { rv: dir, steps: typeof (entry as any).seq === 'number' ? stepSeqs(entry as any).map(elogStepId) : [] }
+  /* …and on every day a line of the step itself was written on, whatever record it changed: a sign-off lives in the day's
+     book record (`sched.book`), which the list above places on no day, so its Undo wrote no line and the day kept counting
+     the sign-off it had taken back (F4 of chat 345's walk, W3-1.6). A step's own lines name its days whatever the record —
+     "an Undo line only where its change wrote a line of its own" (below), read from the lines themselves */
+  if (rev.steps.length) {
+    const mine = new Set(rev.steps)
+    for (const r of ELOG.rows) if (!r.rv && r.step && mine.has(r.step) && r.date) addSpan({ date: r.date, end: r.end || r.date })
+  }
+  const sorted = [...days].filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort()
+  const what = `${dir === 'undo' ? 'Undo' : 'Redo'}${entry.label ? ' — ' + entry.label : ''}`
   /* WHOSE HISTORY (the fix read, 18 Nov 26 — Astra 4, Opus 3b): a change to men of the roster (their Quals, their name)
      is filed with each man's own squadron (engine/editlog.ts push), so its Undo and Redo go there too — filed under the
      squadron in view, the master's Undo of Osprey's CAT made from 142 showed in 142's history and not in 149's. Men of

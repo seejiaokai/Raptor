@@ -25,7 +25,7 @@ import { ridKey, posKey } from '../engine/rowids'
 import { PEOPLE } from '../engine/people'
 import { INPUTS, idsOf, inpById, inpLabel, leadOf } from '../engine/inputs'
 import { namesOf } from './inputscal-model'
-import { dayApproved, approvedDays } from '../engine/publish'
+import { dayApproved, approvedDays, signShown, SIGN_ROLES } from '../engine/publish'
 import { inVersionLook } from './html'
 
 export type CLine = {
@@ -427,6 +427,20 @@ function undoneSteps(): Set<string> {
   }
   return out
 }
+/* a sign-off box's own line on a day of the loaded week, after the day's netting point (ui/oilsign.ts writeSign — "Signed ·
+   CUR CK · Ace", "Sign-off cleared · CUR CK"; ui/interactions.ts — "Sign-offs cleared", every box): its day, its box ('' for
+   every box) and whether it signs. Any other line, or a box the app does not know, is null — it counts as it always did */
+function signLine(r: ELogRow, wkDates: string[], cut: Map<string, number>): { di: number; role: string; signed: boolean } | null {
+  if (r.key || r.sect !== 'day' || !r.date || r.end || r.seq <= (cut.get(r.date) ?? 0)) return null
+  const di = wkDates.indexOf(r.date)
+  if (di < 0) return null
+  if (r.lbl === 'Sign-offs cleared') return { di, role: '', signed: false }
+  const signed = r.lbl.startsWith('Signed · '), cleared = r.lbl.startsWith('Sign-off cleared · ')
+  if (!signed && !cleared) return null
+  const rest = r.lbl.slice(signed ? 'Signed · '.length : 'Sign-off cleared · '.length)
+  const role = (SIGN_ROLES as any[]).find(x => (signed ? rest.startsWith(x[1] + ' · ') : rest === x[1]))
+  return role ? { di, role: role[0], signed } : null
+}
 /* a publish's own line (state/changelines.ts boundaryLines): the day's issued version starts here */
 const isPublishLine = (r: ELogRow) => !r.key && r.sect === 'day' && r.lbl.startsWith('Published — ')
 function netRows(dates: string[], undone: Set<string>, keep: (r: ELogRow) => boolean): ELogRow[] {
@@ -450,6 +464,30 @@ function netRows(dates: string[], undone: Set<string>, keep: (r: ELogRow) => boo
     rs.forEach(r => swap.set(r, null))
     swap.set(last, { ...last, from: first.from })
   }
+  /* A SIGN-OFF BOX COUNTS AS IT STANDS NOW (F4 of chat 345's walk — W2-1, W3-1.6; his D3461: a thing put back counts
+     nothing). A sign-off's line names no place, so the netting above never reaches it; and the app empties the boxes itself
+     — a publish spends them, and a publish's Undo clears them so the day is signed again before it goes out
+     (state/sched-commit.ts schedPostRestore, GU5-005) — writing no line. A day's boxes start empty after its newest
+     publish (or on a day never published), so each box's lines after that netting point are ONE change while the box is
+     signed now (its last "Signed" line standing for it) and none while it is empty: signed and cleared, or cleared by the
+     Undo of a publish, is nothing; signed by one man and re-signed by another, one. "Signed now" is what the box SHOWS
+     (engine/publish.ts signShown): a sign-off the day's content has since moved out from under reads empty and must be
+     signed again, so it counts nothing until the content is put back. Only the loaded week's boxes are read (the
+     sign-off record is that week's, the unit in view's — engine/editlog.ts keeps only its lines); a line before the
+     netting point counts as it always did. */
+  const wkDates = weekDates(CURWEEK)
+  const lastSigned = new Map<string, ELogRow>()
+  const shown = new Map<number, Record<string, string>>()
+  for (const r of rows) {
+    const s = signLine(r, wkDates, cut)
+    if (!s) continue
+    swap.set(r, null)
+    if (!s.signed) continue
+    let box = shown.get(s.di)
+    if (!box) { const b: Record<string, string> = signShown(s.di); shown.set(s.di, b); box = b }
+    if (box[s.role]) lastSigned.set(`${s.di}|${s.role}`, r)
+  }
+  for (const r of lastSigned.values()) swap.set(r, r)
   if (!swap.size) return rows
   const out: ELogRow[] = []
   for (const r of rows) { const s = swap.has(r) ? swap.get(r) : r; if (s) out.push(s) }
