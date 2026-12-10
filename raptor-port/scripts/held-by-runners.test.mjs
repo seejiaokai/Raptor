@@ -328,10 +328,43 @@ test('Fable 21: a unit result with no title of its own is never matched by its d
   assert.equal(fails(register(['src/a.test.ts', 'D1 it holds']), run({ unit1: [f] })).length, 1)
 })
 
-test('the real deploy.yml names ten unit legs and seven browser legs', async () => {
+test('the real deploy.yml names ten unit legs and eight browser legs — the scheduler\'s four split by time, the phone set in two', async () => {
   const { readFileSync } = await import('node:fs')
   const yml = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8')
   assert.equal(legsOf(yml, 'unit').length, 10)
-  assert.equal(legsOf(yml, 'geometry').length, 7)
-  assert.ok(legsOf(yml, 'geometry').includes('geometry-lw-phone-all'))
+  assert.deepEqual(legsOf(yml, 'geometry'), [
+    'geometry-raptor-part1of4', 'geometry-raptor-part2of4', 'geometry-raptor-part3of4', 'geometry-raptor-part4of4',
+    'geometry-lw-phone-1of2', 'geometry-lw-phone-2of2', 'geometry-lw-desktop-1of2', 'geometry-lw-desktop-2of2',
+  ])
+})
+
+/* ---------- the browser parts split by time ([CI-SPEED], his D3900, 11 Dec 26) — each written failing first ---------- */
+
+const PARTED = WORKFLOW.replace('          - project: raptor\n            shard: 1/1\n', '          - project: raptor\n            part: 1/1\n')
+const partedRun = (metadata) => {
+  const r = run()
+  r['geometry-raptor-part1of1.json'] = r['geometry-raptor-1of1.json']
+  delete r['geometry-raptor-1of1.json']
+  r['geometry-raptor-part1of1.json'].config = { ...r['geometry-raptor-part1of1.json'].config, shard: null, metadata }
+  return r
+}
+const partedFails = (reports) => verdict({ register: register(['src/other.test.ts', 'filler']), workflow: PARTED, reports }).fails
+
+test('a browser leg split by time is read from its `part: k/n` and named geometry-<project>-part<k>of<n>', () => {
+  assert.deepEqual(legsOf(PARTED, 'geometry'), ['geometry-raptor-part1of1', 'geometry-lw-phone-all'])
+  assert.deepEqual(partedFails(partedRun({ e2ePart: '1/1' })), [])
+})
+
+test('a part\'s report must say it is that part, and be no shard', () => {
+  assert.ok(partedFails(partedRun({})).some((f) => /geometry-raptor-part1of1: its report does not say it is part 1 of 1/.test(f)))
+  assert.ok(partedFails(partedRun({ e2ePart: '2/3' })).some((f) => /does not say it is part 1 of 1/.test(f)))
+  const sharded = partedRun({ e2ePart: '1/1' }); sharded['geometry-raptor-part1of1.json'].config.shard = { current: 1, total: 1 }
+  assert.ok(partedFails(sharded).some((f) => /does not say it is part 1 of 1/.test(f)))
+})
+
+test('a part beside a shard, or a part on a unit leg, cannot be read — red, never left out', () => {
+  const both = PARTED.replace('            part: 1/1\n', '            part: 1/1\n            shard: 1/1\n')
+  assert.throws(() => legsOf(both, 'geometry'), /not a project, a shard or a part/)
+  const unitPart = WORKFLOW.replace('            shard: 1/2\n', '            part: 1/2\n')
+  assert.throws(() => legsOf(unitPart, 'unit'), /not a project, a shard or a part/)
 })

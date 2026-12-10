@@ -327,6 +327,11 @@ jobs:
       - name: Reference suite
         working-directory: raptor-port
         run: node reference/tfin.js
+      # the browser parts split by time ([CI-SPEED], D3900): their planner's own tests — every file in exactly one part,
+      # the filter naming one file, this workflow running each part as planned (seconds)
+      - name: Browser parts planner
+        working-directory: raptor-port
+        run: node --test scripts/ci/e2e-parts.test.mjs
       # a PR run exists to gate, not to publish — no artifact, no deploy
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
@@ -475,7 +480,7 @@ jobs:
   #     the tests run the same Playwright, Vite and Node as before; only where the browser and its libraries come from
   #     changed. The old "Cache Playwright browser" step went with it (the browser is in the image).
   geometry:
-    name: geometry (${{ matrix.project }}${{ matrix.shard && format(' {0}', matrix.shard) || '' }})
+    name: geometry (${{ matrix.project }}${{ (matrix.shard || matrix.part) && format(' {0}', matrix.shard || matrix.part) || '' }})
     needs: changes
     if: >-
       needs.changes.outputs.code == 'true' && (
@@ -502,16 +507,24 @@ jobs:
       matrix:
         include:
           # two shards since 13 Oct 26 (D822): the raptor project alone ran 9 to 10 minutes; four since 20 Oct 26
-          # (D1089), and the Leave War desktop set in two: each ran 4 to 6 1/2 minutes of tests
+          # (D1089), and the Leave War desktop set in two: each ran 4 to 6 1/2 minutes of tests.
+          # SPLIT BY TIME since 11 Dec 26 ([CI-SPEED], his D3900): `--shard` gave the four raptor parts equal COUNTS of
+          # tests but 682 to 1401 s of test time (run 48618863064), so the run waited on the heaviest; a `part` is a
+          # list of whole files of about equal measured time (scripts/ci/e2e-parts.mjs, its times scripts/ci/e2e-times.json,
+          # refreshed by scripts/e2e-times.mjs). The Leave War phone set, one leg of 7 to 9 minutes, is in two shards like
+          # the desktop set (its one large file stops a split by file; a count of its many tests splits it evenly).
           - project: raptor
-            shard: 1/4
+            part: 1/4
           - project: raptor
-            shard: 2/4
+            part: 2/4
           - project: raptor
-            shard: 3/4
+            part: 3/4
           - project: raptor
-            shard: 4/4
+            part: 4/4
           - project: lw-phone
+            shard: 1/2
+          - project: lw-phone
+            shard: 2/2
           - project: lw-desktop
             shard: 1/2
           - project: lw-desktop
@@ -557,11 +570,23 @@ jobs:
         shell: bash
         run: |
           SHARD='${{ matrix.shard }}'
-          LEG="geometry-${{ matrix.project }}-${SHARD:-all}"
+          PART='${{ matrix.part }}'
+          if [ -n "$PART" ]; then LEG="geometry-${{ matrix.project }}-part$PART"; else LEG="geometry-${{ matrix.project }}-${SHARD:-all}"; fi
           LEG="${LEG/\//of}"
           echo "leg=$LEG" >> "$GITHUB_OUTPUT"
-          export PLAYWRIGHT_JSON_OUTPUT_FILE="results/$LEG.json" PLAYWRIGHT_JSON_OUTPUT_NAME="results/$LEG.json"
-          npx playwright test --project=${{ matrix.project }} ${{ matrix.shard && format('--shard={0}', matrix.shard) || '' }} --reporter=list,json
+          if [ -n "$PART" ]; then
+            # a part split by time ([CI-SPEED], D3900): its files planned, run, and its report checked to hold exactly
+            # them — a filter that caught too much or too little turns the leg red, never passes a file over
+            node scripts/ci/e2e-parts.mjs args ${{ matrix.project }} "$PART" > part-files.txt
+            mapfile -t FILES < part-files.txt
+            [ "${#FILES[@]}" -gt 0 ]
+            export PLAYWRIGHT_JSON_OUTPUT_FILE="results/$LEG.json" PLAYWRIGHT_JSON_OUTPUT_NAME="results/$LEG.json"
+            E2E_PART="$PART" npx playwright test --project=${{ matrix.project }} --reporter=list,json "${FILES[@]}"
+            node scripts/ci/e2e-parts.mjs verify "results/$LEG.json" ${{ matrix.project }} "$PART"
+          else
+            export PLAYWRIGHT_JSON_OUTPUT_FILE="results/$LEG.json" PLAYWRIGHT_JSON_OUTPUT_NAME="results/$LEG.json"
+            npx playwright test --project=${{ matrix.project }} ${{ matrix.shard && format('--shard={0}', matrix.shard) || '' }} --reporter=list,json
+          fi
       - name: Keep the test report
         if: always() && steps.test.outputs.leg != ''
         uses: actions/upload-artifact@v4
