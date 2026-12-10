@@ -18,7 +18,7 @@ import { closeOpen, passOf, askDiscardAt, type GuardOpts } from './guard'
 /* STEP 3a — "DISCARD WHAT YOU TYPED?" (G1-2: his D3349, D3364, D3413; the KR plan §16.2): after the press is known to be a
    change, "Not saved" asked and any save waited for (steps 1–3), before the Tracker's question (3b, 4 — this question
    first, then the Tracker's: Q-I — ruled for Logout by his D3413 138 A; at the other doors told on his page and not
-   contradicted, as D3413's row records it, not his own words). A form the press would lose holding enough → the card at
+   contradicted, not his own words: READING D3413). A form the press would lose holding enough → the card at
    the control pressed (ui/discard.ts, through the seam). null — nothing to ask, the door goes on at once; else a promise
    of the opts the press goes on with: Discard → the same opts carrying the forms it was answered for (so step 5, which
    runs 1–3 again, asks 3a only for a form it does not name — R2-1); Keep editing → null, the door stops, nothing closed,

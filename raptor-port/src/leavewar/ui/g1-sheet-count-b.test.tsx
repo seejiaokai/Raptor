@@ -185,8 +185,8 @@ describe('G1-1 — the event window (event-sheet) and its presets (event-types-s
    preset pressed again changed both while the preset shown and the event saved stayed the same (two boxes: a door asked).
    Now the preset row counts by the preset it lights, and the Kind row only while it is shown under "Other…", against the
    kind the app last put in it (as it opened, or carried in from a preset at "Other…" — D3364's row, told on his page and
-   not contradicted: a box the app fills itself is not counted; applied here to the kind carried in, the builder's choice,
-   named in the fix round's report). */
+   not contradicted: a box the app fills itself is not counted; applied here to the kind carried in, which is not in his
+   words: READING D3364). */
 describe('G1-fix item 4 — the preset row and the Kind row, one control one box (his D3364 Q-B)', () => {
   it('a preset saved, the event opened again, its lit preset pressed again: nothing changed — 0', () => {
     let saved = false
