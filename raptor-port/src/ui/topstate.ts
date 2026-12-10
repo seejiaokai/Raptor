@@ -25,7 +25,7 @@ import { PEOPLE } from '../engine/people'
 import { unreadFor, markNoticeRead } from '../state/noticeseen'
 import { trackerUndoApi, onTrackerUndo, trackerUndoVersion } from '../tracker/undo-bridge.js'
 import { trackerCover } from '../state/typing-hold'
-import { saidByGuard, askDiscardAt, type GuardOpts } from '../state/guard'
+import { saidByGuard, askDiscardAt, refusalAt, type GuardOpts } from '../state/guard'
 import { undoPress } from '../state/undo-wire'
 import { CURPAGE } from '../state/view'
 
@@ -271,6 +271,10 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
      his nothing at all. Every branch below hands `o` on whole; none adds its own */
   const stands = (): boolean => tapStands(n)
   const o: GuardOpts = { line: n.id, ...(carried ? { discard: [...carried] } : {}), still: stands, gone: () => again() }
+  /* THE LINE WENT THROUGH: marked read — and, being through, a colour slid on Admin → Display and not saved is dropped (his
+     D3363; dropSlide, below). Every branch marks the line read only once its door let it through — never refused, never
+     on Keep editing or a Stay (D2627 A11: a stopped line stays unread) — so the slide goes exactly when the line does */
+  const read = (): void => { lineDropsSlide(o); markNoticeRead(n.id) }
   /* A PLAN LINE THAT WILL OPEN NOTHING ENTERS NOTHING (U2 fix round 1, fix 7 — the host's addition, agreed with chat 204):
      a man with no row on that squadron's Admin → Users today (archived, deleted, a placeholder, or on no list of it) —
      asked BEFORE the squadron is entered, so the tap never moves him to 149 for nothing: entering would close what he had
@@ -282,7 +286,7 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
      was open, so nothing was lost; since D2825 entering closes what is open, and a 142 line tapped on 149 moved him to
      142 and dropped his typing for a tap that showed him only "That input is gone". Asked before the squadron is
      entered, with the very marks each branch below makes; those branches stay as belts. */
-  if (lineOpensNothing(n)) { markNoticeRead(n.id); if (LINE_KINDS[kindOf(n)] === inputLine) HOOKS.toast('That input is gone'); notify(); return }
+  if (lineOpensNothing(n)) { read(); if (LINE_KINDS[kindOf(n)] === inputLine) HOOKS.toast('That input is gone'); notify(); return }
   const mine = me()
   const u = sansDueOf(n) && !n.u && mine ? homeOn(mine, todayIso()) : n.u
   /* (what the tap loses: the forms the entry's closing closes, and those of the page shown where the tap then opens another
@@ -293,11 +297,11 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
   /* the Tracker's question for unsaved chart edits is up first (§16 D2′), or a save still going: the tap goes on once it
      is answered; refused: the note under the line, nothing else */
   if (where === 'asked' || where === 'refused') return
-  if (!isAcctNotice(n) && !LINE_KINDS[kindOf(n)]) { markNoticeRead(n.id); notify(); return }
+  if (!isAcctNotice(n) && !LINE_KINDS[kindOf(n)]) { read(); notify(); return }
   const page = lineOpens(n, where)
   if (page && ownPageRefused(page, 'line', o, again)) return
   if (where === 'no' && (postOf(n) || isWarNotice(n) || kindOf(n) === 'oilhol')) {
-    markNoticeRead(n.id); notify(); return
+    read(); notify(); return
   }
   /* a holiday's line opens the ONE list for its dates ([OIL-ASK-NOTIFY], owner D783 (6): "a tap opening the list") — it
      is about no single input, so it is asked before any input is looked for (Fable's read of the plan, A6) */
@@ -308,7 +312,7 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
        left of it: state/notices.ts noticeSpan) */
     const span = noticeSpan(n) || { a: String(hol.a), b: String(hol.b || hol.a) }
     ownSquadronFirst({ door: 'line', ...o }, () => {
-      markNoticeRead(n.id)
+      read()
       setBellList(false)
       setOilList({ from: span.a, to: span.b, name: span.name != null ? span.name : n.name, fresh: false, unit: span.u })
       notify()
@@ -317,20 +321,20 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
   }
   /* HIS OWN ACCOUNT'S LINE (batch 1's second half §7 item 6 — his D2309: "a tap on it opens nothing"; nobody opens his
      own row on Admin → Users): only read */
-  if (isAcctNotice(n)) { markNoticeRead(n.id); notify(); return }
+  if (isAcctNotice(n)) { read(); notify(); return }
   /* A POSTING'S LINE ([POSTOUT-RUN-NOTICE] — D1547, D1691): Admin → Users at his row, ringed, the Archived fold opened
      for an archived man (UsersPanel's ringPerson). A man with no row there — deleted by the posting, or since — opens
      nothing: the line is only read, and stays in the bell as the record (D1691) */
   const po = postOf(n)
   if (po) {
     const p: any = (PEOPLE as any)[po.who]
-    if (!p || p.deleted || p.special) { markNoticeRead(n.id); notify(); return }
+    if (!p || p.deleted || p.special) { read(); notify(); return }
     /* (every bell line of the same squadron asks "Discard what you typed?" where it loses a form of two boxes — his D3446,
        card 156 part 1: from another page the page door asks, carrying any answer already given (named for his look in the G1-5 report:
        R1); from Admin → Users already shown, the ring over another man's open, changed row asks here — row 6, round
        four's picture 03) */
     if (ringAsks(String(po.who), where, o, again)) return
-    openAdminUsers({ person: po.who }, () => { markNoticeRead(n.id); setBellList(false) }, { door: 'line', ...o })
+    openAdminUsers({ person: po.who }, () => { read(); setBellList(false) }, { door: 'line', ...o })
     return
   }
   /* A SQUADRON'S PLAN LINE (U2 — the plan §21.2 Q4, as far as today's page allows, on the posting line's road above): its
@@ -339,11 +343,11 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
      so is a line of a squadron his pages may never be. Q4's folds ("From other squadrons", "View only", the other
      squadron's heading) are U3's and U5's, each added with its own step. */
   if (kindOf(n) === 'sqplan') {
-    if (!page) { markNoticeRead(n.id); notify(); return }
+    if (!page) { read(); notify(); return }
     /* (asks as a posting line does, above — row 6 here, the page door from another page) */
     const who = String(((n.what || [])[0] as any).who)
     if (ringAsks(who, where, o, again)) return
-    openAdminUsers({ person: who }, () => { markNoticeRead(n.id); setBellList(false) }, { door: 'line', ...o })
+    openAdminUsers({ person: who }, () => { read(); setBellList(false) }, { door: 'line', ...o })
     return
   }
   /* HIS SANS DAYS WITH NOTHING FILED (owner D2338 — "a tap opening the SANS calendar"): the Inputs page's SANS tab, at the
@@ -353,7 +357,7 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
     /* ("Discard what you typed?" first, as every line of his own squadron — his D3446, card 156 part 3: "would ask the same
        way"; named for his look in the G1-5 report: R2, never drawn) */
     setPage('inputs', { door: 'line', ...o }, () => {
-      markNoticeRead(n.id)
+      read()
       setBellList(false)
       if (INPVIEW === 'med') setInpView('cal')
       setInpMode('sans'); setCalMonth({ y: +due.slice(0, 4), m: +due.slice(5, 7) }); askSansDay(due)
@@ -367,17 +371,17 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
     const p: any = (n.what || [])[0]
     const day = p.k === 'lw' && p.to ? String(p.to) : String(p.a)
     openWarAt(day, p.k === 'lwopen' || (p.k === 'lwback' && (p.d === 'open' || p.d === 'close')) ? null : n.to,
-      () => { markNoticeRead(n.id); setBellList(false) }, { door: 'line', ...o })
+      () => { read(); setBellList(false) }, { door: 'line', ...o })
     notify(); return
   }
   const row = inpById(n.iid)
-  if (!row) { markNoticeRead(n.id); HOOKS.toast('That input is gone'); notify(); return }
+  if (!row) { read(); HOOKS.toast('That input is gone'); notify(); return }
   /* (a Leave War line, above, and an input's line ask "Discard what you typed?" first — his D3446, card 156 part 1,
      round four's pictures 02 and 01) — and where the input is gone by the time that card or a wait is answered, the page
      door changes nothing and runs the tap again (`gone`), so the first check above says so: read, "That input is gone"
      (his D3368; G1-fix6 item 3 — Astra's read of fix round 5, finding 2; since G1-fix7 `gone` rides in `o`, as for every
      branch above) */
-  openInputOnPage(n.iid, () => { markNoticeRead(n.id); setBellList(false) }, stands, { door: 'line', ...o })
+  openInputOnPage(n.iid, () => { read(); setBellList(false) }, stands, { door: 'line', ...o })
 }
 /* AN INPUT'S WINDOW OPENS ONCE ITS PAGE IS THERE (the night of 24 Nov 26, the re-walk's B1 —
    tracker/msq-bell-input-ask.test.tsx). The Inputs page is asked for first. Where the Tracker holds unsaved chart edits on
@@ -451,15 +455,26 @@ const runUndo = (): void => {
   if (oilUndoBoundary()) { HOOKS.toast('Left OIL Earn without undoing. The next undo would change the day itself.', 'ok'); notify(); return }
   /* (a refusal the guard rail already said under the Undo button — or left unsaid, as while its card stands — is not said
      again: step K8, state/guard.ts saidByGuard; a second note here would move the first off the button, in another face) */
-  const r = globalUndo(); if (!r.ok && r.reason && !saidByGuard(r.reason)) HOOKS.toast(r.reason, 'warn'); notify()
+  const r = globalUndo(); if (r.ok) dropSlide(); else if (r.reason && !saidByGuard(r.reason)) HOOKS.toast(r.reason, 'warn'); notify()
 }
-const runRedo = (): void => { const r = globalRedo(); if (!r.ok && r.reason && !saidByGuard(r.reason)) HOOKS.toast(r.reason, 'warn'); notify() }
+const runRedo = (): void => { const r = globalRedo(); if (r.ok) dropSlide(); else if (r.reason && !saidByGuard(r.reason)) HOOKS.toast(r.reason, 'warn'); notify() }
 /* (after Discard at an Undo or Redo the forms its step closes where they stand are closed quietly first, so none says its own
    note beside "Undid: …" — his D3442 reading 10 and D3446, card 158; G1-5 part (d). The closer is ui/guard.ts closeNamedForm,
-   handed in through this file's seam — never imported here (the Fable check's F2): ui/UsersPanel.tsx installs it as it loads) */
+   handed in through this file's seam — never imported here (the Fable check's F2): ui/UsersPanel.tsx and ui/DisplayPanel.tsx
+   install it as they load) */
 let namedCloser: ((id: string) => void) | null = null
 export function setNamedFormCloser(fn: ((id: string) => void) | null): void { namedCloser = fn }
 const closeNamed = (id: string): void => { namedCloser?.(id) }
+/* A COLOUR SLID ON ADMIN → DISPLAY AND NOT SAVED IS DROPPED BY EVERY UNDO, REDO AND BELL LINE THAT GOES THROUGH (his D3363,
+   card 125 A — "all four drop the slide as the pick does"; D3360). A door that changes the squadron or the page closes it
+   by its own closing (ui/guard.ts closeOpen, the row 'dispslide') or by Admin putting the page away; an Undo or Redo that
+   keeps the squadron in view, and a bell line of the squadron in view, close nothing of their own — so each closes it here
+   once it has gone through: an Undo or Redo whose step was taken (a refused one leaves it, as it leaves everything), a bell
+   line once its door let it through (not refused, not waiting on a question) and nothing stands refused for "Not saved"
+   (D2594 — a refusal closes nothing). The row's own quiet close (closeNamedForm, handed in above): the squadron closed,
+   nothing written, nothing said. A function, so the two presses above can name it */
+function dropSlide(): void { closeNamed('dispslide') }
+function lineDropsSlide(o: GuardOpts): void { if (!refusalAt('line', '', o)) dropSlide() }
 export function globalUndoEngine(): UndoEngine {
   const us = undoState()
   return {

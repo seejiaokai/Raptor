@@ -1,5 +1,11 @@
 # The file map — where each source file lives and what it does
 
+11 Dec 26 on `claude/msq-s3-bell-next` (chat 344's night helper — his D3360, D3363, a slide not saved at the doors).
+**Changed:** `src/ui/guard.ts` (the row `dispslide`), `src/ui/DisplayPanel.tsx` (its close handed to the guard rail),
+`src/ui/topstate.ts` (`dropSlide` — an Undo or Redo taken and a bell line gone through drop it), `src/ui/msq-s3-display.test.tsx`
+(its head's pointer), `src/test-support/msq-guard-testkit.ts` (the row's opener and ways out). **New:**
+`src/ui/msq-s3-display-doors.test.tsx` (the five doors in the whole app, and the refusal under "Not saved").
+
 5 Dec 26 on `claude/msq-s3-bell-next` (chat 298 — his D3359, Reset; BL2's drawing check). **Changed:**
 `src/state/displaycolours.ts` (`resetSquadronColour` — his own colour for one squadron taken out of his row),
 `src/ui/DisplayPanel.tsx` (Reset beside Save), `src/ui/msq-s3-display.test.tsx` (V44), `src/ui/scheduler/15-admin-help.css`

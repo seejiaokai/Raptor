@@ -5499,9 +5499,14 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   back on its starting colour at the press, kept at once, never an Undo step; greyed while the row shows its starting
   colour (a builder's choice). The Brightness he chose comes back as the Colour comes back — a hue whose readable stretch
   starts paler only shows the nearest it can (BL2's walk, C3); after Save or Reset the keys stay on the row's Colour slider
-  (C9, C18). **Not built:** a slid colour at a squadron pick, the view switch, a bell line, Undo and Redo — dropped, no
-  note (his D3360, D3363), one row of the guard rail's table once its KR-4 lands. Built: `ui/DisplayPanel.tsx`. Tests:
-  `ui/msq-s3-display.test.tsx` (V39, V40, V42, V43, V44, V45, V46).
+  (C9, C18). **At the doors (his D3360, D3363 — built 11 Dec 26):** a slid colour not saved never stops a squadron pick,
+  the view switch, a bell line, an Undo or a Redo — each goes through, the open squadron closed, the slide dropped with no
+  note and no question, the colour as last saved. The open squadron is one row of the guard rail's table
+  (`ui/guard.ts` `dispslide`, no form — never asked about), its close handed over while a squadron is open, counted while
+  a slide stands; every door's closing closes it; an Undo or Redo whose step was taken, and a bell line that went
+  through, close it too where they keep the squadron and the page (`ui/topstate.ts` dropSlide) — never while "Not saved"
+  stands (D2594: a refusal closes nothing). Built: `ui/DisplayPanel.tsx`. Tests: `ui/msq-s3-display.test.tsx` (V39, V40,
+  V42, V43, V44, V45, V46), `ui/msq-s3-display-doors.test.tsx` (the five doors and the refusal).
 
 ## A cancelled input on the Inputs pages and on the schedule's own line (owner D760, D767, D768 — 12 Oct 26; step 5)
 

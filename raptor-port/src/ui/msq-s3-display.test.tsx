@@ -15,7 +15,8 @@
    V43 — the gate: his own row only, by its one command, for an admin and a master admin alike; a squadron not in the
          store, a value not a colour or a removal refused; never an Undo step. Kestrel (one squadron) has no Display.
    V44 — Reset (his D3359, F7): at the press, kept at once, beside Save; greyed on the starting colour; never an Undo step.
-   NOT HERE YET: a slid colour at a squadron pick (his D3360, F6) — built with the guard rail's row, after its KR-3.
+   A slid colour at the doors — a squadron pick, the view switch, a bell line, Undo and Redo (his D3360, D3363): beside
+   this file, in ui/msq-s3-display-doors.test.tsx (the whole app, the guard rail's row).
    Written after the code, not before it (the build report says so): on the code before the step the file cannot load —
    the page, its store and its gate did not exist.
    The world: three squadrons (test-support/msq-world.ts withThird). */

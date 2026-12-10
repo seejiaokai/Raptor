@@ -90,7 +90,7 @@ export type GuardRowId =
   | 'lwsheet' | 'lwshow'
   | 'trk' | 'trkask' | 'trkinfo' | 'trkpop' | 'trkdown' | 'trkfail'
   | 'oilrevise' | 'holimport' | 'qualsnew'
-  | 'userrow' | 'archrow' | 'giveaccess' | 'addperson' | 'newsqn' | 'sqnmove' | 'placeedit'
+  | 'userrow' | 'archrow' | 'giveaccess' | 'addperson' | 'newsqn' | 'sqnmove' | 'placeedit' | 'dispslide'
   | 'belllist' | 'sqnlist' | 'drawer' | 'insmenu' | 'boardmenus' | 'datecal' | 'medcal' | 'icpick'
   | 'board' | 'oilearn' | 'arm' | 'restarm' | 'unpubarm' | 'lgedit' | 'qedit' | 'secdef' | 'oilbar' | 'welcome'
   | 'unsaved'
@@ -259,6 +259,15 @@ export const GUARD_ROWS: readonly GuardRow[] = [
   { id: 'newsqn', name: 'the new squadron', frame: 'ui/SquadronsPanel.tsx', where: 'admin', open: () => workOn('newsqn'), sel: '[data-new-sqn]', counts: 'row', report: true, close: handedClose('newsqn'), handed: true, form: { at: 2, page: true } },
   { id: 'sqnmove', name: 'the open row', frame: 'ui/SquadronsPanel.tsx', where: 'admin', open: () => workOn('sqnmove'), sel: '[data-moving]', counts: 'row', report: true, close: handedClose('sqnmove'), handed: true, form: { at: 2, page: true } },
   { id: 'placeedit', name: 'the open row', frame: 'ui/SquadronsPanel.tsx', where: 'admin', open: () => workOn('placeedit'), sel: '[data-placing]', counts: 'row', report: true, close: handedClose('placeedit'), handed: true, form: { at: 2, page: true } },
+  /* Admin → Display's open squadron (the bell section — his D3360, card 124 A; D3363, card 125 A): a colour slid and not
+     saved never stops a door and is never asked about — the pick, the view switch, a bell line, an Undo and a Redo go
+     through, the slide dropped with no note, the squadron keeping the colour last saved. So no `form` (nothing it holds is
+     counted, no "Discard what you typed?" — D3349 set aside for this slide, D3360) and no door of its own in
+     state/guard.ts: a door's closing (closeOpen) closes it by the page's own silent close, handed over while a squadron is
+     open — the very close Escape and the row's own press make (D3400). Counted while a slide is not saved. Two of the five
+     doors can go through without a closing — an Undo or Redo that leaves the squadron in view, and a bell line of the
+     squadron in view — and close it themselves once through, by closeNamedForm (ui/topstate.ts dropSlide) */
+  { id: 'dispslide', name: 'the open squadron', frame: 'ui/DisplayPanel.tsx', where: 'admin', open: () => workOn('dispslide'), sel: '[data-testid="display-page"] .dsp-row.open', counts: 'row', report: true, close: handedClose('dispslide'), handed: true },
   /* The Inputs page's "Default window" and Admin → Data's two clear forms are forms (his D3446, 8 Dec 26 — card 156 part 2:
      "the Inputs page's 'Default window' counts as a form (Weeks ahead and 'run to that week's Sunday'), and Admin → Data's
      two clear forms count ('Old clutter' and 'Edit history': the Period and its dates; a date alone is one box)"; pictures 07
@@ -345,7 +354,7 @@ export const GUARD_ORDER: readonly GuardRowId[] = [
   'dutytpl', 'wavetpl', 'daytpl', 'drafts', 'cxdlg', 'sortall',
   'lwsheet', 'trk',
   'avail', 'chg', 'insights', 'sansday', 'lwday', 'lwshow', 'trkinfo', 'trkpop', 'trkdown', 'trkfail',
-  'userrow', 'archrow', 'giveaccess', 'addperson', 'newsqn', 'sqnmove', 'placeedit', 'qualsnew',
+  'userrow', 'archrow', 'giveaccess', 'addperson', 'newsqn', 'sqnmove', 'placeedit', 'dispslide', 'qualsnew',
   'defwin', 'clearold', 'clearlog',
   'airpop', 'daypop', 'weekcal', 'docview',
   'belllist', 'sqnlist', 'drawer', 'insmenu', 'boardmenus', 'datecal', 'medcal', 'icpick',

@@ -26,11 +26,12 @@
    leaving this page for another Admin page drops a slide not saved, with no note.
    RESET (his D3359, card 123 A — the step-0 read's F7): beside Save, the drawing's plain button; the squadron back on its
    starting colour at the press, kept at once, never an Undo step (below).
-   NOT BUILT YET (his D3360, card 124 A — F6): a slid colour never stops a squadron pick — the pick goes through, the slide
-   dropped with no note; to be built as one row of the guard rail's table (ui/guard.ts) once its KR-3 has landed (agreed
-   with the guard rail chat, 5 Dec 26); his D3363 (card 125 A): the view switch, a bell line, Undo and Redo drop it the same
-   way, the one row closed at every door (Undo and Redo once the guard rail's KR-4 makes them doors). Until then a pick
-   leaves this page as it is. */
+   AT THE DOORS (his D3360, card 124 A — F6; D3363, card 125 A): a colour slid and not saved never stops a squadron pick,
+   the switch to or from the member view, a bell line, an Undo or a Redo — each goes through, the slide dropped with no
+   note and no question, the squadron keeping the colour last saved. Built as one row of the guard rail's table
+   (ui/guard.ts 'dispslide', agreed with the guard rail chat, 5 Dec 26): the open squadron's close is handed over below,
+   and every door's closing closes it; an Undo or Redo that keeps the squadron in view, and a bell line of the squadron in
+   view, close it once through (ui/topstate.ts dropSlide). */
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { me } from '../state/perms'
 import { notify } from '../state/store'
@@ -38,6 +39,12 @@ import { useVersion } from './useStore'
 import { colourOf, savedColours, cssRgb, hslOfHex, hexOfHsl, lightRange, type HslColour } from '../state/sqncolour'
 import { displaySquadrons, saveSquadronColour, resetSquadronColour } from '../state/displaycolours'
 import { BellPreview } from './topbits'
+import { useGuardOpen, closeNamedForm } from './guard'
+import { setNamedFormCloser } from './topstate'
+
+/* the quiet closer an Undo, a Redo or a bell line that keeps the squadron in view drops a slide by (ui/topstate.ts dropSlide),
+   installed here as Admin → Users installs it (ui/UsersPanel.tsx) — the same function, so this page never waits on that one */
+setNamedFormCloser(closeNamedForm)
 
 /* the colour a box, a swatch or a slider's handle wears, as the bell's own recipe takes it (02-shell.css .sqc) */
 const sqc = (hex: string): CSSProperties => ({ ['--sqc' as string]: cssRgb(hex) })
@@ -65,6 +72,9 @@ export function DisplayPanel() {
   const slid = openUnit && openUnit.moved ? hexOfHsl(openUnit.hsl) : null
   const over: Record<string, string> = {}
   if (openUnit && slid) over[openUnit.unit] = slid
+  /* THE GUARD RAIL'S ROW (D3360, D3363 — above): while a squadron is open its close is the doors' to call — the row closed,
+     the slide dropped, nothing written, nothing said; counted while a slide is not saved. Never a form: nothing is asked */
+  useGuardOpen('dispslide', !!openUnit, () => setOpen(null), !!slid)
   const press = (unit: string) => {
     if (openUnit && openUnit.unit === unit) { setOpen(null); return }
     const base = colourOf(pid, unit)

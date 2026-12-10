@@ -471,6 +471,18 @@ export const OPEN: Record<string, Opener> = {
     open: async () => { await asSaber(); await goAdmin('Squadrons'); await press($('#sqPlaces [data-place] .acc-tap'), 'the place\'s row'); await typeIn('#plName', 'Home base two') },
     outs: { Cancel: sel('#plCancel'), Escape: escape },
   },
+  /* Admin → Display's open squadron with a colour slid, not saved (the bell section — his D3360, D3363): counted while the
+     slide stands; its ways out the page's own — Escape, the row pressed again, Reset (D3400, D3359) */
+  dispslide: {
+    open: async () => {
+      await asSaber(); await doing(() => setPage('admin'))
+      await press([...document.querySelectorAll('.adm-cat')].find(b => b.textContent?.startsWith('Display')) || null, 'Admin\'s Display')
+      await press($('[data-testid="display-row-149"] .dsp-rowbtn'), '149\'s row')
+      /* (the slider holding the keys, as a person's slide leaves it — Escape is the open row's own key) */
+      await act(async () => { $('[data-testid="display-hue"]')!.focus(); fireEvent.change($('[data-testid="display-hue"]')!, { target: { value: '200' } }) }); await settle()
+    },
+    outs: { Escape: escape, '149\'s row again': sel('[data-testid="display-row-149"] .dsp-rowbtn'), Reset: x('display-reset') },
+  },
   /* K2b — "Add a person" (§18.3): opened by its button, a callsign typed; every way out empties it or puts it back */
   addperson: {
     open: openAddPerson,
