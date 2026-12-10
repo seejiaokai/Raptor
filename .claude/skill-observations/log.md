@@ -2947,3 +2947,30 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** Before archiving, list every live row whose mark names a leaving ruling (one grep for "BY D<n>" per leaving number) and point each mark at the carrier, a note after the bold mark saying whose it was; put this in the job's steps beside "other pages' lists drop the leaving numbers".
 **Principle:** Retiring a record means updating every live reference to it, including references inside other records' history marks, not only the visible lists.
 **Reference file:** raptor-port/docs/superpowers/briefs/2026-12-09-chains-inputs/results.md
+
+### Observation 1283: A coverage check that matches names by substring passes files it should fail
+
+**Status:** OPEN
+**Date:** 10 Dec 26
+**Session context:** chat 334 — the file map's gaps, and a document check that fails a code file the map names nowhere (numbered past 1282, the highest on the open branches)
+**Skill:** verification-before-completion
+**Type:** open-source
+**Phase/Area:** checking a claim of "every X is listed in Y"
+
+**Issue:** The first count of code files missing from the file map searched the map for each file's name as plain text. It reported 27. The check built afterwards matched whole names only, and found a 28th: `state/screen.ts` had passed the first count because its name sits inside `ui/onscreen.ts`, which the map does name. The same flaw would have let `fake.ts` pass on `_fake.ts` and `lift.ts` on `lift.tsx`.
+**Suggested improvement:** In the skill's list of evidence that does not prove a claim, add: a presence search by plain substring; require whole-name boundaries (or exact paths) when checking that every item of one list appears in another, and test the matcher with a name that is a substring of another.
+**Principle:** A coverage check is only as strict as its matcher: substring matching turns near-misses into false passes, so match whole tokens and prove it with a case built to fool it.
+- Met again 10 Dec 26 (chat 335, reworking that check): whole names were not enough either. A name counted anywhere in the map — a dated note, or another folder's file of the same name — still passed; Astra and a fresh Opus found five files passing on another file's name. The rework reads only the map's table rows and resolves each entry to an exact path from its table's folder. Guard: match the exact path inside the structure that is meant to hold the entry, never a name anywhere in the document.
+
+### Observation 1284: A handoff block not rewritten after work done once it was written
+
+**Status:** OPEN
+**Date:** 10 Dec 26
+**Session context:** chat 335 — taking over chat 334's branch; its opening line said "then move the memory notes I approved"
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** writing the handoff, and the turns after it
+
+**Issue:** Chat 334 wrote its handoff block ("Nothing moved: it waits for his yes") and gave him an opening line telling the next chat to move the approved memory notes. He then said "Yes, move all 29" in chat 334, which moved them at once — but neither the block nor the opening line was updated. Chat 335 had to search chat 334's transcript to find the notes were already moved; a less careful chat could have moved them twice or reported work as its own.
+**Suggested improvement:** In the skill's closing steps: when anything the block or the opening line names is done after the handoff is written, rewrite the block (or, if the allowance forbids a push, say so in the closing message and name what the next chat should skip).
+**Principle:** A handoff is a snapshot; any step done after it is written makes it wrong until it is rewritten, so the last act before stopping is checking the handoff against what was actually done.

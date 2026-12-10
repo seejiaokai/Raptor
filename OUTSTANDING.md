@@ -287,6 +287,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [OPUS-SECOND-READ-GUIDE] — the checking guide's line on when a second, blind Opus read is run: decided (D595), not written — it waits for Astra's and Sol's reads (D70) when ChatGPT is back, then his approval; and whether it still earns its place then.
 
 **Documents and guides**
+- [FILE-MAP-ROWS-OWED] — 172 app files the file map names only in notes: each gets its row; the list under the map's "## Rows owed" only shrinks.
 - [RULE-FILE-LESSONS] — six lessons for the rule files and the steps for recording a ruling — his word.
 - [DOC-POINTERS-CODE] — three code comments in the rules engine are out of date (two point at the project guide's old headings; one says the change history clears on reload), each with the engine's next behaviour change (D1537); the rest re-pointed, live 14 Nov 26 (pull request 769).
 - [WORD-LIST] — the app's word list LIVE 10 Nov 26 (pull request 739); left open only while the general rules name it with [SKILL-FUSION].
@@ -346,6 +347,10 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ---
 
 ## Items
+
+### [FILE-MAP-ROWS-OWED] Rows owed in the file map: 172 app files named only in notes (chat 335, 10 Dec 26) — OPEN
+
+**What:** the document check now requires every app code file under `raptor-port/src` that is not a test to have a row in a table of `raptor-port/docs/file-map.md` §File map, its path read from that table's folder ([FILE-MAP-CHECK], chat 334, reworked by chat 335). On 10 Dec 26, 172 files had none — named only in the dated notes above the tables, in prose, or by a path written from the wrong folder. They are listed under the map's "## Rows owed", a list the check lets only shrink. **To do:** give each its row in its folder's table, saying what it does (a few folders a sitting — the Leave War's `ui/` holds the most), and take its line out of the list; the check then fails a line left behind. A cheap job: Sonnet can draft, the host checks each row against its file. **Done when:** the list is empty and its heading is removed (the check then reads no list).
 
 ### [WALK-LOOK-TRIAL] Walks looking at fewer pictures, trialled before adopted (his D3375, 6 Dec 26) — OPEN
 
