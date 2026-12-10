@@ -8353,7 +8353,7 @@ test('D1445 the slim Approvals bar wears the drawings’ fill, #161B22', async (
    to be named to him: a month's chip stays — dimmed, as a month with nothing pending is — while a line of that month stands on
    the page (decided here, D1421), and goes when the rows start afresh (another filter, another period, leaving Approvals).
    Six months holding requests (two rows of chips), real taps. */
-test('D1444 on a phone deciding a month’s only request keeps its chip, so nothing moves under the finger; All starts afresh (F1, D1421)', async ({ page }) => {
+test('D1444 on a phone deciding a month’s only request keeps its chip, so nothing moves under the finger; All starts afresh (F1, D1421)', async ({ page }, testInfo) => {
   test.skip(!isPhone(), 'the phone’s months')
   await lwRole(page, 'admin')
   await page.setViewportSize({ width: 402, height: 874 })
@@ -8378,11 +8378,12 @@ test('D1444 on a phone deciding a month’s only request keeps its chip, so noth
   await page.touchscreen.tap(before.x + before.width / 2, before.y + before.height / 2)
   await page.waitForTimeout(100)
   const pressed = (await ok.boundingBox())!
-  await page.screenshot({ path: 'docs/img/handpass/2026-10-27-lw-m4/d1444/f1-decided-pressed.png' })
+  // the test's own output folder, never the saved walk folder it once re-drew on every run (his D3374, [LW-E2E-WRITES-EVIDENCE])
+  await page.screenshot({ path: testInfo.outputPath('f1-decided-pressed.png') })
   await expect(ok).toHaveText('Approved')
   await page.waitForTimeout(600)
   const settled = (await ok.boundingBox())!
-  await page.screenshot({ path: 'docs/img/handpass/2026-10-27-lw-m4/d1444/f1-decided-settled.png' })
+  await page.screenshot({ path: testInfo.outputPath('f1-decided-settled.png') })
   expect(Math.abs(pressed.y - before.y), `the lit Approve keeps its top at the press (${before.y} → ${pressed.y})`).toBeLessThanOrEqual(1)
   expect(Math.abs(settled.y - before.y), `…and settled (${before.y} → ${settled.y})`).toBeLessThanOrEqual(1)
   expect(await chipMonths(page), 'August’s chip stays while its decided line stands').toContain('Aug')

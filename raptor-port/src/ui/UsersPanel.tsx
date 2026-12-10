@@ -25,7 +25,9 @@
    state/accounts.ts, not on screen. */
 import { SrchIcon } from './icons'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { createPortal, flushSync } from 'react-dom'
+import { discardStanding } from './discard'
+import { lastCaret, caretBack } from './lastcaret'
 import { UsersJumps, useWide, usePinnedTop, useListRemade, useNameInSight, atPage, keyScrolls } from './UsersJumps'
 import { PEOPLE, nameToId, archivedHolders } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
@@ -34,7 +36,8 @@ import {
   accountOfPid, linkablePeople, addAccount, updateAccount, waitingHere, unseenRequests,
   approveRequest, approveRequestNew, addPersonAndAccount, declineRequest, saveAccess,
   requestSummary, accessAlert, markRequestsSeen, MAX_SIGNIN, isAdminAccount, signedInAccount, levelIn, sessionLapsed, sessionNow, mayGivePlanNow,
-  type Account, type AccountRole, type AccessRequest, type AccessSave, type AccessLine,
+  REQ_PFX, type Account, type AccountRole, type AccessRequest, type AccessSave, type AccessLine,
+  ACCOUNTS_LIST, ACCOUNT_PFX, accountRowsNow, accountsReadFrom, adminNow, levelAcct, normName,
 } from '../state/accounts'
 import { RoleBox, RoleNote, SignInNote, SquadronLines, RolesFold } from './UserAccess'
 import {
@@ -46,7 +49,7 @@ import {
 } from '../state/roster-add'
 import { SESSION } from '../state/auth'
 import { me, pageUnit, adminOfUnit, isAdmin, pageOffered } from '../state/perms'
-import { todayIso, homeOn, unitById } from '../state/units'
+import { todayIso, homeOn, unitById, unitRowsAfter, homeBefore, levelBefore } from '../state/units'
 import {
   usersView, withPage, filterCount, NO_FILTER, NO_CHOICES, ARCHIVED, OTHERS, VIEW_ONLY, OUTGOING, INCOMING,
   jumpsOf, jumpFolds, landingJump, foldIsOpen, ticksHideGroup,
@@ -54,7 +57,7 @@ import {
 } from './usersfilter-model'
 import { UsersFilterBox, ShowingLine, FILTER_ESC } from './UsersFilter'
 import { useEscRow, escCloses, escToTop, keysBack } from './sheetfocus'
-import { notify } from '../state/store'
+import { notify, subscribe } from '../state/store'
 /* ("Edit on 142 →" — the pick's own door and the app's one landing road: editOnPress) */
 import { UNIT } from '../engine/unitview'
 import { pickSquadron } from '../state/pick'
@@ -62,15 +65,41 @@ import { openAdminUsers } from './adminopen'
 import { enteredByPick } from '../state/typing-hold'
 import { deletePerson, effectiveToday } from '../state/person-delete'
 import { updatePersonField } from '../state/quals-write'
-import { markBack } from '../state/view'
+import { markBack, requestAdminUsers } from '../state/view'
 import {
   postingHeldNote, postingPendingTag, postingAheadOf, archivedLine, archivePerson, restoreArchivedPerson, restoreArchivedAs, restoreProblem,
 } from '../leavewar/sync'
 import './postout.css'
 import { DateBox } from './DateBox'
-import { useGuardSection, useGuardWork } from './guard'
+import { useGuardSection, useGuardOpen, useGuardClosesAt, formCount, closeNamedForm, usersOutOfSight } from './guard'
+import { askDiscardAt, type StepChange } from '../state/guard'
+import { setRingLoses, setNamedFormCloser } from './topstate'
 
 const P = (pid: string): any => (PEOPLE as any)[pid]
+/* ROW 6'S READER, INSTALLED INTO THE BELL'S SEAM AS THIS FILE LOADS (G1-5 — the brief's Fable check F2; ui/topstate.ts
+   ringAsks): the rows a bell line's ring on this page would close — the man's row and the archived man's, while open and
+   about another man than the line's (the ring leaves his own row open — useRingLanding). The man compared as text on both
+   sides */
+setRingLoses(pid => (['userrow', 'archrow'] as const).filter(id => {
+  const c = formCount(id)
+  return !!c && String(c.record?.id ?? '') !== String(pid)
+}))
+/* …AND THE TOP BAR'S UNDO AND REDO ARE HANDED THE QUIET CLOSER OF A NAMED FORM (G1-5 part (d) — his D3442 reading 10, D3446
+   card 158: after Discard no second note), through the same seam: this file loads with the app's shell (Shell → AdminPage),
+   and with it ui/guard.ts, whose closer it is */
+setNamedFormCloser(closeNamedForm)
+/* THE OPEN FORM'S TOP RIGHT CORNER, FOR "DISCARD WHAT YOU TYPED?" AT ESCAPE (G1-5 part (g) — his D3492, card 159 A: "the card
+   at the open form's top right corner, inside it", one place for every form with no ✕, as his D3436 152 A for a window):
+   a mark of no size the card hangs from, so it stands where ui/AskCard.tsx's no-control place stands in a window — 8px in
+   from the form's right edge, 48px down from its top (round five measured right −8, top +48), its small pointer 22px from
+   the card's right. A Users row and "Add a person" are no window, so the card's own frame cannot be them: this mark,
+   inside the form, is its control instead (named for his look in the G1-5 report as R15 — the place his card drew, reached without the card's
+   file). Drawn only while the form is open; never pressed, never read aloud */
+const ASK_CORNER = { position: 'absolute', right: 8, top: 39, width: 44, height: 0, pointerEvents: 'none' } as const
+const AT_CORNER = { position: 'relative' } as const
+const Corner = () => <span data-ask-corner="" aria-hidden="true" style={ASK_CORNER} />
+/** the open form's corner mark, where the card at Escape hangs */
+const cornerOf = (form: Element | null): HTMLElement | null => form?.querySelector<HTMLElement>(':scope > [data-ask-corner]') ?? null
 const cs = (pid: string) => (P(pid) ? String(P(pid).cs) : '')
 /* `unit` — whose men are offered: the page's squadron by default; a request's own squadron when approving it (§5) */
 function PuckSelect(p: { id: string; value: string; keep?: string; unit?: string; onChange: (v: string) => void }) {
@@ -239,6 +268,17 @@ function giveFrom(r: AccessRequest): { on: GiveOn; typed: GiveTyped; callsign: s
    a typed choice set back to where it opened is no change. It decides nothing about who may give access — that is the
    doors' and state/perms.ts's — so it is no authority read, D200's scan) */
 const GIVE_ROLE0: AccountRole = 'main'
+/* G1-1 — GIVE ACCESS'S BOXES THAT DIFFER FROM HOW IT OPENED, one a control (his D3364 Q-B), by giveDiffers' own readings
+   below: On the roster / New person, the roster pick, the role, the post-in date, and each of the new person's four boxes
+   against the request's own */
+const NP_BOXES = ['cs', 'ini', 'seat', 'cat'] as const
+const npBoxes = (np: NewPerson, was: NewPerson): number => NP_BOXES.filter(k => String(np[k] ?? '') !== String(was[k] ?? '')).length
+function giveBoxes(g: GiveWork): number {
+  const t = g.typed, s = t.set
+  let n = (s.mode && t.mode !== g.on.mode0 ? 1 : 0) + (s.pid && t.pid !== '' ? 1 : 0) + (s.role && t.role !== GIVE_ROLE0 ? 1 : 0) + (s.postIn ? 1 : 0)
+  if (s.np) { const r = JSON.parse(g.on.req) as AccessRequest; n += npBoxes(t.np, { cs: r.cs, ini: r.ini, seat: r.seat, cat: r.cat }) }
+  return n
+}
 function giveDiffers(g: GiveWork): boolean {
   const t = g.typed, s = t.set
   if (s.mode && t.mode !== g.on.mode0) return true
@@ -398,14 +438,14 @@ function PersonSub(p: { pid: string; a: Account | undefined; person: any; roleWo
 
 /* a man of another squadron on this list (found by search, or a Plan holder of it): his squadron's number, for the grey
    badge by his name (picture rB2 — the badge approved for Ranger's row on 149's list); null for the page's own */
-function otherSqnOf(pid: string): string | null {
-  const home = homeOn(pid, todayIso())
+function otherSqnOf(pid: string, R: Reads = LIVE): string | null {
+  const home = R.home(pid)
   return !!home && home !== pageUnit('own') ? String(unitById(home)?.num ?? home) : null
 }
 /* FOREIGN HERE (his D2625, D2652 N3 e, D2655 D5; the plan §19.1 with §21.2's step-0 block): his home that day is not the
    page's squadron. Every rule of the short row hangs on this one predicate and on nothing else — what his row shows,
    what it opens to, and the judging again at its Save. */
-const foreignHere = (pid: string): boolean => otherSqnOf(pid) !== null
+const foreignHere = (pid: string, R: Reads = LIVE): boolean => otherSqnOf(pid, R) !== null
 /* AN OPEN ROW, AS IT WAS JUDGED AT THE PRESS THAT OPENED IT (U1's fix — the Opus read's F1 and F2, the security read's A1–
    A7, chat 199; widened by its second round, the four reads of chat 205): the squadron whose page it opened on (`unit`),
    whether it opened short — another squadron's man there — or whole (`short`), HIS HOME SQUADRON THAT DAY (`home`),
@@ -474,21 +514,21 @@ type RowKind = 'whole' | 'short' | 'arch'
    finds none of another squadron's. And the belt: ArchivedRow draws nothing for a man who is not the page's own — its
    editor, his callsign box, Restore and Delete never stand on another squadron's page, whatever reaches the fold) */
 const kindOf = (on: { short: boolean; arch: boolean }): RowKind => (on.arch ? 'arch' : on.short ? 'short' : 'whole')
-function shownOf(pid: string, kind: RowKind): Shown | null {
+function shownOf(pid: string, kind: RowKind, R: Reads = LIVE): Shown | null {
   if (kind === 'short') return null
-  const a = accountOfPid(pid)
-  const callsign = cs(pid)
+  const a = R.account(pid)
+  const callsign = R.person(pid) ? String(R.person(pid).cs) : ''
   /* THE ROLE HIS ACCOUNT GIVES TODAY, as his row's badge reads it (roleWordOf — accounts.ts adminNow), never the stored
      role alone (the sign-in re-walk, 22 Nov 26): an admin who moved squadron is a member of the one he joined (K3, D2160)
      while his account still stores "admin", so the box opened on Admin beside a row reading MEMBER, and saving Admin
      changed nothing and said nothing. Picking Admin and saving now sends the role, and the account door records it for
      the squadron he is in today (accounts.ts updateAccount, adminRecFor). The master mark is the box's third choice
      (D2303). */
-  const role = rolePickOf(a, a && isAdminAccount(a) ? 'admin' : 'main')
+  const role = rolePickOf(a, a && R.isAdmin(a) ? 'admin' : 'main')
   const arch = kind === 'arch'
   const taken = arch && !!callsignProblem(callsign, pid)
   return {
-    acct: a ? a.id : null, name: a ? a.name : '', role, on: !!a && a.on, lines: accessLinesOf(a, pid), cs: callsign,
+    acct: a ? a.id : null, name: a ? a.name : '', role, on: !!a && a.on, lines: R.lines(a, pid), cs: callsign,
     taken, box: !arch ? '' : taken ? nextFreeCallsign(callsign, pid) : callsign,
   }
 }
@@ -496,7 +536,8 @@ const sameShown = (x: Shown | null, y: Shown | null): boolean => JSON.stringify(
 /* THE SHORT ROW'S HOLD OF HIS ACCESS (U6, his D3101 — above): his sign-in AND ITS NAME, his role as the Role box would
    read it (the master admin mark first), whether it is switched on, and every squadron's line he holds — not only the
    page's: "another admin changed that man" is any of them; his own name, callsign and seat are not access and stay out
-   (READING D3101 — the build's reading 2, docs/superpowers/briefs/2026-12-03-msq-s2-u6-build-report.md §1). Taken at the press that
+   (his D3168, 3 Dec 26 — his answer to D3101's open point, U6's build report §1 item 2: only his sign-in or access stops a Save on
+   the short row; his callsign, name or seat alone does not). Taken at the press that
    opened the row (judgedNow) and read again only at its Save; null on the whole and the archived row, whose copy
    (`shown`) already holds all of this and is compared on every draw.
    THE SIGN-IN'S NAME IS PART OF HIS SIGN-IN (fix round 3 — Astra 1, the host's settling): it was left out, so another
@@ -546,6 +587,67 @@ const adminByAccount = (unit: string): boolean => {
   const a = signedInAccount()
   return !!a && levelIn(a.id, unit, todayIso()) === 'admin'
 }
+/* WHAT THE JUDGE READS OF THE STORE — THE STORE AS IT IS, OR AS AN UNDO OR REDO WOULD LEAVE IT (G1-4 part (e) — the second
+   Fable check's F4, F8; his D3413 137 A: the Undo asks only where its step would close the form). Not a second rule beside
+   the judge: judgeRow and judgeGive themselves, every clause but byHisPick (his own pick, never a step), their reads
+   handed in. LIVE reads the store; afterStep(changes) reads it with the step's images laid on, read and never written:
+   the man (the roster's `people` rows), the sign-ins (their rows, read the loader's own way — accountsReadFrom), the
+   squadron rows (his home, the Plan and View lines — units.ts unitRowsAfter, the commit gate's reading), the record of
+   changes with the step counted after it (accessChangedSince's `step`), and who is looking — his session lapses where
+   the step takes his sign-in, switches it off, changes its role or its man, or archives or deletes him (accounts.ts
+   sessionNow's reasons), else his level over the rows after. Read on the store as it is, by both: the archived row's
+   callsign box (whether another man holds his callsign — the whole roster), the page and the squadron in view (a step
+   that moves them is the landing's, asked before this), and the requests waiting (Give access's own row is read from
+   the step). */
+type Reads = {
+  person: (pid: string) => any
+  account: (pid: string) => Account | undefined
+  home: (pid: string) => string | null
+  isAdmin: (a: Account | undefined) => boolean
+  lines: (a: Account | undefined, pid: string) => Record<string, AccessLine>
+  since: (pid: string, mark: AccessMark) => boolean
+  adminOf: (unit: string) => boolean
+  /* (Give access's request, by its id, as the step leaves it: undefined — the step does not touch it; null — gone) */
+  request: (id: string) => unknown
+  accounts: () => readonly Account[]
+  live: boolean
+}
+const LIVE: Reads = {
+  person: P, account: accountOfPid, home: pid => homeOn(pid, todayIso()), isAdmin: isAdminAccount,
+  lines: (a, pid) => accessLinesOf(a, pid), since: accessChangedSince, adminOf: adminThere, request: () => undefined,
+  accounts: () => ACCOUNTS_LIST, live: true,
+}
+function afterStep(changes: readonly StepChange[]): Reads {
+  const iso = todayIso()
+  const rows = unitRowsAfter(changes.map(c => ({ ...c, id: String(c.id) })))
+  const people = new Map<string, unknown>(), reqs = new Map<string, unknown>()
+  const acctRows = accountRowsNow()
+  for (const c of changes) {
+    const after = c.op === 'delete' ? null : c.after ?? null
+    const id = String(c.id)
+    if (c.collection === 'people') people.set(id, after)
+    else if (c.collection === 'settings' && id.startsWith(ACCOUNT_PFX)) { if (after == null) acctRows.delete(id.slice(ACCOUNT_PFX.length)); else acctRows.set(id.slice(ACCOUNT_PFX.length), after) }
+    else if (c.collection === 'settings' && id.startsWith(REQ_PFX)) reqs.set(id.slice(REQ_PFX.length), after)
+  }
+  const person = (pid: string): any => (people.has(pid) ? people.get(pid) ?? undefined : P(pid))
+  const list = accountsReadFrom(acctRows, undefined, person)
+  const account = (pid: string) => list.find(a => a.pid === pid)
+  const isAdmin = (a: Account | undefined) => adminNow(a, iso, rows)
+  const adminOf = (unit: string): boolean => {
+    if (sessionLapsed()) return false
+    const now = signedInAccount()
+    if (!now) return true
+    const a = list.find(x => x.id === now.id)
+    const man = a ? person(a.pid) : undefined
+    if (!a || !a.on || a.pid !== now.pid || isAdmin(a) !== isAdminAccount(now) || !man || man.archived || man.deleted) return false
+    return levelBefore(levelAcct(a), unit, iso, rows) === 'admin'
+  }
+  return {
+    person, account, home: pid => homeBefore(pid, iso, rows), isAdmin, lines: (a, pid) => accessLinesOf(a, pid, iso, rows),
+    since: (pid, mark) => accessChangedSince(pid, mark, { changes }), adminOf, request: id => reqs.get(id), accounts: () => list,
+    live: false,
+  }
+}
 const judgedNow = (pid: string): OpenedOn => {
   const unit = pageUnit('own'), short = foreignHere(pid), arch = !!P(pid)?.archived
   return {
@@ -578,9 +680,9 @@ const shortUnsaved = (h: ReturnType<typeof shortHeld>): boolean => !!h.a && h.ro
    back "not saved" with no press. His row did change while it was open: on every draw as at Save, the row closes — with
    the note where it was on the page, silently where he had put it away (rowChanged, below; useOpenWorkJudged). A short row
    with NO pick still follows his sign-in live, given or taken (msq-s2-rejudge3.test.tsx §15). */
-const pickCannotGo = (pid: string, t: Typed | null | undefined): boolean => {
+const pickCannotGo = (pid: string, t: Typed | null | undefined, R: Reads = LIVE): boolean => {
   if (!t || !t.pick) return false
-  const a = accountOfPid(pid)
+  const a = R.account(pid)
   return !a || a.id !== t.pick.acct || a.master === true
 }
 /* THE ROW CHANGED UNDER IT (his D2730 Q13): ANY of the four facts no longer holds — the page's squadron is another;
@@ -623,9 +725,10 @@ const rowChanged = (pid: string, on: OpenedOn, t?: Typed | null): boolean => jud
 type Why = 'ok' | 'gone' | 'pick' | 'changed' | 'moved' | 'joined'
 type At = 'draw' | 'press' | 'leaving'
 type Entry = ({ kind: 'row' } & RowWork) | ({ kind: 'give' } & GiveWork) | ({ kind: 'add' } & AddWork)
-const startedOnChanged = (on: StartedOn): boolean =>
-  pageUnit('own') !== on.unit || pageUnit('schedule') !== on.view || actorNow() !== on.actor || !adminThere(on.unit)
-const byHisPick = (on: StartedOn): boolean => pageUnit('schedule') !== on.view && enteredByPick()
+const startedOnChanged = (on: StartedOn, R: Reads = LIVE): boolean =>
+  pageUnit('own') !== on.unit || pageUnit('schedule') !== on.view || actorNow() !== on.actor || !R.adminOf(on.unit)
+/* (over the rows as a step would leave them — never asked: a step is never his own pick) */
+const byHisPick = (on: StartedOn, R: Reads = LIVE): boolean => R.live && pageUnit('schedule') !== on.view && enteredByPick()
 
 /* "ADD A PERSON" IS THE THIRD PIECE OF OPEN WORK (his D2826, 27 Nov 26; the plan's §8; Brief 1 of
    docs/superpowers/briefs/2026-11-28-msq-s2-d2826-u2l-brief.md, the orchestrator's decisions (a)–(j) at its head). Before
@@ -700,26 +803,35 @@ const sentenceOf = (w: Entry): string => {
   return home === w.on.unit ? memberNotAddedWords(numOf(w.on.unit), who) : notAddedWords(numOf(home), who, numOf(w.on.unit))
 }
 /* (a row's stored facts are judged alike on a draw, at a press and as the page goes) */
-function judgeRow(pid: string, on: OpenedOn, t: Typed | null, day?: string): Why {
-  if (P(pid)?.deleted) return 'gone'
-  if (byHisPick(on)) return 'pick'
-  if (startedOnChanged(on)) return 'changed'
-  if (foreignHere(pid) !== on.short || homeOn(pid, todayIso()) !== on.home || !!P(pid)?.archived !== on.arch
-    || !sameShown(shownOf(pid, kindOf(on)), on.shown) || (on.short && pickCannotGo(pid, t))) return 'changed'
+function judgeRow(pid: string, on: OpenedOn, t: Typed | null, day?: string, R: Reads = LIVE): Why {
+  if (R.person(pid)?.deleted) return 'gone'
+  if (byHisPick(on, R)) return 'pick'
+  if (startedOnChanged(on, R)) return 'changed'
+  if (foreignHere(pid, R) !== on.short || R.home(pid) !== on.home || !!R.person(pid)?.archived !== on.arch
+    || !sameShown(shownOf(pid, kindOf(on), R), on.shown) || (on.short && pickCannotGo(pid, t, R))) return 'changed'
   /* (the whole and the archived row: his access changed and put back since the copy was taken — fix round 3, accessOf's
      comment. Never asked of the short row here: it follows his access live and asks only at its Save) */
-  if (!on.short && accessChangedSince(pid, on.mark)) return 'changed'
+  if (!on.short && R.since(pid, on.mark)) return 'changed'
   return dayGone(t, day) ? 'changed' : 'ok'
 }
-function judgeGive(g: GiveWork, at: At, day?: string): Why {
-  if (byHisPick(g.on)) return 'pick'
-  if (startedOnChanged(g.on)) return 'changed'
+function judgeGive(g: GiveWork, at: At, day?: string, R: Reads = LIVE): Why {
+  if (byHisPick(g.on, R)) return 'pick'
+  if (startedOnChanged(g.on, R)) return 'changed'
   if (at !== 'press') {
     const r = waitingHere().find(x => x.id === g.id)
     if (!r || reqKey(r) !== g.on.req) return 'changed'
+    /* (over a step: its own image of the request — gone, or no longer as the form was opened on — and a sign-in made under
+       its name, which answers it: the loader drops it then) */
+    const img = R.request(g.id) as AccessRequest | null | undefined
+    if (img === null || (img !== undefined && reqKey({ ...img, name: normName(img.name) }) !== g.on.req)) return 'changed'
+    if (!R.live && R.accounts().some(a => a.name === normName((img ?? r).name))) return 'changed'
   }
   return dayGone(g.typed, day) ? 'changed' : 'ok'
 }
+/* DOES THIS STEP CLOSE THE OPEN WORK — the judge over the rows as the step would leave them (afterStep, above): handed to
+   the Undo's question while the row or Give access is open (ui/guard.ts useGuardClosesAt) */
+const rowClosesAt = (w: RowWork, changes: readonly StepChange[]): boolean => judgeRow(w.pid, w.on, w.typed, undefined, afterStep(changes)) !== 'ok'
+const giveClosesAt = (g: GiveWork, changes: readonly StepChange[]): boolean => judgeGive(g, 'draw', undefined, afterStep(changes)) !== 'ok'
 function judge(w: Entry, at: At, day?: string): Why {
   return w.kind === 'row' ? judgeRow(w.pid, w.on, w.typed, day) : w.kind === 'give' ? judgeGive(w, at, day) : judgeAdd(w, day)
 }
@@ -967,7 +1079,14 @@ function ForeignEditor(p: {
    WHO SEES IT: whoever may act as an admin of his home squadron that day — its own admins, a Plan holder of it, a master
    admin (adminOfUnit, read afresh on every draw) — while the man is still that squadron's own; never Kestrel (149's own
    admin) on Ranger's (142's member) row. Shown on a row with no sign-in too, beside Cancel (decision 5). */
-const mayEditOn = (pid: string, home: string): boolean => adminOfUnit(home) && homeOn(pid, todayIso()) === home
+/* (THE MAN HIMSELF STILL THERE — G1-fix9 item 1, Astra's read of fix round 8, finding 1: a current person record, not
+   deleted, not a special one — a deleted man keeps his home history, so his home alone still answered true, and Discard
+   dropped the typed form for 142's page, where he has no row. An archived man is not turned away here: his row is still
+   one to open) */
+const mayEditOn = (pid: string, home: string): boolean => {
+  const man = P(pid)
+  return !!man && !man.deleted && !man.special && adminOfUnit(home) && homeOn(pid, todayIso()) === home
+}
 const editOnHome = (pid: string, on: OpenedOn): string | null =>
   on.home && on.home !== on.unit && mayEditOn(pid, on.home) ? on.home : null
 /* THE PRESS, in this order:
@@ -977,7 +1096,8 @@ const editOnHome = (pid: string, on: OpenedOn): string | null =>
       man no longer its own, and nothing is picked — the page drawn again, so the link goes; nothing said, no new words
       being written for it (decision 13; D1625);
    3. the pick's own door (state/pick.ts pickSquadron — K4), with no `from`: what it refuses changes nothing, its
-      "Blocked:" note where the door puts it (decision 6); it may wait for a save or ask the Tracker's question first;
+      "Blocked:" note where the door puts it (decision 6); after a wait (a card, a save, the Tracker's question) the pick
+      judges the target again itself and stops before anything closes (the `still` below — G1-fix8 item 1);
    4. once it has landed — the squadron picked in view — the destination judged once more (decision 13: a right lowered
       while the door waited opens no whole row); then the app's one landing road, Admin → Users at his row, opened whole
       and ringed, the Filter's ticks and the search let go (`open` — decisions 6 and 12). A pick refused, or a Stay to
@@ -987,7 +1107,13 @@ function editOnPress(p: { pid: string; on: OpenedOn; typed: Typed; onClose: (fou
   const home = p.on.home
   if (!home || !mayEditOn(p.pid, home)) { notify(); return }
   const landed = () => { if (UNIT === home && mayEditOn(p.pid, home)) openAdminUsers({ person: p.pid, open: true }) }
-  const r = pickSquadron(home)
+  /* THE TARGET, CAPTURED AT THE PRESS AND HANDED TO THE PICK (G1-fix8 item 1 — Astra's read of fix round 7, finding 2): the
+     same person signed in, the man still his home squadron's own, the admin still its admin — judged by the pick after
+     every wait ("Discard what you typed?", a save, the Tracker's question) and before anything closes. Gone: nothing is
+     closed or picked, and the page is drawn again, so its own judging closes his row and says its one note (his D2730
+     Q13 — never a second note from here) */
+  const who = me()
+  const r = pickSquadron(home, { still: () => me() === who && mayEditOn(p.pid, home), gone: () => notify() })
   if (r) void r.then(landed)
   else landed()
 }
@@ -1063,7 +1189,9 @@ function PersonRow(p: {
   const openOn = p.open ? p.openOn ?? null : null
   const short = p.open ? !!openOn?.short : foreignHere(p.pid)
   return (
-    <div className={'acc-row od-row' + (p.open ? ' od-row-on' : '') + (p.ringed ? ' acc-ring' : '')} data-person={p.pid} {...(a && !short ? { 'data-acct': a.id } : {})}>
+    <div className={'acc-row od-row' + (p.open ? ' od-row-on' : '') + (p.ringed ? ' acc-ring' : '')} data-person={p.pid} {...(a && !short ? { 'data-acct': a.id } : {})}
+      style={p.open ? AT_CORNER : undefined}>
+      {p.open && <Corner />}
       <button className="acc-main acc-tap" disabled={!!own} onClick={p.onToggle}
         title={own ? 'Your own account — another admin can change it' : `Change ${callsign}`}>
         <span className="acc-name">{callsign}{other && !p.bare && <span className="acc-sqn" data-testid={`sqn-${p.pid}`}>{other}</span>}</span>
@@ -1123,6 +1251,22 @@ const boxesDiffer = (t: Typed, s: Shown): boolean => (!!t.set.box && t.box.trim(
    - a WHOLE row: what is typed differs from its copy (typedDiffers);
    - a SHORT row: the pick differs from the line he holds now — the very test that marks it "not saved" (shortUnsaved);
    - an ARCHIVED row: its two boxes differ from its copy (boxesDiffer). */
+/* G1-1 — HOW MANY OF THE OPEN ROW'S BOXES DIFFER FROM ITS COPY (his D3349, D3364 Q-B: one control one box, counted while it
+   differs from how the row opened; typed and put back, not counted — ui/guard.ts useGuardCount). The same three readings
+   as rowWork below, box by box: a whole row's sign-in, its role and each other squadron's access line (a line is one
+   control); a short row's pick; an archived row's callsign and its post-in date (a date he picked always counts, as
+   boxesDiffer says) */
+const linesBoxes = (a: Record<string, AccessLine>, b: Record<string, AccessLine>): number =>
+  [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(u => JSON.stringify(a[u] ?? null) !== JSON.stringify(b[u] ?? null)).length
+function rowBoxes(pid: string, on: OpenedOn, t: Typed): number {
+  const kind = kindOf(on)
+  if (kind === 'short') return shortUnsaved(shortHeld(pid, on.unit, t)) ? 1 : 0
+  const s = on.shown
+  if (!s) return 0
+  if (kind === 'arch') return (t.set.box && t.box.trim() !== s.box ? 1 : 0) + (t.set.postIn ? 1 : 0)
+  return (t.set.name && t.name !== s.name ? 1 : 0) + (t.set.role && t.role !== s.role ? 1 : 0)
+    + (t.set.lines ? linesBoxes(t.lines, s.lines) : 0)
+}
 function rowWork(pid: string | null, on: OpenedOn | null, t: Typed | null): 'user' | 'arch' | null {
   if (!pid || !on || !t) return null
   const kind = kindOf(on)
@@ -1131,12 +1275,23 @@ function rowWork(pid: string | null, on: OpenedOn | null, t: Typed | null): 'use
   if (kind === 'arch') return boxesDiffer(t, on.shown) ? 'arch' : null
   return typedDiffers(t, on.shown) ? 'user' : null
 }
-/* (the two reports as the guard's rows name them — `userrow` a man's roster row, `archrow` an archived man's; each
-   counts while it is so and leaves with the page, ui/guard.ts useGuardWork) */
-function useRowReports(pid: string | null, on: OpenedOn | null, t: Typed | null): void {
+/* (the two reports as the guard's rows name them — `userrow` a man's roster row, whole or short, `archrow` an archived
+   man's; each counts while it is so and leaves with the page. Step KR-1b (his D2825 — the KR plan §3's table, §10): while
+   the row is OPEN, changed or not, its close is handed to the guard (ui/guard.ts useGuardOpen) — closeRow called with no
+   argument, the silent close: it lets go, says nothing, writes nothing (205's answer, 27 Nov). What the row counts stays
+   rowWork's until the doors are converted, so an opened, unchanged row still counts nothing (D2598) and no refusal is
+   added) */
+function useRowReports(pid: string | null, on: OpenedOn | null, t: Typed | null, close: () => void): void {
   const work = rowWork(pid, on, t)
-  useGuardWork('userrow', work === 'user')
-  useGuardWork('archrow', work === 'arch')
+  const open = pid && on ? (kindOf(on) === 'arch' ? 'arch' : 'user') : null
+  /* (G1-1: the boxes changed, and the record the row edits — the man himself) */
+  const count = pid && on && t ? { boxes: rowBoxes(pid, on, t), record: { coll: 'people', id: pid } } : null
+  useGuardOpen('userrow', open === 'user', close, work === 'user', count)
+  useGuardOpen('archrow', open === 'arch', close, work === 'arch', count)
+  /* (G1-4 part (e): whether an Undo or Redo would close it — the judge over the rows as the step would leave them) */
+  const closesAt = (changes: readonly StepChange[]) => !!pid && !!on && !!t && rowClosesAt({ pid, on, typed: t }, changes)
+  useGuardClosesAt('userrow', open === 'user', closesAt)
+  useGuardClosesAt('archrow', open === 'arch', closesAt)
 }
 function PersonEditor(p: {
   pid: string; on: OpenedOn; s: Shown; typed: Typed; onTyped: (t: Typed) => void; onClose: (found?: true) => void; onStale: () => void
@@ -1258,7 +1413,9 @@ function ArchivedRow(p: {
   /* (the belt — kindOf's comment, above: never another squadron's archived man on this page) */
   if (foreignHere(p.pid)) return null
   return (
-    <div className={'acc-row od-row' + (p.open ? ' od-row-on' : '') + (p.ringed ? ' acc-ring' : '')} data-person={p.pid} data-archived="1" {...(a ? { 'data-acct': a.id } : {})}>
+    <div className={'acc-row od-row' + (p.open ? ' od-row-on' : '') + (p.ringed ? ' acc-ring' : '')} data-person={p.pid} data-archived="1" {...(a ? { 'data-acct': a.id } : {})}
+      style={p.open ? AT_CORNER : undefined}>
+      {p.open && <Corner />}
       <button className="acc-main acc-tap" onClick={p.onToggle} title={`Restore or delete ${callsign}`}>
         <span className="acc-name">{callsign}</span>
         <span className="acc-sub">{a ? <b>{a.name}</b> : 'no sign-in'}{' · '}{seatText(person)}</span>
@@ -1913,6 +2070,16 @@ function pressPaths(work: OpenWork, setWork: SetOf<OpenWork>, setSeen: SetOf<See
    from equal values). A callsign typed back to empty, a Role put back to Member, is not counted. Folded counts nothing:
    the form's entry goes with it. (A plain function, out of UsersPanel, so the component's own control flow stays small —
    the code check, 26 Nov 26.) */
+/* G1-1 — "ADD A PERSON"'S BOXES THAT DIFFER FROM A FRESH FORM, one a control (his D3364 Q-B), by addFormDiffers' readings
+   below: the sign-in, each of the person's four boxes, the role, the post-in date */
+function addBoxes(a: AddWork | null): number {
+  if (!a) return 0
+  const t = a.typed, s = t.set
+  // the Role box against the value a fresh form opens on (Member) — a form's own default, not who may do what (as
+  // addFormDiffers reads it, so the authority scan sees no role decided here)
+  const role = t.role
+  return (s.name && t.name !== '' ? 1 : 0) + (s.np ? npBoxes(t.np, BLANK) : 0) + (s.role && role !== 'main' ? 1 : 0) + (s.postIn ? 1 : 0)
+}
 function addFormDiffers(a: AddWork | null): boolean {
   if (!a) return false
   const t = a.typed, s = t.set
@@ -2300,8 +2467,9 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      security reader's finding 1b; adminThere — and, since the eighth, for Give access too: opus2 F7 of the plan's red
      team): the page may still be standing after another admin made him a member, or suspended him, with nothing redrawn.
      Where his session no longer stands the app is asked to repaint, so it ends his session or makes it again at once
-     (ui/App.tsx) — the press itself opens nothing and says nothing. Today it replaces what the slot holds without a word
-     — refusing a second Give access, or another man's row, while one holds a change is his question, not built (C).
+     (ui/App.tsx) — the press itself opens nothing and says nothing. It replaces what the slot holds: where the slot's form
+     holds two or more boxes changed, the press asks "Discard what you typed?" first (his D3413 139 A, narrowing D2821 —
+     `toggle` and `openGive` below, G1-5); with fewer it replaces it without a word, as before (D2821).
      "+ Add a person" (his D2826): its entry is taken only while the form is closed — an open form is kept as it is ((j)). */
   const openWork = (slot: Slot, entry: RowWork | GiveWork | AddWork): boolean => {
     if (!adminThere(pageUnit('own'))) { if (sessionLapsed()) notify(); return false }
@@ -2421,11 +2589,10 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   const hasName = !!addT?.name.trim()
   /* (after an add that succeeds: the entry emptied and taken again, the form staying open for the next man) */
   const resetAddForm = () => setWork(w => (w.add ? { ...w, add: addFrom() } : w))
-  /* the form's report to the guard — addFormDiffers, above */
-  useGuardWork('addperson', adding && addFormDiffers(work.add))
-  /* …AND WHETHER THIS SECTION IS IN SIGHT (the guard's note — his "save or cancel the open row on Users", D2627 A6, said
-     while work of this section is held and another Admin section shows — the open row on Users, "Add a person" and
-     "Give access", each of which the core's leave-guard counts): the Admin page's own `shown`, handed on as it is */
+  /* …AND WHETHER THIS SECTION IS IN SIGHT: the Admin page's own `shown`, handed on as it is. The guard's note named the
+     section by it — his "save or cancel the open row on Users", D2627 A6, said while the open row on Users, "Add a
+     person" or "Give access" was held and another Admin section showed — until KR-5 took those words out (his D2825: a
+     door now closes the work); nothing reads it now — kept for G1-1 (KR-5 brief, Part B; ui/guard.ts usersOutOfSight) */
   useGuardSection('users', !!p.shown)
   /* Add — the press judges first (pressAdd, above): the record and the day of the draw whose press this is */
   const add = () => { if (work.add) pressAdd(work.add, addDay, { addFound, addWrite, reset: resetAddForm }) }
@@ -2434,13 +2601,18 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      no argument, silent, writing nothing: KR's closer will call it so (the section chat S1's ask). */
   const addShutting = useRef(false)
   const shutAdd = () => { setWork(w => (w.add ? { ...w, add: null } : w)); addShutting.current = true }
+  /* the form's report to the guard — counted while addFormDiffers (above); while the form is open, changed or not, shutAdd
+     is its close (step KR-1b — the KR plan §3's table, §10: silent, writing nothing, as its Cancel) */
+  useGuardOpen('addperson', adding, shutAdd, adding && addFormDiffers(work.add), adding ? { boxes: addBoxes(work.add) } : null)
   useEffect(() => {
     /* only while it is on his screen (Users chosen), as the opened row's Escape; an open Filter panel answers first */
     if (!adding || !p.shown) return
-    const off = escCloses(() => addRef.current, shutAdd, null, { id: 'accAddBlock' })
+    /* (over two or more boxes changed it asks first, the card at the form's top right corner — G1-5 part (g), his D3492,
+       card 159 A: escAdd, read from the latest draw) */
+    const off = escCloses(() => addRef.current, () => { latest.current?.escAdd() }, null, { id: 'accAddBlock' })
     escToTop(FILTER_ESC)
     return off
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- on the form's opening and closing only: shutAdd calls setters alone
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- on the form's opening and closing only: what Escape runs is read from the latest draw
   }, [adding, p.shown])
   useEffect(() => {
     if (adding || !addShutting.current) return
@@ -2602,19 +2774,48 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   })
   /* THE OPEN ROW'S REPORT TO THE LEAVE-GUARD (D2595, D2598; ui/guard.ts's `userrow` and `archrow` rows) — from what the
      page holds, so a row out of sight still counts (useRowReports and rowWork, above) */
-  useRowReports(openPid, openOn, typed)
+  useRowReports(openPid, openOn, typed, () => closeRow())
   /* …AND GIVE ACCESS'S (ui/guard.ts's `giveaccess` row — D2598): counted while the form the page holds has a change
-     (giveDiffers); the page drops a form whose request is gone in the same draw, before this is reported */
-  useGuardWork('giveaccess', !!work.give && giveDiffers(work.give))
+     (giveDiffers); the page drops a form whose request is gone in the same draw, before this is reported. While it is
+     open, changed or not, closeGive called with no argument is its close (step KR-1b: silent, writing nothing) */
+  useGuardOpen('giveaccess', !!work.give, () => closeGive(), !!work.give && giveDiffers(work.give),
+    work.give ? { boxes: giveBoxes(work.give), record: { coll: 'settings', id: REQ_PFX + work.give.id } } : null)
+  useGuardClosesAt('giveaccess', !!work.give, changes => !!work.give && giveClosesAt(work.give, changes))
   /* (opening a row also holds how it is judged at this press — the page's squadron, short or whole, his home, archived or
      not, the squadron in view and the copy of all it shows: OpenedOn — the page around it: a row pressed is on the page,
      wherever Users is on his screen — and what will be typed in it, started from the copy) */
   /* (`at` — where it was pressed: People or a group. ONE OPENED ROW A PAGE (decision 1, his D2730 Q6's rule): his row
      pressed where it is open closes it; pressed in the other place he stands, it opens there afresh and the first closes,
-     as opening another man's row replaces an open one — D2821) */
+     as opening another man's row replaces an open one — D2821, narrowed by his D3413 139 A: over a row with two or more
+     boxes changed it asks first, below) */
   const toggle = (pid: string, at: string) => {
     /* (an archived man's row stands in the Archived fold alone: no place to choose — rowPlace null) */
-    if (editing === pid && (rowPlace === null || rowPlace === at)) { closeRow(); return }
+    /* HIS OWN NAME PRESSED AGAIN folds the row — over two or more boxes changed it asks "Discard what you typed?" first, the
+       card under the name (G1-5 part (g) — his D3492, card 160 A); fewer, it folds quietly as before. Discard folds it, where
+       it is still his open row; Keep editing leaves it */
+    if (editing === pid && (rowPlace === null || rowPlace === at)) { closeAsking(); return }
+    /* ANOTHER ROW OPENED IN THE PLACE OF A HALF-TYPED ONE ASKS FIRST (G1-5 — his D3413 139 A, D3349; round two's picture
+       03): the open row, whole or archived, with two or more boxes changed → "Discard what you typed?" under the row
+       pressed, named by its callsign (a short row holds one box: it never asks). Keep editing — nothing opens. Discard —
+       the row pressed opens from the page as it then stands (`latest`), only where the open row is still the one asked
+       about and the man pressed can still be opened there; else nothing opens and nothing closes (the Fable check's F1;
+       named for his look in the G1-5 report: R11). The first row's typing goes as the press drops it today — no note: the replace is
+       his own act */
+    if (editing) {
+      const was = editing
+      const asked = askDiscardAt({}, ['userrow', 'archrow'])
+      if (asked) {
+        void asked.go.then(go => {
+          const l = latest.current
+          if (go && l && l.work.row?.pid === was && l.canOpen(pid, at)) l.openRow(pid, at)
+        })
+        return
+      }
+    }
+    openRow(pid, at)
+  }
+  /* …the opening itself, once nothing is at risk or he answered Discard */
+  const openRow = (pid: string, at: string) => {
     /* (no row opens on a session that no longer stands — openWork, above) */
     const on = judgedNow(pid)
     if (!openWork('row', { pid, on, typed: typedFrom(on.shown) })) return
@@ -2670,9 +2871,92 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
     if (over) closeRow()
     setFolds(fo => (q ? { tap: over ? { ...fo.tap, [at]: false } : fo.tap, q: { ...fo.q, [at]: !open } } : { ...fo, tap: { ...fo.tap, [at]: !open } }))
   }
-  /* Give access's button: a fresh form from the request, on his screen as it opens */
-  const openGive = (r: AccessRequest) => { openWork('give', { id: r.id, ...giveFrom(r), drawn: { onScreen: shown } }) }
-  /* ESCAPE CLOSES THE OPENED ROW AS ITS CANCEL DOES ((p), his D2396): nothing saved, no question, the keys back on the row;
+  /* Give access's button: a fresh form from the request, on his screen as it opens. Over another request's Give access
+     with two or more boxes changed it asks first (G1-5 — his D3413 139 A): Discard opens the one pressed only where the
+     open form is still the one asked about and the request pressed is still waiting — its form built from the list as it
+     then stands, never the record this press closed over (the Fable check's F1) */
+  const openGiveFor = (id: string) => {
+    const r = waitingHere().find(x => x.id === id)
+    if (r) openWork('give', { id: r.id, ...giveFrom(r), drawn: { onScreen: shown } })
+  }
+  const openGive = (r: AccessRequest) => {
+    if (work.give && work.give.id !== r.id) {
+      const was = work.give.id
+      const asked = askDiscardAt({}, ['giveaccess'])
+      if (asked) {
+        void asked.go.then(go => { const l = latest.current; if (go && l && l.work.give?.id === was) l.openGiveFor(r.id) })
+        return
+      }
+    }
+    openWork('give', { id: r.id, ...giveFrom(r), drawn: { onScreen: shown } })
+  }
+  /* (can the man pressed still be opened where he was pressed — on the list as the page now stands, at that place; an
+     archived man in the Archived fold — read through `latest` by a Discard answered later: F1) */
+  const canOpen = (pid: string, at: string): boolean => {
+    const v = usersView(pageUnit('own'), todayIso(), q, filt)
+    return rowInView(v, pid, archOpenNow) && (!!P(pid)?.archived || placeHolds(v, pid, at))
+  }
+  /* THE PAGE AS IT NOW STANDS, FOR AN ANSWER GIVEN LATER (G1-5): written after every commit (the pattern of FloatWindow.tsx's
+     closeRef), so a Discard pressed after the card stood a while opens from the latest draw, never this press's closure */
+  /* THE OPEN ROW CLOSED BY ITS OWN NAME PRESSED AGAIN, OR BY ESCAPE — ASKING FIRST (G1-5 part (g) — his D3492: card 160 A, the
+     card under the name, the control pressed; card 159 A, at Escape the card at the row's own top right corner, `at`): two
+     or more boxes changed → "Discard what you typed?"; Discard closes it where it is still the row asked about; fewer, it
+     closes at once as before (D2396 (p), as his D3413 140 A and D3492 narrowed it). Never inside closeRow, which is the
+     doors' quiet closer too (the G1-6 check's F3) */
+  const closeAsking = (at?: HTMLElement | null) => {
+    const was = editing
+    const asked = was ? askDiscardAt({}, ['userrow', 'archrow'], at ?? undefined) : null
+    if (!asked) { closeRow(); return }
+    void asked.go.then(go => { const l = latest.current; if (go && l && l.work.row?.pid === was) l.closeRow() })
+  }
+  /* …and "Add a person" at Escape (card 159 A — the card at the form's top right corner); never inside shutAdd, its Cancel
+     and the doors' quiet closer */
+  const escAdd = () => {
+    const asked = askDiscardAt({}, ['addperson'], cornerOf(addRef.current))
+    if (!asked) { shutAdd(); return }
+    void asked.go.then(go => { if (go && latest.current?.work.add) latest.current.shutAdd() })
+  }
+  /* KEEP EDITING BRINGS BACK A ROW HIS SEARCH OR A FILTER TICK HIDES (his D3492, card 161 — D3413 142 A, D3442 reading 1):
+     at any card that named the open row, Keep editing while the row is not drawn for the search or the ticks lets go of
+     the search, and of the ticks where they still hide it (named for his look in the G1-5 report as R16, from D3005 and D3007 — a bell tap on
+     a hidden man lets go of them), Users brought back where another section shows; the row then shown with the keys in
+     the box typed in last, else its first box. The card itself finds no box in a row that is not drawn, so this follows
+     its answer — a step after the press, not inside its handler. That this is enough is the builder's reading, not his
+     words (READING D3413): his D820 says schedulers work mostly at a desk; his D3413 142 A asks for the keyboard up on his iPhone, and
+     whether an iPhone raises it for a caret given just after the press is a question for a walk on his iPhone */
+  const rowHidden = (): boolean => !!editing && !rowInView(view, editing, archOpenNow) && (!!q || filterCount(filt) > 0)
+  const reveal = (pid: string) => {
+    flushSync(() => {
+      if (find) setFind('')
+      if (filterCount(filt) > 0 && !listedWithoutSearch(pid, filt)) setFilt(NO_FILTER)
+      if (usersOutOfSight()) { requestAdminUsers(false); notify() }
+    })
+    const form = document.querySelector<HTMLElement>(`[data-person="${CSS.escape(pid)}"].od-row-on`)
+    if (!form) return
+    const last = lastCaret()
+    const box = last && form.contains(last.box) ? last.box : form.querySelector<HTMLElement>('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])')
+    if (!box) return
+    box.scrollIntoView?.({ block: 'nearest' })
+    caretBack(box)
+  }
+  const watched = useRef<object | null>(null)
+  useEffect(() => subscribe(() => {
+    const s = discardStanding(), l = latest.current
+    if (!s || s === watched.current || !l) return
+    watched.current = s
+    const pid = l.work.row?.pid
+    if (!pid || !s.forms.some(f => f.name === cs(pid))) return
+    void s.done.then(go => { const m = latest.current; if (!go && !discardStanding() && m && m.work.row?.pid === pid && m.rowHidden()) m.reveal(pid) })
+  }), [])
+  const latest = useRef<{
+    work: OpenWork; openRow: (pid: string, at: string) => void; openGiveFor: (id: string) => void; canOpen: (pid: string, at: string) => boolean
+    closeRow: () => void; closeAsking: (at?: HTMLElement | null) => void; shutAdd: () => void; escAdd: () => void; rowHidden: () => boolean; reveal: (pid: string) => void
+  } | null>(null)
+  useLayoutEffect(() => { latest.current = { work, openRow, openGiveFor, canOpen, closeRow, closeAsking, shutAdd, escAdd, rowHidden, reveal } })
+  /* (Escape's closers, handed once to their listeners and reading the latest draw) */
+  const escRowAsking = () => { latest.current?.closeAsking(cornerOf(document.querySelector('.acc-row.od-row-on[data-person]'))) }
+  /* ESCAPE CLOSES THE OPENED ROW AS ITS CANCEL DOES ((p), his D2396 — narrowed by D3413 140 A and D3492: over two or more boxes
+     changed it asks "Discard what you typed?" first): nothing saved, the keys back on the row;
      an open Filter panel answers first. Only while the row is on his screen: Users chosen, the row not hidden by a tick
      or the search. */
   /* (WHERE HE STANDS IN TWO PLACES — decision 1 — THE COPY THAT WAS OPENED, open and closed alike: the row is named to
@@ -2680,7 +2964,9 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      keys go back to the row just closed and never to his other copy higher up the page (fix round 1 — the read of four's
      Astra 3); where a regrouping has since taken him from that place, his row wherever the page now draws it; and
      where the row closed under a heading that folds back with it, that heading — escBackAt, fix round 2) */
-  useEscRow(drawn && editing ? `${rowPlace ?? ARCH_AT}|${editing}` : null, escRowAt, closeRow, FILTER_ESC, escBackAt)
+  /* (…and over two or more boxes changed it asks first, the card at the row's own top right corner — G1-5 part (g), his
+     D3492, card 159 A: closeAsking, read from the latest draw; the keys go back as before once it closes) */
+  useEscRow(drawn && editing ? `${rowPlace ?? ARCH_AT}|${editing}` : null, escRowAt, escRowAsking, FILTER_ESC, escBackAt)
   /* (the ring on his one row where he stands in two places: People's where he is there, else the block's (its named rows,
      then "View only" — U5's R9), else his group's — a landing opens the block or his group for him only where he is not
      on People: landFold) */
@@ -2821,7 +3107,8 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
       </div>
       {addT && (
         <>
-          <div id="accAddBlock" className="od-add" ref={addRef}>
+          <div id="accAddBlock" className="od-add" ref={addRef} style={AT_CORNER}>
+            <Corner />
             {/* "ADD A PERSON" — the page's own section heading (.adm-sub draws it in capitals), as "Waiting for access" */}
             <h4 className="adm-sub">Add a person</h4>
             {/* every change sets its field's mark, inline (the plan's §1.2 — AddTyped) */}

@@ -1,0 +1,39 @@
+WALKER A REPORT (chat 344, W1-W8; build D:/raptor-work/344/bell/dist-fix1; desktop D = Chromium 1536x864, phone P = WebKit 402x874 touch)
+
+Result: 0 FAIL in any lot, and the library's ERRORS row passed in every lot (no console, page or 4xx errors). Every scenario was walked.
+
+All pictures are under D:/raptor-work/344/bell/walk/a/. In each lot folder, each press has a "-0" picture right after it and a settled one. Run-logs and results.json sit beside them.
+
+| ID | Device | Verdict | What the screen showed | Deciding pictures |
+|---|---|---|---|---|
+| W1 pick, 149 gold | D | PASS | 149 slid to blue with Save lit; the top bar's picker to 149 went through ("149" in the button). Display still shown, 149's row closed. Number box, swatch and preview Show-button all back on gold rgb(212,175,55). Save not lit, no passing note, no "Discard what you typed?" card. | r3/w1/03-D-gold-slid.png, 04-D-gold-after-pick.png |
+| W1 pick, 149 saved green first | D | PASS | The same, dropped to the saved green rgb(54,212,54). | r3/w1/12-D-green-slid.png, 13-D-green-after-pick.png |
+| W1 pick via the menu's squadron list, picking 150 (150 made first through "+ New squadron") | P | PASS | Same, both gold and green. 150 went into the button, Display still shown. 149 dropped to its saved colour, and 150 was not given the slide (stayed its start blue rgb(59,130,246)). | r3/w1/18-P-gold-slid.png, 19-P-gold-after-pick.png, 27-P-green-slid.png, 28-P-green-after-pick.png |
+| W2 view switch | D (badge) | PASS | After the slide, the badge went to the member view and the bell opened there. 149 switched on under Show wore saved gold, never the slid blue. Badge back, then Admin → Display: row closed, 149 as saved, no note, no question. | r2/w2/ (-D- pictures: -to-member, -member-bell-149on, -member-bell-list, -display-after) |
+| W2 view switch | P (menu switch line) | PASS | The same through the menu's "Switch to the member view" and "Back to the admin view". | r2/w2/ (-P- pictures, same names) |
+| W3a a 149 line | D | PASS | Saber's bell, 142 and 149 on under Show. Line "Hunter / Given Plan of 149 · Kestrel", tagged 149, made by Kestrel acting in 149. Pressed with 149 slid and 142 in view: it went through to 149 (button read 149), Admin → Users opened. Line read, no note, no card. Back on Display, 149 closed, gold, Save not lit. | r1/w3a/06-W3a-1-slid.png, 10-W3a-1-line-pressed.png, 11-W3a-1-after-line.png, 12-W3a-1-bell-after.png, 13-W3a-1-display-after.png |
+| W3b a 142 line | D and P | PASS | Hunter's bell (see traps for why Hunter): line "Kestrel / Given Plan of 142 · Saber" with 149 slid. It opened Admin → Users, 142 still in view, line read, no note, no card. Back on Display, 149 dropped to gold, Save not lit. | r1/w3/ (-D-W3b-142line-* and -P-W3b-142line-* pictures) |
+| W4 his own account's line | D and P | PASS, shown to him beside W5 | Hunter's line "Hunter / Given Plan of 149: full access to 149 · Saber" pressed with 149 slid. He stayed on Display, the bell stayed open, the line was read, no note, no card, no squadron change. On Display 149 was closed and gold, Save not lit. | r1/w3/ (-D-W4-own-line-pressed, -D-W4-own-after-line, -P-W4-own-*) |
+| W5 line whose input is gone | D | PASS | Hunter filed a Training input for Saber on 15 Dec, then deleted it ("Input deleted"). Saber's bell kept "You were added · Hunter" plus "Deleted · Hunter". With 149 slid, pressing the "You were added" line gave the passing note "That input is gone". He stayed on Display with 142 in view, line read, no card. The slide was kept: 149 still open on the slid colour, Save lit. | r1/w5/19-line-pressed.png (shows note and slid row), 20-after-line.png |
+| W6 Undo of "+ New squadron" 151, with 149 slid | D and P | PASS | Said "Undid: adding a squadron". RECORD: it lands on Admin → Squadrons. Back on Display, 149 closed, saved gold, Save not lit, 151 gone from rows and preview. Redo (149 slid again) said "Redid: adding a squadron", landed on Squadrons, and 151 came back. 149 was dropped to gold. | r1/w6/ (-W6-slid, -W6-after-undo, -W6-display-after-undo, -W6r-after-redo, -W6r-display-after-redo, for both D and P) |
+| W6 second half (Astra's A-S1: Squadron config, one section-order arrow "Move Duties down") | D and P | PASS | RECORD: this Undo DOES keep Display on screen. "Undid: the default arrangement" was said and Admin → Display stayed shown. The row was already closed, 149 gold, Save not lit, no card. Redo did the same ("Redid: the default arrangement"). | r1/w7/ (-A-S1-undo-slid, -after-undo, -display-after-undo, -A-S1-redo-*) |
+| W7 Undo that leaves Display | D and P | PASS | I filed an input on Inputs (Ace, Training) instead of a day note. Undo said "Undid: Ace's Training" and landed on Inputs. RECORD: Display not kept. Back on Display, 149 closed, gold, Save not lit. | r1/w7/ (-W7-undo-*) |
+| W8 Undo takes away the open, slid 151 | D and P | PASS | 151 opened and slid to magenta rgb(246,65,246). Undo: no error, no blank page, "Undid: adding a squadron", landed on Squadrons. 151 gone from Display's list and the preview's Show. Redo: "Redid: adding a squadron"; 151 back, closed, on its start blue rgb(59,130,246). | r1/w6/ (-W8-slid, -W8-after-undo, -W8-display-after-undo, -W8-display-after-redo) |
+
+NOT WALKED or not as the brief wrote it:
+- W3, a day note: I did not make one. W7 used an input filed on Inputs as the "schedule change".
+- W3a's second try with 149 saved green first: not done, because the line is read after one press. The green case is covered by W1.
+- Hunter's "Plan of 149" access for the Hunter runs was set up through Saber's own controls, as the brief said. Nothing was walked as a non-admin.
+- Not exercised at all: the "Not saved" refusal (?savefail), which belongs to the other walker.
+
+Traps met in the library:
+1. The preview's 149 colour is the "Show 149" button's colour, not a number box. `dspPreview` returns no "149" box when the preview says "Nothing new", so a read through it gives undefined on both sides and a check passes on nothing. I read `snap().pv.show` instead. `snap` was the safe helper.
+2. `fileInput` gives no bell line to the actor, and no line to others for an admin-filed input or a member-filed one. Only an input filed for another admin's person makes "You were added · <filer>". The "+ Input makes a bell line" shortcut in the brief therefore needs Hunter filing for Saber's person (select value `stiff`), not Saber filing.
+3. The actor never gets a line for his own change, so Saber cannot test his own bell on lines he made himself. A 149-tagged line in Saber's bell needs Kestrel (ad9, 149 in view) acting, such as "Given Plan of 149". Adding a person (`addPerson`) and Ranger's View of 149 made no line at all.
+4. `fileInput` returns [] (no note) on success, so an empty result does not mean it failed. Check the day window instead.
+5. The delete door is: the Inputs day window, press `.icard-who`, then `#inpEditDel`. No confirm card. The note is "Input deleted".
+6. `lineTap` on the 142 and own lines leaves the bell open. Close it before `onDisplay` or the next scroll.
+7. `A.where().adminPanel` returns the category text with its subtitle ("DisplaySquadron colours›"), so test it with a regex, not equality.
+8. After a first-run phone "+ New squadron", `sqNewAdmin` needs its first real option picked (as in the host probe). Without it Save fails silently.
+
+My scripts are in D:/raptor-work/chats/guard-323/raptor-port/scripts/handpass/c344/: c344-a-h.mjs (helpers), c344-a-w1, w2, w3, w3a, w5, w6, w7 (the walks), and x1 to x8 (my exploration probes, not evidence). Run commands: `node scripts/handpass/c344/c344-a-<w>.mjs --dist D:/raptor-work/344/bell/dist-fix1 --out D:/raptor-work/344/bell/walk/a/<rN>`. I wrote nothing else, changed no other file, and did not commit. Every script ended by `finish()`, which closes its browsers, and no process of mine is left running.

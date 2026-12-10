@@ -341,6 +341,8 @@ Astra and a fresh, blind Opus (the Fable seat — reads owed, D2819); KR-6 its o
 
 ## 12. Questions for him — four cards (D2439)
 
+**ANSWERED — his "Yes as recommended" to questions 31–34 (27 Nov 26, the coordinator's record on the batch `f808642e7`, D2835–D2838): **31 (D2835)** — a bell line about an OPEN request of a man who has moved opens under his new squadron, brought into view first; a request closed before the move stays with the old squadron; the looks for someone who only views, and for an old squadron's admin only, are drawn for him first. **32 (D2836, KR-Q2)** — a window held since his midnight move closes at a pick. **33 (D2837, KR-Q3)** — a holiday waiting for a leave period is dropped at a switch, and its form says "kept only while this window stays open" (new words: Opus drafts, a fresh Fable reads, drawn first — D2441, D1625). **34 (D2838, KR-Q4)** — a box with no Save button is saved into its own squadron first, then the switch goes through in the same press; if that save fails, the switch is stopped ("Not saved", D2594). KR-Q1 held (`[KR-Q1-HELD]`). Where a line below differs, these answers win; KR-1's builder folds them into §3–§5 and §8 (D2836 removes Q2's case, D2837 adds the form's words and its drop, D2838 makes the save-then-switch with its failure stop part of KR-2's closing step; D2835 is the bell door's, KR-4, with K10's root under D2834).** **Settled 28 Nov (chat A211): D2835's bell squadron — which squadron a bell line about a moved man's open record enters — is K10-c's (`docs/superpowers/plans/2026-11-28-msq-s1-k10-root-plan.md` §3.2, §8); KR-4 only converts the bell door's order (close, no refusal) and changes no squadron it enters.** **D2837's words are settled and built (his D2900, 28 Nov 26, chat A211): the waiting holiday's line reads "It is kept only while this window stays open, and saved by itself as soon as a leave period covers it." (`ui/HolidaysPanel.tsx`, pinned by `holidayspanel.test.tsx`); KR-4 still owes the test that the form stays open when its "Add a leave period for …" button changes page.**
+
 **Q1 — Words for three rare presses while a save has failed.**
 *Situation:* rare, any admin. A save of his has not gone through — the "Not saved" band with Retry is up — and, before
 pressing Retry, he taps a card on the OIL list that would bring another squadron, presses Redo where it would change the
@@ -456,3 +458,299 @@ accepted 1 (A1 — its re-architecture of the Undo rejected), rejected 0.** Astr
 
 **Chat 205's answers (27 Nov), folded:** its three silent closes called with no argument; open-unchanged counts for the
 close; KR re-points its three files' refused lines (§3, §10). **The coordinator's trimming:** §11.
+
+---
+
+## 16. G1 — "Discard what you typed?" (his D3349, 5 Dec 26), and who does what from here (his D3350)
+
+**Round 3, by chat A291 (Opus), 5 Dec 26 — after two fresh Fable checks: round 1's
+(`../briefs/2026-12-05-msq-guard-g1-plan-fable-check.md`, F1–F20) and round 2's
+(`../briefs/2026-12-05-msq-guard-g1-plan-fable-check-r2.md`, R2-1–R2-12); every code claim re-read by the host and
+found true: the five own pages unmount at a page change while the Leave War and the Tracker doze, `ui/Shell.tsx`; the
+Calendar window floats, `ui/DaysWindow.tsx`; `globalUndo` is synchronous, `undo/timeline.ts`; the Undo hook
+`squadronRefusal` and its `UNSAID`, `state/undo-wire.ts`. Round 1 (A285) is in git at `56d963eb7`, round 2 at
+`12d7ddce8`; this section states the whole plan as it now stands.** The plan's reads stop here (the cap of about three
+rounds, D70): what is left goes into the step briefs, each of G1-2, G1-3 and G1-4 checked by a fresh Fable before its
+build. Nothing of G1 is built before G1-0 comes back from him. It began as the recommendation of Fable's two views put
+to him with the question (`../briefs/2026-12-05-msq-guard-fable-view-1.md`, `…-view-2.md`); where they and this section
+differ, his ruling D3349 decides, then this section.
+
+**What he ruled (D3349):** D2825 stands — the doors refuse nothing for open work — but **an open form with two or more
+boxes filled or changed is never lost silently**: at a pick, the switch to or from the member view, **a page change
+within one squadron**, a bell line, an Undo or a Redo, one question comes first, "Discard what you typed?", **Discard**
+(the form closes, its typing dropped, the press goes through) or **Keep typing** (nothing changes: he stays where he
+was, the form as it stood). With fewer boxes the door closes it quietly, as §1–§5 say. "Not saved" (§5 step 2) and the
+Tracker's own question (§5 step 4) stand unchanged. Its narrowing of D2821: on Admin → Users within one squadron, a bell
+line about another man asks over two or more boxes. **D3350:** Opus plans and builds; fresh Fable helpers only check
+each high-risk step, read the code and design the walk.
+
+### 16.1 The readings — each put to him at G1-0, one question each with a worked example (D2611; nothing built on one before his answer)
+
+**ROUND ONE ANSWERED, 5 Dec 26 — his D3364 (cards 116–122, chat A297):** Q-A **1** (every window or row he fills in);
+Q-B **as recommended** (one control one box, counted when it differs from how the form opened; typed and put back does
+not count); Q-B2 **always asks**; Q-D **B** (his question unchanged, the form's name on the card's lighter second line,
+drawn `04d`); Q-G **as stated** (never counted); Q-K **1** (a tap outside a sheet asks too, narrowing his 4 Sep rule and
+D2176 for half-filled forms only); card 122 **B** — on a phone the question is the app's card at the press, as on a
+desktop (D1626 kept; no bottom panel). The card's look: his D3365 (look A, Panel — [QCARD-REDESIGN]); G1-2 draws its
+card in that look. The reading "a box the app fills itself is not counted" was told on the page and not contradicted.
+**Round two is next** (Q-C, Q-E, Q-F, Q-H, Q-I, Q-J, L5, W4, and the three the cards' Fable read added) — drawn first
+where a picture is needed. Q-C and Q-J stand (Q-A was not "only the big forms").
+**ROUND TWO ANSWERED, 7 Dec 26 — his D3413, "ok all as recommended" (cards 137–144):** Q-H **137 A** (Undo and Redo
+ask where they would close the form; Keep editing = the step not made); Q-E **138 A** (Logout asks, before the Tracker's
+question); Q-F **139 A** (another row, another Give access, another squadron's row ask — narrows D2821); **140 A** (✕ and
+Escape ask on every window, Cancel never); **141 A** (the Input window asks at ONE change, at ✕ and a pick alike);
+L5 **142 A** (Keep editing scrolls an unseen form back, cursor in its box); W4 **143 A** — **the safe answer reads
+"Keep editing" everywhere: read "Keep typing" in this section and §16.2–§16.3 as "Keep editing"**; Q-C **144 A** (forms
+counted one by one; Discard closes every open form). The fold's readings were told and not contradicted (D3413's row).
+**Round two as put:** cards 137–144 on a new page,
+https://claude.ai/artifact/3EtHvaYjrfkopBamNqhAYc (round one's page is his other account's) — 137 Q-H, 138 Q-E, 139 Q-F
+(with Give access and Squadrons), 140 ✕ and Escape, 141 the Input window's one change (A / B / C), 142 L5, 143 W4, 144
+Q-C. **Q-I and Q-J told in the fold, not asked:** pressed on the running app, the Tracker's question and this one never
+meet at "Edit details" (the tap outside asks first, his 121) — the order where both are due at one press (the Calendar
+window over the Tracker) told as the planner's reading; no Inputs tab or month loses two boxes. The facts, pictures and
+drawing: `../../mock/2026-12-07-g1-round2/` (README §Facts, SUMMARY); the cards' Fable read:
+`../briefs/2026-12-07-msq-guard-g1-round2-cards-fable.md` (its "could not check" list goes into G1-1 … G1-4's briefs).
+
+The planner's recommendation follows each; the record of D3349 gains each answer as it comes. **Round one for him:
+Q-A, Q-B, Q-B2, Q-D, Q-G; round two the rest** (Q-C and Q-J fall away if Q-A is answered "only the big forms").
+- **Q-A Which windows count as "a form".** *Example:* Saber opens the Input window, picks Leave and two dates, then
+  picks 149 — the card, or closes quietly? *Choices:* (1) every window or row with boxes he fills — the Input window, a
+  Users row, Give access, "Add a person", "+ New squadron", a place's row, the SANS and Inputs calendar settings, a
+  holiday form, the Tracker's "Edit details", a Leave War sheet that loses its words; (2) only the big forms, "Add a
+  person" and "+ New squadron" — the Input window then closes quietly with its words. A question sheet (the medical, OIL
+  or cancel-reason questions), the OIL list's picks and Sort all count under neither. *Recommended:* 1 (F1) — and said
+  plainly that the card is then far commoner than the "Add a person" case he ruled on.
+- **Q-B What counts as "a box filled or changed".** *Example:* in "Add a person" he types a name and picks two dates in
+  one range: two boxes → the card; a name alone: one → quiet. *Recommended:* one control is one box, however many ticks
+  or dates it holds; a box counts when its value differs from what the form opened with (typed words, a pick, a tick);
+  typed and put back as it was, it does not (F3, R2-8).
+- **Q-B2 A sheet read in or a file picked, nothing else typed.** *Example:* on the Calendar he reads in the year's
+  holiday sheet, does not yet save it, then picks 149. *Choices:* it counts as one box, so it closes quietly and the
+  sheet is gone; or it always asks. *Recommended:* it always asks — it is the most work a form can hold (R2-8).
+- **Q-C Two forms, one box each.** *Example:* one number changed in the SANS calendar's settings and a name typed in
+  Quals' new qualification, then a pick: the card, or quiet? *Recommended:* counted per form (his words: "an open form
+  with two or more boxes") — quiet; with a form of two boxes and one of one open together, the card comes and Discard
+  drops both (F2).
+- **Q-D The card's words.** *Example:* a Leave War "New leave war" sheet half filled, he on the Inputs page, picks 149.
+  *Choices:* his words alone, "Discard what you typed?"; or the form named, "Discard what you typed in <the form>?",
+  and with two counted forms "…in 2 forms?" (new words — Opus drafts, a fresh Fable reads, D2441). *Recommended:* the
+  form named, since it may be out of sight (F4, R2-9). **Changed by G1-0's Fable read (chat A294, 5 Dec 26 —
+  `../briefs/2026-12-05-msq-guard-g1-0-fable-read.md` W1–W3):** the form's heading does not fit inside his sentence for
+  most forms ("…in ST-02 — details?", "…in Bandit?"), and "2 forms" is a count where names can stand. Put to him (card
+  119) as A, his words alone, or **B (recommended): his question unchanged, the form's name on the card's lighter second
+  line (`.askcard-sub`), two forms named "Add a person · SANS settings"**; drawn `04d`. W3's table of each form's line is
+  the builder's, each name read off the running app first (the Tracker's window is headed "ST-02 — details", not
+  "Edit details").
+- **Round two gains, from that read:** Keep typing with the form scrolled out of sight — bring it into view (Fable's
+  recommendation, as Undo moves only to what is out of view) or leave the screen (L5, drawn first, keyboard up);
+  "Keep typing" against the Input window's own "Keep editing", one family (W4 — his words, a note for him only); and,
+  from the cards' own Fable read (`../briefs/2026-12-05-msq-guard-g1-cards-fable.md`, his call, 5 Dec 26): ✕ and Escape
+  on any window with two boxes filled — ask the same? (Fable: yes, Cancel alone never asking); the Input window's two
+  questions (its own ✕ asks at ONE change, D1622; a pick at TWO); Q-C's pair of forms must be two that can really be
+  open at once; what a change he did not press (midnight, another admin) does to a half-filled window. Card 121 names
+  D2176 (17 Nov 26, the OIL award editor drops its change on a click outside) as a rule A narrows — the award editor
+  counted, one rule. The fold carries the reading "a box the app fills itself (a new leave war's Name, D2158) is not
+  counted". Build
+  notes, told not asked: where the pressed row is the menu's last, the 9px is measured from the menu's foot (L2); the card
+  at Undo, a page change, the bell and the ☰ menu is drawn before those doors are built (P7).
+- **Q-E Log out.** *Example:* "Add a person" half typed, he presses Log out. *Recommended:* it asks too; the card comes
+  before the Tracker's question at Log out, and D2594's own question for "Not saved", where built, first of all
+  (F9, R2-7).
+- **Q-F Opening another row or form in its place, on Admin → Users and Admin → Squadrons.** *Example:* "+ New squadron"
+  half typed, he opens 149's row. *Recommended:* it asks (D2821's own case, and Squadrons' alike — F7).
+- **Q-G A box that saves itself when left, or whose window keeps its words when it closes:** never counted — it is
+  saved, not lost. *Examples:* Saber types remarks on a held bid on the Leave War, then picks 149 — the remarks are
+  saved on 142 and nothing is asked; a plan's name half typed is saved as the plan's name (D2838). *Recommended:* as
+  stated (R2-5; §3's "Lost" column decides which boxes are lost).
+- **Q-H Undo and Redo.** *Example:* Bandit's Users row open, two boxes changed; Undo would take back adding Bandit.
+  *Recommended:* it asks wherever the step would close or replace the form — by leaving the page or the squadron, or in
+  place (the record under it removed, the Inputs page turned to the SANS calendar or another month); nothing is asked
+  where the form stays open (F8).
+- **Q-I The Tracker's question and this one in one press.** *Example:* Saber has moved two events on the Tracker's
+  chart, not saved, and its "Edit details" window is half filled; he picks 149 — which question comes first?
+  *Recommended:* this one first, then the Tracker's — so "Keep typing" never comes after the chart edits were
+  discarded; Keep typing or the Tracker's Stay each make nothing (F16).
+- **Q-J The Inputs page's own tabs (list, calendar, Medical) and a month turned,** where they close a day's window:
+  *Example:* on the Inputs calendar he opens 14 March and fills a new note's words and its type, then presses the
+  Medical tab. *Recommended:* the same rule as a page change. (If no day window reaches two boxes under Q-B, this is
+  told, not asked — G1-1 checks.)
+- **Q-K A tap outside a sheet that closes on it** (found by G1-0's drawing, 5 Dec 26 — `../../mock/2026-12-05-g1-discard-card/` 04x, 04y). *Today:* "New leave war" half filled (a name and dates), he taps a page name, ☰ or the squadron button: the sheet closes, its name and dates gone, nothing asked, and the press itself does nothing more (the sheet's backdrop, or on a phone its catch-all, takes it); the Tracker's "Edit details" the same on a phone. D3349's list (a pick, the view switch, a page change, a bell line, Undo, Redo) does not name it, and his rule that a popup closes on a click outside (4 Sep 26, the project guide's standing UI rules) made it so. *Choices:* (1) such a tap asks too when two boxes would be lost — "Discard what you typed?", Keep typing leaving the sheet open; (2) leave it: a tap outside closes quietly, as today. *Recommended:* 1 — the same loss as a pick, one rule; it narrows the 4 Sep rule for forms only, every other popup still closing on a tap outside.
+- **Told, not asked — each stated on the card's page, the planner's readings marked so:** a refresh, the browser's Back
+  or closing the tab cannot show the card (the browser's own prompt still comes for an unsaved change, `storage/boot.ts
+  guardUnload`); a change he did not press (his midnight move, his rights changed, another admin's change) asks
+  nothing, as §0; a form's own Cancel, ✕ or Escape keeps what it does today, and G1 never doubles the Input window's
+  own "Close it and lose them?" or "Discard and open" — where one of those is asked, G1's is not (F6); opening one form
+  over another outside Users and Squadrons (the Tracker's "Edit details" on another event, the Calendar's holiday form
+  to its Every-Monday form) keeps what it does today; G1 asks once per press, however many forms would be lost, and the
+  Tracker's question may follow it (Q-I) (R2-10); *the planner's reading:* a bell line answered Keep typing stays
+  unread and its list as it was, the ☰ menu closed as at a refusal today (D2627 A11, A16 — rulings about a refusal,
+  shown on the card's drawing); *to check before G1-4's brief:* whether the Tracker page's own Undo and Redo (its
+  `trackerUndoEngine`) close an open "Edit details" — if so, it is put to him, D3349 naming "an Undo" with no exception.
+
+### 16.2 Where it sits in the door order (§5) — the planner's reading, F16
+
+**Step 3a — after steps 1–3 (not saved, a save going), before 3b and 4 (the Tracker):** count; a form of two or more
+boxes the press would lose → the card. **Keep typing** → stop: nothing closed, nothing said, the press not made, the
+caret back in the box it was in (restored, not merely left — a desktop click moves focus to the control first, and the
+Undo press leaves the box on Safari on purpose, `topstate.ts offCaret`). **Discard is carried with the press** — in its
+opts, as `skip` is (`GuardOpts` travel with one press the whole way) — naming the forms it was answered for; it is good
+until that press ends (entered, Stay, a refusal, dropped by a later press), never a module flag of one turn. Step 5
+re-runs 1–3, and 3a only for a counted form the answer did not name (R2-1). The form is closed by step 6 (`closeOpen`)
+with everything else, so a later Stay, or "Not saved" at step 5, leaves the form whole; a save the closing itself
+starts that then fails (step 7) leaves him on 142 with the form gone — he had answered Discard (R2-11). **What answers a
+standing card:** a second door pressed (by the keys) replaces it, as §5 step 4's question; his midnight move, a
+sign-out, the form closed or the target squadron removed under it answer it Keep typing and drop it (F17). **The
+guards (F19, R2-4):** the squadron doors are held by one choke point — `closeOpen` requires the Discard the press
+carries; in the test set-ups it throws when a counted form of two or more is open and no answer was carried, and the
+entry checker (§7) makes the same check. The page door, Q-J's tabs and G1-5's rows reach neither `closeOpen` nor an
+entry; they are held only by roll-call tests — every caller of the store's `setPage`, every caller of the Inputs page's
+tab and month setters, the row openers of Users and Squadrons — the weaker guard, said so.
+
+### 16.3 The steps, in order
+
+- **G1-0 (now, beside KR-1b): his card, drawn and asked.** The card drawn on the real app, desktop and his iPhone
+  (402 × 874), at a pick with "Add a person" half typed, and the out-of-sight case on the phone — "Add a person" typed, the people list
+  scrolled until the form is off the screen, then a pick (a Leave War sheet cannot be out of sight at a pick: a press
+  outside it closes it first — Q-K); both wordings of Q-D drawn,
+  and Keep typing's bell-line and ☰-menu readings. A fresh Fable reads the look and every word (D2441). Put to him in
+  the two rounds of §16.1, Q-K in the first. **Drawn 5 Dec 26 (chat A291):** `../../mock/2026-12-05-g1-discard-card/`
+  (its README: the card hangs 9px under the pressed 149 row, the menu kept open under it, 300 wide; Discard the app's
+  danger button on the left, Keep typing filled on the right with the keys on it; the card must sit inside the squadron
+  menu's own wrapper above its layer, 490, or the menu closes under it — a build requirement; "today" on this build is
+  the pre-KR-4 refusal "Blocked: add or cancel the new person, then pick 149."; not yet drawn: Keep typing's bell-line
+  and ☰-menu readings, the ☰ menu's list, a page change, Undo). Still owed before it goes to him: a fresh Fable's read
+  of its look and words (D2441). **~3–4 h.**
+- **KR-1b → KR-3 → KR-4 as §11** (they build the closing; G1 adds a question in front of it). KR-4's builder keeps
+  forms of one box where a case would now ask, and names each case it narrows. **Between KR-4 and G1 the batch drops
+  two-box forms silently: it does not go to his look in that state** (F20).
+- **G1-1 (after KR-4 and his answers): the count.** Every family hands its count of boxes filled or changed (Q-B, Q-B2) —
+  **a box counts only if §3's "Lost" column loses it** (R2-5) — and, beside it, **the record its form edits** (collection
+  and id) where it has one and the page it is drawn in (R2-3b), by its own path (F18): `useGuardOpen` gains a fifth
+  argument (its fourth, `counts`, stays until KR-5); the older hook's reporters (the Input window, the templates, the
+  holiday and Every-Monday forms, both settings windows, the four Users rows) are each moved to it or handed a count;
+  each Leave War sheet a `count` on its entry in the war's list (`WarSheet`, `state/guard.ts`); the Tracker one number
+  across its bridge. Users' file is held by no other chat now (A217's section closed — the KR-1b brief of 5 Dec); a
+  check of the live chats before it is touched (D3352). The table of rows gains two columns — "counted (Q-A)" and "lost
+  at a page change" (G1-3). KR-5's removal list is re-read after G1-1, so it takes out no report G1 reads. Tests first:
+  each family at 0, 1, 2. **~6–8 h.** Opus builds.
+  **Built so far (chat 314, 8 Dec 26 — `src/ui/msq-guard-count.test.tsx`, red first):** the seam (`ui/guard.ts
+  useGuardCount`, `formCount`, `formsAtRisk`, `countAsks`; the table's `form: { at, page }` column — Q-A's seventeen rows,
+  the Input window `at: 1`; `formCounts` for `lwsheet` and `trk`; `useGuardOpen`'s fifth argument); counts from Admin →
+  Users (whole, short and archived row, Give access, "Add a person"), Admin → Squadrons (three), both settings windows,
+  a holiday, Every Monday, a sheet read in (`always`), Quals' new qualification (one box), the Input window (both
+  shapes); the record each edits in the change stream's own names (`people/<pid>`, `settings/accessreq:…`,
+  `settings/unit:…`, `settings/place:…`, `inputs/<iid>`). **Chat 316 (8 Dec 26), red first:** the Tracker's three forms —
+  "Edit details", the event editor of Edit chart layout and the flex settings (an admin's) — each its count across
+  `role.js` (now one count a form open; Q-A's "every window he fills in" read as these three — the builder's reading, to
+  name in G1-2's brief with the Export options, Show All's editor and the lull pop-ups left out); the war's seam
+  (`<Sheet count>`, `sheetcount.ts changedBoxes`) and four sheets: "New leave war", Rename a Required row, the Required
+  panel (wired, its test owed) and a Manning row's numbers. A survey of every war sheet:
+  `../briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md` — eight more sheets lose boxes (the bid window, the drag window,
+  a counter, the event window and its presets' add row, the day list's and the OIL tracker's award editors, the OIL credit
+  bar, the exact-days calendar), and two findings go to G1-2's brief (boxes that save only on blur are lost at a door that
+  blurs nothing; the presets opened from the event window drop the event's draft). **Chat 321 (8 Dec 26; its first commits say 317, a number the bell chat held):** the
+  Required panel's test (it counted already) and the record of the two settings sheets — a Manning row's numbers and a
+  Required row's name are both in the war's one settings record, `lw.config/all` (`sheetcount.ts LW_SETTINGS_RECORD`;
+  coarse — G1-4 reads it so), red first in `g1-sheet-count.test.tsx`; the eight other sheets built by two helpers in their
+  own copies (his D3490), joined here — their counts and readings in the handoff block's chat 321 line. **KR-5's removal
+  list re-read after G1-1 — nothing comes out yet:** G1-1 reads none of it (every count goes through `useGuardCount` or
+  a sheet's `count`), but G1-2 does — `workSay`/`SAYS` for the card's second line (the form named, D3364 Q-D B: "Every
+  Tuesday", not the row's fixed name); `useGuardSection`, `usersOutOfSight`, `squadronsOutOfSight`, `calendarOver`,
+  `winAbove`, `trackerBehindInfo` and the bridge's `behind: 'info'` for Keep editing's "bring it into view" (D3413 142
+  A); `dirty`, `holds`, `rowRefuses`, `rowReachable` and `whatIsOpen` until G1-2's choke point is built (§16.2). The
+  reports `inputsset`, `sansset`, `everywd`, `holiday` feed only `dirty`/`holds`, but `holimport`, `qualsnew`, the
+  Users and Squadrons rows and `oilrevise` are their rows' `open()` — never removable with them. KR-5 Part B is re-read
+  again after G1-2, then after G1-4, taking out only what no G1 step reads. G1-2's brief:
+  `../briefs/2026-12-08-msq-guard-g1-2-brief.md` (a fresh Fable checks it, D3350). **Left (superseded by chat 316's
+  line above where they differ):** each Leave War sheet's `count` (the seam is there,
+  `state/guard.ts WarSheet.count` — every sheet of the plan §3's `lwsheet` losses, read the war's rulings first) and the
+  Tracker's "Edit details" count (`tracker/role.js onTrackerFormCount` — its fields in `tracker/app/core.js`); then KR-5's
+  removal list re-read; the inputs day (`inputsday`) left out of the forms — its one lost box, the picker's ticks, never
+  reaches two (Q-J, told), its note boxes saving as left (the builder's reading, to name in G1-2's brief).
+- **G1-2: the question at the squadron doors.** One card, one helper `askDiscard(skip)` (go / stay), at step 3a of the
+  pick (bar, ☰), the switch both ways, the bell (a line, the lit bell, the OIL tap, the SANS reminder, a holiday's
+  line), the page door that brings his own squadron back, the OIL list's card; the choke point (§16.2). The ☰ menu's
+  early close before a question (`state/pick.ts pickWillAsk`, the walk fault of 23 Nov) folds in G1's card, as must the
+  bell's list and the menu's page links (F13); what answers a standing card (F17). **High risk — a fresh Fable checks
+  the brief.** Tests first (the D9 family in `msq-guard-drops`): two boxes typed at each door → the card; Keep typing →
+  nothing moved, the form as typed, no write; Discard → moved, the form gone, nothing stored; one box → no card;
+  Discard then the Tracker's Stay → the form whole; Discard, then a save the door waits for, then step 5 → no second
+  card. **~6 h.**
+- **G1-3: a page change within one squadron — a new door, narrow (F10, F11, F12).** It asks only for the forms (as Q-A
+  is answered) **that page change itself would lose**: those drawn inside the page being left (Inputs, Quals, Logic,
+  Help, Admin mount only while shown — `ui/Shell.tsx`) and the windows `setPage` closes today (both settings windows —
+  `state/view.ts setPage`, `ui/pops.ts`) (R2-12). A form that survives the change (the Calendar window, the OIL list, a
+  Leave War sheet, a Tracker window, Logic's edit mode where it survives) is not counted and not closed; nor are
+  Admin's sections, which stay mounted when another shows (`ui/AdminPage.tsx`) — no question there. Discard → the page
+  changes exactly as today, nothing else closed; nothing is refused — **"Not saved" does not stop a page change**
+  (D2594 stops only the squadron doors; Log out apart — Q-E). The door asks nothing where the page asked for is the page
+  shown. **Its callers listed first — every caller of the store's `setPage`** (nine files: `Shell.tsx`, `Drawer.tsx`,
+  `topstate.ts`, `adminopen.ts`, `WelcomeBack.tsx`, `interactions.ts`, `leavewar/sync.ts`, `Login.tsx`, `logout.ts`),
+  Quals' "+ Add person" and "Edit on 142 →", the welcome card's "Check my quals", the Leave War's links into Inputs, the
+  board's own bell, the Inputs page's own tabs and month (Q-J), Log out (Q-E), and **a bell line of the same squadron,
+  whatever Q-F's answer** (D3349's narrowing of D2821 rules it): it asks for **what its own opening would close or
+  replace** — the open row or form on Users, plus, where it changes page, what that page change loses; a line that
+  opens nothing asks nothing; a line opening another input over a changed Input window is that window's own "Discard
+  and open" (F6, R2-6). Each caller that sets something before the page (a line marked read, a list closed, a tab and
+  month, a row to open — `topstate.ts openNotice`, `adminopen.ts`) asks first and sets only after Discard, by the "press
+  run again" pattern (`ownPageRefused(…, again)`, `state/store.ts`). **The Undo's own page change (`state/store.ts
+  stepPage`) is never given the question** — a card there would stop the page but not the step; the hook asks for it
+  (G1-4, R2-4). §12's owed test joins here: the holiday's "Add a leave period for …" (`leavewar/sync.ts openNewPeriod`)
+  changes page with no card and the Calendar still open. **High risk — a fresh Fable checks the brief.** **~6–8 h.**
+- **G1-4: Undo and Redo, at the hook that already exists (F14, R2-2, R2-3).** The press cannot know beforehand which
+  step `globalUndo` takes, whether another refusal stops it, or where it lands — so the question is asked **inside
+  `state/undo-wire.ts squadronRefusal`**, the last refusal asked before anything moves: when a counted form would be
+  lost, it raises the card (through a seam, as the guard's `say` is — the hook is in `state/`, the card and the engine
+  in `ui/`) and hands back `UNSAID` (the "already said" reason the top bar passes over, K8's mechanism). On Discard the
+  press is run again with an answer that **names the step and its direction** (the entry's number, undo or redo); a
+  second run that reaches the hook with another step asks afresh. The step goes through only if every refusal asked
+  **before the hook** passes again. **What closes the form:** row 21 (the squadron changes) — `closeOpen`, as KR-4;
+  every other case (a landing on another page of the same squadron, an in-place loss) — the hook closes nothing: the
+  answer only lets the step through, and the form goes as it goes today (its page unmounts, its record goes); nothing
+  else is closed. The hook learns the two cases it answers nothing for today — the same-squadron page landing and the
+  in-place losses — from G1-1's record and page. **Two refusals come after the hook** (the second conflict check and the
+  apply's own refusal, `undo/timeline.ts globalUndo`): they can still refuse once the form is gone, as an Undo moves the
+  page before it is refused today — named in §14 risk 7 and filed with group B's Undo. An Undo that changes, not
+  removes, the man whose Users row is open: the row's own judge and its "row changed while it was open" note stand —
+  read before the brief; if it drops typing, back to him. Keep typing puts the caret back (the first run on Safari
+  already left the box). The presses: the top bar (`ui/topstate.ts globalUndoEngine`), the board's pair, the Leave War
+  Events sheet's — one engine. `undo/timeline.ts` is left alone; anything the hook cannot reach → STOP, back to him with
+  its cost. **Tests first:** each of the three presses; row 21; a same-squadron page landing; both in-place cases of
+  Q-H; Keep typing → the step not taken, nothing marked blocked, the same step offered at the next press; Discard then a
+  refusal asked before the hook → the form whole; one box → no card; a step that leaves the form open → no card.
+  **High risk — a fresh Fable checks the brief.** **~4 h.**
+- **G1-5: another row or form opened in its place — Admin → Users and Admin → Squadrons** (only if Q-F is yes): asks
+  first. **~2.5 h.**
+- **G1-6: a form's own ✕, Escape and a tap outside (his D3364 Q-K, D3413 140 A; Cancel never)** — added by chat 321, 8
+  Dec 26, on G1-2's Fable check (`../briefs/2026-12-08-msq-guard-g1-2-brief-fable-check.md`, question 1): no step held
+  it. After G1-2 (it reuses G1-2's helper, `askDiscard({ forms, at })`, which counts and closes nothing itself), beside
+  G1-5 (other files): the Leave War's `Sheet.tsx` backdrop, ✕, Escape and its phone-wide shield in one place; the
+  floating windows' ✕ and Escape (Inputs and SANS settings, the holiday and Every-Monday forms); the Tracker's "Edit
+  details" and its dark surround; the two OIL award editors (D2176 narrowed). The Input window keeps its own "Close it
+  and lose them?" (F6 — G1 never doubles it). The survey's finding 1 is G1-6's: a tap outside on his iPhone blurs
+  nothing, so a blur-only box is blurred (or saved) before the sheet closes. **High risk — a fresh Fable checks the
+  brief.** **~5–6 h.** G1-2 itself is split, one builder after the other: G1-2a (the helper, the card, Keep editing, the
+  choke point, the pick and the switch) ~6–7 h, G1-2b (the bell, the page door, the OIL list's card) ~4–6 h — the
+  brief's Revision 2.
+- **The merge boundary (F20):** G1-2 … G1-6 reach the batch together, so no build asks at a pick but not at a tab or a ✕.
+- **Then §11's KR-5 … KR-8, K10-c/d, K11, K12 as the handoff lists.** KR-8's records gain G1's lines (the permissions
+  table untouched — G1 changes who may do nothing). **K12's browser list gains** (Fable's round-1 §6): the card on his
+  iPhone at each door — not under the ☰ panel or the bell's list, not behind the keyboard, both buttons in thumb's reach,
+  the page behind not scrolling; Keep typing puts the caret back in the same box at the same place, and the iPhone
+  keyboard returns; a box that saves on leave is saved once, never into the next squadron; Escape = Keep typing, Enter
+  never Discards by default, Tab stays inside the card, a screen reader hears the question; a double tap, and a second
+  door while the card stands; "Not saved" up → the Retry note, never the card; the out-of-sight form, both answers; the
+  Tracker's question and the card in one press; the holiday's button — no card, the Calendar open; the OIL list's card
+  with picks made; Undo and Redo at each of the three presses, one the app refuses before it moves (changed by Viper) —
+  the form still there; his PC at 125%, the card beside a movable window.
+
+**What G1 changes in this plan's earlier sections (D201):** §1's "go through … no note" now reads "after the question,
+where a form of two or more boxes would be lost"; §3's "Lost" column is lost only after Discard, and it decides which
+boxes G1 counts; §5 gains step 3a (§16.2); §8.1's D1 cases keep one box (G1-2 adds the two-box cases); §12's Q4 answer
+(D2838) is Q-G's source; §14 risk 7 (row 21) is answered by G1-4, its two later refusals named there. These sections are
+left as written and this section wins where they differ.
+
+**Size:** G1-0 ~3–4 h; G1-1 … G1-5 ~24–28 h (Fable's sizes, taken) — the guard rail's remaining building moves from
+about 35–40 h to about 62–72 h. **Reads:** the plan's two Fable checks are done (rounds 1 and 2); G1-2, G1-3 and G1-4
+each a fresh Fable check of its brief (D3350); the code reads after KR-4 then cover G1 too (Astra, a fresh Opus, a fresh
+Fable, the security reader — each blind).

@@ -1,3 +1,5 @@
+/* first, before any module that reads the browser's store: a preview link's own saved data (his D3356) */
+import './storage/dataspace-boot'
 import { StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import './ui/scheduler.css'
@@ -33,8 +35,9 @@ async function boot(): Promise<void> {
   setToast(toast)
   HOOKS.toastBatch = toastBatch   // one press, one message — where one press says two true notes ([AMEND-SMALL-SEEN] 1; engine/hooks.ts lists them)
   const { postman } = await bootApp(chooseBackend(), bootPolicyFrom(import.meta.env as any))
-  /* the ?savefail test switch (D1666) starts refusing saves only now, once the boot's own writes are done */
-  armSaveFail()
+  /* the ?savefail test switch (D1666) starts refusing saves only now, once the boot's own writes are done — and, with
+     the switch on, sent: the saver is handed over so what the boot queued lands first ([SAVEFAIL-SWITCH-SIGNIN]) */
+  armSaveFail(postman)
 
   /* the indicator and the unload guard hang off the postman */
   setSaveStatusSource(postman)

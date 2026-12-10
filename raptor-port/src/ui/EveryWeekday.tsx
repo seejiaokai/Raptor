@@ -18,7 +18,7 @@ import { getFlyPlan, removeFlyRule, setFlyRule, type FlySave } from '../state/fl
 import { validIso, type FlyCls, type FlyRule } from '../state/flyplan-model'
 import { WD_LONG, sayDateY, sayDateYY } from './daysfmt'
 import { DateBox } from './DateBox'
-import { useGuardWork } from './guard'
+import { useGuardWork, useGuardCount } from './guard'
 
 type Cls = 'day' | 'night' | 'nf'
 /* a rule is never "no flying set" from this form: a Saturday has none until he says otherwise, and a rule that said
@@ -47,11 +47,18 @@ export function EveryWeekday({ wd, from: from0, unit, onClose }: {
   const [ends, setEnds] = useState(false)
   const [until, setUntil] = useState('')
   const [err, setErr] = useState('')
-  /* SOMETHING IN IT PRESSED — a choice, a date — not as it opens with one choice lit: the guard counts the form then, and
-     the Calendar stays open for it (ui/guard.ts — his D2654 E1) */
+  /* SOMETHING IN IT PRESSED — a choice, a date — not as it opens with one choice lit: the guard counts the form then
+     (ui/guard.ts — his D2654 E1; the Calendar stayed open for it until his D2825 — a door now closes it, what was pressed
+     dropped, until G1 asks first, D3349) */
   const [pressed, setPressed] = useState(false)
-  /* …and the window's own title, which the guard's note quotes ("save or cancel “Every Tuesday”" — D2729; K3) */
+  /* …and the window's own title. The guard's note quoted it ("save or cancel “Every Tuesday”" — D2729; K3) until KR-5
+     took those words out; nothing reads it now — kept for G1-1 (KR-5 brief, Part B; ui/guard.ts workSay) */
   useGuardWork('everywd', pressed, `Every ${name}`)
+  /* G1-1 — its boxes that differ from how it opened (his D3364 Q-B: one control one box — the class, the from date, "no
+     end" or "a date", the until date; ui/guard.ts useGuardCount) */
+  const [start] = useState(() => ({ cls, from, ends, until }))
+  useGuardCount('everywd', { boxes: (cls !== start.cls ? 1 : 0) + (from !== start.from ? 1 : 0) + (ends !== start.ends ? 1 : 0)
+    + (until !== start.until ? 1 : 0) })
   /* any change to the form takes the last complaint down — it was about what the form held then */
   const edit = <T,>(set: (v: T) => void) => (v: T) => { setErr(''); setPressed(true); set(v) }
 
@@ -71,8 +78,9 @@ export function EveryWeekday({ wd, from: from0, unit, onClose }: {
 
   const fromSaid = validIso(from) ? sayDateYY(from) : '…'
   const untilSaid = validIso(until) ? sayDateYY(until) : '…'
+  /* its ✕ and Escape ask "Discard what you typed?" at two boxes changed, Cancel never (his D3413 140 A — FloatWindow's `asks`) */
   return (
-    <FloatWin id="everywd" title={`Every ${name}`} testid="win-every" className="everywin" onClose={onClose}>
+    <FloatWin id="everywd" title={`Every ${name}`} testid="win-every" className="everywin" onClose={onClose} asks={['everywd']}>
       <div className="every-lab" id="everyClsLab">Flying</div>
       <div className="every-seg" role="group" aria-labelledby="everyClsLab">
         {CHOICES.map(c => (

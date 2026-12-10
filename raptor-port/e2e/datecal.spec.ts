@@ -207,6 +207,10 @@ for (const [what, viewport, touch] of [['a phone', PHONE, true], ['a desktop', D
       await expect(page.locator(win)).toBeVisible()
       await expect(page.locator('[data-testid="every-from"]')).toBeFocused()
       await page.keyboard.press('Escape')
+      /* From and Until both changed: the window's Escape asks "Discard what you typed?" first (his D3413 140 A) */
+      await expect(page.locator('[data-testid="discard-card"]')).toBeVisible()
+      await expect(page.locator(win)).toBeVisible()
+      await page.locator('[data-testid="discard-go"]').click()
       await expect(page.locator(win)).toHaveCount(0)
       await expect(page.locator('[data-testid="win-days"]')).toBeVisible()
     }

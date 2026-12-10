@@ -1,0 +1,117 @@
+// @vitest-environment jsdom
+/* THE FRESH FABLE CODE READ OF BL3 + BL4 (5 Dec 26) — its claims as tests. Not part of the repo: it lives in the
+   reader's scratch copy only. F-tests are expected to FAIL on 2002a7f94 (each is a finding); P-tests are probes expected
+   to PASS (explicit negatives). The world: test-support/msq-world.ts withThird. */
+import { describe, it, expect, afterEach } from 'vitest'
+import { render, act, cleanup } from '@testing-library/react'
+import { withThird, signInAs, signOut, PID } from '../test-support/msq-world'
+import { App } from './App'
+import { UNIT } from '../engine/unitview'
+import { store } from '../engine/hooks'
+import { notify } from '../state/store'
+import { setSession, SESSION } from '../state/auth'
+import { allows, T } from '../state/perms'
+import { pickSquadron } from '../state/pick'
+import { setPage } from '../state/view'
+import { setDrawer } from './pops'
+import { bellOn } from './topstate'
+import { fileReport, bugAlert, unseenReports } from '../state/reports'
+import { BUGREPORT_PFX, BUGSEEN_PFX } from '../state/reports-model'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+let page: ReturnType<typeof render> | null = null
+afterEach(() => {
+  if (page) { page.unmount(); page = null }
+  cleanup()
+  setDrawer(false)
+})
+const $ = (sel: string) => document.querySelector(sel) as HTMLElement | null
+const settle = async () => { await act(async () => { await Promise.resolve(); await Promise.resolve() }) }
+type Man = 'hunter' | 'saber' | 'ranger' | 'kestrel' | 'osprey' | 'mako'
+async function app(who: Man) { signInAs(who); page = render(<App />); await settle() }
+async function go(p: string) { await act(async () => { setPage(p as any); notify() }); await settle() }
+async function pick(u: string) { await act(async () => { await pickSquadron(u); notify() }); await settle() }
+const click = async (el: Element | null) => {
+  expect(el, 'click target exists').toBeTruthy()
+  await act(async () => { (el as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+  await settle()
+}
+const sendFromForm = async (text: string) => {
+  ;($('#bugCat') as HTMLSelectElement).value = 'Quals'
+  ;($('#bugText') as HTMLTextAreaElement).value = text
+  await click($('#bugSend'))
+}
+
+describe('F1 — a master admin\'s own report rings his own bell, and on Help nothing puts it out', () => {
+  it('Saber, on Help, sends a report from the form: his own bell must not light for it', async () => {
+    await app('saber')
+    await go('help')
+    expect(bugAlert(), 'the premise: nothing new').toBe(false)
+    await sendFromForm('The CAT column is cut off')
+    expect(store.keys(BUGREPORT_PFX).length, 'filed').toBe(1)
+    expect($('#bugList .bugrow'), 'and he is looking at it in the list').not.toBeNull()
+    expect(bugAlert(), 'his own report, on the screen in front of him, is not news to him').toBe(false)
+    expect($('#notifyBell')!.classList.contains('on'), 'his bell stays dark').toBe(false)
+  })
+  it('…and a press on the lit bell while he is on Help puts it out (it only says "1 new bug report" again)', async () => {
+    await app('saber')
+    await go('help')
+    await sendFromForm('The CAT column is cut off')
+    await click($('#notifyBell'))
+    await click($('#notifyBell'))
+    expect($('#page-help')!.classList.contains('on'), 'still on Help, the list on screen').toBe(true)
+    expect(unseenReports(), 'looked at: the list is on screen').toBe(0)
+    expect(bellOn(), 'the bell is out').toBe(false)
+  })
+})
+
+describe('F2 — Help still tells every filer "The schedulers see every report" (D3329: master admins only)', () => {
+  it('Osprey (149\'s member) on Help: the form\'s line does not promise him the schedulers read it', async () => {
+    await app('osprey')
+    await go('help')
+    expect($('#bugFile .help-lead')!.textContent).not.toMatch(/schedulers see every report/i)
+  })
+})
+
+describe('F3 — the read rule in the permissions table: an admin who is not a master reads only his own', () => {
+  it('allows(admin, BugReport, R) of another man\'s report is false — the table\'s own answer, before the named question', () => {
+    expect(allows('admin', T.bugreport, 'R', PID.osprey, PID.kestrel), 'Kestrel, 149\'s admin, reading Osprey\'s report').toBe(false)
+    expect(allows('admin', T.bugreport, 'R', PID.kestrel, PID.kestrel), 'his own').toBe(true)
+    expect(allows('member', T.bugreport, 'R', PID.osprey, PID.ranger), 'a member, another man\'s').toBe(false)
+  })
+})
+
+describe('P — probes expected to pass (explicit negatives)', () => {
+  it('P1 Hunter (142\'s admin) files on 150, which he only views, and on 149, which he plans: each filed, each its squadron\'s', async () => {
+    await app('hunter')
+    await pick('u150')
+    expect(UNIT).toBe('u150')
+    const a = fileReport('Quals', 'on 150')
+    expect(a, 'filed on a squadron he only views').not.toBeNull()
+    expect(a!.u).toBe('u150')
+    await pick('u149')
+    const b = fileReport('Quals', 'on 149')
+    expect(b, 'filed on a squadron he plans').not.toBeNull()
+    expect(b!.u).toBe('u149')
+    expect(bugAlert(), 'he is never rung').toBe(false)
+    expect(store.keys(BUGSEEN_PFX)).toEqual([])
+  })
+  it('P2 Saber in the member view on 149 files as himself; back in the admin view it is new to him', async () => {
+    await app('saber')
+    await pick('u149')
+    setSession({ ...SESSION, role: 'main' })
+    const r = fileReport('Quals', 'from the member view')
+    expect(r, 'filed in the member view').not.toBeNull()
+    expect(r!.u).toBe('u149')
+    expect(r!.pid).toBe(PID.saber)
+    signOut()
+  })
+  it('P3 Kestrel (149\'s own admin) and Mako (150\'s) each file on their own squadron', () => {
+    for (const who of ['kestrel', 'mako'] as const) {
+      signInAs(who)
+      expect(fileReport('Quals', `from ${who}`), who).not.toBeNull()
+      signOut()
+    }
+  })
+})

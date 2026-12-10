@@ -47,13 +47,13 @@ import { afterSchedMutate } from './view'
 import * as view from './view'
 import { histPush, histInit, histSnap, histRestore, schedFields } from './history'
 import { setSession as authSetSession, canEditSched, SESSION, setMe, DEFAULT_ME, setLgEdit } from './auth'
-import { me, roleOf, isAdmin, mayViewAsMember, switchRoleInForce, pageUnit, lwUnitNow, trkUnitNow, pickStandsOn, maySchedEditPage, trackerCoverKind, pageOffered, myUnit, heldByMemberView } from './perms'
+import { me, roleOf, isAdmin, mayViewAsMember, maySwitchViewHere, switchRoleInForce, pageUnit, lwUnitNow, trkUnitNow, pickStandsOn, maySchedEditPage, trackerCoverKind, pageOffered, myUnit, heldByMemberView } from './perms'
 import { holdNow, setBands, warBand, setHoldRelease, setEnteredByPick, enteredByPick, pickBand, memberViewBand, schedMoveBand, type MoveBand, type HoldKind, type TrkCover } from './typing-hold'
 import { endUndoSession } from '../undo/timeline'
 import { setRole as lwSetRole } from '../leavewar/state/store'
-import { endTrackerSession, trackerSwitchAsk, trackerSwitchNeeds } from '../tracker/role.js'
-import { refuse, closeShown, checkEntry, rawOnPurpose, type GuardOpts } from './guard'
-import { saveGoing, waitForSave, dropDoorWait } from './doorwait'
+import { endTrackerSession, trackerSwitchNeeds, trackerSwitchAskAtDoor, trackerStayStanding, trackerEndArrange } from '../tracker/role.js'
+import { refuse, closeOpen, checkEntry, checkPress, rawOnPurpose, passOf, askDiscardAt, type GuardOpts, type PagePass } from './guard'
+import { saveGoing, waitForSave, dropDoorWait, closeThenEnter, discardFirst } from './doorwait'
 import { rebindStorageUnit, storageHeld } from '../tracker/storage.js'
 import { isHydrated, hydratePlan, hydrateRolesFor, persistWb } from './persist'
 import { deferEffect, CmdRefused, setPermissionResolver, commitProjection, onPipelineBegin, deriveActor, definePermission, anyone, activeEnvelope, isCommitting } from '../command'
@@ -85,7 +85,9 @@ export function getVersion() { return VERSION }
    the gate (loadWeek, initStore, toggleRole, …) — deferEffect returns false and
    notify runs inline exactly as before, so behaviour is unchanged. */
 export function notify() { if (deferEffect(realNotify)) return; realNotify() }
-function realNotify() { maybeReenter(); landOffEditSched(); landOnOfferedPage(); publishBands(); VERSION++; listeners.forEach(f => f()) }
+/* (while a landing's closing runs — LANDING, below — the page is only told: no re-entry and no second landing may start
+   inside it, the brief's F1) */
+function realNotify() { if (!LANDING) { maybeReenter(); landOffEditSched(); landOnOfferedPage() } publishBands(); VERSION++; listeners.forEach(f => f()) }
 /* THE PAGES A SQUADRON HE ONLY VIEWS OFFERS (his D2381 — its View-only Sched and Help alone; perms.ts viewOnlyPick,
    pageOffered), a standing check on every notify, beside the Edit Schedule landing above:
    - the squadron in view moved, or his rights did, under a page it does not offer (a pick — enterSquadron below lands
@@ -95,6 +97,18 @@ function realNotify() { maybeReenter(); landOffEditSched(); landOnOfferedPage();
      are always his own squadron's for a View holder (perms.ts pageUnit 'own'), and landing him on 149's schedule
      instead would drop the tap. */
 let LANDED = { unit: '', page: '' }
+/* THE APP'S OWN PAGE MOVES, NAMED (G1-3 — its brief's F10; §4.1 row 20): every view.setPage in this file says what it carries,
+   so the test set-ups' page check (state/view.ts setPage → testing/entry-checker.ts `page`) can tell a press that loses a
+   counted form unasked from a move the app makes by itself. In the app nothing reads it. A press's own page change carries
+   its press's answer or mark instead (setPage, ownFirst, stepPage, the landings below) */
+const APP_MOVE = {
+  notOffered: { app: 'a page the squadron in view no longer offers' },
+  pageBack: { app: 'the landing puts back the page he was on: nothing of it is lost' },
+  editOff: { app: 'Edit Schedule no longer his to edit' },
+  session: { app: 'the session changed (Logout asks first, in ui/logout.ts; a sign-in holds no form)' },
+  rights: { app: 'his rights changed without his press' },
+  reentry: { app: 'a re-entry that keeps the squadron in view keeps his page' },
+} as const satisfies Record<string, PagePass>
 /* an open Leave War window holds the landing while it is up — its words and its band stay in sight (D2243, D2323); once
    the last one goes the page is told, band or no band (the release handed to typing-hold.ts, at this file's
    setHoldRelease), and the landing runs then (the fresh Opus read of 23 Nov 26, F1; the fix rounds' read, Astra 1) */
@@ -106,7 +120,7 @@ function landOnOfferedPage(): void {
   const opened = view.CURPAGE !== LANDED.page && UNIT === LANDED.unit
   if (!pageOffered(view.CURPAGE) && !warHeld()) {
     if (opened && !ENTERING) landOnOwnPage(step)
-    else view.setPage('viewsched')
+    else view.setPage('viewsched', APP_MOVE.notOffered)
   }
   LANDED = { unit: UNIT, page: view.CURPAGE }
 }
@@ -114,13 +128,34 @@ function landOnOfferedPage(): void {
    unsaved chart edits (the member view), entering would drop them, so it asks first, the pick's own question over the page
    he is on (his D2318, D2637; the night of 24 Nov 26, Opus F1, Fable F1). He stays where he was until he picks one: Save or
    Discard opens the page he tapped; Stay, or a Save the gate refuses, leaves him there with the draft. */
-/* THROUGH THE PAGE DOOR (step K6 — the guard rail's plan §4.2 steps 5 and 6, §4.5 steps 3 and 5): a landing a door's press
-   made (`kept` — the door and its opts, handed over by setPage below) ends the windows that only show things and the two
-   edit modes in the run that enters his own squadron, never earlier: after the Tracker's question, so a Stay closed
-   nothing; and after that question is answered Save or Discard it asks the guard again with the door it kept — a window
-   or a failed save may have arrived while the question stood — and waits again for a save still going. Refused: nothing is
-   entered, the page stays as it was, and the press's `then` never runs. A landing no door made (a test's raw page change)
-   is as before. `want` — the page he opened; null for a press that opens no page (ownSquadronFirst). */
+/* THROUGH THE PAGE DOOR, AS A DOOR THAT GOES THROUGH (step KR-4 — his D2825; the KR plan §5, steps 3b to 8 inside the
+   landing; D2594, D2627 A9, A13, A20, D2838). A landing a door's press made (`kept` — the door, its opts and the press's
+   own `then`, handed over by setPage below) goes on in the door's order:
+   - the Tracker, as a door that goes through asks it (tracker/role.js trackerSwitchAskAtDoor — a box another of its jobs
+     asked ended first, a question already standing answered Stay and waited for whole), behind its own gate: the Tracker
+     held on the squadron in view for his chart edits. A press with nothing of its own to ask still answers a question
+     another press left standing Stay and waits for it (trackerStayStanding), so the earlier press never goes on after this
+     one and nothing is left open at the entry. Stay: nothing closed, nothing changed;
+   - after Save or Discard, the guard asked again with the door it kept ("Not saved" refuses, the Retry note — the one
+     refusal left) and a save still going waited for;
+   - what is open closed (state/guard.ts closeOpen, the door's `skip` left out — the OIL list's card keeps its list), with
+     THE PAGE HE WAS ON DRAWN, NOT THE PAGE ASKED FOR, AND NO SECOND LANDING OR ENTRY STARTED WHILE IT RUNS (the brief's
+     F1): the page is already set to the one he asked for when the landing runs, and the landing runs inside a notify;
+     each close notifies again, and a box left as it closes saves and notifies too, so without both the landing would start
+     again inside its own closing — on an Undo's road (stepPage) with no door kept, entering his own squadron before the
+     rest had closed, the rest then closing under it. The page is put back first, as the Tracker's question puts it back,
+     and LANDING holds every check notify() runs (realNotify) until the closing is done;
+   - a save that closing started: the doors' one wait (state/doorwait.ts), the page he was on still drawn, the landing's
+     answer still to come (LANDASK) — landed, the door's checks once more, then the entry; "Not saved", refused with the
+     Retry note (an ending of his: a line's, the bell's), or nothing said (the page door, the card: no ending yet — Q1), his
+     own squadron not entered, what closed staying closed; a press meanwhile drops it, nothing said;
+   - the entry, the page he asked for, then the press's own `then` — before the page is told, so what the press sets is in
+     place when the page is drawn.
+   Refused, Stay, closeOpen's false (a Leave War sheet that would not close — a fault): nothing is entered, the page stays
+   as it was, and the press's `then` never runs — so a caller that hands what it sets to `then` sets nothing. A landing no
+   door made (a test's raw page change, the app's own moves) asks nothing and closes nothing, as before. `want` — the page
+   he opened; null for a press that opens no page (ownSquadronFirst). */
+let LANDING = false
 function landOnOwnPage(step: KeptDoor | null): void {
   const asked = landOwn(view.CURPAGE, KEPT ?? step)
   if (asked) LANDASK = asked
@@ -128,22 +163,68 @@ function landOnOwnPage(step: KeptDoor | null): void {
 function landOwn(want: string | null, kept: KeptDoor | null): Promise<boolean> | null {
   const home = myUnit(todayIso())
   const trk = trkUnitNow()
-  const asked = storageHeld() && trk && trk !== home ? trackerSwitchAsk(String(unitById(home)?.num ?? home)) : null
-  if (!asked) { if (kept) closeShown(); enterSquadron(home, holdNow() === 'war', true); return null }
-  if (want != null) view.setPage(pageOffered(LANDED.page) ? LANDED.page : 'viewsched')
+  /* (the press's own "still goes through", where it handed one — G1-fix5 item 9, state/guard.ts GuardOpts `still`: judged
+     after his answer before Save or Discard acts; his home itself is always his, so none is needed for the landing) */
+  const asked = storageHeld() && trk && trk !== home ? trackerSwitchAskAtDoor(String(unitById(home)?.num ?? home), false, kept?.opts.still) : kept ? trackerStayStanding() : null
+  if (!asked) {
+    /* "NOT SAVED" AND A SAVE STILL GOING ARE ASKED BEFORE ANYTHING CLOSES (KR's FULL check, 6 Dec 26 — the fresh Fable's
+       F2; the plan §5, steps 2 and 3 before 6). A press through setPage or ownSquadronFirst asked both in this same turn,
+       so here they pass at once. An Undo's landing (row 13, stepPage) did not: the door asked before the step, the step
+       then wrote, and the landing runs on the step's own notify — so its save may be going, or refused, by now. The
+       landing closed his window first and looked at the save after: refused in the same turn, it entered his own squadron
+       under "Not saved"; going and then refused, it left him where he was with his typing dropped. Refused: the page he
+       was on, nothing closed, nothing entered (the page door's own refusal says nothing yet — Q1). Going: the doors' one
+       wait, then the whole order again (landAfterAsk). The page he was on is put back first, as landThrough's first act
+       is, so the refusal is asked on the page that stays drawn. */
+    if (kept && want != null) view.setPage(pageBack(), APP_MOVE.pageBack)
+    if (kept && refuse(kept.door, home, kept.opts)) return null
+    if (kept && saveGoing()) {
+      const waits: Promise<boolean> = waitForSave().then(r => r === 'go' && landAfterAsk(want, kept, home))
+        .then(go => { if (LANDASK === waits) LANDASK = null; return go })
+      return waits
+    }
+    const r = landThrough(want, kept, home)
+    if (typeof r === 'boolean') return null
+    const waits: Promise<boolean> = r.then(go => { if (LANDASK === waits) LANDASK = null; return go })
+    return waits
+  }
+  if (want != null) view.setPage(pageBack(), APP_MOVE.pageBack)
   const done: Promise<boolean> = asked.then(go => {
     if (LANDASK === done) LANDASK = null
-    return go ? landAfterAsk(want, kept, home) : false
+    if (go) return landAfterAsk(want, kept, home)
+    /* (a Stay — his own, or the question's because the press no longer stood: where it no longer stands, its `gone` runs
+       here too, as after every other wait — a bell line read, "That input is gone", his D3368; G1-fix7 item 4, the fresh
+       Opus's read of fix round 6, F3. A press that still stands and was answered Stay: nothing, as before) */
+    if (kept) goneSince(kept.opts)
+    return false
   })
   return done
 }
 function landAfterAsk(want: string | null, kept: KeptDoor | null, home: string): boolean | Promise<boolean> {
+  if (kept && goneSince(kept.opts)) return false
   if (kept && refuse(kept.door, home, kept.opts)) return false
   if (kept && saveGoing()) return waitForSave().then(r => r === 'go' && landAfterAsk(want, kept, home))
-  if (kept) closeShown()
+  const r = landThrough(want, kept, home)
+  if (r === true) { kept?.then?.(true); notify() }
+  return r
+}
+/* the page he was on (the landing's last), or the squadron in view's View-only Sched where that is gone */
+const pageBack = (): string => (pageOffered(LANDED.page) ? LANDED.page : 'viewsched')
+/* the closing, a save it started, the entry (above); true — entered; false — not (closeOpen's false); a promise — waiting
+   for the save the closing started, true once entered by landAfterAsk */
+function landThrough(want: string | null, kept: KeptDoor | null, home: string): boolean | Promise<boolean> {
+  if (kept) {
+    if (want != null) view.setPage(pageBack(), APP_MOVE.pageBack)
+    let ok = false
+    LANDING = true
+    /* (what the press carries into the closing: his answer — asked in ownFirst before the page (G1-2b), or in the Undo's own
+       hook before its step (G1-4, kept with the step's page by stepPage); the landing never builds a pass of its own) */
+    try { ok = closeOpen(kept.opts.skip ?? [], passOf(kept.opts)) } finally { LANDING = false }
+    if (!ok) return false
+    if (saveGoing()) return waitForSave().then(r => r === 'go' && landAfterAsk(want, kept, home))
+  }
   enterSquadron(home, holdNow() === 'war', true)
-  if (want != null) view.setPage(want)
-  notify()
+  if (want != null) view.setPage(want, kept ? passOf(kept.opts) : {})
   return true
 }
 /* …AND A TAP THAT OPENS A WINDOW ON THAT PAGE WAITS WITH IT (the night of 24 Nov 26, the re-walk's B1 — a bell line's
@@ -169,12 +250,20 @@ export const landingAsk = (): Promise<boolean> | null => LANDASK
    read, an intent, a tab and month) and so must ask first.
    The two rules for a caller (§4.5): what it sets before the page, it asks about first; what it opens after the page, it
    hands to the door as `then`. Inside this file the landings, the entry and the session reset keep calling view.setPage:
-   the app's own moves, never a press (§4.1 row 20). */
+   the app's own moves, never a press (§4.1 row 20).
+   SINCE STEP KR-4 (his D2825) THE DOOR REFUSES ONLY FOR "NOT SAVED" (D2594) — what is open closes in the landing (above) —
+   AND IT CAN STOP AFTER ITS FIRST ASK PASSED: a save the landing's own closing started, then "Not saved"; a Leave War sheet
+   that would not close. So the first rule no longer covers a caller: what it sets on the way, it hands to the door as
+   `then` too (ui/topstate.ts openNotice, ui/adminopen.ts openAdminUsers, leavewar/sync.ts openWarAt and openNewPeriod,
+   state/belltap.ts openBellRequest's toast — the brief's F2), so a stopped press sets nothing. Its first ask stays: it
+   refuses before anything is closed or set. */
 export type PageGo = 'went' | 'asked' | 'refused'
 /** a door's opts at the page door: which door the press came by (its note's ending and place — 'line', 'bell', 'card'; a
  *  plain page change 'page') with the guard's own opts (the pressed line, the rows it leaves out) */
 export type PageOpts = GuardOpts & { door?: string }
-type KeptDoor = { door: string; opts: GuardOpts }
+/* `then` — what the press opens once the page is there, carried to the landing, which runs it itself when it waited (step
+   KR-4: before the page is told, so what the press sets is in place when the page is drawn) */
+type KeptDoor = { door: string; opts: GuardOpts; then?: (waited: boolean) => void }
 /* the door and opts a passing press is going through, kept for the landing's second ask (§4.5 step 3) */
 let KEPT: KeptDoor | null = null
 /* THE PRESS THIS TURN WENT THROUGH (the kept door's source when a caller names none): a caller that asks first with its own
@@ -183,8 +272,21 @@ let KEPT: KeptDoor | null = null
    the first ask's door, so a refusal after the Tracker's question still says the line's or the bell's own ending, at its
    own control, never the page door's silence. Good for the synchronous turn it was set in. */
 let PRESSED: KeptDoor | null = null
+/* …AND THE CALLER'S OWN `still` AND `gone` GO ONTO THE DOOR IT REUSES (G1-fix9 item 2 — his D2233; the security read of fix
+   round 8, S9-1): a caller that names no door may still hand its own "does this press still stand" (leavewar/sync.ts
+   openNewPeriod builds one for every caller). Before, the kept door came back as it was, so that `still` was dropped —
+   after the card, a save or the landing's question nothing judged the press again, and it went through for a step that
+   then did not happen. Now: its `still` is judged with the kept door's own (both, where each has one), its `gone` takes the
+   kept door's place; the door's name, its line and the rest of its opts stay the first press's. A copy — the turn's kept
+   door itself is never changed */
+function ownOnto(k: KeptDoor, opts: GuardOpts | undefined): KeptDoor {
+  if (!opts?.still && !opts?.gone) return k
+  const was = k.opts.still, own = opts.still
+  const still = was && own && was !== own ? () => was() && own() : own ?? was
+  return { ...k, opts: { ...k.opts, ...(still ? { still } : {}), ...(opts.gone ? { gone: opts.gone } : {}) } }
+}
 function pressDoor(door: string | undefined, opts: GuardOpts | undefined): KeptDoor {
-  if (door === undefined && PRESSED) return PRESSED
+  if (door === undefined && PRESSED) return ownOnto(PRESSED, opts)
   const k: KeptDoor = { door: door ?? 'page', opts: opts ?? {} }
   if (!PRESSED) { PRESSED = k; queueMicrotask(() => { PRESSED = null }) }
   return k
@@ -214,20 +316,62 @@ export function ownSquadronRefused(door?: string, opts?: GuardOpts, again?: () =
   if (!awayFromOwn()) return false
   return ownRefused(pressDoor(door, opts), again)
 }
+/* THE PRESS JUDGED AGAIN AFTER A WAIT (G1-fix6 item 3 — Astra's read of fix round 5, finding 2): a press that handed its
+   own `still` (state/guard.ts GuardOpts — the bell's input line: the line still his, its input still there) is judged
+   after the page door's "Discard what you typed?" card, after a save it waited for, and before a landing's closing that
+   follows a wait — before anything closes or the page changes. Before, the same squadron's page change after Discard left
+   Help and dropped "Report a problem" for an input deleted while the card stood, and only then found it gone. False: its
+   `gone` runs (a bell line's tap again — read, "That input is gone", his D3368) and this door does nothing more. Never on
+   a press's first run: what it opens there is judged by the press itself, as before */
+function goneSince(o: GuardOpts | undefined): boolean {
+  if (!o?.still || o.still()) return false
+  o.gone?.()
+  notify()
+  return true
+}
+/* the opts a press takes onto the other squadron's road: the same-squadron door's own mark left behind (G1-2b — the Fable
+   check F3) */
+const otherRoad = (o: PageOpts): PageOpts => (o.asks === 'undrawn' ? (({ asks: _samePage, ...r }) => r)(o) : o)
 /** THE PAGE DOOR — every page change by a press */
 export function setPage(p: string, o: PageOpts = {}, then?: (waited: boolean) => void): PageGo {
+  /* (a bell press hands its `still` — the test set-ups' check, a no-op in the app: G1-fix7, state/guard.ts STILL_DOORS) */
+  checkPress(o.door, o)
   if (p === view.CURPAGE || pageOffered(p)) {
-    view.setPage(p)
+    /* G1-3b — A PAGE CHANGE WITHIN ONE SQUADRON ASKS (his D3349, D3413; drawn on card 154 for the top bar's page tabs, the ☰
+       menu's page links and the bell's bug-report tap — the G1-3 brief's Revision 3 and its Fable check F1): with two or more
+       boxes typed in a form the change loses (G1-1's `form.page`), "Discard what you typed?" first — here, before view.setPage;
+       the page asked for being the page shown asks nothing. A window kept across a page change is neither named nor closed
+       (ruled D3442, card 154's reading 8 — the `page` column). The ask leaves out what the press carries: his answer
+       (`discard` — the Tracker brought forward at Logout, this door's own re-run) and the mark of a press not drawn yet
+       (`asks: 'undrawn'`, put at that press's own call, never here — so a new caller asks: fail-safe). While the card stands
+       the door answers 'asked' and nothing more happens; Keep editing — nothing ever does, `then` never runs; Discard — the
+       press runs again on this one road, his answer in its opts, `then` told it waited, the page redrawn after */
+    if (p !== view.CURPAGE) {
+      const asked = askDiscardAt(o, 'page')
+      if (asked) {
+        void asked.go.then(go => {
+          if (!go || goneSince(o)) return
+          setPage(p, { ...o, discard: [...(o.discard ?? []), ...asked.named] }, then ? () => then(true) : undefined)
+          notify()
+        })
+        return 'asked'
+      }
+    }
+    view.setPage(p, passOf(o))
     if (then) { notify(); then(false) }
     return 'went'
   }
-  const { door, opts } = doorOf(o)
+  /* (a mark of the same-squadron door — 'undrawn' — never rides onto the other squadron's road, which asks on its own (G1-3b's
+     Fable check F4); an Undo's waited page carries his answer instead, so it asks only for a form the answer does not name
+     (G1-4); the press's run again keeps its whole opts) */
+  const { door, opts } = doorOf(otherRoad(o))
   return ownFirst(p, pressDoor(door, opts), () => { setPage(p, o, then) }, then)
 }
 /** THE SAME DOOR FOR A PRESS THAT OPENS A WINDOW AND NO PAGE (the holiday's bell line, D2627 A19): on his own pages'
  *  squadron `then` runs at once; on another, his own squadron comes back first — the guard, the wait, the Tracker's
  *  question and the second ask — and `then` only once it is in view */
 export function ownSquadronFirst(o: PageOpts, then: (waited: boolean) => void): PageGo {
+  checkPress(o.door, o)
   if (!awayFromOwn()) { then(false); return 'went' }
   const { door, opts } = doorOf(o)
   return ownFirst(null, pressDoor(door, opts), () => { ownSquadronFirst(o, then) }, then)
@@ -240,37 +384,68 @@ export function ownSquadronFirst(o: PageOpts, then: (waited: boolean) => void): 
    setPage notified at once, so 142 was entered inside snapView, ahead of the Undo: the saved row was put back while the
    kept copy of 142's calendar (state/plan-foreign.ts keptPlan), entered too early, still held the edit — the Undo half
    applied (K7's report, finding 1; ui/msq-inputscal-own-calendar.test.tsx). The door it asked through is kept (STEP) for
-   that landing alone, so the landing still closes the windows that only show things and asks again after the Tracker's
-   question, as the door's own landing does; it is spent on the first notify after it, whatever that notify lands.
+   that landing alone, so the landing goes through the door's whole order (since step KR-4: what is open closed after the
+   Tracker's question, a save that closing started waited for — row 13 of the KR plan §5's table) as the door's own landing
+   does; it is spent on the first notify after it, whatever that notify lands. Its door is the page door's ('page' — no
+   door is named on this road), which has no ending of his yet: a refusal there says nothing, as built until Q1.
    A save still going: the door's own wait, the page asked for again once the saver has answered (ownFirst's `again`),
    as K6 left it. Its answers are the door's: 'went' (the page set, the landing to come on the step's notify), 'asked',
-   'refused' (the note said, nothing changed). */
+   'refused' (the note said, nothing changed).
+   `o` — WHAT THE UNDO'S PRESS CARRIES (G1-4 — his D3413 137 A; the G1-4 brief's Revision 3 B6–B9, the second Fable check's
+   F6): "Discard what you typed?" was asked in the Undo's own hook, before the step (state/undo-wire.ts squadronRefusal), and
+   his answer (`discard`, the forms he discarded) is carried by the page change, by the kept door to the landing's closing and
+   page, and by the waited page — there with the door named and `discard` always present, so the page door asks only for a
+   form his answer does not name. With nothing asked it carries nothing, and the test set-ups' page check still catches a
+   form a page change would lose unasked. */
 let STEP: (KeptDoor & { page: string }) | null = null
-export function stepPage(p: string): PageGo {
-  if (p === view.CURPAGE || pageOffered(p)) { view.setPage(p); return 'went' }
+export function stepPage(p: string, o: GuardOpts = {}): PageGo {
+  if (p === view.CURPAGE || pageOffered(p)) { view.setPage(p, passOf(o)); return 'went' }
   const k = pressDoor(undefined, undefined)
   if (refuse(k.door, myUnit(todayIso()), k.opts)) return 'refused'
-  if (saveGoing()) { void waitForSave().then(r => { if (r === 'go') setPage(p) }); return 'asked' }
-  STEP = { ...k, page: p }
-  view.setPage(p)
+  if (saveGoing()) { void waitForSave().then(r => { if (r === 'go') setPage(p, { door: 'page', discard: o.discard ?? [] }) }); return 'asked' }
+  STEP = { ...k, opts: { ...k.opts, ...o }, page: p }
+  view.setPage(p, passOf(o))
   return 'went'
 }
 /* one body for both (§4.5: the page door is ownSquadronFirst plus view.setPage, so the two can never differ) */
 function ownFirst(p: string | null, k: KeptDoor, again: () => void, then?: (waited: boolean) => void): PageGo {
   if (refuse(k.door, myUnit(todayIso()), k.opts)) return 'refused'
-  if (saveGoing()) { void waitForSave().then(r => { if (r === 'go') again() }); return 'asked' }
+  if (saveGoing()) { void waitForSave().then(r => { if (r === 'go' && !goneSince(k.opts)) again() }); return 'asked' }
+  /* "DISCARD WHAT YOU TYPED?" FIRST (G1-2b — his D3349; a bell line of his own squadron pressed while he views another, the
+     one road a person takes to this door — the placements' fact 2; the G1-2b brief's Fable check F2): after the refusal and
+     the save wait, before the page and the landing (whose Tracker question comes after it — Q-I), never in landOwn (an
+     Undo's landing asks in the Undo's own hook, before its step — G1-4). A page change loses Help's "Report a problem" too ('signout' — his D3442 reading 6); no page
+     (the holiday's line) loses only what the closing closes. While the card stands: 'asked', nothing more. Keep editing:
+     nothing ever happens, `then` never runs. Discard: this door run again with his answer in its kept opts (the door and its
+     line kept, so a later "Not saved" still says the line's own ending), `then` told it waited — so a press that waited
+     judges again whether it is still his to open */
+  const d = askDiscardAt(k.opts, p != null ? 'signout' : 'all')
+  if (d) {
+    void d.go.then(go => {
+      if (!go || goneSince(k.opts)) return
+      const k2: KeptDoor = { ...k, opts: { ...k.opts, discard: [...(k.opts.discard ?? []), ...d.named] } }
+      const then2 = then ? () => then(true) : undefined
+      const run = (): void => { ownFirst(p, k2, run, then2) }
+      run(); notify()
+    })
+    return 'asked'
+  }
+  /* (the press's `then` travels with its door to the landing: where the landing waits — the Tracker's question, a save its
+     own closing started — it runs `then` itself, once his own squadron and the page are in view, before the page is told) */
+  const kt: KeptDoor = then ? { ...k, then } : k
   const was = LANDASK
   let asked: Promise<boolean> | null
   if (p != null) {
-    KEPT = k
-    try { view.setPage(p); notify() } finally { KEPT = null }
+    KEPT = kt
+    /* (the page change carries what the press carries: his answer, or the Undo's mark) */
+    try { view.setPage(p, passOf(k.opts)); notify() } finally { KEPT = null }
     asked = LANDASK !== was ? LANDASK : null
   } else {
-    asked = landOwn(null, k)
+    asked = landOwn(null, kt)
     if (asked) LANDASK = asked
     else notify()
   }
-  if (asked) { void asked.then(go => { if (go) then?.(true) }); return 'asked' }
+  if (asked) return 'asked'
   /* (the page asked for is the page shown — or, with no page, his own squadron is in view — before `then` runs) */
   if (p != null ? view.CURPAGE !== p : awayFromOwn()) return 'refused'
   then?.(false)
@@ -283,7 +458,7 @@ function ownFirst(p: string | null, k: KeptDoor, again: () => void, then?: (wait
 function landOffEditSched(): void {
   /* the squadron's question only: the role in force is an admin's (a member's landing is the role's, refreshAccess and
      switchRoleView below; nobody signed in — a headless test — is no one's page) */
-  if (view.CURPAGE === 'editsched' && isAdmin() && !maySchedEditPage()) view.setPage('viewsched')
+  if (view.CURPAGE === 'editsched' && isAdmin() && !maySchedEditPage()) view.setPage('viewsched', APP_MOVE.editOff)
 }
 /* Day-to-day board navigation is view-only. Give the board a narrow repaint
    lane so a swipe does not wake every mounted store consumer (most notably
@@ -639,7 +814,7 @@ export function resetSession(s: any) {
      call here is gone; see state/disclosure.ts. */
   authSetSession(s)
   view.bumpNav()                  // a session change invalidates a pending day-template-apply confirm (P2-REV2-07)
-  view.setPage('viewsched')
+  view.setPage('viewsched', APP_MOVE.session)
   LANDED = { unit: '', page: '' } // the landing's last page and squadron are the person's who signed in (Fable's read, 23 Nov 26)
   view.setBoardDay(null)          // also disarms a slot armed on the outgoing session's day
   view.selDrop()                  // SELID, SELSEEN, SELPREV, PFOCUS, WFOCUS, DWOPEN
@@ -751,7 +926,7 @@ export function refreshAccess(s: any) {
   authSetSession(s)
   view.bumpNav()
   if (!isAdmin()) {
-    if (view.CURPAGE === 'editsched' || view.CURPAGE === 'admin') view.setPage('viewsched')
+    if (view.CURPAGE === 'editsched' || view.CURPAGE === 'admin') view.setPage('viewsched', APP_MOVE.rights)
     view.armDrop()
     view.clearAdminOpen()
   }
@@ -784,59 +959,90 @@ export function switchRoleViewRaw(): void {
 /** the view switch would ask the Tracker's question: unsaved chart edits, whichever squadron — both ways, on his own
  *  squadron too (his D2627 A20) */
 export const viewSwitchAsks = (): boolean => trackerSwitchNeeds()
-/* THE SWITCH'S LAST STEP (§4.2 step 6, §4.4 steps 4–6): the windows that only show things close (D2596, D2597) and Logic's
-   and Quals' edit modes end (D2627 A4, §18.1 — the guard's closeShown runs each mode's end()), then the switch, the two in
-   one synchronous run and never earlier: a Stay, or a refusal after the question, has closed nothing. WHERE THE SWITCH MOVES
+/* THE SWITCH'S LAST STEP (the KR plan §5 step 8): the switch itself. What was open has been closed just before it, in the
+   same run (state/doorwait.ts closeThenEnter → state/guard.ts closeOpen — the windows that only show things and Logic's and
+   Quals' edit modes among them, D2596, D2597, D2627 A4), so a Stay or a refusal has closed nothing. WHERE THE SWITCH MOVES
    HIS OWN PAGES — a Plan holder or a master admin with another squadron in view, whose pages are that squadron's in the
    admin view and his home's in the member view — they are entered at once, as his own press (byPick): the Tracker follows
    them and a chart editor open with nothing unsaved closes, as at a pick (his D2654 E3). Left to the check notify() runs,
    that entry was not his press, and the Tracker waited under the member view's cover for the open editor — the state his
-   D2403 says his own switch must not leave. */
+   D2403 says his own switch must not leave. WHERE IT DOES NOT MOVE THEM — his own squadron in view — the Tracker stays where
+   it is, so nothing of that closes the editor: it is closed here, on its own line after the entry's, "Edit chart layout"
+   left as its own Done leaves it, nothing dropped (his D2827 B, step KR-6 — on his own squadron too, as on another). Only
+   here, where the switch has gone through: a Stay or a refusal never reaches this step, so the editor stays open with
+   them; with moves unsaved the Tracker's question (step 4) has already been asked and answered. On the way back to the
+   admin view too (his D3379: "both ways" is the planner's reading, the KR plan §13 R9). */
 function enterRoleView(): void {
-  closeShown()
   const iso = todayIso()
   const ownWas = pageUnit('own', iso)
   if (!switchRoleBody()) return
   if (pageUnit('own', iso) !== ownWas) { enterSquadron(UNIT, false, true); markEntryTried() }
+  else trackerEndArrange()
   notify()
 }
 /* THE VIEW SWITCH'S DOOR — the name badge, the ☰ menu's "Switch to the member view" / "Back to the admin view", and the
-   Input window's own "Back to the admin view" chip (the guard rail's plan §4.1 rows 3–5, §4.2, §4.4; his D2403, D2996,
-   D2627 A9, A10, A20). In this order, each check made again after anything that waited — the pick's door's order
-   (state/pick.ts):
+   Input window's own "Back to the admin view" chip (his D2825, step KR-3 — the KR plan §5; D2594, D2627 A9, A13, A20,
+   D2838). Nothing open refuses it: what is open closes and anything half typed is dropped, with no note. In this order,
+   each check made again after anything that waited — the pick's door's order (state/pick.ts):
    1. a person who may not switch → nothing, as today;
-   2. the guard: a window that counts open, a row or form holding a change, a failed save → refused, its "Blocked:" note
-      said by the seam ("…then switch to the member view." / "…then switch back to the admin view."), the press ending
-      having changed nothing. The chip passes `skip` — the Input window it is drawn on — and still asks every other row;
+   2. "Not saved" → refused with the Retry note ("…then switch to the member view." / "…then switch back to the admin
+      view."), nothing closed, nothing changed — the one refusal left (ui/guard.ts guardAsk, which since step KR-4 refuses
+      every door for that alone);
    3. a save still going → the doors' one wait (state/doorwait.ts — the saver's own answer, never a timer, D87), then start
       again from 1; dropped by his next press;
-   4. the Tracker's question, ALWAYS where there are unsaved chart edits, both ways, on his own squadron too (D2627 A20):
-      "…Save them before switching to the member view?" / "…before switching back to the admin view?" — Stay: nothing;
-      Discard them: the chart back to its last save, then the switch; Save them: saved, then the switch; a Save that does
-      not take: he stays;
-   5. after Save or Discard, 1 and 2 again — a window or a failed save may have arrived while the question stood — and 3
-      again if a save is then going;
-   6. the switch (enterRoleView).
-   With nothing to refuse, wait for or ask, the switch stays synchronous, as before: the role has moved when this returns. */
+   4. the Tracker's question, ALWAYS where there are unsaved chart edits, both ways, on his own squadron too (D2627 A20),
+      asked as a door that goes through asks it (tracker/role.js trackerSwitchAskAtDoor — a box another of its jobs asked
+      ended first; a question already standing answered Stay and waited for whole): "…Save them before switching to the
+      member view?" / "…before switching back to the admin view?" — Stay: nothing closed, nothing changed; Discard them:
+      the chart back to its last save, then on; Save them: saved, then on; a Save that does not take: he stays;
+   5. after Save or Discard, 1 to 3 again;
+   6. what is open closed (state/guard.ts closeOpen) — the focused box left first while the view is still the old one, so
+      a box that saves as it is left saves into the squadron it was typed for; then every window, row, form and Leave War
+      sheet by its own close. The chip passes `skip` — the Input window it is drawn on — which it leaves open (B16);
+   7. a save that closing started → the same wait: landed, 1 and 2 once more, then the switch; "Not saved", refused with
+      the Retry note, the view unchanged, what closed staying closed; a press meanwhile drops it, nothing said;
+   8. the switch (enterRoleView).
+   With no save going and no question to ask, the switch stays synchronous, as before: the role has moved when this
+   returns. */
 export function switchRoleView(opts: GuardOpts = {}): void | Promise<void> {
   /* a press of a door drops a press still waiting for a save (the plan's reading, named for him) */
   dropDoorWait()
   return switchFrom(opts)
 }
+const switchDoor = (toMember: boolean): string => (toMember ? 'toMember' : 'toAdmin')
 function switchFrom(opts: GuardOpts): void | Promise<void> {
-  if (!mayViewAsMember()) return
+  /* 1. …and nothing on a squadron he only views, where the badge is plain words and the ☰ menu has no switch line (his
+     D2655 D10 — perms.ts maySwitchViewHere, which asks mayViewAsMember first): the press changes nothing, whatever
+     raised it */
+  if (!maySwitchViewHere()) return
   const toMember = isAdmin()
-  if (refuse(toMember ? 'toMember' : 'toAdmin', '', opts)) return
+  if (refuse(switchDoor(toMember), '', opts)) return
   if (saveGoing()) return waitForSave().then(r => { if (r === 'go') return switchFrom(opts) })
-  const ask = viewSwitchAsks() ? trackerSwitchAsk(toMember ? 'the member view' : 'the admin view', !toMember) : null
-  if (!ask) { enterRoleView(); return }
+  /* 3a — "Discard what you typed?" first (G1-2b — his D3349; card 154's 02 and 03: the ☰ menu's switch line and the name
+     badge), the Input window at one change among the forms (his D3413 141 A); Discard → the whole order again, carrying the
+     answer (step 5), as the pick's door has it (state/pick.ts) */
+  const discard = discardFirst(opts)
+  if (discard) return discard.then(o => { if (o) return switchFrom(o) })
+  /* (the question handed the switch's own right, judged before Save or Discard acts — G1-fix4 item 3, the roll-call's find:
+     his admin taken while it stood, "Discard them" dropped the chart edits and afterSwitchAsk then stopped the switch) */
+  const still = () => maySwitchViewHere() && isAdmin() === toMember
+  const ask = trackerSwitchAskAtDoor(toMember ? 'the member view' : 'the admin view', !toMember, still)
+  if (!ask) return closeThenSwitch(toMember, opts)
   return ask.then(go => { if (go) return afterSwitchAsk(toMember, opts) })
 }
 function afterSwitchAsk(toMember: boolean, opts: GuardOpts): void | Promise<void> {
-  if (!mayViewAsMember() || isAdmin() !== toMember) return
-  if (refuse(toMember ? 'toMember' : 'toAdmin', '', opts)) return
+  if (!maySwitchViewHere() || isAdmin() !== toMember) return
+  if (refuse(switchDoor(toMember), '', opts)) return
   if (saveGoing()) return waitForSave().then(r => { if (r === 'go') return afterSwitchAsk(toMember, opts) })
-  enterRoleView()
+  /* (3a again, for a form at risk the answer it carries does not name — one opened while the Tracker asked) */
+  const discard = discardFirst(opts)
+  if (discard) return discard.then(o => { if (o) return afterSwitchAsk(toMember, o) })
+  return closeThenSwitch(toMember, opts)
+}
+/* steps 6 to 8: `opts` (the chip's own window left out, the answer the press carries) travels with the one press the whole
+   way into the closing — every press of the switch asks first since G1-2b, so none carries a mark */
+function closeThenSwitch(toMember: boolean, opts: GuardOpts): void | Promise<void> {
+  return closeThenEnter(opts, () => !maySwitchViewHere() || isAdmin() !== toMember || refuse(switchDoor(toMember), '', opts), enterRoleView)
 }
 
 /* ---- PER-WEEK SESSION STASH (the other half of the .wk selector) ----
@@ -1217,7 +1423,7 @@ export function enterSquadron(scheduleUnit: string, holdWar = false, byPick = fa
     }
     landOffEditSched()
     /* a squadron he only views, entered on a page it does not offer, lands on its View-only Sched (D2381) */
-    if (!pageOffered(view.CURPAGE) && !warHeld()) view.setPage('viewsched')
+    if (!pageOffered(view.CURPAGE) && !warHeld()) view.setPage('viewsched', APP_MOVE.notOffered)
     return { unit: UNIT, own, tracker: rebindStorageUnit(own, !byPick && trkMayHold()) as TrackerEntry }
   } finally { ENTERING = false }
 }
@@ -1316,7 +1522,7 @@ function maybeReenter(): void {
      landing would swallow a page he has just opened, the tap landOnOfferedPage is there to answer (the night's Opus F1) */
   const unitWas = UNIT, pageWas = view.CURPAGE
   enterSquadron(to, held)
-  if (UNIT === unitWas && view.CURPAGE !== pageWas) view.setPage(pageWas)
+  if (UNIT === unitWas && view.CURPAGE !== pageWas) view.setPage(pageWas, APP_MOVE.reentry)
   if (m) HOME_AT_ENTRY = sessionUnit(m)
 }
 

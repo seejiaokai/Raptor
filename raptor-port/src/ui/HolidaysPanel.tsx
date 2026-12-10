@@ -28,7 +28,11 @@
    says so before he tries: where no period reaches the year at all, D19's line and its way out — "No leave period
    covers 2027 yet. Create it" (`createOilPeriodFor`, a whole year, in draft); where the year is covered in part, the
    dates left out are named, each run with a button that asks the Leave War for its OWN New-period sheet on those dates
-   (`sync.ts openNewPeriod` — nothing about making a period is rebuilt here).
+   (`sync.ts openNewPeriod` — nothing about making a period is rebuilt here). It opens the Leave War, a change of page, so
+   it asks "Discard what you typed?" first like every other page change, the card at the button (his D3446 — card 156
+   part 1, round four's picture 05; until then each button carried the mark `asks: 'undrawn'`, quiet as before). The
+   holiday form stays open across pages, so it is never named there (his D3442 reading 8): with nothing else half typed
+   the Leave War opens at once (picture 05b).
 
    AND A HOLIDAY REFUSED FOR THAT REASON WAITS. The form keeps what he typed, offers the same way out, and saves the
    holiday BY ITSELF the moment a leave period covers its first day — however that period came to be (the plan §3.4:
@@ -46,7 +50,7 @@ import { DownloadIcon, UploadIcon } from './icons'
 import { RangePicker, type Range } from '../leavewar/ui/RangePicker'
 import { addDays, validIso, weekdayOf } from '../state/flyplan-model'
 import { MONTHS, WD, isoToday, sayDate } from './daysfmt'
-import { useGuardWork } from './guard'
+import { useGuardWork, useGuardCount, type FormCount } from './guard'
 
 type Kind = 'ph' | 'off'
 const KIND_SAID: Record<Kind, string> = { ph: 'public holiday', off: 'Off day' }
@@ -123,11 +127,15 @@ function useOnChange<T>(value: T, reset: () => void) {
   if (seen !== value) { setSeen(value); reset() }
 }
 
+/* G1-1: a sheet read in, not yet added — it always asks (his D3364 Q-B2) */
+const importCount = (read: boolean): FormCount | null => (read ? { boxes: 0, always: true } : null)
+
 export function HolidaysPanel({ year, setYear, onOpen }: {
   year: number
   setYear: (y: number) => void
-  /** open the form: a line to change it, null to add one */
-  onOpen: (line: HolidayLine | null) => void
+  /** open the form: a line to change it, null to add one; `at` the control pressed, for the card that asks first when the
+   *  Calendar's side form up is half typed (his D3446, card 157 A — ui/DaysWindow.tsx `swap`) */
+  onOpen: (line: HolidayLine | null, at: HTMLElement | null) => void
 }) {
   const [why, setWhy] = useState('')
   /* an import being looked at: the file's name, its lines, and a refusal at Add */
@@ -135,6 +143,8 @@ export function HolidaysPanel({ year, setYear, onOpen }: {
   /* a sheet read in and not yet added is typed work no frame holds: the guard counts it, and the Calendar stays open for
      it (ui/guard.ts — his D2654 E1) */
   useGuardWork('holimport', !!pv)
+  /* (G1-1: a sheet read in always asks, whatever else is typed — his D3364 Q-B2) */
+  useGuardCount('holimport', importCount(!!pv))
   /* the lines just added by an import, ringed with the app's just-added mark for its six seconds (D850, D860) */
   const [fresh, setFresh] = useState<Set<string>>(() => new Set())
   useEffect(() => {
@@ -180,10 +190,14 @@ export function HolidaysPanel({ year, setYear, onOpen }: {
   const createYear = () => setWhy(createWhy(createOilPeriodFor(String(year)), year))
   const step = (by: number) => { setWhy(''); setYear(year + by) }
   /* the year can also be turned from outside — a swipe on the list (ui/DaysWindow.tsx, D786): what was said about the
-     year left behind goes with it, as the arrows' own step has it — …and an import being looked at. Put right while the
-     new year is drawn, not after (React Doctor no-adjust-state-on-prop-change, 6 Nov 26): an effect left the old year's
-     words on the new year's list for one frame */
-  useOnChange(year, () => { setWhy(''); setPv(null); setAddedNote('') })
+     year left behind goes with it, as the arrows' own step has it. Put right while the new year is drawn, not after (React
+     Doctor no-adjust-state-on-prop-change, 6 Nov 26): an effect left the old year's words on the new year's list for one
+     frame.
+     …BUT NEVER A SHEET READ IN (G1-fix2 item 9 — the second reads' Astra 3): the preview is the file's, not the year's — a
+     sheet may hold several years' holidays, and Add writes them all, naming those out of view — and a sheet read in is a
+     form that always asks (his D3364 Q-B2). Cleared here, it went at every ‹ › and every sideways finger, nothing asked.
+     Kept across the year now: its Cancel and a successful Add are its only ways to go, as a door's Discard closes it */
+  useOnChange(year, () => { setWhy(''); setAddedNote('') })
 
   return (
     <div className="hol" data-testid="days-part-holidays">
@@ -192,7 +206,7 @@ export function HolidaysPanel({ year, setYear, onOpen }: {
         <button type="button" className="abtn" data-testid="hol-prev" aria-label="Previous year" onClick={() => step(-1)}>&#8249;</button>
         <span className="hol-year" data-testid="hol-year" aria-live="polite">{year}</span>
         <button type="button" className="abtn" data-testid="hol-next" aria-label="Next year" onClick={() => step(1)}>&#8250;</button>
-        <button type="button" className="abtn primary" data-testid="hol-add" onClick={() => onOpen(null)}>+ Add</button>
+        <button type="button" className="abtn primary" data-testid="hol-add" onClick={e => onOpen(null, e.currentTarget)}>+ Add</button>
       </div>
       <p className="days-hint">Public holidays and Off days, the whole year.</p>
       {gaps.length > 0 && (
@@ -250,7 +264,7 @@ export function HolidaysPanel({ year, setYear, onOpen }: {
                 className={'hol-line' + (h.to < today ? ' is-past' : '') + (fresh.has(keyOf(h)) ? ' innew' : '')}
                 data-from={h.from}
                 aria-label={`Change: ${h.name}, ${when(h.from, h.to)}, ${KIND_SAID[h.kind]}`}
-                onClick={() => onOpen(h)}
+                onClick={e => onOpen(h, e.currentTarget)}
               >
                 <span className="hol-when">{when(h.from, h.to)}</span>
                 <span className="hol-name">{h.name}</span>
@@ -303,14 +317,22 @@ export function HolidayForm({ line, year, onClose }: {
   const [err, setErr] = useState('')
   const [saved, setSaved] = useState('')
   /* ANYTHING TYPED OR CHANGED in it since it opened (or since "Save and add another" saved what it held): the guard
-     counts the form then, and the Calendar stays open for it (ui/guard.ts — his D2654 E1); a holiday refused because no
-     leave period covers it is still held here, waiting, so it still counts */
+     counts the form then (ui/guard.ts — his D2654 E1; the Calendar stayed open for it until his D2825 — a door now
+     closes it and drops what was typed, until G1 asks first, D3349); a holiday refused because no leave period covers it
+     is still held here, waiting, so it still counts */
   const [touched, setTouched] = useState(false)
   /* refused because no leave period covers its first day: it is kept, and saved by itself once one does */
   const [waiting, setWaiting] = useState(false)
-  /* …and what the guard's note says of it (ui/guard.ts guardLead — K3): a new one, a changed one, or a new one kept waiting
-     for a leave period ("cancel the new holiday, or create its leave period" — D2729) */
+  /* …and which kind of holiday it is: a new one, a changed one, or a new one kept waiting for a leave period. The guard's
+     note named the form by it ("cancel the new holiday, or create its leave period" — D2729) until KR-5 took those words
+     out; nothing reads it now — kept for G1-1 (KR-5 brief, Part B; ui/guard.ts workSay) */
   useGuardWork('holiday', touched, line ? 'changed' : waiting ? 'noleave' : 'new')
+  /* G1-1 — ITS BOXES THAT DIFFER FROM HOW IT OPENED (his D3364 Q-B: one control one box — the kind, the name, On grid, the
+     dates, however many days they hold; typed and put back, not counted — ui/guard.ts useGuardCount). "Save and add
+     another" opens it afresh, so what it opened with then is its new start */
+  const [base, setBase] = useState(() => ({ kind, name, short, range }))
+  useGuardCount('holiday', { boxes: (kind !== base.kind ? 1 : 0) + (name !== base.name ? 1 : 0) + (short !== base.short ? 1 : 0)
+    + (JSON.stringify(range) !== JSON.stringify(base.range) ? 1 : 0) })
   /* any edit takes the last complaint — and the last "Saved" note — down: they were about what the form held then. And
      it ends a wait: what is saved by itself is only ever what the form held when he pressed Save */
   const edit = () => { setErr(''); setSaved(''); setWaiting(false); setTouched(true) }
@@ -340,6 +362,7 @@ export function HolidayForm({ line, year, onClose }: {
     const next = addDays(d.to, 1)
     setErr(''); setSaved(`Saved: ${name.trim() || holidayWord(kind)}, ${when(d.from, d.to)}.`)
     setName(''); setShort(''); setShortTouched(false); setRange(null); setAnchor(next); setCalKey(k => k + 1); setTouched(false)
+    setBase({ kind, name: '', short: '', range: null })
   }
   /* eslint-enable react-doctor/no-adjust-state-on-prop-change */
   const remove = () => { if (line && !refused(holidayRemove(line))) onClose() }
@@ -361,8 +384,9 @@ export function HolidayForm({ line, year, onClose }: {
     if (why) { setWaiting(false); setErr(why) }
   }
 
+  /* its ✕ and Escape ask "Discard what you typed?" at two boxes changed, Cancel never (his D3413 140 A — FloatWindow's `asks`) */
   return (
-    <FloatWin id="holiday" title={line ? 'Change a holiday' : 'Add a holiday'} testid="win-holiday" className="everywin holwin" onClose={onClose}>
+    <FloatWin id="holiday" title={line ? 'Change a holiday' : 'Add a holiday'} testid="win-holiday" className="everywin holwin" onClose={onClose} asks={['holiday']}>
       {/* "OFF DAYS STAY EACH SQUADRON'S OWN" (his D2190 point 2 — the approved drawing b1-8, redraw-b1.mjs b8): at the
           right of the Kind label, on its own row so the window grows no taller, in the Days window's hint look; an Off
           day stays a dated entry of one squadron's. The label's word alone names the group; the line describes it. */}
@@ -413,7 +437,9 @@ export function HolidayForm({ line, year, onClose }: {
       {err && <p className="every-err" data-testid="hol-err" role="alert">{err}</p>}
       {waiting && gap && (
         <div className="hol-wait">
-          <p className="hol-waiting" data-testid="hol-waiting" role="status">It is kept here, and saved by itself as soon as a leave period covers it.</p>
+          {/* his D2900 (settling D2837's words): the waiting holiday is held only by this open form — its ✕, the Calendar's ✕
+              and a squadron switch all drop it — so the line says "only while this window stays open", never "kept here" */}
+          <p className="hol-waiting" data-testid="hol-waiting" role="status">It is kept only while this window stays open, and saved by itself as soon as a leave period covers it.</p>
           {wholeYear(gap)
             ? <button type="button" className="abtn" data-testid="hol-wait-create" onClick={createYear}>Create the {gap.from.slice(0, 4)} leave period</button>
             : <button type="button" className="abtn" data-testid="hol-wait-period" onClick={() => openNewPeriod(gap.from, gap.to)}>Add a leave period for {gapSaid(gap)}…</button>}

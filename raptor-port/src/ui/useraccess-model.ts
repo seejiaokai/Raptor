@@ -5,10 +5,10 @@ import {
   ACCOUNTS_LIST, ACCOUNT_PFX, accountOfPid, accountRowsNow, accountsReadFrom, accessFactsOf, levelAcct, isAdminAccount, mayGivePlanNow, planWords, type Account, type AccountRole, type AccessLine,
 } from '../state/accounts'
 import { commandStream } from '../command'
-import { units, unitById, grantOfOn, homeOn, todayIso } from '../state/units'
+import { units, unitById, grantOfOn, grantBefore, homeOn, homeBefore, todayIso } from '../state/units'
 import { adminOfUnit } from '../state/perms'
 import { SESSION } from '../state/auth'
-import { squadronOrder, GRANT_PFX } from '../state/units-model'
+import { squadronOrder, GRANT_PFX, type UnitRows } from '../state/units-model'
 
 export type RolePick = AccountRole | 'master'
 export const numOf = (u: string): string => String(unitById(u)?.num ?? u)
@@ -18,13 +18,14 @@ export const actorIsMaster = (): boolean => actor()?.master === true
 /* his role as the box shows it: the master mark first, then the role his account gives today (UsersPanel's roleNow) */
 export const rolePickOf = (a: Account | undefined, roleNow: AccountRole): RolePick => (a?.master ? 'master' : roleNow)
 
-/* each other squadron's line as it stands today: Plan ("plan"), View, or none */
-export function accessLinesOf(a: Account | undefined, pid: string, iso: string = todayIso()): Record<string, AccessLine> {
+/* each other squadron's line as it stands today: Plan ("plan"), View, or none (`rows` — the squadron rows to read instead
+   of the store's: an Undo or Redo step's outcome, judged before it is taken — G1-4, UsersPanel's afterStep) */
+export function accessLinesOf(a: Account | undefined, pid: string, iso: string = todayIso(), rows?: UnitRows): Record<string, AccessLine> {
   const out: Record<string, AccessLine> = {}
-  const home = homeOn(pid, iso)
-  for (const u of units()) {
+  const home = rows ? homeBefore(pid, iso, rows) : homeOn(pid, iso)
+  for (const u of rows ? rows.units : units()) {
     if (u.id === home) continue
-    const g = a ? grantOfOn(levelAcct(a), u.id, iso) : undefined
+    const g = a ? (rows ? grantBefore(levelAcct(a), u.id, iso, rows) : grantOfOn(levelAcct(a), u.id, iso)) : undefined
     out[u.id] = g?.level === 'admin' ? 'plan' : g?.level === 'view' ? 'view' : 'none'
   }
   return out
@@ -94,7 +95,8 @@ export const newDayWords = 'It is a new day, so Post in now shows today. Check i
    the mark: a change of his sign-in in what the access readers read of it (below), or ANY change of a line his sign-in
    holds: given, lowered, ended, or ended and made again (a new row each time, so only the record of changes shows it).
    What a sign-in's row also keeps that is no access (what he has read of his bell, the moments) is not counted, nor his
-   callsign or seat (READING D3101 — the build's reading 2, unchanged). A record of changes shorter than the mark (it
+   callsign or seat (his D3168, 3 Dec 26, and D3167 for his own Undo counted too — his answer to D3101's open point,
+   U6's build report §1 item 2). A record of changes shorter than the mark (it
    was cleared) can answer nothing: read as changed.
    HIS SIGN-IN IS READ THE STORE'S OWN WAY, BEFORE AND AFTER EACH COMMAND — THE COUNT KEEPS NO RULE OF ITS OWN (U6 fix
    round 5, a reshape: the narrow read of round 4 — Astra, the fresh Opus, the fresh Fable). Rounds 3 and 4 judged each
@@ -115,25 +117,29 @@ export const newDayWords = 'It is a new day, so Post in now shows today. Check i
       change where it landed; a sign-in newly made for him, moved on or off him, or really removed while other rows
       stay stored, each differ. A first save and its Undo leave the reading as it was.
    The roster is not rebuilt (the record of changes is asked about sign-ins alone): a row is read whoever its man is
-   today, so a man deleted since still reads as changed by the command that took his sign-in. */
+   today, so a man deleted since still reads as changed by the command that took his sign-in.
+   `step` — AN UNDO OR REDO NOT YET TAKEN, counted as one command more after the record's last (G1-4, the second Fable
+   check's F8: UsersPanel's afterStep asks whether the step would close his row, before it is taken). */
 export type AccessMark = { at: number; acct: string | null }
 export const accessMark = (pid: string): AccessMark => ({ at: commandStream().length, acct: accountOfPid(pid)?.id ?? null })
+type StepImage = { collection: string; id: unknown; op?: string; before?: unknown; after?: unknown }
 const acctRowId = (c: { collection: string; id: unknown }): string | null =>
   (c.collection === 'settings' && typeof c.id === 'string' && c.id.startsWith(ACCOUNT_PFX) ? c.id.slice(ACCOUNT_PFX.length) : null)
-export function accessChangedSince(pid: string, mark: AccessMark): boolean {
+export function accessChangedSince(pid: string, mark: AccessMark, step?: { changes: readonly StepImage[] }): boolean {
   const stream = commandStream()
   if (stream.length < mark.at) return true
-  const envs = stream.slice(mark.at)
+  const past: ReadonlyArray<{ changes: readonly StepImage[] }> = stream.slice(mark.at)
+  const envs = step ? [...past, step] : past
   const held = new Set<string>()
   if (mark.acct) held.add(mark.acct)
   const lineOfHis = (): boolean => envs.some(env => env.changes.some(c => c.collection === 'settings' && typeof c.id === 'string' && c.id.startsWith(GRANT_PFX)
     && (held.has((c.before as any)?.account) || held.has((c.after as any)?.account))))
   /* (no sign-in's row touched since the mark — every draw of an open row but a few: his sign-in is the mark's) */
   if (!envs.some(env => env.changes.some(c => acctRowId(c) != null))) return lineOfHis()
-  /* 1. the rows as they stood at the mark */
+  /* 1. the rows as they stood at the mark (a step not yet taken is not in the rows now: only the record's are taken back) */
   const rows = accountRowsNow()
-  for (let i = envs.length - 1; i >= 0; i--) {
-    const cs = envs[i].changes
+  for (let i = past.length - 1; i >= 0; i--) {
+    const cs = past[i].changes
     for (let j = cs.length - 1; j >= 0; j--) {
       const id = acctRowId(cs[j])
       if (id == null) continue
@@ -153,7 +159,7 @@ export function accessChangedSince(pid: string, mark: AccessMark): boolean {
       const id = acctRowId(c)
       if (id == null) continue
       touched = true
-      if ((c as any).op === 'delete' || c.after == null) rows.delete(id); else rows.set(id, c.after)
+      if (c.op === 'delete' || c.after == null) rows.delete(id); else rows.set(id, c.after)
     }
     if (!touched) continue
     const is = his()

@@ -1,0 +1,25 @@
+// For a list of old rulings: print each one's marks (BY Dn), the area of each later ruling, and write every
+// involved full row (old + later, live or archived) to an output file.
+import fs from 'fs';
+import path from 'path';
+const [root, out, ...olds] = process.argv.slice(2);
+const rows = new Map();
+const load = (file, area) => {
+  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+    const m = line.match(/^\| (D\d+) \|/);
+    if (m && !rows.has(m[1])) rows.set(m[1], { area, line });
+  }
+};
+const fullDir = path.join(root, '.claude/decisions-full');
+for (const f of fs.readdirSync(fullDir)) load(path.join(fullDir, f), f);
+load(path.join(root, 'DECISIONS-ARCHIVE.md'), 'ARCHIVED');
+const want = new Set();
+for (const d of olds) {
+  const r = rows.get(d);
+  want.add(d);
+  const bys = [...r.line.matchAll(/\*\*[^*]*?(NARROWED|ANSWERED|WIDENED|CHANGED|AMENDED|EXTENDED)[^*]*?BY (D\d+)/g)].map((m) => `${m[1]} by ${m[2]} [${rows.get(m[2])?.area ?? '?'}]`);
+  bys.forEach((b) => want.add(b.split(' by ')[1].split(' ')[0]));
+  console.log(`${d} [${r.area}]: ${bys.join('; ')}`);
+}
+fs.writeFileSync(out, [...want].map((d) => rows.get(d) ? (rows.get(d).area === 'ARCHIVED' ? `(${d} is ARCHIVED)\n` + rows.get(d).line : rows.get(d).line) : `${d}: no row`).join('\n\n') + '\n');
+console.log(`${want.size} rows written`);

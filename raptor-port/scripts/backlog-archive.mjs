@@ -27,6 +27,7 @@ import { fileURLToPath } from 'node:url'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import * as RL from './docsize-rulings.mjs'
+import { heldUnder } from './held-by-tests.mjs'
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const LIVE = 'OUTSTANDING.md', ARCHIVE = 'OUTSTANDING-ARCHIVE.md'
@@ -596,9 +597,14 @@ if (args.includes('--rulings')) {
     const textAt = f => pageSrc.find(p => p.f === f)?.text ?? disk(f) ?? ''
     const at = x => `${x.f} line ${x.line} (${RL.sectionAt(textAt(x.f), x.line)})`
     const backlogItems = RL.itemTexts(disk(LIVE) || '') // a look-only choice is homed in its job's item (D3241, D3243)
-    const debts = RL.pageDebts([...pageSrc, ...rules], live, archived, RL.testNamer(join(REPO, 'raptor-port')), id => backlogItems.get(id)) // D1941's trial: the one test finder
+    /* a ruling held under D3380 (his D3380, D3393): read from the register as the gate reads it (held-by-tests.mjs heldUnder) */
+    const held = heldUnder({ registerPath: join(REPO, 'raptor-port', 'docs', 'held-by-tests.md'), root: join(REPO, 'raptor-port') }), heldMarks = held.marks
+    /* a mark the gate cannot read is named here too, not only the page line it then owes (fixes round 1) */
+    for (const f of held.fails) owed.push(`the register's mark cannot be read: ${f} (D3380, D3393)`)
+    const debts = RL.pageDebts([...pageSrc, ...rules], live, archived, RL.testNamer(join(REPO, 'raptor-port')), id => backlogItems.get(id), id => heldMarks.get(id)) // D1941's trial: the one test finder
     for (const x of debts) {
-      if (x.kind === 'look') owed.push(x.why === 'item'
+      if (x.kind === 'held') owed.push(`${x.d} is marked "Held under D3380" (${x.at}), but ${x.problems.join('; ')} — each test its entry cites must carry ${x.d} and "ask him before changing" in its title or a comment inside it or just above it; or state the rule on ${DIR}/${x.area} again and take the mark off (D3380, D3393)`)
+      else if (x.kind === 'look') owed.push(x.why === 'item'
         ? `${x.d}: its row says "Look only: [${x.item}]", but that item never names ${x.d} — write the choice, with its number, in the item in ${LIVE} (and in its plan); or state the rule on ${DIR}/${x.area} and take "Look only" off its row (D3241)`
         : `${x.d}: its row says "Look only: [${x.item}]", but that item is not in ${LIVE} and no test names ${x.d} — name it in the test that holds it, or state the rule on ${DIR}/${x.area} and take "Look only" off its row (D3243)`)
       else if (x.kind === 'built') owed.push(`${at(x)} names ${x.d} on its "Built, held by tests" line, but ${x.why === 'area' ? `${x.d} is another area's ruling — point to it under "## From other areas"` : `no test names ${x.d} — name it in the test that pins it, or state the rule on the page again`} (D1941)`)

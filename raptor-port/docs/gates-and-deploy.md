@@ -243,7 +243,20 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   filed, keeps its own rule — D84.) A check called hung or slow: read the step times of recent runs first
   (`gh run view <id> --json jobs`) and name the slow step before setting a limit or blaming a test (8 Nov 26: a smoke
   "hung 16 minutes" was 12 of them in the browser install's download, slow in 9 runs of 20).
-- **There is no GitHub Pages site** (D59, 23 Sep 26; D343, 28 Sep 26 — D341 switched it back on for under an hour and was
+- **The GitHub links (5 Dec 26 — his D3353, D3355, D3356, [PAGES-FOLLOWS-MAIN]):** GitHub Pages serves the `gh-pages`
+  branch, written only by the "GitHub link and previews" workflow (`.github/workflows/pages.yml`, publishing through
+  `raptor-port/scripts/pages-publish.mjs`, each run touching only its own place): the main link
+  `https://seejiaokai.github.io/Raptor/` is rebuilt from `main` after main's own checks pass — main's newest commit when
+  it is the checked one or only notes came after it, never an older build; each open pull request that changes the app
+  has `…/Raptor/pr/<number>/`, built from GitHub's trial merge into `main`, refused unless its page's entry file holds
+  the separation code and its own space, taken down when it closes or its whole change becomes notes only. Each preview
+  keeps its own saved data in the browser (`data-schema.md`, "A preview link keeps every key…"). Vercel builds `main`
+  only (`vercel.json`'s `git.deploymentEnabled`, the ignore script its backstop). Traps: **GitHub Pages caches a page
+  for about ten minutes** — check the served bundle file before sending a link (`shipping-steps.md`, "Where the link
+  is"); **a pull request that clashes with `main` gets no new run, so no new preview** — its link keeps the last good
+  push; **a local build for a sub-path needs `MSYS_NO_PATHCONV=1`** in Git Bash, or `--base /Raptor/` becomes a disk
+  path (5 Dec 26); a chat never pushes `gh-pages` by hand. The bullet below is history from here (D3356 narrows D59 and D343).
+- **SUPERSEDED 5 Dec 26 by the bullet above (D3356): There is no GitHub Pages site** (D59, 23 Sep 26; D343, 28 Sep 26 — D341 switched it back on for under an hour and was
   withdrawn before anything published): the publish job is off, and every Pages trap below is history. The app is seen on VERCEL: a preview per branch (his surface — the agent's is the local `vite preview`) and the
   live app from `main`. **"Done" after "merge live" means live on Vercel** (D143): merge → `main`'s run green (on
   GitHub's machines while the repo is public, on his PC once it is private — D1086, D1530) → the Production deployment for that commit READY (`gh api repos/<owner>/<repo>/deployments?environment=Production`,
@@ -255,7 +268,8 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   browser jobs failed downloading the test browser, and a wait script printed "ready"; the committed script:
   `[CHECK-TOOLS-HARDEN]` (y)).
 - **VERCEL CAN MISS A MERGE — check that a Production deployment actually STARTED** (met 6 Oct 26, PR #482, the crew-rest
-  fix). The merge to `main` was green everywhere and Vercel started NO Production deployment for it, while every branch
+  fix). *Since D3355 (5 Dec 26) no branch has a Vercel build, so steps (1) and (2) below cannot be done; only (3) still
+  can, and under D3356 that too waits for [VERCEL-CATCH-UP] — the merge is done once the GitHub link shows it.* The merge to `main` was green everywhere and Vercel started NO Production deployment for it, while every branch
   push that day had made its preview within a minute and the previous merge had gone live in about two.
   **How to tell, a few minutes after the merge:** the newest Production deployment is still the PREVIOUS merge's commit
   (`gh api repos/<owner>/<repo>/deployments?environment=Production`), and the merge commit carries no Vercel status at
@@ -279,14 +293,20 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   one named in (1) — not merely that a deployment appeared — after he says it is done, then send the one "it is live"
   notification (D143). If it is some other commit, say so at once: the wrong thing is live.
 - **Docs-only changes skip the gates** (the list: `**.md`, `.claude/**`, `.impeccable/**`,
-  `raptor-port/scripts/docsize*.mjs`, `backlog-archive.mjs`, `records-merge*`, `docs-guard.yml`). A push to `main` skips them by the
-  trigger's `paths-ignore`; a pull request, since 8 Nov 26 ([TESTS-REQUIRED-ON-MAIN], chat 19), always starts the
+  `raptor-port/scripts/docsize*.mjs`, `backlog-archive.mjs`, `records-merge*`, `docs-guard.yml`) — but never the register
+  of rules held by tests, `raptor-port/docs/held-by-tests.md`, whose change alone runs every test and the runner guard
+  ([HELD-BY-RUNNERS], his D3392, 7 Dec 26: the job "held by the runners" reads every test leg's report and fails unless
+  each test the register names ran and passed; `checks-passed.mjs` counts it a gate). A push to `main` skips them by the
+  trigger's `paths:` list (everything, `!` the notes, the register put back last — `paths-ignore` until 7 Dec 26); a pull request, since 8 Nov 26 ([TESTS-REQUIRED-ON-MAIN], chat 19), always starts the
   workflow, and its first job, "what changed" (`raptor-port/scripts/ci/checks-passed.mjs`, a test holding its list
   equal to the push list), skips every gate job when only notes changed — so the last job, **"checks passed"**, always
   reports, and is the one check GitHub can require — required on `main` since 8 Nov 26, his click adding it to the ruleset "main: secrets scan" beside the secrets scan (a workflow `paths-ignore` skips reports nothing, and a required
   check that never reports leaves a pull request waiting for ever). "checks passed" fails if any gate failed or was
   cancelled, or if code changed and no whole gate run passed (a skipped gate reports success, so it is never taken as
-  a pass). The Docs guard (`docs-guard.yml`) still runs on every PR and every push to `main`, and runs the document check's
+  a pass). **The Docs guard's time limit** is 15 minutes since 10 Dec 26 (his D3487, a one-off; 10 before): its
+  checkout downloads the whole history, walk pictures and all — about 4 minutes, 9 on a slow day — and 4 of about 200
+  runs that week were cut off at 10 while still passing; a run cancelled at the limit is a slow download, not a fault —
+  read its steps' times, then re-run it once (`gh run rerun <run> --failed`). The Docs guard (`docs-guard.yml`) still runs on every PR and every push to `main`, and runs the document check's
   self-test — so a change to that check's own scripts runs `node raptor-port/scripts/docsize-selftest.mjs` (10 to 20
   minutes, in the background with no `timeout` around it: a limit that kills a case's child check reads as that case
   failing, and exit code 124 is the limit, not the script — 9 Nov 26) on the PC before the push, and a new rule gets self-test cases of its own (9 Nov 26: 8 cases red, met only
@@ -600,7 +620,7 @@ routing every look through the gated Pages deploy.
   is the deeper fix. Rejected: publishing on main without re-running the
   gates (90 s, but the owner merges before the PR gate finishes, so the main
   run is the only CI that completes before publish) and paid larger runners.
-- **Docs-only PRs and pushes skip the workflow entirely** (`paths-ignore`:
+- **Docs-only PRs and pushes skip the workflow entirely** (history: since 8 Nov 26 a pull request always starts it, and since 7 Dec 26 the push filter is a `paths:` list that puts the register of rules held by tests back — see "Docs-only changes skip the gates" above) (`paths-ignore`:
   `**.md` + `.claude/**`, added the same day — nothing under those patterns
   is imported into the bundle, verified by grep). A session-handoff commit
   therefore has NO checks to wait for — do not sit waiting for a "build" check
@@ -714,9 +734,12 @@ and ride along with the next real change or the merge; the merge itself earns on
 
 - **The free plan allows 100 builds a day,** over a rolling 24 hours. Past it, a build fails with "Deployment rate limited
   — retry in 24 hours" and gets through only when an older one ages out. On the morning of 8 Nov 26 the repo had made 144
-  in 24 hours, and the production build of a notes merge on `main` was refused, so the live app did not update. A merge
-  is live only when the Production deployment for its own commit is Ready: check it, never assume.
-- **A merge the limit refused is not retried, and Vercel does not build a commit it has already tried** (26 Nov 26,
+  in 24 hours, and the production build of a notes merge on `main` was refused, so the live app did not update. Check
+  whether Vercel's Production deployment holds the merge; the shipping steps say when a merge is done, the daily-limit
+  case included (D3356).
+- **SUPERSEDED 5 Dec 26 (D3355, D3356) — history, do not follow:** Vercel builds `main` only, so a spare branch builds
+  nothing, and no Promote is asked of him; a refused live build is done once the GitHub link shows the merge, and
+  Vercel is brought up to date as [VERCEL-CATCH-UP] sets, nothing pushed to `main` for it. The old steps: **A merge the limit refused is not retried, and Vercel does not build a commit it has already tried** (26 Nov 26,
   chat 189 — pull requests 843 and 849): a branch pushed at `main`'s own commit got no build; an EMPTY commit on that
   branch built at once (Ready in about 3 minutes, between other chats' builds). Check its tree is `origin/main`'s, then
   he presses Promote to Production on that build's own page (the Vercel status link on the commit), on his PC; "Ready ·
@@ -727,10 +750,14 @@ and ride along with the next real change or the merge; the merge itself earns on
   `raptor-port/scripts/vercel-ignore.mjs`, which compares the push with `VERCEL_GIT_PREVIOUS_SHA` — the branch's last
   SUCCESSFUL deployment, so a run of skipped pushes is still measured from the last real build — and skips only when
   every changed file is a note; anything else, a branch's first push, or a base outside Vercel's 10-commit clone that a
-  deeper fetch cannot reach, builds. A skipped push shows as Canceled on Vercel and on the pull request; the branch's
-  preview link keeps serving the last build, which holds the same app. It saves build minutes (Pro bills those), not
+  deeper fetch cannot reach, builds. A skipped push shows as Canceled on Vercel; `main`'s live app keeps serving the
+  last build, which holds the same app (since D3355 no other branch builds on Vercel at all). It saves build minutes (Pro bills those), not
   deployments (the count above is unchanged). To force a build of a notes-only commit: Redeploy on Vercel, unticking
   "Use project's Ignore Build Step".
+- **His Vercel plan is the free one again (5 Dec 26, D3356 narrowing D1794),** so the 100-a-day limit above applies;
+  Vercel builds `main` only (D3355), and a live build its limit refuses is brought up to date by the chat once the limit
+  allows, by the way [VERCEL-CATCH-UP] sets — open until built, nothing pushed to `main` for it meanwhile. The Pro
+  bullet below is history.
 - **Pro (from 8 Nov 26) allows 6,000 a day but bills build minutes** past its US$20 monthly usage credit: US$0.0035 per
   CPU minute, the duration rounded up to whole minutes, 2 CPUs on the Basic machine and at least 4 on Elastic, the default
   after upgrading. He spends no more than US$20 a month on it (D1794), so builds are kept inside that credit: the Basic machine, a US$1
@@ -743,8 +770,14 @@ and ride along with the next real change or the merge; the merge itself earns on
 chat leaves out the picture files under `raptor-port/docs/img/handpass/` — 8.0 GB of the project's 8.6 GB on 22 Nov 26
 — by a git sparse checkout; every other file there (results, notes, scripts, and the drawing check's record folders
 whole) stays. A real copy measured 929 MB against 8.3 GB. The main folder is never touched. It leaves out the pictures
-of each walk folder the copy's commit holds, by name, so a new walk's folder is inside the copy and its pictures commit
-with no step. **A picture written into an OLD walk's folder is the trap** (found by all three reads, 22 Nov 26): a new
+of each walk folder the copy's commit holds, by name, so a new folder there is inside the copy. **Since his D3374
+(7 Dec 26) a new walk's pictures are not saved into the project at all:** they go to the chat's folder on D
+(`docs/walk-scripts.md` §5); `.gitignore` leaves any new picture under the pictures folder out (the drawing check's
+folders kept), and the document check fails one forced in with `git add -f`, or an old tracked one re-drawn, in any
+commit since the base, even one taken out again — it counts only a commit whose own `.gitignore` carries the rule, and
+a merge only what matches none of its parents, so older branches' walks pass when they bring `main` in by a merge
+(never a rebase, which re-makes their commits under the rule). This section is about the OLD pictures, until the talon
+switch takes them out of the history ([GITHUB-SHRINK]). **A picture written into an OLD walk's folder is the trap** (found by all three reads, 22 Nov 26): a new
 one is refused by `git add` aloud, but one written over a picture the commit holds is skipped by `git add -A`, `add .`
 and `commit -a` without a word — so git's `pre-commit` hook (put in place by `install`) stops such a commit and names
 the command, `… lean-copy.mjs get <folder>` (seconds — the copy shares the main folder's store, and fetching keeps the

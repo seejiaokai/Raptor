@@ -1193,6 +1193,24 @@ below, this wins; they are kept for their history and marked.**
   amendment then froze is not marked on either face (named limit, as a cascade's replacement and a man split out).
 - **A wave's changed Traffic:** the word "Traffic" on its button in the colour and line, on every page; in a look back
   on the board the word itself, marked (D2976, D3014). Not in the board's OIL view, which drew no Traffic before (D3019).
+  **Inside the window each changed line is marked too (his D3279, 4 Dec 26, restating D3278 — `engine/trafficmarks.ts`,
+  `ui/Modals.tsx AirPop`):** a line's words carry its amendment's attributes (the read list wraps only a marked line in
+  a span; an unmarked one is drawn byte for byte as before; a typing box carries them on the `<input>`, `alemp` when its
+  words are empty); a removed line takes no row — the list closes up on ✕ — and is a 6px dot in its amendment's colour
+  in the gap it left (`.trgone`, an empty marked span drawn as the dot: a hollow ring while waiting, filled once out,
+  the fill only by `span[data-alc]`, which a waiting dot never carries); several in one gap side by side (`--trk`,
+  `trrun`); in the read list a thin 10px row shared by a run; no box and no ✕ (look only, D3279). Worked out from the
+  day's kept versions for the window's OWN version (`AIRVER`) and wave (`AIRRID`), never the page's face; the live copy
+  of a published day adds the waiting step; none on a draft day, a saved plan or the Original. Marks are written onto
+  the boxes in place (`trPaintInPlace`) and a moved removed place is re-inserted between rows, never rewriting a box;
+  while a box has the keys the rows are laid out from the list as last committed. Inside a stretch between unchanged
+  lines each changed line pairs with the most alike old line, ties in order, so a dot stays where its line went; a swap
+  of two lines' words and two equal lines read as built (his D3283, answering D3279's reading). A line typed back
+  between the same neighbours takes its dot's place (D3285); removed and added in one amendment, one changed line
+  (D3284); typed back to its first words, still changed (D3332); the dot carries no words (D3334). Every line removed:
+  the dots start where the sentence starts, the typing list reading "No traffic booked. Add a row.", the words kept
+  under the dots (look only, D3335, D3333). Pinned by
+  `engine/trafficmarks.test.ts`, `ui/traffic-marks.test.tsx` and `ui/traffic-gone-row-css.test.ts`.
 - **The outside squadron's typed sim crew name** (a sim row's free-text `who`): the day's record files it inside the
   row's label key with its CX, flag and CX reason (`restore.ts dayKeys`), so a change of it through the text funnel is
   marked under that label key (`slots.ts txtSet`; the history line keeps `.who`), and the crew name's words on the week
@@ -1230,7 +1248,7 @@ landing time too, and ran over the people column beside a duty's start (measured
 In those narrow time boxes the tag is its own line under the digits (`scheduler.css`, the rule after the generic
 `[data-alc]::after`), whole at every width; the time keeps its underline. The board's times are inputs and wear the
 AL-coloured outline instead, unchanged. Pinned by `e2e/geometry.spec.ts` ("a changed time's AL tag sits under the time").
-**AL8 and every later AL wear AL7's orange (D362, 29 Sep 26 — left as it is):** the tag's number tells them apart; no new colours. (Set aside by [AL-LOOK] above: they share AL7's pink — D2619, D2982.)
+**AL7 and every later AL share pink (D2619, D2982 — [AL-LOOK] above):** the number and the key tell them apart; no new colours. (Before it, AL8 and later wore AL7's orange — D362, 29 Sep 26, replaced by D2982.)
 Pending marks split by surface (owner request, Aug 26): on `#eWeek` and
 `#schedBoard`, `data-aln` items are painted DOTTED in the upcoming AL's colour
 (solid means issued, dotted means coming); the view-only page keeps the neutral
@@ -1535,6 +1553,19 @@ names only on a phone). The version is the one on screen, passed per surface: th
 inside the snapshot swap; a live working copy names the published version it sits on; the board's preview strip
 names DPREV's. The names come from the version's frozen record (`publish.ts verSigners` — the Original keeps its four
 since 25 Sep 26), never the live sign-off boxes. Everyone who reads the page sees it (D95).
+
+**Another squadron's name wears its number — in the boxes, and kept at the publish (step BL3, 5 Dec 26 — his D2628
+C8, D2655 D12, D2646, D2638; D3337).** In the four sign-off boxes (`html.ts signoffHTML`) a man whose home that day
+is not the day's squadron reads "Hunter · 142" in the list and in the closed box — plain letters, the browser's own
+list as his iPhone shows it (D2646), so no grey box, and never a colour (D2638); the day's own people read their
+callsign alone; who is offered is unchanged (`publish.ts signPeople`). One body writes both the box and the frozen
+record: `publish.ts signWords(id, di)`, the squadron's number handed in by `state/sign-more.ts` (`setSignNum`). At a
+publish the version keeps those words (`signNames`), so the Signed line prints "Hunter · 142" on View-only Sched,
+the board and the edit week — the number his squadron on the schedule day at that publish; a later move never
+changes a version already issued, and the next amendment freezes afresh. The Amendments panel, which prints the same
+frozen words, shows the number too; the change history's "Signed · PLANNED BY · Hunter" line is unchanged.
+Drawings: `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e11b-d-chosen-crop.png`, `m6-p-plannedby-chosen-crop.png`;
+`docs/mock/2026-12-05-s3-signed-line/`. Pinned in `ui/msq-s3-badge-sign.test.tsx` (V28).
 
 **The phone keyboard never shows the page behind the board (his bug report, 25 Sep 26).** While the board is open
 it follows the visual viewport (top and height, re-read on resize and pan; a pinch zoom is left alone) and the edit
@@ -5382,7 +5413,104 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   stored before lines carried their squadron reads as his home's: no mark (D56). **His D2628 (25 Nov 26), not yet built: the number first on every line, in one column, grey, no colour — narrowed by his D2638 (26 Nov 26, not yet built): the number wears its squadron's colour, as its Show button does, the unread dot staying blue; each admin picks his own colours on a new Admin page, Display (his D2639, 26 Nov 26, not yet built, drawn first). His D2624 (25 Nov 26), not yet built:
   whenever the bell shows more than one squadron, every line of a squadron wears its number, his home's too ("142"),
   whichever is picked; his own account's lines still none — filed under [MSQ-PICK-GUARD].** Built: `state/belltap.ts
-  lineSqnMark`, `scheduler/02-shell.css .bl-sqn`. Pins: `ui/msq-bell-show.test.tsx`.
+  lineSqnMark`, `scheduler/02-shell.css .bl-sqn`. Pins: `ui/msq-bell-show.test.tsx`. **The paragraph above is the rule
+  until step BL1; the next three bullets — the number first, the Show buttons' order, the colours — are the rule as
+  built since (5 Dec 26).**
+- **The squadron number, first on every line (step BL1 of the bell section, built 5 Dec 26 — his D2624, D2638, D2731;
+  the approved drawings `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e3d-d-both-crop.png`, `e3d-p-both-crop.png`,
+  `e3h-d-bell-crop.png`, `e3h-p-bell-crop.png`; the step-0 read
+  `docs/superpowers/briefs/2026-12-05-msq-s3-step0-fable-read.md`, "BL1 exactly"):** numbers show only while his Show
+  row has MORE THAN ONE squadron switched on (`state/bellsqn.ts bellShown`). Then every listed line that is not about
+  his own account wears its OWN squadron's number — his home's too, whichever squadron is picked — in the mark's box,
+  at the very start of the title row: after the unread dot, before the bold name, nothing before the box and 7px after
+  it. The names start in one column: the column is as wide as the widest number box the list shows, each number
+  centred in it (each line's column stacks every shown number once, unseen, `.bl-sqw`, so the browser sizes them
+  alike — nothing is measured by script). His own account's lines (`isAcctNotice`) keep the column's place, empty
+  (D2319, e3h); a list in which no line wears a number draws no column. **A name's home number:** a line that carries a
+  subject man — today a squadron's Plan line (`sqplan.who`) — whose squadron is another than the line's wears his home
+  squadron's number in the same box straight after his name, the date after that ("149 · Hunter 142 · Wed 25 Nov /
+  Given Plan of 149 · Kestrel"); the list works it out from the line's subject, his home read on the line's own day —
+  the writer of the line adds no number to its words. **One squadron switched on: no number, no column, no home
+  number** — Saber with 149 alone switched on reads none on 149's lines, though 149 is not his home. (No number first
+  and no column there is his D2624; no HOME number there is the build's reading of the section's page, not a ruling —
+  his D2654 E6 reads the other way, and the two are put to him: the Fable reader's B2, left as built.) **A bell with one
+  squadron switched on, or none, or no Show row at all, is the bell as it was:** no column and no home number —
+  Kestrel, 149's own admin, reads "Hunter / Given Plan of 149" with no "142" — and it KEEPS the one mark it had: where
+  a line of another squadron than his home still reaches him — Ranger, 142's member with no Show row, named in a 149
+  input; Hunter or Saber with 149 switched off, named in one too (a line about himself stays whatever Show says) —
+  that line wears the grey number after its name, as the paragraph above says (D2202; D2624: "with one squadron shown,
+  no numbers, as today"), never in the column, never coloured, with a Show row or without. Step BL1 first kept it for
+  a man with no Show row alone; fix round 1 of chat A282 (5 Dec 26 — the Opus reader's finding 1, the Fable reader's
+  B1) put it back for a man with one. The lines of the one squadron shown wear none; with his home switched off and
+  another squadron alone switched on, a line about himself from his home wears none either — as before the step, left
+  as it stands and put to him. Phone and desktop alike.
+  Built: `state/belltap.ts lineSqn`, `lineHome`, `lineOtherSqn` (the kept mark; `lineSqnMark` the number as words),
+  `ui/topbits.tsx BellList` (`bellMarks`; each line drawn by `BellLine`, its numbers by `NumCol`, `AfterName`), `scheduler/02-shell.css .bl-col`, `.bl-sqw`. Tests: `ui/msq-s3-bell.test.tsx` (V21, V22), `ui/msq-s3-bell-othersqn.test.tsx` (the kept mark); two assertions of
+  `ui/msq-bell-show.test.tsx` changed to D2624's rule, each named there; the pins of what stayed,
+  `ui/msq-s3-asis.test.tsx`. In a real browser, phone and desktop (BL5, chat 324, 8 Dec 26): `e2e/msq-s3-bell.spec.ts`
+  — the numbers' boxes and the names each in one column, the name 7px after the column, each number centred in it and
+  in its Show button's colour (the three starts), the dot the app's blue, Hunter's home "142" after his name in 142's
+  colour, one squadron on drawing no column, his own account's line keeping the column's width empty; seen failing on
+  the builds before BL1a and before BL1b. The measure against the drawings' own figures (the drawing check's part list,
+  D1494) is still owed — [MSQ-S3-BELL].
+- **The Show buttons' order (step BL1 — his D2730 Q1, "home squadron first in every list of squadrons, one order
+  everywhere"):** his home squadron first, then the rest by number, from the one order function every list of
+  squadrons calls (`state/units-model.ts squadronOrder`, in `state/bellsqn.ts bellSquadrons`) — Kestrel, home 149,
+  holding Plan of 142 reads "149 · 142"; "by number" in the Show bullet above stays true for a man whose home is the
+  lowest number (Saber, Hunter). Test: `ui/msq-s3-bell.test.tsx` (V21b).
+- **The squadron colours (step BL1 of the bell section, built 5 Dec 26 — his D2638, D2639, D2652 N1 a, N2 b, D2731 Q3c;
+  the approved drawings `e3d-d-both-crop.png`, `e3d-p-both-crop.png`, `e3d2-d-both-read-crop.png`, by the drawing
+  script's own recipe, `scripts/handpass/n176/draw-r5b-both.mjs`):** while more than one squadron is switched on, each
+  line's number box wears its squadron's colour — the number and the edge the colour, the edge at .6, the fill the
+  colour at .16 — and that squadron's Show button, switched ON, wears the same colour by the same recipe (the
+  switched-on filter chip's own, `.fchip.on`, in that colour). A man's home number after his name wears HIS HOME's
+  colour ("149" gold, "Hunter 142" orange). A line once read keeps its number's colour; the unread dot stays the
+  app's blue on every line; his own account's lines wear none. A Show button switched OFF keeps today's grey chip (an
+  off button's look was never shown to him — the step-0 read's F5, put to him with this step's look). **One squadron
+  switched on: no colour anywhere** — the one button on keeps the app's own switched-on look. No shadow: nothing
+  glows (D887). **One reader:** `state/sqncolour.ts colourOf(person, squadron, handed-in colours)` — a colour handed in
+  (the Display page's preview, step BL2), else his own saved colour (BL2, built 5 Dec 26 — below), else the squadron's
+  STARTING colour; the number and the button both ask it. **The starting colours** are read from the squadron's
+  starting slot, kept on its row (`docs/data-model.md` §Unit): slot 1 orange `#F28C28` (the demo's 142), 2 gold
+  `#D4AF37` (149), 3 blue `#3B82F6` (the third squadron made) — the drawing's values; a slot past them a hue stepped
+  round the wheel by the golden angle from green, clear of the three drawn hues, lightened until the number reads on
+  its own tinted box at 4.5 to 1 or better (4 `#3BE38F`, 5 `#D375EB`, 6 `#D5E33B`, 7 `#EB7099`, 8 `#42E33B` — held by
+  `state/msq-s3-startcolours.test.ts`; he has not seen these five: shown in this step's look). **No two slots give one
+  colour, over the whole allowed range, 1 to 9,999** (fix round 1 of chat A282, 5 Dec 26 — Astra's finding 2: near hues
+  round to one colour, and slots 15 and 312 were both `#BF7EED`): a slot's colour is the first of its candidates no
+  lower slot has — its own hue at that lightness, then lighter a step at a time, then the next hue steps the same way —
+  worked out in slot order, so it never depends on which slot is asked first; a slot that clashed with no lower one,
+  the first eight among them, keeps the colour it had (`state/msq-s3-startcolours-unique.test.ts`). The three drawn colours
+  are as drawn, not adjusted: on its own tinted box orange measures 5.6 to 1, gold 6.3, blue 4.0 (3.7 on a hovered
+  line) — blue is under the guide's 4.5 and is reported, not changed. The colour rides the element as one value,
+  `--sqc: R,G,B`, with the class `sqc`; `scheduler/02-shell.css .bl-sqn.sqc`, `.bl-sqns .fchip.on.sqc` paint from it.
+  Built: `ui/topbits.tsx SqnBox`, `BellShowRow`. Tests: `ui/msq-s3-colours.test.tsx` (V38, V41's starts),
+  `state/msq-s3-slots.test.ts` (the slot's door and gate), `state/msq-s3-startcolours.test.ts`.
+- **Admin → Display, "Squadron colours" (step BL2, 5 Dec 26 — his D2639, D2640, D2649, D2652 N2 a–e, D2731 Q1–Q3; the
+  approved drawings `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e3g-*`):** an entry at the foot of Admin's list, its
+  line "Squadron colours", only for one whose bell CAN show more than one squadron (switched on or not — Q1, Q2); a page
+  of sections, this its one. Each squadron his bell can show, home first, its number box and a 22px swatch in its colour
+  now; a press opens it as one raised card: Colour (the hue), Brightness (the lightness, its two ends worked out for the
+  hue so every place on it reads — `state/sqncolour.ts lightRange`; no warning for a colour close to another, D2649) and
+  Save, greyed until a slider moved. The row and the preview (his own bell's newest five lines, every listed squadron
+  drawn as on, inert — `ui/topbits.tsx BellPreview`) follow the slide before Save. Save keeps it as his own
+  (`state/displaycolours.ts`, `display.colours`, never an Undo step). Escape, opening another squadron, closing the row
+  or leaving the page drops a slide not saved, with no note. **Reset** beside Save (his D3359, 5 Dec 26): the squadron
+  back on its starting colour at the press, kept at once, never an Undo step; greyed while the row shows its starting
+  colour (a builder's choice). The Brightness he chose comes back as the Colour comes back — a hue whose readable stretch
+  starts paler only shows the nearest it can (BL2's walk, C3); after Save or Reset the keys stay on the row's Colour slider
+  (C9, C18). **At the doors (his D3360, D3363 — built 11 Dec 26):** a slid colour not saved never stops a squadron pick,
+  the view switch, a bell line, an Undo or a Redo — each goes through, the open squadron closed, the slide dropped with no
+  note and no question, the colour as last saved. The open squadron is one row of the guard rail's table
+  (`ui/guard.ts` `dispslide`, no form — never asked about), its close handed over while a squadron is open, counted while
+  a slide stands; every door's closing closes it; an Undo or Redo whose step was taken, and a bell line once it is read,
+  close it too where they keep the squadron and the page (`ui/topstate.ts` dropSlide). A line or an Undo refused under
+  "Not saved" (D2594) or stopped by a question closes nothing. **A line whose target is gone** (its input since deleted,
+  its man gone, a Plan line with no row) keeps it, his D3368 ("he stays where he was with his open work kept") — later
+  than D3363; the clash put to him 11 Dec 26, he answered: the slide kept (ruled D3602). A line that opens nothing by
+  design — his own account's (D2309) — still drops it. Built:
+  `ui/DisplayPanel.tsx`. Tests: `ui/msq-s3-display.test.tsx` (V39, V40, V42, V43, V44, V45, V46),
+  `ui/msq-s3-display-doors.test.tsx` (the five doors, the refusals, two lines whose target is gone).
 
 ## A cancelled input on the Inputs pages and on the schedule's own line (owner D760, D767, D768 — 12 Oct 26; step 5)
 
@@ -5430,7 +5558,8 @@ except where noted:
   (`bellLit()`, `state/view.ts`, keyed `page|person`) — a per-person indicator,
   deliberately NOT the removed week-wide count pills — OR when an ADMIN has
   unseen bug reports (`bugAlert()`, `state/reports.ts` — the owner's first
-  wired trigger, 25 Aug 26; `markBell(page, who)` stays the seam for the
+  wired trigger, 25 Aug 26; *since 5 Dec 26 a MASTER ADMIN only, for a report he has not looked at himself, whatever
+  his Show buttons say — his D3329, D2731 Q5; §The Help page*; `markBell(page, who)` stays the seam for the
   rest), OR when the view-as person has an unanswered weekend/PH OIL
   question (`oilPendingFor(ME)` — the third wired trigger, 28 Aug 26; §The
   bell's OIL trigger carries its contract), OR — the fourth, FIRST in the tap's
@@ -6295,7 +6424,8 @@ preserving next focus. D525–D527 below settle retention, saved unanswered edit
 plan and D532 pictures are the basis of the branch implementation.
 
 **Question lifecycle (owner D525–D527, 3 Oct 26 — built on the branch):** remember the chosen formation role until
-Mission or relevant DS/RED support wording changes; crew/time changes do not ask again (D525). Save completed Remarks
+Mission or relevant DS/RED support wording changes; crew/time changes do not ask again (D525) — a time typed inside
+the DS or red wording itself is a change of that wording and asks again, as built (D3311, 5 Dec 26). Save completed Remarks
 normally even if the question is left unanswered; derive whether the saved answer still applies after the relevant edit, leaving the
 role unresolved and the affected person's ordinary total bar intact (D526). Later choosing a role is a separate saved
 action and Undo step. Apply this to every forward writer; unresolved saved roles are legitimate, no guessed colour,
@@ -6331,9 +6461,14 @@ Mission — leaves a formation needing an answer. Passing through an unchanged R
 asked again on the next pass; while the Remarks box of a formation with no chosen role is being edited, the same temporary
 control as D527's shows, worded **Choose mission role**. A Mission change that drops a chosen answer (D525) therefore asks.
 One gesture that leaves several formations needing answers asks for none (no burst, D523). Placement stays D520's.
+**A standby line that flies (D3309, 5 Dec 26):** in a person's split bar an SC, AVALON or BB line that actually flies is a
+grey third part, neither blue nor red, its sortie still in his total; the key is to name it ("Standby that flew"), drawn
+for him first — the key not built, [INSIGHTS-STANDBY-KEY].
 **An open question stays (D535, 3 Oct 26):** until Blue, Red or Later is pressed, the formation's own Mission or cue wording
 changes, the formation goes, tracking is turned Off, an Undo/Redo runs, or he moves to another day, week, version or sign-in.
-An unrelated edit on the same day — a time, a crew seat, another line — does not remove it. The answer is still checked
+An unrelated edit on the same day — a time, a crew seat, another line — does not remove it. A formation only
+moved within its wave by the board's Auto sort keeps it too: the question moves with the formation and its answer still
+goes to it (D3310, 5 Dec 26). The answer is still checked
 afresh when pressed (same formation, wording, view and sign-in; nobody else's answer in between).
 **The read-only published Remarks door keeps its amendment mark (D534's fix F1):** it drops only the schedule-edit key; a box
 changed at AL*n* is outlined there as everywhere else. A role copied by a day template is named in History by its
@@ -6376,7 +6511,8 @@ D529–D531 meaning PASS are in `docs/superpowers/plans/2026-10-03-insights-revi
 
 **Optional squadron tracking (owner D521, 3 Oct 26 — built on the branch):** the Logic page provides a
 squadron-wide on/off setting for blue/red sortie tracking. D512's split and D518's questions apply when tracking is on;
-**D524 approves the shown Logic Insights control, labelled Track blue/red sorties and shown Off.**
+**D524 approves the shown Logic Insights control, labelled Track blue/red sorties and shown Off — its name since the Logic page
+drawing of 15 Oct 26, and by his word of 5 Dec 26, is "Track Blue and Red sorties" (D3308).**
 this does not turn off ordinary Insights, sortie totals or work hours. **D522: start Off at first squadron setup; enable
 when wanted. D523: on enabling, a person with unanswered ambiguous flight roles keeps an ordinary total bar until those
 roles are chosen; no guessed colours or burst of questions.** Reuse applicable answers and named-Mission automatic roles;
@@ -6776,7 +6912,23 @@ straight here rather than clearing anything — the alert can never be
 acknowledged without the reports on screen. A member's bell never lights
 for their own filing.
 
-**The store** (`state/reports.ts`): a flat `REPORTS` array — DATA, not view
+**Since 5 Dec 26 (the bell section's step BL4 — his D2623, D2731 Q5, D3329, D3338) the three paragraphs around this
+one are corrected by this one.** Bug reports are for MASTER ADMINS ONLY, everywhere: `#bugAdmin` is drawn only for a
+master admin in the admin view (`state/perms.ts mayReadAllReports`), and only his bell is lit by a report he has not
+looked at — always, whatever his bell's Show buttons say. A squadron's own admin is shown no list and is never rung;
+like a member he sees the form and, under it, his own reports (`#bugMine`, "Your reports", no squadron number). In
+the list each report wears its squadron's grey number first on its title line (`.bughead > .bl-sqn`, the bell's grey
+box, never a squadron colour — D2731 Q6; the approved drawings `e7-d-numbers`, `s3-9-p-numbers`), shown whenever the
+app has more than one squadron: the squadron in view when the report was sent. Each master admin's own look puts out
+only his own bell: opening Help writes HIS "seen" rows and badges `NEW` the reports that were new to him.
+Reports are SAVED records now — `settings/bugreport:<id>` and `settings/bugseen:<pid>:<id>`, written through the
+command layer by `bug.file` and `bug.seen`, neither an Undo step — so they outlast Logout and a reload; no name is
+stored (the callsign is read from the filer's person); nobody changes or deletes one (`docs/data-model.md` §11).
+Pins: `ui/msq-s3-reports.test.tsx`, `ui/help.test.tsx`. The line under the form reads "Spotted something wrong, or
+something that could work better? Only the master admins see your report." (D3339, 5 Dec 26; it said "The schedulers
+see every report.", untrue since D3329), held by `help.test.tsx`.
+
+**The store as it was until then** (`state/reports.ts`): a flat `REPORTS` array — DATA, not view
 state. Deliberately NOT cleared by `resetSession` (a member files, logs
 out; the next admin login still finds the report and a lit bell) and not in
 the undo snapshot (filing is not a schedule edit). DB-era: the array
@@ -7150,6 +7302,20 @@ Sched, puts the armed slot down and closes the Logic editor (`state/store.ts swi
 picker (`#viewAs`) and the drawer's View-as chips (`#drawerViewAs`) stay GONE (D166 (3)). *(Superseded 27 Sep 26: this
 section said the chip "is an inert `<span>` for everyone" — D166 (3)'s "no preview as a member", replaced by D292.)*
 Pinned in `ui/accounts-ui.test.tsx` (AC10) and `ui/memberview.test.tsx`.
+
+**Where he only views, it says so (the bell section's step BL3, 5 Dec 26 — his D2628 C7 as narrowed by D2655 D10).**
+On a squadron whose schedule he may only read (`state/perms.ts viewOnlyPick()`), the badge reads "Hunter · View only"
+and the ☰ menu's line "Signed in as Hunter · View only" (drawings `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/`
+`e8-d-badge-r-crop.png`, `e8-p-menu-r-crop.png`); on a squadron he edits both read as before ("Hunter · Admin",
+`e8b-d-badge-149-crop.png`). Where his ACCOUNT gives him only View of the squadron in view — or nothing more than a
+member's — the badge is plain words, a `<span class="rolechip viewonly">` with no box, and the menu has no switch
+line: there is no admin view of that squadron to switch to, so "Back to the admin view" is not offered there either
+(the step-0 read's F12), and the door itself refuses (`state/store.ts switchRoleView` asks the same question). One
+question decides all three, `state/perms.ts maySwitchViewHere()`. **The builder's reading, not his rule:** an admin
+of the squadron in view (its own, a Plan holder, a master admin) who has switched to the member view is view-only
+there too, so his badge reads "View only" — but it stays a button, and the menu keeps "Back to the admin view",
+because the held-window band, the Input window's own chip and the Tracker question all rest on that way back
+(`mayViewAsMember()` is unchanged for them). Pinned in `ui/msq-s3-badge-sign.test.tsx` (V27).
 
 ## Rulings of 21 Oct 26 to build (D1106, D1107, D1108)
 
@@ -8665,8 +8831,9 @@ The Inputs / SANS redesign, plan §3.4. `ui/DaysWindow.tsx`, on the windows shel
     taken away on the Leave War meanwhile. Any edit takes the line down.
   - Every box carries 16px text.
 - **A holiday on a date no leave period covers WAITS.** Refused for that reason (and only that one), the form keeps
-  what he typed and shows, under the red line, an amber box: "It is kept here, and saved by itself as soon as a leave
-  period covers it." with ONE button for that date — "Create the 2031 leave period" where no period reaches the year,
+  what he typed and shows, under the red line, an amber box: "It is kept only while this window stays open, and saved by
+  itself as soon as a leave period covers it." (his D2900, settling D2837's words: the holiday is held only by its open
+  form) with ONE button for that date — "Create the 2031 leave period" where no period reaches the year,
   else "Add a leave period for 1 Apr – 31 Dec…" (the run its first day sits in). The moment any period holds its first
   day the holiday is saved and the form closes. If that period ends before its last day, the store's sentence shows
   and nothing is saved. An edit, Cancel or ✕ ends the wait.
@@ -11692,7 +11859,7 @@ sim row its own "Assumed sim length") and the chip shows. The window's title nam
 an hour assumed", and its flags measure that hour. **Where OIL is decided, the admin is told:** the "Who earns OIL" half
 reads "No OIL worked out — this row has no end time.", so does the row's switch in OIL Earn mode (its title), and so does each man's puck in that half — a tap on him keeps the reason in the footer (Fable's final read F1) —
 nobody is credited from a guessed hour; "who's available", open to everyone, carries the assumed hour only. The crowd is
-frozen at publication like any other (D44), so a later change — the Logic tab's length included — reads pending (D45). **Kept as built on his look (D361, 29 Sep 26):** the count stays a plain number (a "~" mark was declined); a "?" where a row has no timing or no end time is filed, `[ROW-NO-TIME-MARK]`.
+frozen at publication like any other (D44), so a later change — the Logic tab's length included — reads pending (D45). **Kept as built on his look (D361, 29 Sep 26):** the count stays a plain number (a "~" mark was declined); a "?" where a row has no timing or no end time was filed, `[ROW-NO-TIME-MARK]`, and is replaced by the end-time outline (D2852, `[END-TIME-GUARD]`, live 27 Nov 26).
 **A row with NO start** (or one that starts and ends at the same minute) still counts nobody, but its placeholder wears
 a "?" chip of its own (class `nostart`, title "No start time — give it a time to count who can attend" / "It starts and
 ends at the same time — …"), never the older issued day's "?" (a record kept before membership was); its tap opens the
@@ -12563,7 +12730,7 @@ what did not happen in bold ("Not swapped"), why quieter, then **Answer OIL** so
 it was the app's cyan under D840's drawing) and **OK** quiet — still one line (D840). One body for both: `SaveStatus.tsx
 SplitWords`.
 **One design across the whole app (his direction D1663, 5 Nov 26):** the band wears the strip wherever it is drawn — the places below. The app's other "not saved" words (refusals of one change, not a failed save: a Leave War figure box, the grades window, the schedule's refused change, a document too big to store) take one matching look of their own, apart from the band's — pictured and drawn for him first (D1665, filed as [NOTSAVED-REFUSAL-LOOK]). **Their first words (his D1667, 5 Nov 26):** a refusal of one change opens with the bold word "Blocked:" and the rest after the colon, never "Not saved" (the band's alone) nor "Refused" (a leave bid or access request turned down); a document too big to store keeps its own words. **Their look (his D1668, 6 Nov 26):** the app's plain grey note, only the "no entry" sign in red and "Blocked:" in bold white — never a red box, which means a change kept that clashes; on the Balances page the other refusals ("Type a whole number…") stay red tags beside a grey "Blocked" one, as he was told. Built 6 Nov 26: the passing note's `blocked` kind (`ui/toast.ts`, its lead the words up to the first colon; `ui/scheduler/28-blocked.css`) and the Leave War's tag (`leavewar/ui/balances.css .bp-blocked`, `BalancesPage.tsx ErrWords`); the schedule's refusal that carries its own reason is grey "Blocked:" too — "Blocked: <reason>. Nothing was saved…" (his D1669, 7 Nov 26; `ui/inputedit.tsx reasonRefusal`); the Leave War's grey tag hangs from its own box's left edge on a phone as on a desktop (his D1670, 7 Nov 26 — the drawing's phone tag, laid over a nudged red tag, not kept).
-**Seen on purpose: `?savefail` (his D1666, 5 Nov 26):** a tab opened with `?savefail` on the address refuses every save (`storage/boot.ts chooseBackend` — reading still works), so the band, its Retry and the pass's "Not sent yet" can be looked at on a real phone; without it nothing changes. Pinned by `storage/boot.test.ts`.
+**Seen on purpose: `?savefail` (his D1666, 5 Nov 26):** a tab opened with `?savefail` on the address refuses every save (`storage/boot.ts chooseBackend` — reading still works), so the band, its Retry and the pass's "Not sent yet" can be looked at on a real phone; without it nothing changes. Pinned by `storage/boot.test.ts`. **It refuses a person's saves, never the app's own start (`[SAVEFAIL-SWITCH-SIGNIN]`, 5 Dec 26):** the refusal begins only once what the boot itself queued has been sent (`storage/boot.ts armSaveFail`, handed the saver by `main.tsx`) — on a browser that had never opened the app the boot's first write was refused, the saver read "failed" before anyone signed in, and the sign-in, which waits for a save still waiting (D2205 M2), was held for good. As it stands, and put to him: after a refused change, signing out and in again on the SAME page is still held by D2205 M2, with its "not saved yet" line, since under the switch that save never lands — opening the link again starts clean. Pinned by `src/savefail-signin.test.tsx` (the real boot, then the sign-in card) and `storage/savefail-arm.test.ts`.
 **Under a failed save the pass says it is not sent (D1664, 5 Nov 26):** on the screen after asking for access, while the band is up, the "Waiting for an admin" mark and the first step read "Not sent yet" in the band's amber; once the save lands the pass's approved look is back by itself.
 **Also where there is no top bar (owner D1657, 5 Nov 26 — `[GUEST-SAVE-WARNING]`):** the sign-in screen and the access
 screens (asking for access, waiting, suspended) carry the band across the top of the screen (`SaveBand screen`,

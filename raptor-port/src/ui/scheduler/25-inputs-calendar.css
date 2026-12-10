@@ -538,6 +538,10 @@ body.in-cal{padding-bottom:0}
 .inped-xask-q{font-size:12.5px;font-weight:700;line-height:1.35;color:var(--ink)}
 .inped-xask-btns{display:flex;gap:8px;justify-content:flex-end}
 .inped-xask-btns .abtn{min-height:36px;padding:6px 12px;font-size:12px;white-space:nowrap}
+/* …AND IN THE SCHEDULE'S OWN POP-UP (G1-6c — his D3442 reading 14, card 154 part 1; drawn: round three's 09a, 09b): the card
+   stands right under the pop-up's head, whose ✕ sits 15px in from the box's edge on a desktop and a phone alike, so its
+   right edge is 9px in at every width — the pointer under the ✕'s middle (measured: e2e/msq-guard-discard.spec.ts, G1-6c) */
+.airpop#inpEditPop .inped-xask{--xask-r:9px}
 @media (max-width:620px){
   .inped-xask-btns .abtn{min-height:44px}
   .inped-xask{--xask-r:9px}

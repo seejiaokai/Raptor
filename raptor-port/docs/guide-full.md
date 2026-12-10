@@ -463,8 +463,8 @@ of the log and of the OPEN notes stands.
   (the 6 Aug lesson) — and since `[ACCOUNTS]` (26 Sep 26, D200 (3)) every one of them asks ONE module,
   `src/state/perms.ts`, which mirrors `docs/data-model.md` §11 (drift-tested; a gate anywhere else fails
   `perms-scan.test.ts`): a new rule goes into `perms.ts` and §11 TOGETHER. And never present
-  the prototype auth as security: since D59 (23 Sep 26) the repo is private and the
-  app sits behind his Vercel sign-in, but that is Vercel's lock, not the app's — until the database,
+  the prototype auth as security: the GitHub links are public (D3356, 5 Dec 26), and Vercel's sign-in (D59)
+  protects only Vercel's own copy, a lock that was never the app's — until the database,
   accounts live in one browser and the sign-in only stands for Microsoft's, and anything genuinely
   sensitive stays out of the demo data.
 
@@ -667,6 +667,10 @@ they sit; if you find another, it is stale — fix it, don't obey it.
 ## Stable decisions (do not relitigate)
 
 ### A click-open popup closes on a click outside it
+
+*Narrowed 5 Dec 26 by D3364 (People & accounts): a sheet or window holding a form with two or more boxes filled or
+changed asks "Discard what you typed?" first on such a tap, Keep editing leaving it open (the answer's words since
+D3413, 7 Dec 26, which also has ✕ and Escape ask the same); every menu and picker still closes on a tap outside, as below.*
 
 - **A click-open popup closes on a click outside it** (owner, 4 Sep 26). Any
   transient panel/menu/palette a tap OPENS must dismiss on an outside

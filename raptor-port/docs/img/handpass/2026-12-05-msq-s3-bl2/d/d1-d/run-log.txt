@@ -1,0 +1,20 @@
+v1 · lot d1-d · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\d\d1-d · 2026-12-05T17:10:09.288Z
+  signed in ad 
+  world {"hunter149":["Saved"]}
+  signed in ad2 
+  [RECORD] C34.0 the ordinary change made :: {"noteEnd":"P: ENGINE FIRE ON TAKE OFF ZQ1","undo":{"title":"Undo — a day note","disabled":false},"redo":{"title":"Redo","disabled":true}}
+  [RECORD] C34.1 slid, unsaved, before Undo :: {"st0":{"open":"149","hue":{"v":46,"min":0,"max":359},"light":{"v":52,"min":44,"max":88},"save":{"lit":false},"reset":{"lit":false},"focus":"dsp-rowbtn"},"st":{"open":"149","hue":{"v":120,"min":0,"max":359},"light":{"v":52,"min":42,"max":88},"save":{"lit":true},"reset":{"lit":true},"focus":"display-hue"},"rows":[["142","","rgb(242, 140, 40)","rgb(242, 140, 40)"],["149","open","rgb(54, 212, 54)","r
+  [RECORD] C34.2 after Undo :: {"where":{"page":"editsched","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":null},"st":{"open":null,"hue":null,"light":null,"save":null,"reset":null,"focus":"BODY"},"rows":[],"undo":{"title":"Undo","disabled":true},"redo":{"title":"Redo — a day note","disabled":false},"note":"Undid: a day note","noteText":"EP: ENGINE FIRE ON TAKE OFF"}
+  [RECORD] C34.3 the real bell after Undo (is the slide saved?) :: {"show":[["142","on","rgb(242, 140, 40)"],["149","on","rgb(212, 175, 55)"]]}
+  [RECORD] C34.4 Display again after Undo :: {"where":{"page":"admin","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":"DisplaySquadron colours›"},"st":{"open":null,"hue":null,"light":null,"save":null,"reset":null,"focus":"adm-cat on"},"rows":[["142","","rgb(242, 140, 40)","rgb(242, 140, 40)"],["149","","rgb(212, 175, 55)","rgb(212, 175, 55)"]]}
+  [RECORD] C34.5 after Redo :: {"where":{"page":"editsched","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":null},"st":{"open":null,"hue":null,"light":null,"save":null,"reset":null,"focus":"BODY"},"rows":[],"noteText":"P: ENGINE FIRE ON TAKE OFF ZQ1","undo":{"title":"Undo — a day note","disabled":false},"redo":{"title":"Redo","disabled":true},"note":"Redid: a day note"}
+  [RECORD] C34.6 the real bell at the end (still the saved colours) :: {"show":[["142","on","rgb(242, 140, 40)"],["149","on","rgb(212, 175, 55)"]]}
+  signed in ad 
+  world {"hunter149":["Saved"],"kestrel142":["Saved"],"new150":["Saved"],"order":["142","149","150"]}
+  signed in ad2 
+  [RECORD] C35.0 signed in, bell not opened :: {"lit":true,"badge":{"cls":"bellbtn on","text":"","aria":"Notifications"}}
+  [RECORD] C35.1 Display for 10 seconds: the bell and the preview :: {"lit":true,"badge":{"cls":"bellbtn on","text":"","aria":"Notifications"},"preview":{"box":{"x":831,"y":136,"w":360,"h":231},"lines":[{"w":"142HunterSun 6 DecGiven Plan of 150: full access to 150 · Sabernow","unread":true,"num":null,"numColor":null},{"w":"142142Kestrel149Sun 6 DecGiven Plan of 142 · Sabernow","unread":true,"num":"142","numColor":"rgb(242, 140, 40)"},{"w":"142HunterSun 6 DecGiven P
+  [PASS] C35.2 EXPECTED the bell still lit, the same lines unread :: {"lit0":true,"lit1":true,"badge1":{"cls":"bellbtn on","text":"","aria":"Notifications"},"lines":3,"unread":3,"unreadPreview":3,"previewLines":3,"previewDots":3}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+d1-d: 2 PASS · 0 FAIL · 9 RECORD · 0 NOT WALKED

@@ -10,7 +10,7 @@ import { PEOPLE } from '../engine/people'
 import { CURWEEK } from '../engine/waves'
 import { weekWindow } from './weeknav'
 import { CalIcon, XlsIcon, PdfIcon, HistIcon, HlIcon, SrchIcon } from './icons'
-import { isAdmin, me, mayViewAsMember, pageUnit, viewOnlyPick } from '../state/perms'
+import { isAdmin, me, maySwitchViewHere, pageUnit, viewOnlyPick } from '../state/perms'
 import { toggleChanges } from './changesopen'
 import { weekNew } from './changesmodel'
 import { CHGWIN } from '../state/view'
@@ -336,8 +336,12 @@ export function Shell() {
   /* the signed-in person ([ACCOUNTS], D166 (3)) — the badge names him; "View as" is gone */
   const mine = me()
   const mineCs = mine && PEOPLE[mine] ? PEOPLE[mine].cs : ''
-  /* D292: a real admin's badge is the switch to the member view and back */
-  const canSwitch = mayViewAsMember()
+  /* D292: a real admin's badge is the switch to the member view and back — but not on a squadron he only views, where it
+     is plain words (his D2655 D10: perms.ts maySwitchViewHere) */
+  const canSwitch = maySwitchViewHere()
+  /* THE BADGE'S ROLE WORD (his D2628 C7): "View only" where he can only look at the squadron in view — a View of it, or a
+     Plan holder's or master admin's squadron while he is in the member view (D2253) — else the role in force */
+  const roleWord = viewOnly ? 'View only' : admin ? 'Admin' : 'Member'
   /* access requests waiting (D204 "a badge on the Admin tab") — admins only */
   const waiting = admin ? waitingCount() : 0
   const nav = (p: string) => { setPage(p); notify() }
@@ -537,13 +541,18 @@ export function Shell() {
               (D166 (3), 26 Sep 26) it names the signed-in person and his role. For a real
               admin it is a BUTTON again (D292, 27 Sep 26 — "SABER · ADMIN" ↔ "SABER ·
               MEMBER": a tap switches him to the member view and back, state/store.ts
-              switchRoleView); for everyone else an inert label, as before. */}
+              switchRoleView); for everyone else an inert label, as before.
+              WHERE HE CAN ONLY LOOK (the bell section's step BL3 — his D2628 C7, D2655 D10; the approved drawing
+              docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e8-d-badge-r-crop.png): the word is "View only" — "HUNTER · VIEW
+              ONLY", "RANGER · VIEW ONLY" for a member — and on a squadron his account gives him only View of it is plain
+              words, never a button: no edge, no fill, the member badge's grey letters (.rolechip.viewonly), no press, and
+              the keys skip it (a span, as a member's label is). To see the member view he picks his own squadron first. */}
           {canSwitch
-            ? <button type="button" className={'abtn rolechip tgl' + (admin ? ' admin' : '')} id="roleBadge"
+            ? <button type="button" className={'abtn rolechip tgl' + (admin && !viewOnly ? ' admin' : '')} id="roleBadge"
                 title={admin ? 'Switch to the member view' : 'Back to the admin view'}
-                onClick={() => { void switchRoleView({ from: 'bar' }) }}>{mineCs ? `${mineCs} · ` : ''}{admin ? 'Admin' : 'Member'}</button>
-            : <span className={'abtn rolechip' + (admin ? ' admin' : '')} id="roleBadge"
-                title={mineCs ? `Signed in as ${mineCs}` : undefined}>{mineCs ? `${mineCs} · ` : ''}{admin ? 'Admin' : 'Member'}</span>}
+                onClick={() => { void switchRoleView({ from: 'bar' }) }}>{mineCs ? `${mineCs} · ` : ''}{roleWord}</button>
+            : <span className={'abtn rolechip' + (viewOnly ? ' viewonly' : admin ? ' admin' : '')} id="roleBadge"
+                title={mineCs ? `Signed in as ${mineCs}` : undefined}>{mineCs ? `${mineCs} · ` : ''}{roleWord}</span>}
         </div>
       </div>
   /* the changes clock's number and its open state are read inside the memo, so they are its deps too (the gate found it,

@@ -1,0 +1,12 @@
+a283-b-lot7 v1 · lot b-lot7-desk-filer · base http://localhost:4768 · dist D:/wt/a283-dist-2002a7f94 · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\b\b-lot7-desk-filer · 2026-12-05T03:09:04.535Z
+  signed in us9 
+  signed in ad 
+  [PASS] W22/F-S26 after the rename the row keeps 149 and shows his callsign as it is now ("Ospry") :: {"before":"5/12 11:09 · Osprey","after":"5/12 11:09 · Ospry","num":"149","ren":{"found":true,"notes":["Osprey is now Ospry — every puck follows","Osprey is now Ospry — every puck follows"]}}
+  signed in us9 
+  [PASS] W22/F-S26 the filer, renamed, still sees his report under Your reports :: {"mine":["F-1 Osprey before his rename"]}
+  signed in ad 
+  [RECORD] W22/F-S26 RECORD: after the archive, what the row's name reads :: {"arch":{"sel":".acc-row[data-person=\"osp9\"]","notes":["Ospry archived — his sign-in is suspended"]},"row":{"num":"149","when":"5/12 11:09 · Ospry","text":"F-1 Osprey before his rename"}}
+  [PASS] W22/F-S26 after the archive the row is still listed, still 149 :: {"r2":"5/12 11:09 · Ospry"}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+b-lot7-desk-filer: 4 PASS · 0 FAIL · 1 RECORD · 0 NOT WALKED

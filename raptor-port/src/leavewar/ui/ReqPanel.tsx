@@ -23,7 +23,8 @@ import { liftAbove, REQ_NAME, reqName, reqShort } from './flyeditparts'
 import { useCloseOnCellClick } from './gridclick'
 import { planPick } from './reqpick'
 import type { ReqSelection } from './select'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
+import { changedBoxes } from './sheetcount'
 import './bidpicker.css'
 
 const MAX_DIGITS = 3
@@ -81,6 +82,11 @@ export function ReqPanel({ pick, include, onInclude, onClose }: {
   const title = both
     ? (std ? (phone ? 'Req P and W' : 'Required P and W') : `${reqName('req-p')} and ${reqName('req-w')}`)
     : (phone ? reqShort(one) : reqName(one))
+  /* the card's name for this panel is always the full one — "Req P" on a phone's narrow head reads as a code on the
+     card, which often hangs from the ☰ menu with the panel out of sight (chat 332, the fresh Fable word read, D2441) */
+  const cardTitle = both
+    ? (std ? 'Required P and W' : `${reqName('req-p')} and ${reqName('req-w')}`)
+    : reqName(one)
   const cells = plan.take.length * pick.rows.length
   const stored = getFlyPlan()
   const seatPatch = <T,>(v: T): { p?: T; w?: T } => ({ ...(pick.rows.includes('p') ? { p: v } : {}), ...(pick.rows.includes('w') ? { w: v } : {}) })
@@ -111,15 +117,16 @@ export function ReqPanel({ pick, include, onInclude, onClose }: {
 
   const fig = num === '' ? 'One figure' : both ? `${+num} and ${+num}` : String(+num)
   return (
-    <Sheet testid="req-panel" label="Required figures for the picked days" onClose={onClose} modal={false}>
+    <Sheet testid="req-panel" label="Required figures for the picked days" onClose={onClose} modal={false}
+      count={{ boxes: changedBoxes([num, mode], ['', 'days']) }}>
       <div className="bidsheet-hd">
-        <span className="who" data-testid="req-panel-title">{title}</span>
+        <span className="who" data-testid="req-panel-title" data-card-name={cardTitle}>{title}</span>
         <span className="dt" data-testid="req-panel-span">
           {mode === 'run'
             ? `from ${dayLabel(plan.runStart)} onward`
             : `${phone ? tightSpan(pick.from, pick.to) : shortSpan(pick.from, pick.to)} · ${plan.take.length} day${s(plan.take.length)}`}
         </span>
-        <button className="x" data-testid="req-panel-x" onClick={onClose} aria-label="Close">✕</button>
+        <SheetX testid="req-panel-x" label="Close" />
       </div>
 
       <div className="bidsheet-row reqp-num">

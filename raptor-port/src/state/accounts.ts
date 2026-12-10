@@ -426,12 +426,13 @@ export function linkablePeople(keep?: string, unit: string = pageUnit('own')): s
 /* AN ADMIN, AS HIS ACCOUNT STANDS ON A DAY (K3 — D2160): the admin role, counting in the squadron he is at home in that
    day (units-model.ts adminRoleHolds — an admin who moved squadron is a member there until made an admin again); a master
    admin always; a man with no squadron at all (a shared store before its rows) by his role alone. The sign-in's role
-   (sessionFor), Admin → Users' "Admin" badge and every list of admins read this one body. */
-export const adminNow = (a: Account | undefined, iso: string = todayIso()): boolean => {
+   (sessionFor), Admin → Users' "Admin" badge and every list of admins read this one body. (`rows` — the squadron rows to
+   read instead of the store's: an Undo or Redo step's outcome, judged before it is taken — G1-4, UsersPanel's afterStep) */
+export const adminNow = (a: Account | undefined, iso: string = todayIso(), rows?: UnitRows): boolean => {
   if (!a || a.role !== 'admin') return false
   if (a.master) return true
-  const h = homeOn(a.pid, iso)
-  return !h || levelOfAccount(levelAcct(a), h, iso) === 'admin'
+  const h = rows ? homeBefore(a.pid, iso, rows) : homeOn(a.pid, iso)
+  return !h || (rows ? levelBefore(levelAcct(a), h, iso, rows) : levelOfAccount(levelAcct(a), h, iso)) === 'admin'
 }
 export const isAdminAccount = (a: Account | undefined) => adminNow(a)
 /* A SQUADRON'S ADMINS ON A DAY — ONE AUDIENCE (the reshape plan §6.2 step 6 — Opus M6 of round 2; Astra 3, Fable 5,

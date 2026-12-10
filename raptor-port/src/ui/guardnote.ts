@@ -29,8 +29,11 @@ const byId = (id: string) => (): HTMLElement | null => document.getElementById(i
 const bellOnScreen = (): HTMLElement | null =>
   (BELLAT ? document.getElementById(BELLAT) : null)
   || [...document.querySelectorAll<HTMLElement>('.bellbtn')].find(b => b.getClientRects().length > 0) || null
+/* the REAL bell's list — never Admin → Display's preview of it, which wears the same look earlier in the page (BL2's
+   three code reads, chat 299 — V47; agreed with the guard rail chat A300) */
+const bellListEl = (): HTMLElement | null => document.querySelector<HTMLElement>('.bell-list:not(.bl-preview)')
 const lineEl = (id: string | undefined) => (): HTMLElement | null =>
-  id ? document.querySelector<HTMLElement>(`[data-testid="bell-line-${id.replace(/["\\]/g, '\\$&')}"]`) : null
+  id ? bellListEl()?.querySelector<HTMLElement>(`[data-testid="bell-line-${id.replace(/["\\]/g, '\\$&')}"]`) ?? null : null
 const footOnly = (): HTMLElement | null => null
 /* the Undo pressed: the board's own while the board is up (it covers the top bar and carries its own pair), else the top
    bar's (the board is always in the page, hidden while shut — ui/SchedBoard.tsx `hidden={!open}`) */
@@ -45,7 +48,7 @@ export function noteAtFor(door: string, opts: GuardOpts = {}): NoteAt {
   switch (door) {
     case 'pick': return { under: byId('sqnMenuBtn'), edge: 'left', below: 'bar', from }
     case 'toMember': case 'toAdmin': return { under: byId('roleBadge'), edge: 'right', below: 'bar', from }
-    case 'line': return { under: lineEl(opts.line), edge: 'left', below: 'self', inside: () => document.querySelector<HTMLElement>('.bell-list'), from }
+    case 'line': return { under: lineEl(opts.line), edge: 'left', below: 'self', inside: bellListEl, from }
     case 'bell': return { under: bellOnScreen, edge: 'right', below: 'bar', from }
     case 'undo': return { under: undoOnScreen, edge: 'left', below: 'bar', from }
     /* a card of the OIL list, the page door, a Redo, anything else: the foot */

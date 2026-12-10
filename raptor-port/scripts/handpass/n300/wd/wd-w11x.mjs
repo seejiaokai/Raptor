@@ -1,0 +1,16 @@
+import { K, say, sleep, pressAt, vis, state, topbar, openList, newInput, pressText, fileInput, listRows, allDates } from './wd-lib.mjs'
+const s = await K.open('base'); const { page } = s
+await K.signIn(s, 'ad2')
+await K.pick(s, 149); await sleep(1200)
+say('149', JSON.stringify(await state(s)))
+await K.users(s)
+await K.shot(s, 'w11x-1-users149')
+say('state', JSON.stringify(await state(s)))
+const heads = await page.evaluate(() => [...document.querySelectorAll('#page-admin button, #page-admin summary, #page-admin .acc-grp, #page-admin [class*=fold]')].filter(b => b.getBoundingClientRect().width > 1).map(b => b.tagName + '#' + b.id + '.' + String(b.className).slice(0, 30) + ' ' + b.textContent.replace(/\s+/g, ' ').trim().slice(0, 50)).slice(0, 60))
+say(JSON.stringify(heads, null, 0))
+await pressText(s, '^Saber142', 900, '.acc-main')
+await sleep(500)
+await K.shot(s, 'w11x-2-saber-row')
+say('edit-on btn', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('button,a')].filter(b => b.getBoundingClientRect().width > 1 && /Edit on/.test(b.textContent)).map(b => b.textContent.replace(/\s+/g, ' ').trim()))))
+say('errs', JSON.stringify(s.errs))
+await K.done(s); await K.closeAll()

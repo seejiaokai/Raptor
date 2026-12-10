@@ -16,7 +16,7 @@ import {
   accountsLoad, signIn, sessionFor, requestAccess, ACCESS_REQS, accountByName, accessAlert, declineRequest, linkablePeople,
   accountOfPid,
 } from '../state/accounts'
-import { fileReport, REPORTS } from '../state/reports'
+import { fileReport } from '../state/reports'
 import { settingsStore } from '../state/people-settings-commit'
 import { commitAs } from '../command/commit'
 import { setPage, CURPAGE, ADMINOPEN, requestAdminUsers } from '../state/view'
@@ -70,7 +70,8 @@ beforeEach(async () => {
   HOOKS.isPhone = () => false
   drop('Blaze', 'Vyper', 'Viper', 'Gecko', 'Zephyr')
   await clearRequests()
-  REPORTS.length = 0
+  /* (bug reports are saved rows since step BL4, and nobody deletes one in the app: the test empties the store's itself) */
+  for (const k of Object.keys(mem)) if (k.includes('bugreport:') || k.includes('bugseen:')) delete mem[k]
   await act(async () => { resetSession(null); notify() })
 })
 

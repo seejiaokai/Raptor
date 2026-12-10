@@ -1,0 +1,99 @@
+{
+ "lot": "d4c-p",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:28:35.300Z",
+ "results": [
+  {
+   "id": "C39.8p the ☰ menu items",
+   "verdict": "RECORD",
+   "saw": {
+    "items": [
+     {
+      "id": "drawerSqnBtn",
+      "t": "142TALON"
+     },
+     {
+      "id": "",
+      "t": "Edit Schedule"
+     },
+     {
+      "id": "",
+      "t": "View-only Sched"
+     },
+     {
+      "id": "",
+      "t": "Inputs"
+     },
+     {
+      "id": "",
+      "t": "Quals"
+     },
+     {
+      "id": "",
+      "t": "Logic"
+     },
+     {
+      "id": "",
+      "t": "Leave War"
+     },
+     {
+      "id": "",
+      "t": "Tracker"
+     },
+     {
+      "id": "",
+      "t": "Help"
+     },
+     {
+      "id": "",
+      "t": "Admin"
+     },
+     {
+      "id": "drawerRole",
+      "t": "Switch to the member view"
+     },
+     {
+      "id": "drawerLogout",
+      "t": "Logout"
+     }
+    ]
+   },
+   "pics": [
+    "c39c-02-burger.png"
+   ]
+  },
+  {
+   "id": "C39.8p the member-view switch on the phone while \"Not saved\" is up",
+   "verdict": "RECORD",
+   "saw": {
+    "control": "drawerRole",
+    "notes": [
+     "Blocked: press Retry to save your changes, then switch to the member view."
+    ],
+    "where": {
+     "page": "admin",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "DisplaySquadron colours›"
+    },
+    "band": "Not saved — keep this page openRetry"
+   },
+   "pics": [
+    "c39c-03-member-view-0.png",
+    "c39c-03-member-view.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

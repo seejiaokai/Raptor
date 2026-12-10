@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { PEOPLE } from '../engine/people'
 import { UNIT } from '../engine/unitview'
-import { isAdmin, me, mayViewAsMember, menuSquadrons, pageOffered } from '../state/perms'
+import { isAdmin, me, maySwitchViewHere, viewOnlyPick, menuSquadrons, pageOffered } from '../state/perms'
 import { pickSquadron, pickWillAsk, pickRefused } from '../state/pick'
 import { sqnNum } from './export'
 import { TalonMark } from './icons'
@@ -18,10 +18,12 @@ import { waitingCount } from '../state/accounts'
 import { CURPAGE } from '../state/view'
 import { notify, setPage, switchRoleView } from '../state/store'
 import { logOut } from './logout'
+import { discardStanding } from './discard'
 import { DRAWER, setDrawer } from './pops'
 import { useVersion } from './useStore'
 import { clickedOutside } from './outside'
 import { escCloses } from './sheetfocus'
+import { saveRefused } from '../storage/savewait'
 
 export function Drawer() {
   useVersion()
@@ -42,6 +44,10 @@ export function Drawer() {
     ['admin', 'Admin', !!admin],
   ]
   const close = () => { setDrawer(false); notify() }
+  /* THE SWITCH LINE (G1-2b — his D3349; card 154, picture 02; the Fable check F7): the door is pressed before the menu closes,
+     so "Discard what you typed?" hangs from the line inside the open menu — closed once he answers, either way (after Discard
+     the switch's own notes and the Tracker's question need it gone, D2627 A16); with no card it closes at once */
+  const switchLine = () => { void switchRoleView({ from: 'drawer' }); const s = discardStanding(); if (s && s.at?.closest('#drawer')) { void s.done.then(() => { if (!discardStanding()) { setDrawer(false); notify() } }); notify(); return } setDrawer(false); notify() }
   /* THE PAGE BEHIND THE DRAWER DOES NOT SCROLL (owner's iPhone, 6 Sep 26 — "I
      should not be able to slide scroll when I'm on this page with a page
      behind me … sometimes instead of scrolling the side bar, it scrolls the
@@ -113,7 +119,11 @@ export function Drawer() {
         <nav className="drawer-nav" id="drawerNav">
           {/* a squadron he only views picked: its View-only Sched and Help alone (his D2381 — perms.ts pageOffered) */}
           {items.filter(i => i[2] && pageOffered(i[0])).map(([p, label]) => {
-            const go = () => { setPage(p); setDrawer(false); notify() }
+            /* G1-3b (his D3349; drawn on card 154, picture 02): with two boxes typed in a form the page change loses, the
+               door raises "Discard what you typed?" hanging from this link, inside the menu, which stays open under it —
+               closed once the card is answered, either way (Keep editing closes the menu it was asked from: ruled D3442,
+               card 154's reading 2); where no card stands the menu closes at once, as before (the Fable check's F2) */
+            const go = () => { const r = setPage(p); const card = r === 'asked' ? discardStanding() : null; if (card) { void card.done.then(() => { setDrawer(false); notify() }); notify(); return } setDrawer(false); notify() }
             // eslint-disable-next-line react-doctor/prefer-tag-over-role -- a page tab of the phone's menu, drawn by its rule for links (`.drawer-nav a`) as the top bar's tabs are; tests and walks find them as #drawerNav a[data-page]
             return <a key={p} data-page={p} role="button" tabIndex={0} className={p === CURPAGE ? 'on' : ''}
               onClick={go} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go() } }}>{label}{p === 'admin' && waiting > 0 && <span className="navbadge" id="drawerWaitBadge">{waiting}</span>}</a>
@@ -127,16 +137,27 @@ export function Drawer() {
         {/* The menu unmounts with the outgoing shell, but its module flag does
             not. Clear it here so a second login in the same tab does not
             reopen the drawer from the previous user's session. */}
-        <p className="drawer-acct" id="drawerAcct">Signed in as <b>{mineCs || '—'}</b> · {admin ? 'Admin' : 'Member'}</p>
+        {/* WHERE HE CAN ONLY LOOK the line says so, as the badge does (the bell section's step BL3 — his D2628 C7, D2655
+            D10; the approved drawing docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e8-p-menu-r-crop.png, which sets the
+            whole line in its quiet grey, the name included): "Signed in as Hunter · View only" */}
+        {viewOnlyPick()
+          ? <p className="drawer-acct" id="drawerAcct">Signed in as {mineCs || '—'} · View only</p>
+          : <p className="drawer-acct" id="drawerAcct">Signed in as <b>{mineCs || '—'}</b> · {admin ? 'Admin' : 'Member'}</p>}
         {/* D292 (27 Sep 26): on a phone the badge is hidden, so the admin's switch to the member view and back sits
             here, under his name (the approved picture 7c); it closes the menu first, as every drawer action does — and
             redraws it closed itself (the guard rail's plan §4.1 row 4, §4.4): the switch may now be refused, or wait on
             the Tracker's question, before its own notify(), and the menu must be gone either way, the note at the foot
             with the window in sight (D2627 A16) */}
-        {mayViewAsMember() && <div className="drawer-row"><button className="abtn" id="drawerRole"
-          onClick={() => { setDrawer(false); notify(); void switchRoleView({ from: 'drawer' }) }}>{admin ? 'Switch to the member view' : 'Back to the admin view'}</button></div>}
+        {/* …and on a squadron he only views there is no switch line, either way (D2655 D10; the step-0 read's F12 —
+            perms.ts maySwitchViewHere): he picks his own squadron first */}
+        {/* G1-2b (his D3349; card 154, picture 02; the Fable check F7): switchLine, above */}
+        {maySwitchViewHere() && <div className="drawer-row"><button className="abtn" id="drawerRole"
+          onClick={switchLine}>{admin ? 'Switch to the member view' : 'Back to the admin view'}</button></div>}
+        {/* G1-3 (his D3413 138 A; round two's drawing 02, the phone): Logout's "Discard what you typed?" hangs from this
+            button inside the menu, so the menu is no longer closed before Logout runs — logOut closes it once the card is
+            answered, either way, and at once where nothing is asked (the G1-3 brief's F1, F2) */}
         <div className="drawer-row"><button className="abtn" id="drawerLogout"
-          onClick={() => { setDrawer(false); void logOut() }}>Logout</button></div>
+          onClick={() => { void logOut({ menu: () => { setDrawer(false); notify() } }) }}>Logout</button></div>
       </div>
     </div>
   )
@@ -186,11 +207,39 @@ function DrawerSquadron() {
   /* a pick that will ask the Tracker's question about unsaved chart edits first closes the menu, as its Logout does before
      the sign-out's same question — the question is drawn under the menu's panel (the walk of 23 Nov 26, F2); a pick the
      guard refuses closes it too, so the "Blocked:" note stands at the foot with the window it names in sight (D2627 A16;
-     the drawing p3-p); any other pick leaves the menu open (D2384) */
+     the drawing p3-p); any other pick leaves the menu open (D2384), the keys coming back to the list's button — AFTER the
+     door, never before it: the door's closing leaves a box still being typed in first, while this squadron is in view, so
+     it saves here or drops a value it refuses silently (his D2838; the KR plan §5 step 6a) */
+  /* "DISCARD WHAT YOU TYPED?" HANGS FROM THE ROW PRESSED, THE LIST AND THE MENU OPEN UNDER IT (G1-2b — his D3349; card 154,
+     picture 01; the G1-2b brief's Fable check F6): so the door is pressed before the list is tidied. Where its card stands in
+     this list nothing is closed and the keys stay on the card until he answers; then the list closes, and the ☰ menu too after
+     Keep editing (ruled D3442, card 154's reading 2) or where the Tracker's question follows (never under the panel); after
+     Discard the menu stays open (D2384), the keys back on the list's button. A newer card (a second row pressed by the keys)
+     keeps the list for itself. A pick refused for "Not saved" closes the menu first, as before */
   const pick = (u: string) => {
+    if (pickRefused(u)) { setOpen(null); setDrawer(false); notify(); void pickSquadron(u, { from: 'drawer' }); return }
+    const willAsk = pickWillAsk(u)
+    const r = pickSquadron(u, { from: 'drawer' })
+    const s = discardStanding()
+    if (s && s.at && wrap.current?.contains(s.at)) {
+      void s.done.then(go => {
+        if (discardStanding()) return
+        setOpen(null)
+        if (!go || pickWillAsk(u)) { setDrawer(false); notify() }
+        else btn.current?.focus()
+      })
+      return
+    }
     setOpen(null)
-    if (pickRefused(u) || pickWillAsk(u)) { setDrawer(false); notify() } else btn.current?.focus()
-    void pickSquadron(u, { from: 'drawer' })
+    const closesMenu = willAsk
+    if (closesMenu) { setDrawer(false); notify() }
+    if (!closesMenu) btn.current?.focus()
+    /* …AND A PICK REFUSED LATE CLOSES IT TOO (KR's FULL check, 6 Dec 26 — the fresh Opus's F1): `closesMenu` is read before
+       the door, but since his D2825 a pick can be refused after it — the save its own closing started (a box left as the
+       door closed it, D2838) failing, or a save it waited for — and the menu stood open over the "Not saved" band and its
+       Retry. Read again once the door has answered: not entered and "Not saved" showing, the menu closes (D2627 A16). */
+    const late = () => { if (UNIT !== u && saveRefused() && DRAWER) { setDrawer(false); notify() } }
+    if (!closesMenu) { if (r) void r.then(late); else late() }
   }
   const move = (e: ReactKeyboardEvent) => {
     const items = [...(list.current?.querySelectorAll<HTMLButtonElement>('.sqm-row') ?? [])]

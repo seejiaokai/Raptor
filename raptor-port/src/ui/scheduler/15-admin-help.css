@@ -234,11 +234,76 @@
 #page-help .buglist{margin-top:14px;display:flex;flex-direction:column;gap:8px}
 .bugrow{background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:9px 11px}
 .bughead{display:flex;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap}
+/* a report's squadron number, first on its title line — the bell's grey box (.bl-sqn, 02-shell.css), always grey here
+   (D2731 Q6), without the 6px it keeps after a name: the row's own gap spaces it (the approved drawings e7-d, s3-9-p) */
+.bughead>.bl-sqn{margin-left:0}
 .bugcat{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:20px;
   color:hsl(var(--h) 70% 72%);background:hsl(var(--h) 60% 50% / .14);border:1px solid hsl(var(--h) 60% 55% / .35)}
 .bugnew{font-size:9.5px;font-weight:800;letter-spacing:.08em;padding:1px 6px;border-radius:20px;color:#fff;background:var(--hard)}
 .bugwhen{margin-left:auto;font-size:10.5px;color:var(--ink-3);white-space:nowrap}
 .bugtext{font-size:12.5px;color:var(--ink-2);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* ADMIN → DISPLAY (ui/DisplayPanel.tsx — the bell section's step BL2; his D2639, D2640; built to the approved drawings
+   docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e3g-d-display-crop.png, e3g-p-display-crop.png, e3g2-d-display-moved-crop.png
+   and the drawing script's own figures, scripts/handpass/n176/draw-r5b-display.mjs): "Squadron colours" and the preview
+   side by side where the page has the room (the drawing's 360px preview column, 28px apart), one under the other below
+   that and on a phone. A squadron's row: its number in its box (the bell's own .bl-sqn in its colour, .sqc) and a 22px
+   swatch, 12px apart, a hairline under it; the open one raised as one card on the second surface, 12px round, its
+   edges 14px past the column's, with no line under it. The two sliders: a 14px track, rounded, its own picture (--track
+   — the rainbow, or the colour from the dark end to the pale end), a 20px handle in the colour slid, a white edge and a
+   dark shadow under it (depth, never a glow — D887). The keys' ring: the app's cyan (D1646). */
+#page-admin .dsp-lead{margin:0 0 12px}
+#page-admin .dsp-grid{display:block}
+#page-admin .dsp-preview{margin-top:22px}
+#page-admin .dsp-row{border-bottom:1px solid var(--edge)}
+#page-admin .dsp-row.open{background:var(--panel-2);border-radius:12px;padding:0 14px 14px;margin:0 -14px;border-bottom:0}
+#page-admin .dsp-rowbtn{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:left}
+#page-admin .dsp-rowbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+#page-admin .dsp-rowbtn .bl-sqn{margin-left:0}
+#page-admin .dsp-swatch{width:22px;height:22px;border-radius:50%;display:inline-block;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+/* 25px from a slider's track to what follows it, as the approved drawings e3g / e3g2 have it (the drawing check of
+   5 Dec 26 measured 14px built — 11px short a slider) */
+#page-admin .dsp-edit .mfield{margin-bottom:25px}
+#page-admin .dsp-range{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:calc(100% - 18px);height:14px;margin:6px 9px 0;padding:0;
+  border:0;border-radius:7px;background:var(--track);cursor:pointer}
+#page-admin .dsp-range:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#page-admin .dsp-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;border:2px solid #fff;
+  background:var(--thumb);box-shadow:0 1px 4px rgba(0,0,0,.6);box-sizing:border-box}
+#page-admin .dsp-range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;border:2px solid #fff;background:var(--thumb);
+  box-shadow:0 1px 4px rgba(0,0,0,.6);box-sizing:border-box}
+#page-admin .dsp-range::-moz-range-track{height:14px;border-radius:7px;background:var(--track)}
+/* A FINGER CATCHES EACH SLIDER ACROSS 44 (his D3401, card 135 — 44 is Apple's size for a finger; the first walk, C10,
+   measured the 14-tall strip missing a drag started 16 above it). On a touch screen the slider itself grows to 44 tall,
+   15 above and 15 below the strip, its margins giving the 30 back so nothing on the page moves; the strip is then drawn
+   by the slider's track, 14 tall in the middle, the handle centred on it (-3: the handle hangs from the track's top) and
+   the keys' ring drawn round the strip as before — so what is drawn is unchanged, only where a finger counts grows.
+   A mouse keeps the 14 (his words: "on a touch screen"). Held by e2e/msq-s3-display-touch.spec.ts.
+   The ring moves to the track only where a track can wear it (Chromium, Safari): elsewhere (Firefox) the slider keeps
+   its own ring, taller, rather than none (the scenario designer's S13, by reading — no Firefox on this PC). */
+@media (any-pointer:coarse){
+  #page-admin .dsp-range{height:44px;margin:-9px 9px -15px;background:transparent}
+  #page-admin .dsp-range::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:var(--track)}
+  #page-admin .dsp-range::-webkit-slider-thumb{margin-top:-3px}
+  @supports selector(::-webkit-slider-runnable-track){
+    #page-admin .dsp-range:focus-visible{outline:none}
+    #page-admin .dsp-range:focus-visible::-webkit-slider-runnable-track{outline:2px solid var(--accent);outline-offset:3px}
+  }
+}
+/* the preview: the bell's own list drawn in the page, not floating over it */
+#page-admin .bell-list.bl-preview{position:static;width:100%;max-width:none;max-height:none;margin:8px 0 0;box-shadow:none;z-index:auto}
+#page-admin .bell-list.bl-preview .bl-line{cursor:default}
+/* its Show buttons wrap, never cut at the edge (his D3443, card 155 — Look only: [MSQ-S3-BELL]; the drawing
+   docs/mock/2026-12-08-display-r5/ picture A): the preview is a look, never slid, so every squadron's colour must show
+   at once. The buttons sit in their own box beside "Show" (ui/topbits.tsx BellShowRow), which wraps them, each line
+   starting under the first button, 6 apart as across; "Show" stays level with the first line. The real bell's row
+   (02-shell.css .bl-sqns) still slides as one row (D2321). Held by e2e/msq-s3-display-wrap.spec.ts. */
+#page-admin .bl-preview .bl-sqns{align-items:baseline;overflow:visible;flex-shrink:1}
+#page-admin .bl-preview .bl-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0;flex:0 1 auto}
+#page-admin .bl-preview .bl-chips .fchip{flex:0 0 auto}
+@media (min-width:1100px){
+  #page-admin .dsp-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:start}
+  #page-admin .dsp-preview{margin-top:0}
+}
 
 /* PHONE (<821px): one column, drill from the list into the detail. The pane is
    hidden until a category is tapped (`.drilled`), the rail hidden once it is. */

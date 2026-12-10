@@ -3492,6 +3492,11 @@ line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
   (a never-published day, and a published one with rows waiting and an extra taken off).
 - **The Original keeps its signers (D95, D102).** `setDayApproved` stores `sign:{[di]:names}` on `SCHED.orig[di]`
   before it clears the four, as `alIssue` always did on an AL; `verSigners(di, ver)` reads any version's.
+- **A signer from another squadron is kept with its number (D3337, D2655 D12 — step BL3, 5 Dec 26).** `signNames`
+  freezes `signWords(id, di)`: the callsign, and — where his home on the schedule day (`homeUnitOf`) is not the
+  squadron of the day — the app's dot and that squadron's number, "Hunter · 142", the number handed in by
+  `state/sign-more.ts` (`setSignNum`; the engine reads no squadron rows). A later move never rewrites an issued
+  version; `signPeople` is untouched.
 - **A load puts back what the version filed (D98, AM6).** `loadVersionToWorkingCopy` sets every request covering the
   day to the filing state the loaded version froze (`snap.fil`), in the load alone — never the general reconcile —
   and only where that moves no other day (`filingRestorePlan`: 'g' only with its row on a loaded day; never away from

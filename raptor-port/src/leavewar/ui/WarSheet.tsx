@@ -10,12 +10,14 @@
 
 import { useState } from 'react'
 import { addDays, localToday } from '../engine'
-import { clashingWar, createWar, focusDay, getState, selectWar } from '../state/store'
+import { clashingWar, createWar, createWarProblem, focusDay, getState, selectWar } from '../state/store'
 import { RangePicker, type Range } from './RangePicker'
 import { shortSpan } from './dates'
 import { warAutoName } from './warname'
 import './bidpicker.css'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
+import { changedBoxes } from './sheetcount'
+import { askOtherSheets } from './sheetask'
 
 const WHY: Record<string, string> = {
   overlap: 'Those dates overlap a leave war that already exists. A day can only belong to one.',
@@ -57,6 +59,27 @@ export function WarSheet({ onClose, initial = null, raised = false }: {
 
   const ready = Boolean(name.trim() && start && end)
 
+  /* ANOTHER LEAVE WAR WINDOW ASKED ABOUT FIRST (G1-fix3 item 4 — the third reads' Opus F1, Fable F2, Astra's claim; his
+     D3349): Create puts the new period on screen, which drops "Selected days" or the Required panel with what was typed.
+     Where another of the war's windows would lose two boxes, "Discard what you typed?" first, at Create, before anything is
+     made (sheetask.ts askOtherSheets — this window's own count left out, Create being its Save): Keep editing — nothing
+     created, every window as typed; Discard — the other windows closed as a door closes them, then created and switched.
+     Nothing at risk: created at once, as before.
+     A CREATE THAT WILL BE REFUSED ASKS NOTHING (G1-fix4 item 1 — the fourth reads' Fable F1, Opus F1, the security read's
+     aside A): dates over a period already there, backwards, no name or no right — `create()` at once, its sentence said,
+     nothing asked, nothing closed (before, Discard closed "Selected days" and only then was Create refused). And the same
+     test is the ask's `still`, judged again after his Discard before anything closes: a period made meanwhile over these
+     dates, or his right gone, closes nothing and makes nothing, as the helper's every `still` (createWar judges it once more
+     as the belt) */
+  const createPress = (btn: HTMLElement) => {
+    if (createWarProblem(name, start, end)) { create(); return }
+    const asked = askOtherSheets({ own: btn.closest('.bidsheet'), at: btn, still: () => !createWarProblem(name, start, end) })
+    if (!asked) { create(); return }
+    /* A CREATE REFUSED AFTER THE CARD SAYS WHY (G1-fix5 item 4 — the fifth reads' Opus F4): a period made meanwhile over these
+       dates was refused in silence after his Discard; `create()` writes nothing on a refusal and says its sentence, so it is
+       called then too (and after Keep editing, where the dates are now taken: the sentence is true, nothing is made) */
+    void asked.then(go => { if (go || createWarProblem(name, start, end)) create() })
+  }
   const create = () => {
     const result = createWar(name, start, end)
     if (result === 'created') {
@@ -88,12 +111,12 @@ export function WarSheet({ onClose, initial = null, raised = false }: {
   }
 
   return (
-    <Sheet testid="war-sheet" label="New leave war" onClose={onClose} raised={raised}>
+    /* (G1-1: its name once he types it — the name the dates give is the app's, D2158 — and its dates) */
+    <Sheet testid="war-sheet" label="New leave war" onClose={onClose} raised={raised}
+      count={{ boxes: changedBoxes([typed, range], [null, initial]) }}>
       <div className="bidsheet-hd">
         <span className="who">NEW LEAVE WAR</span>
-        <button className="x" data-testid="war-cancel" onClick={onClose} aria-label="Cancel">
-          ✕
-        </button>
+        <SheetX testid="war-cancel" label="Cancel" />
       </div>
 
       <div className="bidsheet-row">
@@ -128,7 +151,7 @@ export function WarSheet({ onClose, initial = null, raised = false }: {
         <span className="lab" />
         {/* It lands in draft and does not take the screen — opening it is a
             separate act, taken when the schedule firms up. */}
-        <button className="dchip approve" data-testid="war-create" disabled={!ready} onClick={create}>
+        <button className="dchip approve" data-testid="war-create" disabled={!ready} onClick={e => createPress(e.currentTarget)}>
           Create
         </button>
         <span className="note">Starts in draft. Any span, down to a single month.</span>

@@ -11,12 +11,14 @@ import { noticeSeenLoad, NOTICE_TYPES } from './noticeseen'
 import { LWSEEN_TYPES } from './lwseen'
 import { BELLSQN_TYPES } from './bellsqn'
 import { APPRSEEN_TYPES } from './apprseen'
+import { REPORT_TYPES } from './reports-model'
+import { DISPLAY_TYPES } from './displaycolours'
 import { flyplanLoad } from './flyplan'
 import { unitsLoad } from './units'
 
 export function registerPeopleSettingsCommandLayer(): void {
   registerPeopleSettingsCore(
     { accounts: accountsLoad, changes: changesLoad, noticeSeen: noticeSeenLoad, flyplan: flyplanLoad, units: unitsLoad },
-    [...ACCOUNT_TYPES, ...CHANGES_TYPES, ...NOTICE_TYPES, ...LWSEEN_TYPES, ...APPRSEEN_TYPES, ...BELLSQN_TYPES],
+    [...ACCOUNT_TYPES, ...CHANGES_TYPES, ...NOTICE_TYPES, ...LWSEEN_TYPES, ...APPRSEEN_TYPES, ...BELLSQN_TYPES, ...REPORT_TYPES, ...DISPLAY_TYPES],
   )
 }

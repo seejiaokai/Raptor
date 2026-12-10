@@ -305,6 +305,18 @@ export function Matrix() {
      list that opens there, gone once another cell (or none) is open. */
   const [keptNote, setKeptNote] = useState<{ key: string; text: string } | null>(null)
   useEffect(() => { setKeptNote(k => (k && k.key === openKey ? k : null)) }, [openKey])
+  /* THE DAY'S LIST KEPT WHILE ITS AWARD EDITOR HAS BEEN DRAWN (G1-fix5 item 3 — the fifth reads' Opus F3, Fable F1; his
+     D3349: two boxes are never lost silently): another line's Delete or "OK, seen" that left the day with one entry turned
+     `listOpen` false (it reads the day's corner mark), so the list was swapped for that entry's own window and the award
+     editor's typing went with it, nothing asked. The list says when its editor is drawn (DayList `onHold`); from then the
+     cell keeps its list until the list is closed or another cell opens — nothing dropped, nothing new asked. Kept by CELL,
+     gone with the cell, as the note above.
+     …AND GONE WITH THE LIST (G1-fix6 item 1 — the sixth reads' Fable F1, Opus F2): a day emptied by the list's own Deletes
+     took the list off the screen but left the hold, so the first entry to arrive brought the list back over the day's own
+     window, its typing gone. The list says when it leaves the screen (DayList `onRelease`, on unmount) and the hold of its
+     own cell goes; the reset on `openKey` below stays as the belt */
+  const [listHeld, setListHeld] = useState<string | null>(null)
+  useEffect(() => { setListHeld(k => (k === openKey ? k : null)) }, [openKey])
   /* …HANDED OVER ONCE (round 3c, R3c-2 — the third blind read's 3): kept by cell alone, every later day's list of the same
      open cell took it again as its first words — a stale "kept pending" after the bid was deleted and another arrived. The
      list that opens in the same render as the placing has copied it into its own words by now, so it is dropped here. */
@@ -3720,10 +3732,12 @@ export function Matrix() {
      half he may still bid on, where the free half's window comes first and names it in one line (D1353, D1371) */
   const commitHeld = !!openView && openView.all.some(c => c.kind === 'absence' && isCommitCode(c.code))
     && !(open && bidOpenOn(open.id, open.date) && freeHalfBeside(openView))
-  const listOpen = !!open && !!openView && !openHeld && (openView.mark !== '' || commitHeld || openAwayBid ||
+  /* (held by its award editor — `listHeld`, above — while the day still holds anything to list) */
+  const listKept = !!open && !!openView && listHeld === openKey && openView.all.length > 0
+  const listOpen = listKept || (!!open && !!openView && !openHeld && (openView.mark !== '' || commitHeld || openAwayBid ||
     /* leave dated outside his time opens the list on HIS OWN tap (owner answer C); an admin's tap there opens what the day
        opens on any other day (D1722, D1725 — `openGoneHolds` above) */
-    (role !== 'admin' && !!openPerson && !inSquadron(openPerson, open.date) && !!openView.main && codeOf(openView.main.code)?.spends != null))
+    (role !== 'admin' && !!openPerson && !inSquadron(openPerson, open.date) && !!openView.main && codeOf(openView.main.code)?.spends != null)))
   /* …but on a day OPEN for him, beside half a day of leave — filed on the Inputs page or approved on the war — the free
      half's bid comes first (the free-half rule, CURRENT-STATE item D — found by the screen-test helper, 22 Oct 26; for
      war-approved leave by M1's code read, M2: `main` opened the bid window there): remarks at any time must not hide the
@@ -4424,6 +4438,8 @@ export function Matrix() {
             setMoveSel({ people: [rec.personId], from: rec.date, to: rec.date, cells: [{ personId: rec.personId, date: rec.date }], only: [rec] })
           }}
           onClose={close}
+          onHold={() => setListHeld(openKey)}
+          onRelease={() => setListHeld(k => (k === openKey ? null : k))}
           note={keptNote && keptNote.key === openKey ? keptNote.text : undefined}
         />
       )}

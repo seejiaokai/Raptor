@@ -1320,6 +1320,68 @@ and a seventh kind left out as doubtful, in `docs/superpowers/briefs/2026-11-10-
    late by a fallback clock. **Lesson:** where the timing is the thing tested, the wait is bounded, and the test is shown
    failing with the measure forced wrong before it is believed.
 
+*Lessons 55 to 62 come from G1's FULL check of the multi-squadron guard rail — the question card "Discard what you
+typed?" (9 Dec 26; the findings are numbered in its evidence sheet, `docs/handpass/2026-12-09-msq-guard-g1/README.md`
+§10).*
+
+55. **A question card answered by one clean press only (G1's FULL check, 9 Dec 26 — findings 13, 14; caught by the
+   walkers, not by a test).** A fast double tap on Discard pressed 149's "Quals" in the ☰ menu, which stood under the
+   finger once the card had gone. Ctrl+Z, the browser's own undo, emptied the boxes behind the card while it stood. The
+   unit tests' browser runs neither a double tap's timing nor the browser's undo of typing. Later rounds found the same
+   keys taking typing away behind the Input window's own question and its four question sheets, wherever they open —
+   over the window or over the page (findings 25, 34, 44). **Lesson:** every question card or sheet a person answers is
+   walked in a real browser with a fast double tap on each answer — a picture after, and the walk asks what the second
+   tap pressed — and with Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z while it stands, the boxes behind it read before and after.
+56. **A door reached by the keys while a pop-up covers the bar (G1's FULL check, 9 Dec 26 — finding 18; caught by the
+   walkers).** With the schedule's Input pop-up open, a squadron picked by the keys, and Logout by the keys, brought the
+   question card up behind the pop-up's backdrop, which covered its buttons. Only the keys reach those doors there, so
+   only a walker using the keys met it. Filed, not fixed (`[G1-CARD-UNDER-POPUP-KEYS]`). **Lesson:** for every pop-up that covers the bar, the walk
+   reaches each door behind it by the keys as well, and asks whether the card that comes stands in front of the pop-up
+   and can be answered.
+57. **A control that opens a form, pressed once only (G1's FULL check, 9 Dec 26 — findings 26, 30, 31, 39; the first
+   caught by the second walk, not by the tests or the reads).** The Leave War day list's "Edit…", pressed again on the
+   OIL award already open, folded the editor and dropped two typed boxes, nothing asked. "Edit…" on another award of
+   the same day opened that award instead, the typing dropped the same way. Move and Delete on another line of the list
+   lost it too. The walk could not press another award: no day in the demo held two. **Lesson:** every control that
+   opens a form in place is pressed again with the form open and two boxes typed — on its own row, and on another row —
+   and every other control on the same list (Move, Delete) is pressed the same way; the walk asks whether the typing is
+   kept or asked about, and where the demo has no second row, the walk makes one (lesson 25).
+58. **A press that waits on a question, the right to it taken meanwhile (G1's FULL check, 9 Dec 26 — findings 27, 28,
+   35).** While "Discard what you typed?" or the Tracker's "Save them before switching to 149?" stood, another admin
+   took his right away. Discard, or "Discard them", still dropped his typing or his chart edits, and only then was the
+   press refused. Fix round 4's roll-call found one more door of the same shape that the reads had not named, the
+   switch to the member view. **Lesson:** for every press that waits on a question, the scenario list holds a case
+   where the right is taken away while the question stands and the question is then answered the way that loses work —
+   nothing may close and nothing may be dropped; the roll-call lists every place that waits; and where two admins
+   cannot be walked, a named test carries the case.
+59. **A roll-call that listed by name the pieces of code that ask the question (G1's FULL check, 9 Dec 26 — findings
+   37, 38).** Fix round 4's roll-call listed five of them, by name. The very next door, the day list's, was built on a
+   sixth, and its presses judged nothing after the card: Discard dropped two typed boxes for a Move whose leave had been
+   deleted meanwhile. **Lesson:** a roll-call lists what can lose work — every place that calls any piece of code that
+   asks, found by a search (lesson 14), never a list of names — and each "has it" cell names what its check reads; a
+   check that reads nothing fails.
+60. **A thing kept while a window is up, kept after the window had gone (G1's FULL check, 9 Dec 26 — finding 46).** Fix
+   round 5 kept the day list up beside the award editor. The day was then emptied by its own Deletes, so the list went
+   and the day's own window opened. When one entry arrived on the day, the list jumped back over that window, and what
+   he had typed there (Remarks, "till") was lost, nothing asked. **Lesson:** a thing kept while a window is up is let go when that
+   window leaves the screen for any reason; the scenarios send the window away by a road other than its own Close — its
+   subject emptied, deleted, moved — and then ask what comes back.
+61. **A safeguard each press had to remember to ask for (G1's FULL check, 9 Dec 26 — findings 48, 50–52; it came back
+   after fix round 6).** Fix round 6 made the page judge a bell press again after its card, but only for a press that
+   asked for it, and only the input's line did. The reads then found the Plan line, the posting line, the access
+   request, the Leave War line and the SANS reminder without it: on a Plan or posting line, with the man archived while
+   the card stood, Discard dropped Help's report and opened Admin → Users for nothing. **Lesson:** a safeguard is built
+   into the one place every press passes, and a test fails a press that arrives without it; when a fix gives one press
+   a check, the roll-call lists every other press on the same road, each with its has it / must not, because….
+62. **A press run again that looked afresh (G1's FULL check, 9 Dec 26 — finding 56; the reads of fix round 7).** Two
+   access requests waited and he pressed the lit bell. The newest was answered while the card stood, and Discard then
+   acted on the other, older request instead — Admin → Users opened and Help's report was gone, for a request he had
+   not pressed. The bell's OIL tap ran the whole bell again the same way. The check of lesson 61 was already built into
+   this press; run again after Discard, the press picked the newest request afresh. **Lesson:** when a press waits, ask
+   what it was for — the thing, not the kind of thing — and judge that same thing again after the wait; every such
+   scenario holds two of the kind, the one pressed going while the question stands, and asks that nothing is done to
+   the other.
+
 ## 8. Making the checks FIND rather than CONFIRM
 
 1. **Tests loop over the roll-call, never over one fixture.** A test of a mark walks every KIND of
@@ -1359,13 +1421,29 @@ and a seventh kind left out as doubtful, in `docs/superpowers/briefs/2026-11-10-
    trip first — make it, undo it, redo it, reload it — because each registration list it was left out of fails a
    different leg. And a new optional stored field gets one seeded record that carries it, or the structural tests
    that walk real records never meet it.
+9. **A test the register of held rules names is the only place its rule is still stated** (his D3306, D3307,
+   5 Dec 26). A built rule leaves its rulings page once tests are proved to hold every claim it makes; the line is
+   kept whole in `docs/held-by-tests.md`, each claim beside its test file, test title and assertion. Before a change
+   removes, renames, skips or loosens a test or one of its assertions, search the register for that file. If the
+   register names it, the same change does one of two things. **It supplies proved cover:** the new assertion passes
+   on the app as it is, and fails — at that assertion, not by a crash or a neighbouring one — when the app is changed
+   so that the one claim is false (a number or an exact word broken both ways), the break written down, and the
+   register's row brought up to date (file, title, assertion, the commit proved on). **Or it puts the rule's line
+   back on its rulings page:** the line returns whole from the register, its entry is marked as stated on the page
+   again, and each ruling number that line cites leaves the page's "Built, held by tests" line, unless it stood
+   there before the line left.
+   The document check is a tripwire only — it fails on a title gone, skipped, inverted or conditional, and the
+   register's introduction lists what it does not see; a weakened assertion is one, so this step is the guard.
 
 ---
 
 ## 9. The evidence, and the owner's sixty-second check
 
 One file per build, mostly tables, plus a folder of pictures, written DURING the walk:
-`docs/handpass/<date>-<feature>.md`, pictures in `docs/img/handpass/<date>-<feature>/`. Lay down every section
+`docs/handpass/<date>-<feature>.md`, pictures in the chat's folder on D, `D:/raptor-work/<chat>/walks/<date>-<feature>/`,
+never in the project (his D3391): kept there until two weeks after the job is merged live; the few that decided
+something — a fault, a fix's proof, what he approved — and one picture of the everything-day per walk copied to
+`docs/handpass/kept/<date>-<feature>/`, which the sheet links (`docs/walk-scripts.md` §5). Lay down every section
 below as an empty heading when the sheet is created, with the roll-call table drawn — one row per surface — so a
 row nobody walked shows as a blank during the walk, not at the close. Before the sheet goes to a reader, every
 test or file that a "proved by" cell names is checked to exist: a plan's "proved by" is a promise, the sheet's
@@ -1399,9 +1477,9 @@ budget is a failure — that change IS the trim pass.
 **The owner checks five things, in a minute:**
 
 1. Is there a sheet, linked from the report? No sheet, no walk.
-2. Open the pictures. Can he see the everything-day — a flying line, an SC shift, a desk, a sim, a
-   ground row, a Common Programme row, an input, an ALL AVAIL, a man with a warning? Pictures of
-   one kind of row mean it was not walked.
+2. Open the pictures the sheet links. Can he see the everything-day — a flying line, an SC shift, a desk, a sim, a
+   ground row, a Common Programme row, an input, an ALL AVAIL, a man with a warning? Its one kept picture is there
+   for this (his D3391); pictures of one kind of row mean it was not walked.
 3. Does every roll-call row have a mark in every column, and every MISSING a disposition?
 4. Does every order on the list — both directions, and the after-publish ones — have a result, with the
    walked ones and the ones carried by a test told apart?

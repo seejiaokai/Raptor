@@ -66,7 +66,11 @@ describe('the GMT label — worked out by Intl for the date, never stored', () =
 describe('the seeds — read with no rows, never written at load', () => {
   it('142 and 149 at Home base (Perth), both from a far-past date; nothing stored', () => {
     expect(units().map(u => u.id)).toEqual(['u142', 'u149'])
-    expect(unitById('u149')).toEqual({ id: 'u149', num: '149', kind: 'sqn' })
+    /* (a squadron's row now carries its starting slot — the bell section's step BL1, the step-0 read's F3; his D2652 N2 b,
+       D2731 Q3c: the demo's 142 is the first, 149 the second. The row grew a field; nothing it held before changed —
+       state/msq-s3-slots.test.ts) */
+    expect(unitById('u149')).toEqual({ id: 'u149', num: '149', kind: 'sqn', slot: 2 })
+    expect(unitById('u142')).toEqual({ id: 'u142', num: '142', kind: 'sqn', slot: 1 })
     expect(places()).toEqual([{ id: 'p1', name: 'Home base', tz: 'Australia/Perth' }])
     expect(placeOfOn('u142', '2001-03-04')?.tz).toBe('Australia/Perth')
     expect(placeOfOn('u149', todayIso())?.name).toBe('Home base')

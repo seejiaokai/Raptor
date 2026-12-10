@@ -19,6 +19,7 @@
 // Waiting, each shows a drawn tick or cross before its word; decided, the picked one keeps its solid fill and wears the
 // window's cyan ring (`dec-ring`), the other turns grey (`dec-off`) and stays pressable. The look is one block of
 // bidpicker.css (THE DECIDED LOOK), its keyboard ring too.
+import type { MouseEvent } from 'react'
 
 /** the drawn tick (Approve) or cross (Refuse) before the word — drawn by the app in the button's own colour, never a
  *  typed ✓ / ✕, which each device's font draws its own way (the one-icon rule, D1134, D1508) */
@@ -34,7 +35,8 @@ export function DecideMark({ kind }: { kind: 'approve' | 'refuse' }) {
 
 export function MoveChip({ testid, onClick, title = 'Pick this up and put it on another day' }: {
   testid: string
-  onClick: () => void
+  /* (the press handed over, so a caller can hang "Discard what you typed?" from this Move — the day list's, G1-fix4 item 6) */
+  onClick: (e: MouseEvent<HTMLButtonElement>) => void
   title?: string
 }) {
   return (

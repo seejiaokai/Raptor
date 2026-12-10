@@ -1,0 +1,16 @@
+v1 · lot a6-widths · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\a\a6-widths · 2026-12-05T17:26:37.365Z
+  signed in ad 
+  [RECORD] C11-widths :: {"out":[{"w":820,"order":"up","rowOpen":"149","slideKept":true,"rowX":[23,797],"rowW":774,"sliders":[728,728],"preview":[37,469,746],"previewBeside":false,"sideways":false,"clipped":[],"cardUnderLeftColumn":false},{"w":821,"order":"up","rowOpen":"149","slideKept":true,"rowX":[285,798],"rowW":513,"sliders":[467,467],"preview":[299,472,485],"previewBeside":false,"sideways":false,"clipped":[],"cardUn
+  [RECORD] C11-break :: {"up":["820:below","821:below","1099:below","1100:beside","1101:beside","1536:beside","1920:beside"],"down":["1920:beside","1536:beside","1101:beside","1100:beside","1099:below","821:below","820:below"]}
+  [PASS] C11 usable at every width: no sideways scroll, no clipped text, card never under Admin's left column :: {"bad":[]}
+  [PASS] C11 the slide survives the resize and the saved colours are kept :: {"bad":[]}
+  signed in ad 
+  [RECORD] C11-phone-sideways :: {"m":{"iw":874,"ih":402,"row":{"x":285,"y":237,"w":566,"h":206,"r":851,"b":443},"preview":{"x":299,"y":465,"w":538,"h":127,"r":837,"b":592},"hue":{"x":308,"y":303,"w":520,"h":14,"r":828,"b":317},"light":{"x":308,"y":362,"w":520,"h":14,"r":828,"b":376},"save":{"x":299,"y":401,"w":54,"h":28,"r":353,"b":429},"reset":{"x":359,"y":401,"w":59,"h":28,"r":418,"b":429},"catColumn":{"x":20,"y":198,"w":244,"
+  [PASS] C11 phone on its side: no sideways scroll, no clipped text :: {"sideways":false,"clipped":[]}
+  press: not drawn .adm-back
+  signed in ad 
+  [RECORD] C11-at-125 :: {"dpr":1.25,"m":{"iw":1230,"ih":691,"row":{"x":440,"y":298,"w":224,"h":209,"r":664,"b":507},"preview":{"x":678,"y":182,"w":360,"h":127,"r":1038,"b":309},"hue":{"x":463,"y":366,"w":178,"h":14,"r":641,"b":380},"light":{"x":463,"y":426,"w":178,"h":14,"r":641,"b":440},"save":{"x":454,"y":465,"w":54,"h":27,"r":507,"b":493},"reset":{"x":513,"y":465,"w":58,"h":27,"r":572,"b":493},"catColumn":{"x":175,"y"
+  [PASS] C11 at his PC's 125%: no sideways scroll, no clipped text, preview beside the card :: {"dpr":1.25,"iw":1230,"preview":{"x":678,"y":182,"w":360,"h":127,"r":1038,"b":309},"row":{"x":440,"y":298,"w":224,"h":209,"r":664,"b":507}}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+a6-widths: 5 PASS · 0 FAIL · 4 RECORD · 0 NOT WALKED

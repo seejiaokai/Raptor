@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traffic window marks</title>
+<style>
+/* VOICE: plain, short question cards for the owner, his approved shape.
+   IDEA: the app's own dark Traffic window, pictures straight from the built app.
+   PICTURE: each card's real window crop, the place ringed in cyan.
+   COLOUR and TYPE: the app's dark ground, its cyan; system sans.
+   LAYOUT: one column, summary on top, one card per letter, each choice a box of its own. */
+:root{color-scheme:dark;--bg:#0e1116;--card:#161b22;--ink:#e8edf2;--mute:#9aa6b2;--line:#2a313a;--cy:#38c6e8;
+  --al1:#f2e93a;--al2:#f08a3c;--al3:#4fe0b0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:30px;line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 18px}
+.now{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:18px}
+.now h2{font-size:17px;margin:0 0 8px}
+.now ol{list-style:none;margin:0;padding:0}
+.now li{padding:7px 0;border-top:1px solid var(--line)}
+.now li:first-child{border-top:0}
+.now a{color:var(--ink);text-decoration:none}
+.new{display:inline-block;font-size:12px;font-weight:700;color:#0e1116;background:var(--al1);border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.tag{display:inline-block;min-width:30px;text-align:center;font-weight:700;color:#0e1116;background:var(--cy);border-radius:7px;padding:0 6px;margin-right:8px}
+.rec{color:var(--cy);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:22px}
+.key b{font-weight:600}
+.u{text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.sol{text-decoration-style:solid}.dot{text-decoration-style:dotted}
+.c1{color:var(--al1);text-decoration-color:var(--al1)}.c2{color:var(--al2);text-decoration-color:var(--al2)}.c3{color:var(--al3);text-decoration-color:var(--al3)}
+.d{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:1px}
+.d.f1{background:var(--al1)}.d.r1{border:2px solid var(--al1)}
+.built{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:18px;color:var(--mute)}
+.built b{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 18px;scroll-margin-top:12px}
+.card h2{font-size:20px;line-height:1.25;margin:0 0 10px;text-wrap:balance}
+.card p{margin:0 0 8px}
+.lbl{font-weight:700}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:10px 0 12px}
+figure{margin:0}
+.shot{position:relative;border-radius:12px;overflow:hidden;line-height:0}
+.shot img{width:100%;height:auto;display:block}
+.ring{position:absolute;border:3px solid var(--cy);border-radius:10px}
+.ring.dash{border-style:dashed;border-color:#ffffffb0}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.choice{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0 0}
+.choice h3{font-size:16px;margin:0 0 4px;font-weight:600}
+.choice p{margin:0;color:var(--mute)}
+.choice .pics{margin:8px 0 0}
+.note{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Traffic window: how removed and changed lines are marked</h1>
+<p class="sub">One small question, shown on the app as built today, iPhone size (the desktop looks the same). The example: Saber, the scheduler, changing WAVE 2's traffic on a day already published, before the amendment goes out.</p>
+
+<section class="now">
+<h2>Look at now</h2>
+<ol>
+<li><a href="#k"><span class="tag">K</span>Two identical lines: remove the line above them, re-time the first, and the dot still drops to the bottom. <span class="new">NEW</span> <span class="rec">Recommend: keep the dot where the line went.</span></a></li>
+</ol>
+</section>
+
+<div class="built"><b>Your answers to I, J, H, C, B, D and F ("all as recommended") are built.</b> C: a removed line's dot now stays where the line was when the line under it is changed too. J: with every line removed, the dots start where the sentence starts, and Edit Schedule says "No traffic booked. Add a row." I: the dot stays alone, with no words on it. H, B, D and F stay as they were. The earlier cards are kept in the project, off this page.</div>
+
+<div class="pics">
+<figure><div class="shot"><img src="img4/c-built-P.png" alt="Built: the ring stays between the fighter and the re-timed tanker"><span class="ring" style="left:10.5%;top:39%;width:5%;height:7.5%"></span></div><figcaption>C, built: the helo removed, the tanker under it re-timed. The ring stays where the helo was.</figcaption></figure>
+<figure><div class="shot"><img src="img4/j-built-editsched-P.png" alt="Built: three rings at the start of the sentence No traffic booked. Add a row."><span class="ring" style="left:5%;top:38%;width:48%;height:24%"></span></div><figcaption>J, built, Edit Schedule: every line removed, waiting.</figcaption></figure>
+<figure><div class="shot"><img src="img4/j-built-view-P.png" alt="Built, View-only: three filled dots above No traffic booked."><span class="ring" style="left:5%;top:52%;width:40%;height:30%"></span></div><figcaption>J, built, View-only once it is out.</figcaption></figure>
+</div>
+
+<div class="key"><span><b>Colours, as the day's key:</b></span>
+<span class="c1">AL1 lemon</span><span class="c2">AL2 orange</span><span class="c3">AL3 mint</span>
+<span><span class="u sol">solid line</span> = the newest amendment out</span>
+<span><span class="u dot">dotted line</span> = waiting to go out</span>
+<span>colour only = an older amendment</span>
+<span><span class="d r1"></span> ring = a line removed, waiting · <span class="d f1"></span> dot = removed, out</span></div>
+
+<article class="card" id="k">
+<h2><span class="tag">K</span>Two identical lines under a removed one: where does the dot go?</h2>
+<p><span class="lbl">When:</span> WAVE 2 has the FIGHTER, the HELO and two identical TANKER lines (two tankers booked on the same track and times). The helo is cancelled, so Saber presses ✕ on it. Then the first tanker moves half an hour, so he re-times it, 0930H to 1000H.</p>
+<p><span class="lbl">Today:</span> the ring drops to the bottom, under the second tanker. It reads as "the helo became the re-timed tanker, and a tanker was removed at the bottom". The list that goes out is right. Found by the fresh code reader of your answer to C: the fix for C works only when the line under the dot has no identical twin.</p>
+<div class="pics">
+<figure><div class="shot"><img src="img4/k2-x-helo-P.png" alt="After the cross on the helo: the ring between the fighter and the first tanker"><span class="ring" style="left:10.8%;top:38.5%;width:4.6%;height:7.4%"></span></div><figcaption>After ✕ on the HELO: the ring where it was.</figcaption></figure>
+<figure><div class="shot"><img src="img4/k3-today-P.png" alt="After re-timing the first tanker: the ring has dropped under the second tanker"><span class="ring" style="left:10.8%;top:65%;width:4.6%;height:7.4%"></span></div><figcaption>Today, after re-timing the first tanker: the ring at the bottom.</figcaption></figure>
+</div>
+<div class="choice"><h3><span class="tag">A</span><span class="rec">Recommended:</span> keep the dot where the line went</h3><p>The same rule as your answer to C, carried into this case: the re-timed tanker is matched to an old tanker, so the ring stays above it. A small change to how the app matches lines; nothing new is saved. Removing one of two identical lines with nothing else changed stays as it is today (the ring after the line left).</p>
+<div class="pics"><figure><div class="shot"><img src="img4/k4-drawn-P.png" alt="Drawn: the ring stays between the fighter and the re-timed tanker"><span class="ring" style="left:10.8%;top:38.5%;width:4.6%;height:7.4%"></span></div><figcaption>Drawn: the ring stays where the helo was.</figcaption></figure></div></div>
+<div class="choice"><h3><span class="tag">B</span>Keep as built</h3><p>Rare: it needs two identical lines right under the removed one, and one of them changed in the same amendment.</p></div>
+</article>
+</main>
+</body>
+</html>

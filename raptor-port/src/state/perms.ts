@@ -35,13 +35,14 @@ import { voidedOil } from '../engine/oil'
 /* the seeded accounts, read only by the posting pass's first-write rule below (accounts.ts imports this file; the call is
    made only when a command is judged, never as the module loads) */
 import { seedAccounts, ACCOUNTS_LIST, isMasterAccount, accountBefore, levelAcct, madeAdminAcct, readAccounts, adminLineAudience, type Account } from './accounts'
+import { SQNCOL_PFX, isHexColour } from './sqncolour'
 import { unitRowsBefore, unitRowsAfter, levelBefore, homeBefore, homeChangesBefore, todayIso, homeOn, levelOfAccount, setNewHomeUnit, grantBefore, grantRowHolds, datedBreach, lockBreach, everOfBefore, units as storeUnits, unitById as storeUnitById, mayGivePlanOn, madeAdminsNow } from './units'
 import { PEOPLE, sansStart, sansStop } from '../engine/people'
 import { UNIT, BOOT_UNIT } from '../engine/unitview'
 import { unitOf, isUnitId, split } from '../storage/unitid'
 import {
   UNIT_PFX, PLACE_PFX, UNITPLACE_PFX, GRANT_PFX, HOME_PFX, UNIT_ROW_PREFIXES, validUnit, validPlace, validUnitPlace, validGrant,
-  validHome, unitIn, placeIn, placeIdOn, moveFrom, grantStart, unitsAtPlace, squadronOrder, type UnitRows, type LevelAccount,
+  validHome, unitIn, placeIn, placeIdOn, moveFrom, grantStart, unitsAtPlace, squadronOrder, validSlot, slotBreach, type UnitRows, type LevelAccount,
   type GrantHolder,
 } from './units-model'
 import { oilPlanOf } from './inputgate-hook'
@@ -49,12 +50,13 @@ import type { Actor, Change, CommitEnvelope } from '../command/types'
 import { deepEqual } from '../command/util'
 /* (notices.ts reads this module too — mayEditSched; each side calls the other only at run time, never at load) */
 import { noticeAboutHim, noticeLeftBell, filerTold, filerVia, foldedInto, joinFilerImgs, dayOfAt, changeFiler, APP_ACTS, passMade, warMade, holMade, shareMade, AT_SLACK_MS, NOTICES, isAcctNotice, isPlanLine, poFailedLineId, lineName } from './notices'
-import { accessIn, accessParts, movedParts, acctByApp, movedLineId, MOVES_TOLD_DAYS, planLinesOf, planEndHow, deletedParts, planMovedLineId, moveTold, moveTellingsOwed, movesRead, moveHeld, type AcctPart } from './acctlines'
+import { accessIn, accessParts, movedParts, acctByApp, movedLineId, MOVES_TOLD_DAYS, planLinesOf, planEndHow, deletedParts, planMovedLineId, moveTold, moveTellingsOwed, movesRead, moveHeld, newSignInWas, type AcctPart } from './acctlines'
 import { addDays } from './flyplan-model'
 /* (the roster as saved — people-settings-commit.ts imports nothing of this file) */
 import { savedPerson } from './people-settings-commit'
 /* (the roster's callsign limit, D226 — read at call time only, so the import loop through roster-add.ts is harmless) */
 import { MAX_CS } from './roster-add'
+import { BUG_CATS, BUG_TEXT_MAX, BUGREPORT_PFX, BUGSEEN_PFX } from './reports-model'
 
 export type Act = 'C' | 'R' | 'U' | 'D'
 /* THE ROLES A SESSION HOLDS. The guest role is gone (his D2239, 20 Nov 26: the guest view is removed — a person who asked
@@ -110,6 +112,13 @@ export const T = {
   lwseen: 'LeaveSeen',
   /* which squadrons' lines a person's bell shows (state/bellsqn.ts — batch 1's second half §7 item 3): his own row */
   bellsqn: 'BellSquadrons',
+  /* Help's bug reports, saved (state/reports.ts — the bell section's step BL4; D2623, D3329), and each master admin's
+     own record of the reports he has looked at (D2731 Q5) */
+  bugreport: 'BugReport',
+  bugseen: 'BugReportSeen',
+  /* each person's own squadron colours from Admin → Display (state/displaycolours.ts — the bell section's step BL2;
+     D2639, D2652 N2 a) */
+  sqncol: 'SquadronColours',
   profile: 'LeavePersonProfile',
   tracker: 'Course, Syllabus, TrainingEvent, EventPrerequisite, Layout, CoursePlan, Enrolment, Attempt',
   /* multi-squadron batch 1, step 1 (state/units.ts): the units, the places they are at (and when), a right in a unit
@@ -163,6 +172,15 @@ export const PERMS: Record<string, PermRow> = {
   [T.grade]: row(cell('C R U D'), cell('R')),
   [T.lwseen]: row(cell('', 'C R U'), cell('', 'C R U')),
   [T.bellsqn]: row(cell('', 'C R U'), cell('', 'C R U')),
+  /* a report is filed by anyone with access, as himself, and read by its filer; EVERY report is read by a master admin
+     alone (D3329 — §11 notes it in the cell's parentheses, as Unit's; the named question is mayReadAllReports); nobody
+     changes or deletes one. A "seen" is a master admin's own row, added once, never changed */
+  [T.bugreport]: row(cell('R', 'C R'), cell('', 'C R')),
+  [T.bugseen]: row(cell('', 'C R'), NONE),
+  /* each person's own squadron colours (Admin → Display — the bell section's step BL2; D2652 N2 a): his own row, as the
+     bell's Show switch is — a member's bell never shows two squadrons, so he is never offered the page, but the row is
+     his as any person's would be */
+  [T.sqncol]: row(cell('', 'C R U'), cell('', 'C R U')),
   [T.profile]: row(cell('C R U D'), cell('R')),
   [T.tracker]: row(cell('C R U D'), cell('C R U D')),
   /* the units (step 1): every signed-in person reads the units — a pending person's view names theirs; only
@@ -257,6 +275,10 @@ export function switchRoleInForce(next: any): boolean {
 
 /* 2. THE NAMED QUESTIONS ------------------------------------------------------ */
 export const isAdmin = (): boolean => roleOf() === 'admin'
+/* WHO READS EVERY BUG REPORT, AND WHOSE BELL A NEW ONE RINGS (his D3329 — "Bug reports are for master admins only
+   everywhere"; docs/data-model.md §11 BugReport): a master admin, the role in force admin — in the member view he is a
+   member (D2253, D292), shown no list and not rung. Everyone else reads only his own (state/reports.ts reportRows). */
+export const mayReadAllReports = (): boolean => !!SESSION && isAdmin() && isMasterAccount(SESSION.user)
 /* a signed-in admin or member — someone with access to the app's pages */
 export const isMember = (): boolean => { const w = roleOf(); return w === 'admin' || w === 'member' }
 /* (isGuest went with the guest view, D2239 — its readers, the view page's guest branches, with it) */
@@ -412,6 +434,26 @@ export function viewOnlyPick(iso: string = todayIso()): boolean {
   return menuSquadrons(iso).find(r => r.id === UNIT)?.label === 'View only'
 }
 export const pageOffered = (page: string): boolean => VIEW_ONLY_PAGES.includes(page) || !viewOnlyPick()
+/* THE VIEW SWITCH IS OFFERED ON THE SQUADRON IN VIEW (the bell section's step BL3 — his D2655 D10, narrowing D2628 C7: "on
+   a squadron he only views the badge is plain words, not a switch, and the ☰ menu's 'Switch to the member view' is left
+   out there; to see the member view he picks his own squadron first"; the plan
+   docs/superpowers/plans/2026-11-25-msq-pick-guard-build1.md §19.7, the step-0 read's F12). On 150 both views show Hunter
+   the same two pages, so a press there changed nothing he could see and left him in the member view without knowing.
+   Asked by the name badge (ui/Shell.tsx), the ☰ menu's line (ui/Drawer.tsx) and the switch's own door (state/store.ts
+   switchRoleView). False for anyone whose account may never switch (mayViewAsMember — a member), and for an admin on a
+   squadron his ACCOUNT gives him only View of, in either view: the ☰ menu drops "Back to the admin view" there too (F12).
+   His D3341 (5 Dec 26, settling D2655 D10's point): where the member view itself is why he can only look — a squadron he holds
+   Plan of, or a master admin's — the way back stays, as the app already offers it there (the held window's band and the
+   Input window's "Back to the admin view" chip, D2389, D2400, D2627 A9; the Tracker's question "before switching back
+   to the admin view", D2627 A20): read from the account, as heldByMemberView and trackerCoverKind read it. The WORDS
+   there still say "View only" (viewOnlyPick — D2628 C7, D2253).
+   mayViewAsMember itself is unchanged — "his account may switch at all", which heldByMemberView and the raw switch read. */
+export function maySwitchViewHere(iso: string = todayIso()): boolean {
+  if (!mayViewAsMember()) return false
+  if (!viewOnlyPick(iso)) return true
+  const acct: any = ACCOUNTS_LIST.find(a => a.id === SESSION.user)
+  return !!acct && acct.role === 'admin' && (acct.master === true || levelOfAccount(levelAcct(acct), UNIT, iso) === 'admin')
+}
 /* AN ADMIN OF THE PAGE'S SQUADRON (the Plan audit's PE1 as the blind read's R5 rewrote it): the role in force is admin AND
    his level in the page's squadron that day is admin — so a View holder picking another squadron is never offered its
    edit controls, and the member view is never an admin's (O3). mayEditSched keeps its body for its ~160 other readers;
@@ -776,6 +818,13 @@ export const COMMAND_OPS: Record<string, CommandOp> = {
   'lw.seen': op(T.lwseen, 'U', 'required'),
   /* a press of one of his bell's squadron buttons (state/bellsqn.ts): the signed-in person's OWN row only */
   'bell.squadrons': op(T.bellsqn, 'U', 'required'),
+  /* a bug report filed (Help's Send — state/reports.ts): the signed-in person's OWN, as himself; and a master admin's
+     own look at the list (MASTER_ONLY_COMMANDS below). The rows themselves are bugRowViolation's */
+  'bug.file': op(T.bugreport, 'C', 'required'),
+  'bug.seen': op(T.bugseen, 'C', 'required'),
+  /* a Save on Admin → Display's "Squadron colours" (state/displaycolours.ts — the bell section's step BL2): the signed-in
+     person's OWN row only (sqnColRowViolation) */
+  'display.colours': op(T.sqncol, 'U', 'required'),
   'lw.clear': op(T.bid, 'U', 'optional', [[T.award, 'D']]),
   /* the Tracker: everyone with access edits it (D121) */
   'trk.marks': op(T.tracker, 'U'), 'trk.dates': op(T.tracker, 'U'), 'trk.roster': op(T.tracker, 'U'),
@@ -882,7 +931,8 @@ const ADMIN_ONLY_COMMANDS = new Set(['lw.notice'])
    account carries the mark — read from his STORED row by the actor's account id (savedAccountRow; the session carries
    nothing of it, and the list in memory is no evidence: U2 fix round 9, rule 1). §11 notes it in the cell's
    parentheses. */
-const MASTER_ONLY_COMMANDS = new Set(['unit.add', 'account.master'])
+/* (…and only a master admin looks at the bug reports — his D3329) */
+const MASTER_ONLY_COMMANDS = new Set(['unit.add', 'account.master', 'bug.seen'])
 
 function owners(meta: any): string[] | null {
   if (!meta) return null
@@ -2664,10 +2714,12 @@ function personMarkViolation(env: CommitEnvelope): string | null {
    (CORRECTED, U2 fix round 9, R8-5 — Fable's 5: this once read "no door takes a sign-in from a man it keeps", which is
    wrong. The RE-LINK door does — accounts.ts updateAccount with a new `pid` moves a sign-in to another person and
    leaves the first man with none; no screen control calls it so, his D2266, but the door stands and its row is kept,
-   so this rule, which reads rows gone, does not see it. A new sign-in then added for the first man as an admin owes
-   him no "Made an admin" line. THE KNOWN CASE, not closed here: whether he is told is put to the owner — recommended
-   yes, D2251 — and built with the writers and this gate together after his answer; pinned as it stands in
-   msq-s2-u2fix9-gate.test.ts.)
+   so this rule, which reads rows gone, does not see it. A new sign-in then added for the first man as an admin owed
+   him no "Made an admin" line — THE KNOWN CASE of that round. CLOSED by his D2952, 29 Nov 26 ([SIGNIN-ADMIN-TOLD]): a
+   man already on the roster given a new sign-in as an admin is told "Made an admin of 149 · <who>", as a Role change
+   tells him — written by the doors (acctlines.ts tellAccess) and owed here (madeHere, below; acctLineViolation's
+   "every line owed is there"), together; msq-s2-u2fix9-gate.test.ts R8-5 now expects the line, and
+   msq-signin-admin-told.test.ts holds every door.)
    So a person's command that leaves a
    sign-in gone, as the loader reads the two sides, is refused unless
    - the man is gone with it: deleted, or his person row removed, by this same command (the Delete, a posting's Delete
@@ -3141,6 +3193,28 @@ function unitRowViolation(env: CommitEnvelope): string | null {
       const ok = id.startsWith(UNITPLACE_PFX) ? validUnitPlace(n, key) : id.startsWith(UNIT_PFX) ? validUnit(n, key)
         : id.startsWith(PLACE_PFX) ? validPlace(n, key) : id.startsWith(GRANT_PFX) ? validGrant(n, key) : validHome(n, key)
       if (!ok) return `a unit row that is not one (${id})`
+      /* ITS STARTING SLOT IS A WHOLE NUMBER FROM 1 (the bell section's step BL1 — the step-0 read's F3): the loader reads
+         a slot it cannot read as none kept (units-model.ts validUnit), so the gate is the strict one — a command never
+         writes a slot that is not one */
+      if (id.startsWith(UNIT_PFX) && !id.startsWith(UNITPLACE_PFX) && n.slot !== undefined && !validSlot(n.slot)) return `a squadron's starting slot that is not one (${id})`
+      /* …AND NO COMMAND MAKES A SQUADRON'S ROW WITH NONE (chat A282's fix round 1 — the Opus reader's finding 2, the
+         security reader's wording gap; docs/data-model.md §11, the Unit row — together, D200). A row with no slot reads
+         the lowest slot nobody holds (units-model.ts slotsIn), and that reading moves the day a lower slot frees: with
+         152 written slotless beside 151 (slot 4), Saber's Undo of his own "+ New squadron" 151 would move 152 from 5 to
+         4, and the rule below (slotBreach) refused that Undo for good. So, whoever writes — a master admin's hand-made
+         command, another device's change:
+         - a NEW squadron (none of that id stood before the command, the demo's seeds counted) carries its slot;
+         - a squadron standing with a slot KEPT — on its stored row, or a seed's — keeps it written: taking it off is
+           the twin road to the same slotless row. One exception: an Undo or Redo the timeline vouches for, record by
+           record, which puts back the very row a step recorded — the Undo of a slot written by hand onto an older row
+           (refused, it would sit on top of his Undo list for good);
+         - a row saved before slots were kept (5 Dec 26) has none and may stay so, rewritten or not: never refused for
+           it. It reads the slot it always read, and — no new slotless row arriving beside it — never shifts. */
+      if (id.startsWith(UNIT_PFX) && !id.startsWith(UNITPLACE_PFX) && n.slot === undefined) {
+        const stood = unitIn(before, key)
+        if (!stood) return `a new squadron with no starting slot (${id})`
+        if (validSlot(stood.slot) && !vouchedChange(env, c)) return `a squadron's starting slot taken off its row (${id})`
+      }
       if (id.startsWith(UNITPLACE_PFX) && !exists(after, n.unit, n.place)) return `a unit's place naming what is not there (${id})`
       if (id.startsWith(HOME_PFX) && !exists(after, n.unit)) return `a home in a unit that is not there (${id})`
       if (id.startsWith(GRANT_PFX)) {
@@ -3358,6 +3432,23 @@ function unitRowViolation(env: CommitEnvelope): string | null {
         if (!named) return `a new place made alone by one who is not a master admin (${id})`
       }
     }
+  }
+
+  /* A SQUADRON'S STARTING SLOT NEVER MOVES (the bell section's step BL1 — the step-0 read's F3; his D2652 N2 b "each
+     squadron starting on a colour of its own, no two alike", D2731 Q3c "one starting colour on every screen";
+     docs/data-model.md §11, the Unit row — together, D200). The bell's starting colours are read from each squadron's
+     slot (state/sqncolour.ts), written once by the door that makes it (units.ts addUnit). Judged before against after,
+     by the one pure rule (units-model.ts slotBreach): no two squadrons put on one slot (a pair already stored so
+     before the command is not its doing, and blocks nothing — fix round 1 of chat A282), and no squadron standing on
+     both sides reading another slot than it did — for anyone, a master admin's hand-made command and a restore too: who
+     may write a squadron's row at all is the WHO check above, and this is not a matter of who. A squadron's NUMBER is
+     judged by its shape alone and is a master admin's to change; its slot is not, because a slot that moves is a colour
+     that shifts on every bell. A new squadron's slot need only be one nobody reads (the door writes the lowest), so the
+     Redo of "+ New squadron" puts its row back as recorded — refused only where another squadron was made onto that slot
+     in between. */
+  if (unitCh.some(c => String(c.id).startsWith(UNIT_PFX) && !String(c.id).startsWith(UNITPLACE_PFX))) {
+    const moved = slotBreach(before, after)
+    if (moved) return moved
   }
 
   /* AN ENDED RIGHT NEVER COMES BACK (the reshape plan §4.3 — Opus M3 of round 2; guardrail 2 — Astra 1, Fable 7 of round
@@ -4496,6 +4587,82 @@ function bellSqnRowViolation(env: CommitEnvelope): string | null {
   }
   return null
 }
+/* A BUG REPORT IS ITS FILER'S OWN, WRITTEN ONCE; A "SEEN" IS A MASTER ADMIN'S OWN (the bell section's step BL4 — the plan
+   docs/superpowers/plans/2026-11-25-msq-pick-guard-build1.md §19.6 with the security reader's three gaps, S5; his D2623,
+   D3329, D2731 Q5; docs/data-model.md §11 BugReport, BugReportSeen — together, D200). Asked of every actor, the app
+   itself included; another device's change and a seed carry what was judged where they were made.
+   A REPORT (`bugreport:<id>`):
+   - only NEW, by `bug.file`: nobody changes or deletes one — its filer, an admin, a master admin or the app;
+   - `pid` is the ACTOR'S OWN PERSON, never null, and no name is stored beside it (a report with no `pid` and
+     `who: "Saber"` would read as Saber's — the callsign shown is read from the person);
+   - `u` is a squadron of the store that is his home today, or one he holds View or Plan of today — any squadron for a
+     master admin — read from his account AS SAVED before the command and its own role (levelFrom: a master admin or a
+     Plan holder in the member view keeps them as View, D2253). Else Osprey, a 149 member, stamps a report 142;
+   - `cat` is one the form offers, `text` a trimmed text within the form's own limit, `t` now, the id its row's own.
+   A "SEEN" (`bugseen:<pid>:<id>`): only NEW, by `bug.seen`, by a master admin whose role in force is admin (D3329 —
+   nobody else is shown the list), under HIS OWN person, of a report that is stored, `{ at: now }`. */
+function bugRowViolation(env: CommitEnvelope): string | null {
+  const rows = env.changes.filter(c => c.collection === 'settings' && (String(c.id).startsWith(BUGREPORT_PFX) || String(c.id).startsWith(BUGSEEN_PFX)))
+  if (!rows.length || judgedElsewhere(env)) return null
+  const a = env.actor
+  const person = a && (a.role === 'admin' || a.role === 'member') && a.personId != null && a.personId !== '' ? String(a.personId) : null
+  for (const c of rows) {
+    const where = `${c.collection}/${c.id}`
+    const id = String(c.id)
+    const n: any = c.op === 'delete' ? null : c.after ?? null
+    if (id.startsWith(BUGREPORT_PFX)) {
+      if (c.before != null) return n == null ? `a bug report deleted (${where})` : `a bug report changed (${where})`
+      if (n == null) continue
+      if (env.type !== 'bug.file') return `a bug report written by another command (${where})`
+      if (!a || !person) return `a bug report that is nobody's own (${where})`
+      if (typeof n !== 'object' || Array.isArray(n)) return `a bug report that will not read (${where})`
+      if (typeof n.pid !== 'string' || !n.pid) return `a bug report with no person (${where})`
+      if (n.pid !== person) return `a bug report filed as another person (${where})`
+      if ('who' in n) return `a bug report carrying a name (${where})`
+      if (Object.keys(n).sort().join() !== 'cat,id,pid,t,text,u' || typeof n.id !== 'string' || !/^[a-z0-9]+$/.test(n.id) || id !== BUGREPORT_PFX + n.id) return `a bug report that will not read (${where})`
+      if (!momentNow(n.t)) return `a bug report not filed now (${where})`
+      if (typeof n.cat !== 'string' || !BUG_CATS.includes(n.cat)) return `a bug report of an unknown category (${where})`
+      if (typeof n.text !== 'string' || !n.text || n.text !== n.text.trim()) return `a bug report with no text (${where})`
+      if (n.text.length > BUG_TEXT_MAX) return `a bug report's text over its limit (${where})`
+      const before = unitRowsBefore(env.changes)
+      const saved = actorRowBefore(env)
+      const reaches = typeof n.u === 'string' && before.units.some(u => u.id === n.u) && unitRowsBefore([]).units.some(u => u.id === n.u)
+        && !!saved && String(saved.pid) === person && levelBefore(levelAcct(saved), n.u, todayIso(), before) != null
+      if (!reaches) return `a bug report stamped with a squadron its filer can neither view nor plan (${where})`
+      continue
+    }
+    if (c.before != null) return `a bug report's seen record changed (${where})`
+    if (n == null) continue
+    if (env.type !== 'bug.seen') return `a bug report's seen record written by another command (${where})`
+    if (!a || !person || a.role !== 'admin' || actorRowBefore(env)?.master !== true) return `a bug report's seen record by one who is not a master admin (${where})`
+    const rest = id.slice(BUGSEEN_PFX.length)
+    if (!rest.startsWith(`${person}:`)) return `another person's seen record of a bug report (${where})`
+    const rid = rest.slice(person.length + 1)
+    if (!/^[a-z0-9]+$/.test(rid) || store.get(BUGREPORT_PFX + rid, null) == null) return `a seen record of no bug report (${where})`
+    if (typeof n !== 'object' || Array.isArray(n) || Object.keys(n).join() !== 'at' || !momentNow(n.at)) return `a seen record that will not read (${where})`
+  }
+  return null
+}
+/* A PERSON'S OWN SQUADRON COLOURS (Admin → Display — the bell section's step BL2; his D2639, D2652 N2 a: "the colours
+   are his alone"; docs/data-model.md §11 SquadronColours — together, D200). The shape of the bell's Show switch exactly
+   (bellSqnRowViolation, above — the step-0 read's F12): `sqncol:<pid>` is written only by `display.colours`, only by a
+   person (never the app), only his OWN row, for every role — no admin, no master admin, sets another man's colours; never
+   removed; the row only squadrons of the store, each against a colour "#RRGGBB". (What makes a colour readable is the
+   page's slider, never a refusal — D2652 N2 d: "nothing has to be refused or warned about after he chooses".) */
+function sqnColRowViolation(env: CommitEnvelope): string | null {
+  const rows = env.changes.filter(c => c.collection === 'settings' && String(c.id).startsWith(SQNCOL_PFX))
+  if (!rows.length) return null
+  const a = env.actor
+  const units = new Set(unitRowsBefore([]).units.map(u => u.id))
+  for (const c of rows) {
+    const where = `${c.collection}/${c.id}`
+    if (env.type !== 'display.colours' || !a || a.role === 'system' || a.personId == null || c.id !== `${SQNCOL_PFX}${a.personId}`) return `another person's squadron colours (${where})`
+    const n: any = c.op === 'delete' ? null : c.after
+    if (n == null) return `squadron colours removed (${where})`
+    if (typeof n !== 'object' || Array.isArray(n) || Object.entries(n).some(([k, v]) => !units.has(k) || !isHexColour(v))) return `squadron colours that will not read (${where})`
+  }
+  return null
+}
 /* HIS OWN ACCOUNT'S LINES (batch 1's second half, plan §7 item 6, §15 D5, D7, D11, §16 D6′, D7′, D11′ — his D2251, D2309,
    D2319): a line of the `acct` kind reaches only the man whose access the command changed, in words matching the change
    exactly — part for part what state/acctlines.ts accessParts owes over this command's own rows before and after (the
@@ -4617,9 +4784,17 @@ const noMan = (p: any): boolean => !p || !!p.deleted || !!p.special
    NOT a new row under an id a right standing before still names: that is a re-link by G4's own test (accountRelinked) —
    another man's sign-in, whose rights the command must drop and may not give anew (unitRowViolation) — and a re-link
    owes no line, as before: read as "made here", the dropped right of the man before would be owed as this man's
-   "Plan ended" (the host's full run, leavewar/multi-sqn-fixread11 fault E). */
+   "Plan ended" (the host's full run, leavewar/multi-sqn-fixread11 fault E).
+   …AND, FOR A MAN ALREADY ON THE ROSTER, AS A MEMBER'S (his D2952, 29 Nov 26 — [SIGNIN-ADMIN-TOLD]; docs/data-model.md
+   §11, the Notice row — together, D200): "the same man, role and sign-in" above left a new ADMIN sign-in owing nothing,
+   so Kestrel gave Merlin — a 149 man with no sign-in — one as an admin and his bell said nothing, by the doors (Add a
+   sign-in, approving a request linked to him) and by any hand-made `account.add` alike. Where his person stood on the
+   roster before the command, the new sign-in is read against the same sign-in as a member's (acctlines.ts newSignInWas
+   — the one body the doors' writer asks too), so it owes him "Made an admin of 149", signed by whoever did it, exactly
+   as a Role change does, and a command that leaves the line out is refused whole, below. A brand-new man made in the
+   same command (no person before) is read as before and owes nothing — not ordered by D2952, put to the owner. */
 const madeHere = (w: Worlds, id: string, f: Account | undefined): Account | undefined =>
-  (f && !w.rawB.has(ACCOUNT_ROW + id) && !w.rowsB.grants.some(g => g.account === id) ? f : undefined)
+  (f && !w.rawB.has(ACCOUNT_ROW + id) && !w.rowsB.grants.some(g => g.account === id) ? newSignInWas(f, w.personB(String(f.pid))) : undefined)
 /* …AND A NEW SIGN-IN OF A MAN WHOSE OLD ONE GOES IN THE SAME COMMAND IS READ AGAINST THE OLD ONE (U2 fix round 8, R7-3's
    belt — Fable's 1, Astra's A1): a sign-in swapped for another id is the same man's access changing, so his role, his
    switch and the rights the old id held are compared with what the new one holds, and every difference owes its line.
@@ -5073,6 +5248,14 @@ function ownershipChecks(env: CommitEnvelope): string | null {
      against on / off (state/bellsqn.ts) */
   const bellBad = bellSqnRowViolation(env)
   if (bellBad) return bellBad
+  /* A BUG REPORT AND A MASTER ADMIN'S "SEEN" (the bell section's step BL4 — D2623, D3329, D2731 Q5): for every actor,
+     before every role's early return, as the bell's switch is */
+  const bugBad = bugRowViolation(env)
+  if (bugBad) return bugBad
+  /* HIS OWN SQUADRON COLOURS (Admin → Display — the bell section's step BL2): his own row, by its one command, for every
+     role, as the bell's switch is (sqnColRowViolation) */
+  const colBad = sqnColRowViolation(env)
+  if (colBad) return colBad
   /* THE POSTING PASS CHANGES ONLY THE MEN IT POSTS OUT — its rows, judged here before the account lines (below, where its
      story is), so a pass refused for its own change keeps that refusal's words, as the next comment asks */
   if (a && a.role === 'system' && env.type === 'lw.postoutRun') {
@@ -5279,6 +5462,15 @@ function ownershipChecks(env: CommitEnvelope): string | null {
            (bellSqnRowViolation, before this section, holds the rest) */
         if (c.id.startsWith('bellsqn:') && env.type === 'bell.squadrons') {
           if (c.id !== `bellsqn:${pid}`) return `another person's bell switch (${where})`
+          break
+        }
+        /* his own bug report, by its one command (bugRowViolation, before this section, holds the whole row — whose it
+           is, its squadron, its category and text, and that nobody changes one) */
+        if (c.id.startsWith(BUGREPORT_PFX) && env.type === 'bug.file') break
+        /* his own squadron colours from Admin → Display, by its one command (sqnColRowViolation, before this section,
+           holds the whole row) */
+        if (c.id.startsWith(SQNCOL_PFX) && env.type === 'display.colours') {
+          if (c.id !== `${SQNCOL_PFX}${pid}`) return `another person's squadron colours (${where})`
           break
         }
         return `an admin's record (${where})`

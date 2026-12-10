@@ -1,0 +1,37 @@
+v1 · lot c-d · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\c\c-d · 2026-12-05T17:21:38.539Z
+  signed in ad 
+  Hunter 149 ["Saved"]
+  new 150 ["Saved"] ["142","149","150"]
+  signed in ad2 
+  tab B opens at {"page":"viewsched","picked":null,"bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":null} who stored 
+  signed in ad 
+  A after B signs in {"badge":"Hunter · Admin","page":"admin"}
+  B removes Hunter 149 ["Saved"]
+  [RECORD] C49 D live: tab A (Hunter) after Saber removed his Plan of 149 — no reload :: {"tabBAtOpen":{"login":true},"aBadgeBefore":"Hunter · Admin","aBadgeAfterBSignIn":{"badge":"Hunter · Admin","page":"admin"},"rows":[["142",false],["149",true],["150",false]],"state":{"open":"149","hue":{"v":200,"min":0,"max":359},"light":{"v":54,"min":54,"max":88},"save":{"lit":true},"reset":{"lit":true},"focus":"display-hue"},"words":["From other squadrons","Squadrons","Squadron config","Squadron
+  [RECORD] C49 D live: Save pressed in A for 149 after the Plan was taken :: {"notes":[],"state":{"open":"149","hue":{"v":200,"min":0,"max":359},"light":{"v":54,"min":54,"max":88},"save":{"lit":false},"reset":{"lit":true},"focus":"BODY"},"rows":[["142","rgb(242, 140, 40)"],["149","rgb(62, 163, 213)"],["150","rgb(59, 130, 246)"]],"where":{"page":"admin","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":"DisplaySquadron colours›"}}
+  signed in ad2 
+  [PASS] C49 D sign-in twin: Hunter after losing 149 (still has 150) :: {"cats":["UsersSign-in and roster›","SquadronsPlaces›","Squadron configDuty, day & wave template","DataStorage & cleanup›","DisplaySquadron colours›"],"rows":["142:rgba(242, 140, 40, 0.16)|rgb(242, 140, 40)|sw rgb(242, 140, 40)","150:rgba(59, 130, 246, 0.16)|rgb(59, 130, 246)|sw rgb(59, 130, 246)"]}
+  B removes Hunter 150 ["Hunter is 150's last admin. Make another admin of 150 first."]
+  signed in ad2 
+  [FAIL] C49 D sign-in twin: Hunter after losing his last extra squadron — no Display; one squadron on his bell :: {"cats":["UsersSign-in and roster›","SquadronsPlaces›","Squadron configDuty, day & wave template","DataStorage & cleanup›","DisplaySquadron colours›"],"bell":{"show":[["142",true,"rgb(242, 140, 40)"],["150",true,"rgb(59, 130, 246)"]],"lines":[["Hunter / Sun 6 Dec / Plan of 149 ended ·",null],["Hunter / Sun 6 Dec / Given Plan of 150: ",null],["Hunter / Sun 6 Dec / Given Plan of 149: ",null]]},"name
+  press: not drawn [data-testid="acc-sq"] [aria-label="Access to 149"] button[data-line="plan"]
+  setAccess: no line Hunter 149 plan
+  press: not drawn #accEdCancel
+  B: Hunter 149 plan null
+  B: Hunter 150 view ["Hunter is 150's last admin. Make another admin of 150 first."]
+  signed in ad2 
+  press: not drawn [data-testid="acc-sq"] [aria-label="Access to 150"] button[data-line="plan"]
+  setAccess: no line Hunter 150 plan
+  press: not drawn #accEdCancel
+  B: Hunter 150 plan null
+  [RECORD] C51 D live: Hunter's open Display after Saber gave Plan of 150 — no reload :: {"before":["142","150"],"afterNoReload":["142","150"],"words":["From other squadrons","Squadrons","Squadron config","Squadron colours","SQUADRON COLOURS","How each squadron looks on your bell. Only you see your colours.","Given Plan of 150: full access to 150 · Saber","Given Plan of 149: full access to 149 · Saber"],"where":{"page":"admin","picked":"142","bellOpen":false,"windows":[],"rowOpen":fal
+  signed in ad2 
+  [PASS] C51 D sign-in twin: Hunter lists 150 on its saved/starting colour :: {"before":["142","150"],"rows":[["142","rgb(242, 140, 40)"],["150","rgb(59, 130, 246)"]],"start150":"rgb(59, 130, 246)"}
+  signed in ad9 
+  B: Kestrel 142 plan ["Saved"]
+  [RECORD] C51 D live: Kestrel's open Admin after Saber gave him Plan of 142 — no reload :: {"before":["UsersSign-in and roster›","SquadronsPlaces›","Squadron configDuty, day & wave template","DataStorage & cleanup›"],"afterNoReload":["UsersSign-in and roster›","SquadronsPlaces›","Squadron configDuty, day & wave template","DataStorage & cleanup›"],"words":["From other squadrons","Squadrons","Squadron config","WAITING FOR ACCESS","Nobody is waiting for access.","FROM OTHER SQUADRONS · 1",
+  signed in ad9 
+  [PASS] C51 D sign-in twin: Kestrel's Display at the list's foot :: {"list":["UsersSign-in and roster›","SquadronsPlaces›","Squadron configDuty, day & wave template","DataStorage & cleanup›","DisplaySquadron colours›"],"rows":["149:rgba(212, 175, 55, 0.16)|rgb(212, 175, 55)|sw rgb(212, 175, 55)","142:rgba(242, 140, 40, 0.16)|rgb(242, 140, 40)|sw rgb(242, 140, 40)"]}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+c-d: 4 PASS · 1 FAIL · 4 RECORD · 0 NOT WALKED

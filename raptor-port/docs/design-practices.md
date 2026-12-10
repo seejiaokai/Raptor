@@ -509,7 +509,7 @@ pictures to him — a look does not report each instance, and nothing is recolou
 | Purple right edge | a SANS person | D651 |
 | Gold dot | this has a change history (History is on) | D339, D345 |
 | ORIG's white seal | a published day | D110, D111 |
-| An AL tag's colour | which amendment — AL8 and later share AL7's orange and the number tells them apart | D362 |
+| An AL tag's colour | which amendment — AL7 and later share pink and the number tells them apart | D2982 |
 | Green on the picked week button; the Leave War's live period | the week or period in hand | the stylesheets |
 | Yellow, amber, red wash on the SANS calendar | how many more are needed to fly | D618, D630 |
 | Green on a date | a public holiday (an Off day is light grey) | D627 |

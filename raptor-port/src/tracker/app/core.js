@@ -16,7 +16,7 @@ import * as FMT from './fileFormat.js';
 import * as FS from './fileStore.js';
 import { normalizeImport as normalizeFile, STUDENT_GUARD_MSG, STUDENT_CHART_MSG, sameDef, remapStudentsSyl } from './fileTransfer.js';
 import { findEvents } from './eventOrder.js';
-import { onTrackerSessionEnd, onBeforeTrackerLogout, onBeforeTrackerSwitch, trackerIsAdmin, onTrackerWindows, onTrackerAsking, onTrackerCloseShown } from '../role.js';
+import { onTrackerSessionEnd, onBeforeTrackerLogout, onBeforeTrackerSwitch, trackerIsAdmin, onTrackerWindows, onTrackerAsking, onTrackerCloseShown, onTrackerCloseOpen, onTrackerStay, onTrackerEndArrange, onTrackerFormCount, onTrackerFormWindow, trackerDiscardAsk, trackerCardStanding } from '../role.js';
 /* Raptor's one edge feel (D899) */
 import { edgePan } from '../../ui/edgescroll';
 import { getPeople, onPeople, whoami, whoamiId, getGonePeople, onGonePeople, getMedInputs, onMedInputs } from '../people.js';
@@ -127,16 +127,22 @@ async function discardChartEdits(keepEditor = false) {
    up (another of the Tracker's) is answered first: the pick waits.
    THE VIEW SWITCH ASKS THE SAME QUESTION (his D2627 A20 — step K5): `to` is "the member view", or "the admin view" with
    `back`, so its last line reads "…before switching to the member view?" or "…before switching back to the admin view?";
-   a pick's stays "…before switching to 142?", byte for byte. */
+   a pick's stays "…before switching to 142?", byte for byte.
+   THE PRESS JUDGED AGAIN BEFORE SAVE OR DISCARD ACTS (G1-fix4 item 2 — the fourth reads' security S1, Fable F4): `still`, the
+   caller's own "is this press still one that would go through" (state/pick.ts trackerAtDoor — his right to read the
+   squadron picked; the bell's, that his pages may be its squadron), read right after his answer: a press that no longer
+   stands is a Stay — nothing saved, nothing discarded. Before, his Plan of 149 taken while this question stood, "Discard
+   them" dropped the chart edits here and the pick then stopped, the edits gone for a pick that never happened. */
 export let switchAsking = false;
 onBeforeTrackerSwitch({
   needs: () => !!sylDirty,
-  ask: async (to, back) => {
+  ask: async (to, back, still) => {
     if (dlg) return false;
     switchAsking = true; notify();
     try {
       const c = await uiChoice('You have unsaved chart edits on “' + curSylName() + '”.\n\nSave them before switching ' + (back ? 'back to ' : 'to ') + to + '?', 'Save them', 'Discard them', 'Stay');
       if (c === 'cancel') return false;
+      if (typeof still === 'function' && !still()) return false;
       cancelGestures();
       if (c === 'ok') return await saveForQuestion();
       await discardChartEdits();
@@ -201,6 +207,37 @@ onTrackerWindows(() => {
     .map(w => ({ id: w.id, counts: w.counts, behind: w.panel === 'info' ? behind : null }));
 });
 onTrackerAsking(() => switchAsking && !!dlg);
+/* G1-1 — EACH OF THE TRACKER'S FORMS, ITS COUNT (his D3349; D3364 Q-A "every window or row he fills in"; the KR plan §16.3).
+   A form's window reports how many of its boxes differ from how it opened (components/Modals.jsx InfoModalInner and
+   EditModalInner, components/FlexSettings.jsx Body: the boxes are the window's React state, not this module's), keyed by
+   its TRK_WINDOWS id; a count crosses role.js only while that window is open by its own state here, so a report left
+   behind by a window that went never reads as open. Each form on its own, never added up (D3413, 144 A). No `record`:
+   the Tracker's own Undo never takes away an event's details or the flex settings (G1-4 reads it for the app's Undo). */
+const formCounts = new Map();
+export function setTrkFormCount(win, count) {
+  if (count && typeof count.boxes === 'number') formCounts.set(win, count); else formCounts.delete(win);
+}
+onTrackerFormCount(() => TRK_WINDOWS.filter(w => formCounts.has(w.id) && w.open()).map(w => formCounts.get(w.id)));
+/* the window a count came from — the very object handed over above, still open (G1-2: the card names that window) */
+onTrackerFormWindow(c => TRK_WINDOWS.find(w => formCounts.get(w.id) === c && w.open())?.id ?? null);
+/* G1-6b — "DISCARD WHAT YOU TYPED?" AT A FORM'S WAY OUT (his D3413 140 A: "✕ and Escape ask on every window as a tap
+   outside does … Cancel never"; D3364 121 A; the G1-6 brief's Revision 3, its second Fable check's F7): "Edit details",
+   "Edit poke-ball" and the flex settings ask at their surround (the flex settings' scrim), at Escape and at the flex ✕ —
+   each of those ways calls this in place of its close, with the window's TRK_WINDOWS id and the way's own control (the
+   flex ✕), or none. The app answers across role.js (trackerDiscardAsk): nothing to ask → `close` at once, in this turn,
+   as before; else the card stands, and only Discard runs `close` — the way's own close, unchanged. Never called by Cancel,
+   Save or the doors' closer (onTrackerCloseOpen): they close as before (the first Fable check's F3).
+   WHILE A CARD THE TRACKER ASKED STANDS (`discardAsking`, set as the seam is called and cleared as its answer settles —
+   counted, so a second ask that replaced the first never clears it early), the keys rest on the card's Keep editing: the
+   Delete and Ctrl+Z handlers below do nothing then, as they do behind the Tracker's own question (`dlg`). */
+let discardAsking = 0;
+export function closeAsking(win, at, close) {
+  const p = trackerDiscardAsk(win, at);
+  if (!p) { close(); return; }
+  discardAsking++;
+  const done = () => { discardAsking--; };
+  p.then(go => { done(); if (go) close(); }, done);
+}
 /* THE ONE CLOSER of the windows that only show things — each by its own way of closing, as a press outside or ✕ closes it;
    `id` one of them, or none for all. A door calls it only once its change is going through (ui/guard.ts closeShown). */
 onTrackerCloseShown(id => {
@@ -213,6 +250,47 @@ onTrackerCloseShown(id => {
    between them once its session has ended, so the next person never gets the next one
    (Fable's final read F6) */
 let sessionSerial = 0;
+/* THE ONE CLOSER OF EVERY WINDOW THAT REFUSES A DOOR (step KR — his D2825, 27 Nov 26; the plan docs/superpowers/plans/
+   2026-11-27-msq-s1-kr-no-blocks-plan.md §3's `trk` row, §5 step 3b): `id` a window of TRK_WINDOWS, or none for every one
+   of them that counts 'window' — each by the function its own Close or Cancel calls, writing nothing that close does not.
+   A QUESTION BOX ASKED BY A JOB (`dlg`, and every one waiting behind it) is a job still running: the job is ENDED first —
+   the serial its multi-question jobs already read is bumped (the import's `ended()`, the export's `gone()`), and only that,
+   none of endSession()'s other resets — then each question is answered cancelled, so the job stops where a plain cancelled
+   answer would have meant "Skip this one" and gone on to the next question. The ending is a navigation signal, never the
+   prompt's own Cancel. Every other job that asks is a single question, or stops at a cancelled answer by itself (the KR-1a
+   report lists them). Never the unsaved-edits question a door itself asks (`switchAsking`: D2825 keeps it, the `trkask`
+   row). No door calls it yet — KR-2's closing step will, after its own question is settled. */
+onTrackerCloseOpen(id => {
+  const want = k => !id || id === k;
+  if (want('dlg') && !switchAsking && (dlg || _dlgQueue.length)) { sessionSerial++; dlgCancelAll(); }
+  if (want('infoId') && infoId != null) closeInfo();
+  if (want('editId') && editId != null) closeEdit();
+  if (want('sylModalOpen') && sylModalOpen) closeModal();
+  if (want('ordMode') && ordMode) closeOrd();
+  if (want('copyOpen') && copyOpen) closeCopy();
+  if (want('flexWinOpen') && flexWinOpen) closeFlexWin();
+  if (want('showAllOpen') && showAllOpen) closeShowAll();
+  if (want('lullPick') && lullPick) closeLullPicker();
+  if (want('lullCopy') && lullCopy) closeLullCopy();
+});
+/* THE QUESTION STANDING ANSWERED STAY (step KR-2 — the plan docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md
+   §5 step 4): a door pressed while the unsaved-edits question is up (by the keys — its shade covers the bar) answers it as
+   its own Stay does, the box closed with the cancelled answer, so the door that asked it does nothing; the new door then
+   waits for it to settle whole and asks its own (role.js trackerSwitchAskAtDoor). While the question is up the box shown
+   is that question, or the "not saved" alert its Save raised, which the same answer closes. Only that box: nothing queued. */
+onTrackerStay(() => { if (switchAsking && dlg) dlgClose(_dlgCancelled(dlg)); });
+/* "EDIT CHART LAYOUT" LEFT AT THE VIEW SWITCH ON HIS OWN SQUADRON (step KR-6 — his D2827 B: it closes there as on another,
+   where the Tracker's move ends it, D2654 E3). State/store.ts enterRoleView calls it (through role.js trackerEndArrange)
+   once the switch has gone through and his pages stayed where they were — after the Tracker's question, so moves unsaved
+   were asked about first (D2627 A20). It leaves the editor by toggleArrange's own leaving path, exactly as "✓ Done editing
+   chart" does: nothing saved, cleared or reloaded, a move still unsaved kept and the bar saying so. A press still held on
+   the chart ends first, as the move's follow() ends it — the press never happened — so its lift cannot slip a move past
+   the question the switch already asked or skipped (his D3379, 7 Dec 26: a held press is let go first). */
+onTrackerEndArrange(() => {
+  if (!arrangeMode) return;
+  if (cancelGestures()) renderBoard();
+  toggleArrange();
+});
 function endSession() {
   sessionSerial++;
   cancelGestures();
@@ -3550,6 +3628,9 @@ export function handleUndoKey(e) {
   const t = e.target;
   if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
   if (dlg) return;
+  /* (nor under "Discard what you typed?" asked of a form here — G1-6b, closeAsking: no chart step undone behind it — or
+     asked by any other press, a door's: the fix round's item 1, role.js trackerCardStanding) */
+  if (discardAsking || trackerCardStanding()) return;
   e.preventDefault();
   if (k === 'y' || e.shiftKey) doRedo(); else doUndo();
 }
@@ -6834,13 +6915,14 @@ export function handleEscapeKey(e) {
   if (copyOpen) { e.preventDefault(); closeCopy(); return; }
   /* The three editors (event details, the reorder list, the poke-ball editor)
      and the raw event list were the last dialogs Escape did nothing for. */
-  if (infoId != null) { e.preventDefault(); closeInfo(); return; }
+  /* ("Edit details" and "Edit poke-ball" ask "Discard what you typed?" first, at two boxes changed — G1-6b, closeAsking) */
+  if (infoId != null) { e.preventDefault(); closeAsking('infoId', null, closeInfo); return; }
   if (failLog) { e.preventDefault(); closeFailLog(); return; }
   if (downLog) { e.preventDefault(); closeDownLog(); return; }
   if (pop) { e.preventDefault(); closePop(); return; }
   if (showAllOpen) { e.preventDefault(); closeShowAll(); return; }
   if (ordMode) { e.preventDefault(); closeOrd(); return; }
-  if (editId != null) { e.preventDefault(); closeEdit(); return; }
+  if (editId != null) { e.preventDefault(); closeAsking('editId', null, closeEdit); return; }
   if (sylModalOpen) { e.preventDefault(); closeModal(); return; }
   if (!arrangeMode || tool !== 'line' || !drawing) return;
   e.preventDefault(); finishLine(drawing.pts.length >= 2);
@@ -6852,6 +6934,9 @@ export async function handleDeleteKey(e) {
      "Delete …?" queued behind the first, and Backspace in the question's own text box
      deleted a selected line (the leftovers' walk, walker a F2). Ctrl+Z already waits. */
   if (dlg) return;
+  /* (nor under "Discard what you typed?" asked of a form here — G1-6b, closeAsking: its Keep editing holds the keys — or
+     asked by any other press, a door's: the fix round's item 1, role.js trackerCardStanding) */
+  if (discardAsking || trackerCardStanding()) return;
   if (!arrangeMode) return;
   /* a date box is a place the key used to EDIT (it cleared a typed date): since the boxes became buttons (D801) the
      key pressed there fell through to the chart and deleted the selected line (the read of 13 Oct 26 — F8) */

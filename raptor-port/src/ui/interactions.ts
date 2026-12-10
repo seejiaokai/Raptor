@@ -25,7 +25,8 @@ import { notify, loadWeek, commitSetDayApproved, commitPublishALDay, writeInputs
 import { schedWrite, schedWriteValue, SCHED_TYPES, commitUnpublish } from '../state/sched-commit'
 import { refuseForTime } from '../state/timeguard'
 import { gapBoxesIn } from './timegap-paint'
-import { oilCreditBidAgainst, createOilPeriodFor, showPeriodOf } from '../leavewar/sync'
+import { oilCreditBidAgainst, createOilPeriodFor, createOilPeriodProblem, showPeriodOf } from '../leavewar/sync'
+import { askWarSwitch } from '../leavewar/ui/sheetask'
 import { scrollToWarnFocus, queueHold, warnWeekId, bringIntoView } from './highlights'
 import { STORE_CFG, addStore, delStore, renameStore, moveStore, storesSave, storesText } from '../engine'
 import { logAction } from '../engine/editlog'
@@ -1917,17 +1918,37 @@ export function routeClick(e: MouseEvent) {
     e.stopPropagation()
     if (!canEditSched()) { HOOKS.toast('Only a scheduler can create a Leave War period', 'warn')   /* (the app's name — his D2521 S3) */; return }
     const yr = String(mkp.dataset.mkperiod || '')
-    const made = createOilPeriodFor(yr)
-    if (made === 'created') {
-      HOOKS.toast(`The ${yr} Leave War period is created. Open its dates for bidding here.`, 'ok')
-      showPeriodOf(`${yr}-01-01`)
-      /* (through the page door — step K6, R5 (b): a page always offered here, so it goes as before) */
-      setPage('leavewar'); notify()
-    } else if (made === 'overlap') {
-      HOOKS.toast(`A leave war already covers part of ${yr}. Open the Leave War and extend it instead.`, 'warn')
-    } else {
-      HOOKS.toast(`The ${yr} period could not be created`, 'warn')
+    /* ASKED FIRST, ONE CARD, BEFORE ANYTHING IS MADE (G1-fix3 item 4 — the third reads' Opus F1 step 3, Fable F2 step 3; his
+       D3349, D3436 "one press, one question"): the new period put on screen drops "Selected days" or the Required panel, kept
+       across the page change (D3442 reading 8), and the page change loses the schedule's own forms — so where either would
+       lose two boxes, one "Discard what you typed?" at this button names them all (leavewar/ui/sheetask.ts askWarSwitch,
+       `alsoPage`); Keep editing — nothing created, nothing moved; Discard — the forms closed, then made, the Leave War on it,
+       his answer carried to the page door so it asks nothing more. Nothing at risk: at once, as before.
+       A PERIOD THAT WILL NOT BE MADE ASKS NOTHING (G1-fix4 item 1 — the fourth reads' Fable F1, Opus F1, the security read's
+       S2 and aside A): a year another period already reaches is refused at once, its note said, nothing asked, nothing
+       closed (before, Discard closed "Selected days" and only then was the period refused). The same test and his right to
+       edit the schedule are the ask's `still`, judged again after his Discard BEFORE anything closes: a right gone or a
+       period made meanwhile closes nothing and makes nothing. The checks inside stay, as the belt */
+    const refused = (made: string) => {
+      if (made === 'overlap') HOOKS.toast(`A leave war already covers part of ${yr}. Open the Leave War and extend it instead.`, 'warn')
+      else HOOKS.toast(`The ${yr} period could not be created`, 'warn')
     }
+    const problem = createOilPeriodProblem(yr)
+    if (problem) { refused(problem); return }
+    /* (a period made meanwhile, found after his Discard: its note said then too, nothing closed — G1-fix5 item 4, the fifth
+       reads' Opus F4; a right gone alone stays silent, as the pick's — every period is every user's to view, so the note
+       tells nobody anything his rights hide) */
+    const refusedNow = () => { const p = createOilPeriodProblem(yr); if (p) refused(p) }
+    askWarSwitch({ differs: true, at: mkp, alsoPage: true, refused: refusedNow, still: () => canEditSched() && !createOilPeriodProblem(yr) }, pass => {
+      if (!canEditSched()) return
+      const made = createOilPeriodFor(yr)
+      if (made === 'created') {
+        HOOKS.toast(`The ${yr} Leave War period is created. Open its dates for bidding here.`, 'ok')
+        showPeriodOf(`${yr}-01-01`)
+        /* (through the page door — step K6, R5 (b): a page always offered here, so it goes as before) */
+        setPage('leavewar', pass); notify()
+      } else refused(made)
+    })
     return
   }
   const wo = t.closest('[data-woff]') as HTMLElement | null

@@ -54,7 +54,8 @@ import {
 } from '../engine'
 import { deleteManningRule, getState, saveAvailRow, saveManningRule } from '../state/store'
 import { reqRowNames } from '../sync'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
+import { changedBoxes } from './sheetcount'
 import { useVersion } from './useStore'
 import './bidpicker.css'
 
@@ -106,6 +107,26 @@ function mintId(label: string, taken: Set<string>): string {
   const slug = label.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'counter'
   if (!taken.has(slug)) return slug
   for (let n = 2; ; n++) if (!taken.has(`${slug}-${n}`)) return `${slug}-${n}`
+}
+
+/* G1-1 — WHAT A DOOR WOULD LOSE OF A COUNTER'S DRAFT (his D3349, D3364 Q-A, Q-B; the survey
+   docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md row 3). One control one box: the name, the count
+   kind, the two thresholds and an Available row's two points; a filter counts EACH of its fields; in Sets / teams the
+   slot list is one box (＋ Slot, a slot's ✕), and each slot its number and each of its filter's fields — a slot added
+   against a new slot as ＋ Slot makes it. Only what Save would write is counted: the people filter under People, the
+   slots and "Show" under Sets / teams — the other shape's picks are dropped by Save too, so a door loses nothing of
+   them that Save would have kept. */
+const NEW_SLOT: SlotDraft = { count: '1', filter: blankFilter() }
+const filterBoxes = (d: FilterDraft): unknown[] => [d.seat, d.catMode, d.cats, d.quals, d.notQuals]
+type CounterDraft = {
+  label: string; mode: 'people' | 'team'; filter: FilterDraft; slots: SlotDraft[]; showPeople: boolean
+  amber: string; red: string; amberPt: string; redPt: string
+}
+function counterBoxes(d: CounterDraft, mode: 'people' | 'team', slotsAgainst: SlotDraft[]): unknown[] {
+  const head = [d.label, d.mode, d.amber, d.red, d.amberPt, d.redPt]
+  if (mode === 'people') return [...head, ...filterBoxes(d.filter)]
+  return [...head, d.slots.length, d.showPeople,
+    ...slotsAgainst.flatMap((_, i) => { const s = d.slots[i] ?? NEW_SLOT; return [s.count, ...filterBoxes(s.filter)] })]
 }
 
 const toggled = (xs: string[], k: string): string[] =>
@@ -269,6 +290,9 @@ export function CounterForm({ ruleId, onClose }: {
   const pts0: AvailPoints | null = avail && existing ? availPointsOf(existing) : null
   const [amberPt, setAmberPt] = useState(pts0?.amber === undefined ? '' : signed(pts0.amber))
   const [redPt, setRedPt] = useState(pts0 ? signed(pts0.red) : '+ 0')
+  /* (G1-1: the draft as it opened, kept for its count — see counterBoxes) */
+  const draft: CounterDraft = { label, mode, filter, slots, showPeople, amber, red, amberPt, redPt }
+  const [opened] = useState(() => draft)
   const ap = readPoint(amberPt), rp = readPoint(redPt)
   const points: AvailPoints | null = avail && typeof rp === 'number' && ap !== null ? { red: rp, ...(ap === undefined ? {} : { amber: ap }) } : null
 
@@ -320,11 +344,18 @@ export function CounterForm({ ruleId, onClose }: {
   }
 
   return (
-    <Sheet testid="counter-form" label={existing ? `Edit ${existing.label}` : 'New counter'} onClose={onClose}>
+    /* G1-1 (his D3349, D3364 Q-A, Q-B): its boxes changed since it opened (counterBoxes); an existing counter's record is
+       the one its Save writes in the change stream — every counter is held in the Leave War's one settings record,
+       `lw.config/all` (state/store.ts lwDecompose); a new counter has none */
+    <Sheet testid="counter-form" label={existing ? `Edit ${existing.label}` : 'New counter'} onClose={onClose}
+      count={{
+        boxes: changedBoxes(counterBoxes(draft, mode, slots), counterBoxes(opened, mode, slots)),
+        ...(existing ? { record: { coll: 'lw.config', id: 'all' } } : {}),
+      }}>
       <div className="bidsheet-hd">
         <span className="who">{existing ? existing.label : 'New counter'}</span>
         <span className="dt">{avail ? 'for the SANS calendar' : existing ? 'edit this counter' : 'build a counting rule'}</span>
-        <button className="x" data-testid="cform-close" onClick={onClose} aria-label="Close">✕</button>
+        <SheetX testid="cform-close" label="Close" />
       </div>
 
       <div className="bidsheet-row cf-row">

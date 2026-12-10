@@ -11,6 +11,7 @@
    and View of 150, is the one who opens the windows; Wed 15 Jul 26, 09:00. */
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, act, fireEvent, cleanup } from '@testing-library/react'
+import { discardStanding } from './discard'
 import { withThird, third, signInAs, PID, ACCT, moveMan, pastMidnight } from '../test-support/msq-world'
 import { App } from './App'
 import { INPUTS, inpId } from '../engine/inputs'
@@ -28,8 +29,8 @@ import { setStorageKept } from './savestatus-source'
 import { watchSaves } from '../storage/savewait'
 import { _resetFloatWins } from './winorder'
 import { UNIT } from '../engine/unitview'
-import { GUARD_ROWS, whatIsOpen, closeShown, guardAsk, guardCloseShown, rowRefuses, workOn, type GuardRow } from './guard'
-import { setGuardAsk, setGuardClose } from '../state/guard'
+import { GUARD_ROWS, whatIsOpen, closeShown, guardAsk, guardCloseShown, guardCloseOpen, rowRefuses, workOn, type GuardRow } from './guard'
+import { setGuardAsk, setGuardClose, setGuardCloseOpen } from '../state/guard'
 import { DAYSWIN, INPSET, SANSSET } from './pops'
 import { LGEDIT, setLgEdit } from '../state/auth'
 import { switchRoleViewRaw } from '../state/store'
@@ -404,6 +405,13 @@ describe('A6 (K2b) — "Add a person" (§18.3; D2598: counted once something is 
       expect(named(), 'the premise').toBe('addperson')
       if (how === 'Escape') ($('#accAddCs') as HTMLInputElement).focus()
       await out()
+      /* (re-pointed at G1-5 part (g) — his D3492, card 159 A: Escape over two or more boxes changed asks first; answered
+         Discard, it folds the form as before — Cancel never asks, his D3413 140 A) */
+      if (how === 'Escape') {
+        const asked = discardStanding()
+        expect(asked, 'Escape: the question stands').not.toBeNull()
+        await act(async () => { asked!.answer(true); await Promise.resolve(); await Promise.resolve() })
+      }
       expect(whatIsOpen()).toBeNull()
       expect($('#accAddBlock'), 'folded shut').toBeNull()
       await press($('#accAddOpen'), '+ Add a person')
@@ -474,11 +482,12 @@ describe('A7 (the Leave War\'s half) — a window on a page out of sight', () =>
        Pinned as today's behaviour; the difference is named in K1b's report) */
     expect({ unit: UNIT, open: whatIsOpen()?.row.id ?? null, sheet: !!tid('person-window') }).toEqual({ unit: 'u142', open: 'lwsheet', sheet: true })
   })
-  it('re-pointed at K4 (D2403) — a person\'s window on his own Leave War, then a squadron he only views picked by the bar: the pick is REFUSED first, the window still up on his own war', async () => {
+  it('re-pointed at KR-3 (D2825; refused from K4, D2403) — a person\'s window on his own Leave War, then a squadron he only views picked by the bar: through, the window closed, 150\'s View-only Sched, nothing open', async () => {
     /* (Hunter holds View of 150 in withThird(). Until step K4 no door asked the guard, so this pin held today's road: the
        pick went through with the window up, the page staying on the Leave War with the window drawn (the held-window road
-       of D2323). Since K4 the pick's door asks first and the window refuses it (D2403) — the expectation is the refusal.
-       The state "150 picked with that window up" is now reached only by a change he did not make) */
+       of D2323). From K4 the pick's door asked first and the window refused it (D2403). Since KR-3 (his D2825) the pick
+       closes the window and goes through: 150 in view, he lands on its View-only Sched, and no window is left up — the
+       state "150 picked with that window up" is still reached only by a change he did not make) */
     await app('hunter')
     await goLeaveWar()
     await press(document.querySelector(`[data-testid^="person-"]:not([data-testid="person-window"])`), 'a name on the grid')
@@ -486,7 +495,7 @@ describe('A7 (the Leave War\'s half) — a window on a page out of sight', () =>
     expect(named()).toBe('lwsheet')
     await topPick(third.u150)
     expect({ unit: UNIT, sheetOpen: row('lwsheet').open(), drawn: !!tid('person-window'), page: CURPAGE, open: whatIsOpen()?.row.id ?? null })
-      .toEqual({ unit: 'u142', sheetOpen: true, drawn: true, page: 'leavewar', open: 'lwsheet' })
+      .toEqual({ unit: third.u150, sheetOpen: false, drawn: false, page: 'viewsched', open: null })
   })
   it('pin — the day panel left open behind the Inputs tab: never counted (D2597)', async () => {
     await app('hunter')
@@ -777,6 +786,9 @@ describe('A15 (pin — nothing closes yet) — nothing closes at a change he did
   it('pin: ALL AVAIL, Insights, a SANS day and the Leave War\'s day panel open, then his move at midnight, then a right ended: closeShown never called; ALL AVAIL closes and Insights stays, as K0 pinned (P18)', async () => {
     const shut = vi.fn(guardCloseShown)
     setGuardClose(shut)
+    /* (and the closing step every door runs since step KR-4 — closeShown() above has no caller left; put back by guardTeardown) */
+    const shutAll = vi.fn(guardCloseOpen)
+    setGuardCloseOpen(shutAll)
     signInAs('saber'); expect(moveMan(PID.hunter, third.u150).ok).toBe(true)
     await app('hunter')
     await goLeaveWar(); await doing(() => openDayPanel('2026-07-15'))
@@ -789,6 +801,7 @@ describe('A15 (pin — nothing closes yet) — nothing closes at a change he did
     signInAs('saber'); expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } })).toBeNull(); signInAs('hunter')
     await doing(() => {})
     expect(shut).not.toHaveBeenCalled()
+    expect(shutAll, 'nor closeOpen (step KR-4)').not.toHaveBeenCalled()
   })
 })
 
@@ -957,6 +970,9 @@ describe('A14 and A15 (pins — no door asks or closes yet) — the Tracker\'s h
   it('pin: an event\'s details (the ⓘ bubble) up, then his own move at midnight, then a right ended: closeShown never called', async () => {
     const shut = vi.fn(guardCloseShown)
     setGuardClose(shut)
+    /* (and the closing step every door runs since step KR-4 — closeShown() above has no caller left; put back by guardTeardown) */
+    const shutAll = vi.fn(guardCloseOpen)
+    setGuardCloseOpen(shutAll)
     signInAs('saber'); expect(moveMan(PID.hunter, third.u150).ok).toBe(true)
     await app('hunter')
     await goTracker()
@@ -966,6 +982,7 @@ describe('A14 and A15 (pins — no door asks or closes yet) — the Tracker\'s h
     signInAs('saber'); expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } })).toBeNull(); signInAs('hunter')
     await doing(() => {})
     expect(shut).not.toHaveBeenCalled()
+    expect(shutAll, 'nor closeOpen (step KR-4)').not.toHaveBeenCalled()
   })
 })
 

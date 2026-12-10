@@ -47,7 +47,22 @@
    `mark` (owner D849, 14 Oct 26 — "2 yes"; D771: "beside the window's title"): something the window SAYS about what it
    holds — a cancelled input's red CX tag and its reason — drawn straight after the title. Not a tool: it does nothing,
    so the bar is dragged by it as by the title. The title then takes only the room its words need and the mark what is
-   left, so a long reason is cut short before the title is (22-float-windows.css `.has-mark`). */
+   left, so a long reason is cut short before the title is (22-float-windows.css `.has-mark`).
+
+   `asks` — "DISCARD WHAT YOU TYPED?" AT ITS ✕ AND ESCAPE (his D3413 140 A, 7 Dec 26: "✕ and Escape ask on every window as
+   a tap outside does … Cancel never"; G1-6b — the G1-6 brief's Revision 3 and its two Fable checks). A window holding a
+   counted form names the guard's rows its ✕ loses (ui/guard.ts — the holiday form its own; the Calendar the three forms
+   drawn with it, which its ✕ closes too). With two or more boxes changed in one of them (his D3349, D3364), its ✕ and
+   Escape ask first, through the one helper (ui/discard.ts): the card hangs from the ✕ pressed (his D1626, D3364: the card
+   at the control pressed), and at Escape from the window's own ✕ — as the Input window's own question does at its ✕ and
+   Escape; that Escape, a key that presses no control, hangs its card from the ✕ on a window that has one is not in his
+   words (READING D1628; a window with no ✕ he ruled, D3436) — drawn inside
+   the window (ui/AskCard.tsx). Discard closes it as its ✕ does (`onClose`); Keep editing
+   leaves it open as it stood (143 A). Fewer boxes: it closes at once, as before. The question is asked here, at the way
+   out, never inside the form's own close, which is also its Cancel's, its Save's and the doors' closer (the first Fable
+   check's F3). The card's own Escape is the newest of the app's Escape list, which marks the key used, so the Escape
+   below stands aside while it stands (`defaultPrevented`). A window with no `asks` — the Input window, which keeps its own
+   question (his D1622, D3413 141 A), and the windows that only show things — closes as before. */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { frontWin, holdPageScroll, phoneLayout, useFloatWin } from './floatwin'
 import { forward, gone, winBox, setWinBox, takeBeside } from './winorder'
@@ -55,11 +70,13 @@ import { putBack, refit } from './kbscroll'
 import { useVersion } from './useStore'
 import { notify } from '../state/store'
 import { placeToast } from './toast'
+import { formsAtRisk, discardName, type GuardRowId } from './guard'
+import { askDiscard } from './discard'
 
 /* how far the bar must be dragged for the panel to go to its other height — less is a wobble, and it stays put */
 const PULL = 40
 
-export function FloatWin({ id, title, sub, onClose, testid, className, rests, tallFirst, tools, mark, foot, children }: {
+export function FloatWin({ id, title, sub, onClose, testid, className, rests, tallFirst, tools, mark, foot, asks, children }: {
   /** which window this is — its remembered place and its turn in front are kept by it; one window per id at a time */
   id: string
   title: string
@@ -81,6 +98,8 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
   /** drawn under the window's scrolling body, outside it, so it never covers a line of it nor scrolls away — the Leave
       War day window's "↓ N more" (D1788) */
   foot?: ReactNode
+  /** the guard's rows of the counted forms its ✕ and Escape lose: they ask "Discard what you typed?" first (see the head) */
+  asks?: readonly GuardRowId[]
   children: ReactNode
 }) {
   useVersion()                                         // which window is in front is said through the app's own signal
@@ -189,6 +208,20 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
      away (its one reader is that listener, run on a key press) */
   const closeRef = useRef(onClose)
   useLayoutEffect(() => { closeRef.current = onClose })
+  /* THE ✕ AND ESCAPE OF A WINDOW WITH `asks` (the head): the forms at risk among its rows, read at the press; none → closed
+     at once, in the same press; else the card, from `at` — and only Discard closes, by the window's own close of that moment.
+     Each form handed as the helper's shape: its name (ui/guard.ts discardName), whether it is still open — its row's own
+     predicate, so the card is dropped when the form goes by another road — and its box, for Keep editing's caret */
+  const asksRef = useRef(asks)
+  useLayoutEffect(() => { asksRef.current = asks })
+  const xBtn = useRef<HTMLButtonElement>(null)
+  const leave = (at: HTMLElement | null) => {
+    const ids = asksRef.current
+    const risk = ids ? formsAtRisk([], row => ids.includes(row.id)) : []
+    if (!risk.length) { closeRef.current(); return }
+    const forms = risk.map(f => ({ name: discardName(f), open: () => f.row.open(), el: () => (f.row.sel ? document.querySelector<HTMLElement>(f.row.sel) : null) }))
+    void askDiscard({ forms, at }).then(go => { if (go) closeRef.current() })
+  }
   useLayoutEffect(() => {
     const opener = document.activeElement as HTMLElement | null
     const n = el.current
@@ -238,7 +271,10 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
          was typed in it. Every window here asks `defaultPrevented` first. */
       e.preventDefault()
       e.stopPropagation()
-      closeRef.current()
+      /* (a window with `asks`: asked first, the card hanging from its own ✕ — at the ✕ pressed his D1626; at Escape, a
+         key that presses no control, the ✕ is not in his words: READING D1628) */
+      if (asksRef.current) leave(xBtn.current)
+      else closeRef.current()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -266,7 +302,7 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
         <span className="win-ttl">{title}{sub ? <small>{sub}</small> : null}</span>
         {mark ? <span className="win-mark">{mark}</span> : null}
         {tools ? <span className="win-tools">{tools}</span> : null}
-        <button type="button" className="win-x" data-testid={testid ? `${testid}-x` : undefined} onClick={onClose} title="Close" aria-label={`Close ${title}`}>&#10005;</button>
+        <button type="button" className="win-x" ref={xBtn} data-testid={testid ? `${testid}-x` : undefined} onClick={asks ? e => leave(e.currentTarget) : onClose} title="Close" aria-label={`Close ${title}`}>&#10005;</button>
       </div>
       <div className="win-body">{children}</div>
       {foot}

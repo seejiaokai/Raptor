@@ -97,7 +97,13 @@ export const SETTINGS_KEYS = [
 /* the sign-ins' three, by themselves: the settings write hook below refuses a bare write of any of them (U2 fix round
    10, R9-1); msq-s2-u2fix10-gate.test.ts holds them equal to state/accounts.ts ACCOUNT_PFX, REQ_PFX, REQSEEN_PFX */
 export const SIGNIN_ROW_PREFIXES = ['account:', 'accessreq:', 'reqseen:'] as const
-export const SETTINGS_ROW_PREFIXES = ['account:', 'accessreq:', 'reqseen:', 'seen:', 'noticeseen:', 'apprseen:', 'lwseen:', 'bellsqn:', ...FLY_ROW_PREFIXES,
+/* (…'bugreport:', 'bugseen:' — Help's bug reports and each master admin's own "seen", one row each: state/reports.ts,
+   the bell section's step BL4; spelled here as the sign-ins' are, this file importing none of the files that save
+   through it — state/reports-model.ts BUGREPORT_PFX, BUGSEEN_PFX, held equal by ui/msq-s3-reports.test.tsx) */
+/* (…'sqncol:' — each person's own squadron colours from Admin → Display, one row each: state/displaycolours.ts, the bell
+   section's step BL2; spelled here as the others are — state/sqncolour.ts SQNCOL_PFX, held equal by
+   ui/msq-s3-display.test.tsx) */
+export const SETTINGS_ROW_PREFIXES = ['account:', 'accessreq:', 'reqseen:', 'seen:', 'noticeseen:', 'apprseen:', 'lwseen:', 'bellsqn:', 'bugreport:', 'bugseen:', 'sqncol:', ...FLY_ROW_PREFIXES,
   /* the units, places, homes and rights (state/units.ts — multi-squadron batch 1, step 1), one row each */
   ...UNIT_ROW_PREFIXES] as const
 /* EVERY UNIT'S SETTINGS, NAMED WITH ITS UNIT (multi-squadron batch 1, step 2 — engine/hooks.ts storedKey): a unit's own

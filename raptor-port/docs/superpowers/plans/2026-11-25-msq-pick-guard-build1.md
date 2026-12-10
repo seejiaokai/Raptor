@@ -70,6 +70,9 @@ second Plan holder of 149 gives it to him, as the page's E6 does; the earlier re
 
 ## 1. The promise
 
+**Since his D2825 (27 Nov 26) nothing is refused for open work — what is open closes; only "Not saved" refuses. Where
+this section promises a refusal, §21.1's block "KR (D2825)" wins (D201).**
+
 **What a person sees after Build 1** (parts A, B, F and G; part V is a build of its own — §10, §19).
 - With a window open that holds something to edit — an Input, Leave War or other window, the OIL list among them
   (D2403) — a pick of another squadron, the switch to or from the member view, and a bell line or a tap on a lit bell
@@ -181,6 +184,9 @@ file that proves them by a pick is re-pointed, not deleted (§10). It must **not
 ## 3. Part A — one answer to "what is open"
 
 ### 3.1 The design chosen: one function over one table, each row reading the very predicate its window is drawn from
+
+**Since his D2825 the table says what is open and the doors close it; only `unsaved` refuses — §21.1's block "KR
+(D2825)" wins over this section's "it refuses" (D201).**
 
 **Not a registry that each window joins and leaves.** A registry is a second copy of "is it open" beside what the
 window is drawn from, kept true only by a call at every way out. Four of this app's frames do not unmount when they
@@ -298,6 +304,9 @@ So:
   `TRK_WINDOWS` itself stays read-only.
 
 ### 3.2 The windows, found in the code
+
+**Since his D2825 a `window` or `row` count no longer refuses — the door closes it; only `unsaved` refuses. §21.1's
+block "KR (D2825)" wins over this section's counts (D201).**
 
 **The `counts` column is what is built.** A cell reads `window`, `row` or `unsaved` (it refuses), **`closes`** (it only
 shows things: it closes by itself at the press and the press goes through — D2596, D2597), or `no` (a list, a menu, a
@@ -576,6 +585,9 @@ no table), except where marked.
 
 ### 4.1 Every way the squadron in view or the view changes by his own press
 
+**Since his D2825 every door below refuses only for a change "Not saved"; the "Refused?" column's other refusals are
+history — §21.1's block "KR (D2825)" wins (D201).**
+
 "The door" is the function the check is written in — never the control. No blank cells. **Four functions hold a check:
 `pickSquadron`, `switchRoleView`, `enterForLine`, and the page door `store.ts setPage` (new — §4.5; with it
 `ownSquadronFirst`, the same door for a press that opens a window and no page, and the landing's second ask after the
@@ -610,6 +622,9 @@ Row 21, Undo's own, is E7's: built as step 6b on its default, left as today on i
 | 23 | The developer's switch (`probe-bridge.ts` `w.setPage`, `setEffectiveRole`) | — | **Must not be** — not a control of the app; through the page door all the same |
 
 ### 4.2 The order of the checks at every door
+
+**Since his D2825 the order is the KR plan's §5 (a refusal only for "Not saved", then everything open closed) — §21.1's
+block "KR (D2825)" wins over this section (D201).**
 
 **Step 0 (D2729 Q9 — §21.1's block): N14 is answered. The saver gives up on a send that has had no answer for a set time and shows "Not saved" with Retry (the new step K4a); the waiting door of step 3 is built at every door; the other answer is not built.**
 
@@ -839,6 +854,9 @@ stopped by** R5 (c), by the checker's second check under every test (§3.4), and
 'bell', o)`, then `openInputOnPage(iid, first, still, { door: 'bell' })` (§5.3).
 
 ### 4.6 The note, and how `ui/toast.ts placeToast` learns the control
+
+**Since KR-5 (his D2825) the note says only the Retry words; its place is as below. Every other lead in this section is
+history — §21.1's block "KR (D2825)" wins (D201).**
 
 **The note never covers a control it names (chat 191's call, 26 Nov 26; found drawing the phone Calendar notes).** On a
 phone the note stands at the foot (D2996). Where that place would cover a control its words name — a button they point
@@ -3122,6 +3140,9 @@ the moving itself is the Transfer step's (§19.9).
   its own, a draft: "Blocked: save or reset your squadron colours, then pick 149." — words owed a fresh Fable review
   (D2441); the other answer: it counts for nothing, the page being his own and not the squadron's, and what he had
   slid is dropped where the page leaves.**
+  **Since 5 Dec 26 his answers settle two of these: Reset acts at the press, kept at once (D3359); a colour slid and
+  not saved never refuses a pick — the pick goes through, the slide dropped, no note and no question (D3360, over the
+  draft "Blocked:" lead above, which is not built).**
 - **How it is kept (the builder's, said so the readers can check it).** Through the command layer; **a gate rule
   that a person writes his own colours and nobody else's**; one collection for the whole app, never a store bound to
   the squadron in view; one more table on the database step's list (D473). The security reader reads the rule
@@ -3324,6 +3345,38 @@ order follows from the work itself, it is written as a **finding** at the end, n
 | **K11** | 8b | The squadron number's two fades — on a phone after the ☰ menu has closed, **and after the Input window a bell line opened has closed: it is that window's title strip that covers the number, never the bell's list, which opens below the top bar (D2729 Q5; D2642, N8)** | ~~the bell-list case filmed and seen~~ **the film seen (D2729 Q5)** |
 | **K12** | 9 | The browser tests and the records | the checks lock |
 | **the closing step** | — | The report that reminds him of group B — **put to him when the core's last step (K12) has landed: "after the first build", his words (D2636) — never held for the other sections; the core's orchestrator tells the coordinator, who puts the twelve to him and builds none** (~~when the batch is built~~ — the red team's Opus 10) | — |
+
+**KR (D2825) — the refusals taken out (27 Nov – 7 Dec 26; the plan `2026-11-27-msq-s1-kr-no-blocks-plan.md`; the records
+by KR-8, chat 302). This block wins over §1, §3.1–§3.2's counts, §4.1's "Refused?" column, §4.2 and §4.6 wherever they
+say a door refuses for open work, and over the table above (D201); each of those sections carries a pointer here.**
+- **His D2825 (27 Nov 26):** a pick of another squadron, the switch to or from the member view, a bell line or a button
+  bringing another squadron and an Undo or Redo that changes the squadron go through whatever is open — what is open
+  closes, half-typed work is dropped, with no note. Still standing: "Not saved" stops them until Retry (D2594); the
+  Tracker still asks about unsaved chart edits; show-only windows close as before (D2596, D2597); Logic's and Quals'
+  edit modes end. **Narrowed by D3349 (5 Dec 26):** a form with two or more boxes filled or changed asks "Discard what
+  you typed?" first — G1, the KR plan §16, not built yet. Rulings it set aside: D2741, D2813, D2814 replaced (archived);
+  D2740, D2654, D2627, D2729 narrowed, each full row saying what stands.
+- **§3.1–§3.2:** the `counts` column still says what counts as open (`window`, `row`, `unsaved`, `closes`), but only
+  `unsaved` refuses; every other open row is closed at a door by its own close (`ui/guard.ts closeOpen`), a component
+  handing its close over while its work is open (`useGuardOpen`).
+- **§4.1's "Refused?" column and §4.2's order:** every door refuses only for a change not saved; at a door the Retry
+  refusal comes first, a save still going waited for, then the Tracker's question, then everything open closed (a save
+  the closing started waited for too), then the change — the KR plan §5, whole.
+- **§4.6:** the note's one lead is the Retry note's — "Blocked: press Retry to save your changes, then <ending>"; every
+  other lead, and the words naming a page or a section out of sight, went in KR-5. Its place is as §4.6 draws it.
+- **The table above:** K3–K8's refusals for open work came out by KR — K3's note keeps its place for the Retry note,
+  K7's checker now asserts the old work closed at an entry (KR-2); K8b stays dropped (D2821); K5b, D2827 B, was built
+  as KR-6 (D3379: both ways, a held press let go first).
+- **The steps:** KR-1 (every closer) and KR-2 (the closing step, the checker re-pointed); KR-3 (the pick and the view
+  switch) and KR-4 (the bell, the page door, the card, Undo and Redo) — chat A300, 6 Dec 26, one FULL check, four faults
+  fixed (`docs/handpass/2026-12-06-msq-s1-kr/README.md`); KR-5 Part A and KR-6 — chat 301; KR-8 — chat 302. Waiting:
+  KR-5 Part B (helpers kept for G1-1), KR-7 (Q1), G1 (his round-two answers), the join into the batch.
+- **K12's browser list (the KR plan §8.3):** out — every lead's place at the eight sizes, the Calendar notes rising,
+  the Tracker-tab note; in — the Retry note's place (under the picker, the badge, the line, the bell, Undo; at the foot
+  on a phone and from ☰; under the band, never over Retry), a pick on a phone with the Input window open (closed, the
+  fades after the ☰ menu closes), a template time box focused in a WebKit browser (saved on 142), the focus order of
+  the plan-name box, a Leave War sheet closing with no held band drawn. G1's lines join it when G1 is built (the KR plan
+  §16.3).
 
 **Step 0 — this part read against his answers, and D2729 folded (chat 194, the Fable orchestrator, 26 Nov 26; his D2728).**
 Read: §21's head and rules, this section, §21.5, §21.6, §10, §17's readings, §18, §20, §4.2, §5.5, §8.4 and §8.5; the
@@ -3639,6 +3692,21 @@ rule; a later step that adds a field to either editor adds it to the copy (the t
 `src/ui/msq-s2-rejudge4.test.tsx` §20 fails otherwise).
 
 ### 21.3 The bell, its colours and the Display page (§19.5–§19.8, §19.13)
+
+**Step 0 done (D2728), 5 Dec 26 — a fresh Fable's read, taken whole by chat A282:**
+`raptor-port/docs/superpowers/briefs/2026-12-05-msq-s3-step0-fable-read.md`, findings F1–F12, each with its
+replacement text. **Where this section's or §19.5–§19.8, §19.13's text differs from that report, the report wins.**
+In short:
+- **F1** — the Show row's order is answered (D2730 Q1): home squadron first, then by number, from the one order
+  function; BL1 builds it.
+- **F2** — BL1 builds the one colour reader and the starting colours (the starts' half of V41); BL2 adds a person's
+  saved colours to the same reader.
+- **F3** — a starting colour is not worked out from the squadron's number: each squadron keeps a starting slot,
+  written when it is made, so no two are alike and none shifts when a squadron is made later.
+- **F6** — nothing in this section refuses a pick (D2825): a slid colour not saved is dropped, no note, no lead;
+  no test asserts a refusal or a "Blocked:" note.
+- **F9** — §19.8 is behind his Q7: the published day's signed line reads "Hunter · 142", drawn for him before it is
+  built; the VoiceOver check is struck (D3071, D3162).
 
 **Who:** Opus, high. **When:** **once the core's K6 (old 5 — the bell and the page door) has landed** — it edits the
 file the bell's door lives in and the ☰ menu's and the top bar's files the core's K4 and K5 change. **So it

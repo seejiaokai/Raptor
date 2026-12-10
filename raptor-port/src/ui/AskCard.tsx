@@ -140,6 +140,88 @@ if (typeof window !== 'undefined') {
   window.addEventListener('keydown', () => hear(null), true)
 }
 
+/* THE SECOND TAP OF A DOUBLE TAP ON AN ANSWER PRESSES NOTHING (G1-fix2 item 13 — the full check's C-G08, reproduced by the
+   host 2 of 2 on his iPhone; his design lesson 51: the second tap of a double tap presses nothing on what arrives). An
+   answer takes the card away, and what arrives under the finger — after Discard the squadron picked, the ☰ menu still open
+   with its "Quals" link where Discard stood — took the second tap of the same double tap. So once an answer is pressed by
+   a pointer, the next press is eaten whole (`swallowRest`) when it comes within ANSWER_TWIN_MS of that press's let-go,
+   within DOUBLE_PX of where it went down, by the same kind of pointer and button — the twin rule above, for the card's
+   answers. Any other press ends it and goes through; so does the time running out. A key's answer has no twin. */
+const ANSWER_TWIN_MS = 500
+let answerOff: (() => void) | null = null
+// eslint-disable-next-line react-doctor/only-export-components -- it reads the press this file's own twin rule keeps (lastPress, live); moved out, that press record would have to leave its one home and be shared by two files
+export function eatAnswerTwin(): void {
+  answerOff?.()
+  const p = lastPress
+  if (!p || p.end === null || live !== p) return
+  const until = p.end + ANSWER_TWIN_MS
+  const down = (e: PointerEvent) => {
+    off()
+    if (e.isPrimary === false || e.pointerType !== p.kind || e.button !== p.button) return
+    if (performance.now() > until || Math.hypot(e.clientX - p.x, e.clientY - p.y) >= DOUBLE_PX) return
+    /* (immediate: a card the answer brought up — the Tracker's question after Discard — never takes it as a press off it) */
+    e.stopImmediatePropagation()
+    if (e.cancelable) e.preventDefault()
+    swallowRest(e.pointerId)
+  }
+  const timer = window.setTimeout(() => off(), Math.max(0, until - performance.now()))
+  /* (a key pressed meanwhile is something else he did — Escape raising a card again at the same place — so the next press
+     is an ordinary one: a key ends it, as a key ends the raising press's twin above) */
+  const key = () => off()
+  const off = () => {
+    if (answerOff !== off) return
+    answerOff = null
+    window.clearTimeout(timer)
+    window.removeEventListener('pointerdown', down, true)
+    window.removeEventListener('keydown', key, true)
+  }
+  answerOff = off
+  window.addEventListener('pointerdown', down, true)
+  window.addEventListener('keydown', key, true)
+}
+/** the eater above ended now, whatever is left of its half second — module state that outlives a page, so the test
+ *  set-ups end it between tests (test-support/msq-guard-testkit.ts guardTeardown; the OIL test file's afterEach): a test
+ *  ending on an answer must never eat the next test's first press (G1-fix3 item 5 — the third reads' Opus F3) */
+// eslint-disable-next-line react-doctor/only-export-components -- the eater's own off switch, beside the eater whose state it ends (answerOff lives only here)
+export function resetAnswerTwin(): void {
+  answerOff?.()
+}
+
+/* NOTHING MOVES BEHIND A QUESTION BEFORE HIS ANSWER (G1-fix2 item 14 — the full check's C-G07(i) on a desktop and a phone,
+   and W-E on the Tracker's Crew box; his D3349: Keep editing leaves him where he was, the form as it stood). The browser
+   keeps its own text undo for the page: with "Discard what you typed?" standing, Ctrl+Z emptied the boxes behind it, the
+   card still up, and Ctrl+Y or Ctrl+Shift+Z put back what had been undone. While a question card stands those keys do
+   nothing — Ctrl or Cmd with Z, Y, or Shift and Z — heard on the window first, so neither the browser nor any of the app's
+   own key handlers acts on them; and an undo or redo the browser starts another way (its Edit menu, an iPhone's shake) is
+   meant to be refused as it begins, through its `beforeinput` — UNSEEN ON HIS iPHONE: whether Safari lets a shake's undo be
+   refused so has not been seen (the third reads' Fable note, item 14); a walk settles it — shake his iPhone with a card
+   standing over typed boxes. Every other key, the card's own buttons and Escape, Enter and Tab among them, is as before. (Armed as the
+   card is drawn, before any key can land.)
+   EVERY QUESTION CARD, NOT ONE (G1-fix3 item 6 — the third reads' Opus L1, reproduced with real keys: behind the Input
+   window's own "Close it and lose them?" Ctrl+Z put the Remarks back to what they were, the question still up). So the
+   block lives here: every AskCard holds it while it is drawn ("Discard what you typed?" among them), and a question drawn
+   without AskCard — the Input window's own (InputWindow.tsx) — calls it while its card stands. `on` — the card stands */
+// eslint-disable-next-line react-doctor/only-export-components -- the question cards' one key rule, beside the card that holds it; the Input window's own card, drawn without AskCard, calls it too
+export function useNoTextUndoBehind(on: boolean): void {
+  useLayoutEffect(() => {
+    if (!on) return
+    const keys = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return
+      const k = e.key.toLowerCase()
+      if (k !== 'z' && k !== 'y') return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+    }
+    const edits = (e: InputEvent) => { if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') e.preventDefault() }
+    window.addEventListener('keydown', keys, true)
+    window.addEventListener('beforeinput', edits, true)
+    return () => {
+      window.removeEventListener('keydown', keys, true)
+      window.removeEventListener('beforeinput', edits, true)
+    }
+  }, [on])
+}
+
 /** a press anywhere off `card` answers the card so (its Cancel), and presses nothing else — while `cancel` is given */
 export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: (() => void) | null | undefined): void {
   const cancelRef = useRef(cancel)
@@ -204,9 +286,12 @@ export interface AskCardProps {
   /** Escape anywhere on the page answers the card so (its safe answer), wherever the keyboard is — for a card in a sheet
    *  that leaves Escape to it (the Leave War's Sheet does while a card stands in it) */
   onEscape?: () => void
+  /** look A, "Panel" (his D3365): the menus' surface and edge — for "Discard what you typed?" alone until [QCARD-REDESIGN]
+   *  makes it every card's look (the G1-2 brief's Fable check F7) */
+  look?: 'panel'
 }
 
-export function AskCard({ at, onCancel, portal, testid, label, question, sub, children, onKeyDown, onEscape }: AskCardProps) {
+export function AskCard({ at, onCancel, portal, testid, label, question, sub, children, onKeyDown, onEscape, look }: AskCardProps) {
   const escRef = useRef(onEscape)
   useLayoutEffect(() => { escRef.current = onEscape })
   useEffect(() => {
@@ -217,6 +302,8 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
   }, [!onEscape])  // eslint-disable-line react-hooks/exhaustive-deps -- armed once while a handler is given; the latest is read through escRef
   const card = useRef<HTMLDivElement>(null)
   useOffCard(card, onCancel)
+  /* (the text-undo keys held while it stands — every question card, G1-fix3 item 6) */
+  useNoTextUndoBehind(true)
   const [pos, setPos] = useState<{ left: number; top: number; px: number; side: 'below' | 'above' } | null>(null)
   /* THE CARD ANSWERS A TAP ITSELF (the walk's P-F2, chat 246 — WebKit, his iPhone's engine): a finger on the card's words
      lands on something that answers no tap, and WebKit then moves the tap to the nearest thing near the finger that does
@@ -245,7 +332,10 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
       const fr = fw ? fw.getBoundingClientRect() : null
       const lo = fr && fr.width >= 316 ? Math.max(EDGE, fr.left + 4) : EDGE
       const hi = fr && fr.width >= 316 ? Math.min(vw - EDGE, fr.right - 4) : vw - EDGE
-      const W = c.offsetWidth, H = c.offsetHeight
+      /* the card's size as drawn, parts of a pixel kept (chat 344): offsetWidth and offsetHeight are whole pixels, so a card
+         112.3 tall hung above its control stood 9.3 from it, and one at the control's right edge a part of a pixel off it */
+      const o = c.getBoundingClientRect()
+      const W = o.width, H = o.height
       let left: number, top: number, side: 'below' | 'above' = 'below'
       if (r) {
         const mid = (r.left + r.right) / 2
@@ -262,10 +352,15 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
       const px = r ? Math.min(Math.max((r.left + r.right) / 2 - left, 14), W - 14) : W - 22
       /* a sheet moved by a transform is the fixed card's frame of reference: where the card stands now, less the left and
          top it was given, is where (0, 0) lands — subtracted */
-      const o = c.getBoundingClientRect()
       const ox = o.left - (parseFloat(c.style.left) || 0), oy = o.top - (parseFloat(c.style.top) || 0)
-      const next = { left: Math.round(left - ox), top: Math.round(top - oy), px: Math.round(px), side }
-      setPos(p => p && p.left === next.left && p.top === next.top && p.px === next.px && p.side === next.side ? p : next)
+      /* NOT ROUNDED to whole pixels (chat 344): a control whose edge sits on a part of a pixel — a top-bar tab under
+         Linux's fonts, its lower edge at 47.5 — put a rounded card 9.5 from it, and on his iPhone, three screen dots to a
+         pixel, a rounded half pixel is a dot or two out. Placed exactly, the gap is GAP on any font, and the browser lines
+         both edges up with the screen's dots alike. The layout keeps a place to 1/64 of a pixel, so one read back can
+         differ from the one given by under that: not a move, and no new place is set for it. */
+      const next = { left: left - ox, top: top - oy, px: Math.round(px), side }
+      const same = (a: number, b: number) => Math.abs(a - b) < 0.05
+      setPos(p => p && same(p.left, next.left) && same(p.top, next.top) && p.px === next.px && p.side === next.side ? p : next)
     }
     place()
     window.addEventListener('resize', place)
@@ -291,7 +386,7 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
 
   const node = (
     /* eslint-disable-next-line react-doctor/prefer-html-dialog -- a question hanging from a control inside a window or sheet: it leaves the page behind working (D641) and moves with its control; a <dialog> would open in the top layer, cut from the control it points at */
-    <div ref={card} role="alertdialog" aria-label={label} className={`askcard ${pos ? 'ac-' + pos.side : 'ac-measure'}${portal ? ' ac-over' : ''}`} data-testid={testid}
+    <div ref={card} role="alertdialog" aria-label={label} className={`askcard ${pos ? 'ac-' + pos.side : 'ac-measure'}${portal ? ' ac-over' : ''}${look === 'panel' ? ' ac-panel' : ''}`} data-testid={testid}
       onKeyDown={onKeyDown} onFocus={() => { hadFocus.current = true }}
       style={pos ? { left: pos.left, top: pos.top, ['--ac-px' as any]: pos.px + 'px' } : undefined}>
       <span className="askcard-q">{question}</span>

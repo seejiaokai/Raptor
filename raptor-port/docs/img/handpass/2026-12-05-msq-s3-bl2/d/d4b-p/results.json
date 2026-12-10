@@ -1,0 +1,43 @@
+{
+ "lot": "d4b-p",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:29:02.555Z",
+ "results": [
+  {
+   "id": "C39.9b Hunter: a bell line tapped with the band up, no other note showing",
+   "verdict": "RECORD",
+   "saw": {
+    "bandBefore": "Not saved — keep this page openRetry",
+    "noteBeforeTap": null,
+    "tapped": {
+     "x": 201,
+     "y": 555
+    },
+    "notes": [],
+    "where": {
+     "page": "admin",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "DisplaySquadron colours›"
+    },
+    "band": "Not saved — keep this page openRetry"
+   },
+   "pics": [
+    "c39b-03-line-tapped-0.png",
+    "c39b-03-line-tapped.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

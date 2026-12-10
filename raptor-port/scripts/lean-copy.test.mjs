@@ -1,7 +1,8 @@
 /* LEAN WORKING COPIES' TESTS — his D2290 and D2292, [HELPER-COPIES-NO-PICTURES] (22 Nov 26). Each test builds a
  * throwaway repo with a small "pictures" folder standing in for raptor-port/docs/img/handpass/, makes real linked
  * copies with git, and checks what lean-copy.mjs does to them: the main folder is never touched; a new copy leaves the
- * old pictures out and keeps every other file; a new walk's pictures still commit; a picture written into an old walk's
+ * old pictures out and keeps every other file; a new walk folder sits inside the copy (the sparse rule only — since his
+ * D3374, 7 Dec 26, the project's .gitignore leaves walk pictures out, which these throwaway repos do not carry); a picture written into an old walk's
  * folder never goes missing from a commit unseen; only a NEW copy is slimmed by the hooks, never one set whole; git's
  * hooks, once installed, slim a typed copy and guard its commits. The three reads' findings each have a test here.
  *
@@ -99,7 +100,7 @@ test('a new copy leaves out the old pictures only — results, notes and drawing
   assert.equal(on(root, `${PICS}/2026-10-01-walk-a/s01.png`), true, 'the main folder keeps them')
 })
 
-test("a new walk's pictures save and commit in a lean copy with no extra step", async () => {
+test("a new walk folder sits inside a lean copy and commits with no extra step (the sparse rule only — .gitignore leaves walk pictures out since D3374)", async () => {
   const root = repo(); const dir = copy(root)
   await L.slim(dir)
   put(dir, `${PICS}/2026-11-22-new-walk/s01.png`)

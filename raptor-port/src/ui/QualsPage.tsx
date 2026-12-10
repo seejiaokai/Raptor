@@ -24,7 +24,7 @@ import { notify } from '../state/store'
 import { persistPeople } from '../state/people-settings-commit'
 import { DEFAULT_QUAL_COLS, MGMT_KEY, SCHED_KEY, qualColsOf, setQualColsOf } from '../engine/qualcols'
 import { useVersion } from './useStore'
-import { useGuardCloses, useGuardWork } from './guard'
+import { useGuardCloses, useGuardOpen } from './guard'
 /* ONE LIFT, EVERY DRAG (owner, 6 Sep 26) — the shared drag decoration every
    surface in the app wears. A column is a COMPOSITE thing (a heading and a
    cell per person), so it takes the overlay frame rather than a class. */
@@ -512,7 +512,9 @@ export function QualsPage() {
      holds words they count, as a row being edited (D2729 Q2 — §3.2 (i)). The edit mode itself is handed over while it is on,
      for a door to end at its last step (D2627 A4 — §18.1): editing off, "Edit quals" off, an armed ✕ disarmed — never the
      words in the box, and never Done's own "Quals saved". */
-  useGuardWork('qualsnew', canEditQuals() && newQual.trim() !== '')
+  /* (a door closes it by the box's only discard, its words emptied — nothing stored: step KR, D2825) */
+  /* (G1-1: its one box — the words; one box never asks alone, his D3413 144 A) */
+  useGuardOpen('qualsnew', canEditQuals() && newQual.trim() !== '', () => setNewQual(''), undefined, { boxes: 1 })
   useGuardCloses('qedit', qEditing, () => { setEditing(false); setQualsEdit(false); setArmDel('') })
   /* WORDS LEFT HIDDEN IN THE BOX ARE DROPPED WHEN THE SQUADRON IN VIEW CHANGES (the orchestrator's call at K0 — §21.1, "K0 —
      done"; nothing new is drawn): Done, or "✕ Edit quals", hides the box and keeps what was typed in it, and on the same
@@ -1244,6 +1246,8 @@ export function QualsPage() {
           <button id="qViewA" className={qSeatView === 'ALL' ? 'on' : ''} aria-pressed={qSeatView === 'ALL'} onClick={() => setSeat('ALL')}>All</button>
         </div>
         <div className="grow"></div>
+        {/* (no mark: the page door asks by itself, as at every page change — but nothing of two boxes can be open on Quals, so in
+            practice it never asks; his D3446, card 156 part 3: "It never asks" — named for his look in the G1-5 report: R9) */}
         {admin && <button className="abtn" id="qAddToggle" title="Add a new person on Admin → Users"
           onClick={() => openAdminUsers({ newPerson: true })}>+ Add person</button>}
       </div>
