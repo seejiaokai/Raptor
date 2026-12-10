@@ -3998,3 +3998,30 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** Fix rounds 6-9 each wrote re-walk steps that need a second admin's (or a second device's) change to land while a question card stands. In this build two tabs or devices never see each other's change (no live sync until the database), so two chats in a row (325, 332) had to discover and write "NOT WALKED" for most of them. One step also needed a control that does not exist yet (moving a man to another squadron waits for Transfer). The walk owed shrank to the controls, and the "meanwhile" halves stood only on unit tests that write the other admin's change into the store.
 **Suggested improvement:** In the fix builder's brief and the walk brief, state up front which kinds of "meanwhile" change the running build can deliver to an open tab (the clock, the same tab's own actions) and which it cannot (another person, another device). The builder marks each re-walk step walkable or not on that basis, and names the unit test that carries each unwalkable one. Before a step that needs a set-up control, the walk brief checks that the control exists in the build.
 **Principle:** A re-walk plan is only as good as the build's ability to reproduce the set-up; name what the running system cannot deliver before writing steps that depend on it, and point each unwalkable step at the test that stands in for it.
+
+
+### Observation 1289: A size limit cannot be raised inside a join that brings code, nor left low — raise it first, alone
+
+**Status:** OPEN
+**Date:** 10 Dec 26
+**Session context:** chat 340, joining the guard rail branch with the multi-squadron batch
+**Skill:** New skill candidate: joining a section branch into its batch (today only `raptor-port/docs/shipping-steps.md` §"Push" and "merge live" step 2 and the settle step)
+**Type:** open-source
+**Phase/Area:** settling a merge whose two sides each grew one size-capped page
+
+**Issue:** Both sides had added lines to a page with a hard size limit, so the joined page was 865 bytes over either side's limit. The size check refuses a limit that a merge sets itself when the merge brings code, and refuses the page over its limit; the merge had to be abandoned (its settled result snapshotted with `git write-tree`), the limit raised in its own docs-only commit on the branch, and the merge redone so it could take that side's value. A half-done `git merge --abort` on the first try (a step had changed files after staging) cost a hard reset.
+**Suggested improvement:** In the merge steps: before merging, dry-run it (`git merge-tree --write-tree`) and measure every size-capped page as it would be joined; any page over its limit gets its raise in a docs-only commit BEFORE the merge. And: snapshot a settled merge with `git write-tree` before anything that could abort it.
+**Principle:** When a check judges a merge only by whether each value matches one parent, a value the merge needs that neither parent has must be committed to one parent first.
+
+### Observation 1290: Pictures pushed against a newer rule surface only at the next join, and the fix is a new branch
+
+**Status:** OPEN
+**Date:** 10 Dec 26
+**Session context:** chat 340, joining the guard rail branch with the multi-squadron batch
+**Skill:** session-handoff (and the walk steps that keep a job's deciding pictures)
+**Type:** internal
+**Phase/Area:** keeping a job's deciding pictures
+
+**Issue:** Chat 332 committed eleven deciding pictures under `docs/img/handpass/` on 9 Dec, two days after his D3374 moved walk pictures out of the project (kept ones go to `docs/handpass/kept/<date>-<job>/`). Its own document check passed, measured against the branch's old fork point; the walk-picture test failed only once the batch came in. Being pushed, the check's own remedy was a new branch without those commits (`claude/msq-s1-guard-340`), and every handoff line naming the old branch had to move.
+**Suggested improvement:** Where a walk or handoff step copies deciding pictures into the project, name the folder `raptor-port/docs/handpass/kept/<date>-<job>/` in the step itself, and have the closing step run the document check with `origin/main` fetched fresh, before the push.
+**Principle:** A rule enforced by comparing against the main line is only seen by branches that have fetched it; check against a fresh main before pushing anything that rule governs.
