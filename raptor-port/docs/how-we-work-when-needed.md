@@ -1,8 +1,11 @@
 # How we work — the rulings read when needed (searched and read by section, never loaded)
 
-Moved whole on 24 Nov 26 from `.claude/rules/decisions/how-we-work.md`, the general rulings page every chat loads
-(D2460): the general rules whose detail matters at one moment — a change to how the rules are kept, work on the
-database step, an unattended run, a compaction. Each keeps a short statement on the page, its rulings cited after it,
+Moved whole from `.claude/rules/decisions/how-we-work.md`, the general rulings page every chat loads — on 24 Nov 26
+(D2460) and, for §Order of work, §Secrets and the repo, §Multi-squadron reads and one-offs, §Design jobs and the React
+Doctor lines, in the removal round of 10 Dec 26 (D3475): the general rules whose detail matters at one moment — a
+change to how the rules are kept, work on the database step or the code check, an unattended run, a compaction,
+picking or ordering a job, a change to the repo's secrets, visibility, hosting or links, a read or fix of the
+multi-squadron build, one of the design jobs. Each keeps a short statement on the page, its rulings cited after it,
 naming its section here: **open the section before acting at that moment, never from memory.** A new ruling of one of
 these sections is stated here in full, its number beside it, and cited on the page's line for the section — that line
 reworded to state the rule itself where it binds work done outside the section's moment (`DECISIONS.md`, the steps for
@@ -41,6 +44,9 @@ a converted area). His words and the readings he was told are in the full rows,
 - February 2027 is not a deadline: the M365 and database work is planned by what it needs, never squeezed to a date, and no step is rushed or its checks cut to meet one [D1745].
 - At the move: each aircraft type set by a setting, the code check every session and on every change, a medical change shown whole in the change history, words on screen kept to his design rulings, a clean copy for the PPCoE with this project kept whole [D1536, D1537].
 
+- React Doctor — the free code check the SWiFT kit runs — comes from the same public package store as the app's other building tools and changes nothing in the app; it runs the kit's way, its usage tracking off, sending its findings to the tool's maker for its score, and the run with every outside connection off is no longer required [D1531, D1533].
+- React Doctor's findings are fixed with each area's batch, new and changed code following its rules [D1534]; it runs on every pull request, where a new finding fails the check, and at each session's end, where it only reports the count and blocks nothing [D1539]; mock-up pages, the original app and the walk scripts are not counted, and the tests' and other scripts' notes of copying data the old way are left as they are [D1716, D2752].
+
 ## Overnight runs
 - `/overnight` sizes the night to his hours and recommends the jobs that fit, he selects, its questions come first, then it runs unattended in one chat; its approval is its standing permission each night — his selection of the night's jobs is not recorded as a ruling, only a new decision of his is [D867, D869].
 - His "go" for all jobs covered the night of 12 Nov 26 only [D2023].
@@ -55,3 +61,54 @@ a converted area). His words and the readings he was told are in the full rows,
 - The compaction set-up stands: the fullness shown in the status line (which the desktop app does not draw, so it changes nothing he sees), a guard that holds the app's compaction until the state is saved — never past about 612,000 tokens (102% of the window) nor past 900,000; off when he is away, an `/overnight` run or his word that a job is left unattended, the app then compacting at its own point, the state saved at every commit — and the saved note handed back after [D870, D872, D878, D1671, D2229].
 - The app's idle compaction stays on at its default — a chat of 200,000 tokens or more left alone about an hour is compacted by the app — and the guard lets it through; nothing in his settings is changed [D884].
 - The setting that gives helpers a one-hour prompt memory, `subagentPromptCacheTtl`, stays unset, on his "leave it" — measured on the project's helpers of 11 Sep–10 Dec 26, they pause past five minutes on 0.3% of steps, and the one-hour memory would cost about 11–26% more; it is not proposed again unless the way helpers run changes, and then only after measuring again (the agent's reading); main chats' one-hour memory is not this ruling's [D3478].
+
+## Design jobs
+
+- The wording pass, a job of its own, runs now, the passing notes first, Fable writing in his words, each change put to him first — a note that only says what the screen shows may go, help still wanted under one short "How it works" fold, no warning or instruction a person needs dropped [D808, D2520]; later, a job of its own: the minimal-interface design, the Raptor look kept and never at a cost of speed [D765].
+- The consistency look goes on in rounds (1–4 live): the whole app, on a desktop and on a phone, looked over for the same thing drawn differently, icons included, each mismatch put to him with pictures, the place marked and a recommended way to match, before it changes [D1124, D1508].
+- Adopting the approved writing guide for how the agent writes to him, and for what it writes for him to read, is a step of its own, not yet taken: the part that fits prose drafted into the plain-language rule, read, and its wording put to him first; until then the plain-language rule governs every message to him [D835].
+
+## Secrets and the repo
+
+- The project's secrets scan is a required check on `main` (he switches it on from the steps given) and GitHub's own scanning is on, with its push protection; the project's whole history is scanned once, and a key found in the history is changed, not only deleted [D1408, D1535, D1540].
+- The repo is public until he says otherwise; his PC's runner stays stopped meanwhile; private again, it restarts and the checks return to his PC — he installs and registers the runner himself, its token never given to the agent, and the agent keeps a way back to GitHub's machines [D106, D89, D1530]. Links: below [D343, D59, D3356, D3367].
+- Three points of the SWiFT build-and-deploy kit are set aside on his order: all its red flags (whether the flying schedule or the Tracker count as operational information among them), its rule against hosting on Vercel and its rule that the project be private; Vercel and the public project stay until he says otherwise, and none is put back to him unasked [D1530].
+- The kit's own files, marked for use inside the service only, are not put into the public project — the agent's reading of keeping the project public, not checked with him [D1530].
+- Every link for his look is GitHub's: each built job's own preview, its saved data kept till another preview opens and clears all previews' but its own (never the main link's, asking GitHub nothing); on his "merge live" the GitHub link, showing `main`, rebuilt by every merge; Vercel's only when he asks [D2906, D3353, D3356, D3367].
+- Vercel is on the free plan, nothing spent beyond it (the agent's reading); it builds `main` only, its live build awaited till READY; one its daily limit refuses the chat brings up to date once it allows, per [VERCEL-CATCH-UP], never pushing `main`, done meanwhile once the GitHub link shows the merge (the agent's reading); a notes-only push is to skip its build — [PAGES-FOLLOWS-MAIN], [VERCEL-NOT-CHASED], [VERCEL-SKIP-NOTES] [D1794, D2032, D2906, D2907, D143, D3353, D3355, D3356, D3367].
+
+## Multi-squadron reads and one-offs
+
+- Multi-squadron fix reads: Astra stopped by its service is accepted — saved findings reproduced, no stand-in, brief never reworded, read listed partial [D2232].
+- Multi-squadron: a fault a fix meant to close, come back, is Fable's to fix, new ones Opus's [D2233]; Fable samples a batch, a full review on his word if it finds faults [D2234]; batch 1's: Fable and a fresh Opus, blind, each reads the rest and says where its shape breeds faults [D2235, D2234]; every read keeps all its readers, none cut for cost [D2236]; its three core files read whole by Astra, a fresh Opus and the security reader [D2237]; its open faults fixed by reshaping where they come from first, the plan read by Astra, a fresh Opus and Fable [D2238].
+
+- Talon's rehearsal 2: two Opus chats at once, no Sonnet [D3422].
+
+- Multi-squadron: Fable reviews what it has not yet read, first how the kinds of sign-in work together — who may edit, who only view, whether each is guarded — and reports which areas need more care; fixes may go to parallel chats, the agent choosing each one's model [D2259].
+
+- One-off, the amendment look's check of the request line and the emptied boxes' line only: Astra and a fresh Opus design its scenarios, a Sonnet walker runs them, the code read unchanged [D3070].
+
+- The batch's bring-in of `main` on 30 Nov: the full tests, GitHub's run and one fresh, blind Opus reader of the eight screen files both sides changed and the renumbered rulings; no Fable [D2999].
+
+## Order of work
+
+- The faults Fable's reads of 21–22 Nov found outside the two-squadron work are fixed now, a job of their own from `main`, the OIL one first [D2268].
+- Every bell line saying an earlier line no longer stands is reworded in the plain style of the SANS lines, an input's "Deleted" line too, a job of its own after them, drawn first, Fable rewording — [BELL-WORDS-CLEAR] [D2392, D2393, D2563].
+- Fable fixes the lapse that let a builder's reading pass as his rule through every layer (lesson 32), the rules made clearer if needed, and plans and reviews an audit of the designs and the app's words against his rulings, Opus doing the work; both of Fable's plans go ahead, the audit's core first — OIL, the published schedule, permissions, SANS and inputs, the bell, the builders' readings in the code — low-harm questions in one list — [READINGS-LAPSE-FIX] [D2567, D2610].
+
+- The app's speed is a job of its own, in this order: a hidden timing readout to measure the real slow computer; then the week drawing the days in view first, with both schedule pages kept ready; then no file re-checks on repeat visits; the sign-in card shown early is not built, the app having no sign-in once in Power Apps (the agent's reading); the other ideas wait, filed — [APP-SPEED] [D2480].
+
+- Walks looking at fewer pictures (the screen read, a layout and movement script, eyes where looks matter) are trialled after 10 Dec, three walks both ways, his found faults replayed, adopted only if none is missed — [WALK-LOOK-TRIAL] [D3375]; the project's history is shrunk once into a new project, talon, Raptor the archive, after D3391, when quiet: two backups (D, off PC), a rehearsal, Fable's plan read by two, on his go — [GITHUB-SHRINK] [D3376].
+- The whole app is looked through for every other place that gives a count where it could say the things themselves, each put to him with a picture of the real app and a recommendation before any is changed, a job of its own, filed with [UI-SLEEK-PASS] [D2603].
+
+- Finished jobs that close together merge as one pull request, checked once, each keeping its own check and evidence, and the record files are to merge without clashing (`[MERGE-ONCE-RECORDS]`, open) [D822]. His go for all three parts of its plan — the add-only record files keep both sides, a step that settles the other record files by their shape, one merge for jobs that close together — red-teamed first, then built and merged on his "merge live" [D1930, D822].
+- The backlog's priority list shows only what is open, one line an item, grouped by area; finished work leaves it for the archive, the stories staying in git, the evidence sheets and the archive [D1024].
+- Next: the multi-squadron and detachment build in batches, each batch's agreed design and mock-up shown to him first [D2187, D2188, D2086]; then the Tracker expansion and each area's small fixes [D2086]; caps and ops limits paused till he calls [D2186]. Before: work-hours, Insights, workflow UI, inputs, Tracker, caps and ops (handoff cancelled for the SANS calendar), the whole-app check [D495, D2086, D568, D570, D572, D617, D618]; the earlier builds' re-test as a person uses them has the Leave War links left, with the 7 Sep phone check [D4, D147, D203, D453, D473].
+
+- Not started until he says: the Tracker's progress graph [D774]. The M365 hosting trial starts now on his word, on his own environment, a job of its own run beside the feature building, which goes on [D3076, D1532].
+- Of the code-tidiness read's separations, the Leave War's saved-data reading waits for the database step, and its link to the schedule stays whole — split only if a later feature must work heavily inside it, a new question for him then; nothing is restructured outside an approved item [D493, D486].
+- One tidiness audit of the code before the database step, a report for him to rule on [D486].
+- His go for the jobs the skill-notes reviews of 13 Oct and 20 Nov filed stands — the script guard (`[SHELL-SCRIPT-GUARD]`) among them [D811, D2230, D2231].
+- An outside skill or guide he sends is read at its source and its good practices fused into ours, never installed whole without his word — the article's five, the mattpocock and jakubkrehel collections, the Apple design skill and the humanizer tool so far, the fusion still with open jobs (`[SKILL-FUSION]`, `[WORD-LIST]`) [D486, D491, D812, D835]. Codex alone uses the proportional framework [D499].
+- Vercel's agent-browser is trialled later, a job of its own: read at its source, one short walk timed with it against the usual way, the difference reported to him; nothing installed or adopted without his word [D2043, D486].
+- Guides and the tools that run by themselves stay readable by any model: what runs by itself here is text in the repo, a version that is not is never taken without his word, and an update never runs the tool's own updater [D623, D625]. Impeccable stays on v4.1.1 until it moves to v4.1.3 by its vendoring note's steps, on its own branch, read as a guide change is — by Astra and a second reader — and merged on his "merge live" [D625, D1734, D1738, D1739, D1761, D1770, D3471].
