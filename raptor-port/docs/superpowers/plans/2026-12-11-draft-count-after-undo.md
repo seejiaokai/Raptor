@@ -73,6 +73,23 @@ A new `netLinesFor(dates, isNew)` beside `linesFor`, read by every COUNT (never 
 - A published day's "N pending" unchanged; the Board's day line the same as the chip.
 - The two fields survive a save and a reload (`elogLoad`).
 
+## As built, after the fresh Fable read (11 Dec 26 — `docs/superpowers/briefs/2026-12-11-draft-count-plan-fable-read.md`)
+
+- **Stored (Fable's simpler shape, replacing §1's in-memory id map):** every line kept inside a step carries `step`
+  (`elogStepId` — `<page>.s<seq>`); an Undo / Redo line carries `rv` and `steps` (the step and its folded children,
+  `undo/timeline.ts stepSeqs`). No in-memory map, so F4 (a forgotten step) cannot happen.
+- **F1 (lines kept just after their step — a cancel's reason, a day template, OIL switches):** a line kept through the
+  `elog.line` door belongs to the person's last step of the same turn (`state/changelines.ts elogStepNow`, `TURN_STEP`,
+  cleared at the next task). Proved by a test that fails with it switched off (a cancelled item and its Undo).
+- **F2:** a place is netted only after the day's newest publish line; a published day's gold dot stands.
+- **F3:** "new to you" is the net change over the lines new to you alone; `all` over every line.
+- **A place that changed is ONE change**, first `from` to last `to` (a man put on, moved off and dragged back on counts
+  one) — needed by the drag-back test.
+- Known limits kept (Fable's list): a man moved A → B → C by two drags counts 2; a row added then deleted counts 2;
+  keyless lines (an input's times, a Quals detail) are not netted; a people-only step on two squadrons' men leaves the
+  other squadron's line counted; an admin's sweep that deletes an Undo line but keeps its change makes it count again.
+  By design (D3462's reading): the window's New tab may still list two NEW lines while the chip and clock show nothing.
+
 ## Then
 
 The bug check by `docs/bug-check-checklist.md`: roll-call (week day chip, Board day line, admin clock number, OG tag,

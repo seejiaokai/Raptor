@@ -81,6 +81,13 @@ export type ELogRow = {
                       //   reasons included, in 142's changes window, and either squadron's sweep cleared both). The list in
                       //   memory holds the unit in view's lines only (elogLoad, read again at a unit switch); a saved line
                       //   with none is the boot unit's (only the demo's stored data has none — D56)
+  /* WHICH STEP, AND WHICH STEPS AN UNDO TOOK BACK ([DRAFT-COUNT-AFTER-UNDO] — his D3461, D3462; the plan
+     docs/superpowers/plans/2026-12-11-draft-count-after-undo.md, its stored part read by a fresh Fable first, whose simpler
+     shape this is). A day's count is the NET change: a change and its Undo count nothing, and nothing else ties an Undo's
+     line to the lines it took back (ui/changesmodel.ts netLines reads these; the window still lists every line, D338) */
+  step?: string       // the step (one person's command, as Undo knows it) whose line this is — elogStepId, given as the line is kept
+  rv?: 'undo' | 'redo' //   on an Undo's or a Redo's own line: which
+  steps?: string[]    //   and the steps it took back or brought back (the step and any change the app folded into it)
   key: string         // the slot key, '' for a structural note
   lbl: string         // WHAT it was, in words — frozen at log time, see below
   from: string
@@ -142,6 +149,9 @@ const ROW_PFX = 'elog:'
 const PAGE = Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 let LINE_N = 0
 const mintLineId = () => `${PAGE}.${(++LINE_N).toString(36).padStart(6, '0')}`
+/* a step's identity on the saved lines: this page life's part and the command's number — `<page>.s<seq>`, never the shape
+   of a lineId. An Undo reaches only this page life's steps, so the number needs no more than the page to be unique. */
+export const elogStepId = (seq: number) => `${PAGE}.s${seq.toString(36)}`
 /* the history's order: (t, lineId) — a position is the pair */
 export type LinePos = { at: number; lineId: string }
 export const posOf = (r: { t: number; lineId: string }): LinePos => ({ at: r.t, lineId: r.lineId })
@@ -200,6 +210,9 @@ export function elogLoad(): void {
     if (ids.length > 1) r.iids = ids
     if (ds.length) r.days = ds
     if (ws.length) r.wdays = ws
+    /* …and its step, and an Undo's or a Redo's steps ([DRAFT-COUNT-AFTER-UNDO]): read back, so a reload counts the same */
+    if (typeof x.step === 'string' && x.step) r.step = x.step
+    if (x.rv === 'undo' || x.rv === 'redo') { r.rv = x.rv; r.steps = strs(x.steps, s => !!s) }
     rows.push(r)
   }
   rows.sort(lineCmp)
@@ -466,7 +479,9 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
   const u = HOOKS.elogUnitOk(u0) ? u0 : u0 !== UNIT && HOOKS.elogUnitOk(UNIT) ? UNIT : own && HOOKS.elogUnitOk(own) ? own : null
   if (u == null) return
   const keep = () => {
-    const r = { ...row, u, lineId: mintLineId(), seq: ELOG.next++ } as ELogRow
+    /* the step it is a line of, asked as it is kept — inside its command (the state layer answers: state/store.ts) */
+    const st = row.rv ? null : HOOKS.elogStep()
+    const r = { ...row, u, lineId: mintLineId(), seq: ELOG.next++, ...(st != null ? { step: elogStepId(st) } : {}) } as ELogRow
     /* the list in memory is the unit in view's only (elogLoad); another squadron's line is saved, and read with it */
     if (u === UNIT) ELOG.rows.push(r)
     writeRow(r)
@@ -512,6 +527,7 @@ export type LineAt = {
   iids?: string[]; days?: string[]; wdays?: string[]
   one?: 1 | boolean
   unit?: string       // whose history the line is, where its writer knows it (an Undo / Redo of one man's change) — never stored as such: it becomes the row's `u`
+  rv?: 'undo' | 'redo'; steps?: string[]   // an Undo's or a Redo's own line: which, and the steps it reversed ([DRAFT-COUNT-AFTER-UNDO])
 }
 export function logAction(di: any, text: string, at?: LineAt) {
   const d = di == null ? null : +di
@@ -538,6 +554,7 @@ export function logAction(di: any, text: string, at?: LineAt) {
   if (at && at.iids && at.iids.length > 1) row.iids = at.iids.slice()
   if (at && at.days && at.days.length) row.days = at.days.slice()
   if (at && at.wdays && at.wdays.length) row.wdays = at.wdays.slice()
+  if (at && at.rv) { row.rv = at.rv; row.steps = (at.steps || []).slice() }
   push(row, (at && at.unit) || undefined)
 }
 

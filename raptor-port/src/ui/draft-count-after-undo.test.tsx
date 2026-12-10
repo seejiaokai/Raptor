@@ -14,6 +14,7 @@ import { CURWEEK } from '../engine/waves'
 import { setPage } from '../state/view'
 import { globalUndo, globalRedo } from '../undo/timeline'
 import { applyDrop, setDrag } from './drag'
+import { boardMbtn, cxCommit } from './board'
 import { chgDayCounts, linesFor, weekNew } from './changesmodel'
 
 const WEEK0 = JSON.stringify(DAYS)
@@ -95,6 +96,21 @@ describe('[DRAFT-COUNT-AFTER-UNDO] a day not yet published counts the net change
     expect(count(), 'Saber\'s heading on Fri 17').toEqual({ fresh: 0, all: 0 })
     expect(weekNew(), 'the clock\'s number').toBe(0)
     expect(linesFor([fri()]).length, 'the window still lists both of Hunter\'s lines').toBe(2)
+  })
+
+  it('a step whose line is written just after it (a cancelled item and its reason — the plan\'s Fable read, F1): its Undo leaves no count', async () => {
+    asSaber()
+    const [x] = freeRows()
+    const b = document.createElement('button'); b.className = 'mbtn'; b.dataset.pcx = `${FRI}.${x}`; document.body.appendChild(b)
+    boardMbtn({ target: b } as any); b.remove()
+    cxCommit(true, 'WX')
+    /* the cancel's line is given after its command and kept at the end of the turn (engine/editlog.ts flushHeld) */
+    await Promise.resolve(); await Promise.resolve()
+    expect((DAYS[FRI] as any).allhands[x!].cx, 'the item is cancelled').toBe(true)
+    expect(count().all).toBe(1)
+    expect(globalUndo().ok).toBe(true)
+    expect((DAYS[FRI] as any).allhands[x!].cx, 'Undo brought it back').toBeFalsy()
+    expect(count().all, 'the cancel\'s line went with its step').toBe(0)
   })
 
   it('the link between an Undo and its change is saved: after a reload the count is still none', () => {

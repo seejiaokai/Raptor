@@ -52,7 +52,9 @@ type IsNew = (r: ELogRow) => boolean
 /* the lines on any of `dates`, NEWEST FIRST, a move paired into one */
 export function linesFor(dates: string[], isNew: IsNew = r => isNewToMe(r)): CLine[] {
   const want = new Set(dates)
-  const rows = ELOG.rows.filter(r => [...want].some(d => rowTouches(r, d)))      // oldest first, in number order
+  return linesOf(ELOG.rows.filter(r => [...want].some(d => rowTouches(r, d))), isNew)      // oldest first, in number order
+}
+function linesOf(rows: ELogRow[], isNew: IsNew): CLine[] {
   const out: CLine[] = []
   for (let i = 0; i < rows.length; i++) {
     const a = rows[i]!, b = rows[i + 1]
@@ -400,12 +402,73 @@ export function whoEntry(l: CLine, week: boolean, days?: string[]): Entry {
   return { ...e, title: withDay(e.title, e.date, week) }
 }
 
-/* per calendar day of the loaded week: { fresh: new to you, all: every line } — in LINES */
+/* ---- THE COUNTS READ THE NET CHANGE ([DRAFT-COUNT-AFTER-UNDO] — his D3461, D3462; D118 and D170: a move counts one, a
+   thing put back nothing). The plan: docs/superpowers/plans/2026-12-11-draft-count-after-undo.md, read by a fresh Fable
+   first (its F1–F4 taken: docs/superpowers/briefs/2026-12-11-draft-count-plan-fable-read.md). Every list in the changes
+   window still shows every line (linesFor — D338 (4)); only the COUNTS — the day's chip, the board's day line, the
+   picker's gold dots, the admin's clock number, the OG tag — read the net change:
+   1. a step undone now counts nothing, nor do the Undo and Redo lines themselves: over the whole history, oldest first,
+      an Undo's line marks the steps it names and a Redo's unmarks them (engine/editlog.ts `rv`, `steps`, `step`);
+   2. of the lines left on a day, a place whose first "from" is its last "to" changed nothing — a man moved and dragged
+      back, a time typed and typed back — and its lines drop out; only what came after the day's newest publish is netted
+      (before it, the issued version is the day's baseline: a man put on, published, then taken off is a change — F2);
+   3. what is left pairs into moves as the window's lines do, and is counted in lines.
+   What is NEW TO YOU is the same net change worked out over the lines new to you alone, so a change you have seen, then
+   put back by someone else, is still new (F3); a change and its Undo, or a move put back, made by someone else and never
+   seen in between, leaves nothing new — no "N new", no gold dot (D3462). A line kept before these marks existed (demo
+   data only, D56) counts as it always did. */
+const EMPTY = (v: string) => (v === '—' ? '' : v || '')
+/* the steps undone now */
+function undoneSteps(): Set<string> {
+  const out = new Set<string>()
+  for (const r of ELOG.rows) {
+    if (r.rv === 'undo') for (const s of r.steps || []) out.add(s)
+    else if (r.rv === 'redo') for (const s of r.steps || []) out.delete(s)
+  }
+  return out
+}
+/* a publish's own line (state/changelines.ts boundaryLines): the day's issued version starts here */
+const isPublishLine = (r: ELogRow) => !r.key && r.sect === 'day' && r.lbl.startsWith('Published — ')
+function netRows(dates: string[], undone: Set<string>, keep: (r: ELogRow) => boolean): ELogRow[] {
+  const rows = ELOG.rows.filter(r => dates.some(d => rowTouches(r, d)) && !r.rv && !(r.step && undone.has(r.step)) && keep(r))
+  const cut = new Map<string, number>()
+  for (const r of ELOG.rows) if (r.date && isPublishLine(r) && dates.includes(r.date)) cut.set(r.date, Math.max(cut.get(r.date) ?? 0, r.seq))
+  const byPlace = new Map<string, ELogRow[]>()
+  for (const r of rows) {
+    if (!r.key || r.seq <= (cut.get(r.date || '') ?? 0)) continue
+    const k = `${r.date}|${r.key}`
+    byPlace.set(k, [...(byPlace.get(k) || []), r])
+  }
+  /* a place that changed nothing drops out; one that changed is ONE change, from its first "from" to its last "to" (its
+     last line standing for it — a man put on, moved off and dragged back on is "put on", once) */
+  const swap = new Map<ELogRow, ELogRow | null>()
+  for (const rs of byPlace.values()) {
+    const first = rs[0]!, last = rs[rs.length - 1]!
+    if (EMPTY(elogVal(first, 'from')) === EMPTY(elogVal(last, 'to'))) { rs.forEach(r => swap.set(r, null)); continue }
+    if (rs.length < 2) continue
+    rs.forEach(r => swap.set(r, null))
+    swap.set(last, { ...last, from: first.from })
+  }
+  if (!swap.size) return rows
+  const out: ELogRow[] = []
+  for (const r of rows) { const s = swap.has(r) ? swap.get(r) : r; if (s) out.push(s) }
+  return out
+}
+/* the net lines on `dates` — every one, and those new to you */
+function netLines(dates: string[], isNew: IsNew, undone = undoneSteps()): { all: CLine[]; fresh: CLine[] } {
+  return {
+    all: linesOf(netRows(dates, undone, () => true), isNew),
+    fresh: linesOf(netRows(dates, undone, isNew), isNew),
+  }
+}
+
+/* per calendar day of the loaded week: { fresh: new to you, all: every change } — in LINES, the net change */
 export function dayCounts(isNew: IsNew = r => isNewToMe(r)): Record<string, { fresh: number; all: number }> {
   const out: Record<string, { fresh: number; all: number }> = {}
+  const undone = undoneSteps()
   for (const d of weekDates(CURWEEK)) {
-    const ls = linesFor([d], isNew)
-    out[d] = { fresh: ls.filter(l => l.fresh).length, all: ls.length }
+    const n = netLines([d], isNew, undone)
+    out[d] = { fresh: n.fresh.length, all: n.all.length }
   }
   return out
 }
@@ -425,10 +488,10 @@ export function chgDayCounts(di: number): { fresh: number; all: number } {
    everyday reading (who is looking now) is kept with the chips' counts (Fable's final read, F6); a test's own reading
    is worked out fresh. */
 export function weekNew(isNew?: IsNew): number {
-  if (isNew) return linesFor(weekDates(CURWEEK), isNew).filter(l => l.fresh).length
+  if (isNew) return netLines(weekDates(CURWEEK), isNew).fresh.length
   const k = memoKey()
   if (MEMO.k !== k) MEMO = { k, v: dayCounts(), week: -1 }
-  if (MEMO.week < 0) MEMO.week = linesFor(weekDates(CURWEEK)).filter(l => l.fresh).length
+  if (MEMO.week < 0) MEMO.week = netLines(weekDates(CURWEEK), r => isNewToMe(r)).fresh.length
   return MEMO.week
 }
 /* the rows of the loaded week, for the window's "Mark all as seen" and the chip's memo */
@@ -454,7 +517,8 @@ function ogSet(): Set<string> {
   const set = new Set<string>()
   if (who) {
     const days = weekDates(CURWEEK)
-    for (const l of linesFor(days)) {
+    /* the net change new to you (the counts above): a man put on and taken off again, or a change undone, wears no tag */
+    for (const l of netLines(days, r => isNewToMe(r)).fresh) {
       if (!l.fresh || !l.key || !isPersonKey(l.key) || l.date == null) continue
       const di = days.indexOf(l.date)
       if (di < 0 || dayApproved(di)) continue

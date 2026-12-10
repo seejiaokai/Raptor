@@ -345,6 +345,48 @@ describe('the counts', () => {
   })
 })
 
+/* THE COUNTS READ THE NET CHANGE ([DRAFT-COUNT-AFTER-UNDO] — his D3461, D3462; D118, D170). The plan's fresh Fable read
+   (docs/superpowers/briefs/2026-12-11-draft-count-plan-fable-read.md) — F2: a published day's gold dot; F3: a change you saw,
+   put back since, is still new to you. The window's lists are unchanged (linesFor lists every line — D338 (4)). */
+describe('the counts read the net change (D3461, D3462)', () => {
+  const TUE = '2026-07-14'
+  const SODB = { key: 'a:1.5.0', lbl: 'Programme · SODB' }
+  it('a step undone counts nothing, nor its Undo line; a Redo brings it back (D3461)', () => {
+    put(row({ ...SODB, from: '—', to: 'bane', step: 'p.s1' }), row({ lbl: 'Undo — x', sect: 'day', rv: 'undo', steps: ['p.s1'] }))
+    expect(dayCounts(newTo('stiff'))[TUE]).toEqual({ fresh: 0, all: 0 })
+    expect(linesFor([TUE], newTo('stiff')), 'the window still lists both').toHaveLength(2)
+    put(row({ lbl: 'Redo — x', sect: 'day', rv: 'redo', steps: ['p.s1'] }))
+    expect(dayCounts(newTo('stiff'))[TUE]).toEqual({ fresh: 1, all: 1 })
+  })
+  it('an Undo line kept before the marks existed counts as it always did (D56)', () => {
+    put(row({ ...SODB, from: '—', to: 'bane' }), row({ lbl: 'Undo — x', sect: 'day' }))
+    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(2)
+  })
+  it('a time typed and typed back counts nothing; typed twice to a new value counts one', () => {
+    const STR = { key: 'ap:1.1.str', lbl: 'Programme · MASS BRIEF · start' }
+    put(row({ ...STR, from: '06:00', to: '06:15' }), row({ ...STR, from: '06:15', to: '06:00' }))
+    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(0)
+    put(row({ ...STR, from: '06:00', to: '06:30' }), row({ ...STR, from: '06:30', to: '06:45' }))
+    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(1)
+  })
+  it('F2: a published day keeps its gold dot — put on, published, then taken off by someone else is a change', () => {
+    put(row({ ...SODB, from: '—', to: 'bane', pid: 'stiff' }), row({ lbl: 'Published — the Original', sect: 'day', pid: 'stiff' }),
+      row({ ...SODB, from: 'bane', to: '—', pid: 'rocky' }))
+    expect(dayCounts(newTo('stiff'))[TUE], 'the put-on, the publish\'s own line, the take-off').toEqual({ fresh: 1, all: 3 })
+  })
+  it('F3: a move you have seen, dragged back by someone else since, is still new to you', () => {
+    put(row({ key: 'a:1.3.0', lbl: 'Programme · MET', from: 'bane', to: '—' }), row({ ...SODB, from: '—', to: 'bane' }))
+    const seen = n
+    put(row({ ...SODB, from: 'bane', to: '—' }), row({ key: 'a:1.3.0', lbl: 'Programme · MET', from: '—', to: 'bane' }))
+    const isNew = (r: ELogRow) => r.seq > seen
+    expect(dayCounts(isNew)[TUE], 'nothing changed on the day; one move new to you').toEqual({ fresh: 1, all: 0 })
+  })
+  it('D3462: someone else\'s change and their Undo, never seen in between: nothing new', () => {
+    put(row({ ...SODB, from: '—', to: 'bane', step: 'p.s2' }), row({ lbl: 'Undo — x', sect: 'day', rv: 'undo', steps: ['p.s2'] }))
+    expect(weekNew(newTo('stiff'))).toBe(0)
+  })
+})
+
 /* SEVERAL PEOPLE FILED TOGETHER ARE ONE ITEM (owner D663, 7 Oct 26: "in the changes window a group filing is one item —
    its kind and how many people, the names listed under it — not a line for each man"). The history still writes a line
    for each man (the plan §3.13: "To go out" finds a line by its man); each carries its record's group id, and "Group

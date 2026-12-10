@@ -144,6 +144,9 @@ export const HOOKS = {
      state/store.ts): a line naming no man and no squadron (an Undo's or a Redo's own line) that its giver may not file in
      the squadron in view goes to his own squadron, never lost (job 2's fix read, 1). Headless and for nobody: null. */
   elogOwnUnit: (): string | null => null,
+  /* the step (command number, as Undo knows it) a history line being kept belongs to — the state layer answers from the
+     command running (state/store.ts); headless and outside any step: null ([DRAFT-COUNT-AFTER-UNDO]) */
+  elogStep: (): number | null => null,
   /* THE OG TAG ([DRAFT-PENDING], the owner's D172): does the puck at this (positional) key, on a day NOT yet published,
      hold a change NEW TO the person looking? Per PLACE, never per person (Astra DP-11). The answer is the viewer's
      (the change history and his seen record live in state/ui), so it arrives as a hook — ui/changesmodel.ts installs
