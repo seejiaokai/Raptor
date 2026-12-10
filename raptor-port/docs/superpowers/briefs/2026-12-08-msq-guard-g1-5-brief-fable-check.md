@@ -2,7 +2,7 @@
 
 Read: the brief whole (DRAFT 1); the committed code at **3621d83ed** (the same code as 35c7d6f88 — the one commit between
 them changes `HANDOFF.md` only); the People & accounts page l.175–200; the full rows of D3349, D3364, D3413, D3436, D3442,
-D3446, D3447, D2821, D785, D1626, D2654, D3350; round four's page and README; round two's card 139; the G1-3 brief (row 6)
+D3446, D3491, D2821, D785, D1626, D2654, D3350; round four's page and README; round two's card 139; the G1-3 brief (row 6)
 and its Fable check F9; the G1-3 report's "F9's two presses"; the G1-6 brief's Revision 2–3 (row E); both scenario lists'
 rows for this step. Nothing was run, nothing written but this file. Every line number below is at 3621d83ed.
 

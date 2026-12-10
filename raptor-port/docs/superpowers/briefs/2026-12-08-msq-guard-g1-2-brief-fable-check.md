@@ -1,6 +1,6 @@
 # G1-2 brief — a fresh Fable's check (8 Dec 26)
 
-Brief read: `raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-g1-2-brief.md`. Read only; nothing run, no file changed but this report. Checked against the full rows (D3349, D3364, D3413, D2825, D2594, D2627, D2821, D2592, D3365, D1626, D3225, D3350, D3423), the People & accounts page (lines 185–196), the KR plan §5, §14 risk 7, §16, both drawings' READMEs and SUMMARY, the earlier reads, and the code as it stands at `d4220d66d`.
+Brief read: `raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-g1-2-brief.md`. Read only; nothing run, no file changed but this report. Checked against the full rows (D3349, D3364, D3413, D2825, D2594, D2627, D2821, D2592, D3365, D1626, D3225, D3350, D3490), the People & accounts page (lines 185–196), the KR plan §5, §14 risk 7, §16, both drawings' READMEs and SUMMARY, the earlier reads, and the code as it stands at `d4220d66d`.
 
 **Verdict: not ready to hand to the builder as written.** The order (step 3a), the carried answer and the choke point are right and match the plan. But twelve points below would have the builder build the wrong thing or pass its tests on an app that fails in the hand. The four that matter most: F1 (the card has nothing to hang from at most presses, and the brief tells the ☰ menu to close first), F2 (the caret never comes back in the real app), F3 (the bell doors rebuild their opts, so the carried answer is lost and the card asks twice), F4 (the choke point throws on two roads G1-2 must not ask at).
 
@@ -25,7 +25,7 @@ Code claims checked and true: `ui/guard.ts closeOpen` l.391–406 and `leaveFocu
 - Every caller of the store's `setPage` while a squadron he only views is in view (the ☰ menu's page links `Drawer.tsx` l.117, the bar's `Shell.tsx` l.334, "Check my quals", `openAdminUsers`, `openWarAt`, `openNewPeriod`) — all through `ownFirst`.
 Fixes: F4, F5.
 
-**4. Size.** Bigger than 6 h. Ten presses over four roads, two menus and the bell's list each needing the card inside its own wrapper, the caret tracker, the carried answer threaded through four `again` closures, the choke point, the names table, and about eight cases at each door. **10–13 h.** Split it, one builder, one after the other (D3423: never two builders in the guard's core): **G1-2a** — the helper, the card, the carried answer, the choke point, the pick (bar, ☰, "Edit on 142 →") and the switch (three presses); **G1-2b** — the bell's four taps, the page door, the OIL list's card.
+**4. Size.** Bigger than 6 h. Ten presses over four roads, two menus and the bell's list each needing the card inside its own wrapper, the caret tracker, the carried answer threaded through four `again` closures, the choke point, the names table, and about eight cases at each door. **10–13 h.** Split it, one builder, one after the other (D3490: never two builders in the guard's core): **G1-2a** — the helper, the card, the carried answer, the choke point, the pick (bar, ☰, "Edit on 142 →") and the switch (three presses); **G1-2b** — the bell's four taps, the page door, the OIL list's card.
 
 ---
 
@@ -95,7 +95,7 @@ Fixes: F4, F5.
 
 ### F12 — The helper's shape is left open, and four later steps reuse it
 **Place:** "One helper, `askDiscard(…)`".
-**Failure:** built to call `formsAtRisk(skip)` itself and to know only the squadron doors, it is rewritten by G1-3 (a `which` filter), G1-4, G1-5 and G1-6 (one form, closed by its own ✕) — in the file D3423 says no two builders share.
+**Failure:** built to call `formsAtRisk(skip)` itself and to know only the squadron doors, it is rewritten by G1-3 (a `which` filter), G1-4, G1-5 and G1-6 (one form, closed by its own ✕) — in the file D3490 says no two builders share.
 **Fix:** "`askDiscard({ forms, at })` → a promise, true for Discard: the caller hands the forms at risk and the control; the helper counts nothing, closes nothing and knows no door. One card at a time: a second call answers the first Keep editing. While it stands it re-reads on every store notify: the person signed in changed, or none of its named forms is still open, or the squadron in view moved → Keep editing, dropped. Its open state is in `ui/pops.ts`'s reset list, so a sign-out closes it."
 
 ---

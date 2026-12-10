@@ -80,7 +80,7 @@ Logs in `D:/raptor-work/325/gfix3/` (`i<N>-red*.txt`, `i<N>-green*.txt`).
 ## The coordinator's readings (put to him)
 
 1. **Item 8** — "Edit…" pressed again on the award already open asks at two boxes, the card under it, **by analogy with an
-   Admin row's own name pressed again (D3452 160 A)**. Marked so in `DayList.tsx`'s comment and its tests (no READING tag, as
+   Admin row's own name pressed again (D3492 160 A)**. Marked so in `DayList.tsx`'s comment and its tests (no READING tag, as
    briefed).
 
 ## The builder's readings (none is his rule; none tagged in the code, as briefed)

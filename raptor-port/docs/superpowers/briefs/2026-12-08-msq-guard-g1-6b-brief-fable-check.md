@@ -5,7 +5,7 @@ Brief read: `raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-g1-6-brief
 nothing run, nothing pressed, no file changed but this report. Read with it: its first Fable check; the KR plan §16.3's
 G1-6 paragraph; the G1-3b, G1-2b and G1-4 reports; round three's page (cards 151, 152, 153, 154 parts 1–2) and its
 README, pictures 11b and 14 opened; round four's page (156–158); the full rows D3442, D3436, D3413, D3364, D3349,
-D1622, D2176, D1626, D3423, D3350; the People & accounts page's lines 185–197 and the Leave War page's line 72;
+D1622, D2176, D1626, D3490, D3350; the People & accounts page's lines 185–197 and the Leave War page's line 72;
 `[MSQ-PICK-GUARD]`, `[LW-SILENT-DROPS]`, `[LW-EVENTS-NOTE-UNDER]`; and the code named below, each line read where it is
 cited. Paths are under `raptor-port/src/` unless said.
 
@@ -370,7 +370,7 @@ Round three's README fact 11 found the same hold on the drawings ("the keys coul
 
 They share no file once F1 and F2 are built as written (no change to `ui/discard.ts`, `ui/AskCard.tsx` or
 `27-ask-card.css`), so **any two may run side by side**, each beside G1-5, never beside a builder in the guard's core
-(D3423) — and G1-6c beside nothing else that touches `InputWindow.tsx`.
+(D3490) — and G1-6c beside nothing else that touches `InputWindow.tsx`.
 
 **Order, if one at a time: G1-6b, then G1-6c, then G1-6a.** G1-6b and G1-6c rest wholly on answered rulings and on
 files tonight's builds have finished with. G1-6a is the earned-leave one, the largest, and the only one with points

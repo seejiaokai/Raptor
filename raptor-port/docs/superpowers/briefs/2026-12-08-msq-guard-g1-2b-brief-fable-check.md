@@ -2,7 +2,7 @@
 
 Read only. Checked: the brief `2026-12-08-msq-guard-g1-2-brief.md` whole (Revision 4 over 3 over 2 over the body), G1-2's
 earlier Fable check, G1-2a's and G1-3b's reports, G1-3b's Fable check, the G1-4 brief's Revision 3, the placements README,
-round three's page (card 154), round four's draw report, the full rows of D3442, D3436, D3413, D3349, D3364, D3423, D1625,
+round three's page (card 154), round four's draw report, the full rows of D3442, D3436, D3413, D3349, D3364, D3490, D1625,
 the People & accounts page's guard-rail lines, `DECISIONS.md` "A reading", and the code at `ae10c7cf8` plus what is on
 disk. **No test was run** — every statement below is read from the code, with its place; none is pressed.
 

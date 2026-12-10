@@ -512,8 +512,8 @@ export function OilTracker({ person, onClose, onGranted }: {
       const barClose = L.bar && !t?.closest('[data-testid="oil-credit-panel"], [data-oilpick], .dcal-layer')
       /* THE LAST PICKED MAN'S OWN NAME, PRESSED AGAIN, FOLDS THE BAR (G1-fix2 item 2 (b) — the second reads' Fable F1, Astra
          1): a name is the bar's list, never a way out of it — but taking off the only man left folds it, so with two boxes
-         it asks, the card under his name, as an Admin row's own name pressed again does (his D3452 card 160 A). THE
-         COORDINATOR'S READING, by analogy with D3452 — no ruling names the credit bar's names; put to him. Its fold is the
+         it asks, the card under his name, as an Admin row's own name pressed again does (his D3492 card 160 A). THE
+         COORDINATOR'S READING, by analogy with D3492 — no ruling names the credit bar's names; put to him. Its fold is the
          name's own press: never folded by `shut` below (the toggle would pick him again), the held click pressed again
          after Discard takes him off, as it does today */
       const nameRow = t?.closest('[data-oilpick]')?.closest('[data-oilrow]')?.getAttribute('data-oilrow') ?? null

@@ -112,7 +112,7 @@ I checked these changed paths for a new OIL award, wrong-person write or wrong-s
 
 Consequently, the universal “no qualifying form is lost silently” promise is not yet fully implemented. I have not promoted this explicitly deferred drawing/build item into a new regression.
 
-I also checked the Admin section-fold exception: D3452 expressly keeps a heading folded over an open row quiet. That is **not** a finding.
+I also checked the Admin section-fold exception: D3492 expressly keeps a heading folded over an open row quiet. That is **not** a finding.
 
 **Tests and evidence still owed**
 

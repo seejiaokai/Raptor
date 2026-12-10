@@ -122,7 +122,7 @@ export function DaysWindow({ unit }: { unit?: string } = {}) {
   /* KEYED BY THE SQUADRON ALONE (G1-6d — a blind Fable read of chat 325, reproduced): keyed by the date asked for too, a
      "Calendar…" pressed at another month (either calendar's settings, a SANS day, the Leave War's settings) rebuilt the
      body, and a holiday sheet read in, a half-typed holiday or a changed "Every …" went with it, nothing asked (his D3349,
-     D3364 Q-B2; his D3452 since: "'Calendar…' pressed again at another month keeps a half-typed holiday, 'Every …' or a
+     D3364 Q-B2; his D3492 since: "'Calendar…' pressed again at another month keeps a half-typed holiday, 'Every …' or a
      sheet read in, and moves to the month asked for, nothing asked"). Now asking again for another month moves the month
      shown (DaysBody, below) and loses nothing; another squadron still starts afresh */
   return <DaysBody key={u} at={DAYSWIN} ask={DAYSWIN_ASK} unit={u} />

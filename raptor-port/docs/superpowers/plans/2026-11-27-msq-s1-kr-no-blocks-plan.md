@@ -652,7 +652,7 @@ tab and month setters, the row openers of Users and Squadrons — the weaker gua
   Required panel's test (it counted already) and the record of the two settings sheets — a Manning row's numbers and a
   Required row's name are both in the war's one settings record, `lw.config/all` (`sheetcount.ts LW_SETTINGS_RECORD`;
   coarse — G1-4 reads it so), red first in `g1-sheet-count.test.tsx`; the eight other sheets built by two helpers in their
-  own copies (his D3423), joined here — their counts and readings in the handoff block's chat 321 line. **KR-5's removal
+  own copies (his D3490), joined here — their counts and readings in the handoff block's chat 321 line. **KR-5's removal
   list re-read after G1-1 — nothing comes out yet:** G1-1 reads none of it (every count goes through `useGuardCount` or
   a sheet's `count`), but G1-2 does — `workSay`/`SAYS` for the card's second line (the form named, D3364 Q-D B: "Every
   Tuesday", not the row's fixed name); `useGuardSection`, `usersOutOfSight`, `squadronsOutOfSight`, `calendarOver`,

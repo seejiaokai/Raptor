@@ -187,7 +187,7 @@ copied into `src/__proof__/`, run alone, and deleted; `git status` clean after e
   so a form already named is never asked twice; the ring asks only with Admin shown and the line's squadron in view.
 - Logout: Discard closes what it named inside the closing mode; no half-signed-out state found (the session is reset only
   after the Tracker's question passes).
-- Re-pointed older tests: each names its ruling (D3446, D3452, D3413, D3442) and asserts the card before answering; the
+- Re-pointed older tests: each names its ruling (D3446, D3492, D3413, D3442) and asserts the card before answering; the
   ☰-menu doors test was strengthened, not loosened (it now asserts the card at that list too). One re-point cites the
   wrong ruling (F4).
 - No handoff block was pasted into my context.

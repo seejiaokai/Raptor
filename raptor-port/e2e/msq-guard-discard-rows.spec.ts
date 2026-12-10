@@ -8,7 +8,7 @@
      person" typed (row 5, round four 01): the card inside the bell's list;
    - the welcome card's "Check my quals" (row 8, round four 04): the card on top over the Admin panels and the welcome
      card's own layer;
-   - his D3452 (round five): Escape over a changed row — the card at the row's own top right corner, inside it (159 A:
+   - his D3492 (round five): Escape over a changed row — the card at the row's own top right corner, inside it (159 A:
      right −8, top +48); the row's own name pressed again — the card under the name (160 A); Keep editing at a card naming a
      row his search hides — the search let go of, the row shown, the keys in its box (161).
    At each the card stands wholly on screen and the point at the middle of Keep editing IS Keep editing, the middle of

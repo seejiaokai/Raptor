@@ -16,7 +16,7 @@ by this step: the walk, the code reads (Astra, a fresh blind Opus, a fresh Fable
 | (d) | `0513e4018` | no second note after Discard at the top bar's Undo or Redo |
 | (e) | `50cd3f222` | the doors test's ☰-list check asserted before Discard |
 | — | `2ec7a7333` | two stale `READING D3101` marks cite his D3167, D3168 |
-| (g) | `1fcaf5764` | round five (his D3452): Escape at the form's corner, a row's own name pressed again, Keep editing under a search |
+| (g) | `1fcaf5764` | round five (his D3492): Escape at the form's corner, a row's own name pressed again, Keep editing under a search |
 | (f) | `9687e62e5` | the edit-rights readers' list counts G1-4's two `isAdmin` readers |
 | report, browser file | (this commit) | `e2e/msq-guard-discard-rows.spec.ts`, `playwright.config.ts`, this report |
 
@@ -38,7 +38,7 @@ by this step: the walk, the code reads (Astra, a fresh blind Opus, a fresh Fable
 - **"Check my quals"** asks the same way; Keep editing leaves his welcome card and his "back" mark untouched.
 - **Quals' "+ Add person"** carries no mark; nothing on Quals can hold two boxes, so it never asks in practice.
 - **Undo and Redo.** After Discard, the form the step closes goes quietly — no second note beside "Undid: …".
-- **Round five (his D3452).** Escape on a changed Users row, "Add a person", a squadron's or a place's row asks, the card
+- **Round five (his D3492).** Escape on a changed Users row, "Add a person", a squadron's or a place's row asks, the card
   at the form's own top right corner, inside it (8px in, 48px down — measured in the browser). The open row's own name
   pressed again asks, the card under the name (Users and Squadrons). Keep editing at any card naming a row his search or a
   Filter tick hides lets go of them, shows the row and puts the keys back in its box. One box: all close quietly.
@@ -106,7 +106,7 @@ was never added; row 8's Keep editing leaves `back` set (`markBackSeen` now runs
 ## Re-pointed tests, each naming its ruling (never weakened — the assertion kept, the answer added)
 
 `msq-s2-rejudge5` (§ archived rows, D3413 139 A), `msq-guard-discard-bell` l.516 (D3446), `msq-guard-g`,
-`msq-guard-open`, `msq-s2-d2826` ×2 (Escape over two boxes, D3452), `msq-guard-doors` (part (e)). The three D2821 one-box
+`msq-guard-open`, `msq-s2-d2826` ×2 (Escape over two boxes, D3492), `msq-guard-doors` (part (e)). The three D2821 one-box
 pins of §9.3 still pass untouched.
 
 ## Open items
@@ -128,14 +128,14 @@ pins of §9.3 still pass untouched.
 7. **Not tested by a real step**: Give access at an Undo removing its request (no admin's Undo removes a request), and
    a place's row at an Undo (only the squadron's row is checked for no second note).
 8. **The readings in code comments**: the Docs guard refuses a `READING D34xx` tag in source whose row is not marked as
-   a reading (D3413, D3446, D3452 are his rulings, not readings), so the comments that carried the builder's readings
+   a reading (D3413, D3446, D3492 are his rulings, not readings), so the comments that carried the builder's readings
    now say "named for his look in the G1-5 report as R<n>" — the readings live in this report's list below, not in a
    tag. If the coordinator wants them tagged, the rows' readings must be recorded first (`DECISIONS.md`, "A reading").
 
 ## Readings — each the agent's, never his rule
 
 R1–R14 as the brief and its Fable check name them (R3 and R8 overtaken: R3 cannot arise — a Plan holder's row on another
-squadron's page is a short row of one box, pinned; R8 by his D3452). New:
+squadron's page is a short row of one box, pinned; R8 by his D3492). New:
 - **R15** — card 159 A's place is reached by a mark of no size inside the open form (8px in from its right, 39px down,
   44px wide), the card hanging 9px under it: the place `AskCard` gives a window with no ✕ (right −8, top +48, pointer 22px
   from the card's right), reached without the card's own file. Measured in the browser: within 1.5px at both sizes.

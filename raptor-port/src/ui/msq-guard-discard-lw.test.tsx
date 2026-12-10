@@ -553,10 +553,10 @@ describe('G1-fix2 item 8 — the presets window\'s "‹" (the coordinator\'s rea
 /* G1-FIX3 ITEM 8 — THE DAY LIST'S "EDIT…" PRESSED AGAIN ON THE AWARD ALREADY OPEN (the second walk's R1 — the frozen build
    of 557d43164, desktop, s06-4): the award editor folded and dropped two typed boxes, nothing asked, against his D3349. Built
    to ask at two boxes, the card under that "Edit…": THE COORDINATOR'S READING, by analogy with an Admin row's own name pressed
-   again (D3452 160 A), as the OIL credit bar's last man's own name asks since fix round 2's item 2. Keep editing — the editor
+   again (D3492 160 A), as the OIL credit bar's last man's own name asks since fix round 2's item 2. Keep editing — the editor
    as typed; Discard — it folds, nothing saved; one box — it folds quietly, as before. Through the real grid: a day holding an
    award and approved leave, as the walk's, opens the day list (leavewar/ui/DayList.tsx) */
-describe('G1-fix3 item 8 — the day list\'s "Edit…" pressed again on the award open (the coordinator\'s reading, as D3452 160 A)', () => {
+describe('G1-fix3 item 8 — the day list\'s "Edit…" pressed again on the award open (the coordinator\'s reading, as D3492 160 A)', () => {
   const SAT = '2026-01-03'
   async function openEditor() {
     const P = getState().people[0]!.id
@@ -610,7 +610,7 @@ describe('G1-fix3 item 8 — the day list\'s "Edit…" pressed again on the awar
    award editor, then does the press — the same award's "Edit…" (fix round 3's item 8), ANOTHER award's "Edit…" (item 5) and
    "Move" on another line (item 6):
    - item 5: a day holding two awards (awards add up — grantTo beside setDayAward), the first's editor at two boxes, "Edit…"
-     on the second — THE COORDINATOR'S READING, by analogy with D3452 160 A (another row opened over a half-typed one asks,
+     on the second — THE COORDINATOR'S READING, by analogy with D3492 160 A (another row opened over a half-typed one asks,
      as D3413 139 A): the card under that "Edit…"; Keep editing — the first editor as typed; Discard — the second's opens
      on its own values, nothing saved; one box — it switches quietly;
    - item 6: "Move" on the leave of the same day — THE COORDINATOR'S READING: Move is a door (another line's button that
@@ -619,7 +619,7 @@ describe('G1-fix3 item 8 — the day list\'s "Edit…" pressed again on the awar
      today; one box — as today.
    Proofs taken in: D:/raptor-work/325/reads4/fable-scratch/fable4-daylist-other-award.test.tsx, fable4-daylist-move
    .test.tsx; opus-scratch/proof-daylist-other-award.test.tsx, proof-daylist-move.test.tsx. */
-describe('G1-fix4 item 5 — the day list: another award\'s "Edit…" over the first\'s two typed boxes (the coordinator\'s reading, as D3452 160 A)', () => {
+describe('G1-fix4 item 5 — the day list: another award\'s "Edit…" over the first\'s two typed boxes (the coordinator\'s reading, as D3492 160 A)', () => {
   const SAT = '2026-01-03'
   const why = (id: string) => (tid(`oil-edit-why-${id}`) as HTMLInputElement | null)?.value ?? null
   async function twoAwards() {

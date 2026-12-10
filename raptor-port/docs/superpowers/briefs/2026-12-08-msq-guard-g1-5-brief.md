@@ -52,7 +52,7 @@ item 1. Recommended: drawn first, then built as its own small step (G1-5b).
 
 1. His rulings: `.claude/rules/decisions/people-accounts.md` — **open it with the Read tool** (it loads the area), above
    all its l.185–197 (the guard rail's "Discard what you typed?" lines). The full rows (the shell, never the Grep tool):
-   `grep -h '^| D3349 |' .claude/decisions-full/*.md`, and the same for **D3364, D3413, D2821, D3442, D3446, D3447, D785,
+   `grep -h '^| D3349 |' .claude/decisions-full/*.md`, and the same for **D3364, D3413, D2821, D3442, D3446, D3491, D785,
    D3436, D1626, D2396, D2654**. Also `.claude/rules/decisions/scheduler.md` (the bell's lines) and
    `.claude/rules/decisions/design.md` (screen work).
 2. The plan `raptor-port/docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md` §16.2 (the last sentence — the
@@ -102,7 +102,7 @@ item 1. Recommended: drawn first, then built as its own small step (G1-5b).
   example names Escape on "Add a person" and a Users row: row E, below).
 - **A scheduler is always an admin** (D785): every case here is an admin's (Saber, Hunter, Kestrel); no scenario sets up
   a scheduler who is not one.
-- **Who works how (D3447):** G1-5's brief now, Fable-checked, then its own builder, beside G1-6a and G1-6c, each in its
+- **Who works how (D3491):** G1-5's brief now, Fable-checked, then its own builder, beside G1-6a and G1-6c, each in its
   own copy; the code reads (Astra, a fresh blind Opus, a fresh Fable, the security read) begin on finished steps.
 
 ---
@@ -570,9 +570,9 @@ The check: `2026-12-08-msq-guard-g1-5-brief-fable-check.md` beside this brief (i
 
 ---
 
-## Revision 2 — his D3452 (9 Dec 26, "all as recommended" to round five) — wins over Revision 1 item 2 and everything above
+## Revision 2 — his D3492 (9 Dec 26, "all as recommended" to round five) — wins over Revision 1 item 2 and everything above
 
-Open D3452's full row (`grep -h '^| D3452 |' .claude/decisions-full/*.md` in your copy, once the coordinator's commit is in it — otherwise read it in `D:/raptor-work/chats/guard-323/.claude/decisions-full/people-accounts.md`) and round five's page and pictures (`raptor-port/docs/mock/2026-12-09-g1-round5/` in `D:/raptor-work/chats/guard-323`, read only). **G1-5b is now part of G1-5, as part (g), after parts (a)–(f):**
+Open D3492's full row (`grep -h '^| D3492 |' .claude/decisions-full/*.md` in your copy, once the coordinator's commit is in it — otherwise read it in `D:/raptor-work/chats/guard-323/.claude/decisions-full/people-accounts.md`) and round five's page and pictures (`raptor-port/docs/mock/2026-12-09-g1-round5/` in `D:/raptor-work/chats/guard-323`, read only). **G1-5b is now part of G1-5, as part (g), after parts (a)–(f):**
 1. **Row E — card 159 A.** On an open Users row (whole or archived), "Add a person", a squadron's row and a place's row on Admin → Squadrons, Escape with two or more boxes changed asks "Discard what you typed?", the card at the open form's own top right corner, inside it (AskCard's no-control place with the form as the frame: right −8, top +48, as round five's drawing measured; D3436 152 A's place for a window with no ✕). One box: Escape closes quietly as today. Give access has no Escape today — leave it. Keep editing: nothing closes, the caret back in the box. Discard: the form closes as Escape did. This replaces Revision 1 item 2's "pin today": the pin becomes a red-first test. If placing the card at a row's corner needs a file off your list (the check said the card's placement code may), STOP and tell the coordinator which line — do not change it.
 2. **Card 160 A.** The open row's own name pressed again (it folds the row) with two or more boxes changed asks first, the card under the name; one box folds quietly; a squadron's row on Admin → Squadrons pressed again the same. A section heading folded over the open row stays quiet (his reading under 160, E9h): pin that.
 3. **Card 161 (a line he did not object to).** When the Users search box (or a Filter tick) hides the row he was typing in, Keep editing at any card naming that row clears the search and any Filter tick hiding it, so the row shows with the caret in its box (D3413 142 A, D3442 reading 1). Pressed as round five's picture 161 A shows.

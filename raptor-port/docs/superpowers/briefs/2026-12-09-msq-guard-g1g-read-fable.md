@@ -78,7 +78,7 @@ I read an exported copy of `d6b415164` (branch `claude/msq-s1-guard-6ae5e1`), bl
 - `ui/msq-guard-discard-lw.test.tsx` not run (time).
 
 ## Not reached
-- D3349, D3413, D3436, D3442, D3446, D3452, D2825, D2594, D2627, D1626, D2176, D642, D641: I opened D3368 and D1691 in full and relied on the brief's short form for the rest.
+- D3349, D3413, D3436, D3442, D3446, D3492, D2825, D2594, D2627, D1626, D2176, D642, D641: I opened D3368 and D1691 in full and relied on the brief's short form for the rest.
 - `ui/guard.ts`, `state/guard.ts` beyond the patch, `state/belltap.ts`, `tracker/role.js`, `tracker/app/core.js`: not read whole. The Tracker's handling of `still` on "Save them" was taken from the builder's passing tests.
 - Touch and keyboard roads, and the phone, for each fix: the fixes sit below the press (in the door and in mount/unmount), so they do not depend on the kind of press; not separately tested.
 

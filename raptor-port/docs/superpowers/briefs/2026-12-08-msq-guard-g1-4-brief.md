@@ -11,7 +11,7 @@ in `state/undo-wire.ts`, `state/store.ts`, `state/guard.ts` and `ui/guard.ts` (`
 l.319, `formsAtRisk` l.526) — find each by its name, the line a hint. Nothing of G1-4 is built.
 
 **You are a fresh Opus builder.** Build **G1-4**, red first: every new test seen failing on the old code before the code
-changes. **Start only once G1-3 is joined** (his D3423: never G1-2, G1-3 and G1-4 at once; G1-5 may run beside you, in
+changes. **Start only once G1-3 is joined** (his D3490: never G1-2, G1-3 and G1-4 at once; G1-5 may run beside you, in
 its own copy, on Admin → Users and Squadrons — touch neither of its files). The coordinator names the commit. Commit only
 where the coordinator says; push nothing; never `git stash`; never switch `main`. `raptor-port/node_modules` is a
 junction: never delete through it, never `npm ci`. Report:
@@ -35,7 +35,7 @@ junction: never delete through it, never `npm ci`. Report:
 - His rulings, full rows: D3413 (137 A), D3349, D3364, D2825 (and D3368, its answered readings: an Undo that closed his
   work still says its own "Undid: …"), D2593 and D148 (Undo reaches only the squadron in view; only his own steps), D350
   (what Undo does not take back), D2636 (group B's Undo), D3101, D3167 (a Users row's "changed while it was open"
-  note), D1626, D3225, D3286, D3365, D3350, D3423. The People & accounts page l.185–196 and l.101; the design page
+  note), D1626, D3225, D3286, D3365, D3350, D3490. The People & accounts page l.185–196 and l.101; the design page
   l.55–58. `raptor-port/docs/undo-contract.md` §4 before touching anything the step reads.
 - The drawings: round two `raptor-port/docs/mock/2026-12-07-g1-round2/` — README F4 (what Undo does today: adding a man
   cannot be undone, D350; Undo of giving Bandit a sign-in with his row changed closes the row **with the grey note**
@@ -247,7 +247,7 @@ helper's behaviour; the Leave War's sheet files; KR-5 Part B's kept items. No wo
 
 The plan's ~4 h is short. Four cases (two new), the Users row's prediction beside its judge, the answer threaded through
 the re-run and into `stepPage`, the grey note, three presses and Redo for each: **~6–7 h.** One builder, after G1-3;
-G1-5 may run beside it in its own copy (D3423) — the Users file the one shared contact, settled by message first.
+G1-5 may run beside it in its own copy (D3490) — the Users file the one shared contact, settled by message first.
 
 ## Report
 
@@ -274,7 +274,7 @@ wins (each says so). What the coordinator decided on top:
      (`state/guard.ts WarSheet`, e.g. `goesAt: 'restore'`), set by `SelectSheet` on its `<Sheet>`. **One prop in
      `leavewar/ui/Sheet.tsx` and `SelectSheet.tsx`, files this brief puts off limits: the coordinator's word is owed before
      the build starts** — grant those two lines, or hold the case and say so to him (never left silent). G1-6a also works in
-     `Sheet.tsx` and never runs beside G1-4 (D3423 — G1-4 is in the core): whichever lands second brings the other in.
+     `Sheet.tsx` and never runs beside G1-4 (D3490 — G1-4 is in the core): whichever lands second brings the other in.
    - **F3** — the re-run is the press's own **body**, named once in `ui/topstate.ts` and handed to the wire for the length
      of the call (`undoPress(dir, run)`; Discard calls `withAnswer({ seq, dir, forms }, run)`, all synchronous); never
      `offCaret`, never `timeline.ts` bare. "Not saved" is asked again on the re-run; the answer is spent as the hook lets
@@ -362,7 +362,7 @@ Each with the pieces that wait and the recommendation put to him (the check's "F
 
 ## Size, Revision 2
 
-The check's figure: **about 9–11 h**, one builder, after G1-3 is joined; G1-5 may run beside it in its own copy (D3423),
+The check's figure: **about 9–11 h**, one builder, after G1-3 is joined; G1-5 may run beside it in its own copy (D3490),
 the Users file the one shared contact, settled by message first. This brief is now about 36 KB (Draft 1 was 23 KB).
 
 ## Revision 3 — re-read against G1-3's build (chat 321, 8 Dec 26) — this section wins over Revision 2
@@ -456,7 +456,7 @@ Unchanged: `snapView` l.296, `landingOf` l.172, `formsAtRisk` l.526, `offCaret` 
 - **What G1-4 would take from G1-2b:** the removal of `landThrough`'s `'G1-2b'` default (G1-4 changes the same line,
   item 8, and leaves the default); `ownFirst`'s card (G1-2b's step 3a, before `view.setPage(p)` l.360), which F7's waited
   road reaches; the `'G1-2b'` value of `DiscardMark` (both remove a value from the same type line).
-- **G1-4 can be built before G1-2b**, after G1-3 is joined (D3423 — never G1-2, G1-3 and G1-4 at once; G1-2b waits for
+- **G1-4 can be built before G1-2b**, after G1-3 is joined (D3490 — never G1-2, G1-3 and G1-4 at once; G1-2b waits for
   card 145 anyway). Conditions: (a) item 8's line carries `discard` and keeps the default; (b) F7's "one card in all"
   test passes trivially until G1-2b puts a card in `ownFirst` — G1-4's report names it, and G1-2b's brief re-runs it once
   its card is in; it holds then only because `askDiscardAt` leaves out the rows `opts.discard` names (item 9's handed
@@ -500,7 +500,7 @@ the picked-days panel's other road covered by his answer to card 150.
 The check: `2026-12-08-msq-guard-g1-4b-brief-fable-check.md` beside this file — its re-read table S1–S13 and its
 findings F1–F10. **Apply every correction S1–S13 and every fix F1–F10 exactly as it words it**, with the coordinator's
 decisions below on top. Start from commit **d30586d60** (G1-1, G1-2a, G1-2b, G1-3, G1-3b built). Nothing else builds
-beside you (his D3423); a drawing helper works in another copy and touches no code.
+beside you (his D3490); a drawing helper works in another copy and touches no code.
 
 **His rulings since Revision 3:** his D3442 ("All 17 as written", 8 Dec 26) rules card 154 part 2's readings — among them
 **9: Discard at an Undo closes only what that Undo would close** (built here), and **10: no second "nothing was saved" note

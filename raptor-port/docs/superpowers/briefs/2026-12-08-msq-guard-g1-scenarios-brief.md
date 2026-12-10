@@ -1,6 +1,6 @@
-# G1 — "Discard what you typed?": design the FULL check's walk scenarios (chat 321, 8 Dec 26; his D3423 c)
+# G1 — "Discard what you typed?": design the FULL check's walk scenarios (chat 321, 8 Dec 26; his D3490 c)
 
-**You are one of two scenario designers, each blind to the other** (Astra and a fresh Fable — his D2440, D2443, D3423):
+**You are one of two scenario designers, each blind to the other** (Astra and a fresh Fable — his D2440, D2443, D3490):
 never open the other's list, the scratch folder or another reader's report. Read only; change no file but your own
 report. Do not run the app, a test suite or a build. Your list is designed EARLY, before G1 is built, and is combined by
 the coordinator with the other designer's; the walk itself is run later, by Sonnet walkers, on the built app.

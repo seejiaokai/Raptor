@@ -2,7 +2,7 @@
 
 I read an exported copy of `f229b0944` (D:/raptor-work/325/rc4), blind. I opened nothing outside rc4 and my scratch folder. No handoff block or other reader's report was in my context.
 
-I read the whole patch (`G1-DIFF.patch`) and the files it touches, at the hunks and around them: `leavewar/ui/sheetask.ts`, `state/guard.ts`, `state/pick.ts`, `leavewar/ui/WarSheet.tsx`, `leavewar/ui/DayList.tsx`, `leavewar/ui/Chrome.tsx` (StageBar), `leavewar/sync.ts` (openWarAt), `leavewar/LeaveWarPage.tsx`, `leavewar/ui/ApprovalsPage.tsx`, `ui/interactions.ts` (the "Create the period" route), `ui/AskCard.tsx`, `ui/DiscardCard.tsx`, `ui/discard.ts`, `ui/InputWindow.tsx` (its own question), `ui/guard.ts` (`closeNamedForm`, `closeAsADoor`, `pageLostIds`, the installed ask), `state/belltap.ts` (`enterForLine`), `leavewar/ui/OilTracker.tsx` (its click-away, for comparison), and the Matrix's war-change effects. I also read the full rows of D3349, D3364, D3413, D3436, D3442, D3446, D3452, D2825, D2594, D2627, D1626, D2176, D642 and D641, and the People & accounts lines.
+I read the whole patch (`G1-DIFF.patch`) and the files it touches, at the hunks and around them: `leavewar/ui/sheetask.ts`, `state/guard.ts`, `state/pick.ts`, `leavewar/ui/WarSheet.tsx`, `leavewar/ui/DayList.tsx`, `leavewar/ui/Chrome.tsx` (StageBar), `leavewar/sync.ts` (openWarAt), `leavewar/LeaveWarPage.tsx`, `leavewar/ui/ApprovalsPage.tsx`, `ui/interactions.ts` (the "Create the period" route), `ui/AskCard.tsx`, `ui/DiscardCard.tsx`, `ui/discard.ts`, `ui/InputWindow.tsx` (its own question), `ui/guard.ts` (`closeNamedForm`, `closeAsADoor`, `pageLostIds`, the installed ask), `state/belltap.ts` (`enterForLine`), `leavewar/ui/OilTracker.tsx` (its click-away, for comparison), and the Matrix's war-change effects. I also read the full rows of D3349, D3364, D3413, D3436, D3442, D3446, D3492, D2825, D2594, D2627, D1626, D2176, D642 and D641, and the People & accounts lines.
 
 I ran four proof tests, one file at a time, each copied into `src/__proof__/`, run, then deleted; rc4 is left clean. Three are new failures; the fourth proves a fault that was already there.
 
@@ -138,7 +138,7 @@ I ran four proof tests, one file at a time, each copied into `src/__proof__/`, r
 
 ## Readings to put to him — not findings
 
-- **Item 8, "Edit…" pressed again, asks:** the editor has no Cancel of its own, so this "Edit…" is also its only quiet way to fold. If he counts it as the editor's Cancel, D3413 140 A ("never at Cancel") says it should not ask. The builder's analogy is D3452 160 A, a row's own name pressed again. As built, with two boxes changed there is no quiet way left to drop the edit. It is marked THE COORDINATOR'S READING in the code and the test; it is his call.
+- **Item 8, "Edit…" pressed again, asks:** the editor has no Cancel of its own, so this "Edit…" is also its only quiet way to fold. If he counts it as the editor's Cancel, D3413 140 A ("never at Cancel") says it should not ask. The builder's analogy is D3492 160 A, a row's own name pressed again. As built, with two boxes changed there is no quiet way left to drop the edit. It is marked THE COORDINATOR'S READING in the code and the test; it is his call.
 - **Discard at a war switch closes every Leave War window** (`closeWarAll` through the `lwsheet` row's close). That includes non-blocking windows the war switch itself keeps: the Matrix's war-change effects clear only the picked days, the day sheets and the event sheet, not, for example, the Person window. This was there before this round (G1-fix2 item 7); item 4's `askOtherSheets` repeats it. I found no typed work lost by it. I note it against "Discard closes only what the step closes".
 
 ## Not checked — for the walk
@@ -156,7 +156,7 @@ I ran four proof tests, one file at a time, each copied into `src/__proof__/`, r
 - **Item 6:** the plain AskCard test asserts the card stands first, and that the keys are free after unmount.
 - **Item 8:** the three tests assert their premises (award set, approved leave beside it, the editor open).
 - **Re-pointed tests:**
-  - `g1-sheet-count-b.test.tsx` (Edit… again) is re-pointed on the coordinator's reading (analogy to D3452 160 A), not on a ruling of his. It is named as such in the test, but it rests on that reading (above).
+  - `g1-sheet-count-b.test.tsx` (Edit… again) is re-pointed on the coordinator's reading (analogy to D3492 160 A), not on a ruling of his. It is named as such in the test, but it rests on that reading (above).
   - `msq-guard-rollcall.test.ts`: two rows re-pointed with their reason named (the "make a period" door now carries the war switch's answer). The kind is unchanged.
   - `edit-rights-readers.test.ts`: the count for `ui/interactions.ts` went from 33 to 34, the one new `canEditSched()` after the wait, named.
   - I found no test loosened.

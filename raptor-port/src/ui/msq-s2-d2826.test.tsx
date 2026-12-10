@@ -643,7 +643,7 @@ describe('pins', () => {
     await act(async () => { pastMidnight() })
     expect({ form: !!p.$('#accAddBlock'), counted: workOn('addperson'), day: boxDay('#accAddPostIn') }).toEqual({ form: true, counted: false, day: '2026-07-16' })
   })
-  /* (re-pointed at G1-5 part (g) — his D3452, card 159 A: Escape over two or more boxes changed asks "Discard what you typed?"
+  /* (re-pointed at G1-5 part (g) — his D3492, card 159 A: Escape over two or more boxes changed asks "Discard what you typed?"
      first; answered Discard, it empties and folds the form exactly as these pins hold. Cancel never asks, his D3413 140 A) */
   async function discardAtEscape() {
     const asked = discardStanding()

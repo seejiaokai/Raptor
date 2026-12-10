@@ -2,7 +2,7 @@
 
 The brief: the coordinator's G1-6d brief (chat 325, `D:/raptor-work/325/g1-6d-builder-prompt.md`), over G1-6c's "Part 3 —
 stopped" (`2026-12-08-msq-guard-g1-6c-report.md`); his D3446 (card 156 part 2) for part (a); a blind Fable read's proof for
-part (b), since ruled by him (D3452, the reading under card 159); the security read's note for part (c); his D3413 137 A,
+part (b), since ruled by him (D3492, the reading under card 159); the security read's note for part (c); his D3413 137 A,
 141 A for part (d). Built by a fresh Opus 5.5 on `claude/msq-s1-guard-6ae5e1`, in the checkout
 `D:/raptor-work/chats/guard-323`. Nothing pushed.
 
@@ -26,7 +26,7 @@ part (b), since ruled by him (D3452, the reading under card 159); the security r
 3. **"Calendar…" pressed again at another month** (either calendar's settings, a SANS day, the Leave War's settings): the
    Calendar moves to the month asked for and keeps a holiday sheet read in, a half-typed "Add a holiday" and a changed
    "Every …" exactly as they were; nothing is asked. An unchanged Calendar still jumps to the month asked for. (Before, the
-   Calendar was rebuilt and all three were lost with nothing said.) He has since ruled it so: D3452, the reading under card
+   Calendar was rebuilt and all three were lost with nothing said.) He has since ruled it so: D3492, the reading under card
    159.
 4. **A pick answered Discard after his right to that squadron went** (his Plan of 149 taken while the card stood): the pick
    stops itself; 149 is never entered. Before, it entered 149 and the midnight check moved him home in the same run.
@@ -89,7 +89,7 @@ All from `raptor-port`; logs in `D:/raptor-work/325/`.
 | Under the lock, port 4300 (chosen free): `e2e/msq-guard-discard.spec.ts -g "G1-6d"` | PASS — 4 of 4 |
 | After the code check's two reshapes, under the lock: the browser file's G1-6d and G1-6c cases (its build type-checks first) | PASS — 10 of 10; the touched unit files again (defwin, calendar-reasked, adminclear, calswap, holidayspanel, discard-float) — 146 of 146 |
 | `npm run lint:changed` | first two runs: React Doctor out of time (the machine shared); then two findings, both mine — "prop callback invoked during render" (the Calendar's month move) and "high control-flow complexity" (the clear form) — reshaped as above; then complexity on the Calendar's body; reshaped again; last run under the lock: "no new finding" |
-| `npm run docsize` | two findings, neither this build's: the coordinator's D3452 record — "the map in DECISIONS.md does not match the files — D3452" and "people-accounts.md line 198 states D2396 but does not cite D3452" (a rulings-file change this brief does not allow me); nothing on this build's files |
+| `npm run docsize` | two findings, neither this build's: the coordinator's D3492 record — "the map in DECISIONS.md does not match the files — D3492" and "people-accounts.md line 198 states D2396 but does not cite D3492" (a rulings-file change this brief does not allow me); nothing on this build's files |
 | `npm run readings` | exit 0 — nothing named on this build's files (the listed rows are older rulings rows) |
 | The full unit suite | NOT RUN, as briefed |
 
@@ -147,14 +147,14 @@ close, the shape of "Add a person"), so the pick asks and its closing closes the
 4. **Discard at Logout** closes the "Default window" editor (nothing saved) and puts a clear form back as it opens,
    disarmed (each its own closer, as Help's bug report).
 5. **Part (b): only the month moves** — the Holidays list's year, the tab and the side form stay. On a narrow Calendar
-   (tabs) showing Holidays, the month moves behind its tab. (His D3452 since: "moves to the month asked for, nothing asked".)
+   (tabs) showing Holidays, the month moves behind its tab. (His D3492 since: "moves to the month asked for, nothing asked".)
 6. **Part (c): the form he discarded stays gone** when the pick stops — the closing runs before the pick's last check, as
    the brief placed it; he stays on 142, nothing said.
 7. **Part (d): one check added** (the Undo made, the landing waiting on the save, after Discard), so the re-pointed test
    still proves the wait.
 
 Ruled, cited: his D3446 (card 156 part 2), D3349, D3364 Q-B, Q-B2, D3413 137 A, 141 A, 142 A, 143 A, D3442 reading 6, D1626,
-D3452 (the reading under card 159).
+D3492 (the reading under card 159).
 
 ## Open items
 

@@ -405,7 +405,7 @@ describe('A6 (K2b) — "Add a person" (§18.3; D2598: counted once something is 
       expect(named(), 'the premise').toBe('addperson')
       if (how === 'Escape') ($('#accAddCs') as HTMLInputElement).focus()
       await out()
-      /* (re-pointed at G1-5 part (g) — his D3452, card 159 A: Escape over two or more boxes changed asks first; answered
+      /* (re-pointed at G1-5 part (g) — his D3492, card 159 A: Escape over two or more boxes changed asks first; answered
          Discard, it folds the form as before — Cancel never asks, his D3413 140 A) */
       if (how === 'Escape') {
         const asked = discardStanding()

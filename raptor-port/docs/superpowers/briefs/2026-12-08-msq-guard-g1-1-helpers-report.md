@@ -1,4 +1,4 @@
-# G1-1 — the two helpers' reports, kept whole (chat 321, 8 Dec 26; his D3423)
+# G1-1 — the two helpers' reports, kept whole (chat 321, 8 Dec 26; his D3490)
 
 Each helper built in its own copy, red first; the coordinator cherry-picked each commit onto `claude/msq-s1-guard-6ae5e1` and re-ran the tests here. Their branches were named `-317` before this chat took the number 321.
 

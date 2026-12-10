@@ -266,7 +266,7 @@ describe('G1-1 — the day list\'s OIL award editor (daylist-sheet)', () => {
     expect(counts()).toEqual([4])
     type(`oil-edit-why-${award.id}`, 'Exercise recovery')
     expect(counts()).toEqual([3])
-    /* RE-POINTED at G1-fix3 item 8 (the second walk's R1; the coordinator's reading, by analogy with D3452 160 A): Edit…
+    /* RE-POINTED at G1-fix3 item 8 (the second walk's R1; the coordinator's reading, by analogy with D3492 160 A): Edit…
        pressed again with three boxes changed asks "Discard what you typed?" first — the editor still held while it stands;
        Discard then shuts it, nothing held. (Before: it shut at once, the typing dropped with nothing asked.) */
     press(`dl-oil-edit-${award.id}`)

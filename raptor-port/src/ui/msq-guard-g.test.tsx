@@ -186,7 +186,7 @@ describe('G4 — Cancel and Escape shut it empty; an add leaves it open and empt
     await fillAll()
     ;($('#accAddCs') as HTMLInputElement).focus()
     await esc()
-    /* (re-pointed at G1-5 part (g) — his D3452, card 159 A: Escape over two or more boxes changed asks "Discard what you
+    /* (re-pointed at G1-5 part (g) — his D3492, card 159 A: Escape over two or more boxes changed asks "Discard what you
        typed?" first; answered Discard, it is the same as Cancel, which is what this holds) */
     const asked = discardStanding()
     expect(asked, 'every field changed: the question stands').not.toBeNull()

@@ -12,7 +12,7 @@ moved lines in `state/store.ts`, `state/guard.ts`, `state/pick.ts`, `state/bellt
 `state/undo-wire.ts` and `ui/guard.ts` — find each by its name, the line a hint. Nothing of G1-3 is built.
 
 **You are a fresh Opus builder.** Build **G1-3**, red first: every new test seen failing on the old code before the code
-changes. **Start only once G1-2a and G1-2b are joined** on `claude/msq-s1-guard-6ae5e1` (his D3423: never G1-2, G1-3 and
+changes. **Start only once G1-2a and G1-2b are joined** on `claude/msq-s1-guard-6ae5e1` (his D3490: never G1-2, G1-3 and
 G1-4 built at once — they share the guard's core and the doors); the coordinator names the commit. Commit only where the
 coordinator says; push nothing; never `git stash`; never switch `main`. `raptor-port/node_modules` is a junction to the
 main folder's: never delete through it, never `npm ci`. Report: `raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-g1-3-report.md`,
@@ -37,7 +37,7 @@ and give it as your final reply.
   roll-call tests — the weaker guard, said so"), §16.3's G1-1 (the `form: { at, page }` column), G1-3 and G1-6
   paragraphs, and the merge boundary (F20).
 - His rulings, full rows (`grep -h '^| D3413 |' .claude/decisions-full/*.md`, the same for D3349, D3364, D2825, D2594,
-  D2592, D2627, D2821, D1626, D3225, D3286, D3365, D3350, D3423): the People & accounts page's guard-rail lines
+  D2592, D2627, D2821, D1626, D3225, D3286, D3365, D3350, D3490): the People & accounts page's guard-rail lines
   (`.claude/rules/decisions/people-accounts.md` l.185–196 — "A form with two or more boxes…", "…also asks at … Logout…",
   "Within one squadron nothing on Admin → Users is refused…", "Logout is never refused…"); the design page's question-card
   lines (`.claude/rules/decisions/design.md` l.55–58).
@@ -277,7 +277,7 @@ none). No word on screen but the card's and the Input window's own question as b
 The plan's ~6–8 h. With the roll-call of eighteen presses, the carried answer threaded through five callers that build
 their own opts, Logout's three-question order, the same-squadron ring and two browser files: **~8–10 h** for the whole;
 **~5–6 h** if only Logout is built until he has seen the other drawings (Open item 2). One builder, after G1-2b; never
-beside G1-4 (D3423).
+beside G1-4 (D3490).
 
 ## Report
 
@@ -349,7 +349,7 @@ wins (each says so). What the coordinator decided on top:
    shown, the form gone, nothing stored; where the Tracker cannot come forward, the page unchanged and the form still
    open. Both pinned. **A reading, told to him** (below). The Tracker's Logout road is not changed.
 6. **Off limits, changed:** the seam in `state/guard.ts` and the asker in `ui/guard.ts` are G1-3's to widen (F5 — G1-3
-   alone in the core once G1-2 is joined, D3423); `DiscardCard.tsx` gains a host only. Everything else in "Off limits"
+   alone in the core once G1-2 is joined, D3490); `DiscardCard.tsx` gains a host only. Everything else in "Off limits"
    stands. `OUTSTANDING.md` l.~869 (D2592's question "G1-2's") is corrected by the coordinator to name G1-3, the phone
    road as open (F3).
 
@@ -395,7 +395,7 @@ Each with the pieces that wait and the recommendation put to him (the check's "F
 ## Size, Revision 2
 
 The check's figure: **about 10–12 h** for the whole; **about 3–4 h** for what can be built before his look (item 3).
-One builder, after G1-2b is joined; never beside G1-4 (D3423). This brief is now about 42 KB (Draft 1 was 29 KB).
+One builder, after G1-2b is joined; never beside G1-4 (D3490). This brief is now about 42 KB (Draft 1 was 29 KB).
 
 
 ## Revision 3 — the second build, G1-3b (chat 323, 8 Dec 26) — this section wins over every section above
@@ -517,7 +517,7 @@ helper's behaviour stays. **No word on screen changes** — the card and its nam
 
 ### Size and order
 
-About **4–5 h**. One builder (his D3423 — never beside G1-2b, G1-4 or G1-6). After it: G1-2b, G1-4, G1-6, then G1-5,
+About **4–5 h**. One builder (his D3490 — never beside G1-2b, G1-4 or G1-6). After it: G1-2b, G1-4, G1-6, then G1-5,
 G1's FULL check and the join. Report: `2026-12-08-msq-guard-g1-3b-report.md`, its roll-call table refilled (no blank
 cell), failing-first evidence per test, every reading met named.
 

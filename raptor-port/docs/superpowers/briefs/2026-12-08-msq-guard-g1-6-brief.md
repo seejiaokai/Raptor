@@ -19,7 +19,7 @@ first: every new test seen failing on the old code before the code changes. **St
 caret listener, look A and the card's place in the app's Escape list are what you reuse — read its report for what the
 card already does); G1-6 works in
 other files than the doors, so it may run **beside G1-5** (the plan: "beside G1-5 (other files)"), **never beside a
-builder in the guard's core** (his D3423) — **you change no door, and neither `ui/guard.ts` nor `state/guard.ts`; if you
+builder in the guard's core** (his D3490) — **you change no door, and neither `ui/guard.ts` nor `state/guard.ts`; if you
 need to, stop and ask the coordinator for your turn.** The coordinator names the commit. Commit only where it says; push
 nothing; never `git stash`; never switch `main`; `raptor-port/node_modules` is a junction — never delete through it,
 never `npm ci`. Report: `raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-g1-6a-report.md` or
@@ -43,7 +43,7 @@ never `npm ci`. Report: `raptor-port/docs/superpowers/briefs/2026-12-08-msq-guar
   narrowing his 4 Sep 26 rule and D2176 for half-filled forms only, "every menu and picker still closes on a tap
   outside"; 122 B — the card at the press on a phone too), D2176 (the OIL award editor's click-away), D641 (the windows
   that leave the page working), D1622 (the Input window's own question), D1626 (the card at the control; its row's
-  reading on Escape), D3225, D3286, D3365, D3349, D2825, D3350, D3423. The Leave War page's line on the award editor
+  reading on Escape), D3225, D3286, D3365, D3349, D2825, D3350, D3490. The Leave War page's line on the award editor
   (`.claude/rules/decisions/leave-war.md` l.72 — already states 121 A); the design page l.55–58.
 - **Before touching the Leave War's files:** `.claude/rules/decisions/leave-war.md` and `.claude/rules/seams/leave-war.md`;
   **before the Tracker's:** `.claude/rules/decisions/tracker.md` and `.claude/rules/seams/tracker.md` (a third app: it
@@ -206,7 +206,7 @@ re-pointed with the ruling named (D3413 140 A, D3364 121 A).
 ## Off limits — stop and report if one seems to need a change
 
 The doors and the guard's core (`ui/guard.ts`, `state/guard.ts`, `state/store.ts`, `state/pick.ts`, `state/belltap.ts`,
-`ui/topstate.ts`, `state/undo-wire.ts` — D3423); `undo/timeline.ts`; `src/engine/`; the Input window's own question;
+`ui/topstate.ts`, `state/undo-wire.ts` — D3490); `undo/timeline.ts`; `src/engine/`; the Input window's own question;
 G1-2a's helper's behaviour; the bell chat's files (`ui/AdminPage.tsx`, `ui/guardnote.ts`, `ui/topbits.tsx`,
 `ui/DisplayPanel.tsx`); `ui/UsersPanel.tsx` and `ui/SquadronsPanel.tsx` unless Open item 1 gives them to G1-6 after G1-5;
 `tracker/app/core.js` beyond its Escape and close roads for the three forms. **The Leave War's sheet files are G1-6's on
@@ -271,7 +271,7 @@ wins (each says so). What the coordinator decided on top:
      `tracker/role.js` beside `onTrackerFormCount` / `trackerFormCount`, installed by the app (the Tracker never imports
      the app); the flex settings' and the Tracker's Escape standing aside; one browser file. Report `…-g1-6b-report.md`.
    - They touch different files and **may run side by side** (the check), each beside G1-5, **never beside a builder in
-     the guard's core** (D3423). **Each needs the coordinator's word, before it starts, on which file holds its
+     the guard's core** (D3490). **Each needs the coordinator's word, before it starts, on which file holds its
      card-layer CSS**: `27-ask-card.css` is G1-2a's and was changed by it. The planner's recommendation: each in its own
      surface's stylesheet, never both in `27-ask-card.css`.
 2. **Row E moves to G1-5** (the check's question 1): Escape on Admin → Users' "Add a person", a man's row and Give

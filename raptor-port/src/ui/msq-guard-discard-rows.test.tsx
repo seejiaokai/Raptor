@@ -312,7 +312,7 @@ describe('G1-5 (a) — Admin → Squadrons: one form open at a time (his D3413 1
   })
 })
 
-/* ================= G1-5 part (g) — his D3452 (9 Dec 26, round five "all as recommended") ================= */
+/* ================= G1-5 part (g) — his D3492 (9 Dec 26, round five "all as recommended") ================= */
 /* card 159 A: Escape over a form with two or more boxes changed asks, the card at the open form's own top right corner,
    inside it (AskCard's no-control place with the form as the frame — right −8, top +48, as his D3436 152 A for a window
    with no ✕); card 160 A: the open row's own name pressed again asks, the card under the name; card 161: Keep editing at a
@@ -321,7 +321,7 @@ const corner = (sel: string) => $(`${sel} [data-ask-corner]`)
 const rowOf = (pid: string) => `.acc-row.od-row-on[data-person="${pid}"]`
 async function focusIn(sel: string) { await act(async () => { ($(sel) as HTMLElement).focus() }) }
 
-describe('G1-5 (g) card 159 A — Escape over a changed Admin form asks, the card at the form\'s top right corner (his D3452)', () => {
+describe('G1-5 (g) card 159 A — Escape over a changed Admin form asks, the card at the form\'s top right corner (his D3492)', () => {
   it('Hex\'s row, two boxes, Escape: the card from the row\'s corner, "Hex"; Keep editing — as typed, the keys in his box; Escape, Discard — closed, the keys on his row', async () => {
     await app('hunter')
     await hexTwoBoxes()
@@ -400,7 +400,7 @@ describe('G1-5 (g) card 159 A — Escape over a changed Admin form asks, the car
   })
 })
 
-describe('G1-5 (g) card 160 A — the open row\'s own name pressed again asks, the card under the name (his D3452)', () => {
+describe('G1-5 (g) card 160 A — the open row\'s own name pressed again asks, the card under the name (his D3492)', () => {
   it('Hex\'s row, two boxes, his name pressed again: the card under it; Keep editing — as typed; again, Discard — folded', async () => {
     await app('hunter')
     await hexTwoBoxes()
@@ -435,7 +435,7 @@ describe('G1-5 (g) card 160 A — the open row\'s own name pressed again asks, t
   })
 })
 
-describe('G1-5 (g) card 161 — Keep editing at a card naming a row his search hides clears the search (his D3452, D3413 142 A)', () => {
+describe('G1-5 (g) card 161 — Keep editing at a card naming a row his search hides clears the search (his D3492, D3413 142 A)', () => {
   it('Hex\'s row, two boxes, "outl" typed in the search, Outlaw\'s row pressed: the card "Hex"; Keep editing — the search cleared, Hex\'s row shown as typed, the keys in it', async () => {
     await app('hunter')
     await hexTwoBoxes()
@@ -470,10 +470,10 @@ describe('G1-5 (g) card 161 — Keep editing at a card naming a row his search h
 
 /* G1-FIX2 ITEM 15 — ESCAPE ON "+ NEW SQUADRON" (the full check's C-A09 / C-E08, reproduced by the host on the frozen build):
    every other Admin form — "Add a person", a Users row, a squadron's row, a place's row — closes on Escape, quietly at one box,
-   and asks at two, the card at the form's top right corner (his D3452 card 159 A; D3413 140 A); "+ New squadron" did nothing
+   and asks at two, the card at the form's top right corner (his D3492 card 159 A; D3413 140 A); "+ New squadron" did nothing
    on Escape. It now does the same, with the same corner mark — THE COORDINATOR'S READING (no ruling names "+ New squadron"'s
-   Escape; D3452 159 A names the squadron's and the place's rows, and "Add a person" asks so), put to him. */
-describe('G1-fix2 item 15 — Escape on "+ New squadron" (the coordinator\'s reading, as its siblings, D3452 159 A)', () => {
+   Escape; D3492 159 A names the squadron's and the place's rows, and "Add a person" asks so), put to him. */
+describe('G1-fix2 item 15 — Escape on "+ New squadron" (the coordinator\'s reading, as its siblings, D3492 159 A)', () => {
   const unitsNow = () => units().map(u => u.id).sort().join(',')
   async function newSquadron(two: boolean) {
     await app('saber')

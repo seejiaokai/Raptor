@@ -24,7 +24,7 @@ Proof tests (in `D:/raptor-work/325/reads2/fable-scratch/`): `g1b-fable-proof-oi
 - **Does it write OIL?** No. Nothing is credited; only typing is lost.
 - **Fix, step by step:**
   1. In `OilTracker.tsx`, stop keying `CreditForm` by the men picked (remove `key={selIds.join('|')}`), so adding or removing a man keeps the amount, date, reason and given-by. `CreditForm` already takes `ids` as a prop and reads it at Save; check `defs`/`shownHalf` (an HO's half) still recompute from the new `ids` — they are derived per render, so they do.
-  2. For the last picked man's own name pressed again (the press that empties the pick and so folds the bar): in the click listener (`:489`), treat a click on a `[data-oilpick]` cell whose row is the **only** one picked as a click that closes the bar — `barClose` true for that case — so with `barBoxes >= 2` it asks, the card under the name, as his D3452 card 160 A does for a row's own name on Admin.
+  2. For the last picked man's own name pressed again (the press that empties the pick and so folds the bar): in the click listener (`:489`), treat a click on a `[data-oilpick]` cell whose row is the **only** one picked as a click that closes the bar — `barClose` true for that case — so with `barBoxes >= 2` it asks, the card under the name, as his D3492 card 160 A does for a row's own name on Admin.
   3. Tests: turn the two `F1` proofs round (reason kept after a second name; the card stands and the bar stays after his own name). Add the pin "picked alone, his name again: folds quietly".
 - **His to decide (a reading nobody listed):** whether his own name pressed again on the credit bar asks, as an Admin row's does. Step 1 needs no ruling: it loses nothing and asks nothing.
 
@@ -86,7 +86,7 @@ Proof tests (in `D:/raptor-work/325/reads2/fable-scratch/`): `g1b-fable-proof-oi
 8. **Asking where it must not.** Cancel and Save go to each form's own close, never through the asker (Sheet's `leave` is wired only to ✕, tap outside, Escape and a grid day). One box closes quietly at every new ask I read. A slide of the OIL list folds nothing. Search and filter boxes are in no count.
 9. **Head ✕ of the Leave War's windows.** Each old ✕'s handler equals its window's `onClose` (BidPicker and the closed note: `closeKeeping`; "Selected days": `closeKeeping`), so the guarded close closes exactly as the ✕ did. Every `SheetX` sits inside its `Sheet`.
 10. **Admin → Users slots.** The row, Give access and "Add a person" are three separate slots; opening one never replaces another, so only same-slot swaps can lose typing, and those ask.
-11. **Older tests re-pointed.** Thirteen older tests changed; each names its ruling (D3413, D3442, D3446, D3452, D2175 as the builder's change). None is loosened without one. The `throughBy` change in `msq-guard-doors.test.tsx` makes the test stricter (the card asserted before Discard).
+11. **Older tests re-pointed.** Thirteen older tests changed; each names its ruling (D3413, D3442, D3446, D3492, D2175 as the builder's change). None is loosened without one. The `throughBy` change in `msq-guard-doors.test.tsx` makes the test stricter (the card asserted before Discard).
 
 ---
 

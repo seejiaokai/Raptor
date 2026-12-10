@@ -471,9 +471,9 @@ describe('G1-fix2 item 2 (a) — another man added or removed keeps the bar as t
 })
 
 /* (b) THE LAST MAN'S OWN NAME PRESSED AGAIN FOLDS THE BAR — so with two boxes it asks, the card under the name, as an Admin
-   row's own name pressed again does (his D3452 card 160 A). THE COORDINATOR'S READING, by analogy with D3452 — to be put to
+   row's own name pressed again does (his D3492 card 160 A). THE COORDINATOR'S READING, by analogy with D3492 — to be put to
    him: no ruling names the credit bar's name. Picked alone, nothing typed: one box, folds quietly (D3442 reading 7). */
-describe('G1-fix2 item 2 (b) — the last picked man\'s own name pressed again (the coordinator\'s reading, by analogy with D3452 160 A)', () => {
+describe('G1-fix2 item 2 (b) — the last picked man\'s own name pressed again (the coordinator\'s reading, by analogy with D3492 160 A)', () => {
   it('picked and a reason typed (two boxes), his own name clicked again: the card under his name, the bar as typed', async () => {
     await tracker()
     const before = oilRecord()

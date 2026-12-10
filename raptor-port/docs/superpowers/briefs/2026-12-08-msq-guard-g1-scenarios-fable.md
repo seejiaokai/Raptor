@@ -2,7 +2,7 @@
 
 Read only. Nothing run, nothing built, no other designer's list or reader's report opened. Read: the scenarios brief; the
 KR plan §3, §5, §8.3, §16 whole; the full rows D3349, D3364, D3413, D2825, D2594, D2627, D2821, D2592, D2176, D3365,
-D1626, D3225, D3423, D2630; the People & accounts page's guard-rail lines; the Leave War page's award-editor line; the
+D1626, D3225, D3490, D2630; the People & accounts page's guard-rail lines; the Leave War page's award-editor line; the
 G1-2 brief with Revision 2 and its Fable check; the G1-1 survey and the helpers' report; both drawings' READMEs and
 SUMMARY; the bug-check order §7.0 and §7.11 (lessons 1–54); `walk-scripts.md` §2, §4, §8, §9.
 

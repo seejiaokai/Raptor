@@ -175,7 +175,7 @@ the forms' second-line names as a table for the Fable word read; every reading m
 Each fix below is the check's own wording, taken whole: open `2026-12-08-msq-guard-g1-2-brief-fable-check.md` and apply
 its "Fix" block for each finding named, exactly as written. What the coordinator decided on top:
 
-1. **G1-2 is split, one builder after the other (the check's question 4; D3423 — never two builders in the guard's
+1. **G1-2 is split, one builder after the other (the check's question 4; D3490 — never two builders in the guard's
    core):** **G1-2a** — the helper (F12's shape), the card (F1, F7), Keep editing and the caret (F2, F6, F9), the
    carried answer, the choke point (F4), and the doors of the pick (the bar, the ☰ menu's row, "Edit on 142 →") and the
    switch (the name badge, the ☰ menu's switch line, the Input window's chip) — F5's items 1 and 2. **G1-2b** — the
@@ -377,7 +377,7 @@ the touched files' own tests, `lint:changed`, `docsize`, `npm run readings` (non
 `ui/AdminPage.tsx`, `ui/guardnote.ts`, `ui/topbits.tsx`, `ui/DisplayPanel.tsx` (the bell chat's — read only); `undo/timeline.ts`;
 `src/engine/`; `ui/UsersPanel.tsx` (read only — G1-5's next); the Leave War's sheet files. No new words on screen.
 
-**Size:** about 6–8 h (the bell 3–4 h, the switch and pick presses 2–3 h, items 4–8 about 1–2 h). One builder (D3423).
+**Size:** about 6–8 h (the bell 3–4 h, the switch and pick presses 2–3 h, items 4–8 about 1–2 h). One builder (D3490).
 
 
 ### Revision 4a — the Fable check folded in (chat 323, the night of 8 Dec 26) — wins over Revision 4 where they differ

@@ -23,7 +23,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { HOOKS } from '../engine/hooks'
 import { askDiscardAt } from '../state/guard'
 
-/* THE OPEN ROW'S TOP RIGHT CORNER, FOR "DISCARD WHAT YOU TYPED?" AT ESCAPE (G1-5 part (g) — his D3452, card 159 A; the same
+/* THE OPEN ROW'S TOP RIGHT CORNER, FOR "DISCARD WHAT YOU TYPED?" AT ESCAPE (G1-5 part (g) — his D3492, card 159 A; the same
    mark as Admin → Users', ui/UsersPanel.tsx ASK_CORNER: the card stands 8px in from the row's right edge, 48px down from its
    top, as ui/AskCard.tsx stands it in a window with no ✕ — named for his look in the G1-5 report as R15, reached without the card's file) */
 const ASK_CORNER = { position: 'absolute', right: 8, top: 39, width: 44, height: 0, pointerEvents: 'none' } as const
@@ -239,7 +239,7 @@ export function SquadronsPanel({ shown = true }: { shown?: boolean } = {}) {
     }
     setOpen(next)
   }
-  /* THE OPEN ROW CLOSED BY ITS OWN NAME PRESSED AGAIN, OR BY ESCAPE — ASKING FIRST (G1-5 part (g) — his D3452: card 160 A, "a
+  /* THE OPEN ROW CLOSED BY ITS OWN NAME PRESSED AGAIN, OR BY ESCAPE — ASKING FIRST (G1-5 part (g) — his D3492: card 160 A, "a
      squadron's row on Admin → Squadrons pressed again the same", the card under the name; card 159 A, at Escape the card at
      the row's own top right corner, `at`): two or more boxes changed → "Discard what you typed?"; Discard closes it where it
      is still the row asked about; fewer, it closes at once as before */
@@ -252,11 +252,11 @@ export function SquadronsPanel({ shown = true }: { shown?: boolean } = {}) {
   const toggle = (kind: 'unit' | 'place', id: string) => (isOpen(kind, id) ? closeAsking() : swapTo({ kind, id }))
   const close = () => setOpen(null)
   /* ESCAPE CLOSES AN OPENED ROW AS ITS CANCEL DOES ((p), his D2396: "The rows on Admin → Squadrons, which open the same way,
-     get the same" — narrowed by D3413 140 A and D3452: over two or more boxes changed it asks first, above), while this page
+     get the same" — narrowed by D3413 140 A and D3492: over two or more boxes changed it asks first, above), while this page
      is on his screen. Its closer reads the latest draw.
      …AND "+ NEW SQUADRON" THE SAME (G1-fix2 item 15 — the full check's C-A09 / C-E08): it was left out as "a form of typed
      words, not a row", so Escape did nothing on it while every other Admin form — "Add a person" among them — closes on
-     Escape, quietly at one box, asking at two with the card at its top right corner (his D3452 card 159 A, D3413 140 A).
+     Escape, quietly at one box, asking at two with the card at its top right corner (his D3492 card 159 A, D3413 140 A).
      THE COORDINATOR'S READING (no ruling names this form's Escape), put to him: it does the same, the same corner mark, the
      keys back on "+ New squadron" once it closes */
   const rowKey = shown && open ? (open.kind === 'new' ? (master ? 'new:' : null) : `${open.kind}:${open.id}`) : null

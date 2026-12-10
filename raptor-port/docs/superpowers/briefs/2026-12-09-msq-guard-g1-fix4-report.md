@@ -82,7 +82,7 @@ Logs in `D:/raptor-work/325/gfix4/`.
 
 ## The coordinator's readings (said in the code comments and tests, no tag)
 
-1. **Item 5** — "Edit…" on another award over two typed boxes asks, **by analogy with D3452 160 A** (another row opened over a
+1. **Item 5** — "Edit…" on another award over two typed boxes asks, **by analogy with D3492 160 A** (another row opened over a
    half-typed one asks, as D3413 139 A).
 2. **Item 6** — **Move is a door** (another line's button that closes the window), not this editor's Cancel, which D3413
    140 A spares — so it asks.

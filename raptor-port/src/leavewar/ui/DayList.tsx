@@ -169,14 +169,14 @@ export function DayListSheet({
   /* "EDIT…" PRESSED AGAIN ON THE AWARD ALREADY OPEN ASKS AT TWO BOXES (G1-fix3 item 8 — the second walk's R1; his D3349:
      two boxes are never lost silently): it folded the editor and dropped what was typed, nothing asked. Now "Discard what you
      typed?" first, the card under that "Edit…" — THE COORDINATOR'S READING, by analogy with an Admin row's own name pressed
-     again (D3452 160 A), as the OIL credit bar's last man's own name asks (fix round 2's item 2). Keep editing — the editor
+     again (D3492 160 A), as the OIL credit bar's last man's own name asks (fix round 2's item 2). Keep editing — the editor
      as typed; Discard — it folds, nothing saved; one box — it folds quietly, as before.
      ASK ABOUT THE AWARD EDITOR, THEN DO THE PRESS — ONE HELPER FOR EVERY PRESS OF THIS LIST THAT LOSES IT (G1-fix4 items 5
      and 6 — the fourth reads' Fable F2 and F3, Opus F2 and F3, the security read's aside C; his D3349: two boxes are never
      lost silently). Three presses asked here lose the editor's typing (the fourth reads named them; the fifth found three
      more, below): "Edit…" again on its own award (above); "Edit…" on ANOTHER award
      of the day, which opened that award's editor over it, nothing asked — THE COORDINATOR'S READING, by analogy with
-     D3452 160 A (another row opened over a half-typed one asks, as D3413 139 A); and "Move" on another line, which closed
+     D3492 160 A (another row opened over a half-typed one asks, as D3413 139 A); and "Move" on another line, which closed
      the whole list straight away (Matrix.tsx onMove) — THE COORDINATOR'S READING: Move is a door (another line's button that
      closes the window), not this editor's Cancel, which D3413 140 A spares. Each now counts the editor as the window's own
      count does (only while it is drawn — its award still on the day): at two boxes "Discard what you typed?" first, the card

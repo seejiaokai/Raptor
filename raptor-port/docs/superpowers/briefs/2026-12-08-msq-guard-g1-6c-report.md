@@ -88,7 +88,7 @@ All from `raptor-port`; output in `D:/raptor-work/325/`.
 | Under the checks lock: `npm run build` | PASS |
 | Under the lock, port 4351: `e2e/msq-guard-discard.spec.ts -g "G1-6c"` | PASS — 6 of 6 |
 | Under the lock, port 4351: the G1 browser file whole and every browser file that opens the Input window — `msq-guard-discard`, `inputs-calendar`, `inputs-sans-calendar`, `datecal`, `oilwait`, `sched-phone`, `feedback-marks`, `oil-uncancel-load`, `input-allavail`, `grouprow`, `board-undo-land`, `keys-windows`, `geometry` | 471 passed, 6 failed — all six in `geometry` (the board at 390px, the burger drawer, the crew-day picker), with "net::ERR_INSUFFICIENT_RESOURCES" and workers force-killed: the machine ran out. Run alone under the lock: PASS — 14 of 14 (the six and their siblings by the same names) |
-| `npm run docsize` | one finding, not this build's: "the map in DECISIONS.md does not match the files — D3447 (in people-accounts.md)" — the coordinator's D3447 commit; its fix is `backlog-archive.mjs --rulings`, a rulings-file change this brief does not allow me. A readings finding on my own comment in `InputWindow.tsx` (it spoke of "until he answers") was fixed by rewording; nothing else |
+| `npm run docsize` | one finding, not this build's: "the map in DECISIONS.md does not match the files — D3491 (in people-accounts.md)" — the coordinator's D3491 commit; its fix is `backlog-archive.mjs --rulings`, a rulings-file change this brief does not allow me. A readings finding on my own comment in `InputWindow.tsx` (it spoke of "until he answers") was fixed by rewording; nothing else |
 | The full unit suite | NOT RUN, as briefed |
 
 **Two failures that are not this build's** — each run on HEAD's own `InputWindow.tsx`, `DaysWindow.tsx` and
@@ -173,7 +173,7 @@ D1626 (the card at the control pressed); D3442 reading 8 (the holiday form stays
 2. Reads owed: Astra and a fresh, blind Opus on the finished code (the standing code read); Fable on his standing call
    for the multi-squadron build's bug checks.
 3. The two failing tests that are not this build's (above) — for the coordinator to file or re-point; and the document
-   check's D3447 map line (`backlog-archive.mjs --rulings`).
+   check's D3491 map line (`backlog-archive.mjs --rulings`).
 4. Not pressed: the pop-up on the Scheduler Board (the same component and shape as Edit Schedule's — tested on Edit
    Schedule only); the Calendar's swaps on a phone (tabbed: the Month and Holidays tabs, the side form a foot panel).
 5. The view switch with the pop-up up is reached here by the keys only: the pop-up's grey round covers the badge, and

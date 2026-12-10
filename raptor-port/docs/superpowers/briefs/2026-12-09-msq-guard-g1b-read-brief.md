@@ -29,7 +29,7 @@ Read the whole files the patch touches, not only the hunks, and the earlier G1 c
 
 ## The promise — his rulings (open each full row: `grep -h '^| D3413 |' .claude/decisions-full/*.md`, the shell)
 Read `.claude/rules/decisions/people-accounts.md` (the lines citing D2825, D3349, D3364, D3368, D3413, D3436, D3442,
-D3446, D3452) and the full rows of **D3349, D3364, D3413, D3436, D3442, D3446, D3452, D2825, D2594, D2592, D3368,
+D3446, D3492) and the full rows of **D3349, D3364, D3413, D3436, D3442, D3446, D3492, D2825, D2594, D2592, D3368,
 D2821, D1622, D1626, D2396**. In short, and only as a guide — the rows win:
 - A form with two or more boxes filled or changed is never lost silently: at a squadron pick, the view switch, a page
   change within one squadron, a bell line, Undo or Redo, Logout, ✕ and Escape (never Cancel), a tap outside a sheet,
@@ -38,8 +38,8 @@ D2821, D1622, D1626, D2396**. In short, and only as a guide — the rows win:
   nothing is refused for open work (only "Not saved" refuses, D2594). The Input window asks at one change and keeps its
   own question (D1622, D3413 141 A). A box that saves itself never counts; a search or filter box never counts. Keep
   editing: nothing happens, the step is not taken, the caret goes back, the menu it came from closes, the form is
-  brought back into view (D3442 1–3), letting go of a search or Filter tick that hides it (D3452). Escape on a changed
-  Admin row asks at the form's top right corner (D3452). Discard at an Undo closes only what that Undo would close, with
+  brought back into view (D3442 1–3), letting go of a search or Filter tick that hides it (D3492). Escape on a changed
+  Admin row asks at the form's top right corner (D3492). Discard at an Undo closes only what that Undo would close, with
   no second note (D3442 9, 10; D3446). Logout asks one card naming every changed form (D3436 148 A). A window with no ✕
   asks at its top right corner (D3436 152 A). The OIL tracker's award editor is named "OIL tracker", the credit bar
   "OIL credits · <names>", apart (D3442 13, 16). OIL is earned leave, never pay.
