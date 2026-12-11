@@ -3000,3 +3000,17 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The check's rules ("a line is new", "this word names a section") were changed five times across a plan review, two code reads and two fix reads. Unit tests on made-up lines passed every time; it was the replay of the real file's 49 past changes, and the readers' probes over every real line, that showed each new rule's false alarms or misses (word clues wrong 6 times in 8; a fix for one reader's case brought back another's; the last round still turned up one borderline case).
 **Suggested improvement:** For any check that guesses: write the history replay (every past change to the guarded file, run as if new) and a whole-file probe (each real line, reworded and made new) before the first version, keep both as scripts beside the tests, and re-run both after every fix round — report the fail/note counts with each round.
 **Principle:** A heuristic check is judged by its false-alarm and miss rates on real data; a fix that passes its own made-up test can move the error elsewhere, so the real-data replay must run after every change, not once.
+
+
+### Observation 1303: A closing report said "stays filed" for work that had no backlog item
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 348, finishing chat 346's records ([CI-SPEED] archived); numbered past 1302, the highest found on the open branches
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the checkpoint sweep before a handoff — what the closing report calls filed
+
+**Issue:** chat 346's report to the owner said the idea of skipping `main`'s repeat check after a merge "stays filed for a careful design later". No backlog item, priority line or handoff line held it; the next chat found it only by reading the earlier chat's transcript before archiving the item it belonged to. Had the item been archived without that read, the follow-up would have been lost while the owner believed it was kept.
+**Suggested improvement:** in the handoff's sweep, list every sentence of this chat's reports to him that says "filed", "kept", "left for later" or "a job of its own", and check each names an item that exists in the backlog by its id; a report line naming work to keep carries that item's id.
+**Principle:** a promise to keep something for later is only kept if the report that makes it names where it is kept; sweep the reports' promises, not just the work done.
