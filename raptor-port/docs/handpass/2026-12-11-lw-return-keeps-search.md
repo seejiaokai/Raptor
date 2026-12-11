@@ -100,4 +100,33 @@ phone and desktop, by Sonnet walkers in their own worlds, the host opening every
 Astra's code read (a low-risk change, D3471); fix and re-walk; join into the batch through the guard rail branch; the
 sheet closed with its `Walk:` line; the questions above to him.
 
+**Chat 357 (11 Dec 26) — the owed tests and the walkers' possible faults, each reproduced by the host:**
+- The two owed red-first tests written: `src/leavewar/ui/warask.test.tsx` (the Calendar's new-period offer,
+  `openNewPeriod`) and `src/ui/oilperiod-offer.test.tsx` (the schedule's "create the period") — each FAILED with its
+  one `showWarGrid()` call taken out and passed with it put back; 16/16 in the two files.
+- Walker A's (1), the Grid's place down the page lost after Balances: NOT A FAULT — walker A's `balTab()` scrolls the
+  window to the top before pressing the tab, so the grid's remembered place became 0 by the script's own scroll. The
+  host's probe (`scripts/handpass/r356/r357-host-gridy.mjs`, frozen build of `55ef90f86`, pictures
+  `D:/raptor-work/357/walk/host-gridy/`): the tab row is not pinned (at y 47 on a desktop the top bar already covers
+  it — a person scrolls up to press it); pressed where it shows (y 20): Grid → Balances → Grid and Grid → Balances →
+  Help → back on Balances → Grid both land at y 20, desktop and phone, 0 console errors.
+- Walker A's (2), the first frame after pressing Leave War drawn dimmed: NOT A FAULT — every page fades in over 0.15 s
+  (`02-shell.css` `.page.on{animation:pagein}`), the same on any page.
+- Walker B2's (1), Ranger archived while Balances was hidden and still listed on return: NOT A FAULT — Balances lists
+  the people on the grid in the period shown, read fresh at each draw (`BalancesPage.tsx`, reading 9), and an archived
+  man stays on the grid for his days before the archive (his D323); the same with or without the trip.
+- Walker B2's (2), a desktop person window left open coming back with the page: NOT NEW — the window is the grid's
+  (`Matrix.tsx`), which stays mounted while he is away, as it did before this change; a desktop window does not block.
+- Walker B2's (3), squadron 150 showing JAN – DEC 26 with nobody and no "No leave period yet": NOT A FAULT of this
+  change — each squadron has its own leave world, and on this demo build a new squadron's world starts with the demo's
+  seeded period (`sync.ts` `swapWarWorld`, `seedDemo` true); "No leave period yet" shows only where a world holds no
+  period at all (`LeaveWarPage.tsx` `hasNoWar`). Demo data (D22, D56).
+- Walker B2's midnight pictures, opened by the host (`D:/raptor-work/356/walk/b2/wb9-d/07`, `11`, `15`, `17`): across
+  midnight with the war hidden the today ring moved Fri 11 → Sat 12; across New Year the leave figures rolled over on the
+  grid and on Balances alike, Balances back with Days taken and "Ranger" kept.
+- Built for the re-walk: `npm run build` at `2bb2ac5ba` (typecheck included) clean; frozen `D:/raptor-work/357/dist-2bb2ac5`
+  (bundle `index-B7n4hQKw.js`). The re-walk and the first walk's gaps: two Sonnet walkers, brief
+  `docs/superpowers/briefs/2026-12-11-lw-return-keeps-search-rewalk-brief.md`; the fix commit's narrow read: a fresh
+  Opus, brief `D:/raptor-work/357/nread/brief.md`.
+
 **Walk:** NOT DONE — handed to the next chat at chat 353's 72% (11 Dec 26).
