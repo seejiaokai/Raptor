@@ -5113,18 +5113,21 @@ export function openNewPeriod(from: string, to: string, pass: PageOpts = {}): vo
   const free = (): boolean => me() === who && pageUnit('own') === unit && !createWarProblem('a period', from, to)
   const o: PageOpts = { ...pass, still: () => (!pass.still || pass.still()) && free() }
   /* (the ask is left once the page is there — the door's `then`, step KR-4, F2: a door stopped after its ask leaves none) */
-  /* (the grid in front, under the sheet — Astra's read of [LW-RETURN-KEEPS-SEARCH], finding 1: a period made here lands on
-     its first day on the grid, and since his D3606 a war left from Balances keeps Balances up — showWarGrid below) */
-  setPage('leavewar', o, () => { showWarGrid(); askNewWar({ from, to }); raptorNotify() })
+  /* (a period made from this ask lands on its first day on the grid — the sheet's Create puts the grid in front then
+     (WarSheet.tsx, showWarGrid below); the ask alone, cancelled or refused, leaves the page he left as it was, since his
+     D3606 Balances too — Astra's read of [LW-RETURN-KEEPS-SEARCH], finding 1; the fix round's narrow read, finding 1) */
+  setPage('leavewar', o, () => { askNewWar({ from, to }); raptorNotify() })
   raptorNotify()
 }
 
 /* THE GRID IN FRONT, FOR A DOOR FROM ANOTHER PAGE THAT ASKS FOR A DAY OR A NEW PERIOD (the two blind reads of
    [LW-RETURN-KEEPS-SEARCH], 11 Dec 26): since his D3606 a war left from Balances keeps Balances up, and the return lands on
    it — but a door that brings the war forward to SHOW something on the grid (a day, a period just made, a change undone)
-   is no return: the grid comes to the front, Approvals' visit ended, as the bell's line does (openWarAt). Used by the
-   Calendar's new-period offer (above), the schedule's "create the period" (ui/interactions.ts) and an Undo or Redo
-   pressed on another page (state/undo-wire.ts). View state only — not saved, not undone. */
+   is no return: the grid comes to the front, Approvals' visit ended, as the bell's line does (openWarAt) — save that the
+   bell's line also shuts an OIL tracker left up and this does not (the fix round's narrow read, finding 2: not new with
+   D3606, filed in [LW-RETURN-KEEPS-SEARCH]). Used by the Calendar's new-period offer once its period is made
+   (ui/WarSheet.tsx create), the schedule's "create the period" (ui/interactions.ts) and an Undo or Redo pressed on another
+   page (state/undo-wire.ts). View state only — not saved, not undone. */
 export function showWarGrid(): void {
   setApprMode('off')
   setBalancesUp(false)

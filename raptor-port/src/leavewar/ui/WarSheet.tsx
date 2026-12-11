@@ -18,6 +18,7 @@ import './bidpicker.css'
 import { Sheet, SheetX } from './Sheet'
 import { changedBoxes } from './sheetcount'
 import { askOtherSheets } from './sheetask'
+import { showWarGrid } from '../sync'
 
 const WHY: Record<string, string> = {
   overlap: 'Those dates overlap a leave war that already exists. A day can only belong to one.',
@@ -91,6 +92,12 @@ export function WarSheet({ onClose, initial = null, raised = false }: {
       // selecting it and jumping to its start is the thing that saves the
       // taps. Wars don't overlap, so start+end names exactly the new one.
       const made = getState().wars.find(w => w.period.start === start && w.period.end === end)
+      /* …on the grid, for a sheet another page asked for (`initial` — the Calendar's new-period offer, sync.ts
+         openNewPeriod): since his D3606 a war left from Balances keeps Balances up, and the first day of the period just
+         made is shown on the grid. Only here, at the period made — a cancelled or refused ask leaves the page he left
+         (Astra's read of [LW-RETURN-KEEPS-SEARCH], finding 1; the fix round's narrow read, finding 1). "+ New period"
+         pressed on the war itself is as before. */
+      if (made && initial) showWarGrid()
       if (made) { selectWar(made.period.id); focusDay(start) }
       return onClose()
     }

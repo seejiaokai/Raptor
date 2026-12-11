@@ -1,5 +1,20 @@
 # The file map — where each source file lives and what it does
 
+11 Dec 26 on `claude/lw-return-search-353` (chats 353, 356, 357 — [LW-RETURN-KEEPS-SEARCH], his D3605, D3606: left from
+Balances, the Leave War comes back on Balances as he left it). **Changed:** `src/leavewar/LeaveWarPage.tsx` (the page's
+leave no longer puts Balances down; a return onto Balances keeps the grid off screen and the window at its top; the
+window's bottom pad class `lw-bal-on` follows the war on screen; the page unmounting puts Balances down),
+`src/leavewar/sync.ts` (new `showWarGrid` — Approvals off, Balances down — for a door that brings the war forward to
+show a day or a new period; used by `openNewPeriod`), `src/state/undo-wire.ts` (an Undo or Redo pressed on another page
+that lands on the war with a day puts the grid in front), `src/ui/interactions.ts` (the schedule's "create the period"
+the same), `src/leavewar/ui/lwnav.ts` and `src/leavewar/ui/BalancesPage.tsx` (comments), the tests
+`src/leavewar/ui/balances.test.tsx`, `src/leavewar/undoland.test.ts`, `src/leavewar/ui/warask.test.tsx`,
+`src/ui/oilperiod-offer.test.tsx`, `src/ui/msq-switch-clears-pages.test.tsx`. **Its bug check:** the sheet
+`docs/handpass/2026-12-11-lw-return-keeps-search.md`; the briefs, scenario lists, readers' and walkers' reports
+`docs/superpowers/briefs/2026-12-11-lw-return-keeps-search-*.md`; the walk scripts `scripts/handpass/r356/` (the host's
+probes `r356-host-probe.mjs` and `r357-host-gridy.mjs`; the walkers' `ra-*`, `rb-*`, `rc-*`, `wc-*`, `wd-*`, each with
+its own helper library, over `../c299/c299-a-lib.mjs`, unedited).
+
 5 Dec 26 on `claude/squadron-switch-filter-clear-0b5a3c` (chat A284 — [USERS-SWITCH-CLEARS-FILTER], the other pages, his
 D3316–D3318). **New:** `src/ui/squadronchange.ts` (`useSquadronChanged` — true in the one draw where the squadron a page
 shows differs from the one it last drew, the caller clearing its own filter and search in that draw), the test
