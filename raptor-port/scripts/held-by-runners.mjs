@@ -122,7 +122,8 @@ export function fromPlaywright(report) {
 
 /* The legs of one job's matrix: `geometry-lw-phone-all`, `unit-raptor-3of6` — the same names the workflow's step
    writes. Read from the job's block of deploy.yml: its `include:` entries, each a `project:` (quoted or not) and an
-   optional `shard: k/n`, in either order. Anything else inside the list — another key, a line it cannot read, an entry
+   optional `shard: k/n` — or, on a browser leg split by time, `part: k/n`, named `…-part<k>of<n>` ([CI-SPEED],
+   D3900) — in either order. Anything else inside the list — another key, a line it cannot read, an entry
    with no project — THROWS: a leg the guard cannot name would be a leg whose report it never asks for (Astra's read,
    7 Dec 26: a quoted name was left out in silence). */
 export function legsOf(workflow, job) {
@@ -140,8 +141,11 @@ export function legsOf(workflow, job) {
   const field = (k, v, at) => {
     const val = v.trim().replace(/^(['"])(.*)\1$/, '$2')
     if (k === 'project' && /^[\w-]+$/.test(val)) cur.project = val
-    else if (k === 'shard' && /^\d+\/\d+$/.test(val)) cur.shard = val.replace('/', 'of')
-    else throw new Error(`the ${job} matrix's line "${at.trim()}" is not a project or a shard the guard can read`)
+    else if (k === 'shard' && /^\d+\/\d+$/.test(val) && !cur.part) cur.shard = val.replace('/', 'of')
+    /* a browser leg split by time ([CI-SPEED], D3900 — scripts/ci/e2e-parts.mjs): `part: k/n`, its leg named
+       `geometry-raptor-part1of4`; never beside a shard, never a unit leg's */
+    else if (k === 'part' && job === 'geometry' && /^\d+\/\d+$/.test(val) && !cur.shard) cur.part = `part${val.replace('/', 'of')}`
+    else throw new Error(`the ${job} matrix's line "${at.trim()}" is not a project, a shard or a part the guard can read`)
   }
   for (const l of block.slice(inc + 1)) {
     if (!l.trim() || /^\s*#/.test(l)) continue
@@ -156,7 +160,7 @@ export function legsOf(workflow, job) {
   if (cur) entries.push(cur)
   if (!entries.length) throw new Error(`the ${job} matrix lists no legs`)
   for (const e of entries) if (!e.project) throw new Error(`an entry of the ${job} matrix has no project`)
-  return entries.map(e => `${job}-${e.project}-${e.shard || 'all'}`)
+  return entries.map(e => `${job}-${e.project}-${e.shard || e.part || 'all'}`)
 }
 
 /* ---------- the verdict ---------- */
@@ -181,12 +185,17 @@ export function verdict({ register, workflow, reports }) {
     const got = leg.startsWith('unit-') ? fromVitest(r) : fromPlaywright(r)
     if (!got.length) { fails.push(`${leg}: its report holds no tests`); continue }
     if (leg.startsWith('geometry-')) {
-      const project = leg.slice('geometry-'.length).replace(/-(all|\d+of\d+)$/, '')
+      const project = leg.slice('geometry-'.length).replace(/-(all|\d+of\d+|part\d+of\d+)$/, '')
       const other = got.find(x => x.project !== project)
       if (other) fails.push(`${leg}: its report holds a test of project "${other.project}", not "${project}" — it is not that leg's report`)
       const sh = r.config && r.config.shard
       const want = /-(\d+)of(\d+)$/.exec(leg)
       if (want && !(sh && String(sh.current) === want[1] && String(sh.total) === want[2])) fails.push(`${leg}: its report does not say it is shard ${want[1]} of ${want[2]}`)
+      /* a part split by time says which part it is in the config's metadata (playwright.config.ts, E2E_PART), and is
+         no shard; that it ran exactly its part's files the leg itself checked (e2e-parts.mjs verify) */
+      const part = /-part(\d+)of(\d+)$/.exec(leg)
+      const said = r.config && r.config.metadata && r.config.metadata.e2ePart
+      if (part && (sh || said !== `${part[1]}/${part[2]}`)) fails.push(`${leg}: its report does not say it is part ${part[1]} of ${part[2]}`)
     }
     for (const x of got) {
       if (x.file === null) fails.push(`${leg}: a result's file "${x.rawFile}" cannot be placed under raptor-port/`)
