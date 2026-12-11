@@ -21,6 +21,22 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/squadron-switch-filter-clear-0b5a3c -->
+### chat 344's helper, 11 Dec 26 (Opus 5.5) — [USERS-SWITCH-CLEARS-FILTER]: the batch brought in, the other pages CHECKED, two faults fixed; ready for chat 344's join
+- **Done:** the batch (`origin/claude/msq-s1-guard-340` at `3795ae026` — the batch `17e593638` plus D3601, D3602) merged in
+  `6fe3e1e29`, both sides kept, after `0e52d4dfb` (People & accounts' page limit 53000 → 53300 under his D3601, the
+  joined page 53,262 bytes; D2999's archived row as the batch has it — skill notes 1289, 1291); the three page lines read
+  once by a fresh Fable, kept (D3473). The WALK check by the order: scenarios by Astra and a fresh Fable, combined into
+  26 steps; two Sonnet walkers on both devices — no fault of the clear on screen; three blind code reads (Astra, a fresh
+  Opus, a fresh Fable) — 2 faults, fixed red first in `2f767919a` (the SANS calendar's Highlight let go at every change of
+  the page's squadron; Balances' grade list shut with its search) and re-walked. Sheet
+  `raptor-port/docs/handpass/2026-12-05-switch-clears-pages.md` (its `Walk:` line, §17 the look card); ledger row; file map.
+- **Gates:** step C below. No pull request (the branch sits on the batch). Last pushed: see the branch.
+- **Open:** his look (the card in the sheet's §17, D3318's two Fable readings among its points); his question on a change
+  of WEEK keeping the typed words (recommended: empty the box); for chat 344 — the People & accounts line "its six
+  details kept [D3315, D3319]" against D3319's "refuses the pick", now asked (D3349, D3413; D201); filed in the item's
+  11 Dec lines: edit mode across a change nobody pressed, two observations to check, the tidiness note.
+- **Join:** chat 344 joins this branch into the batch; nothing merged into the batch from here.
+
 ### CHAT A284 → A290 — 5 DEC 26 (Opus 5.5, high) — [USERS-SWITCH-CLEARS-FILTER]: the other pages BUILT (Inputs, Quals, Logic, Balances, the week's search boxes), unit-tested red first; their WALK check NOT YET RUN — handed off at 75% full before the scenario designers started — verify before use
 - **Branch** `claude/squadron-switch-filter-clear-0b5a3c` (cut from the batch `claude/msq-b1-screens-135`; no upstream,
   push by explicit refspec `git push origin claude/squadron-switch-filter-clear-0b5a3c:refs/heads/claude/squadron-switch-filter-clear-0b5a3c`,

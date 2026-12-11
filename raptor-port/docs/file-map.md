@@ -9,6 +9,15 @@ squadron; what stays — the tabs, Days taken, a re-draw on one squadron; "No WS
 the "Default window" editor shut), `src/ui/QualsPage.tsx` (the filter box empties; `qualsGrpRow` says "No WSOs in 150"
 on an empty tab), `src/ui/LogicPage.tsx` (search and Filter back to All), `src/leavewar/ui/BalancesPage.tsx` ("Find a
 person" emptied and folded), `src/ui/Shell.tsx` (the three week search boxes wiped at a change of the squadron picked).
+11 Dec 26, the same branch (chat 344's helper — the batch brought in, the bug check run). **Changed:** `src/state/store.ts`
+(`enterSquadron` lets the SANS calendar's Highlight go when the page's own squadron changes),
+`src/leavewar/ui/BalancesPage.tsx` (the grade list shuts with "Find a person"), the test above (+4). **Its bug check:**
+the sheet `docs/handpass/2026-12-05-switch-clears-pages.md`; the briefs, scenario lists, walkers' and readers' reports
+`docs/superpowers/briefs/2026-12-11-switch-clears-pages-*.md`; the deciding pictures
+`docs/handpass/kept/2026-12-11-filter-clear/`; the walk scripts `scripts/handpass/f344/` (the host's probe
+`f344-host-probe.mjs` and its reproduction and re-walk `f344-host-sans.mjs`; walker A's `fa-*` — its helpers `fa-lib.mjs`,
+`fa-lib2.mjs`, `fa-world.mjs`, its probes `fa-explore*.mjs`; walker B's `fb-*` — its helpers `fb-lib.mjs`,
+`fb-pages.mjs`, `fb-world.mjs` — over `../c299/c299-a-lib.mjs`, unedited).
 
 4 Dec 26 on `claude/squadron-switch-filter-clear-0b5a3c` (chat A278 — [USERS-SWITCH-CLEARS-FILTER], his D3293).
 **New:** `docs/mock/2026-12-04-users-switch-clears/` — `sw-draw.mjs` (Admin → Users ticked and searched on 142, 149

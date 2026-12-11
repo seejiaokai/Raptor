@@ -239,7 +239,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [ASKCARD-TAP-OUTSIDE] — a question card closes on a press off it as its Cancel (his D3225): BUILT on `claude/msq-s2-u6d-252`; his answers of 4 Dec 26 in (D3286–D3288), F37 fixed and read, the read's two fixes re-walked (chat 276, 4 Dec 26); those two read on his word (D3291) — no fault; the reading R-A answered, as built (D3292); in S2 and the batch; left: his look with the batch.
 - [ASK-WALK-HOLLOW-LW] — the question cards' own walk script read the Leave War posting through a hook the built app does not have, so its "nothing saved" checks there never measured; fix its reader and walk those cases again (found 4 Dec 26, chat 256).
 - [MSQ-S2-FILTER-CLIPPED] — Admin → Users with "Nobody matches." alone: the Filter panel is cut off at the card's foot after "Seat", its ticks out of reach (U4's short page; found by D3004's walk, 1 Dec 26) — fix first, before U5.
-- [USERS-SWITCH-CLEARS-FILTER] — on Admin → Users, switching squadron clears the Filter's ticks and the search box (his D3315, D3316, 5 Dec 26 — every page's filter and search too): Users BUILT and CHECKED (chat A278, no fault, his look waiting); the other five pages DRAWN; his answers 5 Dec 26 (D3317, D3318): filters and searches clear, never kept per squadron, the page and its tab stay — questions A–E yes, F stays, G changed to "tab kept"; the Users look A–F kept as built (D3319). The other pages BUILT 5 Dec 26 (chat A284, `8e99a3281`: Inputs, Quals, Logic, Balances, the week's search boxes; unit-tested red first) — their WALK check to run (`raptor-port/docs/handpass/2026-12-05-switch-clears-pages.md`), then his look with the batch.
+- [USERS-SWITCH-CLEARS-FILTER] — on Admin → Users, switching squadron clears the Filter's ticks and the search box (his D3315, D3316, 5 Dec 26 — every page's filter and search too): Users BUILT and CHECKED (chat A278, no fault, his look waiting); the other five pages DRAWN; his answers 5 Dec 26 (D3317, D3318): filters and searches clear, never kept per squadron, the page and its tab stay — questions A–E yes, F stays, G changed to "tab kept"; the Users look A–F kept as built (D3319). The other pages BUILT 5 Dec 26 (chat A284, `8e99a3281`: Inputs, Quals, Logic, Balances, the week's search boxes; unit-tested red first) — CHECKED 11 Dec 26 (chat 344's helper, the batch brought in: two faults the code reads found, fixed red first and re-walked; `raptor-port/docs/handpass/2026-12-05-switch-clears-pages.md`), then his look with the batch.
 - [MSQ-S2-U6-CARDS] — his round-3 and round-4 answers on Admin → Users: BUILT (round 3 in the batch; D3305 on `claude/msq-s2-u6d-252`, 4 Dec 26); his look on the reading R2 still to come.
 - [PO-NEED-OUTCOME] — no posting out with nothing picked: one choice always lit on every Post out sheet, the app refusing one with none (his D3164, 3 Dec 26); to build with the U6 card answers.
 - [MSQ-S2-U6-LEADS] — what U6's build passes left for his look: the readings each pass took, the drawing check's 12 differences, the iPhone look, the 375 phone at 200%, the search box squeezed at 150–200% before U6 (3 Dec 26).
@@ -948,6 +948,19 @@ Balances, the week's search boxes). **The night of 5 Dec (chat A278):** Users CH
 (six as-built points A–F, all recommended kept); the other five pages DRAWN, his page
 https://claude.ai/artifact/RdSLokPAVFkhuSEUwjfjVo (A–G). **Left:** his answers on both pages; then build the pages he
 says yes to, with their own check; his midnight move walked once Transfer exists (D2659); his "merge live" with the batch.
+**11 Dec 26 (chat 344's helper):** the batch brought in (`6fe3e1e29`, from `3795ae026`); the other pages CHECKED (WALK —
+two Sonnet walkers, 26 steps, both devices; three blind code reads: Astra, a fresh Opus, a fresh Fable): no fault of the
+clear on screen; the reads found 2, fixed red first and re-walked (`2f767919a`): the SANS calendar's Highlight kept across
+142 → 149 → 142 made off its tab (now let go at every change of the page's squadron), Balances' grade list left open
+across a change nobody pressed (now shut with the search). Sheet `raptor-port/docs/handpass/2026-12-05-switch-clears-pages.md`
+(its §17 the look card). **Left:** his look (the card, with D3318's two Fable readings and the readings the walk
+recorded); his question — a change of WEEK on Edit Schedule clears what the search lit but keeps the typed words
+(recommended: empty the box too); for chat 344 — the page line "its six details kept [D3315, D3319]" against D3319's
+"a half-typed new person refuses the pick", now asked by "Discard what you typed?" (D3349, D3413 — D201); filed: Quals'
+and Logic's edit mode carried over a change nobody pressed (his midnight move, no door yet — the guard rail's ground);
+to check, not reproduced: Inputs' new-input form's own calendar opening on July 2026, and View-only Sched showing
+Edit Schedule's lit pucks with its own box empty; tidiness — five bodies answer "did this page's squadron change"
+(D489, filed). Then the join into the batch (chat 344).
 
 ### [MSQ-S2-U6-CARDS] Build his round-3 answers on Admin → Users — **round 4 answered 5 Dec 26: D3304 (85, as built), D3226 (88, as built); D3305 (86: Filter ticks that hide everyone in a group pressed from another Admin page go) TO BUILD; D3225 (87) on [ASKCARD-TAP-OUTSIDE]** (3 Dec 26, chat 238 — D3222, D3166–D3170) — OPEN
 
