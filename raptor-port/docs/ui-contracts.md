@@ -1427,7 +1427,7 @@ left. As built (`interactions.ts jumpToChange`, `histbubble.ts findSeatRow` / `i
 Edit history's rows are buttons
 where the page the jump lands on can show them (`histJumpable` on the board, `weekJumpable` on the week).
 
-**The two-state marker (D97).** Beside the version tag on a published day's working copy: "Not yet signed" while any
+**The two-state marker (D97; its words to become "To sign" / "To publish" by his D3495, not built — [DRAFT-COUNT-HANDOVER]).** Beside the version tag on a published day's working copy: "Not yet signed" while any
 of the four sign-offs is missing or no longer valid, "Not yet published" once all four are valid (`nysMarkHTML`, which
 reads `daySigned` — the same test the boxes read). Never on the issued face (AM24).
 

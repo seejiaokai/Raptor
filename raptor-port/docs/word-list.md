@@ -53,7 +53,7 @@ This page translates between the app’s words, their everyday meaning and the n
 | CUR CK / SKED CK | The currency-check and schedule-check sign-offs on the working day. | `SIGN_ROLES`, `SignSet`, `setSign` |
 | PLANNED BY / APPROVED BY | The planner’s and approver’s sign-offs on the working day. | `SIGN_ROLES`, `SignSet`, `setSign` |
 | Signed | Shows who signed the particular issued version being read. | `signedLineHTML`, `verSigners` |
-| Not yet signed | The working copy contains changes that still need sign-off and publication. | `nysMarkHTML`, `daySigned` |
+| Not yet signed | The working copy contains changes that still need sign-off and publication. To read "To sign" (and "Not yet published" "To publish") by his D3495, not built. | `nysMarkHTML`, `daySigned` |
 | Not yet published | The working copy has all four signatures but has not been issued. | `nysMarkHTML`, `daySigned` |
 | History / Changes — two names on screen | Opens the record of changes and who made them. | `ChangesWindow`, `ELOG`, `HISTMODE` |
 | New to you | Changes the signed-in person has not yet seen. | `ChangesWindow`, `changesmodel.ts` |
