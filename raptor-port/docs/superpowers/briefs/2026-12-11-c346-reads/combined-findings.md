@@ -223,3 +223,34 @@ lifts only at a sign-in or sign-out (OIL's wait and the "Set as default" bar lif
 unreachable; `SENDING` a counter that cannot pass 1, and named like `saveSending()`; `saveWaiting()` excludes a save in
 flight (the name misled three callers — V1); "logOut, above" for what is now `signOut`; NOTE_WAIT's clearing written
 three times; hushToast and clearToast repeat four resets; `docPick`'s header describes only refusals as waiting.
+
+### Chat 354 (first numbered 353 — the multi-squadron guard rail chat keeps 353) — fix round 6 built (`7ffacd0c1`), its walk and its blind reads (11 Dec 26)
+
+**Built:** V1–V3 by a fresh Fable builder, red-first, the table first (`round6-state-table.md`; report
+`D:/raptor-work/353/reads/fix6-fable-builder-report.md`): Astra's 175-cell matrix and Fable's C1–C6 brought in as
+standing tests, 50 NEW cells (14 failed before, all on the NEW behaviour); 52 related files, 1,444 tests, the build and
+its type check clean on the host's run; GitHub's run on `7ffacd0c1` green. **Walker G** on the frozen build of
+7ffacd0c1 (`D:/raptor-work/353/walks/walker-G-report.md`): no FAIL — walker F's F1, F2, F3, F5, F7b re-run with the same
+seconds; the Tracker's Save / Discard / Stay question asked over the Tracker at Logout (both sizes); a second Logout by
+keyboard brings the Tracker and its question back (G3-D-4, opened by the host); one answer, one reload; Stay keeps the
+session and the edit, Save keeps the edit, Discard drops it. Two older faults met, filed in [W345-OLDER-FINDS] (3), (4).
+
+**The reads** — four readers in copies of 7ffacd0c1 (`D:/raptor-work/353/rc6-<name>`, `make-copies6.mjs`; the table
+handed over at the copy's root), briefs `fix-read6-brief.md`, `security6-brief.md`, findings `fix6-findings.txt`.
+Reports `D:/raptor-work/353/reads/*6-report.md`. **No finding from any reader.** Their proofs, all passing on the host's
+run (each a negative): Astra 62 (`rc6-astra-mixed-saves`, `rc6-astra-tracker-twins` — real text sends beside document
+writes, both orders, the real Tracker's Save / Discard / Stay); the fresh Opus 7 (`rc6-opus-probes`); the fresh Fable 6
+(`rc6-fable-probe`, and `rc6-fable-differential` — the gate before and after the round on 3,000 seeded orders: identical
+in all 2,481 runs outside the NEW cells, nobody let in the old gate held, nobody left stuck); the security read 11
+(`sec6-routes`, `sec6-twins`). Every reader: no cell outside NEW changed.
+
+**For his look (no change):** V1 now owes the reload where it used to reload over a save in flight, so a send that then
+FAILS leaves the page on D2205's held path — the next right password let in on the old page — where before the save was
+lost (security; unreachable today). **Table notes (filed, no change):** S2 with the real saver sits between ~300 ms
+"written, not yet sent" moments, in which a right password is let in (the excluded D2205 path; Fable, Opus); R with a
+text save failed holds every press with no end (Fable; D2205 family); D+W follows the CURRENT warning, which a later
+refusal replaces (Astra); the matrix's first-loop R state is set up exactly as N (Opus). **Tidiness (filed):** `ASKING`
+true while "Save them" writes the chart, and for an instant on a Tracker question not sign-out's; `onSavesLanded`'s
+comment and its repeat of `saveWaitingOrSending` (its captured saver — say why, Astra); the matrix header's "175 cells";
+`savewait.test.ts` and `ui/logout.ts` headers speak only of a save waiting; `goReload`'s check dead in production (a
+backstop for `reloadNowForSignIn`); the matrix's `press` helper written twice and the hand-moved saver in three shapes.

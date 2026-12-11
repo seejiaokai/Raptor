@@ -162,6 +162,12 @@ No clash found among them: D3461 replaced D3460 wholly; D3462 narrows D170 and D
 ## NOT walked, and why
 
 ## The reads
+Every read, its readers, findings, reproduction and disposition: `docs/superpowers/briefs/2026-12-11-c346-reads/combined-findings.md`
+— chat 346's FULL read (four readers), then fix rounds 1–6, each read blind by four (Astra, a fresh Opus, a fresh Fable,
+the security read) in its own exported copy: chat 351 (round 1), chat 352 (rounds 2–5's reads of N, S, T, U), chat 354
+(round 5's read → V1–V3; round 6's read — **no finding from any of the four**, 7ffacd0c1). Walks after the fixes:
+A, C, D, E (chat 352), F (chat 354, round 5's build) and G (chat 354, round 6's build) — no FAIL in any; reports
+`D:/raptor-work/352/walks/walker-*-report.md`, `D:/raptor-work/353/walks/walker-{F,G}-report.md`.
 
 ## What the walk and reads found, and each disposition
 Walkers' reports: `D:/raptor-work/345/walks/w1…w5/w<n>-report.md`, pictures `D:/raptor-work/345/walks/2026-12-11-w<n>/`.
