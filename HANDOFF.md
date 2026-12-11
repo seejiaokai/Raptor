@@ -27,6 +27,14 @@ the later merge keeps both (D78).
 - **Rulings:** D3900, D3901 → how-we-work (one-offs; spent when their jobs close) · **Walk:** NOT DONE — no app change (tier NONE); GitHub's run is the proof · **Reads owed:** none · **Model:** Opus 5.5 (ran at medium thinking; high asked, the guard refuses a self-change) · **Note:** the hosting trial chat is also numbered 346; this chat's work files are in `D:\raptor-work\346-ci-speed\` · **Skill notes:** none this chat
 <!-- /now -->
 
+<!-- now:claude/rules-sort-347-10e7e0 -->
+### CHAT 347 — the new rules sorter [RULES-SECTION-SORT], built and read; pull request 945 waits for his "merge live" — written 11 Dec 26
+- **Built (branch `claude/rules-sort-347-10e7e0`, pull request 945, nothing on `main`):** the document check fails a ruling new on the general rulings page that belongs to a section of `raptor-port/docs/how-we-work-when-needed.md` and is not stated there, naming the section; words further into a line are a note; the page's pointers and the guide's sections must meet; every run prints the room left on each rulings page, and the room once `main` comes in. Escape: `Docs-guard-allow: every-chat:D<n>`. The recording steps (`DECISIONS.md`) name it, that clause read and adjusted by a fresh Fable (D3473). Plan, Fable's review (his word), both code reads and what each changed: `raptor-port/docs/superpowers/plans/2026-12-11-rules-section-sort-plan.md`. Tests: `raptor-port/scripts/docsize-sections.test.mjs`, 40, run by the Docs guard.
+- **Reads:** Fable on the plan (his word); Astra and a fresh, blind Opus on the code; a fresh Opus on each of two fix rounds — none owed. **Filed:** [RULES-SORT-STATED-LOOSE] (Fable's point 8, low).
+- **Tell chat 344 / the batch:** the item itself sits on the batch branch's `OUTSTANDING.md`, not on `main` — archive it there once this is live. After this merges, the batch's next bring-in of `main` fails on any batch ruling still on the page that belongs to a section, naming it.
+- **Rulings:** none (his "fable can u also review the plan" — an instruction for this job) · **Walk:** NOT DONE — no app surface changed (tier NONE; a check script and its hook) · **Next:** GitHub's run green on the last commit, then his "merge live" (a check script, a hook and a workflow — never notes-only). Chat 338's merged block (pull request 944, nothing open) removed here for room.
+<!-- /now -->
+
 <!-- now:claude/file-map-rows-owed-336 -->
 ### CHAT 339 — [FILE-MAP-ROWS-OWED] done: every app file has its row in the file map; its pull request waits for his "merge live" — written 10 Dec 26 — verify before use
 - **Where it started:** his opening line (chat 335's); begun as chat 338, renumbered 339 because the corrections chat took 338 and merged first. The main folder had an edit to `.claude/launch.json` that this chat did not make, so the work ran in its own copy, `C:/Users/User/projects/Raptor-rows-owed`, on the branch itself. Chat 335 confirmed it held nothing of the job.

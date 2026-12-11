@@ -1559,7 +1559,44 @@ const st = structure()
 /* The readings (his D2567, D2610 — readings.mjs): a tag with no open mark, and a comment this branch adds that speaks
    of a reading untagged. Run with the inventory, so the Stop hook and GitHub's run both enforce it. */
 const rd = readingsCheck({ repo: REPO, base: BASE })
-let failures = [...inv.fails.map(f => `inventory: ${f}`), ...hm.fails.map(f => `homes: ${f}`), ...rulings(allow).map(f => `rulings: ${f}`), ...st.fails.map(f => `structure: ${f}`), ...rd.fails.map(f => `readings: ${f}`), ...walkPictures().map(f => `pictures: ${f}`)]
+/* The when-needed sort ([RULES-SECTION-SORT], chat 347, 11 Dec 26 — docsize-rulings.mjs sortProblems): a ruling new on
+   the general page that belongs to a section of the when-needed guide and is stated nowhere there. A clue from the
+   page's layout or the rulings' records fails; a clue from words alone is a note. Run with the inventory, so the Stop
+   hook catches it as the ruling is recorded, not at the next bring-in of `main`. Without a base it reads nothing: every
+   ruling would look new. */
+const sortPage = readNow(RL.GENERAL_PAGE), sortBase = readBase(RL.GENERAL_PAGE), sortGuide = readNow(RL.WHEN_NEEDED)
+/* an unreadable base page would make every ruling on it look new (Fable's review 5): skipped, and said */
+const sortSkip = !BASE ? 'no git base' : sortPage && !sortBase ? `the general rulings page could not be read at the base ${BASE.slice(0, 8)}` : null
+if (sortSkip && sortPage) console.log(`  note: the when-needed sort did not run — ${sortSkip}`)
+/* every full row, the archived ones too: a replaced ruling's mark ties its replacement to the replaced one's section
+   (Astra 1); and the guide at the base, where a replaced ruling may still be stated */
+/* while `main` is being brought in (MERGE_HEAD), the base is still the old fork point: what the merge brings — its page
+   lines, its rulings, its every-chat declarations — is not this branch's new work, and counts as old (the Opus read's
+   F1: a ruling `main` added had failed every turn of an open merge) */
+const merging = tryGit('rev-parse', '--verify', '--quiet', 'MERGE_HEAD') !== null
+/* only a merge of `main` — a commit `main` holds, not only its tip, which moves when another chat fetches (the round-two
+   read): another branch's new rulings are this change's to sort (the fix read's (b)) */
+const mainNow = ['origin/main', 'main'].map(r => tryGit('rev-parse', '--verify', '--quiet', `${r}^{commit}`)?.trim()).filter(Boolean)
+const mergeHead = merging ? [tryGit('rev-parse', 'MERGE_HEAD')?.trim()].find(h => h && mainNow.some(m => tryGit('merge-base', '--is-ancestor', h, m) !== null)) || null : null
+const atMerge = f => mergeHead ? (tryGit('show', `${mergeHead}:${f}`) || '') : ''
+const mergeRows = mergeHead ? [DECISIONS, RULINGS_ARCHIVE, ...(tryGit('ls-tree', '-r', '--name-only', mergeHead, '--', RULINGS_DIR, FULL_DIR) || '').split('\n').filter(f => f.endsWith('.md'))].flatMap(f => rulingRowsIn(f, atMerge(f)).map(r => r.d)) : []
+const mergeAllowed = mergeHead && BASE ? RL.everyChatAllowed(new Set((tryGit('log', `${BASE}..${mergeHead}`, '--format=%(trailers:key=Docs-guard-allow,valueonly)') || '').split(/[,\s]+/).filter(Boolean))) : new Set()
+const sorted = sortSkip ? [] : RL.sortProblems({ pageNow: sortPage, pageBase: sortBase + '\n\n' + atMerge(RL.GENERAL_PAGE), guideNow: sortGuide,
+  guideBase: (readBase(RL.WHEN_NEEDED) || sortGuide) + '\n\n' + atMerge(RL.WHEN_NEEDED),
+  rows: new Map(identityRows('now').filter(r => r.kind === 'full').map(r => [r.d, RL.cellsOf(r.line)])),
+  allowed: new Set([...RL.everyChatAllowed(allow), ...mergeAllowed]), oldRulings: new Set([...identityRows('base').map(r => r.d), ...mergeRows]) })
+const pointerFails = sortPage ? RL.pointerProblems(sortPage, sortGuide) : []
+for (const p of sorted.filter(p => !p.strong)) console.log(`  note: ${RL.sortMessage(p)}`)
+/* each ruling this branch declared to bind every chat, named with its line — the escape is seen, never silent */
+for (const d of RL.everyChatAllowed(allow)) console.log(`  declared every-chat: ${d} — ${splitLines(sortPage).map((l, i) => RL.citesIn(l).all.has(d) ? `page line ${i + 1}` : null).filter(Boolean).join(', ') || 'not on the page'}`)
+/* the room left on each rulings page under its hard limit (D1932), on every run, so a raise is seen coming; and, where
+   `main` has moved on since this branch left it, the room once it comes in (Fable's review 6) */
+const mainTip = ['origin/main', 'main'].map(r => tryGit('rev-parse', '--verify', '--quiet', `${r}^{commit}`)?.trim()).find(Boolean)
+const hasMain = !!mainTip && tryGit('merge-base', '--is-ancestor', mainTip, 'HEAD') !== null
+const grewOnMain = f => mainTip && BASE && mainTip !== BASE ? RL.mainGrowth({ mainBytes: Buffer.byteLength(tryGit('show', `${mainTip}:${f}`) || '', 'utf8'), baseBytes: Buffer.byteLength(readBase(f), 'utf8'), merging, hasMain }) : 0
+console.log('  room left on the rulings pages (hard limits, D1932):')
+for (const [f, , limit] of PAGE_LIMITS) if (existsSync(join(REPO, f))) console.log(RL.roomLine(f, Buffer.byteLength(readNow(f), 'utf8'), limit, grewOnMain(f)))
+let failures = [...inv.fails.map(f => `inventory: ${f}`), ...hm.fails.map(f => `homes: ${f}`), ...rulings(allow).map(f => `rulings: ${f}`), ...sorted.filter(p => p.strong).map(p => `rulings: ${RL.sortMessage(p)}`), ...pointerFails.map(f => `rulings: ${f}`), ...st.fails.map(f => `structure: ${f}`), ...rd.fails.map(f => `readings: ${f}`), ...walkPictures().map(f => `pictures: ${f}`)]
 for (const w of [...inv.warns, ...st.warns]) console.log(`  note: ${w}`)
 /* the look-only choices this change keeps off the pages (D3241, D3243), named for whoever reads the change: the check
    cannot tell a look from a rule, so the sorting is read by a person */
@@ -1584,7 +1621,7 @@ if (failures.length) {
   console.error(`\nFAIL — ${failures.length} problem(s):`)
   for (const f of failures) console.error(`  - ${f}`)
   console.error('\nIf a record was lost, restore it from the base (git show <base>:OUTSTANDING.md) — never "fix" the check.')
-  console.error('If the change is deliberate, say so in the commit: Docs-guard-allow: [ITEM-ID] | archive-lines | duplicate-lines | homes.')
+  console.error('If the change is deliberate, say so in the commit: Docs-guard-allow: [ITEM-ID] | archive-lines | duplicate-lines | homes | every-chat:D<n> (a ruling that binds every chat, on the general page).')
   console.error(`A rulings map out of step, or a replaced/spent ruling still live: ${MOVER_CMD} fixes both.`)
   console.error('A file over its ceiling on a docs-only change: this change is the trim pass. Raising a ceiling is a')
   console.error('deliberate edit here, with its reason in the commit, in a commit that touches no raptor-port/src.')
