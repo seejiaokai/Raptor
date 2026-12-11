@@ -1,7 +1,7 @@
 # G1 — "Discard what you typed?": the FULL check's walk scenarios (designer: a fresh Fable, blind; 8 Dec 26)
 
 Read only. Nothing run, nothing built, no other designer's list or reader's report opened. Read: the scenarios brief; the
-KR plan §3, §5, §8.3, §16 whole; the full rows D3349, D3364, D3413, D2825, D2594, D2627, D2821, D2592, D2176, D3365,
+KR plan §3, §5, §8.3, §16 whole; the full rows D3349, D3613, D3413, D2825, D2594, D2627, D2821, D2592, D2176, D3614,
 D1626, D3225, D3490, D2630; the People & accounts page's guard-rail lines; the Leave War page's award-editor line; the
 G1-2 brief with Revision 2 and its Fable check; the G1-1 survey and the helpers' report; both drawings' READMEs and
 SUMMARY; the bug-check order §7.0 and §7.11 (lessons 1–54); `walk-scripts.md` §2, §4, §8, §9.
@@ -50,7 +50,7 @@ D2627 A14). Where a row says "P, D" both are walked; D125 and PS only where name
 5. Lesson 46: come back, fill the same form with two boxes, press the same door — the card comes again (the answer was
    not remembered).
 
-**Card-check — wherever the card is pictured** (D3364, D1626, D3365, D3225; G1-0's and round two's drawings):
+**Card-check — wherever the card is pictured** (D3613, D1626, D3614, D3225; G1-0's and round two's drawings):
 - Words: "Discard what you typed?"; second lighter line the form's name; "Discard" (danger, left), "Keep editing"
   (filled, right, the keys on it). Never "Keep typing" anywhere in the app (D3413 143 A) — also search every other
   question card's words.
@@ -70,8 +70,8 @@ rotate 150 in every third run), then the same four at the form's own Escape (G1-
 (a) opened, nothing touched → no card, closes quietly, the press goes through;
 (b) one box changed → no card, closes quietly, the change dropped (D3349 "with fewer it closes quietly");
 (c) two boxes changed → the card, second line the form's name; Keep editing → K-check; again, Discard → D-check;
-(d) two boxes changed, one put back exactly as it opened (retyped, re-picked, un-ticked) → no card (D3364 Q-B).
-EXPECTED rests on D3349, D3364 (one control one box; counted when it differs from how it opened). Sizes P, D. Proves
+(d) two boxes changed, one put back exactly as it opened (retyped, re-picked, un-ticked) → no card (D3613 Q-B).
+EXPECTED rests on D3349, D3613 (one control one box; counted when it differs from how it opened). Sizes P, D. Proves
 G1-1 with G1-2 and G1-6.
 
 | # | Form | Box 1 / box 2 to use | Special |
@@ -88,7 +88,7 @@ G1-1 with G1-2 and G1-6.
 | A1.10 | SANS calendar settings | two numbers | |
 | A1.11 | The Calendar window, "Add a holiday" | Name / a day picked | a range of days is ONE box |
 | A1.12 | The Calendar window, Every Monday (opened on a Tuesday too) | two boxes | second line reads the weekday shown ("Every Tuesday") |
-| A1.13 | A holiday sheet read in, nothing else | — | ALWAYS asks at (a′): read in only (D3364 Q-B2) |
+| A1.13 | A holiday sheet read in, nothing else | — | ALWAYS asks at (a′): read in only (D3613 Q-B2) |
 | A1.14 | Quals' new qualification | its one box | can never reach two: 0 and 1 only, never a card |
 | A1.15 | The Input window, a new input | Remarks only | asks at ONE change (D3413 141 A); 0 → quiet |
 | A1.16 | The Input window, an existing input | one box changed, then put back | put back → no card |
@@ -111,12 +111,12 @@ G1-1 with G1-2 and G1-6.
 
 **A2. Every box of one form counts (lesson 43).** Saber, Bandit's whole Users row: for EACH box of the row in turn
 (found by listing the row's boxes off the screen, not from memory), change that box and one fixed other box, press 149.
-EXPECTED: the card every time — a box that does not count is a silent loss (D3364 "every … row with boxes he fills").
+EXPECTED: the card every time — a box that does not count is a silent loss (D3613 "every … row with boxes he fills").
 Then the same for "Add a person" and "+ New squadron". D. G1-1.
 
 **A3. One control, many ticks or dates is one box.** "Add a person": a name, then two dates in one range picker → that
 is two boxes (name + range) → card. A range alone, both ends picked → one box → quiet. A quals multi-tick with three
-ticks and nothing else → one box → quiet (D3364 Q-B). P, D. G1-1.
+ticks and nothing else → one box → quiet (D3613 Q-B). P, D. G1-1.
 
 **A4. The bid window's edges (the helpers' readings — each READING, both sides pictured).**
 - "Pick a range" with only the tapped day → not a box; a second day tapped → a box.
@@ -136,11 +136,11 @@ lost too). From the Events list, presets alone: add row name + short → asks. A
 kind stays as picked: type one name → the count is 2 → card after ONE typed box — picture it, READING. A preset's own
 name/short/kind (saved on blur or tap) never count. P, D. G1-1, G1-6.
 
-**A6. Boxes inside a form that save by themselves never count (D3364 Q-G).** The exact-days sheet's month taps; the OIL
+**A6. Boxes inside a form that save by themselves never count (D3613 Q-G).** The exact-days sheet's month taps; the OIL
 tracker's settings chips; the Calendar window's day-class presses: each made, then a door → no card, and each is found
 saved on 142 afterwards. P, D. G1-1.
 
-**A7. Not forms at all (D3364: "count under neither").** The OIL list with picks made; Sort all; a medical, OIL or
+**A7. Not forms at all (D3613: "count under neither").** The OIL list with picks made; Sort all; a medical, OIL or
 cancel-reason question sheet with an answer picked; the inputs day with a new note's words and a person ticked. Each,
 then a pick → no card, closes as today (a note's words kept on 142, its ticks lost — round two F5). P, D. G1-1, G1-2.
 
@@ -296,7 +296,7 @@ it says and that nothing of the other admin's is overwritten silently. D.
 
 ## E. A form's own ✕, Escape, a tap outside, Cancel, and another row (G1-5, G1-6)
 
-**E1. The table — each form with two boxes, each of its own ways out** (D3364 Q-K, D3413 140 A; lesson 19: every way,
+**E1. The table — each form with two boxes, each of its own ways out** (D3613 Q-K, D3413 140 A; lesson 19: every way,
 touch in WebKit as well as a desktop, a picture after the one tap):
 
 | Form | ✕ | Escape | tap outside / surround | Cancel |
@@ -356,7 +356,7 @@ the credit bar's is OIL.
 ## F. OIL — the money question fires (OIL is earned leave, never pay)
 
 **F1. The OIL tracker's award editor, half changed.** Saber, Leave War → OIL tracker, an award's Edit, amount and
-reason changed. (i) tap outside the editor → card (D2176 narrowed by D3364); Keep editing → editor as typed; Discard →
+reason changed. (i) tap outside the editor → card (D2176 narrowed by D3613); Keep editing → editor as typed; Discard →
 editor closed. (ii) one box changed, tap outside → closes quietly, the change dropped (D2176). (iii) a SLIDE of the
 list → not a click: nothing closes, nothing asked. (iv) two boxes, a tap on ANOTHER award → asks, or opens that one
 dropping the change (D2176's own words)? **NEEDS HIS ANSWER.** After every Discard and every quiet close: that man's
@@ -380,7 +380,7 @@ figure is saved ONCE on 142 (blurred inside the closing); 149's and 150's settin
 figure that reads that setting on 142 is re-read.
 
 **F7. The OIL list.** Opened from a holiday on 142, three picks made, then: a pick of 149, the member-view switch, a
-page change, Logout, its own ✕ and Close → no card anywhere (D3364); nothing signed, no OIL moved; "Later" is never
+page change, Logout, its own ✕ and Close → no card anywhere (D3613); nothing signed, no OIL moved; "Later" is never
 pressed by a door (no held sign-off written — the plan §3). With an OIL question sheet open over the Input window, a
 pick → the Input window's count decides (one change → card), the question sheet never by itself.
 
@@ -419,7 +419,7 @@ Discard them → 149, the form gone, no second card. The same at the member-view
 138 A: this card, then the Tracker's). P, D.
 
 **G5. Two forms at risk.** The Input window (one change) + "Add a holiday" (two) on Inputs; pick 149. EXPECTED: ONE
-card, second line both names with "·" between (D3364 Q-D B); fits on one line at 300 wide, or wraps cleanly — picture
+card, second line both names with "·" between (D3613 Q-D B); fits on one line at 300 wide, or wraps cleanly — picture
 with the longest two names. Discard → all four windows gone (D3413 144 A). Keep editing → all four as they were. Then
 "Add a holiday" + "Add a person" (the Calendar covers the form): Keep editing — which box gets the caret, is anything
 brought forward? **NEEDS HIS ANSWER** (question 3).
@@ -437,7 +437,7 @@ ordinary press and asks afresh. (iii) Keep editing, then at once the same door a
 presses nothing on the page that arrives (lesson 51). Twice on Keep editing → nothing under it pressed. P.
 
 **G9. The keys on the card.** They rest on Keep editing; Enter and Space there keep editing — Enter NEVER discards by
-default; Tab and Shift+Tab stay inside the card (the D3365 note: Tab leaves the Input window's card today); Escape =
+default; Tab and Shift+Tab stay inside the card (the D3614 note: Tab leaves the Input window's card today); Escape =
 Keep editing; a screen reader hears the question and the form's name (read the accessibility tree). Real keys in a real
 browser (lesson 36). D.
 
@@ -507,7 +507,7 @@ On the built app, P and D, pictures at each step; no card may appear in any of t
     the switch to the member view with unsaved edits → the Tracker's question alone, its three buttons.
 12. **The bell:** every kind of line pressed with nothing open → goes straight through, read.
 13. **Undo / Redo** of an ordinary schedule edit with nothing open → "Undid: …", no card.
-14. **Every menu and picker still closes on a tap outside with no card** (D3364: only half-filled forms are narrowed) —
+14. **Every menu and picker still closes on a tap outside with no card** (D3613: only half-filled forms are narrowed) —
     the squadron menu, ☰, the bell's list, a date picker, the ⚙ palette, Traffic, Jump to a date, a day's ⓘ.
 15. **Sign out and in as Ranger** on the same browser: nothing of Saber's forms, cards or carets left.
 

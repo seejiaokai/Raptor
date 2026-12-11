@@ -1,4 +1,4 @@
-/* G1 round four — "Discard what you typed?" (look A, his D3365) drawn where it would hang at the presses G1-3 left
+/* G1 round four — "Discard what you typed?" (look A, his D3614) drawn where it would hang at the presses G1-3 left
    undrawn (its roll-call rows 5, 6, 8, 9, 10 and the Input window's "Back to the admin view" chip), and three questions for
    his next round (a holiday's form and "Every Monday"; the Inputs page's "Default window"; Admin → Data's two clear
    forms). Chat 323, the night of 8 Dec 26. Nothing here is built.

@@ -10,8 +10,8 @@ the coordinator with the other designer's; the walk itself is run later, by Sonn
 - The plan `raptor-port/docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md` — §5 (the door order), §16 whole
   (16.1 both rounds' answers; **"Keep typing" is now "Keep editing" everywhere**, his D3413 143 A; 16.2; 16.3 G1-1 …
   G1-6 and the merge boundary; K12's browser list at its end).
-- His rulings, full rows: `grep -h '^| D3349 |' .claude/decisions-full/*.md` — also D3364, D3413, D2825, D2594, D2627,
-  D2821, D2592, D2176, D3365, D1626, D3225. The People & accounts page `.claude/rules/decisions/people-accounts.md` (the
+- His rulings, full rows: `grep -h '^| D3349 |' .claude/decisions-full/*.md` — also D3613, D3413, D2825, D2594, D2627,
+  D2821, D2592, D2176, D3614, D1626, D3225. The People & accounts page `.claude/rules/decisions/people-accounts.md` (the
   guard rail's lines) and the Leave War page's OIL award editor line (`.claude/rules/decisions/leave-war.md`).
 - The briefs: `…/briefs/2026-12-08-msq-guard-g1-2-brief.md` (with its Revision 2 at the foot) and its Fable check
   `…-g1-2-brief-fable-check.md`; the G1-1 survey `…-g1-1-lw-sheets-survey.md` and the helpers' report

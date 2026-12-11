@@ -13,7 +13,7 @@ project (`D:/raptor-work/321/draw-logs/run.log`), the facts as read in `facts.js
 into boxes through the box's own input event, as rounds one and two did. Each crop carries the change's plain name above
 it (his D1222, D3121).
 
-**The card** is round two's clone of the app's question card (`ui/AskCard.tsx`) in look A (his D3365 — `.sb-moremenu`'s
+**The card** is round two's clone of the app's question card (`ui/AskCard.tsx`) in look A (his D3614 — `.sb-moremenu`'s
 surface `var(--panel)`, 1px `var(--edge-2)` edge, the menus' shadow, corner 12px, the question 13px bold, the second line
 12px `var(--ink-3)`), placed by a copy of AskCard's rule (9px from the control, 8px from the screen's edge, below where
 there is room, its pointer at the control's middle). New since round two: **the buttons read "Discard" · "Keep editing"**

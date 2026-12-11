@@ -159,7 +159,7 @@ export function DayListSheet({
   const [eDays, setEDays] = useState('')
   /* an HO's half, as the editor holds it (D1164) — the award's own when it is one, else picked when he types 0.5 */
   const [eHalf, setEHalf] = useState<Half | null>(null)
-  /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349, D3364 Q-A, Q-B; the survey
+  /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349, D3613 Q-A, Q-B; the survey
      docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md row 9): only the award editor's four boxes —
      the reason, the giver, the days and an HO's half — against the values Edit… opened it on (kept here as it opens),
      never the `useState` defaults, and only while the editor is drawn (its award still on the day); the rest of the list

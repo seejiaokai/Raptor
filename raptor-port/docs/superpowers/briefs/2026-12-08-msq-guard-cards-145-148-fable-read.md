@@ -1,6 +1,6 @@
 # Fresh Fable read — cards 145, 146, 147, 148 (round three, "Discard what you typed?")
 
-Read, not pressed: the page's four sections, all seven pictures they use, the full rows D3413, D3364, D3349, D3365, D1626, D2592, D2821, round two's page as put to him, both drawing READMEs, the G1-3 brief, and the code (`src/ui/logout.ts`, `src/ui/DiscardCard.tsx`, `src/state/guard.ts`, `src/state/pick.ts`, `src/state/store.ts`, `src/ui/Drawer.tsx`, `src/ui/guard.ts`). Nothing in the repo was changed.
+Read, not pressed: the page's four sections, all seven pictures they use, the full rows D3413, D3613, D3349, D3614, D1626, D2592, D2821, round two's page as put to him, both drawing READMEs, the G1-3 brief, and the code (`src/ui/logout.ts`, `src/ui/DiscardCard.tsx`, `src/state/guard.ts`, `src/state/pick.ts`, `src/state/store.ts`, `src/ui/Drawer.tsx`, `src/ui/guard.ts`). Nothing in the repo was changed.
 
 ## Summary
 
@@ -20,7 +20,7 @@ So of my four, one real decision is left for him (148).
 1. **"Today" line: true, from the code.** The ☰ menu's squadron row, its "Switch to the member view" line, the name badge and "Edit on 142 →" are each marked as a press whose card is not drawn yet and close a form quietly (`state/pick.ts` l.96–98, `state/store.ts` l.954, `state/guard.ts` l.24–27); only the top bar's squadron menu (`from: 'bar'`) asks. One gap: it gives no "how often".
 2. **Already settled — it re-asks.**
    - Whether these presses ask: D3349, "by a pick of another squadron, the switch to or from the member view, a page change within one squadron, a bell line, an Undo or a Redo — one question comes first".
-   - Where the card stands: D3364, "the question is the app's card at the control pressed, on a phone as on a desktop"; D1626, "a small card hanging from it, because the hand is already there".
+   - Where the card stands: D3613, "the question is the app's card at the control pressed, on a phone as on a desktop"; D1626, "a small card hanging from it, because the hand is already there".
    - The menu open under it: round one's drawing, approved; D3413, "where 149 is the menu's last row the card hangs from the menu's foot".
    - All that is owed is D1626's "Each place … is drawn for him before it changes". That is a showing, not a question.
 3. **Choices.** B is not a choice: "say which should stand somewhere else" is only an invitation to object, and the card's own bracket admits that not asking would break his rule.
@@ -34,7 +34,7 @@ So of my four, one real decision is left for him (148).
 ## Card 147 — changing page
 
 1. **"Today" line: true, from the code.** A page change passes the closing quietly under the "not drawn yet" mark (`state/store.ts` l.306). "Most days" for how often is a guess; nothing I read supports it.
-2. **Already settled — it re-asks.** D3349 names it in words: "a page change within one squadron". Place: D3364 and D1626, as above.
+2. **Already settled — it re-asks.** D3349 names it in words: "a page change within one squadron". Place: D3613 and D1626, as above.
 3. **Choices.** B is again only "say where else", with the same admission in brackets.
 4. **Sense.** Clear enough. "When" says a scheduler, the example an admin: harmless.
 5. **Pictures.** Both match. The phone picture does show the card over Quals, Logic, Leave War and Tracker, as the words say. That covering is already a line on 154's small points.
@@ -103,6 +103,6 @@ Pictures: the present one for A, cut wider so the Input window shows; round two'
 
 ## Three things outside my four, seen on the way
 
-- **154 misses three readings the D3413 and D3364 rows mark "open, not asked":** Keep editing closes the menu the card was asked from; where the row pressed has gone, the card hangs from the nearest control still on screen; at Logout an unchanged Input window is closed without a question. Also: a search or filter box never counts as a form. If 154 is where unasked readings go, these belong there.
+- **154 misses three readings the D3413 and D3613 rows mark "open, not asked":** Keep editing closes the menu the card was asked from; where the row pressed has gone, the card hangs from the nearest control still on screen; at Logout an unchanged Input window is closed without a question. Also: a search or filter box never counts as a form. If 154 is where unasked readings go, these belong there.
 - **Card 149 has the same shape as 145 and 147** ("is the card right where drawn?", with the same bracket). The other reader will likely say the same.
 - **The page's top list** needs 145, 146 and 147 taken off "To answer now" if they move, as was done for 150.

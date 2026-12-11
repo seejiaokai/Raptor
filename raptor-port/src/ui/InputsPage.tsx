@@ -414,7 +414,7 @@ export function InputsPage() {
   const rangeRef = useRef<HTMLDivElement>(null)
   /* "DEFAULT WINDOW" IS A FORM (G1-6d — his D3446, card 156 part 2: "the Inputs page's 'Default window' counts as a form
      (Weeks ahead and 'run to that week's Sunday')"; picture 07): two boxes, each counted while it differs from how the editor
-     opened (D3364 Q-B), reported to the guard (ui/guard.ts `defwin`) while the editor is open for an admin, so a page change,
+     opened (D3613 Q-B), reported to the guard (ui/guard.ts `defwin`) while the editor is open for an admin, so a page change,
      the bell's tap that opens another page, Logout — and, since the fix round's item 9 (chat 325), a pick of another
      squadron, the view switch and a bell line on this page — ask "Discard what you typed?" first at two; one closes quietly.
      Its closer, handed over while the editor is open, closes the editor and saves nothing: every door's closing runs it, so

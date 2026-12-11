@@ -74,7 +74,7 @@ export function CreditForm({ counter, ids, who, today, initialAmount = '1', auto
   /** Present on the grid's bar (its ✕ and Escape); the tracker clears its
    *  selection by an outside tap instead. */
   onCancel?: () => void
-  /** G1-1 (his D3349, D3364 Q-A, Q-B; the survey docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md
+  /** G1-1 (his D3349, D3613 Q-A, Q-B; the survey docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md
    *  row 11): its boxes changed since it opened — the amount, + / −, the date, the reason, the given-by and an HO's half —
    *  handed to the sheet it is drawn in (the OIL tracker), which counts them in its own; none once the bar is gone */
   onCount?: (n: number) => void

@@ -99,7 +99,7 @@ type Door = {
   undoStep?: boolean
 }
 const hunterWindow = async () => { await windowWithWords(ownInput()) }
-/* RE-POINTED AT G1-2a (chat 321 — his D3349, D3364, D3413): at the bar's list a form whose count asks is asked about first,
+/* RE-POINTED AT G1-2a (chat 321 — his D3349, D3613, D3413): at the bar's list a form whose count asks is asked about first,
    "Discard what you typed?" (the Input window at one change, 141 A; two boxes elsewhere). These tests are of what the door
    does once the press goes through, so the press answers Discard where the card stands; the question itself is
    ui/msq-guard-discard.test.tsx's. Where nothing is at risk no card comes, and the press is the plain pick */

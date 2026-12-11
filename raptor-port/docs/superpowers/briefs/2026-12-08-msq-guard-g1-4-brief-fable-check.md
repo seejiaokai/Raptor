@@ -1,6 +1,6 @@
 # G1-4 brief — a fresh Fable's check (8 Dec 26)
 
-Brief read: `C:/Users/User/AppData/Local/Temp/claude/s/029082674861/scratchpad/g1-4-brief.md` (DRAFT 1). Read only: nothing run, no file changed but this report. Code read at `37a34bb05` with `git show HEAD:<path>` (the working copy holds G1-2a's uncommitted work, not read as fact). Checked against the full rows D3413, D3349, D3364, D3368, D2825, D2594, D2593, D2636, D148, D350, D2627, D1626, D3225, D3080, D1625, D3101, D3167, D3168, D3350, D3490; the People & accounts page l.101, l.185–196; the KR plan §5, §14 risk 7, §16.1–§16.3; round two's README, SUMMARY and card 137's own page text; G1-2's brief (Revision 2) and its Fable check.
+Brief read: `C:/Users/User/AppData/Local/Temp/claude/s/029082674861/scratchpad/g1-4-brief.md` (DRAFT 1). Read only: nothing run, no file changed but this report. Code read at `37a34bb05` with `git show HEAD:<path>` (the working copy holds G1-2a's uncommitted work, not read as fact). Checked against the full rows D3413, D3349, D3613, D3368, D2825, D2594, D2593, D2636, D148, D350, D2627, D1626, D3225, D3080, D1625, D3101, D3167, D3168, D3350, D3490; the People & accounts page l.101, l.185–196; the KR plan §5, §14 risk 7, §16.1–§16.3; round two's README, SUMMARY and card 137's own page text; G1-2's brief (Revision 2) and its Fable check.
 
 **Verdict: not ready to hand to the builder as written.** The place (the hook), the UNSAID return, the order ("Not saved" → card → row 21's closing) and the seq-and-direction answer match the plan and the code. `undo/timeline.ts` does not need a change. But the in-place case as written would ask where the form stays open and miss a form every Undo closes, the re-run as written either loses the answer or loses the refusal's words and the redraw, and one press needs a file the brief puts off limits. The five that matter most: F1, F2, F3, F4, F5.
 
@@ -28,7 +28,7 @@ Brief read: `C:/Users/User/AppData/Local/Temp/claude/s/029082674861/scratchpad/g
 
 **8. A reading stated as his rule?** Yes:
 - "What he ruled": "— by leaving the squadron, by leaving the page, or in place (the record under it removed or changed so the form closes)" is the plan's Q-H gloss. Card 137's words to him were "ask first, wherever an Undo or Redo would close a form with two boxes changed… Keep typing means the Undo is not made. Where the form stays open, nothing is asked." Move the gloss to Readings (the brief already lists "the four cases" there — the sentence in "What he ruled" should stop at his words).
-- "One control one box, forms counted one by one … (D3364, D3413 141 A, 144 A)" is his; but 144 A also says "Discard closes every open form", and the brief closes only the forms at risk on a page landing and in place. That is a reading (the plan's G1-3: "nothing else closed") — name it.
+- "One control one box, forms counted one by one … (D3613, D3413 141 A, 144 A)" is his; but 144 A also says "Discard closes every open form", and the brief closes only the forms at risk on a page landing and in place. That is a reading (the plan's G1-3: "nothing else closed") — name it.
 - "D2594" for "Not saved alone stops an Undo that moves the squadron": D2594's own row names the pick, the switch and a bell line; the Undo is the page's line (D2627, D2825). Cite the page line.
 - "never for a same-squadron landing or an in-place loss: D2594 stops only the squadron doors" — the plan's reading (G1-3), not his words. Mark it.
 - Already marked correctly: the callsign on the second line; a change he did not press.
@@ -99,7 +99,7 @@ Also say: `probe-bridge.ts` l.137 (`w.undo`) calls `globalUndo()` bare — a wal
 **Fix:** the test line reads "…→ the Input window whole (the form that can be open on a squadron he only views), the step taken".
 
 ### F9 — Small corrections
-- "What to read first" cites D3286 and D3365 in a list headed "his rulings, full rows" with no line of what each gives G1-4: add "D3225 / D3286 — a press off the card is Keep editing and presses nothing; D3365 — look A".
+- "What to read first" cites D3286 and D3614 in a list headed "his rulings, full rows" with no line of what each gives G1-4: add "D3225 / D3286 — a press off the card is Keep editing and presses nothing; D3614 — look A".
 - The example "an Undo of an input pressed on the Inputs page with the Inputs calendar settings window at two changes … the window stays" is right (checked: the settings windows keep their own draft and close only on a page change); keep it, and add its twin that must also ask nothing: an Undo of a late cut-off pressed on Inputs (`also: ['inputs']`, l.241).
 - "A re-run that reaches the hook with another step … asks afresh": I found no way a re-run meets another step (it picks the newest step once, and a blocked one returns before the hook). Keep the rule; the test builds the state by hand and says so.
 - The landing's own `then` on the page shown (`requestAdminUsers`, `requestAdminSquadrons`, `focusQualsRow`, the Inputs reveal — l.195–273) was not pressed by me: add "press each with a counted form open on that page; one that closes or replaces the form is an in-place case, back to the coordinator".

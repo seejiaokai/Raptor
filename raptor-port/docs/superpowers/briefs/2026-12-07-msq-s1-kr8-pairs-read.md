@@ -1,7 +1,7 @@
 # KR-8 — the fresh reader's check of each ruling pair: the read
 
 Fresh, blind reader, 7 Dec 26, branch `claude/msq-s1-guard-6ae5e1` (commit `af8371a7b`). Read: the brief; the full rows of
-D2825, D2741, D2813, D2814, D2740, D2654, D2627, D2729, D3349, D3364, D2836, D2742, D2594, D3191, D3488, D3378 (shell grep);
+D2825, D2741, D2813, D2814, D2740, D2654, D2627, D2729, D3349, D3613, D2836, D2742, D2594, D3191, D3488, D3378 (shell grep);
 the People & accounts page lines the brief names (104, 105, 185–187, 191–193); the How we work lines 158–159; the plan
 §0 and §12. Nothing else. No file changed but this one.
 
@@ -10,7 +10,7 @@ the People & accounts page lines the brief names (104, 105, 185–187, 191–193
 **1. D2741 → D2825 (REPLACED) — HOLDS.** D2741's only content is the refusal note's words ("Blocked: close the Calendar,
 save or cancel SANS calendar settings…"). D2825 refuses nothing for an open window, so the note has no occasion; the
 "Not saved" stop that remains (D2594) has its own words, naming no window. The worry behind it (on a phone the Calendar
-hides the settings' change) is now carried by D3364 (the question names the form on its second line). No page line in
+hides the settings' change) is now carried by D3613 (the question names the form on its second line). No page line in
 `.claude/rules/` still cites D2741.
 
 **2. D2813 → D2825 (REPLACED) — HOLDS.** Only the refusal note's words for the Tracker's Info tab; no refusal, no note.
@@ -19,7 +19,7 @@ page.
 
 **3. D2814 → D2825 (REPLACED) — HOLDS.** Only the refusal note's words for Admin's out-of-sight sections, plus the open
 reading of which half of that note an Undo refusal takes. With no window refusal there is no note to word; the "Not
-saved" stop uses the Retry words; an Undo with a half-done holiday form now meets D3349's question (D3364 lists "a holiday
+saved" stop uses the Retry words; an Undo with a half-done holiday form now meets D3349's question (D3613 lists "a holiday
 form"), which names the form itself. The reading falls with the note, as the mark says. Not cited on any page.
 
 **4. D2740 → D2825, D3349 (NARROWED) — HOLDS.** "…'Open for bidding', a person's window and 'OIL TRACKER' refuse the pick

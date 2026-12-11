@@ -96,7 +96,7 @@ export function ClearControl(props: ClearProps) {
 }
 /* A FORM OF TWO BOXES (G1-6d — his D3446, card 156 part 2: "Admin → Data's two clear forms count ('Old clutter' and 'Edit
    history': the Period and its dates; a date alone is one box)"; picture 08): the Period off its first choice, and its dates
-   (one control however many days it holds — D3364 Q-B), reported to the guard (ui/guard.ts `clearold`, `clearlog`), so a page
+   (one control however many days it holds — D3613 Q-B), reported to the guard (ui/guard.ts `clearold`, `clearlog`), so a page
    change and Logout — and, since the fix round's item 9 (chat 325), a pick of another squadron and the view switch — ask
    "Discard what you typed?" first at two. Its closer, handed over while the form is drawn, puts the form back as it opens —
    disarmed, nothing cleared; every door's closing runs it, and neither answer ever clears anything. No row (its own test):

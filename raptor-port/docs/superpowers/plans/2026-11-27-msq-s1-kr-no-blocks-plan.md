@@ -486,12 +486,12 @@ each high-risk step, read the code and design the walk.
 
 ### 16.1 The readings — each put to him at G1-0, one question each with a worked example (D2611; nothing built on one before his answer)
 
-**ROUND ONE ANSWERED, 5 Dec 26 — his D3364 (cards 116–122, chat A297):** Q-A **1** (every window or row he fills in);
+**ROUND ONE ANSWERED, 5 Dec 26 — his D3613 (cards 116–122, chat A297):** Q-A **1** (every window or row he fills in);
 Q-B **as recommended** (one control one box, counted when it differs from how the form opened; typed and put back does
 not count); Q-B2 **always asks**; Q-D **B** (his question unchanged, the form's name on the card's lighter second line,
 drawn `04d`); Q-G **as stated** (never counted); Q-K **1** (a tap outside a sheet asks too, narrowing his 4 Sep rule and
 D2176 for half-filled forms only); card 122 **B** — on a phone the question is the app's card at the press, as on a
-desktop (D1626 kept; no bottom panel). The card's look: his D3365 (look A, Panel — [QCARD-REDESIGN]); G1-2 draws its
+desktop (D1626 kept; no bottom panel). The card's look: his D3614 (look A, Panel — [QCARD-REDESIGN]); G1-2 draws its
 card in that look. The reading "a box the app fills itself is not counted" was told on the page and not contradicted.
 **Round two is next** (Q-C, Q-E, Q-F, Q-H, Q-I, Q-J, L5, W4, and the three the cards' Fable read added) — drawn first
 where a picture is needed. Q-C and Q-J stand (Q-A was not "only the big forms").
@@ -654,7 +654,7 @@ tab and month setters, the row openers of Users and Squadrons — the weaker gua
   coarse — G1-4 reads it so), red first in `g1-sheet-count.test.tsx`; the eight other sheets built by two helpers in their
   own copies (his D3490), joined here — their counts and readings in the handoff block's chat 321 line. **KR-5's removal
   list re-read after G1-1 — nothing comes out yet:** G1-1 reads none of it (every count goes through `useGuardCount` or
-  a sheet's `count`), but G1-2 does — `workSay`/`SAYS` for the card's second line (the form named, D3364 Q-D B: "Every
+  a sheet's `count`), but G1-2 does — `workSay`/`SAYS` for the card's second line (the form named, D3613 Q-D B: "Every
   Tuesday", not the row's fixed name); `useGuardSection`, `usersOutOfSight`, `squadronsOutOfSight`, `calendarOver`,
   `winAbove`, `trackerBehindInfo` and the bridge's `behind: 'info'` for Keep editing's "bring it into view" (D3413 142
   A); `dirty`, `holds`, `rowRefuses`, `rowReachable` and `whatIsOpen` until G1-2's choke point is built (§16.2). The
@@ -721,7 +721,7 @@ tab and month setters, the row openers of Users and Squadrons — the weaker gua
   **High risk — a fresh Fable checks the brief.** **~4 h.**
 - **G1-5: another row or form opened in its place — Admin → Users and Admin → Squadrons** (only if Q-F is yes): asks
   first. **~2.5 h.**
-- **G1-6: a form's own ✕, Escape and a tap outside (his D3364 Q-K, D3413 140 A; Cancel never)** — added by chat 321, 8
+- **G1-6: a form's own ✕, Escape and a tap outside (his D3613 Q-K, D3413 140 A; Cancel never)** — added by chat 321, 8
   Dec 26, on G1-2's Fable check (`../briefs/2026-12-08-msq-guard-g1-2-brief-fable-check.md`, question 1): no step held
   it. After G1-2 (it reuses G1-2's helper, `askDiscard({ forms, at })`, which counts and closes nothing itself), beside
   G1-5 (other files): the Leave War's `Sheet.tsx` backdrop, ✕, Escape and its phone-wide shield in one place; the

@@ -28,7 +28,7 @@ installer of the named closer).
 - **D3400 (built before this change, unchanged):** Escape, another row, closing the open row and leaving Display for
   another Admin page drop a slide too. **D3359:** Reset — the starting colour at the press, kept at once. **D2731 Q3d:**
   Save and Reset are never an Undo step.
-- **The guard rail (D2825, D2594, D3349, D3364, D3413):** nothing is refused for open work — what is open closes at a
+- **The guard rail (D2825, D2594, D3349, D3613, D3413):** nothing is refused for open work — what is open closes at a
   door, with no note; only "Not saved" (a save that failed) still refuses a pick, the view switch, a bell line or an Undo
   moving the squadron, and a refused press closes nothing; "Discard what you typed?" is asked only for a form with two or
   more boxes changed (the Input window at one) — never for Display's slide (D3360 set D3349 aside for it).

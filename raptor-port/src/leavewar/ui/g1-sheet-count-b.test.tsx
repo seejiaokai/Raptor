@@ -3,7 +3,7 @@
    2026-11-27-msq-s1-kr-no-blocks-plan.md §16.3; the survey docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md
    rows 3, 8, 9, 10, 11, 12).
 
-   His D3349: an open form with two or more boxes filled or changed is never lost silently; D3364 Q-A: "a Leave War sheet
+   His D3349: an open form with two or more boxes filled or changed is never lost silently; D3613 Q-A: "a Leave War sheet
    that loses its words" is a form; Q-B: one control one box, counted while it differs from how the form opened, typed and
    put back not counted; Q-G: a box that saves at once is never counted; D3413: the OIL tracker's two editors ask at two
    boxes. Each sheet hands its count to the guard's list (state/guard.ts warSheetCounts) through its `<Sheet count>`;
@@ -117,7 +117,7 @@ describe('G1-1 — the event window (event-sheet) and its presets (event-types-s
     press('event-quick-0')
     expect(counts()).toEqual([1])
     press('event-other')
-    /* (RE-POINTED at the fix round's item 4, chat 325 — his D3364 Q-B, one control one box; Astra's finding 5: the kind
+    /* (RE-POINTED at the fix round's item 4, chat 325 — his D3613 Q-B, one control one box; Astra's finding 5: the kind
        "Other…" carries in from the preset is the app's, not a second box — it read [2] before; a kind chosen is a box) */
     expect(counts()).toEqual([1])       // the pick ("Other…"); the kind it carries in is the app's
     press('event-tag-work')
@@ -180,14 +180,14 @@ describe('G1-1 — the event window (event-sheet) and its presets (event-types-s
 })
 
 /* ---- the fix round's item 4 (chat 325 — Astra's finding 5): the preset row and the Kind row counted by what they show --------
-   His D3364 (Q-B): one control one box, counted while its value differs from how the form opened. The window kept two of
+   His D3613 (Q-B): one control one box, counted while its value differs from how the form opened. The window kept two of
    its own working values — the preset he pressed, and the kind under "Other…" — and counted each as a box: an already-lit
    preset pressed again changed both while the preset shown and the event saved stayed the same (two boxes: a door asked).
    Now the preset row counts by the preset it lights, and the Kind row only while it is shown under "Other…", against the
-   kind the app last put in it (as it opened, or carried in from a preset at "Other…" — D3364's row, told on his page and
+   kind the app last put in it (as it opened, or carried in from a preset at "Other…" — D3613's row, told on his page and
    not contradicted: a box the app fills itself is not counted; applied here to the kind carried in, which is not in his
-   words: READING D3364). */
-describe('G1-fix item 4 — the preset row and the Kind row, one control one box (his D3364 Q-B)', () => {
+   words: READING D3613). */
+describe('G1-fix item 4 — the preset row and the Kind row, one control one box (his D3613 Q-B)', () => {
   it('a preset saved, the event opened again, its lit preset pressed again: nothing changed — 0', () => {
     let saved = false
     const first = render(<EventSheet line={0} date="2026-01-05" onClose={() => { saved = true }} />)
@@ -216,7 +216,7 @@ describe('G1-fix item 4 — the preset row and the Kind row, one control one box
     press('event-quick-0')
     press('event-other')
     /* (re-points the G1-1 test above, "a preset picked is a box; 'Other…' and a kind are boxes", which counted the carried
-       kind — 2 — as typed work: his D3364 Q-B, one control one box) */
+       kind — 2 — as typed work: his D3613 Q-B, one control one box) */
     expect(counts(), 'the preset row alone').toEqual([1])
     const k = screen.getByTestId('event-kindrow').querySelector<HTMLElement>('[aria-pressed="false"]')!
     fireEvent.click(k)

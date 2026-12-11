@@ -11,8 +11,8 @@ page moved between.
 ## 1. The tier (§5) — WALK
 **Answered again from the merged code (11 Dec 26, chat 344's helper, `6fe3e1e29` — this branch with the multi-squadron
 batch `3795ae026` brought in):** the eight answers below stand. The batch adds the guard rail's card "Discard what you
-typed?" in front of a pick (D3349, D3364, D3413) — it decides whether a pick happens, never what a page keeps once it has
-happened, and a filter or search box is never a form it asks about (D3364); no question turns YES. The brief for this
+typed?" in front of a pick (D3349, D3613, D3413) — it decides whether a pick happens, never what a page keeps once it has
+happened, and a filter or search box is never a form it asks about (D3613); no question turns YES. The brief for this
 job asks the code reads as well (Astra, a fresh blind Opus, a fresh blind Fable — his standing call for the
 multi-squadron build), so they run as on a FULL check.
 
@@ -39,7 +39,7 @@ Fable (D2441, §14); its place the table's own heading row; shown at his look. N
 | D3315, D3319 | Admin → Users — built and checked before | seen in passing |
 | D2627, D2403 | A pick ends Logic's and Quals' edit mode; a window open closes or refuses | (walk — "mid-edit") |
 | D2252, D2381 | A View holder never reaches another squadron's Inputs, Quals, Logic, Leave War | (walk — Ranger) |
-| D3349, D3364, D3413 | "Discard what you typed?" before a pick with typing in a form; Keep editing keeps the squadron; a filter or search box is never such a form | (walk) |
+| D3349, D3613, D3413 | "Discard what you typed?" before a pick with typing in a form; Keep editing keeps the squadron; a filter or search box is never such a form | (walk) |
 
 ## 3. The scenarios
 Designed blind on an exported copy of `6fe3e1e29` (11 Dec 26): GPT-6 Astra (A1–A36) and a fresh Fable (F1–F44), each

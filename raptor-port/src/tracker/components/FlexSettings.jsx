@@ -15,7 +15,7 @@ import { useTrkFormCount } from './formcount.js';
    - Nothing is saved until Save (the Inputs calendar's settings window, which this one copies): what is typed is a
      draft; Cancel, ✕, Escape and a tap outside throw it away. Save checks the six days first and writes nothing on a
      bad figure, saying why on the line above the buttons. With two boxes changed, its ✕, Escape and a tap outside ask
-     "Discard what you typed?" first, the card hanging from its ✕; Cancel never asks (his D3413 140 A, D3364 121 A, D1626 —
+     "Discard what you typed?" first, the card hanging from its ✕; Cancel never asks (his D3413 140 A, D3613 121 A, D1626 —
      G1-6b, core.js closeAsking).
    - It is not a dragged window: it opens under its button, as the Legend does, so a tap outside can close it (design
      guide §2) — the picture's six-dot grip, which says "drag me", is left out for that reason.
@@ -32,7 +32,7 @@ function Body({ btn, close }) {
   const [from, setFrom] = useState(() => saved.from.map(String));
   const [err, setErr] = useState('');
   const [at, setAt] = useState(null);
-  /* G1-1 (his D3349; D3364 Q-A, Q-B): the switch and each From day a box, as the Inputs calendar's settings window it
+  /* G1-1 (his D3349; D3613 Q-A, Q-B): the switch and each From day a box, as the Inputs calendar's settings window it
      copies counts; a member's window is read only, with no box to type in, so it counts none */
   const [opened] = useState(() => [saved.on, ...saved.from.map(String)]);
   useTrkFormCount('flexWinOpen', admin ? [on, ...from] : opened, opened);

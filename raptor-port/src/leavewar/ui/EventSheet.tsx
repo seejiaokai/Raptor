@@ -251,7 +251,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      typed": the suggestion prints anyway). An event's own saved short form counts as typed. */
   const [grid, setGrid] = useState(orig?.short ?? '')
   const [gridTyped, setGridTyped] = useState(!!orig?.short)
-  /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349, D3364 Q-A, Q-B; the survey
+  /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349, D3613 Q-A, Q-B; the survey
      docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md row 8). The event's boxes against how it opened:
      its name, the preset pressed, the kind under "Other…", On grid — only once typed (the app suggests it until then, as
      the new war's name), the one day or a range, the bar or repeat, the dates. Its presets view is a window of its own
@@ -263,16 +263,16 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      short form and kind save as they are left or tapped: never counted (Q-G). Its record, an event already on the day:
      the one its Save writes in the change stream — the war's own record, `lw.war/<id>`, which holds every event of the
      war (state/store.ts lwDecompose, saveEvent); none for a new event or the presets alone.
-     EACH CONTROL BY WHAT IT SHOWS (the fix round's item 4, chat 325 — Astra's finding 5; his D3364 Q-B, one control one box,
+     EACH CONTROL BY WHAT IT SHOWS (the fix round's item 4, chat 325 — Astra's finding 5; his D3613 Q-B, one control one box,
      counted if changed from how it opened): never the window's own working values (`pressed`, `otherKind`), which an
      already-lit preset pressed again changed twice while the preset shown and the event saved stayed the same —
      - the Name: what he typed, but a preset's own name is the preset's (rule B, above: "it was never a name of this event's
        own"), so typing one lights its preset and counts once, and pressing another preset, which empties it, counts once;
      - the preset row: the preset it lights, once he has pressed one or the Name lights one; else as it opened;
      - the Kind row: only while it is shown, under "Other…", and only once it differs from the kind the app last put there —
-       as it opened, or carried in from the preset lit when "Other…" was pressed (D3364's row, told on his page and not
+       as it opened, or carried in from the preset lit when "Other…" was pressed (D3613's row, told on his page and not
        contradicted: a box the app fills itself is not counted — applied here to the kind carried in, which is not in
-       his words: READING D3364; `kindAt`, below). */
+       his words: READING D3613; `kindAt`, below). */
   const [openPick] = useState(pick)
   const [kindAt, setKindAt] = useState(otherKind)
   const evBoxes: unknown[] = [

@@ -1,6 +1,6 @@
 SCENARIO LIST — AskCard placed to parts of a pixel (commit 88de0e171). Designed blind, from the copy at D:/raptor-work/344/job1/sx only. No file changed.
 
-WHAT I READ: the brief; REVIEW-DIFF.patch; raptor-port/src/ui/AskCard.tsx (the placing code whole, the off-card press code); raptor-port/src/ui/scheduler/27-ask-card.css; the caller list (grep of src/); DiscardCard.tsx's host/portal part; design.md's question-card lines and D3364's row; the test titles of e2e/msq-guard-discard*.spec.ts and the new half-pixel test; the one-line lessons list in bug-check-checklist.md.
+WHAT I READ: the brief; REVIEW-DIFF.patch; raptor-port/src/ui/AskCard.tsx (the placing code whole, the off-card press code); raptor-port/src/ui/scheduler/27-ask-card.css; the caller list (grep of src/); DiscardCard.tsx's host/portal part; design.md's question-card lines and D3613's row; the test titles of e2e/msq-guard-discard*.spec.ts and the new half-pixel test; the one-line lessons list in bug-check-checklist.md.
 NOT READ (say so to the host): the two MSQ-PICK-GUARD plans, the 9 Dec walk sheet, OUTSTANDING.md's item, and §7.11's full text — only its one-line list. Steps below name controls from the tests' own helpers and the caller list; a walker should confirm a control's exact name on screen.
 
 WHAT THE BUILDER'S TESTS LEAVE OUT (the reasoning behind the ranking)

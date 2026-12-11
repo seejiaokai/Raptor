@@ -82,7 +82,7 @@ scratch folder has a junction, `node_modules`, pointing to `rc/raptor-port/node_
   for D3413) is read as *windows only*. On an open Admin → Users row, "Add a person", Give access, "+ New squadron" or a
   place's row, Escape still acts like Cancel and drops two or more changed boxes with no question
   (`ui/UsersPanel.tsx:2789` useEscRow → closeRow; `:2543` escCloses → shutAdd; `ui/SquadronsPanel.tsx:210`). The brief's
-  not-built list names only "another row opened in place" (G1-5), not Escape on these rows. D3364 names these rows as
+  not-built list names only "another row opened in place" (G1-5), not Escape on these rows. D3613 names these rows as
   forms, and 140 A says "on every window as a tap outside does … Cancel never". My recommendation: ask here too, unless he
   says a row is not a window.
 - **(b) Discard, then the Tracker's "Stay", at a pick or the view switch** leaves the discarded forms open as typed
@@ -102,7 +102,7 @@ scratch folder has a junction, `node_modules`, pointing to `rc/raptor-port/node_
 ### F5 — Builders' readings stated as if they were his rulings, with no `READING D<n>` mark (comment hygiene)
 Not one `READING D` mark was added anywhere in G1's app code. The ruled readings are marked "ruled D3442 …", which is
 right. The unruled ones are written as plain fact, some under his rulings' numbers:
-- `EventSheet.tsx:259`, "one count for the window, the two added, as one door loses both", under D3349 and D3364.
+- `EventSheet.tsx:259`, "one count for the window, the two added, as one door loses both", under D3349 and D3613.
 - `OilTracker.tsx:498`, "ONE count for the tracker", under D3413, whose 144 A it goes against.
 - `ui/guard.ts:725`, "A judge that throws says 'closes'".
 - `ui/HelpPage.tsx:76`, the Category left as picked after Send report counts as nothing.
@@ -130,7 +130,7 @@ Fix: add `READING D<n>` (the ruling each reads) to each of these, and put (c) to
     - Help's form is not asked about at a pick or the switch (D3442 reading 6);
     - Escape's card hangs from the ✕ (D1626);
     - the Tracker's seam answers "nothing" at one box (D3349);
-    - opening a panel is not a box (D3364 Q-B).
+    - opening a panel is not a box (D3613 Q-B).
   - **Contradicted in part:** "the presets view counts the event's draft plus the add row as one" (F4 c).
   - **His to decide, harmless as built:**
     - the range counts by what the window acts on;

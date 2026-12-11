@@ -32,7 +32,7 @@ the Tracker's question stands above the Calendar, its three answers in reach.
 
 D2825 (the promise; two READING, OPEN marks of 6 Dec on its row — §11), D2594 (Not saved still refuses), D2627 A4, A9, A11,
 A13–A16, A19, A20; D2838 (a self-saving box into its own squadron); D2836, D2837/D2900, D2621, D2835, D2593, D2596/D2597,
-D2827 A (B is KR-6's), D2630, D2381, D2384, D2620, D2592 (Logout — not built, §10), D2955, D56, D3349/D3364 (G1, not built).
+D2827 A (B is KR-6's), D2630, D2381, D2384, D2620, D2592 (Logout — not built, §10), D2955, D56, D3349/D3613 (G1, not built).
 No clash between them met on the walk. `npm run readings`: 25 open, 9 not asked (the two D2825 readings among the open ones).
 
 ## 3. The roll-call
@@ -224,7 +224,7 @@ On the fixed commit `dcef54612`, on his PC:
 - `lint:changed`: no new finding.
 - Browser tests (`test:e2e`) and the Tracker smoke: **NOT RUN** here — the branch has no pull request, so GitHub's run
   has not checked it; A300's, at the pull request.
-- `Docs: OUTSTANDING 288 items · DECISIONS D1–D3365 · homes OK · Readings open: 25 (9 not asked)` (this check changes
+- `Docs: OUTSTANDING 288 items · DECISIONS D1–D3614 · homes OK · Readings open: 25 (9 not asked)` (this check changes
   no ruling or backlog item).
 - `docsize: OVER by 1486, deferred (D29)` — `docsize OK — every record accounted for.` (the size line is the branch's
   own, deferred because the change touches `src`.)

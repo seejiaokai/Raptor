@@ -48,7 +48,7 @@ In `ui/guard.ts` unless named:
   Q-K, may read whether the form is in view; unread once the lead fields go — leave them, with a one-line comment
   `kept for G1-1 (KR-5 brief, Part B)`).
 - `workSay` and the `SAYS` table (`ui/guard.ts`, set by `useGuardWork`'s third argument, e.g. `EveryWeekday.tsx`'s
-  `` `Every ${name}` ``): the host's check of 6 Dec found them fed by the Part B reporters, and his D3364 has the card
+  `` `Every ${name}` ``): the host's check of 6 Dec found them fed by the Part B reporters, and his D3613 has the card
   name the form on its second line — the reading that G1 reads this name; re-read at G1-1. Only the lead context's
   `say:` field (line ~571) may go with the leads, if nothing else reads it.
 - §4's "Kept" list, as the plan says.

@@ -4,7 +4,7 @@
 
    The panel for picked days ("Selected days", his D3442 reading 15) and the Required panel leave the grid working (his D641),
    and a plain click on a grid day closes them and opens that day (leavewar/ui/gridclick.ts) — the commonest tap outside on the
-   Leave War. His D3364 121 A: a tap outside a sheet that closes on it asks too, at two boxes; card 154 part 1 told him "a tap
+   Leave War. His D3613 121 A: a tap outside a sheet that closes on it asks too, at two boxes; card 154 part 1 told him "a tap
    on another day … asks, right under … the day". The card hangs from the day (the `td`, never the box inside it — F4).
    Keep editing: nothing closes, nothing opens. Discard: the panel closed by its own close, then the day pressed as that click
    would have — its window opens, as today (F3: "Discard does what that click does today" — the builder's choice, put to him in the G1-6a report). */

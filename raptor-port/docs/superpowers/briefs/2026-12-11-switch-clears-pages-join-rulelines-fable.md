@@ -1,4 +1,4 @@
-All three lines are kept as is; I changed no file. I read each against the full rows of D3315–D3319, the archived D3293, and D3349, D3364 and D3413, and compared both sides of the merge.
+All three lines are kept as is; I changed no file. I read each against the full rows of D3315–D3319, the archived D3293, and D3349, D3613 and D3413, and compared both sides of the merge.
 
 1. **"- One squadron at a time; a filter button by the search opens tick boxes …" — kept as is.** It is the batch's line word for word with its citations, less only the tail citing D3293. That tail is rightly gone: D3293 is archived as replaced by D3315, and line 2 now states the rule whole. 473 characters.
 
@@ -8,7 +8,7 @@ All three lines are kept as is; I changed no file. I read each against the full 
 
 No clash with other lines on the page:
 - The line on typing a search on Admin → Users is about one squadron, so it does not conflict.
-- The "Discard what you typed?" lines do not conflict either: D3364's answered reading says a filter or search box is never a form, so clearing one asks nothing.
+- The "Discard what you typed?" lines do not conflict either: D3613's answered reading says a filter or search box is never a form, so clearing one asks nothing.
 
 Two things I left off the lines on purpose, in case you want to check them:
 - D3318's finer points (a tab with nobody shows "No WSOs in 149"; a tab the squadron lacks falls back to the first; which boxes clear on each page) are not on line 3. They were not on the branch's line before the merge, they belong to pages still to be drawn for him, and the row and the job item [USERS-SWITCH-CLEARS-FILTER] hold them.

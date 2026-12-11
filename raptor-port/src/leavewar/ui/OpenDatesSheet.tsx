@@ -203,7 +203,7 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
   const closedBy = last ? people.find(p => p.id === last.by)?.callsign ?? '' : ''
 
   return (
-    /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349, D3364 Q-A, Q-B; the survey
+    /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349, D3613 Q-A, Q-B; the survey
        docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md row 12): only the exact-days calendar's
        picked days, one box, against the stretch it opened on (none for a new one), while the calendar is drawn (its
        stretch still open) — a month's tap saves at once (Q-G).

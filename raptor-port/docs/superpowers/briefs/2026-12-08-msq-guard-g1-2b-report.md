@@ -153,7 +153,7 @@ same load and passed in the next run.
   a technical order, nothing he sees differs.
 - **The bell's OIL tap, after Discard**: the page change on the squadron just entered carries only its own `'undrawn'` mark,
   not his answer — it asks nothing there either way (same squadron, card 156).
-- No other reading; every other choice cites his ruling (D3349, D3364, D3413, D3436, D3442, D2384) or the check's Fix block.
+- No other reading; every other choice cites his ruling (D3349, D3613, D3413, D3436, D3442, D2384) or the check's Fix block.
 
 ```
 Status: READY FOR INDEPENDENT REVIEW

@@ -87,7 +87,7 @@ Tests could not start: PowerShell blocked `npx.ps1`; using `npx.cmd` reached Vit
    - Compare canonical values of the controls, including the effective preset selection, against their opening values.
    - Do not count an inactive, internally cleared Kind value as another edited control.
    - Cover an unchanged preset press, switching away and back, one genuinely changed preset, and a separately changed Kind.
-   - Correct the existing test that counts an automatically carried preset kind as independently edited work. Cite D3364’s one-control/changed-value rule.
+   - Correct the existing test that counts an automatically carried preset kind as independently edited work. Cite D3613’s one-control/changed-value rule.
 
 The production surfaces I mapped were:
 

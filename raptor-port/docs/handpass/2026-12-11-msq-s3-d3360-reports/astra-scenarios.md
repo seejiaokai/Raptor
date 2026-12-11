@@ -85,7 +85,7 @@ A setup that cannot be reached through visible controls is **NOT WALKED**, with 
 
 **Who/device:** Saber (142’s master admin), desktop and phone.  
 **Setup/action:** Keep the Calendar window over Display, with two boxes changed in “Add a holiday”. Leave a colour slid underneath. Independently press each reachable door that would close the form; answer Keep editing. Repeat, answering Discard.  
-**EXPECTED:** The question names the holiday form, never Display’s sliders. Keep editing makes no step or navigation and preserves both drafts; the initiating menu closes as ruled. Discard allows the intended door and drops the slide. For Undo/Redo, ask only where that step would close the form. **D3349, D3364, D3413, D3442, D3363.**  
+**EXPECTED:** The question names the holiday form, never Display’s sliders. Keep editing makes no step or navigation and preserves both drafts; the initiating menu closes as ruled. Discard allows the intended door and drops the slide. For Undo/Redo, ask only where that step would close the form. **D3349, D3613, D3413, D3442, D3363.**  
 **Disproves:** The slide disappears before an answer, Keep editing still performs the action, or Discard loses the requested action.
 
 **S9 — Tracker’s Stay leaves the slide intact**

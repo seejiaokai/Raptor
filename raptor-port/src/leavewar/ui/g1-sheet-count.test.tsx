@@ -2,7 +2,7 @@
 /* THE GUARD RAIL'S G1-1 ON THE LEAVE WAR (chat 316, 8 Dec 26; the KR plan docs/superpowers/plans/
    2026-11-27-msq-s1-kr-no-blocks-plan.md §16.3; the survey docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md).
 
-   His D3349: an open form with two or more boxes filled or changed is never lost silently; D3364 Q-A: "a Leave War sheet
+   His D3349: an open form with two or more boxes filled or changed is never lost silently; D3613 Q-A: "a Leave War sheet
    that loses its words" is a form; Q-B: one control one box, counted while it differs from how the form opened, typed and
    put back not counted. Each sheet that loses boxes at a door hands its count to the guard's list (state/guard.ts
    warSheetCounts) through its `<Sheet count>`; nothing a person sees changes until G1-2 asks the question. */

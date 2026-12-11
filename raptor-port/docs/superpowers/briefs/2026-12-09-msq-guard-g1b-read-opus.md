@@ -38,7 +38,7 @@ copied into `src/__proof__/`, run alone, and deleted; `git status` clean after e
   bell line from Inputs asks nothing at the page door (`store.setPage` asks only for `form.page` rows) and then
   `openWarAt`'s `go` selects the other war. Tonight's work built the ask for the one press that closes these panels on the
   grid (a day clicked, `Sheet.tsx` grid listener) and switched the Leave War bell line on (its `asks: 'undrawn'` taken off),
-  but the war switch the line makes is still silent. His rule: D3349 (a bell line), D3364 121 A (a tap outside a sheet that
+  but the war switch the line makes is still silent. His rule: D3349 (a bell line), D3613 121 A (a tap outside a sheet that
   closes it asks too, at two boxes).
 - Not the known-open items: not the Export window, not the event window's two forms, not Admin → Data's view, not the
   Month tab, not the OIL list's card.
@@ -67,7 +67,7 @@ copied into `src/__proof__/`, run alone, and deleted; `git status` clean after e
 - Failure: OIL tracker, a man picked and a reason typed in the credit bar (two boxes — his D3442 reading 7), nothing in the
   award editor. Press the tracker's ✕: the card's grey line reads "OIL tracker" — the award editor's name (reading 16) —
   while the form at risk is the credit bar, "OIL credits · Drifter" (reading 13), which a door's card for the same state
-  does print (the `parts` path). With both forms at risk the ✕'s card names one form, not two (D3364 Q-D B, D3413 144 A).
+  does print (the `parts` path). With both forms at risk the ✕'s card names one form, not two (D3613 Q-D B, D3413 144 A).
 - Proof: `D:/raptor-work/325/reads2/opus-scratch/proof-oil-name.test.tsx` — expected 'OIL credits · Drifter', got
   'OIL tracker'.
 - Fix: in `askSheet` (or in `Sheet.leave`), when `countRef.current?.parts` is present, build one form a part whose count

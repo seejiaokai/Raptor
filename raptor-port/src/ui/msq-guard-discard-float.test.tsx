@@ -4,7 +4,7 @@
    and its two Fable checks, …-g1-6-brief-fable-check.md and …-g1-6b-brief-fable-check.md).
 
    His D3413 140 A: "✕ and Escape ask on every window as a tap outside does … Cancel never" — with two or more boxes filled or
-   changed (his D3349, D3364), the window's own ✕ and Escape ask "Discard what you typed?" first: Discard closes it as its ✕
+   changed (his D3349, D3613), the window's own ✕ and Escape ask "Discard what you typed?" first: Discard closes it as its ✕
    does today, Keep editing leaves it open as it stood (143 A), the caret back in his box (142 A). Fewer boxes, Cancel and
    Save close as today. The floating windows leave the page working (his D641), so they have no tap outside to ask at.
 
@@ -99,7 +99,7 @@ describe('G1-6b (1) — a floating window\'s ✕ asks at two boxes (his D3413 14
       await press(x, 'the window\'s ✕')
       expect(card(), 'the card').not.toBeNull()
       expect(cardSub(), 'the form named on the second line').toBe(c.name)
-      expect(discardStanding()?.at, 'hung from the ✕ pressed (his D1626, D3364)').toBe(x)
+      expect(discardStanding()?.at, 'hung from the ✕ pressed (his D1626, D3613)').toBe(x)
       expect(card()?.closest('.floatwin'), 'drawn inside the window').toBe(tid(`win-${c.win}`))
       expect(tid(`win-${c.win}`), 'the window still open').not.toBeNull()
     })
@@ -253,7 +253,7 @@ describe('G1-6b (1) — the Calendar\'s ✕ closes its forms with it, so it asks
     await press(tid('win-days-x'), 'the Calendar\'s ✕')
     expect(cardSub()).toBe('Every Monday')
   })
-  it('a holiday sheet read in and nothing else: the Calendar\'s ✕ asks (a sheet read in always asks — his D3364 Q-B2)', async () => {
+  it('a holiday sheet read in and nothing else: the Calendar\'s ✕ asks (a sheet read in always asks — his D3613 Q-B2)', async () => {
     await app('hunter')
     await doing(() => setDaysWin('2026-05-01'))
     await readSheet()

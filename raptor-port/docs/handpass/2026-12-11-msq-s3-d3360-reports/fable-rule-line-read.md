@@ -1,6 +1,6 @@
 **Line 216 as it should stand:**
 
-- On Admin → Display, Reset puts that squadron back on its starting colour at the press, kept at once with no Save [D3359]; a colour slid and not saved never stops a squadron pick, the view switch, a bell line, an Undo or a Redo: each goes through, the slide dropped with no note and no question, the colour as last saved [D3360, D3363, D3349, D3364, D3413]. Until he answers the clash put to him on 11 Dec 26, a bell line whose input, man or Plan row is gone keeps the slide — the later ruling followed, the agent's reading [D3368, D90].
+- On Admin → Display, Reset puts that squadron back on its starting colour at the press, kept at once with no Save [D3359]; a colour slid and not saved never stops a squadron pick, the view switch, a bell line, an Undo or a Redo: each goes through, the slide dropped with no note and no question, the colour as last saved [D3360, D3363, D3349, D3613, D3413]. Until he answers the clash put to him on 11 Dec 26, a bell line whose input, man or Plan row is gone keeps the slide — the later ruling followed, the agent's reading [D3368, D90].
 
 **What changed and why (new sentence only, about 35 bytes longer, inside the 250 of room):**
 

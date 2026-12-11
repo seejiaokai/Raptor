@@ -14,7 +14,7 @@ What I read whole: `G1-DIFF.patch`; `ui/AskCard.tsx`, `ui/DiscardCard.tsx`, `ui/
 `leavewar/ui/Sheet.tsx` (lines 440–767), of `leavewar/ui/OilTracker.tsx` (236–300, 400–620, 750–1023), and the touched
 parts of `EventSheet.tsx`, `Chrome.tsx`, `sync.ts openWarAt`, `InputsPage.tsx`, `SquadronsPanel.tsx`, `HolidaysPanel.tsx`,
 `DaysWindow.tsx`, `pops.ts`, `sheetfocus.ts useEscRow`, `tracker/role.js`, `tracker/app/core.js handleUndoKey`. Rulings
-opened as full rows: D3349, D3364, D3413, D3436, D3442, D3446, D3492, D2825, D2594, D2627, D1626, D2176, D642, D641, and
+opened as full rows: D3349, D3613, D3413, D3436, D3442, D3446, D3492, D2825, D2594, D2627, D1626, D2176, D642, D641, and
 the three "Discard what you typed?" lines of the People & accounts page.
 
 ---

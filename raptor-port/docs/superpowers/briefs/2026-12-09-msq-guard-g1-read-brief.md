@@ -16,8 +16,8 @@ name badge, "Edit on 142 →", the bell), G1-3/3b (Logout, the page tabs, the �
 touches, not only the hunks.
 
 ## The promise — his rulings (open each full row: `grep -h '^| D3413 |' .claude/decisions-full/*.md`, the shell)
-Read `.claude/rules/decisions/people-accounts.md` (the lines citing D2825, D3349, D3364, D3368, D3413, D3436, D3442,
-D3446) and the full rows of **D3349, D3364, D3413, D3436, D3442, D3446, D2825, D2594, D2592, D3368, D2821, D1622,
+Read `.claude/rules/decisions/people-accounts.md` (the lines citing D2825, D3349, D3613, D3368, D3413, D3436, D3442,
+D3446) and the full rows of **D3349, D3613, D3413, D3436, D3442, D3446, D2825, D2594, D2592, D3368, D2821, D1622,
 D1626**. In short, and only as a guide — the rows win:
 - A form with two or more boxes filled or changed is never lost silently: at a squadron pick, the view switch, a page
   change within one squadron, a bell line, Undo or Redo, Logout, ✕ and Escape (never Cancel), another row opened on

@@ -52,7 +52,7 @@ item 1. Recommended: drawn first, then built as its own small step (G1-5b).
 
 1. His rulings: `.claude/rules/decisions/people-accounts.md` — **open it with the Read tool** (it loads the area), above
    all its l.185–197 (the guard rail's "Discard what you typed?" lines). The full rows (the shell, never the Grep tool):
-   `grep -h '^| D3349 |' .claude/decisions-full/*.md`, and the same for **D3364, D3413, D2821, D3442, D3446, D3491, D785,
+   `grep -h '^| D3349 |' .claude/decisions-full/*.md`, and the same for **D3613, D3413, D2821, D3442, D3446, D3491, D785,
    D3436, D1626, D2396, D2654**. Also `.claude/rules/decisions/scheduler.md` (the bell's lines) and
    `.claude/rules/decisions/design.md` (screen work).
 2. The plan `raptor-port/docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md` §16.2 (the last sentence — the
@@ -91,9 +91,9 @@ item 1. Recommended: drawn first, then built as its own small step (G1-5b).
   page asks (pictures 01, 02); the welcome card's "Check my quals" asks (04). Its part 3 (not drawn, and why): his SANS
   reminder "would ask the same way"; a posting or Plan line and the access request **from Admin → Users** lose nothing,
   so ask nothing; Quals' "+ Add person" never asks (Quals has no two-box form). He objected to none.
-- **The card:** at the control pressed, phone and desktop (D3364 122 B, D1626); his words, "Discard" and **"Keep
+- **The card:** at the control pressed, phone and desktop (D3613 122 B, D1626); his words, "Discard" and **"Keep
   editing"** (D3413 143 A); the form named on the lighter second line, **a row by its callsign ("Bandit")** (D3442
-  reading 16; D3364 Q-D B); one box is one control (D3364 Q-B); forms counted one by one (D3413 144 A).
+  reading 16; D3613 Q-D B); one box is one control (D3613 Q-B); forms counted one by one (D3413 144 A).
 - **Keep editing** closes the menu or bell list it came from (D3442 reading 2), brings the form back into view, on
   another part of Admin too (reading 1, D3413 142 A), the caret in his last box or the first box of the first form
   named (reading 3); where the row pressed is gone by then, the card hangs from the nearest control still on screen
@@ -196,7 +196,7 @@ a time; `toggle` l.205, `close` l.206.
 | 8 | the welcome card's **"Check my quals"** | `WelcomeBack.tsx` l.117 `seen(() => { focusQualsRow(id); setPage('quals', { asks: 'undrawn' }) })` | **has it** — mark off; the mark of his quals seen and the focus moved onto the door's `then` (§6.4); picture 04 |
 | 9 | the Calendar's leave-period buttons | `HolidaysPanel.tsx` | **not G1-5's** — G1-6c (D3446, picture 05) |
 | 10 | Quals' **"+ Add person"** | `QualsPage.tsx` l.1237 `openAdminUsers({ newPerson: true }, undefined, { asks: 'undrawn' })` | **the mark goes** (§6.5) — the door then asks by itself; on Quals no counted form can ever hold two boxes, so in practice it never asks (round four "Not drawn"). Must not ask today, because nothing of two boxes can be open there |
-| 22 | the **OIL list's card** | `OilDayList.tsx` l.158 `{ door: 'card', ...o, asks: 'undrawn' }` | **MISSING, kept marked** — no round drew it and no answer names it (searched: round one to four READMEs and pages, the placements round, D3349, D3364, D3413, D3436, D3442, D3446 rows; card 156 does not list it). File untouched; **for him** (§11, item 1) |
+| 22 | the **OIL list's card** | `OilDayList.tsx` l.158 `{ door: 'card', ...o, asks: 'undrawn' }` | **MISSING, kept marked** — no round drew it and no answer names it (searched: round one to four READMEs and pages, the placements round, D3349, D3613, D3413, D3436, D3442, D3446 rows; card 156 does not list it). File untouched; **for him** (§11, item 1) |
 
 ---
 

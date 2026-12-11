@@ -2,7 +2,7 @@
 
 Read only. Nothing run in the app, no build, no test: every "where seen" below is read from the form's source, not off a
 screen. Paths are under `raptor-port/src/`. Read first: the design guide §1, §1a, §1b whole; the word list (searched for
-each name); G1-0's Fable read (W1–W5); both drawings' READMEs; `npm run readings`; the full rows of D3349, D3364, D3413.
+each name); G1-0's Fable read (W1–W5); both drawings' READMEs; `npm run readings`; the full rows of D3349, D3613, D3413.
 
 ## The four things that matter most
 
@@ -13,7 +13,7 @@ each name); G1-0's Fable read (W1–W5); both drawings' READMEs; `npm run readin
 2. **"SANS calendar settings" — the window's title.** W3 gave "SANS settings" as "its heading (read in the code, not
    seen on screen)"; the title in the code is "SANS calendar settings" (`ui/SansSettings.tsx:108`), and the word list has
    it so, beside "Inputs calendar settings". One name for one thing, and the pair worded alike (§1, §1b test 9).
-   **This settles a reading:** D3364's row quotes the example "Add a person · SANS settings". I take that as showing how
+   **This settles a reading:** D3613's row quotes the example "Add a person · SANS settings". I take that as showing how
    two names are joined, not as ruling the name. That is my reading of his words and is told to him with the card.
 3. **The middle dot joins forms, so it cannot also sit inside a name.** The Input window's title is
    "Ranger · Mon 9 Mar". Joined as drafted, "Ranger · Mon 9 Mar · Add a holiday" reads as three forms (the pair is
@@ -63,7 +63,7 @@ each name); G1-0's Fable read (W1–W5); both drawings' READMEs; `npm run readin
 
 ## Joining two or three names
 
-- **Between forms: " · "**, the one on top first, as he ruled (D3364: "Add a person · SANS settings"). No count, no
+- **Between forms: " · "**, the one on top first, as he ruled (D3613: "Add a person · SANS settings"). No count, no
   "and", never the word "form".
 - **Never a middle dot inside a name.** A name's own dot becomes a comma, in every card, alone or joined, so one form has
   one name: "Ranger, Mon 9 Mar · Add a holiday". (The other way: the exact title when alone, the comma only when joined.
@@ -97,7 +97,7 @@ to 45 letters. Most names fit one line; two short ones fit together ("Add a pers
 ## Readings, each named
 
 - **A person's row by his callsign alone:** D3413's, told and drawn; followed, not mine.
-- **D3364's "SANS settings" is an example of the join, not the name:** mine; told to him with the card.
+- **D3613's "SANS settings" is an example of the join, not the name:** mine; told to him with the card.
 - **"149's place" and "Holiday sheet":** new names with no ruling behind them; shown to him as new.
 - **A comma in place of the title's dot:** mine, to keep the join unambiguous; a wording choice, shown in the card's
   picture.

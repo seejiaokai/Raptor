@@ -38,12 +38,12 @@ never `npm ci`. Report: `raptor-port/docs/superpowers/briefs/2026-12-08-msq-guar
 - The plan `raptor-port/docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md` §16.1 (Q-K, the "told" list —
   "a form's own Cancel, ✕ or Escape keeps what it does today" was **overtaken** by 140 A; G1 never doubles the Input
   window's own question), §16.3's G1-1 and **G1-6 paragraphs**, and the merge boundary (F20).
-- His rulings, full rows: **D3413** (140 A — "✕ and Escape ask on every window as a tap outside does (D3364's 121),
-  Cancel never"; 141 A; 142 A; 143 A; 144 A), **D3364** (121 A — Q-K: a tap outside a sheet that closes on it asks too,
+- His rulings, full rows: **D3413** (140 A — "✕ and Escape ask on every window as a tap outside does (D3613's 121),
+  Cancel never"; 141 A; 142 A; 143 A; 144 A), **D3613** (121 A — Q-K: a tap outside a sheet that closes on it asks too,
   narrowing his 4 Sep 26 rule and D2176 for half-filled forms only, "every menu and picker still closes on a tap
   outside"; 122 B — the card at the press on a phone too), D2176 (the OIL award editor's click-away), D641 (the windows
   that leave the page working), D1622 (the Input window's own question), D1626 (the card at the control; its row's
-  reading on Escape), D3225, D3286, D3365, D3349, D2825, D3350, D3490. The Leave War page's line on the award editor
+  reading on Escape), D3225, D3286, D3614, D3349, D2825, D3350, D3490. The Leave War page's line on the award editor
   (`.claude/rules/decisions/leave-war.md` l.72 — already states 121 A); the design page l.55–58.
 - **Before touching the Leave War's files:** `.claude/rules/decisions/leave-war.md` and `.claude/rules/seams/leave-war.md`;
   **before the Tracker's:** `.claude/rules/decisions/tracker.md` and `.claude/rules/seams/tracker.md` (a third app: it
@@ -63,9 +63,9 @@ never `npm ci`. Report: `raptor-port/docs/superpowers/briefs/2026-12-08-msq-guar
 
 With **two or more boxes filled or changed** (the Input window apart — it keeps its own question at one change), a form's
 own **✕**, **Escape** and **a tap outside that closes it** ask "Discard what you typed?" first — **Discard** closes it as
-the ✕ does today, **Keep editing** leaves it open as it stood (D3413 140 A, 143 A; D3364 121 A). **Cancel never asks**
+the ✕ does today, **Keep editing** leaves it open as it stood (D3413 140 A, 143 A; D3613 121 A). **Cancel never asks**
 (140 A: "it already means 'throw it away'"). Fewer boxes: it closes quietly, as today. Every menu and picker still closes
-on a tap outside (D3364). The card at the control pressed (D1626, D3364 122 B), look A (D3365), a press off it Keep
+on a tap outside (D3613). The card at the control pressed (D1626, D3613 122 B), look A (D3614), a press off it Keep
 editing pressing nothing (D3225, D3286).
 
 ## The forms and their ways out — the roll-call
@@ -86,7 +86,7 @@ editing pressing nothing (D3225, D3286).
 
 Card 140's own example names Escape on "Add a person", a Users row and the Tracker's "Edit details" — so row E is in
 140 A's scope. Quals' new qualification is one box (G1-1) and never asks. A menu, a picker, the bell's list, a question
-sheet and a show-only window are no forms (D3364) — untouched.
+sheet and a show-only window are no forms (D3613) — untouched.
 
 ## How it works — on G1-2's helper
 
@@ -201,7 +201,7 @@ kept), nothing more pressed; one box → closes quietly, no card; Cancel → clo
 - a menu, a picker and the bell's list still close on a tap outside, asking nothing.
 Every existing sheet, window and Tracker test stays green — none weakened (`sheet-keyboard`, `chrome`, `phonehead`,
 `window`, `oiltracker`, `eventsheet-presets`, the Tracker's smoke among them); one whose premise G1-6 changes is
-re-pointed with the ruling named (D3413 140 A, D3364 121 A).
+re-pointed with the ruling named (D3413 140 A, D3613 121 A).
 
 ## Off limits — stop and report if one seems to need a change
 

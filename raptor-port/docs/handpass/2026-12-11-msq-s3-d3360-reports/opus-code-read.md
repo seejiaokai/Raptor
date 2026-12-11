@@ -13,7 +13,7 @@ I read the commit whole and the code around it:
 - `ui/topstate.ts`, the whole of `openNotice`
 - `ui/AdminPage.tsx` (the keyed Display), `ui/DisplayPanel.tsx`, and every production caller of the Undo engine, the pick and the view switch
 
-I also read the full rows of D3360, D3363, D3400, D3359, D3349, D2594, D2825, D3368, D2627, D2731, D3364 and D3413.
+I also read the full rows of D3360, D3363, D3400, D3359, D3349, D2594, D2825, D3368, D2627, D2731, D3613 and D3413.
 
 **Proof tests.** Three tests, kept at `D:/raptor-work/344/bell/opus-read/zz-opus-proof.test.tsx`. I copied them into `src/ui/`, ran them with `npx vitest run` (3 of 3 passed; each passing test proves a claim below), then deleted the copy. `git status --short` is back to exactly `?? raptor-port/.tmp/` and the builder's uncommitted sheet.
 

@@ -4,7 +4,7 @@ Brief read: `raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-g1-6-brief
 `claude/msq-s1-guard-6ae5e1` at 50bd4228a (the branch moved to fccdf8473, a notes commit, while I read). Read only:
 nothing run, nothing pressed, no file changed but this report. Read with it: its first Fable check; the KR plan §16.3's
 G1-6 paragraph; the G1-3b, G1-2b and G1-4 reports; round three's page (cards 151, 152, 153, 154 parts 1–2) and its
-README, pictures 11b and 14 opened; round four's page (156–158); the full rows D3442, D3436, D3413, D3364, D3349,
+README, pictures 11b and 14 opened; round four's page (156–158); the full rows D3442, D3436, D3413, D3613, D3349,
 D1622, D2176, D1626, D3490, D3350; the People & accounts page's lines 185–197 and the Leave War page's line 72;
 `[MSQ-PICK-GUARD]`, `[LW-SILENT-DROPS]`, `[LW-EVENTS-NOTE-UNDER]`; and the code named below, each line read where it is
 cited. Paths are under `raptor-port/src/` unless said.
@@ -169,7 +169,7 @@ border-radius:7px;padding:6px 9px;font-size:12.5px}`, l.166 `button:hover{border
 portalled card into the control's window, **else into its page** — for any control inside the Tracker that is
 `#page-tracker`; the flex settings' window (`role="dialog"`) is inside it too.
 **Failure:** at the flex settings' ✕ and at "Edit details", Discard and Keep editing are drawn as Tracker buttons — the
-wrong fill, edge, corner radius, padding and size; Keep editing loses its filled look. Not look A (his D3365), not
+wrong fill, edge, corner radius, padding and size; Keep editing loses its filled look. Not look A (his D3614), not
 picture 10; the drawing check goes red. The file's own head says how the Tracker solved this before: its details
 bubble is hung on `<body>` (l.14–16).
 **Fix — add to G1-6b's Tracker lines:**

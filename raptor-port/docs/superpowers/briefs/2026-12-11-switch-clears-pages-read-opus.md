@@ -1,4 +1,4 @@
-I read an exported copy of 6fe3e1e29 (branch claude/squadron-switch-filter-clear-0b5a3c with the batch 3795ae026 brought in), at D:/raptor-work/344/filter/copy. I read only inside that copy. I changed nothing and ran no browser, test or build. I did not compact, and no handoff block was pasted into my chat. Rulings I opened in full: D3315, D3316, D3317, D3318, D3319, D3349, D3364, D3413.
+I read an exported copy of 6fe3e1e29 (branch claude/squadron-switch-filter-clear-0b5a3c with the batch 3795ae026 brought in), at D:/raptor-work/344/filter/copy. I read only inside that copy. I changed nothing and ran no browser, test or build. I did not compact, and no handoff block was pasted into my chat. Rulings I opened in full: D3315, D3316, D3317, D3318, D3319, D3349, D3613, D3413.
 
 Because I could not run anything, no finding below has been reproduced. Each is reasoned from the code, and the host should write the failing test first.
 

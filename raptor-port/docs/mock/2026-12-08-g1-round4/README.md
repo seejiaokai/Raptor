@@ -17,7 +17,7 @@ event, as before; every value staged was read back off the screen before its pic
 pictures are kept outside the project (`D:/raptor-work/323/draw4-out/`, his D3374); the facts as read are in `facts.json`,
 the drawn cards' measures in `measures.json`. No console error, page error or 4xx in the final run.
 
-**The card** is round three's clone of the app's question card (`ui/AskCard.tsx`) in look A (`ac-panel`, his D3365), with
+**The card** is round three's clone of the app's question card (`ui/AskCard.tsx`) in look A (`ac-panel`, his D3614), with
 "Discard" · "Keep editing" (his D3413 143 A), placed by round three's copy of `AskCard.place()`: 9px from the control,
 8px from the screen's edge, kept inside the control's own window where that is 316 wide or more, below where there is
 room, else above. Each card was checked to stand on top where it stands (the point at the middle of Keep editing is Keep

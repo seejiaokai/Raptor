@@ -19,8 +19,8 @@ project); your logs and fact pictures in `D:/raptor-work/325/draw5-out/`.
   Example / Today / choices with a picture each / Said back; fixed at 402 wide: `.top>b` only is a block).
 - G1-5's brief and its Fable check: `D:/raptor-work/325/2026-12-08-msq-guard-g1-5-brief.md` (its §11 "For him", U8, S5,
   E9h, row E) and `D:/raptor-work/325/2026-12-08-msq-guard-g1-5-brief-fable-check.md` (its part 4 "Row E", F5, F6).
-- His rulings, full rows (`grep -h '^| D3436 |' .claude/decisions-full/*.md`, the same for D3349, D3364, D3413, D3442,
-  D3446, D3438, D1625, D1626, D1222, D3121, D2439, D2920, D3365, D3293): the People & accounts page's
+- His rulings, full rows (`grep -h '^| D3436 |' .claude/decisions-full/*.md`, the same for D3349, D3613, D3413, D3442,
+  D3446, D3438, D1625, D1626, D1222, D3121, D2439, D2920, D3614, D3293): the People & accounts page's
   "Discard what you typed?" lines. **D3438: every card quotes the ruling of his that already covers it, or names exactly
   what is still open; a card whose only other choice is an exception to his own rule is a line he may object to, not a
   question.**

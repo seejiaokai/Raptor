@@ -207,7 +207,7 @@ onTrackerWindows(() => {
     .map(w => ({ id: w.id, counts: w.counts, behind: w.panel === 'info' ? behind : null }));
 });
 onTrackerAsking(() => switchAsking && !!dlg);
-/* G1-1 — EACH OF THE TRACKER'S FORMS, ITS COUNT (his D3349; D3364 Q-A "every window or row he fills in"; the KR plan §16.3).
+/* G1-1 — EACH OF THE TRACKER'S FORMS, ITS COUNT (his D3349; D3613 Q-A "every window or row he fills in"; the KR plan §16.3).
    A form's window reports how many of its boxes differ from how it opened (components/Modals.jsx InfoModalInner and
    EditModalInner, components/FlexSettings.jsx Body: the boxes are the window's React state, not this module's), keyed by
    its TRK_WINDOWS id; a count crosses role.js only while that window is open by its own state here, so a report left
@@ -221,7 +221,7 @@ onTrackerFormCount(() => TRK_WINDOWS.filter(w => formCounts.has(w.id) && w.open(
 /* the window a count came from — the very object handed over above, still open (G1-2: the card names that window) */
 onTrackerFormWindow(c => TRK_WINDOWS.find(w => formCounts.get(w.id) === c && w.open())?.id ?? null);
 /* G1-6b — "DISCARD WHAT YOU TYPED?" AT A FORM'S WAY OUT (his D3413 140 A: "✕ and Escape ask on every window as a tap
-   outside does … Cancel never"; D3364 121 A; the G1-6 brief's Revision 3, its second Fable check's F7): "Edit details",
+   outside does … Cancel never"; D3613 121 A; the G1-6 brief's Revision 3, its second Fable check's F7): "Edit details",
    "Edit poke-ball" and the flex settings ask at their surround (the flex settings' scrim), at Escape and at the flex ✕ —
    each of those ways calls this in place of its close, with the window's TRK_WINDOWS id and the way's own control (the
    flex ✕), or none. The app answers across role.js (trackerDiscardAsk): nothing to ask → `close` at once, in this turn,

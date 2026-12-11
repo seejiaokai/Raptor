@@ -61,7 +61,7 @@ const firstPlace = (): string => sortedPlaces()[0]?.id ?? NEW_PLACE
 /* a new place's time zone starts on the first place's — the zone the squadrons here already share */
 const startTz = (): string => placeById(firstPlace())?.tz ?? 'Australia/Perth'
 const pickOf = (p: PlacePick): string | NewPlace => (p.place === NEW_PLACE ? { name: p.name, tz: p.tz } : p.place)
-/* G1-1 — THE BOXES A PLACE PICK HOLDS THAT DIFFER FROM HOW IT OPENED (his D3364 Q-B: one control one box, counted while it
+/* G1-1 — THE BOXES A PLACE PICK HOLDS THAT DIFFER FROM HOW IT OPENED (his D3613 Q-B: one control one box, counted while it
    differs; ui/guard.ts useGuardCount): the Place list, and with "+ New place…" picked its name and time zone */
 const pickBoxes = (p: PlacePick, p0: PlacePick): number =>
   (p.place !== p0.place ? 1 : 0) + (p.place === NEW_PLACE ? (p.name !== p0.name ? 1 : 0) + (p.tz !== p0.tz ? 1 : 0) : 0)

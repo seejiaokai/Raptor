@@ -438,7 +438,7 @@ export function SelectSheet({
   }, [posting])
   const poForm = usePostingFocus(posting)
 
-  /* G1-1 — WHAT A DOOR WOULD LOSE OF THIS WINDOW (his D3349; D3364 Q-A "a Leave War sheet that loses its words", Q-B one
+  /* G1-1 — WHAT A DOOR WOULD LOSE OF THIS WINDOW (his D3349; D3613 Q-A "a Leave War sheet that loses its words", Q-B one
      control one box, a pick too, Q-B2 a file picked always asks, Q-G what is kept is not lost; the survey docs/superpowers/
      briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md row 2). A door closes it by `closeKeeping`, which keeps one man's
      typed words on the bids and the war's leave of his days — so the words count only where they have nowhere to go (his

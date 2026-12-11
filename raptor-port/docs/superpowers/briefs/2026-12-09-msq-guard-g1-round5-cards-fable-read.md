@@ -5,7 +5,7 @@ it; I changed text only, tags checked balanced) and decided the two small pictur
 
 Read: the page, README, facts.json, measures.json, all 21 crops in `page/img/`, the drawer's report and brief, round
 four's and round two's pages (card 140 as he saw it), the People & accounts page's "Discard what you typed?" lines, the
-full rows of D3349, D3364, D3413, D3436, D3442, D3446, D3438, D2654 (E9h's words on its page), D3005, D3007, D3293, D3098,
+full rows of D3349, D3613, D3413, D3436, D3442, D3446, D3438, D2654 (E9h's words on its page), D3005, D3007, D3293, D3098,
 D1625, D1626, D2396, and the code the facts rest on (`ui/UsersPanel.tsx` — Escape, `pressFold`; `ui/SquadronsPanel.tsx`;
 `ui/sheetfocus.ts`; `ui/DaysWindow.tsx`). Edited only `page/index.html`. A copy of the page as I found it:
 `C:/Users/User/AppData/Local/Temp/claude/s/451835975727/scratchpad/index-before-fable.html`.

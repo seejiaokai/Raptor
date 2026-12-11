@@ -114,7 +114,7 @@ describe('G1-4 (a) — row 21: the Undo that takes the squadron in view away ask
     const said = toasts()
     await pressUndo()
     expect(cardSub(), 'the card names the form').toBe('Add a person')
-    expect(discardStanding()?.at, 'hung from the Undo pressed (D3364, D1626)').toBe($('#undoBtn'))
+    expect(discardStanding()?.at, 'hung from the Undo pressed (D3613, D1626)').toBe($('#undoBtn'))
     expect([hasUnit(id), UNIT], '151 still there and in view').toEqual([true, id])
     expect(addForm(), 'the form as typed').toEqual(ADD_TYPED)
     expect(undoList(), 'the Undo list as it was').toEqual(list)

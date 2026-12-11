@@ -1,5 +1,5 @@
 /* "DISCARD WHAT YOU TYPED?" AT A LEAVE WAR WINDOW'S OWN WAYS OUT (G1-6a — his D3413 140 A: "✕ and Escape ask on every window
-   as a tap outside does … Cancel never"; D3364 121 A: a tap outside a sheet that closes on it asks too; D3349: two or more
+   as a tap outside does … Cancel never"; D3613 121 A: a tap outside a sheet that closes on it asks too; D3349: two or more
    boxes; the brief docs/superpowers/briefs/2026-12-08-msq-guard-g1-6-brief.md, Revision 3, and its second Fable check
    …-g1-6b-brief-fable-check.md F1, F3, F4, F5). The few small pieces the window frame (Sheet.tsx) and the OIL tracker
    (OilTracker.tsx) share — each asks through the app's one helper (ui/discard.ts askDiscard), which counts nothing and
@@ -37,7 +37,7 @@ export function askSheet(panel: HTMLElement, at: HTMLElement | null, count?: For
    and the page's bar working (D641, D642), and a press that puts another war on screen drops them, the page's own grid
    reading the war (Matrix.tsx). A bell line about the other war of his own squadron (sync.ts openWarAt — his D3349 names a
    bell line), the Period picker and a clash line of the other war (Chrome.tsx — presses on the page that close the panel, as
-   a press that closes a sheet asks, D3364 121 A: THE COORDINATOR'S READING, put to him) ask "Discard what you typed?"
+   a press that closes a sheet asks, D3613 121 A: THE COORDINATOR'S READING, put to him) ask "Discard what you typed?"
    first where a Leave War window would lose two boxes. `differs` — whether the press changes the war on screen; none, it
    goes at once. Keep editing: nothing (`go` never runs — a bell line stays unread). Discard: the Leave War windows closed
    as a door closes them, then `go`, its press carrying his answer (`pass.discard`). Fewer boxes: it goes, as before */
@@ -129,7 +129,7 @@ export function blurIn(panel: Element | null): void {
   flushSync(() => a.blur())
 }
 
-/* WHAT A TAP OUTSIDE HANGS THE CARD FROM (the second check's F4 — his D3364 "the card at the control pressed, on a phone as
+/* WHAT A TAP OUTSIDE HANGS THE CARD FROM (the second check's F4 — his D3613 "the card at the control pressed, on a phone as
    on a desktop"; card 154 part 1, "right under … the day"): taken from the event the listener heard itself, never from the
    last press noted — (a) a grid day of the Leave War, the `td` itself, never the box inside it; (b) in the OIL tracker an
    award's own box or a name; (c) a control by ui/lastpress.ts's own list. Anything else — a scrim, bare page, a heading — is

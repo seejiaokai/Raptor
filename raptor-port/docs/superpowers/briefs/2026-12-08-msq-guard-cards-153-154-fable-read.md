@@ -1,13 +1,13 @@
 # Fable read: cards 153 and 154 (round three, "Discard what you typed?")
 
-Read only; no repo file changed. "Read" below means read in the code, not pressed in the app. I opened pictures 11a, 11b, 04 and 08 and the full rows D3413, D3364, D3349, D2173, D2176, D2155, D3365, D2592.
+Read only; no repo file changed. "Read" below means read in the code, not pressed in the app. I opened pictures 11a, 11b, 04 and 08 and the full rows D3413, D3613, D3349, D2173, D2176, D2155, D3614, D2592.
 
 ## Card 153: the OIL tracker's credit bar
 
 **Verdict: withdraw as a question, as card 150 was. Move it to 154 as told lines, with two readings named.**
 
 - **"Today" is true (read, not pressed).** A tap anywhere outside the bar clears the person picked and folds the bar; nothing is asked (`OilTracker.tsx` l.402–421, the 2 Sep comment). The bar has no ✕: the tracker never gives the bar a Cancel (l.910), so Escape does nothing either. The card should say "read from the code".
-- **Already settled.** D3364 (round one, his card 121 A) says the question covers "every window or row with boxes he fills" and "a tap outside a sheet that closes on it asks too when two boxes would be lost". The same answer already narrowed the twin rule next door: the OIL award editor's "a click outside drops the change" (D2176). The credit bar is the same case on the same screen. Option B ("leave as today") would be an exception to his 5 Dec rule, which is exactly what made card 150 a non-question.
+- **Already settled.** D3613 (round one, his card 121 A) says the question covers "every window or row with boxes he fills" and "a tap outside a sheet that closes on it asks too when two boxes would be lost". The same answer already narrowed the twin rule next door: the OIL award editor's "a click outside drops the change" (D2176). The credit bar is the same case on the same screen. Option B ("leave as today") would be an exception to his 5 Dec rule, which is exactly what made card 150 a non-question.
 - **What is not settled is small, and is a reading, not a choice worth a card:**
   1. The person picked counts as one of the "two things" (so Cinch picked plus a reason typed asks; a reason alone cannot happen without a pick). Built so in the count (G1-1), never put to him.
   2. On a tap on empty page the card stands over the bar's right end (the bar is at the screen's foot and has no ✕). Card 152 asks where the card stands on a form with no ✕, but its example and its option B (Cancel button) do not fit the bar, which has no Cancel.
@@ -35,10 +35,10 @@ Read only; no repo file changed. "Read" below means read in the code, not presse
 
 1. *Name badge, ☰ "Switch to the member view", lit bell, "Edit on 142 →".* **Drop the list; reword the rest.** Card 145's option A asks about exactly these places. If he answers 145 B, this line contradicts him. The tail ("the short row the link sits in holds one choice at most and never asks by itself") is unreadable. Keep only: *"At 'Edit on 142 →' the card names the form open on the page ("Add a person"), not the short row the link sits in, which is never a form."* Better placed on card 145.
 2. *The bell lit by a bug report.* **OK**; follows his 5 Dec rule (a press that changes page). Add "not built yet".
-3. *A holiday window's ✕, another OIL award, another day on the iPhone.* **OK**; follows D3413 (✕ asks) and D3364 (tap outside; it narrowed the award editor's rule). "After Discard at another award, that award opens" is right. Add "not built yet".
+3. *A holiday window's ✕, another OIL award, another day on the iPhone.* **OK**; follows D3413 (✕ asks) and D3613 (tap outside; it narrowed the award editor's rule). "After Discard at another award, that award opens" is right. Add "not built yet".
 4. *Escape at a Leave War window: the card hangs from its ✕.* **OK**. Small placement reading, fairly put.
 5. *Help's bug report counts as a form.* **Reword; it is stated as settled and as if it works.** No ruling names it; the builder's report lists it as missing and "put to him", and in the code it is marked as not counted. Words: *"My reading, say if you object: Help's bug report (what it is about, and its words) is a form like the others, so a page change and Logout will ask first. Today both drop it without a word. Not built yet."*
-6. *The Leave War's panel for picked days (moved from card 150).* **Reword.** The substance is right and is his rule (D3413 137 A; D3364 names a Leave War window that would lose its words). "Today any Undo closes that panel" is true (read: the grid clears the picked days at every Undo and Redo). Three faults: it lost the withdrawn card's "read from the code, not pressed"; it lost the example; and it ends in a hidden choice ("say if you would rather it named the person and dates") without the reason. Words: *"The Leave War's panel for picked days: Saber (admin) drags across Cinch's (pilot) 14–16 Dec, types "Family trip" and picks AM, then presses Undo to take back something else. Undo or Redo asks first, the card from the button (picture below). Today any Undo or Redo closes the panel and the words go (read from the code, not pressed). Keep editing means the Undo is not made. The card names the panel "Selected days", because its own heading can be several names and a run of dates, too long for the card. Not built yet."*
+6. *The Leave War's panel for picked days (moved from card 150).* **Reword.** The substance is right and is his rule (D3413 137 A; D3613 names a Leave War window that would lose its words). "Today any Undo closes that panel" is true (read: the grid clears the picked days at every Undo and Redo). Three faults: it lost the withdrawn card's "read from the code, not pressed"; it lost the example; and it ends in a hidden choice ("say if you would rather it named the person and dates") without the reason. Words: *"The Leave War's panel for picked days: Saber (admin) drags across Cinch's (pilot) 14–16 Dec, types "Family trip" and picks AM, then presses Undo to take back something else. Undo or Redo asks first, the card from the button (picture below). Today any Undo or Redo closes the panel and the words go (read from the code, not pressed). Keep editing means the Undo is not made. The card names the panel "Selected days", because its own heading can be several names and a run of dates, too long for the card. Not built yet."*
 
 **"Narrower than your round-two answer"**
 
@@ -69,12 +69,12 @@ Read only; no repo file changed. "Read" below means read in the code, not presse
 
 ## Readings recorded as open that 154 does not put to him
 
-The rows carry seven open readings (six on D3413, one on D3364). 154 puts three (the cursor, Logout then Stay, a form that stays across pages). Four are nowhere on the page:
+The rows carry seven open readings (six on D3413, one on D3613). 154 puts three (the cursor, Logout then Stay, a form that stays across pages). Four are nowhere on the page:
 
 - Keep editing closes the menu the card was asked from, the form shown under it (built). Card 145 only says the menu stays open while the card is up. *"After Keep editing the menu closes, so the form is in front of him. Built, not live."*
 - An Input window with nothing changed is closed at Logout before the Tracker's question, so it no longer covers it (built).
 - Where the row he pressed is gone by the time the card shows, the card hangs from the top bar's button. Too rare and too fine for him; one line or leave to the record.
-- A search or filter box is not a form and never counts (D3364's reading, built). *"A search or filter box never counts as typing to lose."*
+- A search or filter box is not a form and never counts (D3613's reading, built). *"A search or filter box never counts as typing to lose."*
 
 ## The list as a whole
 
@@ -90,4 +90,4 @@ Words he would trip on: "form" used for a bar, a panel and a row alike (say "a h
 
 - 153: withdraw; two lines on 154 plus one named reading.
 - 154: drop the duplicate of card 145's list; reword lines 5, 6, 7, 9, 14, 15; move line 13 ("Every Monday") to a short real card; add the four unstated readings; mark every line built or not built; regroup into three parts.
-- Record: the "Discard at an Undo closes only that Undo's forms" narrowing and the "person picked counts as one" reading are not marked as open readings on D3413 / D3364.
+- Record: the "Discard at an Undo closes only that Undo's forms" narrowing and the "person picked counts as one" reading are not marked as open readings on D3413 / D3613.

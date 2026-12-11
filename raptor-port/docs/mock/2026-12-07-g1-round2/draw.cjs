@@ -1,10 +1,10 @@
-/* G1 round two — the facts pressed on the running app, then the cards drawn (his D3349 / D3364; the card's look his D3365,
+/* G1 round two — the facts pressed on the running app, then the cards drawn (his D3349 / D3613; the card's look his D3614,
    look A "Panel"). Brief: docs/superpowers/briefs/2026-12-07-msq-guard-g1-round2-draw-brief.md. Nothing here is built.
 
    Started from round one's script (../2026-12-05-g1-discard-card/draw.cjs): the same sign-in, sizes, marks, the drawn card
    a clone of the app's own question card markup (ui/AskCard.tsx: .askcard / .askcard-q / .askcard-sub / .askcard-btns,
    the buttons .abtn.danger and .abtn.primary), placed by a copy of AskCard.place(). NEW in round two: the drawn card wears
-   look A, "Panel" (his D3365) — the menus' own surface and edge, read from .sb-moremenu (18-oil-board.css: background
+   look A, "Panel" (his D3614) — the menus' own surface and edge, read from .sb-moremenu (18-oil-board.css: background
    var(--panel), 1px var(--edge-2), shadow 0 10px 28px rgba(0,0,0,.5)) — the exact rules of the look's drawing of record
    (../2026-12-05-qcard-redesign/draw.cjs LOOKS.A), scoped here to the drawn card only, so the app's own built cards (the
    input window's "Close it and lose them?") are pictured as they are today.

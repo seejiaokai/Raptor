@@ -1,4 +1,4 @@
-/* "DISCARD WHAT YOU TYPED?" — THE ONE HELPER (G1-2: his D3349, D3364, D3413; the KR plan §16.2; the G1-2 brief's Fable check
+/* "DISCARD WHAT YOU TYPED?" — THE ONE HELPER (G1-2: his D3349, D3613, D3413; the KR plan §16.2; the G1-2 brief's Fable check
    F12). askDiscard({ forms, at }) → a promise, true for Discard. The caller hands over the forms at risk (each with its name
    for the card's second line, and how to tell it is still open) and the control pressed; the helper counts nothing,
    closes nothing and knows no door — so a door, a form's own ✕ (G1-6), an Undo (G1-4) or another row opened in its place

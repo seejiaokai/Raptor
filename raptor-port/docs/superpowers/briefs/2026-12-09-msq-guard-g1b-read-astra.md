@@ -53,7 +53,7 @@ Location: [HolidaysPanel.tsx:191](D:/raptor-work/325/rc2/raptor-port/src/ui/Holi
   2026-05-05,,Sheet day B,PH
   ```
 - **Action:** Press either Holidays year arrow.
-- **Expected:** Preserve the preview, or ask before discarding it. D3364 makes an imported sheet always qualify.
+- **Expected:** Preserve the preview, or ask before discarding it. D3613 makes an imported sheet always qualify.
 - **Failure:** The year change clears the preview without asking.
 - **Cause:** The year-change reset calls `setPv(null)` directly. The parent’s sideways year gesture reaches the same reset.
 

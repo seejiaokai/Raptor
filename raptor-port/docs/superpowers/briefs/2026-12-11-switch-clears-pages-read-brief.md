@@ -22,7 +22,7 @@ same branch's earlier job, read on 5 Dec 26 by two readers: in scope only for ho
 now that the batch is in.
 
 ## The user promise and the rulings (open the full rows yourself: `grep -h '^| D3316 |' .claude/decisions-full/*.md`,
-and D3317, D3318, D3315, D3319; the card: D3349, D3364, D3413)
+and D3317, D3318, D3315, D3319; the card: D3349, D3613, D3413)
 
 - **D3316:** every page's filter and search clear when the squadron in view changes, as Admin → Users' do (D3315);
   each squadron is separate, so its pages open whole.

@@ -103,7 +103,7 @@ not run: a drag over the Required rows or an event line closes the panel the sam
 
 1. **Item 2 (b)** — the last picked man's own name pressed again on the OIL credit bar asks at two boxes, the card under the
    name, by analogy with an Admin row's own name (D3492 card 160 A). Marked so in `OilTracker.tsx` and its tests.
-2. **Item 7** — the Period picker and a clash line of the other war ask, as a press that closes a sheet asks (D3364 121 A).
+2. **Item 7** — the Period picker and a clash line of the other war ask, as a press that closes a sheet asks (D3613 121 A).
    (The bell line is his D3349's own words.)
 3. **Item 8** — "‹" is the standalone presets window's ✕ (D3413 140 A).
 4. **Item 15** — "+ New squadron" closes on Escape and asks at two boxes as its siblings do; no ruling names its Escape.

@@ -97,7 +97,7 @@ describe('G1-3b row 1 — a top-bar page tab with two boxes typed asks first (hi
     await addPersonTwo()
     await pressTab('inputs')
     expect(cardSub(), 'the card names the form').toBe('Add a person')
-    expect(discardStanding()?.at, 'hung from the tab pressed (D3364, D1626)').toBe(tab('inputs'))
+    expect(discardStanding()?.at, 'hung from the tab pressed (D3613, D1626)').toBe(tab('inputs'))
     expect(drawnPage(), 'Admin still drawn').toEqual({ tab: 'admin', section: 'page-admin' })
     expect(addForm()).toEqual({ cs: 'Bandit', ini: 'BK' })
   })

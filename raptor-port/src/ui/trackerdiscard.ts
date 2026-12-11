@@ -1,5 +1,5 @@
 /* "DISCARD WHAT YOU TYPED?" FOR THE TRACKER'S THREE FORMS — the app's asker, handed into the Tracker's bridge (G1-6b: his
-   D3413 140 A, "✕ and Escape ask on every window as a tap outside does … Cancel never"; D3364 121 A; D3436 152 A; the G1-6
+   D3413 140 A, "✕ and Escape ask on every window as a tap outside does … Cancel never"; D3613 121 A; D3436 152 A; the G1-6
    brief's Revision 3 and its second Fable check, F1, F2, F7).
 
    The Tracker is a third app that never imports this one (tracker/role.js's head), so its three forms — "Edit details",
@@ -12,7 +12,7 @@
    that window still reports this count, its box for Keep editing's caret.
 
    WHERE THE CARD STANDS (F1, F2): never inside the Tracker's page — its stylesheet dresses every button there as the
-   Tracker's (tracker.css, `#page-tracker button`), so Discard and Keep editing would lose the card's own look (his D3365).
+   Tracker's (tracker.css, `#page-tracker button`), so Discard and Keep editing would lose the card's own look (his D3614).
    The card is hung instead from a STAND-IN on the page's body, which ui/AskCard.tsx finds in no window and no page, so it
    draws the card on the body, above the Tracker's surround and windows:
    - "Edit details" and "Edit poke-ball" have no ✕ — his D3436 (152 A): the card "at the window's top right corner, where a ✕

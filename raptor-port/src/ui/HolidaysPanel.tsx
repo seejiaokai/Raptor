@@ -127,7 +127,7 @@ function useOnChange<T>(value: T, reset: () => void) {
   if (seen !== value) { setSeen(value); reset() }
 }
 
-/* G1-1: a sheet read in, not yet added — it always asks (his D3364 Q-B2) */
+/* G1-1: a sheet read in, not yet added — it always asks (his D3613 Q-B2) */
 const importCount = (read: boolean): FormCount | null => (read ? { boxes: 0, always: true } : null)
 
 export function HolidaysPanel({ year, setYear, onOpen }: {
@@ -143,7 +143,7 @@ export function HolidaysPanel({ year, setYear, onOpen }: {
   /* a sheet read in and not yet added is typed work no frame holds: the guard counts it, and the Calendar stays open for
      it (ui/guard.ts — his D2654 E1) */
   useGuardWork('holimport', !!pv)
-  /* (G1-1: a sheet read in always asks, whatever else is typed — his D3364 Q-B2) */
+  /* (G1-1: a sheet read in always asks, whatever else is typed — his D3613 Q-B2) */
   useGuardCount('holimport', importCount(!!pv))
   /* the lines just added by an import, ringed with the app's just-added mark for its six seconds (D850, D860) */
   const [fresh, setFresh] = useState<Set<string>>(() => new Set())
@@ -195,7 +195,7 @@ export function HolidaysPanel({ year, setYear, onOpen }: {
      frame.
      …BUT NEVER A SHEET READ IN (G1-fix2 item 9 — the second reads' Astra 3): the preview is the file's, not the year's — a
      sheet may hold several years' holidays, and Add writes them all, naming those out of view — and a sheet read in is a
-     form that always asks (his D3364 Q-B2). Cleared here, it went at every ‹ › and every sideways finger, nothing asked.
+     form that always asks (his D3613 Q-B2). Cleared here, it went at every ‹ › and every sideways finger, nothing asked.
      Kept across the year now: its Cancel and a successful Add are its only ways to go, as a door's Discard closes it */
   useOnChange(year, () => { setWhy(''); setAddedNote('') })
 
@@ -327,7 +327,7 @@ export function HolidayForm({ line, year, onClose }: {
      note named the form by it ("cancel the new holiday, or create its leave period" — D2729) until KR-5 took those words
      out; nothing reads it now — kept for G1-1 (KR-5 brief, Part B; ui/guard.ts workSay) */
   useGuardWork('holiday', touched, line ? 'changed' : waiting ? 'noleave' : 'new')
-  /* G1-1 — ITS BOXES THAT DIFFER FROM HOW IT OPENED (his D3364 Q-B: one control one box — the kind, the name, On grid, the
+  /* G1-1 — ITS BOXES THAT DIFFER FROM HOW IT OPENED (his D3613 Q-B: one control one box — the kind, the name, On grid, the
      dates, however many days they hold; typed and put back, not counted — ui/guard.ts useGuardCount). "Save and add
      another" opens it afresh, so what it opened with then is its new start */
   const [base, setBase] = useState(() => ({ kind, name, short, range }))

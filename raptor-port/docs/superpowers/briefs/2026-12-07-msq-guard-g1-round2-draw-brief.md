@@ -6,7 +6,7 @@ already checked out there). Don't commit, push or switch branches. `raptor-port/
 folder's: never delete through it.
 
 ## The background (read these first)
-- His ruling D3349 and its answers D3364 (`grep -h '^| D3349 |' .claude/decisions-full/*.md`, the same for D3364, D2592, D2821, D1622).
+- His ruling D3349 and its answers D3613 (`grep -h '^| D3349 |' .claude/decisions-full/*.md`, the same for D3613, D2592, D2821, D1622).
   In short: when an open form with two or more boxes filled or changed would be lost, one question comes first,
   "Discard what you typed?" (Discard · Keep typing), the form's name on the card's lighter second line. It isn't built yet.
   On this branch today (KR-4 built) every door goes through and closes what is open silently.
@@ -14,7 +14,7 @@ folder's: never delete through it.
   close loses and keeps), §16.1 (the questions, Q-C … Q-J and "Round two gains"), §16.2, §16.3.
 - Round one's drawing: `raptor-port/docs/mock/2026-12-05-g1-discard-card/README.md`, `draw.cjs` (sign-in, devices, the
   marks, the drawn card cloned from the app's `.askcard`, placed by a copy of `ui/AskCard.tsx`'s rule). Start from that
-  script. **The card's look is now look A, "Panel" (his D3365):** the menus' dark surface and edge, buttons unchanged.
+  script. **The card's look is now look A, "Panel" (his D3614):** the menus' dark surface and edge, buttons unchanged.
   Read `ui/AskCard.tsx` and the menu's CSS to clone it, and name what you used.
 - How to write a walk script, and its traps: `raptor-port/docs/walk-scripts.md` (read §1–§5).
 

@@ -3,7 +3,7 @@
    reader found and the coordinator reproduced: D:/raptor-work/325/reads/fable-scratch/proof3-calendar-reopened.test.ts,
    turned into a project test here).
 
-   His D3349: a form with two or more boxes filled or changed is never lost silently; D3364 Q-B2: a sheet read in always
+   His D3349: a form with two or more boxes filled or changed is never lost silently; D3613 Q-B2: a sheet read in always
    asks. With the Calendar open on one month, a press that asks for it at another month — "Calendar…" on the Inputs
    calendar's settings, on the SANS calendar's settings, on a SANS day (and the Leave War's own) — rebuilt the Calendar's
    body, because it was keyed by the date asked for (ui/DaysWindow.tsx): a holiday sheet read in, a half-typed "Add a
@@ -23,7 +23,7 @@ import { holidaysIn } from '../leavewar/sync'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 /* G1-FIX2 ITEM 9 — THE HOLIDAYS YEAR ARROWS DROPPED A SHEET READ IN (the second reads' Astra 3): a holiday sheet read in and
-   not yet added is a form that always asks (his D3364 Q-B2), and turning the Holidays list's year — its ‹ › or a sideways
+   not yet added is a form that always asks (his D3613 Q-B2), and turning the Holidays list's year — its ‹ › or a sideways
    finger on the list (ui/DaysWindow.tsx, D786) — cleared it, nothing asked. The preview is the file's, not the year's: it is
    kept across a change of the year shown; Cancel and a successful Add stay its only ways to go; nothing is written. */
 const touchOn = (type: string, el: Element, x: number) => {
@@ -113,7 +113,7 @@ describe('G1-6d (b) — the Calendar asked for at another month: nothing typed i
     await openHolImport()
     expect(month(), 'the premise: the Calendar on May').toBe('May 2026')
     expect(tid('hol-preview'), 'the premise: the sheet read in').not.toBeNull()
-    expect(formsAtRisk().map(f => f.row.id), 'the premise: it asks, always (D3364 Q-B2)').toContain('holimport')
+    expect(formsAtRisk().map(f => f.row.id), 'the premise: it asks, always (D3613 Q-B2)').toContain('holimport')
     await viaInputsSettings()
     expect(tid('discard-card'), 'nothing asked: nothing is lost').toBeNull()
     expect(tid('hol-preview'), 'the sheet still read in').not.toBeNull()

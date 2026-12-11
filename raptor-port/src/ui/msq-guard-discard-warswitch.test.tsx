@@ -5,7 +5,7 @@
    nothing asked:
    - a bell line about the other war of his own squadron (leavewar/sync.ts openWarAt): his D3349 names a bell line — it asks;
    - the Period picker, and a clash line of the other war (leavewar/ui/Chrome.tsx): presses on the page that close the
-     panel, built to ask too as a press that closes a sheet does (D3364 121 A) — THE COORDINATOR'S READING, put to him.
+     panel, built to ask too as a press that closes a sheet does (D3613 121 A) — THE COORDINATOR'S READING, put to him.
    Two boxes: "Discard what you typed?" first; Keep editing — the panel as typed, the war unchanged, a bell line left unread;
    Discard — the war switched. One box: switched quietly, as today.
    NOT THIS ROUND — A NEW DRAG ACROSS OTHER DAYS (the second reads' Fable F2): his D642 says a new drag replaces what the
@@ -151,7 +151,7 @@ describe('G1-fix2 item 7 — a bell line about the other war of his own squadron
   })
 })
 
-describe('G1-fix2 item 7 — the Period picker (the coordinator\'s reading: a press on the page that closes the panel asks, D3364 121 A)', () => {
+describe('G1-fix2 item 7 — the Period picker (the coordinator\'s reading: a press on the page that closes the panel asks, D3613 121 A)', () => {
   it('two boxes typed, JAN – DEC 27 picked: the card at the picker; still JAN – DEC 26, the picker showing it, the panel as typed', async () => {
     await typedPanel()
     await pickPeriod('y2027')

@@ -125,7 +125,7 @@ The traced roles were master admin, own-squadron admin with Plan of another squa
 |---|---|
 | A successful Undo/Redo retains its normal “Undid…” bubble after closing work | **The owner’s to decide.** D1582 supports naming the successful action; D2825’s “no note” could mean no *closing* note. The current implementation is a defensible reading, not an expressly settled requirement. |
 | A failure caused by closing leaves the old page and squadron, with windows closed | **The owner’s to decide.** D2838 supports stopping the squadron change. It does not expressly choose between the old page and the requested page on the old squadron. I found no basis to report the current choice as a defect. |
-| A window’s own close keeps its auto-saved words | **Supported** for the stated keep-on-close cases by D2838 and D3364. This does not permit saving an ordinary unfinished Save-button form. |
+| A window’s own close keeps its auto-saved words | **Supported** for the stated keep-on-close cases by D2838 and D3613. This does not permit saving an ordinary unfinished Save-button form. |
 | An invalid blur-save value drops silently | **A planner’s reading.** It avoids turning a rejected value into a navigation refusal; the code should not be described as implementing a separately approved invalid-value rule. |
 | An ordinary Tracker job prompt is cancelled before asking about chart edits, even if the person later chooses Stay | **The owner’s to decide.** This distinguishes the unfinished job from chart edits. The code makes that distinction deliberately. |
 | A new door replaces a standing Tracker question by answering the old one Stay | **A planner’s reading.** I found coherent sequencing, rather than an overlapping-question defect, in the traced path. |

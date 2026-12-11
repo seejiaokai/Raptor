@@ -6,7 +6,7 @@
    first, "Discard what you typed?". G1-1 builds only the count the question will read; nothing a person sees changes, so
    each test here reads a form's report (ui/guard.ts formCount, formsAtRisk) as he fills its boxes. His answers fix what
    a count is: one control is one box, counted while it differs from how the form opened, typed and put back not counted
-   (D3364 Q-B); a sheet read in or a file picked always asks (Q-B2); a box that saves itself is never counted (Q-G); each
+   (D3613 Q-B); a sheet read in or a file picked always asks (Q-B2); a box that saves itself is never counted (Q-G); each
    form on its own (D3413, 144 A); the Input window asks at one change (141 A). Each family at 0, 1 and 2 boxes.
 
    The world: three squadrons (test-support/msq-world.ts withThird). Hunter is 142's admin with Plan of 149; Saber the
@@ -43,7 +43,7 @@ const otherOption = (sel: string): string => {
 }
 
 /* ================= the table's two new columns ================= */
-describe('G1-1 — the table: which rows are forms (his Q-A answer, D3364) and which a page change loses', () => {
+describe('G1-1 — the table: which rows are forms (his Q-A answer, D3613) and which a page change loses', () => {
   /* (re-pointed by his D3442, 8 Dec 26 — card 154's reading 6: Help's bug report counts, so a page change and Logout ask;
      and by his D3446, 8 Dec 26 — card 156 part 2: the Inputs page's "Default window" and Admin → Data's two clear forms count) */
   it('the forms are exactly his Q-A list, Help\'s bug report (D3442) and the Default window and two clear forms (D3446), each with the boxes that ask (2; the Input window 1 — D3413 141 A)', () => {

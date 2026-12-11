@@ -95,13 +95,13 @@ Proof tests (in `D:/raptor-work/325/reads2/fable-scratch/`): `g1b-fable-proof-oi
 | Reading | Ruling |
 |---|---|
 | Discard then the Tracker's "Stay" at a pick or the view switch leaves the forms open; at Logout they are gone | **His to decide.** D3442 reading 11 rules Logout only. At a pick the forms close at the door's last step, after the Tracker's answer, so Stay closes nothing — consistent with "a Stay … has closed nothing" (D2825's order), but he has answered Discard. |
-| Remarks compared untrimmed | **His to decide** — D3364 Q-B says "differs from what the form opened with"; a trailing space differs. Not contradicted. |
-| A counter counts only the shape Save would write | **Supported** by D3364 Q-B (typed and put back does not count). |
+| Remarks compared untrimmed | **His to decide** — D3613 Q-B says "differs from what the form opened with"; a trailing space differs. Not contradicted. |
+| A counter counts only the shape Save would write | **Supported** by D3613 Q-B (typed and put back does not count). |
 | Help's Category kept after Send | **His to decide**; the code now says it is the builder's choice (`HelpPage.tsx`). |
 | A throwing Undo judge counts as "closes" | **Supported** — asks rather than loses (D3349). |
-| The range counted by what the window acts on | **Supported** by "one control is one box" (D3364). |
+| The range counted by what the window acts on | **Supported** by "one control is one box" (D3613). |
 | "Every Monday": choosing "a date" then picking it is two boxes | **His to decide** — two controls, so two boxes by Q-B's letter, but one intention. |
-| The kind carried in at "Other…" is not a box | **Supported** by D3364's "a box the app fills itself is not counted"; marked as the builder's choice in the code. |
+| The kind carried in at "Other…" is not a box | **Supported** by D3613's "a box the app fills itself is not counted"; marked as the builder's choice in the code. |
 | Escape's card from a ✕ hangs from the ✕ | **Supported** by D1626's row, which the code now says is the row's wording, not his words. |
 | The question order at doors other than Logout | **His to decide** — D3413 rules Logout; the rest was told on his page. The code says so. |
 | Comments that say "named … as R<n>" | **Not a rule:** they point to a report I may not open. They state no reading as his; fine as pointers, of no use to a reader without the report. |

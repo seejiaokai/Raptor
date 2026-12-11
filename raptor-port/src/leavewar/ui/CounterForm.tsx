@@ -109,7 +109,7 @@ function mintId(label: string, taken: Set<string>): string {
   for (let n = 2; ; n++) if (!taken.has(`${slug}-${n}`)) return `${slug}-${n}`
 }
 
-/* G1-1 — WHAT A DOOR WOULD LOSE OF A COUNTER'S DRAFT (his D3349, D3364 Q-A, Q-B; the survey
+/* G1-1 — WHAT A DOOR WOULD LOSE OF A COUNTER'S DRAFT (his D3349, D3613 Q-A, Q-B; the survey
    docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md row 3). One control one box: the name, the count
    kind, the two thresholds and an Available row's two points; a filter counts EACH of its fields; in Sets / teams the
    slot list is one box (＋ Slot, a slot's ✕), and each slot its number and each of its filter's fields — a slot added
@@ -344,7 +344,7 @@ export function CounterForm({ ruleId, onClose }: {
   }
 
   return (
-    /* G1-1 (his D3349, D3364 Q-A, Q-B): its boxes changed since it opened (counterBoxes); an existing counter's record is
+    /* G1-1 (his D3349, D3613 Q-A, Q-B): its boxes changed since it opened (counterBoxes); an existing counter's record is
        the one its Save writes in the change stream — every counter is held in the Leave War's one settings record,
        `lw.config/all` (state/store.ts lwDecompose); a new counter has none */
     <Sheet testid="counter-form" label={existing ? `Edit ${existing.label}` : 'New counter'} onClose={onClose}

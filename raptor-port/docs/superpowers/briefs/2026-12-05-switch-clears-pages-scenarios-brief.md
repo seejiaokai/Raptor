@@ -35,7 +35,7 @@ do not read it, and say that it happened in your report.
 
 The change now sits on the multi-squadron batch (brought in at `3795ae026`): the guard rail's last steps are in — a pick,
 a bell line or the view switch with typing not saved in a form asks "Discard what you typed?" first (Keep editing /
-Discard), more than one box changed asks too, and a filter or search box is never such a form (his D3349, D3364, D3413;
+Discard), more than one box changed asks too, and a filter or search box is never such a form (his D3349, D3613, D3413;
 `src/ui/discard.ts`, `src/ui/guard.ts`); the bell section and Admin → Display are in (D3360, D3363, D3602). Design your
 scenarios against the code as it is in this copy, the card included: a pick answered Keep editing changes no squadron,
 so nothing should clear; answered Discard, the pick goes through and the page clears.

@@ -56,7 +56,7 @@ setWarWindowsProbe(() => OPEN.length)
    a pick; every other sheet refuses it. Kept by panel, read in OPEN's order, handed to the guard's seam (state/guard.ts);
    the count above, which holds the war's swap, is every sheet's, marked or not, as before. */
 /* (G1-1 — and, for a sheet whose words a door would lose, its `count`: how many of its boxes differ from how it opened,
-   read when asked — the sheet's `count` prop, his D3349, D3364 Q-A, Q-B; state/guard.ts WarSheet) */
+   read when asked — the sheet's `count` prop, his D3349, D3613 Q-A, Q-B; state/guard.ts WarSheet) */
 /* (G1-4 — and `goesAt`, the sheet's own word that every applied Undo or Redo closes it: the `goesAt` prop below) */
 const MARK = new Map<HTMLElement, { showOnly: boolean; close: () => void; count: () => FormCount | null; goesAt?: 'restore' }>()
 /* (each with its panel as its `key`: the guard's loop that closes every sheet — state/guard.ts closeWarAll, step KR — asks
@@ -446,7 +446,7 @@ function useKeyboardInset(panelRef: { current: HTMLDivElement | null }) {
 }
 
 /* "DISCARD WHAT YOU TYPED?" AT THE WINDOW'S OWN WAYS OUT (G1-6a — his D3413 140 A, 7 Dec 26: "✕ and Escape ask on every window
-   as a tap outside does (D3364's 121), Cancel never"; D3364 121 A: a tap outside a sheet that closes on it asks too, two or
+   as a tap outside does (D3613's 121), Cancel never"; D3613 121 A: a tap outside a sheet that closes on it asks too, two or
    more boxes lost; the G1-6 brief's Revision 3 and its two Fable checks). Asked at the way out — the head ✕, a tap outside
    (the scrim's click on a desktop, the shield's on a touch screen) and Escape — never inside the window's close, which is
    also its Save's, its Cancel's and the doors' own closer (MARK, above; the first check's F3). The window's own count
@@ -527,7 +527,7 @@ export function Sheet({
    *  window refuses the press (ui/guard.ts, the `lwshow` row). Two sheets carry it — a leave filed on the Inputs page and
    *  an OIL award (BidPicker.tsx); a sheet added later carries it only on his ruling (the roll-call's R3 and R8). */
   showOnly?: boolean
-  /** WHAT A DOOR WOULD LOSE OF IT (G1-1 — his D3349, D3364 Q-A: "a Leave War sheet that loses its words" is a form): its
+  /** WHAT A DOOR WOULD LOSE OF IT (G1-1 — his D3349, D3613 Q-A: "a Leave War sheet that loses its words" is a form): its
    *  boxes filled or changed since it opened, from the sheet's own state, given on every draw; none (the default) for a
    *  sheet that holds nothing a close drops — it only shows, or saves as it changes or as it closes (Q-G). */
   count?: FormCount | null
@@ -712,7 +712,7 @@ export function Sheet({
      AND OVER THE WAR'S OWN NON-BLOCKING PANEL (M1's walk, S29): with a drag-selected block's panel up, the "Open for
      bidding" window (a blocking sheet, opened from the chip above the grid) came up at the panel's own layer, under it,
      unseen - the chip seemed to do nothing, and the panel took the presses meant for the window's months. */
-  /* A WINDOW THAT DOES NOT BLOCK, AND A CLICK ON A GRID DAY (G1-6a — the second check's F3; his D3364 121 A; card 154 part 1,
+  /* A WINDOW THAT DOES NOT BLOCK, AND A CLICK ON A GRID DAY (G1-6a — the second check's F3; his D3613 121 A; card 154 part 1,
      "a tap on another day … asks, right under … the day"). The panel for picked days and the Required panel leave the grid
      working (D641), and a plain click on a day closes them and opens that day (gridclick.ts — a listener on the document's
      way back up, after the day has already opened). Where the panel's count asks, the click is asked on its way DOWN, on the

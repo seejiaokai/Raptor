@@ -20,7 +20,7 @@ difference is not a fault — you report it with its pictures; the host decides.
   (your steps), and for each step the designers' own scenarios it names, in
   `…/2026-12-11-switch-clears-pages-scenarios-astra.md` (A…) and `…-fable.md` (F…) — their setup, EXPECTED and disproof.
   The rulings in plain words: `grep -h '^| D3316 |' D:/raptor-work/chats/guard-323/.claude/decisions-full/*.md` (and D3317,
-  D3318; D3349, D3364, D3413 for the "Discard what you typed?" card).
+  D3318; D3349, D3613, D3413 for the "Discard what you typed?" card).
 
 ## The libraries (proved by the host's probe, `scripts/handpass/f344/f344-host-probe.mjs`, its pictures in
 `D:/raptor-work/344/filter/walk/host/host-probe/`)

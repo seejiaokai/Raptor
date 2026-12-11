@@ -1,7 +1,7 @@
 # G1 round four — the cards' Fable read (fresh, blind; chat 323, 8 Dec 26)
 
 Read: the drawing brief, the drawer's report, the drafted page with its README, facts.json and all 15 `-crop` pictures,
-round three's card 154, the full rows of D3349, D3364, D3413, D3436, D3442, D2821, D3438, D1625, D2592, the People &
+round three's card 154, the full rows of D3349, D3613, D3413, D3436, D3442, D2821, D3438, D1625, D2592, the People &
 accounts page's "Discard what you typed?" lines, and the code the drawer's readings rest on (`state/store.ts`,
 `state/guard.ts`, `ui/guard.ts`, `ui/discard-names.ts`, `ui/DaysWindow.tsx`, `ui/HolidaysPanel.tsx`, `ui/InputsPage.tsx`,
 `ui/InputWindow.tsx`, `ui/WelcomeBack.tsx`, `ui/AdminPage.tsx`). Changed: only
@@ -18,7 +18,7 @@ Fit to go to him after the edits below. Cards stay 156 and 157; 155 is used nowh
 **1. Card 156 part 1 — every line is truly his rule.** Checked one by one:
 - Own-squadron bell line that opens another page (input line, Leave War line): D3349 — a form with two or more boxes is
   asked about at "a bell line" and at "a page change within one squadron"; the card at the control pressed, phone too
-  (D3364). Covered.
+  (D3613). Covered.
 - Bell line about another man with Ace's row changed: D3349's narrowing of D2821, word for word ("where the form left
   holds two or more boxes filled or changed, a bell line about another man of the same squadron asks first"); the row
   named by callsign (D3413, D3442 (16)). Covered. *Changed:* the line now says "with two or more boxes changed" (the draft
@@ -36,8 +36,8 @@ Fit to go to him after the edits below. Cards stay 156 and 157; 155 is used nowh
   he was told to expect.
 
 **2. Q2 ("Default window") and Q3 (the two clear forms) as "say if you object" lines — right under D3438, kept.**
-Neither form is named in any answer (D3364's "Inputs calendar settings" is the Calendar's settings window, not this box),
-but the press is his rule (a change of page), a pick and a tick count (D3349 reading 1, answered by D3364), and an
+Neither form is named in any answer (D3613's "Inputs calendar settings" is the Calendar's settings window, not this box),
+but the press is his rule (a change of page), a pick and a tick count (D3349 reading 1, answered by D3613), and an
 all-picks form already counts as built ("Every Monday"). The only other choice for each is an exception to his rule, so
 each is a line with its other way, in the shape he approved for card 154 part 2. Q3 is the weaker of the two (nothing
 typed is lost, only two picks) and the line now says so plainly. *Changed:*

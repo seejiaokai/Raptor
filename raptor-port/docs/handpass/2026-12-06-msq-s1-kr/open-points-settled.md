@@ -246,7 +246,7 @@ is not in the copy. If the walked build stops at KR-4 or KR-5, W31's badge case 
 ## Other notes for the walker's brief
 
 - Not findings: data only already stored (D56); a road needing code in the browser's developer tools (D2955); two or
-  more boxes dropped silently ("Discard what you typed?" is G1's — D3349, D3364, not built).
+  more boxes dropped silently ("Discard what you typed?" is G1's — D3349, D3613, not built).
 - Settled by rulings, not open: D2838 (self-saving boxes saved into their own squadron — W1, W3, W5, W6's remarks, W28's
   Logic value); D2837/D2900 (W29's waiting holiday); D2596/D2597 (show-only windows close); D2627 A4 (edit modes end);
   D2627 A16 (☰ closes after a refused pick); D2627 A11 (a refused line stays unread, its list open); D2592 (Logout asks,

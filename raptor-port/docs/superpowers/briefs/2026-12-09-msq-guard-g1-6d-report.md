@@ -142,7 +142,7 @@ close, the shape of "Add a person"), so the pick asks and its closing closes the
    the caret in Weeks ahead (the first box) — the box typed in last is a new box after the pop-up opens again. On a desktop
    the pop-up closes at the press and opens again as the card comes: a short blink. A press on the card is never a press
    outside the pop-up; Escape with a card up is the card's (Keep editing), never the pop-up's.
-3. **A clear form's dates are one box** whether one date or a run (D3364 Q-B, one control one box); its Period counts once
+3. **A clear form's dates are one box** whether one date or a run (D3613 Q-B, one control one box); its Period counts once
    off "Anything older than a date".
 4. **Discard at Logout** closes the "Default window" editor (nothing saved) and puts a clear form back as it opens,
    disarmed (each its own closer, as Help's bug report).
@@ -153,7 +153,7 @@ close, the shape of "Add a person"), so the pick asks and its closing closes the
 7. **Part (d): one check added** (the Undo made, the landing waiting on the save, after Discard), so the re-pointed test
    still proves the wait.
 
-Ruled, cited: his D3446 (card 156 part 2), D3349, D3364 Q-B, Q-B2, D3413 137 A, 141 A, 142 A, 143 A, D3442 reading 6, D1626,
+Ruled, cited: his D3446 (card 156 part 2), D3349, D3613 Q-B, Q-B2, D3413 137 A, 141 A, 142 A, 143 A, D3442 reading 6, D1626,
 D3492 (the reading under card 159).
 
 ## Open items

@@ -1,4 +1,4 @@
-/* G1 round five — "Discard what you typed?" (look A, his D3365): where the card stands at Escape over a changed Admin row
+/* G1 round five — "Discard what you typed?" (look A, his D3614): where the card stands at Escape over a changed Admin row
    or "Add a person" (card 159, G1-5's row E); the row's own heading pressed again (card 160); Keep editing when the search
    hides the row he was typing in (card 161, G1-5's F6); and a line under card 159, the Calendar asked for again at
    another month. Chat 325, 9 Dec 26. Nothing here is built.

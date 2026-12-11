@@ -4,7 +4,7 @@
    never pay or money (his D25): every test here also proves the OIL record holds exactly what it held before — by the card,
    by Keep editing and by Discard.
 
-   His D2176, narrowed by D3364 121 A: a click outside the award editor closes it as Cancel does, but with two of its boxes
+   His D2176, narrowed by D3613 121 A: a click outside the award editor closes it as Cancel does, but with two of its boxes
    changed asks first; D3442 reading 7: on the credit bar the person picked counts as one box ("picked with a reason typed
    asks, picked alone closes quietly"); reading 13: the bar, with no ✕, shows the question over its right end, named
    "OIL credits · Cinch"; reading 16: the editor's card reads "OIL tracker"; D3436 152 A: a form with no ✕ asks at its top
@@ -94,7 +94,7 @@ async function barTwo() {
   await type('oil-reason', 'Det recovery')
 }
 
-describe('G1-6a (2) — the award editor, a click outside it (his D2176 as narrowed by D3364 121 A)', () => {
+describe('G1-6a (2) — the award editor, a click outside it (his D2176 as narrowed by D3613 121 A)', () => {
   it('two boxes, a click on another award: the card hangs from that award (12a), "OIL tracker"; the editor as typed; that award not opened', async () => {
     await tracker()
     const before = oilRecord()

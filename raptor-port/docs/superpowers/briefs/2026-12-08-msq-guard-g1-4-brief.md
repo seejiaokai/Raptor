@@ -32,10 +32,10 @@ junction: never delete through it, never `npm ci`. Report:
 - The plan `raptor-port/docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md` — §5's table (the row "an Undo /
   Redo — row 21, row 13"), **§14 risk 7 whole**, §16.1 Q-H and the "told" list's last line (the Tracker's own Undo),
   §16.2, **§16.3's G1-4 paragraph whole** (read "Keep typing" as "Keep editing", D3413 143 A).
-- His rulings, full rows: D3413 (137 A), D3349, D3364, D2825 (and D3368, its answered readings: an Undo that closed his
+- His rulings, full rows: D3413 (137 A), D3349, D3613, D2825 (and D3368, its answered readings: an Undo that closed his
   work still says its own "Undid: …"), D2593 and D148 (Undo reaches only the squadron in view; only his own steps), D350
   (what Undo does not take back), D2636 (group B's Undo), D3101, D3167 (a Users row's "changed while it was open"
-  note), D1626, D3225, D3286, D3365, D3350, D3490. The People & accounts page l.185–196 and l.101; the design page
+  note), D1626, D3225, D3286, D3614, D3350, D3490. The People & accounts page l.185–196 and l.101; the design page
   l.55–58. `raptor-port/docs/undo-contract.md` §4 before touching anything the step reads.
 - The drawings: round two `raptor-port/docs/mock/2026-12-07-g1-round2/` — README F4 (what Undo does today: adding a man
   cannot be undone, D350; Undo of giving Bandit a sign-in with his row changed closes the row **with the grey note**
@@ -51,8 +51,8 @@ junction: never delete through it, never `npm ci`. Report:
 squadron, by leaving the page, or in place (the record under it removed or changed so the form closes); **Keep editing
 means the Undo or Redo is not made**; **where the form stays open, nothing is asked.** D3349 names Undo and Redo among the
 ways of leaving; D2825 stands (nothing refused for open work; "Not saved" alone stops an Undo that moves the squadron,
-D2594). One control one box, forms counted one by one, the Input window at one change (D3364, D3413 141 A, 144 A). The
-card at the control pressed (D1626, D3364 122 B), look A (D3365). D3368: an Undo that closed his work still says its own
+D2594). One control one box, forms counted one by one, the Input window at one change (D3613, D3413 141 A, 144 A). The
+card at the control pressed (D1626, D3613 122 B), look A (D3614). D3368: an Undo that closed his work still says its own
 "Undid: …" bubble.
 
 ## Where it is asked — the hook, and why there (plan §16.3 G1-4, F14, R2-2, R2-3)
@@ -297,7 +297,7 @@ wins (each says so). What the coordinator decided on top:
    - **F7** — row 13's last cell gains `stepPage`'s waited road (a save still going): the same answer handed to that
      `setPage(p)`, so the page door asks nothing more. Its test: one card in all.
    - **F8** — the row-13 Stay test reads "…→ the Input window whole, the step taken".
-   - **F9** — the four small corrections: a line of what D3225 / D3286 and D3365 give G1-4; the late cut-off's twin
+   - **F9** — the four small corrections: a line of what D3225 / D3286 and D3614 give G1-4; the late cut-off's twin
      (`also: ['inputs']`) asks nothing; the other-step re-run test builds its state by hand and says so; each landing's own
      `then` on the page shown pressed with a counted form open — one that closes or replaces it is an in-place case, back to
      the coordinator.
@@ -517,7 +517,7 @@ picked-days panel is his rule (card 154 part 1, "So it will ask"), nothing of it
    add one prop to `Sheet.tsx` / `SelectSheet.tsx`).
 3. **F3 — the Events window's Undo:** press it first (in a test). If the panel survives under the window, the three lines
    in `leavewar/ui/EventsSheet.tsx` and the one condition in `Sheet.tsx`'s Tab trap are granted, as the check words them;
-   the card there hangs under that Undo — covered by his rule (D3413 137 A: an Undo asks; D3364 122 B: at the control
+   the card there hangs under that Undo — covered by his rule (D3413 137 A: an Undo asks; D3613 122 B: at the control
    pressed), to be told to him with a picture in the morning. If the panel does not survive, pin that.
 4. **F2 — saved data:** the after-step close never runs over `lwsheet` (Discard must never write the panel's words).
    This is the one place this build could write where today's does not: its test is required, red first.

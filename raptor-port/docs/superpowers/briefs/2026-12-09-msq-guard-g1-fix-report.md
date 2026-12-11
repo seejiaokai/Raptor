@@ -44,7 +44,7 @@ positive.
 |---|---|---|---|
 | 9 | `c8b6a3849`, `60abe5fb1` | `ui/guard.ts` the three rows in "Add a person"'s shape (`counts: 'row'`, `where` their page, `handed` close, `report`), in the order beside the Admin rows; `ui/InputsPage.tsx`, `ui/AdminPage.tsx` hand them over through `useGuardOpen` (each clear row named in its own call, for the roll-call); the test kit's openers (A2) | `msq-guard-discard-defwin.test.tsx` +13 |
 | 6 | `5e5c33e72` | `state/guard.ts` `FormCount` gains `parts` and `name`, `warSheetCounts` reads the parts, the sheet still found for each; `leavewar/ui/OilTracker.tsx` hands its two forms as parts, the bar's words as its name; `ui/discard-names.ts` prints a given name as given; `ui/guard.ts` passes it | `msq-guard-discard-oil.test.tsx` +4; two of its tests and the four OIL tracker tests of `g1-sheet-count-b` re-pointed (two forms apart, D3413 144 A named) |
-| 4 | `2ea8e28e8` | `leavewar/ui/EventSheet.tsx` the count by what each control shows; `kindAt` — the kind the app last put in the Kind row | `g1-sheet-count-b.test.tsx` +5; "a preset picked is a box" re-pointed 2 → 1 at "Other…" (Astra's correction, D3364 Q-B named), a kind chosen still a box |
+| 4 | `2ea8e28e8` | `leavewar/ui/EventSheet.tsx` the count by what each control shows; `kindAt` — the kind the app last put in the Kind row | `g1-sheet-count-b.test.tsx` +5; "a preset picked is a box" re-pointed 2 → 1 at "Other…" (Astra's correction, D3613 Q-B named), a kind chosen still a box |
 | 1 | `c1c6bcf57` | `tracker/role.js` `trackerCardStanding` (the app hands in its reader); `ui/trackerdiscard.ts` hands it in; `tracker/app/core.js` both key handlers consult it | `msq-guard-discard-tracker.test.tsx` +4 |
 | 5 | `798fe45e7` | `tracker/components/Modals.jsx` Export reports its count (`useTrkFormCount('copyOpen', …)`), its window named "Export" for the card (`aria-label`); `ui/guard.ts` `TRK_FORM_EL`; `formcount.js` head | `msq-guard-discard-tracker.test.tsx` +3 |
 | 2 | `1c6de3a8f` | `ui/DiscardCard.tsx` keepEditing brings the form's `.floatwin` forward (`winorder.ts bringForward`, committed at once) before measuring | `msq-guard-discard-float.test.tsx` +3; browser cases with item 3 |
@@ -80,7 +80,7 @@ Done (no behaviour change):
    `leavewar/ui/Sheet.tsx` goesAt, `leavewar/ui/SelectSheet.tsx`): "his rule, card 154 part 1" → his D3413 (an Undo or Redo
    that would close the form asks first), drawn for the panel on card 154 part 1 — a picture with no ruling number.
 2. Escape's card from the ✕ (`ui/FloatWindow.tsx` head and its `asks` line, `ui/trackerdiscard.ts`): at the ✕ pressed his
-   D1626 (and D3364); at Escape "as D1626's row words a key that presses no control, not his own words".
+   D1626 (and D3613); at Escape "as D1626's row words a key that presses no control, not his own words".
 3. `state/doorwait.ts` 3a: Q-I ruled for Logout by D3413 138 A; at other doors told on his page and not contradicted, as
    D3413's row records it.
 4. `ui/guard.ts` `helpbug`'s why split: reading 6 is his D3442; no squadron door closes it because Help is on every squadron
@@ -90,11 +90,11 @@ Done (no behaviour change):
 
 **STOPPED — the formal `READING D<n>` tags.** The readings check (`npm run readings`, inside the document check) fails a
 `READING D<n>` tag unless that ruling's full row carries a `READING, OPEN` mark, and fails free words like "agent's reading"
-on added lines with no tag. None of D1626, D3413 (Q-I), D3442 (Help's Category after Send) or D3364 carries an open mark,
+on added lines with no tag. None of D1626, D3413 (Q-I), D3442 (Help's Category after Send) or D3613 carries an open mark,
 and the rulings files are not mine to change. So I reworded honestly (above) instead of tagging. **Owed to the
 coordinator:** record an open mark (or put it to him) on D1626 (Escape's card from the ✕; which questions are "similar"),
-D3413 (Q-I at doors other than Logout), D3442 (Help's Category kept after Send), and D3364 (item 4: the kind carried in at
-"Other…" not counted — applied from D3364's told "a box the app fills itself is not counted"); then the tags go in.
+D3413 (Q-I at doors other than Logout), D3442 (Help's Category kept after Send), and D3613 (item 4: the kind carried in at
+"Other…" not counted — applied from D3613's told "a box the app fills itself is not counted"); then the tags go in.
 
 ## Item 8 — walk scenarios for the coordinator (exact steps)
 
@@ -150,7 +150,7 @@ All from `raptor-port`; logs in `D:/raptor-work/325/gfix/`.
 8. **Item 3:** Keep editing closes the ☰ menu itself, a moment earlier than its own handler would.
 9. **Item 8:** Logout's Discard drops a refused value silently, as every door does (D2825).
 
-Ruled, cited: D3349, D3364 Q-B, D3413 (137 A, 138 A, 140 A, 142 A, 144 A), D3436, D3442 readings 2, 6, 13, 16, D3446, D2825,
+Ruled, cited: D3349, D3613 Q-B, D3413 (137 A, 138 A, 140 A, 142 A, 144 A), D3436, D3442 readings 2, 6, 13, 16, D3446, D2825,
 D2381, D1626.
 
 ## Open items

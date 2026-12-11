@@ -151,7 +151,7 @@ EXPECTED (brief; D3349): (a) still 142, form and typing intact, filter/search/da
 Disproof: filter cleared after Keep editing; edit mode still on in 149; a 142 value written into 149's Logic or Quals (lesson 25: check 149's own setting afterwards AND 142's).
 Also (D3318 "mid-edit … checked before the build"): Quals edit mode ON with nothing typed, filter set, pick 149 — RECORD: edit mode off or on, box empty, no card. Same for Logic edit mode.
 
-F19 MUST — a filter box is never "a form" (D3364/D3413 as the brief states).
+F19 MUST — a filter box is never "a form" (D3613/D3413 as the brief states).
 Who/where: Saber, phone and desktop; words typed in ONLY the search/filter box of each page (nothing else open), cursor still in the box.
 Action: pick 149.
 EXPECTED: no card; pick goes through; page cleared.

@@ -37,7 +37,7 @@ Read the whole files the patch touches, not only the hunks, and the G1 code they
 
 ## The promise — his rulings (open each full row: `grep -h '^| D3413 |' .claude/decisions-full/*.md`, the shell)
 Read `.claude/rules/decisions/people-accounts.md` (the "Discard what you typed?" lines) and the full rows of **D3349,
-D3364, D3413, D3436, D3442, D3446, D3492, D2825, D2594, D2627, D1626, D2176, D642, D641** (note the READING, OPEN marks
+D3613, D3413, D3436, D3442, D3446, D3492, D2825, D2594, D2627, D1626, D2176, D642, D641** (note the READING, OPEN marks
 on D2176, D3413 and D642: those three are readings waiting for him — not findings). In short — the rows win: a form with
 two or more boxes filled or changed is never lost silently at any door, ✕, Escape or tap outside; fewer close quietly;
 only "Not saved" refuses (D2594); Keep editing changes nothing; Discard closes only what the step closes; nothing writes

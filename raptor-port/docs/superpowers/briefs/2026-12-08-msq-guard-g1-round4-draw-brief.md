@@ -15,8 +15,8 @@ through it, never `npm ci`. Another builder is working in `D:/raptor-work/chats/
 - The G1-3 brief `raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-g1-3-brief.md` — its roll-call table (rows 5, 6,
   8, 9, 10) and "Waits for his answer"; the G1-3 report (`…-g1-3-report.md`, §F7 and §F9's two presses); the Fable check
   of G1-3b (`…-g1-3b-brief-fable-check.md`, "For him" 2 and 3).
-- His rulings, full rows (`grep -h '^| D3442 |' .claude/decisions-full/*.md`, the same for D3349, D3413, D3436, D3364,
-  D2821, D3438, D1625, D1222, D3121, D2439, D2920, D3365): the People & accounts page's guard-rail lines
+- His rulings, full rows (`grep -h '^| D3442 |' .claude/decisions-full/*.md`, the same for D3349, D3413, D3436, D3613,
+  D2821, D3438, D1625, D1222, D3121, D2439, D2920, D3614): the People & accounts page's guard-rail lines
   (`.claude/rules/decisions/people-accounts.md`, "Discard what you typed?"). **D3438: every card quotes the ruling of his
   that already covers it, or names exactly what is still open; a card whose only other choice is an exception to his
   own rule is a line he may object to, not a question.**
@@ -55,9 +55,9 @@ could not press is said so ("read from the code, not pressed").
      first); B — as today. Recommended: A.
    - (Q3) Admin → Data's two clear forms ("Clear old clutter…", "Clear edit history…") — a period picked and its dates,
      then another page pressed: today lost with no word. A — they count; B — as today, since only picks are lost.
-     Recommended: the agent's honest lean with its reason (read D3364 and D3442's line on what counts first: a pick
+     Recommended: the agent's honest lean with its reason (read D3613 and D3442's line on what counts first: a pick
      counts on the OIL credit bar).
-   For each question, first check his rulings (D3349, D3364, D3413, D3442) for one that already covers it — if one
+   For each question, first check his rulings (D3349, D3613, D3413, D3442) for one that already covers it — if one
    does, it is not a question but a line under "Already your rule", quoting it (D3438).
 
 ## The cards — Opus drafts (you), a fresh Fable checks later (not you)

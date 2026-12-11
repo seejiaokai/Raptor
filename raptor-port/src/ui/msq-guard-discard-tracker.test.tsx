@@ -3,9 +3,9 @@
    8 Dec 26; the brief docs/superpowers/briefs/2026-12-08-msq-guard-g1-6-brief.md, Revision 3, and the second Fable check
    …-g1-6b-brief-fable-check.md — F1's Tracker side, F2, F7).
 
-   His D3413 140 A: "✕ and Escape ask on every window as a tap outside does (D3364's 121), Cancel never" — and his D3364
+   His D3413 140 A: "✕ and Escape ask on every window as a tap outside does (D3613's 121), Cancel never" — and his D3613
    121 A, a tap outside a sheet that closes on it asks too. With two or more boxes changed (his D3349; one control one box,
-   D3364 Q-B), the Tracker's "Edit details", "Edit poke-ball" (the event editor of Edit chart layout) and the flex settings
+   D3613 Q-B), the Tracker's "Edit details", "Edit poke-ball" (the event editor of Edit chart layout) and the flex settings
    ask "Discard what you typed?" at each of their ways out but Cancel: a tap on the dark surround (the flex settings' scrim),
    Escape, and the flex settings' ✕. Discard closes the window as that way does today; Keep editing leaves it as typed.
 
@@ -77,7 +77,7 @@ async function flexTwo() {
   await typeIn('[data-testid="trk-flex-from-1"]', '8')
 }
 
-describe('G1-6b (2) — "Edit details" (no ✕): its surround and Escape ask at two boxes (his D3413 140 A, D3364 121 A, D3436 152 A)', () => {
+describe('G1-6b (2) — "Edit details" (no ✕): its surround and Escape ask at two boxes (his D3413 140 A, D3613 121 A, D3436 152 A)', () => {
   it('a tap on its dark surround — the card, the window named, hung from a stand-in on the page\'s body (F1), the card drawn on the body (F2); the window still open', async () => {
     await infoTwo()
     await press($('#infoOverlay'), 'the surround')
@@ -403,10 +403,10 @@ describe('G1-fix item 1 — under a DOOR\'s card the Tracker\'s Ctrl+Z and Delet
 })
 
 /* THE FIX ROUND'S ITEM 5 (chat 325 — Astra's first-run claim): the Tracker's Export window — "Charts", "Students & courses"
-   and the syllabi ticked (one control however many ticks it holds, his D3364 Q-B) — was never counted, so a pick closed it
-   with both choices changed and nothing asked (his D3349: two boxes changed are never lost silently; D3364: every window
+   and the syllabi ticked (one control however many ticks it holds, his D3613 Q-B) — was never counted, so a pick closed it
+   with both choices changed and nothing asked (his D3349: two boxes changed are never lost silently; D3613: every window
    with boxes he fills). Now it counts as the Tracker's other three forms do, across the same bridge. */
-describe('G1-fix item 5 — the Tracker\'s Export window at a door (his D3349, D3364)', () => {
+describe('G1-fix item 5 — the Tracker\'s Export window at a door (his D3349, D3613)', () => {
   async function exportTwo() {
     await app('hunter'); await goTracker()
     await act(async () => { await C.openCopy() })

@@ -5,7 +5,7 @@
 ## What I read, and what I did not
 - **Whole:** `ui/guard.ts`, `state/guard.ts`, `ui/discard.ts`, `ui/DiscardCard.tsx`, `ui/logout.ts`, `state/pick.ts`, `state/doorwait.ts`, `ui/topstate.ts`, `ui/lastcaret.ts`, `ui/lastpress.ts`, `ui/trackerdiscard.ts`, `ui/adminopen.ts`, `ui/cutdraft.ts`, `ui/discard-names.ts`, `leavewar/ui/sheetcount.ts`, `tracker/components/formcount.js`.
 - **Every app-code hunk of the patch, plus the code around the parts that mattered** (not the whole file): `state/store.ts`, `state/undo-wire.ts`, `state/view.ts`, `state/belltap.ts`, `state/accounts.ts`, `ui/UsersPanel.tsx`, `ui/SquadronsPanel.tsx`, `ui/FloatWindow.tsx`, `ui/Drawer.tsx`, `ui/SquadronMenu.tsx`, `ui/HelpPage.tsx`, `ui/HolidaysPanel.tsx`, `ui/DaysWindow.tsx`, `ui/EveryWeekday.tsx`, `ui/InputWindow.tsx`, both settings windows, `ui/OilDayList.tsx`, `ui/QualsPage.tsx`, `ui/AskCard.tsx`, `ui/useraccess-model.ts`, `ui/Shell.tsx`, the Leave War sheets, the Tracker's `core.js`, `role.js`, `Modals.jsx`, `FlexSettings.jsx`.
-- **The rulings:** the page's lines and the full rows of D3349, D3364, D3413, D3436, D3442, D3446, D2825, D2594, D2592, D3368, D2821, D1622, D1626, and D3101, D3167, D3168, D2730, D3293.
+- **The rulings:** the page's lines and the full rows of D3349, D3613, D3413, D3436, D3442, D3446, D2825, D2594, D2592, D3368, D2821, D1622, D1626, and D3101, D3167, D3168, D2730, D3293.
 - **Tests — only partly read.** I read the changes to the older tests and test kits, `msq-guard-discard-admin.test.tsx` whole and the first 135 lines of `msq-guard-discard-undo-inplace.test.tsx`. I did **not** read the other new test files line by line (about 4,500 lines). Task 4 is therefore answered only for what I read.
 - **Run:** `msq-guard-discard-undo-inplace.test.tsx` (12 pass, 1 todo), and three proof tests of my own, each run alone.
 
@@ -45,7 +45,7 @@
 
 ### F3 — "Calendar…" pressed while the Calendar is already open drops a sheet read in, or a half-typed holiday, with no question. CONFIRMED by a failing proof.
 - **Place:** `src/ui/DaysWindow.tsx` l.121 — `<DaysBody key={DAYSWIN + '|' + u} …>`: the body is keyed by the date asked for. Four presses ask for it at a date of their own: `ui/InputsSettings.tsx` l.86, `ui/SansSettings.tsx` l.96, `ui/SansDay.tsx` l.158 (the day's own date, so almost always another key), `leavewar/sync.ts` l.4945.
-- **What a person loses:** with the Calendar open on May and a holiday sheet read in (which "always asks", D3364 Q-B2), he presses "Calendar…" on the Inputs calendar settings window. The Calendar is asked for at July, its body is built afresh, and the sheet — or a half-typed "Add a holiday" or "Every Monday" — is gone. No card. The test set-ups' checker cannot see it: no door, no page change.
+- **What a person loses:** with the Calendar open on May and a holiday sheet read in (which "always asks", D3613 Q-B2), he presses "Calendar…" on the Inputs calendar settings window. The Calendar is asked for at July, its body is built afresh, and the sheet — or a half-typed "Add a holiday" or "Every Monday" — is gone. No card. The test set-ups' checker cannot see it: no door, no page change.
 - **Why it is G1's:** the rule is "never lost silently" at any press; this press is on neither the built list nor the not-built list (G1-6c is "another Calendar form taking its place", which is a different press).
 - **Proof:** `fable-scratch/proof3-calendar-reopened.test.ts` — "Calendar asked for 2026-05-01 → 2026-07-01 | card false | sheet kept false" (log: `fable-scratch/proof3.log`).
 - **Fix, step by step (recommended: lose nothing, so no new card to draw):**
@@ -118,10 +118,10 @@
 | D3101, both (`UsersPanel.tsx` l.512, `useraccess-model.ts` l.98) | **Supported** — answered by D3167 and D3168; the marks are stale (F5.6). |
 | D2730 (`UsersPanel.tsx` l.1872) | **His to decide** — still open on its row; G1 does not touch it. |
 | D3293 (only Users' own filter and search clear at a pick) | **His to decide** — nothing of it is built; no code clears either. |
-| The range counts by what the window acts on | Supported (one control one box, D3364 Q-B). |
+| The range counts by what the window acts on | Supported (one control one box, D3613 Q-B). |
 | Opening a panel is not a box | Supported (a box counts by its value). |
 | Remarks compared untrimmed | His to decide — a typed space counts; it errs toward asking. |
-| A counter counts the shape Save would write | Supported (D3364 Q-G: only what is lost). |
+| A counter counts the shape Save would write | Supported (D3613 Q-G: only what is lost). |
 | The presets view counts the event's draft plus the add row as one | **His to decide — it leans against D3413 144 A** ("never added up"): one box in each asks. The OIL tracker's one count does the same (award editor + person picked + the bar's boxes). Errs toward asking. |
 | A day list whose award has gone counts 0 | Supported. |
 | Keep editing's caret to the first box of the first form | Supported — ruled, D3442 3. |

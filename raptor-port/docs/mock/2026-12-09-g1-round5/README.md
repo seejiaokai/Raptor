@@ -17,7 +17,7 @@ box's own input event, as before; every value staged was read back off the scree
 the fact pictures are kept outside the project (`D:/raptor-work/325/draw5-out/`, his D3374); the facts as read are in
 `facts.json`, the drawn cards' measures in `measures.json`. No console error, page error or 4xx in the final run.
 
-**The card** is round four's clone of the app's question card (`ui/AskCard.tsx`) in look A (`ac-panel`, his D3365), with
+**The card** is round four's clone of the app's question card (`ui/AskCard.tsx`) in look A (`ac-panel`, his D3614), with
 "Discard" · "Keep editing" (his D3413 143 A). Under a control it is placed by round four's copy of `AskCard.place()`
 (9px from the control, below where there is room). **159 A** uses the same function's no-control place — the form's own
 box taken as the frame: 8px in from its right edge, 48px down from its top (the place `AskCard.place()` gives a window

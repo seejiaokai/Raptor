@@ -22,7 +22,7 @@ Yes, with two small gaps.
 
 Yes. There is no open point of substance.
 
-- His 5 Dec answer (D3364) lists "a Leave War window that would lose its words" as a form the question covers. The app already counts this panel that way: Remarks on empty days is one box and the Duration is a second (`SelectSheet.tsx` lines 440–455).
+- His 5 Dec answer (D3613) lists "a Leave War window that would lose its words" as a form the question covers. The app already counts this panel that way: Remarks on empty days is one box and the Duration is a second (`SelectSheet.tsx` lines 440–455).
 - His 7 Dec answer to card 137 (D3413, 137 A) says the question "also asks at an Undo or Redo that would close the form", and "where the form stays open nothing is asked". This panel closes at an Undo, so it asks.
 - The builder's own brief says the same: "Recommended: it asks, as his rule's words cover it", and "Not on card 137, so said to him with a picture". That is something to tell him, not a choice. A later revision of the brief turned it into a question only because the card had been drawn with a B.
 - Choice B is not a real alternative. It offers "make this one panel an exception to your rule" and gives no reason he would want that.

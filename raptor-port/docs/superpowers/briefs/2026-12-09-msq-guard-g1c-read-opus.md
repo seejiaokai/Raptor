@@ -5,7 +5,7 @@ scratch folder, and no handoff block was pasted into my context. I changed no fi
 `rc3/raptor-port/src/__proof__/`, run on its own, then deleted. `git status` in `rc3` is clean. The proofs are kept in
 `D:/raptor-work/325/reads3/opus-scratch/`.
 
-Rulings read in full: D3349, D3364, D3413, D3436, D3442, D3446, D3492, D2825, D2594, D2627, D1626, D2176, D642, D641, and
+Rulings read in full: D3349, D3613, D3413, D3436, D3442, D3446, D3492, D2825, D2594, D2627, D1626, D2176, D642, D641, and
 the "Discard what you typed?" lines on the People & accounts page. The open readings on D2176, D3413 and D642 are treated
 as readings waiting for him, not as findings.
 

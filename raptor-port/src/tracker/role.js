@@ -159,7 +159,7 @@ export function trackerWindowsOpen() {
   if (!windowsFn) return []
   try { const w = windowsFn(); return Array.isArray(w) ? w : [] } catch (_) { return [] }
 }
-/* G1-1 — HOW MUCH EACH OF THE TRACKER'S FORMS HOLDS (his D3349, D3364 Q-A: "every window or row he fills in" — "Edit
+/* G1-1 — HOW MUCH EACH OF THE TRACKER'S FORMS HOLDS (his D3349, D3613 Q-A: "every window or row he fills in" — "Edit
    details", the event editor of Edit chart layout and the flex settings; the KR plan §16.3): one `{ boxes, always? }` a form
    open now — one box each of its fields typed or picked differently from how it opened — each form on its own (D3413,
    144 A). The Tracker hands its answer over as it loads; never loaded: none. Read by ui/guard.ts (the `trk` row's
@@ -183,7 +183,7 @@ export function trackerFormWindow(count) {
   try { const w = formWinFn(count); return typeof w === 'string' ? w : null } catch (_) { return null }
 }
 /* G1-6b — "DISCARD WHAT YOU TYPED?" AT THE WAYS OUT OF THE TRACKER'S THREE FORMS (his D3413 140 A: "✕ and Escape ask on every
-   window as a tap outside does … Cancel never"; D3364 121 A; the G1-6 brief's Revision 3 and its second Fable check, F7):
+   window as a tap outside does … Cancel never"; D3613 121 A; the G1-6 brief's Revision 3 and its second Fable check, F7):
    "Edit details", "Edit poke-ball" and the flex settings ask first, at their surround (the flex settings' scrim), Escape and
    the flex settings' ✕ — never at Cancel or Save. The question is the app's, so the app hands its asker in here, the way it
    hands in "is he an admin?" above (ui/trackerdiscard.ts, loaded with the app); the Tracker calls it at those ways out

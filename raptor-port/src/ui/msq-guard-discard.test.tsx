@@ -5,7 +5,7 @@
    His D3349 (5 Dec 26): an open form with two or more boxes filled or changed is never lost silently — at the door, one
    question first, "Discard what you typed?", answered Discard (the form closes, its typing dropped, the press goes
    through) or Keep editing (D3413 143 A: nothing changes — he stays where he was, the form as it stood). Fewer boxes: the
-   door closes it quietly, as today. D3364: the count is G1-1's; the card hangs from the control pressed, on a phone as on
+   door closes it quietly, as today. D3613: the count is G1-1's; the card hangs from the control pressed, on a phone as on
    a desktop (D1626), the form's name on the card's lighter second line (Q-D B; two forms joined by "·"). D3413: forms
    counted one by one, Discard closes every open form (144 A); the Input window asks at one change (141 A); Keep editing
    brings a form out of view back into view, the caret in its box (142 A).
@@ -71,7 +71,7 @@ async function addPersonTwo() {
 const bandit = () => Object.values(PEOPLE).some((p: any) => p && p.cs === 'Bandit')
 const addForm = () => ($('#accAddBlock') ? { cs: ($('#accAddCs') as HTMLInputElement)?.value, ini: ($('#accAddIni') as HTMLInputElement)?.value } : null)
 
-describe('G1-2a — the bar\'s pick with two boxes typed asks first (his D3349, D3364)', () => {
+describe('G1-2a — the bar\'s pick with two boxes typed asks first (his D3349, D3613)', () => {
   it('two boxes typed in "Add a person", 149 picked from the bar: the card, his words, the form named on its second line; still 142, the form as typed', async () => {
     await app('hunter')
     await addPersonTwo()
@@ -86,7 +86,7 @@ describe('G1-2a — the bar\'s pick with two boxes typed asks first (his D3349, 
     await barPick('u149')
     expect(card()?.closest('.sqm-wrap'), 'inside the squadron menu\'s wrapper').not.toBeNull()
     expect($('#sqnMenu .sqm-row[data-unit="u149"]'), 'the pressed row still on screen').not.toBeNull()
-    expect(card()?.classList.contains('ac-panel'), 'look A, Panel (D3365)').toBe(true)
+    expect(card()?.classList.contains('ac-panel'), 'look A, Panel (D3614)').toBe(true)
     expect(document.activeElement?.textContent, 'the keys on Keep editing').toBe('Keep editing')
   })
   it('Keep editing: nothing moved, the form as typed, the caret back in the box he typed in last, nothing stored, the menu closed', async () => {

@@ -15,7 +15,7 @@ pictures are kept outside the project (`D:/raptor-work/321/draw3-out/`, his D337
 `facts.json`, the drawn cards' measures in `measures.json`. No console error, page error or 4xx in the final run.
 
 **The card** is the placements round's clone of the app's question card (`ui/AskCard.tsx`) — now in the look G1-2a built,
-`ac-panel` (look A, his D3365) — with "Discard" · "Keep editing" (his D3413 143 A), placed by a copy of `AskCard.place()`
+`ac-panel` (look A, his D3614) — with "Discard" · "Keep editing" (his D3413 143 A), placed by a copy of `AskCard.place()`
 **as it stands on this build**: 9px from the control, 8px from the screen's edge, kept inside the control's own window
 or sheet where that is 316 wide or more, below where there is room; with no control, at the top right of its frame, 8px
 in and 48px down, its pointer 22px from its right. Each card was checked to stand on top where it stands (the point at

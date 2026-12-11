@@ -71,7 +71,7 @@ export function HelpPage() {
   const txtRef = useRef<HTMLTextAreaElement>(null)
   /* "REPORT A PROBLEM" IS A FORM (G1-3b — his D3442, 8 Dec 26, card 154's reading 6: Help's bug report, what it is about and
      its words, counts, so a page change and Logout ask "Discard what you typed?" first): two boxes, each counted while it
-     differs from how the form stands since it opened or was last sent (D3364 Q-B) — the Category off its first choice, any
+     differs from how the form stands since it opened or was last sent (D3613 Q-B) — the Category off its first choice, any
      words typed — reported to the guard (ui/guard.ts `helpbug`), which is handed how the form is emptied, for Discard at
      Logout. After Send report the words are gone and the Category stays as picked, so the form holds nothing (count 0) — the
      Category kept as the form's new starting point, counted from there, is not in his words (READING D3442; built by

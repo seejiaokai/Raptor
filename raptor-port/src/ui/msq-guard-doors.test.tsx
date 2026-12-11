@@ -109,7 +109,7 @@ async function throughBy(list: ListName, u: string, r: GuardRow) {
   const atRisk = formsAtRisk().length > 0
   await ASK_LISTS[list](u)
   await settle()
-  /* RE-POINTED AT G1-2a (chat 321 — his D3349, D3364, D3413): a form whose count asks (one change in the Input window, 141 A;
+  /* RE-POINTED AT G1-2a (chat 321 — his D3349, D3613, D3413): a form whose count asks (one change in the Input window, 141 A;
      a sheet read in, Q-B2; two boxes elsewhere) is asked about first, "Discard what you typed?"; Discard answers it and the
      press then goes through exactly as D2825 says, which is what this asserts. Both lists ask: the ☰ menu's since G1-2b
      (card 154's 01) — asserted here before Discard is pressed (re-pointed at G1-5 part (e): the old helper answered Discard

@@ -1,15 +1,15 @@
-/* THE CARD "DISCARD WHAT YOU TYPED?" (G1-2: his D3349, D3364, D3413; the drawings of record — G1-0's
+/* THE CARD "DISCARD WHAT YOU TYPED?" (G1-2: his D3349, D3613, D3413; the drawings of record — G1-0's
    docs/mock/2026-12-05-g1-discard-card/ and round two's docs/mock/2026-12-07-g1-round2/; the G1-2 brief's Fable check F1,
    F2, F6, F7, F9). Drawn from ui/discard.ts's standing question, once, at the app's top level.
 
-   - WHERE: hanging from the control pressed (D3364, D1626), which stays on screen until the card is answered. Pressed
+   - WHERE: hanging from the control pressed (D3613, D1626), which stays on screen until the card is answered. Pressed
      inside a menu, the card is drawn INSIDE that menu's own wrapper and above its layer (F1; G1-0's drawing), so a press
      on it is a press inside the menu and the menu stays open under it — today the top bar's squadron menu (.sqm-wrap, 490);
      the ☰ menu's list and the bell's list join with their presses. Anywhere else, in the control's own window or page.
    - THE WORDS: his question; the form's name on the lighter second line, two joined by "·" (ui/discard-names.ts — new
      words, adjusted by a fresh Fable, D2441; wrapped, never cut: NamesLine below); Discard (the danger button, left), Keep editing (filled, right, holding the keys —
      the safe answer last).
-   - THE LOOK: look A, "Panel" (his D3365), for this card alone (F7): AskCard's `look`. Every other question card keeps
+   - THE LOOK: look A, "Panel" (his D3614), for this card alone (F7): AskCard's `look`. Every other question card keeps
      today's look until [QCARD-REDESIGN] makes look A the default — two looks stand until then.
    - THE KEYS: Escape = Keep editing, heard before any other Escape (the menus' own — it is the newest of the app's Escape
      list, ui/sheetfocus.ts escCloses); Enter presses the button that holds the keys (Keep editing, never Discard by

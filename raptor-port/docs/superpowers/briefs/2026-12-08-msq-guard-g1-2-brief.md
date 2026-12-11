@@ -18,13 +18,13 @@ never delete through it, never `npm ci`. Save your report to
   table: every door G1-2 touches has a row), §16 head, §16.1 whole (both rounds' answers; **read "Keep typing" as "Keep
   editing" everywhere**, his D3413 143 A), §16.2 whole (step 3a — where the question sits), §16.3's G1-1 (built: what a
   count is and where it comes from) and G1-2 paragraphs; §14 risk 7.
-- His rulings (full rows: `grep -h '^| D3349 |' .claude/decisions-full/*.md`, the same for D3364, D3413, D2825, D2594,
-  D2627, D3365, D1626, D3225): the People & accounts page's lines on the guard rail (`.claude/rules/decisions/people-accounts.md`
+- His rulings (full rows: `grep -h '^| D3349 |' .claude/decisions-full/*.md`, the same for D3613, D3413, D2825, D2594,
+  D2627, D3614, D1626, D3225): the People & accounts page's lines on the guard rail (`.claude/rules/decisions/people-accounts.md`
   — "A form with two or more boxes…", "Discard what you typed? also asks…", "Nothing is refused…", "Not saved alone…").
 - The drawings of record: G1-0's card `raptor-port/docs/mock/2026-12-05-g1-discard-card/` (its README — the card 9px under
   the pressed row, inside the squadron menu's own wrapper above its layer, 490, or the menu closes under it; 300 wide) and
   round two's `raptor-port/docs/mock/2026-12-07-g1-round2/` (README §Facts, SUMMARY; pictures 06A/06B — Keep editing with
-  the form out of sight). The card's look: his D3365, look A "Panel" ([QCARD-REDESIGN] in `OUTSTANDING.md`;
+  the form out of sight). The card's look: his D3614, look A "Panel" ([QCARD-REDESIGN] in `OUTSTANDING.md`;
   `raptor-port/docs/mock/2026-12-05-qcard-redesign/A-*.png`). Built cards to copy: `ui/AskCard.tsx` (`AskCard`, `useOffCard`).
 - G1-1's work: `ui/guard.ts` (`useGuardCount`, `formCount`, `countsOf`, `countAsks`, `formsAtRisk`, the table's `form:
   { at, page }` column), `state/guard.ts` (`FormCount`, `warSheetCounts`), `leavewar/ui/sheetcount.ts`,
@@ -46,7 +46,7 @@ D2825 stands: the doors refuse nothing for open work, "Not saved" alone stops th
 two or more boxes filled or changed is never lost silently — at the door, one question first, **"Discard what you
 typed?"**, answered **Discard** (the form closes, its typing dropped, the press goes through) or **Keep editing**
 (D3413 143 A: nothing changes — he stays where he was, the form as it stood). Fewer boxes: the door closes it quietly, as
-today. **D3364:** what counts is G1-1's count (one control one box; a sheet read in or a file picked always asks; a box
+today. **D3613:** what counts is G1-1's count (one control one box; a sheet read in or a file picked always asks; a box
 that saves itself never counts); the question is the app's card at the control pressed, on a phone as on a desktop
 (D1626 kept, no bottom panel); its words his question, the form's name on the card's lighter second line (Q-D B; two
 forms "Add a person · SANS settings"). **D3413:** forms counted one by one, never added up, and Discard closes every
@@ -66,7 +66,7 @@ at one press, this question first, then the Tracker's (Q-I, told); a change he d
 
 **Not G1-2's** (each its own step, never built here): a page change within one squadron, Log out, the Inputs page's own
 tabs and month, a bell line of the same squadron (G1-3); Undo and Redo, row 21's hook included (G1-4); another row or form
-opened in its place on Admin → Users and Squadrons (G1-5). A form's own ✕, Escape and a tap outside a sheet (D3364 Q-K,
+opened in its place on Admin → Users and Squadrons (G1-5). A form's own ✕, Escape and a tap outside a sheet (D3613 Q-K,
 D3413 140 A) — **see "Open for the check" below.**
 
 ## How it works (§16.2 — the plan's reading F16, kept)
@@ -154,7 +154,7 @@ card's.
 
 ## Open for the check (the coordinator's questions — Fable, answer each)
 
-1. **A form's own ✕, Escape and a tap outside** (D3364 Q-K, D3413 140 A, Cancel never) belong to no step in §16.3.
+1. **A form's own ✕, Escape and a tap outside** (D3613 Q-K, D3413 140 A, Cancel never) belong to no step in §16.3.
    The recommendation: a step of its own, **G1-6**, built after G1-2 (it reuses G1-2's card and helper), beside G1-5
    (other files): the Leave War's `Sheet.tsx` backdrop, ✕ and Escape in one place; the floating windows' ✕ and Escape
    (Inputs and SANS settings, the holiday and Every-Monday forms, the Tracker's "Edit details"); the Input window keeps
@@ -391,7 +391,7 @@ replaces it — the comment rewritten citing `ruled D3442`). The same-squadron `
 
 **The coordinator's decisions on the check's "For the owner":** both are built, as covered by his rules, and told to him
 in the morning — not readings held back: (1) a bell line or the lit bell of his own squadron pressed while he views
-another asks the same question under the line (his D3349: "a bell line" — any; D3364 122 B: at the control pressed);
+another asks the same question under the line (his D3349: "a bell line" — any; D3613 122 B: at the control pressed);
 (2) Help's "Report a problem" half typed when a bell tap takes him to another squadron and another page asks first,
 naming "Report a problem" (F4 — D3349 with his D3442 reading 6).
 

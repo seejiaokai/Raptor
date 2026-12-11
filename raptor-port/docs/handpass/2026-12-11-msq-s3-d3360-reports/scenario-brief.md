@@ -15,7 +15,7 @@ steps) and, on top, this step: commit 11834c722 ("D3360 + D3363 built"). The job
 `raptor-port/docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md` (how a door closes what is open). The area
 rules: `.claude/rules/decisions/people-accounts.md` (a page — search "Display" and "Nothing is refused for an open
 window") and the screen-design page `.claude/rules/decisions/design.md`; full rows in `.claude/decisions-full/`, opened
-by `grep -h '^| D3360 |' .claude/decisions-full/*.md` (also D3363, D3400, D3359, D2825, D3349, D3364, D3413, D2594).
+by `grep -h '^| D3360 |' .claude/decisions-full/*.md` (also D3363, D3400, D3359, D2825, D3349, D3613, D3413, D2594).
 Look-only rows for this screen: `grep -h 'Look only: \[MSQ-S3-BELL\]' .claude/decisions-full/*.md` — a look-only choice is
 a scenario too. The approved drawings: `raptor-port/docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e3g-d-display-crop.png`
 (desktop), `e3g-p-display-crop.png` (phone), `e3g2-d-display-moved-crop.png` (a slide before Save). His cards 124 and
@@ -34,7 +34,7 @@ a scenario too. The approved drawings: `raptor-port/docs/mock/2026-11-25-msq-pic
    colour at the press; Save keeps his own colour, never an Undo step (D2731 Q3d).
 4. The guard rail's standing rules (D2825, D2594): nothing is refused for an open window or work not saved — except a
    change "Not saved" (a save that failed), which alone still stops a pick, the view switch, a bell line or an Undo
-   moving the squadron, with its Retry note; a refused press closes nothing. "Discard what you typed?" (D3349, D3364,
+   moving the squadron, with its Retry note; a refused press closes nothing. "Discard what you typed?" (D3349, D3613,
    D3413) is asked only for a form with two or more boxes changed — never for Display's slide (D3360).
 
 **What the build does, in one line (so you can aim at its edges, not to judge its code):** the open squadron on Display

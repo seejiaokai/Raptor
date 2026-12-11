@@ -36,8 +36,8 @@ and give it as your final reply.
   (step 3a; "the page door, Q-J's tabs and G1-5's rows reach neither `closeOpen` nor an entry; they are held only by
   roll-call tests — the weaker guard, said so"), §16.3's G1-1 (the `form: { at, page }` column), G1-3 and G1-6
   paragraphs, and the merge boundary (F20).
-- His rulings, full rows (`grep -h '^| D3413 |' .claude/decisions-full/*.md`, the same for D3349, D3364, D2825, D2594,
-  D2592, D2627, D2821, D1626, D3225, D3286, D3365, D3350, D3490): the People & accounts page's guard-rail lines
+- His rulings, full rows (`grep -h '^| D3413 |' .claude/decisions-full/*.md`, the same for D3349, D3613, D2825, D2594,
+  D2592, D2627, D2821, D1626, D3225, D3286, D3614, D3350, D3490): the People & accounts page's guard-rail lines
   (`.claude/rules/decisions/people-accounts.md` l.185–196 — "A form with two or more boxes…", "…also asks at … Logout…",
   "Within one squadron nothing on Admin → Users is refused…", "Logout is never refused…"); the design page's question-card
   lines (`.claude/rules/decisions/design.md` l.55–58).
@@ -71,8 +71,8 @@ and give it as your final reply.
 - **The Inputs page's own tabs and month ask nothing** — told on the round-two page and not contradicted (D3413's row:
   "an Inputs tab or month asks nothing, losing no two boxes (Q-J)") — **a reading of his, never his rule**; G1-3 holds it
   by tests, builds no question for it.
-- The card: the app's card at the control pressed, on a phone as on a desktop (D3364 122 B; D1626); his question, the
-  form's name on its lighter second line (Q-D B); look A for this card (D3365; G1-2's Revision 2 item 5). A press off the
+- The card: the app's card at the control pressed, on a phone as on a desktop (D3613 122 B; D1626); his question, the
+  form's name on its lighter second line (Q-D B); look A for this card (D3614; G1-2's Revision 2 item 5). A press off the
   card is Keep editing and presses nothing (D3225, D3286).
 
 ## The presses — the roll-call (every caller of the store's `setPage`, and the rest)
@@ -534,7 +534,7 @@ The check: `2026-12-08-msq-guard-g1-3b-brief-fable-check.md` beside this file (F
    discarded is gone"), each by its row's own quiet close, then the unchanged Input window, then the Tracker's question.
    The G1-3 pin "the Tracker cannot come forward → the form still open" is re-pointed, D3413 144 A and D3442 named.
 3. **F10 — the marks.** His D3442 (8 Dec 26, "All 17 as written") answered every reading card 154 part 2 put to him;
-   D3413's and D3364's open readings are marked answered. So every `READING D3413` / `READING D3364` the build touches
+   D3413's and D3613's open readings are marked answered. So every `READING D3413` / `READING D3613` the build touches
    or adds becomes **`ruled D3442`** (with the reading's number on card 154 where it helps); closing a changed Input
    window at Discard cites "his D3413 144 A" and "his D3436" in plain words — **never `ruled D<n>` for a ruling that
    answered no recorded reading** (the gate refuses it; `ruled` names only D3442 here). `npm run readings` must list

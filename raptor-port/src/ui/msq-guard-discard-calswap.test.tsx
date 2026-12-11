@@ -13,7 +13,7 @@
    The Calendar shows ONE side form at a time (ui/DaysWindow.tsx `side`): a weekday's "Every …" or the holiday form. Each
    press that would put another in its place — or a fresh one of the same kind (another "+ Add", another holiday in the
    list) — asks first when the one up holds two or more boxes changed (his D3349). The card hangs from the control pressed
-   (his D1626, D3364 122 B), through the one helper (ui/discard.ts askDiscard).
+   (his D1626, D3613 122 B), through the one helper (ui/discard.ts askDiscard).
 
    jsdom lays nothing out: here what each press raises and what each answer does; the browser file proves the card under
    the heading pressed and that the middle of Keep editing is that button. */

@@ -98,7 +98,7 @@ describe('G1-2b (a) — a bell line about another squadron asks first (his D3349
     const n = line149()
     await pressLine(n)
     expect(cardSub(), 'the card names the form').toBe('Add a person')
-    expect(discardStanding()?.at, 'hung from the line pressed (D3364, D1626)').toBe(tid(`bell-line-${n.id}`))
+    expect(discardStanding()?.at, 'hung from the line pressed (D3613, D1626)').toBe(tid(`bell-line-${n.id}`))
     expect(card()?.closest('.bell-list'), 'drawn inside the bell\'s list (F5)').not.toBeNull()
     expect(BELLLIST, 'the list open under it').toBe(true)
     expect(UNIT).toBe('u142')

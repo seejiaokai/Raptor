@@ -1,4 +1,4 @@
-/* THE NAME EACH FORM IS GIVEN ON THE CARD'S SECOND LINE — "Discard what you typed?" (his D3364 Q-D B: the form named on the
+/* THE NAME EACH FORM IS GIVEN ON THE CARD'S SECOND LINE — "Discard what you typed?" (his D3613 Q-D B: the form named on the
    card's lighter second line; two forms joined by "·"). ONE TABLE, so a change of words moves one place, and the tests read
    it. Each name is taken from what the form shows on screen (the heading of the window, row or sheet). THESE ARE NEW WORDS
    A PERSON READS: drafted by the builder, then reviewed and adjusted by a fresh Fable (D2441) —

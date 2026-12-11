@@ -21,7 +21,7 @@ pinned, not built, as the brief says.
   read in. It now asks for whichever of them has two boxes changed. With nothing typed it closes quietly, as before.
 - **Cancel never asks** (140 A). Save saves and closes with no card. One box changed closes quietly.
 - **The Input window keeps its own question** (his D1622); it is not touched.
-- **The Tracker's "Edit details" and "Edit poke-ball"** have no ✕. A tap on their dark surround (his D3364 121 A) or
+- **The Tracker's "Edit details" and "Edit poke-ball"** have no ✕. A tap on their dark surround (his D3613 121 A) or
   Escape asks, with the card at the window's top right corner, 8px in and 48px down (his D3436 152 A; picture 10). If
   Discard closes "Edit poke-ball" while the syllabus editor is open under it, both close, as the surround did before.
 - **The Tracker's flex settings** ask at their ✕, scrim and Escape, with the card from the ✕.
@@ -40,7 +40,7 @@ Part (1), commit "part (1)": the floating windows.
 - `src/ui/InputsSettings.tsx`, `SansSettings.tsx`, `HolidaysPanel.tsx`, `EveryWeekday.tsx`, `DaysWindow.tsx`: each
   passes `asks` (the Calendar window: the holiday, the weekday rule, the sheet read in).
 - `src/test-support/msq-guard-testkit.ts`: the Calendar's ✕ over a sheet read in, re-pointed: the card required, then
-  Discard (his D3413 140 A, D3364 Q-B2).
+  Discard (his D3413 140 A, D3613 Q-B2).
 - New `src/ui/msq-guard-discard-float.test.tsx` (34 tests).
 
 Part (2), commit "part (2)": the Tracker's three windows.
@@ -178,7 +178,7 @@ saved" assertions in both unit files.
   - A counter, not a yes/no flag, for "a card stands", so two asks cannot clear each other.
   - `closeAsking` lives in `core.js` beside the flag.
   - F7's Delete held under the flex card (above).
-- Ruled, cited: his D3442 reading 16 (the window's name on the card, "ST-01 details"); his D3413 140 A, D3364 121 A,
+- Ruled, cited: his D3442 reading 16 (the window's name on the card, "ST-01 details"); his D3413 140 A, D3613 121 A,
   D3436 152 A, D1626, D1622.
 
 ```

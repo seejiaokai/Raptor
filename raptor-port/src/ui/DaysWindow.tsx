@@ -122,7 +122,7 @@ export function DaysWindow({ unit }: { unit?: string } = {}) {
   /* KEYED BY THE SQUADRON ALONE (G1-6d — a blind Fable read of chat 325, reproduced): keyed by the date asked for too, a
      "Calendar…" pressed at another month (either calendar's settings, a SANS day, the Leave War's settings) rebuilt the
      body, and a holiday sheet read in, a half-typed holiday or a changed "Every …" went with it, nothing asked (his D3349,
-     D3364 Q-B2; his D3492 since: "'Calendar…' pressed again at another month keeps a half-typed holiday, 'Every …' or a
+     D3613 Q-B2; his D3492 since: "'Calendar…' pressed again at another month keeps a half-typed holiday, 'Every …' or a
      sheet read in, and moves to the month asked for, nothing asked"). Now asking again for another month moves the month
      shown (DaysBody, below) and loses nothing; another squadron still starts afresh */
   return <DaysBody key={u} at={DAYSWIN} ask={DAYSWIN_ASK} unit={u} />
@@ -234,7 +234,7 @@ function DaysBody({ at, ask, unit }: { at: string; ask: number; unit: string }) 
   }, [ym.y, ym.m, holYear])
 
   /* ITS ✕ AND ESCAPE CLOSE THE FORMS DRAWN WITH IT (Every Monday, a holiday, a holiday sheet read in), so they ask for those
-     forms first, at two boxes changed — a sheet read in always (his D3413 140 A, D3364 Q-B2 — FloatWindow's `asks`) */
+     forms first, at two boxes changed — a sheet read in always (his D3413 140 A, D3613 Q-B2 — FloatWindow's `asks`) */
   return (
     <>
     <FloatWin id="days" title="Calendar" sub="admins only" testid="win-days" className={'dayswin' + (tabbed ? '' : ' two')} onClose={close} asks={['holiday', 'everywd', 'holimport']}>

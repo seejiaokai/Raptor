@@ -3,7 +3,7 @@
 Read: card 158 and the new events-window line under card 156 part 1 on
 `D:/raptor-work/323/draw4/raptor-port/docs/mock/2026-12-08-g1-round4/page/index.html`; the drawer's report; the README
 (the picture table, "Looked like a fault", "The second part"); `facts.json` (`LW`, `LW-note-hidden`, `X12-no-panel`); the
-crops 09a, 09b, 10, 10a; the full rows D3442, D3413, D3364, D3438; round three's page (its line 10 and its picked-days
+crops 09a, 09b, 10, 10a; the full rows D3442, D3413, D3613, D3438; round three's page (its line 10 and its picked-days
 line); the G1-4 brief and its Fable check (F2, F5); `leavewar/ui/EventsSheet.tsx` l.200-205 and
 `leavewar/ui/Matrix.tsx` l.655. Changed: only that `index.html` (text only; tags balanced, checked by script; the page
 was not re-rendered in a browser). Nothing committed, pushed or published.
@@ -58,7 +58,7 @@ Matches.
 
 **2.1 Truly covered by his rule — but not for the reason the draft gave.** The draft opened "An Undo asks wherever it
 is pressed". His rule is narrower: an Undo or Redo asks where it would close the form (D3413, 137 A: "where the form
-stays open nothing is asked"), and the question hangs at the control pressed (D3364). The line holds because of two
+stays open nothing is asked"), and the question hangs at the control pressed (D3613). The line holds because of two
 facts: the note's Undo is the top bar's own Undo (`EventsSheet.tsx` l.203), and every applied Undo closes the
 picked-days panel (`Matrix.tsx` l.655), which round three's card told him and drew at the top bar's Undo. *Changed:*
 the line now states the rule as he gave it, with both dates, says round three showed the same panel at the top bar's

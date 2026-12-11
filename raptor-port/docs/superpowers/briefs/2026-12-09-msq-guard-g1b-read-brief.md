@@ -28,8 +28,8 @@ Read the whole files the patch touches, not only the hunks, and the earlier G1 c
 `state/guard.ts`, `ui/discard.ts`, `ui/DiscardCard.tsx`, `ui/discard-names.ts`).
 
 ## The promise — his rulings (open each full row: `grep -h '^| D3413 |' .claude/decisions-full/*.md`, the shell)
-Read `.claude/rules/decisions/people-accounts.md` (the lines citing D2825, D3349, D3364, D3368, D3413, D3436, D3442,
-D3446, D3492) and the full rows of **D3349, D3364, D3413, D3436, D3442, D3446, D3492, D2825, D2594, D2592, D3368,
+Read `.claude/rules/decisions/people-accounts.md` (the lines citing D2825, D3349, D3613, D3368, D3413, D3436, D3442,
+D3446, D3492) and the full rows of **D3349, D3613, D3413, D3436, D3442, D3446, D3492, D2825, D2594, D2592, D3368,
 D2821, D1622, D1626, D2396**. In short, and only as a guide — the rows win:
 - A form with two or more boxes filled or changed is never lost silently: at a squadron pick, the view switch, a page
   change within one squadron, a bell line, Undo or Redo, Logout, ✕ and Escape (never Cancel), a tap outside a sheet,

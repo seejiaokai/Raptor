@@ -40,7 +40,7 @@ Set-up: On 142’s Tracker, save a recognizable chart layout. Move one event wit
 Door: Pick 149.
 EXPECTED: The Tracker question appears before the Input window closes. Stay keeps 142, the original page, the Input window and its exact typing. Repeat the door and choose Discard them: 149 opens, the Input window closes, its remark is absent when reopened on 142, and the chart returns to its saved layout. No additional discard question in this build.
 Focus: The question is usable by keyboard; Stay returns control to the retained work, Discard leaves no hidden focus.
-Rulings: D2825, D2627 A20, D2403; D3349/D3364 excluded from this build.
+Rulings: D2825, D2627 A20, D2403; D3349/D3613 excluded from this build.
 Real iPhone: Question and underlying window remain correctly stacked above the keyboard.
 
 4. W04 — An existing failed save refuses every door before closing work.

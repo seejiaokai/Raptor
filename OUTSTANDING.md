@@ -263,7 +263,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [BELL-ESC-KEYS] — after Escape closes the bell's list the keys are on nothing, not back on the bell (older; chat A282's walk).
 - [NEW-SQN-NUMBER-TEXT] — "+ New squadron" takes any text as the squadron's number ("ABCDEFGH1234"), no note — his to rule what a number may be (seen at chat A282's walk).
 - [MSQ-S2-U7] — Admin → Users' last step: the note for a callsign held by another squadron's archived man ("Is this him?" / "Someone new"), ruled and drawn, not built; then the section's browser test file.
-- [MSQ-PICK-GUARD] — his guard rail (D2403, since D2825): a pick, the view switch, a bell line or an Undo moving the squadron go through, what is open closing, only "Not saved" refusing; KR built and checked on its own branch (KR-7 waits on Q1), then G1 (D3349, D3364, D3413 — round two answered 7 Dec 26, all as recommended) by the KR plan §16.3, then the join into pull request 826, before "merge live".
+- [MSQ-PICK-GUARD] — his guard rail (D2403, since D2825): a pick, the view switch, a bell line or an Undo moving the squadron go through, what is open closing, only "Not saved" refusing; KR built and checked on its own branch (KR-7 waits on Q1), then G1 (D3349, D3613, D3413 — round two answered 7 Dec 26, all as recommended) by the KR plan §16.3, then the join into pull request 826, before "merge live".
 - [G1-FIX8] — G1's fix rounds 8 and 9 BUILT and read clean (chat 332, 9 Dec 26: Fable; Astra, a fresh Opus, the security reader); the short walk of fixes 6–9 done; left: his readings with pictures, the filed notes (its "Left").
 - [G1-OIL-CARD-DRAWING] — the OIL list's input card drops another page's form without asking (G1's roll-call row 24, undrawn): drawn for his approval first (D1625), then built.
 - [G1-CARD-UNDER-POPUP-KEYS] — a door reached by the KEYS while a pop-up is open: "Discard what you typed?" stands behind the pop-up's backdrop (G1 finding 18; an iPad with a keyboard would meet it).
@@ -289,7 +289,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [LOGIC-SWITCH-RING] — the Logic page's own switches wear the browser's keyboard ring, where the board's "No OIL earned" now wears the app's cyan one — to match, his look first.
 
 **Look, words and the phone (the whole app)**
-- [QCARD-REDESIGN] — his D3361, D3365: every question card that hangs from a pressed control takes look A, Panel; ready to build, a job of its own, with the Tab fault found while drawing.
+- [QCARD-REDESIGN] — his D3361, D3614: every question card that hangs from a pressed control takes look A, Panel; ready to build, a job of its own, with the Tab fault found while drawing.
 - [VEILED-WINDOWS-BAR] — both parts BUILT and live: the Escape part 3 Nov 26, the bar part (his D1645, D1647) 6 Nov 26 (pull request 636). Left: on a PC an input's own window opens below the bar, which stays pressable, where D1645 says that window keeps the bar covered (seen 8 Nov 26, chat 28's walk) — to check against D1645, then fix or put to him (low).
 - [SCHED-CTRL-Z] — the schedule pages have no Ctrl+Z (only the Tracker has one): a question for him, not put until he says (D994).
 - [BOARD-OTHER-RINGS] — most other Scheduler Board buttons and its time boxes still wear the browser's own ring under the keys, not the app's cyan one: a question for him with pictures, not built (D1625).
@@ -436,7 +436,7 @@ readings), Astra one high (the man **deleted** while the card stands). The host 
 unit suite on `bacebeaf4`: 21795 passed, 0 failed; the original app's 728 passed. Evidence: the G1 sheet §8–§11, findings
 56–60. The short walk of fixes 6–9 DONE (W6, chat 332 — the sheet §7f: every step walked PASS; the moved-man step and
 every "another admin meanwhile" half NOT WALKED, no move control until Transfer and no live sync until the database).
-**Left:** (1) —; (2) his readings with pictures (D994 — when he says) — fix round 1's four marks now on the rows (D1626, D3413, D3442, D3364, READING, OPEN, chat 340): O1, Opus L1 (the Calendar's buttons
+**Left:** (1) —; (2) his readings with pictures (D994 — when he says) — fix round 1's four marks now on the rows (D1626, D3413, D3442, D3613, READING, OPEN, chat 340): O1, Opus L1 (the Calendar's buttons
 silent when the dates were covered), fix 8's builder's readings (a right lowered → nothing picked, Opus L2); (3) filed notes,
 no current code reaches them: the merged page door runs the kept press's `gone` for the caller's failure (security note,
 Opus N1 — fix: each press's own `gone` for its own failure); a door-less caller's `discard`/`skip`/`asks` still dropped on a
@@ -557,14 +557,14 @@ red first.
 **Sources:** `raptor-port/docs/superpowers/briefs/2026-12-09-msq-guard-g1-fix4-report.md` ("Not changed, noted"); the evidence
 sheet `raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md` §10 (d).
 
-### [QCARD-REDESIGN] The question card redesigned once, for every card that hangs from a pressed control (his D3361, 5 Dec 26, chat A297) — OPEN: he picked look A, Panel (D3365); the build is next, a job of its own
+### [QCARD-REDESIGN] The question card redesigned once, for every card that hangs from a pressed control (his D3361, 5 Dec 26, chat A297) — OPEN: he picked look A, Panel (D3614); the build is next, a job of its own
 
-**Picked 5 Dec 26 (D3365, card 123):** look A, "Panel" — the menus' own dark surface and edge, buttons unchanged; the
+**Picked 5 Dec 26 (D3614, card 123):** look A, "Panel" — the menus' own dark surface and edge, buttons unchanged; the
 drawing of record `raptor-port/docs/mock/2026-12-05-qcard-redesign/A-*.png` (its README has every number; its report
 `raptor-port/docs/superpowers/briefs/2026-12-05-qcard-redesign-draw-report.md`). **The build:** the shared card
 (`ui/AskCard.tsx`, `27-ask-card.css`) and the input window's own copy (`.inped-xask` in `25-inputs-calendar.css`,
 `InputWindow.tsx`) — fold the copy into the one card or style both alike; the Leave War posting's card (`.askcard` in
-`.bidsheet`, `bidpicker.css`) looked at first, it was not drawn; a test naming D3365; the drawing check against `A-*`.
+`.bidsheet`, `bidpicker.css`) looked at first, it was not drawn; a test naming D3614; the drawing check against `A-*`.
 **Found while drawing, a fault to fix with it:** on a desktop Tab leaves the input window's "Close it and lose them?"
 card into the form behind it (four Tabs from Keep editing reached Person, "several", Type help, Type —
 `measures.json` `today-close-desktop.tabWalk`); maybe the same as the handoff's 5 Dec Leave War Tab-trap note.
@@ -1203,7 +1203,7 @@ sheets included; "Discard what you typed?" asks at the top bar's squadron menu (
 and the build passed under the lock at 07:30). G1-2b is now the bell alone; G1-3, G1-4 and G1-6's briefs are at
 revision 2, each with its fresh Fable check folded (`raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-g1-*`).
 **Found, MISSING, for his look (G1-6's Fable check F2):** the schedule's own Input pop-up — the commonest form of all —
-asks nothing at its ✕, Escape or a tap outside, though D3364 has every form he fills ask with two boxes changed; drawn
+asks nothing at its ✕, Escape or a tap outside, though D3613 has every form he fills ask with two boxes changed; drawn
 8 Dec 26 (`raptor-port/docs/mock/2026-12-08-g1-round3/` 09a, 09b), put to him as card 151 — **withdrawn the same day
 (a fresh Fable read on his question, `raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-cards-149-151-152-fable-read.md`):
 his D3413 140 A and 141 A already rule it, so it is a gap to close, told on card 154, and it is built WITH this batch,

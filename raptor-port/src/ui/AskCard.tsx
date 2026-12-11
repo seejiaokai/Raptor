@@ -286,7 +286,7 @@ export interface AskCardProps {
   /** Escape anywhere on the page answers the card so (its safe answer), wherever the keyboard is — for a card in a sheet
    *  that leaves Escape to it (the Leave War's Sheet does while a card stands in it) */
   onEscape?: () => void
-  /** look A, "Panel" (his D3365): the menus' surface and edge — for "Discard what you typed?" alone until [QCARD-REDESIGN]
+  /** look A, "Panel" (his D3614): the menus' surface and edge — for "Discard what you typed?" alone until [QCARD-REDESIGN]
    *  makes it every card's look (the G1-2 brief's Fable check F7) */
   look?: 'panel'
 }

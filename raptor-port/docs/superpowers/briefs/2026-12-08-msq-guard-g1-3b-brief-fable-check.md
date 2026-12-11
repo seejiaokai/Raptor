@@ -1,7 +1,7 @@
 # G1-3b brief — a fresh Fable's check of Revision 3 (his D3350), 8 Dec 26
 
 Read only, at `2bd08f04b` on `claude/msq-s1-guard-6ae5e1`. Checked: the brief's Revision 3 against his rulings' full rows
-(D3436, D3413, D3349, D3364, D2592, D2594, D1622, D754, D1625), the People & accounts page's guard-rail lines, `DECISIONS.md`
+(D3436, D3413, D3349, D3613, D2592, D2594, D1622, D754, D1625), the People & accounts page's guard-rail lines, `DECISIONS.md`
 "A reading", round three's page (cards 148, 152, 154) and its README, and the code as it stands. No test was run; every
 line number below was read at this commit. Paths are under `raptor-port/src/` unless said.
 

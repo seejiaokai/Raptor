@@ -1,4 +1,4 @@
-/* G1 round three — "Discard what you typed?" (look A, his D3365) drawn where it would hang at the presses the G1-3, G1-4
+/* G1 round three — "Discard what you typed?" (look A, his D3614) drawn where it would hang at the presses the G1-3, G1-4
    and G1-6 briefs left undrawn ("Waits for his answer"). Chat 321, 8 Dec 26, for his morning look. Nothing here is built.
 
    Started from the placements round's script (../2026-12-08-g1-placements/draw.cjs): the same sign-in, sizes, marks and

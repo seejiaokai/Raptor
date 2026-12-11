@@ -472,7 +472,7 @@ export function OilTracker({ person, onClose, onGranted }: {
      after a real drag (more than 4px): a still press outside, the list moving under it (a picker closing above), is a
      click outside (the fix read, round 3). */
   /* ONE LISTENER, ONE QUESTION, FOR WHATEVER THAT CLICK CLOSES (G1-6a — the second Fable check's F5; his D2176 narrowed by
-     D3364 121 A: with two of the editor's boxes changed a click outside it asks "Discard what you typed?" first; his D3442
+     D3613 121 A: with two of the editor's boxes changed a click outside it asks "Discard what you typed?" first; his D3442
      reading 7: the credit bar asks with the person picked and a box typed, picked alone it folds quietly). The editor's
      click-away and the bar's fold were two listeners; asked each by itself, one click raised two cards, the second silently
      answering the first. Now this one click works out what it closes: the editor, if the click is outside it (the test
@@ -573,7 +573,7 @@ export function OilTracker({ person, onClose, onGranted }: {
     setEditId(null)
     done()
   }
-  /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349, D3364 Q-A, Q-B, D3413 — two boxes ask; the survey
+  /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349, D3613 Q-A, Q-B, D3413 — two boxes ask; the survey
      docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md rows 10 and 11). ONE count for the tracker — the
      credit bar is drawn inside this sheet, not a sheet of its own — from its two forms, each counted on its own (below):
      - the award editor's amount, half, reason and given by, or the correction editor's amount, date and reason, against

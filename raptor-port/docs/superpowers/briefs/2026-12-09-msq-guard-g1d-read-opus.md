@@ -2,7 +2,7 @@
 
 I read an exported copy of `f229b0944` (D:/raptor-work/325/rc4), blind. I opened nothing outside rc4 and my scratch folder. No handoff block or other reader's report was in my context.
 
-I read the whole patch (`G1-DIFF.patch`) and the files it touches, at the hunks and around them: `leavewar/ui/sheetask.ts`, `state/guard.ts`, `state/pick.ts`, `leavewar/ui/WarSheet.tsx`, `leavewar/ui/DayList.tsx`, `leavewar/ui/Chrome.tsx` (StageBar), `leavewar/sync.ts` (openWarAt), `leavewar/LeaveWarPage.tsx`, `leavewar/ui/ApprovalsPage.tsx`, `ui/interactions.ts` (the "Create the period" route), `ui/AskCard.tsx`, `ui/DiscardCard.tsx`, `ui/discard.ts`, `ui/InputWindow.tsx` (its own question), `ui/guard.ts` (`closeNamedForm`, `closeAsADoor`, `pageLostIds`, the installed ask), `state/belltap.ts` (`enterForLine`), `leavewar/ui/OilTracker.tsx` (its click-away, for comparison), and the Matrix's war-change effects. I also read the full rows of D3349, D3364, D3413, D3436, D3442, D3446, D3492, D2825, D2594, D2627, D1626, D2176, D642 and D641, and the People & accounts lines.
+I read the whole patch (`G1-DIFF.patch`) and the files it touches, at the hunks and around them: `leavewar/ui/sheetask.ts`, `state/guard.ts`, `state/pick.ts`, `leavewar/ui/WarSheet.tsx`, `leavewar/ui/DayList.tsx`, `leavewar/ui/Chrome.tsx` (StageBar), `leavewar/sync.ts` (openWarAt), `leavewar/LeaveWarPage.tsx`, `leavewar/ui/ApprovalsPage.tsx`, `ui/interactions.ts` (the "Create the period" route), `ui/AskCard.tsx`, `ui/DiscardCard.tsx`, `ui/discard.ts`, `ui/InputWindow.tsx` (its own question), `ui/guard.ts` (`closeNamedForm`, `closeAsADoor`, `pageLostIds`, the installed ask), `state/belltap.ts` (`enterForLine`), `leavewar/ui/OilTracker.tsx` (its click-away, for comparison), and the Matrix's war-change effects. I also read the full rows of D3349, D3613, D3413, D3436, D3442, D3446, D3492, D2825, D2594, D2627, D1626, D2176, D642 and D641, and the People & accounts lines.
 
 I ran four proof tests, one file at a time, each copied into `src/__proof__/`, run, then deleted; rc4 is left clean. Three are new failures; the fourth proves a fault that was already there.
 
@@ -60,7 +60,7 @@ I ran four proof tests, one file at a time, each copied into `src/__proof__/`, r
 - Proof: `D:/raptor-work/325/reads4/opus-scratch/proof-daylist-other-award.test.tsx` (fails: `PROOF card: false | award 1 editor still holds: null | award 2 editor open: true`).
 
 **Against the rulings:**
-- D3349 / D3364: two boxes are never lost silently.
+- D3349 / D3613: two boxes are never lost silently.
 - D3413 139 A: another row opened over a half-typed one asks.
 - D3446: "another form … taking a half-typed one's place asks first … it carries D3349 and D3413 to presses no answer named".
 - The OIL tracker's own editor already asks when another award is tapped (`OilTracker.tsx`, G1-6a). The day list's twin of that editor does not.
@@ -87,7 +87,7 @@ I ran four proof tests, one file at a time, each copied into `src/__proof__/`, r
 - Result: no card. The day list closes and the editor's typing is gone.
 - Proof: `D:/raptor-work/325/reads4/opus-scratch/proof-daylist-move.test.tsx` (fails: `card: false | day list still open: false | editor holds: null`).
 
-**Why it is only reading-dependent:** Move is an act on another record, not a way out. But it closes the window, and D3364 121 A makes a press that closes a sheet ask. The fix follows the same pattern as F2.
+**Why it is only reading-dependent:** Move is an act on another record, not a way out. But it closes the window, and D3613 121 A makes a press that closes a sheet ask. The fix follows the same pattern as F2.
 
 **Fix:**
 1. In `moveBtn`'s onClick, count the open editor as in F2.

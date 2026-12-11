@@ -271,7 +271,7 @@ export function EditModal() {
       {(id != null || core.sylModalOpen) && (
         /* role="presentation": the shade, not a control — a tap on it closes the editor, as Escape does; with two of the
            poke-ball editor's boxes changed it asks "Discard what you typed?" first, Discard running both closes as today
-           (his D3413 140 A, D3364 121 A — G1-6b, core.js closeAsking; the syllabus editor alone asks nothing) */
+           (his D3413 140 A, D3613 121 A — G1-6b, core.js closeAsking; the syllabus editor alone asks nothing) */
         <div className="overlay" id="overlay" style={{ display: 'block' }} role="presentation" onClick={() => core.closeAsking('editId', null, () => { core.closeModal(); core.closeEdit(); })}></div>
       )}
       {id != null && core.byid[id] && <EditModalInner key={id} id={id} />}
@@ -304,7 +304,7 @@ function InfoModalInner({ id }) {
     <>
       {/* above #showAllPanel (81) so it can never open behind the Show All list */}
       {/* role="presentation": the shade, not a control — a tap on it closes the window, as Escape does; with two boxes
-          changed it asks "Discard what you typed?" first (his D3413 140 A, D3364 121 A — G1-6b, core.js closeAsking) */}
+          changed it asks "Discard what you typed?" first (his D3413 140 A, D3613 121 A — G1-6b, core.js closeAsking) */}
       <div className="overlay" id="infoOverlay" style={{ zIndex: 90, display: 'block' }} role="presentation" onClick={() => core.closeAsking('infoId', null, core.closeInfo)}></div>
       <div className="modal" id="infoModal" style={{ zIndex: 91, width: 'min(440px,94vw)', display: 'block' }}>
         <h2 id="infoTitle">{id} — details</h2>
@@ -589,7 +589,7 @@ export function OrdModal() {
 function CopyModalInner() {
   const ids = core.orderedSylIds();          /* copyPick keys by syllabus id (§9) */
   const picked = ids.filter(id => core.copyPick[id]).length;
-  /* A FORM OF THREE BOXES (the fix round's item 5, chat 325 — Astra's first-run claim; his D3349, D3364: every window with
+  /* A FORM OF THREE BOXES (the fix round's item 5, chat 325 — Astra's first-run claim; his D3349, D3613: every window with
      boxes he fills; one control one box however many ticks it holds, Q-B): "Charts", "Students & courses" and the syllabi
      ticked, each against how the window opened, reported like the Tracker's other three forms (formcount.js), so a door —
      a pick, the view switch, the bell, Logout — asks "Discard what you typed?" first at two; one closes quietly */

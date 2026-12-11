@@ -15,7 +15,7 @@
 import { saveSettling, saveRefused, onSaveStatus, flushSaves } from '../storage/savewait'
 import { closeOpen, passOf, askDiscardAt, type GuardOpts } from './guard'
 
-/* STEP 3a — "DISCARD WHAT YOU TYPED?" (G1-2: his D3349, D3364, D3413; the KR plan §16.2): after the press is known to be a
+/* STEP 3a — "DISCARD WHAT YOU TYPED?" (G1-2: his D3349, D3613, D3413; the KR plan §16.2): after the press is known to be a
    change, "Not saved" asked and any save waited for (steps 1–3), before the Tracker's question (3b, 4 — this question
    first, then the Tracker's: Q-I — ruled for Logout by his D3413 138 A; at the other doors told on his page and not
    contradicted, not his own words: READING D3413). A form the press would lose holding enough → the card at

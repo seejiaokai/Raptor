@@ -18,7 +18,7 @@
 .askcard-btns{display:flex;gap:8px;justify-content:flex-end}
 .askcard-btns .abtn{min-height:36px;padding:6px 12px;font-size:12px;white-space:nowrap}
 @media (max-width:620px){.askcard-btns .abtn{min-height:44px}}
-/* LOOK A, "PANEL" (his D3365 — the drawing of record docs/mock/2026-12-05-qcard-redesign/, LOOKS.A; round two's README):
+/* LOOK A, "PANEL" (his D3614 — the drawing of record docs/mock/2026-12-05-qcard-redesign/, LOOKS.A; round two's README):
    the menus' own surface and edge (18-oil-board.css .sb-moremenu), their shadow, the question 13px bold, the second line
    12px in the third ink; buttons unchanged. On "Discard what you typed?" alone until [QCARD-REDESIGN] makes it every card's
    (the G1-2 brief's Fable check F7) — so two looks stand until then */

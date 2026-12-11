@@ -16,7 +16,7 @@ Fields: WHO / SIZE — SET-UP — DOOR — EXPECTED (focus folded in) — RULING
 - **Phone runs:** a picture of the first response right after the tap AND of the settled screen; check the destination can actually be used, not only that its heading changed (A, D1281).
 - **Focus, every door (A):** after a door that goes through, no cursor stays in a vanished box and Tab / Enter / typing never reach a closed window; after a refusal, the current work and Retry stay reachable.
 - **Never** force a covered control, manufacture a hidden window, or make a combination through browser code; record an unavailable combination and why (A, D2955).
-- **Not a fault of this build:** a form with two or more boxes filled is also dropped silently at every door — "Discard what you typed?" is G1's (D3349, D3364) (A, B).
+- **Not a fault of this build:** a form with two or more boxes filled is also dropped silently at every door — "Discard what you typed?" is G1's (D3349, D3613) (A, B).
 - **Not a finding (D56):** a fault living only in data already stored, the code right going forward — an old malformed demo record included (A37).
 
 The six kinds of open work Astra repeats at each door (A, set-up block): A — an Input window with unsaved remarks; B — an Admin → Users row or form with an unsaved change; C — a Leave War sheet with unsaved work; D — a Tracker window with no unsaved chart edit; E — a focused box that saves when left (a Duty templates time); F — Logic or Quals in edit mode. A–D lose only what their ordinary close would drop; E and a keeping-close in C save into their own squadron; F ends edit mode, keeping what was already saved.
@@ -374,7 +374,7 @@ The six kinds of open work Astra repeats at each door (A, set-up block): A — a
 - SET-UP: save a recognisable chart layout (142's Tracker — A; 149's — B). Move one event, unsaved. By ordinary navigation open "+ Input" and type a unique remark; check the chart edit is still pending. Second run: the open thing is ALL AVAIL (B).
 - DOOR: pick the other squadron (149 / 142).
 - EXPECTED: the Tracker's question about unsaved chart edits, on the chart's name, with Stay / Discard / Save, appearing BEFORE the Input window closes. STAY: the squadron and page unchanged, the Input window still open with every word, the chart edit still unsaved; press the pick again → the question again. DISCARD: the destination in view, the window gone, its words stored nowhere (reopen), the chart as last saved (pick back and look). No other discard question in this build. The question works by keyboard; after Stay, control returns to the kept work; after Discard, no hidden focus.
-- RULINGS: D2825, D2627 A20, D2395, D2403; D3349 / D3364 not in this build.
+- RULINGS: D2825, D2627 A20, D2395, D2403; D3349 / D3613 not in this build.
 - REAL iPHONE: the question and the window under it stacked right above the keyboard.
 - UNIT COVER: covered in logic; the question drawn over a window, and focus after Stay, are the walk's.
 

@@ -452,7 +452,7 @@ export function BidPicker({
      about to be placed, and the leave tap writes them with it. Not on an approved leave — its Note opens its remarks. */
   const [draft, setDraft] = useState<ReqDraft>(emptyDraft)
   const [heldEdit, setHeldEdit] = useState<ReqDraft | null>(null)
-  /* G1-1 — EACH BOX AS THE WINDOW OPENED (his D3364 Q-B: a box counts while it differs from how the form opened): read once,
+  /* G1-1 — EACH BOX AS THE WINDOW OPENED (his D3613 Q-B: a box counts while it differs from how the form opened): read once,
      from the very values the boxes above were seeded with — a Duration on its own half, the Grant OIL boxes filled from the
      day's award (an auto-filled box is not counted until changed) — so a box put back as it opened counts nothing */
   const [opened] = useState(() => ({ portion, pick, oilNote, oilGiven, oilAmount: [oilPick, oilOther], poOutcome, poDate, piDate }))
@@ -787,7 +787,7 @@ export function BidPicker({
   const refusedType = !onlyPortion && decide?.state === 'refused' ? parseCell(current)?.type ?? null : null
   const lit = dayLeave?.type ?? (refusedType && LEAVE_TYPES.some(t => t.type === refusedType) ? refusedType : null)
 
-  /* G1-1 — WHAT A DOOR WOULD LOSE OF THIS WINDOW (his D3349; D3364 Q-A "a Leave War sheet that loses its words", Q-B one
+  /* G1-1 — WHAT A DOOR WOULD LOSE OF THIS WINDOW (his D3349; D3613 Q-A "a Leave War sheet that loses its words", Q-B one
      control one box, a pick too, Q-B2 a file picked always asks, Q-G what is kept is not lost; the survey docs/superpowers/
      briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md row 1). A door closes it by `closeKeeping`, which saves a held bid's
      words and an approved leave's (never counted); everything else here goes: a new bid's Remarks, till and Document (only

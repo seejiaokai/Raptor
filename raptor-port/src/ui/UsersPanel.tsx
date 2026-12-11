@@ -268,7 +268,7 @@ function giveFrom(r: AccessRequest): { on: GiveOn; typed: GiveTyped; callsign: s
    a typed choice set back to where it opened is no change. It decides nothing about who may give access — that is the
    doors' and state/perms.ts's — so it is no authority read, D200's scan) */
 const GIVE_ROLE0: AccountRole = 'main'
-/* G1-1 — GIVE ACCESS'S BOXES THAT DIFFER FROM HOW IT OPENED, one a control (his D3364 Q-B), by giveDiffers' own readings
+/* G1-1 — GIVE ACCESS'S BOXES THAT DIFFER FROM HOW IT OPENED, one a control (his D3613 Q-B), by giveDiffers' own readings
    below: On the roster / New person, the roster pick, the role, the post-in date, and each of the new person's four boxes
    against the request's own */
 const NP_BOXES = ['cs', 'ini', 'seat', 'cat'] as const
@@ -1251,7 +1251,7 @@ const boxesDiffer = (t: Typed, s: Shown): boolean => (!!t.set.box && t.box.trim(
    - a WHOLE row: what is typed differs from its copy (typedDiffers);
    - a SHORT row: the pick differs from the line he holds now — the very test that marks it "not saved" (shortUnsaved);
    - an ARCHIVED row: its two boxes differ from its copy (boxesDiffer). */
-/* G1-1 — HOW MANY OF THE OPEN ROW'S BOXES DIFFER FROM ITS COPY (his D3349, D3364 Q-B: one control one box, counted while it
+/* G1-1 — HOW MANY OF THE OPEN ROW'S BOXES DIFFER FROM ITS COPY (his D3349, D3613 Q-B: one control one box, counted while it
    differs from how the row opened; typed and put back, not counted — ui/guard.ts useGuardCount). The same three readings
    as rowWork below, box by box: a whole row's sign-in, its role and each other squadron's access line (a line is one
    control); a short row's pick; an archived row's callsign and its post-in date (a date he picked always counts, as
@@ -2070,7 +2070,7 @@ function pressPaths(work: OpenWork, setWork: SetOf<OpenWork>, setSeen: SetOf<See
    from equal values). A callsign typed back to empty, a Role put back to Member, is not counted. Folded counts nothing:
    the form's entry goes with it. (A plain function, out of UsersPanel, so the component's own control flow stays small —
    the code check, 26 Nov 26.) */
-/* G1-1 — "ADD A PERSON"'S BOXES THAT DIFFER FROM A FRESH FORM, one a control (his D3364 Q-B), by addFormDiffers' readings
+/* G1-1 — "ADD A PERSON"'S BOXES THAT DIFFER FROM A FRESH FORM, one a control (his D3613 Q-B), by addFormDiffers' readings
    below: the sign-in, each of the person's four boxes, the role, the post-in date */
 function addBoxes(a: AddWork | null): number {
   if (!a) return 0

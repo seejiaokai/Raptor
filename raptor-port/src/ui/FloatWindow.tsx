@@ -52,8 +52,8 @@
    `asks` — "DISCARD WHAT YOU TYPED?" AT ITS ✕ AND ESCAPE (his D3413 140 A, 7 Dec 26: "✕ and Escape ask on every window as
    a tap outside does … Cancel never"; G1-6b — the G1-6 brief's Revision 3 and its two Fable checks). A window holding a
    counted form names the guard's rows its ✕ loses (ui/guard.ts — the holiday form its own; the Calendar the three forms
-   drawn with it, which its ✕ closes too). With two or more boxes changed in one of them (his D3349, D3364), its ✕ and
-   Escape ask first, through the one helper (ui/discard.ts): the card hangs from the ✕ pressed (his D1626, D3364: the card
+   drawn with it, which its ✕ closes too). With two or more boxes changed in one of them (his D3349, D3613), its ✕ and
+   Escape ask first, through the one helper (ui/discard.ts): the card hangs from the ✕ pressed (his D1626, D3613: the card
    at the control pressed), and at Escape from the window's own ✕ — as the Input window's own question does at its ✕ and
    Escape; that Escape, a key that presses no control, hangs its card from the ✕ on a window that has one is not in his
    words (READING D1628; a window with no ✕ he ruled, D3436) — drawn inside

@@ -140,7 +140,7 @@ export type GuardRow = {
   holds?: () => boolean
   /* a 'no' row only — a mode (§18.1): how closeShown() ends it at a door's last step, a refusal ending nothing */
   end?: () => void
-  /* G1-1's two columns (the KR plan §16.3): COUNTED — a form under his Q-A answer (D3364: every window or row with boxes he
+  /* G1-1's two columns (the KR plan §16.3): COUNTED — a form under his Q-A answer (D3613: every window or row with boxes he
      fills, the question sheets, the OIL list's picks and Sort all apart), `at` the boxes that ask (2; the Input window 1 —
      D3413, 141 A); `page` — LOST AT A PAGE CHANGE (G1-3): drawn inside the page being left (Inputs, Quals, Logic, Help and
      Admin mount only while shown — ui/Shell.tsx) or closed by state/view.ts setPage (both settings windows). A row
@@ -519,11 +519,11 @@ export function useGuardOpen(id: GuardRowId, open: boolean, close: () => void, c
    Each form hands the guard its own count, from the very state its boxes are drawn from, while it is open — the pattern of
    useGuardWork above, so its unmount is the leave and no way out can miss it. His answers decide what a count is:
    - ONE CONTROL IS ONE BOX, however many ticks or dates it holds; a box counts while its value differs from how the form
-     opened — typed words, a pick, a tick; typed and put back as it was, it does not (D3364, Q-B);
-   - A SHEET READ IN OR A FILE PICKED always asks, whatever else is typed — the most work a form can hold (D3364, Q-B2):
+     opened — typed words, a pick, a tick; typed and put back as it was, it does not (D3613, Q-B);
+   - A SHEET READ IN OR A FILE PICKED always asks, whatever else is typed — the most work a form can hold (D3613, Q-B2):
      `always`;
    - a box that saves itself as it is left, or a window that keeps its words as it closes, is never counted — it is saved,
-     not lost (D3364, Q-G; the plan §3's "Lost" column decides which boxes a door loses);
+     not lost (D3613, Q-G; the plan §3's "Lost" column decides which boxes a door loses);
    - each form counted on its own, never added up (D3413, 144 A); the Input window asks at ONE change (D3413, 141 A) —
      the row's `form.at`.
    Beside the count, THE RECORD THE FORM EDITS (its collection and id) where it has one — read by the Undo's question (G1-4:
@@ -652,7 +652,7 @@ setGuardAsk(guardAsk)
 setGuardClose(guardCloseShown)
 setGuardCloseOpen(guardCloseOpen)
 
-/* G1-2 — STEP 3a'S QUESTION, INSTALLED INTO THE SEAM (his D3349, D3364, D3413; the KR plan §16.2): the forms a press would
+/* G1-2 — STEP 3a'S QUESTION, INSTALLED INTO THE SEAM (his D3349, D3613, D3413; the KR plan §16.2): the forms a press would
    lose whose count asks (formsAtRisk, above — the door's `skip` left out, and any form the press already answered
    Discard for), each named for the card's second line (ui/discard-names.ts), and the control pressed (ui/lastpress.ts,
    read as the card is raised — a press with no `from` has one too). The card is the one helper's (ui/discard.ts), which

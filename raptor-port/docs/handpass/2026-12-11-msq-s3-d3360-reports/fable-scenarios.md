@@ -1,6 +1,6 @@
 SCENARIO DESIGN — Admin → Display's slide at the doors (D3360, D3363), commit 11834c722 — the Fable seat (model: Fable 5.2)
 
-What I read: the brief only under `D:/raptor-work/344/`; the full rows D3360, D3363, D3400, D3359, D2825, D3349, D3364, D3413, D2594, D3368 and the look-only rows (D3443, D3401, D3327); the People & accounts page's Display lines; the commit's own message and diff, to aim at edges only. Not read: the HANDOFF block, the builder's evidence sheet, any other reader's file. No handoff block was pasted into my context.
+What I read: the brief only under `D:/raptor-work/344/`; the full rows D3360, D3363, D3400, D3359, D2825, D3349, D3613, D3413, D2594, D3368 and the look-only rows (D3443, D3401, D3327); the People & accounts page's Display lines; the commit's own message and diff, to aim at edges only. Not read: the HANDOFF block, the builder's evidence sheet, any other reader's file. No handoff block was pasted into my context.
 
 Where the sign and the gesture must exist (the roll I aimed from):
 - The object: one opened squadron row on Admin → Display with Colour and Brightness moved, Save lit. Its visible signs: the row open, the sliders' handles, the row's swatch, the preview (its Show buttons, numbers on lines), and — only after Save or Reset — the real bell (Show buttons, the number on each line).

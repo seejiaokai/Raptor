@@ -1,4 +1,4 @@
-/* G1 placements — "Discard what you typed?" (look A, his D3365) hanging from each control not drawn before, and question
+/* G1 placements — "Discard what you typed?" (look A, his D3614) hanging from each control not drawn before, and question
    3's case (Admin's other section). Chat 321, 8 Dec 26, for his morning look. Nothing here is built.
 
    Started from round two's script (../2026-12-07-g1-round2/draw.cjs): the same sign-in, sizes, marks, the drawn card a

@@ -5,7 +5,7 @@
    box), named on the grey line 'Default window', 'Clear old clutter', 'Clear edit history'"; drawn on round four, pictures
    07 and 08: docs/mock/2026-12-08-g1-round4/).
 
-   Each is a form of two boxes (his D3349: two or more boxes changed are never lost silently; D3364 Q-B: one control one box,
+   Each is a form of two boxes (his D3349: two or more boxes changed are never lost silently; D3613 Q-B: one control one box,
    counted while it differs from how the form opened). A page change loses each (Inputs and Admin mount only while shown),
    and so does Logout: "Discard what you typed?" first, the card at the control pressed (his D1626), the form named on its
    grey line; Keep editing leaves him where he was with the form as it stood (D3413 143 A), Discard goes on. One box

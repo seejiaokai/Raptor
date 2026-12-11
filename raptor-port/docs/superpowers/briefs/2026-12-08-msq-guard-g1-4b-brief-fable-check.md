@@ -3,7 +3,7 @@
 Brief read whole: `2026-12-08-msq-guard-g1-4-brief.md` (Draft 1, Revision 2, Revision 3 — the latest wins). Read only: no
 file changed but this one, nothing run. Code read in the working copy at `ac9611d92` (branch `claude/msq-s1-guard-6ae5e1`).
 Also read: the first Fable check, G1-3b's and G1-2b's reports, the KR plan §5, §14 risk 7, §16.3 (G1-4), round three's page
-(card 154, both parts; cards 149 and 150 now folded into it), the full rows D3442, D3413, D3349, D3364, D2825, D148, D350,
+(card 154, both parts; cards 149 and 150 now folded into it), the full rows D3442, D3413, D3349, D3613, D2825, D148, D350,
 D2594, the People & accounts page l.187–188, l.197, and `state/undo-wire.ts`, `state/store.ts`, `state/guard.ts`,
 `state/doorwait.ts`, `ui/guard.ts`, `ui/topstate.ts`, `ui/discard.ts`, `ui/DiscardCard.tsx`, `ui/lastpress.ts`,
 `ui/Shell.tsx`, `ui/UsersPanel.tsx` (the judge), `leavewar/ui/Matrix.tsx`, `SelectSheet.tsx`, `Sheet.tsx`, `EventsSheet.tsx`,
@@ -33,7 +33,7 @@ button; its tests as worded cannot be pressed), **F6** (the marks, the landing's
 | S8 | Rev 3 B11: `ui/logout.ts closeUnchangedInput … guardRow(id)?.close?.()` (l.604) as the precedent for the after-step close | G1-3b added `ui/guard.ts closeNamedForm(id)` (l.695) — a row's own quiet close, or the handed closer | Use `closeNamedForm` — but never for the Leave War's row: F2 |
 | S9 | Rev 3 C, the line list | `store.ts`: `landOwn` l.163 (the Tracker's question l.165), `landThrough` l.207–221, `otherRoad` l.300, `setPage` l.302, `STEP` l.357, `stepPage` l.358–370, `ownFirst` l.372. `undo-wire.ts`: `landingOf` l.172, `snapView` l.286 (its page line l.296), `postRestore` l.356 (the early return l.357, `bumpLwHistEpoch()` l.366), the hook l.658–670, installed l.865. `state/guard.ts`: `DiscardMark` l.34, `UNSAID` l.101, `closeOpen` l.122, `passOf` l.127, `WarSheet` l.176, `FormCount` l.180. `ui/guard.ts`: `CLOSERS` l.170, `handedClose` l.177, the `userrow` row's close `handedClose('userrow')`, `useGuardCloses` l.466, `useGuardCount` l.509, `formsAtRisk` l.532, `guardRow` l.610. `ui/topstate.ts`: `offCaret` l.347–351, the engine l.352–369 (the bodies l.360–367). `timeline.ts`: unchanged (hook l.1219 / l.1254, `snap` l.1220 / l.1255, the second conflict check l.1225–1226 / l.1257–1258, the apply l.1227 / l.1259, `restoreCommit`'s second ask l.1043–1044) | Replace the list |
 | S10 | Rev 2 "Waits for his answer" 1 and 4; "Readings to name": "no note after Discard", "Discard at an Undo closes only the forms that Undo would close" | **Both ruled: D3442, readings 10 and 9** ("All 17 as written", 8 Dec 26) | Move both from readings to "What he ruled", citing D3442. Reading 10 carries a condition — "its picture shown before it is built": see "For the owner" 1 |
-| S11 | Rev 2 "Waits" 2 and 3; Rev 3 E: "card 150 … **held until he answers 150**"; "card 149 … recommended A, unanswered" | Cards 149 and 150 were **withdrawn** (4644791b5): both are lines of card 154 part 1, as his rule (D3413 137 A, D3364 122 B), with their pictures — Redo, Undo on his iPhone, the board's Undo, the picked-days panel. The page: "So it will ask." | Nothing of the panel is held for him: F1. The three placements are built as drawn (05, 06, 07); what is left is his look |
+| S11 | Rev 2 "Waits" 2 and 3; Rev 3 E: "card 150 … **held until he answers 150**"; "card 149 … recommended A, unanswered" | Cards 149 and 150 were **withdrawn** (4644791b5): both are lines of card 154 part 1, as his rule (D3413 137 A, D3613 122 B), with their pictures — Redo, Undo on his iPhone, the board's Undo, the picked-days panel. The page: "So it will ask." | Nothing of the panel is held for him: F1. The three placements are built as drawn (05, 06, 07); what is left is his look |
 | S12 | Rev 3 A5: `DiscardMark`'s comments at `state/guard.ts` l.27, `entry-checker.ts` l.83 | `state/guard.ts` l.24–31; `testing/entry-checker.ts` l.81–84; also `store.ts` l.212–213, l.328–330, l.362–366, l.378 ("never in landOwn (an Undo's landing, G1-4's)"); `ui/guard.ts` l.503–504 ("read by the Undo's hook"); `leavewar/ui/sheetcount.ts` l.9 ("G1-4 reads it so" — it must not: F1) | Rewrite each in the same commit; `npm run readings` on the touched files |
 | S13 | Draft 1 "The presses": the top bar's pair, every page | `ui/Shell.tsx` l.319–320: the pair is drawn only on Edit Schedule, the Leave War, Inputs, Quals, the Tracker (its own engine), and on Admin and Logic for an admin. **None on View-only Sched or Help** | F4 |
 
@@ -43,7 +43,7 @@ button; its tests as worded cannot be pressed), **F6** (the marks, the landing's
 
 Yes, with three corrections.
 
-- **D3413 137 A, D3349, D3364, D2825, D2594, D148, D350** — read right. "Keep editing means the Undo or Redo is not made;
+- **D3413 137 A, D3349, D3613, D2825, D2594, D148, D350** — read right. "Keep editing means the Undo or Redo is not made;
   where the form stays open nothing is asked" is built as the hook returning before any snap or write. "Not saved" alone
   still stops the squadron-changing Undo (the page's l.197). Nothing in the brief undoes another person's step or one of
   D350's five.

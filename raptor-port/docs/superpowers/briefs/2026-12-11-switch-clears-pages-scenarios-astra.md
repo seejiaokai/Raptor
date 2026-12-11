@@ -312,7 +312,7 @@ If the natural date boundary cannot be walked, mark this **NOT WALKED**; a clock
 
 **Action:** Use the picker, a navigating bell and Logout where reachable. Answer Keep editing, then Discard in a repeat.
 
-**EXPECTED:** One changed field is enough to ask. Keep editing preserves the input and the underlying page’s restrictions; successful Discard closes the draft and clears only pages that actually change squadron. Sources: **D3364**, the updated guard rules, **D3318**.
+**EXPECTED:** One changed field is enough to ask. Keep editing preserves the input and the underlying page’s restrictions; successful Discard closes the draft and clears only pages that actually change squadron. Sources: **D3613**, the updated guard rules, **D3318**.
 
 **Disproves correctness:** Silent loss, an unreachable card, a cleared filter after cancellation, or a discarded source value appearing in the destination.
 

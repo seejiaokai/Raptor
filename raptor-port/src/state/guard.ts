@@ -143,7 +143,7 @@ export function closeOpen(skip: readonly string[] = [], pass: ClosePass = {}): b
 /** what a press's opts carry into the closing */
 export const passOf = (opts: GuardOpts): ClosePass => ({ ...(opts.discard ? { discard: opts.discard } : {}), ...(opts.asks ? { asks: opts.asks } : {}) })
 
-/* G1-2 — "DISCARD WHAT YOU TYPED?" ASKED AT THE DOOR (his D3349, D3364, D3413; the KR plan §16.2 step 3a): the doors live in
+/* G1-2 — "DISCARD WHAT YOU TYPED?" ASKED AT THE DOOR (his D3349, D3613, D3413; the KR plan §16.2 step 3a): the doors live in
    state/ and the card in ui/, so ui/guard.ts installs here how the question is asked (the forms at risk counted, the card
    raised by the control pressed) and a door asks through it, as it asks the guard's refusal. With nothing installed
    nothing is ever at risk. The answer: null — no form at risk (the press goes on at once); else the rows it was asked
@@ -213,7 +213,7 @@ export function rawOnPurpose(): void { installed.checker?.raw() }
    the mark, which refuses — and `lwshow` — the marked ones, each closed by its own closer. Never loaded: none open. */
 /* `key` — the sheet's own panel, the same object for as long as that sheet is mounted (step KR: the loop below asks whether
    the sheet it closed has left the list) */
-/* `count` (G1-1 — his D3349, D3364 Q-A: "a Leave War sheet that loses its words" is a form): how many of the sheet's boxes
+/* `count` (G1-1 — his D3349, D3613 Q-A: "a Leave War sheet that loses its words" is a form): how many of the sheet's boxes
    a door would lose — read when asked, from the sheet's own state; no `count`, nothing it holds is lost (a sheet whose
    words are kept as it closes, Q-G) */
 /* `goesAt` (G1-4 — his D3413: an Undo or Redo that would close the form asks first; drawn for this panel on card 154 part 1,

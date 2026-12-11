@@ -43,7 +43,7 @@ saves on unmount); `RemarksSheet` (LeaveWords' unmount saver); `SettingsSheet`.
 ## Readings to name in G1-2's brief
 
 - A Duration, a range or "All n days" picked before a leave button counts as a box (Q-B: "a pick") — so a bid window with
-  AM picked and a range picked asks at a door (the builder's reading of D3364 Q-A 1 and Q-B).
+  AM picked and a range picked asks at a door (the builder's reading of D3613 Q-A 1 and Q-B).
 - An auto-filled box (the new war's name, an event's On grid suggestion, the Grant OIL boxes prefilled from an award) is
   not counted until he changes it (the fold's reading told with round one).
 - One control one box: the Grant OIL amount (pick + other box) is one box; a counter's filter counts each of its fields.

@@ -4,7 +4,7 @@
 
    His D3349: an open form with two or more boxes filled or changed is never lost silently; D3413 138 A: Logout asks too —
    Keep editing keeps him signed in; the Tracker's own question about unsaved chart edits comes after it (D2592's order,
-   one at a time, never one over the other). The card hangs from the control pressed, on a phone as on a desktop (D3364,
+   one at a time, never one over the other). The card hangs from the control pressed, on a phone as on a desktop (D3613,
    D1626) — drawn for Logout on both bars in round two's picture 02 (docs/mock/2026-12-07-g1-round2/), the only press of
    G1-3 that was drawn, so the only one built (Revision 2 item 3).
 
@@ -91,7 +91,7 @@ describe('G1-3 — Logout on the top bar with two boxes typed asks first (his D3
     await addPersonTwo()
     await barLogout()
     expect(cardWords(), 'the card at Logout').toEqual({ q: 'Discard what you typed?', sub: 'Add a person', buttons: ['Discard', 'Keep editing'] })
-    expect(discardStanding()?.at?.id, 'hung from the Logout pressed (D3364, D1626)').toBe('logout')
+    expect(discardStanding()?.at?.id, 'hung from the Logout pressed (D3613, D1626)').toBe('logout')
     expect(SESSION, 'still signed in').toBeTruthy()
     expect(addForm(), 'the form as typed').toEqual({ cs: 'Bandit', ini: 'BK' })
     expect(reloads, 'no reload yet').toBe(0)

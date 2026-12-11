@@ -3,7 +3,7 @@
    325, 8–9 Dec 26; the brief docs/superpowers/briefs/2026-12-08-msq-guard-g1-6-brief.md, Revision 3 over Revision 2 over the
    body, and its two Fable checks …-g1-6-brief-fable-check.md and …-g1-6b-brief-fable-check.md).
 
-   His D3413 140 A: "✕ and Escape ask on every window as a tap outside does (D3364's 121), Cancel never"; D3364 121 A: a tap
+   His D3413 140 A: "✕ and Escape ask on every window as a tap outside does (D3613's 121), Cancel never"; D3613 121 A: a tap
    outside a sheet that closes on it asks too; D3349: two or more boxes filled or changed. Discard closes the window as its
    ✕ does today, Keep editing leaves it open as it stood (143 A), the caret back in his box (142 A). Fewer boxes, Cancel and
    Save close as today. The card hangs from the ✕ pressed; at Escape from the window's own ✕ (told to him on card 154 part 1);
@@ -156,7 +156,7 @@ describe('G1-6a (1) — a Leave War window\'s ✕ asks at two boxes (his D3413 1
     const x = tid('manning-info-close')
     await click(x, 'the window\'s ✕')
     expect(card(), 'the card').not.toBeNull()
-    expect(discardStanding()?.at, 'hung from the ✕ pressed (his D1626, D3364)').toBe(x)
+    expect(discardStanding()?.at, 'hung from the ✕ pressed (his D1626, D3613)').toBe(x)
     expect(card()?.closest('.bidsheet'), 'drawn inside the window').toBe(tid('manning-sheet'))
     expect(cardSub(), 'the window named by its head (ui/discard-names.ts)').toMatch(/:/)
     expect(closed, 'not closed').toBe(0)
@@ -270,7 +270,7 @@ describe('G1-6a (1) — Escape asks, the card from the window\'s own ✕; nothin
   })
 })
 
-describe('G1-6a (1) — a tap outside asks (his D3364 121 A)', () => {
+describe('G1-6a (1) — a tap outside asks (his D3613 121 A)', () => {
   it('a desktop\'s click beside the window (the scrim): the card from the window\'s ✕ (121 picture 4)', async () => {
     let closed = 0
     manningTwo(() => { closed++ })

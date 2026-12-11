@@ -1,4 +1,4 @@
-# G1 round two — the facts pressed on the running app, then the cards drawn (his D3349 / D3364, 7 Dec 26)
+# G1 round two — the facts pressed on the running app, then the cards drawn (his D3349 / D3613, 7 Dec 26)
 
 Brief: `../../superpowers/briefs/2026-12-07-msq-guard-g1-round2-draw-brief.md`. Plan: `../../superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md`
 §3, §16.1–§16.3. Drawn 7 Dec 26 by a fresh Opus helper for chat 308, on the build `dist-g1r2` of the branch
@@ -12,7 +12,7 @@ read are in `facts.json`, the drawn cards' measures in `measures.json`. Every co
 (a click or a tap on the control, a pick in its list, Escape); words were put into boxes through the box's own input
 event, as round one did, so the phone does not zoom. No console error, page error or 4xx response in the final run.
 
-**The card's look — look A, "Panel" (his D3365).** The drawn card is round one's clone of the app's question card
+**The card's look — look A, "Panel" (his D3614).** The drawn card is round one's clone of the app's question card
 (`ui/AskCard.tsx`: `.askcard`, `.askcard-q`, `.askcard-sub`, the buttons `.abtn.danger` and `.abtn.primary`), placed by a
 copy of AskCard's placing rule (9px from the control, 8px from the screen's edge, below where there is room, its pointer
 at the control's middle). Look A is the menus' own surface and edge, read from `.sb-moremenu`
@@ -22,7 +22,7 @@ buttons unchanged. These are the exact rules of the look's drawing of record (`.
 `LOOKS.A`), scoped here to the drawn card only. Every measure reads the look back off the screen (`lookA` in
 `measures.json`: rgb(20, 24, 29), rgb(57, 66, 77) 1px) and, where a menu is open beside it, the menu's own surface —
 the same rgb(20, 24, 29). The app's own built card ("Close it and lose them?") is pictured as it is today: its look A is
-D3365's build, not yet done.
+D3614's build, not yet done.
 
 ## Facts (Part 1) — each pressed on the running app
 

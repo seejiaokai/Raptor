@@ -18,7 +18,7 @@ Everything about today's app below is from reading the code and the pictures. I 
 
 **2. Already settled?** Yes, all of it.
 - That they ask: his round-two answer, "Discard what you typed?" also asks at an Undo or Redo that would close the form" (D3413, 137 A).
-- Where the card stands: "the question is the app's card at the control pressed, on a phone as on a desktop" (D3364), and his 3 Nov rule, "A question raised by pressing a control appears right at that control, a small card hanging from it" (D1626).
+- Where the card stands: "the question is the app's card at the control pressed, on a phone as on a desktop" (D3613), and his 3 Nov rule, "A question raised by pressing a control appears right at that control, a small card hanging from it" (D1626).
 - The builder's brief itself calls these "the three placements", to be "seen by him before the batch merges", with the recommendation "the same placement as the drawn Undo". That is a showing (his rule that anything new is drawn first), not a decision.
 - Nothing is open. The only fact new to him is small: on his iPhone the card is nudged in from the screen's edge, because lined up with Undo it would run off the screen.
 
@@ -52,7 +52,7 @@ For the builder: the hold "card 149's placements wait for his yes" becomes "show
 **2. Already settled?** Yes. This is the card-150 mistake again.
 - "✕ and Escape ask on every window as a tap outside does, … Cancel never" (D3413, 140 A).
 - "in the Input window one change is enough, at ✕ and at a pick alike (D1622's own question unchanged)" (D3413, 141 A). The pop-up is the Input window, opened from the schedule.
-- "a tap outside a sheet that closes on it asks too" (D3364), and the Input window is first in that ruling's list of forms covered.
+- "a tap outside a sheet that closes on it asks too" (D3613), and the Input window is first in that ruling's list of forms covered.
 - His 3 Nov answer: "An input's window with anything typed and not saved asks before ✕ closes it, the same question Escape asks" (D1622). It names no page.
 - The card's own B reads "This takes this window out of your round-two answer that ✕ and Escape ask on every window."
 
@@ -82,7 +82,7 @@ Tell him in chat: "Card 151 was not a question. You already ruled that ✕ and E
 - **Loose:** the card says all three "close by Escape or a press outside". I found no Escape of the award editor's own. Escape there appears to close the whole OIL tracker, which has its own ✕ for the card to hang from. The G1-6 brief lists only "a press on no control" for the award editor. So for the award editor say "a press outside" only, unless someone presses Escape there and sees otherwise.
 
 **2. Already settled?** No. This one is genuinely open.
-- That these forms ask is settled (140 A; "Edit details" is named in D3364's list; the award editor in its Q-K).
+- That these forms ask is settled (140 A; "Edit details" is named in D3613's list; the award editor in its Q-K).
 - Where the card stands with no ✕ and no control pressed is not. His rule is "at the control pressed". The line "one raised by a key with no control hangs from the control that does the same thing" is the agent's reading of his 3 Nov rule, never his words, and it assumed a ✕ exists. Here the only button that does the same thing is Cancel.
 - Exactly what is open: for Escape, or a press on empty page, at a form with no ✕, does the card stand at the form's top right corner or hang from Cancel?
 

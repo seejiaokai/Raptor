@@ -3,7 +3,7 @@
    (chat 323, the night of 8 Dec 26; the G1-4 brief's Revision 4 — the coordinator's decisions 2 to 4 — and its second Fable
    check's F1, F2, F3).
 
-   His rule, card 154 part 1 ("So it will ask" — his D3413 137 A, D3364 122 B): the panel for a block of picked days
+   His rule, card 154 part 1 ("So it will ask" — his D3413 137 A, D3613 122 B): the panel for a block of picked days
    ("Selected days", ruled D3442, card 154's reading 15) is closed by every Undo or Redo that is applied — the step's own signal
    drops the selection (leavewar/ui/Matrix.tsx, state/undo-wire.ts postRestore) — so with two boxes changed it asks first. A
    step whose changes are all of the mission roles leaves the panel open (postRestore returns before its signal): no card.

@@ -217,7 +217,7 @@ whole stored record the same way. Keep editing saves nothing; Discard closes as 
       largest single form (so one box each never asks).
   12. The stand-in is the card's own width (Open items 2).
   13. The read-only strip's Close asks nothing (his D3442 reading 17 — ruled, pinned).
-- Ruled, cited: his D3349, D3364 121 A, D3413 140 A, 142 A, 144 A, D3436 152 A, D3442 readings 7, 13, 16, 17, D2175,
+- Ruled, cited: his D3349, D3613 121 A, D3413 140 A, 142 A, 144 A, D3436 152 A, D3442 readings 7, 13, 16, 17, D2175,
   D2176, D2630; card 154 part 1.
 
 ```

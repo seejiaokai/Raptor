@@ -54,7 +54,7 @@ export function EveryWeekday({ wd, from: from0, unit, onClose }: {
   /* …and the window's own title. The guard's note quoted it ("save or cancel “Every Tuesday”" — D2729; K3) until KR-5
      took those words out; nothing reads it now — kept for G1-1 (KR-5 brief, Part B; ui/guard.ts workSay) */
   useGuardWork('everywd', pressed, `Every ${name}`)
-  /* G1-1 — its boxes that differ from how it opened (his D3364 Q-B: one control one box — the class, the from date, "no
+  /* G1-1 — its boxes that differ from how it opened (his D3613 Q-B: one control one box — the class, the from date, "no
      end" or "a date", the until date; ui/guard.ts useGuardCount) */
   const [start] = useState(() => ({ cls, from, ends, until }))
   useGuardCount('everywd', { boxes: (cls !== start.cls ? 1 : 0) + (from !== start.from ? 1 : 0) + (ends !== start.ends ? 1 : 0)
