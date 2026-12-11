@@ -43,6 +43,7 @@ a{color:var(--cyan)}
 .newtag{display:inline-block;font-size:12px;font-weight:700;color:#04141a;background:var(--cyan);border-radius:5px;padding:0 6px;margin-left:4px;vertical-align:1px}
 .round{margin:30px 0 0;padding:14px 16px;border:2px solid var(--cyan);border-radius:14px;background:#0f1c24}
 .round>h2{color:var(--cyan)}
+.round2{margin:30px 0 0}
 .costs{margin:8px 0 0;padding-left:20px}
 .costs li{margin:3px 0}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;flex-direction:column;z-index:9}
@@ -60,18 +61,124 @@ a{color:var(--cyan)}
 <p class="soft">Edit Schedule, the Scheduler Board and View-only Sched · drawn on the real app, 11 Dec 26 · nothing built yet</p>
 
 <div class="now">
-<strong>What to look at now — four questions, newest first</strong>
+<strong>What to look at now: five questions, newest first</strong>
 <ol>
-<li class="newr"><span class="qn">L1</span>The heading's whole layout, shorter and lined up — <b>recommend A</b>, fixed places (a fresh Fable's design). <a href="#l1">Pictures</a> <span class="newtag">New this round</span></li>
-<li class="newr"><span class="qn">L2</span>The count and the clock: one place or two — <b>recommend A</b>, one place: the count when there is one, else the clock. <a href="#l2">Pictures</a> <span class="newtag">New this round</span></li>
-<li><span class="qn">K1</span>What the History button looks like — <b>recommend A</b>, the clock alone. <a href="#k1">Pictures</a></li>
-<li><span class="qn">K3</span>A day already published, with nothing waiting (today it reads "7 changes") — <b>recommend A</b>, the clock, like a day not yet published. <a href="#k3">Pictures</a></li>
+<li><span class="qn">M1</span>Where "To sign" / "To publish" sits: <b>recommend A</b>, on the line of amendments, the same spot on every page. <a href="#m1">Pictures</a> <span class="newtag">New this round</span></li>
+<li><span class="qn">L1</span>The heading's whole layout, shorter and lined up: <b>recommend A</b>, fixed places (a fresh Fable's design). <a href="#l1">Pictures</a></li>
+<li><span class="qn">L2</span>The count and the clock, one place or two: <b>recommend A</b>, one place, the count when there is one, else the clock. <a href="#l2">Pictures</a></li>
+<li><span class="qn">K1</span>What the History button looks like: <b>recommend A</b>, the clock alone. <a href="#k1">Pictures</a></li>
+<li><span class="qn">K3</span>A day already published, with nothing waiting (today it reads "7 changes"): <b>recommend A</b>, the clock, like a day not yet published. <a href="#k3">Pictures</a></li>
 </ol>
-<p class="soft" style="margin-top:8px">Answer by number and letter, for example "L1 A, L2 A, K1 A, K3 A". Round 1's K2 (where the count sits on a phone) is replaced by L1, which places everything.</p>
+<p class="soft" style="margin-top:8px">Answer by number and letter, for example "M1 A, L1 A, L2 A, K1 A, K3 A". Round 3 also shows four things you asked to see, with nothing to answer: your new tag words, a busy day, the "0 X 0" counts and short day names.</p>
 </div>
 
 <div class="round">
-<h2>Round 2 — a shorter, neater heading <span class="newtag">New this round</span></h2>
+<h2>Round 3: the new tag words, a busy day, and where the tag sits <span class="newtag">New this round</span></h2>
+<p>You asked to see the heading on a busy day, with other counts, with short day names, and with the tag in three places. A fresh Fable drew it all on the real app, in round 2's fixed-places layout (L1 A below), at your iPhone's width and your PC's size, and measured each one. In the pictures the dashed cyan line only marks what is new; it is not part of the design. Heights are in screen pixels, the heading together with its Signed line and its line of amendments.</p>
+
+<h3 id="r3words">Your new words, "To sign" and "To publish" (already ruled, nothing to answer)</h3>
+<p>The amber tag on a published day with a change waiting now reads "To sign" until all four have signed, then "To publish". The words are about 35 pixels shorter than "Not yet signed" / "Not yet published", so one more amendment fits on the line before it needs a second line. They change no height.</p>
+<p class="fact"><b>Today</b> (real): Friday, one change waiting, nobody signed.</p>
+<div class="pair phone">
+<figure><img src="img/r3/P-edit-Fri-today.png" alt="Phone, Friday today, Not yet signed in the top row"><figcaption>Phone today: "Not yet signed" in the top row. 163 tall.</figcaption></figure>
+</div>
+<figure><img src="img/r3/D-edit-Fri-today.png" alt="PC, Friday today"><figcaption>Your PC today: 125 tall.</figcaption></figure>
+<p class="fact"><b>Fixed places, your words:</b></p>
+<div class="pair phone">
+<figure><img src="img/r3/P-edit-Fri-A-tosign.png" alt="Phone, To sign after AL1 waiting"><figcaption>Nobody signed yet: "To sign", Publish AL1 locked. 148 tall.</figcaption></figure>
+<figure><img src="img/r3/P-edit-Fri-A-topublish.png" alt="Phone, To publish after all four signed"><figcaption>All four signed for real in the app: "To publish", Publish AL1 unlocked. 148 tall.</figcaption></figure>
+</div>
+<figure><img src="img/r3/D-edit-Fri-A-tosign.png" alt="PC, To sign"><figcaption>Your PC, "To sign": 121 tall.</figcaption></figure>
+<figure><img src="img/r3/D-edit-Fri-A-topublish.png" alt="PC, To publish"><figcaption>Your PC, "To publish": 121 tall.</figcaption></figure>
+
+<h3 id="r3busy">A busy day: when the line of amendments needs a second line (nothing to answer)</h3>
+<div class="when">When: a day amended many times, say a weather week: six amendments out and a seventh waiting. A scheduler opens it on Edit Schedule; members see it on View-only Sched.</div>
+<p>A second line always costs 16 pixels, and nothing else in the heading moves. Fable staged this day for real in the app (published, six amendments published with four sign-offs each, a seventh change waiting). On a phone this day already takes two lines today, whatever is done with the tag.</p>
+<div class="pair phone">
+<figure><img src="img/r3/P-edit-Wed-busy-today.png" alt="Phone, the busy day today"><figcaption>Phone today: the line of amendments already wraps. 179 tall.</figcaption></figure>
+<figure><img src="img/r3/P-edit-Wed-busy-A-tosign.png" alt="Phone, the busy day in fixed places"><figcaption>Fixed places, "To sign" on that line: 164 tall, 15 shorter than today.</figcaption></figure>
+</div>
+<figure><img src="img/r3/D-edit-Wed-busy-today.png" alt="PC, the busy day today"><figcaption>Your PC today: one line, 125 tall.</figcaption></figure>
+<figure><img src="img/r3/D-edit-Wed-busy-A-tosign.png" alt="PC, the busy day in fixed places"><figcaption>Your PC, fixed places: still one line, 121 tall.</figcaption></figure>
+<p><b>Where the second line starts</b> (with the tag on that line, as M1 A puts it):</p>
+<ul class="costs">
+<li>Your iPhone: from the 4th or 5th amendment (from the 3rd or 4th with the old words).</li>
+<li>Your iPhone with the tag somewhere else (M1 B or C): from the 6th or 7th.</li>
+<li>Your PC, Edit Schedule: from the 10th. View-only Sched with the working draft picked: from the 7th, because "1 pending" shares that line there.</li>
+<li>The Scheduler Board on your PC: never, up to 16 tried.</li>
+</ul>
+<p class="soft">In the four pictures below only the line of amendments was redrawn shorter or longer to find the point; the rest of the heading is the same AL7 day.</p>
+<div class="pair phone">
+<figure><img src="img/r3/P-edit-Wed-key-new-AL3-fits.png" alt="Phone, AL3 waiting still fits"><figcaption>iPhone: AL3 waiting, the last that fits on one line.</figcaption></figure>
+<figure><img src="img/r3/P-edit-Wed-key-new-AL4-wraps.png" alt="Phone, AL4 waiting wraps"><figcaption>iPhone: AL4 waiting, the first that needs a second line.</figcaption></figure>
+</div>
+<figure><img src="img/r3/D-edit-Wed-key-new-AL9-fits.png" alt="PC, AL9 waiting fits"><figcaption>Your PC: AL9 waiting, the last that fits.</figcaption></figure>
+<figure><img src="img/r3/D-edit-Wed-key-new-AL10-wraps.png" alt="PC, AL10 waiting wraps"><figcaption>Your PC: AL10 waiting, the first that wraps.</figcaption></figure>
+<p class="soft">One more thing to know: your ruling of 3 Dec takes the words "Changed in" off this line and starts it with ORIG instead. It is not built yet, so these pictures still show the words. Working from Fable's measurements, that change should fit about one more amendment before the second line. That is an estimate; it was not drawn.</p>
+
+<h3 id="r3count">The day's count as "0 X 0" and "0 X 0 X 0" (nothing to answer)</h3>
+<div class="when">When: a day whose waves have no jets planned yet. Two waves read "0 X 0", three read "0 X 0 X 0".</div>
+<p>Today, with your iPhone's wider letters, "Wednesday", "· Today" and "0 X 0 X 0" don't fit the top row and the count drops to a row of its own (137 tall: round 2's picture of the fullest heading). In fixed places the heading stays 97 on a phone and 70 on your PC whatever the count reads, the two-squadron count "2 (142) 6 (149)" included.</p>
+<div class="pair phone">
+<figure><img src="img/r3/P-edit-Wed-badge-0x0-A.png" alt="Phone, 0 X 0 in fixed places"><figcaption>"0 X 0": 97.</figcaption></figure>
+<figure><img src="img/r3/P-edit-Wed-badge-0x0x0-A-wide.png" alt="Phone, 0 X 0 X 0 with wider letters"><figcaption>"0 X 0 X 0", wider letters: 97.</figcaption></figure>
+<figure><img src="img/r3/P-edit-Wed-badge-twosqn-A-wide.png" alt="Phone, the two-squadron count"><figcaption>The two-squadron count, wider letters: 97.</figcaption></figure>
+</div>
+<figure><img src="img/r3/D-edit-Wed-badge-0x0x0-A.png" alt="PC, 0 X 0 X 0"><figcaption>Your PC, "0 X 0 X 0": 70.</figcaption></figure>
+
+<h3 id="r3short">"Wed" in place of "Wednesday" (nothing to answer)</h3>
+<div class="when">When: every day heading on Edit Schedule and View-only Sched. The phone's Scheduler Board already says "Wed".</div>
+<p>It frees about 50 pixels of width on Wednesday (about 20 on Friday), but saves no height: the heading is 97 on a phone and 70 on your PC either way. Fable recommends keeping the full names: the full name is the day's title and there is room for it. Short names are only needed if you pick M1 B (they come with it, on a phone only).</p>
+<div class="pair phone">
+<figure><img src="img/r3/P-edit-Wed-long-wide.png" alt="Phone, Wednesday in full"><figcaption>"Wednesday", wider letters: 97.</figcaption></figure>
+<figure><img src="img/r3/P-edit-Wed-short-wide.png" alt="Phone, Wed"><figcaption>"Wed": still 97.</figcaption></figure>
+</div>
+
+<section class="q" id="m1">
+<h2><span class="qn">M1</span>Where does "To sign" / "To publish" sit?</h2>
+<div class="when">When: a published day has a change waiting. A scheduler looks across the week to see which days still need signing or publishing, several times a day.</div>
+<p class="fact"><b>Today</b> (real): the tag sits in the top row, beside the version tag.</p>
+<div class="pair phone">
+<figure><img src="img/r3/P-edit-Wed-busy-today.png" alt="Phone today"><figcaption>Phone today, the busy day: 179 tall.</figcaption></figure>
+</div>
+<div class="choices">
+<div class="choice rec"><h3><span class="letter">A</span>On the line of amendments, after "AL7 waiting" <span class="tag">Recommended</span></h3>
+<p>The same spot on Edit Schedule, View-only Sched and the Board, phone and PC. It reads true there: it is AL7 that is still to sign. The top row stays the day and nothing else, so it can never overflow. "· Today" stays as a word (it fits everywhere, 52 pixels to spare at worst on your iPhone).</p>
+<div class="pair phone">
+<figure><img src="img/r3/P-edit-Wed-tag-A-wide.png" alt="Phone, tag on the line of amendments"><figcaption>Edit Schedule, wider letters: 164 on this busy day.</figcaption></figure>
+<figure><img src="img/r3/P-view-Wed-busy-working-A.png" alt="Phone, View-only working draft"><figcaption>View-only Sched, working draft: 138 (today 181).</figcaption></figure>
+<figure><img src="img/r3/P-board-Wed-busy-A.png" alt="Phone, the Board"><figcaption>The Scheduler Board: 112 (today 111).</figcaption></figure>
+</div>
+<figure><img src="img/r3/D-edit-Wed-tag-A.png" alt="PC, tag on the line of amendments"><figcaption>Your PC: 121, one line.</figcaption></figure>
+<p>Its cost: on a phone, a day with 4 to 6 amendments is 16 pixels taller than with B or C, because the tag pushes the line onto a second line sooner.</p>
+</div>
+<div class="choice"><h3><span class="letter">B</span>In the top row after the date, with a small cyan dot for today</h3>
+<p>Your idea. The dot is the one the week buttons already use for this week; it replaces the words "· Today". The tag is easy to spot after the date, and on your PC it always fits.</p>
+<div class="pair phone">
+<figure><img src="img/r3/P-edit-Wed-tag-B-topublish-wide.png" alt="Phone, tag in the top row"><figcaption>Phone, wider letters: 163, 14 pixels to spare in the top row.</figcaption></figure>
+<figure><img src="img/r3/P-edit-Fri-as-Wednesday-today-ORIG-B-topublish-wide.png" alt="Phone, the worst case: the count drops to a row of its own"><figcaption>The worst case: "Wednesday", today, ORIG, "To publish" and "0 X 0 X 0". The count drops to a row of its own and the heading grows from 97 to 120.</figcaption></figure>
+<figure><img src="img/r3/P-edit-Fri-as-Wed-today-ORIG-B-topublish-wide.png" alt="Phone, the worst case with Wed"><figcaption>The same with "Wed": it fits, 55 pixels to spare. So B needs short day names on a phone.</figcaption></figure>
+<figure><img src="img/r3/P-board-Wed-busy-B.png" alt="Phone, the Board with B"><figcaption>The Board has no date row, so there the tag sits after "1 pending", a different place.</figcaption></figure>
+</div>
+<figure><img src="img/r3/D-edit-Wed-tag-B.png" alt="PC, tag in the top row"><figcaption>Your PC: 120, always fits.</figcaption></figure>
+<p>Its costs: on a phone it needs "Wed" for "Wednesday", or the worst day jumps in height, the jump fixed places was meant to end. The top row gains a part that comes and goes. The word "Today" goes: on a phone there is no hover to explain the dot (today's day keeps its cyan edge).</p>
+</div>
+<div class="choice"><h3><span class="letter">C</span>Not shown on Edit Schedule</h3>
+<p>What still says it on Edit Schedule: "1 pending", "AL7 waiting", the locked Publish button and "4 to sign"; once all four have signed, their names and the unlocked Publish AL7.</p>
+<div class="pair phone">
+<figure><img src="img/r3/P-edit-Wed-tag-C-with-signoff.png" alt="Phone, no tag, the sign-off box below"><figcaption>Phone: no tag; the sign-off box says "4 to sign". 163.</figcaption></figure>
+</div>
+<figure><img src="img/r3/D-edit-Wed-tag-C-with-signoff.png" alt="PC, no tag"><figcaption>Your PC: 120.</figcaption></figure>
+<p>Its costs: you lose the one amber word you can spot across the week, and "to sign" against "to publish" has to be read from the button's lock or the sign-off box, which on a phone can be scrolled off. It changes where you put this tag before, and the app's standing rule that the tag shows on every page where the working copy is shown; View-only Sched's working draft and the Board would still show it, so the pages would differ. It saves 1 pixel on most days.</p>
+</div>
+</div>
+<p class="soft">Also drawn, if you want the dot with A anyway: <a href="img/r3/P-edit-Wed-tag-A-dot-wide.png">phone</a>, <a href="img/r3/D-edit-Wed-tag-A-dot.png">your PC</a>. It frees about 30 pixels that A doesn't need.</p>
+</section>
+<p class="soft">Not checked yet: your real iPhone (the phone pictures are Chrome at your iPhone's width, with wider letters tried; a real iPhone may wrap one amendment sooner or later), PC widths other than yours, and a member's View-only.</p>
+</div>
+
+<div class="round2">
+<h2>Round 2: a shorter, neater heading</h2>
 <p>You asked for a heading that is not too tall, lined up neatly, intuitive, and the same everywhere if possible. A fresh Fable measured every heading today and drew two layouts on the real app. What it found today:</p>
 <ul class="costs">
 <li>On a phone, Edit Schedule's heading is 85 pixels on an untouched day but 113 as soon as the day has a count, and 137 at its fullest. The height changes from day to day.</li>

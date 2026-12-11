@@ -3294,3 +3294,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** the new button was drawn where the ruling put it (in place of the old count). On the desktop it fit; on the phone the row had about 12px to spare, so any extra control wrapped the row's last button onto a line of its own — the very height jump the job was meant to fix. Only a measurement of the row (each child's width and the row's height, against an untouched row) showed it; the first picture looked fine at a glance. Moving the parts to the heading's top row fixed it, but that row's worst case (the longest day name, a two-digit count, the "Today" label) then wrapped another tag — found only by drawing the worst case on purpose.
 **Suggested improvement:** in step 3, for a part added into a row: measure the row's height and its last child's top with and without the part, at the phone size, and fail the drawing if the row wraps; then draw the row's worst case (longest real label, widest number, every optional tag present) and report its result on the page, even when it fails.
 **Principle:** a mock-up that adds to a crowded row must prove the row still fits — measured, not eyeballed — and must show its worst case, not its typical one.
+
+### Observation 1315: A saved browser world loads only on the port it was saved on
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 361, round 3 of the day heading's drawing — a fresh Fable reused round 2's saved world on a new port to avoid a clash with other chats
+**Skill:** New skill candidate: mockups-on-the-real-app (the drawing guide, `.claude/skills/brainstorming/mockups-on-the-real-app.md`)
+**Type:** open-source
+**Phase/Area:** reusing a staged world between drawing rounds
+
+**Issue:** Round 2 saved its staged app state as a browser storage file on port 4360. Round 3 ran on port 4361 so it would not clash with other chats, and the saved world loaded empty: browser storage belongs to an origin, and the port is part of the origin. The helper lost time finding out why, then re-keyed a copy of the file to the new port.
+**Suggested improvement:** In the drawing guide's section on staging, add: a saved browser state is tied to the exact origin, port included. Either keep the port the world was saved on, or re-key the saved file's origin to the new port before loading it, and say which in the script's header.
+**Principle:** Saved browser state (cookies, local storage) belongs to the scheme, host and port together; moving a script to another port to avoid a clash needs the saved state moved with it.
