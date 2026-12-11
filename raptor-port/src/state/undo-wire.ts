@@ -50,7 +50,7 @@ import { PEOPLE } from '../engine/people'
 import { parseVerId, dayIso } from '../engine/verid'
 import { lwStore, LW_COLLS, selectWar, focusDay, bumpLwHistEpoch, restoreBlocker } from '../leavewar/state/store'
 import { restoreAbsencesOf, warNoticesReversed, acctNoticesReversed, warDayRefusal, showWarGrid } from '../leavewar/sync'
-import { labelToISO, warCounts } from '../leavewar/absences'
+import { inputDates, warCounts } from '../leavewar/absences'
 import { DATES, inputCoversDate, isSansAvail } from '../engine/inputs'
 import { UNIT_ROW_PREFIXES, GRANT_PFX, UNIT_PFX, UNITPLACE_PFX, PLACE_PFX } from './units-model'
 import { noticeLeftBell, isAcctNotice, isPlanLine, NOTICES, type Notice } from './notices'
@@ -116,15 +116,24 @@ function lwDateOf(entry: UndoEntry): string | null {
       if (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) return d
     }
   }
-  /* LEAVE APPROVED ON THE WAR IS AN INPUT (the one absence record — no `lw.cell` is left for it): a war step that wrote one
-     (leave placed and approved with Auto-approve, `lw.placeApproved`; an approval) lands on the input's first day — walker
-     C of [LW-RETURN-KEEPS-SEARCH]'s re-walk, 11 Dec 26: with Balances left up its Undo from another page came forward on
-     Balances, the day undone never shown (D672). The war's own steps only — an input filed on Inputs lands there. */
+  /* LEAVE APPROVED ON THE WAR IS AN INPUT (the one absence record — no `lw.cell` is left for it): a war step that only
+     wrote one (leave placed and approved with Auto-approve, `lw.placeApproved`; approved leave deleted, cut or moved)
+     lands on the earliest day that changed — a day covered on one side of the step and not the other — walker C of
+     [LW-RETURN-KEEPS-SEARCH]'s re-walk, 11 Dec 26: with Balances left up its Undo from another page came forward on
+     Balances, the day undone never shown (D672). Not the input's first day: a day cut from the end of a long leave would
+     move the grid to the leave's start, the day put back out of view (the fix's fresh Opus read, chat 358; D670). Where
+     both sides cover the same days (only its words or half changed) its first day. */
   if (typeof entry.type === 'string' && entry.type.startsWith('lw.')) {
+    let changed: string | null = null, first: string | null = null
     for (const ch of entry.forward) {
       if (ch.collection !== 'inputs') continue
-      for (const r of inputRows(ch)) if (warCounts(r)) { const d = labelToISO(r.date, r.yr); if (d) return d }
+      const side = (r: unknown) => new Set(r && typeof r === 'object' && warCounts(r as any) ? inputDates(r as any) : [])
+      const a = side(ch.before), b = side(ch.after)
+      for (const d of a) if (!b.has(d) && (!changed || d < changed)) changed = d
+      for (const d of b) if (!a.has(d) && (!changed || d < changed)) changed = d
+      for (const d of [...a, ...b]) if (!first || d < first) first = d
     }
+    if (changed || first) return changed ?? first
   }
   return null
 }

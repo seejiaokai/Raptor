@@ -135,4 +135,23 @@ describe('an Undo from another page with Balances left up (D672, D3606)', () => 
     expect(lwPage(), 'Redo: the grid, not Balances').toBe('grid')
     setBalancesUp(false)
   })
+  /* THE FRESH OPUS READ OF THE FIX ABOVE (chat 358, 11 Dec 26): that fix landed on the leave's FIRST day — a day cut from
+     the end of a long approved leave, undone on the grid with the change in view, moved the grid to the leave's start, the
+     day put back out of view (D670, D672). The day that changed is asked: the one covered by one side and not the other. */
+  it('approved leave 1-21 Sep, its last day deleted, Undo then Redo: the day asked is the one changed', async () => {
+    const { placeApproved, changeAbsenceById } = await import('./state/store')
+    const { leaveInputAt } = await import('./sync')
+    setPage('leavewar')
+    const pid = getState().people[0].id
+    const cells = Array.from({ length: 21 }, (_, i) => ({ personId: pid, date: `2026-09-${String(i + 1).padStart(2, '0')}` }))
+    expect(placeApproved(cells, 'LL').written).toBeGreaterThan(0)
+    const iid = String(leaveInputAt(pid, '2026-09-21')!.iid)
+    expect(changeAbsenceById(pid, '2026-09-21', iid, 'removed')).toBeNull()
+    focusDay('2026-09-21')
+    expect(globalUndo().ok).toBe(true)
+    expect(ask(), 'Undo: the day put back').toMatchObject({ date: '2026-09-21', soft: true })
+    focusDay('2026-01-05')
+    expect(globalRedo().ok).toBe(true)
+    expect(ask(), 'Redo: the day taken away again').toMatchObject({ date: '2026-09-21', soft: true })
+  })
 })
