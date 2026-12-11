@@ -440,9 +440,10 @@ describe('the lock (D1220, D1247, D1488)', () => {
 })
 
 /* THE PAGE IN THE GRID CARD'S PLACE (LeaveWarPage.tsx Body, as Approvals' — M4): the grid stays mounted and hidden, flagged
-   off screen so it fills nothing in the background; leaving the Leave War ends it, the grid kept off screen. */
+   off screen so it fills nothing in the background. Since his D3606 (11 Dec 26) leaving the Leave War from Balances no
+   longer ends it: the page stays up, the grid kept off screen, and the return lands on Balances (the test after this). */
 describe('the page takes the grid card\'s place', () => {
-  it('the grid hidden but mounted, off screen; back to the grid on Grid; leaving the Leave War ends it', async () => {
+  it('the grid hidden but mounted, off screen; back to the grid on Grid; leaving the Leave War keeps it (D3606)', async () => {
     const { LeaveWarPage } = await import('../LeaveWarPage')
     const { isLwOnScreen } = await import('../state/screen')
     const { container, rerender } = render(<LeaveWarPage active={true} />)
@@ -463,10 +464,52 @@ describe('the page takes the grid card\'s place', () => {
     window.scrollTo = ((x: number, y: number) => { calls.push([x, y]) }) as any
     try {
       act(() => rerender(<LeaveWarPage active={false} />))
-      expect(lwPage()).toBe('grid')
+      expect(lwPage()).toBe('balances')
       expect(isLwOnScreen()).toBe(false)
       expect(calls).toEqual([])
     } finally { window.scrollTo = was }
+  })
+})
+
+/* HIS D3605 AND D3606 (11 Dec 26 — [LW-RETURN-KEEPS-SEARCH]): within one squadron, a man who leaves the Leave War from
+   Balances and comes back finds it as he left it — on Balances, in its Balances / Days taken view, his words still in
+   "Find a person" — the grid still hidden and off screen, the window at its top (Balances scrolls inside itself). Leaving
+   from the grid still comes back to the grid (the agent's reading in D3606's row). A change of squadron still empties the
+   box (D3318) — held by the squadron-switch tests. */
+describe('coming back to the Leave War keeps Balances as he left it (D3605, D3606)', () => {
+  it('left from Balances with "Reaper" typed in Days taken: back on Balances, Days taken, "Reaper" in the box', async () => {
+    const { LeaveWarPage } = await import('../LeaveWarPage')
+    const { isLwOnScreen } = await import('../state/screen')
+    const { container, rerender } = render(<LeaveWarPage active={true} />)
+    fireEvent.click(screen.getByTestId('lw-tab-balances'))
+    fireEvent.click(screen.getByTestId('bal-view-taken'))
+    fireEvent.change(screen.getByTestId('bal-search'), { target: { value: 'Reaper' } })
+    act(() => rerender(<LeaveWarPage active={false} />))
+    const calls: number[][] = []
+    const was = window.scrollTo
+    window.scrollTo = ((x: number, y: number) => { calls.push([x, y]) }) as any
+    try {
+      act(() => rerender(<LeaveWarPage active={true} />))
+      expect(lwPage()).toBe('balances')
+      expect(screen.getByTestId('balances-page')).toBeTruthy()
+      expect(screen.getByTestId('bal-view-taken').getAttribute('aria-pressed')).toBe('true')
+      expect((screen.getByTestId('bal-search') as HTMLInputElement).value).toBe('Reaper')
+      expect(container.querySelector<HTMLElement>('.lw-gridhost')!.hidden).toBe(true)
+      expect(isLwOnScreen(), 'the hidden grid fills nothing in the background').toBe(false)
+      expect(calls.at(-1), 'the window at its top: Balances scrolls inside itself').toEqual([0, 0])
+    } finally { window.scrollTo = was }
+  })
+  it('left from the grid: back on the grid, as today', async () => {
+    const { LeaveWarPage } = await import('../LeaveWarPage')
+    const { isLwOnScreen } = await import('../state/screen')
+    const { rerender } = render(<LeaveWarPage active={true} />)
+    fireEvent.click(screen.getByTestId('lw-tab-balances'))
+    fireEvent.click(screen.getByTestId('lw-tab-grid'))
+    act(() => rerender(<LeaveWarPage active={false} />))
+    act(() => rerender(<LeaveWarPage active={true} />))
+    expect(lwPage()).toBe('grid')
+    expect(screen.queryByTestId('balances-page')).toBeNull()
+    expect(isLwOnScreen()).toBe(true)
   })
 })
 

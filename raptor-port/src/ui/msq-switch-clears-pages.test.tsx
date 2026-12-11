@@ -154,6 +154,26 @@ describe('his D3316 / D3318 — the Leave War\'s Balances (D, F): "Find a person
     expect(val(v.getByTestId('bal-search'))).toBe('')
     expect(v.getByTestId('bal-view-taken').getAttribute('aria-pressed'), 'Days taken kept').toBe('true')
   })
+  /* HIS D3606 (11 Dec 26 — [LW-RETURN-KEEPS-SEARCH]): left from Balances, the page stays up while he is away, so a change of
+     squadron made on another page must still empty its box — and the return keeps the page and its view (D3318) */
+  it('left from Balances, the squadron changed on another page: back on Balances, Days taken, the box empty', async () => {
+    signInAs('saber')
+    const { LeaveWarPage } = await import('../leavewar/LeaveWarPage')
+    const { lwPage, setBalancesUp } = await import('../leavewar/ui/lwnav')
+    try {
+      const v = render(<LeaveWarPage active={true} />)
+      await press(v.getByTestId('lw-tab-balances'))
+      await press(v.getByTestId('bal-view-taken'))
+      await change(v.getByTestId('bal-search'), 'Ran')
+      await act(async () => { v.rerender(<LeaveWarPage active={false} />) })
+      await pick('u149')
+      expect(worldUnit(), 'the war swapped to 149').toBe('u149')
+      await act(async () => { v.rerender(<LeaveWarPage active={true} />) })
+      expect(lwPage(), 'the page kept').toBe('balances')
+      expect(val(v.getByTestId('bal-search')), 'the box emptied').toBe('')
+      expect(v.getByTestId('bal-view-taken').getAttribute('aria-pressed'), 'Days taken kept').toBe('true')
+    } finally { setBalancesUp(false) }
+  })
   /* THE GRADE LIST GOES WITH THE SEARCH (the code reads of 11 Dec 26, chat 344's helper — the fresh Opus reader's F2): a war
      swapped by a change nobody pressed (his own move at midnight, `enterSquadron(u, false, false)`) left the grade list open
      on 142's man, anchored to a row that is gone, and its pick wrote that man's grade into 149's war. A press anywhere else

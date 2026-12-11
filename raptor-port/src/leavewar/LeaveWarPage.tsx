@@ -36,7 +36,7 @@ import { focusDay, getState, rawState, subscribe } from './state/store'
 import { focusDateOf, memberToday } from './engine'
 import { installDayClock } from './ui/dayclock'
 import { ApprovalsPage, SlimBar } from './ui/ApprovalsPage'
-import { apprMode, lwNavVersion, lwPage, setApprMode, setBalancesUp, subscribeLwNav, takeRingAsk } from './ui/lwnav'
+import { apprMode, lwNavVersion, lwPage, setApprMode, subscribeLwNav, takeRingAsk } from './ui/lwnav'
 import { BalancesPage } from './ui/BalancesPage'
 import { ringCell } from './ui/cellring'
 import { useGuardOnClose } from './ui/gridguard'
@@ -185,15 +185,20 @@ export function LeaveWarPage({ active = true }: { active?: boolean }) {
   useEffect(() => {
     if (!active) return
     pageOn = true
+    /* BACK ON BALANCES, IF HE LEFT FROM IT (his D3605, D3606, 11 Dec 26 — [LW-RETURN-KEEPS-SEARCH]): the page stayed up
+       while he was away (the cleanup below no longer puts it down), so it comes back as he left it — its view, the words in
+       "Find a person", its own scroll — the grid behind it still hidden and still off screen, and the window at its top, as
+       Body puts it when Balances comes up (Balances scrolls inside itself). */
+    const onBal = lwPage() === 'balances'
     /* Tell the Matrix the tab is on screen BEFORE the resize kick, so its
        background fill switches from the small hidden window to filling the whole
        year (desktop) and the fill kick below finds the flag already true. The
        signal is a plain listener set, NOT the store — see state/screen.ts for
        why flipping it must not re-render the grid. */
-    setLwOnScreen(true)
+    setLwOnScreen(!onBal)
     /* Restore before the resize kick, so the re-measure reads the grid at
        the position the reader is actually returned to. */
-    window.scrollTo(0, savedY.current)
+    window.scrollTo(0, onBal ? 0 : savedY.current)
     window.dispatchEvent(new Event('resize'))
     /* The default landing, once. AFTER the resize kick, so the jump reads a
        freshly measured grid (the frozen columns and the strip re-measure on
@@ -223,10 +228,11 @@ export function LeaveWarPage({ active = true }: { active?: boolean }) {
          return lands on the grid where he was on it, not at the page's scroll */
       pageOn = false
       if (lwPage() !== 'grid') savedY.current = gridYNow
-      /* another page: he has left Approvals (M4 8.3 — the visit ends), and the Balances page with it (M5a) — the next
-         return lands on the grid */
+      /* another page: he has left Approvals (M4 8.3 — the visit ends), so a return from there lands on the grid. The
+         Balances page is NOT put down (his D3606, 11 Dec 26 — it was, M5a): left from Balances, he comes back to it as he
+         left it; a change of squadron meanwhile still empties its search (BalancesPage.tsx, D3318), and the bell's
+         Leave War line still opens the grid (sync.ts openWarAt) */
       setApprMode('off')
-      setBalancesUp(false)
       /* Off screen now: BEFORE the resize kick, so the Matrix sees the flag
          false and shrinks its drawn window back to a few months around the
          current view. That is what keeps the NEXT return cheap — the browser

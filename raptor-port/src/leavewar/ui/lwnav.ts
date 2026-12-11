@@ -44,8 +44,8 @@ export function setApprMode(m: ApprMode) { if (appr !== m) { appr = m; if (m !==
 /* THE PAGE IN THE GRID CARD'S PLACE, MADE GENERAL (the overhaul's M5a — D1254, D1483): the grid, Approvals' page or the
    Balances page. Approvals keeps its own three modes above (its slim bar, its visit); Balances is a page and nothing more —
    for everyone, a member included, since D1242 (the member guard in the tab row switches only Approvals off). Leaving the
-   Leave War ends it as it ends Approvals' visit, so a return lands on the grid (LeaveWarPage.tsx). View state only — not
-   saved, not undone, repaints no grid. */
+   Leave War ends Approvals' visit but no longer Balances: since his D3606 (11 Dec 26) a return lands back on Balances as
+   he left it (LeaveWarPage.tsx). View state only — not saved, not undone, repaints no grid. */
 export type LwPage = 'grid' | 'approvals' | 'balances'
 let bal = false
 export const balancesUp = () => bal
