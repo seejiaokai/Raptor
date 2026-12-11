@@ -3,7 +3,7 @@
    alone, so a photo or PDF still on its way to its own drawer (state/docs.ts) was lost by that reload, untold, on an
    iPhone, which never asks "Leave site?". */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { onSavesLanded, saveWaiting, watchSaves } from './savewait'
+import { onSavesLanded, saveSending, saveWaiting, saveWaitingOrSending, watchSaves } from './savewait'
 import { DOC_PUT_LIMIT_MS, docAdd, docBoot } from '../state/docs'
 import type { DocDurable } from '../state/docs'
 
@@ -102,5 +102,27 @@ describe('saveWaiting counts a document write not yet confirmed', () => {
     onSavesLanded(() => { order.push('reload') })
     await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS)
     expect(order).toEqual(['warned', 'reload'])
+  })
+})
+
+/* V1 of chat 353's fifth read (all four readers): `saveWaiting()` reads a save ON ITS WAY as nothing waiting — its
+   name misled three callers on sign-out's roads to the reload, which reloaded over one. It keeps its meaning; the one
+   question a reload asks is saveWaitingOrSending. */
+describe('the one question before a reload — a save waiting OR being sent', () => {
+  it.each([['saved', false, false], ['saving', false, true], ['unsaved', true, true], ['failed', true, true]] as const)('the saver at "%s": waiting %s, waiting or being sent %s', (status, waiting, either) => {
+    watchSaves({ status } as any)
+    expect(saveWaiting()).toBe(waiting)
+    expect(saveSending()).toBe(status === 'saving')
+    expect(saveWaitingOrSending()).toBe(either)
+  })
+  it('a document write not yet confirmed counts in both, whatever the saver says; with no saver and nothing written, neither', async () => {
+    expect(saveWaitingOrSending()).toBe(false)
+    watchSaves(quietSaver().saver)
+    let landed!: () => void
+    await docBoot(opened(() => new Promise<void>(res => { landed = res })))
+    docAdd(png())
+    expect(saveWaiting()).toBe(true); expect(saveWaitingOrSending()).toBe(true)
+    landed(); await flush()
+    expect(saveWaitingOrSending()).toBe(false)
   })
 })

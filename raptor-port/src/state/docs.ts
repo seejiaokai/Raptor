@@ -309,7 +309,11 @@ const namedWhy = (name: string, why: string) => (why.startsWith('That file ') ? 
    wait ran out, any other file of the pick still unconfirmed is said in the same note and not again (started in the same
    instant, its own wait is up within moments). A refused write waits while another file of the pick is still unsettled,
    then the pick says once: every file lost, by name, and never a file then kept (R8 of chat 346's reads; N1 of chat
-   351's fix read — said alone at once, two files both lost were each said as "it"). Said inside the write's own warning, before the write is let go: a sign-out waiting on it reads
+   351's fix read — said alone at once, two files both lost were each said as "it"). A file lost AT ONCE — the drawer
+   never opened, or still opening, or its write thrown at the pick itself — waits the same way (U4 of chat 352's
+   fourth read; this header had told only of refusals waiting — chat 353's fifth read): said at the pick's end where
+   no other write of the pick is still on its way, else with the others when the last of them settles or reaches its
+   limit, up to DOC_PUT_LIMIT_MS later. Said inside the write's own warning, before the write is let go: a sign-out waiting on it reads
    the note's time on screen as it wakes (ui/logout.ts, D3459). A pick with nothing lost says each refusal as it always did.
    Returns the ids stored, in the pick's order. */
 export function docPick(files: readonly any[], say: (msg: string, kind: 'blocked' | 'warn') => void): string[] {

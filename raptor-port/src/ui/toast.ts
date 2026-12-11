@@ -170,8 +170,9 @@ export function toast(msg:any,kind:any,part?:ToastPart){
   let t=$('toastEl'); if(!t){t=document.createElement('div');t.id='toastEl';
     /* above the scheduler board (400) and the drag ghost (520) — a toast raised
    from inside the board used to render behind it */
-    /* pointer-events:none — a toast is never clicked, and it is only FADED, never
-       removed, so at opacity 0 it went on swallowing every drop that landed on the
+    /* pointer-events:none — a toast is never clicked, and its time over it is only FADED,
+       not removed (the one thing that takes the box off the page is hushToast, below — the
+       tidiness note of chat 353's fifth read), so at opacity 0 it went on swallowing every drop that landed on the
        bottom-centre of the screen: applyDrop got the toast, matched nothing, and
        returned silently. The dead rectangle even changed size with the last message,
        which is what made it feel random. */
@@ -264,8 +265,11 @@ export function keepToast<T>(fn:()=>T):T{ KEEP=true; try{ return fn() } finally{
    was not enough for that: it only starts the fade, with the words still in the box, and a warning raised a moment
    later — a write ending — was drawn afresh. Here the box is taken off the page whole (no fade; toast() makes it again
    when next asked), the reader's copy is emptied with the words still waiting to go into it, and every later toast()
-   does nothing — until clearToast is next asked: a sign-in or a sign-out, each a session reset, so the next person
-   let in has his notes as ever. Not stopped by keepToast, which holds only for sign-out's own reset. */
+   does nothing — until clearToast is next asked: by a sign-in or a sign-out, each a session reset, so the next person
+   let in has his notes as ever. (clearToast has two other callers, and each lifts the hush too — the OIL question's
+   wait, ui/oilwait.ts holdForOil, and the "Set as default" bar, ui/SecDefaultSnackbar.tsx; both are reached only by
+   someone signed in, and the hush is only ever on with nobody in: the readers of chat 353's fifth read.) Not stopped
+   by keepToast, which holds only for sign-out's own reset. */
 let HUSH=false;
 export function hushToast():void{
   HUSH=true; toastEnd=0; toastUp=null;

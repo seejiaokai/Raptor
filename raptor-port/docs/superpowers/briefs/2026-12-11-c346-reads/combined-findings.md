@@ -186,3 +186,40 @@ note-timer clearing written three times; `RELOAD_RETRY_MS` now only the first wa
 |---|---|---|---|---|
 | U3 | Two overlapping sign-outs: the second flush returns on an empty queue and the reload is asked while the first group is still sending (a delayed store; today's browser store writes at once) | Astra 1 | YES — 1 test | **To fix (round 5)** — overlapping sign-outs share one operation |
 | U4 | One pick, one file lost at once and the other later (refused or timed out): two separate "it" notes, neither naming both (D3463) | Astra 2 | YES — 2 tests | **To fix (round 5)** — one pick-level collection by file id, said once |
+
+## Chat 353 — fix round 5's blind reads (`19c11baa1`) (11 Dec 26)
+
+**The reads** — four readers, each in its own exported copy of 19c11baa1 (`D:/raptor-work/353/rc5-<name>`, made by
+`D:/raptor-work/353/make-copies5.mjs`; the copy's CHAT 351 block blanked — chat 352's block came after that commit),
+blind to each other and to the walk: Astra (`codex exec -m gpt-6-astra … -s workspace-write`), a fresh Opus, a fresh
+Fable (shared brief `D:/raptor-work/353/fix-read5-brief.md`, findings `fix5-findings.txt`, which asked each for the
+state × who presses × order table) and the security read, a fresh Opus (`security5-brief.md`). Reports
+`D:/raptor-work/353/reads/*5-report.md`. Every proof below run by the host on its copy and seen to fail as claimed.
+GitHub's run on `2f5a9b3ee` (round 5 + `main` brought in) green.
+
+| # | Finding | Readers | Reproduced | Disposition |
+|---|---|---|---|---|
+| V1 | U3 incomplete: two (three) roads to the reload still ask it over a save BEING SENT — the warning's wait ending by time (`reloadOnceRead`'s timer), the re-ask on a page still standing (`reAskReload`), and `reloadHeldForNote`; with a slow store the group in flight is abandoned, on an iPhone with no prompt. Not reachable with today's browser store (its writes end in the same tick) — the database step's | Astra F1 (a, b), security F1, Fable F1 + F2, Opus (hardening) — all four | YES — Astra 2, security 3, Fable P1 + P2 fail | **To fix (round 6):** one check "a save waiting or being sent" used by every road to the reload; blocked → the reload owed, rechecked when the save lands |
+| V2 | U1 and U3 between them: another person presses while a save is sent by another road after sign-out ended, with the warning's wait running — the gate hushes and holds him but arranges no reload; he waits at a blank card up to 12 s after the save lands, then V1's unguarded reload | Fable F3 | YES — Fable P3 fails | **To fix (round 6):** in that branch, once sign-out's own send is over, another person's press ends the warning's wait and owes the reload |
+| V3 | U3's shared sign-out: a second Logout pressed (keyboard; the shade stops the mouse) while the Tracker's Save / Discard / Stay question is open no longer brings the Tracker and its question back in sight — before, the Tracker's own rule did | Fable F4 | YES — 1 test fails | **To fix (round 6):** while the shared sign-out is asking the Tracker's question, a second press brings the Tracker forward |
+
+**For his look (no change):** (a) U4's cost — one pick, one file lost at once and the other slow: the warning for the
+first now waits up to 3 s for the second, so where he signs out and another person presses inside that time he is never
+told of the file lost at once (Opus; D3463's "said once" against "said at once" — his call); (b) U3's gate now HOLDS a
+Sign in press while a text save is being sent (nothing on screen), where D2205 as left unbuilt let him in — the
+direction of D2205 ("held until that save lands") without its drawn look; unreachable today (security N1; Astra:
+"contradicted as a reading of its words" — the letting in, not the hold). Filed with D2205. **Readings ruled (no
+change):** another person's press silencing the warning — supported in purpose by D3459, the exact rule his (Fable,
+Astra); the kept warning already up, unknown name, wrong password — his, as before. **Cells with no standing test**,
+held by the readers' passing proofs: Fable's C1–C6 (same then other, other then same, unknown name over a warning, U4
+beside sign-out, wrong password with a write that never answers) and Astra's 175-cell matrix (7 states × 5 pressers ×
+5 orders) — to bring into the branch as standing tests in round 6. **Hardening, filed for the D2205 work:** on D2205's
+path, a person let in who signs out again inside 3 s of the last person's pick has the last person's held names said on
+the empty sign-in screen (`mine()` reads "nobody in" as the picker) — Opus, security; `mine()` to require no other
+session since the pick. **Tidiness (filed; comments fixed where round 6 touches them):** `ui/toast.ts` and
+`ui/boardland.ts noteTop` say the note's box is never removed (hushToast removes it); hushToast's comment says the hush
+lifts only at a sign-in or sign-out (OIL's wait and the "Set as default" bar lift it too — both signed-in only);
+`signOut`'s "a later press of Sign out keeps the person the first found" and `if (OTHER_PRESSED) hushToast()` now
+unreachable; `SENDING` a counter that cannot pass 1, and named like `saveSending()`; `saveWaiting()` excludes a save in
+flight (the name misled three callers — V1); "logOut, above" for what is now `signOut`; NOTE_WAIT's clearing written
+three times; hushToast and clearToast repeat four resets; `docPick`'s header describes only refusals as waiting.

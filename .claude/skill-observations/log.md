@@ -3241,3 +3241,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** Five fix rounds in one chat, each read by four blind readers, and each round's fix opened the next gap beside it: a held press let in, then a press cutting the warning for its own owner, then another person reading the owner's file names, then the warning still painted for a fraction of a second, then the clock. Every finding was a cell of one table — the state (nothing waiting, sending, a write waiting, a warning up, the reload asked) by who presses (the person who signed out, another person, nobody, an unknown name) by the order of events — that no brief had written out before the build.
 **Suggested improvement:** For a fix to code that holds, waits and reloads, the builder's brief starts with that table filled in as the rule wants it (each cell: let in / held / reload now / reload after the warning; drawn / not drawn), checked against the rulings before any code; the builder writes one test per cell; the readers are asked for missing cells, not only for faults in the code.
 **Principle:** When behaviour depends on a state, an actor and an order, specify the full cross-product up front; fixing cell by cell after each review converges slowly and each fix shifts the neighbouring cells.
+
+### Observation 1304: A blind-read copy blanks the handoff block the COMMIT holds, not the one the branch head holds
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 353 — fix round 5's blind reads of the hosting trial branch, copies made of the commit under review
+**Skill:** New skill candidate: blind-read-copies (the codex-guide's "Reading a commit that is not the branch head")
+**Type:** open-source
+**Phase/Area:** the copy recipe's step 2 — what is blanked before a reader sees the copy
+
+**Issue:** The handoff told the next chat to change the copy script to blank the block headed by the outgoing chat's own number. But the commit under review predated that chat's handoff commit, so it held the PREVIOUS chat's block, carrying earlier rounds' findings; following the handoff to the letter would have blanked nothing and left the earlier findings in every reader's copy. Caught only by listing the blocks the commit itself held before making the copies.
+**Suggested improvement:** The copy script finds the block(s) to blank in the exported commit itself (every block naming the job, or the job's branch), and stops if a named block is missing OR another block of the job is present — never a heading handed down from the last chat; the brief for the copies names the commit, not the block.
+**Principle:** What a blind reader can reach is decided by the snapshot it is given, so what to hide must be read off that snapshot, not off a note written later about a newer state.

@@ -16,6 +16,8 @@ import { watchSaves } from '../storage/savewait'
 import { docBoot, docAdd, docPick, docWritesWaiting, DOC_PUT_LIMIT_MS, type DocDurable } from '../state/docs'
 import { initStore, resetSession } from '../state/store'
 import * as auth from '../state/auth'
+import * as view from '../state/view'
+import { onBeforeTrackerLogout } from '../tracker/role.js'
 import { UNIT, BOOT_UNIT } from '../engine/unitview'
 
 let calls: string[] = []
@@ -1110,6 +1112,243 @@ describe('sign-out', () => {
           await act(async () => { land(); expect(await first).toBe(true); expect(await second).toBe(true) })
           expect(calls).toEqual(['flush', 'reload (signed in: no)'])
         })
+      })
+
+      /* V1 of chat 353's fifth read (all four readers — U3's twins): U3 kept the reload off a save BEING SENT at
+         sign-out's own end and at the gate, and three other roads still asked only "is one waiting?", which a save on
+         its way is not (storage/savewait.ts): the warning's wait ending by time, the reload asked again on a page
+         still standing, and the reload for a sign-in during the warning's wait. Every road now asks the one question
+         — waiting OR being sent — and, held by it, owes the reload until the save lands. A store that answers late
+         (the database step's); a saver moved by hand, as the real postman's states move. */
+      function handSaver() {
+        let status: 'saved' | 'saving' | 'unsaved' | 'failed' = 'saved'
+        const subs = new Set<() => void>()
+        return {
+          saver: { get status() { return status }, flush: async () => { calls.push('flush') }, onStatus: (f: () => void) => { subs.add(f); return () => { subs.delete(f) } } },
+          set(s: 'saved' | 'saving' | 'unsaved' | 'failed') { status = s; [...subs].forEach(f => f()) },
+          get status() { return status },
+        }
+      }
+      it("V1: the warning's wait ends while a save is being sent — no reload over it; owed, and asked when the save lands (Fable's P1, the security read's proof)", async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        const hs = handSaver()
+        watchSaves(hs.saver as any)
+        setReloadSeam(() => { calls.push(`reload (saver: ${hs.status})`) })
+        toast(WARN, 'blocked')
+        expect(await logOut()).toBe(true)
+        expect(calls, 'held for the warning').toEqual(['flush'])
+        const left = toastLeftMs()
+        vi.advanceTimersByTime(left - 100)
+        hs.set('unsaved'); hs.set('saving')
+        vi.advanceTimersByTime(200)
+        expect(calls, "the warning's time is over, the save still on its way: no reload over it").toEqual(['flush'])
+        vi.advanceTimersByTime(20000)
+        expect(calls, 'owed for as long as it is being sent').toEqual(['flush'])
+        hs.set('saved')
+        expect(calls, 'and asked the moment it has landed').toEqual(['flush', 'reload (saver: saved)'])
+        hs.set('saved'); vi.advanceTimersByTime(20000)
+        expect(calls.length, 'once').toBe(2)
+      })
+      it("V1: the same by the real saver on a store that answers late — the warning's wait ending owes the reload until the group has landed (Astra's F1a)", async () => {
+        vi.useFakeTimers()
+        const pending: (() => void)[] = []
+        const backend: Backend = {
+          loadAll: async () => emptySnapshot(), put: async () => {}, remove: async () => {},
+          unfinished: () => null, writeJournal: async () => {},
+          putMany: () => new Promise<void>(ok => pending.push(ok)),
+        }
+        const wb = new Whiteboard()
+        const postman = new Postman(backend)
+        postman.attach(wb)
+        watchSaves(postman)
+        const reloads: string[] = []
+        setReloadSeam(() => { reloads.push(postman.status) })
+        resetSession(admin())
+        toast(WARN, 'blocked')
+        await logOut()
+        expect(reloads).toEqual([])
+        wb.set('settings', 'late-group', 'new data')
+        await vi.advanceTimersByTimeAsync(301)
+        const sending = postman.status
+        await vi.advanceTimersByTimeAsync(toastLeftMs() + 1)
+        const atExpiry = [...reloads]
+        pending[0]()
+        await Promise.resolve(); await Promise.resolve()
+        postman.detach()
+        expect(sending).toBe('saving')
+        expect(atExpiry, 'no reload asked before the group has landed').toEqual([])
+        expect(reloads).toEqual(['saved'])
+      })
+      it("V1: the reload asked again on a page still standing — never over a save being sent; owed, and asked when it lands (Fable's P2, Astra's F1b)", async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        const hs = handSaver()
+        watchSaves(hs.saver as any)
+        setReloadSeam(() => { calls.push(`reload (saver: ${hs.status})`) })
+        expect(await logOut()).toBe(true)
+        expect(calls).toEqual(['flush', 'reload (saver: saved)'])
+        /* the browser did not carry the reload out; a save then goes out */
+        hs.set('unsaved'); hs.set('saving')
+        vi.advanceTimersByTime(2100)
+        expect(signInWaitsForReload('acad9'), 'nobody is let in').toBe(true)
+        expect(auth.SESSION).toBeNull()
+        expect(calls, 'the second ask does not go out over the save').toEqual(['flush', 'reload (saver: saved)'])
+        expect(signInWaitsForReload('acad'), 'nor for a second press, by anyone').toBe(true)
+        expect(calls.length).toBe(2)
+        hs.set('saved')
+        expect(calls, 'owed: asked again once it has landed').toEqual(['flush', 'reload (saver: saved)', 'reload (saver: saved)'])
+        hs.set('saved')
+        expect(calls.length, 'once').toBe(3)
+      })
+      it("V1: the reload for a sign-in during the warning's wait is not there to take while a save is being sent — and asked for directly, it is owed, not made", async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        const hs = handSaver()
+        watchSaves(hs.saver as any)
+        setReloadSeam(() => { calls.push(`reload (saver: ${hs.status})`) })
+        toast(WARN, 'blocked')
+        expect(await logOut()).toBe(true)
+        expect(reloadHeldForNote(), 'the reload waits for the warning').toBe(true)
+        hs.set('unsaved'); hs.set('saving')
+        expect(reloadHeldForNote(), 'a save is being sent: a reload now would abandon it').toBe(false)
+        reloadNowForSignIn()
+        expect(calls, 'a caller that asks all the same gets no reload over the save').toEqual(['flush'])
+        hs.set('saved')
+        vi.advanceTimersByTime(20000)
+        expect(calls, 'it comes once the save has landed').toEqual(['flush', 'reload (saver: saved)'])
+      })
+
+      /* V2 of chat 353's fifth read (Fable's F3 — the gap U1 and U3 left between them): a warning kept through
+         sign-out, its wait running; a save sent by another road after sign-out's own send was over; ANOTHER person
+         presses. The gate hushed the warning and held him, and arranged no reload: he stood at a blank card for the
+         rest of a warning nobody could see — up to 12 s after the save had landed. His press now ends the warning's
+         wait and owes the reload, which comes the moment the save lands. */
+      it("V2: another person presses while a save is being sent after sign-out's own send, the warning's wait running — the reload comes when the save lands, not after the warning's time (Fable's P3)", async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        const hs = handSaver()
+        watchSaves(hs.saver as any)
+        setReloadSeam(() => { calls.push(`reload (saver: ${hs.status})`) })
+        toast(WARN, 'blocked')
+        expect(await logOut()).toBe(true)
+        expect(toastLeftMs()).toBeGreaterThan(3000)
+        vi.advanceTimersByTime(500)
+        hs.set('unsaved'); hs.set('saving')
+        expect(signInWaitsForReload('acad9'), 'held').toBe(true)
+        expect(document.getElementById('toastEl'), 'the warning is off the page at his press').toBeNull()
+        expect(calls, 'no reload over the save').toEqual(['flush'])
+        vi.advanceTimersByTime(200)
+        hs.set('saved')
+        expect(calls, 'the reload the moment the save has landed — no blank wait').toEqual(['flush', 'reload (saver: saved)'])
+        vi.advanceTimersByTime(20000)
+        expect(calls.length, "once — the warning's old wait never fires").toBe(2)
+        expect(auth.SESSION).toBeNull()
+      })
+      it("V2: …and while the save is still on its way nothing reloads, however long — neither his press nor the warning's old wait (the security read's proof)", async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        const hs = handSaver()
+        watchSaves(hs.saver as any)
+        setReloadSeam(() => { calls.push(`reload (saver: ${hs.status})`) })
+        toast(WARN, 'blocked')
+        expect(await logOut()).toBe(true)
+        hs.set('saving')
+        expect(signInWaitsForReload('acad9'), 'held: a save is being sent').toBe(true)
+        vi.advanceTimersByTime(13000)
+        expect(calls).toEqual(['flush'])
+        hs.set('saved')
+        expect(calls).toEqual(['flush', 'reload (saver: saved)'])
+      })
+      it("V2: the person who signed out pressing then is held and keeps his warning its time — the reload after it, or when the save lands if that is later", async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        const hs = handSaver()
+        watchSaves(hs.saver as any)
+        setReloadSeam(() => { calls.push(`reload (saver: ${hs.status})`) })
+        toast(WARN, 'blocked')
+        expect(await logOut()).toBe(true)
+        const left = toastLeftMs()
+        vi.advanceTimersByTime(500)
+        hs.set('unsaved'); hs.set('saving')
+        expect(signInWaitsForReload('acad'), 'held').toBe(true)
+        expect(toastShowing()?.msg, 'his warning stays').toBe(WARN)
+        hs.set('saved')
+        expect(calls, 'the save landed inside the warning’s time: the warning still has it').toEqual(['flush'])
+        vi.advanceTimersByTime(left)
+        expect(calls).toEqual(['flush', 'reload (saver: saved)'])
+      })
+
+      /* V3 of chat 353's fifth read (Fable's F4): with overlapping sign-outs one (U3), a second Logout pressed while
+         the Tracker's Save / Discard / Stay question was open — by the keyboard, from another page; the question's
+         shade stops the mouse — was handed the first's answer and never reached the Tracker, whose own rule had
+         brought the tab, and the question, back in sight (tracker/app/core.js: "A question already up is answered
+         first"). It does so again, and is still the same sign-out. */
+      it('V3: a second Logout while the Tracker asks Save / Discard / Stay brings the Tracker and its question back in sight — the same sign-out: one answer, one send, one reload', async () => {
+        initStore()
+        resetSession(admin())
+        watchSaves(quietSaver() as any)
+        let open = false, asked = 0, answer: (v: boolean) => void = () => {}
+        /* the Tracker's handler, in the shape core.js gives it */
+        onBeforeTrackerLogout(async (show: () => void) => {
+          if (open) { show(); return false }
+          open = true; asked++; show()
+          return await new Promise<boolean>(ok => { answer = v => { open = false; ok(v) } })
+        })
+        try {
+          const first = logOut()
+          await Promise.resolve(); await Promise.resolve()
+          expect(view.CURPAGE, 'the first press shows the question over the Tracker').toBe('tracker')
+          /* he tabs to another page with the question still open, and presses Logout there */
+          view.setPage('viewsched')
+          const second = logOut()
+          await Promise.resolve(); await Promise.resolve()
+          expect(view.CURPAGE, 'the question is back in sight').toBe('tracker')
+          expect(second, 'the same sign-out').toBe(first)
+          expect(asked, 'the Tracker is asked once').toBe(1)
+          expect(auth.SESSION, 'nothing ended while the question is open').not.toBeNull()
+          answer(true)
+          expect(await first).toBe(true); expect(await second).toBe(true)
+          expect(calls, 'one send, one reload').toEqual(['flush', 'reload (signed in: no)'])
+          /* a question left open by a failure above is answered, so no sign-out is left held for the next test */
+        } finally { answer(false); await Promise.resolve(); await Promise.resolve(); onBeforeTrackerLogout(null as any) }
+      })
+      it('V3: with no question from the Tracker a second Logout in the same breath moves no page', async () => {
+        initStore()
+        resetSession(admin())
+        watchSaves(quietSaver() as any)
+        view.setPage('viewsched')
+        const first = logOut(), second = logOut()
+        expect(view.CURPAGE).toBe('viewsched')
+        expect(await first).toBe(true); expect(await second).toBe(true)
+        expect(calls).toEqual(['flush', 'reload (signed in: no)'])
+      })
+      it('V3: Stay answered after the second press keeps the session — and a Logout after that asks afresh', async () => {
+        initStore()
+        resetSession(admin())
+        watchSaves(quietSaver() as any)
+        let answer: (v: boolean) => void = () => {}, asked = 0
+        onBeforeTrackerLogout(async (show: () => void) => { asked++; show(); return await new Promise<boolean>(ok => { answer = ok }) })
+        try {
+          const first = logOut()
+          await Promise.resolve()
+          const second = logOut()
+          answer(false)
+          expect(await first).toBe(false); expect(await second).toBe(false)
+          expect(auth.SESSION).not.toBeNull()
+          expect(calls).toEqual([])
+          view.setPage('viewsched')
+          const third = logOut()
+          await Promise.resolve()
+          expect(asked, 'a new question').toBe(2)
+          answer(false); await third
+        } finally { onBeforeTrackerLogout(null as any) }
       })
 
       it('N4: the same after a reload nobody pressed for (no note, at once)', async () => {

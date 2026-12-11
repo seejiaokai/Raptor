@@ -43,6 +43,12 @@ export function saveWaiting(): boolean {
 /** A save is being sent right now ('saving') — on its way, so not "waiting" above; sign-out still never reloads over
     it, nor lets a sign-in through beside it (ui/logout.ts — U3 of chat 352's fourth read, Astra's finding 1). */
 export function saveSending(): boolean { return postman?.status === 'saving' }
+/** A SAVE A RELOAD WOULD LOSE — one waiting (above) OR one being sent. The one question every road to sign-out's reload
+    asks (ui/logout.ts — V1 of chat 353's fifth read, all four readers): `saveWaiting()` alone reads a save on its way
+    as nothing waiting, and three roads that asked only it reloaded over one. `saveWaiting()` keeps its name and its
+    meaning for its other callers (the failed-page Retry, the Power Apps sign-in's fresh page, and the owed listener
+    above, which asks for 'saving' beside it). */
+export function saveWaitingOrSending(): boolean { return saveWaiting() || saveSending() }
 /** Only a document write is waiting — no text save failed or unsent. That wait has an end (three seconds at most, above),
     which a failed text save's has not: sign-out's gate on the sign-in form reads the difference (ui/logout.ts
     signInWaitsForReload — N3 of chat 351's fix read). */
