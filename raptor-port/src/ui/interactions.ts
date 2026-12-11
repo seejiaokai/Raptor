@@ -25,7 +25,7 @@ import { notify, loadWeek, commitSetDayApproved, commitPublishALDay, writeInputs
 import { schedWrite, schedWriteValue, SCHED_TYPES, commitUnpublish } from '../state/sched-commit'
 import { refuseForTime } from '../state/timeguard'
 import { gapBoxesIn } from './timegap-paint'
-import { oilCreditBidAgainst, createOilPeriodFor, createOilPeriodProblem, showPeriodOf } from '../leavewar/sync'
+import { oilCreditBidAgainst, createOilPeriodFor, createOilPeriodProblem, showPeriodOf, showWarGrid } from '../leavewar/sync'
 import { askWarSwitch } from '../leavewar/ui/sheetask'
 import { scrollToWarnFocus, queueHold, warnWeekId, bringIntoView } from './highlights'
 import { STORE_CFG, addStore, delStore, renameStore, moveStore, storesSave, storesText } from '../engine'
@@ -1945,6 +1945,9 @@ export function routeClick(e: MouseEvent) {
       if (made === 'created') {
         HOOKS.toast(`The ${yr} Leave War period is created. Open its dates for bidding here.`, 'ok')
         showPeriodOf(`${yr}-01-01`)
+        /* …on the grid, where its "Open for bidding" is (the fresh Opus read of [LW-RETURN-KEEPS-SEARCH], F3): a war left
+           from Balances keeps Balances up since his D3606, and "here" pointed at nothing on screen */
+        showWarGrid()
         /* (through the page door — step K6, R5 (b): a page always offered here, so it goes as before) */
         setPage('leavewar', pass); notify()
       } else refused(made)

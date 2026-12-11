@@ -499,6 +499,32 @@ describe('coming back to the Leave War keeps Balances as he left it (D3605, D360
       expect(calls.at(-1), 'the window at its top: Balances scrolls inside itself').toEqual([0, 0])
     } finally { window.scrollTo = was }
   })
+  /* THE WINDOW'S BOTTOM PAD GOES WITH THE PAGE ON SCREEN, NOT WITH THE PAGE MOUNTED (the fresh Opus read, F1, 11 Dec 26):
+     `body.lw-bal-on` drops Raptor's 120px bottom pad while Balances is up (balances.css). It was set and taken off by the
+     page's mounting — and the page now stays mounted while he is away, so every other page ended flush against the screen's
+     foot, the week's pinned scroll bar over its last line. */
+  it('left from Balances, the window keeps its bottom pad on the other page; back on Balances, the pad goes again', async () => {
+    const { LeaveWarPage } = await import('../LeaveWarPage')
+    const { rerender } = render(<LeaveWarPage active={true} />)
+    fireEvent.click(screen.getByTestId('lw-tab-balances'))
+    expect(document.body.classList.contains('lw-bal-on')).toBe(true)
+    act(() => rerender(<LeaveWarPage active={false} />))
+    expect(document.body.classList.contains('lw-bal-on'), 'away: the other page keeps its 120px pad').toBe(false)
+    act(() => rerender(<LeaveWarPage active={true} />))
+    expect(document.body.classList.contains('lw-bal-on'), 'back on Balances: no pad under it').toBe(true)
+  })
+  /* A SIGN-OUT THAT CANNOT RELOAD (a save still waiting — state/logout.ts) takes the page away without a reload, and the
+     flag that Balances is up lived on: the next person signed in at that browser opened the Leave War on Balances (the fresh
+     Opus read, Q5). His D3606 is a return for the man who left it; the page going away ends it. */
+  it('the Leave War taken away (a sign-out that cannot reload): the next opening lands on the grid', async () => {
+    const { LeaveWarPage } = await import('../LeaveWarPage')
+    const { unmount } = render(<LeaveWarPage active={true} />)
+    fireEvent.click(screen.getByTestId('lw-tab-balances'))
+    expect(lwPage()).toBe('balances')
+    unmount()
+    expect(lwPage()).toBe('grid')
+    expect(document.body.classList.contains('lw-bal-on')).toBe(false)
+  })
   it('left from the grid: back on the grid, as today', async () => {
     const { LeaveWarPage } = await import('../LeaveWarPage')
     const { isLwOnScreen } = await import('../state/screen')

@@ -87,3 +87,32 @@ describe('Undo and Redo ask softly', () => {
     expect(ask()).toMatchObject({ date: '2026-02-09', soft: true })
   })
 })
+
+/* AN UNDO PRESSED ON ANOTHER PAGE, WITH THE WAR LEFT FROM BALANCES (the fresh Opus read of [LW-RETURN-KEEPS-SEARCH], F2,
+   11 Dec 26): since his D3606 leaving the Leave War from Balances keeps Balances up, so the Undo's landing found Balances
+   standing in the grid's place and the grid's day never shown — the soft ask is dropped while another page stands there
+   (Matrix.tsx). A change out of view is moved to (D672): coming from another page the grid is put in front, as the bell's
+   line does (sync.ts openWarAt). An Undo pressed ON the Leave War while he reads Balances still moves nothing (the Balances
+   builder's 4 — the page he reads is not moved). */
+describe('an Undo from another page with Balances left up (D672, D3606)', () => {
+  it('a holiday added on the grid, Balances left up, Undo pressed on Inputs: the grid in front, the day asked', async () => {
+    const { lwPage, setBalancesUp } = await import('./ui/lwnav')
+    setPage('leavewar')
+    holidayAdd({ kind: 'ph', name: 'National Day', from: '2026-08-10', to: '2026-08-10' })
+    setBalancesUp(true)
+    setPage('inputs')
+    expect(globalUndo().ok).toBe(true)
+    expect(lwPage()).toBe('grid')
+    expect(ask()).toMatchObject({ date: '2026-08-10', soft: true })
+    setBalancesUp(false)
+  })
+  it('the same Undo pressed on the Leave War while he reads Balances: Balances stays', async () => {
+    const { lwPage, setBalancesUp } = await import('./ui/lwnav')
+    setPage('leavewar')
+    holidayAdd({ kind: 'ph', name: 'National Day', from: '2026-08-10', to: '2026-08-10' })
+    setBalancesUp(true)
+    expect(globalUndo().ok).toBe(true)
+    expect(lwPage()).toBe('balances')
+    setBalancesUp(false)
+  })
+})

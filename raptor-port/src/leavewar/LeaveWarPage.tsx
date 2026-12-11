@@ -36,7 +36,7 @@ import { focusDay, getState, rawState, subscribe } from './state/store'
 import { focusDateOf, memberToday } from './engine'
 import { installDayClock } from './ui/dayclock'
 import { ApprovalsPage, SlimBar } from './ui/ApprovalsPage'
-import { apprMode, lwNavVersion, lwPage, setApprMode, subscribeLwNav, takeRingAsk } from './ui/lwnav'
+import { apprMode, lwNavVersion, lwPage, setApprMode, setBalancesUp, subscribeLwNav, takeRingAsk } from './ui/lwnav'
 import { BalancesPage } from './ui/BalancesPage'
 import { ringCell } from './ui/cellring'
 import { useGuardOnClose } from './ui/gridguard'
@@ -182,6 +182,11 @@ export function LeaveWarPage({ active = true }: { active?: boolean }) {
   const landedRef = useRef(false)
   /* today moves at midnight with the page left open (D1266) — one clock for the page's life, mounted or merely kept */
   useEffect(() => installDayClock(), [])
+  /* THE PAGE TAKEN AWAY ENDS HIS RETURN TO BALANCES (the fresh Opus read of [LW-RETURN-KEEPS-SEARCH], Q5, 11 Dec 26): his
+     D3606 brings back the page the man left; a sign-out that cannot reload (a save still waiting — state/logout.ts) takes
+     this page away without the reload that would clear the flag, and the next person signed in at that browser opened the
+     Leave War on Balances. The page going away puts Balances down (a plain leave keeps the page mounted, so never runs this). */
+  useEffect(() => () => { setBalancesUp(false); document.body.classList.remove('lw-bal-on') }, [])
   useEffect(() => {
     if (!active) return
     pageOn = true
@@ -190,6 +195,9 @@ export function LeaveWarPage({ active = true }: { active?: boolean }) {
        "Find a person", its own scroll — the grid behind it still hidden and still off screen, and the window at its top, as
        Body puts it when Balances comes up (Balances scrolls inside itself). */
     const onBal = lwPage() === 'balances'
+    /* …and the window's bottom pad goes with it, as when Balances is pressed (BalancesPage.tsx; balances.css
+       `body.lw-bal-on`) — the page stayed mounted, so its own effect does not run again */
+    document.body.classList.toggle('lw-bal-on', onBal)
     /* Tell the Matrix the tab is on screen BEFORE the resize kick, so its
        background fill switches from the small hidden window to filling the whole
        year (desktop) and the fill kick below finds the flag already true. The
@@ -233,6 +241,10 @@ export function LeaveWarPage({ active = true }: { active?: boolean }) {
          left it; a change of squadron meanwhile still empties its search (BalancesPage.tsx, D3318), and the bell's
          Leave War line still opens the grid (sync.ts openWarAt) */
       setApprMode('off')
+      /* …but the window's bottom pad comes back for the page he goes to (the fresh Opus read of [LW-RETURN-KEEPS-SEARCH], F1,
+         11 Dec 26): `body.lw-bal-on` followed Balances' mounting, and Balances now stays mounted while he is away — every
+         other page ended flush with the screen's foot, the week's pinned scroll bar over its last line */
+      document.body.classList.remove('lw-bal-on')
       /* Off screen now: BEFORE the resize kick, so the Matrix sees the flag
          false and shrinks its drawn window back to a few months around the
          current view. That is what keeps the NEXT return cheap — the browser

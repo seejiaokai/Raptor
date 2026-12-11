@@ -602,8 +602,9 @@ export function BalancesPage() {
   /* …AND THE WINDOW KEEPS NO PAD BELOW IT (the M5a browser tests, 29 Oct 26 — the walk's B-F5 still there): the page fitted
      the screen to the pixel and the document was still 120 taller — Raptor's body keeps a 120px bottom pad under every page
      (scheduler.css), so the whole window still scrolled by that much, the tab row under the top bar. While the page is up
-     `body.lw-bal-on` (balances.css) drops it, as the Tracker's `body.tr-on` does; the page leaving takes it away (the Leave
-     War left closes the page too — LeaveWarPage.tsx). */
+     `body.lw-bal-on` (balances.css) drops it, as the Tracker's `body.tr-on` does; the page leaving takes it away. Since his D3606 the
+     page stays mounted while he is away from the Leave War, so the war's own enter / leave effect takes the class off and
+     puts it back too (LeaveWarPage.tsx — the fresh Opus read of [LW-RETURN-KEEPS-SEARCH], F1). */
   useLayoutEffect(() => {
     document.body.classList.add('lw-bal-on')
     return () => document.body.classList.remove('lw-bal-on')

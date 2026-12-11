@@ -49,7 +49,7 @@ import { CURWEEK } from '../engine/waves'
 import { PEOPLE } from '../engine/people'
 import { parseVerId, dayIso } from '../engine/verid'
 import { lwStore, LW_COLLS, selectWar, focusDay, bumpLwHistEpoch, restoreBlocker } from '../leavewar/state/store'
-import { restoreAbsencesOf, warNoticesReversed, acctNoticesReversed, warDayRefusal } from '../leavewar/sync'
+import { restoreAbsencesOf, warNoticesReversed, acctNoticesReversed, warDayRefusal, showWarGrid } from '../leavewar/sync'
 import { warCounts } from '../leavewar/absences'
 import { DATES, inputCoversDate, isSansAvail } from '../engine/inputs'
 import { UNIT_ROW_PREFIXES, GRANT_PFX, UNIT_PFX, UNITPLACE_PFX, PLACE_PFX } from './units-model'
@@ -297,12 +297,20 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void {
      asked "Discard what you typed?" and he answered Discard, the forms he discarded go with the page change and the landing,
      read here, after the hook let the step through, in the same call; with nothing asked, nothing is carried */
   const answered = answeredForms()
+  /* the page he pressed from — read before the landing moves it (the Leave War's grid below) */
+  const from = CURPAGE
   if (land && land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE) && stepPage(land.primary, answered ? { discard: [...answered] } : {}) !== 'went') return
   if (land && land.then) land.then()
   if (land && land.primary === 'leavewar') {
     const date = lwDateOf(entry) ?? flyDateOf(entry)
     /* the SOFT ask (owner, D670, 8 Oct 26): a change he is looking at is undone or redone where he is looking — the
        grid jumps to the day only when its column is out of view */
+    /* …and pressed on another page, the grid in front (both blind reads of [LW-RETURN-KEEPS-SEARCH], 11 Dec 26): since his
+       D3606 a war left from Balances keeps Balances up, and the soft ask is dropped while another page stands in the grid's
+       place, so the change undone was never shown — a change out of view is moved to (D672). Pressed on the Leave War
+       while he reads Balances, nothing moves (the Balances builder's 4); a step with no day (a balance, a grade) lands
+       where the war stands */
+    if (date && from !== 'leavewar') showWarGrid()
     if (date) focusDay(date, { ifHidden: true })
     return
   }

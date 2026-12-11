@@ -16,6 +16,50 @@ control), still refused after a squadron change (the box's `unit` check) — the
 `openWarAt` and the page); 5 a new gesture or mode — NO; 6 a new surface — NO; 7 roles — NO (Balances is everyone's;
 the member view is checked, Fable S13, Astra 8–9); 8 the warning list — NO.
 
+**Tier raised to FULL by chat 356 (11 Dec 26):** question 3 (saved data) and question 1 (what a man is owed — a leave
+balance is) cannot be answered NO with a reason: the figure boxes' save on leaving moved from the page's removal (which
+always ran it, at once) to the box losing the keyboard (which a press elsewhere may or may not give — a phone above all),
+so whether and when a half-typed balance is saved on the way out is changed by this change. FULL adds: the rules sweep,
+both blind code reads (Astra and a fresh Opus) given the same brief, and his look. The walk is sized below.
+
+**The roll-call (§6) — the thing: the page standing in the grid card's place (`lwnav.ts` `lwPage`), and the Balances
+page now kept alive, hidden, while he is away.** Every reader and writer, found by searching `setBalancesUp`,
+`balancesUp()`, `lwPage()` across `src` (11 Dec 26). Columns: SHOW (the right page shows) · USABLE (its controls work) ·
+PAINTED (what else is on those pixels). Filled from the walk (§8 below); a cell reads its step until walked.
+
+| Place | SHOW | USABLE | PAINTED |
+|---|---|---|---|
+| The war's page on return (`LeaveWarPage.tsx` enter effect: the grid kept off screen, the window at its top) | WA1 | WA1, WB11 | WA4, WA5 |
+| The war's page on leaving (the cleanup: Approvals' visit ended, Balances no longer put down) | WA2, WA3 | WA3 | WA5 |
+| The tab row (`Chrome.tsx`: Grid / Balances presses; the member guard) | WA1, WA8 | WA2, WB6 | WB11 |
+| The grid's first showing after a return on Balances (`Matrix.tsx` focus jump guarded by `lwPage()`) | WA4 | WA4 | WA4 |
+| The bell's Leave War line (`sync.ts openWarAt` puts Balances down) | WA9 | WA9 | WA9 |
+| The person window's leave line (`Matrix.tsx` onGo puts Balances down) | WB6 | WB6 | WB6 |
+| Rearrange and an event's Move (`Matrix.tsx` put Balances down) | WB5 | WB5 | WB5 |
+| The OIL tracker over Balances (D1503) | WB4 | WB4 | WB4 |
+| Balances' search and view across a trip (D3606) and a squadron change (D3318) | WA1, WA6 | WA1, WA6 | WA1 |
+| Balances' figure boxes — the save on leaving (§6's "what else ran on the event it removes": the removal ran the box's save of typed words; now its losing the keyboard does) | WB1 | WB1 | WB1 |
+| Balances' grade list, Grades window, red tags (the removal shut them; now they stay) | WB2 | WB2 | WB2 |
+| Every other page while the war dozes (nothing of it on top) | WA5 | WA5 | WA5 |
+
+**The sizing lines (§7.0, the walk ledger):**
+1. **Type:** C (a mode's lifetime changed — Balances stays up across a trip away) and D (one state read by six places),
+   with G's question (a save's moment moved).
+2. **What only a walk finds:** the real browsers' focus and blur on leaving (a phone above all), the dozing page's
+   layering over other pages, the grid's first showing after a return, each of the six readers' routes, the first
+   frame of each return. The unit tests hold the ruled case and a squadron change while away by calling the state.
+3. **The ledger:** the nearest walk is [USERS-SWITCH-CLEARS-FILTER] (11 Dec 26: two Sonnet walkers, 26 steps, about
+   50 min, no fault in the app; its three code reads found two) and the M5a Balances walks (faults in the figure boxes
+   each time).
+4. **The walk chosen (11 Dec 26, on `55ef90f86`, bundle `index-D3QIK8DV.js`):** the host's probe first (5/5 on both
+   devices); then two Sonnet 5.5 walkers side by side, each on desktop Chromium started at 1.25 (1536×864) and phone
+   WebKit 402×874 by touch (375 where a step says): A — WA1–WA11 (the ways out and back), B — WB1–WB11 (what the page
+   keeps alive), the combined list `docs/superpowers/briefs/2026-12-11-lw-return-keeps-search-scenarios-combined.md`.
+   Lessons of §7.11 the steps carry: 3, 10, 12, 13, 16, 17, 19, 23b, 24, 29, 30, 33 by name in the designers' lists;
+   6, 7, 21 named for his iPhone. Carried by a test, not walked: none beyond the unit tests above, which only repeat
+   WA1 and WA6's first case.
+5. **After the walk:** its row in the ledger.
+
 **Unit tests (red first, then green on this PC, 11 Dec 26):** `src/leavewar/ui/balances.test.tsx` — "coming back to the
 Leave War keeps Balances as he left it" (two tests) and the M5a test's leave line turned to D3606;
 `src/ui/msq-switch-clears-pages.test.tsx` — the squadron changed on another page. With them: `leavewarpage.test.tsx`,
