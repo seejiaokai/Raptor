@@ -4527,3 +4527,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** `main` brought a test that changes one line of a rules page by an exact `replace` of its words, then asserts the text changed. On the long-lived branch that line already read differently, so the replace did nothing and the test failed — not on the PC's document check (which does not run that test file) but only in GitHub's run after the push. The merge itself was clean.
 **Suggested improvement:** after bringing `main` in, run every test file the merge added or changed whose subject is a document the branch also changed (here `node --test raptor-port/scripts/docsize-sections.test.mjs`), before the push; and write such tests to locate the line by a stable anchor and fail with a message naming the expected words (this one did, which made the fix quick).
 **Principle:** a test that pins a document's exact wording is a cross-branch dependency: run it against the merged text, not only on the branch that wrote it.
+
+### Observation 1312: A walker's own helper scrolled the page before the press it was measuring — a false fault
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 357, [LW-RETURN-KEEPS-SEARCH]'s walk — reproducing walker A's "the Grid forgets how far down it was after Balances" (numbered past 1311, which another branch holds)
+**Skill:** New skill candidate: walk-scripts (the project's `docs/walk-scripts.md` and walker briefs)
+**Type:** open-source
+**Phase/Area:** writing a walker's helper functions; the host's reproduction step
+
+**Issue:** The walker's `balTab()` helper scrolled the window to the top before pressing the Balances tab (to make the press land). The grid remembers its place from the window's scroll, so the helper itself set that place to 0, and the walker reported "the grid's place down the page is lost" three times as a FAIL on both devices. The host found it only by reading the helper; a probe that pressed the tab where it stood showed the place kept. The same walk's brief also said the checkout's `node_modules` was a junction when it had none, costing both later walkers set-up time.
+**Suggested improvement:** In walk-scripts §2 (helpers): a helper that scrolls, focuses or resizes to make a press land must say so in its name or log line, and a step that measures a scroll place, a focus or a size must press without that helper (or read the measured value before the helper runs). In the host's reproduction step: read the walker's helper for anything it does before the press before reproducing. In the walker brief template: check each set-up claim (a junction, a build path) the moment the brief is written.
+**Principle:** a test step must not change the state it is measuring; a convenience in a shared helper is invisible in a report, so a helper that moves the page must announce it, and a reported fault is first checked against what the script did just before it.

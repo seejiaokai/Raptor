@@ -128,5 +128,52 @@ sheet closed with its `Walk:` line; the questions above to him.
   (bundle `index-B7n4hQKw.js`). The re-walk and the first walk's gaps: two Sonnet walkers, brief
   `docs/superpowers/briefs/2026-12-11-lw-return-keeps-search-rewalk-brief.md`; the fix commit's narrow read: a fresh
   Opus, brief `D:/raptor-work/357/nread/brief.md`.
+- **The fix round's narrow read (a fresh Opus, blind to the walks and the other reports):** F1 (the pad), F2 (Undo from
+  another page), F3 (the schedule's "create the period") and Q5 (the sign-out that cannot reload) CLOSED, phone and
+  desktop by reading; the tests real (the sign-out test's body-class half cannot fail — filed). **Finding 1 (low to
+  medium), reproduced by the host as a test that failed:** the Calendar's new-period offer put the grid in front when the
+  sheet was ASKED for, so a cancelled or refused ask lost his Balances view and search (Astra's finding 1 had asked that
+  a cancel keep the page) — FIXED red first (`164448ea1`: only a period made from the ask lands on the grid, `WarSheet.tsx`
+  `create`, `initial` only; `warask.test.tsx` failed before, passes after; 287 tests of every file touching the sheet
+  green, `tsc -b` clean, `npm run lint:changed` no new finding). **Finding 2 (low, not new with D3606):** an OIL tracker
+  left up stays over the grid when one of the new doors brings the grid forward — the comment corrected, filed in the
+  backlog item. **That fix's own narrow read (a fresh Opus): no finding** — Create, Cancel, ✕, Escape, a press outside, a
+  refused Create, Approvals up, "+ New period" on the war, a member, proved by its own throwaway tests; its tidiness note
+  taken (`f119bf1fd`). Its one browser-only point — the new period's first day landed on after Create — is the host's
+  re-walk below.
+- **The re-walk and the gaps (walkers C and D, Sonnet, build `2bb2ac5ba`, desktop Chromium at 1.25 and phone WebKit 402,
+  0 console errors in every lot; pictures `D:/raptor-work/357/walk/{c,d}/`, scripts `scripts/handpass/r356/wc-*`,
+  `wd-*`; their reports are kept whole in this chat's transcript, summarised here):**
+  - WC1 the pad (F1): PASS both devices, seven pages each reached from the Grid and from searched Balances, the same pad
+    either way (120px; Inputs and the Tracker 0 by their own design), `lw-bal-on` off away, on back on Balances.
+  - WC2 Undo from another page (F2): a holiday PASS (the grid, 15 Sep ringed); Undo on the war while on Balances PASS
+    (Balances stays). **Leave placed and approved on the grid: FAIL — the war came forward on Balances, Undo and Redo,
+    both devices, two runs.** Reproduced by the host as a test that failed (`undoland.test.ts`); cause: approved leave is
+    an Input, so the step's day-finder (`undo-wire.ts lwDateOf`) found no day; FIXED `18efafff3` (2441 tests of 135 war
+    and undo files green, `tsc -b` clean). **Its narrow read and its re-walk are owed.**
+  - WC3(a) the Calendar's new-period offer: walked on the old timing (RECORD: the grid at the ask) — superseded by
+    `164448ea1`; **the host's re-walk on `D:/raptor-work/357/dist-164448e` (bundle `index-C7Jr1_60.js`) is owed:** the
+    window over Balances, Cancel → Balances with the words, Create → the grid at the new period's first day. Walker C also
+    saw the Calendar window (opened from Inputs) stay open beside the Leave War after the offer, and a Balances tab press
+    after Create not taking (perhaps under that window) — to judge on that re-walk. WC3(b) the schedule's "create the
+    period": NOT WALKED (no worked, published weekend in an uncovered year reached) — held by `oilperiod-offer.test.tsx`.
+  - WC4 the sign-out that cannot reload (Q5): NOT REACHABLE by `?savefail` — the next sign-in waits for the save ("Sign in
+    waits until it saves"), so no other person can open the war in that tab; held by `balances.test.tsx`.
+  - WC5 the clash note (WB8): NOT WALKED (one attempt made no clash).
+  - WD1 an event's Move: PASS both devices (the grid in front, Balances down). RECORD: a desktop tap moves at once, a
+    phone asks "Move this event here?" — not touched by this change.
+  - WD2 changed while hidden: a leave filed for a past day raised Days taken on return (PASS, and after 5 minutes idle);
+    a FUTURE day's leave not counted in Days taken, with or without the trip (RECORD — not this change); a rename on
+    Quals: the words kept, "No one by that name on the Leave War" (PASS, also after 5 minutes); an archive on Admin →
+    Users: desktop PASS. **Phone only: after the archive the search words are gone (box folded, all 50 shown), three
+    runs — POSSIBLE FAULT, to reproduce by the host** (pictures `walk/d/wd2b-ph-archive-1/wd2-p-archive/only-archive/03`,
+    `04`). A posting out: NOT WALKED (no posting control on Admin → Users in this build — the war's own ⋯ only).
+  - WD3 the bell's bidding opened / closed and "added and approved" lines: PASS both devices (the grid, Balances not lit;
+    Balances fresh when pressed after). A line whose leave was deleted: the grid with a ring, no note (RECORD). Minor: a
+    "Bidding closed" tap lit NOV on the desktop's month strip (RECORD, to look at).
+  - WD4 a departure stopped: PASS ("Discard what you typed?" from Help's report; Keep editing, then Discard → Balances
+    with the words).
+  - WD5 the plain-user round again: PASS; RECORD — the person window and the Grades window do not close on a tap outside,
+    on a first visit too (not this change; whether a ruling wants it, to check against the full rows).
 
 **Walk:** NOT DONE — handed to the next chat at chat 353's 72% (11 Dec 26).
