@@ -117,6 +117,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [OIL-EARN-BOARD-TIDY] — the three code reads' tidiness notes on the OIL Earn board change (D489), filed not fixed.
 
 **Leave War**
+- [LW-RETURN-KEEPS-SEARCH] — his D3605: within one squadron, leaving the Leave War and coming back keeps Balances' search showing, with the words typed (the agent's reading) (today it reopens on Grid, the search empty); his answer on where it reopens is open (the row's READING); a build in the multi-squadron batch, drawn for him first if it adds a look (D1625).
 - [LW-BALANCES-COMPACT] — his D2815: the Balances page takes too much height; made compact (heading block and rows), drawn first for his look, then built with [LW-POSTIN-BALANCE].
 - [DOC-ONE-BUTTON] — his D3048 (2 Dec 26), D3126 (3 Dec 26): one Document button beside Remarks everywhere, as wide as Pick a range (up-arrow "Add"; paperclip and number, D3127); the viewer gains Add and Remove, a puck, the code's box and Previous / Next (D3137, D3138, D3151–D3153); the file window as G, one height, kept at once, Remove asks (D3156–D3160, D3175–D3177); the medical window still to draw, then plan; not built.
 - [DOC-APPROVE-IN-VIEWER] — his D3178 (4 Dec 26): Approve and Refuse inside Approvals' file window — a later question of its own, drawn and put once the file window is built.
@@ -416,6 +417,10 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ---
 
 ## Items
+
+### [LW-RETURN-KEEPS-SEARCH] Coming back to the Leave War keeps Balances' search (his D3605, 11 Dec 26) — OPEN
+
+**What:** within one squadron, Saber on the Leave War's Balances with "Reaper" typed in "Find a person" goes to Help and comes back. Today, and before the multi-squadron work, it reopens on Grid, and pressing Balances shows its default view with the search empty. His D3605: the search box should still show; the agent's reading, that the words typed are kept; a change of squadron still clears it (D3318). **Open, asked 11 Dec 26:** does it reopen on Balances where he left it (the agent's reading, recommended), or on Grid with the search kept for when he presses Balances? **To do:** his answer; then build red first on a branch from the batch (`claude/msq-b1-screens-135`), its bug check sized as a control's changed behaviour, and a test holding D3605. Found by job 3's look (`raptor-port/docs/handpass/2026-12-05-switch-clears-pages.md` §17).
 
 ### [G1-FIX8] G1's fix round 8: the presses that are not the bell's judge again whether they still stand (filed 9 Dec 26, chat 325 — the reads of fix round 7) — BUILT (fix rounds 8 and 9, chat 332), the walk owed
 
@@ -954,7 +959,7 @@ clear on screen; the reads found 2, fixed red first and re-walked (`2f767919a`):
 142 → 149 → 142 made off its tab (now let go at every change of the page's squadron), Balances' grade list left open
 across a change nobody pressed (now shut with the search). Sheet `raptor-port/docs/handpass/2026-12-05-switch-clears-pages.md`
 (its §17 the look card). **Left:** his look (the card, with D3318's two Fable readings and the readings the walk
-recorded); his question — a change of WEEK on Edit Schedule clears what the search lit but keeps the typed words
+recorded); [ANSWERED 11 Dec 26, his "Q3 B": the words kept, as built — D3604] his question — a change of WEEK on Edit Schedule clears what the search lit but keeps the typed words
 (recommended: empty the box too); for chat 344 — the page line "its six details kept [D3315, D3319]" against D3319's
 "a half-typed new person refuses the pick", now asked by "Discard what you typed?" (D3349, D3413 — D201); filed: Quals'
 and Logic's edit mode carried over a change nobody pressed (his midnight move, no door yet — the guard rail's ground);

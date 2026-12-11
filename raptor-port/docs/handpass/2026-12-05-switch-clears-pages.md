@@ -206,7 +206,7 @@ phone and desktop (the kept pictures 01–04; the walk's folders hold the rest).
 3. The SANS calendar's Highlight now goes too (pictures 05 and 06).
 4. Readings to confirm: the Calendar keeps the month you were on; Quals keeps its sort and opens at its top; leaving the
    Leave War for another page and coming back opens it on Grid (with or without a squadron change).
-5. A question: on Edit Schedule, a change of WEEK clears what the search lit but keeps the typed words in the box —
+5. [ANSWERED 11 Dec 26, his "Q3 B": the words kept, as built — D3604] A question: on Edit Schedule, a change of WEEK clears what the search lit but keeps the typed words in the box —
    recommended: empty the box too, as at a change of squadron.
 
 Walk: WALK — 2 Sonnet walkers + the host's probe and re-walk, 26 steps (WA1–WA11, WB1–WB15) with the plain-user round,
