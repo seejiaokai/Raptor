@@ -21,11 +21,11 @@ import { QualsPage } from './QualsPage'
 import { LogicPage } from './LogicPage'
 import { BalancesPage } from '../leavewar/ui/BalancesPage'
 import { worldUnit } from '../leavewar/state/store'
-import { setInpView } from '../state/view'
+import { setInpView, setSansHl, SANSHL } from '../state/view'
 import { Shell } from './Shell'
 
 withThird()
-afterEach(() => { cleanup(); setInpView('cal') })
+afterEach(() => { cleanup(); setInpView('cal'); setSansHl(null) })
 
 const pick = async (u: string) => { await act(async () => { await pickSquadron(u) }) }
 const val = (el: Element | null) => (el as HTMLInputElement | HTMLSelectElement).value
@@ -113,6 +113,8 @@ describe('his D3316 / D3318 — Quals (B, G): the filter box empties, the seat t
     const { v, $ } = await narrowed()
     await change($('#qFilter'), 'zzzz')
     expect(v.queryByTestId('quals-nobody')).toBeNull()
+    /* (the count line itself, as the walk of 11 Dec 26 saw it — the three code readers: the test asserted only the absence) */
+    expect(v.container.textContent, 'the count line, at nought').toMatch(/Assigned WSOs\s*·\s*0/)
   })
 })
 
@@ -133,7 +135,7 @@ describe('his D3316 / D3318 — Logic (C): the search empties and the Filter goe
     expect(val($('#lgSearch'))).toBe('')
     expect($('#lgFilterBtn')!.textContent).toBe('Filter')
   })
-  it('a page whose squadron did not change keeps them: the member-view switch moves his own pages, not Logic\'s', async () => {
+  it('a re-draw that changes no squadron keeps them (a page that did not change squadron keeps its filter)', async () => {
     const { $ } = await narrowed()
     await act(async () => { notify() })
     expect(val($('#lgSearch'))).toBe('rest')
@@ -151,6 +153,50 @@ describe('his D3316 / D3318 — the Leave War\'s Balances (D, F): "Find a person
     expect(worldUnit(), 'the war swapped to 149').toBe('u149')
     expect(val(v.getByTestId('bal-search'))).toBe('')
     expect(v.getByTestId('bal-view-taken').getAttribute('aria-pressed'), 'Days taken kept').toBe('true')
+  })
+  /* THE GRADE LIST GOES WITH THE SEARCH (the code reads of 11 Dec 26, chat 344's helper — the fresh Opus reader's F2): a war
+     swapped by a change nobody pressed (his own move at midnight, `enterSquadron(u, false, false)`) left the grade list open
+     on 142's man, anchored to a row that is gone, and its pick wrote that man's grade into 149's war. A press anywhere else
+     already shut it; an entry with no press did not. Red first. */
+  it('the grade list open at a change nobody pressed shuts, so no grade is written into the new squadron\'s war', async () => {
+    signInAs('saber')
+    const v = render(<BalancesPage />)
+    const opener = v.container.querySelector('[data-testid^="bal-grade-"]:not([data-testid="bal-grade-list"])') as HTMLElement
+    expect(opener, 'setup: a man\'s grade button').not.toBeNull()
+    await press(opener)
+    expect(v.queryByTestId('bal-grade-list'), 'setup: the grade list open on 142').not.toBeNull()
+    await act(async () => { enterSquadron('u149', false, false) })
+    expect(worldUnit(), 'the war swapped to 149').toBe('u149')
+    expect(v.queryByTestId('bal-grade-list'), 'shut with the search').toBeNull()
+  })
+})
+
+/* THE SANS CALENDAR'S HIGHLIGHT (the code reads of 11 Dec 26 — all three readers' first finding): the man picked in Highlight
+   on 142's SANS calendar was let go only while the calendar was drawn on a squadron he is not in, so a round trip
+   142 → 149 → 142 made off the SANS tab brought him back ringed — kept per squadron, against D3317. It now goes at every
+   change of the squadron the page shows (`pageUnit('own')`), as the plan said it already did; one that does not change it
+   (a View holder's pick) keeps it. Red first. */
+describe('his D3316 / D3317 — the SANS calendar\'s Highlight: never kept across a change of the page\'s squadron', () => {
+  it('a round trip 142 → 149 → 142 made with the SANS calendar closed lets the highlighted man go', async () => {
+    signInAs('saber')
+    setSansHl('someone-on-142')
+    await pick('u149'); await pick('u142')
+    expect(pageUnit('own')).toBe('u142')
+    expect(SANSHL, 'the highlight gone').toBeNull()
+  })
+  it('a pick that leaves the page\'s squadron as it was keeps it (Ranger, a View holder of 149: his own pages stay 142)', async () => {
+    signInAs('ranger')
+    setSansHl('someone-on-142')
+    await pick('u149')
+    expect(UNIT, 'the schedule moved').toBe('u149')
+    expect(pageUnit('own'), 'his own pages did not').toBe('u142')
+    expect(SANSHL).toBe('someone-on-142')
+  })
+  it('a re-draw on one squadron keeps it', async () => {
+    signInAs('saber')
+    setSansHl('someone-on-142')
+    await act(async () => { notify() })
+    expect(SANSHL).toBe('someone-on-142')
   })
 })
 

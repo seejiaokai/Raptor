@@ -512,10 +512,12 @@ export function BalancesPage() {
      D: yes as drawn — docs/mock/2026-12-05-switch-clears-pages/ pictures 23 and 26): the box empties and, on a phone, folds
      away, as the magnifier pressed again does. Balances / Days taken stays as he left it (D3318's F: a way of looking,
      not a filter). The page is not remounted when the war's world is swapped for another squadron's, so the squadron is
-     read here. Never kept per squadron (D3317). */
-  if (useSquadronChanged(worldUnit())) { setQ(''); setSearching(false) }
+     read here. Never kept per squadron (D3317). The grade list shuts with it: open on the old squadron's man, anchored to
+     a row that is gone, its pick wrote that man's grade into the new squadron's war at a change nobody pressed (his own
+     move at midnight — the code reads of 11 Dec 26, the fresh Opus reader's F2). */
   const [grades, setGrades] = useState(false)
   const [pick, setPick] = useState<{ pid: string; el: HTMLElement } | null>(null)
+  if (useSquadronChanged(worldUnit())) { setQ(''); setSearching(false); setPick(null) }
   const gradesBtn = useRef<HTMLButtonElement | null>(null)
   const searchBtn = useRef<HTMLButtonElement | null>(null)
   const rootRef = useRef<HTMLDivElement | null>(null)

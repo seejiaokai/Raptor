@@ -1411,8 +1411,15 @@ export function enterSquadron(scheduleUnit: string, holdWar = false, byPick = fa
   ENTERING = true
   try {
     if (scheduleUnit !== UNIT) setEnteredByPick(byPick)
+    const ownWas = pageUnit('own', todayIso())
     switchUnit(scheduleUnit)
     const own = pageUnit('own', todayIso())
+    /* THE SANS CALENDAR'S HIGHLIGHT GOES AT A CHANGE OF THE PAGE'S SQUADRON (his D3316, D3317 — the code reads of 11 Dec
+       26, all three readers' first finding): kept in the session, it was let go only while the calendar was drawn on a
+       squadron its man is not in, so 142 → 149 → 142 made off the SANS tab brought him back ringed. Let go here, where
+       every way into a squadron passes, whether or not the calendar is drawn; an entry that leaves the page's squadron
+       as it was (a View holder's pick) keeps it. */
+    if (own !== ownWas && view.SANSHL) view.setSansHl(null)
     if (!holdWar) {
       const before = lwUnitNow()
       SESSION_WORLD?.(own)
