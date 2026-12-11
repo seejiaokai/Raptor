@@ -176,4 +176,65 @@ sheet closed with its `Walk:` line; the questions above to him.
   - WD5 the plain-user round again: PASS; RECORD — the person window and the Grades window do not close on a tap outside,
     on a first visit too (not this change; whether a ruling wants it, to check against the full rows).
 
-**Walk:** NOT DONE — handed to the next chat at chat 353's 72% (11 Dec 26).
+**Chat 358 (11 Dec 26) — the last fix's read, walker D's phone case, and a fix of the fix:**
+- **Walker D's phone archive case: NOT A FAULT — the walk script's own Escape.** The host's probe
+  (`scripts/handpass/r358/r358-archive-probe.mjs`, build `D:/raptor-work/357/dist-2bb2ac5`, phone WebKit 402) read the
+  hidden Balances box at each step: "Ranger" while typed, EMPTY the moment the script reached Admin — before the archive.
+  The library's `go('admin')` on a phone presses Escape before opening the ☰ menu; the cursor was still in the search
+  box, and Escape on a phone empties and folds it (`BalancesPage.tsx`, by design). With `--noesc` (the ☰ menu with no
+  Escape) the words stayed: on Users, after the archive and back on the Leave War, "Ranger", one row. A person on a
+  phone has no Escape key. The desktop took the top bar's link, no Escape — hence "phone only". The trap is written in
+  `docs/walk-scripts.md` §7.
+- **`18efafff3`'s narrow read (a fresh Opus, blind to the walks; brief `D:/raptor-work/358/nread/brief.md`):** walker C's
+  fault CLOSED, Undo and Redo, both devices; an Undo pressed on the war while reading Balances still moves nothing; an
+  input filed on Inputs still lands on Inputs; an approval (a cell change) unchanged. **Finding 1 (medium), reproduced by
+  the host as a test that failed:** the landing day was the leave's FIRST day, not the day that changed — approved leave
+  1–21 Sep, 21 Sep deleted, Undo pressed on the grid with 21 Sep in view: the grid asked for 1 Sep, so on a phone it would
+  jump away from the day put back (D670), and from another page land with that day out of view (D672). Before
+  `18efafff3` this step asked for no day and nothing moved. FIXED red first: the day asked is the earliest day covered on
+  one side of the step and not the other (a deleted, cut or moved day; a new or removed leave's first day), its first day
+  only where both sides cover the same days (`undo-wire.ts lwDateOf`); `undoland.test.ts` failed before ("2026-09-01"),
+  passes after, Undo and Redo; 5738 tests of 362 war and undo files green, `tsc -b` clean. Its tidiness note, filed: the
+  `lw.` type check is redundant (the landing is decided by the step's area).
+- **The re-walk of every fix since the first walk (the host, build of `7a2b72851`, frozen `D:/raptor-work/358/dist-fix`,
+  bundle `index-CXnd4bkz.js`; walker C's scripts re-run unchanged, desktop Chromium at 1.25 and phone WebKit 402, 0
+  console errors; pictures `D:/raptor-work/358/walk/{wc2,wc3a}/`, opened by the host):**
+  - WC2 leave placed and approved on the grid (Auto-approve), Balances left up with "Reaper", Undo then Redo pressed on
+    Inputs: **PASS by the pictures, both devices** — the Leave War forward on the Grid, 15 Sep ringed; the phone shows
+    Saber's 15 Sep empty after Undo and the leave back after Redo; the desktop's figures move (IP 16 → 15, Available P
+    28 → 27, My leave 17.5 → 16.5). The script's four FAILs are its own strictness: it asks Balances to be "drawn and
+    hidden" and gets "not drawn" (the grid put it down), and on the desktop Saber's row sits below the window's foot.
+    RECORD for him: an Undo from another page brings the day's COLUMN into view, not the man's row — the desktop page
+    opens at its top, so a row far down is out of sight (as before this job; D672 says "shows the day changed").
+    Undo and Redo pressed ON the war with Balances up: PASS both devices (Balances stays, "Reaper" kept).
+  - WC3(a) the Calendar's new-period offer with Balances left up (the fix `164448ea1`): **PASS, both devices** — with the
+    "New leave war" window up, Balances stays under it with "Reaper"; Cancel → Balances, "Reaper" kept, the same period;
+    Create → the Grid on the new period (APR - DEC 28), the waiting holiday saved by itself. RECORD for him: the Calendar
+    window (opened from Inputs) stays open after the offer — on a desktop over the tab row, which is why walker C's
+    Balances press after Create "did not take" (it landed on the window); on a phone it covers the whole screen, so after
+    Create he sees the Calendar's Holidays list, not the grid, until he closes it. As built (D641, D3442), not touched
+    by this job.
+- **`7a2b72851`'s narrow read (a fresh Opus, blind; brief `D:/raptor-work/358/nread2-brief.md`, its probe
+  `C:/Users/User/AppData/Local/Temp/claude/s/298648871228/scratchpad/probe/land.test.ts`):** every leave step proved to land
+  on the day changed, Undo and Redo — several days placed, a day cut from the start, middle and end, a whole leave
+  deleted, a day or a whole leave moved (lands where it left, as a moved request already does), a leave across the year's
+  end, two people in one step; Undo on the war while reading Balances, an input filed on Inputs, a cell or award change
+  all unchanged. **F1 (low), reproduced by the host as a test that failed:** a step that changed only an approved leave's
+  WORDS (the drag window's remarks, `lw.reqmeta`) changed no day, yet asked the grid for the leave's first day — pressed
+  on the grid with 1 Sep out of view, the grid jumped from the days he was working on (D670). FIXED red first: such a step
+  asks for nothing when pressed on the war, as before this job, and from another page still brings the grid forward at
+  the leave's first day (D672) (`undo-wire.ts lwDateOf`, `offWar`); `undoland.test.ts` failed before, passes after; 5739
+  tests of 362 war and undo files green, `tsc -b` clean. Tidiness, filed: the comment named "half" — no war step changes
+  an approved leave's half; the `lw.` type check is redundant. **That fix's own narrow read (a fresh Opus, brief
+  `D:/raptor-work/358/nread3-brief.md`): no finding** — on the war nothing moves, from another page the grid forward at the
+  first day, `from` read before the page moves, no other caller; tidiness, filed: the `undoland.test.ts` block puts
+  Balances down only on each test's last line (an `afterEach` would be safer).
+  - Not re-walked in the browser: the Undo of one day cut from a long approved leave, and the words-only Undo (held by `undoland.test.ts`; the
+    soft ask itself is the one every Undo uses, D670's own tests).
+
+**Walk:** DONE — FULL, three chats (353, 356–358): the host's probe; walkers A, B, B2, C, D (Sonnet) and the host's re-run of
+walker C's scripts on the last fix's build, desktop Chromium at 1.25 and phone WebKit 402, 0 console errors; the walk found
+1 fault (an Undo from another page landing on Balances for leave placed and approved), the code reads 3 more rounds of
+faults, every one fixed red first and its fix read; the two cases held by tests only (a cut day's Undo, a words-only
+Undo) named above. Ledger row: `docs/walk-ledger.md`, 11 Dec 26. **His look is still owed** (FULL) — with the questions
+above, in one small round.

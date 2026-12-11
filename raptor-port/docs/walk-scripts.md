@@ -395,6 +395,13 @@ words — reads as "nothing said", and a check on it fails though the app spoke.
 passing note's box, `#toastEl`, only at its first note (`src/ui/toast.ts`), so a watcher attached only to a box already
 there attached to nothing and saw no note (U5's fault 2, a false positive). Look the box up by id at every read, as
 the library's recorder does.
+**An Escape the library presses on the way (11 Dec 26, chat 358 — `docs/handpass/2026-12-11-lw-return-keeps-search.md`,
+chat 358):** on a phone the c299 library's `go()` (and so `adminCat()`, `users()`) presses Escape before opening the ☰
+menu when the menu is not on top. With the cursor still in a text box, that Escape goes to the box: Balances' phone search
+empties and folds on Escape by design, so walker D's "the search words gone after an archive" (three runs, phone only)
+was the script's own key — the desktop took the top bar's link and pressed none. Before a page change, take the cursor
+out of the box (`blur()`) or go by the menu without Escape (`rc-lib.mjs goTo`); a state lost only on one device's route
+is checked for a key the script itself sent (`scripts/handpass/r358/r358-archive-probe.mjs --noesc`).
 
 ## 8. When nothing on screen should change
 

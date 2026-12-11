@@ -13,7 +13,9 @@ the same), `src/leavewar/ui/lwnav.ts` and `src/leavewar/ui/BalancesPage.tsx` (co
 `docs/handpass/2026-12-11-lw-return-keeps-search.md`; the briefs, scenario lists, readers' and walkers' reports
 `docs/superpowers/briefs/2026-12-11-lw-return-keeps-search-*.md`; the walk scripts `scripts/handpass/r356/` (the host's
 probes `r356-host-probe.mjs` and `r357-host-gridy.mjs`; the walkers' `ra-*`, `rb-*`, `rc-*`, `wc-*`, `wd-*`, each with
-its own helper library, over `../c299/c299-a-lib.mjs`, unedited).
+its own helper library, over `../c299/c299-a-lib.mjs`, unedited — `wc-*` and `wd-*` added to the branch by chat 358 from
+the walkers' copy); chat 358's probe `scripts/handpass/r358/r358-archive-probe.mjs` (walker D's phone archive case, the
+hidden Balances box read at each step; `--noesc` reaches Admin with no Escape).
 
 5 Dec 26 on `claude/squadron-switch-filter-clear-0b5a3c` (chat A284 — [USERS-SWITCH-CLEARS-FILTER], the other pages, his
 D3316–D3318). **New:** `src/ui/squadronchange.ts` (`useSquadronChanged` — true in the one draw where the squadron a page
