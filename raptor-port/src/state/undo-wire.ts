@@ -100,7 +100,7 @@ function schedDayOf(entry: UndoEntry): number | null {
 
 /* the date an LW closure touched (lw.cell id = `<warId>:<pid>:<date>`,
    the date is the LAST segment — a warId may itself contain ':'). */
-function lwDateOf(entry: UndoEntry): string | null {
+function lwDateOf(entry: UndoEntry, offWar = false): string | null {
   /* a holiday added, changed or removed from the Holidays list: its first day, from the command's own note */
   if (typeof entry.type === 'string' && (entry.type.startsWith('lw.holiday.') || entry.type.startsWith('lw.event.'))) {
     try { const d = JSON.parse(entry.detail || 'null'); if (d && /^\d{4}-\d{2}-\d{2}$/.test(String(d.from))) return String(d.from) } catch { /* no note */ }
@@ -122,18 +122,21 @@ function lwDateOf(entry: UndoEntry): string | null {
      [LW-RETURN-KEEPS-SEARCH]'s re-walk, 11 Dec 26: with Balances left up its Undo from another page came forward on
      Balances, the day undone never shown (D672). Not the input's first day: a day cut from the end of a long leave would
      move the grid to the leave's start, the day put back out of view (the fix's fresh Opus read, chat 358; D670). Where
-     both sides cover the same days (only its words or half changed) its first day. */
+     no day changed (only its words — the drag window's remarks, `lw.reqmeta`) the step has no day to show: pressed on the
+     war nothing moves, as before this job (that fix's own read, F1 — the grid had jumped to a long leave's first day);
+     pressed on another page (`offWar`) its first day, so the grid still comes forward on it (D672). */
   if (typeof entry.type === 'string' && entry.type.startsWith('lw.')) {
+    const side = (r: unknown) => new Set(r && typeof r === 'object' && warCounts(r as any) ? inputDates(r as any) : [])
     let changed: string | null = null, first: string | null = null
     for (const ch of entry.forward) {
       if (ch.collection !== 'inputs') continue
-      const side = (r: unknown) => new Set(r && typeof r === 'object' && warCounts(r as any) ? inputDates(r as any) : [])
       const a = side(ch.before), b = side(ch.after)
       for (const d of a) if (!b.has(d) && (!changed || d < changed)) changed = d
       for (const d of b) if (!a.has(d) && (!changed || d < changed)) changed = d
       for (const d of [...a, ...b]) if (!first || d < first) first = d
     }
-    if (changed || first) return changed ?? first
+    if (changed) return changed
+    if (first && offWar) return first
   }
   return null
 }
@@ -321,7 +324,7 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void {
   if (land && land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE) && stepPage(land.primary, answered ? { discard: [...answered] } : {}) !== 'went') return
   if (land && land.then) land.then()
   if (land && land.primary === 'leavewar') {
-    const date = lwDateOf(entry) ?? flyDateOf(entry)
+    const date = lwDateOf(entry, from !== 'leavewar') ?? flyDateOf(entry)
     /* the SOFT ask (owner, D670, 8 Oct 26): a change he is looking at is undone or redone where he is looking — the
        grid jumps to the day only when its column is out of view */
     /* …and pressed on another page, the grid in front (both blind reads of [LW-RETURN-KEEPS-SEARCH], 11 Dec 26): since his

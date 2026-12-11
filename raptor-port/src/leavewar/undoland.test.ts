@@ -154,4 +154,32 @@ describe('an Undo from another page with Balances left up (D672, D3606)', () => 
     expect(globalRedo().ok).toBe(true)
     expect(ask(), 'Redo: the day taken away again').toMatchObject({ date: '2026-09-21', soft: true })
   })
+  /* THE FRESH OPUS READ OF THAT FIX (chat 358, F1): a step that changed only an approved leave's WORDS (the drag window's
+     remarks, `lw.reqmeta`) changed no day — pressed on the grid it asked for the leave's first day, so with 1 Sep out of
+     view the grid jumped from the days he was working on (D670); before this job it asked for nothing. Pressed on the war
+     it asks for nothing again; pressed on another page it still brings the grid forward at the leave's first day (D672). */
+  it('only the words of a long approved leave changed: Undo on the grid moves nothing, from Inputs the grid at its first day', async () => {
+    const { placeApproved, inOneWarCommand } = await import('./state/store')
+    const { leaveInputAt } = await import('./sync')
+    const { setLeaveRemarks } = await import('../ui/inputedit')
+    const { lwPage, setBalancesUp } = await import('./ui/lwnav')
+    setPage('leavewar')
+    const pid = getState().people[0].id
+    const cells = Array.from({ length: 21 }, (_, i) => ({ personId: pid, date: `2026-09-${String(i + 1).padStart(2, '0')}` }))
+    expect(placeApproved(cells, 'LL').written).toBeGreaterThan(0)
+    const words = () => inOneWarCommand('lw.reqmeta', () => { setLeaveRemarks(leaveInputAt(pid, '2026-09-18')!, 'new words', pid, [], undefined) })
+    words()
+    focusDay('2026-09-18')
+    const n = ask().seq
+    expect(globalUndo().ok).toBe(true)
+    expect(ask().seq, 'Undo on the grid: no ask').toBe(n)
+    expect(globalRedo().ok).toBe(true)
+    expect(ask().seq, 'Redo on the grid: no ask').toBe(n)
+    setBalancesUp(true)
+    setPage('inputs')
+    expect(globalUndo().ok).toBe(true)
+    expect(lwPage(), 'from Inputs: the grid, not Balances').toBe('grid')
+    expect(ask()).toMatchObject({ date: '2026-09-01', soft: true })
+    setBalancesUp(false)
+  })
 })
