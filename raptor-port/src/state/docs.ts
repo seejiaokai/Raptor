@@ -315,25 +315,42 @@ export function docPick(files: readonly any[], say: (msg: string, kind: 'blocked
   const note = (names: readonly string[]) => [docWarning(names.length > 1 || refused.length ? names : []), ...refused].join(' · ')
   /* refused files of this pick not yet said: a refusal waits while another file of the pick is still unsettled, so two
      files lost are said once, both named (D3463) — and a file then kept is never named (R8). N1 of chat 351's fix read. */
-  const held = new Set<string>()
-  const inPickOrder = (names: Set<string>) => { const by = ups.map(u => u.name).filter(n => names.has(n)); const seen = new Set(by); return [...by, ...[...names].filter(n => !seen.has(n))] }
+  /* Kept by file ID, not by name (S2 of chat 352's fix read): two files of one pick can share a name — an iPhone's photo
+     picks do — and kept by name, one of them refused and the other kept were said as two files lost. */
+  const held = new Map<string, string>()
+  /* WHO PICKED, AND UNDER WHICH DOCUMENT DRAWER (S1 of chat 352's fix read — all four readers). A held refusal is said
+     later, from ANOTHER file's settling, which no check of docAdd's covers: the next person, signed in on this page
+     meanwhile (a text save failed — D2205's path lets him in), was told of the last person's file. His D3459: the next
+     person never reads of a file not theirs. So what is held is said by the rule a file's own warning keeps (docAdd's
+     `fail`): only while this pick's boot is still the current one, and only to the person who picked or with nobody
+     signed in (the sign-in screen). Otherwise it is dropped, unsaid. The one place the held names are said — both the
+     settle callback and a later file's own warning come here. Each upload's waiting count is docAdd's to let go, once,
+     whatever happens here. */
+  const by = whoIsIn(), boot = bootCount
+  const mine = () => { const now = whoIsIn(); return boot === bootCount && (now === null || now === by) }
+  const sayNames = () => {
+    /* the held files in the pick's order, each once for its own id; one not tracked (none today) last */
+    const names = [...ups.filter(u => held.has(u.id)).map(u => u.name), ...[...held].filter(([id]) => !ups.some(u => u.id === id)).map(([, name]) => name)]
+    held.clear()
+    if (mine()) say(note(names), 'blocked')
+  }
   const sayHeld = () => {
-    if (!held.size || ups.some(u => u.unsure())) return
-    const names = inPickOrder(held); held.clear()
-    say(note(names), 'blocked')
+    if (!held.size) return
+    if (!mine()) { held.clear(); return }
+    if (ups.some(u => u.unsure())) return
+    sayNames()
   }
   const onLost = (rec: DocRec, why: 'late' | 'refused' = 'refused') => {
     if (picking) { if (!lost.includes(rec.name)) lost.push(rec.name); return }
-    held.add(rec.name)
+    held.set(rec.id, rec.name)
     if (why === 'late') {
       /* its wait ran out: the pick's other files still unconfirmed are said with it, and not again */
-      for (const u of ups) if (u.id !== rec.id && u.unsure()) { u.hush(); held.add(u.name) }
+      for (const u of ups) if (u.id !== rec.id && u.unsure()) { u.hush(); held.set(u.id, u.name) }
     } else {
       const rest = ups.filter(u => u.id !== rec.id && u.unsure())
       if (rest.length) { for (const u of rest) u.onSettle(sayHeld); return }
     }
-    const names = inPickOrder(held); held.clear()
-    say(note(names), 'blocked')
+    sayNames()
   }
   try {
     for (const f of files) {

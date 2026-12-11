@@ -15,6 +15,7 @@ import { DocField } from './InputWindow'
 import { HOOKS } from '../engine/hooks'
 import { initStore } from '../state/store'
 import { docBoot, docWarning, DOC_PUT_LIMIT_MS, type DocDurable } from '../state/docs'
+import { setSession } from '../state/auth'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -54,6 +55,7 @@ beforeAll(() => {
 afterEach(async () => {
   if (root) await act(async () => { root!.unmount() })
   host?.remove(); host = null; root = null
+  setSession(null)
   vi.useRealTimers(); vi.restoreAllMocks()
 })
 afterAll(async () => { await docBoot(null) })
@@ -147,6 +149,80 @@ describe('[DOC-WARNING-WORDS] A — one pick, one note (D3457, D3463)', () => {
     await pick(file('scan1.jpg'), file('photo2.jpg'))
     await act(async () => { await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS + 200) })
     expect(said).toEqual([[TWO, 'blocked']])
+  })
+  /* S1 of chat 352's fix read (all four readers, each with its own proof): the refusal N1 holds for the pick's other
+     file is said from THAT file's settling — which skipped the rule a file's own warning keeps (state/docs.ts docAdd):
+     to the person who attached it, or on the sign-in screen with nobody in, never to someone else who signed in on this
+     page meanwhile (his D3459 — D2205's path lets the next person in while a text save has failed), and never once the
+     document drawer has been booted again. A held note not said is dropped. */
+  const heldThenSettles = (how: 'kept' | 'refused' | 'late'): DocDurable => ({
+    load: () => Promise.resolve([]),
+    put: r => r.name === 'scan1.jpg'
+      ? new Promise<void>((_, no) => { setTimeout(() => no(new Error('quota')), 50) })
+      : new Promise<void>((ok, no) => { if (how === 'kept') setTimeout(ok, 1500); if (how === 'refused') setTimeout(() => no(new Error('quota')), 1500) }),
+  })
+  it.each(['kept', 'refused', 'late'] as const)('S1: a refusal held for the other file is never said to the next person signed in on this page (the other file %s)', async how => {
+    vi.useFakeTimers()
+    await start(heldThenSettles(how))
+    setSession({ user: 'acad', pid: 'stiff', role: 'admin' })
+    await pick(file('scan1.jpg'), file('photo2.jpg'))
+    await act(async () => { await vi.advanceTimersByTimeAsync(100) })
+    expect(said, 'scan1 refused: held while photo2 is unsettled').toEqual([])
+    setSession(null)
+    setSession({ user: 'acad9', pid: 'kes9', role: 'admin' })
+    await act(async () => { await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS + 200) })
+    expect(said, 'the next person reads of a file that is not theirs').toEqual([])
+  })
+  it('S1: …still said to the person who attached it, and on the sign-in screen with nobody in', async () => {
+    vi.useFakeTimers()
+    await start(heldThenSettles('kept'))
+    setSession({ user: 'acad', pid: 'stiff', role: 'admin' })
+    await pick(file('scan1.jpg'), file('photo2.jpg'))
+    await act(async () => { await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS + 200) })
+    expect(said, 'to him').toEqual([[ONE, 'blocked']])
+    said = []
+    await pick(file('scan1.jpg'), file('photo2.jpg'))
+    await act(async () => { await vi.advanceTimersByTimeAsync(100) })
+    setSession(null)
+    await act(async () => { await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS + 200) })
+    expect(said, 'nobody signed in: on the sign-in screen').toEqual([[ONE, 'blocked']])
+  })
+  it('S1: …and never under a document drawer booted since the pick', async () => {
+    vi.useFakeTimers()
+    await start(heldThenSettles('kept'))
+    setSession({ user: 'acad', pid: 'stiff', role: 'admin' })
+    await pick(file('scan1.jpg'), file('photo2.jpg'))
+    await act(async () => { await vi.advanceTimersByTimeAsync(100) })
+    expect(said).toEqual([])
+    await docBoot(healthy())
+    await act(async () => { await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS + 200) })
+    expect(said, "an old boot's held note is not the new boot's to say").toEqual([])
+  })
+  /* S2 of chat 352's fix read (Opus F2): what the pick held was kept by file NAME, so two files of one name — an
+     iPhone's photo picks can share one — one refused and one kept, were said as two files lost */
+  it('S2: two files of one name, one refused and one kept → said as one file lost', async () => {
+    vi.useFakeTimers()
+    let n = 0
+    await start({
+      load: () => Promise.resolve([]),
+      put: () => (n++ === 0
+        ? new Promise<void>((_, no) => { setTimeout(() => no(new Error('quota')), 50) })
+        : new Promise<void>(ok => { setTimeout(ok, 250) })),
+    })
+    await pick(file('image.jpg'), file('image.jpg'))
+    await act(async () => { await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS + 200) })
+    expect(said).toEqual([[ONE, 'blocked']])
+  })
+  it('S2: two files of one name, both refused → said once, as two files lost', async () => {
+    vi.useFakeTimers()
+    let n = 0
+    await start({
+      load: () => Promise.resolve([]),
+      put: () => new Promise<void>((_, no) => { setTimeout(() => no(new Error('quota')), n++ === 0 ? 50 : 120) }),
+    })
+    await pick(file('image.jpg'), file('image.jpg'))
+    await act(async () => { await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS + 200) })
+    expect(said).toEqual([["Couldn't save that document: image.jpg and image.jpg may be gone after a reload. Keep your own copies.", 'blocked']])
   })
   it('(control) a healthy drawer: a file over 8 MB is refused as today, and nothing else is said', async () => {
     vi.useFakeTimers()

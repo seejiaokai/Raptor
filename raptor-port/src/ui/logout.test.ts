@@ -10,7 +10,7 @@ import { logOut, setReloadSeam, reloadHeldForNote, reloadNowForSignIn } from './
 import { toast, clearToast, toastLeftMs } from './toast'
 import { Login } from './Login'
 import { watchSaves } from '../storage/savewait'
-import { docBoot, docAdd, DOC_PUT_LIMIT_MS, type DocDurable } from '../state/docs'
+import { docBoot, docAdd, docPick, docWritesWaiting, DOC_PUT_LIMIT_MS, type DocDurable } from '../state/docs'
 import { initStore, resetSession } from '../state/store'
 import * as auth from '../state/auth'
 import { UNIT, BOOT_UNIT } from '../engine/unitview'
@@ -279,7 +279,7 @@ describe('sign-out', () => {
           expect(auth.SESSION, 'nobody is signed in on the page that still holds the last squadron').toBeNull()
           expect(host.querySelector('#lerr')?.textContent).toBe('')
           expect(calls, 'a reload now would lose the write').toEqual(['flush'])
-          /* the write's wait ends: the page reloads at once — whoever pressed Sign in is not a warning's reader */
+          /* the write's wait ends, and no warning is raised (this drawer has none wired): the page reloads at once */
           await act(async () => { vi.advanceTimersByTime(DOC_PUT_LIMIT_MS) })
           expect(calls).toEqual(['flush', 'reload (signed in: no)'])
           expect(auth.SESSION).toBeNull()
@@ -325,7 +325,42 @@ describe('sign-out', () => {
         expect(calls).toEqual(['flush', 'reload (signed in: no)'])
       })
 
-      it("N3: pressed during the note's wait with a document write waiting — nobody in, the reload when the write's wait ends", async () => {
+      /* S3 of chat 352's fix read (Opus F3; Fable's and Astra's reading A): a press during the write's wait used to make
+         the reload skip the note's time — so the write's own warning, raised when its wait ended or the drawer refused
+         it, was wiped by the reload in the same instant, unread; and the person pressing may be the very one who
+         attached the file, signing straight back in. D3459: the reload waits "until the warning has had its normal time
+         on screen". The press stays held all the while: nobody is let in on the old page. */
+      it.each(['late', 'refused'] as const)("S3: Sign in pressed during the write's wait — the write's warning (%s) still gets its time before the reload, nobody let in", async how => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        await docBoot(how === 'late' ? silent()
+          : { load: () => Promise.resolve([]), put: () => new Promise<void>((_, no) => { setTimeout(() => no(new Error('quota')), 1000) }) })
+        watchSaves(quietSaver() as any)
+        expect(docAdd(file('scan.pdf'), { onLost: () => toast(WARN, 'blocked') }).id).not.toBe('')
+        expect(await logOut()).toBe(true)
+        expect(calls, 'held for the document write').toEqual(['flush'])
+        await withLogin(async signIn => {
+          vi.advanceTimersByTime(500)
+          await signIn('ad9', 'a9')
+          expect(auth.SESSION, 'the press is held').toBeNull()
+          expect(calls).toEqual(['flush'])
+          await act(async () => { await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS) })
+          const left = toastLeftMs()
+          expect(left, 'the warning is up').toBeGreaterThan(1000)
+          expect(calls, 'the reload must not come while the warning still has its time on screen').toEqual(['flush'])
+          expect(auth.SESSION).toBeNull()
+          await act(async () => { vi.advanceTimersByTime(left - 1) })
+          expect(calls, 'still being read').toEqual(['flush'])
+          await act(async () => { vi.advanceTimersByTime(2) })
+          expect(calls).toEqual(['flush', 'reload (signed in: no)'])
+          expect(auth.SESSION, 'nobody was let in meanwhile').toBeNull()
+          await act(async () => { vi.advanceTimersByTime(30000) })
+          expect(calls.length, 'once').toBe(2)
+        })
+      })
+
+      it("N3: pressed during the note's wait with a document write waiting — nobody in, the reload once the write's wait has ended and the note has had its time", async () => {
         vi.useFakeTimers()
         initStore()
         resetSession(admin())
@@ -342,7 +377,13 @@ describe('sign-out', () => {
           expect(auth.SESSION).toBeNull()
           expect(calls).toEqual(['flush'])
           await act(async () => { vi.advanceTimersByTime(DOC_PUT_LIMIT_MS) })
-          expect(calls, 'at once, the note not waited for').toEqual(['flush', 'reload (signed in: no)'])
+          /* S3 of chat 352's fix read: a press no longer cuts a note's time while a write is what holds the reload */
+          const left = toastLeftMs()
+          expect(left, 'the note still has time on screen').toBeGreaterThan(0)
+          expect(calls, 'not over the note').toEqual(['flush'])
+          expect(auth.SESSION).toBeNull()
+          await act(async () => { vi.advanceTimersByTime(left + 1) })
+          expect(calls).toEqual(['flush', 'reload (signed in: no)'])
           expect(auth.SESSION).toBeNull()
           await act(async () => { vi.advanceTimersByTime(30000) })
           expect(calls.length, 'once').toBe(2)
@@ -409,6 +450,70 @@ describe('sign-out', () => {
           await signIn('ad9', 'a9')
           expect(auth.SESSION, 'nobody is signed in on the page that still holds the last squadron').toBeNull()
           expect(calls.length, 'the reload is not called twice').toBe(2)
+        })
+      })
+
+      /* S4 of chat 352's fix read (all three readers; Opus F4 names the Tracker's "Reload site?" answered Cancel): the
+         reload was asked and the browser did not replace the page — the load stopped, or the question was answered
+         Cancel. Every later Sign in used to do nothing, for good. A press on a page still standing more than about 2 s
+         after the reload was asked asks it again; nobody is ever let in on the old page, and N4 keeps: a press within
+         that time does nothing. */
+      it('S4: a reload the browser never carried out is asked again by a later press — never a session, never twice within 2 s', async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        watchSaves(quietSaver() as any)
+        expect(await logOut()).toBe(true)
+        expect(calls).toEqual(['flush', 'reload (signed in: no)'])
+        await withLogin(async signIn => {
+          await signIn('ad9', 'a9')
+          expect(calls.length, 'N4: a press at once does nothing').toBe(2)
+          vi.advanceTimersByTime(1900)
+          await signIn('ad9', 'a9')
+          expect(calls.length, 'N4: still inside the 2 s').toBe(2)
+          vi.advanceTimersByTime(200)
+          await signIn('ad9', 'a9')
+          expect(calls, 'the page is still standing: the reload is asked again').toEqual(['flush', 'reload (signed in: no)', 'reload (signed in: no)'])
+          expect(auth.SESSION, 'nobody is let in on the old page').toBeNull()
+          await signIn('ad9', 'a9')
+          expect(calls.length, 'and not twice within 2 s of that ask').toBe(3)
+          vi.advanceTimersByTime(10 * 60 * 1000)
+          await signIn('ad9', 'a9')
+          await signIn('ad9', 'a9')
+          expect(calls.length, 'ten minutes on: asked once more, the card never dead').toBe(4)
+          expect(auth.SESSION).toBeNull()
+        })
+      })
+
+      /* S1 of chat 352's fix read, by the route the readers walked (Astra's proof): a refusal held for the pick's other
+         file, a text save failed, sign-out, and — as his held D2205 still allows — the next person signs in on this
+         page. The other file then settles: nothing of the last person's file is said to the one now signed in, and the
+         write's place in the waiting count is still let go. */
+      it.each(['kept', 'refused', 'late'] as const)("S1: the last person's held document refusal is not said to the next person signed in under D2205 (the other file %s)", async how => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        await docBoot({
+          load: () => Promise.resolve([]),
+          put: r => r.name === 'private-scan.pdf'
+            ? new Promise<void>((_, no) => { setTimeout(() => no(new Error('quota')), 50) })
+            : new Promise<void>((ok, no) => { if (how === 'kept') setTimeout(ok, 1500); if (how === 'refused') setTimeout(() => no(new Error('quota')), 1500) }),
+        })
+        const said: string[] = []
+        expect(docPick([file('private-scan.pdf'), file('photo.pdf')], m => { said.push(m) })).toHaveLength(2)
+        await vi.advanceTimersByTimeAsync(100)
+        expect(said, 'held while the other file is unsettled').toEqual([])
+        expect(docWritesWaiting()).toBe(1)
+        const { saver } = failingSaver()
+        watchSaves(saver as any)
+        expect(await logOut()).toBe(true)
+        await withLogin(async signIn => {
+          await signIn('ad9', 'a9')
+          expect(auth.SESSION?.user, 'D2205: the sign-in goes on, on this page').toBe('acad9')
+          await act(async () => { await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS + 200) })
+          expect(docWritesWaiting(), 'the write is let go all the same').toBe(0)
+          expect(said, 'the next person reads of a file that is not theirs').toEqual([])
+          expect(calls, 'and is never signed out by a reload').toEqual(['flush'])
         })
       })
 

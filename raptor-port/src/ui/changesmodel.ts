@@ -25,8 +25,10 @@ import { ridKey, posKey } from '../engine/rowids'
 import { PEOPLE } from '../engine/people'
 import { INPUTS, idsOf, inpById, inpLabel, leadOf } from '../engine/inputs'
 import { namesOf } from './inputscal-model'
-import { dayApproved, approvedDays, signShown, SIGN_ROLES } from '../engine/publish'
+import { dayApproved, approvedDays, signShown, SIGN_ROLES, SCHED } from '../engine/publish'
 import { inVersionLook } from './html'
+import { getVersion } from '../state/store'
+import { isCommitting } from '../command'
 
 export type CLine = {
   rows: ELogRow[]; seqs: number[]; t: number; pid: string | null; who: string
@@ -550,10 +552,38 @@ export function dayCounts(isNew: IsNew = r => isNewToMe(r)): Record<string, { fr
    record, the loaded week, who is looking, and the sign-off boxes AS SHOWN on the loaded week's days (the netting reads
    them — signShown — and they empty with no line written: a publish's Undo, schedPostRestore, R10 of chat 346's reads;
    and a box whose day's content moved out from under it, such as a ground row reordered with ▲/▼, which writes no line
-   and leaves the stored box as it was — N2 of chat 351's fix read). signShown's content check is remembered once a
-   repaint (publish.ts currentBind, passMemo), so the key costs little. */
+   and leaves the stored box as it was — N2 of chat 351's fix read).
+   THE BOXES AS SHOWN ARE WORKED OUT ONCE PER CHANGE OF THE STORE, not on every read of the key (S5 of chat 352's fix
+   read — a fresh Opus reader's F5): each look reads signShown → the content binding (publish.ts currentBind: digest,
+   pending comparison, OIL evidence) for all seven days, and the key is read by every day heading's chip — each in its
+   own day's read pass, which shares nothing with the next day's — and by the top bar's icon outside any pass; with a
+   week signed that was about 45% of a week's paint. The look is kept until the store's version moves (state/store.ts —
+   every change of the scheduler's store ends in a notify, the edits that write no line too: an engine edit's markEdit
+   asks HOOKS.renderStatus, which notifies, so a ground row's ▲/▼ moves it), or the history's place, the loaded week, the
+   stored boxes and their bindings, or the day objects (a preview's snapshot swap, publish.ts withDaySnap, puts another
+   object in DAYS); and it is never kept while a command is in flight — its notify is held to its end
+   (command/commit.ts deferEffect), so the version has not moved yet, and a refused one is rolled back with no notify. */
 let MEMO = { k: '', v: {} as Record<string, { fresh: number; all: number }>, week: -1 }
-const shownBoxes = () => weekDates(CURWEEK).map((_, di) => { const b: Record<string, string> = signShown(di); return (SIGN_ROLES as any[]).map(r => b[r[0]] || '').join(',') }).join('|')
+/* the STORED boxes, read on every look — each role's name and the binding object it signed (setSign writes a fresh one,
+   signClear and stripSign take it away), so an engine call that empties a stored box with no notify of its own
+   (publish.ts signClear — its callers wrap it in a command that notifies at its end, but it can be called bare) still
+   moves the key. Compared by value and by object, never as a JSON string: the bindings carry the pending comparison, and
+   a week's run to some 80,000 characters */
+const storedBoxes = (n: number): unknown[] => {
+  const s: any = SCHED.sign || {}, b: any = SCHED.signBind || {}, out: unknown[] = [s, b]
+  for (let di = 0; di < n; di++) { const g = s[di], x = b[di]; out.push(g, x); for (const r of SIGN_ROLES as any[]) out.push(g && g[r[0]], x && x[r[0]]) }
+  return out
+}
+const sameAll = (a: unknown[], b: unknown[]) => a.length === b.length && a.every((x, i) => x === b[i])
+let SHOWN = { ver: -1, next: -1, len: -1, wk: '' as unknown, st: [] as unknown[], days: [] as unknown[], v: '' }
+const shownBoxes = (): string => {
+  const days = weekDates(CURWEEK), ver = getVersion(), busy = isCommitting(), st = storedBoxes(days.length)
+  if (!busy && SHOWN.ver === ver && SHOWN.next === ELOG.next && SHOWN.len === ELOG.rows.length && SHOWN.wk === CURWEEK
+    && sameAll(SHOWN.st, st) && sameAll(SHOWN.days, DAYS)) return SHOWN.v
+  const v = days.map((_, di) => { const b: Record<string, string> = signShown(di); return (SIGN_ROLES as any[]).map(r => b[r[0]] || '').join(',') }).join('|')
+  if (!busy) SHOWN = { ver, next: ELOG.next, len: ELOG.rows.length, wk: CURWEEK, st, days: DAYS.slice(), v }
+  return v
+}
 const memoKey = () => `${ELOG.next}|${ELOG.rows.length}|${SEEN_VER}|${CURWEEK}|${me() || ''}|${shownBoxes()}`
 export function chgDayCounts(di: number): { fresh: number; all: number } {
   const k = memoKey()

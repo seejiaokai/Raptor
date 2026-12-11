@@ -95,3 +95,36 @@ straight after publishing with nothing pending the heading reads "7 changes" (si
 sheet's R9 fall-back); Unpublish → "1 change" (R1's reading's case); the OG tag is a mark, not a control; on the phone a
 finger let go over the top bar takes the man off (chat 345's record). **Still owed:** walker A (sign-out, after N3/N4),
 the read of this round's fixes (N1, N2, N7, N3, N4 — a fresh Opus, Astra; Fable on N3/N4), the sheet's close.
+
+## Chat 352 — fix round 2: N3, N4 built; the blind reads of round 2's fixes (11 Dec 26)
+
+**Built:** a code-check finding on N1's fix (`state/docs.ts`, a name looked up in an array inside a loop — now a Set;
+GitHub's code check had failed on it) — `902773908`; **N3 and N4** by a fresh Fable builder, red-first — `87ca3d1d4`
+(`ui/logout.ts` signInWaitsForReload, goReload, `storage/savewait.ts` onlyDocWritesWaiting, `ui/Login.tsx`; 8 tests
+added to `ui/logout.test.ts`, 6 failed before; 13 related files, 245 tests, green on the host's run; the build and its
+type check clean; GitHub's run green). Its report: `D:/raptor-work/352/reads/fable-builder-report.md`.
+
+**The reads** — four readers, each in its own exported copy of 87ca3d1d4 (`D:/raptor-work/352/rc-<name>`, made by
+`D:/raptor-work/352/make-copies.mjs`), blind to each other: Astra, a fresh Opus, a fresh Fable (the shared brief
+`D:/raptor-work/352/fix-read-brief.md`, Fable's weight on N3/N4) and the security read, a fresh Opus
+(`security-brief.md`). Reports `D:/raptor-work/352/reads/`. Every proof below run by the host on its copy and seen to
+fail as claimed.
+
+| # | Finding | Readers | Reproduced | Disposition |
+|---|---|---|---|---|
+| S1 | N1's fix let a held refusal escape the who-is-in check: a refusal held while the pick's other file is still on its way is said from that file's settle callback, so the next person — signed in on the page under D2205's path (a text save failed) — is told of the last person's file ("it may be gone…", or naming it) | Security 1, Fable 1, Opus F1, Astra F1 — all four | YES — every reader's proof (2 + 2 + 1 + 3 fail) | **To fix (round 3, a fresh Fable builder):** the pick records who picked and under which drawer; one helper says the held names only to the picker or the empty sign-in screen, else drops them (D3459) |
+| S2 | N1's fix: two files of one name, one refused and one kept, read "image.jpg and image.jpg may be gone … copies" | Opus F2 | YES | **To fix (round 3):** what is held keyed by file, not by name |
+| S3 | N3's fix: Sign in pressed during a document write's wait made the reload wipe the write's later warning at once, unread (`SIGNIN_PRESSED` → no note time) — the presser may be the person who attached it | Opus F3; Fable and Astra: the reading is the owner's | YES — 5,940 ms of the note's time left at the reload | **To fix (round 3):** D3459's letter — the reload waits until the warning has had its normal time; the press stays held, nobody in. R2's own case (a note already up at the press reloads at once) is left as built and put to him |
+| S4 | N4's fix: once the reload is asked, a page the browser did not replace (the load stopped; "Reload site?" answered Cancel — the Tracker's unsaved chart) keeps Sign in dead for good, nothing said | Security 2, Fable 2, Opus F4 | YES — all three proofs | **To fix (round 3):** a press more than about 2 s after the reload was asked asks it again; nobody let in |
+| S5 | N2's fix: the count's memory key works out every signed day's shown boxes on every read — about 45% of a signed week's paint (≈ +50 ms a repaint on a phone); its comment says it costs little | Opus F5 (measured) | YES — its measuring test's figures | **To fix (round 3, a fresh Opus builder):** the shown boxes worked out once per change, not once per day heading |
+| S6 | A text save written but not yet sent (the saver's 300 ms wait) counts as D2205's endless hold, so a press inside it gets in on the old page; the builder found the same with a text save in flight — candidates: the midnight checks waking with nobody in | Security (narrow twin, not proven), the Fable builder | not proven | **To file, with D2205** — the same family as his held ruling; put with it |
+
+**Readings, ruled by the readers:** N3's held press with nothing on screen for up to 3 s, then a reload that clears the
+typed name and password (Fable B, Opus) — the owner's to decide beside D2205 ("held until that save lands, the look
+drawn first"); R3's kept warning (Astra) — the owner's, as before. **Hardening for the database step:** the flush
+before sign-out finishes within microtasks today; with a truly asynchronous store a press could land during it (Fable).
+**Tidiness (filed):** the comment above `reloadHeldForNote` is untrue now (fixed in round 3 where touched);
+`state/changelines.ts` LINE_UNIT's comment "forgotten past the Undo's reach" is untrue since N7, and that map is still
+capped at 500 (no fault found); `onlyDocWritesWaiting` is also true while a text save is in flight; `SIGNED_OUT` stays
+true after a sign-in on the old page; `onSettle` also fires when an upload's wait ends unresolved;
+`onlyDocWritesWaiting` restates `saveWaiting`'s text test.
