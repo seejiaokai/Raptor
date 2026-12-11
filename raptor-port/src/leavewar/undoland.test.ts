@@ -115,4 +115,24 @@ describe('an Undo from another page with Balances left up (D672, D3606)', () => 
     expect(lwPage()).toBe('balances')
     setBalancesUp(false)
   })
+  /* WALKER C OF THE RE-WALK (chat 357, 11 Dec 26): the holiday above landed on the grid, but leave PLACED AND APPROVED on
+     the grid (Auto-approve on — `lw.placeApproved`), Balances left up, Undo pressed on Inputs, came forward on Balances:
+     the day undone never shown. Redo the same. */
+  it('leave placed and approved on the grid, Balances left up, Undo then Redo pressed on Inputs: the grid in front, the day asked', async () => {
+    const { lwPage, setBalancesUp } = await import('./ui/lwnav')
+    const { placeApproved } = await import('./state/store')
+    setPage('leavewar')
+    const pid = getState().people[0].id
+    expect(placeApproved([{ personId: pid, date: '2026-09-15' }], 'LL').written).toBe(1)
+    setBalancesUp(true)
+    setPage('inputs')
+    expect(globalUndo().ok).toBe(true)
+    expect(lwPage(), 'Undo: the grid, not Balances').toBe('grid')
+    expect(ask()).toMatchObject({ date: '2026-09-15', soft: true })
+    setBalancesUp(true)
+    setPage('inputs')
+    expect(globalRedo().ok).toBe(true)
+    expect(lwPage(), 'Redo: the grid, not Balances').toBe('grid')
+    setBalancesUp(false)
+  })
 })
