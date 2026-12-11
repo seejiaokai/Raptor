@@ -78,6 +78,11 @@ jobs:
       # inverted, a leg with no report, and a canary it cannot read (a second or less).
       - name: The runner guard's tests
         run: node --test raptor-port/scripts/held-by-runners.test.mjs
+      # The hosting trial's publishing script's own tests (chat 313, 7 Dec 26 — his D3366, [M365-HOSTING-TRIAL] T4): every
+      # refusal, and a fake run of each step proving nothing is sent when the account or environment is not the test
+      # one (a second or less). Here so every pull request runs them — the script itself runs only on his PC.
+      - name: The publishing script's tests
+        run: node --test raptor-port/scripts/pa-publish.test.mjs
       # The when-needed sort's own tests ([RULES-SECTION-SORT], chat 347, 11 Dec 26): the gate below fails a ruling new on
       # the general rulings page that belongs in a section of how-we-work-when-needed.md; these prove it still names the
       # section, and that the page's pointers and the guide's sections still meet (a second or less).
@@ -87,3 +92,10 @@ jobs:
         env:
           DOCSGUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node raptor-port/scripts/docsize.mjs
+      # LAST, so Node 22 is set for this step alone and every step above keeps the runner's own Node. The Power Apps build
+      # check's tests (chat 329, 9 Dec 26) need Node 22.15 or later for their stand-in for Vite; no install.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The Power Apps build check's tests
+        run: node --test raptor-port/scripts/powerapps-build-check.test.mjs

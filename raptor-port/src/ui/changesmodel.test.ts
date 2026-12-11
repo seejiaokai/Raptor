@@ -345,6 +345,58 @@ describe('the counts', () => {
   })
 })
 
+/* THE COUNTS READ THE NET CHANGE ([DRAFT-COUNT-AFTER-UNDO] — his D3461, D3462; D118, D170). The plan's fresh Fable read
+   (docs/superpowers/briefs/2026-12-11-draft-count-plan-fable-read.md) — F2: a published day's gold dot; F3: a change you saw,
+   put back since, is still new to you. The window's lists are unchanged (linesFor lists every line — D338 (4)). */
+describe('the counts read the net change (D3461, D3462)', () => {
+  const TUE = '2026-07-14'
+  const SODB = { key: 'a:1.5.0', lbl: 'Programme · SODB' }
+  it('a step undone counts nothing, nor its Undo line; a Redo brings it back (D3461)', () => {
+    put(row({ ...SODB, from: '—', to: 'bane', step: 'p.s1' }), row({ lbl: 'Undo — x', sect: 'day', rv: 'undo', steps: ['p.s1'] }))
+    expect(dayCounts(newTo('stiff'))[TUE]).toEqual({ fresh: 0, all: 0 })
+    expect(linesFor([TUE], newTo('stiff')), 'the window still lists both').toHaveLength(2)
+    put(row({ lbl: 'Redo — x', sect: 'day', rv: 'redo', steps: ['p.s1'] }))
+    expect(dayCounts(newTo('stiff'))[TUE]).toEqual({ fresh: 1, all: 1 })
+  })
+  it('an Undo line kept before the marks existed counts as it always did (D56)', () => {
+    put(row({ ...SODB, from: '—', to: 'bane' }), row({ lbl: 'Undo — x', sect: 'day' }))
+    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(2)
+  })
+  it('a time typed and typed back counts nothing; typed twice to a new value counts one', () => {
+    const STR = { key: 'ap:1.1.str', lbl: 'Programme · MASS BRIEF · start' }
+    put(row({ ...STR, from: '06:00', to: '06:15' }), row({ ...STR, from: '06:15', to: '06:00' }))
+    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(0)
+    put(row({ ...STR, from: '06:00', to: '06:30' }), row({ ...STR, from: '06:30', to: '06:45' }))
+    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(1)
+  })
+  it('F2: a published day keeps its gold dot — put on, published, then taken off by someone else is a change', () => {
+    put(row({ ...SODB, from: '—', to: 'bane', pid: 'stiff' }), row({ lbl: 'Published — the Original', sect: 'day', pid: 'stiff' }),
+      row({ ...SODB, from: 'bane', to: '—', pid: 'rocky' }))
+    expect(dayCounts(newTo('stiff'))[TUE], 'the put-on, the publish\'s own line, the take-off').toEqual({ fresh: 1, all: 3 })
+  })
+  it('F3: a move you have seen, dragged back by someone else since, is still new to you', () => {
+    put(row({ key: 'a:1.3.0', lbl: 'Programme · MET', from: 'bane', to: '—' }), row({ ...SODB, from: '—', to: 'bane' }))
+    const seen = n
+    put(row({ ...SODB, from: 'bane', to: '—' }), row({ key: 'a:1.3.0', lbl: 'Programme · MET', from: '—', to: 'bane' }))
+    const isNew = (r: ELogRow) => r.seq > seen
+    expect(dayCounts(isNew)[TUE], 'nothing changed on the day; one move new to you').toEqual({ fresh: 1, all: 0 })
+  })
+  it('D3462: someone else\'s change and their Undo, never seen in between: nothing new', () => {
+    put(row({ ...SODB, from: '—', to: 'bane', step: 'p.s2' }), row({ lbl: 'Undo — x', sect: 'day', rv: 'undo', steps: ['p.s2'] }))
+    expect(weekNew(newTo('stiff'))).toBe(0)
+  })
+  /* chat 345's FULL check, walker W2-1 (11 Dec 26; Fable's M1, designed blind, reproduced on the built app — the history
+     the probe dumped: the put-on, "Published — the Original" (its step undone by the next line), the take-off by hand):
+     a publish taken back by Undo leaves the day not yet published, so it is no cut — the man put on before it and taken
+     off by hand after it net to nothing, as on any draft day (D3461, D118) */
+  it('a publish taken back by Undo is no cut: on before it, off after it by hand, counts nothing (D3461)', () => {
+    put(row({ ...SODB, from: '—', to: 'bane', step: 'p.s1' }), row({ lbl: 'Published — the Original', sect: 'day', step: 'p.s6' }),
+      row({ lbl: 'Undo — publishing a day', sect: 'day', rv: 'undo', steps: ['p.s6'] }), row({ ...SODB, from: 'bane', to: '—', step: 'p.s8' }))
+    expect(dayCounts(newTo('stiff'))[TUE]).toEqual({ fresh: 0, all: 0 })
+    expect(linesFor([TUE], newTo('stiff')), 'the window still lists all four').toHaveLength(4)
+  })
+})
+
 /* SEVERAL PEOPLE FILED TOGETHER ARE ONE ITEM (owner D663, 7 Oct 26: "in the changes window a group filing is one item —
    its kind and how many people, the names listed under it — not a line for each man"). The history still writes a line
    for each man (the plan §3.13: "To go out" finds a line by its man); each carries its record's group id, and "Group
@@ -544,5 +596,58 @@ describe('a standby row on the changes window', () => {
     expect(itemOf(row({ key: 'ff:1.9.0.ld', lbl: 'AV · end' })).detail, 'a standby row gone since').toBe('End')
     expect(itemOf(row({ key: 'ff:1.9.0.to', lbl: 'VL · take-off' })).detail, 'a flying row gone since').toBe('Take-off')
     expect(itemOf(row({ key: 'ff:1.0.0.to', lbl: 'VL · take-off' })).detail, 'a live flying row').toBe('Take-off')
+  })
+})
+
+describe('R1 (chat 346 reads — Opus 1, Fable F1): a publish withdrawn by the Unpublish button is no netting point', () => {
+  const SODB = { key: 'a:1.5.0', lbl: 'Programme · SODB' }
+  const TUE = '2026-07-14'
+  it('put on before the publish, the Original withdrawn, taken off after → no count (the man is where he started)', () => {
+    put(row({ ...SODB, from: '—', to: 'bane', step: 'p.s1' }), row({ lbl: 'Published — the Original', sect: 'day', step: 'p.s6' }),
+      row({ lbl: 'The Original withdrawn', sect: 'day', step: 'p.s7' }), row({ ...SODB, from: 'bane', to: '—', step: 'p.s8' }))
+    expect(linesFor([TUE], newTo('stiff')), 'the window still lists all four').toHaveLength(4)
+    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(0)
+  })
+  it('a published day whose amendment is withdrawn: the netting point goes back to the Original\'s publish', () => {
+    put(row({ ...SODB, from: '—', to: 'bane' }), row({ lbl: 'Published — the Original', sect: 'day' }),
+      row({ ...SODB, from: 'bane', to: 'hex' }), row({ lbl: 'Published — AL1', sect: 'day' }),
+      row({ lbl: 'AL1 withdrawn', sect: 'day' }), row({ ...SODB, from: 'hex', to: 'bane' }))
+    /* after the Original: bane → hex, then hex → bane — put back; the AL1 publish and its withdrawal count nothing; before
+       the Original's publish (the put-on and the publish's own line) counts as it always did (F2 above) */
+    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(2)
+  })
+  it('(left as it was) a publish still standing is the netting point: put on, published, taken off → 3 (F2 above)', () => {
+    put(row({ ...SODB, from: '—', to: 'bane' }), row({ lbl: 'Published — the Original', sect: 'day' }), row({ ...SODB, from: 'bane', to: '—' }))
+    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(3)
+  })
+  it('(left as it was) the Undo of an Unpublish leaves the publish standing', () => {
+    put(row({ ...SODB, from: '—', to: 'bane' }), row({ lbl: 'Published — the Original', sect: 'day' }),
+      row({ lbl: 'The Original withdrawn', sect: 'day', step: 'p.s7' }), row({ lbl: 'Undo — Unpublish', sect: 'day', rv: 'undo', steps: ['p.s7'] }),
+      row({ ...SODB, from: 'bane', to: '—' }))
+    expect(dayCounts(newTo('stiff'))[TUE]!.all, 'the put-on, the publish, the take-off — the withdrawal and its Undo nothing').toBe(3)
+  })
+})
+
+describe('R5 (chat 346 reads — Astra 4, Fable F3): a note’s words and its public / scheduler-only switch count apart', () => {
+  /* state/changelines.ts keeps the switch's line under the note's own key ("pn:<day>") — the key its words ride too */
+  const NOTE = { key: 'pn:1', lbl: 'Programme notes' }
+  const PUB = { ...NOTE, lbl: 'Programme notes · view-only' }
+  const TUE = '2026-07-14'
+  it('made public, its words changed, made scheduler-only again → "1 change" (the words)', () => {
+    put(row({ ...PUB, from: 'scheduler-only', to: 'public', step: 'p.s1' }),
+      row({ ...NOTE, from: 'old words', to: 'new words', step: 'p.s2' }),
+      row({ ...PUB, from: 'public', to: 'scheduler-only', step: 'p.s3' }))
+    expect(linesFor([TUE], newTo('stiff')), 'the window still lists all three').toHaveLength(3)
+    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(1)
+  })
+  it('its words changed, then made public → "2 changes"', () => {
+    put(row({ ...NOTE, from: 'old words', to: 'new words', step: 'p.s2' }),
+      row({ ...PUB, from: 'scheduler-only', to: 'public', step: 'p.s1' }))
+    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(2)
+  })
+  it('words typed back by hand, then public and back again → no count (before: "1 change")', () => {
+    put(row({ ...NOTE, from: 'old words', to: 'new words' }), row({ ...NOTE, from: 'new words', to: 'old words' }),
+      row({ ...PUB, from: 'scheduler-only', to: 'public' }), row({ ...PUB, from: 'public', to: 'scheduler-only' }))
+    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(0)
   })
 })

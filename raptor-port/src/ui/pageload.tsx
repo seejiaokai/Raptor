@@ -86,7 +86,12 @@ export function DownloadedPage({ page, name, download: { Page, src }, active, un
     setTrying(true)
     const t0 = Date.now()
     const who = SESSION?.user
-    void freshPageFiles(src).then(came => {
+    /* IN THE POWER APPS BUILD THE FRESH FETCH IS SKIPPED ([M365-HOSTING-TRIAL], the plan's T3 (a)): the player's content
+       rules refuse the app's own fetch of its file list and files, so it could never succeed and Retry would only ever
+       bring the card back. There Retry goes straight to the same guards below, then the reload. Whether the player's
+       reload alone brings a failed file back on an iPhone is the trial walk's to answer (a platform flag, D1551). Every
+       other build fetches as before: this test is fixed at build time and dropped there, byte for byte. */
+    void (import.meta.env.MODE === 'powerapps' ? Promise.resolve(true) : freshPageFiles(src)).then(came => {
       if (!alive.current) return
       /* the reload only while it can do no harm (the fresh code read of 4 Nov 26): every file came; no save is waiting,
          which a reload would ask about ("Leave site?") or, on an iPhone, lose unasked; and he is still on this page in the

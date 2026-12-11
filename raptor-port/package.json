@@ -5,6 +5,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:powerapps": "tsc -b && vite build --mode powerapps --outDir dist-powerapps",
+    "check:powerapps-build": "node scripts/powerapps-build-check.mjs",
+    "publish:powerapps": "node scripts/pa-publish.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
@@ -22,6 +25,7 @@
     "lint:changed": "node scripts/code-check.mjs"
   },
   "dependencies": {
+    "@microsoft/power-apps": "1.6.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },

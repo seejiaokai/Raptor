@@ -1,0 +1,11 @@
+# Pair check: D3460 against D118 and D170 (fresh reader, read only)
+
+**1. One point lost.** D118's lasting ask: a day not yet published counts the way a published day's pending does, per change and never by the cells touched (his complaint: a move read 2, a new puck in a crowd read 0). The old line kept this as a general rule. The new line keeps only "counts a move as one change", so "never by the cells touched" (and the added puck) has left the page. D118's mark still says it. Everything else is kept: no hand-over button; new to you until marked seen, in your own view only; the count opens the window; the OG tag, plain white and dotted, never gold or amber; the headings as they are. The grouping by person is on the Group-by line (D340) and the published pending on the "N pending" line.
+Fix: "a day not yet published counts its changes as a published day's pending does — a move one, never by the cells touched — but a change and then its Undo, or a move put back, read "2 changes" in its heading, …"
+
+**2. Marks: OK, with one small fix.** D170's mark is exact. D118's mark is accurate, but "the rest stands:" followed by a list reads as the whole of the rest, which also holds the OG tag (D172) and the hand-over part D170 replaced. Fix: "the rest stands, among it: …".
+
+**3. "or a move put back": supported, no need to put it to him.** Fable's view, in its "For him" part, answered D with: "a puck dragged back by hand would still read 2. You ruled that case on 28 Sep." He answered "A-E as recommended", and the point rests on D338 (4). "Where a published day's pending counts nothing for them" also holds: pending is the net difference (D99, D119), and D338 (4) gives To go out 0. The row calls this a "reading", which undersells it. Optionally it could say the point was in the view he accepted.
+Minor: by D338 (2) a change and Undo by someone else reads "2 new"; "2 changes" is D3460's wording, so it stands.
+
+**4. The other line: misleading, remove it.** "One changes window…" describes the window: what it covers, its movement and size, the day picker, a tap taking you to the change. D3460 sets none of that. Its heading count is stated in full, with its citation, on the "No hand-over button" line. Fix: drop "D3460" from that line's citations. Its number keeps its home on the other line.
