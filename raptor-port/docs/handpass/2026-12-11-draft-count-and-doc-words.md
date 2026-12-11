@@ -347,7 +347,7 @@ on the sign-in screen before the reload (D3459 PASS).
 ## §12's boxes
 - [x] The eight questions answered and the tier chosen, in writing — FULL (the head of this sheet).
 - [x] Applicable rulings listed; any clash flagged and resolved — the rulings table; no clash.
-- [ ] `npm run readings` shows no reading "not asked" on what this change builds — **D3459's R3 reading still to put to him, on the look card** (and the readings listed in F5–F8, F10, F17 and his look card).
+- [x] `npm run readings` shows no reading "not asked" on what this change builds — D3459's R3 reading answered by his D3469 (chat 358, his look card J1, as built), the code's two tags now cite it; F5, F8, F17 and the published day's "7 changes" moved to [DRAFT-COUNT-HANDOVER] (its drawing goes to him first), F6 by his D3493 (look card J2), F7 settled by his D3466, F10 by D3469; F11 and F18's second half as built, rare.
 - [x] Roll-call complete — every row YES or NO-because with its reason; the MISSING list closed.
 - [x] The exact production build was driven, at both widths — each round's frozen build, desktop 1229 × 584 at 1.25 and the phone 402 × 874.
 - [x] The fixture was created through the app's own controls — every walker's world (W4's one call, `raptorRole('admin')` for Hex, named in its report).
@@ -356,10 +356,10 @@ on the sign-in screen before the reload (D3459 PASS).
 - [x] The real downstream result was observed — the saved history after a reload and a sign-out; what the next person sees; the Tracker's saved edit (G5).
 - [x] Tests use production routes, or say what they prove — the count's tests drive the real drop and the top bar's Undo; the matrix and cells set the waiting state directly and are named as cells, the doors pressed by the walks.
 - [x] One red break test per wired surface — 25 of 25 caught (above).
-- [ ] The five gates pass — green on GitHub at the last code change; the push of the two new test files to be read green (closing report); the PC's probes 4 of 6, the 2 red older and filed.
+- [x] The five gates pass — green on GitHub at the last code change and on the two new test files (8642a3285, read by chat 355); chat 358's push (two code comments citing D3469) read green before his "merge live"; the PC's probes 4 of 6, the 2 red older and filed.
 - [x] Required model reads done, reconciled, every finding dispositioned against `main` — rounds 1–6, four readers each (the findings file); round 6 none.
 - [x] The sheet exists with its pictures, and names what was NOT walked.
-- [ ] The owner's look — **owed**: his look card (chat 354's block, (b)).
+- [x] The owner's look — his look card, https://claude.ai/artifact/6B7JVAk32RUpfjgBLC6ysG (chat 358): J1 A (D3469), J2 A (D3493), J3 D (D3468, how we work); the rest of the carried list sorted there — settled by his rulings, moved to [DRAFT-COUNT-HANDOVER], or as built and rare.
 
 ## Walk line
 `Walk: docs/handpass/2026-12-11-draft-count-and-doc-words.md · 2,780 pictures (17 kept) · 24 surfaces · 92 orders · MISSING: 0 — R16, D3, D9 NO-because (no second squadron; no screen reaches them)`

@@ -6,8 +6,8 @@
    the one it fixed; a fix now runs these and changes no cell it did not mean to.
    Astra's own note on them stands: they record the behaviour, the excluded D2205 paths included (F, Q — a text save
    failed or unsent lets a right password in on this page); a passing cell is evidence of behaviour, not approval of
-   what is still his to settle — the warning already up keeping its time (READING D3459, open), and the unknown name
-   and the wrong password, both questions on his look card.
+   what was his to settle — the warning already up keeping its time (ruled D3469, as built), and the unknown name
+   and the wrong password, both as built.
    THE CELLS FIX ROUND 6 ADDED are the second loop, below: S2 and R beside a save being sent (V1, V2 of that read). */
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'

@@ -68,7 +68,7 @@ async function signOut(): Promise<boolean> {
   if (SESSION) { OUT_BY = whoKey(SESSION); OTHER_PRESSED = false }
   /* A DOCUMENT WARNING ALREADY UP AT THE PRESS STAYS FOR THE TIME IT HAD LEFT (the reads of 11 Dec 26, combined R3 —
      his D3459: the reload waits "until the warning has had its normal time on screen"; that this covers a warning
-     raised BEFORE the press, not only after it, is READING D3459, put to him). The session reset takes every
+     raised BEFORE the press, not only after it, ruled D3469). The session reset takes every
      other note down, as it always did ([ACCOUNTS]); this one it leaves, and reloadOnceRead below waits for it. */
   const up = toastShowing()
   if (up && up.kind === 'blocked' && up.msg.startsWith(DOC_WARNING_LEAD)) keepToast(() => resetSession(null))
