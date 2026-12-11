@@ -58,6 +58,25 @@ export function setBalancesUp(v: boolean) {
 /** which page stands in the grid card's place now — Approvals' slim bar shows the grid */
 export const lwPage = (): LwPage => (appr === 'page' ? 'approvals' : bal ? 'balances' : 'grid')
 
+/* BALANCES' WORDS AND VIEW OUTLIVE THE PAGE (his D3610, 11 Dec 26 — Q9 A of round 3): his words in "Find a person", the
+   box open on a phone and the Balances / Days taken view are kept until he picks another squadron or signs out, whichever
+   way he leaves Balances — another page (the page stays mounted, D3606) or one of the war's own tabs, which takes the page
+   away. So they live here, with the squadron they were typed under: the page reads them as it comes up, and words kept
+   under another squadron come back empty, the view kept (D3318's F). The war taken away — a sign-out that cannot reload —
+   forgets them (LeaveWarPage.tsx); a sign-out that reloads starts from nothing anyway. View state only — not saved, not
+   undone, repaints nothing. */
+export type BalKept = { unit: string; view: 'bal' | 'taken'; q: string; searching: boolean }
+let balKept: BalKept | null = null
+export function balKeptFor(unit: string): Omit<BalKept, 'unit'> {
+  if (!balKept) return { view: 'bal', q: '', searching: false }
+  return balKept.unit === unit ? balKept : { view: balKept.view, q: '', searching: false }
+}
+export function keepBal(k: BalKept) { balKept = k }
+export function forgetBal() { balKept = null }
+/** every swap of the war's squadron (sync.ts swapWarWorld) empties the words, the view kept — so a round trip
+ *  142 → 149 → 142 made while Balances is not up never brings them back (never kept per squadron, D3317) */
+export function dropBalWords() { if (balKept) balKept = { ...balKept, q: '', searching: false } }
+
 /* A DAY ASKED FOR FROM OUTSIDE THE PAGE (M4 9.6 — the bell's Leave War line): the page is not on screen yet, so the ask
    waits here and the page's landing takes it INSTEAD of its own first-visit landing (LeaveWarPage.tsx). */
 let ringAsk: { personId: string; date: string } | null = null

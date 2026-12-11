@@ -25,7 +25,7 @@ import { setInpView, setSansHl, SANSHL } from '../state/view'
 import { Shell } from './Shell'
 
 withThird()
-afterEach(() => { cleanup(); setInpView('cal'); setSansHl(null) })
+afterEach(async () => { cleanup(); setInpView('cal'); setSansHl(null); (await import('../leavewar/ui/lwnav')).forgetBal() })
 
 const pick = async (u: string) => { await act(async () => { await pickSquadron(u) }) }
 const val = (el: Element | null) => (el as HTMLInputElement | HTMLSelectElement).value
@@ -172,6 +172,42 @@ describe('his D3316 / D3318 — the Leave War\'s Balances (D, F): "Find a person
       expect(lwPage(), 'the page kept').toBe('balances')
       expect(val(v.getByTestId('bal-search')), 'the box emptied').toBe('')
       expect(v.getByTestId('bal-view-taken').getAttribute('aria-pressed'), 'Days taken kept').toBe('true')
+    } finally { setBalancesUp(false) }
+  })
+  /* HIS D3610 (11 Dec 26, his Q9 A): the words now outlive the Balances page within the war's own tabs, so a change of
+     squadron made while the Grid is in its place must still empty them for the next Balances (D3318), Days taken kept */
+  it('on the Grid tab, the squadron changed: back on Balances, Days taken, the box empty', async () => {
+    signInAs('saber')
+    const { LeaveWarPage } = await import('../leavewar/LeaveWarPage')
+    const { setBalancesUp } = await import('../leavewar/ui/lwnav')
+    try {
+      const v = render(<LeaveWarPage active={true} />)
+      await press(v.getByTestId('lw-tab-balances'))
+      await press(v.getByTestId('bal-view-taken'))
+      await change(v.getByTestId('bal-search'), 'Ran')
+      await press(v.getByTestId('lw-tab-grid'))
+      await pick('u149')
+      expect(worldUnit(), 'the war swapped to 149').toBe('u149')
+      await press(v.getByTestId('lw-tab-balances'))
+      expect(val(v.getByTestId('bal-search')), 'the box emptied').toBe('')
+      expect(v.getByTestId('bal-view-taken').getAttribute('aria-pressed'), 'Days taken kept').toBe('true')
+    } finally { setBalancesUp(false) }
+  })
+  /* …and a round trip 142 → 149 → 142 made on the Grid tab never brings the words back: never kept per squadron (D3317) */
+  it('on the Grid tab, 142 → 149 → 142: back on Balances, the box empty (D3317)', async () => {
+    signInAs('saber')
+    const { LeaveWarPage } = await import('../leavewar/LeaveWarPage')
+    const { setBalancesUp } = await import('../leavewar/ui/lwnav')
+    try {
+      const v = render(<LeaveWarPage active={true} />)
+      await press(v.getByTestId('lw-tab-balances'))
+      await change(v.getByTestId('bal-search'), 'Ran')
+      await press(v.getByTestId('lw-tab-grid'))
+      await pick('u149')
+      await pick('u142')
+      expect(worldUnit(), 'back on 142').toBe('u142')
+      await press(v.getByTestId('lw-tab-balances'))
+      expect(val(v.getByTestId('bal-search')), 'the box emptied').toBe('')
     } finally { setBalancesUp(false) }
   })
   /* THE GRADE LIST GOES WITH THE SEARCH (the code reads of 11 Dec 26, chat 344's helper — the fresh Opus reader's F2): a war

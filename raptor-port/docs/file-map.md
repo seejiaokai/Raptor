@@ -15,7 +15,10 @@ the same), `src/leavewar/ui/lwnav.ts` and `src/leavewar/ui/BalancesPage.tsx` (co
 probes `r356-host-probe.mjs` and `r357-host-gridy.mjs`; the walkers' `ra-*`, `rb-*`, `rc-*`, `wc-*`, `wd-*`, each with
 its own helper library, over `../c299/c299-a-lib.mjs`, unedited — `wc-*` and `wd-*` added to the branch by chat 358 from
 the walkers' copy); chat 358's probe `scripts/handpass/r358/r358-archive-probe.mjs` (walker D's phone archive case, the
-hidden Balances box read at each step; `--noesc` reaches Admin with no Escape).
+hidden Balances box read at each step; `--noesc` reaches Admin with no Escape); chat 359's `scripts/handpass/r359/rq9.mjs`
+(his D3610's Q9: Balances' words and view kept across the war's own tabs and Help, emptied at 149 and on the way back to
+142, phone and desktop, over `../r356/rc-lib.mjs`). Balances' kept words and view live in `src/leavewar/ui/lwnav.ts`
+(`balKeptFor`, `keepBal`, `forgetBal`, `dropBalWords` — emptied at every squadron swap by `sync.ts swapWarWorld`).
 
 5 Dec 26 on `claude/squadron-switch-filter-clear-0b5a3c` (chat A284 — [USERS-SWITCH-CLEARS-FILTER], the other pages, his
 D3316–D3318). **New:** `src/ui/squadronchange.ts` (`useSquadronChanged` — true in the one draw where the squadron a page

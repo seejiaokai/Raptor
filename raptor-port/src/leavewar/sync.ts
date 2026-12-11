@@ -181,7 +181,7 @@ import { peopleStore, settingsStore, finishPeopleWrite, revertUnsavedPeople } fr
 import { schedStore, schedApplyEnd, resyncBeforeEnlist, commitInputs, SCHED_TYPES } from '../state/sched-commit'
 import { sansUnfiledLines, sansLineBack, sansTakeBack, sansPostedFrom, sansBackCovered, sansBackOwed, sansUntickOwed, wireSansBackBefore, sansUndoToldNow, sansRetractUndoTold, type SansBackOwed } from './sansunfiled'
 import { noticeHoliday, noticeWar, noticePosting, noticePostingBack, noticeSansBack, setHolidayLeft, setHolidaySpan, setDerivedNotices, isWarNotice, noticeAboutHim, noticeLeftBell, warLineName, NOTICES, noticeAccount, noticePlanLine, noticePostingFailed, poFailedLineId, type Notice, type NoticePart, type PoOutcome } from '../state/notices'
-import { askLw, askRing, setApprMode, setBalancesUp } from './ui/lwnav'
+import { askLw, askRing, dropBalWords, setApprMode, setBalancesUp } from './ui/lwnav'
 import { askWarSwitch } from './ui/sheetask'
 import { ringCell } from './ui/cellring'
 import { hasRead, hasReadSaved, forgetRead } from '../state/noticeseen'
@@ -2486,6 +2486,8 @@ export function swapWarWorld(unit: string): boolean {
   if (!WORLD_DOOR || !unit || unit === worldUnit()) return false
   const d = WORLD_DOOR(unit)
   lwInitStore(d.backend, { started: d.started, seedDemo: d.seedDemo ?? true, unit, demoRecords: false, keepListeners: true })
+  /* Balances' kept words go with the squadron, its view staying (his D3610, D3318, D3317 — ui/lwnav.ts) */
+  dropBalWords()
   /* the world that WAS loaded is now read from its door like any other squadron's, and the one loaded no longer is */
   storedMoved()
   setPeople(projectPeople(getState().showSans))

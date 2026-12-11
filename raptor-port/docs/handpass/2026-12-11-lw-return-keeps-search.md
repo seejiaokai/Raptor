@@ -247,6 +247,22 @@ not put; a desktop event Move with no confirm — not this job. The readers' Q5 
 page's cost) is the agent's to judge: the war's store notifies only on real changes — no measurement owed unless the
 speed check flags it. Filed, not fixed: the Undo's row out of view (D672) — the backlog item.
 
+**Chat 359 (11 Dec 26, later) — his answers and the Q9 build:** his "All as recommended" on round 3 → D3610 (Q6, Q7, Q9,
+Q10; restates D3605 and D3606, archived, a fresh Fable reading the pairs), D3611 (Q8), D3612 (Q11–Q13). Q9's A built:
+Balances' words, its open phone box and its view now live in `ui/lwnav.ts`, kept across the war's own tabs; every squadron
+swap empties the words (`sync.ts swapWarWorld`), the view kept (D3318); the page taken away forgets them. Red first
+(`balances.test.tsx`: Grid tab and back; `msq-switch-clears-pages.test.tsx`: a squadron changed on the Grid tab, and
+142 → 149 → 142 — failed with the swap's clear switched off, "Ran" coming back). A fresh Opus narrow read: F1, on a phone
+the kept words drew the box with the cursor in it on the Balances tab (the keys could open over the list) — fixed red
+first, the box takes the cursor only when the magnifier opens it; a second fresh Opus read of that fix: no finding, and one
+pre-existing case filed (turned sideways and back with words typed). Checks: 5642 tests of 356 war files green but one
+slow test that passes alone (`flyrows.test.tsx`, a 20 s limit under load), the two changed files 101 then 83 green after
+F1, `tsc -b` clean, the code check no new finding (against this branch's last commit; against `origin/main` it ran past
+its 10 minutes). Short re-walk `scripts/handpass/r359/rq9.mjs` on the build with every fix, desktop Chromium at 1.25 and
+phone WebKit 402: Grid tab and back, Approvals tab and back, Help and back — "Ranger" and Days taken kept; 149 picked on
+the Grid — box empty, Days taken kept; back on 142 — still empty; 0 console errors. 22 PASS, 0 FAIL; the host opened
+the deciding pictures (`D:/raptor-work/359/walk/q9-p/27-…-balances-again.png`, `q9-d/07-…`).
+
 **Walk:** DONE — FULL, three chats (353, 356–358): the host's probe; walkers A, B, B2, C, D (Sonnet) and the host's re-run of
 walker C's scripts on the last fix's build, desktop Chromium at 1.25 and phone WebKit 402, 0 console errors; the walk found
 1 fault (an Undo from another page landing on Balances for leave placed and approved), the code reads 3 more rounds of

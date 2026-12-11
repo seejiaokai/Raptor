@@ -36,7 +36,7 @@ import { focusDay, getState, rawState, subscribe } from './state/store'
 import { focusDateOf, memberToday } from './engine'
 import { installDayClock } from './ui/dayclock'
 import { ApprovalsPage, SlimBar } from './ui/ApprovalsPage'
-import { apprMode, lwNavVersion, lwPage, setApprMode, setBalancesUp, subscribeLwNav, takeRingAsk } from './ui/lwnav'
+import { apprMode, forgetBal, lwNavVersion, lwPage, setApprMode, setBalancesUp, subscribeLwNav, takeRingAsk } from './ui/lwnav'
 import { BalancesPage } from './ui/BalancesPage'
 import { ringCell } from './ui/cellring'
 import { useGuardOnClose } from './ui/gridguard'
@@ -186,7 +186,8 @@ export function LeaveWarPage({ active = true }: { active?: boolean }) {
      D3606 brings back the page the man left; a sign-out that cannot reload (a save still waiting — state/logout.ts) takes
      this page away without the reload that would clear the flag, and the next person signed in at that browser opened the
      Leave War on Balances. The page going away puts Balances down (a plain leave keeps the page mounted, so never runs this). */
-  useEffect(() => () => { setBalancesUp(false); document.body.classList.remove('lw-bal-on') }, [])
+  /* …and Balances' kept words and view with it (his D3610: kept until he signs out — ui/lwnav.ts) */
+  useEffect(() => () => { setBalancesUp(false); forgetBal(); document.body.classList.remove('lw-bal-on') }, [])
   useEffect(() => {
     if (!active) return
     pageOn = true
