@@ -213,6 +213,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - *(The Tracker's database-step items are in that group below.)*
 
 **People, accounts and Quals**
+- [SQN-PLACE-MANAGE] — Admin → Squadrons has no way to delete a place, delete a squadron or rename a squadron (his ask, 11 Dec 26); designed and drawn for him first, with the gaps the agent named beside them.
 - [MSQ-S2-U1-READS-LEFT] — what the reads of Admin → Users' step U1 left: two doors' words (one names a sign-in, one tells of a move), the row's ids in the markup, View sent by a short row to a man another admin emptied unseen, and a question for him — may an archived man be moved, or a man with a move be archived.
 - [UNDO-RECEIPT-REPLACED] — his own Undo's "Undid: …" replaced by Admin → Users' "row changed" note on the redraw; words only, one person; maybe app-wide.
 - [ACCT-TOLD-OTHER-LINES] — the save check may let the app's "tell him" pass carry a bell line of another kind it never checks; closed for the new Plan line, the rest unchecked — for the security read.
@@ -751,6 +752,13 @@ backdrop at the screen's foot (W12, not this change); two installers of the same
 
 **What:** Hunter, keyboard only: Enter on the bell opens its list, Tab reaches a Show button, Escape closes the list — and the keys are on nothing, not back on the bell (the design guide: the keyboard returns to the button that opened a thing). The same on the build before that night; the code is unchanged. **To do:** on Escape, the keys back on the bell; a test. **Evidence:** the same sheet §11 W2; pictures `judge/c59-new/`, `judge/c59-base/`.
 **Where:** `ui/topbits.tsx` (the list's key listener).
+
+### [SQN-PLACE-MANAGE] Admin → Squadrons: delete a place, delete a squadron, rename a squadron (his ask, 11 Dec 26, chat 353) — OPEN
+
+**What:** his words, 11 Dec 26, with a picture of Admin → Squadrons on his iPhone (149's place "Test · Perth" open, only Save and Cancel): *"Anyway file it as an outstanding task to do. That I should have an option to delete places. Or delete squadrons. Or rename sqns."* Today the page offers a squadron's place (with "+ New place…"), a place's name and time zone, and "+ New squadron" (`raptor-port/src/ui/SquadronsPanel.tsx`, the doors in `src/state/units.ts`); none of the three exists.
+**The agent's gaps named beside them (each his to take or strike):** (a) a place left with no squadron — "Test" once 149 moves home — can never go; (b) deleting a squadron that has people, published days, OIL or leave: refused, or an archive that keeps its published record (the record is never lost, as a man's delete keeps his flown days, D290) — his question; (c) renaming a number reaches every place it is printed (pucks' unit, bell lines, the picker, published headers) — what a published day keeps is his question; (d) a move to another place only "from tomorrow" (D2306): no way to set a later date or a move back on a known day (a detachment's return), and no list of moves to come; (e) the squadrons' order in the list and the picker.
+**To do:** record his ask as a ruling on the People & accounts page (a fresh Fable writes the line — it touches saved data and permissions, D3473), then design: who may do each (a master admin, as "+ New squadron"), what each does to people, records and the published record, drawn on the real page at his iPhone's size and a desktop's, put to him in small rounds before anything is built; a database-step check of each (D1551) — a delete or rename of a squadron may need the IT side.
+**Where:** People & accounts; `raptor-port/src/ui/SquadronsPanel.tsx`, `raptor-port/src/state/units.ts`; with [NEW-SQN-NUMBER-TEXT] (D3330) below.
 
 ### [NEW-SQN-NUMBER-TEXT] "+ New squadron" takes any text as the squadron's number (5 Dec 26, seen at chat A282's walk; not checked on an earlier build) — OPEN; his D3330 (5 Dec 26): letters and digits only, at most five — to build
 
