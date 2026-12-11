@@ -3014,3 +3014,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** chat 346's report to the owner said the idea of skipping `main`'s repeat check after a merge "stays filed for a careful design later". No backlog item, priority line or handoff line held it; the next chat found it only by reading the earlier chat's transcript before archiving the item it belonged to. Had the item been archived without that read, the follow-up would have been lost while the owner believed it was kept.
 **Suggested improvement:** in the handoff's sweep, list every sentence of this chat's reports to him that says "filed", "kept", "left for later" or "a job of its own", and check each names an item that exists in the backlog by its id; a report line naming work to keep carries that item's id.
 **Principle:** a promise to keep something for later is only kept if the report that makes it names where it is kept; sweep the reports' promises, not just the work done.
+
+### Observation 1321: A daytime trial run left its own server behind, which blocked the real run's install
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 348, [TEST-DIET] — an unattended overnight timing measurement on the owner's PC, tried by day first (numbered past 1320, the highest found on other branches)
+**Skill:** New skill candidate: unattended-measurement-run (closest existing: overnight)
+**Type:** open-source
+**Phase/Area:** before the real start, and between runs
+
+**Issue:** a daytime trial of the measurement started a local preview server; one failed attempt's tree-kill missed it, and it was still alive at night. When the night began, refreshing the copy's packages failed on a file that server held open. It was found and stopped by its command line, and the measurement script was then given a sweep that stops any process started from its own copy after each run. Had the install not failed, the leftover would have run beside every timed run and skewed the figures silently.
+**Suggested improvement:** a measurement or long unattended job lists and stops its own leftover processes (matched by its own working folder, never by a generic pattern) before its real start and after every run, and logs what it stopped; a trial's closing step does the same.
+**Principle:** a trial that shares a machine with the real run must leave nothing running behind it — sweep your own processes by your own folder before starting and between steps, and record what you swept.
