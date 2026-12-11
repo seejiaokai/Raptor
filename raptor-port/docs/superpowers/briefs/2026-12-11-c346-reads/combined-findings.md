@@ -128,3 +128,31 @@ before sign-out finishes within microtasks today; with a truly asynchronous stor
 capped at 500 (no fault found); `onlyDocWritesWaiting` is also true while a text save is in flight; `SIGNED_OUT` stays
 true after a sign-in on the old page; `onSettle` also fires when an upload's wait ends unresolved;
 `onlyDocWritesWaiting` restates `saveWaiting`'s text test.
+
+### Chat 352 — fix round 3 built (`e5190ac73`), and its blind reads
+
+**Built:** S1–S4 by a fresh Fable builder, S5 by a fresh Opus builder, red-first (reports
+`D:/raptor-work/352/reads/fix3-*-builder-report.md`); 10 related files, 190 tests, the code check, the build and its
+type check clean; GitHub's run on `87ca3d1d4` green. **Re-walk** on the build of e5190ac73: walker C (sign-out and the
+document warning, C1–C7 both sizes where asked) — no FAIL; the note keeps about 6 s before the reload after a held
+press; two files of one name, one kept, said as one (C4, re-run with the note measured — the first run's pictures came
+from an attempt with no refusal armed). Walker D (the day counts after S5) — see the sheet.
+
+**The reads** — four readers, each in its own copy of e5190ac73 (`D:/raptor-work/352/rc3-<name>`), brief
+`fix-read3-brief.md` (security: `security3-brief.md`). Reports `D:/raptor-work/352/reads/*3-report.md`. Every proof run
+by the host and seen to fail as claimed.
+
+| # | Finding | Readers | Reproduced | Disposition |
+|---|---|---|---|---|
+| T1 | S3 made the reload wait the document warning's full time after ANY held press — so another person pressing Sign in reads the last person's file names on the card for ~8 s (before S3 the reload came at once) | Security F1; Opus and Fable: the cost named, the owner's | YES — 8,180 ms left, no reload | **To fix (round 4, a fresh Fable builder) — the host's settled reading of D3459's two halves:** the warning keeps its time only for the person who signed out; anyone else pressing Sign in gets the reload at once, before or over it. The same for R2 (a press while a warning is already up): the same person → held until its time ends; another → at once. Put to him as a reading on his look card |
+| T2 | S4's re-ask reloads without asking whether a save is waiting | Security F2 (state built by hand) | YES | **To fix (round 4):** owe the reload when a save waits |
+| T3 | A press while sign-out is still sending the queued saves is let in on the old page; the owed reload then gives up (microseconds today; a network wait at the database step) | Fable F1 | YES | **To fix (round 4)** — held while sending |
+| T4 | S2's twin: files lost DURING the pick (the drawer never opened or still opening) still kept by name — two of one name read as one "it" | Opus F1, Fable F2, Astra F1 — three readers | YES — all three proofs | **To fix (round 4)** — kept by file id |
+| T5 | S4's 2 s re-ask can keep restarting a slow reload; it reads the wall clock | Security L1, L2; Opus (reading) | by reading | **To fix (round 4)** — the interval doubles to about 30 s; `performance.now()` |
+
+**No stale count found (S5)** by any of the four — Opus's and Astra's probes compare the chip with a fresh count through
+sign-offs, an input planted through Inputs, ▼, Undo / Redo, a refused command and a preview's day swap; the residual
+(a writer that changes a box with no repaint request) named by Fable, none found. **Readings:** S3/T1 above; S4's 2 s
+(Astra: a throttle, not proof the load stopped — the comment to say so). **Tidiness (filed):** `sayNames` also empties
+what is held when it says nothing; the "same boot, and the picker or nobody" check written twice (docAdd, docPick);
+SHOWN's `wk: '' as unknown` cast; the re-ask repeats goReload's two lines.

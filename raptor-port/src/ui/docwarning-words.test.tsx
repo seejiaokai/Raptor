@@ -224,6 +224,29 @@ describe('[DOC-WARNING-WORDS] A — one pick, one note (D3457, D3463)', () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS + 200) })
     expect(said).toEqual([["Couldn't save that document: image.jpg and image.jpg may be gone after a reload. Keep your own copies.", 'blocked']])
   })
+  /* T4 of chat 352's third read (Opus F1, Fable F2, Astra's one finding — S2's twin): the files lost DURING the pick
+     itself — the drawer never opened, still opening, or its write thrown at once — were still kept by NAME, so two
+     files of one name lost there were said as one: "it … your own copy". The same words now as S2's late path says
+     for the same two files (D3463: two lost files said once, both named). */
+  const TWO_SAME = "Couldn't save that document: image.jpg and image.jpg may be gone after a reload. Keep your own copies."
+  it.each([
+    ['the drawer never opened (failed at start-up)', (): DocDurable => broken()],
+    ['the drawer still opening (start-up stopped waiting)', (): DocDurable => ({ load: () => Promise.reject({ late: new Promise(() => {}) }), put: () => new Promise<void>(() => {}) })],
+    ['the write thrown at once', (): DocDurable => ({ load: () => Promise.resolve([]), put: () => { throw new Error('write refused') } })],
+  ] as const)('T4: two files of one name, both lost at the pick itself — %s → said once, as two files lost', async (_how, drawer) => {
+    await start(drawer())
+    setSession({ user: 'acad', pid: 'stiff', role: 'admin' })
+    await pick(file('image.jpg'), file('image.jpg'))
+    expect(said).toEqual([[TWO_SAME, 'blocked']])
+  })
+  it("T4: …and one file lost at the pick itself is still said alone, as \"it\"; three keep the pick's order", async () => {
+    await start(broken())
+    await pick(file('image.jpg'))
+    expect(said).toEqual([[ONE, 'blocked']])
+    said = []
+    await pick(file('b.jpg'), file('a.jpg'), file('b.jpg'))
+    expect(said).toEqual([["Couldn't save that document: b.jpg, a.jpg and b.jpg may be gone after a reload. Keep your own copies.", 'blocked']])
+  })
   it('(control) a healthy drawer: a file over 8 MB is refused as today, and nothing else is said', async () => {
     vi.useFakeTimers()
     await start(healthy())

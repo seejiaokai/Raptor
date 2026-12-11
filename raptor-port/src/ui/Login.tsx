@@ -14,6 +14,7 @@ import { setPage } from '../state/view'
 import { takeReopen } from './pagedownload'
 import { SaveBand, useBandUp } from './SaveStatus'
 import { signInWaitsForReload } from './logout'
+import { whoKey } from '../state/docs'
 
 export function Login() {
   const [user, setUser] = useState('')
@@ -30,13 +31,18 @@ export function Login() {
     /* sign-out's reload still held for a warning to be read (ui/logout.ts, his D3459): the page reloads FIRST and nobody
        is let in on this one, which still holds the last person's squadron (the security read of 11 Dec 26 — R2). The
        person signs in on the clean page; a wrong password, above, keeps its message and the wait. The same where the
-       reload is held only for a document write — it comes when the write lands — and where it is already called and
-       the browser has not replaced the page yet: this press does nothing (N3, N4 of chat 351's fix read). */
-    if (signInWaitsForReload()) return
+       reload is held only for a document write — it comes when the write lands — where sign-out is still sending its
+       saves, and where the reload is already called and the browser has not replaced the page yet: there this press
+       does nothing, or, on a page still standing some seconds after, asks the reload again (N3, N4 of chat 351's fix
+       read; S4 of chat 352's; T3 of its third read). The gate is told WHOSE password was right — the session this
+       press would start, not yet set — since the person who signed out alone waits out a document warning: the files
+       are his, and anyone else gets the reload at once (T1 of chat 352's third read, D3459). */
+    const next = sessionFor(r)
+    if (signInWaitsForReload(whoKey(next))) return
     /* resetSession (state/store.ts), not the bare setSession — a login must land
        the incoming session on a clean view, not whatever page/selection/preview
        the PREVIOUS session (on a shared browser) left behind. */
-    resetSession(sessionFor(r))
+    resetSession(next)
     /* after Retry on a failed page download reloaded the app, its page reopens by itself (D1635): read once, thrown away;
        only someone let into the app goes there — the access screens keep their own first screen */
     const back = takeReopen()

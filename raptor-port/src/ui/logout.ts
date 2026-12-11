@@ -19,7 +19,7 @@ import { trackerMayLogOut } from '../tracker/role.js'
 import { flushSaves, saveWaiting, onSavesLanded, onlyDocWritesWaiting } from '../storage/savewait'
 import { SESSION } from '../state/auth'
 import { toastLeftMs, toastShowing, keepToast } from './toast'
-import { docWarning } from '../state/docs'
+import { docWarning, whoKey } from '../state/docs'
 
 let reloadPage: () => void = () => { window.location.reload() }
 /** replace the page reload (tests); returns the one it replaced */
@@ -34,16 +34,28 @@ export async function logOut(): Promise<boolean> {
   if (import.meta.env.MODE === 'powerapps') return false
   const go =await trackerMayLogOut(() => { setPage('tracker'); notify() })
   if (!go) return false
+  /* EACH SIGN-OUT STARTS THE GATE'S STATE AFRESH (T1, T5 of chat 352's third read): the reload not yet asked, its
+     re-ask wait back at its first length, no note's wait and no owed reload left from an earlier sign-out on this page
+     (this one sets its own, below) — and WHO signed out, read before the session ends, with nobody else yet known to
+     have pressed Sign in. A second press of Sign out with nobody in (a double press) keeps the person the first found. */
+  SIGNED_OUT = true; RELOADING = false; RELOAD_AT = 0; RETRY_MS = RELOAD_RETRY_MS
+  if (NOTE_WAIT) { clearTimeout(NOTE_WAIT); NOTE_WAIT = null }
+  stopOwed?.(); stopOwed = null
+  if (SESSION) { OUT_BY = whoKey(SESSION); OTHER_PRESSED = false }
   /* A DOCUMENT WARNING ALREADY UP AT THE PRESS STAYS FOR THE TIME IT HAD LEFT (the reads of 11 Dec 26, combined R3 —
      his D3459: the reload waits "until the warning has had its normal time on screen"; that this covers a warning
      raised BEFORE the press, not only after it, is READING D3459, put to him). The session reset takes every
      other note down, as it always did ([ACCOUNTS]); this one it leaves, and reloadOnceRead below waits for it. */
-  SIGNED_OUT = true; RELOADING = false
   const up = toastShowing()
   if (up && up.kind === 'blocked' && up.msg.startsWith(DOC_WARNING_LEAD)) keepToast(() => resetSession(null))
   else resetSession(null)
   notify()
-  await flushSaves()
+  /* STILL SENDING (T3 of chat 352's third read — Fable's F1): the sign-in screen is already up while the queued saves
+     go out, and a right password pressed then was let in on the old page — the lines below, finding someone in, gave
+     the reload up for good. The gate holds such a press (signInWaitsForReload), and the lines below then reload or
+     owe the reload as they always did. Counted, not a yes/no: two sign-outs' sends can overlap. */
+  SENDING++
+  try { await flushSaves() } finally { SENDING-- }
   if (!saveWaiting()) { reloadOnceRead(); return true }
   /* …and the reload is OWED, not dropped (the full check of multi-squadron batch 1, 18 Nov 26 — the blind reads found
      the next person, of the other squadron, signing in on this same page and getting the first squadron's Tracker, which
@@ -59,21 +71,41 @@ export async function logOut(): Promise<boolean> {
    of 11 Dec 26, its findings 1 and 2). SIGNED_OUT: someone signed out on this page, which therefore owes a reload for
    as long as it lives. RELOADING: the reload has been called and the browser has not replaced the page yet — or never
    will (S4 of chat 352's fix read, below): RELOAD_AT is when it was last asked, so a press on a page still standing
-   well after can ask it again. Each sign-out starts them afresh (logOut, above) — though once the reload is called
-   nobody is let in on this page, so no later sign-out comes. */
-let SIGNED_OUT = false, RELOADING = false, RELOAD_AT = 0
+   well after can ask it again, and RETRY_MS how long "well after" now is. SENDING: a sign-out is still sending the
+   queued saves (T3 of chat 352's third read). OUT_BY: who signed out — the key state/docs.ts keeps a file's person
+   by (whoKey) — and OTHER_PRESSED: someone else has since pressed Sign in with a right password (T1 of that read,
+   reloadOnceRead below). Each sign-out starts them all afresh, with the note's wait and the owed reload (logOut,
+   above) — though once the reload is called nobody is let in on this page, so no later sign-out comes. */
+let SIGNED_OUT = false, RELOADING = false, RELOAD_AT = 0, SENDING = 0
+let OUT_BY: string | null = null, OTHER_PRESSED = false
+/* THE RE-ASK'S WAIT (S4 of chat 352's fix read; T5 of its third read — the security read's L1, L2). A press on a page
+   still standing this long after the reload was last asked asks it again; a press sooner is N4's second press. Not a
+   promise that a reload under way lands inside it: on a slow link the first answer can take longer, and a press then
+   restarts the load — so the wait doubles on each re-ask (2, 4, 8 s …) up to RELOAD_RETRY_MAX_MS, and a person
+   pressing every few seconds cannot keep a slow reload from landing. Counted on the page's own clock
+   (performance.now), which a change of the computer's time does not move. */
+const RELOAD_RETRY_MS = 2000, RELOAD_RETRY_MAX_MS = 30000
+let RETRY_MS = RELOAD_RETRY_MS
 function goReload(): void {
   if (RELOADING) return
   RELOADING = true
-  RELOAD_AT = Date.now()
+  RELOAD_AT = performance.now()
   reloadPage()
 }
-/* how long after the reload was asked a page still standing is taken as not reloading: a reload under way replaces the
-   page well inside this on any link that could load the app at all, and a press sooner is N4's second press */
-const RELOAD_RETRY_MS = 2000
 /* listen for the waiting saves to land; a second ask replaces the first, so one landing never reloads twice */
 let stopOwed: (() => void) | null = null
-function oweReload(): void { stopOwed?.(); stopOwed = onSavesLanded(reloadOnceRead) }
+function oweReload(then: () => void = reloadOnceRead): void { stopOwed?.(); stopOwed = onSavesLanded(then) }
+/* THE RELOAD ASKED AGAIN, on a page still standing after it was asked (S4). Never over a waiting save (T2 of chat 352's
+   third read — the security read's F2: every other road to the reload asks first; this one did not, and on an iPhone
+   a save waiting then would be lost unasked): with one waiting the reload is owed, as sign-out owes it, and asked
+   again here when the save lands. Still nobody is let in. */
+function reAskReload(): void {
+  if (SESSION) return
+  if (saveWaiting()) { oweReload(reAskReload); return }
+  RELOAD_AT = performance.now()
+  RETRY_MS = Math.min(RETRY_MS * 2, RELOAD_RETRY_MAX_MS)
+  reloadPage()
+}
 
 /* the lead every document warning opens with (state/docs.ts docWarning — it "stays whatever follows", D3458) */
 const DOC_WARNING_LEAD = docWarning([]).split(':')[0] + ':'
@@ -84,15 +116,19 @@ const DOC_WARNING_LEAD = docWarning([]).split(':')[0] + ':'
    whose landing would otherwise reload the page the same instant and wipe the warning unread.
    The page waits for the note's own time on screen (ui/toast.ts toastLeftMs — from 4.2 s up to 12 s by its length),
    then reloads, if nobody has signed in meanwhile; a save that started waiting meanwhile owes the reload again. A Sign
-   in pressed while only a document write held the reload changes none of this (S3 of chat 352's fix read): the press
-   is held — nobody is let in — and the write's warning, where one then comes, still has its time before the reload;
-   the person pressing may be the one who attached the file, signing straight back in. The
+   in pressed BY THE PERSON WHO SIGNED OUT while only a document write held the reload changes none of this (S3 of
+   chat 352's fix read): the press is held — nobody is let in — and the write's warning, where one then comes, still
+   has its time before the reload; he attached the file, and is signing straight back in.
+   NOT SO ONCE ANYONE ELSE HAS PRESSED SIGN IN WITH A RIGHT PASSWORD (T1 of chat 352's third read — the security read's
+   F1): S3 kept the wait for every presser, so the next person, standing at the card he had just pressed, read the
+   last person's file names for the warning's whole time. From that press on the reload waits for no note — it comes
+   the moment it can, before the warning shows or over it — and it stays so, whoever presses after. The
    warning is never carried across the reload: the fresh page starts with no note, so the next person at this computer
    never reads of a file that is not theirs. Nothing new on screen. */
 let NOTE_WAIT: ReturnType<typeof setTimeout> | null = null
 function reloadOnceRead(): void {
   if (SESSION) return
-  const left = toastLeftMs()
+  const left = OTHER_PRESSED ? 0 : toastLeftMs()
   if (!left) { goReload(); return }
   if (NOTE_WAIT) clearTimeout(NOTE_WAIT)
   NOTE_WAIT = setTimeout(() => {
@@ -108,9 +144,10 @@ function reloadOnceRead(): void {
    drop the reload for good (the timer found someone in and gave up), and the next person worked on a page still
    holding the last squadron — its Tracker above all, kept for the life of the page. So the sign-in form (ui/Login.tsx)
    asks signInWaitsForReload (below) before it lets anyone in, and that asks reloadHeldForNote: where the reload is held
-   only for a note already on screen it calls reloadNowForSignIn, and the page reloads to a clean sign-in, where the
-   person signs in. Whoever presses with the note on screen has had it before him, and it is never shown to the next
-   person anyway (D3459). Nothing is lost by it — no save is waiting. Where one IS, signInWaitsForReload says what
+   only for a note already on screen and the one pressing is not the person who signed out, it calls
+   reloadNowForSignIn, and the page reloads to a clean sign-in, where the person signs in — the note is not his to
+   read (D3459). The person who signed out is held instead, the note keeping its time (T1 of chat 352's third read,
+   below). Nothing is lost by it — no save is waiting. Where one IS, signInWaitsForReload says what
    happens: only a document write waiting, the press is held and nobody is let in (N3); a text save failed or unsent,
    the sign-in goes on, on this page, as before, since a reload would lose the save (the older owed path, above — D2205).
    The sign-in is never carried across the reload: a "signed in" mark kept for it would be a way in with no password. */
@@ -122,30 +159,46 @@ export function reloadNowForSignIn(): void {
 }
 
 /* THE SIGN-IN FORM'S ONE QUESTION: MUST THIS PRESS WAIT FOR SIGN-OUT'S RELOAD? (ui/Login.tsx submit, once the password
-   is found right.) True means nobody is let in on this page, and the reload comes as soon as it can:
+   is found right.) `who` is the account whose password was right, by the key OUT_BY keeps (state/docs.ts whoKey) — no
+   session is set for it. True means nobody is let in on this page, and the reload comes as soon as it can — at once
+   for anyone but the person who signed out, who alone waits out a document warning (T1 of chat 352's third read):
    - the reload is already called (N4 of chat 351's fix read — the security read's finding 2): a second press before the
      browser has replaced the page — Enter twice, a password manager's submit and then Enter — used to find the note's
      wait gone and sign in on the old page. It does nothing now: no session, no second reload. But a page still
      standing more than about two seconds after the reload was asked is not reloading (S4 of chat 352's fix read — all
      three readers): the load was stopped, or a "Reload site?" question was answered Cancel (the Tracker asks one while
      chart edits stand unsaved). Every later Sign in then did nothing, for good; now such a press asks the reload again
-     — the browser's question comes back — and still nobody is let in on the old page.
-   - the reload is held for a note to be read: R2, above — the page reloads now.
+     — the browser's question comes back — and still nobody is let in on the old page. The wait doubles on each ask,
+     and a save waiting then is never reloaded over (reAskReload, above — T5, T2 of the third read).
+   - sign-out is still sending the queued saves (T3 of the third read): held; logOut's own next lines reload, or owe
+     the reload — and where that send ends with a text save failed, the NEXT press goes on as D2205's path does.
+   - the reload is held for a note to be read: R2, above — the page reloads now; but for the person who signed out
+     the press is held and the reload comes when the note's time ends, nobody let in (T1(b)).
    - the reload is held ONLY for a document write (N3 — finding 1): R2's twin before any note has come. Sign-out waits up
      to three seconds for a write still on its way (storage/savewait.ts), and so does the note's wait where one started
      meanwhile (its timer, above, goes back to waiting on the saves); a sign-in then used to go through, and the owed
      reload, finding someone in, gave up for good. Now nobody is let in, and the page reloads the moment the write lands,
-     is refused, or its wait ends — not sooner, since a reload over it would lose it — or, where that raised the write's
-     warning, once the warning has had its time on screen (S3 of chat 352's fix read, D3459), the press held all the while.
+     is refused, or its wait ends — not sooner, since a reload over it would lose it — or, for the person who signed out
+     and where that raised the write's warning, once the warning has had its time on screen (S3 of chat 352's fix read,
+     D3459), the press held all the while; anyone else, and anyone after him, gets it with no such wait (T1(a)).
    False where a TEXT save failed or is unsent: that hold has no end, and the sign-in goes on, on this page, as it always
    did (the older owed path, above — his D2205, held to be drawn first). Nothing new on screen. */
-export function signInWaitsForReload(): boolean {
+export function signInWaitsForReload(who: string | null = null): boolean {
   if (RELOADING) {
-    if (Date.now() - RELOAD_AT > RELOAD_RETRY_MS) { RELOAD_AT = Date.now(); reloadPage() }
+    if (performance.now() - RELOAD_AT > RETRY_MS) reAskReload()
     return true
   }
-  if (reloadHeldForNote()) { reloadNowForSignIn(); return true }
+  /* the person who signed out, signing straight back in; anyone else — or a press that names nobody — is another person */
+  const same = who != null && OUT_BY != null && who === OUT_BY
+  if (SIGNED_OUT && !SESSION && SENDING) { if (!same) OTHER_PRESSED = true; return true }
+  if (reloadHeldForNote()) {
+    if (same && !OTHER_PRESSED) return true
+    OTHER_PRESSED = true
+    reloadNowForSignIn()
+    return true
+  }
   if (!SIGNED_OUT || SESSION || !onlyDocWritesWaiting()) return false
+  if (!same) OTHER_PRESSED = true
   if (NOTE_WAIT) clearTimeout(NOTE_WAIT)
   NOTE_WAIT = null
   oweReload()

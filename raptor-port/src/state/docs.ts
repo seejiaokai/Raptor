@@ -38,8 +38,12 @@ export interface DocDurable {
 }
 const mem = new Map<string, { name: string, mime: string, size: number, blob: Blob }>()
 export const docBackend: any = { impl: mem }
+/* the key a person is known by here — a session's, or one about to start; null for none. Sign-out keeps who signed
+   out by the same key (ui/logout.ts — T1 of chat 352's third read), so "the person who attached it" and "the person
+   who signed out" are one test */
+export const whoKey = (s: any): string | null => (s ? String(s.user ?? s.pid ?? '') : null)
 /* who is signed in on this page now — null when nobody is (the sign-in screen); read when a late warning comes (docAdd) */
-const whoIsIn = (): string | null => (SESSION ? String(SESSION.user ?? SESSION.pid ?? '') : null)
+const whoIsIn = (): string | null => whoKey(SESSION)
 
 let durable: DocDurable | null = null
 /* how a failed durable write reaches the user (a toast, wired by main.tsx) —
@@ -309,14 +313,19 @@ const namedWhy = (name: string, why: string) => (why.startsWith('That file ') ? 
    the note's time on screen as it wakes (ui/logout.ts, D3459). A pick with nothing lost says each refusal as it always did.
    Returns the ids stored, in the pick's order. */
 export function docPick(files: readonly any[], say: (msg: string, kind: 'blocked' | 'warn') => void): string[] {
-  const ids: string[] = [], bare: string[] = [], refused: string[] = [], lost: string[] = []
+  const ids: string[] = [], bare: string[] = [], refused: string[] = []
+  /* the files lost during the pick itself — the drawer never opened, or still opening, or the write thrown at once —
+     by file ID, in the pick's order (T4 of chat 352's third read: kept by name, two files of one name lost here were
+     said as one, "it", where the late path below said both) */
+  const lost = new Map<string, string>()
   const ups: DocUpload[] = []
   let picking = true
   const note = (names: readonly string[]) => [docWarning(names.length > 1 || refused.length ? names : []), ...refused].join(' · ')
   /* refused files of this pick not yet said: a refusal waits while another file of the pick is still unsettled, so two
      files lost are said once, both named (D3463) — and a file then kept is never named (R8). N1 of chat 351's fix read. */
-  /* Kept by file ID, not by name (S2 of chat 352's fix read): two files of one pick can share a name — an iPhone's photo
-     picks do — and kept by name, one of them refused and the other kept were said as two files lost. */
+  /* Kept by file ID, not by name — as `lost`, above, is (S2 of chat 352's fix read; T4 of its third): two files of one
+     pick can share a name — an iPhone's photo picks do — and kept by name, one of them refused and the other kept
+     were said as two files lost. */
   const held = new Map<string, string>()
   /* WHO PICKED, AND UNDER WHICH DOCUMENT DRAWER (S1 of chat 352's fix read — all four readers). A held refusal is said
      later, from ANOTHER file's settling, which no check of docAdd's covers: the next person, signed in on this page
@@ -341,7 +350,7 @@ export function docPick(files: readonly any[], say: (msg: string, kind: 'blocked
     sayNames()
   }
   const onLost = (rec: DocRec, why: 'late' | 'refused' = 'refused') => {
-    if (picking) { if (!lost.includes(rec.name)) lost.push(rec.name); return }
+    if (picking) { if (!lost.has(rec.id)) lost.set(rec.id, rec.name); return }
     held.set(rec.id, rec.name)
     if (why === 'late') {
       /* its wait ran out: the pick's other files still unconfirmed are said with it, and not again */
@@ -359,7 +368,7 @@ export function docPick(files: readonly any[], say: (msg: string, kind: 'blocked
       ids.push(id)
     }
   } finally { picking = false }
-  if (lost.length) say(note(lost), 'blocked')
+  if (lost.size) say(note([...lost.values()]), 'blocked')
   else bare.forEach(m => say(m, 'warn'))
   return ids
 }

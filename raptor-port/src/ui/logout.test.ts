@@ -125,10 +125,12 @@ describe('sign-out', () => {
       expect(calls.length, 'once — the wait it replaced never fires').toBe(2)
     })
 
-    it('R2: the sign-in form, pressed during the wait, reloads the page and signs nobody in on the old one', async () => {
+    /* (T1 of chat 352's third read: the presser is ANOTHER person — the account ad signs out, ad9 presses; the one who
+       signed out pressing here is held instead, T1(b) below) */
+    it('R2: the sign-in form, pressed by the next person during the wait, reloads the page and signs nobody in on the old one', async () => {
       ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
       initStore()
-      resetSession({ user: 'ad', role: 'admin' })
+      resetSession({ user: 'acad', role: 'admin', pid: 'stiff', name: 'ad', acct: 'admin' })
       let status: 'saved' | 'unsaved' = 'unsaved'
       watchSaves({ get status() { return status }, flush: async () => { calls.push('flush'); toast(WARN, 'blocked'); status = 'saved' } } as any)
       expect(await logOut()).toBe(true)
@@ -143,12 +145,12 @@ describe('sign-out', () => {
           el.dispatchEvent(new Event('input', { bubbles: true }))
         }
         /* a wrong password first: its own message, no reload, the warning still being read */
-        await act(async () => { type('#luser', 'ad'); type('#lpass', 'not-it') })
+        await act(async () => { type('#luser', 'ad9'); type('#lpass', 'not-it') })
         await act(async () => { (host.querySelector('#loginForm') as HTMLFormElement).requestSubmit() })
         expect(calls).toEqual(['flush'])
         expect(auth.SESSION).toBeNull()
         /* the right one: the page reloads first */
-        await act(async () => { type('#luser', 'ad'); type('#lpass', 'a') })
+        await act(async () => { type('#luser', 'ad9'); type('#lpass', 'a9') })
         await act(async () => { (host.querySelector('#loginForm') as HTMLFormElement).requestSubmit() })
         expect(calls).toEqual(['flush', 'reload (signed in: no)'])
         expect(auth.SESSION, 'nobody is signed in on the page that still holds the last squadron').toBeNull()
@@ -329,8 +331,12 @@ describe('sign-out', () => {
          the reload skip the note's time — so the write's own warning, raised when its wait ended or the drawer refused
          it, was wiped by the reload in the same instant, unread; and the person pressing may be the very one who
          attached the file, signing straight back in. D3459: the reload waits "until the warning has had its normal time
-         on screen". The press stays held all the while: nobody is let in on the old page. */
-      it.each(['late', 'refused'] as const)("S3: Sign in pressed during the write's wait — the write's warning (%s) still gets its time before the reload, nobody let in", async how => {
+         on screen". The press stays held all the while: nobody is let in on the old page.
+         T1 of chat 352's third read (the security read's F1): that holds for THE PERSON WHO SIGNED OUT alone — the files
+         are his. The presser here was another account (ad9), and under S3 he stood reading the last person's warning
+         for its whole time; so the presser is now the one who signed out (ad — the account acad), and another person's
+         press is the tests of T1 below. */
+      it.each(['late', 'refused'] as const)("S3: Sign in pressed by the person who signed out, during the write's wait — the write's warning (%s) still gets its time before the reload, nobody let in", async how => {
         vi.useFakeTimers()
         initStore()
         resetSession(admin())
@@ -342,7 +348,7 @@ describe('sign-out', () => {
         expect(calls, 'held for the document write').toEqual(['flush'])
         await withLogin(async signIn => {
           vi.advanceTimersByTime(500)
-          await signIn('ad9', 'a9')
+          await signIn('ad', 'a')
           expect(auth.SESSION, 'the press is held').toBeNull()
           expect(calls).toEqual(['flush'])
           await act(async () => { await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS) })
@@ -360,7 +366,10 @@ describe('sign-out', () => {
         })
       })
 
-      it("N3: pressed during the note's wait with a document write waiting — nobody in, the reload once the write's wait has ended and the note has had its time", async () => {
+      /* T1 of chat 352's third read: who presses decides. The person who signed out — the note is his, and it keeps its
+         time once the write's wait has ended (S3). Another person — the reload comes the moment the write's wait ends,
+         over the note: he is not left reading of a file not his (D3459). Before T1 both waited the note's time. */
+      it.each([['the person who signed out', 'ad', 'a', true], ['another person', 'ad9', 'a9', false]] as const)("N3: pressed by %s during the note's wait with a document write waiting — nobody in, the reload once the write's wait has ended (and, for the one who signed out, the note has had its time)", async (_who, u, p, same) => {
         vi.useFakeTimers()
         initStore()
         resetSession(admin())
@@ -373,16 +382,18 @@ describe('sign-out', () => {
         expect(docAdd(file('scan.pdf')).id).not.toBe('')
         expect(reloadHeldForNote(), 'a write is waiting: R2 does not reload over it').toBe(false)
         await withLogin(async signIn => {
-          await signIn('ad9', 'a9')
+          await signIn(u, p)
           expect(auth.SESSION).toBeNull()
           expect(calls).toEqual(['flush'])
           await act(async () => { vi.advanceTimersByTime(DOC_PUT_LIMIT_MS) })
-          /* S3 of chat 352's fix read: a press no longer cuts a note's time while a write is what holds the reload */
           const left = toastLeftMs()
           expect(left, 'the note still has time on screen').toBeGreaterThan(0)
-          expect(calls, 'not over the note').toEqual(['flush'])
-          expect(auth.SESSION).toBeNull()
-          await act(async () => { vi.advanceTimersByTime(left + 1) })
+          if (same) {
+            /* S3 of chat 352's fix read: his own press does not cut his note's time while a write holds the reload */
+            expect(calls, 'not over the note').toEqual(['flush'])
+            expect(auth.SESSION).toBeNull()
+            await act(async () => { vi.advanceTimersByTime(left + 1) })
+          }
           expect(calls).toEqual(['flush', 'reload (signed in: no)'])
           expect(auth.SESSION).toBeNull()
           await act(async () => { vi.advanceTimersByTime(30000) })
@@ -514,6 +525,305 @@ describe('sign-out', () => {
           expect(docWritesWaiting(), 'the write is let go all the same').toBe(0)
           expect(said, 'the next person reads of a file that is not theirs').toEqual([])
           expect(calls, 'and is never signed out by a reload').toEqual(['flush'])
+        })
+      })
+
+      /* ---- CHAT 352's THIRD READ (11 Dec 26): T1 (the security read's F1), T2 (its F2), T3 (Fable's F1), T5 (the
+         security read's L1 and L2) ---- */
+      /* T1 — THE WARNING KEEPS ITS TIME ONLY FOR THE PERSON WHO SIGNED OUT. S3 made every held press wait the warning's
+         whole time, so another person, standing at the card he had just pressed, read the last person's file names for
+         seconds. His D3459: "the next person at that computer would read of a file not theirs". Another person's right
+         password brings the reload at once — when the write ends, with no wait for a warning (a), or over a warning
+         already up (b) — and once another person has pressed it stays so. The one who signed out keeps the wait, held. */
+      const refusingAt1s = (): DocDurable => ({ load: () => Promise.resolve([]), put: () => new Promise<void>((_, no) => { setTimeout(() => no(new Error('quota')), 1000) }) })
+      const noteUp = () => { const el = document.getElementById('toastEl'); return el && el.style.opacity === '1' ? el.textContent || '' : '' }
+      it.each(['late', 'refused'] as const)("T1(a): ANOTHER person pressed Sign in during the write's wait — the reload comes the moment the write ends (%s), the warning never waited for", async how => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        await docBoot(how === 'late' ? silent() : refusingAt1s())
+        watchSaves(quietSaver() as any)
+        expect(docAdd(file('scan.pdf'), { onLost: () => toast(WARN, 'blocked') }).id).not.toBe('')
+        expect(await logOut()).toBe(true)
+        expect(calls, 'held for the document write').toEqual(['flush'])
+        await withLogin(async signIn => {
+          vi.advanceTimersByTime(500)
+          await signIn('ad9', 'a9')
+          expect(auth.SESSION, 'the press is held').toBeNull()
+          expect(calls, 'a reload now would lose the write').toEqual(['flush'])
+          await act(async () => { await vi.advanceTimersByTimeAsync((how === 'late' ? DOC_PUT_LIMIT_MS : 1000) - 500) })
+          expect(calls, "the write has ended: the reload at once, not after the last person's warning has had its time").toEqual(['flush', 'reload (signed in: no)'])
+          expect(auth.SESSION).toBeNull()
+          await act(async () => { vi.advanceTimersByTime(30000) })
+          expect(calls.length, 'once').toBe(2)
+        })
+      })
+
+      /* the security read's own proof, by its route: two files picked, both refused a second later, sign-out inside
+         that second, and another account's right password */
+      it("T1(a): the next person who pressed Sign in is never left reading the last person's document names (the security read's proof)", async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        await docBoot(refusingAt1s())
+        watchSaves(quietSaver() as any)
+        expect(docPick([file('viper-sick-note.pdf'), file('viper-att-c.pdf')], (m, k) => toast(m, k))).toHaveLength(2)
+        expect(await logOut()).toBe(true)
+        expect(calls, 'held for the two document writes').toEqual(['flush'])
+        await withLogin(async signIn => {
+          await act(async () => { vi.advanceTimersByTime(300) })
+          await signIn('ad9', 'a9')
+          expect(auth.SESSION, 'held: nobody let in').toBeNull()
+          expect(noteUp(), 'no warning yet').toBe('')
+          await act(async () => { await vi.advanceTimersByTimeAsync(800) })
+          expect(calls, 'the writes were refused: the reload in the same instant').toEqual(['flush', 'reload (signed in: no)'])
+          expect(auth.SESSION).toBeNull()
+        })
+      })
+
+      it('T1(a): once another person has pressed it stays so — a later press by the one who signed out does not bring the wait back', async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        await docBoot(silent())
+        watchSaves(quietSaver() as any)
+        expect(docAdd(file('scan.pdf'), { onLost: () => toast(WARN, 'blocked') }).id).not.toBe('')
+        expect(await logOut()).toBe(true)
+        await withLogin(async signIn => {
+          vi.advanceTimersByTime(500)
+          await signIn('ad9', 'a9')
+          vi.advanceTimersByTime(500)
+          await signIn('ad', 'a')
+          expect(auth.SESSION, 'both held').toBeNull()
+          expect(calls).toEqual(['flush'])
+          await act(async () => { await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS - 1000) })
+          expect(calls, 'the other person may still be standing there: no wait for the warning').toEqual(['flush', 'reload (signed in: no)'])
+          expect(auth.SESSION).toBeNull()
+        })
+      })
+
+      it('T1(b): a warning already up — ANOTHER person pressing reloads at once, nobody in', async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        watchSaves(quietSaver() as any)
+        toast(WARN, 'blocked')
+        expect(await logOut()).toBe(true)
+        expect(reloadHeldForNote(), 'the reload waits for the warning').toBe(true)
+        await withLogin(async signIn => {
+          vi.advanceTimersByTime(500)
+          await signIn('ad9', 'a9')
+          expect(calls).toEqual(['flush', 'reload (signed in: no)'])
+          expect(auth.SESSION).toBeNull()
+        })
+      })
+
+      it("T1(b): a warning already up — the person who signed out pressing stays held, and the reload comes when the warning's time ends, nobody let in", async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        watchSaves(quietSaver() as any)
+        toast(WARN, 'blocked')
+        expect(await logOut()).toBe(true)
+        expect(reloadHeldForNote(), 'the reload waits for the warning').toBe(true)
+        await withLogin(async signIn => {
+          vi.advanceTimersByTime(500)
+          await signIn('ad', 'a')
+          expect(auth.SESSION, 'held: nobody is let in on the old page').toBeNull()
+          expect(calls, 'his own warning keeps its time').toEqual(['flush'])
+          const left = toastLeftMs()
+          expect(left).toBeGreaterThan(1000)
+          expect(noteUp(), 'still up').toBe(WARN)
+          /* pressed again: still held, still nothing */
+          await signIn('ad', 'a')
+          expect(calls).toEqual(['flush'])
+          await act(async () => { vi.advanceTimersByTime(left - 1) })
+          expect(calls, 'still being read').toEqual(['flush'])
+          expect(auth.SESSION).toBeNull()
+          await act(async () => { vi.advanceTimersByTime(2) })
+          expect(calls).toEqual(['flush', 'reload (signed in: no)'])
+          expect(auth.SESSION, 'nobody was let in meanwhile').toBeNull()
+          await act(async () => { vi.advanceTimersByTime(30000) })
+          expect(calls.length, 'once').toBe(2)
+        })
+      })
+
+      /* Fable's P3 of the third read, by who presses: a first press during the write's wait, a second once its warning
+         is up. The one who signed out is held both times and the warning has its time; another person's second press
+         (after the first person's first) reloads at once. */
+      it("T1: the person who signed out pressing before the warning and again while it is up — held both times, the reload when the warning's time ends", async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        await docBoot(silent())
+        watchSaves(quietSaver() as any)
+        expect(docAdd(file('scan.pdf'), { onLost: () => toast(WARN, 'blocked') }).id).not.toBe('')
+        expect(await logOut()).toBe(true)
+        await withLogin(async signIn => {
+          await signIn('ad', 'a')
+          await act(async () => { await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS) })
+          const left = toastLeftMs()
+          expect(left, 'the warning is up').toBeGreaterThan(3000)
+          await signIn('ad', 'a')
+          expect(calls, 'the second press does not wipe it').toEqual(['flush'])
+          expect(auth.SESSION).toBeNull()
+          await act(async () => { vi.advanceTimersByTime(1000) })
+          /* another person now: the reload at once, over the warning */
+          await signIn('ad9', 'a9')
+          expect(calls).toEqual(['flush', 'reload (signed in: no)'])
+          expect(toastLeftMs(), 'its time was not waited out').toBeGreaterThan(1000)
+          expect(auth.SESSION).toBeNull()
+        })
+      })
+
+      /* T2 (the security read's F2): S4's re-ask reloaded without asking whether a save is waiting — every other road
+         to the reload asks. With one waiting the reload is owed, as sign-out owes it, and comes when the save lands. */
+      it('T2: a press 2 s after a reload that never happened does not reload over a waiting save — the reload is owed, and comes when the save lands', async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        let status: 'saved' | 'failed' = 'saved'
+        const subs = new Set<() => void>()
+        watchSaves({ get status() { return status }, flush: async () => { calls.push('flush') }, onStatus: (f: () => void) => { subs.add(f); return () => { subs.delete(f) } } } as any)
+        expect(await logOut()).toBe(true)
+        expect(calls).toEqual(['flush', 'reload (signed in: no)'])
+        /* the browser did not carry the reload out; meanwhile a save comes to wait (built by hand, as the read did) */
+        status = 'failed'
+        await withLogin(async signIn => {
+          vi.advanceTimersByTime(2100)
+          await signIn('ad9', 'a9')
+          expect(auth.SESSION, 'never a session').toBeNull()
+          expect(calls, 'never a reload over a waiting save').toEqual(['flush', 'reload (signed in: no)'])
+          /* the save lands — his Retry, or the saver getting through: the owed reload is asked */
+          status = 'saved'; [...subs].forEach(f => f())
+          expect(calls).toEqual(['flush', 'reload (signed in: no)', 'reload (signed in: no)'])
+          expect(auth.SESSION).toBeNull()
+          ;[...subs].forEach(f => f())
+          expect(calls.length, 'once').toBe(3)
+        })
+      })
+
+      /* T3 (Fable's F1): sign-out is still SENDING the queued saves (a network wait once saves go to a server). A right
+         password then was let in on the old page, and sign-out's reload, finding someone in, gave up for good. */
+      function slowSaver(end: 'saved' | 'failed') {
+        let status: 'unsaved' | 'saving' | 'saved' | 'failed' = 'unsaved'
+        let land: () => void = () => {}
+        const subs = new Set<() => void>()
+        const saver = {
+          get status() { return status },
+          flush: () => { calls.push('flush'); status = 'saving'; return new Promise<void>((ok, no) => { land = () => { status = end; if (end === 'saved') ok(); else no(new Error('refused')); [...subs].forEach(f => f()) } }) },
+          onStatus: (f: () => void) => { subs.add(f); return () => { subs.delete(f) } },
+        }
+        return { saver, land: () => land(), mend: () => { status = 'saved'; [...subs].forEach(f => f()) } }
+      }
+      it.each([['another person', 'ad9', 'a9'], ['the person who signed out', 'ad', 'a']] as const)('T3: Sign in pressed by %s while sign-out is still sending the queued saves is held — the page reloads when the send ends, nobody let in', async (_who, u, p) => {
+        initStore()
+        resetSession(admin())
+        const { saver, land } = slowSaver('saved')
+        watchSaves(saver as any)
+        const out = logOut()
+        await Promise.resolve(); await Promise.resolve()
+        expect(auth.SESSION, 'signed out, the sign-in screen is up').toBeNull()
+        expect(calls).toEqual(['flush'])
+        await withLogin(async signIn => {
+          await signIn(u, p)
+          expect(auth.SESSION, 'held: nobody is let in while the saves are still being sent').toBeNull()
+          expect(calls, 'not over a save on its way').toEqual(['flush'])
+          await act(async () => { land(); expect(await out).toBe(true) })
+          expect(calls).toEqual(['flush', 'reload (signed in: no)'])
+          expect(auth.SESSION).toBeNull()
+        })
+      })
+
+      /* …and where the send ends with a text save FAILED, that press was held all the same (nobody in while it was
+         sending), the reload is owed — and the NEXT press goes on, on this page, as his held D2205's path does today */
+      it("T3: the send ending with a failed text save — the press during it was held; the next press goes on as D2205's held path does today, and no reload ever signs him out", async () => {
+        initStore()
+        resetSession(admin())
+        const { saver, land, mend } = slowSaver('failed')
+        watchSaves(saver as any)
+        const out = logOut()
+        await Promise.resolve(); await Promise.resolve()
+        await withLogin(async signIn => {
+          await signIn('ad9', 'a9')
+          expect(auth.SESSION, 'held while it was sending').toBeNull()
+          await act(async () => { land(); expect(await out).toBe(true) })
+          expect(calls, 'a text save is waiting: no reload').toEqual(['flush'])
+          expect(auth.SESSION).toBeNull()
+          await signIn('ad9', 'a9')
+          expect(auth.SESSION?.user, 'D2205: the sign-in goes on, on this page').toBe('acad9')
+          await act(async () => { mend() })
+          expect(calls, 'never signs out someone who signed in before it landed').toEqual(['flush'])
+          expect(auth.SESSION?.user).toBe('acad9')
+        })
+      })
+
+      /* T5 (the security read's L1, L2): the wait before a press may ask the reload again doubles on each ask — 2, 4,
+         8 s, to about 30 s at most — so a person pressing every few seconds cannot keep restarting a slow reload; and
+         it is counted on the page's own clock, which a change of the computer's time does not move. */
+      it('T5: each re-ask of the reload doubles the wait before the next (2, 4, 8 … 30 s at most)', async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        watchSaves(quietSaver() as any)
+        expect(await logOut()).toBe(true)
+        expect(calls.length).toBe(2)
+        await withLogin(async signIn => {
+          const pressAfter = async (ms: number) => { vi.advanceTimersByTime(ms); await signIn('ad9', 'a9'); return calls.length - 2 }
+          expect(await pressAfter(2100), 'after 2 s: asked again').toBe(1)
+          expect(await pressAfter(2100), 'now 4 s must pass: 2 s on, nothing').toBe(1)
+          expect(await pressAfter(2000), '4.1 s on: asked').toBe(2)
+          expect(await pressAfter(4100), 'now 8 s: 4.1 s on, nothing').toBe(2)
+          expect(await pressAfter(4000), '8.1 s on: asked').toBe(3)
+          expect(await pressAfter(8100), 'now 16 s: nothing').toBe(3)
+          expect(await pressAfter(8000), '16.1 s on: asked').toBe(4)
+          expect(await pressAfter(16100), 'now 30 s, not 32: 16.1 s on, nothing').toBe(4)
+          expect(await pressAfter(14000), '30.1 s on: asked').toBe(5)
+          expect(await pressAfter(29000), 'and 30 s from then on: nothing at 29 s').toBe(5)
+          expect(await pressAfter(1100), 'asked at 30.1 s').toBe(6)
+          expect(auth.SESSION, 'never a session').toBeNull()
+        })
+      })
+
+      it("T5: the wait is counted on the page's own clock — the computer's time moved back does not put the re-ask off, nor moved forward bring it early", async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        watchSaves(quietSaver() as any)
+        expect(await logOut()).toBe(true)
+        expect(calls.length).toBe(2)
+        await withLogin(async signIn => {
+          vi.setSystemTime(Date.now() + 60 * 60 * 1000)
+          await signIn('ad9', 'a9')
+          expect(calls.length, 'the time moved an hour on, no time passed: N4, nothing').toBe(2)
+          vi.advanceTimersByTime(2100)
+          vi.setSystemTime(Date.now() - 2 * 60 * 60 * 1000)
+          await signIn('ad9', 'a9')
+          expect(calls.length, 'the time moved two hours back, 2.1 s passed: asked again').toBe(3)
+          expect(auth.SESSION).toBeNull()
+        })
+      })
+
+      it('T5: a new sign-out starts the wait afresh, at 2 s', async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        watchSaves(quietSaver() as any)
+        expect(await logOut()).toBe(true)
+        await withLogin(async signIn => {
+          vi.advanceTimersByTime(2100); await signIn('ad9', 'a9')
+          vi.advanceTimersByTime(4100); await signIn('ad9', 'a9')
+          expect(calls.length, 'asked twice more: the wait stands at 8 s').toBe(4)
+        })
+        /* a session set by the test's own hand (the form lets nobody in here), and a second sign-out on this page */
+        resetSession(admin())
+        expect(await logOut()).toBe(true)
+        expect(calls.length).toBe(6)
+        await withLogin(async signIn => {
+          vi.advanceTimersByTime(1900); await signIn('ad9', 'a9')
+          expect(calls.length, 'inside 2 s: nothing').toBe(6)
+          vi.advanceTimersByTime(200); await signIn('ad9', 'a9')
+          expect(calls.length, '2.1 s on: asked — 2 s again, not 8').toBe(7)
         })
       })
 
