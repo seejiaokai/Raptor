@@ -54,11 +54,14 @@ Each cell YES / NO-because / MISSING, filled from the walk.
 | D7 | The demo seed's certificates at start-up — MUST NOT raise the note (quiet adds) | YES (as MUST) — W5-12 D/P: no note on the first screens, FAIL and HANG, fresh and after a reload (w5-W5-12-D-FAIL-first, -HANG-reload-first, w5-W5-12-P-FAIL-first) | YES (desktop) — W5-12 D: a seed certificate opens in the viewer (w5-W5-12-D-FAIL-seedviewer); phone NOT WALKED (0 chips read) | YES — no note anywhere on the first screens (same pictures) | W5-12 |
 | D8 | The next person signing in during sign-out's wait — MUST NOT read the last person's note (D3459; Fable M5 — for the security read) | YES (as MUST NOT) on 2f5a9b3ee — the re-walks in the last cell; it was broken on eb63601: with a 3 s late failure, A's note was drawn on M's screen (W5-7 D/P, w5-W5-7-D-LATE3sMatonce-wait-t2509); held in the HANG cases. F2 fixed since by a unit test, NOT re-walked | YES — W5-7: M can sign in during the wait (149 ms D / 139 ms P, page not reloaded; w5-W5-7-D-LATE3sMatonce-M-in) | YES — on eb63601, A's grey note over M's schedule, "RANGER · MEMBER" (t2509) | W5-7; F2 (fixed). **Re-walked after each fix round** (walkers A A2/A8/A9, E E1/E2/E5, F F1/F2/F5, both sizes where asked): M is never let in on the old page; on 2f5a9b3ee the note is never drawn when M presses before it (F1: no note at any poll, the screen-reader line empty) and is gone within 2 ms of M's press over it, the screen-reader line emptied (F2, F5: the in-page trace), reload about 0.08 s after; M signs in afresh and sees only his own (F10, whose own note shows its normal time) |
 | D9 | The Leave War's read-only documents row — a pick there (Fable M9) | NO-because there is no such row: `WordsRow`'s `readOnlyDocs` is set by no caller (both callers in `leavewar/ui/ReqWords.tsx` leave it off), so every Leave War documents row is D2's; walker A found none in about 25 windows (A6) — the dead setting filed as tidiness | NO-because as SHOW | NO-because as SHOW | code search (chat 353), A6 |
-| D10 | The file removed, or the window cancelled, before a late note — and the note replaced by "Input added" inside its time (Fable) | YES (RECORD) — W5-10 D/P: the late note stays about 7 s after the ✕; after Save, "Input added" was never seen replacing it (w5-W5-10-D-after-remove, -save-b) | NO-because seen not to work: the chip's ✕ did nothing visible for 6 s while the write hung (W5-10 D/P, after-remove) — no F-number | YES — W5-10 D: the warning stays over the Inputs list after the window closed (w5-W5-10-D-save-b) | W5-10; W5-7 P (the window cancelled, the note still came) |
+| D10 | The file removed, or the window cancelled, before a late note — and the note replaced by "Input added" inside its time (Fable) | YES (RECORD) — W5-10 D/P: the late note stays about 7 s after the ✕; after Save, "Input added" was never seen replacing it (w5-W5-10-D-after-remove, -save-b) | YES — re-walked by the host (chat 355) on the build of ecd562706, both sizes: the ✕ pressed while the write hangs takes the file off at once (the field reads "Document" alone), the warning keeps its normal time (`D:/raptor-work/355/walks/2026-12-11-w5x/`, D-after-remove opened by the host; kept). W5's "the ✕ did nothing" was its script pressing the file's NAME (its recorded label "scan1.jpg") — F18 | YES — W5-10 D: the warning stays over the Inputs list after the window closed (w5-W5-10-D-save-b) | W5-10; W5-7 P (the window cancelled, the note still came) |
 
 **Filled 11 Dec 26 (chat 346)** from the five walkers' reports by a fresh Opus helper (its hand-back kept whole in its transcript, put here by script). The host checked each NO cell against the findings below (R15 = F5, R16 = W3-6's missing second squadron, D8 = F2, D10's ✕ = an undispositioned observation, below); the MISSING cells are listed for disposal next — each to be walked in the re-walk, or filed with its place. Walked on eb6360188, before the fixes of F1, F2 and F4; what those fixes owe is in "Owed by fixes" below.
 
 ### (2) The MISSING cells, and which scenario would cover each
+**Closed (chats 351–355):** every cell below is now filled in the roll-call — walked by B, A, C, D, E, F and G, or
+NO-because with its reason (R16, D3, D9 by code search); the fixes' owed re-walks done after each round. Kept as chat
+346 listed them:
 
 - **Chips nobody pressed (USABLE):** R2 (a shown chip on View-only: W4-1's M state, press Tuesday's "2 new"), R3 (the board's chip: W1-10 on the board), R4 (a day in the picker: W4-5/W4-6), R9 (the pending chip: W2-3), R7 (the OG tag: W4-4, if it has a control — if it has none, this becomes NO-because).
 - **No overlap read (PAINTED):** R2, R3b, R4, R5, R6, R7, R9, R11, R12, R13. Nothing in the reports says what else is drawn on those pixels. The natural coverers are W1-8/W1-9 (R3b), W4-1/W4-6 (R4, R5, R6, R13), W4-4 (R7), W2-3 (R9), W2-5 (R11) and W2-6 (R12): open their existing pictures, or add a neighbour measurement.
@@ -148,18 +151,119 @@ Each cell YES / NO-because / MISSING, filled from the walk.
 No clash found among them: D3461 replaced D3460 wholly; D3462 narrows D170 and D338 (2) for this case only.
 
 ## Scenarios — Astra's and Fable's, combined
+- **The first walk (chat 345):** `docs/superpowers/briefs/2026-12-11-draft-count-doc-words-scenarios-combined.md` — 43
+  scenarios in five walkers' groups (W1 10, W2 6, W3 7, W4 7, W5 13), combined by the host from Astra's 30
+  (`…-scenarios-astra.md`) and a fresh, blind Fable's 39 (`…-scenarios-fable.md`), each blind to the other (D2443);
+  every case on an open reading marked RECORD, never a pass. Set aside with reasons at the list's foot (Fable's and
+  Astra's negatives; A-28's screen reader; A-26's print and export, which the count never reaches).
+- **The re-walks after each fix round** — written by the host from what each round changed and from the readers' own
+  cells (Fable's C1–C6, Astra's 175-cell matrix), not a fresh blind design: the order's "re-walk what the fixes touched"
+  (§5). Walker B 8 (chat 351, `D:/raptor-work/351/walks/rewalk-B.md`); A 10, C 7, D 3 plus B1–B8 again, E 7 (chat 352,
+  `D:/raptor-work/352/walks/rewalk-*.md`); F 11 and a plain-user round, G 6 (chat 354, `D:/raptor-work/353/walks/rewalk-{F,G}.md`).
 
 ## Orders walked (what the screen said)
+No money in this change (question 1 NO): the downstream result read is the saved history — the changes window's lines,
+and the count read back after a reload and a sign-out — and, for sign-out, what the next person sees and the Tracker's
+saved edit. Times are from the Logout press unless said.
+| Order | Walked | What the screen said | Where |
+|---|---|---|---|
+| A change → Undo → a redraw → Redo → Undo → Redo | both sizes | "1 change" / none / none / "1 change" / none / "1 change"; never "0"; the window lists every line (1…5) | W1-1, B2, D (B1–B3) |
+| A man moved, put back by hand → Undo → Undo → Redo → Redo | both | none / "1 change" / none / "1 change" / none | W1-2 |
+| Three changes → one Undo → a fourth | both | "3", "2", "3 changes"; Redo greyed (F16's "4" fixed, re-walked by B1 and D) | W1-3, B1 |
+| Across two days: dragged Mon → Tue, Undo; and put back by hand | desktop | each "1 change", then both none | W1-4 (phone: no target, NOT WALKED) |
+| A swap, swapped back; a man dropped on another's seat and put back | desktop; phone the swap | none after each put-back; "2 changes" after the first swap (RECORD) | W1-5 |
+| A time typed and typed back; a remark typed and deleted; each by Undo | both | the flying line's time and the remark: none; a desk's and a programme row's start: "1 change" (F3 — the demo seed's stored form, D56) | W1-6 |
+| Twelve changes, then twelve Undos | both | 12 → 11 … → "1 change" → none, never "0" | W1-8b |
+| Undo / Redo pressed with Day details open, from Edit Schedule, View-only Sched and the board; a fast burst U U R R U R U R | both | the panel agrees with the heading after every press, without reopening | W1-9, D3 |
+| 29 kinds of change, each → Undo → a redraw (a cancel with a reason, a template, Sort all, a hidden warning, a note made public, a sign-off, notes, programme items, waves, lines, in-times, duty rows and blocks, sim rows and blocks, ground items, the OIL switches; two on the phone) | desktop, 2 on the phone | 28 back to their count; the sign-off stayed "1 change" (F4, fixed; B3 and D re-walked: none) | W3-1 |
+| ALL AVAIL's "Who earns OIL": one person off → Undo → Redo → Undo | both | 5 / 6 / 5 / 6 / 5 changes; 45 / 44 / 45 / 44 / 45 earning | W3-2 |
+| The board's + Add: a medical, a clashing medical, a leave with the OIL question → Undo | desktop | every day of the span back to its count; the clash's Undo leaves the first medical (RECORD) | W3-3 |
+| An input over a week's end on Inputs → Undo; a Leave War leave on two dates → Undo twice; a drop, step a week, Undo | desktop | both weeks none; the day between untouched | W3-4 |
+| A document added, Undo, Redo, removed, Undo | desktop | the file and the count go and come together; removing is a second change (F15, as built) | W3-5 |
+| A day published → its Undo → the man taken off by hand | both | after the fix: "1 change" after the publish's Undo, none once he is off (F1, F4) | W2-1, B4, `D:/raptor-work/346/walks/2026-12-11-w2c/D-f4run3/` |
+| Published day: a drop → Undo; another admin's change; moved → Undo → Redo → put back | both (the Amendments panel desktop only) | "1 pending" / "7 changes" after the Undo; "N pending" 1 / 0 / 1 / 0 with To go out agreeing; a gold dot for the other admin's change | W2-2, W2-3, B5, B6 |
+| Published → Unpublish → Undo | both | "1 change" after Unpublish; "6 changes" after its Undo (his look card) | B7 |
+| A look at the Original and at a saved plan, then leave | both | no count in a look; all back on leaving; the saved plan's Day details "2 changes" (F9, older, filed) | W2-4 |
+| A reload, a sign-out and sign-in, a Redo then a reload, a man off after a reload | both | none / none / "1 change" / none; the reload writes no line | W2-5 |
+| Two tabs of one person | both | tab 2 never "2 changes"; a stale tab's Undo / Redo goes through (F12, two live tabs, filed) | W2-6 |
+| Another admin's change and Undo, then A and M look; Mark all as seen | both | Monday none for A and M; Tuesday "2 new", clock 2, the dot on Tuesday only; after seen "2 changes", no clock | W4-1, B8 |
+| Another's change put back by A; seen then undone (two tabs); OG through on / off / on and a move; A replaces the man B put on | both | "1 new" for A (F7, his look); one OG tag where the man now is; Havoc wears B's tag (F17, his look) | W4-2, W4-3, W4-4 |
+| Every way into the window for a day whose count came back to nothing | both | an admin on Edit Schedule: the clock and the board's History button; M and an admin on View-only Sched: none (F5, his question) | W4-5 |
+| The changes window's own numbers; History mode on an emptied place | both | "4 changes this week" against a net of 2 (F8, his look); "That seat is empty now", no dot or bubble | W4-6, W4-7 |
+| One pick of two files, each order; late; three; same names; alone; healthy; 8 MB exactly; cancelled | both | one grey note, the warning first, both named (D3457, D3463); late: the amber refusal first, then the grey note (F11, as built); same names said as one file (F14 filed; S2 fixed — E6, F6) | W5-1–W5-4, A10, C4, C5, E6, F6, F9 |
+| The same pick at the Leave War's Document button, admin and member | both | the same one grey note | A6 |
+| Logout with a document save waiting, nobody presses | both | the note on the sign-in card, about 6.0 s, then the reload; the card after it empty | A1, A4, C6, E7b, F7b, F11, G1 |
+| …the next person presses Sign in before the note / after it / Enter twice / Enter held / a wrong password | both (the phone's presses later — its route is Cancel, Menu, Logout) | never let in on the old page; the note never drawn when pressed before it, gone within 2 ms when pressed over it; one reload; a wrong password changes nothing; he types the password again (his look card) | A2, A3, A8, A9, C1–C3, E1, E2, E5, F1, F2, F5, G1 |
+| …the person who signed out presses Sign in, once and twice | both | held; the note keeps its time; one reload about 6.0 s after the note | E3, E4, F3, F4, G1 |
+| Logout twice; an ordinary Logout | desktop | one reload; an ordinary Logout reloads at once | F8, A5, C7, E7a, F7a, W5-8 |
+| The failed-page Retry while a save waits, at three moments | desktop | no reload while the save waits; after the store answered, Retry reloads and wipes a note shown under 1 s (his look card) | A7 |
+| Logout with unsaved Tracker edits → the question → Stay / Save them / Discard them; a second Logout by keyboard | both (the answers desktop) | the question over the Tracker; Stay keeps the edit; Save keeps it; Discard drops it; one reload; a second Logout brings the Tracker and its question back (V3) | G2–G5 |
+| The demo seed's certificates at start-up | both | no note; a certificate opens in the viewer (desktop) | W5-12 |
+| A plain-user round: sign in, attach, sign out, nothing held | both | the file listed, no note, the sign-in card | F, G6 |
 
 ## Cases carried by a test
+Each is a case the walk did not press, carried by a test that drives the app's own doors where it has one (§7.0):
+- **The netting's arithmetic** — `src/ui/changesmodel.test.ts` (a move one line; a line over several days once; the
+  counts) and `src/ui/draft-count-after-undo.test.tsx` (a real drop by `applyDrop`, the top bar's Undo / Redo by
+  `globalUndo` / `globalRedo`): a drop, Undo, redraw → none and both lines still listed; Undo then Redo; a move put back
+  by hand; someone else's change and Undo (D3462); the link between an Undo and its change kept through a reload; a
+  sign-off and its Undo / Redo; W2-1's publish and its Undo; a box cleared by hand or re-signed; the day changed under a
+  signed box; W1-3's emptied cell; R1's Unpublish; R10's boxes emptied with no line.
+- **The memo behind every day's chip** — `draft-count-memo-shown.test.tsx` (the chip follows the boxes as shown, not as
+  stored), `draft-count-memo-cost.test.tsx` (a repaint with nothing changed reads no box).
+- **The note's words and the joined note** — `src/ui/docwarning-words.test.tsx`: the words alone, named, plural; one
+  note for a refused file and one over 8 MB, either order; late; two late; one refused and one kept; same names; and the
+  note never said to the next person or under a drawer started since the pick (S1, S2, T4, U4).
+- **Where a late warning goes** — `src/state/docs-failed-drawer.test.ts`: a late warning to the person who attached, or
+  to the sign-in screen with nobody in, never someone else (F2); the drawer failing at start, slow, or answering after a
+  newer one; the demo seed's quiet adds.
+- **Sign-out × who presses × when** — `src/ui/logout-matrix.test.tsx`: Astra's 175 cells (7 states of what is waiting ×
+  5 who presses × 5 orders) and 50 NEW cells; `src/ui/logout-cells.test.ts`: Fable's C1–C6 (same then other, other then
+  same, an unknown name, U4 beside sign-out, a wrong password over a write that never answers); `src/ui/logout.test.ts`
+  (the reload held while a save is sent — V1; another person's press ends the wait — V2; a second Logout brings the
+  Tracker's question back — V3); `src/storage/savewait.test.ts` (a save waiting OR being sent holds the reload).
+- **Nothing moves at an Undo or Redo** — `e2e/board-undo-land.spec.ts` (a real browser, the board's own places).
+- **Not carried by any test, and not walked:** W3-6 / R16 (two squadrons — no second squadron in this build), W4-4d (two
+  like-named rows reordered — no such pair the app lets a person reorder), the phone halves named under NOT walked.
 
 ## Break tests
 
 ## Pictures
+- **Kept** (in the project, the ones that decided something, D3391):
+  `docs/handpass/kept/2026-12-11-draft-count-and-doc-words/` — 17 pictures: the everything-day as two board pictures
+  (the flying lines with one cancelled; the sims and the ground programme), R1's "1 change", R2's member pressing "2 new"
+  (phone), F1/F4 after the fix ("1 change" after a publish's Undo), F4 before it (a sign-off's Undo still "1 change"),
+  F2 before its fix (A's note over M's schedule), F5 (no way in for a member), F6 (the phone's taller heading), F13
+  (the note over a window's footer), F17 (Havoc wearing B's OG tag), D2 (the Leave War's one note), D3463 (one note,
+  both files named), D4 (the note kept about 6 s), D3459's reading (the note on the sign-in card before the reload),
+  V3 after its fix, and D10 (the ✕ pressed while the save hangs — F18).
+- **Every walk's pictures**, on D, kept until two weeks after the merge (D3391): `D:/raptor-work/345/walks/2026-12-11-w{1…5}/`
+  (W1's cited set is `final/`; the others hold their walkers' earlier tries, named in each report), `…/2026-12-11-route/`,
+  `D:/raptor-work/346/walks/2026-12-11-w{2c,5c}/`, `D:/raptor-work/351/walks/2026-12-11-B/`,
+  `D:/raptor-work/352/walks/2026-12-11-{A,C,D,E}/`, `D:/raptor-work/353/walks/2026-12-11-{F,G}/` — 2,772 files in all;
+  and chat 355's re-run of W5-10, `D:/raptor-work/355/walks/2026-12-11-w5x/` (8).
 
 ## Errors seen
+None in any walk: every world's console and page-error list was empty, and no "Leave site?" box came up (W1–W5, B, A,
+C, D, E, F, G). The only errors printed were walker A's own, in A7, where it blocked the page's script file on purpose
+to make the Retry card show ("Failed to fetch dynamically imported module").
 
 ## NOT walked, and why
+- **R16 / W3-6, W3-7:** two squadrons — this build has no second squadron and no squadron switch; the count's memo is
+  kept per schedule week, and the multi-squadron batch walks it there (accepted by the host, chat 353).
+- **W4-4d:** two like-named rows reordered — the demo week has no such pair a person can reorder.
+- **D3 and D9:** no screen reaches them (code search, chat 353): `boot.ts`'s fallback has no caller but the Document
+  button's pick and the quiet demo seed; the Leave War's read-only documents row is set by no caller.
+- **The phone halves:** a drag across two days and the crew-list drag (W1-4, W1-5 — no target on screen under a held
+  finger); a file opened after a reload, and the seed's certificate in the viewer (W5-4, W5-12 — the phone's Inputs list
+  draws no chip the walker could find); the Leave War pick and the Tracker's answers were walked on the desktop only,
+  the Tracker's question on both; the phone cannot press Logout within 1 s of an attach (its route is Cancel, Menu,
+  Logout), so its "press before the note" cases became "press after it".
+- **Others:** W1-6's Inputs-page time typed back; W1-8 "from 3 new" (no published day in W1's world — B5/B6 cover a
+  published day); Undo / Redo on View-only Sched (there is no button); W5-13's other doors — the Inputs calendar, the
+  board's input row, + Medical, the viewer's Edit input, a pending Upchit, the SANS commitment window, the OIL day-list
+  (W5 reached the week's input row, the SANS card and the Inputs list's row edit; A6 the Leave War's door; the pick itself has two screen
+  callers, the input window's Document button and the Leave War window's, both walked).
 
 ## The reads
 Every read, its readers, findings, reproduction and disposition: `docs/superpowers/briefs/2026-12-11-c346-reads/combined-findings.md`
@@ -171,8 +275,8 @@ A, C, D, E (chat 352), F (chat 354, round 5's build) and G (chat 354, round 6's 
 
 ## What the walk and reads found, and each disposition
 Walkers' reports: `D:/raptor-work/345/walks/w1…w5/w<n>-report.md`, pictures `D:/raptor-work/345/walks/2026-12-11-w<n>/`.
-W1, W2, W4, W5 reported; **W3 still out when chat 345 handed off** (its report will be `w3/w3-report.md`). No console or
-page error in any world. A comparison build of `main` 63d74ccfe: `D:/raptor-work/345/build-main-63d74cc` (serve it with
+All five reported (W3's came after chat 345 handed off: `w3/w3-report.md`, its findings F4's (a) and F15 below). No
+console or page error in any world. A comparison build of `main` 63d74ccfe: `D:/raptor-work/345/build-main-63d74cc` (serve it with
 `C345_BUILD=<it>` before any walk script).
 | # | Found | Reproduced by the host | Disposition |
 |---|---|---|---|
@@ -193,7 +297,7 @@ page error in any world. A comparison build of `main` 63d74ccfe: `D:/raptor-work
 | F14 | W5-3 / Fable M8: two files of one name are said as one ("copy") | walker | **FILE** — rare; [DOC-WARNING-WORDS] follow-up |
 | F16 | W1-3 (found undispositioned by chat 346's roll-call): three changes — a drop, a time, a second drop into the cell the first had emptied — read "4 changes" in the heading, 3 on the window's tab | YES — `draft-count-after-undo.test.tsx` "W1-3": one man moved out of his row, another moved into it, read 3 (two moves) | **FIXED red-first (chat 346)** — the netting joined the emptied cell's two lines (him off, the other on) into one, so neither move paired; `ui/changesmodel.ts netRows` now keeps a cell's first line and last line as they are when a man left it and another came in. The test failed before (3), passes after (2). This branch's own (the netting is new). A known limit, named here for the readers' round and his look: a third man passing through the same cell in between still splits his own move |
 | F17 | W4-4e (undispositioned): A replaced Comet, B's change, with Havoc — Havoc wears the OG tag ("new to you") | walker's picture `W4-4-D/04-e-A-replaced` — host to open | **A READING FOR HIS LOOK, with F7** — what is "new to you" on a place you have since changed yourself (D170, D3462's reading) |
-| F18 | W5-10 (undispositioned): while the document store hangs, the file chip's ✕ does nothing for about 6 s; and "Input added" never replaced the late warning | walker | **TO COMPARE WITH `main` in the re-walk** (the ✕'s wait is the store's, likely older); the second is as built — the warning outranks a routine note (D3459's "its normal time on screen") — the host's reading, told him |
+| F18 | W5-10 (undispositioned): while the document store hangs, the file chip's ✕ does nothing for about 6 s; and "Input added" never replaced the late warning | YES for the second; NO for the first | **The ✕: NOT A FINDING — a walk error (chat 355).** Walker 5's script pressed the first button of the document field, which is the file's name (its own recorded label, "scan1.jpg"), never the ✕; re-run with the ✕ pressed, both sizes, it takes the file off at once (D10). **"Input added" never replacing the warning:** as built — the warning outranks a routine note (D3459's "its normal time on screen") — the host's reading, told him |
 Walker read errors the host caught: W5-5b "no note ever drawn" — false; the picture `w5-W5-5b-D-LATE1s-t2528` shows the note
 on the sign-in screen before the reload (D3459 PASS).
 

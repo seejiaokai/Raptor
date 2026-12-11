@@ -3254,3 +3254,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The handoff told the next chat to change the copy script to blank the block headed by the outgoing chat's own number. But the commit under review predated that chat's handoff commit, so it held the PREVIOUS chat's block, carrying earlier rounds' findings; following the handoff to the letter would have blanked nothing and left the earlier findings in every reader's copy. Caught only by listing the blocks the commit itself held before making the copies.
 **Suggested improvement:** The copy script finds the block(s) to blank in the exported commit itself (every block naming the job, or the job's branch), and stops if a named block is missing OR another block of the job is present — never a heading handed down from the last chat; the brief for the copies names the commit, not the block.
 **Principle:** What a blind reader can reach is decided by the snapshot it is given, so what to hide must be read off that snapshot, not off a note written later about a newer state.
+
+### Observation 1311: A walker's "this control does nothing" came from pressing a different control — its own log showed it
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 355 closing the hosting trial's evidence sheet; numbered past 1310, the highest on the other branches
+**Skill:** New skill candidate: walk-scripts (the walker's brief and the host's check of a walker's FAIL / RECORD)
+**Type:** open-source
+**Phase/Area:** the host's check of a walker's finding before it is filed
+
+**Issue:** A walker reported "the file chip's ✕ does nothing for 6 s while the save hangs", and the finding sat in the evidence sheet for a day awaiting a comparison with `main`. Its script pressed `.docfield button` `.first()` — the file's NAME button — and its own results file recorded the pressed control's label as "scan1.jpg", not "✕". Re-run with the ✕ pressed, the control worked at once on both sizes.
+**Suggested improvement:** Every walker script logs the visible label (or accessible name) of each control it presses, and the walker's brief says a "does nothing" verdict is checked against that label before it is written. The host, before filing any "control does nothing" finding, reads the recorded label first — one grep — and re-runs with the control selected by its own words when they differ.
+**Principle:** A "this did nothing" result is first evidence about which control was pressed; select controls by what a person reads on them, record what was pressed, and compare before believing the app.
