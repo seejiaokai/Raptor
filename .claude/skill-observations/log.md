@@ -3215,3 +3215,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The three readers shared one exported copy. Each wrote its proof-test files into that copy while it ran, so a reader could see another reader's proof files and their names, which breaks the readers' blindness. Each file was moved out as its reader finished, but by then the others could already have seen it. (Numbered 1300 at first, past the msq branches' 1298 and this branch's 1299; renumbered 1301 by chat 351 when main came in, main's chat 347 having taken 1300.)
 **Suggested improvement:** In the read-a-commit recipe, make one exported copy per reader a fixed step (named by the reader, e.g. `rc-astra`, `rc-opus`, `rc-fable`), each with its own dependency link, and say that a shared copy is never used for readers running at the same time.
 **Principle:** Independent reviewers working at the same time must not share a writable workspace: anything one writes there is evidence the others can see.
+
+### Observation 1302: One exported copy per reader took nine minutes to make — the git step, not the export
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 351, the hosting trial's fix read — four blind readers, each given its own exported copy (note 1301's lesson), made by the read-a-commit recipe (archive without pictures, blank the round's reports, `git init` + `add -A` + `commit`), one after another
+**Skill:** New skill candidate: blind-code-read (the codex-guide recipe, "Reading a commit that is not the branch head")
+**Type:** open-source
+**Phase/Area:** setting up the readers' working copies
+
+**Issue:** The four copies took 8 minutes 42 seconds, almost all of it the `git add -A` and `commit` of each whole tree on Windows (the archive itself takes seconds). The readers could not start until the last copy was made, so the slowest step of the whole read was the set-up.
+**Suggested improvement:** Make the first copy by the recipe, then make the others by copying that finished copy's folder (the `.git` folder included), changing nothing else — or start each reader as soon as its own copy is ready instead of after all of them. Time the set-up and say it in the read's head.
+**Principle:** When one prepared workspace is duplicated for several independent workers, prepare it once and copy the result; repeating an expensive preparation step per worker multiplies a cost that buys nothing new.

@@ -191,7 +191,7 @@ function newDocId(): string {
    document" to a person who had attached nothing (the fresh read, 10 Dec 26) */
 /* `onLost` and `track` are one pick's (docPick, below): `onLost` stands in for the boot's warning for this upload, and
    `track` is handed this upload's wait, so the pick can say every file of it in one note */
-export type DocUpload = { id: string, name: string, unsure: () => boolean, hush: () => void }
+export type DocUpload = { id: string, name: string, unsure: () => boolean, hush: () => void, onSettle: (cb: () => void) => void }
 export function docAdd(file: { name?: any, type?: any, size?: any } & Blob, opts?: { quiet?: boolean, onLost?: (rec: DocRec, why?: 'late' | 'refused') => void, track?: (u: DocUpload) => void }): { id: string, why: string } {
   if (!file) return { id: '', why: 'No file was chosen' }
   if (!docAccepts(file.type)) return { id: '', why: 'That file is not a photo or a PDF' }
@@ -221,11 +221,15 @@ export function docAdd(file: { name?: any, type?: any, size?: any } & Blob, opts
        26). A later boot has already zeroed the count, so its old writes take
        nothing off. */
     let wait: ReturnType<typeof setTimeout> | null = null, counted = false
+    /* its pick's callbacks for the moment this write settles, kept, refused or late — run BEFORE the write is let go, so
+       a note the pick held for it is said while a sign-out still waits on the write (N1 of chat 351's fix read, D3459) */
+    const settled: (() => void)[] = []
     const done = () => {
       if (wait) { clearTimeout(wait); waits.delete(wait); wait = null }
       if (!counted) return
       counted = false
-      if (boot === bootCount) uncountWrite()
+      try { for (const cb of settled.splice(0)) cb() }
+      finally { if (boot === bootCount) uncountWrite() }
     }
     /* the warning FIRST, the release after (Astra's re-read, 10 Dec 26): taking
        the write off the count can wake a reload that was only waiting for it
@@ -259,7 +263,7 @@ export function docAdd(file: { name?: any, type?: any, size?: any } & Blob, opts
         counted = true
         writesWaiting++
         /* its pick may say it with another file's warning, a moment early: told then, still counted until it settles */
-        if (opts && opts.track) opts.track({ id, name: rec.name, unsure: () => counted && !told, hush: () => { told = true } })
+        if (opts && opts.track) opts.track({ id, name: rec.name, unsure: () => counted && !told, hush: () => { told = true }, onSettle: cb => { if (counted) settled.push(cb) } })
         p.then(done, () => fail('refused'))
       }
     } catch { if (!quiet) fail() }
@@ -299,8 +303,9 @@ const namedWhy = (name: string, why: string) => (why.startsWith('That file ') ? 
    write refused, or unconfirmed after DOC_PUT_LIMIT_MS — still leads and still carries the pick's refusals (the refusal
    said at once on its own would otherwise be replaced: Fable's view of 9 Dec 26); with a warning that came because its
    wait ran out, any other file of the pick still unconfirmed is said in the same note and not again (started in the same
-   instant, its own wait is up within moments). A refused write is said alone, with the pick's refusals: the others may
-   still land, and a file kept must never be named "may be gone" (R8 of chat 346's reads). Said inside the write's own warning, before the write is let go: a sign-out waiting on it reads
+   instant, its own wait is up within moments). A refused write waits while another file of the pick is still unsettled,
+   then the pick says once: every file lost, by name, and never a file then kept (R8 of chat 346's reads; N1 of chat
+   351's fix read — said alone at once, two files both lost were each said as "it"). Said inside the write's own warning, before the write is let go: a sign-out waiting on it reads
    the note's time on screen as it wakes (ui/logout.ts, D3459). A pick with nothing lost says each refusal as it always did.
    Returns the ids stored, in the pick's order. */
 export function docPick(files: readonly any[], say: (msg: string, kind: 'blocked' | 'warn') => void): string[] {
@@ -308,15 +313,27 @@ export function docPick(files: readonly any[], say: (msg: string, kind: 'blocked
   const ups: DocUpload[] = []
   let picking = true
   const note = (names: readonly string[]) => [docWarning(names.length > 1 || refused.length ? names : []), ...refused].join(' · ')
+  /* refused files of this pick not yet said: a refusal waits while another file of the pick is still unsettled, so two
+     files lost are said once, both named (D3463) — and a file then kept is never named (R8). N1 of chat 351's fix read. */
+  const held = new Set<string>()
+  const inPickOrder = (names: Set<string>) => { const by = ups.map(u => u.name).filter(n => names.has(n)); return [...by, ...[...names].filter(n => !by.includes(n))] }
+  const sayHeld = () => {
+    if (!held.size || ups.some(u => u.unsure())) return
+    const names = inPickOrder(held); held.clear()
+    say(note(names), 'blocked')
+  }
   const onLost = (rec: DocRec, why: 'late' | 'refused' = 'refused') => {
     if (picking) { if (!lost.includes(rec.name)) lost.push(rec.name); return }
-    const names = new Set<string>()
-    if (why === 'late') for (const u of ups) {
-      if (u.id !== rec.id && !u.unsure()) continue
-      if (u.id !== rec.id) u.hush()
-      names.add(u.name)
+    held.add(rec.name)
+    if (why === 'late') {
+      /* its wait ran out: the pick's other files still unconfirmed are said with it, and not again */
+      for (const u of ups) if (u.id !== rec.id && u.unsure()) { u.hush(); held.add(u.name) }
+    } else {
+      const rest = ups.filter(u => u.id !== rec.id && u.unsure())
+      if (rest.length) { for (const u of rest) u.onSettle(sayHeld); return }
     }
-    say(note(names.size ? [...names] : [rec.name]), 'blocked')
+    const names = inPickOrder(held); held.clear()
+    say(note(names), 'blocked')
   }
   try {
     for (const f of files) {

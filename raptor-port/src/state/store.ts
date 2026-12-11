@@ -34,7 +34,7 @@ import { seedDemoSans, seedDemoMedical, seedDemoStamps, seedDemoGroup, seedDemoP
 import { docAdd } from './docs'
 import { storesLoad, cxReasonsLoad, dutyTplLoad, waveTplLoad, dayTplLoad, secOrder, moveSectionModel, reorderSectionTo, secDefaultLoad, waveDefaultLoad } from '../engine'
 import { qualColsLoad } from '../engine/qualcols'
-import { elogFlush, elogLoad, setElogDefer, setElogDoor, elogAdoptHeld } from '../engine/editlog'
+import { elogFlush, elogLoad, setElogDefer, setElogDoor, elogAdoptHeld, elogStepUnitsClear } from '../engine/editlog'
 import { changesLoad } from './changes'
 import { noticeSeenLoad } from './noticeseen'
 import { registerChangeLines, elogStepNow } from './changelines'
@@ -483,8 +483,10 @@ export function resetSession(s: any) {
   enterSquadron(sessionUnit(s && s.pid))
   /* the undo list is per sign-in (13 Sep 26; D148 — "the list clears when they sign
      out"): the global undo never cleared it, so an admin signing in after a member
-     could reverse the member's change (Fable R1-7, Astra R1-10) */
+     could reverse the member's change (Fable R1-7, Astra R1-10) — and where each of its
+     steps was filed goes with it (N7 of chat 351's fix read) */
   endUndoSession()
+  elogStepUnitsClear()
   /* (every window and sheet the outgoing person left open closed above, in
      resetViewState('session') — ui/pops.ts registers its POPS_RESET list there, so
      the next person never inherits an open input editor, document or history list —

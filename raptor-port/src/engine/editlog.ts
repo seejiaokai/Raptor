@@ -154,16 +154,17 @@ const mintLineId = () => `${PAGE}.${(++LINE_N).toString(36).padStart(6, '0')}`
 export const elogStepId = (seq: number) => `${PAGE}.s${seq.toString(36)}`
 /* WHERE EACH STEP'S LINES WERE FILED, this page life (R6 of chat 346's reads, Fable F2): a step's line about one man is
    filed in HIS squadron, whatever squadron is in view (push, below) — so its Undo's line, which names nobody, must go
-   there too, or the two never meet in one list and that squadron still counts the change taken back (D3461). The newest
-   500 steps, as state/changelines.ts LINE_UNIT keeps them; an Undo reaches only this page life's steps. */
+   there too, or the two never meet in one list and that squadron still counts the change taken back (D3461). Kept for
+   every step of the sign-in, as long as the Undo list itself: no cap — capped at 500, the oldest steps' Undo and Redo
+   were filed in the squadron in view (N7 of chat 351's fix read, Astra) — and emptied with the Undo list at every sign-in
+   and sign-out (state/store.ts resetSession, elogStepUnitsClear; D148: the list clears when they sign out). */
 const STEP_UNITS = new Map<string, Set<string>>()
-const STEP_UNITS_CAP = 500
 function noteStepUnit(step: string, u: string): void {
   const s = STEP_UNITS.get(step)
   if (s) { s.add(u); return }
   STEP_UNITS.set(step, new Set([u]))
-  if (STEP_UNITS.size > STEP_UNITS_CAP) STEP_UNITS.delete(STEP_UNITS.keys().next().value as string)
 }
+export function elogStepUnitsClear(): void { STEP_UNITS.clear() }
 /* the squadrons the given steps' lines were filed in, this page life — none known: [] */
 export function elogStepUnits(steps: readonly string[]): string[] {
   const out = new Set<string>()

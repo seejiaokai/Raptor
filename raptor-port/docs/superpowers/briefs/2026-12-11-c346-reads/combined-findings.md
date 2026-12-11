@@ -59,3 +59,39 @@ undone line's person is the Undo's (D148).
     other unconfirmed files. Test: `ui/docwarning-words.test.tsx`.
   - R10 — the chip's memory key carries the sign-off boxes' names. Test: `draft-count-after-undo.test.tsx`.
 - **Waiting on him:** R4 and R7 (his questions), R9 (new words: Opus draft, Fable review, his look).
+
+## Chat 351 — fix round 1: the blind reads of chat 350's fixes (11 Dec 26)
+
+Four readers, each in its OWN exported copy of ed0e2139e (`D:/raptor-work/351/rc-<name>`, skill note 1301), blind to
+each other: Astra, a fresh Opus, a fresh Fable (the shared brief `D:/raptor-work/351/fix-read-brief.md`) and the
+security read, a fresh Opus (its own brief, `security-brief.md`). Reports and proofs: `D:/raptor-work/351/reads/`
+(outside the project). Reproduced = the host ran the reader's proof on the branch's code and saw it fail as claimed.
+
+| # | Finding | Readers | Reproduced | Disposition |
+|---|---|---|---|---|
+| N1 | R8's fix broke "two lost files said once, both named" (D3463): both files of one pick lost after the pick (refused + refused, refused + late) were each said as "it", the second note replacing the first | Opus 1, Fable 1, Astra 2 | YES — all three readers' proofs | **FIXED red-first (chat 351)** — `state/docs.ts`: a pending upload reports when it settles (`onSettle`, before the write is let go, D3459); `docPick` holds a refused file's note while another file of the pick is unsettled, then says once. Tests: `ui/docwarning-words.test.tsx` "N1: …" (2 failed before); Astra's three cases pass |
+| N2 | R10 incomplete: signed, then a ground row moved with ▲/▼ (no line, the stored box unchanged, the shown box empty) → the chip stays "1 change" | Opus 2 (Fable: residual, not proved) | YES | **FIXED red-first** — `ui/changesmodel.ts` the memory key carries the boxes as shown (`shownBoxes`). Test: `ui/draft-count-memo-shown.test.tsx` (failed before) |
+| N7 | R6 remembered where each step was filed for the newest 500 steps only; Undo reaches every step of the sign-in — the 501st-oldest Undo / Redo filed in the squadron in view, the change's squadron still counting it | Astra 3 | YES — both cases | **FIXED red-first** — `engine/editlog.ts` no cap, emptied with the Undo list at every sign-in and sign-out (`state/store.ts` resetSession). Test: `state/multi-sqn-elogundo-long.test.ts` (Astra's proof; failed before) |
+| N3 | R2's twin: the next person signs in while sign-out still waits on the last person's DOCUMENT write (up to 3 s, before its note) — let in on the old page, the owed reload given up | Security 1, Opus 3, Fable (residual), Astra 1 | YES — the security proof P1 | **To fix — a fresh Fable builder (sign-in, high risk):** a wait owed only to document writes (bounded at 3 s): Sign in pressed reloads once they land, nobody let in — R2's own behaviour, nothing new drawn. The failed TEXT save's twin (no end to the wait) is his D2205 — held, the look drawn first — filed, not built, in [MULTI-SQN-DESIGN]; left there |
+| N4 | A second press of Sign in before the reload lands signs in on the old page | Security 2 | YES — P2 | **To fix, with N3** (a "reloading" mark) |
+| N5 | R3's kept warning names the last person's files on the sign-in screen (up to ~12 s) | Security (exposure), Opus, Fable (R3 reading) | YES — P3 | **His call**, with D3459's open reading (R3): keep it, or say it unnamed while nobody is signed in |
+| N6 | Sign-out in one tab leaves another open tab signed in as that person | Security (outside this fix) | not reproduced (two live tabs) | **To file** — the whole app's; check [DB-READINESS] (6) first |
+
+**Readings, ruled by the readers:** R1 (a publish and its withdrawal count nothing) — the owner's to decide (Opus,
+Fable; Fable: the day is not quite where it started — sign-offs gone, OIL credits withdrawn); R3 (D3459) — the owner's,
+leaning supported (Fable). **For his look (Fable):** Sign in pressed during the wait reloads to an empty sign-in card
+with no word why — it reads as a failed sign-in. **Hardening for the database step:** the security report's list.
+**Tidiness (filed):** `docs.ts` 'late' also covers "queued behind a drawer not yet open"; D3459's row says 4.2–7 s, the
+code caps at 12 s; the R10 comment block sits above R1's tests in `draft-count-after-undo.test.tsx`; the version words
+written twice in `boundaryLines`; STEP_UNITS and LINE_UNIT remember the same thing two ways (LINE_UNIT still capped at
+500, falling back to the people's own squadron — no fault found).
+
+**The re-walk so far — walker B, the day counts** (Sonnet, build of 9ac032a58 `D:/raptor-work/351/build-9ac032a`;
+report `D:/raptor-work/351/walks/B/walker-B-report.md`, pictures `…/walks/2026-12-11-B/run1/`): no FAIL, no console
+error. PASS: W1-3 (3 / 2 / 3 changes), W1-1 on the phone, W3-1.6 sign-off Undo/Redo both sizes, W2-3 (pending 1/0/1/0,
+the Amendments panel agreeing), and the doors nobody had pressed — a member's "2 new" on View-only, the board's count,
+the window's day picker, "1 pending" (opens To go out · AL1) — the host opened b6-18 and b8d-19. RECORD for his look:
+straight after publishing with nothing pending the heading reads "7 changes" (sign-off and publish lines counted — the
+sheet's R9 fall-back); Unpublish → "1 change" (R1's reading's case); the OG tag is a mark, not a control; on the phone a
+finger let go over the top bar takes the man off (chat 345's record). **Still owed:** walker A (sign-out, after N3/N4),
+the read of this round's fixes (N1, N2, N7, N3, N4 — a fresh Opus, Astra; Fable on N3/N4), the sheet's close.

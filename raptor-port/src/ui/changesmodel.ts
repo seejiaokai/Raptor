@@ -25,7 +25,7 @@ import { ridKey, posKey } from '../engine/rowids'
 import { PEOPLE } from '../engine/people'
 import { INPUTS, idsOf, inpById, inpLabel, leadOf } from '../engine/inputs'
 import { namesOf } from './inputscal-model'
-import { SCHED, dayApproved, approvedDays, signShown, SIGN_ROLES } from '../engine/publish'
+import { dayApproved, approvedDays, signShown, SIGN_ROLES } from '../engine/publish'
 import { inVersionLook } from './html'
 
 export type CLine = {
@@ -547,10 +547,14 @@ export function dayCounts(isNew: IsNew = r => isNewToMe(r)): Record<string, { fr
 }
 /* ONE DAY'S COUNTS for the day's chip (ui/html.ts dayStatHTML — drawn on every render of every day heading), memoised
    on everything that can change them: the history (its next number and its length — a sweep shortens it), the seen
-   record, the loaded week, who is looking, and the sign-off boxes as they stand (the netting reads them — signShown —
-   and the app empties them itself, writing no line: a publish's Undo, schedPostRestore; R10 of chat 346's reads) */
+   record, the loaded week, who is looking, and the sign-off boxes AS SHOWN on the loaded week's days (the netting reads
+   them — signShown — and they empty with no line written: a publish's Undo, schedPostRestore, R10 of chat 346's reads;
+   and a box whose day's content moved out from under it, such as a ground row reordered with ▲/▼, which writes no line
+   and leaves the stored box as it was — N2 of chat 351's fix read). signShown's content check is remembered once a
+   repaint (publish.ts currentBind, passMemo), so the key costs little. */
 let MEMO = { k: '', v: {} as Record<string, { fresh: number; all: number }>, week: -1 }
-const memoKey = () => `${ELOG.next}|${ELOG.rows.length}|${SEEN_VER}|${CURWEEK}|${me() || ''}|${JSON.stringify(SCHED.sign || {})}`   // the names in the boxes: small; what they signed changes only with a line
+const shownBoxes = () => weekDates(CURWEEK).map((_, di) => { const b: Record<string, string> = signShown(di); return (SIGN_ROLES as any[]).map(r => b[r[0]] || '').join(',') }).join('|')
+const memoKey = () => `${ELOG.next}|${ELOG.rows.length}|${SEEN_VER}|${CURWEEK}|${me() || ''}|${shownBoxes()}`
 export function chgDayCounts(di: number): { fresh: number; all: number } {
   const k = memoKey()
   if (MEMO.k !== k) MEMO = { k, v: dayCounts(), week: -1 }

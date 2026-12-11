@@ -122,6 +122,32 @@ describe('[DOC-WARNING-WORDS] A — one pick, one note (D3457, D3463)', () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS + 200) })
     expect(said, 'scan1 alone — photo2 was kept').toEqual([[ONE, 'blocked']])
   })
+  /* N1 of chat 351's fix read (a fresh Opus and a fresh Fable reader, each with its own proof, reproduced by the host):
+     R8's fix said a refused file alone — so when the pick's other file was lost too, each was said alone as "it", the
+     second note replacing the first, and the person never learned which two files to keep. D3463: "two lost files said
+     once", both named. A refusal now waits while another file of the pick is unsettled, and the pick says once. */
+  it('N1: one refused, the other never confirmed (late) → said once, both named', async () => {
+    vi.useFakeTimers()
+    await start({
+      load: () => Promise.resolve([]),
+      put: r => r.name === 'scan1.jpg'
+        ? new Promise<void>((_, no) => { setTimeout(() => no(new Error('quota')), 50) })
+        : new Promise<void>(() => {}),
+    })
+    await pick(file('scan1.jpg'), file('photo2.jpg'))
+    await act(async () => { await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS + 200) })
+    expect(said).toEqual([[TWO, 'blocked']])
+  })
+  it('N1: both refused, a moment apart → said once, both named', async () => {
+    vi.useFakeTimers()
+    await start({
+      load: () => Promise.resolve([]),
+      put: r => new Promise<void>((_, no) => { setTimeout(() => no(new Error('quota')), r.name === 'scan1.jpg' ? 50 : 120) }),
+    })
+    await pick(file('scan1.jpg'), file('photo2.jpg'))
+    await act(async () => { await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS + 200) })
+    expect(said).toEqual([[TWO, 'blocked']])
+  })
   it('(control) a healthy drawer: a file over 8 MB is refused as today, and nothing else is said', async () => {
     vi.useFakeTimers()
     await start(healthy())
