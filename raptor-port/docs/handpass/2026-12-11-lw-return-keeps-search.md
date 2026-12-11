@@ -232,6 +232,21 @@ sheet closed with its `Walk:` line; the questions above to him.
   - Not re-walked in the browser: the Undo of one day cut from a long approved leave, and the words-only Undo (held by `undoland.test.ts`; the
     soft ask itself is the one every Undo uses, D670's own tests).
 
+**Chat 359 (11 Dec 26) — the round to him:** put on https://claude.ai/artifact/FbZ7BXV2VC4JpCYMKF5CV4 with his look
+(walker A's WA7 pictures): Q6 = (i), Q7 = (a) with the Grades window, Q8 = (b), Q9 = (d) — recommended A, keep the words
+for the whole visit within one squadron, a small build — Q10 = the fresh Opus's Q6 (an Undo from another page lands on the
+Grid), Q11–Q13 = D3609's three readings. Not put, each with its reason: (c) unreachable — the OIL tracker covers the top
+bar and ☰, so nobody leaves with it up (walker B, WB4 b); (e) settled by D3318 — the Leave War that never itself showed
+another squadron keeps its words (WA7), one that did is emptied (WA6, D3317); (f) the member-view switch keeps the words
+(WA8) — "as he left it", within Q7's spirit, and D3607 keeps him on the squadron; (g) sign-out and reload fresh — view
+state is session-only by design (`raptor-port/CLAUDE.md` §What actually persists), and the next person must not see the
+last one's search; (h) Days taken follows the period picked in View (D1484), the roll-over pictures opened in chat 357;
+the person and Grades windows not closing on a tap outside — the war's windows are non-blocking by his D641; the Calendar
+window left open after the new-period offer — D3442 (8); a future-day leave not in Days taken — "taken", not this job,
+not put; a desktop event Move with no confirm — not this job. The readers' Q5 was fixed (chat 356) and Q7 (the hidden
+page's cost) is the agent's to judge: the war's store notifies only on real changes — no measurement owed unless the
+speed check flags it. Filed, not fixed: the Undo's row out of view (D672) — the backlog item.
+
 **Walk:** DONE — FULL, three chats (353, 356–358): the host's probe; walkers A, B, B2, C, D (Sonnet) and the host's re-run of
 walker C's scripts on the last fix's build, desktop Chromium at 1.25 and phone WebKit 402, 0 console errors; the walk found
 1 fault (an Undo from another page landing on Balances for leave placed and approved), the code reads 3 more rounds of
