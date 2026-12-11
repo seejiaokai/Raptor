@@ -10,7 +10,7 @@
      password kept;
    - with no reload owed, he is signed in by himself once it lands.
    Red first on the code before the change. */
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { Login } from './Login'
@@ -116,6 +116,46 @@ describe('picture 10 — the sign-in held while the last change saves', () => {
     expect((host.querySelector('#lpass') as HTMLInputElement).value).toBe('')
     /* never for the card of the page that wrote it (its reload never happened) */
     expect(peekKeptName()).toBeNull()
+    dropKeptName()
+  })
+  /* the bring-in of main's reads (12 Dec 26 — the fresh Opus read's F1, the security read's F2): the "Saved…" card asks for
+     one more press, and main's gate now holds that press while the owed reload is on its way (ui/logout.ts
+     signInWaitsForReload) — the press used to throw the kept name away first, so the page after the reload came up empty,
+     not "his name kept" (D2322) */
+  it('a press on the "Saved…" card while the owed reload is on its way: nobody let in, his name still kept for the page after it', async () => {
+    const sv = saver('failed')
+    await saberLeaves(sv)
+    await mount()
+    await press('ad9', 'a9')
+    await sv.land()
+    expect(reloads).toEqual(['reload, nobody signed in'])
+    expect(text()).toContain(SAVED)
+    await press('ad9', 'a9')
+    expect(auth.SESSION, 'never signed in on the page about to reload').toBeNull()
+    expect(reloads, 'no second reload').toHaveLength(1)
+    const raw = sessionStorage.getItem(KEPT_NAME_KEY)
+    expect(raw && JSON.parse(raw).name, 'his name kept for the page after the reload').toBe('ad9')
+    expect(text(), 'the same card, still asking for the press').toContain(SAVED)
+    dropKeptName()
+  })
+  /* Astra's F1 of the same reads: the reload stopped (a "Leave site?" answered Stay, or the load cancelled), and the press
+     comes more than two seconds after it was asked — the gate asks the reload again, inside the press */
+  it('the reload stopped, a press some seconds later: the reload asked again, his name kept for the page after it', async () => {
+    const sv = saver('failed')
+    await saberLeaves(sv)
+    await mount()
+    await press('ad9', 'a9')
+    await sv.land()
+    expect(reloads).toEqual(['reload, nobody signed in'])
+    const t0 = performance.now()
+    const later = vi.spyOn(performance, 'now').mockReturnValue(t0 + 60_000)
+    try {
+      await press('ad9', 'a9')
+    } finally { later.mockRestore() }
+    expect(auth.SESSION, 'never signed in on the page about to reload').toBeNull()
+    expect(reloads, 'the reload asked again').toHaveLength(2)
+    const raw = sessionStorage.getItem(KEPT_NAME_KEY)
+    expect(raw && JSON.parse(raw).name, 'his name kept for the page after it').toBe('ad9')
     dropKeptName()
   })
   it('the page after the reload: his name kept, the password empty, "Saved. Press Sign in again."; one press signs him in', async () => {

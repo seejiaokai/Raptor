@@ -15,7 +15,7 @@ import { SaveBand, useBandUp } from './SaveStatus'
 import { saveWaiting, saveSending, onlyDocWritesWaiting, saveRefused, onSaveStatus } from '../storage/savewait'
 import { reloadOwed, keepNameForReload, signedInHere, signInWaitsForReload } from './logout'
 import { whoKey } from '../state/docs'
-import { peekKeptName, dropKeptName } from './signinhold'
+import { peekKeptName, dropKeptName, noteKeptName } from './signinhold'
 
 /* the words of the held sign-in (his D2205, D2322 — pictures 10, f6b, f6a) */
 const HELD_WAITING = 'Waiting for the last change on this page to save.'
@@ -80,6 +80,7 @@ export function Login() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     if (held) return
+    const wasKept = kept
     setKept(false); dropKeptName()
     /* a wrong name or password is said at once, never held */
     const r = signIn(user, pass)
@@ -97,8 +98,17 @@ export function Login() {
       setHeld(true)
       return
     }
-    keepNameForReload('')
-    enter(user, pass)
+    /* the kept card's press keeps his name for any reload the gate asks again inside enter (ui/logout.ts reAskReload —
+       Astra's F1 of the same reads); a press that lets him in clears it (signedInHere) */
+    keepNameForReload(wasKept ? user : '')
+    if (enter(user, pass) || !wasKept) return
+    /* the press the "Saved. Press Sign in again." card asked for, held by sign-out's gate all the same — the owed reload
+       on its way, or a document warning of his still on screen (ui/logout.ts signInWaitsForReload): nobody is let in, and
+       the page after the reload keeps his name, as D2322 says, never an empty card (the bring-in of main's reads, 12 Dec
+       26 — the fresh Opus read's F1, the security read's F2): kept for a reload still to come, and written now for one
+       already asked */
+    noteKeptName(user)
+    setPass(''); setKept(true)
   }
   /* while held: every change of the saver redraws the line, and its landing ends the hold */
   useEffect(() => {
@@ -109,7 +119,8 @@ export function Login() {
       setHeld(false)
       /* the sign-out's reload is owed: it runs (or has run) — never sign in on a page about to go. The card shows what the
          page after it will (picture f6a) — his name, the password empty, "Saved. Press Sign in again." — so a reload held
-         back (a "Leave site?" answered Stay) never leaves him waiting: one more press signs him in here */
+         back (a "Leave site?" answered Stay) never leaves him waiting: one more press asks sign-out's gate, which asks the
+         reload again — he signs in on the page after it, his name still kept (submit, above) */
       if (reloadOwed()) { setPass(''); setKept(true); return }
       /* …and where the hosting trial's gate holds the press for a reload on its way by another road (sign-out still
          sending, the reload already asked, a document warning being read — ui/logout.ts), the same card: the name stays

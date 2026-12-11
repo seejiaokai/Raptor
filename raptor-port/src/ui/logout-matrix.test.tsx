@@ -104,7 +104,9 @@ for (const state of states) for (const person of people) for (const order of ord
     expect(SESSION?.user ?? null).toBe(null)
     if (heldForText) expect(host.querySelector('#lheld'), 'held, its line under the button').not.toBeNull()
     if (person === 'wrong') expect(host.querySelector('#lerr')?.textContent).toBe('Incorrect username or password.')
-    if (['D-document', 'W-warning', 'S-sending-text'].includes(state)
+    /* F and Q too since the bring-in (the reads of 12 Dec 26): held at the card, another person's press still takes the
+       last person's warning off the page (ui/logout.ts signInWaitsForReload, the text branch; his D3469) */
+    if (['D-document', 'W-warning', 'S-sending-text', 'F-failed-text', 'Q-unsent-text'].includes(state)
       && ['other', 'unknown'].includes(person) && order !== 'A-after') {
       expect(document.getElementById('toastEl')).toBeNull()
       expect(document.getElementById('srSay')?.textContent || '').toBe('')
