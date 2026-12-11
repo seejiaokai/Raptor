@@ -247,6 +247,57 @@ describe('[DOC-WARNING-WORDS] A — one pick, one note (D3457, D3463)', () => {
     await pick(file('b.jpg'), file('a.jpg'), file('b.jpg'))
     expect(said).toEqual([["Couldn't save that document: b.jpg, a.jpg and b.jpg may be gone after a reload. Keep your own copies.", 'blocked']])
   })
+  /* U4 of chat 352's fourth read (Astra's finding 2 — T4's twin): one pick, one file lost at the pick itself (its
+     write thrown at once) and the other lost LATER (refused, or never confirmed). The first was said at the pick's
+     end and the second by the late path, each alone: two notes, each "it … your own copy", neither naming both
+     (D3463: two lost files said once, both named). One collection now, by file id, said once in the pick's order
+     when the pick's last write has settled or reached its limit — and a file then kept is never named (R8). */
+  const firstThrows = (then: 'refused' | 'late' | 'kept'): DocDurable => {
+    let n = 0
+    return {
+      load: () => Promise.resolve([]),
+      put: () => {
+        if (n++ === 0) throw new Error('write refused at once')
+        return new Promise<void>((ok, no) => { if (then === 'refused') setTimeout(() => no(new Error('quota')), 100); if (then === 'kept') setTimeout(ok, 100) })
+      },
+    }
+  }
+  it.each(['refused', 'late'] as const)("U4: one file lost at the pick itself and the other %s later → said once, both named (Astra's proof)", async how => {
+    vi.useFakeTimers()
+    await start(firstThrows(how))
+    setSession({ user: 'acad', pid: 'stiff', role: 'admin' })
+    await pick(file('image.jpg'), file('image.jpg'))
+    expect(said, 'not yet: the other file of the pick is still unsettled').toEqual([])
+    await act(async () => { await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS + 1) })
+    expect(said).toEqual([[TWO_SAME, 'blocked']])
+  })
+  it("U4: …in the pick's order, the file lost at once first where it was picked first", async () => {
+    vi.useFakeTimers()
+    await start(firstThrows('refused'))
+    await pick(file('b.jpg'), file('a.jpg'))
+    await act(async () => { await vi.advanceTimersByTimeAsync(200) })
+    expect(said).toEqual([["Couldn't save that document: b.jpg and a.jpg may be gone after a reload. Keep your own copies.", 'blocked']])
+  })
+  it('U4: …and where the other file is then kept, only the lost one is said, once', async () => {
+    vi.useFakeTimers()
+    await start(firstThrows('kept'))
+    await pick(file('scan1.jpg'), file('photo2.jpg'))
+    expect(said).toEqual([])
+    await act(async () => { await vi.advanceTimersByTimeAsync(200) })
+    expect(said).toEqual([[ONE, 'blocked']])
+    await act(async () => { await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS) })
+    expect(said.length, 'once').toBe(1)
+  })
+  it('U4: …and what is held from the pick itself keeps S1 — never said to the next person signed in on this page', async () => {
+    vi.useFakeTimers()
+    await start(firstThrows('refused'))
+    setSession({ user: 'acad', pid: 'stiff', role: 'admin' })
+    await pick(file('private-scan.pdf'), file('photo.pdf'))
+    setSession(null)
+    setSession({ user: 'acad9', pid: 'kes9', role: 'admin' })
+    await act(async () => { await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS + 1) })
+    expect(said).toEqual([])
+  })
   it('(control) a healthy drawer: a file over 8 MB is refused as today, and nothing else is said', async () => {
     vi.useFakeTimers()
     await start(healthy())

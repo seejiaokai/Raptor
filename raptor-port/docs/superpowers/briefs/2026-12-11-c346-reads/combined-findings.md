@@ -156,3 +156,33 @@ sign-offs, an input planted through Inputs, ▼, Undo / Redo, a refused command 
 (Astra: a throttle, not proof the load stopped — the comment to say so). **Tidiness (filed):** `sayNames` also empties
 what is held when it says nothing; the "same boot, and the picker or nobody" check written twice (docAdd, docPick);
 SHOWN's `wk: '' as unknown` cast; the re-ask repeats goReload's two lines.
+
+### Chat 352 — fix round 4 built (`3c21cb529`), and its blind reads
+
+**Built:** T1–T5 by a fresh Fable builder, red-first (report `D:/raptor-work/352/reads/fix4-fable-builder-report.md`);
+12 related files, 300 tests; code check, build and type check clean; GitHub's run on `e5190ac73` green. **Re-walk** on
+the build of 3c21cb529, walker E (`D:/raptor-work/352/walks/walker-E-report.md`): no FAIL — the person who signed out
+keeps the warning's ~6 s; another person's press reloads at once (~0.1 s), before or over it; two files of one name
+lost at the pick itself said as two. RECORD: where another person pressed before the warning, it was drawn for ~0.1 s
+before the reload (U1).
+
+**The reads** — four readers in copies of 3c21cb529 (`D:/raptor-work/352/rc4-<name>`), briefs `fix-read4-brief.md`,
+`security4-brief.md` with `fix4-findings.txt`. Reports `D:/raptor-work/352/reads/*4-report.md`. Proofs run by the host.
+
+| # | Finding | Readers | Reproduced | Disposition |
+|---|---|---|---|---|
+| U1 | Once another person has pressed Sign in, the last person's warning is still drawn (and read out by a screen reader) until the browser replaces the page — at the press while a write still waits (up to 3 s), at a warning raised by a write ending after the press, and over a warning already up; seconds on a slow link, for good if the reload is stopped | Fable F1, security F1, Opus F1 — three readers; walker E saw ~0.1 s | YES — Fable's and Opus's proofs fail; the security proof shows the note at opacity 1 and in the screen reader's copy | **To fix (round 5, a fresh Fable builder):** taken down at another person's press and never painted after it; the person who signed out keeps its whole time |
+| U2 | The warning's own time reads the computer's clock: set back, the person who signed out is held for the jump; set forward, sign-out takes his warning down at once | security F2, Opus F2 | YES — Opus's proof (held for the hour) | **To fix (round 5):** `performance.now()`, clamped to the 12 s ceiling |
+
+**Readings for his look (no change):** a press with an unknown sign-in name (any password) counts as another person and
+cuts the warning's time — the safe direction (Fable F2, security P2); a wrong password never ends the wait (security
+P4); the person who signed out is held with nothing on screen up to ~15 s and types his password again after the reload
+(Opus); T1 itself narrows D3459's first clause in favour of its second (Opus — "supported in spirit, his to decide").
+**Hardening for the database step:** a send that can hang would hold every Sign in with no end (T3) — a time limit then.
+**Tidiness (filed):** `whoKey`'s home is `state/auth.ts`; `reloadNowForSignIn` exported for tests only; the
+note-timer clearing written three times; `RELOAD_RETRY_MS` now only the first wait; `lost.has` before `set` adds nothing.
+
+| # | Finding (Astra's round-4 read, `reads/astra4-report.md`) | Readers | Reproduced | Disposition |
+|---|---|---|---|---|
+| U3 | Two overlapping sign-outs: the second flush returns on an empty queue and the reload is asked while the first group is still sending (a delayed store; today's browser store writes at once) | Astra 1 | YES — 1 test | **To fix (round 5)** — overlapping sign-outs share one operation |
+| U4 | One pick, one file lost at once and the other later (refused or timed out): two separate "it" notes, neither naming both (D3463) | Astra 2 | YES — 2 tests | **To fix (round 5)** — one pick-level collection by file id, said once |

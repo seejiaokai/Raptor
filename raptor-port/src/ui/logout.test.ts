@@ -6,8 +6,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { logOut, setReloadSeam, reloadHeldForNote, reloadNowForSignIn } from './logout'
-import { toast, clearToast, toastLeftMs } from './toast'
+import { logOut, setReloadSeam, reloadHeldForNote, reloadNowForSignIn, signInWaitsForReload } from './logout'
+import { Postman } from '../storage/postman'
+import { Whiteboard } from '../storage/whiteboard'
+import { emptySnapshot, type Backend } from '../storage/backend'
+import { toast, clearToast, toastLeftMs, toastShowing } from './toast'
 import { Login } from './Login'
 import { watchSaves } from '../storage/savewait'
 import { docBoot, docAdd, docPick, docWritesWaiting, DOC_PUT_LIMIT_MS, type DocDurable } from '../state/docs'
@@ -385,9 +388,13 @@ describe('sign-out', () => {
           await signIn(u, p)
           expect(auth.SESSION).toBeNull()
           expect(calls).toEqual(['flush'])
+          /* U1 of chat 352's fourth read: another person's press takes the note down there and then — this test used
+             to accept it still up, in front of him, for the whole of the write's wait */
+          expect(noteUp(), same ? 'his own note stays' : "the last person's note is off the screen at the press").toBe(same ? WARN : '')
           await act(async () => { vi.advanceTimersByTime(DOC_PUT_LIMIT_MS) })
           const left = toastLeftMs()
-          expect(left, 'the note still has time on screen').toBeGreaterThan(0)
+          if (same) expect(left, 'the note still has time on screen').toBeGreaterThan(0)
+          else expect(left, 'no note is up').toBe(0)
           if (same) {
             /* S3 of chat 352's fix read: his own press does not cut his note's time while a write holds the reload */
             expect(calls, 'not over the note').toEqual(['flush'])
@@ -668,10 +675,14 @@ describe('sign-out', () => {
           expect(calls, 'the second press does not wipe it').toEqual(['flush'])
           expect(auth.SESSION).toBeNull()
           await act(async () => { vi.advanceTimersByTime(1000) })
-          /* another person now: the reload at once, over the warning */
+          expect(toastLeftMs(), 'its time is not yet up').toBeGreaterThan(1000)
+          expect(noteUp()).toBe(WARN)
+          /* another person now: the reload at once, the warning's time not waited out — and the warning taken down
+             (U1 of chat 352's fourth read: it used to stay up on the page asked to reload) */
           await signIn('ad9', 'a9')
           expect(calls).toEqual(['flush', 'reload (signed in: no)'])
-          expect(toastLeftMs(), 'its time was not waited out').toBeGreaterThan(1000)
+          expect(noteUp(), 'not left up for him').toBe('')
+          expect(toastLeftMs()).toBe(0)
           expect(auth.SESSION).toBeNull()
         })
       })
@@ -824,6 +835,280 @@ describe('sign-out', () => {
           expect(calls.length, 'inside 2 s: nothing').toBe(6)
           vi.advanceTimersByTime(200); await signIn('ad9', 'a9')
           expect(calls.length, '2.1 s on: asked — 2 s again, not 8').toBe(7)
+        })
+      })
+
+      /* ---- CHAT 352's FOURTH READ (11 Dec 26): U1 (Fable's F1, the security read's F1, Opus's F1 — all three) and U2
+         (the security read's F2, Opus's F2) ---- */
+      /* U1 — ONCE ANOTHER PERSON HAS PRESSED SIGN IN, NOTHING OF THE LAST PERSON'S WARNING STAYS DRAWN OR IS READ OUT.
+         T1 made the reload stop waiting for the warning; it never took the warning down. So the names stayed in front
+         of the one who had pressed: for the whole of another write's wait (a), painted — and handed to a screen reader
+         30 ms on — where the write's end raised the warning and asked the reload in the same instant (b), and on the
+         page asked to reload, which stays painted until the browser has the fresh one, or for good where the load is
+         stopped or "Reload site?" answered Cancel (c). */
+      const NAMES = "Couldn't save that document: viper-sick-note.pdf and viper-att-c.pdf may be gone after a reload. Keep your own copies."
+      const drawn = () => document.getElementById('toastEl')?.textContent || ''
+      const reader = () => document.getElementById('srSay')?.textContent || ''
+      /* what stands on the page at the moment the reload is asked — the old page stays painted until it is replaced */
+      const watchReload = () => {
+        const at: { note: string, drawn: string, reader: string }[] = []
+        setReloadSeam(() => { at.push({ note: noteUp(), drawn: drawn(), reader: reader() }); calls.push('reload') })
+        return at
+      }
+      it("U1(a): a warning is up and another file's write still waits; another person presses Sign in — the warning goes at the press, not when the write's wait ends (Fable's proof)", async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        await docBoot(silent())
+        watchSaves(quietSaver() as any)
+        toast(NAMES, 'blocked')
+        await act(async () => { vi.advanceTimersByTime(40) })
+        expect(docPick([file('other.pdf')], (m, k) => toast(m, k))).toHaveLength(1)
+        expect(await logOut()).toBe(true)
+        expect(noteUp(), 'kept through sign-out for the one who signed out (R3)').toContain('viper-sick-note.pdf')
+        expect(reader()).toContain('viper-sick-note.pdf')
+        expect(calls, 'held for the second write').toEqual(['flush'])
+        await withLogin(async signIn => {
+          await act(async () => { vi.advanceTimersByTime(300) })
+          await signIn('ad9', 'a9')
+          expect(auth.SESSION).toBeNull()
+          expect(calls, 'the write still waits: no reload yet').toEqual(['flush'])
+          expect(noteUp(), "at his press: the last person's file names are off the screen").toBe('')
+          expect(drawn(), 'not left in the box, fading').toBe('')
+          expect(reader(), "nor in the screen reader's copy").toBe('')
+          await act(async () => { vi.advanceTimersByTime(1500) })
+          expect(noteUp()).toBe('')
+          expect(reader()).toBe('')
+        })
+      })
+
+      it("U1(b): two files refused after another person pressed — the warning naming them is never drawn, nor put in the screen reader's copy (the security read's and Opus's proofs, turned round)", async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        await docBoot(refusingAt1s())
+        watchSaves(quietSaver() as any)
+        const at = watchReload()
+        expect(docPick([file('viper-sick-note.pdf'), file('viper-att-c.pdf')], (m, k) => toast(m, k))).toHaveLength(2)
+        expect(await logOut()).toBe(true)
+        await withLogin(async signIn => {
+          await act(async () => { vi.advanceTimersByTime(300) })
+          await signIn('ad9', 'a9')
+          expect(auth.SESSION).toBeNull()
+          await act(async () => { await vi.advanceTimersByTimeAsync(800) })
+          expect(calls).toEqual(['flush', 'reload'])
+          expect(at, 'on the page the next person is looking at while the browser loads the fresh one').toEqual([{ note: '', drawn: '', reader: '' }])
+          /* the old page's timers still run until it is replaced: nothing is handed to a screen reader a beat later */
+          await act(async () => { vi.advanceTimersByTime(40) })
+          expect(reader()).toBe('')
+          expect(drawn()).toBe('')
+        })
+      })
+
+      it("U1(b): two picks' writes ending one after the other, another person having pressed — the first's warning is not drawn while the second still holds the reload", async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        await docBoot({ load: () => Promise.resolve([]), put: r => new Promise<void>((_, no) => { setTimeout(() => no(new Error('quota')), r.name === 'viper-sick-note.pdf' ? 1000 : 2000) }) })
+        watchSaves(quietSaver() as any)
+        const at = watchReload()
+        expect(docPick([file('viper-sick-note.pdf')], (m, k) => toast(m, k))).toHaveLength(1)
+        expect(docPick([file('viper-att-c.pdf')], (m, k) => toast(m, k))).toHaveLength(1)
+        expect(await logOut()).toBe(true)
+        await withLogin(async signIn => {
+          await act(async () => { vi.advanceTimersByTime(300) })
+          await signIn('ad9', 'a9')
+          await act(async () => { await vi.advanceTimersByTimeAsync(800) })
+          expect(calls, 'the second write still waits').toEqual(['flush'])
+          expect(drawn(), "the first file's warning, raised with the other person standing there").toBe('')
+          await act(async () => { vi.advanceTimersByTime(40) })
+          expect(reader()).toBe('')
+          await act(async () => { await vi.advanceTimersByTimeAsync(1000) })
+          expect(calls).toEqual(['flush', 'reload'])
+          expect(at).toEqual([{ note: '', drawn: '', reader: '' }])
+        })
+      })
+
+      it("U1(c): a warning already up, another person presses — it is down when the reload is asked, at once and with no fade, and stays down on a page the browser never replaces (Opus's and Fable's proofs)", async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        watchSaves(quietSaver() as any)
+        const at = watchReload()
+        toast(NAMES, 'blocked')
+        await act(async () => { vi.advanceTimersByTime(40) })
+        expect(await logOut()).toBe(true)
+        expect(noteUp(), 'kept for the one who signed out').toBe(NAMES)
+        expect(reader()).toBe(NAMES)
+        await withLogin(async signIn => {
+          vi.advanceTimersByTime(500)
+          await signIn('ad9', 'a9')
+          expect(calls).toEqual(['flush', 'reload'])
+          expect(at).toEqual([{ note: '', drawn: '', reader: '' }])
+          /* the load stopped, or "Reload site?" answered Cancel (S4): the names do not come back for the rest of their time */
+          await act(async () => { vi.advanceTimersByTime(1500) })
+          expect(toastShowing()).toBeNull()
+          expect(toastLeftMs()).toBe(0)
+          expect(drawn()).toBe('')
+          expect(reader()).toBe('')
+        })
+      })
+
+      it("U1: while sign-out is still sending the queued saves with a warning up, another person's press takes it down — and the notes of the person next let in (D2205's path) are drawn as ever", async () => {
+        initStore()
+        resetSession(admin())
+        const { saver, land } = slowSaver('failed')
+        watchSaves(saver as any)
+        toast(NAMES, 'blocked')
+        const out = logOut()
+        await Promise.resolve(); await Promise.resolve()
+        expect(noteUp(), 'kept through sign-out').toBe(NAMES)
+        await withLogin(async signIn => {
+          await signIn('ad9', 'a9')
+          expect(auth.SESSION, 'held while it was sending').toBeNull()
+          expect(drawn(), 'down at his press').toBe('')
+          toast(NAMES, 'blocked')
+          expect(drawn(), 'and no warning is drawn for him while nobody is signed in').toBe('')
+          await act(async () => { land(); expect(await out).toBe(true) })
+          await signIn('ad9', 'a9')
+          expect(auth.SESSION?.user, 'D2205: the sign-in goes on, on this page').toBe('acad9')
+          toast('Saved', null)
+          expect(noteUp(), 'his own notes show').toBe('Saved')
+        })
+      })
+
+      it('U1: a fresh sign-out starts afresh — the next person who signs out has his own warning drawn and waited for', async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        watchSaves(quietSaver() as any)
+        toast(NAMES, 'blocked')
+        expect(await logOut()).toBe(true)
+        await withLogin(async signIn => { await signIn('ad9', 'a9') })
+        expect(calls).toEqual(['flush', 'reload (signed in: no)'])
+        /* the browser never replaced the page; a session set by the test's own hand, and a second sign-out on it */
+        resetSession(admin())
+        toast(WARN, 'blocked')
+        expect(noteUp()).toBe(WARN)
+        expect(await logOut()).toBe(true)
+        expect(noteUp(), 'his own warning keeps its time').toBe(WARN)
+        expect(calls.length, 'and the reload waits for it').toBe(3)
+        vi.advanceTimersByTime(13000)
+        expect(calls.length).toBe(4)
+      })
+
+      /* U2 — THE NOTE'S OWN TIME IS COUNTED ON THE PAGE'S CLOCK TOO (T5 moved only the re-ask's). It read the computer's
+         time: set back an hour while a warning was up, sign-out armed the reload's wait for the hour — the warning long
+         gone at its own time, and every press by the person who signed out swallowed; set forward, sign-out found no
+         warning up, took it down and reloaded at once, unread. */
+      it("U2: the computer's time set back an hour while a warning is up — the reload still comes when the warning's own time ends, the one who signed out not held past it (Opus's and the security read's proofs)", async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        watchSaves(quietSaver() as any)
+        toast(WARN, 'blocked')
+        vi.advanceTimersByTime(500)
+        const left = toastLeftMs()
+        vi.setSystemTime(Date.now() - 60 * 60 * 1000)
+        expect(toastLeftMs(), "its time on screen is not the clock's").toBe(left)
+        expect(await logOut()).toBe(true)
+        expect(calls, 'held for the warning').toEqual(['flush'])
+        await withLogin(async signIn => {
+          await act(async () => { vi.advanceTimersByTime(left - 1) })
+          expect(noteUp(), 'still being read').toBe(WARN)
+          expect(calls).toEqual(['flush'])
+          await act(async () => { vi.advanceTimersByTime(2) })
+          expect(noteUp(), 'the warning has gone at its own time').toBe('')
+          expect(calls, 'and the reload with it — not an hour on').toEqual(['flush', 'reload (signed in: no)'])
+          await signIn('ad', 'a')
+          expect(auth.SESSION).toBeNull()
+        })
+      })
+
+      it("U2: the computer's time set forward an hour while a warning is up — sign-out still keeps it for the time it had left", async () => {
+        vi.useFakeTimers()
+        watchSaves(quietSaver() as any)
+        toast(WARN, 'blocked')
+        vi.advanceTimersByTime(500)
+        const left = toastLeftMs()
+        expect(left).toBeGreaterThan(1000)
+        vi.setSystemTime(Date.now() + 60 * 60 * 1000)
+        expect(toastLeftMs()).toBe(left)
+        expect(toastShowing()?.msg).toBe(WARN)
+        expect(await logOut()).toBe(true)
+        expect(noteUp(), 'not taken down at the press').toBe(WARN)
+        expect(calls, 'the reload waits for it').toEqual(['flush'])
+        vi.advanceTimersByTime(left - 1)
+        expect(calls).toEqual(['flush'])
+        vi.advanceTimersByTime(2)
+        expect(calls).toEqual(['flush', 'reload (signed in: no)'])
+      })
+
+      it("U2: whatever the page's clock says, a note's time left is never more than the longest a note holds (12 s)", () => {
+        vi.useFakeTimers()
+        toast(WARN, 'blocked')
+        const now = performance.now()
+        const spy = vi.spyOn(performance, 'now').mockReturnValue(now - 60 * 60 * 1000)
+        try { expect(toastLeftMs()).toBe(12000) } finally { spy.mockRestore() }
+        expect(toastLeftMs()).toBeLessThanOrEqual(12000)
+      })
+
+      /* U3 of chat 352's fourth read (Astra's finding 1 — T3's twin): TWO SIGN-OUTS OVERLAPPING. One group of saves is
+         being sent and another is queued; each sign-out asked the saver to send. When the first group landed, one ask
+         went on to send the second group — the other found the queue empty, came back, and asked the reload with the
+         second group still on its way. Overlapping sign-outs are now ONE: the second is handed the first's answer, and
+         the reload is never asked while a save is still being sent. By the real saver, on a store that answers late. */
+      it("U3: two sign-outs overlapping, a second group of saves still queued — no reload until that group has been sent (Astra's proof)", async () => {
+        const pending: { land: () => void }[] = []
+        const kept: string[] = []
+        const backend: Backend = {
+          loadAll: async () => emptySnapshot(), put: async () => {}, remove: async () => {},
+          unfinished: () => null, writeJournal: async () => {},
+          putMany: entries => new Promise<void>(ok => pending.push({ land: () => { kept.push(...entries.map(e => e.id)); ok() } })),
+        }
+        const wb = new Whiteboard()
+        const postman = new Postman(backend)
+        postman.attach(wb)
+        watchSaves(postman)
+        const reloads: string[] = []
+        setReloadSeam(() => { reloads.push(postman.status) })
+        resetSession(admin())
+        wb.set('settings', 'first', '1')
+        const sending = postman.flush()
+        wb.set('settings', 'second', '2')
+        const first = logOut(), second = logOut()
+        for (let i = 0; i < 10; i++) await Promise.resolve()
+        expect(auth.SESSION).toBeNull()
+        expect(signInWaitsForReload('acad9'), 'held while the saves are still being sent').toBe(true)
+        pending[0].land()
+        for (let i = 0; i < 15; i++) await Promise.resolve()
+        const seen = { status: postman.status, kept: [...kept], reloads: [...reloads], held: signInWaitsForReload('acad9') }
+        /* both sends ended before anything is asserted, so a failure here leaves no sign-out held for the next test */
+        pending[1].land()
+        expect(await Promise.all([sending.then(() => true), first, second])).toEqual([true, true, true])
+        postman.detach()
+        expect(seen.status).toBe('saving')
+        expect(seen.kept).toEqual(['first'])
+        expect(seen.reloads, 'the second group has not landed: a reload here abandons it').toEqual([])
+        expect(seen.held, 'and Sign in is still held').toBe(true)
+        expect(reloads, 'one reload, once everything is sent').toEqual(['saved'])
+      })
+
+      it('U3: a second press of Sign out while the first is still sending is the same sign-out — one send, one reload, who signed out kept', async () => {
+        initStore()
+        resetSession(admin())
+        const { saver, land } = slowSaver('saved')
+        watchSaves(saver as any)
+        const first = logOut()
+        await Promise.resolve(); await Promise.resolve()
+        const second = logOut()
+        await Promise.resolve(); await Promise.resolve()
+        expect(calls, 'the saves are asked to go once').toEqual(['flush'])
+        await withLogin(async signIn => {
+          await signIn('ad', 'a')
+          expect(auth.SESSION, 'held').toBeNull()
+          await act(async () => { land(); expect(await first).toBe(true); expect(await second).toBe(true) })
+          expect(calls).toEqual(['flush', 'reload (signed in: no)'])
         })
       })
 

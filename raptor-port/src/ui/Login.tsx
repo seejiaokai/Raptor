@@ -36,7 +36,8 @@ export function Login() {
        does nothing, or, on a page still standing some seconds after, asks the reload again (N3, N4 of chat 351's fix
        read; S4 of chat 352's; T3 of its third read). The gate is told WHOSE password was right — the session this
        press would start, not yet set — since the person who signed out alone waits out a document warning: the files
-       are his, and anyone else gets the reload at once (T1 of chat 352's third read, D3459). */
+       are his; anyone else gets the reload with no wait for a warning — at once, or once a save still on its way has
+       ended — and from his press the warning is off the page (T1 of chat 352's third read, U1 of its fourth, D3459). */
     const next = sessionFor(r)
     if (signInWaitsForReload(whoKey(next))) return
     /* resetSession (state/store.ts), not the bare setSession — a login must land

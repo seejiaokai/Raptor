@@ -314,18 +314,20 @@ const namedWhy = (name: string, why: string) => (why.startsWith('That file ') ? 
    Returns the ids stored, in the pick's order. */
 export function docPick(files: readonly any[], say: (msg: string, kind: 'blocked' | 'warn') => void): string[] {
   const ids: string[] = [], bare: string[] = [], refused: string[] = []
-  /* the files lost during the pick itself — the drawer never opened, or still opening, or the write thrown at once —
-     by file ID, in the pick's order (T4 of chat 352's third read: kept by name, two files of one name lost here were
-     said as one, "it", where the late path below said both) */
-  const lost = new Map<string, string>()
   const ups: DocUpload[] = []
   let picking = true
   const note = (names: readonly string[]) => [docWarning(names.length > 1 || refused.length ? names : []), ...refused].join(' · ')
-  /* refused files of this pick not yet said: a refusal waits while another file of the pick is still unsettled, so two
-     files lost are said once, both named (D3463) — and a file then kept is never named (R8). N1 of chat 351's fix read. */
-  /* Kept by file ID, not by name — as `lost`, above, is (S2 of chat 352's fix read; T4 of its third): two files of one
-     pick can share a name — an iPhone's photo picks do — and kept by name, one of them refused and the other kept
-     were said as two files lost. */
+  /* the files of this pick lost or unconfirmed and not yet said: a refusal waits while another file of the pick is still
+     unsettled, so two files lost are said once, both named (D3463) — and a file then kept is never named (R8). N1 of
+     chat 351's fix read. */
+  /* Kept by file ID, not by name (S2 of chat 352's fix read; T4 of its third): two files of one pick can share a name —
+     an iPhone's photo picks do — and kept by name, one of them refused and the other kept were said as two files
+     lost, and two of one name lost at the pick itself as one, "it". */
+  /* ONE COLLECTION FOR THE WHOLE PICK (U4 of chat 352's fourth read — Astra's finding 2, T4's twin). The files lost
+     during the pick itself — the drawer never opened, or still opening, or the write thrown at once — were kept
+     apart and said at the pick's end, so with another file of the pick lost LATER there were two notes, each "it",
+     neither naming both. They are held here with the rest, and said with them: once, in the pick's order, when the
+     pick's last write has settled or reached its limit — at the pick's end where none is still on its way. */
   const held = new Map<string, string>()
   /* WHO PICKED, AND UNDER WHICH DOCUMENT DRAWER (S1 of chat 352's fix read — all four readers). A held refusal is said
      later, from ANOTHER file's settling, which no check of docAdd's covers: the next person, signed in on this page
@@ -338,8 +340,10 @@ export function docPick(files: readonly any[], say: (msg: string, kind: 'blocked
   const by = whoIsIn(), boot = bootCount
   const mine = () => { const now = whoIsIn(); return boot === bootCount && (now === null || now === by) }
   const sayNames = () => {
-    /* the held files in the pick's order, each once for its own id; one not tracked (none today) last */
-    const names = [...ups.filter(u => held.has(u.id)).map(u => u.name), ...[...held].filter(([id]) => !ups.some(u => u.id === id)).map(([, name]) => name)]
+    /* the held files in the pick's order (`ids`, below — a file lost at the pick itself has no upload to track, U4),
+       each once for its own id; one not among them (none today) last */
+    const inPick = new Set(ids)
+    const names = [...ids.filter(id => held.has(id)).map(id => held.get(id)!), ...[...held].filter(([id]) => !inPick.has(id)).map(([, name]) => name)]
     held.clear()
     if (mine()) say(note(names), 'blocked')
   }
@@ -350,8 +354,9 @@ export function docPick(files: readonly any[], say: (msg: string, kind: 'blocked
     sayNames()
   }
   const onLost = (rec: DocRec, why: 'late' | 'refused' = 'refused') => {
-    if (picking) { if (!lost.has(rec.id)) lost.set(rec.id, rec.name); return }
     held.set(rec.id, rec.name)
+    /* lost during the pick itself: held, and said at the pick's end or with the pick's later files (below — U4) */
+    if (picking) return
     if (why === 'late') {
       /* its wait ran out: the pick's other files still unconfirmed are said with it, and not again */
       for (const u of ups) if (u.id !== rec.id && u.unsure()) { u.hush(); held.set(u.id, u.name) }
@@ -368,7 +373,13 @@ export function docPick(files: readonly any[], say: (msg: string, kind: 'blocked
       ids.push(id)
     }
   } finally { picking = false }
-  if (lost.size) say(note([...lost.values()]), 'blocked')
+  if (held.size) {
+    /* files lost at the pick itself: said now where no other write of the pick is still on its way — else when the
+       last of those settles or reaches its limit, inside that write's own settling, before it is let go (U4; N1) */
+    const rest = ups.filter(u => u.unsure())
+    if (rest.length) for (const u of rest) u.onSettle(sayHeld)
+    else sayNames()
+  }
   else bare.forEach(m => say(m, 'warn'))
   return ids
 }

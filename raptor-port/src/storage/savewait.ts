@@ -40,6 +40,9 @@ export function saveWaiting(): boolean {
   const s = postman?.status
   return s === 'failed' || s === 'unsaved' || docWritesWaiting() > 0
 }
+/** A save is being sent right now ('saving') — on its way, so not "waiting" above; sign-out still never reloads over
+    it, nor lets a sign-in through beside it (ui/logout.ts — U3 of chat 352's fourth read, Astra's finding 1). */
+export function saveSending(): boolean { return postman?.status === 'saving' }
 /** Only a document write is waiting — no text save failed or unsent. That wait has an end (three seconds at most, above),
     which a failed text save's has not: sign-out's gate on the sign-in form reads the difference (ui/logout.ts
     signInWaitsForReload — N3 of chat 351's fix read). */

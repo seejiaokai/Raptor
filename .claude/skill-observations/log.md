@@ -3228,3 +3228,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The four copies took 8 minutes 42 seconds, almost all of it the `git add -A` and `commit` of each whole tree on Windows (the archive itself takes seconds). The readers could not start until the last copy was made, so the slowest step of the whole read was the set-up.
 **Suggested improvement:** Make the first copy by the recipe, then make the others by copying that finished copy's folder (the `.git` folder included), changing nothing else — or start each reader as soon as its own copy is ready instead of after all of them. Time the set-up and say it in the read's head.
 **Principle:** When one prepared workspace is duplicated for several independent workers, prepare it once and copy the result; repeating an expensive preparation step per worker multiplies a cost that buys nothing new.
+
+### Observation 1303: A fix to a wait-and-reload state machine needs its whole state x actor x order table before the build, not after each read
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 352 — sign-out's wait for a document write and its warning, then the reload, with a Sign in press in between (the hosting trial branch)
+**Skill:** New skill candidate: state-machine-fix-brief
+**Type:** open-source
+**Phase/Area:** the builder's brief for a fix to code with several waiting states and several actors
+
+**Issue:** Five fix rounds in one chat, each read by four blind readers, and each round's fix opened the next gap beside it: a held press let in, then a press cutting the warning for its own owner, then another person reading the owner's file names, then the warning still painted for a fraction of a second, then the clock. Every finding was a cell of one table — the state (nothing waiting, sending, a write waiting, a warning up, the reload asked) by who presses (the person who signed out, another person, nobody, an unknown name) by the order of events — that no brief had written out before the build.
+**Suggested improvement:** For a fix to code that holds, waits and reloads, the builder's brief starts with that table filled in as the rule wants it (each cell: let in / held / reload now / reload after the warning; drawn / not drawn), checked against the rulings before any code; the builder writes one test per cell; the readers are asked for missing cells, not only for faults in the code.
+**Principle:** When behaviour depends on a state, an actor and an order, specify the full cross-product up front; fixing cell by cell after each review converges slowly and each fix shifts the neighbouring cells.
