@@ -36,6 +36,18 @@ describe('openNewPeriod — the seam', () => {
     expect(CURPAGE).toBe('leavewar')
     expect(raptorVersion()).toBeGreaterThan(v)
   })
+  /* WITH BALANCES LEFT UP (the fresh Opus read of [LW-RETURN-KEEPS-SEARCH], 11 Dec 26): since his D3606 a war left from
+     Balances keeps Balances up, but this door asks for a period to be MADE, and the period it makes lands on the grid —
+     the grid comes to the front (sync.ts showWarGrid) */
+  it('asked from another page with Balances left up: the grid comes to the front, not Balances', async () => {
+    const { lwPage, setBalancesUp } = await import('./lwnav')
+    setBalancesUp(true)
+    setPage('viewsched')
+    openNewPeriod(`${FREE}-04-01`, `${FREE}-12-31`)
+    expect(CURPAGE).toBe('leavewar')
+    expect(lwPage(), 'the grid, where the new period is made and shown').toBe('grid')
+    setBalancesUp(false)
+  })
   it('dates that are not dates, or run backwards, ask nothing', () => {
     openNewPeriod('soon', `${FREE}-12-31`)
     openNewPeriod(`${FREE}-12-31`, `${FREE}-04-01`)
