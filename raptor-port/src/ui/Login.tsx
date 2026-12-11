@@ -13,7 +13,7 @@ import { resetSession, notify } from '../state/store'
 import { setPage } from '../state/view'
 import { takeReopen } from './pagedownload'
 import { SaveBand, useBandUp } from './SaveStatus'
-import { reloadHeldForNote, reloadNowForSignIn } from './logout'
+import { signInWaitsForReload } from './logout'
 
 export function Login() {
   const [user, setUser] = useState('')
@@ -29,8 +29,10 @@ export function Login() {
     setErr('')
     /* sign-out's reload still held for a warning to be read (ui/logout.ts, his D3459): the page reloads FIRST and nobody
        is let in on this one, which still holds the last person's squadron (the security read of 11 Dec 26 — R2). The
-       person signs in on the clean page; a wrong password, above, keeps its message and the wait. */
-    if (reloadHeldForNote()) { reloadNowForSignIn(); return }
+       person signs in on the clean page; a wrong password, above, keeps its message and the wait. The same where the
+       reload is held only for a document write — it comes when the write lands — and where it is already called and
+       the browser has not replaced the page yet: this press does nothing (N3, N4 of chat 351's fix read). */
+    if (signInWaitsForReload()) return
     /* resetSession (state/store.ts), not the bare setSession — a login must land
        the incoming session on a clean view, not whatever page/selection/preview
        the PREVIOUS session (on a shared browser) left behind. */

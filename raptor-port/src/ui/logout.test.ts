@@ -10,6 +10,7 @@ import { logOut, setReloadSeam, reloadHeldForNote, reloadNowForSignIn } from './
 import { toast, clearToast, toastLeftMs } from './toast'
 import { Login } from './Login'
 import { watchSaves } from '../storage/savewait'
+import { docBoot, docAdd, DOC_PUT_LIMIT_MS, type DocDurable } from '../state/docs'
 import { initStore, resetSession } from '../state/store'
 import * as auth from '../state/auth'
 import { UNIT, BOOT_UNIT } from '../engine/unitview'
@@ -216,6 +217,213 @@ describe('sign-out', () => {
       resetSession({ user: 'ad9', role: 'admin' })
       expect(document.getElementById('toastEl')?.style.opacity).toBe('0')
       expect(toastLeftMs()).toBe(0)
+    })
+
+    /* A SIGN-IN WHILE ONLY A DOCUMENT WRITE HOLDS THE RELOAD, AND A SECOND PRESS ONCE THE RELOAD IS CALLED (chat 351's
+       fix read — the security read's findings 1 and 2, N3 and N4). R2 covered the wait for the note; before any note has
+       come — the up-to-3-s wait for a document write (state/docs.ts DOC_PUT_LIMIT_MS) — the form still let the next
+       person in on the old page, and the owed reload then gave up; and a second press after the reload was called,
+       before the browser replaced the page, signed in there too. */
+    describe('N3, N4 — nobody is let in on the old page', () => {
+      afterEach(async () => { await docBoot(null) })
+      const admin = () => ({ user: 'acad', role: 'admin', pid: 'stiff', name: 'ad', acct: 'admin' })
+      /* a saver with nothing of its own waiting, that can be listened to (as the real postman can) */
+      const quietSaver = () => ({ status: 'saved', flush: async () => { calls.push('flush') }, onStatus: () => () => {} })
+      /* a drawer that never answers */
+      const silent = (): DocDurable => ({ load: () => Promise.resolve([]), put: () => new Promise<void>(() => {}) })
+      const file = (name: string) => {
+        const f = new File(['x'], name, { type: 'application/pdf' })
+        Object.defineProperty(f, 'size', { value: 1024 })
+        return f
+      }
+      async function withLogin(fn: (signIn: (u: string, p: string) => Promise<void>, host: HTMLElement) => Promise<void>) {
+        ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+        const host = document.createElement('div'); document.body.appendChild(host)
+        const root = createRoot(host)
+        try {
+          await act(async () => { root.render(createElement(Login)) })
+          const type = (sel: string, v: string) => {
+            const el = host.querySelector(sel) as HTMLInputElement
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, v)
+            el.dispatchEvent(new Event('input', { bubbles: true }))
+          }
+          await fn(async (u, p) => {
+            await act(async () => { type('#luser', u); type('#lpass', p) })
+            await act(async () => { (host.querySelector('#loginForm') as HTMLFormElement).requestSubmit() })
+          }, host)
+        } finally {
+          await act(async () => { root.unmount() })
+          host.remove()
+        }
+      }
+
+      it("N3: Sign in pressed while only a document write holds the reload lets nobody in, and the page reloads when the write's wait ends", async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        await docBoot(silent())
+        watchSaves(quietSaver() as any)
+        expect(docAdd(file('scan.pdf')).id).not.toBe('')
+        expect(await logOut()).toBe(true)
+        expect(calls, 'held for the document write').toEqual(['flush'])
+        expect(reloadHeldForNote(), 'no note yet').toBe(false)
+        await withLogin(async (signIn, host) => {
+          vi.advanceTimersByTime(1000)
+          /* a wrong password: the card's own message, the wait kept */
+          await signIn('ad9', 'not-it')
+          expect(host.querySelector('#lerr')?.textContent).toBe('Incorrect username or password.')
+          expect(auth.SESSION).toBeNull()
+          expect(calls).toEqual(['flush'])
+          /* the right one: nobody in on this page, the reload still waits for the write */
+          await signIn('ad9', 'a9')
+          expect(auth.SESSION, 'nobody is signed in on the page that still holds the last squadron').toBeNull()
+          expect(host.querySelector('#lerr')?.textContent).toBe('')
+          expect(calls, 'a reload now would lose the write').toEqual(['flush'])
+          /* the write's wait ends: the page reloads at once — whoever pressed Sign in is not a warning's reader */
+          await act(async () => { vi.advanceTimersByTime(DOC_PUT_LIMIT_MS) })
+          expect(calls).toEqual(['flush', 'reload (signed in: no)'])
+          expect(auth.SESSION).toBeNull()
+          /* N4 here too: a press before the browser has replaced the page does nothing */
+          await signIn('ad9', 'a9')
+          expect(auth.SESSION).toBeNull()
+          await act(async () => { vi.advanceTimersByTime(30000) })
+          expect(calls.length, 'once').toBe(2)
+        })
+      })
+
+      it('N3: …and reloads the moment the write lands, where it lands sooner', async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        let landWrite = () => {}
+        await docBoot({ load: () => Promise.resolve([]), put: () => new Promise<void>(ok => { landWrite = ok }) })
+        watchSaves(quietSaver() as any)
+        expect(docAdd(file('scan.pdf')).id).not.toBe('')
+        expect(await logOut()).toBe(true)
+        await withLogin(async signIn => {
+          await signIn('ad9', 'a9')
+          expect(auth.SESSION).toBeNull()
+          expect(calls).toEqual(['flush'])
+          await act(async () => { landWrite() })
+          expect(calls).toEqual(['flush', 'reload (signed in: no)'])
+          expect(auth.SESSION).toBeNull()
+        })
+      })
+
+      it("N3: with no press the write's warning is still read before the reload (D3459 unchanged)", async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        await docBoot(silent())
+        watchSaves(quietSaver() as any)
+        expect(docAdd(file('scan.pdf'), { onLost: () => toast(WARN, 'blocked') }).id).not.toBe('')
+        expect(await logOut()).toBe(true)
+        vi.advanceTimersByTime(DOC_PUT_LIMIT_MS)
+        expect(toastLeftMs(), 'the warning is up').toBeGreaterThan(0)
+        expect(calls, 'not over the warning').toEqual(['flush'])
+        vi.advanceTimersByTime(13000)
+        expect(calls).toEqual(['flush', 'reload (signed in: no)'])
+      })
+
+      it("N3: pressed during the note's wait with a document write waiting — nobody in, the reload when the write's wait ends", async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        await docBoot(silent())
+        watchSaves(quietSaver() as any)
+        toast(WARN, 'blocked')
+        expect(await logOut()).toBe(true)
+        expect(reloadHeldForNote(), 'the reload waits for the note').toBe(true)
+        vi.advanceTimersByTime(500)
+        expect(docAdd(file('scan.pdf')).id).not.toBe('')
+        expect(reloadHeldForNote(), 'a write is waiting: R2 does not reload over it').toBe(false)
+        await withLogin(async signIn => {
+          await signIn('ad9', 'a9')
+          expect(auth.SESSION).toBeNull()
+          expect(calls).toEqual(['flush'])
+          await act(async () => { vi.advanceTimersByTime(DOC_PUT_LIMIT_MS) })
+          expect(calls, 'at once, the note not waited for').toEqual(['flush', 'reload (signed in: no)'])
+          expect(auth.SESSION).toBeNull()
+          await act(async () => { vi.advanceTimersByTime(30000) })
+          expect(calls.length, 'once').toBe(2)
+        })
+      })
+
+      it("N3: the note's wait ending on a document write waiting (back to waiting on saves), then a press — nobody in, the reload on landing", async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        await docBoot(silent())
+        watchSaves(quietSaver() as any)
+        toast(WARN, 'blocked')
+        expect(await logOut()).toBe(true)
+        /* a write starts waiting just before the note's time is up: the timer moves back to waiting on the saves */
+        vi.advanceTimersByTime(toastLeftMs() - 100)
+        expect(docAdd(file('scan.pdf')).id).not.toBe('')
+        vi.advanceTimersByTime(200)
+        expect(reloadHeldForNote(), "the note's wait is over").toBe(false)
+        expect(calls, 'the write still holds the reload').toEqual(['flush'])
+        await withLogin(async signIn => {
+          await signIn('ad9', 'a9')
+          expect(auth.SESSION).toBeNull()
+          expect(calls).toEqual(['flush'])
+          await act(async () => { vi.advanceTimersByTime(DOC_PUT_LIMIT_MS) })
+          expect(calls).toEqual(['flush', 'reload (signed in: no)'])
+          expect(auth.SESSION).toBeNull()
+        })
+      })
+
+      /* his D2205, held to be drawn first: a TEXT save failed or unsent holds sign-out with no end, and a sign-in then
+         goes on, on this page — a document write waiting beside it changes nothing of that */
+      it('N3: a text save failed beside the document write — the sign-in goes on as before, no reload', async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        await docBoot(silent())
+        const { saver, land } = failingSaver()
+        watchSaves(saver as any)
+        expect(docAdd(file('scan.pdf')).id).not.toBe('')
+        expect(await logOut()).toBe(true)
+        await withLogin(async signIn => {
+          await signIn('ad9', 'a9')
+          expect(auth.SESSION?.user).toBe('acad9')
+          await act(async () => { vi.advanceTimersByTime(DOC_PUT_LIMIT_MS); land(); vi.advanceTimersByTime(20000) })
+          expect(calls, 'never signs out someone who signed in before it landed').toEqual(['flush'])
+          expect(auth.SESSION?.user).toBe('acad9')
+        })
+      })
+
+      it('N4: a second press of Sign in after the reload is called does nothing — no session, no second reload', async () => {
+        vi.useFakeTimers()
+        initStore()
+        resetSession(admin())
+        let status: 'saved' | 'unsaved' = 'unsaved'
+        watchSaves({ get status() { return status }, flush: async () => { calls.push('flush'); toast(WARN, 'blocked'); status = 'saved' }, onStatus: () => () => {} } as any)
+        expect(await logOut()).toBe(true)
+        expect(reloadHeldForNote()).toBe(true)
+        await withLogin(async signIn => {
+          await signIn('ad9', 'a9')
+          expect(calls).toEqual(['flush', 'reload (signed in: no)'])
+          expect(auth.SESSION).toBeNull()
+          /* the browser has not replaced the page yet: Enter again, or a password manager's submit and then Enter */
+          await signIn('ad9', 'a9')
+          expect(auth.SESSION, 'nobody is signed in on the page that still holds the last squadron').toBeNull()
+          expect(calls.length, 'the reload is not called twice').toBe(2)
+        })
+      })
+
+      it('N4: the same after a reload nobody pressed for (no note, at once)', async () => {
+        initStore()
+        resetSession(admin())
+        watchSaves(quietSaver() as any)
+        expect(await logOut()).toBe(true)
+        expect(calls).toEqual(['flush', 'reload (signed in: no)'])
+        await withLogin(async signIn => {
+          await signIn('ad9', 'a9')
+          expect(auth.SESSION).toBeNull()
+          expect(calls.length).toBe(2)
+        })
+      })
     })
 
     it('D3459: a warning raised while the saves are sent holds the at-once reload the same way', async () => {
