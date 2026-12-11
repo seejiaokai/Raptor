@@ -316,7 +316,7 @@ export function docPick(files: readonly any[], say: (msg: string, kind: 'blocked
   /* refused files of this pick not yet said: a refusal waits while another file of the pick is still unsettled, so two
      files lost are said once, both named (D3463) — and a file then kept is never named (R8). N1 of chat 351's fix read. */
   const held = new Set<string>()
-  const inPickOrder = (names: Set<string>) => { const by = ups.map(u => u.name).filter(n => names.has(n)); return [...by, ...[...names].filter(n => !by.includes(n))] }
+  const inPickOrder = (names: Set<string>) => { const by = ups.map(u => u.name).filter(n => names.has(n)); const seen = new Set(by); return [...by, ...[...names].filter(n => !seen.has(n))] }
   const sayHeld = () => {
     if (!held.size || ups.some(u => u.unsure())) return
     const names = inPickOrder(held); held.clear()
