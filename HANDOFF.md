@@ -25,7 +25,8 @@ the later merge keeps both (D78).
 - **Done:** the draft day's heading with its History button drawn on `main` cd1c3ed8e (two schedulers staged through the screens, desktop at his PC's size, his iPhone's 402 wide): https://claude.ai/artifact/MDXJoKkpkHm9f2evkZAeKy — K1 the clock alone, K2 on a phone the count and clock in the top row (fixes F6, measured), K3 a published day the same; each recommends A. Pictures and the scripts that drew them: `raptor-port/docs/mock/2026-12-11-draft-history-button/`; the backlog item carries the summary.
 - **Branch:** `claude/draft-count-handover-360`, level with `main` when cut; no pull request (notes ride with the job's build merge, the 8–15 Dec trial). Work files `D:/raptor-work/360/` (the build of `main`, scripts, pictures).
 - **Waiting for:** his K1–K3 answers. Then record each (D3494–D3498, then D3501–D3599), the window's words round ("entries", F8's numbers, F17 — Opus drafts, a fresh Fable reviews), the fresh count's design, red-first tests, the bug check by its order (Fable reads: the count needs a saved field — R7).
-- **Rulings:** none yet this chat · **Walk:** none — nothing built · **Reads owed:** none · **Next chat number:** 361 · **Model:** Opus 5.5, high
+- **His D3494 (after the drawing):** the heading as short as it can be, lined up neatly, intuitive; one standard for every page and device asked, not ruled — a fresh Fable (background helper, pictures in `D:/raptor-work/360/fable/`) reviews and draws options, its read of D3494's line due; then his look, K1–K3 with it. The scheduler page's limit 139600 → 140000 under D3601 (named to him).
+- **Rulings:** 1 recorded → the scheduler page (D3494) · **Walk:** none — nothing built · **Reads owed:** none · **Next chat number:** 361 · **Model:** Opus 5.5, high
 <!-- /now -->
 
 <!-- now:claude/ci-speed-346-records -->
