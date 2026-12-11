@@ -217,8 +217,10 @@ export function InputsPage() {
   const tight = useMedia('(max-width:389px)')   // the narrowest phones: the dates button's shorter words (below, D910)
   /* A member lands on THEIR OWN inputs (owner, 27 Aug 26) — the page is their
      paperwork first — with "Everyone" one pick away in the same filter. A
-     scheduler (admin) still opens on the whole squadron. */
-  const [memberPerson, setMemberPerson] = useState(canEditOwn() ? EVERYONE : (me() ?? ''))
+     scheduler (admin) still opens on the whole squadron. One body, read again at a change of squadron (below), so the
+     page asks its edit question once (state/edit-rights-readers.test.ts — the inventory counts each asking). */
+  const openingPerson = (): string => canEditOwn() ? EVERYONE : (me() ?? '')
+  const [memberPerson, setMemberPerson] = useState(openingPerson)
   const [memberType, setMemberType] = useState('all')
   const [memberSearch, setMemberSearch] = useState('')
   /* the filters are the Inputs tab's alone — the SANS calendar has none (the plan §3.5; its own remembered person and
@@ -327,7 +329,7 @@ export function InputsPage() {
      with it, as a fresh page has them: the editor's Save writes the squadron the page shows NOW, so 142's draft left open
      would have been saved as 149's (found reading the page, 5 Dec 26). Never kept per squadron (D3317). */
   if (useSquadronChanged(pinSqn)) {
-    setMemberPerson(canEditOwn() ? EVERYONE : (me() ?? '')); setMemberType('all'); setMemberSearch('')
+    setMemberPerson(openingPerson()); setMemberType('all'); setMemberSearch('')
     setRange(initialRange()); setLookEdit(false); setCalOpen(false); setFiltersOpen(false)
   }
 
