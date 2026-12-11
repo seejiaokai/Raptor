@@ -3267,3 +3267,17 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** A walker reported "the file chip's ✕ does nothing for 6 s while the save hangs", and the finding sat in the evidence sheet for a day awaiting a comparison with `main`. Its script pressed `.docfield button` `.first()` — the file's NAME button — and its own results file recorded the pressed control's label as "scan1.jpg", not "✕". Re-run with the ✕ pressed, the control worked at once on both sizes.
 **Suggested improvement:** Every walker script logs the visible label (or accessible name) of each control it presses, and the walker's brief says a "does nothing" verdict is checked against that label before it is written. The host, before filing any "control does nothing" finding, reads the recorded label first — one grep — and re-runs with the control selected by its own words when they differ.
 **Principle:** A "this did nothing" result is first evidence about which control was pressed; select controls by what a person reads on them, record what was pressed, and compare before believing the app.
+
+
+### Observation 1313: Triage a carried-over look list against the newest rulings before drafting a single card
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 358, the hosting trial batch's look card (1313 is past 1312, the highest on any open branch)
+**Skill:** New skill candidate: owner-look-card
+**Type:** open-source
+**Phase/Area:** building the owner's question page from items several earlier chats left for it
+
+**Issue:** four chats in a row added items to "his look card" (about 25 in all). Before drafting, a check of each against the rulings made since showed most had fallen away: two of his rulings that same day settled one and moved five into the next job; one was already right by an older rule; several were rare timing cases needing no answer. Three questions remained, and one of the four candidates was merged into another because its answer depended on it (one decision a question). Drafting the 25 as listed would have put settled and dependent questions to him.
+**Suggested improvement:** a look-card step that runs first: for each carried item, search the rulings dated after the item was written; mark it ANSWERED (ruling), MOVED (to which backlog item, written there at once), NOTHING TO ASK (why), or ASK; merge any ASK whose answer depends on another into one card with more choices; only then draft.
+**Principle:** a list of open questions ages fast while decisions keep landing; re-test every carried question against the newest decisions before asking it, and write the moved ones into their new home the same moment.
