@@ -3190,7 +3190,20 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** When a value in a script must change, change it at its one site (a named constant, or an edit of the exact line), never by a whole-file text swap; after any scripted write into a document, read back the lines it wrote before committing.
 **Principle:** A text swap meant for one value reaches every place the same characters occur; name the value once and change it there, and read back what a script wrote.
 
-### Observation 1300: Blind readers running at once each need their own copy of the code
+### Observation 1300: A guessing check is tuned by replaying it over real history, after every fix
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 347, [RULES-SECTION-SORT] — a document check that guesses from clues whether a new ruling belongs to a section of another file (numbered past 1299, the highest on the other branches)
+**Skill:** New skill candidate: building a heuristic (clue-based) check
+**Type:** open-source
+**Phase/Area:** testing a check that cannot be exact
+
+**Issue:** The check's rules ("a line is new", "this word names a section") were changed five times across a plan review, two code reads and two fix reads. Unit tests on made-up lines passed every time; it was the replay of the real file's 49 past changes, and the readers' probes over every real line, that showed each new rule's false alarms or misses (word clues wrong 6 times in 8; a fix for one reader's case brought back another's; the last round still turned up one borderline case).
+**Suggested improvement:** For any check that guesses: write the history replay (every past change to the guarded file, run as if new) and a whole-file probe (each real line, reworded and made new) before the first version, keep both as scripts beside the tests, and re-run both after every fix round — report the fail/note counts with each round.
+**Principle:** A heuristic check is judged by its false-alarm and miss rates on real data; a fix that passes its own made-up test can move the error elsewhere, so the real-data replay must run after every change, not once.
+
+### Observation 1301: Blind readers running at once each need their own copy of the code
 
 **Status:** OPEN
 **Date:** 2026-12-11
@@ -3199,6 +3212,6 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Type:** open-source
 **Phase/Area:** setting up the readers' working copies
 
-**Issue:** The three readers shared one exported copy. Each wrote its proof-test files into that copy while it ran, so a reader could see another reader's proof files and their names, which breaks the readers' blindness. Each file was moved out as its reader finished, but by then the others could already have seen it. (Numbered 1300, past the msq branches' 1298 and this branch's 1299.)
+**Issue:** The three readers shared one exported copy. Each wrote its proof-test files into that copy while it ran, so a reader could see another reader's proof files and their names, which breaks the readers' blindness. Each file was moved out as its reader finished, but by then the others could already have seen it. (Numbered 1300 at first, past the msq branches' 1298 and this branch's 1299; renumbered 1301 by chat 351 when main came in, main's chat 347 having taken 1300.)
 **Suggested improvement:** In the read-a-commit recipe, make one exported copy per reader a fixed step (named by the reader, e.g. `rc-astra`, `rc-opus`, `rc-fable`), each with its own dependency link, and say that a shared copy is never used for readers running at the same time.
 **Principle:** Independent reviewers working at the same time must not share a writable workspace: anything one writes there is evidence the others can see.
