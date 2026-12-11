@@ -241,6 +241,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [CHAT66-OPEN-ROUND] — his answer to the night of 11 Nov 26's question 1 (the bell) and that night's small round of questions, put to him only when he says (D994).
 
 **Checks and tooling**
+- [D3603-SKILL-LINE] — the handoff guide (`.claude/skills/session-handoff/SKILL.md`, near line 28) still says a rules-diet step waits for his word (D1737, archived); since his D3603 a step that only rewrites or shortens his rulings merges by itself — a working-guide change: its two blind reads and his "merge live".
 - [RULES-SORT-STATED-LOOSE] — the new rules sorter counts a ruling "stated in the guide" on any mention of its number there, so a passing "narrowed by D<n>" lets it stay on the general page; low, Fable's review 8 (chat 347).
 - [HOW-WE-WORK-LEFTOVERS] — what the removal round on the general rulings page left, each his to call: the four app-wide product rules still to move to their area pages (room there needs his word), two smaller moves, three one-offs that look spent.
 - [MODEL-RULES-RIPPLE] — the bug-check rule file, the Codex bridge file, the bug-check order's §4 and the guide's §Models still state the code read and the rule-line writer as before D3471-D3473: brought level, read by two, on his "merge live".
@@ -348,6 +349,10 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ---
 
 ## Items
+
+### [D3603-SKILL-LINE] The handoff guide still states the old diet-merge rule (filed 11 Dec 26, chat 344) — OPEN
+
+**What:** `.claude/skills/session-handoff/SKILL.md`, near line 28, says "a rules-diet step waits for his word all the same, D1737". His D3603 (11 Dec 26) replaced D1737: a rules-diet step that only rewrites or shortens his rulings (the rulings pages and their full rows) goes live without his "merge live", the agent merging it once green and its blind reads find no meaning changed, he told. Found by the fresh readers of the pull request that carried D3600–D3603 onto `main`. **To do:** reword that line to D3603; a skill is a working guide, so the change gets Astra's and a fresh Opus reader's blind reads and waits for his "merge live" (D1407, D1980). Nothing waits on it: the newer ruling wins (D90).
 
 ### [WALK-LOOK-TRIAL] Walks looking at fewer pictures, trialled before adopted (his D3375, 6 Dec 26) — OPEN
 
@@ -671,7 +676,7 @@ D853 and D921 were loaded and missed, "rules, not screens").
 **Added 20 Nov 26 (the skill-notes review, group D-reads-records) — two more for `DECISIONS.md`'s steps:** (e) **A batch
 of rulings is planned before its rows are written:** read each target page's free room against its hard limit (its
 `PAGE_LIMITS` row in `raptor-port/scripts/docsize.mjs`) — the area chosen by the subject it governs (D137), then its
-room checked, a page's limit raised where a new feature's rulings need it (D2148); decide for
+room checked, a page's limit raised whenever a line needs the room (D3601); decide for
 each row whether it truly changes or answers an older ruling — if so, its mark and the citations on every page line
 stating that ruling go in the same script; if not, it is not worded as one (938, 13 Nov 26: three refusals in one batch
 of seventeen — a page 11 bytes from its limit, another under 230, and a row saying it "answers" an older ruling, which
