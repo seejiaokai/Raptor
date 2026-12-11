@@ -2993,6 +2993,19 @@ Met again 2026-12-05: chat continuing A282's bell work — the opening line's `g
 **Suggested improvement:** In `doc-structure.md` §When it leaves (or the mover's usage note): "never edit an item's existing lines before the move — add a **Done:** line under its heading instead; the title keeps its status word."
 **Principle:** A move checked byte for byte forbids edits to the moved text, so the place to record "done" must be a new line, and the instructions for the move should say so up front.
 
+### Observation 1300: A guessing check is tuned by replaying it over real history, after every fix
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 347, [RULES-SECTION-SORT] — a document check that guesses from clues whether a new ruling belongs to a section of another file (numbered past 1299, the highest on the other branches)
+**Skill:** New skill candidate: building a heuristic (clue-based) check
+**Type:** open-source
+**Phase/Area:** testing a check that cannot be exact
+
+**Issue:** The check's rules ("a line is new", "this word names a section") were changed five times across a plan review, two code reads and two fix reads. Unit tests on made-up lines passed every time; it was the replay of the real file's 49 past changes, and the readers' probes over every real line, that showed each new rule's false alarms or misses (word clues wrong 6 times in 8; a fix for one reader's case brought back another's; the last round still turned up one borderline case).
+**Suggested improvement:** For any check that guesses: write the history replay (every past change to the guarded file, run as if new) and a whole-file probe (each real line, reworded and made new) before the first version, keep both as scripts beside the tests, and re-run both after every fix round — report the fail/note counts with each round.
+**Principle:** A heuristic check is judged by its false-alarm and miss rates on real data; a fix that passes its own made-up test can move the error elsewhere, so the real-data replay must run after every change, not once.
+
 ### Observation 1004: A drawing helper's script checked button rows but not text cut off inside a select
 
 **Status:** OPEN

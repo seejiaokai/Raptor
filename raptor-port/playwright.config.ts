@@ -53,6 +53,10 @@ export default defineConfig({
      the server. Local runs keep Playwright's own default. */
   workers: process.env.CI ? 3 : undefined,
   reporter: process.env.CI ? 'list' : 'line',
+  /* A GitHub leg split by time ([CI-SPEED], D3900 — scripts/ci/e2e-parts.mjs) names its part here, so its JSON report
+     says which part it is, as `--shard` does for the others: the runner guard (scripts/held-by-runners.mjs) refuses a
+     report that is not its leg's. */
+  metadata: process.env.E2E_PART ? { e2ePart: process.env.E2E_PART } : {},
   use: {
     ...devices['Desktop Chrome'],
     baseURL: process.env.PORT_URL || `http://localhost:${PORT}/`,

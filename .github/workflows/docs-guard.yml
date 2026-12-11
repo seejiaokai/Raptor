@@ -78,6 +78,11 @@ jobs:
       # inverted, a leg with no report, and a canary it cannot read (a second or less).
       - name: The runner guard's tests
         run: node --test raptor-port/scripts/held-by-runners.test.mjs
+      # The when-needed sort's own tests ([RULES-SECTION-SORT], chat 347, 11 Dec 26): the gate below fails a ruling new on
+      # the general rulings page that belongs in a section of how-we-work-when-needed.md; these prove it still names the
+      # section, and that the page's pointers and the guide's sections still meet (a second or less).
+      - name: The when-needed sort's tests
+        run: node --test raptor-port/scripts/docsize-sections.test.mjs
       - name: Inventory and ceilings against the base
         env:
           DOCSGUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
