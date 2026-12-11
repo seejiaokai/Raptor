@@ -474,7 +474,7 @@ describe('the page takes the grid card\'s place', () => {
 /* HIS D3605 AND D3606 (11 Dec 26 — [LW-RETURN-KEEPS-SEARCH]): within one squadron, a man who leaves the Leave War from
    Balances and comes back finds it as he left it — on Balances, in its Balances / Days taken view, his words still in
    "Find a person" — the grid still hidden and off screen, the window at its top (Balances scrolls inside itself). Leaving
-   from the grid still comes back to the grid (the agent's reading in D3606's row). A change of squadron still empties the
+   from the grid still comes back to the grid, as before this change. A change of squadron still empties the
    box (D3318) — held by the squadron-switch tests. */
 describe('coming back to the Leave War keeps Balances as he left it (D3605, D3606)', () => {
   it('left from Balances with "Reaper" typed in Days taken: back on Balances, Days taken, "Reaper" in the box', async () => {
