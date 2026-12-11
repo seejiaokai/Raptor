@@ -181,9 +181,19 @@ GPT-6 Astra, a fresh Opus, a fresh Fable (his standing call for the multi-squadr
    the host, not counted; FILED as an observation to check.
 9. Tidiness (all three): five bodies answer "did this page's squadron change" — FILED, not fixed (D489); the caller
    list in `squadronchange.ts` corrected.
+10. **The full unit suite (step C): Inputs asked its edit question twice** — `state/edit-rights-readers.test.ts` counts
+   each asking, and the clear of 5 Dec 26 (`8e99a3281`) asked `canEditOwn` a second time for the opening Person; never
+   seen because the branch had no GitHub run. FIXED (`182ccf037`): the opening Person one body, read at the page's start
+   and at a change of squadron — the same behaviour, so no re-walk; its tests (the inventory, the inputs tests, this
+   change's) green.
 
 ## 16. The gate counts
-(Step C, under the checks lock — filled by the run.)
+On his PC under the checks lock, `gatelock.mjs run` on `a02d368c8` (11 Dec 26): unit FAIL — 3 of 21,955 (the
+edit-rights inventory, finding 10; two tests timed out at 10–20 s under the PC's load, green alone: `msq-guard-drops`,
+`msq-guard-fix8-stands`); build PASS; tfin PASS; e2e PASS (1,635 passed, 184 skipped); Tracker smoke PASS; rulecheck
+PASS; docsize PASS. After the fix (`182ccf037`): the full unit suite again under the lock — PASS, 1,329 files, 21,912 passed (5 expected
+fails, 22 skipped, 16 to-do), 0 failed. `npx tsc -b` clean. docsize measured
+from the batch (`DOCSGUARD_BASE=3795ae026`): OK.
 
 ## 17. His look, and the Walk line
 **The look card (drafted for chat 344 to put to him):** pictures of each page on 142 narrowed, then on 149 after a pick,

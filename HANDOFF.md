@@ -30,7 +30,10 @@ the later merge keeps both (D78).
   Opus, a fresh Fable) — 2 faults, fixed red first in `2f767919a` (the SANS calendar's Highlight let go at every change of
   the page's squadron; Balances' grade list shut with its search) and re-walked. Sheet
   `raptor-port/docs/handpass/2026-12-05-switch-clears-pages.md` (its `Walk:` line, §17 the look card); ledger row; file map.
-- **Gates:** step C below. No pull request (the branch sits on the batch). Last pushed: see the branch.
+- **Gates (his PC, under the checks lock):** the full unit suite on `182ccf037` 21,912 passed, 0 failed (the first run
+  found Inputs asking its edit question twice — `state/edit-rights-readers.test.ts` — fixed in `182ccf037`); build, tfin,
+  e2e (1,635 passed), Tracker smoke, rulecheck, docsize all PASS on `a02d368c8`; `npx tsc -b` clean; docsize from the
+  batch OK. No pull request (the branch sits on the batch), so no GitHub run.
 - **Open:** his look (the card in the sheet's §17, D3318's two Fable readings among its points); his question on a change
   of WEEK keeping the typed words (recommended: empty the box); for chat 344 — the People & accounts line "its six
   details kept [D3315, D3319]" against D3319's "refuses the pick", now asked (D3349, D3413; D201); filed in the item's
