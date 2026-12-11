@@ -3281,3 +3281,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** four chats in a row added items to "his look card" (about 25 in all). Before drafting, a check of each against the rulings made since showed most had fallen away: two of his rulings that same day settled one and moved five into the next job; one was already right by an older rule; several were rare timing cases needing no answer. Three questions remained, and one of the four candidates was merged into another because its answer depended on it (one decision a question). Drafting the 25 as listed would have put settled and dependent questions to him.
 **Suggested improvement:** a look-card step that runs first: for each carried item, search the rulings dated after the item was written; mark it ANSWERED (ruling), MOVED (to which backlog item, written there at once), NOTHING TO ASK (why), or ASK; merge any ASK whose answer depends on another into one card with more choices; only then draft.
 **Principle:** a list of open questions ages fast while decisions keep landing; re-test every carried question against the newest decisions before asking it, and write the moved ones into their new home the same moment.
+
+### Observation 1314: Measure a phone row's spare width before placing a new control in it
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 360, drawing a day heading's new History button on the real app for the owner's look
+**Skill:** brainstorming (mockups-on-the-real-app.md)
+**Type:** open-source
+**Phase/Area:** The Method, step 3 (one named transform) — a new part placed into an existing row
+
+**Issue:** the new button was drawn where the ruling put it (in place of the old count). On the desktop it fit; on the phone the row had about 12px to spare, so any extra control wrapped the row's last button onto a line of its own — the very height jump the job was meant to fix. Only a measurement of the row (each child's width and the row's height, against an untouched row) showed it; the first picture looked fine at a glance. Moving the parts to the heading's top row fixed it, but that row's worst case (the longest day name, a two-digit count, the "Today" label) then wrapped another tag — found only by drawing the worst case on purpose.
+**Suggested improvement:** in step 3, for a part added into a row: measure the row's height and its last child's top with and without the part, at the phone size, and fail the drawing if the row wraps; then draw the row's worst case (longest real label, widest number, every optional tag present) and report its result on the page, even when it fails.
+**Principle:** a mock-up that adds to a crowded row must prove the row still fits — measured, not eyeballed — and must show its worst case, not its typical one.

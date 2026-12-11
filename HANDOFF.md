@@ -20,6 +20,14 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/draft-count-handover-360 -->
+### CHAT 360 — [DRAFT-COUNT-HANDOVER]: the heading's drawing put to him (K1–K3); nothing built — written 11 Dec 26 — verify before use
+- **Done:** the draft day's heading with its History button drawn on `main` cd1c3ed8e (two schedulers staged through the screens, desktop at his PC's size, his iPhone's 402 wide): https://claude.ai/artifact/MDXJoKkpkHm9f2evkZAeKy — K1 the clock alone, K2 on a phone the count and clock in the top row (fixes F6, measured), K3 a published day the same; each recommends A. Pictures and the scripts that drew them: `raptor-port/docs/mock/2026-12-11-draft-history-button/`; the backlog item carries the summary.
+- **Branch:** `claude/draft-count-handover-360`, level with `main` when cut; no pull request (notes ride with the job's build merge, the 8–15 Dec trial). Work files `D:/raptor-work/360/` (the build of `main`, scripts, pictures).
+- **Waiting for:** his K1–K3 answers. Then record each (D3494–D3498, then D3501–D3599), the window's words round ("entries", F8's numbers, F17 — Opus drafts, a fresh Fable reviews), the fresh count's design, red-first tests, the bug check by its order (Fable reads: the count needs a saved field — R7).
+- **Rulings:** none yet this chat · **Walk:** none — nothing built · **Reads owed:** none · **Next chat number:** 361 · **Model:** Opus 5.5, high
+<!-- /now -->
+
 <!-- now:claude/ci-speed-346-records -->
 ### CHAT 348 (continuing chat 346) — its records finished, the notes pull request open; [TEST-DIET] being corrected (his D3902) — written 11 Dec 26 — verify before use
 - **Chat 346's work:** [CI-SPEED] option A LIVE (pull request 946, his "merge live", 11 Dec 26): GitHub's tests end at about 7 minutes (was about 10). Item archived; its one open leftover filed as [MAIN-REPEAT-RUN] (skipping `main`'s repeat run after a merge — told to him as "filed for later", never put as a question). Targeted runs dropped.

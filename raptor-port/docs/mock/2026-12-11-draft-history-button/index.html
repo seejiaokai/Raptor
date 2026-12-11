@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A day's History button — for your look</title>
+<meta name="claude:search" content="A mock-up page for a scheduling app: three questions about a day's heading, where a plain count of changes becomes a History clock button. Each question has a recommended choice and pictures of the real screens today and as proposed, on a desktop and a phone. Tap a picture to see it full size.">
+<style>
+/* VOICE: plain, calm, a look card — questions first, pictures inside each choice
+   IDEA: the app's own dark card, each choice a card of its own with its letter
+   PICTURE: the real screens, today above, proposed inside each choice
+   COLOUR and TYPE: the app's dark ground, cyan for what is drawn in, gold for "recommended"; system font
+   LAYOUT: one column, answers at the top, three question sections */
+:root{color-scheme:dark;--bg:#0d1117;--card:#161b22;--line:#2b3440;--ink:#e6edf3;--soft:#9aa7b4;--cyan:#22d3ee;--gold:#e3c14a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:30px;line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;margin:0 0 6px}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:6px 0}
+.soft{color:var(--soft)}
+.now{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0 26px}
+.now ol{margin:6px 0 0;padding-left:0;list-style:none}
+.now li{padding:7px 0;border-top:1px solid var(--line)}
+.now li:first-child{border-top:0}
+.q{margin:34px 0 0;padding-top:18px;border-top:2px solid var(--line)}
+.qn{display:inline-block;background:var(--ink);color:var(--bg);font-weight:800;border-radius:6px;padding:0 8px;margin-right:6px}
+.when{background:#11202a;border-left:3px solid var(--cyan);padding:8px 12px;border-radius:6px;margin:10px 0}
+.fact{margin:12px 0 4px}
+.choices{display:grid;gap:14px;margin-top:12px}
+.choice{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.choice.rec{border-color:var(--gold)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:#1a1400;background:var(--gold);border-radius:5px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.letter{font-weight:800;color:var(--cyan);margin-right:4px}
+figure{margin:10px 0 0}
+figure img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
+figcaption{font-size:14px;color:var(--soft);margin-top:4px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.phone figure img{max-width:420px}
+.note{font-size:14px;color:var(--soft);margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+a{color:var(--cyan)}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;flex-direction:column;z-index:9}
+#zoom.on{display:flex}
+#zoom .bar{display:flex;justify-content:flex-end;padding:10px}
+#zoom button{font:600 16px system-ui;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer}
+#zoom .wrap{flex:1;overflow:auto;padding:0 10px 20px}
+#zoom img{display:block;max-width:none;width:min(100%,1600px);margin:0 auto}
+@media(max-width:600px){h1{font-size:25px}#zoom img{width:auto;max-width:200%}}
+</style>
+</head>
+<body>
+<main>
+<h1>A day's heading: the History button</h1>
+<p class="soft">Edit Schedule, the Scheduler Board and View-only Sched · drawn on the real app, 11 Dec 26 · nothing built yet</p>
+
+<div class="now">
+<strong>What to look at now — three questions, newest first</strong>
+<ol>
+<li><span class="qn">K1</span>What the History button looks like — <b>recommend A</b>, the clock alone. <a href="#k1">Pictures</a></li>
+<li><span class="qn">K2</span>On a phone, where a day's count and its clock sit — <b>recommend A</b>, in the top row beside DRAFT. <a href="#k2">Pictures</a></li>
+<li><span class="qn">K3</span>A day already published, with nothing waiting (today it reads "7 changes") — <b>recommend A</b>, the clock, like a day not yet published. <a href="#k3">Pictures</a></li>
+</ol>
+<p class="soft" style="margin-top:8px">Answer by number and letter, for example "K1 A, K2 A, K3 A".</p>
+</div>
+
+<h2>What changes, as you ruled it</h2>
+<p>On a day not yet published, the quiet count "1 change", "4 changes" goes. The gold "2 new" stays — what changed since you last looked. A History button takes the count's place: pressed, it opens the changes window on that day, every change and who made it, exactly as the count does today.</p>
+<p>The button is there on any day that has anything in its history, so you can always get in — even when the changes were put back and nothing is left to count, and for a member on View-only Sched too. A day nobody has touched shows no button, as today.</p>
+<figure><img src="img/window-from-wed.png" alt="The changes window open on Wednesday, opened from the day's count"><figcaption>Today, real: Wednesday's "1 change" pressed opens the changes window on Wednesday, "All changes". The History button opens this same window. (The window's own words and numbers come in the next round.)</figcaption></figure>
+<p class="soft">In every proposed picture, the dashed cyan ring and the "New" tag only mark what is drawn in — they are not part of the design. Everything else is the real app.</p>
+
+<!-- K1 -->
+<section class="q" id="k1">
+<h2><span class="qn">K1</span>What does the History button look like?</h2>
+<div class="when">When: a scheduler takes over a week another scheduler planned, opens Edit Schedule at a desk and reads each day's heading — several times a day.</div>
+<p class="fact"><b>Today</b> (real), signed in as Saber after Hex made changes:</p>
+<figure><img src="img/today-desk-tue.png" alt="Tuesday heading today: 2 new"><figcaption>Tuesday — Hex's two changes, not yet seen: "2 new".</figcaption></figure>
+<figure><img src="img/today-desk-wed.png" alt="Wednesday heading today: 1 change"><figcaption>Wednesday — Hex's change, already seen: "1 change".</figcaption></figure>
+<figure><img src="img/today-desk-thu.png" alt="Thursday heading today: an empty gap"><figcaption>Thursday — a change and its Undo: no count, only an empty gap before the i, and no way into the history from here.</figcaption></figure>
+<div class="choices">
+<div class="choice rec"><h3><span class="letter">A</span>The clock alone <span class="tag">Recommended</span></h3>
+<p>The same clock as the top bar's History button, in the quiet count's grey look. Small, so it fits beside "2 new" and never crowds the row; one clock means History everywhere in the app.</p>
+<figure><img src="img/a-desk-tue.png" alt="Tuesday proposed: 2 new, then the clock"><figcaption>Tuesday — "2 new", then the clock.</figcaption></figure>
+<figure><img src="img/a-desk-wed.png" alt="Wednesday proposed: the clock alone"><figcaption>Wednesday — everything seen: the clock alone.</figcaption></figure>
+<figure><img src="img/a-desk-thu.png" alt="Thursday proposed: the clock where the gap was"><figcaption>Thursday — changed and put back: the clock, where the empty gap was.</figcaption></figure>
+<figure><img src="img/a-board-tue.png" alt="The Scheduler Board's day line with 2 new and the clock"><figcaption>The Scheduler Board, Tuesday — the same, in its day line.</figcaption></figure>
+<div class="pair">
+<figure><img src="img/today-member-thu.png" alt="A member's Thursday today: nothing"><figcaption>A member on View-only Sched, Thursday today: nothing to press.</figcaption></figure>
+<figure><img src="img/a-member-thu.png" alt="A member's Thursday proposed: the clock"><figcaption>Proposed: the clock — the member can see the history.</figcaption></figure>
+</div>
+</div>
+<div class="choice"><h3><span class="letter">B</span>The clock and the word "History"</h3>
+<p>Plainer to a first-time reader, but twice as wide — on a phone it cannot share the row (K2).</p>
+<figure><img src="img/b-desk-tue.png" alt="Tuesday: 2 new, then clock History"><figcaption>Tuesday.</figcaption></figure>
+<figure><img src="img/b-desk-thu.png" alt="Thursday: clock History"><figcaption>Thursday.</figcaption></figure>
+</div>
+</div>
+<p class="soft">Its hover words are a draft — "History — every change on Tuesday, and who made it" — and a separate reviewer checks them before the build.</p>
+</section>
+
+<!-- K2 -->
+<section class="q phone" id="k2">
+<h2><span class="qn">K2</span>On a phone, where do the count and the clock sit?</h2>
+<div class="when">When: a scheduler checks a day on the phone, makes a small change, and maybe undoes it — now and then, away from the desk.</div>
+<p class="fact"><b>Today</b> (real, his iPhone's width): any count pushes "Publish day" onto a line of its own; after a change and its Undo the empty gap still does — the day's top grows a line taller with nothing to show for it.</p>
+<div class="pair">
+<figure><img src="img/today-phone-tue.png" alt="Phone Tuesday today: Publish day on its own line"><figcaption>Tuesday, "2 new": Publish day drops a line.</figcaption></figure>
+<figure><img src="img/today-phone-thu.png" alt="Phone Thursday today: gap and Publish day on its own line"><figcaption>Thursday, changed and undone: an empty gap, and Publish day still drops a line.</figcaption></figure>
+</div>
+<div class="choices">
+<div class="choice rec"><h3><span class="letter">A</span>In the top row, just before DRAFT <span class="tag">Recommended</span></h3>
+<p>The row of buttons never grows: every day keeps one height whether it has changes, a put-back or none — the extra line goes for good. Measured: every day not yet published stays the height of an untouched day.</p>
+<div class="pair">
+<figure><img src="img/top-phone-tue.png" alt="Phone Tuesday: 2 new and clock beside DRAFT"><figcaption>Tuesday.</figcaption></figure>
+<figure><img src="img/top-phone-thu.png" alt="Phone Thursday: clock beside DRAFT"><figcaption>Thursday.</figcaption></figure>
+</div>
+<figure><img src="img/top-phone-worst.png" alt="Phone Monday, Today, 12 new: 4 X 4 drops a line"><figcaption>The tightest case, drawn in: today's own day ("· Today") with "12 new" — the 4 X 4 tag drops to a line of its own. Rare: ten or more changes new to you on today's day. To be measured on your iPhone when built.</figcaption></figure>
+</div>
+<div class="choice"><h3><span class="letter">B</span>In the row of buttons, as today</h3>
+<p>The clock can't share that row: Publish day drops a line on every day with a history — the height jump stays.</p>
+<div class="pair">
+<figure><img src="img/row-phone-tue.png" alt="Phone Tuesday, clock in the button row"><figcaption>Tuesday.</figcaption></figure>
+<figure><img src="img/row-phone-thu.png" alt="Phone Thursday, clock in the button row"><figcaption>Thursday.</figcaption></figure>
+</div>
+</div>
+</div>
+<p class="soft">A member's phone already shows the count in the top row; the clock joins it there either way.</p>
+</section>
+
+<!-- K3 -->
+<section class="q" id="k3">
+<h2><span class="qn">K3</span>A day already published — what does its heading show?</h2>
+<div class="when">When: a scheduler looks back at a day published earlier in the week — every day, before amending it or checking what went out.</div>
+<p class="fact"><b>Today</b> (real): Monday was published with nothing waiting, yet reads "7 changes" — its four sign-offs, the publish, and a man put on and taken off. Friday has one change waiting: "1 pending", its gold dot saying some of it is new to you.</p>
+<figure><img src="img/today-desk-mon-pub.png" alt="Monday published today: 7 changes"><figcaption>Monday, published, nothing waiting: "7 changes".</figcaption></figure>
+<figure><img src="img/today-desk-fri-pub.png" alt="Friday published today: 1 pending"><figcaption>Friday, published, one change waiting: "1 pending".</figcaption></figure>
+<div class="choices">
+<div class="choice rec"><h3><span class="letter">A</span>The same as a day not yet published <span class="tag">Recommended</span></h3>
+<p>Every day's heading works one way: the clock for the history, and beside it only what needs you — "N pending" or "N new". The puzzling "7 changes" goes.</p>
+<figure><img src="img/a-desk-mon-pub.png" alt="Monday published proposed: the clock"><figcaption>Monday — the clock alone.</figcaption></figure>
+<figure><img src="img/a-desk-fri-pub.png" alt="Friday published proposed: 1 pending and the clock"><figcaption>Friday — "1 pending" stays, the clock beside it.</figcaption></figure>
+</div>
+<div class="choice"><h3><span class="letter">B</span>Keep today's plain count on published days</h3>
+<p>Monday keeps "7 changes" (the pictures above); only days not yet published change. Two ways of reading a heading, by whether the day is published.</p>
+</div>
+</div>
+</section>
+
+<p class="note">Next round, after these: the changes window's own words ("changes" or "entries") and its numbers, and how "new to you" is counted — built after your answers here. How these were drawn: a copy of the live app, two schedulers (Saber and Hex) making real changes through the screens; the proposed pictures change only the heading's count. The scripts that drew them are kept with the pictures.</p>
+</main>
+<div id="zoom" role="dialog" aria-modal="true" aria-label="Picture, full size"><div class="bar"><button id="zclose">Close</button></div><div class="wrap"><img id="zimg" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></div></div>
+<script>
+{
+  const z = document.getElementById('zoom'), zi = document.getElementById('zimg'), zc = document.getElementById('zclose')
+  let back = null
+  document.querySelectorAll('figure img').forEach(im => im.addEventListener('click', () => { back = im; zi.src = im.src; zi.alt = im.alt; z.classList.add('on'); zc.focus() }))
+  const close = () => { z.classList.remove('on'); if (back) back.focus() }
+  zc.addEventListener('click', close)
+  z.addEventListener('click', e => { if (e.target === z || e.target.classList.contains('wrap')) close() })
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && z.classList.contains('on')) close() })
+}
+</script>
+</body>
+</html>
