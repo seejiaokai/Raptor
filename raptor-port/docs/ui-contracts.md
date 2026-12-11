@@ -1196,6 +1196,8 @@ note already up when the window opens moves to the top, clear of the window (`[B
 
 ## The one changes window (`[DRAFT-PENDING]`, 28 Sep 26 — D116–D119, D167–D172, D169 with D211, D263, D336 (b))
 
+**To change ([DRAFT-COUNT-HANDOVER], his D3501 and D3502, 11 Dec 26, not built):** every day's heading, published or not, shows one thing in one place — "N pending", else "N new", else a History button that is the clock alone — never a plain "N changes"; the heading itself is one layout in fixed places on all three schedule pages (D3498), the Board in the week's order (D3496).
+
 **One window replaces three lists** (D168; its readings below stand as built, D338): the published day's pending list (below — its lines are now the window's "To
 go out" tab), the Edit history modal (retired), and the unpublished day's miscounting "N pending" (D118 — gone). The
 design of record: `docs/mock/changes-window.html`, option A (D170), `changes-doors.html` as narrowed by D171,
@@ -1427,7 +1429,7 @@ left. As built (`interactions.ts jumpToChange`, `histbubble.ts findSeatRow` / `i
 Edit history's rows are buttons
 where the page the jump lands on can show them (`histJumpable` on the board, `weekJumpable` on the week).
 
-**The two-state marker (D97; its words to become "To sign" / "To publish" by his D3495, not built — [DRAFT-COUNT-HANDOVER]).** Beside the version tag on a published day's working copy: "Not yet signed" while any
+**The two-state marker (D97; its words to become "To sign" / "To publish" by his D3495, and its place the line of amendments, after the waiting amendment, by his D3497 — not built, [DRAFT-COUNT-HANDOVER]).** Beside the version tag on a published day's working copy: "Not yet signed" while any
 of the four sign-offs is missing or no longer valid, "Not yet published" once all four are valid (`nysMarkHTML`, which
 reads `daySigned` — the same test the boxes read). Never on the issued face (AM24).
 
