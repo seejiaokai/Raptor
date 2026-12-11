@@ -227,6 +227,34 @@ Each is a case the walk did not press, carried by a test that drives the app's o
   like-named rows reordered — no such pair the app lets a person reorder), the phone halves named under NOT walked.
 
 ## Break tests
+Run by a fresh Opus helper (chat 355) with `scripts/handpass/breaks.mjs` and the list
+`scripts/handpass/breaks/draft-count-doc-words.json` (25 entries), under the checks lock; the list proved to run first
+(every `find` once, every test file there, the guard files green unbroken). **Final whole-list run: 25 of 25 caught.**
+Six wires had no test in the first run (reading 1) — each test below written, red on its broken line and green on the
+true code; breaks 2 and 14 re-run by the host: caught (3 and 7 failed).
+| n | Wire broken | Caught by |
+|---|---|---|
+| 1 | the netting: an undone step's lines still counted | `changesmodel.test.ts`, `draft-count-after-undo.test.tsx` (18 failed) |
+| 2 | the day heading's chip (Edit Schedule, View-only Sched, the board — R1, R2, R3) shows a count on any day with history | **new** `draft-count-surfaces.test.tsx` (3): a drop "1 change", its Undo no count; "1 new" for someone else's; its Undo no "N new" — none of the 8 files that draw the heading saw it before |
+| 3 | the heading's kept room not drawn (R8) | **new** surfaces: the room drawn, hidden, not a button ("nothing moves" itself: `e2e/board-undo-land.spec.ts`, a browser) |
+| 4, 5 | Day details' count and its room (R3b) | **new** surfaces: the panel "1 change", none after the Undo; its room hidden |
+| 6 | the picker's gold dots count raw lines (R4) | **new** surfaces: no gold dot after someone else's change and its Undo, and one while it stands |
+| 7 | the clock (R6) counts raw lines | `draft-count-after-undo.test.tsx` (D3462) |
+| 8 | the OG tag (R7) ignores undone steps | **new** surfaces: the change standing wears the tag, the place undone none |
+| 9, 18, 19 | the Undo line's link to its change not written, or not read back after a reload (R11) | `draft-count-after-undo.test.tsx` (16 failed at 19) |
+| 10 | a sign-off's Undo writes no line on its day (F4) | `draft-count-after-undo.test.tsx` F4 |
+| 11, 24 | the warning's words back to "your browser storage may be full", alone and named | `docwarning-words.test.tsx`, new doors (10, 17 failed) |
+| 12, 13 | one pick split into two notes; the input window's Document button (D1) treating each file alone | `docwarning-words.test.tsx` A (3, 23 failed) |
+| 14 | the Leave War window's Document button (D2) bypassing the pick | **new** `docwarning-doors.test.tsx`: the bid window and the drag window, two files not kept → one grey note, both named |
+| 15 | sign-out no longer waits for the warning (D4) | `logout-cells.test.ts`, `logout-matrix.test.tsx` (63 failed) |
+| 16, 20 | a late warning told to someone else (D8, F2) | `docs-failed-drawer.test.ts`, `docwarning-words.test.tsx` S1, U4 |
+| 17, 21, 22, 23 | the demo seed's quiet adds raise the note (D7) | `docs-failed-drawer.test.ts` |
+| 25 | another person's Sign in no longer takes the last person's warning down (D5, D8) | `logout-cells.test.ts` C1–C4, `logout-matrix.test.tsx` (39 failed) |
+**Not a wire of this change:** R9's pending count and R10's look (MUST NOT change — their readers untouched), R13 and R5
+(the window's lists keep every line, D338), D6 (Retry — D3456's, older). **Odd, told to chat 348 for [TEST-DIET]:** under break 6
+`histjump.test.tsx`, and under break 25 `logout.test.ts`, never finish (the runner's 240 s limit) instead of failing —
+a test that waits for ever when its condition breaks turns a caught break into "did not finish"; both pass unbroken and
+were taken off those two entries only.
 
 ## Pictures
 - **Kept** (in the project, the ones that decided something, D3391):
@@ -302,7 +330,36 @@ Walker read errors the host caught: W5-5b "no note ever drawn" — false; the pi
 on the sign-in screen before the reload (D3459 PASS).
 
 ## Gates
+- **GitHub's run** (the five gates — the unit suite, the build and its type check, the original's 728 assertions, the
+  browser tests, the Tracker smoke — the full check while the project is public, D1086): green on `7ffacd0c1` (fix
+  round 6, the last code change); the run on chat 355's push (the two new test files) — see the closing report.
+- **His PC, the two local-only gates** (chat 355, the build of `ecd562706`, under the checks lock): `npm run perf` 4 of 4
+  passed (the week's DOM 5,147 under 5,450; the board's 1,082 under 1,150; B and D held). `npm run probes:adapted` 4 of 6:
+  `audit-async` 12 and `drop-async` B6 fail the same on `main` 63d74ccfe's build, twice each — older than this branch,
+  filed as [PROBES-ADAPTED-RED].
+- **Related tests on his PC:** chat 354's 52 files / 1,444 tests; chat 355's final run after the break tests, 13 files /
+  458 tests (the 2 new files and the branch's 11 count and document files), green.
+- `npm run readings`: 2 not asked — D3459's (a warning already up when Sign out is pressed keeps its rest, built by chat
+  350, R3) goes to him on the look card; D2946 is not this change's.
+- `Docs: OUTSTANDING 258 items (+8 −0) · DECISIONS D1–D3903 (new: … D3455–D3467, D3500) · homes OK`
+- `docsize: OVER by 53, deferred (D29)` — the backlog's tripwire, on a change that touches `raptor-port/src`.
 
 ## §12's boxes
+- [x] The eight questions answered and the tier chosen, in writing — FULL (the head of this sheet).
+- [x] Applicable rulings listed; any clash flagged and resolved — the rulings table; no clash.
+- [ ] `npm run readings` shows no reading "not asked" on what this change builds — **D3459's R3 reading still to put to him, on the look card** (and the readings listed in F5–F8, F10, F17 and his look card).
+- [x] Roll-call complete — every row YES or NO-because with its reason; the MISSING list closed.
+- [x] The exact production build was driven, at both widths — each round's frozen build, desktop 1229 × 584 at 1.25 and the phone 402 × 874.
+- [x] The fixture was created through the app's own controls — every walker's world (W4's one call, `raptorRole('admin')` for Hex, named in its report).
+- [x] Every required surface was both SEEN and OPERATED — the roll-call's USABLE column.
+- [x] The walk was sized in writing before it started (§7.0); every required order has a result, after publishing included — the sizing lines; the orders table; NOT walked, with reasons.
+- [x] The real downstream result was observed — the saved history after a reload and a sign-out; what the next person sees; the Tracker's saved edit (G5).
+- [x] Tests use production routes, or say what they prove — the count's tests drive the real drop and the top bar's Undo; the matrix and cells set the waiting state directly and are named as cells, the doors pressed by the walks.
+- [x] One red break test per wired surface — 25 of 25 caught (above).
+- [ ] The five gates pass — green on GitHub at the last code change; the push of the two new test files to be read green (closing report); the PC's probes 4 of 6, the 2 red older and filed.
+- [x] Required model reads done, reconciled, every finding dispositioned against `main` — rounds 1–6, four readers each (the findings file); round 6 none.
+- [x] The sheet exists with its pictures, and names what was NOT walked.
+- [ ] The owner's look — **owed**: his look card (chat 354's block, (b)).
 
 ## Walk line
+`Walk: docs/handpass/2026-12-11-draft-count-and-doc-words.md · 2,780 pictures (17 kept) · 24 surfaces · 92 orders · MISSING: 0 — R16, D3, D9 NO-because (no second squadron; no screen reaches them)`
