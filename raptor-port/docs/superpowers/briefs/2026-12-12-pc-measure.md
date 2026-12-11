@@ -1,0 +1,115 @@
+# [TEST-DIET] — his PC measured, night of 11–12 Dec 26 (D3902)
+
+Chat 348. The night run of the corrected plan's §3 (`raptor-port/docs/superpowers/plans/2026-12-11-test-diet-plan-corrected.md`),
+each figure beside the plan's estimate. **Measured** means read from that run's own logs; **estimate** means worked out
+from them and not run as such.
+
+- **When and on what:** started 12 Dec 26 01:16 (his PC's time), ended 05:05 — 3 h 49 min of runs, every run of §3.4
+  done, none cut by the clock; no lock wait (every other chat paused, on his word). The copy: a detached copy of `main`
+  at `cd1c3ed8e`, on drive D, its own packages (`npm ci` before the start). Nothing tracked changed in it overnight.
+- **His PC:** 16 logical processors, 47.9 GB of memory. Node 24 (the `pc` job's is 22); drive D (the runner's is C);
+  his account (the runner's is NETWORK SERVICE); free ports (the job's are 4273/4279) — the four differences §3.4 names.
+- **Raw results** (not in the project): `D:/raptor-work/348-test-diet/measure/` — `summary.md`, `night.log`,
+  `sample.csv`, one folder per run, `D/*.cpuprofile`.
+- **Two failures the runs met, neither caused by the measurement:** the document check failed in every run that ran it,
+  only on `main`'s own size tripwires (`main` stood over its backlog ceiling that night; chat 361 is raising it); and
+  one browser test failed once in eight browser runs (R2) — the Leave War phone test "the grid shown again after
+  Approvals draws the month in view by itself", already filed as [LW-APPROVALS-PHONE-FLAKE]. Every other part passed:
+  17,705 unit cases, 1,485 browser cases, 472 smoke cases, each run.
+
+## (a) Today's full check on `main`, part by part
+
+| | Plan's estimate (main's set) | Measured |
+|---|---|---|
+| A chat's own full run, one part after another (R2, R3) | 33–35 min | **31.6 and 31.5 min** |
+| The `pc` job's own sequence (R1) | 33–38 min | **34.8 min** |
+
+R3's parts (R2's alike): unit tests 804 s · build 4.5 s · the 728-test reference check 17.6 s · browser tests 691 s
+(8 workers) · Tracker smoke 357 s · rule check 0.9 s · document check 13.6 s.
+
+R1's parts: package install 5.8 s (the copy already held its packages — a fresh runner's first install will be
+longer, not measured) · build 4.7 s · reference check 22.7 s · unit tests 827 s · browser install 1.7 s · browser
+tests **871 s at 6 workers** · smoke 357 s.
+
+- **A cold results cache costs the unit step about 20 seconds** (R1's 827 s against R2's and R3's 809 s and 804 s) —
+  not the minutes the plan allowed for (§3.4, "R1 comes first").
+- **The `pc` job's 6 browser workers cost about 3 minutes** against a chat's 8 (871 s against 690 s).
+
+## (b) Side by side — what it saves, what it costs
+
+| Run | What runs beside what | Plan's estimate | Measured | Against R2/R3 (31.5) |
+|---|---|---|---|---|
+| S1 | smoke + document check + rule check beside the unit tests | 28 min | **25.5 min** | −6.0 min |
+| S3 | the same three beside the browser tests | 28 min | **25.3 min** | −6.2 min |
+| S2 | as S1, unit tests narrowed to 12 workers | 29 min | **26.1 min** | −5.4 min |
+
+- **S3 is the better form.** Beside the browser tests the three parts cost them nothing (692 s, as alone); beside the
+  unit tests (S1) they slow the unit step by about 15 s and stretch the smoke from 357 s to 409 s, and the PC's free
+  memory fell to 123 MB.
+- **The plan's step 3 asked for "a gain of about 5 minutes or more"** before building the side-by-side script: met
+  (about 6 minutes).
+
+## (c) The unit step: heaviest first, fewer workers
+
+| Run | Plan's estimate | Measured | Against R2/R3's unit step (804–809 s) |
+|---|---|---|---|
+| C1 — heaviest files first (`--shard=1/1`) | 13 min | **812.7 s** | no gain |
+| C2 — 12 workers instead of all | 14 min | **839.8 s** | about 30–35 s slower |
+
+- **Heaviest-first does not help:** the processors are 97–98% busy for the whole unit step, so the step ends when the
+  total work is done, whatever the order. The "heaviest first on a cold cache" line of §7 (0 to −2 min) is 0. Drop it.
+- **Fewer workers cost half a minute but make the step safer.** At full width the PC's free memory fell as low as
+  83 MB (S3), 107 MB (R2) and 346 MB (C1) of 47.9 GB; at 12 workers its lowest was 3,067 MB. Cases over 10 seconds
+  fell from 32–39 to 14, and the slowest case — the traffic marks' M16 — from 17.1–17.5 s to 14.3 s, further from the
+  20-second limit it crosses on GitHub's machine (chat 361, pull request 826's run, 11 Dec 26).
+- `histjump.test.tsx` took 409–448 s inside every full unit step (the plan's first figure: about 5.5 min) and was the
+  last file to finish in R1, R2, S1 and S3.
+
+## (d) Where the time goes in the heaviest files (profiles, each file alone)
+
+| File | Alone, profiled | The after-paint pass (`refreshHighlights`, with all it calls) | Of that, its page-wide searches | `paintTimeGaps` | `paintSelRings` |
+|---|---|---|---|---|---|
+| `src/ui/histjump.test.tsx` | 209 s | **53.2%** | 49.6% | 18.1% | 2.5% |
+| `src/ui/availwin.test.tsx` | 138 s | **78.1%** | 73.4% | 21.9% | 11.8% |
+| `src/leavewar/ui/personwindow.test.tsx` | 117 s | — | — | — | — |
+
+- **The schedule files:** the after-paint pass is half (histjump) to three-quarters (availwin) of each file's time,
+  nearly all of it the page-wide searches (`querySelectorAll`); `closest` is about 1% — as the Opus read found. Q2's
+  "about half the time of the slowest schedule tests" is "half to three-quarters".
+- **The Leave War file:** 33% is React's own drawing (`render`), 10% page-wide searches; no after-paint pass.
+- Alone, histjump takes 209 s; inside a full unit step it takes 409–448 s — the rest is waiting for processors.
+
+## (e) The browser tests' width
+
+| Run | Workers | Measured |
+|---|---|---|
+| R1 | 6 | 871 s |
+| R2, R3, S1–S3 | 8 | 684–692 s |
+| E10 | 10 | **598 s** |
+| E12 | 12 | **559 s** |
+
+No failure and no retry at 10 or 12; the PC kept at least 14.9 GB free. **12 workers save about 2.2 minutes against
+8** and about 5.2 against the `pc` job's 6.
+
+## What it adds up to — estimates from the measured parts
+
+| | Today (measured) | With the S3 side-by-side (measured) | Plus browser tests at 12 workers (estimate) |
+|---|---|---|---|
+| A chat's own full run | 31.5 min | 25.3 min | **about 23 min** |
+| The `pc` job, once private | 34.8 min | about 29 min (estimate: R1 less its smoke, 6 min) | **about 24 min** |
+
+The plan's §7 put both, after everything, at about 25–31 min for `main`'s set; the side-by-side and the browser width
+alone reach about 23–24, before any test is lightened. Lightening (step 2) and the after-paint trial (Q2) come on top.
+The two forms were measured apart, never together — the last column is a sum, not a run.
+
+## What it changes in the plan
+
+1. **Step 3 (side by side for a chat's own full run) passes its test** — about 6 minutes. Build it in the S3 form
+   (beside the browser tests), not S1.
+2. **New: raise the browser tests to 12 workers** — measured −2.2 min for a chat, −5.2 for the `pc` job; a one-line
+   change each, nothing else needed.
+3. **Drop "heaviest first"** (§7's 0 to −2 line): measured 0.
+4. **Consider the unit step at 12 workers** — half a minute slower, but the PC no longer runs nearly out of memory
+   and the slowest cases move away from the 20-second limit. For him to weigh; no figure says it must.
+5. **Q2's wording:** the after-paint pass is half to three-quarters of the slowest schedule files, not "about half".
+6. **The cold cache is not a cost** worth planning around (about 20 s).
