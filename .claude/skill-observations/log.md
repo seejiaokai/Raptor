@@ -4514,3 +4514,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** Opening one file in each of five areas loaded each area's rules page in full (the scheduler's, the Leave War's, the Inputs', People & accounts', OIL's, design's and two seams' — about 300k of the 600k window). The build and its tests fit; the scenario design, walk and reads did not, so the chat had to hand off at 75% with the check not started.
 **Suggested improvement:** Before opening files across several areas, estimate what their rules pages will load (`docsize.mjs --reads` already reports it) and, when the build plus a WALK will not fit, plan the split up front: chat 1 builds, tests and lays down the check (sheet, brief, blind copy); chat 2 runs it. Read the area code by shell (which loads nothing) where only a few lines are needed.
 **Principle:** When reading a file pulls in standing context automatically, a change that touches many areas costs more context than its size suggests; plan the hand-off point before opening the files, not when the window is already full.
+
+### Observation 1310: A test that edits a page by its exact words breaks on a branch whose page reads differently
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 353, bringing `main` into the multi-squadron batch (numbered past 1300 to stay clear of other branches' new notes; the cross-branch search failed on its argument length)
+**Skill:** New skill candidate: bringing main into a long-lived branch
+**Type:** open-source
+**Phase/Area:** after the merge, before the push — which tests the merged-in commit brought
+
+**Issue:** `main` brought a test that changes one line of a rules page by an exact `replace` of its words, then asserts the text changed. On the long-lived branch that line already read differently, so the replace did nothing and the test failed — not on the PC's document check (which does not run that test file) but only in GitHub's run after the push. The merge itself was clean.
+**Suggested improvement:** after bringing `main` in, run every test file the merge added or changed whose subject is a document the branch also changed (here `node --test raptor-port/scripts/docsize-sections.test.mjs`), before the push; and write such tests to locate the line by a stable anchor and fail with a message naming the expected words (this one did, which made the fix quick).
+**Principle:** a test that pins a document's exact wording is a cross-branch dependency: run it against the merged text, not only on the branch that wrote it.
