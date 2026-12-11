@@ -19,6 +19,7 @@ import { installDotRing } from './ui/dotring'
 import { installKbScroll } from './ui/kbscroll'
 import { installNoPageZoom } from './ui/nopagezoom'
 import { dismissBootClaw } from './ui/bootclaw'
+import { installRefusalCount } from './powerapps/refusals'
 
 /* the loading claw (index.html, D1605) goes once the app's first screen has painted under it — an effect runs after
    that paint — never waiting for its round to finish */
@@ -32,6 +33,22 @@ function BootClawGone(): null {
    ever reaches, with its first admin), from the build's own settings. Everything the boot does with them is
    src/boot.ts, in the order it always ran; then the page's own wiring, the probe bridge and the render. */
 async function boot(): Promise<void> {
+  /* THE POWER APPS BUILD ([M365-HOSTING-TRIAL]) counts whatever the player's content rules refuse, by kind, for the
+     trial walk (powerapps/refusals.ts) — before anything else is fetched, so a refusal of the sign-in's own file, or of
+     Microsoft's library, is counted too (T2's code read, 7 Dec 26: Fable F5); in every other build these lines are
+     dropped whole */
+  if (import.meta.env.MODE === 'powerapps') installRefusalCount()
+  /* (T2: and asks the player at once who is signed in, so the answer is on its way while storage boots —
+     powerapps/signin.ts, reached through paboot.ts by a dynamic import, so no other build carries it. That one ask
+     fetches Microsoft's library (powerapps/sdk.ts) and catches its failure, which shows the sign-in's Retry page; the
+     library is fetched nowhere else at start-up — a second fetch here once left its failure caught by nothing (Astra's
+     read of T2, 9 Dec 26, finding 4). Not awaited here: the storage boot goes on while the file comes, and the wait
+     below holds the first paint (T2's code read, 7 Dec 26: Opus F3, Astra A1). A failed download of the sign-in's own
+     file rejects there and ends the boot on its failure page, with Retry, as any start-up file's does.) */
+  const paBoot = import.meta.env.MODE === 'powerapps'
+    ? import('./powerapps/paboot').then(m => { m.primePaAnswer(); return m })
+    : null
+  paBoot?.catch(() => {})
   setToast(toast)
   HOOKS.toastBatch = toastBatch   // one press, one message — where one press says two true notes ([AMEND-SMALL-SEEN] 1; engine/hooks.ts lists them)
   const { postman } = await bootApp(chooseBackend(), bootPolicyFrom(import.meta.env as any))
@@ -59,13 +76,19 @@ async function boot(): Promise<void> {
      host — the deployed app — none of it exists, so a person with the browser's
      console open cannot sidestep who they signed in as. Nothing in the app itself
      reads a bridge global (checked 26 Sep 26). */
-  if (isLocalHost()) installProbeBridge()
+  /* (never in the Power Apps build, whatever the host: Microsoft's local player runs on localhost, and the bridge can set
+     who is signed in — the T2 design §7, risk 2) */
+  if (import.meta.env.MODE !== 'powerapps' && isLocalHost()) installProbeBridge()
   /* the dotted crew-rest ring's thickness on a scaled screen — before the first paint ([PUCK-DOT-ZOOM]) */
   installDotRing()
   /* on a phone, the box being typed in is scrolled clear of the keyboard ([KEYBOARD-SCROLL], D1048) */
   installKbScroll()
   /* on a phone the page itself never zooms, only the grids that pinch by themselves ([NO-PAGE-ZOOM], D1567) */
   installNoPageZoom()
+  /* THE POWER APPS BUILD WAITS FOR MICROSOFT'S ANSWER BEFORE THE FIRST PAINT ([M365-HOSTING-TRIAL], the plan's T2): the
+     app is otherwise ready, so the ten seconds start now and are Microsoft's alone; meanwhile the start-up claw stays,
+     nothing added (his D3381). It always settles — signed in, "not on the list" or "hasn't answered" — never throws. */
+  if (paBoot) await (await paBoot).startPaSignIn()
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App />

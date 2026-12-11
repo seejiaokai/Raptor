@@ -33,7 +33,8 @@ import { INSTALLED, makeEntryChecker } from '../testing/entry-checker'
 import { App } from './App'
 import { formsAtRisk } from './guard'
 import { discardStanding } from './discard'
-import { setReloadSeam } from './logout'
+import { setReloadSeam, reloadHeldForNote, signInWaitsForReload, freshPageSeam } from './logout'
+import { toast, clearToast } from './toast'
 import { watchSaves } from '../storage/savewait'
 import {
   $, tid, app, press, settle, typeIn, doing, guardTeardown, openAddForm, OPEN, goTracker, chartEdit, C,
@@ -448,5 +449,47 @@ describe('G1-fix2 item 10 — Logout\'s Discard closes every open form, a one-bo
     await barLogout()
     await press(tid('discard-stay'), 'Keep editing')
     expect([holidayOpen(), addForm()]).toEqual([true, { cs: 'Bandit', ini: 'BK' }])
+  })
+})
+
+/* THE TWO SIDES JOINED AT THE BRING-IN OF MAIN (11 Dec 26): the guard rail's "Discard what you typed?" (his D3413 138 A)
+   and the hosting trial's document warning kept through sign-out (his D3459, D3469). The card comes FIRST: Keep editing
+   is no sign-out at all — still signed in, the warning an ordinary note of his own, no reload held or owed for it. Only
+   once Discard lets the sign-out go on does the warning's own flow run: it stays up on the sign-in screen for the person
+   who signed out, the reload waiting for it; another person's press of Sign in takes it away at once and reloads. */
+describe('JOIN — Logout with a half-filled form AND a document warning up: the Discard card first, then the warning’s wait (D3413, D3459, D3469)', () => {
+  const WARN = 'Couldn’t save that document: scan.pdf and photo.pdf may be gone after a reload. Keep your own copies.'.replace('’', "'")
+  const noteUp = () => { const el = document.getElementById('toastEl'); return el && el.style.opacity === '1' ? el.textContent || '' : '' }
+  /* (a page of its own: the seam's reload replaces no page, so an earlier test's sign-out would still hold the gate) */
+  beforeEach(() => { freshPageSeam() })
+  afterEach(() => { clearToast(); freshPageSeam() })
+  it('the card first; Keep editing: signed in, no reload, nothing of the warning’s wait; Discard: signed out, the warning kept and waited for; another person’s Sign in: gone at once, the reload', async () => {
+    await app('hunter')
+    await addPersonTwo()
+    await act(async () => { toast(WARN, 'blocked') })
+    expect(noteUp(), 'the premise: the document warning is up').toBe(WARN)
+    await barLogout()
+    expect(cardWords(), 'the card first').toEqual({ q: 'Discard what you typed?', sub: 'Add a person', buttons: ['Discard', 'Keep editing'] })
+    expect(SESSION, 'nothing signed out while the card is up').toBeTruthy()
+    expect([reloads, reloadHeldForNote()], 'no reload, none held for the note').toEqual([0, false])
+    await press(tid('discard-stay'), 'Keep editing')
+    await settle()
+    expect(SESSION, 'Keep editing: still signed in').toBeTruthy()
+    expect(addForm(), 'the form as typed').toEqual({ cs: 'Bandit', ini: 'BK' })
+    expect([reloads, reloadHeldForNote()], 'no sign-out, so nothing of the warning’s wait').toEqual([0, false])
+    expect(signInWaitsForReload('someone-else'), 'the sign-in gate holds nothing: nobody signed out on this page').toBe(false)
+    expect(noteUp(), 'his own note, untouched').toBe(WARN)
+    /* Logout again, Discard: the sign-out goes on, and only now the document warning's flow runs */
+    await barLogout()
+    await press(tid('discard-go'), 'Discard')
+    await vi.waitFor(() => expect(SESSION, 'signed out').toBeNull(), { timeout: 5000, interval: 5 })
+    await vi.waitFor(() => expect(reloadHeldForNote(), 'the reload held for the warning to be read (D3459)').toBe(true), { timeout: 5000, interval: 5 })
+    expect(noteUp(), 'the warning kept through sign-out, file names included (D3469)').toBe(WARN)
+    expect(reloads, 'no reload while it is read').toBe(0)
+    expect(bandit(), 'what he discarded: nothing stored').toBe(false)
+    /* anyone else pressing Sign in: the warning goes at once and the page reloads (D3469) */
+    await act(async () => { expect(signInWaitsForReload('someone-else'), 'nobody let in on this page').toBe(true) })
+    expect(noteUp(), 'gone at his press').toBe('')
+    expect(reloads, 'and the page reloads').toBe(1)
   })
 })

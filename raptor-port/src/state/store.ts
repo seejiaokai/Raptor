@@ -34,10 +34,10 @@ import { seedDemoSans, seedDemoMedical, seedDemoStamps, seedDemoGroup, seedDemoP
 import { docAdd } from './docs'
 import { storesLoad, cxReasonsLoad, dutyTplLoad, waveTplLoad, dayTplLoad, secOrder, moveSectionModel, reorderSectionTo, secDefaultLoad, waveDefaultLoad } from '../engine'
 import { qualColsLoad } from '../engine/qualcols'
-import { elogFlush, elogLoad, setElogDefer, setElogDoor, elogAdoptHeld } from '../engine/editlog'
+import { elogFlush, elogLoad, setElogDefer, setElogDoor, elogAdoptHeld, elogStepUnitsClear } from '../engine/editlog'
 import { changesLoad } from './changes'
 import { noticeSeenLoad } from './noticeseen'
-import { registerChangeLines } from './changelines'
+import { registerChangeLines, elogStepNow } from './changelines'
 import { markDeletion, resetSched, SCHED, dayApproved, protectedWeek, amFormatOf, lockedWeekNote } from '../engine/publish'
 import { inputProtected, protectedDates } from '../engine/quarantine'
 import { stashPut, stashGet, stashHas, setPreservedBlob, clearPreservedBlob, isPreservedWeek, preservedBlob } from '../engine/weekstash'
@@ -862,8 +862,10 @@ export function resetSession(s: any) {
   enterSquadron(sessionUnit(s && s.pid))
   /* the undo list is per sign-in (13 Sep 26; D148 — "the list clears when they sign
      out"): the global undo never cleared it, so an admin signing in after a member
-     could reverse the member's change (Fable R1-7, Astra R1-10) */
+     could reverse the member's change (Fable R1-7, Astra R1-10) — and where each of its
+     steps was filed goes with it (N7 of chat 351's fix read) */
   endUndoSession()
+  elogStepUnitsClear()
   /* (every window and sheet the outgoing person left open closed above, in
      resetViewState('session') — ui/pops.ts registers its POPS_RESET list there, so
      the next person never inherits an open input editor, document or history list —
@@ -1698,6 +1700,8 @@ export function wireStore() {
   /* …and the giver's own squadron, where a line naming nobody (an Undo's own line) cannot be filed in the squadron in view:
      a 142 member with View of 149, 149 in view, undoing his own input's change kept no line at all (job 2's fix read, 1) */
   HOOKS.elogOwnUnit = () => elogOwnUnit(activeEnvelope()?.actor ?? deriveActor())
+  /* …and the step a line belongs to, so an Undo's line can name the lines it took back ([DRAFT-COUNT-AFTER-UNDO]) */
+  HOOKS.elogStep = elogStepNow
   setElogWriteGuard((key, v) => elogWriteProblem(activeEnvelope()?.actor ?? deriveActor(), key, v))
   /* a line written while a command runs is kept only if the command commits ([DRAFT-PENDING] — the history is
      durable now, so a refused command's lines would otherwise stand for good) */
@@ -1804,7 +1808,9 @@ export function initStore(policy: { seedDemo: boolean } = { seedDemo: true }) {
     seedDemoSans()
     /* demo-only medical lifecycle rows + placeholder documents (same boot-only
        home and blindness guarantee — see state/demoseed.ts) */
-    seedDemoMedical(docAdd)
+    /* added quietly: nobody attached these, so a drawer that failed or is slow to open must not greet a first
+       start with "Couldn't save that document" (state/docs.ts docAdd `quiet`) */
+    seedDemoMedical(f => docAdd(f, { quiet: true }))
     /* one input filed for several people, so every list shows a shared input from the first look (state/demoseed.ts) */
     seedDemoGroup()
     /* an input filed for ALL AVAIL and an Event filed for ALL, so both are on every list from the first look */

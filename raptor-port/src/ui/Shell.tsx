@@ -534,7 +534,8 @@ export function Shell() {
               page simply unmounts with the outgoing session. */}
           {/* through the ONE logout (ui/logout.ts), which asks the Tracker about
               unsaved chart edits first (D129) */}
-          <button className="abtn ghost" id="logout" onClick={() => { void logOut() }}>Logout</button>
+          {/* (none in the Power Apps build — Microsoft's player signs in and out there: powerapps/signin.ts, the plan's T2) */}
+          {import.meta.env.MODE === 'powerapps' ? null : <button className="abtn ghost" id="logout" onClick={() => { void logOut() }}>Logout</button>}
           {/* The role indicator, at the FAR RIGHT of the bar, after every other
               control (owner, 22 Aug 26), styled as one of the .abtn buttons; hidden on a
               phone (the drawer's Account row names him there). Since [ACCOUNTS]

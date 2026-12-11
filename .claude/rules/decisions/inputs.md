@@ -67,6 +67,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - Wherever the app prints a date with its year the year is two digits — "15 Feb 27", "till 15 Feb 27" — the Inputs list's date column, its phone day headings, the LATE mark's note and any other place; a till date in the loaded week's own year carries no year; every date the app keeps keeps its full year [D1096].
 - An input's card stays short: a long title or remark is never cut off by what stands at its right — it wraps and the card grows downward; a shared input's people are all named, wrapping, never "+1"; the title starts at the left on a row of its own [D719, D721, D722].
 - The settings icon on these calendars reads as a gear, never like a Sun, because here the Sun means day flying [D635].
+- Signing out while a document's save is still unconfirmed, or with its warning already up: the app waits to reload until the warning has had its normal few seconds on screen, file names included, so the person who signed out can read it; anyone else pressing Sign in takes it away at once and reloads; never carried across the reload; nothing new on screen; [DOC-WARNING-WORDS] [D3459, D3469].
 
 ## Who files an input, and who changes it
 - A member files for other people only duties and commitments — never leave, never medical, never SANS availability (a SANS man files his own; an admin files it for one SANS man or several); a group filing is one shared input, one thing for everyone in it, the man himself, its filer and an admin changing or deleting it — but who is in it is changed only by its filer or a scheduler, each man free to take himself out; where it goes, once a scheduler has moved it, is the next line's; its OIL answer: the scheduler's rulings [D655, D658, D763, D1388, D1398, D660, D762, D682, D711].
@@ -79,6 +80,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - A date clicked on the Inputs or SANS calendar while a new input's window is open never looks picked while doing nothing: the click changes something the person can see, or nothing lights; what it does is his choice first (`[INP-CAL-CLICK-BEHIND-NEW]`) [D1298].
 
 ## Settled — leave as they are
+- An input's document is not emailed from TALON (through Microsoft's Outlook connector) for now — not built, not filed, not offered again unless he raises it [D3388].
 - The Inputs list's cards keep their top line's right-hand marks as today — LATE, the document and the hours, each just before what follows it; the three-column layout once drawn is not built [D1721].
 - On a phone held sideways a window over the Inputs or SANS calendar may cover the month's arrows and gear (it drags away; Undo and Redo stay clear), left as built; the SANS Highlight list fits the screen and scrolls inside itself [D1583].
 - Where the window's Cancel / Add stand while the phone's keys are up is the phone's own doing — a long form's foot shows above the keys, a short one's stays under them; the app does not move the window to make them alike [D1413].

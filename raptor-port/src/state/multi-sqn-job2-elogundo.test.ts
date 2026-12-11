@@ -11,7 +11,9 @@ import { signIn, sessionFor, accountsLoad } from './accounts'
 import { setSession } from './auth'
 import { installGlobalUndo } from './undo-wire'
 import { _resetTimeline, globalUndo } from '../undo/timeline'
-import { elogFlush } from '../engine/editlog'
+import { ELOG, elogFlush } from '../engine/editlog'
+import { setCurWeek } from '../engine/waves'
+import { dayCounts } from '../ui/changesmodel'
 import { setUnitSeeds, setGrant } from './units'
 
 const mem: Record<string, string> = {}
@@ -63,5 +65,34 @@ describe("a member's own Undo line, made with another squadron in view", () => {
     const u = run(true)
     expect(u.length, 'the Undo line is in no history at all').toBeGreaterThan(0)
     expect(u.every(x => x.u === 'u142')).toBe(true)
+  })
+})
+
+/* R6 of chat 346's reads (Fable F2): a person who may file in BOTH squadrons (Saber, the master admin), 149 in view,
+   changes a 142 man's input and presses Undo. The change is filed in the man's own 142; the Undo's line, naming nobody,
+   went to 149 — so the two never met in one list, and back in 142 the day still counted the change taken back (D3461). */
+describe('R6: an Undo is filed where its change was, though another squadron is in view', () => {
+  it('the master admin, 149 in view, a 142 man\'s input changed and undone → both lines in 142, and 142 counts nothing', () => {
+    signInAs('ad', 'a')
+    switchUnit('u149')
+    const his = INPUTS.find((x: any) => String(leadOf(x)) === 'bane' && (!Array.isArray(x.people) || x.people.length === 1)) as any
+    expect(his, 'Ranger has an input of his own in the demo').toBeTruthy()
+    expect(writeInputsBatch(() => { his.remarks = 'changed by R6' })).toBeTruthy()
+    elogFlush()
+    const chg = lines().filter(x => x.sub === 'bane' && /remarks/.test(String(x.lbl)))
+    expect(chg.length, 'the change is kept').toBeGreaterThan(0)
+    expect(chg.every(x => x.u === 'u142'), 'the change is filed in his own 142').toBe(true)
+    expect(globalUndo().ok, 'the top bar\'s Undo').toBe(true)
+    elogFlush()
+    const undo = lines().filter(x => x.rv === 'undo')
+    expect(undo.length, 'the Undo line is kept').toBeGreaterThan(0)
+    expect(undo.every(x => x.u === 'u142'), 'the Undo line is filed with its change, in 142').toBe(true)
+    expect(undo[0].steps).toContain(chg[0].step)
+    switchUnit('u142')
+    const d = new Date(chg[0].date + 'T00:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
+    const p = (n: number) => String(n).padStart(2, '0')
+    setCurWeek(`${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`)
+    expect(ELOG.rows.some(r => r.rv === 'undo'), '142\'s list holds the Undo').toBe(true)
+    expect(dayCounts(() => false)[chg[0].date]!.all, 'back in 142: the change taken back counts nothing').toBe(0)
   })
 })

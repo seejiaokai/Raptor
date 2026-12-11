@@ -68,6 +68,10 @@ export function installProbeBridge() {
      asked here as well as by its one caller (main.tsx), so no future caller can install it on a
      deployed host (Fable's code read, 26 Sep 26) */
   if (!isLocalHost()) return
+  /* and never in the Power Apps build, whatever the host — Microsoft's local player runs on localhost, and the bridge can
+     set who is signed in; asked here as well as by main.tsx, so one edited line cannot let it back in (the hosting
+     trial's T2 code read, 7 Dec 26: the security reader's LOW-1, Fable F4) */
+  if (import.meta.env.MODE === 'powerapps') return
   const w = window as any
   /* the engine singletons the probes read */
   w.DAYS = DAYS; w.PEOPLE = PEOPLE; w.INPUTS = INPUTS; w.VCONF = VCONF

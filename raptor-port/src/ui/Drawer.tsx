@@ -156,8 +156,9 @@ export function Drawer() {
         {/* G1-3 (his D3413 138 A; round two's drawing 02, the phone): Logout's "Discard what you typed?" hangs from this
             button inside the menu, so the menu is no longer closed before Logout runs — logOut closes it once the card is
             answered, either way, and at once where nothing is asked (the G1-3 brief's F1, F2) */}
-        <div className="drawer-row"><button className="abtn" id="drawerLogout"
-          onClick={() => { void logOut({ menu: () => { setDrawer(false); notify() } }) }}>Logout</button></div>
+        {/* (no row at all in the Power Apps build — Microsoft's player signs in and out there: powerapps/signin.ts) */}
+        {import.meta.env.MODE === 'powerapps' ? null : <div className="drawer-row"><button className="abtn" id="drawerLogout"
+          onClick={() => { void logOut({ menu: () => { setDrawer(false); notify() } }) }}>Logout</button></div>}
       </div>
     </div>
   )

@@ -17,7 +17,7 @@ import { UpchitConfirm } from './UpchitConfirm'
 import { MedClashConfirm } from './MedClashConfirm'
 import { OilConfirm } from './OilConfirm'
 import { DocConfirm } from './DocConfirm'
-import { docAdd, docGet, rowDocIds } from '../state/docs'
+import { docPick, docGet, rowDocIds } from '../state/docs'
 import { ClipIcon, PenIcon, UploadIcon } from './icons'
 import { PEOPLE, isSpecial } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
@@ -125,12 +125,9 @@ export function DocField({ ids, onIds, viewRow, locked }: { ids: string[], onIds
         const fs = e.target.files ? [...e.target.files] : []
         e.target.value = ''
         if (locked || !fs.length) return
-        const fresh: string[] = []
-        fs.forEach(f => {
-          const { id, why } = docAdd(f)
-          if (!id) { HOOKS.toast(why, 'warn'); return }
-          fresh.push(id)
-        })
+        /* one pick, one note: a file not kept and a file refused said together, the warning first (state/docs.ts docPick
+           — his D3457, D3463) */
+        const fresh = docPick(fs, (msg, kind) => HOOKS.toast(msg, kind))
         if (fresh.length) onIds([...have, ...fresh])
       }} />
     {have.map(id => {

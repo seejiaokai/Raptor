@@ -12,14 +12,21 @@ import { signIn, sessionFor } from '../state/accounts'
 import { resetSession, notify, setPage } from '../state/store'
 import { takeReopen } from './pagedownload'
 import { SaveBand, useBandUp } from './SaveStatus'
-import { saveSettling, saveRefused, onSaveStatus } from '../storage/savewait'
-import { reloadOwed, keepNameForReload, signedInHere } from './logout'
+import { saveWaiting, saveSending, onlyDocWritesWaiting, saveRefused, onSaveStatus } from '../storage/savewait'
+import { reloadOwed, keepNameForReload, signedInHere, signInWaitsForReload } from './logout'
+import { whoKey } from '../state/docs'
 import { peekKeptName, dropKeptName } from './signinhold'
 
 /* the words of the held sign-in (his D2205, D2322 — pictures 10, f6b, f6a) */
 const HELD_WAITING = 'Waiting for the last change on this page to save.'
 const HELD_NOT_YET = 'The last change has not saved yet — check the connection. Sign in waits until it saves.'
 const KEPT_SAVED = 'Saved. Press Sign in again.'
+/* WHAT THE HOLD WAITS FOR: A CHANGE — a text save refused, not yet sent, or on its way (step G; his D2205 M2, D2322), as
+   storage/savewait.ts saveSettling read it before the bring-in of main, 11 Dec 26. A document write not yet confirmed
+   now counts as "waiting" there too (the hosting trial), and that wait is not this hold's: it ends by itself within
+   three seconds, and sign-out's own gate holds the press for it (ui/logout.ts signInWaitsForReload — a press that does
+   nothing on screen, so another person's press can still take the last person's warning down at once, his D3469) */
+const changeSettling = (): boolean => saveSending() || (saveWaiting() && !onlyDocWritesWaiting())
 
 export function Login() {
   /* the page after the owed reload: his name kept (ui/signinhold.ts — read, thrown away at the press of Sign in), with
@@ -40,30 +47,51 @@ export function Login() {
   /* a save that failed shows here too, across the top, the page moved down under it (D1657); a browser's "Not kept" band the same (D1901) */
   const bandUp = useBandUp()
 
-  const enter = (u: string, p: string) => {
+  /* true: let in on this page. false: a wrong password, or sign-out's reload comes first (the gate, below) */
+  const enter = (u: string, p: string): boolean => {
     const r = signIn(u, p)
-    if (r.kind === 'bad') { setErr('Incorrect username or password.'); return }
+    if (r.kind === 'bad') { setErr('Incorrect username or password.'); return false }
     setErr('')
-    /* someone signed in on this page: no reload is owed to it any more */
+    /* sign-out's reload still held for a warning to be read (ui/logout.ts, his D3459): the page reloads FIRST and nobody
+       is let in on this one, which still holds the last person's squadron (the security read of 11 Dec 26 — R2). The
+       person signs in on the clean page; a wrong password, above, keeps its message and the wait. The same where the
+       reload is held only for a document write — it comes when the write lands — where sign-out is still sending its
+       saves, and where the reload is already called and the browser has not replaced the page yet: there this press
+       does nothing, or, on a page still standing some seconds after, asks the reload again (N3, N4 of chat 351's fix
+       read; S4 of chat 352's; T3 of its third read). The gate is told WHOSE password was right — the session this
+       press would start, not yet set — since the person who signed out alone waits out a document warning: the files
+       are his; anyone else gets the reload with no wait for a warning — at once, or once a save still on its way has
+       ended — and from his press the warning is off the page (T1 of chat 352's third read, U1 of its fourth, D3459). */
+    const next = sessionFor(r)
+    if (signInWaitsForReload(whoKey(next))) return false
+    /* someone signed in on this page: no reload is owed to it any more (step G) — only once the gate above let him in */
     signedInHere()
     /* resetSession (state/store.ts), not the bare setSession — a login must land
        the incoming session on a clean view, not whatever page/selection/preview
        the PREVIOUS session (on a shared browser) left behind. */
-    resetSession(sessionFor(r))
+    resetSession(next)
     /* after Retry on a failed page download reloaded the app, its page reopens by itself (D1635): read once, thrown away;
        only someone let into the app goes there — the access screens keep their own first screen */
     const back = takeReopen()
     if (back && r.kind === 'ok') setPage(back)
     notify()
+    return true
   }
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     if (held) return
     setKept(false); dropKeptName()
     /* a wrong name or password is said at once, never held */
-    if (signIn(user, pass).kind === 'bad') { setErr('Incorrect username or password.'); return }
-    if (saveSettling()) {
+    const r = signIn(user, pass)
+    if (r.kind === 'bad') { setErr('Incorrect username or password.'); return }
+    if (changeSettling()) {
       setErr('')
+      /* JOINED WITH THE HOSTING TRIAL'S GATE (the bring-in of main, 11 Dec 26): the held press is still a press of Sign in
+         with a right password, so sign-out's gate is told of it now, not only when the hold ends — from another person's
+         press the last person's document warning is off the page at once, and the reload is arranged for the moment the
+         save lands (ui/logout.ts signInWaitsForReload; his D3469). Its answer is not needed here: the press is held
+         either way (his D2205, D2322), and enter asks the gate again before anyone is let in */
+      signInWaitsForReload(whoKey(sessionFor(r)))
       typed.current = { user, pass }
       keepNameForReload(user)
       setHeld(true)
@@ -76,15 +104,18 @@ export function Login() {
   useEffect(() => {
     if (!held) return
     const off = onSaveStatus(() => {
-      if (saveSettling()) { redraw(); return }
+      if (changeSettling()) { redraw(); return }
       off()
       setHeld(false)
       /* the sign-out's reload is owed: it runs (or has run) — never sign in on a page about to go. The card shows what the
          page after it will (picture f6a) — his name, the password empty, "Saved. Press Sign in again." — so a reload held
          back (a "Leave site?" answered Stay) never leaves him waiting: one more press signs him in here */
       if (reloadOwed()) { setPass(''); setKept(true); return }
+      /* …and where the hosting trial's gate holds the press for a reload on its way by another road (sign-out still
+         sending, the reload already asked, a document warning being read — ui/logout.ts), the same card: the name stays
+         kept for the page after it */
+      if (!enter(typed.current.user, typed.current.pass)) { setPass(''); setKept(true); return }
       keepNameForReload('')
-      enter(typed.current.user, typed.current.pass)
     })
     return off
   }, [held])

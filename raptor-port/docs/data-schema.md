@@ -587,7 +587,15 @@ on file" (never fabricated) until the data is cleared.
 
 ### Edit log — `ELOG.rows`, `src/engine/editlog.ts`
 
-`{ seq, t, who, pid, di, date, end?, wdate?, wend?, iid?, sect?, key, lbl, from, to }` — the line's number (only rises,
+**Since 11 Dec 26 ([DRAFT-COUNT-AFTER-UNDO], his D3461, D3462):** every line kept inside a person's step carries that
+step, `step` (`<page>.s<n>` — the page life and the command's number, `elogStepId`; a line kept just after its step, in
+the same moment, carries that step too); an Undo's or a Redo's own line carries `rv` (`'undo'` / `'redo'`) and `steps`,
+the steps it reversed — the step and every change the app folded into it. The day counts read them for the net change
+(`src/ui/changesmodel.ts netLines`: a change and its Undo count nothing); every list still shows every line. At the
+database step: `step` a text column, `rv` a choice, `steps` a short list (usually one). A line saved before 11 Dec 26 has
+none and counts as it always did.
+
+`{ seq, t, who, pid, di, date, end?, wdate?, wend?, iid?, sect?, step?, rv?, steps?, key, lbl, from, to }` — the line's number (only rises,
 kept across a reload), wall-clock, display name (from `HOOKS.whoami()` — the signed-in CALLSIGN since `[ACCOUNTS]`, 26 Sep
 26), the person behind it (`HOOKS.whoamiId()`, so a rename moves nothing), the day index of the week loaded when it was
 written, its CALENDAR day (ISO — the week it belongs to) and, for an absence, the span after (`date`–`end`) and before

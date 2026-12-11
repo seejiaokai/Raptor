@@ -146,4 +146,38 @@ describe('the document viewer', () => {
     expect($('#docViewTitle').textContent, 'paging back lands on the earlier entry\'s second file').toContain('ATT C')
     expect($('.docview-count').textContent).toContain('2 of 3')
   })
+
+  /* THE POWER APPS BUILD ([M365-HOSTING-TRIAL], the plan's T3 (d)): the player refuses a blob: address for a picture or
+     a frame, so there the file is shown from a data: address, read from the file itself; the build's mode is stubbed
+     for the test, as `vite build --mode powerapps` fixes it */
+  describe('in the Power Apps build', () => {
+    const settled = async (sel: string, attr: 'src') => {
+      for (let n = 0; n < 50; n++) {
+        const el = $(sel) as HTMLImageElement | null
+        if (el && el.getAttribute(attr)) return el.getAttribute(attr)!
+        await act(async () => { await new Promise(r => setTimeout(r, 10)) })
+      }
+      return null
+    }
+    it('shows a picture from a data: address, minting no blob: one', async () => {
+      vi.stubEnv('MODE', 'powerapps')
+      try {
+        await act(async () => { setSession({ user: 'a', role: 'admin' }); notify() })
+        const minted = vi.mocked(URL.createObjectURL).mock.calls.length
+        const { id } = docAdd(new Blob(['png!'], { type: 'image/png' }) as any)
+        await open({ person: 'bane', type: 'ATT C', date: 'Jul 10', docId: id })
+        expect(await settled('.docview-img', 'src')).toBe('data:image/png;base64,' + btoa('png!'))
+        expect(vi.mocked(URL.createObjectURL).mock.calls.length).toBe(minted)
+      } finally { vi.unstubAllEnvs() }
+    })
+    it('gives a PDF its frame from a data: address too', async () => {
+      vi.stubEnv('MODE', 'powerapps')
+      try {
+        await act(async () => { setSession({ user: 'a', role: 'admin' }); notify() })
+        const { id } = docAdd(new Blob(['%PDF-1'], { type: 'application/pdf' }) as any)
+        await open({ person: 'bane', type: 'ATT C', date: 'Jul 11', docId: id })
+        expect(await settled('.docview-frame', 'src')).toBe('data:application/pdf;base64,' + btoa('%PDF-1'))
+      } finally { vi.unstubAllEnvs() }
+    })
+  })
 })

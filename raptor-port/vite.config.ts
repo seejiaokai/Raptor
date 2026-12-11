@@ -2,13 +2,17 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { TimedSequencer } from './src/testing/timed-sequencer'
+import { powerAppsPage } from './src/powerapps/vite-plugin'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   /* relative asset paths, so the same build works served from the domain
      root (vite preview, the probes) AND from a sub-path (GitHub Pages
      serves project sites at /<repo>/) */
   base: './',
-  plugins: [react()],
+  /* the Power Apps build (`npm run build:powerapps`, [M365-HOSTING-TRIAL]) alone moves the page's inline script into a
+     file, the player's content rules refusing an inline one (src/powerapps/vite-plugin.ts); every other build's plugins
+     are as they were */
+  plugins: mode === 'powerapps' ? [react(), powerAppsPage()] : [react()],
   /* THE BUILD'S LIST OF ITS FILES, page-files.json beside index.html (D1633, 4 Nov 26). Retry on a page whose download
      failed fetches that page's files afresh before it reloads the app — WebKit keeps a failed file failed even across a
      reload until then (the re-walk, 4 Nov 26) — and reads their names here: each page under its source path
@@ -66,4 +70,4 @@ export default defineConfig({
       },
     ],
   },
-})
+}))

@@ -17,7 +17,7 @@ import { Login } from './Login'
 import { initStore, resetSession } from '../state/store'
 import * as auth from '../state/auth'
 import { watchSaves } from '../storage/savewait'
-import { logOut, setReloadSeam } from './logout'
+import { logOut, setReloadSeam, freshPageSeam } from './logout'
 import { KEPT_NAME_KEY, peekKeptName, dropKeptName } from './signinhold'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -51,6 +51,9 @@ beforeEach(async () => {
   initStore()
   resetSession(null)
   sessionStorage.clear()
+  /* each test is a page of its own: the hosting trial's gate (ui/logout.ts signInWaitsForReload) lets nobody in on a page
+     whose reload was asked, and the seam's reload replaces no page (the bring-in of main, 11 Dec 26) */
+  freshPageSeam()
   reloads = []
   prevSeam = setReloadSeam(() => { reloads.push(auth.SESSION ? `reload, signed in as ${auth.SESSION.user}` : 'reload, nobody signed in') })
 })

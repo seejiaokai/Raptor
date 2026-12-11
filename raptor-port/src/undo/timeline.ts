@@ -1298,6 +1298,14 @@ export function undoMark(): number {
   return u ? u.seq : -1
 }
 
+/** THE COMMANDS ONE STEP IS MADE OF — its own and every change the app folded into it (rootOfSeq), for the change
+ *  history's Undo and Redo lines to name ([DRAFT-COUNT-AFTER-UNDO] — state/changelines.ts logReversed). Read only. */
+export function stepSeqs(entry: { seq: number }): number[] {
+  const out = [entry.seq]
+  for (const [s, root] of rootOfSeq) if (root === entry.seq && s !== entry.seq) out.push(s)
+  return out
+}
+
 /* ---- the end of a sign-in ([ACCOUNTS], 26 Sep 26) ----------------------------
    Undo is per login session (owner, 13 Sep 26) and "the list clears when they sign
    out" (D148). The global undo never cleared it, so an admin who signed in after a

@@ -712,6 +712,9 @@ const DOOR_CENSUS: { file: string; at: string; kind: DoorKind; fn?: string; why:
   /* (G1-3b re-pointed its words — the Fable check's F2: the menu closes once the card is answered, else at once) */
   { file: 'ui/Drawer.tsx', at: 'const go = () => { const r = setPage(p)', kind: 'last', why: 'a ☰ page: only offered pages are drawn; the menu closed once the card is answered, else at once (F2)' },
   { file: 'ui/Login.tsx', at: 'setPage(back)', kind: 'last', why: 'his home just entered at the sign-in: every page of it is offered' },
+  /* main's Power Apps sign-in (the hosting trial, brought into the batch 11 Dec 26, chat 361): the same reopen step as the
+     sign-in card's, through the store's door */
+  { file: 'powerapps/signin.ts', at: 'setPage(back)', kind: 'last', why: 'his home just entered at the Power Apps sign-in: every page of it is offered' },
   /* (G1-3 re-pointed its words: the call now carries Logout's answer — R11 row 14 — its kind unchanged) */
   { file: 'ui/logout.ts', at: "setPage('tracker', discard", kind: 'last', why: 'guarded by pageOffered on the same line' },
   { file: 'probe-bridge.ts', at: 'w.setPage = (p: string) => { setPage(p)', kind: 'last', why: 'the developer\'s browser tests only' },
@@ -821,11 +824,11 @@ describe('R5 (c) — every call of the page door, with its kind (the plan §4.5\
   it('each call outside state/store.ts is in the census once; each then-call hands a then, the answer-call tests went, each asks-first function asks first', () => {
     expect(censusProblems(allSrc())).toEqual([])
   })
-  it('fifteen calls of setPage, the holiday line\'s ownSquadronFirst and the Undo\'s stepPage (K7b: snapView\'s call, moved from setPage)', () => {
+  it('sixteen calls of setPage (the Power Apps sign-in\'s added at main\'s bring-in, 11 Dec 26), the holiday line\'s ownSquadronFirst and the Undo\'s stepPage (K7b: snapView\'s call, moved from setPage)', () => {
     const calls = Object.entries(allSrc()).flatMap(([rel, raw]) => doorCalls(rel, raw))
     expect(calls.filter(l => /ownSquadronFirst\(/.test(l)).length).toBe(1)
     expect(calls.filter(l => /(^|[^.\w])stepPage\(/.test(l)).length, 'the Undo alone calls its own door').toBe(1)
-    expect(calls.length).toBe(17)
+    expect(calls.length).toBe(18)
   })
   it('the "Welcome back" card\'s own gate (his own squadron in view) stands before its call of the door', () => {
     const src = uncomment(read('ui/WelcomeBack.tsx'))
@@ -1156,6 +1159,7 @@ const PAGE_ROLL: PageRoll[] = [
   { file: 'ui/Shell.tsx', at: 'const nav = (p: string) => { setPage(p)', row: '1', now: 'asks', why: 'the top bar\'s page tabs — click, Enter and Space (drawn: card 154, picture 01)' },
   { file: 'ui/Drawer.tsx', at: 'const go = () => { const r = setPage(p)', row: '2', now: 'asks', why: 'the ☰ menu\'s page links — the menu open under the card, closed once it is answered (drawn: card 154, picture 02; F2)' },
   { file: 'ui/Login.tsx', at: 'setPage(back)', row: '13', now: 'must not', why: 'a sign-in reopening its page: a fresh session holds no form' },
+  { file: 'powerapps/signin.ts', at: 'setPage(back)', row: '13', now: 'must not', why: 'the Power Apps sign-in reopening its page: a fresh session holds no form' },
   { file: 'ui/logout.ts', at: "setPage('tracker', discard", row: '14', now: 'carries', why: 'the Tracker brought forward for its question at Logout carries Logout\'s answer — never asks again (F3)' },
   { file: 'probe-bridge.ts', at: 'w.setPage = (p: string) => { setPage(p)', row: '18', now: 'must not', why: 'a test aid, not a press' },
   { file: 'ui/topstate.ts', at: "setPage('help', { door: 'bell', still: () => me() === who && bugAlert() }, () =>", row: '7', now: 'asks', why: 'the bell\'s bug-report tap — its toast on the door\'s then, the bell\'s list closed first (drawn: card 154, picture 04; F9)' },
@@ -1310,8 +1314,15 @@ describe('R11 — G1-3: every press that changes the page says what it loses (th
   })
   /* (re-pointed by his D3436: the Input window is no longer left out — Logout names every half-typed form, the window too) */
   it('(b) the ask sits inside logOut(): G1\'s card before the Tracker\'s question, every form asked about, the Input window\'s too (F6, his D3436)', () => {
-    const body = fnBody(uncomment(read('ui/logout.ts')), 'logOut')
-    expect(body, 'logOut').toBeTruthy()
+    /* (since the bring-in of main, 11 Dec 26: logOut makes overlapping presses one and hands each to signOut — the hosting
+       trial's U3 — so the one Logout's steps, the ask first among them, are signOut's; logOut has no other road) */
+    const src = uncomment(read('ui/logout.ts'))
+    const outer = fnBody(src, 'logOut')
+    expect(outer, 'logOut').toBeTruthy()
+    expect(outer!.includes('OUT = signOut(o)'), 'every Logout goes through signOut').toBe(true)
+    expect(outer!.includes('trackerMayLogOut(') || outer!.includes('resetSession('), 'and does nothing of the sign-out itself').toBe(false)
+    const body = fnBody(src, 'signOut')
+    expect(body, 'signOut').toBeTruthy()
     const ask = body!.search(/askDiscardAt\(\{\}, 'signout'\)/), trk = body!.search(/trackerMayLogOut\(/)
     expect(ask, 'the ask, every counted form').toBeGreaterThan(-1)
     expect(ask < trk, 'before the Tracker\'s question').toBe(true)
@@ -1675,6 +1686,7 @@ const STANDS_ROLL: StandsRoll[] = [
   { file: 'ui/Shell.tsx', at: 'const nav = (p: string) => { setPage(p)', stands: 'must not', why: 'a page tab opens the page itself, nothing on it: a page no longer offered after the card is the page door\'s own road (pageOffered, read afresh at the run again)' },
   { file: 'ui/Drawer.tsx', at: 'const go = () => { const r = setPage(p)', stands: 'must not', why: 'a ☰ menu page link, as a page tab: the page itself, read afresh at the run again' },
   { file: 'ui/Login.tsx', at: 'setPage(back)', stands: 'must not', why: 'a sign-in reopening its page: a fresh session holds no form, so no card can stand' },
+  { file: 'powerapps/signin.ts', at: 'setPage(back)', stands: 'must not', why: 'the Power Apps sign-in reopening its page: a fresh session holds no form, so no card can stand' },
   { file: 'ui/logout.ts', at: "setPage('tracker', discard", stands: 'must not', why: 'the Tracker brought forward at Logout carries Logout\'s answer: the page door asks nothing more, and the Tracker page is the target itself' },
   { file: 'probe-bridge.ts', at: 'w.setPage = (p: string) => { setPage(p)', stands: 'must not', why: 'a test aid, not a press' },
   { file: 'ui/topstate.ts', at: "setPage('help', { door: 'bell', still: () => me() === who && bugAlert() }, () =>", stands: 'hands', via: 'still: () => me() === who && bugAlert()', holds: "setPage('help', { door: 'bell', still: () => me() === who && bugAlert() }", why: 'the bell\'s bug-report tap: a report still new to him — seen meanwhile on his other device, or his right to read them gone, Discard changes nothing and says no "new bug report" (G1-fix7)' },

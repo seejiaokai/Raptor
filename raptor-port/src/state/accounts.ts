@@ -1238,6 +1238,10 @@ export function sessionNow(): any {
   if (!a) return SESSION.acct ? off() : undefined
   const p = (PEOPLE as any)[a.pid]
   if (!a.on || !p || p.archived || p.deleted) return off()
+  /* (the Power Apps build's sign-in turns away an account linked to another person than its own — the hosting trial's
+     contract (b), powerapps/signin.ts — so a relink while he is in the app turns his session off too, never makes it
+     again as the other person: T2's code read, 7 Dec 26, Fable F2) */
+  if (import.meta.env.MODE === 'powerapps' && a.pid !== SESSION.pid) return off()
   /* (the role his account gives today — K3: his move day come, an admin's session is made again as a member's) */
   if (SESSION.acct && ((adminNow(a) ? 'admin' : 'main') !== SESSION.acct || a.pid !== SESSION.pid)) return sessionFor({ kind: 'ok', account: a } as any)
   return undefined

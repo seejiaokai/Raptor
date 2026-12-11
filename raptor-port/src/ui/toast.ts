@@ -317,13 +317,16 @@ function blockedFace(t:HTMLElement,msg:string){
 let SHOWN=0;
 export function toastCount():number{ return SHOWN }
 export function toast(msg:any,kind:any,part?:ToastPart){
+  /* hushed (hushToast, below — U1 of chat 352's fourth read): nothing is drawn, said to a reader or counted as shown */
+  if(HUSH)return;
   if(BATCH){ BATCH.push({msg:String(msg==null?'':msg).trim(),kind,part}); return; }
   SHOWN++;
   let t=$('toastEl'); if(!t){t=document.createElement('div');t.id='toastEl';
     /* above the scheduler board (400) and the drag ghost (520) — a toast raised
    from inside the board used to render behind it */
-    /* pointer-events:none — a toast is never clicked, and it is only FADED, never
-       removed, so at opacity 0 it went on swallowing every drop that landed on the
+    /* pointer-events:none — a toast is never clicked, and its time over it is only FADED,
+       not removed (the one thing that takes the box off the page is hushToast, below — the
+       tidiness note of chat 353's fifth read), so at opacity 0 it went on swallowing every drop that landed on the
        bottom-centre of the screen: applyDrop got the toast, matched nothing, and
        returned silently. The dead rectangle even changed size with the last message,
        which is what made it feel random. */
@@ -380,8 +383,9 @@ export function toast(msg:any,kind:any,part?:ToastPart){
      mattered and the less time there was. So the hold now GROWS with the
      message: the flat time as a floor, then reading time on top, capped so a
      runaway message cannot park a toast on screen for ever. */
-  const hold=Math.min(12000,Math.max(tint||blocked?4200:2600,String(msg).length*60+1200));
-  if(toastT)clearTimeout(toastT); toastT=setTimeout(()=>{ t.style.opacity='0';
+  const hold=Math.min(HOLD_MAX,Math.max(tint||blocked?4200:2600,String(msg).length*60+1200));
+  toastEnd=performance.now()+hold; toastUp={msg:String(msg==null?'':msg),kind};
+  if(toastT)clearTimeout(toastT); toastT=setTimeout(()=>{ toastEnd=0; toastUp=null; t.style.opacity='0';
     /* the reader's copy goes with it, where it is still this note's — no stale words for a reader to meet later */
     const r=$('srSay'); if(r&&r.textContent===String(msg==null?'':msg))r.textContent='' },hold);
 }
@@ -390,5 +394,43 @@ export function toast(msg:any,kind:any,part?:ToastPart){
    reading time and was still on screen when the next person signed in on the same
    browser. Every other transient already ends at the session reset (VIEW_RESET
    'session', ui/pops.ts); the toast joins them. */
-export function clearToast(){ if(toastT){clearTimeout(toastT);toastT=null} if(sayT){clearTimeout(sayT);sayT=null} if(typeof document==='undefined')return; const t=$('toastEl'); if(t)t.style.opacity='0'; const r=$('srSay'); if(r)r.textContent='' }   // no DOM in the node tests that sign in and out; the reader's copy goes with the note, so the next person to sign in never finds the last one's words
+/* HOW LONG THE NOTE ON SCREEN STILL HOLDS, in ms — 0 when none is up (his D3459, 9 Dec 26: sign-out's reload waits for a
+   warning to be read — ui/logout.ts).
+   COUNTED ON THE PAGE'S OWN CLOCK (U2 of chat 352's fourth read — the security read's F2, Opus's F2): it read the
+   computer's time (Date.now), so that time set back an hour while a warning was up — a network correction, or by hand
+   — made this answer "an hour", and sign-out's reload waited the hour, the person who signed out pressing Sign in to
+   no effect all the while (the warning itself long gone, on its own timer); set forward it answered 0 with the
+   warning still up, and sign-out took it down and reloaded at once. performance.now does not move with the
+   computer's time; and whatever it says, the answer is never more than the longest a note holds (HOLD_MAX). */
+const HOLD_MAX=12000;
+let toastEnd=0;
+export function toastLeftMs():number{ return toastEnd?Math.min(HOLD_MAX,Math.max(0,toastEnd-performance.now())):0 }
+/* THE NOTE ON SCREEN NOW — its words and kind, null when none is up — and THE ONE WAY A NOTE OUTLIVES A SESSION RESET
+   (the reads of 11 Dec 26, combined R3; his D3459). Sign-out's reset takes every note down; a document warning already
+   up at the press was going with them, unread, and the page reloading at once. ui/logout.ts asks what is up and, for
+   that warning alone, runs its reset inside keepToast: the note stays, with the time it had left, on its own timer.
+   Only for the length of that one call — the next person's sign-in is a reset outside it and takes the note down. */
+let toastUp:{msg:string,kind:any}|null=null;
+export function toastShowing():{msg:string,kind:any}|null{ return toastLeftMs()?toastUp:null }
+let KEEP=false;
+export function keepToast<T>(fn:()=>T):T{ KEEP=true; try{ return fn() } finally{ KEEP=false } }
+/* THE NOTE TAKEN DOWN AT ONCE, AND NONE DRAWN UNTIL THE NEXT SESSION RESET (U1 of chat 352's fourth read — Fable's F1,
+   the security read's F1, Opus's F1). Another person has pressed Sign in on a page where the last person's document
+   warning is up, or may yet come (ui/logout.ts otherPressed): nothing of it may stay drawn or be read out. clearToast
+   was not enough for that: it only starts the fade, with the words still in the box, and a warning raised a moment
+   later — a write ending — was drawn afresh. Here the box is taken off the page whole (no fade; toast() makes it again
+   when next asked), the reader's copy is emptied with the words still waiting to go into it, and every later toast()
+   does nothing — until clearToast is next asked: by a sign-in or a sign-out, each a session reset, so the next person
+   let in has his notes as ever. (clearToast has two other callers, and each lifts the hush too — the OIL question's
+   wait, ui/oilwait.ts holdForOil, and the "Set as default" bar, ui/SecDefaultSnackbar.tsx; both are reached only by
+   someone signed in, and the hush is only ever on with nobody in: the readers of chat 353's fifth read.) Not stopped
+   by keepToast, which holds only for sign-out's own reset. */
+let HUSH=false;
+export function hushToast():void{
+  HUSH=true; toastEnd=0; toastUp=null;
+  if(toastT){clearTimeout(toastT);toastT=null} if(sayT){clearTimeout(sayT);sayT=null}
+  if(typeof document==='undefined')return;
+  $('toastEl')?.remove(); const r=$('srSay'); if(r)r.textContent='';
+}
+export function clearToast(){ HUSH=false; if(KEEP)return; toastEnd=0; toastUp=null; if(toastT){clearTimeout(toastT);toastT=null} if(sayT){clearTimeout(sayT);sayT=null} if(typeof document==='undefined')return; const t=$('toastEl'); if(t)t.style.opacity='0'; const r=$('srSay'); if(r)r.textContent='' }   // no DOM in the node tests that sign in and out; the reader's copy goes with the note, so the next person to sign in never finds the last one's words
 VIEW_RESET.push({ name: 'TOAST', scopes: ['session'], reset: clearToast })

@@ -33,7 +33,7 @@ import { canEditSched } from '../state/auth'
 import { mayReadMedicalOf, isMember } from '../state/perms'
 /* who else the scheduler's sign-off boxes offer — a Plan holder and a master admin (R8, D2245): handed to the engine as it loads */
 import '../state/sign-more'
-import { chgDayCounts } from './changesmodel'
+import { chgDayCounts, chgDayHasLines } from './changesmodel'
 import { HOOKS } from '../engine/hooks'
 import { oilBarOf, oilItemOfKey, inputItemKey, oilSentinelSummary, oilFromWords } from './oilmode'
 import { oilReadPass } from '../engine/oilev'
@@ -1938,7 +1938,11 @@ export function dayStatHTML(di:any,ed:any){
         ? `<button class="dpend dpendbtn dnew" data-chgday="${di}" data-chgtab="new" aria-haspopup="dialog" title="${cc.fresh} change${cc.fresh>1?'s':''} on ${d.dow} new to you — see who made ${cc.fresh>1?'them':'it'}, and go to each">${cc.fresh}&nbsp;new</button>`
         : cc.all
           ? `<button class="dpend dpendbtn dchg" data-chgday="${di}" data-chgtab="all" aria-haspopup="dialog" title="Every change on ${d.dow} and who made it">${cc.all}&nbsp;change${cc.all>1?'s':''}</button>`
-          : '';
+          /* a day whose changes all came back to nothing (a change and its Undo — D3461) keeps the chip's room, unseen and
+             untouchable, so nothing under it moves at an Undo (changesmodel.ts chgDayHasLines) */
+          : (!PV&&viewer&&chgDayHasLines(di))
+            ? `<span class="dpend dchg dchg-room" aria-hidden="true" style="visibility:hidden">1&nbsp;change</span>`
+            : '';
     const sgOK=daySigned(di);
     /* [END-TIME-GUARD] (his D2855 E1, D2853): the greyed Publish day / Publish AL still takes a press while an item on the
        day is missing a time — locked as before (aria-disabled, the same look), the press refused with the note
@@ -2899,7 +2903,9 @@ export function dayInfoHTML(di:any){
   const cv=(PV&&PVV!=null&&!isDraftVer(PVV))?PVV:dayCurVer(di);   // a look names the version on screen
   const atVer=(ok&&cv!=null&&(verSeq(cv)!==0||alRecs.length))?` · at ${verLabel(cv)}`:'';
   let h=`<div class="dip-stat ${ok?'ok':'draft'}">${ok?'✓ Published — APPROVED'+atVer:'Draft — not yet published'}`
-    +`${dp?`<span class="dip-pend">${dp} unpublished edit${dp>1?'s':''}</span>`:chg?`<span class="dip-chg${cc&&cc.fresh?' new':''}">${chg}</span>`:''}</div>`;
+    +`${dp?`<span class="dip-pend">${dp} unpublished edit${dp>1?'s':''}</span>`:chg?`<span class="dip-chg${cc&&cc.fresh?' new':''}">${chg}</span>`
+      /* the count's room kept, unseen, where the day's changes came back to nothing (as the day head — dayStatHTML) */
+      :(cc&&chgDayHasLines(di))?`<span class="dip-chg" aria-hidden="true" style="visibility:hidden">1&nbsp;change</span>`:''}</div>`;
   h+=`<div class="dip-h">AL versions covering ${esc(d.dow)}</div><div class="dip-als">${alRows}</div>`;
   h+=`<div class="dip-h">What this day is tasking</div><div class="dip-grid">`
     +row('Waves',(d.waves||[]).length)+row('Formations',forms)
