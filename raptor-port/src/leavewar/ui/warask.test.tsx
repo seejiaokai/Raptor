@@ -22,7 +22,9 @@ import { Topbar } from './Chrome'
 const chooseNewPeriod = () => fireEvent.change(screen.getByTestId('war-picker'), { target: { value: '\u0000new' } })
 
 beforeEach(() => { initStore(memoryBackend()); setRole('admin'); clearNewWarAsk(); setPage('leavewar') })
-afterEach(() => { clearNewWarAsk() })
+/* Balances and Approvals' mode put back after every test, so one test failing with Balances up never misleads the rest
+   (the cancel fix's narrow read, tidiness note) */
+afterEach(async () => { clearNewWarAsk(); const n = await import('./lwnav'); n.setBalancesUp(false); n.setApprMode('off') })
 
 const FREE = 2031
 const sheet = () => screen.queryByTestId('war-sheet')
