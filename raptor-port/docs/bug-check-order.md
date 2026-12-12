@@ -389,7 +389,7 @@ heads written from memory were wrong on exactly the facts the reads were later c
 **Opus sizes the coverage for this change (§7.0; owner, D607, 7 Oct 26). A short walk may be run by the host or
 by one helper; if the chosen pass is long, D16 requires parallel helpers, as below.**
 **A long walk is FANNED OUT across parallel helpers, not walked serially (owner, D16, 21 Sep 26).** The
-helpers are Opus agents (Sonnet 5.5 since D588, 5 Oct 26 — the paragraph at the end of this block), and each walks its own WORLD — its own port, its own fresh browser context, its own
+helpers are Sonnet 5.5 walkers, Opus only on his word (D588, D3362 — the paragraph at the end of this block), and each walks its own WORLD — its own port, its own fresh browser context, its own
 copy of the demo data — so no two share a fixture; each is handed the fixture recipe rather than left to
 rediscover it. (Where the harness's limit of five preview servers a folder — its preview tool counts every chat's —
 leaves none free, walkers share ONE server of the frozen build, each in its own fresh browser context: what keeps two worlds
@@ -452,9 +452,9 @@ full share walked twice — and the AGENT decides from the comparison what that 
 evidence sheet and here, and tells him; he can overrule.** His answer to each
 report was to be a new ruling (D588); until then no other build or fix leaves Opus (since D2258, D2269 and D2440, high-risk work and tough screen-design
 builds go to Fable; every other build or fix stays on Opus), and haiku stays closed.
-**And confirmed for good (owner, D787, 13 Oct 26 — "Ok sonnet walk. It’s not sustainable for token usage to have opus to walk anyway."):** the
-walk’s helpers stay Sonnet 5.5; no Opus walker is started beside them, not even on one share for comparison, and no further
-walker trial is run or offered. The host still opens the pictures, reproduces every finding and may run a short look itself (§7.0).
+**As it stands (owner, D3362, 5 Dec 26, restating D787 of 13 Oct 26 — "Ok sonnet walk. It’s not sustainable for token usage to have opus to walk anyway."):** the
+walk’s helpers are Sonnet 5.5; an Opus walker walks only on his word for that walk, and no Sonnet-against-Opus walker
+trial is run or offered. The host still opens the pictures, reproduces every finding and may run a short look itself (§7.0).
 
 **The owner's trigger rule, in one line:**
 
