@@ -137,21 +137,25 @@ function showPlanSelector(to: HTMLElement, surface: Element, di: number) {
   if (r.top - ring < top) sc.scrollTop += Math.floor((r.top - ring - top) / zoom)
   else if (r.bottom + ring > bottom) sc.scrollTop += Math.ceil((r.bottom + ring - bottom) / zoom)
 
-  /* The week and the wide board pan sideways at their outer box. On a phone the board's day can be
-     zoomed inside that box, so the ring follows the selector's zoom and the scroll follows the box's. */
   const box = surface.getBoundingClientRect()
   const left = Math.max(0, box.left), right = Math.min(innerWidth, box.right)
-  const dx = (rect: DOMRect) => Math.min(0, rect.left - ring - left) || Math.max(0, rect.right + ring - right)
-  let move = dx(r)
-  if (move && !board) {
-    // D2295: use the day arrow's landing. If the day's front is already visible, its selector can still be cut off.
-    bringDayIntoView(di)
-    move = dx(to.getBoundingClientRect())
+  const move = Math.min(0, r.left - ring - left) || Math.max(0, r.right + ring - right)
+  if (!board) {
+    // Check the ring after the vertical scroll. The arrows and folded CREW tab cover only part of each edge.
+    const live = to.getBoundingClientRect()
+    const covered = [...document.querySelectorAll('.week-nav, .ros-collapsed .ros-rail')].some(el => {
+      const edge = el.getBoundingClientRect()
+      return live.left - ring < edge.right && live.right + ring > edge.left
+        && live.top - ring < edge.bottom && live.bottom + ring > edge.top
+    })
+    // D2295: land the whole day even if its front was already in view.
+    if (move || covered) bringDayIntoView(di, { force: true })
+    return
   }
+  // On a phone the board's day can be zoomed inside its box. Move only enough to clear the ring.
   if (move) {
     const pixels = move / (surface.currentCSSZoom || 1)
     surface.scrollBy({ left: pixels < 0 ? Math.floor(pixels) : Math.ceil(pixels), behavior: 'instant' })
-    if (!board) hsSync()
   }
 }
 

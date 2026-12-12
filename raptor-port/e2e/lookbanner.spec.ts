@@ -425,6 +425,9 @@ for (const hidden of [true, false]) {
   })
 }
 
+const dayFront = (page: Page, day: number) =>
+  page.locator(`#eWeek .day[data-day="${day}"]`).evaluate(el => el.getBoundingClientRect().left)
+
 test('LOOK-CLOSE-KEYS week sideways: Back with Wednesday in view but its selector past the right edge', async ({ page }) => {
   await lookAtOtherPlan(page, false, 2)
   const button = page.locator('#eWeek [data-golive="2"]')
@@ -436,9 +439,86 @@ test('LOOK-CLOSE-KEYS week sideways: Back with Wednesday in view but its selecto
   await expect(button).toBeInViewport({ ratio: 1 })
   await expect(page.locator('#eWeek [data-planmenu="2"]')).not.toBeInViewport()
   await page.keyboard.press('Enter')
-  const gaps = await selectorInSight(page, '#eWeek', 2)
-  expect(gaps.right, 'only enough movement for the ring').toBeLessThan(1)
+  await selectorInSight(page, '#eWeek', 2)
+  expect(await dayFront(page, 2), 'D2295: Wednesday at the day arrow’s landing').toBe(20)
 })
+
+async function foldedThursday(page: Page) {
+  await lookAtOtherPlan(page, false, 3)
+  await page.locator('.ros-rail').click()
+  await expect(page.locator('body')).toHaveClass(/ros-collapsed/)
+  await expect(page.locator('.edit-board .eroster')).not.toBeInViewport()
+  return page.locator('#eWeek [data-golive="3"]')
+}
+
+async function closeThursday(page: Page, burst = false) {
+  const back = await foldedThursday(page)
+  if (burst) {
+    // Leave a run of arrow presses pointing to Friday. The jump to Thursday must forget that destination.
+    await page.locator('#weekNext').click({ clickCount: 4 })
+    await expect.poll(() => dayFront(page, 4)).toBe(20)
+  }
+  await back.evaluate(el => {
+    const day = el.closest('.day')!
+    document.querySelector('#eWeek')!.scrollBy({ left: day.getBoundingClientRect().left - (innerWidth - 120), behavior: 'instant' })
+    el.focus({ preventScroll: true })
+  })
+  expect(await dayFront(page, 3)).toBe(DESK.width - 120)
+  await expect(page.locator('#eWeek [data-planmenu="3"]')).not.toBeInViewport()
+  await expect(back).toBeFocused()
+  await page.keyboard.press('Enter')
+  await selectorInSight(page, '#eWeek', 3)
+}
+
+test('LOOK-CLOSE-KEYS folded week: Back brings Thursday clear of CREW at the day arrow’s landing', async ({ page }) => {
+  await closeThursday(page)
+  const hit = await page.locator('#eWeek [data-planmenu="3"]').evaluate(el => {
+    const r = el.getBoundingClientRect()
+    return el.contains(document.elementFromPoint(r.right - 3, r.top + r.height / 2))
+  })
+  expect.soft(hit, 'the right end belongs to the selector, clear of CREW').toBe(true)
+  expect(await dayFront(page, 3), 'D2295: Thursday at the front').toBe(20)
+})
+
+test('LOOK-CLOSE-KEYS folded week: one ‹ after Back steps from Thursday to Wednesday', async ({ page }) => {
+  await closeThursday(page, true)
+  await page.locator('#weekPrev').click()
+  await expect.poll(() => dayFront(page, 2), 'one day back from Thursday, forgetting Friday').toBe(20)
+})
+
+// Even inside the window, the ring can meet a fixed control. The same x is clear above the arrow.
+for (const edge of ['CREW', 'left arrow', 'above the arrow']) {
+  test(`LOOK-CLOSE-KEYS folded week: Thursday inside the window, ${edge}`, async ({ page }) => {
+    const back = await foldedThursday(page)
+    if (edge === 'left arrow') await page.setViewportSize({ width: DESK.width, height: 450 })
+    // Measure the live copy first. Templates moves the selector sideways when the preview closes.
+    await back.click()
+    const live = page.locator('#eWeek [data-planmenu="3"]:not(.pv)')
+    const before = await live.evaluate((el, edge) => {
+      const week = document.querySelector('#eWeek')!
+      const r = el.getBoundingClientRect()
+      const left = edge === 'CREW' ? Math.ceil(r.right + 6 - innerWidth) : Math.floor(r.left - 16)
+      week.scrollBy({ left, behavior: 'instant' })
+      const s = el.getBoundingClientRect()
+      const cover = document.querySelector(edge === 'CREW' ? '.ros-rail' : '#weekPrev')!.getBoundingClientRect()
+      return { x: week.scrollLeft, inside: s.left >= 4 && s.right <= innerWidth - 4,
+        covered: s.left - 4 < cover.right && s.right + 4 > cover.left && s.top - 4 < cover.bottom && s.bottom + 4 > cover.top }
+    }, edge)
+    const covered = edge !== 'above the arrow'
+    expect(before).toMatchObject({ inside: true, covered })
+    await page.evaluate(() => {
+      const w = window as any
+      w.setDayPreview(3, 'd:' + w.dayDrafts(3)[0].id)
+    })
+    await back.evaluate(el => el.focus({ preventScroll: true }))
+    const weekX = () => page.locator('#eWeek').evaluate(el => el.scrollLeft)
+    expect(await weekX()).toBe(before.x)
+    await page.keyboard.press('Enter')
+    await selectorInSight(page, '#eWeek', 3)
+    if (covered) expect(await dayFront(page, 3)).toBe(20)
+    else expect(await weekX()).toBe(before.x)
+  })
+}
 
 test("LOOK-CLOSE-KEYS board sideways: Switch in the phone's desktop layout with the day zoomed in", async ({ page }) => {
   await lookAtOtherPlan(page, true)
