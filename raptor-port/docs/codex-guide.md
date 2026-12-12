@@ -43,10 +43,11 @@ script is built, in Git Bash:
    `git -C <copy> log --oneline -1` print its new commit — Codex refuses a folder that is not a repo, and the `add`
    failed silently on a long leftover name (19 Nov 26). To run the repo's scripts there, junction `node_modules` with
    PowerShell (`gates-and-deploy.md`, the four traps met running the checks by hand).
-4. **Start it with the model named and its input closed:** `codex exec -m gpt-6-astra -c model_reasoning_effort=high
+4. **Start it with the model named and its input closed:** `codex exec -m gpt-6.3-astra -c model_reasoning_effort=high
    -s read-only -C <copy> -o <report> "<prompt>" < /dev/null > <log> 2>&1` — without `-m` his PC's default model reads
-   (D2210); with its input open, a backgrounded run waited 80 minutes on "Reading additional input from stdin" (20 Nov
-   26). About 90 seconds in, check the log has grown past its first lines before waiting on it.
+   (D3907; the Codex tool 0.177.3 or later — 0.160 refused the name); with its input open, a backgrounded run waited
+   80 minutes on "Reading additional input from stdin" (20 Nov 26). About 90 seconds in, check the log has grown past
+   its first lines before waiting on it.
 5. The saved report's head says it read an exported copy, and of which commit.
 
 ## When you build — only on his word

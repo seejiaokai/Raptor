@@ -2703,7 +2703,7 @@ evidence sheet replaced in the copy by one line each, so the reader's start-up r
 `-C <copy>`, never in the checkout — `git -c core.longpaths=true add -A` and `git -c core.hooksPath=/dev/null commit` —
 refusing to finish unless the copy's `rev-parse --show-toplevel` names it and its `git log --oneline -1` prints the commit
 (an `add` inside a loop failed silently on a long name, and every copy had no commit; Codex refuses a folder that is not
-a repo); and, when asked to start the reader, `codex exec` with the model named (`-m gpt-6-astra`, D2210) and
+a repo); and, when asked to start the reader, `codex exec` with the model named (`-m gpt-6.3-astra`, D3907 — 12 Dec 26; until then `-m gpt-6-astra`, D2210) and
 `< /dev/null`, then a check after about 90 seconds that the log has grown (a backgrounded run waited 80 minutes on its
 input) (954, 977, 978, 981). (x) **Check, then commit:** one script, `raptor-port/scripts/check-commit.mjs -m "<message>"
 [paths…]`, runs `npm run docsize`, prints its last lines, and commits only when that check exited 0 — used for every
