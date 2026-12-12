@@ -238,8 +238,12 @@ describe('sign-out', () => {
          sat out the runner's 20 s limit: a caught break read as a file that never finished (over 5 minutes, chat 355's
          break 25). So a send still held when a test ends is landed here, under fake timers so nothing it starts
          outlives the test, and every sign-out this block started is waited for — its own end, never a fixed time. A
-         test that passes has landed its own, and this does nothing more than wait on what has already ended. */
+         test that passes has landed its own, and this does nothing more than wait on what has already ended. Landing
+         one send may start the next (U3's second group of saves, Astra's read of this change): each new one is landed
+         as it comes, until every sign-out has ended. */
       const held = new Set<() => void>()
+      let heldMore: (() => void) | null = null
+      const hold = (land: () => void): void => { held.add(land); heldMore?.() }
       const running = new Set<Promise<boolean>>()
       const logOut = (): Promise<boolean> => {
         const out = pressLogOut()
@@ -248,8 +252,16 @@ describe('sign-out', () => {
         return out
       }
       afterEach(async () => {
-        if (held.size) { vi.useFakeTimers(); [...held].forEach(land => land()) }
-        await Promise.allSettled([...running])
+        const ended = Promise.allSettled([...running]).then(() => 'ended' as const)
+        let faked = false
+        for (;;) {
+          const more = new Promise<'more'>(ok => { heldMore = () => ok('more') })
+          if (held.size && !faked) { vi.useFakeTimers(); faked = true }
+          for (const land of [...held]) land()
+          const next = await Promise.race([ended, more])
+          heldMore = null
+          if (next === 'ended') break
+        }
         await docBoot(null)
       })
       const admin = () => ({ user: 'acad', role: 'admin', pid: 'stiff', name: 'ad', acct: 'admin' })
@@ -743,7 +755,7 @@ describe('sign-out', () => {
         const subs = new Set<() => void>()
         const saver = {
           get status() { return status },
-          flush: () => { calls.push('flush'); status = 'saving'; return new Promise<void>((ok, no) => { land = () => { held.delete(land); status = end; if (end === 'saved') ok(); else no(new Error('refused')); [...subs].forEach(f => f()) }; held.add(land) }) },
+          flush: () => { calls.push('flush'); status = 'saving'; return new Promise<void>((ok, no) => { land = () => { held.delete(land); status = end; if (end === 'saved') ok(); else no(new Error('refused')); [...subs].forEach(f => f()) }; hold(land) }) },
           onStatus: (f: () => void) => { subs.add(f); return () => { subs.delete(f) } },
         }
         return { saver, land: () => land(), mend: () => { status = 'saved'; [...subs].forEach(f => f()) } }
@@ -1085,7 +1097,8 @@ describe('sign-out', () => {
         const backend: Backend = {
           loadAll: async () => emptySnapshot(), put: async () => {}, remove: async () => {},
           unfinished: () => null, writeJournal: async () => {},
-          putMany: entries => new Promise<void>(ok => pending.push({ land: () => { kept.push(...entries.map(e => e.id)); ok() } })),
+          /* each group's send is held for the block's cleanup too, so a check failing before it lands holds up no later test */
+          putMany: entries => new Promise<void>(ok => { const land = () => { held.delete(land); kept.push(...entries.map(e => e.id)); ok() }; pending.push({ land }); hold(land) }),
         }
         const wb = new Whiteboard()
         const postman = new Postman(backend)
@@ -1367,7 +1380,9 @@ describe('sign-out', () => {
           await Promise.resolve()
           expect(asked, 'a new question').toBe(2)
           answer(false); await third
-        } finally { onBeforeTrackerLogout(null as any) }
+          /* a question left open by a failure above is answered Stay, so no sign-out is left held for the next test (Astra's
+             read of [TEST-DIET] batch 2): taking the handler away does not answer it */
+        } finally { answer(false); onBeforeTrackerLogout(null as any) }
       })
 
       it('N4: the same after a reload nobody pressed for (no note, at once)', async () => {
