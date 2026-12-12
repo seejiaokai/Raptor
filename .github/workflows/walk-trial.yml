@@ -178,7 +178,7 @@ jobs:
   # (`npx playwright install chromium`, the version package-lock.json names), kept between runs in GitHub's cache. The walk
   # scripts draw at his screen's 1.25 scale themselves (tf-walk-c-lib.mjs). The same checks as the Linux job, step for step;
   # only the server is started by PowerShell, so that the number handed to `served` is the server's real Windows process
-  # (a Git Bash `$!` is its own number, which node cannot look up).
+  # (a Git Bash `$!` is its own number, which node cannot look up), in the same step as the walk.
   walk-windows:
     needs: plan
     if: inputs.machine == 'windows'
@@ -226,7 +226,11 @@ jobs:
         run: npx playwright install chromium
       - name: Build
         run: npm run build
-      - name: Serve
+      # Served and walked in ONE step: on GitHub's Windows machine a process started in a step is stopped when that step
+      # ends (the first Windows run, 13 Dec 26: served, then refused the walk's first page 5 s later). The same checks as
+      # the Linux job — the port free, this build served by this step's own server — then the walk, timed apart.
+      - name: Serve and walk
+        timeout-minutes: 15
         shell: pwsh
         run: |
           node scripts/ci/walk-trial.mjs port-free $env:W_PORT
@@ -236,17 +240,15 @@ jobs:
           $p = Start-Process -FilePath node -ArgumentList @('node_modules/vite/bin/vite.js', 'preview', '--port', $env:W_PORT, '--strictPort') -WorkingDirectory (Get-Location) -NoNewWindow -PassThru -RedirectStandardOutput $log -RedirectStandardError $err
           node scripts/ci/walk-trial.mjs served $env:W_PORT $p.Id
           if ($LASTEXITCODE -ne 0) { Write-Output 'the server said:'; Get-Content $log, $err; exit 1 }
-      - name: Walk
-        timeout-minutes: 15
-        run: |
-          start=$(date +%s)
-          set +e
-          node "$W_SCRIPT" $W_ARGS
-          code=$?
-          set -e
-          echo "the walk took $(( $(date +%s) - start )) s and ended $code"
-          echo "### Walk trial (windows): \`$W_SCRIPT $W_ARGS\` took $(( $(date +%s) - start )) s, ended $code" >> "$GITHUB_STEP_SUMMARY"
-          ls "$W_PICTURES" 2>/dev/null | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY" || true
+          $walkArgs = @($env:W_ARGS -split ' ' | Where-Object { $_ -ne '' })
+          $start = Get-Date
+          & node $env:W_SCRIPT @walkArgs
+          $code = $LASTEXITCODE
+          $took = [int]((Get-Date) - $start).TotalSeconds
+          Write-Output "the walk took $took s and ended $code"
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "### Walk trial (windows): $($env:W_SCRIPT) $($env:W_ARGS) took $took s, ended $code"
+          Get-ChildItem -Path $env:W_PICTURES -Name -ErrorAction SilentlyContinue | ForEach-Object { Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "    $_" }
+          Stop-Process -Id $p.Id -ErrorAction SilentlyContinue
           exit $code
       - name: Keep the pictures and the log
         if: always() && env.W_PICTURES != ''
