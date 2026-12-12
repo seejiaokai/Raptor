@@ -3384,3 +3384,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The preview was started in the background with a fixed port and "strict port"; the wait loop then polled that port and got a 200 at once, and the test run started. The preview had in fact failed at once ("port in use") — the 200 came from another chat's server on that port, so the test would have driven another branch's build. It was caught only because the test file was not yet listed in the runner's config ("No tests found") and the server's own task then reported its failure.
 **Suggested improvement:** Before starting a server, probe the port and pick one that does NOT answer; and wait for the server's own "Local: http://localhost:<port>" line in its output, never for the port to answer. The project's lock script already refuses a busy E2E_PORT for its own runs ([GATELOCK-STALE-PORT]); the same check belongs wherever a chat starts a server by hand.
 **Principle:** "Something answers on the port" is not "my server is up": on a shared machine, confirm readiness from the process you started, and choose a port nobody answers on before starting it.
+
+### Observation 1330: A phone picture drawn in Chromium hid the iPhone's own selector look
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 371, [DRAFT-COUNT-HANDOVER] — drawing View-only Sched's published face with the History button (D3959) for his look; numbered past 1329, the highest on another open branch
+**Skill:** brainstorming (mockups-on-the-real-app.md, The Method step 1)
+**Type:** open-source
+**Phase/Area:** picturing the "today" state at the phone size
+
+**Issue:** The method says the phone is pictured "at his iPhone's own 402 x 874 (WebKit, touch, 3x)", but the shared drawing helper used for rounds 3 and 4 launched Chromium for the phone too. The same heading drawn again in WebKit showed the version drop-down as the device's grey box with a large triangle, where Chromium had drawn a dark box: the round 4 phone picture put to him did not show what his iPhone shows.
+**Suggested improvement:** In the drawing kit, make the phone size launch WebKit by default (one line in the helper that picks the browser from the size), and add to step 1: "a phone picture made in another engine is labelled so on the page".
+**Principle:** A rule that names the engine is only kept if the shared helper picks the engine; a native control (a select, a date box) is where engines differ most, so draw phone pictures in the phone's own engine.
