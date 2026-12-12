@@ -151,6 +151,25 @@ request's merges without a false finding.
 The reader's tidiness note: the self-test's header list brought up to date (checks 6–8, in e956c14e3); the rest filed
 with this item, not fixed.
 
+### The narrow read of round 3 (chat 375) — the last read round
+
+A fresh Opus that wrote none of round 3, blind (brief `docs/superpowers/briefs/2026-12-12-checks-on-github-round3-code-brief.md`,
+report `…-round3-code-opus.md`, proofs `D:\raptor-work\375\round3-read\`), read 4f335e492, 675917832, e956c14e3 and
+5be3ed9e6: 5 findings, all LOW; every fix of round 2's findings judged right, with the negatives listed in its report.
+Each reproduced from its proof first, then red first:
+
+| Finding | Disposition | Done |
+|---|---|---|
+| R3-1 — a merge holding both "b/x.txt" and a conflicted "x.txt": the finding judged by the wrong file's line, dropped — a real key green | confirmed-new (round 3 made it; red before e956c14e3); not reachable today (no file under `b/`) | fixed: an ambiguous name keeps its finding as gitleaks gave it. Self-test check 10 red first with the real gitleaks, then green; the proof's A1 red again in both scans |
+| R3-2 — a three-or-more-branch merge's hand edit read by no pass; the wording said "every merge" | confirmed-pre-existing in the change scan; the project holds none | the wording made true ("every two-parent merge") in the workflow, the runner, `gates-and-deploy.md`, `file-map.md`; the gap filed — [SECRETS-OCTOPUS-MERGE] |
+| R3-3 — `--json` over a project file by its 8.3 short name or `\\localhost\D$` | confirmed-new (round 3's guard incomplete) | fixed: any existing target refused, wherever it is; planner test red first; every spelling in the proof now refused, GitHub's fresh target still accepted |
+| R3-4 — two tests of one name in one file: the skipped one credited by its passing twin | confirmed-new (finding 7's twin) | fixed: such a name counts only if every test of it in the file passed unbroken; red first |
+| R3-5 — the test "held by its file as well as its name" could not fail | confirmed-new | rewritten with vitest's real name shape; with the file dropped from the key (in a copy) it and read 7 fail |
+
+Checks on his PC after: planner 43/43 (and in the build job's layout), the secrets self-test with the real gitleaks
+PASS, its self-check 8/8. No fourth read round — the order's cap of about three (§5, "A fix is new code"): the round-3
+read's fixes rest on their red-first tests and GitHub's run.
+
 ## Walk
 
 Walk: NONE needed for the app — no screen changed (LOOK, no screen); the stage-3 trial walk was run on both routes as
