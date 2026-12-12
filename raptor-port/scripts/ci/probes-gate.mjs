@@ -22,8 +22,20 @@ import { fileURLToPath } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(HERE, '..', '..')
-const PROBES_DONE = /^all 6 adapted probes passed\s*$/m
-const PERF_DONE = /^4 passed · 0 failed\s*$/m
+/* Each output's verdict lines — run-all.cjs's last line, perf-port.cjs's tally — and the one each must be. Fix round 2
+   (Astra 9 of the code read of 12 Dec 26): the first matching line anywhere used to count, so a pass followed by a fail
+   with exit 0 read as passed. Now there must be exactly one verdict line, and it must be the pass. */
+const PROBES_VERDICT = /^(all \d+ adapted probes passed|\d+ adapted probe\(s\) failed)\s*$/gm
+const PROBES_PASS = 'all 6 adapted probes passed'
+const PERF_VERDICT = /^\d+ passed · \d+ failed\s*$/gm
+const PERF_PASS = '4 passed · 0 failed'
+const verdictLines = (out, re) => (String(out).match(re) || []).map((l) => l.trim())
+const tallyFault = (out, re, pass) => {
+  const lines = verdictLines(out, re)
+  if (!lines.length) return `did not end "${pass}"`
+  if (lines.length > 1) return `printed ${lines.length} verdicts (${lines.join(' / ')}) — they contradict or repeat`
+  return lines[0] === pass ? '' : `ended "${lines[0]}", not "${pass}"`
+}
 
 /* The verdict, from what ran: { probes: [{out, code}…], perf: {out, code} | null, serverDied?: string }. Pure. */
 export function verdict({ probes = [], perf = null, serverDied = '' }) {
@@ -31,12 +43,14 @@ export function verdict({ probes = [], perf = null, serverDied = '' }) {
   if (!probes.length) why.push('the adapted probes never ran')
   probes.forEach((r, i) => {
     const n = `adapted probes, run ${i + 1} of ${probes.length}`
+    const fault = tallyFault(r.out, PROBES_VERDICT, PROBES_PASS)
     if (r.code !== 0) why.push(`${n}: exit ${r.code}`)
-    else if (!PROBES_DONE.test(r.out)) why.push(`${n}: did not end "all 6 adapted probes passed"`)
+    else if (fault) why.push(`${n}: ${fault}`)
   })
+  const perfFault = perf && tallyFault(perf.out, PERF_VERDICT, PERF_PASS)
   if (!perf) why.push('the speed check never ran')
   else if (perf.code !== 0) why.push(`the speed check: exit ${perf.code}`)
-  else if (!PERF_DONE.test(perf.out)) why.push('the speed check did not end "4 passed · 0 failed"')
+  else if (perfFault) why.push(`the speed check ${perfFault}`)
   if (serverDied) why.push(`the preview server stopped part-way (${serverDied})`)
   return { ok: why.length === 0, why }
 }
@@ -68,6 +82,8 @@ const waitFor = async (port, alive) => {
 const runNode = (file, env) => new Promise((res) => {
   const p = spawn(process.execPath, [file], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] })
   let out = ''
+  // as text, so a "·" (two bytes) split between two chunks is never garbled (the fresh Opus read's tidiness note)
+  p.stdout.setEncoding('utf8')
   p.stdout.on('data', (d) => { out += d; process.stdout.write(d) })
   p.stderr.on('data', (d) => { process.stderr.write(d) })
   p.on('error', (e) => res({ out, code: `could not start (${e.code || e.message})` }))

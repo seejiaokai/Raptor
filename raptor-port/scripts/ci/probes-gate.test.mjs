@@ -5,6 +5,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { verdict, portAnswers } from './probes-gate.mjs'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+const { ceilingHolds, scrollHeld } = createRequire(import.meta.url)('../../probes/perf-verdicts.cjs')
 
 const PROBES_OK = '===== aar-async =====\n...\nall 6 adapted probes passed\n'
 const PERF_OK = ' ok   perf · the week stays under its recorded DOM ceiling (5450)\n\n4 passed · 0 failed\nperf-port done\n'
@@ -62,4 +65,44 @@ test('a port already answering is seen (the gate refuses it)', async () => {
     assert.equal(await portAnswers(port), true)
   } finally { await new Promise((r) => s.close(r)) }
   assert.equal(await portAnswers(port), false)
+})
+
+// ---------- fix round 2 of the code read of 12 Dec 26 ----------
+
+// Astra 9: a passing tally followed by a failing one, with exit 0, was read as passed (the first match won)
+test('a pass then a fail in one output is red: the LAST verdict counts, and two verdicts contradict', () => {
+  const probes = verdict({ probes: [run(PROBES_OK + '\n2 adapted probe(s) failed\n')], perf: run(PERF_OK) })
+  assert.equal(probes.ok, false, 'probes')
+  const perf = verdict({ probes: [run(PROBES_OK)], perf: run(PERF_OK + '\n3 passed · 1 failed\n') })
+  assert.equal(perf.ok, false, 'perf')
+  const twice = verdict({ probes: [run(PROBES_OK)], perf: run(PERF_OK + '\n4 passed · 0 failed\n') })
+  assert.equal(twice.ok, false, 'two tallies in one speed check')
+})
+
+// the fresh Opus read's tidiness note: output joined chunk by chunk can split a "·" between two chunks
+test('the gate reads its children as text, so a "·" split across two chunks survives', () => {
+  const src = readFileSync(new URL('./probes-gate.mjs', import.meta.url), 'utf8')
+  assert.match(src, /p\.stdout\.setEncoding\('utf8'\)/)
+})
+
+// Astra 7: the speed check took a missing board as -1 nodes (under any ceiling) and passed its scroll check when the
+// week never left Monday (0 -> 0 "held")
+test('the speed check: a surface not found is no pass under its ceiling', () => {
+  assert.equal(ceilingHolds(1082, 1150), 'yes')
+  assert.notEqual(ceilingHolds(-1, 1150), 'yes')
+  assert.notEqual(ceilingHolds(0, 1150), 'yes')
+  assert.notEqual(ceilingHolds(1151, 1150), 'yes')
+})
+
+test('the speed check itself judges its ceilings and its scroll by those two', () => {
+  const src = readFileSync(new URL('../../probes/perf-port.cjs', import.meta.url), 'utf8')
+  assert.match(src, /require\('\.\/perf-verdicts\.cjs'\)/)
+  assert.match(src, /ceilingHolds\(s\.port\.nodes, cap\)/)
+  assert.match(src, /scrollHeld\(r\.before, r\.after\)/)
+})
+
+test('the speed check: the scroll is held only if the week first moved away from Monday', () => {
+  assert.equal(scrollHeld(400, 400), 'held')
+  assert.notEqual(scrollHeld(0, 0), 'held')
+  assert.notEqual(scrollHeld(400, 0), 'held')
 })

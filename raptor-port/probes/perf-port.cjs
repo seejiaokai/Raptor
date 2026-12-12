@@ -66,7 +66,9 @@
    wide spread stays visible instead of being averaged away. */
 const { chromium } = require('playwright')
 const path = require('path')
-const REF = 'file://' + path.join(__dirname, '..', 'reference', 'scheduler.html')
+// a surface not found, or a week that never left Monday, is no pass (fix round 2, Astra 7 — see the file)
+const { ceilingHolds, scrollHeld } = require('./perf-verdicts.cjs')
+const REF ='file://' + path.join(__dirname, '..', 'reference', 'scheduler.html')
 const PORT = process.env.PORT_URL || 'http://localhost:4173/'
 const TRIALS = Math.max(1, +(process.env.PERF_TRIALS || 3))
 const KEYS = ['oneEdit', 'noop', 'board', 'noopB']
@@ -316,7 +318,7 @@ async function trial(b, measureSize) {
   for (const [surface, s] of Object.entries(size)) {
     const cap = DOM_CEILING[surface]
     T(`perf · the ${surface} stays under its recorded DOM ceiling (${cap})`,
-      s.port.nodes <= cap ? 'yes' : `no (${s.port.nodes} nodes)`, 'yes')
+      ceilingHolds(s.port.nodes, cap), 'yes')
   }
 
   /* ---- perf1 B (behavioural) · a day-1 edit rewrites ONLY day 1 ----------- */
@@ -371,7 +373,7 @@ async function trial(b, measureSize) {
       return { before, after: Math.round(document.getElementById('eWeek').scrollLeft) }
     })
     console.log(`   scrollLeft across an edit: ${r.before} → ${r.after}`)
-    T('D · the week does not jump back to Monday on an edit', r.after === r.before ? 'held' : `lost(${r.after})`, 'held')
+    T('D · the week does not jump back to Monday on an edit', scrollHeld(r.before, r.after), 'held')
     await p.close(); await ctx.close()
   }
 
