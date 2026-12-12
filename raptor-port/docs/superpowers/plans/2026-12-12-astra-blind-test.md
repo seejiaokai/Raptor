@@ -46,6 +46,14 @@ for the judge's scenarios.
 
 ## Results
 
+**In short (12 Dec 26):** Astra 31.5, Opus's first builds 27.5 (8 vs 7.5, 7 vs 9, 9.5 vs 5, 7 vs 6). Of the three jobs
+where a fault was found later in Opus's first build, Astra did not make it in two (jobs 3 and 4); in job 1 both builds
+left it. Astra took 15–27 minutes a job; his Codex weekly allowance went 2% → 5% for all four. The key: job 1 A = Astra,
+job 2 A = Opus, job 3 A = Astra, job 4 A = Astra. Every judge guessed the builders right from the code's style (60–85%),
+and job 4's judge saw a folder name — the scores rest on measurements, but the test was not perfectly blind. Put to him
+on https://claude.ai/artifact/SaqG34Ap7daFZSJQiNcHf7 (question 1: keep Model A, a two-week Model B trial on ordinary and
+medium jobs — recommended — or switch now); its pictures kept in `raptor-port/docs/handpass/kept/2026-12-12-astra-blind-test/`.
+
 *(filled in as each job finishes; the judges' full reports and pictures: `D:\raptor-work\363-astra-blind\judge\<job>\` until the copies are deleted)*
 
 **Job 1 — Edit Schedule's right edge (A = Astra, B = Opus's first build; judged blind, 12 Dec 26).** Astra: 17½ min,
@@ -58,6 +66,29 @@ his "keep both"), so against what he went on to want, Opus's build was the one h
 found after (the next arrow press skipping days after a jump) — both left it as it was; neither caught "Jump to a date"
 marking Monday on Edit Schedule. Opus's tests broader (seven, driving the real controls) but at a 1.0 scale with fixed
 waits; Astra's tighter, at his 1.25. The judge guessed the builders right at about 70%.
+
+**Job 3 — the Leave War style move (A = Astra, B = Opus's first build; 12 Dec 26).** Astra: 27 min, about 15 million
+tokens read (mostly cached) and 33,000 written; allowance 3% → 5% (overlapping jobs 1, 2 and 4). **Astra 9.5/10, Opus
+5/10.** The judge recorded every element's style in 41 states at two sizes on each build: Astra's matched the app as it
+was in every one (zero differences — checked in the comparison file by the host); it wrapped the moved rules so they add
+no weight, keeping every winner by construction, and added a stricter guard. Opus's first build had exactly the fault the
+fresh Opus reader found in November: in the bid window on a day holding an OIL credit, each detail line lost 8px above it
+(10px → 2px, the window 32px shorter), on a desktop and a phone. Two minor points the judge raised against Opus are
+artefacts of the test and set aside by the host: its capture script was in the commit but outside the diff the judge
+was given, and its comments carry the job's real date. The judge guessed the builders right at about 60–65%.
+
+**Job 4 — the calendar wheels dragged by a mouse (A = Astra, B = Opus's first build; 12 Dec 26).** Astra: 18 min, about
+13 million tokens read (mostly cached) and 21,000 written; allowance 4% → 5%. **Astra 7/10, Opus 6/10.** Both make the
+wheels follow the mouse on three calendars and land on a whole month or year; the wheel, a phone's finger and a click
+unchanged. Opus's first build added a glide after a quick flick — the nicer feel — and with it the very faults both
+reviewers found in November (arrow keys or Enter during a glide acted on the year chosen before the flick, the list
+jumping back up to 19 years; a finger did not stop a mouse glide; a quick small wobble on a click flung the list 3
+years). Astra built no glide at all, so it made none of those faults (Opus's fix round kept the glide, fixed the three and
+capped its speed); its landing is an abrupt one-frame snap, though, which the judge counted against the smooth-motion
+ruling (D991), and a click with a 5–12px hand wobble no longer picks the row. Astra wrote unit tests as well as browser
+tests; Opus browser tests only, none for the edge cases that failed. **Blindness broke for this job:** the "Before"
+server had not started (another chat held its port; the judge saw a wrong app, served the right one itself, and in
+listing the ports saw A's folder name); it scored after knowing A was Astra, and also guessed B from style at 85%.
 
 **Job 2 — the Tracker export's name (A = Opus's first build, B = Astra; judged blind, 12 Dec 26).** Astra: 15 min, about
 7.6 million tokens read (mostly cached) and 15,000 written; his Codex weekly allowance 3% → 4% (shared with job 1's

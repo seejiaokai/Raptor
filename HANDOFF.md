@@ -21,10 +21,10 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/astra-blind-test-004153 -->
-### CHAT 363 — [ASTRA-BLIND-TEST] (his D3940, "run the blind test"): GPT-6.3 Astra redid four finished jobs blind; judged by running the app — written 12 Dec 26 — verify before use
+### CHAT 363 — [ASTRA-BLIND-TEST] (his D3940, "run the blind test") DONE: Astra 31.5 vs Opus's first builds 27.5; his question 1 (Model B) waits — written 12 Dec 26 — verify before use
 - **His D3940 (12 Dec 26, to chat 361):** no decision on Model B (Astra as the main builder) until this test; Model A stands meanwhile; recorded on the general page §Models and readers (a fresh Fable read the words). Page limit 43350 → 43600 under D3601, named to him.
-- **The test:** four jobs (the plan `raptor-port/docs/superpowers/plans/2026-12-12-astra-blind-test.md`, its Results section filled as each judge reports): Astra built all four (15–27 min each; his Codex weekly allowance 2% → 5% for all four); each judged blind by a fresh Opus against Opus's own first build. Jobs 1 and 2 judged; 3 and 4 judging. The key (which of A/B is Astra) is in `D:\raptor-work\363-astra-blind\runs\key.txt`.
-- **Next:** the two last judges' results into the plan; the report to him with a recommendation on Model B; delete `D:\raptor-work\363-astra-blind\` (D3373 — unlink every `node_modules` junction first; they point at that folder's own `nm`, never the main folder's); the notes go live once at this chat's close (shipping's notes trial). Nothing Astra wrote is merged or pushed.
+- **The test, done:** four jobs, each rebuilt by GPT-6.3 Astra (15–27 min; his Codex weekly allowance 2% → 5% for all four) and judged blind by a fresh Opus against Opus's own first build: 8 vs 7.5, 7 vs 9, 9.5 vs 5, 7 vs 6 (Astra first). Results, key and caveats (the judges told the builders apart by style): the plan `raptor-port/docs/superpowers/plans/2026-12-12-astra-blind-test.md` §Results; pictures `raptor-port/docs/handpass/kept/2026-12-12-astra-blind-test/`. Throwaway copies deleted (4.9 GB; the main folder's packages checked untouched). Nothing Astra wrote was merged or pushed.
+- **Waiting on him:** question 1 on https://claude.ai/artifact/SaqG34Ap7daFZSJQiNcHf7 — A keep Model A, B a two-week Model B trial on ordinary and medium jobs (recommended), C switch now; his answer is a ruling (record it first); and his "merge live" for this branch's pull request (it changes the size check's limits, so it is not notes only).
 - **Rulings:** D3940 (D3941–D3949 held, unused so far) · **Walk:** the judges' walks of the throwaway builds; no app change here · **Skill notes:** 1326 · **Chat numbers:** 363 (366, 367, 368 used by others)
 <!-- /now -->
 

@@ -3333,3 +3333,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** two of the four work orders, in their "how success is judged" section, listed as checks the very scenarios that exposed the original build's later faults (press the arrows again after a jump; a press that slides off the list, keys during a glide). The original builder never had those hints, so the comparison would have favoured the new builder. Caught after one build had run five minutes; that build was stopped, its copy confirmed untouched, and restarted with the hints removed.
 **Suggested improvement:** a step in any blind-redo recipe: before starting a build, read the work order against the list of later-found faults and strike any check that names one; the success section says only what the requirement says. The later faults go to the judge's brief, never the builder's.
 **Principle:** in a redo-and-compare trial, the answer key belongs to the judge alone; anything the original builder learned only afterwards must stay out of the new builder's brief.
+
+### Observation 1329: A port that answers is not proof the server on it is yours
+
+**Status:** OPEN
+**Date:** 2026-12-12
+**Session context:** chat 363, [ASTRA-BLIND-TEST] — three builds served side by side for a blind judge (numbered past 1327–1328, taken on other branches)
+**Skill:** New skill candidate: blind-builder-trial (also the walk-scripts guide's serving step)
+**Type:** open-source
+**Phase/Area:** serving builds for a walk or a judge
+
+**Issue:** three preview servers were started with a fixed port each and a refuse-if-taken flag, then checked "up" by asking each port for its page. One port was already held by another chat's server: that start failed into its log, the check still got an answer, and the judge was pointed at a different app as "Before". The judge noticed (a different Admin page), served the right build itself, and in listing the ports' owners saw one build's folder name — its blindness broke.
+**Suggested improvement:** after starting servers, confirm each port's owner is the process just started (its command line names the intended folder) and that its log shows the ready line, not a "port in use" error; pick ports by checking they are free first. A blind judge's brief never needs process listings — give it only addresses, and serve from folder names that carry no label.
+**Principle:** a health check must check identity, not just liveness; and anything a blind reviewer can look up (paths, process lists) must carry no label that unblinds it.

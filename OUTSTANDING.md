@@ -300,7 +300,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [REPO-PRIVATE] — the repo is public until everything is built and handed to his IT side (D106, D1530, D3904; public on 18 Oct 26): making it private at that handover, and restarting his PC's check runner, is his step; the sharing half (adding developers) is his call — the checks runner comes off first.
 - [NO-ASTRA-LIST] — the jobs that went ahead without a ChatGPT reader, and walks without Fable's scenario design (D2444) — put to him to call or drop (D761).
 - [OPUS-SECOND-READ-GUIDE] — the checking guide's line on when a second, blind Opus read is run: decided (D595), not written — it waits for Astra's and Sol's reads (D70) when ChatGPT is back, then his approval; and whether it still earns its place then.
-- [ASTRA-BLIND-TEST] — Astra 6.3 redoes four finished jobs blind, judged by running the app, before he decides on Model B (his D3940; chat 363, running 12 Dec 26).
+- [ASTRA-BLIND-TEST] — the blind test is done (Astra 31.5, Opus's first builds 27.5); his question 1 — keep Model A, a two-week Model B trial (recommended) or switch — waits for him (his D3940; chat 363, 12 Dec 26).
 
 **Documents and guides**
 - [RULE-FILE-LESSONS] — six lessons for the rule files and the steps for recording a ruling — his word.
@@ -365,7 +365,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 
 ### [ASTRA-BLIND-TEST] Astra 6.3 redoes four finished jobs blind before any decision on Model B (his D3940, 12 Dec 26, chat 363) — OPEN
 
-**What:** his D3940 ("run the blind test"): before he decides on Model B — GPT-6.3 Astra as the main builder in place of Opus — Astra redoes four finished jobs (a feature, a bug fix, a rewrite, a fault he found from a screenshot) in throwaway copies under `D:/raptor-work/363-astra-blind/`, never merged or pushed; a fresh, blind Opus judge runs the app on Astra's build and on Opus's own first build of the same job, labelled A and B at random, and scores both. **The plan and the four jobs:** `raptor-port/docs/superpowers/plans/2026-12-12-astra-blind-test.md`. **Then:** the results put to him plainly, with a recommendation; Model B is his to decide; until then Model A stands (D3940); the copies deleted (D3373).
+**What:** his D3940 ("run the blind test"): before he decides on Model B — GPT-6.3 Astra as the main builder in place of Opus — Astra redoes four finished jobs (a feature, a bug fix, a rewrite, a fault he found from a screenshot) in throwaway copies under `D:/raptor-work/363-astra-blind/`, never merged or pushed; a fresh, blind Opus judge runs the app on Astra's build and on Opus's own first build of the same job, labelled A and B at random, and scores both. **The plan and the four jobs:** `raptor-port/docs/superpowers/plans/2026-12-12-astra-blind-test.md`. **Then:** the results put to him plainly, with a recommendation; Model B is his to decide; until then Model A stands (D3940); the copies deleted (D3373). **Done 12 Dec 26 (chat 363):** all four built by Astra and judged; scores 8 vs 7.5, 7 vs 9, 9.5 vs 5, 7 vs 6 (Astra first); results and caveats in the plan's §Results; put to him as question 1 on https://claude.ai/artifact/SaqG34Ap7daFZSJQiNcHf7; copies deleted. **Left:** his answer, recorded as a ruling the moment he gives it; if B, the trial's set-up (Astra builds, a fresh Opus reads, Fable on high risk, the faults he finds counted).
 
 ### [D3603-SKILL-LINE] The handoff guide still states the old diet-merge rule (filed 11 Dec 26, chat 344) — OPEN
 
