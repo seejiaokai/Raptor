@@ -377,6 +377,8 @@ body.ros-open .eroster .ros-tab{background:var(--accent);color:var(--accent-ink)
   color:var(--ink);background:var(--panel-2);border:1px solid var(--edge-2);
   padding:3px 8px;border-radius:8px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;max-width:180px}
 .day-head .dhtpl .planselbtn:hover,.sb-pub .planselbtn:hover{border-color:var(--accent);color:var(--accent)}
+/* D3990: the same keyboard ring as the board's plans selector. */
+#eWeek .planselbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .planselbtn .psl{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .planselbtn .psc{font-size:8px;color:var(--ink-3)}
 /* THE LOOK'S EYE (owner D1792 (a), 8 Nov 26 — "All as recommended"): the wave templates window's own line eye

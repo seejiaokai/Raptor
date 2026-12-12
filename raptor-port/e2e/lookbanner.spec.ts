@@ -345,20 +345,39 @@ async function lookAtOtherPlan(page: Page, onBoard: boolean) {
   }, onBoard)
   await page.waitForSelector(`${onBoard ? BOARD_BAR : WEEK_BAR} [data-draftgo]`, { state: 'visible' })
 }
-/* a published Monday with NOTHING waiting, the look at its issued version: Load closes it at once ("already at") */
-async function lookNothingToDiscard(page: Page, onBoard: boolean) {
+/* With nothing waiting, Load closes at once whether the Original is current or AL1 has since gone out. */
+async function lookNothingToDiscard(page: Page, onBoard: boolean, older = false) {
   await page.setViewportSize(DESK)
   await login(page, 'a')
   await go(page, 'editsched')
-  await page.evaluate((onBoard) => {
+  await page.evaluate(({ onBoard, older }) => {
     const w = window as any
-    const g = w.signOf(0); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'
+    const sign = () => Object.assign(w.signOf(0), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' })
+    sign()
     w.setDayApproved(0, true)
+    const original = w.dayCurVer(0)
+    if (older) {
+      w.txtSet('dn:0.0', 'Monday amendment')
+      w.afterSchedMutate()
+      sign()
+      w.publishALDay(0)
+    }
     if (onBoard) w.openScheduler(0)
-    w.setDayPreview(0, w.dayCurVer(0))
-  }, onBoard)
+    w.setDayPreview(0, original)
+  }, { onBoard, older })
   await page.waitForSelector(onBoard ? BOARD_BAR : WEEK_BAR, { state: 'visible' })
 }
+
+test("LOOK-CLOSE-KEYS D3990: the week's plans selector has the cyan ring under the keys only", async ({ page }) => {
+  await lookNothingToDiscard(page, false)
+  const selector = page.locator('#eWeek [data-planmenu="0"]')
+  await page.locator(`${WEEK_BAR} [data-golive]`).press('Space')
+  await expect(selector).toBeFocused()
+  expect(await ringOf(page)).toMatchObject({ style: 'solid', width: '2px', cyan: true })
+  await page.keyboard.press('Tab')
+  await selector.click()
+  await expect(selector).toHaveCSS('outline-style', 'none')
+})
 
 for (const onBoard of [false, true]) {
   const where = onBoard ? 'the board' : "Edit Schedule's week"
@@ -384,6 +403,12 @@ for (const onBoard of [false, true]) {
     await page.keyboard.press('Enter')
     await expect(page.locator('#toastEl'), 'nothing to load: the note says so').toContainText('Monday is already at')
     await closed(page, 'Load with nothing to discard')
+  })
+  test(`LOOK-CLOSE-KEYS ${where}: Space loads an older version in one press with nothing to discard`, async ({ page }) => {
+    await lookNothingToDiscard(page, onBoard, true)
+    await page.locator(`${BAR} [data-restore]`).press('Space')
+    await expect(page.locator('#toastEl')).toContainText('Monday is back to the Original. Viewers still see AL1.')
+    await closed(page, 'Load the Original over AL1')
   })
   test(`LOOK-CLOSE-KEYS ${where}: "← Back to live copy" by the keys closes the look, and the keys go to the day's plans selector`, async ({ page }) => {
     await lookArmable(page, onBoard)
