@@ -59,6 +59,30 @@ and the other windows' ways back; a break test per surface; this sheet.
 
 ## The scenarios walked, with what the screen said
 
+The combined list is §7 of the work order. Script `D:/raptor-work/377/walks/walk.mjs` (real keys; the OIL fixture made
+once through the app's own controls and handed to each fresh page as its saved storage), against a frozen copy of the
+build served at 1536×864 unless said. "Selector" = the day's plans selector on the surface pressed, holding the keys,
+with the app's cyan ring, in sight and not under a bar.
+
+**Walk 1 — build 1 (commit 69c92afb7), 13 Dec 26:**
+
+| # | Scenario | Week | Board |
+|---|---|---|---|
+| C1 | OIL list after a keyboard Load, closed by Later / Escape / ✕ (by Enter) / a Yes then Save | PASS ×4: selector, at once and 1 s later | PASS ×4: selector, the board still open |
+| C2 | OIL list after a keyboard Switch — the banner's Switch; the plans menu's row; closed by Escape | PASS ×2 | PASS ×2 |
+| C3 | "That plan is no longer available" by the keys; by the mouse; "That version is no longer available" (unarmed) by the keys | PASS ×3 (the plan's look closes; the version's look stays up, the keys on its selector) | PASS ×3 |
+| C4 | Folded crew, Thursday's Load placed under the CREW tab; with the "Not saved" band up; under the ‹ arrow (450 tall); in the clear band — Enter arms (Keep editing), Enter again (Load) | PASS ×4: each landing clear of the tab and the arrows, its ring whole; in the clear band the week did not move | — (no tab) |
+| C5 | A keyboard Load that opens no list, then the Inputs gear and an Inputs calendar day by the keys, each closed by Escape | PASS: the selector, then the gear, then the day — no stale way back | — |
+| C6 | Mouse Load, the list closed by a mouse Later; by Escape | — | PASS ×2: the keys not put on the selector |
+| C6 | Keyboard Load, the list closed by a MOUSE ✕ | — | RECORD: the selector, no ring (the click puts the keys on the ✕, inside the list) |
+| C7 | Keys moved out of the list onto ✓ Done, then Escape; a click in the board's search box, then Escape | — | PASS ×2: the keys stay on ✓ Done; the box's own Escape, the list stays |
+| C8 | ✓ Done pressed with the list up, then Later by the keys | — | RECORD: the page (the board gone; `main` the same) |
+| C8 | The next-day arrow by the keys with the list up, then Later | — | RECORD: the board stayed on Friday; the selector |
+| C9 | Held Enter on Later; Escape in the list | — | PASS ×2: closes once, no plans menu, the board stays |
+| C10 | Inputs: gear → Calendar → Add a holiday, each closed by Escape | PASS: back on Add, then Calendar, then the gear | — |
+| C11 | The board at 1000×700; a phone (402×874); a real window started at 125% — the list after a keyboard Load, Escape | — | PASS ×3 |
+| C12 | Plain user, all by mouse: look at the Original, Load, confirm, Yes, Save | — | PASS: "Friday is back to the Original. Viewers still see the Original. 1 input needs an OIL answer."; the Training back on the Ground Programme; the keys not moved |
+
 ## The cases carried by a test
 
 ## The pictures
