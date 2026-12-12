@@ -1,0 +1,21 @@
+a283-c-draw v4 · lot draw-before · base http://localhost:4749 · dist D:/wt/a282-dist-7897f97c8 · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\c\draw-before · 2026-12-05T03:20:51.711Z
+  signed in ad2 
+  signed in ad2 
+  signed in ad9 
+  [FAIL] draw e11b-d-chosen: the PLANNED BY box chosen reads "Hunter · 142" (the build's own words, signed for real) :: {"day":"0","offered":["— name —","Kestrel","Hunter","Saber"],"picked":"— name —","head":null,"chose":true,"oilListOpened":false,"closedBox":{"v":"Hunter","cls":"sgn on sch"}}
+  signed in ad9 
+  [FAIL] draw m6-p-plannedby-chosen: the PLANNED BY box chosen reads "Hunter · 142" (the build's own words, signed for real) :: {"day":"0","offered":["— name —","Kestrel","Hunter","Saber"],"picked":"— name —","head":null,"chose":true,"oilListOpened":false,"closedBox":{"v":"Hunter","cls":"sgn on sch"}}
+  signed in ad 
+  select failed select[data-sign="plan"][data-signday="0"] {"label":"Saber · 142"} TimeoutError: locator.selectOption: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('select[data-sign="p
+  [FAIL] draw t4-desk-edit-drawn: 149's Monday published; its Signed line names "Saber · 142" :: {"signed":[["cur","Kestrel",true],["sked","Kestrel",true],["plan","Saber · 142",true],["appr","Kestrel",true]],"line":["SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDSaberAPPROVEDKestrel"],"at":{"line":{"x":21,"y":285,"w":550,"h":27},"names":[{"t":"CUR CKKestrel","x":154,"y":290,"w":78,"h":14},{"t":"SKED CKKestrel","x":242,"y":290,"w":84,"h":14},{"t":"PLANNEDSaber","x":336,"y":290,"w":82,"h":14},{"t
+  signed in ad 
+  select failed select[data-sign="plan"][data-signday="0"] {"label":"Saber · 142"} TimeoutError: locator.selectOption: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('select[data-sign="p
+  [FAIL] draw t2-phone-view-drawn: 149's Monday published; its Signed line names "Saber · 142" :: {"signed":[["cur","Kestrel",true],["sked","Kestrel",true],["plan","Saber · 142",true],["appr","Kestrel",true]],"line":["SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDSaberAPPROVEDKestrel"],"at":{"line":{"x":1,"y":210,"w":376,"h":27},"names":[{"t":"CUR CKKestrel","x":128,"y":215,"w":37,"h":14},{"t":"SKED CKKestrel","x":172,"y":215,"w":37,"h":14},{"t":"PLANNEDSaber","x":216,"y":215,"w":30,"h":14},{"t"
+  [RECORD] the build's cuts and their places :: {"e8-d-badge-r":{"x":1086,"y":0,"width":444,"height":74},"e8b-d-badge-149":{"x":966,"y":0,"width":564,"height":74},"e8-p-menu-r":{"x":2,"y":174,"width":335,"height":124},"e11b-d-chosen":{"x":0,"y":309,"width":706,"height":67},"m6-p-plannedby-chosen":{"x":0,"y":210,"width":402,"height":168},"t4-desk-edit-drawn":[20,212,572,318],"t2-phone-view-drawn":[0,120,402,250]}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+draw-before: 1 PASS · 4 FAIL · 1 RECORD · 0 NOT WALKED

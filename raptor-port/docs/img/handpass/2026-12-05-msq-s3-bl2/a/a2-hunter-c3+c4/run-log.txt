@@ -1,0 +1,26 @@
+v1 · lot a2-hunter-c3+c4 · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\a\a2-hunter-c3+c4 · 2026-12-05T17:18:05.786Z
+  signed in ad 
+  [RECORD] setup :: {"g1":["Saved"],"g2":["Saved"],"menu":["142","149","150"]}
+  signed in ad2 
+  [RECORD] setup-hunter-bell :: {"show":["142+","149+","150+"],"lines":["Hunter / Sun 6 Dec / Given Plan of 150: full access to 150 · Saber","Hunter / Sun 6 Dec / Given Plan of 149: full access to 149 · Saber"]}
+  [RECORD] C3-untouched :: {"save":{"lit":false},"reset":{"lit":false},"sw":"rgb(212, 175, 55)","light":{"v":52,"min":44,"max":88},"hue":{"v":46,"min":0,"max":359}}
+  [RECORD] C3-keys-there-and-back :: {"afterRight5":{"save":{"lit":true},"sw":"rgb(212, 188, 54)","hue":51,"light":52},"afterLeft5":{"save":{"lit":true},"sw":"rgb(212, 175, 54)","hue":46,"light":52},"original":"rgb(212, 175, 55)"}
+  [RECORD] C3-drag-through-violet-and-back :: {"lightBegan":{"v":52,"min":44,"max":88},"lightAtViolet":{"v":73,"min":73,"max":88},"lightBack":{"v":73,"min":45,"max":88},"hueBack":43,"sw":"rgb(231, 205, 142)","save":{"lit":true},"same":false}
+  [RECORD] C3-after-save :: {"openRow":"149","save":{"lit":false},"reset":{"lit":true},"swatchShownBeforeSave":"rgb(142, 231, 186)","swatchAfter":"rgb(142, 231, 186)","previewBefore":"rgb(142, 231, 186)","previewAfter":"rgb(142, 231, 186)","realBell":"149+ rgb(142, 231, 186)","focus":"BODY"}
+  [PASS] C3 a changed colour is saved, then row, preview and real bell agree and equal the colour shown at Save :: {"shownBefore":"rgb(142, 231, 186)","after":"rgb(142, 231, 186)","real":"149+ rgb(142, 231, 186)"}
+  [RECORD] C3-save-again :: {"note":"Save greyed after the first press; nothing to press again"}
+  [RECORD] C4-colour-escape :: {"slid":"rgb(212, 206, 54)","afterRows":"142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)","openRows":[],"previewAfter":"rgb(212, 175, 55)","realBell":"149+ rgb(212, 175, 55)","focusAfter":"dsp-rowbtn","saveLit":null,"note":"reading (c) — shown to him"}
+  [PASS] C4 colour-escape: one row open at a time; slide not saved to anyone :: {"openRows":[],"real":"149+ rgb(212, 175, 55)","swatch149":"rgb(212, 175, 55)"}
+  [RECORD] C4-colour-row142-then-row150 :: {"slid":"rgb(212, 206, 54)","afterRows":"142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150*:rgb(59, 130, 246)","openRows":["150"],"midOpen":["142"],"previewAfter":"rgb(212, 175, 55)","realBell":"149+ rgb(212, 175, 55)","focusAfter":"dsp-rowbtn","saveLit":{"lit":false},"note":"reading (c) — shown to him"}
+  [PASS] C4 colour-row142-then-row150: one row open at a time; slide not saved to anyone :: {"openRows":["150"],"real":"149+ rgb(212, 175, 55)","swatch149":"rgb(212, 175, 55)"}
+  [RECORD] C4-colour-row149-again :: {"slid":"rgb(212, 206, 54)","afterRows":"142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)","openRows":[],"previewAfter":"rgb(212, 175, 55)","realBell":"149+ rgb(212, 175, 55)","focusAfter":"dsp-rowbtn","saveLit":null,"note":"reading (c) — shown to him"}
+  [PASS] C4 colour-row149-again: one row open at a time; slide not saved to anyone :: {"openRows":[],"real":"149+ rgb(212, 175, 55)","swatch149":"rgb(212, 175, 55)"}
+  [RECORD] C4-both-escape :: {"slid":"rgb(215, 210, 70)","afterRows":"142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)","openRows":[],"previewAfter":"rgb(212, 175, 55)","realBell":"149+ rgb(212, 175, 55)","focusAfter":"dsp-rowbtn","saveLit":null,"note":"reading (c) — shown to him"}
+  [PASS] C4 both-escape: one row open at a time; slide not saved to anyone :: {"openRows":[],"real":"149+ rgb(212, 175, 55)","swatch149":"rgb(212, 175, 55)"}
+  [RECORD] C4-both-row142-then-row150 :: {"slid":"rgb(215, 210, 70)","afterRows":"142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150*:rgb(59, 130, 246)","openRows":["150"],"midOpen":["142"],"previewAfter":"rgb(212, 175, 55)","realBell":"149+ rgb(212, 175, 55)","focusAfter":"dsp-rowbtn","saveLit":{"lit":false},"note":"reading (c) — shown to him"}
+  [PASS] C4 both-row142-then-row150: one row open at a time; slide not saved to anyone :: {"openRows":["150"],"real":"149+ rgb(212, 175, 55)","swatch149":"rgb(212, 175, 55)"}
+  [RECORD] C4-both-row149-again :: {"slid":"rgb(215, 210, 70)","afterRows":"142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)","openRows":[],"previewAfter":"rgb(212, 175, 55)","realBell":"149+ rgb(212, 175, 55)","focusAfter":"dsp-rowbtn","saveLit":null,"note":"reading (c) — shown to him"}
+  [PASS] C4 both-row149-again: one row open at a time; slide not saved to anyone :: {"openRows":[],"real":"149+ rgb(212, 175, 55)","swatch149":"rgb(212, 175, 55)"}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+a2-hunter-c3+c4: 8 PASS · 0 FAIL · 13 RECORD · 0 NOT WALKED

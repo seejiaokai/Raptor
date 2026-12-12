@@ -87,3 +87,99 @@ describe('Undo and Redo ask softly', () => {
     expect(ask()).toMatchObject({ date: '2026-02-09', soft: true })
   })
 })
+
+/* AN UNDO PRESSED ON ANOTHER PAGE, WITH THE WAR LEFT FROM BALANCES (the fresh Opus read of [LW-RETURN-KEEPS-SEARCH], F2,
+   11 Dec 26): since his D3606 leaving the Leave War from Balances keeps Balances up, so the Undo's landing found Balances
+   standing in the grid's place and the grid's day never shown — the soft ask is dropped while another page stands there
+   (Matrix.tsx). A change out of view is moved to (D672): coming from another page the grid is put in front, as the bell's
+   line does (sync.ts openWarAt). An Undo pressed ON the Leave War while he reads Balances still moves nothing (the Balances
+   builder's 4 — the page he reads is not moved). */
+describe('an Undo from another page with Balances left up (D672, D3606)', () => {
+  it('a holiday added on the grid, Balances left up, Undo pressed on Inputs: the grid in front, the day asked', async () => {
+    const { lwPage, setBalancesUp } = await import('./ui/lwnav')
+    setPage('leavewar')
+    holidayAdd({ kind: 'ph', name: 'National Day', from: '2026-08-10', to: '2026-08-10' })
+    setBalancesUp(true)
+    setPage('inputs')
+    expect(globalUndo().ok).toBe(true)
+    expect(lwPage()).toBe('grid')
+    expect(ask()).toMatchObject({ date: '2026-08-10', soft: true })
+    setBalancesUp(false)
+  })
+  it('the same Undo pressed on the Leave War while he reads Balances: Balances stays', async () => {
+    const { lwPage, setBalancesUp } = await import('./ui/lwnav')
+    setPage('leavewar')
+    holidayAdd({ kind: 'ph', name: 'National Day', from: '2026-08-10', to: '2026-08-10' })
+    setBalancesUp(true)
+    expect(globalUndo().ok).toBe(true)
+    expect(lwPage()).toBe('balances')
+    setBalancesUp(false)
+  })
+  /* WALKER C OF THE RE-WALK (chat 357, 11 Dec 26): the holiday above landed on the grid, but leave PLACED AND APPROVED on
+     the grid (Auto-approve on — `lw.placeApproved`), Balances left up, Undo pressed on Inputs, came forward on Balances:
+     the day undone never shown. Redo the same. */
+  it('leave placed and approved on the grid, Balances left up, Undo then Redo pressed on Inputs: the grid in front, the day asked', async () => {
+    const { lwPage, setBalancesUp } = await import('./ui/lwnav')
+    const { placeApproved } = await import('./state/store')
+    setPage('leavewar')
+    const pid = getState().people[0].id
+    expect(placeApproved([{ personId: pid, date: '2026-09-15' }], 'LL').written).toBe(1)
+    setBalancesUp(true)
+    setPage('inputs')
+    expect(globalUndo().ok).toBe(true)
+    expect(lwPage(), 'Undo: the grid, not Balances').toBe('grid')
+    expect(ask()).toMatchObject({ date: '2026-09-15', soft: true })
+    setBalancesUp(true)
+    setPage('inputs')
+    expect(globalRedo().ok).toBe(true)
+    expect(lwPage(), 'Redo: the grid, not Balances').toBe('grid')
+    setBalancesUp(false)
+  })
+  /* THE FRESH OPUS READ OF THE FIX ABOVE (chat 358, 11 Dec 26): that fix landed on the leave's FIRST day — a day cut from
+     the end of a long approved leave, undone on the grid with the change in view, moved the grid to the leave's start, the
+     day put back out of view (D670, D672). The day that changed is asked: the one covered by one side and not the other. */
+  it('approved leave 1-21 Sep, its last day deleted, Undo then Redo: the day asked is the one changed', async () => {
+    const { placeApproved, changeAbsenceById } = await import('./state/store')
+    const { leaveInputAt } = await import('./sync')
+    setPage('leavewar')
+    const pid = getState().people[0].id
+    const cells = Array.from({ length: 21 }, (_, i) => ({ personId: pid, date: `2026-09-${String(i + 1).padStart(2, '0')}` }))
+    expect(placeApproved(cells, 'LL').written).toBeGreaterThan(0)
+    const iid = String(leaveInputAt(pid, '2026-09-21')!.iid)
+    expect(changeAbsenceById(pid, '2026-09-21', iid, 'removed')).toBeNull()
+    focusDay('2026-09-21')
+    expect(globalUndo().ok).toBe(true)
+    expect(ask(), 'Undo: the day put back').toMatchObject({ date: '2026-09-21', soft: true })
+    focusDay('2026-01-05')
+    expect(globalRedo().ok).toBe(true)
+    expect(ask(), 'Redo: the day taken away again').toMatchObject({ date: '2026-09-21', soft: true })
+  })
+  /* THE FRESH OPUS READ OF THAT FIX (chat 358, F1): a step that changed only an approved leave's WORDS (the drag window's
+     remarks, `lw.reqmeta`) changed no day — pressed on the grid it asked for the leave's first day, so with 1 Sep out of
+     view the grid jumped from the days he was working on (D670); before this job it asked for nothing. Pressed on the war
+     it asks for nothing again; pressed on another page it still brings the grid forward at the leave's first day (D672). */
+  it('only the words of a long approved leave changed: Undo on the grid moves nothing, from Inputs the grid at its first day', async () => {
+    const { placeApproved, inOneWarCommand } = await import('./state/store')
+    const { leaveInputAt } = await import('./sync')
+    const { setLeaveRemarks } = await import('../ui/inputedit')
+    const { lwPage, setBalancesUp } = await import('./ui/lwnav')
+    setPage('leavewar')
+    const pid = getState().people[0].id
+    const cells = Array.from({ length: 21 }, (_, i) => ({ personId: pid, date: `2026-09-${String(i + 1).padStart(2, '0')}` }))
+    expect(placeApproved(cells, 'LL').written).toBeGreaterThan(0)
+    const words = () => inOneWarCommand('lw.reqmeta', () => { setLeaveRemarks(leaveInputAt(pid, '2026-09-18')!, 'new words', pid, [], undefined) })
+    words()
+    focusDay('2026-09-18')
+    const n = ask().seq
+    expect(globalUndo().ok).toBe(true)
+    expect(ask().seq, 'Undo on the grid: no ask').toBe(n)
+    expect(globalRedo().ok).toBe(true)
+    expect(ask().seq, 'Redo on the grid: no ask').toBe(n)
+    setBalancesUp(true)
+    setPage('inputs')
+    expect(globalUndo().ok).toBe(true)
+    expect(lwPage(), 'from Inputs: the grid, not Balances').toBe('grid')
+    expect(ask()).toMatchObject({ date: '2026-09-01', soft: true })
+    setBalancesUp(false)
+  })
+})

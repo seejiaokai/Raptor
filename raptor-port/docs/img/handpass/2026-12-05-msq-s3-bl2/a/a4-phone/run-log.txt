@@ -1,0 +1,21 @@
+v2 · lot a4-phone · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\a\a4-phone · 2026-12-05T17:24:34.822Z
+  signed in ad 
+  [RECORD] C10-admin-list-cards :: {"cats":[],"displayLast":false}
+  [RECORD] C10-display-page :: {"backArrow":true,"backText":"‹","rows":["142","149","150"],"overflow":{"docW":402,"innerW":402,"bodyW":402,"scale":1}}
+  [PASS] C1(P) one column: the preview below the colours; the open card inside the width :: {"lay":{"row":{"x":23,"y":236,"w":356,"h":206,"r":379},"preview":{"x":37,"y":511,"w":328,"h":127,"r":365},"hue":{"x":46,"y":302,"w":310,"h":14,"r":356},"light":{"x":46,"y":361,"w":310,"h":14,"r":356},"save":{"x":37,"y":400,"w":54,"h":28,"r":91},"reset":{"x":97,"y":400,"w":59,"h":28,"r":156},"iw":402},"overflow":{"docW":402,"innerW":402,"bodyW":402,"scale":1}}
+  [RECORD] C10-tap-heights :: {"colourTrack":{"x":46,"y":302,"w":310,"h":14,"r":356},"brightnessTrack":{"x":46,"y":361,"w":310,"h":14,"r":356},"save":{"x":37,"y":400,"w":54,"h":28,"r":91},"reset":{"x":97,"y":400,"w":59,"h":28,"r":156},"note":"the app's finger size is 44px; the slider box heights here"}
+  [RECORD] C1P-save-unmoved :: {"save":{"lit":false},"reset":{"lit":false}}
+  [RECORD] C10-tap-track-far :: {"hue":{"v":340,"min":0,"max":359},"sw":"rgb(226, 121, 156)","save":{"lit":true},"pageMoved":0}
+  [RECORD] C3P-there-and-back-by-taps :: {"startLight":{"v":52,"min":44,"max":88},"lightAtViolet":{"v":73,"min":73,"max":88},"lightBack":{"v":73,"min":45,"max":88},"hueBack":43,"sw":"rgb(231, 205, 142)","equalsGold":false,"save":{"lit":true}}
+  [RECORD] C3P-after-save :: {"openRow":"149","save":{"lit":false},"reset":{"lit":true},"sw":"rgb(231, 205, 142)","note":"reading (d)"}
+  [RECORD] C3P-bell-after-save :: {"show":["142+ rgb(242, 140, 40)","149+ rgb(231, 205, 142)","150+ rgb(59, 130, 246)"],"saved":"rgb(231, 205, 142)"}
+  [PASS] C16(P) row, Save, Reset and scroll keep their place on every Save :: {"moved":[]}
+  [PASS] C17(P) Reset by a tap: 149 gold, kept, row open :: {"st":{"open":"149","hue":{"v":46,"min":0,"max":359},"light":{"v":52,"min":44,"max":88},"save":{"lit":false},"reset":{"lit":false},"focus":"BODY"},"sw":"rgb(212, 175, 55)"}
+  [RECORD] C18P-reset-state :: {"reset":{"lit":false},"save":{"lit":false},"note":"greyed on the starting colour — the reading's case"}
+  [RECORD] C5P-back-arrow-with-slide :: {"slid":"rgb(116, 156, 225)","where":{"page":"admin","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":"DisplaySquadron colours›"},"note":"reading (c)"}
+  [PASS] C5(P) after ‹ and back: saved gold intact, slide not saved, no row open :: {"rows":["142 rgb(242, 140, 40)","149 rgb(212, 175, 55)","150 rgb(59, 130, 246)"]}
+  [RECORD] C4P-doors :: {"afterRow142":["142* rgb(242, 140, 40)","149 rgb(212, 175, 55)","150 rgb(59, 130, 246)"],"afterRow150":["142 rgb(242, 140, 40)","149 rgb(212, 175, 55)","150* rgb(59, 130, 246)"],"reopened149":["142 rgb(242, 140, 40)","149* rgb(212, 175, 55)","150 rgb(59, 130, 246)"],"note":"reading (c) — the slide is dropped by another row, kept off the saved colours"}
+  [RECORD] C10-note :: {"note":"finger drags, flicks, drags above/below the track, scroll starting on a slider: c299-a-finger.mjs (Chromium by CDP touch); WebKit cannot drag by finger in the test browser (walk-scripts.md §4)"}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+a4-phone: 5 PASS · 0 FAIL · 12 RECORD · 0 NOT WALKED

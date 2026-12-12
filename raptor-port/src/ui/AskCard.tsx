@@ -15,9 +15,264 @@ const EDGE = 8         // the card never comes nearer the screen's edge than thi
 const FRAME = '.floatwin, .bidsheet, [role="dialog"], dialog'
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
 
+/* A PRESS OFF THE CARD IS ITS CANCEL, AND PRESSES NOTHING ELSE (his D3225, 5 Dec 26 — card 87's A: a question card closes
+   on a click or tap anywhere off it, as a menu does; Cancel's effect — nothing deleted or saved, the choice that raised it
+   still picked; every question card alike. And, ruled D3286 (4 Dec 26 — question R1's A, "the tap only closes the card"):
+   a tap off the card that lands on another control closes the card only and presses nothing, a second tap an ordinary
+   one — before it, another chip on the posting sheet both closed the card and was pressed). Heard on the window, in the capture phase, ahead of every other listener on the page — the
+   sheets' and windows' own "a press outside closes me" (document, capture), React's (the app's root) — so a press off
+   the card reaches none of them: the window or sheet it stands in stays up. A press ON the card is the card's, untouched.
+
+   THE REST OF THAT ONE PRESS IS EATEN — `swallowRest`, RESHAPED (chat 266; the plan and why:
+   docs/superpowers/plans/2026-12-05-msq-s2-u6d-pressoff-reshape.md — three rounds of reads had each found new faults in
+   the fixes to this one mechanism, every one of them where a key, or another pointer, was let change it). Three rules,
+   each standing alone:
+   1. ONLY WHAT A POINTER MADE IS EATEN. What the keyboard made passes, and changes nothing: a click with no press count
+      (Enter, Space — `detail` 0), and the ONE context menu that follows the keyboard's own menu key going down (the
+      Menu key, Shift+F10) and is not the right button's — that key's coming up never allows a second (the plan's
+      read, GPT-6 Astra 3). No key ever ends the swallow, holds it or opens it.
+   2. IT IS ONE POINTER'S. Only that pointer's own let-go (its id) starts the end — 400 ms for what is left of the
+      press, then it is over — and only its own cancel (the browser took the press for a scroll) ends it at once.
+      Another pointer's move, let-go or click is nothing to it, and NO CLICK ENDS IT: a click is eaten and ends nothing
+      (the plan's read — a mouse held since before the press and let go first, GPT-6 Astra 1; a left click inside a
+      held right press, fresh Opus O-R2).
+   3. THE NEXT PRESS IS ALWAYS AN ORDINARY ONE. Any press begun after it — any pointer — ends the swallow and is never
+      eaten, so nothing here can outlive the press after it; only another finger of the same touch (not a press of its
+      own, by the browser's own count) is eaten with this one, so it starts no drag of a sheet under it.
+   NOT COVERED, ON PURPOSE: two pointing devices pressed at once (a finger held off the card, then a mouse press) — the
+   second is the next press, rule 3, and the first's lift is then an ordinary one; the other choice, eating the second
+   device's presses while the first is held, could leave a device dead after one lost let-go. */
+/* every question card: this file's, and the input window's own ✕ card */
+const QUESTION_CARD = '.askcard, .inped-xask'
+/* a question that BLOCKS, standing in front of the form and of every card: the OIL question, the upchit summary, the
+   medical clash, the document ask (the input window's `sheets`, and the same four wherever else the app opens them —
+   his D3292, 4 Dec 26: a press on one of these in front of ANY question card is that question's, one press, never two) */
+const BLOCKING_QUESTION = '.upconf-pop'
+/* what a press makes after its down */
+const REST = ['pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click', 'auxclick', 'dblclick', 'contextmenu'] as const
+const TAIL_MS = 400
+let restOff: (() => void) | null = null
+/* eat the rest of the press that pointer `id` has just begun */
+function swallowRest(id: number): void {
+  restOff?.()
+  let timer = 0
+  /* the last thing heard was the keyboard's own menu key (rule 1) */
+  let menuKey = false
+  const eat = (e: Event) => {
+    const m = e as MouseEvent
+    if ((e.type === 'click' || e.type === 'auxclick') && m.detail === 0) return
+    if (e.type === 'contextmenu' && menuKey && m.button !== 2) { menuKey = false; return }
+    menuKey = false
+    e.stopPropagation()
+    /* (a touch's end refused → the browser makes no mouse events and no click for it; a mouse's down → no focus moved, no
+       text picked; a click → nothing pressed. touchstart only stopped: refusing it would stop the page from scrolling) */
+    if (e.cancelable && e.type !== 'touchstart' && e.type !== 'pointerup') e.preventDefault()
+    if (e.type === 'pointerup' && (e as PointerEvent).pointerId === id && !timer) timer = window.setTimeout(off, TAIL_MS)
+  }
+  const down = (e: PointerEvent) => {
+    if (e.isPrimary === false) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); return }
+    off()
+  }
+  const cancel = (e: PointerEvent) => { if (e.pointerId === id) off() }
+  /* (the key's first DOWN only — never its coming up: its menu comes at the down or after the up, by the browser, and is
+     the one this allows. A key's REPEAT while held changes nothing: it neither allows a second menu nor takes away the
+     first, still to come — the built code's read, fresh Opus F1 / GPT-6 Astra A1) */
+  const key = (e: KeyboardEvent) => { if (!e.repeat) menuKey = e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey) }
+  const off = () => {
+    if (restOff !== off) return
+    restOff = null
+    window.clearTimeout(timer)
+    for (const t of REST) window.removeEventListener(t, eat, true)
+    window.removeEventListener('pointerdown', down, true)
+    window.removeEventListener('pointercancel', cancel, true)
+    window.removeEventListener('keydown', key, true)
+  }
+  restOff = off
+  for (const t of REST) window.addEventListener(t, eat, { capture: true, passive: t === 'touchstart' })
+  window.addEventListener('pointerdown', down, true)
+  window.addEventListener('pointercancel', cancel, true)
+  window.addEventListener('keydown', key, true)
+}
+
+/* ONE DOUBLE-CLICK IS ONE PRESS (the code read's fresh Opus F1, chat 256): a card raised by a click — Delete, a date picked
+   on the calendar — and the second half of that same double-click or double tap, landing where the first did, was a press
+   off the card and answered its Cancel: the card showed and went. A press within the double-click time (400 ms, DateBox's)
+   of the let-go of THE PRESS THAT RAISED THE CARD, and within 24 px of where it went down, is its second half — swallowed,
+   the card left up, as DateBox's tap patch does for the calendar ("the same tap made twice does nothing more").
+   THE PRESS THAT RAISED IT, RESHAPED (chat 266): the press DURING WHOSE OWN EVENTS the card came up — its down, its
+   let-go or its click still being heard as the card is drawn (`live`: set by each of them, cleared at the end of that
+   turn of the page's work, and at once by a key) — never merely a recent press. So a card raised by the keyboard, by a
+   timer or by a save's answer has none, whatever was clicked just before (GPT-6 Astra 3). Kept by reference, so a later
+   click never stands in for it. Heard on the window from this file's load, ahead of any card's own listener. Its second
+   half is a press by the same kind of pointer and the same button (`kind`, `button` — the plan's read, GPT-6 Astra 2: a
+   right or middle press, or a finger after a mouse, on the same spot is a press off the card like any other). */
+const DOUBLE_MS = 400, DOUBLE_PX = 24
+interface Press { x: number; y: number; end: number | null; kind: string; button: number; id: number }
+let lastPress: Press | null = null
+let live: Press | null = null
+let liveOff = 0
+const hear = (p: Press | null) => {
+  live = p
+  window.clearTimeout(liveOff)
+  if (p) liveOff = window.setTimeout(() => { live = null }, 0)
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('pointerdown', e => { if (e.isPrimary !== false) hear(lastPress = { x: e.clientX, y: e.clientY, end: null, kind: e.pointerType, button: e.button, id: e.pointerId }) }, true)
+  /* (its let-go is ITS OWN pointer's up, and it lets go ONCE: the up of a primary pointer, with its id, while it has not
+     let go yet. Each of the three stands alone, and each has been the door for something else to stamp the let-go
+     afresh — a tap long after it then taken for the second half of its double-tap, eaten, the card left up:
+     - the id: another pointer's up or click never renews it (the built code's read, GPT-6 Astra A2);
+     - primary: a browser may give a retired id to a later finger, and a finger that lands while another is down is not
+       a primary one — the id test had REPLACED this one (the two fixes' re-read, GPT-6 Astra and the fresh Opus F1,
+       chat 270);
+     - once: an up with its id and no down of its own heard — a mouse's id never changes — is not its let-go either,
+       and with the let-go already stamped no later up of any kind can move it (chat 272).
+     Pinned by askcard-twofix-{astra,opus}.test.tsx and askcard-letgo-once.test.tsx.) */
+  window.addEventListener('pointerup', e => {
+    if (!lastPress || e.isPrimary === false || e.pointerId !== lastPress.id || lastPress.end !== null) return
+    lastPress.end = performance.now()
+    hear(lastPress)
+  }, true)
+  /* (a click the keyboard made — Enter or Space, `detail` 0 — is a key: a card it raises has no raising press. A
+     pointer's click, once the press has let go, makes it live again — a touch's click can come a turn later than its
+     up — and stamps nothing) */
+  window.addEventListener('click', e => { if (e.detail === 0) hear(null); else if (lastPress && lastPress.end !== null) hear(lastPress) }, true)
+  window.addEventListener('keydown', () => hear(null), true)
+}
+
+/* THE SECOND TAP OF A DOUBLE TAP ON AN ANSWER PRESSES NOTHING (G1-fix2 item 13 — the full check's C-G08, reproduced by the
+   host 2 of 2 on his iPhone; his design lesson 51: the second tap of a double tap presses nothing on what arrives). An
+   answer takes the card away, and what arrives under the finger — after Discard the squadron picked, the ☰ menu still open
+   with its "Quals" link where Discard stood — took the second tap of the same double tap. So once an answer is pressed by
+   a pointer, the next press is eaten whole (`swallowRest`) when it comes within ANSWER_TWIN_MS of that press's let-go,
+   within DOUBLE_PX of where it went down, by the same kind of pointer and button — the twin rule above, for the card's
+   answers. Any other press ends it and goes through; so does the time running out. A key's answer has no twin. */
+const ANSWER_TWIN_MS = 500
+let answerOff: (() => void) | null = null
+// eslint-disable-next-line react-doctor/only-export-components -- it reads the press this file's own twin rule keeps (lastPress, live); moved out, that press record would have to leave its one home and be shared by two files
+export function eatAnswerTwin(): void {
+  answerOff?.()
+  const p = lastPress
+  if (!p || p.end === null || live !== p) return
+  const until = p.end + ANSWER_TWIN_MS
+  const down = (e: PointerEvent) => {
+    off()
+    if (e.isPrimary === false || e.pointerType !== p.kind || e.button !== p.button) return
+    if (performance.now() > until || Math.hypot(e.clientX - p.x, e.clientY - p.y) >= DOUBLE_PX) return
+    /* (immediate: a card the answer brought up — the Tracker's question after Discard — never takes it as a press off it) */
+    e.stopImmediatePropagation()
+    if (e.cancelable) e.preventDefault()
+    swallowRest(e.pointerId)
+  }
+  const timer = window.setTimeout(() => off(), Math.max(0, until - performance.now()))
+  /* (a key pressed meanwhile is something else he did — Escape raising a card again at the same place — so the next press
+     is an ordinary one: a key ends it, as a key ends the raising press's twin above) */
+  const key = () => off()
+  const off = () => {
+    if (answerOff !== off) return
+    answerOff = null
+    window.clearTimeout(timer)
+    window.removeEventListener('pointerdown', down, true)
+    window.removeEventListener('keydown', key, true)
+  }
+  answerOff = off
+  window.addEventListener('pointerdown', down, true)
+  window.addEventListener('keydown', key, true)
+}
+/** the eater above ended now, whatever is left of its half second — module state that outlives a page, so the test
+ *  set-ups end it between tests (test-support/msq-guard-testkit.ts guardTeardown; the OIL test file's afterEach): a test
+ *  ending on an answer must never eat the next test's first press (G1-fix3 item 5 — the third reads' Opus F3) */
+// eslint-disable-next-line react-doctor/only-export-components -- the eater's own off switch, beside the eater whose state it ends (answerOff lives only here)
+export function resetAnswerTwin(): void {
+  answerOff?.()
+}
+
+/* NOTHING MOVES BEHIND A QUESTION BEFORE HIS ANSWER (G1-fix2 item 14 — the full check's C-G07(i) on a desktop and a phone,
+   and W-E on the Tracker's Crew box; his D3349: Keep editing leaves him where he was, the form as it stood). The browser
+   keeps its own text undo for the page: with "Discard what you typed?" standing, Ctrl+Z emptied the boxes behind it, the
+   card still up, and Ctrl+Y or Ctrl+Shift+Z put back what had been undone. While a question card stands those keys do
+   nothing — Ctrl or Cmd with Z, Y, or Shift and Z — heard on the window first, so neither the browser nor any of the app's
+   own key handlers acts on them; and an undo or redo the browser starts another way (its Edit menu, an iPhone's shake) is
+   meant to be refused as it begins, through its `beforeinput` — UNSEEN ON HIS iPHONE: whether Safari lets a shake's undo be
+   refused so has not been seen (the third reads' Fable note, item 14); a walk settles it — shake his iPhone with a card
+   standing over typed boxes. Every other key, the card's own buttons and Escape, Enter and Tab among them, is as before. (Armed as the
+   card is drawn, before any key can land.)
+   EVERY QUESTION CARD, NOT ONE (G1-fix3 item 6 — the third reads' Opus L1, reproduced with real keys: behind the Input
+   window's own "Close it and lose them?" Ctrl+Z put the Remarks back to what they were, the question still up). So the
+   block lives here: every AskCard holds it while it is drawn ("Discard what you typed?" among them), and a question drawn
+   without AskCard — the Input window's own (InputWindow.tsx) — calls it while its card stands. `on` — the card stands */
+// eslint-disable-next-line react-doctor/only-export-components -- the question cards' one key rule, beside the card that holds it; the Input window's own card, drawn without AskCard, calls it too
+export function useNoTextUndoBehind(on: boolean): void {
+  useLayoutEffect(() => {
+    if (!on) return
+    const keys = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return
+      const k = e.key.toLowerCase()
+      if (k !== 'z' && k !== 'y') return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+    }
+    const edits = (e: InputEvent) => { if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') e.preventDefault() }
+    window.addEventListener('keydown', keys, true)
+    window.addEventListener('beforeinput', edits, true)
+    return () => {
+      window.removeEventListener('keydown', keys, true)
+      window.removeEventListener('beforeinput', edits, true)
+    }
+  }, [on])
+}
+
+/** a press anywhere off `card` answers the card so (its Cancel), and presses nothing else — while `cancel` is given */
+export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: (() => void) | null | undefined): void {
+  const cancelRef = useRef(cancel)
+  useLayoutEffect(() => { cancelRef.current = cancel })
+  const on = !!cancel
+  /* (armed as the card is drawn, in the same turn — so the press that raised it is read while it is still being heard,
+     and no press can land between the card showing and this hearing it) */
+  useLayoutEffect(() => {
+    if (!on) return
+    /* the press that raised this card (above), or none: its double-click's second half is not a press off it */
+    const raiser = live
+    let twinChecked = false
+    const down = (e: PointerEvent) => {
+      const c = card.current
+      const t = e.target as Node | null
+      if (!c || !c.isConnected || (t && c.contains(t))) return
+      /* (a second finger or button during one press is that press's) */
+      if (e.isPrimary === false) return
+      /* (a press on ANOTHER question card — two up at once, reached by the keys: the ✕ card up and the opened day's Delete
+         key pressed — is that card's: this one goes as its Cancel, the press goes on to the button it landed on — the
+         scenario design's Fable 36, chat 253; asked before the twin, so it is never taken for this card's double-click's
+         second half — the fixes' re-read, GPT-6 Astra 2, chat 260) */
+      if (t instanceof Element && t.closest(QUESTION_CARD)) { cancelRef.current?.(); return }
+      /* (…and a press on a BLOCKING QUESTION standing in front of this card is that question's, the same way: this card
+         goes as its Cancel and the press goes on to the answer it landed on — his D3287, "the first click on the OIL
+         question that Add opens picks its answer". The input window sets its OWN cards down as such a question opens;
+         a card of another window — the opened day's "Delete this input?", raised by the Delete key, the keys then moved
+         to the window's Add — it cannot reach, and that card ate the first press on "Yes" (the read's GPT-6 Astra F1 /
+         fresh Opus F1, chat 275). Never a question this card stands INSIDE: a press there, off the card, is still a
+         press off it) */
+      if (t instanceof Element) { const q = t.closest(BLOCKING_QUESTION); if (q && !q.contains(c)) { cancelRef.current?.(); return } }
+      e.stopPropagation()
+      if (e.cancelable) e.preventDefault()
+      swallowRest(e.pointerId)
+      if (!twinChecked) {
+        twinChecked = true
+        if (raiser && raiser.end !== null && e.pointerType === raiser.kind && e.button === raiser.button
+          && performance.now() - raiser.end < DOUBLE_MS && Math.hypot(e.clientX - raiser.x, e.clientY - raiser.y) < DOUBLE_PX) return
+      }
+      cancelRef.current?.()
+    }
+    window.addEventListener('pointerdown', down, true)
+    return () => window.removeEventListener('pointerdown', down, true)
+  }, [on, card])
+}
+
 export interface AskCardProps {
   /** the control pressed — the card hangs from it */
   at: HTMLElement | null | undefined
+  /** the card's safe answer — its Cancel (Keep, Stay in, Keep editing): a press anywhere off the card answers so (D3225) */
+  onCancel: () => void
   /** the control lies outside the asking window: draw the card in the control's own window or page, over the rest */
   portal?: boolean
   testid: string
@@ -31,9 +286,12 @@ export interface AskCardProps {
   /** Escape anywhere on the page answers the card so (its safe answer), wherever the keyboard is — for a card in a sheet
    *  that leaves Escape to it (the Leave War's Sheet does while a card stands in it) */
   onEscape?: () => void
+  /** look A, "Panel" (his D3614): the menus' surface and edge — for "Discard what you typed?" alone until [QCARD-REDESIGN]
+   *  makes it every card's look (the G1-2 brief's Fable check F7) */
+  look?: 'panel'
 }
 
-export function AskCard({ at, portal, testid, label, question, sub, children, onKeyDown, onEscape }: AskCardProps) {
+export function AskCard({ at, onCancel, portal, testid, label, question, sub, children, onKeyDown, onEscape, look }: AskCardProps) {
   const escRef = useRef(onEscape)
   useLayoutEffect(() => { escRef.current = onEscape })
   useEffect(() => {
@@ -43,7 +301,21 @@ export function AskCard({ at, portal, testid, label, question, sub, children, on
     return () => document.removeEventListener('keydown', k)
   }, [!onEscape])  // eslint-disable-line react-hooks/exhaustive-deps -- armed once while a handler is given; the latest is read through escRef
   const card = useRef<HTMLDivElement>(null)
+  useOffCard(card, onCancel)
+  /* (the text-undo keys held while it stands — every question card, G1-fix3 item 6) */
+  useNoTextUndoBehind(true)
   const [pos, setPos] = useState<{ left: number; top: number; px: number; side: 'below' | 'above' } | null>(null)
+  /* THE CARD ANSWERS A TAP ITSELF (the walk's P-F2, chat 246 — WebKit, his iPhone's engine): a finger on the card's words
+     lands on something that answers no tap, and WebKit then moves the tap to the nearest thing near the finger that does
+     — on the posting sheet the SANS chip the card hangs over, which saved SANS. An element with its own tap handler is
+     one WebKit counts as answering, so the tap stays on the card and does nothing. React's own handlers sit on the
+     app's root, not here, so this one is put on the element itself; it does nothing. */
+  useLayoutEffect(() => {
+    const el = card.current
+    if (!el) return
+    el.onclick = () => {}
+    return () => { el.onclick = null }
+  }, [])
 
   useLayoutEffect(() => {
     const n = card.current
@@ -60,7 +332,10 @@ export function AskCard({ at, portal, testid, label, question, sub, children, on
       const fr = fw ? fw.getBoundingClientRect() : null
       const lo = fr && fr.width >= 316 ? Math.max(EDGE, fr.left + 4) : EDGE
       const hi = fr && fr.width >= 316 ? Math.min(vw - EDGE, fr.right - 4) : vw - EDGE
-      const W = c.offsetWidth, H = c.offsetHeight
+      /* the card's size as drawn, parts of a pixel kept (chat 344): offsetWidth and offsetHeight are whole pixels, so a card
+         112.3 tall hung above its control stood 9.3 from it, and one at the control's right edge a part of a pixel off it */
+      const o = c.getBoundingClientRect()
+      const W = o.width, H = o.height
       let left: number, top: number, side: 'below' | 'above' = 'below'
       if (r) {
         const mid = (r.left + r.right) / 2
@@ -77,10 +352,15 @@ export function AskCard({ at, portal, testid, label, question, sub, children, on
       const px = r ? Math.min(Math.max((r.left + r.right) / 2 - left, 14), W - 14) : W - 22
       /* a sheet moved by a transform is the fixed card's frame of reference: where the card stands now, less the left and
          top it was given, is where (0, 0) lands — subtracted */
-      const o = c.getBoundingClientRect()
       const ox = o.left - (parseFloat(c.style.left) || 0), oy = o.top - (parseFloat(c.style.top) || 0)
-      const next = { left: Math.round(left - ox), top: Math.round(top - oy), px: Math.round(px), side }
-      setPos(p => p && p.left === next.left && p.top === next.top && p.px === next.px && p.side === next.side ? p : next)
+      /* NOT ROUNDED to whole pixels (chat 344): a control whose edge sits on a part of a pixel — a top-bar tab under
+         Linux's fonts, its lower edge at 47.5 — put a rounded card 9.5 from it, and on his iPhone, three screen dots to a
+         pixel, a rounded half pixel is a dot or two out. Placed exactly, the gap is GAP on any font, and the browser lines
+         both edges up with the screen's dots alike. The layout keeps a place to 1/64 of a pixel, so one read back can
+         differ from the one given by under that: not a move, and no new place is set for it. */
+      const next = { left: left - ox, top: top - oy, px: Math.round(px), side }
+      const same = (a: number, b: number) => Math.abs(a - b) < 0.05
+      setPos(p => p && same(p.left, next.left) && same(p.top, next.top) && p.px === next.px && p.side === next.side ? p : next)
     }
     place()
     window.addEventListener('resize', place)
@@ -106,7 +386,7 @@ export function AskCard({ at, portal, testid, label, question, sub, children, on
 
   const node = (
     /* eslint-disable-next-line react-doctor/prefer-html-dialog -- a question hanging from a control inside a window or sheet: it leaves the page behind working (D641) and moves with its control; a <dialog> would open in the top layer, cut from the control it points at */
-    <div ref={card} role="alertdialog" aria-label={label} className={`askcard ${pos ? 'ac-' + pos.side : 'ac-measure'}${portal ? ' ac-over' : ''}`} data-testid={testid}
+    <div ref={card} role="alertdialog" aria-label={label} className={`askcard ${pos ? 'ac-' + pos.side : 'ac-measure'}${portal ? ' ac-over' : ''}${look === 'panel' ? ' ac-panel' : ''}`} data-testid={testid}
       onKeyDown={onKeyDown} onFocus={() => { hadFocus.current = true }}
       style={pos ? { left: pos.left, top: pos.top, ['--ac-px' as any]: pos.px + 'px' } : undefined}>
       <span className="askcard-q">{question}</span>

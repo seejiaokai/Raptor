@@ -15,7 +15,9 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { WarInput } from '../absences'
-import { addDays, codeInWords, displayCell, formatCell, LEAVE_TYPES, parseCell, type BidState, type CounterName, type Half, type Portion, type PostOutcome } from '../engine'
+import { addDays, codeInWords, displayCell, formatCell, LEAVE_TYPES, parseCell, warHolding, type BidState, type CounterName, type Half, type Portion, type PostOutcome } from '../engine'
+import type { FormCount } from '../../state/guard'
+import { changedBoxes } from './sheetcount'
 import { OutcomeChips, PostAct, PostField, PostLine, PostWarn, UndoPosting, usePostingFocus } from './OutcomeChips'
 import { outcomeLine } from './outcomewords'
 import '../../ui/postout.css'
@@ -29,7 +31,7 @@ import { OilAmount } from './OilAmount'
 import { oilAmountText, oilNumber, oilStart, type OilPick } from './oilamountwords'
 import { DecideMark, DeleteChip, MoveChip } from './SheetActions'
 import { RangePicker, type Range } from './RangePicker'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
 import { DateBox } from '../../ui/DateBox'
 import { AskCard } from '../../ui/AskCard'
 import { isLwOnScreen, subLwScreen } from '../state/screen'
@@ -450,6 +452,10 @@ export function BidPicker({
      about to be placed, and the leave tap writes them with it. Not on an approved leave — its Note opens its remarks. */
   const [draft, setDraft] = useState<ReqDraft>(emptyDraft)
   const [heldEdit, setHeldEdit] = useState<ReqDraft | null>(null)
+  /* G1-1 — EACH BOX AS THE WINDOW OPENED (his D3613 Q-B: a box counts while it differs from how the form opened): read once,
+     from the very values the boxes above were seeded with — a Duration on its own half, the Grant OIL boxes filled from the
+     day's award (an auto-filled box is not counted until changed) — so a box put back as it opened counts nothing */
+  const [opened] = useState(() => ({ portion, pick, oilNote, oilGiven, oilAmount: [oilPick, oilOther], poOutcome, poDate, piDate }))
   /** The cells a range covers, for the store's questions about them. */
   const spanCells = (r: Range) => {
     const out: { personId: string; date: string }[] = []
@@ -781,10 +787,29 @@ export function BidPicker({
   const refusedType = !onlyPortion && decide?.state === 'refused' ? parseCell(current)?.type ?? null : null
   const lit = dayLeave?.type ?? (refusedType && LEAVE_TYPES.some(t => t.type === refusedType) ? refusedType : null)
 
+  /* G1-1 — WHAT A DOOR WOULD LOSE OF THIS WINDOW (his D3349; D3613 Q-A "a Leave War sheet that loses its words", Q-B one
+     control one box, a pick too, Q-B2 a file picked always asks, Q-G what is kept is not lost; the survey docs/superpowers/
+     briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md row 1). A door closes it by `closeKeeping`, which saves a held bid's
+     words and an approved leave's (never counted); everything else here goes: a new bid's Remarks, till and Document (only
+     while the box is the new bid's), the Duration, the range picked (`span` — a range back to the day tapped is the one day,
+     D1332), "All n days" or the day, Grant OIL's reason, giver and amount (the pick and its "other" box one box), Post out's
+     outcome and date, Post in's date. The record it edits: a held bid's day, in the change stream's names (store.ts
+     lwDecompose — `lw.cell`, `<war>:<person>:<date>`, the list setRequestWords writes) */
+  const newBid = !held && !leaveRow ? draft : emptyDraft()
+  const heldWar = held ? warHolding(st.wars, date) : undefined
+  const count: FormCount = {
+    boxes: changedBoxes(
+      [newBid.remarks, newBid.till, newBid.docIds, portion, span, pick, oilNote, oilGiven, [oilPick, oilOther], poOutcome, poDate, piDate],
+      ['', undefined, [], opened.portion, null, opened.pick, opened.oilNote, opened.oilGiven, opened.oilAmount, opened.poOutcome, opened.poDate, opened.piDate],
+    ),
+    ...(newBid.docIds.length ? { always: true } : {}),
+    ...(heldWar ? { record: { coll: 'lw.cell', id: `${heldWar.period.id}:${personId}:${date}` } } : {}),
+  }
+
   return (
     /* its spoken name follows what it is — "Post out" / "Post in" while a posting, as its head says (chat 197, the fresh
        Opus read's 4) */
-    <Sheet testid="bid-picker" label={posting ?? 'Place a bid'} onClose={closeKeeping}>
+    <Sheet testid="bid-picker" label={posting ?? 'Place a bid'} onClose={closeKeeping} count={count}>
       {/* THE TITLE BAR (round 3): the name, the day, the admin's switch and ✕ — "now LL" went (change 7: the lit button
           says which leave the day holds, D1331 its half) */}
       <div className="bidsheet-hd">
@@ -795,9 +820,7 @@ export function BidPicker({
           : <span className="dt when">{whole ? compactSpan(whole.from, whole.to) : dayLabel(date)}</span>}
         {/* Auto-approve is the leave's; it steps aside with the leave's parts */}
         {isAdmin && !posting && <ApproveSwitch testid="bid-approve-tick" on={approve} onChange={v => { setApprove(v); confirming.current = null }} />}
-        <button className="x" data-testid="bid-cancel" onClick={closeKeeping} aria-label="Cancel">
-          ✕
-        </button>
+        <SheetX testid="bid-cancel" label="Cancel" />
       </div>
       {!posting && (<>
       <DayLine days={lineDays} />
@@ -1133,7 +1156,8 @@ export function BidPicker({
           {blockedFor && blockedFor(poOutcome) && <PostWarn testid="po-blocked">{blockedFor(poOutcome)}</PostWarn>}
           <div className="po-foot">
             {/* A DELETE ASKS TWICE (D287 (3)) — its second ask a card hanging from this button (owner D1628, 4 Nov 26), in
-                place of the button's own "Tap again to delete"; pressed again while it is up, the question stays.
+                place of the button's own "Tap again to delete"; pressed again while it is up, the card goes as its Cancel (a
+                press off it — his D3225), save the second half of the double-click that raised it, which leaves it up.
                 THE APP'S BLUE MAIN BUTTON (D2653 b), in the posting button's own size and place: his 18 Aug 26 direction of
                 a muted grey chip was given when it sat among the bid buttons, and is set aside for this sheet. */}
             <button
@@ -1151,7 +1175,7 @@ export function BidPicker({
             </button>
           </div>
           {delArmed && (
-            <AskCard at={poBtn.current} testid="po-delete-ask" label={`Delete ${callsign}?`} question={`Delete ${callsign}?`}
+            <AskCard at={poBtn.current} onCancel={() => setDelArmed(false)} testid="po-delete-ask" label={`Delete ${callsign}?`} question={`Delete ${callsign}?`}
               sub={outcomeLine('delete', poDate, !!hasAccount)}
               onEscape={() => setDelArmed(false)}>
               {/* the Leave War's Delete look, a dashed grey edge, never red (his D2732 Q4, D332) — on the Leave War's
@@ -1286,7 +1310,7 @@ export function RaptorSheet({
      pointer to the Inputs page and loses leave's word. */
   const leave = !creditShown && LEAVE_TYPES.some(t => t.type === code.replace(/\*/g, ''))
   return (
-    <Sheet testid="raptor-sheet" label={creditShown ? 'OIL the app credited' : 'Leave filed on the Inputs page'} onClose={onClose}>
+    <Sheet testid="raptor-sheet" label={creditShown ? 'OIL the app credited' : 'Leave filed on the Inputs page'} onClose={onClose} showOnly>
       <div className="bidsheet-hd">
         <span className="who">{callsign}</span>
         <span className="dt when">{dayLabel(date)}</span>
@@ -1294,9 +1318,7 @@ export function RaptorSheet({
             code — "FO*", "HO*", as on the grid (D1306), where this line read "<HO" with none — and a half day in words, never
             the arrows the grid no longer draws (D1160); an HO's half is the code's own, an FO is whole (as its box) */}
         <span className="cur">{codeInWords(code, !!creditShown, creditShown && creditShown.code !== 'HO' ? null : undefined)}{creditShown || leave ? ' · approved' : ''}</span>
-        <button className="x" data-testid="bid-cancel" onClick={onClose} aria-label="Close">
-          ✕
-        </button>
+        <SheetX testid="bid-cancel" label="Close" />
       </div>
       {/* THIS SHEET USED TO TELL AN OIL CREDIT IT CAME FROM THE INPUTS PAGE
           (fixed 21 Sep 26). Both kinds of cell the schedule owns open here,
@@ -1390,14 +1412,12 @@ export function AwardSheet({
   onClose: () => void
 }) {
   return (
-    <Sheet testid="award-sheet" label="Your OIL award" onClose={onClose}>
+    <Sheet testid="award-sheet" label="Your OIL award" onClose={onClose} showOnly>
       <div className="bidsheet-hd">
         <span className="who">{callsign}</span>
         <span className="dt when">{dayLabel(date)}</span>
         <span className="cur">{award.code} · OIL award</span>
-        <button className="x" data-testid="award-close" onClick={onClose} aria-label="Close">
-          ✕
-        </button>
+        <SheetX testid="award-close" label="Close" />
       </div>
       <div className="bidsheet-row">
         <span className="lab">Where it came from</span>
@@ -1490,9 +1510,7 @@ export function PostOutSheet({
       <div className="bidsheet-hd">
         <span className="who">{callsign}</span>
         <PostAct act="Post out" testid="postout-title" />
-        <button className="x" data-testid="postout-cancel" onClick={onClose} aria-label="Close">
-          ✕
-        </button>
+        <SheetX testid="postout-cancel" label="Close" />
       </div>
       <div className="po-form">
       {locked && <PostWarn testid="postout-locked">{lockedWhy}</PostWarn>}
@@ -1504,9 +1522,9 @@ export function PostOutSheet({
           /* a chip tapped while the date asks is "not that after all": the date goes back to the one that stands */
           if (askDate !== null) { setAskDate(null); return }
           if (o === 'delete') { setDelArm(true); return }
-          /* the armed Delete tapped again is "not that after all" — back to the posting as it stands, never a change to
-             "nothing else" (the chips' un-choose would otherwise commit 'none' behind his back) */
-          if (delArm) { setDelArm(false); if (o === 'none') return }
+          /* another chip tapped while Delete is armed is "not that after all, this one": the armed Delete goes and the chip
+             tapped is saved (a lit chip tapped sends nothing — his D3164 — so the armed Delete is left by its card's Cancel) */
+          if (delArm) setDelArm(false)
           setErr(onChange(poFrom, o) || '')
         }} />}
       <PostField label="PO from">
@@ -1535,7 +1553,7 @@ export function PostOutSheet({
           deletes him at once "Delete Hex now?" — Delete deletes, Cancel puts the chip or the date back as it was (a chip
           tapped still does too). In place of the row button "Tap again to delete Hex". */}
       {armed && (
-        <AskCard testid="postout-delete-ask"
+        <AskCard testid="postout-delete-ask" onCancel={() => { setDelArm(false); setAskDate(null) }}
           at={document.querySelector<HTMLElement>(askDate !== null ? '[data-testid="postout-date"]' : '[data-testid="postout-delete"]')}
           label={askDate !== null ? `Delete ${callsign} now?` : `Delete ${callsign}?`}
           question={askDate !== null ? `Delete ${callsign} now?` : `Delete ${callsign}?`}
@@ -1609,9 +1627,7 @@ export function PostInSheet({
       <div className="bidsheet-hd">
         <span className="who">{callsign}</span>
         <PostAct act="Post in" testid="postin-title" />
-        <button className="x" data-testid="postin-cancel" onClick={onClose} aria-label="Close">
-          ✕
-        </button>
+        <SheetX testid="postin-cancel" label="Close" />
       </div>
       <div className="po-form">
       {locked && <PostWarn testid="postin-locked">{lockedWhy}</PostWarn>}

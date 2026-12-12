@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Users: a squadron pick clears the Filter</title>
+<style>
+/* VOICE: a plain working note to one man, in the app's own dark look
+   IDEA: the app's own Admin card — the pictures are the page
+   PICTURE: real screenshots, today beside proposed, the changed places ringed in amber
+   COLOUR and TYPE: the app's night ground, its cyan for links, amber only for the rings' key
+   LAYOUT: questions first, then desktop and phone, each a row of three numbered pictures */
+:root{color-scheme:dark;--bg:#0b0d10;--card:#14181d;--line:#262c33;--ink:#e8edf2;--dim:#9aa6b2;--cy:#3cc8e6;--am:#ffb020}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px)}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h2{font-size:22px;margin:40px 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+.dim{color:var(--dim)}
+.now{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:20px 0 8px}
+.now h2{margin:0 0 10px;font-size:18px}
+.now ol{margin:0;padding-left:0;list-style:none}
+.now li{margin:8px 0}
+.qn{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;border-radius:8px;background:var(--cy);color:#05202a;font-weight:700;margin-right:8px}
+a{color:var(--cy)}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:10px 0 6px}
+.row.ph{grid-template-columns:repeat(3,minmax(0,1fr));max-width:900px}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+figure img{display:block;width:100%;height:auto;cursor:zoom-in}
+figcaption{padding:10px 12px 12px;font-size:14px;color:var(--dim)}
+figcaption b{color:var(--ink)}
+.n{display:inline-block;background:#232a32;color:var(--ink);border-radius:6px;padding:0 7px;margin-right:6px;font-weight:700}
+.key{display:inline-block;width:14px;height:14px;border:3px solid var(--am);border-radius:3px;vertical-align:-2px;margin-right:6px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:18px 0}
+.q h3{margin:0 0 8px;font-size:19px}
+.choice{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:#10141a}
+.choice h4{margin:0 0 4px;font-size:16px}
+.rec{color:var(--cy);font-weight:600}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:52px 10px 10px;z-index:9}
+#zoom.on{display:flex}
+#zoom img{max-width:100%;max-height:100%;object-fit:contain}
+#zoom button{position:fixed;top:10px;right:10px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px/1 inherit}
+@media(max-width:700px){.row,.row.ph{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<h1>Admin → Users: picking another squadron clears the Filter and the search</h1>
+<p class="dim">Your ruling of 4 Dec ("A": it's a new page). Drawn on the real app before I build it. Tap any picture to see it full size.</p>
+
+<section class="now">
+<h2>What to look at now</h2>
+<ol>
+<li><span class="qn">A</span>Which ways of changing squadron should clear them? <span class="rec">Recommended: every way</span>, not only the squadron menu. <a href="#qa">Question A</a></li>
+<li><span class="qn">B</span>Only Admin → Users' Filter and search, or every page's? <span class="rec">Recommended: only Admin → Users.</span> <a href="#qb">Question B</a></li>
+<li>And the pictures: is pictures 3 and 6 what you meant? <a href="#desk">Pictures</a></li>
+</ol>
+</section>
+
+<h2 id="desk">When it happens</h2>
+<p>A master admin (or an admin who holds Plan of another squadron) is on 142's Admin → Users looking for someone. He has ticked <b>WSOs</b> in the Filter and typed <b>r</b> in the search. Then he picks <b>149</b> from the squadron menu at the top left.</p>
+<p class="dim"><span class="key"></span>The amber rings mark the squadron number, the search box and the Filter button. All six pictures are the real app. In 3 and 6 I pressed the app's own Clear and emptied the search by hand, to show what the pick will do by itself once it is built.</p>
+
+<h2>On a desktop</h2>
+<div class="row">
+<figure><img src="d1-142-narrowed.png" alt="142's Users list with WSOs ticked and r typed"><figcaption><span class="n">1</span><b>Before the pick, on 142.</b> "Filter · 1" lit, "r" in the search: 12 of 61 shown.</figcaption></figure>
+<figure><img src="d2-149-today.png" alt="149's Users list still narrowed after the pick"><figcaption><span class="n">2</span><b>Today, after picking 149.</b> The tick and the "r" carry over: 149 shows 3 of its 10 people, and 142's fold is open.</figcaption></figure>
+<figure><img src="d3-149-proposed.png" alt="149's Users list whole"><figcaption><span class="n">3</span><b>Proposed, after picking 149.</b> "Filter" plain, the search empty: all 10 of 149's people, 142 folded again.</figcaption></figure>
+</div>
+
+<h2>On your iPhone</h2>
+<div class="row ph">
+<figure><img src="p1-142-narrowed.png" alt="phone: 142 narrowed"><figcaption><span class="n">4</span><b>Before the pick, on 142.</b></figcaption></figure>
+<figure><img src="p2-149-today.png" alt="phone: 149 still narrowed"><figcaption><span class="n">5</span><b>Today, after picking 149.</b> Still "Filter · 1" and "r": 3 people.</figcaption></figure>
+<figure><img src="p3-149-proposed.png" alt="phone: 149 whole"><figcaption><span class="n">6</span><b>Proposed, after picking 149.</b> The whole list.</figcaption></figure>
+</div>
+
+<section class="q" id="qa">
+<h3><span class="qn">A</span>Which ways of changing squadron should clear the Filter and the search?</h3>
+<p><b>When it happens:</b> Saber is on 142's Users with <b>WSOs</b> ticked. A bell line about <b>Raven</b>, a 149 WSO, comes in. He taps it, and the app takes him to 149's Users with Raven's row ringed. It happens a few times a week for an admin who works more than one squadron. Your words named the squadron menu, but a bell line and the "Edit on 142 →" button on another squadron's man also change the squadron.</p>
+<div class="choice"><h4>A1 <span class="rec">(recommended)</span>: every change of squadron clears them</h4>
+<p>The squadron menu, a bell line, "Edit on 142 →", and a change he did not make himself (his own move to another squadron at midnight). In the example, 149 opens with its whole list and Raven ringed. One rule wherever the squadron changes, and the same "new page" reason holds whichever way he got there. A pick made while another Admin card is showing (Squadrons, say) clears them too, so Users opens whole when he comes back to it.</p></div>
+<div class="choice"><h4>A2: only the squadron menu</h4>
+<p>A bell line keeps today's rule: ticks that would hide the man it points to go, and the rest stay. In the example, 149 opens with "Filter · 1" still lit and only its WSOs listed, Raven among them.</p></div>
+<p class="dim">Within one squadron nothing changes either way: the jump buttons and a bell line about a man of the same squadron work as today.</p>
+</section>
+
+<section class="q" id="qb">
+<h3><span class="qn">B</span>Only Admin → Users, or every page's filter and search?</h3>
+<p><b>When it happens:</b> a master admin works on 149's pages after picking it, and other pages have filters of their own (the Inputs list, Quals, the schedule's highlighter).</p>
+<div class="choice"><h4>B1 <span class="rec">(recommended)</span>: only Admin → Users</h4>
+<p>What your ruling was about. No other page changes. If you later want the same on another page, it is a job of its own, drawn for you first.</p></div>
+<div class="choice"><h4>B2: every page</h4>
+<p>Any filter or search on any page clears when the squadron changes. I would draw each page for you before building it.</p></div>
+</section>
+</main>
+<div id="zoom" role="dialog" aria-modal="true" aria-label="Picture"><button type="button" id="zc">Close</button></div>
+<script>
+{
+  const z = document.getElementById('zoom'), zi = z.appendChild(document.createElement('img'))
+  const shut = () => { z.classList.remove('on'); zi.removeAttribute('src') }
+  for (const im of document.querySelectorAll('figure img')) im.addEventListener('click', () => { zi.src = im.src; zi.alt = im.alt; z.classList.add('on'); document.getElementById('zc').focus() })
+  document.getElementById('zc').addEventListener('click', shut)
+  z.addEventListener('click', e => { if (e.target === z) shut() })
+  addEventListener('keydown', e => { if (e.key === 'Escape') shut() })
+}
+</script>
+</body>
+</html>

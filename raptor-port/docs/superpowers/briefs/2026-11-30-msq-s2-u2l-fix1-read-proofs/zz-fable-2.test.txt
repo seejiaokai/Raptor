@@ -1,0 +1,123 @@
+// @vitest-environment jsdom
+/* zz-fable-2 (the blind read of U2L fix round 1): fault 1's neighbours — a posting that ran, changed on the Post out
+   sheet on the same date, several ways round. Each press is honest; each is logged with what the gate said. */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { withThird, signInAs, signOut, PID, ACCT, SIGN, on, pastMidnight, type Who } from '../test-support/msq-world'
+import { NOTICES, noticeWords, type Notice } from './notices'
+import { saveAccess, updateAccount, accountsLoad, levelIn, signIn, sessionFor } from './accounts'
+import { setSession, setMe, SESSION } from './auth'
+import { unitsLoad, todayIso } from './units'
+import { invariants } from '../command/harness'
+import { PEOPLE } from '../engine/people'
+import { postOut, undoPostOut } from '../leavewar/sync'
+
+withThird()
+beforeEach(() => {
+  on(15, 8)
+  signInAs('kestrel')
+  const bad = saveAccess(ACCT.mako, { grants: { u149: 'plan' } })
+  if (bad) throw new Error(`set-up: ${bad}`)
+  signOut()
+  NOTICES.length = 0
+  on(15, 9)
+})
+const cs = (pid: string): string => String((PEOPLE as any)[pid]?.cs ?? pid)
+const reload = () => { unitsLoad(); accountsLoad() }
+const isSq = (n: Notice): boolean => ((n.what || [])[0] as any)?.k === 'sqplan'
+const sq = (): string[] => NOTICES.filter(isSq).map(n => {
+  const w = noticeWords(n)
+  return `${cs(n.to)} ← ${w.name} · ${w.what}${w.who ? ` · ${w.who}` : ''}`
+}).sort()
+function gateSays(fn: () => void): string[] {
+  const inv: any = invariants().find(i => i.id === 'member-writes-own')
+  const orig = inv.check
+  const seen: string[] = []
+  inv.check = (env: any) => { const r = orig(env); if (r) seen.push(`${env.type}: ${String(r)}`); return r }
+  try { fn() } finally { inv.check = orig }
+  return seen
+}
+function elsewhere(who: Who, back: Who, fn: () => void): void {
+  const mine = SESSION
+  const [name, pw] = SIGN[who]
+  setSession(sessionFor(signIn(name, pw))); setMe((PID as any)[who])
+  try { fn() } finally { setSession(mine); setMe((PID as any)[back]); reload() }
+}
+const D16 = '2026-07-16'
+const H = (): any => (PEOPLE as any)[PID.hunter]
+let step = 0
+const press = (label: string, fn: () => boolean): boolean => {
+  let ok = false
+  const said = gateSays(() => { ok = fn() })
+  reload()
+  console.log(`[${++step}] ${label} → ${ok ? 'saved' : 'REFUSED'}${said.length ? ' | gate: ' + JSON.stringify(said) : ''} | archived=${!!H()?.archived} san=${!!H()?.san} deleted=${!!H()?.deleted} plan149=${levelIn(ACCT.hunter, 'u149', todayIso())} | sq=${JSON.stringify(sq())}`)
+  return ok
+}
+
+describe('zz-fable-2 — fault 1\'s neighbours', () => {
+  it('A: SANS today → Overseas Sqn → SANS → (Kestrel gives Plan of 149 again) → Overseas Sqn, all on the same date', () => {
+    step = 0
+    signInAs('saber')
+    expect(press('A SANS today', () => postOut(PID.hunter, todayIso(), 'sans'))).toBe(true)
+    on(15, 9, 10)
+    expect(press('A → Overseas Sqn', () => postOut(PID.hunter, todayIso(), 'overseas'))).toBe(true)
+    on(15, 9, 20)
+    expect(press('A → SANS', () => postOut(PID.hunter, todayIso(), 'sans'))).toBe(true)
+    on(15, 9, 30)
+    elsewhere('kestrel', 'saber', () => { console.log('   Kestrel gives Hunter Plan of 149 again:', saveAccess(ACCT.hunter, { grants: { u149: 'plan' } })) })
+    on(15, 9, 40)
+    expect(press('A → Overseas Sqn again', () => postOut(PID.hunter, todayIso(), 'overseas'))).toBe(true)
+  })
+  it('B: pressed by 142\'s other admin (Ranger, no master): SANS today → Overseas Sqn', () => {
+    step = 0
+    signInAs('saber')
+    expect(updateAccount(ACCT.ranger, { role: 'admin' })).toBeNull()
+    signInAs('ranger')
+    NOTICES.length = 0
+    on(15, 9, 10)
+    expect(press('B SANS today', () => postOut(PID.hunter, todayIso(), 'sans'))).toBe(true)
+    on(15, 9, 20)
+    expect(press('B → Overseas Sqn', () => postOut(PID.hunter, todayIso(), 'overseas'))).toBe(true)
+  })
+  it('C: Overseas Sqn today → Delete on the same date (his Plan ended at the archive: no second line)', () => {
+    step = 0
+    signInAs('saber')
+    expect(press('C Overseas today', () => postOut(PID.hunter, todayIso(), 'overseas'))).toBe(true)
+    on(15, 9, 20)
+    expect(press('C → Delete', () => postOut(PID.hunter, todayIso(), 'delete'))).toBe(true)
+  })
+  it('D: SANS run by the app on the 16th; on the 16th changed to Delete, same date', () => {
+    step = 0
+    signInAs('saber')
+    expect(press('D SANS for the 16th', () => postOut(PID.hunter, D16, 'sans'))).toBe(true)
+    expect(pastMidnight()).toBe(D16)
+    on(16, 9)
+    expect(press('D → Delete', () => postOut(PID.hunter, D16, 'delete'))).toBe(true)
+  })
+  it('E: SANS today; Undo post out; Overseas Sqn today', () => {
+    step = 0
+    signInAs('saber')
+    expect(press('E SANS today', () => postOut(PID.hunter, todayIso(), 'sans'))).toBe(true)
+    on(15, 9, 10)
+    expect(press('E Undo post out', () => !!undoPostOut(PID.hunter))).toBe(true)
+    on(15, 9, 20)
+    expect(press('E Overseas today', () => postOut(PID.hunter, todayIso(), 'overseas'))).toBe(true)
+  })
+  it('F: Overseas Sqn today → no outcome → (Kestrel gives Plan again) → Overseas Sqn, same date', () => {
+    step = 0
+    signInAs('saber')
+    expect(press('F Overseas today', () => postOut(PID.hunter, todayIso(), 'overseas'))).toBe(true)
+    on(15, 9, 10)
+    expect(press('F → none', () => postOut(PID.hunter, todayIso(), 'none'))).toBe(true)
+    on(15, 9, 20)
+    elsewhere('kestrel', 'saber', () => { console.log('   Kestrel gives Hunter Plan of 149 again:', saveAccess(ACCT.hunter, { grants: { u149: 'plan' } })) })
+    on(15, 9, 30)
+    expect(press('F → Overseas Sqn', () => postOut(PID.hunter, todayIso(), 'overseas'))).toBe(true)
+  })
+  it('G: SANS today → Overseas Sqn with the date moved to yesterday', () => {
+    step = 0
+    signInAs('saber')
+    expect(press('G SANS today', () => postOut(PID.hunter, todayIso(), 'sans'))).toBe(true)
+    on(15, 9, 10)
+    expect(press('G → Overseas, the 14th', () => postOut(PID.hunter, '2026-07-14', 'overseas'))).toBe(true)
+  })
+})

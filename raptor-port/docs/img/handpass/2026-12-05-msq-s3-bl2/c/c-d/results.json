@@ -1,0 +1,306 @@
+{
+ "lot": "c-d",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:22:43.324Z",
+ "results": [
+  {
+   "id": "C49 D live: tab A (Hunter) after Saber removed his Plan of 149 — no reload",
+   "verdict": "RECORD",
+   "saw": {
+    "tabBAtOpen": {
+     "login": true
+    },
+    "aBadgeBefore": "Hunter · Admin",
+    "aBadgeAfterBSignIn": {
+     "badge": "Hunter · Admin",
+     "page": "admin"
+    },
+    "rows": [
+     [
+      "142",
+      false
+     ],
+     [
+      "149",
+      true
+     ],
+     [
+      "150",
+      false
+     ]
+    ],
+    "state": {
+     "open": "149",
+     "hue": {
+      "v": 200,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 54,
+      "min": 54,
+      "max": 88
+     },
+     "save": {
+      "lit": true
+     },
+     "reset": {
+      "lit": true
+     },
+     "focus": "display-hue"
+    },
+    "words": [
+     "From other squadrons",
+     "Squadrons",
+     "Squadron config",
+     "Squadron colours",
+     "SQUADRON COLOURS",
+     "How each squadron looks on your bell. Only you see your colours.",
+     "Given Plan of 150: full access to 150 · Saber",
+     "Given Plan of 149: full access to 149 · Saber"
+    ],
+    "where": {
+     "page": "admin",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "DisplaySquadron colours›"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C49 D live: Save pressed in A for 149 after the Plan was taken",
+   "verdict": "RECORD",
+   "saw": {
+    "notes": [],
+    "state": {
+     "open": "149",
+     "hue": {
+      "v": 200,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 54,
+      "min": 54,
+      "max": 88
+     },
+     "save": {
+      "lit": false
+     },
+     "reset": {
+      "lit": true
+     },
+     "focus": "BODY"
+    },
+    "rows": [
+     [
+      "142",
+      "rgb(242, 140, 40)"
+     ],
+     [
+      "149",
+      "rgb(62, 163, 213)"
+     ],
+     [
+      "150",
+      "rgb(59, 130, 246)"
+     ]
+    ],
+    "where": {
+     "page": "admin",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "DisplaySquadron colours›"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C49 D sign-in twin: Hunter after losing 149 (still has 150)",
+   "verdict": "PASS",
+   "saw": {
+    "cats": [
+     "UsersSign-in and roster›",
+     "SquadronsPlaces›",
+     "Squadron configDuty, day & wave template",
+     "DataStorage & cleanup›",
+     "DisplaySquadron colours›"
+    ],
+    "rows": [
+     "142:rgba(242, 140, 40, 0.16)|rgb(242, 140, 40)|sw rgb(242, 140, 40)",
+     "150:rgba(59, 130, 246, 0.16)|rgb(59, 130, 246)|sw rgb(59, 130, 246)"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C49 D sign-in twin: Hunter after losing his last extra squadron — no Display; one squadron on his bell",
+   "verdict": "FAIL",
+   "saw": {
+    "cats": [
+     "UsersSign-in and roster›",
+     "SquadronsPlaces›",
+     "Squadron configDuty, day & wave template",
+     "DataStorage & cleanup›",
+     "DisplaySquadron colours›"
+    ],
+    "bell": {
+     "show": [
+      [
+       "142",
+       true,
+       "rgb(242, 140, 40)"
+      ],
+      [
+       "150",
+       true,
+       "rgb(59, 130, 246)"
+      ]
+     ],
+     "lines": [
+      [
+       "Hunter / Sun 6 Dec / Plan of 149 ended ·",
+       null
+      ],
+      [
+       "Hunter / Sun 6 Dec / Given Plan of 150: ",
+       null
+      ],
+      [
+       "Hunter / Sun 6 Dec / Given Plan of 149: ",
+       null
+      ]
+     ]
+    },
+    "names": [
+     "Edit Schedule",
+     "View-only Sched",
+     "Inputs",
+     "Quals",
+     "Logic",
+     "Leave War",
+     "Tracker",
+     "Help",
+     "Admin"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C51 D live: Hunter's open Display after Saber gave Plan of 150 — no reload",
+   "verdict": "RECORD",
+   "saw": {
+    "before": [
+     "142",
+     "150"
+    ],
+    "afterNoReload": [
+     "142",
+     "150"
+    ],
+    "words": [
+     "From other squadrons",
+     "Squadrons",
+     "Squadron config",
+     "Squadron colours",
+     "SQUADRON COLOURS",
+     "How each squadron looks on your bell. Only you see your colours.",
+     "Given Plan of 150: full access to 150 · Saber",
+     "Given Plan of 149: full access to 149 · Saber"
+    ],
+    "where": {
+     "page": "admin",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "DisplaySquadron colours›"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C51 D sign-in twin: Hunter lists 150 on its saved/starting colour",
+   "verdict": "PASS",
+   "saw": {
+    "before": [
+     "142",
+     "150"
+    ],
+    "rows": [
+     [
+      "142",
+      "rgb(242, 140, 40)"
+     ],
+     [
+      "150",
+      "rgb(59, 130, 246)"
+     ]
+    ],
+    "start150": "rgb(59, 130, 246)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C51 D live: Kestrel's open Admin after Saber gave him Plan of 142 — no reload",
+   "verdict": "RECORD",
+   "saw": {
+    "before": [
+     "UsersSign-in and roster›",
+     "SquadronsPlaces›",
+     "Squadron configDuty, day & wave template",
+     "DataStorage & cleanup›"
+    ],
+    "afterNoReload": [
+     "UsersSign-in and roster›",
+     "SquadronsPlaces›",
+     "Squadron configDuty, day & wave template",
+     "DataStorage & cleanup›"
+    ],
+    "words": [
+     "From other squadrons",
+     "Squadrons",
+     "Squadron config",
+     "WAITING FOR ACCESS",
+     "Nobody is waiting for access.",
+     "FROM OTHER SQUADRONS · 1",
+     "· master admin, full access"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C51 D sign-in twin: Kestrel's Display at the list's foot",
+   "verdict": "PASS",
+   "saw": {
+    "list": [
+     "UsersSign-in and roster›",
+     "SquadronsPlaces›",
+     "Squadron configDuty, day & wave template",
+     "DataStorage & cleanup›",
+     "DisplaySquadron colours›"
+    ],
+    "rows": [
+     "149:rgba(212, 175, 55, 0.16)|rgb(212, 175, 55)|sw rgb(212, 175, 55)",
+     "142:rgba(242, 140, 40, 0.16)|rgb(242, 140, 40)|sw rgb(242, 140, 40)"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

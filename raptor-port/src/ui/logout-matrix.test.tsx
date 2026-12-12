@@ -97,12 +97,16 @@ for (const state of states) for (const person of people) for (const order of ord
     }
     await press()
     if (order === 'T-twice') { await advance(1040); await press() }
-    const admitted = ['F-failed-text', 'Q-unsent-text'].includes(state) && !['wrong', 'nobody'].includes(person)
-    expect(SESSION?.user ?? null).toBe(admitted
-      ? person === 'same' ? 'acad' : person === 'other' ? 'acad9' : 'principal:rc5-unknown'
-      : null)
+    /* A TEXT SAVE FAILED OR UNSENT: THE PRESS IS HELD, NOBODY ADMITTED (the bring-in of main, 11 Dec 26 — his D2205 M2,
+       D2322, drawn and built by the multi-squadron batch: ui/Login.tsx, step G). Until then these two rows held the
+       hosting trial's older path, D2205 still waiting to be drawn: a right password was let in on this page. */
+    const heldForText = ['F-failed-text', 'Q-unsent-text'].includes(state) && !['wrong', 'nobody'].includes(person)
+    expect(SESSION?.user ?? null).toBe(null)
+    if (heldForText) expect(host.querySelector('#lheld'), 'held, its line under the button').not.toBeNull()
     if (person === 'wrong') expect(host.querySelector('#lerr')?.textContent).toBe('Incorrect username or password.')
-    if (['D-document', 'W-warning', 'S-sending-text'].includes(state)
+    /* F and Q too since the bring-in (the reads of 12 Dec 26): held at the card, another person's press still takes the
+       last person's warning off the page (ui/logout.ts signInWaitsForReload, the text branch; his D3469) */
+    if (['D-document', 'W-warning', 'S-sending-text', 'F-failed-text', 'Q-unsent-text'].includes(state)
       && ['other', 'unknown'].includes(person) && order !== 'A-after') {
       expect(document.getElementById('toastEl')).toBeNull()
       expect(document.getElementById('srSay')?.textContent || '').toBe('')
@@ -116,7 +120,7 @@ for (const state of states) for (const person of people) for (const order of ord
     if (['F-failed-text', 'Q-unsent-text'].includes(state)) expect(reloads).toEqual([])
     else expect(reloads.length).toBeGreaterThanOrEqual(1)
     // A wrong password and nobody pressing never restart a stopped reload.
-    if (['wrong', 'nobody'].includes(person) && order !== 'O-second-out') expect(reloads.length).toBe(admitted ? 0 : ['F-failed-text', 'Q-unsent-text'].includes(state) ? 0 : 1)
+    if (['wrong', 'nobody'].includes(person) && order !== 'O-second-out') expect(reloads.length).toBe(['F-failed-text', 'Q-unsent-text'].includes(state) ? 0 : 1)
   })
 }
 

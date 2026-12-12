@@ -36,7 +36,7 @@ import { focusDay, getState, rawState, subscribe } from './state/store'
 import { focusDateOf, memberToday } from './engine'
 import { installDayClock } from './ui/dayclock'
 import { ApprovalsPage, SlimBar } from './ui/ApprovalsPage'
-import { apprMode, lwNavVersion, lwPage, setApprMode, setBalancesUp, subscribeLwNav, takeRingAsk } from './ui/lwnav'
+import { apprMode, forgetBal, lwNavVersion, lwPage, setApprMode, setBalancesUp, subscribeLwNav, takeRingAsk } from './ui/lwnav'
 import { BalancesPage } from './ui/BalancesPage'
 import { ringCell } from './ui/cellring'
 import { useGuardOnClose } from './ui/gridguard'
@@ -80,6 +80,7 @@ function Body() {
   const mode = useSyncExternalStore(subscribeLwNav, apprMode, apprMode)
   const page = useSyncExternalStore(subscribeLwNav, lwPage, lwPage)
   useSyncExternalStore(subscribeLwNav, lwNavVersion, lwNavVersion)
+  const admin = useSyncExternalStore(subscribe, () => getState().role === 'admin')
   /* TWO MORE WINDOWS OVER THE GRID, handed to its double-tap guard (gridguard.ts — the two blind reads of 15 Nov 26):
      the slim "Back to Approvals" bar at the screen's foot (its ✕; "Back ▴" arms it too, harmlessly — the grid is then
      hidden behind Approvals) and the scheduler's Calendar window from ⚙ (its ✕, over the pinned dates once the page is
@@ -120,8 +121,12 @@ function Body() {
         {/* the grid's own bar now stands on the grid card (Matrix renders StageBar — D1254) */}
         <GridM />
       </div>
-      {mode !== 'off' && <ApprovalsPage shown={mode === 'page'} />}
-      {mode === 'bar' && <SlimBar />}
+      {/* an admin's only (the belt of G1-fix3 item 2 — the third reads' security S2): Chrome's own effect switches the mode
+          off for anyone else, one render late; no road may paint the page for a member before it */}
+      {mode !== 'off' && admin && <ApprovalsPage shown={mode === 'page'} />}
+      {/* (the slim "Back to Approvals" bar the same, an admin's only — G1-fix4 item 4, the fourth reads' security B: it was
+          drawn for one more render for an admin made a member, its "N pending" still showing) */}
+      {mode === 'bar' && admin && <SlimBar />}
       {page === 'balances' && <BalancesPage />}
     </>
   )
@@ -177,18 +182,32 @@ export function LeaveWarPage({ active = true }: { active?: boolean }) {
   const landedRef = useRef(false)
   /* today moves at midnight with the page left open (D1266) — one clock for the page's life, mounted or merely kept */
   useEffect(() => installDayClock(), [])
+  /* THE PAGE TAKEN AWAY ENDS HIS RETURN TO BALANCES (the fresh Opus read of [LW-RETURN-KEEPS-SEARCH], Q5, 11 Dec 26): his
+     D3606 brings back the page the man left; a sign-out that cannot reload (a save still waiting — state/logout.ts) takes
+     this page away without the reload that would clear the flag, and the next person signed in at that browser opened the
+     Leave War on Balances. The page going away puts Balances down (a plain leave keeps the page mounted, so never runs this). */
+  /* …and Balances' kept words and view with it (his D3610: kept until he signs out — ui/lwnav.ts) */
+  useEffect(() => () => { setBalancesUp(false); forgetBal(); document.body.classList.remove('lw-bal-on') }, [])
   useEffect(() => {
     if (!active) return
     pageOn = true
+    /* BACK ON BALANCES, IF HE LEFT FROM IT (his D3605, D3606, 11 Dec 26 — [LW-RETURN-KEEPS-SEARCH]): the page stayed up
+       while he was away (the cleanup below no longer puts it down), so it comes back as he left it — its view, the words in
+       "Find a person", its own scroll — the grid behind it still hidden and still off screen, and the window at its top, as
+       Body puts it when Balances comes up (Balances scrolls inside itself). */
+    const onBal = lwPage() === 'balances'
+    /* …and the window's bottom pad goes with it, as when Balances is pressed (BalancesPage.tsx; balances.css
+       `body.lw-bal-on`) — the page stayed mounted, so its own effect does not run again */
+    document.body.classList.toggle('lw-bal-on', onBal)
     /* Tell the Matrix the tab is on screen BEFORE the resize kick, so its
        background fill switches from the small hidden window to filling the whole
        year (desktop) and the fill kick below finds the flag already true. The
        signal is a plain listener set, NOT the store — see state/screen.ts for
        why flipping it must not re-render the grid. */
-    setLwOnScreen(true)
+    setLwOnScreen(!onBal)
     /* Restore before the resize kick, so the re-measure reads the grid at
        the position the reader is actually returned to. */
-    window.scrollTo(0, savedY.current)
+    window.scrollTo(0, onBal ? 0 : savedY.current)
     window.dispatchEvent(new Event('resize'))
     /* The default landing, once. AFTER the resize kick, so the jump reads a
        freshly measured grid (the frozen columns and the strip re-measure on
@@ -218,10 +237,15 @@ export function LeaveWarPage({ active = true }: { active?: boolean }) {
          return lands on the grid where he was on it, not at the page's scroll */
       pageOn = false
       if (lwPage() !== 'grid') savedY.current = gridYNow
-      /* another page: he has left Approvals (M4 8.3 — the visit ends), and the Balances page with it (M5a) — the next
-         return lands on the grid */
+      /* another page: he has left Approvals (M4 8.3 — the visit ends), so a return from there lands on the grid. The
+         Balances page is NOT put down (his D3606, 11 Dec 26 — it was, M5a): left from Balances, he comes back to it as he
+         left it; a change of squadron meanwhile still empties its search (BalancesPage.tsx, D3318), and the bell's
+         Leave War line still opens the grid (sync.ts openWarAt) */
       setApprMode('off')
-      setBalancesUp(false)
+      /* …but the window's bottom pad comes back for the page he goes to (the fresh Opus read of [LW-RETURN-KEEPS-SEARCH], F1,
+         11 Dec 26): `body.lw-bal-on` followed Balances' mounting, and Balances now stays mounted while he is away — every
+         other page ended flush with the screen's foot, the week's pinned scroll bar over its last line */
+      document.body.classList.remove('lw-bal-on')
       /* Off screen now: BEFORE the resize kick, so the Matrix sees the flag
          false and shrinks its drawn window back to a few months around the
          current view. That is what keeps the NEXT return cheap — the browser

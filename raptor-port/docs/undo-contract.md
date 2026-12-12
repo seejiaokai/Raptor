@@ -396,6 +396,12 @@ step** (the two final code reads, 29 Sep 26 — Fable F4, Astra F1): three of th
 holds (his roster record's `back`, a war day's list, the requests' `seenBy`), so each seen mark is carried onto every saved
 image of that record (`timeline.ts carrySeen` + the `seenOverlay` hook in `state/undo-wire.ts`) — an Undo or a Redo of
 that older step never brings the note, the notice or the bell back.
+**What a restore itself took away or put back** (U2L fix round 2, 30 Nov 26): inside the restore, just before its write,
+the timeline asks the `linesStood` hook which of the records it is about to write stand now, and hands the answer, with
+the changes it wrote (what the leave-out left out is not among them), to `reversed` as its third argument. The bell
+reads it (`state/undo-wire.ts` → `state/acctlines.ts linesMoved`): an Undo answers only a read line that very Undo took
+away, a Redo only one it put back — never a line already gone since an earlier Undo, nor one that stood all along because
+the restore left it out. A hook that is not wired hands `stood: null`, and every line of the step counts, as before.
 **Where an undo lands** (AM39b; `undo-wire.ts landingOf`): the page of the ACT, read from the step's own area, never from
 a consequence folded into it (Astra F2 — a weekend publish carries the war's OIL credit and must still land on Edit
 Schedule, the board on its day, the day read out of the week's sign-off record where that is what changed); an input's

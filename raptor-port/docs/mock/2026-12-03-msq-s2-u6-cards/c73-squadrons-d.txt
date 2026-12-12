@@ -1,0 +1,36 @@
+{
+ "open": "Squadrons",
+ "groups": [
+  {
+   "key": "people",
+   "word": "People",
+   "short": "People",
+   "n": "59"
+  },
+  {
+   "key": "outgoing",
+   "word": "Outgoing",
+   "short": "Outgoing",
+   "n": "1"
+  },
+  {
+   "key": "incoming",
+   "word": "Incoming",
+   "short": "Incoming",
+   "n": "1"
+  },
+  {
+   "key": "others",
+   "word": "From other squadrons",
+   "short": "Others",
+   "n": "1"
+  }
+ ],
+ "clip": {
+  "x": 308,
+  "y": 0,
+  "w": 920,
+  "h": 536
+ },
+ "errs": []
+}

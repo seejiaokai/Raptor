@@ -176,6 +176,33 @@ function lift(sc: Element, el: HTMLElement, bot: number, top: number): number {
   sc.scrollTop = was + Math.ceil(d / k)
   return (sc.scrollTop - was) * k
 }
+/* THE ROOT'S OWN PAD — the height a page's pinned rows take under the top bar, set on the root element only while such a
+   page is on screen (Admin → Users: ui/UsersJumps.tsx usePinnedTop); 0 where none is set, so nothing below changes. In two
+   parts since U6's fix round 1: the root's scroll-padding-top (the top bar) and --pin-band (the rows pinned under it, which
+   the page's own parts carry as their scroll margin, so the browser never takes the pinned rows for hidden) — added, the
+   same line the one pad gave. */
+function pinnedPad(): number {
+  const cs = getComputedStyle(document.documentElement)
+  return (parseFloat(cs.scrollPaddingTop || cs.getPropertyValue('scroll-padding-top')) || 0) + (parseFloat(cs.getPropertyValue('--pin-band')) || 0)
+}
+/* A BOX INSIDE THE PINNED ROWS THEMSELVES (U6 fix round 2 — walker P's F-P1, his iPhone: the pinned search box tapped with
+   the page at 1500, the keys up, and the page moved to 1418 — the list slid 82px down under the pinned rows; walker Q:
+   more at every zoom; 48 on its side). Such a box stands above the pinned rows' foot by its nature, and the page's scroll
+   cannot bring it down — it sticks: "lowering" it only moved the list under it. A box with a part that sticks above it
+   (the phone's pinned wrapper, a desktop's stuck top row) is never lowered. */
+const inPinned = (el: HTMLElement): boolean => {
+  for (let a = el.parentElement; a && a !== document.body && a !== document.documentElement; a = a.parentElement) if (getComputedStyle(a).position === 'sticky') return true
+  return false
+}
+/* the page scrolled back just enough that a box under its pinned rows (its top above `line`, their foot) stands its clear
+   strip below them — the page's own scroll, never a window's (U6 Pass C2); never a box of the pinned rows' own (above) */
+function lower(sc: Element, el: HTMLElement, line: number): number {
+  const r = el.getBoundingClientRect()
+  if (r.top >= line - 0.5 || inPinned(el)) return 0
+  const was = sc.scrollTop
+  sc.scrollTop = was - Math.ceil(line + GAP - r.top)
+  return was - sc.scrollTop
+}
 
 /* A WINDOW IS RAISED ONLY AS A LAST RESORT (the walk's KS3, 19 Oct 26: Admin → Duty templates on a phone — its rows
    all fit, so nothing in it scrolls, and its last time box sat under the keys; D1412, 27 Oct 26: on his iPhone the
@@ -331,7 +358,16 @@ export function keepAboveKeyboard(el: HTMLElement, vv: VV): number {
     }
   }
   const page = document.scrollingElement || document.documentElement
-  const pageLift = () => (page ? lift(page, el, visBot - GAP, visTop + GAP) : 0)
+  /* THE PAGE'S OWN PINNED ROWS (S2's step U6, Pass C2 — the brief's R5; Pass 0's report §3 K, §8 answer 5): a page whose
+     rows stay under the top bar counts them once, in the root's pad — its scroll-padding-top and --pin-band (pinnedPad,
+     above; Admin → Users — ui/UsersJumps.tsx
+     usePinnedTop). The page lift's ceiling is then the larger of the visible top and that pad, so a box never rises under
+     the rows, and a box the phone's pan or the keys' "next" arrow left under them is brought down to their foot and the
+     same clear strip as at the visible top. Where the root carries no pad (every other page) the ceiling is the visible
+     top, and nothing changes. */
+  const pad = pinnedPad()
+  const pageTop = pad > 0 ? Math.max(visTop, sb.layTop + pad) : visTop
+  const pageLift = () => (page ? lift(page, el, visBot - GAP, pageTop + GAP) + (pad > 0 ? lower(page, el, pageTop) : 0) : 0)
   if (layer && layer.hasAttribute('data-kblayer')) {
     /* the board: the page as far as it goes, then its list, then room at the list's foot — never raised */
     moved += pageLift()
@@ -351,7 +387,7 @@ export function keepAboveKeyboard(el: HTMLElement, vv: VV): number {
        the box can still rise with its top in sight (the narrow read round 2's L1: a box taller than the room had a block
        added at every refit, the page nowhere near its foot) */
     const r2 = el.getBoundingClientRect()
-    const want = Math.min(r2.bottom - (visBot - GAP), r2.top - (visTop + GAP))
+    const want = Math.min(r2.bottom - (visBot - GAP), r2.top - (pageTop + GAP))
     if (want > 0.5) { roomBelow(want); moved += pageLift() }
   }
   return moved

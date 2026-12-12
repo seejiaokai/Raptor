@@ -3,11 +3,11 @@ import { dayLabel, shortDate, shortSpan } from './dates'
 import { isCommitCode, isLeaveCode, isSickCode, touchesAM, touchesPM, winsOf, type Contrib, type DayView } from '../engine/dayview'
 import { INPUTS, remarksShown, remarksTyped } from '../../engine/inputs'
 import { addDays, awayFromHome, boxText, canDecide, canEditRow, focusDateOf, memberToday, openFrom, codeOf, columnKindFor, evaluatePeriod, groupOf, assignGroup, groupLabel, matchesGroup, OTHER_ID, OTHER_LABEL, SANS_GROUP_ID, inSquadron, postingSheetFor, isBiddable, opsCatOf, DEFAULT_FIGURE_ID, FIGURES, figureForLeave, dayName, isWeekend, monthsIn, parseCell, lockedOnWar, shiftedFrom, stateOf, type Person, type Period, type DayInfo, type Grid } from '../engine'
-import { actCount, filedSince, awardsOnDay, balanceAfterFill, canBidOn, ownPendingOnClosedDay, clearRecordById, oilOnDay, setDayAward, groupsInOrder, groupPriorityIds, lwHistEpoch, displayRoster, getState, takeFocusOpen, movableRecords, moveRecords, moveRecordsProblem, stayingIn, moveEvent, moveEventProblem, manningBlockOrder, setPostIn, postingProblem, hasAccount, postingBlocked, postingLocked, type MoveResult, type MoveRec, type EventMoveResult } from '../state/store'
+import { actCount, filedSince, awardsOnDay, balanceAfterFill, canBidOn, ownPendingOnClosedDay, clearRecordById, oilOnDay, setDayAward, groupsInOrder, groupPriorityIds, lwHistEpoch, displayRoster, getState, takeFocusOpen, takeFocusRow, movableRecords, moveRecords, moveRecordsProblem, stayingIn, moveEvent, moveEventProblem, manningBlockOrder, setPostIn, postingProblem, hasAccount, postingBlocked, postingLocked, type MoveResult, type MoveRec, type EventMoveResult } from '../state/store'
 import { AwardSheet, BidPicker, PostInSheet, PostOutSheet, RaptorSheet, type HeldLine } from './BidPicker'
 import { PersonWindow } from './PersonWindow'
 import { openOwnWindow } from '../../state/lwseen'
-import { ringCell } from './cellring'
+import { ringCell, bringRowIntoView, stopRowLook } from './cellring'
 import { FigureCell } from './FigureCell'
 import { show } from './figwords'
 import { NamePuck } from './NamePuck'
@@ -82,7 +82,8 @@ const yearAt = (iso: string) => iso.slice(0, 4)
  *  stays open, where each used to close (or snap back) with nothing said. */
 function postOutOr(id: string, from: string, archive?: boolean | PostOutcome): string | undefined {
   /* never Delete oneself (the posting door's own refusal — sync.ts postOutProblem) */
-  const self = postOutProblem(id, typeof archive === 'string' ? archive : (archive === false ? 'none' : 'overseas'))
+  const outcome: PostOutcome = typeof archive === 'string' ? archive : (archive === false ? 'none' : 'overseas')
+  const self = postOutProblem(id, outcome)
   if (self) return self
   /* through the bridge, so a Post out's own archive follows the new date and switch (Astra's final read, finding 2) */
   return postOut(id, from, archive) ? undefined : (postingProblem(id, 'out', from) || 'That posting date was not taken.')
@@ -304,6 +305,18 @@ export function Matrix() {
      list that opens there, gone once another cell (or none) is open. */
   const [keptNote, setKeptNote] = useState<{ key: string; text: string } | null>(null)
   useEffect(() => { setKeptNote(k => (k && k.key === openKey ? k : null)) }, [openKey])
+  /* THE DAY'S LIST KEPT WHILE ITS AWARD EDITOR HAS BEEN DRAWN (G1-fix5 item 3 — the fifth reads' Opus F3, Fable F1; his
+     D3349: two boxes are never lost silently): another line's Delete or "OK, seen" that left the day with one entry turned
+     `listOpen` false (it reads the day's corner mark), so the list was swapped for that entry's own window and the award
+     editor's typing went with it, nothing asked. The list says when its editor is drawn (DayList `onHold`); from then the
+     cell keeps its list until the list is closed or another cell opens — nothing dropped, nothing new asked. Kept by CELL,
+     gone with the cell, as the note above.
+     …AND GONE WITH THE LIST (G1-fix6 item 1 — the sixth reads' Fable F1, Opus F2): a day emptied by the list's own Deletes
+     took the list off the screen but left the hold, so the first entry to arrive brought the list back over the day's own
+     window, its typing gone. The list says when it leaves the screen (DayList `onRelease`, on unmount) and the hold of its
+     own cell goes; the reset on `openKey` below stays as the belt */
+  const [listHeld, setListHeld] = useState<string | null>(null)
+  useEffect(() => { setListHeld(k => (k === openKey ? k : null)) }, [openKey])
   /* …HANDED OVER ONCE (round 3c, R3c-2 — the third blind read's 3): kept by cell alone, every later day's list of the same
      open cell took it again as its first words — a stale "kept pending" after the bid was deleted and another arrived. The
      list that opens in the same render as the placing has copied it into its own words by now, so it is dropped here. */
@@ -1097,7 +1110,11 @@ export function Matrix() {
   }
 
   const hiddenJumpRef = useRef<string | null>(null)
+  /* …and the man's row an Undo or a Redo asked for with it (D672 — `revealRow` below), kept and taken the same way */
+  const hiddenRowRef = useRef<string | null>(null)
   const jumpTo = (date: string) => {
+    /* any jump ends a row still being looked for (cellring.ts): the newer ask wins */
+    stopRowLook()
     /* any jump spends a month pressed in the strip (D1477) — the strip's own press sets it again after this call, and a
        date jumped to from Approvals, the bell, the period or today is the readout's to light (the fix read's 1) */
     pressedRef.current = null
@@ -1107,10 +1124,11 @@ export function Matrix() {
        (or anything else that asks while another page stands in the grid's place) measured every box at 0, so the scroll
        moved by nothing and the jump was spent — the grid came back at the month it was on. It is kept, and taken the
        moment the grid shows again (the on-screen listener below); a later ask replaces it. */
-    if (wrap.getBoundingClientRect().width === 0) { hiddenJumpRef.current = date; return }
+    if (wrap.getBoundingClientRect().width === 0) { hiddenJumpRef.current = date; hiddenRowRef.current = null; return }
     /* …and any jump that runs spends a kept one: a request's dates tapped on the Approvals page show the grid and jump in the
        same press, and the kept landing must never be replayed over that newer jump (the fix read's F1, 28 Oct 26) */
     hiddenJumpRef.current = null
+    hiddenRowRef.current = null
     const win = colWinRef.current
     const mi = monthIndexOf(date)
     // Tell the fill engine where the view is ABOUT to be, before the scroll
@@ -3163,8 +3181,12 @@ export function Matrix() {
           remeasureRef.current()
           /* …and a jump asked while it was hidden lands now ([LW-APPR-PERIOD-LANDING]) */
           const d = hiddenJumpRef.current
+          const row = hiddenRowRef.current
           hiddenJumpRef.current = null
+          hiddenRowRef.current = null
           if (d) jumpToRef.current(d)
+          /* …with the man's row it was asked with (D672), after the jump, which ends any older look */
+          if (d && row) bringRowIntoView(row, apprMode() === 'bar' ? 76 : 0)
           kickFillRef.current()
         }
         return
@@ -3642,6 +3664,19 @@ export function Matrix() {
   // not drawn, the column under the frozen names, or off either edge. Every plain ask still jumps.
   useEffect(() => {
     if (!focusDate) return
+    /* THE MAN'S ROW, TOO (D672 — store.ts focusDay's `row`): an Undo or a Redo names whose change it took back, and his
+       row is brought into view up or down when it is out of view, as the day's column is sideways. Taken here, once,
+       whatever this ask goes on to do — an ask that moves nothing (the day clock, Approvals or Balances in front) drops
+       it, so it can never spring up later (the scenario designer's 34, 53). */
+    const row = takeFocusRow(focusDate)
+    const revealRow = () => {
+      if (!row) return
+      const wrap = wrapRef.current
+      if (!wrap) return
+      /* the grid hidden (another page in front): kept with the kept jump, taken when the grid shows (the listener above) */
+      if (wrap.getBoundingClientRect().width === 0) { hiddenRowRef.current = row; return }
+      bringRowIntoView(row, apprMode() === 'bar' ? 76 : 0)
+    }
     /* the day clock's ask (D1266): the mark moves, the view stays — never a jump away from where he scrolled */
     if (focusQuiet) return
     if (focusSoft) {
@@ -3650,9 +3685,11 @@ export function Matrix() {
       /* …nor while the Balances page stands there (the same: the page he reads is not moved — the Balances builder's 4) */
       if (lwPage() !== 'grid') return
       const wrap = wrapRef.current, cell = headCell(focusDate)
-      if (wrap && cell && columnInView(cell.getBoundingClientRect(), wrap.getBoundingClientRect(), frozenWidth(wrap))) return
+      /* the column in view: no sideways move — but his row may still be out of view up or down */
+      if (wrap && cell && columnInView(cell.getBoundingClientRect(), wrap.getBoundingClientRect(), frozenWidth(wrap))) { stopRowLook(); revealRow(); return }
     }
     jumpTo(focusDate)
+    revealRow()
     /* …AND OPENED FOR ONE PERSON, where the ask said so — the clash note's tap (D827; state/store.ts takeFocusOpen).
        The very call a tap on his cell makes (`rowApi.setOpen`), so the sheet that opens — the bid's, the day's list,
        a posting's — is the one that tap would open, decided there and not here. Taken once: a later draw opens
@@ -3719,10 +3756,12 @@ export function Matrix() {
      half he may still bid on, where the free half's window comes first and names it in one line (D1353, D1371) */
   const commitHeld = !!openView && openView.all.some(c => c.kind === 'absence' && isCommitCode(c.code))
     && !(open && bidOpenOn(open.id, open.date) && freeHalfBeside(openView))
-  const listOpen = !!open && !!openView && !openHeld && (openView.mark !== '' || commitHeld || openAwayBid ||
+  /* (held by its award editor — `listHeld`, above — while the day still holds anything to list) */
+  const listKept = !!open && !!openView && listHeld === openKey && openView.all.length > 0
+  const listOpen = listKept || (!!open && !!openView && !openHeld && (openView.mark !== '' || commitHeld || openAwayBid ||
     /* leave dated outside his time opens the list on HIS OWN tap (owner answer C); an admin's tap there opens what the day
        opens on any other day (D1722, D1725 — `openGoneHolds` above) */
-    (role !== 'admin' && !!openPerson && !inSquadron(openPerson, open.date) && !!openView.main && codeOf(openView.main.code)?.spends != null))
+    (role !== 'admin' && !!openPerson && !inSquadron(openPerson, open.date) && !!openView.main && codeOf(openView.main.code)?.spends != null)))
   /* …but on a day OPEN for him, beside half a day of leave — filed on the Inputs page or approved on the war — the free
      half's bid comes first (the free-half rule, CURRENT-STATE item D — found by the screen-test helper, 22 Oct 26; for
      war-approved leave by M1's code read, M2: `main` opened the bid window there): remarks at any time must not hide the
@@ -4423,6 +4462,8 @@ export function Matrix() {
             setMoveSel({ people: [rec.personId], from: rec.date, to: rec.date, cells: [{ personId: rec.personId, date: rec.date }], only: [rec] })
           }}
           onClose={close}
+          onHold={() => setListHeld(openKey)}
+          onRelease={() => setListHeld(k => (k === openKey ? null : k))}
           note={keptNote && keptNote.key === openKey ? keptNote.text : undefined}
         />
       )}
@@ -4592,7 +4633,7 @@ export function Matrix() {
           onChange={(from, outcome) => postOutOr(open.id, from, outcome)}
           /* the archive the Post out made goes too (W5-F1); refused, with where to go, when a man on the roster now holds
              his callsign (D286 (1) — Fable's scenario 2: it closed and did nothing) */
-          onUndo={() => { const why = undoPostOutProblem(open.id); if (why) return why; undoPostOut(open.id); close() }}
+          onUndo={() => { const why = undoPostOutProblem(open.id); if (why) return why; if (!undoPostOut(open.id)) return 'That did not save'; close() }}
           onClose={close}
         />
       )}

@@ -1,0 +1,16 @@
+{
+ "tag": {
+  "html": "<span class=\"od-po\" data-testid=\"po-tag-her9\">posting in 14 Dec</span>",
+  "text": "posting in 14 Dec",
+  "cls": "od-po",
+  "rowText": "Heronno sign-in · WSO · CAT Aposting in 14 Dec",
+  "under": "▾ Incoming · 1"
+ },
+ "clip": {
+  "x": 590,
+  "y": 297,
+  "w": 618,
+  "h": 106
+ },
+ "errs": []
+}

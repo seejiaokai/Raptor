@@ -14,12 +14,16 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEv
 import { bringRowOnScreen, rowOnScreen } from './onscreen'
 import { INPUTS, inputLines, inputsListed, inpLabel, inpKindTag, isLateInput, lateNote, isSansAvail, sansLetters, baseYear, dateOrd, nowStamp, idsOf, facesOf, remarksShown, typeMatches, typeFilterLabel, typeGroup } from '../engine/inputs'
 import { OilConfirm } from './OilConfirm'
+import { useGuardOpen } from './guard'
+import { discardStanding } from './discard'
+import { useSquadronChanged } from './squadronchange'
 import { PEOPLE } from '../engine/people'
 import { hhmm } from '../engine/time'
 import { HOOKS } from '../engine/hooks'
 import { LOOK_MAX, LOOK_MIN, lookaheadParse, lookaheadLabel, lookaheadSavedNote, lookaheadRange, lookaheadOf, setLookaheadFor, type Lookahead } from '../engine/lookahead'
-import { canEditSched } from '../state/auth'
+import { canEditOwn } from '../state/auth'
 import { me, isAdmin, mayEditInput, pageUnit } from '../state/perms'
+import { listReach } from '../state/inputsqn'
 import { todayIso } from '../engine/editlog'
 import { openWinFor } from '../state/cutoff'
 import { rosterOf, onRosterOf } from '../engine/roster'
@@ -62,7 +66,7 @@ import { useMedia } from './usemedia'
 // eslint-disable-next-line react-doctor/only-export-components -- the page's squadron, read by the page and its proofs
 export const inputsPageUnit = (): string => pageUnit('own')
 // eslint-disable-next-line react-doctor/only-export-components -- the page's rows before its filters, read by the page and its proofs
-export const inputsPageRows = (): any[] => inputsListed(inputsPageUnit(), me())
+export const inputsPageRows = (): any[] => inputsListed(inputsPageUnit(), me(), undefined, listReach())
 // eslint-disable-next-line react-doctor/only-export-components -- the Person filter's people, read by the page and its proofs
 export const inputsFilterPeople = (): string[] => people(inputsPageUnit())
 // eslint-disable-next-line react-doctor/only-export-components -- the look-ahead the page opens on, read by the page and its proofs
@@ -213,8 +217,10 @@ export function InputsPage() {
   const tight = useMedia('(max-width:389px)')   // the narrowest phones: the dates button's shorter words (below, D910)
   /* A member lands on THEIR OWN inputs (owner, 27 Aug 26) — the page is their
      paperwork first — with "Everyone" one pick away in the same filter. A
-     scheduler (admin) still opens on the whole squadron. */
-  const [memberPerson, setMemberPerson] = useState(canEditSched() ? EVERYONE : (me() ?? ''))
+     scheduler (admin) still opens on the whole squadron. One body, read again at a change of squadron (below), so the
+     page asks its edit question once (state/edit-rights-readers.test.ts — the inventory counts each asking). */
+  const openingPerson = (): string => canEditOwn() ? EVERYONE : (me() ?? '')
+  const [memberPerson, setMemberPerson] = useState(openingPerson)
   const [memberType, setMemberType] = useState('all')
   const [memberSearch, setMemberSearch] = useState('')
   /* the filters are the Inputs tab's alone — the SANS calendar has none (the plan §3.5; its own remembered person and
@@ -267,6 +273,8 @@ export function InputsPage() {
   const [lookEdit, setLookEdit] = useState(false)
   const [lookWeeks, setLookWeeks] = useState(() => String(inputsLookahead().weeks))
   const [lookSun, setLookSun] = useState(() => inputsLookahead().toSunday)
+  /* what the editor opened with — its two boxes are counted against it (G1-6d, below) */
+  const [lookAt, setLookAt] = useState(() => ({ weeks: String(inputsLookahead().weeks), sun: inputsLookahead().toSunday }))
   const [calOpen, setCalOpen] = useState(false)
   const [sort, setSort] = useState({ key: 'start', dir: 1 })
   /* Rows just added, newest first, and rows still flashing — each held by its input's ID, never its index (adding,
@@ -279,6 +287,9 @@ export function InputsPage() {
      (The upchit's summary, the medical clash and the document question were the add form's and the pencil's; both are
      gone — D718, D729 — and an input opened or added from here asks them through its window's own sheets.) */
   const [oilConf, setOilConf] = useState<any>(null)
+  /* …a question of its own, with no Input window under it: the guard counts it while it is up (ui/guard.ts, §3.2 (e)), and
+     a door closes it by its Cancel — the answers picked dropped, nothing written (step KR, D2825) */
+  useGuardOpen('oilrevise', !!oilConf, () => setOilConf(null))
   const [pinned, setPinned] = useState<string[]>([])
   const [flash, setFlash] = useState<string[]>([])
   const isLit = (r: any) => flash.indexOf(String(r.iid)) >= 0
@@ -301,6 +312,26 @@ export function InputsPage() {
     })
   }, [relit])
   useEffect(()=>()=>clearInpReveal(),[])
+  /* THE PINS AND THE REVEAL GO WHERE THE PAGE'S SQUADRON CHANGES (the guard rail's plan §5.1, Opus F-e — his D2621): the
+     page stays mounted across a pick, a bell line's entry and his own move at midnight, and a pin held for 142's List is
+     no pin of 149's. (What is drawn meanwhile is already only the page's own list — the pins' filter below.) */
+  const pinSqn = inputsPageUnit()
+  const pinWas = useRef(pinSqn)
+  useEffect(() => {
+    if (pinWas.current === pinSqn) return
+    pinWas.current = pinSqn
+    clearInpReveal(); setPinned([])
+  }, [pinSqn])
+  /* …AND THE PAGE OPENS AS IT WOULD FRESH ON THE NEW SQUADRON (his D3316, 5 Dec 26 "each sqn is separated"; D3318's A: yes
+     as drawn, A1 — docs/mock/2026-12-05-switch-clears-pages/ pictures 4 and 8): Person back to its opening choice, every
+     type, no search, the dates the new squadron's own look-ahead — on the List and the Calendar, which share these boxes.
+     The tab he is on stays (D3318). The phone's Filters panel, the dates' calendar and the "Default window" editor shut
+     with it, as a fresh page has them: the editor's Save writes the squadron the page shows NOW, so 142's draft left open
+     would have been saved as 149's (found reading the page, 5 Dec 26). Never kept per squadron (D3317). */
+  if (useSquadronChanged(pinSqn)) {
+    setMemberPerson(openingPerson()); setMemberType('all'); setMemberSearch('')
+    setRange(initialRange()); setLookEdit(false); setCalOpen(false); setFiltersOpen(false)
+  }
 
   /* SCROLL THE NEW ROW INTO VIEW (owner — "once an input is made, the view
      will snap to the input u just made"). The row pins to the top and is lit;
@@ -381,13 +412,43 @@ export function InputsPage() {
      day stayed up, and the key seemed dead). It listens only while the List is the view shown. */
   const listShown = tab === 'inputs' && INPVIEW === 'table'
   const rangeRef = useRef<HTMLDivElement>(null)
+  /* "DEFAULT WINDOW" IS A FORM (G1-6d — his D3446, card 156 part 2: "the Inputs page's 'Default window' counts as a form
+     (Weeks ahead and 'run to that week's Sunday')"; picture 07): two boxes, each counted while it differs from how the editor
+     opened (D3613 Q-B), reported to the guard (ui/guard.ts `defwin`) while the editor is open for an admin, so a page change,
+     the bell's tap that opens another page, Logout — and, since the fix round's item 9 (chat 325), a pick of another
+     squadron, the view switch and a bell line on this page — ask "Discard what you typed?" first at two; one closes quietly.
+     Its closer, handed over while the editor is open, closes the editor and saves nothing: every door's closing runs it, so
+     the editor never stands over another squadron's setting with this one's draft (its Save wrote it there). (`lookMay` —
+     the one question whether the editor is drawn, asked once a render: the pencil below reads it too) */
+  const lookMay = isAdmin()
+  /* …AND IT GOES WITH THE SQUADRON IT OPENED ON (chat 325, G1-fix2 item 1 — the second reads' Opus F5, the security read's
+     note, Fable S1): the app's own move — his midnight posting, a right lowered (state/store.ts maybeReenter →
+     enterSquadron) — is no door, so no door's closing ran, and the editor stood over the new squadron with the old one's
+     draft; its Save wrote it there. A change he did not press asks nothing (D3413, told and not contradicted); the editor
+     closes, nothing saved, as the Inputs and SANS settings windows close once the page is another squadron's
+     (state/cutoff.ts winStale — no note, as there: D2263's note is not built yet). Closed during the draw (useMonthAsked's
+     shape), so the old draft is never drawn over the new squadron; Save refuses on its own as well, a belt. */
+  const [lookUnit, setLookUnit] = useState<string | null>(null)
+  const lookStale = lookEdit && lookUnit !== inputsPageUnit()
+  if (lookStale) { setLookEdit(false); setLookUnit(null) }
+  const lookCount = lookEdit && !lookStale && lookMay ?(lookWeeks !== lookAt.weeks ? 1 : 0) + (lookSun !== lookAt.sun ? 1 : 0) : null
+  useGuardOpen('defwin', lookEdit, () => { setLookEdit(false) }, !!lookCount, lookCount == null ? null : { boxes: lookCount })
+  /* …AND THE CARD STANDS OVER IT, THE DATES POP-UP OPEN (picture 07): a press outside closes the pop-up (below) but keeps the
+     editor's draft, so the press on a page tab or the ☰ menu closed it before the card came; while a card names this form
+     the pop-up is opened again, so the form stands in view behind the card and Keep editing finds its box (his D3413 142 A) */
+  const mineAsked = !!discardStanding()?.forms.some(f => { try { return !!rangeRef.current && f.el() === rangeRef.current } catch { return false } })
+  useEffect(() => { if (mineAsked && lookEdit && listShown) setCalOpen(true) }, [mineAsked, lookEdit, listShown])
   useEffect(() => {
     if (!calOpen || !listShown) return
     const away = (e: Event) => {
+      /* (a press on the card "Discard what you typed?" is its answer, never a press outside — G1-6d) */
+      if ((e.target as Element | null)?.closest?.('[data-testid="discard-card"]')) return
       if (!rangeRef.current || !rangeRef.current.contains(e.target as Node)) setCalOpen(false)
     }
     const esc = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
+      /* (the card "Discard what you typed?" hears Escape as Keep editing — never this pop-up's, under it — G1-6d) */
+      if (discardStanding()) return
       /* NOT WHILE A BLOCKING POP-UP IS IN FRONT (Astra's read of this batch, 10 Oct 26 — finding 3). The row's chips are
          buttons now, so the keyboard can open the document viewer or the OIL question OVER this calendar with no
          press outside to close it first — and this listener, first in line, kept Escape from the pop-up the person
@@ -451,7 +512,8 @@ export function InputsPage() {
 
   let pinCount = 0
   /* (the signed-in person's own squadron's — the Inputs page stays on his own, D2132; multi-squadron step 3) */
-  let rows = inputsInMode(inputsPageRows(), INPMODE)
+  const pageRows = inputsPageRows()
+  let rows = inputsInMode(pageRows, INPMODE)
   /* A SHARED INPUT IS ONE LINE (owner D655 — "shown and edited as one thing"; the plan §3.13) — and since the one-rule
      build it IS one record with the list of its people (owner D756, 11 Oct 26; the plan
      docs/superpowers/plans/2026-10-11-one-rule-plan.md §4.5): a row a record, the Name naming EVERYONE in it, A to Z,
@@ -496,7 +558,12 @@ export function InputsPage() {
     /* A PIN IS ITS INPUT'S ONE ROW, ONCE (Sol's read of the calendar job's bug check, 8 Oct 26 — one filing was drawn
        twice while a shared input was a record a man and a pin pointed at one of them). A pin points at a RECORD and
        the record is the row, so each is listed once. */
-    const pins = [...new Set(inputsInMode(pinned.map(id => INPUTS.find((x: any) => String(x.iid) === id)).filter(Boolean), INPMODE))]
+    /* …AND ONLY FROM THE PAGE'S OWN LIST (the guard rail's plan §5.1, Opus F-e — his D2621): a pin is found in all of
+       INPUTS, so his own 142 duty saved on 142's List and pinned would stand at the head of 149's List, its "OIL?" button
+       with it, once 149 is picked. A pin the page does not list is not drawn (and the pins are cleared where the page's
+       squadron changes — above). */
+    const listed = new Set(pageRows)
+    const pins = [...new Set(inputsInMode(pinned.map(id => INPUTS.find((x: any) => String(x.iid) === id)).filter(Boolean), INPMODE))].filter(r => listed.has(r))
     if (pins.length) rows = pins.concat(rows.filter((r: any) => pins.indexOf(r) < 0))
     pinCount = pins.length
   }
@@ -645,7 +712,7 @@ export function InputsPage() {
         the row's right end, so the gear keeps its corner at every desktop width. On a phone the group is not drawn as a box
         (`display:contents`, 25-inputs-calendar.css), so the phone's row of D693 is untouched. */}
     <div className="inputs-filtergroup">
-    <button className="abtn" id="inFiltersBtn" title="Filters" aria-label={appliedFilters.length ? `Filters, ${appliedFilters.length} set` : 'Filters'} aria-expanded={filtersOpen} aria-controls="inFilters" onClick={()=>{ if (phone) setCalOpen(false); setFiltersOpen(o=>!o) }}><FilterIcon /><span className="inv-t">Filters</span>{appliedFilters.length>0&&<span className="inputs-filter-count">{appliedFilters.length}</span>}</button>
+    <button className={'abtn' + (appliedFilters.length ? ' on' : '')} id="inFiltersBtn" title="Filters" aria-label={appliedFilters.length ? `Filters, ${appliedFilters.length} set` : 'Filters'} aria-expanded={filtersOpen} aria-controls="inFilters" onClick={()=>{ if (phone) setCalOpen(false); setFiltersOpen(o=>!o) }}><FilterIcon /><span className="inv-t">Filters</span>{appliedFilters.length>0&&<span className="inputs-filter-count">{appliedFilters.length}</span>}</button>
     {/* NO WORDS OVER THE THREE BOXES (D729 — V5; D726): "Person", "Type" and "Search" stood over them on a phone, where
         the boxes already read "Everyone", "All types" and "Search inputs". Each keeps its name for a screen reader. */}
     <div className={'inputs-filterfields'+(filtersOpen?' open':'')} id="inFilters">
@@ -694,7 +761,7 @@ export function InputsPage() {
   const listTools = (<>
     {phone && newBtn}
     {/* the window of dates, picked on a two-click calendar: first click is the from-date, second the to-date */}
-    <div className="inrange" hidden={!listUp} ref={rangeRef}>
+    <div className="inrange" id="inRangeWrap" hidden={!listUp} ref={rangeRef}>
       <button className={'abtn' + (calOpen ? ' primary' : '')} id="inRangeBtn"
         aria-expanded={calOpen} onClick={() => { if (phone) setFiltersOpen(false); setCalOpen(o => !o) }}><CalIcon /><span className="inrange-t">{rangeLabel}</span></button>
       {calOpen && (
@@ -714,10 +781,10 @@ export function InputsPage() {
           {/* The admin's pencil: how far ahead the page looks by default.
               Admin only, and re-checked at the write (`setLookahead` is the
               one path) rather than merely hidden here. */}
-          {isAdmin() && (
+          {lookMay && (
             <div className="inrange-cfg" id="inRangeCfg">
               {!lookEdit && (
-                <button className="abtn ghost" id="inRangeEdit" onClick={() => { const la = inputsLookahead(); setLookWeeks(String(la.weeks)); setLookSun(la.toSunday); setLookEdit(true) }}>
+                <button className="abtn ghost" id="inRangeEdit" onClick={() => { const la = inputsLookahead(); setLookWeeks(String(la.weeks)); setLookSun(la.toSunday); setLookAt({ weeks: String(la.weeks), sun: la.toSunday }); setLookUnit(inputsPageUnit()); setLookEdit(true) }}>
                   <PenIcon />Default window
                 </button>
               )}
@@ -732,6 +799,8 @@ export function InputsPage() {
                   </label>
                   <button className="abtn primary" id="inLookSave" onClick={() => {
                     if (!isAdmin()) return
+                    /* (the belt — G1-fix2 item 1, above: never one squadron's draft written as another's) */
+                    if (lookUnit !== inputsPageUnit()) { setLookEdit(false); setLookUnit(null); return }
                     if (!setInputsLookahead(lookWeeks, lookSun)) {
                       // a refused value goes back to the live one on screen,
                       // never left looking saved

@@ -1,0 +1,40 @@
+{
+ "lot": "d4d-d",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:29:26.918Z",
+ "results": [
+  {
+   "id": "C39.9c calibration: a bell line tapped with nothing failed",
+   "verdict": "RECORD",
+   "saw": {
+    "tapped": {
+     "x": 1011,
+     "y": 191
+    },
+    "notes": [],
+    "where": {
+     "page": "admin",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "DisplaySquadron colours›"
+    }
+   },
+   "pics": [
+    "c39d-02-line-tapped-0.png",
+    "c39d-02-line-tapped.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

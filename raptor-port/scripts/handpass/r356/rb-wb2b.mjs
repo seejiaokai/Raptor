@@ -1,0 +1,26 @@
+// rb-wb2b v1 — WB2 grade list on the desktop (the first run's press did not open it): open, scroll, leave, return, pick
+import * as L from './rb-lib.mjs'
+const { A, TT, sleep, say, press, shot, row } = L
+console.log('rb-wb2b v1')
+const rows = s => s.page.evaluate(() => [...document.querySelectorAll('[data-testid^="bal-row-"]')].filter(r => r.getBoundingClientRect().width > 1).map(r => r.dataset.testid.slice(8)))
+const gradeOf = (s, pid) => s.page.evaluate(pid => document.querySelector(`[data-testid="bal-grade-${pid}"]`)?.getAttribute('aria-label') ?? null, pid)
+const listN = s => s.page.evaluate(() => [...document.querySelectorAll('[data-testid="bal-grade-list"]')].filter(e => e.getBoundingClientRect().width > 1).map(e => { const r = e.getBoundingClientRect(); const h = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { x: Math.round(r.x), y: Math.round(r.y), onTop: !!h && e.contains(h) } }))
+A.lot('wb2b-d', 'rb-wb2b v1'); const s = await L.newRun({ ...A.DESK })
+await A.signIn(s, 'ad'); await L.toBal(s, 'd-wb2b-00')
+const rs = await rows(s); const target = rs[2], other = rs[3]
+const g0 = await gradeOf(s, target), o0 = await gradeOf(s, other)
+await press(s, TT(`bal-grade-${target}`), 'd-wb2b-01-open', 700)
+const l0 = await listN(s); say('  list after press', l0)
+await s.page.mouse.wheel(0, 120); await sleep(400)
+const l0b = await listN(s)
+await shot(s, 'd-wb2b-02-after-wheel')
+await L.goTo(s, 'help'); await sleep(500)
+const away = await listN(s)
+await L.goTo(s, 'leavewar'); await sleep(1300)
+const l1 = await listN(s); await shot(s, 'd-wb2b-03-back')
+if (!l1.length) await press(s, TT(`bal-grade-${target}`), 'd-wb2b-04-reopen', 700)
+const opt = await s.page.evaluate(() => { const o = [...document.querySelectorAll('[data-testid^="bal-grade-opt-"]')].filter(e => e.getBoundingClientRect().width > 1 && e.dataset.testid !== 'bal-grade-opt-none' && e.getAttribute('aria-checked') !== 'true')[0]; if (o) { o.setAttribute('data-rbo', '1'); return o.textContent.trim() } return null })
+if (opt) await press(s, '[data-rbo="1"]', 'd-wb2b-05-picked', 800)
+const g1 = await gradeOf(s, target), o1 = await gradeOf(s, other)
+row('d-WB2b grade list left open (retry)', 'RECORD', { listAfterPress: l0, afterWheel: l0b, whileAway: away, onReturn: l1, picked: opt, targetBefore: g0, targetAfter: g1, otherBefore: o0, otherAfter: o1 })
+await A.finish()

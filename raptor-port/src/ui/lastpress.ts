@@ -22,3 +22,15 @@ if (typeof document !== 'undefined') {
 export function lastPressed(): HTMLElement | null {
   return lastPress && lastPress.isConnected ? lastPress : null
 }
+/* THE PRESSED ROW'S MENU, GONE (G1-2a — the G1-2 brief's Fable check F1): a pick from the top bar's squadron list that
+   waits for a save first closes the list at once, as before; the card "Discard what you typed?" raised once the save
+   lands then hangs from the button that opened the list — the list's own button (`aria-controls` naming the menu the
+   row sat in), still on screen — never alone at the window's top. Read only by that card's ask (ui/guard.ts). */
+export function lastPressedOrOpener(): HTMLElement | null {
+  const now = lastPressed()
+  if (now || !lastPress) return now
+  const menu = lastPress.closest<HTMLElement>('[role="menu"][id]')
+  if (!menu) return null
+  const opener = [...document.querySelectorAll<HTMLElement>('[aria-controls]')].find(b => b.getAttribute('aria-controls') === menu.id)
+  return opener ?? null
+}

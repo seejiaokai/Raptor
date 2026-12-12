@@ -19,15 +19,17 @@ import { roleStore, invalidateRoleTargets } from './mission-roles'
 import { decodeRoleId } from '../engine/mission-role'
 import { peopleStore, settingsStore } from './people-settings-commit'
 import { rosterRestoreProblem } from './roster-restore'
-import { seedAccounts, levelIn, accountById, isMasterAccount, ACCOUNT_PFX, signedInAccount, adminNow } from './accounts'
-import { unitRows, homeOn, unitRowsBefore } from './units'
+import { seedAccounts, levelIn, accountById, ACCOUNT_PFX, signedInAccount, adminNow, masterRightLeft, accountsAfter, ACCOUNTS_LIST, mayGivePlanNow, mayGivePlanByAccount, makeAdminUndoWords, readAccounts, madeAdminAcct, adminLineAudience } from './accounts'
+import { unitRows, homeOn, unitRowsBefore, unitRowsAfter, unitById, madeAdminsNow, grantRowHolds } from './units'
+import { setDescribeUnits } from '../undo/describe'
 import { store } from '../engine/hooks'
 import { deletedRestoreProblem, postingRestoreProblem } from './person-delete'
 import {
   installUndo, registerUndoStore, setCutoverModules, setUndoHooks, setDescribeNames,
 } from '../undo'
-import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore } from '../undo/timeline'
-import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, type RestoreGrantCtx } from './perms'
+import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, outOfBandWords, globalUndo, globalRedo } from '../undo/timeline'
+import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
+import { refuse, saidNote, UNSAID, closeOpen, askDiscardAt, type DiscardWhich } from './guard'
 import type { RecordCtx, UndoEntry } from '../undo/types'
 import type { Change } from '../command'
 import { deriveActor } from '../command'
@@ -35,9 +37,9 @@ import { setRecordKeyHook } from '../command/commit'
 import { weekOf, dayKeyOf, recordKeyIn, stampOf } from '../undo/derive'
 import { todayIso } from './units'
 import { schedStore, schedPostRestore } from './sched-commit'
-import { weekstashStore, loadWeek } from './store'
+import { weekstashStore, loadWeek, stepPage, notify } from './store'
 import { HIST } from './history'
-import { armDrop, prunePreviews, SBDAY, CURPAGE, setPage, setBoardDay, focusQualsRow, requestAdminUsers, setSecDefOffer, setInpView, setInpMode, setCalMonth, INPVIEW, CALMONTH, clearInpReveal, requestInpReveal, requestPlanReveal } from './view'
+import { armDrop, prunePreviews, SBDAY, CURPAGE, setBoardDay, focusQualsRow, requestAdminUsers, requestAdminSquadrons, setSecDefOffer, setInpView, setInpMode, setCalMonth, INPVIEW, CALMONTH, clearInpReveal, requestInpReveal, requestPlanReveal } from './view'
 import { canEditSched, SESSION } from './auth'
 import { bringDayIntoView } from '../ui/highlights'
 import { boardTab } from '../ui/board'
@@ -47,11 +49,12 @@ import { CURWEEK } from '../engine/waves'
 import { PEOPLE } from '../engine/people'
 import { parseVerId, dayIso } from '../engine/verid'
 import { lwStore, LW_COLLS, selectWar, focusDay, bumpLwHistEpoch, restoreBlocker } from '../leavewar/state/store'
-import { restoreAbsencesOf, warNoticesReversed, warDayRefusal } from '../leavewar/sync'
-import { warCounts } from '../leavewar/absences'
-import { DATES, inputCoversDate, isSansAvail } from '../engine/inputs'
-import { UNIT_ROW_PREFIXES, GRANT_PFX, UNIT_PFX, UNITPLACE_PFX } from './units-model'
-import { noticeLeftBell, type Notice } from './notices'
+import { restoreAbsencesOf, warNoticesReversed, acctNoticesReversed, warDayRefusal, showWarGrid } from '../leavewar/sync'
+import { inputDates, warCounts } from '../leavewar/absences'
+import { DATES, inputCoversDate, isSansAvail, namedOf } from '../engine/inputs'
+import { UNIT_ROW_PREFIXES, GRANT_PFX, UNIT_PFX, UNITPLACE_PFX, PLACE_PFX } from './units-model'
+import { noticeLeftBell, isAcctNotice, isPlanLine, NOTICES, type Notice } from './notices'
+import { tellMovesFirst, linesMoved } from './acctlines'
 import { UNIT } from '../engine/unitview'
 import { split, localOf, qualify } from '../storage/unitid'
 import { storedPlan } from './plan-foreign'
@@ -97,7 +100,38 @@ function schedDayOf(entry: UndoEntry): number | null {
 
 /* the date an LW closure touched (lw.cell id = `<warId>:<pid>:<date>`,
    the date is the LAST segment — a warId may itself contain ':'). */
-function lwDateOf(entry: UndoEntry): string | null {
+/* WHOSE CHANGE A LEAVE WAR STEP TOOK BACK — the man whose row is brought into view with the day (D672; chat 358's re-walk
+   of [LW-RETURN-KEEPS-SEARCH]: an Undo from Inputs showed the right day's column, but the row of a man far down was below
+   the window). Read the way `lwDateOf` reads the day, in the same order, so the two name the same change: a war record's
+   cell id is `<warId>:<personId>:<date>`; an OIL award carries its `personId`; leave approved on the war is an input —
+   the first man named in it (an input filed for several, the first of them: one move, never a bounce between rows). A
+   holiday or an event has no man: nothing moves up or down. */
+function lwPersonOf(entry: UndoEntry): string | null {
+  if (typeof entry.type === 'string' && (entry.type.startsWith('lw.holiday.') || entry.type.startsWith('lw.event.'))) return null
+  for (const ch of entry.forward) {
+    if (ch.collection === 'lw.cell') {
+      const p = ch.id.split(':')
+      if (p.length >= 3 && p[p.length - 2]) return p[p.length - 2]
+    }
+    if (ch.collection === 'lw.ledger') {
+      const who = ((ch.after ?? ch.before) as any)?.personId
+      if (typeof who === 'string' && who) return who
+    }
+  }
+  if (typeof entry.type === 'string' && entry.type.startsWith('lw.')) {
+    for (const ch of entry.forward) {
+      if (ch.collection !== 'inputs') continue
+      for (const r of [ch.after, ch.before]) {
+        if (!r || typeof r !== 'object' || !warCounts(r as any)) continue
+        const first = namedOf(r)[0]
+        if (first && first.p != null && first.p !== '') return String(first.p)
+      }
+    }
+  }
+  return null
+}
+
+function lwDateOf(entry: UndoEntry, offWar = false): string | null {
   /* a holiday added, changed or removed from the Holidays list: its first day, from the command's own note */
   if (typeof entry.type === 'string' && (entry.type.startsWith('lw.holiday.') || entry.type.startsWith('lw.event.'))) {
     try { const d = JSON.parse(entry.detail || 'null'); if (d && /^\d{4}-\d{2}-\d{2}$/.test(String(d.from))) return String(d.from) } catch { /* no note */ }
@@ -112,6 +146,28 @@ function lwDateOf(entry: UndoEntry): string | null {
       const d = ((ch.after ?? ch.before) as any)?.date
       if (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) return d
     }
+  }
+  /* LEAVE APPROVED ON THE WAR IS AN INPUT (the one absence record — no `lw.cell` is left for it): a war step that only
+     wrote one (leave placed and approved with Auto-approve, `lw.placeApproved`; approved leave deleted, cut or moved)
+     lands on the earliest day that changed — a day covered on one side of the step and not the other — walker C of
+     [LW-RETURN-KEEPS-SEARCH]'s re-walk, 11 Dec 26: with Balances left up its Undo from another page came forward on
+     Balances, the day undone never shown (D672). Not the input's first day: a day cut from the end of a long leave would
+     move the grid to the leave's start, the day put back out of view (the fix's fresh Opus read, chat 358; D670). Where
+     no day changed (only its words — the drag window's remarks, `lw.reqmeta`) the step has no day to show: pressed on the
+     war nothing moves, as before this job (that fix's own read, F1 — the grid had jumped to a long leave's first day);
+     pressed on another page (`offWar`) its first day, so the grid still comes forward on it (D672). */
+  if (typeof entry.type === 'string' && entry.type.startsWith('lw.')) {
+    const side = (r: unknown) => new Set(r && typeof r === 'object' && warCounts(r as any) ? inputDates(r as any) : [])
+    let changed: string | null = null, first: string | null = null
+    for (const ch of entry.forward) {
+      if (ch.collection !== 'inputs') continue
+      const a = side(ch.before), b = side(ch.after)
+      for (const d of a) if (!b.has(d) && (!changed || d < changed)) changed = d
+      for (const d of b) if (!a.has(d) && (!changed || d < changed)) changed = d
+      for (const d of [...a, ...b]) if (!first || d < first) first = d
+    }
+    if (changed) return changed
+    if (first && offWar) return first
   }
   return null
 }
@@ -218,7 +274,15 @@ function landingOf(entry: UndoEntry, dir:'undo'|'redo'): Landing | null {
     const ids = fwd.filter(c => c.collection === 'settings').map(c => localOf(c.id))
     /* …and the squadrons' rows (multi-squadron batch 1, step 1 — units, places, homes, rights: Admin's, where step 3
        draws them; until then Admin → Users, where every account change already lands) */
-    if (ids.some(k => k.startsWith('account:') || k.startsWith('accessreq:') || UNIT_ROW_PREFIXES.some(p => k.startsWith(p)))) { primary = 'admin'; then = () => requestAdminUsers(false) }
+    if (ids.some(k => k.startsWith('account:') || k.startsWith('accessreq:') || UNIT_ROW_PREFIXES.some(p => k.startsWith(p)))) {
+      primary = 'admin'
+      /* A STEP OF SQUADRONS AND PLACES IS THE SQUADRONS PANEL'S (the second half's walk, F3; the fix read's A3, D672):
+         "+ New squadron" or a squadron's place undone or redone lands on Admin → Squadrons, where it shows — from another
+         page, and from another Admin panel; pressed on Squadrons it stays there (the panel is already the one asked for).
+         Asking for Users here put the squadron's going out of sight. Every other step of these rows opens Users. */
+      const squadrons = ids.some(k => k.startsWith(UNIT_PFX) || k.startsWith(PLACE_PFX) || k.startsWith(UNITPLACE_PFX))
+      then = squadrons ? () => requestAdminSquadrons() : () => requestAdminUsers(false)
+    }
     else if (ids.includes('rules') || ids.includes('insights')) {
       primary = 'logic'
       /* A LATE CUT-OFF IS SET BEHIND A CALENDAR'S OWN GEAR TOO (D639 — one setting, two ways in), so the Inputs page
@@ -276,13 +340,33 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void {
   const boardWas = BOARD_WAS; BOARD_WAS = null
   const land = landingOf(entry,dir)
   /* not when the change already shows on the page you are on (an input filed on Inputs, undone there) */
-  if (land && land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE)) setPage(land.primary)
+  /* …THROUGH THE PAGE DOOR, ON ITS ANSWER (step K6 — the guard rail's plan §4.1 row 13, §4.5): no button reaches a landing
+     on one of his own pages while a squadron he only views is picked, so the door is the belt; where it does not go (a
+     refusal, or the Tracker's question), the landing's own `then` and the rest of the view-snap are not run — only on
+     'went' */
+  /* …THE STEP'S OWN DOOR, stepPage (step K7b): the same question, but the page set with no notify of its own, so his own
+     squadron is entered on the step's own notify, AFTER its writes — never here, ahead of them (store.ts stepPage) */
+  /* …CARRYING HIS ANSWER (G1-4 — the G1-4 brief's Revision 3 B7, the second Fable check's F7 item 5): where the Undo's hook
+     asked "Discard what you typed?" and he answered Discard, the forms he discarded go with the page change and the landing,
+     read here, after the hook let the step through, in the same call; with nothing asked, nothing is carried */
+  const answered = answeredForms()
+  /* the page he pressed from — read before the landing moves it (the Leave War's grid below) */
+  const from = CURPAGE
+  if (land && land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE) && stepPage(land.primary, answered ? { discard: [...answered] } : {}) !== 'went') return
   if (land && land.then) land.then()
   if (land && land.primary === 'leavewar') {
-    const date = lwDateOf(entry) ?? flyDateOf(entry)
+    const date = lwDateOf(entry, from !== 'leavewar') ?? flyDateOf(entry)
     /* the SOFT ask (owner, D670, 8 Oct 26): a change he is looking at is undone or redone where he is looking — the
        grid jumps to the day only when its column is out of view */
-    if (date) focusDay(date, { ifHidden: true })
+    /* …and pressed on another page, the grid in front (both blind reads of [LW-RETURN-KEEPS-SEARCH], 11 Dec 26): since his
+       D3606 a war left from Balances keeps Balances up, and the soft ask is dropped while another page stands in the grid's
+       place, so the change undone was never shown — a change out of view is moved to (D672). Pressed on the Leave War
+       while he reads Balances, nothing moves (the Balances builder's 4); a step with no day (a balance, a grade) lands
+       where the war stands */
+    if (date && from !== 'leavewar') showWarGrid()
+    /* …and his ROW, up or down, when it is out of view (D672) — the man whose change this step took back */
+    const row = date ? lwPersonOf(entry) : null
+    if (date) focusDay(date, row ? { ifHidden: true, row } : { ifHidden: true })
     return
   }
   const di = schedDayOf(entry) ?? inputDayOf(entry)
@@ -440,11 +524,10 @@ function holdersOf(changes: Change[]): Record<string, { id: string; pid: string;
   }
   return out
 }
-/* is the person pressing Undo or Redo a master admin (rule 4 — his D2250: a Plan is put back only by a master admin's
-   restore); the gate reads its own actor the same way */
-const pressedByMaster = (): boolean => isAdmin() && !!SESSION && isMasterAccount(SESSION.user)
 /* what the one body is asked about one grant row of a restore: whether the restore re-links its account, the man the step
-   recorded, the row as it stood before the restore the other way took it, and who presses */
+   recorded, the row as it stood before the restore the other way took it, and whether the presser may give Plan of that
+   row's squadron as he stands today (`mayPlan` — U2, his D2626, replacing "is he a master admin": accounts.ts
+   mayGivePlanNow, the one rule; the gate asks its own actor the same, perms.ts mayGivePlanOf) */
 function grantCtx(c: Change, dir: 'undo' | 'redo', entry: UndoEntry, changes: Change[], stored?: boolean): RestoreGrantCtx | null {
   if (!isGrantRow(c)) return null
   const acc = String(((c.after ?? c.before) as any)?.account ?? '')
@@ -455,12 +538,41 @@ function grantCtx(c: Change, dir: 'undo' | 'redo', entry: UndoEntry, changes: Ch
     ...(holder ? { holder } : {}),
     ...(stood !== undefined ? { stood } : {}),
     ...(stored !== undefined ? { stored } : {}),
-    master: pressedByMaster(),
+    mayPlan: mayGivePlanNow(String(((c.after ?? c.before) as any)?.unit ?? '')),
   }
 }
 function grantLeftOut(c: Change, dir: 'undo' | 'redo', entry: UndoEntry, changes: Change[]): boolean {
   const ctx = grantCtx(c, dir, entry, changes)
   return !!ctx && restoreLeavesOut(c, ctx)
+}
+/* HIS OWN ACCOUNT'S LINE FOLLOWS THE RIGHT IT TELLS OF (batch 1's second half, plan §16 D7′, beside Piece B's guardrails):
+   the step's line about a squadron's right ("View of 150 ended") is taken away by its Undo, or put back by its Redo, only
+   with that right — where the guardrails leave out every row of that right the step holds (his man moved since, the
+   sign-in re-linked, a Plan by one who is not a master admin), the line is left out too. Kept, it would say his right
+   came back, or ended again, when nothing of it changed — and a step the guardrails empty would not be empty, so the
+   Undo went through taking only the line, and was never blocked in today's words. A line with no squadron (the master
+   mark, his role at home, his sign-in) rides with its account row, which no guardrail leaves out. */
+/* …AND SO DOES A SQUADRON'S PLAN LINE (U2 — the brief §5, the plan §19.2 (c)): its squadron is its stamp and its man the
+   part's `who`, so "Plan of 149 ended: made a member" stands while the Undo of that make-member, pressed by one who may not
+   give Plan of 149, leaves the Plan out (perms.ts restoreLeavesOut, rule 4). And a line a Redo would put back on a reader
+   no longer among that squadron's admins today (accounts.ts adminLineAudience) is left out too: it is no line of his now
+   (notices.ts rightHolds hides it), and the gate owes it only to the audience (perms.ts planLineViolation). */
+function acctLineLeftOut(c: Change, dir: 'undo' | 'redo', entry: UndoEntry, changes: Change[]): boolean {
+  if (c.collection !== 'notices') return false
+  const n: any = c.op === 'delete' ? c.before : (c.after ?? c.before)
+  const plan = isPlanLine(n)
+  if (!isAcctNotice(n) && !plan) return false
+  if (plan && c.op === 'put' && c.after && !adminLineAudience(String(n.u ?? ''), todayIso()).includes(String(n.to))) return true
+  const u = plan ? n.u : n.what?.[0]?.u
+  if (!u) return false
+  const to = plan ? String(n.what?.[0]?.who ?? '') : String(n.to)
+  const pidOf = (acc: string) => String(entry.holders?.[acc]?.pid ?? accountById(acc)?.pid ?? '')
+  const rows = changes.filter(x => {
+    if (!isGrantRow(x)) return false
+    const g: any = x.after ?? x.before
+    return !!g && String(g.unit) === String(u) && pidOf(String(g.account ?? '')) === to
+  })
+  return rows.length > 0 && rows.every(x => grantLeftOut(x, dir, entry, changes))
 }
 /* GUARDRAIL 1 (§4.3): a restore that puts an account on another man while a right stands on that sign-in — given since, to
    the man then on it — would carry the right to the other man: the record key of that right (any row naming the account
@@ -577,6 +689,256 @@ function inputStuck(changes: Change[], entry: UndoEntry): boolean {
 
 /** tests only — the landing, driven with a made-up entry */
 export const _snapView = (e: UndoEntry, d: 'undo' | 'redo'): void => snapView(e, d)
+/** Test door: whose row an Undo or a Redo of this Leave War step brings into view (D672). */
+export const _lwPersonOf = (e: UndoEntry): string | null => lwPersonOf(e)
+
+/* AN UNDO OR REDO THAT WOULD CHANGE THE SQUADRON IN VIEW IS ASKED OF THE GUARD BEFORE ITS STEP (step K8 — the guard rail's
+   plan §4.1 rows 13 and 21; his D2654 E7). Asked by undo/timeline.ts globalUndo / globalRedo as the last of their
+   refusals, just ahead of the view-snap, so a refusal moves nothing and writes nothing — never half way, as a refusal at
+   the landing's page door (stepPage, inside snapView) would be: the step's writes come after the view-snap. Either road
+   brings his own squadron into view by itself, after the step:
+   - row 21: the step's own changes — its inverse for an Undo, its forward for a Redo — remove or change the row of the
+     squadron in view (`unit:<id>`, its UNIT_PFX row; any image other than the one it holds now, its going included), so
+     the pick stands on nothing and the next notify enters his home (store.ts maybeReenter) — the Undo of "+ New
+     squadron" while that squadron is picked (pressed, P4 1c);
+   - row 13: the step's landing (landingOf) is a page the squadron in view does not offer, so the landing enters his own
+     squadron to show it (store.ts landOnOfferedPage) — read exactly as snapView reads it.
+   Then the guard is asked as a door: since his D2825 (step KR-4) refused only while a save has failed ("Not saved") —
+   an open window, row or form no longer refuses; with no failed save the step goes on. Refused, the seam says the note under the Undo
+   button and the reason handed back is the words said (UNSAID for a Redo, whose ending is not his yet — the K8 report),
+   so the engine that pressed it says nothing more (ui/topstate.ts). The squadron it would enter: his own, today. With this
+   ask ahead of the step, stepPage's own refusal is no longer reached from an Undo or Redo (the state cannot change between
+   the two asks but by the view-snap's own week load); it stays the landing's door, a belt. */
+/* LET THROUGH ON ROW 21, IT CLOSES WHAT THE GUARD CLOSES — HERE, BEFORE THE STEP'S WRITES (step K8c; question 27's words
+   check, P1; his D2596, D2597, D2627 A4). Row 21's squadron change comes later, by the store's own re-entry
+   (store.ts maybeReenter, on the step's notify), which closes nothing — the same road as his own move at midnight, which
+   must close nothing (A14, A15) — so the closing step cannot live there; it runs here, the one place that knows his press
+   is changing the squadron. Here, not after the writes: Logic's mode ends by writing a value still waiting its beat
+   (LogicPage.tsx flushRuleApply), and only while 151 is in view does that write go to 151, as its own step; the step this
+   Undo takes is already chosen ("+ New squadron"), so the value's step is never the one taken back. Left out, the value
+   landed on 142's rules a beat after the Undo. Row 13 closes nothing here: its landing enters his own squadron through the
+   page door's landing, which closes the windows itself after the Tracker's question (store.ts landOwn), so a Stay there
+   still closes nothing.
+   SINCE STEP KR-4 (his D2825; the KR plan §5, §14 risk 7) row 21 closes EVERYTHING open, each by its own way out
+   (guard.ts closeOpen — closeShown()'s place), the window it was pressed in included: an Undo is pressed from the top
+   bar, inside no window. This hook is synchronous, so it takes only the plan's steps 2 (the refusal above), 3a (the
+   question, below), 6 (the closing) and the step; no Tracker question and no wait for a save (§14 risk 7 — the walk's to
+   look at). A closing that could not close the Leave War's sheets (a fault, never a wait) refuses the step, silently
+   (UNSAID): nothing written.
+   "DISCARD WHAT YOU TYPED?" FIRST (G1-4 — his D3413 137 A: it asks wherever an Undo or a Redo would close a form with two
+   boxes changed, the Input window at one, 141 A; Keep editing means the Undo or Redo is not made; where the form stays open
+   nothing is asked; the KR plan §16.3, the G1-4 brief's Revision 4 and its two Fable checks). Asked here, the last refusal
+   before anything moves, since only here is it known which step the press takes and where it lands. "Not saved" first, for
+   the two squadron cases only (the page's line, D2627, D2825); then the card, for the forms this step would close — row 21
+   every form a door's closing closes, row 13 every form (its landing changes the page too), any other step the forms it
+   closes where they stand (its record removed under it — ui/guard.ts reads which) and, where it lands on another page of
+   the same squadron, the forms a page change loses; one card naming each form once. While the card stands the step is refused for now with UNSAID, so the
+   engine says nothing and nothing is marked blocked: the same step is offered at the next press. Keep editing: nothing
+   more. Discard: the press run again with his answer, naming this step and its direction (askFirst, below). */
+function squadronRefusal(entry: UndoEntry, dir: 'undo' | 'redo'): string | null {
+  const changes = dir === 'undo' ? entry.inverse : entry.forward
+  const row = UNIT_PFX + UNIT
+  const takesUnit = changes.some(c => c.collection === 'settings' && String(c.id) === row
+    && !sameImage(c.before, c.op === 'delete' ? null : c.after))
+  const land = takesUnit ? null : landingOf(entry, dir)
+  /* (the landing's page change — read exactly as snapView reads it) */
+  const moves = !!land && !!land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE)
+  const awayToLand = moves && !pageOffered(land!.primary!)
+  if ((takesUnit || awayToLand) && refuse(dir, myUnit(todayIso()), { from: 'bar' })) return saidNote() ?? UNSAID
+  const which: DiscardWhich = takesUnit ? 'all' : awayToLand ? 'signout'
+    : { step: { changes, restores: !entry.forward.every(c => c.collection === 'insights.role') }, page: moves }
+  if (askFirst(entry, dir, which)) return UNSAID
+  const answered = answeredForms()
+  if (takesUnit && !closeOpen([], answered ? { discard: answered } : {})) return UNSAID
+  return null
+}
+
+/* THE ANSWER, HELD FOR THE ONE RE-RUN DISCARD MAKES (G1-4 — the KR plan §16.3: the press run again with an answer that names
+   the step and its direction; the second Fable check's F3, F7, F10). The engine (undo/timeline.ts globalUndo / globalRedo)
+   takes no argument and is not changed, so the answer is held here — never a flag left for a later press: set for the length
+   of one synchronous call (withAnswer, its `finally`), and spent as the hook lets its own step through, so it lets no other
+   step through and never the other direction; a re-run that meets another step, or a form it does not name, asks afresh. Its
+   forms stay readable by snapView for the rest of that call (the landing carries them). Every refusal asked before the hook
+   is asked again on the re-run, "Not saved" among them: the answer stands in only for the card.
+   THE PRESS'S BODY (ui/topstate.ts — the top bar's pair, the board's, the Events window's: one engine) is handed here for the
+   length of its call (undoPress), so a card raised in it keeps the body, and Discard runs that body again — its refusal's
+   note and its redraw with it — never the caret's let-go (offCaret: the caret was let go at the first press). A bare call (a
+   test's, the probe's) has no body: Discard then runs the engine and tells the page. `closeForm` — how a form the step
+   closes in place is closed quietly once the step is seen taken (`after`: G1-4 part (b)); with none handed, nothing is closed
+   after the step. */
+export type UndoAnswer = { entry: UndoEntry; dir: 'undo' | 'redo'; forms: readonly string[]; after?: readonly string[]; at?: unknown }
+type PressBody = { dir: 'undo' | 'redo'; run: () => void; closeForm?: (id: string) => void }
+let PRESS: PressBody | null = null
+let ANSWER: (UndoAnswer & { spent: boolean }) | null = null
+/** a press of the one Undo or Redo: its body, handed to the hook for the length of the call */
+export function undoPress(dir: 'undo' | 'redo', run: () => void, closeForm?: (id: string) => void): void {
+  const was = PRESS
+  PRESS = { dir, run, closeForm }
+  try { run() } finally { PRESS = was }
+}
+/** `fn` run with his answer held — for that call alone */
+export function withAnswer<T>(a: UndoAnswer, fn: () => T): T {
+  const was = ANSWER
+  ANSWER = { ...a, spent: false }
+  try { return fn() } finally { ANSWER = was }
+}
+/** tests only — the answer held now (null outside a re-run) */
+export const _heldAnswer = (): UndoAnswer | null => ANSWER
+/* the forms his answer named, once the hook has let its own step through with it */
+const answeredForms = (): readonly string[] | undefined => (ANSWER?.spent ? ANSWER.forms : undefined)
+/* the question, at this step: true while the card stands (the step refused for now). The answer held for this very step and
+   direction leaves out the forms it named, and is spent where nothing more is asked */
+function askFirst(entry: UndoEntry, dir: 'undo' | 'redo', which: DiscardWhich): boolean {
+  const held = ANSWER && !ANSWER.spent && ANSWER.entry.seq === entry.seq && ANSWER.dir === dir ? ANSWER : null
+  const asked = askDiscardAt(held ? { discard: [...held.forms] } : {}, which, ANSWER?.at)
+  if (!asked) { if (held) held.spent = true; return false }
+  const go: UndoAnswer = { entry, dir, forms: [...(held?.forms ?? []), ...asked.named], after: [...(held?.after ?? []), ...(asked.after ?? [])], at: asked.at }
+  const body = PRESS
+  void asked.go.then(ok => { if (ok) rerun(go, body) })
+  return true
+}
+/* Discard: the press run again with his answer — its body, or, a bare call, the engine and the page told; then, only where the
+   step is seen taken (its mark, set by the engine in this same call), each form the step closes in place closed quietly by
+   the closer the press handed */
+function rerun(a: UndoAnswer, body: PressBody | null): void {
+  withAnswer(a, () => {
+    if (body) undoPress(body.dir, body.run, body.closeForm)
+    else { if (a.dir === 'undo') globalUndo(); else globalRedo(); notify() }
+    const close = body?.closeForm
+    if (close && a.after?.length && !!a.entry.undone === (a.dir === 'undo')) for (const id of a.after) close(id)
+  })
+}
+/** tests only — the hook, asked of a made-up step */
+export const _squadronRefusal = (e: UndoEntry, d: 'undo' | 'redo'): string | null => squadronRefusal(e, d)
+
+/* NO RIGHT LEFT ON A MASTER ADMIN'S ACCOUNT BY AN UNDO OR REDO (§15 D14 — the fix read's A1), and the refusal SAYS WHO wrote
+   what blocks it (D148 — the fix reads' A4 and their third round, the shape of undo/timeline.ts standingConflict: a record
+   key, named through outOfBandWords). The account the restore would leave a right holding on, and that right
+   (accounts.ts masterRightLeft, over the accounts and squadron rows the restore would leave):
+   - the step puts the RIGHT back (it writes that right's row) — what blocks it is the mark set since: the newest command
+     that set the mark on that account is named, never a later writer of another field of the row (a name changed); his
+     own step in this line names nobody ("Something else changed this…"), his other session "You changed this…";
+   - the step puts the MARK back (it writes the account's row) — what blocks it is the right given since: that right's
+     row's writer is named.
+   Today's anonymous words only where nothing names the writer. Asked only of a step that changes an account or a
+   squadron row. */
+function masterRightRefusal(changes: readonly Change[]): string | null {
+  const touches = changes.some(ch => ch.collection === 'settings' && (String(ch.id).startsWith(ACCOUNT_PFX) || UNIT_ROW_PREFIXES.some(p => String(ch.id).startsWith(p))))
+  if (!touches) return null
+  const left = masterRightLeft(accountsAfter(changes) ?? ACCOUNTS_LIST, unitRowsAfter(changes as any))
+  if (!left) return null
+  const acctRow = ACCOUNT_PFX + left.account
+  const writesRight = changes.some(ch => ch.collection === 'settings' && String(ch.id) === GRANT_PFX + left.grant)
+  if (!writesRight) return outOfBandWords(`settings/${GRANT_PFX}${left.grant}`)
+  const setsMark = (env: { changes: readonly Change[] }) => env.changes.some(ch => ch.collection === 'settings' && String(ch.id) === acctRow
+    && (ch.after as any)?.master === true && (ch.before as any)?.master !== true)
+  return outOfBandWords(`settings/${acctRow}`, setsMark)
+}
+
+/* ---- WHO MAY PUT PLAN BACK, OR TAKE IT AGAIN, BY UNDO OR REDO (U2 — his D2626, D2730 Q10, Q11; the brief
+   docs/superpowers/briefs/2026-11-27-msq-s2-u2-brief.md R3, R4) -------------------------------------------------------
+   An Undo or Redo of Plan is a give or an end of Plan like any other: the one pressing must be one who may give Plan of
+   that row's squadron AS HE STANDS TODAY (accounts.ts mayGivePlanNow — its own admins or a master admin). Before U2 the
+   gate let a verified replay through, so Kestrel, made a member since his step, still put Plan back by Undo. The gate now
+   asks the replay too (perms.ts unitRowViolation); these two make the same answer a step the timeline blocks for good,
+   in words, before anything is written — never a refusal on every press. Read over the step's FULL images
+   (entry.inverse / entry.forward), never the list the leave-outs have thinned, so a Plan row left out never turns a
+   refused step into a half one. Both ask the ACCOUNT's own role (accounts.ts mayGivePlanByAccount — U2 fix round 1,
+   fix 1), never the role in force: an admin's own step pressed in the member view is the timeline's "Switch back to the
+   admin view to undo that." (D292), never blocked for good. The app's own actor (nobody signed in — a headless test, the boot)
+   is left to the gate, never called stuck here: since U2 fix round 1, fix 5 the gate itself refuses the app's actor a
+   Plan row or a made admin (perms.ts unitRowViolation, madeAdminViolation — only origin `seed` or `remote`, and a removal
+   inside the posting pass, excepted), so such a replay is refused on its press, not let through (U2 fix round 2, fix 4 —
+   Fable's note: this said the gate passed it); a session with no account fails closed, as the gate's reader does. */
+const restoreOf = (entry: UndoEntry, dir: 'undo' | 'redo'): Change[] => (dir === 'undo' ? entry.inverse : entry.forward)
+/* the account rows as stored now (none stored: the seeded list), as accounts.ts accountsAfter reads the other side */
+const accountRowsNow = (): any[] => {
+  const out: any[] = []
+  for (const k of store.keys(ACCOUNT_PFX)) { const v = store.get(k, null); if (v != null) out.push(v) }
+  return out.length ? out : seedAccounts()
+}
+const byTheApp = (): boolean => deriveActor().role === 'system'
+const holderNow = (acc: string, list: readonly any[]) => {
+  const a = list.find(x => x && x.id === acc)
+  return a ? { id: acc, pid: String(a.pid), pidFrom: a.pidFrom } : null
+}
+/* R3 (b): a grant row that is a Plan holding on either side — before the restore (the rows as they stand) or after it —
+   where the presser may not give that squadron's Plan, refuses the step whole. Not asked of: a row the guardrails leave
+   out for another reason (a move since, a re-link — restoreLeavesOut asked as though he might); the make-member pair,
+   R3 (c): the Undo of "made a member" puts the role back and leaves the Plan out (rule 4 of restoreLeavesOut, the gate's
+   backstop the same), and its Redo drops the Plan under the member's drop (perms.ts, "THE MEMBER'S DROP") */
+function planRestoreStuck(entry: UndoEntry, dir: 'undo' | 'redo'): boolean {
+  if (byTheApp()) return false
+  const changes = restoreOf(entry, dir)
+  if (!changes.some(isGrantRow)) return false
+  const today = todayIso()
+  /* (both sides from the stored rows, as makeAdminStuck below reads them) */
+  const rowsB = unitRowsAfter([]), rowsA = unitRowsAfter(changes as any)
+  const acctB = readAccounts(accountRowsNow()), acctA = readAccounts(accountsAfter(changes) ?? accountRowsNow())
+  const swapIn = (list: readonly Change[], acc: string, from: string, to: string): boolean => list.some(x => {
+    if (!isAccountRow(x) || String(x.id) !== ACCOUNT_PFX + acc) return false
+    const was = accountImage(acc, x.before), is = x.op === 'delete' ? null : accountImage(acc, x.after)
+    return !!was && !!is && String(was.pid) === String(is.pid) && was.role === from && is.role === to
+  })
+  const roleSwap = (acc: string, from: string, to: string): boolean => swapIn(changes, acc, from, to)
+  /* WAS THE STEP ITSELF "MADE A MEMBER" (U2 fix round 1, fix 2 — opus1 F2, opus2 F2, security S4): over the step's
+     FORWARD images, whichever way it is pressed — the account admin → member, the same man kept, AND this very Plan row
+     ended (taken away) in the same step. Only that step's pair is left out rather than refused (R3 (c)); the Redo of
+     "made an admin and given Plan in one Save" has the same shape as the Undo of "made a member" and was halved — the
+     role made, the Plan silently left out — where the rule says refused whole */
+  const dropped = (acc: string, rowId: string): boolean => {
+    const fw = entry.forward
+    const demoted = swapIn(fw, acc, 'admin', 'main')
+    const ended = fw.some(x => isGrantRow(x) && String(x.id) === rowId && (x.before as any)?.level === 'admin'
+      && (x.op === 'delete' || x.after == null) && String((x.before as any)?.account ?? '') === acc)
+    return demoted && ended
+  }
+  for (const c of changes) {
+    if (!isGrantRow(c)) continue
+    const ctx = grantCtx(c, dir, entry, changes)
+    if (ctx && restoreLeavesOut(c, { ...ctx, mayPlan: true })) continue
+    const b: any = store.get(String(c.id), null)
+    const n: any = c.op === 'delete' ? null : c.after
+    const acc = String((n ?? b)?.account ?? '')
+    /* the Undo of "made a member": the role back, the Plan left out (R3 (c)) */
+    if (dir === 'undo' && n && n.level === 'admin' && roleSwap(acc, 'main', 'admin') && dropped(acc, String(c.id))) continue
+    /* the Redo of "made a member": the Plan dropped again under the member's drop (D2250) */
+    if (dir === 'redo' && b && b.level === 'admin' && !n && roleSwap(acc, 'admin', 'main') && dropped(acc, String(c.id))) continue
+    const hB = holderNow(String(b?.account ?? ''), acctB), hA = holderNow(String(n?.account ?? ''), acctA)
+    const planB = !!b && b.level === 'admin' && !!hB && grantRowHolds(hB, b, today, rowsB)
+    const planA = !!n && n.level === 'admin' && !!hA && grantRowHolds(hA, n, today, rowsA)
+    if ((planB && !mayGivePlanByAccount(String(b.unit))) || (planA && !mayGivePlanByAccount(String(n.unit)))) return true
+  }
+  return false
+}
+/* R4 (his D2807): a restore that makes a man an admin of his squadron (units.ts madeAdminsNow — the one helper the gate's
+   Q8 asks too, perms.ts madeAdminViolation), pressed by one who may not give that squadron's Plan, is blocked for good:
+   an Undo in D2807's own sentence, a Redo in today's out-of-band words, a stand-in until the Redo's words are ruled */
+function makeAdminStuck(entry: UndoEntry, dir: 'undo' | 'redo'): string | boolean {
+  if (byTheApp()) return false
+  const changes = restoreOf(entry, dir)
+  const after = accountsAfter(changes)
+  if (!after) return false
+  /* both sides read the same way, from the stored rows — the accounts as the loader reads them, the squadron rows as stored
+     — so a list held in memory that lags the store never reads as a man made an admin (the gate reads its two worlds the
+     same way, perms.ts buildWorlds) */
+  /* (THE ROLE ALONE — his D2903, 28 Nov 26: the Undo of a Suspend or an Archive of an admin switches him back on with the
+     role he had, which is not making an admin, so it goes through for whoever may manage the squadron's people; round
+     1's fix 4 handed each side's switch and people to the helper and blocked it — gone) */
+  const made = madeAdminsNow({
+    /* (with each account's sign-in name, as the gate hands them — U2 fix round 4, part 3: the Undo or Redo of a 149
+       admin's rename hands his seat to another sign-in) */
+    acctB: readAccounts(accountRowsNow()).map(madeAdminAcct), acctA: readAccounts(after).map(madeAdminAcct),
+    rowsB: unitRowsAfter([]), rowsA: unitRowsAfter(changes as any), today: todayIso(),
+  })
+  for (const m of made) {
+    if (!mayGivePlanByAccount(m.unit)) return dir === 'undo' ? makeAdminUndoWords(m.unit) : true
+  }
+  return false
+}
+/** tests only — the timeline's three stuck checks without U2's two Plan checks, so a test can see the gate refuse alone */
+let PLAN_CHECKS = true
+export const _planChecks = (on: boolean): void => { PLAN_CHECKS = on }
 
 export function installGlobalUndo(): void {
   installUndo()
@@ -584,6 +946,8 @@ export function installGlobalUndo(): void {
   setRecordKeyHook({ stamp: (changes) => stampOf(changes, worldNow), key: (c, stamp) => recordKeyIn(c, stamp) })
   /* the words name a man by his callsign (describe.ts — the Leave War's records carry his id) */
   setDescribeNames((pid) => ((PEOPLE as any)[pid] ? String((PEOPLE as any)[pid].cs) : null), (k) => (k === 'accounts' ? seedAccounts() : null))
+  /* (Admin → Users' one Save — "Plan of 149 given · Hunter", D2326: the squadron's number and the account's man) */
+  setDescribeUnits(u => unitById(u)?.num ?? null, id => { const a = accountById(id); const p = a ? (PEOPLE as any)[a.pid] : null; return p ? String(p.cs) : null })
   registerUndoStore(schedStore, SCHED_COLLS)
   registerUndoStore(lwStore, LW_COLLS as unknown as string[])
   registerUndoStore(weekstashStore, ['weekstash'])
@@ -600,11 +964,22 @@ export function installGlobalUndo(): void {
     snapView,
     showBubble: (text: string) => toast(text, ''),
     /* the change history's line for an undo or a redo, on every day it touched ([DRAFT-PENDING], Astra DP-04) */
-    reversed: (entry, dir) => {
+    reversed: (entry, dir, restore) => {
       logReversed(entry as any, dir)
       /* M4 9.3 (D1216): a Leave War line the member had read leaves "taken back"; a Redo after it, a fresh line — the step's
          own notices, as it made them (its forward images) */
       warNoticesReversed(entry.forward as any, dir)
+      /* …and a change of a man's own access he had read: the opposite line, or a Redo's fresh one (§16 D7′) */
+      /* …ONLY FOR A LINE THIS VERY RESTORE TOOK AWAY OR PUT BACK (U2L fix round 2 — the blind read of round 1, Fable 1;
+         the orchestrator's decision 2 on U2L: "never an answer to a line the restore did not take"): of the bell lines
+         the restore wrote, `took` — those it deleted that stood just before its write; `put` — those it put that did
+         not. A line already gone since an earlier Undo (the Redo between left it out), or one that stood all along (this
+         restore left it out), is in neither, and is answered by nobody. */
+      acctNoticesReversed(entry.forward as any, dir, restore && restore.stood ? linesMoved(restore.changes, restore.stood) : undefined)
+    },
+    linesStood: (changes) => {
+      const live = new Set(NOTICES.map(n => String(n.id)))
+      return new Set(changes.filter(c => c.collection === 'notices' && live.has(String(c.id))).map(c => String(c.id)))
     },
     reinstallLocks,
     resolvePublishDay,
@@ -617,11 +992,17 @@ export function installGlobalUndo(): void {
        postingRestoreProblem) */
     /* …and A7 (the reshape plan §6.2): an entry put back on a man's day now another squadron's says war's sentence before
        anything is written — a removal, of one entry of two or of the last, still passes (leavewar/sync.ts warDayRefusal) */
+    /* …and A1 / A4 (the fix reads): no right left on a master admin's account, refused naming who made him one (D148) */
     restoreRefusal: (changes, dir, entry) => restoreBlocker(changes as any, dir, restoreAbsencesOf(changes as any)) || rosterRestoreProblem(changes as any, dir)
+      || masterRightRefusal(changes as any)
+      /* …and U2's R3 (b): a Plan given or ended by one who may not, asked here too so the gate path agrees */
+      || (PLAN_CHECKS && entry && planRestoreStuck(entry, dir) ? outOfBandWords('', () => false) : null)
       || postingRestoreProblem(changes as any, dir, entry?.scope?.module) || warDayRefusal(changes as any),
     /* [POST-OUT-OUTCOMES]: a step that would put a deleted man back is passed over, never taken (person-delete.ts) */
     /* the direction and the step's module: a war step's Redo is judged by the leave it adds (person-delete.ts) */
     deadRefusal: (changes, dir, entry) => deletedRestoreProblem(changes as any, dir, entry?.scope?.module),
+    /* step K8: an Undo or Redo that would change the squadron in view, asked of the guard before its step (above) */
+    squadronRefusal,
     /* D148 — the refusal says who: the callsign he goes by (a rename moves nothing, so it is read live) */
     seenOverlay,
     nameOf: (a) => (a.personId != null && (PEOPLE as any)[a.personId] ? String((PEOPLE as any)[a.personId].cs) : null),
@@ -639,7 +1020,9 @@ export function installGlobalUndo(): void {
        a right put back only on the man the step recorded, never after his move since its start, never by a re-link's Undo
        or Redo, a Plan only by a master admin's restore (his D2250), and no removal of a right not stored */
     leaveOut: (c, dir, entry, changes) => (c.collection === 'notices' && c.op === 'put' && !!c.after && noticeLeftBell(c.after as Notice))
-      || (!!entry && grantLeftOut(c, dir, entry, changes ?? [])),
+      || (!!entry && grantLeftOut(c, dir, entry, changes ?? []))
+      /* …and his own account's line about a right those guardrails left out goes with it (acctLineLeftOut, above) */
+      || (!!entry && acctLineLeftOut(c, dir, entry, changes ?? [])),
     holdersAtStep: (changes) => holdersOf(changes),
     standingKey: (changes) => standingRightKey(changes),
     /* fix read 9, fault A (Fable 1, the fresh Opus read's O9-2; his D2218, D2223): a grant or the master mark an Undo or
@@ -650,6 +1033,8 @@ export function installGlobalUndo(): void {
     /* (fix read 12, fault E — Astra 2): and with the right as it stood before the restore the other way took it, so a
        repeated Undo / Redo puts back the day an earlier restore gave it, never the step's older one */
     redate: (c, dir, offAt, stood) => restoreRedated(c, offAt, dir, stood),
+    /* a move whose day has come and is not yet told is told before every Undo and Redo (acctlines.ts tellMovesFirst) */
+    tellFirst: () => tellMovesFirst(),
     stoodNow: (c) => restoreStood(c),
     /* A-v: which squadron each world holds now, the squadron in view, and the squadrons he can still reach */
     worldNow,
@@ -659,7 +1044,10 @@ export function installGlobalUndo(): void {
     ownPageRecord,
     canReach,
     /* fix read 2: a step he can no longer reach is blocked for good, never refused on every press */
-    stuck: (changes, _dir, entry) => stepStuck(changes, entry),
+    /* …then U2's two (his D2807; the brief R3, R4), in this order: a man made an admin by one who may not (D2807's
+       sentence on an Undo), then a Plan given or ended by one who may not (today's out-of-band words) */
+    stuck: (changes, dir, entry) => stepStuck(changes, entry)
+      || (PLAN_CHECKS && (makeAdminStuck(entry, dir) || planRestoreStuck(entry, dir))),
     /* …and an input's step out of his reach, asked after the answers a press already gives (Astra's read of round 2, F1) */
     stuckLate: (changes, _dir, entry) => inputStuck(changes, entry),
     /* the planning record's per-record store (the reshape plan §3.2 A-ii, "Through Undo, in both directions"): a note or

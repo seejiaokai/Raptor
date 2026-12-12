@@ -33,6 +33,11 @@ import { unitOf } from '../storage/unitid'
 
 /* ---- pluggable app hooks (snap, bubble, locks, publish-day resolve) ------- */
 export interface UndoHooks {
+  /* BEFORE EVERY UNDO AND REDO (U2 fix round 4, part 2 — state/acctlines.ts tellMovesFirst): the app's own work that
+     must not be lost to a restore is done first — a squadron move whose day has come and is not yet told, since a
+     restore may rewrite or remove the very account and rights its telling is read from. Called first of all, before
+     the step is picked: what it writes is the app's own command, out of band, never a step of this list. */
+  tellFirst?(): void
   /* snap-to-context: bring an off-screen week/war/course into view before the
      inverse applies (§8.1). Multi-context loads happen before any write. `entry`
      is passed so the consumer can tell a week context that is weekstash-ONLY (an
@@ -50,7 +55,13 @@ export interface UndoHooks {
   /* an undo or a redo just SUCCEEDED ([DRAFT-PENDING], 28 Sep 26 — Astra DP-04): the change history writes its line
      here, on the days the step touched, outside the undo timeline so an undo can never undo its own record. Never
      called on a refusal. */
-  reversed?(entry: UndoEntry, dir: 'undo' | 'redo'): void
+  reversed?(entry: UndoEntry, dir: 'undo' | 'redo', restore?: { changes: Change[]; stood: ReadonlySet<string> | null }): void
+  /* WHICH OF THE RECORDS THIS RESTORE IS ABOUT TO WRITE STAND NOW (U2L fix round 2 — the blind read of round 1, Fable 1):
+     asked inside the restore, just before its write, of the changes it will write (what the leave-out left out is not
+     among them); the answer — whatever ids the consumer cares to name — is handed to `reversed` with those changes, so
+     it can tell a record this very restore took away or put back from one that was already gone, or already there
+     (state/undo-wire.ts: the bell lines an Undo's or Redo's answers are owed for). Not wired: `stood` is null. */
+  linesStood?(changes: Change[]): ReadonlySet<string>
   /* §3.4 — re-install HIST.lock + lw.hist for the restore's duration ONLY, to
      stop a legacy step being pushed; returns a restore(). Does NOT gate the
      reconcilers (they read the private SYNCING). */
@@ -76,6 +87,7 @@ export interface UndoHooks {
   /* (`entry` — the step itself, as deadRefusal has it: a posting out's refusal tells a war step's approval by its module —
      state/person-delete.ts postingRestoreProblem) */
   restoreRefusal?(changes: Change[], dir: 'undo' | 'redo', entry?: UndoEntry): string | null
+  squadronRefusal?(entry: UndoEntry, dir: 'undo' | 'redo'): string | null
   /* [POST-OUT-OUTCOMES] (the plan's Round 2, Astra round-2 2, Fable round-2 1): a step whose restore would put a DELETED
      man back (state/person-delete.ts deletedRestoreProblem) can NEVER be taken — a delete is final — so the dispatcher
      passes over it when it chooses the next step (it stays in the list, still guarding older steps that share its
@@ -149,8 +161,10 @@ export interface UndoHooks {
      through for the person pressing — a man's or an account's row of a squadron he is no longer an admin of, a right of
      one, an admin's step once his account gives no admin role, a squadron that can never be taken away again
      (state/undo-wire.ts stepStuck). Asked first of every press: blocked for good in today's words, the next press named,
-     never refused on every press with his older steps out of reach. None installed: never. */
-  stuck?(changes: Change[], dir: 'undo' | 'redo', entry: UndoEntry): boolean
+     never refused on every press with his older steps out of reach. None installed: never.
+     (U2 — his D2807): a sentence means stuck, said in that sentence; `true` means stuck in today's words (OUT_OF_BAND);
+     `false` or empty, not stuck. */
+  stuck?(changes: Change[], dir: 'undo' | 'redo', entry: UndoEntry): boolean | string
   /* …AND AN INPUT'S STEP OUT OF HIS REACH (Astra's read of round 2, F1 — state/undo-wire.ts inputStuck): an input of
      squadrons he is no longer an admin of. Asked AFTER the answers a press already gives — the view he is in, a later
      change to the same thing, a right standing on a re-linked sign-in, a step the leave-out empties — so each of those
@@ -236,7 +250,10 @@ function ingest(env: CommitEnvelope): void {
          from the repaint of whatever command came first on the posting's date, so its envelope chains to that command —
          and folded in, a Quals tick would carry an archive, a suspension and a war record, and vanish from Undo (D350)
          or, undone, bring a posted man back. It sets a barrier that names the app instead. */
-      if (env.type === 'lw.postoutRun') { outOfBand(env); break }
+      /* (…and so is the app's own line that a move has taken effect — batch 1's second half §16 D11: written beside the pass,
+         never part of the step of whoever's press woke it) */
+      /* (…and the app's own line that a posting could not run — §7 item 7, §15 D10: never part of the press that woke it) */
+      if (env.type === 'lw.postoutRun' || env.type === 'account.told' || env.type === 'posting.failed') { outOfBand(env); break }
       const root = resolveRoot(env)
       if (root != null) foldProjection(root, env)   // a tracked causal child
       else if (causedByRestoreOrSeed(env)) advanceExpectedNoBarrier(env)
@@ -269,7 +286,10 @@ function ingest(env: CommitEnvelope): void {
    access (he has no Undo door). Their revisions are still tracked, so nothing reads as out-of-band. */
 /* (…and the Leave War's "taken back" follow-up after an Undo or a Redo — M4 9.3: the line says what the Undo did, and is
    no step of its own) */
-const NOT_STEPS = new Set<string>(['changes.seen', 'notices.seen', 'access.seen', 'person.backSeen', 'access.request', 'lw.ack', 'lw.notice', 'lw.apprseen', 'lw.seen'])
+/* (…and a bug report filed, and a master admin's look at the reports — the bell section's step BL4, state/reports.ts:
+   "filing a report is not a schedule edit". As a step, Osprey's Undo after a report would be of the report, refused by
+   the gate, his Undo stuck behind it; and a master admin's Undo after opening Help would relight his own bell) */
+const NOT_STEPS = new Set<string>(['changes.seen', 'notices.seen', 'access.seen', 'person.backSeen', 'access.request', 'lw.ack', 'lw.notice', 'lw.apprseen', 'lw.seen', 'bell.squadrons', 'bug.file', 'bug.seen', 'display.colours'])
 
 /* A seen mark written INTO a record a step also holds (his welcome note on his own roster record, "OK, seen" on a Leave
    War day's list, the admins' bell on the requests) — the older step's before- and after-images still hold it unseen,
@@ -497,6 +517,12 @@ function writerOf(key: string, rev: number): CommitEnvelope | undefined {
   for (let i = s.length - 1; i >= 0; i--) if (s[i].revs && s[i].revs![key] === rev) return s[i]
   return undefined
 }
+/* …and the newest envelope that wrote `key` and made the change `by` asks for (outOfBandWords' `by`, above) */
+function writerWhere(key: string, by: (env: CommitEnvelope) => boolean): CommitEnvelope | undefined {
+  const s = commandStream()
+  for (let i = s.length - 1; i >= 0; i--) if (s[i].revs && s[i].revs![key] != null && by(s[i])) return s[i]
+  return undefined
+}
 function liveRevision(key: string): number {
   const slash = key.indexOf('/')
   return revisionOf(key.slice(0, slash), key.slice(slash + 1))
@@ -705,16 +731,27 @@ export function verifiedReplay(env: { origin: string; type: string; causedBy?: n
      today on a forward command, so an Undo or Redo putting back the day its step recorded must be vouched for here; the
      row prefixes are state/units-model.ts GRANT_PFX and state/accounts.ts ACCOUNT_PFX, spelled here as this module
      imports nothing of state/) */
-  const settingsRow = (coll: string, id: string) => coll === 'settings' && (id.startsWith('grant:') || id.startsWith('account:'))
+  /* (U2 fix round 9, rule 2: and every squadron row — a squadron, a place, a squadron's place, a person's home — the
+     prefixes of state/units-model.ts UNIT_ROW_PREFIXES, spelled here for the same reason. The gate now refuses, inside
+     an Undo or Redo, any change of a person, a sign-in, a right or a squadron row that this does not vouch for, so the
+     honest Undo of a move, of "+ New squadron" and of a squadron's new place must be vouched for here too) */
+  const UNIT_ROWS = ['unit:', 'place:', 'unitplace:', 'grant:', 'home:']
+  const settingsRow = (coll: string, id: string) => coll === 'settings' && (id.startsWith('account:') || UNIT_ROWS.some(p => id.startsWith(p)))
   /* (chat 155, Astra's fix re-read #1: and a person's row — the commit gate holds a member's own SANS days to what his
      Quals tick writes TODAY, so his Undo or Redo of yesterday's tick, putting back the days its step recorded, must be
      vouched for here, image for image; the gate still checks every field he may not write before it asks) */
   const replays = (coll: string, id: string) => coll === 'inputs' || coll === 'lw.cell' || coll === 'lw.balance' || coll === 'notices' || coll === 'people' || settingsRow(coll, id)
   for (const ch of a.changes) if (replays(ch.collection, String(ch.id))) want.set(`${ch.collection}/${ch.id}`, ch)
+  const gone = (x: Change): boolean => x.op === 'delete' || x.after == null
   return (c: Change): boolean => {
     const w = replays(c.collection, String(c.id)) ? want.get(`${c.collection}/${c.id}`) : undefined
     if (!w) return false
-    if (w.op === 'delete') return c.op === 'delete'
+    /* A RECORDED REMOVAL IS VOUCHED BY A CHANGE THAT LEAVES NOTHING (U2 fix round 9, rule 2 — measured by the plan
+       read's two probes): a step that CREATED a row inverts to a `delete`, but the settings store derives the same
+       removal as a `put` of nothing (and a recorded put of nothing may be derived as a delete). Compared by `op`
+       alone, the honest Undo of a step that made a sign-in or a right was never vouched for here, row for row
+       (leavewar/multi-sqn-fixread8, 9, 10 and 12) */
+    if (gone(w)) return gone(c)
     if (c.op !== 'put') return false
     return c.collection === 'inputs' ? deepEqual(landed(w.after), landed(c.after)) : deepEqual(w.after, c.after)
   }
@@ -812,12 +849,18 @@ function dayKeysOf(entry: UndoEntry): string[] {
 /* D148 — the refusal for a change made OUTSIDE his line of steps on the same thing, naming who made it: another person
    (his callsign), the app's own posting pass, or — when nothing names it — today's words. */
 const OUT_OF_BAND = 'Something else changed this after your action — it can’t be undone now.'
-function outOfBandWords(key: string): string {
-  let a = BARRIER_BY.get(key)
-  if (!a) { const w = writerOf(key, liveRevision(key)); if (w && w.origin !== 'user' && w.origin !== 'restore') a = w.actor }
+/* (exported for a refusal the wiring finds by its own rule on a record another person changed — state/undo-wire.ts
+   masterRightRefusal, the fix reads' A4 and their third round — so it names him by this one body.) `by`: where the thing
+   that blocks is one CHANGE of the record rather than its last write — the master mark set on an account whose name was
+   changed since by someone else — the newest command that wrote the record AND made that change is the one named, never
+   the row's later writer of another field; his own step in this line (origin 'user') names nobody, as here always. */
+export function outOfBandWords(key: string, by?: (env: CommitEnvelope) => boolean): string {
+  const writer = (): CommitEnvelope | undefined => (by ? writerWhere(key, by) : writerOf(key, liveRevision(key)))
+  let a = by ? undefined : BARRIER_BY.get(key)
+  if (!a) { const w = writer(); if (w && w.origin !== 'user' && w.origin !== 'restore') a = w.actor }
   if (!a) return OUT_OF_BAND
   if (a.role === 'system') {
-    const w = writerOf(key, liveRevision(key))
+    const w = writer()
     return w && w.type === 'lw.postoutRun'
       ? 'The app changed this after your action (a posting out ran) — it can’t be undone now.'
       : 'The app changed this after your action — it can’t be undone now.'
@@ -1009,12 +1052,15 @@ function restoreCommit(entry: UndoEntry, changes: Change[], dir: 'undo' | 'redo'
           // rolls back every earlier store's snapshot (publish closures are multi-store).
           /* (a store chosen per record joins its own way — it loads what it will write, then enlists: A-ii) */
           for (const [store] of byStore) { const j = joins.get(store); if (j) j.join(txn, j.changes); else txn.enlist(store) }
+          /* (what stands just before the write — the linesStood hook above; read after the stores have joined, so a
+             record loaded for this restore is seen) */
+          const stood = hooks.linesStood ? hooks.linesStood(changes) : null
           for (const [store, list] of byStore) store.write!(list, { allowIssued: true, restore: true })
           if (hooks.postRestore) hooks.postRestore(entry, dir, pulledBack)
           /* the change history's Undo / Redo line, INSIDE the restore ([DB-READINESS] group A, phase 4.1 — F2-03): it is
              kept with the restore's own latched effects, so it travels in the restore's saved group and its change-log
              batch — and a restore refused after this point leaves no line */
-          if (hooks.reversed) hooks.reversed(entry, dir)
+          if (hooks.reversed) hooks.reversed(entry, dir, { changes, stood })
         } finally { if (relock) relock() }
       },
     },
@@ -1149,13 +1195,15 @@ function refusedFor(entry: UndoEntry, dir: 'undo' | 'redo', reason?: string): st
 }
 
 export function globalUndo(): UndoResult {
+  if (hooks.tellFirst) hooks.tellFirst()
   const entry = newestUndoable()
   if (!entry) return { ok: false, reason: nothingToUndoWhy() || 'Nothing to undo.' }
   /* the newest own step of the kind not undone here, if Undo is about to go past it (A2-F3) — read before the apply */
   const passedInelig = LAST_INELIG && LAST_INELIG.seq > entry.seq ? LAST_INELIG : null
   /* a step he can no longer reach (fix read 2): blocked for good, before any other answer — "switch back to the admin
      view" is no answer to a man whose account gives none */
-  if (hooks.stuck && hooks.stuck(keptOf(entry, entry.inverse, 'undo'), 'undo', entry)) return { ok: false, reason: sayBlocked(entry, 'undo', OUT_OF_BAND) }
+  const stU = hooks.stuck ? hooks.stuck(keptOf(entry, entry.inverse, 'undo'), 'undo', entry) : false
+  if (stU) return { ok: false, reason: sayBlocked(entry, 'undo', typeof stU === 'string' ? stU : OUT_OF_BAND) }
   if (!mayReverse(entry, currentActor())) return { ok: false, reason: reverseRefusal(entry, 'undo') }
   const conflict = undoConflictOf(entry)
   if (conflict) return { ok: false, reason: conflict.sticky ? sayBlocked(entry, 'undo', conflict.text) : conflict.text }
@@ -1168,6 +1216,7 @@ export function globalUndo(): UndoResult {
   if (ruleU) return { ok: false, reason: ruleU }
   // C7(b) — refuse an unrestorable closure BEFORE the view-snap moves anything.
   if (missingStores(entry.inverse).length) return { ok: false, reason: plainRestoreReason() }
+  const sq = hooks.squadronRefusal ? hooks.squadronRefusal(entry, 'undo') : null; if (sq) return { ok: false, reason: sq }
   snap(entry, 'undo')
   // N11 — loadContext's loadWeek can emit orphan projections that bump revisions
   // AFTER the pre-check, so re-run the conflict check now that the target week is
@@ -1187,9 +1236,11 @@ export function globalUndo(): UndoResult {
 }
 
 export function globalRedo(): UndoResult {
+  if (hooks.tellFirst) hooks.tellFirst()
   const entry = mostRecentlyUndone()
   if (!entry) return { ok: false, reason: LAST_BLOCKED || LAST_DEAD || 'Nothing to redo.' }
-  if (hooks.stuck && hooks.stuck(keptOf(entry, entry.forward, 'redo'), 'redo', entry)) return { ok: false, reason: sayBlocked(entry, 'redo', OUT_OF_BAND) }
+  const stR = hooks.stuck ? hooks.stuck(keptOf(entry, entry.forward, 'redo'), 'redo', entry) : false
+  if (stR) return { ok: false, reason: sayBlocked(entry, 'redo', typeof stR === 'string' ? stR : OUT_OF_BAND) }
   if (!mayReverse(entry, currentActor())) return { ok: false, reason: reverseRefusal(entry, 'redo') }
   const conflict = redoConflictOf(entry)
   if (conflict) return { ok: false, reason: conflict.sticky ? sayBlocked(entry, 'redo', conflict.text) : conflict.text }
@@ -1200,6 +1251,7 @@ export function globalRedo(): UndoResult {
   const ruleR = hooks.restoreRefusal ? hooks.restoreRefusal(entry.forward, 'redo', entry) : null   // W3-F8
   if (ruleR) return { ok: false, reason: ruleR }
   if (missingStores(entry.forward).length) return { ok: false, reason: plainRestoreReason() }
+  const sq = hooks.squadronRefusal ? hooks.squadronRefusal(entry, 'redo') : null; if (sq) return { ok: false, reason: sq }
   snap(entry, 'redo')
   // N11 — see globalUndo: re-check after the view-snap loaded the target week.
   const postConflict = redoConflictOf(entry)

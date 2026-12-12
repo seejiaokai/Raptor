@@ -668,6 +668,10 @@ they sit; if you find another, it is stale — fix it, don't obey it.
 
 ### A click-open popup closes on a click outside it
 
+*Narrowed 5 Dec 26 by D3613 (People & accounts): a sheet or window holding a form with two or more boxes filled or
+changed asks "Discard what you typed?" first on such a tap, Keep editing leaving it open (the answer's words since
+D3413, 7 Dec 26, which also has ✕ and Escape ask the same); every menu and picker still closes on a tap outside, as below.*
+
 - **A click-open popup closes on a click outside it** (owner, 4 Sep 26). Any
   transient panel/menu/palette a tap OPENS must dismiss on an outside
   pointer-down (and, where sensible, right after the choice that finished it).

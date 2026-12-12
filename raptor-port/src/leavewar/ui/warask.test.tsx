@@ -22,7 +22,9 @@ import { Topbar } from './Chrome'
 const chooseNewPeriod = () => fireEvent.change(screen.getByTestId('war-picker'), { target: { value: '\u0000new' } })
 
 beforeEach(() => { initStore(memoryBackend()); setRole('admin'); clearNewWarAsk(); setPage('leavewar') })
-afterEach(() => { clearNewWarAsk() })
+/* Balances and Approvals' mode put back after every test, so one test failing with Balances up never misleads the rest
+   (the cancel fix's narrow read, tidiness note) */
+afterEach(async () => { clearNewWarAsk(); const n = await import('./lwnav'); n.setBalancesUp(false); n.setApprMode('off') })
 
 const FREE = 2031
 const sheet = () => screen.queryByTestId('war-sheet')
@@ -35,6 +37,27 @@ describe('openNewPeriod — the seam', () => {
     expect(peekNewWarAsk()).toEqual({ from: `${FREE}-04-01`, to: `${FREE}-12-31` })
     expect(CURPAGE).toBe('leavewar')
     expect(raptorVersion()).toBeGreaterThan(v)
+  })
+  /* WITH BALANCES LEFT UP (the fresh Opus read of [LW-RETURN-KEEPS-SEARCH], 11 Dec 26; moved by the fix round's narrow
+     read, finding 1, and Astra's finding 1 — "a refusal or cancellation must not change the remembered page"): since his
+     D3606 a war left from Balances keeps Balances up. This door only ASKS for a period: while the sheet stands, and after
+     it is cancelled, Balances stays as he left it; only a period made lands on the grid, on its first day
+     (WarSheet.tsx create — sync.ts showWarGrid) */
+  it('asked from another page with Balances left up: Balances stays while asked and after a cancel; Create lands on the grid', async () => {
+    const { lwPage, setBalancesUp } = await import('./lwnav')
+    render(<Topbar />)
+    setBalancesUp(true)
+    setPage('viewsched')
+    act(() => { openNewPeriod(`${FREE}-04-01`, `${FREE}-12-31`) })
+    expect(CURPAGE).toBe('leavewar')
+    expect(sheet()).toBeTruthy()
+    expect(lwPage(), 'asked only: the page he left stays').toBe('balances')
+    fireEvent.click(screen.getByTestId('war-cancel'))
+    expect(lwPage(), 'cancelled: still the page he left').toBe('balances')
+    act(() => { openNewPeriod(`${FREE}-04-01`, `${FREE}-12-31`) })
+    fireEvent.click(screen.getByTestId('war-create'))
+    expect(lwPage(), 'made: the grid, where the new period is shown').toBe('grid')
+    setBalancesUp(false)
   })
   it('dates that are not dates, or run backwards, ask nothing', () => {
     openNewPeriod('soon', `${FREE}-12-31`)

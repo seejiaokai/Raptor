@@ -1,0 +1,360 @@
+{
+ "lot": "d2-p",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:14:11.779Z",
+ "results": [
+  {
+   "id": "C36.0 distinct colours saved",
+   "verdict": "RECORD",
+   "saw": {
+    "rows": [
+     [
+      "142",
+      "rgb(203, 116, 247)"
+     ],
+     [
+      "149",
+      "rgb(54, 212, 54)"
+     ],
+     [
+      "150",
+      "rgb(59, 130, 246)"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C36.1 149 off: Display keeps all rows, 142 first; off button plain grey; two on wear his colours",
+   "verdict": "PASS",
+   "saw": {
+    "rows": [
+     [
+      "142",
+      "rgb(203, 116, 247)"
+     ],
+     [
+      "149",
+      "rgb(54, 212, 54)"
+     ],
+     [
+      "150",
+      "rgb(59, 130, 246)"
+     ]
+    ],
+    "bell": {
+     "show": [
+      [
+       "142",
+       "on",
+       "rgb(203, 116, 247)"
+      ],
+      [
+       "149",
+       "off",
+       "rgb(182, 192, 203)"
+      ],
+      [
+       "150",
+       "on",
+       "rgb(59, 130, 246)"
+      ]
+     ],
+     "lines": [
+      {
+       "w": "Hunter / Sun 6 Dec / Given Plan of 150: full acces",
+       "num": null,
+       "after": null
+      },
+      {
+       "w": "Kestrel / Sun 6 Dec / Given Plan of 142 · Saber",
+       "num": {
+        "t": "142",
+        "color": "rgb(203, 116, 247)"
+       },
+       "after": {
+        "t": "149",
+        "color": "rgb(54, 212, 54)"
+       }
+      },
+      {
+       "w": "Hunter / Sun 6 Dec / Given Plan of 149: full acces",
+       "num": null,
+       "after": null
+      }
+     ]
+    }
+   },
+   "pics": [
+    "c36-05-s1-list.png"
+   ]
+  },
+  {
+   "id": "C36.2 only 149 on: one button the app's light blue, no numbers on lines; Display keeps all rows",
+   "verdict": "PASS",
+   "saw": {
+    "rows": [
+     [
+      "142",
+      "rgb(203, 116, 247)"
+     ],
+     [
+      "149",
+      "rgb(54, 212, 54)"
+     ],
+     [
+      "150",
+      "rgb(59, 130, 246)"
+     ]
+    ],
+    "bell": {
+     "show": [
+      [
+       "142",
+       "off",
+       "rgb(182, 192, 203)"
+      ],
+      [
+       "149",
+       "on",
+       "rgb(59, 198, 232)"
+      ],
+      [
+       "150",
+       "off",
+       "rgb(182, 192, 203)"
+      ]
+     ],
+     "lines": [
+      {
+       "w": "Hunter / Sun 6 Dec / Given Plan of 150: full acces",
+       "num": null,
+       "after": null
+      },
+      {
+       "w": "Hunter / Sun 6 Dec / Given Plan of 149: full acces",
+       "num": null,
+       "after": null
+      }
+     ]
+    }
+   },
+   "pics": [
+    "c36-06-s2-list.png"
+   ]
+  },
+  {
+   "id": "C36.3 every one off (is it allowed?)",
+   "verdict": "RECORD",
+   "saw": {
+    "rows": [
+     [
+      "142",
+      "rgb(203, 116, 247)"
+     ],
+     [
+      "149",
+      "rgb(54, 212, 54)"
+     ],
+     [
+      "150",
+      "rgb(59, 130, 246)"
+     ]
+    ],
+    "bell": {
+     "show": [
+      [
+       "142",
+       "off",
+       "rgb(182, 192, 203)"
+      ],
+      [
+       "149",
+       "off",
+       "rgb(182, 192, 203)"
+      ],
+      [
+       "150",
+       "off",
+       "rgb(182, 192, 203)"
+      ]
+     ],
+     "lines": [
+      {
+       "w": "Hunter / Sun 6 Dec / Given Plan of 150: full acces",
+       "num": null,
+       "after": null
+      },
+      {
+       "w": "Hunter / Sun 6 Dec / Given Plan of 149: full acces",
+       "num": null,
+       "after": null
+      }
+     ]
+    },
+    "afterPress": {
+     "show": [
+      [
+       "142",
+       "off",
+       "rgb(182, 192, 203)"
+      ],
+      [
+       "149",
+       "off",
+       "rgb(241, 244, 247)"
+      ],
+      [
+       "150",
+       "off",
+       "rgb(182, 192, 203)"
+      ]
+     ],
+     "lines": [
+      {
+       "w": "Hunter / Sun 6 Dec / Given Plan of 150: full acces",
+       "num": null,
+       "after": null
+      },
+      {
+       "w": "Hunter / Sun 6 Dec / Given Plan of 149: full acces",
+       "num": null,
+       "after": null
+      }
+     ]
+    }
+   },
+   "pics": [
+    "c36-08-s3-list.png"
+   ]
+  },
+  {
+   "id": "C36.4 each back on: the buttons wear his colours again",
+   "verdict": "PASS",
+   "saw": {
+    "bell": {
+     "show": [
+      [
+       "142",
+       "on",
+       "rgb(203, 116, 247)"
+      ],
+      [
+       "149",
+       "on",
+       "rgb(54, 212, 54)"
+      ],
+      [
+       "150",
+       "on",
+       "rgb(59, 130, 246)"
+      ]
+     ],
+     "lines": [
+      {
+       "w": "Hunter / Sun 6 Dec / Given Plan of 150: full acces",
+       "num": null,
+       "after": null
+      },
+      {
+       "w": "Kestrel / Sun 6 Dec / Given Plan of 142 · Saber",
+       "num": {
+        "t": "142",
+        "color": "rgb(203, 116, 247)"
+       },
+       "after": {
+        "t": "149",
+        "color": "rgb(54, 212, 54)"
+       }
+      },
+      {
+       "w": "Hunter / Sun 6 Dec / Given Plan of 149: full acces",
+       "num": null,
+       "after": null
+      }
+     ]
+    },
+    "rows0": [
+     [
+      "142",
+      "rgb(203, 116, 247)"
+     ],
+     [
+      "149",
+      "rgb(54, 212, 54)"
+     ],
+     [
+      "150",
+      "rgb(59, 130, 246)"
+     ]
+    ]
+   },
+   "pics": [
+    "c36-09-s4-list.png"
+   ]
+  },
+  {
+   "id": "C36.5 a colour saved for 142 while it was off is worn when it is switched on",
+   "verdict": "PASS",
+   "saw": {
+    "saved": "rgb(115, 203, 247)",
+    "was": "rgb(203, 116, 247)",
+    "bell": {
+     "show": [
+      [
+       "142",
+       "on",
+       "rgb(115, 203, 247)"
+      ],
+      [
+       "149",
+       "on",
+       "rgb(54, 212, 54)"
+      ],
+      [
+       "150",
+       "on",
+       "rgb(59, 130, 246)"
+      ]
+     ],
+     "lines": [
+      {
+       "w": "Hunter / Sun 6 Dec / Given Plan of 150: full acces",
+       "num": null,
+       "after": null
+      },
+      {
+       "w": "Kestrel / Sun 6 Dec / Given Plan of 142 · Saber",
+       "num": {
+        "t": "142",
+        "color": "rgb(115, 203, 247)"
+       },
+       "after": {
+        "t": "149",
+        "color": "rgb(54, 212, 54)"
+       }
+      },
+      {
+       "w": "Hunter / Sun 6 Dec / Given Plan of 149: full acces",
+       "num": null,
+       "after": null
+      }
+     ]
+    }
+   },
+   "pics": [
+    "c36-13-s5-list.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

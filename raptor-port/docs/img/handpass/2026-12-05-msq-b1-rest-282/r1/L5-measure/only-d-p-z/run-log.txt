@@ -1,0 +1,62 @@
+a282 lot5-measure v1 · lot L5-measure · base http://localhost:4749 · dist D:/wt/a282-dist-7897f97c8 · out C:\Users\User\projects\Raptor\.claude\worktrees\plan-banner-241-479b24\raptor-port\docs\img\handpass\2026-12-05-msq-b1-rest-282\r1\L5-measure\only-d-p-z · 2026-12-04T21:31:44.658Z
+  signed in ad 
+  signed in mako 
+  signed in ad9 
+  signed in ad 
+  signed in ad2 
+  [PASS] C50d premise: Hunter's list holds numbered lines of 142, 149 and 150 and his own account's lines :: {"n":25,"nums":["142","142","142","142","142","142","149","149","149","149","149","149","149","149","150","150","150","150","149"]}
+  [PASS] C50d every bold name starts at one left edge (to half a pixel), numbered or not (BL1: "the names start in one column") :: {"lefts":[940.1]}
+  [PASS] C50d every number box the same width, its number centred (within 0.5px) :: {"widths":[31.1],"centres":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
+  [PASS] C50d nothing before the box but the dot; 7px between box and name (the drawing script's measure, ±1) :: {"gaps":[7]}
+  [PASS] C50d a line with a home number keeps its age at the right inside the list, on the title's row (the age not pushed off) :: {"homes":[{"w":"142149150142Kestrel149Sat 5 DecPlan of 142 ended · Sabernow","after":{"t":"149","left":986.1,"right":1017.1,"top":221.3},"ago":{"right":1202,"top":218.3,"w":21.6}},{"w":"142149150142Kestrel149Sat 5 DecGiven Plan of 142 · Sabernow","after":{"t":"149","left":986.1,"right":1017.1,"top":273.1},"ago":{"right":1202,"top":270.1,"w":21.6}},{"w":"142149150142Kestrel149Sat 5 DecPlan of 142 e
+  [RECORD] C50d RECORD: a title that wraps — where its second row starts; how many rows each title takes :: {"rows":[["142149150HunterSat 5 DecGiven Plan of 14",1],["142149150HunterSat 5 DecGiven Plan of 14",1],["142149150HunterSat 5 DecGiven Plan of 14",1],["142149150142Kestrel149Sat 5 DecPlan of 1",1],["142149150142Kestrel149Sat 5 DecGiven Pla",1],["142149150142Kestrel149Sat 5 DecPlan of 1",1],["142149150142Kestrel149Sat 5 DecGiven Pla",1],["142149150142Kestrel149Sat 5 DecPlan of 1",1],["142149150142K
+  [PASS] C54d the Show buttons one height and on one line (lesson 23b) :: {"show":[{"t":"142","top":534,"h":28,"left":920.6,"right":964.6},{"t":"145","top":534,"h":28,"left":970.6,"right":1014.7},{"t":"146","top":534,"h":28,"left":1020.7,"right":1064.7},{"t":"147","top":534,"h":28,"left":1070.7,"right":1114.7},{"t":"149","top":534,"h":28,"left":1120.7,"right":1164.8},{"t":"150","top":534,"h":28,"left":1170.8,"right":1214.8}],"mark":{"top":537,"h":22}}
+  [PASS] C51d the Show row is ONE row that slides sideways, never wrapping (D2321) :: {"showRow":{"sw":333,"cw":160,"h":28,"ox":"auto"}}
+  [PASS] C51d "↓ N more" counts down as the list scrolls and goes at its end (as today) :: {"seen":["↓ 16 more","↓ 15 more","↓ 14 more","↓ 13 more","↓ 12 more","↓ 11 more","↓ 9 more","↓ 8 more","↓ 7 more","↓ 6 more","↓ 5 more","↓ 4 more","↓ 3 more","↓ 1 more",null]}
+  [PASS] C51d a line scrolled into sight has its number, its colour and the same name edge as the lines above :: {"low":[{"words":"142149150150Kestrel149Sat 5 DecPlan of 150 ended · Mako1 min","nameLeft":940.1,"nameTop":271.3,"col":{"left":902,"right":933.1},"num":{"t":"150","left":902,"w":31.1,"h":13.5,"centre":0},"gap":7,"after":{"t":"149","left":986.1,"right":1017.1,"top":275.3},"ago":{"right":1202,"top":272.3,"w":28.6},"titleRows":1,"top":264.3,"bottom":316.1},{"words":"142149150149Kingfisherxl142Sat 5 D
+  [PASS] C51d the page behind never scrolls while the list does (D686) :: {"y0":0,"y1":0}
+  signed in ad 
+  [PASS] C51d Saber, six squadrons on: the Show row stays one row; it slides sideways where wider than the list :: {"showRow":{"sw":333,"cw":324,"h":28,"ox":"auto"},"n":6}
+  signed in ad2 
+  [RECORD] C52d beside the approved drawings — NOT COMPARED by script (no drawing-check part list for the bell yet); the host compares by eye and names each difference over ~2px (D1424, D1494) :: {"drawings":"e3d, e3h, e3d2"}
+  signed in ad 
+  signed in mako 
+  signed in ad9 
+  signed in ad 
+  signed in ad2 
+  [PASS] C50p premise: Hunter's list holds numbered lines of 142, 149 and 150 and his own account's lines :: {"n":25,"nums":["142","142","142","142","142","142","149","149","149","149","149","149","149","149","150","150","150","150","149"]}
+  [PASS] C50p every bold name starts at one left edge (to half a pixel), numbered or not (BL1: "the names start in one column") :: {"lefts":[78.1]}
+  [PASS] C50p every number box the same width, its number centred (within 0.5px) :: {"widths":[31.1],"centres":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
+  [PASS] C50p nothing before the box but the dot; 7px between box and name (the drawing script's measure, ±1) :: {"gaps":[7]}
+  [PASS] C50p a line with a home number keeps its age at the right inside the list, on the title's row (the age not pushed off) :: {"homes":[{"w":"142149150142Kestrel149Sat 5 DecPlan of 142 ended · Sabernow","after":{"t":"149","left":128.1,"right":159.2,"top":216.5},"ago":{"right":378,"top":214.3,"w":21.1}},{"w":"142149150142Kestrel149Sat 5 DecGiven Plan of 142 · Sabernow","after":{"t":"149","left":128.1,"right":159.2,"top":268.3},"ago":{"right":378,"top":266.1,"w":21.1}},{"w":"142149150142Kestrel149Sat 5 DecPlan of 142 ended
+  [RECORD] C50p RECORD: a title that wraps — where its second row starts; how many rows each title takes :: {"rows":[["142149150HunterSat 5 DecGiven Plan of 14",1],["142149150HunterSat 5 DecGiven Plan of 14",1],["142149150HunterSat 5 DecGiven Plan of 14",1],["142149150142Kestrel149Sat 5 DecPlan of 1",1],["142149150142Kestrel149Sat 5 DecGiven Pla",1],["142149150142Kestrel149Sat 5 DecPlan of 1",1],["142149150142Kestrel149Sat 5 DecGiven Pla",1],["142149150142Kestrel149Sat 5 DecPlan of 1",1],["142149150142K
+  [PASS] C54p the Show buttons one height and on one line (lesson 23b) :: {"show":[{"t":"142","top":530,"h":28,"left":59.8,"right":103.8},{"t":"145","top":530,"h":28,"left":109.8,"right":153.8},{"t":"146","top":530,"h":28,"left":159.8,"right":203.9},{"t":"147","top":530,"h":28,"left":209.9,"right":253.9},{"t":"149","top":530,"h":28,"left":259.9,"right":303.9},{"t":"150","top":530,"h":28,"left":309.9,"right":354}],"mark":{"top":533,"h":22}}
+  [PASS] C51p the Show row is ONE row that slides sideways, never wrapping (D2321) :: {"showRow":{"sw":334,"cw":198,"h":28,"ox":"auto"}}
+  [PASS] C51p "↓ N more" counts down as the list scrolls and goes at its end (as today) :: {"seen":["↓ 16 more","↓ 15 more","↓ 14 more","↓ 13 more","↓ 12 more","↓ 11 more","↓ 9 more","↓ 8 more","↓ 7 more","↓ 6 more","↓ 5 more","↓ 4 more","↓ 3 more","↓ 1 more",null]}
+  [PASS] C51p a line scrolled into sight has its number, its colour and the same name edge as the lines above :: {"low":[{"words":"142149150150Kestrel149Sat 5 DecPlan of 150 ended · Mako1 min","nameLeft":78.1,"nameTop":269.3,"col":{"left":40,"right":71.1},"num":{"t":"150","left":40,"w":31.1,"h":13.5,"centre":0},"gap":7,"after":{"t":"149","left":128.1,"right":159.2,"top":270.5},"ago":{"right":378,"top":268.3,"w":28.1},"titleRows":1,"top":260.3,"bottom":312.1},{"words":"142149150149Kingfisherxl142Sat 5 DecGive
+  [PASS] C51p the page behind never scrolls while the list does (D686) :: {"y0":0,"y1":0}
+  signed in ad 
+  [PASS] C51p Saber, six squadrons on: the Show row stays one row; it slides sideways where wider than the list :: {"showRow":{"sw":334,"cw":334,"h":28,"ox":"auto"},"n":6}
+  signed in ad2 
+  [RECORD] C52p beside the approved drawings — NOT COMPARED by script (no drawing-check part list for the bell yet); the host compares by eye and names each difference over ~2px (D1424, D1494) :: {"drawings":"e3d-p, e3h-p"}
+  signed in ad 
+  signed in mako 
+  signed in ad9 
+  signed in ad 
+  signed in ad2 
+  [PASS] C50z premise: Hunter's list holds numbered lines of 142, 149 and 150 and his own account's lines :: {"n":25,"nums":["142","142","142","142","142","142","149","149","149","149","149","149","149","149","150","150","150","150","149"]}
+  [PASS] C50z every bold name starts at one left edge (to half a pixel), numbered or not (BL1: "the names start in one column") :: {"lefts":[633]}
+  [PASS] C50z every number box the same width, its number centred (within 0.5px) :: {"widths":[30.6],"centres":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
+  [PASS] C50z nothing before the box but the dot; 7px between box and name (the drawing script's measure, ±1) :: {"gaps":[7]}
+  [PASS] C50z a line with a home number keeps its age at the right inside the list, on the title's row (the age not pushed off) :: {"homes":[{"w":"142149150142Kestrel149Sat 5 DecPlan of 142 ended · Sabernow","after":{"t":"149","left":679,"right":709.7,"top":267.1},"ago":{"right":895.8,"top":264.1,"w":21.6}},{"w":"142149150142Kestrel149Sat 5 DecGiven Plan of 142 · Sabernow","after":{"t":"149","left":679,"right":709.7,"top":318.9},"ago":{"right":895.8,"top":315.9,"w":21.6}},{"w":"142149150142Kestrel149Sat 5 DecPlan of 142 ended
+  [RECORD] C50z RECORD: a title that wraps — where its second row starts; how many rows each title takes :: {"rows":[["142149150HunterSat 5 DecGiven Plan of 14",1],["142149150HunterSat 5 DecGiven Plan of 14",1],["142149150HunterSat 5 DecGiven Plan of 14",1],["142149150142Kestrel149Sat 5 DecPlan of 1",1],["142149150142Kestrel149Sat 5 DecGiven Pla",1],["142149150142Kestrel149Sat 5 DecPlan of 1",1],["142149150142Kestrel149Sat 5 DecGiven Pla",1],["142149150142Kestrel149Sat 5 DecPlan of 1",1],["142149150142K
+  [PASS] C54z the Show buttons one height and on one line (lesson 23b) :: {"show":[{"t":"142","top":544.8,"h":27.2,"left":614,"right":657.6},{"t":"145","top":544.8,"h":27.2,"left":663.6,"right":707.3},{"t":"146","top":544.8,"h":27.2,"left":713.3,"right":756.9},{"t":"147","top":544.8,"h":27.2,"left":762.9,"right":806.5},{"t":"149","top":544.8,"h":27.2,"left":812.5,"right":856.1},{"t":"150","top":544.8,"h":27.2,"left":862.1,"right":905.8}],"mark":{"top":547.6,"h":21.6}}
+  [PASS] C51z the Show row is ONE row that slides sideways, never wrapping (D2321) :: {"showRow":{"sw":330,"cw":161,"h":27.2,"ox":"auto"}}
+  [PASS] C51z "↓ N more" counts down as the list scrolls and goes at its end (as today) :: {"seen":["↓ 17 more","↓ 16 more","↓ 15 more","↓ 14 more","↓ 12 more","↓ 11 more","↓ 10 more","↓ 9 more","↓ 8 more","↓ 7 more","↓ 6 more","↓ 4 more","↓ 3 more","↓ 2 more","↓ 1 more",null]}
+  [PASS] C51z a line scrolled into sight has its number, its colour and the same name edge as the lines above :: {"low":[{"words":"142149150150Kestrel149Sat 5 DecPlan of 150 ended · Mako1 min","nameLeft":633,"nameTop":282.7,"col":{"left":595.4,"right":626.1},"num":{"t":"150","left":595.4,"w":30.6,"h":13.1,"centre":0},"gap":7,"after":{"t":"149","left":679,"right":709.7,"top":286.5},"ago":{"right":895.8,"top":283.5,"w":28.6},"titleRows":1,"top":275.5,"bottom":327.3},{"words":"142149150149Kingfisherxl142Sat 5 D
+  [PASS] C51z the page behind never scrolls while the list does (D686) :: {"y0":0,"y1":0}
+  signed in ad 
+  [PASS] C51z Saber, six squadrons on: the Show row stays one row; it slides sideways where wider than the list :: {"showRow":{"sw":330,"cw":324,"h":27.2,"ox":"auto"},"n":6}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+L5-measure: 34 PASS · 0 FAIL · 5 RECORD · 0 NOT WALKED

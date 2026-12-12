@@ -1,0 +1,80 @@
+{
+ "lot": "b-lot7-desk-filer",
+ "base": "http://localhost:4768",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T03:09:30.993Z",
+ "results": [
+  {
+   "id": "W22/F-S26 after the rename the row keeps 149 and shows his callsign as it is now (\"Ospry\")",
+   "verdict": "PASS",
+   "saw": {
+    "before": "5/12 11:09 · Osprey",
+    "after": "5/12 11:09 · Ospry",
+    "num": "149",
+    "ren": {
+     "found": true,
+     "notes": [
+      "Osprey is now Ospry — every puck follows",
+      "Osprey is now Ospry — every puck follows"
+     ]
+    }
+   },
+   "pics": [
+    "w22-renamed-on-quals",
+    "w22-help-after-rename"
+   ]
+  },
+  {
+   "id": "W22/F-S26 the filer, renamed, still sees his report under Your reports",
+   "verdict": "PASS",
+   "saw": {
+    "mine": [
+     "F-1 Osprey before his rename"
+    ]
+   },
+   "pics": [
+    "w22-osprey-your-reports"
+   ]
+  },
+  {
+   "id": "W22/F-S26 RECORD: after the archive, what the row's name reads",
+   "verdict": "RECORD",
+   "saw": {
+    "arch": {
+     "sel": ".acc-row[data-person=\"osp9\"]",
+     "notes": [
+      "Ospry archived — his sign-in is suspended"
+     ]
+    },
+    "row": {
+     "num": "149",
+     "when": "5/12 11:09 · Ospry",
+     "text": "F-1 Osprey before his rename"
+    }
+   },
+   "pics": [
+    "w22-archive",
+    "w22-help-after-archive"
+   ]
+  },
+  {
+   "id": "W22/F-S26 after the archive the row is still listed, still 149",
+   "verdict": "PASS",
+   "saw": {
+    "r2": "5/12 11:09 · Ospry"
+   },
+   "pics": [
+    "w22-help-after-archive"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

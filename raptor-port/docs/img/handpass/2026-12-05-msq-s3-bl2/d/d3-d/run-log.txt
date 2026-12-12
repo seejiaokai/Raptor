@@ -1,0 +1,24 @@
+v1 · lot d3-d · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\d\d3-d · 2026-12-05T17:19:11.703Z
+  signed in ad 
+  world {"hunter149":["Saved"]}
+  signed in ad 
+  saber remark : ENGINE FIRE ON TAKE OFF ZQ38
+  signed in ad2 
+  [RECORD] C38.1 Hunter before: bell and changes window :: {"lit":true,"bell":{"lines":[["Hunter / Sun 6 Dec / Given Plan of 149: full access to 149 · Saber",true]],"show":["142on","149on"]},"changes":{"initial":{"tabs":["New to you 1","All changes 1"],"head":"⠿Changes · week of 13/71 change this week✕New to you 1All changes 1WeekMonTueWedThuFriSatSunGroup byItemWhoMon · Day noteSaber · 6/12 01:19EP: ENGINE FIRE ON TAKE OFF → EP: ENGINE FIRE ON TAKE OFF Z
+  signed in ad 
+  [RECORD] C38.2 Saber saved three colours :: {"cols":[["142",300,"rgb(244, 72, 244)"],["149",90,"rgb(133, 212, 54)"],["142",200,"rgb(72, 187, 244)"]],"notesDuringSaves":[]}
+  [PASS] C38.3 EXPECTED Saber: no new bell line, nothing new in the changes window :: {"bellBefore":0,"bellAfter":0,"changesBefore":{"initial":{"tabs":["New to you 0","All changes 1"],"head":"⠿Changes · week of 13/71 change this week✕New to you 0All changes 1WeekMonTueWedThuFriSatSunGroup byItemWhoNothing new to you this week.✓ Mark all as seen"},"All changes":{"tabs":["New to you 0","All changes 1"],"head":"⠿Changes · week of 13/71 change this week✕New to you 0All changes 1WeekMon
+  signed in ad2 
+  [PASS] C38.4 EXPECTED Hunter: no new bell line, nothing new in the changes window :: {"bellBefore":1,"bellAfter":1,"unreadAfter":1,"changesBefore":{"initial":{"tabs":["New to you 1","All changes 1"],"head":"⠿Changes · week of 13/71 change this week✕New to you 1All changes 1WeekMonTueWedThuFriSatSunGroup byItemWhoMon · Day noteSaber · 6/12 01:19EP: ENGINE FIRE ON TAKE OFF → EP: ENGINE FIRE ON TAKE OFF ZQ38✓ Mark all as seen"},"All changes":{"tabs":["New to you 1","All changes 1"],"
+  signed in ad 
+  world {"hunter149":["Saved"]}
+  signed in ad 
+  [RECORD] C40.0 colours saved :: {"before":[["142","rgb(244, 72, 244)"],["149","rgb(133, 212, 54)"]]}
+  [RECORD] C40.1 the clear controls as they stand :: {"selects":[{"id":"admWipeMode","opts":["Anything older than a date","A specific date","A date range"]},{"id":"admLogMode","opts":["Anything older than a date","A specific date","A date range"]}],"btns":[{"id":"admWipe","t":"Clear old clutter…","dis":true},{"id":"admLog","t":"Clear edit history…","dis":true}]}
+  [RECORD] C40.2 a date picked in each section; Clear lit or greyed :: {"picked":[{"id":"#admWipeDate","day":true,"text":"Thu 31 Dec 26▾"},{"id":"#admLogDate","day":true,"text":"Thu 31 Dec 26▾"}],"btns":[["Clear old clutter…",false],["Clear edit history…",false]]}
+  [RECORD] C40.3 a Clear pressed where it was lit :: {"pressed":[{"i":0,"label":"Clear old clutter…","question":[],"confirmedWith":null,"noteAfter":null},{"i":1,"label":"Clear edit history…","question":[],"confirmedWith":null,"noteAfter":null}]}
+  signed in ad 
+  [RECORD] C40.4 RECORD whether his colours survive the clean-ups (reload, Display) :: {"before":[["142","rgb(244, 72, 244)"],["149","rgb(133, 212, 54)"]],"after":[["142","rgb(244, 72, 244)"],["149","rgb(133, 212, 54)"]],"same":true}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+d3-d: 3 PASS · 0 FAIL · 7 RECORD · 0 NOT WALKED

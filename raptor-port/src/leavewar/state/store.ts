@@ -1242,7 +1242,11 @@ export function initStore(b?: StorageBackend, opts: {
   /* the committed world is this one: a command the test hook below runs diffs against it, not the last world */
   LW_BASELINE = state
 
-  version = 0
+  /* a fresh store starts its count at 0; a world loaded IN PLACE (keepListeners — sync.ts swapWarWorld, a squadron's war
+     after a pick or a sign-in) moves it on instead: the page redraws when the count moves, and one started again at 0
+     could, a few changes later, read the very number it read before the swap — the Approvals page then kept drawing the
+     old squadron's war under the new one's number (the second half's re-walk N1, the fix read's A2) */
+  version = opts.keepListeners ? version + 1 : 0
   if (!opts.keepListeners) listeners.clear()
   MERGED = null
   // [ARCH-STACK] step 4 — the Leave War suite's setup files the seed's
@@ -6525,12 +6529,17 @@ export function dayTurned(prev: string, now: string): void {
   notify()
 }
 
-export function focusDay(date: string, opts?: { ifHidden?: boolean; open?: string; quiet?: boolean }): void {
+export function focusDay(date: string, opts?: { ifHidden?: boolean; open?: string; quiet?: boolean; row?: string }): void {
   /* `ifHidden` — the soft ask (D670): the matrix jumps only when the day's column is not already on screen. What Undo
      and Redo send (state/undo-wire.ts snapView), so a change he is looking at is taken back where he is looking. */
   /* `open` — a person's id: the ask is "bring that day into view AND open it for him" (below). Every other ask drops
      an `open` nobody has taken up, so it cannot spring up later on some other day. */
   focusOpenAsk = opts && opts.open ? { person: opts.open, date } : null
+  /* `row` — a person's id: "…and bring HIS ROW into view, up or down, when it is out of view" (D672 — chat 358's re-walk
+     of [LW-RETURN-KEEPS-SEARCH]: an Undo pressed on Inputs for a man far down brought the war forward on the right day,
+     but the desktop page opens at its top, so his row — the change undone — was below the window). Taken once by the
+     grid (`takeFocusRow`), like `open`, never kept in the war's state: a grid shown again later must not scroll to it. */
+  focusRowAsk = opts && opts.row ? { person: opts.row, date } : null
   state = { ...state, focusDate: date, focusSeq: state.focusSeq + 1, focusSoft: !!(opts && opts.ifHidden), focusQuiet: !!(opts && opts.quiet) }
   notify()
 }
@@ -6545,6 +6554,13 @@ let focusOpenAsk: { person: string; date: string } | null = null
 export function takeFocusOpen(date: string): string | null {
   const a = focusOpenAsk
   focusOpenAsk = null
+  return a && a.date === date ? a.person : null
+}
+let focusRowAsk: { person: string; date: string } | null = null
+/** The person whose row the last `focusDay(date, { row })` asked to bring into view — handed over once, then forgotten. */
+export function takeFocusRow(date: string): string | null {
+  const a = focusRowAsk
+  focusRowAsk = null
   return a && a.date === date ? a.person : null
 }
 
@@ -6628,6 +6644,25 @@ export function clashingWar(start: string, end: string): Period | null {
 export type CreateWarResult = 'created' | 'overlap' | 'backwards' | 'unnamed' | 'forbidden'
 
 /**
+ * WOULD `createWar` REFUSE — the same tests, writing nothing (G1-fix4 item 1 — the fourth reads' Fable F1, Opus F1, the
+ * security read's aside A): null where it would create, else the refusal it would give. `createWar` calls it first, so the
+ * two can never differ. Asked by a Create before "Discard what you typed?" (WarSheet.tsx, ui/interactions.ts "Create the
+ * period"), so a Create that will be refused says why at once, asking nothing and closing nothing — and again after his
+ * answer, before anything closes (leavewar/ui/sheetask.ts `still`): a period made meanwhile, or his right gone, closes
+ * nothing for a Create that then never happens.
+ */
+export function createWarProblem(name: string, start: string, end: string): Exclude<CreateWarResult, 'created'> | null {
+  // Checked here rather than trusted to the hidden button: the role switch
+  // is unguarded, so the store is the only place this can actually mean
+  // anything. See `docs/known-gaps.md`.
+  if (state.role !== 'admin') return 'forbidden'
+  if (!name.trim()) return 'unnamed'
+  if (end < start) return 'backwards'
+  if (state.wars.some(w => overlapping(w.period, { start, end }))) return 'overlap'
+  return null
+}
+
+/**
  * Create a leave war over any span the admin asks for, down to a single
  * month. A quarter is the common case, not a rule.
  *
@@ -6641,18 +6676,9 @@ export type CreateWarResult = 'created' | 'overlap' | 'backwards' | 'unnamed' | 
  * with nothing downstream able to say which war was the real one.
  */
 export function createWar(name: string, start: string, end: string): CreateWarResult {
-  // Checked here rather than trusted to the hidden button: the role switch
-  // is unguarded, so the store is the only place this can actually mean
-  // anything. See `docs/known-gaps.md`.
-  if (state.role !== 'admin') return 'forbidden'
-
-  const clean = name.trim()
-  if (!clean) return 'unnamed'
-  if (end < start) return 'backwards'
-
-  const war = makeWar(`war-${start}-${end}`, clean, start, end)
-  if (state.wars.some(w => overlapping(w.period, war.period))) return 'overlap'
-
+  const problem = createWarProblem(name, start, end)
+  if (problem) return problem
+  const war = makeWar(`war-${start}-${end}`, name.trim(), start, end)
   state = withCurrent({ ...state, wars: [...state.wars, war] })
   persistNotify()
   return 'created'

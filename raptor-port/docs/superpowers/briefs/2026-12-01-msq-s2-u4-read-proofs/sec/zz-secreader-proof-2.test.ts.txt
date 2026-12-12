@@ -1,0 +1,80 @@
+// @vitest-environment jsdom
+/* SECURITY READER, PROOF 2 — THE MODEL'S ONE ORDERED LIST GIVES NOTHING BACK ON ANOTHER SQUADRON'S SIGN-IN, whatever the
+   page's own state: every Filter tick, every fold choice (his tap, his press during the search), a held open row in
+   every group, requests waiting. Compared: the whole `order` (keys, shows, open, rows, count), `nobody`, `rules`, the
+   Showing line and its figures — a sign-in fragment against a nonsense search. */
+import { describe, it, expect } from 'vitest'
+import { withThird, third, signInAs } from '../test-support/msq-world'
+import { usersView, NO_FILTER, ARCHIVED, type UsersFilter, type FoldChoices } from './usersfilter-model'
+import { accountsLoad, ACCOUNTS_LIST, requestAccess } from '../state/accounts'
+import { unitsLoad, todayIso } from '../state/units'
+import { archivePerson } from '../leavewar/sync'
+import { rosterOf } from '../engine/roster'
+import { PEOPLE } from '../engine/people'
+
+withThird()
+const reload = () => { unitsLoad(); accountsLoad() }
+
+function probesFor(unit: string): string[] {
+  const mine = new Set(rosterOf(unit, todayIso()))
+  const css = Object.values(PEOPLE as any).map((p: any) => String(p?.cs ?? '').toLowerCase())
+  const ownSign = ACCOUNTS_LIST.filter(a => mine.has(a.pid)).map(a => a.name.toLowerCase())
+  const out = new Set<string>()
+  for (const a of ACCOUNTS_LIST) {
+    if (mine.has(a.pid)) continue
+    const n = a.name.toLowerCase()
+    for (let i = 0; i < n.length; i++) for (let j = i + 1; j <= n.length; j++) {
+      const f = n.slice(i, j)
+      if (css.some(c => c.includes(f)) || ownSign.some(s => s.includes(f))) continue
+      out.add(f)
+    }
+  }
+  return [...out]
+}
+const FILTERS: UsersFilter[] = [
+  NO_FILTER,
+  { seat: ['Pilots'], cat: [], role: [] }, { seat: ['WSOs'], cat: [], role: [] }, { seat: ['Personnel'], cat: [], role: [] },
+  { seat: [], cat: [], role: ['member'] }, { seat: [], cat: [], role: ['admin'] }, { seat: [], cat: [], role: ['plans'] }, { seat: [], cat: [], role: ['master'] },
+]
+const snap = (unit: string, q: string, f: UsersFilter, folds: FoldChoices, held: string | null, waiting: number) => {
+  const v = usersView(unit, todayIso(), q, f, { folds, held, waiting })
+  return JSON.stringify({ order: v.order, nobody: v.nobody, rules: v.rules, line: v.line, shown: v.shown, of: v.of, people: v.people, arch: v.archived, archAll: v.archivedAll, cats: v.cats })
+}
+function sweep(): string[] {
+  const leaks: string[] = []
+  for (const unit of ['u142', 'u149', third.u150]) {
+    const others = ['u142', 'u149', third.u150].filter(u => u !== unit)
+    const foldSets: FoldChoices[] = [
+      { tap: {}, q: {} },
+      { tap: Object.fromEntries([...others, ARCHIVED].map(u => [u, true])), q: {} },
+      { tap: {}, q: Object.fromEntries([...others, ARCHIVED].map(u => [u, false])) },
+      { tap: {}, q: Object.fromEntries([...others, ARCHIVED].map(u => [u, true])) },
+    ]
+    const helds = [null, '', ...others]
+    const probes = probesFor(unit)
+    if (!probes.length) leaks.push(`no probe on ${unit}`)
+    for (const f of FILTERS) for (const fo of foldSets) for (const h of helds) for (const w of [0, 2]) {
+      const base = snap(unit, 'zzqqxx', f, fo, h, w)
+      for (const pr of probes) if (snap(unit, pr, f, fo, h, w) !== base) leaks.push(`${unit} "${pr}" ${JSON.stringify(f)} ${JSON.stringify(fo)} held=${h} w=${w}`)
+    }
+  }
+  return leaks
+}
+
+describe('the model gives nothing back on a sign-in off the page\'s roster', () => {
+  it('the world as set', () => {
+    signInAs('saber')
+    expect(sweep()).toEqual([])
+  })
+  it('with 149\'s Merlin and Osprey archived and 142 / 149 requests waiting', () => {
+    signInAs('kestrel')
+    expect(archivePerson('mer9').bad).toBeNull()
+    expect(archivePerson('osp9').bad).toBeNull()
+    reload()
+    signInAs('newface@mail', 'x'); expect(requestAccess({ cs: 'Newface', ini: 'NF', seat: 'FCP', cat: 'C' }, 'u149')).toBeNull()
+    signInAs('blaze@mail', 'x'); expect(requestAccess({ cs: 'Blaze', ini: 'BZ', seat: 'RCP', cat: 'OCU' }, 'u142')).toBeNull()
+    reload()
+    signInAs('saber')
+    expect(sweep()).toEqual([])
+  })
+})

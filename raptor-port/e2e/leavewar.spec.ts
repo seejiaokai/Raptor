@@ -4820,6 +4820,60 @@ test('Undo and Redo leave the grid where it is when the changed day is on screen
   expect(Math.abs(feb1), 'the month button no longer lands its month at the left edge').toBeLessThan(3)
 })
 
+// D672, UP AND DOWN TOO (chat 358's re-walk of [LW-RETURN-KEEPS-SEARCH]; chat 371's build): "Undo and Redo, everywhere,
+// leave the screen where it is when what they change is in view, moving to the change only when it is out of view". The
+// test above holds it sideways, by the day's column; this one holds the man's ROW. The page opens at its top, so a change
+// on the grid's last man — pressed on Inputs, or on the war scrolled up — was taken back below the window, unseen.
+test('Undo and Redo bring the changed man’s row into view when it is out of view, and leave the page still when it is in view (D672)', async ({ page }) => {
+  await lwRole(page, 'admin')
+  await raptorRole(page, 'admin')
+  const DAY = '2026-02-09'
+  await page.locator('[data-testid="month-FEB"]').click()
+  await page.waitForTimeout(350)
+  /* the grid's last man — far down on every screen */
+  const pid = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll('#page-leavewar [data-testid^="row-"]')]
+    return rows[rows.length - 1].getAttribute('data-testid')!.slice('row-'.length)
+  })
+  const cell = page.locator(`[data-testid="cell-${pid}-${DAY}"]`)
+  /* his row wholly in view: below the date row (in the grid, or its pinned copy under the top bar) and above the window's foot */
+  const rowPlace = () => page.evaluate(id => {
+    const r = document.querySelector(`#page-leavewar [data-testid="row-${id}"]`)!.getBoundingClientRect()
+    const head = [...document.querySelectorAll('#page-leavewar tbody.mxhead')].find(el => !el.closest('.mxfixed'))!.getBoundingClientRect()
+    const bar = document.querySelector('.topbar')!.getBoundingClientRect().bottom
+    const top = Math.max(head.bottom, bar + head.height)
+    return { inView: r.top >= top - 1 && r.bottom <= window.innerHeight + 1, y: window.scrollY }
+  }, pid)
+  const settle = () => page.waitForTimeout(400)
+  const toTop = async () => { await page.evaluate(() => window.scrollTo(0, 0)); await settle() }
+
+  /* an LL on 9 Feb for him, then the page back at its top: his row is below the window */
+  expect(await page.evaluate(([p, d]) => (window as any).lwSetCell(p, d, 'LL'), [pid, DAY])).toBe(true)
+  await expect(cell).toContainText('LL')
+  await toTop()
+  expect((await rowPlace()).inView, 'the last man’s row should start below the window').toBe(false)
+
+  /* Undo on the war: the page comes down to his row */
+  await page.locator('#undoBtn').click()
+  await expect(cell).not.toContainText('LL')
+  await expect.poll(async () => (await rowPlace()).inView, { timeout: 4000, message: 'Undo left his row out of view' }).toBe(true)
+  /* Redo with his row in view: the page does not move */
+  await settle()
+  const y0 = (await rowPlace()).y
+  await page.locator('#redoBtn').click()
+  await expect(cell).toContainText('LL')
+  await settle()
+  expect(Math.abs((await rowPlace()).y - y0), 'Redo moved the page though his row was in view').toBeLessThan(1.5)
+
+  /* pressed on Inputs: the war comes forward on the Grid, and his row is in view, not only his day */
+  await toTop()
+  await go(page, 'inputs')
+  await page.locator('#undoBtn').click()
+  await page.waitForFunction(() => (window as any).CURPAGE === 'leavewar')
+  await expect(cell).not.toContainText('LL')
+  await expect.poll(async () => (await rowPlace()).inView, { timeout: 4000, message: 'an Undo pressed on Inputs left his row out of view' }).toBe(true)
+})
+
 // PICKING SEVERAL REQUIRED CELLS, AND THE PANEL THAT DOES NOT BLOCK THE GRID (plan §3.3 "Picking several"; D636, D637,
 // D641, D642). jsdom proves the rule and what is saved (reqpanel.test.tsx, selectreq.test.ts, nonmodal.test.tsx). A
 // real browser has to say the rest: that a REAL drag over the two rows arms and picks — a mouse on a desktop, a held

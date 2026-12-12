@@ -20,7 +20,7 @@
    from the draft, so he sees what a choice means before he saves it. ("How this works" on the calendar states the rule
    only, D646; the date an entry missed is said by its LATE tag.) */
 import { useEffect, useState } from 'react'
-import { isAdmin } from '../state/perms'
+import { adminOfUnit } from '../state/perms'
 import { notify } from '../state/store'
 import { getTones, saveTones, type FlySave } from '../state/flyplan'
 import { validTones } from '../state/flyplan-model'
@@ -30,13 +30,14 @@ import { FloatWin } from './FloatWindow'
 import { bringForward, openBeside } from './winorder'
 import { SANSSET, setDaysWin, setSansSet } from './pops'
 import { CutFields } from './CutFields'
-import { cutDraftOf, cutRuleOf } from './cutdraft'
+import { cutDraftOf, cutRuleOf, cutBoxes } from './cutdraft'
 import { useVersion } from './useStore'
+import { useGuardWork, useGuardCount } from './guard'
 
 export function SansSettings({ unit }: { unit?: string } = {}) {
   useVersion()
   /* …and it goes with its page's squadron (state/cutoff.ts winStale — the fix round of 22 Nov 26) */
-  const refused = SANSSET && (!isAdmin() || (unit === undefined && winStale('sans')))
+  const refused = SANSSET && (!adminOfUnit(unit ?? winUnit('sans')) || (unit === undefined && winStale('sans')))
   useEffect(() => { if (refused) setSansSet(false) }, [refused])
   /* THE SQUADRON IT EDITS (the reshape plan §3.2 A-ii; the host's ruling of 21 Nov 26): the page it was opened from —
      `unit` when handed in, else what its door named (state/cutoff.ts openWinFor: a calendar's gear its own squadron),
@@ -58,8 +59,16 @@ function Body({ unit }: { unit: string }) {
   const [amber, setAmber] = useState(String(tones.amberFrom))
   const [red, setRed] = useState(String(tones.redFrom))
   /* the cut-off's draft and its fields are one body with the Inputs calendar's window (ui/CutFields.tsx) */
-  const [cutDraft, setCutDraft] = useState(() => cutDraftOf(cut))
+  const [cutDraft0] = useState(() => cutDraftOf(cut))
+  const [cutDraft, setCutDraft] = useState(cutDraft0)
   const [err, setErr] = useState('')
+  /* ANYTHING CHANGED SINCE IT OPENED: the guard counts the window then; unchanged, it closes by itself at a pick with the
+     Calendar (ui/guard.ts — his D2654 E1) */
+  useGuardWork('sansset', yellow !== String(tones.yellowFrom) || amber !== String(tones.amberFrom) || red !== String(tones.redFrom)
+    || JSON.stringify(cutDraft) !== JSON.stringify(cutDraft0))
+  /* (G1-1: the boxes changed — the three colour thresholds and the cut-off's four) */
+  useGuardCount('sansset', { boxes: (yellow !== String(tones.yellowFrom) ? 1 : 0) + (amber !== String(tones.amberFrom) ? 1 : 0)
+    + (red !== String(tones.redFrom) ? 1 : 0) + cutBoxes(cutDraft, cutDraft0) })
 
   const close = () => { setSansSet(false); notify() }
   const rule: CutRule = cutRuleOf(cutDraft)
@@ -95,8 +104,9 @@ function Body({ unit }: { unit: string }) {
     </label>
   )
 
+  /* its ✕ and Escape ask "Discard what you typed?" at two boxes changed, Cancel never (his D3413 140 A — FloatWindow's `asks`) */
   return (
-    <FloatWin id="sansset" title="SANS calendar settings" sub="admins only" testid="win-sansset" className="sanswin" onClose={close}>
+    <FloatWin id="sansset" title="SANS calendar settings" sub="admins only" testid="win-sansset" className="sanswin" onClose={close} asks={['sansset']}>
       <form className="sset" onSubmit={e => { e.preventDefault(); save() }}>
         <div className="sset-sec">Calendar</div>
         <div className="sset-line">
