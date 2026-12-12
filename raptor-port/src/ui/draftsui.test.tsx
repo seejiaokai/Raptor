@@ -280,14 +280,20 @@ describe('the view-only week — published days', () => {
     ])
   })
 
-  it('the working choice shows the live copy under a banner and a Working-draft stamp', async () => {
+  /* The separate "Working draft" stamp in the heading went with his D3498 (11 Dec 26, the approved fixed-places drawing
+     draws none — chat 365, html.ts dayStatHTML): the selector itself reads "Working draft — not issued" and the band under
+     the Signed line says it, so the test holds those two and that no stamp comes back. */
+  it('the working choice shows the live copy under a banner, the selector naming the working draft, no separate stamp', async () => {
     await pick($('#vWeek select[data-vwork="0"]') as unknown as HTMLSelectElement, 'working')
     const day = () => $('#vWeek .day[data-day="0"]')
     expect(day().textContent).toContain('SCHEDULER WIP')
     const bar = day().querySelector('.dprev-bar.work')!
     expect(bar.textContent).toContain('Working draft')
     expect(bar.textContent).toContain('the issued schedule is Original')
-    expect(day().querySelector('.dbeak.ro.work')!.textContent).toBe('Working draft')
+    const sel = day().querySelector('select[data-vwork="0"]') as HTMLSelectElement
+    expect(sel.value).toBe('working')
+    expect(sel.options[sel.selectedIndex].text).toBe('Working draft — not issued')
+    expect(day().querySelector('.dbeak.ro.work'), 'no separate Working-draft stamp (D3498)').toBeNull()
     await pick($('#vWeek select[data-vwork="0"]') as unknown as HTMLSelectElement, 'issued')
     expect(day().textContent).not.toContain('SCHEDULER WIP')
     expect(day().className).toContain('issued')
