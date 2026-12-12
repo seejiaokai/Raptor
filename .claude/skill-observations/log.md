@@ -3339,6 +3339,45 @@ Met again 2026-12-05: chat continuing A282's bell work — the opening line's `g
 **Suggested improvement:** when a break entry ends "did not finish", run each of its test files alone under the break with a per-test reporter before changing anything: per-test times at the runner's limit mean a leak (find what the first failure leaves running and settle it in the block's cleanup); a steady pace with no failures means slowness, and the file is checked for whether it guards the line at all.
 **Principle:** A timeout hides whether a test is stuck or slow; separate the two with one isolated, per-test-timed run before treating it, and never assume a file guards a line because it was listed for it.
 
+### Observation 1328: Proving a test only repeats another — a break runner that cannot leave the app broken
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 366, [TEST-DIET]'s repeats step (D3950) — proving which test cases only repeat a stronger one (the corrected plan's §6); numbered past 1327, the highest on the other branches.
+**Skill:** New skill candidate: prove-test-repeat
+**Type:** open-source
+**Phase/Area:** the break check (proof 2)
+
+**Issue:** The plan asks for "the original fault put back" plus two hand-made breaks per candidate, run in a scratch copy. In practice none of the fix commits still reversed cleanly on today's code (every `git apply -R --check` failed), so every break was hand-made; and running a dozen breaks by hand in the working copy risks leaving one in place. A small runner (`break.mjs`: a JSON spec of exact old/new text, applied only if the old text occurs exactly once, the named test files run with a JSON reporter, the app file restored by `git checkout` in a `finally`, then checked unchanged, the failing assertion's file:line printed) made 16 breaks in one sitting safe and readable. The useful reading per break was: both fail at the matched assertion (repeat), only the kept one fails (kept stronger, fine), only the one to go fails (not a repeat).
+**Suggested improvement:** If a skill for test-diet work is written, make the break runner its proof-2 step — exact-once text replacement from a spec file (never a shell-typed script), restore-in-finally plus a post-check, and the three-way reading above; and say up front that old fix commits rarely still reverse, so the hand-made breaks carry proof 2.
+**Principle:** A deliberate break of production code must be undone by construction, not by memory: apply it only where the anchor is unique, restore it in a finally block, and verify the file is back before reading the result.
+
+### Observation 1326: A blind work order must not name the faults found after the job it redoes
+
+**Status:** OPEN
+**Date:** 2026-12-12
+**Session context:** chat 363, [ASTRA-BLIND-TEST] — GPT-6.3 Astra redoes four finished jobs; work orders written from jobs whose later faults are known (numbered past 1324–1325, taken on other branches)
+**Skill:** New skill candidate: blind-builder-trial
+**Type:** open-source
+**Phase/Area:** writing the work order for a redo of a finished job
+
+**Issue:** two of the four work orders, in their "how success is judged" section, listed as checks the very scenarios that exposed the original build's later faults (press the arrows again after a jump; a press that slides off the list, keys during a glide). The original builder never had those hints, so the comparison would have favoured the new builder. Caught after one build had run five minutes; that build was stopped, its copy confirmed untouched, and restarted with the hints removed.
+**Suggested improvement:** a step in any blind-redo recipe: before starting a build, read the work order against the list of later-found faults and strike any check that names one; the success section says only what the requirement says. The later faults go to the judge's brief, never the builder's.
+**Principle:** in a redo-and-compare trial, the answer key belongs to the judge alone; anything the original builder learned only afterwards must stay out of the new builder's brief.
+
+### Observation 1329: A port that answers is not proof the server on it is yours
+
+**Status:** OPEN
+**Date:** 2026-12-12
+**Session context:** chat 363, [ASTRA-BLIND-TEST] — three builds served side by side for a blind judge (numbered past 1327–1328, taken on other branches)
+**Skill:** New skill candidate: blind-builder-trial (also the walk-scripts guide's serving step)
+**Type:** open-source
+**Phase/Area:** serving builds for a walk or a judge
+
+**Issue:** three preview servers were started with a fixed port each and a refuse-if-taken flag, then checked "up" by asking each port for its page. One port was already held by another chat's server: that start failed into its log, the check still got an answer, and the judge was pointed at a different app as "Before". The judge noticed (a different Admin page), served the right build itself, and in listing the ports' owners saw one build's folder name — its blindness broke.
+**Suggested improvement:** after starting servers, confirm each port's owner is the process just started (its command line names the intended folder) and that its log shows the ready line, not a "port in use" error; pick ports by checking they are free first. A blind judge's brief never needs process listings — give it only addresses, and serve from folder names that carry no label.
+**Principle:** a health check must check identity, not just liveness; and anything a blind reviewer can look up (paths, process lists) must carry no label that unblinds it.
+
 ### Observation 1004: A drawing helper's script checked button rows but not text cut off inside a select
 
 **Status:** OPEN

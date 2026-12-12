@@ -345,16 +345,6 @@ describe('an award the schedule later earns on top of', () => {
     expect(screen.getByTestId(`oil-detail-given-${earned.id}`).textContent).toBe('Weekend/PH')
     expect(screen.getByTestId(`oil-detail-days-${earned.id}`).textContent).toContain('a day')
   })
-
-  it('does not churn: a second pass over the same day writes nothing new', () => {
-    /* The pass runs on every change, so a taken-over award it did not
-       recognise would be rewritten forever. */
-    expect(setDayAward(P, SAT, 3, { note: 'Exercise recovery' })).toBeNull()
-    ingestDutyCredit(P, SAT, 'FO', 'Duty', [[480, 1080]])
-    const first = JSON.stringify(creditOn(P, SAT))
-    ingestDutyCredit(P, SAT, 'FO', 'Duty', [[480, 1080]])
-    expect(JSON.stringify(creditOn(P, SAT))).toBe(first)
-  })
 })
 
 

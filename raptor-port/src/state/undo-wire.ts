@@ -634,7 +634,7 @@ function stepStuck(changes: Change[], entry: UndoEntry): boolean {
    member's own-input rules; his own part of an input he shares, in or out). What is left is a restore 7c refuses for as
    long as his rights stand as they do: blocked once, in today's words, the next press named.
    ASKED LATE (the timeline's `stuckLate`), after what a press already answers — a later change to the same thing among
-   them, whose words stay as they were (state/msq-undo-worlds.test.ts, Fable 4). An admin's step only, as above; a master
+   them, whose words stay as they were (state/midnight-swap-undo.test.ts, "Fable 4 for an admin with Plan of 142 after his move"). An admin's step only, as above; a master
    admin reaches every squadron; no account behind the session: never. */
 function inputStuck(changes: Change[], entry: UndoEntry): boolean {
   const acct = signedInAccount()
