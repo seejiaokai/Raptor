@@ -966,6 +966,56 @@ test('LOOK-CLOSE-OTHER-KEYS folded week: Keep editing by the keys — Load lands
     .toEqual({ under: false, onTop: true, focused: true })
 })
 
+/* The fresh blind Opus read of Astra's build 1 (chat 377, 13 Dec 26), F1 and F2, reproduced by the host; written red
+   before fix round 1. The keyboard's confirmed load on the WEEK's Friday, which opens the OIL list. */
+async function keyboardLoadOnWeek(page: Page) {
+  await oilLoadReady(page)
+  await page.locator('#sbDone').click()
+  await page.locator('#eWeek [data-planmenu="4"]').first().click()
+  const pv = page.locator('[data-planpv]').first()
+  const ver = await pv.getAttribute('data-planpv')
+  await pv.click()
+  const load = page.locator(`#eWeek button[data-restore="4"][data-rver="${ver}"]`).first()
+  await load.click()                                // arms (a mouse press)
+  await load.focus()
+  await page.keyboard.press('Enter')                // the armed confirm, by the keys
+  const win = tid(page, 'win-oilday')
+  await expect(win).toBeVisible()
+  await expect.poll(() => win.evaluate((w: HTMLElement) => w.contains(document.activeElement))).toBe(true)
+  return { win, ver: ver! }
+}
+/* F1: the list a keyboard load opened, closed by a MOUSE press of Later after the week was moved to Monday (the page
+   behind works while the list is up — D641). A mouse press is left as it was: the week stays, the selector takes no keys */
+test('LOOK-CLOSE-OTHER-KEYS: a MOUSE Later on the list a keyboard load opened moves neither the week nor the keys', async ({ page }) => {
+  const { win } = await keyboardLoadOnWeek(page)
+  const left = await page.evaluate(() => {
+    const w = document.querySelector('#eWeek') as HTMLElement
+    w.scrollLeft = 0
+    w.dispatchEvent(new Event('scroll'))
+    return w.scrollLeft
+  })
+  await settled(page)
+  expect(await page.locator('#eWeek [data-planmenu="4"]').evaluate((el: HTMLElement) =>
+    el.getBoundingClientRect().left >= document.querySelector('#eWeek')!.getBoundingClientRect().right), 'the setup: Friday out of sight').toBe(true)
+  await tid(page, 'odl-later').click()
+  await expect(win).toHaveCount(0)
+  await settled(page); await settled(page)
+  expect(await page.evaluate(() => (document.querySelector('#eWeek') as HTMLElement).scrollLeft), 'the week not moved by a mouse press').toBe(left)
+  await expect(page.locator('#eWeek [data-planmenu="4"]')).not.toBeFocused()
+})
+/* F2: a look opened on Friday while the list is up (the keys: out of the list, Friday's plans menu, a version, back into
+   the list), then Later by the keys: Friday's selector is drawn as the look's (class pv) — it takes the keys */
+test("LOOK-CLOSE-OTHER-KEYS: a look opened on the day while the list is up — Later by the keys still lands on the day's selector", async ({ page }) => {
+  const { win, ver } = await keyboardLoadOnWeek(page)
+  await page.evaluate((ver) => { const w = window as any; w.setDayPreview(4, ver) }, ver)
+  await expect(page.locator('#eWeek [data-planmenu="4"].pv')).toHaveCount(1)
+  await tid(page, 'odl-later').focus()
+  await page.keyboard.press('Enter')
+  await expect(win).toHaveCount(0)
+  await expect.poll(() => page.evaluate(() => !!document.activeElement?.matches('#eWeek [data-planmenu="4"]')),
+    "the keys on Friday's plans selector, the one drawn").toBe(true)
+})
+
 /* ---- L5: the plans rename window's Done on one press -------------------------------------------------------------- */
 /* two plans on Monday with short names, so their tabs share one row; the rename window opened from the plans menu's pencil */
 async function renameWindow(page: Page, size: { width: number, height: number }) {
