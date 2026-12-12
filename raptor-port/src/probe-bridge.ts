@@ -9,7 +9,7 @@ import { DAYS } from './engine/data'
 import { posKey } from './engine/rowids'
 import { PEOPLE, isScheduler, isLead, isInstr, isInstrPilot, isOcu, isPersonnel, sanStatus, nameToId, aarNeed, aarOK, scShiftKind } from './engine/people'
 import { NOTICES } from './state/notices'
-import { INPUTS, filingOf, INPUT_TYPES, INPUT_META, TYPE_GROUPS, DATES, inpMeta, inpType, canSpare, canWork, awayAllDay, inpWin, typeGroup, isLeave, isLocalLeave, isDownchit, isOffType, isPersonal, isUnavail, isFly, isAway, isSansAvail, isUpchit, sansAvailOn, sansWindow, sansLetters, sansBadge, inputFlags, inputDormant, oilNeverEarns, oilSilent, inputCoversDate, inpLabel, isOther, restsInput, dateOrd, dateIx, baseYear, isLateInput, lateNote, inputDueISO, inputOwnDueISO, inputWeekStartISO, weekStartISO, inputStampISO } from './engine/inputs'
+import { INPUTS, filingOf, INPUT_TYPES, INPUT_META, TYPE_GROUPS, DATES, inpMeta, inpType, canSpare, canWork, awayAllDay, inpWin, typeGroup, isLeave, isLocalLeave, isDownchit, isOffType, isPersonal, isUnavail, isFly, isAway, isSansAvail, isUpchit, sansAvailOn, sansWindow, sansLetters, sansBadge, inputFlags, inputDormant, oilNeverEarns, oilSilent, inputCoversDate, inpLabel, isOther, restsInput, dateOrd, dateIx, baseYear, isLateInput, lateNote, inputDueISO, inputOwnDueISO, inputWeekStartISO, weekStartISO, inputStampISO, inputsListed } from './engine/inputs'
 import { medDownAsOf, pendingUpchits, upchitsWithin, medEpisode, upchitTrimPlan, newMedTrimPlan, ordShift, ordLabel } from './engine/medical'
 import { VCONF, SHIFT_HARD, RULE_STD, RULE_SPEC, ruleParse, rulesOffCount, rulesReset, rulesLoad, rulesSave, ruleFmt, ruleOff, kindOff, KIND_LABEL } from './engine/rules'
 import { ELOG, elogRows, elogFor, elogWhen, elogClear, elogRemap, keyLabel } from './engine/editlog'
@@ -41,7 +41,7 @@ import { resyncSchedBaseline, schedBaselineClean } from './state/sched-commit'
 import { HOOKS } from './engine/hooks'
 import * as view from './state/view'
 import { setLgEdit, setEffectiveRole as setRoleOnly, setMe, SESSION } from './state/auth'
-import { roleOf } from './state/perms'
+import { roleOf, me, pageUnit } from './state/perms'
 import { notify, loadWeek, moveSection, moveSectionTo, writeInputs } from './state/store'
 import { globalUndo, globalRedo } from './undo'
 import { secOrder, SECTIONS, secDefault, setSecDefault, moveSecDefault } from './engine/order'
@@ -220,6 +220,10 @@ export function installProbeBridge() {
        war counts a course only there (D1389 — the night of 26 Oct 26's code read, F1). A row that names its own acc keeps it. */
     w.fileInput = (row: any) => writeInputs(() => { INPUTS.unshift({ remarks: '', mod: '2026-01-01', ...(!('acc' in (row || {})) && filingOf(row?.type, row?.goes) ? { acc: 'u' } : {}), ...row }) })
     w.INPUTS = INPUTS
+    /* the rows the Inputs List and month are drawn from — the page's own squadron's inputs and every input naming the
+       signed-in man (ui/InputsPage.tsx inputsPageRows, D2132, D2197): the adapted audit probe's check 12 counts the List
+       against these, not against every squadron's INPUTS ([PROBES-ADAPTED-RED], 12 Dec 26) */
+    w.inputsPageRows = () => inputsListed(pageUnit('own'), me())
     w.lwSetCell = (p: string, d: string, code: string) => lwSetCell(p, d, code)
     w.lwSetPostOut = (p: string, from: string | null) => lwSetPostOut(p, from)
     /* a leave balance typed, as its box saves it (D1479) — a test needing a figure the demo never typed types it first (D2746:

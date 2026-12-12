@@ -3411,3 +3411,59 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** a work order carrying its rules pages runs to 100–220 KB; Windows refuses a command line past about 32,000 characters, so the old recipe (the order as a quoted argument) would fail on every real order. `codex exec … -` reads the prompt from its input; a file redirect also closes the input, so the run cannot wait on it. Proved with a delivery test before building on it: the model quoted back every page path and exact lines from the start and end.
 **Suggested improvement:** any recipe that starts a CLI agent with a generated prompt passes it on the input from a file, and proves delivery once with a cheap read-back test before a real run relies on it.
 **Principle:** when a generated prompt can grow without bound, never pass it where the operating system caps its length; and test that the whole of it arrived, not just that the run started.
+
+### Observation 1325: A plan that proves a new hand-started GitHub workflow before it reaches main cannot run
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 364, the [CHECKS-ON-GITHUB] plan (break tests as a hand-started GitHub job)
+**Skill:** writing-plans
+**Type:** open-source
+**Phase/Area:** the plan's own proof steps
+
+**Issue:** the plan proved its new `workflow_dispatch` workflow by starting it by hand on the work branch. Both blind readers found GitHub refuses that until the workflow file exists on the default branch — the plan's own checks could not be done in the order written. The plan also routed a check through a script whose exit code it never looked at (`perf` exits 0 whatever fails), so "red if either was red" would never have fired.
+**Suggested improvement:** in the plan template's "how each step is proved", ask two questions of every proof: can this proof actually be started from where the work is (branch, permissions, platform rules)? and does the thing it relies on to say "red" really exit non-zero on a failure — checked by reading or running it, not assumed?
+**Principle:** a proof step is itself a claim to verify: confirm the platform will run it from the branch, and that every tool in the chain signals failure by its exit code, before building on it.
+
+### Observation 1331: A planted-failure proof must also break the backstop, not only the first guard
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 367, [SECRETS-HISTORY-DOWNLOAD] — proving the secrets scan's new guards by breaking each on purpose
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** verifying the tests (watch it fail) — mutation checks of a layered guard
+
+**Issue:** the fix had two layers against a missed file: a count of missing files before the scan, and git run with lazy fetching off underneath it. Switching the lower layer off went unnoticed by every test, because the count always caught the missing file first; the backstop was untested. A second check I added (the one-go download alone must leave nothing) failed on the unbroken code and revealed a real tool quirk (a multi-refspec refetch left files behind), which later showed at scale on GitHub (27,168 of 161,636 files).
+**Suggested improvement:** in "Verify RED", for a guard built in layers, break each layer alone (with the others intact) and require a test to fail for each; a layer no test misses when removed gets its own direct test or is dropped as dead weight. Run the new assertions once on the unbroken code before trusting them.
+**Principle:** a guard behind another guard is only tested if some test removes it while the front guard still stands; and an assertion that fails on good code is evidence about the world, not just a bad test — find out which.
+
+Met again 12 Dec 26 (chat 370, [CHECKS-ON-GITHUB] fix round 2, the secrets self-test's check 5d): a check meant to prove the LANDED pass found its planted fake, but the fake sat in a commit the FIRST pass also reads, so the check passed with the landed pass switched off (a blind reader's finding). Guard proposed: for a scan built of several passes, each planted fake sits where only the pass under test can see it, and the proof switches that pass off in a scratch run and requires the check to go red — done here (5d and 3 went red, the file restored byte for byte).
+
+### Observation 1330: A standing line written before its change is live must not carry the writing date as its start
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 369, [CHECKS-ON-GITHUB] stages 1 and 3 — the project guide's DevOps lines and the handoff skill's Gates line rewritten for checks that move to GitHub (numbered past 1329, the highest on the open branches: test-diet 1328, astra-blind-test 1329)
+**Skill:** New skill candidate: writing rule and guide lines (no skill holds it; session-handoff's template line was one of the three)
+**Type:** open-source
+**Phase/Area:** wording a rule, guide or template line that describes a change still on a branch
+
+**Issue:** The builder wrote "since 12 Dec 26" into three standing lines (two rule lines, one handoff-template line) describing checks that go live only on a later merge. Three independent readers (a fresh Fable on the rule lines; Astra and a fresh Opus, blind to each other, on the template line) each flagged it: the date is false if the merge lands another day, and a reader could take a run from the gap as covering the new checks. The template line also named the one job that carries the step today, which stops being true once the project is private (another job carries the same step then).
+
+**Suggested improvement:** In any guide on writing rule or template lines: a line describing an unmerged change cites the ruling that dates it (the decision's number), never the day it was written; and it names the thing a reader will look for (the step's own name) rather than where it sits today when that place depends on a setting.
+
+**Principle:** Records are written to be true once live; the day of writing is not the day of going live. Cite the decision, which carries its own date, and name what is stable (a step's name) over what is incidental (the job that holds it now).
+
+### Observation 1336: A reader's proof scripts should take the checkout's path, not hard-code the reader's own
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** [CHECKS-ON-GITHUB] fix round 3 (chat 375) — reproducing the round-2 narrow read's findings from its proof scripts (numbered past 1333, the highest on the open branches).
+**Skill:** requesting-code-review
+**Type:** open-source
+**Phase/Area:** the reader's brief — how proofs are handed back
+
+**Issue:** The fresh reader's proof scripts imported the code by the absolute path of the checkout it read (another worktree) and wrote to its own temp folder. The next chat, in a different checkout, had to rewrite each script's paths before it could reproduce a finding against the fixed code — and a script left pointing at the old checkout would have "reproduced" against stale code without any sign.
+**Suggested improvement:** In the brief's "prove it by a script" line, require each proof script to take the checkout (and any tool path) as arguments, defaulting to none, and to print which checkout it read.
+**Principle:** A proof meant to be re-run by someone else is parameterised by what it tests; a hard-coded path makes the re-run silently test the wrong copy.

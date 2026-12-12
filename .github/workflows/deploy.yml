@@ -281,6 +281,10 @@ jobs:
         run: npx playwright test --workers=6
       - name: Tracker smoke
         run: npm run smoke:tracker
+      # the adapted probes and the speed check, as GitHub's tracker job runs them ([CHECKS-ON-GITHUB] stage 2) - the
+      # build above is served by the gate itself; 4274 kept clear of the browser tests' and the smoke's ports
+      - name: Adapted probes and speed check
+        run: node scripts/ci/probes-gate.mjs --port 4274
 
   # ---- GitHub's own machines: when CI_ON_GITHUB is `true`, or whenever the run
   # ---- is not the owner's own, in a private repo (the complement of `pc`) ----
@@ -336,6 +340,20 @@ jobs:
       - name: Browser parts planner
         working-directory: raptor-port
         run: node --test scripts/ci/e2e-parts.test.mjs
+      # the probes gate's own tests ([CHECKS-ON-GITHUB] stage 2): its verdict reads both tallies; a busy port refused
+      - name: Probes gate tests
+        working-directory: raptor-port
+        run: node --test scripts/ci/probes-gate.test.mjs
+      # the break tests' planner and judge ([CHECKS-ON-GITHUB] stage 1, breaks.yml): every number on one machine, the
+      # refusals, a catch read from vitest's report (seconds; its fixtures are its own — scripts/handpass/ is left out here)
+      - name: Break tests planner
+        working-directory: raptor-port
+        run: node --test scripts/ci/breaks-plan.test.mjs
+      # the walk trial's checks ([CHECKS-ON-GITHUB] stage 3, walk-trial.yml): only a walk script, a fresh pictures folder
+      # under docs/img/handpass/ and a port pass the form; only this build, served by its own server, is walked (seconds)
+      - name: Walk trial checks
+        working-directory: raptor-port
+        run: node --test scripts/ci/walk-trial.test.mjs
       # a PR run exists to gate, not to publish — no artifact, no deploy
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
@@ -720,6 +738,27 @@ jobs:
         timeout-minutes: 12
         # SMOKE_PART unset: the whole suite in one browser, as on his PC (one machine again since 11 Dec 26 - see the job's note)
         run: npm run smoke:tracker
+      # THE ADAPTED PROBES AND THE SPEED CHECK ([CHECKS-ON-GITHUB] stage 2, his D3500, 12 Dec 26 - "tests and checks move
+      # from his PC to GitHub's machines as far as possible"). Until then both ran only on his PC, against a preview
+      # started by hand. scripts/ci/probes-gate.mjs serves the build itself, runs the six probes and the speed check, and
+      # is red unless both tallies read passed (the speed check could not fail before 12 Dec 26). Steps of THIS job, not
+      # a job of their own, by measurement (the plan's Revision 1, O-M3): run 48953653718 ran them alone in 4.5 minutes
+      # with the probes three times (all passed: their steadiness check, O-L7), one run plus the speed check about 1.6
+      # minutes; tracker plus that, about 8.3, stays within that run's longest leg (7.7) plus two minutes - so no new
+      # machine of the free plan's 20 at once, and checks-passed's lists unchanged: a red here is a red tracker.
+      # !cancelled(): they run, and report, even when the smoke failed. PERF_TRIALS=1: the speed check's timings are
+      # printed, never asserted (since 10 Aug 26); its four checks are counts, the same on any machine.
+      - name: Build (for the probes)
+        if: ${{ !cancelled() }}
+        working-directory: raptor-port
+        run: npm run build
+      - name: Adapted probes and speed check
+        if: ${{ !cancelled() }}
+        working-directory: raptor-port
+        timeout-minutes: 8
+        env:
+          PERF_TRIALS: '1'
+        run: node scripts/ci/probes-gate.mjs --port 4173
 
   # THE CODE CHECK (his D1536 point 4 and D1539, 31 Oct 26): React Doctor's "no new finding" check on every pull request.
   # It reads the files the pull request changes twice — as main has them and as the pull request leaves them — and turns
