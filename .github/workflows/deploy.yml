@@ -349,6 +349,11 @@ jobs:
       - name: Break tests planner
         working-directory: raptor-port
         run: node --test scripts/ci/breaks-plan.test.mjs
+      # the walk trial's checks ([CHECKS-ON-GITHUB] stage 3, walk-trial.yml): only a walk script, a fresh pictures folder
+      # under docs/img/handpass/ and a port pass the form; only this build, served by its own server, is walked (seconds)
+      - name: Walk trial checks
+        working-directory: raptor-port
+        run: node --test scripts/ci/walk-trial.test.mjs
       # a PR run exists to gate, not to publish — no artifact, no deploy
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3

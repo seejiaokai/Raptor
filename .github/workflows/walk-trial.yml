@@ -22,11 +22,11 @@ on:
         required: false
         default: 'D'
       port:
-        description: 'The port the script drives'
+        description: 'The port the walk script itself drives (the traffic walk: 4196) — the app is served there; it does not change the script'
         required: false
         default: '4196'
       pictures:
-        description: 'The folder the script writes its pictures and log to, from raptor-port/'
+        description: 'The folder the script writes its pictures and log to, from raptor-port/ — under docs/img/handpass/, not there yet'
         required: false
         default: 'docs/img/handpass/2026-12-03-traffic-frozen/C/g4-D'
 
@@ -70,50 +70,32 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: raptor-port/package-lock.json
-      # The inputs reach the steps through env, never written into a command; a trial push (only ever on a throwaway
-      # branch, the trigger never on this file's own branch) reads them from that branch's .github/walk-trial.json.
+      # The inputs reach the steps through env, never written into a command; checked against the trial's meaning — a walk
+      # script under scripts/handpass/, plain-word arguments, a port, a fresh pictures folder under docs/img/handpass/
+      # (scripts/ci/walk-trial.mjs, its tests in deploy.yml's build job: Astra 5 of the code read of 12 Dec 26)
       - name: Inputs
         env:
-          EVENT: ${{ github.event_name }}
           FORM_SCRIPT: ${{ inputs.script }}
           FORM_ARGS: ${{ inputs.args }}
           FORM_PORT: ${{ inputs.port }}
           FORM_PICTURES: ${{ inputs.pictures }}
-        run: |
-          node -e '
-            const fs = require("fs")
-            const e = process.env
-            const t = e.EVENT === "workflow_dispatch"
-              ? { script: e.FORM_SCRIPT, args: e.FORM_ARGS, port: e.FORM_PORT, pictures: e.FORM_PICTURES }
-              : JSON.parse(fs.readFileSync("../.github/walk-trial.json", "utf8"))
-            for (const k of ["script", "args", "port", "pictures"]) {
-              const v = String(t[k] ?? "")
-              if (/[\r\n]/.test(v)) throw new Error("the input " + k + " holds a line break")
-              if (k === "port" && !/^\d{4,5}$/.test(v)) throw new Error("the port " + v + " is not a port")
-              if ((k === "script" || k === "pictures") && (v.startsWith("/") || v.includes(".."))) throw new Error(k + " must be a path inside raptor-port/")
-              fs.appendFileSync(e.GITHUB_ENV, "W_" + k.toUpperCase() + "=" + v + "\n")
-              console.log(k + ": " + v)
-            }'
+        run: node scripts/ci/walk-trial.mjs inputs
       - name: Install
         run: npm ci
       - name: Browser image
         run: timeout --signal=KILL 120s node scripts/ci/browser-image-check.cjs --check
       - name: Build
         run: npm run build
-      # the app served as on his PC for a walk (vite preview of dist/), on the port the script drives; refused if busy.
-      # Waited for on EVERY loopback address: in Playwright's image `localhost` names both 127.0.0.1 and ::1, and the
-      # server may take either (the Tracker smoke's lesson of 12 Nov 26, as scripts/ci/probes-gate.mjs waits) — the first
-      # trial waited on `localhost` alone and gave up after 60 s with the server up (run 48959994385).
+      # the app served as on his PC for a walk (vite preview of dist/), on the port the script drives. Refused when anything
+      # already answers there, on any loopback address; then waited for until THIS build's index.html is served while this
+      # step's own server is alive — `--strictPort` makes vite exit on a busy port, and the old wait took whatever answered
+      # (Astra 20). Every loopback address is tried: in Playwright's image `localhost` names both 127.0.0.1 and ::1 (the
+      # Tracker smoke's lesson of 12 Nov 26; the first trial waited on `localhost` alone, run 48959994385).
       - name: Serve
         run: |
-          nohup npx vite preview --port "$W_PORT" --strictPort > "$RUNNER_TEMP/serve.log" 2>&1 &
-          if ! node -e '
-            const port = process.env.W_PORT, until = Date.now() + 60000
-            const once = async () => { for (const h of ["localhost", "127.0.0.1", "[::1]"]) {
-              try { if ((await fetch("http://" + h + ":" + port + "/")).ok) return h } catch (_) {} } return null }
-            const go = async () => { const h = await once(); if (h) { console.log("served at http://" + h + ":" + port + "/"); return }
-              if (Date.now() > until) { console.error("not served within 60 s"); process.exit(1) } setTimeout(go, 500) }
-            go()'; then echo "the server said:"; cat "$RUNNER_TEMP/serve.log"; exit 1; fi
+          node scripts/ci/walk-trial.mjs port-free "$W_PORT"
+          nohup node node_modules/vite/bin/vite.js preview --port "$W_PORT" --strictPort > "$RUNNER_TEMP/serve.log" 2>&1 &
+          if ! node scripts/ci/walk-trial.mjs served "$W_PORT" "$!"; then echo "the server said:"; cat "$RUNNER_TEMP/serve.log"; exit 1; fi
       - name: Walk
         timeout-minutes: 15
         run: |
