@@ -5033,3 +5033,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** the host blanked `HANDOFF.md` and this round's briefs, but the copy's top folder also held `HANDOFF-NEXT.md`; the fresh reader noticed and reported it did not open it. A reader that did open it would have read the walk plan and the expected landings.
 **Suggested improvement:** step 2 of the recipe takes out every handoff-like file by pattern (`HANDOFF*.md`, the round's `*-scenario*`, `*-walk*`, `*-read*` briefs and the sheet), and the recipe ends with a one-line listing of the copy's top folder for the host to check.
 **Principle:** a blindness rule enforced by naming files misses the file nobody named; remove by pattern and look at what is left before the reader starts.
+
+### Observation 1339: A builder told to wait on a shared lock by hand wrote its own check, and read "access denied" as "free"
+
+**Status:** OPEN
+**Date:** 13 Dec 26
+**Session context:** chat 376, the Leave War Undo row fix round built by Astra (Codex) under the Model B trial
+**Skill:** New skill candidate: codex-build work orders (the project's `raptor-port/docs/codex-guide.md` §When you build)
+**Type:** open-source
+**Phase/Area:** the work order's rules for shared resources (the PC's checks lock)
+
+**Issue:** The work order told the Codex builder, which has no hooks, to check by hand that the shared checks-lock folder did not exist before each browser run and to wait while it did. The builder wrote its own polling command; one check failed with "access denied" just as another chat was creating the lock, the command treated the failure as "no lock" and started a browser run alongside the other chat's. The builder noticed, stopped the run and fixed its check, but the order had left the safe behaviour to the builder's own scripting.
+**Suggested improvement:** give the builder the exact wait command in the order (or in the guide), written so that any error keeps it waiting — e.g. the project's own lock script with a wait mode, or a loop that proceeds only on a clean "does not exist" answer — and name it as the only way to wait.
+**Principle:** when an agent without guard hooks must respect a shared lock, hand it a ready-made, fail-closed wait command; a check it writes itself tends to fail open on errors.
