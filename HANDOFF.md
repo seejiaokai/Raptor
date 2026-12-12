@@ -20,6 +20,13 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/look-close-other-keys-377 -->
+### CHAT 377 — [LOOK-CLOSE-OTHER-KEYS], the Model B trial's second Astra build: red tests in, Astra building — written 13 Dec 26 — verify before use
+- **Where it stands:** branch `claude/look-close-other-keys-377` (from `main` c24901522; upstream unset — push as `HEAD:refs/heads/claude/look-close-other-keys-377`). Tier WALK (FloatWindow.tsx is every window's). Red tests committed (48953173e, `e2e/lookbanner.spec.ts` block `[LOOK-CLOSE-OTHER-KEYS]`: 9 fail on `main`, 3 pass). Scenarios: a fresh Fable's in, a fresh Opus's running (`D:/raptor-work/377/scenarios/`). Work order `D:/raptor-work/377/order.md` (copied into `raptor-port/docs/superpowers/plans/` at commit). Evidence sheet laid down: `raptor-port/docs/handpass/2026-12-13-look-close-other-keys.md`.
+- **The trial's figures at the start (tally sheet):** weekly all models 66%, Fable 49%; Codex weekly 11%; 3–4 other chats working.
+- **Overlap (D3352):** the multi-squadron batch `claude/msq-b1-screens-135` also changes `FloatWindow.tsx` (its `asks` prop, the ✕/Escape question) and `interactions.ts` (imports, the Leave War period button); this job keeps clear of those parts. Its chat was unreachable on 13 Dec 26 (its Remote Control session ended) — told here instead; whoever merges later brings `main` in.
+- **Rulings:** none yet · **Reads owed:** none yet · **Next chat number:** 378 or later (check)
+<!-- /now -->
 <!-- now:claude/tracker-export-name-372 -->
 ### CHAT 374 — [LOOK-CLOSE-KEYS] LIVE (pull request 958, his "merge live" of 12 Dec 26), the Model B trial's first Astra build — written 13 Dec 26 — verify before use
 - **Live:** merged 13 Dec 26 (`cd3c77348`) on his "merge live when the other chat has merged" (chat 375's pull request 961 merged first). Astra (GPT-6.3) built it and three fix rounds; four fresh blind Opus reads; four walks; the sheet `raptor-port/docs/handpass/2026-12-12-look-close-keys.md`; the trial tally's first row. [LOOK-CLOSE-KEYS] archived here; older keyboard drops open as [LOOK-CLOSE-OTHER-KEYS].

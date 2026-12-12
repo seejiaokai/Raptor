@@ -25,6 +25,7 @@ import { notify, setPage } from '../state/store'
 import { todayIso } from '../state/units'
 import { oilOpenOn, useWarFacts } from '../leavewar/sync'
 import { FloatWin } from './FloatWindow'
+import { keysAfterOilList } from './interactions'
 import { InputCard } from './InputCard'
 import { cardOf, cardWhen } from './inputcard-model'
 import { monthItems } from './inputscal-model'
@@ -117,7 +118,7 @@ function Body({ from, to, unit, name, fresh, plain, hold }: { from: string; to: 
      nothing is promised; and a scheduler with no line of his own still reads what is true of the others' bells. */
   /* (the list's own squadron's lines only — PB5: another squadron's line on the same day goes to no bell of this list's) */
   const belled = rows.some(x => !picks[x.o.iid] && x.o.days.some(d => holidayLineAny(d, unit)))
-  const close = () => { setOilList(null); notify() }
+  const close = () => { keysAfterOilList(); setOilList(null); notify() }
   const pick = (iid: string, v: OilPick) => setPicks(p => ({ ...p, [iid]: p[iid] === v ? undefined : v }))
   const all = (v: OilPick) => setPicks(Object.fromEntries(rows.map(x => [x.o.iid, v])))
   /* OPENED BY A SIGN-OFF BOX (his D2294, D2299, D2800 — ui/oilsign.ts): the name picked there is held, not written. Save

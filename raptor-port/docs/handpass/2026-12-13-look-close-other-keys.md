@@ -1,0 +1,76 @@
+# [LOOK-CLOSE-OTHER-KEYS] — the evidence sheet (chat 377, 13 Dec 26)
+
+The Model B trial's second Astra build (his D3941; Astra fixes too, his D3991). The job: four older ways a day's look,
+closed or refused by the keyboard, dropped the keys to the page or left them under a bar — (1) the OIL list a keyboard
+load or switch opens, on its close; (2) "That plan is no longer available"; (3) "That version is no longer available";
+(4) the banner's own landings (Keep editing, Load) under the folded CREW tab. Expected: the keys on the day's plans
+selector on the surface pressed (the design guide §2, keyboard table, row "A window, sheet or question"), and never under a
+bar that stays. Branch `claude/look-close-other-keys-377`. Work order `raptor-port/docs/superpowers/plans/2026-12-13-look-close-other-keys-work-order.md`.
+
+## The eight answers and the tier
+
+1. Money / OIL — NO: only where the keys land changes; the OIL list's answers and what a load earns are untouched.
+2. The published record — NO: the load, switch and refusals do what they did; nothing published changes.
+3. Saved data — NO: nothing stored.
+4. A shared drawer — **YES**: `FloatWindow.tsx` draws every floating window, and its way back on close changes; the
+   banner's landing helper serves the week and the board.
+5. A new gesture or mode — NO: no control added. 6. A new surface — NO. 7. Roles — NO. 8. The warning list — NO.
+
+**Tier: WALK.** The scenarios designed blind by a fresh Fable and a fresh Opus (Astra builds, so it cannot design); the
+roll-call (a shared drawer); a walk of the week and the board at his PC's size, keyboard only, the OIL list's ways out
+and the other windows' ways back; a break test per surface; this sheet.
+
+## The roll-call
+
+| Surface / window | SHOW | USABLE (where the keys land) | PAINTED there |
+|---|---|---|---|
+| Week: the OIL list after a keyboard load, closed | | | |
+| Board: the OIL list after a keyboard load, closed | | | |
+| Week / board: the OIL list after a keyboard Switch (banner, plans menu row, Manage plans' Select) | | | |
+| Week: "That plan is no longer available" | | | |
+| Board: "That plan is no longer available" | | | |
+| Week / board: "That version is no longer available" | | | |
+| Week, folded crew: Keep editing / Load under the CREW tab or the arrows | | | |
+| Every other floating window (Inputs day, input window, SANS day and settings, Inputs settings, Calendar, Every weekday, holiday form, Leave War day) | | | |
+| The OIL list's other doors (sign-off box, bell, holiday saved, input filed for several) | | | |
+
+## The five sizing lines (§7.0)
+
+1. **Type of change:** C and D — where the keyboard lands after a close or a refusal, on two surfaces (the week, the
+   board); and the shared window (`FloatWindow.tsx`) whose way back on close is used by about ten windows, each opened
+   from its own place.
+2. **What only a walk could find:** the keys landing on the right copy of the selector (the week is drawn behind the
+   board), in sight, with its cyan ring, after each of the OIL list's ways out (Later, Save, ✕, Escape, Close); the
+   plans menu's row and Manage plans' Select, two more doors to the same switch; the refusals' redraw (is the look still
+   up?); the folded CREW tab and the ‹ › arrows over a landing; every other window giving its keys back as before (not
+   covered by any new test). The 12 red tests carry the four cases' main routes; the walk presses them by real keys on
+   the build and covers the doors, ways out and windows the tests do not.
+3. **What the ledger says:** the one walk of this type, [LOOK-CLOSE-KEYS] (12 Dec 26): host-walked, one script, real
+   keys, 64 cases over five sizes, re-walked after each of three fix rounds; it found 1 fault itself (a landing under the
+   top bar) and saw two the reads found first; each fix round's new fault came from the round before's change.
+4. **The walk chosen:** the host walks one script (reusing chat 374's helpers, `D:/raptor-work/372/walks/walk.mjs`), real
+   keys only — a button reached by Tab or Shift+Tab, never a script's focus on the pressed control — at 1536×864, plus
+   1000×700 (the board's narrow desktop) and a real window started at 125% for the folded-CREW cases, and the phone once
+   for the board's OIL list; the scenarios: the combined list below (a fresh Fable's and a fresh Opus's, blind);
+   re-walked whole after each fix round. Carried by a test: the red block `[LOOK-CLOSE-OTHER-KEYS]` in
+   `e2e/lookbanner.spec.ts` — real key presses on the app's buttons, the fixtures (a plan deleted, a version id made
+   stale, the holiday through the app's own controls) set by the test.
+5. **After the walk:** its row in `docs/walk-ledger.md`.
+
+## The scenarios walked, with what the screen said
+
+## The cases carried by a test
+
+## The pictures
+
+## The break tests
+
+## Errors seen
+
+## What was NOT walked, and why
+
+## The gate counts
+
+## What the walk found, and each disposition
+
+## The code read

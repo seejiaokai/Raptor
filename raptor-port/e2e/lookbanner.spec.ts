@@ -745,11 +745,18 @@ async function boardOn(p: Page, di: number) {
 }
 /* Friday 17 Jul published with a Training on its Ground Programme; the day then made a holiday (its OIL left unanswered by
    Later) and the Training taken off the working copy — so loading the published version puts it back, needing an answer */
-async function oilLoadReady(p: Page) {
+async function oilLoadReady(p: Page, savePlan = false) {
   test.setTimeout(150_000)
   p.setDefaultTimeout(15_000)
   await p.setViewportSize({ width: 1440, height: 900 })
   await login(p)
+  // Park Plan A before filing the Training on Plan B. A manual rejection survives a switch (D865).
+  if (savePlan) {
+    await go(p, 'editsched')
+    await p.locator('#eWeek [data-planmenu="4"]').click()
+    await p.locator('[data-plandup]').click()
+    await expect(p.locator('#eWeek [data-planmenu="4"]')).toContainText('Plan B')
+  }
   await go(p, 'inputs')
   if (await p.locator('#inCalBtn').getAttribute('aria-pressed') !== 'true') await p.locator('#inCalBtn').click()
   await toMonth(p, { mon: '#inpCal .ic-mon', prev: '#icPrev', next: '#icNext' }, 2026, 7)
@@ -792,6 +799,13 @@ async function oilLoadReady(p: Page) {
   for (const x of ['win-days-x', 'win-inputsset-x']) if (await tid(p, x).count()) await tid(p, x).click()
   await boardOn(p, 4)
   await p.waitForFunction(id => (window as any).DAYS[4].ground.some((g: any) => String(g.src) === id), id)
+  if (savePlan) {
+    await p.locator('#schedBoard [data-planmenu="4"]').click()
+    await p.locator('[data-plansel]').press('Enter')
+    await expect(p.locator('#schedBoard [data-planmenu="4"]')).toContainText('Plan A')
+    await p.waitForFunction(id => !(window as any).INPUTS.find((x: any) => String(x.iid) === id).acc, id)
+    return id
+  }
   const ri = await p.evaluate(id => (window as any).DAYS[4].ground.findIndex((g: any) => String(g.src) === id), id)
   const del = p.locator(`#schedBoard [data-grdel="4.${ri}"]`).first()
   await del.scrollIntoViewIfNeeded(); await del.click()
@@ -823,6 +837,64 @@ for (const onBoard of [false, true]) {
         .toEqual({ planMenu: true, onBoard })
     })
   }
+}
+
+for (const door of ['banner', 'plans menu', 'Manage plans', 'mouse', 'keys moved', 'empty list', 'bell'] as const) {
+  test(`LOOK-CLOSE-OTHER-KEYS D865: Switch (${door}) — only the keyboard switch's own list returns to plans when it still has focus`, async ({ page }) => {
+    await oilLoadReady(page, true)
+    const surface = door === 'plans menu' ? '#eWeek' : '#schedBoard'
+    if (surface === '#eWeek') await page.locator('#sbDone').click()
+    const menu = page.locator(`${surface} [data-planmenu="4"]`)
+    if (door === 'plans menu' || door === 'Manage plans') {
+      await menu.press('Enter')
+      if (door === 'plans menu') await page.locator('[data-plansel]').press('Enter')
+      else {
+        await page.locator('[data-planmanage]').press('Enter')
+        await page.locator('#draftsModal .tpl-tab').last().press('Enter')
+        await page.locator('#draftsModal').getByRole('button', { name: 'Select', exact: true }).press('Enter')
+      }
+    } else {
+      await page.evaluate(() => {
+        const w = window as any
+        w.setDayPreview(4, 'd:' + w.dayDrafts(4)[1].id)
+      })
+      const switchPlan = page.locator('#schedBoard [data-draftgo="4"]')
+      if (door === 'mouse') await switchPlan.click()
+      else await switchPlan.press('Space')
+    }
+    const list = tid(page, 'win-oilday')
+    await expect(list).toBeFocused()
+    if (door === 'banner') {
+      await tid(page, 'odl-noall').press('Enter')
+      await tid(page, 'odl-save').press('Enter')
+    } else if (door === 'keys moved') {
+      await page.locator('#sbDone').focus()
+      await page.keyboard.press('Escape')
+    } else if (door === 'empty list') {
+      // Someone else answered while the window was up. Its foot has just Close now.
+      await list.evaluate(el => {
+        const w = window as any
+        for (const no of el.querySelectorAll<HTMLElement>('[data-testid^="odl-no-"]')) {
+          const id = no.dataset.testid!.slice('odl-no-'.length)
+          const input = w.INPUTS.find((x: any) => String(x.iid) === id)
+          input.oil = { ...input.oil, '2026-07-17': 0 }
+        }
+        w.renderScheduler()
+      })
+      await tid(page, 'odl-close').press('Enter')
+    } else if (door === 'bell') {
+      // The same dates keep the same window. The holiday notice must not inherit the switch's return.
+      await page.locator('#sbBell').press('Enter')
+      await page.locator('.bell-list .bl-line').filter({ hasText: 'Walk holiday' }).first().press('Enter')
+      await expect(tid(page, 'bell-list')).toHaveCount(0)
+      await tid(page, 'odl-later').press('Enter')
+    } else await tid(page, 'win-oilday-x').press('Enter')
+    await expect(list).toHaveCount(0)
+    await settled(page)
+    if (door === 'mouse' || door === 'bell') await expect(menu).not.toBeFocused()
+    else if (door === 'keys moved') await expect(page.locator('#sbDone')).toBeFocused()
+    else await selectorInSight(page, surface, 4)
+  })
 }
 
 /* (4) THE BANNER'S OWN LANDINGS UNDER THE FOLDED CREW TAB (the fresh read of [LOOK-CLOSE-KEYS] fix round 3, H1's sibling):

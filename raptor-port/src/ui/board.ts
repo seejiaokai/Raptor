@@ -37,7 +37,7 @@ import { resolveMissionRole } from '../engine/mission-role'
 import { dayDrafts, curDraftId, draftDup, draftSelect, ROWSLEFT, rowsLeftSentences } from '../engine/drafts'
 import { carryTimeRed } from './timegap-paint'
 import { oilPutBackWatch, oilNeedSaid } from './oilputback'
-import { setTplEdit, setDayTplEdit, setDraftsEdit, setWaveEdit } from './pops'
+import { setTplEdit, setDayTplEdit, setDraftsEdit, setWaveEdit, OILLIST } from './pops'
 import { noteOpener, menuEscape, menuKeys, locate, keysBack } from './sheetfocus'
 import { openAvailWinFrom } from './availopen'
 import { shownBuiltins, shownTemplates, waveFromTpl, kindLabel, WAVE_BUILTIN, WAVETPL_CFG } from '../engine/wavetpl'
@@ -1851,7 +1851,7 @@ export function dayTplMenu(anchor: HTMLElement, di: any) {
    restore/applyDayTpl contract draftSelect documents. Any frozen preview on
    this day is dropped: the scheduler just chose a live document, and a
    banner claiming to show a stowed copy of it would lie. */
-export function switchDraft(di: any, id: any) {
+export function switchDraft(di: any, id: any, surface: Element | null = null) {
   if (!canEditSched() || !HOOKS.editMode()) return false
   di = +di
   const d = DAYS[di]; if (!d) return false
@@ -1884,6 +1884,7 @@ export function switchDraft(di: any, id: any) {
       : ` Nothing is pending: it matches ${the(cv)}.`
   }
   const need = oilAfter()   // opens the one list where an input it put back needs an answer
+  if (need) noteOilPlan(surface, di)
   said += oilNeedSaid(need)
   /* PER-PLAN SIGN-OFFS (owner, 15 Sep 26 — item 1a): each plan owns its four
      sign-offs (draftSelect stows the outgoing plan's and loads the incoming plan's),
@@ -1896,6 +1897,21 @@ export function switchDraft(di: any, id: any) {
   if (need) notify()
   return true
 }
+
+/* A keyboard load or switch can remove its own button. Remember the day it came from, even if the
+   unanswered input is for another day (D862). Each opening has its own list object, even when the
+   window stays up, so a later bell or sign-off list can never inherit this return. */
+const oilPlans = new WeakMap<NonNullable<typeof OILLIST>, { surface: Element; di: number; nav: number }>()
+export function noteOilPlan(surface: Element | null, di: number) {
+  if (surface && OILLIST) oilPlans.set(OILLIST, { surface, di, nav: view.navGen() })
+}
+export function takeOilPlan() {
+  if (!OILLIST) return
+  const back = oilPlans.get(OILLIST)
+  oilPlans.delete(OILLIST)
+  if (back && back.nav === view.navGen()) return back
+}
+
 /* THE PLANS MENU (owner, 15 Sep 26 — the redesign, replacing the old drafts
    menu). ONE menu, opened by the ONE selector (planSelectorHTML) on BOTH the
    week day head and the board sign strip (A5), reached through routeClick's
@@ -1985,7 +2001,7 @@ export function planMenu(anchor: HTMLElement, di: any) {
     if (pv) { close(); view.setDayPreview(di, pv.dataset.planpv); notify(); e.stopPropagation(); return }
     const b = e.target.closest('[data-plansel]'); if (!b) return
     close()
-    switchDraft(di, b.dataset.plansel)
+    switchDraft(di, b.dataset.plansel, e.detail === 0 ? anchor.closest('#schedBoard, #eWeek') : null)
     e.stopPropagation()
   })
 }
