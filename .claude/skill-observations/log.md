@@ -3333,3 +3333,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** Two files were both filed as "waits for ever when its line breaks". Run alone under the same break, one was a real leak (a test failing mid-way left a module-wide in-flight promise, and every later test joined it and sat out the 20 s per-test limit — over 300 s), the other never waited at all: it was simply slow (209 s alone, before an unrelated speed-up), ran out of time beside eight other files, and did not even guard the broken line (all its tests passed under it).
 **Suggested improvement:** when a break entry ends "did not finish", run each of its test files alone under the break with a per-test reporter before changing anything: per-test times at the runner's limit mean a leak (find what the first failure leaves running and settle it in the block's cleanup); a steady pace with no failures means slowness, and the file is checked for whether it guards the line at all.
 **Principle:** A timeout hides whether a test is stuck or slow; separate the two with one isolated, per-test-timed run before treating it, and never assume a file guards a line because it was listed for it.
+
+### Observation 1325: A plan that proves a new hand-started GitHub workflow before it reaches main cannot run
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 364, the [CHECKS-ON-GITHUB] plan (break tests as a hand-started GitHub job)
+**Skill:** writing-plans
+**Type:** open-source
+**Phase/Area:** the plan's own proof steps
+
+**Issue:** the plan proved its new `workflow_dispatch` workflow by starting it by hand on the work branch. Both blind readers found GitHub refuses that until the workflow file exists on the default branch — the plan's own checks could not be done in the order written. The plan also routed a check through a script whose exit code it never looked at (`perf` exits 0 whatever fails), so "red if either was red" would never have fired.
+**Suggested improvement:** in the plan template's "how each step is proved", ask two questions of every proof: can this proof actually be started from where the work is (branch, permissions, platform rules)? and does the thing it relies on to say "red" really exit non-zero on a failure — checked by reading or running it, not assumed?
+**Principle:** a proof step is itself a claim to verify: confirm the platform will run it from the branch, and that every tool in the chain signals failure by its exit code, before building on it.

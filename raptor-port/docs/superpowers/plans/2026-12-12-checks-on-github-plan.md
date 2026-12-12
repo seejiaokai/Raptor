@@ -7,6 +7,12 @@ Coordination: [TEST-DIET]'s chat (350) confirmed no clash with `deploy.yml` / `s
 `deploy.yml` change, the `pc` job's side-by-side, waits for the private date, D3904); [MAIN-REPEAT-RUN] is held by no
 chat; no open branch changes `.github/`, `breaks.mjs`, the probes or the secrets-scan scripts (checked 12 Dec 26).
 
+**REVISION 1 (12 Dec 26, after the two blind reads) — read it first: where it differs from the stages below, it wins.**
+The reads, word for word: `../briefs/2026-12-12-checks-on-github-plan-read-astra.md` (A) and
+`../briefs/2026-12-12-checks-on-github-plan-read-opus.md` (O). Every finding is taken; how, finding by finding, in
+§Revision 1 at the end. Stage 0 is done (commit a7a11b11c: both probes re-pointed to D2132/D2197 and D2521 — probe-side,
+no app fault; all 6 green twice; perf 4/0 on `main`).
+
 ## What his ruling asks (D3500, full row read)
 
 Tests and checks move from his PC to GitHub's machines as far as possible: one job, first the break tests split across
@@ -143,5 +149,90 @@ files fetched one at a time); a secret was never found.
 ## Not in this plan (filed, not built)
 
 - Browser and walk break lists (`breaks-browser.mjs`, `breaks-walk.mjs`) on GitHub: each break rebuilds the app, so
-  they split well across machines too — a follow-up once stage 1 has run real lists.
+  they split well across machines too — a follow-up once stage 1 has run real lists (filed: `[BREAKS-BROWSER-ON-GITHUB]`).
 - Moving walks themselves: stage 3's trial only; his ruling after.
+
+## Revision 1 — the two blind reads, finding by finding (12 Dec 26)
+
+Every finding was checked against the code before it was taken; none is set aside. A = Astra, O = the fresh Opus.
+
+**Order of the build (changed):** stage S first (a fault fix to a merge gate, under D1408, riding with this batch by
+D490 — its own commits and its own evidence, told to him as outside D3500: A-L3, O-L9), then stage 2, then stage 1, then
+stage 3. Stage 0 is done.
+
+### Stage S, the secrets scan
+- **The download covers what the check counts (A-H4, O-H2 — high).** The bulk download fetches every ref the clone
+  holds: `+refs/heads/*`, `+refs/tags/*` and, when `GITHUB_REF` is not a branch, `+$GITHUB_REF:refs/remotes/tested`
+  (the pull request's test merge — its auto-merged files exist on no branch), with `--prune`; the missing count walks
+  the same refs. A self-test case plants a fake only in an auto-merged file of a test merge: after the download
+  `missing` is 0 and the landed pass finds the fake; a tag-only file likewise.
+- **The missing count is streamed (A-M4):** `git rev-list --objects --all --missing=print` read line by line by a spawned
+  process, counting lines that start `?`, git's own exit required 0 — a failed or cut-off count is an error, never 0;
+  no object id is printed.
+- **A scan that stops part-way is red with a named reason (A-H5, O-M4 — high):** `pass()` rejects `scanned < expected`
+  (today they match: 1583/1583; history 10423 against 10419, so only a shortfall counts); `commitsWithAdditions` is
+  wrapped so a git failure becomes "files missing — the download did not finish", in the summary. A stand-in scanner
+  `partial` (reads half the range, otherwise a clean report) must turn both the change and the history scan red; the
+  self-test asserts the summary line, not only the exit.
+- **The retry (O-L10, and chat 361's ask):** after the bulk fetch, if anything is missing: fetch the missing ids
+  themselves in batches (`git fetch origin <ids…>`, the filter off), count again; red with the count only if still
+  short. Each network command bounded by `timeout`.
+- **The time limit stays 45 (A-M5)** until two pull-request runs that read the whole history have been measured with
+  the fix; each step's time and the missing counts before and after are printed, so the diagnosis is proved or
+  disproved by the next run, not assumed. Then cut, with the figures.
+- **The small change** (under 300 commits, no scan file touched) keeps today's path, lazy fetching on, tested
+  separately.
+
+### Stage 2, the probes and the speed check
+- **The speed check fails when a check fails (A-H1, O-H1 — high; confirmed: `perf-port.cjs` ends without an exit
+  code).** `process.exit(fail ? 1 : 0)`, and it also fails unless exactly four checks ran; red first by a planted
+  board-ceiling breach and a planted behaviour break, each alone. This also fixes his PC's `npm run perf`, which has
+  never been able to go red — told to him; `docs/gates-and-deploy.md` says so.
+- **`probes-gate.mjs` reads the tallies too**, requiring "all 6 adapted probes passed" and "4 passed · 0 failed"; it
+  refuses a port already answering and checks its own server is still alive (O-L8).
+- **GitHub's 20 machines (O-M3):** a pull request's run already asks for 21 at once. Measured first: the job alone
+  (install, build, probes, perf); if tracker + probes in one container stays within the run's longest leg plus two
+  minutes, the probes run as steps of the `tracker` job (no new machine, no change to the verdict lists); otherwise a
+  job of its own, added to `GATES`/`SPLIT` and `needs` as planned, its queue cost told to him.
+- **Flakiness first (O-L7):** the job runs the probes three times on its first measuring run; it joins the verdict only
+  if all three pass (the probes gate `main`, and `pages.yml` publishes the link only after `main`'s run passes).
+- **The verdict tests (A):** cancelled and missing `probes` cases added; the `pc` job's step is required.
+- **Documents also changed (A-L2, O-M5):** the root `README.md` ("too slow for CI"), `raptor-port/README.md` ("not in
+  CI"), `docs/guide-full.md` §Future development and DevOps, the browser-image notes in `deploy.yml` and
+  `docs/gates-and-deploy.md`. `.claude/skills/session-handoff/SKILL.md` line 264 ("not in CI … Unfinished") is a working
+  guide: its change is drafted, read blind by Astra and a fresh Opus, and goes to him for approval — not merged with
+  this job unless he approves it.
+
+### Stage 1, the break tests
+- **Proving a new hand-started workflow (A-H2, O-M1):** GitHub starts a manual workflow only once its file is on
+  `main`. So the trial runs on a throwaway branch `claude/breaks-trial-364` through a temporary `push` trigger limited
+  to that branch, its inputs read from a committed trial file there; the trigger is taken out before the final read,
+  and the first manual start is verified after his "merge live". Same for stage 3's walk trial.
+- **A catch is a real catch (A-H3, O-M2 — high):** each machine first runs the union of its breaks' test files
+  unbroken; any failure there makes its breaks ERROR ("the guard suite fails unbroken: <files>"). Each break runs vitest
+  with its JSON reporter to a file: CAUGHT only when the run finished, every file loaded and at least one assertion
+  failed (its names reported); a timeout, a file that did not load or a missing report is ERROR whatever the printed
+  tally. `breaks.mjs` gains this behind `--json` (the PC run without it prints as today, plus the same unbroken run).
+- **The planner (A-M1, O-L1, O-L5, O-L6):** machines capped at the number of breaks, no empty assignment; a repeated
+  `n`, a break with no tests, an `only` naming a number twice or one the list lacks — each refused; `breaks.mjs`
+  refuses an empty number list under `--json`; `--json <file>` parsed apart from the numbers; cost from
+  `src/testing/unit-times.ts` (a file not listed costs the median); its tests carry their own fixtures (the `build`
+  job's checkout leaves `scripts/handpass/` out).
+- **The jobs (A-M3, O-L4):** the planner's matrix and expected numbers are job outputs; `report` needs both `plan`
+  and `break`; each machine's artifact a unique name with `overwrite: true`, required to exist; a machine checked against
+  its own numbers, missing / cancelled / malformed / unexpected results each red; `timeout-minutes` on every job (break:
+  per-break 4 minutes × its count, capped at 120); inputs passed through `env:`, never `${{ inputs.* }}` inside `run:`;
+  the clean-tree check runs `if: always()`.
+- **The planted miss (A-M2, O-L2):** generated inside the trial job from the committed list — an input `plant=<n>`
+  swaps that break's `tests` for a file that cannot see it (`src/testing/shard-plan.test.ts`); that number must come
+  back NOT CAUGHT and the run red.
+- **The comparison (A-L1):** the same whole list on the same commit, on his PC (under the lock, set-up included) and on
+  GitHub — elapsed time and machine-minutes apart.
+
+### Stage 2's and stage 3's planted failures (O-L3)
+A throwaway branch starts no checks: its planted red is run by starting `deploy.yml` by hand on that branch (it is on
+`main`, so that works), the plant reverted after.
+
+### The check tier (A-L3)
+Decided by the bug-check checklist when the build is done, from the actual change — not assumed LOOK; no screen
+changes, the browser-facing part being the probes themselves.
