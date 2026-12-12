@@ -73,7 +73,11 @@ The rules loader appends the pages themselves after this order. For this job's t
 ## 4. What must not change
 
 - Nothing a person sees, save where the keys land: no new button, words, mark or layout (a new visible thing would need
-  a mock-up shown to him first — D1625).
+  a mock-up shown to him first — D1625). One open point, his question LK1 (12 Dec 26): under the keys the board's
+  selector wears the app's cyan ring (D1646), the week's the browser's white one. If he says yes, the week's selector
+  takes the board's rule (`src/ui/scheduler/10-board-history.css`, the `#schedBoard … .planselbtn:focus-visible` line)
+  in `src/ui/scheduler/03-week.css`, the keys only, with a browser test reading its outline colour; if no or unanswered,
+  leave it. The chat running the build writes his answer here before Astra starts.
 - A mouse or finger press of any of the four, and every other press of the banner, behave exactly as today — the L1
   behaviour (Load arms → keys on Keep editing; Keep editing → keys back on Load) included.
 - What each press does to the schedule — the load, the switch, the sentences it says, the history step — is untouched.
@@ -108,4 +112,65 @@ src/ui/reqonerow-app src/ui/board.test`; `npm run lint:changed`. Report each com
 
 ## 7. The combined scenario list
 
-(Filled in by chat 374 once both designers have reported.)
+Designed 12 Dec 26 before the build by a fresh, blind Fable (F) and a fresh, blind Opus (O), each blind to the other
+(reports whole: `D:/raptor-work/372/scenarios/fable.md`, `opus.md`; brief `brief.md`). Combined by chat 374; where both
+named a case it is one line, marked F+O. Every press a real key, reached by Tab or Shift+Tab (a script's `.focus()`
+scrolls first — §7.11 lesson 28). "Lands" = which control holds the keys AND which surface it is on, read when the note
+shows and again about 1 s later, with a picture cropped to the selector and its ring. Sources: GUIDE = the design guide
+§2 row; PROMISE = §1; MAIN = as on `main` today.
+
+**The roll-call (both agree):** the four buttons are drawn by two renderers only — the week (`html.ts`, the pvBar, Edit
+Schedule only) and the board (`SchedBoard.tsx`, a passive effect, a moment after the week); one handler, `routeClick`;
+the landing place, the plans selector, one builder (`html.ts planSelectorHTML`) in two homes — the week's day head and
+the board's sign strip (`board.ts`). View-only Sched and the next-week peek draw none of the four (must not apply: nothing
+to press; D3297 already keeps the keys on View-only's drop-down). The plans menu's own rows ("tap to return to your live
+working copy", a plan, a version) already put the keys back on the selector by the keys (`board.ts popMenu`, D1646) —
+the yardstick, which the fix must not break or double.
+
+Scenarios, highest risk first:
+1. **The landing holds (F+O).** Board, each of the four: the keys on the board's selector at once AND 1 s later — the
+   board redraws its sign strip a moment after the press, so a landing on the old selector can be lost. Again on a
+   slowed machine (CPU throttled 4–6×; L1's retry is five frames) (O). PROMISE.
+2. **That day, not Monday (F+O).** Two days each in a look (Wednesday and Thursday, or Monday and Tuesday); close
+   Thursday's by the keys: the keys on Thursday's selector, the other day's look still up; then on the board opened on
+   Thursday. PROMISE ("that day's selector").
+3. **An older version with nothing to discard, one press (F+O)** — the half of (b) the red tests do not cover: a day
+   published twice (Original, AL1), nothing waiting, look at the Original, Enter on Load: it loads at once ("… is back to
+   the Original …"), the keys on the selector, week and board. PROMISE; the load MAIN (walk row F-K9).
+4. **A load or switch that opens the OIL list (F+O)** (`ui/oilputback.ts`; setup as `e2e/oil-uncancel-load.spec.ts`
+   "D818"): the keys must stay in the window that opened, never on the selector behind it; then close the window by
+   Later, Save and Escape — RECORD where the keys go each time. GUIDE ("Tab goes round inside it"); popMenu's "unless what
+   the pick opened has taken them".
+5. **Space as well as Enter (F+O)**, each of the four, each surface: the same landing; no menu opened, the page not
+   scrolled (Space acts on release). PROMISE.
+6. **One press opens no menu; held keys (F+O).** After one press `.wavemenu` is absent; a fresh Enter or ↓ on the
+   selector then opens it on its first item (D1646, MAIN). Held Enter (several key-downs, one up) on each of the four:
+   the look closes once, nothing loads or switches twice, one Undo step for a switch, none for Back; RECORD whether the
+   repeat opens the plans menu on the selector — if it does, every further repeat picks nothing (sheetfocus `menuKeys`),
+   the day's plan unchanged (check the current plan before and after). Held Space: acts once.
+7. **The ring on the selector (F+O).** Board: the app's cyan ring (D1646, D1771). Week: today the browser's white ring —
+   no ruling covers the week's selector (D1646 is the board's); **put to him as question LK1, with pictures** (chat 374,
+   12 Dec 26). Until he answers, the walk RECORDS it.
+8. **Mouse and finger left as they are (F+O)** — every one of the four, not only Back (the red tests cover Back): no keys
+   and no ring on the selector after a click; at phone size a tap the same; and Tab to Back, then a mouse click on it: no
+   keys given (a key pressed first must not decide a later click — D3297's precedent) (O). PROMISE; D3295, D3297.
+9. **The next Tab and Shift+Tab (F+O)** after a landing, each surface: the stops on the same day of the same surface —
+   on the board, never the week behind it, never the top bar or the page's top; RECORD the stops. PROMISE.
+10. **Arm, then Back; arm, Keep editing, then Back (F+O):** the keys land on the selector; L1's landings (Keep editing,
+    then Load) unchanged; reopening the look from the selector shows Load not armed. MAIN, L1's tests.
+11. **The round trip by keys only, three times (F+O):** selector → menu → a version or plan → Tab to Back → Enter →
+    selector; never the mouse; RECORD the Tabs from the selector to Back on the board. D1646; PROMISE.
+12. **The selector out of sight (F+O):** the week scrolled so the day head is under the top bar, or the day partly past
+    the right edge; the board scrolled. RECORD whether the view moves (a day brought to the front rests 20px in, D2295)
+    and that the selector with its ring is never under a bar (GUIDE: nothing that takes the keys hidden under a bar).
+13. **Other sizes (F+O):** the board at 1000×700, its side column at its 320 floor, a real browser window started at 125%
+    (§7.11 lesson 31); the phone size with a keyboard (week and board) — RECORD where the keys land and that nothing
+    opens by itself.
+14. **A press that does not close the look (F+O):** a read-only (protected) week; "That plan is no longer available";
+    "That version is no longer available" — RECORD where the keys go; a fix acting only on success may drop them.
+15. **Undo right after a keyboard close (F):** one step back each, then Redo; RECORD where the keys are after Undo
+    redraws the day.
+16. **View-only Sched (F):** a look changed there gives no control the keys or a ring the person did not press.
+
+Explicit negatives (both): no third renderer of the four buttons; Escape closes no look (not a fifth key, not in scope);
+members never reach the edit banner; "Load onto working copy" is never drawn on a saved plan.
