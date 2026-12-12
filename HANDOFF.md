@@ -21,11 +21,12 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/astra-blind-test-004153 -->
-### CHAT 363 — [ASTRA-BLIND-TEST] (his D3940, "run the blind test") DONE: Astra 31.5 vs Opus's first builds 27.5; his question 1 (Model B) waits — written 12 Dec 26 — verify before use
+### CHAT 363 — [ASTRA-BLIND-TEST] done (Astra 31.5 vs Opus's first builds 27.5); his D3941 "ok B": the two-week Model B trial starts — written 12 Dec 26 — verify before use
 - **His D3940 (12 Dec 26, to chat 361):** no decision on Model B (Astra as the main builder) until this test; Model A stands meanwhile; recorded on the general page §Models and readers (a fresh Fable read the words). Page limit 43350 → 43600 under D3601, named to him.
 - **The test, done:** four jobs, each rebuilt by GPT-6.3 Astra (15–27 min; his Codex weekly allowance 2% → 5% for all four) and judged blind by a fresh Opus against Opus's own first build: 8 vs 7.5, 7 vs 9, 9.5 vs 5, 7 vs 6 (Astra first). Results, key and caveats (the judges told the builders apart by style): the plan `raptor-port/docs/superpowers/plans/2026-12-12-astra-blind-test.md` §Results; pictures `raptor-port/docs/handpass/kept/2026-12-12-astra-blind-test/`. Throwaway copies deleted (4.9 GB; the main folder's packages checked untouched). Nothing Astra wrote was merged or pushed.
-- **Waiting on him:** question 1 on https://claude.ai/artifact/SaqG34Ap7daFZSJQiNcHf7 — A keep Model A, B a two-week Model B trial on ordinary and medium jobs (recommended), C switch now; his answer is a ruling (record it first); and his "merge live" for this branch's pull request (it changes the size check's limits, so it is not notes only).
-- **Rulings:** D3940 (D3941–D3949 held, unused so far) · **Walk:** the judges' walks of the throwaway builds; no app change here · **Skill notes:** 1326 · **Chat numbers:** 363 (366, 367, 368 used by others)
+- **His D3941 ("ok B", 12 Dec 26), replacing D3940:** the Model B trial, two weeks from 12 Dec 26 — the general page's line (a fresh Fable read and adjusted it, and checked nothing of D3940 lost); page limit 43600 → 43750 under D3601, named to him. The trial's next steps are in [ASTRA-BLIND-TEST]: the rules loader (offered, not yet ruled), the tally sheet, the end-of-trial report.
+- **Waiting on him:** whether to build the rules loader first; his "merge live" for pull request 953 (it changes the size check's limits, so it is not notes only).
+- **Rulings:** D3940 (replaced), D3941 (D3942–D3949 held, unused) · **Walk:** the judges' walks of the throwaway builds; no app change here · **Skill notes:** 1326 · **Chat numbers:** 363 (366, 367, 368 used by others)
 <!-- /now -->
 
 <!-- now:claude/test-diet-batch2-349 -->
