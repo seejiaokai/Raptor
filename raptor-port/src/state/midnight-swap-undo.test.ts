@@ -64,6 +64,7 @@ describe('A-v across the midnight swap — his Undo after the clock moved him', 
     setSession(sessionFor(signIn('ad', 'a'))); setMe(PID.saber)
     expect(updateAccount(ACCT.hunter, { role: 'admin' })).toBeNull()
     setSession(sessionFor(signIn('ad2', 'a2'))); setMe(PID.hunter); setRole('admin')
+    expect(lwUnitNow(), '149’s war is still loaded after both sign-ins').toBe('u149')
     const s149 = getState().showSans
     expect(setShowSans(!s149)).toBe(true)                                            // his 149 war step
     const u1 = globalUndo()
@@ -82,6 +83,8 @@ describe('A-v across the midnight swap — his Undo after the clock moved him', 
     const iid = inputIdOf(lastEntry())
     pastMidnight()
     expect(worldUnit()).toBe('u149')
+    expect(lwUnitNow(), 'permissions read 149’s war before Undo').toBe('u149')
+    expect(getState().role, 'he undoes his own filing as a member').toBe('member')
     const u = globalUndo()
     expect(u.ok, JSON.stringify(u.reason)).toBe(true)
     expect(inputOf(iid)).toBeUndefined()
@@ -104,6 +107,7 @@ describe('A-v across the midnight swap — his Undo after the clock moved him', 
     on(15, 23, 50)
     const r = inputOf(iid)
     expect(commitInputEdit(r, { ...draftOf(r), end: '2026-08-12' })).toBe(true)    // the edit: over the bid
+    expect(lastEntry().forward.some(c => c.collection === 'lw.cell'), 'the edit wrote 142’s war too').toBe(true)
     expect(lastEntry().stamp).toEqual({ lw: 'u142' })
     return { own, iid }
   }
@@ -112,6 +116,7 @@ describe('A-v across the midnight swap — his Undo after the clock moved him', 
     const { own, iid } = fable4()
     pastMidnight()
     expect([UNIT, worldUnit()], 'the clock moved him').toEqual(['u149', 'u149'])
+    expect(lwUnitNow(), 'permissions read 149’s war before Undo').toBe('u149')
     const u1 = globalUndo()
     expect(u1.ok).toBe(false)
     expect(u1.reason).toMatch(/^A later change touches the same thing and can’t be undone\. Press Undo again for: /)
@@ -132,6 +137,8 @@ describe('A-v across the midnight swap — his Undo after the clock moved him', 
     expect(updateAccount(ACCT.hunter, { role: 'admin' })).toBeNull()
     expect(setGrant(ACCT.hunter, 'u142', 'admin', PID.hunter)).toMatchObject({ ok: true })
     setSession(sessionFor(signIn('ad2', 'a2'))); setMe(PID.hunter); setRole('admin')
+    expect(lastEntry().actor.personId, 'the grant belongs to the master admin').toBe(PID.saber)
+    expect(lwUnitNow(), 'permissions read 149’s war before Undo').toBe('u149')
     const u = globalUndo()
     expect({ ok: u.ok, reason: u.reason }).toEqual({ ok: false, reason: 'A later change touches the same thing — undo that first.' })
     expect(inputOf(iid)?.endDate).toBe('Aug 12')
