@@ -301,6 +301,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [NO-ASTRA-LIST] — the jobs that went ahead without a ChatGPT reader, and walks without Fable's scenario design (D2444) — put to him to call or drop (D761).
 - [OPUS-SECOND-READ-GUIDE] — the checking guide's line on when a second, blind Opus read is run: decided (D595), not written — it waits for Astra's and Sol's reads (D70) when ChatGPT is back, then his approval; and whether it still earns its place then.
 - [ASTRA-BLIND-TEST] — the blind test done (Astra 31.5, Opus's first builds 27.5); his D3941 ("ok B"): a two-week Model B trial from 12 Dec 26 — Astra builds the ordinary and medium jobs; the trial's set-up and its count are next (chat 363, 12 Dec 26).
+- [ASTRA-RULES-LOADER] — a script puts the right rules pages into every work order for Astra; built before the Model B trial's first Astra job (his D3942, 12 Dec 26).
 
 **Documents and guides**
 - [RULE-FILE-LESSONS] — six lessons for the rule files and the steps for recording a ruling — his word.
@@ -362,6 +363,10 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ---
 
 ## Items
+
+### [ASTRA-RULES-LOADER] Every work order for Astra carries the right rules pages, by script (his D3942, 12 Dec 26, chat 363) — OPEN
+
+**What:** his D3942 ("Yes rules loader"): before Astra's first Model B build (his D3941), build a script that takes the files a job will touch, matches them against each rules page's own list of the files it covers (`.claude/rules/decisions/*.md`, their `paths:` lists), and writes those pages, the general how-we-work page and, for screen work, the design rules into the work order for Astra. **Then:** the Codex guide (`raptor-port/docs/codex-guide.md`, "When you build") names the step; a test proves a Leave War, a Tracker and a schedule-page job each get their pages; a working-guide change, so Astra's and a fresh, blind Opus's reads, then his "merge live". **Where:** `raptor-port/scripts/` (a new script), the Codex guide; [ASTRA-BLIND-TEST] for the trial it opens.
 
 ### [ASTRA-BLIND-TEST] Astra 6.3 redoes four finished jobs blind before any decision on Model B (his D3940, now D3941 — the Model B trial; 12 Dec 26, chat 363) — OPEN
 
