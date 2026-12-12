@@ -4912,3 +4912,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** The walker's `balTab()` helper scrolled the window to the top before pressing the Balances tab (to make the press land). The grid remembers its place from the window's scroll, so the helper itself set that place to 0, and the walker reported "the grid's place down the page is lost" three times as a FAIL on both devices. The host found it only by reading the helper; a probe that pressed the tab where it stood showed the place kept. The same walk's brief also said the checkout's `node_modules` was a junction when it had none, costing both later walkers set-up time.
 **Suggested improvement:** In walk-scripts §2 (helpers): a helper that scrolls, focuses or resizes to make a press land must say so in its name or log line, and a step that measures a scroll place, a focus or a size must press without that helper (or read the measured value before the helper runs). In the host's reproduction step: read the walker's helper for anything it does before the press before reproducing. In the walker brief template: check each set-up claim (a junction, a build path) the moment the brief is written.
 **Principle:** a test step must not change the state it is measuring; a convenience in a shared helper is invisible in a report, so a helper that moves the page must announce it, and a reported fault is first checked against what the script did just before it.
+
+### Observation 1330: A blind reader's exported copy kept a second handoff file
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 375 — the blind code reads of D672's row, run beside the walk in an exported copy (codex-guide "Reading a commit that is not the branch head")
+**Skill:** New skill candidate: blind-read-copy (the recipe in `raptor-port/docs/codex-guide.md`)
+**Type:** open-source
+**Phase/Area:** step 2 — taking out what the reader must not see
+
+**Issue:** the host blanked `HANDOFF.md` and this round's briefs, but the copy's top folder also held `HANDOFF-NEXT.md`; the fresh reader noticed and reported it did not open it. A reader that did open it would have read the walk plan and the expected landings.
+**Suggested improvement:** step 2 of the recipe takes out every handoff-like file by pattern (`HANDOFF*.md`, the round's `*-scenario*`, `*-walk*`, `*-read*` briefs and the sheet), and the recipe ends with a one-line listing of the copy's top folder for the host to check.
+**Principle:** a blindness rule enforced by naming files misses the file nobody named; remove by pattern and look at what is left before the reader starts.

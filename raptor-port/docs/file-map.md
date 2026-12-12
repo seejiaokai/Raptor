@@ -20,6 +20,15 @@ hidden Balances box read at each step; `--noesc` reaches Admin with no Escape); 
 142, phone and desktop, over `../r356/rc-lib.mjs`). Balances' kept words and view live in `src/leavewar/ui/lwnav.ts`
 (`balKeptFor`, `keepBal`, `forgetBal`, `dropBalWords` — emptied at every squadron swap by `sync.ts swapWarWorld`).
 
+12 Dec 26 on `claude/msq-s1-guard-340` (chats 370, 371, 375 — D672's row: an Undo or Redo of a Leave War change brings the
+man's row into view). **Changed:** `src/state/undo-wire.ts` (`lwPersonOf`), `src/leavewar/state/store.ts` (`focusDay`'s
+`row`, `takeFocusRow`), `src/leavewar/ui/cellring.ts` (`bringRowIntoView`, `rowBand`, `stopRowLook`),
+`src/leavewar/ui/Matrix.tsx`. **Its bug check:** the sheet `docs/handpass/2026-12-12-lw-undo-row.md`; the scenario lists,
+walkers' brief and reports, readers' brief and reports and the fix round's red tests
+`docs/superpowers/briefs/2026-12-12-lw-undo-row-*.md`; the walk scripts `scripts/handpass/r375/` (the library `rr-lib.mjs`
+over `../c299/c299-a-lib.mjs`, unedited; the host's `rr-host.mjs` (the route) and `rr-host-note.mjs` (the passing note
+against the landed row); the walkers' `rr-a-*`, `rr-b-*`, `rr-c-*`, each with its own helper library).
+
 5 Dec 26 on `claude/squadron-switch-filter-clear-0b5a3c` (chat A284 — [USERS-SWITCH-CLEARS-FILTER], the other pages, his
 D3316–D3318). **New:** `src/ui/squadronchange.ts` (`useSquadronChanged` — true in the one draw where the squadron a page
 shows differs from the one it last drew, the caller clearing its own filter and search in that draw), the test
