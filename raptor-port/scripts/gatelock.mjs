@@ -65,6 +65,7 @@ function noteChild(p, lock = LOCK) { try { if (p && p.pid) appendFileSync(join(l
 /* one attempt: true when this caller now holds it. The owner file names the chat — its branch in the first line, and the
    app's own number for the session that took it — never the take command's process, which is gone the moment a lock is
    taken by hand and so told a waiter nothing ([GATELOCK-STALE-LIVE]). */
+/** @param {string} who @param {string} [lock] @param {number | null} [holderPid] @param {string | null} [kind] */
 export function tryTake(who, lock = LOCK, holderPid = null, kind = null) {
   try { mkdirSync(lock) } catch (e) { if (e && e.code === 'EEXIST') return false; throw e }
   // the kind goes on one line of its own: a line break typed into it must never forge another line of the owner file

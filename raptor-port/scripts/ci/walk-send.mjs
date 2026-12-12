@@ -154,12 +154,16 @@ async function main(argv) {
       if (r.status === 'completed') { done = r.conclusion; break }
       if (Date.now() - t0 > WHOLE_MS) { run('gh', ['run', 'cancel', String(id)]); throw new Error('the run took over 40 minutes and was cancelled') }
     }
-    // 5. the pictures and the times
+    // 5. the pictures and the times — the run's record first, so a failed run says which step failed (the first real
+    // send, 13 Dec 26, said only "no valid artifacts": the build had failed before any walk)
     mkdirSync(out, { recursive: true })
-    must('gh', ['run', 'download', String(id), '-D', resolve(out)], 'downloading the pictures')
     const jobsText = gh(['api', `repos/{owner}/{repo}/actions/runs/${id}/jobs`], 'reading the run')
     writeFileSync(join(out, 'jobs.json'), jobsText)
-    const { rows, whole } = jobTimes(JSON.parse(jobsText).jobs)
+    const jobs = JSON.parse(jobsText).jobs
+    for (const j of jobs) for (const st of j.steps || []) if (st.conclusion === 'failure') console.log(`FAILED: ${j.name} — the step "${st.name}"`)
+    const dl = run('gh', ['run', 'download', String(id), '-D', resolve(out)])
+    if (dl.status !== 0) console.log(`no pictures came back (${(dl.stderr || '').trim().split('\n').pop()})`)
+    const { rows, whole } = jobTimes(jobs)
     for (const r of rows) console.log(`${r.name}: ${r.conclusion}, waited ${r.waited} s for a machine, ran ${r.ran} s`)
     console.log(`the run took ${whole} s; from this command's push, ${Math.round((Date.now() - t0) / 1000)} s; pictures in ${resolve(out)}`)
     code = done === 'success' ? 0 : 1
