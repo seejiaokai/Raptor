@@ -152,3 +152,21 @@ testing library's searches agree; the after-paint pass's document-rooted searche
 class searches stay with jsdom. Run in memory (the sandbox is read-only), the App tests through an assertion adapter,
 not vitest. Tidiness, filed not fixed: the page-comparison helper computes `fastParts(s)` and `walkAnswers(...)`
 twice; computing each once would remove the repeat.
+
+## The GPT-6.3 Astra trial (his D3906, 12 Dec 26, chat 349) — the same brief, the same copy
+
+After the Codex tool was updated (0.160 -> 0.177.3; his Codex settings untouched), GPT-6.3 Astra (`-m gpt-6.3-astra`,
+high) read the exported copy of aca81998c with the brief GPT-6 Astra had answered above, not shown that answer.
+Report: `D:/raptor-work/349-test-diet/astra63-report.md`. Side by side:
+
+| | GPT-6 Astra | GPT-6.3 Astra |
+|---|---|---|
+| Verdict | No findings | No findings |
+| The three findings closed | yes; the four new cases fail with the fix reversed | yes; 18 disagreements before the fix, none after, in 29 comparisons; the four cases fail on the old code |
+| Extra comparisons | 4,848 selector and root pairs, all agreeing | more than 127,000 element matches watched: no recursion, no surprise errors |
+| Beyond the brief | none | a coverage note: with the XML safeguard removed, or every document-rooted id search sent to jsdom, its in-memory copy of the nine tests still passed — two routing choices no test pins by itself (the code is right in both; not a failure, so not a finding) |
+| Tidiness (filed) | the proof helper works out `fastParts(s)` and `walkAnswers(...)` twice | the same repeat; and the header's older sentence about an id ancestor "above the root" is outdated by the narrowed contract below it |
+| Limits it named | in memory, the App tests through an adapter, not vitest | in memory, not the full vitest suite |
+
+Neither was wrong; 6.3 found the same and a little more (the coverage note, the outdated header sentence). Both
+tidiness points filed, not fixed (D489). The choice between 6.3 and staying on 6 is his (D3906).
