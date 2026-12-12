@@ -14,7 +14,9 @@
  *
  * WHAT EACH READS (every read: `gitleaks git … --redact`, the binary files left out by git's own pathspec):
  *   change  — pass 1: every commit of the range, each commit's own added lines (a key added and taken out again in the
- *             same pull request is still caught — it stays in the history). Pass 2, with --landed: what LANDED, each
+ *             same pull request is still caught — it stays in the history). The merges pass: every merge of the range,
+ *             what its resolution added against git's own automatic merge (`--diff-merges=remerge`, fix round 2 — see
+ *             passMergesOpts). Pass 2, with --landed: what LANDED, each
  *             merge compared with its first parent (`-m --first-parent`) — the lines a merge adds that no commit of
  *             its own adds, i.e. a conflict resolution, which pass 1 never sees (git shows a merge no change without -m;
  *             `--cc` would show only those lines, but gitleaks' diff reader, go-gitdiff 0.9.1, reads only
@@ -47,6 +49,13 @@ export const SKIP = BINARY.map((e) => `:(exclude,icase)*.${e}`)
 export const passOneOpts = (range) => ['--full-history', '--diff-filter=tuxdb', ...range, '--', '.', ...SKIP]
 // Merges only: pass 1 already reads every other commit's own lines.
 export const passTwoOpts = (range) => ['-m', '--first-parent', '--merges', '--diff-filter=tuxdb', ...range, '--', '.', ...SKIP]
+/* Every merge of a change's own range, each shown as git's remerge diff: what its resolution changed against git's own
+   automatic merge of its parents — never what a parent brought in (fix round 2, Astra 16). A branch that brings main in
+   by a merge resolved by hand, adding a key a later commit takes out again, was read by neither pass above: pass 1 shows
+   a merge no change, and the landed pass sees only the clean end. Compared with its first parent instead, such a merge
+   would show everything main brought, and main's old findings would read as this change's under new fingerprints.
+   Proved with gitleaks 8.30.1 on his PC, 12 Dec 26 (the self-test's check 6). Needs git 2.36 or later. */
+export const passMergesOpts = (range) => ['--diff-merges=remerge', '--merges', '--diff-filter=tuxdb', ...range, '--', '.', ...SKIP]
 
 /* LAZY FETCHING OFF ([SECRETS-HISTORY-DOWNLOAD], 12 Dec 26). The job's clone is "blobless": it holds every commit but
    no file until git needs one, and then git fetches that one file over the network. On pull request 826 the one-go
@@ -215,6 +224,7 @@ export function scan({ mode, bin, repo = '.', range = '', landed = '', event = '
     if (mode === 'change') {
       if (!range) return { exit: 1, lines: ['### Secrets scan: no range given — nothing was scanned'], annotations: ['::error title=Secrets scan::no range to scan'] }
       passes.push({ name: 'the commits', ...pass(bin, repo, passOneOpts([range]), join(dir, 'p1.json'), offline) })
+      passes.push({ name: 'the merges among them (what each resolution added)', tag: ' (in a merge)', ...pass(bin, repo, passMergesOpts([range]), join(dir, 'pm.json'), offline) })
       if (landed) passes.push({ name: 'what landed (merges against their first parent)', tag: ' (as landed)', ...pass(bin, repo, passTwoOpts([landed]), join(dir, 'p2.json'), offline) })
     } else if (mode === 'history') {
       passes.push({ name: 'every commit of every branch', ...pass(bin, repo, passOneOpts(['--all']), join(dir, 'p1.json'), offline) })

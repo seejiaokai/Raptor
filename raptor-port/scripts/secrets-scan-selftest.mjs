@@ -118,7 +118,12 @@ function repoC() {
   commit(src, 'shared.txt', 'top = 2\n\n\n\n\n\n\nbottom = 1\n', 'c2')
   const mainTip = sha(src, 'HEAD')
   git(src, 'checkout', '-q', '-b', 'testmerge')
-  git(src, 'merge', '-q', '--no-edit', 'side')
+  // The test merge carries a fake of its OWN, on no branch and in no commit before it (fix round 2, Astra 15: until
+  // then its file held only side's fake, so 5d could pass on the commits pass, never proving the merged file came)
+  git(src, 'merge', '-q', '--no-commit', 'side')
+  writeFileSync(join(src, 'shared.txt'), `top = 2\n\n\n\n\n\n\nbottom = 1\nraptor_selftest_token = "${FAKE_TOKEN}"\nraptor_selftest_password = "${FAKE_PASSWORD}"\n`)
+  git(src, 'add', '.')
+  git(src, 'commit', '-q', '--no-edit')
   git(src, 'update-ref', 'refs/pull/1/merge', 'HEAD')
   git(src, 'checkout', '-q', '--detach', mainTip)
   commit(src, 'tagonly.txt', PLANTED, 't1 plants on a tag only')
@@ -133,7 +138,32 @@ function repoC() {
   git(d, 'fetch', '-q', '--filter=blob:none', 'origin', '+refs/pull/1/merge:refs/remotes/pull/1/merge')
   return { d, src, parent, base, mainTip, side: sha(src, 'side'), merge: sha(d, 'refs/remotes/pull/1/merge') }
 }
-const dropC = (C) => { rmSync(C.parent, { recursive: true, force: true }); rmSync(C.src, { recursive: true, force: true }) }
+/* Repo D, for Astra 16 (fix round 2): a branch brings main in by a merge whose hand resolution adds a fake, and a later
+   commit takes it out again, so the branch's tip and the test merge are clean — the fake stays in the history the pull
+   request would land. Main meanwhile holds an old line that reads as a secret, which a pass over the merges must NOT
+   read again as this change's (a merge compared with its first parent would show everything main brought in). */
+function repoD() {
+  const d = newRepo()
+  commit(d, 'conflict.txt', 'x = 1\n', 'm0')
+  git(d, 'checkout', '-q', '-b', 'branch')
+  commit(d, 'conflict.txt', 'x = branch\n', 'b1')
+  git(d, 'checkout', '-q', 'main')
+  commit(d, 'conflict.txt', 'x = main\n', 'm1')
+  commit(d, 'mainonly.txt', `raptor_selftest_password = "${FAKE_PASSWORD}"\n`, 'm2 main holds an old finding')
+  const mainTip = sha(d, 'HEAD')
+  git(d, 'checkout', '-q', 'branch')
+  try { execFileSync('git', ['merge', '-q', 'main', '-m', 'bring main in'], { cwd: d, stdio: 'ignore' }) } catch { /* the conflict, on purpose */ }
+  writeFileSync(join(d, 'conflict.txt'), `x = both\nraptor_selftest_token = "${FAKE_TOKEN}"\n`)
+  git(d, 'add', '.')
+  git(d, 'commit', '-q', '--no-edit')
+  const mid = sha(d, 'HEAD')
+  commit(d, 'conflict.txt', 'x = both\n', 'b2 takes the fake out again')
+  const tip = sha(d, 'HEAD')
+  git(d, 'checkout', '-q', '-b', 'testmerge', mainTip)
+  git(d, 'merge', '-q', '--no-ff', '--no-edit', 'branch')
+  return { d, mainTip, mid, tip, testMerge: sha(d, 'HEAD') }
+}
+const dropC = (C) =>{ rmSync(C.parent, { recursive: true, force: true }); rmSync(C.src, { recursive: true, force: true }) }
 
 const leaks = (text, secret) => { for (let i = 0; i + 8 <= secret.length; i++) if (text.includes(secret.slice(i, i + 8))) return true; return false }
 const rules = (r) => new Set((r.found || []).map((f) => f.RuleID))
@@ -162,16 +192,29 @@ function check(bin) {
     if (r2.exit !== 0) fails.push(`2: a clean range gave exit ${r2.exit}, not 0 (${r2.lines.slice(1).join(' / ')})`)
     if (!/: [1-9]\d* commits scanned/.test(printed(r2))) fails.push('2: the clean range was not scanned')
     // 3. A merge-only fake: missed by the commits pass, found by the landed pass.
-    const r3a = scan({ mode: 'change', bin, repo: B.d, range: `${B.m0}..${B.merge}`, event: 'pull_request', tmp })
+    //    Since fix round 2 the merges pass (each merge of the range, remerge diff) finds it too: the commits pass is
+    //    run alone to show it still misses it, then the landed pass alone (the merge outside the range), then both.
+    const r3c = gitleaks(bin, B.d, passOneOpts([`${B.m0}..${B.merge}`]), join(tmp, 'r3c.json'))
+    if ((r3c.findings || []).length) fails.push('3: the commits pass alone found the merge-only fake (the test no longer tests the merge pass)')
+    const r3l = scan({ mode: 'change', bin, repo: B.d, range: `${B.m0}..${B.m1}`, landed: `${B.m1}..${B.merge}`, event: 'pull_request', tmp })
+    if (r3l.exit !== 1 || !(r3l.found || []).some((f) => f.Commit === B.merge)) fails.push(`3: the landed pass missed the merge-only fake (exit ${r3l.exit})`)
     const r3b = scan({ mode: 'change', bin, repo: B.d, range: `${B.m0}..${B.merge}`, landed: `${B.m1}..${B.merge}`, event: 'pull_request', tmp })
-    if (r3a.found && r3a.found.length) fails.push('3: the commits pass alone found the merge-only fake (the test no longer tests the merge pass)')
-    if (r3b.exit !== 1 || !rules(r3b).has('generic-api-key')) fails.push(`3: the landed pass missed the merge-only fake (exit ${r3b.exit})`)
+    if (r3b.exit !== 1 || !rules(r3b).has('generic-api-key')) fails.push(`3: the change scan missed the merge-only fake (exit ${r3b.exit})`)
     if (leaks(printed(r3b), FAKE_TOKEN)) fails.push('3: the merge-only fake is in the summary')
     // 4. History: a warning on a pull request, red on a manual run.
     const r4p = scan({ mode: 'history', bin, repo: A.d, event: 'pull_request', tmp })
     const r4m = scan({ mode: 'history', bin, repo: A.d, event: 'workflow_dispatch', tmp })
     if (r4p.exit !== 0 || !r4p.annotations.some((a) => a.startsWith('::warning'))) fails.push(`4: history on a pull request gave exit ${r4p.exit} without its warning`)
     if (r4m.exit !== 1) fails.push(`4: history on a manual run gave exit ${r4m.exit}, not 1`)
+    // 6 (Astra 16). A fake only an intermediate merge's resolution added, taken out before the tip: the change is RED,
+    // found in that merge, main's old line not read again as this change's, nothing printed.
+    const D = repoD()
+    try {
+      const r6 = scan({ mode: 'change', bin, repo: D.d, range: `${D.mainTip}..${D.tip}`, landed: `${D.mainTip}..${D.testMerge}`, event: 'pull_request', tmp })
+      if (r6.exit !== 1 || !(r6.found || []).some((f) => f.Commit === D.mid)) fails.push(`6: a fake only an intermediate merge added, taken out later, was missed (exit ${r6.exit}: ${r6.lines.slice(0, 4).join(' / ')})`)
+      if ((r6.found || []).some((f) => /mainonly\.txt$/.test(f.File))) fails.push('6: main\'s old line was read again as this change\'s')
+      if (leaks(printed(r6), FAKE_TOKEN)) fails.push('6: the merge\'s fake is in the summary')
+    } finally { rmSync(D.d, { recursive: true, force: true }) }
     // 5. The download. A name missing from the runner is a failure here, never a crash of the self-test.
     if (typeof S.countMissing !== 'function' || typeof S.download !== 'function') { fails.push('5: secrets-scan.mjs has no countMissing / download'); return { fails, r1 } }
     let C = repoC()
@@ -195,8 +238,14 @@ function check(bin) {
       // Not asserted: that the one-go download alone leaves nothing. Measured 12 Dec 26 (git 2.55, file://): a --refetch
       // of the branches, the tags and the test merge in one command left the tag-only file behind, though the tags alone
       // bring it — so the count after it, and the fetch by id, are what make the download whole, and 5f proves those.
-      const r5d = scan({ mode: 'change', bin, repo: C.d, range: `${C.mainTip}..${C.merge}`, landed: `${C.mainTip}..${C.merge}`, event: 'pull_request', offline: true, tmp })
-      if (r5d.exit !== 1 || !(r5d.found || []).some((f) => f.File === 'shared.txt')) fails.push(`5d: after the download, the test merge's fake was not found with lazy fetching off (${r5d.lines.slice(0, 3).join(' / ')})`)
+      // 5d, as a pull request runs it: the range is the branch's own commits (base..head), the landed pass the test
+      // merge. The fake only the test merge holds must be found, by that merge, in that file — by the landed pass, the
+      // commits pass alone missing it (Astra 15) — and no pass may fail to read.
+      const byMerge = (r) => (r.found || []).some((f) => f.File === 'shared.txt' && f.Commit === C.merge)
+      const r5d0 = scan({ mode: 'change', bin, repo: C.d, range: `${C.mainTip}..${C.side}`, event: 'pull_request', offline: true, tmp })
+      if (byMerge(r5d0)) fails.push('5d: the commits pass alone found the test merge\'s own fake (the test no longer tests the landed pass)')
+      const r5d = scan({ mode: 'change', bin, repo: C.d, range: `${C.mainTip}..${C.side}`, landed: `${C.mainTip}..${C.merge}`, event: 'pull_request', offline: true, tmp })
+      if (r5d.exit !== 1 || !byMerge(r5d) || /could not be read/.test(printed(r5d))) fails.push(`5d: after the download, the test merge's own fake was not found by the landed pass with lazy fetching off (${r5d.lines.slice(0, 4).join(' / ')})`)
       const r5e = scan({ mode: 'history', bin, repo: C.d, event: 'workflow_dispatch', offline: true, tmp })
       if (r5e.exit !== 1 || !(r5e.found || []).some((f) => f.File === 'tagonly.txt')) fails.push(`5e: after the download, the tag-only fake was not found with lazy fetching off (${r5e.lines.slice(0, 3).join(' / ')})`)
       dropC(C); C = repoC()
@@ -243,6 +292,11 @@ function workflowProblems() {
   if (!/secrets-scan\.mjs download\b/.test(code)) p.push('the download does not go through secrets-scan.mjs (its missing count and retry)')
   if (!/secrets-scan\.mjs history\b[^\n]*--offline yes/.test(code)) p.push('the history scan runs with lazy fetching on — a file the download missed would be fetched one by one')
   if (/git fetch[^\n]*--filter=blob:limit/.test(code)) p.push('a shell step downloads the history itself — the download goes through secrets-scan.mjs')
+  // Astra 17 (fix round 2): a step's `if:` without a status check runs only when every step before it succeeded, so a
+  // red change scan skipped the whole-history scan that was asked for. It runs whenever asked, the download done.
+  const hist = code.match(/- name: Scan the whole history[^\n]*\n[ \t]+if:([^\n]*)/)
+  if (!hist || !/!cancelled\(\)/.test(hist[1]) || !/steps\.download\.outcome == 'success'/.test(hist[1])) p.push('the whole-history scan is skipped when the change scan before it is red (its if: lacks !cancelled() and the download\'s success)')
+  if (!/- name: Download the whole history[^\n]*\n[ \t]+id: download\b/.test(code)) p.push('the download step has no id the history scan can check')
   if (!/'--redact'/.test(runner)) p.push('secrets-scan.mjs does not pass --redact')
   if (/--verbose|'-v'|--log-level|debug|trace/.test(runner.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n'))) p.push('secrets-scan.mjs runs gitleaks verbose or at debug level, which prints what it finds')
   return p
