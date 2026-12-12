@@ -3373,6 +3373,19 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** after starting servers, confirm each port's owner is the process just started (its command line names the intended folder) and that its log shows the ready line, not a "port in use" error; pick ports by checking they are free first. A blind judge's brief never needs process listings — give it only addresses, and serve from folder names that carry no label.
 **Principle:** a health check must check identity, not just liveness; and anything a blind reviewer can look up (paths, process lists) must carry no label that unblinds it.
 
+### Observation 1332: A backlog item recommended as open was already built and live
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 374's start — recommending the next job from HANDOFF.md and OUTSTANDING.md's priority list (numbered past 1330–1331 on other open branches)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the start of a chat — choosing the next job from the backlog
+
+**Issue:** the agent recommended [TRACKER-EXPORT-NAME-DATE] as the next free job and the owner said yes; only on opening the code did it find the fix merged three days earlier (pull request 934, his look done), the item never archived. The priority list and the item both still read OPEN, so a whole recommendation round went on a finished job.
+**Suggested improvement:** before recommending a backlog item, search `main`'s commit messages for its id; a commit naming it means check the item is not already done before offering it. Add this one-line check to the start-of-chat steps, and to the handoff's "file what is open" step (archive an item whose fix has merged).
+**Principle:** a to-do list's "open" is a claim, not a fact — check the code's history for the item before offering it as work.
+
 ### Observation 1334: Parallel chats started from one handoff all take the same "next free chat number"
 
 **Status:** OPEN

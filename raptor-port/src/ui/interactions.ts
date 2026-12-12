@@ -125,14 +125,19 @@ function jumpToWarnLine(k: string, di: any) {
    back to the button that opened it" — so Keep editing puts them back on Load. A held Enter therefore never loads. Only
    for a keyboard press (detail 0), as the standalone jet's chip below; on the SURFACE pressed — the week stays in the
    page behind the open board, so the same day's banner is drawn twice. The board writes its banner a moment after the
-   week (a passive effect), so the button is looked for over a few frames. */
-function keysBackOnBanner(pressed: HTMLElement, sel: string) {
-  const onBoard = !!pressed.closest('#schedBoard')
+   week (a passive effect), so the button is looked for over a few frames.
+
+   When the look closes, return to the day's plans selector instead ([LOOK-CLOSE-KEYS]). Wait for its live copy:
+   the preview's selector is still there until the board redraws. A window opened by the load keeps the keys. */
+function keysAfterBanner(surface: Element | null, di: number, button?: 'restore' | 'restcancel') {
+  if (!surface) return
+  const sel = button ? `.dprev-bar [data-${button}="${di}"]` : `[data-planmenu="${di}"]:not(.pv)`
   let tries = 0
   const look = () => {
-    const to = [...document.querySelectorAll<HTMLElement>(`.dprev-bar ${sel}`)].find(b => !!b.closest('#schedBoard') === onBoard)
-    if (to) to.focus()
-    else if (++tries < 5) requestAnimationFrame(look)
+    const to = surface.querySelector<HTMLElement>(sel)
+    if (to) {
+      if (button || document.activeElement === document.body) to.focus()
+    } else if (++tries < 5) requestAnimationFrame(look)
   }
   requestAnimationFrame(look)
 }
@@ -1653,14 +1658,19 @@ export function routeClick(e: MouseEvent) {
     }
     notify(); return
   }
+  /* Remember the surface before the redraw detaches the pressed button. Mouse and touch keep their usual focus. */
+  const bannerSurface = e.detail === 0 ? t.closest('#schedBoard, #eWeek') : null
   /* Back to live copy — the home button on the version cluster (owner, 16 Aug
      26). Pure view state, like the dropdown change: it clears the preview, no
      role gate and no history step. */
   const glv = t.closest('button[data-golive]') as HTMLElement | null
   if (glv) {
     e.stopPropagation()
-    view.setDayPreview(+glv.dataset.golive!, null)
-    notify(); return
+    const di = +glv.dataset.golive!
+    view.setDayPreview(di, null)
+    notify()
+    keysAfterBanner(bannerSurface, di)
+    return
   }
   /* Keep editing — cancels an armed "Load onto working copy" confirm without
      touching the preview it is shown in. */
@@ -1669,7 +1679,7 @@ export function routeClick(e: MouseEvent) {
     e.stopPropagation()
     view.setRestArm(null, null)
     notify()
-    if (e.detail === 0) keysBackOnBanner(rcx, `[data-restore="${rcx.dataset.restcancel}"]`)   // [BANNER-OLD-FINDS] L1: back on Load
+    keysAfterBanner(bannerSurface, +rcx.dataset.restcancel!, 'restore')   // [BANNER-OLD-FINDS] L1: back on Load
     return
   }
   /* Switch to this plan — from a draft preview, make that plan the live
@@ -1693,8 +1703,10 @@ export function routeClick(e: MouseEvent) {
        here, so a frozen button is inert rather than saying the plan has gone (Fable F13); a plan that really is gone is
        told so here and only then (switchDraft's false has several reasons — Astra 10). */
     if (!dayDrafts(di).some((x: any) => x.id === id)) { HOOKS.toast('That plan is no longer available', 'warn'); notify(); return }
-    switchDraft(di, id)
-    notify(); return
+    const switched = switchDraft(di, id)
+    notify()
+    if (switched) keysAfterBanner(bannerSurface, di)
+    return
   }
   /* "Load onto working copy" — a ROLLBACK: that issued version becomes the
      live working copy immediately, marks and all. Unpublished edits on the day
@@ -1735,7 +1747,9 @@ export function routeClick(e: MouseEvent) {
          the input stays pending (Fable F5; found by the host's walk, 26 Sep 26 — the load never ran, so its own
          sentence could not say it) */
       HOOKS.toast(`${DAYS[di].dow} is already at ${verLabel(ver) === 'Original' ? 'the Original' : verLabel(ver)}.` + inputsLeftSaid(di))   // (D863: sentences)
-      notify(); return
+      notify()
+      keysAfterBanner(bannerSurface, di)
+      return
     }
     /* the confirm gate: with real unpublished divergence on the day, arm on the
        first tap and wait for the second on the same version. Any navigation
@@ -1743,7 +1757,7 @@ export function routeClick(e: MouseEvent) {
     if (nd > 0 && !view.restArmed(di, rst.dataset.rver)) {
       view.setRestArm(di, rst.dataset.rver)
       notify()
-      if (e.detail === 0) keysBackOnBanner(rst, `[data-restcancel="${di}"]`)   // [BANNER-OLD-FINDS] L1: on Keep editing, the safe answer
+      keysAfterBanner(bannerSurface, di, 'restcancel')   // [BANNER-OLD-FINDS] L1: on Keep editing, the safe answer
       return
     }
     view.setRestArm(null, null)   // consume the arm before loading
@@ -1791,7 +1805,9 @@ export function routeClick(e: MouseEvent) {
     const saidAll = said + oilNeedSaid(oilAfter())
     logAction(di, saidAll)
     HOOKS.toast(saidAll)
-    notify(); return
+    notify()
+    keysAfterBanner(bannerSurface, di)
+    return
   }
 
   /* the edit week's own entry into day templates (owner, 15 Aug 26) — the

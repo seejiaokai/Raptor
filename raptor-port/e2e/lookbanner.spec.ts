@@ -319,6 +319,118 @@ for (const onBoard of [false, true]) {
   })
 }
 
+/* ---- [LOOK-CLOSE-KEYS]: the keyboard's place after a press that CLOSES the look -------------------------------------
+   Chat 271's code read F1 and walk H4 (4 Dec 26; docs/superpowers/briefs/2026-12-04-bof271-read-opus.md, docs/handpass/
+   2026-12-04-banner-old-finds-walk.md): L1 above keeps the keys on the banner while it is redrawn, but four keyboard
+   presses CLOSE the look — the armed confirm, Load with nothing to discard ("already at"), "← Back to live copy" and a
+   saved plan's "Switch to this plan" — and with the banner gone the button holding the keys goes too: the keys fall to
+   the page and the next Tab starts at its top. The design guide §2's keyboard table: "when it closes, the keyboard goes
+   back to the button that opened it" — here the day's plans selector (data-planmenu), which opened the look. On the
+   surface pressed: the week stays drawn behind the open board, so the same day's selector is drawn twice. A mouse or
+   finger press is left as it was (L1's precedent). Written red first by chat 374 (12 Dec 26), for Astra's build. */
+const keysOnPlanMenu = (page: Page) => page.evaluate(() => {
+  const a = document.activeElement as HTMLElement | null
+  return { planMenu: !!a?.matches('[data-planmenu="0"]'), onBoard: !!a?.closest('#schedBoard') }
+})
+/* a never-published Monday with two saved plans, the look at the plan that is not the working copy up */
+async function lookAtOtherPlan(page: Page, onBoard: boolean) {
+  await page.setViewportSize(DESK)
+  await login(page, 'a')
+  await go(page, 'editsched')
+  await page.evaluate((onBoard) => {
+    const w = window as any
+    w.draftDup(0); w.afterSchedMutate()
+    if (onBoard) w.openScheduler(0)
+    w.setDayPreview(0, 'd:' + w.dayDrafts(0)[0].id)
+  }, onBoard)
+  await page.waitForSelector(`${onBoard ? BOARD_BAR : WEEK_BAR} [data-draftgo]`, { state: 'visible' })
+}
+/* With nothing waiting, Load closes at once whether the Original is current or AL1 has since gone out. */
+async function lookNothingToDiscard(page: Page, onBoard: boolean, older = false) {
+  await page.setViewportSize(DESK)
+  await login(page, 'a')
+  await go(page, 'editsched')
+  await page.evaluate(({ onBoard, older }) => {
+    const w = window as any
+    const sign = () => Object.assign(w.signOf(0), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' })
+    sign()
+    w.setDayApproved(0, true)
+    const original = w.dayCurVer(0)
+    if (older) {
+      w.txtSet('dn:0.0', 'Monday amendment')
+      w.afterSchedMutate()
+      sign()
+      w.publishALDay(0)
+    }
+    if (onBoard) w.openScheduler(0)
+    w.setDayPreview(0, original)
+  }, { onBoard, older })
+  await page.waitForSelector(onBoard ? BOARD_BAR : WEEK_BAR, { state: 'visible' })
+}
+
+test("LOOK-CLOSE-KEYS D3990: the week's plans selector has the cyan ring under the keys only", async ({ page }) => {
+  await lookNothingToDiscard(page, false)
+  const selector = page.locator('#eWeek [data-planmenu="0"]')
+  await page.locator(`${WEEK_BAR} [data-golive]`).press('Space')
+  await expect(selector).toBeFocused()
+  expect(await ringOf(page)).toMatchObject({ style: 'solid', width: '2px', cyan: true })
+  await page.keyboard.press('Tab')
+  await selector.click()
+  await expect(selector).toHaveCSS('outline-style', 'none')
+})
+
+for (const onBoard of [false, true]) {
+  const where = onBoard ? 'the board' : "Edit Schedule's week"
+  const BAR = onBoard ? BOARD_BAR : WEEK_BAR
+  const closed = async (page: Page, why: string) => {
+    await page.waitForSelector(BAR, { state: 'detached' })
+    await expect.poll(() => keysOnPlanMenu(page), `${why}: the look closed, the keys on the day's plans selector, on the surface pressed`)
+      .toEqual({ planMenu: true, onBoard })
+  }
+  test(`LOOK-CLOSE-KEYS ${where}: the armed confirm by the keys loads, and the keys go to the day's plans selector`, async ({ page }) => {
+    await lookArmable(page, onBoard)
+    await page.locator(`${BAR} [data-restore]`).focus()
+    await page.keyboard.press('Enter')                 // arms: the keys on Keep editing (L1)
+    await expect.poll(() => focused(page)).toEqual({ text: 'Keep editing', inBar: true, onBoard })
+    await page.keyboard.press('Shift+Tab')             // the confirm beside it
+    await page.keyboard.press('Enter')
+    await expect(page.locator('#toastEl'), 'loaded').toContainText('Monday is back to the Original.')
+    await closed(page, 'the confirm')
+  })
+  test(`LOOK-CLOSE-KEYS ${where}: Load by the keys with nothing to discard closes the look, and the keys go to the day's plans selector`, async ({ page }) => {
+    await lookNothingToDiscard(page, onBoard)
+    await page.locator(`${BAR} [data-restore]`).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('#toastEl'), 'nothing to load: the note says so').toContainText('Monday is already at')
+    await closed(page, 'Load with nothing to discard')
+  })
+  test(`LOOK-CLOSE-KEYS ${where}: Space loads an older version in one press with nothing to discard`, async ({ page }) => {
+    await lookNothingToDiscard(page, onBoard, true)
+    await page.locator(`${BAR} [data-restore]`).press('Space')
+    await expect(page.locator('#toastEl')).toContainText('Monday is back to the Original. Viewers still see AL1.')
+    await closed(page, 'Load the Original over AL1')
+  })
+  test(`LOOK-CLOSE-KEYS ${where}: "← Back to live copy" by the keys closes the look, and the keys go to the day's plans selector`, async ({ page }) => {
+    await lookArmable(page, onBoard)
+    await page.locator(`${BAR} [data-golive]`).focus()
+    await page.keyboard.press('Enter')
+    await closed(page, 'Back to live copy')
+  })
+  test(`LOOK-CLOSE-KEYS ${where}: "Switch to this plan" by the keys closes the look, and the keys go to the day's plans selector`, async ({ page }) => {
+    await lookAtOtherPlan(page, onBoard)
+    await page.locator(`${BAR} [data-draftgo]`).focus()
+    await page.keyboard.press('Enter')
+    await closed(page, 'Switch to this plan')
+  })
+  test(`LOOK-CLOSE-KEYS ${where}: a MOUSE press of "← Back to live copy" is left as it was — the keys not put on the selector`, async ({ page }) => {
+    await lookArmable(page, onBoard)
+    await page.click(`${BAR} [data-golive]`)
+    await page.waitForSelector(BAR, { state: 'detached' })
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))))
+    expect((await keysOnPlanMenu(page)).planMenu, 'a mouse press: the selector not given the keys').toBe(false)
+  })
+}
+
 /* ---- L5: the plans rename window's Done on one press -------------------------------------------------------------- */
 /* two plans on Monday with short names, so their tabs share one row; the rename window opened from the plans menu's pencil */
 async function renameWindow(page: Page, size: { width: number, height: number }) {
