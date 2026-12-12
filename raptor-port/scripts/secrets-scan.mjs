@@ -112,7 +112,7 @@ export function countMissing(repo, { ids = false } = {}) {
    3. Anything still missing is fetched by its own id, in batches, the way git itself fetches one file it lacks.
    4. Still short: red with the count. Every network command is bounded by a time limit.
    `skipBulk` is the self-test's: it proves step 3 alone fetches what step 1 missed. */
-export function download({ repo = '.', ref = '', skipBulk = false, timeoutMs = 20 * 60000, batch = 5000, log = () => {} } = {}) {
+export function download({ repo = '.', ref = '', skipBulk = false, timeoutMs = 20 * 60000, batch = 5000, plantBadId = false, log = () => {} } = {}) {
   const lines = []
   const say = (s) => { lines.push(s); log(s) }
   const secs = (t) => `${Math.round((Date.now() - t) / 100) / 10} s`
@@ -123,28 +123,53 @@ export function download({ repo = '.', ref = '', skipBulk = false, timeoutMs = 2
   if (b.count === null) return { ok: false, missing: null, before: null, fetchedById, lines: [b.error] }
   const before = b.count
   say(`before the download: ${before} files missing (counted in ${secs(t)})`)
+  /* A failed git fetch says why on its error output — a ref, an object id, a network message, never a file's contents —
+     so its last lines are printed. Run 48953653735 (pull request 952, 12 Dec 26) failed the one-go download with exit 128
+     and one batch by id likewise, and the reason was lost because this was not done. */
+  const exitOf = (f) => f.status ?? f.error?.code ?? f.signal
+  const gitSaid = (f) => { const tail = String(f.stderr || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(-3).join(' | '); if (tail) say(`  git said: ${tail.slice(0, 600)}`) }
   if (!skipBulk) {
     const specs = ['+refs/heads/*:refs/remotes/origin/*', '+refs/tags/*:refs/tags/*']
     if (ref && !ref.startsWith('refs/heads/')) specs.push(`+${ref}:refs/remotes/tested`)
-    t = Date.now()
-    const f = spawnSync('git', ['-C', repo, 'fetch', '--refetch', '--no-tags', '--prune', '--filter=blob:limit=1g', 'origin', ...specs], { encoding: 'utf8', timeout: timeoutMs, maxBuffer: 1 << 26 })
-    say(`the download in one go: exit ${f.status ?? f.error?.code ?? f.signal} in ${secs(t)}`)
+    // Tried twice: the same run's one-go download failed outright (exit 128 at 134 s, nothing fetched), the failure seen
+    // on pull request 826 too. Once more costs about two minutes; the fetch by id below is the slow net (11 minutes).
+    for (let tryNo = 1; tryNo <= 2; tryNo++) {
+      t = Date.now()
+      const f = spawnSync('git', ['-C', repo, 'fetch', '--refetch', '--no-tags', '--prune', '--filter=blob:limit=1g', 'origin', ...specs], { encoding: 'utf8', timeout: timeoutMs, maxBuffer: 1 << 26 })
+      say(`the download in one go${tryNo > 1 ? ', tried again' : ''}: exit ${exitOf(f)} in ${secs(t)}`)
+      if (f.status === 0) break
+      gitSaid(f)
+    }
   }
   t = Date.now()
   let a = countMissing(repo, { ids: true })
   if (a.count === null) return fail(null, a.error)
   say(`after it: ${a.count} files missing (counted in ${secs(t)})`)
   if (a.count > 0) {
-    t = Date.now()
-    for (let i = 0; i < a.ids.length; i += batch) {
-      const part = a.ids.slice(i, i + batch)
-      const f = spawnSync('git', ['-C', repo, '-c', 'fetch.negotiationAlgorithm=noop', 'fetch', 'origin', '--no-tags', '--no-write-fetch-head', '--recurse-submodules=no', '--stdin'], { input: part.join('\n') + '\n', encoding: 'utf8', timeout: timeoutMs, maxBuffer: 1 << 26 })
-      if (f.status === 0) fetchedById += part.length
-      else say(`fetching ${part.length} files by their ids: exit ${f.status ?? f.error?.code ?? f.signal}`)
+    /* Two passes by id: the second, in batches a tenth the size, fetches what a refused batch left — one bad batch of
+       5,000 must not fail the job (run 48953653735). `plantBadId` is the self-test's: an id no server holds, put in the
+       first batch, so git refuses that batch whole. */
+    const byId = (ids, size, plant) => {
+      for (let i = 0; i < ids.length; i += size) {
+        const part = ids.slice(i, i + size)
+        const ask = plant && i === 0 ? ['0'.repeat(40), ...part] : part
+        const f = spawnSync('git', ['-C', repo, '-c', 'fetch.negotiationAlgorithm=noop', 'fetch', 'origin', '--no-tags', '--no-write-fetch-head', '--recurse-submodules=no', '--stdin'], { input: ask.join('\n') + '\n', encoding: 'utf8', timeout: timeoutMs, maxBuffer: 1 << 26 })
+        if (f.status === 0) fetchedById += part.length
+        else { say(`fetching ${part.length} files by their ids: exit ${exitOf(f)}`); gitSaid(f) }
+      }
     }
-    const c = countMissing(repo)
+    t = Date.now()
+    byId(a.ids, batch, plantBadId)
+    let c = countMissing(repo, { ids: true })
     if (c.count === null) return fail(null, c.error)
     say(`fetched by their ids: ${fetchedById} asked for in ${secs(t)}; ${c.count} still missing`)
+    if (c.count > 0) {
+      t = Date.now()
+      byId(c.ids, Math.max(1, Math.floor(batch / 10)), false)
+      c = countMissing(repo)
+      if (c.count === null) return fail(null, c.error)
+      say(`the second pass by id, in smaller batches: ${secs(t)}; ${c.count} still missing`)
+    }
     if (c.count > 0) return fail(c.count, `the download left ${c.count} files missing — re-run the job`)
   }
   return { ok: true, missing: 0, before, fetchedById, lines }

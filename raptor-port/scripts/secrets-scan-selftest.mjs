@@ -202,6 +202,13 @@ function check(bin) {
       dropC(C); C = repoC()
       const dr = S.download({ repo: C.d, ref: 'refs/pull/1/merge', skipBulk: true })
       if (!dr.ok || dr.missing !== 0 || !(dr.fetchedById > 0)) fails.push(`5f: with the bulk download skipped, the files were not fetched by their ids (${(dr.lines || []).join(' / ')})`)
+      // 5g. A batch git refuses (run 48953653735 on pull request 952: one batch of 5,000 ended exit 128, failing the job)
+      // does not lose its good files: a bad id planted in the first batch fails it, and the second pass, in smaller
+      // batches, fetches the rest; git's own error is printed, never swallowed.
+      dropC(C); C = repoC()
+      const dg = S.download({ repo: C.d, ref: 'refs/pull/1/merge', skipBulk: true, batch: 2, plantBadId: true })
+      if (!dg.ok || dg.missing !== 0) fails.push(`5g: one refused batch failed the download (${(dg.lines || []).join(' / ')})`)
+      if (!(dg.lines || []).some((l) => /git said:/.test(l))) fails.push(`5g: the refused batch's git error was not printed (${(dg.lines || []).join(' / ')})`)
     } finally { dropC(C) }
     return { fails, r1 }
   } finally {

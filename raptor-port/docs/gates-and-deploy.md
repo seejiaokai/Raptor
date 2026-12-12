@@ -504,7 +504,8 @@ None of these gate a tracker- or storage-only change.
   `ERR_CONNECTION_REFUSED`, which reads like a code fault and is not. **Or run both through the gate that serves the
   build itself** (12 Dec 26, [CHECKS-ON-GITHUB] stage 2): `npm run build`, then
   `node scripts/ci/probes-gate.mjs --port 4173` — it refuses a port already answering, reads both tallies, and stops its
-  server whatever happens; GitHub runs the same command in the `probes and speed check` job.
+  server whatever happens; GitHub runs the same command as a step of the `tracker (smoke)` job (by measurement: no machine of its own — the
+  plan's Revision 1), so a red probe or speed check is a red `tracker`, which fails a code change's verdict.
 - **And that cuts the other way: if a preview is ALREADY running on 4173,
   `npm run test:e2e` reuses it and never rebuilds** (`reuseExistingServer` in
   `playwright.config.ts`, off in CI only) — so e2e silently measures whatever

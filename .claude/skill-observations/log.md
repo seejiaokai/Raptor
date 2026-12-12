@@ -3346,3 +3346,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** the plan proved its new `workflow_dispatch` workflow by starting it by hand on the work branch. Both blind readers found GitHub refuses that until the workflow file exists on the default branch — the plan's own checks could not be done in the order written. The plan also routed a check through a script whose exit code it never looked at (`perf` exits 0 whatever fails), so "red if either was red" would never have fired.
 **Suggested improvement:** in the plan template's "how each step is proved", ask two questions of every proof: can this proof actually be started from where the work is (branch, permissions, platform rules)? and does the thing it relies on to say "red" really exit non-zero on a failure — checked by reading or running it, not assumed?
 **Principle:** a proof step is itself a claim to verify: confirm the platform will run it from the branch, and that every tool in the chain signals failure by its exit code, before building on it.
+
+### Observation 1326: A planted-failure proof must also break the backstop, not only the first guard
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 367, [SECRETS-HISTORY-DOWNLOAD] — proving the secrets scan's new guards by breaking each on purpose
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** verifying the tests (watch it fail) — mutation checks of a layered guard
+
+**Issue:** the fix had two layers against a missed file: a count of missing files before the scan, and git run with lazy fetching off underneath it. Switching the lower layer off went unnoticed by every test, because the count always caught the missing file first; the backstop was untested. A second check I added (the one-go download alone must leave nothing) failed on the unbroken code and revealed a real tool quirk (a multi-refspec refetch left files behind), which later showed at scale on GitHub (27,168 of 161,636 files).
+**Suggested improvement:** in "Verify RED", for a guard built in layers, break each layer alone (with the others intact) and require a test to fail for each; a layer no test misses when removed gets its own direct test or is dropped as dead weight. Run the new assertions once on the unbroken code before trusting them.
+**Principle:** a guard behind another guard is only tested if some test removes it while the front guard still stands; and an assertion that fails on good code is evidence about the world, not just a bad test — find out which.
