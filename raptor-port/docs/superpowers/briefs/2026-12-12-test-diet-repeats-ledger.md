@@ -108,3 +108,13 @@ row 1's readiness corrected (both); a third break run for rows 1, 2 and 7, all s
 reproduced gaps corrected (Opus); the break count (Opus); rows 6 and 9's wording (Opus); row 9's war-record check
 (Astra); the dates in rows 6–9 (Astra); the plan's risk rating and builder (Astra). Each found no breach of a
 never-removed rule and no missed repeat.
+
+## Built (his D3952: "All 9", Astra builds, a fresh Opus and a fresh Fable read)
+
+Astra 6.3 built it in two passes: pass 1 strengthened the kept cases (`76a07904b`); every break above was run again on
+them and none now fails a case to go while its kept case passes (three did before), each kept case failing at its own
+new check; the midnight cases pass under both starting dates; pass 2 removed the nine (`5f01cdee8`). A fresh, blind
+Opus and a fresh, blind Fable read the build: no fault; two comments pointing at the removed cases corrected; a
+tidiness note filed (the older midnight file keeps a branch of its helper no case calls). Reports, outside the
+project: `D:\raptor-work\366-test-diet-repeats\` — `astra-build-pass1.md`, `astra-build-pass2.md`, `rerun-pass1.log`,
+`build-read-opus.md`, `build-read-fable.md`.

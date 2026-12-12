@@ -2,7 +2,8 @@
 /* THE MIDNIGHT SWAP, SWITCHED ON (the reshape plan docs/superpowers/plans/2026-11-20-multi-sqn-b1-reshape.md §3.2 A-iv, §3.4's
    enterSquadron rows, A-v's tests "across the midnight swap"; §10: helper "session" in phase 3, once helper "undo & roles"
    has merged A-v). state/msq-undo-worlds.test.ts made the same move BY HAND (the schedule picked and the war loaded for the
-   new squadron) while the trigger was off; here nothing is done by hand: the clock passes his move day's midnight through
+   new squadron) while the trigger was off — its four cases repeated here were removed 12 Dec 26 ([TEST-DIET], D3952),
+   its master admin's Fable 4 case staying there; here nothing is done by hand: the clock passes his move day's midnight through
    the app's own wake (test-support/msq-world.ts pastMidnight — never notify() itself, Fable F8) and the page enters his new
    squadron by itself. His history is kept, not cleared (D148): his steps in the old squadron wait there, by their stamp. */
 import { describe, it, expect } from 'vitest'
