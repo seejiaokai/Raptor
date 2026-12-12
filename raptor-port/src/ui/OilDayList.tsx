@@ -28,6 +28,7 @@ import { openInputOnPage } from './topstate'
 import { todayIso } from '../state/units'
 import { oilOpenOn, useWarFacts } from '../leavewar/sync'
 import { FloatWin } from './FloatWindow'
+import { keysAfterOilList } from './interactions'
 import { InputCard } from './InputCard'
 import { cardOf, cardWhen } from './inputcard-model'
 import { monthItems } from './inputscal-model'
@@ -76,7 +77,8 @@ function HeldSign({ held }: { held: { label: string; sch: boolean; cs: string } 
 const leadSaid = (name: string, from: string, to: string): string =>
   name ? `${name} is now a public holiday.` : from === to ? `${noticeRun(from, to)} is now a public holiday.` : `${noticeRun(from, to)} are now public holidays.`
 /* the foot's buttons: Close where nothing is left to answer, else Later and Save */
-function FootButtons({ empty, done, onClose, onLater, onSave }: { empty: boolean; done: number; onClose: () => void; onLater: () => void; onSave: () => void }) {
+type ButtonPress = React.MouseEventHandler<HTMLButtonElement>
+function FootButtons({ empty, done, onClose, onLater, onSave }: { empty: boolean; done: number; onClose: ButtonPress; onLater: ButtonPress; onSave: ButtonPress }) {
   if (empty) return <button type="button" className="abtn primary" data-testid="odl-close" onClick={onClose}>Close</button>
   return (
     <>
@@ -120,14 +122,19 @@ function Body({ from, to, unit, name, fresh, plain, hold }: { from: string; to: 
      nothing is promised; and a scheduler with no line of his own still reads what is true of the others' bells. */
   /* (the list's own squadron's lines only — PB5: another squadron's line on the same day goes to no bell of this list's) */
   const belled = rows.some(x => !picks[x.o.iid] && x.o.days.some(d => holidayLineAny(d, unit)))
-  const close = () => { setOilList(null); notify() }
+  const close = (e?: React.MouseEvent<HTMLButtonElement>) => {
+    // A click can put focus inside the list too. Only Escape or a keyboard press should bring the day back.
+    if (!e || e.detail === 0) keysAfterOilList()
+    setOilList(null)
+    notify()
+  }
   const pick = (iid: string, v: OilPick) => setPicks(p => ({ ...p, [iid]: p[iid] === v ? undefined : v }))
   const all = (v: OilPick) => setPicks(Object.fromEntries(rows.map(x => [x.o.iid, v])))
   /* OPENED BY A SIGN-OFF BOX (his D2294, D2299, D2800 — ui/oilsign.ts): the name picked there is held, not written. Save
      writes the answers and then the name; Later writes the name with no answer, and the next press asks again; ✕ and
      Escape close the list as ever, and the hold goes with it — nothing is signed, and the next press asks again. */
-  const save = () => { if (hold ? holdSave(hold, from, unit, picks) : saveOilDay(from, to, picks, unit) >= 0) close() }
-  const later = () => { if (hold) holdLater(hold, from, unit); close() }
+  const save: ButtonPress = e => { if (hold ? holdSave(hold, from, unit, picks) : saveOilDay(from, to, picks, unit) >= 0) close(e) }
+  const later: ButtonPress = e => { if (hold) holdLater(hold, from, unit); close(e) }
   /* SHOWN ONLY WHILE IT WOULD BE WRITTEN (walker w3's finding 1, 22 Nov 26): the list stays up while the page behind it
      works, and a week, a squadron or a saved plan changed under it leaves a hold that Save and Later no longer write
      (ui/oilsign.ts holdStands) — the list then promised "Later: Ace signs" and signed nothing. Read on every draw: back

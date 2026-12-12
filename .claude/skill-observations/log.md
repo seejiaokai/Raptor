@@ -5046,3 +5046,15 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** The work order told the Codex builder, which has no hooks, to check by hand that the shared checks-lock folder did not exist before each browser run and to wait while it did. The builder wrote its own polling command; one check failed with "access denied" just as another chat was creating the lock, the command treated the failure as "no lock" and started a browser run alongside the other chat's. The builder noticed, stopped the run and fixed its check, but the order had left the safe behaviour to the builder's own scripting.
 **Suggested improvement:** give the builder the exact wait command in the order (or in the guide), written so that any error keeps it waiting — e.g. the project's own lock script with a wait mode, or a loop that proceeds only on a clean "does not exist" answer — and name it as the only way to wait.
 **Principle:** when an agent without guard hooks must respect a shared lock, hand it a ready-made, fail-closed wait command; a check it writes itself tends to fail open on errors.
+### Observation 1342: A fix round's work order should say which checks Astra runs
+
+**Status:** OPEN
+**Date:** 2026-12-13
+**Session context:** chat 377, [LOOK-CLOSE-OTHER-KEYS], the Model B trial's fix round 1 (numbered past 1341, the highest on the open branches)
+**Skill:** claudex-loop:codex-build (and the project's codex-guide, "When you build")
+**Type:** open-source
+**Phase/Area:** the fix-round work order — the checks the builder is told to run
+
+**Issue:** Astra's build took 18 minutes; its fix round, about 30 changed lines, took 93 minutes and 23.5M input tokens, because the order let it re-run every browser set it had run for the build (a whole 102-test file and three more files, plus two unit sets). The host re-walks and GitHub runs the whole set anyway, so most of that time bought nothing new.
+**Suggested improvement:** in the fix-round order template, name the checks: the failing tests the round must turn green, the test file they live in, the typecheck and lint of changed files — and say the full sets run on GitHub and the host re-walks, so the builder does not repeat them.
+**Principle:** a fix round's verification should be scoped to what the fix touches; when independent full checks follow, tell the builder so, or it re-runs everything and the round costs several times the build.

@@ -40,7 +40,7 @@ import { howMany, reassignInput, rosterOptions, firstPersonalType, firstUnavailT
 import { oilWaitThen, holdForOil } from './oilwait'
 import { openAvailWinFrom } from './availopen'
 import { withDaySnap, lateMates } from './html'
-import { openScheduler, openSchedulerByKeys, toggleSbwarn, boardTab, dayTplMenu, planMenu, switchDraft, SBWOPEN } from './board'
+import { openScheduler, openSchedulerByKeys, toggleSbwarn, boardTab, dayTplMenu, planMenu, switchDraft, noteOilPlan, takeOilPlan, SBWOPEN } from './board'
 import { findInputCell, hideHistBub, pinHistBubAt, findHistCell, findSeatRow, isSeatKey, onlyOn } from './histbubble'
 import { pickRosDay, hsSync } from './pan'
 import { isStandalone, saTyped, saFlies, CURWEEK } from '../engine/waves'
@@ -120,7 +120,7 @@ function jumpToWarnLine(k: string, di: any) {
 
 /* As for Undo (boardland.ts), measure the visible part of the actual list under its bar. The board scrolls
    its column, the phone's list or the whole board vertically, depending on layout. */
-function showPlanSelector(to: HTMLElement, surface: Element, di: number) {
+function showPlanControl(to: HTMLElement, surface: Element, di: number) {
   const board = surface.id === 'schedBoard'
   let sc = document.scrollingElement
   if (board) {
@@ -160,26 +160,41 @@ function showPlanSelector(to: HTMLElement, surface: Element, di: number) {
   }
 }
 
-/* WHERE THE KEYS GO WHEN THE LOOK REDRAWS OR CLOSES. Design guide §2: arming Load puts the keys on the
-   SAFE answer, Keep editing. "When it closes, the keyboard goes back to the button that opened it" — back
-   to Load after Keep editing ([BANNER-OLD-FINDS] L1), or the day's plans selector when the look closes
-   ([LOOK-CLOSE-KEYS]), unless a window took the keys. The week stays behind the board, which redraws
-   a moment later, so wait for the replacement on the surface pressed. */
-function keysAfterBanner(surface: Element | null, di: number, button?: 'restore' | 'restcancel') {
+/* Arming Load puts the keys on Keep editing, the safe answer, which returns them to Load (design guide §2).
+   Closing the look or its OIL list, or refusing a switch or load, returns them to the day's plans selector
+   unless something else took focus. The board redraws after the week behind it, so wait on the surface pressed. */
+function keysAfterBanner(surface: Element | null, di: number, { button, refused, fromOilList }: {
+  button?: 'restore' | 'restcancel'
+  refused?: HTMLElement
+  fromOilList?: boolean
+} = {}) {
   if (!surface) return
-  const sel = button ? `.dprev-bar [data-${button}="${di}"]` : `[data-planmenu="${di}"]:not(.pv)`
+  // A redraw drops a missing plan or version. Closing the list leaves whichever selector is already there.
+  const preview = refused && view.DPREV.get(di)
+  const face = fromOilList ? '' : preview && daySnapOf(di, preview) ? '.pv' : ':not(.pv)'
+  const sel = button ? `.dprev-bar [data-${button}="${di}"]` : `[data-planmenu="${di}"]${face}`
+  const nav = view.navGen()
   let tries = 0
   const look = () => {
+    if (view.navGen() !== nav || !surface.isConnected) return
     const to = surface.querySelector<HTMLElement>(sel)
     if (to) {
-      if (!button && document.activeElement !== document.body) return
-      if (button) to.focus()
-      else to.focus({ preventScroll: true })
-      // !button leaves L1's scrolling to the browser.
-      if (!button && document.activeElement === to) showPlanSelector(to, surface, di)
+      if (!button && document.activeElement !== document.body && document.activeElement !== refused) return
+      // The board's banner scrolls inside Live Checks. On the week the browser can't see the bars over the day.
+      if (button && surface.id === 'schedBoard') { to.focus(); return }
+      to.focus({ preventScroll: true })
+      if (document.activeElement === to) showPlanControl(to, surface, di)
     } else if (++tries < 5) requestAnimationFrame(look)
   }
   requestAnimationFrame(look)
+}
+
+/* Only the list's own close actions come here. Leave keys already on the page behind it alone.
+   FloatWin gets first chance to restore its opener before the next frame's body check above. */
+export function keysAfterOilList() {
+  const back = takeOilPlan()
+  const at = document.activeElement
+  if (back && (at === document.body || at?.closest('[data-winid="oilday"]'))) keysAfterBanner(back.surface, back.di, { fromOilList: true })
 }
 
 /* THE REVERSE OF jumpToWarn (owner, 26 Aug 26 — "click a puck that has any
@@ -1725,7 +1740,7 @@ export function routeClick(e: MouseEvent) {
     e.stopPropagation()
     view.setRestArm(null, null)
     notify()
-    keysAfterBanner(bannerSurface, +rcx.dataset.restcancel!, 'restore')   // [BANNER-OLD-FINDS] L1: back on Load
+    keysAfterBanner(bannerSurface, +rcx.dataset.restcancel!, { button: 'restore' })   // [BANNER-OLD-FINDS] L1: back on Load
     return
   }
   /* Switch to this plan — from a draft preview, make that plan the live
@@ -1748,8 +1763,13 @@ export function routeClick(e: MouseEvent) {
        menu's one body, board.ts switchDraft — its sentence, its log line, its already-live refusal. The gates above stay
        here, so a frozen button is inert rather than saying the plan has gone (Fable F13); a plan that really is gone is
        told so here and only then (switchDraft's false has several reasons — Astra 10). */
-    if (!dayDrafts(di).some((x: any) => x.id === id)) { HOOKS.toast('That plan is no longer available', 'warn'); notify(); return }
-    const switched = switchDraft(di, id)
+    if (!dayDrafts(di).some((x: any) => x.id === id)) {
+      HOOKS.toast('That plan is no longer available', 'warn')
+      notify()
+      keysAfterBanner(bannerSurface, di, { refused: dgo })
+      return
+    }
+    const switched = switchDraft(di, id, bannerSurface)
     notify()
     if (switched) keysAfterBanner(bannerSurface, di)
     return
@@ -1803,7 +1823,7 @@ export function routeClick(e: MouseEvent) {
     if (nd > 0 && !view.restArmed(di, rst.dataset.rver)) {
       view.setRestArm(di, rst.dataset.rver)
       notify()
-      keysAfterBanner(bannerSurface, di, 'restcancel')   // [BANNER-OLD-FINDS] L1: on Keep editing, the safe answer
+      keysAfterBanner(bannerSurface, di, { button: 'restcancel' })   // [BANNER-OLD-FINDS] L1: on Keep editing, the safe answer
       return
     }
     view.setRestArm(null, null)   // consume the arm before loading
@@ -1812,7 +1832,12 @@ export function routeClick(e: MouseEvent) {
     /* what the load PUTS BACK that still needs an OIL answer is read before it and told after it (owner D818, D862) —
        the one reading the plan switch shares (ui/oilputback.ts — D865) */
     const oilAfter = oilPutBackWatch(di)
-    if (!loadVersionToWorkingCopy(di, ver)) { HOOKS.toast('That version is no longer available', 'warn'); notify(); return }
+    if (!loadVersionToWorkingCopy(di, ver)) {
+      HOOKS.toast('That version is no longer available', 'warn')
+      notify()
+      keysAfterBanner(bannerSurface, di, { refused: rst })
+      return
+    }
     view.setDayPreview(di, null)
     view.afterSchedMutate()
     /* loadVersionToWorkingCopy swaps the whole day object, so nothing passes
@@ -1848,7 +1873,9 @@ export function routeClick(e: MouseEvent) {
       + inputsLeftSaid(di)
     /* …AND HOW MANY OF THE INPUTS IT PUT BACK STILL NEED AN OIL ANSWER — with the one list of them opened for the days
        that need it (owner D818, 13 Oct 26 — "B"; D862). The load is made, then says so: ui/oilputback.ts. */
-    const saidAll = said + oilNeedSaid(oilAfter())
+    const need = oilAfter()
+    if (need) noteOilPlan(bannerSurface, di)
+    const saidAll = said + oilNeedSaid(need)
     logAction(di, saidAll)
     HOOKS.toast(saidAll)
     notify()
