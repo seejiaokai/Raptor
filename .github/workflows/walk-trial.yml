@@ -100,16 +100,20 @@ jobs:
         run: timeout --signal=KILL 120s node scripts/ci/browser-image-check.cjs --check
       - name: Build
         run: npm run build
-      # the app served as on his PC for a walk (vite preview of dist/), on the port the script drives; refused if busy
+      # the app served as on his PC for a walk (vite preview of dist/), on the port the script drives; refused if busy.
+      # Waited for on EVERY loopback address: in Playwright's image `localhost` names both 127.0.0.1 and ::1, and the
+      # server may take either (the Tracker smoke's lesson of 12 Nov 26, as scripts/ci/probes-gate.mjs waits) — the first
+      # trial waited on `localhost` alone and gave up after 60 s with the server up (run 48959994385).
       - name: Serve
         run: |
           nohup npx vite preview --port "$W_PORT" --strictPort > "$RUNNER_TEMP/serve.log" 2>&1 &
-          node -e '
-            const url = "http://localhost:" + process.env.W_PORT + "/"
-            const until = Date.now() + 60000
-            const go = () => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); console.log("served at " + url) })
-              .catch(() => { if (Date.now() > until) { console.error("not served within 60 s"); process.exit(1) } setTimeout(go, 500) })
-            go()'
+          if ! node -e '
+            const port = process.env.W_PORT, until = Date.now() + 60000
+            const once = async () => { for (const h of ["localhost", "127.0.0.1", "[::1]"]) {
+              try { if ((await fetch("http://" + h + ":" + port + "/")).ok) return h } catch (_) {} } return null }
+            const go = async () => { const h = await once(); if (h) { console.log("served at http://" + h + ":" + port + "/"); return }
+              if (Date.now() > until) { console.error("not served within 60 s"); process.exit(1) } setTimeout(go, 500) }
+            go()'; then echo "the server said:"; cat "$RUNNER_TEMP/serve.log"; exit 1; fi
       - name: Walk
         timeout-minutes: 15
         run: |
