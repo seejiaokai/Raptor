@@ -3359,3 +3359,18 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** the fix had two layers against a missed file: a count of missing files before the scan, and git run with lazy fetching off underneath it. Switching the lower layer off went unnoticed by every test, because the count always caught the missing file first; the backstop was untested. A second check I added (the one-go download alone must leave nothing) failed on the unbroken code and revealed a real tool quirk (a multi-refspec refetch left files behind), which later showed at scale on GitHub (27,168 of 161,636 files).
 **Suggested improvement:** in "Verify RED", for a guard built in layers, break each layer alone (with the others intact) and require a test to fail for each; a layer no test misses when removed gets its own direct test or is dropped as dead weight. Run the new assertions once on the unbroken code before trusting them.
 **Principle:** a guard behind another guard is only tested if some test removes it while the front guard still stands; and an assertion that fails on good code is evidence about the world, not just a bad test — find out which.
+
+### Observation 1330: A standing line written before its change is live must not carry the writing date as its start
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 369, [CHECKS-ON-GITHUB] stages 1 and 3 — the project guide's DevOps lines and the handoff skill's Gates line rewritten for checks that move to GitHub (numbered past 1329, the highest on the open branches: test-diet 1328, astra-blind-test 1329)
+**Skill:** New skill candidate: writing rule and guide lines (no skill holds it; session-handoff's template line was one of the three)
+**Type:** open-source
+**Phase/Area:** wording a rule, guide or template line that describes a change still on a branch
+
+**Issue:** The builder wrote "since 12 Dec 26" into three standing lines (two rule lines, one handoff-template line) describing checks that go live only on a later merge. Three independent readers (a fresh Fable on the rule lines; Astra and a fresh Opus, blind to each other, on the template line) each flagged it: the date is false if the merge lands another day, and a reader could take a run from the gap as covering the new checks. The template line also named the one job that carries the step today, which stops being true once the project is private (another job carries the same step then).
+
+**Suggested improvement:** In any guide on writing rule or template lines: a line describing an unmerged change cites the ruling that dates it (the decision's number), never the day it was written; and it names the thing a reader will look for (the step's own name) rather than where it sits today when that place depends on a setting.
+
+**Principle:** Records are written to be true once live; the day of writing is not the day of going live. Cite the decision, which carries its own date, and name what is stable (a step's name) over what is incidental (the job that holds it now).
