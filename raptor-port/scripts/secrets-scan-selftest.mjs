@@ -29,7 +29,8 @@
  *   7. a resolution that only reorders main's old line among the branch's is GREEN — git's diff shows a parent's line
  *      as added there, and the merges pass drops a line either parent already holds (round 3, the narrow read's 2);
  *   8. a conflicted file's fake is named by its own path, not "b/<path>", and a path-only .gitleaksignore line clears
- *      it (round 3, the narrow read's 4).
+ *      it (round 3, the narrow read's 4);
+ *   9. the whole-history scan finds check 6's intermediate merge's fake too, in that merge (round 3, the narrow read's 3).
  * It prints only rule names, counts and pass/fail — never a line of a file.
  *
  *   node raptor-port/scripts/secrets-scan-selftest.mjs --self-check
@@ -256,6 +257,12 @@ function check(bin) {
       if (r6.exit !== 1 || !(r6.found || []).some((f) => f.Commit === D.mid)) fails.push(`6: a fake only an intermediate merge added, taken out later, was missed (exit ${r6.exit}: ${r6.lines.slice(0, 4).join(' / ')})`)
       if ((r6.found || []).some((f) => /mainonly\.txt$/.test(f.File))) fails.push('6: main\'s old line was read again as this change\'s')
       if (leaks(printed(r6), FAKE_TOKEN)) fails.push('6: the merge\'s fake is in the summary')
+      // 9 (round 3, the narrow read's 3). The whole-history scan reads every merge's resolution too: once that branch
+      // has landed, its intermediate merge's fake is found, in that merge — never main's old line read again there.
+      const r9 = scan({ mode: 'history', bin, repo: D.d, event: 'workflow_dispatch', tmp })
+      if (r9.exit !== 1 || !(r9.found || []).some((f) => f.Commit === D.mid && f.File === 'conflict.txt')) fails.push(`9: the whole-history scan missed a fake only an intermediate merge added (exit ${r9.exit}: ${r9.lines.slice(0, 5).join(' / ')})`)
+      if ((r9.found || []).some((f) => f.Commit === D.mid && /mainonly\.txt$/.test(f.File))) fails.push('9: main\'s old line was read again under the merge')
+      if (leaks(printed(r9), FAKE_TOKEN)) fails.push('9: the merge\'s fake is in the summary')
     } finally { rmSync(D.d, { recursive: true, force: true }) }
     // 7 (the narrow read of round 2, finding 2). A resolution that only reorders main's old line among the branch's is
     // GREEN: a merges-pass finding whose line already stands in either parent's file is no line this change added.

@@ -22,8 +22,8 @@
  *             `--cc` would show only those lines, but gitleaks' diff reader, go-gitdiff 0.9.1, reads only
  *             "diff --git" headers, so `-m` it is). On a pull request --landed is base..the merge GitHub tests (one
  *             commit: the pull request's whole net change); on a push, before..after on main.
- *   history — pass 1 over every commit of every branch (`--all`); pass 2 over main's line, each merge against main
- *             before it (merges only). A finding pass 2 repeats from pass 1 (the same lines, now under the merge) is
+ *   history — pass 1 over every commit of every branch (`--all`); the merges pass over every merge of every branch
+ *             (round 3); pass 2 over main's line, each merge against main before it (merges only). A finding pass 2 repeats from pass 1 (the same lines, now under the merge) is
  *             listed once more, marked "as landed", with its own fingerprint.
  *
  * RED OR GREEN: change — any finding is red (the merge gate). history — a finding is red on a manual run, and on a pull
@@ -278,6 +278,10 @@ export function scan({ mode, bin, repo = '.', range = '', landed = '', event = '
       if (landed) passes.push({ name: 'what landed (merges against their first parent)', tag: ' (as landed)', ...pass(bin, repo, passTwoOpts([landed]), join(dir, 'p2.json'), offline) })
     } else if (mode === 'history') {
       passes.push({ name: 'every commit of every branch', ...pass(bin, repo, passOneOpts(['--all']), join(dir, 'p1.json'), offline) })
+      // Every merge's own resolution, on every branch — a pull request's "bring main in" merge that added a key a later
+      // commit took out, landed and its branch deleted, is read by no other pass (the narrow read of round 2, finding 3).
+      // Measured on his PC's whole history, 12 Dec 26: 414 merges read in 34 s (the pass above: 48 s), nothing found.
+      passes.push({ name: 'every merge\'s resolution, on every branch', tag: ' (in a merge)', ...mergesPass(bin, repo, ['--all'], join(dir, 'pm.json'), offline) })
       const main = ['origin/main', 'main'].find((r) => { try { execFileSync('git', ['-C', repo, 'rev-parse', '--verify', '--quiet', r], { stdio: 'ignore' }); return true } catch { return false } })
       if (main) passes.push({ name: `${main}'s merges against main before them`, tag: ' (as landed)', ...pass(bin, repo, passTwoOpts([main]), join(dir, 'p2.json'), offline) })
     } else {
