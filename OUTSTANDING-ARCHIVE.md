@@ -9079,3 +9079,10 @@ A walk script written partly in another letter coding (Latin-1) made the code ch
 **His pick (11 Dec 26, D3900): "A and Fable plan"** — A built by chat 346 on `claude/ci-speed-346-ca6c22`; a fresh Fable writes the plan for when GitHub runs every test and when only the touched areas' (his idea, a smarter C), read blind by Astra and a fresh Opus, put to him before any of it is built; D1089 stands until he rules on it.
 **Where:** `.github/workflows/`; `raptor-port/docs/gates-and-deploy.md`; `.claude/rules/shipping.md` §The checks.
 
+
+*Moved here 2026-12-12 by backlog-archive.mjs ([TRACKER-EXPORT-NAME-DATE]). Forward facts: `raptor-port/docs/handpass/2026-12-09-tracker-export-name.md`, `raptor-port/src/tracker/app/fileFormat.test.ts`.*
+
+### [TRACKER-EXPORT-NAME-DATE] A Tracker export saved before 08:00 is named with the day before (found by the hosting trial's walk, 9 Dec 26, chat 329) — OPEN
+**What it is:** the Tracker's File → Export suggests a file name with a date, "OCU-syllabus-<date>.json" (and "OCU-syllabus-WITH-STUDENTS-<date>.json"). The date is cut from the file's saved-at time, which is kept in world-clock time (UTC), not Singapore time — so a file saved at 02:46 on 9 Dec was named "OCU-syllabus-2026-12-08.json". Every file saved between midnight and 08:00 gets the day before; a person picking exports by date in File Explorer would take the wrong one. Every build, not only the Power Apps one (`suggestedFileName` in `raptor-port/src/tracker/app/fileFormat.js`). The file's contents were right: all 210 events of the "2026" chart, each matching the app's own, no student names. **To do:** a test that fails first (a save at 02:46 Singapore time is named 9 Dec), then the name takes the local date; the saved-at time inside the file stays as it is. Rides with the Tracker's next batch (D490). No new words on screen.
+**Where:** Tracker; File → Export.
+
