@@ -9,7 +9,8 @@
    switched period want — and "only if it is out of view" (`focusDay(date, { ifHidden: true })` → `focusSoft`), which is
    what Undo and Redo send. What is pinned here is which ask each caller makes; whether a column IS in view is
    ui/inview.test.ts, and that the real grid stays put is the browser gate. */
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { bringRowIntoView } from './ui/cellring'
 import { HOOKS, storeBackend } from '../engine/hooks'
 import { INPUTS } from '../engine/inputs'
 import { initStore as raptorInitStore, writeInputs } from '../state/store'
@@ -17,7 +18,7 @@ import { setSession } from '../state/auth'
 import { globalRedo, globalUndo } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
 import { installGlobalUndo } from '../state/undo-wire'
-import { setFlyDays } from '../state/flyplan'
+import { setFlyDays, setFlyRule } from '../state/flyplan'
 import { setPage } from '../state/view'
 import { projectPeople } from './state/raptorRoster'
 import { createWar, focusDay, getState, holidayAdd, initStore as lwInitStore, lwHistInit, selectWar, setPeople, setRole, takeFocusRow } from './state/store'
@@ -42,6 +43,31 @@ beforeEach(() => {
 afterEach(() => { HOOKS.toast = toast; _resetTimeline(); setSession(null); storeBackend.impl = null })
 
 const ask = () => { const s = getState(); return { date: s.focusDate, soft: s.focusSoft, seq: s.focusSeq } }
+
+it('a day panel away from the foot adds no room to the end of the grid', () => {
+  const page = document.createElement('div')
+  page.id = 'page-leavewar'
+  page.innerHTML = '<div class="mx-outer"><div data-testid="row-last"></div></div><div class="lwday"></div>'
+  document.body.append(page)
+  const outer = page.querySelector<HTMLElement>('.mx-outer')!
+  const row = outer.firstElementChild!
+  vi.spyOn(row, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, innerHeight + 10, 1200, 20))
+  const panel = vi.spyOn(page.querySelector('.lwday')!, 'getBoundingClientRect')
+  vi.spyOn(window, 'scrollBy').mockImplementation(() => {})
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation(fn => { fn(0); return 1 })
+  vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(innerHeight + 30)
+  try {
+    panel.mockReturnValue(new DOMRect(0, 100, 300, 160))
+    bringRowIntoView('last')
+    expect(outer.style.paddingBottom).toBe('')
+    panel.mockReturnValue(new DOMRect(0, innerHeight - 160, innerWidth, 160))
+    bringRowIntoView('last')
+    expect(parseFloat(outer.style.paddingBottom)).toBeGreaterThan(0)
+  } finally {
+    vi.restoreAllMocks()
+    page.remove()
+  }
+})
 
 describe('the two asks', () => {
   it('the plain ask is a jump: the day goes to the left wherever it was', () => {
@@ -71,6 +97,22 @@ describe('the two asks', () => {
 })
 
 describe('Undo and Redo ask softly', () => {
+  /* A Wednesday in November changes just as the first Wednesday in January does. Neither press
+     should take him away from the one he is reading (D670 (2), D672, chat 376's three reads). */
+  it.each([false, true])('a weekday rule has no one day to land on (another period picked: %s)', other => {
+    setPage('leavewar')
+    if (other) createWar('Next', '2031-01-01', '2031-12-31')
+    setFlyRule({ wd: 3, cls: 'night', from: '2026-01-07' })
+    const period = other ? getState().wars.find(w => w.period.name === 'Next')!.period.id : getState().currentId
+    if (other) selectWar(period)
+    focusDay(other ? '2031-11-05' : '2026-11-04')
+    const before = ask()
+    for (const step of [globalUndo, globalRedo]) {
+      expect(step().ok).toBe(true)
+      expect(getState().currentId).toBe(period)
+      expect(ask()).toEqual(before)
+    }
+  })
   it('an absence filed on Inputs, undone and redone on the Leave War, asks for its day and man (D670, D672)', () => {
     const person = getState().people[0].id
     setPage('inputs')
@@ -124,6 +166,28 @@ describe('Undo and Redo ask softly', () => {
    line does (sync.ts openWarAt). An Undo pressed ON the Leave War while he reads Balances still moves nothing (the Balances
    builder's 4 — the page he reads is not moved). */
 describe('an Undo from another page with Balances left up (D672, D3606)', () => {
+  it.each(['balances', 'approvals'] as const)('an award in another period, Undo and Redo on %s: that page keeps its period', async page => {
+    const { lwPage, setBalancesUp, setApprMode } = await import('./ui/lwnav')
+    const { grantOil } = await import('./state/store')
+    setPage('leavewar')
+    const pid = getState().people[0].id
+    createWar('Next', '2031-01-01', '2031-12-31')
+    const next = getState().wars.find(w => w.period.name === 'Next')!.period.id
+    selectWar(next)
+    if (page === 'balances') setBalancesUp(true)
+    else setApprMode('page')
+    try {
+      expect(grantOil([pid], 1, '2026-02-10', 'walk')).toBeNull()
+      for (const step of [globalUndo, globalRedo]) {
+        expect(step().ok).toBe(true)
+        expect(lwPage()).toBe(page)
+        expect(getState().currentId).toBe(next)
+      }
+    } finally {
+      setApprMode('off')
+      setBalancesUp(false)
+    }
+  })
   it('a holiday added on the grid, Balances left up, Undo pressed on Inputs: the grid in front, the day asked', async () => {
     const { lwPage, setBalancesUp } = await import('./ui/lwnav')
     setPage('leavewar')

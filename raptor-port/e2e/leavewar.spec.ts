@@ -4925,6 +4925,40 @@ test('Undo row rests above the open day panel on a phone (D672)', async ({ page 
   expect(await row.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(await panel.evaluate(el => el.getBoundingClientRect().top))
 })
 
+test('Undo row beside a desktop day panel at the foot stays still (D672)', async ({ page }) => {
+  test.skip(isPhone(), 'the desktop window can be dragged clear of the changed cell')
+  const { row, cell } = await undoRow(page, 0.6)
+  // Keep the window on the neighbouring day so taking the leave away cannot shorten it.
+  await page.getByTestId('head-2026-02-10').click()
+  const panel = page.getByTestId('win-lwday')
+  await expect(panel).toBeVisible()
+  const box = (await panel.boundingBox())!
+  const grip = (await panel.locator('.win-grip').boundingBox())!
+  const { width, height } = page.viewportSize()!
+  const x = grip.x + grip.width / 2, y = grip.y + grip.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + width - box.x - box.width - 12, y + height - box.y - box.height - 12, { steps: 12 })
+  await page.mouse.up()
+  await settleGrid(page)
+  const win = (await panel.boundingBox())!
+  expect(win.y + win.height).toBeGreaterThanOrEqual(height - 40)
+  await row.evaluate((el, top) => window.scrollBy(0, el.getBoundingClientRect().top - top), win.y + 12)
+  await settleGrid(page)
+  const r = (await row.boundingBox())!, c = (await cell.boundingBox())!
+  expect(r.y).toBeGreaterThanOrEqual(win.y)
+  expect(r.y + r.height).toBeLessThanOrEqual(win.y + win.height)
+  expect(r.y + r.height).toBeLessThanOrEqual(await page.locator('.mx-hbar').evaluate(el => el.getBoundingClientRect().top))
+  expect(c.x + c.width).toBeLessThan(win.x)
+  await expect(cell).toBeInViewport({ ratio: 1 })
+  const before = await page.evaluate(() => scrollY)
+  await page.locator('#undoBtn').click()
+  await expect(cell).not.toContainText('LL')
+  await settleGrid(page)
+  await expect(panel).toBeVisible()
+  expect(await page.evaluate(() => scrollY)).toBe(before)
+})
+
 test('Undo row just clear of the pinned dates or the foot stays still (D672)', async ({ page }) => {
   await page.setViewportSize({ width: page.viewportSize()!.width, height: 560 })
   const { row, cell } = await undoRow(page, 0.5)

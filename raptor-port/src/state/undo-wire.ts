@@ -29,7 +29,7 @@ import {
 } from '../undo'
 import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, outOfBandWords, globalUndo, globalRedo } from '../undo/timeline'
 import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
-import { refuse, saidNote, UNSAID, closeOpen, askDiscardAt, type DiscardWhich } from './guard'
+import { refuse, saidNote, UNSAID, closeOpen, askDiscardAt, warSheetCounts, warSheetGoesAt, type DiscardWhich } from './guard'
 import type { RecordCtx, UndoEntry } from '../undo/types'
 import type { Change } from '../command'
 import { deriveActor } from '../command'
@@ -49,7 +49,7 @@ import { CURWEEK } from '../engine/waves'
 import { PEOPLE } from '../engine/people'
 import { parseVerId, dayIso } from '../engine/verid'
 import { lwStore, LW_COLLS, rawState, selectWar, focusDay, bumpLwHistEpoch, restoreBlocker } from '../leavewar/state/store'
-import { restoreAbsencesOf, warNoticesReversed, acctNoticesReversed, warDayRefusal, showWarGrid } from '../leavewar/sync'
+import { restoreAbsencesOf, warNoticesReversed, acctNoticesReversed, warDayRefusal, showWarGrid, lwPage } from '../leavewar/sync'
 import { warHolding } from '../leavewar/engine'
 import { inputDates, warCounts, type InputRead } from '../leavewar/absences'
 import { DATES, inputCoversDate, isSansAvail, namedOf } from '../engine/inputs'
@@ -128,8 +128,13 @@ function lwLandingOf(entry: UndoEntry, offWar = false): WarLanding | null {
       if (award?.date && /^\d{4}-\d{2}-\d{2}$/.test(award.date)) return { date: award.date, person: award.personId || null }
     }
     if (ch.collection !== 'inputs' || !(entry.type?.startsWith('lw.') || entry.scope?.module === 'inputs')) continue
-    /* A cut at the end of a long leave lands on the day cut. With only words changed the grid stays put,
-       except from another page where it still opens on the leave's first day. */
+    /* LEAVE APPROVED ON THE WAR IS AN INPUT (the one absence record — no `lw.cell` is left for it). With Balances left
+       up, Undo of an Auto-approval from another page came forward on Balances, the day undone never shown (walker C
+       of [LW-RETURN-KEEPS-SEARCH]'s re-walk, 11 Dec 26, D672). Ask for the earliest day covered on just one side of
+       the step: a day cut from the end of a long leave otherwise lands at its start, the day put back out of view
+       (the fix's fresh Opus read, chat 358, D670). With only words changed (the drag window's remarks, `lw.reqmeta`)
+       there is no such day. On the war nothing moves (that fix's own read, F1 — the grid had jumped to the leave's
+       start). From another page its first day still brings the grid forward (D672). */
     const before = side(ch.before), after = side(ch.after)
     for (const [own, other] of [[before, after], [after, before]]) {
       for (const date of own.dates) {
@@ -182,11 +187,11 @@ function inputDayOf(entry: UndoEntry): number | null {
   return null
 }
 /* the date a flying-plan step is about: its first day row, the start of its run, or the start of its rule */
-function flyDateOf(entry: UndoEntry): string | null {
+function flyDateOf(entry: UndoEntry, dayOnly = false): string | null {
   /* a unit's row is named with its unit (`u149@flyday:<iso>` — step 2): read by its plain name */
   const ids = entry.forward.filter(c => c.collection === 'settings').map(c => localOf(c.id))
-  const day = ids.filter(k => k.startsWith('flyday:') || k.startsWith('flyrun:')).map(k => k.slice(7)).sort()[0]
-  if (day) return day
+  const day = ids.filter(k => k.startsWith('flyday:') || (!dayOnly && k.startsWith('flyrun:'))).map(k => k.slice(7)).sort()[0]
+  if (day || dayOnly) return day ?? null
   const rule: any = entry.forward.find(c => c.collection === 'settings' && localOf(c.id).startsWith('flyrule:'))
   const r = rule && (rule.after || rule.before)
   return r && typeof r.from === 'string' ? r.from : null
@@ -325,7 +330,10 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void {
   if (land && land.then) land.then()
   if (land && (land.primary === 'leavewar' || (from === 'leavewar' && land.also.includes('leavewar')))) {
     const landing = lwLandingOf(entry, from !== 'leavewar')
-    const date = landing?.date ?? flyDateOf(entry)
+    /* Pressed on the war for a class shared with the calendars, only a day's own class names a day
+       (D670 (2)). Every Wednesday he sees changes with a Wednesday rule. Its start is for the calendar
+       above — asking the grid for it even changed the period under him (chat 376's three reads, D672). */
+    const date = landing?.date ?? flyDateOf(entry, land.primary !== 'leavewar')
     /* the SOFT ask (owner, D670, 8 Oct 26): a change he is looking at is undone or redone where he is looking — the
        grid jumps to the day only when its column is out of view */
     /* …and pressed on another page, the grid in front (both blind reads of [LW-RETURN-KEEPS-SEARCH], 11 Dec 26): since his
@@ -333,11 +341,19 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void {
        place, so the change undone was never shown — a change out of view is moved to (D672). Pressed on the Leave War
        while he reads Balances, nothing moves (the Balances builder's 4); a step with no day (a balance, a grade) lands
        where the war stands */
-    if (!date) return
+    if (!date || (from === 'leavewar' && lwPage() !== 'grid')) return
     const state = rawState()
     const war = warHolding(state.wars, date)
-    if (war && war.period.id !== state.currentId) selectWar(war.period.id)
     if (from !== 'leavewar') showWarGrid()
+    if (war && war.period.id !== state.currentId) {
+      /* The Period picker asks before leaving a form behind (askWarSwitch). Here the press was Undo,
+         and its question covers only Selected days, which the restore itself closes (D3413, D3442).
+         Leave the period under any other work alone: Required kept July's figures over the wrong year,
+         and a bid window lost its words altogether (chat 376, 13 Dec 26). Nor ask this grid for the
+         other year's row. The step itself still goes through. */
+      if (warSheetCounts().some(c => (c.boxes > 0 || c.always) && warSheetGoesAt(c) !== 'restore')) return
+      selectWar(war.period.id)
+    }
     /* …and his ROW, up or down, when it is out of view (D672) — the man whose change this step took back */
     const row = landing?.person
     focusDay(date, row ? { ifHidden: true, row } : { ifHidden: true })

@@ -18,9 +18,15 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { askNewWar } from '../leavewar/ui/warask'
 import { routeClick } from './interactions'
-import { act, fireEvent } from '@testing-library/react'
+import { act, fireEvent, render } from '@testing-library/react'
+import { CounterForm } from '../leavewar/ui/CounterForm'
+import { EventSheet } from '../leavewar/ui/EventSheet'
+import { ManningSheet } from '../leavewar/ui/ManningSheet'
+import { OpenDatesSheet } from '../leavewar/ui/OpenDatesSheet'
+import { ReqNameForm } from '../leavewar/ui/ReqNameForm'
+import { globalUndo, globalRedo } from '../undo/timeline'
 import { withThird, PID, ACCT, SIGN } from '../test-support/msq-world'
-import { apprMode, setApprMode, subscribeLwNav } from '../leavewar/ui/lwnav'
+import { apprMode, askLw, setApprMode, subscribeLwNav } from '../leavewar/ui/lwnav'
 import { updateAccount, signIn, sessionFor } from '../state/accounts'
 import { SESSION, ME, setSession, setMe } from '../state/auth'
 import { notify } from '../state/store'
@@ -28,7 +34,8 @@ import { roleOf } from '../state/perms'
 import { PEOPLE } from '../engine/people'
 import { homeOn, todayIso } from '../state/units'
 import { warSheetCounts } from '../state/guard'
-import { getState as lwState, createWar, loadWars, rawState } from '../leavewar/state/store'
+import { getState as lwState, createWar, loadWars, rawState, grantOil, grantTo, awardsOnDay } from '../leavewar/state/store'
+import { elevenCounters } from '../leavewar/testkit'
 import { isUnread } from '../state/noticeseen'
 import type { Notice } from '../state/notices'
 import { discardStanding } from './discard'
@@ -113,6 +120,102 @@ function asked(at: Element | null) {
   expect(war(), 'the war unchanged while it stands').toBe('y2026')
   expect(remarks()?.value, 'the panel as typed').toBe('Family trip')
 }
+
+/* CHAT 376 (D3413, D3442): the step is an award, kept in the ledger, so it can be made for next
+   January without leaving July or closing a form. Pick the year already in front again. Only
+   Undo's landing can now change it. The panels are reached through the bar. For a window which
+   covers the bar exercise the same step directly, with the real form and its own count. */
+async function nextJanuary() {
+  await doing(() => { expect(grantOil([PID.hunter], 1, '2027-01-11', 'Recovery')).toBeNull() })
+  await pickPeriod('y2026')
+  expect(war()).toBe('y2026')
+  expect(card()).toBeNull()
+}
+const hasAward = () => awardsOnDay(PID.hunter, '2027-01-11').some(a => a.reason === 'Recovery')
+describe('Undo landing in another period with a form open (D3413)', () => {
+  it('Selected days asks before Undo closes it, and only Discard lets the period change', async () => {
+    await typedPanel()
+    await nextJanuary()
+    await press($('#undoBtn'))
+    asked($('#undoBtn'))
+    expect(hasAward()).toBe(true)
+    await press(tid('discard-go'))
+    expect([panel(), hasAward(), war()]).toEqual([null, false, 'y2027'])
+  })
+
+  const sheets = [
+    ['New leave war', 'war-name', 'Next year'],
+    ['Required name', 'reqname-name', 'Pilots needed'],
+    ['Manning', 'thresh-amber', '17'],
+    ['Counter', 'cform-name', 'Pilots away'],
+    ['Event', 'event-text', 'Visit'],
+    ['Event presets', 'evtype-add-name', 'Stand-down'],
+    ['Open for bidding', '', ''],
+    ['Bid', 'bid-remarks', 'Family trip'],
+    ['Day list', 'oil-edit-why-', 'Revised reason'],
+    ['Award', 'oil-edit-reason', 'Revised reason'],
+    ['Correction', 'oil-edit-reason', 'Changed correction'],
+    ['Credit bar', 'oil-reason', 'Training']
+  ] as const
+  it.each(sheets)('%s stays on the year it opened on, with its work intact', async (name, box, value) => {
+    await app('hunter')
+    await goLeaveWar()
+    let field: string = box
+    const close = () => {}
+    switch (name) {
+      case 'New leave war': await doing(() => askNewWar({ from: '2028-01-01', to: '2028-12-31' })); break
+      case 'Required name': render(<ReqNameForm seat="p" onClose={close} />); break
+      case 'Manning':
+        await doing(elevenCounters)
+        render(<ManningSheet ruleId="sets" onClose={close} onEdit={close} />)
+        break
+      case 'Counter': render(<CounterForm ruleId={null} onClose={close} />); break
+      case 'Event':
+      case 'Event presets': render(<EventSheet line={0} date="2026-07-20" presets={name === 'Event presets'} onClose={close} />); break
+      case 'Open for bidding':
+        render(<OpenDatesSheet onClose={close} />)
+        await press(tid('od-more'))
+        await press($('[data-testid^="od-new-day-"]:not(:disabled)'))
+        break
+      case 'Bid': fireEvent.click(tid(`cell-${man()}-2026-07-20`)!); break
+      case 'Day list': {
+        const pid = man()
+        await doing(() => {
+          for (const reason of ['Duty', 'Visit']) expect(grantOil([pid], 1, '2026-07-20', reason)).toBeNull()
+        })
+        const id = lwState().ledger.at(-1)!.id
+        fireEvent.click(tid(`cell-${pid}-2026-07-20`)!)
+        await press(tid(`dl-oil-edit-${id}`))
+        field += id
+        break
+      }
+      case 'Credit bar':
+      case 'Award':
+      case 'Correction': {
+        const pid = man()
+        await doing(() => {
+          expect(grantTo([pid], 'oil', name === 'Correction' ? -1 : 1, '2026-07-20', 'Exercise', '')).toBeNull()
+          askLw({ kind: 'oil' })
+        })
+        await press(tid('oil-range-first'))
+        await press(tid(name === 'Credit bar' ? `oil-name-${pid}` : `oil-entry-${lwState().ledger.at(-1)!.id}`))
+        break
+      }
+    }
+    if (field) fireEvent.change(tid(field)!, { target: { value } })
+    const counts = () => warSheetCounts().map(c => c.boxes)
+    const before = counts()
+    expect(before.some(n => n > 0), 'the guard counts the change').toBe(true)
+    await nextJanuary()
+    for (const step of [globalUndo, globalRedo]) {
+      await doing(() => { expect(step().ok).toBe(true) })
+      expect(hasAward()).toBe(step === globalRedo)
+      if (field) expect((tid(field) as HTMLInputElement | null)?.value).toBe(value)
+      expect(counts()).toEqual(before)
+      expect(war()).toBe('y2026')
+    }
+  })
+})
 
 describe('G1-fix2 item 7 — a bell line about the other war of his own squadron (his D3349: a bell line asks)', () => {
   it('two boxes typed: the card under the line, "Selected days"; still JAN – DEC 26, the panel as typed', async () => {
@@ -206,6 +309,15 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     if (both) await press(tid('req-panel-run'), '"From … on"')
     expect(warSheetCounts().some(c => c.boxes >= 2), 'the premise: two boxes, or one').toBe(both)
   }
+  it('Undo landing in another period leaves Required on the year its dates belong to (D3413)', async () => {
+    await typedReq()
+    await nextJanuary()
+    for (const action of ['undo', 'redo']) {
+      await press($('#' + action + 'Btn'))
+      expect(hasAward()).toBe(action === 'redo')
+      expect([war(), num()?.value, warSheetCounts()[0]?.boxes]).toEqual(['y2026', '4', 2])
+    }
+  })
   it('two boxes, JAN – DEC 27 picked: the card at the picker, named by the panel\'s title; still JAN – DEC 26, the panel as typed', async () => {
     await typedReq()
     const title = String(tid('req-panel-title')?.textContent ?? '')
@@ -494,7 +606,7 @@ describe('G1-fix3 item 4 — the roll-call: every war switch asks first, or says
     { file: 'leavewar/sync.ts', n: 2, cell: 'has it', because: 'openWarAt\'s go — askWarSwitch in openWarAt (item 7, one card with the page\'s forms: G1-fix3 item 3); showPeriodOf — its one caller, the schedule\'s "Create the period", asks first (G1-fix3 item 4)', holds: /askWarSwitch\(\{ differs: !!to && to\.period\.id !== rawState\(\)\.currentId,[^\n]*\}, enter\)/ },
     { file: 'leavewar/ui/ApprovalsPage.tsx', n: 1, cell: 'has it', because: '"+N pending in …" — askWarSwitch at the button (G1-fix3 item 4)', holds: /askWarSwitch\(\{ differs: e\.warId !== getState\(\)\.period\.id,[^\n]*\}, \(\) => selectWar\(e\.warId\)\)/ },
     { file: 'leavewar/ui/WarSheet.tsx', n: 1, cell: 'has it', because: 'Create — askOtherSheets before anything is made (G1-fix3 item 4)', holds: /askOtherSheets\(\{ own: btn\.closest\('\.bidsheet'\)/ },
-    { file: 'state/undo-wire.ts', n: 1, cell: 'must not', because: 'an Undo or Redo of a war\'s step: the Undo\'s own ask has already asked about the panel (G1-4 — ui/guard.ts stepAtRisk, the panel\'s goesAt \'restore\')' },
+    { file: 'state/undo-wire.ts', n: 2, cell: 'must not', because: 'loadContext loads a war named by the step. snapView brings the dated change into view only without other work left open. Undo or Redo already asks for Selected days (G1-4 — stepAtRisk, goesAt \'restore\').' },
   ]
   const calls = (body: string) => body.split('\n').filter(l => /\bselectWar\(/.test(l) && !/export function selectWar\(/.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l)).length
   function walk(dir: string, out: string[] = []): string[] {

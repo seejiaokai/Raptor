@@ -99,6 +99,7 @@ export function bringRowIntoView(personId: string): void {
     if (panel && panel.height > 0 && panel.bottom >= window.innerHeight - 40 && panel.left < r.right && panel.right > r.left && panel.top - top >= r.height) {
       bottom = Math.min(bottom, panel.top)
     }
+    const panelAtFoot = bottom < foot
     if (r.top >= top && r.bottom <= bottom) return
     /* A passing note never makes a visible row move. A row coming up from below rests above it. */
     const note = noteTop(window.innerHeight)
@@ -113,7 +114,7 @@ export function bringRowIntoView(personId: string): void {
        the missing space while that panel is up. */
     const extra = window.scrollY + dy + window.innerHeight - document.documentElement.scrollHeight
     const outer = row?.closest<HTMLElement>('.mx-outer')
-    if (panel && outer && extra > 0) {
+    if (panelAtFoot && outer && extra > 0) {
       outer.style.paddingBottom = `${(parseFloat(outer.style.paddingBottom) || 0) + extra}px`
     }
     window.scrollBy(0, dy)
