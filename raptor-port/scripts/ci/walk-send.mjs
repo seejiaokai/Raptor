@@ -3,7 +3,7 @@
    step 1, his D3993, 13 Dec 26). Run from raptor-port/, in the chat's own checkout, with every change committed:
 
      node scripts/ci/walk-send.mjs --chat 376 --scripts "scripts/handpass/a.mjs scripts/handpass/b.mjs" \
-          --pictures docs/img/handpass/<fresh folder> --out D:/raptor-work/376/walks/<name> [--args D] [--port 4196]
+          --pictures docs/img/handpass/<the folder the scripts write to> --out D:/raptor-work/376/walks/<name> [--args D] [--port 4196]
           [--anyway] [--dry-run]
 
    What it does, in order, each step refusing rather than guessing:
@@ -27,7 +27,7 @@
    Exit: 0 the walk ran green; 1 it ran and failed, or a step failed; 3 two sends already out; 4 back to the PC; 5 the PC
    is free or soon free — walk there; 2 a wrong command. */
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, writeFileSync, statSync } from 'node:fs'
+import { mkdirSync, writeFileSync, statSync } from 'node:fs'
 import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkScripts, checkInputs, jobTimes, shown, checkZone, ZONE_RE } from './walk-trial.mjs'
@@ -70,6 +70,18 @@ export function zoneOf(offsetMinutes) {
   const ahead = -offsetMinutes, sign = ahead < 0 ? '-' : '+', a = Math.abs(ahead)
   return `UTC${sign}${String(Math.floor(a / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}`
 }
+/* The form, checked on the PC as GitHub will check it, so a wrong value is refused before a push. One difference:
+   GitHub's copy of the project leaves docs/img/ out, so there the pictures folder is never "already there"; on the PC
+   a walk script's own fixed folder usually is (its last walk's pictures) — so the PC never refuses for that (the first
+   real sends, 13 Dec 26: the right folder would have been refused, and a wrong one let through came back empty).
+   The pictures folder must be the one the scripts themselves write to. Pure but for disk. */
+export function sendForm({ scripts, args, port, pictures }, disk) {
+  const list = checkScripts(scripts, '', disk)
+  const form = checkInputs({ script: list.scripts[0] || '', args, port, pictures }, { isFile: disk.isFile, exists: () => false })
+  // a bad script is said once, by the list's own check
+  const why = [...list.why, ...form.why.filter(w => !(list.why.length && /walk script/.test(w)))]
+  return { scripts: list.scripts, why }
+}
 /* has any walk machine started? (the plan job is not a walk) Pure. */
 export function walkPickedUp(jobs) {
   return (jobs || []).some(j => /^walk/.test(String(j.name || '')) && !!j.started_at)
@@ -90,15 +102,13 @@ async function main(argv) {
   const chat = opt('--chat'), scripts = opt('--scripts'), pictures = opt('--pictures'), out = opt('--out')
   const args = opt('--args') ?? 'D', port = opt('--port') ?? '4196'
   if (!chat || !scripts || !pictures || !out) {
-    console.log('usage: walk-send.mjs --chat <n> --scripts "<a.mjs b.mjs>" --pictures docs/img/handpass/<fresh> --out <folder> [--args D] [--port 4196] [--anyway] [--dry-run]')
+    console.log('usage: walk-send.mjs --chat <n> --scripts "<a.mjs b.mjs>" --pictures docs/img/handpass/<the folder the scripts write to> --out <folder> [--args D] [--port 4196] [--anyway] [--dry-run]')
     return 2
   }
   // the form's own rules, checked here first, so a wrong value is refused on the PC, not after a push
-  const disk = { isFile: p => { try { return statSync(join(ROOT, p)).isFile() } catch { return false } }, exists: p => existsSync(join(ROOT, p)) }
-  const list = checkScripts(scripts, '', disk)
-  const form = checkInputs({ script: list.scripts[0] || '', args, port, pictures }, disk)
-  const bad = [...list.why, ...form.why.filter(w => !/^no such walk script|^the script must/.test(w) || !list.why.length)]
-  if (bad.length) { for (const w of bad) console.log(`REFUSED: ${w}`); return 2 }
+  const disk = { isFile: p => { try { return statSync(join(ROOT, p)).isFile() } catch { return false } } }
+  const list = sendForm({ scripts, args, port, pictures }, disk)
+  if (list.why.length) { for (const w of list.why) console.log(`REFUSED: ${w}`); return 2 }
 
   // 1. the route
   if (!has('--anyway')) {

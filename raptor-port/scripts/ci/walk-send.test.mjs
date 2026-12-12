@@ -3,7 +3,7 @@
    spare branch of its own, never with unsaved work, at most two at once, in his time zone. Run: node --test. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { routeFor, CUTOFF_MS, sendBranch, activeSends, checkSend, checkZone, zoneOf, MAX_SENDS, walkPickedUp } from './walk-send.mjs'
+import { routeFor, CUTOFF_MS, sendBranch, activeSends, checkSend, checkZone, zoneOf, MAX_SENDS, walkPickedUp, sendForm } from './walk-send.mjs'
 
 test('the route: a free PC or one free within 2½ minutes keeps the walk; a longer or unknown wait sends it', () => {
   assert.equal(CUTOFF_MS, 150_000)
@@ -63,6 +63,17 @@ test("the PC's offset is written as UTC±hh:mm from the clock's own offset", () 
   assert.equal(zoneOf(300), 'UTC-05:00')
   assert.equal(zoneOf(-330), 'UTC+05:30')
   assert.equal(zoneOf(0), 'UTC+00:00')
+})
+
+test("the form is checked on the PC as GitHub will check it — a pictures folder already on the PC is no refusal (GitHub's copy leaves docs/img out)", () => {
+  const disk = { isFile: p => p.startsWith('scripts/handpass/'), exists: () => true }
+  const ok = { scripts: 'scripts/handpass/tf-walk-c-g4.mjs', args: 'D', port: '4196', pictures: 'docs/img/handpass/2026-12-03-traffic-frozen/C/g4-D' }
+  assert.deepEqual(sendForm(ok, disk).why, [])
+  assert.deepEqual(sendForm(ok, disk).scripts, ['scripts/handpass/tf-walk-c-g4.mjs'])
+  assert.match(sendForm({ ...ok, scripts: 'x.mjs' }, disk).why.join(' '), /walk script/)
+  assert.match(sendForm({ ...ok, pictures: 'elsewhere' }, disk).why.join(' '), /pictures folder/)
+  assert.match(sendForm({ ...ok, port: '80' }, disk).why.join(' '), /port/)
+  assert.equal(sendForm({ ...ok, scripts: 'x.mjs' }, disk).why.length, 1, 'a bad script is said once')
 })
 
 test('a send counts as picked up once any walk machine has started', () => {
