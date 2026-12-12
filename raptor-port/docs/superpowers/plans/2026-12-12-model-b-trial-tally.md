@@ -47,6 +47,7 @@ OIL, lost data, a permission wrong, a screen that cannot do its job).
 
 | Date | Chat | Job (item) | Risk | Builder | Time: build / to ready | Claude: own tokens · weekly % before→after (other chats working) | Codex: tokens · weekly % before→after | Readers' and walk's finds (serious) | Rules pages carried (loader) | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
+| 12 Dec 26 | 374 | [LOOK-CLOSE-KEYS] | low (keyboard focus only) | B | ~11 min / ~2 h 45 min (the build plus three fix rounds of ~11 min each, four reads, four walks) | the chat's context reached ~440k (the explain-usage skill not run — the figure is the context's, not a full count); the readers ~215–231k each (four), the scenario designers before the build not counted · all models 63%→65%, Fable 48%→48% (3 other chats working) | output 11.4k, 13.8k, 12.2k, 12.1k (input ~11–14M a round, nearly all cached) · 9%→11% | 5 real, 0 serious: F1 held Enter opened the menu (read), F4 keys under the top bar (walk), G1 sideways (read of round 1), H1 under the folded CREW tab and H2 the arrows not told (read of round 2); 3 older drops filed | 6: how-we-work, design, oil, scheduler, raptor-executor, ui-design; `--against` clean each round | the trial's first Astra build; each fix round's new fault came from the round before's own change (G1 from round 1, H1–H2 from round 2) |
 
 ## Faults he found, and changes undone or redone
 
