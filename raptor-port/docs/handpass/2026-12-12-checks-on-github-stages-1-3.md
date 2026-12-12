@@ -142,11 +142,14 @@ request's merges without a false finding.
 | 5 LOW — a refused walk-trial form still uploaded `raptor-port//` | confirmed-new (reader's proof) | fixed: the upload only once `W_PICTURES` is set |
 | 8 LOW — the report's line called a plain miss "a crash" | confirmed-new | fixed: "a break not caught" named first |
 | 9 LOW — 5d's commits-pass check could not fail | confirmed-new | fixed: dropped; 5d now requires the merge's own password line (10) under the merge |
-| 2 MEDIUM — the merges pass can flag main's old line when a resolution reorders a conflict | OPEN — reader's proof `remerge-exp.mjs` E1; to reproduce, then filter: drop a finding whose exact line is in either parent's file | next chat |
-| 4 LOW — a conflicted file comes back "b/<path>", so path-only `.gitleaksignore` lines miss it | OPEN — proof `remerge-exp2.mjs` | next chat |
-| 3 MEDIUM — the whole-history scan has no merges pass | OPEN, pre-existing (Astra 16's neighbour); its time on the real history unmeasured | next chat: measure, then decide with him or file |
-| 6 LOW — `--json` onto an existing file by another letter case on Windows | OPEN (round 1's guard) | next chat |
-| 7 LOW — "passed unbroken" judged by test name, not file and name | OPEN (round 1's guard) | next chat |
+| 2 MEDIUM — the merges pass can flag main's old line when a resolution reorders a conflict | confirmed-new (chat 375: E1 reproduced with gitleaks 8.30.1, exit 1, "b/list.md line 2") | fixed (e956c14e3): `settleMerges` drops a merges-pass finding whose lines stand exactly, together, in either parent's file, printing nothing; unreadable keeps it. Self-test check 7 red first (real scanner and stand-in), then green; E1 green |
+| 4 LOW — a conflicted file comes back "b/<path>", so path-only `.gitleaksignore` lines miss it | confirmed-new (F2 reproduced: exit 1 with the ignore line) | fixed (e956c14e3): named by its own path when the merge holds it and no "b/" file, fingerprint rebuilt, the ignore file applied. Check 8 red first, then green; F2 cleared; E2 (blobless, lazy fetching on) still finds its fake as "c.txt" |
+| 3 MEDIUM — the whole-history scan has no merges pass | confirmed-pre-existing (Astra 16's neighbour; `history-miss.mjs` reproduced: a manual history scan green, "MISSED") | measured first on his PC's whole history (12,080 commits, 1,421 merges): the merges pass read 414 merges in 34 s against the first pass's 48 s, and found nothing — so a small cost and no new red: a technical call, built, not put to him. Fixed: the history scan runs the merges pass over `--all`, settled as in finding 2. Self-test check 9 red first (real scanner and stand-in), then green; the proof now finds the fake "in the intermediate merge". The workflow's comment and step name, `gates-and-deploy.md` and `file-map.md` say so |
+| 6 LOW — `--json` onto an existing file by another letter case on Windows | confirmed-new (the reader's proof: SRC/…, Src/…, package.json, breaks.mjs accepted) | fixed (675917832): one case on Windows, and an existing file inside the project refused; planner test red first; 42/42, and 42/42 in a copy laid out like the build job |
+| 7 LOW — "passed unbroken" judged by test name, not file and name | confirmed-new (the reader's proof: CAUGHT) | fixed (675917832): tests keyed by file and name; red first; breaks 11 and 12 of the doc-words list run for real on his PC, both CAUGHT as before |
+
+The reader's tidiness note: the self-test's header list brought up to date (checks 6–8, in e956c14e3); the rest filed
+with this item, not fixed.
 
 ## Walk
 
