@@ -117,18 +117,32 @@ function jumpToWarnLine(k: string, di: any) {
   }, 0)
 }
 
-/* THE KEYS STAY ON THE LOOK BANNER WHEN IT IS REDRAWN ([BANNER-OLD-FINDS] L1, the D3272 walk of 4 Dec 26). A press of
-   "Load onto working copy" that arms it, or of "Keep editing", redraws the banner, and the button pressed goes with it:
-   the keys fell to the page, the next Tab landed on "← Back to live copy", whose Enter closes the look. The design guide's
-   keyboard table (§2): "a dangerous question: the keyboard starts on the SAFE answer" — the armed pair is one, its confirm
-   throwing away the day's unpublished edits — so arming puts the keys on Keep editing; "when it closes, the keyboard goes
-   back to the button that opened it" — so Keep editing puts them back on Load. A held Enter therefore never loads. Only
-   for a keyboard press (detail 0), as the standalone jet's chip below; on the SURFACE pressed — the week stays in the
-   page behind the open board, so the same day's banner is drawn twice. The board writes its banner a moment after the
-   week (a passive effect), so the button is looked for over a few frames.
+/* As for Undo (boardland.ts), measure the visible part of the actual list under its bar. The board scrolls
+   its column, the phone's list or the whole board depending on layout. Move only vertically, just enough for
+   the selector and its ring: scrollIntoView could also pan the week or the zoomed board. */
+function showPlanSelector(to: HTMLElement, surface: Element) {
+  const board = surface.id === 'schedBoard'
+  let sc = document.scrollingElement
+  if (board) {
+    sc = to.parentElement
+    while (sc && sc !== surface && !/^(auto|scroll|overlay)$/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement
+  }
+  if (!sc) return
+  const bar = board ? surface.querySelector('.sb-top') : document.querySelector('.topbar')
+  const list = board ? sc.getBoundingClientRect() : null
+  const top = Math.max(list?.top ?? 0, bar?.getBoundingClientRect().bottom ?? 0)
+  const bottom = Math.min(list?.bottom ?? innerHeight, innerHeight)
+  const r = to.getBoundingClientRect()
+  const zoom = sc.currentCSSZoom || 1
+  const ring = 4 * zoom  // 2px outline, 2px offset (D1646, D3990)
+  if (r.top - ring < top) sc.scrollTop += Math.floor((r.top - ring - top) / zoom)
+  else if (r.bottom + ring > bottom) sc.scrollTop += Math.ceil((r.bottom + ring - bottom) / zoom)
+}
 
-   When the look closes, return to the day's plans selector instead ([LOOK-CLOSE-KEYS]). Wait for its live copy:
-   the preview's selector is still there until the board redraws. A window opened by the load keeps the keys. */
+/* WHERE THE KEYS GO WHEN THE LOOK REDRAWS OR CLOSES. Arming Load puts them on Keep editing (the safe
+   answer), which puts them back on Load ([BANNER-OLD-FINDS] L1). Closing returns them to the day's live
+   selector unless a window took them ([LOOK-CLOSE-KEYS]). The week stays behind the board, which redraws
+   a moment later, so wait for the replacement on the surface pressed. */
 function keysAfterBanner(surface: Element | null, di: number, button?: 'restore' | 'restcancel') {
   if (!surface) return
   const sel = button ? `.dprev-bar [data-${button}="${di}"]` : `[data-planmenu="${di}"]:not(.pv)`
@@ -136,7 +150,9 @@ function keysAfterBanner(surface: Element | null, di: number, button?: 'restore'
   const look = () => {
     const to = surface.querySelector<HTMLElement>(sel)
     if (to) {
-      if (button || document.activeElement === document.body) to.focus()
+      if (!button && document.activeElement !== document.body) return
+      to.focus({ preventScroll: true })
+      if (!button && document.activeElement === to) showPlanSelector(to, surface)
     } else if (++tries < 5) requestAnimationFrame(look)
   }
   requestAnimationFrame(look)
@@ -1004,6 +1020,11 @@ export function routeOpenKey(e: KeyboardEvent) {
    ([BOARD-KEYS-LEFT]'s roll-call, 7 Nov 26: Enter opened it on its first pick, ↓ did nothing) */
 const MENU_BTN = '[data-dwadd], [data-daytplopen], [data-daytpladd], #sbTpl, [data-planmenu], [data-stcfg], [data-wvadd], [data-rolepick]'
 export function routeMenuKey(e: KeyboardEvent) {
+  /* Enter held through a look closing now repeats on the plans selector. Only a fresh press opens it. */
+  if (e.key === 'Enter' && e.repeat && e.target instanceof Element && e.target.closest('[data-planmenu]')) {
+    e.preventDefault()
+    return
+  }
   if (e.key !== 'ArrowDown' || e.defaultPrevented || e.isComposing || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return
   const t = e.target as HTMLElement | null
   if (!t || typeof t.closest !== 'function') return
@@ -1658,7 +1679,8 @@ export function routeClick(e: MouseEvent) {
     }
     notify(); return
   }
-  /* Remember the surface before the redraw detaches the pressed button. Mouse and touch keep their usual focus. */
+  /* Only a keyboard click (detail 0) remembers the surface before the redraw detaches the button.
+     A mouse or finger press passes null so it leaves focus and scrolling alone. */
   const bannerSurface = e.detail === 0 ? t.closest('#schedBoard, #eWeek') : null
   /* Back to live copy — the home button on the version cluster (owner, 16 Aug
      26). Pure view state, like the dropdown change: it clears the preview, no

@@ -382,10 +382,75 @@ test("LOOK-CLOSE-KEYS D3990: the week's plans selector has the cyan ring under t
 for (const onBoard of [false, true]) {
   const where = onBoard ? 'the board' : "Edit Schedule's week"
   const BAR = onBoard ? BOARD_BAR : WEEK_BAR
+  const selector = `${onBoard ? '#schedBoard' : '#eWeek'} [data-planmenu="0"]`
   const closed = async (page: Page, why: string) => {
     await page.waitForSelector(BAR, { state: 'detached' })
     await expect.poll(() => keysOnPlanMenu(page), `${why}: the look closed, the keys on the day's plans selector, on the surface pressed`)
       .toEqual({ planMenu: true, onBoard })
+  }
+  for (const action of ['Back', 'Switch', 'Load', 'Confirm']) {
+    test(`LOOK-CLOSE-KEYS ${where}: held Enter on ${action} closes once and opens no plans menu`, async ({ page }) => {
+      if (action === 'Switch') await lookAtOtherPlan(page, onBoard)
+      else if (action === 'Load') await lookNothingToDiscard(page, onBoard)
+      else await lookArmable(page, onBoard)
+      const press = action === 'Switch' ? 'draftgo' : action === 'Back' ? 'golive' : 'restore'
+      if (action === 'Confirm') {
+        await page.locator(`${BAR} [data-restore]`).press('Enter')
+        await expect(page.locator(`${BAR} [data-restcancel]`)).toBeFocused()
+        await page.keyboard.press('Shift+Tab')
+      } else await page.locator(`${BAR} [data-${press}]`).focus()
+      const button = page.locator(`${BAR} [data-${press}]`)
+      await expect(button).toBeFocused()
+      const plan = await button.getAttribute('data-draftid')
+      const count = () => page.evaluate(() => (window as any).elogRows(0).length)
+      const before = await count()
+      await page.keyboard.down('Enter')
+      await closed(page, action)  // send the repeats to the redrawn selector, even on a slow machine
+      for (let i = 0; i < 3; i++) {
+        await page.waitForTimeout(40) // key repeat interval
+        await page.keyboard.down('Enter')
+      }
+      await page.keyboard.up('Enter')
+      await expect(page.locator('.wavemenu')).toHaveCount(0)
+      await expect(page.locator(selector)).toBeFocused()
+      if (action === 'Switch') expect(await page.evaluate(() => (window as any).curDraftId(0))).toBe(plan)
+      expect(await count()).toBe(before + (action === 'Switch' || action === 'Confirm' ? 1 : 0))
+      await page.keyboard.press('Enter')
+      await expect(page.locator('.wavemenu :focus'), 'D1646: a fresh Enter opens the menu under the keys').toBeVisible()
+    })
+  }
+  for (const covered of [true, false]) {
+    test(`LOOK-CLOSE-KEYS ${where}: Switch by keyboard with the selector ${covered ? 'under the bar' : 'already clear'}`, async ({ page }) => {
+      await lookAtOtherPlan(page, onBoard)
+      await page.setViewportSize({ width: 1536, height: 700 })
+      const button = page.locator(`${BAR} [data-draftgo]`)
+      await button.focus()
+      const position = (place = false) => page.locator(selector).evaluate((el, { onBoard, covered, place }) => {
+        const bar = document.querySelector(onBoard ? '#schedBoard .sb-top' : '.topbar')!
+        const sc = onBoard ? document.querySelector('#schedBoard .sb-boardwrap')! : document.scrollingElement!
+        const edge = bar.getBoundingClientRect().bottom
+        // On the board the sign-off boxes come back ABOVE the selector. Hide it deep enough to cover it even then.
+        const depth = onBoard ? 96 : 22
+        if (place) sc.scrollTop += el.getBoundingClientRect().top - edge + (covered ? depth : -10)
+        const r = el.getBoundingClientRect()
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+        return { onTop: el.contains(hit), underBar: bar.contains(hit), gap: r.top - edge,
+          y: sc.scrollTop, x: [scrollX, sc.scrollLeft, document.querySelector('#eWeek')!.scrollLeft], pageY: scrollY }
+      }, { onBoard, covered, place })
+      const before = await position(true)
+      expect(before.underBar).toBe(covered)
+      expect(before.onTop).toBe(!covered)
+      await expect(button).toBeFocused()
+      await page.keyboard.press('Enter')
+      await closed(page, 'Switch')
+      const after = await position()
+      expect(after.onTop, 'the selector is reachable at its centre').toBe(true)
+      expect(after.gap, 'the whole selector and its ring clear the bar').toBeGreaterThanOrEqual(4)
+      expect(after.x).toEqual(before.x)
+      if (onBoard) expect(after.pageY).toBe(before.pageY)
+      if (covered) expect(after.gap, 'only enough room for the focus ring').toBeLessThanOrEqual(5)
+      else expect(after.y).toBe(before.y)
+    })
   }
   test(`LOOK-CLOSE-KEYS ${where}: the armed confirm by the keys loads, and the keys go to the day's plans selector`, async ({ page }) => {
     await lookArmable(page, onBoard)
