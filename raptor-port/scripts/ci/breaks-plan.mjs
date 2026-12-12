@@ -143,10 +143,12 @@ const isTimeout = a => (a.failureMessages || []).some(m => /timed out in \d+\s*m
 const testKey = (t, a) => `${norm(t.name)} :: ${testName(a)}`
 
 /* the tests that passed in one report, each by file and name — the unbroken run's, against which a catch is held
-   (Astra 13) */
+   (Astra 13). Vitest lets one file hold two tests of the same name, and a key cannot tell them apart: such a name
+   counts only when every test of it in that file passed (the narrow read of round 3, its 4). */
 export function passedNames(report) {
-  const out = new Set()
-  for (const t of report?.testResults || []) for (const a of t.assertionResults || []) if (a.status === 'passed') out.add(testKey(t, a))
+  const out = new Set(), notAll = new Set()
+  for (const t of report?.testResults || []) for (const a of t.assertionResults || []) (a.status === 'passed' ? out : notAll).add(testKey(t, a))
+  for (const k of notAll) out.delete(k)
   return out
 }
 
@@ -197,19 +199,18 @@ export function hitsOf(m, read = f => (existsSync(f) ? readFileSync(f, 'utf8') :
 }
 
 /* where `--json` may write: never onto the list, a file a break rewrites, a test it runs, or anything under src/ —
-   the results written there would overwrite the restored source (Astra 12) — and never over any file already in the
-   project (package.json, this script). On Windows "SRC/x.ts" is the same file as "src/x.ts", so there the paths are
-   compared in one case (the fresh Opus read of round 2, finding 6). GitHub writes a fresh file outside the project. */
-const REPO_ROOT = resolve(here, '..', '..', '..')
+   the results written there would overwrite the restored source (Astra 12) — and never over any file already there,
+   wherever it is: on his PC one file has many spellings (other letters, the checkout's 8.3 short name,
+   \\localhost\D$), so no comparison of paths can hold them all (the narrow reads of rounds 2 and 3, finding 6 and
+   its 3). On Windows "SRC/x.ts" is "src/x.ts", so the paths are compared in one case. GitHub writes a fresh file. */
 export function checkJsonOut(out, list, listPath, resolvePath = p => resolve(p),
-  { fold = process.platform === 'win32', root = REPO_ROOT, exists = existsSync } = {}) {
+  { fold = process.platform === 'win32', exists = existsSync } = {}) {
   const same = p => (fold ? p.toLowerCase() : p)
   const target = same(resolvePath(out))
   const guarded = [listPath, ...list.flatMap(m => [m.file, ...m.tests])].map(p => same(resolvePath(p)))
   if (guarded.includes(target)) throw new Error(`--json ${out} would overwrite the list or a file it breaks or tests`)
   if (target.startsWith(same(resolvePath('src') + sep))) throw new Error(`--json ${out} is inside src/ — write the results outside the project's source`)
-  if (target.startsWith(same(resolve(root) + sep)) && exists(resolvePath(out)))
-    throw new Error(`--json ${out} already exists inside the project — write the results to a fresh file`)
+  if (exists(resolvePath(out))) throw new Error(`--json ${out} already exists — write the results to a fresh file`)
 }
 
 /* the planted miss must be one of the breaks run, or the run proves nothing and says nothing of it (Astra 4) */

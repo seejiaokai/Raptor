@@ -22,8 +22,10 @@
  *             `--cc` would show only those lines, but gitleaks' diff reader, go-gitdiff 0.9.1, reads only
  *             "diff --git" headers, so `-m` it is). On a pull request --landed is base..the merge GitHub tests (one
  *             commit: the pull request's whole net change); on a push, before..after on main.
- *   history — pass 1 over every commit of every branch (`--all`); the merges pass over every merge of every branch
- *             (round 3); pass 2 over main's line, each merge against main before it (merges only). A finding pass 2 repeats from pass 1 (the same lines, now under the merge) is
+ *   history — pass 1 over every commit of every branch (`--all`); the merges pass over every two-parent merge of
+ *             every branch (round 3); pass 2 over main's line, each merge against main before it (merges only).
+ *   Neither mode reads a merge of three or more branches' own hand edit: git's remerge diff shows nothing for one
+ *   ([SECRETS-OCTOPUS-MERGE]; the project holds none, 12 Dec 26). A finding pass 2 repeats from pass 1 (the same lines, now under the merge) is
  *             listed once more, marked "as landed", with its own fingerprint.
  *
  * RED OR GREEN: change — any finding is red (the merge gate). history — a finding is red on a manual run, and on a pull
@@ -49,9 +51,10 @@ export const SKIP = BINARY.map((e) => `:(exclude,icase)*.${e}`)
 export const passOneOpts = (range) => ['--full-history', '--diff-filter=tuxdb', ...range, '--', '.', ...SKIP]
 // Merges only: pass 1 already reads every other commit's own lines.
 export const passTwoOpts = (range) => ['-m', '--first-parent', '--merges', '--diff-filter=tuxdb', ...range, '--', '.', ...SKIP]
-/* Every merge of a change's own range, each shown as git's remerge diff: what its resolution changed against git's own
-   automatic merge of its parents (fix round 2, Astra 16). That diff is a text diff against the conflict-marked file, so
-   a resolution that only reorders a conflict can show a PARENT's line as added; settleMerges, below, drops those. A branch that brings main in
+/* Every two-parent merge of a change's own range, each shown as git's remerge diff: what its resolution changed against
+   git's own automatic merge of its parents (fix round 2, Astra 16). That diff is a text diff against the conflict-marked
+   file, so a resolution that only reorders a conflict can show a PARENT's line as added; settleMerges, below, drops
+   those. A merge of three or more branches shows nothing here ([SECRETS-OCTOPUS-MERGE]). A branch that brings main in
    by a merge resolved by hand, adding a key a later commit takes out again, was read by neither pass above: pass 1 shows
    a merge no change, and the landed pass sees only the clean end. Compared with its first parent instead, such a merge
    would show everything main brought, and main's old findings would read as this change's under new fingerprints.
@@ -188,7 +191,7 @@ export function download({ repo = '.', ref = '', skipBulk = false, timeoutMs = 2
 /* THE MERGES PASS'S FINDINGS, SETTLED (the fresh Opus read of fix round 2, findings 2 and 4, 12 Dec 26).
    1. A file with a conflict comes back from gitleaks as "b/<path>": the remerge diff puts a "remerge CONFLICT" line in
       that file's header, and gitleaks' diff reader then keeps the prefix. It is named by its own path again when the
-      merge holds "<path>" and no "b/<path>", and its fingerprint rebuilt — so a path-only .gitleaksignore line
+      merge holds "<path>" and no "b/<path>" (holding both, it is kept as given), and its fingerprint rebuilt — so a path-only .gitleaksignore line
       ("<path>:<rule>:<line>", judged not a secret wherever it stands), which gitleaks matched against "b/…", is
       applied here, as is a full one.
    2. A finding whose lines stand, exactly and together, in either parent's version of the file is dropped, printing
@@ -211,7 +214,10 @@ export function settleMerges(repo, findings, offline = false) {
   for (const f0 of findings) {
     const f = { ...f0 }
     const c = String(f.Commit || '')
-    if (String(f.File).startsWith('b/') && !has(c, f.File) && has(c, f.File.slice(2))) {
+    if (String(f.File).startsWith('b/') && has(c, f.File.slice(2))) {
+      // Both "b/<path>" and "<path>" in the merge: which file gitleaks read cannot be told, so the finding stands as
+      // it gave it — never judged by the other file's line (the narrow read of round 3, its 1).
+      if (has(c, f.File)) { kept.push(f0); continue }
       f.File = f.File.slice(2)
       f.Fingerprint = `${c}:${f.File}:${f.RuleID}:${f.StartLine}`
     }
@@ -278,10 +284,10 @@ export function scan({ mode, bin, repo = '.', range = '', landed = '', event = '
       if (landed) passes.push({ name: 'what landed (merges against their first parent)', tag: ' (as landed)', ...pass(bin, repo, passTwoOpts([landed]), join(dir, 'p2.json'), offline) })
     } else if (mode === 'history') {
       passes.push({ name: 'every commit of every branch', ...pass(bin, repo, passOneOpts(['--all']), join(dir, 'p1.json'), offline) })
-      // Every merge's own resolution, on every branch — a pull request's "bring main in" merge that added a key a later
+      // Every two-parent merge's own resolution, on every branch — a pull request's "bring main in" merge that added a key a later
       // commit took out, landed and its branch deleted, is read by no other pass (the narrow read of round 2, finding 3).
       // Measured on his PC's whole history, 12 Dec 26: 414 merges read in 34 s (the pass above: 48 s), nothing found.
-      passes.push({ name: 'every merge\'s resolution, on every branch', tag: ' (in a merge)', ...mergesPass(bin, repo, ['--all'], join(dir, 'pm.json'), offline) })
+      passes.push({ name: 'every two-parent merge\'s resolution, on every branch', tag: ' (in a merge)', ...mergesPass(bin, repo, ['--all'], join(dir, 'pm.json'), offline) })
       const main = ['origin/main', 'main'].find((r) => { try { execFileSync('git', ['-C', repo, 'rev-parse', '--verify', '--quiet', r], { stdio: 'ignore' }); return true } catch { return false } })
       if (main) passes.push({ name: `${main}'s merges against main before them`, tag: ' (as landed)', ...pass(bin, repo, passTwoOpts([main]), join(dir, 'p2.json'), offline) })
     } else {

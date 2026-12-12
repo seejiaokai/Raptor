@@ -30,7 +30,9 @@
  *      as added there, and the merges pass drops a line either parent already holds (round 3, the narrow read's 2);
  *   8. a conflicted file's fake is named by its own path, not "b/<path>", and a path-only .gitleaksignore line clears
  *      it (round 3, the narrow read's 4);
- *   9. the whole-history scan finds check 6's intermediate merge's fake too, in that merge (round 3, the narrow read's 3).
+ *   9. the whole-history scan finds check 6's intermediate merge's fake too, in that merge (round 3, the narrow read's 3);
+ *  10. a conflicted file's fake beside a real "b/<path>" file of the same name stays RED, the name being ambiguous (the
+ *      narrow read of round 3, its 1).
  * It prints only rule names, counts and pass/fail — never a line of a file.
  *
  *   node raptor-port/scripts/secrets-scan-selftest.mjs --self-check
@@ -43,7 +45,7 @@
  * pinned by version and checksum, every action pinned by commit, read-only permissions, no path filter, a concurrency
  * group per event, and this self-test run before the scans.
  */
-import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs'
+import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync, mkdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
@@ -190,9 +192,11 @@ function repoE() {
   return { d, mainTip, tip: sha(d, 'HEAD') }
 }
 /* Repo F, for finding 4: a merge's resolution adds a fake to a file with a conflict, so git's remerge diff carries a
-   "remerge CONFLICT" line in that file's header and gitleaks names the file "b/q.txt". */
-function repoF() {
+   "remerge CONFLICT" line in that file's header and gitleaks names the file "b/q.txt". With bFile, the project also
+   holds a real "b/q.txt", unchanged on both sides, whose line 2 both parents hold. */
+function repoF({ bFile = false } = {}) {
   const d = newRepo()
+  if (bFile) { mkdirSync(join(d, 'b')); commit(d, 'b/q.txt', 'beta 1\nbeta 2\n', 'm00 a real b/ file') }
   commit(d, 'q.txt', 'q = 1\n', 'm0')
   git(d, 'checkout', '-q', '-b', 'branch')
   commit(d, 'q.txt', 'q = branch\n', 'b1')
@@ -257,7 +261,7 @@ function check(bin) {
       if (r6.exit !== 1 || !(r6.found || []).some((f) => f.Commit === D.mid)) fails.push(`6: a fake only an intermediate merge added, taken out later, was missed (exit ${r6.exit}: ${r6.lines.slice(0, 4).join(' / ')})`)
       if ((r6.found || []).some((f) => /mainonly\.txt$/.test(f.File))) fails.push('6: main\'s old line was read again as this change\'s')
       if (leaks(printed(r6), FAKE_TOKEN)) fails.push('6: the merge\'s fake is in the summary')
-      // 9 (round 3, the narrow read's 3). The whole-history scan reads every merge's resolution too: once that branch
+      // 9 (round 3, the narrow read's 3). The whole-history scan reads every two-parent merge's resolution too: once that branch
       // has landed, its intermediate merge's fake is found, in that merge — never main's old line read again there.
       const r9 = scan({ mode: 'history', bin, repo: D.d, event: 'workflow_dispatch', tmp })
       if (r9.exit !== 1 || !(r9.found || []).some((f) => f.Commit === D.mid && f.File === 'conflict.txt')) fails.push(`9: the whole-history scan missed a fake only an intermediate merge added (exit ${r9.exit}: ${r9.lines.slice(0, 5).join(' / ')})`)
@@ -284,6 +288,13 @@ function check(bin) {
       if (r8i.exit !== 0) fails.push(`8: a path-only .gitleaksignore line did not clear the conflicted file's fake (exit ${r8i.exit}: ${r8i.lines.slice(0, 5).join(' / ')})`)
       if (leaks(printed(r8), FAKE_TOKEN)) fails.push('8: the fake is in the summary')
     } finally { rmSync(F.d, { recursive: true, force: true }) }
+    // 10 (the narrow read of round 3, its 1). When the merge also holds a real file "b/q.txt", the name is ambiguous:
+    // the finding stands as gitleaks gave it — RED — never judged against the other file's line.
+    const F2 = repoF({ bFile: true })
+    try {
+      const r10 = scan({ mode: 'change', bin, repo: F2.d, range: `${F2.mainTip}..${F2.tip}`, event: 'pull_request', tmp })
+      if (r10.exit !== 1) fails.push(`10: a conflicted file's fake beside a real "b/" file of the same name went green (${r10.lines.slice(0, 5).join(' / ')})`)
+    } finally { rmSync(F2.d, { recursive: true, force: true }) }
     // 5. The download. A name missing from the runner is a failure here, never a crash of the self-test.
     if (typeof S.countMissing !== 'function' || typeof S.download !== 'function') { fails.push('5: secrets-scan.mjs has no countMissing / download'); return { fails, r1 } }
     let C = repoC()

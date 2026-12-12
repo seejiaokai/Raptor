@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   checkList, parseOnly, readUnitTimes, breakCost, planMachines, applyPlant, PLANT_FILE,
@@ -294,23 +294,37 @@ test('Astra 12: --json is refused onto the list, a file broken or tested, or ins
 
 test('Opus read 6: on Windows --json is refused onto a guarded file in other letters, and onto any existing project file', () => {
   const l = [entry(1, ['src/a1.test.ts'])]
-  const opts = { fold: true, root: resolve('proj'), exists: () => false }
+  const opts = { fold: true, exists: () => false }
   // the same file as the break's own, by other letters — one file on his PC
   assert.throws(() => checkJsonOut('SRC/x.ts', l, 'l.json', undefined, opts), /overwrite/)
   assert.throws(() => checkJsonOut('Src/A1.test.ts', l, 'l.json', undefined, opts), /overwrite/)
   assert.throws(() => checkJsonOut('SRC/new.json', l, 'l.json', undefined, opts), /inside src/)
-  // a file already there inside the project (package.json, breaks.mjs itself) is never written over
-  const there = { fold: false, root: resolve('proj'), exists: () => true }
-  assert.throws(() => checkJsonOut('proj/package.json', l, 'l.json', undefined, there), /already exists inside the project/)
-  // GitHub's target — a fresh file outside the project — still passes, as does an existing file outside it
+  // a file already there is never written over, by whatever spelling of its path — package.json, breaks.mjs itself,
+  // or the project reached through the checkout's 8.3 short name or \\localhost\D$ (the narrow read of round 3, its 3)
+  const there = { fold: false, exists: () => true }
+  assert.throws(() => checkJsonOut('proj/package.json', l, 'l.json', undefined, there), /already exists/)
+  assert.throws(() => checkJsonOut('D:/x/OBJECT~1/raptor-port/package.json', l, 'l.json', undefined, there), /already exists/)
+  assert.throws(() => checkJsonOut('elsewhere/breaks-1.json', l, 'l.json', undefined, there), /already exists/)
+  // GitHub's target — a fresh file outside the project — still passes
   assert.doesNotThrow(() => checkJsonOut('../out/breaks-1.json', l, 'l.json', undefined, opts))
-  assert.doesNotThrow(() => checkJsonOut('elsewhere/breaks-1.json', l, 'l.json', undefined, there))
 })
 
-test('the unbroken run hands back the tests that passed, each held by its file as well as its name', () => {
-  const got = [...passedNames(report([fileRes('src/a.test.ts', ['passed', 'failed', 'skipped'])]))]
-  assert.equal(got.length, 1)
-  assert.ok(got[0].includes('src/a.test.ts') && got[0].endsWith('src/a.test.ts case 0'))
+test('the unbroken run hands back the tests that passed, each held by the file vitest reports as well as its name', () => {
+  // a full name with no file in it, as vitest's is: the key must carry the report's own file path
+  const named = (name) => ({ ...fileRes(name, ['passed']), assertionResults: [{ fullName: 'the row > saves', status: 'passed', failureMessages: [] }] })
+  const got = [...passedNames(report([named('src/a.test.ts'), named('src/b.test.ts')]))]
+  assert.equal(got.length, 2)
+  assert.ok(got.every(k => k.startsWith('/home/runner/work/Raptor/Raptor/raptor-port/src/')), got.join(' | '))
+})
+
+test('the narrow read of round 3, its 4: two tests of one name in one file earn a catch only if both passed unbroken', () => {
+  const twin = (statuses) => ({ ...fileRes('src/a.test.ts', statuses), assertionResults: statuses.map(s => ({ fullName: 'the row > saves', status: s, failureMessages: s === 'failed' ? ['boom'] : [] })) })
+  // the first passed unbroken, the second was skipped; under the break the second fails: no proof
+  const v = verdictOf({ status: 1, report: report([twin(['passed', 'failed'])]) }, ['src/a.test.ts'], passedNames(report([twin(['passed', 'skipped'])])))
+  assert.equal(v.verdict, 'ERROR')
+  // both passed unbroken: either failing is a catch
+  const ok = verdictOf({ status: 1, report: report([twin(['passed', 'failed'])]) }, ['src/a.test.ts'], passedNames(report([twin(['passed', 'passed'])])))
+  assert.equal(ok.verdict, 'CAUGHT')
 })
 
 test('Opus read 7: a test of the same name that passed unbroken in ANOTHER file earns no catch', () => {

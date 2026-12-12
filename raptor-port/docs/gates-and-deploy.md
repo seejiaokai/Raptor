@@ -106,7 +106,7 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   - **What it scans:** a pull request's own commits (base..head), each commit's added lines; a push's commits; for both,
     what landed — each merge against its first parent, so a line only a conflict resolution adds is read too; every
     merge among the change's own commits, what its resolution added (a key a "bring main in" merge added and a later
-    commit took out); and the **whole history**, every commit of every branch and every merge's resolution, on a manual run (Actions → Secrets scan → Run workflow) and by itself
+    commit took out); and the **whole history**, every commit of every branch and every two-parent merge's resolution (a merge of three or more branches: [SECRETS-OCTOPUS-MERGE]), on a manual run (Actions → Secrets scan → Run workflow) and by itself
     whenever a change touches the scan's own files (the workflow, `.gitleaksignore`, `raptor-port/scripts/secrets-scan.mjs`,
     `raptor-port/scripts/secrets-scan-selftest.mjs`) — so the pull request that brings it ran the one full scan D1408 asks
     for, and the push that lands it runs it again. Pictures, video and other binary files are left out of the read.
