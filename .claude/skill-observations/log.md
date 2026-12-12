@@ -3415,3 +3415,16 @@ Met again 12 Dec 26 (chat 370, [CHECKS-ON-GITHUB] fix round 2, the secrets self-
 **Suggested improvement:** In any guide on writing rule or template lines: a line describing an unmerged change cites the ruling that dates it (the decision's number), never the day it was written; and it names the thing a reader will look for (the step's own name) rather than where it sits today when that place depends on a setting.
 
 **Principle:** Records are written to be true once live; the day of writing is not the day of going live. Cite the decision, which carries its own date, and name what is stable (a step's name) over what is incidental (the job that holds it now).
+
+### Observation 1334: A reader's proof scripts should take the checkout's path, not hard-code the reader's own
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** [CHECKS-ON-GITHUB] fix round 3 (chat 375) — reproducing the round-2 narrow read's findings from its proof scripts (numbered past 1333, the highest on the open branches).
+**Skill:** requesting-code-review
+**Type:** open-source
+**Phase/Area:** the reader's brief — how proofs are handed back
+
+**Issue:** The fresh reader's proof scripts imported the code by the absolute path of the checkout it read (another worktree) and wrote to its own temp folder. The next chat, in a different checkout, had to rewrite each script's paths before it could reproduce a finding against the fixed code — and a script left pointing at the old checkout would have "reproduced" against stale code without any sign.
+**Suggested improvement:** In the brief's "prove it by a script" line, require each proof script to take the checkout (and any tool path) as arguments, defaulting to none, and to print which checkout it read.
+**Principle:** A proof meant to be re-run by someone else is parameterised by what it tests; a hard-coded path makes the re-run silently test the wrong copy.
