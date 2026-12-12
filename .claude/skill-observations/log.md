@@ -3320,3 +3320,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** Observation 941's rule (type-check a new or changed test file with the pipeline's own check) is in the test-writing guide, but a small red-first fix done inside another job never loads that guide, so the rule was not in front of the builder; the runner strips types, the push went out, and a whole remote run (about 6 minutes, every later check failing behind the build) was spent finding it. The fix took one line once seen; the local type check (`npx tsc -b`) fails on the old line and passes on the fix.
 **Suggested improvement:** A guard, not a louder rule: the push guard runs the project's own incremental type check (here `npx tsc -b` from raptor-port, seconds when warm) whenever the commits being pushed change a .ts or .tsx file, and refuses the push on an error, naming it; a docs-only push skips it. Until built, the executor rule's "its own tests green" line names the type check beside the test run.
 **Principle:** A rule that lives only in a guide the job never opens is not in force for that job; where the check is cheap and mechanical, put it inside the action that would carry the fault out (the push), not in a guide.
+
+### Observation 1324: "Did not finish" in a break run is two different faults — measure the file alone first
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** [TEST-DIET] batch 2 (chat 350): two test files reported as waiting the break runner's 240 s instead of failing
+**Skill:** New skill candidate: break-test triage (or the bug-check order §8's break-test step)
+**Type:** open-source
+**Phase/Area:** reading a break test that did not finish
+
+**Issue:** Two files were both filed as "waits for ever when its line breaks". Run alone under the same break, one was a real leak (a test failing mid-way left a module-wide in-flight promise, and every later test joined it and sat out the 20 s per-test limit — over 300 s), the other never waited at all: it was simply slow (209 s alone, before an unrelated speed-up), ran out of time beside eight other files, and did not even guard the broken line (all its tests passed under it).
+**Suggested improvement:** when a break entry ends "did not finish", run each of its test files alone under the break with a per-test reporter before changing anything: per-test times at the runner's limit mean a leak (find what the first failure leaves running and settle it in the block's cleanup); a steady pace with no failures means slowness, and the file is checked for whether it guards the line at all.
+**Principle:** A timeout hides whether a test is stuck or slow; separate the two with one isolated, per-test-timed run before treating it, and never assume a file guards a line because it was listed for it.

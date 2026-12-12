@@ -98,5 +98,5 @@
  { "n": 25, "name": "[DOC-WARNING-WORDS] C: another person's Sign in no longer takes the last person's warning down (otherPressed's hush removed)", "file": "src/ui/logout.ts",
    "find": "function otherPressed(): void { OTHER_PRESSED = true; hushToast() }",
    "put": "function otherPressed(): void { OTHER_PRESSED = true }",
-   "tests": ["src/ui/logout-cells.test.ts", "src/ui/logout-matrix.test.tsx", "src/storage/savewait.test.ts", "src/ui/toastblocked.test.ts", "src/ui/docwarning-words.test.tsx", "src/state/docs-failed-drawer.test.ts"] }
+   "tests": ["src/ui/logout.test.ts", "src/ui/logout-cells.test.ts", "src/ui/logout-matrix.test.tsx", "src/storage/savewait.test.ts", "src/ui/toastblocked.test.ts", "src/ui/docwarning-words.test.tsx", "src/state/docs-failed-drawer.test.ts"] }
 ]
