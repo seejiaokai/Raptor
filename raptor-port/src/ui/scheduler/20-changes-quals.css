@@ -116,9 +116,12 @@
 /* a plain ✕, its 28px press area kept (his D1442 — the slim Approvals bar's look, D1440) */
 .chgwin.bar .win-x{background:none;border:0;color:var(--ink-2);border-radius:5px;width:28px;height:28px;font-size:16px;font-family:inherit}
 
-/* THE DAY'S CHIP ([DRAFT-PENDING] — D168, D171 (3)): "N new" gold, "N changes" quiet; a gold dot on "N pending" when
-   something on the day is new to you. The chip is the per-day door into the changes window, for admins and members. */
-.day-head .dpend.dnew,.sb-pub .dpend.dnew{color:#1A1405;background:#E5C24A;border-color:#E5C24A}
+/* THE DAY'S CHIP ([DRAFT-PENDING] — D168, D171 (3)): a gold dot on "N pending" when something on the day is new to you.
+   The chip is the per-day door into the changes window, for admins and members. "N NEW" TAKES "N PENDING"'S COLOURS (his
+   D3964, 12 Dec 26 — "the new, is very orange. Can it use the same colour as the pending?", R2 A): the pending chip's
+   light amber words, faint tint and thin edge (03-week.css), never the solid orange it wore; the window's "NEW" tags
+   (.cw-new), the admin's clock number (.chgnum) and the gold dot stay solid, his pick. Held by draft-heading-count.test. */
+.day-head .dpend.dnew,.sb-pub .dpend.dnew{color:#F2D699;background:rgba(229,194,74,.12);border-color:rgba(229,194,74,.4)}
 .day-head .dpend.dchg,.sb-pub .dpend.dchg{color:var(--ink-2);background:var(--panel-2);border-color:var(--edge-2)}
 .dpendbtn.dchg:hover{background:var(--raised);border-color:var(--ink-3)}
 .dpend .dnewdot{width:6px;height:6px;border-radius:50%;background:#E5C24A;box-shadow:0 0 0 1px var(--panel);display:inline-block}

@@ -1949,12 +1949,17 @@ export function dayStatParts(di:any,ed:any){
            those count nothing, but the window still lists both) — shows the top bar's History clock alone, in the quiet
            count's grey (.dchg), no number and no word, opening the window on "All changes"; a day never touched shows
            nothing. It replaces both the plain "N changes" chip and the hidden room a put-back day kept for it: the heading's
-           parts sit in fixed places now (D3498), so nothing needs keeping room. Not on a version look (PV): the issued face
-           of a published day on View-only Sched still carries nothing — whether it shows the button is his open reading of
-           D3501, not yet answered. Its hover words: Opus's draft as a fresh Fable adjusted it (D2441, chat 368 —
+           parts sit in fixed places now (D3498), so nothing needs keeping room. Not on a version look (PV && !PVQ — the
+           eye-marked look on the edit surfaces). THE ISSUED FACE OF A PUBLISHED DAY ON VIEW-ONLY SCHED (PVQ) SHOWS IT TOO
+           (his D3959, then D3962 "R1 A", 12 Dec 26): the clock alone, never a count there (D338 (10) — cc stays empty
+           under PV, so nothing above draws), a member opening the full history from it; as drawn for him
+           (docs/mock/2026-12-11-draft-history-button/round5/): the markup puts it right after the version selector, and
+           29-day-head-places.css places it where the working draft draws what waits. The day's history is the working
+           copy's change log, read here inside the issued snapshot — the log is not part of what the snapshot swaps.
+           Its hover words: Opus's draft as a fresh Fable adjusted it (D2441, chat 368 —
            docs/superpowers/briefs/2026-12-12-draft-count-words-round.md, W1), for his look. No spoken words: no
            screen-reader work anywhere from 2 Dec 26 (his D3071), so W2's label is not written. */
-        : (!PV&&viewer&&(cc.all||chgDayHasLines(di)))
+        : (viewer&&(PV?(PVQ&&chgDayHasLines(di)):(cc.all||chgDayHasLines(di))))
           ? `<button class="dpend dpendbtn dchg dhist" data-chgday="${di}" data-chgtab="all" aria-haspopup="dialog" title="History: every change on ${d.dow}, and who made it">${glyphSvg(HIST_INNER)}</button>`
           : '';
     const sgOK=daySigned(di);
@@ -2916,7 +2921,9 @@ export function dayInfoHTML(di:any){
      back ([DRAFT-PENDING], D118 in a second place — Fable P7; the plan §2.5) */
   const dp=(issuedFace||PV||!ok)?0:dayShownPendCount(di);
   const cc=(!ok&&!PV&&isMember())?chgDayCounts(di):null;
-  const chg=cc&&cc.fresh?`${cc.fresh}&nbsp;new`:cc&&cc.all?`${cc.all}&nbsp;change${cc.all>1?'s':''}`:'';
+  /* …and since his D3960 (12 Dec 26, round 4's N7 A) only what is new to you: "N new", otherwise no count — the plain
+     "N changes" goes from the panel as it went from the heading (D3501), and so does the hidden room it kept */
+  const chg=cc&&cc.fresh?`${cc.fresh}&nbsp;new`:'';
   const dw=(WARN.byDay[di]&&WARN.byDay[di].warns)||[];
   /* a hidden warning is not counted (D472) — its line stays in the list below, struck out (D469) */
   const dsh=shownWarns(dw), nS=(v:any)=>dsh.filter((w:any)=>w.sev===v).length;
@@ -2940,9 +2947,7 @@ export function dayInfoHTML(di:any){
   const cv=(PV&&PVV!=null&&!isDraftVer(PVV))?PVV:dayCurVer(di);   // a look names the version on screen
   const atVer=(ok&&cv!=null&&(verSeq(cv)!==0||alRecs.length))?` · at ${verLabel(cv)}`:'';
   let h=`<div class="dip-stat ${ok?'ok':'draft'}">${ok?'✓ Published — APPROVED'+atVer:'Draft — not yet published'}`
-    +`${dp?`<span class="dip-pend">${dp} unpublished edit${dp>1?'s':''}</span>`:chg?`<span class="dip-chg${cc&&cc.fresh?' new':''}">${chg}</span>`
-      /* the count's room kept, unseen, where the day's changes came back to nothing (as the day head — dayStatHTML) */
-      :(cc&&chgDayHasLines(di))?`<span class="dip-chg" aria-hidden="true" style="visibility:hidden">1&nbsp;change</span>`:''}</div>`;
+    +`${dp?`<span class="dip-pend">${dp} unpublished edit${dp>1?'s':''}</span>`:chg?`<span class="dip-chg new">${chg}</span>`:''}</div>`;
   h+=`<div class="dip-h">AL versions covering ${esc(d.dow)}</div><div class="dip-als">${alRows}</div>`;
   h+=`<div class="dip-h">What this day is tasking</div><div class="dip-grid">`
     +row('Waves',(d.waves||[]).length)+row('Formations',forms)

@@ -14,8 +14,11 @@ import { DAYS } from '../engine/data'
 import { setPage } from '../state/view'
 import { globalUndo } from '../undo/timeline'
 import { applyDrop, setDrag } from './drag'
-import { dayStatHTML } from './html'
+import { dayStatHTML, viewDayHTML } from './html'
 import { SCHED, signOf, setDayApproved } from '../engine/publish'
+import { VWORK, DPREV } from '../state/view'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import './changesmodel'
 
 const WEEK0 = JSON.stringify(DAYS)
@@ -104,5 +107,77 @@ describe('D3501 + D3502 — the History button takes the plain count\'s place', 
     const s = shown(false)
     expect(s.hist.length).toBe(1)
     expect(s.all.textContent).not.toMatch(/\d\s*change/)
+  })
+})
+
+/* HIS D3959 + D3962 (12 Dec 26, "R1 A" — his ruling, ask him before changing): on View-only Sched the ISSUED face of a
+   published day shows the History button too — the clock alone, no count, a member opening the full history from it —
+   as drawn for him (docs/mock/2026-12-11-draft-history-button/round5/, scripts/c371/draw-n6.mjs): the app's own button
+   right after the version selector, where the working draft draws what waits; it opens the window on "All changes". */
+describe('D3959 + D3962 — the History button on View-only Sched\'s issued face (his ruling — ask him before changing)', () => {
+  const publish = () => { const g = signOf(FRI); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'; setDayApproved(FRI, true) }
+  const reset = () => { SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.als = []; VWORK.clear(); DPREV.clear() }
+  const issuedFace = () => { VWORK.clear(); return el(viewDayHTML(FRI)) }
+  it('a member on a published day with a change waiting and something new to him: the clock alone, no count (D3959, D3962)', () => {
+    as('saber')
+    const [a, b] = freeRows()
+    fromCrewList(PID.hunter, a!)
+    publish()
+    try {
+      fromCrewList(PID.saber, b!)                    // a change waiting to go out, new to Ranger
+      as('ranger', 'viewsched')
+      const f = issuedFace()
+      const hist = f.querySelectorAll('.day-head .dhist')
+      expect(hist.length, 'one History button on the issued face').toBe(1)
+      const btn = hist[0] as HTMLElement
+      expect(btn.dataset.chgday).toBe(String(FRI))
+      expect(btn.dataset.chgtab, 'it opens the window on "All changes"').toBe('all')
+      expect(btn.textContent!.trim(), 'the clock alone, no number, no word').toBe('')
+      const counts = [...f.querySelectorAll('.day-head .dpend:not(.dhist), .alkey .dpend')].map(e => e.textContent!.trim())
+      expect(counts, 'no "pending" and no "new" on the issued face (D338 (10))').toEqual([])
+      expect(btn.previousElementSibling?.matches('select.dver'), 'drawn right after the version selector (D3962)').toBe(true)
+    } finally { reset() }
+  })
+  it('the working-draft face keeps its own count, and no clock beside it (reading (a) of D3501)', () => {
+    as('saber')
+    const [a, b] = freeRows()
+    fromCrewList(PID.hunter, a!)
+    publish()
+    try {
+      fromCrewList(PID.saber, b!)
+      as('ranger', 'viewsched')
+      VWORK.add(FRI)
+      const w = el(viewDayHTML(FRI))
+      expect(w.querySelectorAll('.day-head .dhist').length, 'no clock beside "1 pending"').toBe(0)
+      expect(w.textContent).toMatch(/1\s*pending/)
+    } finally { reset() }
+  })
+})
+
+/* HIS D3964 (12 Dec 26, "All as recommended", R2 A — his ruling, ask him before changing): every day heading's "N new"
+   takes the "N pending" count's colours — light amber words on a faint amber tint with a thin amber outline, never a
+   solid orange fill; the changes window's "NEW" tags stay solid, the admin's clock number and the gold dot too. Read
+   from the stylesheet the app ships; the drawing (scripts/c371/draw-new.mjs) set these same values on the built page. */
+describe('D3964 — "N new" in the "N pending" colours (his ruling — ask him before changing)', () => {
+  const css = (part: string) => readFileSync(join(__dirname, 'scheduler', part), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const rule = (text: string, sel: string): Record<string, string> => {
+    const i = text.indexOf(sel + '{')
+    expect(i, `the rule ${sel}`).toBeGreaterThanOrEqual(0)
+    const body = text.slice(i + sel.length + 1, text.indexOf('}', i))
+    return Object.fromEntries(body.split(';').filter(Boolean).map(d => { const k = d.indexOf(':'); return [d.slice(0, k).trim(), d.slice(k + 1).trim().toLowerCase()] }))
+  }
+  it('the heading\'s "N new" chip wears the pending chip\'s words, fill and edge, never the solid orange', () => {
+    const pend = rule(css('03-week.css'), '.day-head .dpend,.sb-pub .dpend')
+    const nw = rule(css('20-changes-quals.css'), '.day-head .dpend.dnew,.sb-pub .dpend.dnew')
+    expect(nw.color).toBe(pend.color)
+    expect(nw.background).toBe(pend.background)
+    expect(nw['border-color'], 'the pending chip\'s thin amber edge').toBe(pend.border!.replace(/^1px solid /, ''))
+    expect(Object.values(nw).join(' '), 'no solid orange left on it').not.toMatch(/#e5c24a/)
+  })
+  it('the window\'s "NEW" tags, the admin\'s clock number and the gold dot stay solid gold', () => {
+    const t = css('20-changes-quals.css')
+    expect(rule(t, '.chgwin .cw-new').background).toBe('#e5c24a')
+    expect(rule(t, '.chgbtn .chgnum').background).toBe('#e5c24a')
+    expect(rule(t, '.dpend .dnewdot').background).toBe('#e5c24a')
   })
 })

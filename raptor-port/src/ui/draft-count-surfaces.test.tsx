@@ -98,23 +98,35 @@ describe('[DRAFT-COUNT-AFTER-UNDO] the day heading\'s chip (dayStatHTML — Edit
   })
 })
 
-describe('[DRAFT-COUNT-AFTER-UNDO] the Day details panel (dayInfoHTML)', () => {
-  it('a drop reads "1 change" in the panel; its Undo leaves no count there (D3461)', () => {
+/* HIS D3960 (12 Dec 26, round 4's N7 A — his ruling, ask him before changing): the Day details panel (ⓘ) drops the
+   plain "N changes" — "N new" when something on the day is new to you, otherwise no count, as on the heading; the
+   hidden room it kept for the count goes with it (the heading's went by D3498 — the agent's reading). */
+describe('[DRAFT-COUNT-AFTER-UNDO] the Day details panel (dayInfoHTML) — D3960 (his ruling — ask him before changing)', () => {
+  it('your own drop shows no count in the panel, never "1 change"; its Undo leaves none either (D3960, D3461)', () => {
     as('saber')
     const [x] = freeRows()
     fromCrewList(PID.hunter, x!)
-    expect(panelShown().map(e => e.textContent), 'the drop').toEqual(['1 change'])
+    expect(panelShown().map(e => e.textContent), 'the drop: nothing new to Saber, no plain count').toEqual([])
+    expect(el(dayInfoHTML(FRI)).textContent, 'no "N change(s)" anywhere in the panel').not.toMatch(/\d\s*change/)
     expect(globalUndo().ok).toBe(true)
     expect(panelShown().map(e => e.textContent), 'after the Undo: no count').toEqual([])
   })
 
-  it('…and the panel keeps the count\'s room, hidden', () => {
+  it('someone else\'s change reads "1 new" in the panel (D3960)', () => {
+    as('hunter')
+    const [x] = freeRows()
+    fromCrewList(PID.ranger, x!)
+    as('saber')
+    expect(panelShown().map(e => e.textContent!.replace(/\s+/g, ' ')), 'new to Saber').toEqual(['1 new'])
+  })
+
+  it('…and the panel keeps no hidden room for a count (D3960)', () => {
     as('saber')
     const [x] = freeRows()
     expect(panelRoom().length, 'no change yet: no room').toBe(0)
     fromCrewList(PID.hunter, x!)
     expect(globalUndo().ok).toBe(true)
-    expect(panelRoom().length, 'the room is drawn, hidden').toBe(1)
+    expect(panelRoom().length, 'no hidden room after an Undo').toBe(0)
   })
 })
 
