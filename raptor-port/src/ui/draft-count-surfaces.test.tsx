@@ -99,8 +99,8 @@ describe('[DRAFT-COUNT-AFTER-UNDO] the day heading\'s chip (dayStatHTML — Edit
 })
 
 /* HIS D3960 (12 Dec 26, round 4's N7 A — his ruling, ask him before changing): the Day details panel (ⓘ) drops the
-   plain "N changes" — "N new" when something on the day is new to you, otherwise no count, as on the heading; the
-   hidden room it kept for the count goes with it (the heading's went by D3498 — the agent's reading). */
+   plain "N changes" — "N new" when something on the day is new to you, otherwise no count, as on the heading. With no
+   plain count left to come and go at an Undo, the hidden room the panel kept for one goes too. */
 describe('[DRAFT-COUNT-AFTER-UNDO] the Day details panel (dayInfoHTML) — D3960 (his ruling — ask him before changing)', () => {
   it('your own drop shows no count in the panel, never "1 change"; its Undo leaves none either (D3960, D3461)', () => {
     as('saber')
