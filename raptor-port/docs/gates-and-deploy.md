@@ -132,7 +132,9 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
     45 minutes. Since 12 Dec 26 (chat 367) the download is `secrets-scan.mjs download`: it prints the files missing before
     and after and each step's time, fetches what is left by id, and is red with the count if any remain; the scans after it
     run with lazy fetching off, so a missed file is an instant, named error, never a crawl. A change of more than 300
-    commits is downloaded first too (one download against 6 to 15 minutes file by file). A scan that reads fewer commits
+    commits is downloaded first too (one download against 6 to 15 minutes file by file), and so is any change holding a
+    merge: remaking a merge fetches files on demand, and GitHub can refuse one ("not our ref"), turning a clean change
+    red (pull request 958, 12 Dec 26). A scan that reads fewer commits
     than git shows adding lines is red ("read only N of the M commits"). Git's own quirk, met building it: one download
     of the branches, the tags and the test merge together can leave a tag's file behind — the fetch by id is what
     makes it whole.
