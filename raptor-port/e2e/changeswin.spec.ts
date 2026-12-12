@@ -223,7 +223,7 @@ test.describe('History on a phone — Hide, the bar, Show (D339, D344, D345)', (
     await page.click('.chgwin .win-hide')
     const bar = page.locator('.chgwin.bar')
     await expect(bar).toBeVisible()
-    await expect(bar.locator('.cw-barbtn')).toHaveText(/^History on · \d+ changes?\s*Show ▴$/)
+    await expect(bar.locator('.cw-barbtn')).toHaveText(/^History on · \d+ entr(y|ies)\s*Show ▴$/)
     const bb = (await bar.boundingBox())!
     expect(Math.round(PHONE.height - (bb.y + bb.height)), 'the bar sits at the bottom').toBe(12)
     /* the changed seat, brought into view, is not under the bar and wears its dot; a tap raises its bubble.
@@ -289,7 +289,7 @@ test.describe('History on a phone — Hide, the bar, Show (D339, D344, D345)', (
     expect(g.showInk, 'Show ▴ in the app’s cyan').toBe('rgb(59, 198, 232)')
     expect(g.xPlain, '✕ is plain, no box').toBe(true)
     expect(g.xSize, '✕ keeps its press area').toEqual([28, 28])
-    await expect(page.locator('.chgwin.bar .cw-barbtn')).toHaveText(/^History on · \d+ changes?\s*Show ▴$/)
+    await expect(page.locator('.chgwin.bar .cw-barbtn')).toHaveText(/^History on · \d+ entr(y|ies)\s*Show ▴$/)
   })
 
   for (const order of ['ALL AVAIL first', 'History first'] as const) {
