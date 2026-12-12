@@ -281,7 +281,7 @@ describe('the view-only week — published days', () => {
   })
 
   /* The separate "Working draft" stamp in the heading went with his D3498 (11 Dec 26, the approved fixed-places drawing
-     draws none — chat 365, html.ts dayStatHTML): the selector itself reads "Working draft — not issued" and the band under
+     draws none — chat 365, html.ts dayStatHTML) and stays gone by his D3961 (12 Dec 26, look only): the selector itself reads "Working draft — not issued" and the band under
      the Signed line says it, so the test holds those two and that no stamp comes back. */
   it('the working choice shows the live copy under a banner, the selector naming the working draft, no separate stamp', async () => {
     await pick($('#vWeek select[data-vwork="0"]') as unknown as HTMLSelectElement, 'working')
