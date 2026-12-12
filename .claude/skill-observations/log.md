@@ -3423,6 +3423,7 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** three chats opened within minutes of each other each took 372: each scanned the pushed branches' HANDOFF.md, found 371 the highest, and took the next. Two had not pushed yet, so none could see the others. The clash surfaced only when one messaged another about shared work; one renumbered its unpushed branch and commits.
 **Suggested improvement:** in the handoff skill's opening line and in the new chat's first steps: before taking a number, list the live chats (ListAgents) and read each title's number, not only the pushed branches; then tell every live chat the number taken in one short message. The opening line could also hand out a number per chat when one handoff starts several.
 **Principle:** a counter shared by parallel workers cannot be read from what is already published; claim it where the other workers can see the claim before their own work is published.
+met again 13 Dec 26: chat 378 (the count's bug check) was opened as "chat 376"; ListAgents showed 376 and 377 already taken by live chats' titles, so it took 378 and renamed its own title at once — the opening line's "check it against … the live chats" step caught it.
 
 ### Observation 1335: A long prompt goes to a CLI agent on its input, not as an argument
 
