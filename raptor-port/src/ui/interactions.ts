@@ -26,7 +26,7 @@ import { schedWrite, schedWriteValue, SCHED_TYPES, commitUnpublish } from '../st
 import { refuseForTime } from '../state/timeguard'
 import { gapBoxesIn } from './timegap-paint'
 import { oilCreditBidAgainst, createOilPeriodFor, showPeriodOf } from '../leavewar/sync'
-import { scrollToWarnFocus, queueHold, warnWeekId, bringIntoView } from './highlights'
+import { scrollToWarnFocus, queueHold, warnWeekId, bringIntoView, bringDayIntoView } from './highlights'
 import { STORE_CFG, addStore, delStore, renameStore, moveStore, storesSave, storesText } from '../engine'
 import { logAction } from '../engine/editlog'
 import { esc } from '../state/view'
@@ -118,9 +118,8 @@ function jumpToWarnLine(k: string, di: any) {
 }
 
 /* As for Undo (boardland.ts), measure the visible part of the actual list under its bar. The board scrolls
-   its column, the phone's list or the whole board depending on layout. Move only vertically, just enough for
-   the selector and its ring: scrollIntoView could also pan the week or the zoomed board. */
-function showPlanSelector(to: HTMLElement, surface: Element) {
+   its column, the phone's list or the whole board vertically, depending on layout. */
+function showPlanSelector(to: HTMLElement, surface: Element, di: number) {
   const board = surface.id === 'schedBoard'
   let sc = document.scrollingElement
   if (board) {
@@ -134,14 +133,32 @@ function showPlanSelector(to: HTMLElement, surface: Element) {
   const bottom = Math.min(list?.bottom ?? innerHeight, innerHeight)
   const r = to.getBoundingClientRect()
   const zoom = sc.currentCSSZoom || 1
-  const ring = 4 * zoom  // 2px outline, 2px offset (D1646, D3990)
+  const ring = 4 * (to.currentCSSZoom || 1)  // 2px outline, 2px offset (D1646, D3990)
   if (r.top - ring < top) sc.scrollTop += Math.floor((r.top - ring - top) / zoom)
   else if (r.bottom + ring > bottom) sc.scrollTop += Math.ceil((r.bottom + ring - bottom) / zoom)
+
+  /* The week and the wide board pan sideways at their outer box. On a phone the board's day can be
+     zoomed inside that box, so the ring follows the selector's zoom and the scroll follows the box's. */
+  const box = surface.getBoundingClientRect()
+  const left = Math.max(0, box.left), right = Math.min(innerWidth, box.right)
+  const dx = (rect: DOMRect) => Math.min(0, rect.left - ring - left) || Math.max(0, rect.right + ring - right)
+  let move = dx(r)
+  if (move && !board) {
+    // D2295: use the day arrow's landing. If the day's front is already visible, its selector can still be cut off.
+    bringDayIntoView(di)
+    move = dx(to.getBoundingClientRect())
+  }
+  if (move) {
+    const pixels = move / (surface.currentCSSZoom || 1)
+    surface.scrollBy({ left: pixels < 0 ? Math.floor(pixels) : Math.ceil(pixels), behavior: 'instant' })
+    if (!board) hsSync()
+  }
 }
 
-/* WHERE THE KEYS GO WHEN THE LOOK REDRAWS OR CLOSES. Arming Load puts them on Keep editing (the safe
-   answer), which puts them back on Load ([BANNER-OLD-FINDS] L1). Closing returns them to the day's live
-   selector unless a window took them ([LOOK-CLOSE-KEYS]). The week stays behind the board, which redraws
+/* WHERE THE KEYS GO WHEN THE LOOK REDRAWS OR CLOSES. Design guide §2: arming Load puts the keys on the
+   SAFE answer, Keep editing. "When it closes, the keyboard goes back to the button that opened it" — back
+   to Load after Keep editing ([BANNER-OLD-FINDS] L1), or the day's plans selector when the look closes
+   ([LOOK-CLOSE-KEYS]), unless a window took the keys. The week stays behind the board, which redraws
    a moment later, so wait for the replacement on the surface pressed. */
 function keysAfterBanner(surface: Element | null, di: number, button?: 'restore' | 'restcancel') {
   if (!surface) return
@@ -151,8 +168,10 @@ function keysAfterBanner(surface: Element | null, di: number, button?: 'restore'
     const to = surface.querySelector<HTMLElement>(sel)
     if (to) {
       if (!button && document.activeElement !== document.body) return
-      to.focus({ preventScroll: true })
-      if (!button && document.activeElement === to) showPlanSelector(to, surface)
+      if (button) to.focus()
+      else to.focus({ preventScroll: true })
+      // !button leaves L1's scrolling to the browser.
+      if (!button && document.activeElement === to) showPlanSelector(to, surface, di)
     } else if (++tries < 5) requestAnimationFrame(look)
   }
   requestAnimationFrame(look)

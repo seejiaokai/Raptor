@@ -333,17 +333,17 @@ const keysOnPlanMenu = (page: Page) => page.evaluate(() => {
   return { planMenu: !!a?.matches('[data-planmenu="0"]'), onBoard: !!a?.closest('#schedBoard') }
 })
 /* a never-published Monday with two saved plans, the look at the plan that is not the working copy up */
-async function lookAtOtherPlan(page: Page, onBoard: boolean) {
+async function lookAtOtherPlan(page: Page, onBoard: boolean, day = 0) {
   await page.setViewportSize(DESK)
   await login(page, 'a')
   await go(page, 'editsched')
-  await page.evaluate((onBoard) => {
+  await page.evaluate(({ onBoard, day }) => {
     const w = window as any
-    w.draftDup(0); w.afterSchedMutate()
-    if (onBoard) w.openScheduler(0)
-    w.setDayPreview(0, 'd:' + w.dayDrafts(0)[0].id)
-  }, onBoard)
-  await page.waitForSelector(`${onBoard ? BOARD_BAR : WEEK_BAR} [data-draftgo]`, { state: 'visible' })
+    w.draftDup(day); w.afterSchedMutate()
+    if (onBoard) w.openScheduler(day)
+    w.setDayPreview(day, 'd:' + w.dayDrafts(day)[0].id)
+  }, { onBoard, day })
+  await page.waitForSelector(`${onBoard ? BOARD_BAR : '#eWeek .dprev-bar'} [data-draftgo="${day}"]`, { state: 'visible' })
 }
 /* With nothing waiting, Load closes at once whether the Original is current or AL1 has since gone out. */
 async function lookNothingToDiscard(page: Page, onBoard: boolean, older = false) {
@@ -367,6 +367,96 @@ async function lookNothingToDiscard(page: Page, onBoard: boolean, older = false)
   }, { onBoard, older })
   await page.waitForSelector(onBoard ? BOARD_BAR : WEEK_BAR, { state: 'visible' })
 }
+
+test('LOOK-CLOSE-KEYS L1: the browser still reveals Keep editing and Load if the banner scrolled away', async ({ page }) => {
+  await lookArmable(page, false)
+  const load = page.locator(`${WEEK_BAR} [data-restore]`)
+  const keep = page.locator(`${WEEK_BAR} [data-restcancel]`)
+  await load.focus()
+  for (const [from, to] of [[load, keep], [keep, load]]) {
+    await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' }))
+    await expect(from).toBeFocused()
+    await expect(from).not.toBeInViewport()
+    await page.keyboard.press('Enter')
+    await expect(to).toBeFocused()
+    await expect(to).toBeInViewport({ ratio: 1 })
+  }
+})
+
+// The live selector can be in a different place from the preview's. Measure the ring on the replacement.
+async function selectorInSight(page: Page, surface: string, day: number) {
+  const selector = page.locator(`${surface} [data-planmenu="${day}"]:not(.pv)`)
+  await expect(selector).toBeFocused()
+  const gaps = await selector.evaluate((el, surface) => {
+    const box = document.querySelector(surface)!.getBoundingClientRect()
+    const r = el.getBoundingClientRect()
+    const ring = 4 * el.currentCSSZoom
+    return { left: r.left - ring - Math.max(0, box.left), right: Math.min(innerWidth, box.right) - r.right - ring,
+      onTop: el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) }
+  }, surface)
+  expect(gaps.left, 'the ring clears the left edge').toBeGreaterThanOrEqual(0)
+  expect(gaps.right, 'the ring clears the right edge').toBeGreaterThanOrEqual(0)
+  expect(gaps.onTop, 'the selector is reachable at its centre').toBe(true)
+  return gaps
+}
+
+for (const hidden of [true, false]) {
+  test(`LOOK-CLOSE-KEYS week sideways: Switch with Monday's selector ${hidden ? 'past the left edge' : 'already in sight'}`, async ({ page }) => {
+    await lookAtOtherPlan(page, false)
+    const button = page.locator(`${WEEK_BAR} [data-draftgo]`)
+    await button.focus()
+    const before = await button.evaluate((button, hidden) => {
+      const week = document.querySelector('#eWeek')!
+      const selector = week.querySelector('[data-planmenu="0"]')!
+      const box = week.getBoundingClientRect()
+      const r = selector.getBoundingClientRect()
+      // Even in the clear case, slide the day's front edge off screen to catch an unnecessary day jump.
+      week.scrollBy({ left: Math.ceil((hidden ? r.right + 12 : r.left - 20) - box.left), behavior: 'instant' })
+      const s = selector.getBoundingClientRect(), b = button.getBoundingClientRect()
+      return { x: week.scrollLeft, past: s.right <= box.left, clear: s.left >= box.left + 4,
+        switchVisible: b.left >= box.left && b.right <= box.right }
+    }, hidden)
+    expect(before.x).toBeGreaterThan(20)
+    expect(before).toMatchObject({ past: hidden, clear: !hidden, switchVisible: true })
+    await page.keyboard.press('Enter')
+    await selectorInSight(page, '#eWeek', 0)
+    const x = await page.locator('#eWeek').evaluate(week => week.scrollLeft)
+    expect(x, 'D2295: bring Monday to the usual margin only if needed').toBe(hidden ? 0 : before.x)
+  })
+}
+
+test('LOOK-CLOSE-KEYS week sideways: Back with Wednesday in view but its selector past the right edge', async ({ page }) => {
+  await lookAtOtherPlan(page, false, 2)
+  const button = page.locator('#eWeek [data-golive="2"]')
+  await button.focus()
+  await button.evaluate(el => {
+    const week = document.querySelector('#eWeek')!
+    week.scrollBy({ left: Math.ceil(el.getBoundingClientRect().right - week.getBoundingClientRect().right) + 1, behavior: 'instant' })
+  })
+  await expect(button).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('#eWeek [data-planmenu="2"]')).not.toBeInViewport()
+  await page.keyboard.press('Enter')
+  const gaps = await selectorInSight(page, '#eWeek', 2)
+  expect(gaps.right, 'only enough movement for the ring').toBeLessThan(1)
+})
+
+test("LOOK-CLOSE-KEYS board sideways: Switch in the phone's desktop layout with the day zoomed in", async ({ page }) => {
+  await lookAtOtherPlan(page, true)
+  await page.setViewportSize({ width: 402, height: 874 })
+  await page.locator('#sbMore').click()
+  await page.locator('#sbMoreWide').click()
+  await page.locator('#schedBoard.sb-wide .sb-main').evaluate(el => (el as HTMLElement).style.setProperty('--sbz', '1.5'))
+  const button = page.locator(`${BOARD_BAR} [data-draftgo]`)
+  await button.focus()
+  await expect(button).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('#schedBoard [data-planmenu="0"]')).not.toBeInViewport()
+  const week = page.locator('#eWeek')
+  const x = await week.evaluate(el => el.scrollLeft)
+  await page.keyboard.press('Enter')
+  const gaps = await selectorInSight(page, '#schedBoard', 0)
+  expect(gaps.left, 'only enough movement for the zoomed ring').toBeLessThan(1)
+  expect(await week.evaluate(el => el.scrollLeft)).toBe(x)
+})
 
 test("LOOK-CLOSE-KEYS D3990: the week's plans selector has the cyan ring under the keys only", async ({ page }) => {
   await lookNothingToDiscard(page, false)
