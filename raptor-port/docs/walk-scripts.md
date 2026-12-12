@@ -414,13 +414,15 @@ list.
 
 - **`breaks.mjs` runs the list's guard tests unbroken first, and counts a break CAUGHT only from vitest's own report:**
   a failed assertion in a test that passed unbroken. A timeout, a file that did not load or ran no test, or guards
-  already failing unbroken is ERROR, never CAUGHT; a break whose file is gone is SKIPPED. Any break not CAUGHT ends the
-  run red (exit 1), on his PC as on GitHub ([CHECKS-ON-GITHUB], D3500).
+  already failing unbroken is ERROR, never CAUGHT; a break whose `find` is not in its file exactly once, or whose file
+  is gone, is SKIPPED. Any break not CAUGHT ends the run red (exit 1), on his PC as on GitHub ([CHECKS-ON-GITHUB],
+  D3500).
 - **A unit list can run on GitHub's machines instead, split across up to eight** — the branch pushed with the list and
   the code it breaks: `gh workflow run breaks.yml --ref <branch> -f list=scripts/handpass/breaks/<list>.json
-  [-f only=1,4,7] [-f machines=4]`. Read the run's summary (`gh run view <id>`): one table, every break's result and
-  machine, red unless every break is CAUGHT and every machine reported; each machine's results: `gh run download <id>`.
-  Nothing broken leaves a machine. Browser and walk lists stay on his PC for now ([BREAKS-BROWSER-ON-GITHUB]).
+  [-f only=1,4,7] [-f machines=4]`. Read the run's summary — on the run's page, or printed in its `report` job's log
+  (`gh run view <id> --log`): one table, every break's result and machine, red unless every break is CAUGHT and every
+  machine reported; each machine's results: `gh run download <id>`. Nothing broken leaves a machine. Browser and walk
+  lists stay on his PC for now ([BREAKS-BROWSER-ON-GITHUB]).
 
 - **Commit first, and break where nobody is reading.** The runner restores the exact bytes it changed. By hand,
   restore from a copy taken just before the break — never `git checkout` / `git restore` on a file with uncommitted

@@ -7,7 +7,7 @@
 
      node scripts/ci/breaks-plan.mjs plan <list> "<only>" <machines> "<plant>"   the machines and their numbers (GITHUB_OUTPUT)
      node scripts/ci/breaks-plan.mjs prepare <list> "<plant>" <out.json>         the list a machine runs (the plant applied)
-     node scripts/ci/breaks-plan.mjs report <plan.json> <results dir>            the table; red unless every break CAUGHT
+     node scripts/ci/breaks-plan.mjs report <plan.json> <results dir> [<list>]       the table; red unless every break CAUGHT
 
    and the verdict of one break's run (verdictOf), which breaks.mjs imports, so his PC and GitHub judge alike.
 

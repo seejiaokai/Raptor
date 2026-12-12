@@ -3399,6 +3399,8 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** in "Verify RED", for a guard built in layers, break each layer alone (with the others intact) and require a test to fail for each; a layer no test misses when removed gets its own direct test or is dropped as dead weight. Run the new assertions once on the unbroken code before trusting them.
 **Principle:** a guard behind another guard is only tested if some test removes it while the front guard still stands; and an assertion that fails on good code is evidence about the world, not just a bad test — find out which.
 
+Met again 12 Dec 26 (chat 370, [CHECKS-ON-GITHUB] fix round 2, the secrets self-test's check 5d): a check meant to prove the LANDED pass found its planted fake, but the fake sat in a commit the FIRST pass also reads, so the check passed with the landed pass switched off (a blind reader's finding). Guard proposed: for a scan built of several passes, each planted fake sits where only the pass under test can see it, and the proof switches that pass off in a scratch run and requires the check to go red — done here (5d and 3 went red, the file restored byte for byte).
+
 ### Observation 1330: A standing line written before its change is live must not carry the writing date as its start
 
 **Status:** OPEN

@@ -8,8 +8,9 @@
 #
 # STARTED BY HAND ONLY, on the branch under test (it must be pushed, with the list and the code it breaks):
 #   gh workflow run breaks.yml --ref <branch> -f list=scripts/handpass/breaks/<list>.json [-f only=1,4,7] [-f machines=4]
-# then read the run's summary (`gh run view <id>`) — the same facts the PC run prints — and, for each machine's own
-# results, `gh run download <id>`. A branch made before this file reached `main` needs `main` brought in first (GitHub
+# then read the run's summary — on the run's page, or printed in the `report` job's log (`gh run view <id> --log`;
+# plain `gh run view` does not show it) — the same facts the PC run prints — and, for each machine's own results,
+# `gh run download <id>`. A branch made before this file reached `main` needs `main` brought in first (GitHub
 # reads the workflow from the branch). A hand start is its own event: it never cancels or restarts a pull request's
 # own checks. `plant=<n>` is for proving the job itself: break n's tests are swapped, inside the run, for a file that
 # cannot see it, so the run must end red with n NOT CAUGHT.
