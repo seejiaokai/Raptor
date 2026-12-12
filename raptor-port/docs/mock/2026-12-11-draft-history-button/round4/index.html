@@ -63,6 +63,7 @@ a{color:var(--cyan)}
 <li><span class="qn">N7</span>The day's ⓘ panel: drop "N changes", as the heading did? <b>Recommend A</b>, drop it. <a href="#n7">Card</a></li>
 <li><span class="qn">N8</span>View-only's "Working draft" chip: keep it gone? <b>Recommend A</b>, keep it gone. <a href="#n8">Card</a></li>
 </ol>
+<p style="margin-top:8px"><b>Second opinion:</b> Astra, reading the cards without my recommendations, also picks A on all eight.</p>
 <p class="soft" style="margin-top:8px">Answer by number and letter, for example "N1 A, N2 A, … N8 A". N1 to N4 shape the count before it is built; N5 to N8 are about screens already built.</p>
 </div>
 
@@ -80,14 +81,14 @@ a{color:var(--cyan)}
 
 <div class="q" id="n2">
 <h3><span class="qn">N2</span>Someone changed a place before you saw it, then you changed that same place. Is their change still new to you?</h3>
-<p class="ex"><b>Example:</b> Hex (scheduler) moves Tally from SODB to MASS BRIEF. Before opening the changes, Saber (scheduler) puts Viper on MASS BRIEF in Tally's place.</p>
+<p class="ex"><b>Example:</b> Hex (scheduler) moves Tally from SODB to MASS BRIEF. Before marking anything seen, Saber (scheduler) puts Viper on MASS BRIEF in Tally's place.</p>
 <div class="choice rec"><span class="letter">A</span><b>MASS BRIEF is not new</b>: Saber has just set it himself. SODB, which Tally left, still counts "1 new". <span class="tag">Recommended</span></div>
 <div class="choice"><span class="letter">B</span><b>MASS BRIEF stays new</b>, with its tag, until Saber marks it seen.</div>
 </div>
 
 <div class="q" id="n3">
 <h3><span class="qn">N3</span>One input changed. Should "new" count it once, as "pending" does?</h3>
-<p class="ex"><b>Example:</b> Ranger (member) moves his Tuesday dentist appointment from 09:00 to 10:00. On a published day that reads "1 pending". As designed, a day not yet published could read "2 new" for it: one for the input, one for its row on the schedule.</p>
+<p class="ex"><b>Example:</b> Ranger (member) moves his Tuesday dentist appointment, which has a row on the schedule, from 09:00 to 10:00. On a published day Saber (scheduler) sees "1 pending". As designed, on a day not yet published Saber could see "2 new" for it: one for the input, one for its row.</p>
 <div class="choice rec"><span class="letter">A</span><b>Count it once, as "pending" does.</b> One thing changed, one count. A little more work to build. <span class="tag">Recommended</span></div>
 <div class="choice"><span class="letter">B</span><b>Let it read 2 or 3 sometimes.</b> The window still lists each line.</div>
 </div>
@@ -113,7 +114,7 @@ a{color:var(--cyan)}
 
 <div class="q" id="n6">
 <h3><span class="qn">N6</span>On View-only Sched, should a published day show the History button?</h3>
-<p class="ex"><b>Example:</b> Ranger (member) opens View-only Sched on Wednesday, published as AL6 with nothing waiting. Its heading has no way into Wednesday's history.</p>
+<p class="ex"><b>Example:</b> Ranger (member) opens View-only Sched on Wednesday, published as AL6 with nothing waiting. Its heading has no way into Wednesday's history; to reach it he must first switch the selector to "Working draft".</p>
 <figure class="phone"><img src="img/r4/P-view-issued.png" alt="Wednesday's heading on View-only Sched on a phone, with no History button"><figcaption>Today on your iPhone: no History button on the published face.</figcaption></figure>
 <div class="choice rec"><span class="letter">A</span><b>Yes, the clock alone</b>, as on every other day. Members can open the full history. <span class="tag">Recommended</span></div>
 <div class="choice"><span class="letter">B</span><b>No.</b> The published face shows only what went out.</div>
