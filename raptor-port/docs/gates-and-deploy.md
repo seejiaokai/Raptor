@@ -576,6 +576,11 @@ the Now block at the top of this file is current.*
 
 ## Deploy — the traps, all still live
 
+- **ON GITHUB'S WINDOWS MACHINE A STEP'S PROCESSES STOP WHEN THE STEP ENDS (met 13 Dec 26, [WALK-TRIAL-2]).** A server
+  started in one step was served and checked, then gone 5 s later when the next step's walk opened its first page
+  (connection refused, all six machines). Start a server and use it in the same step there (`walk-trial.yml`, "Serve and
+  walk"); and start it from PowerShell, so its process number is a real Windows one — a Git Bash `$!` is not.
+
 - **ANOTHER CHECKOUT'S PREVIEW CAN HOLD 4173, AND A BROWSER TEST THEN TESTS ITS BUILD (met 16 Oct 26, Quals' one row).**
   Locally the browser tests reuse a server already on their port, so with another worktree's `vite preview` left on
   4173 they ran against that checkout's OLD app and failed on what this change had removed. Before a browser run in a
