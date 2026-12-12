@@ -50,74 +50,76 @@ surface no · roles no (the four keep their gates; members never reach the edit 
 
 Each run's log: `D:/raptor-work/372/walks/walk-run.txt` (walk 1), `walk-run-r1.txt`, `walk-run-r2.txt`. Tally: walk 1 52
 pass, 8 recorded (the two faults below, three older drops, Undo); re-walk 1 54 pass, 7 recorded, 2 failed (G1 not yet
-walked; the board's 12c premise — see the note); re-walk 2 56 pass, 7 recorded, 1 failed (the same premise, explained).
+walked; the board's 12c premise — see the note); re-walk 2 56 pass, 7 recorded, 1 failed (the same premise, explained);
+re-walk 3 (`walk-run-r3.txt`, with S12e) 57 pass, 7 recorded, 1 failed (the same premise, explained).
 
-| Case | Walk 1 — the build (`8495c759f`) | Re-walk 1 — fix round 1 (`eb8a44046`) | Re-walk 2 — fix round 2 (`55717c209`) |
-|---|---|---|---|
-| S1 — week (a) by Enter | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S1 — week (a) by Space | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S1 — week (b) by Enter | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S1 — week (b) by Space | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S1 — week (c) by Enter | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S1 — week (c) by Space | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S1 — week (d) by Enter | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S1 — week (d) by Space | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S1 — board (a) by Enter | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S1 — board (a) by Space | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S1 — board (b) by Enter | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S1 — board (b) by Space | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S1 — board (c) by Enter | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S1 — board (c) by Space | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S1 — board (d) by Enter | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S1 — board (d) by Space | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S1t — CPU 6x board (c) | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S1t — CPU 6x board (d) | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S1t — CPU 6x board (b) | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S1t — CPU 6x week (c) | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S1t — CPU 6x week (d) | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S1t — CPU 6x week (b) | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S2 — week: Thursday's Back by keys, Wednesday's look up | PASS: day 3 selector | PASS: day 3 selector | PASS: day 3 selector |
-| S2 — board: Thursday's Back by keys, Wednesday's look up | PASS: day 3 selector | PASS: day 3 selector | PASS: day 3 selector |
-| S3 — week: Load the Original over AL1, one Enter | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S3 — board: Load the Original over AL1, one Enter | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S6 — week: after the landing no menu; a fresh Enter opens it | PASS:  — menu open | PASS:  — menu open | PASS:  — menu open |
-| S6 — board: after the landing no menu; a fresh Enter opens it | PASS:  — menu open | PASS:  — menu open | PASS:  — menu open |
-| S6h — week (c) held Enter | RECORD: inside the plans menu — menu open | RECORD: day 0 selector | RECORD: day 0 selector |
-| S6h — week (d) held Enter | RECORD: inside the plans menu — menu open | RECORD: day 0 selector | RECORD: day 0 selector |
-| S6h — board (c) held Enter | RECORD: inside the plans menu — menu open | RECORD: day 0 selector | RECORD: day 0 selector |
-| S6h — board (d) held Enter | RECORD: inside the plans menu — menu open | RECORD: day 0 selector | RECORD: day 0 selector |
-| S8 — mouse: week (a) | PASS: the page | PASS: the page | PASS: the page |
-| S8 — mouse: week (b) | PASS: the page | PASS: the page | PASS: the page |
-| S8 — mouse: week (c) | PASS: the page | PASS: the page | PASS: the page |
-| S8 — mouse: week (d) | PASS: the page | PASS: the page | PASS: the page |
-| S8 — mouse: board (a) | PASS: the page | PASS: the page | PASS: the page |
-| S8 — mouse: board (b) | PASS: the page | PASS: the page | PASS: the page |
-| S8 — mouse: board (c) | PASS: the page | PASS: the page | PASS: the page |
-| S8 — mouse: board (d) | PASS: the page | PASS: the page | PASS: the page |
-| S8k — week: Tab to Back, then a mouse click | PASS: the page | PASS: the page | PASS: the page |
-| S8t — phone tap: week (c) | PASS: the page | PASS: the page | PASS: the page |
-| S8t — phone tap: week (d) | PASS: the page | PASS: the page | PASS: the page |
-| S9 — week: Tab x3 then Shift+Tab x5 from the landing | PASS:  | PASS:  | PASS:  |
-| S9 — board: Tab x3 then Shift+Tab x5 from the landing | PASS:  | PASS:  | PASS:  |
-| S10 — week: arm, Keep editing, Back | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S10 — board: arm, Keep editing, Back | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S11 — board: selector → menu → plan → Back, keys only, x3 | PASS: day 0 selector / day 0 selector / day 0 selector | PASS: day 0 selector / day 0 selector / day 0 selector | PASS: day 0 selector / day 0 selector / day 0 selector |
-| S12 — week scrolled, the day head under the top bar: Switch by keys | RECORD: day 0 selector — under the top bar | PASS: day 0 selector | PASS: day 0 selector |
-| S12b — board scrolled, the selector under the board bar: Switch by keys | not in this walk | PASS: day 0 selector | PASS: day 0 selector |
-| S12d — week slid sideways, the selector past the left edge: Switch by keys | not in this walk | not in this walk | PASS: day 0 selector |
-| S12c — week: the selector already clear — nothing moves | not in this walk | FAIL: day 0 selector | PASS: day 0 selector |
-| S12c — board: the selector already clear — nothing moves | not in this walk | PASS*: day 0 selector | PASS*: day 0 selector |
-| S13 — board 1000x700, Back by keys | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S13p — phone size + keyboard: week Switch | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S13p — phone size + keyboard: board Switch | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
-| S14 — week: Switch after the plan was deleted | RECORD: the page — "That plan is no longer available" | RECORD: the page — "That plan is no longer available" | RECORD: the page — "That plan is no longer available" |
-| S14 — board: Switch after the plan was deleted | RECORD: the page — "That plan is no longer available" | RECORD: the page — "That plan is no longer available" | RECORD: the page — "That plan is no longer available" |
-| S15 — week: Undo then Redo after a keyboard Switch | RECORD: day 0 selector | RECORD: day 0 selector | RECORD: day 0 selector |
-| S4 — OIL list opened by a keyboard load on the board; closed by Later | PASS: kept by the OIL list; on its close: the page | PASS: kept by the OIL list; on its close: the page | PASS: kept by the OIL list; on its close: the page |
-| S4 — OIL list opened by a keyboard load on the board; closed by Escape | PASS: kept by the OIL list; on its close: the page | PASS: kept by the OIL list; on its close: the page | PASS: kept by the OIL list; on its close: the page |
-| S4 — OIL list opened by a keyboard load on the board; closed by Save | PASS: kept by the OIL list; on its close: the page | PASS: kept by the OIL list; on its close: the page | PASS: kept by the OIL list; on its close: the page |
-| S16 — View-only: a keyboard pick on the day's plans drop-down | PASS: SELECT.dver | PASS: SELECT.dver | PASS: SELECT.dver |
-| S13w — board, browser window started at 125%: Back by keys | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| Case | Walk 1 — the build (`8495c759f`) | Re-walk 1 — round 1 (`eb8a44046`) | Re-walk 2 — round 2 (`55717c209`) | Re-walk 3 — round 3 (`30806a9ae`) |
+|---|---|---|---|---|
+| S1 — week (a) by Enter | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S1 — week (a) by Space | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S1 — week (b) by Enter | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S1 — week (b) by Space | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S1 — week (c) by Enter | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S1 — week (c) by Space | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S1 — week (d) by Enter | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S1 — week (d) by Space | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S1 — board (a) by Enter | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S1 — board (a) by Space | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S1 — board (b) by Enter | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S1 — board (b) by Space | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S1 — board (c) by Enter | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S1 — board (c) by Space | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S1 — board (d) by Enter | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S1 — board (d) by Space | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S1t — CPU 6x board (c) | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S1t — CPU 6x board (d) | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S1t — CPU 6x board (b) | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S1t — CPU 6x week (c) | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S1t — CPU 6x week (d) | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S1t — CPU 6x week (b) | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S2 — week: Thursday's Back by keys, Wednesday's look up | PASS: day 3 selector | PASS: day 3 selector | PASS: day 3 selector | PASS: day 3 selector |
+| S2 — board: Thursday's Back by keys, Wednesday's look up | PASS: day 3 selector | PASS: day 3 selector | PASS: day 3 selector | PASS: day 3 selector |
+| S3 — week: Load the Original over AL1, one Enter | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S3 — board: Load the Original over AL1, one Enter | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S6 — week: after the landing no menu; a fresh Enter opens it | PASS:  — menu open | PASS:  — menu open | PASS:  — menu open | PASS:  — menu open |
+| S6 — board: after the landing no menu; a fresh Enter opens it | PASS:  — menu open | PASS:  — menu open | PASS:  — menu open | PASS:  — menu open |
+| S6h — week (c) held Enter | RECORD: inside the plans menu — menu open | RECORD: day 0 selector | RECORD: day 0 selector | RECORD: day 0 selector |
+| S6h — week (d) held Enter | RECORD: inside the plans menu — menu open | RECORD: day 0 selector | RECORD: day 0 selector | RECORD: day 0 selector |
+| S6h — board (c) held Enter | RECORD: inside the plans menu — menu open | RECORD: day 0 selector | RECORD: day 0 selector | RECORD: day 0 selector |
+| S6h — board (d) held Enter | RECORD: inside the plans menu — menu open | RECORD: day 0 selector | RECORD: day 0 selector | RECORD: day 0 selector |
+| S8 — mouse: week (a) | PASS: the page | PASS: the page | PASS: the page | PASS: the page |
+| S8 — mouse: week (b) | PASS: the page | PASS: the page | PASS: the page | PASS: the page |
+| S8 — mouse: week (c) | PASS: the page | PASS: the page | PASS: the page | PASS: the page |
+| S8 — mouse: week (d) | PASS: the page | PASS: the page | PASS: the page | PASS: the page |
+| S8 — mouse: board (a) | PASS: the page | PASS: the page | PASS: the page | PASS: the page |
+| S8 — mouse: board (b) | PASS: the page | PASS: the page | PASS: the page | PASS: the page |
+| S8 — mouse: board (c) | PASS: the page | PASS: the page | PASS: the page | PASS: the page |
+| S8 — mouse: board (d) | PASS: the page | PASS: the page | PASS: the page | PASS: the page |
+| S8k — week: Tab to Back, then a mouse click | PASS: the page | PASS: the page | PASS: the page | PASS: the page |
+| S8t — phone tap: week (c) | PASS: the page | PASS: the page | PASS: the page | PASS: the page |
+| S8t — phone tap: week (d) | PASS: the page | PASS: the page | PASS: the page | PASS: the page |
+| S9 — week: Tab x3 then Shift+Tab x5 from the landing | PASS:  | PASS:  | PASS:  | PASS:  |
+| S9 — board: Tab x3 then Shift+Tab x5 from the landing | PASS:  | PASS:  | PASS:  | PASS:  |
+| S10 — week: arm, Keep editing, Back | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S10 — board: arm, Keep editing, Back | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S11 — board: selector → menu → plan → Back, keys only, x3 | PASS: day 0 selector / day 0 selector / day 0 selector | PASS: day 0 selector / day 0 selector / day 0 selector | PASS: day 0 selector / day 0 selector / day 0 selector | PASS: day 0 selector / day 0 selector / day 0 selector |
+| S12 — week scrolled, the day head under the top bar: Switch by keys | RECORD: day 0 selector — under the top bar | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S12b — board scrolled, the selector under the board bar: Switch by keys | not in this walk | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S12d — week slid sideways, the selector past the left edge: Switch by keys | not in this walk | not in this walk | PASS: day 0 selector | PASS: day 0 selector |
+| S12e — week, crew panel folded: Thursday's Back by keys, then one ‹ | not in this walk | not in this walk | not in this walk | PASS: day 3 selector |
+| S12c — week: the selector already clear — nothing moves | not in this walk | FAIL: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S12c — board: the selector already clear — nothing moves | not in this walk | PASS*: day 0 selector | PASS*: day 0 selector | PASS*: day 0 selector |
+| S13 — board 1000x700, Back by keys | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S13p — phone size + keyboard: week Switch | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S13p — phone size + keyboard: board Switch | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
+| S14 — week: Switch after the plan was deleted | RECORD: the page — "That plan is no longer available" | RECORD: the page — "That plan is no longer available" | RECORD: the page — "That plan is no longer available" | RECORD: the page — "That plan is no longer available" |
+| S14 — board: Switch after the plan was deleted | RECORD: the page — "That plan is no longer available" | RECORD: the page — "That plan is no longer available" | RECORD: the page — "That plan is no longer available" | RECORD: the page — "That plan is no longer available" |
+| S15 — week: Undo then Redo after a keyboard Switch | RECORD: day 0 selector | RECORD: day 0 selector | RECORD: day 0 selector | RECORD: day 0 selector |
+| S4 — OIL list opened by a keyboard load on the board; closed by Later | PASS: kept by the OIL list; on its close: the page | PASS: kept by the OIL list; on its close: the page | PASS: kept by the OIL list; on its close: the page | PASS: kept by the OIL list; on its close: the page |
+| S4 — OIL list opened by a keyboard load on the board; closed by Escape | PASS: kept by the OIL list; on its close: the page | PASS: kept by the OIL list; on its close: the page | PASS: kept by the OIL list; on its close: the page | PASS: kept by the OIL list; on its close: the page |
+| S4 — OIL list opened by a keyboard load on the board; closed by Save | PASS: kept by the OIL list; on its close: the page | PASS: kept by the OIL list; on its close: the page | PASS: kept by the OIL list; on its close: the page | PASS: kept by the OIL list; on its close: the page |
+| S16 — View-only: a keyboard pick on the day's plans drop-down | PASS: SELECT.dver | PASS: SELECT.dver | PASS: SELECT.dver | PASS: SELECT.dver |
+| S13w — board, browser window started at 125%: Back by keys | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector | PASS: day 0 selector |
 
 *PASS\*: the board's scroller did not move (0 before and after); the selector's 63px drop is the board's own redraw when the banner goes — the same after a mouse Switch (`probe-12c-board.mjs`).
 
@@ -138,11 +140,11 @@ place of a press:
 
 ## The pictures
 
-Every run's pictures in `D:/raptor-work/372/walks/2026-12-12-look-close-keys{,-r1,-r2}/` (47, 48 and 49); the deciding six
+Every run's pictures in `D:/raptor-work/372/walks/2026-12-12-look-close-keys{,-r1,-r2,-r3}/` (47, 48, 49 and 50); the deciding seven
 kept in `kept/2026-12-12-look-close-keys/`: `w1-week-ring-D3990.png` (the week's cyan ring after a keyboard Back),
 `w1-F1-held-enter-menu.png` (walk 1: a held Enter left the keys inside the plans menu), `w1-F4-under-top-bar.png` (walk
 1: the selector under the top bar), `r2-F4-fixed.png`, `r2-G1-fixed-sideways.png`, `r2-phone-tap-no-ring.png` (a tap:
-no ring). Each opened by the host. No picture of the day that has everything on it: the change moves only where the
+no ring), `r3-H1-fixed-crew-folded.png` (the crew panel folded: Thursday's selector clear of the CREW tab). Each opened by the host. No picture of the day that has everything on it: the change moves only where the
 keys land after the look closes, on one day head; no row, seat or kind of entry draws differently (so the five-minute
 check's second point is answered by that reason, not a picture).
 
@@ -166,10 +168,10 @@ None: no console error, page error or failed request in any walked case of any o
 
 ## The gate counts
 
-GitHub's run on the build and on fix round 1: every check green — build, code check, geometry 4 + 4 shards, unit 4 + 4,
+GitHub's run on fix round 2: every check green, the secrets scan too. On the build and on fix round 1: every check green — build, code check, geometry 4 + 4 shards, unit 4 + 4,
 tracker smoke, docs guard, held by the runners — except the secrets scan, which failed on a tool fault, not a secret
 ("nothing found in this change"; its merge pass could not fetch a merge's files on GitHub — chat 375's, its fix waiting
-for his "merge live"). On his PC, chat 374 ran after each round: the build, `lookbanner.spec.ts` (58, then 70, then 75
+for his "merge live"). On his PC, chat 374 ran after each round: the build, `lookbanner.spec.ts` (58, then 70, 75, 80
 — all passing), the three unit files 179/179, the code check clean.
 
 ## What the walk found, and each disposition
@@ -181,5 +183,30 @@ for his "merge live"). On his PC, chat 374 ran after each round: the build, `loo
 | F3 | A plan or version gone meanwhile: the keys fall to the page | the code read; walk S14 | older | filed, [LOOK-CLOSE-OTHER-KEYS] (2), (3) |
 | F4 | The keys on a selector hidden under the top bar | walk 1 S12 | new with the build | fixed, fix round 1; re-walked (S12, S12b) |
 | G1 | The keys on a selector out of sight sideways | the read of fix round 1 | new with fix round 1 | fixed, fix round 2; re-walked (S12d) |
+| H1 | The crew panel folded: the selector moved just inside the window, its end under the CREW tab | the read of fix round 2; reproduced by the host (`probe-h1h2-thu.mjs`) | new with fix round 2 | fixed, fix round 3 (the day lands where a day arrow lands it, D2295); re-walked (S12e) |
+| H2 | After round 2's sideways move the day arrows were not told: the next ‹ could count from an older burst | the read of fix round 2 (by reading) | new with fix round 2 | fixed with H1 (the landing tells the arrows); S12e: one ‹ moved exactly one day |
 | — | After a keyboard close on a scrolled board, the board moves back up to the day's sign strip (S12b: about 2,400px) | walk r1 | by design (the guide: the keys never hidden) | shown to him at his look |
 | — | The board's selector drops 63px after a Switch | walk r1, r2 S12c | not a fault: the board's own redraw, the same after a mouse Switch; nothing scrolls | explained |
+
+## The code read
+
+Every Astra build is read by a fresh, blind Opus (his D3941; Astra never reads its own). Four reads, each blind to the
+walks and to every other read, each with the finder brief and the demo-data exclusion; each brief and report in
+`D:/raptor-work/372/read/` (`brief.md`, `fix1-brief.md`, `fix2-brief.md`, `fix3-brief.md`; `opus-read.md`,
+`opus-fix1-read.md`, `opus-fix2-read.md`, `opus-fix3-read.md`). Every claim run as a test by the host before it counted:
+- **The build (`8495c759f`):** F1 (held Enter) — its proof failed, reproduced; F2 (the OIL list's close) — reproduced,
+  older, filed; F3 (a plan or version gone) — by reading, older, filed (the walk's S14 showed the plan case).
+- **Fix round 1 (`eb8a44046`):** G1 (sideways) — its proof failed (11.9px past the edge), reproduced; L1's scroll — fixed
+  with it.
+- **Fix round 2 (`55717c209`):** H1 — its proof's set-up did not arise; the host reproduced it with Thursday
+  (`probe-h1h2-thu.mjs`); H2 — by reading, fixed with H1, S12e shows one ‹ moving one day.
+- **Fix round 3 (`30806a9ae`):** no finding; its two proofs (Undo with the day's front in sight moves nothing; the phone
+  week in sight moves nothing) pass. One older matter by reading — the banner's own landings under the folded CREW tab
+  — filed in [LOOK-CLOSE-OTHER-KEYS] (4).
+- **Tidiness, filed not fixed:** `bringDayIntoView`'s comment still describes Undo only; the selector's box read twice in
+  `showPlanSelector`; the list of covering chrome (`.week-nav`, the folded CREW tab) has no pointer to the stylesheet.
+
+No security read: sign-in, permissions and what one person sees of another are untouched. No reads owed.
+
+Walk: docs/handpass/2026-12-12-look-close-keys.md · 194 pictures (47 + 48 + 49 + 50) · 2 surfaces · 64 cases, four times
+· MISSING: none open — F1, F4, G1, H1, H2 fixed and re-walked; F2, F3 and the CREW-tab landing filed ([LOOK-CLOSE-OTHER-KEYS])
