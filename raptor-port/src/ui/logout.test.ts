@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { logOut, setReloadSeam, reloadHeldForNote, reloadNowForSignIn, signInWaitsForReload } from './logout'
+import { logOut, logOut as pressLogOut, setReloadSeam, reloadHeldForNote, reloadNowForSignIn, signInWaitsForReload } from './logout'
 import { Postman } from '../storage/postman'
 import { Whiteboard } from '../storage/whiteboard'
 import { emptySnapshot, type Backend } from '../storage/backend'
@@ -232,7 +232,26 @@ describe('sign-out', () => {
        person in on the old page, and the owed reload then gave up; and a second press after the reload was called,
        before the browser replaced the page, signed in there too. */
     describe('N3, N4 — nobody is let in on the old page', () => {
-      afterEach(async () => { await docBoot(null) })
+      /* A TEST THAT FAILS IN THE MIDDLE OF A SEND MUST NOT HOLD UP THE NEXT ONE ([TEST-DIET], his D3908). A page has one
+         sign-out at a time (logout.ts: a press while one runs joins it). A test that failed before landing its slow
+         saver's send (slowSaver, below) left that sign-out waiting for ever, and every later test's press joined it and
+         sat out the runner's 20 s limit: a caught break read as a file that never finished (over 5 minutes, chat 355's
+         break 25). So a send still held when a test ends is landed here, under fake timers so nothing it starts
+         outlives the test, and every sign-out this block started is waited for — its own end, never a fixed time. A
+         test that passes has landed its own, and this does nothing more than wait on what has already ended. */
+      const held = new Set<() => void>()
+      const running = new Set<Promise<boolean>>()
+      const logOut = (): Promise<boolean> => {
+        const out = pressLogOut()
+        running.add(out)
+        out.then(() => running.delete(out), () => running.delete(out))
+        return out
+      }
+      afterEach(async () => {
+        if (held.size) { vi.useFakeTimers(); [...held].forEach(land => land()) }
+        await Promise.allSettled([...running])
+        await docBoot(null)
+      })
       const admin = () => ({ user: 'acad', role: 'admin', pid: 'stiff', name: 'ad', acct: 'admin' })
       /* a saver with nothing of its own waiting, that can be listened to (as the real postman can) */
       const quietSaver = () => ({ status: 'saved', flush: async () => { calls.push('flush') }, onStatus: () => () => {} })
@@ -724,7 +743,7 @@ describe('sign-out', () => {
         const subs = new Set<() => void>()
         const saver = {
           get status() { return status },
-          flush: () => { calls.push('flush'); status = 'saving'; return new Promise<void>((ok, no) => { land = () => { status = end; if (end === 'saved') ok(); else no(new Error('refused')); [...subs].forEach(f => f()) } }) },
+          flush: () => { calls.push('flush'); status = 'saving'; return new Promise<void>((ok, no) => { land = () => { held.delete(land); status = end; if (end === 'saved') ok(); else no(new Error('refused')); [...subs].forEach(f => f()) }; held.add(land) }) },
           onStatus: (f: () => void) => { subs.add(f); return () => { subs.delete(f) } },
         }
         return { saver, land: () => land(), mend: () => { status = 'saved'; [...subs].forEach(f => f()) } }
