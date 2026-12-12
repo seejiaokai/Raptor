@@ -15,7 +15,8 @@
 //            --item <ID>     add that backlog item's section from OUTSTANDING.md and its look-only rows (D3241, D3243);
 //                            repeatable
 //   Then start Astra with the whole order on its input — never as an argument (a long order passes Windows' limit):
-//     codex exec -m gpt-6.3-astra -c model_reasoning_effort=high -s workspace-write -C <copy> --json -o <report> - \
+//     codex exec -m gpt-6.3-astra -c model_reasoning_effort=high -s workspace-write -C <the job's working folder> \
+//       --json -o <report> - \
 //       < <full.md> > <log> 2>&1
 // Dependency-free on purpose: the Docs guard runs its tests with no packages installed, and a lean copy has none.
 import { readFileSync, writeFileSync, existsSync, statSync, readdirSync } from 'node:fs'
@@ -209,7 +210,7 @@ function main(argv) {
     else if (a === '--diff') args.diff = val()
     else if (a === '--item') args.items.push(val())
     else if (a === '--screen') args.screen = true
-    else if (a === '--help' || a === '-h') { console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 21).join('\n')); return 0 }
+    else if (a === '--help' || a === '-h') { console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1).filter((l, i, a) => a.slice(0, i + 1).every(x => x.startsWith('//'))).join('\n')); return 0 }
     else if (a.startsWith('--')) throw new Error(`astra-rules: unknown option ${a}`)
     else args.files.push(a)
   }
