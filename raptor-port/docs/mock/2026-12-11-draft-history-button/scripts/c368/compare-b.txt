@@ -1,0 +1,16 @@
+D edit-Fri-A-tosign: matches the drawing (every part within 2px)
+D edit-Wed-busy-A-tosign: matches the drawing (every part within 2px)
+D edit-Fri-A-topublish: matches the drawing (every part within 2px)
+D edit-Wed-busy-A-topublish: matches the drawing (every part within 2px)
+D board-Wed-busy-A: matches the drawing (every part within 2px)
+D view-Wed-busy-issued-A: matches the drawing (every part within 2px)
+D view-Wed-busy-working-A: matches the drawing (every part within 2px)
+P edit-Fri-A-tosign: matches the drawing (every part within 2px)
+P edit-Wed-busy-A-tosign: matches the drawing (every part within 2px)
+P edit-Fri-A-topublish: matches the drawing (every part within 2px)
+P edit-Wed-busy-A-topublish: matches the drawing (every part within 2px)
+P board-Wed-busy-A: matches the drawing (every part within 2px)
+P view-Wed-busy-issued-A: matches the drawing (every part within 2px)
+P view-Wed-busy-working-A: matches the drawing (every part within 2px)
+
+0 difference(s) in all

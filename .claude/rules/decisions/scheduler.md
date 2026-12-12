@@ -12,6 +12,7 @@ paths:
   # check fails a test that loads neither this page nor the Leave War's — add a new test here or name it *leavewar*
   - raptor-port/e2e/amendbatch.spec.ts
   - raptor-port/e2e/sched-right-edge.spec.ts
+  - raptor-port/e2e/day-head-places.spec.ts
   - raptor-port/e2e/app.ts
   - raptor-port/e2e/availwin.spec.ts
   - raptor-port/e2e/lookbanner.spec.ts

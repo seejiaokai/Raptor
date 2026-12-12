@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A day's History button — for your look</title>
+<meta name="claude:search" content="A questions page for a scheduling app: eight short questions about the 'new to you' count on a day's heading, the History button and the changes window, each with an example, a picture of the real built app and a recommended answer.">
+<style>
+/* VOICE: plain, calm, short cards — the question, an example, one picture, A and B
+   COLOUR and TYPE: the app's dark ground, cyan for what a picture marks, gold for "recommended"; system font
+   LAYOUT: one column; what to answer at the top; two small rounds; then what was built, nothing to answer */
+:root{color-scheme:dark;--bg:#0d1117;--card:#161b22;--line:#2b3440;--ink:#e6edf3;--soft:#9aa7b4;--cyan:#22d3ee;--gold:#e3c14a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:860px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:28px;line-height:1.15;margin:0 0 6px;text-wrap:balance}
+h2{font-size:21px;line-height:1.25;margin:0 0 4px;color:var(--cyan)}
+h3{font-size:18px;line-height:1.3;margin:0 0 8px;text-wrap:balance}
+p{margin:6px 0}
+.soft{color:var(--soft)}
+.now{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0 26px}
+.now ol{margin:6px 0 0;padding-left:0;list-style:none}
+.now li{padding:7px 0;border-top:1px solid var(--line)}
+.now li:first-child{border-top:0}
+.qn{display:inline-block;background:var(--ink);color:var(--bg);font-weight:800;border-radius:6px;padding:0 8px;margin-right:6px}
+.round{margin:34px 0 0}
+.q{margin:22px 0 0;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.ex{margin:8px 0}
+.choice{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:8px}
+.choice.rec{border-color:var(--gold)}
+.letter{font-weight:800;color:var(--cyan);margin-right:4px}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:#1a1400;background:var(--gold);border-radius:5px;padding:0 6px;margin-left:6px;vertical-align:2px}
+figure{margin:10px 0 0}
+figure img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
+.phone img{max-width:400px}
+figcaption{font-size:14px;color:var(--soft);margin-top:4px}
+.built{margin-top:34px;padding-top:14px;border-top:2px solid var(--line)}
+.built li{margin:8px 0}
+a{color:var(--cyan)}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;flex-direction:column;z-index:9}
+#zoom.on{display:flex}
+#zoom .bar{display:flex;justify-content:flex-end;padding:10px}
+#zoom button{font:600 16px system-ui;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer}
+#zoom .wrap{flex:1;overflow:auto;padding:0 10px 20px}
+#zoom img{display:block;max-width:none;width:min(100%,1600px);margin:0 auto}
+@media(max-width:600px){h1{font-size:24px}#zoom img{width:auto;max-width:200%}}
+</style>
+</head>
+<body>
+<main>
+<h1>A day's heading: "new to you" and the History button</h1>
+<p class="soft">Round 4 · 12 Dec 26 · pictures of the real built app · the dashed cyan line only marks what each question is about</p>
+
+<div class="now">
+<strong>What to answer now: eight short questions</strong>
+<ol>
+<li><span class="qn">N1</span>Your change, put back by someone else: is it new to you? <b>Recommend A</b>, yes. <a href="#n1">Card</a></li>
+<li><span class="qn">N2</span>Someone's change you replaced before you saw it: still new? <b>Recommend A</b>, no. <a href="#n2">Card</a></li>
+<li><span class="qn">N3</span>One input changed: count it once, as "pending" does? <b>Recommend A</b>, once. <a href="#n3">Card</a></li>
+<li><span class="qn">N4</span>A publish you haven't seen: is it new? <b>Recommend A</b>, yes. <a href="#n4">Card</a></li>
+<li><span class="qn">N5</span>The window's "New to you" number: keep counting lines? <b>Recommend A</b>, keep. <a href="#n5">Card</a></li>
+<li><span class="qn">N6</span>View-only Sched, a published day: show the History button? <b>Recommend A</b>, yes. <a href="#n6">Card</a></li>
+<li><span class="qn">N7</span>The day's ⓘ panel: drop "N changes", as the heading did? <b>Recommend A</b>, drop it. <a href="#n7">Card</a></li>
+<li><span class="qn">N8</span>View-only's "Working draft" chip: keep it gone? <b>Recommend A</b>, keep it gone. <a href="#n8">Card</a></li>
+</ol>
+<p class="soft" style="margin-top:8px">Answer by number and letter, for example "N1 A, N2 A, … N8 A". N1 to N4 shape the count before it is built; N5 to N8 are about screens already built.</p>
+</div>
+
+<section class="round">
+<h2>Round 4: what counts as "new to you"</h2>
+<p class="soft">A day not yet published shows "N new" in gold when it differs from what you last saw. These four cases are not settled by your earlier answers.</p>
+<figure><img src="img/r4/D-tue-2new.png" alt="Tuesday's heading on the PC with 2 new in gold"><figcaption>Where the count shows: Tuesday, "2 new" (your PC).</figcaption></figure>
+
+<div class="q" id="n1">
+<h3><span class="qn">N1</span>You changed something, and someone else put it back. Is that new to you?</h3>
+<p class="ex"><b>Example:</b> Saber (scheduler) puts Blade on Tuesday's MASS BRIEF. Later Hex (scheduler) takes Blade off again. Saber opens Tuesday.</p>
+<div class="choice rec"><span class="letter">A</span><b>"1 new".</b> The day is not as Saber left it. <span class="tag">Recommended</span></div>
+<div class="choice"><span class="letter">B</span><b>Nothing new.</b> The day is back to how it was before Saber's change.</div>
+</div>
+
+<div class="q" id="n2">
+<h3><span class="qn">N2</span>Someone changed a place before you saw it, then you changed that same place. Is their change still new to you?</h3>
+<p class="ex"><b>Example:</b> Hex (scheduler) moves Tally from SODB to MASS BRIEF. Before opening the changes, Saber (scheduler) puts Viper on MASS BRIEF in Tally's place.</p>
+<div class="choice rec"><span class="letter">A</span><b>MASS BRIEF is not new</b>: Saber has just set it himself. SODB, which Tally left, still counts "1 new". <span class="tag">Recommended</span></div>
+<div class="choice"><span class="letter">B</span><b>MASS BRIEF stays new</b>, with its tag, until Saber marks it seen.</div>
+</div>
+
+<div class="q" id="n3">
+<h3><span class="qn">N3</span>One input changed. Should "new" count it once, as "pending" does?</h3>
+<p class="ex"><b>Example:</b> Ranger (member) moves his Tuesday dentist appointment from 09:00 to 10:00. On a published day that reads "1 pending". As designed, a day not yet published could read "2 new" for it: one for the input, one for its row on the schedule.</p>
+<div class="choice rec"><span class="letter">A</span><b>Count it once, as "pending" does.</b> One thing changed, one count. A little more work to build. <span class="tag">Recommended</span></div>
+<div class="choice"><span class="letter">B</span><b>Let it read 2 or 3 sometimes.</b> The window still lists each line.</div>
+</div>
+
+<div class="q" id="n4">
+<h3><span class="qn">N4</span>Someone published a day you haven't looked at since. Is that new to you?</h3>
+<p class="ex"><b>Example:</b> Hex (scheduler) publishes Monday while Saber (scheduler) is off. Nothing else changes. Saber opens Monday.</p>
+<div class="choice rec"><span class="letter">A</span><b>"1 new"</b>, so Saber notices Monday went out. <span class="tag">Recommended</span></div>
+<div class="choice"><span class="letter">B</span><b>Nothing new.</b> The ORIG tag already says it was published.</div>
+</div>
+</section>
+
+<section class="round">
+<h2>Round 5: the window and the heading, as built</h2>
+
+<div class="q" id="n5">
+<h3><span class="qn">N5</span>The window's "New to you" number can be higher than the heading's. Should it match?</h3>
+<p class="ex"><b>Example:</b> Hex (scheduler) moves Blade to SODB and back, then puts Anvil on MASS BRIEF. Saber's Tuesday heading will say "1 new". The window's tab says "New to you 3" and lists all three moves.</p>
+<figure><img src="img/r4/D-window-new.png" alt="The changes window on Tuesday with the New to you and All changes tabs marked"><figcaption>Today: the window's tabs count its lines (your PC).</figcaption></figure>
+<div class="choice rec"><span class="letter">A</span><b>Leave it.</b> The window counts its lines; the heading counts what is different now. <span class="tag">Recommended</span></div>
+<div class="choice"><span class="letter">B</span><b>Make the tab's number match the heading's.</b></div>
+</div>
+
+<div class="q" id="n6">
+<h3><span class="qn">N6</span>On View-only Sched, should a published day show the History button?</h3>
+<p class="ex"><b>Example:</b> Ranger (member) opens View-only Sched on Wednesday, published as AL6 with nothing waiting. Its heading has no way into Wednesday's history.</p>
+<figure class="phone"><img src="img/r4/P-view-issued.png" alt="Wednesday's heading on View-only Sched on a phone, with no History button"><figcaption>Today on your iPhone: no History button on the published face.</figcaption></figure>
+<div class="choice rec"><span class="letter">A</span><b>Yes, the clock alone</b>, as on every other day. Members can open the full history. <span class="tag">Recommended</span></div>
+<div class="choice"><span class="letter">B</span><b>No.</b> The published face shows only what went out.</div>
+</div>
+
+<div class="q" id="n7">
+<h3><span class="qn">N7</span>The day's ⓘ panel still says "N changes" on a quiet day. Drop it, as the heading did?</h3>
+<p class="ex"><b>Example:</b> Saber (scheduler) taps ⓘ on Tuesday when nothing there is new to him. The panel reads "Draft — not yet published · 2 changes".</p>
+<figure><img src="img/r4/D-dayinfo.png" alt="The day details panel with 2 new marked"><figcaption>The panel's count, marked (here something is new, so it reads "2 new").</figcaption></figure>
+<div class="choice rec"><span class="letter">A</span><b>Drop it.</b> "N new" when something is new, otherwise nothing, as on the heading. <span class="tag">Recommended</span></div>
+<div class="choice"><span class="letter">B</span><b>Keep "N changes"</b> in the panel.</div>
+</div>
+
+<div class="q" id="n8">
+<h3><span class="qn">N8</span>View-only Sched's "Working draft" chip is gone, as drawn. Keep it gone?</h3>
+<p class="ex"><b>Example:</b> Saber (admin) picks the working draft on View-only Sched for Wednesday. The selector already reads "Working draft — not issued", and the band under it says the same.</p>
+<figure><img src="../img/r2/D-viewadmin-Fri-working-T.png" alt="Before: the Working draft chip beside the selector"><figcaption>Before: the "Working draft" chip at the right.</figcaption></figure>
+<figure><img src="img/r4/D-view-working-built.png" alt="Built: no chip; the selector says Working draft"><figcaption>Built: no chip. The selector says it.</figcaption></figure>
+<div class="choice rec"><span class="letter">A</span><b>Keep it gone.</b> The selector says it already. <span class="tag">Recommended</span></div>
+<div class="choice"><span class="letter">B</span><b>Bring the chip back.</b></div>
+</div>
+</section>
+
+<section class="built">
+<h2>Built, nothing to answer</h2>
+<ul>
+<li><b>The History button's words.</b> Hover: "History: every change on Friday, and who made it". A screen reader says "History for Friday".</li>
+<li><b>The window counts "entries".</b> As you chose: "4 entries this week", "History on · 2 entries", "Maverick · 3 entries". "No changes this week yet." stays.</li>
+<li><b>Every day's heading is one height</b>: 70 on your PC, 97 on your iPhone. A published day with nothing waiting was 3 shorter on your PC. Fixed.</li>
+<li><b>Checked against your approved drawing</b>: every part on both screens within 2 pixels of it.</li>
+</ul>
+<figure class="phone"><img src="img/r4/P-window-bar.png" alt="The phone's slim bar reading History on, 2 entries"><figcaption>Your iPhone: the window hidden, "History on · 2 entries".</figcaption></figure>
+<figure><img src="img/r4/D-mon-published.png" alt="Monday published, its heading with the History button"><figcaption>Your PC: Monday published, nothing waiting, now the same height as every other day.</figcaption></figure>
+</section>
+</main>
+<div id="zoom" role="dialog" aria-modal="true" aria-label="Picture, full size"><div class="bar"><button type="button" id="zclose">Close</button></div><div class="wrap"><img id="zimg" alt=""></div></div>
+<script>
+const z = document.getElementById('zoom'), zi = document.getElementById('zimg'), zc = document.getElementById('zclose')
+let opener = null
+document.querySelectorAll('figure img').forEach(img => img.addEventListener('click', () => { opener = img; zi.src = img.src; zi.alt = img.alt; z.classList.add('on'); zc.focus() }))
+const shut = () => { z.classList.remove('on'); if (opener) opener.focus() }
+zc.addEventListener('click', shut)
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && z.classList.contains('on')) shut() })
+</script>
+</body>
+</html>
