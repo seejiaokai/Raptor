@@ -26,7 +26,7 @@ import { VCONF, RULE_SPEC, rulesSave, rulesResetMem } from '../engine/rules'
 import { storeBackend } from '../engine/hooks'
 import { waveTplLoad } from '../engine'
 import { addWaveTpl, delWaveTpl, setWaveHidden, waveTplSave, WAVETPL_CFG, WAVEHIDE } from '../engine/wavetpl'
-import { installGlobalUndo, _snapView, _lwPersonOf } from './undo-wire'
+import { installGlobalUndo, _snapView, _lwPersonOf, _lwLandingOf } from './undo-wire'
 import { setDayRemark } from './plan'
 import { boardChange } from '../ui/board'
 import { routeFocusOut } from '../ui/textedit'
@@ -693,5 +693,22 @@ describe('whose row an Undo of a Leave War step brings into view (D672)', () => 
     const notWar = { type: 'input.edit', forward: [{ collection: 'inputs', id: 'i1', before: null, after: { iid: 'i1', type: 'LL', date: 'Feb 9', yr: 2026, people: [{ p: 'slipway' }] } }] } as any
     expect(_lwPersonOf(notWar), 'a step of the Inputs page is not the war’s').toBeNull()
     expect(_lwPersonOf({ type: 'lw.balance', forward: [{ collection: 'lw.profile', id: 'p', before: null, after: {} }] } as any)).toBeNull()
+  })
+  /* BOTH BLIND READS OF THIS BUILD (chat 375 — Astra F2, the fresh Opus F4): the day and the man were read by two separate
+     searches — the day the earliest changed over ALL the step's inputs, the man the first input's — so one step over two
+     men's approved leave (a block deleted, a drag moved) asked for one man's row on the OTHER man's day, a cell that never
+     changed. Read in one pass: the earliest day changed, and the man whose input changed it. */
+  it("one step over two men's approved leave: the earliest day changed, and the man whose day it is", () => {
+    const leave = (iid: string, p: string, date: string) => ({ iid, type: 'LL', date, yr: 2026, people: [{ p }] })
+    const del = { type: 'lw.clear', forward: [
+      { collection: 'inputs', id: 'a', before: leave('a', 'hex', 'Feb 26'), after: null },
+      { collection: 'inputs', id: 'b', before: leave('b', 'slipway', 'Feb 9'), after: null },
+    ] } as any
+    expect(_lwLandingOf(del, false)).toEqual({ date: '2026-02-09', person: 'slipway' })
+    const back = { ...del, forward: [...del.forward].reverse() }
+    expect(_lwLandingOf(back, false), 'the order the step wrote them in does not matter').toEqual({ date: '2026-02-09', person: 'slipway' })
+    /* a war record's cell id still names its own man and day */
+    const cell = { type: 'lw.edit', forward: [{ collection: 'lw.cell', id: 'w26:slipway:2026-02-09', before: null, after: [{ id: 'r1' }] }] } as any
+    expect(_lwLandingOf(cell, false)).toEqual({ date: '2026-02-09', person: 'slipway' })
   })
 })

@@ -86,6 +86,20 @@ describe('Undo and Redo ask softly', () => {
     expect(globalUndo().ok).toBe(true)
     expect(ask()).toMatchObject({ date: '2026-02-09', soft: true })
   })
+  /* BOTH BLIND READS OF D672'S ROW (chat 375 — the fresh Opus F3a, Astra F6): a day's class shows on the Leave War as well
+     as the calendars, so pressed on the war its Undo stays there — but only a step whose own page is the war asked the grid
+     for a day, so the class changed back on 5 Nov while he looked at February, unseen (D670 (2) names "a day's class";
+     D672). Pressed on the war, its day is asked softly too. */
+  it("a day's class changed, Undo and Redo pressed on the Leave War: its day asked softly", () => {
+    setPage('leavewar')
+    setFlyDays([{ iso: '2026-11-05', cls: 'night' }])
+    focusDay('2026-02-02')
+    expect(globalUndo().ok).toBe(true)
+    expect(ask(), 'Undo').toMatchObject({ date: '2026-11-05', soft: true })
+    focusDay('2026-02-02')
+    expect(globalRedo().ok).toBe(true)
+    expect(ask(), 'Redo').toMatchObject({ date: '2026-11-05', soft: true })
+  })
 })
 
 /* AN UNDO PRESSED ON ANOTHER PAGE, WITH THE WAR LEFT FROM BALANCES (the fresh Opus read of [LW-RETURN-KEEPS-SEARCH], F2,
@@ -134,6 +148,27 @@ describe('an Undo from another page with Balances left up (D672, D3606)', () => 
     expect(globalRedo().ok).toBe(true)
     expect(lwPage(), 'Redo: the grid, not Balances').toBe('grid')
     setBalancesUp(false)
+  })
+  /* ASTRA'S READ OF D672'S ROW (chat 375, F1): an OIL award, and leave placed and approved, leave no war record and no
+     cell — the period they were made in was not known to the landing, so with another period picked since, the Undo asked
+     THAT period's grid for a day it does not hold (and brought a man's row into view in the wrong year). The day's own
+     period comes forward first. */
+  it('an award and approved leave made in one period, another period picked since: Undo and Redo bring their own period forward', async () => {
+    const { placeApproved } = await import('./state/store')
+    setPage('leavewar')
+    const first = getState().currentId
+    const pid = getState().people[0].id
+    const { grantOil } = await import('./state/store')
+    expect(grantOil([pid], 1, '2026-02-10', 'walk')).toBeNull()
+    expect(placeApproved([{ personId: pid, date: '2026-09-15' }], 'LL').written).toBe(1)
+    createWar('Next', '2031-01-01', '2031-12-31')
+    const next = getState().wars.find(w => w.period.name === 'Next')!.period.id
+    for (const [step, date] of [[globalUndo, '2026-09-15'], [globalUndo, '2026-02-10'], [globalRedo, '2026-02-10'], [globalRedo, '2026-09-15']] as const) {
+      selectWar(next)
+      expect(step().ok).toBe(true)
+      expect(getState().currentId, `${step.name} of ${date}: its own period in front`).toBe(first)
+      expect(ask()).toMatchObject({ date, soft: true })
+    }
   })
   /* THE FRESH OPUS READ OF THE FIX ABOVE (chat 358, 11 Dec 26): that fix landed on the leave's FIRST day — a day cut from
      the end of a long approved leave, undone on the grid with the change in view, moved the grid to the leave's start, the
