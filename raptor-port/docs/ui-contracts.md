@@ -1284,6 +1284,24 @@ history).
 - **The ⓘ day panel** on a day not yet published speaks the chip's words — "5 new" (gold) or "3 changes" (quiet) —
   never the old count of touched details (D118; Fable P7). A published day keeps its "N unpublished edits" (the same
   number as "N pending").
+- **HOW "N NEW" IS COUNTED — since 12 Dec 26 ([DRAFT-COUNT-HANDOVER] step (2); D3466, D3462, D3461, D170, D118, D3954,
+  D3955, D3956, D3957; the design `docs/superpowers/briefs/2026-12-12-draft-count-fresh-count-design.md`).** What you
+  last knew against what stands now, place by place (`changesmodel.ts newPlaces`, `unitsOf`): a place is a cell, a row,
+  a cancel, a hidden warning, an input (its details, each of its people), a sign-off box as it shows, the day's issued
+  version; the value you last knew is where the last line that is yours, or that you marked seen, left it; the place is
+  new only when that differs from now. So: a change you saw, put back by someone else by Undo or by hand, is 1; a change
+  and its put-back you never saw is nothing; your own put-back is nothing; your own change that someone else puts back
+  or changes further is 1 (D3954); a place someone changed that you then set yourself is not new and wears no OG tag,
+  the place their change left still counts (D3955); a day someone else published is 1 until seen (D3957). Units as
+  "N pending" counts them: a move one (D109), a replacement one (D113), ONE INPUT ONE however many of its lines are new
+  (D3956), each person put in or taken out of an input you knew one each (D736), the rows of one structural line one;
+  a row or an input that is gone takes what was changed on it with it. One answer, kept once a week of history
+  (`freshMemo`), is read by every place that shows it — the day heading's "N new" and the gold dot inside "N pending",
+  the ⓘ panel (through `html.ts dayNewToYou`, the heading's own function — D3960: the panel says "N new" on a
+  published day's working copy too, where nothing waits), the window's day-picker dots, the admin's clock number, the
+  OG tag. The window's lines and its "New to you" tab stay line by line (D3501, D3958), so the tab may read higher. A
+  line that carries no place (a Leave War decision, a Quals change, "sorted", a template, an OIL switch; any line kept
+  before 12 Dec 26) is its own place: new until seen.
 - **The phone's clock icon** carries its number as a small badge on the icon's top-right corner (the phone's buttons are
   30px squares; Fable P2). **The phone bar** always sits at the bottom, however far the panel was dragged; the panel
   comes back where it was (P8).

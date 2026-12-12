@@ -28,7 +28,7 @@ import { useVersion } from './useStore'
 import { HOOKS } from '../engine/hooks'
 import { notify } from '../state/store'
 import { CHGWIN, CHGWIN_BOX, setChgWin, setChgWinBox, CHGFOLD, type ChgWin } from '../state/view'
-import { linesFor, byWho, byItem, whoEntry, dayCounts, weekRows, type CLine, type Entry } from './changesmodel'
+import { linesFor, byWho, byItem, whoEntry, dayFresh, weekRows, type CLine, type Entry } from './changesmodel'
 import { weekDates, elogWhen } from '../engine/editlog'
 import { CURWEEK } from '../engine/waves'
 import { DAYS } from '../engine/data'
@@ -141,7 +141,7 @@ export function ChangesWindow() {
   const pick = one ? [w.day] : days
   const lines = linesFor(pick)
   const fresh = lines.filter(l => l.fresh)
-  const dots = dayCounts()   // the picker's gold dots, one pass for the seven days (Fable F6)
+  const dots = dayFresh()   // the picker's gold dots: each day's "N new", the heading's own number (one pass a week, kept — Fable F6)
   const published = one && dayApproved(di)
   const pend = published ? dayPendingItems(di).length : 0
   const outDays = days.map((d, i) => ({ d, i, n: dayApproved(i) ? dayPendingItems(i).length : 0 })).filter(x => dayApproved(x.i))
@@ -263,7 +263,7 @@ export function ChangesWindow() {
       <div className="cw-days" role="group" aria-label="Which day">
         <button className={'cw-day' + (!one ? ' on' : '')} onClick={() => set({ day: 'week' })}>Week</button>
         {days.map((d, i) => {
-          const n = (dots[d]?.fresh || 0) > 0
+          const n = (dots[d] || 0) > 0
           return <button key={d} className={'cw-day' + (w.day === d ? ' on' : '') + (n ? ' nd' : '')} onClick={() => set({ day: d })} title={n ? 'Something new to you' : undefined}>{DOW[i]}</button>
         })}
       </div>

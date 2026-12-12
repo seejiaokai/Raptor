@@ -128,7 +128,15 @@ function inputLines(c: Change, env: CommitEnvelope, warCmd: boolean): void {
   /* …and, for one record of a SHARED input, its group id: the changes window files the men of one filing under one
      item (D663) — a line each is still written, "To go out" finding a line by its man */
   const grp = (a || b || {}).grp
-  const at = (extra: any = {}) => ({ iid, sect: 'abs', sub: String(leadOf(a || b || {}) || ''), itype: String((a || b || {}).type || ''), ...(inpKindTag(a || b) ? { iname: inpLabel(a || b) } : {}), ...(grp ? { grp: String(grp) } : {}), ...extra })
+  /* EVERY INPUT LINE SAYS ITS PLACE ([DRAFT-COUNT-HANDOVER] step (2), the count — his D3466, D3956; engine/editlog.ts `pl`,
+     `pv`; ui/changesmodel.ts reads them): the input itself (`inp:<id>` — there, or not), one of its details
+     (`inp:<id>:<detail>`, the line's own from → to its value) or one of its people (`inp:<id>:p:<person>` — in, or out).
+     So a detail changed and changed back by someone else nets to nothing, an input added and deleted unseen counts
+     nothing, and every line of one input counts as ONE thing new, as "N pending" counts it. `f` — the detail's name,
+     given by each line below; never a word a person reads. */
+  const at = ({ f, ...extra }: any = {}) => ({ iid, sect: 'abs', sub: String(leadOf(a || b || {}) || ''), itype: String((a || b || {}).type || ''), ...(inpKindTag(a || b) ? { iname: inpLabel(a || b) } : {}), ...(grp ? { grp: String(grp) } : {}), ...(f ? { pl: `inp:${iid}:${f}` } : {}), ...extra })
+  const here = (on: boolean) => ({ pl: `inp:${iid}`, pv: (on ? ['', '1'] : ['1', '']) as [string, string] })
+  const man = (p: string, on: boolean) => ({ pl: `inp:${iid}:p:${p}`, pv: (on ? ['', '1'] : ['1', '']) as [string, string] })
   /* whether it is on the programme is read as the week on screen now shows it: since [DB-READINESS] phase 6 (c) a request's
      row is worked out AFTER its command (state/holderbase.ts, phase 8), so its `acc` in the envelope is the one it had
      before — this line is written at phase 9, after the working-out (Fable's round-3 F4.3) */
@@ -137,7 +145,7 @@ function inputLines(c: Change, env: CommitEnvelope, warCmd: boolean): void {
   if (!b && a) {
     const s = sa
     logAction(null, `${whoOf(a)} · ${inpLabel(a)} ${war ? 'approved on the Leave War' : 'added'} · ${spanWords(s)}${accNow(a) === 'g' ? ' (on the programme)' : accNow(a) === 'u' ? ' (under Unavailable)' : ''}${tail}`,
-      at({ date: s && s.date, end: s && s.end }))
+      at({ date: s && s.date, end: s && s.end, ...here(true) }))
     return
   }
   if (b && !a) {
@@ -148,7 +156,7 @@ function inputLines(c: Change, env: CommitEnvelope, warCmd: boolean): void {
        its kind; an Input's days are one run (its date to its end), so it needs no `days` */
     const mark = !war && isLeave(b.type) && !FILED_ON_WAR.has(String(b.type)) ? { fld: 'deleted' } : {}
     logAction(null, `${whoOf(b)} · ${inpLabel(b)} ${war ? 'approval taken back (back to a bid)' : 'deleted'} · ${spanWords(s)}${tail}`,
-      at({ date: s && s.date, end: s && s.end, ...mark }))
+      at({ date: s && s.date, end: s && s.end, ...mark, ...here(false) }))
     return
   }
   if (!a || !b) return
@@ -163,53 +171,53 @@ function inputLines(c: Change, env: CommitEnvelope, warCmd: boolean): void {
   { const A = idsOf(a).map(String), B = idsOf(b).map(String)
     const inA = new Set(A), inB = new Set(B)
     const out = B.filter(p => !inA.has(p)), inn = A.filter(p => !inB.has(p))
-    if (A.length === 1 && B.length === 1 && out.length === 1) logAction(null, `${inpLabel(b)} ${spanWords(sb)} · whose`, base({ from: cs(B[0]), to: cs(A[0]), fld: 'whose' }))
+    if (A.length === 1 && B.length === 1 && out.length === 1) logAction(null, `${inpLabel(b)} ${spanWords(sb)} · whose`, base({ from: cs(B[0]), to: cs(A[0]), fld: 'whose', f: 'whose' }))
     else {
-      for (const p of inn) logAction(null, `${cs(p)} · ${what} ${spanWords(sa)} · added${tail}`, base({ sub: p, one: 1 }))
-      for (const p of out) logAction(null, `${cs(p)} · ${what} ${spanWords(sa)} · taken out${tail}`, base({ sub: p, one: 1 }))
+      for (const p of inn) logAction(null, `${cs(p)} · ${what} ${spanWords(sa)} · added${tail}`, base({ sub: p, one: 1, ...man(p, true) }))
+      for (const p of out) logAction(null, `${cs(p)} · ${what} ${spanWords(sa)} · taken out${tail}`, base({ sub: p, one: 1, ...man(p, false) }))
     } }
   /* (marked `fld: 'kind'` — see THE MACHINE MARKS below — so a man's own window can tell a leave re-typed by someone else) */
-  if (!same(a.type, b.type)) logAction(null, `${who} · ${spanWords(sa)} · type`, base({ from: String(b.type), to: String(a.type), fld: 'kind' }))
-  if (!same(sa, sb)) logAction(null, `${who} · ${what}${tail} · dates`, base({ from: spanWords(sb), to: spanWords(sa) }))
+  if (!same(a.type, b.type)) logAction(null, `${who} · ${spanWords(sa)} · type`, base({ from: String(b.type), to: String(a.type), fld: 'kind', f: 'type' }))
+  if (!same(sa, sb)) logAction(null, `${who} · ${what}${tail} · dates`, base({ from: spanWords(sb), to: spanWords(sa), f: 'dates' }))
   /* the times as a reader sees them — stored times rewritten under an all-day record are no change to it ([HIST-PHONE-HIDE]
      walk: a Save that changed nothing wrote "times: all day → all day") */
-  if (timeWords(b) !== timeWords(a)) logAction(null, `${who} · ${what} ${spanWords(sa)} · times`, base({ from: timeWords(b), to: timeWords(a) }))
+  if (timeWords(b) !== timeWords(a)) logAction(null, `${who} · ${what} ${spanWords(sa)} · times`, base({ from: timeWords(b), to: timeWords(a), f: 'times' }))
   /* its title — the name people read (D715): "title: Event → Sports day"; an untitled side is said by its kind's name.
      Compared BY ITSELF — the title each side stores, not the name each side shows (Astra's read of the code, 1): the
      first cut wrote this line only where the kind stood still, so "Sports day" (an Event) saved as "Guard shift" (a
      Duty) said "Event → Duty" and nothing of the title. Two untitled kinds still write the kind's line alone: their
      names moved because the kind did, and no title changed. */
-  if (!same(titleOf(b.type, b.title), titleOf(a.type, a.title))) logAction(null, `${who} · ${spanWords(sa)} · title`, base({ from: inpLabel(b), to: inpLabel(a) }))
+  if (!same(titleOf(b.type, b.title), titleOf(a.type, a.title))) logAction(null, `${who} · ${spanWords(sa)} · title`, base({ from: inpLabel(b), to: inpLabel(a), f: 'title' }))
   /* where an Attach is to (D1373 — the code read's F3: a To changed wrote no line, as every change to an input does — D263) */
-  if (isFly(a.type) && toOf(b.to) !== toOf(a.to)) logAction(null, `${who} · ${spanWords(sa)} · to`, base({ from: toOf(b.to) || '—', to: toOf(a.to) || '—' }))
+  if (isFly(a.type) && toOf(b.to) !== toOf(a.to)) logAction(null, `${who} · ${spanWords(sa)} · to`, base({ from: toOf(b.to) || '—', to: toOf(a.to) || '—', f: 'to' }))
   /* the typed words (D948): a remark saved with its date in it before the build, re-saved without, is no change of remarks */
-  if (!same(remarksTyped(b.remarks, b), remarksTyped(a.remarks, a))) logAction(null, `${who} · ${what} ${spanWords(sa)} · remarks`, base({ from: remarksTyped(b.remarks, b) || '—', to: remarksTyped(a.remarks, a) || '—' }))
+  if (!same(remarksTyped(b.remarks, b), remarksTyped(a.remarks, a))) logAction(null, `${who} · ${what} ${spanWords(sa)} · remarks`, base({ from: remarksTyped(b.remarks, b) || '—', to: remarksTyped(a.remarks, a) || '—', f: 'remarks' }))
   /* its till-date tick (owner D953; D263 — every change to an input is a line): ticked or unticked by hand. A date or kind
      change that flips the default says so in its own line (dates, type), so the tick's line is written where the default
      held, or where the save turned it against the new default as well (stretched AND unticked in one save — the
      scenario designer's 3) — never a second line for what the dates alone did. */
-  if (tillTurned(b, a)) logAction(null, `${who} · ${what} ${spanWords(sa)} · till date`, base({ from: tillShown(b) ? 'shown' : 'hidden', to: tillShown(a) ? 'shown' : 'hidden' }))
-  if (!same(b.acc || '', accNow(a) || '')) logAction(null, `${who} · ${what} ${spanWords(sa)} · filed`, base({ from: filWords(filOf(b, b.acc)), to: filWords(filOf(a, accNow(a))) }))
-  if (!same(b.oil, a.oil)) logAction(null, `${who} · ${what} ${spanWords(sa)} · OIL`, base({ from: oilWords(b.oil), to: oilWords(a.oil) }))
+  if (tillTurned(b, a)) logAction(null, `${who} · ${what} ${spanWords(sa)} · till date`, base({ from: tillShown(b) ? 'shown' : 'hidden', to: tillShown(a) ? 'shown' : 'hidden', f: 'till' }))
+  if (!same(b.acc || '', accNow(a) || '')) logAction(null, `${who} · ${what} ${spanWords(sa)} · filed`, base({ from: filWords(filOf(b, b.acc)), to: filWords(filOf(a, accNow(a))), f: 'filed' }))
+  if (!same(b.oil, a.oil)) logAction(null, `${who} · ${what} ${spanWords(sa)} · OIL`, base({ from: oilWords(b.oil), to: oilWords(a.oil), f: 'oil' }))
   /* its documents (a medical request's photos and PDFs — [BLOCK-NO-HISTORY-LINE], the group-A walk, 30 Sep 26): one added
      to or removed from a request already filed wrote no line; the pair is read only through rowDocIds (state/docs.ts) */
   { const db = rowDocIds(b), da = rowDocIds(a)
-    if (!same(db, da)) logAction(null, `${who} · ${what} ${spanWords(sa)} · documents`, base({ from: docsWords(db.length), to: docsWords(da.length) })) }
+    if (!same(db, da)) logAction(null, `${who} · ${what} ${spanWords(sa)} · documents`, base({ from: docsWords(db.length), to: docsWords(da.length), f: 'docs', pv: [db.join(','), da.join(',')] })) }
   /* THE SCHEDULER'S MARKS, THE INPUT'S OWN since step 4 of the one-rule build (owner D760: "a CX the scheduler puts on a
      row that came from an input cancels the input itself"; the red box and "information only" go with it). Until then
      the board logged a sentence against the DAY ("CX — WX — this item"); the change is the input's now, so its line is
      written here, once, with the rest of what an input's change says — one line a mark that moved, the reason in it. */
   { const cxW = (x: any) => (x.cx ? `cancelled${x.cxr ? ' — ' + String(x.cxr) : ''}` : 'not cancelled')
-    if (cxW(b) !== cxW(a)) logAction(null, `${who} · ${what} ${spanWords(sa)} · CX`, base({ from: cxW(b), to: cxW(a) }))
-    if (!!b.flag !== !!a.flag) logAction(null, `${who} · ${what} ${spanWords(sa)} · red box`, base({ from: b.flag ? 'on' : 'off', to: a.flag ? 'on' : 'off' }))
-    if (!!b.info !== !!a.info) logAction(null, `${who} · ${what} ${spanWords(sa)} · information only`, base({ from: b.info ? 'yes' : 'no', to: a.info ? 'yes' : 'no' }))
+    if (cxW(b) !== cxW(a)) logAction(null, `${who} · ${what} ${spanWords(sa)} · CX`, base({ from: cxW(b), to: cxW(a), f: 'cx' }))
+    if (!!b.flag !== !!a.flag) logAction(null, `${who} · ${what} ${spanWords(sa)} · red box`, base({ from: b.flag ? 'on' : 'off', to: a.flag ? 'on' : 'off', f: 'flag' }))
+    if (!!b.info !== !!a.info) logAction(null, `${who} · ${what} ${spanWords(sa)} · information only`, base({ from: b.info ? 'yes' : 'no', to: a.info ? 'yes' : 'no', f: 'info' }))
     /* the LATE mark dropped or brought back (D1586) — kept on the input for everyone now, so who did it is answerable here */
-    if (!!b.lateOff !== !!a.lateOff) logAction(null, `${who} · ${what} ${spanWords(sa)} · LATE mark`, base({ from: b.lateOff ? 'hidden' : 'shown', to: a.lateOff ? 'hidden' : 'shown' })) }
+    if (!!b.lateOff !== !!a.lateOff) logAction(null, `${who} · ${what} ${spanWords(sa)} · LATE mark`, base({ from: b.lateOff ? 'hidden' : 'shown', to: a.lateOff ? 'hidden' : 'shown', f: 'late' })) }
   /* WHAT A SANS AVAILABILITY OFFERS (found building D629, 7 Oct 26 — the plan §3.8): a change to the Fly / OFT / AMT
      ticks alone wrote no line at all — the one thing a person reads on that record that the list above never compared.
      Only where both sides are a SANS availability: a change of type is the type line's to say. */
   if (isSansAvail(b.type) && isSansAvail(a.type) && offerWords(b) !== offerWords(a))
-    logAction(null, `${who} · ${what} ${spanWords(sa)} · F / O / A`, base({ from: offerWords(b) || '—', to: offerWords(a) || '—' }))
+    logAction(null, `${who} · ${what} ${spanWords(sa)} · F / O / A`, base({ from: offerWords(b) || '—', to: offerWords(a) || '—', f: 'offer' }))
 }
 
 /* A FILING DONE UNDER THE DAY'S OWN COMMAND (accepting a request onto the programme, under Unavailable, taking it off):
@@ -791,7 +799,7 @@ export function changeLinesFor(env: CommitEnvelope): void {
     if (env.type === 'sched.warnMute') {
       const h = parseHideDetail((env as any).detail)
       if (h && env.changes.some(c => c.collection === 'sched.mutes'))
-        logAction(h.di, `Warning · ${h.words}`, { sect: 'day', from: h.hidden ? 'flagged' : 'hidden', to: h.hidden ? 'hidden' : 'flagged again' })
+        logAction(h.di, `Warning · ${h.words}`, { sect: 'day', from: h.hidden ? 'flagged' : 'hidden', to: h.hidden ? 'hidden' : 'flagged again', pl: `hide:${h.words}`, pv: h.hidden ? ['', 'h'] : ['h', ''] })
     }
     /* A NOTE MADE PUBLIC, OR SCHEDULER-ONLY AGAIN (D1588 — saved with the note and shared). The choice is everyone's now,
        so who made it is answerable here, as a hidden warning's is (the bug check of 3 Nov 26: the press wrote no line, only

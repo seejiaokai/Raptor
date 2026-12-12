@@ -88,7 +88,15 @@ export type ELogRow = {
   step?: string       // the step (one person's command, as Undo knows it) whose line this is — elogStepId, given as the line is kept
   rv?: 'undo' | 'redo' //   on an Undo's or a Redo's own line: which
   steps?: string[]    //   and the steps it took back or brought back (the step and any change the app folded into it)
-  key: string         // the slot key, '' for a structural note
+  /* THE PLACE OF A LINE THAT NAMES NO CELL ([DRAFT-COUNT-HANDOVER] step (2), the count — his D3466, D3954–D3957; the design
+     docs/superpowers/briefs/2026-12-12-draft-count-fresh-count-design.md §2). A day's "N new" compares, place by place, what
+     you last knew with what stands now (ui/changesmodel.ts); a line with a `key` names its place, a line without one — a row
+     added or removed, a cancel, an input's own change, a warning hidden — had none, so its put-back could never net to
+     nothing. Written by the line's own writer only (ui/board.ts, state/changelines.ts); a line without them (kept before
+     12 Dec 26 — demo data, D56) is its own place and counts while unseen, as it always did */
+  pl?: string         // the netting place: `row:<rid path>` (several rows of one line joined by `|`), `cx:<rid key>`, `hide:<the warning>`, `inp:<iid>`, `inp:<iid>:<field>`, `inp:<iid>:p:<person>`
+  pv?: [string, string] // the place's value before and after, where `from` / `to` are words and not the value ('' — not there / off)
+  key: string        // the slot key, '' for a structural note
   lbl: string         // WHAT it was, in words — frozen at log time, see below
   from: string
   to: string
@@ -232,6 +240,8 @@ export function elogLoad(): void {
     /* …and its step, and an Undo's or a Redo's steps ([DRAFT-COUNT-AFTER-UNDO]): read back, so a reload counts the same */
     if (typeof x.step === 'string' && x.step) r.step = x.step
     if (x.rv === 'undo' || x.rv === 'redo') { r.rv = x.rv; r.steps = strs(x.steps, s => !!s) }
+    /* …and a keyless line's place and its values there ([DRAFT-COUNT-HANDOVER], the count): read back, or a reload changes "N new" */
+    if (typeof x.pl === 'string' && x.pl) { r.pl = x.pl; if (Array.isArray(x.pv) && x.pv.length === 2 && typeof x.pv[0] === 'string' && typeof x.pv[1] === 'string') r.pv = [x.pv[0], x.pv[1]] }
     rows.push(r)
   }
   rows.sort(lineCmp)
@@ -548,6 +558,7 @@ export type LineAt = {
   one?: 1 | boolean
   unit?: string       // whose history the line is, where its writer knows it (an Undo / Redo of one man's change) — never stored as such: it becomes the row's `u`
   rv?: 'undo' | 'redo'; steps?: string[]   // an Undo's or a Redo's own line: which, and the steps it reversed ([DRAFT-COUNT-AFTER-UNDO])
+  pl?: string; pv?: [string, string]       // a keyless line's netting place, and its values there ([DRAFT-COUNT-HANDOVER], the count — ELogRow above)
 }
 export function logAction(di: any, text: string, at?: LineAt) {
   const d = di == null ? null : +di
@@ -575,6 +586,7 @@ export function logAction(di: any, text: string, at?: LineAt) {
   if (at && at.days && at.days.length) row.days = at.days.slice()
   if (at && at.wdays && at.wdays.length) row.wdays = at.wdays.slice()
   if (at && at.rv) { row.rv = at.rv; row.steps = (at.steps || []).slice() }
+  if (at && at.pl) { row.pl = at.pl; if (at.pv) row.pv = [String(at.pv[0]), String(at.pv[1])] }
   push(row, (at && at.unit) || undefined)
 }
 

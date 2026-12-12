@@ -536,7 +536,28 @@ the steps it reversed — the step and every change the app folded into it. The 
 database step: `step` a text column, `rv` a choice, `steps` a short list (usually one). A line saved before 11 Dec 26 has
 none and counts as it always did.
 
-`{ seq, t, who, pid, di, date, end?, wdate?, wend?, iid?, sect?, step?, rv?, steps?, key, lbl, from, to }` — the line's number (only rises,
+**Since 12 Dec 26 ([DRAFT-COUNT-HANDOVER] step (2), the count — his D3466, D3954–D3957):** a line that names no cell (no
+`key`) may carry its PLACE, `pl`, and its values there, `pv` — two optional fields, written only by the line's own writer
+through `logAction` (no new record, no new command), read back by `elogLoad`:
+- `pl` — a short text: `row:<rid path>` for a row added or removed (the row's stable hidden ids, parent first —
+  `<wave>.<formation>.<jet>`, `<duty block>.<row>`, or one id; several rows of one line joined by `|` — "Line added" is
+  its formation and its jet; `src/ui/board.ts logRow`); `cx:<the marked key by its rows' ids>` for a cancel or a restore
+  (`board.ts cxCommit`); `hide:<the warning's words>` for a warning hidden or flagged again; and for an input's own line
+  (`src/state/changelines.ts inputLines`) `inp:<iid>` (filed, deleted), `inp:<iid>:<detail>` (one of `whose`, `type`,
+  `dates`, `times`, `title`, `to`, `remarks`, `till`, `filed`, `oil`, `docs`, `cx`, `flag`, `info`, `late`, `offer`) or
+  `inp:<iid>:p:<person id>` (one person put in or taken out).
+- `pv` — `[before, after]`, two short texts, only where the line's `from` / `to` are words and not the value: `''` for
+  "not there / off", `'1'` there, `'cx'` cancelled, `'h'` hidden; a documents line keeps the two lists of document ids.
+  Without it the place's values are the line's own `from` / `to`.
+
+The day's "N new" reads them (`src/ui/changesmodel.ts newPlaces`: what you last knew against what stands now, place by
+place — a thing added and removed, or cancelled and restored, by someone else and never seen, counts nothing; one
+input's lines count once). Nothing a person reads is made from them. A Leave War decision's line, a Quals line, a
+posting, "sorted", a template applied and an OIL switch carry none: each such line is its own place, new until seen. At
+the database step: `pl` a text column, `pv` two short text columns. A line saved before 12 Dec 26 has neither and counts
+while unseen, as it always did (demo data — D56).
+
+`{ seq, t, who, pid, di, date, end?, wdate?, wend?, iid?, sect?, step?, rv?, steps?, pl?, pv?, key, lbl, from, to }` — the line's number (only rises,
 kept across a reload), wall-clock, display name (from `HOOKS.whoami()` — the signed-in CALLSIGN since `[ACCOUNTS]`, 26 Sep
 26), the person behind it (`HOOKS.whoamiId()`, so a rename moves nothing), the day index of the week loaded when it was
 written, its CALENDAR day (ISO — the week it belongs to) and, for an absence, the span after (`date`–`end`) and before

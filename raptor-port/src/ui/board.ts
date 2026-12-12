@@ -20,6 +20,7 @@ import { logAction } from '../engine/editlog'
 import { hideHistBub } from './histbubble'
 import { touchDragBusy } from './drag'
 import { shiftAircraft, shiftFormation, shiftWave, shiftKeys, keyDay, iuParts } from '../engine/keys'
+import { ridKey, ensureRowIds } from '../engine/rowids'
 import { applyMove, sortWave, sortInTimes, sortDutyBlock, sortSims, sortGround, sortProg, sortDay } from '../engine/reorder'
 import { HIST } from '../state/history'
 import { rlFaultAtt, signoffHTML, cxText, storesView, storesGone, intimesInner, itMarks, goneAttr, areaText, atimeText, dayStatParts, planSelectorHTML, verTagHTML, signedLineHTML, changedInHTML, srcInput, saRoleHTML, saBadgesHTML, availHTML, quarantineNote , mkPeriod, withDaySnap, fltNoLenShown, sbPrevDay, SB_PREVDAY, boxText } from './html'
@@ -779,8 +780,11 @@ export function cxCommit(cancel: boolean, reason: string) {
      one of the loudest things a scheduler does to a day and it used to leave
      the changes list empty. The reason is carried too — it is the whole point
      of asking for one. */
+  /* …and it says WHICH line, as a place (`cx:` and the marked key by its rows' stable ids), cancelled or not — so a cancel
+     and its restore by someone else, never seen in between, count nothing new ([DRAFT-COUNT-HANDOVER], the count; logRow below) */
   logAction(key == null ? null : keyDay(key),
-    cancel ? `${cxText(o)} — ${label}` : `Restored ${label}`)
+    cancel ? `${cxText(o)} — ${label}` : `Restored ${label}`,
+    key == null ? undefined : { pl: `cx:${ridKey(key, DAYS)}`, pv: cancel ? ['', 'cx'] : ['cx', ''] })
   toast(cancel ? cxText(o) : 'Restored')
 }
 
@@ -888,6 +892,20 @@ export function sortAllCommit() {
    Returns the toast, so every `return toast(…)` site became `return act(…)`
    with no change to how any of them behave. */
 const act = (di: any, msg: string) => { logAction(di, msg); return toast(msg) }
+/* A ROW ADDED OR REMOVED SAYS WHICH ROW ([DRAFT-COUNT-HANDOVER] step (2), the count — his D3466, D3462; the design
+   docs/superpowers/briefs/2026-12-12-draft-count-fresh-count-design.md §2). Its line names no cell, so nothing tied "Ground
+   item added" to the "Ground item removed" that took the same row away again, and a row added and removed by someone
+   else read "2 new" (the walk's R7). The line now carries the row's PLACE — `row:` and its stable hidden ids, parent
+   first (wave.formation.jet — a row removed takes what is under it with it), several rows of one line joined by `|` —
+   and that it is there (`['', '1']`) or not (`['1', '']`): ui/changesmodel.ts nets the two. The words are unchanged.
+   One helper for every such line, so a new button cannot forget it; a row with no id yet gets one here (an add is
+   logged before its command mints them). A row that still has none writes the plain line, which counts as it always did. */
+const rowsPl = (...chains: any[][]): string => chains.map(c => (c.every(o => o && typeof o.rid === 'string' && o.rid) ? 'row:' + c.map(o => o.rid).join('.') : '')).filter(Boolean).join('|')
+function logRow(di: any, text: string, added: boolean, ...chains: any[][]) {
+  if (added) ensureRowIds(DAYS)
+  const pl = rowsPl(...chains)
+  logAction(di, text, pl ? { pl, pv: added ? ['', '1'] : ['1', ''] } : undefined)
+}
 /* A STRUCTURAL EDIT LOGS ITS LINE FIRST, then saves ([DB-READINESS] group A, the group-wide walk's finding H2, 30 Sep 26):
    a line logged BEFORE afterSchedMutate's self-wrapped command is held and kept inside it — the edit and its line one
    saved group, one change-log batch (engine/editlog.ts hold); logged AFTER, it went out as a second saved group of its
@@ -1048,17 +1066,18 @@ export function boardMbtn(e: MouseEvent) {
     /* the removed ROOT rid(s), captured BEFORE the splice: the aircraft always,
        and the formation too when this was its last aircraft (it goes with it) */
     const rids: any[] = [r.a && r.a.rid]
+    const gone: any[][] = [[r.w, r.f, r.a]]     // the rows this removes, for its line's place (logRow)
     r.f.aircraft.splice(r.ai, 1)
     shiftAircraft(dI, gI, r.li, r.ai)
-    if (!r.f.aircraft.length) { rids.push(r.f.rid); r.w.formations.splice(r.li, 1); shiftFormation(dI, gI, r.li) } else rollCx(r.f)
+    if (!r.f.aircraft.length) { rids.push(r.f.rid); gone.push([r.w, r.f]); r.w.formations.splice(r.li, 1); shiftFormation(dI, gI, r.li) } else rollCx(r.f)
     dropRowMarks(rids)
-    markDeletion(dI, 'line', issued); logAction(dI, said); afterSchedMutate(); notify(); return toast(said)
+    markDeletion(dI, 'line', issued); logRow(dI, said, false, ...gone); afterSchedMutate(); notify(); return toast(said)
   }
   if (ds.lac != null) {
     const [di, gi, li] = ds.lac.split('.').map(Number)
     const f = DAYS[di].waves[gi].formations[li]
     f.aircraft.push({ p: '', w: '', area: '', rmks: '', opts: {} }); rollCx(f)
-    markStructuralAdd(`fr:${di}.${gi}.${li}.${f.aircraft.length - 1}`); logAction(di, 'Aircraft added'); afterSchedMutate(); notify(); return toast('Aircraft added')
+    markStructuralAdd(`fr:${di}.${gi}.${li}.${f.aircraft.length - 1}`); logRow(di, 'Aircraft added', true, [DAYS[di].waves[gi], f, f.aircraft[f.aircraft.length - 1]]); afterSchedMutate(); notify(); return toast('Aircraft added')
   }
   if (ds.gline != null) {
     const [di, gi] = ds.gline.split('.').map(Number)
@@ -1068,7 +1087,8 @@ export function boardMbtn(e: MouseEvent) {
        than an empty box, because only the empty one asks to be typed into. */
     const w = DAYS[di].waves[gi]
     w.formations.push({ cs: '', msn: '', to: '', ld: '', aircraft: [{ p: '', w: '', area: '', rmks: '', opts: {} }] })
-    markStructuralAdd(`ff:${di}.${gi}.${w.formations.length - 1}.cs`); logAction(di, 'Line added'); afterSchedMutate(); notify(); return toast('Line added')
+    const nf = w.formations[w.formations.length - 1]
+    markStructuralAdd(`ff:${di}.${gi}.${w.formations.length - 1}.cs`); logRow(di, 'Line added', true, [w, nf], [w, nf, nf.aircraft[0]]); afterSchedMutate(); notify(); return toast('Line added')
   }
   if (ds.gdel != null) {
     const [di, gi] = ds.gdel.split('.').map(Number)
@@ -1086,11 +1106,11 @@ export function boardMbtn(e: MouseEvent) {
        are decoupled from waves). A desk is placed from a template now and owned
        by nothing on the flying side, so a wave's removal no longer walks the
        dutywaves list to take any desk down with it. */
-    markDeletion(di, 'wave', issued); logAction(di, said); afterSchedMutate(); notify(); return toast(said)
+    markDeletion(di, 'wave', issued); logRow(di, said, false, [gw]); afterSchedMutate(); notify(); return toast(said)
   }
   if (ds.nadd != null) {
     const d = DAYS[+ds.nadd]; d.notes = d.notes || []; d.notes.push(mkNote(''))
-    markStructuralAdd(`dn:${+ds.nadd}.${d.notes.length - 1}`); logAction(+ds.nadd, 'Note added'); afterSchedMutate(); notify(); return
+    markStructuralAdd(`dn:${+ds.nadd}.${d.notes.length - 1}`); logRow(+ds.nadd, 'Note added', true, [d.notes[d.notes.length - 1]]); afterSchedMutate(); notify(); return
   }
   if (ds.ndel != null) {
     const [di, ni] = ds.ndel.split('.').map(Number)
@@ -1101,13 +1121,14 @@ export function boardMbtn(e: MouseEvent) {
        the sentence rather than as the record trimming it. */
     const raw = noteText(DAYS[di].notes[ni]).trim(), text = clip(raw)
     const said = 'Note removed' + (text ? ` — "${text}${text === raw ? '"' : ''}` : '')
+    const note = DAYS[di].notes[ni]
     DAYS[di].notes.splice(ni, 1); shiftKeys(`dn:${di}.`, 0, ni)
-    markDeletion(di, 'note', issued); logAction(di, said); afterSchedMutate(); notify(); return toast(said)
+    markDeletion(di, 'note', issued); logRow(di, said, false, [note]); afterSchedMutate(); notify(); return toast(said)
   }
   if (ds.padd != null) {
     const d = DAYS[+ds.padd]; d.allhands = d.allhands || []
     d.allhands.push({ prog: '', sub: '', str: '', end: '', who: [], rmks: '' })
-    markStructuralAdd(`ap:${+ds.padd}.${d.allhands.length - 1}.prog`); logAction(+ds.padd, 'Programme item added'); afterSchedMutate(); notify(); return
+    markStructuralAdd(`ap:${+ds.padd}.${d.allhands.length - 1}.prog`); logRow(+ds.padd, 'Programme item added', true, [d.allhands[d.allhands.length - 1]]); afterSchedMutate(); notify(); return
   }
   if (ds.pdel != null) {
     const [di, ri] = ds.pdel.split('.').map(Number)
@@ -1119,7 +1140,7 @@ export function boardMbtn(e: MouseEvent) {
     DAYS[di].allhands.splice(ri, 1)
     ;[`ap:${di}.`, `a:${di}.`].forEach(h => shiftKeys(h, 0, ri))
     dropRowMarks([rid])
-    markDeletion(di, 'programme', issued); logAction(di, said); afterSchedMutate(); notify(); return toast(said)
+    markDeletion(di, 'programme', issued); logRow(di, said, false, [x]); afterSchedMutate(); notify(); return toast(said)
   }
   if (ds.pcx != null) { const [di, ri] = ds.pcx.split('.').map(Number); return askCx(DAYS[di].allhands[ri], `ap:${di}.${ri}.prog`, 'this item') }
   if (ds.pflag != null) {
@@ -1180,13 +1201,13 @@ export function boardMbtn(e: MouseEvent) {
     DAYS[di].dutywaves.splice(wi, 1)
     ;[`d:${di}.`, `dr:${di}.`, `dl:${di}.`].forEach(h => shiftKeys(h, 0, wi))
     dropRowMarks([rid])
-    markDeletion(di, 'dutyblock', issued); logAction(di, said); afterSchedMutate(); notify(); return toast(said)
+    markDeletion(di, 'dutyblock', issued); logRow(di, said, false, [dw]); afterSchedMutate(); notify(); return toast(said)
   }
   if (ds.dradd != null) {
     const [di, wi] = ds.dradd.split('.').map(Number)
     const rows = DAYS[di].dutywaves[wi].rows
     rows.push({ role: '', id: '', str: '', end: '' })
-    markStructuralAdd(`dr:${di}.${wi}.${rows.length - 1}.role`); logAction(di, 'Duty row added'); afterSchedMutate(); notify(); return
+    markStructuralAdd(`dr:${di}.${wi}.${rows.length - 1}.role`); logRow(di, 'Duty row added', true, [DAYS[di].dutywaves[wi], rows[rows.length - 1]]); afterSchedMutate(); notify(); return
   }
   if (ds.drdel != null) {
     const [di, wi, ri] = ds.drdel.split('.').map(Number)
@@ -1198,7 +1219,7 @@ export function boardMbtn(e: MouseEvent) {
     DAYS[di].dutywaves[wi].rows.splice(ri, 1)
     ;[`d:${di}.${wi}.`, `dr:${di}.${wi}.`].forEach(h => shiftKeys(h, 0, ri))
     dropRowMarks([rid])
-    markDeletion(di, 'duty', issued); logAction(di, said); afterSchedMutate(); notify(); return toast(said)
+    markDeletion(di, 'duty', issued); logRow(di, said, false, [DAYS[di].dutywaves[wi], row]); afterSchedMutate(); notify(); return toast(said)
   }
   if (ds.drcx != null) { const [di, wi, ri] = ds.drcx.split('.').map(Number); return askCx(DAYS[di].dutywaves[wi].rows[ri], `dr:${di}.${wi}.${ri}.role`, 'this duty') }
   if (ds.drflag != null) {
@@ -1211,7 +1232,7 @@ export function boardMbtn(e: MouseEvent) {
     const d = DAYS[+di]; d.sims = d.sims || {}
     const rows = (d.sims[kind] = d.sims[kind] || [])
     rows.push({ label: '', str: '', end: '' })
-    markStructuralAdd(`sr:${+di}.${kind}.${rows.length - 1}.label`); logAction(+di, 'Sim row added'); afterSchedMutate(); notify(); return
+    markStructuralAdd(`sr:${+di}.${kind}.${rows.length - 1}.label`); logRow(+di, 'Sim row added', true, [rows[rows.length - 1]]); afterSchedMutate(); notify(); return
   }
   /* + Block (AMT) — the whole three-row shape in one tap (owner, 14 Aug 26:
      "add an AMT block that shows what it shows now. Like brief box and
@@ -1225,7 +1246,7 @@ export function boardMbtn(e: MouseEvent) {
     const rows = (d.sims.amt = d.sims.amt || [])
     rows.push({ label: 'BRIEF', str: '', end: '' }, { label: 'BOX', str: '', end: '', pax: [] }, { label: 'DEBRIEF', str: '', end: '' })
     for (let i = rows.length - 3; i < rows.length; i++) markStructuralAdd(`sr:${di}.amt.${i}.label`)
-    logAction(di, 'AMT block added (BRIEF / BOX / DEBRIEF)'); afterSchedMutate(); notify(); return
+    logRow(di, 'AMT block added (BRIEF / BOX / DEBRIEF)', true, ...rows.slice(-3).map((x: any) => [x])); afterSchedMutate(); notify(); return
   }
   if (ds.srdel != null) {
     const [di, kind, ri] = ds.srdel.split('.')
@@ -1237,7 +1258,7 @@ export function boardMbtn(e: MouseEvent) {
     DAYS[+di].sims[kind].splice(+ri, 1)
     ;[`s:${di}.${kind}.`, `sr:${di}.${kind}.`].forEach(h => shiftKeys(h, 0, +ri))
     dropRowMarks([rid])
-    markDeletion(+di, 'sim', issued); logAction(+di, said); afterSchedMutate(); notify(); return toast(said)
+    markDeletion(+di, 'sim', issued); logRow(+di, said, false, [row]); afterSchedMutate(); notify(); return toast(said)
   }
   if (ds.srcx != null) { const [di, kind, ri] = ds.srcx.split('.'); return askCx(DAYS[+di].sims[kind][+ri], `sr:${di}.${kind}.${ri}.label`, 'this sim') }
   if (ds.srflag != null) {
@@ -1248,7 +1269,7 @@ export function boardMbtn(e: MouseEvent) {
   if (ds.gradd != null) {
     const d = DAYS[+ds.gradd]; d.ground = d.ground || []
     d.ground.push({ prog: '', str: '', end: '', who: '' })
-    markStructuralAdd(`gr:${+ds.gradd}.${d.ground.length - 1}.prog`); logAction(+ds.gradd, 'Ground item added'); afterSchedMutate(); notify(); return
+    markStructuralAdd(`gr:${+ds.gradd}.${d.ground.length - 1}.prog`); logRow(+ds.gradd, 'Ground item added', true, [d.ground[d.ground.length - 1]]); afterSchedMutate(); notify(); return
   }
   if (ds.grdel != null) {
     const [di, ri] = ds.grdel.split('.').map(Number)
@@ -1285,7 +1306,7 @@ export function boardMbtn(e: MouseEvent) {
     DAYS[di].ground.splice(ri, 1)
     ;[`g:${di}.`, `gr:${di}.`].forEach(h => shiftKeys(h, 0, ri))
     dropRowMarks([rid])
-    markDeletion(di, 'ground', issued); logAction(di, said); afterSchedMutate(); notify(); return toast(said)
+    markDeletion(di, 'ground', issued); logRow(di, said, false, [row]); afterSchedMutate(); notify(); return toast(said)
   }
   /* CX, THE RED BOX AND INFORMATION ONLY. On a scheduler's own row they are the ROW's, written here. ON A ROW THAT CAME
      FROM AN INPUT ALL THREE ARE THE INPUT'S (step 4 of the one-rule build — owner D760): asked of the row's door first,
@@ -1665,7 +1686,7 @@ export function addWave(di: number, kind: any) {
        and the suggested-brief time then paints a green in-time off it. */
     d.waves.push({ label: 'WAVE ' + (d.waves.filter((w: any) => !isStandalone(w)).length + 1), night: false, intimes: [], traffic: [], formations: [{ cs: '', msn: '', to: '', ld: '', aircraft: [{ p: '', w: '', area: '', rmks: '', opts: {} }] }] })
     const fi = placeAddedWave(di, 'fly')
-    markStructuralAdd(`wl:${di}.${fi}`); logAction(di, 'Wave added'); afterSchedMutate(); notify(); return toast('Wave added')
+    markStructuralAdd(`wl:${di}.${fi}`); logRow(di, 'Wave added', true, [d.waves[fi]]); afterSchedMutate(); notify(); return toast('Wave added')
   }
   const w = makeStandalone(kind); if (!w) return
   d.waves.push(w)
@@ -1677,7 +1698,7 @@ export function addWave(di: number, kind: any) {
      Adding a wave creates only the wave. */
   const fi = placeAddedWave(di, kind)
   /* a line of the change history, as + Wave writes for a flying wave ([BLOCK-NO-HISTORY-LINE], found beside it) */
-  markStructuralAdd(`wl:${di}.${fi}`); logAction(di, `${S.label} added`); afterSchedMutate(); notify()
+  markStructuralAdd(`wl:${di}.${fi}`); logRow(di, `${S.label} added`, true, [d.waves[fi]]); afterSchedMutate(); notify()
   toast(S.label + ' added: standalone, ' + (S.all ? 'every seat checked for availability, SC currency, front seat and overlapping places only' : 'SPARE is checked for availability, SC currency, front seat and overlapping SC seats or the SC desk only'))
 }
 
@@ -1776,7 +1797,7 @@ export function blockMenu(anchor: HTMLElement, di: any) {
     d.dutywaves = d.dutywaves || []
     d.dutywaves.push(blk)
     /* a line of the change history, as + Wave and + Line write ([BLOCK-NO-HISTORY-LINE], the group-A walk, 30 Sep 26) */
-    markStructuralAdd(`dl:${di}.${d.dutywaves.length - 1}`); logAction(di, `Duty block added · ${blk.label || 'DUTY'}`); afterSchedMutate(); notify()
+    markStructuralAdd(`dl:${di}.${d.dutywaves.length - 1}`); logRow(di, `Duty block added · ${blk.label || 'DUTY'}`, true, [blk]); afterSchedMutate(); notify()
     close(); e.stopPropagation()
   })
 }
@@ -2091,7 +2112,7 @@ export function addWaveFromTpl(di: any, id: string) {
      template is ordinary → 'fly') */
   const fi = placeAddedWave(di, waveKindOf(w))
   const said = `"${w.label || 'Wave'}" added`
-  logAction(di, said); markStructuralAdd(`wl:${di}.${fi}`); afterSchedMutate(); notify()
+  logRow(di, said, true, [w]); markStructuralAdd(`wl:${di}.${fi}`); afterSchedMutate(); notify()
   return toast(said)
 }
 

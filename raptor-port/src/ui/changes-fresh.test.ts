@@ -1,0 +1,322 @@
+/* THE DAY'S "N NEW" — WHAT YOU LAST KNEW AGAINST WHAT STANDS NOW, PER PLACE ([DRAFT-COUNT-HANDOVER] step (2), "the count";
+   the design docs/superpowers/briefs/2026-12-12-draft-count-fresh-count-design.md §3, every row of its §4 that needs no
+   running app — the rest, through the app's own doors, are in draft-count-fresh.test.tsx).
+   His rulings: D3466 (a change you had seen, put back by someone else: "1 new"; never seen in between: nothing; put back
+   by yourself: nothing), D3462, D3461, D170, D118 (a move one, put back nothing), D113 (a replacement in one seat is
+   one), D109 (a move is one, a swap two), D3954 (your own change put back by someone else: "1 new"), D3955 (a place
+   someone changed that you then set yourself is not new; the place their change left still counts), D3956 (one changed
+   input counts once, as "N pending" does), D3957 (a day someone else published that you have not looked at since:
+   "1 new"). The window's lines are not touched (D3501, D3958): linesFor still lists every one.
+   The reader is Saber (`stiff`); Hex (`rocky`) is the other scheduler. "Seen" is each test's own set, the shape
+   state/changes.ts isNewToMe answers from the saved record. */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { ELOG, elogClear, rowTouches, weekDates, type ELogRow } from '../engine/editlog'
+import { setCurWeek, CURWEEK } from '../engine/waves'
+import { dayCounts, weekNew, linesFor } from './changesmodel'
+
+const ME = 'stiff', HEX = 'rocky'
+const TUE = '2026-07-14', WED = '2026-07-15'
+let n = 0
+const row = (x: Partial<ELogRow>): ELogRow => ({
+  seq: ++n, lineId: 'p.' + String(n).padStart(6, '0'), t: 1_000_000 + n * 1000, who: 'Hex', pid: HEX, di: 1, date: TUE, key: '', lbl: '', from: '', to: '', ...x,
+} as ELogRow)
+const put = (...rows: ELogRow[]) => { rows.forEach(r => ELOG.rows.push(r)); ELOG.next = n + 1 }
+const mine = (x: Partial<ELogRow>) => row({ who: 'Saber', pid: ME, ...x })
+let seen = new Set<number>()
+const isNew = (r: ELogRow) => !!r.pid && r.pid !== ME && !seen.has(r.seq)
+/* "Mark all as seen": every line kept so far */
+const markAll = () => { for (const r of ELOG.rows) seen.add(r.seq) }
+/* the count on a day — and, every time it is read, the invariant: a day reads new only where a line on it is new to you */
+const fresh = (d = TUE): number => {
+  const c = dayCounts(isNew)
+  for (const day of weekDates(CURWEEK)) {
+    if ((c[day]?.fresh || 0) > 0) expect(ELOG.rows.some(r => rowTouches(r, day) && isNew(r)), `${day} reads new, so a line on it is new to you`).toBe(true)
+  }
+  return c[d]?.fresh || 0
+}
+
+beforeEach(() => { elogClear(); n = 0; seen = new Set(); setCurWeek('13/07/2026') })
+
+const MET = { key: 'a:1.3.0', lbl: 'Programme · MET' }
+const SODB = { key: 'a:1.5.0', lbl: 'Programme · SODB' }
+const BRIEF = { key: 'a:1.7.0', lbl: 'Programme · MASS BRIEF' }
+const undo = (steps: string[], x: Partial<ELogRow> = {}) => row({ lbl: 'Undo — x', sect: 'day', rv: 'undo', steps, ...x })
+const redo = (steps: string[], x: Partial<ELogRow> = {}) => row({ lbl: 'Redo — x', sect: 'day', rv: 'redo', steps, ...x })
+/* Hex moves Bane from MET to SODB — one step, two lines */
+const move = (step: string) => [row({ ...MET, from: 'bane', to: '—', step }), row({ ...SODB, from: '—', to: 'bane', step })]
+
+describe('the design\'s cases — a move, its put-back, Undo and Redo (D3466, D3462, D3461, D118)', () => {
+  it('Hex moves Bane MET → SODB, never seen: 1 new', () => {
+    put(...move('p.s1'))
+    expect(fresh()).toBe(1)
+    expect(weekNew(isNew)).toBe(1)
+  })
+  it('Saber marked it seen; Hex Undoes: 1 new (D3466)', () => {
+    put(...move('p.s1')); markAll()
+    expect(fresh(), 'seen: nothing new').toBe(0)
+    put(undo(['p.s1']))
+    expect(fresh()).toBe(1)
+  })
+  it('Saber marked it seen; Hex drags back by hand: 1 new — the same as Undo (D3466)', () => {
+    put(...move('p.s1')); markAll()
+    put(row({ ...SODB, from: 'bane', to: '—', step: 'p.s2' }), row({ ...MET, from: '—', to: 'bane', step: 'p.s2' }))
+    expect(fresh()).toBe(1)
+  })
+  it('Hex moves and Undoes, or drags back, never seen: nothing (D3462) — the window still lists the lines', () => {
+    put(...move('p.s1'), undo(['p.s1']))
+    expect(fresh()).toBe(0)
+    put(...move('p.s3'), row({ ...SODB, from: 'bane', to: '—', step: 'p.s4' }), row({ ...MET, from: '—', to: 'bane', step: 'p.s4' }))
+    expect(fresh()).toBe(0)
+    expect(weekNew(isNew)).toBe(0)
+    expect(linesFor([TUE], isNew).length, 'every line stays (D3501): the move, its Undo, the move, its put-back').toBe(4)
+  })
+  it('Hex moves; Saber drags back himself, seen or not: nothing (D3466)', () => {
+    put(...move('p.s1'))
+    put(mine({ ...SODB, from: 'bane', to: '—', step: 'p.s2' }), mine({ ...MET, from: '—', to: 'bane', step: 'p.s2' }))
+    expect(fresh(), 'not seen in between').toBe(0)
+    elogClear(); n = 0
+    put(...move('p.s1')); markAll()
+    put(mine({ ...SODB, from: 'bane', to: '—', step: 'p.s2' }), mine({ ...MET, from: '—', to: 'bane', step: 'p.s2' }))
+    expect(fresh(), 'seen in between').toBe(0)
+  })
+  it('the change seen, its Undo seen, then Hex Redoes: 1 new', () => {
+    put(...move('p.s1'), undo(['p.s1'])); markAll()
+    expect(fresh()).toBe(0)
+    put(redo(['p.s1']))
+    expect(fresh()).toBe(1)
+  })
+  it('the change seen; its Undo and Redo both unseen: nothing', () => {
+    put(...move('p.s1')); markAll()
+    put(undo(['p.s1']), redo(['p.s1']))
+    expect(fresh()).toBe(0)
+  })
+  it('three changes by Hex, one undone, unseen: 2 new', () => {
+    put(row({ ...MET, from: '—', to: 'bane', step: 'p.s1' }), row({ ...SODB, from: '—', to: 'hex', step: 'p.s2' }), row({ ...BRIEF, from: '—', to: 'pike', step: 'p.s3' }), undo(['p.s3']))
+    expect(fresh()).toBe(2)
+  })
+  it('Hex moves a man A → B → C, unseen: 1 new (a move is one, D109)', () => {
+    put(row({ ...MET, from: 'bane', to: '—' }), row({ ...SODB, from: '—', to: 'bane' }), row({ ...SODB, from: 'bane', to: '—' }), row({ ...BRIEF, from: '—', to: 'bane' }))
+    expect(fresh()).toBe(1)
+  })
+  it('a swap of two men stays 2 (D109); a replacement in one seat is 1 (D113)', () => {
+    put(row({ ...MET, from: 'bane', to: 'hex' }), row({ ...SODB, from: 'hex', to: 'bane' }))
+    expect(fresh(), 'a swap').toBe(2)
+    elogClear(); n = 0
+    put(row({ ...MET, from: 'bane', to: 'hex' }))
+    expect(fresh(), 'a replacement').toBe(1)
+  })
+  it('a seeded account that never marked: the net of what others changed and still stands, not a count of lines', () => {
+    put(...move('p.s1'), row({ ...BRIEF, from: '—', to: 'pike' }), row({ ...BRIEF, from: 'pike', to: '—' }), row({ key: 'ap:1.1.str', lbl: 'Programme · MASS BRIEF · start', from: '06:00', to: '06:15' }))
+    expect(fresh(), 'the move and the time — the man put on and taken off again is nothing').toBe(2)
+  })
+})
+
+describe('your own changes (D3954, D3955 — the design\'s Q1, Q2, the walk\'s F17)', () => {
+  it('D3954: Saber puts Blade on MASS BRIEF; Hex takes him off again: 1 new — the day is not as Saber left it', () => {
+    put(mine({ ...BRIEF, from: '—', to: 'blade' }))
+    expect(fresh(), 'his own change is never new to him').toBe(0)
+    put(row({ ...BRIEF, from: 'blade', to: '—' }))
+    expect(fresh()).toBe(1)
+  })
+  it('D3954 (the reading filed with it): his own change that someone else changes further, not back: 1 new', () => {
+    put(mine({ key: 'ap:1.1.str', lbl: 'Programme · MASS BRIEF · start', from: '06:00', to: '06:15' }), row({ key: 'ap:1.1.str', lbl: 'Programme · MASS BRIEF · start', from: '06:15', to: '06:30' }))
+    expect(fresh()).toBe(1)
+  })
+  it('D3955: Hex moves Tally SODB → MASS BRIEF (unseen); Saber puts Viper there: MASS BRIEF is not new, SODB still counts 1', () => {
+    put(row({ ...SODB, from: 'tally', to: '—', step: 'p.s1' }), row({ ...BRIEF, from: '—', to: 'tally', step: 'p.s1' }))
+    expect(fresh(), 'the move, unseen').toBe(1)
+    put(mine({ ...BRIEF, from: 'tally', to: 'viper', step: 'p.s2' }))
+    expect(fresh(), 'only the place Tally left').toBe(1)
+    seen.add(1)                                         // …and with the take-off seen, nothing is left
+    expect(fresh(), 'MASS BRIEF itself counts nothing: he set it himself').toBe(0)
+  })
+  it('Saber puts Viper on a seat; Hex replaces him with Tally: 1 new', () => {
+    put(mine({ ...BRIEF, from: '—', to: 'viper' }), row({ ...BRIEF, from: 'viper', to: 'tally' }))
+    expect(fresh()).toBe(1)
+  })
+  it('alternating: Saber P1, Hex P2, Saber P3, Hex changes P1 → Saber 2 new, Hex 1; Saber marks → 0; Hex Undoes his P1 change → Saber 1', () => {
+    put(mine({ ...MET, from: '—', to: 'bane', step: 'p.s1' }), row({ ...SODB, from: '—', to: 'hex', step: 'p.s2' }), mine({ ...BRIEF, from: '—', to: 'pike', step: 'p.s3' }), row({ ...MET, from: 'bane', to: 'tally', step: 'p.s4' }))
+    expect(fresh(), 'Saber: P2 and P1').toBe(2)
+    const forHex = (r: ELogRow) => !!r.pid && r.pid !== HEX
+    expect(dayCounts(forHex)[TUE]!.fresh, 'Hex: P3 — Saber\'s P1 he has since set himself').toBe(1)
+    markAll()
+    expect(fresh()).toBe(0)
+    put(undo(['p.s4']))
+    expect(fresh(), 'P1 is not as Saber last saw it').toBe(1)
+  })
+})
+
+describe('lines that name no cell get a place of their own (the walk\'s R7): `pl`, and `pv` where the words are not the value', () => {
+  const CX = { pl: 'cx:gr:1.rAAA.prog' }
+  it('Hex cancels and un-cancels, unseen: nothing; the cancel seen, then un-cancelled: 1 new', () => {
+    put(row({ lbl: 'CX DUE WX — this item', ...CX, pv: ['', 'cx'] }), row({ lbl: 'Restored this item', ...CX, pv: ['cx', ''] }))
+    expect(fresh()).toBe(0)
+    elogClear(); n = 0
+    put(row({ lbl: 'CX DUE WX — this item', ...CX, pv: ['', 'cx'] })); markAll()
+    put(row({ lbl: 'Restored this item', ...CX, pv: ['cx', ''] }))
+    expect(fresh()).toBe(1)
+  })
+  it('a row added then deleted, unseen: nothing — whatever was typed on it in between', () => {
+    put(row({ lbl: 'Ground item added', pl: 'row:rAAA', pv: ['', '1'] }),
+      row({ key: 'gr:1.rAAA.prog', lbl: 'Ground · row · item', from: '—', to: 'RANGE BRIEF' }),
+      row({ key: 'g:1.rAAA', lbl: 'Ground · RANGE BRIEF', from: '—', to: 'bane' }),
+      row({ lbl: 'Ground item removed — RANGE BRIEF', pl: 'row:rAAA', pv: ['1', ''] }))
+    expect(fresh()).toBe(0)
+  })
+  it('a row that stood, deleted by Hex: 1 new — the row, not each box once typed on it', () => {
+    put(row({ key: 'gr:1.rAAA.prog', lbl: 'Ground · row · item', from: 'OLD', to: 'RANGE BRIEF' }),
+      row({ lbl: 'Ground item removed — RANGE BRIEF', pl: 'row:rAAA', pv: ['1', ''] }))
+    expect(fresh()).toBe(1)
+  })
+  it('a wave deleted takes its lines with it: a line added in it, then the wave removed, unseen → nothing', () => {
+    put(row({ lbl: 'Wave added', pl: 'row:rW1', pv: ['', '1'] }),
+      row({ lbl: 'Line added', pl: 'row:rW1.rF1|row:rW1.rF1.rA1', pv: ['', '1'] }),
+      row({ key: 'ff:1.rW1.rF1.cs', lbl: 'Line · callsign', from: '—', to: 'RU' }),
+      row({ lbl: 'Wave removed', pl: 'row:rW1', pv: ['1', ''] }))
+    expect(fresh()).toBe(0)
+  })
+  it('a line added (its formation and its jet, one line): 1 new; then removed: nothing', () => {
+    put(row({ lbl: 'Line added', pl: 'row:rW1.rF1|row:rW1.rF1.rA1', pv: ['', '1'] }))
+    expect(fresh(), 'one line added is one').toBe(1)
+    put(row({ lbl: 'Line removed', pl: 'row:rW1.rF1.rA1|row:rW1.rF1', pv: ['1', ''] }))
+    expect(fresh()).toBe(0)
+  })
+  it('times typed 08:00 → 09:00 → 08:00, unseen: nothing', () => {
+    const STR = { key: 'ap:1.1.str', lbl: 'Programme · MASS BRIEF · start' }
+    put(row({ ...STR, from: '08:00', to: '09:00' }), row({ ...STR, from: '09:00', to: '08:00' }))
+    expect(fresh()).toBe(0)
+  })
+  it('a warning hidden and flagged again, unseen: nothing; hidden, seen, flagged again: 1 new', () => {
+    const H = { lbl: 'Warning · Bane: conflict', sect: 'day', pl: 'hide:Bane: conflict' }
+    put(row({ ...H, from: 'flagged', to: 'hidden', pv: ['', 'h'] }), row({ ...H, from: 'hidden', to: 'flagged again', pv: ['h', ''] }))
+    expect(fresh()).toBe(0)
+    elogClear(); n = 0
+    put(row({ ...H, from: 'flagged', to: 'hidden', pv: ['', 'h'] })); markAll()
+    put(row({ ...H, from: 'hidden', to: 'flagged again', pv: ['h', ''] }))
+    expect(fresh()).toBe(1)
+  })
+  it('a Blue/Red answer given and changed back, unseen: nothing', () => {
+    const R = { lbl: 'RU · mission role · Working copy', sect: 'day', sub: 'rF1', fld: 'mission-role' }
+    put(row({ ...R, from: 'Unresolved', to: 'Red' }), row({ ...R, from: 'Red', to: 'Unresolved' }))
+    expect(fresh()).toBe(0)
+  })
+  it('a line kept before these places existed still counts while unseen, as it always did (D56: old data fails safe)', () => {
+    put(row({ lbl: 'Ground item added' }), row({ lbl: 'Ground item removed' }))
+    expect(fresh(), 'no place on either: each its own').toBe(2)
+    markAll()
+    expect(fresh()).toBe(0)
+  })
+  it('a line with no place (a day sorted, a template applied) is its own place: new until seen, nothing once its step is undone', () => {
+    put(row({ lbl: 'Every section on Tue sorted', step: 'p.s1' }))
+    expect(fresh()).toBe(1)
+    put(undo(['p.s1']))
+    expect(fresh()).toBe(0)
+  })
+})
+
+describe('D3956 — one changed input counts once, as "N pending" does', () => {
+  const I = { iid: 'i1', sect: 'abs', sub: 'bane', date: TUE }
+  it('Ranger moves his dentist appointment and rewrites its remark in one save (two lines): 1 new, not 2', () => {
+    put(row({ ...I, pid: 'bane', lbl: 'Ranger · Dentist 14 Jul · times', from: '09:00–10:00', to: '10:00–11:00', pl: 'inp:i1:times' }),
+      row({ ...I, pid: 'bane', lbl: 'Ranger · Dentist 14 Jul · remarks', from: '—', to: 'back by noon', pl: 'inp:i1:remarks' }))
+    expect(fresh()).toBe(1)
+    expect(weekNew(isNew)).toBe(1)
+  })
+  it('a request taken off the programme and re-timed by Hex — its filing and its times: 1 new (D114)', () => {
+    put(row({ ...I, lbl: 'Ranger · Dentist 14 Jul · filed', from: 'on the programme', to: 'taken off the programme', pl: 'inp:i1:filed' }),
+      row({ ...I, lbl: 'Ranger · Dentist 14 Jul · times', from: '09:00–10:00', to: '10:00–11:00', pl: 'inp:i1:times' }))
+    expect(fresh()).toBe(1)
+  })
+  it('an input filed for four, then one person taken out before you looked: still 1 — the one filing (D736)', () => {
+    put(row({ ...I, lbl: 'Ace, Ranger, Saber, Tally · Meeting added · 14 Jul', pl: 'inp:i1', pv: ['', '1'] }),
+      row({ ...I, sub: 'tally', lbl: 'Tally · Meeting 14 Jul · taken out', pl: 'inp:i1:p:tally', pv: ['1', ''] }))
+    expect(fresh()).toBe(1)
+  })
+  it('an input you knew: one person taken out is 1, two are 2; and its times changed beside them is one more (D736)', () => {
+    put(row({ ...I, sub: 'tally', lbl: 'Tally · Meeting 14 Jul · taken out', pl: 'inp:i1:p:tally', pv: ['1', ''] }))
+    expect(fresh()).toBe(1)
+    put(row({ ...I, sub: 'ace', lbl: 'Ace · Meeting 14 Jul · taken out', pl: 'inp:i1:p:ace', pv: ['1', ''] }))
+    expect(fresh()).toBe(2)
+    put(row({ ...I, lbl: 'Ranger · Meeting 14 Jul · times', from: '09:00–10:00', to: '10:00–11:00', pl: 'inp:i1:times' }))
+    expect(fresh()).toBe(3)
+  })
+  it('a person put in and taken out again, unseen: nothing', () => {
+    put(row({ ...I, sub: 'tally', lbl: 'Tally · Meeting 14 Jul · added', pl: 'inp:i1:p:tally', pv: ['', '1'] }),
+      row({ ...I, sub: 'tally', lbl: 'Tally · Meeting 14 Jul · taken out', pl: 'inp:i1:p:tally', pv: ['1', ''] }))
+    expect(fresh()).toBe(0)
+  })
+  it('an input added then deleted, unseen: nothing — whatever was changed on it in between', () => {
+    put(row({ ...I, lbl: 'Ranger · Dentist added · 14 Jul', pl: 'inp:i1', pv: ['', '1'] }),
+      row({ ...I, lbl: 'Ranger · Dentist 14 Jul · times', from: '09:00–10:00', to: '10:00–11:00', pl: 'inp:i1:times' }),
+      row({ ...I, lbl: 'Ranger · Dentist deleted · 14 Jul', pl: 'inp:i1', pv: ['1', ''] }))
+    expect(fresh()).toBe(0)
+  })
+  it('an input you knew, changed and then deleted: 1 new — the delete', () => {
+    put(row({ ...I, lbl: 'Ranger · Dentist 14 Jul · times', from: '09:00–10:00', to: '10:00–11:00', pl: 'inp:i1:times' }),
+      row({ ...I, lbl: 'Ranger · Dentist deleted · 14 Jul', pl: 'inp:i1', pv: ['1', ''] }))
+    expect(fresh()).toBe(1)
+  })
+  it('two inputs changed are two; a man out of one input and into another the same day is one move (D109)', () => {
+    put(row({ ...I, lbl: 'Ranger · Dentist 14 Jul · times', from: 'a', to: 'b', pl: 'inp:i1:times' }),
+      row({ ...I, iid: 'i2', lbl: 'Hex · Course 14 Jul · times', from: 'a', to: 'b', pl: 'inp:i2:times' }))
+    expect(fresh()).toBe(2)
+    elogClear(); n = 0
+    put(row({ ...I, sub: 'tally', lbl: 'Tally · Training 14 Jul · taken out', pl: 'inp:i1:p:tally', pv: ['1', ''] }),
+      row({ ...I, iid: 'i2', sub: 'tally', lbl: 'Tally · Meeting 14 Jul · added', pl: 'inp:i2:p:tally', pv: ['', '1'] }))
+    expect(fresh()).toBe(1)
+  })
+  it('an input across two days counts once on each day it covers, and once for the week (D338 (5))', () => {
+    put(row({ ...I, end: WED, lbl: 'Ranger · LL 14 Jul–15 Jul · remarks', from: '—', to: 'x', pl: 'inp:i1:remarks' }))
+    expect(fresh(TUE)).toBe(1)
+    expect(fresh(WED)).toBe(1)
+    expect(weekNew(isNew)).toBe(1)
+  })
+})
+
+describe('D3957 — a day someone else published that you have not looked at since', () => {
+  const PUB = { lbl: 'Published — the Original', sect: 'day' }
+  it('Hex publishes, nothing else changed: 1 new; seen: nothing', () => {
+    put(row({ ...PUB, step: 'p.s1' }))
+    expect(fresh()).toBe(1)
+    markAll()
+    expect(fresh()).toBe(0)
+  })
+  it('your own publish is not new to you', () => {
+    put(mine({ ...PUB }))
+    expect(fresh()).toBe(0)
+  })
+  it('Hex publishes and withdraws it, or Undoes it, never seen: nothing', () => {
+    put(row({ ...PUB, step: 'p.s1' }), row({ lbl: 'The Original withdrawn', sect: 'day', step: 'p.s2' }))
+    expect(fresh(), 'published and unpublished').toBe(0)
+    elogClear(); n = 0
+    put(row({ ...PUB, step: 'p.s1' }), undo(['p.s1']))
+    expect(fresh(), 'published and undone').toBe(0)
+  })
+  it('the publish seen, then Hex publishes AL1: 1 new for it — and withdrawing AL1 unseen puts it back to nothing', () => {
+    put(row({ ...PUB })); markAll()
+    put(row({ lbl: 'Published — AL1', sect: 'day' }))
+    expect(fresh()).toBe(1)
+    put(row({ lbl: 'AL1 withdrawn', sect: 'day' }))
+    expect(fresh()).toBe(0)
+  })
+  it('Hex publishes, unseen, after changing a place: the publish and the place — your known state runs straight across a publish', () => {
+    put(row({ ...SODB, from: '—', to: 'bane' }), row({ ...PUB }))
+    expect(fresh()).toBe(2)
+  })
+  it('a man put on by Saber, published by Saber, then taken off by Hex: 1 new (as before)', () => {
+    put(mine({ ...SODB, from: '—', to: 'bane' }), mine({ ...PUB }), row({ ...SODB, from: 'bane', to: '—' }))
+    expect(fresh()).toBe(1)
+  })
+})
+
+describe('after "Mark all as seen" every day reads nothing', () => {
+  it('a week of every kind of line, all marked: 0 on every day and for the week', () => {
+    put(...move('p.s1'), undo(['p.s1']), row({ lbl: 'Published — the Original', sect: 'day' }), row({ lbl: 'Ground item added', pl: 'row:rAAA', pv: ['', '1'] }),
+      row({ iid: 'i1', sect: 'abs', sub: 'bane', end: WED, lbl: 'Ranger · LL · remarks', from: '—', to: 'x', pl: 'inp:i1:remarks' }),
+      row({ lbl: 'Every section on Tue sorted' }), row({ date: WED, di: 2, key: 'a:2.5.0', lbl: 'Programme · SODB', from: '—', to: 'bane' }))
+    expect(weekNew(isNew)).toBeGreaterThan(0)
+    markAll()
+    for (const d of weekDates(CURWEEK)) expect(fresh(d), d).toBe(0)
+    expect(weekNew(isNew)).toBe(0)
+  })
+})

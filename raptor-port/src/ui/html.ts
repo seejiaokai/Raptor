@@ -33,7 +33,7 @@ import { canEditSched } from '../state/auth'
 import { mayReadMedicalOf, isMember } from '../state/perms'
 /* who else the scheduler's sign-off boxes offer — a Plan holder and a master admin (R8, D2245): handed to the engine as it loads */
 import '../state/sign-more'
-import { chgDayCounts, chgDayHasLines } from './changesmodel'
+import { chgDayNew, chgDayHasLines } from './changesmodel'
 import { HOOKS } from '../engine/hooks'
 import { oilBarOf, oilItemOfKey, inputItemKey, oilSentinelSummary, oilFromWords } from './oilmode'
 import { oilReadPass } from '../engine/oilev'
@@ -1865,6 +1865,12 @@ export function lateRowTitle(o:any){const l=lateOne(srcInput(o)); return l?` tit
    the same markup, not a second copy that can drift. Deliberately excludes
    verSelHTML: the week passes it only via its own `vsel` param (never on the
    view-only page), and the board has no equivalent slot for it today. */
+/* WHAT ON THIS DAY IS NEW TO YOU — the one number behind the heading's "N new" (and the gold dot inside "N pending") and
+   the ⓘ Day details panel's "N new" ([DRAFT-COUNT-HANDOVER] step (2); his D3960: the panel says it "as on the heading").
+   `look` — the surface shows a document, not the working copy (a look at a version, View-only Sched's issued face): nothing
+   there is "new" (D338 (10)). Only for someone signed in as a person (an admin or a member). How it is counted:
+   ui/changesmodel.ts chgDayNew. */
+export function dayNewToYou(di:any,look:any):number{return (!look&&isMember())?chgDayNew(+di):0;}
 export function dayStatParts(di:any,ed:any){
     const d=DAYS[di];
     const ok=dayApproved(di);
@@ -1934,8 +1940,11 @@ export function dayStatParts(di:any,ed:any){
        For an admin or a member only (the guest it once left out — D215, Fable F9 — went with the guest view, D2239), never under a
        version preview (a preview reads a document, not the working copy). On View-only Sched a published day shows it
        only on the working copy: its issued face (PVQ) never reads pending (AM24). */
+    /* (the count's rebuild, [DRAFT-COUNT-HANDOVER] step (2): what is new to you is ONE number, read here and by the ⓘ Day
+       details panel through the one function below — dayNewToYou — so the two can never disagree, D3960; the plain count
+       of changes is no longer read at all, D3501 — the History button asks only whether the day has any line) */
     const viewer=isMember();
-    const cc=(!PV&&viewer)?chgDayCounts(di):{fresh:0,all:0};
+    const cc={fresh:dayNewToYou(di,PV)};
     const pendBtn=nd&&!PV&&((ed&&ok&&canEditSched())||(ok&&viewer));
     const dot=cc.fresh?'<span class="dnewdot" aria-label="something new to you"></span>':'';
     const pendChip=nd
@@ -1959,7 +1968,7 @@ export function dayStatParts(di:any,ed:any){
            Its hover words: Opus's draft as a fresh Fable adjusted it (D2441, chat 368 —
            docs/superpowers/briefs/2026-12-12-draft-count-words-round.md, W1), for his look. No spoken words: no
            screen-reader work anywhere from 2 Dec 26 (his D3071), so W2's label is not written. */
-        : (viewer&&(PV?(PVQ&&chgDayHasLines(di)):(cc.all||chgDayHasLines(di))))
+        : (viewer&&(PV?(PVQ&&chgDayHasLines(di)):chgDayHasLines(di)))
           ? `<button class="dpend dpendbtn dchg dhist" data-chgday="${di}" data-chgtab="all" aria-haspopup="dialog" title="History: every change on ${d.dow}, and who made it">${glyphSvg(HIST_INNER)}</button>`
           : '';
     const sgOK=daySigned(di);
@@ -2920,10 +2929,14 @@ export function dayInfoHTML(di:any){
      how many changes — never the raw count of touched details, which read "2" for a move and still "2" once it was put
      back ([DRAFT-PENDING], D118 in a second place — Fable P7; the plan §2.5) */
   const dp=(issuedFace||PV||!ok)?0:dayShownPendCount(di);
-  const cc=(!ok&&!PV&&isMember())?chgDayCounts(di):null;
   /* …and since his D3960 (12 Dec 26, round 4's N7 A) only what is new to you: "N new", otherwise no count — the plain
      "N changes" goes from the panel as it went from the heading (D3501), and so does the hidden room it kept */
-  const chg=cc&&cc.fresh?`${cc.fresh}&nbsp;new`:'';
+  /* "AS ON THE HEADING" (D3960) — on a PUBLISHED day too: the panel worked "new" out only on a day not yet published, so
+     on View-only Sched's Working-draft face of a published day with nothing waiting the heading read "7 new" over a panel
+     with no count (the real-browser check of 12 Dec 26). It reads the heading's own function now — shown, as there, only
+     where nothing waits (the line below), never beside the issued face or a look at a version */
+  const nw=dayNewToYou(di,issuedFace||PV);
+  const chg=nw?`${nw}&nbsp;new`:'';
   const dw=(WARN.byDay[di]&&WARN.byDay[di].warns)||[];
   /* a hidden warning is not counted (D472) — its line stays in the list below, struck out (D469) */
   const dsh=shownWarns(dw), nS=(v:any)=>dsh.filter((w:any)=>w.sev===v).length;
