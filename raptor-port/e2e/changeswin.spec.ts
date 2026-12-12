@@ -99,10 +99,14 @@ for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) {
         await expect(page.locator('.chgwin .cw-seen')).toBeVisible()
       }
 
-      /* Mark all as seen: the chip becomes "N changes", the tags go, the icon's number goes */
+      /* Mark all as seen: the chip becomes the History button — no number, the plain "N changes" gone (his D3501, D3502,
+         [DRAFT-COUNT-HANDOVER]; this line read "2 changes" before it) — the tags go, the icon's number goes */
       await page.click('.chgwin .cw-seen')
       await page.waitForTimeout(300)
-      await expect(page.locator('#eWeek .day[data-day="1"] .day-head .dpend.dchg').first()).toHaveText(/2\s*changes/)
+      const head = page.locator('#eWeek .day[data-day="1"] .day-head')
+      await expect(head.locator('.dhist').first()).toBeVisible()
+      await expect(head.locator('.dhist').first()).toHaveText('')
+      await expect(head.locator('.dpend:not(.dhist)'), 'no count left on the heading').toHaveCount(0)
       expect(await page.locator('#eWeek [data-og]').count()).toBe(0)
       expect(await page.locator('#histBtn .chgnum').count()).toBe(0)
     })

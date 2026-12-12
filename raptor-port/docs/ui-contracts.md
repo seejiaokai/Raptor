@@ -1220,7 +1220,7 @@ history).
   (only when the chosen days include a published day; with the week chosen it lists the published days, each opening its
   own list); the day picker **Week · Mon … Sun** (a gold dot on a day with something new to you); **Group by Item** (first
   and the default — `[CHG-BY-ITEM]`, D340, D345; it replaced Where, the day's sections, narrowing D168) or **Who** (by
-  person, then SITTING — one person's changes with no gap over 30 minutes; "Hex · 3 changes · NEW · 25/9 15:20–15:38").
+  person, then SITTING — one person's changes with no gap over 30 minutes; "Hex · 3 entries · NEW · 25/9 15:20–15:38" — the window's own numbers say "entries" since chat 368's words round, his H5 option A, `docs/superpowers/briefs/2026-12-12-draft-count-words-round.md`).
   **Item:** one group per item — a formation (its seats and fields its details), a wave, a duty desk or block, a sim row,
   a programme row, a ground row, a note, an input, a man's Quals, a man on the Leave War, the day itself ("The day" — what
   belongs to no single item: a publish, a sign-off, a cancelled line's reason, a line removed, an OIL on/off switch; D346 (1))
@@ -1246,7 +1246,7 @@ history).
   (`HOOKS.isPhone()`, ≤820px) and where the week holds a change with a place on the schedule (a seat, a box, an input's
   row — a week of publishes and day lines alone has no dot to tap), a line under the header says, in his words,
   **"History on: Tap a gold dot on the schedule"**. Hide — or a tap on a line — sends the panel to the slim bar at the
-  bottom: **"History on · N changes"** (every change on the chosen day or week, a move once; "Changes · N changes" on
+  bottom: **"History on · N entries"** (every change on the chosen day or week, a move once; "Changes · N entries" on
   View-only Sched and on a board showing a look, where History draws nothing) and **"Show ▴"**, the whole of it one button that brings the panel back
   where it was; ✕ closes the window and History with it. Turning a phone sideways (or narrowing a window) across either
   width redraws the window at once — it listens to the screen, not only to the schedule (Astra's final read). Hidden, the bar sits one layer above the two floating windows
