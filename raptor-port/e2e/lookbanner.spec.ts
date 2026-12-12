@@ -988,6 +988,10 @@ async function keyboardLoadOnWeek(page: Page) {
    behind works while the list is up — D641). A mouse press is left as it was: the week stays, the selector takes no keys */
 test('LOOK-CLOSE-OTHER-KEYS: a MOUSE Later on the list a keyboard load opened moves neither the week nor the keys', async ({ page }) => {
   const { win } = await keyboardLoadOnWeek(page)
+  /* narrower than oilLoadReady's 1440, so Monday at the front leaves Friday off screen on any machine's letters (at 1440
+     GitHub's narrower font kept Friday in sight, and the set-up below failed — pull request 966's run, 13 Dec 26) */
+  await page.setViewportSize({ width: 1000, height: 900 })
+  await settled(page)
   const left = await page.evaluate(() => {
     const w = document.querySelector('#eWeek') as HTMLElement
     w.scrollLeft = 0
