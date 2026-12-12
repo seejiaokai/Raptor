@@ -64,11 +64,16 @@ test('front matter: every list shape read; anything unreadable refused, never ta
   assert.deepEqual(frontPaths("---\npaths:\n  - 'a #b/*.md'  # note\n---\n"), ['a #b/*.md'], 'a # inside quotes is the path')
   const refused = {
     'an inline list': ['---\npaths: [a, b]\n---\n', /block list/],
-    'spaces before the colon': ['---\npaths :\n  - a/**\n---\n', /at the line's start/],
+    'spaces before the colon': ['---\npaths :\n  - a/**\n---\n', /cannot read/],
     'an indented key': ['---\nx:\n  paths:\n    - a/**\n---\n', /at the line's start/],
-    'a quoted key': ['---\n"paths":\n  - a/**\n---\n', /at the line's start/],
+    'a quoted key': ['---\n"paths":\n  - a/**\n---\n', /cannot read/],
+    'an escaped quoted key': ['---\n"pa\\u0074hs":\n  - a/**\n---\n', /cannot read/],
+    'a "? key" form': ['---\n? paths\n:\n  - a/**\n---\n', /cannot read/],
+    'two paths keys': ['---\npaths:\n  - a/**\npaths:\n  - b/**\n---\n', /a second "paths:"/],
+    'an item indented unlike the first': ['---\npaths:\n  - a/**\n    - b/**\n---\n', /indented unlike/],
+    'a stray word at the margin inside the list': ['---\npaths:\n  - a/**\nb/**\n  - c/**\n---\n', /cannot read/],
     'a line not an item': ['---\npaths:\n  a/**\n---\n', /unreadable line/],
-    'a dash with no space': ['---\npaths:\n-a/**\n---\n', /unreadable line/],
+    'a dash with no space': ['---\npaths:\n-a/**\n---\n', /cannot read/],
     'no items': ['---\npaths:\n---\n', /no items/],
     'an empty item': ['---\npaths:\n  -\n  - a/**\n---\n', /empty item/],
     'a comment-only item': ['---\npaths:\n  - # gone\n  - a/**\n---\n', /only a comment/],
@@ -150,7 +155,7 @@ function fixture() {
   W(dir, '.claude/rules/plain.md', '# Plain, always loaded\n')
   W(dir, '.claude/rules/extra.md', '# Extra, always loaded, the start-up list silent\n')
   W(dir, '.claude/rules/elsewhere.md', '# Named in AGENTS.md, but not in its start-up list\n')
-  W(dir, 'AGENTS.md', '# Agents\n\n1. `HANDOFF.md`.\n2. Every rule file:\n   `.claude/rules/plain.md` · `' + GENERAL + '`.\n3. The guide.\n4. Before a build: `.claude/rules/elsewhere.md`.\n')
+  W(dir, 'AGENTS.md', '# Agents\n\nA decoy list first:\n1. one\n2. `.claude/rules/extra.md`\n3. three\n\n## Read first, every session\n\n1. `HANDOFF.md`.\n2. Every rule file:\n   `.claude/rules/plain.md` · `' + GENERAL + '`.\n3. The guide.\n4. Before a build: `.claude/rules/elsewhere.md`.\n\n## Next\n')
   W(dir, 'OUTSTANDING.md', '# Outstanding\n\n## Items\n\n### [ALPHA] The first\n\nAlpha text.\n\n```\n### [ALPHA-TWO] an example\n```\n\nAlpha after the example.\n\n### [ALPHA-TWO] The second\n\nTwo text.\n')
   W(dir, '.claude/decisions-full/x.md', [ROW('D1', 'Look only: [ALPHA]'), ROW('D2', 'filed; Look only: [ALPHA]'), ROW('D3', 'Look only:  [ALPHA], `plan.md`'), ROW('D4', 'Look only: [ALPHA-TWO]'), ROW('D5', 'the page'), '```', ROW('D6', 'Look only: [ALPHA]'), '```'].join('\n') + '\n')
   W(dir, 'src/area/a.ts', 'a\n'); W(dir, 'src/OilThing.ts', 'o\n'); W(dir, 'src/shared.ts', 's\n'); W(dir, 'scripts/s.mjs', 's\n'); W(dir, 'docs/d.md', 'd\n'); W(dir, 'docs/✕.md', 'x\n')
@@ -290,7 +295,12 @@ test('--against: names every changed file the order did not list, even one bring
   assert.match(more.stdout, /Pages they bring that the order lacked \(1\)[^]*seams\/area\.md/)
   assert.match(more.stdout, /no area page covers: docs\/d\.md/)
   W(dir, 'plain-order.md', 'an order the loader never wrote\n')
-  assert.match(run(dir, ['--diff', 'HEAD', '--against', 'plain-order.md']).stderr, /no rules section/)
+  assert.match(run(dir, ['--against', 'plain-order.md']).stderr, /no single record/)
+  const full = readFileSync(join(dir, 'full.md'), 'utf8')
+  W(dir, 'twice.md', full + full.slice(full.lastIndexOf('<!-- astra-rules record:')))
+  assert.match(run(dir, ['--against', 'twice.md']).stderr, /no single record/)
+  W(dir, 'bent.md', full.replace(/<!-- astra-rules record: [A-Za-z0-9+/=]+ -->/, '<!-- astra-rules record: e30= -->'))
+  assert.match(run(dir, ['--against', 'bent.md']).stderr, /not in its shape/)
 }))
 
 test('paths: absolute, from a subfolder, outside the repo, another drive, letter case', withFixture(dir => {
@@ -325,4 +335,70 @@ test('a rules file it cannot read stops the run, naming the file', withFixture(d
   W(dir, D + 'broken.md', '---\npaths :\n  - src/**\n---\n')
   const r = run(dir, ['src/area/a.ts'])
   assert.equal(r.status, 2); assert.match(r.stderr, /broken\.md/)
+}))
+
+test('--against: a build that committed is still checked, from the commit the order was made at', withFixture(dir => {
+  W(join(dir, '..'), `${dir.split(/[\\/]/).pop()}-orders/order.md`, 'x\n')
+  const outside = join(dir + '-orders', 'full.md')
+  try {
+    assert.equal(run(dir, ['--order', join(dir + '-orders', 'order.md'), '--out', outside, 'src/area/a.ts']).status, 0)
+    W(dir, 'src/area/a.ts', 'built\n'); W(dir, 'src/shared.ts', 'built\n')
+    gitIn(dir, 'add', '-A'); gitIn(dir, 'commit', '-qm', 'the build, committed')
+    const r = run(dir, ['--against', outside])
+    assert.equal(r.status, 3, r.stdout + r.stderr)
+    assert.match(r.stdout, /src\/shared\.ts/); assert.match(r.stdout, /seams\/area\.md/)
+  } finally { rmSync(dir + '-orders', { recursive: true, force: true }) }
+}))
+
+test('--against reads the record, never the text: a backtick file name or a worked example cannot hide a change', withFixture(dir => {
+  W(dir, 'OUTSTANDING.md', readFileSync(join(dir, 'OUTSTANDING.md'), 'utf8') + '\n### [BETA] Third\n\n```\n' + BEGIN + '.claude/rules/seams/area.md\n```\n')
+  gitIn(dir, 'commit', '-qam', 'an item with a worked example')
+  const order = join(dir + '-o', 'order.md'), full = join(dir + '-o', 'full.md')
+  mkdirSync(dir + '-o'); writeFileSync(order, 'x\n')
+  try {
+    const tick = WINDOWS ? null : 'docs/a`x`src/shared.ts'
+    if (tick) W(dir, tick, 't\n')
+    assert.equal(run(dir, ['--order', order, '--out', full, '--item', 'BETA', 'src/area/a.ts', ...(tick ? [tick] : [])]).status, 0)
+    W(dir, 'src/shared.ts', 'changed\n')
+    const r = run(dir, ['--against', full])
+    assert.equal(r.status, 3, r.stdout + r.stderr)
+    assert.match(r.stdout, /src\/shared\.ts/)
+    assert.match(r.stdout, /seams\/area\.md/, 'the page in the worked example was never carried')
+  } finally { rmSync(dir + '-o', { recursive: true, force: true }) }
+}))
+
+test('--against: the order inside the working folder is left out before anything is matched', withFixture(dir => {
+  order(dir, ['src/area/a.ts'])
+  rmSync(join(dir, 'order.md'))
+  mkdirSync(join(dir, 'src', 'area', 'orders'))
+  const inside = join(dir, 'src', 'area', 'orders', 'full.md')
+  writeFileSync(inside, readFileSync(join(dir, 'full.md')))
+  rmSync(join(dir, 'full.md'))
+  const r = run(dir, ['--against', inside])
+  assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /Nothing new/)
+}))
+
+test('listing mode checks a backlog item too; --help alone prints the help', withFixture(dir => {
+  const r = run(dir, ['--item', 'NO-SUCH-ITEM', 'src/area/a.ts'])
+  assert.equal(r.status, 2); assert.match(r.stderr, /no item/)
+  const h = spawnSync(process.execPath, [SCRIPT, '--help'], { cwd: dir, encoding: 'utf8' })
+  assert.equal(h.status, 0); assert.match(h.stdout, /The rules loader/)
+  assert.match(run(dir, ['--order', 'o.md', '--out', '-bad', 'src/area/a.ts']).stderr, /needs a value/)
+}))
+
+test('UTF-16 without its marker refused; a UTF-8 marker kept; an order past 1.5 MB refused with nothing written', withFixture(dir => {
+  writeFileSync(join(dir, 'u16.md'), Buffer.from('hi there\n', 'utf16le'))
+  assert.match(run(dir, ['--order', 'u16.md', '--out', 'full.md', 'src/area/a.ts']).stderr, /not UTF-8/)
+  writeFileSync(join(dir, 'bom.md'), Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from('x\n')]))
+  assert.equal(run(dir, ['--order', 'bom.md', '--out', 'full.md', 'src/area/a.ts']).status, 0)
+  assert.deepEqual([...readFileSync(join(dir, 'full.md')).subarray(0, 4)], [0xef, 0xbb, 0xbf, 0x78])
+  writeFileSync(join(dir, 'big.md'), 'é'.repeat(800 * 1024))
+  const r = run(dir, ['--order', 'big.md', '--out', 'big-full.md', 'src/area/a.ts'])
+  assert.equal(r.status, 2); assert.match(r.stderr, /too big/); assert.ok(!existsSync(join(dir, 'big-full.md')))
+}))
+
+test('--screen carries the other design page too when its list is gone', withFixture(dir => {
+  W(dir, D + 'design.md', '# Design, its paths lost\n')
+  const text = order(dir, ['--screen', 'docs/d.md'])
+  assert.ok(text.includes(`\`${D}design.md\` — added for screen work (--screen)`))
 }))

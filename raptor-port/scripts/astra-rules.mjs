@@ -12,14 +12,16 @@
 //                                                                                those; put what you find in the order)
 //   node raptor-port/scripts/astra-rules.mjs --order <order.md> --out <full.md> [--screen] [--item <ID>] <files>
 //                                                                             2. write the order with its rules section
-//   node raptor-port/scripts/astra-rules.mjs --diff HEAD --against <full.md>  3. after the build: every file, page and
-//                                                                                uncovered file the order did not have
+//   node raptor-port/scripts/astra-rules.mjs --against <full.md>              3. after the build: every file changed
+//                                                                                since the order was made (committed or
+//                                                                                not), page and uncovered file it lacked
 //   options: --screen        the design rules whatever the files — give it for every screen job
 //            --diff <base>   add the files changed since the branch left <base> (both ends of a move, staged, unstaged
 //                            and new files); HEAD for what is not yet committed
 //            --item <ID>     add that backlog item's section from OUTSTANDING.md and its look-only rows (D3241, D3243);
 //                            repeatable
-//            --against <full.md>  compare with an order the loader wrote; exits 3 when anything is new
+//            --against <full.md>  compare with an order the loader wrote, from the commit it was made at (its record
+//                            line); exits 3 when anything is new
 //            --root <dir>    the repository to read (tests only; the default is the repo this script sits in)
 // Astra gets the order on its input, never as an argument (a long order passes Windows' limit). Exit 0: done; 2: refused
 // (nothing written); 3: --against found something new.
@@ -42,7 +44,7 @@ export const HEADING = '## The rules for this job — put here by the rules load
 export const BEGIN = '<<<<<<<<<< BEGIN RULES PAGE '
 export const END = '>>>>>>>>>> END RULES PAGE '
 // Words that mark an order the loader already wrote, or part of one.
-const STALE = ['## The rules for this job', 'BEGIN RULES PAGE ', 'END RULES PAGE ']
+const STALE = ['## The rules for this job', 'BEGIN RULES PAGE ', 'END RULES PAGE ', '<!-- astra-rules record:']
 // One named folder: raptor-port/src is about 1,700 files and makes an order of about 0.5 MB; raptor-port/docs, mostly
 // walk pictures, is over 100,000 — refused, as is any order past the second limit.
 export const MAX_FOLDER_FILES = 2000
@@ -50,10 +52,14 @@ export const MAX_ORDER_BYTES = 1.5 * 1024 * 1024
 
 /** A file's text, refused unless it is valid UTF-8 (a UTF-16 order would be silently changed); a BOM is kept. */
 export function readText(path) {
-  try { return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(readFileSync(path)) } catch (e) {
+  let text
+  try { text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(readFileSync(path)) } catch (e) {
     if (e instanceof TypeError) throw new Error(`astra-rules: ${path} is not UTF-8 text — save it as UTF-8 first`)
     throw e
   }
+  // UTF-16 without its marker decodes as "valid" UTF-8 full of zero characters; no text file here holds one
+  if (text.includes('\0')) throw new Error(`astra-rules: ${path} is not UTF-8 text — save it as UTF-8 first`)
+  return text
 }
 
 /** A `paths:` glob as a regular expression over repo-relative paths with forward slashes. Throws on syntax it does not
@@ -108,18 +114,30 @@ export function frontPaths(text) {
   const end = t.indexOf('\n---\n', 3)
   if (end < 0 && !t.endsWith('\n---')) throw new Error('astra-rules: front matter never closed')
   const out = []
-  let inPaths = false, sawPaths = false
+  let inPaths = false, sawPaths = false, indent = null
   for (const line of t.slice(4, end < 0 ? t.length - 4 : end).split('\n')) {
-    if (/^\s*["']?paths["']?\s*:/.test(line) && !/^paths:\s*$/.test(line)) {
-      throw new Error(`astra-rules: only "paths:" at the line's start, with a block list under it, is read: ${line}`)
-    }
-    if (/^paths:\s*$/.test(line)) { inPaths = sawPaths = true; continue }
     if (!line.trim() || /^\s*#/.test(line)) continue
-    const item = line.match(/^\s*-(?:\s+(.*?))?\s*$/)
-    if (inPaths && item) { out.push(itemValue(item[1] || '')); continue }
-    if (inPaths && /^\s*-/.test(line)) throw new Error(`astra-rules: unreadable line under "paths:": ${line}`)
-    if (/^\S/.test(line)) { inPaths = false; continue }
-    if (inPaths) throw new Error(`astra-rules: unreadable line under "paths:": ${line}`)
+    if (/^paths:\s*$/.test(line)) {
+      if (sawPaths) throw new Error('astra-rules: a second "paths:" in one front matter')
+      inPaths = sawPaths = true; indent = null; continue
+    }
+    if (/^paths:/.test(line)) throw new Error('astra-rules: only a block list under "paths:" is read')
+    if (/^\s+["']?paths["']?\s*:/.test(line)) throw new Error(`astra-rules: only "paths:" at the line's start, with a block list under it, is read: ${line}`)
+    const item = line.match(/^(\s*)-(?:\s+(.*?))?\s*$/)
+    if (inPaths && item) {
+      if (indent === null) indent = item[1].length
+      else if (item[1].length !== indent) throw new Error(`astra-rules: an item indented unlike the first under "paths:": ${line}`)
+      out.push(itemValue(item[2] || ''))
+      continue
+    }
+    if (/^\s/.test(line)) {
+      if (inPaths) throw new Error(`astra-rules: unreadable line under "paths:": ${line}`)
+      continue   // the body of some other key
+    }
+    // a line at the left margin: only a plain key is read; anything else — a quoted or escaped key, "? key", a stray
+    // word — is refused, so it can never end the paths list silently or hide a paths key
+    if (!/^[A-Za-z_][A-Za-z0-9_-]*:(\s|$)/.test(line)) throw new Error(`astra-rules: a front-matter line it cannot read: ${line}`)
+    inPaths = false
   }
   if (sawPaths && !out.length) throw new Error('astra-rules: "paths:" with no items')
   return out.length ? out : null
@@ -168,13 +186,20 @@ export function readRules(root) {
   return out
 }
 
-/** The rules files AGENTS.md has Codex read whole at every start: its "Read first" step 2, and nothing else. */
+/** The rules files AGENTS.md has Codex read whole at every start: step 2 of its one "## Read first" section, outside
+ *  any code block, and nothing else. A missing or doubled section gives none — every always-loaded page is carried. */
 export function startupReads(agentsText) {
   const lines = agentsText.replace(/\r\n/g, '\n').split('\n')
-  const from = lines.findIndex(l => /^2\. /.test(l))
-  const to = lines.findIndex((l, i) => i > from && /^3\. /.test(l))
+  const fenced = fencedFlags(lines)
+  const heads = lines.map((l, i) => (!fenced[i] && /^## Read first\b/.test(l) ? i : -1)).filter(i => i >= 0)
+  if (heads.length !== 1) return []
+  let stop = lines.findIndex((l, i) => i > heads[0] && !fenced[i] && /^#{1,2} /.test(l))
+  if (stop < 0) stop = lines.length
+  const section = lines.slice(heads[0] + 1, stop)
+  const from = section.findIndex(l => /^2\. /.test(l))
+  const to = section.findIndex((l, i) => i > from && /^3\. /.test(l))
   if (from < 0 || to < 0) return []
-  return [...lines.slice(from, to).join('\n').matchAll(/`(\.claude\/rules\/[^`]+\.md)`/g)].map(m => m[1])
+  return [...section.slice(from, to).join('\n').matchAll(/`(\.claude\/rules\/[^`]+\.md)`/g)].map(m => m[1])
 }
 
 /** The pages an order carries, in order, and the files no area page covers. The general page first; then every page
@@ -208,8 +233,9 @@ export function pagesFor(files, rules, { screen = false, startup = null } = {}) 
   return { pages, named, uncovered: files.filter(f => !covered.has(f)) }
 }
 
-/** A backlog item's section from OUTSTANDING.md and the full rows whose last cell opens "Look only: [ID]" — read as
- *  the document check reads them (docsize-rulings.mjs): an example inside a code block is neither a heading nor a row. */
+/** A backlog item's section from OUTSTANDING.md and the full rows whose last cell opens "Look only: [ID]" — the rows
+ *  read by the document check's own readers (docsize-rulings.mjs), and an example inside a code block neither a heading
+ *  nor a row. */
 export function itemText(root, id) {
   const lines = readText(join(root, 'OUTSTANDING.md')).replace(/\r\n/g, '\n').split('\n')
   const fenced = fencedFlags(lines)
@@ -253,16 +279,18 @@ function changedSince(root, base) {
 }
 
 const list = xs => xs.map(x => '`' + x + '`').join(', ')
-const FILES_LINE = 'The files this job will touch: '
-const UNCOVERED_LINE = 'No area page covers '
+// The order's own record, its last line: what it carries and the commit it was made at, as base64 JSON, so the check
+// after the build reads exactly that — never the order's text, where a file name or a worked example could mislead it.
+export const RECORD = '<!-- astra-rules record: '
+const RECORD_LINE = /^<!-- astra-rules record: ([A-Za-z0-9+/=]+) -->$/
 
 /** The rules section appended to a work order. Each page goes in exactly as it is on disk; only the marker lines and a
  *  line break before an END marker (when a page has no final one) are the loader's. */
-export function rulesSection({ files, pages, uncovered, named, items, textOf }) {
+export function rulesSection({ files, pages, uncovered, named, items, textOf, commit }) {
   const L = []
   const screenOnly = pages.filter(p => p.forScreen).map(p => p.path)
   L.push('', '---', '', HEADING, '')
-  L.push(`${FILES_LINE}${list(files)}.`, '')
+  L.push(`The files this job will touch: ${list(files)}.`, '')
   L.push(`Below, whole, are ${pages.length} rules pages: the general how-we-work page first, then every page whose \`paths:\``
     + ' match those files — the ones Claude itself loads for them'
     + (screenOnly.length ? `; ${list(screenOnly)} added because this is screen work` : '') + '.'
@@ -278,7 +306,7 @@ export function rulesSection({ files, pages, uncovered, named, items, textOf }) 
     + ' bullet sets aside parts of AGENTS.md (the branch, the handoff block, the commit and the push).', '')
   if (named.length) L.push(`Not carried here, because AGENTS.md has you read them at the start: ${list(named)}.`, '')
   if (pages.some(p => DESIGN.includes(p.path))) L.push(`Screen work: also the design guide \`${DESIGN_GUIDE}\`, by the section your task needs — never whole.`, '')
-  if (uncovered.length) L.push(`${UNCOVERED_LINE}${list(uncovered)}: the Claude chat searches the rulings for them by subject.`, '')
+  if (uncovered.length) L.push(`No area page covers ${list(uncovered)}: the Claude chat searches the rulings for them by subject.`, '')
   L.push('The pages, in order:')
   pages.forEach((p, i) => L.push(`${i + 1}. \`${p.path}\` — ${p.why.slice(0, 3).join('; ')}${p.why.length > 3 ? `; and ${p.why.length - 3} more` : ''}`))
   for (const it of items) {
@@ -291,20 +319,23 @@ export function rulesSection({ files, pages, uncovered, named, items, textOf }) 
     const body = textOf(p.path)
     out += `\n${BEGIN}${p.path}\n${body}${body.endsWith('\n') ? '' : '\n'}${END}${p.path}\n`
   }
-  return out
+  const record = { v: 1, commit, files, pages: pages.map(p => p.path), uncovered }
+  return out + `\n${RECORD}${Buffer.from(JSON.stringify(record)).toString('base64')} -->\n`
 }
 
-/** What an order the loader wrote says it carries: its files, its pages, its uncovered files. */
+/** What an order the loader wrote carries, from its record line alone — refused when the record is missing, doubled
+ *  or not in its shape. */
 export function orderCarries(text) {
-  const ticks = line => line ? [...line.matchAll(/`([^`]+)`/g)].map(m => m[1]) : []
-  const at = text.indexOf('\n' + HEADING + '\n')
-  if (at < 0) throw new Error('astra-rules: --against: that order carries no rules section from the loader')
-  const lines = text.slice(at).split('\n')
-  return {
-    files: ticks(lines.find(l => l.startsWith(FILES_LINE))),
-    pages: lines.filter(l => l.startsWith(BEGIN)).map(l => l.slice(BEGIN.length)),
-    uncovered: ticks(lines.find(l => l.startsWith(UNCOVERED_LINE))?.split(':')[0]),
+  const lines = text.replace(/\r\n/g, '\n').split('\n').filter(l => l.startsWith(RECORD))
+  if (lines.length !== 1) throw new Error('astra-rules: --against: that order carries no single record from the loader — make it again with --order')
+  const m = RECORD_LINE.exec(lines[0])
+  let rec
+  try { rec = m && JSON.parse(Buffer.from(m[1], 'base64').toString('utf8')) } catch { rec = null }
+  const strings = a => Array.isArray(a) && a.every(s => typeof s === 'string')
+  if (!rec || rec.v !== 1 || !/^[0-9a-f]{40,64}$/.test(rec.commit || '') || !strings(rec.files) || !strings(rec.pages) || !strings(rec.uncovered)) {
+    throw new Error('astra-rules: --against: the order\'s record is not in its shape — make it again with --order')
   }
+  return rec
 }
 
 function repoRoot() {
@@ -357,17 +388,24 @@ export function main(argv, cwd = process.cwd()) {
     files0.push(p)
   }
   if (args.diff) files0.push(...changedSince(root, args.diff))
-  const files = [...new Set(files0.flatMap(f => expand(root, f)))].sort()
+  // After the build: everything changed since the commit the order was made at — committed or not — so a build that
+  // committed (AGENTS.md still says to) cannot slip past; the order's own file is left out before anything is matched.
+  let had = null
+  if (args.against) {
+    had = orderCarries(readText(resolve(cwd, args.against)))
+    files0.push(...changedSince(root, had.commit))
+  }
+  const self = args.against ? repoPath(args.against, root, cwd) : null
+  const files = [...new Set(files0.flatMap(f => expand(root, f)))].filter(f => f !== self).sort()
   if (!files.length && !args.against) throw new Error('astra-rules: name the files the job will touch (or --diff <base>)')
+  const items = [...new Set(args.items)].map(id => itemText(root, id))
   const rules = readRules(root)
   const agents = join(root, 'AGENTS.md')
   const { pages, named, uncovered } = pagesFor(files, rules, { screen: args.screen, startup: startupReads(existsSync(agents) ? readText(agents) : '') })
   const textOf = p => rules.find(r => r.path === p).text
 
-  if (args.against) {
-    const had = orderCarries(readText(resolve(cwd, args.against)))
-    const self = repoPath(args.against, root, cwd)   // the order itself, when it sits in the working folder
-    const newFiles = files.filter(f => !had.files.includes(f) && f !== self)
+  if (had) {
+    const newFiles = files.filter(f => !had.files.includes(f))
     const newPages = pages.map(p => p.path).filter(p => !had.pages.includes(p))
     const newUncovered = uncovered.filter(f => !had.uncovered.includes(f))
     if (!newFiles.length && !newPages.length) { console.log(`Nothing new: all ${files.length} changed file(s) were in the order, and every page.`); return 0 }
@@ -383,12 +421,13 @@ export function main(argv, cwd = process.cwd()) {
   if (uncovered.length) console.log(`No area page covers: ${uncovered.join(', ')} — search the rulings for them by subject.`)
   if (args.order) {
     const orderPath = resolve(cwd, args.order), outPath = resolve(cwd, args.out)
-    if (onDisk(orderPath).toLowerCase() === onDisk(outPath).toLowerCase()) throw new Error('astra-rules: --out must be a new file, not the order itself')
+    const fold = s => (process.platform === 'win32' || process.platform === 'darwin' ? s.toLowerCase() : s)
+    if (fold(onDisk(orderPath)) === fold(onDisk(outPath))) throw new Error('astra-rules: --out must be a new file, not the order itself')
     const order = readText(orderPath)
     if (STALE.some(s => order.includes(s))) throw new Error('astra-rules: the order already carries a rules section, or part of one — give the order as you wrote it')
-    const items = [...new Set(args.items)].map(id => itemText(root, id))
-    const text = order + (order.endsWith('\n') ? '' : '\n') + rulesSection({ files, pages, uncovered, named, items, textOf })
-    if (Buffer.byteLength(text) > MAX_ORDER_BYTES) throw new Error(`astra-rules: the order would be ${Math.round(Buffer.byteLength(text) / 1024)} KB — too big for Astra to take in; name fewer files`)
+    const commit = git(root, ['rev-parse', 'HEAD']).trim()
+    const text = order + (order.endsWith('\n') ? '' : '\n') + rulesSection({ files, pages, uncovered, named, items, textOf, commit })
+    if (Buffer.byteLength(text) > MAX_ORDER_BYTES) throw new Error(`astra-rules: the order would be ${Math.round(Buffer.byteLength(text) / 1024)} KB — too big for Astra to take in; name fewer files or shorten the order`)
     writeFileSync(outPath, text)
     console.log(`Wrote ${args.out} (${Math.round(Buffer.byteLength(text) / 1024)} KB). Give it to Astra on its input: codex exec … - < "${args.out}"`)
   }

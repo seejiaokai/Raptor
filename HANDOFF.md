@@ -20,24 +20,18 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
-<!-- now:claude/astra-blind-test-004153 -->
-### CHAT 363 — [ASTRA-BLIND-TEST] done (Astra 31.5 vs Opus's first builds 27.5); his D3941 "ok B": the two-week Model B trial starts — written 12 Dec 26 — verify before use
-- **His D3940 (12 Dec 26, to chat 361):** no decision on Model B (Astra as the main builder) until this test; Model A stands meanwhile; recorded on the general page §Models and readers (a fresh Fable read the words). Page limit 43350 → 43600 under D3601, named to him.
-- **The test, done:** four jobs, each rebuilt by GPT-6.3 Astra (15–27 min; his Codex weekly allowance 2% → 5% for all four) and judged blind by a fresh Opus against Opus's own first build: 8 vs 7.5, 7 vs 9, 9.5 vs 5, 7 vs 6 (Astra first). Results, key and caveats (the judges told the builders apart by style): the plan `raptor-port/docs/superpowers/plans/2026-12-12-astra-blind-test.md` §Results; pictures `raptor-port/docs/handpass/kept/2026-12-12-astra-blind-test/`. Throwaway copies deleted (4.9 GB; the main folder's packages checked untouched). Nothing Astra wrote was merged or pushed.
-- **His D3941 ("ok B", 12 Dec 26), replacing D3940:** the Model B trial, two weeks from 12 Dec 26 — the general page's line (a fresh Fable read and adjusted it, and checked nothing of D3940 lost); page limit 43600 → 43750 under D3601, named to him. The trial's next steps are in [ASTRA-BLIND-TEST]: the rules loader (offered, not yet ruled), the tally sheet, the end-of-trial report.
-- **His D3942 ("Yes rules loader", 12 Dec 26):** the rules loader is built before Astra's first trial build — filed as [ASTRA-RULES-LOADER], for the next chat.
-- **Waiting on him:** his "merge live" for pull request 953 (it changes the size check's limits, so it is not notes only).
-- **Rulings:** D3940 (replaced), D3941, D3942 (D3943–D3949 held, unused) · **Walk:** the judges' walks of the throwaway builds; no app change here · **Skill notes:** 1326 · **Chat numbers:** 363 (366, 367, 368 used by others)
+<!-- now:claude/astra-rules-loader-373 -->
+### CHAT 373 — [ASTRA-RULES-LOADER] built and read three rounds (his D3942); the Model B trial's tally sheet set up (his D3941); waiting for his "merge live" — written 12 Dec 26 — verify before use
+- **Branch `claude/astra-rules-loader-373`** (from `main` at `824cf3e19`, upstream unset — push as `HEAD:refs/heads/claude/astra-rules-loader-373`); its pull request is in the closing report. Not notes only (a script, its tests, the Docs guard's workflow, the Codex guide): his "merge live" is needed.
+- **The loader:** `raptor-port/scripts/astra-rules.mjs` + `.test.mjs` (30 tests; the Docs guard runs them). For the files a job will touch it carries, whole, the general page and every rules page Claude loads for them; `--screen`, `--item`, `--diff`; `--against <full.md>` after the build, from the order's own record line. The Codex guide's first two bullets under "When you build" (the trial; four steps). A 217 KB order reached Astra whole (delivery test).
+- **How it was checked:** Astra and a fresh Opus, blind, three rounds (`D:\raptor-work\373-astra-rules\reads*`); every finding fixed; 52 of the faults put back one at a time, 51 made a test fail, the last still refused by a second guard; the guide's lines read by a fresh Fable after each round (four reads, D3473). Walk: none — no app change.
+- **The tally sheet:** `raptor-port/docs/superpowers/plans/2026-12-12-model-b-trial-tally.md` (a fresh Fable read it); `## Next, in order` points every chat at it. No rows yet.
+- **Filed, not fixed (in [ASTRA-BLIND-TEST]):** the general page's scenarios line vs D3941's reading; `AGENTS.md`'s "only on his word", its `codex/` branch and "When you stop" carry no pointer to the trial bullet (each order now points Astra at it); `AGENTS.md`'s stale Vercel line.
+- **Next:** his "merge live" (shipping steps). Once live, chat 374's [LOOK-CLOSE-KEYS] may be the trial's first Astra build. Delete `D:\raptor-work\373-astra-rules\` once merged live (D3373).
+- **Rulings:** none · **Reads owed:** none · **Skill notes:** 1334, 1335 · **Chat numbers:** 373 (372 the draft-count chat, 374 the look-close-keys chat; next free 375 — check) · **Model:** Opus 5.5 high; Astra 6.3, fresh Opus and fresh Fable read
 <!-- /now -->
 
-<!-- now:claude/test-diet-close-366 -->
-### CHAT 366 — [TEST-DIET] repeats step done and live; this branch carries its closing notes — written 12 Dec 26 — verify before use
-- **Shipped:** pull request 954, merged 12 Dec 26 on his "merge live" (`e5755c556`): nine test cases that only repeated a stronger one removed, after the kept cases were strengthened and every break rerun (his D3950, D3952). The proof, the reads and the build: `raptor-port/docs/superpowers/briefs/2026-12-12-test-diet-repeats-ledger.md`; the [TEST-DIET] item. Chat 350's block for `claude/test-diet-repeats-350` is removed here (merged; its residue is in the item).
-- **This branch, `claude/test-diet-close-366`** (from `main` at `e5755c556`, upstream unset — push as `HEAD:refs/heads/claude/test-diet-close-366`): notes only — D3952 marked spent and archived, its two page citations taken off, the item and this block. A notes-only pull request, merged by the chat at its close once green (D3430's trial).
-- **Left for later (in the [TEST-DIET] item):** the older midnight file's `fable4()` keeps a `'hunter'` branch no case calls (tidiness, filed not fixed); rerun `midnight-swap-undo.test.ts` and `msq-undo-worlds.test.ts` when the multi-squadron batch lands (it changes `test-support/msq-world.ts`); side finds: `cxreasons.test.ts`'s corrupt-JSON case cannot fail, `step4-leavewar.spec.ts`'s posting-out title names a tag its checks say is gone. [TEST-DIET]'s other open steps: the multi-squadron slow tests after that work is live; the PC-side parts at a private date (D3904).
-- **Work files:** `D:\raptor-work\366-test-diet-repeats\` (the break runner, specs, results, every reader's report) — delete once merged live, per D3373.
-- **Rulings:** D3952 (recorded, spent, archived) · **Walk:** none — tests and one comment · **Reads owed:** none · **Skill notes:** 1328 · **Next chat number:** 368 (361, 363, 365, 367 live — check) · **Model:** Opus 5.5 high; Astra 6.3 built, a fresh Opus and a fresh Fable read
-<!-- /now -->
+
 
 <!-- now:claude/chains-inputs-330 -->
 ### CHAT 330 — [RULES-CHAINS-RESTATE] on the Inputs page, on his go D3454, DONE; pull request 933 waits for his "merge live" — written 9 Dec 26, about 03:45 — verify before use

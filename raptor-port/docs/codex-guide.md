@@ -67,25 +67,30 @@ script is built, in Git Bash:
 - **Every work order for Astra carries its rules pages (his D3942).** The Claude chat, in Git Bash at the root of the
   job's working folder, keeps the order and its full form in its own folder under `D:\raptor-work\` (D3373) — `375-x`
   in the examples, which are a screen job's:
-  1. Lists the pages: `node raptor-port/scripts/astra-rules.mjs --screen raptor-port/src/ui/interactions.ts` — naming
-     every file or folder the job will touch; `--screen`, given for every screen job, adds the design rules.
+  1. Lists the pages: `node raptor-port/scripts/astra-rules.mjs --screen raptor-port/src/ui/interactions.ts
+     raptor-port/src/ui/SchedBoard.tsx` — naming every file or folder the job will touch (a folder not yet made: a
+     file that will sit in it); `--screen`, given for every screen job, adds the design rules.
   2. Searches the rulings by subject for what no area page carries — at the least, for every file the loader names as
      covered by none — and writes what applies into the order, a UTF-8 file (the agent's reading).
   3. Makes the full order and starts Astra only if it was made — the order on Astra's input, never as an argument (a
-     long one passes Windows' limit):
+     long one passes Windows' limit). It runs the command in the background, as a build outlasts the shell's time
+     limit, first moving into the job's working folder by its full path, `<folder>` below — a background command
+     starts where the chat started (the trap in `AGENTS.md`):
 
      ```
-     node raptor-port/scripts/astra-rules.mjs --order "D:/raptor-work/375-x/order.md" --out "D:/raptor-work/375-x/full.md" --screen --item LOOK-CLOSE-KEYS raptor-port/src/ui/interactions.ts && codex exec -m gpt-6.3-astra -c model_reasoning_effort=high -s workspace-write -C "$(pwd -W)" --json -o "D:/raptor-work/375-x/report.md" - < "D:/raptor-work/375-x/full.md" > "D:/raptor-work/375-x/log.txt" 2>&1
+     cd "<folder>" && node raptor-port/scripts/astra-rules.mjs --order "D:/raptor-work/375-x/order.md" --out "D:/raptor-work/375-x/full.md" --screen --item LOOK-CLOSE-KEYS raptor-port/src/ui/interactions.ts raptor-port/src/ui/SchedBoard.tsx && codex exec -m gpt-6.3-astra -c model_reasoning_effort=high -s workspace-write -C "$(pwd -W)" --json -o "D:/raptor-work/375-x/report.md" - < "D:/raptor-work/375-x/full.md" > "D:/raptor-work/375-x/log.txt" 2>&1
      ```
 
-     Leave out `--screen` for a job that is not screen work and `--item` for a job with no backlog item; `--item`
-     adds the job's item and its look-only rows. The loader appends, each whole, the general how-we-work page first,
-     then every rules page whose `paths:` match those files.
-  4. After the build, before anything is committed, lists what the order lacked:
-     `node raptor-port/scripts/astra-rules.mjs --diff HEAD --against "D:/raptor-work/375-x/full.md"` — every file
-     Astra changed that the order did not name, and the pages they bring; it exits 3 when there is any. Those pages,
-     and what the chat's search of the rulings finds for each such file, go into the reader's brief and back to
-     Astra, to check its build against (the agent's readings).
+     About 90 seconds in, it checks the log has grown past its first lines; a log missing, or older than this run,
+     means the loader refused — the command's own output says why. Leave out `--screen` for a job that is not screen
+     work and `--item` for a job with no backlog item; `--item` adds the job's item and its look-only rows. The
+     loader appends, each whole, the general how-we-work page first, then every rules page whose `paths:` match
+     those files.
+  4. After the build, lists what the order lacked:
+     `node raptor-port/scripts/astra-rules.mjs --against "D:/raptor-work/375-x/full.md"` — every file changed since
+     the order was made, committed or not, that it did not name, and the pages they bring; it exits 3 when there is
+     any. Those pages, and what the chat's search of the rulings finds for each such file, go into the reader's
+     brief and back to Astra, to check its build against (the agent's readings).
 
   The fresh Opus reader still checks the build against the rulings (the agent's reading). A build order without its
   "The rules for this job" section: stop and say so before you change anything (the agent's reading).
