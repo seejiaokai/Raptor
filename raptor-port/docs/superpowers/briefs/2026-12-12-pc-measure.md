@@ -167,3 +167,34 @@ GitHub's own pages, read 12 Dec 26 (docs.github.com, billing → GitHub Actions,
   load here (their package is missing from the shared install), not a test failure. So Q2 is worth far more than the
   plan's "0 to −3 minutes": a pass several times cheaper under jsdom would take roughly a third or more off the
   schedule-side unit step — the trial (§5 2a) decides whether that can be had with the app unchanged to a person.
+
+## The combined form, run 1 of 2–3 (12 Dec 26, F1 — a quiet PC, other chats offline)
+Unit at 12 workers, then the browser tests at 12 workers beside the small checks: **23.6 minutes end to end** (unit
+830 s; browser 557 s, 1,485 passed, none failed, none passed only on a retry; the Tracker smoke beside them 385 s,
+docsize and rulecheck beside them too). Lowest free memory 5.9 GB. The document check failed only on `main`'s known
+size tripwires. Matches the estimate of about 23 minutes. Still owed: one or two more runs, one on an ordinary working
+day with other chats busy (D3905).
+
+## Trial 2a — where the after-paint pass spends its time under jsdom (12 Dec 26)
+A scratch benchmark (never committed) on the real App's Edit Schedule, 10,678 elements (12,565 with the board open):
+the whole pass 85–96 ms. Attribute-only whole-page searches are the cost — `[data-warnkey]` 29–37 ms, the time boxes'
+`#eWeek [data-txt], #schedBoard input[data-bfld]` 29–45 ms, `[data-slot],[data-fill]` 58–67 ms (only while a puck is
+armed or picked), `[data-inpseat]` 31–35 ms (only while armed) — while one walk of the page that tests each element
+finds exactly the same elements, in the same order, in 4–8 ms (checked element for element). A class search
+(`.puck[data-person]`) is already fast (1.6–2 ms).
+
+## Trial 2a's result (12 Dec 26) — the app is left alone; the fix is inside the tests
+Eight heavy files (histjump, availwin, board, histbubble, histlist, oilmode, the OIL placeholder claim,
+traffic-marks — 441 tests), each scratch version timed against the same files unchanged (977 s):
+- every attribute search walked instead, in the app's code: 544 s, **44% less**, every test passing;
+- the time boxes' search alone walked: 790 s, 19% less;
+- the time boxes walked plus the warning boxes cleared by their lit class: 580 s, 41% less.
+**Chrome, the built app on his PC (Edit Schedule, 13,805 elements, a page change before each search):** the app's own
+`[data-warnkey]` search takes 0.02 ms — faster than any walk (0.9–1.1 ms) or class-led search (0.2–0.6 ms); the time
+boxes' search 0.62 ms against the walk's 0.57 ms. So every app-side version but the time boxes' alone makes the real
+app slower, which question 2's answer forbids — **the app's code is left as it is** (D3905). Instead, as the answer
+says to try first, the tests' stand-in browser alone is taught the walk (`src/testing/fast-attr-qsa.ts`): the app and
+every real browser unchanged, each answer provable against jsdom's own (`FAST_QSA_VERIFY=1`), held by its own test
+(Edit Schedule, the board, View-only Sched — a break of its id check caught at once).
+- **Not done, and why:** lightening `histjump.test.tsx` and M16 by hand — every test pays the same repaint cost, so
+  the stand-in browser's fix lightens them all at once (M16: 14.5–17.5 s before).
