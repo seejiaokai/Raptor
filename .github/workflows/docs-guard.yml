@@ -88,6 +88,11 @@ jobs:
       # section, and that the page's pointers and the guide's sections still meet (a second or less).
       - name: The when-needed sort's tests
         run: node --test raptor-port/scripts/docsize-sections.test.mjs
+      # The rules loader's own tests (chat 373, 12 Dec 26 — his D3942, [ASTRA-RULES-LOADER]): they read the live rules
+      # files, so a page whose paths stop covering its own area, or a pattern the loader cannot read, fails here — not
+      # silently in Astra's next work order; the rest build small throwaway repos (about 20 seconds).
+      - name: The rules loader's tests
+        run: node --test raptor-port/scripts/astra-rules.test.mjs
       - name: Inventory and ceilings against the base
         env:
           DOCSGUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
