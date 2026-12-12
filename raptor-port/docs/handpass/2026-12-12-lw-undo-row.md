@@ -176,4 +176,51 @@ Astra (`gpt-6.3-astra`, high, read-only, the exported copy) and a fresh, blind O
 walk, blind to it and to each other: 7 and 4 findings, folded into the table above. The fix commit gets its own narrow
 read (§5, "a fix is new code").
 
+## The fix rounds and their reads (chat 376, 13 Dec 26 — Astra builds, his D3991)
+
+Each round red first, each read by three fresh blind readers (a fresh Opus, a fresh Fable in Astra's seat, the batch's
+standing Fable), the briefs and reports in `docs/superpowers/briefs/2026-12-13-lw-undo-row-fix*`:
+- **Round 1** (`1299c61f2`) — X1–X7 as the table says. Its reads found R1 (a weekday rule undone on the war jumped to
+  its first day and could switch the period), R2 (the new period switch fired under Balances / Approvals), R3 (desktop:
+  a day panel at the foot counted as the foot for every row), R4 (the new switch was off the guard rail's roll: a war
+  form left open lost or mislaid typed work) — R1, R2 reproduced red by the host, R3 proved in a browser (570 → 621).
+- **Round 2** (`510aed0ef`) and **round 3** (`ae65de20f`) — R1–R4; P13, the adapted probes driving the app during the
+  held sign-in (his D3951), brought up to date. Their reads found L1 (the Undo's older period switch did the same harm
+  for a bid, a holiday or an event) — all three readers, reproduced red by the host; F4 (the speed check's own sign-in).
+- **Round 4** (`1a477df46`) — L1 (one protection for both switches; bids and holidays proved to restore with their
+  year off screen), F4. Its reads: **no fault** (the four new tests run with the fix removed in memory — all four red).
+  Pull request 826's full GitHub run on `1a477df46`: green.
+
+## The re-walk (chat 376, 13 Dec 26 — round 4's build, both sizes)
+
+Two Sonnet walkers on the build of `1a477df46` (built 05:10): A desktop 1536×864 started at 125%, B phone 402×874 by
+touch; briefs `docs/superpowers/briefs/2026-12-13-lw-undo-row-rewalk-brief.md`; reports and 434 pictures in
+`D:/raptor-work/376-fix/walks/{A,B}/` (the deciding four in `kept/2026-12-13-lw-undo-row/`, each opened by the host).
+No console error, page error or 4xx in any lot.
+- **PASS, both sizes:** W1 Undo / Redo from Inputs (his row lands wholly in view, clear of the "Undid: …" note); W2 a
+  row already in view moves nothing; W3 (phone) the row lands above the day panel, (desktop) a window at the foot-right
+  beside his row moves nothing; W4 a folded group: nothing jumps, then or after the unfold; W5 an award in 2026 undone
+  with 2027 picked brings 2026 forward and shows his row, with Balances up nothing moves; W6a a bid in 2027 undone with
+  the Required panel holding 4 over July 2026: the period stays, the panel keeps its 4, nothing asked; W7 a weekday
+  rule undone and redone on the war: no jump, no period change; a day's class: the grid goes to it only when out of
+  view; W8 place, approve, move, delete, award — each Undo / Redo matches on the war and the Inputs page; every
+  control pressed opened and closed.
+- **W6b — as ruled, not a fault (host, phone pictures `run7`):** a bid window holding only its remarks box (one box
+  changed) closes at any press outside it, Undo included, nothing asked — his D3349 / D3613 count forms one by one and
+  ask from two boxes; on a day holding his bid the remarks are saved onto it. (The desktop walker pressed Undo by a
+  script click, which a person cannot, so its window stayed open: the phone's real tap is the behaviour.)
+- **W9 / X10 — as built:** Ctrl+Z / Ctrl+Shift+Z do nothing on the war; the schedule pages have no Undo key (only the
+  Tracker has one) — `[SCHED-CTRL-Z]`, his question, not put until he says (D994). The sheet's earlier note that "the
+  keys' own test holds the chord" was wrong: that test only refuses the text-undo keys while a question card stands.
+- **X11** (the roster drawn after the search) and **X12** (the folded phone's small move): neither seen in either
+  walk (W4 phone 0 → 0, desktop 1411 → 1411).
+- **For his call, filed:** the foot — a row already wholly in view at the very foot stays still (D672), then the
+  "Undid: …" note sits over it for its 3 s (both walkers); with X8, X9, a weekday rule wholly off screen, several days'
+  classes landing on the earliest day, the OIL tracker case, and his Q1 / Q2 — `[LW-UNDO-LANDING-GAPS]`.
+
 ## Walk:
+
+Walk: `raptor-port/docs/handpass/2026-12-12-lw-undo-row.md` · 434 pictures (re-walk) beside chat 375's three walkers ·
+1 surface (where an Undo or Redo of a Leave War change lands) · 9 steps at 2 sizes, every one PASS or as ruled ·
+MISSING: the keys (no Undo key on the war — `[SCHED-CTRL-Z]`), a several-people input from the Inputs page, the
+Event-row and "man since gone" steps, the Document viewer (walker C's gaps, not reached by these fixes).
