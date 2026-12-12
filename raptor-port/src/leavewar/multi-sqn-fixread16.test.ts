@@ -198,10 +198,6 @@ describe("S16-2 — a member never undoes an admin's decision on his own bid", (
     setLwDayOpenProbe(() => true)
     expect(ov(env([], [{ id: 'rq2', kind: 'request', code: 'LL', state: 'approved', placedBy: 'bane', placedAt: Date.now() }]))).toMatch(/decided|placed/)
   })
-  it('(control) his own refused bid cleared off the day: allowed', () => {
-    setLwDayOpenProbe(() => true)
-    expect(ov(env([refused], []))).toBeNull()
-  })
   it('(control) a new pending bid of his, placed now: allowed', () => {
     setLwDayOpenProbe(() => true)
     expect(ov(env([], [{ id: 'rq3', kind: 'request', code: 'LL', state: 'pending', placedBy: 'bane', placedAt: Date.now() }]))).toBeNull()

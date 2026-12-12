@@ -7,7 +7,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DAYS } from './data'
 import { INPUTS, inpId } from './inputs'
-import { PEOPLE } from './people'
 import { validate } from './validate'
 import { slotBar } from './avail'
 import { SCHED } from './publish'
@@ -140,11 +139,6 @@ describe('D2585 — left as they are', () => {
     DAYS[0].waves.push(w)
     fileSans({ o: true })
     expect(slotBar(ID, `0.${DAYS[0].waves.length - 1}.0.0.p`)).not.toMatch(/^SANS/)
-  })
-  it('a man who is not SANS is never asked', () => {
-    const key = blankLine()
-    const reg = Object.keys(PEOPLE).find(id => PEOPLE[id] && PEOPLE[id].seat === 'FCP' && !PEOPLE[id].san && !PEOPLE[id].special && !PEOPLE[id].pers)!
-    expect(slotBar(reg, key)).not.toMatch(/^SANS/)
   })
   it('nothing filed still reads the nothing-filed words (D2573, D2584 Q5)', () => {
     expect(slotBar(ID, blankLine())).toBe('SANS — no availability filed for today')

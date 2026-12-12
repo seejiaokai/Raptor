@@ -113,13 +113,16 @@ describe('an award and a worked day ADD UP (N16)', () => {
   })
 
   it('does not churn: a second pass over the same day writes nothing new', () => {
-    setDayAward(P, SAT, 3, { note: 'Exercise recovery' })
+    expect(setDayAward(P, SAT, 3, { note: 'Exercise recovery' }), 'the award was accepted').toBeNull()
     ingestDutyCredit(P, SAT, 'FO', 'Duty', WORKED)
     const first = JSON.stringify(recsOn(P, SAT))
+    // Keeping the same ledger would still allow a change to the award in place.
+    const awards = JSON.stringify(awardsOnDay(P, SAT))
     const ledger = rawState().ledger
     expect(ingestDutyCredit(P, SAT, 'FO', 'Duty', WORKED)).toBe('confirmed')
     expect(JSON.stringify(recsOn(P, SAT))).toBe(first)
     expect(rawState().ledger).toBe(ledger)
+    expect(JSON.stringify(awardsOnDay(P, SAT)), 'the award details survive the second pass').toBe(awards)
   })
 })
 
