@@ -452,9 +452,9 @@ full share walked twice — and the AGENT decides from the comparison what that 
 evidence sheet and here, and tells him; he can overrule.** His answer to each
 report was to be a new ruling (D588); until then no other build or fix leaves Opus (since D2258, D2269 and D2440, high-risk work and tough screen-design
 builds go to Fable; every other build or fix stays on Opus), and haiku stays closed.
-**And confirmed for good (owner, D787, 13 Oct 26 — "Ok sonnet walk. It’s not sustainable for token usage to have opus to walk anyway."):** the
-walk’s helpers stay Sonnet 5.5; no Opus walker is started beside them, not even on one share for comparison, and no further
-walker trial is run or offered. The host still opens the pictures, reproduces every finding and may run a short look itself (§7.0).
+**As it stands (owner, D3362, 5 Dec 26, restating D787 of 13 Oct 26 — "Ok sonnet walk. It’s not sustainable for token usage to have opus to walk anyway."):** the
+walk’s helpers are Sonnet 5.5; an Opus walker walks only on his word for that walk, and no Sonnet-against-Opus walker
+trial is run or offered. The host still opens the pictures, reproduces every finding and may run a short look itself (§7.0).
 
 **The owner's trigger rule, in one line:**
 
