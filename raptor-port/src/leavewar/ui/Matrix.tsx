@@ -3195,7 +3195,7 @@ export function Matrix() {
           hiddenRowRef.current = null
           if (d) jumpToRef.current(d)
           /* …with the man's row it was asked with (D672), after the jump, which ends any older look */
-          if (d && row) bringRowIntoView(row)
+          if (d && row) bringRowIntoView(row, d)
           kickFillRef.current()
         }
         return
@@ -3691,7 +3691,7 @@ export function Matrix() {
       if (!wrap) return
       /* the grid hidden (another page in front): kept with the kept jump, taken when the grid shows (the listener above) */
       if (wrap.getBoundingClientRect().width === 0) { hiddenRowRef.current = row; return }
-      bringRowIntoView(row)
+      bringRowIntoView(row, focusDate)
     }
     /* the day clock's ask (D1266): the mark moves, the view stays — never a jump away from where he scrolled */
     if (focusQuiet) return

@@ -81,22 +81,26 @@ export function rowBand(): { top: number; bottom: number } {
   return { top, bottom }
 }
 
-export function bringRowIntoView(personId: string): void {
+export function bringRowIntoView(personId: string, date: string): void {
   const gen = ++ROWGEN
   const until = performance.now() + LOOK_MS
   const look = () => {
     if (gen !== ROWGEN) return
     const row = document.querySelector<HTMLElement>(`#page-leavewar [data-testid="row-${personId}"]`)
     const r = row ? row.getBoundingClientRect() : null
-    if (!r || r.height === 0) {
+    /* The row spans the table. A desktop panel at the foot can sit beside the changed day,
+       so wait for that month's cell before deciding whether the panel covers its column. */
+    const panel = document.querySelector('.lwday')?.getBoundingClientRect()
+    const atFoot = panel && panel.height > 0 && panel.bottom >= window.innerHeight - 40
+    const cell = atFoot ? row?.querySelector(`[data-testid="cell-${personId}-${date}"]`)?.getBoundingClientRect() : null
+    if (!r || r.height === 0 || (atFoot && !cell?.width)) {
       if (performance.now() < until) requestAnimationFrame(look)
       return
     }
     const { top, bottom: foot } = rowBand()
     let bottom = foot
     /* Like the board, count a window resting on the foot only if the row can still fit above it. */
-    const panel = document.querySelector('.lwday')?.getBoundingClientRect()
-    if (panel && panel.height > 0 && panel.bottom >= window.innerHeight - 40 && panel.left < r.right && panel.right > r.left && panel.top - top >= r.height) {
+    if (panel && cell && panel.left < cell.right && panel.right > cell.left && panel.top - top >= r.height) {
       bottom = Math.min(bottom, panel.top)
     }
     const panelAtFoot = bottom < foot

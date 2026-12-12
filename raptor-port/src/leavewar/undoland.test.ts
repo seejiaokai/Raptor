@@ -44,24 +44,32 @@ afterEach(() => { HOOKS.toast = toast; _resetTimeline(); setSession(null); store
 
 const ask = () => { const s = getState(); return { date: s.focusDate, soft: s.focusSoft, seq: s.focusSeq } }
 
-it('a day panel away from the foot adds no room to the end of the grid', () => {
+it('only a day panel at the foot across the changed cell adds room to the end of the grid (D672)', () => {
   const page = document.createElement('div')
   page.id = 'page-leavewar'
-  page.innerHTML = '<div class="mx-outer"><div data-testid="row-last"></div></div><div class="lwday"></div>'
+  page.innerHTML = '<div class="mx-outer"><div data-testid="row-last"><div data-testid="cell-last-2026-02-09"></div></div></div><div class="lwday"></div>'
   document.body.append(page)
   const outer = page.querySelector<HTMLElement>('.mx-outer')!
   const row = outer.firstElementChild!
   vi.spyOn(row, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, innerHeight + 10, 1200, 20))
+  vi.spyOn(row.firstElementChild!, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, innerHeight + 10, 30, 20))
   const panel = vi.spyOn(page.querySelector('.lwday')!, 'getBoundingClientRect')
   vi.spyOn(window, 'scrollBy').mockImplementation(() => {})
   vi.spyOn(window, 'requestAnimationFrame').mockImplementation(fn => { fn(0); return 1 })
   vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(innerHeight + 30)
   try {
     panel.mockReturnValue(new DOMRect(0, 100, 300, 160))
-    bringRowIntoView('last')
+    bringRowIntoView('last', '2026-02-09')
     expect(outer.style.paddingBottom).toBe('')
+    panel.mockReturnValue(new DOMRect(130, innerHeight - 160, 300, 160))
+    bringRowIntoView('last', '2026-02-09')
+    expect(outer.style.paddingBottom).toBe('')
+    panel.mockReturnValue(new DOMRect(120, innerHeight - 160, 300, 160))
+    bringRowIntoView('last', '2026-02-09')
+    expect(parseFloat(outer.style.paddingBottom)).toBeGreaterThan(0)
+    outer.style.paddingBottom = ''
     panel.mockReturnValue(new DOMRect(0, innerHeight - 160, innerWidth, 160))
-    bringRowIntoView('last')
+    bringRowIntoView('last', '2026-02-09')
     expect(parseFloat(outer.style.paddingBottom)).toBeGreaterThan(0)
   } finally {
     vi.restoreAllMocks()
