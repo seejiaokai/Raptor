@@ -5,7 +5,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
-import { checkInputs, waitServed, checkScripts, jobTimes, MAX_SCRIPTS } from './walk-trial.mjs'
+import { checkInputs, waitServed, checkScripts, jobTimes, shown, readJobsFile } from './walk-trial.mjs'
+import { writeFileSync, mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 const GOOD = { script: 'scripts/handpass/tf-walk-c-g4.mjs', args: 'D', port: '4196', pictures: 'docs/img/handpass/2026-12-03-traffic-frozen/C/g4-D' }
 const disk = (files = [GOOD.script], dirs = []) => ({ isFile: (p) => files.includes(p), exists: (p) => files.includes(p) || dirs.includes(p) })
@@ -92,21 +95,59 @@ test('the list holds each name to the one-script rule: under scripts/handpass/, 
   assert.match(checkScripts(`${SIX[0]} scripts/handpass/nope.mjs`, '', disk(SIX)).why.join(' | '), /no such walk script/)
 })
 
-test('the list refuses a repeat, a line break, and more machines than the trial needs', () => {
+test('the list refuses a repeat, and a line break anywhere — at either end, or alone (Astra 5 of 13 Dec 26)', () => {
   assert.match(checkScripts(`${SIX[0]} ${SIX[0]}`, '', disk(SIX)).why.join(), /twice/)
-  assert.match(checkScripts(`${SIX[0]}\n${SIX[1]}`, '', disk(SIX)).why.join(), /line break/)
-  const many = Array.from({ length: MAX_SCRIPTS + 1 }, (_, i) => `scripts/handpass/w${i}.mjs`)
-  assert.match(checkScripts(many.join(' '), '', disk(many)).why.join(), /at most/)
+  for (const list of [`${SIX[0]}\n${SIX[1]}`, `\n${SIX[0]}`, `${SIX[0]}\n`, '\n', '\r\n']) {
+    assert.match(checkScripts(list, GOOD.script, disk(SIX)).why.join(), /line break/, JSON.stringify(list))
+  }
+  assert.match(checkScripts('', 'scripts/handpass/x.mjs\n', disk(['scripts/handpass/x.mjs'])).why.join(), /line break/)
+})
+
+test('eight machines at most: eight walk scripts pass, nine are refused (Astra 6: counted here, not from the limit)', () => {
+  const nine = Array.from({ length: 9 }, (_, i) => `scripts/handpass/w${i}.mjs`)
+  assert.deepEqual(checkScripts(nine.slice(0, 8).join(' '), '', disk(nine)).why, [])
+  assert.match(checkScripts(nine.join(' '), '', disk(nine)).why.join(), /at most 8/)
+})
+
+test('a value is shown on one line, never as typed: a line break cannot start a GitHub command in the log (Astra 2)', () => {
+  const typed = 'scripts/handpass/x.mjs\n::warning::injected'
+  assert.ok(!/[\r\n]/.test(shown(typed)), shown(typed))
+  assert.ok(!/(^|[\r\n])::/.test(shown(typed)))
+  assert.equal(shown('D'), '"D"')
+})
+
+test('times: a run with a job not yet ended has no whole time — it is not finished (Astra 3)', () => {
+  const { whole, finished } = jobTimes([
+    { name: 'plan', created_at: '2026-12-13T10:00:00Z', started_at: '2026-12-13T10:00:01Z', completed_at: '2026-12-13T10:00:20Z', steps: [] },
+    { name: 'walk', created_at: '2026-12-13T10:00:21Z', started_at: '2026-12-13T10:00:25Z', completed_at: null, steps: [] },
+  ])
+  assert.equal(finished, false)
+  assert.equal(whole, null)
+  assert.throws(() => jobTimes([]), /no jobs/)
+})
+
+test('times: the saved record is read whether written as UTF-8, UTF-8 with a mark, or UTF-16 (Windows PowerShell 5.1) (Astra 4)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'walk-trial-'))
+  const body = JSON.stringify({ jobs: [{ name: 'a' }] })
+  const files = {
+    plain: Buffer.from(body, 'utf8'),
+    bom8: Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(body, 'utf8')]),
+    bom16: Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(body, 'utf16le')]),
+  }
+  for (const [k, bytes] of Object.entries(files)) {
+    const f = join(dir, k + '.json'); writeFileSync(f, bytes)
+    assert.deepEqual(readJobsFile(f), [{ name: 'a' }], k)
+  }
 })
 
 test('times: each machine\'s wait and run, each step, and the whole run, from GitHub\'s own record', () => {
-  const { rows, whole } = jobTimes([
-    { name: 'a', labels: ['windows-latest'], conclusion: 'success', created_at: '2026-12-13T10:00:00Z', started_at: '2026-12-13T10:00:20Z', completed_at: '2026-12-13T10:05:20Z',
-      steps: [{ name: 'Walk', started_at: '2026-12-13T10:03:00Z', completed_at: '2026-12-13T10:04:30Z' }] },
-    { name: 'b', labels: ['windows-latest'], conclusion: 'success', created_at: '2026-12-13T10:00:01Z', started_at: '2026-12-13T10:01:01Z', completed_at: '2026-12-13T10:07:01Z', steps: [] },
-    { name: 'c', labels: [], conclusion: null, created_at: '2026-12-13T10:00:02Z', started_at: null, completed_at: null, steps: [] },
-  ])
+  const a = { name: 'a', labels: ['windows-latest'], conclusion: 'success', created_at: '2026-12-13T10:00:00Z', started_at: '2026-12-13T10:00:20Z', completed_at: '2026-12-13T10:05:20Z',
+    steps: [{ name: 'Walk', started_at: '2026-12-13T10:03:00Z', completed_at: '2026-12-13T10:04:30Z' }] }
+  const b = { name: 'b', labels: ['windows-latest'], conclusion: 'success', created_at: '2026-12-13T10:00:01Z', started_at: '2026-12-13T10:01:01Z', completed_at: '2026-12-13T10:07:01Z', steps: [] }
+  const c = { name: 'c', labels: [], conclusion: null, created_at: '2026-12-13T10:00:02Z', started_at: null, completed_at: null, steps: [] }
+  const { rows } = jobTimes([a, b, c])
   assert.deepEqual(rows.map((r) => [r.name, r.waited, r.ran]), [['a', 20, 300], ['b', 60, 360], ['c', null, null]])
   assert.deepEqual(rows[0].steps, [{ name: 'Walk', took: 90 }])
-  assert.equal(whole, 421)
+  assert.deepEqual(jobTimes([a, b]).whole, 421)
+  assert.equal(jobTimes([a, b]).finished, true)
 })

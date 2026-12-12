@@ -42,12 +42,12 @@ export function checkInputs(t, disk) {
     if (/[\r\n]/.test(v[k])) why.push(`the input ${k} holds a line break`)
   }
   if (why.length) return { values: v, why }
-  if (!SCRIPT_RE.test(v.script)) why.push(`the script must be a walk script directly under scripts/handpass/, named ….mjs — not "${v.script}"`)
+  if (!SCRIPT_RE.test(v.script)) why.push(`the script must be a walk script directly under scripts/handpass/, named ….mjs — not ${shown(v.script)}`)
   else if (!disk.isFile(v.script)) why.push(`no such walk script: ${v.script}`)
-  if (v.args !== '' && !v.args.split(' ').every((w) => ARG_RE.test(w))) why.push(`the arguments must be plain words, one space apart (letters, digits, . _ , = : + -) — not "${v.args}"`)
+  if (v.args !== '' && !v.args.split(' ').every((w) => ARG_RE.test(w))) why.push(`the arguments must be plain words, one space apart (letters, digits, . _ , = : + -) — not ${shown(v.args)}`)
   const port = Number(v.port)
-  if (!/^\d{4,5}$/.test(v.port) || port < 1024 || port > 65535) why.push(`the port must be a number from 1024 to 65535 — not "${v.port}"`)
-  if (!PICTURES_RE.test(v.pictures)) why.push(`the pictures folder must be a named folder under docs/img/handpass/ — not "${v.pictures}"`)
+  if (!/^\d{4,5}$/.test(v.port) || port < 1024 || port > 65535) why.push(`the port must be a number from 1024 to 65535 — not ${shown(v.port)}`)
+  if (!PICTURES_RE.test(v.pictures)) why.push(`the pictures folder must be a named folder under docs/img/handpass/ — not ${shown(v.pictures)}`)
   else if (disk.exists(v.pictures)) why.push(`the pictures folder ${v.pictures} is already there: it would hold old pictures, not this walk's — name a fresh one`)
   return { values: v, why }
 }
@@ -58,24 +58,34 @@ export function checkInputs(t, disk) {
    machines than the trial needs. Returns { scripts, why }: refused when why is not empty. Pure but for disk. */
 export const MAX_SCRIPTS = 8
 export function checkScripts(list, single, disk) {
-  const raw = String(list ?? '').trim()
+  const typed = String(list ?? '')
+  const one = String(single ?? '')
   const why = []
-  if (/[\r\n]/.test(raw)) return { scripts: [], why: ['the input scripts holds a line break'] }
-  const scripts = raw === '' ? [String(single ?? '')] : raw.split(/ +/)
+  // the line break is looked for in the value as typed, before any trimming: a list of only a line break must be
+  // refused, never read as empty and quietly walk the one script (Astra 5 of 13 Dec 26)
+  if (/[\r\n]/.test(typed)) return { scripts: [], why: ['the input scripts holds a line break'] }
+  const raw = typed.trim()
+  if (raw === '' && /[\r\n]/.test(one)) return { scripts: [], why: ['the input script holds a line break'] }
+  const scripts = raw === '' ? [one] : raw.split(/ +/)
   if (scripts.length > MAX_SCRIPTS) why.push(`at most ${MAX_SCRIPTS} walk scripts at once — not ${scripts.length}`)
   if (new Set(scripts).size !== scripts.length) why.push('a walk script is named twice')
   for (const s of scripts) {
-    if (!SCRIPT_RE.test(s)) why.push(`the script must be a walk script directly under scripts/handpass/, named ….mjs — not "${s}"`)
+    if (!SCRIPT_RE.test(s)) why.push(`the script must be a walk script directly under scripts/handpass/, named ….mjs — not ${shown(s)}`)
     else if (!disk.isFile(s)) why.push(`no such walk script: ${s}`)
   }
   return { scripts, why }
 }
+
+/* A typed value as it is printed to the run's log: quoted, on one line. GitHub reads a log line that starts with "::"
+   as a command to it, so a value typed with a line break in it must never reach the log as typed (Astra 2 of 13 Dec 26). */
+export const shown = (v) => JSON.stringify(String(v ?? ''))
 
 /* What GitHub's own record of a run says about each machine (`gh api repos/<owner>/<repo>/actions/runs/<id>/jobs`, saved
    to a file): how long each job waited for a free machine (created → started), how long it ran, and each step's time —
    and for the run, the first job's creation to the last job's end. Seconds, whole. Pure. */
 const secs = (a, b) => (a && b ? Math.round((Date.parse(b) - Date.parse(a)) / 1000) : null)
 export function jobTimes(jobs) {
+  if (!Array.isArray(jobs) || jobs.length === 0) throw new Error('no jobs in the saved record — is it the run\'s jobs list?')
   const rows = jobs.map((j) => ({
     name: j.name,
     runner: j.runner_name || '',
@@ -85,9 +95,22 @@ export function jobTimes(jobs) {
     ran: secs(j.started_at, j.completed_at),
     steps: (j.steps || []).map((s) => ({ name: s.name, took: secs(s.started_at, s.completed_at) })),
   }))
+  // a run with any job not yet ended has no whole time: it is not finished (Astra 3 of 13 Dec 26)
+  const finished = jobs.every((j) => j.completed_at)
   const created = jobs.map((j) => j.created_at).filter(Boolean).sort()[0]
   const ended = jobs.map((j) => j.completed_at).filter(Boolean).sort().slice(-1)[0]
-  return { rows, whole: secs(created, ended) }
+  return { rows, finished, whole: finished ? secs(created, ended) : null }
+}
+
+/* The saved record read as it was written: `gh api … > jobs.json` from Git Bash writes UTF-8; Windows PowerShell 5.1's
+   `>` writes UTF-16 with a mark; some tools put a UTF-8 mark first (Astra 4 of 13 Dec 26). Returns its jobs list. */
+export function readJobsFile(path) {
+  const b = readFileSync(path)
+  let text
+  if (b[0] === 0xff && b[1] === 0xfe) text = b.subarray(2).toString('utf16le')
+  else if (b[0] === 0xef && b[1] === 0xbb && b[2] === 0xbf) text = b.subarray(3).toString('utf8')
+  else text = b.toString('utf8')
+  return JSON.parse(text).jobs
 }
 
 /* Wait until a loopback address serves exactly `expected` (this build's index.html) while alive() — the run's own
@@ -116,7 +139,7 @@ async function main([cmd, ...args]) {
       exists: (p) => existsSync(join(ROOT, p)),
     }
     const { values, why } = checkInputs({ script: e.FORM_SCRIPT, args: e.FORM_ARGS, port: e.FORM_PORT, pictures: e.FORM_PICTURES }, disk)
-    for (const [k, val] of Object.entries(values)) console.log(`${k}: ${val || '(empty)'}`)
+    for (const [k, val] of Object.entries(values)) console.log(`${k}: ${shown(val)}`)
     if (why.length) { for (const w of why) console.log(`REFUSED: ${w}`); return 1 }
     if (e.GITHUB_ENV) for (const [k, val] of Object.entries(values)) appendFileSync(e.GITHUB_ENV, `W_${k.toUpperCase()}=${val}\n`)
     return 0
@@ -125,17 +148,18 @@ async function main([cmd, ...args]) {
     const e = process.env
     const disk = { isFile: (p) => { try { return statSync(join(ROOT, p)).isFile() } catch { return false } } }
     const { scripts, why } = checkScripts(e.FORM_SCRIPTS, e.FORM_SCRIPT, disk)
-    console.log(`walk scripts: ${scripts.join(' ') || '(none)'}`)
+    console.log(`walk scripts: ${scripts.map(shown).join(' ') || '(none)'}`)
     if (why.length) { for (const w of why) console.log(`REFUSED: ${w}`); return 1 }
     if (e.GITHUB_OUTPUT) appendFileSync(e.GITHUB_OUTPUT, `scripts=${JSON.stringify(scripts)}\n`)
     return 0
   }
   if (cmd === 'times') {
-    const { rows, whole } = jobTimes(JSON.parse(readFileSync(args[0], 'utf8')).jobs || [])
+    const { rows, whole, finished } = jobTimes(readJobsFile(args[0]))
     for (const r of rows) {
       console.log(`${r.name} [${r.labels}] ${r.conclusion}: waited ${r.waited} s for a machine, ran ${r.ran} s`)
       for (const s of r.steps) console.log(`    ${s.took ?? '-'} s  ${s.name}`)
     }
+    if (!finished) { console.log('the run is not finished: a job has not ended — no whole time yet'); return 1 }
     console.log(`the run, first job made to last job ended: ${whole} s`)
     return 0
   }
