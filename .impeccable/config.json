@@ -125,6 +125,15 @@
         ],
         "createdAt": "2026-12-12T08:53:59.567Z",
         "reason": "chat 368: the zoom overlay's img is filled by script when a picture is tapped; empty src at load is intentional"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "raptor-port/docs/mock/2026-12-11-draft-history-button/round5/index.html"
+        ],
+        "createdAt": "2026-12-12T10:17:10.415Z",
+        "reason": "agent (chat 371): the tap-to-zoom overlay's img gets its src from script when a picture is tapped, as round 4's page"
       }
     ]
   },
