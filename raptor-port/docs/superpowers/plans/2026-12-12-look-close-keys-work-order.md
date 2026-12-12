@@ -73,11 +73,13 @@ The rules loader appends the pages themselves after this order. For this job's t
 ## 4. What must not change
 
 - Nothing a person sees, save where the keys land: no new button, words, mark or layout (a new visible thing would need
-  a mock-up shown to him first — D1625). One open point, his question LK1 (12 Dec 26): under the keys the board's
-  selector wears the app's cyan ring (D1646), the week's the browser's white one. If he says yes, the week's selector
-  takes the board's rule (`src/ui/scheduler/10-board-history.css`, the `#schedBoard … .planselbtn:focus-visible` line)
-  in `src/ui/scheduler/03-week.css`, the keys only, with a browser test reading its outline colour; if no or unanswered,
-  leave it. The chat running the build writes his answer here before Astra starts.
+  a mock-up shown to him first — D1625). The one visible change, his D3990 (12 Dec 26, "Ok A" to question LK1, its
+  pictures on https://claude.ai/artifact/NZ6DD3YJ2dnWtKKSqjemqP — look only): under the keys the week's plans selector
+  wears the app's cyan keyboard ring, as the board's does (D1646), never the browser's white one, and never after a
+  click or a tap. Build it in `src/ui/scheduler/03-week.css` the way the board's rule is written
+  (`src/ui/scheduler/10-board-history.css`, the `#schedBoard … .planselbtn:focus-visible` line: `outline:2px solid
+  var(--accent);outline-offset:2px`), `:focus-visible` only, with a browser test naming D3990 that reads the selector's
+  outline colour after a keyboard landing on the week, and none after a click.
 - A mouse or finger press of any of the four, and every other press of the banner, behave exactly as today — the L1
   behaviour (Load arms → keys on Keep editing; Keep editing → keys back on Load) included.
 - What each press does to the schedule — the load, the switch, the sentences it says, the history step — is untouched.
@@ -148,9 +150,9 @@ Scenarios, highest risk first:
    the look closes once, nothing loads or switches twice, one Undo step for a switch, none for Back; RECORD whether the
    repeat opens the plans menu on the selector — if it does, every further repeat picks nothing (sheetfocus `menuKeys`),
    the day's plan unchanged (check the current plan before and after). Held Space: acts once.
-7. **The ring on the selector (F+O).** Board: the app's cyan ring (D1646, D1771). Week: today the browser's white ring —
-   no ruling covers the week's selector (D1646 is the board's); **put to him as question LK1, with pictures** (chat 374,
-   12 Dec 26). Until he answers, the walk RECORDS it.
+7. **The ring on the selector (F+O).** Board: the app's cyan ring (D1646, D1771). Week: the same cyan ring, his D3990
+   (12 Dec 26, "Ok A" to question LK1) — today the browser's white one; a click or a tap shows none. Pictured beside
+   his approved picture (the page above).
 8. **Mouse and finger left as they are (F+O)** — every one of the four, not only Back (the red tests cover Back): no keys
    and no ring on the selector after a click; at phone size a tap the same; and Tab to Back, then a mouse click on it: no
    keys given (a key pressed first must not decide a later click — D3297's precedent) (O). PROMISE; D3295, D3297.
