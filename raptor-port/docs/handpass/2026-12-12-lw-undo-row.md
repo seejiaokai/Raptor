@@ -218,9 +218,39 @@ No console error, page error or 4xx in any lot.
   "Undid: …" note sits over it for its 3 s (both walkers); with X8, X9, a weekday rule wholly off screen, several days'
   classes landing on the earliest day, the OIL tracker case, and his Q1 / Q2 — `[LW-UNDO-LANDING-GAPS]`.
 
+## The Astra walk trial (his D3992, 13 Dec 26 — one-off)
+
+On his word, GPT-6.3 Astra walks the parts the host judged hardest for a Sonnet walker, beside the two Sonnet walks
+above, to see whether a stronger model catches more. Astra built this job's fix rounds, so its finds count — each
+reproduced by the host first — and its passes prove nothing; the Sonnet walks stay the check. The order:
+`docs/superpowers/briefs/2026-12-13-lw-undo-row-astra-walk-order.md`.
+
+**Result (06:23–06:47, about 24 minutes, output 38.5k tokens; report
+`docs/superpowers/briefs/2026-12-13-lw-undo-row-astra-walk-report.md`, its 784 pictures in `D:/raptor-work/376-fix/walks/astra/`):**
+255 observations at both sizes; it viewed its pictures. **Six findings the two Sonnet walks did not catch** — the host
+opened the deciding pictures of the first three (kept in `kept/2026-12-13-lw-undo-row/astra-f*`) and confirms them:
+- **F1 (phone) — CONFIRMED:** a bid on Mon 13 Sep 2027 undone from 2026 brings 2027 and Widget's row forward but the
+  grid shows 15 February on (Redo: 17 April); the changed day is never shown — the period switch resets the drawn
+  months under the landing (`Matrix.tsx` `jumpTo` / the period-change effect, Astra's guess). D672.
+- **F2 (both) — CONFIRMED:** with Manning folded, Undo of "the required pilots and WSOs for 11 Mar" from 2027 brings
+  2026 forward at January, 11 March off screen; with Manning open it lands on March. D672.
+- **F3 (desktop 125%) — CONFIRMED:** a row wholly on screen, its foot flush with the foot scroll strip (849.0000134 vs
+  849), jumps 66 px on Undo — the in-view test reads an unrounded edge (`cellring.ts bringRowIntoView`). D672 (X3's case).
+- **F4 (desktop)** — a day window dragged to the foot-left over the changed man's NAME, his changed cell clear: nothing
+  moves, his name stays hidden — the reading the round-2–3 Opus reader noted; for his call.
+- **F5 (phone)** — the phone turned sideways right after an Undo lands: the landing is lost, and upright again part of
+  the day sits under the pinned names. Edge case; not opened by the host yet.
+- **F6** — a weekday rule wholly off screen asks nothing: already filed (F3 of the reads, `[LW-UNDO-LANDING-GAPS]`).
+Also as ruled or unsure, none a fault: most war windows take the press meant for Undo (their backdrop or outside tap),
+so the step waits behind "Discard what you typed?" — the Required panel the one window letting Undo run under it, both
+its boxes kept; on a phone the Open for bidding page covers the arrows; a below-zero LL awaiting its second tap with
+remarks typed closes quietly (is the unconfirmed code a box?).
+
 ## Walk:
 
 Walk: `raptor-port/docs/handpass/2026-12-12-lw-undo-row.md` · 434 pictures (re-walk) beside chat 375's three walkers ·
-1 surface (where an Undo or Redo of a Leave War change lands) · 9 steps at 2 sizes, every one PASS or as ruled ·
+1 surface (where an Undo or Redo of a Leave War change lands) · 9 steps at 2 sizes, every one PASS or as ruled; then
+Astra's walk trial (D3992), 255 observations: 3 faults CONFIRMED (F1 the phone's wrong month, F2 a folded Manning's
+wrong month, F3 the flush row's jump) — a fix round and its re-walk OWED, so NOT ready for "merge live" ·
 MISSING: the keys (no Undo key on the war — `[SCHED-CTRL-Z]`), a several-people input from the Inputs page, the
 Event-row and "man since gone" steps, the Document viewer (walker C's gaps, not reached by these fixes).
