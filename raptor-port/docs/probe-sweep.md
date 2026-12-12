@@ -372,6 +372,11 @@ PERF_TRIALS=7 npm run perf            # slower, tighter ratios
 npm run build && node scripts/ci/probes-gate.mjs --port 4173
 ```
 
+Two adapted probes brought up to date, 12 Dec 26 ([PROBES-ADAPTED-RED], archived): `audit-async` check 12 counts the
+Inputs List's own rows (since D2132 and D2197 the List is the page's own squadron's — `inputsPageRows` on the probe
+bridge), and `drop-async` B6 looks for "<callsign> — already in that seat" (D2521). Both were the probe out of date, not
+the app; all six green twice since.
+
 ## The geometry gate (`e2e/`, `npm run test:e2e`)
 
 jsdom has no layout engine — every rect in Vitest is 0×0 — so the contracts
