@@ -155,7 +155,7 @@ lands on the short form, which names the section here. The rulings behind each l
   first push keeps the whole set on his PC — except while the repo is public, when GitHub's run is that check too
   (D902, D1086).
 - While the repo is public the checks run on GitHub's machines — the workflow sends a public repo there by itself — and
-  his PC's runner stays stopped. Once it is private again (D106 ended — D1530 keeps it public until he says otherwise),
+  his PC's runner stays stopped. Once it is private again (D106 ended — D1530, D3904 keep it public until everything is built and handed to his IT side),
   the runner starts again and the full check is back on his PC; read first how they then run, moved whole to
   `raptor-port/docs/gates-and-deploy.md` §The checks run on HIS PC (D89, D106, D1530, D1556).
 - Parallel chats' full checks take turns through one lock on his PC, the checks lock (merges have the merge lock of

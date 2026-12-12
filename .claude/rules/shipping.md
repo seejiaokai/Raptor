@@ -93,8 +93,8 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   project without the walks' pictures, which no check reads (D1091).
 - Nothing merges until GitHub's run on the branch's last pushed commit is green and he has said "merge live" (notes
   only: the rule above); a red run is fixed before his look is asked for (D1086, D151).
-- Once the repo is private again the full check is back on his PC and his runner restarts — read the steps first (D89,
-  D106, D1530).
+- Once the repo is private again — at the handover to his IT side, not before (D3904) — the full check is back on his
+  PC and his runner restarts — read the steps first (D89, D106, D1530).
 - **Before the full unit suite, a browser-test run of more than one file, the Tracker smoke or a fanned-out walk, open
   the steps and take the checks lock.** Anything else that builds — even one browser-test file — waits until the lock
   is free; one unit test file, a typecheck or one walk script on a build already served needs none. Held: wait, never

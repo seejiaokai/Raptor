@@ -50,8 +50,13 @@ export default defineConfig({
      the default half-cores left a 4-core runner at 2, but saturating all 4
      starved the shared vite preview server and flaked the test above on the
      very first main run. Three keeps most of the ~30% win with headroom for
-     the server. Local runs keep Playwright's own default. */
-  workers: process.env.CI ? 3 : undefined,
+     the server. A chat's run on his PC takes 10 at once ([TEST-DIET], his
+     D3905 — 12 only after passing runs, else 10; 12 Dec 26): Playwright's
+     default was 8 on his 16 processors; 12 failed the working-day run, and a
+     Leave War grid test repeated 48 times failed 6 of 72 at 12, 1 of 96 at 10,
+     0 of 48 at 8 ([LW-GRID-WINDOW-UNSTEADY]). The full browser run at 10 took
+     597 s against 690 s at 8. */
+  workers: process.env.CI ? 3 : 10,
   reporter: process.env.CI ? 'list' : 'line',
   /* A GitHub leg split by time ([CI-SPEED], D3900 — scripts/ci/e2e-parts.mjs) names its part here, so its JSON report
      says which part it is, as `--shard` does for the others: the runner guard (scripts/held-by-runners.mjs) refuses a

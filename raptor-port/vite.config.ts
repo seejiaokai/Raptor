@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { availableParallelism } from 'node:os'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { TimedSequencer } from './src/testing/timed-sequencer'
@@ -23,6 +24,13 @@ export default defineConfig(({ mode }) => ({
        vitest's equal-count hash split, which put the heavy files on one machine ([CI-UNIT-SHARE-2-6], 21 Oct 26);
        without --shard (his PC, `npm test`) it is vitest's own order. src/testing/timed-sequencer.ts. */
     sequence: { sequencer: TimedSequencer },
+    /* AT MOST TWELVE FILES AT ONCE ([TEST-DIET], his D3905, 12 Dec 26). Measured on his PC (16 processors, 48 GB) on
+       the night of 11-12 Dec 26: at vitest's own width (one fewer than the processors) free memory fell as low as
+       83 MB; at 12 it stayed above 3 GB, the slow cases moved away from the 20-second limit (cases over 10 s: 14
+       against 32-39) and the step took about 30 s longer
+       (raptor-port/docs/superpowers/briefs/2026-12-12-pc-measure.md). A smaller machine — GitHub's four — keeps
+       vitest's own width, one fewer than its processors. */
+    maxWorkers: Math.max(1, Math.min(12, availableParallelism() - 1)),
     /* TWO PROJECTS, not one include list (16 Aug 26, the Leave War merge).
        The vendored Leave War suite needs three things Raptor's suite must
        not inherit: a fixed TZ (its date maths is proven UTC-safe by running

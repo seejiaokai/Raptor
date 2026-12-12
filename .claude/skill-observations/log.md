@@ -3281,3 +3281,42 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** four chats in a row added items to "his look card" (about 25 in all). Before drafting, a check of each against the rulings made since showed most had fallen away: two of his rulings that same day settled one and moved five into the next job; one was already right by an older rule; several were rare timing cases needing no answer. Three questions remained, and one of the four candidates was merged into another because its answer depended on it (one decision a question). Drafting the 25 as listed would have put settled and dependent questions to him.
 **Suggested improvement:** a look-card step that runs first: for each carried item, search the rulings dated after the item was written; mark it ANSWERED (ruling), MOVED (to which backlog item, written there at once), NOTHING TO ASK (why), or ASK; merge any ASK whose answer depends on another into one card with more choices; only then draft.
 **Principle:** a list of open questions ages fast while decisions keep landing; re-test every carried question against the newest decisions before asking it, and write the moved ones into their new home the same moment.
+
+### Observation 1321: A daytime trial run left its own server behind, which blocked the real run's install
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 348, [TEST-DIET] — an unattended overnight timing measurement on the owner's PC, tried by day first (numbered past 1320, the highest found on other branches)
+**Skill:** New skill candidate: unattended-measurement-run (closest existing: overnight)
+**Type:** open-source
+**Phase/Area:** before the real start, and between runs
+
+**Issue:** a daytime trial of the measurement started a local preview server; one failed attempt's tree-kill missed it, and it was still alive at night. When the night began, refreshing the copy's packages failed on a file that server held open. It was found and stopped by its command line, and the measurement script was then given a sweep that stops any process started from its own copy after each run. Had the install not failed, the leftover would have run beside every timed run and skewed the figures silently.
+**Suggested improvement:** a measurement or long unattended job lists and stops its own leftover processes (matched by its own working folder, never by a generic pattern) before its real start and after every run, and logs what it stopped; a trial's closing step does the same.
+**Principle:** a trial that shares a machine with the real run must leave nothing running behind it — sweep your own processes by your own folder before starting and between steps, and record what you swept.
+
+### Observation 1322: A closing report said "stays filed" for work that had no backlog item
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 348, finishing chat 346's records ([CI-SPEED] archived); numbered past 1302, the highest found on the open branches; renumbered 1303 -> 1322 on 12 Dec 26 when `main` brought in another chat's 1303
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the checkpoint sweep before a handoff — what the closing report calls filed
+
+**Issue:** chat 346's report to the owner said the idea of skipping `main`'s repeat check after a merge "stays filed for a careful design later". No backlog item, priority line or handoff line held it; the next chat found it only by reading the earlier chat's transcript before archiving the item it belonged to. Had the item been archived without that read, the follow-up would have been lost while the owner believed it was kept.
+**Suggested improvement:** in the handoff's sweep, list every sentence of this chat's reports to him that says "filed", "kept", "left for later" or "a job of its own", and check each names an item that exists in the backlog by its id; a report line naming work to keep carries that item's id.
+**Principle:** a promise to keep something for later is only kept if the report that makes it names where it is kept; sweep the reports' promises, not just the work done.
+
+### Observation 1323: A test-file fix pushed green on the runner, red at GitHub's build — Observation 941's trap again, the guide holding its rule not loaded
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** Chat 349, [TEST-DIET] — four new proof cases added to a test file to reproduce two blind reads' findings; the file ran 9/9 green in the test runner, was pushed, and the pull request's first run failed at the build's type check (spreading a value typed as ArrayLike).
+**Skill:** test-driven-development (cites Observation 941, ACTIONED 20 Nov 26 into its Verify GREEN list)
+**Type:** open-source
+**Phase/Area:** Verify GREEN, before a push
+
+**Issue:** Observation 941's rule (type-check a new or changed test file with the pipeline's own check) is in the test-writing guide, but a small red-first fix done inside another job never loads that guide, so the rule was not in front of the builder; the runner strips types, the push went out, and a whole remote run (about 6 minutes, every later check failing behind the build) was spent finding it. The fix took one line once seen; the local type check (`npx tsc -b`) fails on the old line and passes on the fix.
+**Suggested improvement:** A guard, not a louder rule: the push guard runs the project's own incremental type check (here `npx tsc -b` from raptor-port, seconds when warm) whenever the commits being pushed change a .ts or .tsx file, and refuses the push on an error, naming it; a docs-only push skips it. Until built, the executor rule's "its own tests green" line names the type check beside the test run.
+**Principle:** A rule that lives only in a guide the job never opens is not in force for that job; where the check is cheap and mechanical, put it inside the action that would carry the fault out (the push), not in a guide.
