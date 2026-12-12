@@ -11,7 +11,8 @@
    ui/inview.test.ts, and that the real grid stays put is the browser gate. */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { HOOKS, storeBackend } from '../engine/hooks'
-import { initStore as raptorInitStore } from '../state/store'
+import { INPUTS } from '../engine/inputs'
+import { initStore as raptorInitStore, writeInputs } from '../state/store'
 import { setSession } from '../state/auth'
 import { globalRedo, globalUndo } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
@@ -19,7 +20,7 @@ import { installGlobalUndo } from '../state/undo-wire'
 import { setFlyDays } from '../state/flyplan'
 import { setPage } from '../state/view'
 import { projectPeople } from './state/raptorRoster'
-import { createWar, focusDay, getState, holidayAdd, initStore as lwInitStore, lwHistInit, selectWar, setPeople, setRole } from './state/store'
+import { createWar, focusDay, getState, holidayAdd, initStore as lwInitStore, lwHistInit, selectWar, setPeople, setRole, takeFocusRow } from './state/store'
 import { memoryBackend } from './state/storage'
 import { wireLeaveWarSync } from './sync'
 
@@ -70,6 +71,20 @@ describe('the two asks', () => {
 })
 
 describe('Undo and Redo ask softly', () => {
+  it('an absence filed on Inputs, undone and redone on the Leave War, asks for its day and man (D670, D672)', () => {
+    const person = getState().people[0].id
+    setPage('inputs')
+    writeInputs(() => {
+      INPUTS.push({ person, type: 'LL', date: 'Nov 5', yr: 2026, allday: true, iid: 'war-absence' } as any)
+    })
+    setPage('leavewar')
+    for (const step of [globalUndo, globalRedo]) {
+      focusDay('2026-02-02')
+      expect(step().ok).toBe(true)
+      expect(ask()).toMatchObject({ date: '2026-11-05', soft: true })
+      expect(takeFocusRow('2026-11-05')).toBe(person)
+    }
+  })
   it('a holiday undone, then redone: each lands on its day with the soft ask', () => {
     holidayAdd({ kind: 'ph', name: 'National Day', from: '2026-08-10', to: '2026-08-10' })
     focusDay('2026-01-05')                                   // he is looking somewhere else, by a plain jump
@@ -159,10 +174,11 @@ describe('an Undo from another page with Balances left up (D672, D3606)', () => 
     const first = getState().currentId
     const pid = getState().people[0].id
     const { grantOil } = await import('./state/store')
-    expect(grantOil([pid], 1, '2026-02-10', 'walk')).toBeNull()
-    expect(placeApproved([{ personId: pid, date: '2026-09-15' }], 'LL').written).toBe(1)
+    // Creating a period is itself undoable. Set it up before the two steps under test.
     createWar('Next', '2031-01-01', '2031-12-31')
     const next = getState().wars.find(w => w.period.name === 'Next')!.period.id
+    expect(grantOil([pid], 1, '2026-02-10', 'walk')).toBeNull()
+    expect(placeApproved([{ personId: pid, date: '2026-09-15' }], 'LL').written).toBe(1)
     for (const [step, date] of [[globalUndo, '2026-09-15'], [globalUndo, '2026-02-10'], [globalRedo, '2026-02-10'], [globalRedo, '2026-09-15']] as const) {
       selectWar(next)
       expect(step().ok).toBe(true)

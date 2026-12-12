@@ -4874,6 +4874,105 @@ test('Undo and Redo bring the changed man’s row into view when it is out of vi
   await expect.poll(async () => (await rowPlace()).inView, { timeout: 4000, message: 'an Undo pressed on Inputs left his row out of view' }).toBe(true)
 })
 
+// Measure the row while the note or window is still there. Waiting for it to disappear would hide a bad landing.
+async function undoRow(page: Page, fraction = 1) {
+  await lwRole(page, 'admin')
+  await raptorRole(page, 'admin')
+  await page.getByTestId('month-FEB').click()
+  await settleGrid(page)
+  const rows = page.locator('#page-leavewar [data-testid^="row-"]')
+  const row = rows.nth(Math.floor(((await rows.count()) - 1) * fraction))
+  const pid = (await row.getAttribute('data-testid'))!.slice(4)
+  const day = '2026-02-09'
+  expect(await page.evaluate(([p, d]) => (window as any).lwSetCell(p, d, 'LL'), [pid, day])).toBe(true)
+  const cell = page.getByTestId(`cell-${pid}-${day}`)
+  await expect(cell).toContainText('LL')
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await settleGrid(page)
+  return { row: page.getByTestId(`row-${pid}`), cell }
+}
+
+test('Undo row from below rests above the passing note on Undo and Redo (D672)', async ({ page }) => {
+  const { row, cell } = await undoRow(page)
+  for (const action of ['undo', 'redo']) {
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await settleGrid(page)
+    expect(await row.evaluate(el => el.getBoundingClientRect().top > innerHeight)).toBe(true)
+    await page.locator(`#${action}Btn`).click()
+    if (action === 'undo') await expect(cell).not.toContainText('LL')
+    else await expect(cell).toContainText('LL')
+    const note = page.locator('#toastEl')
+    await expect(note).toContainText(action === 'undo' ? 'Undid' : 'Redid')
+    await settleGrid(page)
+    await expect(note).toHaveCSS('opacity', '1')
+    const top = await note.evaluate(el => el.getBoundingClientRect().top)
+    expect(await row.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(top)
+  }
+})
+
+test('Undo row rests above the open day panel on a phone (D672)', async ({ page }) => {
+  test.skip(!isPhone(), 'the day panel stands at the foot on a phone')
+  const { row, cell } = await undoRow(page)
+  await page.getByTestId('head-2026-02-09').click()
+  const panel = page.getByTestId('win-lwday')
+  await expect(panel).toBeVisible()
+  await page.locator('#undoBtn').click()
+  await expect(cell).not.toContainText('LL')
+  await settleGrid(page)
+  await expect(panel).toBeVisible()
+  const dates = await page.getByTestId('sticky-head').evaluate(el => el.getBoundingClientRect().bottom)
+  expect(await row.evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(dates)
+  expect(await row.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(await panel.evaluate(el => el.getBoundingClientRect().top))
+})
+
+test('Undo row just clear of the pinned dates or the foot stays still (D672)', async ({ page }) => {
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 560 })
+  const { row, cell } = await undoRow(page, 0.5)
+  for (const edge of ['top', 'bottom']) {
+    await row.evaluate((el, edge) => {
+      const r = el.getBoundingClientRect()
+      const head = document.querySelector('.mx-wrap tbody.mxhead')!.getBoundingClientRect()
+      const top = document.querySelector('.topbar')!.getBoundingClientRect().bottom + head.height
+      const strip = document.querySelector('.mx-hbar')?.getBoundingClientRect()
+      const foot = strip?.height ? strip.top : innerHeight
+      window.scrollBy(0, edge === 'top' ? r.top - top - 2 : r.bottom - foot + 2)
+    }, edge)
+    await settleGrid(page)
+    const gap = await row.evaluate((el, edge) => {
+      const r = el.getBoundingClientRect()
+      const dates = document.querySelector('.mxfixed')!.getBoundingClientRect()
+      const strip = document.querySelector('.mx-hbar')?.getBoundingClientRect()
+      return edge === 'top' ? r.top - dates.bottom : (strip?.height ? strip.top : innerHeight) - r.bottom
+    }, edge)
+    expect(gap).toBeGreaterThanOrEqual(0)
+    expect(gap).toBeLessThan(8)
+    const y = await page.evaluate(() => scrollY)
+    await page.locator(edge === 'top' ? '#undoBtn' : '#redoBtn').click()
+    if (edge === 'top') await expect(cell).not.toContainText('LL')
+    else await expect(cell).toContainText('LL')
+    await settleGrid(page)
+    expect.soft(await page.evaluate(() => scrollY), edge).toBe(y)
+  }
+})
+
+test('Undo row in a folded group does not pull the page down when the group opens (D672)', async ({ page }) => {
+  const { row } = await undoRow(page)
+  const fold = page.getByTestId('groupfold-PERS')
+  await fold.click()
+  await expect(row).toHaveCount(0)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await settleGrid(page)
+  await page.locator('#undoBtn').click()
+  await expect(page.locator('#toastEl')).toContainText('Undid')
+  await settleGrid(page)
+  await expect(row).toHaveCount(0)
+  // A real click would scroll the button into view and hide the older Undo's move.
+  await fold.evaluate(el => (el as HTMLElement).click())
+  await expect(row).toBeVisible()
+  await settleGrid(page)
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+})
+
 // PICKING SEVERAL REQUIRED CELLS, AND THE PANEL THAT DOES NOT BLOCK THE GRID (plan §3.3 "Picking several"; D636, D637,
 // D641, D642). jsdom proves the rule and what is saved (reqpanel.test.tsx, selectreq.test.ts, nonmodal.test.tsx). A
 // real browser has to say the rest: that a REAL drag over the two rows arms and picks — a mouse on a desktop, a held

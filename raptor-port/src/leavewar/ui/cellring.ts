@@ -7,6 +7,7 @@
    frames after the jump. Then the page is scrolled up or down, only as far as needed, so the cell stands clear of the
    grid's frozen top and the slim bar at the foot (§7.11 lesson 5 — what is brought into sight must not land under a bar).
    Nothing is saved. */
+import { noteTop } from '../../ui/toast'
 import { focusDay } from '../state/store'
 
 const RING_MS = 6000
@@ -64,20 +65,23 @@ let ROWGEN = 0
 /** Stop a row still being looked for — any newer jump of the grid wins over it. */
 export function stopRowLook(): void { ROWGEN++ }
 
-/** Where a row must stand to count as in view: below the date row (in the grid, or its pinned copy under the top bar),
- *  above the window's foot less the slim bar. */
-export function rowBand(bar = 0): { top: number; bottom: number } {
-  /* the grid's own date row, never its pinned copy (`.mxfixed`, drawn only while the page is scrolled past the row) */
-  const head = [...document.querySelectorAll<HTMLElement>('#page-leavewar tbody.mxhead')].find(el => !el.closest('.mxfixed')) ?? null
-  const topbar = document.querySelector<HTMLElement>('.topbar')
-  const barFoot = topbar ? topbar.getBoundingClientRect().bottom : 0
-  const h = head ? head.getBoundingClientRect() : null
-  /* the grid's own date row where it shows; scrolled past it, its pinned copy stands at the top bar's foot, as tall */
-  const top = Math.max(barFoot, h ? Math.max(h.bottom, barFoot + h.height) : barFoot) + 8
-  return { top, bottom: window.innerHeight - bar - 16 }
+/** Use the edges as drawn to decide visibility. The landing margins apply only after that decision. */
+export function rowBand(): { top: number; bottom: number } {
+  const head = document.querySelector('#page-leavewar .mx-wrap tbody.mxhead')?.getBoundingClientRect()
+  const bar = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0
+  const pinned = document.querySelector('#page-leavewar .mxfixed')?.getBoundingClientRect()
+  /* Until the dates pin, every person's row is below them already. The space a panel leaves for a
+     landing is measured with the dates pinned, even when the grid starts at the top of the page. */
+  const top = Math.max(bar, pinned?.height ? pinned.bottom : bar + (head?.height ?? 0))
+  let bottom = window.innerHeight
+  for (const el of document.querySelectorAll('#page-leavewar .mx-hbar, .appr-slim')) {
+    const r = el.getBoundingClientRect()
+    if (r.height > 0) bottom = Math.min(bottom, r.top)
+  }
+  return { top, bottom }
 }
 
-export function bringRowIntoView(personId: string, bar = 0): void {
+export function bringRowIntoView(personId: string): void {
   const gen = ++ROWGEN
   const until = performance.now() + LOOK_MS
   const look = () => {
@@ -88,10 +92,31 @@ export function bringRowIntoView(personId: string, bar = 0): void {
       if (performance.now() < until) requestAnimationFrame(look)
       return
     }
-    const { top, bottom } = rowBand(bar)
-    /* a window too short for the row moves it to the top of the room and stops (never a loop between the two edges) */
-    if (r.top < top || r.bottom - r.top > bottom - top) window.scrollBy(0, r.top - top)
-    else if (r.bottom > bottom) window.scrollBy(0, r.bottom - bottom)
+    const { top, bottom: foot } = rowBand()
+    let bottom = foot
+    /* Like the board, count a window resting on the foot only if the row can still fit above it. */
+    const panel = document.querySelector('.lwday')?.getBoundingClientRect()
+    if (panel && panel.height > 0 && panel.bottom >= window.innerHeight - 40 && panel.left < r.right && panel.right > r.left && panel.top - top >= r.height) {
+      bottom = Math.min(bottom, panel.top)
+    }
+    if (r.top >= top && r.bottom <= bottom) return
+    /* A passing note never makes a visible row move. A row coming up from below rests above it. */
+    const note = noteTop(window.innerHeight)
+    if (note != null && note - top >= r.height) bottom = Math.min(bottom, note)
+    const spare = Math.max(0, bottom - top - r.height)
+    if (r.top < top || r.height > bottom - top) {
+      window.scrollBy(0, r.top - top - Math.min(8, spare))
+      return
+    }
+    const dy = Math.ceil(r.bottom - bottom + Math.min(16, spare))
+    /* At the very last row the page can run out of scroll before it clears the day panel. Give it just
+       the missing space while that panel is up. */
+    const extra = window.scrollY + dy + window.innerHeight - document.documentElement.scrollHeight
+    const outer = row?.closest<HTMLElement>('.mx-outer')
+    if (panel && outer && extra > 0) {
+      outer.style.paddingBottom = `${(parseFloat(outer.style.paddingBottom) || 0) + extra}px`
+    }
+    window.scrollBy(0, dy)
   }
   /* from the next frame, never at once: brought forward from another page, the war puts back where he was on it
      (LeaveWarPage.tsx — `savedY`, its effect running after the grid's), which undid a move made in the same commit

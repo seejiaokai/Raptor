@@ -46,7 +46,7 @@ import { ClosedNoteSheet } from './ClosedNoteSheet'
 
 import { availRowNames, availVerdictAt, bidDayLine, dayFacts, docGet, flyMonth, leaveInputAt, openInputDocs, rowDocIds, openDays, postOut, postOutProblem, postingRunsBy, undoPostOut, undoPostOutProblem, warIdentityIfHidden, type DayAnswer } from '../sync'
 import { DayPanelHost } from './DayPanel'
-import { openDayPanel } from './daypanelopen'
+import { dayPanelDate, openDayPanel, subscribeDayPanel } from './daypanelopen'
 import { columnInView } from './inview'
 import { useVersion } from './useStore'
 import { DayListSheet } from './DayList'
@@ -1816,6 +1816,15 @@ export function Matrix() {
      exactly as it always did. The fold is applied in `rosterSequence` (below),
      the one place both the real grid and the frozen overlay read. */
   const [folded, setFolded] = useState<Set<string>>(() => new Set())
+  // A fold, leaving the grid or even a quiet change of focus ends the old ask before another frame can move the page.
+  useLayoutEffect(() => () => {
+    stopRowLook()
+    hiddenRowRef.current = null
+  }, [folded, focusSeq, focusDate])
+  // A landing at the end of the grid may need extra room only while the day panel stands over it.
+  useEffect(() => subscribeDayPanel(() => {
+    if (!dayPanelDate() && mxOuterRef.current) mxOuterRef.current.style.paddingBottom = ''
+  }), [])
   const toggleFold = (g: string) => setFolded(prev => {
     const next = new Set(prev)
     next.has(g) ? next.delete(g) : next.add(g)
@@ -3186,10 +3195,14 @@ export function Matrix() {
           hiddenRowRef.current = null
           if (d) jumpToRef.current(d)
           /* …with the man's row it was asked with (D672), after the jump, which ends any older look */
-          if (d && row) bringRowIntoView(row, apprMode() === 'bar' ? 76 : 0)
+          if (d && row) bringRowIntoView(row)
           kickFillRef.current()
         }
         return
+      }
+      if (prev) {
+        stopRowLook()
+        hiddenRowRef.current = null
       }
       if (phone) return
       const win = colWinRef.current
@@ -3671,11 +3684,14 @@ export function Matrix() {
     const row = takeFocusRow(focusDate)
     const revealRow = () => {
       if (!row) return
+      // A month may take a moment to draw. A folded group or a man off the roster must never wait for a later visit.
+      const person = people.find(p => p.id === row)
+      if (!person || folded.has(homeOf(person))) return
       const wrap = wrapRef.current
       if (!wrap) return
       /* the grid hidden (another page in front): kept with the kept jump, taken when the grid shows (the listener above) */
       if (wrap.getBoundingClientRect().width === 0) { hiddenRowRef.current = row; return }
-      bringRowIntoView(row, apprMode() === 'bar' ? 76 : 0)
+      bringRowIntoView(row)
     }
     /* the day clock's ask (D1266): the mark moves, the view stays — never a jump away from where he scrolled */
     if (focusQuiet) return
@@ -3686,7 +3702,7 @@ export function Matrix() {
       if (lwPage() !== 'grid') return
       const wrap = wrapRef.current, cell = headCell(focusDate)
       /* the column in view: no sideways move — but his row may still be out of view up or down */
-      if (wrap && cell && columnInView(cell.getBoundingClientRect(), wrap.getBoundingClientRect(), frozenWidth(wrap))) { stopRowLook(); revealRow(); return }
+      if (wrap && cell && columnInView(cell.getBoundingClientRect(), wrap.getBoundingClientRect(), frozenWidth(wrap))) { revealRow(); return }
     }
     jumpTo(focusDate)
     revealRow()
