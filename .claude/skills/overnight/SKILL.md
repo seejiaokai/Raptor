@@ -149,7 +149,7 @@ and checked, so a short night leaves that pull request as its checked jobs.
 ## Part 2 — through the night
 
 - **Each selected job, or batch, runs the bug-check order in full** — roll-call, sized walk with pictures (the walkers
-  Sonnet 5.5, D787), the checks as `.claude/rules/shipping.md` §The checks sets them (D1086, D228), the model reads, fixes, re-walk, evidence sheet. Unattended is not a
+  Sonnet 5.5, D3362), the checks as `.claude/rules/shipping.md` §The checks sets them (D1086, D228), the model reads, fixes, re-walk, evidence sheet. Unattended is not a
   reason for a smaller check; if the night runs short, the LAST job is left, not a check.
 - **Each job is handed to one fresh helper** (the Agent tool, in the background), one job at a time — never two builders
   in this one checkout; Medium means more walkers or a scenario designer inside a job, not two jobs at once — with a
