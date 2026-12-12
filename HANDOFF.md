@@ -20,6 +20,16 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/tracker-export-name-372 -->
+### CHAT 374 — [LOOK-CLOSE-KEYS] prepared as the Model B trial's first Astra build; waits for the rules loader — written 12 Dec 26 — verify before use
+- **First:** his yes to [TRACKER-EXPORT-NAME-DATE] as the trial's first job was moot — it was live since 9 Dec 26 (pull request 934, his iPhone look done), its item never closed; archived here, its priority line removed (skill note 1332).
+- **His pick, "Yes, prepare it" (12 Dec 26):** [LOOK-CLOSE-KEYS] as Astra's first Model B build — a choice of job, recorded in the item and the work order, no ruling number. **Done on this branch:** ten browser tests written red first (`e2e/lookbanner.spec.ts`, block `[LOOK-CLOSE-KEYS]`: the four keyboard presses that close a day's look, on the week and the board, fail today — the keys land on nothing; the two mouse cases pass); tier WALK; Astra's work order `raptor-port/docs/superpowers/plans/2026-12-12-look-close-keys-work-order.md`; the walk's scenarios designed before the build by a fresh Fable and a fresh Opus, blind (Astra builds, so cannot design) — brief and reports in `D:/raptor-work/372/scenarios/`, the combined list in the work order §7.
+- **Branch:** `claude/tracker-export-name-372` (its name from the Tracker job before that turned out live; upstream unset — push as `HEAD:refs/heads/claude/tracker-export-name-372`). No pull request: the red tests would turn its run red; open one only with the build. Overlap: `claude/msq-b1-screens-135` changes `src/ui/interactions.ts`'s imports and its Leave War period button — the order tells Astra to keep clear. The loader chat is told.
+- **Pick up here:** once [ASTRA-RULES-LOADER] is live: replace the order's §3 with the loader's output, then the order's §6 — Astra builds, the chat runs the tests, opens the pull request, walks, a fresh blind Opus reads, his look.
+- **Chat number:** 374 — its first two commits say "Chat 372", a clash found at once (the draft-count chat used 372 first, 28 seconds earlier; the rules-loader chat took 373); the branch keeps its name.
+- **Rulings:** none (his pick of a job is recorded in its item) · **Walk:** not yet — the build comes first · **Reads owed:** none · **Skill notes:** 1332 · **Next chat number:** 375 (368–374 used today — check) · **Model:** Opus 5.5
+<!-- /now -->
+
 <!-- now:claude/astra-blind-test-004153 -->
 ### CHAT 363 — [ASTRA-BLIND-TEST] done (Astra 31.5 vs Opus's first builds 27.5); his D3941 "ok B": the two-week Model B trial starts — written 12 Dec 26 — verify before use
 - **His D3940 (12 Dec 26, to chat 361):** no decision on Model B (Astra as the main builder) until this test; Model A stands meanwhile; recorded on the general page §Models and readers (a fresh Fable read the words). Page limit 43350 → 43600 under D3601, named to him.

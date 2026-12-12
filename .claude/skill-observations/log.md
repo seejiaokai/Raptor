@@ -3377,7 +3377,7 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 
 **Status:** OPEN
 **Date:** 12 Dec 26
-**Session context:** chat 372's start — recommending the next job from HANDOFF.md and OUTSTANDING.md's priority list (numbered past 1330–1331 on other open branches)
+**Session context:** chat 374's start — recommending the next job from HANDOFF.md and OUTSTANDING.md's priority list (numbered past 1330–1331 on other open branches)
 **Skill:** session-handoff
 **Type:** open-source
 **Phase/Area:** the start of a chat — choosing the next job from the backlog

@@ -327,7 +327,7 @@ for (const onBoard of [false, true]) {
    the page and the next Tab starts at its top. The design guide §2's keyboard table: "when it closes, the keyboard goes
    back to the button that opened it" — here the day's plans selector (data-planmenu), which opened the look. On the
    surface pressed: the week stays drawn behind the open board, so the same day's selector is drawn twice. A mouse or
-   finger press is left as it was (L1's precedent). Written red first by chat 372 (12 Dec 26), for Astra's build. */
+   finger press is left as it was (L1's precedent). Written red first by chat 374 (12 Dec 26), for Astra's build. */
 const keysOnPlanMenu = (page: Page) => page.evaluate(() => {
   const a = document.activeElement as HTMLElement | null
   return { planMenu: !!a?.matches('[data-planmenu="0"]'), onBoard: !!a?.closest('#schedBoard') }

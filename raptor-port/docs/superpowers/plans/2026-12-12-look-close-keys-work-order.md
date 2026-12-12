@@ -1,12 +1,16 @@
-# [LOOK-CLOSE-KEYS] — Astra's work order, the Model B trial's first build (chat 372, 12 Dec 26)
+# [LOOK-CLOSE-KEYS] — Astra's work order, the Model B trial's first build (chat 374, 12 Dec 26)
 
 **Why this job:** his D3941 (12 Dec 26, "ok B") starts the two-week Model B trial — Astra builds the ordinary and
 medium-risk jobs, a Claude chat running each. On 12 Dec 26 he picked this fault as the trial's first Astra build
-("Yes, prepare it", chat 372; a choice of job, not a standing ruling). Astra starts only once the rules loader is
-live ([ASTRA-RULES-LOADER], his D3942): the chat running the build replaces §3's list below with the loader's own
-output and checks the two agree.
+("Yes, prepare it", chat 374; a choice of job, not a standing ruling). Astra starts only once the rules loader is
+live ([ASTRA-RULES-LOADER], his D3942). The loader (chat 373, as it told chat 374 on 12 Dec 26) appends the rules
+pages whole under "## The rules for this job"; §3 below stays as a note of what they should be, and the chat running
+the build checks the loader's list against it. The full order: §1–§5 saved alone as `order.md`, then
+`node raptor-port/scripts/astra-rules.mjs --order order.md --out full.md --item LOOK-CLOSE-KEYS
+raptor-port/src/ui/interactions.ts raptor-port/e2e/lookbanner.spec.ts` (add any further file the build will touch, the
+week's stylesheet among them if §1's ring point stands).
 
-**Branch:** `claude/tracker-export-name-372` (chat 372's; named before the Tracker job turned out live — the build may
+**Branch:** `claude/tracker-export-name-372` (chat 374's; named before the Tracker job turned out live — the build may
 go on a fresh branch from `main` instead, carrying this file and the red test with it).
 
 ## 1. The job — the order Astra is given (everything below this heading, §1–§5)
@@ -55,12 +59,11 @@ they miss (for example Space as well as Enter, or (b)'s older-version path), in 
 
 ## 3. The rules that apply — Codex loads none by itself
 
-To be replaced by the rules loader's output once it is live. Until then, the pages a file of this job loads:
-
-- `.claude/rules/decisions/how-we-work.md` (every job), `.claude/rules/decisions/scheduler.md` (`src/ui/**`),
-  `.claude/rules/decisions/design.md` (screen work; `e2e/**`), `.claude/rules/raptor-executor.md` (building),
-  `raptor-port/CLAUDE.md` (the project guide — house style: `src/ui/` is ordinary TS/React, 2-space indent, no
-  semicolons, single quotes; comments explain WHY, in prose, above the code).
+The rules loader appends the pages themselves after this order. For this job's two files it should carry:
+`.claude/rules/decisions/how-we-work.md`, `.claude/rules/decisions/design.md`, `.claude/rules/decisions/scheduler.md`,
+`.claude/rules/raptor-executor.md` and `.claude/rules/ui-design.md` (the loader chat's list, 12 Dec 26).
+`raptor-port/CLAUDE.md` is read at Astra's start through `AGENTS.md` — its house style: `src/ui/` is ordinary TS/React,
+2-space indent, no semicolons, single quotes; comments explain WHY, in prose, above the code.
 - The rulings this change must keep: D1646 and D1771 (design.md — the keyboard's ring is the app's cyan focus ring, the
   plans selector wears it under the keys); D3295 (the banner's buttons wear the cyan ring under the keys, never after a
   click) and D3297 (a keyboard pick keeps the keys, a mouse pick is left as it is) — both look only, in
@@ -87,7 +90,7 @@ src/ui/reqonerow-app src/ui/board.test`; `npm run lint:changed`. Report each com
 
 ## 6. For the Claude chat running the job (not part of Astra's order)
 
-- **Tier: WALK** (the bug-check order §5, asked 12 Dec 26 by chat 372). Money, published record, saved data, roles, the
+- **Tier: WALK** (the bug-check order §5, asked 12 Dec 26 by chat 374). Money, published record, saved data, roles, the
   warning list: no — only where the keys land changes; nothing is stored, published or warned. A new gesture, a new
   surface: no — no control is added. A shared drawer: counted YES, the careful answer — the same helper serves the
   week's and the board's banner, the day's selector is drawn on both, and the cyan ring must paint on each. So: the
@@ -105,4 +108,4 @@ src/ui/reqonerow-app src/ui/board.test`; `npm run lint:changed`. Report each com
 
 ## 7. The combined scenario list
 
-(Filled in by chat 372 once both designers have reported.)
+(Filled in by chat 374 once both designers have reported.)
