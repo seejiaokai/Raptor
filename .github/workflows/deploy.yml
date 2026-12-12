@@ -344,6 +344,11 @@ jobs:
       - name: Probes gate tests
         working-directory: raptor-port
         run: node --test scripts/ci/probes-gate.test.mjs
+      # the break tests' planner and judge ([CHECKS-ON-GITHUB] stage 1, breaks.yml): every number on one machine, the
+      # refusals, a catch read from vitest's report (seconds; its fixtures are its own — scripts/handpass/ is left out here)
+      - name: Break tests planner
+        working-directory: raptor-port
+        run: node --test scripts/ci/breaks-plan.test.mjs
       # a PR run exists to gate, not to publish — no artifact, no deploy
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3

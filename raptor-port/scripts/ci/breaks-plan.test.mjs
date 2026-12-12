@@ -1,0 +1,228 @@
+// Tests for breaks-plan.mjs, the break tests dealt across GitHub's machines ([CHECKS-ON-GITHUB] stage 1, his D3500).
+// Run:  node --test raptor-port/scripts/ci/breaks-plan.test.mjs   (deploy.yml's build job runs it on every code change)
+// Every fixture is written here: the build job's checkout leaves scripts/handpass/ (where the real lists live) out.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import {
+  checkList, parseOnly, readUnitTimes, breakCost, planMachines, applyPlant, PLANT_FILE,
+  verdictOf, checkReports, parseMachines, BREAK_MINUTES, MAX_MINUTES,
+} from './breaks-plan.mjs'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const entry = (n, tests = [`src/a${n}.test.ts`], extra = {}) => ({ n, name: `break ${n}`, file: 'src/x.ts', find: `f${n}`, put: `p${n}`, tests, ...extra })
+const list = (k) => Array.from({ length: k }, (_, i) => entry(i + 1))
+
+// ---------- the list ----------
+test('a unit-break list passes its check', () => {
+  assert.doesNotThrow(() => checkList(list(5)))
+})
+
+test('a browser or walk list (an object with spec / walk) is refused, named as such', () => {
+  assert.throws(() => checkList({ spec: 'e2e/x.spec.ts', breaks: [] }), /browser or walk list/)
+  assert.throws(() => checkList({ walk: 'w.mjs', breaks: [] }), /browser or walk list/)
+})
+
+test('an empty list, or one that is not a list, is refused', () => {
+  assert.throws(() => checkList([]), /empty/)
+  assert.throws(() => checkList('x'), /not a list/)
+})
+
+test('a repeated number, a break with no tests, or a break missing its fields is refused', () => {
+  assert.throws(() => checkList([entry(1), entry(1)]), /number 1 twice/)
+  assert.throws(() => checkList([entry(1, [])]), /no tests/)
+  assert.throws(() => checkList([{ n: 2, name: 'x', file: 'f', find: 'a', tests: ['t'] }]), /put/)
+  assert.throws(() => checkList([{ n: 'a', name: 'x', file: 'f', find: 'a', put: 'b', tests: ['t'] }]), /number/)
+})
+
+// ---------- the numbers asked for ----------
+test('"only" is honoured; empty means the whole list', () => {
+  assert.deepEqual(parseOnly('', list(4)), [1, 2, 3, 4])
+  assert.deepEqual(parseOnly(' 3, 1 ', list(4)), [1, 3])
+})
+
+test('"only" naming a number twice, or one the list lacks, is refused', () => {
+  assert.throws(() => parseOnly('1,1', list(4)), /twice/)
+  assert.throws(() => parseOnly('1,9', list(4)), /9.*not in the list/)
+  assert.throws(() => parseOnly('1,x', list(4)), /not a number/)
+})
+
+test('a machine count outside 1 to 8 is refused', () => {
+  for (const bad of ['0', '9', '2.5', 'x', '']) assert.throws(() => parseMachines(bad), /1 to 8/, bad)
+  assert.equal(parseMachines('4'), 4)
+})
+
+// ---------- the cost of a break ----------
+test('the unit times are read from unit-times.ts as it is written', () => {
+  const times = readUnitTimes(readFileSync(join(here, '../../src/testing/unit-times.ts'), 'utf8'))
+  assert.ok(Object.keys(times).length > 500, 'the file lists hundreds of test files')
+  assert.ok(Object.values(times).every(Number.isFinite))
+  assert.ok(Object.keys(times).every(f => f.startsWith('src/')))
+})
+
+test("a break costs its files' times; a file the times do not know costs their median", () => {
+  const times = { 'src/a.test.ts': 100, 'src/b.test.ts': 300, 'src/c.test.ts': 500 }
+  const base = breakCost({ tests: [] }, times)
+  assert.equal(breakCost({ tests: ['src/a.test.ts', 'src/c.test.ts'] }, times) - base, 600)
+  assert.equal(breakCost({ tests: ['src/new.test.ts'] }, times) - base, 300)
+})
+
+// ---------- the deal ----------
+const numbersOf = plan => plan.flatMap(m => m.numbers)
+
+test('every chosen number lands on exactly one machine', () => {
+  const l = list(25)
+  const times = Object.fromEntries(l.map(e => [e.tests[0], (e.n * 7919) % 9000]))
+  for (const m of [1, 2, 3, 4, 5, 8]) {
+    const plan = planMachines(l, parseOnly('', l), m, times)
+    assert.deepEqual([...numbersOf(plan)].sort((a, b) => a - b), l.map(e => e.n), `${m} machines`)
+  }
+  const plan = planMachines(l, [3, 7, 11], 2, times)
+  assert.deepEqual([...numbersOf(plan)].sort((a, b) => a - b), [3, 7, 11])
+})
+
+test('machines are capped at the number of breaks: no machine is given nothing', () => {
+  const plan = planMachines(list(3), [1, 2, 3], 8, {})
+  assert.equal(plan.length, 3)
+  assert.ok(plan.every(m => m.numbers.length === 1))
+  assert.deepEqual(plan.map(m => m.machine), [1, 2, 3])
+})
+
+test('the heaviest machine is within one break of the ideal share', () => {
+  const l = list(25).map(e => ({ ...e, tests: [`src/t${e.n}.test.ts`, `src/u${e.n % 4}.test.ts`] }))
+  const times = Object.fromEntries(l.flatMap(e => e.tests).map((f, i) => [f, 200 + ((i * 104729) % 30000)]))
+  for (const m of [2, 3, 4, 6]) {
+    const plan = planMachines(l, parseOnly('', l), m, times)
+    const total = plan.reduce((a, p) => a + p.ms, 0)
+    const biggest = Math.max(...l.map(e => breakCost(e, times)))
+    for (const p of plan) assert.ok(p.ms <= total / m + biggest, `${m} machines: ${p.ms} against ${total / m} + ${biggest}`)
+  }
+})
+
+test('the deal depends on nothing but its inputs (the same on every machine)', () => {
+  const l = list(12)
+  const times = Object.fromEntries(l.map(e => [e.tests[0], 1000]))
+  assert.deepEqual(planMachines(l, parseOnly('', l), 4, times), planMachines([...l].reverse(), parseOnly('', l), 4, times))
+})
+
+test("each machine's time limit is 4 minutes a break plus room to set up, never past the cap", () => {
+  const plan = planMachines(list(40), parseOnly('', list(40)), 1, {})
+  assert.equal(plan[0].minutes, MAX_MINUTES)
+  const small = planMachines(list(2), [1, 2], 2, {})
+  assert.ok(small.every(m => m.minutes >= BREAK_MINUTES * m.numbers.length && m.minutes < MAX_MINUTES))
+})
+
+// ---------- the planted miss ----------
+test("the planted miss swaps one break's tests for a file that cannot see it, and nothing else", () => {
+  const l = list(4)
+  const planted = applyPlant(l, '3')
+  assert.deepEqual(planted[2].tests, [PLANT_FILE])
+  assert.deepEqual(planted.filter((_, i) => i !== 2), l.filter((_, i) => i !== 2))
+  assert.equal(l[2].tests[0], 'src/a3.test.ts', 'the list itself is not changed')
+  assert.deepEqual(applyPlant(l, ''), l)
+  assert.throws(() => applyPlant(l, '9'), /9.*not in the list/)
+})
+
+// ---------- the verdict of one run ----------
+const fileRes = (name, statuses, extra = {}) => ({
+  name: `/home/runner/work/Raptor/Raptor/raptor-port/${name}`, status: statuses.includes('failed') ? 'failed' : 'passed', message: '',
+  assertionResults: statuses.map((s, i) => ({ fullName: `${name} case ${i}`, status: s, failureMessages: s === 'failed' ? ['boom'] : [] })), ...extra,
+})
+const report = files => ({ testResults: files })
+
+test('CAUGHT only when the run finished, every file ran and loaded, and an assertion failed', () => {
+  const v = verdictOf({ status: 1, report: report([fileRes('src/a.test.ts', ['passed', 'failed']), fileRes('src/b.test.ts', ['passed'])]) }, ['src/a.test.ts', 'src/b.test.ts'])
+  assert.equal(v.verdict, 'CAUGHT')
+  assert.equal(v.failed, 1)
+  assert.deepEqual(v.names, ['src/a.test.ts case 1'])
+})
+
+test('every test passing is NOT CAUGHT', () => {
+  const v = verdictOf({ status: 0, report: report([fileRes('src/a.test.ts', ['passed', 'passed'])]) }, ['src/a.test.ts'])
+  assert.equal(v.verdict, 'NOT CAUGHT')
+})
+
+test('a timeout is ERROR, whatever the report says', () => {
+  const v = verdictOf({ status: null, timedOut: true, report: report([fileRes('src/a.test.ts', ['failed'])]) }, ['src/a.test.ts'])
+  assert.equal(v.verdict, 'ERROR')
+  assert.match(v.detail, /did not finish/)
+})
+
+test('a missing or unreadable report is ERROR', () => {
+  assert.equal(verdictOf({ status: 1, report: null }, ['src/a.test.ts']).verdict, 'ERROR')
+})
+
+test('a file that did not load is ERROR, even when another file failed an assertion', () => {
+  const broken = { ...fileRes('src/b.test.ts', []), status: 'failed', message: 'SyntaxError: Unexpected token' }
+  const v = verdictOf({ status: 1, report: report([fileRes('src/a.test.ts', ['failed']), broken]) }, ['src/a.test.ts', 'src/b.test.ts'])
+  assert.equal(v.verdict, 'ERROR')
+  assert.match(v.detail, /did not load: src\/b\.test\.ts/)
+})
+
+test('a named file that never ran is ERROR', () => {
+  const v = verdictOf({ status: 1, report: report([fileRes('src/a.test.ts', ['failed'])]) }, ['src/a.test.ts', 'src/b.test.ts'])
+  assert.equal(v.verdict, 'ERROR')
+  assert.match(v.detail, /did not run: src\/b\.test\.ts/)
+})
+
+test('a failing exit with no failed assertion is ERROR, never NOT CAUGHT', () => {
+  const v = verdictOf({ status: 1, report: report([fileRes('src/a.test.ts', ['passed'])]) }, ['src/a.test.ts'])
+  assert.equal(v.verdict, 'ERROR')
+})
+
+test('a Windows path in the report is matched too', () => {
+  const r = report([{ ...fileRes('src/a.test.ts', ['failed']), name: 'D:\\raptor\\raptor-port\\src\\a.test.ts' }])
+  assert.equal(verdictOf({ status: 1, report: r }, ['src/a.test.ts']).verdict, 'CAUGHT')
+})
+
+// ---------- the report: planned against reported ----------
+const planOf = () => [{ machine: 1, numbers: [1, 3] }, { machine: 2, numbers: [2] }]
+const res = (n, verdict = 'CAUGHT') => ({ n, name: `break ${n}`, verdict, detail: '', names: [], seconds: 5 })
+const machineOut = (machine, numbers, results) => ({ machine, numbers, unbroken: { ok: true, seconds: 9 }, results })
+
+test('every machine back, every break CAUGHT: green', () => {
+  const r = checkReports(planOf(), [machineOut(1, [1, 3], [res(1), res(3)]), machineOut(2, [2], [res(2)])])
+  assert.deepEqual(r.problems, [])
+  assert.equal(r.rows.length, 3)
+})
+
+test('a break NOT CAUGHT, SKIPPED or ERROR is red, by number', () => {
+  for (const v of ['NOT CAUGHT', 'SKIPPED', 'ERROR']) {
+    const r = checkReports(planOf(), [machineOut(1, [1, 3], [res(1), res(3, v)]), machineOut(2, [2], [res(2)])])
+    assert.ok(r.problems.some(p => p.includes('3') && p.includes(v)), `${v}: ${r.problems}`)
+  }
+})
+
+test('a machine whose report is missing is red', () => {
+  const r = checkReports(planOf(), [machineOut(1, [1, 3], [res(1), res(3)])])
+  assert.ok(r.problems.some(p => /machine 2/.test(p) && /no report/.test(p)))
+})
+
+test('a number lost, doubled or unplanned is red', () => {
+  const lost = checkReports(planOf(), [machineOut(1, [1, 3], [res(1)]), machineOut(2, [2], [res(2)])])
+  assert.ok(lost.problems.some(p => /3/.test(p) && /not reported/.test(p)), lost.problems.join('; '))
+  const doubled = checkReports(planOf(), [machineOut(1, [1, 3], [res(1), res(3), res(3)]), machineOut(2, [2], [res(2)])])
+  assert.ok(doubled.problems.some(p => /3/.test(p) && /more than once/.test(p)), doubled.problems.join('; '))
+  const extra = checkReports(planOf(), [machineOut(1, [1, 3], [res(1), res(3)]), machineOut(2, [2], [res(2), res(4)])])
+  assert.ok(extra.problems.some(p => /4/.test(p) && /not planned/.test(p)), extra.problems.join('; '))
+})
+
+test("a machine that ran another machine's numbers is red", () => {
+  const r = checkReports(planOf(), [machineOut(1, [1, 3], [res(1), res(3)]), machineOut(2, [2], [res(2)]), machineOut(2, [2], [res(2)])])
+  assert.ok(r.problems.some(p => /machine 2/.test(p) && /twice/.test(p)), r.problems.join('; '))
+  const wrong = checkReports(planOf(), [machineOut(1, [1], [res(1)]), machineOut(2, [2, 3], [res(2), res(3)])])
+  assert.ok(wrong.problems.some(p => /machine 1/.test(p) && /planned/.test(p)), wrong.problems.join('; '))
+})
+
+test('a malformed report is red', () => {
+  const r = checkReports(planOf(), [{ machine: 1 }, machineOut(2, [2], [res(2)])])
+  assert.ok(r.problems.some(p => /machine 1/.test(p) && /malformed/.test(p)), r.problems.join('; '))
+})
+
+test('a guard suite failing unbroken is red even when its breaks read CAUGHT', () => {
+  const m1 = { ...machineOut(1, [1, 3], [res(1), res(3)]), unbroken: { ok: false, detail: 'src/a.test.ts failed' } }
+  const r = checkReports(planOf(), [m1, machineOut(2, [2], [res(2)])])
+  assert.ok(r.problems.some(p => /machine 1/.test(p) && /unbroken/.test(p)), r.problems.join('; '))
+})
