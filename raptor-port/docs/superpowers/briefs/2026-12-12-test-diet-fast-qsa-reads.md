@@ -127,3 +127,28 @@ No other findings.
 - **Anything simpler?** `CACHE` also stores `null` for every dynamic selector that misses (`[data-slot="…"]`, `.puck[data-person="…"]`). That is harmless, because each test file gets a fresh module, but caching only hits, or caching only selectors without a quote, would keep it small. Separately, `maxWorkers` now also applies in watch mode: 12 on his PC where vitest's default would be 8. It doesn't matter for `npm test` (`vitest run`); noted only.
 
 Findings: 1 nit (fast-attr-qsa.ts, lines 26 and 47–55), no important findings.
+
+## The host's reproduction and fix (12 Dec 26, chat 349)
+
+Each finding was written first as a case in `src/testing/fast-attr-qsa.test.tsx` ("the installed search agrees with
+jsdom on the shapes the blind reads found"), comparing the installed search with jsdom's own, answer or error alike;
+all four cases failed before the fix — Astra's important one included (jsdom 30 answered [] for the element-rooted
+`#eWeekX [data-txt], ...`, the walk the box), so the fresh Opus's "agreement above the root" was a different case.
+The fix, commit aca81998c: an element-rooted search naming an id, and any document not `text/html`, go to jsdom
+(`walkAnswers`); the parser takes CSS whitespace and lowercase tag and attribute names only; an element outside the
+HTML namespace is tested by jsdom's own `matches`; the header states the narrowed contract (the mixed-case
+`setAttributeNS` attribute left, as the Opus reader advised). The app's one id search (`timegap-paint.ts`) is
+document-rooted, so it keeps the walk. The proof on the real pages now compares the INSTALLED search with jsdom's.
+After it: the file's 9 tests pass; the whole-suite self-check (`FAST_QSA_VERIFY=1`, under the checks lock, 872 s)
+found no difference in 1,134 files — the 3 Power Apps sign-in files could not load there (the chat's linked
+packages lacked `@microsoft/power-apps`); with the chat's own packages installed they and the proof pass under the
+same check, 10 files, 113 tests.
+
+## Astra's re-read of the fix (gpt-6-astra, high — an exported copy of aca81998c)
+
+No findings: the three earlier findings closed; the four new cases fail with the fix reversed (in memory); 4,848
+further selector and root comparisons agreed; `matches` inside the walk never calls the patched search; the
+testing library's searches agree; the after-paint pass's document-rooted searches keep the walk; the Tracker's
+class searches stay with jsdom. Run in memory (the sandbox is read-only), the App tests through an assertion adapter,
+not vitest. Tidiness, filed not fixed: the page-comparison helper computes `fastParts(s)` and `walkAnswers(...)`
+twice; computing each once would remove the repeat.
