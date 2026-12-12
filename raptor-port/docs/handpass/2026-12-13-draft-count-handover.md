@@ -95,7 +95,15 @@ The thing: the day's one count ("N pending" / "N new" / the History button) and 
    left sign-off lines counted; a move out and in counted 4 not 3) and readings for his look; a walker cost 0.36–0.61
    million tokens. Order faults (publish / Undo / sign-off) are where that walk found its faults.
 
+4. **The walk chosen:** chat B's (chat 379), after combining the two lists below.
+5. **After the walk:** its row in `docs/walk-ledger.md`.
+
 ## 5. The scenarios (Astra and a fresh, blind Fable, combined) and the orders walked
+
+Designed blind, each on an exported copy of b13ce9734 with this branch's handoff block taken out (chat 378, 13 Dec 26),
+from one brief (`docs/superpowers/briefs/2026-12-13-draft-count-full-scenario-brief.md`): a fresh Fable 5.2, 33
+scenarios (`…-scenarios-fable.md`); GPT-6.3 Astra, 35 (`…-scenarios-astra.md`). Both put first, independently, an Undo
+whose one step touches two days that are not neighbours. Combined: chat B.
 
 ## 6. The cases carried by a test (each with its test and what it proves)
 
