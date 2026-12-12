@@ -1,13 +1,21 @@
 # THE WALK TRIAL — his D3500 (12 Dec 26), [CHECKS-ON-GITHUB] stage 3: "then one small walk is tried on GitHub", measured
 # against the same walk on his PC (the plan raptor-port/docs/superpowers/plans/2026-12-12-checks-on-github-plan.md, its
-# Revision 1 winning). WALKS STAY ON HIS PC (D1797) until he rules on this trial: nothing about walkers changes here.
+# Revision 1 winning). WALKS STAY ON HIS PC (D1797, D3970) until he rules on these trials: nothing about walkers changes here.
 #
-# STARTED BY HAND ONLY: gh workflow run walk-trial.yml --ref <branch> [-f script=…] [-f args=…] [-f port=…] [-f pictures=…]
-# The defaults are the trial's own walk: the traffic walk's group 4 (scripts/handpass/tf-walk-c-g4.mjs, 3 Dec 26) at the
+# THE SECOND TRIAL — his D3973 (12 Dec 26), [WALK-TRIAL-2]: a bigger walk split across machines, on GitHub's Windows
+# machines (his PC's fonts), measured against his PC — whether GitHub's machines are free to take it at once, and which
+# route saves more time. `scripts` names several walk scripts, one machine each, all at once; `machine` picks Windows.
+#
+# STARTED BY HAND ONLY: gh workflow run walk-trial.yml --ref <branch> [-f script=…] [-f scripts=…] [-f machine=…]
+#   [-f args=…] [-f port=…] [-f pictures=…]
+# The defaults are the first trial's walk: the traffic walk's group 4 (scripts/handpass/tf-walk-c-g4.mjs, 3 Dec 26) at the
 # desktop size — it builds its own fixture through the app's controls (two flights' traffic, ALL AVAIL onto a duty,
 # a publish), then opens the print document and the next-week peek, and writes its pictures and its log to one folder.
-# The run builds the app, serves it on the port the script expects, runs the script in Playwright's own image (the
-# browser jobs' image, deploy.yml), and keeps that folder as the run's download: `gh run download <id>`.
+# The second trial's six: -f machine=windows -f pictures=docs/img/handpass/2026-12-03-traffic-frozen/C
+#   -f scripts="scripts/handpass/tf-walk-c-g1.mjs … scripts/handpass/tf-walk-c-g6.mjs" (each builds its own world).
+# Each machine builds the app, serves it on the port the script expects, runs its script and keeps the pictures folder
+# as one download each: `gh run download <id>`. What each machine waited and took: GitHub's own record of the run,
+# `gh api repos/<owner>/<repo>/actions/runs/<id>/jobs > jobs.json`, read by `node scripts/ci/walk-trial.mjs times jobs.json`.
 name: Walk trial
 
 on:
@@ -17,6 +25,17 @@ on:
         description: 'The walk script, from raptor-port/'
         required: false
         default: 'scripts/handpass/tf-walk-c-g4.mjs'
+      scripts:
+        description: 'Several walk scripts, one space apart, one machine each, all at once (empty: the one script above)'
+        required: false
+        default: ''
+      machine:
+        description: "linux: Playwright's own image (the first trial); windows: GitHub's Windows machine, his PC's fonts"
+        type: choice
+        options:
+          - linux
+          - windows
+        default: linux
       args:
         description: 'Its arguments (one word: the size)'
         required: false
@@ -26,7 +45,7 @@ on:
         required: false
         default: '4196'
       pictures:
-        description: 'The folder the script writes its pictures and log to, from raptor-port/ — under docs/img/handpass/, not there yet'
+        description: 'The folder the script writes its pictures and log to, from raptor-port/ — under docs/img/handpass/, not there yet (several scripts: their common folder)'
         required: false
         default: 'docs/img/handpass/2026-12-03-traffic-frozen/C/g4-D'
 
@@ -38,7 +57,41 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The list of walk scripts, checked before any machine starts (scripts/ci/walk-trial.mjs matrix: each a walk script under
+  # scripts/handpass/, there, no repeats, at most eight) — the matrix below is made from it, never from the form itself.
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      scripts: ${{ steps.list.outputs.scripts }}
+    defaults:
+      run:
+        working-directory: raptor-port
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /raptor-port/scripts/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: list
+        env:
+          FORM_SCRIPTS: ${{ inputs.scripts }}
+          FORM_SCRIPT: ${{ inputs.script }}
+        run: node scripts/ci/walk-trial.mjs matrix
+
   walk:
+    needs: plan
+    if: inputs.machine == 'linux'
+    name: walk (linux) ${{ matrix.script }}
+    strategy:
+      fail-fast: false
+      matrix:
+        script: ${{ fromJSON(needs.plan.outputs.scripts) }}
     # the browser jobs' machine and image (deploy.yml's geometry note says why: the image's own browsers, the runner's
     # fonts lent to it) — changed together with theirs
     runs-on: ubuntu-26.04
@@ -75,7 +128,7 @@ jobs:
       # (scripts/ci/walk-trial.mjs, its tests in deploy.yml's build job: Astra 5 of the code read of 12 Dec 26)
       - name: Inputs
         env:
-          FORM_SCRIPT: ${{ inputs.script }}
+          FORM_SCRIPT: ${{ matrix.script }}
           FORM_ARGS: ${{ inputs.args }}
           FORM_PORT: ${{ inputs.port }}
           FORM_PICTURES: ${{ inputs.pictures }}
@@ -114,7 +167,92 @@ jobs:
         if: always() && env.W_PICTURES != ''
         uses: actions/upload-artifact@v4
         with:
-          name: walk-trial
+          name: walk-trial-linux-${{ strategy.job-index }}
+          path: raptor-port/${{ env.W_PICTURES }}/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  # The second trial's machine ([WALK-TRIAL-2], his D3973): GitHub's Windows machine, whose fonts are his PC's — the first
+  # trial's pictures came out in a Linux font. Playwright's image runs on Linux only, so Chromium is installed here
+  # (`npx playwright install chromium`, the version package-lock.json names), kept between runs in GitHub's cache. The walk
+  # scripts draw at his screen's 1.25 scale themselves (tf-walk-c-lib.mjs). The same checks as the Linux job, step for step;
+  # only the server is started by PowerShell, so that the number handed to `served` is the server's real Windows process
+  # (a Git Bash `$!` is its own number, which node cannot look up).
+  walk-windows:
+    needs: plan
+    if: inputs.machine == 'windows'
+    name: walk (windows) ${{ matrix.script }}
+    strategy:
+      fail-fast: false
+      matrix:
+        script: ${{ fromJSON(needs.plan.outputs.scripts) }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: raptor-port
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/raptor-port/docs/img/
+            !/raptor-port/docs/handpass/
+            !/raptor-port/docs/mock/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: raptor-port/package-lock.json
+      - name: Inputs
+        env:
+          FORM_SCRIPT: ${{ matrix.script }}
+          FORM_ARGS: ${{ inputs.args }}
+          FORM_PORT: ${{ inputs.port }}
+          FORM_PICTURES: ${{ inputs.pictures }}
+        run: node scripts/ci/walk-trial.mjs inputs
+      - name: Install
+        run: npm ci
+      - name: Browser cache
+        uses: actions/cache@v4
+        with:
+          path: ~\AppData\Local\ms-playwright
+          key: walk-trial-chromium-windows-${{ hashFiles('raptor-port/package-lock.json') }}
+      - name: Browser
+        run: npx playwright install chromium
+      - name: Build
+        run: npm run build
+      - name: Serve
+        shell: pwsh
+        run: |
+          node scripts/ci/walk-trial.mjs port-free $env:W_PORT
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $log = Join-Path $env:RUNNER_TEMP 'serve.log'
+          $err = Join-Path $env:RUNNER_TEMP 'serve-err.log'
+          $p = Start-Process -FilePath node -ArgumentList @('node_modules/vite/bin/vite.js', 'preview', '--port', $env:W_PORT, '--strictPort') -WorkingDirectory (Get-Location) -NoNewWindow -PassThru -RedirectStandardOutput $log -RedirectStandardError $err
+          node scripts/ci/walk-trial.mjs served $env:W_PORT $p.Id
+          if ($LASTEXITCODE -ne 0) { Write-Output 'the server said:'; Get-Content $log, $err; exit 1 }
+      - name: Walk
+        timeout-minutes: 15
+        run: |
+          start=$(date +%s)
+          set +e
+          node "$W_SCRIPT" $W_ARGS
+          code=$?
+          set -e
+          echo "the walk took $(( $(date +%s) - start )) s and ended $code"
+          echo "### Walk trial (windows): \`$W_SCRIPT $W_ARGS\` took $(( $(date +%s) - start )) s, ended $code" >> "$GITHUB_STEP_SUMMARY"
+          ls "$W_PICTURES" 2>/dev/null | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY" || true
+          exit $code
+      - name: Keep the pictures and the log
+        if: always() && env.W_PICTURES != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: walk-trial-windows-${{ strategy.job-index }}
           path: raptor-port/${{ env.W_PICTURES }}/
           if-no-files-found: error
           overwrite: true

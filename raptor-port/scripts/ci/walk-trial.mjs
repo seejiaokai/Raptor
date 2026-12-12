@@ -6,6 +6,10 @@
      node scripts/ci/walk-trial.mjs inputs              (from raptor-port/; reads FORM_SCRIPT, FORM_ARGS, FORM_PORT,
                                                           FORM_PICTURES, writes W_SCRIPT, W_ARGS, W_PORT, W_PICTURES to
                                                           $GITHUB_ENV)
+     node scripts/ci/walk-trial.mjs matrix              (the second trial: FORM_SCRIPTS, a list, or FORM_SCRIPT alone,
+                                                          checked; writes scripts=<JSON list> to $GITHUB_OUTPUT)
+     node scripts/ci/walk-trial.mjs times <jobs.json>   (GitHub's record of a run's jobs, saved by gh api: each machine's
+                                                          wait, run and step times — read on his PC, never in the run)
      node scripts/ci/walk-trial.mjs port-free <port>    (red if anything already answers there, on any loopback address)
      node scripts/ci/walk-trial.mjs served <port> <pid> (waits up to 60 s for THIS build — dist/index.html as built —
                                                           served while process <pid>, the run's own server, is alive)
@@ -48,6 +52,44 @@ export function checkInputs(t, disk) {
   return { values: v, why }
 }
 
+/* THE SECOND TRIAL ([WALK-TRIAL-2], his D3973): several walk scripts at once, one machine each. The form's `scripts` is
+   a space-separated list; empty means the one `script`. Each is held to checkInputs' own rule (a walk script directly
+   under scripts/handpass/, there on disk), no repeats, at most MAX_SCRIPTS — a form typed by a person never starts more
+   machines than the trial needs. Returns { scripts, why }: refused when why is not empty. Pure but for disk. */
+export const MAX_SCRIPTS = 8
+export function checkScripts(list, single, disk) {
+  const raw = String(list ?? '').trim()
+  const why = []
+  if (/[\r\n]/.test(raw)) return { scripts: [], why: ['the input scripts holds a line break'] }
+  const scripts = raw === '' ? [String(single ?? '')] : raw.split(/ +/)
+  if (scripts.length > MAX_SCRIPTS) why.push(`at most ${MAX_SCRIPTS} walk scripts at once — not ${scripts.length}`)
+  if (new Set(scripts).size !== scripts.length) why.push('a walk script is named twice')
+  for (const s of scripts) {
+    if (!SCRIPT_RE.test(s)) why.push(`the script must be a walk script directly under scripts/handpass/, named ….mjs — not "${s}"`)
+    else if (!disk.isFile(s)) why.push(`no such walk script: ${s}`)
+  }
+  return { scripts, why }
+}
+
+/* What GitHub's own record of a run says about each machine (`gh api repos/<owner>/<repo>/actions/runs/<id>/jobs`, saved
+   to a file): how long each job waited for a free machine (created → started), how long it ran, and each step's time —
+   and for the run, the first job's creation to the last job's end. Seconds, whole. Pure. */
+const secs = (a, b) => (a && b ? Math.round((Date.parse(b) - Date.parse(a)) / 1000) : null)
+export function jobTimes(jobs) {
+  const rows = jobs.map((j) => ({
+    name: j.name,
+    runner: j.runner_name || '',
+    labels: (j.labels || []).join(','),
+    conclusion: j.conclusion,
+    waited: secs(j.created_at, j.started_at),
+    ran: secs(j.started_at, j.completed_at),
+    steps: (j.steps || []).map((s) => ({ name: s.name, took: secs(s.started_at, s.completed_at) })),
+  }))
+  const created = jobs.map((j) => j.created_at).filter(Boolean).sort()[0]
+  const ended = jobs.map((j) => j.completed_at).filter(Boolean).sort().slice(-1)[0]
+  return { rows, whole: secs(created, ended) }
+}
+
 /* Wait until a loopback address serves exactly `expected` (this build's index.html) while alive() — the run's own
    server — holds. The host that did, or null. */
 export async function waitServed(port, { expected, alive, tries = 120, gapMs = 500, fetchImpl = fetch }) {
@@ -79,6 +121,24 @@ async function main([cmd, ...args]) {
     if (e.GITHUB_ENV) for (const [k, val] of Object.entries(values)) appendFileSync(e.GITHUB_ENV, `W_${k.toUpperCase()}=${val}\n`)
     return 0
   }
+  if (cmd === 'matrix') {
+    const e = process.env
+    const disk = { isFile: (p) => { try { return statSync(join(ROOT, p)).isFile() } catch { return false } } }
+    const { scripts, why } = checkScripts(e.FORM_SCRIPTS, e.FORM_SCRIPT, disk)
+    console.log(`walk scripts: ${scripts.join(' ') || '(none)'}`)
+    if (why.length) { for (const w of why) console.log(`REFUSED: ${w}`); return 1 }
+    if (e.GITHUB_OUTPUT) appendFileSync(e.GITHUB_OUTPUT, `scripts=${JSON.stringify(scripts)}\n`)
+    return 0
+  }
+  if (cmd === 'times') {
+    const { rows, whole } = jobTimes(JSON.parse(readFileSync(args[0], 'utf8')).jobs || [])
+    for (const r of rows) {
+      console.log(`${r.name} [${r.labels}] ${r.conclusion}: waited ${r.waited} s for a machine, ran ${r.ran} s`)
+      for (const s of r.steps) console.log(`    ${s.took ?? '-'} s  ${s.name}`)
+    }
+    console.log(`the run, first job made to last job ended: ${whole} s`)
+    return 0
+  }
   if (cmd === 'port-free') {
     if (await portAnswers(args[0])) { console.log(`REFUSED: something already answers on port ${args[0]} — it would be walked in place of this build`); return 1 }
     console.log(`port ${args[0]} is free`)
@@ -92,7 +152,7 @@ async function main([cmd, ...args]) {
     console.log(`this build served at http://${host.includes(':') ? `[${host}]` : host}:${port}/ by process ${pid}`)
     return 0
   }
-  console.log('usage: walk-trial.mjs inputs | port-free <port> | served <port> <pid>')
+  console.log('usage: walk-trial.mjs inputs | matrix | times <jobs.json> | port-free <port> | served <port> <pid>')
   return 2
 }
 
