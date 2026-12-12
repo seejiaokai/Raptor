@@ -113,3 +113,23 @@ The two forms were measured apart, never together — the last column is a sum, 
    and the slowest cases move away from the 20-second limit. For him to weigh; no figure says it must.
 5. **Q2's wording:** the after-paint pass is half to three-quarters of the slowest schedule files, not "about half".
 6. **The cold cache is not a cost** worth planning around (about 20 s).
+
+## A fresh Fable's read (12 Dec 26, his "Fable what do u think"; checked by the host against `summary.md`)
+- Agrees with every one of the six recommended letters; on Q2 the trial first tries a test-side-only fix; on Q5, price
+  GitHub's paid machines (step 0b) before any date.
+- **Correction to this chat's morning report:** the memory squeeze comes from the unit step at full width, in every
+  form — S3's own unit step fell to 83 MB, R2's to 107 MB — not from running the small checks beside it. S3 beats S1
+  because the Tracker smoke stretched from 357 s to 409 s beside the unit tests and cost nothing beside the browser
+  tests; S3 vs S1 (12 s) is inside the run-to-run spread.
+- **Not proved by one night:** 12 browser workers ran once, on a silent PC, alone; S3 with 12 browser workers never
+  ran (at 12 the processors averaged 87%, so the spare room S3 used may be gone). Run the combined form two or three
+  times, once on an ordinary working day, before adopting 12 or quoting 23 minutes; take 10 if anything wobbles. The
+  `pc` job's width cannot be tried until private, and its one retry hides flakes.
+- **Left out of the report:** a quiet PC flatters (10 Dec, an ordinary evening, the batch: 42 min 46 s); the
+  multi-squadron batch has 1,325 unit files against `main`'s 1,137, so every figure rises by about a fifth once it
+  merges and the `pc` job's 35 min nears its 45-min limit; "NOT COMPARABLE" on most runs only because R2, the
+  baseline, met the Leave War flake; the package install was not really measured (already installed).
+- **The side-by-side script:** 1.5–2 days of work and a guard change on his "merge live", to save 6 minutes on a run
+  chats rarely make while public — hold it until a private date, or count how often chats run the full set first.
+- **Worth measuring:** the after-paint pass's share of the whole unit step (three files profiled); if large, Q2 is
+  worth more than "0 to −3 min". Slim `histjump` first — it sets the unit step's floor.
