@@ -1003,8 +1003,10 @@ test('LOOK-CLOSE-OTHER-KEYS: a MOUSE Later on the list a keyboard load opened mo
       w.dispatchEvent(new Event('scroll'))
     })
     await settled(page)
-    return fridayHidden()
-  }, 'the setup: Friday out of sight, and staying so').toBe(true)
+    /* at the far left, not on the way there: a smooth scroll still sliding was read at 163 on GitHub's run, then came to
+       rest at 0 after the press and read as the week moved */
+    return (await fridayHidden()) && await page.evaluate(() => (document.querySelector('#eWeek') as HTMLElement).scrollLeft === 0)
+  }, 'the setup: Friday out of sight, the week at rest on Monday').toBe(true)
   const left = await page.evaluate(() => (document.querySelector('#eWeek') as HTMLElement).scrollLeft)
   await tid(page, 'odl-later').click()
   await expect(win).toHaveCount(0)
