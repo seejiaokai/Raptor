@@ -90,7 +90,7 @@ The rules loader appends the pages themselves after this order. For this job's t
 - A mouse or finger press of any of the four, and every other press of the banner, behave exactly as today — the L1
   behaviour (Load arms → keys on Keep editing; Keep editing → keys back on Load) included.
 - What each press does to the schedule — the load, the switch, the sentences it says, the history step — is untouched.
-- No other file but `interactions.ts` and the test file, unless the change cannot be made without one — then say which
+- No other file but `interactions.ts`, the test file and `src/ui/scheduler/03-week.css` (for D3990 only), unless the change cannot be made without one — then say which
   and why. Another chat's branch (`claude/msq-b1-screens-135`) changes the top of `interactions.ts` (its imports) and its
   Leave War period button; keep clear of both, so the later merge is easy.
 - Do not commit, push, or touch `main`; the Claude chat running the job does that after its read.
