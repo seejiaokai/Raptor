@@ -367,6 +367,9 @@ npm run probes:adapted                # all six adapted probes
 node probes/adapted/sc2-async.cjs     # or one of them
 npm run perf                          # the perf gate (measures BOTH builds)
 PERF_TRIALS=7 npm run perf            # slower, tighter ratios
+# or, with no preview running: the six probes and the perf gate against a server it starts and stops itself, red
+# unless both tallies pass — the same command GitHub's `probes and speed check` job runs (12 Dec 26)
+npm run build && node scripts/ci/probes-gate.mjs --port 4173
 ```
 
 ## The geometry gate (`e2e/`, `npm run test:e2e`)

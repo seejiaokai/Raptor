@@ -494,9 +494,17 @@ None of these gate a tracker- or storage-only change.
   If a printed timing ever looks wrong, the PAIRED recipe in the same file is
   still how to settle it: one reading proves nothing on this container (nine
   readings of one unchanged commit spread 1.08×–1.23×).
+- **`npm run perf` could never go red until 12 Dec 26** ([CHECKS-ON-GITHUB], found by the plan's two blind reads): the
+  file ended without an exit code, so it exited 0 whatever its tally said — a red line showed only to someone reading
+  it. Since then it exits 1 when a check fails or fewer than its four ran (proved by a planted ceiling breach and a
+  planted behaviour break, each alone: the old file exited 0 on both, the fixed one 1). A tally read from before that
+  date is the only record of how it went.
 - **`probes:adapted` and `perf` do NOT serve themselves** — start
   `npx vite preview --port 4173` first or both fail with
-  `ERR_CONNECTION_REFUSED`, which reads like a code fault and is not.
+  `ERR_CONNECTION_REFUSED`, which reads like a code fault and is not. **Or run both through the gate that serves the
+  build itself** (12 Dec 26, [CHECKS-ON-GITHUB] stage 2): `npm run build`, then
+  `node scripts/ci/probes-gate.mjs --port 4173` — it refuses a port already answering, reads both tallies, and stops its
+  server whatever happens; GitHub runs the same command in the `probes and speed check` job.
 - **And that cuts the other way: if a preview is ALREADY running on 4173,
   `npm run test:e2e` reuses it and never rebuilds** (`reuseExistingServer` in
   `playwright.config.ts`, off in CI only) — so e2e silently measures whatever

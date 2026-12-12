@@ -399,4 +399,11 @@ async function trial(b, measureSize) {
 
   console.log(`\n${pass} passed · ${fail} failed`)
   await b.close(); console.log('perf-port done')
+  /* RED WHEN A CHECK FAILS ([CHECKS-ON-GITHUB], found by the plan's blind reads, 12 Dec 26). Until then this file
+     ended without an exit code, so `npm run perf` exited 0 whatever failed — on his PC a red tally only showed if
+     someone read it, and it could never stop a run. It also fails unless exactly its four checks ran (the two
+     ceilings, B and D): a check that silently stopped running would otherwise read as a pass. */
+  const CHECKS = 4
+  if (pass + fail !== CHECKS) console.log(`expected ${CHECKS} checks to run, ${pass + fail} ran`)
+  process.exit(fail === 0 && pass + fail === CHECKS ? 0 : 1)
 })().catch(e => { console.log('ERR', e.message); process.exit(1) })

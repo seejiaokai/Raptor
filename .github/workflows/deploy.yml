@@ -721,6 +721,71 @@ jobs:
         # SMOKE_PART unset: the whole suite in one browser, as on his PC (one machine again since 11 Dec 26 - see the job's note)
         run: npm run smoke:tracker
 
+  # THE ADAPTED PROBES AND THE SPEED CHECK ([CHECKS-ON-GITHUB] stage 2, his D3500 - "tests and checks move from his PC to
+  # GitHub's machines as far as possible"). Until 12 Dec 26 both ran only on his PC, against a preview started by hand.
+  # scripts/ci/probes-gate.mjs serves the build itself, runs the six probes and the speed check, and is red unless both
+  # tallies read passed (the speed check could not fail before 12 Dec 26). The same container, fonts, zone and condition
+  # as tracker - the probes launch Playwright's Chromium, which is in the image.
+  #   - MEASURING FIRST (the plan's Revision 1, O-M3, O-L7): the probes run three times, to see they are steady before
+  #     they can hold a merge, and the job's time is read against the run's longest leg - if tracker plus this stays
+  #     within it plus two minutes, the steps move into tracker (no new machine of the free plan's 20); otherwise it stays
+  #     its own job. Until then it is NOT in checks-passed's lists: a red here shows, but does not yet stop a merge.
+  #   - PERF_TRIALS=1: the speed check's timings are printed, never asserted (since 10 Aug 26); its four checks are counts
+  #     (two page-element ceilings, two behaviours), the same on any machine.
+  probes:
+    name: probes and speed check
+    needs: changes
+    if: >-
+      needs.changes.outputs.code == 'true' && (
+      vars.CI_ON_GITHUB == 'true'
+      || !github.event.repository.private
+      || github.actor != github.repository_owner
+      || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository))
+    # the same lines as tracker's and geometry's runs-on and container, changed together
+    runs-on: ubuntu-26.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-resolute
+      options: --user 1001 --ipc=host --init
+      volumes:
+        - /usr/share/fonts:/usr/local/share/fonts/runner:ro
+      env:
+        TZ: UTC
+    # not yet measured: 20 minutes, cut once the first runs' times are read
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          # the walk pictures and the walk scripts stay behind (neither is read here)
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/raptor-port/docs/img/
+            !/raptor-port/docs/handpass/
+            !/raptor-port/docs/mock/
+            !/raptor-port/scripts/handpass/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: raptor-port/package-lock.json
+      - name: Install
+        working-directory: raptor-port
+        run: npm ci
+      # as in geometry and tracker: the image is this Playwright's and its browser starts
+      - name: Browser image
+        working-directory: raptor-port
+        run: timeout --signal=KILL 120s node scripts/ci/browser-image-check.cjs --check
+      - name: Build
+        working-directory: raptor-port
+        run: npm run build
+      - name: Adapted probes (three runs) and speed check
+        working-directory: raptor-port
+        timeout-minutes: 15
+        env:
+          PERF_TRIALS: '1'
+        run: node scripts/ci/probes-gate.mjs --port 4173 --runs 3
+
   # THE CODE CHECK (his D1536 point 4 and D1539, 31 Oct 26): React Doctor's "no new finding" check on every pull request.
   # It reads the files the pull request changes twice — as main has them and as the pull request leaves them — and turns
   # red only on a finding the pull request ADDS (raptor-port/scripts/code-check.mjs, the same script `npm run lint:changed`
