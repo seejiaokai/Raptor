@@ -3467,3 +3467,16 @@ Met again 12 Dec 26 (chat 370, [CHECKS-ON-GITHUB] fix round 2, the secrets self-
 **Issue:** The fresh reader's proof scripts imported the code by the absolute path of the checkout it read (another worktree) and wrote to its own temp folder. The next chat, in a different checkout, had to rewrite each script's paths before it could reproduce a finding against the fixed code — and a script left pointing at the old checkout would have "reproduced" against stale code without any sign.
 **Suggested improvement:** In the brief's "prove it by a script" line, require each proof script to take the checkout (and any tool path) as arguments, defaulting to none, and to print which checkout it read.
 **Principle:** A proof meant to be re-run by someone else is parameterised by what it tests; a hard-coded path makes the re-run silently test the wrong copy.
+
+### Observation 1342: A fix round's work order should say which checks Astra runs
+
+**Status:** OPEN
+**Date:** 2026-12-13
+**Session context:** chat 377, [LOOK-CLOSE-OTHER-KEYS], the Model B trial's fix round 1 (numbered past 1341, the highest on the open branches)
+**Skill:** claudex-loop:codex-build (and the project's codex-guide, "When you build")
+**Type:** open-source
+**Phase/Area:** the fix-round work order — the checks the builder is told to run
+
+**Issue:** Astra's build took 18 minutes; its fix round, about 30 changed lines, took 93 minutes and 23.5M input tokens, because the order let it re-run every browser set it had run for the build (a whole 102-test file and three more files, plus two unit sets). The host re-walks and GitHub runs the whole set anyway, so most of that time bought nothing new.
+**Suggested improvement:** in the fix-round order template, name the checks: the failing tests the round must turn green, the test file they live in, the typecheck and lint of changed files — and say the full sets run on GitHub and the host re-walks, so the builder does not repeat them.
+**Principle:** a fix round's verification should be scoped to what the fix touches; when independent full checks follow, tell the builder so, or it re-runs everything and the round costs several times the build.

@@ -83,18 +83,81 @@ with the app's cyan ring, in sight and not under a bar.
 | C11 | The board at 1000×700; a phone (402×874); a real window started at 125% — the list after a keyboard Load, Escape | — | PASS ×3 |
 | C12 | Plain user, all by mouse: look at the Original, Load, confirm, Yes, Save | — | PASS: "Friday is back to the Original. Viewers still see the Original. 1 input needs an OIL answer."; the Training back on the Ground Programme; the keys not moved |
 
+**Walk 2 — fix round 1 (commit c7c607b23), 13 Dec 26:** the whole script again on a fresh frozen build, every step as
+walk 1 (C1 ×8, C2 ×4, C3 ×6, C4 ×4, C5, C6 ×2, C7 ×2, C9 ×2, C10, C11 ×3, C12 all PASS, no page error), and:
+
+| # | Scenario | Week | Board |
+|---|---|---|---|
+| C6w | (the reader's F1) Keyboard Load on Friday, the week scrolled back to Monday by the mouse, the list closed by a MOUSE Later | PASS: the week stayed on Monday; the keys not put on the selector | — |
+| C6 | Keyboard Load, the list closed by a MOUSE ✕ | — | RECORD, changed by the fix: the page — the same as `main` and as a mouse close of any window whose opener the redraw removed; only a keyboard close brings the keys back |
+| C8 | ✓ Done with the list up, then Later; the next-day arrow with the list up, then Later | — | RECORD, as walk 1 |
+
 ## The cases carried by a test
+
+All in `e2e/lookbanner.spec.ts`, real key presses on the app's buttons:
+- the red block `[LOOK-CLOSE-OTHER-KEYS]` (commit 48953173e; 9 failed on `main`): "That plan is no longer available" by the
+  keys and by a mouse press, "That version is no longer available" by the keys — week and board; the OIL list a keyboard
+  load opens, closed by Escape and by Later — week and board; the folded week's Keep editing and Load clear of the CREW tab;
+- Astra's "D865: Switch (…)" tests: the banner, the plans menu, Manage plans on the board and on the week, a mouse switch,
+  keys moved out of the list, an empty list, the bell's list inheriting nothing;
+- the reader's two (commit 8c45d06dc, both failing before fix round 1): a MOUSE Later moves neither the week nor the keys
+  (F1); a look opened while the list is up — Later by the keys still lands on the day's selector (F2).
 
 ## The pictures
 
+Kept in `docs/handpass/kept/2026-12-13-look-close-other-keys/` (walk 2, each opened by the host): `c1-week-Later` and
+`c1-board-Escape` — the day's plans selector with the cyan ring after the list closes; `c3-week-plan-keys` — the same
+after "That plan is no longer available"; `c4-CREW-keep` — Keep editing whole, clear of the folded CREW tab;
+`c11-phone` — the board on a phone; `c12-plain-user` — the plain user's round. The rest stay in the chat's folder
+`D:/raptor-work/377/walks/` for two weeks past merge live (D3391).
+
 ## The break tests
+
+C6–C9 are the break tests: a mouse close after a keyboard load (C6, C6w), the keys moved out of the list first (C7),
+the board left or its day changed with the list up (C8), a held Enter and Escape (C9). None broke anything; the three
+RECORD rows are as `main` behaves.
 
 ## Errors seen
 
+None: no page error, no console error and no failed request on any step of either walk.
+
 ## What was NOT walked, and why
+
+- "That version is no longer available" after the armed confirm: no honest set-up reaches it in a browser (a stale
+  confirm re-arms instead); carried by reading only.
+- The other floating windows beyond the four walked (C5, C10): `FloatWindow.tsx` is untouched, so their way back is
+  `main`'s code.
+- The OIL list's sign-off-box door: no way back is noted for it (only a keyboard load or switch notes one); Astra's
+  "bell" test carries the same point for another door.
+- A real finger on his iPhone: the phone size was walked by mouse and keys (C11); a finger press takes the mouse path.
 
 ## The gate counts
 
+On his PC (Astra's runs, from `raptor-port/`, fix round 1): typecheck PASS; `e2e/lookbanner.spec.ts` 102 PASS;
+`oil-uncancel-load` 2, `keys-windows` 15, `look-keys` 9 PASS; the unit sets 242 and 226 PASS; `lint:changed` PASS. The
+host: the build PASS; the fix reader's five guard tests (a mouse ✕ and Save move nothing; ✕ and Save by the keys land on
+the selector; Escape with a look up lands on the look's selector) 5 PASS. GitHub's run on the last pushed commit: the
+pull request's checks (the whole set, D1086).
+
 ## What the walk found, and each disposition
 
+- Walk 1 found no fault; its three RECORD rows (C6 mouse ✕, C8 Done then Later, C8 next day then Later) behave as `main`
+  does. C8's Done-then-Later is filed under the item as his call (`OUTSTANDING.md`, "Left by chat 377", c).
+- Walk 2 found no fault; C6's RECORD changed with the fix to `main`'s behaviour (a mouse close leaves the keys alone).
+
 ## The code read
+
+- **Build 1 (69c92afb7), a fresh blind Opus reader** (`D:/raptor-work/377/read/opus-read.md`): F1 (medium, new) a mouse
+  close of the OIL list moved the week and the keys — reproduced, red test, fixed in round 1, walked (C6w); F2 (low, new)
+  a look opened while the list is up sent the keys to the page — reproduced, red test, fixed in round 1; F3 (older) a
+  landing under the week's foot scroll bar — NOT reproduced, filed as a lead; a merge clash in `DraftsModal.tsx`'s import
+  line with the batch branch — removed in round 1; tidiness — filed, not fixed.
+- **Fix round 1 (c7c607b23), a fresh blind Opus reader, narrow** (`D:/raptor-work/377/read/fix1-read.md`): no findings;
+  every way out of the list checked by keys and by mouse, Escape, week and board, the list's other doors; a trial merge
+  with `claude/msq-b1-screens-135` clean but for `HANDOFF.md`; a note on the bell's list and a stale comment filed under
+  the item ("Left by chat 377", d).
+- Astra did not read its own build (D3941); no Fable code read (a low-risk job, not his call).
+
+**Walk:** WALK tier — host-walked, one script of real key presses, about 40 steps on build 1 and again on fix round 1 (with C6w), at
+1536×864, 1000×700, a phone and a 125% window; 0 faults found by the walk, 2 by the read (both fixed and re-walked); 6
+pictures kept.
