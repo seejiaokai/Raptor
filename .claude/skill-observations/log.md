@@ -3546,3 +3546,16 @@ Met again 12 Dec 26 (chat 370, [CHECKS-ON-GITHUB] fix round 2, the secrets self-
 **Issue:** The method says the phone is pictured "at his iPhone's own 402 x 874 (WebKit, touch, 3x)", but the shared drawing helper used for rounds 3 and 4 launched Chromium for the phone too. The same heading drawn again in WebKit showed the version drop-down as the device's grey box with a large triangle, where Chromium had drawn a dark box: the round 4 phone picture put to him did not show what his iPhone shows.
 **Suggested improvement:** In the drawing kit, make the phone size launch WebKit by default (one line in the helper that picks the browser from the size), and add to step 1: "a phone picture made in another engine is labelled so on the page".
 **Principle:** A rule that names the engine is only kept if the shared helper picks the engine; a native control (a select, a date box) is where engines differ most, so draw phone pictures in the phone's own engine.
+
+### Observation 1341: A blind helper sees the branch's newest commit titles — a commit naming a finding unblinds it
+
+**Status:** OPEN
+**Date:** 13 Dec 26
+**Session context:** chat 379, [DRAFT-COUNT-HANDOVER] FULL bug check — four blind code readers on an exported, stripped copy
+**Skill:** New skill candidate: blind-read set-up (the bug-check order §4 "Never show either model the other's conclusions", codex-guide "Reading a commit that is not the branch head")
+**Type:** open-source
+**Phase/Area:** before a blind read starts — what the reader's session can reach besides its copy
+
+**Issue:** The host pushed a commit whose title named its own confirmed finding ("F1 … an Undo across two days that are not neighbours") minutes before starting a fresh Fable reader on a stripped copy. The reader's session context carried the real checkout's recent commit titles, so it saw the finding's subject and said so in its report: one of its findings could not count as blind. The copy was clean; the leak was the session's own git context.
+**Suggested improvement:** In the order §4's "Before a brief leaves" (or the export recipe): until every blind reader of a round has reported, the host's commit titles on that branch name no finding or suspect — a neutral title ("Chat N: the check's records") — and the findings go in the commit body or a file outside the checkout; or start the readers before committing anything that names one.
+**Principle:** Blindness is what a reader can reach, not what its brief forbids — and a reader's harness may hand it the repository's recent history as context; keep conclusions out of anything the harness shows by itself (commit titles, branch names, status lines) until the blind reads are in.

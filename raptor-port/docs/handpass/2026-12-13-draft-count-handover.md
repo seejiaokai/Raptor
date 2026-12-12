@@ -151,6 +151,37 @@ whose one step touches two days that are not neighbours. Combined: chat B.
   `next = rows.length + 1`) two squadrons' histories of the same length — certain at the 2,000-line cap — give the same
   key. The key is `main`'s (it fed `chgDayCounts` there); the new count reads it too.
 
+### Every claim of the walk and the reads, to reproduce before it stands (chat 379, 13 Dec 26)
+
+The walk's six reports: `D:/raptor-work/379/walks/2026-12-13-draft-count/w1-report.md` … `w6-report.md` (pictures
+beside them, two weeks past merge — D3391); the four reads: `docs/superpowers/briefs/2026-12-13-c379-reads/`. Mostly at
+D: W1, W6 and much of W3/W4 walked no phone (drags that would not land in WebKit) — the re-walk owes P. "Seen" in the
+window's New to you while the heading reads zero (W1, W3, W4 "FAILs") is D3958 / D3462's reading — not a finding.
+
+| # | Claim | Who | Status |
+|---|---|---|---|
+| A1 | F1, the two-day Undo: on screen via an input's date moved Thu → Tue (Undo, Redo, a chain Thu → Tue → Fri) | W2 C01; Fable 2; Astra | walker-seen; red test pinned |
+| A2 | An input's words that coincide hide a change (OIL part answers swapped; dates without a year; filed; title) — no `pv` | Fable 1; Astra 5 | to reproduce |
+| A3 | A day note added, typed, removed, unseen: "1 new" (positional `dn:` key blanked by `elogRemap`) | W1 C02a; Fable 3; Opus F3; Astra 15 | walker-seen |
+| A4 | Red box / info-only switches write NO history line (all row kinds), survive a reload | W1 C04; Astra 1 | walker-seen; `main` same (Astra) |
+| A5 | MAIN/SPARE, Flies on standby and Remarks share one place: putting one back hides the others' standing change | W1 C05 | walker-seen |
+| A6 | A cancel's reason changed: hand put-back 0, Undo put-back "1 new" — disagree; a changed reason counts nothing | W1 C03; Astra 8 | walker-seen |
+| A7 | A swap of two men reads "3 new" (D109: 2) | W2 C15 V4; Astra 4 | walker-seen once |
+| A8 | Blade → Tally → Blade+Tally → Blade on one input, unseen: "3 new" (expected 0) | W3 C07A | walker-seen |
+| A9 | A crowd replacement counts 1 new against 2 pending (D113: a crowd is one each) | Opus F1; Astra 4; W2 C08 RECORD | to reproduce |
+| A10 | Load onto working copy: W6 "6 pending" on a day equal to its Original (D98: nothing pending); W4 "2 new" on a day equal to what Saber knew | W6 C26; W4 C22f; Astra 3; Opus F2 | to reproduce — first |
+| A11 | A plan switch / template applied leaves stale places counting and an OG tag on a man nobody moved | Opus F2 | to reproduce |
+| A12 | A removed line's Blue/Red answer still counts | Opus F4 | to reproduce (W1 could not raise the question) |
+| A13 | Unpublish + re-publish under one label reads nothing new | W4 C22a/e; Astra 2 | reading for him (D3957) |
+| A14 | A member's forged history line with a made-up place hides others' "new" (`newPlaces` trusts `pl`) | Security H1 | to reproduce; low |
+| A15 | View-only's heading 37 / 59 on a draft day against 42 / 73 issued (D3498: one height) | W5 F1; Fable 4 (look) | to measure again |
+| A16 | "Publish ALn" 15px narrower once the fourth box signs, its left edge moving (the lock icon goes) | W5 F2 | to check against the drawing |
+| A17 | Edit Schedule's heading 90 on P against the drawing's 97 | W5 F3 | to check what the 97 measured |
+| A18 | Calendar notes and "Cleared N items of old clutter" are unplaced writers not in the designed list | Opus F5 | reading for him |
+| A19 | Ranger (a member) accepted in SKED CK / PLANNED BY / APPROVED BY, "appointed schedulers only" | W4 C24 | lead; likely `main`'s (D212) |
+| A20 | A Quals tick then Undo: Undo does nothing | W6 C26 | lead |
+| A21 | Readings for him (lesson 32, a picture of each side): (a) opening marks nothing; (b) input counting; (c) seat → input one move; (d) a new row's cells (Opus: contradicted by D170/D3461 — 4/5 new against 1 pending, W3 C19); (e) ⓘ panel; (f) a rename between signatures; sign-offs counted per box (W4: one clear-all press "4 new"); Unpublish counting; unplaced writers put back by hand "2 new" | W3, W4, W6; readers | for his look card |
+
 ### The seven red browser tests of pull request 965 — causes (chat 379)
 
 - `e2e/amendbatch.spec.ts:323` — expects the line of amendments to read AL1…AL8; the build reads ORIG first: his D3139
