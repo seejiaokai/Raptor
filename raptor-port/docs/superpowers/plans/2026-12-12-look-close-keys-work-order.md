@@ -5,10 +5,17 @@ medium-risk jobs, a Claude chat running each. On 12 Dec 26 he picked this fault 
 ("Yes, prepare it", chat 374; a choice of job, not a standing ruling). Astra starts only once the rules loader is
 live ([ASTRA-RULES-LOADER], his D3942). The loader (chat 373, as it told chat 374 on 12 Dec 26) appends the rules
 pages whole under "## The rules for this job"; §3 below stays as a note of what they should be, and the chat running
-the build checks the loader's list against it. The full order: §1–§5 saved alone as `order.md`, then
-`node raptor-port/scripts/astra-rules.mjs --order order.md --out full.md --item LOOK-CLOSE-KEYS
-raptor-port/src/ui/interactions.ts raptor-port/e2e/lookbanner.spec.ts` (add any further file the build will touch, the
-week's stylesheet among them if §1's ring point stands).
+the build checks the loader's list against it. **The loader is live (pull request 956, 12 Dec 26).** Before the
+build: bring `main` into the branch, then follow `raptor-port/docs/codex-guide.md` "When you build", its first two
+bullets (list the pages, search the rulings and add what applies, make the order and start Astra in the background from
+the working folder, check afterwards with `--against`), and open the trial's tally sheet
+`raptor-port/docs/superpowers/plans/2026-12-12-model-b-trial-tally.md` "Who writes what, and when" — it takes the usage
+figures at the job's start. The full order: §1–§5 saved alone as `order.md`, `order.md` and `full.md` kept OUTSIDE the
+working folder (under `D:/raptor-work/<chat>/`), then `node raptor-port/scripts/astra-rules.mjs --order <order.md>
+--out <full.md> --item LOOK-CLOSE-KEYS raptor-port/src/ui/interactions.ts raptor-port/e2e/lookbanner.spec.ts
+raptor-port/src/ui/scheduler/03-week.css` (the stylesheet for his D3990; add any further file the build will touch).
+After the build: `node raptor-port/scripts/astra-rules.mjs --against "<full.md>"` — exit 3 means the build touched
+something the order's rules did not cover. (Chat 373's message to chat 374, 12 Dec 26.)
 
 **Branch:** `claude/tracker-export-name-372` (chat 374's; named before the Tracker job turned out live — the build may
 go on a fresh branch from `main` instead, carrying this file and the red test with it).
