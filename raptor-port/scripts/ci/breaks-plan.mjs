@@ -16,7 +16,7 @@
    time limit, or a guard suite already failing before anything was broken all print that too. A catch is now read
    from vitest's own JSON report: the run finished, every named file ran and loaded, and at least one test failed. */
 import { readFileSync, writeFileSync, readdirSync, appendFileSync, existsSync } from 'node:fs'
-import { join, dirname } from 'node:path'
+import { join, dirname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -131,10 +131,23 @@ export function applyPlant(list, plant) {
 /* ---------- one run's verdict, read from vitest's JSON report ---------- */
 const norm = p => String(p).replace(/\\/g, '/')
 const fileOf = (report, f) => (report.testResults || []).find(t => norm(t.name).endsWith('/' + norm(f)))
+const testName = a => a.fullName || a.title
+/* a test that failed only because it ran out of its own time: the break may have made it hang, or the machine was slow —
+   either way no assertion said the rule broke, so it earns no catch (the code read, Astra 2) */
+const isTimeout = a => (a.failureMessages || []).some(m => /timed out in \d+\s*ms/i.test(String(m)))
+
+/* the names of the tests that passed in one report — the unbroken run's, against which a catch is held (Astra 13) */
+export function passedNames(report) {
+  const out = new Set()
+  for (const t of report?.testResults || []) for (const a of t.assertionResults || []) if (a.status === 'passed') out.add(testName(a))
+  return out
+}
 
 /* run: { status, timedOut, error, report } — status is vitest's exit code (null when killed), report its parsed
-   JSON (null when missing or unreadable); files: the test files the break names. */
-export function verdictOf(run, files) {
+   JSON (null when missing or unreadable); files: the test files the break names; passedUnbroken (optional): the names
+   of the tests that passed with nothing broken — only one of those failing is a catch (a test skipped unbroken that
+   fails under the break proves nothing about the rule: Astra 13). */
+export function verdictOf(run, files, passedUnbroken = null) {
   if (run.timedOut || run.status === null || run.status === undefined)
     return { verdict: 'ERROR', detail: `the run did not finish${run.timedOut ? ' within its time limit' : ''}${run.error ? ` (${run.error})` : ''}`, names: [] }
   const rep = run.report
@@ -147,12 +160,44 @@ export function verdictOf(run, files) {
     return (t.status === 'failed' && !a.length) || (isText(t.message) && !a.some(x => x.status === 'failed'))
   })
   if (unloaded.length) return { verdict: 'ERROR', detail: `a test file did not load: ${unloaded.join(', ')}`, names: [] }
-  const failedTests = files.flatMap(f => (fileOf(rep, f).assertionResults || []).filter(a => a.status === 'failed'))
-  const passed = files.reduce((n, f) => n + (fileOf(rep, f).assertionResults || []).filter(a => a.status === 'passed').length, 0)
-  if (failedTests.length)
-    return { verdict: 'CAUGHT', failed: failedTests.length, passed, detail: `${failedTests.length} failed, ${passed} passed`, names: failedTests.slice(0, 4).map(a => a.fullName || a.title) }
+  const idle = files.filter(f => !(fileOf(rep, f).assertionResults || []).some(a => a.status === 'passed' || a.status === 'failed'))
+  if (idle.length) return { verdict: 'ERROR', detail: `a test file ran no test (every one skipped): ${idle.join(', ')}`, names: [] }
+  const all = files.flatMap(f => fileOf(rep, f).assertionResults || [])
+  const failedAll = all.filter(a => a.status === 'failed')
+  const passed = all.filter(a => a.status === 'passed').length
+  // a report and an exit code that disagree are not evidence: a late report from an earlier run is one way (Astra 18)
+  if (run.status === 0 && failedAll.length) return { verdict: 'ERROR', detail: `vitest exited 0 but its report shows ${failedAll.length} failed — the report is not this run's`, names: [] }
+  const failedTests = failedAll.filter(a => !isTimeout(a))
+  const credited = passedUnbroken ? failedTests.filter(a => passedUnbroken.has(testName(a))) : failedTests
+  if (credited.length)
+    return { verdict: 'CAUGHT', failed: credited.length, passed, detail: `${credited.length} failed, ${passed} passed`, names: credited.slice(0, 4).map(testName) }
+  if (failedTests.length) return { verdict: 'ERROR', detail: `${failedTests.length} failed, but none of them passed unbroken — no proof the break caused it`, names: failedTests.slice(0, 4).map(testName) }
+  if (failedAll.length) return { verdict: 'ERROR', detail: `${failedAll.length} failed only by running out of time — no assertion failed`, names: failedAll.slice(0, 4).map(testName) }
   if (run.status === 0) return { verdict: 'NOT CAUGHT', failed: 0, passed, detail: `${passed} passed`, names: [] }
   return { verdict: 'ERROR', detail: `vitest exited ${run.status} with no test failing`, names: [] }
+}
+
+/* how many times a break's line is found in its file; -1 when the file is gone (a list goes stale as the code moves —
+   the break is SKIPPED and said so, never a crash that loses the machine's other breaks: the fresh Opus read, F2) */
+export function hitsOf(m, read = f => (existsSync(f) ? readFileSync(f, 'utf8') : null)) {
+  const text = read(m.file)
+  return text === null ? -1 : text.split(m.find).length - 1
+}
+
+/* where `--json` may write: never onto the list, a file a break rewrites, a test it runs, or anything under src/ —
+   the results written there would overwrite the restored source (Astra 12) */
+export function checkJsonOut(out, list, listPath, resolvePath = p => resolve(p)) {
+  const target = resolvePath(out)
+  const guarded = [listPath, ...list.flatMap(m => [m.file, ...m.tests])].map(resolvePath)
+  if (guarded.includes(target)) throw new Error(`--json ${out} would overwrite the list or a file it breaks or tests`)
+  const src = resolvePath('src') + sep
+  if (target.startsWith(src)) throw new Error(`--json ${out} is inside src/ — write the results outside the project's source`)
+}
+
+/* the planted miss must be one of the breaks run, or the run proves nothing and says nothing of it (Astra 4) */
+export function checkPlant(plant, numbers) {
+  const s = String(plant ?? '').trim()
+  if (s && !numbers.includes(Number(s))) throw new Error(`break ${s} (the planted miss) is not among the breaks chosen (${numbers.join(',')}) — it would never run`)
 }
 
 /* ---------- the report: every machine's results against the plan ---------- */
@@ -169,11 +214,17 @@ export function checkReports(plan, outs) {
     if (byMachine.has(o.machine)) { problems.push(`machine ${o.machine} reported twice`); continue }
     byMachine.set(o.machine, o)
   }
+  const sorted = xs => [...xs].sort((a, b) => a - b).join(',')
   for (const [machine, numbers] of planned) {
     const o = byMachine.get(machine)
     if (!o) { problems.push(`machine ${machine}: no report came back`); continue }
-    if (o.numbers.join(',') !== numbers.join(',')) problems.push(`machine ${machine} ran ${o.numbers.join(',')} where ${numbers.join(',')} was planned`)
+    // the runner keeps the list's own order, the planner sorts: compare as sets of numbers (Astra 3)
+    if (sorted(o.numbers) !== sorted(numbers)) problems.push(`machine ${machine} ran ${o.numbers.join(',')} where ${numbers.join(',')} was planned`)
     if (!o.unbroken.ok) problems.push(`machine ${machine}: its guard tests fail unbroken — ${o.unbroken.detail || 'no detail'}`)
+    // each machine's results held against ITS numbers: one machine sending another's results must not add up (Astra 1)
+    const got = (o.results || []).map(r => r.n)
+    for (const n of got) if (!numbers.includes(n)) problems.push(`machine ${machine} reported break ${n}, not planned for it`)
+    for (const n of numbers) if (!got.includes(n)) problems.push(`machine ${machine}: break ${n} has no result from it`)
   }
   for (const m of byMachine.keys()) if (!planned.has(m)) problems.push(`machine ${m} was not planned`)
   const all = plan.flatMap(p => p.numbers)
@@ -226,6 +277,7 @@ function main([cmd, ...args]) {
     const list = checkList(readJson(listPath, 'the list'))
     applyPlant(list, plant)
     const numbers = parseOnly(only, list)
+    checkPlant(plant, numbers)
     const times = readUnitTimes(readFileSync(join(here, '../../src/testing/unit-times.ts'), 'utf8'))
     const plan = planMachines(list, numbers, parseMachines(machines), times)
     for (const p of plan) console.error(`machine ${p.machine}: breaks ${p.numbers.join(',')} — about ${Math.round(p.ms / 1000)} s of tests, ${p.minutes} min limit`)

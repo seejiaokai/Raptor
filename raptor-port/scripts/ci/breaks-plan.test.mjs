@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   checkList, parseOnly, readUnitTimes, breakCost, planMachines, applyPlant, PLANT_FILE,
-  verdictOf, checkReports, parseMachines, BREAK_MINUTES, MAX_MINUTES,
+  verdictOf, checkReports, parseMachines, BREAK_MINUTES, MAX_MINUTES, checkPlant, passedNames, hitsOf, checkJsonOut,
 } from './breaks-plan.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -219,6 +219,71 @@ test("a machine that ran another machine's numbers is red", () => {
 test('a malformed report is red', () => {
   const r = checkReports(planOf(), [{ machine: 1 }, machineOut(2, [2], [res(2)])])
   assert.ok(r.problems.some(p => /machine 1/.test(p) && /malformed/.test(p)), r.problems.join('; '))
+})
+
+// ---------- the fix round of the code read (chat 369, Astra's findings 1-4, 13, 18) ----------
+test("Astra 1: a machine's results are held against ITS numbers, not only the run's total", () => {
+  // machine 1 sends nothing back, machine 2 sends all three — the run's total matches, the machines do not
+  const r = checkReports(planOf(), [machineOut(1, [1, 3], []), machineOut(2, [2], [res(2), res(1), res(3)])])
+  assert.ok(r.problems.some(p => /machine 2/.test(p) && /1/.test(p) && /not planned for it/.test(p)), r.problems.join('; '))
+  assert.ok(r.problems.some(p => /machine 1/.test(p) && /3/.test(p) && /no result/.test(p)), r.problems.join('; '))
+})
+
+test("Astra 3: a machine that ran its numbers in the list's own order (not sorted) is not red", () => {
+  const r = checkReports(planOf(), [machineOut(1, [3, 1], [res(3), res(1)]), machineOut(2, [2], [res(2)])])
+  assert.deepEqual(r.problems, [])
+})
+
+test('Astra 4: a planted miss outside the numbers chosen is refused', () => {
+  assert.throws(() => checkPlant('2', [1]), /2.*not among the breaks chosen/)
+  assert.doesNotThrow(() => checkPlant('2', [1, 2]))
+  assert.doesNotThrow(() => checkPlant('', [1]))
+})
+
+const timedOut = (name) => ({ ...fileRes(name, []), status: 'failed', assertionResults: [{ fullName: `${name} slow`, status: 'failed', failureMessages: ['Error: Test timed out in 5000ms.\nIf this is a long-running test, pass a timeout value'] }] })
+
+test('Astra 2: a test that only timed out is not a catch; an assertion failing beside it is', () => {
+  assert.equal(verdictOf({ status: 1, report: report([timedOut('src/a.test.ts')]) }, ['src/a.test.ts']).verdict, 'ERROR')
+  const both = verdictOf({ status: 1, report: report([timedOut('src/a.test.ts'), fileRes('src/b.test.ts', ['failed'])]) }, ['src/a.test.ts', 'src/b.test.ts'])
+  assert.equal(both.verdict, 'CAUGHT')
+  assert.equal(both.failed, 1)
+})
+
+test('Astra 18: a report showing failures with a clean exit contradicts itself: ERROR', () => {
+  assert.equal(verdictOf({ status: 0, report: report([fileRes('src/a.test.ts', ['failed'])]) }, ['src/a.test.ts']).verdict, 'ERROR')
+})
+
+test('Astra 13: only a test that PASSED unbroken can earn the catch; a file that ran no test is ERROR', () => {
+  const unbroken = new Set(['src/a.test.ts case 0'])
+  // case 1 failed, but it never passed unbroken (it was skipped then): no credit
+  const v = verdictOf({ status: 1, report: report([fileRes('src/a.test.ts', ['passed', 'failed'])]) }, ['src/a.test.ts'], unbroken)
+  assert.equal(v.verdict, 'ERROR')
+  assert.match(v.detail, /none of them passed unbroken/)
+  const ok = verdictOf({ status: 1, report: report([fileRes('src/a.test.ts', ['failed', 'passed'])]) }, ['src/a.test.ts'], unbroken)
+  assert.equal(ok.verdict, 'CAUGHT')
+  const skippedAll = verdictOf({ status: 0, report: report([fileRes('src/a.test.ts', ['skipped', 'skipped'])]) }, ['src/a.test.ts'])
+  assert.equal(skippedAll.verdict, 'ERROR')
+  assert.match(skippedAll.detail, /ran no test/)
+})
+
+test('Opus F2: a break whose file is gone counts -1 hits (SKIPPED), and is never read', () => {
+  let reads = 0
+  assert.equal(hitsOf({ file: 'src/gone.ts', find: 'x' }, () => { reads++; return null }), -1)
+  assert.equal(hitsOf({ file: 'src/a.ts', find: 'ab' }, () => 'ab ab'), 2)
+  assert.equal(reads, 1)
+})
+
+test('Astra 12: --json is refused onto the list, a file broken or tested, or inside src/', () => {
+  const l = [entry(1, ['src/a1.test.ts'])]
+  assert.throws(() => checkJsonOut('src/x.ts', l, 'l.json'), /overwrite/)
+  assert.throws(() => checkJsonOut('src/a1.test.ts', l, 'l.json'), /overwrite/)
+  assert.throws(() => checkJsonOut('l.json', l, 'l.json'), /overwrite/)
+  assert.throws(() => checkJsonOut('src/deeper/out.json', l, 'l.json'), /inside src/)
+  assert.doesNotThrow(() => checkJsonOut('../out/breaks-1.json', l, 'l.json'))
+})
+
+test('the unbroken run hands back the names of the tests that passed', () => {
+  assert.deepEqual([...passedNames(report([fileRes('src/a.test.ts', ['passed', 'failed', 'skipped'])]))], ['src/a.test.ts case 0'])
 })
 
 test('a guard suite failing unbroken is red even when its breaks read CAUGHT', () => {

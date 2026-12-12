@@ -26,7 +26,7 @@ import { readFileSync, writeFileSync, rmSync, existsSync, mkdtempSync } from 'no
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { checkList, parseOnly, verdictOf } from '../ci/breaks-plan.mjs'
+import { checkList, parseOnly, verdictOf, passedNames, hitsOf, checkJsonOut } from '../ci/breaks-plan.mjs'
 
 // A WRITE THAT FAILS IS TRIED AGAIN. On Windows a file another program has just touched (a virus scanner, an editor's
 // watcher) can refuse an open for a moment — "UNKNOWN: unknown error, open". On 8 Oct 26 that struck the write that
@@ -60,20 +60,25 @@ let list, numbers
 try {
   list = checkList(JSON.parse(readFileSync(listPath, 'utf8')))
   numbers = parseOnly(numbersArg, list)
+  if (jsonOut) checkJsonOut(jsonOut, list, listPath)
 } catch (e) { console.error(`REFUSED: ${e.message}`); process.exit(2) }
 const chosen = list.filter(m => numbers.includes(m.n))
 
 /* ROOM FOR A LONG FAILURE (17 Oct 26, [OIL-CONFIRM-DAYGRID]): a test that renders the whole app prints the page with
    its failure — 3.2 MB for one broken line — and past the default 1 MB the run was killed and read as "did not
    finish" (exit null), a break caught at once looking like no proof at all. The report goes to a folder outside the
-   project, so the run leaves nothing behind in it. */
+   project, so the run leaves nothing behind in it.
+   EVERY RUN ITS OWN REPORT FILE, and vitest started directly by node, never through a shell (the code read, Astra 18
+   and 19, 12 Dec 26): through a shell a run cut by its time limit could leave vitest running, and its report land on
+   the NEXT break's run, crediting it with an earlier failure; a test file named with a space was split in two. */
 const tmp = mkdtempSync(join(tmpdir(), 'breaks-'))
+const VITEST = join(process.cwd(), 'node_modules', 'vitest', 'vitest.mjs')
+let runs = 0
 function vitest(files, limitMs) {
-  const report = join(tmp, 'report.json')
-  rmSync(report, { force: true })
+  const report = join(tmp, `report-${++runs}.json`)
   const t0 = Date.now()
-  const r = spawnSync('npx', ['vitest', 'run', ...files, '--reporter=dot', '--reporter=json', `--outputFile.json="${report}"`],
-    { shell: true, encoding: 'utf8', timeout: limitMs, maxBuffer: 256 * 1024 * 1024 })
+  const r = spawnSync(process.execPath, [VITEST, 'run', ...files, '--reporter=dot', '--reporter=json', `--outputFile.json=${report}`],
+    { encoding: 'utf8', timeout: limitMs, maxBuffer: 256 * 1024 * 1024, killSignal: 'SIGKILL' })
   let parsed = null
   if (existsSync(report)) { try { parsed = JSON.parse(readFileSync(report, 'utf8')) } catch { parsed = null } }
   const timedOut = r.error?.code === 'ETIMEDOUT' || (r.status === null && !!r.signal)
@@ -87,38 +92,44 @@ function vitest(files, limitMs) {
 const t0 = Date.now()
 const out = []
 // the guard tests unbroken: every file the chosen breaks name (those that can be broken — a stale `find` is SKIPPED anyway)
-const guardFiles = [...new Set(chosen.filter(m => readFileSync(m.file, 'utf8').split(m.find).length - 1 === 1).flatMap(m => m.tests))]
+const guardFiles = [...new Set(chosen.filter(m => hitsOf(m) === 1).flatMap(m => m.tests))]
 let unbroken = { ok: true, seconds: 0, files: guardFiles.length }
+// the tests that passed with nothing broken: only one of these failing under a break is a catch (Astra 13)
+let passedUnbroken = new Set()
 if (guardFiles.length) {
   console.log(`The guard tests unbroken first (${guardFiles.length} files)…`)
   const g = vitest(guardFiles, 600000)
   const v = verdictOf(g.run, guardFiles)
+  passedUnbroken = passedNames(g.run.report)
   unbroken = { ok: v.verdict === 'NOT CAUGHT', seconds: g.seconds, files: guardFiles.length, detail: v.verdict === 'NOT CAUGHT' ? '' : `${v.verdict} — ${v.detail}${v.names.length ? `: ${v.names.join('; ')}` : ''}` }
   console.log(unbroken.ok ? `   all pass unbroken (${g.seconds} s)` : `   THEY FAIL UNBROKEN — ${unbroken.detail}`)
   if (!unbroken.ok) console.log(g.text.split('\n').slice(-25).join('\n'))
 }
 
 for (const m of chosen) {
-  const before = readFileSync(m.file, 'utf8')
-  const hits = before.split(m.find).length - 1
+  const hits = hitsOf(m)
   if (hits !== 1) {
-    out.push({ n: m.n, name: m.name, verdict: 'SKIPPED', detail: `the line to break was found ${hits} times`, names: [], seconds: 0, machine })
-    console.log(`${m.n}. SKIPPED (${hits} hits) — ${m.name}`)
+    const detail = hits < 0 ? `the file to break is gone: ${m.file}` : `the line to break was found ${hits} times`
+    out.push({ n: m.n, name: m.name, verdict: 'SKIPPED', detail, names: [], seconds: 0, machine })
+    console.log(`${m.n}. SKIPPED (${hits < 0 ? 'file gone' : `${hits} hits`}) — ${m.name}`)
     continue
   }
+  const before = readFileSync(m.file, 'utf8')
   if (!unbroken.ok) {
     out.push({ n: m.n, name: m.name, verdict: 'ERROR', detail: 'the guard tests fail unbroken, so a failure here would prove nothing', names: [], seconds: 0, machine })
     console.log(`${m.n}. ERROR — not run: the guard tests fail unbroken — ${m.name}`)
     continue
   }
-  put(m.file, before.replace(m.find, () => m.put))
+  // the broken line is written INSIDE the put-back's protection: a write that fails part-way still restores the file
+  // before the run stops (Astra 11)
   let g
   try {
+    put(m.file, before.replace(m.find, () => m.put))
     g = vitest(m.tests, 240000)
   } finally {
     put(m.file, before)
   }
-  const v = verdictOf(g.run, m.tests)
+  const v = verdictOf(g.run, m.tests, passedUnbroken)
   out.push({ n: m.n, name: m.name, verdict: v.verdict, detail: v.detail, names: v.names, seconds: g.seconds, machine })
   console.log(`${m.n}. ${v.verdict} — ${v.detail} — ${m.name}`)
   for (const s of v.names) console.log(`      ${String(s).slice(0, 200)}`)
@@ -130,3 +141,5 @@ const seconds = Math.round((Date.now() - t0) / 1000)
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ machine, list: listPath, numbers, unbroken, results: out, seconds }, null, 1))
 const bad = out.filter(o => o.verdict !== 'CAUGHT')
 console.log(`\nDONE: ${out.length - bad.length} of ${out.length} caught in ${seconds} s` + (bad.length ? ` — NOT caught: ${bad.map(b => `${b.n} (${b.verdict})`).join(', ')}` : '') + (unbroken.ok ? '' : ' — THE GUARD TESTS FAIL UNBROKEN'))
+// a run with any break not caught, or guard tests failing unbroken, ends red — on his PC as on GitHub (Astra 14)
+process.exitCode = bad.length || !unbroken.ok ? 1 : 0
