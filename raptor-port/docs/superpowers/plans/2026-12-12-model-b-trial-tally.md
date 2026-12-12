@@ -1,0 +1,61 @@
+# The Model B trial's tally — every job of 12–26 Dec 26, Model A's and Model B's side by side (his D3941)
+
+**What it is for:** his D3941 ("ok B", 12 Dec 26) — for two weeks from 12 Dec 26 GPT-6.3 Astra builds the ordinary and
+medium-risk jobs (Model B), a Claude chat running each, and Fable keeps high-risk work; the faults he finds after each
+change and each job's Claude allowance are counted against Model A, and he decides at the end. This sheet is that count.
+The rule in full: `.claude/rules/decisions/how-we-work.md` §Models and readers. Its backlog item: `[ASTRA-BLIND-TEST]`
+in `OUTSTANDING.md`; the blind test before it: `2026-12-12-astra-blind-test.md` here.
+
+**What he ruled, and what is the agent's:** his ruling counts two things — the faults he finds after each change, and
+each job's Claude allowance. Everything else recorded here is the agent's reading of what a fair comparison needs: the
+Codex allowance (told to him with D3941), the time, the readers' finds, the rules pages carried, changes undone or
+redone (borrowed from the two-week scorecard, D1409), and faults he finds at his look before a change is live.
+
+**Before the first Astra build:** the rules loader (his D3942, `[ASTRA-RULES-LOADER]`) must be live on `main` — until
+then no trial job is built by Astra, and every row reads Model A.
+
+## Who writes what, and when
+
+- **Every chat that finishes a job that builds or fixes something in the app, its tests or its scripts** — Model A's
+  jobs as well as Astra's, or the two sides cannot be compared — adds one row to "The jobs" in its closing records, the
+  same commit as its `HANDOFF.md` block. A notes-only job adds no row. A job handed from chat to chat keeps one row:
+  each chat adds its own figures to it.
+- **At the job's start:** read the weekly figures (`get_usage`: "Weekly · all models", and "Weekly · Fable" where Fable
+  works) and, for an Astra job, his Codex weekly figure; write them in the chat's `HANDOFF.md` block so they survive a
+  compaction. The Codex figure is in the newest file under `~/.codex/sessions/<year>/<month>/<day>/` — every Codex run
+  writes it: `grep -o '"used_percent":[0-9.]*,"window_minutes":10080' <that file> | tail -1` (10080 minutes is the
+  week; read it after the job's last Codex run for the end figure).
+- **At the job's end:** the same figures again, and the job's own Claude tokens — the explain-usage skill run in the
+  job's chat; if it does not show the helpers' tokens, the row says so. On an Astra job the Claude tokens are all the
+  Claude side spent: running the job, the reads, the walk, the records. The weekly figures are shared by every chat
+  running at once, so the row says how many other chats were working; the job's own tokens are the fair comparison.
+  For Astra: the tokens its run printed (`tokens used`, at the foot of its log), for the build and for each fix round.
+- **A fault he finds in a trial job's change:** the chat that handles it adds it under "Faults he found", against the
+  job whose change let it in — whichever model built it — naming that job's chat and item, and whether he found it at
+  his look or after it went live.
+- **A change undone or redone within two weeks** goes under the same heading, marked so.
+- **At the trial's end** the totals go to him, both models side by side, with a recommendation — and with the question
+  D3941 left open: what runs if the two weeks pass before he decides.
+
+## The jobs
+
+Risk: low, medium or high, as the agent ranked the job before building (`how-we-work.md` §Models and readers).
+Builder: **B** — Astra built it; **A** — a Claude model built it, named (a high-risk job is always A). Time: from the
+work order to the first finished build, then to green and ready for his look. Finds: what the code reads and the walk
+found in the build and the host reproduced — real ones only, with how many were serious (a wrong saved record, wrong
+OIL, lost data, a permission wrong, a screen that cannot do its job).
+
+| Date | Chat | Job (item) | Risk | Builder | Time: build / to ready | Claude: own tokens · weekly % before→after (other chats working) | Codex: tokens · weekly % before→after | Readers' and walk's finds (serious) | Rules pages carried (loader) | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+
+## Faults he found, and changes undone or redone
+
+| Date | Job (chat, item) | Builder | What he found (or what was undone) | At his look, or after live | Found by a check before? | Fix (chat, pull request) |
+|---|---|---|---|---|---|---|
+
+## At the end (26 Dec 26)
+
+Per model: jobs, by risk; faults he found per job, those after live apart; serious faults; changes undone or redone;
+readers' finds per job; median time to ready; Claude tokens per job and Codex tokens per job. Unlike the blind test,
+no job here is built twice, so the two sides did different jobs: a difference over a handful of jobs is a lean, not a
+proof — said so to him in plain words.
