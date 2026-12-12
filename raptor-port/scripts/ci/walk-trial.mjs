@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-/* THE WALK TRIAL'S CHECKS — .github/workflows/walk-trial.yml ([CHECKS-ON-GITHUB] stage 3, his D3500; walks stay on his
-   PC, D1797, D3970). Fix round 2 of the code read of 12 Dec 26 moved them here from the workflow, so they are tested
+/* THE WALK TRIAL'S CHECKS — .github/workflows/walk-trial.yml ([CHECKS-ON-GITHUB] stage 3, his D3500). When his PC is busy,
+   walk-send.mjs may send a finished desktop walk script to GitHub's Windows machines (his D3993). The rest stay on
+   his PC (D1797). Fix round 2 of the code read of 12 Dec 26 moved the checks here from the workflow, so they are tested
    (walk-trial.test.mjs, in deploy.yml's build job):
 
      node scripts/ci/walk-trial.mjs inputs              (from raptor-port/; reads FORM_SCRIPT, FORM_ARGS, FORM_PORT,

@@ -9,7 +9,7 @@
  *
  *   node raptor-port/scripts/gatelock.mjs status               who holds it, if anyone
  *   node raptor-port/scripts/gatelock.mjs take "<who — what>"  wait until free (checks every 30 s), then take it
- *   node raptor-port/scripts/gatelock.mjs release              give it back (only when this run is over)
+ *   node raptor-port/scripts/gatelock.mjs release [--failed]   give it back, skipping the measurement on failure
  *   node raptor-port/scripts/gatelock.mjs run [--from raptor-port] [--logs <dir>]
  *        take it, run the whole gate set in order into log files, print one line per gate, ALWAYS release.
  *        The browser tests use E2E_PORT from the environment (each parallel chat its own port); with none set, a port
@@ -68,8 +68,10 @@ function noteChild(p, lock = LOCK) { try { if (p && p.pid) appendFileSync(join(l
 /** @param {string} who @param {string} [lock] @param {number | null} [holderPid] @param {string | null} [kind] */
 export function tryTake(who, lock = LOCK, holderPid = null, kind = null) {
   try { mkdirSync(lock) } catch (e) { if (e && e.code === 'EEXIST') return false; throw e }
-  // the kind goes on one line of its own: a line break typed into it must never forge another line of the owner file
-  const k = kind ? String(kind).replace(/[\r\n]+/g, ' ').trim().slice(0, 120) : ''
+  // Both fields must stay on one line: the guard reads process numbers with a multiline match.
+  const oneLine = value => String(value).replace(/[\r\n\u2028\u2029\u0085]+/g, ' ').trim()
+  who = oneLine(who)
+  const k = kind ? oneLine(kind) : ''
   writeFileSync(join(lock, 'owner.txt'), `${who}\nstarted: ${new Date().toISOString()}\nsession: ${mySession()}\n${k ? `kind: ${k}\n` : ''}${holderPid ? `holder-pid: ${holderPid}\n` : 'taken by hand: refresh it with `gatelock.mjs beat` while its run goes on\n'}`)
   return true
 }
@@ -77,8 +79,8 @@ export function tryTake(who, lock = LOCK, holderPid = null, kind = null) {
  * PC will be free within about 2½ minutes — under it, it waits; past it, or unknown, a finished desktop walk script goes
  * to GitHub's Windows machines (walk-send.mjs). The holder cannot know its own end (a live walk's length is unknown, a
  * failed run ends early — the three blind reads of 13 Dec 26), so the figure is measured: each hold may name its KIND,
- * every release records how long that kind took, in a history file beside the lock folder (outside it, so a release
- * keeps it), and the expected end is the median of the same kind's last five holds. No kind, no history, or past the
+ * the whole command for exec unless named. A successful release records how long it took beside the lock folder,
+ * and the expected end uses the median of the same kind's last five successful holds. No kind, no history, or past the
  * expected end: unknown. A broken (dead or stale) lock is not recorded — its length is not a run's. */
 export const historyFile = (lock = LOCK) => process.env.RAPTOR_GATE_HISTORY || `${lock}.history.jsonl`
 export const kindOf = s => { const m = s && /^kind: (.+)$/m.exec(s.owner); return m ? m[1].trim() : null }
@@ -102,22 +104,31 @@ export function expectedLeftMs(s, history, now = Date.now()) {
   const typ = typicalMs(kindOf(s), history), t = startedOf(s)
   return typ == null || t == null ? null : t + typ - now
 }
-function recordHold(lock, now = Date.now()) {
-  const s = status(lock), k = kindOf(s), t = startedOf(s)
+function recordHold(lock, s, now = Date.now()) {
+  const k = kindOf(s), t = startedOf(s)
   if (!k || t == null) return
   try { appendFileSync(historyFile(lock), JSON.stringify({ kind: k, ms: Math.max(0, now - t), ended: new Date(now).toISOString() }) + '\n') } catch {}
 }
-export function release(lock = LOCK) { recordHold(lock); rmSync(lock, { recursive: true, force: true }) }
 /* A RUN RELEASES ONLY ITS OWN LOCK (the narrow read, 2 Nov 26): a run that outlived its heartbeat's ceiling may have had
    its lock broken as stale and taken by another chat; when it finally ends, a plain release would delete THAT chat's lock
    and let a third run start beside it. So `run`, `exec` and their signal path release only a lock whose owner file still
-   names their own process; the `release` command, used by hand, stays as it is. */
-export function releaseIfMine(lock = LOCK, pid = process.pid) {
+   names their own process. A manual release has only the session to go by when both copies know it. */
+export function release(lock = LOCK, record = true, pid = null) {
   let owner = ''
   try { owner = readFileSync(join(lock, 'owner.txt'), 'utf8') } catch { return false }
-  if (!new RegExp(`^holder-pid: ${pid}$`, 'm').test(owner)) return false
-  release(lock)
+  if (pid != null) {
+    if (!new RegExp(`^holder-pid: ${pid}$`, 'm').test(owner)) return false
+  } else {
+    const session = /^session: (.+)$/m.exec(owner)?.[1]
+    if (session && session !== 'unknown' && mySession() !== 'unknown' && session !== mySession()) return false
+  }
+  // No more file work before removal: a waiter could have taken over a stale lock during a history write.
+  rmSync(lock, { recursive: true, force: true })
+  if (record) recordHold(lock, { owner })
   return true
+}
+export function releaseIfMine(lock = LOCK, pid = process.pid, record = true) {
+  return release(lock, record, pid)
 }
 /* THE HEARTBEAT: the lock folder's time stamp moved to now — the sign of life `take` and the push guard read. False when
    there is no lock to refresh. */
@@ -271,7 +282,7 @@ async function runAll(from, logs) {
   await take(who, { holderPid: process.pid, kind: 'the full gate set' })
   releaseOnSignal()
   const stopBeat = keepBeating()
-  let bad = 0
+  let bad = 0, passed = false
   try {
     /* the port is chosen once the lock is ours, not before a wait behind another chat (the night's blind read, L2) */
     const ports = await browserPorts(process.env)
@@ -282,7 +293,8 @@ async function runAll(from, logs) {
       if (code !== 0) bad++
       console.log(`${code === 0 ? 'PASS' : 'FAIL'} ${name} (${Math.round((Date.now() - t) / 1000)} s) → ${file}`)
     }
-  } finally { stopBeat(); releaseIfMine() }
+    passed = bad === 0
+  } finally { stopBeat(); releaseIfMine(LOCK, process.pid, passed) }
   return bad
 }
 /* an interrupt (Ctrl-C, a stop) stops the command it is running, THEN releases — a run must never go on after the lock is
@@ -295,7 +307,7 @@ function releaseOnSignal() {
         else child.kill('SIGTERM')
       }
     } catch {}
-    try { releaseIfMine() } finally { process.exit(130) }
+    try { releaseIfMine(LOCK, process.pid, false) } finally { process.exit(130) }
   }
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK', 'SIGHUP']) { try { process.on(sig, stop) } catch {} }
 }
@@ -310,18 +322,22 @@ if (isMain) {
   // an option is read only before a "--": what follows it is exec's command, whose own words are never ours
   const dash = rest.indexOf('--'), ours = dash >= 0 ? rest.slice(0, dash) : rest
   const opt = n => { const i = ours.indexOf(n); return i >= 0 ? ours[i + 1] : null }
+  const who = ours.find((word, i) => !word.startsWith('--') && ours[i - 1] !== '--kind')
   if (verb === 'status') {
     const s = status()
     const left = s ? expectedLeftMs(s, readHistory()) : null
-    if (ours.includes('--json')) console.log(JSON.stringify({ held: !!s, owner: s ? s.owner.split('\n')[0] : null, kind: kindOf(s), ageMs: s ? s.ageMs : null, leftMs: left, breakable: s ? breakReason(s) : null }))
+    if (ours.includes('--json')) console.log(JSON.stringify({ held: !!s, owner: s ? s.owner.split('\n')[0] : null, started: startedOf(s), kind: kindOf(s), ageMs: s ? s.ageMs : null, leftMs: left, breakable: s ? breakReason(s) : null }))
     else if (!s) console.log('free')
     else {
       const when = left == null ? 'finish time unknown' : left < 0 ? `overdue by about ${Math.round(-left / 60000)} min (finish time unknown)` : `expected to finish in about ${Math.round(left / 60000)} min`
       console.log(`held by ${s.owner.replace(/\n/g, ' · ')} (${Math.round(s.ageMs / 60000)} min) — ${when}`)
     }
   }
-  else if (verb === 'take') { await take(rest[0] && rest[0] !== '--kind' ? rest[0] : 'a chat', { kind: opt('--kind') }); console.log('gatelock: taken') }
-  else if (verb === 'release') { release(); console.log('gatelock: released') }
+  else if (verb === 'take') { await take(who || 'a chat', { kind: opt('--kind') }); console.log('gatelock: taken') }
+  else if (verb === 'release') {
+    if (release(LOCK, !ours.includes('--failed'))) console.log('gatelock: released')
+    else { console.log('gatelock: no matching owner — not released'); process.exitCode = 1 }
+  }
   else if (verb === 'beat') {
     const s = status()
     if (!s) { console.log('gatelock: no lock to refresh'); process.exitCode = 1 }
@@ -333,12 +349,12 @@ if (isMain) {
     const from = resolve(opt('--from') || join(dirname(fileURLToPath(import.meta.url)), '..'))
     const logs = resolve(opt('--logs') || join(tmpdir(), 'raptor-gates'))
     try { process.exitCode = (await runAll(from, logs)) ? 1 : 0 } catch (e) { console.log(String(e && e.message || e)); process.exitCode = 1 }
-  } else if (verb === 'exec' && rest.indexOf('--') > 0 && rest.length > rest.indexOf('--') + 1) {
+  } else if (verb === 'exec' && who && dash > 0 && rest.length > dash + 1) {
     // one word after "--" is a whole command line, run as written; several are words, each kept whole
     const parts = rest.slice(rest.indexOf('--') + 1)
     const cmd = parts.length === 1 ? parts[0] : parts.map(a => /[\s"&|;<>]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a).join(' ')
     // its kind, for the expected finish: named with --kind, else the command line itself (the same command, the same kind)
-    await take(rest[0], { holderPid: process.pid, kind: opt('--kind') || cmd })
+    await take(who, { holderPid: process.pid, kind: opt('--kind') || cmd })
     releaseOnSignal()
     const stopBeat = keepBeating()
     let code = 1
@@ -353,8 +369,8 @@ if (isMain) {
         const p = child = spawn(cmd, { shell: true, stdio: 'inherit', env }); noteChild(p)
         p.on('close', c => res(c ?? 1)); p.on('error', () => res(1))
       })
-    } finally { stopBeat(); releaseIfMine() }
+    } finally { stopBeat(); releaseIfMine(LOCK, process.pid, code === 0) }
     console.log(`gatelock: released (the command exited ${code})`)
     process.exitCode = code
-  } else { console.log('usage: gatelock.mjs status [--json] | take "<who — what>" [--kind <k>] | release | beat | run [--from raptor-port] [--logs dir] | exec "<who — what>" [--kind <k>] -- <command>'); process.exitCode = 2 }
+  } else { console.log('usage: gatelock.mjs status [--json] | take "<who — what>" [--kind <k>] | release [--failed] | beat | run [--from raptor-port] [--logs dir] | exec "<who — what>" [--kind <k>] -- <command>'); process.exitCode = 2 }
 }

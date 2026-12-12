@@ -1,22 +1,121 @@
 /* THE LOCK'S EXPECTED FINISH ([PC-PLACES] step 1, his D3993, 13 Dec 26). A chat finding the PC lock held had only the
    holder's name and start time, so "will it be free within about 2½ minutes?" — the line his D3993 draws between
-   waiting and sending a finished walk to GitHub — was a guess. Now each hold may name its kind, every release records
+   waiting and sending a finished walk to GitHub — was a guess. Now each hold may name its kind, a successful run records
    how long that kind took, and the expected finish is the median of the same kind's last five holds: a measurement,
    never the holder's guess (the three blind reads of 13 Dec 26). No kind, no history, or past its time: unknown. */
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
+import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { expectedLeftMs, historyFile, kindOf, readHistory, release, status, tryTake, typicalMs } from '../../scripts/gatelock.mjs'
+import { expectedLeftMs, historyFile, holderGone, kindOf, readHistory, release, releaseIfMine, status, tryTake, typicalMs } from '../../scripts/gatelock.mjs'
 
 const GL = resolve(__dirname, '../../scripts/gatelock.mjs')
 const dirs: string[] = []
 const fresh = () => { const d = mkdtempSync(join(tmpdir(), 'gl-expect-')); dirs.push(d); return join(d, 'lock') }
 afterEach(() => { for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true }) })
 const h = (kind: string, ms: number) => ({ kind, ms, ended: '2026-12-13T00:00:00.000Z' })
+const cli = (lock: string, args: string[], extra = {}) => spawnSync(process.execPath, [GL, ...args], {
+  env: { ...process.env, ...extra, RAPTOR_GATE_LOCK: lock, RAPTOR_GATE_HISTORY: historyFile(lock) },
+  encoding: 'utf8', timeout: 20_000,
+})
 
 describe('the lock’s expected finish', () => {
+  it('two failed commands leave the next estimate unknown', () => {
+    const lock = fresh()
+    for (let i = 0; i < 2; i++) {
+      expect(cli(lock, ['exec', 'a — x', '--kind', 'k', '--', 'node -e "process.exit(1)"']).status).toBe(1)
+      expect(existsSync(lock)).toBe(false)
+    }
+    expect(tryTake('b — x', lock, null, 'k')).toBe(true)
+    expect(expectedLeftMs(status(lock), readHistory(historyFile(lock)))).toBeNull()
+  })
+
+  it('a busy port releases without a measurement', async () => {
+    const lock = fresh(), server = createServer()
+    await new Promise<void>(ready => server.listen(0, '127.0.0.1', ready))
+    try {
+      const address = server.address()
+      if (!address || typeof address === 'string') throw new Error('no test port')
+      const r = cli(lock, ['exec', 'a — x', '--', 'node -e 0 test:e2e'], { E2E_PORT: String(address.port) })
+      expect(r.stdout).toMatch(/already answering/)
+      expect(r.status).toBe(1)
+      expect(existsSync(lock)).toBe(false)
+      expect(readHistory(historyFile(lock))).toEqual([])
+    } finally { server.close() }
+  })
+
+  it('commands differing past character 120 have separate kinds', () => {
+    const lock = fresh()
+    const commands = ['a', 'b'].map(end => 'node -e 0 ' + 'x'.repeat(120) + end)
+    for (const cmd of commands) expect(cli(lock, ['exec', 'a — x', '--', cmd]).status).toBe(0)
+    expect(readHistory(historyFile(lock)).map(x => x.kind)).toEqual(commands)
+  })
+
+  it('release --failed frees a manual hold without recording it', () => {
+    const lock = fresh()
+    expect(tryTake('a — x', lock, null, 'k')).toBe(true)
+    expect(cli(lock, ['release', '--failed']).status).toBe(0)
+    expect(existsSync(lock)).toBe(false)
+    expect(readHistory(historyFile(lock))).toEqual([])
+  })
+
+  it('a manual release leaves another known session’s hold alone', () => {
+    const lock = fresh()
+    expect(cli(lock, ['take', 'a — x', '--kind', 'k'], { CLAUDE_CODE_HOST_SESSION_ID: 'one' }).status).toBe(0)
+    const r = cli(lock, ['release'], { CLAUDE_CODE_HOST_SESSION_ID: 'two' })
+    expect(existsSync(lock)).toBe(true)
+    expect(r.status).toBe(1)
+    expect(readHistory(historyFile(lock))).toEqual([])
+  })
+
+  for (const field of ['kind', 'who']) {
+    it('keeps line separators out of the ' + field, () => {
+      for (const sep of ['\u2028', '\u2029', '\u0085', '\r', '\n']) {
+        const lock = fresh(), text = 'walk' + sep + 'holder-pid: 99999999'
+        expect(tryTake(field === 'who' ? text : 'a', lock, null, field === 'kind' ? text : 'k')).toBe(true)
+        const s = status(lock)!
+        expect(s.owner).not.toMatch(/^holder-pid: 99999999$/m)
+        expect(s.owner).not.toContain(sep + 'holder-pid:')
+        expect(holderGone(s)).toBe(false)
+        expect(tryTake('other', lock)).toBe(false)
+      }
+    })
+  }
+
+  for (const manual of [true, false]) {
+    it((manual ? 'release' : 'releaseIfMine') + ' removes before recording the captured owner', () => {
+      const lock = fresh()
+      const end = () => manual ? release(lock) : releaseIfMine(lock)
+      // A directory cannot be appended to. Only after removal can the same path hold a history file.
+      vi.stubEnv('RAPTOR_GATE_HISTORY', lock)
+      try {
+        expect(tryTake('a', lock, manual ? null : process.pid, 'original')).toBe(true)
+        end()
+        expect(readHistory(lock).map(x => x.kind)).toEqual(['original'])
+      } finally { vi.unstubAllEnvs() }
+      const other = fresh()
+      mkdirSync(historyFile(other))
+      expect(tryTake('b', other, manual ? null : process.pid, 'k')).toBe(true)
+      if (manual) release(other)
+      else releaseIfMine(other)
+      expect(existsSync(other)).toBe(false)
+    })
+  }
+
+  for (const verb of ['take', 'exec']) {
+    it(verb + ' reads the owner after --kind and its value', () => {
+      const lock = fresh(), args = [verb, '--kind', 'k', 'b — x']
+      if (verb === 'exec') args.push('--', 'node -e "console.log(require(\'fs\').readFileSync(process.env.RAPTOR_GATE_LOCK+\'/owner.txt\',\'utf8\'))"')
+      const r = cli(lock, args)
+      expect(r.status, r.stderr).toBe(0)
+      const owner = verb === 'exec' ? r.stdout : readFileSync(join(lock, 'owner.txt'), 'utf8')
+      expect(owner.split(/\r?\n/)[0]).toBe('b — x')
+      expect(owner).toMatch(/^kind: k$/m)
+    })
+  }
+
   it('a hold names its kind in the owner file; without one it has none', () => {
     const a = fresh()
     expect(tryTake('claude/a — the traffic walk', a, null, 'walk: traffic six')).toBe(true)
@@ -82,6 +181,7 @@ describe('the lock’s expected finish', () => {
     expect(run('status').stdout).toMatch(/expected to finish in about (9|10) min/)
     const j = JSON.parse(run('status', '--json').stdout)
     expect(j.held).toBe(true)
+    expect(j.started).toBe(Date.parse(/^started: (.+)$/m.exec(status(lock)!.owner)![1]))
     expect(j.kind).toBe('walk')
     expect(j.leftMs).toBeGreaterThan(8 * 60_000)
     expect(j.breakable).toBeNull()

@@ -7,27 +7,28 @@
           [--anyway] [--dry-run]
 
    What it does, in order, each step refusing rather than guessing:
-   1. THE ROUTE. It reads the PC's checks lock (gatelock.mjs): free, or a holder expected to finish within 2½ minutes,
-      and it refuses — walk on the PC (exit 5). Held past that, or with no way to tell (no record of that kind of run,
-      or overdue), it goes on. A dead or stale lock is a free PC. --anyway skips this one check (the owner's word, or a
+   1. THE ROUTE. It reads the PC's checks lock (gatelock.mjs). Free: walk on the PC (exit 5). Expected free within
+      2½ minutes: check again every 10 s. Changed holder, overdue, unknown or past the cut-off: send.
+      A dead or stale lock is a free PC. --anyway skips this one check (the owner's word, or a
       walk the PC cannot take at all).
-   2. THE CHECKS. No unsaved change to a tracked file — GitHub walks what was pushed, so it would walk older code than the
-      chat thinks; this commit's own walk job must be the one with Windows and the time zone (a branch that has not
+   2. THE CHECKS. Scripts committed, no untracked script or source, no tracked changes, --out fresh. GitHub walks
+      only what was pushed. This commit's own walk job must be the one with Windows and the time zone (a branch that has not
       brought main in sends the old job, and a Linux machine's letters); at most two sends at once across every chat — the
       account's machines also run every pull request's checks, which gate merges.
-   3. THE SEND. The current commit is pushed to a fresh spare branch of its own, walk/<chat>-<UTC time>, never the job's
+   3. THE SEND. The current commit is pushed to a fresh branch, walk/<chat>-<UTC time>-<random>, never the job's
       own branch: a push there restarts its pull request's checks (D151), and two sends on one branch would queue behind
       each other (the job's queue is per branch). The walk job starts there on Windows, at this PC's offset from UTC
       ("UTC+08:00" — never the zone's name, a place, on a public run page: his D58) — GitHub's machines keep UTC, and a
       walk reading "today" would read another date (the trial's 17:03 UTC was about 01:00 the next day on his PC).
-   4. THE WAIT. If no walk machine has started within 2 minutes, the run is cancelled and the walk goes back to the PC
-      (exit 4): a GitHub busy with every chat's checks may be slower than waiting. Then it waits for the run to end.
+   4. THE WAIT. If no Windows walk has started within 2 minutes of the push, cancel the run. Only a confirmed stop
+      sends the walk back to the PC (exit 4). If it starts in time, wait for it to end.
    5. THE PICTURES. Every machine's pictures and log are downloaded to --out, with the run's record of times, and the
-      spare branch is deleted whatever happened.
-   Exit: 0 the walk ran green; 1 it ran and failed, or a step failed; 3 two sends already out; 4 back to the PC; 5 the PC
-   is free or soon free — walk there; 2 a wrong command. */
+      spare branch is deleted only if it still points at the sent commit.
+   Exit: 0 green with pictures (or a successful dry run); 1 a failed step or uncertain stop; 3 two sends already out;
+   4 back to the PC; 5 the PC is free — walk there; 2 a wrong command. */
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, writeFileSync, statSync } from 'node:fs'
+import { randomBytes } from 'node:crypto'
+import { mkdirSync, writeFileSync, statSync, readdirSync, existsSync } from 'node:fs'
 import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkScripts, checkInputs, jobTimes, shown, checkZone, ZONE_RE } from './walk-trial.mjs'
@@ -44,19 +45,27 @@ export function routeFor(s) {
   if (s.leftMs != null && s.leftMs >= 0 && s.leftMs <= CUTOFF_MS) return 'pc-soon'
   return 'github'                            // past the cut-off, unknown, or overdue
 }
-/* walk/<chat>-<UTC yyyymmdd-hhmmss>: the chat's name made safe for a branch. Pure. */
+// A new holder can mean a whole new wait, even when the same chat takes the lock twice.
+export function nextRoute(first, current, elapsedMs) {
+  const route = routeFor(current)
+  if (route !== 'pc-soon') return route
+  if (elapsedMs >= CUTOFF_MS || current.owner !== first.owner || current.started !== first.started) return 'github'
+  return 'pc-soon'
+}
+/* Two sends from one chat in the same second must still have separate branches. */
 export function sendBranch(chat, now = new Date()) {
   const c = String(chat ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'chat'
   const p = n => String(n).padStart(2, '0')
-  return `walk/${c}-${now.getUTCFullYear()}${p(now.getUTCMonth() + 1)}${p(now.getUTCDate())}-${p(now.getUTCHours())}${p(now.getUTCMinutes())}${p(now.getUTCSeconds())}`
+  return `walk/${c}-${now.getUTCFullYear()}${p(now.getUTCMonth() + 1)}${p(now.getUTCDate())}-${p(now.getUTCHours())}${p(now.getUTCMinutes())}${p(now.getUTCSeconds())}-${randomBytes(6).toString('hex')}`
 }
 /* sends still out: the walk job's runs on a spare branch, not finished. Pure. */
 export function activeSends(runs) {
   return (runs || []).filter(r => String(r.headBranch || '').startsWith('walk/') && r.status !== 'completed').length
 }
 /* the send's own refusals. Pure. */
-export function checkSend({ dirty, workflowText, active }) {
+export function checkSend({ dirty, untracked, workflowText, active }) {
   const why = []
+  if (untracked?.trim()) why.push('untracked files under scripts/ or src/: commit them first so GitHub has every helper')
   if (String(dirty || '').trim()) why.push('unsaved changes to tracked files: commit them first — GitHub walks only what is pushed, so it would walk older code than this')
   const w = String(workflowText || '')
   if (!/^\s{2}walk-windows:/m.test(w) || !/^\s+zone:/m.test(w)) why.push("this commit has an older walk job (no Windows job, or no time zone): bring main in first, or GitHub draws in a Linux font or keeps UTC")
@@ -80,109 +89,185 @@ export function sendForm({ scripts, args, port, pictures }, disk) {
   const form = checkInputs({ script: list.scripts[0] || '', args, port, pictures }, { isFile: disk.isFile, exists: () => false })
   // a bad script is said once, by the list's own check
   const why = [...list.why, ...form.why.filter(w => !(list.why.length && /walk script/.test(w)))]
+  if (String(args).split(' ').some(word => /^(p|phone|webkit)$/i.test(word))) why.push('phone walks stay on the PC — send desktop walks only')
   return { scripts: list.scripts, why }
 }
-/* has any walk machine started? (the plan job is not a walk) Pure. */
-export function walkPickedUp(jobs) {
-  return (jobs || []).some(j => /^walk/.test(String(j.name || '')) && !!j.started_at)
+/* Even a skipped Linux job can have a start time. */
+export function walkPickedUp(jobs, deadline = null) {
+  return (jobs || []).some(j => j.name?.startsWith('walk (windows)') && j.started_at &&
+    ['in_progress', 'completed'].includes(j.status) && j.conclusion !== 'skipped' &&
+    (deadline == null || Date.parse(j.started_at) <= deadline))
 }
 
-const sleep = ms => new Promise(r => setTimeout(r, ms))
-const run = (cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: ROOT, encoding: 'utf8', windowsHide: true, ...opts })
-const must = (cmd, args, what) => {
-  const r = run(cmd, args)
-  if (r.status !== 0) throw new Error(`${what} failed: ${(r.stderr || r.stdout || '').trim().split('\n').slice(-3).join(' / ')}`)
-  return r.stdout
-}
-const gh = (args, what) => must('gh', args, what)
-
-async function main(argv) {
+const pause = ms => new Promise(r => setTimeout(r, ms))
+const runCommand = (cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: ROOT, encoding: 'utf8', windowsHide: true, ...opts })
+const isFile = p => { try { return statSync(join(ROOT, p)).isFile() } catch { return false } }
+const defaults = { run: runCommand, sleep: pause, now: Date.now, log: console.log, isFile }
+export async function main(argv, { run, sleep, now, log, isFile } = defaults) {
+  const must = (cmd, args, what) => {
+    const r = run(cmd, args)
+    if (r.status !== 0) throw new Error(`${what} failed: ${(r.stderr || r.stdout || '').trim().split('\n').slice(-3).join(' / ')}`)
+    return r.stdout
+  }
+  const gh = (args, what) => must('gh', args, what)
   const opt = n => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : null }
   const has = n => argv.includes(n)
   const chat = opt('--chat'), scripts = opt('--scripts'), pictures = opt('--pictures'), out = opt('--out')
   const args = opt('--args') ?? 'D', port = opt('--port') ?? '4196'
   if (!chat || !scripts || !pictures || !out) {
-    console.log('usage: walk-send.mjs --chat <n> --scripts "<a.mjs b.mjs>" --pictures docs/img/handpass/<the folder the scripts write to> --out <folder> [--args D] [--port 4196] [--anyway] [--dry-run]')
+    log('usage: walk-send.mjs --chat <n> --scripts "<a.mjs b.mjs>" --pictures docs/img/handpass/<the folder the scripts write to> --out <folder> [--args D] [--port 4196] [--anyway] [--dry-run]')
     return 2
   }
   // the form's own rules, checked here first, so a wrong value is refused on the PC, not after a push
-  const disk = { isFile: p => { try { return statSync(join(ROOT, p)).isFile() } catch { return false } } }
-  const list = sendForm({ scripts, args, port, pictures }, disk)
-  if (list.why.length) { for (const w of list.why) console.log(`REFUSED: ${w}`); return 2 }
+  const list = sendForm({ scripts, args, port, pictures }, { isFile })
+  if (list.why.length) { for (const w of list.why) log(`REFUSED: ${w}`); return 2 }
 
   // 1. the route
   if (!has('--anyway')) {
-    const st = run(process.execPath, [join(ROOT, 'scripts', 'gatelock.mjs'), 'status', '--json'])
-    let s = null
-    try { s = JSON.parse(st.stdout) } catch { s = { held: true, breakable: null, leftMs: null } }   // cannot read it: unknown
-    const route = routeFor(s)
-    if (route === 'pc-free') { console.log('The PC is free: walk it there (all groups at once). Nothing sent.'); return 5 }
-    if (route === 'pc-soon') { console.log(`The PC should be free in about ${Math.ceil(s.leftMs / 60000)} min (${s.owner}): wait and walk it there. Nothing sent.`); return 5 }
-    console.log(`The PC is busy (${s.owner}; ${s.leftMs == null || s.leftMs < 0 ? 'finish time unknown' : `about ${Math.round(s.leftMs / 60000)} min left`}): sending to GitHub's Windows machines.`)
+    const readLock = () => {
+      const st = run(process.execPath, [join(ROOT, 'scripts', 'gatelock.mjs'), 'status', '--json'])
+      try { return JSON.parse(st.stdout) } catch { return { held: true, leftMs: null } }
+    }
+    const start = now(), first = readLock()
+    let route = routeFor(first)
+    if (route === 'pc-soon') log(`Waiting for ${first.owner} to finish on the PC.`)
+    while (route === 'pc-soon') {
+      await sleep(Math.min(10_000, Math.max(0, start + CUTOFF_MS - now())))
+      route = nextRoute(first, readLock(), now() - start)
+    }
+    if (route === 'pc-free') {
+      log('The PC is free — walk it on the PC now (all groups at once). Nothing sent.')
+      return 5
+    }
+    log('The PC is busy. Sending to GitHub\'s Windows machines.')
   }
 
   // 2. the checks
+  if (existsSync(out) && readdirSync(out).length) {
+    log(`REFUSED: ${out} is not empty. Choose a fresh folder for this walk.`)
+    return 1
+  }
+  // Check the very commit we push, including listed scripts that Git might ignore on disk.
+  const commit = must('git', ['rev-parse', 'HEAD'], 'reading the commit').trim()
+  for (const script of list.scripts) {
+    if (run('git', ['cat-file', '-e', `${commit}:raptor-port/${script}`]).status !== 0) {
+      log(`REFUSED: ${script} is not committed. Commit it before sending.`)
+      return 1
+    }
+  }
   const dirty = must('git', ['status', '--porcelain', '--untracked-files=no'], 'reading git status')
-  const workflowText = must('git', ['show', 'HEAD:.github/workflows/walk-trial.yml'], 'reading the walk job')
-  const runs = JSON.parse(gh(['run', 'list', '--workflow', 'walk-trial.yml', '--limit', '30', '--json', 'headBranch,status'], 'listing the walk runs'))
+  const untracked = must('git', ['ls-files', '--others', '--exclude-standard', '--', 'scripts/', 'src/'], 'checking for untracked files')
+  const workflowText = must('git', ['show', `${commit}:.github/workflows/walk-trial.yml`], 'reading the walk job')
+  const runs = JSON.parse(gh(['run', 'list', '--workflow', 'walk-trial.yml', '--limit', '100', '--json', 'headBranch,status'], 'listing the walk runs'))
   const zone = zoneOf(new Date().getTimezoneOffset())
-  const why = [...checkSend({ dirty, workflowText, active: activeSends(runs) }), ...checkZone(zone)]
-  if (why.length) { for (const w of why) console.log(`REFUSED: ${w}`); return activeSends(runs) >= MAX_SENDS && why.length === 1 ? 3 : 1 }
+  const why = [...checkSend({ dirty, untracked, workflowText, active: activeSends(runs) }), ...checkZone(zone)]
+  if (why.length) { for (const w of why) log(`REFUSED: ${w}`); return activeSends(runs) >= MAX_SENDS && why.length === 1 ? 3 : 1 }
 
   const branch = sendBranch(chat)
-  const commit = must('git', ['rev-parse', 'HEAD'], 'reading the commit').trim()
-  console.log(`commit ${commit.slice(0, 9)} → ${branch}; ${list.scripts.length} machine(s); time zone ${shown(zone || 'UTC')}`)
-  if (has('--dry-run')) { console.log('dry run: nothing pushed or started.'); return 0 }
+  log(`commit ${commit.slice(0, 9)} → ${branch}; ${list.scripts.length} machine(s); time zone ${shown(zone || 'UTC')}`)
+  if (has('--dry-run')) { log('dry run: nothing pushed or started.'); return 0 }
 
-  // 3. the send — and, from here, the spare branch is always deleted
-  const t0 = Date.now()
-  must('git', ['push', 'origin', `${commit}:refs/heads/${branch}`], 'pushing the spare branch')
-  let code = 1, id = null
+  // Only reads are safe to retry. A second dispatch could start a second walk.
+  async function poll(args, what) {
+    for (let attempt = 1; ; attempt++) {
+      try { return JSON.parse(gh(args, what)) } catch (e) {
+        if (attempt === 3) throw e
+        await sleep(1000)
+      }
+    }
+  }
+
+  // 3. A lease prevents overwriting another send. Git can still report "up to date" for the very same commit.
+  const ref = `refs/heads/${branch}`
+  const t0 = now(), deadline = t0 + PICKUP_MS
+  const pushed = must('git', ['push', '--porcelain', `--force-with-lease=${ref}:`, 'origin', `${commit}:${ref}`], 'pushing the spare branch')
+  if (!/^\*\t/m.test(pushed)) {
+    log(`REFUSED: ${branch} was not created by this send.`)
+    return 1
+  }
+
+  const view = id => poll(['run', 'view', String(id), '--json', 'status,conclusion'], 'reading the run')
+  const jobsOf = id => poll(['api', `repos/{owner}/{repo}/actions/runs/${id}/jobs`], 'reading the jobs')
+  async function waitForWalk(id) {
+    let picked = false
+    for (;;) {
+      if (!picked) {
+        const { jobs } = await jobsOf(id)
+        if (walkPickedUp(jobs, deadline)) {
+          picked = true
+          log(`a walk machine started after ${Math.round((now() - t0) / 1000)} s`)
+        }
+      }
+      const result = await view(id)
+      if (result.status === 'completed') return result
+      if (!picked && now() >= deadline) return null
+      if (now() - t0 >= WHOLE_MS) throw new Error('the run took over 40 minutes')
+      await sleep(picked ? 10_000 : Math.min(10_000, Math.max(0, deadline - now())))
+    }
+  }
+
+  // An accepted request can still be pending. Never start a local copy until the remote one has stopped.
+  async function cancel({ databaseId, url }) {
+    try {
+      gh(['run', 'cancel', String(databaseId)], 'stopping the walk')
+      for (let attempt = 0; attempt < 6; attempt++) {
+        if (attempt) await sleep(2000)
+        const result = await view(databaseId)
+        if (result.status === 'completed') {
+          log(`The remote run ended ${shown(result.conclusion)}. ${url}`)
+          return result.conclusion === 'cancelled'
+        }
+      }
+    } catch { /* a refused stop or a failed confirmation leaves the same uncertainty */ }
+    log(`Could not confirm the stop. The remote run may still be going. Check ${url}`)
+    return false
+  }
+
+  let remote, finished, stopped = false
   try {
     gh(['workflow', 'run', 'walk-trial.yml', '--ref', branch, '-f', `scripts=${list.scripts.join(' ')}`, '-f', 'machine=windows',
       '-f', `args=${args}`, '-f', `port=${port}`, '-f', `pictures=${pictures}`, '-f', `zone=${zone}`], 'starting the walk job')
-    for (let i = 0; i < 24 && !id; i++) {
-      await sleep(5000)
-      const r = JSON.parse(gh(['run', 'list', '--workflow', 'walk-trial.yml', '--branch', branch, '--limit', '1', '--json', 'databaseId'], 'finding the run'))
-      if (r[0]) id = r[0].databaseId
+    // 4. Discovery and the first Windows job share one deadline, including the push and the plan job.
+    do {
+      await sleep(Math.min(5000, Math.max(0, deadline - now())))
+      const candidates = await poll(['run', 'list', '--workflow', 'walk-trial.yml', '--branch', branch,
+        '--json', 'databaseId,headBranch,headSha,url'], 'finding the run')
+      remote = candidates.find(r => r.headBranch === branch && r.headSha === commit)
+    } while (!remote && now() < deadline)
+    if (!remote) {
+      log(`No matching run appeared within 2 minutes. The remote run may still be going. Check GitHub for ${branch}.`)
+      return 1
     }
-    if (!id) throw new Error('the run did not appear within 2 minutes')
-    console.log(`run ${id} started`)
-    // 4. the wait: a walk machine must start within PICKUP_MS, then the whole run must end
-    let picked = false, done = null
-    for (;;) {
-      await sleep(10_000)
-      const jobs = JSON.parse(gh(['api', `repos/{owner}/{repo}/actions/runs/${id}/jobs`], 'reading the run')).jobs
-      if (!picked && walkPickedUp(jobs)) { picked = true; console.log(`a walk machine started after ${Math.round((Date.now() - t0) / 1000)} s`) }
-      if (!picked && Date.now() - t0 > PICKUP_MS) {
-        run('gh', ['run', 'cancel', String(id)])
-        console.log('No walk machine started within 2 minutes: the run is cancelled — walk it on the PC.')
-        code = 4
-        return code
+    const id = remote.databaseId
+    log(`run ${id} started — ${remote.url}`)
+    finished = await waitForWalk(id)
+    if (finished) {
+      // 5. Save and print the record first. Even a failed download must leave the times and the failed steps.
+      mkdirSync(out, { recursive: true })
+      const record = await jobsOf(id)
+      writeFileSync(join(out, 'jobs.json'), JSON.stringify(record))
+      for (const j of record.jobs) for (const st of j.steps || []) if (st.conclusion === 'failure') log(`FAILED: ${j.name} — the step "${st.name}"`)
+      const { rows, whole } = jobTimes(record.jobs)
+      for (const r of rows) log(`${r.name}: ${r.conclusion}, waited ${r.waited} s for a machine, ran ${r.ran} s`)
+      log(`the run took ${whole} s; from this command's push, ${Math.round((now() - t0) / 1000)} s`)
+      const dl = run('gh', ['run', 'download', String(id), '-D', resolve(out)])
+      if (dl.status !== 0) {
+        log(`no pictures came back (${(dl.stderr || '').trim().split('\n').pop()}). Check ${remote.url}`)
+        return 1
       }
-      const r = JSON.parse(gh(['run', 'view', String(id), '--json', 'status,conclusion'], 'reading the run'))
-      if (r.status === 'completed') { done = r.conclusion; break }
-      if (Date.now() - t0 > WHOLE_MS) { run('gh', ['run', 'cancel', String(id)]); throw new Error('the run took over 40 minutes and was cancelled') }
+      log(`pictures in ${resolve(out)}`)
+      if (finished.conclusion === 'success') return 0
+      log(`the walk ran and ended ${shown(finished.conclusion)}: read its logs in ${resolve(out)}`)
+      return 1
     }
-    // 5. the pictures and the times — the run's record first, so a failed run says which step failed (the first real
-    // send, 13 Dec 26, said only "no valid artifacts": the build had failed before any walk)
-    mkdirSync(out, { recursive: true })
-    const jobsText = gh(['api', `repos/{owner}/{repo}/actions/runs/${id}/jobs`], 'reading the run')
-    writeFileSync(join(out, 'jobs.json'), jobsText)
-    const jobs = JSON.parse(jobsText).jobs
-    for (const j of jobs) for (const st of j.steps || []) if (st.conclusion === 'failure') console.log(`FAILED: ${j.name} — the step "${st.name}"`)
-    const dl = run('gh', ['run', 'download', String(id), '-D', resolve(out)])
-    if (dl.status !== 0) console.log(`no pictures came back (${(dl.stderr || '').trim().split('\n').pop()})`)
-    const { rows, whole } = jobTimes(jobs)
-    for (const r of rows) console.log(`${r.name}: ${r.conclusion}, waited ${r.waited} s for a machine, ran ${r.ran} s`)
-    console.log(`the run took ${whole} s; from this command's push, ${Math.round((Date.now() - t0) / 1000)} s; pictures in ${resolve(out)}`)
-    code = done === 'success' ? 0 : 1
-    if (code) console.log(`the walk ran and ended ${shown(done)}: read its logs in ${resolve(out)}`)
-    return code
   } finally {
-    const d = run('git', ['push', 'origin', '--delete', `refs/heads/${branch}`])
-    console.log(d.status === 0 ? `spare branch ${branch} deleted` : `could not delete ${branch}: delete it by hand (git push origin --delete ${branch})`)
+    if (remote && !finished) stopped = await cancel(remote)
+    const d = run('git', ['push', `--force-with-lease=${ref}:${commit}`, 'origin', '--delete', ref])
+    log(d.status === 0 ? `spare branch ${branch} deleted` : `could not delete ${branch}. Check who owns it before removing it.`)
   }
+  if (!stopped) return 1
+  log('No Windows walk started within 2 minutes — walk it on the PC.')
+  return 4
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {

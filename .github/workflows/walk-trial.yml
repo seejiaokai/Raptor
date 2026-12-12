@@ -159,6 +159,7 @@ jobs:
         run: |
           start=$(date +%s)
           set +e
+          export HP_SHOTS="$PWD/$W_PICTURES" HP_URL="http://localhost:$W_PORT"
           node "$W_SCRIPT" $W_ARGS
           code=$?
           set -e
@@ -265,6 +266,8 @@ jobs:
           node scripts/ci/walk-trial.mjs served $env:W_PORT $p.Id
           if ($LASTEXITCODE -ne 0) { Write-Output 'the server said:'; Get-Content $log, $err; exit 1 }
           $walkArgs = @($env:W_ARGS -split ' ' | Where-Object { $_ -ne '' })
+          $env:HP_SHOTS = Join-Path (Get-Location) $env:W_PICTURES
+          $env:HP_URL = "http://localhost:$env:W_PORT"
           $start = Get-Date
           & node $env:W_SCRIPT @walkArgs
           $code = $LASTEXITCODE
