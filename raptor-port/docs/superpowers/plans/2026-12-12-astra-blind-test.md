@@ -56,6 +56,16 @@ medium jobs — recommended — or switch now); its pictures kept in `raptor-por
 
 *(filled in as each job finishes; the judges' full reports and pictures: `D:\raptor-work\363-astra-blind\judge\<job>\` until the copies are deleted)*
 
+**Which comparison each score is:** every judge's score sets Astra's build beside Opus's FIRST build of the job — the
+commit before any walk or reviewer fix (chat 361's request, 12 Dec 26). Beside the version that went live (the host's
+reading of each job's history, not a judge's score): job 1 — what went live is better (it also drops the arrows' memory
+after a jump, lights the front day in "Jump to a date", and rests a day in one place however it came, his "keep both");
+job 2 — nothing was fixed after Opus's build, so live is the 9 against Astra's 7; job 3 — a tie on screen (live, with
+the 8px fix, matches the old app everywhere, as Astra's does; Astra's guard stricter); job 4 — what went live is better
+to use (the glide kept, its three faults fixed and its speed capped; Astra's lands with an abrupt snap). Astra's first
+attempts beat Opus's first attempts, not yet the reviewed work; a trial measures whether the same reviews on Astra's
+builds leave fewer faults, or the same, at less cost.
+
 **Job 1 — Edit Schedule's right edge (A = Astra, B = Opus's first build; judged blind, 12 Dec 26).** Astra: 17½ min,
 about 19 million tokens read (mostly cached) and 21,000 written; allowance 2% → 3%. The right edge is identical in both
 (the same stylesheet change; every measurement the same at four widths, the phone unchanged, no browser sideways bar
