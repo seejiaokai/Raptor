@@ -1,0 +1,200 @@
+# THE BREAK TESTS ON GITHUB'S MACHINES — his D3500 (12 Dec 26): "tests and checks move from his PC to GitHub's machines
+# as far as possible", the break tests first ([CHECKS-ON-GITHUB] stage 1; the plan
+# raptor-port/docs/superpowers/plans/2026-12-12-checks-on-github-plan.md, its Revision 1 winning).
+#
+# A break-test list (raptor-port/scripts/handpass/breaks/<list>.json — the bug-check order's §8.4 strictness proof)
+# breaks one rule at a time and runs the tests that should catch it. On his PC (scripts/handpass/breaks.mjs) the breaks
+# run one after another; here they are dealt across up to eight machines, each running its share with the same script.
+#
+# STARTED BY HAND ONLY, on the branch under test (it must be pushed, with the list and the code it breaks):
+#   gh workflow run breaks.yml --ref <branch> -f list=scripts/handpass/breaks/<list>.json [-f only=1,4,7] [-f machines=4]
+# then read the run's summary (`gh run view <id>`) — the same facts the PC run prints — and, for each machine's own
+# results, `gh run download <id>`. A branch made before this file reached `main` needs `main` brought in first (GitHub
+# reads the workflow from the branch). A hand start is its own event: it never cancels or restarts a pull request's
+# own checks. `plant=<n>` is for proving the job itself: break n's tests are swapped, inside the run, for a file that
+# cannot see it, so the run must end red with n NOT CAUGHT.
+#
+#   plan   — checks the list (a browser or walk list is refused, for now: [BREAKS-BROWSER-ON-GITHUB]), the numbers and the
+#            machine count, and deals the breaks by their measured cost (scripts/ci/breaks-plan.mjs, its tests in
+#            deploy.yml's build job).
+#   break  — one machine per share: the guard tests unbroken first, then each break (breaks.mjs --json); red if any
+#            file is left changed. It cannot push (read-only token, no credentials kept): nothing broken leaves it.
+#   report — every machine's results against the plan, one table on the run's page; red if any break is not CAUGHT,
+#            a machine failed or sent nothing, or a number was lost, doubled or not planned.
+name: Break tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      list:
+        description: 'The break list, from raptor-port/ (scripts/handpass/breaks/<list>.json)'
+        required: true
+      only:
+        description: 'Only these numbers, e.g. 1,4,7 (empty: the whole list)'
+        required: false
+        default: ''
+      machines:
+        description: 'Machines, 1 to 8'
+        required: false
+        default: '4'
+      plant:
+        description: 'To prove the job only: a break number whose tests are swapped for one that cannot see it'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: breaks-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      plan: ${{ steps.plan.outputs.plan }}
+      list: ${{ steps.inputs.outputs.list }}
+      plant: ${{ steps.inputs.outputs.plant }}
+    defaults:
+      run:
+        working-directory: raptor-port
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/
+            /raptor-port/scripts/ci/
+            /raptor-port/scripts/handpass/breaks/
+            /raptor-port/src/testing/unit-times.ts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The inputs reach the scripts through env, never written into a command (a typed value is never run as code).
+      # A hand start reads them from the form; a trial push (only ever on a throwaway branch, the trigger never on this
+      # file's own branch) reads them from that branch's .github/breaks-trial.json.
+      - name: Inputs
+        id: inputs
+        env:
+          EVENT: ${{ github.event_name }}
+          FORM_LIST: ${{ inputs.list }}
+          FORM_ONLY: ${{ inputs.only }}
+          FORM_MACHINES: ${{ inputs.machines }}
+          FORM_PLANT: ${{ inputs.plant }}
+        run: |
+          node -e '
+            const fs = require("fs")
+            const e = process.env
+            const t = e.EVENT === "workflow_dispatch"
+              ? { list: e.FORM_LIST, only: e.FORM_ONLY, machines: e.FORM_MACHINES, plant: e.FORM_PLANT }
+              : JSON.parse(fs.readFileSync("../.github/breaks-trial.json", "utf8"))
+            for (const k of ["list", "only", "machines", "plant"]) {
+              const v = String(t[k] ?? "")
+              if (/[\r\n]/.test(v)) throw new Error("the input " + k + " holds a line break")
+              fs.appendFileSync(e.GITHUB_ENV, "IN_" + k.toUpperCase() + "=" + v + "\n")
+              if (k === "list" || k === "plant") fs.appendFileSync(e.GITHUB_OUTPUT, k + "=" + v + "\n")
+              console.log(k + ": " + (v || "(empty)"))
+            }'
+      - name: Plan
+        id: plan
+        run: node scripts/ci/breaks-plan.mjs plan "$IN_LIST" "$IN_ONLY" "${IN_MACHINES:-4}" "$IN_PLANT"
+
+  break:
+    needs: plan
+    runs-on: ubuntu-latest
+    # 4 minutes a break (breaks.mjs's own limit) plus 12 for the set-up and the unbroken run, capped at 120 (the planner)
+    timeout-minutes: ${{ matrix.minutes }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: break (machine ${{ matrix.machine }})
+    defaults:
+      run:
+        working-directory: raptor-port
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          # the walk pictures stay behind (D1091); scripts/handpass/ is kept — the lists and breaks.mjs live there (36 MB)
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/raptor-port/docs/img/
+            !/raptor-port/docs/handpass/
+            !/raptor-port/docs/mock/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: raptor-port/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Breaks
+        shell: bash
+        env:
+          LIST: ${{ needs.plan.outputs.list }}
+          PLANT: ${{ needs.plan.outputs.plant }}
+          NUMBERS: ${{ matrix.numbers }}
+          MACHINE: ${{ matrix.machine }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/results"
+          node scripts/ci/breaks-plan.mjs prepare "$LIST" "$PLANT" "$RUNNER_TEMP/list.json"
+          node scripts/handpass/breaks.mjs "$RUNNER_TEMP/list.json" "$NUMBERS" --json "$RUNNER_TEMP/results/breaks-$MACHINE.json" --machine "$MACHINE"
+      # the put-back proven on the machine itself: every broken line restored, nothing written into the project
+      - name: Nothing left changed
+        if: always()
+        shell: bash
+        run: |
+          left="$(git status --porcelain)"
+          if [ -n "$left" ]; then echo "FILES LEFT CHANGED:"; echo "$left"; exit 1; fi
+          echo "the project is as it was checked out"
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: breaks-${{ matrix.machine }}
+          path: ${{ runner.temp }}/results/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  report:
+    needs: [plan, break]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: raptor-port
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /raptor-port/scripts/ci/
+            /raptor-port/src/testing/unit-times.ts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch every machine's results
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: breaks-*
+          path: ${{ runner.temp }}/results
+          merge-multiple: true
+      - name: Report
+        shell: bash
+        env:
+          PLAN: ${{ needs.plan.outputs.plan }}
+          BREAK_JOB_RESULT: ${{ needs.break.result }}
+        run: |
+          printf '%s' "$PLAN" > "$RUNNER_TEMP/plan.json"
+          node scripts/ci/breaks-plan.mjs report "$RUNNER_TEMP/plan.json" "$RUNNER_TEMP/results"
