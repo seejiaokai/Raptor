@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import {
   checkList, parseOnly, readUnitTimes, breakCost, planMachines, applyPlant, PLANT_FILE,
   verdictOf, checkReports, parseMachines, BREAK_MINUTES, MAX_MINUTES, checkPlant, passedNames, hitsOf, checkJsonOut,
+  SETUP_MINUTES, UNBROKEN_MINUTES,
 } from './breaks-plan.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -112,6 +113,15 @@ test("each machine's time limit is 4 minutes a break plus room to set up, never 
   assert.equal(plan[0].minutes, MAX_MINUTES)
   const small = planMachines(list(2), [1, 2], 2, {})
   assert.ok(small.every(m => m.minutes >= BREAK_MINUTES * m.numbers.length && m.minutes < MAX_MINUTES))
+})
+
+// fix round 2 (the fresh Opus read's tidiness note): the set-up room held the unbroken run, which alone may take 10 of
+// its 12 minutes, so checkout and npm ci (about 3 on GitHub) could push a machine past its limit before any break ran
+test("the set-up room holds the unbroken run's own limit plus checkout and install, and breaks.mjs uses that limit", () => {
+  assert.equal(typeof UNBROKEN_MINUTES, 'number')
+  assert.ok(SETUP_MINUTES >= UNBROKEN_MINUTES + 3, `${SETUP_MINUTES} < ${UNBROKEN_MINUTES} + 3`)
+  const runner = readFileSync(join(here, '../handpass/breaks.mjs'), 'utf8')
+  assert.match(runner, /vitest\(guardFiles, UNBROKEN_MINUTES \* 60000\)/)
 })
 
 // ---------- the planted miss ----------

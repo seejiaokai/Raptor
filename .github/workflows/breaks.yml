@@ -67,7 +67,6 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /.github/
             /raptor-port/scripts/ci/
             /raptor-port/scripts/handpass/breaks/
             /raptor-port/src/testing/unit-times.ts
@@ -75,12 +74,9 @@ jobs:
         with:
           node-version: 22
       # The inputs reach the scripts through env, never written into a command (a typed value is never run as code).
-      # A hand start reads them from the form; a trial push (only ever on a throwaway branch, the trigger never on this
-      # file's own branch) reads them from that branch's .github/breaks-trial.json.
       - name: Inputs
         id: inputs
         env:
-          EVENT: ${{ github.event_name }}
           FORM_LIST: ${{ inputs.list }}
           FORM_ONLY: ${{ inputs.only }}
           FORM_MACHINES: ${{ inputs.machines }}
@@ -89,9 +85,7 @@ jobs:
           node -e '
             const fs = require("fs")
             const e = process.env
-            const t = e.EVENT === "workflow_dispatch"
-              ? { list: e.FORM_LIST, only: e.FORM_ONLY, machines: e.FORM_MACHINES, plant: e.FORM_PLANT }
-              : JSON.parse(fs.readFileSync("../.github/breaks-trial.json", "utf8"))
+            const t = { list: e.FORM_LIST, only: e.FORM_ONLY, machines: e.FORM_MACHINES, plant: e.FORM_PLANT }
             for (const k of ["list", "only", "machines", "plant"]) {
               const v = String(t[k] ?? "")
               if (/[\r\n]/.test(v)) throw new Error("the input " + k + " holds a line break")
@@ -106,7 +100,8 @@ jobs:
   break:
     needs: plan
     runs-on: ubuntu-latest
-    # 4 minutes a break (breaks.mjs's own limit) plus 12 for the set-up and the unbroken run, capped at 120 (the planner)
+    # 4 minutes a break (breaks.mjs's own limit) plus 14 for the set-up (about 3) and the unbroken run (its own limit,
+    # 10), capped at 120 — the planner's BREAK_MINUTES, SETUP_MINUTES, UNBROKEN_MINUTES
     timeout-minutes: ${{ matrix.minutes }}
     permissions:
       contents: read
@@ -177,8 +172,10 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout-cone-mode: false
+          # the lists too: the table names each break from its list
           sparse-checkout: |
             /raptor-port/scripts/ci/
+            /raptor-port/scripts/handpass/breaks/
             /raptor-port/src/testing/unit-times.ts
       - uses: actions/setup-node@v4
         with:
@@ -194,7 +191,8 @@ jobs:
         shell: bash
         env:
           PLAN: ${{ needs.plan.outputs.plan }}
+          LIST: ${{ needs.plan.outputs.list }}
           BREAK_JOB_RESULT: ${{ needs.break.result }}
         run: |
           printf '%s' "$PLAN" > "$RUNNER_TEMP/plan.json"
-          node scripts/ci/breaks-plan.mjs report "$RUNNER_TEMP/plan.json" "$RUNNER_TEMP/results"
+          node scripts/ci/breaks-plan.mjs report "$RUNNER_TEMP/plan.json" "$RUNNER_TEMP/results" "$LIST"

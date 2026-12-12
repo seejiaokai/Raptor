@@ -26,7 +26,7 @@ import { readFileSync, writeFileSync, rmSync, existsSync, mkdtempSync } from 'no
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { checkList, parseOnly, verdictOf, passedNames, hitsOf, checkJsonOut } from '../ci/breaks-plan.mjs'
+import { checkList, parseOnly, verdictOf, passedNames, hitsOf, checkJsonOut, UNBROKEN_MINUTES } from '../ci/breaks-plan.mjs'
 
 // A WRITE THAT FAILS IS TRIED AGAIN. On Windows a file another program has just touched (a virus scanner, an editor's
 // watcher) can refuse an open for a moment — "UNKNOWN: unknown error, open". On 8 Oct 26 that struck the write that
@@ -98,7 +98,7 @@ let unbroken = { ok: true, seconds: 0, files: guardFiles.length }
 let passedUnbroken = new Set()
 if (guardFiles.length) {
   console.log(`The guard tests unbroken first (${guardFiles.length} files)…`)
-  const g = vitest(guardFiles, 600000)
+  const g = vitest(guardFiles, UNBROKEN_MINUTES * 60000)
   const v = verdictOf(g.run, guardFiles)
   passedUnbroken = passedNames(g.run.report)
   unbroken = { ok: v.verdict === 'NOT CAUGHT', seconds: g.seconds, files: guardFiles.length, detail: v.verdict === 'NOT CAUGHT' ? '' : `${v.verdict} — ${v.detail}${v.names.length ? `: ${v.names.join('; ')}` : ''}` }

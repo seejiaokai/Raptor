@@ -21,10 +21,12 @@ import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
 
-/* a break's own time limit is breaks.mjs's 240 s, so a machine needs about 4 minutes a break at worst; the set-up
-   (checkout, npm ci) and the unbroken run of its guard files come on top; 120 minutes is the most any machine waits */
+/* a break's own time limit is breaks.mjs's 240 s, so a machine needs about 4 minutes a break at worst; on top come the
+   unbroken run of its guard files (its own limit, UNBROKEN_MINUTES, which breaks.mjs uses) and the set-up before it
+   (checkout and npm ci, about 3 minutes on GitHub's machines — 4 allowed); 120 minutes is the most any machine waits */
 export const BREAK_MINUTES = 4
-export const SETUP_MINUTES = 12
+export const UNBROKEN_MINUTES = 10
+export const SETUP_MINUTES = UNBROKEN_MINUTES + 4
 export const MAX_MINUTES = 120
 /* what one vitest run costs before its first test: starting, transforming the app's modules (measured on GitHub's
    machines, about 15 s) — so a break of tiny files is not dealt as if it were free */
