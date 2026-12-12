@@ -148,6 +148,9 @@ lands on the short form, which names the section here. The rulings behind each l
 - Nothing merges until GitHub's run is green and he has said "merge live" (a notes-only pull request: D1407, a
   rules-diet step's rewording of his rulings among them, D3603 — never on an unattended run, D1980); a red run is fixed before his look is asked for (D1086).
 - GitHub's machines download the project without the walks' pictures, which no check reads (D1091).
+- The six adapted browser probes and the speed check run in that run too, in its Tracker job, whenever the full check
+  runs — no longer on his PC by hand. The break tests (`breaks.yml`) and the walk trial
+  (`walk-trial.yml`) are started by hand, never by a push (D3500); walks stay on his PC (D1797, D3970).
 - The run that counts is the one on the branch's last pushed commit; fixes found during the walk are batched and pushed
   only once the run in progress has finished (D151).
 - A small follow-up fix on an open pull request whose whole set has already passed runs only the tests it touches

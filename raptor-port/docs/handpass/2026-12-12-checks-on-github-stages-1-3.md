@@ -104,6 +104,28 @@ without a shell); Opus F2 (a break whose file is gone is SKIPPED, not a crash). 
 Then a narrow read of both fix rounds by a fresh Opus that wrote neither (a fix is new code, §5), GitHub's run green on
 the last pushed commit, and his look.
 
+## Fix round 2 (chat 370, 12 Dec 26)
+
+`main` brought in first (commit 776ecde63: record files only; the general page's limit 44200 → 44250 under D3601).
+GitHub's full run on that merge (c60c50561) green — the Leave War phone test that failed on c369246e6 passed: a one-off.
+Each finding reproduced first, then a failing test, then the fix; every part its own commit.
+
+| Finding | Disposition (§4 point 5) | Reproduced | Test red first → fix |
+|---|---|---|---|
+| Astra 5, Opus tidiness (walk trial's form) | confirmed-new | the old check ACCEPTED `--eval=process.exit(0)` as the script, an empty pictures folder, `src`, port 80 | `scripts/ci/walk-trial.test.mjs` (module absent) → `walk-trial.mjs inputs`: a walk script under `scripts/handpass/`, a fresh folder under `docs/img/handpass/`, a port 1024–65535, plain-word arguments |
+| Astra 20 (walk trial's server) | confirmed-new | the old wait ACCEPTED an older server answering on 4196 | 3 tests → `port-free`, then `served`: this build's `dist/index.html`, served while the step's own vite process lives — proved against a real vite preview on his PC |
+| Opus tidiness (break job) | confirmed-new | set-up room 12 min held the unbroken run's own 10 plus about 3 of set-up | planner test (name not exported) → `UNBROKEN_MINUTES` 10, used by `breaks.mjs`; `SETUP_MINUTES` 14; the report given the list (proved on his PC); the dead trial-file branches and `/.github/` checkout gone |
+| Astra 9, Opus tidiness (probes gate) | confirmed-new | a pass then a fail, exit 0, read as passed | 2 tests → exactly one verdict line, and it the pass; output read as text |
+| Astra 7 (speed check) | confirmed-pre-existing (on `main`; reachable as a gate since this job) | a missing board read −1 nodes; an unmoved week read "held" | 3 tests → `probes/perf-verdicts.cjs`; GitHub's last log: board 1082 nodes, week 400 → 400, so the app passes |
+| Astra 16 (secrets: a key only a mid-branch merge adds, removed later) | confirmed-pre-existing (31 Oct design) | real gitleaks 8.30.1 on his PC: GREEN, missed | self-test check 6 → a third pass, every merge of the range as git's remerge diff: found in that merge, main's old line not re-read (a first-parent diff would) |
+| Astra 17 (secrets: history skipped after a red change scan) | confirmed-pre-existing | GitHub's rule: an `if:` with no status check needs every step before it green | self-check's workflow read → `!cancelled()` and the download's own success |
+| Astra 15 (secrets self-test 5d) | confirmed-new (a test that could not fail) | 5d's fake was side's own, found by the commits pass | 5d rebuilt as a pull request runs (range base..head), a fake only the test merge holds; with the landed pass switched off in a scratch run, 5d and 3 go red (file restored byte for byte) |
+| Astra 6 (secrets: a change over 300 commits downloads the pictures) | confirmed-new, kept by design | read from the workflow | none — the measured trade-off (2 min against 6–15 fetching file by file), in line with D1091's aim of saving time; a by-id download of a range's text files is a later improvement (it must survive git's rename detection with lazy fetching off) |
+| Astra 10 = Opus F4 (records) | confirmed-new | the item, the two guides and the shipping steps said nothing of the new jobs | the item's chat 370 paragraph; `walk-scripts.md` §9, `bug-check-order.md` §8 item 4, `shipping-steps.md` §The checks |
+
+Checks on his PC: `node --test` — walk trial 11/11, break planner 40/40, probes gate 14/14; the secrets self-test with
+the real gitleaks PASS, its scanner-free self-check 8/8.
+
 ## Walk
 
 Walk: NONE needed for the app — no screen changed (LOOK, no screen); the stage-3 trial walk was run on both routes as
