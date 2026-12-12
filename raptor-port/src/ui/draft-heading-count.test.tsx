@@ -58,7 +58,7 @@ describe('D3501 + D3502 — the History button takes the plain count\'s place', 
     expect(b.textContent!.trim(), 'no word "History" beside it').toBe('')
     expect(b.dataset.chgday).toBe(String(FRI))
     expect(b.dataset.chgtab).toBe('all')
-    expect(b.getAttribute('aria-label'), 'a screen reader still hears what it is').toMatch(/history/i)
+    /* no spoken words checked or written for it: no screen-reader work anywhere from 2 Dec 26 (his D3071) */
   })
   it('a change and its Undo: the day keeps the History button (it has history), still no number (reading (b), D3461)', () => {
     as('saber')

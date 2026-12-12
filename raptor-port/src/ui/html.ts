@@ -1951,10 +1951,11 @@ export function dayStatParts(di:any,ed:any){
            nothing. It replaces both the plain "N changes" chip and the hidden room a put-back day kept for it: the heading's
            parts sit in fixed places now (D3498), so nothing needs keeping room. Not on a version look (PV): the issued face
            of a published day on View-only Sched still carries nothing — whether it shows the button is his open reading of
-           D3501, not yet answered. Its hover and spoken words: Opus's drafts as a fresh Fable adjusted them (D2441, chat 368 —
-           docs/superpowers/briefs/2026-12-12-draft-count-words-round.md, W1 and W2), for his look. */
+           D3501, not yet answered. Its hover words: Opus's draft as a fresh Fable adjusted it (D2441, chat 368 —
+           docs/superpowers/briefs/2026-12-12-draft-count-words-round.md, W1), for his look. No spoken words: no
+           screen-reader work anywhere from 2 Dec 26 (his D3071), so W2's label is not written. */
         : (!PV&&viewer&&(cc.all||chgDayHasLines(di)))
-          ? `<button class="dpend dpendbtn dchg dhist" data-chgday="${di}" data-chgtab="all" aria-haspopup="dialog" aria-label="History for ${d.dow}" title="History: every change on ${d.dow}, and who made it">${glyphSvg(HIST_INNER)}</button>`
+          ? `<button class="dpend dpendbtn dchg dhist" data-chgday="${di}" data-chgtab="all" aria-haspopup="dialog" title="History: every change on ${d.dow}, and who made it">${glyphSvg(HIST_INNER)}</button>`
           : '';
     const sgOK=daySigned(di);
     /* [END-TIME-GUARD] (his D2855 E1, D2853): the greyed Publish day / Publish AL still takes a press while an item on the
