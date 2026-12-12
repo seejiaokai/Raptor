@@ -412,16 +412,20 @@ A refactor, a storage-only change, "leave the other sizes exactly as they are":
 The rule is the order's §8, item 4. The runners are `scripts/handpass/breaks.mjs` and `breaks-browser.mjs`, each fed a
 list.
 
-- **`breaks.mjs` runs the list's guard tests unbroken first, and counts a break CAUGHT only from vitest's own report:**
-  a failed assertion in a test that passed unbroken. A timeout, a file that did not load or ran no test, or guards
-  already failing unbroken is ERROR, never CAUGHT; a break whose `find` is not in its file exactly once, or whose file
-  is gone, is SKIPPED. Any break not CAUGHT ends the run red (exit 1), on his PC as on GitHub ([CHECKS-ON-GITHUB],
-  D3500).
+- **`breaks.mjs` first runs the chosen breaks' guard tests unbroken, and counts a break CAUGHT only from vitest's own
+  report:** a test that failed, other than by timing out, and had passed unbroken — check it failed at the assertion
+  that matters (the order's §8 item 4). A run cut by its time limit, tests that failed only by timing out, a file that
+  did not load or ran no test, or guards already failing unbroken is ERROR; a break whose `find` is not in its file
+  exactly once, or whose file is gone, is SKIPPED. ERROR and SKIPPED prove nothing either way: fix the cause (or
+  re-target the `find`) and run that break again; only NOT CAUGHT — its tests stayed green — is a rule with no test,
+  read by the four readings below. Any break not CAUGHT ends the run red (exit 1), on his PC as on GitHub
+  ([CHECKS-ON-GITHUB], D3500).
 - **A unit list can run on GitHub's machines instead, split across up to eight** — the branch pushed with the list and
   the code it breaks: `gh workflow run breaks.yml --ref <branch> -f list=scripts/handpass/breaks/<list>.json
   [-f only=1,4,7] [-f machines=4]`. Read the run's summary — on the run's page, or printed in its `report` job's log
-  (`gh run view <id> --log`): one table, every break's result and machine, red unless every break is CAUGHT and every
-  machine reported; each machine's results: `gh run download <id>`. Nothing broken leaves a machine. Browser and walk
+  (`gh run view <id> --log`): one table of the results that came back, by break and machine, red unless every break is
+  CAUGHT and every machine reported — a machine that sent nothing has no rows, so read "What is wrong" under the
+  table; each machine's results: `gh run download <id>`. Nothing broken leaves a machine. Browser and walk
   lists stay on his PC for now ([BREAKS-BROWSER-ON-GITHUB]).
 
 - **Commit first, and break where nobody is reading.** The runner restores the exact bytes it changed. By hand,

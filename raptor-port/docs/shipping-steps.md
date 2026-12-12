@@ -148,7 +148,7 @@ lands on the short form, which names the section here. The rulings behind each l
 - Nothing merges until GitHub's run is green and he has said "merge live" (a notes-only pull request: D1407, a
   rules-diet step's rewording of his rulings among them, D3603 — never on an unattended run, D1980); a red run is fixed before his look is asked for (D1086).
 - GitHub's machines download the project without the walks' pictures, which no check reads (D1091).
-- GitHub's run holds the six adapted browser probes and the speed check too, as steps of its Tracker job
+- GitHub's run holds the six adapted browser probes and the speed check too, in one step of its Tracker job
   (`scripts/ci/probes-gate.mjs`; either failing turns that job red) — no longer only on his PC, by hand. The break
   tests (`breaks.yml`) and the walk trial (`walk-trial.yml`) are started by hand, never by a push (D3500); walks stay
   on his PC (D1797, D3970).
