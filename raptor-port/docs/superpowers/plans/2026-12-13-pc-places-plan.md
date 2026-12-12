@@ -1,7 +1,7 @@
 # [PC-PLACES] — where walks and checks run, and how chats share his PC (chat 376, 13 Dec 26)
 
 His rulings: D3993 (finished desktop walk scripts go to GitHub's Windows machines by themselves when his PC is busy)
-and D3994 (his PC moves from one chat at a time to booked places once a short trial passes). The evidence: the second
+and D3994 (his PC moves from the one checks lock to booked places once a short trial passes). The evidence: the second
 walk trial, `raptor-port/docs/handpass/2026-12-13-walk-trial-2.md`. Three blind reads shaped the plan below, each blind
 to the others — Astra and a fresh Opus red-teamed chat 376's first proposal; a fresh Fable designed the wider question
 (what needs a lock, how chats decide among themselves); their briefs and reports are kept whole at the end.

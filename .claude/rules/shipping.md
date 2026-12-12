@@ -98,9 +98,9 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 - **Before the full unit suite, a browser-test run of more than one file, the Tracker smoke or a fanned-out walk, open
   the steps and take the checks lock.** Anything else that builds — even one browser-test file — waits until the lock
   is free; one unit test file, a typecheck or one walk script on a build already served needs none. Held: wait, never
-  start alongside — a finished desktop walk script goes to GitHub's Windows machines past 2½ minutes or an unknown
-  wait (D3993). Release a lock you took when the run ends, pass or fail; a stale lock: the steps (D228); booked places
-  replace this lock once [PC-PLACES] is live (D3994).
+  start alongside — a finished desktop walk script goes by itself to GitHub's Windows machines if the wait passes about
+  2½ minutes or is unknown (D3993). Release a lock you took the moment the run ends, pass or fail; a stale lock: the
+  steps (D228); booked places replace this lock once [PC-PLACES] is live (D3994).
 - A guard refuses a full run without the lock, a build while another chat holds it, a push that would land on `main`
   and a push while that branch's checks run ([PUSH-LOCK-GUARD], D976). It is a backstop, not the rule: every rule here
   is kept by hand all the same.
