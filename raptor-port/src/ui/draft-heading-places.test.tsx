@@ -37,11 +37,11 @@ const before = (a: Element | null, b: Element | null) => !!a && !!b && !!(a.comp
 beforeAll(() => {
   initStore()
   setSession({ user: 'ad', role: 'admin' } as any)
-  pristine = JSON.parse(JSON.stringify(DAYS))
+  pristine = structuredClone(DAYS)
   inputs0 = JSON.stringify(INPUTS)
 })
 beforeEach(() => {
-  DAYS.length = 0; JSON.parse(JSON.stringify(pristine)).forEach((d: any) => DAYS.push(d))
+  DAYS.length = 0; structuredClone(pristine).forEach((d: any) => DAYS.push(d))
   INPUTS.length = 0; JSON.parse(inputs0).forEach((i: any) => INPUTS.push(i))
   SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}; SCHED.als = []
   SCHED.al = 0; SCHED.dayOK = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.orig = {}; SCHED.cur = {}
