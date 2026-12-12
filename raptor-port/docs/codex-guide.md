@@ -53,29 +53,38 @@ script is built, in Git Bash:
 ## When you build — only on his word
 
 - **The Model B trial (his D3941, 12–26 Dec 26):** Astra builds the ordinary and medium-risk jobs, a Claude chat
-  running each; high-risk work stays Fable's. A fresh, blind Opus reads every Astra build, Astra never its own — where
-  a build needs two readers a fresh, blind Fable takes Astra's seat, and its walk's scenarios are a fresh Fable's and
-  a fresh Opus's (the agent's readings). The chat keeps the bug check, the records and the questions to him (as he was
-  told). The agent's readings, for a trial build only: the chat's work order is his word for it; Astra builds in the
-  chat's working folder, on its branch, writes no `HANDOFF.md` block and commits nothing — its last message says what
-  it changed and what it checked; the chat reads the diff, commits and pushes. For any other build `AGENTS.md`'s
-  `codex/` branch and "When you stop", and the bug check and the questions in the bullets below, stand as written.
-- **Every work order for Astra carries its rules pages (his D3942).** The Claude chat writes the order, then, in Git
-  Bash at the root of the job's working folder, makes the full order and starts Astra only if it was made — the order
-  on Astra's input, never as an argument (a long one passes Windows' limit):
+  running each; high-risk work stays Fable's; no trial build starts until the rules loader below is live on `main`
+  (his D3942). A fresh, blind Opus reads every Astra build, Astra never its own — where a build needs two readers a
+  fresh, blind Fable takes Astra's seat, and whenever its walk needs scenarios, a fresh, blind Fable and a fresh, blind
+  Opus design them (the agent's readings). The chat keeps the bug check, the records and the questions to him (as he
+  was told). The agent's readings, for a trial build only: the chat's work order is his word for it; Astra builds in
+  the chat's working folder, on its branch, writes no `HANDOFF.md` block and commits nothing — its last message says
+  what it changed, what it checked and any read still owed; the chat reads the diff, commits and pushes. For any other
+  build `AGENTS.md`'s `codex/` branch and "When you stop", and the bug check, the questions and the `OWED` line in the
+  bullets below, stand as written.
+- **Every work order for Astra carries its rules pages (his D3942).** The Claude chat, in Git Bash at the root of the
+  job's working folder, keeping the order and its full form in its own folder under `D:\raptor-work\` (D3373):
+  1. Lists the pages: `node raptor-port/scripts/astra-rules.mjs <files>` — the files the job will touch, with
+     `--screen` for every screen job.
+  2. Searches the rulings by subject for every file it names as covered by no area page, and puts what applies in the
+     order (the agent's reading).
+  3. Makes the full order and starts Astra only if it was made — the order on Astra's input, never as an argument (a
+     long one passes Windows' limit). For example, a screen job:
 
-  ```
-  node raptor-port/scripts/astra-rules.mjs --order "<order.md>" --out "<full.md>" [--screen] [--item <ID>] <files> && codex exec -m gpt-6.3-astra -c model_reasoning_effort=high -s workspace-write -C "<the job's working folder>" --json -o "<report>" - < "<full.md>" > "<log>" 2>&1
-  ```
+     ```
+     node raptor-port/scripts/astra-rules.mjs --order "D:/raptor-work/375-x/order.md" --out "D:/raptor-work/375-x/full.md" --screen --item LOOK-CLOSE-KEYS raptor-port/src/ui/interactions.ts && codex exec -m gpt-6.3-astra -c model_reasoning_effort=high -s workspace-write -C "C:/path/to/the/job's/working/folder" --json -o "D:/raptor-work/375-x/report.md" - < "D:/raptor-work/375-x/full.md" > "D:/raptor-work/375-x/log.txt" 2>&1
+     ```
 
-  `<files>` are those the job will touch; `--screen`, given for every screen job, adds the design rules; `--item` adds
-  the job's backlog item and its look-only rows. The loader appends, each whole, the general how-we-work page first,
-  then every rules page whose `paths:` match those files, and names any file no area page covers. The agent's
-  readings: before Astra starts, the chat still searches the rulings by subject for any not tied to an area, first for
-  the files the loader names; the fresh Opus reader still checks the build against the rulings; after the build the
-  chat runs the loader there with `--diff <base>` (`origin/main`, or the branch the job's was cut from), and any page
-  it lists that the order lacked goes into the reader's brief and back to Astra, to check its build against. A build
-  order without its "The rules for this job" section: stop and say so before you change anything.
+     Leave out `--screen` for a job that is not screen work and `--item` for a job with no backlog item; `--item`
+     adds the job's item and its look-only rows. The loader appends, each whole, the general how-we-work page first,
+     then every rules page whose `paths:` match those files.
+  4. After the build: `node raptor-port/scripts/astra-rules.mjs --diff HEAD --against "<full.md>"` lists every
+     file Astra changed that the order did not name, and the pages they bring; it exits 3 when there is any. The chat
+     searches the rulings for each such file, and what applies goes into the reader's brief and back to Astra, to check
+     its build against (the agent's readings).
+
+  The fresh Opus reader still checks the build against the rulings (the agent's reading). A build order without its
+  "The rules for this job" section: stop and say so before you change anything.
 - For that job, take the builder's tasks. What Codex writes, Opus 5.5 reviews; the arrangement of 2–5 Oct 26 (D496)
   stays over. Keep every independent read the rules require: for high-consequence code Codex wrote, the checking order's
   §4a has Opus read it beside a fresh Codex inspector whose model did not write it. The writer never counts as a
