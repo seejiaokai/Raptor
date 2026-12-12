@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A day's History button — for your look</title>
-<meta name="claude:search" content="A look page for a scheduling app: one question with pictures of the real app on a phone and a desktop, showing where a History clock button would sit on the published face of a day, what it opens, and a recommended answer.">
+<meta name="claude:search" content="A look page for a scheduling app: one question with pictures of the real app on a phone and a desktop, comparing today's solid orange 'new' count on a day's heading with the same count drawn in the quieter amber of the 'pending' count, and a recommended answer.">
 <style>
-/* VOICE: plain, calm, short cards — the question, an example, the pictures, A and B
+/* VOICE: plain, calm, short cards — the question, an example, the pictures, A, B, C
    COLOUR and TYPE: the app's dark ground, cyan for what a picture marks, gold for "recommended"; system font
    LAYOUT: one column; what to answer at the top; one card */
 :root{color-scheme:dark;--bg:#0d1117;--card:#161b22;--line:#2b3440;--ink:#e6edf3;--soft:#9aa7b4;--cyan:#22d3ee;--gold:#e3c14a}
@@ -30,11 +30,11 @@ p{margin:6px 0}
 .tag{display:inline-block;font-size:13px;font-weight:700;color:#1a1400;background:var(--gold);border-radius:5px;padding:0 6px;margin-left:6px;vertical-align:2px}
 figure{margin:10px 0 0}
 figure img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
-.tall img{max-width:340px}
 figcaption{font-size:14px;color:var(--soft);margin-top:4px}
 .new{color:var(--cyan);font-weight:700}
 ul.facts{margin:14px 0 0;padding-left:20px}
 ul.facts li{margin:6px 0}
+.done{margin-top:30px;padding-top:12px;border-top:2px solid var(--line);color:var(--soft);font-size:15px}
 a{color:var(--cyan)}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;flex-direction:column;z-index:9}
 #zoom.on{display:flex}
@@ -47,49 +47,52 @@ a{color:var(--cyan)}
 </head>
 <body>
 <main>
-<h1>View-only Sched: the History button on a published day</h1>
-<p class="soft">Round 5 · 12 Dec 26 · pictures of the real app. The clock inside the dashed cyan line is drawn in; everything else is the app as built.</p>
+<h1>A day's "new" count: the pending colours?</h1>
+<p class="soft">Round 5 · 12 Dec 26 · pictures of the real app. In the "Drawn" pictures only the "new" count's colours are changed; everything else is the app as built. The dashed cyan line only marks what to look at.</p>
 
 <div class="now">
 <strong>What to answer now: one question</strong>
 <ol>
-<li><span class="qn">R1</span>Build the History button on View-only's published face as drawn? <b>Recommend A</b>, yes. <a href="#r1">Card</a></li>
+<li><span class="qn">R2</span>"N new" in the pending colours instead of solid orange? <b>Recommend A</b>, yes, the heading's count only. <a href="#r2">Card</a></li>
 </ol>
 </div>
 
-<div class="q" id="r1">
-<h3><span class="qn">R1</span>Build the History button on View-only Sched's published face as drawn?</h3>
-<p class="ex"><b>When it happens:</b> a member checks a published day on View-only Sched, usually on his phone, most days. You ruled that this face shows the History button too: the clock alone, no count.</p>
-<p class="ex"><b>Example:</b> Ranger (member) opens View-only Sched on Wednesday, published as AL6, with one change waiting to go out as AL7.</p>
+<div class="q" id="r2">
+<h3><span class="qn">R2</span>Should a day's "N new" use the same colours as "N pending"?</h3>
+<p class="ex"><b>When it happens:</b> every time someone opens a schedule page after another person changed a day. A scheduler sees it many times a day.</p>
+<p class="ex"><b>Example:</b> Saber (admin) opens Edit Schedule. Tuesday reads "2 new": someone else changed it since Saber last looked. Wednesday reads "1 pending".</p>
 
 <h4>On your iPhone</h4>
 <div class="pair">
-<figure><img src="img/r5/P-wed-1-issued-today.png" alt="Wednesday's heading on a phone, published face, no History button"><figcaption>1 · Today: no way into Wednesday's history from here.</figcaption></figure>
-<figure><img src="img/r5/P-wed-3-issued-with-history.png" alt="The same heading with the History clock drawn in, marked"><figcaption>2 · <span class="new">Drawn:</span> the clock where the working draft shows "1 pending".</figcaption></figure>
+<figure><img src="img/r5/new-P-edit-tue-1-today.png" alt="Tuesday's heading on a phone: 2 new as a solid orange pill, marked"><figcaption>1 · Today: "2 new", solid orange.</figcaption></figure>
+<figure><img src="img/r5/new-P-edit-tue-2-proposed.png" alt="The same heading: 2 new in light amber on a faint tint with a thin outline, marked"><figcaption>2 · <span class="new">Drawn:</span> "2 new" in the pending colours.</figcaption></figure>
 </div>
+<figure><img src="img/r5/new-P-edit-wed-pending.png" alt="Wednesday's heading on a phone with 1 pending marked" style="max-width:50%;min-width:280px"><figcaption>3 · For comparison: Wednesday's "1 pending", as built.</figcaption></figure>
 
 <h4>On your PC</h4>
-<figure><img src="img/r5/D-wed-1-issued-today.png" alt="Wednesday's heading on a PC, published face, no History button"><figcaption>3 · Today.</figcaption></figure>
-<figure><img src="img/r5/D-wed-3-issued-with-history.png" alt="The same heading on a PC with the History clock drawn in, marked"><figcaption>4 · <span class="new">Drawn:</span> the clock before the AL6 tag, where View-only's other days already show it.</figcaption></figure>
+<figure><img src="img/r5/new-D-edit-tue-1-today.png" alt="Tuesday's heading on a PC: 2 new solid orange, marked"><figcaption>4 · Today.</figcaption></figure>
+<figure><img src="img/r5/new-D-edit-tue-2-proposed.png" alt="Tuesday's heading on a PC: 2 new in the pending colours, marked"><figcaption>5 · <span class="new">Drawn.</span></figcaption></figure>
 
-<h4>What pressing it opens</h4>
-<figure class="tall"><img src="img/r5/P-wed-4-pressed.png" alt="The changes window for Wednesday, open on All changes"><figcaption>5 · Pressed on the drawing: Wednesday's changes open on "All changes", as the clock does on every other day. Ranger can also see the "To go out · AL7" tab, read only.</figcaption></figure>
-
-<h4>No count on the published face, even when something is new to him</h4>
-<p class="ex">Monday: on the working draft Ranger sees "7 new". On the published face he sees the clock alone, as you ruled.</p>
+<h4>A member on View-only Sched, Monday's working draft</h4>
 <div class="pair">
-<figure><img src="img/r5/P-mon-2-working-built.png" alt="Monday's working draft on a phone with 7 new marked"><figcaption>6 · Monday, working draft: "7 new" (built today).</figcaption></figure>
-<figure><img src="img/r5/P-mon-3-issued-with-history.png" alt="Monday's published face on a phone with the History clock drawn in"><figcaption>7 · <span class="new">Drawn:</span> Monday as issued, the clock alone.</figcaption></figure>
+<figure><img src="img/r5/new-P-view-mon-1-today.png" alt="Monday's working draft on a phone: 7 new solid orange, marked"><figcaption>6 · Today: "7 new" (the picture you looked at).</figcaption></figure>
+<figure><img src="img/r5/new-P-view-mon-2-proposed.png" alt="Monday's working draft on a phone: 7 new in the pending colours, marked"><figcaption>7 · <span class="new">Drawn.</span></figcaption></figure>
 </div>
 
 <ul class="facts">
-<li>The heading stays the same height with the clock: 73 on your iPhone, 42 on your PC (measured, both days).</li>
-<li>The grey version box with the big triangle on your iPhone is how it looks today. Its dark redesign is a job of its own, not part of this.</li>
+<li>A day never shows "N new" and "N pending" at the same time: it shows one or the other. So the word tells them apart.</li>
+<li>The same change on Edit Schedule, View-only Sched and the Scheduler Board.</li>
 </ul>
 
-<div class="choice rec"><span class="letter">A</span><b>Build it as drawn.</b> <span class="tag">Recommended</span></div>
-<div class="choice"><span class="letter">B</span><b>Change something first.</b> Tell me what.</div>
+<h4>Also solid orange today, left as they are unless you say</h4>
+<figure><img src="img/r5/new-P-window-tags.png" alt="The changes window: a group's solid NEW tag and gold dots before each new line, marked by position"><figcaption>8 · Inside the changes window: the solid "NEW" tag on a group, and a gold dot before each new line. The admin's top-bar clock also shows its number in solid orange, and the gold dot inside "1 pending" stays gold.</figcaption></figure>
+
+<div class="choice rec"><span class="letter">A</span><b>Yes, the heading's count only.</b> The window's "NEW" tags stay solid: in a long list they are what makes a new group easy to find. <span class="tag">Recommended</span></div>
+<div class="choice"><span class="letter">B</span><b>Yes, and the window's "NEW" tags and the clock's number too.</b></div>
+<div class="choice"><span class="letter">C</span><b>Keep today's solid orange.</b></div>
 </div>
+
+<p class="done"><b>Answered:</b> R1, the History button on View-only's published day, built as drawn (your "R1 A").</p>
 </main>
 <div id="zoom" role="dialog" aria-modal="true" aria-label="Picture, full size"><div class="bar"><button type="button" id="zclose">Close</button></div><div class="wrap"><img id="zimg" alt=""></div></div>
 <script>
