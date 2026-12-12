@@ -78,13 +78,15 @@ export function checkScripts(list, single, disk) {
 
 /* THE TIME ZONE ([PC-PLACES] step 1, his D3993): GitHub's machines keep UTC, so a walk reading "today" on a Windows
    machine would read another date than his PC (the second trial: 17:03 UTC was about 01:00 the next day there). The
-   send command passes his PC's own zone (`tzutil /g`); the Windows job sets it before serving. It is a plain Windows
-   zone name or nothing (UTC kept) — it reaches a command line, so nothing else passes. Pure. */
-export const ZONE_RE = /^[A-Za-z][A-Za-z0-9 .()+_-]{0,59}$/
+   send command passes his PC's clock as an OFFSET from UTC — "UTC+08:00" — never its zone's name: the run page is
+   public, and a zone's name is a place, which beside the squadron's aircraft would help name the unit (his D58; his
+   commit times already show the offset). The Windows job picks a zone at that offset now and sets it before serving.
+   An offset or nothing (UTC kept). Pure. */
+export const ZONE_RE = /^UTC[+-](0\d|1[0-4]):(00|15|30|45)$/
 export function checkZone(z) {
   const v = String(z ?? '')
   if (v === '') return []
-  return ZONE_RE.test(v) ? [] : [`the time zone must be a plain Windows zone name — not ${shown(v)}`]
+  return ZONE_RE.test(v) ? [] : [`the time zone must be an offset from UTC, as UTC+08:00 — not ${shown(v)}`]
 }
 
 /* A typed value as it is printed to the run's log: quoted, on one line. GitHub reads a log line that starts with "::"

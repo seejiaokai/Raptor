@@ -50,7 +50,7 @@ on:
         required: false
         default: 'docs/img/handpass/2026-12-03-traffic-frozen/C/g4-D'
       zone:
-        description: "Windows only: the time zone to walk in, a Windows zone name as `tzutil /g` gives it (the send command passes his PC's own); empty keeps GitHub's UTC"
+        description: "Windows only: the clock's offset from UTC to walk at, as UTC+08:00 (the send command passes his PC's own; never a zone's name, a place on a public page); empty keeps GitHub's UTC"
         required: false
         default: ''
 
@@ -221,17 +221,24 @@ jobs:
           FORM_PICTURES: ${{ inputs.pictures }}
           FORM_ZONE: ${{ inputs.zone }}
         run: node scripts/ci/walk-trial.mjs inputs
-      # His PC's time zone ([PC-PLACES] step 1, his D3993): GitHub's machines keep UTC, so a walk reading "today" would
-      # read another date than his PC. The zone was checked by the Inputs step (a plain Windows zone name or nothing);
-      # it is handed to tzutil from the environment, never written into the command, and set for the whole machine
-      # before anything that reads the clock starts.
+      # His PC's clock ([PC-PLACES] step 1, his D3993): GitHub's machines keep UTC, so a walk reading "today" would read
+      # another date than his PC. The Inputs step checked the offset (UTC±hh:mm or nothing); here a zone with that offset
+      # NOW is picked and set for the whole machine, before anything that reads the clock starts. Only the offset is
+      # printed — the zone picked is a place, and this page is public (his D58).
       - name: Time zone
         if: env.W_ZONE != ''
         shell: pwsh
         run: |
-          tzutil /s "$env:W_ZONE"
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          tzutil /g
+          $m = [regex]::Match($env:W_ZONE, '^UTC([+-])(\d{2}):(\d{2})$')
+          if (-not $m.Success) { Write-Output 'REFUSED: the offset is not UTC±hh:mm'; exit 1 }
+          $mins = [int]$m.Groups[2].Value * 60 + [int]$m.Groups[3].Value
+          if ($m.Groups[1].Value -eq '-') { $mins = -$mins }
+          $off = [TimeSpan]::FromMinutes($mins)
+          $tz = Get-TimeZone -ListAvailable | Where-Object { $_.GetUtcOffset([DateTime]::UtcNow) -eq $off } | Select-Object -First 1
+          if (-not $tz) { Write-Output "REFUSED: no time zone is at $env:W_ZONE now"; exit 1 }
+          Set-TimeZone -Id $tz.Id
+          if ((Get-TimeZone).GetUtcOffset([DateTime]::UtcNow) -ne $off) { Write-Output 'REFUSED: the clock did not take the offset'; exit 1 }
+          Write-Output "the clock now reads $env:W_ZONE"
       - name: Install
         run: npm ci
       - name: Browser cache

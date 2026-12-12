@@ -17,9 +17,9 @@
       account's machines also run every pull request's checks, which gate merges.
    3. THE SEND. The current commit is pushed to a fresh spare branch of its own, walk/<chat>-<UTC time>, never the job's
       own branch: a push there restarts its pull request's checks (D151), and two sends on one branch would queue behind
-      each other (the job's queue is per branch). The walk job starts there on Windows, in this PC's time zone
-      (`tzutil /g`) — GitHub's machines keep UTC, and a walk reading "today" would read another date (the trial's 17:03
-      UTC was about 01:00 the next day on his PC).
+      each other (the job's queue is per branch). The walk job starts there on Windows, at this PC's offset from UTC
+      ("UTC+08:00" — never the zone's name, a place, on a public run page: his D58) — GitHub's machines keep UTC, and a
+      walk reading "today" would read another date (the trial's 17:03 UTC was about 01:00 the next day on his PC).
    4. THE WAIT. If no walk machine has started within 2 minutes, the run is cancelled and the walk goes back to the PC
       (exit 4): a GitHub busy with every chat's checks may be slower than waiting. Then it waits for the run to end.
    5. THE PICTURES. Every machine's pictures and log are downloaded to --out, with the run's record of times, and the
@@ -63,8 +63,13 @@ export function checkSend({ dirty, workflowText, active }) {
   if (active >= MAX_SENDS) why.push(`${active} walks are already on GitHub (at most ${MAX_SENDS} at once): wait for one, or walk on the PC`)
   return why
 }
-/* a Windows time-zone name, or nothing — kept with the walk job's other form rules (walk-trial.mjs) */
+/* the time zone: an offset from UTC or nothing — kept with the walk job's other form rules (walk-trial.mjs) */
 export { checkZone, ZONE_RE }
+/* this PC's clock as UTC±hh:mm, from Date's own offset (minutes BEHIND UTC, so -480 is UTC+08:00). Pure. */
+export function zoneOf(offsetMinutes) {
+  const ahead = -offsetMinutes, sign = ahead < 0 ? '-' : '+', a = Math.abs(ahead)
+  return `UTC${sign}${String(Math.floor(a / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}`
+}
 /* has any walk machine started? (the plan job is not a walk) Pure. */
 export function walkPickedUp(jobs) {
   return (jobs || []).some(j => /^walk/.test(String(j.name || '')) && !!j.started_at)
@@ -110,8 +115,7 @@ async function main(argv) {
   const dirty = must('git', ['status', '--porcelain', '--untracked-files=no'], 'reading git status')
   const workflowText = must('git', ['show', 'HEAD:.github/workflows/walk-trial.yml'], 'reading the walk job')
   const runs = JSON.parse(gh(['run', 'list', '--workflow', 'walk-trial.yml', '--limit', '30', '--json', 'headBranch,status'], 'listing the walk runs'))
-  let zone = ''
-  if (process.platform === 'win32') { const z = run('tzutil', ['/g']); if (z.status === 0) zone = z.stdout.trim() }
+  const zone = zoneOf(new Date().getTimezoneOffset())
   const why = [...checkSend({ dirty, workflowText, active: activeSends(runs) }), ...checkZone(zone)]
   if (why.length) { for (const w of why) console.log(`REFUSED: ${w}`); return activeSends(runs) >= MAX_SENDS && why.length === 1 ? 3 : 1 }
 

@@ -3,7 +3,7 @@
    spare branch of its own, never with unsaved work, at most two at once, in his time zone. Run: node --test. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { routeFor, CUTOFF_MS, sendBranch, activeSends, checkSend, checkZone, MAX_SENDS, walkPickedUp } from './walk-send.mjs'
+import { routeFor, CUTOFF_MS, sendBranch, activeSends, checkSend, checkZone, zoneOf, MAX_SENDS, walkPickedUp } from './walk-send.mjs'
 
 test('the route: a free PC or one free within 2½ minutes keeps the walk; a longer or unknown wait sends it', () => {
   assert.equal(CUTOFF_MS, 150_000)
@@ -46,15 +46,23 @@ test('a send is refused with unsaved work, an older walk job, or two sends alrea
   assert.deepEqual(checkSend({ ...ok, active: 1 }), [])
 })
 
-test('the time zone is a plain Windows zone name or nothing', () => {
+test('the time zone is an offset from UTC or nothing — never a place name, which would show on a public run page', () => {
   assert.deepEqual(checkZone(''), [])
-  assert.deepEqual(checkZone('Singapore Standard Time'), [])
-  assert.deepEqual(checkZone('UTC'), [])
-  assert.deepEqual(checkZone('Pacific Standard Time (Mexico)'), [])
-  assert.notDeepEqual(checkZone('a\nb'), [])
-  assert.notDeepEqual(checkZone('x"; rm'), [])
+  assert.deepEqual(checkZone('UTC+08:00'), [])
+  assert.deepEqual(checkZone('UTC-05:30'), [])
+  assert.deepEqual(checkZone('UTC+00:00'), [])
+  assert.notDeepEqual(checkZone('Singapore Standard Time'), [], 'a place name is refused')
+  assert.notDeepEqual(checkZone('UTC+8'), [])
+  assert.notDeepEqual(checkZone('UTC+15:00'), [])
+  assert.notDeepEqual(checkZone('UTC+08:00\nx'), [])
   assert.notDeepEqual(checkZone('$(evil)'), [])
-  assert.notDeepEqual(checkZone('x'.repeat(80)), [])
+})
+
+test("the PC's offset is written as UTC±hh:mm from the clock's own offset", () => {
+  assert.equal(zoneOf(-480), 'UTC+08:00')
+  assert.equal(zoneOf(300), 'UTC-05:00')
+  assert.equal(zoneOf(-330), 'UTC+05:30')
+  assert.equal(zoneOf(0), 'UTC+00:00')
 })
 
 test('a send counts as picked up once any walk machine has started', () => {
