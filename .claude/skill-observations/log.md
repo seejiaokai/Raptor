@@ -3345,3 +3345,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** Observation 941's rule (type-check a new or changed test file with the pipeline's own check) is in the test-writing guide, but a small red-first fix done inside another job never loads that guide, so the rule was not in front of the builder; the runner strips types, the push went out, and a whole remote run (about 6 minutes, every later check failing behind the build) was spent finding it. The fix took one line once seen; the local type check (`npx tsc -b`) fails on the old line and passes on the fix.
 **Suggested improvement:** A guard, not a louder rule: the push guard runs the project's own incremental type check (here `npx tsc -b` from raptor-port, seconds when warm) whenever the commits being pushed change a .ts or .tsx file, and refuses the push on an error, naming it; a docs-only push skips it. Until built, the executor rule's "its own tests green" line names the type check beside the test run.
 **Principle:** A rule that lives only in a guide the job never opens is not in force for that job; where the check is cheap and mechanical, put it inside the action that would carry the fault out (the push), not in a guide.
+
+### Observation 1326: A chat's first branch switch failed on a lock the copy's own start-up step was still holding
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 365, [DRAFT-COUNT-HANDOVER] — switching a fresh worktree chat onto the job's branch as its opening line asked (numbered past 1324–1325 on other branches)
+**Skill:** New skill candidate: opening a handed-off job (the opening steps every handoff line asks for)
+**Type:** open-source
+**Phase/Area:** the first git command of a chat started in a new working copy
+
+**Issue:** The first `git switch` refused with "another git process seems to be running … index.lock exists". No git process showed in Git Bash's process list, so the lock looked stale; deleting it failed ("device busy"). Windows' own process list showed the copy's start-up step (a sparse checkout that leaves old walk pictures out of the copy) still running on this folder; it finished about a minute later and the switch then worked. Deleting the lock while it ran could have left the copy half-checked-out.
+**Suggested improvement:** In the handoff opening steps: before the first branch switch in a new copy, wait for the copy's own start-up step to finish (check the OS process list for a `git … sparse-checkout` on this folder, or `lean-copy.mjs status` saying git is busy); never delete an index.lock without first naming the process that holds it from the OS's own list, not the shell's.
+**Principle:** A lock file is a sign someone is working, not a fault: find the owner with the tool that sees every process before deciding it is stale.
