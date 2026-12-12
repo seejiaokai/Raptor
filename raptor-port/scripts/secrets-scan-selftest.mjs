@@ -17,14 +17,21 @@
  *   2. a range of a clean commit is GREEN, and gitleaks says it scanned it;
  *   3. a fake added only by a MERGE's conflict resolution is missed by the commits pass and found by the landed pass —
  *      so the range is RED only with the landed pass, as the workflow runs it;
- *   4. a whole-history scan that finds something is a WARNING (green) on a pull request and RED on a manual run.
+ *   4. a whole-history scan that finds something is a WARNING (green) on a pull request and RED on a manual run;
+ *   5. the download ([SECRETS-HISTORY-DOWNLOAD], 12 Dec 26), on a "blobless" partial clone over file:// like the job's
+ *      own: with lazy fetching off and files missing, a history scan is RED at once, its summary naming the download,
+ *      never a crawl (the 45-minute timeouts on pull request 826); a small change scan with lazy fetching on still
+ *      fetches what it needs and finds its fake; the download leaves NO file missing — a file only a pull request's
+ *      test merge holds and one only a tag holds included — and both are then found with lazy fetching off; a file the
+ *      bulk download missed is fetched by its id.
  * It prints only rule names, counts and pass/fail — never a line of a file.
  *
  *   node raptor-port/scripts/secrets-scan-selftest.mjs --self-check
  * proves THIS proof without gitleaks (his PC has none, and nothing is downloaded to it): the same four checks against
  * stand-in scanners — one that behaves, which must be accepted; one that prints the secret and keeps it in its report,
  * one that exits 0 on a finding, and one that reads nothing ("0 commits scanned"), which must each be caught — and the
- * one that reads nothing must turn the scan red by itself. It also reads the workflow and checks its promises: every
+ * one that reads nothing must turn the scan red by itself, as must one that reads only part of the range (a scan cut
+ * off part-way), its summary saying so. It also reads the workflow and checks its promises: every
  * scan goes through secrets-scan.mjs (no shell step runs gitleaks git, so `bash -e` cannot cut a summary off), gitleaks
  * pinned by version and checksum, every action pinned by commit, read-only permissions, no path filter, a concurrency
  * group per event, and this self-test run before the scans.
@@ -34,7 +41,8 @@ import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
-import { scan, gitleaks, passOneOpts } from './secrets-scan.mjs'
+import * as S from './secrets-scan.mjs'
+const { scan, gitleaks, passOneOpts } = S
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const WORKFLOW = join(HERE, '..', '..', '.github', 'workflows', 'secrets-scan.yml')
@@ -92,6 +100,41 @@ function repoB() {
   return { d, m0, m1, merge: sha(d, 'HEAD') }
 }
 
+/* World C, for the download: an "origin" that serves partial clones, and a blobless clone of it as the job makes.
+   origin: main (two clean commits, then one more on a shared file), a branch 'side' adding a fake to that file in
+   another hunk, a pull request's TEST MERGE of the two under refs/pull/1/merge (its merged file exists on no branch),
+   and a tag on a commit of no branch, adding a second fake. The clone fetches the test merge the way actions/checkout
+   does (refs/remotes/pull/1/merge). */
+function repoC() {
+  const src = newRepo()
+  git(src, 'config', 'uploadpack.allowFilter', 'true')
+  git(src, 'config', 'uploadpack.allowAnySHA1InWant', 'true')
+  commit(src, 'shared.txt', 'top = 1\n\n\n\n\n\n\nbottom = 1\n', 'c0')
+  commit(src, 'other.txt', 'hello = "world"\n', 'c1')
+  const base = sha(src, 'HEAD')
+  git(src, 'checkout', '-q', '-b', 'side')
+  commit(src, 'shared.txt', `top = 1\n\n\n\n\n\n\nbottom = 1\nraptor_selftest_token = "${FAKE_TOKEN}"\n`, 's1 adds a fake')
+  git(src, 'checkout', '-q', 'main')
+  commit(src, 'shared.txt', 'top = 2\n\n\n\n\n\n\nbottom = 1\n', 'c2')
+  const mainTip = sha(src, 'HEAD')
+  git(src, 'checkout', '-q', '-b', 'testmerge')
+  git(src, 'merge', '-q', '--no-edit', 'side')
+  git(src, 'update-ref', 'refs/pull/1/merge', 'HEAD')
+  git(src, 'checkout', '-q', '--detach', mainTip)
+  commit(src, 'tagonly.txt', PLANTED, 't1 plants on a tag only')
+  git(src, 'tag', 'tagonly')
+  git(src, 'checkout', '-q', 'main')
+  git(src, 'branch', '-q', '-D', 'testmerge')
+  const parent = mkdtempSync(join(tmpdir(), 'raptor-secrets-clone-'))
+  const d = join(parent, 'cl')
+  const url = 'file://' + src.split('\\').join('/')
+  git(parent, 'clone', '-q', '--filter=blob:none', '--no-checkout', url, 'cl')
+  for (const [k, v] of [['user.email', 'selftest@example.invalid'], ['user.name', 'selftest'], ['core.autocrlf', 'false']]) git(d, 'config', k, v)
+  git(d, 'fetch', '-q', '--filter=blob:none', 'origin', '+refs/pull/1/merge:refs/remotes/pull/1/merge')
+  return { d, src, parent, base, mainTip, side: sha(src, 'side'), merge: sha(d, 'refs/remotes/pull/1/merge') }
+}
+const dropC = (C) => { rmSync(C.parent, { recursive: true, force: true }); rmSync(C.src, { recursive: true, force: true }) }
+
 const leaks = (text, secret) => { for (let i = 0; i + 8 <= secret.length; i++) if (text.includes(secret.slice(i, i + 8))) return true; return false }
 const rules = (r) => new Set((r.found || []).map((f) => f.RuleID))
 const printed = (r) => [...r.lines, ...r.annotations].join('\n')
@@ -129,6 +172,37 @@ function check(bin) {
     const r4m = scan({ mode: 'history', bin, repo: A.d, event: 'workflow_dispatch', tmp })
     if (r4p.exit !== 0 || !r4p.annotations.some((a) => a.startsWith('::warning'))) fails.push(`4: history on a pull request gave exit ${r4p.exit} without its warning`)
     if (r4m.exit !== 1) fails.push(`4: history on a manual run gave exit ${r4m.exit}, not 1`)
+    // 5. The download. A name missing from the runner is a failure here, never a crash of the self-test.
+    if (typeof S.countMissing !== 'function' || typeof S.download !== 'function') { fails.push('5: secrets-scan.mjs has no countMissing / download'); return { fails, r1 } }
+    let C = repoC()
+    try {
+      const m0 = S.countMissing(C.d)
+      if (!(m0.count > 0)) fails.push(`5: the blobless clone shows ${m0.count} files missing (the test no longer tests a partial clone)`)
+      const t0 = Date.now()
+      const r5a = scan({ mode: 'history', bin, repo: C.d, event: 'pull_request', offline: true, tmp })
+      if (r5a.exit !== 1 || !/the download/.test(printed(r5a))) fails.push(`5a: a history scan with files missing and lazy fetching off gave exit ${r5a.exit} without naming the download (${r5a.lines.slice(0, 2).join(' / ')})`)
+      if (Date.now() - t0 > 60000) fails.push('5a: it took over 60 s to go red')
+      // The backstop behind that count: git started with lazy fetching off fails on a missing file, fetching nothing.
+      let threw = false
+      try { S.commitsWithAdditions(C.d, passOneOpts(['--all']), true) } catch { threw = true }
+      if (!threw || S.countMissing(C.d).count !== m0.count) fails.push('5a: with lazy fetching off, git still fetched the missing files one by one')
+      const r5b = scan({ mode: 'change', bin, repo: C.d, range: `${C.base}..${C.side}`, event: 'pull_request', tmp })
+      if (r5b.exit !== 1 || !rules(r5b).has('generic-api-key')) fails.push(`5b: a small change scan with lazy fetching on missed its fake (exit ${r5b.exit})`)
+      dropC(C); C = repoC()
+      const dl = S.download({ repo: C.d, ref: 'refs/pull/1/merge' })
+      if (!dl.ok || dl.missing !== 0) fails.push(`5c: the download left ${dl.missing} files missing (${(dl.lines || []).join(' / ')})`)
+      if (!(dl.before > 0)) fails.push('5c: the download did not report the files missing before it')
+      // Not asserted: that the one-go download alone leaves nothing. Measured 12 Dec 26 (git 2.55, file://): a --refetch
+      // of the branches, the tags and the test merge in one command left the tag-only file behind, though the tags alone
+      // bring it — so the count after it, and the fetch by id, are what make the download whole, and 5f proves those.
+      const r5d = scan({ mode: 'change', bin, repo: C.d, range: `${C.mainTip}..${C.merge}`, landed: `${C.mainTip}..${C.merge}`, event: 'pull_request', offline: true, tmp })
+      if (r5d.exit !== 1 || !(r5d.found || []).some((f) => f.File === 'shared.txt')) fails.push(`5d: after the download, the test merge's fake was not found with lazy fetching off (${r5d.lines.slice(0, 3).join(' / ')})`)
+      const r5e = scan({ mode: 'history', bin, repo: C.d, event: 'workflow_dispatch', offline: true, tmp })
+      if (r5e.exit !== 1 || !(r5e.found || []).some((f) => f.File === 'tagonly.txt')) fails.push(`5e: after the download, the tag-only fake was not found with lazy fetching off (${r5e.lines.slice(0, 3).join(' / ')})`)
+      dropC(C); C = repoC()
+      const dr = S.download({ repo: C.d, ref: 'refs/pull/1/merge', skipBulk: true })
+      if (!dr.ok || dr.missing !== 0 || !(dr.fetchedById > 0)) fails.push(`5f: with the bulk download skipped, the files were not fetched by their ids (${(dr.lines || []).join(' / ')})`)
+    } finally { dropC(C) }
     return { fails, r1 }
   } finally {
     for (const d of [A.d, B.d, tmp]) rmSync(d, { recursive: true, force: true })
@@ -158,6 +232,10 @@ function workflowProblems() {
   if (!/secrets-scan\.mjs change\b/.test(code)) p.push('the change scan does not go through secrets-scan.mjs')
   if (!/secrets-scan\.mjs history\b/.test(code)) p.push('the history scan does not go through secrets-scan.mjs')
   if (!/secrets-scan-selftest\.mjs/.test(code)) p.push('the workflow does not run this self-test')
+  // [SECRETS-HISTORY-DOWNLOAD]: the download is the runner's (proved here), and the history scan never crawls.
+  if (!/secrets-scan\.mjs download\b/.test(code)) p.push('the download does not go through secrets-scan.mjs (its missing count and retry)')
+  if (!/secrets-scan\.mjs history\b[^\n]*--offline yes/.test(code)) p.push('the history scan runs with lazy fetching on — a file the download missed would be fetched one by one')
+  if (/git fetch[^\n]*--filter=blob:limit/.test(code)) p.push('a shell step downloads the history itself — the download goes through secrets-scan.mjs')
   if (!/'--redact'/.test(runner)) p.push('secrets-scan.mjs does not pass --redact')
   if (/--verbose|'-v'|--log-level|debug|trace/.test(runner.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n'))) p.push('secrets-scan.mjs runs gitleaks verbose or at debug level, which prints what it finds')
   return p
@@ -198,7 +276,8 @@ for (const l of log.split('\\n')) {
 for (const f of out) delete f.next
 writeFileSync(rp, JSON.stringify(out))
 if (KIND === 'leaky') console.log('Finding: ' + out.map((f) => f.Secret).join(' '))
-console.error((KIND === 'blind' ? 0 : commits.size) + ' commits scanned.')
+if (KIND !== 'partial') console.error((KIND === 'blind' ? 0 : commits.size) + ' commits scanned.')
+if (KIND === 'partial') { writeFileSync(rp, '[]'); console.error(Math.floor(commits.size / 2) + ' commits scanned.'); process.exit(0) }
 process.exit(KIND === 'lax' || KIND === 'blind' ? 0 : out.length ? 1 : 0)
 `)
   return { bin: [process.execPath, js], dir }
@@ -224,6 +303,16 @@ if (argv[0] === '--self-check') {
     const r = scan({ mode: 'change', bin: blind.bin, repo: A.d, range: `${A.c1}..${A.c2}`, event: 'pull_request' })
     say(r.exit === 1 && /read nothing/.test(printed(r)), 'a scan that reads nothing is red by itself')
   } finally { rmSync(blind.dir, { recursive: true, force: true }); rmSync(A.d, { recursive: true, force: true }) }
+  // A scanner that stops part-way (reads 1 of the 2 commits, otherwise a clean report) turns the change scan and the
+  // history scan red by itself, the summary saying how much was read ([SECRETS-HISTORY-DOWNLOAD], A-H5).
+  const partial = standIn('partial')
+  const A2 = repoA()
+  try {
+    const rc = scan({ mode: 'change', bin: partial.bin, repo: A2.d, range: `${A2.c0}..${A2.c2}`, event: 'pull_request' })
+    say(rc.exit === 1 && /read only 1 of the 2 commits/.test(printed(rc)), `a change scan cut off part-way is red, saying so (${rc.lines.slice(1, 2).join('')})`)
+    const rh = scan({ mode: 'history', bin: partial.bin, repo: A2.d, event: 'pull_request' })
+    say(rh.exit === 1 && /read only 1 of the 3 commits/.test(printed(rh)), `a history scan cut off part-way is red, saying so (${rh.lines.slice(1, 2).join('')})`)
+  } finally { rmSync(partial.dir, { recursive: true, force: true }); rmSync(A2.d, { recursive: true, force: true }) }
   process.exit(bad ? 1 : 0)
 }
 

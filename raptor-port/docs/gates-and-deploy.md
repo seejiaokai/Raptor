@@ -117,7 +117,7 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
     debug level (that level logs the value itself), the report is never uploaded, and the summary prints only the rule,
     file, line, commit and fingerprint. **Every scan is one command, `raptor-port/scripts/secrets-scan.mjs`**, which runs
     gitleaks, prints the summary and decides red or green itself, and is red too if gitleaks could not run, wrote no
-    report or read nothing (0 commits scanned where git shows added lines). **Before every scan a self-test runs that same
+    report, read nothing (0 commits scanned where git shows added lines) or read only part (fewer — since 12 Dec 26). **Before every scan a self-test runs that same
     code** over throwaway repositories holding clearly fake secrets made from pieces at run time: red on the planted commit
     with both rules and no eight characters of either printed, green on a clean commit, a merge-only fake found by the
     landed pass, history a warning on a pull request and red on a manual run; `node raptor-port/scripts/secrets-scan-selftest.mjs
@@ -125,6 +125,16 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
     above. **Trap (fix round 1, 31 Oct 26):** GitHub runs a `run:` step as `bash -e` — `set -uo pipefail` does not switch
     `-e` off — so a scan run in the shell ended the step at gitleaks' exit 1, before its summary; keep every scan inside the
     script.
+  - **Trap — a whole-history scan that runs past its limit: read the download step's time first** ([SECRETS-HISTORY-DOWNLOAD],
+    pull request 826, 11 Dec 26). The job's copy of the project holds no file until git needs one; twice the one-go
+    download ended in under a second having fetched nothing, and the scan then fetched every old file one at a time, past
+    45 minutes. Since 12 Dec 26 (chat 367) the download is `secrets-scan.mjs download`: it prints the files missing before
+    and after and each step's time, fetches what is left by id, and is red with the count if any remain; the scans after it
+    run with lazy fetching off, so a missed file is an instant, named error, never a crawl. A change of more than 300
+    commits is downloaded first too (one download against 6 to 15 minutes file by file). A scan that reads fewer commits
+    than git shows adding lines is red ("read only N of the M commits"). Git's own quirk, met building it: one download
+    of the branches, the tags and the test merge together can leave a tag's file behind — the fetch by id is what
+    makes it whole.
   - **How to read a red run:** open the run's summary — each finding is a rule, a file, a line, a commit and a
     fingerprint, never the value. Look at that line **on his PC** (`git show <commit>:<file>`), never in a log, a chat or a
     pull request. A real password, key or access code: it is **changed at its source first** (a new one issued, the old
