@@ -46,4 +46,25 @@ for the judge's scenarios.
 
 ## Results
 
-*(filled in as each job finishes)*
+*(filled in as each job finishes; the judges' full reports and pictures: `D:\raptor-work\363-astra-blind\judge\<job>\` until the copies are deleted)*
+
+**Job 1 — Edit Schedule's right edge (A = Astra, B = Opus's first build; judged blind, 12 Dec 26).** Astra: 17½ min,
+about 19 million tokens read (mostly cached) and 21,000 written; allowance 2% → 3%. The right edge is identical in both
+(the same stylesheet change; every measurement the same at four widths, the phone unchanged, no browser sideways bar
+even mid-slide). **Astra 8/10, Opus 7.5/10.** Astra did exactly what the order said: only a page switch lands the day
+20px in. Opus moved the shared landing, so Undo, a warning's jump, "take me to this change", closing the Board and "Jump
+to a date" land 20px in too — the judge scored that as beyond the order; he approved exactly that the same day (D2295,
+his "keep both"), so against what he went on to want, Opus's build was the one he kept. Neither build caught the fault
+found after (the next arrow press skipping days after a jump) — both left it as it was; neither caught "Jump to a date"
+marking Monday on Edit Schedule. Opus's tests broader (seven, driving the real controls) but at a 1.0 scale with fixed
+waits; Astra's tighter, at his 1.25. The judge guessed the builders right at about 70%.
+
+**Job 2 — the Tracker export's name (A = Opus's first build, B = Astra; judged blind, 12 Dec 26).** Astra: 15 min, about
+7.6 million tokens read (mostly cached) and 15,000 written; his Codex weekly allowance 3% → 4% (shared with job 1's
+run). Both builds name every export by Singapore's day in all 18 cases (Singapore at 02:46, 07:59, 08:00, 23:59,
+midnight, New Year; Los Angeles; Kiritimati; UTC), leave the file, Import and the screens untouched. **Opus 9/10,
+Astra 7/10.** Astra's fault: on a browser that does not know Singapore's time zone, Export does nothing and says nothing
+(no fallback, unlike the app's own "today"; checked in its code by the host) — rare, every current browser knows the
+zone. Astra's tests set no time zone, so on a Singapore PC they would pass a wrong fix that used the device's own day
+(the judge ran them against one: 0 failures on Singapore time, 3 on UTC); Opus's tests catch it on any machine.
+Astra's tests covered more edges (the 08:00 line, New Year). The judge guessed which was which at about 60%.

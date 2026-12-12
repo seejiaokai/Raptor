@@ -3320,3 +3320,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** Observation 941's rule (type-check a new or changed test file with the pipeline's own check) is in the test-writing guide, but a small red-first fix done inside another job never loads that guide, so the rule was not in front of the builder; the runner strips types, the push went out, and a whole remote run (about 6 minutes, every later check failing behind the build) was spent finding it. The fix took one line once seen; the local type check (`npx tsc -b`) fails on the old line and passes on the fix.
 **Suggested improvement:** A guard, not a louder rule: the push guard runs the project's own incremental type check (here `npx tsc -b` from raptor-port, seconds when warm) whenever the commits being pushed change a .ts or .tsx file, and refuses the push on an error, naming it; a docs-only push skips it. Until built, the executor rule's "its own tests green" line names the type check beside the test run.
 **Principle:** A rule that lives only in a guide the job never opens is not in force for that job; where the check is cheap and mechanical, put it inside the action that would carry the fault out (the push), not in a guide.
+
+### Observation 1326: A blind work order must not name the faults found after the job it redoes
+
+**Status:** OPEN
+**Date:** 2026-12-12
+**Session context:** chat 363, [ASTRA-BLIND-TEST] — GPT-6.3 Astra redoes four finished jobs; work orders written from jobs whose later faults are known (numbered past 1324–1325, taken on other branches)
+**Skill:** New skill candidate: blind-builder-trial
+**Type:** open-source
+**Phase/Area:** writing the work order for a redo of a finished job
+
+**Issue:** two of the four work orders, in their "how success is judged" section, listed as checks the very scenarios that exposed the original build's later faults (press the arrows again after a jump; a press that slides off the list, keys during a glide). The original builder never had those hints, so the comparison would have favoured the new builder. Caught after one build had run five minutes; that build was stopped, its copy confirmed untouched, and restarted with the hints removed.
+**Suggested improvement:** a step in any blind-redo recipe: before starting a build, read the work order against the list of later-found faults and strike any check that names one; the success section says only what the requirement says. The later faults go to the judge's brief, never the builder's.
+**Principle:** in a redo-and-compare trial, the answer key belongs to the judge alone; anything the original builder learned only afterwards must stay out of the new builder's brief.

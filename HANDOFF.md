@@ -20,6 +20,14 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/astra-blind-test-004153 -->
+### CHAT 363 — [ASTRA-BLIND-TEST] (his D3940, "run the blind test"): GPT-6.3 Astra redid four finished jobs blind; judged by running the app — written 12 Dec 26 — verify before use
+- **His D3940 (12 Dec 26, to chat 361):** no decision on Model B (Astra as the main builder) until this test; Model A stands meanwhile; recorded on the general page §Models and readers (a fresh Fable read the words). Page limit 43350 → 43600 under D3601, named to him.
+- **The test:** four jobs (the plan `raptor-port/docs/superpowers/plans/2026-12-12-astra-blind-test.md`, its Results section filled as each judge reports): Astra built all four (15–27 min each; his Codex weekly allowance 2% → 5% for all four); each judged blind by a fresh Opus against Opus's own first build. Jobs 1 and 2 judged; 3 and 4 judging. The key (which of A/B is Astra) is in `D:\raptor-work\363-astra-blind\runs\key.txt`.
+- **Next:** the two last judges' results into the plan; the report to him with a recommendation on Model B; delete `D:\raptor-work\363-astra-blind\` (D3373 — unlink every `node_modules` junction first; they point at that folder's own `nm`, never the main folder's); the notes go live once at this chat's close (shipping's notes trial). Nothing Astra wrote is merged or pushed.
+- **Rulings:** D3940 (D3941–D3949 held, unused so far) · **Walk:** the judges' walks of the throwaway builds; no app change here · **Skill notes:** 1326 · **Chat numbers:** 363 (366, 367, 368 used by others)
+<!-- /now -->
+
 <!-- now:claude/astra-63-trial-349 -->
 ### CHAT 349 — [TEST-DIET] live (pull request 949, merged 12 Dec 26 on his "merge live"); his D3906 (the GPT-6.3 Astra trial) recorded and run — written 12 Dec 26 — verify before use
 - **[TEST-DIET] (chats 348–349):** merged into `main` at 432efc2b0 on his "merge live". The tests' faster attribute search with the blind reads' findings fixed (each reproduced first as a failing test), unit tests 12 at once, a chat's browser run 10 at once (not 12 — D3905's "else 10": a Leave War desktop test failed at 12, filed [LW-GRID-WINDOW-UNSTEADY]), the `pc` job's limit 60. `main`'s own run failed one Tracker check ("Enter, then Enter about 80ms later while the chart slides") on a change touching no Tracker code; 0 of 3 rounds on his PC; filed [TRK-SLIDE-ENTER-UNSTEADY] and the failed job re-run once (the intermittent-gate rule). Done = the main link and Vercel showing the merge — check both if this chat did not report it.
