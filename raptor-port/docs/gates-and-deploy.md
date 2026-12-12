@@ -96,6 +96,8 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   31 Oct 26:** the ruleset "main: secrets scan", enforcement active, on the default branch, no one allowed to bypass it,
   requiring the `secrets scan` check (from GitHub Actions), and blocking the branch's deletion and force-pushes. So a pull
   request into `main` cannot merge until that scan has passed — notes-only ones too (the scan has no path filter).
+- **Switched off 12 Dec 26 (his D3988):** the workflow below is disabled on GitHub and is no longer a required check on
+  `main`; everything under this heading describes it as it runs when switched back on — how: [SECRETS-SCAN-OFF].
 - **A secrets scan joins the checks (his D1408, 27 Oct 26 — built 31 Oct 26 on `claude/secrets-scan-scorecard`, [REVIEW-LAYERS]
   step 4):** a pull request that adds a password, key or access code to any file does not merge; the whole history is
   scanned once, and a key found there is changed, not only deleted. The repo is public for now (D106).
