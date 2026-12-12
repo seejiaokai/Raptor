@@ -20,21 +20,6 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
-<!-- now:claude/checks-on-github-364 -->
-### CHAT 375 — [CHECKS-ON-GITHUB]: fix round 3 done and read; waiting on his approval of the guide lines, his look and "merge live" — written 12 Dec 26 — verify before use
-- **Where it started:** chat 370's opening line: finish fix round 3 from the sheet's §The narrow read, each finding reproduced first, a failing test first, then a narrow read of round 3 by a fresh Opus, then the guide lines and the look put to him.
-- **Done this chat:** the round-2 read's findings 2, 3, 4, 6, 7 fixed, each reproduced from the reader's proof and red first (675917832, e956c14e3, 5be3ed9e6); finding 3 measured first on his PC's whole history (414 merges read in 34 s, nothing found), so built, not put to him. The narrow read of round 3 by a fresh, blind Opus (`docs/superpowers/briefs/2026-12-12-checks-on-github-round3-code-{brief,opus}.md`): 5 low findings — 4 fixed red first, 1 worded true and filed as [SECRETS-OCTOPUS-MERGE] (4ed262304). No fourth read round (the order's cap). The sheet's §The narrow read, the item's paragraph, skill note 1336. Told chat 372 of two lines the scanner flags on its branch `claude/draft-count-handover-360` (mock-up drawing scripts).
-- **Left:** GitHub's run green on the last push; then put to him (1) the guide lines — `walk-scripts.md` §9, `bug-check-order.md` §8 item 4, `shipping-steps.md` §The checks, and `session-handoff/SKILL.md`'s probes line (working guides: his approval) — and (2) his look; live only on his "merge live" (`.github/` is never notes). After it: the first hand start of `breaks.yml` and `walk-trial.yml` from `main`, and `git push origin --delete claude/breaks-trial-364`.
-- **Noticed, not this job's:** "about 6 minutes" for GitHub's run in `.claude/rules/shipping.md` and `shipping-steps.md` §The checks — the Tracker job with the probes is about 8.3; re-measure on a green run and correct, its own notes change. A by-id download of only a range's text files for a big change (Astra 6, kept as a trade-off) — a later improvement.
-- **Branch:** `claude/checks-on-github-364`, no upstream, push as `HEAD:refs/heads/claude/checks-on-github-364`; pull request 952 open; level with `main` at 776ecde63 when written. Live only on his "merge live" (`.github/` is never notes).
-- **Gates:** on his PC — planner 43/43 (also in the build job's layout), walk trial 11/11, probes gate 14/14; the secrets self-test with the real gitleaks 8.30.1 (`D:/raptor-work/keep/talon/gitleaks/bin/gitleaks.exe`) PASS, its self-check 8/8; breaks 11 and 12 of the doc-words list run for real, both CAUGHT; `npm run lint:changed` no new finding; `npm run docsize` OK. GitHub: e956c14e3 and e8e85a259 all green; the run on the last push to read.
-- **Walk:** none for the app — no screen changed (LOOK, no screen).
-- **Rulings:** none this chat.
-- **Reads owed:** none — both narrow reads done; the round-3 read's fixes rest on their red-first tests, by the cap.
-- **Running when written:** none — no helper, no server, the checks lock not taken.
-- **Next chat number:** 376 or later (check) · **Model:** Opus 5.5, high · **Work files:** `D:\raptor-work\375\` (the round-3 reader's proofs in `round3-read\`), `D:\raptor-work\370\`.
-<!-- /now -->
-
 <!-- now:claude/astra-rules-close-373 -->
 ### CHAT 373 — [ASTRA-RULES-LOADER] LIVE (his D3942); the Model B trial's tally sheet set up (his D3941) — written 12 Dec 26 — verify before use
 - **Live 12 Dec 26:** pull request 956, merged on his "merge live" (`c342fa4ab`); `main`'s run green, the GitHub link published, Vercel's Production deployment READY. This branch, `claude/astra-rules-close-373` (from `main` at `c342fa4ab`), carries only these closing notes — a notes-only pull request the chat merges at its close (D3430's trial).
