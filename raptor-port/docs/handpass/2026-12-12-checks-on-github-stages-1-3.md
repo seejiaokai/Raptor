@@ -1,0 +1,110 @@
+# [CHECKS-ON-GITHUB] stages 1 and 3 — the break tests and the walk trial on GitHub (his D3500) — evidence
+
+Chat 369, 12 Dec 26, branch `claude/checks-on-github-364`, pull request 952. Plan:
+`docs/superpowers/plans/2026-12-12-checks-on-github-plan.md`, its Revision 1 winning. Stages S and 2 were built by chat
+367 (their evidence: the [CHECKS-ON-GITHUB] and [SECRETS-HISTORY-DOWNLOAD] items in `OUTSTANDING.md`).
+
+## Tier — LOOK, with no screen to picture
+
+The eight questions (`bug-check-order.md` §5), answered from the change — two new hand-started workflows
+(`breaks.yml`, `walk-trial.yml`), a new planner (`scripts/ci/breaks-plan.mjs`), the break runner's verdict made strict
+(`scripts/handpass/breaks.mjs`), a step in `deploy.yml`'s build job, three rule and guide lines; the only file under
+`src/` the branch changes is the test bridge `src/probe-bridge.ts` (stage 0: one read-only call for the probes,
+installed on a local build only):
+1. Money / OIL — NO: no app code reads or writes OIL. 2. The published record — NO: publishing untouched.
+3. Saved data — NO: no storage code. 4. A shared drawer — NO: nothing drawn. 5. A new gesture or mode — NO: no control
+in the app; the new things are GitHub jobs started by hand. 6. A new surface — NO: no screen. 7. Roles — NO: no sign-in
+or permission code. 8. The warning list — NO: the rules engine untouched.
+Not words only, nothing on screen changed → LOOK. Its before-and-after pictures have no screen to show: the proof is the
+runs below. The code read by Astra and a fresh, blind Opus on his word (his opening line), and the gates.
+
+## Stage 1 — the break tests on GitHub's machines
+
+| Run | Where | What | Result | Time |
+|---|---|---|---|---|
+| the whole list, `draft-count-doc-words.json` (25 breaks), on commit d959bd94b's code | his PC, under the checks lock | `breaks.mjs … 1,…,25 --json` | **25 of 25 CAUGHT**; the guard tests (29 files) pass unbroken first (77.7 s) | 489 s run (8 min 9 s with the lock) |
+| the same list, same code | GitHub, 4 machines (run 48959045671, throwaway branch `claude/breaks-trial-364`) | `breaks.yml` | **25 of 25 CAUGHT**, the same verdict AND the same counts of failed and passed tests as the PC on every break; every machine's guard tests green unbroken; the report job green | 4 min 46 s start to end; the machines 2.0–4.1 min each |
+| the planted miss: breaks 10–12, 2 machines, `plant=11` | GitHub (run 48959994378) | break 11's tests swapped inside the run for a file that cannot see it | **red, as designed**: 11 NOT CAUGHT ("8 passed"), 10 and 12 CAUGHT; the report's "What is wrong" names break 11 alone | 8 min 36 s, of which 3 min 14 s waiting for a free machine |
+| breaks 11 and 12 | his PC | the new runner's first use | CAUGHT both | 29 s |
+| the planted miss on 11 | his PC | the same plant, from `breaks-plan.mjs prepare` | NOT CAUGHT | 4 s |
+| a break whose guard file cannot run | his PC | `tests` naming a file that does not exist | the guard tests fail unbroken → the break ERROR, not run; DONE says so | 1 s |
+| refusals | his PC | `--json` with no numbers; a number the list lacks | each refused, exit 2 | — |
+
+How GitHub dealt it: machine 1 carried break 6 alone (its tests about 1.9 min — the heaviest), the other three 7–9
+breaks each. The heaviest machine (225 s) is within one break of the ideal share, as the planner's test requires; a
+list with one heavy break is bounded by that break.
+
+The planner's own tests: `node --test raptor-port/scripts/ci/breaks-plan.test.mjs` — 30 passed (red first: the module
+did not exist). They run in `deploy.yml`'s build job on every code change.
+
+## Stage 3 — the walk trial
+
+The walk: the traffic walk's group 4 (`scripts/handpass/tf-walk-c-g4.mjs D`, 3 Dec 26) — its own fixture through the
+app's controls (two flights' traffic, ALL AVAIL onto a duty, a publish), then the print document and the next-week peek;
+two pictures and a log. Pictures in `D:/raptor-work/369/walks/2026-12-12-walk-trial/` (`pc/`, `gh/`), not saved in the
+project (D3374).
+
+| | His PC (under the lock) | GitHub (run 48960908578, `walk-trial.yml`) |
+|---|---|---|
+| build | 6 s | 9 s (plus 4 s install, 11 s download of the project, 20 s starting Playwright's image) |
+| serve | 2 s | 1 s |
+| the walk | 32 s | 34 s |
+| pictures in hand | at once | 3 s download after the run ends |
+| start to pictures | **40 s** | **1 min 53 s** (21 s of it waiting for a machine) |
+| what it found | the log's lines | **the same lines**, word for word (after its time stamp), no errors on either |
+| what the chat does | one command, then opens the pictures | push a trial branch (once the workflow is on `main`: one `gh workflow run`), wait, download, open the pictures |
+
+**What only the PC shows:** GitHub's machine draws the letters in a Linux font, not his PC's or his iPhone's — the
+pictures differ in letter shapes and widths. A walk that judges how words fit, wrap or line up would see a different
+page there; such a walk still needs his PC (and his iPhone for the phone).
+
+**The first walk trial failed** (run 48959994385): its wait for the server tried `localhost` alone, and in Playwright's
+image `localhost` names two addresses — the probes gate's own lesson; fixed by waiting on every loopback address, and
+re-run green. Not a fault of the app.
+
+## Machine-minutes (for [REPO-PRIVATE] — measured, to tell him before the project goes private, D3500)
+
+GitHub bills each job's minutes rounded up to a whole minute, Linux at 1×, only while the project is private.
+- The break tests, this 25-break list on 4 machines: about 11.4 machine-minutes of running, **15 billed** (6 jobs). Run
+  only by hand, when a bug check's break test is run — not on every pull request.
+- The walk trial: 1.5 machine-minutes, **2 billed**. Run only by hand.
+- Stage 2 (chat 367): the probes and the speed check add about 1.6 minutes to the `tracker (smoke)` job on every pull
+  request that changes code — inside that job, no new machine.
+- Tokens: none for the checks themselves. For the walk, about the same on both routes by the calls made (the pictures
+  opened are the main cost either way); GitHub's route adds a push and a wait. Not measured more finely.
+
+## Reads
+
+The code read, on the whole branch (stages S, 0, 2, 1, 3), of the exported commit c369246e6 with this branch's handoff
+block taken out: Astra (GPT-6.3 Astra, high) and a fresh Opus, each blind to the other, the same brief
+(`docs/superpowers/briefs/2026-12-12-checks-on-github-code-read-brief.md`); their reports word for word beside it
+(`…-code-read-astra.md`: 20 findings, 7 high; `…-code-read-opus.md`: 4). The rule lines: a fresh Fable read and
+adjusted both (in the commit). The working-guide line (`session-handoff/SKILL.md`): Astra and a fresh Opus, blind, found
+the same two faults; the Opus wording taken (`…-guide-read-astra.md`, `…-guide-read-opus.md`) — waits for his approval.
+
+**Fix round 1 (commit bfb1e79f2), the break runner and its judge — fixed red first, proved on his PC:** Astra 1 (a
+machine's results held against its own numbers), 2 (a timeout alone no catch), 3 = Opus F1 (a list not in number
+order a false red — `ivet.json`, `trk-batch.json`), 4 = Opus F3 (a plant outside the chosen numbers refused), 11 (the
+broken line written inside the put-back's protection), 12 (`--json` refused onto the list, a broken or tested file, or
+`src/`), 13 (only a test that passed unbroken earns a catch; a file that ran no test is ERROR), 14 (exit 1 when a
+break is not caught), 18 (a fresh report file per run; a report contradicting its exit is ERROR), 19 (vitest started
+without a shell); Opus F2 (a break whose file is gone is SKIPPED, not a crash). Planner tests 30 → 39.
+
+**Left for fix round 2 — each reproduced before it is believed, a failing test first** (the next chat):
+| Finding | Part | What to do |
+|---|---|---|
+| Astra 5, 20; Opus's tidiness (empty `pictures`, the `port` input) | walk trial | restrict `script` to `scripts/handpass/*.mjs`, the pictures folder under `docs/img/handpass/` (fresh, as the checkout leaves it out), refuse an empty one; refuse a port already answering on any loopback address before serving (copy `probes-gate.mjs`'s `portAnswers`) |
+| Astra 8 | the trial's walk script | the old script does not assert its publish worked; the trial measured the route and both sides logged the same lines. Proposed: no change to the old walk (D3500: nothing about walkers changes) — say so to him |
+| Astra 6, 15, 16, 17 | secrets scan (stage S) | 16 (a secret added by an intermediate merge and removed later), 17 (a failed change scan stops a requested history scan), 6 (over 300 commits fetches the whole history, pictures included), 15 (the self-test's merged-file fake already on the side branch): reproduce each; compare with `main` before calling it new (bug-check order §4, "what to do with what they hand back", point 3) |
+| Astra 7 | speed check (stage 2) | `perf-port.cjs` takes a missing board as −1 elements, and its scroll check passes when the week never moves |
+| Astra 9; Opus's tidiness (`setEncoding`) | probes gate (stage 2) | read the LAST verdict line of each output; reject contradictory tallies; `p.stdout.setEncoding('utf8')` |
+| Astra 10 = Opus F4 | records | the [CHECKS-ON-GITHUB] item; how to start `breaks.yml` and read it in `walk-scripts.md` §9 and `bug-check-order.md` §8.4 (working guides: their change read blind by Astra and a fresh Opus, then put to him); `shipping-steps.md` §The checks |
+| tidiness, filed | both workflows | the dead trial-file branches (`breaks-trial.json`, `walk-trial.json`) and the plan job's `/.github/` checkout go; `report` given the list for names; `SETUP_MINUTES`' comment; the tracker job's second build (filed, not this job's) |
+
+Then a narrow read of both fix rounds by a fresh Opus that wrote neither (a fix is new code, §5), GitHub's run green on
+the last pushed commit, and his look.
+
+## Walk
+
+Walk: NONE needed for the app — no screen changed (LOOK, no screen); the stage-3 trial walk was run on both routes as
+the trial itself, not as a check of this change.
