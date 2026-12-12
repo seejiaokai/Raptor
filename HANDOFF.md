@@ -35,14 +35,15 @@ the later merge keeps both (D78).
 - **Next chat number:** 376 or later (check) · **Model:** Opus 5.5, high · **Work files:** `D:\raptor-work\375\` (the round-3 reader's proofs in `round3-read\`), `D:\raptor-work\370\`.
 <!-- /now -->
 
-<!-- now:claude/astra-rules-loader-373 -->
-### CHAT 373 — [ASTRA-RULES-LOADER] built and read three rounds (his D3942); the Model B trial's tally sheet set up (his D3941); waiting for his "merge live" — written 12 Dec 26 — verify before use
-- **Branch `claude/astra-rules-loader-373`** (from `main` at `824cf3e19`, upstream unset — push as `HEAD:refs/heads/claude/astra-rules-loader-373`); its pull request is in the closing report. Not notes only (a script, its tests, the Docs guard's workflow, the Codex guide): his "merge live" is needed.
+<!-- now:claude/astra-rules-close-373 -->
+### CHAT 373 — [ASTRA-RULES-LOADER] LIVE (his D3942); the Model B trial's tally sheet set up (his D3941) — written 12 Dec 26 — verify before use
+- **Live 12 Dec 26:** pull request 956, merged on his "merge live" (`c342fa4ab`); `main`'s run green, the GitHub link published, Vercel's Production deployment READY. This branch, `claude/astra-rules-close-373` (from `main` at `c342fa4ab`), carries only these closing notes — a notes-only pull request the chat merges at its close (D3430's trial).
+- **Left for the next tidy:** `backlog-archive.mjs ASTRA-RULES-LOADER --homes raptor-port/docs/file-map.md,raptor-port/docs/superpowers/plans/2026-12-12-model-b-trial-tally.md` refused twice ("1 of its 2 distinct lines did not all arrive in its archived block", put both files back); the item stays in `OUTSTANDING.md`, marked DONE — find why and archive it.
 - **The loader:** `raptor-port/scripts/astra-rules.mjs` + `.test.mjs` (30 tests; the Docs guard runs them). For the files a job will touch it carries, whole, the general page and every rules page Claude loads for them; `--screen`, `--item`, `--diff`; `--against <full.md>` after the build, from the order's own record line. The Codex guide's first two bullets under "When you build" (the trial; four steps). A 217 KB order reached Astra whole (delivery test).
 - **How it was checked:** Astra and a fresh Opus, blind, three rounds (`D:\raptor-work\373-astra-rules\reads*`); every finding fixed; 52 of the faults put back one at a time, 51 made a test fail, the last still refused by a second guard; the guide's lines read by a fresh Fable after each round (four reads, D3473). Walk: none — no app change.
 - **The tally sheet:** `raptor-port/docs/superpowers/plans/2026-12-12-model-b-trial-tally.md` (a fresh Fable read it); `## Next, in order` points every chat at it. No rows yet.
 - **Filed, not fixed (in [ASTRA-BLIND-TEST]):** the general page's scenarios line vs D3941's reading; `AGENTS.md`'s "only on his word", its `codex/` branch and "When you stop" carry no pointer to the trial bullet (each order now points Astra at it); `AGENTS.md`'s stale Vercel line.
-- **Next:** his "merge live" (shipping steps). Once live, chat 374's [LOOK-CLOSE-KEYS] may be the trial's first Astra build. Delete `D:\raptor-work\373-astra-rules\` once merged live (D3373).
+- **Next:** chat 374's [LOOK-CLOSE-KEYS] may be the trial's first Astra build (told, with the four steps). The scratch copies in `D:\raptor-work\373-astra-rules\` are deleted; the readers' reports stay there (written results, D3373).
 - **Rulings:** none · **Reads owed:** none · **Skill notes:** 1334, 1335 · **Chat numbers:** 373 (372 the draft-count chat, 374 the look-close-keys chat; next free 375 — check) · **Model:** Opus 5.5 high; Astra 6.3, fresh Opus and fresh Fable read
 <!-- /now -->
 
