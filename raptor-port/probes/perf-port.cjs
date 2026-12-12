@@ -84,7 +84,9 @@ const boot = async (b, url, cfg) => {
   /* the port's admin account renamed to ad/a on 24 Aug 26; the read-only
      reference still ships its original a/a */
   await p.fill('#luser', url === REF ? 'a' : 'ad'); await p.fill('#lpass', 'a')
-  await p.click('#loginForm button[type=submit]'); await p.waitForTimeout(900)
+  await p.click('#loginForm button[type=submit]')
+  // A pending save can hold sign-in. Opening Edit Schedule too soon times a hidden week.
+  await p.waitForSelector('#vWeek .day', { state: 'attached' })
   await p.evaluate(() => go('editsched')); await p.waitForTimeout(600)
   if (cfg.board) { await p.evaluate(() => openScheduler(1)); await p.waitForTimeout(600) }
   if (cfg.cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: cfg.cpu })

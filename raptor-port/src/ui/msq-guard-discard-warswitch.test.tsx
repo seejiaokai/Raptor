@@ -34,7 +34,8 @@ import { roleOf } from '../state/perms'
 import { PEOPLE } from '../engine/people'
 import { homeOn, todayIso } from '../state/units'
 import { warSheetCounts } from '../state/guard'
-import { getState as lwState, createWar, loadWars, rawState, grantOil, grantTo, awardsOnDay } from '../leavewar/state/store'
+import { getState as lwState, createWar, loadWars, rawState, grantOil, grantTo, awardsOnDay, setCell, holidayAdd } from '../leavewar/state/store'
+import { holidaysIn } from '../leavewar/sync'
 import { elevenCounters } from '../leavewar/testkit'
 import { isUnread } from '../state/noticeseen'
 import type { Notice } from '../state/notices'
@@ -288,9 +289,10 @@ describe('G1-fix2 item 7 — the Period picker (the coordinator\'s reading: a pr
 describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 2 item 7\'s other panel)', () => {
   const req = () => tid('req-panel')
   const num = () => tid('req-panel-num') as HTMLInputElement | null
-  async function typedReq(both = true) {
+  async function typedReq(both = true, pre?: () => Promise<void>) {
     await app('hunter')
     await goLeaveWar()
+    if (pre) await pre()
     expect(war(), 'the premise: JAN – DEC 26 on screen').toBe('y2026')
     const from = tid('req-p-2026-07-20'), to = tid('req-p-2026-07-21')
     expect(from && to, 'the premise: the Required row P drawn').toBeTruthy()
@@ -309,6 +311,47 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     if (both) await press(tid('req-panel-run'), '"From … on"')
     expect(warSheetCounts().some(c => c.boxes >= 2), 'the premise: two boxes, or one').toBe(both)
   }
+  const hasBid = () => rawState().wars.find(w => w.period.id === 'y2027')!.recs[PID.ranger]?.['2027-01-11']?.some(r => r.kind === 'request' && r.code === 'LL') ?? false
+  const hasHoliday = () => holidaysIn(2027).some(h => h.from === '2027-01-11' && h.name === 'January holiday')
+  async function bidInJanuary() {
+    await pickPeriod('y2027')
+    expect(war()).toBe('y2027')
+    await doing(() => { expect(setCell(PID.ranger, '2027-01-11', 'LL'), 'the bid written').toBe(true) })
+    await pickPeriod('y2026')
+    expect(hasBid()).toBe(true)
+  }
+  async function holidayInJanuary() {
+    await pickPeriod('y2027')
+    expect(war()).toBe('y2027')
+    await doing(() => { expect(holidayAdd({ kind: 'ph', name: 'January holiday', from: '2027-01-11', to: '2027-01-11' }).ok).toBe(true) })
+    await pickPeriod('y2026')
+    expect(hasHoliday()).toBe(true)
+  }
+  it.each([
+    ['LL bid', bidInJanuary, hasBid],
+    ['holiday', holidayInJanuary, hasHoliday],
+  ] as const)('Undo and Redo of a January %s leave July’s Required panel on its own period (D3413)', async (_, prepare, present) => {
+    await typedReq(true, prepare)
+    for (const action of ['undo', 'redo']) {
+      await press($('#' + action + 'Btn'))
+      expect(present()).toBe(action === 'redo')
+      expect([war(), num()?.value, warSheetCounts()[0]?.boxes]).toEqual(['y2026', '4', 2])
+    }
+  })
+  it.each(['balances', 'approvals'])('Undo and Redo of a January bid keep %s on its own period without a form open', async tab => {
+    await app('hunter')
+    await goLeaveWar()
+    await bidInJanuary()
+    await press(tid('lw-tab-' + tab))
+    expect(warSheetCounts()).toEqual([])
+    expect(war()).toBe('y2026')
+    for (const action of ['undo', 'redo']) {
+      await press($('#' + action + 'Btn'))
+      expect(hasBid()).toBe(action === 'redo')
+      expect(tid('lw-tab-' + tab)?.getAttribute('aria-selected')).toBe('true')
+      expect(war()).toBe('y2026')
+    }
+  })
   it('Undo landing in another period leaves Required on the year its dates belong to (D3413)', async () => {
     await typedReq()
     await nextJanuary()
@@ -606,7 +649,7 @@ describe('G1-fix3 item 4 — the roll-call: every war switch asks first, or says
     { file: 'leavewar/sync.ts', n: 2, cell: 'has it', because: 'openWarAt\'s go — askWarSwitch in openWarAt (item 7, one card with the page\'s forms: G1-fix3 item 3); showPeriodOf — its one caller, the schedule\'s "Create the period", asks first (G1-fix3 item 4)', holds: /askWarSwitch\(\{ differs: !!to && to\.period\.id !== rawState\(\)\.currentId,[^\n]*\}, enter\)/ },
     { file: 'leavewar/ui/ApprovalsPage.tsx', n: 1, cell: 'has it', because: '"+N pending in …" — askWarSwitch at the button (G1-fix3 item 4)', holds: /askWarSwitch\(\{ differs: e\.warId !== getState\(\)\.period\.id,[^\n]*\}, \(\) => selectWar\(e\.warId\)\)/ },
     { file: 'leavewar/ui/WarSheet.tsx', n: 1, cell: 'has it', because: 'Create — askOtherSheets before anything is made (G1-fix3 item 4)', holds: /askOtherSheets\(\{ own: btn\.closest\('\.bidsheet'\)/ },
-    { file: 'state/undo-wire.ts', n: 2, cell: 'must not', because: 'loadContext loads a war named by the step. snapView brings the dated change into view only without other work left open. Undo or Redo already asks for Selected days (G1-4 — stepAtRisk, goesAt \'restore\').' },
+    { file: 'state/undo-wire.ts', n: 2, cell: 'must not', because: 'loadContext and snapView both leave the period in place on Balances or Approvals and under typed work the restore keeps. Undo or Redo already asks for Selected days, which the restore closes (G1-4 — stepAtRisk).' },
   ]
   const calls = (body: string) => body.split('\n').filter(l => /\bselectWar\(/.test(l) && !/export function selectWar\(/.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l)).length
   function walk(dir: string, out: string[] = []): string[] {

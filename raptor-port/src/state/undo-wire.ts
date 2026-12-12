@@ -49,7 +49,8 @@ import { CURWEEK } from '../engine/waves'
 import { PEOPLE } from '../engine/people'
 import { parseVerId, dayIso } from '../engine/verid'
 import { lwStore, LW_COLLS, rawState, selectWar, focusDay, bumpLwHistEpoch, restoreBlocker } from '../leavewar/state/store'
-import { restoreAbsencesOf, warNoticesReversed, acctNoticesReversed, warDayRefusal, showWarGrid, lwPage } from '../leavewar/sync'
+import { restoreAbsencesOf, warNoticesReversed, acctNoticesReversed, warDayRefusal, showWarGrid } from '../leavewar/sync'
+import { lwPage } from '../leavewar/ui/lwnav'
 import { warHolding } from '../leavewar/engine'
 import { inputDates, warCounts, type InputRead } from '../leavewar/absences'
 import { DATES, inputCoversDate, isSansAvail, namedOf } from '../engine/inputs'
@@ -147,6 +148,16 @@ function lwLandingOf(entry: UndoEntry, offWar = false): WarLanding | null {
 }
 
 /* ---- the hooks (UndoHooks) ------------------------------------------------- */
+/* A bid or holiday names its period before we look for the changed day. Both landings must
+   leave Balances and Approvals alone, and never switch years under work the restore keeps
+   (D3413). Selected days is asked about separately because the restore itself closes it.
+   The records go back by period id even when that period stays out of view. */
+function canLandOnWar(from: string, warId?: string): boolean {
+  if (from === 'leavewar' && lwPage() !== 'grid') return false
+  if (!warId || warId === rawState().currentId) return true
+  return !warSheetCounts().some(c => (c.boxes > 0 || c.always) && warSheetGoesAt(c) !== 'restore')
+}
+
 /* the board's day, when a week load for an undo closed it (loadWeek shuts the board) — reopened on the changed day by
    snapView (walker A1-F2, 28 Sep 26: the board's Undo that crossed to another week closed the board, landing on the
    week on the wrong day, its Redo gone with it) */
@@ -160,7 +171,7 @@ function loadContext(ctx: RecordCtx, entry: UndoEntry): void {
     const wk = split(ctx.weekId)
     if (wk.unit != null && wk.unit !== UNIT) return
     if (wk.local !== CURWEEK) { if (SBDAY != null) BOARD_WAS = SBDAY; loadWeek(wk.local) }
-  } else if (ctx.kind === 'war') {
+  } else if (ctx.kind === 'war' && canLandOnWar(CURPAGE, ctx.warId)) {
     selectWar(ctx.warId)
   }
   // 'course' — the Tracker has its own undo; 'page' — nothing to load (the page itself is chosen in snapView).
@@ -341,19 +352,12 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void {
        place, so the change undone was never shown — a change out of view is moved to (D672). Pressed on the Leave War
        while he reads Balances, nothing moves (the Balances builder's 4); a step with no day (a balance, a grade) lands
        where the war stands */
-    if (!date || (from === 'leavewar' && lwPage() !== 'grid')) return
+    if (!date) return
     const state = rawState()
     const war = warHolding(state.wars, date)
     if (from !== 'leavewar') showWarGrid()
-    if (war && war.period.id !== state.currentId) {
-      /* The Period picker asks before leaving a form behind (askWarSwitch). Here the press was Undo,
-         and its question covers only Selected days, which the restore itself closes (D3413, D3442).
-         Leave the period under any other work alone: Required kept July's figures over the wrong year,
-         and a bid window lost its words altogether (chat 376, 13 Dec 26). Nor ask this grid for the
-         other year's row. The step itself still goes through. */
-      if (warSheetCounts().some(c => (c.boxes > 0 || c.always) && warSheetGoesAt(c) !== 'restore')) return
-      selectWar(war.period.id)
-    }
+    if (!canLandOnWar(from, war?.period.id)) return
+    if (war && war.period.id !== state.currentId) selectWar(war.period.id)
     /* …and his ROW, up or down, when it is out of view (D672) — the man whose change this step took back */
     const row = landing?.person
     focusDay(date, row ? { ifHidden: true, row } : { ifHidden: true })

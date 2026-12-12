@@ -5134,7 +5134,6 @@ export function showWarGrid(): void {
   setApprMode('off')
   setBalancesUp(false)
 }
-export { lwPage } from './ui/lwnav'
 
 /* (the SANS men committed are the WAR'S OWN squadron's on that date — multi-squadron step 4: a 149 SANS man's offer to
    fly never lowers 142's need, and a man's squadron is read on the day, engine/roster.ts unitPeople) */
