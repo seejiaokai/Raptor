@@ -3373,6 +3373,32 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** after starting servers, confirm each port's owner is the process just started (its command line names the intended folder) and that its log shows the ready line, not a "port in use" error; pick ports by checking they are free first. A blind judge's brief never needs process listings — give it only addresses, and serve from folder names that carry no label.
 **Principle:** a health check must check identity, not just liveness; and anything a blind reviewer can look up (paths, process lists) must carry no label that unblinds it.
 
+### Observation 1334: Parallel chats started from one handoff all take the same "next free chat number"
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 373 (first 372) — the rules loader, his D3942. Numbered past 1330–1333 on other open branches.
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the opening line's chat number; a new chat's first step
+
+**Issue:** three chats opened within minutes of each other each took 372: each scanned the pushed branches' HANDOFF.md, found 371 the highest, and took the next. Two had not pushed yet, so none could see the others. The clash surfaced only when one messaged another about shared work; one renumbered its unpushed branch and commits.
+**Suggested improvement:** in the handoff skill's opening line and in the new chat's first steps: before taking a number, list the live chats (ListAgents) and read each title's number, not only the pushed branches; then tell every live chat the number taken in one short message. The opening line could also hand out a number per chat when one handoff starts several.
+**Principle:** a counter shared by parallel workers cannot be read from what is already published; claim it where the other workers can see the claim before their own work is published.
+
+### Observation 1335: A long prompt goes to a CLI agent on its input, not as an argument
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 373 — the rules loader, a work order of about 220 KB for Astra.
+**Skill:** New skill candidate: codex-build-order (how a Claude chat hands a build to Codex)
+**Type:** open-source
+**Phase/Area:** starting the builder
+
+**Issue:** a work order carrying its rules pages runs to 100–220 KB; Windows refuses a command line past about 32,000 characters, so the old recipe (the order as a quoted argument) would fail on every real order. `codex exec … -` reads the prompt from its input; a file redirect also closes the input, so the run cannot wait on it. Proved with a delivery test before building on it: the model quoted back every page path and exact lines from the start and end.
+**Suggested improvement:** any recipe that starts a CLI agent with a generated prompt passes it on the input from a file, and proves delivery once with a cheap read-back test before a real run relies on it.
+**Principle:** when a generated prompt can grow without bound, never pass it where the operating system caps its length; and test that the whole of it arrived, not just that the run started.
+
 ### Observation 1325: A plan that proves a new hand-started GitHub workflow before it reaches main cannot run
 
 **Status:** OPEN
@@ -3416,7 +3442,7 @@ Met again 12 Dec 26 (chat 370, [CHECKS-ON-GITHUB] fix round 2, the secrets self-
 
 **Principle:** Records are written to be true once live; the day of writing is not the day of going live. Cite the decision, which carries its own date, and name what is stable (a step's name) over what is incidental (the job that holds it now).
 
-### Observation 1334: A reader's proof scripts should take the checkout's path, not hard-code the reader's own
+### Observation 1336: A reader's proof scripts should take the checkout's path, not hard-code the reader's own
 
 **Status:** OPEN
 **Date:** 12 Dec 26
