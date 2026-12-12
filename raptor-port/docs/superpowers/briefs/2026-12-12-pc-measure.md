@@ -198,3 +198,10 @@ every real browser unchanged, each answer provable against jsdom's own (`FAST_QS
 (Edit Schedule, the board, View-only Sched — a break of its id check caught at once).
 - **Not done, and why:** lightening `histjump.test.tsx` and M16 by hand — every test pays the same repaint cost, so
   the stand-in browser's fix lightens them all at once (M16: 14.5–17.5 s before).
+
+## The tests' faster search, measured (12 Dec 26)
+The whole unit step at 12 workers, both suites, `main` plus this branch: **719 s** (840 s before at the same width,
+C2; 830 s in F1), 17,710 tests passed, none failed; cases over 10 s 2 (14–15 before); M16 9.5 s (14.5 s); histjump
+209 s inside the run. The two blind readers were running on the PC at the same time, so the figure may be a little
+better on a quiet PC. Its self-check run (`FAST_QSA_VERIFY=1`, the whole suite): no difference from jsdom's own
+answers in 1,138 files.
