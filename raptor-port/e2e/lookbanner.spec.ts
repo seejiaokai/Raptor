@@ -839,13 +839,13 @@ for (const onBoard of [false, true]) {
   }
 }
 
-for (const door of ['banner', 'plans menu', 'Manage plans', 'mouse', 'keys moved', 'empty list', 'bell'] as const) {
+for (const door of ['banner', 'plans menu', 'Manage plans', 'Manage plans on the week', 'mouse', 'keys moved', 'empty list', 'bell'] as const) {
   test(`LOOK-CLOSE-OTHER-KEYS D865: Switch (${door}) — only the keyboard switch's own list returns to plans when it still has focus`, async ({ page }) => {
     await oilLoadReady(page, true)
-    const surface = door === 'plans menu' ? '#eWeek' : '#schedBoard'
+    const surface = door === 'plans menu' || door === 'Manage plans on the week' ? '#eWeek' : '#schedBoard'
     if (surface === '#eWeek') await page.locator('#sbDone').click()
     const menu = page.locator(`${surface} [data-planmenu="4"]`)
-    if (door === 'plans menu' || door === 'Manage plans') {
+    if (door === 'plans menu' || door === 'Manage plans' || door === 'Manage plans on the week') {
       await menu.press('Enter')
       if (door === 'plans menu') await page.locator('[data-plansel]').press('Enter')
       else {

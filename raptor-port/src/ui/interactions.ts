@@ -159,16 +159,18 @@ function showPlanControl(to: HTMLElement, surface: Element, di: number) {
   }
 }
 
-/* WHERE THE KEYS GO WHEN THE LOOK REDRAWS OR CLOSES. Design guide §2: arming Load puts the keys on the
-   SAFE answer, Keep editing. "When it closes, the keyboard goes back to the button that opened it" — back
-   to Load after Keep editing ([BANNER-OLD-FINDS] L1), or the day's plans selector when the look closes
-   ([LOOK-CLOSE-KEYS]), unless a window took the keys. The week stays behind the board, which redraws
-   a moment later, so wait for the replacement on the surface pressed. */
-function keysAfterBanner(surface: Element | null, di: number, button?: 'restore' | 'restcancel', refused?: HTMLElement) {
+/* Arming Load puts the keys on Keep editing, the safe answer, which returns them to Load (design guide §2).
+   Closing the look or its OIL list, or refusing a switch or load, returns them to the day's plans selector
+   unless something else took focus. The board redraws after the week behind it, so wait on the surface pressed. */
+function keysAfterBanner(surface: Element | null, di: number, { button, refused, fromOilList }: {
+  button?: 'restore' | 'restcancel'
+  refused?: HTMLElement
+  fromOilList?: boolean
+} = {}) {
   if (!surface) return
-  // A refusal leaves a valid look up. Both surfaces drop an orphan on redraw, so wait for its live selector.
+  // A redraw drops a missing plan or version. Closing the list leaves whichever selector is already there.
   const preview = refused && view.DPREV.get(di)
-  const face = preview && daySnapOf(di, preview) ? '.pv' : ':not(.pv)'
+  const face = fromOilList ? '' : preview && daySnapOf(di, preview) ? '.pv' : ':not(.pv)'
   const sel = button ? `.dprev-bar [data-${button}="${di}"]` : `[data-planmenu="${di}"]${face}`
   const nav = view.navGen()
   let tries = 0
@@ -191,7 +193,7 @@ function keysAfterBanner(surface: Element | null, di: number, button?: 'restore'
 export function keysAfterOilList() {
   const back = takeOilPlan()
   const at = document.activeElement
-  if (back && (at === document.body || at?.closest('[data-winid="oilday"]'))) keysAfterBanner(back.surface, back.di)
+  if (back && (at === document.body || at?.closest('[data-winid="oilday"]'))) keysAfterBanner(back.surface, back.di, { fromOilList: true })
 }
 
 /* THE REVERSE OF jumpToWarn (owner, 26 Aug 26 — "click a puck that has any
@@ -1737,7 +1739,7 @@ export function routeClick(e: MouseEvent) {
     e.stopPropagation()
     view.setRestArm(null, null)
     notify()
-    keysAfterBanner(bannerSurface, +rcx.dataset.restcancel!, 'restore')   // [BANNER-OLD-FINDS] L1: back on Load
+    keysAfterBanner(bannerSurface, +rcx.dataset.restcancel!, { button: 'restore' })   // [BANNER-OLD-FINDS] L1: back on Load
     return
   }
   /* Switch to this plan — from a draft preview, make that plan the live
@@ -1763,7 +1765,7 @@ export function routeClick(e: MouseEvent) {
     if (!dayDrafts(di).some((x: any) => x.id === id)) {
       HOOKS.toast('That plan is no longer available', 'warn')
       notify()
-      keysAfterBanner(bannerSurface, di, undefined, dgo)
+      keysAfterBanner(bannerSurface, di, { refused: dgo })
       return
     }
     const switched = switchDraft(di, id, bannerSurface)
@@ -1820,7 +1822,7 @@ export function routeClick(e: MouseEvent) {
     if (nd > 0 && !view.restArmed(di, rst.dataset.rver)) {
       view.setRestArm(di, rst.dataset.rver)
       notify()
-      keysAfterBanner(bannerSurface, di, 'restcancel')   // [BANNER-OLD-FINDS] L1: on Keep editing, the safe answer
+      keysAfterBanner(bannerSurface, di, { button: 'restcancel' })   // [BANNER-OLD-FINDS] L1: on Keep editing, the safe answer
       return
     }
     view.setRestArm(null, null)   // consume the arm before loading
@@ -1832,7 +1834,7 @@ export function routeClick(e: MouseEvent) {
     if (!loadVersionToWorkingCopy(di, ver)) {
       HOOKS.toast('That version is no longer available', 'warn')
       notify()
-      keysAfterBanner(bannerSurface, di, undefined, rst)
+      keysAfterBanner(bannerSurface, di, { refused: rst })
       return
     }
     view.setDayPreview(di, null)

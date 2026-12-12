@@ -1837,9 +1837,9 @@ export function dayTplMenu(anchor: HTMLElement, di: any) {
     e.stopPropagation()
   })
 }
-/* MAKE ANOTHER DRAFT THE LIVE DAY — the one write path both the drafts menu
-   (below) and DraftsModal.tsx share, so switching behaves identically from
-   either door. draftSelect stows the outgoing live day into its own entry
+/* MAKE ANOTHER DRAFT THE LIVE DAY — the banner, the plans menu and Manage plans share this path.
+   Only a keyboard press passes the week or board as surface so the OIL list can return focus there.
+   draftSelect stows the outgoing live day into its own entry
    first, so nothing is lost by switching away and back; the engine refuses
    the already-selected id (toasted as already-live rather than silence).
    A PUBLISHED day switches too (owner, 15 Aug 26 — the old "Reopen the day

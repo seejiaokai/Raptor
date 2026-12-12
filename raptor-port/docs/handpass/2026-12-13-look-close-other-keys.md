@@ -24,15 +24,15 @@ and the other windows' ways back; a break test per surface; this sheet.
 
 | Surface / window | SHOW | USABLE (where the keys land) | PAINTED there |
 |---|---|---|---|
-| Week: the OIL list after a keyboard load, closed | | | |
-| Board: the OIL list after a keyboard load, closed | | | |
-| Week / board: the OIL list after a keyboard Switch (banner, plans menu row, Manage plans' Select) | | | |
-| Week: "That plan is no longer available" | | | |
-| Board: "That plan is no longer available" | | | |
-| Week / board: "That version is no longer available" | | | |
-| Week, folded crew: Keep editing / Load under the CREW tab or the arrows | | | |
-| Every other floating window (Inputs day, input window, SANS day and settings, Inputs settings, Calendar, Every weekday, holiday form, Leave War day) | | | |
-| The OIL list's other doors (sign-off box, bell, holiday saved, input filed for several) | | | |
+| Week: the OIL list after a keyboard load, closed | YES — C1 | YES — the selector, by Later, Escape, ✕, Save (C1) | the cyan ring (D3990); nothing over it |
+| Board: the OIL list after a keyboard load, closed | YES — C1, C9, C11 | YES — the selector; the board stays open; at 1000×700, a phone, 125% (C1, C11) | the cyan ring (D1646); clear of the board's bar |
+| Week / board: the OIL list after a keyboard Switch (banner, plans menu row, Manage plans' Select) | YES — C2 | YES — banner and menu row walked on both (C2); Manage plans' Select carried by Astra's test "D865: Switch (Manage plans)" | the cyan ring |
+| Week: "That plan is no longer available" | YES — C3 | YES — the selector (the look closes); a mouse press left as it was | the cyan ring |
+| Board: "That plan is no longer available" | YES — C3 | YES — the same | the cyan ring |
+| Week / board: "That version is no longer available" | YES — C3 (unarmed) | YES — the selector of the look still up (`.pv`); after the armed confirm: carried by reading only, NO-because no honest fixture reaches it in a browser (a stale confirm re-arms instead) | the cyan ring |
+| Week, folded crew: Keep editing / Load under the CREW tab or the arrows | YES — C4 | YES — clear of the tab, with the "Not saved" band up, under the ‹ arrow; the clear band leaves the week where it was | the cyan ring, whole |
+| Every other floating window (Inputs day, input window, SANS day and settings, Inputs settings, Calendar, Every weekday, holiday form, Leave War day) | YES — C5, C10 (Inputs day, Inputs settings, Calendar, holiday form) | YES — each back on its opener; the rest NO-because `FloatWindow.tsx` is untouched by the build, so their way back is the same code as `main` | — |
+| The OIL list's other doors (sign-off box, bell, holiday saved, input filed for several) | YES — the holiday saved (the fixture's own) | YES — no way back inherited (Astra's test "D865: Switch (bell)"; the reader's check of each `setOilList` caller) | — |
 
 ## The five sizing lines (§7.0)
 

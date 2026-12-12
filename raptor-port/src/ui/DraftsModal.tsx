@@ -24,7 +24,7 @@ import { DRAFTSEDIT, setDraftsEdit, OILLIST } from './pops'
 import { useVersion } from './useStore'
 import { SESSION } from '../state/auth'
 import { isAdmin } from '../state/perms'
-import { CURPAGE, SBDAY } from '../state/view'
+import { CURPAGE } from '../state/view'
 import { clickedOutside } from './outside'
 import { useSheetFocus, useEscClose } from './sheetfocus'
 
@@ -176,7 +176,9 @@ export function DraftsModal() {
             onClick={e => HOOKS.toastBatch(() => {   // see BOTH NOTES SAID above
               commitName()   // L5 above: what the blur did as the press began
               const listWas = OILLIST
-              const surface = e.detail === 0 ? document.getElementById(SBDAY == null ? 'eWeek' : 'schedBoard') : null
+              const surface = e.detail === 0
+                ? document.querySelector('#schedBoard:not([hidden])') ?? document.getElementById('eWeek')
+                : null
               if (!t || !switchDraft(di, t.id, surface)) return
               /* a switch that brought back an input needing an OIL answer opens the day's one list (owner D865); it
                  would sit under this window's backdrop, out of reach until "Done" (the walk, 15 Oct 26) — the plan is
