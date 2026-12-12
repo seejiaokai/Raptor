@@ -173,10 +173,13 @@ export function DraftsModal() {
             })}>Delete plan</button>
           <button className="abtn" disabled={!t || isLive} onMouseDown={keepKeys}
             title={isLive ? 'Already the live day' : 'Make this plan the live day'}
-            onClick={() => HOOKS.toastBatch(() => {   // see BOTH NOTES SAID above
+            onClick={e => HOOKS.toastBatch(() => {   // see BOTH NOTES SAID above
               commitName()   // L5 above: what the blur did as the press began
               const listWas = OILLIST
-              if (!t || !switchDraft(di, t.id)) return
+              const surface = e.detail === 0
+                ? document.querySelector('#schedBoard:not([hidden])') ?? document.getElementById('eWeek')
+                : null
+              if (!t || !switchDraft(di, t.id, surface)) return
               /* a switch that brought back an input needing an OIL answer opens the day's one list (owner D865); it
                  would sit under this window's backdrop, out of reach until "Done" (the walk, 15 Oct 26) — the plan is
                  switched, so this window's work is done: it closes and the list is in front. Only when THIS switch
