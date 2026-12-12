@@ -272,6 +272,10 @@ export function rulesSection({ files, pages, uncovered, named, items, textOf }) 
     + ' the decision needed (`.claude/rules/raptor-executor.md`) — never choose silently.', '')
   L.push('Before you change a file not in the list above, run `node raptor-port/scripts/astra-rules.mjs <that file>` and'
     + ' read any page it names that is not below.', '')
+  // AGENTS.md, which Astra reads first, still gives every build its own branch, a handoff block, a commit and a push;
+  // for a Model B trial build the Codex guide's first bullet under "When you build" sets those aside ([ASTRA-BLIND-TEST]).
+  L.push('Before you start, read `raptor-port/docs/codex-guide.md` §When you build: for a Model B trial build its first'
+    + ' bullet sets aside parts of AGENTS.md (the branch, the handoff block, the commit and the push).', '')
   if (named.length) L.push(`Not carried here, because AGENTS.md has you read them at the start: ${list(named)}.`, '')
   if (pages.some(p => DESIGN.includes(p.path))) L.push(`Screen work: also the design guide \`${DESIGN_GUIDE}\`, by the section your task needs — never whole.`, '')
   if (uncovered.length) L.push(`${UNCOVERED_LINE}${list(uncovered)}: the Claude chat searches the rulings for them by subject.`, '')

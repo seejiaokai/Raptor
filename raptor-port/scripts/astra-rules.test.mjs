@@ -178,6 +178,7 @@ test('the order: every page exactly as on disk, the general page first, the orde
   assert.match(text, /No area page covers `docs\/d\.md`: the Claude chat searches the rulings for them by subject\./)
   assert.match(text, /stop the affected work and report BLOCKED/)
   assert.match(text, /Before you change a file not in the list above, run/)
+  assert.match(text, /read `raptor-port\/docs\/codex-guide\.md` §When you build: for a Model B trial build/)
   assert.ok(text.includes(`Screen work: also the design guide \`${DESIGN_GUIDE}\``))
   assert.doesNotMatch(text, /searched the rulings/, 'never claims a search it cannot know was done')
 }))
