@@ -6529,12 +6529,17 @@ export function dayTurned(prev: string, now: string): void {
   notify()
 }
 
-export function focusDay(date: string, opts?: { ifHidden?: boolean; open?: string; quiet?: boolean }): void {
+export function focusDay(date: string, opts?: { ifHidden?: boolean; open?: string; quiet?: boolean; row?: string }): void {
   /* `ifHidden` — the soft ask (D670): the matrix jumps only when the day's column is not already on screen. What Undo
      and Redo send (state/undo-wire.ts snapView), so a change he is looking at is taken back where he is looking. */
   /* `open` — a person's id: the ask is "bring that day into view AND open it for him" (below). Every other ask drops
      an `open` nobody has taken up, so it cannot spring up later on some other day. */
   focusOpenAsk = opts && opts.open ? { person: opts.open, date } : null
+  /* `row` — a person's id: "…and bring HIS ROW into view, up or down, when it is out of view" (D672 — chat 358's re-walk
+     of [LW-RETURN-KEEPS-SEARCH]: an Undo pressed on Inputs for a man far down brought the war forward on the right day,
+     but the desktop page opens at its top, so his row — the change undone — was below the window). Taken once by the
+     grid (`takeFocusRow`), like `open`, never kept in the war's state: a grid shown again later must not scroll to it. */
+  focusRowAsk = opts && opts.row ? { person: opts.row, date } : null
   state = { ...state, focusDate: date, focusSeq: state.focusSeq + 1, focusSoft: !!(opts && opts.ifHidden), focusQuiet: !!(opts && opts.quiet) }
   notify()
 }
@@ -6549,6 +6554,13 @@ let focusOpenAsk: { person: string; date: string } | null = null
 export function takeFocusOpen(date: string): string | null {
   const a = focusOpenAsk
   focusOpenAsk = null
+  return a && a.date === date ? a.person : null
+}
+let focusRowAsk: { person: string; date: string } | null = null
+/** The person whose row the last `focusDay(date, { row })` asked to bring into view — handed over once, then forgotten. */
+export function takeFocusRow(date: string): string | null {
+  const a = focusRowAsk
+  focusRowAsk = null
   return a && a.date === date ? a.person : null
 }
 

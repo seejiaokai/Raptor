@@ -49,3 +49,52 @@ export function ringCell(personId: string, date: string, bar = 0): void {
   }
   requestAnimationFrame(look)
 }
+
+/* A MAN'S ROW BROUGHT INTO VIEW, UP OR DOWN, ONLY WHEN IT IS OUT OF VIEW (D672 — "Undo and Redo, everywhere, leave the
+   screen where it is when what they change is in view, moving to the change only when it is out of view"; chat 358's
+   re-walk of [LW-RETURN-KEEPS-SEARCH]: an Undo from Inputs brought the right day's COLUMN into view, but the desktop page
+   opens at its top, so the row of a man far down — the change undone — was below the window). What Undo and Redo ask
+   (store.ts focusDay's `row`, taken once by the grid). "In view" is the row WHOLLY clear of the pinned date row above and
+   the window's foot (and the slim Approvals bar) below — D670's reading (1) has "wholly" for a column, and both blind
+   scenario designers read a row the same way. A row partly hidden is brought clear by the least move; a row in view moves
+   nothing. The row may not be drawn yet (a phone draws the men of the month on screen, and a far month takes a moment), so
+   it is looked for by time, as the ring's cell is; a row never drawn — his group folded, SANS off the war — moves nothing.
+   Nothing is saved. */
+let ROWGEN = 0
+/** Stop a row still being looked for — any newer jump of the grid wins over it. */
+export function stopRowLook(): void { ROWGEN++ }
+
+/** Where a row must stand to count as in view: below the date row (in the grid, or its pinned copy under the top bar),
+ *  above the window's foot less the slim bar. */
+export function rowBand(bar = 0): { top: number; bottom: number } {
+  /* the grid's own date row, never its pinned copy (`.mxfixed`, drawn only while the page is scrolled past the row) */
+  const head = [...document.querySelectorAll<HTMLElement>('#page-leavewar tbody.mxhead')].find(el => !el.closest('.mxfixed')) ?? null
+  const topbar = document.querySelector<HTMLElement>('.topbar')
+  const barFoot = topbar ? topbar.getBoundingClientRect().bottom : 0
+  const h = head ? head.getBoundingClientRect() : null
+  /* the grid's own date row where it shows; scrolled past it, its pinned copy stands at the top bar's foot, as tall */
+  const top = Math.max(barFoot, h ? Math.max(h.bottom, barFoot + h.height) : barFoot) + 8
+  return { top, bottom: window.innerHeight - bar - 16 }
+}
+
+export function bringRowIntoView(personId: string, bar = 0): void {
+  const gen = ++ROWGEN
+  const until = performance.now() + LOOK_MS
+  const look = () => {
+    if (gen !== ROWGEN) return
+    const row = document.querySelector<HTMLElement>(`#page-leavewar [data-testid="row-${personId}"]`)
+    const r = row ? row.getBoundingClientRect() : null
+    if (!r || r.height === 0) {
+      if (performance.now() < until) requestAnimationFrame(look)
+      return
+    }
+    const { top, bottom } = rowBand(bar)
+    /* a window too short for the row moves it to the top of the room and stops (never a loop between the two edges) */
+    if (r.top < top || r.bottom - r.top > bottom - top) window.scrollBy(0, r.top - top)
+    else if (r.bottom > bottom) window.scrollBy(0, r.bottom - bottom)
+  }
+  /* from the next frame, never at once: brought forward from another page, the war puts back where he was on it
+     (LeaveWarPage.tsx — `savedY`, its effect running after the grid's), which undid a move made in the same commit
+     (this build's own browser test, red first) */
+  requestAnimationFrame(look)
+}

@@ -51,7 +51,7 @@ import { parseVerId, dayIso } from '../engine/verid'
 import { lwStore, LW_COLLS, selectWar, focusDay, bumpLwHistEpoch, restoreBlocker } from '../leavewar/state/store'
 import { restoreAbsencesOf, warNoticesReversed, acctNoticesReversed, warDayRefusal, showWarGrid } from '../leavewar/sync'
 import { inputDates, warCounts } from '../leavewar/absences'
-import { DATES, inputCoversDate, isSansAvail } from '../engine/inputs'
+import { DATES, inputCoversDate, isSansAvail, namedOf } from '../engine/inputs'
 import { UNIT_ROW_PREFIXES, GRANT_PFX, UNIT_PFX, UNITPLACE_PFX, PLACE_PFX } from './units-model'
 import { noticeLeftBell, isAcctNotice, isPlanLine, NOTICES, type Notice } from './notices'
 import { tellMovesFirst, linesMoved } from './acctlines'
@@ -100,6 +100,37 @@ function schedDayOf(entry: UndoEntry): number | null {
 
 /* the date an LW closure touched (lw.cell id = `<warId>:<pid>:<date>`,
    the date is the LAST segment — a warId may itself contain ':'). */
+/* WHOSE CHANGE A LEAVE WAR STEP TOOK BACK — the man whose row is brought into view with the day (D672; chat 358's re-walk
+   of [LW-RETURN-KEEPS-SEARCH]: an Undo from Inputs showed the right day's column, but the row of a man far down was below
+   the window). Read the way `lwDateOf` reads the day, in the same order, so the two name the same change: a war record's
+   cell id is `<warId>:<personId>:<date>`; an OIL award carries its `personId`; leave approved on the war is an input —
+   the first man named in it (an input filed for several, the first of them: one move, never a bounce between rows). A
+   holiday or an event has no man: nothing moves up or down. */
+function lwPersonOf(entry: UndoEntry): string | null {
+  if (typeof entry.type === 'string' && (entry.type.startsWith('lw.holiday.') || entry.type.startsWith('lw.event.'))) return null
+  for (const ch of entry.forward) {
+    if (ch.collection === 'lw.cell') {
+      const p = ch.id.split(':')
+      if (p.length >= 3 && p[p.length - 2]) return p[p.length - 2]
+    }
+    if (ch.collection === 'lw.ledger') {
+      const who = ((ch.after ?? ch.before) as any)?.personId
+      if (typeof who === 'string' && who) return who
+    }
+  }
+  if (typeof entry.type === 'string' && entry.type.startsWith('lw.')) {
+    for (const ch of entry.forward) {
+      if (ch.collection !== 'inputs') continue
+      for (const r of [ch.after, ch.before]) {
+        if (!r || typeof r !== 'object' || !warCounts(r as any)) continue
+        const first = namedOf(r)[0]
+        if (first && first.p != null && first.p !== '') return String(first.p)
+      }
+    }
+  }
+  return null
+}
+
 function lwDateOf(entry: UndoEntry, offWar = false): string | null {
   /* a holiday added, changed or removed from the Holidays list: its first day, from the command's own note */
   if (typeof entry.type === 'string' && (entry.type.startsWith('lw.holiday.') || entry.type.startsWith('lw.event.'))) {
@@ -333,7 +364,9 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void {
        while he reads Balances, nothing moves (the Balances builder's 4); a step with no day (a balance, a grade) lands
        where the war stands */
     if (date && from !== 'leavewar') showWarGrid()
-    if (date) focusDay(date, { ifHidden: true })
+    /* …and his ROW, up or down, when it is out of view (D672) — the man whose change this step took back */
+    const row = date ? lwPersonOf(entry) : null
+    if (date) focusDay(date, row ? { ifHidden: true, row } : { ifHidden: true })
     return
   }
   const di = schedDayOf(entry) ?? inputDayOf(entry)
@@ -656,6 +689,8 @@ function inputStuck(changes: Change[], entry: UndoEntry): boolean {
 
 /** tests only — the landing, driven with a made-up entry */
 export const _snapView = (e: UndoEntry, d: 'undo' | 'redo'): void => snapView(e, d)
+/** Test door: whose row an Undo or a Redo of this Leave War step brings into view (D672). */
+export const _lwPersonOf = (e: UndoEntry): string | null => lwPersonOf(e)
 
 /* AN UNDO OR REDO THAT WOULD CHANGE THE SQUADRON IN VIEW IS ASKED OF THE GUARD BEFORE ITS STEP (step K8 — the guard rail's
    plan §4.1 rows 13 and 21; his D2654 E7). Asked by undo/timeline.ts globalUndo / globalRedo as the last of their

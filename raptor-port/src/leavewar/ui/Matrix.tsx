@@ -3,11 +3,11 @@ import { dayLabel, shortDate, shortSpan } from './dates'
 import { isCommitCode, isLeaveCode, isSickCode, touchesAM, touchesPM, winsOf, type Contrib, type DayView } from '../engine/dayview'
 import { INPUTS, remarksShown, remarksTyped } from '../../engine/inputs'
 import { addDays, awayFromHome, boxText, canDecide, canEditRow, focusDateOf, memberToday, openFrom, codeOf, columnKindFor, evaluatePeriod, groupOf, assignGroup, groupLabel, matchesGroup, OTHER_ID, OTHER_LABEL, SANS_GROUP_ID, inSquadron, postingSheetFor, isBiddable, opsCatOf, DEFAULT_FIGURE_ID, FIGURES, figureForLeave, dayName, isWeekend, monthsIn, parseCell, lockedOnWar, shiftedFrom, stateOf, type Person, type Period, type DayInfo, type Grid } from '../engine'
-import { actCount, filedSince, awardsOnDay, balanceAfterFill, canBidOn, ownPendingOnClosedDay, clearRecordById, oilOnDay, setDayAward, groupsInOrder, groupPriorityIds, lwHistEpoch, displayRoster, getState, takeFocusOpen, movableRecords, moveRecords, moveRecordsProblem, stayingIn, moveEvent, moveEventProblem, manningBlockOrder, setPostIn, postingProblem, hasAccount, postingBlocked, postingLocked, type MoveResult, type MoveRec, type EventMoveResult } from '../state/store'
+import { actCount, filedSince, awardsOnDay, balanceAfterFill, canBidOn, ownPendingOnClosedDay, clearRecordById, oilOnDay, setDayAward, groupsInOrder, groupPriorityIds, lwHistEpoch, displayRoster, getState, takeFocusOpen, takeFocusRow, movableRecords, moveRecords, moveRecordsProblem, stayingIn, moveEvent, moveEventProblem, manningBlockOrder, setPostIn, postingProblem, hasAccount, postingBlocked, postingLocked, type MoveResult, type MoveRec, type EventMoveResult } from '../state/store'
 import { AwardSheet, BidPicker, PostInSheet, PostOutSheet, RaptorSheet, type HeldLine } from './BidPicker'
 import { PersonWindow } from './PersonWindow'
 import { openOwnWindow } from '../../state/lwseen'
-import { ringCell } from './cellring'
+import { ringCell, bringRowIntoView, stopRowLook } from './cellring'
 import { FigureCell } from './FigureCell'
 import { show } from './figwords'
 import { NamePuck } from './NamePuck'
@@ -1110,7 +1110,11 @@ export function Matrix() {
   }
 
   const hiddenJumpRef = useRef<string | null>(null)
+  /* …and the man's row an Undo or a Redo asked for with it (D672 — `revealRow` below), kept and taken the same way */
+  const hiddenRowRef = useRef<string | null>(null)
   const jumpTo = (date: string) => {
+    /* any jump ends a row still being looked for (cellring.ts): the newer ask wins */
+    stopRowLook()
     /* any jump spends a month pressed in the strip (D1477) — the strip's own press sets it again after this call, and a
        date jumped to from Approvals, the bell, the period or today is the readout's to light (the fix read's 1) */
     pressedRef.current = null
@@ -1120,10 +1124,11 @@ export function Matrix() {
        (or anything else that asks while another page stands in the grid's place) measured every box at 0, so the scroll
        moved by nothing and the jump was spent — the grid came back at the month it was on. It is kept, and taken the
        moment the grid shows again (the on-screen listener below); a later ask replaces it. */
-    if (wrap.getBoundingClientRect().width === 0) { hiddenJumpRef.current = date; return }
+    if (wrap.getBoundingClientRect().width === 0) { hiddenJumpRef.current = date; hiddenRowRef.current = null; return }
     /* …and any jump that runs spends a kept one: a request's dates tapped on the Approvals page show the grid and jump in the
        same press, and the kept landing must never be replayed over that newer jump (the fix read's F1, 28 Oct 26) */
     hiddenJumpRef.current = null
+    hiddenRowRef.current = null
     const win = colWinRef.current
     const mi = monthIndexOf(date)
     // Tell the fill engine where the view is ABOUT to be, before the scroll
@@ -3176,8 +3181,12 @@ export function Matrix() {
           remeasureRef.current()
           /* …and a jump asked while it was hidden lands now ([LW-APPR-PERIOD-LANDING]) */
           const d = hiddenJumpRef.current
+          const row = hiddenRowRef.current
           hiddenJumpRef.current = null
+          hiddenRowRef.current = null
           if (d) jumpToRef.current(d)
+          /* …with the man's row it was asked with (D672), after the jump, which ends any older look */
+          if (d && row) bringRowIntoView(row, apprMode() === 'bar' ? 76 : 0)
           kickFillRef.current()
         }
         return
@@ -3655,6 +3664,19 @@ export function Matrix() {
   // not drawn, the column under the frozen names, or off either edge. Every plain ask still jumps.
   useEffect(() => {
     if (!focusDate) return
+    /* THE MAN'S ROW, TOO (D672 — store.ts focusDay's `row`): an Undo or a Redo names whose change it took back, and his
+       row is brought into view up or down when it is out of view, as the day's column is sideways. Taken here, once,
+       whatever this ask goes on to do — an ask that moves nothing (the day clock, Approvals or Balances in front) drops
+       it, so it can never spring up later (the scenario designer's 34, 53). */
+    const row = takeFocusRow(focusDate)
+    const revealRow = () => {
+      if (!row) return
+      const wrap = wrapRef.current
+      if (!wrap) return
+      /* the grid hidden (another page in front): kept with the kept jump, taken when the grid shows (the listener above) */
+      if (wrap.getBoundingClientRect().width === 0) { hiddenRowRef.current = row; return }
+      bringRowIntoView(row, apprMode() === 'bar' ? 76 : 0)
+    }
     /* the day clock's ask (D1266): the mark moves, the view stays — never a jump away from where he scrolled */
     if (focusQuiet) return
     if (focusSoft) {
@@ -3663,9 +3685,11 @@ export function Matrix() {
       /* …nor while the Balances page stands there (the same: the page he reads is not moved — the Balances builder's 4) */
       if (lwPage() !== 'grid') return
       const wrap = wrapRef.current, cell = headCell(focusDate)
-      if (wrap && cell && columnInView(cell.getBoundingClientRect(), wrap.getBoundingClientRect(), frozenWidth(wrap))) return
+      /* the column in view: no sideways move — but his row may still be out of view up or down */
+      if (wrap && cell && columnInView(cell.getBoundingClientRect(), wrap.getBoundingClientRect(), frozenWidth(wrap))) { stopRowLook(); revealRow(); return }
     }
     jumpTo(focusDate)
+    revealRow()
     /* …AND OPENED FOR ONE PERSON, where the ask said so — the clash note's tap (D827; state/store.ts takeFocusOpen).
        The very call a tap on his cell makes (`rowApi.setOpen`), so the sheet that opens — the bid's, the day's list,
        a posting's — is the one that tap would open, decided there and not here. Taken once: a later draw opens
