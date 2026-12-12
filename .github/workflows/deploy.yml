@@ -222,7 +222,11 @@ jobs:
       && github.actor == github.repository_owner
       && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: [self-hosted, Windows, X64]
-    timeout-minutes: 45
+    # 45 -> 60 ([TEST-DIET], his D3905, 12 Dec 26): measured on his PC on the night of 11-12 Dec 26, this job's own
+    # sequence took 34.8 minutes for `main` on a quiet PC (raptor-port/docs/superpowers/briefs/2026-12-12-pc-measure.md,
+    # run R1); the multi-squadron batch adds about a fifth of the unit files, and an ordinary evening's full run of the
+    # batch took 42 min 46 s, so 45 would cut a sound run short. The job runs only once the project is private (D3904).
+    timeout-minutes: 60
     env:
       E2E_PORT: '4273'
       PORT_URL: 'http://localhost:4273/'

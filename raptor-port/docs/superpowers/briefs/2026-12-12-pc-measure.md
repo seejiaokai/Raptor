@@ -133,3 +133,37 @@ The two forms were measured apart, never together — the last column is a sum, 
   chats rarely make while public — hold it until a private date, or count how often chats run the full set first.
 - **Worth measuring:** the after-paint pass's share of the whole unit step (three files profiled); if large, Q2 is
   worth more than "0 to −3 min". Slim `histjump` first — it sets the unit step's floor.
+
+## Step 0b — GitHub's machines once private, priced (12 Dec 26, D3905)
+GitHub's own pages, read 12 Dec 26 (docs.github.com, billing → GitHub Actions, and the runner pricing reference; no
+"last updated" date shown):
+- **Public, today:** the standard machines are free and unlimited; a public project's Linux machine has 4 processors
+  and 16 GB, a private one's 2 processors and 8 GB.
+- **Private:** a personal Pro account gets $18 of machine time a month (Free $12), counted in money, not minutes;
+  the 2-processor Linux machine costs $0.006 a minute — about 3,000 minutes on Pro. Past it, use stops unless a card
+  is on file.
+- **Bigger machines** (4 processors $0.012, 8 processors $0.022 a minute) are for Team or Enterprise organisations
+  only — not a personal account. A self-hosted machine (his PC) is free.
+- **What a run costs, measured from GitHub's own records:** a check run today is 26 jobs and 106–154 machine-minutes
+  on the public 4-processor machines (main's run of 11 Dec, two pull request runs). On private 2-processor machines the
+  test work takes roughly twice as long — the agent's estimate: about 220–330 minutes, about $1.30–2.00 a run. This
+  month saw at least 200 runs in 11 days; at that rate, about $700–1,100 a month. Pro's $18 covers about ten runs.
+- **After the handover (D3904)** the work is mostly fixing faults he missed, so fewer runs: at five a day, about
+  $200–300 a month (estimate). His PC's own check costs nothing but his PC's time.
+
+## Step 2, measured before any change (12 Dec 26, D3905)
+- **`histjump.test.tsx` has no heavy test to lighten:** 69 tests, 187 s alone on his PC, every test between 1 and 6 s
+  (the slowest a placeholder put on and taken off, tapped on the board, 6.0 s). Its time is spread evenly over the
+  repaints each test drives — the after-paint pass the profile found (53%) — not in a few cases a lighter fixture
+  could cut.
+- **GitHub's run is already level:** main's run of 11 Dec, its slowest jobs 6.9 min (a Leave War unit share and a
+  browser share), then the Tracker smoke 6.5, raptor unit shares 6.4, 6.3, 6.0 — about a dozen jobs within a minute
+  of the end. Lightening one file shortens no job that sets the run's end.
+- **The after-paint pass is about half of the whole schedule-side unit step** (measured 12 Dec 26, his PC, `main` at
+  cd1c3ed8e plus this branch's 12-worker setting; the pass timed by a scratch wrapper, reverted after): 2,219 s of the
+  792 files' 4,223 s of test time — **52.5%** — in 9,475 passes, about 0.26 s each under jsdom; 127 files use it, and in
+  the heaviest it is 62–86% of the file (histjump 62%, availwin 86%, board 80%, the OIL placeholder claim 83%, oilmode
+  86%, traffic-marks 78%). The step's wall time was 471 s (the raptor project alone). Three Power Apps files could not
+  load here (their package is missing from the shared install), not a test failure. So Q2 is worth far more than the
+  plan's "0 to −3 minutes": a pass several times cheaper under jsdom would take roughly a third or more off the
+  schedule-side unit step — the trial (§5 2a) decides whether that can be had with the app unchanged to a person.
