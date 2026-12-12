@@ -157,6 +157,13 @@ W20 (B). No console errors, page errors or 4xx in any lot.
 | X9 | A moved event (drag) gives Undo no day; a holiday's day overridden by the war's first-visit landing | Astra F5, F7 | not checked; older than this build | FILE: the landing's older gaps, [LW-UNDO-LANDING-GAPS] (to be filed) |
 | X10 | The desktop's Ctrl+Z / Ctrl+Shift+Z did nothing in the driven browser | walker A | the walk library's known trap (walk-scripts §4) | NOT WALKED — the keys' own test holds the chord (`msq-guard-answer-twin.test.tsx`); re-try by hand in the re-walk |
 | X11 | Roster reflow: a month's joiners drawn after the search finished could push his row back out | Astra §5 | not checked | a browser case for the re-walk |
+| X12 | Phone: with his group folded, the Undo moved the page 17 px (592 → 575) with no row to land on; a Redo of Ranger's own bid with his row in view moved it 2 px | walker C (W14 p, W22 p) | not checked | check in the fix round with X3 and X7 — the folded case may be the war's own scroll put-back, not the row search |
+
+Walker C (W12 every kind on the last man, both sizes: bid, approve, refuse, move, delete, OIL award and its delete, a
+three-man drag — all PASS on position, X1's note over the row in 8 of 14; W13 holiday and Required figure: nothing moves;
+W22 Ranger's own bid: PASS; the plain-user round: PASS; not walked: a several-people input from the Inputs page, the
+Event-row and "man since gone" steps, the Document viewer). RECORDs for him besides W14–W16: an approved leave's Delete
+deleted at the first press with no "sure?" (older; checked against the rulings in the fix round).
 
 **Readings for his look (RECORD, never a pass):** W16 — Undo pressed on the war with Approvals or Balances in front moves
 nothing, and the Grid shown afterwards is where he left it, the change out of view (the Balances builder's 4; Astra's A28
