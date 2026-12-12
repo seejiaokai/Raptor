@@ -93,8 +93,6 @@ a converted area). His words and the readings he was told are in the full rows,
 
 - One-off, the amendment look's check of the request line and the emptied boxes' line only: Astra and a fresh Opus design its scenarios, a Sonnet walker runs them, the code read unchanged [D3070].
 
-- One-off, the sign-out join of main's hosting trial into batch 1 only: its owed full check is a re-run of the guard rail's existing sign-out walk scripts on the joined build, phone and desktop, plus a narrow fresh Opus read of the kept-name fix; batch 1's one full check covers the join again [D3951].
-
 ## Order of work
 
 - The multi-squadron build is split into focused chats building at once on their own files, under a coordinator holding the plan, order, overlaps and merges into the batch; each section's mock-ups shown to him before it is built; each chat's model by risk [D2656, D2909, D2258, D2905, D3350, D2440, D490] — the core guard rail first, Admin → Users and the bell after the core's shared steps, the posting sheet at once, alone, each on his go [D2657, D2733, D2805, D2739, D2811, D2818]; the core and Admin → Users on Opus, Fable a fresh helper (the section above), Astra keeping his roles [D2658].
