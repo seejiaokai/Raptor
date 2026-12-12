@@ -22,3 +22,15 @@ the tests after it at 20 s — u3: cut off at 200 s; v3: 86 s, 4 failed):
 
 After the fixes: each made-to-fail check fails alone in 5 s (1 failed, 63 passed); the hush broken, 5 s, 8 failed;
 break 25's whole entry 7 s, 47 failed; green three times, 5–6 s.
+
+## The fix round's own narrow read — a fresh Opus, given only the fix diff and the two findings (06a3b4069)
+No findings. It walked the cleanup loop's order step by step (the first group's send is held before any check can
+fail; landing it starts the sign-out's second group, whose hold wakes the loop before the sign-out can end; no spin —
+the loop wakes only on a new hold, and every land removes itself), and proved it in a scratch copy with the loop
+counted: a check made to fail before the first group lands — 2 rounds, fake timers on, nothing left held, 1 failed and
+63 passed in 4.35 s; the V3 check made to fail — 4.34 s, only that test failing, and with the old `finally` put back the
+stall came back (cleanup at its 10 s limit, then 20 s each after). Vitest 4.1.10 runs this block's cleanup before its
+parent's (`vi.useRealTimers()`), and no test started with fake timers on. No fixed wait. In the passing path the loop
+goes round once, nothing held. Two edge cases checked, neither a finding: a send held after every sign-out had ended
+(no test starts one), and a sign-out ending on nothing the loop can land (it times out at 10 s as before, the sign-out
+stuck anyway).
