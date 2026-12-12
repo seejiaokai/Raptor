@@ -52,17 +52,24 @@ script is built, in Git Bash:
 
 ## When you build — only on his word
 
-- **Every work order for Astra carries its rules pages (his D3942).** The Claude chat running the job writes the order,
-  then runs `node raptor-port/scripts/astra-rules.mjs --order <order.md> --out <full.md> <the files the job will touch>`
-  (`--item <ID>` adds the job's backlog item and its look-only rows; `--screen` adds the design rules to a screen job
-  that names only documents). It appends, each whole, the general how-we-work page first, then every rules page whose
-  `paths:` match those files — the design rules among them for screen work — and names any file no page covers. The
-  chat still searches the rulings by subject for any not tied to an area, those files' first, before Astra starts, and
-  the fresh Opus reader still checks the build against the rulings (the agent's readings). Astra receives the whole
-  order on its input, never as an argument (a long one passes Windows' limit):
-  `codex exec -m gpt-6.3-astra -c model_reasoning_effort=high -s workspace-write -C <the job's working folder>
-  --json -o <report> - < <full.md> > <log> 2>&1`. A build order without its "The rules for this job" section: stop and
-  say so before you change anything.
+- **The Model B trial (his D3941, 12–26 Dec 26):** a Claude chat's work order for an ordinary or medium-risk job is his
+  word for that build; high-risk work stays Fable's, and Astra never reads a build of its own. Astra leaves its changes
+  uncommitted; the chat reads the diff, commits and pushes (the agent's reading — "When you stop" otherwise applies).
+- **Every work order for Astra carries its rules pages (his D3942).** The Claude chat writes the order, then, in Git
+  Bash, makes the full order and starts Astra only if it was made — the order on Astra's input, never as an argument (a
+  long one passes Windows' limit):
+
+  ```
+  node raptor-port/scripts/astra-rules.mjs --order "<order.md>" --out "<full.md>" [--screen] [--item <ID>] <files> && codex exec -m gpt-6.3-astra -c model_reasoning_effort=high -s workspace-write -C "<the job's working folder>" --json -o "<report>" - < "<full.md>" > "<log>" 2>&1
+  ```
+
+  `<files>` are those the job will touch; `--screen` for every screen job; `--item` adds the job's backlog item and its
+  look-only rows. The loader appends, each whole, the general how-we-work page first, then every rules page whose
+  `paths:` match those files, and names any file no area page covers. The chat still searches the rulings by subject
+  for any not tied to an area, those files' first, before Astra starts, and the fresh Opus reader still checks the
+  build against the rulings (the agent's readings). After the build, the chat runs the loader with `--diff <base>` in
+  Astra's working folder; any page it names that the order lacked goes to the reader and back to Astra. A build order
+  without its "The rules for this job" section: stop and say so before you change anything.
 - For that job, take the builder's tasks. What Codex writes, Opus 5.5 reviews; the arrangement of 2–5 Oct 26 (D496)
   stays over. Keep every independent read the rules require: for high-consequence code Codex wrote, the checking order's
   §4a has Opus read it beside a fresh Codex inspector whose model did not write it. The writer never counts as a
