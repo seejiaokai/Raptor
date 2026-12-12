@@ -3333,3 +3333,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** Two files were both filed as "waits for ever when its line breaks". Run alone under the same break, one was a real leak (a test failing mid-way left a module-wide in-flight promise, and every later test joined it and sat out the 20 s per-test limit — over 300 s), the other never waited at all: it was simply slow (209 s alone, before an unrelated speed-up), ran out of time beside eight other files, and did not even guard the broken line (all its tests passed under it).
 **Suggested improvement:** when a break entry ends "did not finish", run each of its test files alone under the break with a per-test reporter before changing anything: per-test times at the runner's limit mean a leak (find what the first failure leaves running and settle it in the block's cleanup); a steady pace with no failures means slowness, and the file is checked for whether it guards the line at all.
 **Principle:** A timeout hides whether a test is stuck or slow; separate the two with one isolated, per-test-timed run before treating it, and never assume a file guards a line because it was listed for it.
+
+### Observation 1328: Proving a test only repeats another — a break runner that cannot leave the app broken
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 366, [TEST-DIET]'s repeats step (D3950) — proving which test cases only repeat a stronger one (the corrected plan's §6); numbered past 1327, the highest on the other branches.
+**Skill:** New skill candidate: prove-test-repeat
+**Type:** open-source
+**Phase/Area:** the break check (proof 2)
+
+**Issue:** The plan asks for "the original fault put back" plus two hand-made breaks per candidate, run in a scratch copy. In practice none of the fix commits still reversed cleanly on today's code (every `git apply -R --check` failed), so every break was hand-made; and running a dozen breaks by hand in the working copy risks leaving one in place. A small runner (`break.mjs`: a JSON spec of exact old/new text, applied only if the old text occurs exactly once, the named test files run with a JSON reporter, the app file restored by `git checkout` in a `finally`, then checked unchanged, the failing assertion's file:line printed) made 16 breaks in one sitting safe and readable. The useful reading per break was: both fail at the matched assertion (repeat), only the kept one fails (kept stronger, fine), only the one to go fails (not a repeat).
+**Suggested improvement:** If a skill for test-diet work is written, make the break runner its proof-2 step — exact-once text replacement from a spec file (never a shell-typed script), restore-in-finally plus a post-check, and the three-way reading above; and say up front that old fix commits rarely still reverse, so the hand-made breaks carry proof 2.
+**Principle:** A deliberate break of production code must be undone by construction, not by memory: apply it only where the anchor is unique, restore it in a finally block, and verify the file is back before reading the result.
