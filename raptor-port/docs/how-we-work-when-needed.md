@@ -82,7 +82,7 @@ a converted area). His words and the readings he was told are in the full rows,
 ## Multi-squadron reads and one-offs
 
 - Multi-squadron fix reads: Astra stopped by its service is accepted — saved findings reproduced, no stand-in, brief never reworded, read listed partial [D2232].
-- Multi-squadron: a fault a fix meant to close, come back, is Fable's to fix, new ones Opus's [D2233]; Fable samples a batch, a full review on his word if it finds faults [D2234]; batch 1's: Fable and a fresh Opus, blind, each reads the rest and says where its shape breeds faults [D2235, D2234]; every read keeps all its readers, none cut for cost [D2236]; its three core files read whole by Astra, a fresh Opus and the security reader [D2237]; its open faults fixed by reshaping where they come from first, the plan read by Astra, a fresh Opus and Fable [D2238].
+- Multi-squadron: a fault a fix meant to close, come back, is Fable's to fix, new ones Opus's [D2233] — during the Model B trial Astra's, the ordinary and medium-risk ones (the agent's reading) [D3991]; Fable samples a batch, a full review on his word if it finds faults [D2234]; batch 1's: Fable and a fresh Opus, blind, each reads the rest and says where its shape breeds faults [D2235, D2234]; every read keeps all its readers, none cut for cost [D2236]; its three core files read whole by Astra, a fresh Opus and the security reader [D2237]; its open faults fixed by reshaping where they come from first, the plan read by Astra, a fresh Opus and Fable [D2238].
 
 - Talon's rehearsal 2: two Opus chats at once, no Sonnet [D3422].
 
