@@ -130,12 +130,42 @@ describe('picture 10 — the sign-in held while the last change saves', () => {
     await sv.land()
     expect(reloads).toEqual(['reload, nobody signed in'])
     expect(text()).toContain(SAVED)
-    await press('ad9', 'a9')
+    /* the press comes inside the two seconds the gate allows a reload on its way — pinned, never left to the machine's
+       speed (D87; the narrow read's note 2) */
+    const t0 = performance.now()
+    const soon = vi.spyOn(performance, 'now').mockReturnValue(t0 + 100)
+    try {
+      await press('ad9', 'a9')
+    } finally { soon.mockRestore() }
     expect(auth.SESSION, 'never signed in on the page about to reload').toBeNull()
     expect(reloads, 'no second reload').toHaveLength(1)
     const raw = sessionStorage.getItem(KEPT_NAME_KEY)
     expect(raw && JSON.parse(raw).name, 'his name kept for the page after the reload').toBe('ad9')
     expect(text(), 'the same card, still asking for the press').toContain(SAVED)
+    dropKeptName()
+  })
+  /* the narrow read of that fix (chat 361, 12 Dec 26): a wrong password typed on the "Saved…" card dropped the kept name
+     before the password was checked, so the reload on its way, or the right password's press after it, came up empty */
+  it('a wrong password on the "Saved…" card, then the right one some seconds later: his name still kept for the page after the reload', async () => {
+    const sv = saver('failed')
+    await saberLeaves(sv)
+    await mount()
+    await press('ad9', 'a9')
+    await sv.land()
+    expect(reloads).toEqual(['reload, nobody signed in'])
+    await press('ad9', 'wrong')
+    expect(text()).toContain('Incorrect username or password.')
+    const mid = sessionStorage.getItem(KEPT_NAME_KEY)
+    expect(mid && JSON.parse(mid).name, 'a wrong password drops nothing: the reload on its way still keeps his name').toBe('ad9')
+    const t0 = performance.now()
+    const later = vi.spyOn(performance, 'now').mockReturnValue(t0 + 60_000)
+    try {
+      await press('ad9', 'a9')
+    } finally { later.mockRestore() }
+    expect(auth.SESSION, 'never signed in on the page about to reload').toBeNull()
+    expect(reloads, 'the reload asked again').toHaveLength(2)
+    const raw = sessionStorage.getItem(KEPT_NAME_KEY)
+    expect(raw && JSON.parse(raw).name, 'his name kept for the page after it').toBe('ad9')
     dropKeptName()
   })
   /* Astra's F1 of the same reads: the reload stopped (a "Leave site?" answered Stay, or the load cancelled), and the press

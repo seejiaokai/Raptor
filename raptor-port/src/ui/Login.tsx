@@ -81,10 +81,12 @@ export function Login() {
     e.preventDefault()
     if (held) return
     const wasKept = kept
-    setKept(false); dropKeptName()
-    /* a wrong name or password is said at once, never held */
+    /* a wrong name or password is said at once, never held — and drops nothing: on the "Saved. Press Sign in again."
+       card a mistyped password keeps the card and his kept name, so the reload on its way, or his next press, still
+       keeps it (D2322 — the narrow read of the kept-name fix, chat 361, 12 Dec 26) */
     const r = signIn(user, pass)
     if (r.kind === 'bad') { setErr('Incorrect username or password.'); return }
+    setKept(false); dropKeptName()
     if (changeSettling()) {
       setErr('')
       /* JOINED WITH THE HOSTING TRIAL'S GATE (the bring-in of main, 11 Dec 26): the held press is still a press of Sign in
