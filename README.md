@@ -47,8 +47,9 @@ npm run test:e2e        # geometry in a real browser — builds and serves itsel
 
 The fourth is separate because jsdom has no layout engine: a puck that had
 silently grown to 90px passes `npm test` all day. Two more — `npm run
-probes:adapted` and `npm run perf` — are run by hand for UI-visible work;
-they need a `vite preview` and are too slow for CI.
+probes:adapted` and `npm run perf` — need a `vite preview`; since 12 Dec 26
+they also run on GitHub's machines on every pull request that changes code,
+through `raptor-port/scripts/ci/probes-gate.mjs`, which serves the build itself.
 
 ## Layout
 

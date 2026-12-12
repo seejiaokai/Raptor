@@ -52,6 +52,48 @@ script is built, in Git Bash:
 
 ## When you build — only on his word
 
+- **The Model B trial (his D3941, 12–26 Dec 26):** Astra builds the ordinary and medium-risk jobs, a Claude chat
+  running each; high-risk work stays Fable's; no trial build starts until the rules loader below is live on `main`
+  (his D3942). A fresh, blind Opus reads every Astra build, Astra never its own — where a build needs two readers a
+  fresh, blind Fable takes Astra's seat, and whenever its walk needs scenarios, a fresh, blind Fable and a fresh, blind
+  Opus design them, each blind to the other (the agent's readings). The chat keeps the bug check, the records and the
+  questions to him (as he was told), and the trial's count of the faults he finds and each job's allowance: before the
+  build starts it opens `raptor-port/docs/superpowers/plans/2026-12-12-model-b-trial-tally.md` §Who writes what, and
+  when. The agent's readings, for a trial build only: the chat's work order is his word for it; Astra builds in the
+  chat's working folder, on its branch, writes no `HANDOFF.md` block and commits nothing — its last message says what
+  it changed, what it checked and any read still owed; the chat reads the diff, commits and pushes. For any other
+  build `AGENTS.md`'s `codex/` branch and "When you stop", and the bug check, the questions and the `OWED` line in the
+  bullets below, stand as written.
+- **Every work order for Astra carries its rules pages (his D3942).** The Claude chat, in Git Bash at the root of the
+  job's working folder, keeps the order and its full form in its own folder under `D:\raptor-work\` (D3373) — `375-x`
+  in the examples, which are a screen job's:
+  1. Lists the pages: `node raptor-port/scripts/astra-rules.mjs --screen raptor-port/src/ui/interactions.ts
+     raptor-port/src/ui/SchedBoard.tsx` — naming every file or folder the job will touch (a folder not yet made: a
+     file that will sit in it); `--screen`, given for every screen job, adds the design rules.
+  2. Searches the rulings by subject for what no area page carries — at the least, for every file the loader names as
+     covered by none — and writes what applies into the order, a UTF-8 file (the agent's reading).
+  3. Makes the full order and starts Astra only if it was made — the order on Astra's input, never as an argument (a
+     long one passes Windows' limit). It runs the command in the background, as a build outlasts the shell's time
+     limit, first moving into the job's working folder by its full path, `<folder>` below — a background command
+     starts where the chat started (the trap in `AGENTS.md`):
+
+     ```
+     cd "<folder>" && node raptor-port/scripts/astra-rules.mjs --order "D:/raptor-work/375-x/order.md" --out "D:/raptor-work/375-x/full.md" --screen --item LOOK-CLOSE-KEYS raptor-port/src/ui/interactions.ts raptor-port/src/ui/SchedBoard.tsx && codex exec -m gpt-6.3-astra -c model_reasoning_effort=high -s workspace-write -C "$(pwd -W)" --json -o "D:/raptor-work/375-x/report.md" - < "D:/raptor-work/375-x/full.md" > "D:/raptor-work/375-x/log.txt" 2>&1
+     ```
+
+     About 90 seconds in, it checks the log has grown past its first lines; a log missing, or older than this run,
+     means the loader refused — the command's own output says why. Leave out `--screen` for a job that is not screen
+     work and `--item` for a job with no backlog item; `--item` adds the job's item and its look-only rows. The
+     loader appends, each whole, the general how-we-work page first, then every rules page whose `paths:` match
+     those files.
+  4. After the build, lists what the order lacked:
+     `node raptor-port/scripts/astra-rules.mjs --against "D:/raptor-work/375-x/full.md"` — every file changed since
+     the order was made, committed or not, that it did not name, and the pages they bring; it exits 3 when there is
+     any. Those pages, and what the chat's search of the rulings finds for each such file, go into the reader's
+     brief and back to Astra, to check its build against (the agent's readings).
+
+  The fresh Opus reader still checks the build against the rulings (the agent's reading). A build order without its
+  "The rules for this job" section: stop and say so before you change anything (the agent's reading).
 - For that job, take the builder's tasks. What Codex writes, Opus 5.5 reviews; the arrangement of 2–5 Oct 26 (D496)
   stays over. Keep every independent read the rules require: for high-consequence code Codex wrote, the checking order's
   §4a has Opus read it beside a fresh Codex inspector whose model did not write it. The writer never counts as a

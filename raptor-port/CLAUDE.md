@@ -84,7 +84,7 @@ in what this repo actually has rather than a generic checklist:
   live-view pass in §Build & verify IS the UX check — drive the built
   bundle, screenshot, and look, before calling anything done.
 - **Security:** no secrets in the repo; each user-entered string escaped at the builder; role checks at the page, the write path and the command gate, all asking ONE module, `src/state/perms.ts`, changed together with `docs/data-model.md` §11 (D200); the sign-in is not security (the links are public, D3356), so nothing sensitive goes in the demo data · full text: docs/guide-full.md §Security
-- **Future development & DevOps:** ship through the gated pipeline only — five gates in CI plus two local-only for UI work; nothing deploys red; comments say WHY; each fact to its one home in the same PR (`../.claude/rules/doc-structure.md`); deploy and gate traps written in `docs/gates-and-deploy.md` · full text: docs/guide-full.md §Future development and DevOps
+- **Future development & DevOps:** ship through the gated pipeline only — all seven gates in CI, none PC-only (D3500); nothing deploys red; comments say WHY; each fact to its one home in the same PR (`../.claude/rules/doc-structure.md`); deploy and gate traps written in `docs/gates-and-deploy.md` · full text: docs/guide-full.md §Future development and DevOps
 
 ## Build & verify
 

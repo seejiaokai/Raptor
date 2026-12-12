@@ -367,7 +367,15 @@ npm run probes:adapted                # all six adapted probes
 node probes/adapted/sc2-async.cjs     # or one of them
 npm run perf                          # the perf gate (measures BOTH builds)
 PERF_TRIALS=7 npm run perf            # slower, tighter ratios
+# or, with no preview running: the six probes and the perf gate against a server it starts and stops itself, red
+# unless both tallies pass — the same command GitHub's `tracker (smoke)` job runs (12 Dec 26)
+npm run build && node scripts/ci/probes-gate.mjs --port 4173
 ```
+
+Two adapted probes brought up to date, 12 Dec 26 ([PROBES-ADAPTED-RED], archived): `audit-async` check 12 counts the
+Inputs List's own rows (since D2132 and D2197 the List is the page's own squadron's — `inputsPageRows` on the probe
+bridge), and `drop-async` B6 looks for "<callsign> — already in that seat" (D2521). Both were the probe out of date, not
+the app; all six green twice since.
 
 ## The geometry gate (`e2e/`, `npm run test:e2e`)
 
