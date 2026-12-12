@@ -138,10 +138,15 @@ const testName = a => a.fullName || a.title
    either way no assertion said the rule broke, so it earns no catch (the code read, Astra 2) */
 const isTimeout = a => (a.failureMessages || []).some(m => /timed out in \d+\s*ms/i.test(String(m)))
 
-/* the names of the tests that passed in one report — the unbroken run's, against which a catch is held (Astra 13) */
+/* a test is known by its file AND its name: vitest's fullName is the describe chain and the title, never the file, so
+   two guard files can each hold "the row > saves" (the fresh Opus read of round 2, finding 7) */
+const testKey = (t, a) => `${norm(t.name)} :: ${testName(a)}`
+
+/* the tests that passed in one report, each by file and name — the unbroken run's, against which a catch is held
+   (Astra 13) */
 export function passedNames(report) {
   const out = new Set()
-  for (const t of report?.testResults || []) for (const a of t.assertionResults || []) if (a.status === 'passed') out.add(testName(a))
+  for (const t of report?.testResults || []) for (const a of t.assertionResults || []) if (a.status === 'passed') out.add(testKey(t, a))
   return out
 }
 
@@ -164,13 +169,18 @@ export function verdictOf(run, files, passedUnbroken = null) {
   if (unloaded.length) return { verdict: 'ERROR', detail: `a test file did not load: ${unloaded.join(', ')}`, names: [] }
   const idle = files.filter(f => !(fileOf(rep, f).assertionResults || []).some(a => a.status === 'passed' || a.status === 'failed'))
   if (idle.length) return { verdict: 'ERROR', detail: `a test file ran no test (every one skipped): ${idle.join(', ')}`, names: [] }
-  const all = files.flatMap(f => fileOf(rep, f).assertionResults || [])
+  const fileOfTest = new Map()
+  const all = files.flatMap(f => {
+    const t = fileOf(rep, f)
+    for (const a of t.assertionResults || []) fileOfTest.set(a, t)
+    return t.assertionResults || []
+  })
   const failedAll = all.filter(a => a.status === 'failed')
   const passed = all.filter(a => a.status === 'passed').length
   // a report and an exit code that disagree are not evidence: a late report from an earlier run is one way (Astra 18)
   if (run.status === 0 && failedAll.length) return { verdict: 'ERROR', detail: `vitest exited 0 but its report shows ${failedAll.length} failed — the report is not this run's`, names: [] }
   const failedTests = failedAll.filter(a => !isTimeout(a))
-  const credited = passedUnbroken ? failedTests.filter(a => passedUnbroken.has(testName(a))) : failedTests
+  const credited = passedUnbroken ? failedTests.filter(a => passedUnbroken.has(testKey(fileOfTest.get(a), a))) : failedTests
   if (credited.length)
     return { verdict: 'CAUGHT', failed: credited.length, passed, detail: `${credited.length} failed, ${passed} passed`, names: credited.slice(0, 4).map(testName) }
   if (failedTests.length) return { verdict: 'ERROR', detail: `${failedTests.length} failed, but none of them passed unbroken — no proof the break caused it`, names: failedTests.slice(0, 4).map(testName) }
@@ -187,13 +197,19 @@ export function hitsOf(m, read = f => (existsSync(f) ? readFileSync(f, 'utf8') :
 }
 
 /* where `--json` may write: never onto the list, a file a break rewrites, a test it runs, or anything under src/ —
-   the results written there would overwrite the restored source (Astra 12) */
-export function checkJsonOut(out, list, listPath, resolvePath = p => resolve(p)) {
-  const target = resolvePath(out)
-  const guarded = [listPath, ...list.flatMap(m => [m.file, ...m.tests])].map(resolvePath)
+   the results written there would overwrite the restored source (Astra 12) — and never over any file already in the
+   project (package.json, this script). On Windows "SRC/x.ts" is the same file as "src/x.ts", so there the paths are
+   compared in one case (the fresh Opus read of round 2, finding 6). GitHub writes a fresh file outside the project. */
+const REPO_ROOT = resolve(here, '..', '..', '..')
+export function checkJsonOut(out, list, listPath, resolvePath = p => resolve(p),
+  { fold = process.platform === 'win32', root = REPO_ROOT, exists = existsSync } = {}) {
+  const same = p => (fold ? p.toLowerCase() : p)
+  const target = same(resolvePath(out))
+  const guarded = [listPath, ...list.flatMap(m => [m.file, ...m.tests])].map(p => same(resolvePath(p)))
   if (guarded.includes(target)) throw new Error(`--json ${out} would overwrite the list or a file it breaks or tests`)
-  const src = resolvePath('src') + sep
-  if (target.startsWith(src)) throw new Error(`--json ${out} is inside src/ — write the results outside the project's source`)
+  if (target.startsWith(same(resolvePath('src') + sep))) throw new Error(`--json ${out} is inside src/ — write the results outside the project's source`)
+  if (target.startsWith(same(resolve(root) + sep)) && exists(resolvePath(out)))
+    throw new Error(`--json ${out} already exists inside the project — write the results to a fresh file`)
 }
 
 /* the planted miss must be one of the breaks run, or the run proves nothing and says nothing of it (Astra 4) */
