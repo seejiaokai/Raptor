@@ -23,11 +23,17 @@
  *      never a crawl (the 45-minute timeouts on pull request 826); a small change scan with lazy fetching on still
  *      fetches what it needs and finds its fake; the download leaves NO file missing — a file only a pull request's
  *      test merge holds and one only a tag holds included — and both are then found with lazy fetching off; a file the
- *      bulk download missed is fetched by its id.
+ *      bulk download missed is fetched by its id;
+ *   6. a fake only an intermediate "bring main in" merge's resolution adds, taken out by a later commit, is RED, found in
+ *      that merge — and main's old line is not read again as this change's (fix round 2, Astra 16);
+ *   7. a resolution that only reorders main's old line among the branch's is GREEN — git's diff shows a parent's line
+ *      as added there, and the merges pass drops a line either parent already holds (round 3, the narrow read's 2);
+ *   8. a conflicted file's fake is named by its own path, not "b/<path>", and a path-only .gitleaksignore line clears
+ *      it (round 3, the narrow read's 4).
  * It prints only rule names, counts and pass/fail — never a line of a file.
  *
  *   node raptor-port/scripts/secrets-scan-selftest.mjs --self-check
- * proves THIS proof without gitleaks (his PC has none, and nothing is downloaded to it): the same four checks against
+ * proves THIS proof without gitleaks (his PC has none, and nothing is downloaded to it): the same checks against
  * stand-in scanners — one that behaves, which must be accepted; one that prints the secret and keeps it in its report,
  * one that exits 0 on a finding, and one that reads nothing ("0 commits scanned"), which must each be caught — and the
  * one that reads nothing must turn the scan red by itself, as must one that reads only part of the range (a scan cut
@@ -163,6 +169,42 @@ function repoD() {
   git(d, 'merge', '-q', '--no-ff', '--no-edit', 'branch')
   return { d, mainTip, mid, tip, testMerge: sha(d, 'HEAD') }
 }
+/* Repo E, for the narrow read of round 2, finding 2: main holds an old line that reads as a secret (on main before the
+   pull request's base); the branch brings main in by a merge whose conflict is resolved by keeping both sides, main's
+   line first. No line of the resolution is new, but git's remerge diff moves main's one line rather than the branch's
+   three, so the merges pass sees main's line as added. */
+function repoE() {
+  const d = newRepo()
+  commit(d, 'list.md', 'head\n', 'm0')
+  git(d, 'checkout', '-q', '-b', 'branch')
+  commit(d, 'list.md', 'head\nbranch row A\nbranch row B\nbranch row C\n', 'b1')
+  git(d, 'checkout', '-q', 'main')
+  commit(d, 'list.md', `head\nraptor_selftest_password = "${FAKE_PASSWORD}"\n`, 'm1 main holds an old finding')
+  const mainTip = sha(d, 'HEAD')
+  git(d, 'checkout', '-q', 'branch')
+  try { execFileSync('git', ['merge', '-q', 'main', '-m', 'bring main in'], { cwd: d, stdio: 'ignore' }) } catch { /* the conflict, on purpose */ }
+  writeFileSync(join(d, 'list.md'), `head\nraptor_selftest_password = "${FAKE_PASSWORD}"\nbranch row A\nbranch row B\nbranch row C\n`)
+  git(d, 'add', '.')
+  git(d, 'commit', '-q', '--no-edit')
+  return { d, mainTip, tip: sha(d, 'HEAD') }
+}
+/* Repo F, for finding 4: a merge's resolution adds a fake to a file with a conflict, so git's remerge diff carries a
+   "remerge CONFLICT" line in that file's header and gitleaks names the file "b/q.txt". */
+function repoF() {
+  const d = newRepo()
+  commit(d, 'q.txt', 'q = 1\n', 'm0')
+  git(d, 'checkout', '-q', '-b', 'branch')
+  commit(d, 'q.txt', 'q = branch\n', 'b1')
+  git(d, 'checkout', '-q', 'main')
+  commit(d, 'q.txt', 'q = main\n', 'm1')
+  const mainTip = sha(d, 'HEAD')
+  git(d, 'checkout', '-q', 'branch')
+  try { execFileSync('git', ['merge', '-q', 'main', '-m', 'bring main in'], { cwd: d, stdio: 'ignore' }) } catch { /* the conflict, on purpose */ }
+  writeFileSync(join(d, 'q.txt'), `q = both\nraptor_selftest_token = "${FAKE_TOKEN}"\n`)
+  git(d, 'add', '.')
+  git(d, 'commit', '-q', '--no-edit')
+  return { d, mainTip, tip: sha(d, 'HEAD') }
+}
 const dropC = (C) =>{ rmSync(C.parent, { recursive: true, force: true }); rmSync(C.src, { recursive: true, force: true }) }
 
 const leaks = (text, secret) => { for (let i = 0; i + 8 <= secret.length; i++) if (text.includes(secret.slice(i, i + 8))) return true; return false }
@@ -215,6 +257,26 @@ function check(bin) {
       if ((r6.found || []).some((f) => /mainonly\.txt$/.test(f.File))) fails.push('6: main\'s old line was read again as this change\'s')
       if (leaks(printed(r6), FAKE_TOKEN)) fails.push('6: the merge\'s fake is in the summary')
     } finally { rmSync(D.d, { recursive: true, force: true }) }
+    // 7 (the narrow read of round 2, finding 2). A resolution that only reorders main's old line among the branch's is
+    // GREEN: a merges-pass finding whose line already stands in either parent's file is no line this change added.
+    const E = repoE()
+    try {
+      const r7 = scan({ mode: 'change', bin, repo: E.d, range: `${E.mainTip}..${E.tip}`, event: 'pull_request', tmp })
+      if (r7.exit !== 0) fails.push(`7: main's old line, moved by a resolution, read as this change's (exit ${r7.exit}: ${r7.lines.slice(0, 5).join(' / ')})`)
+      if (!/the merges among them[^\n]*: [1-9]\d* commits scanned/.test(printed(r7))) fails.push('7: the merges pass did not read the merge')
+      if (leaks(printed(r7), FAKE_PASSWORD)) fails.push('7: main\'s old line is in the summary')
+    } finally { rmSync(E.d, { recursive: true, force: true }) }
+    // 8 (finding 4). A conflicted file's fake is named by its own path, never "b/<path>", so a path-only
+    // .gitleaksignore line ("<path>:<rule>:<line>", judged not a secret wherever it stands) clears it.
+    const F = repoF()
+    try {
+      const r8 = scan({ mode: 'change', bin, repo: F.d, range: `${F.mainTip}..${F.tip}`, event: 'pull_request', tmp })
+      if (r8.exit !== 1 || !(r8.found || []).some((f) => f.File === 'q.txt' && f.StartLine === 2)) fails.push(`8: the conflicted file's fake was not found as q.txt line 2 (exit ${r8.exit}: ${r8.lines.slice(0, 5).join(' / ')})`)
+      writeFileSync(join(F.d, '.gitleaksignore'), 'q.txt:generic-api-key:2\n')
+      const r8i = scan({ mode: 'change', bin, repo: F.d, range: `${F.mainTip}..${F.tip}`, event: 'pull_request', tmp })
+      if (r8i.exit !== 0) fails.push(`8: a path-only .gitleaksignore line did not clear the conflicted file's fake (exit ${r8i.exit}: ${r8i.lines.slice(0, 5).join(' / ')})`)
+      if (leaks(printed(r8), FAKE_TOKEN)) fails.push('8: the fake is in the summary')
+    } finally { rmSync(F.d, { recursive: true, force: true }) }
     // 5. The download. A name missing from the runner is a failure here, never a crash of the self-test.
     if (typeof S.countMissing !== 'function' || typeof S.download !== 'function') { fails.push('5: secrets-scan.mjs has no countMissing / download'); return { fails, r1 } }
     let C = repoC()
