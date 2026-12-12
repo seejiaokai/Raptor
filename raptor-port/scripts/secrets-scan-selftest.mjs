@@ -376,6 +376,9 @@ function workflowProblems() {
   const hist = code.match(/- name: Scan the whole history[^\n]*\n[ \t]+if:([^\n]*)/)
   if (!hist || !/!cancelled\(\)/.test(hist[1]) || !/steps\.download\.outcome == 'success'/.test(hist[1])) p.push('the whole-history scan is skipped when the change scan before it is red (its if: lacks !cancelled() and the download\'s success)')
   if (!/- name: Download the whole history[^\n]*\n[ \t]+id: download\b/.test(code)) p.push('the download step has no id the history scan can check')
+  // A change holding a merge downloads first: in the blobless clone, git's remerge diff asks the server for files on
+  // demand, and GitHub can refuse one ("not our ref" — pull request 958, run 48982966860), turning a clean change red.
+  if (!/merges=\$\(git rev-list --merges --count "\$range"\)/.test(code) || !/"\$merges" -gt 0/.test(code)) p.push('a change holding a merge is scanned without the download first — git\'s remerge diff then fetches files on demand, and GitHub can refuse one')
   if (!/'--redact'/.test(runner)) p.push('secrets-scan.mjs does not pass --redact')
   if (/--verbose|'-v'|--log-level|debug|trace/.test(runner.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n'))) p.push('secrets-scan.mjs runs gitleaks verbose or at debug level, which prints what it finds')
   return p
