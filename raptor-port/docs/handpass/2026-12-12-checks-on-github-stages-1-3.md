@@ -94,7 +94,7 @@ without a shell); Opus F2 (a break whose file is gone is SKIPPED, not a crash). 
 | Finding | Part | What to do |
 |---|---|---|
 | Astra 5, 20; Opus's tidiness (empty `pictures`, the `port` input) | walk trial | restrict `script` to `scripts/handpass/*.mjs`, the pictures folder under `docs/img/handpass/` (fresh, as the checkout leaves it out), refuse an empty one; refuse a port already answering on any loopback address before serving (copy `probes-gate.mjs`'s `portAnswers`) |
-| Astra 8 | the trial's walk script | the old script does not assert its publish worked; the trial measured the route and both sides logged the same lines. Proposed: no change to the old walk (D3500: nothing about walkers changes) — say so to him |
+| Astra 8 | the trial's walk script | the old script does not assert its publish worked; the trial measured the route and both sides logged the same lines. **Ruled 12 Dec 26 (D3972): the old walk stays as it is** — nothing to do |
 | Astra 6, 15, 16, 17 | secrets scan (stage S) | 16 (a secret added by an intermediate merge and removed later), 17 (a failed change scan stops a requested history scan), 6 (over 300 commits fetches the whole history, pictures included), 15 (the self-test's merged-file fake already on the side branch): reproduce each; compare with `main` before calling it new (bug-check order §4, "what to do with what they hand back", point 3) |
 | Astra 7 | speed check (stage 2) | `perf-port.cjs` takes a missing board as −1 elements, and its scroll check passes when the week never moves |
 | Astra 9; Opus's tidiness (`setEncoding`) | probes gate (stage 2) | read the LAST verdict line of each output; reject contradictory tallies; `p.stdout.setEncoding('utf8')` |

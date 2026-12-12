@@ -261,7 +261,7 @@ Same structure every time. Write "none" rather than dropping a line — stable s
 - **Gates:** GitHub's run on the last pushed commit — <green / red / in progress / none, and why>; on his PC —
   <each check run: the run that made it and its count — "the whole Leave War project, 227 files / 4,037 tests" or "only the
   touched files: a, b" — or red / not run; never a bare "green">; `npm run probes:adapted` · `npm run perf` — <the same>
-  (in GitHub's run, D3500 — its step "Adapted probes and speed check"; a UI or validation change whose run did not
+  (in GitHub's run, D3500, D3971 — its step "Adapted probes and speed check"; a UI or validation change whose run did not
   reach that step green is Unfinished, not a footnote).
   Run from `raptor-port/`; a fresh checkout needs `npm ci` first.
 - **Open questions for him:** <question> — <context needed to answer it> (or "none")
