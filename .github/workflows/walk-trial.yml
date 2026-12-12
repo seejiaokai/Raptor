@@ -1,0 +1,133 @@
+# THE WALK TRIAL — his D3500 (12 Dec 26), [CHECKS-ON-GITHUB] stage 3: "then one small walk is tried on GitHub", measured
+# against the same walk on his PC (the plan raptor-port/docs/superpowers/plans/2026-12-12-checks-on-github-plan.md, its
+# Revision 1 winning). WALKS STAY ON HIS PC (D1797) until he rules on this trial: nothing about walkers changes here.
+#
+# STARTED BY HAND ONLY: gh workflow run walk-trial.yml --ref <branch> [-f script=…] [-f args=…] [-f port=…] [-f pictures=…]
+# The defaults are the trial's own walk: the traffic walk's group 4 (scripts/handpass/tf-walk-c-g4.mjs, 3 Dec 26) at the
+# desktop size — it builds its own fixture through the app's controls (two flights' traffic, ALL AVAIL onto a duty,
+# a publish), then opens the print document and the next-week peek, and writes its pictures and its log to one folder.
+# The run builds the app, serves it on the port the script expects, runs the script in Playwright's own image (the
+# browser jobs' image, deploy.yml), and keeps that folder as the run's download: `gh run download <id>`.
+name: Walk trial
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: 'The walk script, from raptor-port/'
+        required: false
+        default: 'scripts/handpass/tf-walk-c-g4.mjs'
+      args:
+        description: 'Its arguments (one word: the size)'
+        required: false
+        default: 'D'
+      port:
+        description: 'The port the script drives'
+        required: false
+        default: '4196'
+      pictures:
+        description: 'The folder the script writes its pictures and log to, from raptor-port/'
+        required: false
+        default: 'docs/img/handpass/2026-12-03-traffic-frozen/C/g4-D'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: walk-trial-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  walk:
+    # the browser jobs' machine and image (deploy.yml's geometry note says why: the image's own browsers, the runner's
+    # fonts lent to it) — changed together with theirs
+    runs-on: ubuntu-26.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-resolute
+      options: --user 1001 --ipc=host --init
+      volumes:
+        - /usr/share/fonts:/usr/local/share/fonts/runner:ro
+      env:
+        TZ: UTC
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: raptor-port
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          # the old walk pictures stay behind (D1091); the walk scripts are kept
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/raptor-port/docs/img/
+            !/raptor-port/docs/handpass/
+            !/raptor-port/docs/mock/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: raptor-port/package-lock.json
+      # The inputs reach the steps through env, never written into a command; a trial push (only ever on a throwaway
+      # branch, the trigger never on this file's own branch) reads them from that branch's .github/walk-trial.json.
+      - name: Inputs
+        env:
+          EVENT: ${{ github.event_name }}
+          FORM_SCRIPT: ${{ inputs.script }}
+          FORM_ARGS: ${{ inputs.args }}
+          FORM_PORT: ${{ inputs.port }}
+          FORM_PICTURES: ${{ inputs.pictures }}
+        run: |
+          node -e '
+            const fs = require("fs")
+            const e = process.env
+            const t = e.EVENT === "workflow_dispatch"
+              ? { script: e.FORM_SCRIPT, args: e.FORM_ARGS, port: e.FORM_PORT, pictures: e.FORM_PICTURES }
+              : JSON.parse(fs.readFileSync("../.github/walk-trial.json", "utf8"))
+            for (const k of ["script", "args", "port", "pictures"]) {
+              const v = String(t[k] ?? "")
+              if (/[\r\n]/.test(v)) throw new Error("the input " + k + " holds a line break")
+              if (k === "port" && !/^\d{4,5}$/.test(v)) throw new Error("the port " + v + " is not a port")
+              if ((k === "script" || k === "pictures") && (v.startsWith("/") || v.includes(".."))) throw new Error(k + " must be a path inside raptor-port/")
+              fs.appendFileSync(e.GITHUB_ENV, "W_" + k.toUpperCase() + "=" + v + "\n")
+              console.log(k + ": " + v)
+            }'
+      - name: Install
+        run: npm ci
+      - name: Browser image
+        run: timeout --signal=KILL 120s node scripts/ci/browser-image-check.cjs --check
+      - name: Build
+        run: npm run build
+      # the app served as on his PC for a walk (vite preview of dist/), on the port the script drives; refused if busy
+      - name: Serve
+        run: |
+          nohup npx vite preview --port "$W_PORT" --strictPort > "$RUNNER_TEMP/serve.log" 2>&1 &
+          node -e '
+            const url = "http://localhost:" + process.env.W_PORT + "/"
+            const until = Date.now() + 60000
+            const go = () => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); console.log("served at " + url) })
+              .catch(() => { if (Date.now() > until) { console.error("not served within 60 s"); process.exit(1) } setTimeout(go, 500) })
+            go()'
+      - name: Walk
+        timeout-minutes: 15
+        run: |
+          start=$(date +%s)
+          set +e
+          node "$W_SCRIPT" $W_ARGS
+          code=$?
+          set -e
+          echo "the walk took $(( $(date +%s) - start )) s and ended $code"
+          echo "### Walk trial: \`$W_SCRIPT $W_ARGS\` took $(( $(date +%s) - start )) s, ended $code" >> "$GITHUB_STEP_SUMMARY"
+          ls "$W_PICTURES" 2>/dev/null | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY" || true
+          exit $code
+      - name: Keep the pictures and the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: walk-trial
+          path: raptor-port/${{ env.W_PICTURES }}/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
