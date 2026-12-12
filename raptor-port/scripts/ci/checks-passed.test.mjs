@@ -88,3 +88,17 @@ test('fails when the first job passed but gave no answer — never read as notes
   }
   assert.equal(verdict(needs(false, SKIPPED), PR).ok, true);
 });
+
+// [CHECKS-ON-GITHUB] stage 2 (his D3500, 12 Dec 26): the adapted probes and the speed check are steps of the tracker
+// job (measured: tracker plus them stays within the run's longest leg plus two minutes, so no new machine), so a red or
+// skipped probes run fails a code change through `tracker`, already in GATES and SPLIT. And his PC's job runs them too,
+// so going private (D3904) does not silently drop them. Each job's block is read from deploy.yml.
+test('the probes gate runs in the tracker job and in his PC job, never left out of the verdict', () => {
+  const yml = readFileSync(fileURLToPath(new URL('../../../.github/workflows/deploy.yml', import.meta.url)), 'utf8');
+  const block = (name) => { const m = yml.match(new RegExp(`^  ${name}:\\n([\\s\\S]*?)(?=^  [a-z][a-z-]*:\\n|(?![\\s\\S]))`, 'm')); return m ? m[1] : ''; };
+  for (const job of ['tracker', 'pc']) {
+    assert.match(block(job), /node scripts\/ci\/probes-gate\.mjs --port \d+/, `the ${job} job runs the probes gate`);
+  }
+  assert.equal(/^  probes:\n/m.test(yml), false, 'no probes job of its own outside the verdict lists');
+  assert.match(block('tracker'), /name: Build[\s\S]*probes-gate\.mjs/, 'the tracker job builds before the gate serves dist');
+});

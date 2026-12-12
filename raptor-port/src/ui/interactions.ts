@@ -26,7 +26,7 @@ import { schedWrite, schedWriteValue, SCHED_TYPES, commitUnpublish } from '../st
 import { refuseForTime } from '../state/timeguard'
 import { gapBoxesIn } from './timegap-paint'
 import { oilCreditBidAgainst, createOilPeriodFor, showPeriodOf } from '../leavewar/sync'
-import { scrollToWarnFocus, queueHold, warnWeekId, bringIntoView } from './highlights'
+import { scrollToWarnFocus, queueHold, warnWeekId, bringIntoView, bringDayIntoView } from './highlights'
 import { STORE_CFG, addStore, delStore, renameStore, moveStore, storesSave, storesText } from '../engine'
 import { logAction } from '../engine/editlog'
 import { esc } from '../state/view'
@@ -117,22 +117,66 @@ function jumpToWarnLine(k: string, di: any) {
   }, 0)
 }
 
-/* THE KEYS STAY ON THE LOOK BANNER WHEN IT IS REDRAWN ([BANNER-OLD-FINDS] L1, the D3272 walk of 4 Dec 26). A press of
-   "Load onto working copy" that arms it, or of "Keep editing", redraws the banner, and the button pressed goes with it:
-   the keys fell to the page, the next Tab landed on "← Back to live copy", whose Enter closes the look. The design guide's
-   keyboard table (§2): "a dangerous question: the keyboard starts on the SAFE answer" — the armed pair is one, its confirm
-   throwing away the day's unpublished edits — so arming puts the keys on Keep editing; "when it closes, the keyboard goes
-   back to the button that opened it" — so Keep editing puts them back on Load. A held Enter therefore never loads. Only
-   for a keyboard press (detail 0), as the standalone jet's chip below; on the SURFACE pressed — the week stays in the
-   page behind the open board, so the same day's banner is drawn twice. The board writes its banner a moment after the
-   week (a passive effect), so the button is looked for over a few frames. */
-function keysBackOnBanner(pressed: HTMLElement, sel: string) {
-  const onBoard = !!pressed.closest('#schedBoard')
+/* As for Undo (boardland.ts), measure the visible part of the actual list under its bar. The board scrolls
+   its column, the phone's list or the whole board vertically, depending on layout. */
+function showPlanSelector(to: HTMLElement, surface: Element, di: number) {
+  const board = surface.id === 'schedBoard'
+  let sc = document.scrollingElement
+  if (board) {
+    sc = to.parentElement
+    while (sc && sc !== surface && !/^(auto|scroll|overlay)$/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement
+  }
+  if (!sc) return
+  const bar = board ? surface.querySelector('.sb-top') : document.querySelector('.topbar')
+  const list = board ? sc.getBoundingClientRect() : null
+  const top = Math.max(list?.top ?? 0, bar?.getBoundingClientRect().bottom ?? 0)
+  const bottom = Math.min(list?.bottom ?? innerHeight, innerHeight)
+  const r = to.getBoundingClientRect()
+  const zoom = sc.currentCSSZoom || 1
+  const ring = 4 * (to.currentCSSZoom || 1)  // 2px outline, 2px offset (D1646, D3990)
+  if (r.top - ring < top) sc.scrollTop += Math.floor((r.top - ring - top) / zoom)
+  else if (r.bottom + ring > bottom) sc.scrollTop += Math.ceil((r.bottom + ring - bottom) / zoom)
+
+  const box = surface.getBoundingClientRect()
+  const left = Math.max(0, box.left), right = Math.min(innerWidth, box.right)
+  const move = Math.min(0, r.left - ring - left) || Math.max(0, r.right + ring - right)
+  if (!board) {
+    // Check the ring after the vertical scroll. The arrows and folded CREW tab cover only part of each edge.
+    const live = to.getBoundingClientRect()
+    const covered = [...document.querySelectorAll('.week-nav, .ros-collapsed .ros-rail')].some(el => {
+      const edge = el.getBoundingClientRect()
+      return live.left - ring < edge.right && live.right + ring > edge.left
+        && live.top - ring < edge.bottom && live.bottom + ring > edge.top
+    })
+    // D2295: land the whole day even if its front was already in view.
+    if (move || covered) bringDayIntoView(di, { force: true })
+    return
+  }
+  // On a phone the board's day can be zoomed inside its box. Move only enough to clear the ring.
+  if (move) {
+    const pixels = move / (surface.currentCSSZoom || 1)
+    surface.scrollBy({ left: pixels < 0 ? Math.floor(pixels) : Math.ceil(pixels), behavior: 'instant' })
+  }
+}
+
+/* WHERE THE KEYS GO WHEN THE LOOK REDRAWS OR CLOSES. Design guide §2: arming Load puts the keys on the
+   SAFE answer, Keep editing. "When it closes, the keyboard goes back to the button that opened it" — back
+   to Load after Keep editing ([BANNER-OLD-FINDS] L1), or the day's plans selector when the look closes
+   ([LOOK-CLOSE-KEYS]), unless a window took the keys. The week stays behind the board, which redraws
+   a moment later, so wait for the replacement on the surface pressed. */
+function keysAfterBanner(surface: Element | null, di: number, button?: 'restore' | 'restcancel') {
+  if (!surface) return
+  const sel = button ? `.dprev-bar [data-${button}="${di}"]` : `[data-planmenu="${di}"]:not(.pv)`
   let tries = 0
   const look = () => {
-    const to = [...document.querySelectorAll<HTMLElement>(`.dprev-bar ${sel}`)].find(b => !!b.closest('#schedBoard') === onBoard)
-    if (to) to.focus()
-    else if (++tries < 5) requestAnimationFrame(look)
+    const to = surface.querySelector<HTMLElement>(sel)
+    if (to) {
+      if (!button && document.activeElement !== document.body) return
+      if (button) to.focus()
+      else to.focus({ preventScroll: true })
+      // !button leaves L1's scrolling to the browser.
+      if (!button && document.activeElement === to) showPlanSelector(to, surface, di)
+    } else if (++tries < 5) requestAnimationFrame(look)
   }
   requestAnimationFrame(look)
 }
@@ -999,6 +1043,11 @@ export function routeOpenKey(e: KeyboardEvent) {
    ([BOARD-KEYS-LEFT]'s roll-call, 7 Nov 26: Enter opened it on its first pick, ↓ did nothing) */
 const MENU_BTN = '[data-dwadd], [data-daytplopen], [data-daytpladd], #sbTpl, [data-planmenu], [data-stcfg], [data-wvadd], [data-rolepick]'
 export function routeMenuKey(e: KeyboardEvent) {
+  /* Enter held through a look closing now repeats on the plans selector. Only a fresh press opens it. */
+  if (e.key === 'Enter' && e.repeat && e.target instanceof Element && e.target.closest('[data-planmenu]')) {
+    e.preventDefault()
+    return
+  }
   if (e.key !== 'ArrowDown' || e.defaultPrevented || e.isComposing || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return
   const t = e.target as HTMLElement | null
   if (!t || typeof t.closest !== 'function') return
@@ -1653,14 +1702,20 @@ export function routeClick(e: MouseEvent) {
     }
     notify(); return
   }
+  /* Only a keyboard click (detail 0) remembers the surface before the redraw detaches the button.
+     A mouse or finger press passes null so it leaves focus and scrolling alone. */
+  const bannerSurface = e.detail === 0 ? t.closest('#schedBoard, #eWeek') : null
   /* Back to live copy — the home button on the version cluster (owner, 16 Aug
      26). Pure view state, like the dropdown change: it clears the preview, no
      role gate and no history step. */
   const glv = t.closest('button[data-golive]') as HTMLElement | null
   if (glv) {
     e.stopPropagation()
-    view.setDayPreview(+glv.dataset.golive!, null)
-    notify(); return
+    const di = +glv.dataset.golive!
+    view.setDayPreview(di, null)
+    notify()
+    keysAfterBanner(bannerSurface, di)
+    return
   }
   /* Keep editing — cancels an armed "Load onto working copy" confirm without
      touching the preview it is shown in. */
@@ -1669,7 +1724,7 @@ export function routeClick(e: MouseEvent) {
     e.stopPropagation()
     view.setRestArm(null, null)
     notify()
-    if (e.detail === 0) keysBackOnBanner(rcx, `[data-restore="${rcx.dataset.restcancel}"]`)   // [BANNER-OLD-FINDS] L1: back on Load
+    keysAfterBanner(bannerSurface, +rcx.dataset.restcancel!, 'restore')   // [BANNER-OLD-FINDS] L1: back on Load
     return
   }
   /* Switch to this plan — from a draft preview, make that plan the live
@@ -1693,8 +1748,10 @@ export function routeClick(e: MouseEvent) {
        here, so a frozen button is inert rather than saying the plan has gone (Fable F13); a plan that really is gone is
        told so here and only then (switchDraft's false has several reasons — Astra 10). */
     if (!dayDrafts(di).some((x: any) => x.id === id)) { HOOKS.toast('That plan is no longer available', 'warn'); notify(); return }
-    switchDraft(di, id)
-    notify(); return
+    const switched = switchDraft(di, id)
+    notify()
+    if (switched) keysAfterBanner(bannerSurface, di)
+    return
   }
   /* "Load onto working copy" — a ROLLBACK: that issued version becomes the
      live working copy immediately, marks and all. Unpublished edits on the day
@@ -1735,7 +1792,9 @@ export function routeClick(e: MouseEvent) {
          the input stays pending (Fable F5; found by the host's walk, 26 Sep 26 — the load never ran, so its own
          sentence could not say it) */
       HOOKS.toast(`${DAYS[di].dow} is already at ${verLabel(ver) === 'Original' ? 'the Original' : verLabel(ver)}.` + inputsLeftSaid(di))   // (D863: sentences)
-      notify(); return
+      notify()
+      keysAfterBanner(bannerSurface, di)
+      return
     }
     /* the confirm gate: with real unpublished divergence on the day, arm on the
        first tap and wait for the second on the same version. Any navigation
@@ -1743,7 +1802,7 @@ export function routeClick(e: MouseEvent) {
     if (nd > 0 && !view.restArmed(di, rst.dataset.rver)) {
       view.setRestArm(di, rst.dataset.rver)
       notify()
-      if (e.detail === 0) keysBackOnBanner(rst, `[data-restcancel="${di}"]`)   // [BANNER-OLD-FINDS] L1: on Keep editing, the safe answer
+      keysAfterBanner(bannerSurface, di, 'restcancel')   // [BANNER-OLD-FINDS] L1: on Keep editing, the safe answer
       return
     }
     view.setRestArm(null, null)   // consume the arm before loading
@@ -1791,7 +1850,9 @@ export function routeClick(e: MouseEvent) {
     const saidAll = said + oilNeedSaid(oilAfter())
     logAction(di, saidAll)
     HOOKS.toast(saidAll)
-    notify(); return
+    notify()
+    keysAfterBanner(bannerSurface, di)
+    return
   }
 
   /* the edit week's own entry into day templates (owner, 15 Aug 26) — the

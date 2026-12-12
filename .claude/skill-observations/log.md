@@ -3398,7 +3398,102 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** after starting servers, confirm each port's owner is the process just started (its command line names the intended folder) and that its log shows the ready line, not a "port in use" error; pick ports by checking they are free first. A blind judge's brief never needs process listings — give it only addresses, and serve from folder names that carry no label.
 **Principle:** a health check must check identity, not just liveness; and anything a blind reviewer can look up (paths, process lists) must carry no label that unblinds it.
 
-### Observation 1331: A chat's first branch switch failed on a lock the copy's own start-up step was still holding
+### Observation 1332: A backlog item recommended as open was already built and live
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 374's start — recommending the next job from HANDOFF.md and OUTSTANDING.md's priority list (numbered past 1330–1331 on other open branches)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the start of a chat — choosing the next job from the backlog
+
+**Issue:** the agent recommended [TRACKER-EXPORT-NAME-DATE] as the next free job and the owner said yes; only on opening the code did it find the fix merged three days earlier (pull request 934, his look done), the item never archived. The priority list and the item both still read OPEN, so a whole recommendation round went on a finished job.
+**Suggested improvement:** before recommending a backlog item, search `main`'s commit messages for its id; a commit naming it means check the item is not already done before offering it. Add this one-line check to the start-of-chat steps, and to the handoff's "file what is open" step (archive an item whose fix has merged).
+**Principle:** a to-do list's "open" is a claim, not a fact — check the code's history for the item before offering it as work.
+
+### Observation 1334: Parallel chats started from one handoff all take the same "next free chat number"
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 373 (first 372) — the rules loader, his D3942. Numbered past 1330–1333 on other open branches.
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the opening line's chat number; a new chat's first step
+
+**Issue:** three chats opened within minutes of each other each took 372: each scanned the pushed branches' HANDOFF.md, found 371 the highest, and took the next. Two had not pushed yet, so none could see the others. The clash surfaced only when one messaged another about shared work; one renumbered its unpushed branch and commits.
+**Suggested improvement:** in the handoff skill's opening line and in the new chat's first steps: before taking a number, list the live chats (ListAgents) and read each title's number, not only the pushed branches; then tell every live chat the number taken in one short message. The opening line could also hand out a number per chat when one handoff starts several.
+**Principle:** a counter shared by parallel workers cannot be read from what is already published; claim it where the other workers can see the claim before their own work is published.
+
+### Observation 1335: A long prompt goes to a CLI agent on its input, not as an argument
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 373 — the rules loader, a work order of about 220 KB for Astra.
+**Skill:** New skill candidate: codex-build-order (how a Claude chat hands a build to Codex)
+**Type:** open-source
+**Phase/Area:** starting the builder
+
+**Issue:** a work order carrying its rules pages runs to 100–220 KB; Windows refuses a command line past about 32,000 characters, so the old recipe (the order as a quoted argument) would fail on every real order. `codex exec … -` reads the prompt from its input; a file redirect also closes the input, so the run cannot wait on it. Proved with a delivery test before building on it: the model quoted back every page path and exact lines from the start and end.
+**Suggested improvement:** any recipe that starts a CLI agent with a generated prompt passes it on the input from a file, and proves delivery once with a cheap read-back test before a real run relies on it.
+**Principle:** when a generated prompt can grow without bound, never pass it where the operating system caps its length; and test that the whole of it arrived, not just that the run started.
+
+### Observation 1325: A plan that proves a new hand-started GitHub workflow before it reaches main cannot run
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 364, the [CHECKS-ON-GITHUB] plan (break tests as a hand-started GitHub job)
+**Skill:** writing-plans
+**Type:** open-source
+**Phase/Area:** the plan's own proof steps
+
+**Issue:** the plan proved its new `workflow_dispatch` workflow by starting it by hand on the work branch. Both blind readers found GitHub refuses that until the workflow file exists on the default branch — the plan's own checks could not be done in the order written. The plan also routed a check through a script whose exit code it never looked at (`perf` exits 0 whatever fails), so "red if either was red" would never have fired.
+**Suggested improvement:** in the plan template's "how each step is proved", ask two questions of every proof: can this proof actually be started from where the work is (branch, permissions, platform rules)? and does the thing it relies on to say "red" really exit non-zero on a failure — checked by reading or running it, not assumed?
+**Principle:** a proof step is itself a claim to verify: confirm the platform will run it from the branch, and that every tool in the chain signals failure by its exit code, before building on it.
+
+### Observation 1331: A planted-failure proof must also break the backstop, not only the first guard
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 367, [SECRETS-HISTORY-DOWNLOAD] — proving the secrets scan's new guards by breaking each on purpose
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** verifying the tests (watch it fail) — mutation checks of a layered guard
+
+**Issue:** the fix had two layers against a missed file: a count of missing files before the scan, and git run with lazy fetching off underneath it. Switching the lower layer off went unnoticed by every test, because the count always caught the missing file first; the backstop was untested. A second check I added (the one-go download alone must leave nothing) failed on the unbroken code and revealed a real tool quirk (a multi-refspec refetch left files behind), which later showed at scale on GitHub (27,168 of 161,636 files).
+**Suggested improvement:** in "Verify RED", for a guard built in layers, break each layer alone (with the others intact) and require a test to fail for each; a layer no test misses when removed gets its own direct test or is dropped as dead weight. Run the new assertions once on the unbroken code before trusting them.
+**Principle:** a guard behind another guard is only tested if some test removes it while the front guard still stands; and an assertion that fails on good code is evidence about the world, not just a bad test — find out which.
+
+Met again 12 Dec 26 (chat 370, [CHECKS-ON-GITHUB] fix round 2, the secrets self-test's check 5d): a check meant to prove the LANDED pass found its planted fake, but the fake sat in a commit the FIRST pass also reads, so the check passed with the landed pass switched off (a blind reader's finding). Guard proposed: for a scan built of several passes, each planted fake sits where only the pass under test can see it, and the proof switches that pass off in a scratch run and requires the check to go red — done here (5d and 3 went red, the file restored byte for byte).
+
+### Observation 1330: A standing line written before its change is live must not carry the writing date as its start
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 369, [CHECKS-ON-GITHUB] stages 1 and 3 — the project guide's DevOps lines and the handoff skill's Gates line rewritten for checks that move to GitHub (numbered past 1329, the highest on the open branches: test-diet 1328, astra-blind-test 1329)
+**Skill:** New skill candidate: writing rule and guide lines (no skill holds it; session-handoff's template line was one of the three)
+**Type:** open-source
+**Phase/Area:** wording a rule, guide or template line that describes a change still on a branch
+
+**Issue:** The builder wrote "since 12 Dec 26" into three standing lines (two rule lines, one handoff-template line) describing checks that go live only on a later merge. Three independent readers (a fresh Fable on the rule lines; Astra and a fresh Opus, blind to each other, on the template line) each flagged it: the date is false if the merge lands another day, and a reader could take a run from the gap as covering the new checks. The template line also named the one job that carries the step today, which stops being true once the project is private (another job carries the same step then).
+
+**Suggested improvement:** In any guide on writing rule or template lines: a line describing an unmerged change cites the ruling that dates it (the decision's number), never the day it was written; and it names the thing a reader will look for (the step's own name) rather than where it sits today when that place depends on a setting.
+
+**Principle:** Records are written to be true once live; the day of writing is not the day of going live. Cite the decision, which carries its own date, and name what is stable (a step's name) over what is incidental (the job that holds it now).
+
+### Observation 1336: A reader's proof scripts should take the checkout's path, not hard-code the reader's own
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** [CHECKS-ON-GITHUB] fix round 3 (chat 375) — reproducing the round-2 narrow read's findings from its proof scripts (numbered past 1333, the highest on the open branches).
+**Skill:** requesting-code-review
+**Type:** open-source
+**Phase/Area:** the reader's brief — how proofs are handed back
+
+**Issue:** The fresh reader's proof scripts imported the code by the absolute path of the checkout it read (another worktree) and wrote to its own temp folder. The next chat, in a different checkout, had to rewrite each script's paths before it could reproduce a finding against the fixed code — and a script left pointing at the old checkout would have "reproduced" against stale code without any sign.
+**Suggested improvement:** In the brief's "prove it by a script" line, require each proof script to take the checkout (and any tool path) as arguments, defaulting to none, and to print which checkout it read.
+**Principle:** A proof meant to be re-run by someone else is parameterised by what it tests; a hard-coded path makes the re-run silently test the wrong copy.
+
+### Observation 1338: A chat's first branch switch failed on a lock the copy's own start-up step was still holding
 
 **Status:** OPEN
 **Renumbered:** 12 Dec 26, chat 372 — this and the next two (1332, 1333) were 1326, 1327 and 1330 on `claude/draft-count-handover-360`; `main` had taken 1326 and 1328–1329 meanwhile, so all three moved past every branch's highest (1330).
@@ -3412,7 +3507,7 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** In the handoff opening steps: before the first branch switch in a new copy, wait for the copy's own start-up step to finish (check the OS process list for a `git … sparse-checkout` on this folder, or `lean-copy.mjs status` saying git is busy); never delete an index.lock without first naming the process that holds it from the OS's own list, not the shell's.
 **Principle:** A lock file is a sign someone is working, not a fault: find the owner with the tool that sees every process before deciding it is stale.
 
-### Observation 1332: A "server is up" check answered by another chat's server on the same port
+### Observation 1339: A "server is up" check answered by another chat's server on the same port
 
 **Status:** OPEN
 **Date:** 12 Dec 26
@@ -3425,7 +3520,7 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** Before starting a server, probe the port and pick one that does NOT answer; and wait for the server's own "Local: http://localhost:<port>" line in its output, never for the port to answer. The project's lock script already refuses a busy E2E_PORT for its own runs ([GATELOCK-STALE-PORT]); the same check belongs wherever a chat starts a server by hand.
 **Principle:** "Something answers on the port" is not "my server is up": on a shared machine, confirm readiness from the process you started, and choose a port nobody answers on before starting it.
 
-### Observation 1333: A phone picture drawn in Chromium hid the iPhone's own selector look
+### Observation 1340: A phone picture drawn in Chromium hid the iPhone's own selector look
 
 **Status:** OPEN
 **Date:** 12 Dec 26

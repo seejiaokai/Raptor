@@ -386,13 +386,14 @@ export function scrollToWarnFocus(){
 /* AN UNDO BRINGS ITS DAY ON SCREEN (the change-recording re-test, walker A1-F3, 28 Sep 26 — AM39b): the edit week steps
    sideways to the changed day when it is not already in view — the same horizontal placement as the warning and change
    jumps below (onto the day's snap point), without the vertical scroll: the undo changed the day, not one cell to find */
-export function bringDayIntoView(di:number){
+export function bringDayIntoView(di: number, { force = false } = {}) {
   if(typeof document==='undefined')return;
   const wid=warnWeekId(); const week:any=document.getElementById(wid);
   const day:any=week&&week.querySelector(`.day[data-day="${di}"]`);
   if(!week||!day)return;
   const wr=week.getBoundingClientRect(), dr=day.getBoundingClientRect();
-  if(wr.width>0&&dr.left>=wr.left-1&&dr.left<wr.right-40)return;   // its front edge already on screen
+  // Undo needs only the day's front in sight. A keyboard return can need a control further along that day.
+  if (!force && wr.width > 0 && dr.left >= wr.left - 1 && dr.left < wr.right - 40) return
   /* to the place a day arrow lands a day — the strip's margin in on a desktop, flush on a phone (his D2295; state/view.ts weekFrontInset) */
   panForget();   // the arrows count from here now, not from where earlier presses were heading (pan.ts panForget)
   hsSet(week,week.scrollLeft+dr.left-wr.left-weekFrontInset(week)); hsSync();

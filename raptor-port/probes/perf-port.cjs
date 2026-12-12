@@ -66,7 +66,9 @@
    wide spread stays visible instead of being averaged away. */
 const { chromium } = require('playwright')
 const path = require('path')
-const REF = 'file://' + path.join(__dirname, '..', 'reference', 'scheduler.html')
+// a surface not found, or a week that never left Monday, is no pass (fix round 2, Astra 7 — see the file)
+const { ceilingHolds, scrollHeld } = require('./perf-verdicts.cjs')
+const REF ='file://' + path.join(__dirname, '..', 'reference', 'scheduler.html')
 const PORT = process.env.PORT_URL || 'http://localhost:4173/'
 const TRIALS = Math.max(1, +(process.env.PERF_TRIALS || 3))
 const KEYS = ['oneEdit', 'noop', 'board', 'noopB']
@@ -316,7 +318,7 @@ async function trial(b, measureSize) {
   for (const [surface, s] of Object.entries(size)) {
     const cap = DOM_CEILING[surface]
     T(`perf · the ${surface} stays under its recorded DOM ceiling (${cap})`,
-      s.port.nodes <= cap ? 'yes' : `no (${s.port.nodes} nodes)`, 'yes')
+      ceilingHolds(s.port.nodes, cap), 'yes')
   }
 
   /* ---- perf1 B (behavioural) · a day-1 edit rewrites ONLY day 1 ----------- */
@@ -371,7 +373,7 @@ async function trial(b, measureSize) {
       return { before, after: Math.round(document.getElementById('eWeek').scrollLeft) }
     })
     console.log(`   scrollLeft across an edit: ${r.before} → ${r.after}`)
-    T('D · the week does not jump back to Monday on an edit', r.after === r.before ? 'held' : `lost(${r.after})`, 'held')
+    T('D · the week does not jump back to Monday on an edit', scrollHeld(r.before, r.after), 'held')
     await p.close(); await ctx.close()
   }
 
@@ -399,4 +401,11 @@ async function trial(b, measureSize) {
 
   console.log(`\n${pass} passed · ${fail} failed`)
   await b.close(); console.log('perf-port done')
+  /* RED WHEN A CHECK FAILS ([CHECKS-ON-GITHUB], found by the plan's blind reads, 12 Dec 26). Until then this file
+     ended without an exit code, so `npm run perf` exited 0 whatever failed — on his PC a red tally only showed if
+     someone read it, and it could never stop a run. It also fails unless exactly its four checks ran (the two
+     ceilings, B and D): a check that silently stopped running would otherwise read as a pass. */
+  const CHECKS = 4
+  if (pass + fail !== CHECKS) console.log(`expected ${CHECKS} checks to run, ${pass + fail} ran`)
+  process.exit(fail === 0 && pass + fail === CHECKS ? 0 : 1)
 })().catch(e => { console.log('ERR', e.message); process.exit(1) })

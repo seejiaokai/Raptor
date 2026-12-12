@@ -36,24 +36,26 @@ the later merge keeps both (D78).
 - **Rulings:** 1 recorded → how we work, one-off (D3965, spent and archived; homed in `raptor-port/docs/gates-and-deploy.md`) · **Walk:** NOT DONE — step (3) · **Reads owed:** none yet (the count's code reads are step (3)'s) · **Skill notes:** 1331–1333 (renumbered) · **Next chat number:** 376 (373 the rules-loader chat, 374 the tracker-export chat, 375 the checks-on-GitHub fix round 3 — told by message 12 Dec 26) · **Next free ruling:** D3966 (this branch holds to D3969) · **Model:** Opus 5.5 high for the host; a fresh Fable 5.2 for the scenario design and a code read; Astra (GPT-6.3) for its scenario design and read
 <!-- /now -->
 
-<!-- now:claude/astra-blind-test-004153 -->
-### CHAT 363 — [ASTRA-BLIND-TEST] done (Astra 31.5 vs Opus's first builds 27.5); his D3941 "ok B": the two-week Model B trial starts — written 12 Dec 26 — verify before use
-- **His D3940 (12 Dec 26, to chat 361):** no decision on Model B (Astra as the main builder) until this test; Model A stands meanwhile; recorded on the general page §Models and readers (a fresh Fable read the words). Page limit 43350 → 43600 under D3601, named to him.
-- **The test, done:** four jobs, each rebuilt by GPT-6.3 Astra (15–27 min; his Codex weekly allowance 2% → 5% for all four) and judged blind by a fresh Opus against Opus's own first build: 8 vs 7.5, 7 vs 9, 9.5 vs 5, 7 vs 6 (Astra first). Results, key and caveats (the judges told the builders apart by style): the plan `raptor-port/docs/superpowers/plans/2026-12-12-astra-blind-test.md` §Results; pictures `raptor-port/docs/handpass/kept/2026-12-12-astra-blind-test/`. Throwaway copies deleted (4.9 GB; the main folder's packages checked untouched). Nothing Astra wrote was merged or pushed.
-- **His D3941 ("ok B", 12 Dec 26), replacing D3940:** the Model B trial, two weeks from 12 Dec 26 — the general page's line (a fresh Fable read and adjusted it, and checked nothing of D3940 lost); page limit 43600 → 43750 under D3601, named to him. The trial's next steps are in [ASTRA-BLIND-TEST]: the rules loader (offered, not yet ruled), the tally sheet, the end-of-trial report.
-- **His D3942 ("Yes rules loader", 12 Dec 26):** the rules loader is built before Astra's first trial build — filed as [ASTRA-RULES-LOADER], for the next chat.
-- **Waiting on him:** his "merge live" for pull request 953 (it changes the size check's limits, so it is not notes only).
-- **Rulings:** D3940 (replaced), D3941, D3942 (D3943–D3949 held, unused) · **Walk:** the judges' walks of the throwaway builds; no app change here · **Skill notes:** 1326 · **Chat numbers:** 363 (366, 367, 368 used by others)
+<!-- now:claude/tracker-export-name-372 -->
+### CHAT 374 — [LOOK-CLOSE-KEYS] LIVE (pull request 958, his "merge live" of 12 Dec 26), the Model B trial's first Astra build — written 13 Dec 26 — verify before use
+- **Live:** merged 13 Dec 26 (`cd3c77348`) on his "merge live when the other chat has merged" (chat 375's pull request 961 merged first). Astra (GPT-6.3) built it and three fix rounds; four fresh blind Opus reads; four walks; the sheet `raptor-port/docs/handpass/2026-12-12-look-close-keys.md`; the trial tally's first row. [LOOK-CLOSE-KEYS] archived here; older keyboard drops open as [LOOK-CLOSE-OTHER-KEYS].
+- **This branch** `claude/look-close-keys-close-374` (from `main`; upstream unset — push as `HEAD:refs/heads/claude/look-close-keys-close-374`) carries only these closing notes — notes only, merged by the chat at its close (D3430's trial). The old branch `claude/tracker-export-name-372` is merged and released.
+- **Rulings:** D3990 (look only, the week's cyan ring — held by the test "LOOK-CLOSE-KEYS D3990: …"); D3991 ("No, Astra fixes too" — the how-we-work page; the batch's chat told). **Reads owed:** none · **Skill notes:** 1332 · **Next chat number:** 376 or later (check) · **Work files:** `D:/raptor-work/372/` (walk pictures kept two weeks past merge, D3391)
 <!-- /now -->
 
-<!-- now:claude/test-diet-close-366 -->
-### CHAT 366 — [TEST-DIET] repeats step done and live; this branch carries its closing notes — written 12 Dec 26 — verify before use
-- **Shipped:** pull request 954, merged 12 Dec 26 on his "merge live" (`e5755c556`): nine test cases that only repeated a stronger one removed, after the kept cases were strengthened and every break rerun (his D3950, D3952). The proof, the reads and the build: `raptor-port/docs/superpowers/briefs/2026-12-12-test-diet-repeats-ledger.md`; the [TEST-DIET] item. Chat 350's block for `claude/test-diet-repeats-350` is removed here (merged; its residue is in the item).
-- **This branch, `claude/test-diet-close-366`** (from `main` at `e5755c556`, upstream unset — push as `HEAD:refs/heads/claude/test-diet-close-366`): notes only — D3952 marked spent and archived, its two page citations taken off, the item and this block. A notes-only pull request, merged by the chat at its close once green (D3430's trial).
-- **Left for later (in the [TEST-DIET] item):** the older midnight file's `fable4()` keeps a `'hunter'` branch no case calls (tidiness, filed not fixed); rerun `midnight-swap-undo.test.ts` and `msq-undo-worlds.test.ts` when the multi-squadron batch lands (it changes `test-support/msq-world.ts`); side finds: `cxreasons.test.ts`'s corrupt-JSON case cannot fail, `step4-leavewar.spec.ts`'s posting-out title names a tag its checks say is gone. [TEST-DIET]'s other open steps: the multi-squadron slow tests after that work is live; the PC-side parts at a private date (D3904).
-- **Work files:** `D:\raptor-work\366-test-diet-repeats\` (the break runner, specs, results, every reader's report) — delete once merged live, per D3373.
-- **Rulings:** D3952 (recorded, spent, archived) · **Walk:** none — tests and one comment · **Reads owed:** none · **Skill notes:** 1328 · **Next chat number:** 368 (361, 363, 365, 367 live — check) · **Model:** Opus 5.5 high; Astra 6.3 built, a fresh Opus and a fresh Fable read
+<!-- now:claude/astra-rules-close-373 -->
+### CHAT 373 — [ASTRA-RULES-LOADER] LIVE (his D3942); the Model B trial's tally sheet set up (his D3941) — written 12 Dec 26 — verify before use
+- **Live 12 Dec 26:** pull request 956, merged on his "merge live" (`c342fa4ab`); `main`'s run green, the GitHub link published, Vercel's Production deployment READY. This branch, `claude/astra-rules-close-373` (from `main` at `c342fa4ab`), carries only these closing notes — a notes-only pull request the chat merges at its close (D3430's trial).
+- **Left for the next tidy:** `backlog-archive.mjs ASTRA-RULES-LOADER --homes raptor-port/docs/file-map.md,raptor-port/docs/superpowers/plans/2026-12-12-model-b-trial-tally.md` refused twice ("1 of its 2 distinct lines did not all arrive in its archived block", put both files back); the item stays in `OUTSTANDING.md`, marked DONE — find why and archive it.
+- **The loader:** `raptor-port/scripts/astra-rules.mjs` + `.test.mjs` (30 tests; the Docs guard runs them). For the files a job will touch it carries, whole, the general page and every rules page Claude loads for them; `--screen`, `--item`, `--diff`; `--against <full.md>` after the build, from the order's own record line. The Codex guide's first two bullets under "When you build" (the trial; four steps). A 217 KB order reached Astra whole (delivery test).
+- **How it was checked:** Astra and a fresh Opus, blind, three rounds (`D:\raptor-work\373-astra-rules\reads*`); every finding fixed; 52 of the faults put back one at a time, 51 made a test fail, the last still refused by a second guard; the guide's lines read by a fresh Fable after each round (four reads, D3473). Walk: none — no app change.
+- **The tally sheet:** `raptor-port/docs/superpowers/plans/2026-12-12-model-b-trial-tally.md` (a fresh Fable read it); `## Next, in order` points every chat at it. No rows yet.
+- **Filed, not fixed (in [ASTRA-BLIND-TEST]):** the general page's scenarios line vs D3941's reading; `AGENTS.md`'s "only on his word", its `codex/` branch and "When you stop" carry no pointer to the trial bullet (each order now points Astra at it); `AGENTS.md`'s stale Vercel line.
+- **Next:** chat 374's [LOOK-CLOSE-KEYS] may be the trial's first Astra build (told, with the four steps). The scratch copies in `D:\raptor-work\373-astra-rules\` are deleted; the readers' reports stay there (written results, D3373).
+- **Rulings:** none · **Reads owed:** none · **Skill notes:** 1334, 1335 · **Chat numbers:** 373 (372 the draft-count chat, 374 the look-close-keys chat; next free 375 — check) · **Model:** Opus 5.5 high; Astra 6.3, fresh Opus and fresh Fable read
 <!-- /now -->
+
+
 
 <!-- now:claude/chains-inputs-330 -->
 ### CHAT 330 — [RULES-CHAINS-RESTATE] on the Inputs page, on his go D3454, DONE; pull request 933 waits for his "merge live" — written 9 Dec 26, about 03:45 — verify before use
@@ -211,6 +213,12 @@ the later merge keeps both (D78).
 - **Rulings:** 4 recorded → `.claude/decisions-full/scheduler.md` (D2600, D2601), `.claude/decisions-full/how-we-work.md` (D2602, D2603); this chat held D2600–D2609, and D2604–D2609 pass to the next chat of this job · **Walk:** round 4's, the sheet's §15; none for this notes change · **Reads owed:** none · **Skill notes:** 1054 (round 4) · **Next chat number:** 176 · **Model:** the latest Fable, high, for the drawing and the build of the bell's line; Opus, high, for the look for other counts.
 <!-- /now -->
 ## Next, in order
+
+**THE MODEL B TRIAL (his D3941, 12–26 Dec 26):** every chat that finishes a job that builds or fixes something in these
+two weeks — a Claude-built job as well as Astra's — adds its row to the trial's tally, so it reads the usage figures at
+the job's START as well as its end; a fault he finds in such a job's change goes in it too. What to record, and when:
+`raptor-port/docs/superpowers/plans/2026-12-12-model-b-trial-tally.md` §Who writes what, and when — open it before
+starting the job. No Astra build of the trial starts until the rules loader is live (his D3942, `[ASTRA-RULES-LOADER]`).
 
 **HIS ORDER OF WORK (D2086, 16 Nov 26, changed 17 Nov 26 by D2186–D2188):** the multi-squadron and detachment design (answered whole, chat 104) → its BUILD now, in batches, before the database step, each batch's agreed design and mock-up shown to him first (`[MULTI-SQN-DESIGN]`; D2187, D2188) → the Tracker expansion with the Tracker's small fixes. Caps and ops limits (`[CAPS-OPS-LIMITS]`) PAUSED until he calls for it (D2186).
 

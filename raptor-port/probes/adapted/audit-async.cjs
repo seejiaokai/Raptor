@@ -380,7 +380,11 @@ const URL = process.env.PORT_URL || 'http://localhost:4173/'
        window. So the List follows the model's entries, counted by its rows (`tr[data-iid]`), not by its crosses:
        the demo's four-man meeting is one row. The check asked for one row a record and read 40 against 44. */
     const entryRows = () => p.evaluate(() => document.querySelectorAll('#inBody tr[data-iid]').length)
-    const entryCount = () => p.evaluate(() => { const m = INPUTS.filter(i => !isSansAvail(i.type)); return m.filter(i => !i.grp).length + new Set(m.filter(i => i.grp).map(i => i.grp)).size })
+    /* RE-POINTED 12 Dec 26 ([PROBES-ADAPTED-RED]) — owner D2132, D2197: the List is the page's OWN squadron's — every
+       input touching it and every input naming the signed-in man — so a second squadron's inputs (the demo's 149:
+       Heron's local leave, Gannet's appointment) are rightly not rows here. The model counted is the List's own
+       (inputsPageRows, the probe bridge), never every squadron's INPUTS; one row an entry is still the contract. */
+    const entryCount = () => p.evaluate(() => { const m = inputsPageRows().filter(i => !isSansAvail(i.type)); return m.filter(i => !i.grp).length + new Set(m.filter(i => i.grp).map(i => i.grp)).size })
     T('12 · and the Inputs list follows its model: one row an entry', await entryRows(), await entryCount())
     T('12 · Undo removed the same stable id', await p.evaluate(id => INPUTS.some(i => i.iid === id), added.id), false)
     T('12 · Undo removed the matching row', await matching(), 0)
