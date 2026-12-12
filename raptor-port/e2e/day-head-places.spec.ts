@@ -16,7 +16,7 @@ const DESK = { width: 1229, height: 584 }        // his PC: 1536 × 730 at 125%,
 const PHONE = { width: 402, height: 874 }        // his iPhone's screen
 
 /* every day's heading on Edit Schedule: its height, and whether it is published (an Unpublish button) */
-const heads = (page: Page) => page.evaluate(() => [...document.querySelectorAll('#eWeek .day')].map(d => {
+const heads = (page: Page) => page.evaluate(() => [...document.querySelectorAll('#eWeek .day[data-day]')].map(d => {
   const h = d.querySelector('.day-head') as HTMLElement | null
   return { day: (d as HTMLElement).dataset.day, h: h ? Math.round(h.getBoundingClientRect().height) : -1,
     published: !!h?.querySelector('.dunpub'), text: (h?.textContent || '').replace(/\s+/g, ' ').trim() }
@@ -39,11 +39,29 @@ for (const [name, vp, drawn] of [['desktop', DESK, 70], ['phone', PHONE, 97]] as
     await page.setViewportSize(vp)
     await login(page)
     await go(page, 'editsched')
+    /* the states the drawing measured, staged on the demo week (its days are all working drafts on a fresh start):
+       Monday published, then a remark changed — an amendment waiting, "To sign"; Tuesday published, nothing waiting;
+       Wednesday signed by all four, not yet issued — "To publish"; the rest working drafts */
+    await page.evaluate(() => {
+      const w = window as any
+      const sign = (di: number) => { const g = w.signOf(di); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump' }
+      sign(0); w.setDayApproved(0, true)
+      sign(1); w.setDayApproved(1, true)
+      sign(2); w.afterSchedMutate()
+    })
+    await page.waitForTimeout(400)
+    await page.evaluate(() => {
+      const w = window as any
+      const k = ([...document.querySelectorAll('#eWeek .day[data-day="0"] [data-txt^="fr:0."]')].find(x => (x.textContent || '').trim()) as HTMLElement).dataset.txt!
+      w.txtSet(k, 'HEADING CHECK'); w.afterSchedMutate()
+    })
+    await page.waitForTimeout(400)
     const all = await heads(page)
+    expect(all.find(d => d.day === '0')!.text, 'Monday: an amendment waiting, to sign').toMatch(/pending/)
     expect(all.length, 'the week is drawn').toBeGreaterThan(4)
     expect(all.some(d => d.published) && all.some(d => !d.published), 'the demo week holds both a published day and one not yet published').toBe(true)
     const tallest = Math.max(...all.map(d => d.h)), lowest = Math.min(...all.map(d => d.h))
-    expect(tallest - lowest, `one height on every day — ${JSON.stringify(all.map(d => [d.day, d.h]))}`).toBeLessThanOrEqual(1)
+    expect(tallest - lowest, `one height on every day — ${JSON.stringify(all.map(d => [d.day, d.h]))}`).toBe(0)
     expect(Math.abs(lowest - drawn), `the drawing's ${drawn}, within 3 for the machine's fonts`).toBeLessThanOrEqual(3)
   })
 

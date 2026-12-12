@@ -3371,3 +3371,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The first `git switch` refused with "another git process seems to be running … index.lock exists". No git process showed in Git Bash's process list, so the lock looked stale; deleting it failed ("device busy"). Windows' own process list showed the copy's start-up step (a sparse checkout that leaves old walk pictures out of the copy) still running on this folder; it finished about a minute later and the switch then worked. Deleting the lock while it ran could have left the copy half-checked-out.
 **Suggested improvement:** In the handoff opening steps: before the first branch switch in a new copy, wait for the copy's own start-up step to finish (check the OS process list for a `git … sparse-checkout` on this folder, or `lean-copy.mjs status` saying git is busy); never delete an index.lock without first naming the process that holds it from the OS's own list, not the shell's.
 **Principle:** A lock file is a sign someone is working, not a fault: find the owner with the tool that sees every process before deciding it is stale.
+
+### Observation 1327: A "server is up" check answered by another chat's server on the same port
+
+**Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 368, [DRAFT-COUNT-HANDOVER] step 2 — serving the built app for one browser-test file on a PC where other chats run their own servers
+**Skill:** New skill candidate: running a browser test against a build a chat serves itself (walk-scripts / the gates' port rule)
+**Type:** open-source
+**Phase/Area:** starting the preview server, then waiting for it before a test
+
+**Issue:** The preview was started in the background with a fixed port and "strict port"; the wait loop then polled that port and got a 200 at once, and the test run started. The preview had in fact failed at once ("port in use") — the 200 came from another chat's server on that port, so the test would have driven another branch's build. It was caught only because the test file was not yet listed in the runner's config ("No tests found") and the server's own task then reported its failure.
+**Suggested improvement:** Before starting a server, probe the port and pick one that does NOT answer; and wait for the server's own "Local: http://localhost:<port>" line in its output, never for the port to answer. The project's lock script already refuses a busy E2E_PORT for its own runs ([GATELOCK-STALE-PORT]); the same check belongs wherever a chat starts a server by hand.
+**Principle:** "Something answers on the port" is not "my server is up": on a shared machine, confirm readiness from the process you started, and choose a port nobody answers on before starting it.

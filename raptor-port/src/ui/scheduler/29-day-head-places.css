@@ -41,7 +41,10 @@
   .day-head .planselbtn,.day-head .dver{order:12!important}
   .day-head .dinfobtn{order:13!important}
   .day-head:has(.dhbtn)::before{content:'';order:20;flex-basis:100%;height:0}
-  .day-head .dhbtn{order:21!important}
+  /* Templates holds the buttons line at the Publish button's 25 (chat 368's browser check, 12 Dec 26): a published day
+     with nothing waiting draws no Publish button, so its line was 22 — the heading 67 against every other day's 70, and
+     Templates and Unpublish 2px higher (D3498: one height, every part in one spot, whatever the day's state) */
+  .day-head .dhbtn{order:21!important;margin-block:1.5px}
   .day-head .dunpub{order:22!important}
   .day-head:has(.dhbtn) .dpend{order:23!important}
   .day-head .dbeak:not(.dunpub){order:30!important}
@@ -66,7 +69,8 @@
   .day-head .dinfobtn{order:9!important;margin-left:auto!important}
   .day-head:has(.planselbtn,.dver) .dinfobtn{margin-left:0!important}
   .day-head:has(.dhbtn)::after{content:'';order:10;flex-basis:100%;height:0}
-  .day-head .dhbtn{order:11!important}
+  /* the same as a PC's, at a phone's Publish button (23 against Templates' 22): the heading 97 on every day, not 96 */
+  .day-head .dhbtn{order:11!important;margin-block:.5px}
   .day-head .dunpub{order:12!important}
   .day-head .dbeak:not(.dunpub){order:13!important}
   /* on a phone View-only's count stays in the heading, beside the selector's line */
