@@ -300,6 +300,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [REPO-PRIVATE] — the repo is public until everything is built and handed to his IT side (D106, D1530, D3904; public on 18 Oct 26): making it private at that handover, and restarting his PC's check runner, is his step; the sharing half (adding developers) is his call — the checks runner comes off first.
 - [NO-ASTRA-LIST] — the jobs that went ahead without a ChatGPT reader, and walks without Fable's scenario design (D2444) — put to him to call or drop (D761).
 - [OPUS-SECOND-READ-GUIDE] — the checking guide's line on when a second, blind Opus read is run: decided (D595), not written — it waits for Astra's and Sol's reads (D70) when ChatGPT is back, then his approval; and whether it still earns its place then.
+- [ASTRA-BLIND-TEST] — Astra 6.3 redoes four finished jobs blind, judged by running the app, before he decides on Model B (his D3940; chat 363, running 12 Dec 26).
 
 **Documents and guides**
 - [RULE-FILE-LESSONS] — six lessons for the rule files and the steps for recording a ruling — his word.
@@ -361,6 +362,10 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ---
 
 ## Items
+
+### [ASTRA-BLIND-TEST] Astra 6.3 redoes four finished jobs blind before any decision on Model B (his D3940, 12 Dec 26, chat 363) — OPEN
+
+**What:** his D3940 ("run the blind test"): before he decides on Model B — GPT-6.3 Astra as the main builder in place of Opus — Astra redoes four finished jobs (a feature, a bug fix, a rewrite, a fault he found from a screenshot) in throwaway copies under `D:/raptor-work/363-astra-blind/`, never merged or pushed; a fresh, blind Opus judge runs the app on Astra's build and on Opus's own first build of the same job, labelled A and B at random, and scores both. **The plan and the four jobs:** `raptor-port/docs/superpowers/plans/2026-12-12-astra-blind-test.md`. **Then:** the results put to him plainly, with a recommendation; Model B is his to decide; until then Model A stands (D3940); the copies deleted (D3373).
 
 ### [D3603-SKILL-LINE] The handoff guide still states the old diet-merge rule (filed 11 Dec 26, chat 344) — OPEN
 
