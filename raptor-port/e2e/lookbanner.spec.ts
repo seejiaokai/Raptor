@@ -992,15 +992,20 @@ test('LOOK-CLOSE-OTHER-KEYS: a MOUSE Later on the list a keyboard load opened mo
      GitHub's narrower font kept Friday in sight, and the set-up below failed — pull request 966's run, 13 Dec 26) */
   await page.setViewportSize({ width: 1000, height: 900 })
   await settled(page)
-  const left = await page.evaluate(() => {
-    const w = document.querySelector('#eWeek') as HTMLElement
-    w.scrollLeft = 0
-    w.dispatchEvent(new Event('scroll'))
-    return w.scrollLeft
-  })
-  await settled(page)
-  expect(await page.locator('#eWeek [data-planmenu="4"]').evaluate((el: HTMLElement) =>
-    el.getBoundingClientRect().left >= document.querySelector('#eWeek')!.getBoundingClientRect().right), 'the setup: Friday out of sight').toBe(true)
+  /* Monday to the front, again until it stays: on a slower machine the load's own glide to Friday can still be running
+     and pull the week back after one scroll (GitHub's run, 13 Dec 26) */
+  const fridayHidden = () => page.locator('#eWeek [data-planmenu="4"]').evaluate((el: HTMLElement) =>
+    el.getBoundingClientRect().left >= document.querySelector('#eWeek')!.getBoundingClientRect().right)
+  await expect.poll(async () => {
+    await page.evaluate(() => {
+      const w = document.querySelector('#eWeek') as HTMLElement
+      w.scrollLeft = 0
+      w.dispatchEvent(new Event('scroll'))
+    })
+    await settled(page)
+    return fridayHidden()
+  }, 'the setup: Friday out of sight, and staying so').toBe(true)
+  const left = await page.evaluate(() => (document.querySelector('#eWeek') as HTMLElement).scrollLeft)
   await tid(page, 'odl-later').click()
   await expect(win).toHaveCount(0)
   await settled(page); await settled(page)
