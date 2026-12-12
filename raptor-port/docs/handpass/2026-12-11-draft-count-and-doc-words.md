@@ -254,7 +254,12 @@ true code; breaks 2 and 14 re-run by the host: caught (3 and 7 failed).
 (the window's lists keep every line, D338), D6 (Retry — D3456's, older). **Odd, told to chat 348 for [TEST-DIET]:** under break 6
 `histjump.test.tsx`, and under break 25 `logout.test.ts`, never finish (the runner's 240 s limit) instead of failing —
 a test that waits for ever when its condition breaks turns a caught break into "did not finish"; both pass unbroken and
-were taken off those two entries only.
+were taken off those two entries only. **Settled 12 Dec 26 (chat 350, [TEST-DIET] batch 2, his D3908):** `logout.test.ts`
+was a leak — one test failing mid-send left the page's one sign-out running, and every later test joined it and sat out
+its 20 s limit; its block now lands a held send and waits for its own sign-outs, so break 25 fails in 6 s (8 failed),
+and the file is back on entry 25 (7 s, 47 failed). `histjump.test.tsx` never waited: it was slow (209 s alone before
+[TEST-DIET] batch 1, about 100 s since), and it does not guard break 6 (all 69 pass under it), so it stays off entry 6;
+its own lines break fast (29 and 2 failed, about 100 s each, no test sitting out a limit).
 
 ## Pictures
 - **Kept** (in the project, the ones that decided something, D3391):
