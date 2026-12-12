@@ -170,6 +170,8 @@ Checks on his PC after: planner 43/43 (and in the build job's layout), the secre
 PASS, its self-check 8/8. No fourth read round — the order's cap of about three (§5, "A fix is new code"): the round-3
 read's fixes rest on their red-first tests and GitHub's run.
 
+His approval of the four guide lines and his "merge live", 12 Dec 26 (D3989): pull request 952 merged live.
+
 ## Walk
 
 Walk: NONE needed for the app — no screen changed (LOOK, no screen); the stage-3 trial walk was run on both routes as
