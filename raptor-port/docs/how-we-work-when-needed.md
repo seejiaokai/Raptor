@@ -92,6 +92,10 @@ a converted area). His words and the readings he was told are in the full rows,
 
 - The batch's bring-in of `main` on 30 Nov: the full tests, GitHub's run and one fresh, blind Opus reader of the eight screen files both sides changed and the renumbered rulings; no Fable [D2999].
 
+- One-off, the draft count's re-walk: Astra walks it whole, no Sonnet — from the walkers' briefs only, never its own code read; about five scenarios first, the host opening their pictures before it goes on; the host reproduces every finding; every known fault kept, what passed and the fixes do not touch skipped [D3966].
+
+- One-off, the draft count's fix round: Astra builds it; the risky fixes — how the change history is saved or "new" counted, the published record, the security fix — read by a fresh, blind Fable and a fresh, blind Opus, the lower-risk ones by a fresh, blind Opus alone; nothing owed; which fix is which, the agent's reading [D3967].
+
 ## Order of work
 
 - GitHub's run on a pull request is made shorter — [CI-SPEED] [D3900]: one-off, on his "A and Fable plan": GitHub's test work is to be evened out across its machines now (option A of [CI-SPEED]), live only on his "merge live"; beside it a fresh Fable writes a plan for when GitHub runs every test and when only the tests of the areas a change touches, read blind by Astra and a fresh Opus and put to him before any of it is built; D1089 stands until he rules.
