@@ -32,6 +32,15 @@ dist-m1w/
 dist-scroll/
 dist-fix2/
 dist-e2e/
+# THE POWER APPS HOSTING TRIAL ([M365-HOSTING-TRIAL], D3076, D3364): the test tenant's and test environment's ids, the
+# publishing tool's own config and the Power Apps build never enter this public project — a private file outside git
+# holds the ids (raptor-port/.env.powerapps.local); the one committed example has made-up values. Pinned by
+# raptor-port/src/powerapps/private-files.test.ts.
+*.local
+.env*
+!raptor-port/.env.powerapps.example
+power.config.json
+dist-powerapps/
 # Walk pictures stay out of the project (his D3374, [WALK-PICS-TO-D], 7 Dec 26): a walk's pictures go to the chat's
 # folder on D, D:/raptor-work/<chat>/walks/; the few that decided something are copied to raptor-port/docs/handpass/kept/.
 # The drawing check's record folders are saved as before. Old pictures already in the project stay tracked until the

@@ -1616,6 +1616,7 @@ Met again 4 Dec 26: chat 258 (opened as "255"; 255 and 256 were live). It read t
 **Principle:** A counter shared by parallel workers must be read from every place they write, not from the one that is merged.
 **Met again 4 Dec 26 (chat 252, the Documents pictures):** three open branches' handoffs each named 250 as the next chat; two live chats were already titled 250 and 251 when this one opened as "chat 250", and 248 had been used twice. The opening line's "(check)" caught it, at the cost of a search of every branch. Proposed guard: the handoff step reads the live session titles (`ListAgents`) and every remote branch's `HANDOFF.md` for the highest number at the moment it writes the line, and the new chat renames itself (`set_session_title`) as its first act, so the title is the counter the next handoff reads.
 **Met again 4 Dec 26 (chat 257, the Documents pictures):** the owner pasted an opening line naming "chat 254"; a live chat was already titled 254 (and 255, 256 were live). Even a line written at about 89% full, with "(check)", names a number other chats take within the hour. Guard to add: the opening line gives no number at all, only "the next free number: check ListAgents' titles and every branch's HANDOFF.md, then rename this chat".
+**Met again 9 Dec 26 (chat 329, the hosting trial):** the owner's opening line said "This is chat 328", from chat 327's handoff ("Next chat number: 328 (check again)"); a live chat was already titled "RULES-CHAINS-RESTATE trial, chat 328" and had merged a branch named `-328`. Caught by listing the live chats first (his own first instruction), renamed 329. The guard above still stands unbuilt.
 
 ### Observation 1089: "Could not read main's side" was a whole-tree file limit, not main's side
 
@@ -2920,6 +2921,143 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Principle:** When one record absorbs another, the absorbing record's headline is not the whole of what the old one bound; carry the old one's binding fine print across verbatim before anyone checks, and scope every "only" by a fixed set, never by a moving now.
 **Reference file:** raptor-port/docs/superpowers/briefs/2026-12-09-chains-design/results.md
 
+### Observation 1254: A new chat's first git switch can meet the working copy still being trimmed
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** (renumbered 7 Dec 26 by chat 307 when main was brought in: main holds 1185, 1236 and 1238's numbers) chat 264 — the opening line's `git switch` to a continuing branch, in a freshly made lean worktree (numbered past 1184, the highest on any open branch)
+**Skill:** New skill candidate: session-start (the opening line's branch switch)
+**Type:** open-source
+**Phase/Area:** the first git command of a chat started in a new worktree
+
+**Issue:** the app makes the worktree, then a start-up step trims it to a lean copy (a `sparse-checkout set` running for about a minute). The opening line's `git switch` ran inside that minute and failed: "index.lock: File exists", and `git status` meanwhile listed thousands of pictures as deleted — which reads like another chat's changes, the exact case the opening line says must stop the switch.
+**Suggested improvement:** the opening line (and the session-handoff skill's template for it) says: before the first switch, if `index.lock` exists or a `sparse-checkout` process names this folder, wait for it to end (a bounded loop on the lock file), then re-read `git status`; never delete the lock and never take the pictures' "deleted" lines as another chat's work.
+**Principle:** a lock file means a live process until shown otherwise — find the process holding it and wait it out with a bounded check, rather than removing the lock or reading the half-finished state as someone else's changes.
+- Met again 6 Dec 26 (chat 264 relaunched, the same opening line): `git switch` hit the lock a minute after the copy was made; the process list showed `sparse-checkout set --no-cone --stdin` on this folder; a background wait on the lock file released it about two minutes later, then the switch ran clean. Proposed guard: the lean-copy start-up hook itself writes a "trimming — wait" marker the opening line checks, or the hook runs before the chat's first turn is allowed to start.
+- Met again 7 Dec 26 (chat 307, started in a fresh worktree from 264's opening line): the copy was being trimmed at the first command (an index lock, seven git processes); a bounded background wait cleared it in about 5 s, then the switch ran clean — the opening line's own wait step worked.
+
+### Observation 1245: Prove a build-time switch really removes code by fingerprinting the output, not by trusting the bundler
+
+**Status:** OPEN
+**Date:** 6 Dec 26
+**Session context:** (renumbered 7 Dec 26 by chat 307 when main was brought in: main holds 1185, 1236 and 1238's numbers) chat 264 — the hosting trial: a second build mode whose changes must leave the normal build byte for byte unchanged (numbered past 1235, the highest on any open branch)
+**Skill:** New skill candidate: build-variant safety (a second build of one app)
+**Type:** open-source
+**Phase/Area:** gating code to one build mode
+
+**Issue:** every trial change was gated on the build's mode, fixed at build time, so the bundler should drop it from the normal build. A fingerprint of every output file, taken before the first change and compared after each one, caught a case it did not: the same mode test wrapped in a small helper function was kept in the normal build (6 files differed), while the test written out in place was dropped. The same check also showed a first sentinel test was wrong: a setting named with the bundler's public prefix is copied into the bundle by design, so a "secret" under that prefix is never secret.
+**Suggested improvement:** for any build-variant work, take a per-file hash list of the normal build before the first change, and run a check after every change that (1) builds the normal output and compares it with that list, (2) builds every variant with sentinel values in each private setting and searches all output for them; write the mode test out in place at each site; a private setting never takes the public prefix, and a test refuses one.
+**Principle:** "the compiler will remove it" is a claim to measure, not assume — hash the whole output before and after, and plant sentinels to prove secrets cannot leak.
+
+### Observation 1246: A wording added after the review went to him unreviewed
+
+**Status:** OPEN
+**Date:** 6 Dec 26
+**Session context:** (renumbered 7 Dec 26 by chat 307 when main was brought in: main holds 1185, 1236 and 1238's numbers) chat 264 — the hosting trial's sign-in pages put to him on a look page (numbered past 1237, the highest on any open branch)
+**Skill:** brainstorming (mockups-on-the-real-app) — the look page put to him
+**Type:** internal
+**Phase/Area:** assembling the questions page after the words review
+
+**Issue:** the on-screen words were drafted by Opus and reviewed by a fresh Fable as his rule requires, then a cold reader raised a point, and the host wrote a new option's line straight onto the look page (Q3 B) — it reached him with no review. A second gap with it: the built "suspended" screen was offered unchanged in a new context (no Sign out, a trial account) and nobody asked whether its built words still told the truth there. He caught both by asking "did Fable review the text for Q3 and Q2?".
+**Suggested improvement:** the look page's assembly step gets a check before publishing: every on-screen string on the page is traced to the reviewer's file (or marked "built words, unchanged — checked to still hold in this context by <reader>"); any string with no trace sends the page back to the reviewer first.
+**Principle:** a review gate covers what existed when it ran; anything written after it, and any old text moved into a new context, needs the gate again before it is shown.
+
+### Observation 1251: A plain import into a shared file reorders the other build even when every use of it folds away
+
+**Status:** OPEN
+**Date:** 7 Dec 26
+**Session context:** chat 307 — the hosting trial's T2 (sign-in by Microsoft), built so the normal build stays byte for byte what it was (numbered past 1250, the highest on any open branch)
+**Skill:** New skill candidate: build-variant isolation (a second build of the same app)
+**Type:** open-source
+**Phase/Area:** wiring build-only code into the app's shared start-up and frame
+
+**Issue:** every use of the new sign-in sat behind the build's mode test, which the bundler folds to false in the normal build, and the new modules were tree-shaken away as expected. The normal build still changed in 6 files: the static imports in the start-up file and the app frame made the bundler meet several shared modules earlier, so it laid the bundle out in another order (names and positions shifted, no behaviour changed). Only the byte fingerprint against a build made before the change showed it; the unit tests all passed.
+**Suggested improvement:** when code must exist in one build variant only, shared files reach it only by a dynamic import inside the folded branch (one small door module that also registers what the shared file needs through a setter), never by a static import; and the fingerprint check against a before-change build is run after every wiring edit, not only at the end.
+**Principle:** "folded away" is about code, not layout — a static import changes a bundle's module order even when nothing from it survives; prove a variant leaves the other untouched by comparing bytes, and isolate it behind a dynamic import.
+
+### Observation 1258: An opening line's "npm ci" ran through a linked packages folder and half-wiped the main folder's
+
+**Status:** OPEN
+**Date:** 2026-12-07
+**Session context:** chat 309, picking up the hosting trial from chat 307's opening line (numbered past 1252, held on another branch)
+**Skill:** session-handoff
+**Type:** internal
+**Phase/Area:** the opening line it writes for the next chat (its "npm ci in raptor-port" step)
+
+**Issue:** The handoff's opening line said "Then npm ci in raptor-port". In a chat copy on D the packages folder was a link (junction) to the main folder's packages on C, so npm ci began deleting the main folder's installed packages, shared by every chat working there; it stopped part-way on a file a running preview held. About three minutes of broken installs for the other chats until restored with npm install from the main folder's own list.
+**Suggested improvement:** The skill's opening-line template replaces the bare "npm ci" with: "check whether raptor-port/node_modules is a link first ((Get-Item ...).LinkType); if it is, remove only the link (cmd /c rmdir) and then npm ci". Better still, a guard in the push-and-lock hook family that refuses npm ci/install when node_modules is a junction.
+**Principle:** A destructive install or clean step must check whether its target is a link into a shared folder before it runs; a written step that assumes a private folder is a hazard wherever folders are shared by links.
+
+### Observation 1255: A reader's made-up sample data used the owner's real name, in a report bound for the public project
+
+**Status:** OPEN
+**Date:** 2026-12-08
+**Session context:** chat 313, the hosting trial's publishing script (T4) — four blind code reads, each report copied into the project's briefs folder
+**Skill:** requesting-code-review (and the project's reader briefs)
+**Type:** open-source
+**Phase/Area:** the reader's brief; saving a report into the repository
+
+**Issue:** The security reader, inventing a sample answer from Microsoft's tool to prove a hole, filled a "name" field with the owner's real name (guessed from the repository's owner name). The report was about to be committed into a public project; the host caught it only by a search before committing.
+**Suggested improvement:** Every reader's brief for a public repository says: "made-up names, addresses and ids only — never a real person's, the owner's included"; the host searches each report for the owner's names and handles before copying it into the repository.
+**Principle:** Agents asked to invent realistic test data reach for the most salient real names in context; a brief must forbid it explicitly, and anything bound for a public place gets a personal-data search before it lands.
+
+### Observation 1256: A check on an undocumented tool's answer guessed key names and was beaten by plausible shapes — whitelist the expected ids instead
+
+**Status:** OPEN
+**Date:** 2026-12-08
+**Session context:** chat 313, the hosting trial's publishing script: a safety check on `pa auth status --json`, whose fields Microsoft does not document
+**Skill:** New skill candidate: guarding-external-tool-answers
+**Type:** open-source
+**Phase/Area:** designing a fail-closed check on another program's output
+
+**Issue:** The first version looked for a tenant under keys named "tenant", counted accounts only in lists, and searched e-mail addresses only in values. All four blind readers independently built realistic answers (a tenant under `tid` or `homeAccountId`, accounts as a map keyed by address) that passed while naming a second account or another tenant.
+**Suggested improvement:** When the shape of an answer is unknown, do not infer meaning from key names: sweep keys and values at every depth, accept only ids and names the private configuration lists (anything else refuses), also ask the one form the vendor documents (here the plain-words answer) and require both to agree; pin the first real answer in a test with made-up values.
+**Principle:** A fail-closed check on an undocumented format must be an allow-list of expected values over the whole text, not a set of guesses about where a bad value would sit.
+
+### Observation 1276: A vendor "free trial" checkout can renew into paid by itself — read the renewal panel before the order button
+
+**Status:** OPEN
+**Date:** 2026-12-09
+**Session context:** Chat 327 guided him through a Microsoft 365 test tenant set-up by screenshots: a Business Basic sign-up, then a Power Apps Premium admin trial (numbered past 1274, the highest on the other open branches).
+**Skill:** New skill candidate: guided-vendor-setup
+**Type:** open-source
+**Phase/Area:** guiding a non-technical owner through a vendor's billing and admin pages
+
+**Issue:** Three traps showed only on the live pages, not in the plan or the vendor's older guides: the sign-up page defaulted to a 1-year commitment though the plan said monthly; the "free" admin trial's checkout carried "Trial renewal settings" that turn into a paid subscription on the end date unless switched to "Cancel on expiration"; and the menu path the guides named ("Purchase services") no longer existed. The owner asked "will I pay for 25?" before the agent had raised it. His confirmations came only because each page was read from his screenshot before he clicked.
+**Suggested improvement:** A guided-set-up checklist: before any order or start button, read the commitment length, the amount due today, the date and amount of the first charge, and whether it renews to paid; switch auto-renew off straight after unless he chose otherwise; name the button not to press (e.g. "Cancel subscription" ends the trial now) when it sits beside the one to press; when a documented menu path is missing, give the direct address and two fallbacks in one message.
+**Principle:** In a vendor's billing flow, "free" describes today only; the renewal terms decide the cost, and they are read on the live page before the confirming click, not taken from documentation.
+
+### Observation 1280: After a records merge, the archive can hold the same ruling row twice
+
+**Status:** OPEN
+**Date:** 9 Dec 26
+**Session context:** chat 329, bringing `main` into `claude/m365-hosting-trial-264` for the second time in one session (numbered past 1276, the highest on any branch).
+**Skill:** New skill candidate: merging main into a long-lived branch (the records-merge and backlog-archive --merge steps)
+**Type:** open-source
+**Phase/Area:** settling DECISIONS-ARCHIVE.md after `records-merge.mjs` leaves a hunk
+
+**Issue:** The first bring-in of the day had already carried seven of main's archived rows (D121, D560, D564, D1003, D1170, D1790, D1791) into the branch. By the second bring-in main had moved those same rows into a new dated section, so git showed one clash: this side empty, main's side the full section. Taking main's side kept the rows twice — once where the first merge had put them, once in main's section. The helper said nothing, and the inventory check passed; only a manual count of each ruling number found it.
+**Suggested improvement:** In the merge steps (`raptor-port/scripts/records-merge.mjs`, or the document check's inventory), fail when a ruling number has more than one row in DECISIONS-ARCHIVE.md, naming the numbers; until then, after settling the archive, run a one-line count: `grep -o '^| D[0-9]* |' DECISIONS-ARCHIVE.md | sort | uniq -d`.
+**Principle:** A merge that keeps one side of a moved block can double what the other side already holds elsewhere: after any merge of an append-only record, count each key once.
+
+
+### Observation 1279: Fix-read loops on one piece of code have no stopping rule; each blind re-read found smaller things
+
+**Status:** OPEN
+**Date:** 9 Dec 26
+**Session context:** chat 329's overnight run: Astra's owed read of the hosting trial's sign-in, fixed by a fresh Fable, each round re-read blind by Astra and a fresh Opus (numbered past 1278 on `claude/chains-inputs-330`)
+**Skill:** overnight (Part 2), and the bug-check order's §4 (the reads, fixes, re-read loop)
+**Type:** open-source
+**Phase/Area:** the reads → fix → re-read loop after a code read
+
+**Issue:** Four rounds ran: each re-read of the fixes found new, smaller cases, mostly in the fixes' own new tests and guard code. Round 1: a medium, three lows. Round 4: guard edge cases, two untested claims, two unprotected repaints. None was a way in. The design red-team has a cap of about three rounds; the fix-read loop has none, so the host decided alone to stop after round 4 and file the rest. Each round cost about 15–20 minutes and four helper runs.
+
+**Suggested improvement:** In the bug-check order §4 (and the overnight guide's Part 2), state a stopping rule for fix re-reads:
+- After the second re-read, only a finding that reaches the change's own risk (here, a way in or a lost save) is fixed in the loop.
+- Gaps in the fixes' own tests or guards are filed with the job and named in the report.
+- The rounds run are named in the report.
+
+**Principle:** A review loop needs an exit defined by severity, not by silence. Blind readers will always find something smaller in fresh code, including the code written to answer them.
 ### Observation 1277: Build a blind reader's comparison copy from the commits, not the working copy
 
 **Status:** OPEN
@@ -2948,6 +3086,18 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Principle:** Retiring a record means updating every live reference to it, including references inside other records' history marks, not only the visible lists.
 **Reference file:** raptor-port/docs/superpowers/briefs/2026-12-09-chains-inputs/results.md
 
+### Observation 1281: A re-taken picture viewed under its old file name showed the old picture
+
+**Status:** OPEN
+**Date:** 9 Dec 26
+**Session context:** chat 331, pictures of the document warning's proposed words for his look
+**Skill:** New skill candidate: walk pictures (raptor-port/docs/walk-scripts.md §5)
+**Type:** open-source
+**Phase/Area:** checking a picture after a fix to the script that made it
+
+**Issue:** a mock-up script was fixed (the note's edge should be grey) and re-run, writing over the same file names. Opening the picture again showed the old amber edge, twice, though the page's own computed colour logged at the moment of the picture was grey; a copy under a new name showed grey. The image viewer had served a stale copy of a file it had opened before, and two rounds went to chasing a fault that was already fixed.
+**Suggested improvement:** a re-take writes to a new file name or a new numbered folder each run (the script's version in the name), and the check after a fix opens only the new name; a script logs the measured property beside each picture so a mismatch with what is seen is caught at once.
+**Principle:** when a viewer may cache by path, a changed file at the same path is not proof of a change; give every re-take its own name.
 ### Observation 1283: A coverage check that matches names by substring passes files it should fail
 
 **Status:** OPEN
@@ -2988,6 +3138,58 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** In `doc-structure.md` §When it leaves (or the mover's usage note): "never edit an item's existing lines before the move — add a **Done:** line under its heading instead; the title keeps its status word."
 **Principle:** A move checked byte for byte forbids edits to the moved text, so the place to record "done" must be a new line, and the instructions for the move should say so up front.
 
+### Observation 1291: A mark stamped at a write choke point misses the writes that land just after their command
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 343, [DRAFT-COUNT-AFTER-UNDO] — tying each history line to its Undo step (numbered past 1290, the highest on any branch)
+**Skill:** New skill candidate: plan-read-before-stored-change
+**Type:** open-source
+**Phase/Area:** planning a change that adds a field to saved records; the blind read before the build
+
+**Issue:** the plan stamped each history line with the command running when it was kept. A fresh reader of the plan, before any code, found that several everyday actions write their line just AFTER their command (held, then flushed through a command of its own at the end of the turn), so the stamp would have been empty for them and their Undo would still have counted. The plan had called this a rare edge; it was the cancel, the day template and the OIL switches. A test reading the count synchronously also missed the line, which is kept a microtask later.
+**Suggested improvement:** in a plan that stamps records at a write choke point, list every path a record reaches storage by (inside the command, adopted from before it, written by a listener during delivery, flushed after it) and give each a test; a test of a deferred write awaits the turn's end before reading.
+**Principle:** a stamp taken "at the moment of writing" is only as complete as the list of moments a write can happen in; ask a blind reader for the paths that write outside the obvious one before building.
+
+### Observation 1292: Wide local test runs crept back while GitHub's run is the full check
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 343, [DRAFT-COUNT-AFTER-UNDO] — he asked "why do I need to go through 700 test files" and "be smart about it, knowing when to test and when not to"
+**Skill:** New skill candidate: test-scope-before-push
+**Type:** internal
+**Phase/Area:** checking a change before pushing it
+
+**Issue:** his rule (D1086, D1089, D902) is that on his PC only the tests of what changed run, GitHub's run being the full check. The chat still ran 395 files (about 8 minutes) and then started 700 more "because the day heading is drawn everywhere" — duplicating GitHub's run and costing his time at a handoff. The one wide run that earned its time was reproducing GitHub's failed phone test, red without the fix and green with it.
+**Suggested improvement:** a guard or a checklist line before any local test run of more than a few files: name why GitHub's run cannot cover it (reproducing its failure, a stacked or private pull request, a walk) — else push and read the run next turn.
+**Principle:** where a remote run is the full check, a local run must name what the remote run cannot tell you; "it touches a lot" is the remote run's job.
+
+### Observation 1293: Retiring a restated ruling — the archive tool reads every ruling number in a mark
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** Chat 345 archiving D3384 as restated by D3464, after a fresh reader's check of the pair (numbered past main's 1285 and the guard-rail and batch branches' 1292)
+**Skill:** New skill candidate: retiring a ruling (the steps at the head of DECISIONS.md, step 2, and `backlog-archive.mjs --rulings`)
+**Type:** internal
+**Phase/Area:** step 2's marks — the REPLACED mark's place, and the NARROWED marks on the rulings the old one had narrowed
+
+**Issue:** Three runs of the archive command refused before it moved the row. (1) The `**REPLACED BY D<n> (<date>).**` mark was put at the head of the "what it means" cell; the tool reads it only right after the date (the words cell's start), so it still treated D3384 as live and asked for a page line stating it. (2) The NARROWED marks on D761, D1770 and D2444 were re-pointed as "NARROWED … BY D3384, RESTATED … BY D3464", and then as "BY D3464 (first … by D3384 …)"; the tool takes every ruling number inside a mark as a ruling that changes the row, so it asked for D3384 to be cited on 14 page lines — the opposite of archiving it.
+**Suggested improvement:** In DECISIONS.md step 2, one sentence: "When the old ruling had narrowed others, re-point each NARROWED mark to the new ruling alone — no other ruling number inside the mark (name the old one in words, or leave it to the archive row); the REPLACED mark goes right after the date, before his words." Or make the tool say which mark it read and where.
+**Principle:** A record format read by a tool must be written the tool's way; when a step's wording ("start the cell right after the date") is precise, follow it literally rather than by sense.
+
+### Observation 1299: A global text swap in an edit script changed a date as well as the count it meant to fix
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** Chat 346 (the hosting trial's FULL check) put a helper's roll-call into the evidence sheet by a script; the script's row count was wrong (26, not 27), and it was corrected by swapping every "26" in the script for "27". Numbered past 1298, the highest on the open branches (the guard rail and batch chats), not on this branch.
+**Skill:** New skill candidate: edit-scripts (the project's notes on writing one-off edit scripts)
+**Type:** open-source
+**Phase/Area:** correcting a constant in a script already written
+
+**Issue:** The swap also turned the note's date "11 Dec 26" into "11 Dec 27" inside the text the script wrote into a tracked document; it was caught only by reading the inserted line back. A constant and a date shared the same digits.
+**Suggested improvement:** When a value in a script must change, change it at its one site (a named constant, or an edit of the exact line), never by a whole-file text swap; after any scripted write into a document, read back the lines it wrote before committing.
+**Principle:** A text swap meant for one value reaches every place the same characters occur; name the value once and change it there, and read back what a script wrote.
+
 ### Observation 1300: A guessing check is tuned by replaying it over real history, after every fix
 
 **Status:** OPEN
@@ -3001,19 +3203,84 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** For any check that guesses: write the history replay (every past change to the guarded file, run as if new) and a whole-file probe (each real line, reworded and made new) before the first version, keep both as scripts beside the tests, and re-run both after every fix round — report the fail/note counts with each round.
 **Principle:** A heuristic check is judged by its false-alarm and miss rates on real data; a fix that passes its own made-up test can move the error elsewhere, so the real-data replay must run after every change, not once.
 
+### Observation 1301: Blind readers running at once each need their own copy of the code
 
-### Observation 1303: A closing report said "stays filed" for work that had no backlog item
+**Status:** OPEN
+**Date:** 2026-12-11
+**Session context:** Chat 346/350, the hosting trial's FULL check: three code readers (Astra, a fresh Opus, a fresh Fable) read one exported copy of the branch at the same time, each writing proof tests into it
+**Skill:** New skill candidate: blind-code-read (the project's codex-guide recipe, "Reading a commit")
+**Type:** open-source
+**Phase/Area:** setting up the readers' working copies
+
+**Issue:** The three readers shared one exported copy. Each wrote its proof-test files into that copy while it ran, so a reader could see another reader's proof files and their names, which breaks the readers' blindness. Each file was moved out as its reader finished, but by then the others could already have seen it. (Numbered 1300 at first, past the msq branches' 1298 and this branch's 1299; renumbered 1301 by chat 351 when main came in, main's chat 347 having taken 1300.)
+**Suggested improvement:** In the read-a-commit recipe, make one exported copy per reader a fixed step (named by the reader, e.g. `rc-astra`, `rc-opus`, `rc-fable`), each with its own dependency link, and say that a shared copy is never used for readers running at the same time.
+**Principle:** Independent reviewers working at the same time must not share a writable workspace: anything one writes there is evidence the others can see.
+
+### Observation 1302: One exported copy per reader took nine minutes to make — the git step, not the export
 
 **Status:** OPEN
 **Date:** 11 Dec 26
-**Session context:** chat 348, finishing chat 346's records ([CI-SPEED] archived); numbered past 1302, the highest found on the open branches
-**Skill:** session-handoff
+**Session context:** chat 351, the hosting trial's fix read — four blind readers, each given its own exported copy (note 1301's lesson), made by the read-a-commit recipe (archive without pictures, blank the round's reports, `git init` + `add -A` + `commit`), one after another
+**Skill:** New skill candidate: blind-code-read (the codex-guide recipe, "Reading a commit that is not the branch head")
 **Type:** open-source
-**Phase/Area:** the checkpoint sweep before a handoff — what the closing report calls filed
+**Phase/Area:** setting up the readers' working copies
 
-**Issue:** chat 346's report to the owner said the idea of skipping `main`'s repeat check after a merge "stays filed for a careful design later". No backlog item, priority line or handoff line held it; the next chat found it only by reading the earlier chat's transcript before archiving the item it belonged to. Had the item been archived without that read, the follow-up would have been lost while the owner believed it was kept.
-**Suggested improvement:** in the handoff's sweep, list every sentence of this chat's reports to him that says "filed", "kept", "left for later" or "a job of its own", and check each names an item that exists in the backlog by its id; a report line naming work to keep carries that item's id.
-**Principle:** a promise to keep something for later is only kept if the report that makes it names where it is kept; sweep the reports' promises, not just the work done.
+**Issue:** The four copies took 8 minutes 42 seconds, almost all of it the `git add -A` and `commit` of each whole tree on Windows (the archive itself takes seconds). The readers could not start until the last copy was made, so the slowest step of the whole read was the set-up.
+**Suggested improvement:** Make the first copy by the recipe, then make the others by copying that finished copy's folder (the `.git` folder included), changing nothing else — or start each reader as soon as its own copy is ready instead of after all of them. Time the set-up and say it in the read's head.
+**Principle:** When one prepared workspace is duplicated for several independent workers, prepare it once and copy the result; repeating an expensive preparation step per worker multiplies a cost that buys nothing new.
+
+### Observation 1303: A fix to a wait-and-reload state machine needs its whole state x actor x order table before the build, not after each read
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 352 — sign-out's wait for a document write and its warning, then the reload, with a Sign in press in between (the hosting trial branch)
+**Skill:** New skill candidate: state-machine-fix-brief
+**Type:** open-source
+**Phase/Area:** the builder's brief for a fix to code with several waiting states and several actors
+
+**Issue:** Five fix rounds in one chat, each read by four blind readers, and each round's fix opened the next gap beside it: a held press let in, then a press cutting the warning for its own owner, then another person reading the owner's file names, then the warning still painted for a fraction of a second, then the clock. Every finding was a cell of one table — the state (nothing waiting, sending, a write waiting, a warning up, the reload asked) by who presses (the person who signed out, another person, nobody, an unknown name) by the order of events — that no brief had written out before the build.
+**Suggested improvement:** For a fix to code that holds, waits and reloads, the builder's brief starts with that table filled in as the rule wants it (each cell: let in / held / reload now / reload after the warning; drawn / not drawn), checked against the rulings before any code; the builder writes one test per cell; the readers are asked for missing cells, not only for faults in the code.
+**Principle:** When behaviour depends on a state, an actor and an order, specify the full cross-product up front; fixing cell by cell after each review converges slowly and each fix shifts the neighbouring cells.
+
+### Observation 1304: A blind-read copy blanks the handoff block the COMMIT holds, not the one the branch head holds
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 353 — fix round 5's blind reads of the hosting trial branch, copies made of the commit under review
+**Skill:** New skill candidate: blind-read-copies (the codex-guide's "Reading a commit that is not the branch head")
+**Type:** open-source
+**Phase/Area:** the copy recipe's step 2 — what is blanked before a reader sees the copy
+
+**Issue:** The handoff told the next chat to change the copy script to blank the block headed by the outgoing chat's own number. But the commit under review predated that chat's handoff commit, so it held the PREVIOUS chat's block, carrying earlier rounds' findings; following the handoff to the letter would have blanked nothing and left the earlier findings in every reader's copy. Caught only by listing the blocks the commit itself held before making the copies.
+**Suggested improvement:** The copy script finds the block(s) to blank in the exported commit itself (every block naming the job, or the job's branch), and stops if a named block is missing OR another block of the job is present — never a heading handed down from the last chat; the brief for the copies names the commit, not the block.
+**Principle:** What a blind reader can reach is decided by the snapshot it is given, so what to hide must be read off that snapshot, not off a note written later about a newer state.
+
+### Observation 1311: A walker's "this control does nothing" came from pressing a different control — its own log showed it
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 355 closing the hosting trial's evidence sheet; numbered past 1310, the highest on the other branches
+**Skill:** New skill candidate: walk-scripts (the walker's brief and the host's check of a walker's FAIL / RECORD)
+**Type:** open-source
+**Phase/Area:** the host's check of a walker's finding before it is filed
+
+**Issue:** A walker reported "the file chip's ✕ does nothing for 6 s while the save hangs", and the finding sat in the evidence sheet for a day awaiting a comparison with `main`. Its script pressed `.docfield button` `.first()` — the file's NAME button — and its own results file recorded the pressed control's label as "scan1.jpg", not "✕". Re-run with the ✕ pressed, the control worked at once on both sizes.
+**Suggested improvement:** Every walker script logs the visible label (or accessible name) of each control it presses, and the walker's brief says a "does nothing" verdict is checked against that label before it is written. The host, before filing any "control does nothing" finding, reads the recorded label first — one grep — and re-runs with the control selected by its own words when they differ.
+**Principle:** A "this did nothing" result is first evidence about which control was pressed; select controls by what a person reads on them, record what was pressed, and compare before believing the app.
+
+
+### Observation 1313: Triage a carried-over look list against the newest rulings before drafting a single card
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 358, the hosting trial batch's look card (1313 is past 1312, the highest on any open branch)
+**Skill:** New skill candidate: owner-look-card
+**Type:** open-source
+**Phase/Area:** building the owner's question page from items several earlier chats left for it
+
+**Issue:** four chats in a row added items to "his look card" (about 25 in all). Before drafting, a check of each against the rulings made since showed most had fallen away: two of his rulings that same day settled one and moved five into the next job; one was already right by an older rule; several were rare timing cases needing no answer. Three questions remained, and one of the four candidates was merged into another because its answer depended on it (one decision a question). Drafting the 25 as listed would have put settled and dependent questions to him.
+**Suggested improvement:** a look-card step that runs first: for each carried item, search the rulings dated after the item was written; mark it ANSWERED (ruling), MOVED (to which backlog item, written there at once), NOTHING TO ASK (why), or ASK; merge any ASK whose answer depends on another into one card with more choices; only then draft.
+**Principle:** a list of open questions ages fast while decisions keep landing; re-test every carried question against the newest decisions before asking it, and write the moved ones into their new home the same moment.
 
 ### Observation 1321: A daytime trial run left its own server behind, which blocked the real run's install
 
@@ -3027,3 +3294,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** a daytime trial of the measurement started a local preview server; one failed attempt's tree-kill missed it, and it was still alive at night. When the night began, refreshing the copy's packages failed on a file that server held open. It was found and stopped by its command line, and the measurement script was then given a sweep that stops any process started from its own copy after each run. Had the install not failed, the leftover would have run beside every timed run and skewed the figures silently.
 **Suggested improvement:** a measurement or long unattended job lists and stops its own leftover processes (matched by its own working folder, never by a generic pattern) before its real start and after every run, and logs what it stopped; a trial's closing step does the same.
 **Principle:** a trial that shares a machine with the real run must leave nothing running behind it — sweep your own processes by your own folder before starting and between steps, and record what you swept.
+
+### Observation 1322: A closing report said "stays filed" for work that had no backlog item
+
+**Status:** OPEN
+**Date:** 11 Dec 26
+**Session context:** chat 348, finishing chat 346's records ([CI-SPEED] archived); numbered past 1302, the highest found on the open branches; renumbered 1303 -> 1322 on 12 Dec 26 when `main` brought in another chat's 1303
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the checkpoint sweep before a handoff — what the closing report calls filed
+
+**Issue:** chat 346's report to the owner said the idea of skipping `main`'s repeat check after a merge "stays filed for a careful design later". No backlog item, priority line or handoff line held it; the next chat found it only by reading the earlier chat's transcript before archiving the item it belonged to. Had the item been archived without that read, the follow-up would have been lost while the owner believed it was kept.
+**Suggested improvement:** in the handoff's sweep, list every sentence of this chat's reports to him that says "filed", "kept", "left for later" or "a job of its own", and check each names an item that exists in the backlog by its id; a report line naming work to keep carries that item's id.
+**Principle:** a promise to keep something for later is only kept if the report that makes it names where it is kept; sweep the reports' promises, not just the work done.
