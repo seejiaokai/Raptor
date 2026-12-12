@@ -71,6 +71,7 @@ describe('D2573 — a seat on a flight with no times yet', () => {
   })
 
   it('a man who is not SANS is never asked', () => {
+    // Neither the missing filing (D2573) nor the missing offer (D2585) applies to a regular.
     const { key } = blankLine()
     const reg = Object.keys(PEOPLE).find(id => PEOPLE[id] && PEOPLE[id].seat === 'FCP' && !PEOPLE[id].san && !PEOPLE[id].special && !PEOPLE[id].pers)!
     expect(slotBar(reg, key)).not.toMatch(/^SANS/)
