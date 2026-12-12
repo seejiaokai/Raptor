@@ -389,7 +389,7 @@ heads written from memory were wrong on exactly the facts the reads were later c
 **Opus sizes the coverage for this change (§7.0; owner, D607, 7 Oct 26). A short walk may be run by the host or
 by one helper; if the chosen pass is long, D16 requires parallel helpers, as below.**
 **A long walk is FANNED OUT across parallel helpers, not walked serially (owner, D16, 21 Sep 26).** The
-helpers are Opus agents (Sonnet 5.5 since D588, 5 Oct 26 — the paragraph at the end of this block), and each walks its own WORLD — its own port, its own fresh browser context, its own
+helpers are Sonnet 5.5 walkers, Opus only on his word (D588, D3362 — the paragraph at the end of this block), and each walks its own WORLD — its own port, its own fresh browser context, its own
 copy of the demo data — so no two share a fixture; each is handed the fixture recipe rather than left to
 rediscover it. (Where the harness's limit of five preview servers a folder — its preview tool counts every chat's —
 leaves none free, walkers share ONE server of the frozen build, each in its own fresh browser context: what keeps two worlds

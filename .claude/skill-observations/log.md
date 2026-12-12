@@ -3467,3 +3467,16 @@ Met again 12 Dec 26 (chat 370, [CHECKS-ON-GITHUB] fix round 2, the secrets self-
 **Issue:** The fresh reader's proof scripts imported the code by the absolute path of the checkout it read (another worktree) and wrote to its own temp folder. The next chat, in a different checkout, had to rewrite each script's paths before it could reproduce a finding against the fixed code — and a script left pointing at the old checkout would have "reproduced" against stale code without any sign.
 **Suggested improvement:** In the brief's "prove it by a script" line, require each proof script to take the checkout (and any tool path) as arguments, defaulting to none, and to print which checkout it read.
 **Principle:** A proof meant to be re-run by someone else is parameterised by what it tests; a hard-coded path makes the re-run silently test the wrong copy.
+
+### Observation 1337: An opening line's housekeeping order may already be done on another chat's open branch
+
+**Status:** OPEN
+**Date:** 13 Dec 26
+**Session context:** chat 376 starting [WALK-TRIAL-2]; the opening line said main's HANDOFF.md and OUTSTANDING.md were over their size tripwires and "the first notes-only change must trim them"
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the opening line it writes for the next chat (housekeeping it hands on)
+
+**Issue:** the trim was already in chat 374's open notes-only pull request (both files back under their tripwires on that branch). Doing the order as written would have trimmed the same files twice, from two branches, with a clash at the second merge.
+**Suggested improvement:** where the handoff's opening line hands on a housekeeping fix, add "first check the open pull requests that touch the same file — if one already fixes it, bring main in after it lands instead".
+**Principle:** before carrying out a fix handed on from an earlier session, check whether a parallel branch has already made it; a shared-file fix done twice is a merge clash, not a safety margin.
