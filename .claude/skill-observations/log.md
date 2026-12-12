@@ -3480,3 +3480,16 @@ Met again 12 Dec 26 (chat 370, [CHECKS-ON-GITHUB] fix round 2, the secrets self-
 **Issue:** the trim was already in chat 374's open notes-only pull request (both files back under their tripwires on that branch). Doing the order as written would have trimmed the same files twice, from two branches, with a clash at the second merge.
 **Suggested improvement:** where the handoff's opening line hands on a housekeeping fix, add "first check the open pull requests that touch the same file — if one already fixes it, bring main in after it lands instead".
 **Principle:** before carrying out a fix handed on from an earlier session, check whether a parallel branch has already made it; a shared-file fix done twice is a merge clash, not a safety margin.
+
+### Observation 1343: a value sent to a public CI run can name a place
+
+**Status:** OPEN
+**Date:** 13 Dec 26
+**Session context:** chat 376, building a command that sends a walk to GitHub's machines with the PC's time zone (numbered past 1342, the highest on another open branch)
+**Skill:** New skill candidate: public-run hygiene
+**Type:** open-source
+**Phase/Area:** passing inputs to a hosted CI job
+
+**Issue:** The first design passed the PC's time-zone NAME as a workflow input, so the public run page would have printed a country beside the project's other public facts — enough, together, to help identify a private organisation. Only a dry run printing the value caught it; no check or review list asked "what does this input reveal on a public page?".
+**Suggested improvement:** when a script sends local machine facts (zone, host name, user name, paths) to a CI service whose logs are public, list each value as it will appear in the log and pass the least revealing form that still works (an offset, not a zone name); add the question to code-read briefs for any CI-dispatch code.
+**Principle:** Inputs and logs of a public CI run are publications; derive the minimum the job needs instead of forwarding the machine's own descriptive values.
