@@ -95,7 +95,16 @@ The thing: the day's one count ("N pending" / "N new" / the History button) and 
    left sign-off lines counted; a move out and in counted 4 not 3) and readings for his look; a walker cost 0.36–0.61
    million tokens. Order faults (publish / Undo / sign-off) are where that walk found its faults.
 
-4. **The walk chosen:** chat B's (chat 379), after combining the two lists below.
+4. **The walk chosen (chat 379, 13 Dec 26):** the two lists combined into 41 scenarios
+   (`docs/superpowers/briefs/2026-12-13-draft-count-full-scenarios-combined.md`, each set-aside with its reason there);
+   six Sonnet walkers, each in its own world on one frozen build (`D:/raptor-work/379/build-3260c6e`, served inside the
+   test browser, ports 4381–4386), P = WebKit 402, D = Chromium 1536 at 125%: W1 identity writers (C02–C06, C09, C10),
+   W2 counting core and the two-day Undo (C01, C08, C11–C15, C37, C39), W3 inputs (C07, C16–C20), W4 publishing and
+   signing (C21–C25, C40), W5 surfaces, layout, doors and the plain-user round (C27–C31, C33, C34), W6 unplaced writers,
+   persistence, each person their own (C26, C32, C35, C36, C38). Briefs: `D:/raptor-work/379/brief-common.md`,
+   `briefs-walkers.md`. C41 (the memo at the history's cap) carried by a unit test, not a walker (no screen route).
+   The host's own short walk first (`D:/raptor-work/379/h1*.mjs`) proved the driver and met F2 below. Drawing check:
+   chat 368's `D:/raptor-work/368/check.mjs` re-run after the walk.
 5. **After the walk:** its row in `docs/walk-ledger.md`.
 
 ## 5. The scenarios (Astra and a fresh, blind Fable, combined) and the orders walked
@@ -120,5 +129,42 @@ whose one step touches two days that are not neighbours. Combined: chat B.
 ## 12. The code reads
 
 ## 13. Findings and dispositions
+
+(chat 379, as found — each reproduced by the host before it stands)
+
+- **F1 (C01, both designers' top suspect) — CONFIRMED at the count, new in this change:** one step that changed two days
+  that are not neighbours; its Undo writes one line per run of neighbouring days (`state/changelines.ts logReversed`),
+  and `ui/changesmodel.ts newPlaces` plays the whole step on the FIRST line only, so the second day's part is known or new
+  by the first day's line: marked from the second day's own window, it keeps a count with nothing there to mark; marked
+  from the first day, the second clears silently. Red test: `src/ui/changes-fresh.test.ts` "C01 — …" (2 of 3 red).
+  Screen route: see F2 — the week's cross-day drag writes no line on the second day, so F1 needs another route (an
+  input's date moved; W2 walks it). Fix: to the fix round (Fable — high risk, saved data).
+- **F2 — CONFIRMED, PRE-EXISTING (the same on `main` 51c700ca5, built `D:/raptor-work/379/build-main-51c700c`):** on
+  Edit Schedule's week a man dragged from Tue's SODB onto a Thu place moves, but the history writes only his leaving
+  Tue; Undo then puts him back on Tue AND leaves him on Thu (both after a reload). Seen in `D:/raptor-work/379/h1b–h1e`.
+  Reachable by any admin; it doubles a man and leaves no line. Disposition: to file (not this change's), with its place.
+- **L1 (lead, to check — C35):** Hex puts a man on Tue, moves him off, presses Undo: Saber, without a reload, reads Tue
+  "1 new"; with a reload in Hex's tab before Saber signs in, Saber read no count (`h1e`–`h1i`; the lines, their steps
+  and pids survive the reload). Not yet explained. W6 walks both orders.
+- **L2 (lead, to check — C41):** the count's memo key (`changesmodel.ts memoKey`: history next number and length, seen
+  version, week, person, boxes) holds no squadron; after a squadron switch (`state/store.ts` → `elogLoad`, which sets
+  `next = rows.length + 1`) two squadrons' histories of the same length — certain at the 2,000-line cap — give the same
+  key. The key is `main`'s (it fed `chgDayCounts` there); the new count reads it too.
+
+### The seven red browser tests of pull request 965 — causes (chat 379)
+
+- `e2e/amendbatch.spec.ts:323` — expects the line of amendments to read AL1…AL8; the build reads ORIG first: his D3139
+  (3 Dec 26: the line "reads ORIG, AL1, AL2 …") — the test predates it. Change the expectation, citing D3139.
+- `e2e/geometry.spec.ts:5515` — pins "desktop keeps one row" (owner, 26 Aug 26); D3498 (11 Dec 26, later) puts the
+  buttons on a second line on a desktop. The later ruling wins (D90): the test's desktop claim becomes D3498's.
+- `e2e/board-escape-traffic.spec.ts:172` — Shift+Tab from Templates expected to reach the date; under D3498 the
+  selector and ⓘ stand between them on the first line. The test's premise changes; the date still reached by keys.
+- `e2e/board-undo-land.spec.ts:491` — its "published" read is "#sbSignBar's text starts with Signed"; D3496 puts what
+  waits, the selector and ⓘ first. To confirm on the running build.
+- `e2e/lookbanner.spec.ts:404` (main's LOOK-CLOSE-KEYS) — scrolling the week past the selector's right edge now carries
+  the whole day off (the selector stands at the heading's right end, D3498), Switch with it. Its set-up changes, its
+  claim stays; chat 377 (whose branch also changes this file) agreed I change only that block.
+- `e2e/day-head-places.spec.ts:38` (this branch's own) — on GitHub's Linux Tuesday's heading is 1px shorter (66/67,
+  91/92); not reproduced yet — to run with wide letters (§7.2).
 
 ## 14. Gates

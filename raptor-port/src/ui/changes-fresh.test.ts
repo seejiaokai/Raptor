@@ -320,3 +320,38 @@ describe('after "Mark all as seen" every day reads nothing', () => {
     expect(weekNew(isNew)).toBe(0)
   })
 })
+
+/* C01 of the FULL check's combined scenarios (chat 379 — Fable S01 / its suspect A, Astra 03): ONE step that changed two
+   days that are not neighbours. Its Undo writes one line per run of neighbouring days (state/changelines.ts
+   logReversed), each carrying the same steps — so each day's part of the Undo must be known or new by ITS OWN day's
+   line: "Mark all as seen" on a day marks the lines that day's window lists (D170), and a day with a count must have
+   something there to mark. D3466: a change you had seen, put back by someone else, is "1 new" — on each day it touched. */
+describe('C01 — an Undo whose one step touched two days that are not neighbours (D3466, D170)', () => {
+  const THU = '2026-07-16'
+  const THU_MET = { key: 'a:3.3.0', lbl: 'Programme · MET', di: 3, date: THU }
+  /* Hex drags Bane from Tue's MET to Thu's MET — one step, a line on each day */
+  const across = (step: string) => [row({ ...MET, from: 'bane', to: '—', step }), row({ ...THU_MET, from: '—', to: 'bane', step })]
+  const undoOn = (date: string, di: number) => undo(['p.s1'], { date, di })
+  it('both days "1 new" after the Undo of a seen change', () => {
+    put(...across('p.s1')); markAll()
+    put(undoOn(TUE, 1), undoOn(THU, 3))
+    expect(fresh(TUE), 'Tue').toBe(1)
+    expect(fresh(THU), 'Thu').toBe(1)
+  })
+  it('marked from Thursday\'s window (its own Undo line): Thursday clears, Tuesday keeps its "1 new"', () => {
+    put(...across('p.s1')); markAll()
+    const u1 = undoOn(TUE, 1), u2 = undoOn(THU, 3)
+    put(u1, u2)
+    seen.add(u2.seq)                                           // Thu's window lists the lines that touch Thu
+    expect(fresh(THU), 'Thu: nothing left there to mark').toBe(0)
+    expect(fresh(TUE), 'Tue: its own Undo line still unseen').toBe(1)
+  })
+  it('marked from Tuesday\'s window: Tuesday clears, Thursday keeps its "1 new"', () => {
+    put(...across('p.s1')); markAll()
+    const u1 = undoOn(TUE, 1), u2 = undoOn(THU, 3)
+    put(u1, u2)
+    seen.add(u1.seq)
+    expect(fresh(TUE), 'Tue').toBe(0)
+    expect(fresh(THU), 'Thu: its own Undo line still unseen').toBe(1)
+  })
+})
