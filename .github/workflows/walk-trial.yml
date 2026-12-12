@@ -49,6 +49,10 @@ on:
         description: 'The folder the script writes its pictures and log to, from raptor-port/ — under docs/img/handpass/, not there yet (several scripts: their common folder)'
         required: false
         default: 'docs/img/handpass/2026-12-03-traffic-frozen/C/g4-D'
+      zone:
+        description: "Windows only: the time zone to walk in, a Windows zone name as `tzutil /g` gives it (the send command passes his PC's own); empty keeps GitHub's UTC"
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -215,7 +219,19 @@ jobs:
           FORM_ARGS: ${{ inputs.args }}
           FORM_PORT: ${{ inputs.port }}
           FORM_PICTURES: ${{ inputs.pictures }}
+          FORM_ZONE: ${{ inputs.zone }}
         run: node scripts/ci/walk-trial.mjs inputs
+      # His PC's time zone ([PC-PLACES] step 1, his D3993): GitHub's machines keep UTC, so a walk reading "today" would
+      # read another date than his PC. The zone was checked by the Inputs step (a plain Windows zone name or nothing);
+      # it is handed to tzutil from the environment, never written into the command, and set for the whole machine
+      # before anything that reads the clock starts.
+      - name: Time zone
+        if: env.W_ZONE != ''
+        shell: pwsh
+        run: |
+          tzutil /s "$env:W_ZONE"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          tzutil /g
       - name: Install
         run: npm ci
       - name: Browser cache

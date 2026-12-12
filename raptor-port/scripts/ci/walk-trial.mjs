@@ -76,6 +76,17 @@ export function checkScripts(list, single, disk) {
   return { scripts, why }
 }
 
+/* THE TIME ZONE ([PC-PLACES] step 1, his D3993): GitHub's machines keep UTC, so a walk reading "today" on a Windows
+   machine would read another date than his PC (the second trial: 17:03 UTC was about 01:00 the next day there). The
+   send command passes his PC's own zone (`tzutil /g`); the Windows job sets it before serving. It is a plain Windows
+   zone name or nothing (UTC kept) — it reaches a command line, so nothing else passes. Pure. */
+export const ZONE_RE = /^[A-Za-z][A-Za-z0-9 .()+_-]{0,59}$/
+export function checkZone(z) {
+  const v = String(z ?? '')
+  if (v === '') return []
+  return ZONE_RE.test(v) ? [] : [`the time zone must be a plain Windows zone name — not ${shown(v)}`]
+}
+
 /* A typed value as it is printed to the run's log: quoted, on one line. GitHub reads a log line that starts with "::"
    as a command to it, so a value typed with a line break in it must never reach the log as typed (Astra 2 of 13 Dec 26). */
 export const shown = (v) => JSON.stringify(String(v ?? ''))
@@ -141,7 +152,13 @@ async function main([cmd, ...args]) {
     const { values, why } = checkInputs({ script: e.FORM_SCRIPT, args: e.FORM_ARGS, port: e.FORM_PORT, pictures: e.FORM_PICTURES }, disk)
     for (const [k, val] of Object.entries(values)) console.log(`${k}: ${shown(val)}`)
     if (why.length) { for (const w of why) console.log(`REFUSED: ${w}`); return 1 }
+    // the time zone, only where the job passes one (the Windows job); refused like any other wrong value
+    const zone = String(e.FORM_ZONE ?? '')
+    const zoneWhy = checkZone(zone)
+    if (e.FORM_ZONE !== undefined) console.log(`zone: ${shown(zone)}`)
+    if (zoneWhy.length) { for (const w of zoneWhy) console.log(`REFUSED: ${w}`); return 1 }
     if (e.GITHUB_ENV) for (const [k, val] of Object.entries(values)) appendFileSync(e.GITHUB_ENV, `W_${k.toUpperCase()}=${val}\n`)
+    if (e.GITHUB_ENV && zone) appendFileSync(e.GITHUB_ENV, `W_ZONE=${zone}\n`)
     return 0
   }
   if (cmd === 'matrix') {

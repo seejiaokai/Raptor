@@ -1,0 +1,103 @@
+/* THE LOCK'S EXPECTED FINISH ([PC-PLACES] step 1, his D3993, 13 Dec 26). A chat finding the PC lock held had only the
+   holder's name and start time, so "will it be free within about 2½ minutes?" — the line his D3993 draws between
+   waiting and sending a finished walk to GitHub — was a guess. Now each hold may name its kind, every release records
+   how long that kind took, and the expected finish is the median of the same kind's last five holds: a measurement,
+   never the holder's guess (the three blind reads of 13 Dec 26). No kind, no history, or past its time: unknown. */
+import { afterEach, describe, expect, it } from 'vitest'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { expectedLeftMs, historyFile, kindOf, readHistory, release, status, tryTake, typicalMs } from '../../scripts/gatelock.mjs'
+
+const GL = resolve(__dirname, '../../scripts/gatelock.mjs')
+const dirs: string[] = []
+const fresh = () => { const d = mkdtempSync(join(tmpdir(), 'gl-expect-')); dirs.push(d); return join(d, 'lock') }
+afterEach(() => { for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true }) })
+const h = (kind: string, ms: number) => ({ kind, ms, ended: '2026-12-13T00:00:00.000Z' })
+
+describe('the lock’s expected finish', () => {
+  it('a hold names its kind in the owner file; without one it has none', () => {
+    const a = fresh()
+    expect(tryTake('claude/a — the traffic walk', a, null, 'walk: traffic six')).toBe(true)
+    expect(kindOf(status(a))).toBe('walk: traffic six')
+    const b = fresh()
+    expect(tryTake('claude/b — unit', b)).toBe(true)
+    expect(kindOf(status(b))).toBeNull()
+  })
+
+  it('the typical length is the median of the same kind’s last five holds, nothing else', () => {
+    const hist = [h('walk', 999_000), h('walk', 100_000), h('walk', 300_000), h('gates', 5_000), h('walk', 200_000), h('walk', 400_000), h('walk', 500_000)]
+    expect(typicalMs('walk', hist), 'the oldest of six is left out').toBe(300_000)
+    expect(typicalMs('walk', hist.slice(1, 3))).toBe(200_000)
+    expect(typicalMs('gates', hist)).toBe(5_000)
+    expect(typicalMs('smoke', hist), 'no history: unknown').toBeNull()
+    expect(typicalMs(null, hist), 'no kind: unknown').toBeNull()
+  })
+
+  it('the expected time left is its start plus the typical length; unknown with no kind or no history', () => {
+    const lock = fresh()
+    tryTake('claude/a — walk', lock, null, 'walk')
+    const s = status(lock)!
+    const started = Date.parse(/^started: (.+)$/m.exec(s.owner)![1])
+    expect(expectedLeftMs(s, [h('walk', 600_000)], started + 60_000)).toBe(540_000)
+    expect(expectedLeftMs(s, [h('walk', 600_000)], started + 700_000), 'past its time: negative, overdue').toBe(-100_000)
+    expect(expectedLeftMs(s, [], started)).toBeNull()
+    const other = fresh()
+    tryTake('claude/b — unit', other)
+    expect(expectedLeftMs(status(other)!, [h('walk', 600_000)])).toBeNull()
+  })
+
+  it('a release records how long the kind took beside the lock; a hold with no kind records nothing', () => {
+    const lock = fresh()
+    tryTake('claude/a — walk', lock, null, 'walk')
+    release(lock)
+    expect(existsSync(lock)).toBe(false)
+    const rec = readHistory(historyFile(lock))
+    expect(rec).toHaveLength(1)
+    expect(rec[0].kind).toBe('walk')
+    expect(rec[0].ms).toBeGreaterThanOrEqual(0)
+    expect(rec[0].ms).toBeLessThan(60_000)
+    const bare = fresh()
+    tryTake('claude/b — unit', bare)
+    release(bare)
+    expect(existsSync(historyFile(bare))).toBe(false)
+  })
+
+  it('a damaged history line is skipped, never fatal', () => {
+    const lock = fresh()
+    writeFileSync(historyFile(lock), '{"kind":"walk","ms":1000}\nnot json\n{"kind":"walk","ms":3000}\n')
+    expect(readHistory(historyFile(lock)).map((x: { ms: number }) => x.ms)).toEqual([1000, 3000])
+    expect(readHistory(join(lock, 'nowhere.jsonl'))).toEqual([])
+  })
+
+  it('status says when the holder is expected to finish, or that it cannot tell', () => {
+    const lock = fresh()
+    const env = { ...process.env, RAPTOR_GATE_LOCK: lock }
+    const run = (...a: string[]) => spawnSync(process.execPath, [GL, ...a], { env, encoding: 'utf8' })
+    expect(run('status').stdout.trim()).toBe('free')
+    tryTake('claude/a — walk', lock, null, 'walk')
+    expect(run('status').stdout).toMatch(/finish time unknown/)
+    writeFileSync(historyFile(lock), JSON.stringify(h('walk', 10 * 60_000)) + '\n')
+    expect(run('status').stdout).toMatch(/expected to finish in about (9|10) min/)
+    const j = JSON.parse(run('status', '--json').stdout)
+    expect(j.held).toBe(true)
+    expect(j.kind).toBe('walk')
+    expect(j.leftMs).toBeGreaterThan(8 * 60_000)
+    expect(j.breakable).toBeNull()
+  })
+
+  it('take and exec accept --kind; exec names its command as the kind when none is given', () => {
+    const lock = fresh()
+    const env = { ...process.env, RAPTOR_GATE_LOCK: lock }
+    const r = spawnSync(process.execPath, [GL, 'exec', 'claude/a — echo', '--', 'node -e "process.exit(0)"'], { env, encoding: 'utf8' })
+    expect(r.status).toBe(0)
+    const rec = readHistory(historyFile(lock))
+    expect(rec).toHaveLength(1)
+    expect(rec[0].kind).toBe('node -e "process.exit(0)"')
+    const r2 = spawnSync(process.execPath, [GL, 'exec', 'claude/a — echo', '--kind', 'a quick one', '--', 'node -e "process.exit(0)"'], { env, encoding: 'utf8' })
+    expect(r2.status).toBe(0)
+    expect(readHistory(historyFile(lock)).map((x: { kind: string }) => x.kind)).toEqual(['node -e "process.exit(0)"', 'a quick one'])
+    expect(readFileSync(historyFile(lock), 'utf8').split('\n').filter(Boolean)).toHaveLength(2)
+  })
+})
