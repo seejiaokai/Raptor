@@ -63,7 +63,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - **At the end (D473):** the database step — the "Database step" group below.
 - **ChatGPT is back on a Pro plan (D1734, 7 Nov 26) — Astra the standing reviewer again (D1770, 8 Nov 26), Sol 6.1 on his word:** the reads owed in [NO-ASTRA-LIST], each his to call (D761).
 - **Before any collaborator is added:** the checks runner comes off this repo ([REPO-PRIVATE]).
-- **His step:** the repo is public today for a short period (D106); making it private again, and restarting his PC's check runner, is his ([REPO-PRIVATE]).
+- **His step:** the repo stays public until everything is built and handed to his IT side (D3904, 12 Dec 26); making it private then, and restarting his PC's check runner, is his ([REPO-PRIVATE]).
 
 **Schedule and amendments**
 - [LW-UNAVAIL-COMMIT-NOT-SHOWN] — **now a build, his D2954 (29 Nov 26, replacing D2950):** a Training, Meeting, Personal, Appointment, Duty or Event stands on the Ground Programme only — no → Unavail for them, so none counts him out on the Leave War; an Other, a course, an Attach and an overseas duty keep both places and the war keeps counting them out under Unavailable (his Q1 settled, today's rule). The build and its steps: the item below. Not started; with branch B (it is the same buttons). History: **Chat 200 (29 Nov 26):** on his ask a fresh Fable thought it through (A–D; recommends B, today's rule — report `raptor-port/docs/superpowers/briefs/2026-11-29-lw-unavail-commit-fable.md`); put to him as Q1 of https://claude.ai/artifact/KyGb7ppeALi886fM2xtYY1's companion page https://claude.ai/artifact/6axmFhGw3XY4EbjYovsvKL (source `raptor-port/docs/mock/2026-11-29-row-move-one-tap/`), B recommended. Reproduced on this branch's build: Gambit's Attach moved under Unavailable shows "ATCH" on the war at once (`img/w-*-desktop.png`); Zenith's Meeting (and Bolt's Appointment) do not — both are SANS men, hidden from the war unless the SANS group is added (D1215). Likely his case; ask him whose input if not.
@@ -286,7 +286,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [WALK-COST] — make a walk cost fewer tokens — a proposal; his word starts it.
 - [CODE-TIDY-AUDIT] — tests that no longer apply and the skipped browser tests — his to confirm; one leftover for the database step, one put to him only if a later feature needs it.
 - [RULING-HOME-HOOK] — only if a chat is seen acting on a ruling's short line alone.
-- [REPO-PRIVATE] — the repo is public for a short period (D106; public on 18 Oct 26): making it private again, and restarting his PC's check runner, is his step; the sharing half (adding developers) is his call — the checks runner comes off first.
+- [REPO-PRIVATE] — the repo is public until everything is built and handed to his IT side (D106, D1530, D3904; public on 18 Oct 26): making it private at that handover, and restarting his PC's check runner, is his step; the sharing half (adding developers) is his call — the checks runner comes off first.
 - [NO-ASTRA-LIST] — the jobs that went ahead without a ChatGPT reader, and walks without Fable's scenario design (D2444) — put to him to call or drop (D761).
 - [OPUS-SECOND-READ-GUIDE] — the checking guide's line on when a second, blind Opus read is run: decided (D595), not written — it waits for Astra's and Sol's reads (D70) when ChatGPT is back, then his approval; and whether it still earns its place then.
 

@@ -19,7 +19,7 @@ Loads by itself with a Tracker file (the `paths:` above). It holds his standing 
 
 His words, the agent's readings (never stated here as his rule) and the history are in the full rows, `.claude/decisions-full/tracker.md`: open the row before acting on a rule's detail or asking him about it. The architecture and the Tracker's documents: `.claude/rules/seams/tracker.md`; the map: `DECISIONS.md`.
 
-**No student name, mark or date may enter the repository** (public until he says otherwise, How we work's D106, D1530; collaborators read it anyway): `src/tracker/data/` is verbatim course content only.
+**No student name, mark or date may enter the repository** (public until everything is built and handed to his IT side, How we work's D106, D1530, D3904; collaborators read it anyway): `src/tracker/data/` is verbatim course content only.
 
 ## What it keeps
 - Never again exported as a standalone app: it lives in the app for good, as a tab [D1538].
