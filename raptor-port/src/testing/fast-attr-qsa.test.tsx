@@ -64,7 +64,7 @@ const goto = async (p: string) => {
    shapes the walk once answered differently from jsdom. The INSTALLED search must agree with jsdom's own, answer or
    error alike. */
 const outcome = (f: () => ArrayLike<Element>): string => {
-  try { return [...f()].map(e => e.localName + '#' + (e.id || '?')).join(',') } catch (e) { return 'throws ' + (e as Error).name }
+  try { return Array.from(f()).map(e => e.localName + '#' + (e.id || '?')).join(',') } catch (e) { return 'throws ' + (e as Error).name }
 }
 const agree = (r: Document | Element, sel: string) =>
   expect(outcome(() => r.querySelectorAll(sel)), `"${JSON.stringify(sel)}" from ${r.nodeType === 9 ? 'the document' : (r as Element).localName}`)
