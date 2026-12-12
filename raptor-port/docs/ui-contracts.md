@@ -1429,9 +1429,12 @@ left. As built (`interactions.ts jumpToChange`, `histbubble.ts findSeatRow` / `i
 Edit history's rows are buttons
 where the page the jump lands on can show them (`histJumpable` on the board, `weekJumpable` on the week).
 
-**The two-state marker (D97; its words to become "To sign" / "To publish" by his D3495, and its place the line of amendments, after the waiting amendment, by his D3497 — not built, [DRAFT-COUNT-HANDOVER]).** Beside the version tag on a published day's working copy: "Not yet signed" while any
-of the four sign-offs is missing or no longer valid, "Not yet published" once all four are valid (`nysMarkHTML`, which
-reads `daySigned` — the same test the boxes read). Never on the issued face (AM24).
+**The two-state marker (his D3495 — the words; D3497 — the place; built with [DRAFT-COUNT-HANDOVER], chat 365).** On a
+published day's working copy, on the line of amendments straight after the waiting amendment ("AL3 waiting"), the same
+spot on Edit Schedule, View-only Sched and the Scheduler Board: "To sign" while any of the four sign-offs is missing or no
+longer valid, "To publish" once all four are valid (`nysMarkHTML`, drawn by `changedInHTML`, which reads `daySigned` —
+the same test the boxes read). Never in the day's top row, never on the issued face (AM24). The line itself carries no
+words "Changed in" and starts at ORIG (D3139); on View-only Sched's PC "1 pending" follows the tag there (D3498).
 
 **The ORIG tag is the seal (D111).** `html.ts verChipHTML` is the one drawer of a version tag; ORIG is a faint white
 wash, a thin light outline and a drawn tick in a white disc before the word — no colour, so never an AL colour or a

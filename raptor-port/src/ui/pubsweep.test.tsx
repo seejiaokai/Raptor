@@ -241,16 +241,16 @@ describe('2 · editing after publish: pending on the edit surfaces, frozen for t
        issued face either — the two renders are byte-for-byte identical. */
     publishDay(DI)
     const before = weekView(DI)
-    expect(before).not.toContain('Not yet signed')          // clean at publish
+    expect(before).not.toContain('class="nysmark')          // clean at publish
     writeText('dn:0.0', 'SCHEDULER WIP')
     const after = weekView(DI)
     expect(el(after).textContent).not.toContain('SCHEDULER WIP')   // the edit never leaks
     expect(el(after).querySelector('[data-alp]')).toBeNull()       // no pending marks on the issued face
-    expect(after).not.toContain('Not yet signed')                  // the marker is working-copy only
+    expect(after).not.toContain('class="nysmark')                  // the marker is working-copy only
     expect(after, 'the issued face is byte-identical — the viewer sees the published truth').toBe(before)
   })
 
-  it('the WORKING choice shows the edit, under a banner and an amber Working-draft stamp (AM5)', () => {
+  it('the WORKING choice shows the edit, under a banner, the selector reading the working draft (AM5, D3498)', () => {
     publishDay(DI)
     writeText('dn:0.0', 'SCHEDULER WIP')
     toggleViewWork(DI, true)
@@ -259,8 +259,11 @@ describe('2 · editing after publish: pending on the edit surfaces, frozen for t
     expect(v.querySelector('.dprev-bar.work')!.textContent!.replace(/\s+/g, ' '))   // D3272's no-break space read as a space
       .toBe('Viewing Working draft — not issued · the issued schedule is Original')
     /* the issued clothes come off: the ✓ Published stamp and its AL chip are
-       both replaced, so live-but-unissued content can never read as issued */
-    expect(v.querySelector('.dbeak.ro.work')!.textContent).toBe('Working draft')
+       both replaced, so live-but-unissued content can never read as issued. The amber "Working draft" chip went with his
+       D3498 (11 Dec 26, the approved fixed-places drawing draws none — [DRAFT-COUNT-HANDOVER]): the selector says it, and
+       the band above */
+    expect(v.querySelector('.dbeak.ro.work'), 'no "Working draft" chip (D3498)').toBeNull()
+    expect((v.querySelector('select[data-vwork]') as HTMLSelectElement).value, 'the selector reads the working draft').toBe('working')
     expect(v.textContent).not.toContain('✓ Published')
     expect(v.querySelector('.dal')).toBeNull()
   })

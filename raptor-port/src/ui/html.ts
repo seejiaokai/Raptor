@@ -38,7 +38,7 @@ import { HOOKS } from '../engine/hooks'
 import { oilBarOf, oilItemOfKey, inputItemKey, oilSentinelSummary, oilFromWords } from './oilmode'
 import { oilReadPass } from '../engine/oilev'
 import { STORE_CFG, groundOrder, secOrder } from '../engine'
-import { glyphSvg, EYE_INNER, RESET_INNER } from './glyphs'
+import { glyphSvg, EYE_INNER, RESET_INNER, HIST_INNER } from './glyphs'
 import { weekLockReason } from '../engine/quarantine'
 import { CURWEEK } from '../engine/waves'
 
@@ -434,19 +434,23 @@ export function signedLineHTML(di:any,ver:any){
    ('d:<id>' is no issued version) or a day at the Original with nothing waiting. A version LABEL, not a mark (D2982's
    second line): its entries (.alk) are left out of the word rules by name. The words "Changed in" and "waiting" are
    the plan's (§1.3), read by a fresh Fable (D2441); a screen reader hears the same words. */
-export function changedInHTML(di:any,ver:any,work:boolean){
+/* SINCE [DRAFT-COUNT-HANDOVER] (his D3139, 3 Dec 26, built with D3498's fixed places): no words "Changed in" — the line
+   reads ORIG, AL1, AL2 … then any "ALn waiting"; ORIG plain, with no amendment colour (it changed nothing — D111). Then,
+   on a working-copy face, the "To sign" / "To publish" tag straight after the waiting amendment (D3497 — nysMarkHTML), and
+   whatever the caller hands as `tail` (View-only Sched's "1 pending", which follows the tag on a PC — D3498's reading (b),
+   the drawing r2/D-viewadmin-Fri-working-L2; the stylesheet shows it there on a PC only). A screen reader hears what is
+   on screen: "ORIG AL1 AL2 waiting To sign". */
+export function changedInHTML(di:any,ver:any,work:boolean,tail=''){
   di=+di
   const cur=(typeof ver==='string'&&isValidVerId(ver))?verSeq(ver):0
   const seqs=cur>0?(SCHED.als||[]).filter((a:any)=>a&&+a.di===di&&+a.seq>=1&&+a.seq<=cur).map((a:any)=>+a.seq).sort((a:number,b:number)=>a-b):[]
   /* read on the LIVE day only — inside a snapshot swap the day diffs against itself; `work` is false there */
   const wait=(work&&dayApproved(di)&&dayHasChanges(di))?nextSeq(di):0
   if(!seqs.length&&!wait)return ''
-  const out=seqs.map((n:number)=>`<span class="alk${n===cur?' nw':''}" data-alc="${n}">AL${n}</span>`)
+  const out=[`<span class="alk alk-o">ORIG</span>`].concat(seqs.map((n:number)=>`<span class="alk${n===cur?' nw':''}" data-alc="${n}">AL${n}</span>`))
   if(wait)out.push(`<span class="alk w" data-aln="${wait}">AL${wait} waiting</span>`)
-  /* no separate spoken label: a screen reader hears exactly what is on screen, "Changed in AL1 AL2 AL3 waiting" (the
-     fresh Fable's words review, 1 Dec 26, its preferred form — one set of words, nothing to drift; some readers skip a
-     label on a plain note and read its contents, which then lacked the hidden heading) */
-  return `<div class="alkey" role="note"><span class="alk-h">Changed in</span>${out.join('')}</div>`
+  if(work)out.push(nysMarkHTML(di))
+  return `<div class="alkey" role="note">${out.join('')}${tail}</div>`
 }
 /* "NOT YET SIGNED" (owner, 16 Sep 26 — register AM24): on the WORKING copy of a published
    day whose content differs from its signed, issued version — derived from the canonical
@@ -459,11 +463,15 @@ export function changedInHTML(di:any,ver:any,work:boolean){
    valid; "Not yet published" once all four are valid and the change has not gone out. It used to read "Not yet
    signed" in both, beside four green sign-offs (it never looked at them). daySigned is the ONE per-role test the
    sign-off boxes and the Publish button read, so the marker and the boxes cannot disagree. */
+/* THE WORDS AND THE PLACE (his D3495 and D3497, 11 Dec 26, [DRAFT-COUNT-HANDOVER]): "To sign" while any of the four is
+   missing or no longer valid, "To publish" once all four are valid and the change has not gone out — in place of "Not yet
+   signed" / "Not yet published"; drawn on the line of amendments straight after the waiting amendment (changedInHTML),
+   the same spot on Edit Schedule, View-only Sched and the Board, never in the day's top row. The rule is unchanged. */
 export function nysMarkHTML(di:any){
   if(PV||!notYetSigned(di))return ''
   return daySigned(di)
-    ? `<span class="nysmark pub" title="All four have signed this working copy — it has not been published yet; the published schedule stays as-is until you publish">Not yet published</span>`
-    : `<span class="nysmark" title="This working copy has edits that have not been signed and published yet — the published schedule stays as-is until you publish">Not yet signed</span>`
+    ? `<span class="nysmark pub" title="All four have signed this working copy — it has not been published yet; the published schedule stays as-is until you publish">To publish</span>`
+    : `<span class="nysmark" title="This working copy has edits that have not been signed and published yet — the published schedule stays as-is until you publish">To sign</span>`
 }
 /* THE VIEW-ONLY WEEK'S DRAFT PICKER (owner, 15 Aug 26 — "on view schedule
    mode, you can also view the different drafts"). The view page deliberately
@@ -1857,7 +1865,7 @@ export function lateRowTitle(o:any){const l=lateOne(srcInput(o)); return l?` tit
    the same markup, not a second copy that can drift. Deliberately excludes
    verSelHTML: the week passes it only via its own `vsel` param (never on the
    view-only page), and the board has no equivalent slot for it today. */
-export function dayStatHTML(di:any,ed:any){
+export function dayStatParts(di:any,ed:any){
     const d=DAYS[di];
     const ok=dayApproved(di);
     /* the count/eligibility shown for a PUBLISHED day is the canonical delta vs
@@ -1936,13 +1944,17 @@ export function dayStatHTML(di:any,ed:any){
         : `<span class="dpend" title="${nd} change${nd>1?'s':''} on this day — ahead of the issued schedule until you publish an AL">${nd}&nbsp;pending</span>`)
       : cc.fresh
         ? `<button class="dpend dpendbtn dnew" data-chgday="${di}" data-chgtab="new" aria-haspopup="dialog" title="${cc.fresh} change${cc.fresh>1?'s':''} on ${d.dow} new to you — see who made ${cc.fresh>1?'them':'it'}, and go to each">${cc.fresh}&nbsp;new</button>`
-        : cc.all
-          ? `<button class="dpend dpendbtn dchg" data-chgday="${di}" data-chgtab="all" aria-haspopup="dialog" title="Every change on ${d.dow} and who made it">${cc.all}&nbsp;change${cc.all>1?'s':''}</button>`
-          /* a day whose changes all came back to nothing (a change and its Undo — D3461) keeps the chip's room, unseen and
-             untouchable, so nothing under it moves at an Undo (changesmodel.ts chgDayHasLines) */
-          : (!PV&&viewer&&chgDayHasLines(di))
-            ? `<span class="dpend dchg dchg-room" aria-hidden="true" style="visibility:hidden">1&nbsp;change</span>`
-            : '';
+        /* THE HISTORY BUTTON TAKES THE PLAIN COUNT'S PLACE (his D3501 + D3502, 11 Dec 26, [DRAFT-COUNT-HANDOVER]): with nothing
+           waiting and nothing new to you, a day with any line in its history — a change and its put-back included (D3461:
+           those count nothing, but the window still lists both) — shows the top bar's History clock alone, in the quiet
+           count's grey (.dchg), no number and no word, opening the window on "All changes"; a day never touched shows
+           nothing. It replaces both the plain "N changes" chip and the hidden room a put-back day kept for it: the heading's
+           parts sit in fixed places now (D3498), so nothing needs keeping room. Not on a version look (PV): the issued face
+           of a published day on View-only Sched still carries nothing — whether it shows the button is his open reading of
+           D3501, not yet answered. Its hover words are Opus's draft, to be read by a fresh Fable (D2441). */
+        : (!PV&&viewer&&(cc.all||chgDayHasLines(di)))
+          ? `<button class="dpend dpendbtn dchg dhist" data-chgday="${di}" data-chgtab="all" aria-haspopup="dialog" aria-label="History of ${d.dow}" title="History — every change on ${d.dow}, and who made it">${glyphSvg(HIST_INNER)}</button>`
+          : '';
     const sgOK=daySigned(di);
     /* [END-TIME-GUARD] (his D2855 E1, D2853): the greyed Publish day / Publish AL still takes a press while an item on the
        day is missing a time — locked as before (aria-disabled, the same look), the press refused with the note
@@ -1955,8 +1967,10 @@ export function dayStatHTML(di:any,ed:any){
        the working draft, then Publish AL# (the alpub button below). */
     const beak=pvDraft
       ? `<span class="dbeak ro" title="A stored draft — not the issued schedule">Draft</span>`
+      /* View-only's "Working draft" chip is gone (his D3498, 11 Dec 26: the approved fixed-places drawing, r2/r3, draws
+         none): the selector already reads "Working draft — not issued", and the band under the Signed line says it too */
       : workView
-      ? `<span class="dbeak ro work" title="${d.dow} is published, but this is the working draft — not what was issued">Working draft</span>`
+      ? ''
       : (ed&&!ok)
       ? `<button class="dbeak ${!sgOK?'locked':''}" data-beak="${di}"${!sgOK?lockAt:''} title="${sgOK?'Publish '+d.dow+' — approve this day only':'Sign off '+signMissing(di).join(', ')+' before publishing '+d.dow}">Publish day</button>`
       : ok
@@ -2002,7 +2016,14 @@ export function dayStatHTML(di:any,ed:any){
     /* the "Publishes Plan B" chip is RETIRED (owner, 15 Sep 26): the plans
        selector's own label already names the live plan, so a second chip saying
        the same thing is the clutter the redesign removes. */
-    return `${pendChip}${infoChip}${beak}${alpub}${unpub}`;
+    return {count:pendChip,info:infoChip,beak,alpub,unpub,pending:!!nd&&!!pendChip};
+}
+/* THE DAY'S STATUS PARTS, in the order the VIEW week has always drawn them — the order the parity compare holds against
+   the reference (html.test.ts). Edit Schedule and the Scheduler Board take the parts (dayStatParts) and place them in
+   their own fixed places (his D3498, D3496). */
+export function dayStatHTML(di:any,ed:any){
+  const p=dayStatParts(di,ed)
+  return `${p.count}${p.info}${p.beak}${p.alpub}${p.unpub}`
 }
 /* THE ONE READ-ONLY PASS PER DAY ([OIL-SEATS-CAN-EARN] §5 step 1). From step 1
    the OIL item guard reads the day's whole evidence block instead of an O(1)
@@ -2085,17 +2106,37 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
        THE DAY NAME BESIDE IT TOO (owner D1646, 5 Nov 26 — the mock-up's picture 2d): it shows that day's crew in the aircrew
        panel on a press, and took no key — the same two marks make it a stop, Enter and Space press it (routeOpenKey), the
        ring the same (11-drag.css); lifted off the parity compare by normDow, as normDt lifts the date's. */
-    let h=`<section class="day ${d.today?'today':''} ${ok?'dok':''}${PV?(PVQ?' issued':' preview'):''}" data-day="${di}">
-      <div class="day-head">${ed
+    /* THE HEADING IN FIXED PLACES (his D3498, 11 Dec 26, [DRAFT-COUNT-HANDOVER] — built with [SEL-JUMP]'s heading standard,
+       D3133, the approved drawings followed where the two differ: docs/mock/2026-12-11-draft-history-button/img/r2, r3).
+       Where each part sits on a phone and a PC is the stylesheet's (scheduler/29-day-head-places.css); the markup gives
+       the parts in the order a PC shows them on the EDIT surfaces, so Tab follows the eye there — the day, its date, the
+       version tag, the count, the selector, ⓘ; then Templates, Unpublish, what waits on the day (its one count or the
+       History button — D3501), Publish. The wrappers (.dhtpl, .dhver, .dstat) are kept for their looks and drawn as
+       nothing by the stylesheet. View-only Sched keeps its old markup byte for byte — the parity compare with the
+       original app holds it (html.test.ts) — and is placed by the stylesheet alone; its "1 pending" is drawn twice, in
+       the heading for a phone and on the line of amendments after the tag for a PC (D3498's reading (b), D3497), the
+       stylesheet showing one. The tag itself left the heading for that line (D3497). */
+    const sp=dayStatParts(di,ed)
+    const editHead=ed||vsel
+    const viewKey=(!editHead&&sp.pending)?sp.count.replace('class="dpend','class="dpend dp-key'):''
+    const dowDt=ed
         ? `<span class="dow crewday" data-crewday="${di}" role="button" tabindex="0" title="Show this day's crew in the aircrew panel">${d.dow}</span><span class="dt sb-open" data-sbday="${di}" role="button" tabindex="0" title="Open scheduler board">${shortYear(d.dt)}${d.today?' · Today':''}</span>`
-        : `<span class="dow di-open" data-dayinfo="${di}" title="Day details">${d.dow}</span><span class="dt di-open" data-dayinfo="${di}" title="Day details">${shortYear(d.dt)}${d.today?' · Today':''}</span>`}${(ed||vsel)?`<span class="dhtpl">${ed?`<button class="dhbtn" data-daytplopen="${di}" title="Save this day, or apply a saved template">Templates</button>`:''}${planSelectorHTML(di)}</span>`:''}<span class="dhver">${verTagHTML(di)}${nysMarkHTML(di)}</span>
-      <span class="badge" title="Aircraft per wave · standalone lines after the slash">${dayCount(d)}</span>
-      <span class="dstat">${(!ed&&!vsel)?viewVerSelHTML(di):''}${dayStatHTML(di,ed)}</span></div>`
+        : `<span class="dow di-open" data-dayinfo="${di}" title="Day details">${d.dow}</span><span class="dt di-open" data-dayinfo="${di}" title="Day details">${shortYear(d.dt)}${d.today?' · Today':''}</span>`
+    const badge=`<span class="badge" title="Aircraft per wave · standalone lines after the slash">${dayCount(d)}</span>`
+    const head=editHead
+      ? `<div class="day-head dh-ed">${dowDt}<span class="dhver">${verTagHTML(di)}</span>${badge}<span class="dhtpl">${planSelectorHTML(di)}</span><span class="dstat">${sp.info}</span>`
+        +(ed?`<span class="dhtpl"><button class="dhbtn" data-daytplopen="${di}" title="Save this day, or apply a saved template">Templates</button></span>`:'')
+        +`<span class="dstat">${sp.unpub}${sp.count}${sp.beak}${sp.alpub}</span></div>`
+      : `<div class="day-head">${dowDt}<span class="dhver">${verTagHTML(di)}</span>
+      ${badge}
+      <span class="dstat">${viewVerSelHTML(di)}${viewKey?sp.count.replace('class="dpend','class="dpend dp-head'):sp.count}${sp.info}${sp.beak}${sp.alpub}${sp.unpub}</span></div>`
+    let h=`<section class="day ${d.today?'today':''} ${ok?'dok':''}${PV?(PVQ?' issued':' preview'):''}" data-day="${di}">
+      ${head}`
       /* who signed the version on screen (D95, D102) — the previewed / issued one inside the swap, else the
          published version the working copy sits on; nothing on a day not yet published */
       +(ok?signedLineHTML(di,PV?PVV:dayCurVer(di)):'')
       /* …and the key to its amendment colours under it ([AL-LOOK] step 5): "waiting" only on the working copy (!PV) */
-      +(ok?changedInHTML(di,PV?PVV:dayCurVer(di),!PV):'')
+      +(ok?changedInHTML(di,PV?PVV:dayCurVer(di),!PV,viewKey):'')
       +pvBar
       /* THE .dhtpl SPAN carries the day's edit chrome, between the date (.dt) and
          the turn-pattern badge: the Templates button and the plans selector

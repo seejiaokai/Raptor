@@ -45,35 +45,39 @@ const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched') }
 const el = (html: string) => { const d = document.createElement('div'); d.innerHTML = html; return d }
 const hidden = (e: Element | null) => !!e && (e as HTMLElement).style.visibility === 'hidden' && e.getAttribute('aria-hidden') === 'true'
 
-/* the heading's chips a person can SEE: every .dpend that is not the kept, hidden room */
-const headingShown = () => [...el(dayStatHTML(FRI, true)).querySelectorAll('.dpend')].filter(e => !hidden(e))
+/* the heading's COUNTS a person can see: every .dpend that is not the History button (D3501 — it carries no number) */
+const headingShown = () => [...el(dayStatHTML(FRI, true)).querySelectorAll('.dpend:not(.dhist)')].filter(e => !hidden(e))
+const headingHist = () => el(dayStatHTML(FRI, true)).querySelectorAll('.dhist')
 const headingRoom = () => el(dayStatHTML(FRI, true)).querySelectorAll('.dchg-room')
 /* the Day details panel's count line, and its kept room */
 const panelShown = () => [...el(dayInfoHTML(FRI)).querySelectorAll('.dip-chg, .dip-pend')].filter(e => !hidden(e))
 const panelRoom = () => [...el(dayInfoHTML(FRI)).querySelectorAll('.dip-chg')].filter(hidden)
 
 describe('[DRAFT-COUNT-AFTER-UNDO] the day heading\'s chip (dayStatHTML — Edit Schedule, View-only Sched, the Board)', () => {
-  it('a drop reads "1 change" on the heading; its Undo leaves no count shown (D3461)', () => {
+  /* since his D3501 + D3502 ([DRAFT-COUNT-HANDOVER], 11 Dec 26) the plain "N changes" is gone from every heading: your own
+     change shows the History button, no number — and its Undo still leaves no count shown (D3461), the button staying, as
+     the day has history. The hidden room the heading kept went with it: the parts sit in fixed places now (D3498), and
+     that nothing moves at an Undo is the browser's to measure (e2e/day-head-places.spec.ts). */
+  it('a drop shows the History button and no count; its Undo leaves no count shown (D3461, D3501)', () => {
     as('saber')
     const [x] = freeRows()
     fromCrewList(PID.hunter, x!)
+    expect(headingHist().length, 'the History button').toBe(1)
     const before = headingShown()
-    expect(before.map(e => e.textContent), 'the drop: the heading reads "1 change"').toEqual(['1 change'])
+    expect(before.map(e => e.textContent), 'the drop: no count on the heading, only the History button').toEqual([])
     expect(globalUndo().ok, 'the top bar\'s Undo').toBe(true)
     expect(onRow(x!)).not.toContain(PID.hunter)
     expect(headingShown().map(e => e.textContent), 'after the Undo: no count on the heading').toEqual([])
   })
 
-  it('…and the heading keeps the count\'s room, hidden and out of reach, so nothing under it moves at the Undo', () => {
+  it('…and after the Undo the History button stays — the day has history — and no hidden room is kept (D3501, D3498)', () => {
     as('saber')
     const [x] = freeRows()
-    expect(headingRoom().length, 'no change yet: no room kept').toBe(0)
+    expect(headingHist().length, 'no change yet: nothing').toBe(0)
     fromCrewList(PID.hunter, x!)
     expect(globalUndo().ok).toBe(true)
-    const room = headingRoom()
-    expect(room.length, 'the room is drawn').toBe(1)
-    expect(hidden(room[0]!), 'unseen, and hidden from a screen reader').toBe(true)
-    expect(room[0]!.tagName, 'not a button — nothing to tap').toBe('SPAN')
+    expect(headingHist().length, 'the History button').toBe(1)
+    expect(headingRoom().length, 'no hidden room').toBe(0)
   })
 
   it('someone else\'s change: Saber\'s heading reads "1 new"', () => {

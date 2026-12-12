@@ -22,7 +22,7 @@ import { touchDragBusy } from './drag'
 import { shiftAircraft, shiftFormation, shiftWave, shiftKeys, keyDay, iuParts } from '../engine/keys'
 import { applyMove, sortWave, sortInTimes, sortDutyBlock, sortSims, sortGround, sortProg, sortDay } from '../engine/reorder'
 import { HIST } from '../state/history'
-import { rlFaultAtt, signoffHTML, cxText, storesView, storesGone, intimesInner, itMarks, goneAttr, areaText, atimeText, dayStatHTML, planSelectorHTML, verTagHTML, nysMarkHTML, signedLineHTML, changedInHTML, srcInput, saRoleHTML, saBadgesHTML, availHTML, quarantineNote , mkPeriod, withDaySnap, fltNoLenShown, sbPrevDay, SB_PREVDAY, boxText } from './html'
+import { rlFaultAtt, signoffHTML, cxText, storesView, storesGone, intimesInner, itMarks, goneAttr, areaText, atimeText, dayStatParts, planSelectorHTML, verTagHTML, signedLineHTML, changedInHTML, srcInput, saRoleHTML, saBadgesHTML, availHTML, quarantineNote , mkPeriod, withDaySnap, fltNoLenShown, sbPrevDay, SB_PREVDAY, boxText } from './html'
 import { onInputRow, rowMark, UNMARKED } from './reqdoor'
 import { setInpField, howMany, markMoved, rowInputOf } from './inputedit'
 import { reqRowText } from './reqrow'
@@ -470,7 +470,13 @@ function boardSignBody(di: number, pv?: boolean) {
   const shown = pv ? view.DPREV.get(di) : (dayApproved(di) ? dayCurVer(di) : null)
   /* …and the "Changed in" key under it ([AL-LOOK] step 5, D2970): handed the same version, "waiting" only live */
   const signed = signedLineHTML(di, shown) + changedInHTML(di, shown, !pv)
-  if (pv) return `<div class="signoff board-sign" id="sbSignBar">${signed}<div class="sb-pub">${planSelectorHTML(di)}${verTagHTML(di)}</div></div>`
+  /* THE WEEK'S ORDER (his D3496, 11 Dec 26, [DRAFT-COUNT-HANDOVER] — the drawing r3b, its "-A-" pictures): the controls
+     on top — the version tag, the selector and ⓘ, Unpublish, what waits (its one count or the History button, D3501),
+     Publish — then Signed, the line of amendments with the "To sign" / "To publish" tag (D3497), the sign-off boxes
+     last; the Board keeps no day line, its bar naming the day. Built in that order, so Tab follows it (his page: "Tab
+     order to follow at the build"); where each sits on a phone is the stylesheet's (scheduler/29-day-head-places.css).
+     So Publish and the selector keep one spot under the bar on every day, a look back included (D3498's rule). */
+  if (pv) return `<div class="signoff board-sign" id="sbSignBar"><div class="sb-pub">${verTagHTML(di)}${planSelectorHTML(di)}</div>${signed}</div>`
   /* the desktop "view all changes" entry heads this element, above the
      sign-off bar, exactly as it did when both lived at the top of #sbBoard */
   /* Publish controls, "same as edit schedule" (owner ask): dayStatHTML is the
@@ -494,8 +500,10 @@ function boardSignBody(di: number, pv?: boolean) {
      beside the tag from the SAME body the week head uses (nysMarkHTML) — the board is
      the working copy too ([HUMAN-RETEST] walk S5, 24 Sep 26). */
   /* (the board's "☰ Edit history" line that led this strip is gone — the changes window is the list, [DRAFT-PENDING] D168) */
-  return `<div class="signoff board-sign" id="sbSignBar">${signed}${signoffHTML(di, true)}`
-    + `<div class="sb-pub">${planSelectorHTML(di)}${verTagHTML(di)}${nysMarkHTML(di)}${dayStatHTML(di, ed)}</div></div>`
+  const p = dayStatParts(di, ed)
+  return `<div class="signoff board-sign" id="sbSignBar">`
+    + `<div class="sb-pub">${verTagHTML(di)}${planSelectorHTML(di)}${p.info}${p.unpub}${p.count}${p.beak}${p.alpub}</div>`
+    + `${signed}${signoffHTML(di, true)}</div>`
 }
 
 /* `look`: drawn under a look at a published version (D187) — the day's checks as that version shows them, read only:
