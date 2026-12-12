@@ -241,9 +241,8 @@ function check(bin) {
       // 5d, as a pull request runs it: the range is the branch's own commits (base..head), the landed pass the test
       // merge. The fake only the test merge holds must be found, by that merge, in that file — by the landed pass, the
       // commits pass alone missing it (Astra 15) — and no pass may fail to read.
-      const byMerge = (r) => (r.found || []).some((f) => f.File === 'shared.txt' && f.Commit === C.merge)
-      const r5d0 = scan({ mode: 'change', bin, repo: C.d, range: `${C.mainTip}..${C.side}`, event: 'pull_request', offline: true, tmp })
-      if (byMerge(r5d0)) fails.push('5d: the commits pass alone found the test merge\'s own fake (the test no longer tests the landed pass)')
+      // the merge's own password is line 10 of its shared.txt (side's token, line 9, also shows under the merge)
+      const byMerge = (r) => (r.found || []).some((f) => f.File === 'shared.txt' && f.Commit === C.merge && f.StartLine === 10)
       const r5d = scan({ mode: 'change', bin, repo: C.d, range: `${C.mainTip}..${C.side}`, landed: `${C.mainTip}..${C.merge}`, event: 'pull_request', offline: true, tmp })
       if (r5d.exit !== 1 || !byMerge(r5d) || /could not be read/.test(printed(r5d))) fails.push(`5d: after the download, the test merge's own fake was not found by the landed pass with lazy fetching off (${r5d.lines.slice(0, 4).join(' / ')})`)
       const r5e = scan({ mode: 'history', bin, repo: C.d, event: 'workflow_dispatch', offline: true, tmp })

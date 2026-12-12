@@ -302,7 +302,7 @@ function main([cmd, ...args]) {
     const list = listPath && existsSync(listPath) ? readJson(listPath, 'the list') : []
     const check = checkReports(plan, outs)
     if (process.env.BREAK_JOB_RESULT && process.env.BREAK_JOB_RESULT !== 'success')
-      check.problems.push(`a break machine ended "${process.env.BREAK_JOB_RESULT}" (see its own log: a crash, a time limit, or a file left changed)`)
+      check.problems.push(`a break machine ended "${process.env.BREAK_JOB_RESULT}" (see its own log: a break not caught, a crash, a time limit, or a file left changed)`)
     const md = summaryMarkdown(plan, check, list)
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md)
     process.stdout.write(md)

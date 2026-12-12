@@ -108,8 +108,10 @@ jobs:
           echo "### Walk trial: \`$W_SCRIPT $W_ARGS\` took $(( $(date +%s) - start )) s, ended $code" >> "$GITHUB_STEP_SUMMARY"
           ls "$W_PICTURES" 2>/dev/null | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY" || true
           exit $code
+      # only once the form passed: a refused form writes no W_PICTURES, and the path would be raptor-port// — the whole
+      # folder (fix round 3, the narrow read's finding 5)
       - name: Keep the pictures and the log
-        if: always()
+        if: always() && env.W_PICTURES != ''
         uses: actions/upload-artifact@v4
         with:
           name: walk-trial

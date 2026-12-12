@@ -126,6 +126,28 @@ Each finding reproduced first, then a failing test, then the fix; every part its
 Checks on his PC: `node --test` — walk trial 11/11, break planner 40/40, probes gate 14/14; the secrets self-test with
 the real gitleaks PASS, its scanner-free self-check 8/8.
 
+The guide lines: a fresh Fable adjusted them (D3473), then Astra and a fresh Opus read them blind, one round, every
+point taken (`docs/superpowers/briefs/2026-12-12-checks-on-github-round2-guide-*.md`). Wait for his approval.
+
+## The narrow read of both fix rounds, and fix round 3
+
+A fresh Opus that wrote neither round, blind (`docs/superpowers/briefs/2026-12-12-checks-on-github-round2-code-opus.md`,
+proofs in `D:\raptor-work\370\opus-read\`): 9 findings. GitHub's run on a752f913c confirmed finding 1 (its build job
+red at "Break tests planner"); the same push's secrets scan was green — the new merges pass read this whole pull
+request's merges without a false finding.
+
+| Finding | Disposition | Done |
+|---|---|---|
+| 1 HIGH — the new time test read `breaks.mjs`, which the build job leaves out | confirmed-new (GitHub run 48971431336) | fixed: the source read dropped (`breaks.mjs` imports the limit by name, so a rename stops it at load); 40/40 in a copy laid out like the build job |
+| 5 LOW — a refused walk-trial form still uploaded `raptor-port//` | confirmed-new (reader's proof) | fixed: the upload only once `W_PICTURES` is set |
+| 8 LOW — the report's line called a plain miss "a crash" | confirmed-new | fixed: "a break not caught" named first |
+| 9 LOW — 5d's commits-pass check could not fail | confirmed-new | fixed: dropped; 5d now requires the merge's own password line (10) under the merge |
+| 2 MEDIUM — the merges pass can flag main's old line when a resolution reorders a conflict | OPEN — reader's proof `remerge-exp.mjs` E1; to reproduce, then filter: drop a finding whose exact line is in either parent's file | next chat |
+| 4 LOW — a conflicted file comes back "b/<path>", so path-only `.gitleaksignore` lines miss it | OPEN — proof `remerge-exp2.mjs` | next chat |
+| 3 MEDIUM — the whole-history scan has no merges pass | OPEN, pre-existing (Astra 16's neighbour); its time on the real history unmeasured | next chat: measure, then decide with him or file |
+| 6 LOW — `--json` onto an existing file by another letter case on Windows | OPEN (round 1's guard) | next chat |
+| 7 LOW — "passed unbroken" judged by test name, not file and name | OPEN (round 1's guard) | next chat |
+
 ## Walk
 
 Walk: NONE needed for the app — no screen changed (LOOK, no screen); the stage-3 trial walk was run on both routes as
