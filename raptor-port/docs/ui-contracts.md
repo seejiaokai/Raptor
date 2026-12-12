@@ -7894,6 +7894,14 @@ check the connection. Sign in waits until it saves."; a wrong name or password i
 a sign-out's owed reload runs first (`ui/logout.ts`) and the card after it shows his typed name kept (this tab only,
 ten minutes, never the password — `ui/signinhold.ts`), the password empty, and under the name (`#lkept`) "Saved. Press
 Sign in again." — the same on this page should the reload be held back; with no reload owed he is signed in by himself.
+A wrong password on that "Saved. Press Sign in again." card says so and drops nothing — the card and his kept name stay
+(D2322; `ui/Login.tsx submit`, pinned by `ui/signin-hold.test.tsx`, chat 361). **Beside the document warning (the bring-in
+of `main`'s sign-out, 11–12 Dec 26 — D3459, D3469, D3953):** a document warning up at sign-out keeps its few seconds for the
+person who signed out; a held press is told to sign-out's gate at once (`ui/logout.ts signInWaitsForReload`), so another
+person's right password, held for the text save, takes that warning off the page at once and arranges the reload for the
+moment the save lands; where the person who signed out is himself the one held, the held card takes no other press, and
+his warning keeps its few seconds. Nobody is ever let in on the old page; the warning is never carried across the reload.
+Pinned by `ui/logout.test.ts` (S1, T1, T3) and `ui/logout-matrix.test.tsx` (rows D, W, S, F, Q).
 Above the phone width the column is centred only while it fits, so a screen taller than the window starts at its top and
 every part can be scrolled to (`.login-wrap{margin-block:auto}`, 5 Nov 26). **A person waiting sees the waiting screen
 and nothing else of the app (D2239, replacing D215, D221 and D213):** a person signed in without access — on no list,

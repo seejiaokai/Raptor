@@ -892,7 +892,10 @@ for him — the evidence sheet's §Questions). **Closed 22 Nov 26 (batch 1's sec
 sign-in pressed while a change on the page has not landed is held (`ui/Login.tsx` — "Signing in…", greyed, "Waiting for
 the last change on this page to save.", or once refused "The last change has not saved yet — check the connection. Sign in
 waits until it saves."); once it lands the owed reload runs first and the card after it keeps his typed name, never the
-password, "Saved. Press Sign in again." (`ui/signinhold.ts`); with no reload owed he is signed in by himself. A new door
+password, "Saved. Press Sign in again." (`ui/signinhold.ts`); with no reload owed he is signed in by himself. Joined
+12 Dec 26 with `main`'s sign-out (D3459, D3469, D3953): the held press is told to sign-out's gate at once, so another
+person's press takes the last person's document warning down at once, his own held press keeping it its few seconds — a
+new road to sign-out's reload asks `ui/logout.ts signInWaitsForReload` too (`ui-contracts.md` §The sign-in waits). A new door
 into a session must ask the same (`storage/savewait.ts saveSettling`). (5) The change history is the unit in view's: each line carries its unit
 (`engine/editlog.ts`, `u`), only the unit in view's lines are in `ELOG.rows`, re-read at `state/store.ts switchUnit` —
 a new reader of the history reads `ELOG.rows` and so gets one squadron's; whatever must see every squadron's lines reads
