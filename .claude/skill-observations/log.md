@@ -3359,9 +3359,49 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** when a break entry ends "did not finish", run each of its test files alone under the break with a per-test reporter before changing anything: per-test times at the runner's limit mean a leak (find what the first failure leaves running and settle it in the block's cleanup); a steady pace with no failures means slowness, and the file is checked for whether it guards the line at all.
 **Principle:** A timeout hides whether a test is stuck or slow; separate the two with one isolated, per-test-timed run before treating it, and never assume a file guards a line because it was listed for it.
 
-### Observation 1326: A chat's first branch switch failed on a lock the copy's own start-up step was still holding
+### Observation 1328: Proving a test only repeats another — a break runner that cannot leave the app broken
 
 **Status:** OPEN
+**Date:** 12 Dec 26
+**Session context:** chat 366, [TEST-DIET]'s repeats step (D3950) — proving which test cases only repeat a stronger one (the corrected plan's §6); numbered past 1327, the highest on the other branches.
+**Skill:** New skill candidate: prove-test-repeat
+**Type:** open-source
+**Phase/Area:** the break check (proof 2)
+
+**Issue:** The plan asks for "the original fault put back" plus two hand-made breaks per candidate, run in a scratch copy. In practice none of the fix commits still reversed cleanly on today's code (every `git apply -R --check` failed), so every break was hand-made; and running a dozen breaks by hand in the working copy risks leaving one in place. A small runner (`break.mjs`: a JSON spec of exact old/new text, applied only if the old text occurs exactly once, the named test files run with a JSON reporter, the app file restored by `git checkout` in a `finally`, then checked unchanged, the failing assertion's file:line printed) made 16 breaks in one sitting safe and readable. The useful reading per break was: both fail at the matched assertion (repeat), only the kept one fails (kept stronger, fine), only the one to go fails (not a repeat).
+**Suggested improvement:** If a skill for test-diet work is written, make the break runner its proof-2 step — exact-once text replacement from a spec file (never a shell-typed script), restore-in-finally plus a post-check, and the three-way reading above; and say up front that old fix commits rarely still reverse, so the hand-made breaks carry proof 2.
+**Principle:** A deliberate break of production code must be undone by construction, not by memory: apply it only where the anchor is unique, restore it in a finally block, and verify the file is back before reading the result.
+
+### Observation 1326: A blind work order must not name the faults found after the job it redoes
+
+**Status:** OPEN
+**Date:** 2026-12-12
+**Session context:** chat 363, [ASTRA-BLIND-TEST] — GPT-6.3 Astra redoes four finished jobs; work orders written from jobs whose later faults are known (numbered past 1324–1325, taken on other branches)
+**Skill:** New skill candidate: blind-builder-trial
+**Type:** open-source
+**Phase/Area:** writing the work order for a redo of a finished job
+
+**Issue:** two of the four work orders, in their "how success is judged" section, listed as checks the very scenarios that exposed the original build's later faults (press the arrows again after a jump; a press that slides off the list, keys during a glide). The original builder never had those hints, so the comparison would have favoured the new builder. Caught after one build had run five minutes; that build was stopped, its copy confirmed untouched, and restarted with the hints removed.
+**Suggested improvement:** a step in any blind-redo recipe: before starting a build, read the work order against the list of later-found faults and strike any check that names one; the success section says only what the requirement says. The later faults go to the judge's brief, never the builder's.
+**Principle:** in a redo-and-compare trial, the answer key belongs to the judge alone; anything the original builder learned only afterwards must stay out of the new builder's brief.
+
+### Observation 1329: A port that answers is not proof the server on it is yours
+
+**Status:** OPEN
+**Date:** 2026-12-12
+**Session context:** chat 363, [ASTRA-BLIND-TEST] — three builds served side by side for a blind judge (numbered past 1327–1328, taken on other branches)
+**Skill:** New skill candidate: blind-builder-trial (also the walk-scripts guide's serving step)
+**Type:** open-source
+**Phase/Area:** serving builds for a walk or a judge
+
+**Issue:** three preview servers were started with a fixed port each and a refuse-if-taken flag, then checked "up" by asking each port for its page. One port was already held by another chat's server: that start failed into its log, the check still got an answer, and the judge was pointed at a different app as "Before". The judge noticed (a different Admin page), served the right build itself, and in listing the ports' owners saw one build's folder name — its blindness broke.
+**Suggested improvement:** after starting servers, confirm each port's owner is the process just started (its command line names the intended folder) and that its log shows the ready line, not a "port in use" error; pick ports by checking they are free first. A blind judge's brief never needs process listings — give it only addresses, and serve from folder names that carry no label.
+**Principle:** a health check must check identity, not just liveness; and anything a blind reviewer can look up (paths, process lists) must carry no label that unblinds it.
+
+### Observation 1331: A chat's first branch switch failed on a lock the copy's own start-up step was still holding
+
+**Status:** OPEN
+**Renumbered:** 12 Dec 26, chat 372 — this and the next two (1332, 1333) were 1326, 1327 and 1330 on `claude/draft-count-handover-360`; `main` had taken 1326 and 1328–1329 meanwhile, so all three moved past every branch's highest (1330).
 **Date:** 12 Dec 26
 **Session context:** chat 365, [DRAFT-COUNT-HANDOVER] — switching a fresh worktree chat onto the job's branch as its opening line asked (numbered past 1324–1325 on other branches)
 **Skill:** New skill candidate: opening a handed-off job (the opening steps every handoff line asks for)
@@ -3372,7 +3412,7 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** In the handoff opening steps: before the first branch switch in a new copy, wait for the copy's own start-up step to finish (check the OS process list for a `git … sparse-checkout` on this folder, or `lean-copy.mjs status` saying git is busy); never delete an index.lock without first naming the process that holds it from the OS's own list, not the shell's.
 **Principle:** A lock file is a sign someone is working, not a fault: find the owner with the tool that sees every process before deciding it is stale.
 
-### Observation 1327: A "server is up" check answered by another chat's server on the same port
+### Observation 1332: A "server is up" check answered by another chat's server on the same port
 
 **Status:** OPEN
 **Date:** 12 Dec 26
@@ -3385,7 +3425,7 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** Before starting a server, probe the port and pick one that does NOT answer; and wait for the server's own "Local: http://localhost:<port>" line in its output, never for the port to answer. The project's lock script already refuses a busy E2E_PORT for its own runs ([GATELOCK-STALE-PORT]); the same check belongs wherever a chat starts a server by hand.
 **Principle:** "Something answers on the port" is not "my server is up": on a shared machine, confirm readiness from the process you started, and choose a port nobody answers on before starting it.
 
-### Observation 1330: A phone picture drawn in Chromium hid the iPhone's own selector look
+### Observation 1333: A phone picture drawn in Chromium hid the iPhone's own selector look
 
 **Status:** OPEN
 **Date:** 12 Dec 26

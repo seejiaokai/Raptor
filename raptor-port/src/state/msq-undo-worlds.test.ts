@@ -7,11 +7,8 @@
    new one. The midnight swap itself (state/store.ts enterSquadron) is helper "session"'s and switched on in phase 3: these
    tests make the same move by hand — the schedule picked and the war loaded for the new squadron (`enter`). */
 import { describe, it, expect, afterEach } from 'vitest'
-import { useMsqWorld, signInAs, PID, ACCT, on, moveMan, pastMidnight, worlds } from '../test-support/msq-world'
+import { useMsqWorld, signInAs, PID, on, moveMan, worlds } from '../test-support/msq-world'
 import { switchUnit } from './store'
-import { setSession, setMe } from './auth'
-import { signIn, sessionFor, updateAccount } from './accounts'
-import { setGrant, homeOn } from './units'
 import { setTrkUnitProbe, lwUnitNow } from './perms'
 import { deletePerson } from './person-delete'
 import { swapWarWorld, archivePerson } from '../leavewar/sync'
@@ -24,7 +21,6 @@ import type { EnlistableStore, RecordEntry } from '../command'
 import { globalUndo, globalRedo, _timelineEntries, _undoConflict, _barrier } from '../undo/timeline'
 import { commitNewInput, commitInputEdit, draftOf } from '../ui/inputedit'
 import { INPUTS } from '../engine/inputs'
-import { rosterToday } from '../engine/roster'
 
 useMsqWorld()
 afterEach(() => { setTrkUnitProbe(null); setMemberTodayForTests('2000-01-01') })
@@ -128,43 +124,6 @@ describe('A-v — a Tracker record of the same name in two squadrons is two reco
 })
 
 describe('A-v — across his move (the swap made by hand, as enterSquadron makes it at midnight)', () => {
-  it('his 142 war step after his move to 149: passed over, blocking nothing in 149', () => {
-    moveMan(PID.hunter, 'u149')
-    signInAs('hunter')
-    on(15, 23, 0)
-    const s142 = getState().showSans
-    expect(setShowSans(!s142)).toBe(true)                                            // his 142 war step
-    pastMidnight()
-    expect(homeOn(PID.hunter, rosterToday())).toBe('u149')
-    /* (setup — helper "kinds", K3, his D2160: he joins 149 as a member; the master admin, on another sign-in, makes him an
-       admin of 149, which the scenario needs — his Undo list is left as it stands) */
-    setSession(sessionFor(signIn('ad', 'a'))); setMe(PID.saber)
-    expect(updateAccount(ACCT.hunter, { role: 'admin' })).toBeNull()
-    setSession(sessionFor(signIn('ad2', 'a2'))); setMe(PID.hunter)
-    enter('u149')
-    const s149 = getState().showSans
-    expect(setShowSans(!s149)).toBe(true)                                            // his 149 war step
-    const u1 = globalUndo()
-    expect(u1.ok, JSON.stringify(u1.reason)).toBe(true)
-    expect(getState().showSans).toBe(s149)
-    const u2 = globalUndo()
-    expect(u2.ok, '142’s step waits in 142 — never written into 149’s war').toBe(false)
-    expect(getState().showSans).toBe(s149)
-  })
-
-  it('his own leave filed at 23:50 is undone after midnight (an input is no squadron’s world)', () => {
-    moveMan(PID.ranger, 'u149')
-    signInAs('ranger')
-    on(15, 23, 50)
-    expect(leave(PID.ranger, '2026-08-20', '2026-08-21')).toBe(true)
-    const iid = inputIdOf(lastEntry())
-    pastMidnight()
-    enter('u149', 'member')
-    const u = globalUndo()
-    expect(u.ok, JSON.stringify(u.reason)).toBe(true)
-    expect(inputOf(iid)).toBeUndefined()
-  })
-
   /* Fable 4 of round 3: a war door writes an input and a war record in one step — here his edit of a leave on the Inputs
      page that now runs over Ranger's bid in 142's war, which the bid gives way to (a notice) — and the input keeps an
      unstamped key. His filing (23:30) and that edit (23:50); his move to 149 counts at midnight. */
@@ -188,20 +147,6 @@ describe('A-v — across his move (the swap made by hand, as enterSquadron makes
     return { own, filed: iid, iid }
   }
 
-  it('Fable 4: in 149 the filing’s Undo is blocked for good, said once, and the next press takes the step before it', () => {
-    const { own, iid } = fable4('hunter')
-    pastMidnight()
-    enter('u149')
-    const u1 = globalUndo()
-    expect(u1.ok).toBe(false)
-    expect(u1.reason).toMatch(/^A later change touches the same thing and can’t be undone\. Press Undo again for: /)
-    expect(inputOf(iid)?.endDate, 'the leave as he left it').toBe('Aug 12')
-    const u2 = globalUndo()
-    expect(u2.ok, JSON.stringify(u2.reason)).toBe(true)
-    expect(inputOf(own), 'the step before it: his own leave undone').toBeUndefined()
-    expect(inputOf(iid)?.endDate).toBe('Aug 12')
-  })
-
   it('Fable 4 for a master admin who can go back to 142: "undo that first", every press', () => {
     const { iid } = fable4('saber')
     enter('u149')
@@ -209,23 +154,6 @@ describe('A-v — across his move (the swap made by hand, as enterSquadron makes
       const u = globalUndo()
       expect({ ok: u.ok, reason: u.reason }).toEqual({ ok: false, reason: 'A later change touches the same thing — undo that first.' })
     }
-    expect(inputOf(iid)?.endDate).toBe('Aug 12')
-  })
-
-  it('Fable 4 for an admin with Plan of 142 after his move: "undo that first"', () => {
-    const { iid } = fable4('hunter')
-    pastMidnight()
-    /* the master admin gives him Plan of 142 — on another sign-in, which leaves his Undo list as it stands */
-    setSession(sessionFor(signIn('ad', 'a'))); setMe(PID.saber)
-    /* (setup — helper "kinds", K3, his D2160: he joined 149 as a member, and only an admin holds Plan — made an admin of
-       149 first; his session is then his account's as it stands) */
-    expect(updateAccount(ACCT.hunter, { role: 'admin' })).toBeNull()
-    expect(setGrant(ACCT.hunter, 'u142', 'admin', PID.hunter)).toMatchObject({ ok: true })
-    setSession(sessionFor(signIn('ad2', 'a2'))); setMe(PID.hunter)
-    expect(lastEntry().actor.personId, 'the grant is the master admin’s step, not his').toBe(PID.saber)
-    enter('u149')
-    const u = globalUndo()
-    expect({ ok: u.ok, reason: u.reason }).toEqual({ ok: false, reason: 'A later change touches the same thing — undo that first.' })
     expect(inputOf(iid)?.endDate).toBe('Aug 12')
   })
 })
