@@ -131,7 +131,9 @@ function showPlanControl(to: HTMLElement, surface: Element, di: number) {
   const bar = board ? surface.querySelector('.sb-top') : document.querySelector('.topbar')
   const list = board ? sc.getBoundingClientRect() : null
   const top = Math.max(list?.top ?? 0, bar?.getBoundingClientRect().bottom ?? 0)
-  const bottom = Math.min(list?.bottom ?? innerHeight, innerHeight)
+  // [LOOK-CLOSE-377-LEADS] (a): the week's fixed scroll bar can cover the focused control and its ring.
+  const footBar = board ? null : document.querySelector('.hscroll.on')?.getBoundingClientRect()
+  const bottom = footBar?.height ? footBar.top : Math.min(list?.bottom ?? innerHeight, innerHeight)
   const r = to.getBoundingClientRect()
   const zoom = sc.currentCSSZoom || 1
   const ring = 4 * (to.currentCSSZoom || 1)  // 2px outline, 2px offset (D1646, D3990)

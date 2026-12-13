@@ -3404,6 +3404,8 @@ Met again 2026-12-05: chat continuing A282's bell work — the opening line's `g
 **Suggested improvement:** in the handoff skill's opening line and in the new chat's first steps: before taking a number, list the live chats (ListAgents) and read each title's number, not only the pushed branches; then tell every live chat the number taken in one short message. The opening line could also hand out a number per chat when one handoff starts several.
 **Principle:** a counter shared by parallel workers cannot be read from what is already published; claim it where the other workers can see the claim before their own work is published.
 
+Met again 13 Dec 26 (chat 387, [LOOK-CLOSE-377-LEADS] D4004): the opening line said "384 — 383 was the highest seen"; 384 had already been used that morning by a chat no longer live (its commits on its own branch, its files in `D:/raptor-work/384/`), and 385 and 386 were live. Found only when this chat's work folder turned out to hold another chat's files; the title was renamed to 387 and the files moved. Proposed guard, costing nothing extra: the new chat's first step takes the highest of three readings — the live chats' titles (ListAgents), `git log --all --since=<2 days> | grep -oiE "chat [0-9]+"`, and the `D:/raptor-work/` folder names — plus one; the opening line names no number of its own, only "the next free one".
+
 ### Observation 1335: A long prompt goes to a CLI agent on its input, not as an argument
 
 **Status:** OPEN
