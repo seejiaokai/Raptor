@@ -20,6 +20,7 @@ import { pendingCount } from '../approvals'
 import { fig, myLeaveOf } from './myleave'
 import { clashWhat } from './clashwhat'
 import { askWarSwitch } from './sheetask'
+import { closeWarWork } from '../../state/guard'
 import { GearIcon, TicketIcon } from '../../ui/icons'
 import './chrome.css'
 
@@ -231,7 +232,10 @@ export function Topbar() {
         onChange={e => {
           const to = e.target.value
           if (to === NEW_PERIOD) setMaking(true)
-          else askWarSwitch({ differs: to !== period.id, at: e.currentTarget, still: () => getState().wars.some(w => w.period.id === to) }, () => selectWar(to))
+          else askWarSwitch({ differs: to !== period.id, at: e.currentTarget, still: () => getState().wars.some(w => w.period.id === to) }, () => {
+            // A quiet switch must retire the old dates too, just like Undo (D3993).
+            if (to !== getState().period.id && closeWarWork()) selectWar(to)
+          })
         }}
       >
         {role === 'admin' && <option value={NEW_PERIOD} data-testid="war-new">+ New period</option>}
@@ -289,7 +293,7 @@ function nextLabel(iso: string): string {
  *  the Manning fold (its own state — the counts it hides are the grid's rows) and anything that rides the bar's right end
  *  before Legend ("Done" while rearranging; the zoom pair went when pinch to zoom replaced it — [LW-PHONE-PINCH-ZOOM], D1228, D1276). */
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function, react-doctor/no-giant-component -- the bar's chips, its two pop-outs and the clash note share one set of state (the red days, which pop-out is open, where each hangs); its length is mostly the Legend's plain list, markup rather than logic
-export function StageBar({ manningOpen = true, onManning, extra }: { manningOpen?: boolean; onManning?: () => void; extra?: ReactNode } = {}) {
+export function StageBar({ manningOpen = true, onManning, extra }: { manningOpen?: boolean; onManning?: (at: HTMLElement) => void; extra?: ReactNode } = {}) {
   const sv = useVersion()
   /* The clash list lives in the sync module, not the store — it is a view of
      two live records, re-derived on every inbound pass — so it carries its
@@ -483,7 +487,7 @@ export function StageBar({ manningOpen = true, onManning, extra }: { manningOpen
           data-testid="counts-toggle"
           aria-expanded={manningOpen}
           title={manningOpen ? 'Hide the manning counts' : 'Show the manning counts'}
-          onClick={onManning}
+          onClick={e => onManning?.(e.currentTarget)}
         >
           <span className="mn-car" aria-hidden="true">{manningOpen ? '▾' : '▸'}</span> Manning
         </button>

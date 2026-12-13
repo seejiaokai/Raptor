@@ -98,8 +98,8 @@ export function askApprRing(a: ApprRingAsk) { apprRing = a; ping() }
 export const apprRingAsked = (): ApprRingAsk | null => apprRing
 export function takeApprRing(): ApprRingAsk | null { const a = apprRing; apprRing = null; return a }
 
-/** A step crossing periods on Approvals (D3994). Its changed requests follow the switch. */
-export interface ApprStep { warId: string; personId: string; date: string; changes: readonly Change[] }
+/** Only a step crossing periods waits for the new list's filter reset (D3994). */
+export interface ApprStep { warId: string; switching: boolean; personId: string; date: string; changes: readonly Change[] }
 let apprStep: ApprStep | null = null
 export function askApprStep(a: ApprStep) { apprStep = a; ping() }
 export const apprStepAsked = () => apprStep

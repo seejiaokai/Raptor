@@ -25,6 +25,7 @@ import { planPick } from './reqpick'
 import type { ReqSelection } from './select'
 import { Sheet, SheetX } from './Sheet'
 import { changedBoxes } from './sheetcount'
+import { dayPanelDate } from './daypanelopen'
 import './bidpicker.css'
 
 const MAX_DIGITS = 3
@@ -56,6 +57,11 @@ export function ReqPanel({ pick, include, onInclude, onClose }: {
      the fifth mock-ups drew them — "Req P and W", "5 – 9 Jan · 4 days", "one number for all" — so nothing wraps */
   const [phone] = useState(() => typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 430px)').matches)
   useCloseOnCellClick(onClose)
+  // Release the extra scroll room for a last-row landing once neither foot panel needs it.
+  useEffect(() => () => {
+    const outer = document.querySelector<HTMLElement>('#page-leavewar .mx-outer')
+    if (outer && !dayPanelDate()) outer.style.paddingBottom = ''
+  }, [])
   /* the box is ready to type in on a desktop; on a touch screen it waits for his tap, so the phone's keyboard does not
      jump up over the grid he has just picked on */
   useEffect(() => {

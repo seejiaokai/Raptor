@@ -4970,6 +4970,197 @@ async function landedDay(page: Page, day: string) {
   }, day)
 }
 
+async function requiredDraft(page: Page, boxes: number) {
+  await openManning(page)
+  await page.getByTestId('month-MAR').click()
+  await gridAtRest(page, '2026-03-09')
+  const start = page.getByTestId('req-p-2026-03-09')
+  await start.dragTo(page.getByTestId('req-p-2026-03-11'))
+  await expect(page.getByTestId('req-panel')).toBeVisible()
+  if (boxes) await page.getByTestId('req-panel-num').fill('26')
+  if (boxes === 2) await page.getByTestId('req-panel-run').click()
+}
+
+async function expectRequiredDraft(page: Page) {
+  await expect(page.getByTestId('req-panel-num')).toHaveValue('26')
+  await expect(page.getByTestId('req-panel-run')).toHaveAttribute('aria-pressed', 'true')
+}
+
+for (const form of ['bid', 'event', 'counter']) {
+  test('Undo landing after Discard over the phone ' + form + ' window (D3993)', async ({ page }) => {
+    test.skip(!isPhone(), 'the desktop backdrop covers the bar')
+    await lwRole(page, 'admin')
+    const picker = page.getByTestId('war-picker')
+    await picker.selectOption('y2027')
+    expect(await page.evaluate(() => (window as any).lwSetCell('gizmo', '2027-09-13', 'LL'))).toBe(true)
+    for (const action of ['undo', 'redo']) {
+      await picker.selectOption('y2026')
+      await page.getByTestId('month-APR').tap()
+      await gridAtRest(page, '2026-04-14')
+      if (form === 'bid') {
+        await page.getByTestId('cell-slipway-2026-04-14').tap()
+        const bid = page.getByTestId('bid-picker')
+        await bid.locator('textarea').fill('hello')
+        await bid.getByRole('button', { name: 'AM', exact: true }).tap()
+      } else if (form === 'event') {
+        await page.locator('td[data-testid^="event-"][data-testid$="-2026-04-14"]').first().tap()
+        await page.getByTestId('event-text').fill('Party')
+        await page.getByTestId('event-short').fill('PT')
+      } else {
+        await page.getByTestId('settings-open').tap()
+        await page.getByTestId('counter-add').tap()
+        await page.getByTestId('cform-name').fill('Zed')
+        await page.getByTestId('cform-amber').fill('5')
+      }
+      const press = page.locator('#' + action + 'Btn')
+      await press.tap()
+      await page.getByTestId('discard-stay').tap()
+      await expect(picker).toHaveValue('y2026')
+      await expect(press).toBeEnabled()
+      await press.tap()
+      await page.getByTestId('discard-go').tap()
+      expect(await landedDay(page, '2027-09-13')).toBe('visible')
+      const cell = page.getByTestId('cell-gizmo-2027-09-13')
+      if (action === 'undo') await expect(cell).not.toContainText('LL')
+      else await expect(cell).toContainText('LL')
+    }
+  })
+}
+
+for (const boxes of [0, 1]) {
+  test('Undo landing and View close Required quietly with ' + boxes + ' changed boxes (D3993)', async ({ page }) => {
+    await lwRole(page, 'admin')
+    const picker = page.getByTestId('war-picker')
+    await picker.selectOption('y2027')
+    expect(await page.evaluate(() => (window as any).lwSetCell('gizmo', '2027-09-13', 'LL'))).toBe(true)
+    for (const action of ['undo', 'view']) {
+      await picker.selectOption('y2026')
+      await requiredDraft(page, boxes)
+      if (action === 'undo') await page.locator('#undoBtn').click()
+      else await picker.selectOption('y2027')
+      await expect(picker).toHaveValue('y2027')
+      await expect(page.getByTestId('discard-card')).toHaveCount(0)
+      await expect(page.getByTestId('req-panel'), action).toHaveCount(0)
+    }
+  })
+}
+
+for (const [day, month] of [['2027-12-30', 'DEC'], ['2027-12-31', 'DEC'], ['2027-11-25', 'NOV']] as const) {
+  test('Undo landing from January to ' + day + ' shows the whole day and lights its month (D672 D1477)', async ({ page }) => {
+    await lwRole(page, 'admin')
+    const picker = page.getByTestId('war-picker')
+    await picker.selectOption('y2027')
+    await page.getByTestId('month-' + month).click()
+    await gridAtRest(page, day)
+    expect(await page.evaluate(d => (window as any).lwSetCell('gizmo', d, 'LL'), day)).toBe(true)
+    const cell = page.getByTestId('cell-gizmo-' + day)
+    await expect(cell).toContainText('LL')
+    for (const action of ['undo', 'redo']) {
+      await picker.selectOption('y2026')
+      await page.getByTestId('month-JAN').click()
+      await gridAtRest(page, '2026-01-01')
+      await page.locator('#' + action + 'Btn').click()
+      expect(await landedDay(page, day), action).toBe('visible')
+      await expect(cell).toBeInViewport({ ratio: 1 })
+      await expect(page.locator('.mx-wrap').getByTestId('head-' + day)).toHaveClass(/\bfocus\b/)
+      expect(await litMonths(page)).toEqual([month])
+      if (action === 'undo') await expect(cell).not.toContainText('LL')
+      else await expect(cell).toContainText('LL')
+    }
+  })
+}
+
+test('Undo landing in the same Approvals list clears the headings (D672)', async ({ page }) => {
+  test.skip(isPhone(), 'desktop list scrolls inside the card')
+  await lwRole(page, 'admin')
+  await page.evaluate(() => {
+    for (let d = 1; d <= 29; d += 2) (window as any).lwSetCell('bane', '2026-01-' + String(d).padStart(2, '0'), 'LL')
+  })
+  await page.getByTestId('lw-tab-approvals').click()
+  const list = page.getByTestId('appr-scroll')
+  const first = list.locator('.appr-line').first()
+  const button = first.getByTestId('appr-approve')
+  await button.click()
+  await expect(button).toHaveText('Approved')
+  for (const action of ['undo', 'redo']) {
+    await list.evaluate(el => { el.scrollTop = el.scrollHeight })
+    await expect(first).not.toBeInViewport()
+    await page.locator('#' + action + 'Btn').click()
+    await expect(button).toHaveText(action === 'undo' ? 'Approve' : 'Approved')
+    await expect(first).toBeInViewport({ ratio: 1 })
+    expect(await first.evaluate(el => el.getBoundingClientRect().top >= document.querySelector('.appr-cols')!.getBoundingClientRect().bottom)).toBe(true)
+    await expect(first).toHaveClass(/lw-ring/)
+  }
+})
+
+test('Undo landing on Edit Schedule keeps both Required changes on return (D3413)', async ({ page }) => {
+  test.skip(isPhone(), 'desktop week sign-off')
+  await login(page, 'a')
+  await go(page, 'editsched')
+  const sign = page.locator('#eWeek select:visible').first()
+  const before = await sign.inputValue()
+  await sign.selectOption({ index: 3 })
+  await expect(sign).not.toHaveValue(before)
+  await go(page, 'leavewar')
+  await requiredDraft(page, 2)
+  await page.locator('#undoBtn').click()
+  await expect(sign).toHaveValue(before)
+  await expect(page.getByTestId('discard-card')).toHaveCount(0)
+  await go(page, 'leavewar')
+  await expectRequiredDraft(page)
+})
+
+test('Undo landing forms ask before folding Manning only for two changes (D3413)', async ({ page }) => {
+  await lwRole(page, 'admin')
+  const fold = page.getByTestId('counts-toggle')
+  await requiredDraft(page, 1)
+  await fold.click()
+  await expect(fold).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByTestId('req-panel')).toHaveCount(0)
+  await requiredDraft(page, 2)
+  await fold.click()
+  await expect(page.getByTestId('discard-card')).toBeVisible()
+  await page.getByTestId('discard-stay').click()
+  await expectRequiredDraft(page)
+  await fold.click()
+  await page.getByTestId('discard-go').click()
+  await expect(fold).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByTestId('req-panel')).toHaveCount(0)
+})
+
+test('Undo landing ignores an unfinished phone pad figure', async ({ page }) => {
+  test.skip(!isPhone(), 'phone number pad')
+  const { cell } = await undoRow(page)
+  await openManning(page)
+  const req = page.getByTestId('req-p-2026-02-09')
+  const before = await req.innerText()
+  for (const action of ['undo', 'redo']) {
+    await req.tap()
+    for (const key of ['1', '2']) await page.getByTestId('fly-pad-' + key).tap()
+    await page.locator('#' + action + 'Btn').tap()
+    await expect(page.getByTestId('fly-pad')).toHaveCount(0)
+    if (action === 'undo') await expect(cell).not.toContainText('LL')
+    else await expect(cell).toContainText('LL')
+    await expect(req).toHaveText(before)
+  }
+})
+
+test('Undo landing clears the open Required panel on a phone (D672)', async ({ page }) => {
+  test.skip(!isPhone(), 'phone foot panel')
+  const { row, cell } = await undoRow(page)
+  await requiredDraft(page, 2)
+  await page.locator('#undoBtn').tap()
+  await expect(cell).not.toContainText('LL')
+  await settleGrid(page)
+  await expectRequiredDraft(page)
+  await expect(cell).toBeInViewport({ ratio: 1 })
+  expect(await row.evaluate(el => el.getBoundingClientRect().bottom <= document.querySelector('[data-testid="req-panel"]')!.getBoundingClientRect().top)).toBe(true)
+  await page.getByTestId('req-panel-x').tap()
+  await page.getByTestId('discard-go').tap()
+  await expect(page.getByTestId('req-panel')).toHaveCount(0)
+  await expect.poll(() => page.locator('.mx-outer').evaluate(el => (el as HTMLElement).style.paddingBottom)).toBe('')
+})
+
 test('Undo row F1 returns to the September bid across periods (D670 D672)', async ({ page }) => {
   test.skip(!isPhone(), 'phone month window')
   await lwRole(page, 'admin')

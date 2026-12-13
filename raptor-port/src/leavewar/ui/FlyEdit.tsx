@@ -182,11 +182,13 @@ export function FlyEditor({ at, dates, onMove, onClose }: {
   const live = useRef({ finish, close: () => onClose(at) })
   useLayoutEffect(() => { live.current = { finish, close: () => onClose(at) } })
   useEffect(() => {
-    /* A PRESS ANYWHERE ELSE saves and closes. The box, the strip and the pad are "inside". Capture phase, so it has
+    /* An outside press normally saves and closes. The box, the strip and the pad are "inside". Capture phase, so it has
        run before the press reaches a cell that opens its own editor. */
     const onDown = (e: PointerEvent) => {
       const t = e.target as HTMLElement | null
       if (t && typeof t.closest === 'function' && t.closest('.flyedit, .flyedit-strip, .flypad')) return
+      // Committing an unfinished pad here would replace the step being undone, or clear Redo.
+      if (at.touch && t?.closest('#undoBtn:enabled, #redoBtn:enabled')) { live.current.close(); return }
       live.current.finish()
     }
     /* Esc leaves the cell as it was — and is swallowed, so it does not also close something behind the box */
@@ -203,7 +205,7 @@ export function FlyEditor({ at, dates, onMove, onClose }: {
     window.addEventListener('keydown', onKey, true)
     window.addEventListener('lw-zoomstart', onZoom)
     return () => { document.removeEventListener('pointerdown', onDown, true); window.removeEventListener('keydown', onKey, true); window.removeEventListener('lw-zoomstart', onZoom) }
-  }, [])
+  }, [at.touch])
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') { e.preventDefault(); step(e.shiftKey ? -1 : 1) }

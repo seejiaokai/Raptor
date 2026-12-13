@@ -200,6 +200,8 @@ function useGridPan(movedRef: { current: boolean }, tapRef: { current: (t: Event
          tapped — the squadron button (round three's 121 picture 2), a grid day — outside every sheet; shielded, a tap on
          Keep editing was eaten and, on its click, closed the sheet it was asked for */
       if (el?.closest('.bidsheet, .dcal-layer, .sheet-part, .askcard')) return
+      // A reachable Undo or Redo owns the question and must resume that step on Discard (D3993).
+      if (el?.closest('#undoBtn:enabled, #redoBtn:enabled')) return
       /* …nor a pop-up of the app's own (`.airpop` on <body> — the document viewer a document chip opens, ui/DocViewer.tsx;
          the OIL question and its kin): every one is drawn ABOVE every sheet — a raised sheet included (bidpicker.css lifts
          them over it while it is up) — so a tap there is a tap on it, as the mouse's scrim, lying under it, already makes it.

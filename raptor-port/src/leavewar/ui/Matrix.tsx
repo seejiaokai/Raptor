@@ -8,6 +8,8 @@ import { AwardSheet, BidPicker, PostInSheet, PostOutSheet, RaptorSheet, type Hel
 import { PersonWindow } from './PersonWindow'
 import { openOwnWindow } from '../../state/lwseen'
 import { ringCell, bringRowIntoView, stopRowLook } from './cellring'
+import { askSheet, sheetCountAsks } from './sheetask'
+import { warSheetCounts, warSheetKeyOf } from '../../state/guard'
 import { FigureCell } from './FigureCell'
 import { show } from './figwords'
 import { NamePuck } from './NamePuck'
@@ -1052,6 +1054,9 @@ export function Matrix() {
      the grid cannot scroll that far, the view at its end with the month whole on screen. A scroll that moves it from there
      hands the lit month back to the readout (monthview.ts). Its index in the war's months, the strip's own order. */
   const pressedRef = useRef<number | null>(null)
+  // An Undo jump can put the last few days of November beside more of December.
+  // Keep its month lit only while the grid still stands at that landing.
+  const stepMonthRef = useRef<number | null>(null)
   /* when it was pressed: a month not drawn yet lands a commit later, so for a moment after the press the view not being
      there yet is not a scroll away */
   const pressedAtRef = useRef(0)
@@ -1129,6 +1134,7 @@ export function Matrix() {
     hiddenRowRef.current = null
     const win = colWinRef.current
     const mi = monthIndexOf(date)
+    stepMonthRef.current = focusSoft && focusDate === date ? mi : null
     // Tell the fill engine where the view is ABOUT to be, before the scroll
     // event does: its first beat after the window change can land before that
     // event, and reading the stale pre-jump view it would see a window "nowhere
@@ -1250,7 +1256,7 @@ export function Matrix() {
   // them UPSTREAM of the view — which otherwise yanks the grid sideways under
   // the reader and lands a month jump short (measured 165px off at SEP, from
   // the demo's one posted-out man leaving the roster).
-  const anchorRef = useRef<{ date: string; left: number; edge: boolean; sl: number } | null>(null)
+  const anchorRef = useRef<ReturnType<typeof anchorNow>>(null)
   // When the last scrollLeft move was a programmatic month/day JUMP, not a
   // finger flick. The anchor correction below is skipped on touch to protect a
   // fling's momentum, but a jump has no fling to protect and MUST re-centre or
@@ -1799,8 +1805,15 @@ export function Matrix() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewerNow])
   /* the next state worked out first and remembered outside the setter — an updater React may run twice must not write */
-  const toggleManning = () => {
+  const toggleManning = async (at: HTMLElement) => {
     const next = !countsOpen
+    // Folding unmounts only Required. Other open windows keep their work (D3413).
+    const panel = !next && document.querySelector<HTMLElement>('[data-testid="req-panel"]')
+    if (panel) {
+      const count = warSheetCounts().find(c => warSheetKeyOf(c) === panel)
+      if (sheetCountAsks(count) && !await askSheet(panel, at, count)) return
+      if (!panel.isConnected || !at.isConnected) return
+    }
     setCountsOpen(next)
     const k = manningKey()
     if (phoneNow && k) { try { localStorage.setItem(k, next ? 'open' : 'shut') } catch { /* a view convenience only */ } }
@@ -1819,9 +1832,9 @@ export function Matrix() {
     stopRowLook()
     hiddenRowRef.current = null
   }, [folded, focusSeq, focusDate])
-  // A landing at the end of the grid may need extra room only while the day panel stands over it.
+  // Both foot panels can need extra room for a landing at the end of the grid.
   useEffect(() => subscribeDayPanel(() => {
-    if (!dayPanelDate() && mxOuterRef.current) mxOuterRef.current.style.paddingBottom = ''
+    if (!dayPanelDate() && mxOuterRef.current && !document.querySelector('[data-testid="req-panel"]')) mxOuterRef.current.style.paddingBottom = ''
   }), [])
   const toggleFold = (g: string) => setFolded(prev => {
     const next = new Set(prev)
@@ -2826,6 +2839,7 @@ export function Matrix() {
     const sl = wrap.scrollLeft
     const vl = sl + g.frozen, vr = sl + g.client
     let lit = monthInView(g.spans, vl, vr)
+    if (landedRef.current && stepMonthRef.current !== null) lit = g.spans[stepMonthRef.current]?.label ?? lit
     const pi = pressedRef.current
     if (pi !== null) {
       const sp = g.spans[pi], end = g.spans[g.spans.length - 1]
@@ -2864,7 +2878,7 @@ export function Matrix() {
   // left) puts back in the same place. Binary search — column lefts are
   // monotonic — so ~9 rect reads. Shared by the row window and the column
   // window so the two corrections cannot disagree.
-  const anchorNow = (wrap: HTMLElement): { date: string; left: number; edge: boolean; sl: number } | null => {
+  const anchorNow = (wrap: HTMLElement) => {
     const { drawnDates } = liveRef.current
     if (drawnDates.length === 0) return null
     const viewL = wrap.getBoundingClientRect().left + frozenWidth(wrap)
@@ -2880,7 +2894,10 @@ export function Matrix() {
     // `edge` within one screen dot, never under a pixel: zoomed out below 100% a dot is wider than a pixel, and a landing
     // up to a dot clear is still a landing (the fresh Opus read's F2, chat 112).
     const left = at(best)
-    return { date: drawnDates[best]!, left, edge: Math.abs(left - viewL) < Math.max(1, 1 / (window.devicePixelRatio || 1)) + 0.01, sl: wrap.scrollLeft }
+    const sl = wrap.scrollLeft
+    const end = landedRef.current && stepMonthRef.current !== null && !leftTheLanding(sl, ownLeftRef.current)
+      && sl >= wrap.scrollWidth - wrap.clientWidth - 1
+    return { date: drawnDates[best]!, left, edge: Math.abs(left - viewL) < Math.max(1, 1 / (window.devicePixelRatio || 1)) + 0.01, sl, end }
   }
 
   const measureWindow = () => {
@@ -3113,7 +3130,11 @@ export function Matrix() {
       }
       const next = stepToward(win, months.length, tLo, tHi)
       if (next.lo === win.lo && next.hi === win.hi) return    // parked — kickFillRef resumes
-      const inMotion = moving()
+      // A step's own scroll is not a fling. An estimated month drawn on its left
+      // must keep the landing, even if the browser temporarily shortens the table.
+      const holdingStep = landedRef.current && stepMonthRef.current !== null && wrapRef.current
+        && !leftTheLanding(wrapRef.current.scrollLeft, ownLeftRef.current)
+      const inMotion = !holdingStep && moving()
       // `widthExact`, not "measured once": a month measured while other rows
       // showed is not the width it will draw at now ([LW-MONTHJUMP-PHONE]).
       const sl = wrapRef.current?.scrollLeft ?? 1
@@ -3324,6 +3345,13 @@ export function Matrix() {
     const wrap = wrapRef.current
     const cell = headCell(a.date)
     if (!wrap || !cell) return
+    // At the last day the browser clamps the scroll as placeholders shrink, even
+    // during the redraw. Counting that clamp as a user's scroll subtracts it twice.
+    if (a.end && landedRef.current && (wrap.scrollLeft === a.sl || wrap.scrollWidth - wrap.clientWidth < a.sl)) {
+      wrap.scrollLeft = wrap.scrollWidth
+      ownLeftRef.current = wrap.scrollLeft
+      return
+    }
     const coarse = coarsePointer()
     // The window has to hold the programmatic scroll, the 120ms rest debounce
     // and the grid's repaint; 1200ms is comfortably clear of all three and

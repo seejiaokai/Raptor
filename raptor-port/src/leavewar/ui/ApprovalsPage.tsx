@@ -365,9 +365,11 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   VISIT = { prev: seen, newCount, pending: pendingRows.length }
   const shownRows = rows.filter(r => inFilter(r.line, filter, seen, mePid))
   useLayoutEffect(() => {
-    if (!step || !shown || step.warId !== st.period.id || filter.kind !== 'all' || picking) return
+    if (!step || !shown || step.warId !== st.period.id) return
+    if (step.switching && (filter.kind !== 'all' || picking)) return
     clearApprStep()
-    const index = shownRows.findIndex(r => returning.length ? r.key === returning[0]!.key :
+    // A line kept through this visit can still have its original key after a change of mind.
+    const index = shownRows.findIndex(r => returning.length ? [...returning[0]!.ids].some(id => r.ids.has(id)) :
       r.line.personId === step.personId && r.line.parts.some(p => p.date === step.date))
     const row = shownRows[index]
     if (!row) return
