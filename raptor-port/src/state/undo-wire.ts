@@ -149,7 +149,7 @@ function lwLandingOf(entry: UndoEntry, offWar = false): WarLanding | null {
 }
 
 /* A credit or notice can change beside an untouched bid. Approvals follows the
-   first changed request, even if another cell comes first in the step (D3994). */
+   first changed request, even if another cell comes first in the step (D4006). */
 function requestLanding(entry: UndoEntry): WarLanding | null {
   const requests = (value: unknown) => Array.isArray(value) ? value.filter(r => r.kind === 'request') : []
   for (const c of entry.forward) {
@@ -161,7 +161,7 @@ function requestLanding(entry: UndoEntry): WarLanding | null {
 }
 
 /* ---- the hooks (UndoHooks) ------------------------------------------------- */
-/* The guard and the landing must agree before either moves the period (D3993, D3994).
+/* The guard and the landing must agree before either moves the period (D4005, D4006).
    A bid or holiday has a war context. Required and awards can have just a day. */
 function warDestination(entry: UndoEntry, land: Landing | null, from: string, dir: 'undo' | 'redo') {
   const onWar = land && (land.primary === 'leavewar' || (from === 'leavewar' && land.also.includes('leavewar')))
@@ -377,7 +377,7 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void | PendingLanding
     focusDay(date, row ? { ifHidden: true, row } : { ifHidden: true })
   }
   // Keep the old period and its sheets through the second conflict and restore
-  // checks. A stuck sheet can still veto before the step is recorded (D3993).
+  // checks. A stuck sheet can still veto before the step is recorded (D4005).
   const pending = target?.switchTo ? { accept: () => closeWarWork() ? null : UNSAID, land: landOnWar } : undefined
   if (target) return pending ?? landOnWar()
   if (CURPAGE !== 'editsched') return

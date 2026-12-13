@@ -72,7 +72,7 @@ const recIds = (l: ApprLine) => l.parts.map(p => p.recId).filter((x): x is strin
 
 /* Keep the two sides of each successful press with its command, across visits but
    outside the saved data. A cell can also lose an unrelated refusal in that press.
-   Only the lines actually decided belong to this step (D3994, D1421). */
+   Only the lines actually decided belong to this step (D4006, D1421). */
 type Decision = { before: ApprLine; after: ApprLine['parts']; figs?: ApprFigures }
 const decisions = new WeakMap<CommitEnvelope, Decision[]>()
 

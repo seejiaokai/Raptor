@@ -1,4 +1,4 @@
-# Brief — a blind code read of fix round 5: where a Leave War Undo lands (D3993, D3994, F1–F3) (chat 378, 13 Dec 26)
+# Brief — a blind code read of fix round 5: where a Leave War Undo lands (D4005, D4006, F1–F3) (chat 378, 13 Dec 26)
 
 You are a fresh, blind reader; you see no other reader's report and no walk report. Ask what is MISSING — a case the
 code does not handle — as well as what is wrong. Your report goes in your final message; state each finding there
@@ -12,15 +12,15 @@ the moment you have confirmed it.
   `*-scenarios-*` file under `raptor-port/docs/superpowers/briefs/`, nor `HANDOFF.md`, nor `D:/raptor-work/378-fix/`.
 - The rules pages that govern these files (Codex-style readers load none by themselves): `.claude/rules/decisions/
   leave-war.md`, `people-accounts.md` (the guard rail's lines), `design.md`, `.claude/rules/seams/leave-war.md`. His
-  words: `grep -h '^| D3993 |\|^| D3994 |\|^| D672 |\|^| D670 |\|^| D3413 |\|^| D3349 |\|^| D3613 |\|^| D1421 |\|^| D3610 |' .claude/decisions-full/*.md`
+  words: `grep -h '^| D4005 |\|^| D4006 |\|^| D672 |\|^| D670 |\|^| D3413 |\|^| D3349 |\|^| D3613 |\|^| D1421 |\|^| D3610 |' .claude/decisions-full/*.md`
   (the shell — the Grep tool hides a long row). The backlog item `[LW-UNDO-LANDING-GAPS]` in `OUTSTANDING.md`.
 
 ## What the round must do
-1. **D3993:** an Undo or Redo of a Leave War change in another period, pressed while a Leave War form holds typed work,
+1. **D4005:** an Undo or Redo of a Leave War change in another period, pressed while a Leave War form holds typed work,
    asks "Discard what you typed?" first, as the View box does — Keep editing undoes nothing; Discard closes the form,
    switches the period and shows the change. Counted as the View box counts: two changed boxes ask, one closes quietly
    (D3349, D3613). A step in the period in view: no new question (D3413). Pressed from another page: unchanged.
-2. **D3994:** on Approvals, an Undo (and Redo — the agent's reading, not yet told to him) of a decision whose request
+2. **D4006:** on Approvals, an Undo (and Redo — the agent's reading, not yet told to him) of a decision whose request
    lies in a period not in view switches Approvals to that period and shows the request as it now stands, Approvals
    staying in front; the question first only where a typed form is open over Approvals. Balances: nothing moves.
 3. **F1** (phone: an Undo of a bid in another period landed on the right year and man, wrong month), **F2** (Manning

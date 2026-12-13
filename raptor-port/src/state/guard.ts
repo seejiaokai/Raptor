@@ -258,7 +258,7 @@ const sheetOf = (c: FormCount): WarSheet | undefined =>
 export const warSheetKeyOf = (c: FormCount): object | undefined => sheetOf(c)?.key
 /** the mark of the open sheet whose count is this very one: whether every applied Undo or Redo closes it (G1-4) */
 export const warSheetGoesAt = (c: FormCount): 'restore' | undefined => sheetOf(c)?.goesAt
-/** The View picker's close, after the step's own question has cleared (D3993). */
+/** The View picker's close, after the step's own question has cleared (D4005). */
 type WarSwitchClose = (keep?: object) => boolean
 let closeForPeriod: WarSwitchClose | undefined
 export function setWarSwitchClose(close: WarSwitchClose): void { closeForPeriod = close }

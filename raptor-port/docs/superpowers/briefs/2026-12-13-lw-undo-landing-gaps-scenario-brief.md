@@ -21,14 +21,14 @@ Most are windows that stand over the grid; the Required panel and Selected days 
 
 ## What is changing (round 5 of the fix; rounds 1–4 brought the changed man's row and day into view, D672)
 
-1. **His D3993 (13 Dec 26, People & accounts):** "An Undo or Redo of a Leave War change in another period, pressed
+1. **His D4005 (13 Dec 26, People & accounts):** "An Undo or Redo of a Leave War change in another period, pressed
    while a Leave War form holds typed work, asks 'Discard what you typed?' first, as the View box does: Keep editing
    undoes nothing, Discard switches the period and shows the change." Redo as well as Undo — confirmed by him. Told to
    him as readings: "typed work" counts as the View box's own question counts it — two changed boxes; a form with one
    changed box closes quietly, as at the View box (D3349, D3613); the Required panel counted like any war form; phone
    and desktop alike; pressed from another page no war form is open, so nothing changes there. Until now the step ran
    quietly, the period unchanged, only "Undid: …" said.
-2. **His D3994 (13 Dec 26, Leave War):** "On Approvals, an Undo of a decision whose request lies in a period not in
+2. **His D4006 (13 Dec 26, Leave War):** "On Approvals, an Undo of a decision whose request lies in a period not in
    view switches Approvals to that period and shows the request as it now stands; 'Discard what you typed?' comes
    first only where a form holding typed work is open over Approvals." Readings: Redo the same (not yet told to him —
    a reading's case); the request brought into view in its period's list, Approvals staying the tab in front — told to
@@ -45,7 +45,7 @@ Most are windows that stand over the grid; the Required panel and Selected days 
 - D670 / D672 (8 Oct 26): Undo and Redo, everywhere, leave the screen where it is when what they change is in view,
   moving to the change only when it is out of view.
 - D3413 (People & accounts): no press loses or mislays typed work in an open form without asking "Discard what you
-  typed?" first; D3993 narrows its "where the form stays open, nothing is asked" for the case above.
+  typed?" first; D4005 narrows its "where the form stays open, nothing is asked" for the case above.
 - D3349, D3613: a form with one changed box closes quietly at the View box; two or more ask.
 - D1421: changing the dates on Approvals drops the "decided" look of lines just decided.
 - D1449: a day brought into view on the war wears the Leave War's cyan ring.

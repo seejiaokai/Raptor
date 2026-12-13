@@ -127,7 +127,7 @@ function asked(at: Element | null) {
   expect(remarks()?.value, 'the panel as typed').toBe('Family trip')
 }
 
-describe('Undo of a weekend publish on Edit Schedule with another Leave War period selected (D672, D3993)', () => {
+describe('Undo of a weekend publish on Edit Schedule with another Leave War period selected (D672, D4005)', () => {
   const credit = () => rawState().wars.find(w => w.period.id === 'y2026')!.recs.plasma?.['2026-07-18']?.some(r => r.kind === 'credit') ?? false
   beforeEach(() => {
     signInAs('saber')
@@ -164,7 +164,7 @@ describe('Undo of a weekend publish on Edit Schedule with another Leave War peri
   })
 })
 
-describe('Approvals shows the decision brought back by Undo or Redo (D3994, D1421)', () => {
+describe('Approvals shows the decision brought back by Undo or Redo (D4006, D1421)', () => {
   const day = '2026-02-12'
   const lines = (code: string) => [...document.querySelectorAll<HTMLElement>(`[data-testid="appr-line-${PID.ranger}"]`)]
     .filter(l => l.querySelector('[data-testid="appr-box"]')?.textContent === code)
@@ -244,7 +244,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D3994, D142
     expect(recs()).toEqual(['LL:pending'])
   })
 
-  it('a grid refusal brought back to Approvals shows the balance with the request pending (D3994, D1192)', async () => {
+  it('a grid refusal brought back to Approvals shows the balance with the request pending (D4006, D1192)', async () => {
     await start(true)
     const pending = figures(lines('LL')[0]!)
     expect(pending[1]).toBe('19')
@@ -273,7 +273,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D3994, D142
   })
 })
 
-describe('Approvals follows only changes to requests (D3994)', () => {
+describe('Approvals follows only changes to requests (D4006)', () => {
   beforeEach(() => {
     signInAs('saber')
     setPage('leavewar')
@@ -332,7 +332,7 @@ describe('Undo landing in another period with a form open (D3413)', () => {
     expect([panel(), hasAward(), war()]).toEqual([null, false, 'y2027'])
   })
 
-  it('D3993 Selected days closes by the restore without writing draft remarks into an existing bid', async () => {
+  it('D4005 Selected days closes by the restore without writing draft remarks into an existing bid', async () => {
     await app('hunter')
     await goLeaveWar()
     const pid = man()
@@ -364,7 +364,7 @@ describe('Undo landing in another period with a form open (D3413)', () => {
     ['Correction', 'oil-edit-reason', 'Changed correction'],
     ['Credit bar', 'oil-reason', 'Training']
   ] as const
-  it.each(sheets)('%s keeps edits in this period and uses the View count on a switch (D3993)', async (name, box, value) => {
+  it.each(sheets)('%s keeps edits in this period and uses the View count on a switch (D4005)', async (name, box, value) => {
     await app('hunter')
     await goLeaveWar()
     let field: string = box
@@ -551,7 +551,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     ['LL bid', bidInJanuary, hasBid],
     ['holiday', holidayInJanuary, hasHoliday],
     ['award', nextJanuary, hasAward],
-  ] as const)('D3993 asks before Undo of a January %s closes July’s Required panel', async (_, prepare, present) => {
+  ] as const)('D4005 asks before Undo of a January %s closes July’s Required panel', async (_, prepare, present) => {
     await typedReq(true, prepare)
     await press($('#undoBtn'))
     expect(card()).not.toBeNull()
@@ -562,7 +562,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     await press($('#redoBtn'))
     expect([present(), war(), card()]).toEqual([true, 'y2027', null])
   })
-  it('D3994 Undo and Redo of a holiday leave Approvals and typed work alone', async () => {
+  it('D4006 Undo and Redo of a holiday leave Approvals and typed work alone', async () => {
     await typedReq(true, holidayInJanuary)
     await press(tid('lw-tab-approvals'))
     for (const action of ['undo', 'redo']) {
@@ -579,7 +579,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     expect([card(), war(), num()?.value]).toEqual([null, 'y2026', '4'])
     expect(lwState().wars.some(w => w.period.name === 'Next')).toBe(false)
   })
-  it.each(['inputs', 'editsched'])('D3993 Undo pressed on %s asks before switching under the Required panel', async page => {
+  it.each(['inputs', 'editsched'])('D4005 Undo pressed on %s asks before switching under the Required panel', async page => {
     await typedReq(true, bidInJanuary)
     await act(async () => { setPage(page) })
     await settle()
@@ -593,7 +593,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     await press(tid('discard-go'))
     expect([CURPAGE, hasBid(), war(), req()]).toEqual(['leavewar', false, 'y2027', null])
   })
-  it('D3993 two boxes in Selected days ask before Undo of a bid in another period', async () => {
+  it('D4005 two boxes in Selected days ask before Undo of a bid in another period', async () => {
     await app('hunter')
     await goLeaveWar()
     await bidInJanuary()
@@ -663,7 +663,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
       expect(war()).toBe('y2026')
     }
   })
-  it('D3993 Keep editing keeps both figures and the same Undo available', async () => {
+  it('D4005 Keep editing keeps both figures and the same Undo available', async () => {
     await typedReq(true, bidInJanuary)
     await press($('#undoBtn'))
     expect(card()).not.toBeNull()
@@ -674,7 +674,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     await press(tid('discard-go'))
     expect([hasBid(), war(), req()]).toEqual([false, 'y2027', null])
   })
-  it('D3993 Redo asks too and Keep editing leaves Redo available', async () => {
+  it('D4005 Redo asks too and Keep editing leaves Redo available', async () => {
     await typedReq(true, async () => {
       await bidInJanuary()
       await press($('#undoBtn'))
@@ -688,12 +688,12 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     await press(tid('discard-go'))
     expect([hasBid(), war(), req()]).toEqual([true, 'y2027', null])
   })
-  it('D3993 one changed Required box closes quietly on Undo across periods', async () => {
+  it('D4005 one changed Required box closes quietly on Undo across periods', async () => {
     await typedReq(false, bidInJanuary)
     await press($('#undoBtn'))
     expect([card(), war(), hasBid(), req()]).toEqual([null, 'y2027', false, null])
   })
-  it('D3994 asks before a period switch over typed Required work on Approvals', async () => {
+  it('D4006 asks before a period switch over typed Required work on Approvals', async () => {
     await typedReq(true, bidInJanuary)
     await press(tid('lw-tab-approvals'))
     expect(num()?.value).toBe('4')
@@ -706,7 +706,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     expect([war(), hasBid(), req()]).toEqual(['y2027', false, null])
     expect(tid('lw-tab-approvals')?.getAttribute('aria-selected')).toBe('true')
   })
-  it('D3994 a January bid switches the period and keeps Approvals in front', async () => {
+  it('D4006 a January bid switches the period and keeps Approvals in front', async () => {
     await app('hunter')
     await goLeaveWar()
     await bidInJanuary()
@@ -718,7 +718,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
       expect(tid('lw-tab-approvals')?.getAttribute('aria-selected')).toBe('true')
     }
   })
-  it('D3994 a decision returns to its request on Approvals, pending on Undo and approved on Redo', async () => {
+  it('D4006 a decision returns to its request on Approvals, pending on Undo and approved on Redo', async () => {
     await app('hunter')
     await goLeaveWar()
     await doing(() => { expect(setCell(PID.ranger, '2026-07-20', 'LL')).toBe(true) })
@@ -736,7 +736,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
       expect(button()?.closest('.appr-line')?.classList.contains('lw-ring')).toBe(true)
     }
   })
-  it('D3994 Redo of Approve all brings back every changed line and rings the first (D1449)', async () => {
+  it('D4006 Redo of Approve all brings back every changed line and rings the first (D1449)', async () => {
     await app('hunter')
     await goLeaveWar()
     await doing(() => {
@@ -1043,11 +1043,11 @@ describe('G1-fix3 item 4 — the roll-call: every war switch asks first, or says
   const SRC = join(__dirname, '..')
   type Cell = { file: string; n: number; cell: 'has it' | 'must not'; because: string; holds?: RegExp }
   const ROLL: Cell[] = [
-    { file: 'leavewar/ui/Chrome.tsx', n: 3, cell: 'has it', because: 'the Period picker and a clash line (goClash → goClashWar) — askWarSwitch before each, the picker closing old windows even on a quiet switch (D3993)', holds: /askWarSwitch\(\{ differs: to !== period\.id,[^\n]*\}, \(\) => \{\s*\/\/[^\n]*\s*if \(to !== getState\(\)\.period\.id && closeWarWork\(\)\) selectWar\(to\)\s*\}\)[\s\S]*askWarSwitch\(\{ differs: !!c\.war && c\.war !== period\.id,[^\n]*\}, \(\) => goClashWar\(c\)\)/ },
+    { file: 'leavewar/ui/Chrome.tsx', n: 3, cell: 'has it', because: 'the Period picker and a clash line (goClash → goClashWar) — askWarSwitch before each, the picker closing old windows even on a quiet switch (D4005)', holds: /askWarSwitch\(\{ differs: to !== period\.id,[^\n]*\}, \(\) => \{\s*\/\/[^\n]*\s*if \(to !== getState\(\)\.period\.id && closeWarWork\(\)\) selectWar\(to\)\s*\}\)[\s\S]*askWarSwitch\(\{ differs: !!c\.war && c\.war !== period\.id,[^\n]*\}, \(\) => goClashWar\(c\)\)/ },
     { file: 'leavewar/sync.ts', n: 2, cell: 'has it', because: 'openWarAt\'s go — askWarSwitch in openWarAt (item 7, one card with the page\'s forms: G1-fix3 item 3); showPeriodOf — its one caller, the schedule\'s "Create the period", asks first (G1-fix3 item 4)', holds: /askWarSwitch\(\{ differs: !!to && to\.period\.id !== rawState\(\)\.currentId,[^\n]*\}, enter\)/ },
     { file: 'leavewar/ui/ApprovalsPage.tsx', n: 1, cell: 'has it', because: '"+N pending in …" — askWarSwitch at the button (G1-fix3 item 4)', holds: /askWarSwitch\(\{ differs: e\.warId !== getState\(\)\.period\.id,[^\n]*\}, \(\) => selectWar\(e\.warId\)\)/ },
     { file: 'leavewar/ui/WarSheet.tsx', n: 1, cell: 'has it', because: 'Create — askOtherSheets before anything is made (G1-fix3 item 4)', holds: /askOtherSheets\(\{ own: btn\.closest\('\.bidsheet'\)/ },
-    { file: 'state/undo-wire.ts', n: 1, cell: 'has it', because: 'D3993: the step asks before a switch, closing windows at restore acceptance. Only requests move Approvals (D3994).', holds: /const target = warDestination\(entry, land, from, dir\)[\s\S]*if \(target\?\.switchTo\) selectWar\(target.switchTo\)[\s\S]*target\?\.switchTo \? \{ accept: \(\) => closeWarWork\(\) \? null : UNSAID, land: landOnWar \}[\s\S]*const warSwitch = !takesUnit && !awayToLand && !!warDestination\(entry, land, CURPAGE, dir\)\?\.switchTo[\s\S]*warSwitch \}[\s\S]*askFirst\(entry, dir, which\)/ },
+    { file: 'state/undo-wire.ts', n: 1, cell: 'has it', because: 'D4005: the step asks before a switch, closing windows at restore acceptance. Only requests move Approvals (D4006).', holds: /const target = warDestination\(entry, land, from, dir\)[\s\S]*if \(target\?\.switchTo\) selectWar\(target.switchTo\)[\s\S]*target\?\.switchTo \? \{ accept: \(\) => closeWarWork\(\) \? null : UNSAID, land: landOnWar \}[\s\S]*const warSwitch = !takesUnit && !awayToLand && !!warDestination\(entry, land, CURPAGE, dir\)\?\.switchTo[\s\S]*warSwitch \}[\s\S]*askFirst\(entry, dir, which\)/ },
   ]
   const calls = (body: string) => body.split('\n').filter(l => /\bselectWar\(/.test(l) && !/export function selectWar\(/.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l)).length
   function walk(dir: string, out: string[] = []): string[] {

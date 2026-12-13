@@ -4987,7 +4987,7 @@ async function expectRequiredDraft(page: Page) {
 }
 
 for (const form of ['bid', 'event', 'counter']) {
-  test('Undo landing after Discard over the phone ' + form + ' window (D3993)', async ({ page }) => {
+  test('Undo landing after Discard over the phone ' + form + ' window (D4005)', async ({ page }) => {
     test.skip(!isPhone(), 'the desktop backdrop covers the bar')
     await lwRole(page, 'admin')
     const picker = page.getByTestId('war-picker')
@@ -5028,7 +5028,7 @@ for (const form of ['bid', 'event', 'counter']) {
 }
 
 for (const boxes of [0, 1]) {
-  test('Undo landing and View close Required quietly with ' + boxes + ' changed boxes (D3993)', async ({ page }) => {
+  test('Undo landing and View close Required quietly with ' + boxes + ' changed boxes (D4005)', async ({ page }) => {
     await lwRole(page, 'admin')
     const picker = page.getByTestId('war-picker')
     await picker.selectOption('y2027')
@@ -5255,7 +5255,7 @@ test('Undo row F3 flush against the foot at 125% stays still, a clipped row move
   } finally { await browser.close() }
 })
 
-test('Undo row on Approvals shows the pending then approved request across periods (D3994)', async ({ page }) => {
+test('Undo row on Approvals shows the pending then approved request across periods (D4006)', async ({ page }) => {
   await lwRole(page, 'admin')
   await page.evaluate(() => {
     for (let d = 1; d <= 29; d += 2) (window as any).lwSetCell('bane', '2026-01-' + String(d).padStart(2, '0'), 'LL')

@@ -252,7 +252,7 @@ describe('an Undo from another page with Balances left up (D672, D3606)', () => 
     expect(getState().wars.some(w => w.period.name === 'Next')).toBe(false)
     expect(getState().currentId).toBe(other)
   })
-  it.each(['balances', 'approvals'] as const)('Undo and Redo of an award leave %s on the period in view (D3994)', async page => {
+  it.each(['balances', 'approvals'] as const)('Undo and Redo of an award leave %s on the period in view (D4006)', async page => {
     const { lwPage, setBalancesUp, setApprMode, apprStepAsked } = await import('./ui/lwnav')
     const { grantOil } = await import('./state/store')
     setPage('leavewar')

@@ -287,7 +287,7 @@ export function refreshAbsencesAndRepaint(): void {
   if (!cmdDeferEffect(() => { if (getVersion() === at) absencesChanged() })) absencesChanged()
 }
 
-/** Approvals follows a decision in either direction (D3994). Look only at the inputs the step
+/** Approvals follows a decision in either direction (D4006). Look only at the inputs the step
  *  changed, on both sides of it, with one line per person even for a shared input (D756). */
 export function absencesInStep(changes: readonly Change[]): AbsenceIndex {
   const inputs = changes.filter(c => c.collection === 'inputs').flatMap(c => [c.before, c.after]).filter(Boolean) as InputRead[]

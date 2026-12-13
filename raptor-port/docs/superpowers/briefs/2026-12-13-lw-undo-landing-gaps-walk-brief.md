@@ -1,4 +1,4 @@
-# Walker brief — fix round 5 of the Leave War's Undo landing: D3993, D3994, F1–F3 (chat 378, 13 Dec 26)
+# Walker brief — fix round 5 of the Leave War's Undo landing: D4005, D4006, F1–F3 (chat 378, 13 Dec 26)
 
 You are a Sonnet walker (his D3362). Read `raptor-port/docs/walk-scripts.md` whole first — how a walk script is written
 and the traps each has cost. Repo `D:/raptor-work/chats/Raptor/objective-hopper-cf647f`, branch
@@ -13,11 +13,11 @@ into the repo; change no repo file. Your size: **{{SIZE}}**. Sign in as `ad` / `
 (under a window, a backdrop) does not count. Set-up may use the page's own controls or the test bridge.
 
 ## What changed (and the rules)
-- **His D3993:** an Undo or Redo of a Leave War change in another period, pressed while a Leave War form holds typed
+- **His D4005:** an Undo or Redo of a Leave War change in another period, pressed while a Leave War form holds typed
   work, asks "Discard what you typed?" first, as the View box does: Keep editing undoes nothing, Discard switches the
   period and shows the change. Counted as the View box counts: two changed boxes ask, one closes quietly (D3349,
   D3613). A step in the period in view: nothing new — a form that stays open is not asked about (D3413).
-- **His D3994:** on Approvals, an Undo of a decision whose request lies in a period not in view switches Approvals to
+- **His D4006:** on Approvals, an Undo of a decision whose request lies in a period not in view switches Approvals to
   that period and shows the request as it now stands, Approvals staying the tab in front; "Discard what you typed?"
   first only where a typed form is open over Approvals. Balances: nothing moves.
 - **Fixed:** F1 (phone: an Undo of a bid in another period landed in the wrong month), F2 (Manning folded: a Required

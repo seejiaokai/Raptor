@@ -1,4 +1,4 @@
-# Where a Leave War Undo lands — fix round 5: D3993, D3994, F1–F3 — the bug check's sheet
+# Where a Leave War Undo lands — fix round 5: D4005, D4006, F1–F3 — the bug check's sheet
 
 Chat 378, 13 Dec 26. Branch `claude/msq-s1-guard-340` (the batch's pull request 826). Backlog item `[LW-UNDO-LANDING-GAPS]`.
 Built by Astra under his D3991 (the Model B trial, D3941); the earlier rounds and their walk: `2026-12-12-lw-undo-row.md`.
@@ -76,11 +76,11 @@ The thing: where an Undo or Redo of a Leave War change lands, and the question a
 Both lists whole: `D:/raptor-work/378-fix/scenarios-fable.md`, `…/scenarios-opus.md` (kept 2 weeks past merge live, D3391).
 Start for all: `ad` / `a`, periods JAN - DEC 26 and JAN - DEC 27 (made first if missing, then one unrelated change).
 Every press: a picture at once and one settled. Every question case first gets a **View box control run** (the same
-form state, the View box pressed): D3993 says "as the View box does", so Undo must match it.
+form state, the View box pressed): D4005 says "as the View box does", so Undo must match it.
 
-**A — D3993, the question at an Undo / Redo into another period**
-- W1 (F1, F2, O1, O9, O34) Required panel, two boxes (a figure and "From … on"); the step on top a bid on 13 Sep 2027 for a man far down; Undo → the card at Undo naming the panel; Keep editing → nothing undone, both boxes kept, no "Undid" note, still 26, the step still on top; Undo again asks; Discard → JAN - DEC 27, SEP lit, corner 2027, 13 Sep ringed cyan, the row wholly in view, one "Undid" note, the figures not saved (D3993, D672, D1449, D1477, D1561). Phone: pressed with the number pad / keys up — RECORD where the card stands and whether the pad closes.
-- W2 (F3, O2) The same with Redo (D3993, his "1 yes").
+**A — D4005, the question at an Undo / Redo into another period**
+- W1 (F1, F2, O1, O9, O34) Required panel, two boxes (a figure and "From … on"); the step on top a bid on 13 Sep 2027 for a man far down; Undo → the card at Undo naming the panel; Keep editing → nothing undone, both boxes kept, no "Undid" note, still 26, the step still on top; Undo again asks; Discard → JAN - DEC 27, SEP lit, corner 2027, 13 Sep ringed cyan, the row wholly in view, one "Undid" note, the figures not saved (D4005, D672, D1449, D1477, D1561). Phone: pressed with the number pad / keys up — RECORD where the card stands and whether the pad closes.
+- W2 (F3, O2) The same with Redo (D4005, his "1 yes").
 - W3 (F4, F5, F7, O3, O4) Required panel with one box / nothing typed / typed and put back / a figure + "From … on" only / days dragged, nothing typed → each does what its View box control run does (D3349, D3613; the counting reading told to him); RECORD whether a lone typed figure is dropped.
 - W4 (F6, O5) Two boxes typed, the step on top in the period in view → nothing asked, the panel stays; the row and day brought in only if out of view (D3413, D672).
 - W5 (O6, O7) Selected days with typed words, a step in the other period → ONE card naming it once; Keep editing / Discard as W1; and the same-period case asks as today (D3413).
@@ -92,8 +92,8 @@ form state, the View box pressed): D3993 says "as the View box does", so Undo mu
 - W11 (F15) As the member Ranger (`us` / `us`) on open dates in both periods: his bid window typed, his 2027 bid on top → RECORD whether Undo can be reached; if so, as W1.
 - W12 readings, RECORD only: a change across both periods (O15); Undo of the period in view's creation (F17); two forms with one box each (F12); the phone's number pad typed, unconfirmed (O10 — the figure never saved by the press).
 
-**B — D3994, Approvals**
-- W13 (F31, O16, O17) His example: Approvals on 26, approve Ranger's 12 Feb 2026, the link to 27, Undo → Approvals stays in front, on 26, the line pending and wholly in view, the tab count +1, the link's count right, no card (D3994).
+**B — D4006, Approvals**
+- W13 (F31, O16, O17) His example: Approvals on 26, approve Ranger's 12 Feb 2026, the link to 27, Undo → Approvals stays in front, on 26, the line pending and wholly in view, the tab count +1, the link's count right, no card (D4006).
 - W14 (F32, O18) The decided lines of the period left stop showing as decided (D1421, the reading told to him); in-view Undos move nothing.
 - W15 (F33, O19) Redo across periods — a reading's case (not yet told to him): RECORD whether it switches and how an approved request shows.
 - W16 (F34, O20, O21, O29) Filters: a month chip or New picked in 27, then Undo → the 26 list starts afresh and shows the line; same period, the line hidden by a chip (a reading's case) or scrolled away (D672: brought into view); in view → nothing moves.
@@ -101,7 +101,7 @@ form state, the View box pressed): D3993 says "as the View box does", so Undo mu
 - W18 (F35, O23) A decision made on the Grid, Undo pressed on Approvals in the other period → Approvals switches, not the Grid; a bid placed (not a decision) under Approvals — a reading's case, RECORD, and whether the Grid then jumps when opened.
 - W19 (F36, O26, O27) Over Approvals: the OIL tracker's award editor with two boxes → one card only, then as W1; one box → quiet; the tracker up with nothing typed → RECORD (the tracker gap, no worse); Official bal typed in a person window, not left → RECORD; FAIL if dropped back to the old figure (D3611).
 - W20 (F37, O28) Balances in front, a step in another period → nothing moves, search and place kept (D3610, reading told to him); Grades window with two boxes — a reading's case, RECORD; then the Grid tab: RECORD which period and day.
-- W21 (O30, O31, F38e) From Inputs with the war left on Approvals → RECORD Grid (D3610) or Approvals (D3994), never unseen; the slim "Back ▴" bar after a jump, Undo of a decision in the other period → RECORD where Back returns.
+- W21 (O30, O31, F38e) From Inputs with the war left on Approvals → RECORD Grid (D3610) or Approvals (D4006), never unseen; the slim "Back ▴" bar after a jump, Undo of a decision in the other period → RECORD where Back returns.
 
 **C — F1, F2, F3**
 - W22 (F18–F22, O32, O34) F1: phone, from JAN - DEC 26 on January, Undo and Redo of a bid for Widget on 13 Sep 2027 → SEP, the day ringed, his row in view, never Feb or Apr; again with the grid on June and on December, with the bid on 4 Jan 2027 and on 30 Dec 2027, at pinch 0.4 and 1.4, with a group folded and the last man; the mirror (a 20 Aug 2026 bid from 27); desktop the same once.
@@ -143,7 +143,7 @@ red first in the browser:
 - **W22 year end** (both sizes; = Astra A3, three walkers): an Undo of a 30 Dec 2027 bid from January lands about
   8 Nov, the day off the right edge. Fix: year-end landings measured on the drawn months.
 - **P3** (phone): 25 Nov 2027 lit DEC. Fix: the lit month follows the landed day.
-- **P1** (phone, D3993): with the bid window, event form or counter editor up, the card showed, but Discard closed the
+- **P1** (phone, D4005): with the bid window, event form or counter editor up, the card showed, but Discard closed the
   form and the Undo never ran. Fix: Discard over a modal war window runs the Undo / Redo.
 - **W10** (desktop): an Undo to Edit Schedule with a typed Required panel asked nothing — the same as pressing the
   page tab (control run). Judged: already safe under round 6's other-page question; pinned by a test.
@@ -172,7 +172,7 @@ either way; any fix gets its own read and re-walk). Reports saved whole in `D:/r
 
 - **Fresh Fable, Astra's seat** — R1 (medium, REPRODUCED red by the host, its tests A1/A2): on Approvals an Undo or
   Redo of a step that is not a request (an OIL award, a holiday, an event, a Required figure) switches the period and
-  shows nothing, the lit lines lost, and with a typed form asks first. D3994 covers a decision only; the host's work
+  shows nothing, the lit lines lost, and with a typed form asks first. D4006 covers a decision only; the host's work
   order had widened it to any war step — the order's error, not the builder's. Fix: switch under Approvals only for a
   step that changes a request (`lw.cell`). R2 (low, REPRODUCED, its test B): Undo of "+ New period" pressed from another
   period lands on the first period, and now asks first; fix: no switch to a war the step removes. R3 (low, by reading):
@@ -180,7 +180,7 @@ either way; any fix gets its own read and re-walk). Reports saved whole in `D:/r
   month trusts a soft focus date outside the period; one-line guard. Tidiness: filed with the round.
 - **The batch's standing Fable** — F1 (highest, REPRODUCED red by the host, `378-fix/repro-fable-s-test.tsx`): the
   Required panel stays open across a page change; an Undo pressed on Inputs switches the war's period under it with no
-  question (round 4 refused that switch) — and the reading told to him with D3993, "pressed from another page no war
+  question (round 4 refused that switch) — and the reading told to him with D4005, "pressed from another page no war
   form is open", is untrue: to correct with him. F2 = fable-a R1; F3 = R3; F4: an untouched panel rides the switch
   holding the old year's days; F5 = R2. Several squadrons: no finding.
 - **Fresh Opus** — O1 = R1 (its own failing test, red); O2: `closeWarWork` closes forms before the restore is known to
