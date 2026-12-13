@@ -4,6 +4,7 @@
    Run: node --test scripts/ci/walk-trial.test.mjs (no browser, no server but its own — seconds). */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { createServer } from 'node:http'
 import { checkInputs, waitServed, checkScripts, jobTimes, shown, readJobsFile } from './walk-trial.mjs'
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs'
@@ -25,9 +26,22 @@ function beforeWalk(step, command) {
 test('only the two walk commands load the desktop guard', () => {
   const workflow = readFileSync(new URL('../../../.github/workflows/walk-trial.yml', import.meta.url), 'utf8')
   assert.deepEqual(workflow.split(/\r?\n/).filter(line => line.includes('NODE_OPTIONS')).map(line => line.trim()), [
-    'NODE_OPTIONS="--import ./scripts/ci/desktop-only.mjs" node "$W_SCRIPT" $W_ARGS',
-    "$env:NODE_OPTIONS = '--import ./scripts/ci/desktop-only.mjs'; & node $env:W_SCRIPT @walkArgs",
+    'NODE_OPTIONS="--import file://$PWD/scripts/ci/desktop-only.mjs" node "$W_SCRIPT" $W_ARGS',
+    '$env:NODE_OPTIONS = "--import $guard"; & node $env:W_SCRIPT @walkArgs',
   ])
+  const setup = beforeWalk('Serve and walk', '& node $env:W_SCRIPT')
+  assert.ok(setup.includes("$guard = ([uri](Join-Path (Get-Location) 'scripts/ci/desktop-only.mjs')).AbsoluteUri"))
+})
+
+test('a child in another folder inherits the walk guard', () => {
+  const setup = beforeWalk('Walk', 'node "$W_SCRIPT"')
+  const options = /NODE_OPTIONS="([^"]+)"/.exec(setup)[1]
+  // Expand the job's $PWD as the URL path, including the drive on Windows.
+  const cwd = new URL('../../', import.meta.url).pathname.slice(0, -1)
+  const env = { ...process.env, NODE_OPTIONS: options.replace('$PWD', cwd) }
+  const script = "const r = require('node:child_process').spawnSync(process.execPath, ['-e', '1'], { cwd: require('node:os').tmpdir() }); process.stderr.write(r.stderr); process.exitCode = r.status"
+  const r = spawnSync(process.execPath, ['-e', script], { env, encoding: 'utf8', timeout: 20_000 })
+  assert.equal(r.status, 0, r.stderr)
 })
 
 test('Linux passes the pictures folder and port to the walk', () => {

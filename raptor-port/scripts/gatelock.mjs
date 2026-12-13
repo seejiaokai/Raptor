@@ -8,7 +8,7 @@
  * "is anyone running?" test on every file system. Inside, owner.txt says who and since when.
  *
  *   node raptor-port/scripts/gatelock.mjs status               who holds it, if anyone
- *   node raptor-port/scripts/gatelock.mjs take "<who — what>"  wait until free (checks every 30 s), then take it
+ *   node raptor-port/scripts/gatelock.mjs take "<branch — what>"  wait until free (checks every 30 s), then take it
  *   node raptor-port/scripts/gatelock.mjs release [--failed] [--force]   force another chat's manual hold or a holder past three missed beats, never a live child
  *   node raptor-port/scripts/gatelock.mjs run [--from raptor-port] [--logs <dir>]
  *        take it, run the whole gate set in order into log files, print one line per gate, ALWAYS release.
@@ -150,14 +150,19 @@ export function release(lock = LOCK, record = true, pid = null, { force = false,
     return refuse('still running — ' + owner.split('\n')[0])
   } else if (!handTaken) {
     // A live number alone can be a reused pid. Only force can override it after three missed beats.
-    if (!holderGone({ owner }) && (!force || Date.now() - statSync(lock).mtimeMs <= 3 * BEAT_MS)) {
-      return refuse('still running — ' + owner.split('\n')[0])
+    if (!holderGone({ owner })) {
+      const folder = statSync(lock, { throwIfNoEntry: false })
+      if (!folder) return false
+      if (!force || Date.now() - folder.mtimeMs <= 3 * BEAT_MS) return refuse('still running — ' + owner.split('\n')[0])
     }
     record = false
   } else {
     const theirs = sessionOf(owner), ours = mySession()
     const byBranch = theirs === 'unknown' || ours === 'unknown'
     if (!mayBeat({ owner }, ours, byBranch ? branchName(process.cwd()) : '')) {
+      if (!force && byBranch && !/^(?:main|\S+\/\S+)$/.test(ownerBranch(owner))) {
+        return refuse('its owner line does not start with a branch — use --force if this lock is yours')
+      }
       if (!force) return refuse('held by ' + owner.split('\n')[0] + (byBranch ? ' on another branch' : ' in another session') + '. Use --force only if its work has ended.')
       record = false
     }
@@ -193,6 +198,7 @@ export function keepBeating(lock = LOCK, everyMs = BEAT_MS, maxMs = MAX_BEAT_MS,
 /* this chat's session, and the branch of a folder — what `beat` asks before it refreshes a lock taken by hand */
 export const mySession = () => process.env.CLAUDE_CODE_HOST_SESSION_ID || process.env.CLAUDE_CODE_SESSION_ID || 'unknown'
 const sessionOf = owner => /^session: (.+)$/m.exec(owner)?.[1].trim() || 'unknown'
+const ownerBranch = owner => owner.split('\n')[0].split(' — ')[0].trim()
 /* May this caller refresh this lock? Only its own (the fresh read): a beat left running after its release would otherwise
    keep the NEXT holder's lock alive, and a hand-taken lock has no process for a waiter to find dead. The session decides
    where both sides know it; otherwise the branch, against the owner file's first line. */
@@ -200,7 +206,7 @@ export function mayBeat(s, session = mySession(), branch = '') {
   if (!s) return false
   const theirs = sessionOf(s.owner)
   if (theirs !== 'unknown' && session !== 'unknown') return theirs === session
-  return !!branch && s.owner.split('\n')[0].split(' — ')[0].trim() === branch
+  return !!branch && ownerBranch(s.owner) === branch
 }
 /* why a lock may be broken now, or null while it is live: its holder process is gone, or it has had no sign of life for
    STALE_MS. A heartbeat keeps a long run's lock young, so age alone never cuts into a run that is still beating. */

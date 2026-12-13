@@ -84,6 +84,17 @@ describe('manual release', () => {
     })
   }
 
+  it('a sessionless release explains a missing branch on the owner line', () => {
+    const lock = fresh(), cwd = checkout(lock, 'claude/here')
+    const env = { CLAUDE_CODE_HOST_SESSION_ID: '', CLAUDE_CODE_SESSION_ID: '' }
+    expect(cli(lock, ['take', 'chat 383 — traffic walk'], env, cwd).status).toBe(0)
+    expect(status(lock)?.owner).toContain('session: unknown')
+    const r = cli(lock, ['release'], env, cwd)
+    expect(r.status).toBe(1)
+    expect(r.stdout).toContain('its owner line does not start with a branch — use --force if this lock is yours')
+    expect(existsSync(lock)).toBe(true)
+  })
+
   it('forced release across branches records nothing', () => {
     const lock = fresh()
     vi.stubEnv('CLAUDE_CODE_HOST_SESSION_ID', 'unknown')
@@ -113,6 +124,21 @@ describe('manual release', () => {
     expect(cli(lock, ['release', '--force']).status).toBe(0)
     expect(existsSync(lock)).toBe(false)
     expect(readHistory(historyFile(lock))).toEqual([])
+  })
+
+  it('force finds no lock if the holder releases during the live check', () => {
+    const lock = fresh()
+    expect(tryTake('claude/here — walk', lock, process.pid)).toBe(true)
+    // The probe happens after reading the owner and before checking the last beat.
+    const probe = vi.spyOn(process, 'kill').mockImplementationOnce(() => {
+      releaseIfMine(lock)
+      return true
+    })
+    try {
+      expect(release(lock, false, null, { force: true })).toBe(false)
+      expect(probe).toHaveBeenCalledWith(process.pid, 0)
+      expect(existsSync(lock)).toBe(false)
+    } finally { probe.mockRestore() }
   })
 
   it('force cannot clear a live last gate after missed beats', () => {

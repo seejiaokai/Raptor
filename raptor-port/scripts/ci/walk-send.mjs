@@ -9,7 +9,7 @@
    What it does, in order, each step refusing rather than guessing:
    1. THE PC AND LOCAL CHECKS. Unless --anyway, a free PC or a dead or stale lock means walk locally (exit 5)
       before checking for unsaved work. A dry run checks the form and local work first, then reports the route
-      without waiting. To send, include D (upper case), desk or desktop (either case), and no phone or both-size
+      without waiting, checking GitHub too if the PC is busy. To send, include D (upper case), desk or desktop (either case), and no phone or both-size
       word. Each script or its direct local imports must quote that desktop word or define it as a size key,
       with no environment size or active phone or both-size default. The walk itself refuses phone settings.
       Omit --args for D. An empty value is refused.
@@ -34,7 +34,8 @@
       sends the walk back to the PC (exit 4). If it starts in time, wait for it to end. If it may still be going,
       print the command to list this branch's runs and the run's own link when known.
    6. THE PICTURES. Every machine's pictures and log are downloaded to --out, with the run's record of times, and the
-      spare branch is deleted only if it still points at the sent commit.
+      spare branch is deleted only if it still points at the sent commit. A phone refusal in any download sends
+      that part back to the PC (exit 4), even if the script caught the refusal.
    Exit: 0 green with pictures (or a successful dry run); 1 a failed step or uncertain stop; 3 two sends already out;
    4 back to the PC; 5 the PC is free — walk there; 2 a wrong command. */
 import { spawnSync } from 'node:child_process'
@@ -262,15 +263,13 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
     let route = routeFor(first)
     if (route === 'pc-soon' && has('--dry-run')) {
       log('Dry run: would wait for ' + first.owner + ' to finish on the PC, then check again. Nothing sent.')
-      return 0
-    }
-    if (route === 'pc-soon') log(`Waiting for ${first.owner} to finish on the PC.`)
-    while (route === 'pc-soon') {
+    } else if (route === 'pc-soon') log(`Waiting for ${first.owner} to finish on the PC.`)
+    while (route === 'pc-soon' && !has('--dry-run')) {
       await sleep(Math.min(10_000, Math.max(0, start + CUTOFF_MS - now())))
       route = nextRoute(first, readLock(run), now() - start)
     }
     if (route === 'pc-free') return walkLocally(log)
-    log(has('--dry-run') ? 'The PC is busy. Would send to GitHub’s Windows machines.' : 'The PC is busy. Sending to GitHub\'s Windows machines.')
+    if (route === 'github') log(has('--dry-run') ? 'The PC is busy. Would send to GitHub’s Windows machines.' : 'The PC is busy. Sending to GitHub\'s Windows machines.')
   }
 
   // 3. the GitHub checks
@@ -374,11 +373,19 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
       for (const r of rows) log(`${r.name}: ${r.conclusion}, waited ${r.waited} s for a machine, ran ${r.ran} s`)
       log(`the run took ${whole} s; from this command's push, ${Math.round((now() - t0) / 1000)} s`)
       const dl = run('gh', ['run', 'download', String(id), '-D', resolve(out)])
+      // Each machine's download can have its own folder. A child walk may also have been refused.
+      const refused = readdirSync(out, { recursive: true, withFileTypes: true })
+        .filter(file => file.isFile() && file.name === 'PHONE-REFUSED.txt')
+      for (const file of refused) {
+        const path = join(file.parentPath, file.name)
+        log('a phone part was refused on GitHub — walk it on the PC (D3993): ' + readFileSync(path, 'utf8').trim() + ' (' + path + ')')
+      }
       if (dl.status !== 0) {
         log(`no pictures came back (${(dl.stderr || '').trim().split('\n').pop()}). Check ${remote.url}`)
-        return 1
+        return refused.length ? 4 : 1
       }
       log(`pictures in ${resolve(out)}`)
+      if (refused.length) return 4
       if (finished.conclusion === 'success') return 0
       log(`the walk ran and ended ${shown(finished.conclusion)}: read its logs in ${resolve(out)}`)
       return 1

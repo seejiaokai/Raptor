@@ -278,9 +278,16 @@ function fixture(t, options = {}) {
       if (action === 'view') {
         if (stopping && pendingStops-- > 0) return ok({ status: 'in_progress' })
         if (stopping && !options.stillRunning) return ok({ status: 'completed', conclusion: 'cancelled' })
-        return ok(options.queued || options.late ? { status: 'queued' } : job)
+        return ok(options.queued || options.late ? { status: 'queued' } : { ...job, conclusion: options.conclusion ?? job.conclusion })
       }
-      if (action === 'download') return options.noPictures ? fail : ok('')
+      if (action === 'download') {
+        if (options.phone) {
+          const folder = join(args.at(-1), 'walk-trial-windows-1')
+          fs.mkdirSync(folder)
+          writeFileSync(join(folder, 'PHONE-REFUSED.txt'), 'webkit.launch\n')
+        }
+        return options.noPictures ? fail : ok('')
+      }
       if (action === 'cancel') {
         stopping = !options.refused
         return options.refused ? fail : ok('')
@@ -429,6 +436,16 @@ test('dry run reports a short wait without waiting', async t => {
   const f = fixture(t, { locks: [held], dryRun: true })
   assert.equal(await f.send(), 0)
   assert.match(f.lines.join(), /would wait/i)
+  assert.ok(f.calls.some(c => c[1] === 'show'))
+  assert.deepEqual(f.sleeps, [])
+  assert.deepEqual(f.pushes(), [])
+})
+
+test('dry run checks the send limit during a short wait', async t => {
+  const runs = ['walk/a', 'walk/b'].map(headBranch => ({ headBranch, status: 'in_progress' }))
+  const f = fixture(t, { locks: [{ ...held, leftMs: 60_000 }], dryRun: true, runs })
+  assert.equal(await f.send(), 3)
+  assert.match(f.lines.join(), /would wait.*already on GitHub/i)
   assert.deepEqual(f.sleeps, [])
   assert.deepEqual(f.pushes(), [])
 })
@@ -622,6 +639,15 @@ test('an undiscovered run cannot be confirmed stopped', async t => {
   assert.match(f.lines.join('\n'), /may still be/)
   assert.deepEqual(f.cancels(), [])
 })
+
+for (const conclusion of ['success', 'failure']) {
+  test('a downloaded phone refusal overrides ' + conclusion, async t => {
+    const f = fixture(t, { phone: true, conclusion })
+    assert.equal(await f.send(), 4)
+    assert.ok(f.lines.some(line => line.includes('a phone part was refused on GitHub — walk it on the PC (D3993)') && line.includes('webkit.launch')))
+    assert.deepEqual(f.cancels(), [])
+  })
+}
 
 test('a failed download keeps the times and fails a green send', async t => {
   const f = fixture(t, { noPictures: true })

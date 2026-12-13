@@ -160,7 +160,7 @@ jobs:
           start=$(date +%s)
           set +e
           export HP_SHOTS="$PWD/$W_PICTURES" HP_URL="http://localhost:$W_PORT"
-          NODE_OPTIONS="--import ./scripts/ci/desktop-only.mjs" node "$W_SCRIPT" $W_ARGS
+          NODE_OPTIONS="--import file://$PWD/scripts/ci/desktop-only.mjs" node "$W_SCRIPT" $W_ARGS
           code=$?
           set -e
           echo "the walk took $(( $(date +%s) - start )) s and ended $code"
@@ -269,7 +269,8 @@ jobs:
           $env:HP_SHOTS = Join-Path (Get-Location) $env:W_PICTURES
           $env:HP_URL = "http://localhost:$env:W_PORT"
           $start = Get-Date
-          $env:NODE_OPTIONS = '--import ./scripts/ci/desktop-only.mjs'; & node $env:W_SCRIPT @walkArgs
+          $guard = ([uri](Join-Path (Get-Location) 'scripts/ci/desktop-only.mjs')).AbsoluteUri
+          $env:NODE_OPTIONS = "--import $guard"; & node $env:W_SCRIPT @walkArgs
           $code = $LASTEXITCODE
           $took = [int]((Get-Date) - $start).TotalSeconds
           Write-Output "the walk took $took s and ended $code"
