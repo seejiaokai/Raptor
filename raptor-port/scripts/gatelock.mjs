@@ -105,20 +105,21 @@ export function tryTake(who, lock = LOCK, holderPid = null, kind = null, session
     if (existsSync(stage)) rmSync(stage, { recursive: true, force: true })
   }
 }
+export class LockUnavailable extends Error {}
 export function hostCommand() {
   const name = basename(process.argv[1] || '')
   const verb = process.argv[2]
   const advice = 'Cannot publish the PC lock here. Ask the host to run from raptor-port outside the sandbox: '
   if (name === 'gatelock.mjs') {
     const words = process.argv.slice(2).map(word => /^[\w.-]+$/.test(word) ? word : JSON.stringify(word))
-    return Error(advice + 'node scripts/gatelock.mjs ' + words.join(' '))
+    return new LockUnavailable(advice + 'node scripts/gatelock.mjs ' + words.join(' '))
   }
   const command = name === 'pc-places.mjs' && verb === 'build' ? 'npm run build' :
     name === 'pc-places.mjs' && ['ci','install'].includes(verb) ? 'npm run pc -- ' + verb :
     /vitest/.test(name) ? 'npm test --' : 'node ' + JSON.stringify(process.argv[1] || '<script>')
   const rest = process.argv.slice(name === 'pc-places.mjs' || (/vitest/.test(name) && verb === 'run') ? 3 : 2)
   const args = rest.map(word => JSON.stringify(word)).join(' ')
-  return Error(advice +
+  return new LockUnavailable(advice +
     'node scripts/gatelock.mjs exec "host — checks" -- ' + command + (args ? ' ' + args : ''))
 }
 /* THE EXPECTED FINISH ([PC-PLACES] step 1, his D3993, 13 Dec 26). A chat finding the lock held must judge whether the

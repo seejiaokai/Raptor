@@ -800,14 +800,15 @@ test('R2 M5 cutoff during local checks closes WAIT before dispatch',async t=>{
   assert.ok(existsSync(join(f.out,'jobs.json')))
 })
 
-test('R2 M6 no new dispatch with a legacy sender in an open checkout',async t=>{
+test('R3 a busy PC sends once despite a legacy sender in another checkout',async t=>{
   const dir=mkdtempSync(join(tmpdir(),'other checkout-'))
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
   const path=join(dir,'raptor-port','scripts','ci')
   fs.mkdirSync(path,{recursive:true})
   writeFileSync(join(path,'walk-send.mjs'),'// counts remote runs alone')
-  const f=fixture(t,{worktrees:'worktree '+dir+'\0HEAD 123\0\0'})
-  assert.equal(await f.send(),3,'mixed senders allowed')
-  assert.deepEqual(f.pushes(),[])
-  assert.ok(!f.calls.some(c=>c[1]==='workflow'))
+  const f=fixture(t,{locks:[{...held,leftMs:null}],worktrees:'worktree '+dir+'\0HEAD 123\0\0'})
+  assert.equal(await f.send(),0,f.lines.join('\n'))
+  assert.deepEqual(f.pushes().map(args=>args.includes('--delete')), [false,true])
+  assert.equal(f.calls.filter(c=>c[1]==='workflow' && c[2]==='run').length,1)
+  assert.ok(!f.calls.some(c=>c[1]==='worktree'))
 })

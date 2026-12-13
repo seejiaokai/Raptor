@@ -203,8 +203,8 @@ lands on the short form, which names the section here. The rulings behind each l
   GitHub started no walk machine within 2 minutes and the run was stopped, or a phone part of a script was refused
   there (D3993) — walk on the PC every script sent, or after a refusal each script the command names, whole, into a
   fresh folder (the pictures in `--out` may be partial), using the PC walk steps above.
-  3 means two sends are out or reserved, or an open copy has a different sender. Wait for a place, update
-  the older copies as described in `gates-and-deploy.md`, or walk on the PC as for 4. 0 means walked green, the
+  3 from the sender means two sends are out or reserved. Wait for a place or walk on the PC as for 4.
+  If the startup check refuses an older sender, use this checkout's updated sender. 0 means walked green, the
   pictures in `--out` (or a `--dry-run` passed); 1 it refused the send, a step or the walk failed, or a run may still
   be going — read what it printed and the run's page before walking it anywhere else; 2 a wrong command or a form it
   refused (a phone walk, a bad script or pictures folder). A send never takes or holds the lock. Not for a walk still
@@ -214,8 +214,9 @@ lands on the short form, which names the section here. The rulings behind each l
   Refresh with `beat` during a long run ([GATELOCK-STALE-LIVE]). Release immediately with `release` on success,
   `release --failed` on failure or early stop so the time is excluded. Two hours without a beat is stale.
   Ask the holder before breaking a stale lock and report it. Use `--force` only after its holder confirms the work
-  ended (D302). Never remove the folder. Older branches see the old lock throughout light jobs, shared browser work and
-  exclusives. An old branch's lock counts as exclusive here. The merge lock is separate.
+  ended (D302). Never remove the folder. Older branches see the old lock throughout shared browser work,
+  exclusives and light jobs unless a light job reports it could hold only the record (`gates-and-deploy.md`).
+  An old branch's lock counts as exclusive here. The merge lock is separate.
 - The guard ([PUSH-LOCK-GUARD], D976) refuses unbooked full runs, builds and single files during another chat's
   exclusive, pushes landing on `main` and pushes during the branch's checks. When GitHub cannot be reached it lets
   a push through with a note. Keep these rules even without hooks.

@@ -22,8 +22,8 @@
       Changed holder, overdue, unknown or past the cut-off: send. --anyway skips the PC checks (the owner's
       word, or a walk the PC cannot take at all).
    3. THE GITHUB CHECKS. This commit's own walk job must be the one with Windows and the time zone (a branch that has not
-      brought main in sends the old job, and a Linux machine's letters); at most two sends at once across every chat — the
-      account's machines also run every pull request's checks, which gate merges.
+      brought main in sends the old job, and a Linux machine's letters). Reserve one of two sends across updated
+      checkouts. Older senders see only the runs already listed by GitHub until step 5.
    4. THE SEND. The current commit is pushed to a fresh branch, walk/<chat>-<UTC time>-<random>, never the job's
       own branch: a push there restarts its pull request's checks (D151), and two sends on one branch would queue behind
       each other (the job's queue is per branch). The walk job starts there on Windows, at this PC's offset from UTC
@@ -45,7 +45,6 @@ import { join, dirname, posix, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkScripts, checkInputs, jobTimes, shown, checkZone, ZONE_RE } from './walk-trial.mjs'
 import { createPC, CUTOFF_MS, MAX_SENDS } from '../pc-places.mjs'
-import { mixedSender, senderAdvice } from '../pc-sender.mjs'
 export { CUTOFF_MS, MAX_SENDS }
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -352,8 +351,6 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
   }
 
   // 3. the GitHub checks
-  const old = mixedSender(must('git',['worktree','list','--porcelain','-z'],'checking open walk senders'))
-  if (old) { log(senderAdvice + ' Different copy: ' + old); return 3 }
   const runs = JSON.parse(gh(['run', 'list', '--workflow', 'walk-trial.yml', '--limit', '100', '--json', 'headBranch,status'], 'listing the walk runs'))
   const workflowText = must('git', ['show', `${commit}:.github/workflows/walk-trial.yml`], 'reading the walk job')
   const zone = zoneOf(new Date().getTimezoneOffset())

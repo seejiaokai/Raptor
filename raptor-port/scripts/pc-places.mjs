@@ -8,7 +8,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync,
   rmdirSync, unlinkSync, watch, writeFileSync } from 'node:fs'
-import { hostCommand, LOCK, BEAT_MS, STALE_MS, status, tryTake, beat, mayBeat, branchName, mySession, kindOf,
+import { hostCommand, LockUnavailable, LOCK, BEAT_MS, STALE_MS, status, tryTake, beat, mayBeat, branchName, mySession, kindOf,
   breakReason, breakLock, portBusy, typicalMs, readHistory, historyFile, release } from './gatelock.mjs'
 import { livePorts, liveLight, claimPort, returnPort } from './pc-record.mjs'
 
@@ -163,7 +163,9 @@ const exclusive = t => t.type === 'exclusive'
 const partial = t => t.type === 'live' || t.type === 'browser'
 const queued = t => t.started == null
 const active = t => !queued(t)
-const shared = t => active(t) && !exclusive(t)
+// A sandboxed light job still counts in the record, but cannot renew
+// the bridge or keep another job's bridge alive after that job finishes.
+const usesBridge = t => active(t) && !exclusive(t) && !(light(t) && t.recordOnly)
 const running = data => data.tickets.filter(active)
 const waiting = data => data.tickets.filter(queued)
 const same = (a, b) => a.session !== 'unknown' && b.session !== 'unknown'
@@ -298,7 +300,7 @@ export function createPC(options = {}) {
       const result = fn(data, remove, time)
       data.tickets = data.tickets.filter(t => !t.legacy)
       write(file, data, quick)
-      if (!data.tickets.some(shared) && isBridge(legacy(lock))) bridge(lock, false)
+      if (!data.tickets.some(usesBridge) && isBridge(legacy(lock))) bridge(lock, false)
       return result
     }, quick)
   }
@@ -328,7 +330,7 @@ export function createPC(options = {}) {
       }
       const held = running(data).map(show)
       return { held, free: PLACES - sum(held), reserve: RESERVE, exclusive: held.find(exclusive) ?? null,
-        queue: waiting(data).map(show), bridge: held.some(shared) && isBridge(legacy(lock)),
+        queue: waiting(data).map(show), bridge: held.some(usesBridge) && isBridge(legacy(lock)),
         light: held.filter(light), ports: livePorts(root), notes: data.notes, sends: data.sends }
     })
   }
@@ -404,7 +406,14 @@ export function createPC(options = {}) {
           if (t.manual) t.pid = null
         } else if (light(t)) {
           const count = holders.filter(light).length + liveLight(root).length
-          if (count >= LIGHT || !bridge(lock, true)) return defer()
+          if (count >= LIGHT) return defer()
+          try {
+            if (!bridge(lock, true)) return defer()
+          } catch (e) {
+            if (!(e instanceof LockUnavailable)) throw e
+            t.recordOnly = true
+            log('The old lock was not held. This light job counts in the PC record only.')
+          }
           t.alsoLight = count
         } else if (t.pool || t.noPort) {
           if (!bridge(lock, true)) return defer()
@@ -455,7 +464,7 @@ export function createPC(options = {}) {
     return change((data, _, time) => {
       const t = data.tickets.find(t => t.id === id && active(t))
       if (!t || !same(t, identity) && t.pid !== process.pid) return false
-      if (shared(t) && !bridge(lock, true)) return false
+      if (usesBridge(t) && !bridge(lock, true)) return false
       if (exclusive(t) && !beat(lock)) return false
       t.last = time
       if (child) { t.child = child; t.childAt = time }

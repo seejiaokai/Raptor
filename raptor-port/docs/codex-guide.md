@@ -84,9 +84,10 @@ script is built, in Git Bash:
      The startup check catches bare installs and books direct walk launches. Use `npm run pc -- ci` or
      `npm run pc -- install …` and the walk command in `walk-scripts.md` §1 even without it. A bare install
      or direct launch in a shell without either protection can go uncounted.
-     `--add-dir` opens only the record. A booking also needs the old lock beside it until step 5. If the sandbox
-     refuses the lock, the command stops before work starts. The host runs the printed command from this copy's
-     `raptor-port` outside the sandbox, e.g. `node scripts/gatelock.mjs exec "host — checks" -- npm run build`.
+     `--add-dir` opens only the record. If the sandbox refuses the old lock beside it, a light job such as
+     `npm run build` or one unit file still books a light place and reports that the old lock was not held.
+     Browser places and exclusive runs still need that lock until step 5. If refused, the host runs the printed
+     command from this copy's `raptor-port` outside the sandbox. See `gates-and-deploy.md` for the changeover risks.
      Keep the home folder private. A second grant on an existing lock cannot cover its removal and re-creation.
 
      About 90 seconds in, it checks the log has grown past its first lines; a log missing, or older than this run,

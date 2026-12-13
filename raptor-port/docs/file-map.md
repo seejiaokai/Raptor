@@ -1347,7 +1347,7 @@ Empty since 10 Dec 26 (chat 339): every one of the 172 has its row. The heading 
 | `scripts/pc-worker.mjs` + `scripts/pc-tree.cs` | Register a Windows supervisor before starting work and keep the process tree in a job until it finishes. |
 | `scripts/pc-browser.mjs` | Node startup check for direct walks and hookless installs. |
 | `scripts/pc-install.mjs` | Install commands and package lookup shared by the guard and Node startup. |
-| `scripts/pc-sender.mjs` | Checks for different walk senders in open copies during changeover. |
+| `scripts/pc-sender.mjs` | The guard and startup check use it to recognise an older walk sender at launch. |
 | `scripts/pc-fixes.test.mjs` + `scripts/pc-test-cpu.mjs` | Step 4 review regressions on disposable records and CPU samples for isolated command tests. |
 | `scripts/pc-record.mjs` + `src/testing/pc-record.test.ts` | Vitest setup, step 2 measurement records and shared port allocator (4600–4649). |
 | `scripts/handpass/walk-late.mjs` | [PC-PLACES] step 4. Books each browser, serves automatic previews and checks live presses. The traffic and shared drivers refuse conflicting `HP_URL` and `WALK_PORT` ports and time page and locator pictures saved to disk in contexts they watch. A context a script opens itself goes unmeasured. Each folder's `walk-lateness.jsonl` records the worse driver delay from just before and just after capture and the page's worst and most recent delays. Only the driver decides which groups to repeat. The walk reports them at exit and `walk-send.mjs` reports late counts by folder after download. |

@@ -172,10 +172,14 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
 - GitHub's build and Pages checkouts omit `scripts/handpass/`. Only the unit checkout restores four drivers.
   Load those fixtures at test runtime. A fresh local cache still sees files absent on GitHub.
 - **PC bookings and the old lock** (D228, D3994, D4000). See `shipping-steps.md` §The checks. Every checkout uses
-  `~/.raptor-gates-lock.record`. An old branch sees every local booking's bridge in `~/.raptor-gates-lock` as a live
-  lock. Leave it alone. If the last holder was killed, run `node scripts/gatelock.mjs status` here to clear dead
+  `~/.raptor-gates-lock.record`. Older branches see the bridge in `~/.raptor-gates-lock` as a live lock.
+  Leave it alone. If the last holder was killed, run `node scripts/gatelock.mjs status` here to clear dead
   tickets. The guard checks for dead holders after three missed beats. A hand hold still needs `beat`. An old
   branch's lock stops new admissions. Older unbooked single checks still need coordination until changeover.
+  If the sandbox can write the record but cannot hold the bridge, a light job reports that the old lock was
+  not held. It still counts towards the four light places and waits behind a running exclusive. Until step 5
+  removes the bridge, an older branch could start a heavy run alongside an Astra build or unit file.
+  Browser places and exclusive runs still refuse without the lock and print the command for the host.
   An empty old lock can mean its owner paused before writing its name. Bookings leave it in place. Only after
   confirming that process ended, use `node scripts/gatelock.mjs release` here. Never force a release from an old copy.
   Windows builds, wrapped installs and exclusive commands use the system .NET Framework compiler for a temporary
@@ -183,11 +187,10 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   To keep a Tracker preview, build and serve it separately on a reserved port (`shipping-steps.md` §The checks).
   Set `APP_URL=http://localhost:<port>/` for the exclusive smoke run. Without that address `--keep` is refused
   before the build because the supervisor waits for every child, including a server left running.
-- **Two GitHub sends across all chats** (D3993). Finish earlier sends and bring the updated sender and its
-  booking scripts into every open checkout before switching over. The sender checks the Git worktree list
-  before reserving a send. A different sender stops it. The updated guard and startup check also refuse
-  an old sender. An old copy running alone with neither check sees only runs GitHub already lists. It can
-  exceed the limit. Keep it out of use, including separate clones that Git's worktree list cannot see.
+- **Two GitHub sends** (D3993). Updated senders reserve up to two places together, counting runs GitHub
+  already lists. An older checkout can stay open. The updated guard and startup check still refuse to run
+  an older sender. Until step 5, an older branch using its own sender cannot see new reservations and could
+  start a third send. That can queue one extra GitHub job without changing the walk's result.
 - **Install through `npm run pc -- ci` or `npm run pc -- install …`.** npm calls this project's preinstall too late.
   The guard and startup check follow npm to the package from a subfolder and recognise aliases and `--prefix`.
   A shell with neither protection can start an uncounted install or browser. Use the wrappers even there.
