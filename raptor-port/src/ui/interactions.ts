@@ -1875,7 +1875,7 @@ export function routeClick(e: MouseEvent) {
     /* …AND HOW MANY OF THE INPUTS IT PUT BACK STILL NEED AN OIL ANSWER — with the one list of them opened for the days
        that need it (owner D818, 13 Oct 26 — "B"; D862). The load is made, then says so: ui/oilputback.ts. */
     const need = oilAfter()
-    if (need) noteOilPlan(bannerSurface, di, 'load')
+    if (need) noteOilPlan(bannerSurface, di)
     const saidAll = said + oilNeedSaid(need)
     logAction(di, saidAll)
     HOOKS.toast(saidAll)
