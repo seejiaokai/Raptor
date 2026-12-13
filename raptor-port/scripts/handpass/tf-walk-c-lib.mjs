@@ -1,18 +1,24 @@
-/* [TRAFFIC-FROZEN] walker C's own driver (3 Dec 26). Port 4196, the frozen build .tmp/tf-walk-dist.
-   D = Chromium 1536x864 at 1.25; P = WebKit 402x874 touch. Pictures under docs/img/handpass/2026-12-03-traffic-frozen/C/<run>/. */
+/* [TRAFFIC-FROZEN] walker C's own driver (3 Dec 26).
+   D = Chromium 1536x864 at 1.25; P = WebKit 402x874 touch. */
 import { existsSync, mkdirSync, writeFileSync, appendFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { basename, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, webkit } from '@playwright/test'
+import { walkPreview, watchLateness } from './walk-late.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const ROOT = resolve(HERE, '../..')
-export const BASE = 'http://localhost:4196'
+// [PC-PLACES] step 2 (D3994, D4000). Guessing the preview can give a
+// clean walk of another chat's build. GitHub already names its own URL.
+export const BASE = walkPreview()
 const CHROMIUM = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium'
 const launchOptions = existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {}
 
 export function picDir(run) {
-  const d = resolve(ROOT, 'docs/img/handpass/2026-12-03-traffic-frozen/C', run)
+  const base = process.env.HP_SHOTS
+  if (!base) throw new Error("HP_SHOTS is not set: a walk's pictures go to D:/raptor-work/<chat>/walks/<date>-<job>/ (his D3374, raptor-port/docs/walk-scripts.md §5)")
+  // The single-group GitHub job already includes the run in its folder.
+  const d = basename(base) === run ? resolve(base) : resolve(base, run)
   mkdirSync(d, { recursive: true })
   return d
 }
@@ -34,6 +40,8 @@ export async function openWorld(size, who = 'a') {
 }
 
 export async function newTab(ctx, errors) {
+  // Both sizes enter here, as do later tabs sharing the same clock.
+  await watchLateness(ctx)
   const page = await ctx.newPage()
   page.setDefaultTimeout(10000)
   page.on('console', m => { if (m.type() === 'error') errors.push('[console] ' + m.text()) })
