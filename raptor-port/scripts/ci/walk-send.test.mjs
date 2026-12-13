@@ -3,7 +3,7 @@
    spare branch of its own, never with unsaved work, at most two at once, in his time zone. Run: node --test. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { routeFor, nextRoute, CUTOFF_MS, PICKUP_MS, sendBranch, activeSends, checkSend, checkZone, zoneOf, MAX_SENDS, walkPickedUp, sendForm, main } from './walk-send.mjs'
@@ -112,8 +112,11 @@ test('untracked scripts and source refuse a send', () => {
 
 test('phone arguments stay on the PC', () => {
   const why = args => sendForm({ scripts: script, args, port: '4196', pictures }, { isFile: () => true }).why
-  for (const args of ['P', 'phone', 'WebKit', 'D p', 'PHONE extra']) assert.match(why(args).join(), /phone|desktop/i)
-  for (const args of ['D', '', 'extra']) assert.deepEqual(why(args), [])
+  for (const args of ['P', 'phone', 'WebKit', 'D p', 'PHONE extra', 'both', 'iphone', 'M', 'd', '', 'extra', 'D P',
+    'D phone', 'D WEBKIT', 'D Both', 'D iPhone', 'D iOS', 'D mobile', 'D m', 'D Tablet']) {
+    assert.match(why(args).join(), /phone|desktop/i, 'expected refusal for ' + JSON.stringify(args))
+  }
+  for (const args of ['D', 'desk', 'Desktop', 'extra DESK']) assert.deepEqual(why(args), [])
 })
 
 test('a short wait ends when free, overdue, replaced or out of time', () => {
@@ -133,6 +136,7 @@ function fixture(t, options = {}) {
   const out = options.missing ? join(dir, 'new') : dir
   const calls = [], lines = [], locks = [...(options.locks || [])]
   let clock = 0, branch, stopping = false, failures = options.failures || 0
+  let pendingStops = options.pendingStops || 0
   const ok = data => ({ status: 0, stdout: typeof data === 'string' ? data : JSON.stringify(data) })
   const fail = { status: 1, stderr: 'refused' }
   const run = (cmd, args) => {
@@ -141,18 +145,21 @@ function fixture(t, options = {}) {
     if (cmd === process.execPath) return ok(locks.shift() ?? { held: false })
     if (cmd === 'git') {
       if (action === 'rev-parse') return ok(commit)
-      if (action === 'status') return ok('')
+      if (action === 'status') return ok(options.dirty || '')
       if (action === 'ls-files') return ok(options.untracked || '')
       if (action === 'cat-file') return options.absent ? fail : ok('')
-      if (action === 'show') return ok(workflowText)
+      if (action === 'show') return ok(options.workflowText ?? workflowText)
       if (action === 'push') return ok(options.exists ? '=\tfrom:to\t[up to date]\n' : '*\tfrom:to\t[new branch]\n')
     }
     if (cmd === 'gh') {
       if (action === 'run') {
         branch = args[args.indexOf('--ref') + 1]
-        return ok('')
+        return options.dispatchError ? fail : ok('')
       }
-      if (action === 'list' && !args.includes('--branch')) return ok((options.runs || []).slice(0, Number(args[args.indexOf('--limit') + 1])))
+      if (action === 'list' && !args.includes('--branch')) {
+        if (options.listError) throw new Error('cannot list walks')
+        return ok((options.runs || []).slice(0, Number(args[args.indexOf('--limit') + 1])))
+      }
       if (action === options.fault && failures-- > 0) throw new Error('read failed')
       if (action === 'list') {
         const match = { databaseId: 42, headBranch: branch, headSha: commit, url }
@@ -164,6 +171,7 @@ function fixture(t, options = {}) {
         return ok({ jobs: [options.queued ? pending : job] })
       }
       if (action === 'view') {
+        if (stopping && pendingStops-- > 0) return ok({ status: 'in_progress' })
         if (stopping && !options.stillRunning) return ok({ status: 'completed', conclusion: 'cancelled' })
         return ok(options.queued || options.late ? { status: 'queued' } : job)
       }
@@ -175,14 +183,54 @@ function fixture(t, options = {}) {
     }
     throw new Error('unexpected command ' + cmd + ' ' + args.join(' '))
   }
-  const send = () => main(['--chat', '381', '--scripts', script, '--pictures', pictures, '--out', out,
-    ...(options.locks ? [] : ['--anyway'])], {
+  const send = (destination = out) => main(['--chat', '381', '--scripts', script, '--pictures', pictures, '--out', destination,
+    ...(options.locks ? [] : ['--anyway']), ...(options.dryRun ? ['--dry-run'] : [])], {
     isFile: path => path === script,
     run, now: () => Date.parse(job.created_at) + clock, sleep: async ms => { clock += ms }, log: line => lines.push(line),
   })
   return { send, out, calls, lines, time: () => clock, pushes: () => calls.filter(c => c[1] === 'push'),
     cancels: () => calls.filter(c => c[2] === 'cancel').map(c => c[3]) }
 }
+
+for (const [name, options, code] of [
+  ['PC free', { locks: [held, { held: false }] }, 5],
+  ['dry run', { dryRun: true }, 0],
+]) {
+  test(name + ' restores the output folder', async t => {
+    for (const missing of [false, true]) {
+      const f = fixture(t, { ...options, missing })
+      assert.equal(await f.send(), code)
+      assert.deepEqual(f.pushes(), [])
+      if (missing) assert.equal(existsSync(f.out), false)
+      else assert.deepEqual(readdirSync(f.out), [])
+    }
+  })
+}
+
+test('retry after refusal can reuse the folder', async t => {
+  const f = fixture(t, { dirty: ' M src/a.ts' })
+  assert.equal(await f.send(), 1)
+  assert.match(f.lines.join('\n'), /unsaved/)
+  assert.equal(await fixture(t).send(f.out), 0)
+})
+
+test('GitHub refusals release the claim', async t => {
+  const busy = Array(MAX_SENDS).fill({ headBranch: 'walk/x', status: 'queued' })
+  for (const [options, code] of [[{ workflowText: '' }, 1], [{ runs: busy }, 3], [{ exists: true }, 1]]) {
+    const f = fixture(t, { ...options, missing: true })
+    assert.equal(await f.send(), code)
+    assert.ok(!f.calls.some(c => c[1] === 'workflow'))
+    assert.equal(existsSync(f.out), false)
+  }
+})
+
+test('an error before dispatch preserves new files', async t => {
+  const f = fixture(t, { missing: true, locks: [held, { held: true }], listError: true })
+  const pending = f.send()
+  writeFileSync(join(f.out, 'other.txt'), 'keep')
+  await assert.rejects(pending, /cannot list walks/)
+  assert.deepEqual(readdirSync(f.out), ['other.txt'])
+})
 
 test('a listed script absent from the commit stops before push', async t => {
   const f = fixture(t, { absent: true })
@@ -207,6 +255,36 @@ test('old pictures stay untouched and stop the push', async t => {
   assert.equal(readFileSync(old, 'utf8'), 'old')
   assert.deepEqual(readdirSync(f.out), ['old.png'])
   for (const missing of [true, false]) assert.equal(await fixture(t, { missing }).send(), 0)
+})
+
+test('a second send cannot claim the same folder before download', async t => {
+  const first = fixture(t, { missing: true }), second = fixture(t)
+  assert.deepEqual(await Promise.all([first.send(), second.send(first.out)]), [0, 1])
+  assert.deepEqual(second.pushes(), [])
+})
+
+test('unsaved work is refused before waiting for the PC', async t => {
+  const f = fixture(t, { dirty: ' M src/a.ts', locks: [held, { held: false }] })
+  const code = await f.send()
+  assert.equal(f.time(), 0)
+  assert.equal(code, 1)
+  assert.match(f.lines.join('\n'), /unsaved/)
+  assert.ok(!f.calls.some(c => c[0] === 'gh' || c[0] === process.execPath))
+})
+
+test('HP_STATE keeps a saved world on the PC', async t => {
+  const f = fixture(t)
+  const old = process.env.HP_STATE
+  process.env.HP_STATE = join(f.out, 'saved.json')
+  try {
+    assert.equal(await f.send(), 1)
+    assert.match(f.lines.join('\n'), /HP_STATE/)
+    assert.ok(!f.calls.some(c => c[0] === 'gh'))
+    assert.deepEqual(f.pushes(), [])
+  } finally {
+    if (old === undefined) delete process.env.HP_STATE
+    else process.env.HP_STATE = old
+  }
 })
 
 test('waits for a free PC and sends if another holder takes it', async t => {
@@ -258,6 +336,40 @@ for (const fault of ['jobs', 'list', 'view']) {
   })
 }
 
+test('the send command has no fixed GitHub address', () => {
+  const source = readFileSync(new URL('./walk-send.mjs', import.meta.url), 'utf8')
+  assert.equal(source.includes('github.com/'), false)
+})
+
+function checkRunWarning(f) {
+  const branch = f.calls.find(c => c[1] === 'workflow')[5]
+  const warning = f.lines.find(line => /may still be going/.test(line)) || ''
+  assert.match(warning, /may still be going/)
+  assert.ok(warning.includes(`gh run list --workflow walk-trial.yml --branch ${branch}`), warning)
+  return warning
+}
+
+test('failed discovery warns where to find the spare branch', async t => {
+  const f = fixture(t, { fault: 'list', failures: Infinity })
+  await assert.rejects(f.send(), /read failed/)
+  checkRunWarning(f)
+  assert.equal(f.calls.filter(c => c.includes('--branch')).length, 4)
+  assert.deepEqual(f.cancels(), [])
+  assert.doesNotMatch(f.lines.join('\n'), /walk it on the PC/)
+})
+
+test('a dispatch error cancels only the matching run', async t => {
+  const f = fixture(t, { dispatchError: true, wrong: [
+    { databaseId: 40, headBranch: 'walk/other', headSha: commit }, { databaseId: 41, headSha: 'other' },
+  ] })
+  await assert.rejects(f.send(), /starting the walk job failed/)
+  assert.deepEqual(readdirSync(f.out), ['.walk-send-claim'])
+  assert.deepEqual(f.cancels(), ['42'])
+  assert.match(f.lines.join('\n'), /cancelled/)
+  assert.doesNotMatch(f.lines.join('\n'), /walk it on the PC/)
+  assert.equal(f.calls.filter(c => c[1] === 'workflow').length, 1)
+})
+
 test('three failed jobs reads cancel the unfinished run', async t => {
   const f = fixture(t, { fault: 'jobs', failures: Infinity })
   await assert.rejects(f.send(), /read failed/)
@@ -271,8 +383,7 @@ test('refused cancellation never sends a second walk to the PC', async t => {
   assert.equal(await f.send(), 1)
   assert.deepEqual(f.cancels(), ['42'])
   assert.doesNotMatch(f.lines.join('\n'), /cancelled|walk it on the PC/)
-  assert.match(f.lines.join('\n'), /may still be/)
-  assert.ok(f.lines.join('\n').includes(url))
+  assert.ok(checkRunWarning(f).includes(url))
 })
 
 test('one pickup deadline includes late discovery', async t => {
@@ -288,9 +399,17 @@ test('a walk first started past the deadline is stopped', async t => {
   assert.deepEqual(f.cancels(), ['42'])
 })
 
+test('a stop confirmed after ten pending reads returns to the PC', async t => {
+  const f = fixture(t, { queued: true, pendingStops: 10 })
+  assert.equal(await f.send(), 4)
+  assert.deepEqual(f.cancels(), ['42'])
+  assert.equal(f.time(), PICKUP_MS + 30_000)
+})
+
 test('an accepted stop still needs confirmation before walking locally', async t => {
   const f = fixture(t, { queued: true, stillRunning: true })
   assert.equal(await f.send(), 1)
+  assert.equal(f.time(), PICKUP_MS + 87_000)
   assert.deepEqual(f.cancels(), ['42'])
   assert.match(f.lines.join('\n'), /may still be/)
   assert.ok(f.lines.join('\n').includes(url))

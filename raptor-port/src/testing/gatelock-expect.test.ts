@@ -61,13 +61,38 @@ describe('the lock’s expected finish', () => {
     expect(readHistory(historyFile(lock))).toEqual([])
   })
 
-  it('a manual release leaves another known session’s hold alone', () => {
+  it('a manual release of a stopped run records nothing', () => {
+    const lock = fresh()
+    expect(tryTake('a — x', lock, 999999999, 'k')).toBe(true)
+    expect(cli(lock, ['release']).status).toBe(0)
+    expect(existsSync(lock)).toBe(false)
+    expect(readHistory(historyFile(lock))).toEqual([])
+  })
+
+  it('release succeeds when there is no lock', () => {
+    const lock = fresh()
+    const r = cli(lock, ['release'])
+    expect(r.status, r.stdout).toBe(0)
+    expect(r.stdout.trim()).toBe('gatelock: no lock to release')
+    expect(readHistory(historyFile(lock))).toEqual([])
+  })
+
+  it('release clears a folder with no owner file', () => {
+    const lock = fresh()
+    mkdirSync(lock)
+    const r = cli(lock, ['release'])
+    expect(existsSync(lock)).toBe(false)
+    expect(r.status).toBe(0)
+    expect(readHistory(historyFile(lock))).toEqual([])
+  })
+
+  it('a successor can release and record a hand-taken lock', () => {
     const lock = fresh()
     expect(cli(lock, ['take', 'a — x', '--kind', 'k'], { CLAUDE_CODE_HOST_SESSION_ID: 'one' }).status).toBe(0)
     const r = cli(lock, ['release'], { CLAUDE_CODE_HOST_SESSION_ID: 'two' })
-    expect(existsSync(lock)).toBe(true)
-    expect(r.status).toBe(1)
-    expect(readHistory(historyFile(lock))).toEqual([])
+    expect(existsSync(lock)).toBe(false)
+    expect(r.status).toBe(0)
+    expect(readHistory(historyFile(lock)).map(x => x.kind)).toEqual(['k'])
   })
 
   for (const field of ['kind', 'who']) {

@@ -6,13 +6,32 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { checkInputs, waitServed, checkScripts, jobTimes, shown, readJobsFile } from './walk-trial.mjs'
-import { writeFileSync, mkdtempSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 const GOOD = { script: 'scripts/handpass/tf-walk-c-g4.mjs', args: 'D', port: '4196', pictures: 'docs/img/handpass/2026-12-03-traffic-frozen/C/g4-D' }
 const disk = (files = [GOOD.script], dirs = []) => ({ isFile: (p) => files.includes(p), exists: (p) => files.includes(p) || dirs.includes(p) })
 const why = (t, d = disk()) => checkInputs(t, d).why.join(' | ')
+
+// Only assignments before the script starts in its own step reach the shared walk driver.
+function beforeWalk(step, command) {
+  const workflow = readFileSync(new URL('../../../.github/workflows/walk-trial.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
+  const body = workflow.split('      - name: ' + step + '\n')[1]?.split('\n      - ')[0] || ''
+  assert.ok(body.includes(command), step)
+  return body.slice(0, body.indexOf(command))
+}
+
+test('Linux passes the pictures folder and port to the walk', () => {
+  const setup = beforeWalk('Walk', 'node "$W_SCRIPT"')
+  assert.match(setup, /^ +export HP_SHOTS="\$PWD\/\$W_PICTURES" HP_URL="http:\/\/localhost:\$W_PORT"$/m)
+})
+
+test('Windows passes the pictures folder and port to the walk', () => {
+  const setup = beforeWalk('Serve and walk', '& node $env:W_SCRIPT')
+  assert.match(setup, /^ +\$env:HP_SHOTS = Join-Path \(Get-Location\) \$env:W_PICTURES$/m)
+  assert.match(setup, /^ +\$env:HP_URL = "http:\/\/localhost:\$env:W_PORT"$/m)
+})
 
 test('the trial\'s own defaults pass', () => {
   const r = checkInputs(GOOD, disk())

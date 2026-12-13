@@ -9,7 +9,7 @@
  *
  *   node raptor-port/scripts/gatelock.mjs status               who holds it, if anyone
  *   node raptor-port/scripts/gatelock.mjs take "<who — what>"  wait until free (checks every 30 s), then take it
- *   node raptor-port/scripts/gatelock.mjs release [--failed]   give it back, skipping the measurement on failure
+ *   node raptor-port/scripts/gatelock.mjs release [--failed]   clear any lock, recording only a hand-taken hold without --failed
  *   node raptor-port/scripts/gatelock.mjs run [--from raptor-port] [--logs <dir>]
  *        take it, run the whole gate set in order into log files, print one line per gate, ALWAYS release.
  *        The browser tests use E2E_PORT from the environment (each parallel chat its own port); with none set, a port
@@ -112,19 +112,20 @@ function recordHold(lock, s, now = Date.now()) {
 /* A RUN RELEASES ONLY ITS OWN LOCK (the narrow read, 2 Nov 26): a run that outlived its heartbeat's ceiling may have had
    its lock broken as stale and taken by another chat; when it finally ends, a plain release would delete THAT chat's lock
    and let a third run start beside it. So `run`, `exec` and their signal path release only a lock whose owner file still
-   names their own process. A manual release has only the session to go by when both copies know it. */
+   names their own process. A successor chat can clear a stopped run by hand, but only the run knows it succeeded. */
 export function release(lock = LOCK, record = true, pid = null) {
   let owner = ''
-  try { owner = readFileSync(join(lock, 'owner.txt'), 'utf8') } catch { return false }
+  try { owner = readFileSync(join(lock, 'owner.txt'), 'utf8') } catch (e) {
+    if (pid != null) return false
+    if (e.code !== 'ENOENT') throw e
+    if (!existsSync(lock)) return false
+  }
   if (pid != null) {
     if (!new RegExp(`^holder-pid: ${pid}$`, 'm').test(owner)) return false
-  } else {
-    const session = /^session: (.+)$/m.exec(owner)?.[1]
-    if (session && session !== 'unknown' && mySession() !== 'unknown' && session !== mySession()) return false
   }
   // No more file work before removal: a waiter could have taken over a stale lock during a history write.
   rmSync(lock, { recursive: true, force: true })
-  if (record) recordHold(lock, { owner })
+  if (record && (pid != null || !/^holder-pid:/m.test(owner))) recordHold(lock, { owner })
   return true
 }
 export function releaseIfMine(lock = LOCK, pid = process.pid, record = true) {
@@ -336,7 +337,7 @@ if (isMain) {
   else if (verb === 'take') { await take(who || 'a chat', { kind: opt('--kind') }); console.log('gatelock: taken') }
   else if (verb === 'release') {
     if (release(LOCK, !ours.includes('--failed'))) console.log('gatelock: released')
-    else { console.log('gatelock: no matching owner — not released'); process.exitCode = 1 }
+    else console.log('gatelock: no lock to release')
   }
   else if (verb === 'beat') {
     const s = status()
