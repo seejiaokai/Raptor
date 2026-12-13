@@ -56,13 +56,16 @@ for (const name of ['chromium', 'firefox']) {
 
   test(name + ' checks scaled windows only with a null viewport', async () => {
     const engine = fake()[name]
-    const args = ['--window-size=822,864', '--force-device-scale-factor=1.25']
-    const narrow = await engine.launch({ args })
-    const wide = await engine.launch({ args: ['--window-size=1536,864', args[1]] })
-    await wide.newContext({ viewport: null })
+    const launch = width => engine.launch({ args: ['--force-device-scale-factor=1.25', '--window-size=' + width + ',800'] })
+    for (const width of [1000, 822, 1536]) {
+      const browser = await launch(width)
+      await browser.newContext({ viewport: null })
+      await browser.newPage({ viewport: null })
+    }
+    const narrow = await launch(820)
     await narrow.newContext({ viewport: { width: 1200, height: 700 } })
-    await assert.rejects(narrow.newContext({ viewport: null }), refused('657.6'))
-    await assert.rejects(narrow.newPage({ viewport: null }), refused('657.6'))
+    await assert.rejects(narrow.newContext({ viewport: null }), refused('820 CSS px'))
+    await assert.rejects(narrow.newPage({ viewport: null }), refused('820 CSS px'))
     const unscaled = await engine.launch({ args: ['--window-size=820,864'] })
     await assert.rejects(unscaled.newContext({ viewport: null }), refused('820'))
   })
@@ -73,8 +76,22 @@ for (const name of ['chromium', 'firefox']) {
       viewport: null, args: ['--force-device-scale-factor=1.25', '--window-size=' + width + ',864'],
     })
     await open(1536)
-    await assert.rejects(open(822), refused('657.6'))
-    await assert.rejects(open(1025), refused('820'))
+    await open(822)
+    await open(1025)
+    await assert.rejects(open(820), refused('820 CSS px'))
+  })
+
+  test(name + ' allows for the frame on headed windows', async () => {
+    const engine = fake()[name]
+    const options = width => ({ headless: false, args: ['--window-size=' + width + ',800'] })
+    const open = async width => (await engine.launch(options(width))).newContext({ viewport: null })
+    const persistent = width => engine.launchPersistentContext('dir', { ...options(width), viewport: null })
+    for (const start of [open, persistent]) {
+      await start(840)
+      await assert.rejects(start(830), refused('814 CSS px'))
+      await assert.rejects(start(836), refused('820 CSS px'))
+      await start(837)
+    }
   })
 
   test(name + ' protects resizing on direct, context and persistent pages', async () => {
@@ -102,15 +119,17 @@ function walkEnv(t) {
     RAPTOR_GATE_LOCK: join(dir, 'lock'), RAPTOR_GATE_HISTORY: join(dir, 'history') }
 }
 
-test('a caught WebKit refusal still fails the walk and names the skipped part', t => {
-  const env = walkEnv(t)
-  const script = "import { webkit } from 'playwright'; try { await webkit.launch() } catch {}"
-  const r = spawnSync(process.execPath, ['--import', './scripts/ci/desktop-only.mjs', '--input-type=module', '-e', script],
-    { env, encoding: 'utf8', timeout: 20_000 })
-  assert.equal(r.status, 4, r.stderr)
-  assert.equal(r.stderr.trim(), 'a phone part was refused on GitHub — walk it on the PC (D3993)')
-  assert.equal(readFileSync(join(env.HP_SHOTS, 'PHONE-REFUSED.txt'), 'utf8').trim(), 'webkit.launch')
-})
+for (const code of [0, 1]) {
+  test('a caught WebKit refusal forces 4 and records own exit ' + code, t => {
+    const env = walkEnv(t)
+    const script = "import { webkit } from 'playwright'; try { await webkit.launch() } catch {}" + (code ? 'process.exit(1)' : '')
+    const r = spawnSync(process.execPath, ['--import', './scripts/ci/desktop-only.mjs', '--input-type=module', '-e', script],
+      { env, encoding: 'utf8', timeout: 20_000 })
+    assert.equal(r.status, 4, r.stderr)
+    assert.equal(r.stderr.trim(), 'a phone part was refused on GitHub — walk it on the PC (D3993)')
+    assert.equal(readFileSync(join(env.HP_SHOTS, 'PHONE-REFUSED.txt'), 'utf8').trim(), "webkit.launch\nwalk's own exit: " + code)
+  })
+}
 
 test('node preload stops WebKit through both Playwright imports', t => {
   const env = walkEnv(t)

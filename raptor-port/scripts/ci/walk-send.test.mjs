@@ -284,7 +284,8 @@ function fixture(t, options = {}) {
         if (options.phone) {
           const folder = join(args.at(-1), 'walk-trial-windows-1')
           fs.mkdirSync(folder)
-          writeFileSync(join(folder, 'PHONE-REFUSED.txt'), 'webkit.launch\n')
+          const exit = options.ownExit == null ? '' : "walk's own exit: " + options.ownExit + '\n'
+          writeFileSync(join(folder, 'PHONE-REFUSED.txt'), 'webkit.launch\n' + exit)
         }
         return options.noPictures ? fail : ok('')
       }
@@ -648,6 +649,16 @@ for (const conclusion of ['success', 'failure']) {
     assert.deepEqual(f.cancels(), [])
   })
 }
+
+test('a phone refusal reports a desktop failure only for a non-zero own exit', async t => {
+  for (const ownExit of [0, 1]) {
+    const f = fixture(t, { phone: true, conclusion: 'failure', ownExit })
+    assert.equal(await f.send(), 4)
+    assert.ok(f.lines.some(line => line.includes('a phone part was refused')))
+    assert.deepEqual(f.lines.filter(line => line.includes('the desktop part failed too')),
+      ownExit ? ['the desktop part failed too — read its log in ' + f.out] : [])
+  }
+})
 
 test('a failed download keeps the times and fails a green send', async t => {
   const f = fixture(t, { noPictures: true })

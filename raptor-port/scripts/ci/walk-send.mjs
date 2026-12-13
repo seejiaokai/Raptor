@@ -376,10 +376,14 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
       // Each machine's download can have its own folder. A child walk may also have been refused.
       const refused = readdirSync(out, { recursive: true, withFileTypes: true })
         .filter(file => file.isFile() && file.name === 'PHONE-REFUSED.txt')
+      let desktopFailed = false
       for (const file of refused) {
         const path = join(file.parentPath, file.name)
-        log('a phone part was refused on GitHub — walk it on the PC (D3993): ' + readFileSync(path, 'utf8').trim() + ' (' + path + ')')
+        const marker = readFileSync(path, 'utf8').trim()
+        if (/^walk's own exit: -?[1-9]\d*$/m.test(marker)) desktopFailed = true
+        log('a phone part was refused on GitHub — walk it on the PC (D3993): ' + marker + ' (' + path + ')')
       }
+      if (desktopFailed) log(`the desktop part failed too — read its log in ${resolve(out)}`)
       if (dl.status !== 0) {
         log(`no pictures came back (${(dl.stderr || '').trim().split('\n').pop()}). Check ${remote.url}`)
         return refused.length ? 4 : 1

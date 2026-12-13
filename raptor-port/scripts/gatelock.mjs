@@ -160,10 +160,13 @@ export function release(lock = LOCK, record = true, pid = null, { force = false,
     const theirs = sessionOf(owner), ours = mySession()
     const byBranch = theirs === 'unknown' || ours === 'unknown'
     if (!mayBeat({ owner }, ours, byBranch ? branchName(process.cwd()) : '')) {
-      if (!force && byBranch && !/^(?:main|\S+\/\S+)$/.test(ownerBranch(owner))) {
-        return refuse('its owner line does not start with a branch — use --force if this lock is yours')
+      if (!force) {
+        const held = 'held by ' + owner.split('\n')[0]
+        if (theirs === 'unknown' && !/^(?:main|\S+\/\S+)$/.test(ownerBranch(owner))) {
+          return refuse(held + "; its owner line does not start with '<branch> — ', so this checkout cannot tell it is yours — use --force only if it is")
+        }
+        return refuse(held + (theirs === 'unknown' ? ' on another branch' : ' in another session') + '. Use --force only if its work has ended.')
       }
-      if (!force) return refuse('held by ' + owner.split('\n')[0] + (byBranch ? ' on another branch' : ' in another session') + '. Use --force only if its work has ended.')
       record = false
     }
     // Asking git can take long enough for another chat to have taken the lock.

@@ -16,9 +16,15 @@ function once(target, install) {
 
 // A script may catch a refusal and carry on. Keep the reason with the pictures
 // and fail the process even if the walk later chooses a successful exit.
-let refused = false
-process.on('exit', () => {
-  if (refused) process.exitCode = 4
+let refused = false, marker
+process.on('exit', code => {
+  if (!refused) return
+  // Keep a desktop failure visible even though the refusal takes precedence.
+  if (marker) {
+    try { appendFileSync(marker, "walk's own exit: " + code + '\n') }
+    catch (error) { console.error('Could not record the walk exit code:', error.message) }
+  }
+  process.exitCode = 4
 })
 function recordRefusal(reason) {
   if (!refused) console.error('a phone part was refused on GitHub — walk it on the PC (D3993)')
@@ -26,20 +32,19 @@ function recordRefusal(reason) {
   const shots = process.env.HP_SHOTS
   if (shots) {
     mkdirSync(shots, { recursive: true })
-    appendFileSync(join(shots, 'PHONE-REFUSED.txt'), reason + '\n')
+    marker = join(shots, 'PHONE-REFUSED.txt')
+    appendFileSync(marker, reason + '\n')
   }
 }
 
-// With no emulated viewport the launch window determines the app's CSS width.
-function windowCssWidth(args = []) {
-  let width, scale = 1
+// Window size is already in CSS pixels. A visible window loses room to its frame.
+function windowCssWidth({ args = [], headless } = {}) {
+  let width
   for (const arg of args) {
     const size = /^--window-size=(\d+),\d+$/.exec(arg)
-    const factor = /^--force-device-scale-factor=(.+)$/.exec(arg)
     if (size) width = Number(size[1])
-    if (factor && Number(factor[1]) > 0) scale = Number(factor[1])
   }
-  return width == null ? undefined : width / scale
+  return width != null && headless === false ? width - 16 : width
 }
 
 export function desktopOnly(pw, onRefusal = recordRefusal) {
@@ -95,11 +100,11 @@ export function desktopOnly(pw, onRefusal = recordRefusal) {
     once(type, engine => {
       const launch = engine.launch, persistent = engine.launchPersistentContext
       engine.launch = async (...args) => {
-        const width = windowCssWidth(args[0]?.args)
+        const width = windowCssWidth(args[0])
         return guardBrowser(await launch.apply(engine, args), width)
       }
       engine.launchPersistentContext = async (dir, options) => {
-        checkOptions(options, windowCssWidth(options?.args))
+        checkOptions(options, windowCssWidth(options))
         return guardContext(await persistent.call(engine, dir, options))
       }
     })

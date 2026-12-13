@@ -84,16 +84,29 @@ describe('manual release', () => {
     })
   }
 
-  it('a sessionless release explains a missing branch on the owner line', () => {
+  const sessionless = { CLAUDE_CODE_HOST_SESSION_ID: '', CLAUDE_CODE_SESSION_ID: '' }
+  it('a sessionless release names the owner in another session', () => {
     const lock = fresh(), cwd = checkout(lock, 'claude/here')
-    const env = { CLAUDE_CODE_HOST_SESSION_ID: '', CLAUDE_CODE_SESSION_ID: '' }
-    expect(cli(lock, ['take', 'chat 383 — traffic walk'], env, cwd).status).toBe(0)
-    expect(status(lock)?.owner).toContain('session: unknown')
-    const r = cli(lock, ['release'], env, cwd)
+    const who = 'chat 383 — walk'
+    expect(cli(lock, ['take', who], {}, cwd).status).toBe(0)
+    expect(status(lock)?.owner).toContain('session: test-owner')
+    const r = cli(lock, ['release'], sessionless, cwd)
     expect(r.status).toBe(1)
-    expect(r.stdout).toContain('its owner line does not start with a branch — use --force if this lock is yours')
     expect(existsSync(lock)).toBe(true)
+    expect(r.stdout).toContain(`held by ${who} in another session. Use --force only if its work has ended.`)
   })
+
+  for (const who of ['chat 383 — traffic walk', 'claude/x - hyphen walk']) {
+    it('a sessionless release explains the owner line for ' + who, () => {
+      const lock = fresh(), cwd = checkout(lock, 'claude/x')
+      expect(cli(lock, ['take', who], sessionless, cwd).status).toBe(0)
+      expect(status(lock)?.owner).toContain('session: unknown')
+      const r = cli(lock, ['release'], sessionless, cwd)
+      expect(r.status).toBe(1)
+      expect(existsSync(lock)).toBe(true)
+      expect(r.stdout).toContain(`held by ${who}; its owner line does not start with '<branch> — ', so this checkout cannot tell it is yours — use --force only if it is`)
+    })
+  }
 
   it('forced release across branches records nothing', () => {
     const lock = fresh()
