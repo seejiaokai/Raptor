@@ -4,7 +4,14 @@ Each is a NEW job. Start each only once chat 388 (`claude/msq-s1-guard-340`) say
 keep off the files round 11 changes (ApprovalsPage.tsx, leavewar/approvals.ts, cellring.ts, state/undo-wire.ts,
 state/guard.ts, the Leave War period picker, the OIL tracker's award editor, the Events/Calendar holiday path) until
 388 says so. Base each fix branch on 388's newest head, never on `d4cf3f72b`. Ruling numbers: 390 holds D4010, 391
-D4011, 392 D4012 (reserved by chat 389); 393 takes the next free after checking every open branch.
+D4011, 392 D4012 (reserved by chat 389); 393 takes the next free after checking every open branch. Chat 388 took
+D4013 (13 Dec 26).
+
+**How the fixes reach him (told to him 13 Dec 26):** each fix branch is built on the unreleased multi-squadron batch, so
+it is NEVER a pull request into `main` (that would carry the whole batch). When a fix chat's fixes and reads are done,
+it asks chat 388 (or whichever chat then holds `claude/msq-s1-guard-340`) to bring its branch in; the fixes go live
+with the batch's pull request 826, on his "merge live" — not one by one. A pull request based on another branch runs
+no GitHub checks, so each fix chat runs its own area's tests on his PC before handing over.
 
 **The open question each fix chat asks him FIRST (unanswered when chat 389 ended):** who builds these fixes — Fable, as
 his rules give high-risk work in the Model B trial (D3941), or Astra (he asked "can Astra do it? And the rest reviews?"
