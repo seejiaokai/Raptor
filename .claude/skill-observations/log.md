@@ -3519,3 +3519,16 @@ Met again 12 Dec 26 (chat 370, [CHECKS-ON-GITHUB] fix round 2, the secrets self-
 **Issue:** Two blind readers (and a third) said to drop a ruling number from a guide line's citation as "a citation without a matching rule"; the fix list carried it on. Applied, the project's document checker failed at once: a line stating a ruling must also cite the later ruling that narrows it. The readers did not know the checker's rule, and the fix list was written without running the checker on it.
 **Suggested improvement:** in the guide-read brief, name the mechanical rules the document checker enforces on citations (or tell readers to run it on any wording they propose); and when a fix list is built from reviewers' document findings, run the checker against each proposed edit before listing it as a fix.
 **Principle:** reviewers judge meaning, a checker judges structure; a fix proposed by a reader is checked against the project's automated document rules before it becomes a task, so the next session does not undo it.
+
+### Observation 1345: A reader started in the same step as its brief's rewrite read the stale brief
+
+**Status:** OPEN
+**Date:** 13 Dec 26
+**Session context:** chat 383, [PC-PLACES] fix round 6 — writing the blind reader's brief and starting the reader
+**Skill:** requesting-code-review
+**Type:** open-source
+**Phase/Area:** dispatching a reviewer (the brief handed by file path)
+
+**Issue:** The brief file was first made by a text substitution on the previous round's brief, then rewritten with the file tool in the same message that launched the reader. The rewrite was refused (the file had changed on disk since it was read), the launch went ahead, and the reader started on the stale brief, which described the previous round's fixes. Caught at once from the tool results; the reader was stopped and restarted.
+**Suggested improvement:** In the section on dispatching a reviewer: write the brief, confirm the write succeeded (or read its first lines back), and only then start the reviewer, in a later step. Never put the brief's write and the reviewer's launch in one parallel batch.
+**Principle:** a hand-off by file is only as good as the file at the moment it is read; make the write and its check finish before anything that reads it starts.

@@ -825,3 +825,150 @@ My probes ran only against a scratch lock, using `RAPTOR_GATE_LOCK` and `RAPTOR_
   - Phone-sized pages are still opened unrefused by a narrow launch window with `viewport: null` (finding 2).
   - A refusal the walk catches itself ends green (finding 1).
 - **The size check refusing a desktop walk it should send:** statically, no new false refusals (the 3 new ones are correct). At runtime, desktop widths from 821 to 999 are refused (finding 2).
+
+## The narrow read of fix round 6 (commit 3799212ba) — the fifth read round, past the usual cap (chat 383)
+
+### Its brief
+
+You are a fresh, blind reader of a fix another model wrote: is each fix right and complete, and what did it break
+beside it. Keep it NARROW: the six fixes below and what each could break beside it — not a fresh review of the whole
+job. Read only: change no file, take no lock (never the real one, `C:\Users\User\.raptor-gates-lock`; a test lock in
+your own scratch folder with `RAPTOR_GATE_LOCK` and `RAPTOR_GATE_HISTORY` set is fine), push nothing, start no GitHub
+run, start no browser. Do not read `HANDOFF.md`, anything under `D:/raptor-work/` other than this brief, or any
+builder's report. Tests you may run, from `raptor-port/`: `node --test scripts/ci/walk-send.test.mjs
+scripts/ci/walk-trial.test.mjs scripts/ci/desktop-only.test.mjs` and `npx.cmd vitest run
+src/testing/gatelock-expect.test.ts src/testing/gatelock-beat.test.ts src/testing/gatelock-port.test.ts`; from the
+repo root: `node --test .claude/hooks/push-guard.test.mjs`.
+
+Repo: D:\raptor-work\chats\Raptor\unruffled-cannon-75c0f6, branch `claude/walk-trial-2-376`. The fix: commit
+3799212ba (`git show 3799212ba`); the files as they now stand.
+
+It answers the narrow read of the round before, kept whole in
+`raptor-port/docs/superpowers/briefs/2026-12-13-pc-places-fixround-reads.md`, its last section ("The narrow read of fix
+round 5" → "The fresh Opus"), findings 1–6: (1) a phone refusal that the walk script catches itself still fails the
+walk — the preload `raptor-port/scripts/ci/desktop-only.mjs` writes `PHONE-REFUSED.txt` beside the pictures and forces
+exit 4 — and `walk-send.mjs` sends that part back to the PC (exit 4) when a downloaded folder holds the marker;
+(2) the guard judges the CSS width the app sees: 820 px or less (the app's phone layout, `max-width: 820px`) is
+refused, and with `viewport: null` the width comes from `--window-size` ÷ `--force-device-scale-factor`; (3) both walk
+jobs of `.github/workflows/walk-trial.yml` name the preload by an absolute `file://` URL; (4) a session-less release
+whose owner line does not start with a branch gets a plain refusal; (5) a dry run with the PC due soon still runs the
+GitHub-side checks; (6) a lock gone between the read and the beat check is "no lock to release", not a crash.
+
+What matters most: can a walk that opens the phone layout on GitHub still come back as a green, finished send — or
+can a desktop walk now be refused or turned red wrongly (the marker written when nothing was refused, a refusal
+counted from an earlier send's folder, the forced exit code hiding a real failure, the Windows file URL or the Linux
+`file://$PWD` path wrong on GitHub's machines)? Then: can any chat now be unable to release a lock it should release
+(the merge lock included — a chat takes it with `take` and releases it with `release` in the same chat), or able to
+release one it should not?
+
+For each finding: a concrete failure, its cause, its fix, the failing test you would add; ranked. Not a finding: a
+problem living only in data already stored while the code is correct going forward (D56). Return everything in your
+final message — begin it with "BLIND READ: [PC-PLACES] step 1, fix round 6 (commit 3799212ba)".
+
+### The fresh Opus
+
+BLIND READ: [PC-PLACES] step 1, fix round 6 (commit 3799212ba)
+
+I changed no project file and committed or pushed nothing. I took no lock (my probes used a scratch lock via RAPTOR_GATE_LOCK and RAPTOR_GATE_HISTORY under my scratchpad), started no browser and started no GitHub run. I read only the brief, the commit, the files as they stand and the round-5 section of the reads file.
+
+**Tests: all pass.**
+- `walk-send`, `walk-trial` and `desktop-only` (node): 103 of 103.
+- `gatelock-expect`, `gatelock-beat` and `gatelock-port` (vitest): 51 of 51.
+- The push guard: 41 of 41.
+
+## Each fix
+
+**1. A refusal the walk catches itself still fails the walk — done.**
+- I ran the preload with no browsers present. A caught `webkit.launch()` followed by `process.exit(0)` ends with exit 4. So do the same followed by `process.exit(1)` and by `process.exitCode = 1`. In each case `PHONE-REFUSED.txt` holds "webkit.launch".
+- A walk that refuses nothing ends with exit 0 and writes no marker.
+- walk-send only looks at a freshly claimed, empty `--out` folder, and GitHub's pictures folder is always new. So a marker left by an earlier send cannot be counted.
+- A walk that writes only the marker still uploads, and the send comes back as exit 4.
+- It finds the marker in each machine's own download folder.
+- Remaining gap: see finding 2.
+
+**2. The guard judges the CSS width — wrong for `--window-size`.** See finding 1.
+
+**3. The preload named by an absolute file URL — done.**
+- Windows: I computed the line locally in PowerShell 5.1. It gives `file:///D:/raptor-work/.../raptor-port/scripts/ci/desktop-only.mjs`. With that NODE_OPTIONS, a `node` child started in %TEMP% runs (exit 0).
+- Linux: `file://$PWD/...` becomes `file:///__w/<repo>/<repo>/raptor-port/...`. That is valid, because GitHub's workspace paths have no spaces, `#` or `%`.
+- The preload resolves `playwright` from its own folder, so a child started in another folder still finds it.
+
+**4. A plain refusal for a session-less release — done, but its wording has a problem** (finding 3). It never makes a chat unable to release a lock it could release before: the only change is a new message on a path that was already refused.
+
+**5. A dry run with the PC due soon still runs the GitHub-side checks — done.**
+- A dry run logs "would wait", then runs the send-limit, walk-job text and time-zone checks, and returns 0, or 3 when two sends are already out.
+- A real send is unchanged: after the wait loop the route is either `pc-free` or `github`.
+
+**6. A lock gone during the check — done.**
+- `statSync(..., { throwIfNoEntry: false })` returns false, so the command line says "no lock to release" with exit 0.
+- If a new holder took the lock in between, its fresh time stamp makes the release refuse. It never deletes the new holder's lock.
+
+**The merge lock:** a desktop chat's `take` then `release` in the same chat still works (probed with a scratch lock: released, exit 0). Cross-chat release still needs `--force`. The push guard was not touched by this round.
+
+## Findings, ranked
+
+**1. Medium (fix 2): desktop walks at his 125% screen with a narrow desktop window are now refused, and the send comes back as "a phone part was refused, walk it on the PC".**
+- **Failure** (probed through the guard with a stand-in browser):
+  - A browser launched with `--force-device-scale-factor=1.25` and a window of 822, 1000 or 1025 wide, then opened with `viewport: null`, is refused as 657.6, 800 or 820 CSS px.
+  - A window of 1140 or 1536 is accepted, but its width is miscounted as 912 or 1228.8.
+- **Cause:** Chromium's `--window-size` is already in CSS pixels, so dividing it by the scale factor is wrong. The repo's own records show this:
+  - `docs/img/handpass/2026-11-08-board-layout/walk/a/_log.txt`: `bl-walk-a`'s "1000 @125%" headless run reports "innerWidth 1000, devicePixelRatio 1.25" and walks the desktop board.
+  - The headed approvals walk (`appr-a-explore-log.txt`): a window of 1550 at 1.25 gives innerW 1536 (the window frame takes about 14 px).
+  - The repo's standard "PC" world is "a 1536x864 window" at 1.25, which is his 1920x1080 screen at 125% (`bof271-lib.mjs`).
+  - `sre-a-walk.mjs` deliberately walks "a narrow desktop width (822)": 820 + 2, just above the phone break.
+  - So round 5's "too loose" half of its finding 2 was a misreading. `sre-a-look4`'s 822 at 1.25 is the desktop layout at 822 CSS px.
+- **What it hits:**
+  - `sre-a-walk`'s s8 at 822 and `bl-walk-a`'s 1000 @125%, and through them any narrow-desktop walk (D1781's 821–1099 range) launched this way. Each is turned into exit 4, a wasted run, and mislabelled as a phone part.
+  - The commit's own tests lock in the wrong behaviour: "checks scaled windows only with a null viewport" expects 822 at 1.25 refused as 657.6, and "checks scaled persistent windows" expects 1025 at 1.25 refused.
+- **Side gap, same cause:** in a headed window the page is about 14 px narrower than `--window-size`. A headed window of 821–834 with `viewport: null` gets the phone layout and is not refused (Low).
+- **Fix:**
+  - Use the `--window-size` width as the CSS width; ignore the scale.
+  - For a headed launch (`headless: false`), allow for the frame, for example refuse when width − 16 ≤ 820.
+  - More robust alternative, independent of argument parsing, scale, window frames and CDP emulation: in `guardContext`, have each page report through `ctx.exposeBinding` when `matchMedia('(max-width: 820px)').matches`, and refuse then.
+- **Failing tests to add:**
+  - Launch with `['--force-device-scale-factor=1.25', '--window-size=1000,800']`, then `newContext({ viewport: null })`: expect it to resolve. Today it rejects with "800".
+  - The same with 822: expect it to resolve. Today it rejects with "657.6".
+  - `--window-size=820,864` at 1.25: expect a rejection with "820".
+  - Correct the two existing tests named above.
+
+**2. Low (fix 1): the forced exit 4 hides a real desktop failure in the same walk.**
+- **Failure** (probed): a walk catches a refusal, then its desktop part fails and it exits 1. The process exits 4.
+  - On GitHub both cases show as a failed job, so walk-send cannot tell them apart.
+  - It finds the marker and returns 4, with only "a phone part was refused — walk it on the PC". It skips "the walk ran and ended failure: read its logs".
+  - A chat that re-walks only the phone part on the PC can take the desktop pictures as passed. The existing test "a downloaded phone refusal overrides failure" holds exactly this.
+- **Cause:** the exit handler overwrites any exit code with 4, and walk-send returns 4 before it looks at whether the walk itself failed.
+- **Fix:**
+  - In the exit handler, append the walk's own exit code to the marker (for example "walk's own exit: 1") before forcing 4.
+  - In walk-send, when a marker shows a non-zero own exit, add "the desktop part failed too — read its log in <out>". Still return 4.
+- **Failing test:**
+  - The preload with "catch a WebKit refusal; process.exit(1)": the marker should hold the own exit 1.
+  - The walk-send fixture with `phone: true` and a marker that has own exit 1: a line should name the failure.
+
+**3. Low (fix 4): the new message drops whose lock it is, and can invite `--force` on another chat's lock.**
+- **Failure:**
+  - A desktop chat (session X) takes the lock as "chat 383 — walk". A session-less caller (Codex/Astra, or his own terminal) on another branch tries `release`.
+  - It now gets "its owner line does not start with a branch — use --force if this lock is yours". It is not told who holds the lock or that it has a session.
+  - Before, it got "held by chat 383 — walk on another branch. Use --force only if its work has ended."
+- **Second case** (probed): an owner line written with a plain hyphen, "claude/walk-trial-2-376 - hyphen walk", gets "does not start with a branch", which is untrue: it starts with the branch but lacks the " — " separator.
+- **Fix:**
+  - Keep the owner line in the message: "held by <owner line>; its owner line does not start with '<branch> — ', so this checkout cannot tell it is yours — use --force only if it is".
+  - Say "does not start with a branch" only when the owner has a session or there is no branch-shaped first word.
+- **Failing test:** an owner with a session and a non-branch first line, released by a session-less caller. Expect the message to contain the owner line, and the lock kept.
+
+## Notes, not findings of this round
+- In `release`, the path where the holder process has gone deletes the lock with no re-check after reading the owner file. A new holder could take the lock in the moment between and have it deleted. The window is microseconds, and this round did not introduce it.
+- CDP device emulation (`newCDPSession` / `setDeviceMetricsOverride`, used by some `ab/` and `aa-B` scripts) is not guarded. That is outside this round. The page-side check suggested in finding 1 would also catch it.
+- Nothing here is D56: every point is about how the code behaves from now on.
+
+## Answers to the brief's questions
+- **Can a phone-layout walk still come back green?**
+  - Not through a caught refusal: exit 4 plus the marker, and both channels must miss for a green send.
+  - The one remaining route is a headed window of 821–834 with `viewport: null` (finding 1's side gap).
+  - Nothing was found that writes the marker when nothing was refused. No earlier send's folder can be counted.
+  - The Windows and Linux file URLs are right for GitHub's machines.
+- **Can a desktop walk now be refused or turned red wrongly?** Yes:
+  - finding 1, narrow-desktop windows at 125%;
+  - finding 2, a real failure reported only as a phone refusal.
+- **Locks:**
+  - No chat is newly unable to release a lock it should release, the merge lock included.
+  - No chat can release a lock it should not without `--force`. Finding 3 is only the wording that guides the use of `--force`.
