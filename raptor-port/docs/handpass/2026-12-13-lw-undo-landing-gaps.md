@@ -131,7 +131,39 @@ Set aside: none — every designer case is in a W line above.
 
 ## What the walk found, and each disposition
 
+First walk, of round 5's build (`4481db26c`), by two Sonnet walkers (desktop 1229×691 at 125%, phone 402×874 touch;
+reports `D:/raptor-work/378-fix/walk-desk-report.md`, `walk-phone-report.md`, pictures `378-fix/walks/desk|phone/`).
+The host opened the deciding pictures of each FAIL. Every finding below was fixed in Astra's round 7 (`356acc044`),
+red first in the browser:
+- **W3a / W3d** (desktop; = Astra A1, A2): one typed Required figure, or "From … on" alone — the View box kept the
+  panel open over the new year, Undo dropped it; an untouched panel survived a switch and its Apply wrote the OLD
+  year's days. Fix: both doors close old-period war windows on a quiet switch.
+- **W16c** (desktop, new): Approvals, same period, the undone line scrolled out of view inside the list — not brought
+  in. Fix: the list scrolls the line into view and rings it.
+- **W22 year end** (both sizes; = Astra A3, three walkers): an Undo of a 30 Dec 2027 bid from January lands about
+  8 Nov, the day off the right edge. Fix: year-end landings measured on the drawn months.
+- **P3** (phone): 25 Nov 2027 lit DEC. Fix: the lit month follows the landed day.
+- **P1** (phone, D3993): with the bid window, event form or counter editor up, the card showed, but Discard closed the
+  form and the Undo never ran. Fix: Discard over a modal war window runs the Undo / Redo.
+- **W10** (desktop): an Undo to Edit Schedule with a typed Required panel asked nothing — the same as pressing the
+  page tab (control run). Judged: already safe under round 6's other-page question; pinned by a test.
+- **RECORD → fixed:** W4 the landed row under the open Required panel (now rests clear of it); Astra A4 folding
+  Manning dropped a typed Required panel unasked (now asks, D3413); Astra A5 the phone pad's unconfirmed figure saved
+  then undone (now dropped before the Undo).
+- **RECORD, left:** W7(c) Escape does not close the card; W6 the war's modal windows cover the top bar's Undo (a press
+  there is a tap outside — asks or closes as the View box does); W9(b) an Undo from Inputs with an Inputs window open
+  runs at once (that window is the Inputs page's, not a war form); W18 / W20 the Grid tab after an Undo made under
+  Approvals or Balances shows the period's first month, not the changed day.
+
 ## The Astra walk (his D3998, one-off)
+
+Astra walked the hard parts as a third walker beside the two Sonnet walkers (order `378-fix/awalk-order.md`, report
+`378-fix/awalk-report.md`, its table and 1,512 pictures `%TEMP%/raptor378-astrawalk/Astra-walk.html`; desktop
+1536×864 at 125%, phone 402×874 touch). W1 and its Redo PASS at both sizes. Five findings, each reproduced by a
+failing test before round 7 fixed it: A1 an untouched or one-box Required panel survives a switch and Apply writes the
+old year (the View box too); A2 View keeps a typed figure, Undo drops it; A3 30 Dec 2027 off the right edge; A4
+folding Manning drops a typed Required panel; A5 the phone pad's unconfirmed figure saved then undone. Its passes are
+not the sign-off (D3998).
 
 ## The reads
 
@@ -155,6 +187,23 @@ either way; any fix gets its own read and re-walk). Reports saved whole in `D:/r
   apply (a refused restore loses a quiet one-box form), the roll's line for `undo-wire.ts` no longer true; O3: the
   request brought back on Approvals wears no ring (D672's reading (7), D1449); O4 = R4.
 - **Fix round 6** (Astra, D3991; order `378-fix/order6.md`): all of the above but the tidiness notes; unit tests only
-  while the walkers serve the build.
+  while the walkers serve the build. Committed `4cca80275`.
+- **Round 6's narrow read** (a fresh Opus, the fix commit only, the shared undo core first — `378-fix/read-opus6.md`):
+  N1–N3, REPRODUCED red by the host (`378-fix/repro-opus6.txt`): an Undo of a weekend publish on Edit Schedule
+  carries the war's OIL credit cell, so the landing gave a period switch for a step that does not land on the war — it
+  closed war windows, could ask the question, could refuse silently, and moved the war's period behind (N2 older).
+  Its note: under Approvals, look for a changed request record, not any war cell. **Fix round 8** (Astra, `4fff75792`):
+  no switch for a step that does not land on the war; under Approvals a request step means a changed request record.
+- **Fix round 7** (Astra, `356acc044`): the walk's findings (§What the walk found).
+- **The narrow read of rounds 7–8** (a fresh Opus, `f95cc24b7..4fff75792`, `378-fix/read-opus78.md`): **no findings.**
+  Round 8's seven unit tests fail on round 7's code, each for its own reason (its run, `reads/opus78/base8-run.txt`).
+  Notes: a comment on the war-window list now untrue for phones (tidiness, filed); the year-end fix leans on a 1px
+  padding whose WebKit behaviour no test checks (the phone browser tests run in Chromium) — taken into the re-walk in
+  WebKit; the test "Undo landing on Edit Schedule keeps both Required changes" holds today's behaviour, not a failing
+  first (W10, already safe). Its own suspicion (Remarks on a placed bid lost under a phone Undo) did not hold — its
+  test `reads/opus78/keptwords.read.test.tsx` green.
+- **GitHub on `615bf94bb`:** two checks red — `inputs-readers.test.ts` (round 7's Approvals reveal reads the inputs
+  and is on none of its lists, D756) and the F3 browser test at 125% on Linux (the set-up's flush position not
+  reachable there: the overlap read −0.4). **Fix round 9** (Astra, `378-fix/order9.md`).
 
 ## Walk:
