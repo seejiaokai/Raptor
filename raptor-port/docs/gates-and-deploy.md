@@ -213,8 +213,9 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   **(2) While the gate set runs, nothing else runs on the PC** — not a build, a browser or a preview, and not a read-only
   reviewer or a research helper either: the tests that are unsteady under load do not care what kind of work takes the
   processor. Reviewers run while the builder is fixing; the gates run alone.
-  **(3) A `gatelock.mjs run` you STOP does not release the lock** — its release lives in the process you killed. Release
-  it yourself at once (`gatelock.mjs release`).
+  **(3) A `gatelock.mjs run` you STOP does not release the lock** — its release lives in the process you killed (only
+  a Ctrl-C lets it release by itself). Once its checks have stopped, release it yourself at once (`gatelock.mjs release
+  --failed`, so its cut-short length is not recorded as the kind's).
   **(4) A lock is stale after two hours with no sign of life, not two hours of age** ([GATELOCK-STALE-LIVE], 2 Nov 26).
   Its sign of life is the lock folder's time stamp: `run` and `exec` refresh it every minute while their command runs, so
   their lock never goes stale while it runs — up to 4 hours, after which they stop beating and say the command may be hung,
@@ -575,6 +576,11 @@ None of these gate a tracker- or storage-only change.
 the Now block at the top of this file is current.*
 
 ## Deploy — the traps, all still live
+
+- **ON GITHUB'S WINDOWS MACHINE A STEP'S PROCESSES STOP WHEN THE STEP ENDS (met 13 Dec 26, [WALK-TRIAL-2]).** A server
+  started in one step was served and checked, then gone 5 s later when the next step's walk opened its first page
+  (connection refused, all six machines). Start a server and use it in the same step there (`walk-trial.yml`, "Serve and
+  walk"); and start it from PowerShell, so its process number is a real Windows one — a Git Bash `$!` is not.
 
 - **ANOTHER CHECKOUT'S PREVIEW CAN HOLD 4173, AND A BROWSER TEST THEN TESTS ITS BUILD (met 16 Oct 26, Quals' one row).**
   Locally the browser tests reuse a server already on their port, so with another worktree's `vite preview` left on

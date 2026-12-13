@@ -1,5 +1,7 @@
 # The multi-squadron and detachment build — the batch plan (chat 106, 17 Nov 26)
 
+**Added 13 Dec 26 (his D3995, look only), for the detachments batch:** weigh a time-zone label on the printed schedule's "Generated" time — such as "07:21 (GMT+8)" — drawn for him first; today it reads the printing device's local time with no label.
+
 Backlog item `[MULTI-SQN-DESIGN]`. His D2187 (build now, in batches, before the database step; saves in the browser
 until then), D2188 (each batch's agreed design shown again with a mock-up of just that batch before it starts), D2189
 (the order is the agent's to choose). His opening message to chat 106 named an order — 1 squadrons foundation,

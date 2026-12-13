@@ -150,8 +150,8 @@ lands on the short form, which names the section here. The rulings behind each l
 - GitHub's machines download the project without the walks' pictures, which no check reads (D1091).
 - GitHub's run holds the six adapted browser probes and the speed check too, in one step of its Tracker job
   (`scripts/ci/probes-gate.mjs`; either failing turns that job red) — no longer only on his PC, by hand. The break
-  tests (`breaks.yml`) and the walk trial (`walk-trial.yml`) are started by hand, never by a push (D3500); walks stay
-  on his PC (D1797, D3970).
+  tests (`breaks.yml`) and the walk trial (`walk-trial.yml`) are started by hand, never by a push (D3500); a walk runs
+  there only as D3993 sets: a finished desktop walk script, on Windows, when his PC is busy — every other walk on his PC (D1797).
 - The run that counts is the one on the branch's last pushed commit; fixes found during the walk are batched and pushed
   only once the run in progress has finished (D151).
 - A small follow-up fix on an open pull request whose whole set has already passed runs only the tests it touches
@@ -165,13 +165,37 @@ lands on the short form, which names the section here. The rulings behind each l
 - Parallel chats' full checks take turns through one lock on his PC, the checks lock (merges have the merge lock of
   their own, §"Push" and "merge live"); each parallel chat keeps its own branch, ports and rulings range (D228, D1746).
 - Before the full unit suite, any browser-test run of more than one file, the Tracker smoke or a fanned-out walk, take
-  the lock: `node raptor-port/scripts/gatelock.mjs take "<branch> — <what>"` (or by hand: make the folder
-  `C:\Users\User\.raptor-gates-lock` — it fails if it exists — and write `owner.txt`). If it is held, wait — check
-  every few minutes, never start alongside. Release it the moment the run ends, pass or fail
-  (`… gatelock.mjs release`, or delete the folder) (D228).
-- `… gatelock.mjs run` takes it, runs the whole gate set in order and releases when it ends — a run you stop does not:
-  release it yourself at once. `… gatelock.mjs exec "<branch> — <what>" -- <command>` takes it, runs that one command
-  and always releases it (D228, D976).
+  the lock: `node raptor-port/scripts/gatelock.mjs take "<branch> — <what>" --kind "<kind of run>"` (or by hand: make
+  the folder `C:\Users\User\.raptor-gates-lock` — it fails if it exists — and write `owner.txt`). Name the kind the
+  same way each time ("traffic walk, six groups"): the expected end is worked out from how long that kind's earlier
+  runs took, so with no kind, or a kind with no passed run yet, it is unknown, and a finished desktop walk script
+  finding the lock held goes straight to GitHub. If it is held, wait — check every few minutes, never start
+  alongside; a finished desktop walk script goes by the send command instead, below (D3993). Release it the moment the
+  run ends, pass or fail: `… gatelock.mjs release` after a run that passed, `… gatelock.mjs release --failed` after
+  one that failed or stopped early — its length is then not recorded, so it cannot shorten the next chat's expected
+  wait — or delete the folder, which records nothing either (D228). A hand `release` refuses a lock whose `run` or
+  `exec` is still going, `--force` or not, and refuses a lock another chat took by hand unless `--force` — given only
+  once its holder says its work has ended (D302).
+- A finished desktop walk that would wait for the lock — a fanned-out walk (D3993; one walk script needs no lock, D228):
+  run the send command BEFORE `take`, which waits as long as the lock is held. Commit every change, name an `--out`
+  folder that is new or empty, and run it IN THE BACKGROUND — a send waits up to 40 minutes, and a command killed in
+  the foreground leaves its GitHub run and spare branch behind — moving in by the full path, since a background
+  command starts in the chat's first folder: `cd "<this checkout>/raptor-port" && node scripts/ci/walk-send.mjs --chat <n> --scripts
+  "scripts/handpass/<a>.mjs …" --pictures docs/img/handpass/<the folder the scripts write to> --out
+  D:/raptor-work/<chat>/walks/<date>-<job>`. It reads the lock's expected end: within about 2½ minutes it looks again
+  every 10 seconds; it sends when the end is later, unknown or overdue, when the lock changes hands, or when the PC is
+  still busy 2½ minutes after its first look. Its exit: 5 the PC is free — take the lock and walk it there now; 4
+  GitHub started no walk machine within 2 minutes and the run was stopped — walk it on the PC, taking the lock first
+  (waiting if it is held); 3 two sends are already out — wait for one, or walk on the PC as for 4; 0 walked green, the
+  pictures in `--out` (or a `--dry-run` passed); 1 it refused the send, a step or the walk failed, or a run may still
+  be going — read what it printed and the run's page before walking it anywhere else; 2 a wrong command or a form it
+  refused (a phone walk, a bad script or pictures folder). A send never takes or holds the lock. Not for a walk still
+  being written or fixed, a live walk or a phone walk: those stay on the PC.
+- `… gatelock.mjs run` takes it, runs the whole gate set in order and releases when it ends; stopped with Ctrl-C it
+  releases too, but killed outright (a tool's time limit) it does not: once its checks have stopped, release it
+  yourself at once with `release --failed`. `… gatelock.mjs exec "<branch> — <what>" [--kind "<kind of run>"] --
+  <command>` takes it, runs that one command and always releases it; without `--kind` the command itself is its kind
+  (D228, D976).
 - A lock with no sign of life for 2 hours is stale: `run` and `exec` refresh its time stamp every minute while they
   run, and a lock taken by hand is refreshed with `… gatelock.mjs beat` during a long run ([GATELOCK-STALE-LIVE]).
   Break a stale one and say so — ask its holder first while a chat that could hold it is open (D228).
