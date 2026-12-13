@@ -517,3 +517,145 @@ Not a finding (D56): none. Every point above is about behaviour going forward.
 - **Repeated:** `checkSend` still takes `dirty` and `untracked`, but `main` no longer passes them: dead inputs. `releaseIfMine` is still `release` with its arguments reordered. `activeSends(runs)` is still worked out twice.
 - **Unclear:** the usage line "clear any lock" now says what finding 1 warns about. The comment above `sendForm` speaks of a lower-case `d` but not of `desk`. In `release` the meaning sits in the expression `pid != null || !/^holder-pid:/m.test(owner)`; a name such as `handTaken` would say it.
 - **Bigger than needed:** `main` plus `sendClaimed` is about 200 lines. The test's fake of git and gh now carries about 12 options.
+
+## The narrow read of fix round 4 (commit 6ac811cbb) — the third read round
+
+### Its brief
+
+You are a fresh, blind reader of a fix another model wrote: is each fix right and complete, and what did it break
+beside it. Read only: change no file, take no lock (never the real one, `C:\Users\User\.raptor-gates-lock`; a test
+lock in your own scratch folder with `RAPTOR_GATE_LOCK` set is fine), push nothing, start no GitHub run. Do not read
+`HANDOFF.md`, anything under `D:/raptor-work/381/` other than this brief, or any builder's report. Tests you may run,
+from `raptor-port/`: `node --test scripts/ci/walk-send.test.mjs scripts/ci/walk-trial.test.mjs` and
+`npx vitest run src/testing/gatelock-expect.test.ts src/testing/gatelock-beat.test.ts src/testing/gatelock-port.test.ts`.
+
+Repo: C:\Users\User\projects\Raptor\.claude\worktrees\al-traffic-lines-bug-check-ec060e, branch
+`claude/walk-trial-2-376`. The fix: commit 6ac811cbb (`git show 6ac811cbb`); the files as they now stand.
+
+It answers the narrow read of the round before, kept whole in
+`raptor-port/docs/superpowers/briefs/2026-12-13-pc-places-fixround-reads.md`, its last section ("The narrow read of fix
+rounds 2 and 3" → "The fresh Opus"), findings 1–6 and 8: (1) a hand `release` now refuses while the holder's run or its
+checks are alive, and refuses another session's hand-taken lock unless `--force` (which then records nothing);
+(2) each walk script's own size words are read from its text and its local imports — the desktop word sent must
+appear in it quoted, and a script reading its size from the environment or holding a two-size default is refused;
+(3) the lock read once first: a free PC says "walk it on the PC" before the local refusals; (4) the late look over about
+15 s; (5) a late confirmed stop exits 4; (6) a folder with no owner file removed only when over 10 s old; (8) the
+`--out` claim's edges.
+
+What matters most: the lock is used by every chat on his PC, by the push guard (`.claude/hooks/push-guard.mjs` reads
+its owner file) and, with `RAPTOR_GATE_LOCK` set, as the merge lock (`raptor-port/docs/shipping-steps.md` §"Push" and
+"merge live", the four merge steps — a chat takes it with `take` and releases it with `release` in the same chat). Can
+any chat now be unable to release a lock it should release (the merge lock included), or able to release one it
+should not? Then: can the size check refuse a desktop walk it should send, or pass one that walks a phone?
+
+For each finding: a concrete failure, its cause, its fix, the failing test you would add; ranked. Not a finding: a
+problem living only in data already stored while the code is correct going forward (D56). Return everything in your
+final message.
+
+### The fresh Opus
+
+BLIND READ: [PC-PLACES] step 1, fix round 4 (commit 6ac811cbb on claude/walk-trial-2-376; the files as they now stand)
+
+I changed no project file, pushed nothing and started no GitHub run. I did not touch the real checks lock (it exists, held by someone; I left it alone). My probes ran only against a scratch lock in my scratchpad, with RAPTOR_GATE_LOCK pointed at it, and I removed that lock afterwards. The probe scripts are in C:\Users\User\AppData\Local\Temp\claude\s\269579058562\scratchpad\r4\.
+
+**Tests:**
+- walk-send and walk-trial: 73 of 73 passed.
+- gatelock-expect, gatelock-beat and gatelock-port: 41 of 41 passed.
+
+## Each fix
+
+| Fix | Verdict |
+|---|---|
+| (1) The hand release | Partly fixed. It refuses another session's hand-taken lock unless `--force`, and a live run's lock even with `--force`. Both are confirmed by probe. It misses a `run` stopped during its second gate or later (finding A). A lock written with no session is not covered (finding C). |
+| (2) The size words | Partly fixed. It refuses the reader's three examples. It still passes several scripts that walk a phone (finding B), and refuses some desktop walks it should send (finding F). |
+| (3) A free PC first | Done. The lock is read once before the form and before the local checks. A free PC gets exit 5 even with unsaved work. |
+| (4) The late look | Done. It looks 3 times, 5 s apart. It also runs after a lost dispatch reply. |
+| (5) A late confirmed stop | Done. It now gives exit 4. If an exception is already on its way out (a lost dispatch reply), it still exits 1, which is the safe side. |
+| (6) A folder with no owner file | Done. It is left alone if 10 s old or less. If older and empty, it is removed. If it is not empty, the release refuses. |
+| (8) The `--out` claim | Done. A missing folder gets a plain refusal, and the marker's unlink ignores a file already gone. |
+
+## Findings, ranked
+
+**A. (Medium, the lock) A hand release deletes the lock of a `run` whose holder was killed while a later gate's checks are still running.**
+- **Failure** (probe 1, confirmed):
+  - The owner file reads: holder-pid dead, `child-pid: <dead>` (the unit gate's), then `child-pid: <live>` (the e2e gate's).
+  - `release --failed` prints "gatelock: released" with exit 0, and the folder is gone.
+  - This is the documented recovery: "killed outright … release it yourself". A chat that releases before the checks have stopped lets the next waiting `take` start alongside the e2e run (D86).
+- **Cause:** `run` appends one `child-pid:` line per gate (7 in all). `childAlive` and `holderGone` read only the first line with `exec`, and that line is the unit gate's long-dead child.
+  - The same flaw sits in `take`'s "gone" break and in the push guard's own lock reader (`.claude/hooks/push-guard.mjs`, its `lock()`: `/^child-pid: (\d+)$/m.exec`).
+  - Fix (1)'s promise, "refuses while … its checks are alive", therefore holds only for `exec` and for `run`'s first gate.
+- **Fix:**
+  - Read the last `child-pid:` line, the gate now running (or all of them), in `childAlive`. Make the same change in push-guard.mjs.
+  - Also: `noteChild` should append only while the owner file still names its own holder-pid. Otherwise a broken-and-retaken lock gets a stranger's child-pid line, and its rightful hand-taker's release then refuses "still running" (probe 7, confirmed).
+- **Failing test:**
+  - `tryTake('b — x', lock, 999999999, 'k')`, then append `child-pid: 999999998` and then `child-pid: <process.pid>`.
+  - CLI `release --failed` should give exit 1 and keep the lock; `holderGone` should be false. Today it gives exit 0 and the lock is deleted.
+  - The same case belongs in the push-guard test.
+
+**B. (Medium, the size check) It passes scripts that walk a phone whatever `--args` says.**
+- **Probe results** (sendForm run over all 4,254 handpass scripts, cases confirmed one by one):
+  - `icard-C-s59.mjs`, `--args desk`: PASSES. The script hard-codes `L.world('phone', 'us')`; its lib contains `'desk'`.
+  - `lw-m2-walk-4.mjs`, `desk`: PASSES. It has `newWorld('phone')` sections beside `newWorld('desk')`, and argv only picks sections.
+  - `alw-a-phone.mjs`, the default `D`: PASSES. It hard-codes `L.world('P', STATE)`.
+  - `year-walk.mjs`, `desktop`: PASSES. It calls `open('phone', …)`.
+  - `cal-D-p406.mjs`, `desk short`: PASSES. It walks every argv word as a size, and its lib's `short` (390×568, touch) is a phone. `short` is not in the refused-word list. Neither are the libs' other phone keys: `side`, `small`, `p844`, `p320`, `p568`, `m431`.
+  - About 47 passing scripts across the three words call a size helper with a quoted phone size.
+- **Failure:** a chat sends a finished mixed walk (desktop and phone sections — the plain-user round makes these common) with `D` or `desk`. GitHub walks the phone part in Chromium's phone imitation on Windows and can come back green. That breaks D3993's "phone walks stay on the PC" without anyone noticing.
+- **Cause:** the check proves only that the desktop word appears quoted somewhere in the script or its imports. It never proves the script's size follows that word, and the refused words don't cover each lib's own phone keys.
+- **Fix:**
+  - The real one is to enforce it where the walk runs. The Windows job loads a small preload (`NODE_OPTIONS=--import ./scripts/ci/desktop-only.mjs`) that patches Playwright's `webkit.launch` to throw. It also wraps `chromium.launch` so that `newContext`/`newPage` refuse `isMobile`, `hasTouch` or a viewport under about 1000 px wide.
+  - A cheap backstop in walk-send: after the download, read each PNG's width from its header. If any is under about 1000 px (phone pictures are 780–1206 px at 2–3× scale; hmm — refine the cut-off by checking the scale too, or flag isMobile in the walk log), print "phone-size pictures came back — walk it on the PC" and exit 1.
+  - Cheaply, add `short|side|small|p\d+|m\d+` to the refused words.
+- **Failing tests:**
+  - `sizes('scripts/handpass/cal-D-p406.mjs', 'desk short')` → refused.
+  - `sizes('scripts/handpass/icard-C-s59.mjs', 'desk')` → refused. Static fixes struggle with this one; the runtime guard's own test is better: a tiny script that opens an `isMobile` context exits non-zero under the preload.
+
+**C. (Low-medium, the lock) A hand-taken lock written with no session can be released by any chat's bare `release`, and a chat with no session can release anyone's.**
+- **Failure** (probe 3, confirmed): owner `claude/other-branch — traffic walk` / `session: unknown`. A chat with host id `s2`, on another branch, runs `release` and gets exit 0; the lock is deleted.
+  - A session reads `unknown` for Codex (Astra builds during the Model B trial) and for his own terminal.
+  - The same happens in reverse: a release run where neither session variable is set skips the check for everyone.
+- **Cause:** the session comparison is skipped whenever either side is `unknown`. `mayBeat` falls back to the branch in that case; `release` does not.
+- **Fix:** do what `mayBeat` does. When either session is unknown, compare the owner's first-line branch with `branchName(process.cwd())`, and refuse a mismatch without `--force`. The merge-lock release in step 4 runs from the chat's own checkout, whose branch matches its own `take "<branch> — merge <PR>"`, so the merge lock is unaffected.
+- **Failing test:** owner `claude/other — x\nsession: unknown\ntaken by hand\n`, CLI `release` from a checkout on another branch, host id `s2` → exit 1, lock kept. Today it gives exit 0.
+
+**D. (Low, the lock) A dead holder or child whose process number Windows has reused makes a hand release refuse, with no way out, for up to 2 h.**
+- **Failure:** the holder was killed and its number now belongs to another process. `release`, even with `--force`, prints "still running".
+  - `take` won't break it either until the lock goes stale (2 h with no beat).
+  - Windows reuses process numbers quickly under vitest and Playwright churn.
+  - Before this round a hand release always worked. The only way out now is deleting the folder by hand, which the docs do mention.
+- **Cause:** whether the run is alive is judged by process number alone, though a live run also refreshes the folder's time stamp every minute.
+- **Fix:** if holder-pid reads alive but the folder has had no beat for over about 3 × BEAT_MS, let `--force` release it.
+  - A hung run past its 4 h beat ceiling is the same case, and releasing it is fine.
+  - Keep refusing when the holder is dead and only a child lives: finding A's protected case, which has no beats either.
+- **Failing test:** `tryTake` with holder-pid = a live unrelated process, folder time stamp 10 min back, CLI `release --force` → exit 0. Today it gives exit 1.
+
+**E. (Low, note) A chat with only CLAUDE_CODE_SESSION_ID and no host id cannot release its own merge lock without `--force` if that id changed mid-chat** (probe 6, confirmed: "held by … in another session").
+- The desktop app sets the host id, so this hits only command-line chats (an id change after `/clear`).
+- Finding C's branch fallback covers it if the branch is also compared when the sessions differ. Otherwise the step-4 text could name `--force` for "a lock this chat took itself".
+
+**F. (Low, the size check) It refuses desktop walks it should send.** These are conservative: the walk waits for the PC.
+- Prose or labels match the both-size pattern: `bsw-walk`'s check label "phone, desktop layout"; `cr2-walk`, `cr4-look`, `kw-walk` and `stk2-P-e` in comments.
+- An unrelated `|| 'P'` / `'phone'` / `'both'` matches:
+  - `ows-B-sP`: `process.env.TAGN || 'P'`
+  - `pfm-walk5`: a picture name
+  - `frf-w2`: a folder name
+  - `oeb-w1-*`: file names
+- `process.argv[2] || 'phone'` matches although the sent word overrides it: `dl-band`, `dl-clash`, `dl-notes`, `lw-m3-rewalk-r5/r6/r7`, `trk-datebox-look`, `odc-look`, `lws-repro6`. For example, `dl-band.mjs` with `desk` is refused yet would walk the desktop.
+- **Fix:** strip comments and string-only labels before matching, and treat `argv[n] || '<phone>'` as overridden when `--args` has a word at that place. With B's runtime guard in place, the static check can relax.
+- **Test:** `sizes('scripts/handpass/dl-band.mjs', 'desk')` → `[]`.
+
+**G. (Low, tidy) A `--dry-run` with a free PC returns 5 before the form is checked,** so a chat dry-running to test its command learns nothing about the form. Either check the form first when `--dry-run` is given, or say so in the header.
+
+**Merge lock, checked directly:**
+- A same-session take and release works (probe 4).
+- Another session's release is refused, with `--force` named (probe 5).
+- `--force` then releases and records nothing (probe 5b).
+- The merge `take` has no `--kind`, so nothing is ever recorded for it.
+- I found no way for the chat that took the merge lock to be refused, apart from E (command-line chats only) and D (process-number reuse, which needs a holder-pid that hand `take` never writes, so it does not apply to the merge lock).
+
+**Not a finding (D56):** none. Every point above is about behaviour going forward.
+
+## Tidiness note (filed, not fixed)
+- `walkText` reads one level of imports with a regex that also matches `import` inside strings and templates. `css-split-preservation` is refused as "cannot check" for that reason.
+- `release` now carries three meanings in one `else if` chain: hand-taken, a live run, another session. Named small helpers would read more plainly.
+- `childAlive` and the push guard's reader repeat the same regex; one shared reader would have kept finding A to a single place.
