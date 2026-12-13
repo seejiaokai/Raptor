@@ -4959,6 +4959,125 @@ test('Undo row beside a desktop day panel at the foot stays still (D672)', async
   expect(await page.evaluate(() => scrollY)).toBe(before)
 })
 
+async function landedDay(page: Page, day: string) {
+  await expect(page.getByTestId('war-picker')).toHaveValue('y' + day.slice(0, 4))
+  await settleGrid(page)
+  return page.locator('.mx-wrap').evaluate((wrap, day) => {
+    const head = wrap.querySelector('[data-testid="head-' + day + '"]')?.getBoundingClientRect()
+    const edge = wrap.querySelector('.mxhead .bal')!.getBoundingClientRect().right
+    return head && head.left >= edge - 0.5 && head.right <= wrap.getBoundingClientRect().right + 0.5
+      ? 'visible' : { edge, left: head?.left, first: wrap.querySelector('.mxhead th.day')?.getAttribute('data-testid') }
+  }, day)
+}
+
+test('Undo row F1 returns to the September bid across periods (D670 D672)', async ({ page }) => {
+  test.skip(!isPhone(), 'phone month window')
+  await lwRole(page, 'admin')
+  const picker = page.getByTestId('war-picker')
+  await picker.selectOption('y2027')
+  await page.getByTestId('month-SEP').click()
+  await settleGrid(page)
+  expect(await page.evaluate(() => (window as any).lwSetCell('gizmo', '2027-09-13', 'LL'))).toBe(true)
+  const cell = page.getByTestId('cell-gizmo-2027-09-13')
+  await expect(cell).toContainText('LL')
+  for (const from of ['leavewar', 'inputs', 'editsched'] as const) for (const action of ['undo', 'redo']) {
+    await picker.selectOption('y2026')
+    await page.getByTestId(action === 'undo' ? 'month-DEC' : 'month-JUL').click()
+    await settleGrid(page)
+    if (from !== 'leavewar') await go(page, from)
+    await page.locator('#' + action + 'Btn').click()
+    expect(await landedDay(page, '2027-09-13'), from + ' ' + action).toBe('visible')
+    await expect(cell).toBeInViewport({ ratio: 1 })
+    if (action === 'undo') await expect(cell).not.toContainText('LL')
+    else await expect(cell).toContainText('LL')
+  }
+})
+
+test('Undo row F2 returns to March for Required with Manning folded (D672)', async ({ page }) => {
+  await lwRole(page, 'admin')
+  await page.evaluate(() => (window as any).lwSetMemberToday('2026-12-13'))
+  await openManning(page)
+  await page.getByTestId('month-MAR').click()
+  await settleGrid(page)
+  const req = page.getByTestId('req-p-2026-03-11')
+  if (isPhone()) {
+    await req.tap()
+    for (const k of ['1', '2', 'done']) await page.getByTestId('fly-pad-' + k).tap()
+  } else {
+    await req.click()
+    const input = page.getByTestId('fly-edit-input')
+    await input.fill('12')
+    await input.press('Enter')
+  }
+  await expect(req).toHaveText('12')
+  const fold = page.getByTestId('counts-toggle')
+  await fold.click()
+  for (const from of ['leavewar', 'inputs', 'editsched'] as const) for (const action of ['undo', 'redo']) {
+    await page.getByTestId('war-picker').selectOption('y2027')
+    await settleGrid(page)
+    if (from !== 'leavewar') await go(page, from)
+    await page.locator('#' + action + 'Btn').click()
+    expect(await landedDay(page, '2026-03-11'), from + ' ' + action).toBe('visible')
+    await expect(fold).toHaveAttribute('aria-expanded', 'false')
+  }
+})
+
+test('Undo row F3 flush against the foot at 125% stays still, a clipped row moves (D672)', async ({ baseURL }) => {
+  test.skip(isPhone(), 'desktop scaling')
+  const exe = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium'
+  const browser = await chromium.launch({ headless: true, ...(existsSync(exe) ? { executablePath: exe } : {}), args: ['--force-device-scale-factor=1.25', '--window-size=1536,864'] })
+  try {
+    const page = await (await browser.newContext({ viewport: null, deviceScaleFactor: undefined, baseURL })).newPage()
+    await login(page, 'a')
+    await go(page, 'leavewar')
+    expect(await page.evaluate(() => devicePixelRatio)).toBe(1.25)
+    await page.getByTestId('month-JUL').click()
+    await settleGrid(page)
+    expect(await page.evaluate(() => (window as any).lwSetCell('casper', '2026-07-08', 'LL'))).toBe(true)
+    const cell = page.getByTestId('cell-casper-2026-07-08')
+    await expect(cell).toContainText('LL')
+    const overlap = () => cell.evaluate(el => el.getBoundingClientRect().bottom - document.querySelector('.mx-hbar')!.getBoundingClientRect().top)
+    await page.evaluate(d => window.scrollBy(0, d), await overlap())
+    await settleGrid(page)
+    expect(await overlap()).toBeGreaterThan(0)
+    expect(await overlap()).toBeLessThan(0.5)
+    const before = await page.evaluate(() => scrollY)
+    await page.locator('#undoBtn').click()
+    await expect(cell).not.toContainText('LL')
+    await settleGrid(page)
+    expect(await page.evaluate(() => scrollY)).toBe(before)
+    await page.evaluate(() => window.scrollBy(0, -1.6))
+    expect(await overlap()).toBeGreaterThanOrEqual(1)
+    await page.locator('#redoBtn').click()
+    await expect(cell).toContainText('LL')
+    await settleGrid(page)
+    expect(await overlap()).toBeLessThanOrEqual(0)
+  } finally { await browser.close() }
+})
+
+test('Undo row on Approvals shows the pending then approved request across periods (D3994)', async ({ page }) => {
+  await lwRole(page, 'admin')
+  await page.evaluate(() => {
+    for (let d = 1; d <= 29; d += 2) (window as any).lwSetCell('bane', '2026-01-' + String(d).padStart(2, '0'), 'LL')
+    ;(window as any).lwSetCell('gizmo', '2026-12-29', 'LL')
+  })
+  await page.getByTestId('lw-tab-approvals').click()
+  const line = page.getByTestId('appr-line-gizmo')
+  const approve = line.getByTestId('appr-approve')
+  await approve.click()
+  await expect(approve).toHaveText('Approved')
+  const picker = page.getByTestId('war-picker')
+  for (const action of ['undo', 'redo']) {
+    await picker.selectOption('y2027')
+    await expect(line).toHaveCount(0)
+    await page.locator('#' + action + 'Btn').click()
+    await expect(picker).toHaveValue('y2026')
+    await expect(approve).toHaveText(action === 'undo' ? 'Approve' : 'Approved')
+    await expect(line).toBeInViewport({ ratio: 1 })
+    expect(await line.evaluate(el => el.getBoundingClientRect().top >= document.querySelector('.topbar')!.getBoundingClientRect().bottom)).toBe(true)
+  }
+})
+
 test('Undo row just clear of the pinned dates or the foot stays still (D672)', async ({ page }) => {
   await page.setViewportSize({ width: page.viewportSize()!.width, height: 560 })
   const { row, cell } = await undoRow(page, 0.5)

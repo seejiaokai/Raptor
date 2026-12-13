@@ -174,10 +174,11 @@ describe('Undo and Redo ask softly', () => {
    line does (sync.ts openWarAt). An Undo pressed ON the Leave War while he reads Balances still moves nothing (the Balances
    builder's 4 — the page he reads is not moved). */
 describe('an Undo from another page with Balances left up (D672, D3606)', () => {
-  it.each(['balances', 'approvals'] as const)('an award in another period, Undo and Redo on %s: that page keeps its period', async page => {
-    const { lwPage, setBalancesUp, setApprMode } = await import('./ui/lwnav')
+  it.each(['balances', 'approvals'] as const)('an award in another period, Undo and Redo on %s: only Balances keeps its period (D3994)', async page => {
+    const { lwPage, setBalancesUp, setApprMode, apprStepAsked } = await import('./ui/lwnav')
     const { grantOil } = await import('./state/store')
     setPage('leavewar')
+    const original = getState().currentId
     const pid = getState().people[0].id
     createWar('Next', '2031-01-01', '2031-12-31')
     const next = getState().wars.find(w => w.period.name === 'Next')!.period.id
@@ -187,9 +188,11 @@ describe('an Undo from another page with Balances left up (D672, D3606)', () => 
     try {
       expect(grantOil([pid], 1, '2026-02-10', 'walk')).toBeNull()
       for (const step of [globalUndo, globalRedo]) {
+        if (page === 'approvals') selectWar(next)
         expect(step().ok).toBe(true)
         expect(lwPage()).toBe(page)
-        expect(getState().currentId).toBe(next)
+        expect(getState().currentId).toBe(page === 'balances' ? next : original)
+        expect(apprStepAsked()).toBeNull() // an award names no request, even with a bid on the same day
       }
     } finally {
       setApprMode('off')

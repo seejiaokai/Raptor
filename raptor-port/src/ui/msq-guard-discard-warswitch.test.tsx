@@ -144,6 +144,24 @@ describe('Undo landing in another period with a form open (D3413)', () => {
     expect([panel(), hasAward(), war()]).toEqual([null, false, 'y2027'])
   })
 
+  it('D3993 Selected days closes by the restore without writing draft remarks into an existing bid', async () => {
+    await app('hunter')
+    await goLeaveWar()
+    const pid = man()
+    await doing(() => { expect(setCell(pid, '2026-07-20', 'LL')).toBe(true) })
+    await nextJanuary()
+    await pickDays(pid)
+    await twoBoxes(false)
+    await press(tid('sel-portion-am'))
+    // Only Duration counts. The panel's own close would save the remark to the bid.
+    expect(warSheetCounts().map(c => c.boxes)).toEqual([1])
+    await press($('#undoBtn'))
+    expect([card(), panel(), war(), hasAward()]).toEqual([null, null, 'y2027', false])
+    const bid = rawState().wars.find(w => w.period.id === 'y2026')!.recs[pid]?.['2026-07-20']?.find(r => r.kind === 'request')
+    expect(bid?.kind).toBe('request')
+    expect(bid?.remarks ?? '').toBe('')
+  })
+
   const sheets = [
     ['New leave war', 'war-name', 'Next year'],
     ['Required name', 'reqname-name', 'Pilots needed'],
@@ -158,23 +176,24 @@ describe('Undo landing in another period with a form open (D3413)', () => {
     ['Correction', 'oil-edit-reason', 'Changed correction'],
     ['Credit bar', 'oil-reason', 'Training']
   ] as const
-  it.each(sheets)('%s stays on the year it opened on, with its work intact', async (name, box, value) => {
+  it.each(sheets)('%s keeps edits in this period and uses the View count on a switch (D3993)', async (name, box, value) => {
     await app('hunter')
     await goLeaveWar()
     let field: string = box
-    const close = () => {}
+    let sheet: ReturnType<typeof render>
+    const close = () => sheet.rerender(<></>)
     switch (name) {
       case 'New leave war': await doing(() => askNewWar({ from: '2028-01-01', to: '2028-12-31' })); break
-      case 'Required name': render(<ReqNameForm seat="p" onClose={close} />); break
+      case 'Required name': sheet = render(<ReqNameForm seat="p" onClose={close} />); break
       case 'Manning':
         await doing(elevenCounters)
-        render(<ManningSheet ruleId="sets" onClose={close} onEdit={close} />)
+        sheet = render(<ManningSheet ruleId="sets" onClose={close} onEdit={close} />)
         break
-      case 'Counter': render(<CounterForm ruleId={null} onClose={close} />); break
+      case 'Counter': sheet = render(<CounterForm ruleId={null} onClose={close} />); break
       case 'Event':
-      case 'Event presets': render(<EventSheet line={0} date="2026-07-20" presets={name === 'Event presets'} onClose={close} />); break
+      case 'Event presets': sheet = render(<EventSheet line={0} date="2026-07-20" presets={name === 'Event presets'} onClose={close} />); break
       case 'Open for bidding':
-        render(<OpenDatesSheet onClose={close} />)
+        sheet = render(<OpenDatesSheet onClose={close} />)
         await press(tid('od-more'))
         await press($('[data-testid^="od-new-day-"]:not(:disabled)'))
         break
@@ -206,15 +225,26 @@ describe('Undo landing in another period with a form open (D3413)', () => {
     if (field) fireEvent.change(tid(field)!, { target: { value } })
     const counts = () => warSheetCounts().map(c => c.boxes)
     const before = counts()
-    expect(before.some(n => n > 0), 'the guard counts the change').toBe(true)
-    await nextJanuary()
+    const asks = name === 'Credit bar' // person picked and reason typed
+    expect(Math.max(...before)).toBe(asks ? 2 : 1)
+    await doing(() => { expect(grantOil([PID.hunter], 1, '2026-07-16', 'Local')).toBeNull() })
     for (const step of [globalUndo, globalRedo]) {
       await doing(() => { expect(step().ok).toBe(true) })
-      expect(hasAward()).toBe(step === globalRedo)
       if (field) expect((tid(field) as HTMLInputElement | null)?.value).toBe(value)
       expect(counts()).toEqual(before)
       expect(war()).toBe('y2026')
     }
+    await nextJanuary()
+    await doing(() => { expect(globalUndo().ok).toBe(!asks) })
+    if (asks) {
+      expect(card()).not.toBeNull()
+      expect([war(), hasAward()]).toEqual(['y2026', true])
+      await press(tid('discard-go'))
+    }
+    expect([card(), war(), hasAward(), counts().some(n => n > 0)]).toEqual([null, 'y2027', false, false])
+    await pickPeriod('y2026')
+    await doing(() => { expect(globalRedo().ok).toBe(true) })
+    expect([card(), war(), hasAward()]).toEqual([null, 'y2027', true])
   })
 })
 
@@ -330,15 +360,16 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
   it.each([
     ['LL bid', bidInJanuary, hasBid],
     ['holiday', holidayInJanuary, hasHoliday],
-  ] as const)('Undo and Redo of a January %s leave July’s Required panel on its own period (D3413)', async (_, prepare, present) => {
+    ['award', nextJanuary, hasAward],
+  ] as const)('D3993 asks before Undo of a January %s closes July’s Required panel', async (_, prepare, present) => {
     await typedReq(true, prepare)
-    for (const action of ['undo', 'redo']) {
-      await press($('#' + action + 'Btn'))
-      expect(present()).toBe(action === 'redo')
-      expect([war(), num()?.value, warSheetCounts()[0]?.boxes]).toEqual(['y2026', '4', 2])
-    }
+    await press($('#undoBtn'))
+    expect(card()).not.toBeNull()
+    expect([present(), war(), num()?.value, warSheetCounts()[0]?.boxes]).toEqual([true, 'y2026', '4', 2])
+    await press(tid('discard-go'))
+    expect([present(), war(), req()]).toEqual([false, 'y2027', null])
   })
-  it.each(['balances', 'approvals'])('Undo and Redo of a January bid keep %s on its own period without a form open', async tab => {
+  it.each(['balances'])('Undo and Redo of a January bid keep %s on its own period without a form open', async tab => {
     await app('hunter')
     await goLeaveWar()
     await bidInJanuary()
@@ -352,13 +383,76 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
       expect(war()).toBe('y2026')
     }
   })
-  it('Undo landing in another period leaves Required on the year its dates belong to (D3413)', async () => {
-    await typedReq()
-    await nextJanuary()
+  it('D3993 Keep editing keeps both figures and the same Undo available', async () => {
+    await typedReq(true, bidInJanuary)
+    await press($('#undoBtn'))
+    expect(card()).not.toBeNull()
+    await press(tid('discard-stay'))
+    expect([card(), hasBid(), war(), num()?.value, warSheetCounts()[0]?.boxes]).toEqual([null, true, 'y2026', '4', 2])
+    await press($('#undoBtn'))
+    expect(card()).not.toBeNull()
+    await press(tid('discard-go'))
+    expect([hasBid(), war(), req()]).toEqual([false, 'y2027', null])
+  })
+  it('D3993 Redo asks too and Keep editing leaves Redo available', async () => {
+    await typedReq(true, async () => {
+      await bidInJanuary()
+      await press($('#undoBtn'))
+      await pickPeriod('y2026')
+    })
+    await press($('#redoBtn'))
+    expect(card()).not.toBeNull()
+    await press(tid('discard-stay'))
+    expect([hasBid(), war(), num()?.value, warSheetCounts()[0]?.boxes]).toEqual([false, 'y2026', '4', 2])
+    await press($('#redoBtn'))
+    await press(tid('discard-go'))
+    expect([hasBid(), war(), req()]).toEqual([true, 'y2027', null])
+  })
+  it('D3993 one changed Required box closes quietly on Undo across periods', async () => {
+    await typedReq(false, bidInJanuary)
+    await press($('#undoBtn'))
+    expect([card(), war(), hasBid(), req()]).toEqual([null, 'y2027', false, null])
+  })
+  it('D3994 asks before a period switch over typed Required work on Approvals', async () => {
+    await typedReq(true, bidInJanuary)
+    await press(tid('lw-tab-approvals'))
+    expect(num()?.value).toBe('4')
+    await press($('#undoBtn'))
+    expect(card()).not.toBeNull()
+    await press(tid('discard-stay'))
+    expect([war(), hasBid(), num()?.value]).toEqual(['y2026', true, '4'])
+    await press($('#undoBtn'))
+    await press(tid('discard-go'))
+    expect([war(), hasBid(), req()]).toEqual(['y2027', false, null])
+    expect(tid('lw-tab-approvals')?.getAttribute('aria-selected')).toBe('true')
+  })
+  it('D3994 a January bid switches the period and keeps Approvals in front', async () => {
+    await app('hunter')
+    await goLeaveWar()
+    await bidInJanuary()
+    await press(tid('lw-tab-approvals'))
     for (const action of ['undo', 'redo']) {
+      await pickPeriod('y2026')
       await press($('#' + action + 'Btn'))
-      expect(hasAward()).toBe(action === 'redo')
-      expect([war(), num()?.value, warSheetCounts()[0]?.boxes]).toEqual(['y2026', '4', 2])
+      expect([card(), war(), hasBid()]).toEqual([null, 'y2027', action === 'redo'])
+      expect(tid('lw-tab-approvals')?.getAttribute('aria-selected')).toBe('true')
+    }
+  })
+  it('D3994 a decision returns to its request on Approvals, pending on Undo and approved on Redo', async () => {
+    await app('hunter')
+    await goLeaveWar()
+    await doing(() => { expect(setCell(PID.ranger, '2026-07-20', 'LL')).toBe(true) })
+    await press(tid('lw-tab-approvals'))
+    const button = () => tid('appr-line-' + PID.ranger)?.querySelector<HTMLElement>('[data-testid="appr-approve"]')
+    await press(button()!)
+    expect(button()?.textContent).toBe('Approved')
+    for (const action of ['undo', 'redo']) {
+      await pickPeriod('y2027')
+      expect(button()).toBeFalsy()
+      await press($('#' + action + 'Btn'))
+      expect([card(), war()]).toEqual([null, 'y2026'])
+      expect(tid('lw-tab-approvals')?.getAttribute('aria-selected')).toBe('true')
+      expect(button()?.textContent).toBe(action === 'undo' ? 'Approve' : 'Approved')
     }
   })
   it('two boxes, JAN – DEC 27 picked: the card at the picker, named by the panel\'s title; still JAN – DEC 26, the panel as typed', async () => {
@@ -649,7 +743,7 @@ describe('G1-fix3 item 4 — the roll-call: every war switch asks first, or says
     { file: 'leavewar/sync.ts', n: 2, cell: 'has it', because: 'openWarAt\'s go — askWarSwitch in openWarAt (item 7, one card with the page\'s forms: G1-fix3 item 3); showPeriodOf — its one caller, the schedule\'s "Create the period", asks first (G1-fix3 item 4)', holds: /askWarSwitch\(\{ differs: !!to && to\.period\.id !== rawState\(\)\.currentId,[^\n]*\}, enter\)/ },
     { file: 'leavewar/ui/ApprovalsPage.tsx', n: 1, cell: 'has it', because: '"+N pending in …" — askWarSwitch at the button (G1-fix3 item 4)', holds: /askWarSwitch\(\{ differs: e\.warId !== getState\(\)\.period\.id,[^\n]*\}, \(\) => selectWar\(e\.warId\)\)/ },
     { file: 'leavewar/ui/WarSheet.tsx', n: 1, cell: 'has it', because: 'Create — askOtherSheets before anything is made (G1-fix3 item 4)', holds: /askOtherSheets\(\{ own: btn\.closest\('\.bidsheet'\)/ },
-    { file: 'state/undo-wire.ts', n: 2, cell: 'must not', because: 'loadContext and snapView both leave the period in place on Balances or Approvals and under typed work the restore keeps. Undo or Redo already asks for Selected days, which the restore closes (G1-4 — stepAtRisk).' },
+    { file: 'state/undo-wire.ts', n: 1, cell: 'has it', because: 'D3993: the step asks before snapView switches periods. Balances stays put, Approvals switches in place (D3994).', holds: /const warSwitch = [^\n]*warDestination\(entry, land, CURPAGE\)[\s\S]*warSwitch \}[\s\S]*askFirst\(entry, dir, which\)[\s\S]*if \(warSwitch\) closeWarWork\(\)/ },
   ]
   const calls = (body: string) => body.split('\n').filter(l => /\bselectWar\(/.test(l) && !/export function selectWar\(/.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l)).length
   function walk(dir: string, out: string[] = []): string[] {

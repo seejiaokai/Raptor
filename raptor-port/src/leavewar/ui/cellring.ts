@@ -104,7 +104,8 @@ export function bringRowIntoView(personId: string, date: string): void {
       bottom = Math.min(bottom, panel.top)
     }
     const panelAtFoot = bottom < foot
-    if (r.top >= top && r.bottom <= bottom) return
+    // At 125% the same painted edge can measure 849 and 849.000013 (D672).
+    if (r.top >= top - 0.5 && r.bottom <= bottom + 0.5) return
     /* A passing note never makes a visible row move. A row coming up from below rests above it. */
     const note = noteTop(window.innerHeight)
     if (note != null && note - top >= r.height) bottom = Math.min(bottom, note)

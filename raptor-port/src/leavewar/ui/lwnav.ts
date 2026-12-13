@@ -6,6 +6,8 @@
    war's store — it is not saved, not undone, and repaints no grid. The grid answers back one fact the tabs need: whether
    the OIL tracker is up, so the OIL tab reads as the one chosen while it is. */
 
+import type { Change } from '../../command'
+
 export type LwAsk =
   | { kind: 'grid' }
   /* `id`: opened on that person's row (the Balances page's "0 ›" — D1255); none opens it at the top */
@@ -39,7 +41,7 @@ let appr: ApprMode = 'off'
 export const apprMode = (): ApprMode => appr
 /* Approvals coming up (its page, or its slim bar over the grid) takes the Balances page down: one page stands in the grid
    card's place at a time */
-export function setApprMode(m: ApprMode) { if (appr !== m) { appr = m; if (m !== 'off') bal = false; ping() } }
+export function setApprMode(m: ApprMode) { if (appr !== m) { appr = m; if (m !== 'page') apprStep = null; if (m !== 'off') bal = false; ping() } }
 
 /* THE PAGE IN THE GRID CARD'S PLACE, MADE GENERAL (the overhaul's M5a — D1254, D1483): the grid, Approvals' page or the
    Balances page. Approvals keeps its own three modes above (its slim bar, its visit); Balances is a page and nothing more —
@@ -95,3 +97,10 @@ export function askApprRing(a: ApprRingAsk) { apprRing = a; ping() }
 /** whether a ring is waiting — read without taking it, so a render React throws away takes nothing */
 export const apprRingAsked = (): ApprRingAsk | null => apprRing
 export function takeApprRing(): ApprRingAsk | null { const a = apprRing; apprRing = null; return a }
+
+/** A step crossing periods on Approvals (D3994). Only this request follows the switch. */
+export interface ApprStep { warId: string; personId: string; date: string; changes: readonly Change[] }
+let apprStep: ApprStep | null = null
+export function askApprStep(a: ApprStep) { apprStep = a; ping() }
+export const apprStepAsked = () => apprStep
+export function clearApprStep() { apprStep = null }

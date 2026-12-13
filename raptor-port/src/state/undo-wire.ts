@@ -29,7 +29,7 @@ import {
 } from '../undo'
 import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, outOfBandWords, globalUndo, globalRedo } from '../undo/timeline'
 import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
-import { refuse, saidNote, UNSAID, closeOpen, askDiscardAt, warSheetCounts, warSheetGoesAt, type DiscardWhich } from './guard'
+import { refuse, saidNote, UNSAID, closeOpen, askDiscardAt, closeWarWork, type DiscardWhich } from './guard'
 import type { RecordCtx, UndoEntry } from '../undo/types'
 import type { Change } from '../command'
 import { deriveActor } from '../command'
@@ -50,7 +50,7 @@ import { PEOPLE } from '../engine/people'
 import { parseVerId, dayIso } from '../engine/verid'
 import { lwStore, LW_COLLS, rawState, selectWar, focusDay, bumpLwHistEpoch, restoreBlocker } from '../leavewar/state/store'
 import { restoreAbsencesOf, warNoticesReversed, acctNoticesReversed, warDayRefusal, showWarGrid } from '../leavewar/sync'
-import { lwPage } from '../leavewar/ui/lwnav'
+import { askApprStep, lwPage } from '../leavewar/ui/lwnav'
 import { warHolding } from '../leavewar/engine'
 import { inputDates, warCounts, type InputRead } from '../leavewar/absences'
 import { DATES, inputCoversDate, isSansAvail, namedOf } from '../engine/inputs'
@@ -148,14 +148,18 @@ function lwLandingOf(entry: UndoEntry, offWar = false): WarLanding | null {
 }
 
 /* ---- the hooks (UndoHooks) ------------------------------------------------- */
-/* A bid or holiday names its period before we look for the changed day. Both landings must
-   leave Balances and Approvals alone, and never switch years under work the restore keeps
-   (D3413). Selected days is asked about separately because the restore itself closes it.
-   The records go back by period id even when that period stays out of view. */
-function canLandOnWar(from: string, warId?: string): boolean {
-  if (from === 'leavewar' && lwPage() !== 'grid') return false
-  if (!warId || warId === rawState().currentId) return true
-  return !warSheetCounts().some(c => (c.boxes > 0 || c.always) && warSheetGoesAt(c) !== 'restore')
+/* The guard and the landing must agree before either moves the period (D3993, D3994).
+   A bid or holiday has a war context. Required and awards can have just a day. */
+function warDestination(entry: UndoEntry, land: Landing | null, from: string) {
+  if (from === 'leavewar' && lwPage() === 'balances') return null
+  const onWar = land && (land.primary === 'leavewar' || (from === 'leavewar' && land.also.includes('leavewar')))
+  const landing = onWar ? lwLandingOf(entry, from !== 'leavewar') : null
+  // A shared weekday rule has no single day on the grid (D670).
+  const date = onWar ? landing?.date ?? flyDateOf(entry, land.primary !== 'leavewar') : null
+  const state = rawState()
+  const ctx = entry.contexts?.find(c => c.kind === 'war')
+  const war = (date && warHolding(state.wars, date)) || (ctx && state.wars.find(w => w.period.id === ctx.warId))
+  return { date, person: landing?.person, switchTo: war && war.period.id !== state.currentId ? war.period.id : null }
 }
 
 /* the board's day, when a week load for an undo closed it (loadWeek shuts the board) — reopened on the changed day by
@@ -171,10 +175,8 @@ function loadContext(ctx: RecordCtx, entry: UndoEntry): void {
     const wk = split(ctx.weekId)
     if (wk.unit != null && wk.unit !== UNIT) return
     if (wk.local !== CURWEEK) { if (SBDAY != null) BOARD_WAS = SBDAY; loadWeek(wk.local) }
-  } else if (ctx.kind === 'war' && canLandOnWar(CURPAGE, ctx.warId)) {
-    selectWar(ctx.warId)
   }
-  // 'course' — the Tracker has its own undo; 'page' — nothing to load (the page itself is chosen in snapView).
+  // War and page are chosen together in snapView. The Tracker has its own Undo.
 }
 
 /* WHICH PAGE THE CHANGE LIVES ON — the change-recording re-test B7 (§11.6; walker A2-F4). The register's AM39b: an undo
@@ -337,29 +339,22 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void {
   const answered = answeredForms()
   /* the page he pressed from — read before the landing moves it (the Leave War's grid below) */
   const from = CURPAGE
+  const target = warDestination(entry, land, from)
   if (land && land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE) && stepPage(land.primary, answered ? { discard: [...answered] } : {}) !== 'went') return
   if (land && land.then) land.then()
+  if (target?.switchTo) selectWar(target.switchTo)
   if (land && (land.primary === 'leavewar' || (from === 'leavewar' && land.also.includes('leavewar')))) {
-    const landing = lwLandingOf(entry, from !== 'leavewar')
-    /* Pressed on the war for a class shared with the calendars, only a day's own class names a day
-       (D670 (2)). Every Wednesday he sees changes with a Wednesday rule. Its start is for the calendar
-       above — asking the grid for it even changed the period under him (chat 376's three reads, D672). */
-    const date = landing?.date ?? flyDateOf(entry, land.primary !== 'leavewar')
-    /* the SOFT ask (owner, D670, 8 Oct 26): a change he is looking at is undone or redone where he is looking — the
-       grid jumps to the day only when its column is out of view */
-    /* …and pressed on another page, the grid in front (both blind reads of [LW-RETURN-KEEPS-SEARCH], 11 Dec 26): since his
-       D3606 a war left from Balances keeps Balances up, and the soft ask is dropped while another page stands in the grid's
-       place, so the change undone was never shown — a change out of view is moved to (D672). Pressed on the Leave War
-       while he reads Balances, nothing moves (the Balances builder's 4); a step with no day (a balance, a grade) lands
-       where the war stands */
-    if (!date) return
-    const state = rawState()
-    const war = warHolding(state.wars, date)
+    if (!target?.date) return
     if (from !== 'leavewar') showWarGrid()
-    if (!canLandOnWar(from, war?.period.id)) return
-    if (war && war.period.id !== state.currentId) selectWar(war.period.id)
-    /* …and his ROW, up or down, when it is out of view (D672) — the man whose change this step took back */
-    const row = landing?.person
+    else if (lwPage() === 'approvals') {
+      // An award also names a person and day, but never a request.
+      if (target.switchTo && target.person && entry.forward.some(c => c.collection === 'lw.cell')) {
+        askApprStep({ warId: target.switchTo, personId: target.person, date: target.date,
+          changes: entry.type === 'lw.decide' ? entry.forward : [] })
+      }
+      return
+    }
+    const { date, person: row } = target
     focusDay(date, row ? { ifHidden: true, row } : { ifHidden: true })
     return
   }
@@ -740,9 +735,12 @@ function squadronRefusal(entry: UndoEntry, dir: 'undo' | 'redo'): string | null 
   const moves = !!land && !!land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE)
   const awayToLand = moves && !pageOffered(land!.primary!)
   if ((takesUnit || awayToLand) && refuse(dir, myUnit(todayIso()), { from: 'bar' })) return saidNote() ?? UNSAID
+  const warSwitch = !takesUnit && !awayToLand && CURPAGE === 'leavewar' && !!warDestination(entry, land, CURPAGE)?.switchTo
   const which: DiscardWhich = takesUnit ? 'all' : awayToLand ? 'signout'
-    : { step: { changes, restores: !entry.forward.every(c => c.collection === 'insights.role') }, page: moves }
+    : { step: { changes, restores: !entry.forward.every(c => c.collection === 'insights.role') }, page: moves,
+        warSwitch }
   if (askFirst(entry, dir, which)) return UNSAID
+  if (warSwitch) closeWarWork()
   const answered = answeredForms()
   if (takesUnit && !closeOpen([], answered ? { discard: answered } : {})) return UNSAID
   return null

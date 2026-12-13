@@ -32,7 +32,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 // eslint-disable-next-line react-doctor/no-flush-sync -- a Leave War sheet a door closes must be off the page, its unmount savers run into its own squadron's war, before the next sheet is closed and the war swaps (the plan's §5 6c): committed at once on purpose, and no View Transition runs over a sheet closing
 import { flushSync } from 'react-dom'
-import { setGuardAsk, setGuardClose, setGuardCloseOpen, setDiscardAsk, whileClosingForDoor, warSheetOpen, warShowOpen, closeWarShown, closeWarAll, warSheetCounts, warSheetKeyOf, warSheetGoesAt, type GuardOpts, type GuardRefusal, type FormCount, type DiscardWhich, type DiscardStep, type StepChange } from '../state/guard'
+import { setGuardAsk, setGuardClose, setGuardCloseOpen, setDiscardAsk, setWarSwitchClose, whileClosingForDoor, warSheetOpen, warShowOpen, closeWarShown, closeWarAll, warSheetCounts, warSheetKeyOf, warSheetGoesAt, type GuardOpts, type GuardRefusal, type FormCount, type DiscardWhich, type DiscardStep, type StepChange } from '../state/guard'
 import { localOf } from '../storage/unitid'
 import { PEOPLE } from '../engine/people'
 import { ACCESS_REQS, REQ_PFX } from '../state/accounts'
@@ -742,7 +742,7 @@ function stepAtRisk(skip: readonly string[], w: DiscardStep): { risk: FormAtRisk
   const risk: FormAtRisk[] = [], after = new Set<string>()
   for (const f of formsAtRisk(skip)) {
     if (w.page && f.row.form?.page) { risk.push(f); continue }
-    if (f.row.id === 'lwsheet') { if (w.step.restores && warSheetGoesAt(f.count) === 'restore') risk.push(f); continue }
+    if (f.row.id === 'lwsheet') { if (w.warSwitch || (w.step.restores && warSheetGoesAt(f.count) === 'restore')) risk.push(f); continue }
     if ((CLOSES_ON_REMOVAL.has(f.row.id) && removedBy(w.step.changes, f.count.record)) || judgedClosedBy(f.row.id, w.step.changes)) {
       risk.push(f); after.add(f.row.id)
     }
@@ -796,6 +796,7 @@ export function closeNamedForm(id: string): void {
 export function closeAsADoor(fn: () => void): void {
   whileClosingForDoor(() => { flushSync(leaveFocusedBox); fn() })
 }
+setWarSwitchClose(keep => closeAsADoor(() => closeWarAll(flushSync, keep)))
 /* (`at` — the control of an earlier ask handed back by an Undo's re-run that asks afresh, while it is still on the page; else
    the control pressed — G1-4, the second Fable check's F10) */
 setDiscardAsk((skip, answered, which, at) => {

@@ -879,7 +879,7 @@ export function Matrix() {
   // jump raced the fill). `LeaveWarPage`/`selectWar` do the actual scroll via
   // `focusDate`; this only decides which columns exist when they land.
   const defaultMonth = (() => {
-    const k = focusDateOf(period, memberToday()).slice(0, 7)
+    const k = (focusSoft && focusDate ? focusDate : focusDateOf(period, memberToday())).slice(0, 7)
     const i = months.findIndex(m => m.first.slice(0, 7) === k)
     return i < 0 ? 0 : i
   })()
@@ -894,13 +894,17 @@ export function Matrix() {
   // `dates` stays for what is about the WAR, not the screen — the manning
   // verdicts, the lock set, the sheets' date spans, the "365 days" caption.
   const hasLayout = () => typeof document !== 'undefined' && document.documentElement.getBoundingClientRect().width > 0
-  const [colWinRaw, setColWin] = useState<ColWin | null>(() => (hasLayout() ? windowAround(months.length, defaultMonth) : null))
-  // The stored window is only ever read CLAMPED to the current war's months:
-  // a war switch renders once with the old window against the new months
-  // before the reset effect below lands, and a one-month war under a stale
-  // {0,3} must draw whole, not index past its months (a real crash found by
-  // the "creates a leave war" browser test — the grid vanished behind an
-  // error, and the picker with it).
+  const initialWindow = () => hasLayout() ? windowAround(months.length, defaultMonth) : null
+  const [colWinRaw, setColWin] = useState<ColWin | null>(initialWindow)
+  // Change the months with their period, before any effect measures or jumps (D670, D672).
+  // Otherwise a day present in the old window lands immediately, then the reset removes
+  // its columns and the browser clamps the scroll. Undo supplies the new window's day.
+  const [windowPeriod, setWindowPeriod] = useState(period.id)
+  if (windowPeriod !== period.id) {
+    setWindowPeriod(period.id)
+    setColWin(initialWindow())
+  }
+  // Clamp even during the discarded render: a one-month war must never index past its months.
   const colWin = colWinRaw && months.length >= WINDOW_FROM_MONTHS ? clampWin(colWinRaw, months.length) : null
   const colWinRef = useRef(colWin)
   // eslint-disable-next-line react-doctor/no-ref-current-in-render -- written during render on purpose: the Required and counter rows call the grid's re-measure from their own layout effects, which run before this component's, and it must read this render's window, never the last one
@@ -1050,15 +1054,8 @@ export function Matrix() {
   /* when it was pressed: a month not drawn yet lands a commit later, so for a moment after the press the view not being
      there yet is not a scroll away */
   const pressedAtRef = useRef(0)
-  // A different war is a different set of months: start its window over.
-  const warRef = useRef(period.id)
   useEffect(() => {
-    if (warRef.current === period.id) return
-    warRef.current = period.id
     pressedRef.current = null   // a month pressed in the last war's strip is not this war's (D1477)
-    const next = hasLayout() ? windowAround(months.length, defaultMonth) : null
-    setColWin(prev => (prev && next && prev.lo === next.lo && prev.hi === next.hi ? prev : next))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [period.id])
 
   // Measured live rather than read off the CSS custom properties: the two

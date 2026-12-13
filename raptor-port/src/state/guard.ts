@@ -170,7 +170,7 @@ export type DiscardAsked = { named: string[]; go: Promise<boolean>; at?: unknown
 /* (`before`, `after` — each record's images in that direction, read by a form that judges itself over the rows as the step
    would leave them: the Users rows and Give access, UsersPanel's afterStep — the second check's F8) */
 export type StepChange = { collection: string; id: unknown; op?: string; before?: unknown; after?: unknown }
-export type DiscardStep = { step: { changes: readonly StepChange[]; restores: boolean }; page?: boolean }
+export type DiscardStep = { step: { changes: readonly StepChange[]; restores: boolean }; page?: boolean; warSwitch?: boolean }
 export type DiscardWhich = 'all' | 'signout' | 'page' | readonly string[] | DiscardStep
 type DiscardAskFn = (skip: readonly string[], answered: readonly string[], which: DiscardWhich, at?: unknown) => DiscardAsked | null
 let discardAsk: DiscardAskFn | null = null
@@ -258,6 +258,16 @@ const sheetOf = (c: FormCount): WarSheet | undefined =>
 export const warSheetKeyOf = (c: FormCount): object | undefined => sheetOf(c)?.key
 /** the mark of the open sheet whose count is this very one: whether every applied Undo or Redo closes it (G1-4) */
 export const warSheetGoesAt = (c: FormCount): 'restore' | undefined => sheetOf(c)?.goesAt
+/** The View picker's close, after the step's own question has cleared (D3993). */
+type WarSwitchClose = (keep?: object) => void
+let closeForPeriod: WarSwitchClose | undefined
+export function setWarSwitchClose(close: WarSwitchClose): void { closeForPeriod = close }
+export function closeWarWork(): void {
+  // Selected days goes with the restore. Calling its own close would write the draft.
+  if (warSheetCounts().some(c => (c.boxes > 0 || c.always) && warSheetGoesAt(c) !== 'restore')) {
+    closeForPeriod?.(sheetsNow().find(s => s.goesAt === 'restore')?.key)
+  }
+}
 /** closes every show-only Leave War sheet by its own closer, the unmarked ones left as they are */
 export function closeWarShown(): void { for (const s of [...sheetsNow()]) if (s.showOnly) s.close() }
 /* EVERY OPEN SHEET OF THE WAR CLOSED, IN A LOOP (step KR — his D2825; the plan docs/superpowers/plans/

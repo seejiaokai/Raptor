@@ -25,14 +25,15 @@
    NEW (D1231's reading, 8.4): the moment he OPENED the tab is stored (state/apprseen.ts) and the previous one kept for the
    visit: a request placed since wears the cyan dot, and "New N" shows only those. The dots go when he leaves Approvals. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { boxText, kindOf } from '../engine'
+import { boxText, kindOf, overlaps, requestWin, type RequestRec } from '../engine'
+import { buildAbsenceIndex, warLines, type InputRead } from '../absences'
 import { decideRequests, getState, getVersion, lineStale, postedOutBy, selectWar, worldUnit, type DecideTo } from '../state/store'
 import { figuresOf, linesOfWar, pendingCount, pendingElsewhere, type ApprFigures, type ApprLine } from '../approvals'
 import { alsoSince, openRequestDocs, postingPendingTag, puckHtml, rosterCallsign, type AlsoLine } from '../sync'
 import { openApprovals } from '../../state/apprseen'
 import { me } from '../../state/perms'
 import { ClipIcon } from '../../ui/icons'
-import { askLw, apprMode, apprRingAsked, lwNavVersion, setApprMode, subscribeLwNav, takeApprRing } from './lwnav'
+import { askLw, apprMode, apprRingAsked, apprStepAsked, clearApprStep, lwNavVersion, setApprMode, subscribeLwNav, takeApprRing, type ApprStep } from './lwnav'
 import { ringCell } from './cellring'
 import { RangePicker, type Range } from './RangePicker'
 import { DecideMark } from './SheetActions'
@@ -68,6 +69,42 @@ interface Row {
   figs?: ApprFigures
 }
 const recIds = (l: ApprLine) => l.parts.map(p => p.recId).filter((x): x is string => !!x)
+
+/* A new visit normally has only pending requests. Recover just the decision the step
+   names, including its other state for the next Undo/Redo. The ordinary merge below
+   checks each state against the live records before lighting the line (D3994, D1421). */
+function decisionRow({ changes, personId, warId, date }: ApprStep): Row | undefined {
+  const recs: Record<string, RequestRec[]> = {}
+  const refused = new Set<string>()
+  const prefix = warId + ':' + personId + ':'
+  const requests = (value: unknown): RequestRec[] => Array.isArray(value) ? value.filter(r => r.kind === 'request') : []
+  for (const c of changes) {
+    if (c.collection !== 'lw.cell' || !c.id.startsWith(prefix)) continue
+    const before = requests(c.before), after = requests(c.after)
+    const day = c.id.slice(prefix.length)
+    for (const r of [...before, ...after]) {
+      const same = (p: RequestRec) => p.id === r.id && p.state === r.state
+      if (before.some(same) && after.some(same)) continue
+      if (r.state === 'refused') refused.add(r.id)
+      const list = recs[day] ??= []
+      if (!list.some(p => p.id === r.id)) list.push({ ...r, state: 'pending' })
+    }
+  }
+  const line = linesOfWar({ period: { id: warId }, recs: { [personId]: recs } }).find(l => l.from <= date && l.to >= date)
+  if (!line) return
+  const forms: NonNullable<Row['forms']> = []
+  if (line.parts.every(p => refused.has(p.recId!))) {
+    forms.push({ lit: 'refused', parts: line.parts.map(p => ({ ...p, state: 'refused' })) })
+  }
+  const inputs = changes.filter(c => c.collection === 'inputs').flatMap(c => [c.before, c.after]).filter(Boolean) as InputRead[]
+  const leaves = buildAbsenceIndex(warLines(inputs)).get(personId)
+  const parts = line.parts.map(p => {
+    const leave = leaves?.get(p.date)?.find(c => c.lw && overlaps(c.win, requestWin(line.code)))
+    return { date: p.date, code: line.code, iid: leave?.id, state: 'approved' as const }
+  })
+  if (parts.every(p => p.iid)) forms.push({ lit: 'approved', parts })
+  return { key: line.key, line, ids: new Set(recIds(line)), forms }
+}
 
 /* the visit's own facts the slim bar reads too (it lives outside the page) — `pending` the page's own count, the period
    on view, as its header says it (the scenario designer's 17); -1 before the page has drawn */
@@ -240,9 +277,11 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     const war = getState().wars.find(w => w.period.id === getState().period.id)
     return war ? linesOfWar(war) : []
   }, [version, periodId])
+  const step = apprStepAsked()
+  const returning = useMemo(() => step && step.warId === st.period.id ? decisionRow(step) : undefined, [step, st.period.id])
   const rows = useMemo(() => {
     let cur = rowsRef.current
-    if (cur.period !== periodId) cur = { period: periodId, rows: [] }
+    if (cur.period !== periodId) cur = { period: periodId, rows: returning ? [returning] : [] }
     const byId = new Map<string, ApprLine>()
     for (const l of fresh) for (const id of recIds(l)) byId.set(id, l)
     const used = new Set<ApprLine>()
@@ -294,7 +333,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     out.sort((a, b) => (a.line.placedAt ?? -1) - (b.line.placedAt ?? -1) || (a.line.from < b.line.from ? -1 : a.line.from > b.line.from ? 1 : 0) || (a.key < b.key ? -1 : 1))
     return out
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fresh, periodId, tick])
+  }, [fresh, periodId, tick, returning])
   /* the rows as drawn, kept for the next merge and for Approve / Refuse — written once the render that drew them has
      committed, never during a render React may throw away (the next merge, and every press, comes after it) */
   const periodNow = periodId
@@ -322,6 +361,19 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   const newCount = pendingRows.filter(isNew).length
   VISIT = { prev: seen, newCount, pending: pendingRows.length }
   const shownRows = rows.filter(r => inFilter(r.line, filter, seen, mePid))
+  useLayoutEffect(() => {
+    if (!step || !shown || step.warId !== st.period.id || filter.kind !== 'all' || picking) return
+    clearApprStep()
+    const index = shownRows.findIndex(r => returning ? r.key === returning.key :
+      r.line.personId === step.personId && r.line.parts.some(p => p.date === step.date))
+    const sc = scrollRef.current
+    const el = sc?.querySelectorAll<HTMLElement>('.appr-line')[index]
+    if (!sc || !el) return
+    const top = (phone ? document.querySelector('.topbar') : sc.querySelector('.appr-cols'))?.getBoundingClientRect().bottom ?? 0
+    const bottom = phone ? window.innerHeight : sc.getBoundingClientRect().bottom
+    const r = el.getBoundingClientRect()
+    if (r.top < top - 0.5 || r.bottom > bottom + 0.5) el.scrollIntoView?.({ block: 'center', inline: 'nearest' })
+  }, [step, shown, st.period.id, filter, picking, shownRows, returning, phone])
   const toApprove = shownRows.filter(r => !r.lit && r.msg?.kind !== 'stale')
   /* ARMED for exactly the lines shown when it was pressed — anything else and it is not armed (A4) */
   const sig = toApprove.map(r => `${r.key}:${recIds(r.line).join(',')}`).join('|')
