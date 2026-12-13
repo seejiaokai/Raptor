@@ -78,11 +78,16 @@ script is built, in Git Bash:
      starts where the chat started (the trap in `AGENTS.md`):
 
      ```
-     cd "<folder>" && mkdir -p "$(cygpath -m ~)/.raptor-gates-lock.record" && node raptor-port/scripts/astra-rules.mjs --order "D:/raptor-work/375-x/order.md" --out "D:/raptor-work/375-x/full.md" --screen --item LOOK-CLOSE-KEYS raptor-port/src/ui/interactions.ts raptor-port/src/ui/SchedBoard.tsx && codex exec -m gpt-6.3-astra -c model_reasoning_effort=high -s workspace-write --add-dir "$(cygpath -m ~)/.raptor-gates-lock.record" -C "$(pwd -W)" --json -o "D:/raptor-work/375-x/report.md" - < "D:/raptor-work/375-x/full.md" > "D:/raptor-work/375-x/log.txt" 2>&1
+     cd "<folder>" && mkdir -p "$(cygpath -m ~)/.raptor-gates-lock.record" && node raptor-port/scripts/astra-rules.mjs --order "D:/raptor-work/375-x/order.md" --out "D:/raptor-work/375-x/full.md" --screen --item LOOK-CLOSE-KEYS raptor-port/src/ui/interactions.ts raptor-port/src/ui/SchedBoard.tsx && preload=$(node -p "require('node:url').pathToFileURL('raptor-port/scripts/pc-browser.mjs').href") && codex exec -m gpt-6.3-astra -c model_reasoning_effort=high -c "shell_environment_policy.set.NODE_OPTIONS='--import=$preload'" -s workspace-write --add-dir "$(cygpath -m ~)/.raptor-gates-lock.record" -C "$(pwd -W)" --json -o "D:/raptor-work/375-x/report.md" - < "D:/raptor-work/375-x/full.md" > "D:/raptor-work/375-x/log.txt" 2>&1
      ```
 
-     `--add-dir` lets Astra's builds and unit runs count in his PC's shared record ([PC-PLACES] step 2, D3994); without
-     it the sandbox refuses the write and they go uncounted. It opens that one folder only.
+     The startup check catches bare installs and books direct walk launches. Use `npm run pc -- ci` or
+     `npm run pc -- install …` and the walk command in `walk-scripts.md` §1 even without it. A bare install
+     or direct launch in a shell without either protection can go uncounted.
+     `--add-dir` opens only the record. A booking also needs the old lock beside it until step 5. If the sandbox
+     refuses the lock, the command stops before work starts. The host runs the printed command from this copy's
+     `raptor-port` outside the sandbox, e.g. `node scripts/gatelock.mjs exec "host — checks" -- npm run build`.
+     Keep the home folder private. A second grant on an existing lock cannot cover its removal and re-creation.
 
      About 90 seconds in, it checks the log has grown past its first lines; a log missing, or older than this run,
      means the loader refused — the command's own output says why. Leave out `--screen` for a job that is not screen

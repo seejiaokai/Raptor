@@ -14,6 +14,7 @@ beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'pc-record-'))
   root = join(dir, 'record')
   env = { ...process.env, RAPTOR_GATE_LOCK: join(dir, 'lock'), RAPTOR_PC_RECORD: root,
+    NODE_OPTIONS: '--import=' + new URL('../../scripts/pc-test-cpu.mjs', import.meta.url).href,
     CLAUDE_CODE_HOST_SESSION_ID: 'one', HP_SHOTS: dir }
   for (const key of ['CI', 'WALK_PORT', 'HP_URL', 'WALK_LATE_MS', 'RAPTOR_GATE_HOLDER', 'RAPTOR_GATE_HISTORY']) delete env[key]
 })

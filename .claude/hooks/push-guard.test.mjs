@@ -88,7 +88,7 @@ test('a shared bridge lets light jobs and single files through, never a full run
   for (const c of ['npm run perf','npm run probes:adapted','npm test','npm run smoke:tracker']) {
     assert.match(verdict(call(c), bridge).refuse, /gatelock.mjs" exec/);
   }
-  assert.match(verdict(call('npm ci'), bridge).refuse, /npm run pc -- ci/);
+  assert.match(verdict(call('npm ci','/repo/raptor-port'), { ...bridge,top:()=>'/repo',hasPC:()=>true }).refuse, /npm run pc -- ci/);
 });
 
 test('the lock: a full run needs this chat to hold it; a build waits only for another chat', () => {
@@ -109,9 +109,12 @@ test('the lock: a full run needs this chat to hold it; a build waits only for an
   assert.match(v.refuse, /gatelock\.mjs" exec "claude\/job — <what>" -- npx vitest run/);
 });
 
-test('as the hook: refuses with exit 2 and its reason; lets the rest through with exit 0', () => {
+test('as the hook: refuses with exit 2 and its reason; lets the rest through with exit 0', t => {
+  const dir = mkdtempSync(join(tmpdir(),'hook-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const env = { ...process.env, RAPTOR_GATE_LOCK:join(dir,'lock'), RAPTOR_PC_RECORD:join(dir,'record') }
   const run = (command) => spawnSync(process.execPath, [join(HERE, 'push-guard.mjs')], {
-    input: JSON.stringify(call(command, HERE)), encoding: 'utf8' });
+    env, input: JSON.stringify(call(command, HERE)), encoding: 'utf8' });
   const r = run('git push origin main');
   assert.equal(r.status, 2); assert.match(r.stderr, /PUSH GUARD/);
   assert.equal(run('echo hello').status, 0);
@@ -121,7 +124,8 @@ test('as the hook: refuses with exit 2 and its reason; lets the rest through wit
 test('gatelock exec takes the lock, runs the command, releases it and passes its exit code on', () => {
   const dir = mkdtempSync(join(tmpdir(), 'gl-')); const lock = join(dir, 'lock');
   const gl = join(HERE, '..', '..', 'raptor-port', 'scripts', 'gatelock.mjs');
-  const env = { ...process.env, RAPTOR_GATE_LOCK: lock };
+  const env = { ...process.env, RAPTOR_GATE_LOCK: lock, RAPTOR_PC_RECORD:lock+'.record',
+    NODE_OPTIONS:'--import='+new URL('../../raptor-port/scripts/pc-test-cpu.mjs',import.meta.url).href };
   const seen = join(dir, 'seen');
   const probe = `node -e "require('fs').writeFileSync(process.argv[1], String(require('fs').existsSync(process.argv[2])))" "${seen}" "${lock}"`;
   let r = spawnSync(process.execPath, [gl, 'exec', 'test — exec', '--', probe], { env, encoding: 'utf8' });
@@ -155,7 +159,8 @@ test('finding 2: a lock whose exec process was killed is broken by the next take
   const dead = spawnSync(process.execPath, ['-e', 'console.log(process.pid)'], { encoding: 'utf8' }).stdout.trim();
   mkdirSync(lock); writeFileSync(join(lock, 'owner.txt'), `claude/other — unit\nstarted: x\npid: 1\nholder-pid: ${dead}\n`);
   const r = spawnSync(process.execPath, [gl, 'exec', 'test — exec', '--', 'node -e "process.exit(0)"'], {
-    env: { ...process.env, RAPTOR_GATE_LOCK: lock }, encoding: 'utf8', timeout: 20000 });
+    env: { ...process.env, RAPTOR_GATE_LOCK: lock, RAPTOR_PC_RECORD:lock+'.record',
+      NODE_OPTIONS:'--import='+new URL('../../raptor-port/scripts/pc-test-cpu.mjs',import.meta.url).href }, encoding: 'utf8', timeout: 20000 });
   assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /run ended without releasing it/);
   assert.equal(existsSync(lock), false);
   rmSync(dir, { recursive: true, force: true });
@@ -414,3 +419,16 @@ test('fix read round 2: a pipe split across a line break, and bash |&, still car
     assert.ok(refused(verdict(call(c), world())), JSON.stringify(c));
   assert.ok(!refused(verdict(call('echo feat |& xargs git push origin'), world())), 'a pipe naming no main');
 });
+
+test('F M2 install scope and older advice', () => {
+  const deps = { ...world(), top: () => '/repo', hasPC: () => true }
+  for (const [cmd,where] of [['npm i sharp','/scratch'],['npm install -g tool','/repo/raptor-port'],
+    ['npm ci --prefix ../else','/repo/raptor-port'],['npm ci','/repo']])
+    assert.equal(verdict(call(cmd,where),deps),null,cmd)
+  assert.match(verdict(call('npm --prefix raptor-port ci'),deps).refuse,/npm run pc -- ci/)
+  assert.match(verdict(call('npm ci','/repo/raptor-port'),{...deps,hasPC:()=>false}).refuse,/gatelock.mjs.*exec/)
+})
+test('F M3 A H6 direct walks need admission', () => {
+  const cmd = 'node scripts/handpass/sn-cover.mjs'
+  assert.ok(refused(verdict(call(cmd,'/repo/raptor-port'),world())), 'direct walk passed')
+})

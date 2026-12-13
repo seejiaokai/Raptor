@@ -7,10 +7,14 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, utimesSync, writeFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
+import { pathToFileURL } from 'node:url'
 import { join, resolve } from 'node:path'
 import { beat, breakLock, breakReason, keepBeating, mayBeat, status, STALE_MS, tryTake } from '../../scripts/gatelock.mjs'
 
 const GL = resolve(__dirname, '../../scripts/gatelock.mjs')
+const isolated = (lock: string) => ({ ...process.env, RAPTOR_GATE_LOCK: lock,
+  RAPTOR_PC_RECORD: lock + '.record', RAPTOR_GATE_HISTORY: lock + '.history.jsonl',
+  NODE_OPTIONS: '--import=' + pathToFileURL(resolve('scripts/pc-test-cpu.mjs')).href })
 const dirs: string[] = []
 const fresh = () => { const d = mkdtempSync(join(tmpdir(), 'gl-beat-')); dirs.push(d); return join(d, 'lock') }
 const age = (lock: string, ms: number) => { const t = new Date(Date.now() - ms); utimesSync(lock, t, t) }
@@ -46,7 +50,7 @@ describe('the lock’s heartbeat', () => {
     age(lock, STALE_MS - 60_000)
     expect(breakReason(status(lock))).toBeNull()
     age(lock, STALE_MS + 60_000)
-    const r = spawnSync(process.execPath, [GL, 'take', 'claude/b — unit'], { env: { ...process.env, RAPTOR_GATE_LOCK: lock }, encoding: 'utf8', timeout: 20_000 })
+    const r = spawnSync(process.execPath, [GL, 'take', 'claude/b — unit'], { env: isolated(lock), encoding: 'utf8', timeout: 20_000 })
     expect(r.stdout).toMatch(/broke a stale lock \(no sign of life for 12\d min\)/)
     expect(readFileSync(join(lock, 'owner.txt'), 'utf8').split('\n')[0]).toBe('claude/b — unit')
   })
@@ -66,7 +70,7 @@ describe('the lock’s heartbeat', () => {
     ].join('\n'))
     mkdirSync(join(lock, '..'), { recursive: true })
     const r = spawnSync(process.execPath, [GL, 'exec', 'claude/a — beat', '--', process.execPath, probe, lock, out],
-      { env: { ...process.env, RAPTOR_GATE_LOCK: lock, GATELOCK_BEAT_MS: '200' }, encoding: 'utf8', timeout: 30_000 })
+      { env: { ...isolated(lock), GATELOCK_BEAT_MS: '200' }, encoding: 'utf8', timeout: 30_000 })
     expect(r.status, r.stdout + r.stderr).toBe(0)
     expect(Number(readFileSync(out, 'utf8')), 'the lock was refreshed while the command ran').toBeLessThan(5_000)
     expect(existsSync(lock), 'released after').toBe(false)
@@ -83,7 +87,7 @@ describe('the lock’s heartbeat', () => {
       "writeFileSync(join(lock, 'owner.txt'), 'claude/b — unit\\nstarted: x\\nsession: other\\nholder-pid: 1\\n')",
     ].join('\n'))
     const r = spawnSync(process.execPath, [GL, 'exec', 'claude/a — long', '--', process.execPath, probe, lock],
-      { env: { ...process.env, RAPTOR_GATE_LOCK: lock }, encoding: 'utf8', timeout: 30_000 })
+      { env: isolated(lock), encoding: 'utf8', timeout: 30_000 })
     expect(r.status, r.stdout + r.stderr).toBe(0)
     expect(existsSync(lock), 'the other chat’s lock is still there').toBe(true)
     expect(readFileSync(join(lock, 'owner.txt'), 'utf8').split('\n')[0]).toBe('claude/b — unit')
@@ -123,7 +127,7 @@ describe('the lock’s heartbeat', () => {
 
   it('the beat command refreshes a lock taken by hand, and says when there is none', () => {
     /* a session of its own, the same for the taking and the beat — GitHub's machines have none, and a detached checkout no branch */
-    const lock = fresh(), env = { ...process.env, RAPTOR_GATE_LOCK: lock, CLAUDE_CODE_HOST_SESSION_ID: 'beat-test-session' }
+    const lock = fresh(), env = { ...isolated(lock), CLAUDE_CODE_HOST_SESSION_ID: 'beat-test-session' }
     const none = spawnSync(process.execPath, [GL, 'beat'], { env, encoding: 'utf8', timeout: 20_000 })
     expect(none.status).toBe(1); expect(none.stdout).toMatch(/no lock to refresh/)
     const was = process.env.CLAUDE_CODE_HOST_SESSION_ID

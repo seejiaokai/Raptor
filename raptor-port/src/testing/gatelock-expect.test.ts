@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync, appendFileSync, utimesSync } from 'node:fs'
 import { createServer } from 'node:net'
+import { pathToFileURL } from 'node:url'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { breakReason, expectedLeftMs, historyFile, holderGone, kindOf, noteChild, readHistory, release, releaseIfMine, status, tryTake, typicalMs } from '../../scripts/gatelock.mjs'
@@ -18,6 +19,8 @@ const fresh = () => {
   dirs.push(d)
   const lock = join(d, 'lock')
   vi.stubEnv('RAPTOR_GATE_LOCK', lock)
+  vi.stubEnv('RAPTOR_PC_RECORD', lock + '.record')
+  vi.stubEnv('NODE_OPTIONS', '--import=' + pathToFileURL(resolve('scripts/pc-test-cpu.mjs')).href)
   vi.stubEnv('RAPTOR_GATE_HISTORY', lock + '.history.jsonl')
   vi.stubEnv('CLAUDE_CODE_HOST_SESSION_ID', 'test-owner')
   return lock

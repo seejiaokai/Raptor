@@ -341,6 +341,8 @@ function needAt(w, p) {
   }
   if (t === 'playwright') return w[p + 1] === 'test' ? (files(w, p + 2).length === 1 ? 'free' : 'held') : null;
   if (t === 'node') {
+    const walk = w.slice(p+1).find(x => /(?:^|\/)scripts\/handpass\/.*\.mjs$/i.test(x.replace(/\\/g,'/')))
+    if (walk && !w.slice(p+1,w.indexOf(walk)).some(x => /^(?:--import=)?(?:.*[\\/])?pc-browser\.mjs$/.test(x))) return 'walk'
     const a = w.slice(p + 1).find(x => !x.startsWith('-'))?.replace(/\\/g, '/');
     return a && /(^|\/)(tracker\/smoke\.mjs|probes\/(perf-port|run|adapted\/run-all)\.cjs|ci\/probes-gate\.mjs)$/.test(a) ? 'held' : null;
   }
@@ -357,10 +359,27 @@ function runPart(all, q, tool) {
 
 /** The reason to refuse a run for the PC lock, or null. */
 function lockVerdict(step, deps, tool) {
-  const need = lockNeed(step.w, step.q);
+  let need = lockNeed(step.w, step.q);
   if (!need) return null;
-  if (need === 'install') return 'INSTALL GUARD: from raptor-port run npm run pc -- ' +
-    (step.w.includes('ci') ? 'ci' : 'install') + ' with the same arguments to book a light place.';
+  if (need === 'install' || need === 'walk') {
+    const top = deps.top?.(step.cwd)
+    const port = top && resolve(top, 'raptor-port')
+    if (need === 'install') {
+      if (!port || step.w.some(x => /^(?:-g|--global(?:=true)?)$/.test(x))) return null
+      let folder = resolve(step.cwd)
+      for (const [i, word] of step.w.entries()) {
+        if (word === '--prefix' || word === '-C') folder = resolve(step.cwd, nativePath(step.w[i+1] || '.'))
+        if (word.startsWith('--prefix=')) folder = resolve(step.cwd, nativePath(word.slice(9)))
+      }
+      if (folder !== port && !(process.platform === 'win32' && folder.toLowerCase() === port.toLowerCase())) return null
+      if (deps.hasPC?.(port)) return 'INSTALL GUARD: from raptor-port run npm run pc -- ' +
+        (step.w.includes('ci') ? 'ci' : 'install') + ' with the same arguments to book a light place.'
+    } else if (port && deps.hasPC?.(port)) {
+      return 'WALK GUARD: from raptor-port run node --import ./scripts/pc-browser.mjs scripts/handpass/<script>.mjs with the same arguments.'
+    }
+    // Older checkout: its own exclusive launcher exists even without the pc script.
+    need = 'held'
+  }
   const lock = deps.lock();
   const bridge = lock?.owner.startsWith('PC places — shared browsers\n') && /^session: pc-bridge-/m.test(lock.owner);
   const live = lock && lock.ageMs < STALE_MS && !bridge ? lock : null;
@@ -389,7 +408,7 @@ function lockVerdict(step, deps, tool) {
 export function verdict(input, deps = realDeps) {
   const ti = input && input.tool_input;
   const cmd = ti && typeof ti.command === 'string' ? ti.command : '';
-  if (!cmd || (!/\bpush\b/.test(cmd) && !/vitest|playwright|npm|pnpm|smoke|probes/.test(cmd))) return null;
+  if (!cmd || (!/\bpush\b/.test(cmd) && !/vitest|playwright|npm|pnpm|smoke|probes|handpass/i.test(cmd))) return null;
   const cwd = (input.cwd && nativePath(input.cwd)) || process.env.CLAUDE_PROJECT_DIR || process.cwd();
   let note = null;
   for (const step of steps(cmd, cwd, input.tool_name)) {
@@ -412,6 +431,9 @@ const sh = (cwd, cmd, args, ms = 4000) => {
 /** Is a process still running? (EPERM: it is, but not ours to signal.) */
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return !!(e && e.code === 'EPERM'); } };
 export const realDeps = {
+  hasPC: port => {
+    try { return !!JSON.parse(readFileSync(join(port,'package.json'),'utf8')).scripts?.pc } catch { return false }
+  },
   branch: (cwd) => sh(cwd, 'git', ['symbolic-ref', '--short', '-q', 'HEAD']),
   top: (cwd) => sh(cwd, 'git', ['rev-parse', '--show-toplevel']),
   config: (cwd, key) => sh(cwd, 'git', ['config', '--get', key]),

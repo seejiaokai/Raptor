@@ -9,42 +9,79 @@ import { createPC, liveDriver, ownExclusive, startJob } from '../pc-places.mjs'
 // A live walk renews only on driver actions, never on a background tick.
 const addresses = new WeakMap()
 export const walkAddress = browser => addresses.get(browser)
+let localPC, automatic, opening
+const rawLaunch = Symbol.for('raptor.bookedLaunch')
+const launch = (engine, options) => (engine[rawLaunch] || engine.launch).call(engine, options)
+let redeemed
+export function walkBooking() {
+  const id = process.env.WALK_BOOKING
+  if (!id || redeemed === id) return
+  redeemed = id
+  return id
+}
+
 export async function launchWalk(base, engine, options, pc, preview) {
   if (process.env.CI !== undefined || ownExclusive()) {
     if (!base) throw Error('Set WALK_PORT to the served port inside an exclusive run or on GitHub.')
-    const browser = await engine.launch(options)
+    const browser = await launch(engine, options)
     addresses.set(browser, base)
     return browser
   }
-  pc ??= createPC()
+  pc ??= localPC ??= createPC()
   const live = process.env.WALK_LIVE === '1'
   const kind = (live ? 'live ' : 'walk ') + basename(process.argv[1] || 'interactive')
   const url = base && new URL(base)
   const job = { type: live ? 'live' : 'walk', kind,
     port: url ? Number(url.port || (url.protocol === 'https:' ? 443 : 80)) : undefined }
-  const ticket = live ? await pc.book(job) : await startJob(job, pc)
-  const ensure = live && liveDriver(pc, ticket)
-  let browser, server
+  // Concurrent opens wait for the first preview. Each still books a browser.
+  let unlock, origin
+  if (!base) {
+    while (opening) await opening
+    opening = new Promise(resolve => { unlock = resolve })
+    if (automatic) job.port = automatic.port
+  }
+  if (!live) job.booking = walkBooking()
+  let ticket, ensure, browser, finished = false
   function finish(passed) {
-    if (live) ensure.close(passed)
-    else ticket.finish(passed)
-    server?.close().catch(e => console.error(e.message))
+    if (finished) return
+    finished = true
+    if (live) ensure?.close(passed)
+    else ticket?.finish(passed)
+    if (origin && --origin.users === 0) {
+      automatic = undefined
+      origin.server.close().catch(e => console.error(e.message))
+    }
   }
   try {
+    ticket = live ? await pc.book(job) : await startJob(job, pc)
+    ensure = live && liveDriver(pc, ticket)
     if (!base) {
-      preview ??= (await import('vite')).preview
-      server = await preview({ configFile: false, preview: { port: ticket.port, strictPort: true } })
+      if (!automatic) {
+        preview ??= (await import('vite')).preview
+        const server = await preview({ configFile: false, preview: { port: ticket.port, strictPort: true } })
+        automatic = { server, port: ticket.port, users: 0 }
+      }
+      origin = automatic
+      origin.users++
       base = 'http://localhost:' + ticket.port
     }
-    browser = await engine.launch(options)
+    browser = await launch(engine, options)
     addresses.set(browser, base)
     if (live) protectPresses(browser, ensure)
-    browser.once('disconnected', () => finish(!process.exitCode))
+    // A disconnect alone cannot establish that the script succeeded.
+    browser.once('disconnected', () => finish(false))
+    if (browser.close && !live) {
+      const close = browser.close.bind(browser)
+      browser.close = async (...args) => {
+        await close(...args)
+        ticket.completed()
+      }
+    }
     return browser
   } catch (e) {
     try { await browser?.close() } finally { finish(false) }
     throw e
-  }
+  } finally { if (unlock) { opening = undefined; unlock() } }
 }
 
 // The Playwright transport is shared by browsers. Follow each message
@@ -59,7 +96,7 @@ function protectPresses(browser, ensure) {
   guarded.add(connection)
   const send = connection.sendMessageToServer
   connection.sendMessageToServer = async function (target, method, ...args) {
-    if (method !== 'close' && method !== '__waitInfo__') {
+    if (/^(?:click|dblclick|tap|press|type|fill|check|uncheck|selectOption|setInputFiles|dragAndDrop|focus|hover|goto|reload|goBack|goForward|keyboard(?:Down|Up|InsertText|Type|Press)|mouse(?:Down|Up|Click|Wheel)|touchscreenTap)$/.test(method)) {
       for (let owner = target; owner; owner = owner._parent) {
         if (leases.has(owner)) { await leases.get(owner)(); break }
       }

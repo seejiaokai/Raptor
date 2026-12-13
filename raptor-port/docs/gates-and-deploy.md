@@ -169,17 +169,24 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
 - **A browser-test run of even ONE file rebuilds the app's files** (7 Oct 26, the `[OIL-WORK-START]` chat). It
   once took the files from under the Tracker smoke's server. The smoke now holds an exclusive booking. Keep separate
   checkouts for concurrent builds. TypeScript writes each checkout's cache under `.local/` even with linked dependencies.
+- GitHub's build and Pages checkouts omit `scripts/handpass/`. Only the unit checkout restores four drivers.
+  Load those fixtures at test runtime. A fresh local cache still sees files absent on GitHub.
 - **PC bookings and the old lock** (D228, D3994, D4000). See `shipping-steps.md` §The checks. Every checkout uses
-  `~/.raptor-gates-lock.record`. An old branch sees the shared browsers' bridge in `~/.raptor-gates-lock` as a live
+  `~/.raptor-gates-lock.record`. An old branch sees every local booking's bridge in `~/.raptor-gates-lock` as a live
   lock. Leave it alone. If the last holder was killed, run `node scripts/gatelock.mjs status` here to clear dead
-  tickets. A hand hold still needs `beat`. An old branch's lock stops new admissions. Older branches cannot see
-  the new light lane. Avoid their heavy checks during the changeover.
+  tickets. The guard checks for dead holders after three missed beats. A hand hold still needs `beat`. An old
+  branch's lock stops new admissions. Older unbooked single checks still need coordination until changeover.
+  Windows builds, wrapped installs and exclusive commands use the system .NET Framework compiler for a temporary
+  job supervisor. A supervisor that cannot start refuses the command. Never run a parallel copy on that failure.
 - **Install through `npm run pc -- ci` or `npm run pc -- install …`.** npm calls this project's preinstall too late.
-  The guard catches bare installs. Without hooks a bare npm install can still bypass the count.
+  The guard and the Codex guide's startup check catch bare installs in this checkout. A shell without either
+  can still start an uncounted install or direct browser. Use the wrappers even there.
 - **Use a literal browser filename.** A broad filter needs an exclusive. Playwright starts its normal server before
   global setup, so on the PC setup itself serves the build on a strict port and sets the workers from the grant.
   A live walk checks each press through the Playwright connection. Recheck this on a Playwright upgrade. A walk
-  using its own launch outside the three shared drivers needs a booked driver or an exclusive.
+  using its own launch needs the startup check in `walk-scripts.md` §1 or an exclusive. A browser file with its
+  own launch reserves two places per worker (at most four workers). A literal path such as `e2e/leavewar.spec.ts`
+  selects the one file. A bare suffix matching several files needs an exclusive.
 - **The push-and-lock guard enforces both by itself** (his "As recommended for all", D976, 17 Oct 26 — `[PUSH-LOCK-GUARD]`):
   a hook on every Bash and PowerShell command (`.claude/hooks/push-guard.mjs`, tests `node --test
   .claude/hooks/push-guard.test.mjs`). It refuses a `git push` that would land on `main` — named, or a bare push that
@@ -187,7 +194,7 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   pushed commit is queued or running (D151); when GitHub cannot be asked it lets the push through with a note. It refuses
   heavy checks without an exclusive and builds and single files during another chat's exclusive. A shared browser
   bridge allows builds and single files. Use `gatelock.mjs exec "<branch> — <what>" -- <command>`. On GO-GITHUB
-  use the pull request run or add `--wait` before `--` for a necessary local run. Once granted, it releases the
+  use the pull request run. Only pass `--github` before `--` when that run covers the job. Local work waits. Once granted, it releases the
   hold and passes the command's exit code on (one quoted string after `--` goes to Windows' own shell,
   not bash: `"cmd1 > f1; cmd2 > f2"` ran something else and reported a clean exit, 31 Oct 26 — for more than one
   command, write them to a script and pass `-- bash <script>`); an interrupt releases it too, and a run killed outright

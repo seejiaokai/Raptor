@@ -7,7 +7,9 @@ import { tmpdir } from 'node:os'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import setupBrowser, { createPC, processorPercent, browserRequest, liveDriver } from '../../scripts/pc-places.mjs'
-import { launchWalk } from '../../scripts/handpass/walk-late.mjs'
+// Only the unit checkout includes the walk drivers. Resolve this fixture at runtime.
+const walkModule = '../../scripts/handpass/walk-late.mjs'
+const { launchWalk } = await import(/* @vite-ignore */ walkModule)
 import { releasePort } from '../../scripts/pc-record.mjs'
 import { tryTake, status, breakReason, historyFile } from '../../scripts/gatelock.mjs'
 
@@ -15,6 +17,7 @@ let dir: string, lock: string, root: string, now: number, cpu: number, pc: Retur
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'places-'))
   lock = join(dir, 'lock')
+  vi.stubEnv('RAPTOR_GATE_HISTORY', join(dir,'history'))
   root = join(dir, 'record')
   now = Date.now()
   cpu = 0
@@ -33,7 +36,7 @@ function local() {
 }
 const walk = (places = 1) => ({ type: 'walk', places, kind: 'group' })
 const light = { type: 'light', kind: 'build' }
-const heavy = { type: 'exclusive', kind: 'speed check' }
+const heavy = { type: 'exclusive', kind: 'remote check', github: true }
 const finished = { ...walk(), github: true }
 
 it('D3994 shares 12, holds 2 back and leaves all four light jobs beside a scripted walk', async () => {
@@ -48,6 +51,8 @@ it('D3994 shares 12, holds 2 back and leaves all four light jobs beside a script
   expect((await pc.request(heavy)).answer).toBe('GO-GITHUB')
   pc.close(a.id)
   expect(pc.snapshot().queue).toHaveLength(2)
+  expect(existsSync(lock)).toBe(true) // A H1: four light jobs still protect the PC
+  for (const job of jobs) pc.close(job.id)
   expect(existsSync(lock)).toBe(false)
   expect(pc.snapshot().ports).toHaveLength(0)
   await expect(pc.request(walk(13))).rejects.toThrow()
@@ -237,7 +242,18 @@ it('separate simultaneous takers cannot overbook, lose a neighbour or send three
     "import {createPC} from './scripts/pc-places.mjs';const pc=createPC({sample:async()=>0,busy:async()=>false,branch:'test'});" + code],
     { env: { ...process.env, RAPTOR_GATE_LOCK: lock, RAPTOR_PC_RECORD: root } })
   const race = async (code: string) => Promise.all([run(code), run(code), run(code)]).then(rs => rs.map(r => r.stdout.trim()))
-  const answers = await race("console.log((await pc.request({type:'live',places:7})).places)")
+  const answers = await race(`
+    let t=await pc.request({type:'live',places:7})
+    const end=Date.now()+10000
+    while(t.answer==='WAIT' && Date.now()<end) {
+      const state=pc.snapshot()
+      if(state.free<0) throw Error('overbooked')
+      if(!state.free) break
+      await new Promise(r=>setTimeout(r,25))
+      t=await pc.retry(t.id)
+    }
+    console.log(t.places)
+  `)
   expect(answers.sort()).toEqual(['0', '5', '7'])
   expect(new Set(pc.snapshot().ports.map((p: any) => p.port)).size).toBe(2)
   const sends = await race("console.log(!!pc.send('walk/'+process.pid,[],true))")
@@ -250,13 +266,13 @@ it('books before invoking npm, forwards its arguments and returns the light plac
     import { readFileSync } from 'node:fs'
     const { tickets } = JSON.parse(readFileSync(process.env.RAPTOR_PC_RECORD + '/bookings.json'))
     const [t] = tickets
-    console.log(JSON.stringify([tickets.length, t.kind, t.type, t.pid === process.ppid, ...process.argv.slice(2)]))
+    console.log(JSON.stringify([tickets.length, t.kind, t.type, (process.platform === 'win32' ? t.child : t.pid) === process.ppid, ...process.argv.slice(2)]))
     process.exitCode = 17
   `)
   // Windows supplies NPM_EXECPATH in some test workers and folds case at spawn.
   const clean = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(ci|npm_execpath)$/i.test(k)))
   const env = { ...clean, npm_execpath: npm, RAPTOR_GATE_LOCK: lock, RAPTOR_PC_RECORD: root }
-  await expect(promisify(execFile)(process.execPath, ['scripts/pc-places.mjs', 'install', '--version'], { env }))
+  await expect(promisify(execFile)(process.execPath, ['--import','./scripts/pc-test-cpu.mjs','scripts/pc-places.mjs', 'install', '--version'], { env }))
     .rejects.toMatchObject({ code: 17, stdout: expect.stringContaining('[1,"install","light",true,"install","--version"]') })
   expect(pc.snapshot().held).toHaveLength(0)
   expect(JSON.parse(readFileSync(join(root, 'light-history.jsonl'), 'utf8')).passed).toBe(false)
@@ -300,7 +316,7 @@ it('a long automatic exclusive warns but keeps the bridge live until the child e
     }
   `)
   const result = await promisify(execFile)(process.execPath,
-    ['scripts/gatelock.mjs', 'exec', 'test — heartbeat', '--', process.execPath, probe],
+    ['--import','./scripts/pc-test-cpu.mjs','scripts/gatelock.mjs', 'exec', 'test — heartbeat', '--', process.execPath, probe],
     { env: { ...process.env, RAPTOR_GATE_LOCK: lock, RAPTOR_PC_RECORD: root,
       GATELOCK_BEAT_MS: '50', GATELOCK_MAX_BEAT_MS: '1' } })
   expect(result.stdout).toMatch(/check whether the command is hung/)

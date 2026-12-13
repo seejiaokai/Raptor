@@ -305,6 +305,19 @@ function fixture(t, options = {}) {
     throw new Error('unexpected command ' + cmd + ' ' + args.join(' '))
   }
   const scripts = options.scripts ?? [script]
+  // A scripted queue for the routing cases. Tests passing a PC exercise
+  // the actual atomic reservation, including the limit and redemption.
+  if (!options.pc && options.locks) {
+    let first
+    const next = places => {
+      const current = JSON.parse(run(process.execPath, ['--for-walk',String(places)]).stdout)
+      first ??= current
+      const route = nextRoute(first,current,clock)
+      return { id:'fixture',places,answer:route==='pc-free'?'GRANTED':route==='pc-soon'?'WAIT':'GO-GITHUB' }
+    }
+    pc.request = async job => next(job.places)
+    pc.retry = async () => next(scripts.length)
+  }
   const send = (destination = out) => main(['--chat', '381', '--scripts', scripts.join(' '), '--pictures', pictures, '--out', destination,
     ...(options.args ? ['--args', options.args] : []),
     ...(options.locks ? [] : ['--anyway']), ...(options.dryRun ? ['--dry-run'] : [])], {
@@ -350,6 +363,7 @@ test('GitHub refusals release the claim', async t => {
 test('an error before dispatch preserves new files', async t => {
   const f = fixture(t, { missing: true, locks: [held, { held: true }], listError: true })
   const pending = f.send()
+  await Promise.resolve() // initial asynchronous booking, before the wait
   writeFileSync(join(f.out, 'other.txt'), 'keep')
   await assert.rejects(pending, /cannot list walks/)
   assert.deepEqual(readdirSync(f.out), ['other.txt'])
@@ -411,6 +425,7 @@ test('a competing claim wins the exclusive write', async t => {
 test('a missing marker preserves the local exit', async t => {
   const f = fixture(t, { locks: [held, { held: false }], missing: true })
   const pending = f.send()
+  await Promise.resolve()
   unlinkSync(join(f.out, '.walk-send-claim'))
   assert.equal(await pending, 5)
   assert.equal(existsSync(f.out), false)
@@ -728,4 +743,37 @@ test('a failed download keeps the times and fails a green send', async t => {
   assert.match(f.lines.join('\n'), /the run took 25 s/)
   assert.doesNotMatch(f.lines.join('\n'), /pictures in/)
   assert.deepEqual(f.cancels(), [])
+})
+
+test('A M2 F L6 local answer holds places for redemption',async t=>{
+  const root=mkdtempSync(join(tmpdir(),'walk-pool-'))
+  t.after(()=>rmSync(root,{recursive:true,force:true}))
+  const pc=createPC({root,lock:join(root,'lock'),branch:'test',sample:async()=>0,busy:async()=>false})
+  await pc.request({type:'walk',places:6})
+  const f=fixture(t,{pc,locks:[{held:false}],scripts:Array(6).fill(script)})
+  assert.equal(await f.send(),5)
+  assert.equal(pc.snapshot().free,0,'local places promised twice')
+  assert.equal((await pc.request({type:'walk',places:6,github:true})).answer,'GO-GITHUB')
+  const pool=pc.snapshot().held.find(h=>h.pool)
+  assert.ok(pool.github && f.lines.join().includes(pool.id))
+  const driver=await pc.request({type:'walk',booking:pool.id})
+  assert.equal(driver.answer,'GRANTED')
+  assert.equal(driver.requested,pool.requested)
+  assert.equal(driver.github,true)
+  assert.equal(pc.snapshot().free,0)
+})
+test('F L6 long list can run in local waves',async t=>{
+  const root=mkdtempSync(join(tmpdir(),'walk-waves-'))
+  t.after(()=>rmSync(root,{recursive:true,force:true}))
+  const pc=createPC({root,lock:join(root,'lock'),branch:'test',sample:async()=>0,busy:async()=>false})
+  const f=fixture(t,{pc,locks:[{held:false}],scripts:Array(13).fill(script)})
+  assert.equal(await f.send(),5)
+  assert.equal(pc.snapshot().free,0,'no first wave')
+})
+
+test('A M3 sender bounds a hung command',async () => {
+  assert.match(readFileSync(new URL('./walk-send.mjs',import.meta.url),'utf8').split('const runCommand =')[1].split('\n')[0],/timeout: [1-9]/)
+  const { runCommand } = await import('./walk-send.mjs')
+  const r = runCommand(process.execPath,['-e','setInterval(()=>{},500)'], {timeout:100})
+  assert.equal(r.error?.code,'ETIMEDOUT')
 })

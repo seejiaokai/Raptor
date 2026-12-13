@@ -1,5 +1,6 @@
 // [PC-PLACES] D3993, D3994, D4000. No app or npm dependency: this must
 // also run before npm ci and from the guard in a different checkout.
+import { supervised } from './pc-worker.mjs'
 import { cpus } from 'node:os'
 import { randomUUID } from 'node:crypto'
 import { join, basename, resolve } from 'node:path'
@@ -7,7 +8,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync,
   rmdirSync, unlinkSync, watch, writeFileSync } from 'node:fs'
-import { LOCK, BEAT_MS, STALE_MS, status, tryTake, beat, mayBeat, branchName, mySession, kindOf,
+import { hostCommand, LOCK, BEAT_MS, STALE_MS, status, tryTake, beat, mayBeat, branchName, mySession, kindOf,
   breakReason, breakLock, portBusy, typicalMs, readHistory, historyFile, release } from './gatelock.mjs'
 import { livePorts, liveLight, claimPort, returnPort } from './pc-record.mjs'
 
@@ -18,23 +19,54 @@ const alive = pid => {
   try { process.kill(pid, 0); return true } catch (e) { return e.code === 'EPERM' }
 }
 const pause = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
-const read = file => {
-  try { return JSON.parse(readFileSync(file, 'utf8')) }
+const sharedFileError = e => ['EPERM','EACCES','EBUSY'].includes(e.code)
+function sharing(io, quick = false) {
+  const end = Date.now() + (quick ? 30 : 1000)
+  for (;;) {
+    try { return io() }
+    catch (e) {
+      if (!sharedFileError(e) || Date.now() >= end) throw e
+      pause(8)
+    }
+  }
+}
+const read = (file, quick) => {
+  try { return JSON.parse(sharing(() => readFileSync(file, 'utf8'), quick)) }
   catch (e) { if (e.code !== 'ENOENT') throw e }
 }
-const write = (file, data) => {
+const write = (file, data, quick) => {
   const tmp = file + '.' + randomUUID()
   writeFileSync(tmp, JSON.stringify(data))
-  renameSync(tmp, file)
+  try { sharing(() => renameSync(tmp, file), quick) }
+  catch (e) { try { unlinkSync(tmp) } catch {}; throw e }
 }
 
 // Publish a populated directory so a killed creator cannot strand an
 // ownerless mutex. Only unlink the unique name we inspected, never remove
 // a successor's directory recursively. No git, network, CPU waits or
 // process enumeration in the critical section.
-export function atomic(root, change) {
+export function atomic(root, change, quick = false) {
   mkdirSync(root, { recursive: true })
   const dir = join(root, 'mutex')
+  function recover(checkBirth = false) {
+    try {
+      const [owner] = readdirSync(dir)
+      if (!owner && quick) return // the owner is between unlink and rmdir
+      if (owner) {
+        const [pid, stamp] = owner.split('-').map(Number)
+        if (alive(pid)) {
+          // One check before waiting, never in the loop or on a driver's clock.
+          if (!checkBirth || Date.now() - stamp < 5000 || !(births([{pid}]).get(pid) > stamp)) return
+        }
+        unlinkSync(join(dir, owner))
+      }
+      rmdirSync(dir)
+    } catch {} // another contender may already have removed the directory
+  }
+  if (existsSync(dir)) {
+    recover(!quick)
+    if (quick && existsSync(dir)) return undefined
+  }
   const key = process.pid + '-' + Date.now() + '-' + randomUUID()
   const stage = join(root, key)
   mkdirSync(stage)
@@ -46,16 +78,8 @@ export function atomic(root, change) {
       try { renameSync(stage, dir); acquired = true; break }
       catch (e) {
         if (Date.now() >= until || !['EPERM','EEXIST','ENOTEMPTY','EACCES','EBUSY'].includes(e.code)) throw e
-        try {
-          const [owner] = readdirSync(dir)
-          if (owner) {
-            const [pid, at] = owner.split('-').map(Number)
-            if (!alive(pid) || (Date.now() - at > 1000 && births([{ pid }]).get(pid) > at)) {
-              unlinkSync(join(dir, owner))
-              rmdirSync(dir)
-            }
-          } else rmdirSync(dir)
-        } catch {}
+        if (quick) return undefined
+        recover()
         pause(5)
       }
     }
@@ -120,7 +144,11 @@ function bridge(lock, active) {
     if (isBridge(s)) breakLock(lock, s)
     return true
   }
-  if (isBridge(s)) return beat(lock)
+  if (isBridge(s)) {
+    if (beat(lock)) return true
+    if (isBridge(legacy(lock))) throw hostCommand()
+    return false
+  }
   if (s) return false
   return tryTake('PC places — shared browsers', lock, null, null, 'pc-bridge-' + randomUUID())
 }
@@ -131,7 +159,7 @@ const exclusive = t => t.type === 'exclusive'
 const partial = t => t.type === 'live' || t.type === 'browser'
 const queued = t => t.started == null
 const active = t => !queued(t)
-const shared = t => active(t) && !light(t) && !exclusive(t)
+const shared = t => active(t) && !exclusive(t)
 const running = data => data.tickets.filter(active)
 const waiting = data => data.tickets.filter(queued)
 const same = (a, b) => a.session !== 'unknown' && b.session !== 'unknown'
@@ -141,12 +169,16 @@ function capacity(t, holders) {
   if (light(t)) return holders.filter(light).length < LIGHT ? 1 : 0
   if (exclusive(t)) return holders.length ? 0 : PLACES
   const free = PLACES - sum(holders)
-  return free >= t.wanted || partial(t) ? Math.min(free, t.wanted) : 0
+  const unit = t.perWorker || 1
+  const fits = Math.floor(Math.min(free, t.wanted) / unit) * unit
+  return free >= t.wanted || partial(t) ? fits : 0
 }
 function before(data, t) {
   const ahead = []
+  const extending = !exclusive(t) && running(data).some(h => (h.ownerPid || h.pid) === t.pid && h.born === t.born && same(h,t))
   for (const q of waiting(data)) {
     if (q.id === t.id) break
+    if (exclusive(q) && (light(t) || extending)) continue
     if (exclusive(t) || exclusive(q) || light(t) === light(q)) ahead.push(q)
   }
   return ahead
@@ -173,6 +205,12 @@ function predict(data, target, history, now) {
   }
 }
 
+function appendHistory(path, record) {
+  appendFileSync(path, JSON.stringify(record) + '\n')
+  const lines = sharing(() => readFileSync(path, 'utf8')).trimEnd().split('\n')
+  if (lines.length > 500) sharing(() => writeFileSync(path, lines.slice(-400).join('\n') + '\n'))
+}
+
 export function createPC(options = {}) {
   const { lock = process.env.RAPTOR_GATE_LOCK || LOCK, now = Date.now, sample = processorPercent,
     busy = portBusy, session = mySession(), branch = branchName(process.cwd(), 'unknown', 1000),
@@ -180,13 +218,13 @@ export function createPC(options = {}) {
   const file = join(root, 'bookings.json')
   const identity = { branch, session }
   const history = () => [...readHistory(historyFile(lock)), ...readHistory(join(root, 'history.jsonl'))]
-  const load = () => read(file) ?? { tickets: [], notes: [], sends: [] }
+  const load = quick => read(file,quick) ?? { tickets: [], notes: [], sends: [] }
 
-  function change(fn, inspect = true) {
+  function change(fn, inspect = true, quick = false) {
     const old = inspect && load()
-    const ids = old ? births([...old.tickets, ...old.sends]) : new Map()
+    const ids = old ? births([...old.tickets.filter(t => !t.pool), ...old.sends]) : new Map()
     return atomic(root, () => {
-      const data = load(), time = now()
+      const data = load(quick), time = now()
       const living = (pid, token, since) => {
         if (!pid || !alive(pid)) return false
         if (pid === process.pid && token) return token === born
@@ -198,9 +236,20 @@ export function createPC(options = {}) {
         data.tickets = data.tickets.filter(x => x !== t)
         if (t.port && !data.tickets.some(x => x.port === t.port)) returnPort(root, t.port, t.reservation)
       }
+      data.notes = data.notes.filter(n => time - (n.at ?? 0) < 7 * 86400000)
       let s = legacy(lock)
+      // An older taker may still be writing owner.txt. Only remove an
+      // empty folder after the same grace period as a manual release.
+      if (s?.owner === '(no owner.txt)' && s.ageMs > 10000) {
+        try { rmdirSync(lock); s = null } catch { s = legacy(lock) }
+      }
       const held = data.tickets.find(t => exclusive(t) && active(t))
       for (const t of [...data.tickets]) {
+        if (queued(t) && time - t.requested >= 30 * 60_000) { remove(t); continue }
+        if (active(t) && t.pool) {
+          if (time - t.started >= 60000) remove(t)
+          continue
+        }
         if (exclusive(t) && active(t) && !s?.owner.includes('pc-ticket: ' + t.id)) {
           remove(t)
           continue
@@ -214,10 +263,10 @@ export function createPC(options = {}) {
         }
         if (active(t) && t.type === 'live') {
           if (time - t.last < LEASE) continue
-          data.notes.push({ session: t.session, branch: t.branch, text: t.kind + ': lease lapsed, places returned.' })
+          data.notes.push({ at: time, session: t.session, branch: t.branch, text: t.kind + ': lease lapsed, places returned.' })
         } else if (active(t) && t.manual) {
           if (time - t.last <= STALE_MS) continue
-        } else if (living(t.pid, t.born, t.requested) || living(t.child, null, t.childAt)) continue
+        } else if (living(t.pid, t.born, t.registered ?? t.requested) || living(t.child, null, t.childAt)) continue
         if (exclusive(t) && active(t)) {
           if (!breakLock(lock, s)) continue
           log(t.manual ? 'gatelock: broke a stale hand hold after two hours without a beat' :
@@ -239,25 +288,28 @@ export function createPC(options = {}) {
             started: Date.parse(/^started: (.+)$/m.exec(s.owner)?.[1]) || -Infinity, last: s.since })
         }
       }
-      data.sends = data.sends.filter(t => living(t.pid, t.born, t.requested) ||
-        (t.attempted && time - t.attempted < 40 * 60_000))
+      // An uncertain dispatch is reconciled only against a fresh remote list in send().
+      data.sends = data.sends.filter(t => t.attempted != null ||
+        (time - t.requested < 5 * 60_000 && living(t.pid, t.born, t.requested)))
       const result = fn(data, remove, time)
       data.tickets = data.tickets.filter(t => !t.legacy)
-      write(file, data)
+      write(file, data, quick)
       if (!data.tickets.some(shared) && isBridge(legacy(lock))) bridge(lock, false)
       return result
-    })
+    }, quick)
   }
 
   function notes() {
     const data = load()
-    if (!data.notes.some(t => same(t, identity)) &&
+    const s = legacy(lock)
+    const sweep = isBridge(s) && s.ageMs >= 3 * BEAT_MS
+    if (!sweep && !data.notes.some(t => same(t, identity)) &&
         !data.tickets.some(t => t.type === 'live' && active(t) && now() - t.last >= LEASE)) return []
     return change(data => {
       const mine = data.notes.filter(t => same(t, identity))
       data.notes = data.notes.filter(t => !mine.includes(t))
       return mine.map(t => t.text)
-    }, false)
+    }, sweep)
   }
 
   const estimate = wanted => change((data, _, time) => predict(data, { type: 'walk', wanted }, history(), time))
@@ -283,12 +335,14 @@ export function createPC(options = {}) {
     const wanted = type === 'exclusive' ? PLACES : type === 'light' ? 0 : job.places ?? 1
     if (!Number.isInteger(wanted) || wanted < 0 || (!wanted && type !== 'light') ||
         wanted > (type === 'browser' ? 8 : PLACES)) throw Error('Invalid number of PC places')
+    if ((job.booking || job.noPort || job.pool) && (type !== 'walk' || (job.booking && (job.pool || wanted !== 1))))
+      throw Error('Invalid walk reservation')
     const t = { ...identity, ...job, type, wanted, places: 0, kind: job.kind === null ? null : job.kind || type, who: job.who || branch,
       pid: process.pid, born, id: randomUUID() }
     // Preserve arrival order through the CPU sample. A heavy request that
     // would queue is never allowed to block later small requests.
     const queuedHere = change((data, _, time) => {
-      if (exclusive(t) && !t.wait && data.tickets.length) return false
+      if (exclusive(t) && t.github && !t.wait && data.tickets.length) return false
       t.requested = t.last = time
       data.tickets.push(t)
       return true
@@ -303,7 +357,7 @@ export function createPC(options = {}) {
       const job = load().tickets.find(t => t.id === id)
       if (!job || job.pid !== process.pid || !queued(job)) throw Error('No pending PC request')
       const ports = []
-      if (!light(job) && !exclusive(job) && !job.port && cpu <= 90) {
+      if (!light(job) && !exclusive(job) && !job.pool && !job.noPort && !job.port && cpu <= 90) {
         const taken = new Set(livePorts(root).map(t => t.port))
         for (let from = 4600; from <= 4649 && !ports.length; from += PLACES) {
           const batch = Array.from({ length: PLACES }, (_, i) => from + i).filter(p => p <= 4649 && !taken.has(p))
@@ -318,21 +372,30 @@ export function createPC(options = {}) {
         if (!t || active(t)) throw Error('PC request ended')
         t.last = time
         const holders = running(data)
-        const granted = !before(data, t).length && cpu <= 90 && capacity(t, holders)
+        const pool = t.booking && holders.find(h => h.pool && h.id === t.booking && same(h,t))
+        if (t.booking && !pool) throw Error('Walk reservation expired or used. Run walk-send again.')
+        const granted = pool ? (cpu <= 90 && !holders.some(exclusive) ? 1 : 0) : !before(data, t).length && cpu <= 90 && capacity(t, holders)
         const defer = () => {
           const wait = predict(data, t, history(), time)
-          if (!t.wait && (exclusive(t) || (t.github && (cpu > 90 || wait == null ||
-              wait > CUTOFF_MS || time - t.requested >= CUTOFF_MS)))) {
+          if (!t.wait && t.github && (exclusive(t) || cpu > 90 || wait == null ||
+              wait > CUTOFF_MS || time - t.requested >= CUTOFF_MS)) {
             remove(t)
             return { answer: 'GO-GITHUB', places: 0 }
           }
           return { answer: 'WAIT', id, places: 0, wait }
         }
+        if (!granted && pool) throw Error('PC busy again. Run walk-send again for the remaining groups.')
         if (!granted) return defer()
         if (exclusive(t)) {
           if (liveLight(root).length || !tryTake(t.who, lock, t.manual ? null : t.pid, t.kind, session, id)) return defer()
           if (t.manual) t.pid = null
-        } else if (!light(t)) {
+        } else if (light(t)) {
+          const count = holders.filter(light).length + liveLight(root).length
+          if (count >= LIGHT || !bridge(lock, true)) return defer()
+          t.alsoLight = count
+        } else if (t.pool || t.noPort) {
+          if (!bridge(lock, true)) return defer()
+        } else {
           // Recover a port published just before a process died writing
           // the matching grant. An idle preview has no ticket id.
           for (const p of livePorts(root)) {
@@ -343,18 +406,19 @@ export function createPC(options = {}) {
           const port = claimPort(root, ports, t)
           if (!port && !t.port) return defer()
           if (!port) throw Error('This preview has no matching reservation. Run "node scripts/gatelock.mjs port" before serving the build.')
-          t.port = port.port
-          t.reservation = port.id
           if (!bridge(lock, true)) {
-            if (!holders.some(h => h.port === t.port)) returnPort(root, t.port, t.reservation)
-            delete t.port
+            if (port.id === t.id) returnPort(root, port.port, port.id)
             return defer()
           }
-          if (t.type === 'live') t.pid = null
-        } else {
-          const count = holders.filter(light).length + liveLight(root).length
-          if (count >= LIGHT) return defer()
-          t.alsoLight = count
+          t.port = port.port
+          t.reservation = port.id
+          if (t.type === 'live') { t.ownerPid = t.pid; t.pid = null }
+        }
+        if (pool) {
+          t.registered = t.requested
+          t.requested = pool.requested
+          t.github = pool.github
+          if (!--pool.places) remove(pool)
         }
         t.started = time
         t.places = light(t) ? 0 : granted
@@ -364,6 +428,16 @@ export function createPC(options = {}) {
   }
 
   function touch(id, child) {
+    try { return renew(id, child) }
+    catch (e) {
+      if (child || !sharedFileError(e)) throw e
+      log('PC record busy. Retrying the renewal on the next beat.')
+      return undefined
+    }
+  }
+  function renew(id, child) {
+    // A periodic renewal can miss a tick. Never stall a walk waiting for another writer.
+    const quick = !child
     return change((data, _, time) => {
       const t = data.tickets.find(t => t.id === id && active(t))
       if (!t || !same(t, identity) && t.pid !== process.pid) return false
@@ -372,7 +446,12 @@ export function createPC(options = {}) {
       t.last = time
       if (child) { t.child = child; t.childAt = time }
       return true
-    }, false)
+    }, false, quick)
+  }
+  function confirmed(ticket, ended) {
+    if (!existsSync(file)) return
+    atomic(root, () => appendHistory(join(root,'history.jsonl'), { kind: ticket.kind, ms: ended-ticket.started,
+      started: ticket.started, ended, passed: true }))
   }
   function close(id, passed = true) {
     return change((data, remove, time) => {
@@ -384,8 +463,9 @@ export function createPC(options = {}) {
         const record = { kind: t.kind, ms: Math.max(0, time - t.started), started: t.started,
           ended: time, alsoLight: t.alsoLight, alsoLightEnd: running(data).filter(light).length - 1,
           passed }
-        if (passed) appendFileSync(join(root, 'history.jsonl'), JSON.stringify(record) + '\n')
-        if (light(t)) appendFileSync(join(root, 'light-history.jsonl'), JSON.stringify(record) + '\n')
+        const append = name => appendHistory(join(root,name), record)
+        if (passed) append('history.jsonl')
+        if (light(t)) append('light-history.jsonl')
       }
       remove(t)
     }, false)
@@ -395,6 +475,8 @@ export function createPC(options = {}) {
     return change((data, _, time) => {
       const remote = runs.filter(r => r.headBranch?.startsWith('walk/') && r.status !== 'completed')
       const names = new Set(remote.map(r => r.headBranch))
+      if (!dry) data.sends = data.sends.filter(t => t.attempted == null ||
+        time - t.attempted < 40 * 60_000 || names.has(t.name))
       for (const t of data.sends) names.add(t.name)
       if (names.size >= MAX_SENDS) return false
       if (!dry) data.sends.push({ name, ...identity, requested: time, pid: process.pid, born, attempted: attempted ? time : null })
@@ -424,30 +506,40 @@ export function createPC(options = {}) {
       })
       result = await retry(result.id)
     }
+    if (result.answer === 'GRANTED') log('GRANTED — ' + (job.kind || job.type) + ' · ' +
+      (result.places || 1) + (light(job) ? ' light place' : ' browser places') + (result.port ? ' · port ' + result.port : ''))
     return result
   }
 
-  return { request, retry, book, snapshot, close, touch, estimate, notes, send, updateSend }
+  return { now, confirmed, request, retry, book, snapshot, close, touch, estimate, notes, send, updateSend }
 }
 
 export function liveDriver(pc, ticket) {
-  let current = ticket, pending, closed = false, timer
+  let current = ticket, pending, closed = false, timer, renewed = pc.now()
   function arm() {
     clearTimeout(timer)
     // Release the old folder even if only an old-branch waiter is polling it.
-    timer = setTimeout(() => pc.snapshot(), LEASE + 1)
+    timer = setTimeout(() => { try { pc.snapshot() } catch (e) { console.error(e.message) } }, LEASE + 1)
     timer.unref()
   }
   arm()
   const press = async () => {
     if (closed) throw Error('Live walk ended.')
-    if (!pc.touch(current.id)) {
+    if (pc.now() - renewed < 3000) return current
+    let held
+    do {
+      held = pc.touch(current.id)
+      if (held === undefined) await sleep(10)
+      if (closed) throw Error('Live walk ended.')
+    } while (held === undefined)
+    if (!held) {
       current = await pc.book({ type: 'live', kind: ticket.kind, places: ticket.places, port: ticket.port, resume: true })
       if (closed || current.answer !== 'GRANTED' || current.places !== ticket.places) {
         if (current.id) pc.close(current.id, false)
         throw Error('Live booking lapsed. Restart with the available walkers.')
       }
     }
+    renewed = pc.now()
     arm()
     return current
   }
@@ -480,9 +572,21 @@ export function requireExclusive(command) {
 export async function startJob(job, pc = createPC()) {
   const t = await pc.book(job)
   if (t.answer === 'GO-GITHUB') throw Error('GO-GITHUB — use the pull request checks, or gatelock.mjs exec with --wait.')
-  const timer = setInterval(() => pc.touch(t.id), BEAT_MS)
+  const timer = setInterval(() => {
+    try { pc.touch(t.id) }
+    catch (e) { console.error('Heartbeat failed, retrying next beat: ' + e.message) }
+  }, BEAT_MS)
   timer.unref()
-  const exit = code => finish(code === 0)
+  const exit = code => finish(code === 0 && !['browser','walk','exclusive'].includes(t.type))
+  let recorded = false
+  function completed() {
+    if (recorded || exclusive(t)) return
+    recorded = true
+    const ended = pc.now()
+    process.once('exit', code => {
+      if (code === 0) try { pc.confirmed(t, ended) } catch (e) { console.error(e.message) }
+    })
+  }
   let closed = false
   function finish(ok = true) {
     if (closed) return
@@ -492,7 +596,7 @@ export async function startJob(job, pc = createPC()) {
     pc.close(t.id, ok)
   }
   process.once('exit', exit)
-  return { ...t, finish, child: pid => pc.touch(t.id, pid) }
+  return { ...t, finish, completed, child: pid => pc.touch(t.id, pid) }
 }
 
 export async function startLightJob(kind, pc) {
@@ -500,7 +604,7 @@ export async function startLightJob(kind, pc) {
   if (kind === 'build' && process.env.RAPTOR_BUILD_TICKET) {
     const data = read(join(process.env.RAPTOR_PC_RECORD || LOCK + '.record', 'bookings.json'))
     if (data?.tickets.some(t => active(t) && light(t) && t.kind === kind &&
-      t.id === process.env.RAPTOR_BUILD_TICKET && t.pid === process.ppid)) return
+      t.id === process.env.RAPTOR_BUILD_TICKET && (t.pid === process.ppid || t.child === process.ppid))) return
   }
   return (await startJob({ type: 'light', kind }, pc)).finish
 }
@@ -511,19 +615,26 @@ export function browserRequest(args, workers) {
   const files = []
   for (let i = 0; i < args.length; i++) {
     const word = args[i]
-    if (/^(--project|--workers|-j|-g|--grep|--grep-invert|--reporter|--timeout|--retries|--repeat-each|--output|--shard)$/.test(word)) { i++; continue }
+    if (/^(--project|--workers|-j|-g|--grep|--grep-invert|--reporter|--timeout|--retries|--repeat-each|--output|--trace|--shard)$/.test(word)) { i++; continue }
     // Unknown flags can consume the only apparent filename as a value.
     if (word.startsWith('-')) {
-      if (word.includes('=') || /^(--headed|--fully-parallel|--forbid-only|--quiet|--debug|--last-failed|--no-deps|--pass-with-no-tests|-x|-j\d+)$/.test(word)) continue
+      if (word.includes('=') || /^(--headed|--fully-parallel|--forbid-only|--quiet|--debug|--last-failed|-u|--update-snapshots|--no-deps|--pass-with-no-tests|-x|-j\d+)$/.test(word)) continue
       return { type: 'exclusive', kind: 'browser suite' }
     }
     files.push(word.replace(/:\d+(:\d+)?$/, ''))
   }
-  const path = files[0]
+  const path = files[0]?.replaceAll('\\','/').replace(/^\.\//,'')
   if (files.length === 1 && /^(?:\.\/)?(?:e2e\/)?[\w-]+\.spec\.ts$/.test(path)) {
-    const matches = readdirSync(join(dirnameOfScript(), '..', 'e2e'), { recursive: true })
-      .filter(f => f.endsWith('.spec.ts') && new RegExp(basename(path), 'i').test(f))
-    if (matches.length === 1) return { type: 'browser', kind: 'browser ' + matches[0], places: Math.min(8, workers) }
+    const dir = join(dirnameOfScript(), '..', 'e2e')
+    const matches = readdirSync(dir, { recursive: true })
+      .filter(f => f.endsWith('.spec.ts') && new RegExp(path, 'i').test('e2e/' + f.replaceAll('\\','/')))
+    if (matches.length === 1) {
+      // The worker fixture can coexist with the file's own Chromium launch.
+      const extra = /\.launch\s*\(/.test(readFileSync(join(dir,matches[0]),'utf8'))
+      const perWorker = extra ? 2 : 1
+      return { type: 'browser', kind: 'browser ' + matches[0], perWorker,
+        places: Math.min(8, workers * perWorker) }
+    }
   }
   return { type: 'exclusive', kind: 'browser suite' }
 }
@@ -535,11 +646,15 @@ async function runNode(file, args, hold) {
   return new Promise((resolve, reject) => {
     const env = { ...process.env }
     if (hold?.type === 'light') env.RAPTOR_BUILD_TICKET = hold.id
+    if (args[0] === 'install' || args[0] === 'ci') {
+      env.RAPTOR_INSTALL_TICKET = hold?.id || env.RAPTOR_GATE_HOLDER || 'exclusive'
+    }
     if (hold?.type === 'exclusive') env.RAPTOR_GATE_HOLDER = String(process.pid)
-    const child = spawn(process.execPath, [file, ...args], { stdio: 'inherit', windowsHide: true, env })
+    const child = hold
+      ? supervised(process.execPath, [file,...args], { env }, p => hold.child(p.pid))
+      : spawn(process.execPath, [file, ...args], { stdio: 'inherit', windowsHide: true, env })
     child.once('error', reject)
     child.once('close', code => resolve(code ?? 1))
-    if (child.pid) hold?.child(child.pid)
   })
 }
 
@@ -569,12 +684,16 @@ export default async function setupBrowser(config, deps = {}) {
     if (await (deps.build ?? build)([], hold)) throw Error('Browser build failed')
     if (!inside && !exclusive(job)) hold = await startJob(job, deps.pc)
     const port = hold?.port || Number(process.env.E2E_PORT || 4173)
-    if (!exclusive(job)) config.workers = Math.min(job.places, hold?.places ?? job.places)
+    if (!exclusive(job)) config.workers = Math.floor(Math.min(job.places, hold?.places ?? job.places) / job.perWorker)
     process.env.E2E_PORT = String(port)
     const preview = deps.preview ?? (await import('vite')).preview
     server = await preview({ configFile: false, preview: { port, strictPort: true } })
     for (const project of config.projects) project.use.baseURL = 'http://localhost:' + port + '/'
-    return () => cleanup(!process.exitCode)
+    // Teardown runs before the runner has a verdict. Record only a confirmed pass.
+    return async () => {
+      await cleanup(false)
+      hold?.completed()
+    }
   } catch (e) { await cleanup(false); throw e }
 }
 
