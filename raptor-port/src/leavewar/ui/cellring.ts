@@ -105,7 +105,8 @@ export function bringRowIntoView(personId: string, date: string): void {
     }
     const panelAtFoot = bottom < foot
     // Scrolling steps by a device pixel (0.8 CSS px at 125%). Only a full step counts as clipped (D672).
-    const pixel = 1 / window.devicePixelRatio
+    // The two edges can round separately to float32, leaving a full pixel a fraction short.
+    const pixel = 1 / window.devicePixelRatio - 0.001
     if (r.top > top - pixel && r.bottom < bottom + pixel) return
     /* A passing note never makes a visible row move. A row coming up from below rests above it. */
     const note = noteTop(window.innerHeight)

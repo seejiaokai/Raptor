@@ -68,7 +68,7 @@ it('a soft date outside the current period leaves the first drawn months at the 
   }
 })
 
-it.each([1, 1.25, 2])('at scale %s a row moves only from one device pixel behind either edge (D672)', scale => {
+function checkRowAtScale(scale: number, check: (measure: (y: number) => number) => void) {
   const page = document.createElement('div')
   page.id = 'page-leavewar'
   page.innerHTML = '<div class="mxfixed"></div><div data-testid="row-last"></div><div class="mx-hbar"></div>'
@@ -81,21 +81,35 @@ it.each([1, 1.25, 2])('at scale %s a row moves only from one device pixel behind
   const scroll = vi.spyOn(window, 'scrollBy').mockImplementation(() => {})
   vi.spyOn(window, 'requestAnimationFrame').mockImplementation(fn => { fn(0); return 1 })
   try {
-    for (const edge of ['top', 'foot']) {
-      for (const pixels of [0, 0.75, 1]) {
-        const cut = pixels / scale
-        const y = edge === 'top' ? top - cut : foot - height + cut
-        row.mockReturnValue(new DOMRect(0, y, 800, height))
-        scroll.mockClear()
-        bringRowIntoView('last', '2026-02-09')
-        expect.soft(scroll, `${edge}, ${pixels} device pixels`).toHaveBeenCalledTimes(pixels < 1 ? 0 : 1)
-      }
-    }
+    check(y => {
+      row.mockReturnValue(new DOMRect(0, y, 800, height))
+      scroll.mockClear()
+      bringRowIntoView('last', '2026-02-09')
+      return scroll.mock.calls.length
+    })
   } finally {
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
     page.remove()
   }
+}
+
+it.each([1, 1.25, 2])('at scale %s a row moves only from one device pixel behind either edge (D672)', scale => {
+  checkRowAtScale(scale, measure => {
+    for (const edge of ['top', 'foot']) {
+      for (const pixels of [0, 0.75, 1]) {
+        const cut = pixels / scale
+        const y = edge === 'top' ? 100 - cut : 580 + cut
+        expect.soft(measure(y), `${edge}, ${pixels} device pixels`).toBe(pixels < 1 ? 0 : 1)
+      }
+    }
+  })
+})
+
+it.each([1.25, 3])('at scale %s a row cut by exactly one device pixel at the foot moves even with float32 rounding (D672)', scale => {
+  checkRowAtScale(scale, measure => {
+    expect(measure(Math.fround(580 + 1 / scale))).toBe(1)
+  })
 })
 
 it('only a day panel at the foot across the changed cell adds room to the end of the grid (D672)', () => {

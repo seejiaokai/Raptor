@@ -31,7 +31,7 @@ import {
 import { AM, FULL, PM, type DayView } from './engine/dayview'
 import { BAL_KINDS, KIND_COUNTER } from './engine/leaveyear'
 import { dayWhatIf, type DayWhatIf, type WhatIfLevel, type WhatIfWar } from './engine/whatif'
-import { availRules, figureCtxOf, getState, groupIdOf, leaveFiguresOf, peopleCountedFor, rawState, reqRunKey, type DecidePart } from './state/store'
+import { availRules, balanceAfterFill, figureCtxOf, getState, groupIdOf, leaveFiguresOf, peopleCountedFor, rawState, reqRunKey, type DecidePart } from './state/store'
 import { flyAnswer, rosterIsSans } from './sync'
 
 export interface ApprLine {
@@ -152,7 +152,11 @@ export function figuresOf(line: ApprLine, who: Person | undefined): ApprFigures 
   let bal: ApprFigures['bal'] = null
   if (spends) {
     const kind = BAL_KINDS.find(k => KIND_COUNTER[k] === spends.counter)
-    const value = spends.counter === 'oil' ? oilLedgerOf(ctx, line.personId).balance : kind ? leaveFiguresOf(line.personId).kinds[kind].war : null
+    // A refusal brought back from the grid has no saved Approvals figures. Only
+    // that case needs the bid put back in the calculation. An approval already counts.
+    const value = line.parts[0]?.state === 'refused'
+      ? balanceAfterFill(line.personId, line.parts.map(p => p.date), line.code)?.after ?? null
+      : spends.counter === 'oil' ? oilLedgerOf(ctx, line.personId).balance : kind ? leaveFiguresOf(line.personId).kinds[kind].war : null
     /* OIL is counted from its awards, never typed; any other kind may never have been typed (D2746) */
     const nt = spends.counter !== 'oil' && !!kind && leaveFiguresOf(line.personId).kinds[kind].notTyped
     if (value !== null) bal = { counter: spends.counter, label: spends.counter === 'annual' ? '' : counterLabel(spends.counter), value, ...(nt ? { nt: true as const } : {}) }
@@ -168,7 +172,7 @@ export function figuresOf(line: ApprLine, who: Person | undefined): ApprFigures 
     const row = st.views[line.personId] ?? {}
     const day = row[p.date]
     /* the day WITHOUT just this request — the other half and everything else kept */
-    const without = day ? dayView(day.all.filter(c => c.id !== p.recId)) : undefined
+    const without = day ? dayView(day.all.filter(c => c.id !== (p.iid ?? p.recId))) : undefined
     const views: Views = { ...st.views, [line.personId]: { ...row, ...(without ? { [p.date]: without } : {}) } }
     const w: DayWhatIf = dayWhatIf({ ...war, views }, line.personId, p.date, line.code, judge)
     if (w.avail && (!avail || w.avail.after < avail.value)) avail = { label: w.avail.label, value: w.avail.after, level: w.avail.level }

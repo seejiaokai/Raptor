@@ -25,11 +25,12 @@
    NEW (D1231's reading, 8.4): the moment he OPENED the tab is stored (state/apprseen.ts) and the previous one kept for the
    visit: a request placed since wears the cyan dot, and "New N" shows only those. The dots go when he leaves Approvals. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { boxText, kindOf, overlaps, requestWin, type RequestRec } from '../engine'
+import { boxText, kindOf, overlaps, parseCell, requestWin, type RequestRec } from '../engine'
 import { decideRequests, getState, getVersion, lineStale, postedOutBy, selectWar, worldUnit, type DecideTo } from '../state/store'
 import { figuresOf, linesOfWar, pendingCount, pendingElsewhere, type ApprFigures, type ApprLine } from '../approvals'
 import { absencesInStep, alsoSince, openRequestDocs, postingPendingTag, puckHtml, rosterCallsign, type AlsoLine } from '../sync'
 import { openApprovals } from '../../state/apprseen'
+import { commandStream, type CommitEnvelope } from '../../command'
 import { me } from '../../state/perms'
 import { ClipIcon } from '../../ui/icons'
 import { askLw, askApprRing, apprMode, apprRingAsked, apprStepAsked, clearApprStep, lwNavVersion, setApprMode, subscribeLwNav, takeApprRing, type ApprStep } from './lwnav'
@@ -57,24 +58,42 @@ type Filter = { kind: 'all' } | { kind: 'new' } | { kind: 'month'; ym: string } 
 interface Row {
   key: string
   line: ApprLine
-  /** every request id this line has ever had — so it is found again after an Undo or its own second tap */
+  /** the bid ids by which a pending line can be found after Undo or its own second tap */
   ids: Set<string>
   lit?: Exclude<DecideTo, 'pending'>
-  /** every decision made here this visit, the newest first, each with the parts it left — so after any Undo or Redo the
+  /** the decisions made here or brought back by a step, each with the parts it left — so after any Undo or Redo the
    *  line shows the one the record now holds (the scenario designer's ★1; the fixes' M3: a one-tap change of mind, D1428,
    *  is two decisions, and an Undo of the second must light the first again) */
-  forms?: Array<{ lit: Exclude<DecideTo, 'pending'>; parts: ApprLine['parts'] }>
+  forms?: Array<{ lit: Exclude<DecideTo, 'pending'>; parts: ApprLine['parts']; figs?: ApprFigures }>
   msg?: { kind: 'refused' | 'stale'; why: string }
   figs?: ApprFigures
 }
 const recIds = (l: ApprLine) => l.parts.map(p => p.recId).filter((x): x is string => !!x)
 
-/* A new visit normally has only pending requests. Recover just the decision the step
-   names, including its other state for the next Undo/Redo. The ordinary merge below
-   checks each state against the live records before lighting the line (D3994, D1421). */
-function decisionRows({ changes, warId }: ApprStep): Row[] {
+/* Keep the two sides of each successful press with its command, across visits but
+   outside the saved data. A cell can also lose an unrelated refusal in that press.
+   Only the lines actually decided belong to this step (D3994, D1421). */
+type Decision = { before: ApprLine; after: ApprLine['parts']; figs?: ApprFigures }
+const decisions = new WeakMap<CommitEnvelope, Decision[]>()
+
+function decisionRows({ seq, changes, warId }: ApprStep): Row[] {
+  const command = commandStream()[seq]
+  const saved = command?.seq === seq && decisions.get(command)
+  if (saved) return saved.map(({ before: line, after, figs }) => {
+    const forms: NonNullable<Row['forms']> = []
+    const ids = new Set<string>()
+    for (const parts of [line.parts, after]) {
+      for (const p of parts) if (p.recId) ids.add(p.recId)
+      const lit = parts[0]!.state
+      if (lit !== 'pending') forms.push({ lit, parts, figs })
+    }
+    return { key: line.key, line, ids, forms }
+  })
+
+  // A decision made on the grid has no Approvals line. Read the step's own images.
   const recs: Record<string, Record<string, RequestRec[]>> = {}
   const refused = new Set<string>()
+  const index = absencesInStep(changes)
   const requests = (value: unknown): RequestRec[] => Array.isArray(value) ? value.filter(r => r.kind === 'request') : []
   for (const c of changes) {
     if (c.collection !== 'lw.cell') continue
@@ -86,12 +105,16 @@ function decisionRows({ changes, warId }: ApprStep): Row[] {
     for (const r of [...before, ...after]) {
       const same = (p: RequestRec) => p.id === r.id && p.state === r.state
       if (before.some(same) && after.some(same)) continue
+      // Removing an earlier refusal alone does not decide it.
+      if (r.state === 'refused' && !after.some(p => p.id === r.id)) {
+        const code = parseCell(r.code)?.type
+        if (!index.get(person)?.get(day)?.some(c => c.lw && c.code === code && overlaps(c.win, requestWin(r.code)))) continue
+      }
       if (r.state === 'refused') refused.add(r.id)
       const list = (recs[person] ??= {})[day] ??= []
       if (!list.some(p => p.id === r.id)) list.push({ ...r, state: 'pending' })
     }
   }
-  const index = absencesInStep(changes)
   return linesOfWar({ period: { id: warId }, recs }).map(line => {
     const forms: NonNullable<Row['forms']> = []
     if (line.parts.every(p => refused.has(p.recId!))) {
@@ -281,13 +304,28 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   const step = apprStepAsked()
   const returning = useMemo(() => step && step.warId === st.period.id ? decisionRows(step) : [], [step, st.period.id])
   const rows = useMemo(() => {
-    let cur = rowsRef.current
-    if (cur.period !== periodId) cur = { period: periodId, rows: returning }
+    const cur = rowsRef.current
+    const previous = cur.period === periodId ? cur.rows : returning
+    // Consecutive decisions may share only the approval's input id (putting it
+    // back mints a new bid). Index both sides once, including for Approve all.
+    const byBid = new Map<string, Row>(), byLeave = new Map<string, Row>()
+    if (previous !== returning) for (const row of returning) {
+      for (const id of row.ids) byBid.set(id, row)
+      for (const f of row.forms ?? []) for (const p of f.parts) {
+        if (p.iid) byLeave.set(`${row.line.personId}|${p.date}|${p.iid}`, row)
+      }
+    }
     const byId = new Map<string, ApprLine>()
     for (const l of fresh) for (const id of recIds(l)) byId.set(id, l)
     const used = new Set<ApprLine>()
     const out: Row[] = []
-    for (const r of cur.rows) {
+    for (const prior of previous) {
+      let back: Row | undefined
+      if (prior.forms?.length && returning.length) for (const p of prior.line.parts) {
+        back = p.iid ? byLeave.get(`${prior.line.personId}|${p.date}|${p.iid}`) : byBid.get(p.recId!)
+        if (back) break
+      }
+      const r = back ? { ...back, key: prior.key } : prior
       let match: ApprLine | undefined
       for (const id of r.ids) { const l = byId.get(id); if (l && !used.has(l)) { match = l; break } }
       if (match) {
@@ -303,7 +341,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
          mind left "Refused" lit over an approval standing again; a change on the grid left "Approved" lit over a bid). */
       const standing = r.forms?.find(f => lineStale(r.line.personId, f.parts) === null)
       if (standing) {
-        out.push({ key: r.key, line: { ...r.line, parts: standing.parts }, ids: r.ids, lit: standing.lit, ...(r.forms ? { forms: r.forms } : {}) })
+        out.push({ key: r.key, line: { ...r.line, parts: standing.parts }, ids: r.ids, lit: standing.lit, forms: r.forms, figs: standing.figs ?? r.figs })
         continue
       }
       /* …and decided here but put back to a bid ELSEWHERE (the grid's lit Approve — D1330): the new request is the same
@@ -348,7 +386,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     const byId = new Map<string, (typeof people)[number]>()
     for (const p of people) if (!byId.has(p.id)) byId.set(p.id, p)
     for (const r of rows) {
-      if (r.lit || r.msg?.kind === 'stale') continue
+      if ((r.lit && r.figs) || r.msg?.kind === 'stale') continue
       m.set(r.key, figuresOf(r.line, byId.get(r.line.personId)))
     }
     return m
@@ -399,7 +437,9 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   }
 
   const apply = (targets: Row[], to: DecideTo) => {
+    const at = commandStream().length
     const out = decideRequests(targets.map(r => ({ personId: r.line.personId, parts: r.line.parts, to })))
+    const decided: Decision[] = []
     const next = rowsRef.current.rows.slice()
     targets.forEach((r, i) => {
       const o = out[i]!
@@ -407,6 +447,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
       if (ix < 0) return
       const row = { ...next[ix]! }
       if (o.kind === 'done') {
+        decided.push({ before: r.line, after: o.parts, figs: r.figs })
         row.line = { ...row.line, parts: o.parts }
         row.ids = new Set([...row.ids, ...o.parts.map(p => p.recId).filter((x): x is string => !!x)])
         if (to === 'pending') delete row.lit; else row.lit = to
@@ -414,11 +455,13 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
            not one a light (the fixes' round 2, R2-3): each approval is a leave of its own, so Approve, Refuse, Approve lost
            the first approval, and two Undos found no decision standing though the record held it. An older one stands only
            where the record holds exactly its records again. */
-        if (to !== 'pending') row.forms = [{ lit: to, parts: o.parts }, ...(row.forms ?? [])]
+        if (to !== 'pending') row.forms = [{ lit: to, parts: o.parts, figs: r.figs }, ...(row.forms ?? [])]
         delete row.msg
       } else row.msg = { kind: o.kind, why: o.why }
       next[ix] = row
     })
+    const command = commandStream()[at]
+    if (command?.type === 'lw.decide' && decided.length) decisions.set(command, decided)
     rowsRef.current = { period: periodId, rows: next }
     setArmed(null); setTick(t => t + 1)
   }

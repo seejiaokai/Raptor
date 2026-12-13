@@ -39,7 +39,7 @@ import { PEOPLE } from '../engine/people'
 import { homeOn, todayIso } from '../state/units'
 import { setWarSheetsProbe, UNSAID, warSheetCounts } from '../state/guard'
 import { setConflictChecker } from '../command'
-import { getState as lwState, createWar, loadWars, rawState, grantOil, grantTo, awardsOnDay, setCell, holidayAdd, selectWar } from '../leavewar/state/store'
+import { getState as lwState, createWar, loadWars, rawState, grantOil, grantTo, awardsOnDay, setBidState, setCell, setTypedBalance, holidayAdd, selectWar } from '../leavewar/state/store'
 import { holidaysIn } from '../leavewar/sync'
 import { elevenCounters } from '../leavewar/testkit'
 import { isUnread } from '../state/noticeseen'
@@ -161,6 +161,115 @@ describe('Undo of a weekend publish on Edit Schedule with another Leave War peri
       expect(globalUndo()).toMatchObject({ ok: true })
       expect([dayApproved(5), credit()]).toEqual([false, false])
     } finally { setWarSheetsProbe(was) }
+  })
+})
+
+describe('Approvals shows the decision brought back by Undo or Redo (D3994, D1421)', () => {
+  const day = '2026-02-12'
+  const lines = (code: string) => [...document.querySelectorAll<HTMLElement>(`[data-testid="appr-line-${PID.ranger}"]`)]
+    .filter(l => l.querySelector('[data-testid="appr-box"]')?.textContent === code)
+  const button = (l: HTMLElement, which: 'approve' | 'refuse') => l.querySelector<HTMLButtonElement>(`[data-testid="appr-${which}"]`)!
+  const seen = (l: HTMLElement) => {
+    const a = button(l, 'approve'), r = button(l, 'refuse')
+    return [a.textContent, r.textContent, a.disabled, r.disabled, l.querySelector('[data-testid="appr-why"]')?.textContent ?? '']
+  }
+  const figures = (l: HTMLElement) => ['days', 'bal', 'avail'].map(k => l.querySelector(`.appr-${k}`)!.textContent!.trim())
+  const recs = () => (rawState().wars.find(w => w.period.id === 'y2026')!.recs[PID.ranger]?.[day] ?? [])
+    .flatMap(r => r.kind === 'request' ? [`${r.code}:${r.state}`] : []).sort()
+  async function start(typed = false) {
+    await app('hunter')
+    await goLeaveWar()
+    expect(war()).toBe('y2026')
+    await doing(() => {
+      if (typed) expect(setTypedBalance(PID.ranger, 'LVE', 20, 0)).toBe(true)
+      expect(setCell(PID.ranger, day, 'LL')).toBe(true)
+    })
+    await press(tid('lw-tab-approvals'))
+    expect(lines('LL')).toHaveLength(1)
+  }
+  async function fromNextYear(action: 'undo' | 'redo') {
+    await pickPeriod('y2027')
+    expect(war()).toBe('y2027')
+    await press($('#' + action + 'Btn'))
+    expect(war()).toBe('y2026')
+  }
+
+  it('Undo and Redo ring the OL alone, even when refusing it displaced a refused LL on the same day', async () => {
+    await start()
+    await press(button(lines('LL')[0]!, 'refuse'))
+    expect(recs()).toEqual(['LL:refused'])
+    await doing(() => { expect(setCell(PID.ranger, day, 'OL')).toBe(true) })
+    expect(lines('OL')).toHaveLength(1)
+    await press(button(lines('OL')[0]!, 'refuse'))
+    expect(recs()).toEqual(['OL:refused'])
+
+    await fromNextYear('undo')
+    expect(recs()).toEqual(['LL:refused', 'OL:pending'])
+    expect.soft(lines('LL').map(seen)).toEqual([])
+    expect.soft(lines('OL').map(seen)).toEqual([['Approve', 'Refuse', false, false, '']])
+    expect.soft(lines('OL')[0]?.classList.contains('lw-ring')).toBe(true)
+
+    await fromNextYear('redo')
+    expect(recs()).toEqual(['OL:refused'])
+    expect.soft(lines('LL').map(seen)).toEqual([])
+    expect(lines('OL').map(seen)).toEqual([['Approve', 'Refused', false, false, '']])
+    expect(lines('OL')[0]?.classList.contains('lw-ring')).toBe(true)
+  })
+
+  it('Approve, Refuse, Approve then two Undos restore the first approval with both buttons working (D1428)', async () => {
+    await start()
+    const tap = (which: 'approve' | 'refuse') => press(button(lines('LL')[0]!, which))
+    const approved = [['Approved', 'Refuse', false, false, '']]
+    const refused = [['Approve', 'Refused', false, false, '']]
+    await tap('approve')
+    expect(lines('LL').map(seen)).toEqual(approved)
+    await tap('refuse')
+    expect(lines('LL').map(seen)).toEqual(refused)
+    await tap('approve')
+    expect(lines('LL').map(seen)).toEqual(approved)
+    await fromNextYear('undo')
+    expect(lines('LL').map(seen)).toEqual(refused)
+    await press($('#undoBtn'))
+    expect(war()).toBe('y2026')
+    expect(lines('LL').map(seen)).toEqual(approved)
+    // The next step shares the approved leave, but has the original bid id.
+    await press($('#undoBtn'))
+    expect(lines('LL').map(seen)).toEqual([['Approve', 'Refuse', false, false, '']])
+    for (const state of [approved, refused, approved]) {
+      await press($('#redoBtn'))
+      expect(lines('LL').map(seen)).toEqual(state)
+      expect(lines('LL')[0]?.classList.contains('lw-ring')).toBe(true)
+    }
+    await tap('approve')
+    expect(recs()).toEqual(['LL:pending'])
+  })
+
+  it('a grid refusal brought back to Approvals shows the balance with the request pending (D3994, D1192)', async () => {
+    await start(true)
+    const pending = figures(lines('LL')[0]!)
+    expect(pending[1]).toBe('19')
+    await doing(() => setBidState(PID.ranger, day, 'refused'))
+    expect(recs()).toEqual(['LL:refused'])
+    await fromNextYear('undo')
+    expect(lines('LL').map(figures)).toEqual([pending])
+    await fromNextYear('redo')
+    expect(lines('LL').map(seen)).toEqual([['Approve', 'Refused', false, false, '']])
+    expect(lines('LL').map(figures)).toEqual([pending])
+  })
+
+  it.each(['approve', 'refuse'] as const)('%s keeps Days, LVE Bal and Lowest Avail here and after a return from 2027 (D1189, D1192)', async which => {
+    await start(true)
+    const pending = figures(lines('LL')[0]!)
+    expect(pending[0]).toBe('1 day')
+    expect(pending[1]).toBe('19')
+    expect(pending[2]).not.toBe('')
+    await press(button(lines('LL')[0]!, which))
+    expect.soft(lines('LL').map(figures)).toEqual([pending])
+    await fromNextYear('undo')
+    expect(lines('LL').map(figures)).toEqual([pending])
+    await fromNextYear('redo')
+    expect(lines('LL').map(l => button(l, which).textContent)).toEqual([which === 'approve' ? 'Approved' : 'Refused'])
+    expect(lines('LL').map(figures)).toEqual([pending])
   })
 })
 

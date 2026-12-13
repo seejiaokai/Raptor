@@ -368,7 +368,7 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void | PendingLanding
     if (from !== 'leavewar') showWarGrid()
     else if (lwPage() === 'approvals') {
       if (target.person && (target.switchTo || entry.type === 'lw.decide')) {
-        askApprStep({ warId: target.switchTo ?? rawState().currentId, switching: !!target.switchTo, personId: target.person, date: target.date,
+        askApprStep({ seq: entry.seq, warId: target.switchTo ?? rawState().currentId, switching: !!target.switchTo, personId: target.person, date: target.date,
           changes: entry.type === 'lw.decide' ? entry.forward : [] })
       }
       return
