@@ -9353,8 +9353,10 @@ above with these — it is left as written:*
 - *Whose an input is — `state/perms.ts mayEditInput(record)` / `mayDeleteInput(record)`, both `mayChangeInput`: an
   admin; the input's ONLY person, with nobody and no ALL AVAIL / ALL beside him (`engine/inputs.ts onlyNamed`),
   whoever filed it; or its FILER (`filedForOther`) — the members' switch on, a kind a member may file for others, and
-  everyone else in it put in by him (`allPutBy`). Once a scheduler has put someone in beside others, changing it for
-  everyone is the scheduler's (D755 (3)). An input for several people, or for ALL AVAIL, is nobody's own.*
+  everyone else in it put in by him (`allPutBy`). Its filer is to keep changing and deleting it after a scheduler has
+  put someone in beside others, a member's delete first warning him who it removes, with a "take only me out" choice,
+  and the scheduler told (D4009, to build — until then the app keeps the old rule: from then on changing it for
+  everyone is the scheduler's, D755 (3)). An input for several people, or for ALL AVAIL, is nobody's own.*
 - *Someone who is in it but may not change it — he did not file it, or he is the only named person beside ALL AVAIL /
   ALL (D770) — reads it and has ONE thing of his own: "Take me out" (`ui/inputedit.tsx`, `inped-takeout` — a
   `commitInput` with himself left off the list, which that writer lets through for him alone). He adds nobody

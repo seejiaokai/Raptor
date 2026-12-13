@@ -38,7 +38,7 @@ each failing on an assertion; seven more fresh Astra sessions checked each test 
 | R6-5 | msq posting | View of another squadron counts the wrong ALL AVAIL crowd (also [FABLE-READ-FAULTS] n) | Medium | chat 388 |
 | R6-6 | msq posting | a restored member can bid in the gap between his postings | Medium | chat 388 |
 | R6-7 | msq posting | the manpower breakdown counts another squadron's SANS commitments | Low | chat 388 |
-| R7-1 | accounts | a member can delete a shared input for everyone after a scheduler added him to it | High | accounts fix chat |
+| R7-1 | accounts | a member can delete a shared input for everyone after a scheduler added him to it — **no longer a fault: his D4009 (13 Dec 26) removed the rule it broke; becomes the build of D4009** (drop the lock; the warning naming everyone with "take only me out", and the scheduler told — mock-up first, D1625) | — | accounts fix (D4009 build) |
 | R7-2 | accounts | a member removing another person leaves LATE hidden and the change date stale | Medium | accounts fix chat |
 | R7-3 | sign-in | the next person's name and "Saved" vanish when only a document is still saving | Low | accounts fix chat |
 | R7-4 | sign-in | three extra demo accounts check passwords, against D166 / D223 | Low | accounts fix chat |
