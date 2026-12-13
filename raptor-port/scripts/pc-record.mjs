@@ -34,7 +34,10 @@ export function liveLight() {
         const t = read(file)
         if (name !== t.id + '.json' || typeof t.kind !== 'string' || typeof t.branch !== 'string' ||
             !Number.isFinite(t.started) || (t.pid != null && !(Number.isInteger(t.pid) && t.pid > 0))) continue
-        if (Date.now() - t.started > (t.pid ? 30 : 15) * minute || (t.pid && !running(t.pid))) unlinkSync(file)
+        // A slow suite can run for hours. Keep a ceiling even for a live
+        // process number because Windows can reuse it after a crash.
+        const maxAge = (t.pid ? 6 * 60 : 15) * minute
+        if (Date.now() - t.started > maxAge || (t.pid && !running(t.pid))) unlinkSync(file)
         else tickets.push(t)
       } catch {} // Another command can end during the scan.
     }

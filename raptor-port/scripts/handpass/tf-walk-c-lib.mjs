@@ -4,24 +4,13 @@ import { existsSync, mkdirSync, writeFileSync, appendFileSync } from 'node:fs'
 import { basename, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, webkit } from '@playwright/test'
-import { watchLateness } from './walk-late.mjs'
+import { walkPreview, watchLateness } from './walk-late.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const ROOT = resolve(HERE, '../..')
 // [PC-PLACES] step 2 (D3994, D4000). Guessing the preview can give a
 // clean walk of another chat's build. GitHub already names its own URL.
-function preview({ HP_URL, WALK_PORT }) {
-  if (HP_URL !== undefined) {
-    try {
-      const url = new URL(HP_URL)
-      if (['http:', 'https:'].includes(url.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) return HP_URL
-    } catch {}
-  } else if (/^\d+$/.test(WALK_PORT) && Number(WALK_PORT) >= 1024 && Number(WALK_PORT) <= 65535) {
-    return 'http://localhost:' + Number(WALK_PORT)
-  }
-  throw new Error('Set HP_URL to a localhost address or run "node scripts/gatelock.mjs port" and set WALK_PORT to the number it gives you (1024–65535).')
-}
-export const BASE = preview(process.env)
+export const BASE = walkPreview()
 const CHROMIUM = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium'
 const launchOptions = existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {}
 

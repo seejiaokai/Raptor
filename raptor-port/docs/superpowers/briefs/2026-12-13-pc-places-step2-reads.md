@@ -496,3 +496,80 @@ Suggested wording:
 No files changed. No commit or push.
 
 Rulings: None.
+
+## The codex-guide line (--add-dir for the record): a narrow read by a fresh Astra and a fresh Opus, each blind
+
+The brief:
+
+# A narrow read of a working-guide change (chat 385, 13 Dec 26)
+
+You are a fresh, blind reader. Read only what this brief names; read no other reader's report and nothing under
+`D:/raptor-work/` but this file. Change no file. Your whole report in your final message.
+
+The change: in `raptor-port/docs/codex-guide.md` §"When you build", step 3's command, the Astra build command gains
+`mkdir -p "$(cygpath -m ~)/.raptor-gates-lock.record" &&` before the loader and `--add-dir "$(cygpath -m
+~)/.raptor-gates-lock.record"` in the `codex exec` call, with a three-line note under the command. See it with
+`git -C C:/Users/User/projects/Raptor/.claude/worktrees/lw-leave-types-246-7dcc8b-2dad77 diff -- raptor-port/docs/codex-guide.md`
+(uncommitted). Why: [PC-PLACES] step 2 makes builds and unit runs write a ticket into his PC's shared record,
+`~/.raptor-gates-lock.record` (`raptor-port/scripts/pc-record.mjs`); Astra's `workspace-write` sandbox refused that
+write, so Astra's builds went uncounted; with `--add-dir` on that folder they were counted (tested 13 Dec 26). The
+command runs in Git Bash on Windows; `cygpath -m ~` prints `C:/Users/User` there.
+
+Answer only: does the change do what its note says; does it contradict another line of that guide, `AGENTS.md`, or
+a ruling (the How we work page, `.claude/rules/decisions/how-we-work.md`, §Models and readers); does it drop a
+safeguard (does `--add-dir` open more than that one folder to Astra, or let a build write somewhere it should not); does
+it add bulk? A claim is a finding only with a concrete failure, its cause and its exact fix. Propose exact wording for
+anything you would change.
+
+### The fresh Astra
+
+**One finding.** If the shared record cannot be created, the new `&&` stops the build before the rules loader runs. That breaks the stated safeguard that a broken record must never prevent a build. It also makes the guide’s explanation of a missing log incorrect.
+
+Replace the new `mkdir` clause with:
+
+```bash
+record_args=() && if mkdir -p "$(cygpath -m ~)/.raptor-gates-lock.record"; then record_args=(--add-dir "$(cygpath -m ~)/.raptor-gates-lock.record"); else echo "Shared record unavailable; continuing without counting." >&2; fi &&
+```
+
+Replace the new `--add-dir` argument and its path with `"${record_args[@]}"`.
+
+**Everything else passes.** On the stated PC setup, the change enables counting as intended. It grants write access to the shared record and its contents, including port reservations and history. It grants no access to the separate checks lock or the rest of the home folder. I found no contradiction with the named rulings or other build and review requirements.
+
+The three-line note adds little bulk. I would shorten it to:
+
+> `--add-dir` lets Astra’s builds and unit runs count in the PC’s shared record ([PC-PLACES] step 2, D3994). It opens only that folder. If the folder cannot be created, the build continues uncounted.
+
+Read-only document review. No files changed.
+
+Rulings: None.
+
+### The fresh Opus
+
+Blind read of the codex-guide.md change (step 3 of "When you build"). I changed no file.
+
+Verdict: no findings. The change does what its note says, contradicts nothing, drops no safeguard, and adds little bulk.
+
+1. **Does it do what the note says? Yes.**
+   - Every write the record script makes goes inside that one folder: the run tickets, the run history and the port tickets. The folder is `LOCK + '.record'`, and the lock itself is the home folder plus `.raptor-gates-lock`.
+   - Builds go through `vite.config.ts` and unit runs through the vitest global setup. Both call the record script, so `--add-dir` on that folder is exactly what they need.
+   - The `mkdir -p` first means the path always exists before Codex is pointed at it. The folder is already there on his PC.
+   - `$(cygpath -m ~)` expands correctly in Git Bash, so the path matches the one the script computes.
+   - Without the flag, the script swallows the refused write (each write is inside an empty `catch {}`), so the run goes uncounted rather than failing. That matches "they go uncounted".
+
+2. **Does it contradict anything? No.**
+   - `AGENTS.md` has no line about Codex's sandbox or `--add-dir`.
+   - Step 4 of the review section still uses `-s read-only`. That is correct, because a review does not build.
+   - It does not conflict with §Models and readers. The citation D3994 is [PC-PLACES], as the How we work page has it.
+
+3. **Does it drop a safeguard? No.**
+   - `--add-dir` opens only that one folder. It does not open his home folder, the gate lock folder itself, or the lock's history file. So Astra still cannot take or release the checks lock.
+   - Astra can now delete or change other chats' tickets inside that folder. The record scripts already do this by design: they clear stale tickets and release ports. No new place becomes writable.
+   - Edge case, not a finding: if `RAPTOR_PC_RECORD` or `RAPTOR_GATE_LOCK` is set, the record lives somewhere else and the guide's path would be wrong. Only the tests set those, never his PC's shell.
+
+4. **Bulk: small.** Two flags and three note lines.
+
+Optional wording, not required: to trim the note by one clause, replace "(chat 385, 13 Dec 26). It opens no other folder." with "(13 Dec 26). It opens that one folder only." The chat number is history that belongs in the commit message.
+
+### The host's answer
+
+The shorter note taken (both readers). Astra's finding (a failed mkdir stops the build) not taken: the folder sits in his own user folder and already exists; a PC that cannot make it there cannot run the build either (the host's call).

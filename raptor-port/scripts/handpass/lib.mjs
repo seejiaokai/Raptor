@@ -4,22 +4,17 @@
    evidence sheet has something to show. */
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'
-import { watchLateness } from './walk-late.mjs'
+import { walkPreview, watchLateness } from './walk-late.mjs'
 
 const CHROMIUM = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium'
 const launchOptions = existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {}
 
+// [PC-PLACES] step 2 (D3994, D4000). Older walks still use their original preview.
+export const BASE = walkPreview(4173)
 // No default folder since his D3374 (7 Dec 26): the old default wrote into a walk folder the project tracks, so a run
 // without HP_SHOTS re-drew saved pictures (the Opus read). A walk's pictures go to its folder on D (walk-scripts.md §5).
 export const SHOTS = process.env.HP_SHOTS
   || (() => { throw new Error("HP_SHOTS is not set: a walk's pictures go to D:/raptor-work/<chat>/walks/<date>-<job>/ (his D3374, raptor-port/docs/walk-scripts.md §5)") })()
-// [PC-PLACES] step 2 (D3994, D4000). Older walks still use their original preview.
-export const BASE = process.env.HP_URL || `http://localhost:${process.env.WALK_PORT || 4173}`
-/* the drivers read the app's probe bridge, which exists on THIS PC only since [ACCOUNTS]
-   (26 Sep 26 — src/main.tsx): refuse a deployed URL rather than report missing
-   behaviour that is really a missing bridge (Astra R2-5) */
-{ const h = new URL(BASE).hostname
-  if (!['localhost', '127.0.0.1', '[::1]', '::1'].includes(h)) throw new Error(`HP_URL must be a local build (localhost): the probe bridge the drivers read is not installed on ${h}`) }
 
 export const STATE = process.env.HP_STATE
   || 'C:/Users/User/AppData/Local/Temp/claude/C--Users-User-projects-Raptor/f98d5224-18e3-4e42-8a4f-bd4fe1b84782/scratchpad/hp/state-sat.json'

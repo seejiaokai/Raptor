@@ -78,8 +78,11 @@ script is built, in Git Bash:
      starts where the chat started (the trap in `AGENTS.md`):
 
      ```
-     cd "<folder>" && node raptor-port/scripts/astra-rules.mjs --order "D:/raptor-work/375-x/order.md" --out "D:/raptor-work/375-x/full.md" --screen --item LOOK-CLOSE-KEYS raptor-port/src/ui/interactions.ts raptor-port/src/ui/SchedBoard.tsx && codex exec -m gpt-6.3-astra -c model_reasoning_effort=high -s workspace-write -C "$(pwd -W)" --json -o "D:/raptor-work/375-x/report.md" - < "D:/raptor-work/375-x/full.md" > "D:/raptor-work/375-x/log.txt" 2>&1
+     cd "<folder>" && mkdir -p "$(cygpath -m ~)/.raptor-gates-lock.record" && node raptor-port/scripts/astra-rules.mjs --order "D:/raptor-work/375-x/order.md" --out "D:/raptor-work/375-x/full.md" --screen --item LOOK-CLOSE-KEYS raptor-port/src/ui/interactions.ts raptor-port/src/ui/SchedBoard.tsx && codex exec -m gpt-6.3-astra -c model_reasoning_effort=high -s workspace-write --add-dir "$(cygpath -m ~)/.raptor-gates-lock.record" -C "$(pwd -W)" --json -o "D:/raptor-work/375-x/report.md" - < "D:/raptor-work/375-x/full.md" > "D:/raptor-work/375-x/log.txt" 2>&1
      ```
+
+     `--add-dir` lets Astra's builds and unit runs count in his PC's shared record ([PC-PLACES] step 2, D3994); without
+     it the sandbox refuses the write and they go uncounted. It opens that one folder only.
 
      About 90 seconds in, it checks the log has grown past its first lines; a log missing, or older than this run,
      means the loader refused — the command's own output says why. Leave out `--screen` for a job that is not screen

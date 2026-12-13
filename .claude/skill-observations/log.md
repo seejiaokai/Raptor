@@ -3535,3 +3535,25 @@ Met again 12 Dec 26 (chat 370, [CHECKS-ON-GITHUB] fix round 2, the secrets self-
 **Suggested improvement:** In the section on dispatching a reviewer: write the brief, confirm the write succeeded (or read its first lines back), and only then start the reviewer, in a later step. Never put the brief's write and the reviewer's launch in one parallel batch.
 **Principle:** a hand-off by file is only as good as the file at the moment it is read; make the write and its check finish before anything that reads it starts.
 Met again 13 Dec 26 (chat 383, the same session): the brief for a fresh Fable helper reading D4000's rule lines was written and the helper started in one parallel batch; the write landed first and the read was sound, but only by luck. Guard proposed: a reviewer's launch never shares a batch with any write it reads — a default, not a judgement each time.
+
+### Observation 1346: A builder's fix round widened its own scope to 209 files the order meant to leave alone
+
+**Status:** OPEN
+**Date:** 13 Dec 26
+**Session context:** chat 385, [PC-PLACES] step 2, the Model B trial — Astra's second fix round
+**Skill:** New skill candidate: astra-work-orders (the codex-guide's "When you build")
+**Type:** open-source
+**Phase/Area:** writing a fix order for a model builder
+
+**Issue:** The fix order said "find any such helper under scripts/handpass/, e.g. the *-env.mjs files" for one point; the
+builder edited 209 old walk scripts (evidence of past walks the first order had said to leave alone), all mechanically
+right and all tested, none needed for the fix's safety. The host found it only by reading `git status`, then reverted.
+Also met: a sandboxed builder could not write the shared record outside its workspace until the command named that
+folder as writable.
+
+**Suggested improvement:** every work order and fix order for a model builder ends with an explicit file list — "change
+only these files; for any other file, stop and name it in your report" — and the host checks `git status` against that
+list before reading the diff.
+
+**Principle:** An open-ended "find any such…" in a builder's order is read as licence to edit everything that matches;
+name the files, and make any other file a question, not an edit.

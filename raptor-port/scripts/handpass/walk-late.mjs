@@ -4,6 +4,28 @@
 import { appendFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 
+// Check at each driver's import, even when another driver already loaded
+// this shared module. A stale address can give a clean walk of the wrong build.
+export function walkPreview(defaultPort) {
+  const { HP_URL, WALK_PORT } = process.env
+  const port = WALK_PORT ?? defaultPort
+  const help = 'Set HP_URL to a localhost address or run "node scripts/gatelock.mjs port" and set WALK_PORT to the number it gives you (1024–65535).'
+  if (HP_URL === undefined) {
+    if (/^\d+$/.test(port) && Number(port) >= 1024 && Number(port) <= 65535) return 'http://localhost:' + Number(port)
+    throw new Error(help)
+  }
+  let url
+  try { url = new URL(HP_URL) } catch { throw new Error(help) }
+  if (!['http:', 'https:'].includes(url.protocol) || !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) {
+    throw new Error(help)
+  }
+  const urlPort = url.port || (url.protocol === 'https:' ? '443' : '80')
+  if (WALK_PORT !== undefined && (!/^\d+$/.test(WALK_PORT) || Number(WALK_PORT) !== Number(urlPort))) {
+    throw new Error(`HP_URL uses port ${urlPort} but WALK_PORT is ${WALK_PORT}. Clear HP_URL or set it to the assigned port.`)
+  }
+  return HP_URL
+}
+
 const contexts = new WeakSet()
 const readers = new WeakMap()
 const locatorPrototypes = new WeakSet()
@@ -66,10 +88,12 @@ async function picture(page, options, take) {
   const readNode = readers.get(page)
   if (!readNode || typeof options?.path !== 'string') return take()
   const started = Date.now()
-  const nodeMs = readNode()
+  const before = readNode()
   // Let the original screenshot succeed or fail exactly as it would alone.
   const result = await take()
   try {
+    // A stall during capture belongs here, even on the walk's last picture.
+    const nodeMs = Math.max(before, readNode())
     const at = new Date(started).toISOString()
     const sample = await readPage(page, cutoff => window.__raptorWalkTick?.(cutoff), started)
     const pageMs = sample?.pageMs ?? null, pageRecentMs = sample?.pageRecentMs ?? null
@@ -104,16 +128,19 @@ export async function watchLateness(ctx) {
   try {
     if (contexts.has(ctx)) return
     contexts.add(ctx)
-    let last = performance.now(), worst = 0
+    let due = performance.now() + 100, worst = 0
     const timer = setInterval(() => {
       const now = performance.now()
-      worst = Math.max(worst, now - last - 100)
-      last = now
+      worst = Math.max(worst, now - due)
+      due = now + 100
     }, 100)
     timer.unref()
     ctx.once?.('close', () => clearInterval(timer))
     const readNode = () => {
-      const value = Math.max(worst, performance.now() - last - 100)
+      const now = performance.now()
+      const value = Math.max(worst, now - due)
+      // If the tick hasn't fired yet, count only any further delay when it does.
+      due = Math.max(due, now)
       worst = 0
       return Math.round(value)
     }

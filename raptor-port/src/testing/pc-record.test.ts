@@ -94,9 +94,12 @@ it('prunes dead jobs and both ages without losing valid neighbours to bad JSON',
   }
   seed('dead', 999999999, 1)
   seed('lost', null, 16)
-  seed('old', process.pid, 31)
+  seed('old', process.pid, 361)
+  seed('slow', process.pid, 31)
+  seed('no-pid', null, 14)
   seed('current', process.pid, 16)
-  expect(status().light.map((x: {id: string}) => x.id).sort()).toEqual(['current', ticket.id].sort())
+  expect(status().light.map((x: {id: string}) => x.id).sort()).toEqual(['current', 'slow', 'no-pid', ticket.id].sort())
+  expect(existsSync(join(light, 'slow.json'))).toBe(true)
   for (const id of ['dead', 'lost', 'old']) expect(existsSync(join(light, id + '.json'))).toBe(false)
 })
 
@@ -340,6 +343,21 @@ it('uses a known branch when either session is unknown', () => {
   run([gate, 'port', '--release', port], {}, dir)
 })
 
+it.each(['lib', 'trk-lib', 'tf-walk-c-lib'])('%s refuses a conflicting preview before the walk starts', driver => {
+  run(js(`
+    import assert from 'node:assert/strict'
+    const load = tag => import('./scripts/handpass/${driver}.mjs?' + tag)
+    process.env.HP_URL = 'http://localhost:4600'
+    assert.equal((await load('alone')).BASE, process.env.HP_URL)
+    process.env.WALK_PORT = '4600'
+    assert.equal((await load('match')).BASE, process.env.HP_URL)
+    process.env.WALK_PORT = '4601'
+    await assert.rejects(load('conflict'), /HP_URL.*4600.*WALK_PORT.*4601/)
+    process.env.WALK_PORT = 'bad'
+    await assert.rejects(load('invalid'), /HP_URL.*WALK_PORT/)
+  `))
+})
+
 it('routes all three drivers to this build and keeps the two shared defaults', () => {
   // Re-evaluate the address choices but only load Playwright once.
   run(js(`
@@ -365,7 +383,7 @@ it('routes all three drivers to this build and keeps the two shared defaults', (
       process.env.HP_URL = url
       await assert.rejects(load(), /gatelock.mjs port/)
     }
-    process.env.WALK_PORT = 'bad'
+    delete process.env.WALK_PORT
     process.env.HP_URL = 'http://localhost:4196'
     await shared(4196, 4196)
     const github = await load()
@@ -374,6 +392,36 @@ it('routes all three drivers to this build and keeps the two shared defaults', (
     process.env.HP_SHOTS = resolve(process.env.HP_SHOTS, 'g4-D')
     assert.equal(github.picDir('g4-D'), process.env.HP_SHOTS)
   `))
+})
+
+it.each(['final', 'followed'])('charges a driver stall once to the picture being taken (%s)', scenario => {
+  run(js(`
+    import {watchLateness} from './scripts/handpass/walk-late.mjs'
+    import {EventEmitter} from 'node:events'
+    import {join} from 'node:path'
+    let now = 0, tick
+    globalThis.performance = {now: () => now}
+    globalThis.setInterval = fn => { tick = fn; return {unref(){}} }
+    const ctx = new EventEmitter()
+    ctx.pages = () => []
+    ctx.addInitScript = async () => {}
+    await watchLateness(ctx)
+    const page = {evaluate: async () => null, screenshot: async () => {
+      now = 500
+      if ('${scenario}' === 'final') tick()
+    }}
+    ctx.emit('page', page)
+    const shot = name => page.screenshot({path: join(process.env.HP_SHOTS, name)})
+    await shot('slow.png')
+    if ('${scenario}' === 'followed') {
+      // The overdue timer may get its turn only after the picture returned.
+      tick()
+      await shot('next.png')
+    }
+  `))
+  const slow = { picture: 'slow.png', nodeMs: 400, late: true }
+  const next = { picture: 'next.png', nodeMs: 0, late: false }
+  expect(lines(join(dir, 'walk-lateness.jsonl'))).toMatchObject(scenario === 'final' ? [slow] : [slow, next])
 })
 
 it('keeps the worst and last page ticks before capture, without blaming a busy page on the PC', () => {
