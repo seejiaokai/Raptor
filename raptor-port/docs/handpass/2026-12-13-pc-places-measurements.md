@@ -76,8 +76,8 @@ result came back. Fixed (the test named by its line) and run again as M3b.
 - **The GitHub cut-off: 2½ minutes stays;** a busy GitHub still gave a machine in 69 s, inside the 2 minutes the send
   waits before handing the walk back to the PC.
 
-**Not measured:** the working-day run (M5 once with his usual programs open — 4 minutes, M5-b3u2's options, before step 4
-ships); a live walk; a phone walk; the full unit suite or a multi-file browser run beside a walk (exclusive by the plan,
+**His usual programs were open in both sittings** (his word, D4014): the figures already carry his everyday load, so the
+plan's separate working-day run is dropped. **Not measured:** a live walk; a phone walk; the full unit suite or a multi-file browser run beside a walk (exclusive by the plan,
 unchanged); memory never fell below 11 GB.
 
 Tier: LOOK — no app file changed; the runs above are the check. Walk: the measurements themselves — 11 runs, 2,171 pictures,
