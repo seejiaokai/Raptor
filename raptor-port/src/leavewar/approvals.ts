@@ -29,9 +29,9 @@ import {
   type Person, type RequestRec, type Views, type CounterName, type FigureCtx, type LeaveSource, type WarRec,
 } from './engine'
 import { AM, FULL, PM, type DayView } from './engine/dayview'
-import { BAL_KINDS, KIND_COUNTER } from './engine/leaveyear'
+import { BAL_KINDS, KIND_COUNTER, personFigures } from './engine/leaveyear'
 import { dayWhatIf, type DayWhatIf, type WhatIfLevel, type WhatIfWar } from './engine/whatif'
-import { availRules, balanceAfterFill, figureCtxOf, getState, groupIdOf, leaveFiguresOf, peopleCountedFor, rawState, reqRunKey, type DecidePart } from './state/store'
+import { availRules, leaveWorldOf, figureCtxOf, getState, groupIdOf, leaveFiguresOf, peopleCountedFor, rawState, reqRunKey, type DecidePart } from './state/store'
 import { flyAnswer, rosterIsSans } from './sync'
 
 export interface ApprLine {
@@ -60,8 +60,8 @@ export interface ApprFigures {
   sans: boolean
 }
 
-/** Every line waiting in one war's records (pending requests only), oldest placed first. */
-export function linesOfWar(war: { period: { id: string }; recs: Record<string, Record<string, readonly WarRec[]>> }): ApprLine[] {
+/** Pending lines, oldest first. A grid decision also needs its refused runs, grouped separately. */
+export function linesOfWar(war: { period: { id: string }; recs: Record<string, Record<string, readonly WarRec[]>> }, includeRefused = false): ApprLine[] {
   const out: ApprLine[] = []
   for (const [personId, byDate] of Object.entries(war.recs)) {
     const dates = Object.keys(byDate).sort()
@@ -69,21 +69,21 @@ export function linesOfWar(war: { period: { id: string }; recs: Record<string, R
     const open = new Map<string, ApprLine>()          // run key → the line the day before ended
     let prevDate = ''
     for (const date of dates) {
-      const reqs = (byDate[date] ?? []).filter((r): r is RequestRec => r && r.kind === 'request' && r.state === 'pending')
+      const reqs = (byDate[date] ?? []).filter((r): r is RequestRec => r && r.kind === 'request' && (includeRefused || r.state === 'pending'))
       const next = new Map<string, ApprLine>()
       for (const r of reqs) {
         const k = reqRunKey(r)
         const line = prevDate && addDays(prevDate, 1) === date ? open.get(k) : undefined
         if (line) {
           line.to = date
-          line.parts.push({ date, recId: r.id, code: r.code, state: 'pending' })
+          line.parts.push({ date, recId: r.id, code: r.code, state: r.state })
           if (typeof r.placedAt === 'number' && (line.placedAt === undefined || r.placedAt < line.placedAt)) { line.placedAt = r.placedAt; line.placedBy = r.placedBy }
           next.set(k, line)
           continue
         }
         const l: ApprLine = {
           key: `${personId}|${r.id}`, personId, warId: war.period.id, code: r.code, from: date, to: date,
-          parts: [{ date, recId: r.id, code: r.code, state: 'pending' }],
+          parts: [{ date, recId: r.id, code: r.code, state: r.state }],
           ...(typeof r.placedAt === 'number' ? { placedAt: r.placedAt } : {}), ...(r.placedBy ? { placedBy: r.placedBy } : {}),
           ...(r.remarks ? { remarks: r.remarks } : {}), docIds: [...(r.docIds ?? [])],
         }
@@ -141,9 +141,25 @@ export function ownDays(personId: string, parts: ReadonlyArray<{ date: string; c
   return Math.round(days * 2) / 2
 }
 
+/** Read a refusal with all the bids of that press still pending (D1189, D1192).
+ * Keep other requests, absences and the other half of the day untouched. */
+export function withPendingBids(lines: readonly ApprLine[]): Views | undefined {
+  const views = getState().views
+  let copy: Views | undefined
+  for (const { personId, parts } of lines) for (const { date, recId } of parts) {
+    const day = (copy ?? views)[personId]?.[date]
+    if (!day?.all.some(c => c.kind === 'request' && c.id === recId && c.state === 'refused')) continue
+    copy ??= { ...views }
+    if (copy[personId] === views[personId]) copy[personId] = { ...views[personId] }
+    copy[personId]![date] = dayView(day.all.map(c => c.kind === 'request' && c.id === recId ? { ...c, state: 'pending' } : c))
+  }
+  return copy
+}
+
 /** One line's figures, on the war on screen (the list shows the period on view — D1184). */
-export function figuresOf(line: ApprLine, who: Person | undefined): ApprFigures {
+export function figuresOf(line: ApprLine, who: Person | undefined, bids?: Views): ApprFigures {
   const st = getState()
+  const viewsAtDecision = bids ?? st.views
   const ctx = figureCtxOf()
   /* DAYS — the request's own days, as its kind charges them (`ownDays`) */
   const days = ownDays(line.personId, line.parts, ctx)
@@ -152,11 +168,20 @@ export function figuresOf(line: ApprLine, who: Person | undefined): ApprFigures 
   let bal: ApprFigures['bal'] = null
   if (spends) {
     const kind = BAL_KINDS.find(k => KIND_COUNTER[k] === spends.counter)
-    // A refusal brought back from the grid has no saved Approvals figures. Only
-    // that case needs the bid put back in the calculation. An approval already counts.
-    const value = line.parts[0]?.state === 'refused'
-      ? balanceAfterFill(line.personId, line.parts.map(p => p.date), line.code)?.after ?? null
-      : spends.counter === 'oil' ? oilLedgerOf(ctx, line.personId).balance : kind ? leaveFiguresOf(line.personId).kinds[kind].war : null
+    // All the bids refused together stood against the balance at once. An
+    // approval already counts in the merged day and must never be added again.
+    let value: number | null = null
+    if (spends.counter === 'oil') {
+      const sources = bids ? ctx.sources.map(s => s.period?.id === line.warId ? { ...s, views: bids } : s) : ctx.sources
+      value = oilLedgerOf({ ...ctx, sources }, line.personId).balance
+    } else if (kind && bids) {
+      const { world, days } = leaveWorldOf(line.personId)
+      const pending = new Map(days)
+      for (const [date, day] of Object.entries(bids[line.personId] ?? {})) {
+        if (day !== st.views[line.personId]?.[date]) pending.set(date, day.all)
+      }
+      value = personFigures(world, line.personId, pending).kinds[kind].war
+    } else if (kind) value = leaveFiguresOf(line.personId).kinds[kind].war
     /* OIL is counted from its awards, never typed; any other kind may never have been typed (D2746) */
     const nt = spends.counter !== 'oil' && !!kind && leaveFiguresOf(line.personId).kinds[kind].notTyped
     if (value !== null) bal = { counter: spends.counter, label: spends.counter === 'annual' ? '' : counterLabel(spends.counter), value, ...(nt ? { nt: true as const } : {}) }
@@ -169,11 +194,11 @@ export function figuresOf(line: ApprLine, who: Person | undefined): ApprFigures 
   let avail: ApprFigures['avail'] = null
   const turned = new Map<string, { label: string; value: number; level: WhatIfLevel }>()
   for (const p of line.parts) {
-    const row = st.views[line.personId] ?? {}
+    const row = viewsAtDecision[line.personId] ?? {}
     const day = row[p.date]
     /* the day WITHOUT just this request — the other half and everything else kept */
     const without = day ? dayView(day.all.filter(c => c.id !== (p.iid ?? p.recId))) : undefined
-    const views: Views = { ...st.views, [line.personId]: { ...row, ...(without ? { [p.date]: without } : {}) } }
+    const views: Views = { ...viewsAtDecision, [line.personId]: { ...row, ...(without ? { [p.date]: without } : {}) } }
     const w: DayWhatIf = dayWhatIf({ ...war, views }, line.personId, p.date, line.code, judge)
     if (w.avail && (!avail || w.avail.after < avail.value)) avail = { label: w.avail.label, value: w.avail.after, level: w.avail.level }
     /* the Manning rows, by the bubble's rule (D1345): a row the request turns amber or red, or one already there whose

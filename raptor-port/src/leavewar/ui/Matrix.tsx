@@ -3281,7 +3281,12 @@ export function Matrix() {
       if (Math.abs(d) > 0.5) { padErrRef.current += d / zoom; remeasure() }
     }
     window.addEventListener('resize', remeasure)
-    return () => window.removeEventListener('resize', remeasure)
+    return () => {
+      // Child layout effects run first. Never measure the new columns with the
+      // previous period's months. The next layout effect measures them above.
+      remeasureRef.current = () => {}
+      window.removeEventListener('resize', remeasure)
+    }
     // The window's EDGES are deps, not only the drawn-day count: two windows a
     // month apart can hold the same number of days (Mar+Apr and May+Jun both
     // span 61), and the placeholders and spans would be a month off.

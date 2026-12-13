@@ -81,6 +81,12 @@ export function rowBand(): { top: number; bottom: number } {
   return { top, bottom }
 }
 
+// Scrolling steps by a device pixel. Float32 rounding can leave a full pixel a fraction short.
+export function verticallyInView(r: Pick<DOMRect, 'top' | 'bottom'>, top: number, bottom: number): boolean {
+  const pixel = 1 / window.devicePixelRatio - 0.001
+  return r.top > top - pixel && r.bottom < bottom + pixel
+}
+
 export function bringRowIntoView(personId: string, date: string): void {
   const gen = ++ROWGEN
   const until = performance.now() + LOOK_MS
@@ -104,10 +110,7 @@ export function bringRowIntoView(personId: string, date: string): void {
       if (cell && panel.left < cell.right && panel.right > cell.left && panel.top - top >= r.height) bottom = Math.min(bottom, panel.top)
     }
     const panelAtFoot = bottom < foot
-    // Scrolling steps by a device pixel (0.8 CSS px at 125%). Only a full step counts as clipped (D672).
-    // The two edges can round separately to float32, leaving a full pixel a fraction short.
-    const pixel = 1 / window.devicePixelRatio - 0.001
-    if (r.top > top - pixel && r.bottom < bottom + pixel) return
+    if (verticallyInView(r, top, bottom)) return
     /* A passing note never makes a visible row move. A row coming up from below rests above it. */
     const note = noteTop(window.innerHeight)
     if (note != null && note - top >= r.height) bottom = Math.min(bottom, note)

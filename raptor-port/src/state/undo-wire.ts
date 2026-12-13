@@ -103,7 +103,7 @@ function schedDayOf(entry: UndoEntry): number | null {
 
 /* Keep the date and person together. A block may cover several men's inputs, and the first man's leave
    need not be the one with the earliest changed day (D670, D672). */
-type WarLanding = { date: string; person: string | null }
+type WarLanding = { date: string; person: string | null; requestIds?: string[] }
 function lwLandingOf(entry: UndoEntry, offWar = false): WarLanding | null {
   const dayOnly = entry.type?.startsWith('lw.holiday.') || entry.type?.startsWith('lw.event.')
   if (dayOnly) {
@@ -150,14 +150,22 @@ function lwLandingOf(entry: UndoEntry, offWar = false): WarLanding | null {
 
 /* A credit or notice can change beside an untouched bid. Approvals follows the
    first changed request, even if another cell comes first in the step (D4006). */
-function requestLanding(entry: UndoEntry): WarLanding | null {
+function requestLanding(entry: UndoEntry, dir: 'undo' | 'redo'): WarLanding | null {
   const requests = (value: unknown) => Array.isArray(value) ? value.filter(r => r.kind === 'request') : []
+  let removed: WarLanding | null = null
   for (const c of entry.forward) {
-    if (c.collection !== 'lw.cell' || sameImage(requests(c.before), requests(c.after))) continue
+    if (c.collection !== 'lw.cell') continue
+    const before = requests(c.before), after = requests(c.after)
+    if (sameImage(before, after)) continue
     const { pid, date } = cellParts(c.id)
-    return { date, person: pid }
+    // A move lands at its restored end. A removal has no line to ring (D672).
+    const [restored, other] = dir === 'undo' ? [before, after] : [after, before]
+    const requestIds = restored.filter(r => !other.some(o => sameImage(o, r))).map(r => r.id)
+    const landing = { date, person: pid, requestIds }
+    if (requestIds.length || entry.type === 'lw.decide') return landing
+    removed ??= landing
   }
-  return null
+  return removed
 }
 
 /* ---- the hooks (UndoHooks) ------------------------------------------------- */
@@ -169,7 +177,7 @@ function warDestination(entry: UndoEntry, land: Landing | null, from: string, di
   if (!onWar) return null
   const page = from === 'leavewar' ? lwPage() : null
   if (page === 'balances') return null
-  const landing = page === 'approvals' ? requestLanding(entry) : lwLandingOf(entry, from !== 'leavewar')
+  const landing = page === 'approvals' ? requestLanding(entry, dir) : lwLandingOf(entry, from !== 'leavewar')
   if (page === 'approvals' && !landing) return null
   // A shared weekday rule has no single day on the grid (D670).
   const date = landing?.date ?? flyDateOf(entry, land.primary !== 'leavewar')
@@ -179,7 +187,7 @@ function warDestination(entry: UndoEntry, land: Landing | null, from: string, di
   // Undo of New period names the period it removes. It cannot be a landing.
   if (war && (dir === 'undo' ? entry.inverse : entry.forward)?.some(c =>
     c.collection === 'lw.war' && c.op === 'delete' && c.id === war.period.id)) return null
-  return { date, person: landing?.person, switchTo: war && war.period.id !== state.currentId ? war.period.id : null }
+  return { date, person: landing?.person, requestIds: landing?.requestIds, switchTo: war && war.period.id !== state.currentId ? war.period.id : null }
 }
 
 /* the board's day, when a week load for an undo closed it (loadWeek shuts the board) — reopened on the changed day by
@@ -367,9 +375,9 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void | PendingLanding
     if (!target?.date) return
     if (from !== 'leavewar') showWarGrid()
     else if (lwPage() === 'approvals') {
-      if (target.person && (target.switchTo || entry.type === 'lw.decide')) {
+      if (target.person) {
         askApprStep({ seq: entry.seq, warId: target.switchTo ?? rawState().currentId, switching: !!target.switchTo, personId: target.person, date: target.date,
-          changes: entry.type === 'lw.decide' ? entry.forward : [] })
+          requestIds: target.requestIds ?? [], changes: entry.type === 'lw.decide' ? entry.forward : [] })
       }
       return
     }

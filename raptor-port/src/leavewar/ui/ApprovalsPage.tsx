@@ -27,14 +27,14 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { boxText, kindOf, overlaps, parseCell, requestWin, type RequestRec } from '../engine'
 import { decideRequests, getState, getVersion, lineStale, postedOutBy, selectWar, worldUnit, type DecideTo } from '../state/store'
-import { figuresOf, linesOfWar, pendingCount, pendingElsewhere, type ApprFigures, type ApprLine } from '../approvals'
+import { figuresOf, withPendingBids, linesOfWar, pendingCount, pendingElsewhere, type ApprFigures, type ApprLine } from '../approvals'
 import { absencesInStep, alsoSince, openRequestDocs, postingPendingTag, puckHtml, rosterCallsign, type AlsoLine } from '../sync'
 import { openApprovals } from '../../state/apprseen'
 import { commandStream, type CommitEnvelope } from '../../command'
 import { me } from '../../state/perms'
 import { ClipIcon } from '../../ui/icons'
 import { askLw, askApprRing, apprMode, apprRingAsked, apprStepAsked, clearApprStep, lwNavVersion, setApprMode, subscribeLwNav, takeApprRing, type ApprStep } from './lwnav'
-import { ringCell } from './cellring'
+import { ringCell, verticallyInView } from './cellring'
 import { RangePicker, type Range } from './RangePicker'
 import { DecideMark } from './SheetActions'
 import { decideLook } from './bidhelpers'
@@ -73,19 +73,20 @@ const recIds = (l: ApprLine) => l.parts.map(p => p.recId).filter((x): x is strin
 /* Keep the two sides of each successful press with its command, across visits but
    outside the saved data. A cell can also lose an unrelated refusal in that press.
    Only the lines actually decided belong to this step (D4006, D1421). */
-type Decision = { before: ApprLine; after: ApprLine['parts']; figs?: ApprFigures }
+type Decision = { before: ApprLine; after: ApprLine['parts']; previous?: ApprFigures; figs?: ApprFigures }
 const decisions = new WeakMap<CommitEnvelope, Decision[]>()
 
 function decisionRows({ seq, changes, warId }: ApprStep): Row[] {
+  if (!changes.length) return []
   const command = commandStream()[seq]
   const saved = command?.seq === seq && decisions.get(command)
-  if (saved) return saved.map(({ before: line, after, figs }) => {
+  if (saved) return saved.map(({ before: line, after, previous, figs }) => {
     const forms: NonNullable<Row['forms']> = []
     const ids = new Set<string>()
     for (const parts of [line.parts, after]) {
       for (const p of parts) if (p.recId) ids.add(p.recId)
       const lit = parts[0]!.state
-      if (lit !== 'pending') forms.push({ lit, parts, figs })
+      if (lit !== 'pending') forms.push({ lit, parts, figs: parts === after ? figs : previous })
     }
     return { key: line.key, line, ids, forms }
   })
@@ -112,10 +113,13 @@ function decisionRows({ seq, changes, warId }: ApprStep): Row[] {
       }
       if (r.state === 'refused') refused.add(r.id)
       const list = (recs[person] ??= {})[day] ??= []
-      if (!list.some(p => p.id === r.id)) list.push({ ...r, state: 'pending' })
+      if (!list.some(p => p.id === r.id)) list.push(r)
     }
   }
-  return linesOfWar({ period: { id: warId }, recs }).map(line => {
+  // A run restored partly pending and partly refused needs a line for each state.
+  const lines = linesOfWar({ period: { id: warId }, recs }, true)
+  const bids = withPendingBids(lines)
+  return lines.map(line => {
     const forms: NonNullable<Row['forms']> = []
     if (line.parts.every(p => refused.has(p.recId!))) {
       forms.push({ lit: 'refused', parts: line.parts.map(p => ({ ...p, state: 'refused' })) })
@@ -126,6 +130,8 @@ function decisionRows({ seq, changes, warId }: ApprStep): Row[] {
       return { date: p.date, code: line.code, iid: leave?.id, state: 'approved' as const }
     })
     if (parts.every(p => p.iid)) forms.push({ lit: 'approved', parts })
+    const standing = forms.find(f => lineStale(line.personId, f.parts) === null)
+    if (standing) standing.figs = figuresOf({ ...line, parts: standing.parts }, getState().people.find(p => p.id === line.personId), bids)
     return { key: line.key, line, ids: new Set(recIds(line)), forms }
   })
 }
@@ -305,11 +311,12 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   const returning = useMemo(() => step && step.warId === st.period.id ? decisionRows(step) : [], [step, st.period.id])
   const rows = useMemo(() => {
     const cur = rowsRef.current
-    const previous = cur.period === periodId ? cur.rows : returning
+    const previous = cur.period === periodId ? cur.rows : []
     // Consecutive decisions may share only the approval's input id (putting it
     // back mints a new bid). Index both sides once, including for Approve all.
     const byBid = new Map<string, Row>(), byLeave = new Map<string, Row>()
-    if (previous !== returning) for (const row of returning) {
+    const unmatched = new Set(returning)
+    for (const row of returning) {
       for (const id of row.ids) byBid.set(id, row)
       for (const f of row.forms ?? []) for (const p of f.parts) {
         if (p.iid) byLeave.set(`${row.line.personId}|${p.date}|${p.iid}`, row)
@@ -319,13 +326,22 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     for (const l of fresh) for (const id of recIds(l)) byId.set(id, l)
     const used = new Set<ApprLine>()
     const out: Row[] = []
-    for (const prior of previous) {
+    const candidates = previous.map(prior => {
       let back: Row | undefined
-      if (prior.forms?.length && returning.length) for (const p of prior.line.parts) {
+      if (returning.length) for (const p of prior.line.parts) {
         back = p.iid ? byLeave.get(`${prior.line.personId}|${p.date}|${p.iid}`) : byBid.get(p.recId!)
         if (back) break
       }
-      const r = back ? { ...back, key: prior.key } : prior
+      if (!back || !unmatched.delete(back)) return prior
+      // Keep older, distinct decisions without accumulating another copy on each Redo.
+      const forms = back.forms ?? []
+      const older = prior.forms?.filter(old => !forms.some(f => f.lit === old.lit && f.parts.length === old.parts.length &&
+        f.parts.every((p, i) => p.date === old.parts[i]?.date && p.iid === old.parts[i]?.iid && p.recId === old.parts[i]?.recId)))
+      return { ...back, key: prior.key, forms: older?.length ? [...forms, ...older] : forms }
+    })
+    // Even a fresh visit has to show a restored decision. Never manufacture
+    // a stale line if neither side of an unseen step still stands.
+    for (const r of [...candidates, ...unmatched]) {
       let match: ApprLine | undefined
       for (const id of r.ids) { const l = byId.get(id); if (l && !used.has(l)) { match = l; break } }
       if (match) {
@@ -344,6 +360,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
         out.push({ key: r.key, line: { ...r.line, parts: standing.parts }, ids: r.ids, lit: standing.lit, forms: r.forms, figs: standing.figs ?? r.figs })
         continue
       }
+      if (unmatched.has(r)) continue
       /* …and decided here but put back to a bid ELSEWHERE (the grid's lit Approve — D1330): the new request is the same
          one, so it takes this line's place, pending, rather than standing beside a stale copy (M7) */
       if (r.forms?.length) {
@@ -400,15 +417,22 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   const newCount = pendingRows.filter(isNew).length
   VISIT = { prev: seen, newCount, pending: pendingRows.length }
   const shownRows = rows.filter(r => inFilter(r.line, filter, seen, mePid))
+  const [ring, setRing] = useState<{ key: string; center: boolean } | null>(null)
+  // Search the whole visit first. A filter that hides the target must give
+  // way before measuring the list, without dropping other decisions (D672).
+  const landing = shown && step?.warId === st.period.id ? step : null
+  const ids = landing && (returning[0]?.ids ?? landing.requestIds)
+  const row = ids && rows.find(r => r.msg?.kind !== 'stale' && [...ids].some(id => r.ids.has(id)))
+  if (row && filter.kind !== 'all' && !shownRows.includes(row)) {
+    setFilterRaw({ kind: 'all' })
+    setArmed(null)
+  }
+  if (landing && !row && ring) setRing(null)
   useLayoutEffect(() => {
-    if (!step || !shown || step.warId !== st.period.id) return
-    if (step.switching && (filter.kind !== 'all' || picking)) return
+    if (!landing || (landing.switching && (filter.kind !== 'all' || picking))) return
     clearApprStep()
-    // A line kept through this visit can still have its original key after a change of mind.
-    const index = shownRows.findIndex(r => returning.length ? [...returning[0]!.ids].some(id => r.ids.has(id)) :
-      r.line.personId === step.personId && r.line.parts.some(p => p.date === step.date))
-    const row = shownRows[index]
     if (!row) return
+    const index = shownRows.indexOf(row)
     askApprRing({ personId: row.line.personId, date: row.line.from, stepKey: row.key })
     const sc = scrollRef.current
     const el = sc?.querySelectorAll<HTMLElement>('.appr-line')[index]
@@ -416,8 +440,8 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     const top = (phone ? document.querySelector('.topbar') : sc.querySelector('.appr-cols'))?.getBoundingClientRect().bottom ?? 0
     const bottom = phone ? window.innerHeight : sc.getBoundingClientRect().bottom
     const r = el.getBoundingClientRect()
-    if (r.top < top - 0.5 || r.bottom > bottom + 0.5) el.scrollIntoView?.({ block: 'center', inline: 'nearest' })
-  }, [step, shown, st.period.id, filter, picking, shownRows, returning, phone])
+    if (!verticallyInView(r, top, bottom)) el.scrollIntoView?.({ block: 'center', inline: 'nearest' })
+  }, [landing, filter.kind, picking, row, shownRows, phone])
   const toApprove = shownRows.filter(r => !r.lit && r.msg?.kind !== 'stale')
   /* ARMED for exactly the lines shown when it was pressed — anything else and it is not armed (A4) */
   const sig = toApprove.map(r => `${r.key}:${recIds(r.line).join(',')}`).join('|')
@@ -437,6 +461,10 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   }
 
   const apply = (targets: Row[], to: DecideTo) => {
+    // A change of mind is a new decision. Read the figures before writing
+    // anything, keeping the previous light's own figures for Undo.
+    const bids = withPendingBids(targets.map(r => r.line))
+    const figures = targets.map(r => r.lit ? figuresOf(r.line, people.find(p => p.id === r.line.personId), bids) : r.figs)
     const at = commandStream().length
     const out = decideRequests(targets.map(r => ({ personId: r.line.personId, parts: r.line.parts, to })))
     const decided: Decision[] = []
@@ -447,7 +475,9 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
       if (ix < 0) return
       const row = { ...next[ix]! }
       if (o.kind === 'done') {
-        decided.push({ before: r.line, after: o.parts, figs: r.figs })
+        const figs = figures[i]
+        decided.push({ before: r.line, after: o.parts, previous: r.figs, figs })
+        row.figs = figs
         row.line = { ...row.line, parts: o.parts }
         row.ids = new Set([...row.ids, ...o.parts.map(p => p.recId).filter((x): x is string => !!x)])
         if (to === 'pending') delete row.lit; else row.lit = to
@@ -455,7 +485,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
            not one a light (the fixes' round 2, R2-3): each approval is a leave of its own, so Approve, Refuse, Approve lost
            the first approval, and two Undos found no decision standing though the record held it. An older one stands only
            where the record holds exactly its records again. */
-        if (to !== 'pending') row.forms = [{ lit: to, parts: o.parts, figs: r.figs }, ...(row.forms ?? [])]
+        if (to !== 'pending') row.forms = [{ lit: to, parts: o.parts, figs }, ...(row.forms ?? [])]
         delete row.msg
       } else row.msg = { kind: o.kind, why: o.why }
       next[ix] = row
@@ -475,7 +505,6 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
      for six seconds and is brought into view; where the dates picked hide it, every line is shown first. Taken once, after
      the render that drew the rows has committed (the rows as drawn — `rowsRef`), never in a render React may throw away. */
   const navV = useSyncExternalStore(subscribeLwNav, lwNavVersion, lwNavVersion)
-  const [ring, setRing] = useState<{ key: string; center: boolean } | null>(null)
   const ringKey = ring?.key
   useEffect(() => {
     if (!shown || !apprRingAsked()) return
