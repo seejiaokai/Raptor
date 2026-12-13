@@ -113,5 +113,12 @@ His PC runs Bitdefender; Windows Defender is off.
   test's workers and the walk browsers share the 12 places — both versions' safeguards do; the grid test's own
   unsteadiness stays [LW-GRID-WINDOW-UNSTEADY]'s. Its alone baseline is one round only.
 
+**The 12 check (his ask, after a fresh Astra's view; 17:50–17:57 UTC, the lock held, run by the host):** the limit as
+it would be built — 8 test browsers beside 4 walk browsers. The grid test at 8 alone, 10 rounds: 80 of 80 passed. Beside
+walk groups 1–4: 1 of 23 rounds failed (1 test in 184); walks 4 of 4 clean, logs as m0; one picture differs — the
+Inputs calendar's today ring on the 14th, the date having turned at his midnight, not load; one picture 269 ms late
+(over the 250 ms limit, so the walk's timer would flag it). So 12 behaves like 14: the grid test's rare false failure
+comes with any walk beside it, not with the count — [LW-GRID-WINDOW-UNSTEADY]'s to steady; 8 stands as the cap.
+
 **Not measured:** whether FULL's shared record ever stalls every chat (it cannot show in 40 minutes); a live walk; a
 phone walk.
