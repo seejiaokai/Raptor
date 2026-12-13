@@ -28,7 +28,7 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   (never `--auto`), release the lock (D1746).
 - Parallel chats never clash in anything and two never merge at once: each merges on his word, or by itself where the
   notes rule allows, one at a time; the later one brings `main` in first and renumbers its own clashing rulings; each
-  keeps its own branch, ports and rulings range (D78, D228, D1746). How many chats work at once is his to decide —
+  keeps its own branch, ports and rulings range (D78, D228, D1746, D3994, D4000). How many chats work at once is his to decide —
   more than three or four is fine; no chat stops, refuses or flags a start for the count (the agent's reading, D3431).
 
 ## The loop, change by change
@@ -98,7 +98,9 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 - **Before the full unit suite, a browser-test run of more than one file, the Tracker smoke or a fanned-out walk, open
   the steps and take the checks lock.** Anything else that builds — even one browser-test file — waits until the lock
   is free; one unit test file, a typecheck or one walk script on a build already served needs none. Held: wait, never
-  start alongside. Release a lock you took the moment the run ends, pass or fail; a stale lock: the steps (D228).
+  start alongside — a finished desktop walk script goes by itself to GitHub's Windows machines if the expected wait is
+  over about 2½ minutes or unknown, by the steps' send command (D3993). Release a lock you took the moment the run
+  ends, pass or fail; a stale lock: the steps (D228); booked places replace this lock once [PC-PLACES] is live (D3994, D4000).
 - A guard refuses a full run without the lock, a build while another chat holds it, a push that would land on `main`
   and a push while that branch's checks run ([PUSH-LOCK-GUARD], D976). It is a backstop, not the rule: every rule here
   is kept by hand all the same.

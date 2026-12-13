@@ -5058,3 +5058,43 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** Astra's build took 18 minutes; its fix round, about 30 changed lines, took 93 minutes and 23.5M input tokens, because the order let it re-run every browser set it had run for the build (a whole 102-test file and three more files, plus two unit sets). The host re-walks and GitHub runs the whole set anyway, so most of that time bought nothing new.
 **Suggested improvement:** in the fix-round order template, name the checks: the failing tests the round must turn green, the test file they live in, the typecheck and lint of changed files — and say the full sets run on GitHub and the host re-walks, so the builder does not repeat them.
 **Principle:** a fix round's verification should be scoped to what the fix touches; when independent full checks follow, tell the builder so, or it re-runs everything and the round costs several times the build.
+
+### Observation 1343: a value sent to a public CI run can name a place
+
+**Status:** OPEN
+**Date:** 13 Dec 26
+**Session context:** chat 376, building a command that sends a walk to GitHub's machines with the PC's time zone (numbered past 1342, the highest on another open branch)
+**Skill:** New skill candidate: public-run hygiene
+**Type:** open-source
+**Phase/Area:** passing inputs to a hosted CI job
+
+**Issue:** The first design passed the PC's time-zone NAME as a workflow input, so the public run page would have printed a country beside the project's other public facts — enough, together, to help identify a private organisation. Only a dry run printing the value caught it; no check or review list asked "what does this input reveal on a public page?".
+**Suggested improvement:** when a script sends local machine facts (zone, host name, user name, paths) to a CI service whose logs are public, list each value as it will appear in the log and pass the least revealing form that still works (an offset, not a zone name); add the question to code-read briefs for any CI-dispatch code.
+**Principle:** Inputs and logs of a public CI run are publications; derive the minimum the job needs instead of forwarding the machine's own descriptive values.
+
+### Observation 1344: a reviewer's document fix can break a rule the project's own checker enforces
+
+**Status:** OPEN
+**Date:** 13 Dec 26
+**Session context:** chat 381, [PC-PLACES] step 1's fix round — applying a fix list built from two blind reads of a working-guide change
+**Skill:** claudex-loop:claudex-loop (the guide-read brief and the fix list built from it)
+**Type:** open-source
+**Phase/Area:** turning reviewers' guide findings into a fix list
+
+**Issue:** Two blind readers (and a third) said to drop a ruling number from a guide line's citation as "a citation without a matching rule"; the fix list carried it on. Applied, the project's document checker failed at once: a line stating a ruling must also cite the later ruling that narrows it. The readers did not know the checker's rule, and the fix list was written without running the checker on it.
+**Suggested improvement:** in the guide-read brief, name the mechanical rules the document checker enforces on citations (or tell readers to run it on any wording they propose); and when a fix list is built from reviewers' document findings, run the checker against each proposed edit before listing it as a fix.
+**Principle:** reviewers judge meaning, a checker judges structure; a fix proposed by a reader is checked against the project's automated document rules before it becomes a task, so the next session does not undo it.
+
+### Observation 1345: A reader started in the same step as its brief's rewrite read the stale brief
+
+**Status:** OPEN
+**Date:** 13 Dec 26
+**Session context:** chat 383, [PC-PLACES] fix round 6 — writing the blind reader's brief and starting the reader
+**Skill:** requesting-code-review
+**Type:** open-source
+**Phase/Area:** dispatching a reviewer (the brief handed by file path)
+
+**Issue:** The brief file was first made by a text substitution on the previous round's brief, then rewritten with the file tool in the same message that launched the reader. The rewrite was refused (the file had changed on disk since it was read), the launch went ahead, and the reader started on the stale brief, which described the previous round's fixes. Caught at once from the tool results; the reader was stopped and restarted.
+**Suggested improvement:** In the section on dispatching a reviewer: write the brief, confirm the write succeeded (or read its first lines back), and only then start the reviewer, in a later step. Never put the brief's write and the reviewer's launch in one parallel batch.
+**Principle:** a hand-off by file is only as good as the file at the moment it is read; make the write and its check finish before anything that reads it starts.
+Met again 13 Dec 26 (chat 383, the same session): the brief for a fresh Fable helper reading D4000's rule lines was written and the helper started in one parallel batch; the write landed first and the read was sound, but only by luck. Guard proposed: a reviewer's launch never shares a batch with any write it reads — a default, not a judgement each time.
