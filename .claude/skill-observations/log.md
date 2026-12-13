@@ -3625,3 +3625,17 @@ Met again 13 Dec 26 (chat 383, the same session): the brief for a fresh Fable he
 **Issue:** Astra wrote all 22 failing tests, then its service ended the run with "flagged for possible cybersecurity risk" — no fixes, no report. The order and the security reader's file it was told to read used words like "forged" and "security"; the next order, which described the same fault plainly ("a history line whose place names no row on the day must not hide other changes"), kept the builder out of the security reader's file, and renamed the one test title, ran.
 **Suggested improvement:** in the codex-guide's build-order steps: describe a security finding by what the app must do, in plain behaviour words, never by how someone could abuse it; do not point the builder at a security reader's report — copy the needed facts into the order; check the order and every file it names for attack words before starting; if a run is stopped this way, keep its partial work, commit what it proved, and restart with the reworded order rather than giving the job to another model.
 **Principle:** an outside model's safety filter reads the whole prompt and the files it opens; a defensive fix described as an attack can be refused, so write fix orders in terms of required behaviour.
+
+
+### Observation 1347: A substitute wide font reproduced width faults on Windows, not a 1px height difference from Linux's letters
+
+**Status:** OPEN
+**Date:** 13 Dec 26
+**Session context:** chat 386, [DRAFT-COUNT-HANDOVER] — a browser test of the day heading's one height, red on GitHub's Linux machines only (one day's heading 66 against 67), run here with the project's wide-letters recipe (Verdana forced from the first paint)
+**Skill:** New skill candidate: reproducing a CI-only layout fault
+**Type:** open-source
+**Phase/Area:** reproducing a geometry failure seen only on another operating system's fonts
+
+**Issue:** The recipe forces a wider font so width faults (text wrapping, overflow) show on Windows. It passed 4 of 4 here, because the fault was not width: a buttons line was held at one button's height by a margin measured with Windows' letters, and Linux's letters make that button a pixel taller, so a day without that button came out a pixel short. A substitute font changes widths a lot but does not reproduce another font's line-box rounding.
+**Suggested improvement:** in the gate document's "A geometry test red on GitHub's Linux machines only" recipe: say it reproduces width faults; for a fault of a pixel or two in HEIGHT, read the CSS for heights pinned by margins or by content, and fix by giving the line or its controls an explicit height, proving red-then-green on GitHub's run itself.
+**Principle:** emulating another platform's fonts with a stand-in reproduces gross metric differences (width), not sub-pixel line-height rounding; layout that must be identical across platforms should not depend on font metrics at all.
