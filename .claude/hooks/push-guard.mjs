@@ -24,12 +24,11 @@
 import { basename, dirname, resolve, isAbsolute, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { existsSync, readFileSync } from 'node:fs';
+import { LOCK, holderGone, membership, status } from '../../raptor-port/scripts/gatelock.mjs'
 import { browserRequest, sharedLock } from '../../raptor-port/scripts/pc-places.mjs'
 import { npmCommand, npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
 
-const STALE_MS = 2 * 60 * 60 * 1000; // the lock script's own: a lock older than this is broken by the next `take`
 const MAIN = /^(main|master)$/;
 
 /** Git Bash writes `/c/Users/…`; node on Windows needs `C:/Users/…`. */
@@ -459,15 +458,15 @@ function lockVerdict(step, deps, tool, warn) {
     // Older checkout: its own exclusive launcher exists even without the pc script.
     need = 'held'
   }
-  const lock = deps.lock();
-  const live = lock && lock.ageMs < STALE_MS ? lock : null;
+  const { live, member, inside } = membership(deps.lock, step.member)
+  // A counted command rechecks before starting. Never send it back to
+  // wait for an owner we could not read.
+  if (member === null) return need === 'free' || inside ? null : 'LOCK GUARD: cannot verify a heavy hold.'
   const cur = deps.branch(step.cwd) || '';
   const first = live ? live.owner.split('\n')[0] : '';
   const session = process.env.CLAUDE_CODE_HOST_SESSION_ID || process.env.CLAUDE_CODE_SESSION_ID;
   const owner = live && /^session: (.+)$/m.exec(live.owner)?.[1];
-  const holder = live && /^(?:holder-pid|manual-id): ([\w-]+)$/m.exec(live.owner)?.[1];
-  const mine = !!(live && cur && first.split(' — ')[0].trim() === cur &&
-    holder && holder === step.member && !/^waiting: drain$/m.test(live.owner) &&
+  const mine = !!(member && cur && first.split(' — ')[0].trim() === cur &&
     (!session || !owner || owner === 'unknown' || session === owner));
   // Counted commands re-read FULL's bookings and retire only the shared hold.
   if (need === 'free' && (!live || mine || sharedLock(live))) return null;
@@ -510,8 +509,6 @@ const sh = (cwd, cmd, args, ms = 4000) => {
     return r.status === 0 ? String(r.stdout || '').trim() : null;
   } catch { return null; }
 };
-/** Is a process still running? (EPERM: it is, but not ours to signal.) */
-const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return !!(e && e.code === 'EPERM'); } };
 export const realDeps = {
   hasPC: port => {
     try { return !!JSON.parse(readFileSync(join(port,'package.json'),'utf8')).scripts?.pc } catch { return false }
@@ -525,14 +522,8 @@ export const realDeps = {
     try { return out === null ? null : JSON.parse(out); } catch { return null; }
   },
   lock: () => {
-    const dir = process.env.RAPTOR_GATE_LOCK || join(homedir(), '.raptor-gates-lock');
-    if (!existsSync(dir)) return null;
-    let owner = '(no owner.txt)';
-    try { owner = readFileSync(join(dir, 'owner.txt'), 'utf8').trim(); } catch {}
-    // a lock whose holding process (gatelock exec / run) has died is no lock: the next `take` breaks it
-    const hp = /^holder-pid: (\d+)$/m.exec(owner); const cp = [...owner.matchAll(/^child-pid: (\d+)$/gm)].at(-1);
-    if (hp && !alive(Number(hp[1])) && !(cp && alive(Number(cp[1])))) return null;   // its run (and the checks it started) ended
-    try { return { owner, ageMs: Date.now() - statSync(dir).mtimeMs }; } catch { return null; }
+    const s = status(process.env.RAPTOR_GATE_LOCK || LOCK,true)
+    return holderGone(s) ? null : s
   },
 };
 

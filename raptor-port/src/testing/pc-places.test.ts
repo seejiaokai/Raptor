@@ -68,11 +68,13 @@ it('waits through port exhaustion, rejects another chat’s port and recovers a 
   vi.stubEnv('WALK_BROWSERS', undefined)
   await expect(launchWalk(null, { launch: async () => { throw Error('launch failed') } }, {}, pc,
     async () => ({ close: async () => {} }))).rejects.toThrow('launch failed')
+  expect(pc.snapshot().free).toBe(11)
+  await pc.endWalk()
   expect(pc.snapshot()).toMatchObject({ free: 12, ports: [] })
 })
 
-it('the old lock stops both lanes', async () => {
-  expect(tryTake('old', lock)).toBe(true)
+it('a live old lock stops both lanes', async () => {
+  expect(tryTake('old', lock, process.pid)).toBe(true)
   expect((await pc.request(walk())).answer).toBe('WAIT')
   expect((await pc.request(light)).answer).toBe('WAIT')
 })

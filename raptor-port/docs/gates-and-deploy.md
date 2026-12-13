@@ -173,7 +173,11 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   Load those fixtures at test runtime. A fresh local cache still sees files absent on GitHub.
 - **PC bookings and the old lock** (D228, D3994, D4000, D4020). Commands in `shipping-steps.md` §The checks.
   Only heavy runs take `~/.raptor-gates-lock`. A new heavy run waits for the jobs in
-  `~/.raptor-gates-lock.record` to finish. Older branches can miss those jobs during the changeover.
+  `~/.raptor-gates-lock.record` to finish. It gives up and releases the lock after two hours of waiting.
+  A build waits for a live holder with a fresh heartbeat until it finishes or loses that status. The build
+  has no two-hour cut-off. A fifth light job waits for a place. Older branches can miss jobs during the changeover.
+  A command carrying the heavy run's key retries an unreadable owner, then warns and uses the key if still
+  unreadable. A holder still waiting for the PC to empty cannot admit members.
   If a browser or light job reports it is running uncounted, check access to the record and tell the other chats
   before running a heavy check. An unreadable record stops a new heavy run. Leave it intact for diagnosis.
   A killed driver's places can still show for 15 minutes. An idle preview's separately reserved port can last
@@ -187,8 +191,11 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   counts direct launches through this checkout's Playwright, including CommonJS. The guard cannot see every
   indirect launch. For a child process pass the same import in `NODE_OPTIONS` with an absolute file URL
   (`codex-guide.md`). A separate Playwright installation needs the preload from its own checkout.
-  Set `WALK_BROWSERS` to the peak before a script starts. Asking for an extra place later can leave two
-  scripts waiting on each other or on a heavy run waiting for them.
+  Set `WALK_BROWSERS` to the peak including children. Start children asynchronously with the inherited environment
+  so the parent can answer them and serve the preview. The parent counts open browsers locally, including a
+  child's through a private pipe. Closing one frees room only within that group. Even with none open, the
+  script keeps its reservation and automatic preview until exit. A browser test keeps its grant until teardown.
+  A missed renewal never resets the 15-minute clock. If a group stops for lost renewals, retry the whole group.
 - **Use a literal browser filename.** A broad filter needs the heavy lock. Playwright starts its normal server
   before global setup, so local setup serves the build on a strict port and sets the workers from the grant.
   A file with its own launch can also keep the fixture browser alive. Allow two places per worker there.

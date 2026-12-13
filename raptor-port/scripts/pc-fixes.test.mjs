@@ -6,6 +6,7 @@ import os from 'node:os'
 import cp from 'node:child_process'
 import { createRequire, syncBuiltinESMExports } from 'node:module'
 import { join } from 'node:path'
+import { promisify } from 'node:util'
 import { tmpdir } from 'node:os'
 import { EventEmitter, once } from 'node:events'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -35,7 +36,8 @@ function fixture(t) {
   const listeners = new Set(process.listeners('exit'))
   process.env = { ...old, ...env }
   for (const k of ['CI','WALK_BROWSERS','RAPTOR_GATE_HOLDER','RAPTOR_LIGHT_TICKET','RAPTOR_WALK_GROUP']) delete process.env[k]
-  t.after(() => {
+  t.after(async () => {
+    await pc.endWalk?.()
     // Successful walk timings belong to this disposable PC only.
     for (const fn of process.listeners('exit')) if (!listeners.has(fn) && fn.name==='recordPassedWalk') process.off('exit',fn)
     process.env = old
@@ -57,7 +59,7 @@ for (const op of ['readFileSync', 'renameSync']) test('A H3 F H2 retry ' + op, a
     if (args.includes(file) && missed < 3) throw Object.assign(Error('sharing violation'), { code: ['EPERM','EBUSY','EACCES'][missed++] })
     return orig(...args)
   })
-  pc.close(b.id)
+  await pc.close(b.id)
   assert.equal(missed, 3)
   assert.deepEqual(pc.snapshot().ports, [])
   assert.equal(fs.readFileSync(join(root,'history.jsonl'),'utf8').trim().split('\n').length, 1)
@@ -103,13 +105,15 @@ test('A L2 grant includes count and port', async t => {
 })
 const fakeEngine = { launch: async () => new EventEmitter() }
 const preview = async () => ({close:async()=>{}})
-test('F M5 simultaneous auto launches share an origin until last close', async t => {
+test('F M5 simultaneous auto launches share an origin until the script ends', async t => {
   const { pc } = fixture(t)
   const [a,b] = await Promise.all([1,2].map(() => launchWalk(null,fakeEngine,{},pc,preview)))
   assert.equal(walkAddress(a),walkAddress(b))
   a.emit('disconnected')
   assert.equal(pc.snapshot().ports.length,1)
   b.emit('disconnected')
+  assert.equal(pc.snapshot().ports.length,1)
+  await pc.endWalk()
   assert.equal(pc.snapshot().ports.length,0)
 })
 test('A M8 isolated commands ignore real CPU', t => {
@@ -332,9 +336,51 @@ test('A H3 Windows denies replacement during close', {skip:process.platform!=='w
     {env:{...process.env,RECORD:file},windowsHide:true})
   const end=once(child,'close')
   await once(child.stdout,'data')
-  pc.close(w.id)
+  await pc.close(w.id)
   await end
   assert.equal(pc.snapshot().free,12)
+})
+
+test('An unavailable heavy folder does not turn a healthy light place into an uncounted build',async t=>{
+  const {lock,pc,messages}=fixture(t)
+  patch(t,fs,'statSync',orig=>(file,...args)=>{
+    if(file===lock) throw Object.assign(Error('owner unavailable'),{code:'EACCES'})
+    return orig(file,...args)
+  })
+  const hold=await startJob(light,pc)
+  try {
+    assert.ok(hold.id)
+    assert.match(messages.join(),/owner unavailable/)
+    assert.doesNotMatch(messages.join(),/uncounted/)
+  } finally {await hold.finish()}
+})
+
+test('An older writer identity is reclaimed even when another process has that number',async t=>{
+  const {root,pc}=fixture(t)
+  const folder=join(root,'writer.lock',process.ppid+'-1000-12345678-abcd-1234-1234-123456789abc')
+  fs.mkdirSync(folder,{recursive:true})
+  fs.utimesSync(folder,new Date(1000),new Date(1000))
+  for(let i=0;i<100 && fs.existsSync(folder);i++){
+    tryWriter(root,'writer')?.()
+    await sleep(50)
+  }
+  assert.equal(fs.existsSync(folder),false)
+  await pc.drain()
+})
+
+test('Writer cleanup recovers after a longer sharing denial without another publish',async t=>{
+  const {root,pc}=fixture(t)
+  const release=tryWriter(root,'writer')
+  let denied=true
+  patch(t,fs,'rmdirSync',orig=>path=>{
+    if(denied && path.startsWith(join(root,'writer.lock'))) throw Error('still held')
+    return orig(path)
+  })
+  release()
+  await sleep(350)
+  denied=false
+  for(let i=0;i<30 && fs.existsSync(join(root,'writer.lock'));i++)await sleep(20)
+  await pc.drain()
 })
 
 test('A M6 F L1 actual final exit decides history',async t=>{
@@ -408,7 +454,7 @@ test('direct Chromium launches share the declared group, return it and fail open
     NODE_OPTIONS:'--import='+new URL('./pc-browser.mjs',import.meta.url).href}})
   const r=run('')
   assert.equal(r.status,0,r.stderr)
-  assert.deepEqual(r.stdout.trim().split(/\s+/),['opened','10','10','10','12'])
+  assert.deepEqual(r.stdout.trim().split(/\s+/),['opened','10','10','10','10'])
   assert.equal(pc.snapshot().ports.length,0)
   fs.writeFileSync(file,'{')
   const broken=run('yes')
@@ -497,22 +543,21 @@ for (const [script,peak] of [['drawcheck/check.mjs',2],['handpass/bl-walk-a.mjs'
   })
 }
 
-test('S1 unexpected extra open ends the group instead of waiting on itself', async t => {
+test('S1 extra open waits locally and reuses a place even during drain', async t => {
   const {pc,lock} = fixture(t)
   const a = await launchWalk(null,engine,{},pc,preview)
   tryTake('heavy',lock,null,null,'other')
-  // Turn an attempted wait into a diagnostic instead of stranding the test.
-  let waited
-  pc.book = async job => {
-    waited = (await pc.request(job)).answer
-    throw Error(waited)
-  }
-  try {
-    const error = await launchWalk(null,engine,{},pc,preview).catch(e=>e)
-    assert.equal(waited,undefined,'tried to wait while holding a place: '+waited)
-    assert.match(error.message,/WALK_BROWSERS=2/)
-    assert.equal(pc.snapshot().free,12)
-  } finally { await a.close() }
+  let opened = false
+  const next = launchWalk(null,engine,{},pc,preview).then(b=>{opened=true;return b})
+  await sleep(50)
+  assert.equal(opened,false)
+  await a.close()
+  const b=await next
+  assert.equal(pc.snapshot().free,11)
+  assert.equal(walkAddress(a),walkAddress(b))
+  await b.close()
+  await pc.endWalk()
+  assert.equal(pc.snapshot().free,12)
 })
 
 function fullRecord(root,tickets) {
@@ -531,7 +576,7 @@ test('S2 retired FULL shared lock clears before the first build', async t => {
   advance(16*60000)
   assert.equal((await pc.request(light)).answer,'GRANTED')
   assert.equal(status(lock),null)
-  tryTake('heavy',lock)
+  tryTake('heavy',lock,process.pid)
   assert.equal((await pc.request(light)).answer,'WAIT')
 })
 test('S2 FULL record-only light holds back a heavy check', async t => {
@@ -842,11 +887,11 @@ test('Fix2 2 paused writer bounds returns, status, admission and heavy drain',as
     }
     for(const job of [light,walk]){
       start=performance.now()
-      assert.equal((await startJob(job,pc)).id,undefined)
+      assert.equal((await pc.request(job)).answer,'WAIT')
       assert.ok(performance.now()-start<250,'writer wait exceeded 250 ms')
     }
     assert.equal(status(lock),null)
-    assert.equal(messages.filter(m=>/uncounted.*busy/i.test(m)).length,2)
+    assert.doesNotMatch(messages.join(),/uncounted/)
   } finally {release()}
   assert.equal(pc.snapshot().free,11)
 })
@@ -871,7 +916,7 @@ for(const peak of [1,2]) test('Fix2 3 child during drain, peak '+peak,async t=>{
   const parent=await launchWalk(null,engine,{},pc,preview)
   tryTake('heavy',lock)
   try {
-    const result=cp.spawnSync(process.execPath,['--input-type=module','-e',[
+    const result=await promisify(cp.execFile)(process.execPath,['--input-type=module','-e',[
       "import {launchWalk,walkAddress} from './scripts/handpass/walk-late.mjs'",
       "import {EventEmitter} from 'node:events'",
       "import assert from 'node:assert/strict'",
@@ -885,11 +930,10 @@ for(const peak of [1,2]) test('Fix2 3 child during drain, peak '+peak,async t=>{
       "  b.emit('disconnected')",
       "}"
     ].join('\n')],{env:process.env,encoding:'utf8',timeout:5000})
-    assert.equal(result.status,0,result.stderr)
     if(peak===2) assert.deepEqual(result.stdout.trim().split(/\s+/),[walkAddress(parent),walkAddress(parent)])
     assert.equal(pc.snapshot().held.length,1)
     assert.equal(pc.snapshot().free,12-peak)
-  } finally { await parent.close() }
+  } finally { await parent.close(); await pc.endWalk() }
   assert.equal(pc.snapshot().free,12)
 })
 
@@ -950,20 +994,24 @@ test('Fix2 2 heavy drain must read the older light record',async t=>{
 })
 
 test('Fix2 10 cached browsers across sizes, side views and engines',async t=>{
-  const {pc}=fixture(t)
+  const {opts}=fixture(t)
   const old=process.argv[1]
   t.after(()=>{process.argv[1]=old})
   for(const name of ['mg1105-mock','mg1105-rewalk','aw1105-mock','sb1105-mock','mgb-mock-q1','mgb-look',
     'nsr1105-today','nsr1106-walk','nsr1106-reason-pics','nsr1106-docnote-probe','trk-chat9-walk-b',
     'trk-chat9-walk-e','trk-chat20-walk','trk-chat20-questions','trk-kept-copies-pixels',
     'trk-chat9-walk-c','trk-chat9-walk-d','mgb-walk-a2']){
+    const pc=createPC(opts)
     const peak=['trk-chat9-walk-c','trk-chat9-walk-d','mgb-walk-a2'].includes(name)?3:2
     process.argv[1]=join(process.cwd(),'scripts/handpass',name+'.mjs')
     const opened=[]
     try {
       for(let i=0;i<peak;i++) opened.push(await launchWalk(null,engine,{},pc,preview))
       assert.equal(pc.snapshot().free,12-peak,name)
-    } finally {for(const b of opened) b.emit('disconnected')}
+    } finally {
+      for(const b of opened) b.emit('disconnected')
+      await pc.endWalk()
+    }
   }
 })
 
@@ -1006,7 +1054,7 @@ test('Fix2 10 drawing stays open across two successive build browsers',async t=>
       await build.close()
       assert.equal(pc.snapshot().free,10)
     }
-  } finally { await drawing.close() }
+  } finally { await drawing.close(); await pc.endWalk() }
   assert.equal(pc.snapshot().free,12)
 })
 
@@ -1032,7 +1080,7 @@ test('Fix2 12 waiting holder is never a heavy member',async t=>{
   assert.equal(ownExclusive(),true)
 })
 
-for (const fault of ['stat','owner','full','deadline','handover']) test('Fix4 1 build entry '+fault,async t=>{
+for (const fault of ['stat','owner','full','deadline','handover']) test((fault==='handover'?'Control':'Simple')+' 3 build entry '+fault,async t=>{
   const {cwd,pc}=npmProbe(t)
   if(fault==='full') for(let i=0;i<4;i++) assert.ok((await pc.request(light)).id)
   else assert.ok(tryTake('checks',pc.lock,process.pid))
@@ -1049,7 +1097,12 @@ for (const fault of ['stat','owner','full','deadline','handover']) test('Fix4 1 
     "Date.now=()=>time",
     "globalThis.setTimeout=(fn,ms)=>{",
     "  if(++waits>2) throw Error('waiting on booking')",
-    "  time+=FAULT==='handover'?1000:7200000",
+    "  time+=FAULT==='deadline'?7200000:1000",
+    "  if(FAULT==='deadline' && waits===2)fs.rmSync(lock,{recursive:true})",
+    "  if(FAULT==='full'){",
+    "    const file=process.env.RAPTOR_PC_RECORD+'/places.json'",
+    "    fs.writeFileSync(file,JSON.stringify({tickets:JSON.parse(fs.readFileSync(file)).tickets.slice(1)}))",
+    "  }",
     "  if(FAULT==='handover')process.env.RAPTOR_GATE_HOLDER=KEY",
     "  fn()",
     "}",
@@ -1060,7 +1113,7 @@ for (const fault of ['stat','owner','full','deadline','handover']) test('Fix4 1 
     "    failed=true; throw Object.assign(Error('owner denied'),{code:'EACCES'})",
     "  }",
     "  const result=original(p,...args)",
-    "  if(FAULT==='deadline' && p===lock)result.mtimeMs=time",
+    "  if(FAULT==='deadline' && p===lock && result)result.mtimeMs=time",
     "  return result",
     "}",
     "import path from 'node:path'",
@@ -1072,12 +1125,13 @@ for (const fault of ['stat','owner','full','deadline','handover']) test('Fix4 1 
       RAPTOR_GATE_HOLDER:['owner','stat'].includes(fault)?String(process.pid):''},encoding:'utf8',timeout:8000})
   assert.equal(r.status,0,r.stderr)
   assert.deepEqual(r.stdout.trim().split(/\s+/),['typescript/bin/tsc','vite/bin/vite.js'])
-  assert.match(r.stderr,['deadline','handover'].includes(fault)?/waits=1/:/waits=0/)
+  assert.match(r.stderr,fault==='deadline'?/waits=2/:['full','handover'].includes(fault)?/waits=1/:/waits=0/)
   if(fault==='stat'||fault==='owner') assert.match(r.stderr,/failed=true/)
-  if(fault!=='handover') assert.match(r.stderr,/denied|uncounted|continuing/i)
+  if(fault==='deadline') assert.equal(r.stderr.match(/waiting for checks/g)?.length,2)
+  assert.doesNotMatch(r.stderr,/uncounted/i)
 })
 
-for(const firstCloses of [true,false]) test('Fix4 2 missed join, first closes first '+firstCloses,async t=>{
+for(const firstCloses of [true,false]) test('Fix4 2 local opens while writer busy, first closes first '+firstCloses,async t=>{
   const {launchWalk}=await import('./handpass/walk-late.mjs?missed='+firstCloses)
   const {pc,root,messages}=fixture(t)
   process.env.WALK_BROWSERS='2'
@@ -1086,12 +1140,12 @@ for(const firstCloses of [true,false]) test('Fix4 2 missed join, first closes fi
   const a=await open(), unlock=tryWriter(root,'writer')
   const b=await open().finally(unlock)
   try {
-    assert.match(messages.join(),/busy/i)
+    assert.doesNotMatch(messages.join(),/busy|uncounted/i)
     await (firstCloses?a:b).close()
     assert.equal(pc.snapshot().free,10)
     assert.equal(closed,0)
     let waits=0
-    await pc.drain(async()=>{assert.equal(++waits,1);await (firstCloses?b:a).close()})
+    await pc.drain(async()=>{assert.equal(++waits,1);await (firstCloses?b:a).close();await pc.endWalk()})
     assert.equal(pc.snapshot().free,12)
     assert.equal(closed,1)
     assert.equal(process.env.RAPTOR_WALK_PREVIEW,undefined)
@@ -1122,10 +1176,12 @@ test('Fix4 3 short writer contention yields then counts the walk',async t=>{
   try {assert.ok(hold.id);assert.equal(pc.snapshot().free,11)}
   finally {clearTimeout(timer);release();hold.finish(false)}
 })
-test('Fix4 3 uncounted build still holds off a heavy run',async t=>{
+test('Fix4 3 contended build stays counted and holds off a heavy run',async t=>{
   const {pc,root}=fixture(t)
   const release=tryWriter(root,'writer')
-  const finish=await startLightJob('build',pc).finally(release)
+  setTimeout(release,40)
+  const finish=await startLightJob('build',pc)
+  assert.equal(pc.snapshot().light.length,1)
   let waits=0
   try {
     await pc.drain(async()=>{assert.equal(++waits,1);finish()})
@@ -1147,14 +1203,21 @@ test('Fix4 4 paused writer release cannot grant expired places',async t=>{
   assert.equal(pc.snapshot().held[0]?.id,grant.id)
   assert.equal(pc.snapshot().ports[0].port,grant.port)
 })
-test('Fix4 4 child joining with one millisecond left renews the group',async t=>{
-  const {pc,advance}=fixture(t)
-  const parent=await pc.request({...walk,places:2})
+test('Fix4 4 only the owner renews even when a child opens near expiry',async t=>{
+  const {pc,opts,advance}=fixture(t)
+  process.env.WALK_BROWSERS='2'
+  let tick
+  patch(t,globalThis,'setInterval',()=>fn=>{tick=fn;return {unref(){}}})
+  const parent=await launchWalk(null,engine,{},pc,preview)
+  const original=pc.snapshot().held[0]
   advance(900000-1)
-  const child=pc.joinWalk(parent.id)
+  const child=await launchWalk(null,engine,{},createPC(opts),preview)
+  assert.deepEqual(pc.snapshot().held,[original])
+  await tick()
   advance(1)
-  assert.equal(pc.snapshot().held[0]?.users,2)
-  assert.equal(child.last,pc.now()-1)
+  assert.equal(pc.snapshot().held[0].last,pc.now()-1)
+  await child.close()
+  await parent.close()
 })
 
 for(const browserTest of [true,false]) test('Fix4 5 missed renewals stop '+(browserTest?'workers':'walk'),async t=>{
@@ -1183,12 +1246,13 @@ for(const browserTest of [true,false]) test('Fix4 5 missed renewals stop '+(brow
   } finally {release();await browser?.close?.();if(done)await done().catch(()=>{})}
 })
 
-for(const op of ['admission','join','return','refresh']) test((op==='refresh'?'Control':'Fix4 6')+' sharing budget '+op,async t=>{
+for(const op of ['admission','return','refresh']) test((op==='refresh'?'Control':'Fix4 6')+' sharing budget '+op,async t=>{
   const {pc,file,advance}=fixture(t)
   const group=await pc.request({...walk,places:2})
   advance(1000)
   let attempts=0
   const start=performance.now()
+  const tick=new Promise(resolve=>setTimeout(()=>resolve(performance.now()-start),0))
   for(const method of ['readFileSync','renameSync']) patch(t,fs,method,orig=>(...args)=>{
     if(args.includes(file) && performance.now()-start<(method==='renameSync'?360:90)){
       attempts++
@@ -1198,17 +1262,18 @@ for(const op of ['admission','join','return','refresh']) test((op==='refresh'?'C
   })
   try {
     if(op==='admission')await pc.request(walk)
-    if(op==='join')pc.joinWalk(group.id)
-    if(op==='return')pc.close(group.id)
+    if(op==='return')await pc.close(group.id)
     if(op==='refresh')pc.touch(group.id)
   } catch(e){assert.equal(e.code,'EBUSY')}
   const ms=performance.now()-start
-  t.diagnostic(op+' sharing pause '+Math.ceil(ms)+' ms')
+  const pause=await tick
+  t.diagnostic(op+' sharing pause '+pause.toFixed(1)+' ms, elapsed '+Math.ceil(ms)+' ms')
+  assert.ok(pause<250)
   assert.ok(attempts>0)
   assert.ok(ms<250,'sharing exceeded 250 ms')
 })
 
-test('Fix4 8 parent closes first, inherited preview survives to child close',async t=>{
+test('Fix4 8 parent closes first, inherited preview survives until owner exit',async t=>{
   const {pc,opts}=fixture(t)
   process.env.WALK_BROWSERS='2'
   let closed=0
@@ -1220,7 +1285,8 @@ test('Fix4 8 parent closes first, inherited preview survives to child close',asy
     assert.equal(pc.snapshot().free,10)
     assert.equal(closed,0)
   } finally {await child.close()}
-  for(let i=0;!closed && i<30;i++)await sleep(25)
+  assert.equal(closed,0)
+  await pc.endWalk()
   assert.equal(closed,1)
   assert.equal(pc.snapshot().free,12)
 })
@@ -1236,7 +1302,7 @@ test('Fix4 9 topbar comparison stays open for before and after',async t=>{
       await build.close()
       assert.equal(pc.snapshot().free,10)
     }
-  } finally {await comparison.close()}
+  } finally { await comparison.close(); await pc.endWalk() }
   assert.equal(pc.snapshot().free,12)
 })
 
@@ -1249,11 +1315,12 @@ test('Fix4 1 a surviving shared browser hold cannot queue a build',async t=>{
   const finish=await startLightJob('build',pc)
   try {
     assert.equal(waits,0)
-    assert.match(messages.join(),/uncounted|shared/i)
+    assert.match(messages.join(),/shared/i)
+    assert.equal(pc.snapshot().light.length,1)
   } finally {finish?.()}
 })
 
-test('Fix4 8 failed parent return still serves the child',async t=>{
+test('Fix4 8 parent closes while writer is busy and still serves the child',async t=>{
   const {pc,opts,root,advance}=fixture(t)
   process.env.WALK_BROWSERS='2'
   let closed=0
@@ -1268,7 +1335,8 @@ test('Fix4 8 failed parent return still serves the child',async t=>{
     await child.close()
     advance(16*60000)
   }
-  for(let i=0;!closed && i<30;i++)await sleep(25)
+  assert.equal(closed,0)
+  await pc.endWalk()
   assert.equal(closed,1)
 })
 
@@ -1280,8 +1348,10 @@ test('Control 8 child closes first, preview stays with the parent',async t=>{
   const child=await launchWalk(null,engine,{},createPC(opts),()=>assert.fail('second preview'))
   await child.close()
   assert.equal(closed,0)
-  assert.equal(pc.snapshot().held[0].users,1)
+  assert.equal(pc.snapshot().held.length,1)
   await parent.close()
+  assert.equal(closed,0)
+  await pc.endWalk()
   assert.equal(closed,1)
   assert.equal(pc.snapshot().free,12)
 })
@@ -1330,15 +1400,319 @@ test('Fix4 6 delayed return recovers off the driver clock',async t=>{
   assert.equal(pc.snapshot().free,12)
 })
 
-test('Fix4 3 a stopped uncounted build holds only its own fifteen minutes',async t=>{
+test('Fix4 3 a stopped contended build holds only its own fifteen minutes',async t=>{
   const {opts,root}=fixture(t)
   let time=0
   const pc=createPC({...opts,now:()=>time})
   const release=tryWriter(root,'writer')
-  const hold=await startJob(light,pc).finally(release)
+  setTimeout(release,40)
+  const hold=await startJob(light,pc)
+  assert.ok(hold.id)
   let waits=0
   try {
     await pc.drain(async()=>{assert.equal(++waits,1);time+=900000})
     assert.equal(waits,1)
   } finally {hold.finish()}
+})
+
+for(const route of ['one browser file','several browser files','unit suite','shared walk','guard'])
+  test('Simple 1 member after one missed read — '+route,async t=>{
+    const {pc,lock}=fixture(t)
+    const {default:setupUnits}=await import('./pc-record.mjs')
+    const {verdict,realDeps}=await import(new URL('../../.claude/hooks/push-guard.mjs',import.meta.url))
+    process.env.RAPTOR_GATE_HOLDER=String(process.pid)
+    assert.ok(tryTake('test — heavy',lock,process.pid))
+    let failed=false,waits=0
+    patch(t,fs,'readFileSync',orig=>(file,...args)=>{
+      if(!failed && file===join(lock,'owner.txt')){
+        failed=true
+        throw Object.assign(Error('missed read'),{code:'EACCES'})
+      }
+      return orig(file,...args)
+    })
+    patch(t,globalThis,'setTimeout',orig=>(fn,ms,...args)=>{
+      if(ms<1000)return orig(fn,ms,...args)
+      if(++waits>1)throw Error('waiting for own heavy run')
+      fn()
+    })
+    if(route==='unit suite') await setupUnits({isRootProject:()=>true,vitest:{}},pc)
+    else if(route==='shared walk') await (await launchWalk('http://localhost:4600',engine,{},pc)).close()
+    else if(route==='guard') assert.equal(verdict({tool_name:'Bash',tool_input:{command:'npm run build'}},
+      {...realDeps,branch:()=>'test'}),null)
+    else await (await setupBrowser({workers:1,projects:[]},{pc,build:async()=>0,preview,
+      args:route==='one browser file'?[geometry]:[]}))()
+    assert.ok(failed)
+    assert.equal(waits,0)
+    assert.equal(pc.snapshot().held.length,0)
+  })
+
+for(const grid of [false,true]) test('Simple 2 writer after three-second sample — '+(grid?'grid':'full'),async t=>{
+  const {pc,opts,root,messages}=fixture(t)
+  const walkHold=await pc.request({...walk,places:grid?1:12})
+  let release,waited=false,samples=0
+  const other=createPC({...opts,sample:async()=>{
+    if(!samples++) await sleep(3000)
+    return 60
+  },busy:async port=>{
+    if(!release){
+      release=tryWriter(root,'writer')
+      setTimeout(release,8)
+    }
+    return false
+  }})
+  patch(t,globalThis,'setTimeout',orig=>(fn,ms,...args)=>{
+    if(ms!==1000)return orig(fn,ms,...args)
+    assert.ok(!waited)
+    waited=true
+    pc.close(walkHold.id)
+    fn()
+  })
+  const config={workers:8,projects:[]}
+  const done=await setupBrowser(config,{pc:other,args:[grid?'e2e/leavewar.spec.ts':geometry],
+    build:async()=>0,preview})
+  try {
+    assert.ok(release)
+    assert.ok(waited,'started '+config.workers+' workers beside a walk')
+    assert.equal(pc.snapshot().tests,config.workers * (grid ? 2 : 1))
+    assert.equal(pc.snapshot().tests,8)
+    assert.doesNotMatch(messages.join(),/uncounted/)
+  } finally {release();await done()}
+})
+
+test('Simple 4 immediate replacement uses the same two places without a spare for a child',async t=>{
+  const {pc,file,opts}=fixture(t)
+  process.env.WALK_BROWSERS='2'
+  const open=()=>launchWalk(null,engine,{},pc,preview)
+  const a=await open(), b=await open()
+  let denied=true,writes=0
+  patch(t,fs,'renameSync',orig=>(src,dst)=>{
+    if(dst===file){
+      writes++
+      if(denied)throw Object.assign(Error('sharing'),{code:'EBUSY'})
+    }
+    return orig(src,dst)
+  })
+  await b.close()
+  denied=false
+  const c=await open()
+  try {
+    assert.equal(writes,0)
+    assert.equal(pc.snapshot().free,10)
+    await assert.rejects(launchWalk(null,engine,{},createPC(opts),preview),/retry|peak/i)
+    assert.equal(a.listenerCount('disconnected'),1)
+  } finally { await a.close(); await c.close() }
+})
+
+test('Simple 5 transient first read then fifteen missed renewals stop the test',async t=>{
+  const {pc,file,advance}=fixture(t)
+  let tick,failed=false,closed=0,interrupts=0
+  patch(t,globalThis,'setInterval',()=>fn=>{tick=fn;return {unref(){}}})
+  const stop=()=>interrupts++
+  process.on('SIGINT',stop)
+  t.after(()=>process.off('SIGINT',stop))
+  const done=await setupBrowser({workers:8,projects:[]},{pc,args:[geometry],build:async()=>{
+    patch(t,fs,'readFileSync',orig=>(path,...args)=>{
+      if(!failed && path===file && !JSON.parse(orig(path,'utf8')).tickets.length){
+        failed=true
+        throw Error('first booking read')
+      }
+      return orig(path,...args)
+    })
+    return 0
+  },preview:async()=>({close:async()=>closed++})})
+  assert.ok(failed)
+  pc.touch=pc.refreshReminder=()=>{throw Error('renewal denied')}
+  for(let i=0;i<15;i++){
+    advance(60000)
+    await tick()
+    if(i===13) assert.equal(interrupts,1)
+  }
+  assert.equal(interrupts,1)
+  assert.equal(closed,1)
+  await assert.rejects(done(),/expired/)
+})
+
+for(const pair of ['close and reopen','two closes'])test('Simple 6 driver pause — '+pair,async t=>{
+  const {pc,file}=fixture(t)
+  process.env.WALK_BROWSERS='2'
+  const open=()=>launchWalk(null,engine,{},pc,preview)
+  const a=await open(),b=await open()
+  let denied=true
+  patch(t,fs,'readFileSync',orig=>(path,...args)=>{
+    if(path===file && denied)throw Object.assign(Error('sharing'),{code:'EBUSY'})
+    return orig(path,...args)
+  })
+  const start=performance.now()
+  const tick=new Promise(resolve=>setTimeout(()=>resolve(performance.now()-start),0))
+  let c
+  if(pair==='two closes')await Promise.all([a.close(),b.close()])
+  else {await b.close();c=await open()}
+  const pause=await tick
+  denied=false
+  await a.close()
+  await c?.close()
+  t.diagnostic(pair+' driver pause '+pause.toFixed(1)+' ms')
+  assert.ok(pause<250)
+})
+
+test('Simple 7 published return survives failed writer cleanup exactly once',async t=>{
+  const {pc,file,root,advance}=fixture(t)
+  const hold=await startJob(walk,pc)
+  let failed=false,writes=0
+  patch(t,fs,'renameSync',orig=>(src,dst)=>{
+    if(dst===file)writes++
+    return orig(src,dst)
+  })
+  patch(t,fs,'rmdirSync',orig=>path=>{
+    if(!failed && writes && path.startsWith(join(root,'writer.lock'))){
+      failed=true
+      throw Object.assign(Error('cleanup denied'),{code:'EPERM'})
+    }
+    return orig(path)
+  })
+  await hold.finish(true)
+  assert.ok(failed)
+  assert.equal(JSON.parse(fs.readFileSync(file)).tickets.length,0)
+  advance(16*60000)
+  await pc.drain()
+  assert.equal(writes,1)
+  assert.equal(fs.readFileSync(join(root,'history.jsonl'),'utf8').trim().split('\n').length,1)
+})
+
+test('Simple 7 parent browser close during cleanup fault leaves the child preview with its owner',async t=>{
+  const {pc,root,opts}=fixture(t)
+  process.env.WALK_BROWSERS='2'
+  let closed=0,failed=false
+  const parent=await launchWalk(null,engine,{},pc,async()=>({close:async()=>closed++}))
+  const child=await launchWalk(null,engine,{},createPC(opts),()=>assert.fail('second preview'))
+  patch(t,fs,'rmdirSync',orig=>path=>{
+    if(!failed && path.startsWith(join(root,'writer.lock'))){
+      failed=true
+      throw Error('cleanup denied')
+    }
+    return orig(path)
+  })
+  await parent.close()
+  await sleep(20)
+  assert.equal(closed,0)
+  assert.equal(failed,false,'browser close took the writer')
+  await child.close()
+  assert.equal(closed,0)
+  await pc.endWalk()
+  assert.equal(failed,true)
+  assert.equal(closed,1)
+  assert.equal(pc.snapshot().free,12)
+})
+
+test('Simple 7 a reused writer number cannot keep its old folder',async t=>{
+  const {pc,root}=fixture(t)
+  const dir=join(root,'writer.lock')
+  fs.mkdirSync(join(dir,process.pid+'-1000-12345678-abcd-1234-1234-123456789abc'),{recursive:true})
+  assert.equal(pc.snapshot().free,12)
+})
+
+test('Simple 4 the script owns one reservation across a gap with no browser',async t=>{
+  const {pc}=fixture(t)
+  let closed=0
+  const open=()=>launchWalk(null,engine,{},pc,async()=>({close:async()=>closed++}))
+  const first=await open(),id=pc.snapshot().held[0].id
+  await first.close()
+  assert.equal(pc.snapshot().held[0]?.id,id)
+  const second=await open()
+  assert.equal(walkAddress(first),walkAddress(second))
+  assert.equal(pc.snapshot().held[0]?.id,id)
+  await second.close()
+  assert.equal(closed,0)
+  await pc.endWalk()
+  assert.equal(closed,1)
+})
+
+test('Grid still sees walk places when port records cannot be read',async t=>{
+  const {pc,root,messages}=fixture(t)
+  const a=await pc.request(walk)
+  let denied=true,waited=false
+  patch(t,fs,'readdirSync',orig=>(path,...args)=>{
+    if(denied && path===join(root,'ports')) throw Error('port folder unavailable')
+    return orig(path,...args)
+  })
+  patch(t,globalThis,'setTimeout',orig=>(fn,ms,...args)=>{
+    if(ms!==1000)return orig(fn,ms,...args)
+    denied=false
+    assert.equal(waited,false)
+    waited=true
+    pc.close(a.id).then(fn)
+  })
+  const hold=await startJob(browserRequest(['e2e/leavewar.spec.ts'],8),pc)
+  denied=false
+  try {
+    assert.ok(waited && hold.id)
+    assert.doesNotMatch(messages.join(),/uncounted/)
+  } finally { await hold.finish(false) }
+})
+
+test('Child waits for a local place and reuses it without changing the group',async t=>{
+  const {pc,opts}=fixture(t)
+  const parent=await launchWalk(null,engine,{},pc,preview)
+  const before=pc.snapshot().held
+  setTimeout(()=>parent.close(),60)
+  const child=await launchWalk(null,engine,{},createPC(opts),preview)
+  assert.equal(walkAddress(child),walkAddress(parent))
+  assert.deepEqual(pc.snapshot().held,before)
+  await child.close()
+})
+
+test('An unreadable owner with a key warns and continues under that key',async t=>{
+  const {pc,lock,messages}=fixture(t)
+  process.env.RAPTOR_GATE_HOLDER=String(process.pid)
+  tryTake('heavy',lock,process.pid)
+  let reads=0
+  patch(t,fs,'readFileSync',orig=>(path,...args)=>{
+    if(path===join(lock,'owner.txt')){reads++;throw Error('unavailable')}
+    return orig(path,...args)
+  })
+  assert.equal((await pc.request(light)).answer,'INHERITED')
+  assert.equal(reads,3)
+  assert.match(messages.join(),/supplied key/)
+})
+
+test('A build warns and counts when a hand hold has no live process to check',async t=>{
+  const {pc,lock,messages}=fixture(t)
+  tryTake('by hand',lock)
+  assert.equal((await pc.request(walk)).answer,'WAIT')
+  const job=await pc.request(light)
+  assert.ok(job.id)
+  assert.match(messages.join(),/cannot confirm/i)
+  await pc.close(job.id)
+})
+
+test('Owner exit closes the real automatic preview after a gap and returns the group',t=>{
+  const {dir,pc}=fixture(t)
+  fs.mkdirSync(join(dir,'dist'))
+  fs.writeFileSync(join(dir,'dist','index.html'),'preview test')
+  const result=cp.spawnSync(process.execPath,['--input-type=module','-e',`
+    import {EventEmitter} from 'node:events'
+    import {preview} from 'vite'
+    import {createPC} from './scripts/pc-places.mjs'
+    import {launchWalk,walkAddress} from './scripts/handpass/walk-late.mjs'
+    const pc=createPC({sample:async()=>0})
+    const engine={launch:async()=>{
+      const browser=new EventEmitter()
+      browser.close=async()=>browser.emit('disconnected')
+      return browser
+    }}
+    const serve=async options=>{
+      const server=await preview({...options,root:process.env.PREVIEW_ROOT})
+      server.httpServer.on('close',()=>console.log('closed'))
+      return server
+    }
+    const first=await launchWalk(null,engine,{},pc,serve)
+    await first.close()
+    console.log(await (await fetch(walkAddress(first))).text())
+    await (await launchWalk(null,engine,{},pc,serve)).close()
+    console.log(pc.snapshot().held.length)
+  `],{encoding:'utf8',timeout:10000,env:{...process.env,PREVIEW_ROOT:dir}})
+  assert.equal(result.status,0,result.error?.message || result.stderr)
+  assert.deepEqual(result.stdout.trim().split(/\r?\n/),['preview test','1','closed'])
+  assert.deepEqual(pc.snapshot().ports,[])
+  assert.equal(pc.snapshot().free,12)
 })

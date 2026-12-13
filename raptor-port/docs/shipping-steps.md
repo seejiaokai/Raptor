@@ -166,8 +166,10 @@ lands on the short form, which names the section here. The rulings behind each l
   their own lock (§"Push" and "merge live", D1746). Run the commands below from this checkout's `raptor-port/`.
   Reading code, git, document checks, sending to GitHub and waiting there, and an idle preview take no place.
 - Run `npm run build`, `npm test -- src/…/one.test.ts`, `npm run pc -- ci` or `npm run pc -- install <package>`.
-  Four light jobs can run together, even beside a walk. Each waits for a light place and for the heavy lock to clear.
-  The build counts in Vite, after the typecheck. Use the install commands here even without hooks.
+  Four light jobs can run together, even beside a walk. A fifth waits for a place.
+  Both `npm run build` and `npm run build:powerapps` count once from before typechecking through bundling.
+  A build waits while another heavy run is confirmed live, naming it every minute, even past two hours.
+  If it cannot confirm the holder it warns and continues. Use the install commands here even without hooks.
 - **Heavy checks go to GitHub first.** The full unit suite, several test files together, Tracker smoke, speed check
   and probes need the PC to themselves. For a needed local run use
   `node scripts/gatelock.mjs exec "<branch> — <what>" -- <command>` (D976). `run` runs the whole gate set.
@@ -182,8 +184,10 @@ lands on the short form, which names the section here. The rulings behind each l
 - **Walks on the PC.** Build first. Set `HP_SHOTS` to the walk's own folder, clear `HP_URL`, set `WALK_PORT=auto`
   for a shared driver and run `node --import ./scripts/pc-browser.mjs scripts/handpass/<script>.mjs`.
   Use that import for every local script opening a browser, even a scratch script. Astra gets it through
-  `NODE_OPTIONS` in `codex-guide.md`. Set `WALK_BROWSERS` to the script's peak simultaneous count before launch
-  so it takes all its places together. The default is one. Close every browser. Overlapping opens share the preview.
+  `NODE_OPTIONS` in `codex-guide.md`. Set `WALK_BROWSERS` to the peak including children. Known multi-browser
+  scripts have their own defaults, otherwise one. The script books the whole group at first launch. Close each
+  browser to reuse its place. The script keeps all its places and its automatic preview until it ends.
+  An extra launch waits briefly for reuse. If it cannot fit, rerun with the combined peak or split the group.
   For saved worlds and scripts needing the address before launch, reserve it with `node scripts/gatelock.mjs port`,
   serve with `npx vite preview --port <number> --strictPort` and set `WALK_PORT` to that number (4600–4649).
   Stop that server and run `node scripts/gatelock.mjs port --release <number>` when done.
@@ -196,8 +200,9 @@ lands on the short form, which names the section here. The rulings behind each l
   with the PC free before the failure is accepted.
 - **Check who is running** with `node scripts/gatelock.mjs status`. It shows the lock, its holder and expected finish,
   numbered places, test and light counts and ports. Jobs refresh every minute. After 15 minutes without a refresh
-  the next check frees the places and automatic port. If counting fails, light work and browser launches warn
-  and continue. Check the record before relying on the totals (`gates-and-deploy.md`).
+  the next check frees the places and automatic port. Counted browsers stop a minute before expiry if refreshes
+  keep failing. A busy writer is retried. If the record cannot be read or written at the start, light work and
+  browser launches warn and run uncounted. Check the record before relying on the totals (`gates-and-deploy.md`).
 - **Before launching a finished desktop script** (D3993), use the send command. Commit every change, name an `--out`
   folder that is new or empty, and run it IN THE BACKGROUND — a send waits up to 40 minutes, and a command killed in
   the foreground leaves its GitHub run and spare branch behind — moving in by the full path, since a background

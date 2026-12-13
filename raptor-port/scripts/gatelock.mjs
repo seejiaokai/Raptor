@@ -57,6 +57,27 @@ export function status(lock = LOCK, strict = false) {
   const since = folder.mtimeMs
   return { owner, since, ageMs: Date.now() - since }
 }
+// A missed read is not evidence that this command is outside its own
+// heavy run. All entry points (including the guard) use this decision.
+export function membership(read = () => status(process.env.RAPTOR_GATE_LOCK || LOCK,true),
+  key = process.env.RAPTOR_GATE_HOLDER, warn = console.error) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const s = read()
+      const reason = breakReason(s)
+      if (reason) warn('Heavy hold is '+reason+'. Ignoring it.')
+      if (!s || reason) return { member:false, inside:false, live:null }
+      const holder = /^(?:holder-pid|manual-id): ([\w-]+)$/m.exec(s.owner)?.[1]
+      const member = !!key && key === holder && !/^waiting: drain$/m.test(s.owner)
+      return { member, inside:member, live:s }
+    } catch (e) {
+      if (attempt < 2) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,4); continue }
+      warn('Cannot read heavy owner. ' + (key ? 'Continuing under the supplied key. ' : '') + e.message)
+      return { member:null, inside:!!key, live:null }
+    }
+  }
+}
+
 /* Is a process still running? (EPERM: it is, but not ours to signal.) */
 const alive = pid => { try { process.kill(pid, 0); return true } catch (e) { return !!(e && e.code === 'EPERM') } }
 function childAlive(owner) {
