@@ -9,7 +9,7 @@
  *
  *   node raptor-port/scripts/gatelock.mjs status               who holds it, if anyone
  *   node raptor-port/scripts/gatelock.mjs take "<who — what>"  wait until free (checks every 30 s), then take it
- *   node raptor-port/scripts/gatelock.mjs release [--failed] [--force]   release a manual or stopped hold; --force for another session's manual hold, never a live run
+ *   node raptor-port/scripts/gatelock.mjs release [--failed] [--force]   force another chat's manual hold or a holder past three missed beats, never a live child
  *   node raptor-port/scripts/gatelock.mjs run [--from raptor-port] [--logs <dir>]
  *        take it, run the whole gate set in order into log files, print one line per gate, ALWAYS release.
  *        The browser tests use E2E_PORT from the environment (each parallel chat its own port); with none set, a port
@@ -28,7 +28,7 @@
  * was still running (28 Sep 26). The push guard (.claude/hooks/push-guard.mjs) reads the same time stamp, so the two
  * agree on what is stale without either changing its two hours.
  * RAPTOR_GATE_LOCK overrides the folder (the tests use a temporary one); GATELOCK_BEAT_MS the heartbeat (the tests'). */
-import { mkdirSync, rmdirSync, rmSync, writeFileSync, readFileSync, existsSync, statSync, createWriteStream, renameSync, appendFileSync, utimesSync } from 'node:fs'
+import { mkdirSync, rmdirSync, rmSync, writeFileSync, readFileSync, existsSync, statSync, createWriteStream, renameSync, appendFileSync, utimesSync, openSync, closeSync, constants } from 'node:fs'
 import { spawn, spawnSync } from 'node:child_process'
 import { join, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -53,7 +53,8 @@ export function status(lock = LOCK) {
 /* Is a process still running? (EPERM: it is, but not ours to signal.) */
 const alive = pid => { try { process.kill(pid, 0); return true } catch (e) { return !!(e && e.code === 'EPERM') } }
 function childAlive(owner) {
-  const child = /^child-pid: (\d+)$/m.exec(owner)
+  // run appends once per gate. Earlier process numbers can already have been reused.
+  const child = [...owner.matchAll(/^child-pid: (\d+)$/gm)].at(-1)
   return !!child && alive(Number(child[1]))
 }
 /* The holder that went away (D976, the guard's fresh read): `exec` and `run` write `holder-pid:` — their own process, which
@@ -64,8 +65,17 @@ export function holderGone(s) {
   // the run is over only when both are gone: a holder killed without its tree leaves the checks still running
   return !!(m && !alive(Number(m[1])) && !childAlive(s.owner))
 }
-/* the running command's own process, written beside holder-pid once it starts */
-function noteChild(p, lock = LOCK) { try { if (p && p.pid) appendFileSync(join(lock, 'owner.txt'), `child-pid: ${p.pid}\n`) } catch {} }
+/* Check and append through the same open file. A retake between the two must never
+   send this child to the next holder or recreate a missing owner file. */
+export function noteChild(p, lock = LOCK, holderPid = process.pid) {
+  if (!p?.pid) return
+  let fd
+  try {
+    fd = openSync(join(lock, 'owner.txt'), constants.O_RDWR | constants.O_APPEND)
+    const holder = /^holder-pid: (\d+)$/m.exec(readFileSync(fd, 'utf8'))
+    if (holder && Number(holder[1]) === holderPid) appendFileSync(fd, `child-pid: ${p.pid}\n`)
+  } catch {} finally { if (fd !== undefined) closeSync(fd) }
+}
 /* one attempt: true when this caller now holds it. The owner file names the chat — its branch in the first line, and the
    app's own number for the session that took it — never the take command's process, which is gone the moment a lock is
    taken by hand and so told a waiter nothing ([GATELOCK-STALE-LIVE]). */
@@ -136,16 +146,23 @@ export function release(lock = LOCK, record = true, pid = null, { force = false,
   const handTaken = !/^holder-pid:/m.test(owner)
   if (pid != null) {
     if (!new RegExp(`^holder-pid: ${pid}$`, 'm').test(owner)) return false
-  } else if (handTaken ? childAlive(owner) : !holderGone({ owner })) {
+  } else if (childAlive(owner)) {
     return refuse('still running — ' + owner.split('\n')[0])
   } else if (!handTaken) {
+    // A live number alone can be a reused pid. Only force can override it after three missed beats.
+    if (!holderGone({ owner }) && (!force || Date.now() - statSync(lock).mtimeMs <= 3 * BEAT_MS)) {
+      return refuse('still running — ' + owner.split('\n')[0])
+    }
     record = false
   } else {
     const theirs = sessionOf(owner), ours = mySession()
-    if (theirs !== 'unknown' && ours !== 'unknown' && theirs !== ours) {
-      if (!force) return refuse('held by ' + owner.split('\n')[0] + ' in another session. Use --force only if its work has ended.')
+    const byBranch = theirs === 'unknown' || ours === 'unknown'
+    if (!mayBeat({ owner }, ours, byBranch ? branchName(process.cwd()) : '')) {
+      if (!force) return refuse('held by ' + owner.split('\n')[0] + (byBranch ? ' on another branch' : ' in another session') + '. Use --force only if its work has ended.')
       record = false
     }
+    // Asking git can take long enough for another chat to have taken the lock.
+    if (byBranch && status(lock)?.owner !== owner.trim()) return refuse('the lock changed. Check its owner.')
   }
   // No more file work before removal: a waiter could have taken over a stale lock during a history write.
   rmSync(lock, { recursive: true, force: true })
@@ -296,7 +313,7 @@ const GATES = [
 function runOne(cmd, args, cwd, file, env = process.env) {
   return new Promise(res => {
     const out = createWriteStream(file)
-    const p = child = spawn(cmd, args, { cwd, shell: process.platform === 'win32', env }); noteChild(p)
+    const p = child = spawn(cmd, args, { cwd, shell: process.platform === 'win32', env }); noteChild(p, LOCK, process.pid)
     p.stdout.pipe(out); p.stderr.pipe(out)
     p.on('close', code => { out.end(); res(code ?? 1) })
     p.on('error', () => { out.end(); res(1) })
@@ -393,7 +410,7 @@ if (isMain) {
         catch (e) { console.log(String(e && e.message || e)); env = null }
       }
       if (env) code = await new Promise(res => {
-        const p = child = spawn(cmd, { shell: true, stdio: 'inherit', env }); noteChild(p)
+        const p = child = spawn(cmd, { shell: true, stdio: 'inherit', env }); noteChild(p, LOCK, process.pid)
         p.on('close', c => res(c ?? 1)); p.on('error', () => res(1))
       })
     } finally { stopBeat(); releaseIfMine(LOCK, process.pid, code === 0) }

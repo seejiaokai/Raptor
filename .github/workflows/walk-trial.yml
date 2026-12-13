@@ -1,13 +1,13 @@
 # THE WALK TRIAL — his D3500 (12 Dec 26), [CHECKS-ON-GITHUB] stage 3: "then one small walk is tried on GitHub", measured
 # against the same walk on his PC (the plan raptor-port/docs/superpowers/plans/2026-12-12-checks-on-github-plan.md, its
 # Revision 1 winning). After the second trial his D3993 (13 Dec 26): a finished desktop walk script comes here, on Windows,
-# when his PC is busy; every other walk stays on his PC. Nothing about walkers changes here.
+# when his PC is busy. Both jobs guard the walk command against phone settings (D3993).
 #
 # THE SECOND TRIAL — his D3973 (12 Dec 26), [WALK-TRIAL-2]: a bigger walk split across machines, on GitHub's Windows
 # machines (his PC's fonts), measured against his PC — whether GitHub's machines are free to take it at once, and which
 # route saves more time. `scripts` names several walk scripts, one machine each, all at once; `machine` picks Windows.
 #
-# STARTED BY HAND ONLY: gh workflow run walk-trial.yml --ref <branch> [-f script=…] [-f scripts=…] [-f machine=…]
+# Started by walk-send or by hand: gh workflow run walk-trial.yml --ref <branch> [-f script=…] [-f scripts=…] [-f machine=…]
 #   [-f args=…] [-f port=…] [-f pictures=…]
 # The defaults are the first trial's walk: the traffic walk's group 4 (scripts/handpass/tf-walk-c-g4.mjs, 3 Dec 26) at the
 # desktop size — it builds its own fixture through the app's controls (two flights' traffic, ALL AVAIL onto a duty,
@@ -160,7 +160,7 @@ jobs:
           start=$(date +%s)
           set +e
           export HP_SHOTS="$PWD/$W_PICTURES" HP_URL="http://localhost:$W_PORT"
-          node "$W_SCRIPT" $W_ARGS
+          NODE_OPTIONS="--import ./scripts/ci/desktop-only.mjs" node "$W_SCRIPT" $W_ARGS
           code=$?
           set -e
           echo "the walk took $(( $(date +%s) - start )) s and ended $code"
@@ -269,7 +269,7 @@ jobs:
           $env:HP_SHOTS = Join-Path (Get-Location) $env:W_PICTURES
           $env:HP_URL = "http://localhost:$env:W_PORT"
           $start = Get-Date
-          & node $env:W_SCRIPT @walkArgs
+          $env:NODE_OPTIONS = '--import ./scripts/ci/desktop-only.mjs'; & node $env:W_SCRIPT @walkArgs
           $code = $LASTEXITCODE
           $took = [int]((Get-Date) - $start).TotalSeconds
           Write-Output "the walk took $took s and ended $code"

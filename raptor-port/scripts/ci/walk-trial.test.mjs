@@ -22,6 +22,14 @@ function beforeWalk(step, command) {
   return body.slice(0, body.indexOf(command))
 }
 
+test('only the two walk commands load the desktop guard', () => {
+  const workflow = readFileSync(new URL('../../../.github/workflows/walk-trial.yml', import.meta.url), 'utf8')
+  assert.deepEqual(workflow.split(/\r?\n/).filter(line => line.includes('NODE_OPTIONS')).map(line => line.trim()), [
+    'NODE_OPTIONS="--import ./scripts/ci/desktop-only.mjs" node "$W_SCRIPT" $W_ARGS',
+    "$env:NODE_OPTIONS = '--import ./scripts/ci/desktop-only.mjs'; & node $env:W_SCRIPT @walkArgs",
+  ])
+})
+
 test('Linux passes the pictures folder and port to the walk', () => {
   const setup = beforeWalk('Walk', 'node "$W_SCRIPT"')
   assert.match(setup, /^ +export HP_SHOTS="\$PWD\/\$W_PICTURES" HP_URL="http:\/\/localhost:\$W_PORT"$/m)

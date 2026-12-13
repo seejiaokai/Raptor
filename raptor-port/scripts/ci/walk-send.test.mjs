@@ -137,6 +137,13 @@ const walkDisk = {
 }
 const sizes = (scripts, args, disk = walkDisk) => sendForm({ scripts, args, port: '4196', pictures }, disk).why
 
+test('phone size keys are refused as whole arguments', () => {
+  for (const key of ['short', 'side', 'small', 'p844', 'P320', 'p568', 'm431', 'M7']) {
+    assert.match(sizes('scripts/handpass/cal-D-p406.mjs', 'desk ' + key).join(), /phone walks/, key)
+  }
+  assert.deepEqual(sizes('scripts/handpass/cal-D-p406.mjs', 'desk shorter aside smallest p844a am431'), [])
+})
+
 test('traffic accepts D and refuses desk', () => {
   const traffic = 'scripts/handpass/tf-walk-c-g4.mjs'
   assert.deepEqual(sizes(traffic, 'D'), [])
@@ -169,6 +176,53 @@ test('phone defaults in a helper keep the walk local', () => {
     assert.match(sizes(script, 'D', disk).join(), /environment|default/, value)
   }
 })
+
+const fromText = (source, args = 'desk') => sizes(script, args, { isFile: () => true, read: () => source })
+
+test('dl-band accepts desk over its phone default', () => {
+  assert.deepEqual(sizes('scripts/handpass/dl-band.mjs', 'desk'), [])
+})
+
+test('only a word in the right position overrides a phone default', () => {
+  const source = "const size = process.argv[3] || 'phone'; const key = 'desk'"
+  assert.match(fromText(source).join(), /default/)
+  assert.deepEqual(fromText(source, 'group desk'), [])
+  assert.match(fromText("const key = 'desk'; const width = size || 'P'").join(), /default/)
+})
+
+test('an unsupplied size keeps the helper phone default', () => {
+  const source = "const size = process.argv[3] || 'short'; const key = 'desk'"
+  assert.match(fromText(source).join(), /default/)
+  assert.deepEqual(fromText(source, 'group desk'), [])
+})
+
+test('a quoted size pair inside a longer label is still a label', () => {
+  assert.deepEqual(fromText('const key = "desk"; check("label: \'phone,desktop\' layout")'), [])
+})
+
+test('comments cannot supply or veto a desktop word', () => {
+  assert.deepEqual(fromText("// process.env.SIZE\nconst url = 'http://localhost'; /* 'phone,desktop' */ const size = 'desk'"), [])
+  assert.match(fromText("const url = 'http://localhost'; // 'desk'").join(), /cannot confirm/)
+  assert.match(fromText("const url = 'http://localhost'; const size = process.env.SIZE || 'desk'").join(), /environment/)
+})
+
+test('labels and picture names are not size defaults', () => {
+  for (const text of ["'phone, desktop layout'", "'try desktop,phone'", "process.env.TAGN || 'P'", "picture || 'phone'", "folder || 'both'"]) {
+    assert.deepEqual(fromText("const key = 'desk'; " + text), [], text)
+  }
+  for (const text of ["'phone, desktop'", '"desktop,phone"']) {
+    assert.match(fromText("const key = 'desk'; " + text).join(), /default/)
+  }
+})
+
+for (const name of ['ows-B-sP', 'bsw-walk']) {
+  test(name + ' still needs a confirmed desktop word', () => {
+    for (const word of ['D', 'desk', 'desktop']) {
+      const path = 'scripts/handpass/' + name + '.mjs'
+      assert.deepEqual(sizes(path, word), [path + ': cannot confirm the desktop argument ' + word])
+    }
+  })
+}
 
 test('a short wait ends when free, overdue, replaced or out of time', () => {
   assert.equal(nextRoute(held, held, CUTOFF_MS + 1), 'github')
@@ -235,6 +289,7 @@ function fixture(t, options = {}) {
     throw new Error('unexpected command ' + cmd + ' ' + args.join(' '))
   }
   const send = (destination = out) => main(['--chat', '381', '--scripts', script, '--pictures', pictures, '--out', destination,
+    ...(options.args ? ['--args', options.args] : []),
     ...(options.locks ? [] : ['--anyway']), ...(options.dryRun ? ['--dry-run'] : [])], {
     isFile: path => path === script, read: () => "'D'",
     run, now: () => Date.parse(job.created_at) + clock, sleep: async ms => { sleeps.push(ms); clock += ms }, log: line => lines.push(line),
@@ -348,6 +403,34 @@ test('a second send cannot claim the same folder before download', async t => {
   const first = fixture(t, { missing: true }), second = fixture(t)
   assert.deepEqual(await Promise.all([first.send(), second.send(first.out)]), [0, 1])
   assert.deepEqual(second.pushes(), [])
+})
+
+test('dry run checks the form before a free PC', async t => {
+  const f = fixture(t, { args: 'D phone', locks: [{ held: false }], dryRun: true })
+  assert.equal(await f.send(), 2)
+  assert.match(f.lines.join(), /phone walks/)
+  assert.deepEqual(f.calls, [])
+})
+
+test('dry run checks local work before reporting the route', async t => {
+  const dirty = fixture(t, { dirty: ' M src/a.ts', locks: [{ held: false }], dryRun: true })
+  assert.equal(await dirty.send(), 1)
+  assert.match(dirty.lines.join(), /unsaved/)
+  assert.ok(dirty.calls.every(c => c[0] === 'git'))
+  const clean = fixture(t, { locks: [{ held: false }], dryRun: true, missing: true })
+  assert.equal(await clean.send(), 5)
+  assert.match(clean.lines.join(), /PC is free/)
+  assert.equal(clean.calls.at(-1)[0], process.execPath)
+  assert.deepEqual(clean.pushes(), [])
+  assert.equal(existsSync(clean.out), false)
+})
+
+test('dry run reports a short wait without waiting', async t => {
+  const f = fixture(t, { locks: [held], dryRun: true })
+  assert.equal(await f.send(), 0)
+  assert.match(f.lines.join(), /would wait/i)
+  assert.deepEqual(f.sleeps, [])
+  assert.deepEqual(f.pushes(), [])
 })
 
 test('a free PC keeps unsaved work local', async t => {

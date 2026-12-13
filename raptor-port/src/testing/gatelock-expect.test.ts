@@ -9,7 +9,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { expectedLeftMs, historyFile, holderGone, kindOf, readHistory, release, releaseIfMine, status, tryTake, typicalMs } from '../../scripts/gatelock.mjs'
+import { breakReason, expectedLeftMs, historyFile, holderGone, kindOf, noteChild, readHistory, release, releaseIfMine, status, tryTake, typicalMs } from '../../scripts/gatelock.mjs'
 
 const GL = resolve(__dirname, '../../scripts/gatelock.mjs')
 const dirs: string[] = []
@@ -19,6 +19,7 @@ const fresh = () => {
   const lock = join(d, 'lock')
   vi.stubEnv('RAPTOR_GATE_LOCK', lock)
   vi.stubEnv('RAPTOR_GATE_HISTORY', lock + '.history.jsonl')
+  vi.stubEnv('CLAUDE_CODE_HOST_SESSION_ID', 'test-owner')
   return lock
 }
 afterEach(() => {
@@ -26,9 +27,103 @@ afterEach(() => {
   for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true })
 })
 const h = (kind: string, ms: number) => ({ kind, ms, ended: '2026-12-13T00:00:00.000Z' })
-const cli = (lock: string, args: string[], extra = {}) => spawnSync(process.execPath, [GL, ...args], {
+const cli = (lock: string, args: string[], extra = {}, cwd = process.cwd()) => spawnSync(process.execPath, [GL, ...args], {
+  cwd,
   env: { ...process.env, ...extra, RAPTOR_GATE_LOCK: lock, RAPTOR_GATE_HISTORY: historyFile(lock) },
   encoding: 'utf8', timeout: 20_000,
+})
+
+// A disposable checkout with a symbolic HEAD, even when the test runner itself is detached.
+function checkout(lock: string, branch: string) {
+  const cwd = lock + '-checkout'
+  for (const dir of ['objects', 'refs']) mkdirSync(join(cwd, '.git', dir), { recursive: true })
+  writeFileSync(join(cwd, '.git', 'HEAD'), 'ref: refs/heads/' + branch + '\n')
+  return cwd
+}
+
+describe('manual release', () => {
+  it('the last gate keeps the lock after its holder dies', () => {
+    const lock = fresh()
+    expect(tryTake('b — x', lock, 999999999, 'k')).toBe(true)
+    const file = join(lock, 'owner.txt')
+    appendFileSync(file, 'child-pid: 999999998\nchild-pid: ' + process.pid + '\n')
+    const s = status(lock)!
+    expect.soft(holderGone(s)).toBe(false)
+    expect.soft(breakReason(s)).toBeNull()
+    const r = cli(lock, ['release', '--failed'])
+    expect(r.status, r.stdout).toBe(1)
+    expect(status(lock)?.owner).toBe(s.owner)
+    appendFileSync(file, 'child-pid: 999999997\n')
+    expect(holderGone(status(lock))).toBe(true)
+  })
+
+  it('an old run cannot add a child to a retaken lock', () => {
+    const lock = fresh()
+    expect(tryTake('a — x', lock, process.pid)).toBe(true)
+    noteChild({ pid: 123 }, lock, process.pid)
+    expect(status(lock)?.owner).toContain('child-pid: 123')
+    expect(releaseIfMine(lock)).toBe(true)
+    expect(tryTake('b — y', lock, 999999999)).toBe(true)
+    const owner = status(lock)!.owner
+    noteChild({ pid: 456 }, lock, process.pid)
+    expect(status(lock)?.owner).toBe(owner)
+  })
+
+  for (const [owner, caller] of [['unknown', 's2'], ['s1', 'unknown']]) {
+    it('branch decides for ' + owner + ' owner and ' + caller + ' caller', () => {
+      const lock = fresh(), env = { CLAUDE_CODE_HOST_SESSION_ID: caller }
+      vi.stubEnv('CLAUDE_CODE_HOST_SESSION_ID', owner)
+      expect(tryTake('claude/other — x', lock, null, 'k')).toBe(true)
+      const r = cli(lock, ['release'], env, checkout(lock, 'claude/here'))
+      expect(r.status, r.stdout).toBe(1)
+      expect(r.stdout).toContain('--force')
+      expect(existsSync(lock)).toBe(true)
+      expect(cli(lock, ['release'], env, checkout(lock, 'claude/other')).status).toBe(0)
+      expect(existsSync(lock)).toBe(false)
+      expect(readHistory(historyFile(lock)).map(x => x.kind)).toEqual(['k'])
+    })
+  }
+
+  it('forced release across branches records nothing', () => {
+    const lock = fresh()
+    vi.stubEnv('CLAUDE_CODE_HOST_SESSION_ID', 'unknown')
+    expect(tryTake('claude/other — x', lock, null, 'k')).toBe(true)
+    expect(cli(lock, ['release', '--force'], {}, checkout(lock, 'claude/here')).status).toBe(0)
+    expect(existsSync(lock)).toBe(false)
+    expect(readHistory(historyFile(lock))).toEqual([])
+  })
+
+  it('only the same known session releases its merge lock on a shared branch', () => {
+    const lock = fresh(), cwd = checkout(lock, 'claude/here')
+    expect(cli(lock, ['take', 'claude/here — merge 967'], {}, cwd).status).toBe(0)
+    expect(cli(lock, ['release'], { CLAUDE_CODE_HOST_SESSION_ID: 's2' }, cwd).status).toBe(1)
+    expect(existsSync(lock)).toBe(true)
+    expect(cli(lock, ['release'], {}, cwd).status).toBe(0)
+    expect(existsSync(lock)).toBe(false)
+    expect(readHistory(historyFile(lock))).toEqual([])
+  })
+
+  it('force clears a reused holder number only after missed beats', () => {
+    const lock = fresh()
+    expect(tryTake('b — x', lock, process.pid, 'k')).toBe(true)
+    expect(cli(lock, ['release', '--force']).status).toBe(1)
+    const old = new Date(Date.now() - 600_000)
+    utimesSync(lock, old, old)
+    expect(cli(lock, ['release']).status).toBe(1)
+    expect(cli(lock, ['release', '--force']).status).toBe(0)
+    expect(existsSync(lock)).toBe(false)
+    expect(readHistory(historyFile(lock))).toEqual([])
+  })
+
+  it('force cannot clear a live last gate after missed beats', () => {
+    const lock = fresh()
+    expect(tryTake('b — x', lock, 999999999, 'k')).toBe(true)
+    appendFileSync(join(lock, 'owner.txt'), 'child-pid: 999999998\nchild-pid: ' + process.pid + '\n')
+    const old = new Date(Date.now() - 600_000)
+    utimesSync(lock, old, old)
+    expect(cli(lock, ['release', '--force']).status).toBe(1)
+    expect(existsSync(lock)).toBe(true)
+  })
 })
 
 describe('the lock’s expected finish', () => {

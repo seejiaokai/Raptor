@@ -8,9 +8,11 @@
 
    What it does, in order, each step refusing rather than guessing:
    1. THE PC AND LOCAL CHECKS. Unless --anyway, a free PC or a dead or stale lock means walk locally (exit 5)
-      before checking for unsaved work. To send, include D (upper case), desk or desktop (either case), and no
-      phone or both-size word. Each script or its direct local imports must quote the exact desktop word and
-      have no size from the environment or phone or both-size default. Omit --args for D. An empty value is refused.
+      before checking for unsaved work. A dry run checks the form and local work first, then reports the route
+      without waiting. To send, include D (upper case), desk or desktop (either case), and no phone or both-size
+      word. Each script or its direct local imports must quote that desktop word or define it as a size key,
+      with no environment size or active phone or both-size default. The walk itself refuses phone settings.
+      Omit --args for D. An empty value is refused.
       Claim a new or empty --out folder
       with an exclusive marker before waiting. Before a dispatch attempt, every exit (including --dry-run) gives
       the claim back and removes a folder this send created if still empty. From the attempt on, keep the claim
@@ -93,15 +95,35 @@ export function zoneOf(offsetMinutes) {
   const ahead = -offsetMinutes, sign = ahead < 0 ? '-' : '+', a = Math.abs(ahead)
   return `UTC${sign}${String(Math.floor(a / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}`
 }
+// Keep quoted text intact, including URLs. Neither a commented import nor a sample
+// command in a comment tells us how the walk chooses a size.
+const stringsAndComments = /'(?:\\.|[^'\\\r\n])*'|"(?:\\.|[^"\\\r\n])*"|`(?:\\.|[^`\\])*`|\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g
+function withoutComments(source) {
+  return source.replace(stringsAndComments, token => token.startsWith('/') ? ' ' : token)
+}
 // The size switch often lives in a shared helper. Read one level without executing the walk.
 function walkText(script, disk) {
-  const source = disk.read(script)
+  const source = withoutComments(disk.read(script))
   const imports = /\b(?:from\s*|import\s*(?:\(\s*)?)(['"])(\.\.?\/[^'"\r\n]+)\1/g
   const parts = [source]
   for (const [, , path] of source.matchAll(imports)) {
-    parts.push(disk.read(posix.join(posix.dirname(script), path)))
+    parts.push(withoutComments(disk.read(posix.join(posix.dirname(script), path))))
   }
   return parts.join('\n')
+}
+const phoneWord = /^(p\d*|phone|webkit|both|iphone|ios|mobile|m\d*|tablet|short|side|small)$/i
+function phoneDefault(text, words) {
+  const pair = /^(?:desktop\s*,\s*phone|phone\s*,\s*desktop)$/
+  for (const match of text.matchAll(stringsAndComments)) {
+    const value = match[0].slice(1, -1)
+    if (pair.test(value)) return true
+    // ask-at-inputs-b defaults the entire sizes= argument when its search finds nothing.
+    if (value.startsWith('sizes=') && pair.test(value.slice(6)) && /\|\|\s*$/.test(text.slice(0, match.index))) return true
+    if (!phoneWord.test(value)) continue
+    const fallback = /\b(?:process\.argv\s*\[\s*(\d+)\s*\]|arg|argv|[\w$]*sizes?)\s*\|\|\s*$/i.exec(text.slice(0, match.index))
+    if (fallback && (!fallback[1] || !words[Number(fallback[1]) - 2])) return true
+  }
+  return false
 }
 /* The form, checked on the PC as GitHub will check it, so a wrong value is refused before a push. One difference:
    GitHub's copy of the project leaves docs/img/ out, so there the pictures folder is never "already there"; on the PC
@@ -116,8 +138,7 @@ export function sendForm({ scripts, args = 'D', port, pictures }, disk) {
   // The traffic walk treats lower-case d as a phone. Other walks default to a phone when given no size.
   const words = String(args).split(' ')
   const desktop = words.filter(word => word === 'D' || /^desk(top)?$/i.test(word))
-  if (!desktop.length ||
-      words.some(word => /^(p|phone|webkit|both|iphone|ios|mobile|m|tablet)$/i.test(word))) {
+  if (!desktop.length || words.some(word => phoneWord.test(word))) {
     why.push('phone walks stay on the PC — send desktop walks only (D, desk or desktop)')
   } else if (!list.why.length) {
     for (const script of list.scripts) {
@@ -128,11 +149,13 @@ export function sendForm({ scripts, args = 'D', port, pictures }, disk) {
       }
       if (/\bprocess\.env\.[\w$]*SIZE\b/.test(text)) {
         why.push(script + ': a size from the environment must stay on the PC')
-      } else if (/desktop\s*,\s*phone|phone\s*,\s*desktop|\|\|\s*(['"])(?:both|phone|P)\1/.test(text)) {
+      } else if (phoneDefault(text, words)) {
         why.push(script + ': a phone or both-size default must stay on the PC')
       } else {
         for (const word of desktop) {
-          if (!text.includes("'" + word + "'") && !text.includes('"' + word + '"')) {
+          // dl-lib defines desk as a bare key in its table of widths and heights.
+          const sizeKey = new RegExp('(?:^|[,{])\\s*' + word + '\\s*:\\s*\\{\\s*(?:w|width)\\s*:')
+          if (!text.includes("'" + word + "'") && !text.includes('"' + word + '"') && !sizeKey.test(text)) {
             why.push(script + ': cannot confirm the desktop argument ' + word)
           }
         }
@@ -173,8 +196,9 @@ export async function main(argv, deps = defaults) {
   }
   // Local work needs neither a clean checkout nor an output claim.
   const start = deps.now()
-  const first = has('--anyway') ? null : readLock(deps.run)
-  if (!has('--anyway') && routeFor(first) === 'pc-free') return walkLocally(log)
+  const checkNow = !has('--anyway') && !has('--dry-run')
+  const first = checkNow ? readLock(deps.run) : null
+  if (checkNow && routeFor(first) === 'pc-free') return walkLocally(log)
 
   // the form's own rules, checked on the PC before a push
   const list = sendForm({ scripts, args, port, pictures }, deps)
@@ -233,15 +257,20 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
   if (local.length) { for (const w of local) log(`REFUSED: ${w}`); return 1 }
 
   // 2. Wait only after the local checks pass.
+  if (has('--dry-run') && !has('--anyway')) first = readLock(run)
   if (first) {
     let route = routeFor(first)
+    if (route === 'pc-soon' && has('--dry-run')) {
+      log('Dry run: would wait for ' + first.owner + ' to finish on the PC, then check again. Nothing sent.')
+      return 0
+    }
     if (route === 'pc-soon') log(`Waiting for ${first.owner} to finish on the PC.`)
     while (route === 'pc-soon') {
       await sleep(Math.min(10_000, Math.max(0, start + CUTOFF_MS - now())))
       route = nextRoute(first, readLock(run), now() - start)
     }
     if (route === 'pc-free') return walkLocally(log)
-    log('The PC is busy. Sending to GitHub\'s Windows machines.')
+    log(has('--dry-run') ? 'The PC is busy. Would send to GitHub’s Windows machines.' : 'The PC is busy. Sending to GitHub\'s Windows machines.')
   }
 
   // 3. the GitHub checks
