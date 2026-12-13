@@ -1,0 +1,61 @@
+// @vitest-environment jsdom
+/* PROOF 1 (opusreader): a wave's label typed in the week's label box and typed back by someone else, never seen,
+   must count nothing (D3462). The count reads the label box "now" as its TITLE (labelToTitle — "2nd wave"), while
+   the typed box's line keeps the LABEL ("WAVE 2"): the two never agree, so the put-back reads "1 new". */
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs } from './test-support/msq-world'
+import { DAYS } from './engine/data'
+import { ELOG, rowTouches, weekDates } from './engine/editlog'
+import { CURWEEK } from './engine/waves'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { isNewToMe } from './state/changes'
+import { chgDayNew, linesFor } from './ui/changesmodel'
+import { writeText } from './state/store'
+import { SCHED } from './engine/publish'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+let FRI = 4
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(FRI) }
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+
+describe('a wave label typed and typed back by someone else, never seen (D3462)', () => {
+  it('counts nothing', async () => {
+    FRI = DAYS.findIndex((d: any) => (d.waves || []).length > 0 && /^WAVE \d+$/i.test(String(d.waves[0].label)))
+    expect(FRI, 'a day whose first wave is labelled "WAVE n"').toBeGreaterThanOrEqual(0)
+    as('saber')
+    const w = (DAYS[FRI] as any).waves[0]
+    const label0 = String(w.label)
+    as('hunter')
+    expect(writeText(`wl:${FRI}.0`, 'LATE GO')).toBe(true)
+    await settle()
+    expect(writeText(`wl:${FRI}.0`, label0)).toBe(true)
+    await settle()
+    as('saber')
+    expect(linesFor([weekDates(CURWEEK)[FRI]!]).length, 'two lines in the window').toBe(2)
+    expect(ELOG.rows.some(r => rowTouches(r, weekDates(CURWEEK)[FRI]!) && isNewToMe(r))).toBe(true)
+    // the label is back as it was: nothing is new
+    expect(String(w.label)).toBe(label0)
+    expect(chgDayNew(FRI), `label "${label0}" put back`).toBe(0)
+  })
+  it('new data only: Saber types "WAVE 3"; Hunter types "LATE GO" and back to "WAVE 3", never seen — nothing new', async () => {
+    FRI = DAYS.findIndex((d: any) => (d.waves || []).length > 0)
+    as('saber')
+    expect(writeText(`wl:${FRI}.0`, 'WAVE 3')).toBe(true)
+    await settle()
+    expect(chgDayNew(FRI), 'his own change').toBe(0)
+    as('hunter')
+    expect(writeText(`wl:${FRI}.0`, 'LATE GO')).toBe(true)
+    await settle()
+    expect(writeText(`wl:${FRI}.0`, 'WAVE 3')).toBe(true)
+    await settle()
+    as('saber')
+    expect(String((DAYS[FRI] as any).waves[0].label), 'the label is as Saber left it').toBe('WAVE 3')
+    expect(chgDayNew(FRI), 'the day is as Saber left it').toBe(0)
+  })
+})
