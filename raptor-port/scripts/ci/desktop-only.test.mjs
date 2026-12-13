@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { desktopOnly } from './desktop-only.mjs'
@@ -118,6 +118,23 @@ function walkEnv(t) {
   return { ...process.env, HP_SHOTS: join(dir, 'shots'), PLAYWRIGHT_BROWSERS_PATH: dir,
     RAPTOR_GATE_LOCK: join(dir, 'lock'), RAPTOR_GATE_HISTORY: join(dir, 'history') }
 }
+
+test('the refusal marker names the running script once before its reasons', t => {
+  const env = walkEnv(t)
+  const cwd = env.PLAYWRIGHT_BROWSERS_PATH
+  mkdirSync(join(cwd, 'walks'))
+  writeFileSync(join(cwd, 'walks', 'child.mjs'), `
+    import { webkit } from ${JSON.stringify(import.meta.resolve('playwright'))}
+    try { await webkit.launch() } catch {}
+    try { await webkit.launch() } catch {}
+  `)
+  const guard = new URL('./desktop-only.mjs', import.meta.url).href
+  const r = spawnSync(process.execPath, ['--import', guard, 'walks/child.mjs'],
+    { cwd, env, encoding: 'utf8', timeout: 20_000 })
+  assert.equal(r.status, 4, r.stderr)
+  assert.equal(readFileSync(join(env.HP_SHOTS, 'PHONE-REFUSED.txt'), 'utf8'),
+    "script: walks/child.mjs\nwebkit.launch\nwebkit.launch\nwalk's own exit: 0\n")
+})
 
 for (const code of [0, 1]) {
   test('a caught WebKit refusal forces 4 and records own exit ' + code, t => {

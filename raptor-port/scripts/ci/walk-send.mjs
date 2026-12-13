@@ -41,7 +41,7 @@
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync, statSync, readdirSync, unlinkSync, rmdirSync } from 'node:fs'
-import { join, dirname, posix, resolve } from 'node:path'
+import { join, dirname, posix, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkScripts, checkInputs, jobTimes, shown, checkZone, ZONE_RE } from './walk-trial.mjs'
 
@@ -237,6 +237,29 @@ export async function main(argv, deps = defaults) {
   }
 }
 
+function reportRefusals(out, scripts, log) {
+  const names = new Set()
+  let unnamed = false
+  for (const file of readdirSync(out, { recursive: true, withFileTypes: true })) {
+    if (!file.isFile() || file.name !== 'PHONE-REFUSED.txt') continue
+    const path = join(file.parentPath, file.name)
+    const marker = readFileSync(path, 'utf8')
+    log(path + '\n' + marker)
+    // The matrix keeps --scripts order. Retry the whole submitted walk even if a child was refused.
+    const folder = relative(out, file.parentPath).split(sep)[0]
+    const job = /^walk-trial-(?:windows|linux)-(\d+)$/.exec(folder)
+    const script = (job && scripts[Number(job[1])]) || /^script: (.+)$/m.exec(marker)?.[1].trim()
+    if (script) names.add(script)
+    else unnamed = true
+  }
+  if (!names.size && !unnamed) return false
+  const ordered = [...names].sort((a, b) => scripts.indexOf(a) - scripts.indexOf(b))
+  const walks = ordered.length ? [ordered.join(', ') + ' whole'] : []
+  if (unnamed) walks.push('this whole script')
+  log(`a phone part was refused on GitHub — walk ${walks.join(' and ')} on the PC (D3993); its GitHub pictures may be partial`)
+  return true
+}
+
 async function sendClaimed({ chat, list, pictures, out, args, port, has, start, first }, { run, sleep, now, log }, onDispatch) {
   const must = (cmd, args, what) => {
     const r = run(cmd, args)
@@ -373,20 +396,13 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
       for (const r of rows) log(`${r.name}: ${r.conclusion}, waited ${r.waited} s for a machine, ran ${r.ran} s`)
       log(`the run took ${whole} s; from this command's push, ${Math.round((now() - t0) / 1000)} s`)
       const dl = run('gh', ['run', 'download', String(id), '-D', resolve(out)])
-      // Each machine's download can have its own folder. A child walk may also have been refused.
-      const refused = readdirSync(out, { recursive: true, withFileTypes: true })
-        .filter(file => file.isFile() && file.name === 'PHONE-REFUSED.txt')
-      for (const file of refused) {
-        const path = join(file.parentPath, file.name)
-        log(path + '\n' + readFileSync(path, 'utf8'))
-      }
-      if (refused.length) log('a phone part was refused on GitHub — walk this whole script on the PC (D3993); its GitHub pictures may be partial')
+      const refused = reportRefusals(out, list.scripts, log)
       if (dl.status !== 0) {
         log(`no pictures came back (${(dl.stderr || '').trim().split('\n').pop()}). Check ${remote.url}`)
-        return refused.length ? 4 : 1
+        return refused ? 4 : 1
       }
       log(`pictures in ${resolve(out)}`)
-      if (refused.length) return 4
+      if (refused) return 4
       if (finished.conclusion === 'success') return 0
       log(`the walk ran and ended ${shown(finished.conclusion)}: read its logs in ${resolve(out)}`)
       return 1

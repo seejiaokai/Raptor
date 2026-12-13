@@ -282,8 +282,8 @@ function fixture(t, options = {}) {
       }
       if (action === 'download') {
         for (const [i, marker] of (options.markers ?? []).entries()) {
-          const folder = join(args.at(-1), 'walk-trial-windows-' + (i + 1))
-          fs.mkdirSync(folder)
+          const folder = join(args.at(-1), options.folders?.[i] ?? 'walk-trial-windows-' + (i + 1))
+          fs.mkdirSync(folder, { recursive: true })
           writeFileSync(join(folder, 'PHONE-REFUSED.txt'), marker)
         }
         return options.noPictures ? fail : ok('')
@@ -295,10 +295,11 @@ function fixture(t, options = {}) {
     }
     throw new Error('unexpected command ' + cmd + ' ' + args.join(' '))
   }
-  const send = (destination = out) => main(['--chat', '381', '--scripts', script, '--pictures', pictures, '--out', destination,
+  const scripts = options.scripts ?? [script]
+  const send = (destination = out) => main(['--chat', '381', '--scripts', scripts.join(' '), '--pictures', pictures, '--out', destination,
     ...(options.args ? ['--args', options.args] : []),
     ...(options.locks ? [] : ['--anyway']), ...(options.dryRun ? ['--dry-run'] : [])], {
-    isFile: path => path === script, read: () => "'D'",
+    isFile: path => scripts.includes(path), read: () => "'D'",
     run, now: () => Date.parse(job.created_at) + clock, sleep: async ms => { sleeps.push(ms); clock += ms }, log: line => lines.push(line),
   })
   return { send, out, calls, lines, sleeps, time: () => clock, pushes: () => calls.filter(c => c[1] === 'push'),
@@ -641,6 +642,22 @@ test('an undiscovered run cannot be confirmed stopped', async t => {
 })
 
 const retryOnPC = 'a phone part was refused on GitHub — walk this whole script on the PC (D3993); its GitHub pictures may be partial'
+const pair = ['scripts/handpass/a.mjs', 'scripts/handpass/b.mjs']
+const childMarker = 'script: walks/child.mjs\nwebkit.launch\n'
+for (const [name, folders, expected] of [
+  ['only the second script is named for Windows job 1', ['walk-trial-windows-1'], pair[1]],
+  ['Windows and Linux refusals name each script once in send order',
+    ['walk-trial-windows-0/sub', 'walk-trial-linux-1', 'walk-trial-windows-0'], pair.join(', ')],
+  ['an unreadable job index uses the marker script', ['walk-trial-windows-unknown'], 'walks/child.mjs'],
+]) {
+  test(name, async t => {
+    const f = fixture(t, { scripts: pair, folders, markers: folders.map(() => childMarker) })
+    assert.equal(await f.send(), 4)
+    assert.deepEqual(f.lines.filter(line => line.startsWith('a phone part was refused')),
+      [retryOnPC.replace('this whole script', expected + ' whole')])
+  })
+}
+
 for (const [name, conclusion, markers] of [
   ['phone refusal with own exit 1', 'failure', ["webkit.launch\nwalk's own exit: 1\n"]],
   ['phone refusal without an exit line', 'failure', ['webkit.launch\n']],

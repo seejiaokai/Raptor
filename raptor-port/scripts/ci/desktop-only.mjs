@@ -1,5 +1,5 @@
 import { appendFileSync, mkdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { isAbsolute, join, relative, sep } from 'node:path'
 import * as playwright from 'playwright'
 import * as test from '@playwright/test'
 
@@ -32,8 +32,16 @@ function recordRefusal(reason) {
   const shots = process.env.HP_SHOTS
   if (shots) {
     mkdirSync(shots, { recursive: true })
-    marker = join(shots, 'PHONE-REFUSED.txt')
-    appendFileSync(marker, reason + '\n')
+    const path = join(shots, 'PHONE-REFUSED.txt')
+    // Child walks can append to the same marker. Each names itself on its first refusal.
+    let header = ''
+    if (!marker && process.argv[1]) {
+      const local = relative(process.cwd(), process.argv[1])
+      const script = isAbsolute(local) || local === '..' || local.startsWith('..' + sep) ? process.argv[1] : local
+      header = 'script: ' + script.replaceAll('\\', '/') + '\n'
+    }
+    appendFileSync(path, header + reason + '\n')
+    marker = path
   }
 }
 
