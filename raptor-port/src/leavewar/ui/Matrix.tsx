@@ -879,7 +879,8 @@ export function Matrix() {
   // jump raced the fill). `LeaveWarPage`/`selectWar` do the actual scroll via
   // `focusDate`; this only decides which columns exist when they land.
   const defaultMonth = (() => {
-    const k = (focusSoft && focusDate ? focusDate : focusDateOf(period, memberToday())).slice(0, 7)
+    const inPeriod = focusSoft && focusDate && period.start <= focusDate && focusDate <= period.end
+    const k = (inPeriod ? focusDate : focusDateOf(period, memberToday())).slice(0, 7)
     const i = months.findIndex(m => m.first.slice(0, 7) === k)
     return i < 0 ? 0 : i
   })()

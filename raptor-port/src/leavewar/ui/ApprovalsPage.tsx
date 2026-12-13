@@ -33,7 +33,7 @@ import { alsoSince, openRequestDocs, postingPendingTag, puckHtml, rosterCallsign
 import { openApprovals } from '../../state/apprseen'
 import { me } from '../../state/perms'
 import { ClipIcon } from '../../ui/icons'
-import { askLw, apprMode, apprRingAsked, apprStepAsked, clearApprStep, lwNavVersion, setApprMode, subscribeLwNav, takeApprRing, type ApprStep } from './lwnav'
+import { askLw, askApprRing, apprMode, apprRingAsked, apprStepAsked, clearApprStep, lwNavVersion, setApprMode, subscribeLwNav, takeApprRing, type ApprStep } from './lwnav'
 import { ringCell } from './cellring'
 import { RangePicker, type Range } from './RangePicker'
 import { DecideMark } from './SheetActions'
@@ -73,37 +73,40 @@ const recIds = (l: ApprLine) => l.parts.map(p => p.recId).filter((x): x is strin
 /* A new visit normally has only pending requests. Recover just the decision the step
    names, including its other state for the next Undo/Redo. The ordinary merge below
    checks each state against the live records before lighting the line (D3994, D1421). */
-function decisionRow({ changes, personId, warId, date }: ApprStep): Row | undefined {
-  const recs: Record<string, RequestRec[]> = {}
+function decisionRows({ changes, warId }: ApprStep): Row[] {
+  const recs: Record<string, Record<string, RequestRec[]>> = {}
   const refused = new Set<string>()
-  const prefix = warId + ':' + personId + ':'
   const requests = (value: unknown): RequestRec[] => Array.isArray(value) ? value.filter(r => r.kind === 'request') : []
   for (const c of changes) {
-    if (c.collection !== 'lw.cell' || !c.id.startsWith(prefix)) continue
+    if (c.collection !== 'lw.cell') continue
+    // War ids may contain colons. The last two parts name the person and day.
+    const parts = c.id.split(':')
+    const day = parts.pop(), person = parts.pop()
+    if (!day || !person || parts.join(':') !== warId) continue
     const before = requests(c.before), after = requests(c.after)
-    const day = c.id.slice(prefix.length)
     for (const r of [...before, ...after]) {
       const same = (p: RequestRec) => p.id === r.id && p.state === r.state
       if (before.some(same) && after.some(same)) continue
       if (r.state === 'refused') refused.add(r.id)
-      const list = recs[day] ??= []
+      const list = (recs[person] ??= {})[day] ??= []
       if (!list.some(p => p.id === r.id)) list.push({ ...r, state: 'pending' })
     }
   }
-  const line = linesOfWar({ period: { id: warId }, recs: { [personId]: recs } }).find(l => l.from <= date && l.to >= date)
-  if (!line) return
-  const forms: NonNullable<Row['forms']> = []
-  if (line.parts.every(p => refused.has(p.recId!))) {
-    forms.push({ lit: 'refused', parts: line.parts.map(p => ({ ...p, state: 'refused' })) })
-  }
   const inputs = changes.filter(c => c.collection === 'inputs').flatMap(c => [c.before, c.after]).filter(Boolean) as InputRead[]
-  const leaves = buildAbsenceIndex(warLines(inputs)).get(personId)
-  const parts = line.parts.map(p => {
-    const leave = leaves?.get(p.date)?.find(c => c.lw && overlaps(c.win, requestWin(line.code)))
-    return { date: p.date, code: line.code, iid: leave?.id, state: 'approved' as const }
+  const index = buildAbsenceIndex(warLines(inputs))
+  return linesOfWar({ period: { id: warId }, recs }).map(line => {
+    const forms: NonNullable<Row['forms']> = []
+    if (line.parts.every(p => refused.has(p.recId!))) {
+      forms.push({ lit: 'refused', parts: line.parts.map(p => ({ ...p, state: 'refused' })) })
+    }
+    const leaves = index.get(line.personId)
+    const parts = line.parts.map(p => {
+      const leave = leaves?.get(p.date)?.find(c => c.lw && overlaps(c.win, requestWin(line.code)))
+      return { date: p.date, code: line.code, iid: leave?.id, state: 'approved' as const }
+    })
+    if (parts.every(p => p.iid)) forms.push({ lit: 'approved', parts })
+    return { key: line.key, line, ids: new Set(recIds(line)), forms }
   })
-  if (parts.every(p => p.iid)) forms.push({ lit: 'approved', parts })
-  return { key: line.key, line, ids: new Set(recIds(line)), forms }
 }
 
 /* the visit's own facts the slim bar reads too (it lives outside the page) — `pending` the page's own count, the period
@@ -278,10 +281,10 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     return war ? linesOfWar(war) : []
   }, [version, periodId])
   const step = apprStepAsked()
-  const returning = useMemo(() => step && step.warId === st.period.id ? decisionRow(step) : undefined, [step, st.period.id])
+  const returning = useMemo(() => step && step.warId === st.period.id ? decisionRows(step) : [], [step, st.period.id])
   const rows = useMemo(() => {
     let cur = rowsRef.current
-    if (cur.period !== periodId) cur = { period: periodId, rows: returning ? [returning] : [] }
+    if (cur.period !== periodId) cur = { period: periodId, rows: returning }
     const byId = new Map<string, ApprLine>()
     for (const l of fresh) for (const id of recIds(l)) byId.set(id, l)
     const used = new Set<ApprLine>()
@@ -364,8 +367,11 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   useLayoutEffect(() => {
     if (!step || !shown || step.warId !== st.period.id || filter.kind !== 'all' || picking) return
     clearApprStep()
-    const index = shownRows.findIndex(r => returning ? r.key === returning.key :
+    const index = shownRows.findIndex(r => returning.length ? r.key === returning[0]!.key :
       r.line.personId === step.personId && r.line.parts.some(p => p.date === step.date))
+    const row = shownRows[index]
+    if (!row) return
+    askApprRing({ personId: row.line.personId, date: row.line.from, stepKey: row.key })
     const sc = scrollRef.current
     const el = sc?.querySelectorAll<HTMLElement>('.appr-line')[index]
     if (!sc || !el) return
@@ -426,14 +432,16 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
      for six seconds and is brought into view; where the dates picked hide it, every line is shown first. Taken once, after
      the render that drew the rows has committed (the rows as drawn — `rowsRef`), never in a render React may throw away. */
   const navV = useSyncExternalStore(subscribeLwNav, lwNavVersion, lwNavVersion)
-  const [ringKey, setRingKey] = useState<string | null>(null)
+  const [ring, setRing] = useState<{ key: string; center: boolean } | null>(null)
+  const ringKey = ring?.key
   useEffect(() => {
     if (!shown || !apprRingAsked()) return
     const a = takeApprRing()!
     /* his lines holding that day — the one of the clash's own bid first, where it names one (two bids of his on one day) */
     const onDay = rowsRef.current.rows.filter(x => x.msg?.kind !== 'stale' && x.line.personId === a.personId && x.line.parts.some(p => p.date === a.date))
     /* …by the bid's own record first (the fixes' narrow read, its 1: the code names the bid only against work), then its code */
-    const r = onDay.find(x => a.reqId != null && x.line.parts.some(p => p.date === a.date && p.recId === a.reqId))
+    const r = a.stepKey ? onDay.find(x => x.key === a.stepKey)
+      : onDay.find(x => a.reqId != null && x.line.parts.some(p => p.date === a.date && p.recId === a.reqId))
       ?? onDay.find(x => a.code != null && x.line.parts.some(p => p.date === a.date && p.code === a.code)) ?? onDay[0]
     if (!r) return
     if (!inFilter(r.line, filter, seen, mePid)) {
@@ -442,15 +450,16 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
       // eslint-disable-next-line react-doctor/no-adjust-state-on-prop-change -- the answer to an ask from outside the page (the clash note's link, taken once from lwnav), not to a prop: a render may not take the ask, so it is taken here after the rows it looks in have committed
       setFilterRaw({ kind: 'all' }); setArmed(null); setTick(t => t + 1)
     }
-    setRingKey(r.key)
+    // Undo has already brought the line into view if needed (D672). Restart even on the same line.
+    setRing({ key: r.key, center: !a.stepKey })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when an ask arrives (the nav's version) or the page comes up; the filter and the rows are read as they stand then
   }, [navV, shown])
   useEffect(() => {
-    if (!ringKey) return
-    document.querySelector<HTMLElement>('#page-leavewar .appr-line.lw-ring, .appr-line.lw-ring')?.scrollIntoView?.({ block: 'center' })
-    const t = setTimeout(() => setRingKey(null), 6000)
+    if (!ring) return
+    if (ring.center) document.querySelector<HTMLElement>('#page-leavewar .appr-line.lw-ring, .appr-line.lw-ring')?.scrollIntoView?.({ block: 'center' })
+    const t = setTimeout(() => setRing(null), 6000)
     return () => clearTimeout(t)
-  }, [ringKey])
+  }, [ring])
   /* a request's dates → the Grid, the day ringed, the slim bar up (8.5); a man with no row on the grid → his person window.
      The "also" lines' dates the same (D1231's reading): a withdrawn bid's day ringed, nothing in it. */
   const openAt = (personId: string, date: string) => {

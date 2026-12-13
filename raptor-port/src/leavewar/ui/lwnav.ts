@@ -91,14 +91,14 @@ export function takeRingAsk(): { personId: string; date: string } | null { const
    the line holding that day and scrolls it into view (ApprovalsPage.tsx). View state only — not saved, not undone. */
 /* `code`: the bid's own code, as the clash names it — two bids of his on one day are two lines, and the clash's is the one
    rung (the fresh read's F2, 31 Oct 26) */
-export interface ApprRingAsk { personId: string; date: string; code?: string; reqId?: string }
+export interface ApprRingAsk { personId: string; date: string; code?: string; reqId?: string; stepKey?: string }
 let apprRing: ApprRingAsk | null = null
 export function askApprRing(a: ApprRingAsk) { apprRing = a; ping() }
 /** whether a ring is waiting — read without taking it, so a render React throws away takes nothing */
 export const apprRingAsked = (): ApprRingAsk | null => apprRing
 export function takeApprRing(): ApprRingAsk | null { const a = apprRing; apprRing = null; return a }
 
-/** A step crossing periods on Approvals (D3994). Only this request follows the switch. */
+/** A step crossing periods on Approvals (D3994). Its changed requests follow the switch. */
 export interface ApprStep { warId: string; personId: string; date: string; changes: readonly Change[] }
 let apprStep: ApprStep | null = null
 export function askApprStep(a: ApprStep) { apprStep = a; ping() }

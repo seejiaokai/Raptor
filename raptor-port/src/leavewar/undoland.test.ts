@@ -10,6 +10,11 @@
    what Undo and Redo send. What is pinned here is which ask each caller makes; whether a column IS in view is
    ui/inview.test.ts, and that the real grid stays put is the browser gate. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createElement } from 'react'
+import { render } from '@testing-library/react'
+import { Matrix } from './ui/Matrix'
+import * as columns from './ui/colwindow'
+import { focusDateOf, setMemberTodayForTests } from './engine/opendates'
 import { bringRowIntoView } from './ui/cellring'
 import { HOOKS, storeBackend } from '../engine/hooks'
 import { INPUTS } from '../engine/inputs'
@@ -43,6 +48,25 @@ beforeEach(() => {
 afterEach(() => { HOOKS.toast = toast; _resetTimeline(); setSession(null); storeBackend.impl = null })
 
 const ask = () => { const s = getState(); return { date: s.focusDate, soft: s.focusSoft, seq: s.focusSeq } }
+
+it('a soft date outside the current period leaves the first drawn months at the usual landing (D672)', () => {
+  const width = vi.spyOn(document.documentElement, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 390, 800))
+  const initial = vi.spyOn(columns, 'windowAround')
+  const today = '2026-09-14'
+  setMemberTodayForTests(today)
+  try {
+    const month = Number(focusDateOf(getState().period, today).slice(5, 7)) - 1
+    expect(month).toBeGreaterThan(0)
+    focusDay('2031-04-03', { ifHidden: true })
+    const grid = render(createElement(Matrix))
+    grid.unmount()
+    expect(initial.mock.calls[0]).toEqual([12, month])
+  } finally {
+    initial.mockRestore()
+    width.mockRestore()
+    setMemberTodayForTests(null)
+  }
+})
 
 it('only a day panel at the foot across the changed cell adds room to the end of the grid (D672)', () => {
   const page = document.createElement('div')
@@ -174,11 +198,20 @@ describe('Undo and Redo ask softly', () => {
    line does (sync.ts openWarAt). An Undo pressed ON the Leave War while he reads Balances still moves nothing (the Balances
    builder's 4 — the page he reads is not moved). */
 describe('an Undo from another page with Balances left up (D672, D3606)', () => {
-  it.each(['balances', 'approvals'] as const)('an award in another period, Undo and Redo on %s: only Balances keeps its period (D3994)', async page => {
+  it('Undo of New period leaves the period already in view alone', () => {
+    setPage('leavewar')
+    const other = getState().wars[1]!.period.id
+    selectWar(other)
+    expect(createWar('Next', '2031-01-01', '2031-12-31')).toBe('created')
+    expect(getState().currentId).toBe(other)
+    expect(globalUndo().ok).toBe(true)
+    expect(getState().wars.some(w => w.period.name === 'Next')).toBe(false)
+    expect(getState().currentId).toBe(other)
+  })
+  it.each(['balances', 'approvals'] as const)('Undo and Redo of an award leave %s on the period in view (D3994)', async page => {
     const { lwPage, setBalancesUp, setApprMode, apprStepAsked } = await import('./ui/lwnav')
     const { grantOil } = await import('./state/store')
     setPage('leavewar')
-    const original = getState().currentId
     const pid = getState().people[0].id
     createWar('Next', '2031-01-01', '2031-12-31')
     const next = getState().wars.find(w => w.period.name === 'Next')!.period.id
@@ -188,11 +221,10 @@ describe('an Undo from another page with Balances left up (D672, D3606)', () => 
     try {
       expect(grantOil([pid], 1, '2026-02-10', 'walk')).toBeNull()
       for (const step of [globalUndo, globalRedo]) {
-        if (page === 'approvals') selectWar(next)
         expect(step().ok).toBe(true)
         expect(lwPage()).toBe(page)
-        expect(getState().currentId).toBe(page === 'balances' ? next : original)
-        expect(apprStepAsked()).toBeNull() // an award names no request, even with a bid on the same day
+        expect(getState().currentId).toBe(next)
+        expect(apprStepAsked()).toBeNull() // Only a request change can move Approvals. An award changes the ledger.
       }
     } finally {
       setApprMode('off')

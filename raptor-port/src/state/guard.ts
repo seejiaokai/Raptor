@@ -259,14 +259,15 @@ export const warSheetKeyOf = (c: FormCount): object | undefined => sheetOf(c)?.k
 /** the mark of the open sheet whose count is this very one: whether every applied Undo or Redo closes it (G1-4) */
 export const warSheetGoesAt = (c: FormCount): 'restore' | undefined => sheetOf(c)?.goesAt
 /** The View picker's close, after the step's own question has cleared (D3993). */
-type WarSwitchClose = (keep?: object) => void
+type WarSwitchClose = (keep?: object) => boolean
 let closeForPeriod: WarSwitchClose | undefined
 export function setWarSwitchClose(close: WarSwitchClose): void { closeForPeriod = close }
-export function closeWarWork(): void {
-  // Selected days goes with the restore. Calling its own close would write the draft.
-  if (warSheetCounts().some(c => (c.boxes > 0 || c.always) && warSheetGoesAt(c) !== 'restore')) {
-    closeForPeriod?.(sheetsNow().find(s => s.goesAt === 'restore')?.key)
-  }
+export function closeWarWork(): boolean {
+  // Even an untouched panel holds the old period's dates. Selected days goes
+  // with the restore instead, since calling its own close would write the draft.
+  const sheets = sheetsNow()
+  if (sheets.every(s => s.goesAt === 'restore')) return true
+  return closeForPeriod?.(sheets.find(s => s.goesAt === 'restore')?.key) ?? false
 }
 /** closes every show-only Leave War sheet by its own closer, the unmarked ones left as they are */
 export function closeWarShown(): void { for (const s of [...sheetsNow()]) if (s.showOnly) s.close() }

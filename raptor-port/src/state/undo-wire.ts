@@ -27,12 +27,12 @@ import { deletedRestoreProblem, postingRestoreProblem } from './person-delete'
 import {
   installUndo, registerUndoStore, setCutoverModules, setUndoHooks, setDescribeNames,
 } from '../undo'
-import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, outOfBandWords, globalUndo, globalRedo } from '../undo/timeline'
+import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, outOfBandWords, globalUndo, globalRedo, type PendingLanding } from '../undo/timeline'
 import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
 import { refuse, saidNote, UNSAID, closeOpen, askDiscardAt, closeWarWork, type DiscardWhich } from './guard'
 import type { RecordCtx, UndoEntry } from '../undo/types'
 import type { Change } from '../command'
-import { deriveActor } from '../command'
+import { deferEffect, deriveActor } from '../command'
 import { setRecordKeyHook } from '../command/commit'
 import { weekOf, dayKeyOf, recordKeyIn, stampOf } from '../undo/derive'
 import { todayIso } from './units'
@@ -150,8 +150,11 @@ function lwLandingOf(entry: UndoEntry, offWar = false): WarLanding | null {
 /* ---- the hooks (UndoHooks) ------------------------------------------------- */
 /* The guard and the landing must agree before either moves the period (D3993, D3994).
    A bid or holiday has a war context. Required and awards can have just a day. */
-function warDestination(entry: UndoEntry, land: Landing | null, from: string) {
-  if (from === 'leavewar' && lwPage() === 'balances') return null
+function warDestination(entry: UndoEntry, land: Landing | null, from: string, dir: 'undo' | 'redo') {
+  if (from === 'leavewar') {
+    const page = lwPage()
+    if (page === 'balances' || (page === 'approvals' && !entry.forward.some(c => c.collection === 'lw.cell'))) return null
+  }
   const onWar = land && (land.primary === 'leavewar' || (from === 'leavewar' && land.also.includes('leavewar')))
   const landing = onWar ? lwLandingOf(entry, from !== 'leavewar') : null
   // A shared weekday rule has no single day on the grid (D670).
@@ -159,6 +162,9 @@ function warDestination(entry: UndoEntry, land: Landing | null, from: string) {
   const state = rawState()
   const ctx = entry.contexts?.find(c => c.kind === 'war')
   const war = (date && warHolding(state.wars, date)) || (ctx && state.wars.find(w => w.period.id === ctx.warId))
+  // Undo of New period names the period it removes. It cannot be a landing.
+  if (war && (dir === 'undo' ? entry.inverse : entry.forward)?.some(c =>
+    c.collection === 'lw.war' && c.op === 'delete' && c.id === war.period.id)) return null
   return { date, person: landing?.person, switchTo: war && war.period.id !== state.currentId ? war.period.id : null }
 }
 
@@ -323,7 +329,7 @@ function landingOf(entry: UndoEntry, dir:'undo'|'redo'): Landing | null {
   return primary || also.length ? { primary, also, then } : null
 }
 
-function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void {
+function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void | PendingLanding {
   const boardWas = BOARD_WAS; BOARD_WAS = null
   const land = landingOf(entry,dir)
   /* not when the change already shows on the page you are on (an input filed on Inputs, undone there) */
@@ -339,16 +345,16 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void {
   const answered = answeredForms()
   /* the page he pressed from — read before the landing moves it (the Leave War's grid below) */
   const from = CURPAGE
-  const target = warDestination(entry, land, from)
+  const target = warDestination(entry, land, from, dir)
   if (land && land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE) && stepPage(land.primary, answered ? { discard: [...answered] } : {}) !== 'went') return
   if (land && land.then) land.then()
-  if (target?.switchTo) selectWar(target.switchTo)
-  if (land && (land.primary === 'leavewar' || (from === 'leavewar' && land.also.includes('leavewar')))) {
+  const onWar = land && (land.primary === 'leavewar' || (from === 'leavewar' && land.also.includes('leavewar')))
+  const landOnWar = () => {
+    if (target?.switchTo) selectWar(target.switchTo)
     if (!target?.date) return
     if (from !== 'leavewar') showWarGrid()
     else if (lwPage() === 'approvals') {
-      // An award also names a person and day, but never a request.
-      if (target.switchTo && target.person && entry.forward.some(c => c.collection === 'lw.cell')) {
+      if (target.switchTo && target.person) {
         askApprStep({ warId: target.switchTo, personId: target.person, date: target.date,
           changes: entry.type === 'lw.decide' ? entry.forward : [] })
       }
@@ -356,10 +362,13 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void {
     }
     const { date, person: row } = target
     focusDay(date, row ? { ifHidden: true, row } : { ifHidden: true })
-    return
   }
+  // Keep the old period and its sheets through the second conflict and restore
+  // checks. A stuck sheet can still veto before the step is recorded (D3993).
+  const pending = target?.switchTo ? { accept: () => closeWarWork() ? null : UNSAID, land: landOnWar } : undefined
+  if (onWar) return pending ?? landOnWar()
   const di = schedDayOf(entry) ?? inputDayOf(entry)
-  if (di == null || CURPAGE !== 'editsched') return
+  if (di == null || CURPAGE !== 'editsched') return pending
   /* the board: bring the changed day onto it — and reopen it there when a week load closed it (A1-F2) */
   /* …and the changed box onto the screen when it is out of view, never when it is in view (D672 — [BOARD-UNDO-SAME-DAY]:
      the board only changed day, so a change scrolled out of view on the day already open went back unseen). Which box
@@ -372,11 +381,12 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void {
     const keys = boardLandKeys(entry, dir, di)
     if (keys.length) setTimeout(() => { if (!!entry.undone === (dir === 'undo')) bringBoardChangeOnScreen(keys, di) }, 0)
   }
-  if (SBDAY != null) { if (SBDAY !== di) boardTab(di); toBox(); return }
-  if (boardWas != null) { setBoardDay(di); toBox(); return }
+  if (SBDAY != null) { if (SBDAY !== di) boardTab(di); toBox(); return pending }
+  if (boardWas != null) { setBoardDay(di); toBox(); return pending }
   /* the week (walker A1-F3): the changed day brought on screen — stepped to on a phone, to the front on a desktop — once
      the undo has repainted it */
   setTimeout(() => bringDayIntoView(di), 0)
+  return pending
 }
 
 /* §3.4 / Fable N9 — hold the scheduler HIST.lock for the restore's duration, so
@@ -419,7 +429,8 @@ function postRestore(entry: UndoEntry, dir: 'undo' | 'redo', pulledBack: Array<{
   setSecDefOffer(null)
   armDrop()
   prunePreviews()
-  bumpLwHistEpoch()
+  // Selected days follows a successful restore only. A rollback drops this effect.
+  deferEffect(bumpLwHistEpoch)
 }
 
 /* ---- the cutover ---------------------------------------------------------- */
@@ -677,7 +688,7 @@ function inputStuck(changes: Change[], entry: UndoEntry): boolean {
 }
 
 /** tests only — the landing, driven with a made-up entry */
-export const _snapView = (e: UndoEntry, d: 'undo' | 'redo'): void => snapView(e, d)
+export const _snapView = (e: UndoEntry, d: 'undo' | 'redo'): void => { snapView(e, d)?.land() }
 /** Test door: whose row an Undo or a Redo of this Leave War step brings into view (D672). */
 export const _lwPersonOf = (e: UndoEntry): string | null => lwLandingOf(e)?.person ?? null
 export const _lwLandingOf = lwLandingOf
@@ -735,12 +746,11 @@ function squadronRefusal(entry: UndoEntry, dir: 'undo' | 'redo'): string | null 
   const moves = !!land && !!land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE)
   const awayToLand = moves && !pageOffered(land!.primary!)
   if ((takesUnit || awayToLand) && refuse(dir, myUnit(todayIso()), { from: 'bar' })) return saidNote() ?? UNSAID
-  const warSwitch = !takesUnit && !awayToLand && CURPAGE === 'leavewar' && !!warDestination(entry, land, CURPAGE)?.switchTo
+  const warSwitch = !takesUnit && !awayToLand && !!warDestination(entry, land, CURPAGE, dir)?.switchTo
   const which: DiscardWhich = takesUnit ? 'all' : awayToLand ? 'signout'
     : { step: { changes, restores: !entry.forward.every(c => c.collection === 'insights.role') }, page: moves,
         warSwitch }
   if (askFirst(entry, dir, which)) return UNSAID
-  if (warSwitch) closeWarWork()
   const answered = answeredForms()
   if (takesUnit && !closeOpen([], answered ? { discard: answered } : {})) return UNSAID
   return null

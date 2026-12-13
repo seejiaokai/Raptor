@@ -149,9 +149,9 @@ export function commit(cmd: Command): CommitResult {
    phase-8/9 enqueue derive their own cause and ignore this. */
 export function commitAs(
   cmd: Command,
-  opts: { actor: Actor; origin: Origin; causedBy?: number },
+  opts: { actor: Actor; origin: Origin; causedBy?: number; acceptRestore?: () => string | null },
 ): CommitResult {
-  return dispatch(cmd, opts.actor, opts.origin, opts.causedBy)
+  return dispatch(cmd, opts.actor, opts.origin, opts.causedBy, opts.acceptRestore)
 }
 
 /* [CMDL-FINISH] §2.1(5) — a projection commit: the SYSTEM actor + `projection`
@@ -165,7 +165,7 @@ export function commitProjection(cmd: Command): CommitResult {
   return dispatch(cmd, systemActor(), 'projection')
 }
 
-function dispatch(cmd: Command, actor: Actor, origin: Origin, causedBy?: number): CommitResult {
+function dispatch(cmd: Command, actor: Actor, origin: Origin, causedBy?: number, acceptRestore?: () => string | null): CommitResult {
   /* a commit raised from INSIDE a running reducer JOINS the open transaction */
   if (phase === 'reducer' && active) {
     /* …BUT ONLY FROM INSIDE THAT COMMAND'S OWN `apply` (U2 fix round 9, rule 3 — the security reader's S8-1, S8-2, S8-4;
@@ -205,7 +205,7 @@ function dispatch(cmd: Command, actor: Actor, origin: Origin, causedBy?: number)
   const wtx = txnWrapper ? txnWrapper.transaction({ type: cmd.type, actor }) : null
   openTxn = wtx
   try {
-    result = runPipeline(cmd, actor, origin, causedBy)
+    result = runPipeline(cmd, actor, origin, causedBy, acceptRestore)
   } finally {
     try { drainQueue() } finally {
       phase = 'idle'; active = null; openTxn = null; applying = false; restoring = null
@@ -269,7 +269,7 @@ export function onPipelineBegin(fn: (env: CommitEnvelope) => void, origins: read
   return () => { const i = beginHooks.indexOf(h); if (i >= 0) beginHooks.splice(i, 1) }
 }
 
-function runPipeline(cmd: Command, actor: Actor, origin: Origin, causedBy?: number): CommitResult {
+function runPipeline(cmd: Command, actor: Actor, origin: Origin, causedBy?: number, acceptRestore?: () => string | null): CommitResult {
   const env: CommitEnvelope = {
     seq: -1, at: '', actor, origin, scope: cmd.scope, type: cmd.type,
     changes: [], causedBy, emit: origin !== 'remote',
@@ -325,6 +325,13 @@ function runPipeline(cmd: Command, actor: Actor, origin: Origin, causedBy?: numb
     }
     const bad = checkHardInvariants(txn.env)
     if (bad) throw new CmdError('invalid', bad)
+    // Only the timeline's top-level restore can need a final view check. All
+    // record checks have passed, but a window that cannot close can still veto
+    // the step. Like the other checks this cannot join a write to the command.
+    if (origin === 'restore' && acceptRestore) {
+      const refusal = acceptRestore()
+      if (refusal) throw new CmdRefused(refusal)
+    }
     // phase 7 — emit, UNLESS the command changed no record. An empty-change
     // commit (a refused/no-op write — e.g. an unsigned publish that toasted and
     // returned) records NO envelope: no seq, nothing on the stream, no revision

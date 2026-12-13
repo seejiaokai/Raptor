@@ -32,6 +32,7 @@ import { UNIT } from '../engine/unitview'
 import { unitOf } from '../storage/unitid'
 
 /* ---- pluggable app hooks (snap, bubble, locks, publish-day resolve) ------- */
+export type PendingLanding = { accept: () => string | null; land: () => void }
 export interface UndoHooks {
   /* BEFORE EVERY UNDO AND REDO (U2 fix round 4, part 2 — state/acctlines.ts tellMovesFirst): the app's own work that
      must not be lost to a restore is done first — a squadron move whose day has come and is not yet told, since a
@@ -45,8 +46,8 @@ export interface UndoHooks {
      week records — the former must NOT loadWeek, or the target week becomes CURWEEK
      and the CURWEEK stash-write guard then refuses the off-week apply (C7). */
   loadContext?(ctx: RecordCtx, entry: UndoEntry): void
-  /* the view-only snap after contexts are loaded (scroll/select the record). */
-  snapView?(entry: UndoEntry, dir: 'undo' | 'redo'): void
+  /* A landing that drops open work waits for the restore's final check and lands on success only. */
+  snapView?(entry: UndoEntry, dir: 'undo' | 'redo'): void | PendingLanding
   /* pop the undo/redo bubble (§8.2). */
   showBubble?(text: string): void
   /* B1 — carry a seen mark (`type`, its change `seen`) onto an image of the same record an older step will restore:
@@ -977,7 +978,7 @@ function standingConflict(entry: UndoEntry, changes: Change[], dir: 'undo' | 're
     return { text: 'A later change touches the same thing — undo that first.', sticky: false }
   return { text: outOfBandWords(key), sticky: true }
 }
-function applyRestore(entry: UndoEntry, changesIn: Change[], dir: 'undo' | 'redo'): { ok: boolean; reason?: string; seq?: number } {
+function applyRestore(entry: UndoEntry, changesIn: Change[], dir: 'undo' | 'redo', landing: void | PendingLanding): { ok: boolean; reason?: string; seq?: number } {
   /* (what the restore leaves out — the leaveOut hook above: a bell line put back on a man it has left, D2218) */
   const kept = keptOf(entry, changesIn, dir)
   /* (Piece B: a step the leave-out empties commits nothing — blocked for good by refusedFor) */
@@ -1022,7 +1023,7 @@ function applyRestore(entry: UndoEntry, changesIn: Change[], dir: 'undo' | 'redo
   /* this restore, named for the commit gate's question (verifiedReplay) — for exactly as long as it is being applied */
   APPLYING = { entry, changes, dir }
   let r: ReturnType<typeof commitAs>
-  try { r = restoreCommit(entry, changes, dir, byStore, expectedRevs, cur, pulledBack, joins) } finally { APPLYING = null }
+  try { r = restoreCommit(entry, changes, dir, byStore, expectedRevs, cur, pulledBack, joins, landing?.accept) } finally { APPLYING = null }
   /* a DELIBERATE refusal raised inside (CmdRefused — a restore rule's second check, B5 §11.3) keeps its own sentence */
   if ((r as any).ok === false) return { ok: false, reason: (r as any).reason === 'refused' && (r as any).message ? `REFUSE: ${(r as any).message}` : ((r as any).message || 'conflict') }
   entry.stoodBefore = { ...entry.stoodBefore, [dir]: stood }
@@ -1030,7 +1031,8 @@ function applyRestore(entry: UndoEntry, changesIn: Change[], dir: 'undo' | 'redo
 }
 function restoreCommit(entry: UndoEntry, changes: Change[], dir: 'undo' | 'redo', byStore: Map<EnlistableStore, RecordEntry[]>,
   expectedRevs: Record<string, number>, cur: Actor, pulledBack: Array<{ weekId: string; di: number }>,
-  joins: Map<EnlistableStore, { join(txn: Txn, changes: Change[]): void; changes: Change[] }> = new Map()): ReturnType<typeof commitAs> {
+  joins: Map<EnlistableStore, { join(txn: Txn, changes: Change[]): void; changes: Change[] }> = new Map(),
+  acceptRestore?: PendingLanding['accept']): ReturnType<typeof commitAs> {
   return commitAs(
     {
       type: 'undo.restore',
@@ -1064,14 +1066,14 @@ function restoreCommit(entry: UndoEntry, changes: Change[], dir: 'undo' | 'redo'
         } finally { if (relock) relock() }
       },
     },
-    { actor: cur, origin: 'restore', causedBy: entry.seq },
+    { actor: cur, origin: 'restore', causedBy: entry.seq, acceptRestore },
   )
 }
 
 /* ---- snap-to-context (§8.1) ---------------------------------------------- */
-function snap(entry: UndoEntry, dir: 'undo' | 'redo'): void {
+function snap(entry: UndoEntry, dir: 'undo' | 'redo'): void | PendingLanding {
   if (hooks.loadContext) for (const ctx of entry.contexts) hooks.loadContext(ctx, entry)
-  if (hooks.snapView) hooks.snapView(entry, dir)
+  return hooks.snapView?.(entry, dir)
 }
 
 /* §4/N11 — the restore reducer's own refusals (a stale-revision conflict, a
@@ -1217,19 +1219,20 @@ export function globalUndo(): UndoResult {
   // C7(b) — refuse an unrestorable closure BEFORE the view-snap moves anything.
   if (missingStores(entry.inverse).length) return { ok: false, reason: plainRestoreReason() }
   const sq = hooks.squadronRefusal ? hooks.squadronRefusal(entry, 'undo') : null; if (sq) return { ok: false, reason: sq }
-  snap(entry, 'undo')
+  const landing = snap(entry, 'undo')
   // N11 — loadContext's loadWeek can emit orphan projections that bump revisions
   // AFTER the pre-check, so re-run the conflict check now that the target week is
   // on screen; a fresh barrier here refuses cleanly instead of applyRestore failing
   // phase-5 with a technical "stale revision" string.
   const postConflict = undoConflictOf(entry)
   if (postConflict) return { ok: false, reason: postConflict.sticky ? sayBlocked(entry, 'undo', postConflict.text) : postConflict.text }
-  const r = applyRestore(entry, entry.inverse, 'undo')
+  const r = applyRestore(entry, entry.inverse, 'undo', landing)
   if (!r.ok) return { ok: false, reason: refusedFor(entry, 'undo', r.reason) }
   entry.undone = true
   entry.undoneAt = ++stamp
   entry.undoneSeq = r.seq
   entry.undoneOn = Date.now()   // (fault E of fix read 10: the day a right a Redo puts back went off)
+  landing?.land()
   bumpUndo()
   if (hooks.showBubble) hooks.showBubble(bubbleText(entry, 'undo') + (passedInelig ? ` — the later ${notUndoneWhat(passedInelig)} stays; it isn’t undone here.` : ''))
   return { ok: true, entry }
@@ -1252,16 +1255,17 @@ export function globalRedo(): UndoResult {
   if (ruleR) return { ok: false, reason: ruleR }
   if (missingStores(entry.forward).length) return { ok: false, reason: plainRestoreReason() }
   const sq = hooks.squadronRefusal ? hooks.squadronRefusal(entry, 'redo') : null; if (sq) return { ok: false, reason: sq }
-  snap(entry, 'redo')
+  const landing = snap(entry, 'redo')
   // N11 — see globalUndo: re-check after the view-snap loaded the target week.
   const postConflict = redoConflictOf(entry)
   if (postConflict) return { ok: false, reason: postConflict.sticky ? sayBlocked(entry, 'redo', postConflict.text) : postConflict.text }
-  const r = applyRestore(entry, entry.forward, 'redo')
+  const r = applyRestore(entry, entry.forward, 'redo', landing)
   if (!r.ok) return { ok: false, reason: refusedFor(entry, 'redo', r.reason) }
   entry.undone = false
   entry.undoneAt = undefined
   entry.undoneOn = undefined
   entry.redoneOn = Date.now()   // (fault G of fix read 11: the moment a right this Redo takes off went off)
+  landing?.land()
   bumpUndo()
   if (hooks.showBubble) hooks.showBubble(bubbleText(entry, 'redo'))
   return { ok: true, entry }

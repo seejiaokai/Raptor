@@ -793,8 +793,8 @@ export function closeNamedForm(id: string): void {
  *  all with closingForDoor() true — so a box that refuses its value as it is left drops it silently and a Leave War window is
  *  not held for a sentence nobody is left to read (closeOpen's (a) and its closing mode). Logout's Discard closes the forms
  *  it named so (ui/logout.ts) */
-export function closeAsADoor(fn: () => void): void {
-  whileClosingForDoor(() => { flushSync(leaveFocusedBox); fn() })
+export function closeAsADoor<T>(fn: () => T): T {
+  return whileClosingForDoor(() => { flushSync(leaveFocusedBox); return fn() })
 }
 setWarSwitchClose(keep => closeAsADoor(() => closeWarAll(flushSync, keep)))
 /* (`at` — the control of an earlier ask handed back by an Undo's re-run that asks afresh, while it is still on the page; else
