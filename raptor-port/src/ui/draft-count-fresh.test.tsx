@@ -11,20 +11,34 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { useMsqWorld, signInAs, PID } from '../test-support/msq-world'
 import { DAYS } from '../engine/data'
-import { ELOG, elogLoad, rowTouches, weekDates } from '../engine/editlog'
-import { CURWEEK } from '../engine/waves'
+import { ELOG, elogLoad, rowTouches, weekDates, logAction, elogFlush } from '../engine/editlog'
+import { CURWEEK, makeStandalone } from '../engine/waves'
+import { PEOPLE } from '../engine/people'
+import { ensureRowIds } from '../engine/rowids'
+import { draftDup, dayDrafts, curDraftId } from '../engine/drafts'
+import { hideDetail, hideKey } from '../engine/warnhide'
+import { setMissionTracking } from '../engine/insights-config'
+import { roleTarget, setMissionRole } from '../state/mission-roles'
+import { changeLinesFor } from '../state/changelines'
+import { afterSchedMutate, writeText, writeSlot } from '../state/store'
+import { globalUndo, globalRedo } from '../undo/timeline'
+import { placeOnRow, rowPut } from './reqdoor'
+import { routeClick } from './interactions'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { DayPop } from './Modals'
+import { setDayPop } from './pops'
 import { INPUTS } from '../engine/inputs'
 import { HOOKS } from '../engine/hooks'
-import { setPage, setBoardDay, VWORK, DPREV } from '../state/view'
+import { setPage, setBoardDay, VWORK, DPREV, toggleWarnOff } from '../state/view'
 import { isNewToMe, markSeen } from '../state/changes'
 import { applyDrop, setDrag } from './drag'
-import { boardMbtn, cxCommit } from './board'
+import { boardMbtn, cxCommit, switchDraft } from './board'
 import { chgDayNew, dayCounts, linesFor, weekNew, weekRows } from './changesmodel'
 import { dayStatHTML, dayInfoHTML, viewDayHTML } from './html'
-import { writeSign } from './oilsign'
+import { writeSign, signNow } from './oilsign'
 import { commitNewInput, commitInput, draftOf } from './inputedit'
 import { SCHED, dayApproved, dayShownPendCount, dayPendingItems } from '../engine/publish'
-import { commitSetDayApproved, commitUnpublish } from '../state/sched-commit'
+import { commitSetDayApproved, commitUnpublish, schedWriteValue, SCHED_TYPES } from '../state/sched-commit'
 
 const WEEK0 = JSON.stringify(DAYS)
 beforeEach(() => {
@@ -365,5 +379,328 @@ describe('a member, and a reload', () => {
     elogLoad()
     expect(weekDates(CURWEEK).map((_, di) => fresh(di))).toEqual(before)
     expect(weekNew()).toBe(wk)
+  })
+})
+
+const meeting = () => (INPUTS as any[]).find(r => r.title === 'Review')
+const fileMeeting = (start = fri()) => {
+  const draft = draftOf({ person: PID.ranger, type: 'Meeting', title: 'Review', date: 'Jul 17', yr: 2026, allday: false, s: 540, e: 600, remarks: '' })
+  expect(commitNewInput({ ...draft, start })).toBe(true)
+}
+const changeMeeting = (start: string, people = [PID.ranger] as string[]) => {
+  expect(commitInput(meeting(), { ...draftOf(meeting()), start }, people)).toBe(true)
+}
+const meetingRow = () => DAYS[FRI].ground.findIndex((r: any) => r.src === meeting().iid)
+const replace = (pid: string, key: string) => {
+  const c = document.createElement('div')
+  c.className = 'seat'
+  c.dataset.slot = key
+  document.body.append(c)
+  setDrag({ kind: 'roster', id: pid })
+  expect(applyDrop(c, 0, 0)).toBe(true)
+}
+
+describe('the count after another person edits the day', () => {
+  it('A1 (D3466) — Undo and Redo each reach both non-neighbour days, seen separately', async () => {
+    as('hunter')
+    const tue = '2026-07-14', thu = '2026-07-16'
+    fileMeeting(thu)
+    changeMeeting(tue)
+    await settle()
+    const seen = new Set(ELOG.rows.map(r => r.seq))
+    const counts = () => {
+      const c = dayCounts(r => !seen.has(r.seq))
+      return [c[tue]!.fresh, c[thu]!.fresh]
+    }
+    for (const act of [globalUndo, globalRedo]) {
+      expect(act().ok).toBe(true)
+      await settle()
+      expect.soft(counts()).toEqual([1, 1])
+      ELOG.rows.filter(r => rowTouches(r, tue)).forEach(r => seen.add(r.seq))
+      expect.soft(counts()).toEqual([0, 1])
+      ELOG.rows.forEach(r => seen.add(r.seq))
+      expect(counts()).toEqual([0, 0])
+    }
+  })
+
+  it('A2 (D3956) — moving earned leave to another day counts even with the same OIL words', () => {
+    as('hunter')
+    const before = { iid: 'i1', p: PID.ranger, type: 'Duty', date: 'Jul 14', endDate: 'Jul 15', yr: 2026, allday: true, oil: { '2026-07-14': 1, '2026-07-15': 0 } }
+    const after = { ...before, oil: { '2026-07-14': 0, '2026-07-15': 1 } }
+    changeLinesFor({ origin: 'user', type: 'inputs.save', seq: 7, changes: [{ collection: 'inputs', id: 'i1', before, after }] } as any)
+    elogFlush()
+    const line = ELOG.rows.find(r => r.pl === 'inp:i1:oil')!
+    expect(line.from).toBe(line.to)
+    as('saber')
+    expect(fresh(1)).toBe(1)
+  })
+
+  it.each([false, true])('A3 (D3466) — a typed day note removed, seen first = %s', async seen => {
+    as('hunter')
+    press({ nadd: '4' })
+    const i = DAYS[FRI].notes.length - 1
+    writeText('dn:4.' + i, 'Weather')
+    await settle()
+    if (seen) {
+      as('saber')
+      markAll()
+      as('hunter')
+    }
+    press({ ndel: '4.' + i })
+    await settle()
+    as('saber')
+    expect.soft(fresh()).toBe(seen ? 1 : 0)
+    markAll()
+    expect(fresh()).toBe(0)
+  })
+
+  it('A5 (D3466) — putting MAIN back leaves the Flies tick new', async () => {
+    as('hunter')
+    const gi = DAYS[FRI].waves.push(makeStandalone('sc')) - 1
+    ensureRowIds(DAYS)
+    for (const attr of ['sarole', 'safly', 'sarole']) {
+      const target = document.createElement('button')
+      target.dataset[attr] = '4.' + gi + '.0.0'
+      routeClick({ target, detail: 1, stopPropagation() {}, preventDefault() {} } as any)
+      await settle()
+    }
+    expect(DAYS[FRI].waves[gi].formations[0].aircraft[0].fly).toBe(true)
+    as('saber')
+    expect(fresh()).toBe(1)
+  })
+
+  it('A6 (D3466) — Undo restores the original cancel reason', async () => {
+    as('hunter')
+    const x = freeRows()[0]!
+    const cancel = async (s: string) => { press({ pcx: '4.' + x }); cxCommit(true, s); await settle() }
+    await cancel('WX')
+    const seen = new Set(ELOG.rows.map(r => r.seq))
+    const count = () => dayCounts(r => !seen.has(r.seq))[fri()]!.fresh
+    await cancel('Crew')
+    expect.soft(count()).toBe(1)
+    expect(globalUndo().ok).toBe(true)
+    await settle()
+    expect(count()).toBe(0)
+  })
+
+  it('A7 (D109) — two men moving through one occupied place count twice', () => {
+    as('saber')
+    const [x, y, z] = freeRows()
+    fromCrewList(PID.ranger, x!)
+    fromCrewList(PID.saber, y!)
+    as('hunter')
+    fromRow(y!, z!)
+    fromRow(x!, y!)
+    as('saber')
+    expect(fresh()).toBe(2)
+  })
+
+  it('A8 (D3466, D736) — an input restored through a shared list counts nothing', async () => {
+    as('saber')
+    fileMeeting()
+    as('hunter')
+    for (const people of [[PID.saber], [PID.ranger, PID.saber], [PID.ranger]]) changeMeeting(fri(), people)
+    await settle()
+    as('saber')
+    expect(fresh()).toBe(0)
+  })
+
+  it('A9 (D113) — one man out of a programme crowd and another in counts two', () => {
+    as('saber')
+    const x = freeRows()[0]!
+    fromCrewList(PID.ranger, x)
+    as('hunter')
+    replace(PID.saber, 'a:4.' + x + '.0')
+    as('saber')
+    expect(fresh()).toBe(2)
+  })
+
+  it('A11 (D172, D3466) — switching back leaves no change or OG on the original man', async () => {
+    as('saber')
+    const x = freeRows()[0]!, key = 'a:4.' + x + '.0'
+    fromCrewList(PID.ranger, x)
+    as('hunter')
+    expect(draftDup(FRI)).toBeTruthy()
+    afterSchedMutate()
+    await settle()
+    replace(PID.saber, key)
+    await settle()
+    const a = dayDrafts(FRI).find(p => p.id !== curDraftId(FRI))
+    expect(switchDraft(FRI, a.id)).not.toBe(false)
+    await settle()
+    as('saber')
+    expect.soft(HOOKS.newToMe(key)).toBe(false)
+    expect(fresh(), 'only the plan action remains').toBe(1)
+  })
+
+  it('A12 (D3466) — a removed line takes its Blue/Red answer with it', async () => {
+    as('hunter')
+    setMissionTracking(true)
+    DAYS[FRI].waves.push({ label: '1', night: false, intimes: [], formations: [] })
+    ensureRowIds(DAYS)
+    press({ gline: '4.0' })
+    const fs = DAYS[FRI].waves[0].formations, i = fs.length - 1
+    writeText('ff:4.0.' + i + '.msn', 'ACM')
+    writeText('fr:4.0.' + i + '.0', 'DS for EAGLE')
+    await settle()
+    expect(setMissionRole(roleTarget(FRI, fs[i].rid)!, 'red').ok).toBe(true)
+    press({ ldel: '4.0.' + i + '.0' })
+    await settle()
+    as('saber')
+    expect(fresh()).toBe(0)
+  })
+
+  it('A14 (D170) — a member\'s history line naming a row that is not on the day cannot hide real programme changes', () => {
+    as('hunter')
+    const [x, y] = freeRows()
+    fromCrewList(PID.ranger, x!)
+    fromCrewList(PID.saber, y!)
+    as('ranger', 'viewsched')
+    logAction(FRI, 'Note removed', { pl: 'row:a', pv: ['1', ''] })
+    elogFlush()
+    as('saber')
+    expect(fresh()).toBe(3)
+  })
+
+  it('A21d (D170, D3461) — a row with title and times is one new row', async () => {
+    as('hunter')
+    press({ gradd: '4' })
+    const key = 'gr:4.' + (DAYS[FRI].ground.length - 1)
+    writeText(key + '.prog', 'Review')
+    writeText(key + '.str', '09:00')
+    writeText(key + '.end', '10:00')
+    await settle()
+    as('saber')
+    expect(fresh()).toBe(1)
+  })
+
+  it('A21f (D3466) — a sign-off cleared and restored by the same renamed person', async () => {
+    as('hunter')
+    writeSign(FRI, 'cur', PID.saber)
+    as('saber')
+    markAll()
+    as('hunter')
+    writeSign(FRI, 'cur', '')
+    const signer = PEOPLE[PID.saber], old = signer.cs
+    try {
+      signer.cs = 'Comet'
+      writeSign(FRI, 'cur', PID.saber)
+      await settle()
+      as('saber')
+      expect(fresh()).toBe(0)
+    } finally { signer.cs = old }
+  })
+
+  it('A22 (D3466) — Monday to Tuesday to Wednesday leaves Tuesday unchanged', async () => {
+    as('saber')
+    fileMeeting('2026-07-13')
+    as('hunter')
+    changeMeeting('2026-07-14')
+    changeMeeting('2026-07-15')
+    await settle()
+    as('saber')
+    expect([fresh(0), fresh(1), fresh(2)]).toEqual([1, 0, 1])
+  })
+
+  it('A22 (D3466) — filed and taken off the programme unseen', async () => {
+    as('hunter')
+    fileMeeting()
+    expect(meetingRow()).toBeGreaterThanOrEqual(0)
+    press({ grdel: '4.' + meetingRow() })
+    await settle()
+    expect(meetingRow()).toBe(-1)
+    as('saber')
+    expect(fresh()).toBe(0)
+  })
+
+  it('A23 (D3466) — the same man signing a box last seen empty counts again', () => {
+    as('hunter')
+    writeSign(FRI, 'cur', PID.saber)
+    expect(signNow(FRI, 'cur')).toBe(PID.saber)
+    fromCrewList(PID.ranger, freeRows()[0]!)
+    expect(signNow(FRI, 'cur')).toBe('')
+    as('saber')
+    markAll()
+    as('hunter')
+    writeSign(FRI, 'cur', PID.saber)
+    as('saber')
+    expect(fresh()).toBe(1)
+  })
+
+  it('A25 (D3954) — deleting a new row whose title I typed counts one', async () => {
+    as('hunter')
+    press({ gradd: '4' })
+    await settle()
+    const i = DAYS[FRI].ground.length - 1
+    as('saber')
+    writeText('gr:4.' + i + '.prog', 'Review')
+    as('hunter')
+    press({ grdel: '4.' + i })
+    await settle()
+    as('saber')
+    expect(fresh()).toBe(1)
+  })
+
+  it('A26 (D172) — a person added through an input row wears OG', async () => {
+    as('saber')
+    fileMeeting()
+    as('hunter')
+    const row = 'g:4.' + meetingRow()
+    rowPut(row + '.+', PID.saber)
+    await settle()
+    as('saber')
+    expect(fresh()).toBe(1)
+    const key = placeOnRow(row + '.+', PID.saber)
+    expect(key).toBeTruthy()
+    expect(HOOKS.newToMe(key)).toBe(true)
+  })
+
+  const mute = (items: string[], msg: string, hide: boolean) => {
+    const key = hideKey({ di: FRI, code: 'clash', who: [PID.ranger], items, msg })
+    schedWriteValue(SCHED_TYPES.warnMute, () => toggleWarnOff(key), { key: hideDetail(hide, FRI, msg) })
+  }
+
+  it('A28 (D2001, D3466) — a clash shown again after its time changed counts nothing', () => {
+    as('hunter')
+    mute(['r1', 'r2'], 'Overlap 09:00', true)
+    mute(['r1', 'r2'], 'Overlap 10:00', false)
+    as('saber')
+    expect(fresh()).toBe(0)
+  })
+
+  it('A28 (D2001) — two clashes worded alike are two changes', () => {
+    as('hunter')
+    mute(['r1', 'r2'], 'Overlap', true)
+    mute(['r1', 'r3'], 'Overlap', true)
+    as('saber')
+    expect(fresh()).toBe(2)
+  })
+
+  it('A29 (D109, D3501) — off and back on the same place keeps both history lines', () => {
+    as('saber')
+    const x = freeRows()[0]!
+    fromCrewList(PID.ranger, x)
+    as('hunter')
+    writeSlot('a:4.' + x + '.0', '')
+    fromCrewList(PID.ranger, x)
+    as('saber')
+    expect(fresh()).toBe(0)
+    expect(linesFor([fri()]).filter(l => l.fresh)).toHaveLength(2)
+  })
+
+  it('A31 (D3960) — Day details over a saved plan omits the live new count', async () => {
+    as('hunter')
+    expect(draftDup(FRI)).toBeTruthy()
+    afterSchedMutate()
+    await settle()
+    const saved = dayDrafts(FRI).find(p => p.id !== curDraftId(FRI))
+    fromCrewList(PID.ranger, freeRows()[0]!)
+    as('saber', 'viewsched')
+    expect(fresh()).toBeGreaterThan(0)
+    DPREV.set(FRI, 'd:' + saved.id)
+    setDayPop(FRI)
+    try {
+      expect(words(el(renderToStaticMarkup(<DayPop />)), '.dip-chg')).toEqual([])
+    } finally { setDayPop(null) }
   })
 })
