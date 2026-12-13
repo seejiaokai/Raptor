@@ -5,7 +5,7 @@
    never the holder's guess (the three blind reads of 13 Dec 26). No kind, no history, or past its time: unknown. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync, appendFileSync, utimesSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -13,8 +13,18 @@ import { expectedLeftMs, historyFile, holderGone, kindOf, readHistory, release, 
 
 const GL = resolve(__dirname, '../../scripts/gatelock.mjs')
 const dirs: string[] = []
-const fresh = () => { const d = mkdtempSync(join(tmpdir(), 'gl-expect-')); dirs.push(d); return join(d, 'lock') }
-afterEach(() => { for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true }) })
+const fresh = () => {
+  const d = mkdtempSync(join(tmpdir(), 'gl-expect-'))
+  dirs.push(d)
+  const lock = join(d, 'lock')
+  vi.stubEnv('RAPTOR_GATE_LOCK', lock)
+  vi.stubEnv('RAPTOR_GATE_HISTORY', lock + '.history.jsonl')
+  return lock
+}
+afterEach(() => {
+  vi.unstubAllEnvs()
+  for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true })
+})
 const h = (kind: string, ms: number) => ({ kind, ms, ended: '2026-12-13T00:00:00.000Z' })
 const cli = (lock: string, args: string[], extra = {}) => spawnSync(process.execPath, [GL, ...args], {
   env: { ...process.env, ...extra, RAPTOR_GATE_LOCK: lock, RAPTOR_GATE_HISTORY: historyFile(lock) },
@@ -61,10 +71,39 @@ describe('the lock’s expected finish', () => {
     expect(readHistory(historyFile(lock))).toEqual([])
   })
 
+  for (const live of ['holder', 'child']) {
+    it('manual release protects a live ' + live, () => {
+      const lock = fresh()
+      vi.stubEnv('CLAUDE_CODE_HOST_SESSION_ID', 'one')
+      expect(tryTake('b — x', lock, live === 'holder' ? process.pid : 999999999, 'k')).toBe(true)
+      if (live === 'child') appendFileSync(join(lock, 'owner.txt'), 'child-pid: ' + process.pid + '\n')
+      const owner = status(lock)!.owner
+      expect(holderGone({ owner })).toBe(false)
+      for (const flags of [[], ['--force']]) {
+        const r = cli(lock, ['release', ...flags], { CLAUDE_CODE_HOST_SESSION_ID: 'two' })
+        expect(r.status, r.stdout).toBe(1)
+        expect(r.stdout).toContain('b — x')
+        expect(status(lock)?.owner).toBe(owner)
+        expect(readHistory(historyFile(lock))).toEqual([])
+      }
+    })
+  }
+
+  it('a live child alone prevents forced release', () => {
+    const lock = fresh()
+    mkdirSync(lock)
+    writeFileSync(join(lock, 'owner.txt'), 'b — x\nsession: one\nchild-pid: ' + process.pid + '\n')
+    const r = cli(lock, ['release', '--force'], { CLAUDE_CODE_HOST_SESSION_ID: 'two' })
+    expect(r.status, r.stdout).toBe(1)
+    expect(r.stdout).toContain('b — x')
+    expect(existsSync(lock)).toBe(true)
+  })
+
   it('a manual release of a stopped run records nothing', () => {
     const lock = fresh()
+    vi.stubEnv('CLAUDE_CODE_HOST_SESSION_ID', 'one')
     expect(tryTake('a — x', lock, 999999999, 'k')).toBe(true)
-    expect(cli(lock, ['release']).status).toBe(0)
+    expect(cli(lock, ['release'], { CLAUDE_CODE_HOST_SESSION_ID: 'two' }).status).toBe(0)
     expect(existsSync(lock)).toBe(false)
     expect(readHistory(historyFile(lock))).toEqual([])
   })
@@ -77,19 +116,50 @@ describe('the lock’s expected finish', () => {
     expect(readHistory(historyFile(lock))).toEqual([])
   })
 
-  it('release clears a folder with no owner file', () => {
+  it('release leaves a newly made ownerless folder alone', () => {
     const lock = fresh()
     mkdirSync(lock)
+    const r = cli(lock, ['release'])
+    expect(existsSync(lock)).toBe(true)
+    expect(r.status).toBe(1)
+    expect(r.stdout).toMatch(/just made/)
+    expect(readHistory(historyFile(lock))).toEqual([])
+  })
+
+  it('release clears an hour-old folder with no owner file', () => {
+    const lock = fresh()
+    mkdirSync(lock)
+    const old = new Date(Date.now() - 3_600_000)
+    utimesSync(lock, old, old)
     const r = cli(lock, ['release'])
     expect(existsSync(lock)).toBe(false)
     expect(r.status).toBe(0)
     expect(readHistory(historyFile(lock))).toEqual([])
   })
 
-  it('a successor can release and record a hand-taken lock', () => {
+  it('another session needs force to release a manual lock', () => {
     const lock = fresh()
     expect(cli(lock, ['take', 'a — x', '--kind', 'k'], { CLAUDE_CODE_HOST_SESSION_ID: 'one' }).status).toBe(0)
     const r = cli(lock, ['release'], { CLAUDE_CODE_HOST_SESSION_ID: 'two' })
+    expect(r.status, r.stdout).toBe(1)
+    expect(r.stdout).toContain('--force')
+    expect(status(lock)?.owner).toContain('session: one')
+    expect(readHistory(historyFile(lock))).toEqual([])
+  })
+
+  it('forced release by another session records nothing', () => {
+    const lock = fresh()
+    expect(cli(lock, ['take', 'a — x', '--kind', 'k'], { CLAUDE_CODE_HOST_SESSION_ID: 'one' }).status).toBe(0)
+    const r = cli(lock, ['release', '--force'], { CLAUDE_CODE_HOST_SESSION_ID: 'two' })
+    expect(r.status).toBe(0)
+    expect(existsSync(lock)).toBe(false)
+    expect(readHistory(historyFile(lock))).toEqual([])
+  })
+
+  it('the same session releases and records its manual lock', () => {
+    const lock = fresh()
+    expect(cli(lock, ['take', 'a — x', '--kind', 'k'], { CLAUDE_CODE_HOST_SESSION_ID: 'one' }).status).toBe(0)
+    const r = cli(lock, ['release'], { CLAUDE_CODE_HOST_SESSION_ID: 'one' })
     expect(existsSync(lock)).toBe(false)
     expect(r.status).toBe(0)
     expect(readHistory(historyFile(lock)).map(x => x.kind)).toEqual(['k'])

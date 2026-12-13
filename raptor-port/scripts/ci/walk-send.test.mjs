@@ -3,7 +3,9 @@
    spare branch of its own, never with unsaved work, at most two at once, in his time zone. Run: node --test. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import fs, { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
+import { syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { routeFor, nextRoute, CUTOFF_MS, PICKUP_MS, sendBranch, activeSends, checkSend, checkZone, zoneOf, MAX_SENDS, walkPickedUp, sendForm, main } from './walk-send.mjs'
@@ -40,10 +42,13 @@ test('walks already on GitHub are counted from spare branches only, not finished
   assert.equal(activeSends([]), 0)
 })
 
-test('a send is refused with unsaved work, an older walk job, or two sends already out', () => {
-  const ok = { dirty: '', workflowText: 'jobs:\n  walk-windows:\n    zone: x\n', active: 0 }
+test('a send is refused with unsaved work, an older walk job, or two sends already out', async t => {
+  const ok = { workflowText, active: 0 }
   assert.deepEqual(checkSend(ok), [])
-  assert.match(checkSend({ ...ok, dirty: ' M src/a.ts' }).join(' '), /unsaved/)
+  const f = fixture(t, { dirty: ' M src/a.ts' })
+  assert.equal(await f.send(), 1)
+  assert.match(f.lines.join(' '), /unsaved/)
+  assert.deepEqual(f.pushes(), [])
   assert.match(checkSend({ ...ok, workflowText: 'jobs:\n  walk:\n' }).join(' '), /older walk job/)
   assert.match(checkSend({ ...ok, workflowText: 'jobs:\n  walk-windows:\n' }).join(' '), /older walk job/)
   assert.equal(MAX_SENDS, 2)
@@ -71,7 +76,7 @@ test("the PC's offset is written as UTC±hh:mm from the clock's own offset", () 
 })
 
 test("the form is checked on the PC as GitHub will check it — a pictures folder already on the PC is no refusal (GitHub's copy leaves docs/img out)", () => {
-  const disk = { isFile: p => p.startsWith('scripts/handpass/'), exists: () => true }
+  const disk = { isFile: p => p.startsWith('scripts/handpass/'), exists: () => true, read: () => "'D'" }
   const ok = { scripts: 'scripts/handpass/tf-walk-c-g4.mjs', args: 'D', port: '4196', pictures: 'docs/img/handpass/2026-12-03-traffic-frozen/C/g4-D' }
   assert.deepEqual(sendForm(ok, disk).why, [])
   assert.deepEqual(sendForm(ok, disk).scripts, ['scripts/handpass/tf-walk-c-g4.mjs'])
@@ -104,19 +109,65 @@ const job = { name: 'walk (windows) ' + script, status: 'completed', conclusion:
   created_at: '2026-12-13T00:00:00Z', started_at: '2026-12-13T00:00:05Z', completed_at: '2026-12-13T00:00:25Z' }
 const held = { held: true, owner: 'a', started: 1, leftMs: 30_000 }
 
-test('untracked scripts and source refuse a send', () => {
+test('untracked scripts and source refuse a send', async t => {
   for (const untracked of ['scripts/handpass/helper.mjs', 'src/extra.ts']) {
-    assert.match(checkSend({ workflowText, untracked }).join(' '), /untracked|not committed/)
+    const f = fixture(t, { untracked })
+    assert.equal(await f.send(), 1)
+    assert.match(f.lines.join(' '), /untracked|not committed/)
+    assert.deepEqual(f.pushes(), [])
   }
 })
 
 test('phone arguments stay on the PC', () => {
-  const why = args => sendForm({ scripts: script, args, port: '4196', pictures }, { isFile: () => true }).why
+  const why = args => sendForm({ scripts: script, args, port: '4196', pictures }, {
+    isFile: () => true, read: () => "'D' 'desk' 'Desktop' 'DESK'",
+  }).why
   for (const args of ['P', 'phone', 'WebKit', 'D p', 'PHONE extra', 'both', 'iphone', 'M', 'd', '', 'extra', 'D P',
     'D phone', 'D WEBKIT', 'D Both', 'D iPhone', 'D iOS', 'D mobile', 'D m', 'D Tablet']) {
     assert.match(why(args).join(), /phone|desktop/i, 'expected refusal for ' + JSON.stringify(args))
   }
   for (const args of ['D', 'desk', 'Desktop', 'extra DESK']) assert.deepEqual(why(args), [])
+})
+
+// The build on GitHub omits the whole handpass folder. Read those same files from its commit there.
+const walkDisk = {
+  isFile: p => existsSync(p) || !existsSync('scripts/handpass'),
+  read: p => existsSync('scripts/handpass') ? readFileSync(p, 'utf8')
+    : execFileSync('git', ['show', 'HEAD:raptor-port/' + p], { encoding: 'utf8' }),
+}
+const sizes = (scripts, args, disk = walkDisk) => sendForm({ scripts, args, port: '4196', pictures }, disk).why
+
+test('traffic accepts D and refuses desk', () => {
+  const traffic = 'scripts/handpass/tf-walk-c-g4.mjs'
+  assert.deepEqual(sizes(traffic, 'D'), [])
+  assert.match(sizes(traffic, 'desk').join(), /desk/)
+})
+
+test('an environment size keeps the walk local', () => {
+  assert.match(sizes('scripts/handpass/alw-c-plain.mjs', 'D').join(), /environment/)
+})
+
+test('a two-size default keeps the walk local', () => {
+  assert.match(sizes('scripts/handpass/ask-at-inputs-b.mjs', 'D').join(), /default/)
+})
+
+test('each walk checks its own direct imports', () => {
+  const second = 'scripts/handpass/second.mjs'
+  const files = {
+    [script]: "'D'",
+    [second]: "import { size } from './helper.mjs'",
+    'scripts/handpass/helper.mjs': "import './deeper.mjs'\nexport const size = 'desk'",
+  }
+  const disk = { isFile: p => p in files, read: p => { assert.ok(p in files, p); return files[p] } }
+  assert.deepEqual(sizes(second, 'desk', disk), [])
+  assert.match(sizes(script + ' ' + second, 'D', disk).join(), /second\.mjs/)
+})
+
+test('phone defaults in a helper keep the walk local', () => {
+  for (const value of ['process.env.SIZE', 'process.env.WALK_SIZE', "'phone,desktop'", "arg || 'both'", 'arg || "phone"', "arg || 'P'"]) {
+    const disk = { isFile: () => true, read: p => p === script ? "import './helper.mjs'\nconst size = 'D'" : value }
+    assert.match(sizes(script, 'D', disk).join(), /environment|default/, value)
+  }
 })
 
 test('a short wait ends when free, overdue, replaced or out of time', () => {
@@ -134,7 +185,7 @@ function fixture(t, options = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'send-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const out = options.missing ? join(dir, 'new') : dir
-  const calls = [], lines = [], locks = [...(options.locks || [])]
+  const calls = [], lines = [], sleeps = [], locks = [...(options.locks || [])]
   let clock = 0, branch, stopping = false, failures = options.failures || 0
   let pendingStops = options.pendingStops || 0
   const ok = data => ({ status: 0, stdout: typeof data === 'string' ? data : JSON.stringify(data) })
@@ -185,10 +236,10 @@ function fixture(t, options = {}) {
   }
   const send = (destination = out) => main(['--chat', '381', '--scripts', script, '--pictures', pictures, '--out', destination,
     ...(options.locks ? [] : ['--anyway']), ...(options.dryRun ? ['--dry-run'] : [])], {
-    isFile: path => path === script,
-    run, now: () => Date.parse(job.created_at) + clock, sleep: async ms => { clock += ms }, log: line => lines.push(line),
+    isFile: path => path === script, read: () => "'D'",
+    run, now: () => Date.parse(job.created_at) + clock, sleep: async ms => { sleeps.push(ms); clock += ms }, log: line => lines.push(line),
   })
-  return { send, out, calls, lines, time: () => clock, pushes: () => calls.filter(c => c[1] === 'push'),
+  return { send, out, calls, lines, sleeps, time: () => clock, pushes: () => calls.filter(c => c[1] === 'push'),
     cancels: () => calls.filter(c => c[2] === 'cancel').map(c => c[3]) }
 }
 
@@ -257,10 +308,56 @@ test('old pictures stay untouched and stop the push', async t => {
   for (const missing of [true, false]) assert.equal(await fixture(t, { missing }).send(), 0)
 })
 
+// Change the folder after the real emptiness check, before the real exclusive write.
+async function raceClaim(t, f, change) {
+  const list = fs.readdirSync
+  const mock = t.mock.method(fs, 'readdirSync', (dir, ...args) => {
+    const files = list(dir, ...args)
+    if (dir === f.out) change(dir)
+    return files
+  })
+  syncBuiltinESMExports()
+  try { return await f.send() } finally { mock.mock.restore(); syncBuiltinESMExports() }
+}
+
+test('a vanished output folder gets a plain refusal', async t => {
+  const f = fixture(t, { missing: true })
+  assert.equal(await raceClaim(t, f, dir => rmdirSync(dir)), 1)
+  assert.match(f.lines.join('\n'), /REFUSED: .*folder/)
+  assert.deepEqual(f.pushes(), [])
+})
+
+test('a competing claim wins the exclusive write', async t => {
+  const f = fixture(t, { missing: true })
+  const marker = join(f.out, '.walk-send-claim')
+  assert.equal(await raceClaim(t, f, () => writeFileSync(marker, 'other')), 1)
+  assert.match(f.lines.join('\n'), /another send has claimed/)
+  assert.equal(readFileSync(marker, 'utf8'), 'other')
+  assert.deepEqual(f.pushes(), [])
+})
+
+test('a missing marker preserves the local exit', async t => {
+  const f = fixture(t, { locks: [held, { held: false }], missing: true })
+  const pending = f.send()
+  unlinkSync(join(f.out, '.walk-send-claim'))
+  assert.equal(await pending, 5)
+  assert.equal(existsSync(f.out), false)
+})
+
 test('a second send cannot claim the same folder before download', async t => {
   const first = fixture(t, { missing: true }), second = fixture(t)
   assert.deepEqual(await Promise.all([first.send(), second.send(first.out)]), [0, 1])
   assert.deepEqual(second.pushes(), [])
+})
+
+test('a free PC keeps unsaved work local', async t => {
+  for (const first of [{ held: false }, { ...held, breakable: 'gone' }]) {
+    const f = fixture(t, { dirty: ' M src/a.ts', locks: [first], missing: true })
+    assert.equal(await f.send(), 5)
+    assert.deepEqual(f.calls.map(c => c[0]), [process.execPath])
+    assert.deepEqual(f.sleeps, [])
+    assert.equal(existsSync(f.out), false)
+  }
 })
 
 test('unsaved work is refused before waiting for the PC', async t => {
@@ -269,7 +366,10 @@ test('unsaved work is refused before waiting for the PC', async t => {
   assert.equal(f.time(), 0)
   assert.equal(code, 1)
   assert.match(f.lines.join('\n'), /unsaved/)
-  assert.ok(!f.calls.some(c => c[0] === 'gh' || c[0] === process.execPath))
+  assert.deepEqual(f.sleeps, [])
+  assert.equal(f.calls[0][0], process.execPath)
+  assert.equal(f.calls.filter(c => c[0] === process.execPath).length, 1)
+  assert.ok(!f.calls.some(c => c[0] === 'gh'))
 })
 
 test('HP_STATE keeps a saved world on the PC', async t => {
@@ -353,9 +453,18 @@ test('failed discovery warns where to find the spare branch', async t => {
   const f = fixture(t, { fault: 'list', failures: Infinity })
   await assert.rejects(f.send(), /read failed/)
   checkRunWarning(f)
-  assert.equal(f.calls.filter(c => c.includes('--branch')).length, 4)
+  assert.equal(f.calls.filter(c => c.includes('--branch')).length, 6)
+  assert.deepEqual(f.sleeps.slice(-3), [5000, 5000, 5000])
   assert.deepEqual(f.cancels(), [])
   assert.doesNotMatch(f.lines.join('\n'), /walk it on the PC/)
+})
+
+test('a lost reply cancels a run visible ten seconds later', async t => {
+  const f = fixture(t, { dispatchError: true, appears: 10_000 })
+  await assert.rejects(f.send(), /starting the walk job failed/)
+  assert.deepEqual(f.cancels(), ['42'])
+  assert.equal(f.time(), 10_000)
+  assert.equal(f.calls.filter(c => c[1] === 'workflow').length, 1)
 })
 
 test('a dispatch error cancels only the matching run', async t => {
@@ -415,10 +524,18 @@ test('an accepted stop still needs confirmation before walking locally', async t
   assert.ok(f.lines.join('\n').includes(url))
 })
 
+test('a confirmed late stop returns to the PC', async t => {
+  const f = fixture(t, { appears: PICKUP_MS + 5000, queued: true })
+  const code = await f.send()
+  assert.deepEqual(f.cancels(), ['42'])
+  assert.equal(code, 4)
+  assert.match(f.lines.join('\n'), /walk it on the PC/)
+})
+
 test('an undiscovered run cannot be confirmed stopped', async t => {
   const f = fixture(t, { appears: Infinity })
   assert.equal(await f.send(), 1)
-  assert.equal(f.time(), PICKUP_MS)
+  assert.equal(f.time(), PICKUP_MS + 15_000)
   assert.match(f.lines.join('\n'), /may still be/)
   assert.deepEqual(f.cancels(), [])
 })

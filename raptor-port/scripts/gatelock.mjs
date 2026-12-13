@@ -9,7 +9,7 @@
  *
  *   node raptor-port/scripts/gatelock.mjs status               who holds it, if anyone
  *   node raptor-port/scripts/gatelock.mjs take "<who — what>"  wait until free (checks every 30 s), then take it
- *   node raptor-port/scripts/gatelock.mjs release [--failed]   clear any lock, recording only a hand-taken hold without --failed
+ *   node raptor-port/scripts/gatelock.mjs release [--failed] [--force]   release a manual or stopped hold; --force for another session's manual hold, never a live run
  *   node raptor-port/scripts/gatelock.mjs run [--from raptor-port] [--logs <dir>]
  *        take it, run the whole gate set in order into log files, print one line per gate, ALWAYS release.
  *        The browser tests use E2E_PORT from the environment (each parallel chat its own port); with none set, a port
@@ -28,7 +28,7 @@
  * was still running (28 Sep 26). The push guard (.claude/hooks/push-guard.mjs) reads the same time stamp, so the two
  * agree on what is stale without either changing its two hours.
  * RAPTOR_GATE_LOCK overrides the folder (the tests use a temporary one); GATELOCK_BEAT_MS the heartbeat (the tests'). */
-import { mkdirSync, rmSync, writeFileSync, readFileSync, existsSync, statSync, createWriteStream, renameSync, appendFileSync, utimesSync } from 'node:fs'
+import { mkdirSync, rmdirSync, rmSync, writeFileSync, readFileSync, existsSync, statSync, createWriteStream, renameSync, appendFileSync, utimesSync } from 'node:fs'
 import { spawn, spawnSync } from 'node:child_process'
 import { join, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -52,13 +52,17 @@ export function status(lock = LOCK) {
 }
 /* Is a process still running? (EPERM: it is, but not ours to signal.) */
 const alive = pid => { try { process.kill(pid, 0); return true } catch (e) { return !!(e && e.code === 'EPERM') } }
+function childAlive(owner) {
+  const child = /^child-pid: (\d+)$/m.exec(owner)
+  return !!child && alive(Number(child[1]))
+}
 /* The holder that went away (D976, the guard's fresh read): `exec` and `run` write `holder-pid:` — their own process, which
  * lives as long as the run — so a lock whose run was killed (a tool timeout, a stop, a tree kill that no signal handler
  * sees) is known to be dead at once, not only after two hours. A lock taken by hand with `take` has no holder-pid. */
 export function holderGone(s) {
-  const m = s && /^holder-pid: (\d+)$/m.exec(s.owner); const c = s && /^child-pid: (\d+)$/m.exec(s.owner)
+  const m = s && /^holder-pid: (\d+)$/m.exec(s.owner)
   // the run is over only when both are gone: a holder killed without its tree leaves the checks still running
-  return !!(m && !alive(Number(m[1])) && !(c && alive(Number(c[1]))))
+  return !!(m && !alive(Number(m[1])) && !childAlive(s.owner))
 }
 /* the running command's own process, written beside holder-pid once it starts */
 function noteChild(p, lock = LOCK) { try { if (p && p.pid) appendFileSync(join(lock, 'owner.txt'), `child-pid: ${p.pid}\n`) } catch {} }
@@ -113,19 +117,39 @@ function recordHold(lock, s, now = Date.now()) {
    its lock broken as stale and taken by another chat; when it finally ends, a plain release would delete THAT chat's lock
    and let a third run start beside it. So `run`, `exec` and their signal path release only a lock whose owner file still
    names their own process. A successor chat can clear a stopped run by hand, but only the run knows it succeeded. */
-export function release(lock = LOCK, record = true, pid = null) {
+export function release(lock = LOCK, record = true, pid = null, { force = false, refuse = () => false } = {}) {
   let owner = ''
   try { owner = readFileSync(join(lock, 'owner.txt'), 'utf8') } catch (e) {
     if (pid != null) return false
     if (e.code !== 'ENOENT') throw e
-    if (!existsSync(lock)) return false
+    const folder = statSync(lock, { throwIfNoEntry: false })
+    if (!folder) return false
+    if (Date.now() - folder.mtimeMs <= 10_000) return refuse('the lock was just made. Try again shortly.')
+    // Only remove an empty folder. Its owner may have arrived since the read.
+    try { rmdirSync(lock) } catch (err) {
+      if (err.code === 'ENOENT') return false
+      if (err.code === 'ENOTEMPTY' || err.code === 'EEXIST') return refuse('the lock changed. Check its owner.')
+      throw err
+    }
+    return true
   }
+  const handTaken = !/^holder-pid:/m.test(owner)
   if (pid != null) {
     if (!new RegExp(`^holder-pid: ${pid}$`, 'm').test(owner)) return false
+  } else if (handTaken ? childAlive(owner) : !holderGone({ owner })) {
+    return refuse('still running — ' + owner.split('\n')[0])
+  } else if (!handTaken) {
+    record = false
+  } else {
+    const theirs = sessionOf(owner), ours = mySession()
+    if (theirs !== 'unknown' && ours !== 'unknown' && theirs !== ours) {
+      if (!force) return refuse('held by ' + owner.split('\n')[0] + ' in another session. Use --force only if its work has ended.')
+      record = false
+    }
   }
   // No more file work before removal: a waiter could have taken over a stale lock during a history write.
   rmSync(lock, { recursive: true, force: true })
-  if (record && (pid != null || !/^holder-pid:/m.test(owner))) recordHold(lock, { owner })
+  if (record) recordHold(lock, { owner })
   return true
 }
 export function releaseIfMine(lock = LOCK, pid = process.pid, record = true) {
@@ -151,12 +175,13 @@ export function keepBeating(lock = LOCK, everyMs = BEAT_MS, maxMs = MAX_BEAT_MS,
 }
 /* this chat's session, and the branch of a folder — what `beat` asks before it refreshes a lock taken by hand */
 export const mySession = () => process.env.CLAUDE_CODE_HOST_SESSION_ID || process.env.CLAUDE_CODE_SESSION_ID || 'unknown'
+const sessionOf = owner => /^session: (.+)$/m.exec(owner)?.[1].trim() || 'unknown'
 /* May this caller refresh this lock? Only its own (the fresh read): a beat left running after its release would otherwise
    keep the NEXT holder's lock alive, and a hand-taken lock has no process for a waiter to find dead. The session decides
    where both sides know it; otherwise the branch, against the owner file's first line. */
 export function mayBeat(s, session = mySession(), branch = '') {
   if (!s) return false
-  const m = /^session: (.+)$/m.exec(s.owner), theirs = m ? m[1].trim() : 'unknown'
+  const theirs = sessionOf(s.owner)
   if (theirs !== 'unknown' && session !== 'unknown') return theirs === session
   return !!branch && s.owner.split('\n')[0].split(' — ')[0].trim() === branch
 }
@@ -336,8 +361,9 @@ if (isMain) {
   }
   else if (verb === 'take') { await take(who || 'a chat', { kind: opt('--kind') }); console.log('gatelock: taken') }
   else if (verb === 'release') {
-    if (release(LOCK, !ours.includes('--failed'))) console.log('gatelock: released')
-    else console.log('gatelock: no lock to release')
+    const refuse = reason => { console.log('gatelock: not released — ' + reason); process.exitCode = 1; return false }
+    if (release(LOCK, !ours.includes('--failed'), null, { force: ours.includes('--force'), refuse })) console.log('gatelock: released')
+    else if (!process.exitCode) console.log('gatelock: no lock to release')
   }
   else if (verb === 'beat') {
     const s = status()
@@ -373,5 +399,5 @@ if (isMain) {
     } finally { stopBeat(); releaseIfMine(LOCK, process.pid, code === 0) }
     console.log(`gatelock: released (the command exited ${code})`)
     process.exitCode = code
-  } else { console.log('usage: gatelock.mjs status [--json] | take "<who — what>" [--kind <k>] | release [--failed] | beat | run [--from raptor-port] [--logs dir] | exec "<who — what>" [--kind <k>] -- <command>'); process.exitCode = 2 }
+  } else { console.log('usage: gatelock.mjs status [--json] | take "<who — what>" [--kind <k>] | release [--failed] [--force] | beat | run [--from raptor-port] [--logs dir] | exec "<who — what>" [--kind <k>] -- <command>'); process.exitCode = 2 }
 }

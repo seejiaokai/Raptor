@@ -7,16 +7,18 @@
           [--anyway] [--dry-run]
 
    What it does, in order, each step refusing rather than guessing:
-   1. THE FORM AND LOCAL CHECKS. The arguments must include D (upper case), desk or desktop (either case), and no
-      phone or both-size word. Omit --args for D. An empty value is refused. Claim a new or empty --out folder
+   1. THE PC AND LOCAL CHECKS. Unless --anyway, a free PC or a dead or stale lock means walk locally (exit 5)
+      before checking for unsaved work. To send, include D (upper case), desk or desktop (either case), and no
+      phone or both-size word. Each script or its direct local imports must quote the exact desktop word and
+      have no size from the environment or phone or both-size default. Omit --args for D. An empty value is refused.
+      Claim a new or empty --out folder
       with an exclusive marker before waiting. Before a dispatch attempt, every exit (including --dry-run) gives
       the claim back and removes a folder this send created if still empty. From the attempt on, keep the claim
       even if the reply is lost: pictures may still arrive. Every listed script must be committed, with no
       untracked script or source, no tracked changes and no HP_STATE pointing to a saved world on the PC.
-   2. THE ROUTE. It reads the PC's checks lock (gatelock.mjs). Free: walk on the PC (exit 5). Expected free within
-      2½ minutes: check again every 10 s. Changed holder, overdue, unknown or past the cut-off: send.
-      A dead or stale lock is a free PC. --anyway skips this one check (the owner's word, or a
-      walk the PC cannot take at all).
+   2. THE WAIT FOR THE PC. Expected free within 2½ minutes: check again every 10 s. Free: walk locally (exit 5).
+      Changed holder, overdue, unknown or past the cut-off: send. --anyway skips the PC checks (the owner's
+      word, or a walk the PC cannot take at all).
    3. THE GITHUB CHECKS. This commit's own walk job must be the one with Windows and the time zone (a branch that has not
       brought main in sends the old job, and a Linux machine's letters); at most two sends at once across every chat — the
       account's machines also run every pull request's checks, which gate merges.
@@ -25,7 +27,8 @@
       each other (the job's queue is per branch). The walk job starts there on Windows, at this PC's offset from UTC
       ("UTC+08:00" — never the zone's name, a place, on a public run page: his D58) — GitHub's machines keep UTC, and a
       walk reading "today" would read another date (the trial's 17:03 UTC was about 01:00 the next day on his PC).
-   5. THE WAIT. If no Windows walk has started within 2 minutes of the push, cancel the run. Only a confirmed stop
+   5. THE WAIT. If no Windows walk has started within 2 minutes of the push, cancel the run. If it has not
+      appeared, look three more times over 15 s, even after a lost dispatch reply. Only a confirmed stop
       sends the walk back to the PC (exit 4). If it starts in time, wait for it to end. If it may still be going,
       print the command to list this branch's runs and the run's own link when known.
    6. THE PICTURES. Every machine's pictures and log are downloaded to --out, with the run's record of times, and the
@@ -34,8 +37,8 @@
    4 back to the PC; 5 the PC is free — walk there; 2 a wrong command. */
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { mkdirSync, writeFileSync, statSync, readdirSync, unlinkSync, rmdirSync } from 'node:fs'
-import { join, dirname, resolve } from 'node:path'
+import { mkdirSync, readFileSync, writeFileSync, statSync, readdirSync, unlinkSync, rmdirSync } from 'node:fs'
+import { join, dirname, posix, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkScripts, checkInputs, jobTimes, shown, checkZone, ZONE_RE } from './walk-trial.mjs'
 
@@ -76,8 +79,8 @@ function checkLocal({ dirty, untracked, state }) {
   if (state !== undefined) why.push('HP_STATE is set. GitHub has no copy of that saved world. Walk it on the PC.')
   return why
 }
-export function checkSend({ dirty, untracked, workflowText, active }) {
-  const why = checkLocal({ dirty, untracked })
+export function checkSend({ workflowText, active }) {
+  const why = []
   const w = String(workflowText || '')
   if (!/^\s{2}walk-windows:/m.test(w) || !/^\s+zone:/m.test(w)) why.push("this commit has an older walk job (no Windows job, or no time zone): bring main in first, or GitHub draws in a Linux font or keeps UTC")
   if (active >= MAX_SENDS) why.push(`${active} walks are already on GitHub (at most ${MAX_SENDS} at once): wait for one, or walk on the PC`)
@@ -89,6 +92,16 @@ export { checkZone, ZONE_RE }
 export function zoneOf(offsetMinutes) {
   const ahead = -offsetMinutes, sign = ahead < 0 ? '-' : '+', a = Math.abs(ahead)
   return `UTC${sign}${String(Math.floor(a / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}`
+}
+// The size switch often lives in a shared helper. Read one level without executing the walk.
+function walkText(script, disk) {
+  const source = disk.read(script)
+  const imports = /\b(?:from\s*|import\s*(?:\(\s*)?)(['"])(\.\.?\/[^'"\r\n]+)\1/g
+  const parts = [source]
+  for (const [, , path] of source.matchAll(imports)) {
+    parts.push(disk.read(posix.join(posix.dirname(script), path)))
+  }
+  return parts.join('\n')
 }
 /* The form, checked on the PC as GitHub will check it, so a wrong value is refused before a push. One difference:
    GitHub's copy of the project leaves docs/img/ out, so there the pictures folder is never "already there"; on the PC
@@ -102,9 +115,29 @@ export function sendForm({ scripts, args = 'D', port, pictures }, disk) {
   const why = [...list.why, ...form.why.filter(w => !(list.why.length && /walk script/.test(w)))]
   // The traffic walk treats lower-case d as a phone. Other walks default to a phone when given no size.
   const words = String(args).split(' ')
-  if (!words.some(word => word === 'D' || /^desk(top)?$/i.test(word)) ||
+  const desktop = words.filter(word => word === 'D' || /^desk(top)?$/i.test(word))
+  if (!desktop.length ||
       words.some(word => /^(p|phone|webkit|both|iphone|ios|mobile|m|tablet)$/i.test(word))) {
     why.push('phone walks stay on the PC — send desktop walks only (D, desk or desktop)')
+  } else if (!list.why.length) {
+    for (const script of list.scripts) {
+      let text
+      try { text = walkText(script, disk) } catch {
+        why.push(script + ': cannot check the desktop size. Check the script and its local imports.')
+        continue
+      }
+      if (/\bprocess\.env\.[\w$]*SIZE\b/.test(text)) {
+        why.push(script + ': a size from the environment must stay on the PC')
+      } else if (/desktop\s*,\s*phone|phone\s*,\s*desktop|\|\|\s*(['"])(?:both|phone|P)\1/.test(text)) {
+        why.push(script + ': a phone or both-size default must stay on the PC')
+      } else {
+        for (const word of desktop) {
+          if (!text.includes("'" + word + "'") && !text.includes('"' + word + '"')) {
+            why.push(script + ': cannot confirm the desktop argument ' + word)
+          }
+        }
+      }
+    }
   }
   return { scripts: list.scripts, why }
 }
@@ -118,9 +151,18 @@ export function walkPickedUp(jobs, deadline = null) {
 const pause = ms => new Promise(r => setTimeout(r, ms))
 const runCommand = (cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: ROOT, encoding: 'utf8', windowsHide: true, ...opts })
 const isFile = p => { try { return statSync(join(ROOT, p)).isFile() } catch { return false } }
-const defaults = { run: runCommand, sleep: pause, now: Date.now, log: console.log, isFile }
+const read = p => readFileSync(join(ROOT, p), 'utf8')
+const defaults = { run: runCommand, sleep: pause, now: Date.now, log: console.log, isFile, read }
+function readLock(run) {
+  const st = run(process.execPath, [join(ROOT, 'scripts', 'gatelock.mjs'), 'status', '--json'])
+  try { return JSON.parse(st.stdout) } catch { return { held: true, leftMs: null } }
+}
+function walkLocally(log) {
+  log('The PC is free — walk it on the PC now (all groups at once). Nothing sent.')
+  return 5
+}
 export async function main(argv, deps = defaults) {
-  const { log, isFile } = deps
+  const { log } = deps
   const opt = n => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : null }
   const has = n => argv.includes(n)
   const chat = opt('--chat'), scripts = opt('--scripts'), pictures = opt('--pictures'), out = opt('--out')
@@ -129,8 +171,13 @@ export async function main(argv, deps = defaults) {
     log('usage: walk-send.mjs --chat <n> --scripts "<a.mjs b.mjs>" --pictures docs/img/handpass/<the folder the scripts write to> --out <folder> [--args D] [--port 4196] [--anyway] [--dry-run]')
     return 2
   }
-  // the form's own rules, checked here first, so a wrong value is refused on the PC, not after a push
-  const list = sendForm({ scripts, args, port, pictures }, { isFile })
+  // Local work needs neither a clean checkout nor an output claim.
+  const start = deps.now()
+  const first = has('--anyway') ? null : readLock(deps.run)
+  if (!has('--anyway') && routeFor(first) === 'pc-free') return walkLocally(log)
+
+  // the form's own rules, checked on the PC before a push
+  const list = sendForm({ scripts, args, port, pictures }, deps)
   if (list.why.length) { for (const w of list.why) log(`REFUSED: ${w}`); return 2 }
 
   // 1. Two sends may both see an empty folder. Only one can create its marker.
@@ -143,15 +190,18 @@ export async function main(argv, deps = defaults) {
       return 1
     }
     try { writeFileSync(marker, '', { flag: 'wx' }) } catch (e) {
-      if (e.code !== 'EEXIST') throw e
-      log(`REFUSED: another send has claimed ${out}. Choose a fresh folder for this walk.`)
+      if (e.code === 'ENOENT') log(`REFUSED: the output folder ${out} disappeared. Choose a fresh folder for this walk.`)
+      else if (e.code === 'EEXIST') log(`REFUSED: another send has claimed ${out}. Choose a fresh folder for this walk.`)
+      else throw e
       return 1
     }
     claimed = true
-    return await sendClaimed({ chat, list, pictures, out, args, port, has }, deps, () => { attempted = true })
+    return await sendClaimed({ chat, list, pictures, out, args, port, has, start, first }, deps, () => { attempted = true })
   } finally {
     if (!attempted) {
-      if (claimed) unlinkSync(marker)
+      if (claimed) {
+        try { unlinkSync(marker) } catch (e) { if (e.code !== 'ENOENT') throw e }
+      }
       // Another sender or a new file can arrive between unlink and rmdir. Never remove contents.
       if (created) {
         try { rmdirSync(out) } catch (e) {
@@ -162,7 +212,7 @@ export async function main(argv, deps = defaults) {
   }
 }
 
-async function sendClaimed({ chat, list, pictures, out, args, port, has }, { run, sleep, now, log }, onDispatch) {
+async function sendClaimed({ chat, list, pictures, out, args, port, has, start, first }, { run, sleep, now, log }, onDispatch) {
   const must = (cmd, args, what) => {
     const r = run(cmd, args)
     if (r.status !== 0) throw new Error(`${what} failed: ${(r.stderr || r.stdout || '').trim().split('\n').slice(-3).join(' / ')}`)
@@ -182,23 +232,15 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has }, { run
   const local = checkLocal({ dirty, untracked, state: process.env.HP_STATE })
   if (local.length) { for (const w of local) log(`REFUSED: ${w}`); return 1 }
 
-  // 2. the route
-  if (!has('--anyway')) {
-    const readLock = () => {
-      const st = run(process.execPath, [join(ROOT, 'scripts', 'gatelock.mjs'), 'status', '--json'])
-      try { return JSON.parse(st.stdout) } catch { return { held: true, leftMs: null } }
-    }
-    const start = now(), first = readLock()
+  // 2. Wait only after the local checks pass.
+  if (first) {
     let route = routeFor(first)
     if (route === 'pc-soon') log(`Waiting for ${first.owner} to finish on the PC.`)
     while (route === 'pc-soon') {
       await sleep(Math.min(10_000, Math.max(0, start + CUTOFF_MS - now())))
-      route = nextRoute(first, readLock(), now() - start)
+      route = nextRoute(first, readLock(run), now() - start)
     }
-    if (route === 'pc-free') {
-      log('The PC is free — walk it on the PC now (all groups at once). Nothing sent.')
-      return 5
-    }
+    if (route === 'pc-free') return walkLocally(log)
     log('The PC is busy. Sending to GitHub\'s Windows machines.')
   }
 
@@ -289,12 +331,12 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has }, { run
     } while (!remote && now() < deadline)
     if (!remote) {
       log('No matching run appeared within 2 minutes.')
-      return 1
+    } else {
+      log(`run ${remote.databaseId} started — ${remote.url}`)
+      finished = await waitForWalk(remote.databaseId)
     }
-    const id = remote.databaseId
-    log(`run ${id} started — ${remote.url}`)
-    finished = await waitForWalk(id)
     if (finished) {
+      const id = remote.databaseId
       // 6. Save and print the record first. Even a failed download must leave the times and the failed steps.
       const record = await jobsOf(id)
       writeFileSync(join(out, 'jobs.json'), JSON.stringify(record))
@@ -313,9 +355,12 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has }, { run
       return 1
     }
   } finally {
-    // GitHub may have accepted the dispatch even if its reply was lost. Look once more before deleting the branch.
+    // GitHub may accept the dispatch before the run appears in its list, even if the reply was lost.
     if (!remote) {
-      remote = await findRun(1).catch(() => null)
+      for (let attempt = 0; attempt < 3 && !remote; attempt++) {
+        await sleep(5000)
+        remote = await findRun(1).catch(() => null)
+      }
       if (!remote) log(runWarning())
     }
     if (remote && !finished) stopped = await cancel(remote)
