@@ -659,3 +659,169 @@ I changed no project file, pushed nothing and started no GitHub run. I did not t
 - `walkText` reads one level of imports with a regex that also matches `import` inside strings and templates. `css-split-preservation` is refused as "cannot check" for that reason.
 - `release` now carries three meanings in one `else if` chain: hand-taken, a live run, another session. Named small helpers would read more plainly.
 - `childAlive` and the push guard's reader repeat the same regex; one shared reader would have kept finding A to a single place.
+
+## The narrow read of fix round 5 (commit 2e5d666ed) — the fourth read round, past the usual cap of about three (chat 383)
+
+### Its brief
+
+You are a fresh, blind reader of a fix another model wrote: is each fix right and complete, and what did it break
+beside it. Read only: change no file, take no lock (never the real one, `C:\Users\User\.raptor-gates-lock`; a test
+lock in your own scratch folder with `RAPTOR_GATE_LOCK` and `RAPTOR_GATE_HISTORY` set is fine), push nothing, start
+no GitHub run, start no browser. Do not read `HANDOFF.md`, anything under `D:/raptor-work/` other than this brief, or
+any builder's report. Tests you may run, from `raptor-port/`: `node --test scripts/ci/walk-send.test.mjs
+scripts/ci/walk-trial.test.mjs scripts/ci/desktop-only.test.mjs` and `npx.cmd vitest run
+src/testing/gatelock-expect.test.ts src/testing/gatelock-beat.test.ts src/testing/gatelock-port.test.ts`; from the
+repo root: `node --test .claude/hooks/push-guard.test.mjs`.
+
+Repo: D:\raptor-work\chats\Raptor\unruffled-cannon-75c0f6, branch `claude/walk-trial-2-376`. The fix: commit
+2e5d666ed (`git show 2e5d666ed`); the files as they now stand.
+
+It answers the narrow read of the round before, kept whole in
+`raptor-port/docs/superpowers/briefs/2026-12-13-pc-places-fixround-reads.md`, its last section ("The narrow read of fix
+round 4" → "The fresh Opus"), findings A, B, C, D, F and G (E was left on purpose: the refusal names `--force`):
+(A) the LAST `child-pid:` line judged, in `gatelock.mjs` and in the push guard's lock reader, and `noteChild` writing
+only while the owner file names its own holder; (B) a preload loaded for the walk command only in both walk jobs of
+`.github/workflows/walk-trial.yml`, making WebKit refuse to launch and refusing a phone-like context or a viewport
+under 1000 px, plus the libs' phone keys as refused words; (F) the static size check's false refusals relaxed;
+(C) a hand release where either session is `unknown` compares the owner's branch, refusing a mismatch without
+`--force`; (D) `--force` may release a lock whose holder reads alive but has had no beat for over 3 × the beat;
+(G) `--dry-run` checks the form before the route.
+
+What matters most: the lock is used by every chat on his PC, by the push guard (`.claude/hooks/push-guard.mjs` reads
+its owner file) and, with `RAPTOR_GATE_LOCK` set, as the merge lock (`raptor-port/docs/shipping-steps.md` §"Push" and
+"merge live", the four merge steps — a chat takes it with `take` and releases it with `release` in the same chat). Can
+any chat now be unable to release a lock it should release (the merge lock included), or able to release one it
+should not? Can the push guard now let a push through while checks run, or block one wrongly? Then: can a walk that
+opens a phone size now still run to the end on GitHub (the preload missed: another import path, `devices[...]`
+options, a context made another way, the preload not loaded, or loaded where it breaks the server or the build)? And
+can the size check refuse a desktop walk it should send?
+
+For each finding: a concrete failure, its cause, its fix, the failing test you would add; ranked. Not a finding: a
+problem living only in data already stored while the code is correct going forward (D56). Return everything in your
+final message.
+
+### The fresh Opus
+
+BLIND READ: [PC-PLACES] step 1, fix round 5 (commit 2e5d666ed)
+
+I changed no project file and committed or pushed nothing. I did not touch the real lock, started no browser and started no GitHub run. The repo's working tree is still clean.
+
+My probes ran only against a scratch lock, using `RAPTOR_GATE_LOCK` and `RAPTOR_GATE_HISTORY` pointed into my scratchpad. The probes are kept in `C:\Users\User\AppData\Local\Temp\claude\s\107402034264\scratchpad\` (`lockprobe.mjs`, `sweep.mjs`, `one.mjs`, `probe-paths.cjs`).
+
+**Tests: all pass.**
+- `walk-send`, `walk-trial` and `desktop-only` (node): 92 of 92.
+- `gatelock-expect`, `gatelock-beat` and `gatelock-port` (vitest): 49 of 49.
+- The push guard: 41 of 41.
+
+## Each fix
+
+**A. The last child's process number is judged — done.**
+- Probes:
+  - Holder dead, an earlier child dead, the last child alive → `release --failed` gives exit 1 and the lock is kept.
+  - Holder dead, an earlier child alive, the last child dead → released.
+- The push guard's reader now matches gatelock.
+- `noteChild` writes only while the owner file names its own holder. It opens the file without creating it. The positive case is tested on Windows.
+
+**B. The preload — it works where it is aimed; gaps are in findings 1–3.**
+- With the preload loaded, `chromium`, `firefox` and `webkit` were patched and identical across `playwright`, `@playwright/test`, `playwright/test` and `playwright-core` (CJS probe). The ESM imports are covered by the test.
+- In Playwright 1.62.1, `Browser.newPage` goes through `this.newContext`, so it is guarded too.
+- NODE_OPTIONS is scoped to the walk command alone, never to the server or the build. In the Windows job the server is started before NODE_OPTIONS is set, and no node command follows it in that step.
+- The trial's default walk (`tf-walk-c-g4`, D) uses a 1536-wide context, so it is unaffected.
+
+**F. The static size check's false refusals — done.**
+- I ran a sweep of all 4,358 handpass scripts × D, desk and desktop, old check against new.
+- 32 scripts that were refused are now sent, among them `dl-band`, `dl-clash`, `cal-B-*`, `rdc-*`, `frf-w2` and `trk-datebox-look`.
+- 3 scripts are newly refused with `desktop`: `mgb-walk-b-lib`, `mgb-walk-b2` and `mgb-walk-b2v2`. This is correct: the word sat only in a comment, and those scripts never read their arguments.
+
+**C. A hand release compares the branch when a session is unknown — done.**
+- Probes:
+  - Owner session unknown, caller on another branch → exit 1, lock kept.
+  - Same branch → released.
+  - Caller with no session, same branch → released; other branch → refused.
+  - A hand-written owner file with no session line, from the same chat → released.
+
+**D. `--force` after three missed beats — done.**
+- Probes:
+  - Live holder, 10 minutes without a beat: without `--force`, refused; with `--force`, released.
+  - Live holder, 1 minute: refused even with `--force`.
+  - Dead holder with a live last child: refused even with `--force`, as asked.
+
+**G. `--dry-run` checks the form first — done, but see finding 6.**
+
+**The merge lock:**
+- A same-session take and release works.
+- Another session's release is refused, with `--force` named, and `--force` then releases it.
+- I found no new way for the chat that took it to be refused, apart from finding 5 (session-less chats only) and E (left on purpose).
+
+**The push guard:** the push rules were not touched; only the lock reader changed, and it now agrees with gatelock. It does not wrongly block or pass a push.
+
+## Findings, ranked
+
+**1. Medium (B): a walk that opens a phone still runs to the end on GitHub and comes back green, with the phone part walked nowhere.**
+- **Failure** (form and code paths confirmed by probe; not run on GitHub):
+  - `sendForm` passes `scripts/handpass/lw-m2-walk-4.mjs` with `--args "desk 1 3"`.
+  - Section 1 calls `L.newWorld('phone')`, which is 390 px with `isMobile` and `hasTouch` (`lw-m2-walk-3-lib.mjs`), so the preload throws.
+  - The script's `run()` catches the error and records "NOT RUN", section 3 walks, and the script exits 0. Its pictures exist, so the upload passes.
+  - walk-send then exits 0, "walked green".
+  - The same happens with `lw-m5b-walk-w1.mjs` and `--args "D W1-11 W1-11P"` (passes the form; W1-11P is a Chromium `isMobile` context; its `run()` catches it as SCRIPT-ERROR), and with `lw-m2-walk-3-d.mjs` and `--args "desk 33 34"`.
+  - D3993 itself holds: no phone page is walked on GitHub. But the phone part is silently dropped, and nothing sends the chat back to the PC for it.
+- **Cause:** the refusal is an ordinary thrown error, and the walks' own per-section catch swallows it. Nothing records that a refusal happened.
+- **Fix:**
+  - The preload sets a flag on any refusal and prints one fixed line to stderr. It writes a marker file into `HP_SHOTS`, and in `process.on('exit')` forces a dedicated non-zero exit code if the flag is set.
+  - walk-send maps that code (or the marker in the downloaded pictures) to "a phone part was refused — walk it on the PC", never exit 0.
+- **Failing test, needs no browser:** `node --import ./scripts/ci/desktop-only.mjs --input-type=module -e "import {webkit} from 'playwright'; try { await webkit.launch() } catch {}"` → expect a non-zero status. Today it is 0.
+
+**2. Low (B): the 1000 px cut-off does not match the app's phone break, in either direction.**
+- **Too strict:** the app switches to its phone layout at `max-width:820px` (62 uses in `src`). Desktop-layout widths from 821 to 999 are refused at runtime, so these desktop walks would fail on GitHub — a wasted run, then back to the PC:
+  - `icard-host-walk.mjs` (`setViewportSize` 900)
+  - `night1018-job3-walk.mjs` (900)
+  - `night1018-job4-walk.mjs` (`newContext` 900)
+- **Too loose:** the repo's own way of drawing at his 1.25 screen is `--window-size` plus `--force-device-scale-factor` with `viewport: null`. That route is never checked.
+  - `sre-a-look4.mjs` (822 window at 1.25, which is about 657 CSS px) gets the phone layout unrefused.
+  - So does `bl-walk-a.mjs`'s "1000 @125%" (800 CSS px).
+  - Whether a phone layout without touch counts as a "phone walk" is a reading; I flag it, not decide it.
+- **Fix:** judge the CSS width the app sees. Refuse a viewport of 820 or less. For `viewport: null`, read the launch arguments and refuse when window width ÷ scale is 820 or less.
+- **Tests:**
+  - `newContext({ viewport: { width: 900 } })` → resolves (fake engine).
+  - `launch({ args: ['--window-size=822,864', '--force-device-scale-factor=1.25'] })` then `newContext({ viewport: null })` → rejects.
+
+**3. Low (B): NODE_OPTIONS names the preload by a relative path and is inherited by child processes.**
+- **Failure:**
+  - A walk that spawns `node` with another working folder (some scripts use `cwd: ROOT`) gets a child that dies at once with "Cannot find module …/scripts/ci/desktop-only.mjs".
+  - A walk that spawns `npx playwright test` would load the guard inside the test runner, which refuses its phone projects.
+  - I found only "breaks" scripts doing this, none of the sendable desktop walks, so the risk is latent.
+- **Fix:** use an absolute file URL, for example `--import file:///…/scripts/ci/desktop-only.mjs`. A bare `D:\…` path is read as a URL scheme by `--import` on Windows, so it must be a `file://` URL. Or remove NODE_OPTIONS from the environment inside the preload once it is loaded.
+- **Test:** under the preload, `spawnSync(process.execPath, ['-e', '1'], { cwd: os.tmpdir() })` → status 0. Today it fails on the relative path.
+
+**4. Low (lock, C): a chat with no session is refused its own hand-taken lock when the owner line does not begin with its branch.**
+- **Probe, confirmed:** owner `chat 383 — traffic walk`, `session: unknown`, released by a chat with no session on the same checkout → exit 1, "held by chat 383 — traffic walk on another branch". Before this round it released.
+- An `owner.txt` written by hand with PowerShell 5.1's default encoding would never match either (I did not probe that).
+- This hits only Codex/Astra or his own terminal. Desktop chats compare by session.
+- **Fix:** when the owner's first segment is not a branch, say so plainly ("its owner line does not start with a branch — use --force if this lock is yours"). Or name the branch-first form in the `take` usage line.
+- **Test:** the probe above, expecting the new message.
+
+**5. Low (walk-send, G): a dry run that finds the PC busy but due soon returns 0 before the GitHub-side checks.**
+- **Failure:** the at-most-2-sends check, the walk job's text check and the time-zone check are skipped. The dry run says "passed" (exit 0) while the real send could exit 3 (two sends already out).
+- **Fix:** in a dry run, log the wait and go on to step 3's checks, then return 0.
+- **Test:** dry run with lock `leftMs` 60 000 and a runs list showing 2 active sends → exit 3. Today it is 0.
+
+**6. Low (lock, D, tidy): `release` can crash with a stack trace instead of saying "no lock to release".**
+- **Failure:** if the holder releases between the owner-file read and `statSync(lock)` in the new three-missed-beats test, the CLI crashes with an uncaught ENOENT.
+- **Fix:** `statSync(lock, { throwIfNoEntry: false })`, and return false when the folder is gone.
+
+**Note, not a finding (F): the relaxed check now sends scripts that only the runtime guard stops.**
+- The size-key rule passes any `dl-lib` script with `desk`, even one that never reads its arguments. `trk-phone-handles-probe.mjs` hard-codes `L.world('phone')` and is now sent with `desk`.
+- The preload refuses it, the script exits 1, and walk-send reports a failed walk: safe, but a wasted run.
+- This is the accepted trade-off of relaxing the static check behind the runtime guard.
+
+**Not a finding (D56):** none. Every point above is about behaviour going forward.
+
+## Answers to the brief's questions
+- **Unable to release a lock it should:** only finding 4 (session-less chats whose owner line is not branch-first) and E. The merge lock taken by a desktop chat releases normally.
+- **Able to release one it should not:** every cross-chat case needs `--force`. D's `--force` can clear a live holder only after 3 minutes with no beat. That can happen to a genuinely live run only if the PC slept during it, and it needs `--force` explicitly.
+- **The push guard:** pushes are unchanged, and the lock reading is consistent with gatelock. No wrong pass or block found.
+- **A walk that opens a phone size:**
+  - Every import path is caught.
+  - Phone-sized pages are still opened unrefused by a narrow launch window with `viewport: null` (finding 2).
+  - A refusal the walk catches itself ends green (finding 1).
+- **The size check refusing a desktop walk it should send:** statically, no new false refusals (the 3 new ones are correct). At runtime, desktop widths from 821 to 999 are refused (finding 2).
