@@ -26,6 +26,8 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
+import { npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
+import { oldSender, senderAdvice } from '../../raptor-port/scripts/pc-sender.mjs'
 
 const STALE_MS = 2 * 60 * 60 * 1000; // the lock script's own: a lock older than this is broken by the next `take`
 const MAIN = /^(main|master)$/;
@@ -301,7 +303,7 @@ function files(w, from) {
 }
 
 /** What a step runs, for the PC lock: 'held' (needs this chat to hold it), 'free' (needs no one else to), or null. */
-export function lockNeed(all, q = []) {
+export function lockNeed(all, q = [], cwd = process.cwd()) {
   // a redirect ends the command's own words: `npx vitest run > out.log` names no test file (a quoted ">…" is a word)
   const cut = redirectAt(all, q);
   const w = cut < 0 ? all : all.slice(0, cut);
@@ -314,19 +316,22 @@ export function lockNeed(all, q = []) {
     if (w[p] === 'timeout') { p += 2; continue; }                         // timeout <seconds> <command>
     break;
   }
-  return needAt(w, p);
+  return needAt(w, p, cwd);
 }
+// Ignore quoted examples (including the disposable scripts in the tests).
+const launches = source => /\.launch(?:Server|PersistentContext)?\s*\(/.test(
+  String(source).replace(/'(?:\\.|[^'\\\r\n])*'|"(?:\\.|[^"\\\r\n])*"/g,'""'))
 /** The lock a command needs when its tool sits at word `p`. */
-function needAt(w, p) {
+function needAt(w, p, cwd) {
   const t = basename(w[p] || '').toLowerCase().replace(/\.(cmd|exe)$/, '');
   if (t === 'npm' || t === 'pnpm') {
     // skip npm's own options (and their values) before the command, and after `run` before the script
     let k = p + 1; const skip = () => { while (k < w.length && w[k].startsWith('-')) { if (VALUED.test(w[k])) k++; k++; } };
     skip(); let script = w[k];
     if (script === 'run' || script === 'run-script') { k++; skip(); script = w[k]; }
-    if (script === 'exec' || script === 'x' || script === 'dlx') { k++; while (k < w.length && w[k].startsWith('-')) k++; return needAt(w, k); }
+    if (script === 'exec' || script === 'x' || script === 'dlx') { k++; while (k < w.length && w[k].startsWith('-')) k++; return needAt(w, k, cwd); }
     const f = script ? files(w, k + 1) : [];
-    if (['ci', 'install', 'i'].includes(script) && !['run','run-script'].includes(w[p+1])) return 'install';
+    if (npmInstall(w.slice(p+1))) return 'install';
     if (script === 'test' || script === 't') return f.length === 1 ? 'free' : 'held';
     if (script === 'test:e2e' || script === 'e2e:quick') return f.length === 1 ? 'free' : 'held';
     if (['e2e:board','smoke:tracker','perf','probes:adapted'].includes(script)) return 'held';
@@ -334,17 +339,40 @@ function needAt(w, p) {
     if (['build','build:powerapps','pc'].includes(script)) return 'free';
     return null;
   }
-  if (t === 'npx') { let k = p + 1; while (k < w.length && w[k].startsWith('-')) { if (/^(-p|--package)$/.test(w[k])) k++; k++; } return needAt(w, k); }
+  if (t === 'npx') { let k = p + 1; while (k < w.length && w[k].startsWith('-')) { if (/^(-p|--package)$/.test(w[k])) k++; k++; } return needAt(w, k, cwd); }
   if (t === 'vitest') {
     const sub = w[p + 1];
     return files(w, sub === 'run' ? p + 2 : p + 1).length === 1 ? 'free' : 'held';
   }
   if (t === 'playwright') return w[p + 1] === 'test' ? (files(w, p + 2).length === 1 ? 'free' : 'held') : null;
   if (t === 'node') {
-    const walk = w.slice(p+1).find(x => /(?:^|\/)scripts\/handpass\/.*\.mjs$/i.test(x.replace(/\\/g,'/')))
-    if (walk && !w.slice(p+1,w.indexOf(walk)).some(x => /^(?:--import=)?(?:.*[\\/])?pc-browser\.mjs$/.test(x))) return 'walk'
-    const a = w.slice(p + 1).find(x => !x.startsWith('-'))?.replace(/\\/g, '/');
-    return a && /(^|\/)(tracker\/smoke\.mjs|probes\/(perf-port|run|adapted\/run-all)\.cjs|ci\/probes-gate\.mjs)$/.test(a) ? 'held' : null;
+    // Walk names after a sender or booking command are data.
+    let preload = false, a
+    for (let i = p+1; i < w.length; i++) {
+      const arg = w[i]
+      if (arg === '--') { a = w[i+1]; break }
+      if (/^(?:-e|-p|--eval|--print)(?:=|$)/.test(arg)) {
+        const source = arg.includes('=') ? arg.slice(arg.indexOf('=')+1) : w[i+1]
+        return !preload && launches(source) ? 'walk' : null
+      }
+      if (arg === '--import' || arg.startsWith('--import=')) {
+        const path = arg === '--import' ? w[++i] : arg.slice(9)
+        preload ||= /(?:^|[\\/])pc-browser\.mjs$/i.test(path)
+      } else if (/^(?:-r|--require|--(?:experimental-)?loader|--env-file(?:-if-exists)?|--conditions|-C|--input-type|--title|--test-name-pattern)$/.test(arg)) i++
+      else if (!arg.startsWith('-')) { a = arg; break }
+    }
+    a = a?.replace(/\\/g,'/')
+    if (/(?:^|\/)walk-send\.mjs$/i.test(a) && oldSender(resolve(cwd,nativePath(a)))) return 'old-sender'
+    if (!a || /(?:^|\/)scripts\/(?:ci\/walk-send|gatelock|pc-places)\.mjs$/i.test(a)) return null
+    if (/(^|\/)(tracker\/smoke\.mjs|probes\/(perf-port|run|adapted\/run-all)\.cjs|ci\/probes-gate\.mjs)$/.test(a)) return 'held'
+    if (!preload && /(?:^|\/)scripts\/(?:handpass|drawcheck)\/.*\.[cm]?js$/i.test(a)) return 'walk'
+    if (!preload && /\.[cm]?[jt]s$/i.test(a)) {
+      try {
+        const path = resolve(cwd,nativePath(a))
+        if (statSync(path).isFile() && launches(readFileSync(path,'utf8'))) return 'walk'
+      } catch {} // A dynamic script still needs the startup check.
+    }
+    return null
   }
   return null;
 }
@@ -359,23 +387,20 @@ function runPart(all, q, tool) {
 
 /** The reason to refuse a run for the PC lock, or null. */
 function lockVerdict(step, deps, tool) {
-  let need = lockNeed(step.w, step.q);
+  let need = lockNeed(step.w, step.q, step.cwd);
   if (!need) return null;
+  if (need === 'old-sender') return senderAdvice
   if (need === 'install' || need === 'walk') {
-    const top = deps.top?.(step.cwd)
+    const npm = step.w.findIndex(x=>/^p?npm(?:\.cmd|\.exe)?$/i.test(basename(x)))
+    const install = need === 'install' && npmInstall(step.w.slice(npm+1).map(nativePath),step.cwd)
+    const top = deps.top?.(install?.prefix || step.cwd) || deps.top?.(step.cwd)
     const port = top && resolve(top, 'raptor-port')
     if (need === 'install') {
-      if (!port || step.w.some(x => /^(?:-g|--global(?:=true)?)$/.test(x))) return null
-      let folder = resolve(step.cwd)
-      for (const [i, word] of step.w.entries()) {
-        if (word === '--prefix' || word === '-C') folder = resolve(step.cwd, nativePath(step.w[i+1] || '.'))
-        if (word.startsWith('--prefix=')) folder = resolve(step.cwd, nativePath(word.slice(9)))
-      }
-      if (folder !== port && !(process.platform === 'win32' && folder.toLowerCase() === port.toLowerCase())) return null
+      if (!port || !install || !targetsPackage(step.cwd,install.prefix,port)) return null
       if (deps.hasPC?.(port)) return 'INSTALL GUARD: from raptor-port run npm run pc -- ' +
-        (step.w.includes('ci') ? 'ci' : 'install') + ' with the same arguments to book a light place.'
+        install.command + ' with the same arguments to book a light place.'
     } else if (port && deps.hasPC?.(port)) {
-      return 'WALK GUARD: from raptor-port run node --import ./scripts/pc-browser.mjs scripts/handpass/<script>.mjs with the same arguments.'
+      return 'WALK GUARD: from raptor-port run node --import ./scripts/pc-browser.mjs <script> with the same arguments.'
     }
     // Older checkout: its own exclusive launcher exists even without the pc script.
     need = 'held'
@@ -408,7 +433,7 @@ function lockVerdict(step, deps, tool) {
 export function verdict(input, deps = realDeps) {
   const ti = input && input.tool_input;
   const cmd = ti && typeof ti.command === 'string' ? ti.command : '';
-  if (!cmd || (!/\bpush\b/.test(cmd) && !/vitest|playwright|npm|pnpm|smoke|probes|handpass/i.test(cmd))) return null;
+  if (!cmd || (!/\bpush\b/.test(cmd) && !/vitest|playwright|npm|pnpm|smoke|probes|handpass|node/i.test(cmd))) return null;
   const cwd = (input.cwd && nativePath(input.cwd)) || process.env.CLAUDE_PROJECT_DIR || process.cwd();
   let note = null;
   for (const step of steps(cmd, cwd, input.tool_name)) {

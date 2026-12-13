@@ -174,8 +174,9 @@ lands on the short form, which names the section here. The rulings behind each l
   `node scripts/gatelock.mjs exec "<branch> — <what>" -- <command>` (D976). `run` runs the whole gate set.
   Both return the PC when done. Add `--github` before `--` only for work the pull request can run. Then
   GO-GITHUB means use that run. Otherwise wait locally (`--wait` makes this explicit). A waiting exclusive lets
-  light jobs and extra browsers of an existing holder through. A running exclusive admits neither. A queue
-  entry expires after 30 minutes. Start a new request if still needed.
+  light jobs and extra browsers of an existing holder through. Once the first eligible exclusive has waited
+  2½ minutes and the walks end, it stops new light starts while current jobs finish. A running exclusive
+  admits neither. A queue entry expires after 30 minutes without renewal. Start a new request if still needed.
 - **Walks on the PC.** Build first. Set `HP_SHOTS` to the walk's own folder, clear `HP_URL`, set `WALK_PORT=auto`
   and run `node --import ./scripts/pc-browser.mjs scripts/handpass/<script>.mjs`. Direct launches need this preload or an exclusive. Each shared driver launch books one of 12 places. Overlapping opens in a script share one port (4600–4649). Close every browser. Two further places
   stay out of use. For a live walk set `WALK_LIVE=1` too. Start with fewer walkers if needed. After 12 minutes
@@ -196,12 +197,14 @@ lands on the short form, which names the section here. The rulings behind each l
   Use `--browsers <1–12>` for a different simultaneous count. The command queues that request for up to 2½ minutes.
   A longer or unknown wait sends it to GitHub, subject to the walk form's limits. Read the exit code.
   5 means places are held. Set `WALK_BOOKING` to the printed value on each driver in this wave and launch within
-  60 seconds. Each script redeems one place at its first launch. Additional opens book separately.
+  60 seconds. Each launch uses one remaining place, including a second browser in the same script.
+  A driver that used its reservation books further opens normally once the places run out.
   Repeat the send command for the remaining scripts or an expired booking. A dry run reserves nothing. 4 means
   GitHub started no walk machine within 2 minutes and the run was stopped, or a phone part of a script was refused
   there (D3993) — walk on the PC every script sent, or after a refusal each script the command names, whole, into a
   fresh folder (the pictures in `--out` may be partial), using the PC walk steps above.
-  3 means two sends are already out or reserved — wait for one or walk on the PC as for 4. 0 means walked green, the
+  3 means two sends are out or reserved, or an open copy has a different sender. Wait for a place, update
+  the older copies as described in `gates-and-deploy.md`, or walk on the PC as for 4. 0 means walked green, the
   pictures in `--out` (or a `--dry-run` passed); 1 it refused the send, a step or the walk failed, or a run may still
   be going — read what it printed and the run's page before walking it anywhere else; 2 a wrong command or a form it
   refused (a phone walk, a bad script or pictures folder). A send never takes or holds the lock. Not for a walk still

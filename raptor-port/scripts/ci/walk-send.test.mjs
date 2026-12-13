@@ -130,10 +130,13 @@ test('phone arguments stay on the PC', () => {
   for (const args of ['D', 'desk', 'Desktop', 'extra DESK']) assert.deepEqual(why(args), [])
 })
 
-// The build on GitHub omits the whole handpass folder. Read those same files from its commit there.
+// The build only restores the driver. Resolve each missing fixture from the commit.
 const walkDisk = {
-  isFile: p => existsSync(p) || !existsSync('scripts/handpass'),
-  read: p => existsSync('scripts/handpass') ? readFileSync(p, 'utf8')
+  isFile: p => {
+    if (existsSync(p)) return true
+    try { execFileSync('git',['cat-file','-e','HEAD:raptor-port/'+p]); return true } catch { return false }
+  },
+  read: p => existsSync(p) ? readFileSync(p, 'utf8')
     : execFileSync('git', ['show', 'HEAD:raptor-port/' + p], { encoding: 'utf8' }),
 }
 const sizes = (scripts, args, disk = walkDisk) => sendForm({ scripts, args, port: '4196', pictures }, disk).why
@@ -251,8 +254,11 @@ function fixture(t, options = {}) {
   const run = (cmd, args) => {
     const action = cmd === 'gh' ? args[0] === 'api' ? 'jobs' : args[1] : args[0]
     calls.push([cmd, ...args])
+    if (action === 'status') clock += options.checkMs ?? 0
+    if (cmd === 'gh' && action === 'run') options.onDispatch?.()
     if (cmd === process.execPath) return ok(locks.shift() ?? { held: false })
     if (cmd === 'git') {
+      if (action === 'worktree') return ok(options.worktrees ?? '')
       if (action === 'rev-parse') return ok(commit)
       if (action === 'status') return ok(options.dirty || '')
       if (action === 'ls-files') return ok(options.untracked || '')
@@ -776,4 +782,32 @@ test('A M3 sender bounds a hung command',async () => {
   const { runCommand } = await import('./walk-send.mjs')
   const r = runCommand(process.execPath,['-e','setInterval(()=>{},500)'], {timeout:100})
   assert.equal(r.error?.code,'ETIMEDOUT')
+})
+
+test('R2 M5 cutoff during local checks closes WAIT before dispatch',async t=>{
+  const root=mkdtempSync(join(tmpdir(),'walk-cutoff-'))
+  t.after(()=>rmSync(root,{recursive:true,force:true}))
+  const pc=createPC({root,lock:join(root,'lock'),branch:'test'})
+  const events=[]
+  pc.request=async()=>({answer:'WAIT',id:'local'})
+  pc.close=id=>events.push('close '+id)
+  const f=fixture(t,{pc,locks:[],checkMs:CUTOFF_MS+1,onDispatch:()=>events.push('dispatch')})
+  assert.equal(await f.send(),0)
+  assert.deepEqual(events,['close local','dispatch'])
+  assert.deepEqual(f.cancels(),[])
+  assert.equal(f.pushes().length,2)
+  assert.equal(pc.snapshot().sends.length,0)
+  assert.ok(existsSync(join(f.out,'jobs.json')))
+})
+
+test('R2 M6 no new dispatch with a legacy sender in an open checkout',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'other checkout-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const path=join(dir,'raptor-port','scripts','ci')
+  fs.mkdirSync(path,{recursive:true})
+  writeFileSync(join(path,'walk-send.mjs'),'// counts remote runs alone')
+  const f=fixture(t,{worktrees:'worktree '+dir+'\0HEAD 123\0\0'})
+  assert.equal(await f.send(),3,'mixed senders allowed')
+  assert.deepEqual(f.pushes(),[])
+  assert.ok(!f.calls.some(c=>c[1]==='workflow'))
 })

@@ -3,14 +3,22 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import cp from 'node:child_process'
-import { syncBuiltinESMExports } from 'node:module'
+import { createRequire, syncBuiltinESMExports } from 'node:module'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { EventEmitter, once } from 'node:events'
 import { setTimeout as sleep } from 'node:timers/promises'
-import setupBrowser, { createPC, browserRequest, startJob } from './pc-places.mjs'
-import { tryTake, status, keepBeating } from './gatelock.mjs'
+import setupBrowser, { createPC, liveDriver, browserRequest, startJob } from './pc-places.mjs'
+import { tryTake, status, keepBeating, release } from './gatelock.mjs'
 import { launchWalk, walkAddress } from './handpass/walk-late.mjs'
+
+test('R2 M7 PR build runs both suites with the walk driver', () => {
+  const workflow = fs.readFileSync('../.github/workflows/deploy.yml', 'utf8')
+  const build = workflow.split(/^  build:/m)[1].split(/^  [\w-]+:/m)[0]
+  assert.ok(build.includes('run: node --test scripts/pc-fixes.test.mjs ../.claude/hooks/push-guard.test.mjs'),
+    'PR build omits the booking and guard tests')
+  assert.match(build, /!\/raptor-port\/scripts\/handpass\/\s+\/raptor-port\/scripts\/handpass\/walk-late\.mjs/)
+})
 
 const light = { type: 'light', kind: 'build' }, walk = { type: 'walk' }, heavy = { type: 'exclusive' }
 function fixture(t) {
@@ -25,13 +33,17 @@ function fixture(t) {
   const old = process.env
   process.env = { ...old, ...env }
   for (const k of ['CI','WALK_LIVE','WALK_BOOKING','RAPTOR_GATE_HOLDER']) delete process.env[k]
-  t.after(() => { process.env = old; fs.rmSync(dir, { recursive: true, force: true }) })
+  const cleanup=[]
+  t.after(() => {
+    try { for (const close of cleanup) close() }
+    finally { process.env = old; fs.rmSync(dir, {recursive:true,force:true,maxRetries:3}) }
+  })
   function edit(fn) {
     const data = JSON.parse(fs.readFileSync(file))
     fn(data)
     fs.writeFileSync(file, JSON.stringify(data))
   }
-  return { pc, opts, lock, dir, root, file, messages, edit, advance: ms => now += ms }
+  return { pc, opts, lock, dir, root, file, messages, edit, cleanup, advance: ms => now += ms }
 }
 function patch(t, mod, name, wrap) {
   const original = mod[name]
@@ -290,7 +302,8 @@ test('A L1 F M4 walk guide states both port choices and live mode', () => {
   assert.ok(!guide.includes('still fall back to 4173'))
 })
 
-test('A H5 launcher dies before registration', async t => {
+const windows = { skip: process.platform !== 'win32' && 'Windows job supervisor' }
+test('A H5 launcher dies before registration', windows, async t => {
   const {dir,pc}=fixture(t)
   const preload=join(dir,'cut.cjs'), npm=join(dir,'probe.cjs'), mark=join(dir,'work')
   fs.writeFileSync(npm, "require('fs').writeFileSync("+JSON.stringify(mark)+",'started')")
@@ -301,12 +314,12 @@ test('A H5 launcher dies before registration', async t => {
   `)
   const env = Object.fromEntries(Object.entries(process.env).filter(([k])=>k.toLowerCase()!=='npm_execpath'))
   const child=cp.spawn(process.execPath,['-r',preload,'--import','./scripts/pc-test-cpu.mjs','scripts/pc-places.mjs','install'],{
-    env:{...env,npm_execpath:npm},windowsHide:true,stdio:'inherit'})
+    env:{...env,npm_execpath:npm,TMP:dir,TEMP:dir},windowsHide:true,stdio:'inherit'})
   assert.equal((await once(child,'exit'))[0],17)
   await sleep(800)
   assert.ok(!fs.existsSync(mark) || pc.snapshot().held.length, 'unregistered child did work')
 })
-test('A H5 shell exit cannot abandon a running descendant', async t => {
+test('A H5 shell exit cannot abandon a running descendant', windows, async t => {
   const {dir,pc}=fixture(t)
   const file=join(dir,'child.cjs'), ready=join(dir,'alive'), done=join(dir,'done')
   fs.writeFileSync(file,`
@@ -375,13 +388,17 @@ test('A H6 F M3 hookless direct launch never starts beside twelve',async t=>{
   assert.match(r.stderr,/WAIT|exclusive/)
 })
 
-test('A H4 recover only a stale empty legacy publication', async t=>{
+test('A H4 recover only a confirmed abandoned legacy publication', async t=>{
   const {lock,pc}=fixture(t)
   fs.mkdirSync(lock)
   const waiting=await pc.request(light)
   assert.equal(waiting.answer,'WAIT')
   const old=new Date(Date.now()-20000)
   fs.utimesSync(lock,old,old)
+  // R2 H4 supersedes automatic 10-second recovery. Only the operator
+  // can confirm the old writer is gone and request a hand release.
+  assert.equal((await pc.retry(waiting.id)).answer,'WAIT')
+  assert.equal(release(lock,false),true)
   assert.equal((await pc.retry(waiting.id)).answer,'GRANTED')
 })
 test('A H3 Windows denies replacement during close', {skip:process.platform!=='win32'}, async t=>{
@@ -478,4 +495,251 @@ test('F H1 renewal recovers a dead mutex owner', async t => {
   fs.mkdirSync(join(root,'mutex'))
   fs.writeFileSync(join(root,'mutex','2147483647-1-dead'),'')
   assert.ok(pc.touch(ticket.id) || pc.touch(ticket.id),'dead mutex blocked renewals')
+})
+
+for (const kind of ['scratch','CommonJS','drawing']) test('R2 H2 full PC blocks '+kind, async t => {
+  const {pc,dir}=fixture(t)
+  await pc.request({...walk,places:12})
+  const args=['--import','./scripts/pc-test-cpu.mjs','--import','./scripts/pc-browser.mjs']
+  const esm = join(dir,'scratch.mjs'), cjs=join(dir,'scratch.cjs')
+  const missing = join(dir,'does-not-exist')
+  const launch = '.launch({executablePath:'+JSON.stringify(missing)+'})'
+  fs.writeFileSync(esm,"import { chromium } from "+JSON.stringify(import.meta.resolve('playwright'))+";await chromium"+launch)
+  fs.writeFileSync(cjs,"require("+JSON.stringify(createRequire(import.meta.url).resolve('playwright'))+").chromium"+launch)
+  const spec=join(dir,'spec.mjs')
+  fs.writeFileSync(spec,'export default { states: [] }')
+  const command = kind==='drawing' ? ['scripts/drawcheck/check.mjs',spec,'--out',join(dir,'out')] : [kind==='scratch'?esm:cjs]
+  // Fail closed even before the fix. A stand-in stops the actual launch in the drawing check.
+  const stop=join(dir,'stop.cjs')
+  fs.writeFileSync(stop,"require("+JSON.stringify(createRequire(import.meta.url).resolve('playwright-core'))+").chromium.launch=()=>{throw Error('browser reached')}")
+  const r=cp.spawnSync(process.execPath,['-r',stop,...args,...command],{encoding:'utf8',timeout:6500})
+  assert.ok(/WAIT/.test(r.stderr) && !/browser reached|does-not-exist/.test(r.stderr),kind+' reached launch without waiting: '+r.stderr.slice(0,160))
+})
+
+test('R2 H3 startup resolves npm aliases, parent packages and prefix',async t=>{
+  const {dir,pc}=fixture(t)
+  const cli=join(dir,'npm-cli.js')
+  fs.writeFileSync(cli,"console.log('install started')")
+  await pc.request(heavy)
+  const run=(cwd,...args)=>cp.spawnSync(process.execPath,['--import',new URL('./pc-browser.mjs',import.meta.url).href,cli,...args],{cwd,encoding:'utf8',timeout:5000})
+  for(const [cwd,...args] of [['src','ci'],['.','add','sharp'],['.','clean-install'],[dir,'--prefix',resolve('.'),'ic'],['src','-C','..','i']]){
+    const r=run(cwd,...args)
+    assert.ok(r.status===1 && /npm run pc/.test(r.stderr) && !r.stdout, args.join(' ')+' started in '+cwd+': '+r.stdout+r.stderr)
+  }
+  fs.writeFileSync(join(dir,'package.json'),'{}')
+  assert.equal(run(dir,'ci').status,0)
+  assert.equal(run('.','--prefix',dir,'add','test').status,0)
+})
+
+test('R2 H4 delayed legacy writer retains its directory', async t => {
+  const {lock,pc}=fixture(t)
+  // Legacy tryTake paused between mkdir and writeFile. Age the directory
+  // on the clock used by status(), then resume the exact second operation.
+  fs.mkdirSync(lock)
+  const old=new Date(Date.now()-11000)
+  fs.utimesSync(lock,old,old)
+  const next=await pc.request(walk)
+  fs.writeFileSync(join(lock,'owner.txt'),'old — test\nsession: old\n')
+  assert.equal(next.answer,'WAIT','old writer and walk both entered')
+  assert.equal((await pc.retry(next.id)).answer,'WAIT')
+  fs.unlinkSync(join(lock,'owner.txt'))
+  fs.rmdirSync(lock)
+  assert.equal((await pc.retry(next.id)).answer,'GRANTED')
+})
+
+test('R2 H5 M1 M2 holder finishes through a blocked walk and a stranded mutex',async t=>{
+  const {pc,opts,advance,root}=fixture(t)
+  const second=createPC({...opts,session:'two'}), third=createPC({...opts,session:'three'})
+  const first=await pc.request(walk)
+  const ex=await second.request(heavy)
+  const later=await third.request(walk)
+  assert.deepEqual([ex.answer,later.answer,pc.snapshot().free],['WAIT','WAIT',11])
+  const more=await pc.request(walk)
+  assert.equal(more.answer,'GRANTED','holder blocked by third chat')
+  for(let i=0;i<31;i++){
+    advance(60000)
+    assert.equal((await second.retry(ex.id)).answer,'WAIT')
+    assert.equal((await third.retry(later.id)).answer,'WAIT')
+  }
+  const build=await third.request(light)
+  assert.equal(build.answer,'GRANTED')
+  fs.mkdirSync(join(root,'mutex'))
+  assert.equal(pc.touch(first.id),true)
+  pc.close(more.id); pc.close(first.id)
+  assert.equal((await second.retry(ex.id)).answer,'WAIT')
+  third.close(build.id)
+  assert.equal((await second.retry(ex.id)).answer,'GRANTED')
+  assert.equal((await third.retry(later.id)).answer,'WAIT')
+  second.close(ex.id)
+  assert.equal((await third.retry(later.id)).answer,'GRANTED')
+})
+
+test('R2 M1 polling survives 31 minutes but abandonment expires', async t=>{
+  const {pc,advance,opts}=fixture(t)
+  const other=createPC({...opts,session:'other'})
+  const a=await pc.request(walk)
+  const b=await other.request(heavy)
+  const c=await other.request(walk)
+  for(let i=0;i<31;i++) {
+    advance(60000)
+    assert.equal((await other.retry(b.id)).answer,'WAIT')
+  }
+  assert.ok(!pc.snapshot().queue.some(q=>q.id===c.id))
+  pc.close(a.id)
+  assert.equal((await other.retry(b.id)).answer,'GRANTED')
+})
+
+test('R2 M1 overlapping light jobs drain for the oldest exclusive',async t=>{
+  const {pc,advance,opts}=fixture(t)
+  const other=createPC({...opts,session:'other'})
+  let active=await pc.request(light)
+  const ex=await other.request(heavy)
+  let entered=false
+  for(let i=0;i<31;i++){
+    const next=await pc.request(light)
+    if(!i) assert.equal(next.answer,'GRANTED')
+    pc.close(active.id)
+    advance(60000)
+    if((await other.retry(ex.id)).answer==='GRANTED'){
+      assert.equal(next.answer,'WAIT')
+      assert.equal(pc.snapshot().light.length,0)
+      other.close(ex.id)
+      assert.equal((await pc.retry(next.id)).answer,'GRANTED')
+      entered=true
+      break
+    }
+    assert.equal(next.answer,'GRANTED')
+    active=next
+  }
+  assert.ok(entered,'exclusive starved')
+})
+
+test('R2 M2 a live press recovers after death between unlink and rmdir', async t=>{
+  const {pc,advance,root,cleanup}=fixture(t)
+  const ticket=await pc.request({type:'live'})
+  const ensure=liveDriver(pc,ticket)
+  cleanup.push(()=>ensure.close(false))
+  advance(4000)
+  const r=cp.spawnSync(process.execPath,['--input-type=module','-e',`
+    import fs from 'node:fs'
+    import { syncBuiltinESMExports } from 'node:module'
+    import { atomic } from './scripts/pc-places.mjs'
+    fs.rmdirSync=()=>process.exit(17)
+    syncBuiltinESMExports()
+    atomic(process.argv[1],()=>{})
+  `,root],{windowsHide:true})
+  assert.equal(r.status,17)
+  assert.deepEqual(fs.readdirSync(join(root,'mutex')),[])
+  // Break the retry loop after the bound so even a failure cleans up.
+  let attempts=0
+  const touch=pc.touch
+  pc.touch=id=>{ if(++attempts>30) throw Error('live press stuck at empty mutex'); return touch(id) }
+  assert.equal((await ensure()).id,ticket.id)
+})
+
+for(const method of ['mouseMove','dispatchEvent']) test('R2 M3 expired '+method+' waits for rebooking',async t=>{
+  const {pc,advance,opts,cleanup}=fixture(t)
+  process.env.WALK_LIVE='1'
+  const sent=[]
+  const connection={sendMessageToServer:(_,name)=>sent.push(name)}
+  const browser=Object.assign(new EventEmitter(),{_connection:connection})
+  await launchWalk(null,{launch:async()=>browser},{},pc,preview)
+  cleanup.push(()=>browser.emit('disconnected'))
+  advance(720001)
+  const other=createPC({...opts,session:'two'})
+  const ex=await other.request(heavy)
+  assert.equal(ex.answer,'GRANTED')
+  const send=name=>connection.sendMessageToServer({_parent:browser},name)
+  await send('screenshot')
+  let waiting=false, resume
+  const book=pc.book
+  pc.book=async job=>{
+    assert.equal((await pc.request(job).then(r=>{pc.close(r.id,false);return r})).answer,'WAIT')
+    waiting=true
+    await new Promise(resolve=>resume=resolve)
+    return book(job)
+  }
+  const action=send(method)
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.deepEqual(sent,['screenshot'],method+' reached browser during exclusive')
+  assert.ok(waiting)
+  other.close(ex.id)
+  resume()
+  await action
+  assert.deepEqual(sent,['screenshot',method])
+})
+
+test('R2 M4 one script spends both reserved places before ordinary admission',async t=>{
+  const {pc,opts,advance,cleanup}=fixture(t)
+  const other=createPC({...opts,session:'two'})
+  const ten=await other.request({...walk,places:10})
+  const pool=await pc.request({...walk,places:2,pool:true})
+  process.env.WALK_BOOKING=pool.id
+  pc.book=async job=>{
+    const result=await pc.request(job)
+    assert.equal(result.answer,'GRANTED','waiting for own reservation')
+    return result
+  }
+  const open=()=>launchWalk(null,fakeEngine,{},pc,preview)
+  const first=await open()
+  cleanup.push(()=>first.emit('disconnected'))
+  advance(1)
+  const second=await open()
+  cleanup.push(()=>second.emit('disconnected'))
+  assert.equal(pc.snapshot().free,0)
+  assert.ok(!pc.snapshot().held.some(h=>h.pool))
+  other.close(ten.id)
+  const ordinary=await open()
+  assert.equal(pc.snapshot().free,9)
+  ordinary.emit('disconnected')
+})
+
+test('R2 H6 Tracker refuses a supervised keep and releases a separate preview',windows,async t=>{
+  const {dir,pc,lock}=fixture(t)
+  const {createServer}=await import('node:http')
+  const server=createServer((_,res)=>res.end('preview')).listen(0,'127.0.0.1')
+  t.after(()=>server.close())
+  await once(server,'listening')
+  const url='http://127.0.0.1:'+server.address().port
+  const stub=join(dir,'probe.cjs')
+  // Exercise the real smoke entry point, stopping before build or browser work.
+  fs.writeFileSync(stub,`
+    const cp=require('node:child_process')
+    cp.spawn=()=>{throw Error('unexpected build')}
+    require('node:module').syncBuiltinESMExports()
+    require(${JSON.stringify(createRequire(import.meta.url).resolve('@playwright/test'))}).chromium.launch=async()=>{
+      const ok=require('node:fs').existsSync(process.env.RAPTOR_GATE_LOCK)
+      process.exit(ok && (await (await fetch(process.env.APP_URL)).text())==='preview'?0:19)
+    }
+  `)
+  const run=async address=>{
+    const child=cp.spawn(process.execPath,['--import','./scripts/pc-test-cpu.mjs','scripts/gatelock.mjs','exec','test — preview','--',
+      process.execPath,'-r',stub,'scripts/tracker/smoke.mjs','--keep'],{env:{...process.env,APP_URL:address},timeout:14000,windowsHide:true})
+    let output=''
+    for(const pipe of [child.stdout,child.stderr])pipe.on('data',chunk=>output+=chunk)
+    const [code]=await once(child,'close')
+    assert.ok(!fs.existsSync(lock) && !pc.snapshot().exclusive,output)
+    return {code,output}
+  }
+  const own=await run('')
+  assert.match(own.output,/APP_URL/,'--keep reached build inside supervisor')
+  assert.equal(own.code,1)
+  const external=await run(url)
+  assert.equal(external.code,0,external.output)
+  assert.equal(await (await fetch(url)).text(),'preview')
+})
+
+test('R2 M6 old sender cannot dispatch past two invisible reservations',t=>{
+  const {pc,dir}=fixture(t)
+  assert.ok(pc.send('walk/a',[]))
+  assert.ok(pc.send('walk/b',[]))
+  const path=join(dir,'scripts/ci')
+  fs.mkdirSync(path,{recursive:true})
+  const old=join(path,'walk-send.mjs')
+  // Step 1's send decision with an empty remote list, no real git or gh.
+  fs.writeFileSync(old,"const runs=[]; if(runs.filter(r=>r.headBranch.startsWith('walk/') && r.status!=='completed').length<2) console.log('dispatch')")
+  const r=cp.spawnSync(process.execPath,['--import','./scripts/pc-browser.mjs',old,'--anyway'],{encoding:'utf8'})
+  assert.doesNotMatch(r.stdout,/dispatch/,'legacy third dispatch')
+  assert.match(r.stderr,/sender/)
+  assert.equal(pc.snapshot().sends.length,2)
 })

@@ -45,6 +45,7 @@ import { join, dirname, posix, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkScripts, checkInputs, jobTimes, shown, checkZone, ZONE_RE } from './walk-trial.mjs'
 import { createPC, CUTOFF_MS, MAX_SENDS } from '../pc-places.mjs'
+import { mixedSender, senderAdvice } from '../pc-sender.mjs'
 export { CUTOFF_MS, MAX_SENDS }
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -351,6 +352,8 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
   }
 
   // 3. the GitHub checks
+  const old = mixedSender(must('git',['worktree','list','--porcelain','-z'],'checking open walk senders'))
+  if (old) { log(senderAdvice + ' Different copy: ' + old); return 3 }
   const runs = JSON.parse(gh(['run', 'list', '--workflow', 'walk-trial.yml', '--limit', '100', '--json', 'headBranch,status'], 'listing the walk runs'))
   const workflowText = must('git', ['show', `${commit}:.github/workflows/walk-trial.yml`], 'reading the walk job')
   const zone = zoneOf(new Date().getTimezoneOffset())
@@ -413,7 +416,7 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
   }
 
   // An accepted request can still be pending. Never start a local copy until the remote one has stopped.
-  async function cancel({ databaseId, url }) {
+  async function cancelRemote({ databaseId, url }) {
     try {
       gh(['run', 'cancel', String(databaseId)], 'stopping the walk')
       for (let attempt = 0; attempt < 30; attempt++) {
@@ -475,7 +478,7 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
       }
       if (!remote) log(runWarning())
     }
-    if (remote && !finished) stopped = await cancel(remote)
+    if (remote && !finished) stopped = await cancelRemote(remote)
     if (finished || stopped) onSettled()
     const d = run('git', ['push', `--force-with-lease=${ref}:${commit}`, 'origin', '--delete', ref])
     log(d.status === 0 ? `spare branch ${branch} deleted` : `could not delete ${branch}. Check who owns it before removing it.`)

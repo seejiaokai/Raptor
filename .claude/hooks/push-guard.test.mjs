@@ -432,3 +432,56 @@ test('F M3 A H6 direct walks need admission', () => {
   const cmd = 'node scripts/handpass/sn-cover.mjs'
   assert.ok(refused(verdict(call(cmd,'/repo/raptor-port'),world())), 'direct walk passed')
 })
+
+test('R2 H1 send and exclusive arguments are not local walks', () => {
+  const deps = { ...world({ lock: {owner:'other — tests',ageMs:1} }), top: () => '/repo', hasPC: () => true }
+  const a = 'scripts/handpass/a.mjs'
+  for (const tool_name of ['Bash','PowerShell']) {
+    const check = command => verdict({ ...call(command), tool_name }, deps)
+    for (const scripts of [a, a+' scripts/handpass/b.mjs']) {
+      const send = 'node scripts/ci/walk-send.mjs --chat 391 --scripts "'+scripts+'" --pictures docs/img/handpass/example --out D:/raptor-work/391/walks/2026-12-13-test'
+      assert.equal(check('cd "/repo/raptor-port" && '+send),null,tool_name+' send blocked')
+    }
+    assert.equal(check('node scripts/gatelock.mjs exec "job" -- node '+a),null)
+    assert.ok(refused(check('node --require preload.cjs --trace-warnings '+a)))
+    assert.equal(check('node --import ./scripts/pc-browser.mjs '+a),null)
+  }
+})
+
+test('R2 H2 guard catches drawing and scratch launches', t => {
+  const dir = mkdtempSync(join(tmpdir(),'scratch-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  writeFileSync(join(dir,'try.cjs'),"require('playwright').chromium.launch()")
+  for (const file of ['try.cjs','scripts/drawcheck/check.mjs','scripts/handpass/try.cjs']) {
+    assert.ok(refused(verdict(call('node '+file,dir),world())),file+' allowed')
+    assert.equal(verdict(call('node --import ./scripts/pc-browser.mjs '+file,dir),world()),null)
+  }
+})
+
+test('R2 H3 guard resolves npm aliases, parent packages and prefix', t => {
+  const dir = mkdtempSync(join(tmpdir(),'install-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const port = join(dir,'raptor-port'), src = join(port,'src')
+  mkdirSync(src,{recursive:true})
+  writeFileSync(join(port,'package.json'),'{}')
+  const deps = { ...world(),top:()=>dir,hasPC:()=>true }
+  for (const [cwd,cmd] of [[src,'npm ci'],[port,'npm add a'],[port,'npm clean-install'],[dir,'npm --prefix raptor-port ic'],[src,'npm -C .. i']])
+    assert.ok(refused(verdict(call(cmd,cwd),deps)),cmd+' allowed')
+  writeFileSync(join(src,'package.json'),'{}')
+  assert.equal(verdict(call('npm ci',src),deps),null)
+})
+
+test('R2 M6 guard refuses a legacy sender before it starts',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'sender-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  mkdirSync(join(dir,'scripts/ci'),{recursive:true})
+  writeFileSync(join(dir,'scripts/ci/walk-send.mjs'),'// old sender')
+  const cmd='node scripts/ci/walk-send.mjs --anyway'
+  assert.ok(refused(verdict(call(cmd,dir),world())),'legacy sender allowed')
+  assert.equal(verdict(call(cmd,join(HERE,'../../raptor-port')),world()),null)
+})
+
+test('R2 M7 guard lets the booking tests run',()=>{
+  const cmd='node --test scripts/pc-fixes.test.mjs ../.claude/hooks/push-guard.test.mjs'
+  assert.equal(verdict(call(cmd,join(HERE,'../../raptor-port')),world()),null)
+})

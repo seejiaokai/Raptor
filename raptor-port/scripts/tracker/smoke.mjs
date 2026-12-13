@@ -16,7 +16,7 @@
  * (Raptor keeps a hidden .legend of its own earlier in the document).
  *
  *   npm run smoke:tracker                 build dist/, serve it, drive it, tear down
- *   npm run smoke:tracker -- --keep       leave the preview server running afterwards
+ *   To keep a preview, serve it separately and set APP_URL as below.
  *   APP_URL=http://localhost:4173/ npm run smoke:tracker     an already-running preview
  *
  * Chromium: the dev container's build at /opt/pw-browsers/chromium when
@@ -31,7 +31,12 @@ requireExclusive('npm run smoke:tracker');
 const PORT = process.env.SMOKE_PORT || 4179;
 const OWN_SERVER = !process.env.APP_URL;
 const URL = process.env.APP_URL || `http://localhost:${PORT}/`;
-const KEEP = process.argv.includes('--keep');
+// The Windows supervisor must wait for every descendant of this check.
+// Only a preview started outside its job can safely outlive it.
+if (OWN_SERVER && process.argv.includes('--keep')) {
+  console.error('Serve the build separately with npm run preview -- --port <port> --strictPort, then set APP_URL=http://localhost:<port>/ for the check.');
+  process.exit(1);
+}
 
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => {
@@ -69,11 +74,10 @@ if (OWN_SERVER) {
   console.log('building dist/ …');
   await run('npm', ['run', 'build']);
   /* the server's error output is kept (its last 4000 characters) so a server that
-     never comes up says why — before 12 Nov 26 it was thrown away. Not with --keep:
-     a server left running must not write into a pipe whose reader has exited. */
+     never comes up says why — before 12 Nov 26 it was thrown away. */
   let serverErr = '';
   server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'],
-    { stdio: KEEP ? 'ignore' : ['ignore', 'ignore', 'pipe'], shell: process.platform === 'win32' });
+    { stdio: ['ignore', 'ignore', 'pipe'], shell: process.platform === 'win32' });
   if (server.stderr) server.stderr.on('data', d => { serverErr = (serverErr + d).slice(-4000); });
   if (!await waitForServer(URL)) {
     console.error(`preview server never came up at ${URL}${server.exitCode !== null ? ` (it exited ${server.exitCode})` : ' (still running)'}`);
@@ -97,7 +101,7 @@ function killServer() {
   }
   try { server.kill(); } catch (_) {}
 }
-const stopServer = () => { if (server && !KEEP) killServer(); };
+const stopServer = () => { if (server) killServer(); };
 
 /* Tear down however the run ends, and REGISTER THIS BEFORE launching the
    browser: a check that times out throws before the teardown at the foot of
@@ -127,7 +131,6 @@ for (const sig of ['unhandledRejection', 'uncaughtException']) {
   process.on(sig, async e => {
     console.error(`\nsmoke aborted (${sig}):`, (e && e.stack) || e);
     await teardown();
-    if (KEEP && server) console.log(`preview left running at ${URL} (pid ${server.pid})`);
     process.exit(1);
   });
 }
@@ -5088,5 +5091,4 @@ await openTracker(pg); await pg.waitForSelector('#flowSvg .ball'); await pg.wait
 }
 console.log(`\n${pass} passed, ${fail} failed\n`);
 await teardown();
-if (KEEP && server) console.log(`preview left running at ${URL} (pid ${server.pid})`);
 process.exit(fail ? 1 : 0);

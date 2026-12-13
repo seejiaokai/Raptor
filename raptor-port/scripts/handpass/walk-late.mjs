@@ -12,12 +12,8 @@ export const walkAddress = browser => addresses.get(browser)
 let localPC, automatic, opening
 const rawLaunch = Symbol.for('raptor.bookedLaunch')
 const launch = (engine, options) => (engine[rawLaunch] || engine.launch).call(engine, options)
-let redeemed
 export function walkBooking() {
-  const id = process.env.WALK_BOOKING
-  if (!id || redeemed === id) return
-  redeemed = id
-  return id
+  return process.env.WALK_BOOKING
 }
 
 export async function launchWalk(base, engine, options, pc, preview) {
@@ -96,7 +92,7 @@ function protectPresses(browser, ensure) {
   guarded.add(connection)
   const send = connection.sendMessageToServer
   connection.sendMessageToServer = async function (target, method, ...args) {
-    if (/^(?:click|dblclick|tap|press|type|fill|check|uncheck|selectOption|setInputFiles|dragAndDrop|focus|hover|goto|reload|goBack|goForward|keyboard(?:Down|Up|InsertText|Type|Press)|mouse(?:Down|Up|Click|Wheel)|touchscreenTap)$/.test(method)) {
+    if (/^(?:click|dblclick|tap|press|type|fill|check|uncheck|selectOption|setInputFiles|dragAndDrop|dispatchEvent|focus|hover|goto|reload|goBack|goForward|keyboard(?:Down|Up|InsertText|Type|Press)|mouse(?:Down|Up|Click|Wheel|Move)|touchscreenTap)$/.test(method)) {
       for (let owner = target; owner; owner = owner._parent) {
         if (leases.has(owner)) { await leases.get(owner)(); break }
       }

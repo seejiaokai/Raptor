@@ -51,7 +51,8 @@ export function atomic(root, change, quick = false) {
   function recover(checkBirth = false) {
     try {
       const [owner] = readdirSync(dir)
-      if (!owner && quick) return // the owner is between unlink and rmdir
+      // The owner unlinks only after its change. Even a quick renewal
+      // can rmdir the empty directory. A successor publishes nonempty.
       if (owner) {
         const [pid, stamp] = owner.split('-').map(Number)
         if (alive(pid)) {
@@ -130,6 +131,9 @@ function ownBirth() {
   catch { return 'node:' + performance.timeOrigin }
 }
 const born = ownBirth()
+// A driver that already redeemed this wave can continue with ordinary
+// admissions after the last reserved place is spent or returned.
+const redeemed = new Map()
 
 // Step 5 removes this bridge. Never name a particular walk's PID or
 // session here: old code could break or release the others' hold with it.
@@ -178,7 +182,10 @@ function before(data, t) {
   const extending = !exclusive(t) && running(data).some(h => (h.ownerPid || h.pid) === t.pid && h.born === t.born && same(h,t))
   for (const q of waiting(data)) {
     if (q.id === t.id) break
-    if (exclusive(q) && (light(t) || extending)) continue
+    // Everything waiting behind this exclusive depends on the holder
+    // finishing. A further browser cannot wait behind that entire line.
+    if (exclusive(q) && extending && !light(t)) break
+    if (exclusive(q) && light(t) && !q.draining) continue
     if (exclusive(t) || exclusive(q) || light(t) === light(q)) ahead.push(q)
   }
   return ahead
@@ -238,14 +245,11 @@ export function createPC(options = {}) {
       }
       data.notes = data.notes.filter(n => time - (n.at ?? 0) < 7 * 86400000)
       let s = legacy(lock)
-      // An older taker may still be writing owner.txt. Only remove an
-      // empty folder after the same grace period as a manual release.
-      if (s?.owner === '(no owner.txt)' && s.ageMs > 10000) {
-        try { rmdirSync(lock); s = null } catch { s = legacy(lock) }
-      }
+      // An old branch may be suspended between mkdir and writing owner.txt.
+      // Elapsed time cannot prove that writer won't resume.
       const held = data.tickets.find(t => exclusive(t) && active(t))
       for (const t of [...data.tickets]) {
-        if (queued(t) && time - t.requested >= 30 * 60_000) { remove(t); continue }
+        if (queued(t) && time - t.last >= 30 * 60_000) { remove(t); continue }
         if (active(t) && t.pool) {
           if (time - t.started >= 60000) remove(t)
           continue
@@ -278,7 +282,7 @@ export function createPC(options = {}) {
       // An unmodified branch's exclusive is represented for this transaction
       // only. Preserve the old break-and-verify routine for an abandoned one.
       if (s && !isBridge(s) && !data.tickets.includes(held)) {
-        const why = breakReason(s)
+        const why = s.owner !== '(no owner.txt)' && breakReason(s)
         if (inspect && why && breakLock(lock, s)) {
           log(why === 'gone' ? 'gatelock: broke a lock whose run ended without releasing it' :
             'gatelock: broke a stale lock (no sign of life for ' + Math.round(s.ageMs / 60000) + ' min)')
@@ -373,8 +377,17 @@ export function createPC(options = {}) {
         t.last = time
         const holders = running(data)
         const pool = t.booking && holders.find(h => h.pool && h.id === t.booking && same(h,t))
-        if (t.booking && !pool) throw Error('Walk reservation expired or used. Run walk-send again.')
-        const granted = pool ? (cpu <= 90 && !holders.some(exclusive) ? 1 : 0) : !before(data, t).length && cpu <= 90 && capacity(t, holders)
+        if (t.booking && !pool) {
+          const driver = redeemed.get(t.booking)
+          if (!driver || !same(driver,t)) throw Error('Walk reservation expired or used. Run walk-send again.')
+          delete t.booking
+        }
+        const ready = !before(data, t).length && cpu <= 90
+        // Promote the first eligible exclusive after one cutoff. Only
+        // then, with all walks finished, stop refilling the light lane.
+        // Its normal renewal/death checks still bound the drain.
+        if (exclusive(t) && ready && time - t.requested >= CUTOFF_MS && holders.every(light)) t.draining = true
+        const granted = pool ? (cpu <= 90 && !holders.some(exclusive) ? 1 : 0) : ready && capacity(t, holders)
         const defer = () => {
           const wait = predict(data, t, history(), time)
           if (!t.wait && t.github && (exclusive(t) || cpu > 90 || wait == null ||
@@ -415,6 +428,7 @@ export function createPC(options = {}) {
           if (t.type === 'live') { t.ownerPid = t.pid; t.pid = null }
         }
         if (pool) {
+          redeemed.set(pool.id,identity)
           t.registered = t.requested
           t.requested = pool.requested
           t.github = pool.github

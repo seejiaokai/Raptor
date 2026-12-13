@@ -176,11 +176,24 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   lock. Leave it alone. If the last holder was killed, run `node scripts/gatelock.mjs status` here to clear dead
   tickets. The guard checks for dead holders after three missed beats. A hand hold still needs `beat`. An old
   branch's lock stops new admissions. Older unbooked single checks still need coordination until changeover.
+  An empty old lock can mean its owner paused before writing its name. Bookings leave it in place. Only after
+  confirming that process ended, use `node scripts/gatelock.mjs release` here. Never force a release from an old copy.
   Windows builds, wrapped installs and exclusive commands use the system .NET Framework compiler for a temporary
   job supervisor. A supervisor that cannot start refuses the command. Never run a parallel copy on that failure.
+  To keep a Tracker preview, build and serve it separately on a reserved port (`shipping-steps.md` §The checks).
+  Set `APP_URL=http://localhost:<port>/` for the exclusive smoke run. Without that address `--keep` is refused
+  before the build because the supervisor waits for every child, including a server left running.
+- **Two GitHub sends across all chats** (D3993). Finish earlier sends and bring the updated sender and its
+  booking scripts into every open checkout before switching over. The sender checks the Git worktree list
+  before reserving a send. A different sender stops it. The updated guard and startup check also refuse
+  an old sender. An old copy running alone with neither check sees only runs GitHub already lists. It can
+  exceed the limit. Keep it out of use, including separate clones that Git's worktree list cannot see.
 - **Install through `npm run pc -- ci` or `npm run pc -- install …`.** npm calls this project's preinstall too late.
-  The guard and the Codex guide's startup check catch bare installs in this checkout. A shell without either
-  can still start an uncounted install or direct browser. Use the wrappers even there.
+  The guard and startup check follow npm to the package from a subfolder and recognise aliases and `--prefix`.
+  A shell with neither protection can start an uncounted install or browser. Use the wrappers even there.
+  Run drawing checks and scratch scripts with `node --import ./scripts/pc-browser.mjs <script>` from
+  `raptor-port`. This books direct launches through the project's Playwright, including CommonJS. The guard
+  alone cannot see every indirect launch. A separate Playwright installation needs an exclusive run.
 - **Use a literal browser filename.** A broad filter needs an exclusive. Playwright starts its normal server before
   global setup, so on the PC setup itself serves the build on a strict port and sets the workers from the grant.
   A live walk checks each press through the Playwright connection. Recheck this on a Playwright upgrade. A walk
