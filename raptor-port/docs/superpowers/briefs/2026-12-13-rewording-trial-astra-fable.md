@@ -1,4 +1,4 @@
-# Rewording trial — Astra beside Fable on two rule lines Opus wrote (his D3995, chat 376, 13 Dec 26)
+# Rewording trial — Astra beside Fable on two rule lines Opus wrote (his D4007, chat 376, 13 Dec 26)
 
 Two lines Opus drafted for his rulings D4005 and D4006, each read once by a fresh Fable under D3473 (one run a line),
 then both read by GPT-6.3 Astra in one run under the same brief (`D:/raptor-work/376-fix/reword-brief.md`, the
