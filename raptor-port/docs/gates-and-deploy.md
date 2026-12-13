@@ -213,8 +213,9 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   **(2) While the gate set runs, nothing else runs on the PC** — not a build, a browser or a preview, and not a read-only
   reviewer or a research helper either: the tests that are unsteady under load do not care what kind of work takes the
   processor. Reviewers run while the builder is fixing; the gates run alone.
-  **(3) A `gatelock.mjs run` you STOP does not release the lock** — its release lives in the process you killed. Release
-  it yourself at once (`gatelock.mjs release`).
+  **(3) A `gatelock.mjs run` you STOP does not release the lock** — its release lives in the process you killed (only
+  a Ctrl-C lets it release by itself). Once its checks have stopped, release it yourself at once (`gatelock.mjs release
+  --failed`, so its cut-short length is not recorded as the kind's).
   **(4) A lock is stale after two hours with no sign of life, not two hours of age** ([GATELOCK-STALE-LIVE], 2 Nov 26).
   Its sign of life is the lock folder's time stamp: `run` and `exec` refresh it every minute while their command runs, so
   their lock never goes stale while it runs — up to 4 hours, after which they stop beating and say the command may be hung,
