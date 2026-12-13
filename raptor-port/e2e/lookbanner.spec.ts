@@ -1391,6 +1391,15 @@ for (const size of [{ width: 1000, height: 450 }, { width: 874, height: 402 }]) 
     await page.setViewportSize(size)
     await settled(page)
     const load = `${WEEK_BAR} [data-restore="0"]`
+    /* where Load falls depends on the machine's letters (GitHub's run of pull request 970: at 1000×450 its page could not
+       scroll Load down to the bar). So the window is made just short enough that Load, at the page's top, already
+       reaches 10px into the bar — the same squeeze on every machine */
+    const fit = await page.locator(load).evaluate((el: HTMLElement) => {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      const bar = document.querySelector('.hscroll.on')
+      return bar ? Math.floor(el.getBoundingClientRect().bottom + bar.getBoundingClientRect().height - 10) : 0
+    })
+    if (fit && fit < size.height) { await page.setViewportSize({ width: size.width, height: fit }); await settled(page) }
     expect(await pushUnderFootBar(page, load), 'the setup: Load sits partly under the foot scroll bar').toBe(true)
     await page.locator(load).evaluate((el: HTMLElement) => el.focus({ preventScroll: true }))
     await page.keyboard.press('Enter')
