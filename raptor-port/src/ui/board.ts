@@ -1932,8 +1932,9 @@ export function switchDraft(di: any, id: any, surface: Element | null = null) {
 }
 
 /* A keyboard load or switch can remove its own button. Remember the day it came from, even if the
-   unanswered input is for another day (D862). Each opening has its own list object, even when the
-   window stays up, so a later bell or sign-off list can never inherit this return. */
+   unanswered input is for another day (D862). Both keep that return across ✓ Done (D4004).
+   Each opening has its own list object, even when the window stays up, so a later bell or
+   sign-off list can never inherit this return. */
 const oilPlans = new WeakMap<NonNullable<typeof OILLIST>, { surface: Element; di: number; nav: number }>()
 export function noteOilPlan(surface: Element | null, di: number) {
   if (surface && OILLIST) oilPlans.set(OILLIST, { surface, di, nav: view.navGen() })
@@ -2484,4 +2485,15 @@ export function takeKeysIn(): boolean { const k = KEYSIN; KEYSIN = false; return
    click and the Done/Close buttons close the board through the exact same
    path rather than two copies of "SBDAY null, park the drawer" drifting
    apart. */
-export function closeScheduler() { KEYSIN = false; view.closeBoardState(); notify() }
+export function closeScheduler() {
+  KEYSIN = false
+  // D4004: ✓ Done hides the board and counts as navigation. After a keyboard load or switch,
+  // carry the return to the week only if it still belongs to the board's current day.
+  const day = view.SBDAY
+  const back = day == null ? undefined : takeOilPlan()
+  view.closeBoardState()
+  if (back?.surface.id === 'schedBoard' && back.di === day) {
+    noteOilPlan(document.getElementById('eWeek'), back.di)
+  }
+  notify()
+}

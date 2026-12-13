@@ -3425,6 +3425,8 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Principle:** a counter shared by parallel workers cannot be read from what is already published; claim it where the other workers can see the claim before their own work is published.
 met again 13 Dec 26: chat 378 (the count's bug check) was opened as "chat 376"; ListAgents showed 376 and 377 already taken by live chats' titles, so it took 378 and renamed its own title at once — the opening line's "check it against … the live chats" step caught it.
 
+Met again 13 Dec 26 (chat 387, [LOOK-CLOSE-377-LEADS] D4004): the opening line said "384 — 383 was the highest seen"; 384 had already been used that morning by a chat no longer live (its commits on its own branch, its files in `D:/raptor-work/384/`), and 385 and 386 were live. Found only when this chat's work folder turned out to hold another chat's files; the title was renamed to 387 and the files moved. Proposed guard, costing nothing extra: the new chat's first step takes the highest of three readings — the live chats' titles (ListAgents), `git log --all --since=<2 days> | grep -oiE "chat [0-9]+"`, and the `D:/raptor-work/` folder names — plus one; the opening line names no number of its own, only "the next free one".
+
 ### Observation 1335: A long prompt goes to a CLI agent on its input, not as an argument
 
 **Status:** OPEN

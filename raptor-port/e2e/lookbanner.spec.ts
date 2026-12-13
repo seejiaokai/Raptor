@@ -1368,3 +1368,120 @@ test.describe('D3296 phone', () => {
     expect(m.sunW, 'Sunday no narrower than Monday').toBe(m.monW)
   })
 })
+
+/* ---- [LOOK-CLOSE-377-LEADS] (a): the banner's landings under the week's foot scroll bar -------------------------------
+   The fresh Opus read of [LOOK-CLOSE-OTHER-KEYS] build 1 (F3), reproduced by chat 382 on 13 Dec 26: on a short window
+   the week's foot scroll bar (fixed at the window's foot at desktop widths) covered "Keep editing" after Load was armed
+   by the keys, and Load after Keep editing — the landing took the window's foot as the visible foot. At 1000×450 the
+   button's foot sat 5px under the bar, its ring 9px; at 874×402 (a phone on its side) 10px of the button. The design
+   guide: focus never hidden under a bar that stays. */
+const clearOfFootBar = (page: Page, sel: string) => page.locator(sel).first().evaluate((el: HTMLElement) => {
+  const r = el.getBoundingClientRect()
+  const bar = document.querySelector('.hscroll.on')
+  const top = bar ? bar.getBoundingClientRect().top : innerHeight
+  const ring = 4
+  return { under: r.bottom + ring > top, onTop: el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)), focused: document.activeElement === el }
+})
+/* the button's foot 10px into the bar, as far as the page can scroll; true when it is partly under the bar */
+const pushUnderFootBar = (page: Page, sel: string) => page.locator(sel).first().evaluate((el: HTMLElement) => {
+  const bar = document.querySelector('.hscroll.on')
+  if (!bar) return false
+  window.scrollBy({ top: el.getBoundingClientRect().bottom - (bar.getBoundingClientRect().top + 10), behavior: 'instant' })
+  return el.getBoundingClientRect().bottom > bar.getBoundingClientRect().top
+})
+for (const size of [{ width: 1000, height: 450 }, { width: 874, height: 402 }]) {
+  test(`LOOK-CLOSE-377-LEADS (a) ${size.width}×${size.height}: Keep editing and Load, pressed by the keys, land clear of the week's foot scroll bar`, async ({ page }) => {
+    await lookArmable(page, false)
+    await page.setViewportSize(size)
+    await settled(page)
+    const load = `${WEEK_BAR} [data-restore="0"]`
+    /* where Load falls depends on the machine's letters (GitHub's run of pull request 970: at 1000×450 its page could not
+       scroll Load down to the bar). So the window is made just short enough that Load, at the page's top, already
+       reaches 10px into the bar — the same squeeze on every machine */
+    const fit = await page.locator(load).evaluate((el: HTMLElement) => {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      const bar = document.querySelector('.hscroll.on')
+      return bar ? Math.floor(el.getBoundingClientRect().bottom + bar.getBoundingClientRect().height - 10) : 0
+    })
+    if (fit && fit < size.height) { await page.setViewportSize({ width: size.width, height: fit }); await settled(page) }
+    expect(await pushUnderFootBar(page, load), 'the setup: Load sits partly under the foot scroll bar').toBe(true)
+    await page.locator(load).evaluate((el: HTMLElement) => el.focus({ preventScroll: true }))
+    await page.keyboard.press('Enter')
+    const keep = `${WEEK_BAR} [data-restcancel="0"]`
+    await expect(page.locator(keep)).toBeFocused()
+    await expect.poll(() => clearOfFootBar(page, keep), 'Keep editing, its ring too, clear of the foot scroll bar')
+      .toEqual({ under: false, onTop: true, focused: true })
+    /* Keep editing put back under the bar, then pressed by the keys: Load must land clear too */
+    expect(await pushUnderFootBar(page, keep), 'the setup: Keep editing sits partly under the foot scroll bar').toBe(true)
+    await page.keyboard.press('Enter')
+    await expect(page.locator(load)).toBeFocused()
+    await expect.poll(() => clearOfFootBar(page, load), 'Load, its ring too, clear of the foot scroll bar')
+      .toEqual({ under: false, onTop: true, focused: true })
+  })
+}
+
+/* ---- his D4004 (13 Dec 26, "Q1 yes" — it restates D3999, question C1 "B", whole, a keyboard switch added): ✓ Done with
+   the OIL list still up, then the list closed by the keys ---------------------------------------------------------------
+   A keyboard load or a keyboard switch of plans on the board opens the OIL list; the board is closed by ✓ Done with the
+   list still up; the list is then closed by the keys. The board's selector is gone with the board: the keys go to that
+   day's plans selector on Edit Schedule's week, with the cyan ring (before D3999 they fell to the page — chat 377's walk,
+   C8; after a switch they still did until D4004 — chat 382's read, Q1). Every keyboard close of the list is read the
+   same, and every keyboard switch on the board — the plans list's row, the banner's "Switch to this plan", Manage plans'
+   Select (the agent's readings); a mouse close still moves nothing. */
+for (const way of ['Later', 'Escape', 'mouse Later'] as const) {
+  test(`D4004 (load): ✓ Done with the OIL list up, then ${way} — ${way === 'mouse Later' ? 'the keys not moved' : "the keys on the day's plans selector on the week"}`, async ({ page }) => {
+    await oilLoadReady(page)
+    await page.locator('#schedBoard [data-planmenu="4"]').first().click()
+    const pv = page.locator('[data-planpv]').first()
+    const ver = await pv.getAttribute('data-planpv')
+    await pv.click()
+    const load = page.locator(`#schedBoard button[data-restore="4"][data-rver="${ver}"]`).first()
+    await load.click()                                // arms (a mouse press — L1 untouched)
+    await load.focus()
+    await page.keyboard.press('Enter')                // the armed confirm, by the keys
+    const win = tid(page, 'win-oilday')
+    await expect(win).toBeVisible()
+    await page.locator('#sbDone').click()             // the board closed with the list still up
+    await expect(page.locator('#schedBoard')).toBeHidden()
+    await expect(win).toBeVisible()
+    if (way === 'mouse Later') await tid(page, 'odl-later').click()
+    else if (way === 'Later') { await tid(page, 'odl-later').focus(); await page.keyboard.press('Enter') }
+    else { await win.focus(); await page.keyboard.press('Escape') }
+    await expect(win).toHaveCount(0)
+    await settled(page); await settled(page)
+    if (way === 'mouse Later') await expect(page.locator('#eWeek [data-planmenu="4"]')).not.toBeFocused()
+    else {
+      await expect.poll(() => keysOn(page, 4), "the keys on Friday's plans selector, on the week").toEqual({ planMenu: true, onBoard: false })
+      await expect(page.locator('#eWeek [data-planmenu="4"]')).toBeFocused()
+      expect(await page.locator('#eWeek [data-planmenu="4"]').evaluate(e => e.matches(':focus-visible')), 'with the cyan ring (the keys\' ring)').toBe(true)
+    }
+  })
+}
+for (const door of ['plans menu', 'banner', 'Manage plans'] as const) {
+  test(`D4004 (switch): a keyboard switch (${door}) on the board opens the OIL list, ✓ Done, then Later by the keys — the keys on the day's plans selector on the week`, async ({ page }) => {
+    await oilLoadReady(page, true)                    // the board on Friday, Plan A in use; switching to Plan B puts the Training back
+    if (door === 'banner') {
+      await page.evaluate(() => { const w = window as any; w.setDayPreview(4, 'd:' + w.dayDrafts(4)[1].id) })
+      await page.locator('#schedBoard [data-draftgo="4"]').press('Space')
+    } else {
+      await page.locator('#schedBoard [data-planmenu="4"]').press('Enter')
+      if (door === 'plans menu') await page.locator('[data-plansel]').press('Enter')
+      else {
+        await page.locator('[data-planmanage]').press('Enter')
+        await page.locator('#draftsModal .tpl-tab').last().press('Enter')
+        await page.locator('#draftsModal').getByRole('button', { name: 'Select', exact: true }).press('Enter')
+      }
+    }
+    const win = tid(page, 'win-oilday')
+    await expect(win).toBeFocused()
+    await page.locator('#sbDone').click()             // the board closed with the list still up
+    await expect(page.locator('#schedBoard')).toBeHidden()
+    await expect(win).toBeVisible()
+    await tid(page, 'odl-later').press('Enter')
+    await expect(win).toHaveCount(0)
+    await settled(page); await settled(page)
+    await expect.poll(() => keysOn(page, 4), "the keys on Friday's plans selector, on the week").toEqual({ planMenu: true, onBoard: false })
+    await expect(page.locator('#eWeek [data-planmenu="4"]')).toBeFocused()
+    expect(await page.locator('#eWeek [data-planmenu="4"]').evaluate(e => e.matches(':focus-visible')), 'with the cyan ring (the keys\' ring)').toBe(true)
+  })
+}
