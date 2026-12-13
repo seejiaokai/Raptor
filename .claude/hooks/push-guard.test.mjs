@@ -509,7 +509,7 @@ test('S5 indirect walk needs inherited counting', () => {
   for (const tool_name of ['Bash','PowerShell']) {
     const check=command=>verdict({...call(command,cwd),tool_name},deps)
     const advice=check(cmd)?.refuse ?? ''
-    assert.match(advice,tool_name==='Bash' ? /NODE_OPTIONS/ : /--import=/)
+    assert.match(advice,/^WALK GUARD: run node --import=\S+pc-browser\.mjs scripts\/itflow\/capture\.mjs$/m)
     assert.equal(check(advice.replace('WALK GUARD: run ','')),null,tool_name)
   }
   assert.equal(verdict(call('node --import ./scripts/pc-browser.mjs scripts/itflow/capture.mjs',cwd),deps),null)
@@ -541,7 +541,7 @@ for (const [tool_name, settings] of [
   assert.ok(advice.includes(settings),advice)
   assert.ok(advice.startsWith(settings+'node --import='),advice)
   assert.match(advice,/--import=.*pc-browser\.mjs/)
-  assert.match(advice,/capture\.mjs 'my pictures'$/m)
+  assert.equal(advice.split('\n')[0].replace(/ --import=\S+/,''),settings+capture)
   assert.match(advice,/uncounted.*again with the PC free/i)
   assert.equal(check(advice),null)
 })
@@ -576,4 +576,22 @@ test('Fix3 5 explain unfamiliar options without changing the full-run guard', ()
   const result = verdict(call('npx playwright test e2e/geometry.spec.ts --new-option'),walkDeps)
   assert.match(result.refuse,/uncounted.*again with the PC free/i)
   assert.match(result.refuse,/full check run/)
+})
+
+for(const prefix of ['timeout 60 env PORT=4838 ','p=4838; PORT=$p ','export PORT=4838; unset PORT; ']){
+  test('Fix4 10 insert import after original node in '+prefix,()=>{
+    const check=cmd=>verdict(call(cmd,join(HERE,'../../raptor-port')),walkDeps)
+    const cmd=prefix+'node scripts/itflow/capture.mjs "$HOME/$p"'
+    const advice=check(cmd).refuse.split('\n')[0]
+    assert.match(advice,/^WALK GUARD: run .*node --import=/)
+    const suggested=advice.slice('WALK GUARD: run '.length)
+    assert.equal(suggested.replace(/ --import=\S+/,''),cmd)
+    assert.equal(check(suggested),null)
+  })
+}
+
+test('Fix4 10 nested commands get insertion instructions only',()=>{
+  const advice=verdict(call('export PORT=4838; bash -c "node scripts/handpass/a.mjs"'),walkDeps).refuse
+  assert.doesNotMatch(advice,/WALK GUARD: run /)
+  assert.match(advice,/add --import=.*pc-browser\.mjs .*after node/i)
 })

@@ -1031,3 +1031,314 @@ test('Fix2 12 waiting holder is never a heavy member',async t=>{
   process.env.RAPTOR_GATE_HOLDER=/^manual-id: (.+)$/m.exec(status(lock).owner)[1]
   assert.equal(ownExclusive(),true)
 })
+
+for (const fault of ['stat','owner','full','deadline','handover']) test('Fix4 1 build entry '+fault,async t=>{
+  const {cwd,pc}=npmProbe(t)
+  if(fault==='full') for(let i=0;i<4;i++) assert.ok((await pc.request(light)).id)
+  else assert.ok(tryTake('checks',pc.lock,process.pid))
+  for(const path of ['typescript/bin/tsc','vite/bin/vite.js']){
+    const file=join(cwd,'node_modules',path)
+    fs.mkdirSync(join(file,'..'),{recursive:true})
+    fs.writeFileSync(file,'console.log('+JSON.stringify(path)+')')
+  }
+  fs.writeFileSync(join(cwd,'fault.mjs'),[
+    "import fs from 'node:fs'",
+    "import {syncBuiltinESMExports} from 'node:module'",
+    "const {FAULT,RAPTOR_GATE_LOCK:lock,KEY}=process.env",
+    "let time=Date.now(), waits=0",
+    "Date.now=()=>time",
+    "globalThis.setTimeout=(fn,ms)=>{",
+    "  if(++waits>2) throw Error('waiting on booking')",
+    "  time+=FAULT==='handover'?1000:7200000",
+    "  if(FAULT==='handover')process.env.RAPTOR_GATE_HOLDER=KEY",
+    "  fn()",
+    "}",
+    "const method=FAULT==='owner'?'readFileSync':'statSync', original=fs[method]",
+    "let failed=false",
+    "fs[method]=(p,...args)=>{",
+    "  if(!failed && (FAULT==='stat' && p===lock || FAULT==='owner' && p===lock+path.sep+'owner.txt')){",
+    "    failed=true; throw Object.assign(Error('owner denied'),{code:'EACCES'})",
+    "  }",
+    "  const result=original(p,...args)",
+    "  if(FAULT==='deadline' && p===lock)result.mtimeMs=time",
+    "  return result",
+    "}",
+    "import path from 'node:path'",
+    "syncBuiltinESMExports()",
+    "process.on('exit',()=>console.error('waits='+waits+' failed='+failed))"
+  ].join('\n'))
+  const r=cp.spawnSync(process.execPath,['--import','./fault.mjs','scripts/pc-places.mjs','build'],
+    {cwd,env:{...process.env,FAULT:fault,KEY:String(process.pid),NODE_OPTIONS:'',
+      RAPTOR_GATE_HOLDER:['owner','stat'].includes(fault)?String(process.pid):''},encoding:'utf8',timeout:8000})
+  assert.equal(r.status,0,r.stderr)
+  assert.deepEqual(r.stdout.trim().split(/\s+/),['typescript/bin/tsc','vite/bin/vite.js'])
+  assert.match(r.stderr,['deadline','handover'].includes(fault)?/waits=1/:/waits=0/)
+  if(fault==='stat'||fault==='owner') assert.match(r.stderr,/failed=true/)
+  if(fault!=='handover') assert.match(r.stderr,/denied|uncounted|continuing/i)
+})
+
+for(const firstCloses of [true,false]) test('Fix4 2 missed join, first closes first '+firstCloses,async t=>{
+  const {launchWalk}=await import('./handpass/walk-late.mjs?missed='+firstCloses)
+  const {pc,root,messages}=fixture(t)
+  process.env.WALK_BROWSERS='2'
+  let closed=0
+  const open=()=>launchWalk(null,engine,{},pc,async()=>({close:async()=>closed++}))
+  const a=await open(), unlock=tryWriter(root,'writer')
+  const b=await open().finally(unlock)
+  try {
+    assert.match(messages.join(),/busy/i)
+    await (firstCloses?a:b).close()
+    assert.equal(pc.snapshot().free,10)
+    assert.equal(closed,0)
+    let waits=0
+    await pc.drain(async()=>{assert.equal(++waits,1);await (firstCloses?b:a).close()})
+    assert.equal(pc.snapshot().free,12)
+    assert.equal(closed,1)
+    assert.equal(process.env.RAPTOR_WALK_PREVIEW,undefined)
+  } finally {await a.close();await b.close()}
+})
+
+test('Fix4 3 heavy starts during CPU check with writer busy',async t=>{
+  const {opts,lock,root}=fixture(t)
+  let sampled=false,waited=false
+  const pc=createPC({...opts,sample:async()=>{
+    if(!sampled){
+      sampled=true
+      assert.ok(tryTake('heavy',lock,process.pid))
+      const release=tryWriter(root,'writer')
+      setTimeout(()=>{release();fs.rmSync(lock,{recursive:true});waited=true},155)
+    }
+    return 0
+  }})
+  const hold=await startJob(walk,pc)
+  try { assert.ok(waited && hold.id,'walk escaped heavy admission') }
+  finally {hold.finish(false);if(!waited)await sleep(180)}
+})
+test('Fix4 3 short writer contention yields then counts the walk',async t=>{
+  const {pc,root}=fixture(t)
+  const release=tryWriter(root,'writer')
+  const timer=setTimeout(release,115)
+  const hold=await startJob(walk,pc)
+  try {assert.ok(hold.id);assert.equal(pc.snapshot().free,11)}
+  finally {clearTimeout(timer);release();hold.finish(false)}
+})
+test('Fix4 3 uncounted build still holds off a heavy run',async t=>{
+  const {pc,root}=fixture(t)
+  const release=tryWriter(root,'writer')
+  const finish=await startLightJob('build',pc).finally(release)
+  let waits=0
+  try {
+    await pc.drain(async()=>{assert.equal(++waits,1);finish()})
+    assert.equal(waits,1)
+  } finally {finish()}
+})
+
+test('Fix4 4 paused writer release cannot grant expired places',async t=>{
+  const {pc,root,advance}=fixture(t)
+  let paused=false
+  patch(t,fs,'rmdirSync',orig=>path=>{
+    if(!paused && path.startsWith(join(root,'writer.lock'))){paused=true;advance(16*60000)}
+    return orig(path)
+  })
+  const grant=await pc.request(walk)
+  assert.ok(paused)
+  assert.equal(grant.answer,'GRANTED')
+  assert.equal(grant.last,pc.now())
+  assert.equal(pc.snapshot().held[0]?.id,grant.id)
+  assert.equal(pc.snapshot().ports[0].port,grant.port)
+})
+test('Fix4 4 child joining with one millisecond left renews the group',async t=>{
+  const {pc,advance}=fixture(t)
+  const parent=await pc.request({...walk,places:2})
+  advance(900000-1)
+  const child=pc.joinWalk(parent.id)
+  advance(1)
+  assert.equal(pc.snapshot().held[0]?.users,2)
+  assert.equal(child.last,pc.now()-1)
+})
+
+for(const browserTest of [true,false]) test('Fix4 5 missed renewals stop '+(browserTest?'workers':'walk'),async t=>{
+  const {pc,advance,root}=fixture(t)
+  let tick,closed=0,interrupted=0
+  patch(t,globalThis,'setInterval',()=>fn=>{tick=fn;return {unref(){}}})
+  const stop=()=>interrupted++
+  process.on('SIGINT',stop)
+  t.after(()=>process.off('SIGINT',stop))
+  const serve=async()=>({close:async()=>closed++})
+  const done=browserTest && await setupBrowser({workers:8,projects:[]},{pc,args:[geometry],build:async()=>0,preview:serve})
+  const browser=!browserTest && await launchWalk(null,engine,{},pc,serve)
+  assert.equal(pc.snapshot().free,browserTest?4:11)
+  const release=tryWriter(root,'writer')
+  try {
+    for(let i=0;i<14;i++){
+      advance(60000)
+      await tick()
+      if(i===0) assert.equal(closed,0)
+    }
+    assert.equal(closed,1)
+    if(done){
+      assert.equal(interrupted,1)
+      await assert.rejects(done(),/expired/i)
+    } else assert.equal(browser.listenerCount('disconnected'),0)
+  } finally {release();await browser?.close?.();if(done)await done().catch(()=>{})}
+})
+
+for(const op of ['admission','join','return','refresh']) test((op==='refresh'?'Control':'Fix4 6')+' sharing budget '+op,async t=>{
+  const {pc,file,advance}=fixture(t)
+  const group=await pc.request({...walk,places:2})
+  advance(1000)
+  let attempts=0
+  const start=performance.now()
+  for(const method of ['readFileSync','renameSync']) patch(t,fs,method,orig=>(...args)=>{
+    if(args.includes(file) && performance.now()-start<(method==='renameSync'?360:90)){
+      attempts++
+      throw Object.assign(Error('sharing'),{code:'EBUSY'})
+    }
+    return orig(...args)
+  })
+  try {
+    if(op==='admission')await pc.request(walk)
+    if(op==='join')pc.joinWalk(group.id)
+    if(op==='return')pc.close(group.id)
+    if(op==='refresh')pc.touch(group.id)
+  } catch(e){assert.equal(e.code,'EBUSY')}
+  const ms=performance.now()-start
+  t.diagnostic(op+' sharing pause '+Math.ceil(ms)+' ms')
+  assert.ok(attempts>0)
+  assert.ok(ms<250,'sharing exceeded 250 ms')
+})
+
+test('Fix4 8 parent closes first, inherited preview survives to child close',async t=>{
+  const {pc,opts}=fixture(t)
+  process.env.WALK_BROWSERS='2'
+  let closed=0
+  const parent=await launchWalk(null,engine,{},pc,async()=>({close:async()=>closed++}))
+  const child=await launchWalk(null,engine,{},createPC(opts),()=>assert.fail('second preview'))
+  assert.equal(walkAddress(child),walkAddress(parent))
+  try {
+    await parent.close()
+    assert.equal(pc.snapshot().free,10)
+    assert.equal(closed,0)
+  } finally {await child.close()}
+  for(let i=0;!closed && i<30;i++)await sleep(25)
+  assert.equal(closed,1)
+  assert.equal(pc.snapshot().free,12)
+})
+test('Fix4 9 topbar comparison stays open for before and after',async t=>{
+  const {pc}=fixture(t)
+  const old=process.argv[1]
+  process.argv[1]=join(process.cwd(),'scripts/handpass/topbar1108-r2-rewalk.mjs')
+  t.after(()=>{process.argv[1]=old})
+  const comparison=await launchWalk(null,engine,{},pc,preview)
+  try {
+    for(let i=0;i<2;i++){
+      const build=await launchWalk(null,engine,{},pc,preview)
+      await build.close()
+      assert.equal(pc.snapshot().free,10)
+    }
+  } finally {await comparison.close()}
+  assert.equal(pc.snapshot().free,12)
+})
+
+test('Fix4 1 a surviving shared browser hold cannot queue a build',async t=>{
+  const {pc,root,lock,messages}=fixture(t)
+  fullRecord(root,[{...walk,started:pc.now(),last:pc.now(),places:1}])
+  assert.ok(tryTake('PC places — shared browsers',lock,null,null,'pc-bridge-test'))
+  let waits=0
+  patch(t,globalThis,'setTimeout',()=>()=>{waits++;throw Error('unexpected wait')})
+  const finish=await startLightJob('build',pc)
+  try {
+    assert.equal(waits,0)
+    assert.match(messages.join(),/uncounted|shared/i)
+  } finally {finish?.()}
+})
+
+test('Fix4 8 failed parent return still serves the child',async t=>{
+  const {pc,opts,root,advance}=fixture(t)
+  process.env.WALK_BROWSERS='2'
+  let closed=0
+  const parent=await launchWalk(null,engine,{},pc,async()=>({close:async()=>closed++}))
+  const child=await launchWalk(null,engine,{},createPC(opts),()=>assert.fail('second preview'))
+  const release=tryWriter(root,'writer')
+  try {
+    await parent.close()
+    assert.equal(closed,0)
+  } finally {
+    release()
+    await child.close()
+    advance(16*60000)
+  }
+  for(let i=0;!closed && i<30;i++)await sleep(25)
+  assert.equal(closed,1)
+})
+
+test('Control 8 child closes first, preview stays with the parent',async t=>{
+  const {pc,opts}=fixture(t)
+  process.env.WALK_BROWSERS='2'
+  let closed=0
+  const parent=await launchWalk(null,engine,{},pc,async()=>({close:async()=>closed++}))
+  const child=await launchWalk(null,engine,{},createPC(opts),()=>assert.fail('second preview'))
+  await child.close()
+  assert.equal(closed,0)
+  assert.equal(pc.snapshot().held[0].users,1)
+  await parent.close()
+  assert.equal(closed,1)
+  assert.equal(pc.snapshot().free,12)
+})
+
+test('Control 1 unexpected booking exception cannot stop a build',async t=>{
+  const {pc,messages}=fixture(t)
+  pc.book=async()=>{throw Error('booking failed')}
+  await startLightJob('build',pc)
+  assert.match(messages.join(),/booking failed/i)
+})
+
+test('Fix4 5 failed reads after a successful renewal use its new deadline',async t=>{
+  const {pc,advance}=fixture(t)
+  let tick,closed=0
+  patch(t,globalThis,'setInterval',()=>fn=>{tick=fn;return {unref(){}}})
+  const browser=await launchWalk(null,engine,{},pc,async()=>({close:async()=>closed++}))
+  try {
+    advance(10*60000)
+    await tick()
+    pc.touch=()=>{throw Error('read failed')}
+    advance(5*60000)
+    await tick()
+    assert.equal(closed,0)
+    advance(9*60000)
+    await tick()
+    assert.equal(closed,1)
+  } finally {await browser.close()}
+})
+
+test('Fix4 6 delayed return recovers off the driver clock',async t=>{
+  const {pc,file}=fixture(t)
+  const hold=await startJob(walk,pc)
+  let taken=0
+  const start=performance.now()
+  patch(t,fs,'renameSync',orig=>(from,to)=>{
+    if(to===file && performance.now()-start<350){
+      taken++
+      throw Object.assign(Error('busy'),{code:'EBUSY'})
+    }
+    return orig(from,to)
+  })
+  hold.finish(false)
+  assert.ok(taken>0)
+  assert.ok(performance.now()-start<250,'return blocked the driver')
+  for(let i=0;i<40 && pc.snapshot().free!==12;i++) await sleep(25)
+  assert.equal(pc.snapshot().free,12)
+})
+
+test('Fix4 3 a stopped uncounted build holds only its own fifteen minutes',async t=>{
+  const {opts,root}=fixture(t)
+  let time=0
+  const pc=createPC({...opts,now:()=>time})
+  const release=tryWriter(root,'writer')
+  const hold=await startJob(light,pc).finally(release)
+  let waits=0
+  try {
+    await pc.drain(async()=>{assert.equal(++waits,1);time+=900000})
+    assert.equal(waits,1)
+  } finally {hold.finish()}
+})

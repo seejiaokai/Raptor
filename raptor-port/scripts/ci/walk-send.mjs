@@ -42,7 +42,7 @@ import { tryWriter } from '../pc-places.mjs'
 import { LOCK } from '../gatelock.mjs'
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { mkdirSync, readFileSync, writeFileSync, statSync, readdirSync, unlinkSync, rmdirSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync, statSync, readdirSync, unlinkSync, rmdirSync, renameSync } from 'node:fs'
 import { join, dirname, posix, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkScripts, checkInputs, jobTimes, shown, checkZone, ZONE_RE } from './walk-trial.mjs'
@@ -342,12 +342,28 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
       catch (e) { if (e.code === 'ENOENT') continue; throw e }
       const matches = JSON.parse(gh(['run','list','--workflow','walk-trial.yml','--branch',prior,
         '--json','headBranch,headSha,status'], 'checking '+prior))
-      const found = matches.find(r=>r.headBranch===prior && r.headSha===sha)
-      if (found?.status === 'completed') clearPending(file)
-      else if (!runs.some(r=>r.headBranch===prior && r.status!=='completed')) {
-        log('Counting an unconfirmed send on '+prior+'. Check that branch before retrying.')
-        runs.push({headBranch:prior,status:'pending'})
+      if (runs.some(r=>r.headBranch===prior && r.status!=='completed')) continue
+      const found = matches.filter(r=>r.headBranch===prior && r.headSha===sha)
+      if (found.length && found.every(r=>r.status==='completed')) {
+        clearPending(file)
+        continue
       }
+      // A sender may die just before dispatch. Age alone proves nothing.
+      // Require a second, repository-wide check on the exact branch and
+      // commit after the whole run window, including queued runs.
+      const stamp = statSync(file,{throwIfNoEntry:false})
+      if (!stamp) continue
+      if (!matches.length && now()-stamp.mtimeMs>=WHOLE_MS && /^[a-f0-9]{40}$/i.test(sha)) {
+        const query = new URLSearchParams({branch:prior,head_sha:sha})
+        const check = JSON.parse(gh(['api','repos/{owner}/{repo}/actions/runs?'+query], 'confirming absence of '+prior))
+        if (check.total_count===0 && Array.isArray(check.workflow_runs) && !check.workflow_runs.length) {
+          log('No GitHub run for '+prior+' at '+sha+'. Returning its sending place.')
+          clearPending(file)
+          continue
+        }
+      }
+      log('Counting an unconfirmed send on '+prior+'. Check that branch before retrying.')
+      runs.push({headBranch:prior,status:'pending'})
     }
   }
   const workflowText = must('git', ['show', `${commit}:.github/workflows/walk-trial.yml`], 'reading the walk job')
@@ -423,14 +439,16 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
     return false
   }
 
-  let remote, finished, stopped = false
+  let remote, finished, stopped = false, attempted = false
   const pending = join(dispatch,branch.slice(5)+'.pending')
   function clearPending(file) {
     try { unlinkSync(file) } catch (e) { if (e.code !== 'ENOENT') log('Could not clear '+file) }
   }
   try {
-    writeFileSync(pending,commit,{flag:'wx'})
+    writeFileSync(pending+'.tmp',commit,{flag:'wx'})
+    renameSync(pending+'.tmp',pending)
     onDispatch()
+    attempted = true
     gh(['workflow', 'run', 'walk-trial.yml', '--ref', branch, '-f', `scripts=${list.scripts.join(' ')}`, '-f', 'machine=windows',
       '-f', `args=${args}`, '-f', `port=${port}`, '-f', `pictures=${pictures}`, '-f', `zone=${zone}`], 'starting the walk job')
     // 5. Discovery and the first Windows job share one deadline, including the push and the plan job.
@@ -467,9 +485,16 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
       log(`the walk ran and ended ${shown(finished.conclusion)}: read its logs in ${resolve(out)}`)
       return 1
     }
+  } catch (e) {
+    // Only a definite refusal, never a timeout or a lost reply.
+    if (/^starting the walk job failed: .*\bHTTP (?:400|401|403|404|405|422|429)\b/.test(e.message)) {
+      attempted = false
+      clearPending(pending)
+    }
+    throw e
   } finally {
     // GitHub may accept the dispatch before the run appears in its list, even if the reply was lost.
-    if (!remote) {
+    if (attempted && !remote) {
       for (let attempt = 0; attempt < 3 && !remote; attempt++) {
         await sleep(5000)
         remote = await findRun(1).catch(() => null)

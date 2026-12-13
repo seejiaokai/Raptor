@@ -8,20 +8,10 @@ import { bookWalk, ownExclusive } from '../pc-places.mjs'
 const addresses = new WeakMap()
 export const walkAddress = browser => addresses.get(browser)
 const rawLaunch = Symbol.for('raptor.bookedLaunch')
-let automatic
 
 export async function launchWalk(base, engine, options, pc, preview) {
   const launch = engine[rawLaunch] || engine.launch
-  let ticket, origin
-  function stopPreview() {
-    const active = origin
-    origin = undefined
-    if (active && --active.users === 0) {
-      automatic = undefined
-      delete process.env.RAPTOR_WALK_PREVIEW
-      active.server.then(s => s.close()).catch(e => console.error(e.message))
-    }
-  }
+  let ticket
   try {
     if (process.env.CI === undefined && !ownExclusive()) {
       const port = base ? Number(new URL(base).port) : undefined
@@ -32,27 +22,19 @@ export async function launchWalk(base, engine, options, pc, preview) {
       base = 'http://localhost:' + ticket.port
     if (!base) {
       if (!ticket) throw Error('Set WALK_PORT to the served port inside a heavy run or on GitHub.')
-      // Multiple opens can be awaiting the same preview. Keep the same
-      // origin until the last browser closes, even if the first open fails.
-      if (!automatic) {
-        const port = ticket.port
-        const serve = async () => {
-          preview ??= (await import('vite')).preview
-          return preview({ configFile: false, preview: { port: port || 4600, strictPort: !!port } })
-        }
-        automatic = { server: serve(), users: 0 }
-      }
-      origin = automatic
-      origin.users++
-      const server = await origin.server
+      const port = ticket.port
+      const server = await ticket.preview(async () => {
+        preview ??= (await import('vite')).preview
+        return preview({ configFile: false, preview: { port: port || 4600, strictPort: !!port } })
+      })
       if (ticket.port) process.env.RAPTOR_WALK_PREVIEW = String(ticket.port)
       base = 'http://localhost:' + (server.httpServer?.address().port ?? ticket.port)
     }
     const browser = await launch.call(engine, options)
     addresses.set(browser, base)
-    await ticket?.track(browser, 'disconnected', stopPreview)
+    await ticket?.track(browser, 'disconnected')
     return browser
-  } catch (e) { stopPreview(); ticket?.finish(); throw e }
+  } catch (e) { ticket?.finish(); throw e }
 }
 
 // Check at each driver's import, even when another driver already loaded

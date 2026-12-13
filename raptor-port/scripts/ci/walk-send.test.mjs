@@ -264,7 +264,7 @@ function fixture(t, options = {}) {
     if (cmd === 'gh') {
       if (action === 'run') {
         branch = args[args.indexOf('--ref') + 1]
-        return options.dispatchError ? fail : ok('')
+        return options.rejected ? {status:1,stderr:'could not create workflow dispatch event: HTTP 422: Invalid inputs'} : options.dispatchError ? fail : ok('')
       }
       if (action === 'list' && !args.includes('--branch')) {
         if (options.listError) throw new Error('cannot list walks')
@@ -277,6 +277,7 @@ function fixture(t, options = {}) {
         return ok(clock < (options.appears || 0) ? [] : [...(options.wrong || []).map(run => ({ headBranch: branch, ...run })), match])
       }
       if (action === 'jobs') {
+        if(args[1].includes('/actions/runs?'))return ok(options.lookup)
         const pending = { ...job, started_at: null, status: 'queued', conclusion: null }
         if (options.late) return ok({ jobs: [{ ...pending, status: 'in_progress', started_at: '2026-12-13T00:02:01Z' }] })
         return ok({ jobs: [options.queued ? pending : job] })
@@ -770,5 +771,31 @@ test('Fix2 13 lost reply blocks a third send until the spare branch is reconcile
     assert.equal(await next.send(),status==='completed'?0:3)
     assert.ok(next.calls.some(c=>c.includes('--branch')&&c.includes(branch)))
     assert.equal(next.calls.filter(c=>c[1]==='workflow').length,status==='completed'?1:0)
+  }
+})
+
+test('Fix4 7 two confirmed rejections leave both sends free',async t=>{
+  const dispatchRoot=mkdtempSync(join(tmpdir(),'dispatch-'))
+  t.after(()=>rmSync(dispatchRoot,{recursive:true,force:true}))
+  for(let i=0;i<2;i++)
+    await assert.rejects(fixture(t,{dispatchRoot,rejected:true,appears:Infinity}).send(),/starting the walk job/)
+  assert.equal(await fixture(t,{dispatchRoot}).send(),0)
+  assert.deepEqual(readdirSync(join(dispatchRoot,'dispatch')),[])
+})
+test('Fix4 7 reconcile missing dispatch against branch and commit before reuse',async t=>{
+  const dispatchRoot=mkdtempSync(join(tmpdir(),'dispatch-'))
+  t.after(()=>rmSync(dispatchRoot,{recursive:true,force:true}))
+  const dir=join(dispatchRoot,'dispatch'),file=join(dir,'old.pending')
+  fs.mkdirSync(dir)
+  writeFileSync(file,commit)
+  fs.utimesSync(file,1,1)
+  const runs=[{headBranch:'walk/b',status:'in_progress'}]
+  for(const total_count of [1,0]){
+    const next=fixture(t,{dispatchRoot,runs,lookup:{total_count,workflow_runs:total_count?[{status:'queued'}]:[]},
+      reconcile:b=>b==='walk/old'?[]:[{databaseId:42,headBranch:b,headSha:commit,url}]})
+    assert.equal(await next.send(),total_count?3:0)
+    assert.equal(existsSync(file),!!total_count)
+    const query=next.calls.find(c=>c[1]==='api' && c[2].includes('/actions/runs?'))?.[2]
+    assert.ok(query?.includes('branch=walk%2Fold') && query.includes('head_sha='+commit))
   }
 })

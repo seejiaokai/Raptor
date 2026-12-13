@@ -45,11 +45,16 @@ export const BEAT_MS = Number(process.env.GATELOCK_BEAT_MS) || 60_000
    longest honest run, the whole gate set or a fanned-out walk, is well inside it */
 export const MAX_BEAT_MS = Number(process.env.GATELOCK_MAX_BEAT_MS) || 4 * 60 * 60 * 1000
 
-export function status(lock = LOCK) {
-  if (!existsSync(lock)) return null
-  let owner = ''
-  try { owner = readFileSync(join(lock, 'owner.txt'), 'utf8').trim() } catch { owner = '(no owner.txt)' }
-  const since = statSync(lock).mtimeMs
+export function status(lock = LOCK, strict = false) {
+  const folder = statSync(lock,{throwIfNoEntry:false})
+  if (!folder) return null
+  let owner
+  try { owner = readFileSync(join(lock, 'owner.txt'), 'utf8').trim() }
+  catch (e) {
+    if (strict) throw e
+    owner = '(no owner.txt)'
+  }
+  const since = folder.mtimeMs
   return { owner, since, ageMs: Date.now() - since }
 }
 /* Is a process still running? (EPERM: it is, but not ours to signal.) */

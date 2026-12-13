@@ -56,14 +56,11 @@ export function parse(cmd, tool) {
   // redirect — but `2>"err.log"`, a redirect whose file name alone is quoted, is still a redirect (the fix's read)
   const steps = []; const st = []; let words = []; let qs = []; let word = ''; let has = false; let lead = false; let subs = [];
   // `pipeIn`: the text of the steps before this one in its pipeline (`echo main | xargs git push origin`)
-  let stepStart = 0; let pipeIn = ''; let nextPipe = ''; let settings = '';
+  let stepStart = 0; let pipeIn = ''; let nextPipe = ''; let ends = [];
   const opening = () => { if (word === '' && !has) lead = true; has = true; };
   const endWord = (end) => {
     if (word || has) {
-      // Keep shell spelling, including quotes and variable expansion in a
-      // picture path. Quoting the entire NAME=value makes it a command.
-      if (!ps && /^[A-Za-z_]\w*=/.test(word) && words.every(x => x === 'env' || /^[A-Za-z_]\w*=/.test(x)))
-        settings = s.slice(stepStart,end).trimStart()
+      ends.push(end)
       words.push(word); qs.push(lead);
     }
     word = ''; has = false; lead = false;
@@ -72,10 +69,10 @@ export function parse(cmd, tool) {
     endWord(end); const keep = words.map((x) => x !== '{' && x !== '}');
     const w = words.filter((_, j) => keep[j]); const q = qs.filter((_, j) => keep[j]);
     const empty = !w.length && !subs.length;
-    if (!empty) steps.push({ w, q, sub: subs, pipeIn, settings, raw: s.slice(stepStart,end).trim() });
+    if (!empty) steps.push({ w, q, sub: subs, pipeIn, ends: s === cmd ? ends.filter((_,j)=>keep[j]) : null });
     // an empty step (the line break after `echo main |`) passes a pending pipe on rather than dropping it (round 2)
     nextPipe = piped ? pipeIn + s.slice(stepStart, end) + ' | ' : empty ? pipeIn : '';
-    words = []; qs = []; subs = []; settings = '';
+    words = []; qs = []; subs = []; ends = [];
   };
   const newStep = (at) => { stepStart = at; pipeIn = nextPipe; };
   const recorded = () => st.some((e) => e.start >= 0);
@@ -173,12 +170,9 @@ function assignment(w) {
 function steps(cmd, cwd, tool, depth = 0, vars = {}) {
   const out = []; let here = cwd, gateHolder = process.env.RAPTOR_GATE_HOLDER;
   const ps = /powershell/i.test(tool || '');
-  let exported = ''
-  for (const { w, q, sub, pipeIn, settings, raw } of parse(cmd, tool)) {
+  for (const { w, q, sub, pipeIn, ends } of parse(cmd, tool)) {
     if (depth < 3) for (const t of sub) out.push(...steps(t, here, tool, depth + 1, vars));
     if (!w.length) continue;
-    if (ps ? /^\$env:\w+\s*=/i.test(raw) : w[0] === 'export' && w.length > 1 && w.slice(1).every(x => /^[A-Za-z_]\w*=/.test(x)))
-      exported += raw + '; '
     // a variable set by an earlier step is remembered, so `B=main; git push origin $B` is read as the push to main it is
     // (PowerShell's names ignore case: $b and $B are one variable — the fix's read)
     const a = assignment(w);
@@ -209,7 +203,7 @@ function steps(cmd, cwd, tool, depth = 0, vars = {}) {
       }
     }
     out.push({ w, q, seg: w.join(' '), cwd: here, vars: { ...vars }, ps, member, pipeIn: pipeIn || '',
-      settings: exported + (settings ? settings + ' ' : '') });
+      original: depth===0 && ends ? {cmd,ends} : null });
   }
   return out;
 }
@@ -333,6 +327,9 @@ export function lockNeed(all, q = [], cwd = process.cwd(), warn = () => {}) {
   const cut = redirectAt(all, q);
   const w = cut < 0 ? all : all.slice(0, cut);
   if (w.some((x) => /^(--version|-v|-V|--help|-h|--list)$/.test(x))) return null;
+  return needAt(w,commandIndex(w),cwd,warn);
+}
+function commandIndex(w) {
   // only the word in COMMAND position counts (the third read, 17 Oct 26): `grep -rn vitest .`, `git add …/smoke.mjs` and
   // `which vitest` name a tool without running it. Words that only launch the next one are skipped first.
   let p = 0;
@@ -341,7 +338,7 @@ export function lockNeed(all, q = [], cwd = process.cwd(), warn = () => {}) {
     if (w[p] === 'timeout') { p += 2; continue; }                         // timeout <seconds> <command>
     break;
   }
-  return needAt(w, p, cwd, warn);
+  return p;
 }
 // Ignore quoted examples (including the disposable scripts in the tests).
 const launches = source => /\.launch(?:Server|PersistentContext)?\s*\(/.test(
@@ -449,13 +446,15 @@ function lockVerdict(step, deps, tool, warn) {
         install.command + ' with the same arguments to book a light place.'
     } else if (port && deps.hasPC?.(port)) {
       const option = '--import=' + pathToFileURL(join(port,'scripts','pc-browser.mjs')).href
-      const run = runPart(step.w,step.q,tool)
-      // Do not overwrite an explicit NODE_OPTIONS assignment. The preload
-      // itself passes the absolute option on to every Node child.
+      // Splice into the original text. Reconstructing selected settings
+      // loses shell variables, unset commands, wrappers and quoting.
       warn()
-      const advice = 'WALK GUARD: run ' + step.settings
-      if (step.ps || step.settings) return advice + run.replace(/^(?:'[^']+'|"[^"]+"|\S+)/, node => node + ' ' + option)
-      return advice + `NODE_OPTIONS="$NODE_OPTIONS ${option}" ${run}`
+      const p = commandIndex(step.w)
+      const at = step.original?.ends[p]
+      if (!at || !/^node(?:\.exe)?$/i.test(basename(step.w[p])) || /['&()]/.test(option))
+        return 'WALK GUARD: add '+option+' immediately after node in the original command. Keep all settings.'
+      const {cmd} = step.original
+      return 'WALK GUARD: run '+cmd.slice(0,at)+' '+option+cmd.slice(at)
     }
     // Older checkout: its own exclusive launcher exists even without the pc script.
     need = 'held'
