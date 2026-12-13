@@ -106,3 +106,13 @@ Kept in the project: `docs/handpass/kept/2026-12-13-look-close-377-leads/`. Befo
 None — no page error, console error or failed request in any scenario of walk 2. **Met on the way (RECORD, not this
 change's):** in 01, 03 and 15 the passing note "Monday published and approved" (raised by the walk's own set-up) sits
 over part of the confirm pair for its few seconds — the note's place over controls is [W345-OLDER-FINDS] (2).
+
+## The read
+
+A fresh, blind Opus read both builds after the walk (brief `D:/raptor-work/382/read-brief.md`, report
+`D:/raptor-work/382/read-opus.md`): **no finding** in either change — every state of the bar (hidden by width with its
+class still on, the week fitting, the board, zoom, the bands at the top) and every way out of the board (each other one
+changes the navigation counter, so the carried return is dropped) checked. Put to him: **Q1** — a keyboard switch of
+plans opens the same list and is not carried across ✓ Done (D3999 names a load). Filed in the item: **L1** — other
+week landings and the browser's own focus scroll ignore the foot bar; **L2** — the board reopened before the list closes.
+Its tidiness note, filed: the new foot line could read per branch; the bar's selector now lives in two files.
