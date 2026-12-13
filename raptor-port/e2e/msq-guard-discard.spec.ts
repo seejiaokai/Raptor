@@ -1462,8 +1462,13 @@ test.describe('G1-fix5 item 8 on a desktop (1536 × 864): the text undo keys beh
      under the question proves nothing when the question already holds Undo) */
   async function rowOilOverTyping(page: Page, redo = false) {
     await login(page)
-    /* a weekend duty of Ranger's with its OIL answered: the row's "OIL" chip to change it */
-    const filed = await page.evaluate(() => (window as any).fileInput({ iid: 'g1f5-oil', person: 'bane', type: 'Duty', date: 'Dec 12', yr: 2026, allday: true, oil: { '2026-12-12': 1 } }))
+    /* a weekend duty of Ranger's with its OIL answered: the row's "OIL" chip to change it — on the NEXT Saturday from today,
+       never a fixed date: the list leaves out a past day, so a fixed 12 Dec 2026 lost its chip once that day had passed
+       (chat 378, 13 Dec 26 — red on GitHub with no code change) */
+    const sat = new Date(); sat.setDate(sat.getDate() + (((6 - sat.getDay() + 7) % 7) || 7))
+    const satIso = `${sat.getFullYear()}-${String(sat.getMonth() + 1).padStart(2, '0')}-${String(sat.getDate()).padStart(2, '0')}`
+    const satDay = `${sat.toLocaleString('en-GB', { month: 'short' })} ${sat.getDate()}`
+    const filed = await page.evaluate(([d, y, iso]) => (window as any).fileInput({ iid: 'g1f5-oil', person: 'bane', type: 'Duty', date: d, yr: y, allday: true, oil: { [iso]: 1 } }), [satDay, sat.getFullYear(), satIso] as const)
     expect(filed, 'the premise: the duty filed').toBeTruthy()
     await go(page, 'inputs')
     await page.locator('#inListBtn').click()

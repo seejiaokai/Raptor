@@ -60,6 +60,15 @@ The thing: where an Undo or Redo of a Leave War change lands, and the question a
    editing leaving history unmoved — each also pressed on screen in W1/W25. **Astra walks the hard parts as a third
    walker — his D3998 (one-off, 13 Dec 26, his "A")**: W1, W3, W6, W13, W15, W19, W22, W24, W25 at both sizes; its finds
    count once the host reproduces them, its passes are not the sign-off (it built this round).
+   **§7.11's lessons:** 1 (state table) — W3/W6, each form × none / one / two boxes; 2 (drags at speed) — W1's drag
+   over the Required cells on the phone, quick and slow; 3 (after every press) — the at-once picture on every step;
+   4 (a window leaving the page working) — the Required panel and Selected days are such windows, W1/W4/W5; 5 (moved
+   into sight, checked against what stands over it) — W1, W13 (the line clear of the chips and the note), W25;
+   6 (the phone's own scrolling) — F1's landing on his iPhone named for his look; 7 — none here; 8 (a drawing) — no
+   approved drawing: the card is the existing one, its picture sent to him first; 9 (a list measured) — W13's line on
+   Approvals after the switch, both sizes; 10 (a page hidden and shown) — W9, W21; 11 (zoom-dependent) — W25 at 1536 and
+   2560; 12 (a window from every page) — the card from the Grid (W1) and over Approvals (W19); 13 (a pinch part-way
+   down) — W22 at 0.4 and 1.4; 14 (keyboard boxes) — the phone's keys and number pad, W1 and W12.
 5. **After the walk:** the ledger row (below the earlier one), with what it found.
 
 ## The scenarios — a fresh Fable's (38, `F`) and a fresh Opus's (45, `O`), combined
