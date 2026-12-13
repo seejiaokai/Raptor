@@ -35,7 +35,7 @@
       print the command to list this branch's runs and the run's own link when known.
    6. THE PICTURES. Every machine's pictures and log are downloaded to --out, with the run's record of times, and the
       spare branch is deleted only if it still points at the sent commit. A phone refusal in any download sends
-      that part back to the PC (exit 4), even if the script caught the refusal.
+      the whole script back to the PC (exit 4), even if the script caught the refusal.
    Exit: 0 green with pictures (or a successful dry run); 1 a failed step or uncertain stop; 3 two sends already out;
    4 back to the PC; 5 the PC is free — walk there; 2 a wrong command. */
 import { spawnSync } from 'node:child_process'
@@ -376,14 +376,11 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
       // Each machine's download can have its own folder. A child walk may also have been refused.
       const refused = readdirSync(out, { recursive: true, withFileTypes: true })
         .filter(file => file.isFile() && file.name === 'PHONE-REFUSED.txt')
-      let desktopFailed = false
       for (const file of refused) {
         const path = join(file.parentPath, file.name)
-        const marker = readFileSync(path, 'utf8').trim()
-        if (/^walk's own exit: -?[1-9]\d*$/m.test(marker)) desktopFailed = true
-        log('a phone part was refused on GitHub — walk it on the PC (D3993): ' + marker + ' (' + path + ')')
+        log(path + '\n' + readFileSync(path, 'utf8'))
       }
-      if (desktopFailed) log(`the desktop part failed too — read its log in ${resolve(out)}`)
+      if (refused.length) log('a phone part was refused on GitHub — walk this whole script on the PC (D3993); its GitHub pictures may be partial')
       if (dl.status !== 0) {
         log(`no pictures came back (${(dl.stderr || '').trim().split('\n').pop()}). Check ${remote.url}`)
         return refused.length ? 4 : 1

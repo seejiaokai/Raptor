@@ -281,11 +281,10 @@ function fixture(t, options = {}) {
         return ok(options.queued || options.late ? { status: 'queued' } : { ...job, conclusion: options.conclusion ?? job.conclusion })
       }
       if (action === 'download') {
-        if (options.phone) {
-          const folder = join(args.at(-1), 'walk-trial-windows-1')
+        for (const [i, marker] of (options.markers ?? []).entries()) {
+          const folder = join(args.at(-1), 'walk-trial-windows-' + (i + 1))
           fs.mkdirSync(folder)
-          const exit = options.ownExit == null ? '' : "walk's own exit: " + options.ownExit + '\n'
-          writeFileSync(join(folder, 'PHONE-REFUSED.txt'), 'webkit.launch\n' + exit)
+          writeFileSync(join(folder, 'PHONE-REFUSED.txt'), marker)
         }
         return options.noPictures ? fail : ok('')
       }
@@ -641,23 +640,31 @@ test('an undiscovered run cannot be confirmed stopped', async t => {
   assert.deepEqual(f.cancels(), [])
 })
 
-for (const conclusion of ['success', 'failure']) {
-  test('a downloaded phone refusal overrides ' + conclusion, async t => {
-    const f = fixture(t, { phone: true, conclusion })
+const retryOnPC = 'a phone part was refused on GitHub — walk this whole script on the PC (D3993); its GitHub pictures may be partial'
+for (const [name, conclusion, markers] of [
+  ['phone refusal with own exit 1', 'failure', ["webkit.launch\nwalk's own exit: 1\n"]],
+  ['phone refusal without an exit line', 'failure', ['webkit.launch\n']],
+  ['phone refusal after a successful run', 'success', ['webkit.launch\n']],
+  ['two phone refusals with own exit 0', 'failure', ["webkit.launch\nwalk's own exit: 0\n", "hasTouch: true\nwalk's own exit: 0\n"]],
+]) {
+  test(name + ' sends the whole script back once', async t => {
+    const f = fixture(t, { markers, conclusion })
     assert.equal(await f.send(), 4)
-    assert.ok(f.lines.some(line => line.includes('a phone part was refused on GitHub — walk it on the PC (D3993)') && line.includes('webkit.launch')))
     assert.deepEqual(f.cancels(), [])
+    assert.doesNotMatch(f.lines.join('\n'), /desktop part failed/)
+    assert.deepEqual(f.lines.filter(line => line.includes('a phone part was refused')), [retryOnPC])
+    for (const [i, marker] of markers.entries()) {
+      const path = join(f.out, 'walk-trial-windows-' + (i + 1), 'PHONE-REFUSED.txt')
+      assert.ok(f.lines.slice(0, f.lines.indexOf(retryOnPC)).includes(path + '\n' + marker))
+    }
   })
 }
 
-test('a phone refusal reports a desktop failure only for a non-zero own exit', async t => {
-  for (const ownExit of [0, 1]) {
-    const f = fixture(t, { phone: true, conclusion: 'failure', ownExit })
-    assert.equal(await f.send(), 4)
-    assert.ok(f.lines.some(line => line.includes('a phone part was refused')))
-    assert.deepEqual(f.lines.filter(line => line.includes('the desktop part failed too')),
-      ownExit ? ['the desktop part failed too — read its log in ' + f.out] : [])
-  }
+test('a failed walk without a phone refusal stays a failure', async t => {
+  const f = fixture(t, { conclusion: 'failure' })
+  assert.equal(await f.send(), 1)
+  assert.ok(f.lines.includes('the walk ran and ended "failure": read its logs in ' + f.out))
+  assert.doesNotMatch(f.lines.join('\n'), /a phone part was refused/)
 })
 
 test('a failed download keeps the times and fails a green send', async t => {

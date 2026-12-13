@@ -85,16 +85,21 @@ describe('manual release', () => {
   }
 
   const sessionless = { CLAUDE_CODE_HOST_SESSION_ID: '', CLAUDE_CODE_SESSION_ID: '' }
-  it('a sessionless release names the owner in another session', () => {
-    const lock = fresh(), cwd = checkout(lock, 'claude/here')
-    const who = 'chat 383 — walk'
-    expect(cli(lock, ['take', who], {}, cwd).status).toBe(0)
-    expect(status(lock)?.owner).toContain('session: test-owner')
-    const r = cli(lock, ['release'], sessionless, cwd)
-    expect(r.status).toBe(1)
-    expect(existsSync(lock)).toBe(true)
-    expect(r.stdout).toContain(`held by ${who} in another session. Use --force only if its work has ended.`)
-  })
+  for (const [who, reason] of [
+    ['chat 383 — walk', "; its owner line does not start with '<branch> — ', so this checkout cannot tell it is yours — use --force only if it is"],
+    ['claude/other — x', ' on another branch. Use --force only if its work has ended.'],
+  ]) {
+    it('a sessionless release explains the branch check for ' + who, () => {
+      const lock = fresh(), cwd = checkout(lock, 'claude/here')
+      expect(cli(lock, ['take', who], {}, cwd).status).toBe(0)
+      const owner = status(lock)!.owner
+      expect(owner).toContain('session: test-owner')
+      const r = cli(lock, ['release'], sessionless, cwd)
+      expect(r.status).toBe(1)
+      expect(status(lock)?.owner).toBe(owner)
+      expect(r.stdout).toContain('held by ' + who + reason)
+    })
+  }
 
   for (const who of ['chat 383 — traffic walk', 'claude/x - hyphen walk']) {
     it('a sessionless release explains the owner line for ' + who, () => {
@@ -276,7 +281,7 @@ describe('the lock’s expected finish', () => {
     expect(cli(lock, ['take', 'a — x', '--kind', 'k'], { CLAUDE_CODE_HOST_SESSION_ID: 'one' }).status).toBe(0)
     const r = cli(lock, ['release'], { CLAUDE_CODE_HOST_SESSION_ID: 'two' })
     expect(r.status, r.stdout).toBe(1)
-    expect(r.stdout).toContain('--force')
+    expect(r.stdout).toContain('held by a — x in another session. Use --force only if its work has ended.')
     expect(status(lock)?.owner).toContain('session: one')
     expect(readHistory(historyFile(lock))).toEqual([])
   })

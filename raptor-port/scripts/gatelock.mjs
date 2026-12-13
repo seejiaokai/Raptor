@@ -162,10 +162,10 @@ export function release(lock = LOCK, record = true, pid = null, { force = false,
     if (!mayBeat({ owner }, ours, byBranch ? branchName(process.cwd()) : '')) {
       if (!force) {
         const held = 'held by ' + owner.split('\n')[0]
-        if (theirs === 'unknown' && !/^(?:main|\S+\/\S+)$/.test(ownerBranch(owner))) {
+        if (byBranch && !/^(?:main|\S+\/\S+)$/.test(ownerBranch(owner))) {
           return refuse(held + "; its owner line does not start with '<branch> — ', so this checkout cannot tell it is yours — use --force only if it is")
         }
-        return refuse(held + (theirs === 'unknown' ? ' on another branch' : ' in another session') + '. Use --force only if its work has ended.')
+        return refuse(held + (byBranch ? ' on another branch' : ' in another session') + '. Use --force only if its work has ended.')
       }
       record = false
     }
