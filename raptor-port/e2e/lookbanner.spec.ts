@@ -1406,3 +1406,38 @@ for (const size of [{ width: 1000, height: 450 }, { width: 874, height: 402 }]) 
       .toEqual({ under: false, onTop: true, focused: true })
   })
 }
+
+/* ---- his D3999 (13 Dec 26, question C1 "B"): ✓ Done with the OIL list still up, then the list closed by the keys ------
+   A keyboard load on the board opens the OIL list; the board is closed by ✓ Done with the list still up; the list is
+   then closed by the keys. The board's selector is gone with the board: the keys go to that day's plans selector on Edit
+   Schedule's week, with the cyan ring (before D3999 they fell to the page — chat 377's walk, C8). Every keyboard close
+   of the list is read the same (the agent's reading); a mouse close still moves nothing. */
+for (const way of ['Later', 'Escape', 'mouse Later'] as const) {
+  test(`D3999: ✓ Done with the OIL list up, then ${way} — ${way === 'mouse Later' ? 'the keys not moved' : "the keys on the day's plans selector on the week"}`, async ({ page }) => {
+    await oilLoadReady(page)
+    await page.locator('#schedBoard [data-planmenu="4"]').first().click()
+    const pv = page.locator('[data-planpv]').first()
+    const ver = await pv.getAttribute('data-planpv')
+    await pv.click()
+    const load = page.locator(`#schedBoard button[data-restore="4"][data-rver="${ver}"]`).first()
+    await load.click()                                // arms (a mouse press — L1 untouched)
+    await load.focus()
+    await page.keyboard.press('Enter')                // the armed confirm, by the keys
+    const win = tid(page, 'win-oilday')
+    await expect(win).toBeVisible()
+    await page.locator('#sbDone').click()             // the board closed with the list still up
+    await expect(page.locator('#schedBoard')).toBeHidden()
+    await expect(win).toBeVisible()
+    if (way === 'mouse Later') await tid(page, 'odl-later').click()
+    else if (way === 'Later') { await tid(page, 'odl-later').focus(); await page.keyboard.press('Enter') }
+    else { await win.focus(); await page.keyboard.press('Escape') }
+    await expect(win).toHaveCount(0)
+    await settled(page); await settled(page)
+    if (way === 'mouse Later') await expect(page.locator('#eWeek [data-planmenu="4"]')).not.toBeFocused()
+    else {
+      await expect.poll(() => keysOn(page, 4), "the keys on Friday's plans selector, on the week").toEqual({ planMenu: true, onBoard: false })
+      await expect(page.locator('#eWeek [data-planmenu="4"]')).toBeFocused()
+      expect(await page.locator('#eWeek [data-planmenu="4"]').evaluate(e => e.matches(':focus-visible')), 'with the cyan ring (the keys\' ring)').toBe(true)
+    }
+  })
+}
