@@ -6,6 +6,7 @@ import { basename, dirname, join, resolve } from 'node:path'
 
 const contexts = new WeakSet()
 const readers = new WeakMap()
+const locatorPrototypes = new WeakSet()
 const groups = new Map()
 // M5 will set the real threshold.
 const limit = Number(process.env.WALK_LATE_MS)
@@ -23,48 +24,80 @@ process.once('exit', () => {
 // Playwright serializes this function into each document, so it cannot
 // refer to the driver's variables. Navigation starts a fresh clock.
 function pageClock() {
-  if (window.__raptorWalkTick385 || (window.top && window !== window.top)) return
-  let last = performance.now(), worst = 0
+  if (window.__raptorWalkTick || (window.top && window !== window.top)) return
+  // A script can replace the page clock after navigation. Keep the real
+  // clock and epoch so we can separate ticks during capture from earlier ones.
+  const now = performance.now.bind(performance)
+  const origin = performance.timeOrigin ?? Date.now() - now()
+  let last = now(), recent = null
+  let lastBefore = origin + last
+  const ticks = []
   setInterval(() => {
-    const now = performance.now()
-    worst = Math.max(worst, now - last - 100)
-    last = now
+    const time = now()
+    ticks.push({ at: origin + time, delay: Math.max(0, Math.round(time - last - 100)) })
+    last = time
   }, 100)
-  window.__raptorWalkTick385 = () => {
-    const value = Math.max(worst, performance.now() - last - 100)
-    worst = 0
-    return Math.round(value)
+  window.__raptorWalkTick = (cutoff = origin + now()) => {
+    let count = 0, worst = 0
+    for (const tick of ticks) {
+      if (tick.at > cutoff) break
+      lastBefore = tick.at
+      recent = tick.delay
+      worst = Math.max(worst, recent)
+      count++
+    }
+    ticks.splice(0, count)
+    // The next tick may already be overdue at the instant of capture.
+    return { pageMs: Math.max(worst, Math.round(cutoff - lastBefore - 100)), pageRecentMs: recent }
   }
+}
+
+async function readPage(page, fn, at) {
+  let timer
+  try {
+    return await Promise.race([
+      page.evaluate(fn, at),
+      new Promise(resolve => { timer = setTimeout(() => resolve(null), 1000) }),
+    ])
+  } catch { return null } finally { clearTimeout(timer) }
 }
 
 async function picture(page, options, take) {
   const readNode = readers.get(page)
   if (!readNode || typeof options?.path !== 'string') return take()
-  let pageMs = null
-  try { pageMs = await page.evaluate(() => window.__raptorWalkTick385?.() ?? null) } catch {}
+  const started = Date.now()
   const nodeMs = readNode()
-  const at = new Date().toISOString()
   // Let the original screenshot succeed or fail exactly as it would alone.
   const result = await take()
   try {
+    const at = new Date(started).toISOString()
+    const sample = await readPage(page, cutoff => window.__raptorWalkTick?.(cutoff), started)
+    const pageMs = sample?.pageMs ?? null, pageRecentMs = sample?.pageRecentMs ?? null
     const folder = dirname(resolve(options.path)), picture = basename(options.path)
-    const worst = Math.max(nodeMs, pageMs ?? 0)
-    const late = worst > limitMs
+    // Until M5 a slow render alone is not evidence of an overloaded PC.
+    const late = nodeMs > limitMs
     const group = groups.get(folder) || { total: 0, late: 0, worst: 0 }
     group.total++
     if (late) group.late++
-    group.worst = Math.max(group.worst, worst)
+    group.worst = Math.max(group.worst, nodeMs)
     groups.set(folder, group)
     appendFileSync(join(folder, 'walk-lateness.jsonl'),
-      JSON.stringify({ picture, at, nodeMs, pageMs, limitMs, late }) + '\n')
+      JSON.stringify({ picture, at, nodeMs, pageMs, pageRecentMs, limitMs, late }) + '\n')
   } catch {}
   return result
 }
 
-// The shared drivers also crop to locators (including chained ones). Wrap
-// those calls here without changing Playwright's prototypes for other users.
-export function locatorPicture(page, locator, options) {
-  return picture(page, options, () => locator.screenshot(options))
+// Direct and chained locators share a prototype even across contexts.
+function watchLocators(page) {
+  const proto = Object.getPrototypeOf(page.locator(':root'))
+  if (locatorPrototypes.has(proto)) return
+  const take = proto.screenshot
+  proto.screenshot = function (options) {
+    const owner = this.page()
+    if (!readers.has(owner)) return take.call(this, options)
+    return picture(owner, options, () => take.call(this, options))
+  }
+  locatorPrototypes.add(proto)
 }
 
 export async function watchLateness(ctx) {
@@ -90,13 +123,14 @@ export async function watchLateness(ctx) {
         const take = page.screenshot.bind(page)
         readers.set(page, readNode)
         page.screenshot = options => picture(page, options, () => take(options))
+        if (page.locator) watchLocators(page)
       } catch {}
     }
     ctx.on('page', watch)
     try { await ctx.addInitScript(pageClock) } catch {}
     for (const page of ctx.pages()) {
       watch(page)
-      try { await page.evaluate(pageClock) } catch {}
+      await readPage(page, pageClock)
     }
   } catch {}
 }

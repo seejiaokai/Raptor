@@ -20,7 +20,7 @@ import { dirname, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
-import { locatorPicture, watchLateness } from './walk-late.mjs'
+import { watchLateness } from './walk-late.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const ROOT = resolve(HERE, '..', '..')                     // raptor-port/
@@ -132,7 +132,7 @@ let shotN = 0
 /** A picture for the evidence sheet. `el` narrows it to one element. */
 export async function shot(page, name, { el = null, full = false } = {}) {
   const file = resolve(SHOTS, `${name}.png`)
-  if (el) await locatorPicture(page, page.locator(el).first(), { path: file })
+  if (el) await page.locator(el).first().screenshot({ path: file })
   else await page.screenshot({ path: file, fullPage: full })
   shotN++
   return file

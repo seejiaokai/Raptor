@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { execFile, spawnSync } from 'node:child_process'
 import { promisify } from 'node:util'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 
@@ -15,7 +15,7 @@ beforeEach(() => {
   root = join(dir, 'record')
   env = { ...process.env, RAPTOR_GATE_LOCK: join(dir, 'lock'), RAPTOR_PC_RECORD: root,
     CLAUDE_CODE_HOST_SESSION_ID: 'one', HP_SHOTS: dir }
-  for (const key of ['CI', 'WALK_PORT', 'HP_URL', 'WALK_LATE_MS']) delete env[key]
+  for (const key of ['CI', 'WALK_PORT', 'HP_URL', 'WALK_LATE_MS', 'RAPTOR_GATE_HOLDER', 'RAPTOR_GATE_HISTORY']) delete env[key]
 })
 afterEach(() => rmSync(dir, { recursive: true, force: true }))
 function run(args: string[], extra = {}, cwd = process.cwd(), code = 0) {
@@ -27,50 +27,65 @@ const status = () => JSON.parse(run([gate, 'status', '--json']))
 const lines = (path: string) => readFileSync(path, 'utf8').trim().split('\n').map(l => JSON.parse(l))
 const history = () => lines(join(root, 'light-history.jsonl'))
 const js = (script: string) => ['--input-type=module', '-e', script]
-const install = [record, 'light-start', 'install']
-const finish = [record, 'light-end', 'install']
+const begin = js("import {startLight} from './scripts/pc-record.mjs'; console.log(startLight('build', " + process.pid + "))")
+const end = (id: string) => js("import {endLight} from './scripts/pc-record.mjs'; endLight(" + JSON.stringify(id) + ")")
+
+it('includes just the four walk imports after the unit checkout exclusion', () => {
+  const unit = readFileSync('../.github/workflows/deploy.yml', 'utf8').split('\n  unit:')[1].split('      - uses: actions/setup-node')[0]
+  const prefix = '/raptor-port/scripts/handpass/'
+  expect(unit.split(/\r?\n/).map(line => line.trim()).filter(line => line.includes(prefix))).toEqual([
+    '!' + prefix, ...['walk-late', 'lib', 'trk-lib', 'tf-walk-c-lib'].map(name => prefix + name + '.mjs'),
+  ])
+})
 
 it('counts overlapping work under the lock as it was at the start, once only', () => {
   expect(run([gate, 'status'])).toBe('free')
   expect(status()).toMatchObject({ held: false, light: [], ports: [] })
-  run(install)
+  const first = run(begin)
   run([gate, 'take', 'test', '--kind', 'walk'])
-  run(install)
+  const second = run(begin)
   expect(status()).toMatchObject({ held: true, kind: 'walk', light: [
-    { kind: 'install', session: 'one', pid: null }, { kind: 'install' },
+    { kind: 'build', session: 'one', pid: process.pid }, { kind: 'build' },
   ] })
-  expect(run([gate, 'status'])).toMatch(/light work now: 2 — install \(.+\).*install \(/)
+  expect(run([gate, 'status'])).toMatch(/light work now: 2 — build \(.+\).*build \(/)
   run([gate, 'release'])
-  run(finish, {}, dir)
-  expect(status().light).toHaveLength(2)
-  run(finish)
-  run(finish)
-  run(finish)
+  run(end(second))
+  run(end(second))
+  run([gate, 'take', 'other', '--kind', 'heavy'])
+  run(end(first))
+  run([gate, 'release'])
   expect(history()).toMatchObject([
-    { kind: 'install', alsoLight: 1, lockHeld: true, lockKind: 'walk', ms: expect.any(Number) },
-    { alsoLight: 0, lockHeld: false, lockKind: null },
+    { kind: 'build', alsoLight: 1, lockHeld: true, lockKind: 'walk', ms: expect.any(Number),
+      lockOwn: false, lockHeldEnd: false, lockKindEnd: null, alsoLightEnd: 1 },
+    { alsoLight: 0, lockHeld: false, lockKind: null, lockOwn: false,
+      lockHeldEnd: true, lockKindEnd: 'heavy', alsoLightEnd: 0 },
   ])
   expect(run([gate, 'status'])).toBe('free')
 })
 
-it('runs the package install commands even with no record, bad storage or CI', () => {
+it('does not count installs from npm hooks that run after installation', () => {
   const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'))
-  expect(scripts.preinstall).toBe('node scripts/pc-record.mjs light-start install')
-  expect(scripts.postinstall).toBe('node scripts/pc-record.mjs light-end install')
-  run(install, { CI: 'true' })
+  expect(scripts.preinstall).toBeUndefined()
+  expect(scripts.postinstall).toBeUndefined()
+  expect(readFileSync(record, 'utf8')).not.toMatch(/light-start|light-end/)
+})
+
+it('keeps working on CI, with broken storage and with the default record', () => {
+  run(begin, { CI: 'true' })
   expect(existsSync(root)).toBe(false)
   writeFileSync(root, 'blocked')
-  run(install)
-  run(finish)
+  run(begin)
+  run(end('broken'))
   expect(status().light).toEqual([])
   delete env.RAPTOR_PC_RECORD
-  run(install)
+  const id = run(begin)
   expect(readdirSync(join(dir, 'lock.record/light'))).toHaveLength(1)
-  run(finish)
+  run(end(id))
+  expect(status().light).toEqual([])
 })
 
 it('prunes dead jobs and both ages without losing valid neighbours to bad JSON', () => {
-  run(install)
+  run(begin)
   const light = join(root, 'light')
   const ticket = status().light[0]
   writeFileSync(join(light, 'broken.json'), '{')
@@ -89,16 +104,23 @@ it('registers one unit job at the root across both projects, using actual filena
   run(js(`
     import setup, {liveLight} from './scripts/pc-record.mjs'
     import assert from 'node:assert/strict'
-    for (const filenamePattern of [undefined, ['one.test.ts']]) {
-      const project = { isRootProject: () => true, vitest: {filenamePattern} }
-      const close = setup(project)
-      setup({...project, isRootProject: () => false})
+    for (const [filenamePattern, hits] of [[undefined], [['one.test.ts']], [['folder']], [['a','b']],
+      [['one'], 1], [['shared.test.ts'], 2], [['folder'], 3], [['none'], 0]]) {
+      const vitest = {filenamePattern}
+      if (hits != null) vitest.globTestSpecifications = async filters => {
+        assert.deepEqual(filters, filenamePattern)
+        return Array.from({length:hits}, (_, i) => ({moduleId: 'test' + i}))
+      }
+      const project = { isRootProject: () => true, vitest }
+      const close = await setup(project)
+      await setup({...project, isRootProject: () => false})
       assert.deepEqual(liveLight().map(t => t.pid), [process.pid])
       close()
       close()
     }
   `))
-  expect(history().map(t => t.kind)).toEqual(['unit suite', 'unit file'])
+  expect(history().map(t => t.kind)).toEqual(['unit suite', 'unit file', 'unit files', 'unit files',
+    'unit file', 'unit files', 'unit files', 'unit files'])
   expect(status().light).toEqual([])
 })
 
@@ -132,27 +154,169 @@ it('wires global setup and closes a build on error, normal completion or exit, o
   expect(status().light).toEqual([])
 })
 
+it('records the holder for exec and distinguishes an unrelated job', () => {
+  run([gate, 'exec', 'test', '--kind', 'gate', '--',
+    `node -e "import('./scripts/pc-record.mjs').then(m=>m.endLight(m.startLight('build')))"`])
+  run([gate, 'take', 'other'])
+  writeFileSync(join(dir, 'lock/owner.txt'), 'other\nholder-pid: 123\n')
+  run(js("import {startLight,endLight} from './scripts/pc-record.mjs'; endLight(startLight('build'))"),
+    { RAPTOR_GATE_HOLDER: '12' })
+  expect(history()).toMatchObject([
+    { lockHeld: true, lockKind: 'gate', lockOwn: true, lockHeldEnd: true, lockKindEnd: 'gate' },
+    { lockHeld: true, lockOwn: false },
+  ])
+})
+
+it('passes the holder to every run child without starting any real gates', () => {
+  const output = run(js(`
+    import cp from 'node:child_process'
+    import {syncBuiltinESMExports} from 'node:module'
+    import {PassThrough} from 'node:stream'
+    import {resolve} from 'node:path'
+    cp.spawn = (cmd, args, options) => {
+      console.log('own=' + (options.env.RAPTOR_GATE_HOLDER === String(process.pid)))
+      const child = new PassThrough()
+      child.stdout = new PassThrough()
+      child.stderr = new PassThrough()
+      setImmediate(() => child.emit('close', 0))
+      return child
+    }
+    syncBuiltinESMExports()
+    process.argv = ['node', resolve('scripts/gatelock.mjs'), 'run', '--logs', process.env.HP_SHOTS]
+    await import('./scripts/gatelock.mjs')
+  `))
+  expect(output).toContain('own=true')
+  expect(output).not.toContain('own=false')
+})
+
+it('still records work if the lock disappears during status', () => {
+  run(js(`
+    import fs from 'node:fs'
+    import {syncBuiltinESMExports} from 'node:module'
+    import {startLight,endLight} from './scripts/pc-record.mjs'
+    const lock = process.env.RAPTOR_GATE_LOCK
+    fs.mkdirSync(lock)
+    const stat = fs.statSync
+    fs.statSync = (p, ...args) => {
+      if (p === lock) fs.rmdirSync(lock)
+      return stat(p, ...args)
+    }
+    syncBuiltinESMExports()
+    endLight(startLight('build'))
+  `))
+  expect(history()).toMatchObject([{ lockHeld: false, lockOwn: false, lockHeldEnd: false }])
+})
+
+it('publishes every complete ticket under concurrent writers and scanners', async () => {
+  const light = join(root, 'light')
+  mkdirSync(light, { recursive: true })
+  const child = (source: string) => promisify(execFile)(process.execPath, js(source), { env, timeout: 15000 })
+  // Widen the old empty reservation window so even a fast filesystem shows it.
+  const writer = `
+    import fs from 'node:fs'
+    import {syncBuiltinESMExports} from 'node:module'
+    import {startLight} from './scripts/pc-record.mjs'
+    const write = fs.writeFileSync
+    fs.writeFileSync = (file, ...args) => {
+      write(file, ...args)
+      if (file.endsWith('.json')) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30)
+    }
+    syncBuiltinESMExports()
+    for (let i = 0; i < 10; ++i) console.log(startLight('build', ` + process.pid + `))
+  `
+  const scanner = `
+    import fs from 'node:fs'
+    import {join} from 'node:path'
+    import {liveLight} from './scripts/pc-record.mjs'
+    const folder = join(process.env.RAPTOR_PC_RECORD, 'light')
+    let incomplete = false, seen = 0
+    while (!fs.existsSync(join(process.env.HP_SHOTS, 'stop'))) {
+      seen = Math.max(seen, liveLight().length)
+      for (const file of fs.readdirSync(folder)) {
+        if (file.endsWith('.json') && !fs.readFileSync(join(folder, file), 'utf8')) incomplete = true
+      }
+    }
+    console.log(JSON.stringify({incomplete, seen}))
+  `
+  const [reads, jobs] = await Promise.all([
+    Promise.all([child(scanner), child(scanner)]),
+    Promise.all([child(writer), child(writer), child(writer)])
+      .finally(() => writeFileSync(join(dir, 'stop'), '')),
+  ])
+  for (const read of reads) {
+    expect(JSON.parse(read.stdout).incomplete).toBe(false)
+    expect(JSON.parse(read.stdout).seen).toBeGreaterThan(0)
+  }
+  const ids = jobs.flatMap(j => j.stdout.trim().split(/\s+/))
+  expect(new Set(ids).size).toBe(30)
+  expect(status().light.map((t: {id: string}) => t.id).sort()).toEqual(ids.sort())
+})
+
+it('tries the next port after an error on a single candidate', () => {
+  run(js(`
+    import {givePort} from './scripts/pc-record.mjs'
+    let first = true
+    await givePort('test', () => { if (first) { first = false; throw Error('probe failed') } return false })
+  `))
+  expect(status().ports).toHaveLength(1)
+})
+
+it('recovers an abandoned removal claim but leaves a recent claim alone', () => {
+  const port = run([gate, 'port'])
+  const claim = join(root, 'ports', port + '.json.removing')
+  writeFileSync(claim, '')
+  const release = [gate, 'port', '--release', port, '--force']
+  run(release, {}, undefined, 1)
+  expect(existsSync(claim)).toBe(true)
+  const old = new Date(Date.now() - 11000)
+  utimesSync(claim, old, old)
+  run(release)
+  expect(existsSync(claim)).toBe(false)
+  expect(status().ports).toEqual([])
+})
+
+it('lists port in usage and accepts the owner as a plain word', () => {
+  run([gate, 'port', 'traffic'])
+  expect(status().ports[0].who).toBe('traffic')
+  expect(run([gate], {}, undefined, 2)).toContain('| port ')
+})
+
+it('requires the same picture destination for traffic as for the shared drivers', () => {
+  delete env.HP_SHOTS
+  run(js(`
+    import assert from 'node:assert/strict'
+    const {picDir} = await import('./scripts/handpass/tf-walk-c-lib.mjs')
+    const expected = await import('./scripts/handpass/lib.mjs').catch(e => e.message)
+    assert.match(expected, /HP_SHOTS is not set/)
+    const {default: fs} = await import('node:fs')
+    const {syncBuiltinESMExports} = await import('node:module')
+    fs.mkdirSync = () => { throw Error('unexpected write inside project') }
+    syncBuiltinESMExports()
+    assert.throws(() => picDir('missing-folder'), {message:expected})
+  `), { WALK_PORT: '4600' })
+})
+
 it('skips busy ports, reclaims expired ones and never gives out the same port twice', async () => {
   run(js(`
     import {givePort} from './scripts/pc-record.mjs'
     import assert from 'node:assert/strict'
-    const busy = async p => p === 4400
+    const busy = async p => p === 4600
     const tickets = await Promise.all([givePort('a', busy), givePort('b', busy)])
-    assert.deepEqual(tickets.map(t => t.port).sort(), [4401, 4402])
+    assert.deepEqual(tickets.map(t => t.port).sort(), [4601, 4602])
     assert.equal(await givePort('full', async () => true), null)
   `))
   const ticket = status().ports[0]
   const file = join(root, 'ports', ticket.port + '.json')
   writeFileSync(file, JSON.stringify({ ...ticket, given: Date.now() - 12 * 3600000 - 1 }))
-  expect(status().ports.map((t: {port:number}) => t.port)).toEqual([4402])
+  expect(status().ports.map((t: {port:number}) => t.port)).toEqual([4602])
   expect(existsSync(file)).toBe(false)
   const take = () => promisify(execFile)(process.execPath, [gate, 'port', '--who', 'my walk'], { env })
   const nums = (await Promise.all([take(), take()])).map(r => Number(r.stdout.trim()))
   expect(new Set(nums).size).toBe(2)
   for (const n of nums) {
-    expect(n).toBeGreaterThanOrEqual(4400)
-    expect(n).toBeLessThanOrEqual(4449)
-    expect(n).not.toBe(4402)
+    expect(n).toBeGreaterThanOrEqual(4600)
+    expect(n).toBeLessThanOrEqual(4649)
+    expect(n).not.toBe(4602)
   }
   expect(run([gate, 'status'])).toContain('my walk')
   const release = [gate, 'port', '--release', String(nums[0])]
@@ -188,14 +352,14 @@ it('routes all three drivers to this build and keeps the two shared defaults', (
       assert.equal((await load('trk-lib')).BASE, 'http://localhost:' + b)
     }
     await shared(4173, 4180)
-    for (const port of [undefined, '1023', '65536', '4400x']) {
+    for (const port of [undefined, '1023', '65536', '4600x']) {
       if (port) process.env.WALK_PORT = port
       await assert.rejects(load(), /gatelock.mjs port/)
     }
-    process.env.WALK_PORT = '4407'
-    await shared(4407, 4407)
+    process.env.WALK_PORT = '4607'
+    await shared(4607, 4607)
     const local = await load()
-    assert.equal(local.BASE, 'http://localhost:4407')
+    assert.equal(local.BASE, 'http://localhost:4607')
     assert.equal(local.picDir('g1-D'), resolve(process.env.HP_SHOTS, 'g1-D'))
     for (const url of ['http://localhost.example.org', 'bad']) {
       process.env.HP_URL = url
@@ -210,6 +374,90 @@ it('routes all three drivers to this build and keeps the two shared defaults', (
     process.env.HP_SHOTS = resolve(process.env.HP_SHOTS, 'g4-D')
     assert.equal(github.picDir('g4-D'), process.env.HP_SHOTS)
   `))
+})
+
+it('keeps the worst and last page ticks before capture, without blaming a busy page on the PC', () => {
+  run(js(`
+    import {watchLateness} from './scripts/handpass/walk-late.mjs'
+    import {EventEmitter} from 'node:events'
+    import {join} from 'node:path'
+    import {runInNewContext} from 'node:vm'
+    let now = 0, tick
+    const clock = {timeOrigin: 1000, now: () => now}
+    const world = {window:{}, performance:clock, setInterval: fn => {tick = fn}}
+    const evaluate = (fn, arg) => runInNewContext('(' + fn + ')(arg)', {...world, arg})
+    const ctx = new EventEmitter()
+    ctx.pages = () => []
+    ctx.addInitScript = evaluate
+    await watchLateness(ctx)
+    const page = {evaluate, screenshot: async () => { now += 310; tick() }}
+    ctx.emit('page', page)
+    now = 500; tick()
+    now = 610; tick()
+    Date.now = () => 1610
+    const path = join(process.env.HP_SHOTS, 'render.png')
+    await page.screenshot({path})
+    Date.now = () => 1920
+    await page.screenshot({path})
+    // Even a tick that is already overdue but hasn't fired counts towards the worst.
+    Date.now = () => 2620
+    now = 1620
+    await page.screenshot({path})
+  `))
+  expect(lines(join(dir, 'walk-lateness.jsonl'))).toMatchObject([
+    { pageMs: 400, pageRecentMs: 10, late: false },
+    { pageMs: 210, pageRecentMs: 210, late: false },
+    { pageMs: 290, pageRecentMs: 210, late: false },
+  ])
+})
+
+it('keeps the original page clock when a walk installs a fake one', () => {
+  const name = run(js(`
+    import {watchLateness} from './scripts/handpass/walk-late.mjs'
+    import {EventEmitter} from 'node:events'
+    import {join} from 'node:path'
+    import {runInNewContext} from 'node:vm'
+    let now = 0, tick
+    const world = {window:{}, performance:{timeOrigin: 1000, now: () => now}, setInterval: fn => {tick = fn}}
+    const evaluate = (fn, arg) => runInNewContext('(' + fn + ')(arg)', {...world, arg})
+    const ctx = new EventEmitter()
+    ctx.pages = () => []
+    ctx.addInitScript = evaluate
+    await watchLateness(ctx)
+    const page = {evaluate, screenshot: async () => 1}
+    ctx.emit('page', page)
+    world.performance.now = () => 100000
+    now = 103; tick()
+    Date.now = () => 1103
+    await page.screenshot({path: join(process.env.HP_SHOTS, 'clock.png')})
+    console.log(Object.keys(world.window).join())
+  `))
+  expect(lines(join(dir, 'walk-lateness.jsonl'))[0].pageMs).toBe(3)
+  expect(name).toBe('__raptorWalkTick')
+})
+
+it('starts capture immediately and limits a stuck page read to one second', () => {
+  run(js(`
+    import {watchLateness} from './scripts/handpass/walk-late.mjs'
+    import {EventEmitter} from 'node:events'
+    import {join} from 'node:path'
+    import assert from 'node:assert/strict'
+    const ctx = new EventEmitter()
+    ctx.pages = () => []
+    ctx.addInitScript = async () => {}
+    await watchLateness(ctx)
+    const calls = []
+    const page = {evaluate: () => {calls.push('clock'); return new Promise(() => {})},
+      screenshot: async () => {calls.push('picture'); return 7}}
+    ctx.emit('page', page)
+    const result = page.screenshot({path: join(process.env.HP_SHOTS, 'stuck.png')})
+    assert.deepEqual(calls, ['picture'])
+    const watchdog = setTimeout(() => process.exit(2), 2500)
+    assert.equal(await result, 7)
+    clearTimeout(watchdog)
+    assert.deepEqual(calls, ['picture','clock'])
+  `))
+  expect(lines(join(dir, 'walk-lateness.jsonl'))[0]).toMatchObject({ pageMs: null, pageRecentMs: null })
 })
 
 it('keeps measuring the driver if a page cannot install its timer', () => {
@@ -239,14 +487,26 @@ it('measures a shared driver’s locator pictures and preserves screenshot error
     ctx.addInitScript = async () => {}
     ctx.pages = () => []
     await watchLateness(ctx)
-    const page = {evaluate: async () => 42, screenshot: async () => { throw Error('picture failed') }}
+    class Locator {
+      constructor(page) { this.owner = page }
+      page() { return this.owner }
+      first() { return new Locator(this.owner) }
+      async screenshot() { return 1 }
+    }
+    const page = {evaluate: async () => ({pageMs:42, pageRecentMs:2}),
+      locator() { return new Locator(this) }, screenshot: async () => { throw Error('picture failed') }}
     ctx.emit('page', page)
-    await shot(page, 'area', { screenshot: async () => 1 })
+    ctx.emit('page', {...page})
+    await shot(page, 'area', page.locator())
+    const options = {path: process.env.HP_SHOTS + '/direct.png'}
+    assert.equal(await page.locator().first().screenshot(options), 1)
+    assert.equal(await new Locator({}).screenshot(options), 1)
     await assert.rejects(shot(page, 'whole'), /picture failed/)
     ctx.emit('close')
   `))
   expect(lines(join(dir, 'walk-lateness.jsonl'))).toMatchObject([
     { picture: 'area.png', pageMs: 42, limitMs: 250 },
+    { picture: 'direct.png', pageMs: 42, pageRecentMs: 2 },
   ])
 })
 
@@ -259,14 +519,15 @@ it('records both worst ticks once per picture, including new tabs, and leaves de
     import { webkit } from '@playwright/test'
     const ctx = new EventEmitter()
     const page = () => ({
-      evaluate: async fn => fn(),
+      evaluate: async (fn, arg) => fn(arg),
       screenshot: async () => 7,
     })
     const first = page()
     ctx.pages = () => [first]
     globalThis.window = globalThis
     let now = 0
-    globalThis.performance = { now: () => now }
+    globalThis.performance = { now: () => now, timeOrigin: 1000 }
+    Date.now = () => 1000 + now
     const ticks = []
     globalThis.setInterval = (fn, ms) => { assert.equal(ms, 100); ticks.push(fn); return {unref(){}} }
     ctx.addInitScript = async fn => fn()

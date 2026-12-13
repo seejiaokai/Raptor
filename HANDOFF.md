@@ -27,6 +27,7 @@ the later merge keeps both (D78).
 - **Overlap told:** `raptor-port/vite.config.ts` is also changed by pull request 826 (`claude/msq-b1-screens-135`, the scheduler project's setupFiles line) — told its chat; ours leaves that line alone.
 - **His D4001 (13 Dec 26), recorded on `claude/msq-s1-guard-340`, not yet on `main` — checked there:** on a walk of medium or high risk (a path many controls share, saved data, the published record, OIL, permissions) Astra walks too, beside the Sonnet walkers; this job's tooling touches none of the five, so its tool run keeps no Astra walker (the agent's reading).
 - **His D4003 (13 Dec 26), being recorded by chat 378 (seen in its transcript, not yet pushed):** on a medium- or high-risk Astra build a fresh Astra session (never the builder) reads the finished code blind too, an extra reader. So this job's code read: a fresh, blind Opus; a fresh, blind Fable (Astra's seat, the builder being Astra); and a fresh Astra session as the extra reader.
+- **Ruling numbers:** chat 388 holds D4005–D4007 (and chat 378 D4001–D4003); a new ruling of this chat starts at D4008 or later — check all branches first.
 - **Live only on his "merge live".** · **Rulings:** none yet · **Model:** Opus 5.5, high
 <!-- /now -->
 <!-- now:claude/look-close-377-handoff -->

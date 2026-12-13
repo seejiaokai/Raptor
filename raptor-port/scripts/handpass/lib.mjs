@@ -4,7 +4,7 @@
    evidence sheet has something to show. */
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'
-import { locatorPicture, watchLateness } from './walk-late.mjs'
+import { watchLateness } from './walk-late.mjs'
 
 const CHROMIUM = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium'
 const launchOptions = existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {}
@@ -217,7 +217,7 @@ export async function put(page, armSel, prefs) {
 
 export async function shot(page, name, locator) {
   const file = `${SHOTS}/${name}.png`
-  if (locator) await locatorPicture(page, locator, { path: file })
+  if (locator) await locator.screenshot({ path: file })
   else await page.screenshot({ path: file, fullPage: false })
   return file
 }

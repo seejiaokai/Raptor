@@ -320,10 +320,12 @@ const GATES = [
   ['rulecheck', 'node', ['scripts/rulecheck.mjs']],
   ['docsize', 'node', ['scripts/docsize.mjs']],
 ]
+// Builds and unit runs inside this hold are its own work, not competition.
+const childEnv = env => ({ ...env, RAPTOR_GATE_HOLDER: String(process.pid) })
 function runOne(cmd, args, cwd, file, env = process.env) {
   return new Promise(res => {
     const out = createWriteStream(file)
-    const p = child = spawn(cmd, args, { cwd, shell: process.platform === 'win32', env }); noteChild(p, LOCK, process.pid)
+    const p = child = spawn(cmd, args, { cwd, shell: process.platform === 'win32', env: childEnv(env) }); noteChild(p, LOCK, process.pid)
     p.stdout.pipe(out); p.stderr.pipe(out)
     p.on('close', code => { out.end(); res(code ?? 1) })
     p.on('error', () => { out.end(); res(1) })
@@ -401,8 +403,8 @@ async function main() {
       if (!releasePort(port, ours.includes('--force'))) throw new Error('Port not released. Check the port and owner. Use --force only if its work has ended.')
       console.log(`released port ${port}`)
     } else {
-      const ticket = await givePort(opt('--who'))
-      if (!ticket) throw new Error('Could not reserve a port from 4400 to 4449. Check the available ports and the PC record.')
+      const ticket = await givePort(opt('--who') || who)
+      if (!ticket) throw new Error('Could not reserve a port from 4600 to 4649. Check the available ports and the PC record.')
       console.log(ticket.port)
     }
   }
@@ -440,11 +442,11 @@ async function main() {
         catch (e) { console.log(String(e && e.message || e)); env = null }
       }
       if (env) code = await new Promise(res => {
-        const p = child = spawn(cmd, { shell: true, stdio: 'inherit', env }); noteChild(p, LOCK, process.pid)
+        const p = child = spawn(cmd, { shell: true, stdio: 'inherit', env: childEnv(env) }); noteChild(p, LOCK, process.pid)
         p.on('close', c => res(c ?? 1)); p.on('error', () => res(1))
       })
     } finally { stopBeat(); releaseIfMine(LOCK, process.pid, code === 0) }
     console.log(`gatelock: released (the command exited ${code})`)
     process.exitCode = code
-  } else { console.log('usage: gatelock.mjs status [--json] | take "<who — what>" [--kind <k>] | release [--failed] [--force] | beat | run [--from raptor-port] [--logs dir] | exec "<who — what>" [--kind <k>] -- <command>'); process.exitCode = 2 }
+  } else { console.log('usage: gatelock.mjs status [--json] | port [--who "<who>"] | port --release <port> [--force] | take "<who — what>" [--kind <k>] | release [--failed] [--force] | beat | run [--from raptor-port] [--logs dir] | exec "<who — what>" [--kind <k>] -- <command>'); process.exitCode = 2 }
 }

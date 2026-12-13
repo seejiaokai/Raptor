@@ -237,11 +237,27 @@ export async function main(argv, deps = defaults) {
   }
 }
 
-function reportRefusals(out, scripts, log) {
+// A partial download can still contain useful timing lines. Like the local
+// timer, this only reports evidence. A phone refusal still takes priority.
+function reportLateness(folder, log) {
+  let count = 0
+  try {
+    const text = readFileSync(join(folder, 'walk-lateness.jsonl'), 'utf8')
+    for (const line of text.split('\n')) {
+      if (!line.trim()) continue
+      try { if (JSON.parse(line)?.late === true) count++ } catch {}
+    }
+  } catch { return }
+  if (count) log(`walk lateness: ${count} late picture${count === 1 ? '' : 's'} in ${folder}`)
+}
+
+function reportDownload(out, scripts, log) {
   const names = new Set()
   let unnamed = false
   for (const file of readdirSync(out, { recursive: true, withFileTypes: true })) {
-    if (!file.isFile() || file.name !== 'PHONE-REFUSED.txt') continue
+    if (!file.isFile()) continue
+    if (file.name === 'walk-lateness.jsonl') reportLateness(file.parentPath, log)
+    if (file.name !== 'PHONE-REFUSED.txt') continue
     const path = join(file.parentPath, file.name)
     const marker = readFileSync(path, 'utf8')
     log(path + '\n' + marker)
@@ -396,7 +412,7 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
       for (const r of rows) log(`${r.name}: ${r.conclusion}, waited ${r.waited} s for a machine, ran ${r.ran} s`)
       log(`the run took ${whole} s; from this command's push, ${Math.round((now() - t0) / 1000)} s`)
       const dl = run('gh', ['run', 'download', String(id), '-D', resolve(out)])
-      const refused = reportRefusals(out, list.scripts, log)
+      const refused = reportDownload(out, list.scripts, log)
       if (dl.status !== 0) {
         log(`no pictures came back (${(dl.stderr || '').trim().split('\n').pop()}). Check ${remote.url}`)
         return refused ? 4 : 1
