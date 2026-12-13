@@ -166,24 +166,29 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   offered to him the same day, not asked for yet.
 - **Never two full gate runs at once, and never a full local run while his PC's runner is mid-run** (D86) — look
   first: `gh run list`.
-- **A browser-test run of even ONE file rebuilds the app's files** (7 Oct 26, the `[OIL-WORK-START]` chat): started
-  while a gate run was in flight, it took the files from under the Tracker smoke's server and that run aborted. Start
-  nothing that builds until the lock is free — "one test file needs no lock" holds for a unit test, not a browser one.
-- **Parallel chats take turns through ONE lock** (D228, 26 Sep 26): `node raptor-port/scripts/gatelock.mjs run` takes
-  the PC-wide lock `C:\Users\User\.raptor-gates-lock` (waiting while another chat holds it), runs the whole gate set in
-  order — unit, build, tfin, e2e, the Tracker smoke, rulecheck, docsize — into log files, prints one summary line per
-  gate and ALWAYS releases; `take` / `release` / `status` for a run done by hand (a fanned-out walk, one gate alone). The
-  e2e run takes its port from `E2E_PORT` (each parallel chat its own). The lock is a folder outside every checkout,
-  so every worktree on the PC shares it; the rule is `.claude/rules/shipping.md` §The checks.
+- **A browser-test run of even ONE file rebuilds the app's files** (7 Oct 26, the `[OIL-WORK-START]` chat). It
+  once took the files from under the Tracker smoke's server. The smoke now holds an exclusive booking. Keep separate
+  checkouts for concurrent builds. TypeScript writes each checkout's cache under `.local/` even with linked dependencies.
+- **PC bookings and the old lock** (D228, D3994, D4000). See `shipping-steps.md` §The checks. Every checkout uses
+  `~/.raptor-gates-lock.record`. An old branch sees the shared browsers' bridge in `~/.raptor-gates-lock` as a live
+  lock. Leave it alone. If the last holder was killed, run `node scripts/gatelock.mjs status` here to clear dead
+  tickets. A hand hold still needs `beat`. An old branch's lock stops new admissions. Older branches cannot see
+  the new light lane. Avoid their heavy checks during the changeover.
+- **Install through `npm run pc -- ci` or `npm run pc -- install …`.** npm calls this project's preinstall too late.
+  The guard catches bare installs. Without hooks a bare npm install can still bypass the count.
+- **Use a literal browser filename.** A broad filter needs an exclusive. Playwright starts its normal server before
+  global setup, so on the PC setup itself serves the build on a strict port and sets the workers from the grant.
+  A live walk checks each press through the Playwright connection. Recheck this on a Playwright upgrade. A walk
+  using its own launch outside the three shared drivers needs a booked driver or an exclusive.
 - **The push-and-lock guard enforces both by itself** (his "As recommended for all", D976, 17 Oct 26 — `[PUSH-LOCK-GUARD]`):
   a hook on every Bash and PowerShell command (`.claude/hooks/push-guard.mjs`, tests `node --test
   .claude/hooks/push-guard.test.mjs`). It refuses a `git push` that would land on `main` — named, or a bare push that
   git's `upstream` push setting sends to a tracked `main` (the D974 slip) — and a push while a run of the branch's last
   pushed commit is queued or running (D151); when GitHub cannot be asked it lets the push through with a note. It refuses
-  a full check run (the whole unit suite, a browser run of more than one file, the Tracker smoke) unless this chat holds
-  the lock (the lock's owner line names its branch), and anything else that builds while another chat holds it. The way
-  through is `gatelock.mjs exec "<branch> — <what>" -- <command>`: it waits for the lock, takes it, runs the command,
-  ALWAYS releases it and passes the command's exit code on (one quoted string after `--` goes to Windows' own shell,
+  heavy checks without an exclusive and builds and single files during another chat's exclusive. A shared browser
+  bridge allows builds and single files. Use `gatelock.mjs exec "<branch> — <what>" -- <command>`. On GO-GITHUB
+  use the pull request run or add `--wait` before `--` for a necessary local run. Once granted, it releases the
+  hold and passes the command's exit code on (one quoted string after `--` goes to Windows' own shell,
   not bash: `"cmd1 > f1; cmd2 > f2"` ran something else and reported a clean exit, 31 Oct 26 — for more than one
   command, write them to a script and pass `-- bash <script>`); an interrupt releases it too, and a run killed outright
   (a tool timeout, a stop) leaves a `holder-pid:` line the next `take` sees is gone and breaks at once, not after two
@@ -200,7 +205,7 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   handoff blocks when those were removed):** `gatelock.mjs run`'s gate list has NO perf — run `PORT_URL=<the build's
   address> npm run perf` under `gatelock.mjs take`; `tsc -p tsconfig.json` checks nothing here (the root config lists no
   files) — the typecheck is `npx tsc --noEmit -p tsconfig.app.json` — in a checkout with no `node_modules` (a fresh worktree)
-  `npx tsc` downloads an unrelated package named `tsc` and fails, so `npm ci` first and read no `npx` failure as the
+  `npx tsc` downloads an unrelated package named `tsc` and fails, so `npm run pc -- ci` first and read no `npx` failure as the
   project's until the tool is its own (8 Nov 26); `git worktree add` of an OLD commit fails on this repo
   (long picture names) — to serve the build before a change, `git archive <commit> raptor-port/src …` into a short path
   and junction `node_modules` (PowerShell's `New-Item -ItemType Junction -Path <copy>\node_modules -Target <checkout>\node_modules`;
@@ -213,17 +218,14 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   **(2) While the gate set runs, nothing else runs on the PC** — not a build, a browser or a preview, and not a read-only
   reviewer or a research helper either: the tests that are unsteady under load do not care what kind of work takes the
   processor. Reviewers run while the builder is fixing; the gates run alone.
-  **(3) A `gatelock.mjs run` you STOP does not release the lock** — its release lives in the process you killed (only
-  a Ctrl-C lets it release by itself). Once its checks have stopped, release it yourself at once (`gatelock.mjs release
-  --failed`, so its cut-short length is not recorded as the kind's).
-  **(4) A lock is stale after two hours with no sign of life, not two hours of age** ([GATELOCK-STALE-LIVE], 2 Nov 26).
-  Its sign of life is the lock folder's time stamp: `run` and `exec` refresh it every minute while their command runs, so
-  their lock never goes stale while it runs — up to 4 hours, after which they stop beating and say the command may be hung,
-  so a hung run still frees the PC 2 hours later; a lock taken BY HAND is refreshed only by `gatelock.mjs beat`, which
-  refreshes this chat's own lock and refuses another's — run it during a long run held that way, or better, run through `exec`. A waiter that finds a hand-taken lock silent for over an hour
-  says so: ask the chat that holds it (its branch is the owner file's first line, its session the `session:` line)
-  before the waiting `take` or `run` breaks it at two hours (28 Sep 26: a queued run was three minutes from breaking a
-  lock whose holder had just started its last suite). The push guard reads the same time stamp.
+  **(3) Stopping the shell can leave its checks running.** Check `node scripts/gatelock.mjs status`. Once both
+  the holder and its last child have stopped, the next booking check clears the ticket without recording a success.
+  For a hand hold interrupted early, use `release --failed`.
+  **(4) A hand lock is stale after two hours without a beat** ([GATELOCK-STALE-LIVE], 2 Nov 26).
+  Refresh your own hand lock with `gatelock.mjs beat`. Ask the holder before breaking a stale lock. On 28 Sep 26
+  a queued run came within three minutes of breaking a lock whose holder had just started its last suite.
+  Prefer `exec`. It and `run` refresh the old lock every minute while the command runs. Investigate the warning
+  after four hours. The booking stays exclusive until the process and its last child have stopped.
   **(5) After resolving a merge conflict by hand, run each conflicted file's own check before the long run** — the test
   file itself for a test, the type check for source. The type check does not cover the browser-test folder, and two
   tests appended at the same place share their closing lines: read the join, not only the markers.
@@ -409,8 +411,8 @@ the debts, and any question for him, come up before the work instead of at its e
 
 **Stopping a gate run's background task does not stop the run (15 Oct 26, twice).** Stopping the task that ran
 `gatelock.mjs run` ended only its shell: the `gatelock` process, vitest and its fifteen workers ran on, and the lock stayed
-held. End them by their command lines (this checkout's path in them), then `gatelock.mjs status` → `release`, and see
-`free` before anything builds.
+held. Identify this checkout's processes by their command lines. Once they stop, check `gatelock.mjs status`
+and confirm the exclusive has ended before building.
 
 **A worktree chat loads its settings, hooks and skills from the MAIN checkout (14 Oct 26).** In a worktree session the
 desktop app starts, `.claude/settings*.json`, `.claude/hooks/`, `.claude/skills/`, agents, commands and `.mcp.json` come

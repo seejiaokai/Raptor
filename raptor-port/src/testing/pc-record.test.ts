@@ -39,10 +39,11 @@ it('includes just the four walk imports after the unit checkout exclusion', () =
 })
 
 it('counts overlapping work under the lock as it was at the start, once only', () => {
-  expect(run([gate, 'status'])).toBe('free')
+  expect(run([gate, 'status'])).toMatch(/^free\r?\nplaces: 0 held, 12 free, 2 held back/)
   expect(status()).toMatchObject({ held: false, light: [], ports: [] })
   const first = run(begin)
-  run([gate, 'take', 'test', '--kind', 'walk'])
+  // Only an older branch can still take a lock over light work.
+  run(js("import {tryTake} from './scripts/gatelock.mjs'; tryTake('test',undefined,null,'walk')"))
   const second = run(begin)
   expect(status()).toMatchObject({ held: true, kind: 'walk', light: [
     { kind: 'build', session: 'one', pid: process.pid }, { kind: 'build' },
@@ -51,7 +52,7 @@ it('counts overlapping work under the lock as it was at the start, once only', (
   run([gate, 'release'])
   run(end(second))
   run(end(second))
-  run([gate, 'take', 'other', '--kind', 'heavy'])
+  run(js("import {tryTake} from './scripts/gatelock.mjs'; tryTake('other',undefined,null,'heavy')"))
   run(end(first))
   run([gate, 'release'])
   expect(history()).toMatchObject([
@@ -60,7 +61,7 @@ it('counts overlapping work under the lock as it was at the start, once only', (
     { alsoLight: 0, lockHeld: false, lockKind: null, lockOwn: false,
       lockHeldEnd: true, lockKindEnd: 'heavy', alsoLightEnd: 0 },
   ])
-  expect(run([gate, 'status'])).toBe('free')
+  expect(run([gate, 'status'])).toMatch(/^free\r?\nplaces: 0 held, 12 free, 2 held back/)
 })
 
 it('does not count installs from npm hooks that run after installation', () => {
@@ -104,8 +105,10 @@ it('prunes dead jobs and both ages without losing valid neighbours to bad JSON',
 })
 
 it('registers one unit job at the root across both projects, using actual filename filters', () => {
-  run(js(`
-    import setup, {liveLight} from './scripts/pc-record.mjs'
+  const kinds = run(js(`
+    import setup from './scripts/pc-record.mjs'
+    import {createPC} from './scripts/pc-places.mjs'
+    const pc = createPC({sample:async()=>0})
     import assert from 'node:assert/strict'
     for (const [filenamePattern, hits] of [[undefined], [['one.test.ts']], [['folder']], [['a','b']],
       [['one'], 1], [['shared.test.ts'], 2], [['folder'], 3], [['none'], 0]]) {
@@ -115,14 +118,17 @@ it('registers one unit job at the root across both projects, using actual filena
         return Array.from({length:hits}, (_, i) => ({moduleId: 'test' + i}))
       }
       const project = { isRootProject: () => true, vitest }
-      const close = await setup(project)
+      const close = await setup(project, pc)
       await setup({...project, isRootProject: () => false})
-      assert.deepEqual(liveLight().map(t => t.pid), [process.pid])
+      const [t] = pc.snapshot().held
+      assert.deepEqual(pc.snapshot().held.map(t => t.pid), [process.pid])
+      assert.equal(t.type, t.kind === 'unit file' ? 'light' : 'exclusive')
+      console.log(t.kind)
       close()
       close()
     }
-  `))
-  expect(history().map(t => t.kind)).toEqual(['unit suite', 'unit file', 'unit files', 'unit files',
+  `)).split(/\r?\n/)
+  expect(kinds).toEqual(['unit suite', 'unit file', 'unit files', 'unit files',
     'unit file', 'unit files', 'unit files', 'unit files'])
   expect(status().light).toEqual([])
 })
@@ -131,7 +137,9 @@ it('wires global setup and closes a build on error, normal completion or exit, o
   run(js(`
     import {loadConfigFromFile} from 'vite'
     import assert from 'node:assert/strict'
-    import {liveLight} from './scripts/pc-record.mjs'
+    import {createPC} from './scripts/pc-places.mjs'
+    const pc = createPC()
+    const liveLight = () => pc.snapshot().light
     delete process.env.VITEST
     const {config} = await loadConfigFromFile({command:'build', mode:'production'}, undefined, undefined, 'silent', undefined, 'runner')
     assert.equal(config.test.globalSetup, './scripts/pc-record.mjs')
@@ -253,6 +261,8 @@ it('publishes every complete ticket under concurrent writers and scanners', asyn
   const ids = jobs.flatMap(j => j.stdout.trim().split(/\s+/))
   expect(new Set(ids).size).toBe(30)
   expect(status().light.map((t: {id: string}) => t.id).sort()).toEqual(ids.sort())
+  expect(status().light.map((t: {alsoLight: number}) => t.alsoLight).sort((a: number, b: number) => a-b))
+    .toEqual(Array.from({ length: 30 }, (_, i) => i))
 })
 
 it('tries the next port after an error on a single candidate', () => {
@@ -358,7 +368,7 @@ it.each(['lib', 'trk-lib', 'tf-walk-c-lib'])('%s refuses a conflicting preview b
   `))
 })
 
-it('routes all three drivers to this build and keeps the two shared defaults', () => {
+it('routes all three drivers to this build and removes the two shared defaults', () => {
   // Re-evaluate the address choices but only load Playwright once.
   run(js(`
     import assert from 'node:assert/strict'
@@ -369,7 +379,7 @@ it('routes all three drivers to this build and keeps the two shared defaults', (
       assert.equal((await load('lib')).BASE, 'http://localhost:' + a)
       assert.equal((await load('trk-lib')).BASE, 'http://localhost:' + b)
     }
-    await shared(4173, 4180)
+    for (const name of ['lib','trk-lib']) await assert.rejects(load(name), /gatelock.mjs port/)
     for (const port of [undefined, '1023', '65536', '4600x']) {
       if (port) process.env.WALK_PORT = port
       await assert.rejects(load(), /gatelock.mjs port/)
@@ -551,7 +561,7 @@ it('measures a shared driver’s locator pictures and preserves screenshot error
     assert.equal(await new Locator({}).screenshot(options), 1)
     await assert.rejects(shot(page, 'whole'), /picture failed/)
     ctx.emit('close')
-  `))
+  `), { WALK_PORT: '4600' })
   expect(lines(join(dir, 'walk-lateness.jsonl'))).toMatchObject([
     { picture: 'area.png', pageMs: 42, limitMs: 250 },
     { picture: 'direct.png', pageMs: 42, pageRecentMs: 2 },

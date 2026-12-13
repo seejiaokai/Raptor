@@ -6,34 +6,23 @@ import react from '@vitejs/plugin-react'
 import { TimedSequencer } from './src/testing/timed-sequencer'
 import { powerAppsPage } from './src/powerapps/vite-plugin'
 
-// [PC-PLACES] step 2 (D3994, D4000). Measure only a real build, outside
-// the app's module graph. A failed build might never close its bundle.
+// Also cover a direct vite build. npm's build books before the typecheck.
 function countBuild(): Plugin {
-  let finish: (() => void) | undefined
-  const close = () => {
-    process.off('exit', close)
-    finish?.()
+  let finish: ((ok: boolean) => void) | undefined
+  const close = (ok: boolean) => {
+    finish?.(ok)
     finish = undefined
   }
   return {
     name: 'pc-record',
     apply: 'build',
-    buildStart() {
+    async buildStart() {
       if (process.env.VITEST || process.env.CI !== undefined) return
-      try {
-        const { startLight, endLight } = createRequire(import.meta.url)('./scripts/pc-record.mjs') as {
-          startLight(kind: string): string | undefined
-          endLight(id: string): void
-        }
-        const id = startLight('build')
-        if (id) {
-          finish = () => endLight(id)
-          process.once('exit', close)
-        }
-      } catch {} // Counting must never prevent a build.
+      const { startLightJob } = createRequire(import.meta.url)('./scripts/pc-places.mjs')
+      finish = await startLightJob('build')
     },
-    buildEnd(error) { if (error) close() },
-    closeBundle: close,
+    buildEnd(error) { if (error) close(false) },
+    closeBundle() { close(true) },
   }
 }
 

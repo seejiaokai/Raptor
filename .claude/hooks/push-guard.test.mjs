@@ -70,10 +70,25 @@ test('the lock: what each check command needs', () => {
   for (const c of ['npm test', 'npm run test', 'npx vitest run', 'npx vitest run --reporter dot', 'npx vitest run > out.log',
     'npm run test:e2e', 'npx playwright test', 'npx playwright test a.spec.ts b.spec.ts', 'npx playwright test --project raptor',
     'npm run smoke:tracker', 'node scripts/tracker/smoke.mjs', 'npm run e2e:board']) assert.equal(need(c), 'held', c);
-  for (const c of ['npx playwright test e2e/a.spec.ts', 'npm run test:e2e -- e2e/a.spec.ts', 'npm run build', 'npm run perf',
-    'npm run probes:adapted']) assert.equal(need(c), 'free', c);
-  for (const c of ['npx vitest run src/a.test.ts', 'npm test -- src/a.test.ts', 'npm run docsize', 'npm ci', 'npx tsc -b',
+  for (const c of ['npm run perf','npm run probes:adapted','node probes/run.cjs all port']) assert.equal(need(c), 'held', c);
+  for (const c of ['npx playwright test e2e/a.spec.ts', 'npm run test:e2e -- e2e/a.spec.ts', 'npm run build',
+    'npx vitest run src/a.test.ts', 'npm test -- src/a.test.ts', 'npm run e2e:leave']) assert.equal(need(c), 'free', c);
+  assert.equal(need('npm ci'), 'install');
+  for (const c of ['npm run docsize', 'npx tsc -b',
     'node raptor-port/scripts/gatelock.mjs exec "x — y" -- npx vitest run', 'git status']) assert.equal(need(c), null, c);
+});
+
+test('a shared bridge lets light jobs and single files through, never a full run', () => {
+  const bridge = world({ lock: { owner: 'PC places — shared browsers\nsession: pc-bridge-test', ageMs: 0 } });
+  const other = world({ lock: { owner: 'claude/other — full', ageMs: 0 } });
+  for (const c of ['npm run build','npm test -- a.test.ts','npx playwright test a.spec.ts']) {
+    assert.equal(verdict(call(c), bridge), null);
+    assert.ok(refused(verdict(call(c), other)));
+  }
+  for (const c of ['npm run perf','npm run probes:adapted','npm test','npm run smoke:tracker']) {
+    assert.match(verdict(call(c), bridge).refuse, /gatelock.mjs" exec/);
+  }
+  assert.match(verdict(call('npm ci'), bridge).refuse, /npm run pc -- ci/);
 });
 
 test('the lock: a full run needs this chat to hold it; a build waits only for another chat', () => {
@@ -82,6 +97,8 @@ test('the lock: a full run needs this chat to hold it; a build waits only for an
   assert.ok(refused(verdict(call(full), world())), 'nobody holds it');
   assert.ok(refused(verdict(call(full), world({ lock: held('claude/other — unit') }))), 'another chat holds it');
   assert.equal(verdict(call(full), world({ lock: held('claude/job — unit') })), null, 'this chat holds it');
+  assert.ok(refused(verdict(call(full), world({ lock: held('claude/job — unit\nholder-pid: 123456789') }))),
+    'another automatic command on the same branch is not our booking');
   assert.ok(refused(verdict(call(full), world({ lock: held('claude/job — unit', 200) }))), 'its own stale lock is no lock');
   const build = 'cd raptor-port && npm run build';
   assert.equal(verdict(call(build), world()), null, 'free');
@@ -321,7 +338,7 @@ test('leftover 1: a quoted word that begins with > or < is a word, not a redirec
   assert.ok(refused(verdict(call('git push origin ">x" main'), world())), 'the target after a quoted ">x" is still read');
   // an unquoted redirect still ends the words
   assert.equal(lockNeed(['npx', 'vitest', 'run', '>', 'out.log']), 'held');
-  assert.equal(lockNeed(['npx', 'vitest', 'run', '>x.test.ts'], [false, false, false, true]), null, 'a quoted file name');
+  assert.equal(lockNeed(['npx', 'vitest', 'run', '>x.test.ts'], [false, false, false, true]), 'free', 'a quoted file name');
 });
 
 test("leftover 2: PowerShell's doubled quote is one quote, and the suggestion never lets $ expand", () => {

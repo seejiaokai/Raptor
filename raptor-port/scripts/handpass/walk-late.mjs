@@ -3,6 +3,70 @@
 // walk's log and exit status, so step 3 can compare the original logs.
 import { appendFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
+import { createPC, liveDriver, ownExclusive, startJob } from '../pc-places.mjs'
+
+// One booking per launch, including two browsers in the same process.
+// A live walk renews only on driver actions, never on a background tick.
+const addresses = new WeakMap()
+export const walkAddress = browser => addresses.get(browser)
+export async function launchWalk(base, engine, options, pc, preview) {
+  if (process.env.CI !== undefined || ownExclusive()) {
+    if (!base) throw Error('Set WALK_PORT to the served port inside an exclusive run or on GitHub.')
+    const browser = await engine.launch(options)
+    addresses.set(browser, base)
+    return browser
+  }
+  pc ??= createPC()
+  const live = process.env.WALK_LIVE === '1'
+  const kind = (live ? 'live ' : 'walk ') + basename(process.argv[1] || 'interactive')
+  const url = base && new URL(base)
+  const job = { type: live ? 'live' : 'walk', kind,
+    port: url ? Number(url.port || (url.protocol === 'https:' ? 443 : 80)) : undefined }
+  const ticket = live ? await pc.book(job) : await startJob(job, pc)
+  const ensure = live && liveDriver(pc, ticket)
+  let browser, server
+  function finish(passed) {
+    if (live) ensure.close(passed)
+    else ticket.finish(passed)
+    server?.close().catch(e => console.error(e.message))
+  }
+  try {
+    if (!base) {
+      preview ??= (await import('vite')).preview
+      server = await preview({ configFile: false, preview: { port: ticket.port, strictPort: true } })
+      base = 'http://localhost:' + ticket.port
+    }
+    browser = await engine.launch(options)
+    addresses.set(browser, base)
+    if (live) protectPresses(browser, ensure)
+    browser.once('disconnected', () => finish(!process.exitCode))
+    return browser
+  } catch (e) {
+    try { await browser?.close() } finally { finish(false) }
+    throw e
+  }
+}
+
+// The Playwright transport is shared by browsers. Follow each message
+// up to its own browser, including locators, frames, mouse and keyboard.
+const leases = new WeakMap()
+const guarded = new WeakSet()
+function protectPresses(browser, ensure) {
+  const connection = browser._connection
+  if (!connection?.sendMessageToServer) throw Error('Cannot check live presses. Restart with node scripts/gatelock.mjs exec under an exclusive hold.')
+  leases.set(browser, ensure)
+  if (guarded.has(connection)) return
+  guarded.add(connection)
+  const send = connection.sendMessageToServer
+  connection.sendMessageToServer = async function (target, method, ...args) {
+    if (method !== 'close' && method !== '__waitInfo__') {
+      for (let owner = target; owner; owner = owner._parent) {
+        if (leases.has(owner)) { await leases.get(owner)(); break }
+      }
+    }
+    return send.call(this, target, method, ...args)
+  }
+}
 
 // Check at each driver's import, even when another driver already loaded
 // this shared module. A stale address can give a clean walk of the wrong build.
@@ -11,6 +75,7 @@ export function walkPreview(defaultPort) {
   const port = WALK_PORT ?? defaultPort
   const help = 'Set HP_URL to a localhost address or run "node scripts/gatelock.mjs port" and set WALK_PORT to the number it gives you (1024–65535).'
   if (HP_URL === undefined) {
+    if (port === 'auto') return null
     if (/^\d+$/.test(port) && Number(port) >= 1024 && Number(port) <= 65535) return 'http://localhost:' + Number(port)
     throw new Error(help)
   }
@@ -30,7 +95,7 @@ const contexts = new WeakSet()
 const readers = new WeakMap()
 const locatorPrototypes = new WeakSet()
 const groups = new Map()
-// M5 will set the real threshold.
+// M5 confirmed 250 ms on the driver alone.
 const limit = Number(process.env.WALK_LATE_MS)
 const limitMs = Number.isFinite(limit) && limit > 0 ? limit : 250
 
@@ -98,7 +163,7 @@ async function picture(page, options, take) {
     const sample = await readPage(page, cutoff => window.__raptorWalkTick?.(cutoff), started)
     const pageMs = sample?.pageMs ?? null, pageRecentMs = sample?.pageRecentMs ?? null
     const folder = dirname(resolve(options.path)), picture = basename(options.path)
-    // Until M5 a slow render alone is not evidence of an overloaded PC.
+    // M5: even unloaded, the page's own tick can exceed 250 ms.
     const late = nodeMs > limitMs
     const group = groups.get(folder) || { total: 0, late: 0, worst: 0 }
     group.total++

@@ -44,11 +44,11 @@ import { mkdirSync, readFileSync, writeFileSync, statSync, readdirSync, unlinkSy
 import { join, dirname, posix, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkScripts, checkInputs, jobTimes, shown, checkZone, ZONE_RE } from './walk-trial.mjs'
+import { createPC, CUTOFF_MS, MAX_SENDS } from '../pc-places.mjs'
+export { CUTOFF_MS, MAX_SENDS }
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-export const CUTOFF_MS = 150_000            // his D3993's "about 2½ minutes" — the measured break-even was 1:43 to 2:38
 export const PICKUP_MS = 120_000            // no walk machine started by then: back to the PC
-export const MAX_SENDS = 2                  // sends out at once, across every chat, until GitHub's busy times are measured
 const WHOLE_MS = 40 * 60_000                // a run past this is given up on (the job's own limit is 30 min a machine)
 
 /* The route, from the lock's state ({ held, breakable, leftMs } as `gatelock.mjs status --json` gives it). Pure. */
@@ -177,12 +177,12 @@ const runCommand = (cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: ROOT, e
 const isFile = p => { try { return statSync(join(ROOT, p)).isFile() } catch { return false } }
 const read = p => readFileSync(join(ROOT, p), 'utf8')
 const defaults = { run: runCommand, sleep: pause, now: Date.now, log: console.log, isFile, read }
-function readLock(run) {
-  const st = run(process.execPath, [join(ROOT, 'scripts', 'gatelock.mjs'), 'status', '--json'])
+function readLock(run, places) {
+  const st = run(process.execPath, [join(ROOT, 'scripts', 'gatelock.mjs'), 'status', '--json', '--for-walk', String(places)])
   try { return JSON.parse(st.stdout) } catch { return { held: true, leftMs: null } }
 }
 function walkLocally(log) {
-  log('The PC is free — walk it on the PC now (all groups at once). Nothing sent.')
+  log('The PC is free for these groups — launch the booked drivers now. Nothing sent.')
   return 5
 }
 export async function main(argv, deps = defaults) {
@@ -196,9 +196,11 @@ export async function main(argv, deps = defaults) {
     return 2
   }
   // Local work needs neither a clean checkout nor an output claim.
+  const pc = deps.pc ?? createPC()
+  for (const note of pc.notes()) log(note)
   const start = deps.now()
   const checkNow = !has('--anyway') && !has('--dry-run')
-  const first = checkNow ? readLock(deps.run) : null
+  const first = checkNow ? readLock(deps.run, scripts.trim().split(/\s+/).length) : null
   if (checkNow && routeFor(first) === 'pc-free') return walkLocally(log)
 
   // the form's own rules, checked on the PC before a push
@@ -208,7 +210,7 @@ export async function main(argv, deps = defaults) {
   // 1. Two sends may both see an empty folder. Only one can create its marker.
   const marker = join(out, '.walk-send-claim')
   const created = mkdirSync(out, { recursive: true }) !== undefined
-  let claimed = false, attempted = false
+  let claimed = false, attempted = false, reserved, settled = false
   try {
     if (readdirSync(out).length) {
       log(`REFUSED: ${out} is not empty. Choose a fresh folder for this walk.`)
@@ -221,8 +223,17 @@ export async function main(argv, deps = defaults) {
       return 1
     }
     claimed = true
-    return await sendClaimed({ chat, list, pictures, out, args, port, has, start, first }, deps, () => { attempted = true })
+    const reserve = (branch, runs) => {
+      if (!pc.send(branch, runs, false, has('--dry-run'))) return false
+      if (!has('--dry-run')) reserved = branch
+      return true
+    }
+    return await sendClaimed({ chat, list, pictures, out, args, port, has, start, first, reserve }, deps,
+      () => { pc.updateSend(reserved, false); attempted = true }, () => { settled = true })
   } finally {
+    // A lost dispatch reply is not a confirmed stop. Keep that reservation
+    // through discovery even if this process dies before GitHub lists it.
+    if (reserved && (!attempted || settled)) pc.updateSend(reserved, true)
     if (!attempted) {
       if (claimed) {
         try { unlinkSync(marker) } catch (e) { if (e.code !== 'ENOENT') throw e }
@@ -276,7 +287,7 @@ function reportDownload(out, scripts, log) {
   return true
 }
 
-async function sendClaimed({ chat, list, pictures, out, args, port, has, start, first }, { run, sleep, now, log }, onDispatch) {
+async function sendClaimed({ chat, list, pictures, out, args, port, has, start, first, reserve }, { run, sleep, now, log }, onDispatch, onSettled) {
   const must = (cmd, args, what) => {
     const r = run(cmd, args)
     if (r.status !== 0) throw new Error(`${what} failed: ${(r.stderr || r.stdout || '').trim().split('\n').slice(-3).join(' / ')}`)
@@ -297,7 +308,7 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
   if (local.length) { for (const w of local) log(`REFUSED: ${w}`); return 1 }
 
   // 2. Wait only after the local checks pass.
-  if (has('--dry-run') && !has('--anyway')) first = readLock(run)
+  if (has('--dry-run') && !has('--anyway')) first = readLock(run, list.scripts.length)
   if (first) {
     let route = routeFor(first)
     if (route === 'pc-soon' && has('--dry-run')) {
@@ -305,7 +316,7 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
     } else if (route === 'pc-soon') log(`Waiting for ${first.owner} to finish on the PC.`)
     while (route === 'pc-soon' && !has('--dry-run')) {
       await sleep(Math.min(10_000, Math.max(0, start + CUTOFF_MS - now())))
-      route = nextRoute(first, readLock(run), now() - start)
+      route = nextRoute(first, readLock(run, list.scripts.length), now() - start)
     }
     if (route === 'pc-free') return walkLocally(log)
     if (route === 'github') log(has('--dry-run') ? 'The PC is busy. Would send to GitHub’s Windows machines.' : 'The PC is busy. Sending to GitHub\'s Windows machines.')
@@ -319,6 +330,10 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
   if (why.length) { for (const w of why) log(`REFUSED: ${w}`); return activeSends(runs) >= MAX_SENDS && why.length === 1 ? 3 : 1 }
 
   const branch = sendBranch(chat)
+  if (!reserve(branch, runs)) {
+    log('Two walks are already on GitHub or being sent. Wait for one or walk on the PC.')
+    return 3
+  }
   log(`commit ${commit.slice(0, 9)} → ${branch}; ${list.scripts.length} machine(s); time zone ${shown(zone || 'UTC')}`)
   if (has('--dry-run')) { log('dry run: nothing pushed or started.'); return 0 }
 
@@ -433,6 +448,7 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
       if (!remote) log(runWarning())
     }
     if (remote && !finished) stopped = await cancel(remote)
+    if (finished || stopped) onSettled()
     const d = run('git', ['push', `--force-with-lease=${ref}:${commit}`, 'origin', '--delete', ref])
     log(d.status === 0 ? `spare branch ${branch} deleted` : `could not delete ${branch}. Check who owns it before removing it.`)
   }

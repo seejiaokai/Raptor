@@ -4,13 +4,14 @@ import { existsSync, mkdirSync, writeFileSync, appendFileSync } from 'node:fs'
 import { basename, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, webkit } from '@playwright/test'
-import { walkPreview, watchLateness } from './walk-late.mjs'
+import { walkPreview, watchLateness, launchWalk, walkAddress } from './walk-late.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const ROOT = resolve(HERE, '../..')
 // [PC-PLACES] step 2 (D3994, D4000). Guessing the preview can give a
 // clean walk of another chat's build. GitHub already names its own URL.
-export const BASE = walkPreview()
+const preview = walkPreview()
+export let BASE = preview
 const CHROMIUM = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium'
 const launchOptions = existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {}
 
@@ -26,14 +27,15 @@ export function picDir(run) {
 export async function openWorld(size, who = 'a') {
   let browser, ctx
   if (size === 'D') {
-    browser = await chromium.launch({ headless: true, ...launchOptions })
+    browser = await launchWalk(preview, chromium, { headless: true, ...launchOptions })
     ctx = await browser.newContext({ viewport: { width: 1536, height: 864 }, deviceScaleFactor: 1.25 })
   } else {
-    browser = await webkit.launch({ headless: true })
+    browser = await launchWalk(preview, webkit, { headless: true })
     ctx = await browser.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })
   }
   const errors = []
   const page = await newTab(ctx, errors)
+  BASE = walkAddress(browser)
   await page.goto(BASE + '/')
   await signIn(page, who)
   return { browser, ctx, page, errors, size }

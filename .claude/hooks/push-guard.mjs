@@ -9,9 +9,10 @@
 //     says. A push is also refused while a check run of the branch's last pushed commit is queued or running: any push
 //     restarts the whole run and cancels the one in progress (D151, [RUN-CHECK-BOTH-RUNS]). When GitHub cannot be
 //     asked (no `gh`, offline, slow), the push goes through with a note — the guard must never be what stops work.
-//  2. THE PC LOCK. A full check run — the whole unit suite, a browser-test run of more than one file, the Tracker
-//     smoke — is refused unless this chat holds the PC-wide lock; anything else that builds (a one-file browser test,
-//     a build, the probes, perf) is refused only while ANOTHER chat holds it (D228, `.claude/rules/shipping.md`
+//  2. PC BOOKINGS. Full runs, smoke, probes and perf need an exclusive.
+//     Builds and single files are refused only during another chat's
+//     exclusive. The shared browser bridge is never an exclusive (D3994,
+//     D4000, `.claude/rules/shipping.md`
 //     §The checks). The refusal names the one command that takes the lock, runs, and always releases it:
 //     `node raptor-port/scripts/gatelock.mjs exec "<branch> — <what>" -- <command>`. A command that goes through
 //     gatelock.mjs is always let through.
@@ -325,20 +326,24 @@ function needAt(w, p) {
     if (script === 'run' || script === 'run-script') { k++; skip(); script = w[k]; }
     if (script === 'exec' || script === 'x' || script === 'dlx') { k++; while (k < w.length && w[k].startsWith('-')) k++; return needAt(w, k); }
     const f = script ? files(w, k + 1) : [];
-    if (script === 'test' || script === 't') return f.length ? null : 'held';
+    if (['ci', 'install', 'i'].includes(script) && !['run','run-script'].includes(w[p+1])) return 'install';
+    if (script === 'test' || script === 't') return f.length === 1 ? 'free' : 'held';
     if (script === 'test:e2e' || script === 'e2e:quick') return f.length === 1 ? 'free' : 'held';
-    if (script === 'e2e:board' || script === 'e2e:leave' || script === 'smoke:tracker') return 'held';
-    if (script === 'build' || script === 'perf' || script === 'probes:adapted') return 'free';
+    if (['e2e:board','smoke:tracker','perf','probes:adapted'].includes(script)) return 'held';
+    if (script === 'e2e:leave') return f.length ? 'held' : 'free';
+    if (['build','build:powerapps','pc'].includes(script)) return 'free';
     return null;
   }
   if (t === 'npx') { let k = p + 1; while (k < w.length && w[k].startsWith('-')) { if (/^(-p|--package)$/.test(w[k])) k++; k++; } return needAt(w, k); }
   if (t === 'vitest') {
     const sub = w[p + 1];
-    if (sub && !sub.startsWith('-') && sub !== 'run') return files(w, p + 1).length ? null : 'held';
-    return files(w, sub === 'run' ? p + 2 : p + 1).length ? null : 'held';
+    return files(w, sub === 'run' ? p + 2 : p + 1).length === 1 ? 'free' : 'held';
   }
   if (t === 'playwright') return w[p + 1] === 'test' ? (files(w, p + 2).length === 1 ? 'free' : 'held') : null;
-  if (t === 'node') { const a = w.slice(p + 1).find((x) => !x.startsWith('-')); return a && /(^|[\\/])tracker[\\/]smoke\.mjs$/.test(a) ? 'held' : null; }
+  if (t === 'node') {
+    const a = w.slice(p + 1).find(x => !x.startsWith('-'))?.replace(/\\/g, '/');
+    return a && /(^|\/)(tracker\/smoke\.mjs|probes\/(perf-port|run|adapted\/run-all)\.cjs|ci\/probes-gate\.mjs)$/.test(a) ? 'held' : null;
+  }
   return null;
 }
 
@@ -354,11 +359,19 @@ function runPart(all, q, tool) {
 function lockVerdict(step, deps, tool) {
   const need = lockNeed(step.w, step.q);
   if (!need) return null;
+  if (need === 'install') return 'INSTALL GUARD: from raptor-port run npm run pc -- ' +
+    (step.w.includes('ci') ? 'ci' : 'install') + ' with the same arguments to book a light place.';
   const lock = deps.lock();
-  const live = lock && lock.ageMs < STALE_MS ? lock : null;
+  const bridge = lock?.owner.startsWith('PC places — shared browsers\n') && /^session: pc-bridge-/m.test(lock.owner);
+  const live = lock && lock.ageMs < STALE_MS && !bridge ? lock : null;
   const cur = deps.branch(step.cwd) || '';
   const first = live ? live.owner.split('\n')[0] : '';
-  const mine = !!(live && cur && first.split(' — ')[0].trim() === cur);
+  const session = process.env.CLAUDE_CODE_HOST_SESSION_ID || process.env.CLAUDE_CODE_SESSION_ID;
+  const owner = live && /^session: (.+)$/m.exec(live.owner)?.[1];
+  const holder = live && /^holder-pid: (\d+)$/m.exec(live.owner)?.[1];
+  const mine = !!(live && cur && first.split(' — ')[0].trim() === cur &&
+    (!holder || holder === process.env.RAPTOR_GATE_HOLDER) &&
+    (!session || !owner || owner === 'unknown' || session === owner));
   if (need === 'free' && (!live || mine)) return null;
   if (need === 'held' && mine) return null;
   const who = `${cur || '<branch>'} — <what>`;
@@ -368,18 +381,15 @@ function lockVerdict(step, deps, tool) {
   const lines = [`LOCK GUARD ([PUSH-LOCK-GUARD], D976): refused — ${need === 'held' ? 'a full check run needs the PC lock' : 'another chat holds the PC lock'}.`];
   if (live && !mine) lines.push(`Held by: ${first} (${Math.round(live.ageMs / 60000)} min). Two check runs at once give false failures (D86, D228).`);
   else lines.push('Several chats share this PC; two check runs at once give false failures (D86, D228).');
-  lines.push('Run it through the lock — it waits until the lock is free, takes it, runs, and always releases it:',
-    `  ${go}node "${gl}" exec "${who}" -- ${runPart(step.w, step.q, tool)}`,
-    `or, for the whole gate set: node "${gl}" run`,
-    'A full run outlasts the tool\'s default 2-minute timeout: run it in the background, or with a timeout of 600000.');
-  return lines.join('\n');
+  if (need === 'free') return lines.join(' ') + ' Retry this command after the exclusive run.';
+  return lines.join(' ') + ` Run: ${go}node "${gl}" exec "${who}" -- ${runPart(step.w, step.q, tool)}`;
 }
 
 /** The verdict for one tool call: { refuse } or { note } or null. `deps` reads git, GitHub and the lock. */
 export function verdict(input, deps = realDeps) {
   const ti = input && input.tool_input;
   const cmd = ti && typeof ti.command === 'string' ? ti.command : '';
-  if (!cmd || (!/\bpush\b/.test(cmd) && !/vitest|playwright|npm|pnpm|smoke/.test(cmd))) return null;
+  if (!cmd || (!/\bpush\b/.test(cmd) && !/vitest|playwright|npm|pnpm|smoke|probes/.test(cmd))) return null;
   const cwd = (input.cwd && nativePath(input.cwd)) || process.env.CLAUDE_PROJECT_DIR || process.cwd();
   let note = null;
   for (const step of steps(cmd, cwd, input.tool_name)) {
@@ -425,11 +435,17 @@ export const realDeps = {
 // Run as the hook only when this file is the one invoked (the test imports verdict() instead).
 if (process.argv[1] && basename(process.argv[1]) === basename(fileURLToPath(import.meta.url))) {
   let s = '';
-  process.stdin.on('data', (d) => (s += d)).on('end', () => {
+  process.stdin.on('data', (d) => (s += d)).on('end', async () => {
     let v = null;
     try { v = verdict(JSON.parse(s)); } catch { process.exit(0); }
-    if (v && v.refuse) { process.stderr.write(v.refuse + '\n'); process.exit(2); }
-    if (v && v.note) process.stdout.write(JSON.stringify({ systemMessage: v.note }));
+    const notes = [];
+    try {
+      const { createPC } = await import('../../raptor-port/scripts/pc-places.mjs');
+      notes.push(...createPC().notes());
+    } catch {} // A record failure must never change a push verdict.
+    if (v?.refuse) { process.stderr.write([...notes, v.refuse].join('\n') + '\n'); process.exit(2); }
+    if (v?.note) notes.push(v.note);
+    if (notes.length) process.stdout.write(JSON.stringify({ systemMessage: notes.join('\n') }));
     process.exit(0);
   });
 }

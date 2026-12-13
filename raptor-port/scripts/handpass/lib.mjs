@@ -4,13 +4,13 @@
    evidence sheet has something to show. */
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'
-import { walkPreview, watchLateness } from './walk-late.mjs'
+import { walkPreview, watchLateness, launchWalk, walkAddress } from './walk-late.mjs'
 
 const CHROMIUM = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium'
 const launchOptions = existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {}
 
-// [PC-PLACES] step 2 (D3994, D4000). Older walks still use their original preview.
-export const BASE = walkPreview(4173)
+const preview = walkPreview()
+export let BASE = preview
 // No default folder since his D3374 (7 Dec 26): the old default wrote into a walk folder the project tracks, so a run
 // without HP_SHOTS re-drew saved pictures (the Opus read). A walk's pictures go to its folder on D (walk-scripts.md §5).
 export const SHOTS = process.env.HP_SHOTS
@@ -41,9 +41,10 @@ function assertStateOrigin(state) {
 /** `state` loads a saved world (the built Saturday) so a scenario starts in
     two seconds instead of rebuilding the day for seventy. */
 export async function open({ width = 1440, height = 900, who = 'a', fresh = false, state = null } = {}) {
+  if (state && !preview) throw Error('A saved world needs its original address. Set WALK_PORT to its reserved port.')
   if (state) assertStateOrigin(state)
   mkdirSync(SHOTS, { recursive: true })
-  const browser = await chromium.launch({ headless: true, ...launchOptions })
+  const browser = await launchWalk(preview, chromium, { headless: true, ...launchOptions })
   const ctx = await browser.newContext({ viewport: { width, height }, ...(state ? { storageState: state } : {}) })
   await watchLateness(ctx)
   const page = await ctx.newPage()
@@ -51,6 +52,7 @@ export async function open({ width = 1440, height = 900, who = 'a', fresh = fals
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
   page.on('pageerror', e => errors.push('PAGEERROR ' + e.message))
   page.on('response', r => { if (r.status() >= 400) errors.push('HTTP ' + r.status() + ' ' + r.url()) })
+  BASE = walkAddress(browser)
   await page.goto(BASE + (fresh ? '/?fresh=1' : '/'))
   /* Smooth scrolling makes Playwright call every target "not stable"; the app's
      own scroll-behavior is a comfort setting, not a contract under test. */

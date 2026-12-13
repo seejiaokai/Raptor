@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process'
 import fs, { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
+import { createPC } from '../pc-places.mjs'
 import { join } from 'node:path'
 import { routeFor, nextRoute, CUTOFF_MS, PICKUP_MS, sendBranch, activeSends, checkSend, checkZone, zoneOf, MAX_SENDS, walkPickedUp, sendForm, main } from './walk-send.mjs'
 
@@ -236,6 +237,9 @@ test('a short wait ends when free, overdue, replaced or out of time', () => {
 
 // Exercise the command through its normal argument and exit paths, without touching GitHub or the PC lock.
 function fixture(t, options = {}) {
+  const record = mkdtempSync(join(tmpdir(), 'send-record-'))
+  t.after(() => rmSync(record, { recursive: true, force: true }))
+  const pc = options.pc ?? createPC({ lock: join(record, 'lock'), root: record, branch: 'test' })
   const dir = mkdtempSync(join(tmpdir(), 'send-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const out = options.missing ? join(dir, 'new') : dir
@@ -304,7 +308,7 @@ function fixture(t, options = {}) {
   const send = (destination = out) => main(['--chat', '381', '--scripts', scripts.join(' '), '--pictures', pictures, '--out', destination,
     ...(options.args ? ['--args', options.args] : []),
     ...(options.locks ? [] : ['--anyway']), ...(options.dryRun ? ['--dry-run'] : [])], {
-    isFile: path => scripts.includes(path), read: () => "'D'",
+    pc, isFile: path => scripts.includes(path), read: () => "'D'",
     run, now: () => Date.parse(job.created_at) + clock, sleep: async ms => { sleeps.push(ms); clock += ms }, log: line => lines.push(line),
   })
   return { send, out, calls, lines, sleeps, time: () => clock, pushes: () => calls.filter(c => c[1] === 'push'),
@@ -507,6 +511,19 @@ test('counts active sends behind 30 finished ones', async t => {
   const f = fixture(t, { runs })
   assert.equal(await f.send(), 3)
   assert.deepEqual(f.pushes(), [])
+})
+
+test('a queue read names every browser and simultaneous sends take only two places', async t => {
+  const f = fixture(t, { locks: [{ held: false }], scripts: [script, script] })
+  assert.equal(await f.send(), 5)
+  assert.deepEqual(f.calls[0].slice(-2), ['--for-walk','2'])
+  const root = mkdtempSync(join(tmpdir(), 'sends-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const pc = createPC({ root, lock: join(root, 'lock'), branch: 'test' })
+  const runs = [1,2,3].map(() => fixture(t, { pc }))
+  assert.deepEqual(await Promise.all(runs.map(x => x.send())), [0,0,3])
+  assert.deepEqual(runs[2].pushes(), [])
+  assert.deepEqual(pc.snapshot().sends, [])
 })
 
 test('creation and deletion require the expected branch state', async t => {

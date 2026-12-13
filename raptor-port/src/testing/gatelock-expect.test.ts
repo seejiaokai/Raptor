@@ -408,7 +408,7 @@ describe('the lock’s expected finish', () => {
     const lock = fresh()
     const env = { ...process.env, RAPTOR_GATE_LOCK: lock }
     const run = (...a: string[]) => spawnSync(process.execPath, [GL, ...a], { env, encoding: 'utf8' })
-    expect(run('status').stdout.trim()).toBe('free')
+    expect(run('status').stdout.trim()).toMatch(/^free\r?\nplaces: 0 held, 12 free, 2 held back · light: 0\/4/)
     tryTake('claude/a — walk', lock, null, 'walk')
     expect(run('status').stdout).toMatch(/finish time unknown/)
     writeFileSync(historyFile(lock), JSON.stringify(h('walk', 10 * 60_000)) + '\n')
