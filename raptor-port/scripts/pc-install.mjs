@@ -2,24 +2,32 @@
 import { existsSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 
-export function npmJob(args, cwd = process.cwd()) {
-  let command, prefix, script
+// The guard and the npm preload must skip the same option values, both
+// before the command and between "run" and its script name.
+export function npmCommand(args) {
+  let command, prefix, script, at, global = false
   for (let i = 0; i < args.length; i++) {
     const a = args[i]
     if (a === '--') break
-    if (/^(?:-g|--global(?:=true)?|--location=global)$/.test(a)) return
+    if (/^(?:-g|--global(?:=true)?|--location=global)$/.test(a)) global = true
     if (a === '--prefix' || a === '-C') prefix = args[++i]
     else if (a.startsWith('--prefix=')) prefix = a.slice(9)
-    else if (/^(?:--(?:fetch-retries|fetch-retry-factor|fetch-retry-mintimeout|fetch-retry-maxtimeout|fetch-timeout|workspace|registry|cache|userconfig|loglevel|location|omit|include|tag)|-w)$/.test(a)) i++
+    else if (/^(?:--(?:maxsockets|fetch-retries|fetch-retry-factor|fetch-retry-mintimeout|fetch-retry-maxtimeout|fetch-timeout|workspace|registry|cache|userconfig|loglevel|location|omit|include|tag)|-w)$/.test(a)) i++
     else if (!a.startsWith('-')) {
-      if (command) script ??= a
-      else command = a
+      if (!command) { command = a; at = i }
+      else if (!script && (command === 'run' || command === 'run-script')) { script = a; at = i }
     }
   }
   if (/^(?:ci|ic|clean-install|install-clean|isntall-clean)$/.test(command)) command = 'ci'
   else if (/^(?:add|i|in|ins|inst|insta|instal|install|isnt|isnta|isntal|isntall)$/.test(command)) command = 'install'
-  else if (/^(?:run|run-script)$/.test(command) && /^(?:build|build:powerapps)$/.test(script)) command = 'build'
-  else return
+  return { command, script, at, prefix, global }
+}
+
+export function npmJob(args, cwd = process.cwd()) {
+  let { command, script, prefix, global } = npmCommand(args)
+  if (global) return
+  if (script === 'build' || script === 'build:powerapps') command = 'build'
+  else if (command !== 'ci' && command !== 'install') return
   return { command, prefix: prefix ? resolve(cwd,prefix) : undefined }
 }
 

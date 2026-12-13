@@ -512,12 +512,12 @@ export function browserRequest(args, workers) {
   const files = []
   for (let i = 0; i < args.length; i++) {
     const word = args[i]
-    if (/^(--max-failures|--project|--workers|-j|-g|--grep|--grep-invert|--reporter|--timeout|--retries|--repeat-each|--output|--trace|--shard)$/.test(word)) { i++; continue }
+    if (/^(--max-failures|--project|--workers|-j|-g|--grep|--grep-invert|--reporter|--timeout|--global-timeout|--retries|--repeat-each|--output|--trace|--shard)$/.test(word)) { i++; continue }
     // Unknown flags can consume the only apparent filename as a value.
     if (word.startsWith('-')) {
       if (/^(?:--config|-c|--test-list)(?:=|$)/.test(word)) return { type: 'exclusive', kind: 'browser suite' }
-      if (word.includes('=') || /^(--headed|--fully-parallel|--forbid-only|--quiet|--debug|--last-failed|-u|--update-snapshots|--no-deps|--pass-with-no-tests|-x|-j\d+)$/.test(word)) continue
-      return { type: 'exclusive', kind: 'browser suite' }
+      if (word.includes('=') || /^(--headed|--fully-parallel|--forbid-only|--quiet|--debug|--last-failed|-u|--update-snapshots|--ignore-snapshots|--no-deps|--pass-with-no-tests|-x|-j\d+)$/.test(word)) continue
+      return { type: 'exclusive', kind: 'browser suite', unknownOption: true }
     }
     files.push(word.replace(/:\d+(:\d+)?$/, ''))
   }

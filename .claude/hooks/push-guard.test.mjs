@@ -528,3 +528,52 @@ for (const [args,expected] of [
 test('S9 install after separated npm option',()=>{
   assert.equal(lockNeed(['npm','--fetch-retries','3','ci']),'install')
 })
+
+const walkDeps = { ...world(), top: () => join(HERE,'../..'), hasPC: () => true }
+const capture = 'node scripts/itflow/capture.mjs "my pictures"'
+for (const [tool_name, settings] of [
+  ['Bash', 'PORT=4838 HP_SHOTS="my pictures" WALK_BROWSERS=3 NODE_OPTIONS=--trace-warnings '],
+  ['Bash', 'export PORT=4838; HP_SHOTS="$HOME/my pictures/node" WALK_BROWSERS=3 '],
+  ['PowerShell', '$env:PORT=4838; $env:HP_SHOTS="my pictures"; $env:WALK_BROWSERS=3; '],
+]) test('Fix3 1 walk advice keeps settings in '+tool_name+' '+settings.split(' ')[0], () => {
+  const check = cmd => verdict({...call(cmd,join(HERE,'../../raptor-port')),tool_name},walkDeps)
+  const advice = check(settings+capture).refuse.replace('WALK GUARD: run ','')
+  assert.ok(advice.includes(settings),advice)
+  assert.ok(advice.startsWith(settings+'node --import='),advice)
+  assert.match(advice,/--import=.*pc-browser\.mjs/)
+  assert.match(advice,/capture\.mjs 'my pictures'$/m)
+  assert.match(advice,/uncounted.*again with the PC free/i)
+  assert.equal(check(advice),null)
+})
+
+for (const option of ['--global-timeout 60000','--ignore-snapshots']) {
+  test('Fix3 2 guard shares one file with '+option, () => {
+    for (const prefix of ['npx playwright test ', 'npm run test:e2e -- ']) {
+      const words = (prefix+'e2e/geometry.spec.ts '+option).split(' ')
+      assert.equal(lockNeed(words),'free')
+      assert.equal(lockNeed([...words,'e2e/medical.spec.ts']),'held')
+    }
+  })
+}
+
+for (const [args,need] of [['--maxsockets 6 ci','install'],['--fetch-retries 3 run perf','held'],
+  ['--fetch-retries 3 run build','free'],['run --maxsockets 6 perf','held']])
+  test('Fix3 3 guard reads npm '+args, () => {
+    assert.equal(lockNeed(['npm',...args.split(' ')]),need)
+    if (need==='install') assert.match(verdict(call('npm '+args,join(HERE,'../../raptor-port')),walkDeps).refuse,/npm run pc -- ci/)
+  })
+
+test('Fix3 5 warn without refusing an inline import that may open a browser', () => {
+  const command = `node --input-type=module -e "import './scripts/itflow/capture.mjs'"`
+  const result = verdict(call(command),walkDeps)
+  assert.ok(!result?.refuse)
+  assert.match(result?.note ?? '',/uncounted.*again with the PC free/i)
+  assert.equal(verdict(call(command.replace('node ','node --import ./scripts/pc-browser.mjs ')),walkDeps),null)
+  assert.ok(refused(verdict(call(command+' && git push origin main'),walkDeps)))
+})
+
+test('Fix3 5 explain unfamiliar options without changing the full-run guard', () => {
+  const result = verdict(call('npx playwright test e2e/geometry.spec.ts --new-option'),walkDeps)
+  assert.match(result.refuse,/uncounted.*again with the PC free/i)
+  assert.match(result.refuse,/full check run/)
+})

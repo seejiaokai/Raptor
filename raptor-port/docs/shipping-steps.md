@@ -188,6 +188,12 @@ lands on the short form, which names the section here. The rulings behind each l
   serve with `npx vite preview --port <number> --strictPort` and set `WALK_PORT` to that number (4600–4649).
   Stop that server and run `node scripts/gatelock.mjs port --release <number>` when done.
   Repeat any group marked late (over 250 ms on the driver's clock).
+- **Known gaps in the browser count (D4021).** The shared walk starters, the test runner's settings and the
+  counter loaded into Node scripts count browsers. A command written on the spot that calls another script,
+  a browser started outside the counter or a new or unusual command option can leave a browser uncounted.
+  The guard warns when it can spot a gap. Some gaps pass silently.
+  **Advice for checking a failure.** A browser test that fails while such a gap may have been open is run again
+  with the PC free before the failure is accepted.
 - **Check who is running** with `node scripts/gatelock.mjs status`. It shows the lock, its holder and expected finish,
   numbered places, test and light counts and ports. Jobs refresh every minute. After 15 minutes without a refresh
   the next check frees the places and automatic port. If counting fails, light work and browser launches warn

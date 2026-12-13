@@ -628,6 +628,48 @@ test('S4 ordinary npm build already counted at entry',t=>{
   const {cli,probe}=npmProbe(t)
   assert.deepEqual(probe([cli,'run','build']),['build'])
 })
+test('Fix3 3 npm entry counts installs and builds with extra settings once',t=>{
+  const {cli,probe}=npmProbe(t)
+  assert.deepEqual(probe([cli,'--maxsockets','6','ci']),['install'])
+  assert.deepEqual(probe([cli,'--fetch-retries','3','run','build']),['build'])
+  assert.deepEqual(probe([cli,'--maxsockets=6','install','a']),['install'])
+  assert.deepEqual(probe([cli,'--maxsockets','6','--global','install','a']),[])
+})
+
+for (const option of ['--global-timeout 60000','--ignore-snapshots'])
+  test('Fix3 2 runner shares one file with '+option, () => {
+    const args = [geometry,...option.split(' ')]
+    assert.deepEqual(browserRequest(args,10),browserRequest([geometry],10))
+    assert.equal(browserRequest([...args,'e2e/medical.spec.ts'],10).type,'exclusive')
+  })
+
+test('Fix3 4 status survives Linux ENOTDIR when the record is a file',t=>{
+  const {root}=fixture(t)
+  fs.writeFileSync(root,'blocked')
+  // Windows can report ENOENT on this path. Give both directory reads
+  // the Linux error and run the real status command in its own process.
+  const result=cp.spawnSync(process.execPath,['--input-type=module','-e',`
+    import fs from 'node:fs'
+    import {syncBuiltinESMExports} from 'node:module'
+    import {join,resolve} from 'node:path'
+    const read=fs.readdirSync
+    fs.readdirSync=(path,...args)=>{
+      if (['writer.lock','ports'].some(name=>path===join(process.env.RAPTOR_PC_RECORD,name)))
+        throw Object.assign(Error('ENOTDIR: '+path),{code:'ENOTDIR'})
+      return read(path,...args)
+    }
+    syncBuiltinESMExports()
+    process.argv=['node',resolve('scripts/gatelock.mjs'),'status','--json']
+    await import('./scripts/gatelock.mjs')
+  `],{encoding:'utf8',timeout:8000})
+  assert.equal(result.status,0,result.stderr)
+  assert.match(result.stderr,/Cannot read PC bookings: ENOTDIR/)
+  const state=JSON.parse(result.stdout)
+  assert.equal(state.free,null)
+  assert.deepEqual(state.light,[])
+  assert.deepEqual(state.ports,[])
+  assert.equal(fs.readFileSync(root,'utf8'),'blocked')
+})
 test('S10 fresh bare and explicit installs count exactly once',t=>{
   const {cli,probe}=npmProbe(t)
   assert.deepEqual(probe([cli,'ci']),['install'])

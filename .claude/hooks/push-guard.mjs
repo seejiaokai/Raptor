@@ -27,7 +27,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { browserRequest, sharedLock } from '../../raptor-port/scripts/pc-places.mjs'
-import { npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
+import { npmCommand, npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
 
 const STALE_MS = 2 * 60 * 60 * 1000; // the lock script's own: a lock older than this is broken by the next `take`
 const MAIN = /^(main|master)$/;
@@ -56,17 +56,26 @@ export function parse(cmd, tool) {
   // redirect — but `2>"err.log"`, a redirect whose file name alone is quoted, is still a redirect (the fix's read)
   const steps = []; const st = []; let words = []; let qs = []; let word = ''; let has = false; let lead = false; let subs = [];
   // `pipeIn`: the text of the steps before this one in its pipeline (`echo main | xargs git push origin`)
-  let stepStart = 0; let pipeIn = ''; let nextPipe = '';
+  let stepStart = 0; let pipeIn = ''; let nextPipe = ''; let settings = '';
   const opening = () => { if (word === '' && !has) lead = true; has = true; };
-  const endWord = () => { if (word || has) { words.push(word); qs.push(lead); } word = ''; has = false; lead = false; };
+  const endWord = (end) => {
+    if (word || has) {
+      // Keep shell spelling, including quotes and variable expansion in a
+      // picture path. Quoting the entire NAME=value makes it a command.
+      if (!ps && /^[A-Za-z_]\w*=/.test(word) && words.every(x => x === 'env' || /^[A-Za-z_]\w*=/.test(x)))
+        settings = s.slice(stepStart,end).trimStart()
+      words.push(word); qs.push(lead);
+    }
+    word = ''; has = false; lead = false;
+  };
   const endStep = (end, piped) => {
-    endWord(); const keep = words.map((x) => x !== '{' && x !== '}');
+    endWord(end); const keep = words.map((x) => x !== '{' && x !== '}');
     const w = words.filter((_, j) => keep[j]); const q = qs.filter((_, j) => keep[j]);
     const empty = !w.length && !subs.length;
-    if (!empty) steps.push({ w, q, sub: subs, pipeIn });
+    if (!empty) steps.push({ w, q, sub: subs, pipeIn, settings, raw: s.slice(stepStart,end).trim() });
     // an empty step (the line break after `echo main |`) passes a pending pipe on rather than dropping it (round 2)
     nextPipe = piped ? pipeIn + s.slice(stepStart, end) + ' | ' : empty ? pipeIn : '';
-    words = []; qs = []; subs = [];
+    words = []; qs = []; subs = []; settings = '';
   };
   const newStep = (at) => { stepStart = at; pipeIn = nextPipe; };
   const recorded = () => st.some((e) => e.start >= 0);
@@ -130,8 +139,8 @@ export function parse(cmd, tool) {
       const at = i; if (s[i + 1] === c || (c === '|' && s[i + 1] === '&')) i++;   // `||`, `&&`, and bash's `|&` (a pipe)
       endStep(at, piped); newStep(i + 1); continue;
     }
-    if (c === '(' || c === ')') { endWord(); continue; }
-    if (/\s/.test(c)) { endWord(); continue; }
+    if (c === '(' || c === ')') { endWord(i); continue; }
+    if (/\s/.test(c)) { endWord(i); continue; }
     word += c;
   }
   endStep(s.length, false);
@@ -164,9 +173,12 @@ function assignment(w) {
 function steps(cmd, cwd, tool, depth = 0, vars = {}) {
   const out = []; let here = cwd, gateHolder = process.env.RAPTOR_GATE_HOLDER;
   const ps = /powershell/i.test(tool || '');
-  for (const { w, q, sub, pipeIn } of parse(cmd, tool)) {
+  let exported = ''
+  for (const { w, q, sub, pipeIn, settings, raw } of parse(cmd, tool)) {
     if (depth < 3) for (const t of sub) out.push(...steps(t, here, tool, depth + 1, vars));
     if (!w.length) continue;
+    if (ps ? /^\$env:\w+\s*=/i.test(raw) : w[0] === 'export' && w.length > 1 && w.slice(1).every(x => /^[A-Za-z_]\w*=/.test(x)))
+      exported += raw + '; '
     // a variable set by an earlier step is remembered, so `B=main; git push origin $B` is read as the push to main it is
     // (PowerShell's names ignore case: $b and $B are one variable — the fix's read)
     const a = assignment(w);
@@ -196,7 +208,8 @@ function steps(cmd, cwd, tool, depth = 0, vars = {}) {
         if (arg.startsWith('RAPTOR_GATE_HOLDER=')) member = arg.slice(arg.indexOf('=')+1)
       }
     }
-    out.push({ w, q, seg: w.join(' '), cwd: here, vars: { ...vars }, ps, member, pipeIn: pipeIn || '' });
+    out.push({ w, q, seg: w.join(' '), cwd: here, vars: { ...vars }, ps, member, pipeIn: pipeIn || '',
+      settings: exported + (settings ? settings + ' ' : '') });
   }
   return out;
 }
@@ -315,7 +328,7 @@ function files(w, from) {
 }
 
 /** What a step runs, for the PC lock: 'held' (needs this chat to hold it), 'free' (needs no one else to), or null. */
-export function lockNeed(all, q = [], cwd = process.cwd()) {
+export function lockNeed(all, q = [], cwd = process.cwd(), warn = () => {}) {
   // a redirect ends the command's own words: `npx vitest run > out.log` names no test file (a quoted ">…" is a word)
   const cut = redirectAt(all, q);
   const w = cut < 0 ? all : all.slice(0, cut);
@@ -328,7 +341,7 @@ export function lockNeed(all, q = [], cwd = process.cwd()) {
     if (w[p] === 'timeout') { p += 2; continue; }                         // timeout <seconds> <command>
     break;
   }
-  return needAt(w, p, cwd);
+  return needAt(w, p, cwd, warn);
 }
 // Ignore quoted examples (including the disposable scripts in the tests).
 const launches = source => /\.launch(?:Server|PersistentContext)?\s*\(/.test(
@@ -344,20 +357,23 @@ function opensBrowser(file, seen = new Set()) {
     if (opensBrowser(resolve(dirname(file),name),seen)) return true
   return false
 }
-function browserNeed(args) {
-  return browserRequest(args, 1).type === 'browser' ? 'free' : 'held'
-}
+const gapWarning = 'A command written on the spot that calls another script, a browser started outside the counter or a new or unusual option can leave browsers uncounted. If a browser test fails while this may have happened, run it again with the PC free.'
 /** The lock a command needs when its tool sits at word `p`. */
-function needAt(w, p, cwd) {
+function needAt(w, p, cwd, warn) {
+  function browserNeed(args) {
+    const job = browserRequest(args, 1)
+    if (job.unknownOption) warn()
+    return job.type === 'browser' ? 'free' : 'held'
+  }
   const t = basename(w[p] || '').toLowerCase().replace(/\.(cmd|exe)$/, '');
   if (t === 'npm' || t === 'pnpm') {
-    // skip npm's own options (and their values) before the command, and after `run` before the script
-    let k = p + 1; const skip = () => { while (k < w.length && w[k].startsWith('-')) { if (VALUED.test(w[k])) k++; k++; } };
-    skip(); let script = w[k];
-    if (script === 'run' || script === 'run-script') { k++; skip(); script = w[k]; }
-    if (script === 'exec' || script === 'x' || script === 'dlx') { k++; while (k < w.length && w[k].startsWith('-')) k++; return needAt(w, k, cwd); }
+    const job = npmCommand(w.slice(p+1))
+    if (!job.command) return null
+    if (job.command === 'ci' || job.command === 'install') return job.global ? null : 'install'
+    const script = job.script ?? job.command
+    let k = p + 1 + job.at
+    if (script === 'exec' || script === 'x' || script === 'dlx') { k++; while (k < w.length && w[k].startsWith('-')) k++; return needAt(w, k, cwd, warn); }
     const f = script ? files(w, k + 1) : [];
-    if (npmInstall(w.slice(p+1))) return 'install';
     if (script === 'test' || script === 't') return f.length === 1 ? 'free' : 'held';
     if (['test:e2e','e2e:quick','e2e:leave'].includes(script)) {
       const args = w.slice(k+1)
@@ -369,7 +385,7 @@ function needAt(w, p, cwd) {
     if (['build','build:powerapps','pc'].includes(script)) return 'free';
     return null;
   }
-  if (t === 'npx') { let k = p + 1; while (k < w.length && w[k].startsWith('-')) { if (/^(-p|--package)$/.test(w[k])) k++; k++; } return needAt(w, k, cwd); }
+  if (t === 'npx') { let k = p + 1; while (k < w.length && w[k].startsWith('-')) { if (/^(-p|--package)$/.test(w[k])) k++; k++; } return needAt(w, k, cwd, warn); }
   if (t === 'vitest') {
     const sub = w[p + 1];
     return files(w, sub === 'run' ? p + 2 : p + 1).length === 1 ? 'free' : 'held';
@@ -383,7 +399,10 @@ function needAt(w, p, cwd) {
       if (arg === '--') { a = w[i+1]; break }
       if (/^(?:-e|-p|--eval|--print)(?:=|$)/.test(arg)) {
         const source = arg.includes('=') ? arg.slice(arg.indexOf('=')+1) : w[i+1]
-        return !preload && launches(source) ? 'walk' : null
+        if (!preload && launches(source)) return 'walk'
+        // D4021: warn about indirect launches without following inline code.
+        if (!preload && /\b(?:import|require)\b[^;\n]*['"]\.{1,2}\//.test(source)) warn()
+        return null
       }
       if (arg === '--import' || arg.startsWith('--import=')) {
         const path = arg === '--import' ? w[++i] : arg.slice(9)
@@ -410,16 +429,17 @@ function needAt(w, p, cwd) {
  *  its last word before a redirect — never a PowerShell `if ($?) {` around it. */
 function runPart(all, q, tool) {
   const cut = redirectAt(all, q); const w = cut < 0 ? all : all.slice(0, cut);
-  const at = w.findIndex((x) => /^(npm|npx|pnpm|node|vitest|playwright)(\.cmd|\.exe)?$/i.test(basename(x)));
+  // A folder setting can itself end in /node or /npm.
+  const at = w.findIndex((x) => !/^[A-Za-z_]\w*=/.test(x) && /^(npm|npx|pnpm|node|vitest|playwright)(\.cmd|\.exe)?$/i.test(basename(x)));
   return w.slice(at < 0 ? 0 : at).map((x) => quoteWord(x, tool)).join(' ');
 }
 
 /** The reason to refuse a run for the PC lock, or null. */
-function lockVerdict(step, deps, tool) {
-  let need = lockNeed(step.w, step.q, step.cwd);
+function lockVerdict(step, deps, tool, warn) {
+  let need = lockNeed(step.w, step.q, step.cwd, warn);
   if (!need) return null;
   if (need === 'install' || need === 'walk') {
-    const npm = step.w.findIndex(x=>/^p?npm(?:\.cmd|\.exe)?$/i.test(basename(x)))
+    const npm = step.w.findIndex(x=>!/^[A-Za-z_]\w*=/.test(x) && /^p?npm(?:\.cmd|\.exe)?$/i.test(basename(x)))
     const install = need === 'install' && npmInstall(step.w.slice(npm+1).map(nativePath),step.cwd)
     const top = deps.top?.(install?.prefix || step.cwd) || deps.top?.(step.cwd)
     const port = top && resolve(top, 'raptor-port')
@@ -430,10 +450,12 @@ function lockVerdict(step, deps, tool) {
     } else if (port && deps.hasPC?.(port)) {
       const option = '--import=' + pathToFileURL(join(port,'scripts','pc-browser.mjs')).href
       const run = runPart(step.w,step.q,tool)
-      // In PowerShell keep it one command. The preload itself passes the
-      // absolute option on to every Node child through NODE_OPTIONS.
-      if (tool === 'PowerShell') return 'WALK GUARD: run ' + run.replace(/^(?:'[^']+'|"[^"]+"|\S+)/, node => node + ' ' + option)
-      return `WALK GUARD: run NODE_OPTIONS="$NODE_OPTIONS ${option}" ${run}`
+      // Do not overwrite an explicit NODE_OPTIONS assignment. The preload
+      // itself passes the absolute option on to every Node child.
+      warn()
+      const advice = 'WALK GUARD: run ' + step.settings
+      if (step.ps || step.settings) return advice + run.replace(/^(?:'[^']+'|"[^"]+"|\S+)/, node => node + ' ' + option)
+      return advice + `NODE_OPTIONS="$NODE_OPTIONS ${option}" ${run}`
     }
     // Older checkout: its own exclusive launcher exists even without the pc script.
     need = 'held'
@@ -473,8 +495,11 @@ export function verdict(input, deps = realDeps) {
     const p = pushOf(step);
     if (p) {
       const v = pushVerdict(p, deps); if (v && v.refuse) return v; if (v && v.note) note = v.note; continue; }
-    const l = lockVerdict(step, deps, input.tool_name);
-    if (l) return { refuse: l };
+    let gap = false
+    const l = lockVerdict(step, deps, input.tool_name, () => { gap = true });
+    // A comment keeps the suggested command safe to paste in either shell.
+    if (l) return { refuse: gap ? l + '\n# ' + gapWarning : l };
+    if (gap) note = gapWarning
   }
   return note ? { note } : null;
 }

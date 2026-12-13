@@ -131,7 +131,13 @@ export function livePorts(base = root()) {
         else ports.push(t)
       } catch (e) { if (e.code !== 'ENOENT') throw e }
     }
-  } catch (e) { if (e.code !== 'ENOENT') throw e }
+  } catch (e) {
+    // Status falls back here after the writer lock failed. If the record
+    // itself is a file, no ports can exist below it (ENOTDIR on Linux).
+    // A broken ports folder inside a real record must still be reported.
+    if (e.code === 'ENOTDIR' && statSync(base).isFile()) return []
+    if (e.code !== 'ENOENT') throw e
+  }
   return ports
 }
 
