@@ -21,7 +21,12 @@ import { isNewToMe, SEEN_VER } from '../state/changes'
 import { me } from '../state/perms'
 import { HOOKS } from '../engine/hooks'
 import { DAYS } from '../engine/data'
-import { ridKey, posKey } from '../engine/rowids'
+import { ridKey, posKey, rowIdsOfKey, isRowKey, rowsOf } from '../engine/rowids'
+import { rowPlaces, slotVal, txtGet, txtRef } from '../engine/slots'
+import { placeOf as personPlace, isList } from '../engine/canonical'
+import { storesText } from '../engine/stores'
+import { notePub } from '../state/view'
+import { labelToTitle } from './board-html'
 import { PEOPLE } from '../engine/people'
 import { INPUTS, idsOf, inpById, inpLabel, leadOf } from '../engine/inputs'
 import { namesOf } from './inputscal-model'
@@ -66,7 +71,8 @@ function linesOf(rows: ELogRow[], isNew: IsNew): CLine[] {
     if (b && b.seq === a.seq + 1 && a.date === b.date && (a.pid || a.who) === (b.pid || b.who) && Math.abs(b.t - a.t) <= PAIR_MS) {
       const offA = offOf(a), onB = onOf(b), onA = onOf(a), offB = offOf(b)
       const [off, on] = offA && onB && offA === onB ? [a, b] : onA && offB && onA === offB ? [b, a] : [null, null]
-      if (off && on) {
+      // A29 (D109, D3501): off and back on the same place are two entries, never a move.
+      if (off && on && off.key !== on.key) {
         out.push({
           rows: [a, b], seqs: [a.seq, b.seq], t: Math.max(a.t, b.t), pid: a.pid ?? null, who: elogWho(a),
           title: elogVal(on, 'to'), text: `moved from ${off.lbl} to ${on.lbl}`, from: '', to: '',
@@ -551,7 +557,7 @@ function netAll(dates: string[], isNew: IsNew, undone = undoneSteps()): CLine[] 
    a sign-off box, the day's issued version, a Blue/Red answer; a line that names none is its own place. An Undo's line
    plays its steps' changes backwards, a Redo's forwards, as that line's own change. Then, per place:
      · the value YOU LAST KNEW is where the last line that is yours, or that you marked seen, left it (with none, where
-       it stood before the first line kept); the value NOW is where the last line left it;
+       it stood before the first line kept); NOW is the live cell, or the last recorded value for a keyless act;
      · the place is new exactly when the two differ — so every line behind it is another person's, unseen.
    A sign-off box is read as it SHOWS now (engine/publish.ts signShown — the content can move out from under a name, and
    a publish or its Undo empties the boxes with no line): a box emptied that way never counts by itself.
@@ -567,7 +573,8 @@ function netAll(dates: string[], isNew: IsNew, undone = undoneSteps()): CLine[] 
 type Place = {
   id: string
   kind: 'key' | 'pl' | 'sg' | 'ver' | 'role' | 'line'
-  date: string | null      // the one day a dated place is on; null where its lines say (an input covers its own days)
+  date: string | null      // one projection per day, including each day of an input
+  field?: string
   key: string              // the cell's stored key / the `pl` place / the sign-off box's role
   first: string            // where it stood before the first line kept
   cur: string
@@ -575,39 +582,84 @@ type Place = {
 }
 /* one change of one place, kept by its step so an Undo can play it back and a Redo forward */
 type Op = { place: Place; fwd: (cur: string) => string; back: (cur: string) => string; quiet?: boolean }
-type NewPlace = { p: Place; from: string; to: string; rep: ELogRow; of: ELogRow[] }
+type NewPlace = { p: Place; from: string; to: string; rep: ELogRow; coveredByRow?: boolean }
 const NOCUT = new Map<string, number>()
 /* the day's issued versions standing, as one value: published one after another, a withdrawal taking off the newest of
    its own version (as netRows' stack does) */
 const verPush = (cur: string, v: string) => (cur ? `${cur}>${v}` : v)
 const verPop = (cur: string, v: string) => { const st = cur ? cur.split('>') : [], i = st.lastIndexOf(v); if (i >= 0) st.splice(i, 1); return st.join('>') }
 const signedName = (r: ELogRow, role: string) => { const lbl = (SIGN_ROLES as any[]).find(x => x[0] === role)?.[1] || ''; return r.lbl.slice(`Signed · ${lbl} · `.length) }
-/* a `pl` that holds a day's own thing is that day's; an input's is the input's, on whatever days its lines cover */
-const DATED_PL = /^(row|cx|hide):/
+// A11 (D3466): replacing the entire day need not write any of its individual cells.
+// Legacy positional rows have no durable identity after a reorder. Only resolve anchored rows.
+function liveCell(p: Place): string {
+  if (isRowKey(p.key) && !rowIdsOfKey(p.key).length) return p.cur
+  const key = posKey(p.key, DAYS)
+  if (!key) return ''
+  if (isPersonKey(key)) return String(slotVal(key) || '')
+  if (p.field === 'pub') return notePub(key) ? 'public' : 'scheduler-only'
+  const [prefix, path] = key.split(':')
+  const [di, gi, fi, ai] = (path || '').split('.').map(Number)
+  const wave = DAYS[di!]?.waves?.[gi!], line = wave?.formations?.[fi!]
+  if (prefix === 'st') return storesText(line?.aircraft?.[ai!]?.opts)
+  if (prefix === 'it') return (wave?.intimes || []).join(', ')
+  if (prefix === 'tr') return (wave?.traffic || []).join(' · ')
+  if (prefix === 'wl' && wave) return labelToTitle(wave)
+  if (prefix === 'ar') return line?.area || ''
+  if (prefix === 'at') return line?.atime || ''
+  if (prefix === 'fr' && p.field) {
+    const row = txtRef(key)?.o
+    if (!row) return ''
+    if (p.field === 'role') return row.role || (row.spare ? 'SPARE' : 'MAIN')
+    if (p.field === 'fly') return row.fly ? 'Flies' : 'Standing by'
+  }
+  return txtGet(key)
+}
+
+// A3, A12, A14 (D3466): only the owning rows of this detail on this date can take it with them.
+function owners(p: Place): string[] {
+  if (p.kind === 'role') return [p.key]
+  if (p.kind === 'key') return rowIdsOfKey(p.key)
+  if (p.kind !== 'pl') return []
+  if (p.key.startsWith('note:')) return [p.key.slice(5)]
+  if (p.key.startsWith('cx:')) return rowIdsOfKey(p.key.slice(3))
+  if (p.key.startsWith('row:')) return p.key.slice(4).split('.').slice(0, -1)
+  return []
+}
 
 function newPlaces(isNew: IsNew): NewPlace[] {
   const wk = weekDates(CURWEEK), inWk = new Set(wk)
   const places = new Map<string, Place>()
   const byStep = new Map<string, Op[]>()
   const undone = new Set<string>()
+  const lastContent = new Map<string, ELogRow>()
   const at = (id: string, kind: Place['kind'], date: string | null, key: string, first = ''): Place => {
     let p = places.get(id)
     if (!p) { p = { id, kind, date, key, first, cur: first, evs: [] }; places.set(id, p) }
     return p
   }
   for (const r of ELOG.rows) {
+    const dates = wk.filter(d => rowTouches(r, d))
+    if (!dates.length) continue
     const known = !isNew(r)
     /* AN UNDO'S OR A REDO'S LINE: its steps' changes played back, or forward again, as this line's own */
     if (r.rv) {
       for (const s of r.steps || []) {
         const un = r.rv === 'undo'
-        if (un === undone.has(s)) continue                     // already undone / not undone: nothing to play
+        // A1 (D3466): one reversal line per run of dates. Only its own days inherit its seen state.
         const ops = byStep.get(s) || []
-        for (const op of un ? ops.slice().reverse() : ops) {
-          const to = (un ? op.back : op.fwd)(op.place.cur)
-          op.place.evs.push({ to, known: op.quiet ? true : known, row: r }); op.place.cur = to
+        for (const date of dates) {
+          const id = date + '|' + s
+          if (un === undone.has(id)) continue
+          for (const op of un ? ops.slice().reverse() : ops) {
+            if (op.place.date !== date) continue
+            const to = (un ? op.back : op.fwd)(op.place.cur)
+            op.place.evs.push({ to, known: op.quiet || known, row: r })
+            op.place.cur = to
+            if (op.place.kind !== 'sg') lastContent.set(date, r)
+          }
+          if (un) undone.add(id)
+          else undone.delete(id)
         }
-        if (un) undone.add(s); else undone.delete(s)
       }
       continue
     }
@@ -619,19 +671,41 @@ function newPlaces(isNew: IsNew): NewPlace[] {
       ops.push({ place: p, fwd: () => to, back: () => prev, ...(quiet ? { quiet } : {}) })
     }
     const sign = signLine(r, wk, NOCUT), pubV = publishVer(r), wdV = pubV ? '' : withdrawVer(r)
-    if (r.key) {
-      const from = EMPTY(elogVal(r, 'from'))
-      set(at(`${r.date}|${r.key}${isPubSwitch(r) ? '|pub' : ''}`, 'key', r.date, r.key, from), EMPTY(elogVal(r, 'to')), from)
-    } else if (r.pl) {
-      /* several rows of one structural line ride one `pl`, joined by `|` (a line added is its formation and its jet) */
-      for (const pl of r.pl.startsWith('row:') ? r.pl.split('|') : [r.pl]) {
-        const dated = DATED_PL.test(pl), from = r.pv ? r.pv[0] : EMPTY(r.from), to = r.pv ? r.pv[1] : EMPTY(r.to)
-        set(at(dated ? `${r.date}|${pl}` : pl, 'pl', dated ? r.date : null, pl, from), to, from)
-      }
-    } else if (sign) {
+    if (sign) {
       const date = wk[sign.di]!
       for (const role of sign.role ? [sign.role] : (SIGN_ROLES as any[]).map(x => String(x[0]))) {
-        set(at(`sg|${date}|${role}`, 'sg', date, role), sign.signed ? signedName(r, role) : '')
+        const box = at(`sg|${date}|${role}`, 'sg', date, role, r.pv?.[0])
+        // A23 (D3466): the next signature tells us what the last content edit left visible.
+        // A known edit may have emptied the box without a separate clearing entry.
+        const edit = lastContent.get(date)
+        if (r.pv && edit && edit.seq > (box.evs.at(-1)?.row.seq || 0) && !isNew(edit) && box.cur !== r.pv[0]) {
+          box.evs.push({ to: r.pv[0], known: true, row: edit })
+        }
+        set(box, r.pv?.[1] ?? (sign.signed ? signedName(r, role) : ''), r.pv?.[0])
+      }
+    } else if (r.key && !r.pl?.startsWith('note:')) {
+      // A5 (D3466): the published mark is shared, but each field has its own before and after.
+      const field = isPubSwitch(r) ? 'pub' : r.pl
+      const from = EMPTY(r.from)
+      const cell = at(`${r.date}|${r.key}|${field || ''}`, 'key', r.date, r.key, from)
+      cell.field = field
+      set(cell, EMPTY(r.to), from)
+    } else if (r.pl) {
+      const from = r.pv?.[0] ?? EMPTY(r.from), to = r.pv?.[1] ?? EMPTY(r.to)
+      for (const date of dates) {
+        const write = (key: string, a: string, b: string) => set(at(date + '|' + key, 'pl', date, key, a), b, a)
+        // A22 (D3466, D3956): entering or leaving a day changes presence there, just like filing or deletion.
+        // Only the days in both spans have a change of dates on a continuing input.
+        if (r.iid && r.pl === `inp:${r.iid}:dates` && r.wdate) {
+          const before = rowTouches({ date: r.wdate, end: r.wend }, date)
+          const after = rowTouches({ date: r.date, end: r.end }, date)
+          if (before !== after) write('inp:' + r.iid, before ? '1' : '', after ? '1' : '')
+          else write(r.pl, from, to)
+        } else if (r.iid && r.pl === `inp:${r.iid}:filed` && (from === 'r' || to === 'r')) {
+          write('inp:' + r.iid, from === 'r' ? '' : '1', to === 'r' ? '' : '1')
+        } else {
+          for (const pl of r.pl.startsWith('row:') ? r.pl.split('|') : [r.pl]) write(pl, from, to)
+        }
       }
     } else if ((pubV || wdV) && r.date) {
       const p = at(`ver|${r.date}`, 'ver', r.date, 'ver'), v = pubV || wdV
@@ -651,26 +725,42 @@ function newPlaces(isNew: IsNew): NewPlace[] {
       set(at(`role|${r.date}|${r.sub}`, 'role', r.date, r.sub, from), EMPTY(r.to), from)
     } else {
       /* a line with no place is its own: there once kept, gone again only when its step is undone */
-      set(at(`l|${r.seq}`, 'line', null, ''), '1', '')
+      for (const date of dates) set(at(`l|${date}|${r.seq}`, 'line', date, String(r.seq)), '1', '')
+    }
+    if (r.key || r.iid || r.pl?.startsWith('row:') || r.pl?.startsWith('cx:')) {
+      for (const date of dates) lastContent.set(date, r)
     }
     if (r.step && ops.length) byStep.set(r.step, [...(byStep.get(r.step) || []), ...ops])
   }
-  /* WHAT IS GONE TAKES ITS CHANGES WITH IT: a row removed (its own rid, the last of its `row:` path) and an input deleted */
-  const goneRid = new Set<string>(), goneInp = new Set<string>()
-  for (const p of places.values()) {
-    if (p.kind !== 'pl' || p.cur !== '') continue
-    if (p.key.startsWith('row:')) goneRid.add(p.key.slice(p.key.lastIndexOf('.') + 1).replace(/^row:/, ''))
-    else { const m = /^inp:([^:]+)$/.exec(p.key); if (m) goneInp.add(m[1]!) }
+  // A25 (D3954): to edit a detail you had to know its row existed. Keep the last such observation
+  // separately so that a later deletion is still new, without marking the other details seen.
+  const observed = new Map<string, number>()
+  const parents = (p: Place) => {
+    const input = p.kind === 'pl' && /^(inp:[^:]+):/.exec(p.key)
+    if (input) return [p.date + '|' + input[1]]
+    return owners(p).map(id => p.date + '|row:' + id)
   }
-  const dropped = (p: Place): boolean => {
-    if (p.kind === 'pl') {
-      const m = /^inp:([^:]+):/.exec(p.key)
-      if (m) return goneInp.has(m[1]!)
-      if (!goneRid.size) return false
-      const parts = p.key.split(/[:.]/)
-      return (p.key.startsWith('row:') ? parts.slice(1, -1) : parts).some(x => goneRid.has(x))
+  const parentId = (p: Place) => p.key.startsWith('row:')
+    ? p.date + '|row:' + p.key.slice(4).split('.').at(-1) : p.id
+  const lastKnown = (p: Place) => {
+    let k = p.evs.length - 1
+    while (k >= 0 && !p.evs[k]!.known) k--
+    return k
+  }
+  for (const p of places.values()) {
+    const seq = p.evs[lastKnown(p)]?.row.seq
+    if (seq) for (const id of parents(p)) observed.set(id, Math.max(seq, observed.get(id) || 0))
+  }
+  // A21d (D3461): a new row already accounts for its cells. A removed row takes its details with it.
+  // A14 (D170): a removal that names a still-live row cannot erase that row's actual changes.
+  const covered = new Set<string>()
+  const liveRows = new Map<string, Set<string>>()
+  const present = (date: string, rid: string) => {
+    if (!liveRows.has(date)) {
+      const d = DAYS[wk.indexOf(date)]
+      liveRows.set(date, new Set(d ? [...rowsOf(d), ...(d.notes || [])].map(r => r?.rid) : []))
     }
-    return p.kind === 'key' && goneRid.size > 0 && p.key.split(/[:.]/).some(x => goneRid.has(x))
+    return liveRows.get(date)!.has(rid)
   }
   const shown = new Map<number, Record<string, string>>()
   const boxNow = (date: string, role: string): string => {
@@ -678,70 +768,146 @@ function newPlaces(isNew: IsNew): NewPlace[] {
     let b = shown.get(di)
     if (!b) { b = signShown(di) as Record<string, string>; shown.set(di, b) }
     const who = b[role] || ''
-    return who ? String((PEOPLE as any)[who]?.cs || who) : ''
+    return String(who)
   }
   const out: NewPlace[] = []
   for (const p of places.values()) {
     const n = p.evs.length
     if (!n) continue
     const last = p.evs[n - 1]!
-    let k = n - 1
-    while (k >= 0 && !p.evs[k]!.known) k--
-    if (k === n - 1) continue                                  // the last word on it is yours, or seen: nothing new
-    const from = k >= 0 ? p.evs[k]!.to : p.first
-    const to = p.kind === 'sg' ? boxNow(p.date!, p.key) : last.to
-    if (from === to || dropped(p)) continue
-    out.push({ p, from, to, rep: last.row, of: p.evs.slice(k + 1).map(e => e.row) })
+    const k = lastKnown(p)
+    const id = parentId(p)
+    const known = p.evs[k]
+    const from = (observed.get(id) || 0) > (known?.row.seq || 0) ? '1' : known?.to ?? p.first
+    if (p.kind === 'pl' && p.key.startsWith('row:')) {
+      const rid = p.key.slice(4).split('.').at(-1)!
+      const gone = !p.cur && !present(p.date!, rid)
+      const added = p.cur && !from && k < n - 1
+      if (gone || added) covered.add(id)
+    } else if (p.kind === 'pl' && /^inp:[^:]+$/.test(p.key) && !p.cur) covered.add(id)
+    if (k === n - 1) continue
+    let to = last.to
+    if (p.kind === 'sg') {
+      to = boxNow(p.date!, p.key)
+      // A21f (D3466): only old signatures lack an id. Keep the historical label for those.
+      if (!p.evs.some(e => e.row.pv)) to = String(PEOPLE[to]?.cs || to)
+    } else if (p.kind === 'key') to = liveCell(p)
+    else if (p.kind === 'pl' && p.key.startsWith('note:')) {
+      const note = DAYS[wk.indexOf(p.date!)]?.notes?.find((x: { rid: string }) => x.rid === p.key.slice(5))
+      to = note?.t || ''
+    }
+    if (from !== to) out.push({ p, from, to, rep: last.row })
   }
+  // A21d, A26 (D172): even when a new row covers a puck in the count, the puck keeps its own tag.
+  for (const x of out) x.coveredByRow = parents(x.p).some(id => covered.has(id))
   return out
 }
-/* is the new place on this calendar day? — a dated place on its own day; an input's, or a placeless line's, on the days
-   its unseen lines cover */
-const placeOn = (x: NewPlace, d: string) => (x.p.date ? x.p.date === d : x.of.some(r => rowTouches(r, d)))
-/* THE UNITS of a set of new places (the block above). `dayOf` — the day a man's off and on must share to be one move */
-function unitsOf(set: NewPlace[], dayOf: (x: NewPlace) => string): number {
+const placeOn = (x: NewPlace, d: string) => x.p.date === d
+
+// A8 (D736): compare the two memberships, however many adds, removals and replacements came between.
+function membership(x: Pick<NewPlace, 'from' | 'to'>) {
+  const read = (value: string): string[] => {
+    try {
+      const ids: unknown = JSON.parse(value)
+      if (Array.isArray(ids) && ids.every(id => typeof id === 'string')) return ids
+    } catch { /* older or incomplete line */ }
+    return []
+  }
+  const a = read(x.from), b = read(x.to)
+  const before = new Set(a), after = new Set(b)
+  return { off: a.filter(id => !after.has(id)), on: b.filter(id => !before.has(id)), sole: a.length === 1 && b.length === 1 }
+}
+
+// A7, A9 (D109, D113): first compare the people at each place, then pair moves across places.
+// Only unmatched departures and arrivals at a single seat count together as a replacement.
+function unitsOf(set: NewPlace[]): number {
+  const places = new Map<string, { date: string | null; list: boolean; before: string[]; after: string[] }>()
+  const inputs = new Set<string>(), lines = new Set<string>(), members = new Set<string>()
+  const filed = new Set(set.filter(x => x.p.kind === 'pl' && /^inp:[^:]+$/.test(x.p.key)).map(x => x.p.key))
+  const people = (p: Place, key: string, list: boolean, before: string[], after: string[]) => {
+    const id = p.date + '|' + key
+    const group = places.get(id) || { date: p.date, list, before: [], after: [] }
+    group.before.push(...before.filter(Boolean))
+    group.after.push(...after.filter(Boolean))
+    places.set(id, group)
+  }
   let n = 0
-  const offs = new Map<string, number>(), ons = new Map<string, number>()
-  const bump = (m: Map<string, number>, k: string) => m.set(k, (m.get(k) || 0) + 1)
-  const inputs = new Set<string>(), rowLines = new Set<number>()
-  /* an input filed since you last knew it is ONE with everyone in it (D736: "filed … is one change"; a deleted one took
-     the rest with it, above) */
-  const filed = new Set<string>()
-  for (const x of set) { const m = x.p.kind === 'pl' ? /^inp:([^:]+)$/.exec(x.p.key) : null; if (m) filed.add(m[1]!) }
   for (const x of set) {
     const p = x.p
-    if (p.kind === 'key' && isPersonKey(p.key) && !p.id.endsWith('|pub')) {
-      if (x.from && x.to) n++                                  // a replacement in one seat (D113)
-      else bump(x.from ? offs : ons, `${dayOf(x)}|${x.from || x.to}`)
-      continue
-    }
-    if (p.kind === 'pl') {
-      const m = /^inp:([^:]+)(?::(p:)?(.*))?$/.exec(p.key)
-      if (m) {
-        if (m[2] && !filed.has(m[1]!)) bump(x.to ? ons : offs, `${dayOf(x)}|${(PEOPLE as any)[m[3]!]?.cs || m[3]}`)
-        else inputs.add(m[1]!)
-        continue
-      }
-      if (p.key.startsWith('row:')) { rowLines.add(x.rep.seq); continue }
-    }
-    n++
+    if (p.kind === 'key' && isPersonKey(p.key)) {
+      const key = personPlace(p.key)
+      people(p, key, isList(key), [x.from], [x.to])
+    } else if (p.kind === 'pl' && p.key.startsWith('inp:')) {
+      const [, iid, field, person] = p.key.split(':')
+      const input = 'inp:' + iid
+      if (!filed.has(input) && (field === 'people' || field === 'p')) {
+        // One line of a multi-day input counts once on the week's clock.
+        if (members.has(p.key)) continue
+        members.add(p.key)
+        if (field === 'people') {
+          const { off, on, sole } = membership(x)
+          if (sole) inputs.add(input)
+          else people(p, input, true, off, on)
+        } else if (person) people(p, input, true, x.from ? [person] : [], x.to ? [person] : [])
+      } else inputs.add(input)
+    } else if (p.kind === 'line') lines.add(p.key)
+    else if (p.kind === 'pl' && p.key.startsWith('row:')) lines.add(String(x.rep.seq))
+    else n++
   }
-  for (const [k, a] of offs) { const b = ons.get(k) || 0; n += Math.max(a, b); ons.delete(k) }
-  for (const b of ons.values()) n += b
-  return n + inputs.size + rowLines.size
+  const moves = new Map<string, { off: string[]; on: string[] }>()
+  for (const [place, group] of places) {
+    const remaining = group.after.slice()
+    const left = group.before.filter(person => {
+      const i = remaining.indexOf(person)
+      if (i < 0) return true
+      remaining.splice(i, 1)
+      return false
+    })
+    if (!left.length && !remaining.length) n++ // same crowd in a different order
+    for (const side of ['off', 'on'] as const) {
+      for (const id of side === 'off' ? left : remaining) {
+        const key = group.date + '|' + id
+        const pair = moves.get(key) || { off: [], on: [] }
+        pair[side].push(place)
+        moves.set(key, pair)
+      }
+    }
+  }
+  const seats = new Set<string>()
+  for (const { off, on } of moves.values()) {
+    const pairs = Math.min(off.length, on.length)
+    n += pairs
+    for (const place of [...off.slice(pairs), ...on.slice(pairs)]) {
+      if (places.get(place)?.list) n++
+      else seats.add(place)
+    }
+  }
+  return n + seats.size + inputs.size + lines.size
 }
-type Fresh = { byDay: Record<string, number>; week: number; og: Map<string, string> }
+type Fresh = { byDay: Record<string, number>; week: number; og: Map<string, { date: string; person: string }> }
 function freshOf(isNew: IsNew): Fresh {
   const wk = weekDates(CURWEEK), np = newPlaces(isNew)
+  const counted = np.filter(x => !x.coveredByRow)
   const byDay: Record<string, number> = {}
-  for (const d of wk) byDay[d] = unitsOf(np.filter(x => placeOn(x, d)), () => d)
-  /* the week: a place once, a move paired within its own day (a man moved to another day is one on each — D109) */
-  const week = unitsOf(np.filter(x => wk.some(d => placeOn(x, d))), x => x.p.date || wk.find(d => placeOn(x, d)) || '')
-  /* the OG tag's places: a cell that holds a man now, new to you — every line behind it is someone else's, unseen
-     (D3955: a place you set yourself is not new, and wears no tag) */
-  const og = new Map<string, string>(), inWk = new Set(wk)
-  for (const x of np) if (x.p.kind === 'key' && x.to && x.p.date && isPersonKey(x.p.key) && inWk.has(x.p.date)) og.set(x.p.key, x.p.date)
-  return { byDay, week, og }
+  for (const d of wk) byDay[d] = unitsOf(counted.filter(x => placeOn(x, d)))
+  // A11, A26 (D172, D3955): the tag follows the new person onto the actual cell on today's row.
+  const og: Fresh['og'] = new Map()
+  for (const { p, to, from } of np) {
+    const date = p.date
+    if (!date || !to) continue
+    if (p.kind === 'key' && isPersonKey(p.key) && p.cur === to) og.set(p.key, { date, person: to })
+    if (p.kind !== 'pl') continue
+    const match = /^inp:([^:]+)(?::(people|p:(.+)))?$/.exec(p.key)
+    if (!match) continue
+    const di = wk.indexOf(date)
+    const ri = DAYS[di]?.ground?.findIndex((row: { src?: string; kept?: boolean }) => !row.kept && row.src === match[1]) ?? -1
+    if (ri < 0) continue
+    const added = match[2] === 'people' ? new Set(membership({ from, to }).on) : match[3] ? new Set([match[3]]) : null
+    for (const { key, id } of rowPlaces(`g:${di}.${ri}`)) {
+      if (!added || added.has(id)) og.set(ridKey(key, DAYS), { date, person: id })
+    }
+  }
+  return { byDay, week: unitsOf(counted), og }
 }
 
 /* per calendar day of the loaded week: { fresh: new to you — the units above; all: every change, in net LINES } */
@@ -773,7 +939,7 @@ export function dayCounts(isNew?: IsNew): Record<string, { fresh: number; all: n
    heading (D3501): it is worked out only when something asks for it. */
 let FRESH: { k: string; v: Fresh | null } = { k: '', v: null }
 function freshMemo(): Fresh {
-  const k = memoKey()
+  const k = getVersion() + '|' + memoKey()
   if (FRESH.k !== k || !FRESH.v) FRESH = { k, v: freshOf(r => isNewToMe(r)) }
   return FRESH.v!
 }
@@ -857,16 +1023,17 @@ export const weekRows = () => elogWeekRows(CURWEEK)
    never frozen into the set) */
 /* (kept by a check of its own, a handful of plain compares: this is asked for every puck drawn — alAttr, the hot paint
    path — and the places do not read the sign-off boxes the memo's own key works out) */
-let OG = { ver: -1, next: -1, len: -1, wk: '', who: '', og: new Map<string, string>() }
-function ogPlaces(): Map<string, string> {
+let OG = { store: -1, ver: -1, next: -1, len: -1, wk: '', who: '', og: new Map() as Fresh['og'] }
+function ogPlaces(): Fresh['og'] {
   const who = me() || ''
-  if (OG.ver === SEEN_VER && OG.next === ELOG.next && OG.len === ELOG.rows.length && OG.wk === CURWEEK && OG.who === who) return OG.og
-  OG = { ver: SEEN_VER, next: ELOG.next, len: ELOG.rows.length, wk: CURWEEK, who, og: who ? freshMemo().og : new Map() }
+  if (OG.store === getVersion() && OG.ver === SEEN_VER && OG.next === ELOG.next && OG.len === ELOG.rows.length && OG.wk === CURWEEK && OG.who === who) return OG.og
+  OG = { store: getVersion(), ver: SEEN_VER, next: ELOG.next, len: ELOG.rows.length, wk: CURWEEK, who, og: who ? freshMemo().og : new Map() }
   return OG.og
 }
 HOOKS.newToMe = (key: any) => {
+  if (inVersionLook() || !isPersonKey(String(key))) return false
   const og = ogPlaces()
-  if (!og.size || inVersionLook() || !isPersonKey(String(key))) return false   // a text box never holds a man (F6)
-  const date = og.get(String(ridKey(key, DAYS)))
-  return !!date && !dayApproved(weekDates(CURWEEK).indexOf(date))
+  if (!og.size) return false
+  const cell = og.get(ridKey(key, DAYS))
+  return !!cell && cell.person === slotVal(key) && !dayApproved(weekDates(CURWEEK).indexOf(cell.date))
 }

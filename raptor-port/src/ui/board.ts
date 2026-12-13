@@ -768,6 +768,9 @@ export function cxCommit(cancel: boolean, reason: string) {
     else notify()
     return
   }
+  // A6 (D3466): Undo and a hand edit must restore the same reason, including an empty one.
+  const value = () => o.cx ? 'cx:' + String(o.cxr || '').trim() : ''
+  const before = value()
   if (cancel) { o.cx = true; o.cxr = String(reason).trim() }
   else { o.cx = false; delete o.cxr }
   CXT = null
@@ -784,7 +787,7 @@ export function cxCommit(cancel: boolean, reason: string) {
      and its restore by someone else, never seen in between, count nothing new ([DRAFT-COUNT-HANDOVER], the count; logRow below) */
   logAction(key == null ? null : keyDay(key),
     cancel ? `${cxText(o)} — ${label}` : `Restored ${label}`,
-    key == null ? undefined : { pl: `cx:${ridKey(key, DAYS)}`, pv: cancel ? ['', 'cx'] : ['cx', ''] })
+    key == null ? undefined : { pl: `cx:${ridKey(key, DAYS)}`, pv: [before, value()] })
   toast(cancel ? cxText(o) : 'Restored')
 }
 

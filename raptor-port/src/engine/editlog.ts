@@ -88,13 +88,13 @@ export type ELogRow = {
   step?: string       // the step (one person's command, as Undo knows it) whose line this is — elogStepId, given as the line is kept
   rv?: 'undo' | 'redo' //   on an Undo's or a Redo's own line: which
   steps?: string[]    //   and the steps it took back or brought back (the step and any change the app folded into it)
-  /* THE PLACE OF A LINE THAT NAMES NO CELL ([DRAFT-COUNT-HANDOVER] step (2), the count — his D3466, D3954–D3957; the design
+  /* THE PLACE OF A LINE ([DRAFT-COUNT-HANDOVER] step (2), the count — his D3466, D3954–D3957; the design
      docs/superpowers/briefs/2026-12-12-draft-count-fresh-count-design.md §2). A day's "N new" compares, place by place, what
      you last knew with what stands now (ui/changesmodel.ts); a line with a `key` names its place, a line without one — a row
      added or removed, a cancel, an input's own change, a warning hidden — had none, so its put-back could never net to
-     nothing. Written by the line's own writer only (ui/board.ts, state/changelines.ts); a line without them (kept before
+     nothing. A keyed line can also distinguish the field or note within a shared address. A keyless line without them (kept before
      12 Dec 26 — demo data, D56) is its own place and counts while unseen, as it always did */
-  pl?: string         // the netting place: `row:<rid path>` (several rows of one line joined by `|`), `cx:<rid key>`, `hide:<the warning>`, `inp:<iid>`, `inp:<iid>:<field>`, `inp:<iid>:p:<person>`
+  pl?: string         // the netting place: `row:<rid path>` (several rows of one line joined by `|`), `cx:<rid key>`, `hide:<mute key>`, `inp:<iid>[:<field>]`, `sign:<role>`, `note:<rid>`, `role`, `fly`
   pv?: [string, string] // the place's value before and after, where `from` / `to` are words and not the value ('' — not there / off)
   key: string        // the slot key, '' for a structural note
   lbl: string         // WHAT it was, in words — frozen at log time, see below
@@ -352,6 +352,8 @@ export function elogRemap(move: (k: any) => any) {
   const apply = () => {
     for (const r of ELOG.rows) {
       if (!r.key) continue
+      // A3 (D3466): moving a note in this week cannot renumber another week's notes.
+      if (r.key.startsWith('dn:') && r.date !== dateOfDi(dayOf(r.key))) continue
       const m = move(r.key); const k = m == null ? '' : m
       if (k !== r.key) { r.key = k; writeRow(r) }
     }
@@ -528,7 +530,7 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
    fires after EVERY mutation and carries no key, and the structural
    markEdit(key) calls that follow an add carry a key but no values. Neither
    reaches here, so neither leaves a phantom row. */
-export function logEdit(key: any, from: any, to: any) {
+export function logEdit(key: any, from: any, to: any, field?: 'role' | 'fly') {
   if (key == null || from === undefined || to === undefined) return
   /* stored rid-anchored, so a delete or reorder never renumbers the log's
      addresses (keys.ts is inert on a rid key) and elogFor/elogAllFor find the
@@ -541,7 +543,10 @@ export function logEdit(key: any, from: any, to: any) {
   /* a person key compares by person: the same man stored once as his id and once as a legacy callsign is no change */
   if (isPersonKey(store) && elogVal({ key: store, from: a, to: b }, 'from') === elogVal({ key: store, from: a, to: b }, 'to')) return
   const di = dayOf(store)
-  push({ t: Date.now(), who: HOOKS.whoami(), pid: HOOKS.whoamiId(), di, date: dateOfDi(di), key: store, lbl: keyLabel(key), from: a, to: b })
+  // A3, A5 (D3466): dn: moves or disappears and three independent edits share fr:. Keep the bubble's address.
+  const note = di != null && store.startsWith('dn:') && DAYS[di]?.notes?.[+store.split('.')[1]!]?.rid
+  const pl = note ? 'note:' + note : field
+  push({ t: Date.now(), who: HOOKS.whoami(), pid: HOOKS.whoamiId(), di, date: dateOfDi(di), key: store, lbl: keyLabel(key), from: a, to: b, ...(pl ? { pl } : {}) })
 }
 
 /* Record something that is not a value change — a line, wave, row or note

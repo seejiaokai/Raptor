@@ -1344,11 +1344,11 @@ export function markDeletion(di:any,kind:any,wasIssued:any=true){if(!wasIssued)r
    structural mark after an add passes a key alone (there is no "before"); the
    bare epilogue in afterSchedMutate() passes nothing at all. Only the first
    reaches the log, which is what keeps a phantom row off every mutation. */
-export function markEdit(key?:any,was?:any,now?:any){
+export function markEdit(key?:any,was?:any,now?:any,field?:'role'|'fly'){
   /* store the mark rid-anchored (self-healing translate); logEdit translates
      independently on the read side, so it takes the original key. A synthetic
      del:/mov:/inp: key is NONROW and passes through untranslated. */
-  if(key){ const rk=ridWriteKey(key,DAYS); SCHED.pending[rk]=1; delete SCHED.changes[rk]; logEdit(key,was,now); }
+  if(key){ const rk=ridWriteKey(key,DAYS); SCHED.pending[rk]=1; delete SCHED.changes[rk]; logEdit(key,was,now,field); }
   renderStatus();
   histPush();
 }

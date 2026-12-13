@@ -329,7 +329,7 @@ export function isPersonAddr(a: any): boolean {
    off and nothing more — never "one off the box, one off the list, one on the box". `inputRows` — the ids of the
    ground rows that carry `src` on either day being compared (a dead `kept` row is the holder's own and keeps a seat
    and a list, as any ground row does). */
-function placeOf(k: string, inputRows?: Set<string>): string {
+export function placeOf(k: string, inputRows?: Set<string>): string {
   const c = k.indexOf(':'); if (c < 0) return k            // a flying seat
   const p = k.slice(0, c), a = k.slice(c + 1).split('.')
   if (p === 'a') return `a:${a[0]}.${a[1]}.L`
@@ -338,7 +338,7 @@ function placeOf(k: string, inputRows?: Set<string>): string {
   if (p === 's') return (a[3] === 'p' || a[3] === 'w') ? k : a[3] === 'pax' ? `s:${a[0]}.${a[1]}.${a[2]}.P` : `s:${a[0]}.${a[1]}.${a[2]}.L`
   return k
 }
-const isList = (pl: string) => /\.[LP]$/.test(pl)
+export const isList = (pl: string) => /\.[LP]$/.test(pl)
 /* the id of the row that owns a place — an aircraft for a flying seat */
 function placeRow(pl: string): string {
   const c = pl.indexOf(':'), p = c < 0 ? '' : pl.slice(0, c), a = (c < 0 ? pl : pl.slice(c + 1)).split('.')

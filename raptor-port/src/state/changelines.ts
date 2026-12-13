@@ -130,13 +130,12 @@ function inputLines(c: Change, env: CommitEnvelope, warCmd: boolean): void {
   const grp = (a || b || {}).grp
   /* EVERY INPUT LINE SAYS ITS PLACE ([DRAFT-COUNT-HANDOVER] step (2), the count — his D3466, D3956; engine/editlog.ts `pl`,
      `pv`; ui/changesmodel.ts reads them): the input itself (`inp:<id>` — there, or not), one of its details
-     (`inp:<id>:<detail>`, the line's own from → to its value) or one of its people (`inp:<id>:p:<person>` — in, or out).
+     (`inp:<id>:<detail>`, the line's own from → to its value) or its membership (`inp:<id>:people`).
      So a detail changed and changed back by someone else nets to nothing, an input added and deleted unseen counts
      nothing, and every line of one input counts as ONE thing new, as "N pending" counts it. `f` — the detail's name,
      given by each line below; never a word a person reads. */
   const at = ({ f, ...extra }: any = {}) => ({ iid, sect: 'abs', sub: String(leadOf(a || b || {}) || ''), itype: String((a || b || {}).type || ''), ...(inpKindTag(a || b) ? { iname: inpLabel(a || b) } : {}), ...(grp ? { grp: String(grp) } : {}), ...(f ? { pl: `inp:${iid}:${f}` } : {}), ...extra })
   const here = (on: boolean) => ({ pl: `inp:${iid}`, pv: (on ? ['', '1'] : ['1', '']) as [string, string] })
-  const man = (p: string, on: boolean) => ({ pl: `inp:${iid}:p:${p}`, pv: (on ? ['', '1'] : ['1', '']) as [string, string] })
   /* whether it is on the programme is read as the week on screen now shows it: since [DB-READINESS] phase 6 (c) a request's
      row is worked out AFTER its command (state/holderbase.ts, phase 8), so its `acc` in the envelope is the one it had
      before — this line is written at phase 9, after the working-out (Fable's round-3 F4.3) */
@@ -169,16 +168,20 @@ function inputLines(c: Change, env: CommitEnvelope, warCmd: boolean): void {
      window and History find his line (the one-rule build, step 2 (c) — owner D755; the plan §4.4: "one line of the
      change history per thing that changed"). */
   { const A = idsOf(a).map(String), B = idsOf(b).map(String)
+    // A8 (D736, D3956): every route edits the same membership, even when the window names only one person.
+    const people = { f: 'people', pv: [JSON.stringify(B.slice().sort()), JSON.stringify(A.slice().sort())] }
     const inA = new Set(A), inB = new Set(B)
     const out = B.filter(p => !inA.has(p)), inn = A.filter(p => !inB.has(p))
-    if (A.length === 1 && B.length === 1 && out.length === 1) logAction(null, `${inpLabel(b)} ${spanWords(sb)} · whose`, base({ from: cs(B[0]), to: cs(A[0]), fld: 'whose', f: 'whose' }))
+    if (A.length === 1 && B.length === 1 && out.length === 1) logAction(null, `${inpLabel(b)} ${spanWords(sb)} · whose`, base({ from: cs(B[0]), to: cs(A[0]), fld: 'whose', ...people }))
     else {
-      for (const p of inn) logAction(null, `${cs(p)} · ${what} ${spanWords(sa)} · added${tail}`, base({ sub: p, one: 1, ...man(p, true) }))
-      for (const p of out) logAction(null, `${cs(p)} · ${what} ${spanWords(sa)} · taken out${tail}`, base({ sub: p, one: 1, ...man(p, false) }))
+      for (const p of inn) logAction(null, `${cs(p)} · ${what} ${spanWords(sa)} · added${tail}`, base({ sub: p, one: 1, ...people }))
+      for (const p of out) logAction(null, `${cs(p)} · ${what} ${spanWords(sa)} · taken out${tail}`, base({ sub: p, one: 1, ...people }))
     } }
   /* (marked `fld: 'kind'` — see THE MACHINE MARKS below — so a man's own window can tell a leave re-typed by someone else) */
   if (!same(a.type, b.type)) logAction(null, `${who} · ${spanWords(sa)} · type`, base({ from: String(b.type), to: String(a.type), fld: 'kind', f: 'type' }))
-  if (!same(sa, sb)) logAction(null, `${who} · ${what}${tail} · dates`, base({ from: spanWords(sb), to: spanWords(sa), f: 'dates' }))
+  // A2, A22 (D3956): the words can hide a year, an explicit title or which days earn leave.
+  const oilValue = (oil: unknown) => JSON.stringify(oil ?? null, Object.keys(oil || {}).sort())
+  if (!same(sa, sb)) logAction(null, `${who} · ${what}${tail} · dates`, base({ from: spanWords(sb), to: spanWords(sa), f: 'dates', pv: [JSON.stringify(sb), JSON.stringify(sa)] }))
   /* the times as a reader sees them — stored times rewritten under an all-day record are no change to it ([HIST-PHONE-HIDE]
      walk: a Save that changed nothing wrote "times: all day → all day") */
   if (timeWords(b) !== timeWords(a)) logAction(null, `${who} · ${what} ${spanWords(sa)} · times`, base({ from: timeWords(b), to: timeWords(a), f: 'times' }))
@@ -187,18 +190,18 @@ function inputLines(c: Change, env: CommitEnvelope, warCmd: boolean): void {
      first cut wrote this line only where the kind stood still, so "Sports day" (an Event) saved as "Guard shift" (a
      Duty) said "Event → Duty" and nothing of the title. Two untitled kinds still write the kind's line alone: their
      names moved because the kind did, and no title changed. */
-  if (!same(titleOf(b.type, b.title), titleOf(a.type, a.title))) logAction(null, `${who} · ${spanWords(sa)} · title`, base({ from: inpLabel(b), to: inpLabel(a), f: 'title' }))
+  if (!same(titleOf(b.type, b.title), titleOf(a.type, a.title))) logAction(null, `${who} · ${spanWords(sa)} · title`, base({ from: inpLabel(b), to: inpLabel(a), f: 'title', pv: [titleOf(b.type, b.title) || '', titleOf(a.type, a.title) || ''] }))
   /* where an Attach is to (D1373 — the code read's F3: a To changed wrote no line, as every change to an input does — D263) */
-  if (isFly(a.type) && toOf(b.to) !== toOf(a.to)) logAction(null, `${who} · ${spanWords(sa)} · to`, base({ from: toOf(b.to) || '—', to: toOf(a.to) || '—', f: 'to' }))
+  if (isFly(a.type) && toOf(b.to) !== toOf(a.to)) logAction(null, `${who} · ${spanWords(sa)} · to`, base({ from: toOf(b.to) || '—', to: toOf(a.to) || '—', f: 'to', pv: [toOf(b.to) || '', toOf(a.to) || ''] }))
   /* the typed words (D948): a remark saved with its date in it before the build, re-saved without, is no change of remarks */
-  if (!same(remarksTyped(b.remarks, b), remarksTyped(a.remarks, a))) logAction(null, `${who} · ${what} ${spanWords(sa)} · remarks`, base({ from: remarksTyped(b.remarks, b) || '—', to: remarksTyped(a.remarks, a) || '—', f: 'remarks' }))
+  if (!same(remarksTyped(b.remarks, b), remarksTyped(a.remarks, a))) logAction(null, `${who} · ${what} ${spanWords(sa)} · remarks`, base({ from: remarksTyped(b.remarks, b) || '—', to: remarksTyped(a.remarks, a) || '—', f: 'remarks', pv: [remarksTyped(b.remarks, b) || '', remarksTyped(a.remarks, a) || ''] }))
   /* its till-date tick (owner D953; D263 — every change to an input is a line): ticked or unticked by hand. A date or kind
      change that flips the default says so in its own line (dates, type), so the tick's line is written where the default
      held, or where the save turned it against the new default as well (stretched AND unticked in one save — the
      scenario designer's 3) — never a second line for what the dates alone did. */
   if (tillTurned(b, a)) logAction(null, `${who} · ${what} ${spanWords(sa)} · till date`, base({ from: tillShown(b) ? 'shown' : 'hidden', to: tillShown(a) ? 'shown' : 'hidden', f: 'till' }))
-  if (!same(b.acc || '', accNow(a) || '')) logAction(null, `${who} · ${what} ${spanWords(sa)} · filed`, base({ from: filWords(filOf(b, b.acc)), to: filWords(filOf(a, accNow(a))), f: 'filed' }))
-  if (!same(b.oil, a.oil)) logAction(null, `${who} · ${what} ${spanWords(sa)} · OIL`, base({ from: oilWords(b.oil), to: oilWords(a.oil), f: 'oil' }))
+  if (!same(b.acc || '', accNow(a) || '')) logAction(null, `${who} · ${what} ${spanWords(sa)} · filed`, base({ from: filWords(filOf(b, b.acc)), to: filWords(filOf(a, accNow(a))), f: 'filed', pv: [b.acc || '', accNow(a) || ''] }))
+  if (!same(b.oil, a.oil)) logAction(null, `${who} · ${what} ${spanWords(sa)} · OIL`, base({ from: oilWords(b.oil), to: oilWords(a.oil), f: 'oil', pv: [oilValue(b.oil), oilValue(a.oil)] }))
   /* its documents (a medical request's photos and PDFs — [BLOCK-NO-HISTORY-LINE], the group-A walk, 30 Sep 26): one added
      to or removed from a request already filed wrote no line; the pair is read only through rowDocIds (state/docs.ts) */
   { const db = rowDocIds(b), da = rowDocIds(a)
@@ -798,8 +801,15 @@ export function changeLinesFor(env: CommitEnvelope): void {
        history. One line, led by its item (D340), under "The day" (D346), written from the command's own words. */
     if (env.type === 'sched.warnMute') {
       const h = parseHideDetail((env as any).detail)
-      if (h && env.changes.some(c => c.collection === 'sched.mutes'))
-        logAction(h.di, `Warning · ${h.words}`, { sect: 'day', from: h.hidden ? 'flagged' : 'hidden', to: h.hidden ? 'hidden' : 'flagged again', pl: `hide:${h.words}`, pv: h.hidden ? ['', 'h'] : ['h', ''] })
+      // A28 (D2001): the mute key already identifies the person and both items across changes of time.
+      const change = h && env.changes.find(c => c.collection === 'sched.mutes' && String(c.id).endsWith('#' + h.di))
+      if (h && change) {
+        const before = Array.isArray(change.before) ? change.before : []
+        const after = Array.isArray(change.after) ? change.after : []
+        const unchanged = new Set(h.hidden ? before : after)
+        const key = (h.hidden ? after : before).find(k => !unchanged.has(k))
+        logAction(h.di, `Warning · ${h.words}`, { sect: 'day', from: h.hidden ? 'flagged' : 'hidden', to: h.hidden ? 'hidden' : 'flagged again', ...(key ? { pl: `hide:${key}`, pv: h.hidden ? ['', 'h'] : ['h', ''] } : {}) })
+      }
     }
     /* A NOTE MADE PUBLIC, OR SCHEDULER-ONLY AGAIN (D1588 — saved with the note and shared). The choice is everyone's now,
        so who made it is answerable here, as a hidden warning's is (the bug check of 3 Nov 26: the press wrote no line, only
