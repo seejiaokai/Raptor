@@ -972,3 +972,142 @@ I changed no project file and committed or pushed nothing. I took no lock (my pr
 - **Locks:**
   - No chat is newly unable to release a lock it should release, the merge lock included.
   - No chat can release a lock it should not without `--force`. Finding 3 is only the wording that guides the use of `--force`.
+
+## The narrow read of fix round 7 (commit a92fde9da) — the sixth read round, past the usual cap (chat 383)
+
+### Its brief
+
+You are a fresh, blind reader of a fix another model wrote: is each fix right and complete, and what did it break
+beside it. Keep it NARROW: the three fixes below and what each could break beside it — not a fresh review of the
+whole job. Read only: change no file, take no lock (never the real one, `C:\Users\User\.raptor-gates-lock`; a test
+lock in your own scratch folder with `RAPTOR_GATE_LOCK` and `RAPTOR_GATE_HISTORY` set is fine), push nothing, start
+no GitHub run, start no browser. Do not read `HANDOFF.md`, anything under `D:/raptor-work/` other than this brief, or
+any builder's report. Tests you may run, from `raptor-port/`: `node --test scripts/ci/walk-send.test.mjs
+scripts/ci/walk-trial.test.mjs scripts/ci/desktop-only.test.mjs` and `npx.cmd vitest run
+src/testing/gatelock-expect.test.ts src/testing/gatelock-beat.test.ts src/testing/gatelock-port.test.ts`; from the
+repo root: `node --test .claude/hooks/push-guard.test.mjs`.
+
+Repo: D:\raptor-work\chats\Raptor\unruffled-cannon-75c0f6, branch `claude/walk-trial-2-376`. The fix: commit
+a92fde9da (`git show a92fde9da`); the files as they now stand.
+
+It answers the narrow read of the round before, kept whole in
+`raptor-port/docs/superpowers/briefs/2026-12-13-pc-places-fixround-reads.md`, its last section ("The narrow read of fix
+round 6" → "The fresh Opus"), findings 1–3: (1) in the preload `raptor-port/scripts/ci/desktop-only.mjs`, with
+`viewport: null` the CSS width is the `--window-size` width itself (the scale factor no longer divides it), less 16 px
+for a headed window, and 820 or less is refused as the app's phone layout; (2) the preload's marker
+`PHONE-REFUSED.txt` records the walk's own exit code, and `walk-send.mjs` adds "the desktop part failed too" when it
+was non-zero, still returning 4; (3) in `raptor-port/scripts/gatelock.mjs`, every hand-release refusal keeps the owner
+line, and the "does not start with a branch" wording is used only for an owner with no session.
+
+What matters most: can a desktop walk now be refused, or a phone-layout walk let through, by the width rule — check it
+against how the repo's own walk scripts launch (`raptor-port/scripts/handpass/`: `--window-size`, `viewport`,
+`headless`)? Can the marker's exit line be wrong or missing (an exit by signal, an uncaught error, `process.exit`
+inside a handler)? Can any chat now be unable to release a lock it should release (the merge lock included — a chat
+takes it with `take` and releases it with `release` in the same chat), or able to release one it should not?
+
+For each finding: a concrete failure, its cause, its fix, the failing test you would add; ranked. Not a finding: a
+problem living only in data already stored while the code is correct going forward (D56). Return everything in your
+final message — begin it with "BLIND READ: [PC-PLACES] step 1, fix round 7 (commit a92fde9da)".
+
+### The fresh Opus
+
+BLIND READ: [PC-PLACES] step 1, fix round 7 (commit a92fde9da)
+
+I changed no project file and committed or pushed nothing. I never touched the real lock: my probes used a scratch lock in my scratchpad, with RAPTOR_GATE_LOCK and RAPTOR_GATE_HISTORY set. I started no GitHub run. I read the brief, the commit, the files as they stand, and the round-6 section of the reads file.
+
+**One breach of the brief.** One of my probes launched a real headless Chromium by mistake. I wanted the guard to refuse it, but its 400-px window size only refuses when a page opens with no fixed screen size, so the launch went ahead. I stopped that task at once. Afterwards no browser started with that window size was left running. The other headless browsers running on the PC belong to other work and I left them alone.
+
+**Tests: all pass.** walk-send, walk-trial and desktop-only (node): 107 of 107. gatelock-expect, gatelock-beat and gatelock-port (vitest): 53 of 53. The push guard: 41 of 41.
+
+## Answers to the brief's three questions
+
+**1. The width rule against the repo's own walk scripts.** I checked all 20 scripts under `scripts/handpass/` that open with `viewport: null`, and every `--window-size` there.
+- Every repo launch is now judged correctly:
+  - the headless windows at 1.25 of 1536, 1440, 1920 and 1800 wide;
+  - `bl-walk-a`'s 1000;
+  - `sre-a-walk`'s and `sre-a-look4`'s variable widths, which are headless (822 now passes);
+  - `appr-pc-lib`'s headed window of 1550 or 1920, counted as 1534 and 1904.
+- No repo script launches a narrow headed window.
+- A phone-sized window with `viewport: null` (820 or less, or 836 or less when headed) is refused.
+- One gap, a note only: the 16-px allowance for a headed window's frame is an upper bound. His PC measured 14 (1550 gave 1536). On a 100% machine with the scale forced to 1.25, the frame is about 13. So headed windows of about 834–836 are refused although the app would show its desktop layout. No script is in that range.
+
+**2. Is the marker's exit line right?** I probed it with the preload:
+- uncaught throw: "own exit: 1", process exit 4;
+- unhandled rejection: 1, exit 4;
+- `process.exit(3)` in a timer: 3;
+- `process.exitCode = 2`: 2;
+- killed outright: no exit line at all;
+- a later exit listener in the walk that sets `exitCode = 0`: the line says 0 and the process exits 0. That last case was already so before this round; the marker still makes walk-send return 4.
+
+The numbers are faithful, but what walk-send reads into them is wrong in the most common case: findings 1 and 2.
+
+**3. Locks.** I probed 9 release cases. Who can release is unchanged: the code's decision was not touched, only its wording.
+- The merge lock: the same session's `take` then `release` → released.
+- The same branch with no session on either side → released.
+- Another session, another branch, or an owner line with no branch → refused without `--force`.
+- `--force` → released.
+
+No chat lost a release it should have, and none gained one. Finding 3 is wording only.
+
+## Findings, ranked
+
+**1. Medium (fix 2): a walk that does not catch the refusal is reported as "the desktop part failed too", which is false.**
+- **Failure** (probed): a walk script opens the phone part with no try/catch around it, for example `await webkit.launch()` or `appr-pc-lib`'s `launchPhone()`. The marker reads "webkit.launch / walk's own exit: 1".
+  - walk-send then logs "the desktop part failed too — read its log".
+  - In truth no desktop part failed. The walk stopped at the refusal, so every scenario after it never ran.
+  - A chat would hunt for a desktop failure that does not exist. It would also not be told that the rest of the walk needs walking on the PC.
+  - This is the normal case: most walk scripts let the error stop them. The new walk-send test (`ownExit: 1` read as a desktop failure) locks in this reading.
+- **Cause:** the refusal's own uncaught error gives exit 1. That is the same number as a real desktop failure, and walk-send treats any non-zero own exit as a desktop failure.
+- **Fix:**
+  - In `desktop-only.mjs`, keep each refusal error it throws (a WeakSet) and listen on `process.on('uncaughtExceptionMonitor', err => …)`, which also sees unhandled rejections.
+  - When the fatal error is a refusal, write "walk's own exit: 1 (stopped by the refusal — the parts after it did not run)".
+  - In walk-send, do not count that line as a desktop failure. Log "the walk stopped at the refusal; the parts after it did not run — walk them on the PC too".
+  - For any other non-zero exit, word it as "the walk itself also ended <n> — read its log", not as a certain desktop failure: a script may count the refused scenario itself as a failure.
+- **Failing tests:**
+  - The preload with `import { webkit } from 'playwright'; await webkit.launch()`: the marker carries the "stopped by the refusal" line.
+  - The walk-send fixture with that marker: no "the desktop part failed too" line, and a "did not run" line.
+
+**2. Low–Medium (fix 2): a desktop failure is still hidden in two cases.**
+- **(a) A walk killed from outside** (the step's 15-minute limit, a cancel, the Windows tree kill):
+  - Node runs no exit handler, so the marker has the refusal reason and no exit line (probed: killed → no line).
+  - walk-send returns 4 with only the phone line. A hung or timed-out desktop part shows only in the general "FAILED: … the step 'Serve and walk'" line.
+- **(b) A send of several scripts:**
+  - Machine 1's walk is refused, with own exit 0. Machine 2 fails a desktop walk and writes no marker.
+  - `desktopFailed` is false, so the run returns 4 with no "desktop part failed" line. Machine 2's failure looks the same as machine 1's in the per-job rows.
+- **Fix:**
+  - A marker with no exit line → log "the walk did not end on its own (stopped or timed out) — its desktop part is unknown".
+  - Count the failed walk jobs in the job record. If there are more of them than markers whose own exit is 0 (and is not a refusal stop, as in finding 1), log the desktop-failure line.
+- **Failing tests:**
+  - walk-send fixture with `phone: true`, a marker with no exit line, and `conclusion: 'failure'`: expect a "did not end on its own" line.
+  - A two-script fixture: one folder's marker has own exit 0, the other job failed with no marker. Expect the desktop-failure line.
+
+**3. Low (fix 3): the refusal wording is chosen by the owner's session, not by what was actually compared.**
+- **Case 1** (probed): the owner has a session, its line has no branch ("chat 383 — walk"), and the caller has none (Codex, or his own terminal).
+  - It now gets "held by chat 383 — walk in another session".
+  - The caller's own session is unknown, so that cannot be known. The comparison really failed because the line has no branch, which the "cannot tell it is yours" wording says correctly.
+- **Case 8** (probed): the owner has a session, its line is "claude/other — x", and the caller has no session.
+  - It now says "in another session". Before this round it said "on another branch", which is right, because the comparison was by branch.
+  - This is a small step back in wording.
+- Neither case changes who can release.
+- **Cause:** the wording keys on `theirs === 'unknown'`, where the comparison itself keys on `byBranch`.
+- **Fix:**
+  - When the comparison is by branch and the owner's branch is not branch-shaped → the "cannot tell it is yours" message.
+  - Otherwise → `held + (byBranch ? ' on another branch' : ' in another session')`.
+  - The owner line stays in both.
+- **Failing tests** (gatelock-expect):
+  - Owner session A, line "chat 383 — walk", caller with no session settings → the message contains "cannot tell" and the lock is kept.
+  - Owner session A, line "claude/other — x", caller with no session → the message contains "on another branch".
+
+## Notes, not findings
+- None of the above is D56: each is about how the code behaves from now on.
+- Already so before this round:
+  - an exit listener in the walk that runs after the preload's can override the forced 4 (the marker still makes walk-send return 4);
+  - a headed launch with no `--window-size`, and `PWDEBUG`'s headed default, are not judged.
+
+### The host's decision on it (chat 383)
+
+Findings 1 and 2 are answered by a simpler design, not the reader's proposed fixes: any phone refusal sends the whole
+script back to the PC (exit 4), walk-send prints each marker's text as it stands and no longer guesses whether a
+desktop part failed (D754, fewer places for a bug). Finding 3 is fixed as proposed (the wording follows what was
+compared). The reader started one real headless browser by mistake against its brief and stopped it at once; round 8's
+order forbids any real browser.
