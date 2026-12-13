@@ -496,7 +496,8 @@ for (const [name, size] of [['his PC', DESK], ['his iPhone', PHONE]] as const) {
         await page.locator(PICK).selectOption(name)
         await expect.poll(() => page.locator(PICK).inputValue(), { message: `${who} is signed` }).toBe(name)
       }
-      const published = () => page.evaluate(() => /^\s*Signed/.test(document.querySelector('#sbSignBar')!.textContent || ''))
+      // D3496 puts the controls before Signed. Only an issued day has the Signed line here.
+      const published = () => page.evaluate(() => /^\s*Signed/.test(document.querySelector('#sbSignBar .signedln')?.textContent || ''))
       await page.locator('#sbSign [data-beak]:visible').first().click()
       await expect.poll(published, { message: 'the day is published' }).toBe(true)
       await list(page, 'foot'); await rested(page)

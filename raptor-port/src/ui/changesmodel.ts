@@ -12,8 +12,8 @@
    · GROUP BY ITEM ([CHG-BY-ITEM] — D340, D345; it replaced Group by Where, the day's sections): one group per item, the
      latest-changed on top, every line item-first — `itemOf`, `byItem` below.
    · GROUP BY WHO — by person, then by SITTING: one person's changes with no gap over 30 minutes; its lines item-first.
-   · THE COUNTS — per calendar day of the loaded week, what is new to you and what changed, in LINES (a move counts one);
-     the admin's icon counts the week, a line once however many of its days it covers. */
+   · THE COUNTS — the window counts entries. The day's "N new" and the admin's weekly clock count what still differs
+     from what you last knew, in the same units as pending. The clock counts a shared input once across its days. */
 import { ELOG, elogWeekRows, rowTouches, weekDates, elogWho, elogVal, isPersonKey, TXT_FLD, NOTE_LBL, jetOf, type ELogRow } from '../engine/editlog'
 import { CURWEEK } from '../engine/waves'
 import { REPORTING_LABEL } from '../engine/reporting'
@@ -27,6 +27,7 @@ import { placeOf as personPlace, isList } from '../engine/canonical'
 import { storesText } from '../engine/stores'
 import { notePub } from '../state/view'
 import { labelToTitle } from './board-html'
+import { waveValue } from '../engine/restore'
 import { PEOPLE } from '../engine/people'
 import { INPUTS, idsOf, inpById, inpLabel, leadOf } from '../engine/inputs'
 import { namesOf } from './inputscal-model'
@@ -71,8 +72,9 @@ function linesOf(rows: ELogRow[], isNew: IsNew): CLine[] {
     if (b && b.seq === a.seq + 1 && a.date === b.date && (a.pid || a.who) === (b.pid || b.who) && Math.abs(b.t - a.t) <= PAIR_MS) {
       const offA = offOf(a), onB = onOf(b), onA = onOf(a), offB = offOf(b)
       const [off, on] = offA && onB && offA === onB ? [a, b] : onA && offB && onA === offB ? [b, a] : [null, null]
-      // A29 (D109, D3501): off and back on the same place are two entries, never a move.
-      if (off && on && off.key !== on.key) {
+      // A29, B5 (D109, D3501): a move can change slots in one action. Separate actions off and back
+      // into the same crowd stay two entries even if the crowd appended him in a different slot.
+      if (off && on && off.key !== on.key && (off.step === on.step || personPlace(off.key) !== personPlace(on.key))) {
         out.push({
           rows: [a, b], seqs: [a.seq, b.seq], t: Math.max(a.t, b.t), pid: a.pid ?? null, who: elogWho(a),
           title: elogVal(on, 'to'), text: `moved from ${off.lbl} to ${on.lbl}`, from: '', to: '',
@@ -553,7 +555,7 @@ function netAll(dates: string[], isNew: IsNew, undone = undoneSteps()): CLine[] 
    was (the walk's F17), read an Undo and a drag-back differently (R4), and could not net a line that names no cell (R7).
 
    ONE PASS over the history, oldest first. Every line changes one or more PLACES — a cell (its `key`), a keyless line's
-   own place (`pl`: a row added or removed, a cancel, a hidden warning, an input, one of its details, one of its people),
+   own place (`pl`: a row added or removed, a cancel, a hidden warning, an input, one of its details, its whole membership),
    a sign-off box, the day's issued version, a Blue/Red answer; a line that names none is its own place. An Undo's line
    plays its steps' changes backwards, a Redo's forwards, as that line's own change. Then, per place:
      · the value YOU LAST KNEW is where the last line that is yours, or that you marked seen, left it (with none, where
@@ -566,7 +568,7 @@ function netAll(dates: string[], isNew: IsNew, undone = undoneSteps()): CLine[] 
    THEN THE UNITS, counted as a published day's "N pending" counts them: a man off one place and on another of the same
    day is ONE move (D109 — any pair, no adjacency or time test: A → B → C is one; a swap is two replacements); a
    replacement in one seat is one (D113); ONE INPUT IS ONE (D3956 — its own details, its filing and its filing-with-its-
-   people, however many lines; each person put in or taken out of an input you knew is one each, D736); the rows of one
+   people, however many lines; compare membership as a whole, then count people added or removed under D736); the rows of one
    structural line are one; every other place is one. A row or an input that is gone takes what was changed on it with it.
 
    The window's lines are not touched: they stay line by line (D3501, D3958 — linesFor, isNewToMe). */
@@ -603,7 +605,7 @@ function liveCell(p: Place): string {
   if (prefix === 'st') return storesText(line?.aircraft?.[ai!]?.opts)
   if (prefix === 'it') return (wave?.intimes || []).join(', ')
   if (prefix === 'tr') return (wave?.traffic || []).join(' · ')
-  if (prefix === 'wl' && wave) return labelToTitle(wave)
+  if (prefix === 'wl' && wave) return p.field === 'wave' ? waveValue(wave) : labelToTitle(wave)
   if (prefix === 'ar') return line?.area || ''
   if (prefix === 'at') return line?.atime || ''
   if (prefix === 'fr' && p.field) {
@@ -631,7 +633,6 @@ function newPlaces(isNew: IsNew): NewPlace[] {
   const places = new Map<string, Place>()
   const byStep = new Map<string, Op[]>()
   const undone = new Set<string>()
-  const lastContent = new Map<string, ELogRow>()
   const at = (id: string, kind: Place['kind'], date: string | null, key: string, first = ''): Place => {
     let p = places.get(id)
     if (!p) { p = { id, kind, date, key, first, cur: first, evs: [] }; places.set(id, p) }
@@ -655,7 +656,6 @@ function newPlaces(isNew: IsNew): NewPlace[] {
             const to = (un ? op.back : op.fwd)(op.place.cur)
             op.place.evs.push({ to, known: op.quiet || known, row: r })
             op.place.cur = to
-            if (op.place.kind !== 'sg') lastContent.set(date, r)
           }
           if (un) undone.add(id)
           else undone.delete(id)
@@ -675,21 +675,20 @@ function newPlaces(isNew: IsNew): NewPlace[] {
       const date = wk[sign.di]!
       for (const role of sign.role ? [sign.role] : (SIGN_ROLES as any[]).map(x => String(x[0]))) {
         const box = at(`sg|${date}|${role}`, 'sg', date, role, r.pv?.[0])
-        // A23 (D3466): the next signature tells us what the last content edit left visible.
-        // A known edit may have emptied the box without a separate clearing entry.
-        const edit = lastContent.get(date)
-        if (r.pv && edit && edit.seq > (box.evs.at(-1)?.row.seq || 0) && !isNew(edit) && box.cur !== r.pv[0]) {
-          box.evs.push({ to: r.pv[0], known: true, row: edit })
+        // A23, B4 (D3466): the box can empty without a history line, even on an unseen edit.
+        // Compare later signatures with what the box showed just before the press. The edit still counts separately.
+        if (r.pv && box.cur !== r.pv[0]) {
+          box.evs.push({ to: r.pv[0], known: true, row: r })
         }
         set(box, r.pv?.[1] ?? (sign.signed ? signedName(r, role) : ''), r.pv?.[0])
       }
     } else if (r.key && !r.pl?.startsWith('note:')) {
       // A5 (D3466): the published mark is shared, but each field has its own before and after.
       const field = isPubSwitch(r) ? 'pub' : r.pl
-      const from = EMPTY(r.from)
+      const from = r.pv?.[0] ?? EMPTY(r.from)
       const cell = at(`${r.date}|${r.key}|${field || ''}`, 'key', r.date, r.key, from)
       cell.field = field
-      set(cell, EMPTY(r.to), from)
+      set(cell, r.pv?.[1] ?? EMPTY(r.to), from)
     } else if (r.pl) {
       const from = r.pv?.[0] ?? EMPTY(r.from), to = r.pv?.[1] ?? EMPTY(r.to)
       for (const date of dates) {
@@ -727,9 +726,6 @@ function newPlaces(isNew: IsNew): NewPlace[] {
       /* a line with no place is its own: there once kept, gone again only when its step is undone */
       for (const date of dates) set(at(`l|${date}|${r.seq}`, 'line', date, String(r.seq)), '1', '')
     }
-    if (r.key || r.iid || r.pl?.startsWith('row:') || r.pl?.startsWith('cx:')) {
-      for (const date of dates) lastContent.set(date, r)
-    }
     if (r.step && ops.length) byStep.set(r.step, [...(byStep.get(r.step) || []), ...ops])
   }
   // A25 (D3954): to edit a detail you had to know its row existed. Keep the last such observation
@@ -748,8 +744,12 @@ function newPlaces(isNew: IsNew): NewPlace[] {
     return k
   }
   for (const p of places.values()) {
-    const seq = p.evs[lastKnown(p)]?.row.seq
-    if (seq) for (const id of parents(p)) observed.set(id, Math.max(seq, observed.get(id) || 0))
+    const r = p.evs[lastKnown(p)]?.row
+    if (!r) continue
+    // B2 (D3954): details from the same save are listed on days the input left, too.
+    // They show the input was present only on the days it still covered after that save.
+    if (p.date && r.iid && !r.rv && !rowTouches({ date: r.date, end: r.end, days: r.days }, p.date)) continue
+    for (const id of parents(p)) observed.set(id, Math.max(r.seq, observed.get(id) || 0))
   }
   // A21d (D3461): a new row already accounts for its cells. A removed row takes its details with it.
   // A14 (D170): a removal that names a still-live row cannot erase that row's actual changes.
@@ -799,7 +799,9 @@ function newPlaces(isNew: IsNew): NewPlace[] {
     if (from !== to) out.push({ p, from, to, rep: last.row })
   }
   // A21d, A26 (D172): even when a new row covers a puck in the count, the puck keeps its own tag.
+  // B3: a Blue/Red answer names only its formation. Removing the wave removes that formation too.
   for (const x of out) x.coveredByRow = parents(x.p).some(id => covered.has(id))
+    || (x.p.kind === 'role' && !!x.p.date && !present(x.p.date, x.p.key))
   return out
 }
 const placeOn = (x: NewPlace, d: string) => x.p.date === d

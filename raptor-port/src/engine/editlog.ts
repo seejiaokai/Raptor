@@ -2,6 +2,7 @@ import { DAYS } from './data'
 import { PEOPLE } from './people'
 import { HOOKS, store } from './hooks'
 import { ridKey, posKey } from './rowids'
+import { waveValue } from './restore'
 import { CURWEEK } from './waves'
 import { dayIso } from './verid'
 import { REPORTING_LABEL } from './reporting'
@@ -94,7 +95,7 @@ export type ELogRow = {
      added or removed, a cancel, an input's own change, a warning hidden — had none, so its put-back could never net to
      nothing. A keyed line can also distinguish the field or note within a shared address. A keyless line without them (kept before
      12 Dec 26 — demo data, D56) is its own place and counts while unseen, as it always did */
-  pl?: string         // the netting place: `row:<rid path>` (several rows of one line joined by `|`), `cx:<rid key>`, `hide:<mute key>`, `inp:<iid>[:<field>]`, `sign:<role>`, `note:<rid>`, `role`, `fly`
+  pl?: string         // the netting place: `row:<rid path>` (several rows of one line joined by `|`), `cx:<rid key>`, `hide:<mute key>`, `inp:<iid>[:<field>]`, `sign:<role>`, `note:<rid>`, `role`, `fly`, `wave`
   pv?: [string, string] // the place's value before and after, where `from` / `to` are words and not the value ('' — not there / off)
   key: string        // the slot key, '' for a structural note
   lbl: string         // WHAT it was, in words — frozen at log time, see below
@@ -523,6 +524,8 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
   hold(keep)
 }
 
+export type EditField = 'role' | 'fly' | { waveBefore: string }
+
 /* Record one value change. Called from the two choke points every schedule
    write already passes through — noteChange() in slots.ts and markEdit() in
    publish.ts — and only when the caller hands over both values. That is what
@@ -530,7 +533,7 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
    fires after EVERY mutation and carries no key, and the structural
    markEdit(key) calls that follow an add carry a key but no values. Neither
    reaches here, so neither leaves a phantom row. */
-export function logEdit(key: any, from: any, to: any, field?: 'role' | 'fly') {
+export function logEdit(key: any, from: any, to: any, field?: EditField) {
   if (key == null || from === undefined || to === undefined) return
   /* stored rid-anchored, so a delete or reorder never renumbers the log's
      addresses (keys.ts is inert on a rid key) and elogFor/elogAllFor find the
@@ -545,8 +548,19 @@ export function logEdit(key: any, from: any, to: any, field?: 'role' | 'fly') {
   const di = dayOf(store)
   // A3, A5 (D3466): dn: moves or disappears and three independent edits share fr:. Keep the bubble's address.
   const note = di != null && store.startsWith('dn:') && DAYS[di]?.notes?.[+store.split('.')[1]!]?.rid
-  const pl = note ? 'note:' + note : field
-  push({ t: Date.now(), who: HOOKS.whoami(), pid: HOOKS.whoamiId(), di, date: dateOfDi(di), key: store, lbl: keyLabel(key), from: a, to: b, ...(pl ? { pl } : {}) })
+  const row: Omit<ELogRow, 'seq' | 'lineId'> = { t: Date.now(), who: HOOKS.whoami(), pid: HOOKS.whoamiId(), di, date: dateOfDi(di), key: store, lbl: keyLabel(key), from: a, to: b }
+  if (note) row.pl = 'note:' + note
+  else if (typeof field === 'string') row.pl = field
+  else if (di != null && store.startsWith('wl:')) {
+    // B1 (D3466): keep each editor's words for the window. Only the picker can also change the kind.
+    const pos = posKey(store, DAYS)
+    const wave = pos && DAYS[di]?.waves?.[+pos.split('.')[1]!]
+    if (wave) {
+      row.pl = 'wave'
+      row.pv = [field?.waveBefore ?? waveValue(wave, from), waveValue(wave)]
+    }
+  }
+  push(row)
 }
 
 /* Record something that is not a value change — a line, wave, row or note

@@ -173,8 +173,12 @@ test.describe('[BOARD-OPEN-BY-KEYS] the board opened and its menus closed by the
     await login(page); await go(page, 'editsched')
     const open = page.locator('#schedBoard:not([hidden])')
     const date = page.locator('#eWeek .day[data-day="0"] .dt.sb-open')
-    /* the keys are put on the day's Templates button, and Shift+Tab steps back to the date before it, as a person tabs */
+    // D3496, D3498 put ⓘ and the version selector on the way back from Templates to the date.
     await page.locator('#eWeek .day[data-day="0"] [data-daytplopen]').focus()
+    await page.keyboard.press('Shift+Tab')
+    await expect(page.locator('#eWeek .day[data-day="0"] .dinfobtn')).toBeFocused()
+    await page.keyboard.press('Shift+Tab')
+    await expect(page.locator('#eWeek .day[data-day="0"] [data-planmenu]')).toBeFocused()
     await page.keyboard.press('Shift+Tab')
     expect(await at(page), 'Shift+Tab from Templates reaches the date').toMatchObject({ tag: 'SPAN', sbday: '0', ring: true })
     await page.keyboard.press('Enter')

@@ -2937,9 +2937,6 @@ export function dayInfoHTML(di:any){
      where nothing waits (the line below), never beside the issued face or a look at a version */
   const nw=dayNewToYou(di,issuedFace||PV);
   const chg=nw?`${nw}&nbsp;new`:'';
-  const dw=(WARN.byDay[di]&&WARN.byDay[di].warns)||[];
-  /* a hidden warning is not counted (D472) — its line stays in the list below, struck out (D469) */
-  const dsh=shownWarns(dw), nS=(v:any)=>dsh.filter((w:any)=>w.sev===v).length;
   let ac=0,forms=0,cxn=0;
   (d.waves||[]).forEach((w:any)=>(w.formations||[]).forEach((f:any)=>{forms++;(f.aircraft||[]).forEach((a:any)=>{ac++; if(a.cx||f.cx)cxn++;});}));
   const sims=['amt','oft'].reduce((n:any,k:any)=>n+((((d.sims||{})[k])||[]).filter((r:any)=>!r.cx).length),0);
@@ -2969,6 +2966,11 @@ export function dayInfoHTML(di:any){
     +row('Squadron-wide',prog)+row('Aircrew tasked',eng)
     +row('Leave / downchit',off)+row('Free all day',freeAll)
     +`</div>`;
+  // B6 (D187): a parked plan has no warning list. The live day's list still sits in WARN.
+  if(PV&&isDraftVer(PVV))return h;
+  const dw=(WARN.byDay[di]&&WARN.byDay[di].warns)||[];
+  /* a hidden warning is not counted (D472) — its line stays in the list below, struck out (D469) */
+  const dsh=shownWarns(dw), nS=(v:any)=>dsh.filter((w:any)=>w.sev===v).length;
   h+=`<div class="dip-h">Issues on this day</div>`;
   if(!dsh.length)h+=`<div class="dip-none">Nothing flagged — this day is clean ✓</div>`;
   if(dw.length){

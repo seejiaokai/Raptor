@@ -17,6 +17,7 @@ import { slotVal, txtGet, txtSet, acRef, rollCx, whoArr, unacceptInput, TIME_TXT
 import { standsOn } from '../engine/overlay'
 import { markEdit, markDeletion, deletionWasIssued, markStructuralAdd, alAttr, dayApproved, dayCurVer, dayShownPendCount, dayHasChanges, verLabel, nextSeq, dropRowMarks, protectedWeek, dayVersions, publishReadPass } from '../engine/publish'
 import { logAction } from '../engine/editlog'
+import { waveValue } from '../engine/restore'
 import { hideHistBub } from './histbubble'
 import { touchDragBusy } from './drag'
 import { shiftAircraft, shiftFormation, shiftWave, shiftKeys, keyDay, iuParts } from '../engine/keys'
@@ -1384,7 +1385,7 @@ export function boardChange(e: Event) {
        amendment for a renamed wave. The key is the same wl: the week uses;
        the values are the TITLES (what this control shows), captured before
        and after so a re-pick of the same title stays a refused no-op. */
-    const wasTitle = labelToTitle(w)
+    const wasTitle = labelToTitle(w), waveBefore = waveValue(w)
     /* PICKING SC OR AVALON LABELS THE WAVE, IT DOES NOT REBUILD IT (owner,
        10 Aug 26, asked and answered). Rebuilding into 4 or 8 MAIN/SPARE lines
        would be the tidier shape but it throws away whatever is already
@@ -1401,7 +1402,7 @@ export function boardChange(e: Event) {
       if (w.standalone) { delete w.standalone; delete w.kind; delete w.noconf }
       w.night = /night/i.test(s.value); w.label = titleToLabel(s.value)
     }
-    markEdit(`wl:${di}.${gi}`, wasTitle, labelToTitle(w))
+    markEdit(`wl:${di}.${gi}`, wasTitle, labelToTitle(w), { waveBefore })
     afterSchedMutate(); notify(); return
   }
   /* an INPUT's own fields (owner, 10 Aug 26). Separate from data-bfld because
