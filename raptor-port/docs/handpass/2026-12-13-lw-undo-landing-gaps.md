@@ -135,4 +135,16 @@ Set aside: none — every designer case is in a W line above.
 
 ## The reads
 
+Three blind reads of `5fdff3f24..4481db26c`, run beside the walk (not after it — the readers stay blind to the walk
+either way; any fix gets its own read and re-walk). Reports saved whole in `D:/raptor-work/378-fix/read-*.md`.
+
+- **Fresh Fable, Astra's seat** — R1 (medium, REPRODUCED red by the host, its tests A1/A2): on Approvals an Undo or
+  Redo of a step that is not a request (an OIL award, a holiday, an event, a Required figure) switches the period and
+  shows nothing, the lit lines lost, and with a typed form asks first. D3994 covers a decision only; the host's work
+  order had widened it to any war step — the order's error, not the builder's. Fix: switch under Approvals only for a
+  step that changes a request (`lw.cell`). R2 (low, REPRODUCED, its test B): Undo of "+ New period" pressed from another
+  period lands on the first period, and now asks first; fix: no switch to a war the step removes. R3 (low, by reading):
+  a Redo of "Approve all" across periods shows one of its lines; fix: a line per man. R4 (note): the grid's first
+  month trusts a soft focus date outside the period; one-line guard. Tidiness: filed with the round.
+
 ## Walk:
