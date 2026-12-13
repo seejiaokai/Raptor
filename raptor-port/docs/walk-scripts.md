@@ -30,9 +30,10 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   serve with `npx vite preview --port <p> --strictPort` and set `WALK_PORT=<p>`. Keep the same port for saving and
   loading. An explicit `HP_URL` must agree. Afterwards stop the server and run `node scripts/gatelock.mjs port --release <p>`.
   Idle reservations expire after 12 hours. There is no default port.
-- **Live walk** — also set `WALK_LIVE=1` and use a shared driver. After 12 minutes without action the place returns.
-  A screenshot or page read does not renew it. The next press books again before it reaches the browser.
-  For a finished desktop walk use the send command and its `WALK_BOOKING` value first (shipping steps, §The checks).
+- **Multiple browsers and live walks** (D4020) — set `WALK_BROWSERS` to the peak simultaneous count before
+  the first open, even if the second opens later. One script takes the whole group together. Live walks refresh
+  like scripted ones. A stopped driver's booking expires after 15 minutes. For a finished desktop walk use the
+  send command first (shipping steps, §The checks). Exit 5 means launch locally, with the same import as above.
 - **A picture taken while the PC ran late is re-taken** ([PC-PLACES] step 2): a picture saved through a shared driver's
   own page — its `shot()`, a page screenshot or a locator's — gets one line in `walk-lateness.jsonl` in its folder,
   saying how late the walk's own clock ran just before it; a picture on a page a script opened itself gets none. At its

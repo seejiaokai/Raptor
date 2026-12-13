@@ -81,13 +81,12 @@ script is built, in Git Bash:
      cd "<folder>" && mkdir -p "$(cygpath -m ~)/.raptor-gates-lock.record" && node raptor-port/scripts/astra-rules.mjs --order "D:/raptor-work/375-x/order.md" --out "D:/raptor-work/375-x/full.md" --screen --item LOOK-CLOSE-KEYS raptor-port/src/ui/interactions.ts raptor-port/src/ui/SchedBoard.tsx && preload=$(node -p "require('node:url').pathToFileURL('raptor-port/scripts/pc-browser.mjs').href") && codex exec -m gpt-6.3-astra -c model_reasoning_effort=high -c "shell_environment_policy.set.NODE_OPTIONS='--import=$preload'" -s workspace-write --add-dir "$(cygpath -m ~)/.raptor-gates-lock.record" -C "$(pwd -W)" --json -o "D:/raptor-work/375-x/report.md" - < "D:/raptor-work/375-x/full.md" > "D:/raptor-work/375-x/log.txt" 2>&1
      ```
 
-     The startup check catches bare installs and books direct walk launches. Use `npm run pc -- ci` or
-     `npm run pc -- install …` and the walk command in `walk-scripts.md` §1 even without it. A bare install
-     or direct launch in a shell without either protection can go uncounted.
-     `--add-dir` opens only the record. If the sandbox refuses the old lock beside it, a light job such as
-     `npm run build` or one unit file still books a light place and reports that the old lock was not held.
-     Browser places and exclusive runs still need that lock until step 5. If refused, the host runs the printed
-     command from this copy's `raptor-port` outside the sandbox. See `gates-and-deploy.md` for the changeover risks.
+     The `NODE_OPTIONS` above counts direct Playwright launches in Astra's commands, including older walk
+     scripts. Declare the peak with `WALK_BROWSERS` for several browsers. Use `npm run pc -- ci` or
+     `npm run pc -- install …` even here. A bare install goes uncounted. Builds and unit tests count themselves.
+     `--add-dir` opens only the record. Walks and light jobs need no write access to the old lock.
+     If counting fails they warn and run. Heavy checks go to GitHub first. If the sandbox cannot take the
+     heavy lock, the host runs any necessary local heavy command from this copy (shipping steps, §The checks).
      Keep the home folder private. A second grant on an existing lock cannot cover its removal and re-creation.
 
      About 90 seconds in, it checks the log has grown past its first lines; a log missing, or older than this run,

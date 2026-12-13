@@ -1,5 +1,5 @@
 // Step 2 measurement and port formats remain readable by older branches.
-import { atomic, ownExclusive, startJob } from './pc-places.mjs'
+import { atomic, ownExclusive, startLightJob, startHeavy } from './pc-places.mjs'
 import { appendFileSync, linkSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
@@ -18,10 +18,6 @@ function create(file, ticket) {
   try { linkSync(temp, file) } finally { try { unlinkSync(temp) } catch {} }
 }
 
-function running(pid) {
-  try { process.kill(pid, 0); return true } catch (e) { return e.code === 'EPERM' }
-}
-
 export function liveLight(base = root()) {
   const tickets = []
   try {
@@ -32,10 +28,8 @@ export function liveLight(base = root()) {
         const t = read(file)
         if (name !== t.id + '.json' || typeof t.kind !== 'string' || typeof t.branch !== 'string' ||
             !Number.isFinite(t.started) || (t.pid != null && !(Number.isInteger(t.pid) && t.pid > 0))) continue
-        // A slow suite can run for hours. Keep a ceiling even for a live
-        // process number because Windows can reuse it after a crash.
-        const maxAge = (t.pid ? 6 * 60 : 15) * minute
-        if (Date.now() - t.started > maxAge || (t.pid && !running(t.pid))) unlinkSync(file)
+        // Step 2 writers do not refresh. SIMPLE jobs refresh their own entry instead.
+        if (Date.now() - t.started >= 15 * minute) unlinkSync(file)
         else tickets.push(t)
       } catch {} // Another command can end during the scan.
     }
@@ -99,8 +93,8 @@ export default async function setup(project, pc) {
     const single = hits ? hits.length === 1 : filters.length === 1 && /\.test\.tsx?$/.test(filters[0])
     kind = single ? 'unit file' : 'unit files'
   }
-  const hold = await startJob({ type: kind === 'unit file' ? 'light' : 'exclusive', kind }, pc)
-  return () => hold.finish(!process.exitCode && !vitest.getTestModules?.().some(m => m.state() === 'failed'))
+  const finish = kind === 'unit file' ? await startLightJob(kind, pc) : await startHeavy(kind, pc)
+  return () => finish?.(!process.exitCode && !vitest.getTestModules?.().some(m => m.state() === 'failed'))
 }
 
 const portFile = port => join(folder('ports'), port + '.json')
@@ -166,7 +160,7 @@ export function releasePort(port, force = false) {
     const branch = branchName(process.cwd(), 'unknown', 500)
     return atomic(root(), () => {
       try {
-        if (read(folder('bookings.json')).tickets.some(t => t.port === port)) return false
+        if (read(folder('places.json')).tickets.some(t => t.port === port)) return false
       } catch (e) { if (e.code !== 'ENOENT') throw e }
       return removePort(portFile(port), t => {
         if (force) return true
@@ -189,12 +183,10 @@ export function claimPort(base, candidates, t) {
         ? found.session !== t.session : !found.branch || found.branch === 'unknown' || found.branch !== t.branch) return
       return found
     }
-    // A live walk resumes on its own still-served address only.
-    if (!t.resume) return
-    candidates = [t.port]
+    return
   }
   for (const port of candidates) {
-    const ticket = { id: t.id, branch: t.branch, session: t.session, port, who: t.who, given: Date.now() }
+    const ticket = { automatic: true, id: t.id, branch: t.branch, session: t.session, port, who: t.who, given: Date.now() }
     try { create(join(dir, port + '.json'), ticket); return ticket }
     catch (e) { if (e.code !== 'EEXIST') throw e }
   }

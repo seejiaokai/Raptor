@@ -1,4 +1,4 @@
-// Shared by npm's startup check and the shell guard, before npm ci.
+// Recognise unbooked installs in the shell guard, even before npm ci.
 import { existsSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 

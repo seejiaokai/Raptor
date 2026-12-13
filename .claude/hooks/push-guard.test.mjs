@@ -78,17 +78,17 @@ test('the lock: what each check command needs', () => {
     'node raptor-port/scripts/gatelock.mjs exec "x — y" -- npx vitest run', 'git status']) assert.equal(need(c), null, c);
 });
 
-test('a shared bridge lets light jobs and single files through, never a full run', () => {
-  const bridge = world({ lock: { owner: 'PC places — shared browsers\nsession: pc-bridge-test', ageMs: 0 } });
+test('a walk holds no lock: light jobs and single files go through, never a full run', () => {
+  const walking = world()
   const other = world({ lock: { owner: 'claude/other — full', ageMs: 0 } });
   for (const c of ['npm run build','npm test -- a.test.ts','npx playwright test a.spec.ts']) {
-    assert.equal(verdict(call(c), bridge), null);
+    assert.equal(verdict(call(c), walking), null);
     assert.ok(refused(verdict(call(c), other)));
   }
   for (const c of ['npm run perf','npm run probes:adapted','npm test','npm run smoke:tracker']) {
-    assert.match(verdict(call(c), bridge).refuse, /gatelock.mjs" exec/);
+    assert.match(verdict(call(c), walking).refuse, /gatelock.mjs" exec/);
   }
-  assert.match(verdict(call('npm ci','/repo/raptor-port'), { ...bridge,top:()=>'/repo',hasPC:()=>true }).refuse, /npm run pc -- ci/);
+  assert.match(verdict(call('npm ci','/repo/raptor-port'), { ...walking,top:()=>'/repo',hasPC:()=>true }).refuse, /npm run pc -- ci/);
 });
 
 test('the lock: a full run needs this chat to hold it; a build waits only for another chat', () => {
@@ -469,16 +469,6 @@ test('R2 H3 guard resolves npm aliases, parent packages and prefix', t => {
     assert.ok(refused(verdict(call(cmd,cwd),deps)),cmd+' allowed')
   writeFileSync(join(src,'package.json'),'{}')
   assert.equal(verdict(call('npm ci',src),deps),null)
-})
-
-test('R2 M6 guard refuses a legacy sender before it starts',t=>{
-  const dir=mkdtempSync(join(tmpdir(),'sender-'))
-  t.after(()=>rmSync(dir,{recursive:true,force:true}))
-  mkdirSync(join(dir,'scripts/ci'),{recursive:true})
-  writeFileSync(join(dir,'scripts/ci/walk-send.mjs'),'// old sender')
-  const cmd='node scripts/ci/walk-send.mjs --anyway'
-  assert.ok(refused(verdict(call(cmd,dir),world())),'legacy sender allowed')
-  assert.equal(verdict(call(cmd,join(HERE,'../../raptor-port')),world()),null)
 })
 
 test('R2 M7 guard lets the booking tests run',()=>{

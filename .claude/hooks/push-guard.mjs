@@ -11,7 +11,7 @@
 //     asked (no `gh`, offline, slow), the push goes through with a note — the guard must never be what stops work.
 //  2. PC BOOKINGS. Full runs, smoke, probes and perf need an exclusive.
 //     Builds and single files are refused only during another chat's
-//     exclusive. The shared browser bridge is never an exclusive (D3994,
+//     exclusive. Walks hold no lock (D3994,
 //     D4000, `.claude/rules/shipping.md`
 //     §The checks). The refusal names the one command that takes the lock, runs, and always releases it:
 //     `node raptor-port/scripts/gatelock.mjs exec "<branch> — <what>" -- <command>`. A command that goes through
@@ -27,7 +27,6 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
-import { oldSender, senderAdvice } from '../../raptor-port/scripts/pc-sender.mjs'
 
 const STALE_MS = 2 * 60 * 60 * 1000; // the lock script's own: a lock older than this is broken by the next `take`
 const MAIN = /^(main|master)$/;
@@ -362,7 +361,6 @@ function needAt(w, p, cwd) {
       else if (!arg.startsWith('-')) { a = arg; break }
     }
     a = a?.replace(/\\/g,'/')
-    if (/(?:^|\/)walk-send\.mjs$/i.test(a) && oldSender(resolve(cwd,nativePath(a)))) return 'old-sender'
     if (!a || /(?:^|\/)scripts\/(?:ci\/walk-send|gatelock|pc-places)\.mjs$/i.test(a)) return null
     if (/(^|\/)(tracker\/smoke\.mjs|probes\/(perf-port|run|adapted\/run-all)\.cjs|ci\/probes-gate\.mjs)$/.test(a)) return 'held'
     if (!preload && /(?:^|\/)scripts\/(?:handpass|drawcheck)\/.*\.[cm]?js$/i.test(a)) return 'walk'
@@ -370,7 +368,7 @@ function needAt(w, p, cwd) {
       try {
         const path = resolve(cwd,nativePath(a))
         if (statSync(path).isFile() && launches(readFileSync(path,'utf8'))) return 'walk'
-      } catch {} // A dynamic script still needs the startup check.
+      } catch {} // Run dynamic scripts with --import too.
     }
     return null
   }
@@ -389,7 +387,6 @@ function runPart(all, q, tool) {
 function lockVerdict(step, deps, tool) {
   let need = lockNeed(step.w, step.q, step.cwd);
   if (!need) return null;
-  if (need === 'old-sender') return senderAdvice
   if (need === 'install' || need === 'walk') {
     const npm = step.w.findIndex(x=>/^p?npm(?:\.cmd|\.exe)?$/i.test(basename(x)))
     const install = need === 'install' && npmInstall(step.w.slice(npm+1).map(nativePath),step.cwd)
@@ -406,8 +403,7 @@ function lockVerdict(step, deps, tool) {
     need = 'held'
   }
   const lock = deps.lock();
-  const bridge = lock?.owner.startsWith('PC places — shared browsers\n') && /^session: pc-bridge-/m.test(lock.owner);
-  const live = lock && lock.ageMs < STALE_MS && !bridge ? lock : null;
+  const live = lock && lock.ageMs < STALE_MS ? lock : null;
   const cur = deps.branch(step.cwd) || '';
   const first = live ? live.owner.split('\n')[0] : '';
   const session = process.env.CLAUDE_CODE_HOST_SESSION_ID || process.env.CLAUDE_CODE_SESSION_ID;
@@ -482,17 +478,11 @@ export const realDeps = {
 // Run as the hook only when this file is the one invoked (the test imports verdict() instead).
 if (process.argv[1] && basename(process.argv[1]) === basename(fileURLToPath(import.meta.url))) {
   let s = '';
-  process.stdin.on('data', (d) => (s += d)).on('end', async () => {
+  process.stdin.on('data', (d) => (s += d)).on('end', () => {
     let v = null;
     try { v = verdict(JSON.parse(s)); } catch { process.exit(0); }
-    const notes = [];
-    try {
-      const { createPC } = await import('../../raptor-port/scripts/pc-places.mjs');
-      notes.push(...createPC().notes());
-    } catch {} // A record failure must never change a push verdict.
-    if (v?.refuse) { process.stderr.write([...notes, v.refuse].join('\n') + '\n'); process.exit(2); }
-    if (v?.note) notes.push(v.note);
-    if (notes.length) process.stdout.write(JSON.stringify({ systemMessage: notes.join('\n') }));
+    if (v && v.refuse) { process.stderr.write(v.refuse + '\n'); process.exit(2); }
+    if (v && v.note) process.stdout.write(JSON.stringify({ systemMessage: v.note }));
     process.exit(0);
   });
 }

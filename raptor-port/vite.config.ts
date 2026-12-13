@@ -6,7 +6,7 @@ import react from '@vitejs/plugin-react'
 import { TimedSequencer } from './src/testing/timed-sequencer'
 import { powerAppsPage } from './src/powerapps/vite-plugin'
 
-// Also cover a direct vite build. npm's build books before the typecheck.
+// D4020: Vite counts the build. The preceding standalone typecheck stays free.
 function countBuild(): Plugin {
   let finish: ((ok: boolean) => void) | undefined
   const close = (ok: boolean) => {
@@ -18,8 +18,10 @@ function countBuild(): Plugin {
     apply: 'build',
     async buildStart() {
       if (process.env.VITEST || process.env.CI !== undefined) return
-      const { startLightJob } = createRequire(import.meta.url)('./scripts/pc-places.mjs')
-      finish = await startLightJob('build')
+      try {
+        const { startLightJob } = createRequire(import.meta.url)('./scripts/pc-places.mjs')
+        finish = await startLightJob('build')
+      } catch (error) { console.warn('Running build uncounted:', error) }
     },
     buildEnd(error) { if (error) close(false) },
     closeBundle() { close(true) },

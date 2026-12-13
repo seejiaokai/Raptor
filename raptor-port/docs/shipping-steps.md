@@ -166,45 +166,46 @@ lands on the short form, which names the section here. The rulings behind each l
   their own lock (§"Push" and "merge live", D1746). Run the commands below from this checkout's `raptor-port/`.
   Reading code, git, document checks, sending to GitHub and waiting there, and an idle preview take no place.
 - Run `npm run build`, `npm test -- src/…/one.test.ts`, `npm run pc -- ci` or `npm run pc -- install <package>`.
-  Four light jobs can run together even beside a walk. Use the install commands here even without hooks.
-  A browser test rebuilds first. For one file use `npm run test:e2e -- e2e/geometry.spec.ts` with the actual file
-  name. It takes up to eight places, one per worker or two if the file also launches browsers itself.
+  Four light jobs can run together, even beside a walk. Each waits for a light place and for the heavy lock to clear.
+  The build counts in Vite, after the typecheck. Use the install commands here even without hooks.
 - **Heavy checks go to GitHub first.** The full unit suite, several test files together, Tracker smoke, speed check
   and probes need the PC to themselves. For a needed local run use
   `node scripts/gatelock.mjs exec "<branch> — <what>" -- <command>` (D976). `run` runs the whole gate set.
-  Both return the PC when done. Add `--github` before `--` only for work the pull request can run. Then
-  GO-GITHUB means use that run. Otherwise wait locally (`--wait` makes this explicit). A waiting exclusive lets
-  light jobs and extra browsers of an existing holder through. Once the first eligible exclusive has waited
-  2½ minutes and the walks end, it stops new light starts while current jobs finish. A running exclusive
-  admits neither. A queue entry expires after 30 minutes without renewal. Start a new request if still needed.
+  They take the old lock, blocking new starts, then wait for all browsers and light jobs to finish. Both release
+  the lock at the end, pass or fail. Builds and browsers inside that command are part of its hold.
+- **Browsers share 12 numbered places.** Two more stay free for his use. A walk or browser test waits for the old
+  lock to clear and for processor use to fall to 90% or less over three seconds. It retries until it fits.
+  For one browser file use `npm run test:e2e -- e2e/geometry.spec.ts` with the actual path. It builds first,
+  then sets its workers from the places granted together. Across all chats at most eight places go to tests,
+  one per worker plus one if that file launches a second browser. Until [LW-TESTS-SETTLE-SWEEP],
+  `e2e/leavewar.spec.ts` waits for all walks to finish and new walks wait for it.
 - **Walks on the PC.** Build first. Set `HP_SHOTS` to the walk's own folder, clear `HP_URL`, set `WALK_PORT=auto`
-  and run `node --import ./scripts/pc-browser.mjs scripts/handpass/<script>.mjs`. Direct launches need this preload or an exclusive. Each shared driver launch books one of 12 places. Overlapping opens in a script share one port (4600–4649). Close every browser. Two further places
-  stay out of use. For a live walk set `WALK_LIVE=1` too. Start with fewer walkers if needed. After 12 minutes
-  without a press its place returns. The next press waits for a new booking. For saved worlds or scripts needing
-  the address before launch, reserve it with `node scripts/gatelock.mjs port`, serve with
-  `npx vite preview --port <number> --strictPort`, and set `WALK_PORT` to that number. Stop that server and run
-  `node scripts/gatelock.mjs port --release <number>` when done. Repeat any group marked late.
-- **Reading the answer.** GRANTED starts the job. WAIT keeps its turn and retries on changes and a short timer.
-  Jobs of each lane go in order. Above 90% processor use over three seconds nothing new starts. Local work waits,
-  eligible work goes to GitHub. `node scripts/gatelock.mjs status` shows the lanes, queue, ports, notes and expected
-  finishes (median of the last five successful holds of that kind, unknown if overdue or without history).
+  for a shared driver and run `node --import ./scripts/pc-browser.mjs scripts/handpass/<script>.mjs`.
+  Use that import for every local script opening a browser, even a scratch script. Astra gets it through
+  `NODE_OPTIONS` in `codex-guide.md`. Set `WALK_BROWSERS` to the script's peak simultaneous count before launch
+  so it takes all its places together. The default is one. Close every browser. Overlapping opens share the preview.
+  For saved worlds and scripts needing the address before launch, reserve it with `node scripts/gatelock.mjs port`,
+  serve with `npx vite preview --port <number> --strictPort` and set `WALK_PORT` to that number (4600–4649).
+  Stop that server and run `node scripts/gatelock.mjs port --release <number>` when done.
+  Repeat any group marked late (over 250 ms on the driver's clock).
+- **Check who is running** with `node scripts/gatelock.mjs status`. It shows the lock, its holder and expected finish,
+  numbered places, test and light counts and ports. Jobs refresh every minute. After 15 minutes without a refresh
+  the next check frees the places and automatic port. If counting fails, light work and browser launches warn
+  and continue. Check the record before relying on the totals (`gates-and-deploy.md`).
 - **Before launching a finished desktop script** (D3993), use the send command. Commit every change, name an `--out`
   folder that is new or empty, and run it IN THE BACKGROUND — a send waits up to 40 minutes, and a command killed in
   the foreground leaves its GitHub run and spare branch behind — moving in by the full path, since a background
   command starts in the chat's first folder: `cd "<this checkout>/raptor-port" && node scripts/ci/walk-send.mjs --chat <n> --scripts
   "scripts/handpass/<a>.mjs …" --pictures docs/img/handpass/<the folder the scripts write to> --out
   D:/raptor-work/<chat>/walks/<date>-<job>`. The first local wave defaults to one browser per script up to 12.
-  Use `--browsers <1–12>` for a different simultaneous count. The command queues that request for up to 2½ minutes.
-  A longer or unknown wait sends it to GitHub, subject to the walk form's limits. Read the exit code.
-  5 means places are held. Set `WALK_BOOKING` to the printed value on each driver in this wave and launch within
-  60 seconds. Each launch uses one remaining place, including a second browser in the same script.
-  A driver that used its reservation books further opens normally once the places run out.
-  Repeat the send command for the remaining scripts or an expired booking. A dry run reserves nothing. 4 means
+  Use `--browsers <1–12>` for a different simultaneous count. A wait over 2½ minutes or unknown sends the walk
+  to GitHub, subject to the walk form's limits. Read the exit code. 5 means launch locally as above. No places are
+  held until launch, so another chat may have taken them. Run the command again for remaining groups.
+  A dry run sends nothing. 4 means
   GitHub started no walk machine within 2 minutes and the run was stopped, or a phone part of a script was refused
   there (D3993) — walk on the PC every script sent, or after a refusal each script the command names, whole, into a
   fresh folder (the pictures in `--out` may be partial), using the PC walk steps above.
-  3 from the sender means two sends are out or reserved. Wait for a place or walk on the PC as for 4.
-  If the startup check refuses an older sender, use this checkout's updated sender. 0 means walked green, the
+  3 means two sends are already out. Wait for one to finish or walk on the PC as for 4. 0 means walked green, the
   pictures in `--out` (or a `--dry-run` passed); 1 it refused the send, a step or the walk failed, or a run may still
   be going — read what it printed and the run's page before walking it anywhere else; 2 a wrong command or a form it
   refused (a phone walk, a bad script or pictures folder). A send never takes or holds the lock. Not for a walk still
@@ -214,9 +215,11 @@ lands on the short form, which names the section here. The rulings behind each l
   Refresh with `beat` during a long run ([GATELOCK-STALE-LIVE]). Release immediately with `release` on success,
   `release --failed` on failure or early stop so the time is excluded. Two hours without a beat is stale.
   Ask the holder before breaking a stale lock and report it. Use `--force` only after its holder confirms the work
-  ended (D302). Never remove the folder. Older branches see the old lock throughout shared browser work,
-  exclusives and light jobs unless a light job reports it could hold only the record (`gates-and-deploy.md`).
-  An old branch's lock counts as exclusive here. The merge lock is separate.
+  ended (D302). Never remove the folder. The merge lock is separate.
+- **Changeover** (D4020). An older branch sees the heavy lock. Its build records itself under step 2, its walks
+  follow the old rules and its heavy run can start beside a new walk. New walks always wait for the lock.
+  Each open chat brings in the new script or uses GitHub before a heavy run. Repeat any failed heavy run from
+  an older branch once before accepting the failure. Report the date the last open branch has the new script.
 - The guard ([PUSH-LOCK-GUARD], D976) refuses unbooked full runs, builds and single files during another chat's
   exclusive, pushes landing on `main` and pushes during the branch's checks. When GitHub cannot be reached it lets
   a push through with a note. Keep these rules even without hooks.

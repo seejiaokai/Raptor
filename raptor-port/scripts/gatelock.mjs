@@ -2,22 +2,22 @@
 /* THE PC-WIDE GATE LOCK (D228, 26 Sep 26 — the owner: "why not both? and deconflict the full checks").
  *
  * Several chats work in parallel worktrees on his one PC, and two full check runs at once give false failures
- * (D86 — measured: one run held the processor at 86–97%). Heavy checks including probes book an exclusive.
- * Shared browsers keep the folder for old branches (D3994, D4000, pc-places.mjs). The lock is a
+ * (D86 — measured: one run held the processor at 86–97%). So every chat takes ONE lock before a heavy run: the
+ * full unit suite, a browser-test run of more than one file, the Tracker smoke or a speed check. The lock is a
  * FOLDER outside every checkout (so every worktree shares it): making it fails if it exists, which is the atomic
  * "is anyone running?" test on every file system. Inside, owner.txt says who and since when.
  *
  *   node raptor-port/scripts/gatelock.mjs status               who holds it, if anyone
  *   node raptor-port/scripts/gatelock.mjs port [--who "<branch — what>"] | port --release <port> [--force]
- *   node raptor-port/scripts/gatelock.mjs take "<branch — what>" [--wait]  wait locally unless explicitly --github
+ *   node raptor-port/scripts/gatelock.mjs take "<branch — what>"  wait until free (checks every 30 s), then take it
  *   node raptor-port/scripts/gatelock.mjs release [--failed] [--force]   force another chat's manual hold or a holder past three missed beats, never a live child
  *   node raptor-port/scripts/gatelock.mjs run [--from raptor-port] [--logs <dir>]
  *        take it, run the whole gate set in order into log files, print one line per gate, ALWAYS release.
  *        The browser tests use E2E_PORT from the environment (each parallel chat its own port); with none set, a port
  *        found free at that moment is used and printed, and a set one that is already answering is refused
  *        ([GATELOCK-STALE-PORT]) — the Tracker smoke's SMOKE_PORT the same.
- *   node raptor-port/scripts/gatelock.mjs exec "<who — what>" [--wait] -- <command …>
- *        take it if free, run that one command in this folder with its output shown,
+ *   node raptor-port/scripts/gatelock.mjs exec "<who — what>" -- <command …>
+ *        take it (waiting while another chat holds it), run that one command in this folder with its output shown,
  *        ALWAYS release, and exit with the command's code. The push-and-lock guard ([PUSH-LOCK-GUARD], D976) points
  *        here when it refuses a full check run made without the lock.
  *   node raptor-port/scripts/gatelock.mjs beat                 refresh a lock taken by hand while its long run goes on
@@ -31,8 +31,7 @@
  * RAPTOR_GATE_LOCK overrides the folder (the tests use a temporary one); GATELOCK_BEAT_MS the heartbeat (the tests'). */
 import { mkdirSync, rmdirSync, rmSync, writeFileSync, readFileSync, existsSync, statSync, createWriteStream, renameSync, appendFileSync, utimesSync, openSync, closeSync, constants } from 'node:fs'
 import { randomUUID } from 'node:crypto'
-import { supervised } from './pc-worker.mjs'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { join, resolve, dirname, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homedir, tmpdir } from 'node:os'
@@ -83,7 +82,7 @@ export function noteChild(p, lock = LOCK, holderPid = process.pid) {
    app's own number for the session that took it — never the take command's process, which is gone the moment a lock is
    taken by hand and so told a waiter nothing ([GATELOCK-STALE-LIVE]). */
 /** @param {string} who @param {string} [lock] @param {number | null} [holderPid] @param {string | null} [kind] */
-export function tryTake(who, lock = LOCK, holderPid = null, kind = null, session = mySession(), ticket = '') {
+export function tryTake(who, lock = LOCK, holderPid = null, kind = null, session = mySession()) {
   if (existsSync(lock)) return false
   const stage = lock + '.taking-' + randomUUID()
   // Both fields must stay on one line: the guard reads process numbers with a multiline match.
@@ -92,35 +91,18 @@ export function tryTake(who, lock = LOCK, holderPid = null, kind = null, session
   const k = kind ? oneLine(kind) : ''
   try {
     mkdirSync(stage)
-    writeFileSync(join(stage, 'owner.txt'), `${who}\nstarted: ${new Date().toISOString()}\nsession: ${oneLine(session)}\n${ticket ? 'pc-ticket: ' + ticket + '\n' : ''}${k ? `kind: ${k}\n` : ''}${holderPid ? `holder-pid: ${holderPid}\n` : 'taken by hand: refresh it with `gatelock.mjs beat` while its run goes on\n'}`)
+    writeFileSync(join(stage, 'owner.txt'), `${who}\nstarted: ${new Date().toISOString()}\nsession: ${oneLine(session)}\n${k ? `kind: ${k}\n` : ''}${holderPid ? `holder-pid: ${holderPid}\n` : 'taken by hand: refresh it with `gatelock.mjs beat` while its run goes on\n'}`)
     renameSync(stage, lock)
     return true
   } catch (e) {
     if (existsSync(lock)) return false
     if (['EPERM','EACCES'].includes(e.code)) {
-      throw hostCommand()
+      throw Error('Cannot take the PC lock here. Use GitHub or have the host run this command.')
     }
     throw e
   } finally {
     if (existsSync(stage)) rmSync(stage, { recursive: true, force: true })
   }
-}
-export class LockUnavailable extends Error {}
-export function hostCommand() {
-  const name = basename(process.argv[1] || '')
-  const verb = process.argv[2]
-  const advice = 'Cannot publish the PC lock here. Ask the host to run from raptor-port outside the sandbox: '
-  if (name === 'gatelock.mjs') {
-    const words = process.argv.slice(2).map(word => /^[\w.-]+$/.test(word) ? word : JSON.stringify(word))
-    return new LockUnavailable(advice + 'node scripts/gatelock.mjs ' + words.join(' '))
-  }
-  const command = name === 'pc-places.mjs' && verb === 'build' ? 'npm run build' :
-    name === 'pc-places.mjs' && ['ci','install'].includes(verb) ? 'npm run pc -- ' + verb :
-    /vitest/.test(name) ? 'npm test --' : 'node ' + JSON.stringify(process.argv[1] || '<script>')
-  const rest = process.argv.slice(name === 'pc-places.mjs' || (/vitest/.test(name) && verb === 'run') ? 3 : 2)
-  const args = rest.map(word => JSON.stringify(word)).join(' ')
-  return new LockUnavailable(advice +
-    'node scripts/gatelock.mjs exec "host — checks" -- ' + command + (args ? ' ' + args : ''))
 }
 /* THE EXPECTED FINISH ([PC-PLACES] step 1, his D3993, 13 Dec 26). A chat finding the lock held must judge whether the
  * PC will be free within about 2½ minutes — under it, it waits; past it, or unknown, a finished desktop walk script goes
@@ -160,7 +142,7 @@ function recordHold(lock, s, now = Date.now()) {
    its lock broken as stale and taken by another chat; when it finally ends, a plain release would delete THAT chat's lock
    and let a third run start beside it. So `run`, `exec` and their signal path release only a lock whose owner file still
    names their own process. A successor chat can clear a stopped run by hand, but only the run knows it succeeded. */
-export function release(lock = LOCK, record = true, pid = null, { force = false, refuse = () => false, branch } = {}) {
+export function release(lock = LOCK, record = true, pid = null, { force = false, refuse = () => false } = {}) {
   let owner = ''
   try { owner = readFileSync(join(lock, 'owner.txt'), 'utf8') } catch (e) {
     if (pid != null) return false
@@ -192,7 +174,7 @@ export function release(lock = LOCK, record = true, pid = null, { force = false,
   } else {
     const theirs = sessionOf(owner), ours = mySession()
     const byBranch = theirs === 'unknown' || ours === 'unknown'
-    if (!mayBeat({ owner }, ours, byBranch ? branch ?? branchName(process.cwd()) : '')) {
+    if (!mayBeat({ owner }, ours, byBranch ? branchName(process.cwd()) : '')) {
       if (!force) {
         const held = 'held by ' + owner.split('\n')[0]
         if (byBranch && !/^(?:main|\S+\/\S+)$/.test(ownerBranch(owner))) {
@@ -219,25 +201,15 @@ export function beat(lock = LOCK) {
   try { const now = new Date(); utimesSync(lock, now, now); return true } catch { return false }
 }
 /* a holder's heartbeat for as long as its command runs, up to MAX_BEAT_MS; returns the stop, called before the lock is released */
-export function keepBeating(lock = LOCK, everyMs = BEAT_MS, maxMs = MAX_BEAT_MS, log = console.log, refresh) {
+export function keepBeating(lock = LOCK, everyMs = BEAT_MS, maxMs = MAX_BEAT_MS, log = console.log) {
   const t0 = Date.now()
-  let warned = false
   const t = setInterval(() => {
-    if (!warned && Date.now() - t0 > maxMs) {
-      warned = true
-      if (!refresh) {
-        clearInterval(t)
-        log(`gatelock: stopped refreshing the lock after ${Math.round(maxMs / 60000)} min — the command may be hung; the lock goes stale 2 h from now`)
-        return
-      }
-      log('gatelock: check whether the command is hung. Its exclusive lasts while it runs.')
+    if (Date.now() - t0 > maxMs) {
+      clearInterval(t)
+      log(`gatelock: stopped refreshing the lock after ${Math.round(maxMs / 60000)} min — the command may be hung; the lock goes stale 2 h from now`)
+      return
     }
-    // The old folder must stay live for the entire process-backed
-    // booking, and a late tick must never refresh a successor.
-    if (refresh) {
-      try { if (!refresh()) clearInterval(t) }
-      catch (e) { log('Heartbeat failed, retrying next beat: ' + e.message) }
-    } else beat(lock)
+    beat(lock)
   }, everyMs)
   return () => clearInterval(t)
 }
@@ -290,27 +262,25 @@ export function breakLock(lock, judged) {
   return true
 }
 let child = null                                                           // the command a run or an exec is running
-let booking, pc
-async function bookExclusive(who, kind, manual = false) {
-  const flags = process.argv.slice(2, process.argv.indexOf('--') < 0 ? undefined : process.argv.indexOf('--'))
-  booking = await pc.book({ type: 'exclusive', who, kind, manual, wait: flags.includes('--wait'), github: flags.includes('--github') })
-  if (booking.answer !== 'GRANTED') throw Error('GO-GITHUB — use the pull request checks, or add --wait before -- to wait here.')
-}
-function recordChild(p) {
-  noteChild(p, LOCK, process.pid)
-  return p.pid && pc.touch(booking.id, p.pid)
-}
-function finishBooking(passed) {
-  if (booking) pc.close(booking.id, passed)
-}
-function keepBooking() {
-  return keepBeating(LOCK, BEAT_MS, MAX_BEAT_MS, console.log, () => pc.touch(booking.id) !== false)
-}
 const sleep = ms => new Promise(r => setTimeout(r, ms))
-export async function take(who, { lock = LOCK, everyMs = 30_000, log = console.log, holderPid = null, kind = null } = {}) {
+export async function take(who, { lock = LOCK, everyMs = 30_000, log = console.log, holderPid = null, kind = null, pc } = {}) {
   let said = false, warned = false
   for (;;) {
-    if (tryTake(who, lock, holderPid, kind)) return true
+    if (tryTake(who, lock, holderPid, kind)) {
+      if (basename(lock) === '.raptor-merge-lock') return true
+      const owner = status(lock)?.owner
+      const stop = keepBeating(lock)
+      try {
+        const { createPC } = await import('./pc-places.mjs')
+        await (pc ?? createPC({ lock, log })).drain()
+        if (!owner || status(lock)?.owner !== owner) throw Error('PC lock changed while waiting. Retry the command.')
+        return true
+      } catch (e) {
+        // If the count is unknown a heavy run cannot safely start.
+        if (owner && status(lock)?.owner === owner) release(lock, false, holderPid, { force: true })
+        throw e
+      } finally { stop() }
+    }
     const s = status(lock)
     // a lock that cannot be broken (a folder still in use) is waited on like any other — never retried without a pause
     const why = breakReason(s)
@@ -330,7 +300,7 @@ export async function take(who, { lock = LOCK, everyMs = 30_000, log = console.l
 }
 
 /* A PORT NOBODY IS ANSWERING ON ([GATELOCK-STALE-PORT], 18 Oct 26 — built the night of 20 Oct 26). Outside CI the browser
- * tests used to reuse a server already on their port, so a preview another chat left on
+ * tests REUSE a server already on their port (playwright.config.ts reuseExistingServer), so a preview another chat left on
  * 4173 had the whole check run test that chat's old build: seven false failures one night, twenty-nine the next. A port is
  * taken as busy when anything answers a connection on localhost, or when it cannot be listened on. */
 export function portAnswering(port, host = '127.0.0.1', ms = 400) {
@@ -383,9 +353,7 @@ const childEnv = env => ({ ...env, RAPTOR_GATE_HOLDER: String(process.pid) })
 function runOne(cmd, args, cwd, file, env = process.env) {
   return new Promise(res => {
     const out = createWriteStream(file)
-    const win = process.platform === 'win32'
-    const p = child = supervised(win ? [cmd,...args].join(' ') : cmd, win ? null : args,
-      { cwd, pipe: true, env: childEnv(env) }, recordChild)
+    const p = child = spawn(cmd, args, { cwd, shell: process.platform === 'win32', env: childEnv(env) }); noteChild(p, LOCK, process.pid)
     p.stdout.pipe(out); p.stderr.pipe(out)
     p.on('close', code => { out.end(); res(code ?? 1) })
     p.on('error', () => { out.end(); res(1) })
@@ -394,9 +362,9 @@ function runOne(cmd, args, cwd, file, env = process.env) {
 async function runAll(from, logs) {
   mkdirSync(logs, { recursive: true })
   const who = `${process.env.GATELOCK_WHO || branchName(from)} — the full gate set`
-  await bookExclusive(who, 'the full gate set')
+  await take(who, { holderPid: process.pid, kind: 'the full gate set' })
   releaseOnSignal()
-  const stopBeat = keepBooking()
+  const stopBeat = keepBeating()
   let bad = 0, passed = false
   try {
     /* the port is chosen once the lock is ours, not before a wait behind another chat (the night's blind read, L2) */
@@ -409,7 +377,7 @@ async function runAll(from, logs) {
       console.log(`${code === 0 ? 'PASS' : 'FAIL'} ${name} (${Math.round((Date.now() - t) / 1000)} s) → ${file}`)
     }
     passed = bad === 0
-  } finally { stopBeat(); finishBooking(passed) }
+  } finally { stopBeat(); releaseIfMine(LOCK, process.pid, passed) }
   return bad
 }
 /* an interrupt (Ctrl-C, a stop) stops the command it is running, THEN releases — a run must never go on after the lock is
@@ -422,7 +390,7 @@ function releaseOnSignal() {
         else child.kill('SIGTERM')
       }
     } catch {}
-    try { if (!child || child.exitCode !== null) finishBooking(false) } finally { process.exit(130) }
+    try { releaseIfMine(LOCK, process.pid, false) } finally { process.exit(130) }
   }
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK', 'SIGHUP']) { try { process.on(sig, stop) } catch {} }
 }
@@ -432,7 +400,7 @@ export function branchName(from, fallback = 'a chat', timeout = 0) {
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))
-// Load the booking service after the old lock helpers are initialised.
+// Load record helpers after this module has exported the old lock functions.
 if (isMain) main().catch(e => { console.error(e.message); process.exitCode = 1 })
 async function main() {
   const [verb, ...rest] = process.argv.slice(2)
@@ -440,44 +408,38 @@ async function main() {
   const dash = rest.indexOf('--'), ours = dash >= 0 ? rest.slice(0, dash) : rest
   const opt = n => { const i = ours.indexOf(n); return i >= 0 ? ours[i + 1] : null }
   const who = ours.find((word, i) => !word.startsWith('--') && ours[i - 1] !== '--kind')
-  const merge = basename(LOCK) === '.raptor-merge-lock'
-  const { createPC, isBridge, atomic, processorPercent } = await import('./pc-places.mjs')
-  const root = process.env.RAPTOR_PC_RECORD || LOCK + '.record'
-  pc = createPC({ log: line => (ours.includes('--json') || line.startsWith('GRANTED') ? console.error : console.log)(line) })
-  if (!merge && verb !== 'status' && existsSync(join(root, 'bookings.json'))) {
-    for (const line of pc.notes()) console.error(line)
-  }
   if (verb === 'status') {
+    const { livePorts } = await import('./pc-record.mjs')
+    const { createPC, processorPercent } = await import('./pc-places.mjs')
+    const pc = createPC()
+    const s = status()
+    const left = s ? expectedLeftMs(s, readHistory()) : null
     if (opt('--for-walk')) {
       const n = Number(opt('--for-walk'))
       if (!Number.isInteger(n) || n < 1 || n > 12) throw Error('Expected 1–12 browsers')
+      if (s && !breakReason(s)) return console.log(JSON.stringify({
+        held: true, owner: s.owner.split('\n')[0], started: startedOf(s), leftMs: left }))
       const leftMs = await processorPercent() > 90 ? null : pc.estimate(n)
-      return console.log(JSON.stringify({ held: leftMs !== 0, leftMs, owner: 'the browser queue' }))
+      return console.log(JSON.stringify({ held: leftMs !== 0, leftMs, owner: 'the browser places' }))
     }
-    const { liveLight, livePorts } = await import('./pc-record.mjs')
-    const state = !merge && existsSync(join(root, 'bookings.json')) ? pc.snapshot() :
-      { held: [], free: 12, reserve: 2, light: [], queue: [], notes: [], bridge: false, sends: [] }
-    const light = [...liveLight(), ...state.light], ports = livePorts()
-    const s = status()
-    const left = s ? expectedLeftMs(s, readHistory()) : null
-    const exclusive = !!s && !isBridge(s)
-    const free = exclusive ? 0 : state.free
-    if (ours.includes('--json')) return console.log(JSON.stringify({ held: !!s, owner: s ? s.owner.split('\n')[0] : null, started: startedOf(s), kind: kindOf(s), ageMs: s ? s.ageMs : null, leftMs: left, breakable: s ? breakReason(s) : null, light, ports,
-      free, reserve: state.reserve, exclusive, bridge: state.bridge, tickets: state.held, queue: state.queue, notes: state.notes, sends: state.sends }))
-    if (!s) console.log('free')
+    let state
+    try { state = pc.snapshot() }
+    catch (e) { console.error('Cannot read PC bookings: ' + e.message) }
+    const light = state?.light ?? [], ports = state?.ports ?? livePorts()
+    if (ours.includes('--json')) return console.log(JSON.stringify({ held: !!s, owner: s ? s.owner.split('\n')[0] : null,
+      started: startedOf(s), kind: kindOf(s), ageMs: s ? s.ageMs : null, leftMs: left, breakable: s ? breakReason(s) : null,
+      light, ports, free: state?.free ?? null, reserve: 2, tickets: state?.held, tests: state?.tests, testLimit: 8, lightLimit: 4 }))
+    else if (!s) console.log('free')
     else {
       const when = left == null ? 'finish time unknown' : left < 0 ? `overdue by about ${Math.round(-left / 60000)} min (finish time unknown)` : `expected to finish in about ${Math.round(left / 60000)} min`
       console.log(`held by ${s.owner.replace(/\n/g, ' · ')} (${Math.round(s.ageMs / 60000)} min) — ${when}`)
     }
+    if (state) {
+      console.log(`places: ${12-state.free} held, ${state.free} free, 2 held back · light: ${light.length}/4 · browser tests: ${state.tests}/8`)
+      for (const t of state.held) console.log(`${t.numbers.join(',') || 'light'} — ${t.branch} (${t.session}) ${t.kind} · port ${t.port || '-'}`)
+    }
     if (light.length) console.log(`light work now: ${light.length} — ` + light.map(t => `${t.kind} (${t.branch})`).join(', '))
     if (ports.length) console.log('ports given out: ' + ports.map(t => `${t.port} (${t.who})`).join(', '))
-    console.log(`places: ${12-free} held, ${free} free, 2 held back · light: ${light.length}/4 · exclusive: ${exclusive} · bridge: ${state.bridge} · queue: ${state.queue.length} · sends: ${state.sends.length}/2`)
-    for (const t of [...state.held, ...state.queue]) {
-      const end = t.overdue ? 'overdue, end unknown' : t.end ? 'expected ' + new Date(t.end).toISOString() : 'end unknown'
-      console.log(`${t.started == null ? 'WAIT' : 'GRANTED'} ${t.branch} (${t.session}) ${t.kind} · ${t.places || t.wanted || 0} places · port ${t.port || '-'} · last ${new Date(t.last).toISOString()} · ${end}`)
-    }
-    for (const n of state.notes) console.log(`note for ${n.branch} (${n.session}): ${n.text}`)
-    if (state.notes.length) pc.notes()
   }
   else if (verb === 'port') {
     const { givePort, releasePort } = await import('./pc-record.mjs')
@@ -491,17 +453,10 @@ async function main() {
       console.log(ticket.port)
     }
   }
-  else if (verb === 'take') {
-    if (merge) await take(who || 'a chat', { kind: opt('--kind') })
-    else await bookExclusive(who || 'a chat', opt('--kind'), true)
-    console.log('gatelock: taken')
-  }
+  else if (verb === 'take') { await take(who || 'a chat', { kind: opt('--kind') }); console.log('gatelock: taken') }
   else if (verb === 'release') {
     const refuse = reason => { console.log('gatelock: not released — ' + reason); process.exitCode = 1; return false }
-    const branch = branchName(process.cwd())
-    const drop = () => isBridge(status()) ? refuse('the bridge belongs to the active local jobs') :
-      release(LOCK, !ours.includes('--failed'), null, { force: ours.includes('--force'), refuse, branch })
-    if (merge ? drop() : atomic(root, drop)) console.log('gatelock: released')
+    if (release(LOCK, !ours.includes('--failed'), null, { force: ours.includes('--force'), refuse })) console.log('gatelock: released')
     else if (!process.exitCode) console.log('gatelock: no lock to release')
   }
   else if (verb === 'beat') {
@@ -520,9 +475,9 @@ async function main() {
     const parts = rest.slice(rest.indexOf('--') + 1)
     const cmd = parts.length === 1 ? parts[0] : parts.map(a => /[\s"&|;<>]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a).join(' ')
     // its kind, for the expected finish: named with --kind, else the command line itself (the same command, the same kind)
-    await bookExclusive(who, opt('--kind') || cmd)
+    await take(who, { holderPid: process.pid, kind: opt('--kind') || cmd })
     releaseOnSignal()
-    const stopBeat = keepBooking()
+    const stopBeat = keepBeating()
     let code = 1
     try {
       /* the port is chosen once the lock is ours (the night's blind read, L2); a refusal still releases it (finally) */
@@ -532,10 +487,10 @@ async function main() {
         catch (e) { console.log(String(e && e.message || e)); env = null }
       }
       if (env) code = await new Promise(res => {
-        const p = child = supervised(cmd, null, { env: childEnv(env) }, recordChild)
+        const p = child = spawn(cmd, { shell: true, stdio: 'inherit', env: childEnv(env) }); noteChild(p, LOCK, process.pid)
         p.on('close', c => res(c ?? 1)); p.on('error', () => res(1))
       })
-    } finally { stopBeat(); finishBooking(code === 0) }
+    } finally { stopBeat(); releaseIfMine(LOCK, process.pid, code === 0) }
     console.log(`gatelock: released (the command exited ${code})`)
     process.exitCode = code
   } else { console.log('usage: gatelock.mjs status [--json] | port [--who "<who>"] | port --release <port> [--force] | take "<who — what>" [--kind <k>] | release [--failed] [--force] | beat | run [--from raptor-port] [--logs dir] | exec "<who — what>" [--kind <k>] -- <command>'); process.exitCode = 2 }

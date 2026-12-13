@@ -7,7 +7,6 @@ import { execFileSync } from 'node:child_process'
 import fs, { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
-import { createPC } from '../pc-places.mjs'
 import { join } from 'node:path'
 import { routeFor, nextRoute, CUTOFF_MS, PICKUP_MS, sendBranch, activeSends, checkSend, checkZone, zoneOf, MAX_SENDS, walkPickedUp, sendForm, main } from './walk-send.mjs'
 
@@ -240,9 +239,6 @@ test('a short wait ends when free, overdue, replaced or out of time', () => {
 
 // Exercise the command through its normal argument and exit paths, without touching GitHub or the PC lock.
 function fixture(t, options = {}) {
-  const record = mkdtempSync(join(tmpdir(), 'send-record-'))
-  t.after(() => rmSync(record, { recursive: true, force: true }))
-  const pc = options.pc ?? createPC({ lock: join(record, 'lock'), root: record, branch: 'test' })
   const dir = mkdtempSync(join(tmpdir(), 'send-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const out = options.missing ? join(dir, 'new') : dir
@@ -254,11 +250,8 @@ function fixture(t, options = {}) {
   const run = (cmd, args) => {
     const action = cmd === 'gh' ? args[0] === 'api' ? 'jobs' : args[1] : args[0]
     calls.push([cmd, ...args])
-    if (action === 'status') clock += options.checkMs ?? 0
-    if (cmd === 'gh' && action === 'run') options.onDispatch?.()
     if (cmd === process.execPath) return ok(locks.shift() ?? { held: false })
     if (cmd === 'git') {
-      if (action === 'worktree') return ok(options.worktrees ?? '')
       if (action === 'rev-parse') return ok(commit)
       if (action === 'status') return ok(options.dirty || '')
       if (action === 'ls-files') return ok(options.untracked || '')
@@ -311,23 +304,10 @@ function fixture(t, options = {}) {
     throw new Error('unexpected command ' + cmd + ' ' + args.join(' '))
   }
   const scripts = options.scripts ?? [script]
-  // A scripted queue for the routing cases. Tests passing a PC exercise
-  // the actual atomic reservation, including the limit and redemption.
-  if (!options.pc && options.locks) {
-    let first
-    const next = places => {
-      const current = JSON.parse(run(process.execPath, ['--for-walk',String(places)]).stdout)
-      first ??= current
-      const route = nextRoute(first,current,clock)
-      return { id:'fixture',places,answer:route==='pc-free'?'GRANTED':route==='pc-soon'?'WAIT':'GO-GITHUB' }
-    }
-    pc.request = async job => next(job.places)
-    pc.retry = async () => next(scripts.length)
-  }
   const send = (destination = out) => main(['--chat', '381', '--scripts', scripts.join(' '), '--pictures', pictures, '--out', destination,
     ...(options.args ? ['--args', options.args] : []),
     ...(options.locks ? [] : ['--anyway']), ...(options.dryRun ? ['--dry-run'] : [])], {
-    pc, isFile: path => scripts.includes(path), read: () => "'D'",
+    isFile: path => scripts.includes(path), read: () => "'D'",
     run, now: () => Date.parse(job.created_at) + clock, sleep: async ms => { sleeps.push(ms); clock += ms }, log: line => lines.push(line),
   })
   return { send, out, calls, lines, sleeps, time: () => clock, pushes: () => calls.filter(c => c[1] === 'push'),
@@ -369,7 +349,6 @@ test('GitHub refusals release the claim', async t => {
 test('an error before dispatch preserves new files', async t => {
   const f = fixture(t, { missing: true, locks: [held, { held: true }], listError: true })
   const pending = f.send()
-  await Promise.resolve() // initial asynchronous booking, before the wait
   writeFileSync(join(f.out, 'other.txt'), 'keep')
   await assert.rejects(pending, /cannot list walks/)
   assert.deepEqual(readdirSync(f.out), ['other.txt'])
@@ -431,7 +410,6 @@ test('a competing claim wins the exclusive write', async t => {
 test('a missing marker preserves the local exit', async t => {
   const f = fixture(t, { locks: [held, { held: false }], missing: true })
   const pending = f.send()
-  await Promise.resolve()
   unlinkSync(join(f.out, '.walk-send-claim'))
   assert.equal(await pending, 5)
   assert.equal(existsSync(f.out), false)
@@ -532,19 +510,6 @@ test('counts active sends behind 30 finished ones', async t => {
   const f = fixture(t, { runs })
   assert.equal(await f.send(), 3)
   assert.deepEqual(f.pushes(), [])
-})
-
-test('a queue read names every browser and simultaneous sends take only two places', async t => {
-  const f = fixture(t, { locks: [{ held: false }], scripts: [script, script] })
-  assert.equal(await f.send(), 5)
-  assert.deepEqual(f.calls[0].slice(-2), ['--for-walk','2'])
-  const root = mkdtempSync(join(tmpdir(), 'sends-'))
-  t.after(() => rmSync(root, { recursive: true, force: true }))
-  const pc = createPC({ root, lock: join(root, 'lock'), branch: 'test' })
-  const runs = [1,2,3].map(() => fixture(t, { pc }))
-  assert.deepEqual(await Promise.all(runs.map(x => x.send())), [0,0,3])
-  assert.deepEqual(runs[2].pushes(), [])
-  assert.deepEqual(pc.snapshot().sends, [])
 })
 
 test('creation and deletion require the expected branch state', async t => {
@@ -751,53 +716,11 @@ test('a failed download keeps the times and fails a green send', async t => {
   assert.deepEqual(f.cancels(), [])
 })
 
-test('A M2 F L6 local answer holds places for redemption',async t=>{
-  const root=mkdtempSync(join(tmpdir(),'walk-pool-'))
-  t.after(()=>rmSync(root,{recursive:true,force:true}))
-  const pc=createPC({root,lock:join(root,'lock'),branch:'test',sample:async()=>0,busy:async()=>false})
-  await pc.request({type:'walk',places:6})
-  const f=fixture(t,{pc,locks:[{held:false}],scripts:Array(6).fill(script)})
-  assert.equal(await f.send(),5)
-  assert.equal(pc.snapshot().free,0,'local places promised twice')
-  assert.equal((await pc.request({type:'walk',places:6,github:true})).answer,'GO-GITHUB')
-  const pool=pc.snapshot().held.find(h=>h.pool)
-  assert.ok(pool.github && f.lines.join().includes(pool.id))
-  const driver=await pc.request({type:'walk',booking:pool.id})
-  assert.equal(driver.answer,'GRANTED')
-  assert.equal(driver.requested,pool.requested)
-  assert.equal(driver.github,true)
-  assert.equal(pc.snapshot().free,0)
-})
-test('F L6 long list can run in local waves',async t=>{
-  const root=mkdtempSync(join(tmpdir(),'walk-waves-'))
-  t.after(()=>rmSync(root,{recursive:true,force:true}))
-  const pc=createPC({root,lock:join(root,'lock'),branch:'test',sample:async()=>0,busy:async()=>false})
-  const f=fixture(t,{pc,locks:[{held:false}],scripts:Array(13).fill(script)})
-  assert.equal(await f.send(),5)
-  assert.equal(pc.snapshot().free,0,'no first wave')
-})
-
 test('A M3 sender bounds a hung command',async () => {
   assert.match(readFileSync(new URL('./walk-send.mjs',import.meta.url),'utf8').split('const runCommand =')[1].split('\n')[0],/timeout: [1-9]/)
   const { runCommand } = await import('./walk-send.mjs')
   const r = runCommand(process.execPath,['-e','setInterval(()=>{},500)'], {timeout:100})
   assert.equal(r.error?.code,'ETIMEDOUT')
-})
-
-test('R2 M5 cutoff during local checks closes WAIT before dispatch',async t=>{
-  const root=mkdtempSync(join(tmpdir(),'walk-cutoff-'))
-  t.after(()=>rmSync(root,{recursive:true,force:true}))
-  const pc=createPC({root,lock:join(root,'lock'),branch:'test'})
-  const events=[]
-  pc.request=async()=>({answer:'WAIT',id:'local'})
-  pc.close=id=>events.push('close '+id)
-  const f=fixture(t,{pc,locks:[],checkMs:CUTOFF_MS+1,onDispatch:()=>events.push('dispatch')})
-  assert.equal(await f.send(),0)
-  assert.deepEqual(events,['close local','dispatch'])
-  assert.deepEqual(f.cancels(),[])
-  assert.equal(f.pushes().length,2)
-  assert.equal(pc.snapshot().sends.length,0)
-  assert.ok(existsSync(join(f.out,'jobs.json')))
 })
 
 test('R3 a busy PC sends once despite a legacy sender in another checkout',async t=>{
@@ -811,4 +734,11 @@ test('R3 a busy PC sends once despite a legacy sender in another checkout',async
   assert.deepEqual(f.pushes().map(args=>args.includes('--delete')), [false,true])
   assert.equal(f.calls.filter(c=>c[1]==='workflow' && c[2]==='run').length,1)
   assert.ok(!f.calls.some(c=>c[1]==='worktree'))
+})
+
+test('the local check asks about every simultaneous browser, without reserving', async t => {
+  const f = fixture(t, { locks: [{ held: false }], scripts: [script, script] })
+  assert.equal(await f.send(), 5)
+  assert.deepEqual(f.calls[0].slice(-2), ['--for-walk','2'])
+  assert.deepEqual(f.pushes(), [])
 })

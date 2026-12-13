@@ -169,48 +169,39 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
 - **A browser-test run of even ONE file rebuilds the app's files** (7 Oct 26, the `[OIL-WORK-START]` chat). It
   once took the files from under the Tracker smoke's server. The smoke now holds an exclusive booking. Keep separate
   checkouts for concurrent builds. TypeScript writes each checkout's cache under `.local/` even with linked dependencies.
-- GitHub's build and Pages checkouts omit `scripts/handpass/`. Only the unit checkout restores four drivers.
+- GitHub's Pages checkout omits `scripts/handpass/`. The build restores `walk-late.mjs`, the unit job four drivers.
   Load those fixtures at test runtime. A fresh local cache still sees files absent on GitHub.
-- **PC bookings and the old lock** (D228, D3994, D4000). See `shipping-steps.md` §The checks. Every checkout uses
-  `~/.raptor-gates-lock.record`. Older branches see the bridge in `~/.raptor-gates-lock` as a live lock.
-  Leave it alone. If the last holder was killed, run `node scripts/gatelock.mjs status` here to clear dead
-  tickets. The guard checks for dead holders after three missed beats. A hand hold still needs `beat`. An old
-  branch's lock stops new admissions. Older unbooked single checks still need coordination until changeover.
-  If the sandbox can write the record but cannot hold the bridge, a light job reports that the old lock was
-  not held. It still counts towards the four light places and waits behind a running exclusive. Until step 5
-  removes the bridge, an older branch could start a heavy run alongside an Astra build or unit file.
-  Browser places and exclusive runs still refuse without the lock and print the command for the host.
-  An empty old lock can mean its owner paused before writing its name. Bookings leave it in place. Only after
-  confirming that process ended, use `node scripts/gatelock.mjs release` here. Never force a release from an old copy.
-  Windows builds, wrapped installs and exclusive commands use the system .NET Framework compiler for a temporary
-  job supervisor. A supervisor that cannot start refuses the command. Never run a parallel copy on that failure.
-  To keep a Tracker preview, build and serve it separately on a reserved port (`shipping-steps.md` §The checks).
-  Set `APP_URL=http://localhost:<port>/` for the exclusive smoke run. Without that address `--keep` is refused
-  before the build because the supervisor waits for every child, including a server left running.
-- **Two GitHub sends** (D3993). Updated senders reserve up to two places together, counting runs GitHub
-  already lists. An older checkout can stay open. The updated guard and startup check still refuse to run
-  an older sender. Until step 5, an older branch using its own sender cannot see new reservations and could
-  start a third send. That can queue one extra GitHub job without changing the walk's result.
-- **Install through `npm run pc -- ci` or `npm run pc -- install …`.** npm calls this project's preinstall too late.
-  The guard and startup check follow npm to the package from a subfolder and recognise aliases and `--prefix`.
-  A shell with neither protection can start an uncounted install or browser. Use the wrappers even there.
-  Run drawing checks and scratch scripts with `node --import ./scripts/pc-browser.mjs <script>` from
-  `raptor-port`. This books direct launches through the project's Playwright, including CommonJS. The guard
-  alone cannot see every indirect launch. A separate Playwright installation needs an exclusive run.
-- **Use a literal browser filename.** A broad filter needs an exclusive. Playwright starts its normal server before
-  global setup, so on the PC setup itself serves the build on a strict port and sets the workers from the grant.
-  A live walk checks each press through the Playwright connection. Recheck this on a Playwright upgrade. A walk
-  using its own launch needs the startup check in `walk-scripts.md` §1 or an exclusive. A browser file with its
-  own launch reserves two places per worker (at most four workers). A literal path such as `e2e/leavewar.spec.ts`
-  selects the one file. A bare suffix matching several files needs an exclusive.
+- **PC bookings and the old lock** (D228, D3994, D4000, D4020). Commands in `shipping-steps.md` §The checks.
+  Only heavy runs take `~/.raptor-gates-lock`. A new heavy run waits for the jobs in
+  `~/.raptor-gates-lock.record` to finish. Older branches can miss those jobs during the changeover.
+  If a browser or light job reports it is running uncounted, check access to the record and tell the other chats
+  before running a heavy check. An unreadable record stops a new heavy run. Leave it intact for diagnosis.
+  A killed driver's places can still show for 15 minutes. An idle preview's separately reserved port can last
+  12 hours. An empty old lock can mean its owner paused before writing its name. Only after confirming that
+  process ended, use `node scripts/gatelock.mjs release` here. Never force a release from an old copy.
+- **Two GitHub sends** (D3993). The sender checks what GitHub already lists. Two simultaneous sends can miss
+  each other and start a third. Check the running walks before retrying. Exit 5 holds no local places.
+- **Installs and direct launches.** Use `npm run pc -- ci` or `npm run pc -- install …`. npm calls this project's
+  preinstall too late. A bare install outside the guard goes uncounted. From `raptor-port` use
+  `node --import ./scripts/pc-browser.mjs <script>` for every walk, drawing check and scratch script. This
+  counts direct launches through this checkout's Playwright, including CommonJS. The guard cannot see every
+  indirect launch. For a child process pass the same import in `NODE_OPTIONS` with an absolute file URL
+  (`codex-guide.md`). A separate Playwright installation needs the preload from its own checkout.
+  Set `WALK_BROWSERS` to the peak before a script starts. Asking for an extra place later can leave two
+  scripts waiting on each other or on a heavy run waiting for them.
+- **Use a literal browser filename.** A broad filter needs the heavy lock. Playwright starts its normal server
+  before global setup, so local setup serves the build on a strict port and sets the workers from the grant.
+  A file with its own launch can also keep the fixture browser alive. Allow two places per worker there.
+  A literal path such as `e2e/leavewar.spec.ts` selects one file. A bare suffix can match several files.
+  Until [LW-TESTS-SETTLE-SWEEP] this file and walks wait for each other even with places free.
 - **The push-and-lock guard enforces both by itself** (his "As recommended for all", D976, 17 Oct 26 — `[PUSH-LOCK-GUARD]`):
   a hook on every Bash and PowerShell command (`.claude/hooks/push-guard.mjs`, tests `node --test
   .claude/hooks/push-guard.test.mjs`). It refuses a `git push` that would land on `main` — named, or a bare push that
   git's `upstream` push setting sends to a tracked `main` (the D974 slip) — and a push while a run of the branch's last
   pushed commit is queued or running (D151); when GitHub cannot be asked it lets the push through with a note. It refuses
-  heavy checks without an exclusive and builds and single files during another chat's exclusive. A shared browser
-  bridge allows builds and single files. Use `gatelock.mjs exec "<branch> — <what>" -- <command>`. On GO-GITHUB
-  use the pull request run. Only pass `--github` before `--` when that run covers the job. Local work waits. Once granted, it releases the
+  heavy checks without the lock and builds and single files during another chat's heavy run. A walk alone
+  stops neither. Use GitHub first. For a necessary local check use
+  `gatelock.mjs exec "<branch> — <what>" -- <command>`. It waits for the PC, then releases the
   hold and passes the command's exit code on (one quoted string after `--` goes to Windows' own shell,
   not bash: `"cmd1 > f1; cmd2 > f2"` ran something else and reported a clean exit, 31 Oct 26 — for more than one
   command, write them to a script and pass `-- bash <script>`); an interrupt releases it too, and a run killed outright
@@ -238,17 +229,16 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   **(1) Read only a results folder THIS run made.** A shared scratch folder still held another chat's summary from that
   morning, and its "failed" lines were told to him as this run's. Name the folder for the branch and the time, and quote
   the log's own start line.
-  **(2) While the gate set runs, nothing else runs on the PC** — not a build, a browser or a preview, and not a read-only
-  reviewer or a research helper either: the tests that are unsteady under load do not care what kind of work takes the
-  processor. Reviewers run while the builder is fixing; the gates run alone.
+  **(2) The gate set runs alone.** Code reads, an idle preview, sends to GitHub and document checks need
+  no place and may continue (D3994). Keep builds in separate checkouts.
   **(3) Stopping the shell can leave its checks running.** Check `node scripts/gatelock.mjs status`. Once both
-  the holder and its last child have stopped, the next booking check clears the ticket without recording a success.
+  the holder and its last child have stopped, the next lock taker clears the lock without recording a success.
   For a hand hold interrupted early, use `release --failed`.
   **(4) A hand lock is stale after two hours without a beat** ([GATELOCK-STALE-LIVE], 2 Nov 26).
   Refresh your own hand lock with `gatelock.mjs beat`. Ask the holder before breaking a stale lock. On 28 Sep 26
   a queued run came within three minutes of breaking a lock whose holder had just started its last suite.
   Prefer `exec`. It and `run` refresh the old lock every minute while the command runs. Investigate the warning
-  after four hours. The booking stays exclusive until the process and its last child have stopped.
+  after four hours. Automatic refresh stops then. Two more hours without a beat makes the lock stale.
   **(5) After resolving a merge conflict by hand, run each conflicted file's own check before the long run** — the test
   file itself for a test, the type check for source. The type check does not cover the browser-test folder, and two
   tests appended at the same place share their closing lines: read the join, not only the markers.

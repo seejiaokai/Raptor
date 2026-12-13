@@ -86,7 +86,7 @@ it('keeps working on CI, with broken storage and with the default record', () =>
   expect(status().light).toEqual([])
 })
 
-it('prunes dead jobs and both ages without losing valid neighbours to bad JSON', () => {
+it('prunes old jobs by age alone without losing valid neighbours to bad JSON', () => {
   run(begin)
   const light = join(root, 'light')
   const ticket = status().light[0]
@@ -100,9 +100,9 @@ it('prunes dead jobs and both ages without losing valid neighbours to bad JSON',
   seed('slow', process.pid, 31)
   seed('no-pid', null, 14)
   seed('current', process.pid, 16)
-  expect(status().light.map((x: {id: string}) => x.id).sort()).toEqual(['current', 'slow', 'no-pid', ticket.id].sort())
-  expect(existsSync(join(light, 'slow.json'))).toBe(true)
-  for (const id of ['dead', 'lost', 'old']) expect(existsSync(join(light, id + '.json'))).toBe(false)
+  expect(status().light.map((x: {id: string}) => x.id).sort()).toEqual(['dead', 'no-pid', ticket.id].sort())
+  expect(existsSync(join(light, 'dead.json'))).toBe(true)
+  for (const id of ['current', 'slow', 'lost', 'old']) expect(existsSync(join(light, id + '.json'))).toBe(false)
 })
 
 it('registers one unit job at the root across both projects, using actual filename filters', () => {
@@ -121,10 +121,17 @@ it('registers one unit job at the root across both projects, using actual filena
       const project = { isRootProject: () => true, vitest }
       const close = await setup(project, pc)
       await setup({...project, isRootProject: () => false})
-      const [t] = pc.snapshot().held
-      assert.deepEqual(pc.snapshot().held.map(t => t.pid), [process.pid])
-      assert.equal(t.type, t.kind === 'unit file' ? 'light' : 'exclusive')
-      console.log(t.kind)
+      const held = pc.snapshot().held
+      const state = (await import('./scripts/gatelock.mjs')).status()
+      if (state) {
+        assert.match(state.owner, new RegExp('holder-pid: ' + process.pid))
+        assert.deepEqual(held, [])
+        console.log((await import('./scripts/gatelock.mjs')).kindOf(state))
+      } else {
+        assert.deepEqual(held.map(t => t.pid), [process.pid])
+        assert.equal(held[0].type, 'light')
+        console.log(held[0].kind)
+      }
       close()
       close()
     }

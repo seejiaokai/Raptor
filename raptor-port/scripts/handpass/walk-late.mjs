@@ -3,102 +3,48 @@
 // walk's log and exit status, so step 3 can compare the original logs.
 import { appendFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
-import { createPC, liveDriver, ownExclusive, startJob } from '../pc-places.mjs'
+import { bookWalk, ownExclusive } from '../pc-places.mjs'
 
-// One booking per launch, including two browsers in the same process.
-// A live walk renews only on driver actions, never on a background tick.
 const addresses = new WeakMap()
 export const walkAddress = browser => addresses.get(browser)
-let localPC, automatic, opening
 const rawLaunch = Symbol.for('raptor.bookedLaunch')
-const launch = (engine, options) => (engine[rawLaunch] || engine.launch).call(engine, options)
-export function walkBooking() {
-  return process.env.WALK_BOOKING
-}
+let automatic
 
 export async function launchWalk(base, engine, options, pc, preview) {
-  if (process.env.CI !== undefined || ownExclusive()) {
-    if (!base) throw Error('Set WALK_PORT to the served port inside an exclusive run or on GitHub.')
-    const browser = await launch(engine, options)
-    addresses.set(browser, base)
-    return browser
-  }
-  pc ??= localPC ??= createPC()
-  const live = process.env.WALK_LIVE === '1'
-  const kind = (live ? 'live ' : 'walk ') + basename(process.argv[1] || 'interactive')
-  const url = base && new URL(base)
-  const job = { type: live ? 'live' : 'walk', kind,
-    port: url ? Number(url.port || (url.protocol === 'https:' ? 443 : 80)) : undefined }
-  // Concurrent opens wait for the first preview. Each still books a browser.
-  let unlock, origin
-  if (!base) {
-    while (opening) await opening
-    opening = new Promise(resolve => { unlock = resolve })
-    if (automatic) job.port = automatic.port
-  }
-  if (!live) job.booking = walkBooking()
-  let ticket, ensure, browser, finished = false
-  function finish(passed) {
-    if (finished) return
-    finished = true
-    if (live) ensure?.close(passed)
-    else ticket?.finish(passed)
+  const launch = engine[rawLaunch] || engine.launch
+  let ticket, origin
+  function stopPreview() {
     if (origin && --origin.users === 0) {
       automatic = undefined
-      origin.server.close().catch(e => console.error(e.message))
+      origin.server.then(s => s.close()).catch(e => console.error(e.message))
     }
   }
   try {
-    ticket = live ? await pc.book(job) : await startJob(job, pc)
-    ensure = live && liveDriver(pc, ticket)
+    if (process.env.CI === undefined && !ownExclusive()) {
+      ticket = await bookWalk(pc, base ? Number(new URL(base).port) : undefined)
+    }
     if (!base) {
+      if (!ticket) throw Error('Set WALK_PORT to the served port inside a heavy run or on GitHub.')
+      // Multiple opens can be awaiting the same preview. Keep the same
+      // origin until the last browser closes, even if the first open fails.
       if (!automatic) {
-        preview ??= (await import('vite')).preview
-        const server = await preview({ configFile: false, preview: { port: ticket.port, strictPort: true } })
-        automatic = { server, port: ticket.port, users: 0 }
+        const port = ticket.port
+        const serve = async () => {
+          preview ??= (await import('vite')).preview
+          return preview({ configFile: false, preview: { port: port || 4600, strictPort: !!port } })
+        }
+        automatic = { server: serve(), users: 0 }
       }
       origin = automatic
       origin.users++
-      base = 'http://localhost:' + ticket.port
+      const server = await origin.server
+      base = 'http://localhost:' + (server.httpServer?.address().port ?? ticket.port)
     }
-    browser = await launch(engine, options)
+    const browser = await launch.call(engine, options)
     addresses.set(browser, base)
-    if (live) protectPresses(browser, ensure)
-    // A disconnect alone cannot establish that the script succeeded.
-    browser.once('disconnected', () => finish(false))
-    if (browser.close && !live) {
-      const close = browser.close.bind(browser)
-      browser.close = async (...args) => {
-        await close(...args)
-        ticket.completed()
-      }
-    }
+    ticket?.track(browser, 'disconnected', stopPreview)
     return browser
-  } catch (e) {
-    try { await browser?.close() } finally { finish(false) }
-    throw e
-  } finally { if (unlock) { opening = undefined; unlock() } }
-}
-
-// The Playwright transport is shared by browsers. Follow each message
-// up to its own browser, including locators, frames, mouse and keyboard.
-const leases = new WeakMap()
-const guarded = new WeakSet()
-function protectPresses(browser, ensure) {
-  const connection = browser._connection
-  if (!connection?.sendMessageToServer) throw Error('Cannot check live presses. Restart with node scripts/gatelock.mjs exec under an exclusive hold.')
-  leases.set(browser, ensure)
-  if (guarded.has(connection)) return
-  guarded.add(connection)
-  const send = connection.sendMessageToServer
-  connection.sendMessageToServer = async function (target, method, ...args) {
-    if (/^(?:click|dblclick|tap|press|type|fill|check|uncheck|selectOption|setInputFiles|dragAndDrop|dispatchEvent|focus|hover|goto|reload|goBack|goForward|keyboard(?:Down|Up|InsertText|Type|Press)|mouse(?:Down|Up|Click|Wheel|Move)|touchscreenTap)$/.test(method)) {
-      for (let owner = target; owner; owner = owner._parent) {
-        if (leases.has(owner)) { await leases.get(owner)(); break }
-      }
-    }
-    return send.call(this, target, method, ...args)
-  }
+  } catch (e) { stopPreview(); ticket?.finish(); throw e }
 }
 
 // Check at each driver's import, even when another driver already loaded
