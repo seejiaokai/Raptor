@@ -1111,3 +1111,201 @@ script back to the PC (exit 4), walk-send prints each marker's text as it stands
 desktop part failed (D754, fewer places for a bug). Finding 3 is fixed as proposed (the wording follows what was
 compared). The reader started one real headless browser by mistake against its brief and stopped it at once; round 8's
 order forbids any real browser.
+
+## The narrow read of fix round 8 (commit 51f3c8e78; the brief named d4d123f4e by mistake) — the seventh read round, past the usual cap (chat 383)
+
+### Its brief
+
+You are a fresh, blind reader of a small fix another model wrote: is it right and complete, and what did it break
+beside it. Keep it VERY NARROW: the two changes below and what each could break beside it — not a review of the whole
+job. Read only: change no file, take no lock (never the real one, `C:\Users\User\.raptor-gates-lock`; a test lock in
+your own scratch folder with `RAPTOR_GATE_LOCK` and `RAPTOR_GATE_HISTORY` set is fine), push nothing, start no GitHub
+run, and start NO browser of any kind, headless included. Do not read `HANDOFF.md`, anything under `D:/raptor-work/`
+other than this brief, or any builder's report. Tests you may run, from `raptor-port/`: `node --test
+scripts/ci/walk-send.test.mjs scripts/ci/walk-trial.test.mjs scripts/ci/desktop-only.test.mjs` and `npx.cmd vitest run
+src/testing/gatelock-expect.test.ts src/testing/gatelock-beat.test.ts src/testing/gatelock-port.test.ts`; from the
+repo root: `node --test .claude/hooks/push-guard.test.mjs`.
+
+Repo: D:\raptor-work\chats\Raptor\unruffled-cannon-75c0f6, branch `claude/walk-trial-2-376`. The fix: commit
+d4d123f4e (`git show d4d123f4e`); the files as they now stand.
+
+The two changes: (1) in `raptor-port/scripts/ci/walk-send.mjs`, after a send's download, any `PHONE-REFUSED.txt` (the
+marker the walk job's preload `raptor-port/scripts/ci/desktop-only.mjs` writes when it refuses a phone size) is printed
+as it stands, then "walk this whole script on the PC (D3993)", and the send returns 4 (back to the PC) — it no longer
+tries to say whether a desktop part failed; (2) in `raptor-port/scripts/gatelock.mjs`'s hand `release`, the refusal
+wording follows what was compared — by branch when either session is unknown, otherwise by session — and who may
+release is unchanged.
+
+Questions: can a send that had a phone refusal still return 0 or 1, or one with no refusal return 4? Is anything a chat
+needs to act on now missing from what is printed? Can the wording change alter who may release a lock (the merge lock
+included — a chat takes it with `take` and releases it with `release` in the same chat)?
+
+For each finding: a concrete failure, its cause, its fix, the failing test you would add; ranked. Not a finding: a
+problem living only in data already stored while the code is correct going forward (D56). Return everything in your
+final message — begin it with "BLIND READ: [PC-PLACES] step 1, fix round 8 (commit d4d123f4e)".
+
+### The fresh Opus
+
+BLIND READ: [PC-PLACES] step 1, fix round 8 (commit d4d123f4e)
+
+**The brief names the wrong commit.** d4d123f4e only adds 139 lines to the reads file (`raptor-port/docs/superpowers/briefs/2026-12-13-pc-places-fixround-reads.md`). I did not read that file, because it is a reader's report. The two changes the brief describes are in the next commit, **51f3c8e78** ("fix round 8"). It touches `raptor-port/scripts/ci/walk-send.mjs`, `walk-send.test.mjs`, `raptor-port/scripts/gatelock.mjs` and `src/testing/gatelock-expect.test.ts`. I read 51f3c8e78 and the files as they now stand.
+
+**Tests.** I ran the ones the brief allows: node 109/109 (walk-send, walk-trial, desktop-only), vitest 54/54 (gatelock-expect, -beat, -port), push-guard 41/41. All pass.
+
+## Answers to the three questions
+
+**Q1. Can a send with a phone refusal return 0 or 1? Can one without a refusal return 4?**
+- **With a refusal:** no. Once the run has finished and the download has been tried, `refused` is checked before every return.
+  - Download failed, marker present: 4.
+  - Download fine, marker present: 4, before the success and failure returns.
+  - The only way out with 1 is `readFileSync` of a just-listed marker throwing (for example a Windows sharing lock). That exception reaches `main`'s catch and gives 1. It is unlikely enough that I do not rank it.
+  - A refusal whose marker never arrives (the whole download failed, or the run never finished) gives 1. That cannot be helped and is not new.
+- **Without a refusal:** no. In the finished path, 4 needs `refused.length`. The other 4 is the existing "confirmed stopped, no machine" path.
+- **Leftover markers:** cannot leak in from an earlier send. `--out` must be new or empty and is claimed with a marker of its own.
+- **The folder scan:** `readdirSync({recursive, withFileTypes})` with `parentPath` is fine on the PC's Node 24.21. It finds the marker whether `gh run download` puts each artifact in its own folder or not.
+
+**Q2. Is anything a chat must act on now missing from what is printed?**
+Mostly no. The printed text now holds each marker's path, its full contents (the reason, and the walk's own exit line when there is one), the single "walk this whole script on the PC (D3993); its GitHub pictures may be partial" line, any `FAILED: <job> — <step>` lines and the folder the pictures went to. The one gap is Finding 1.
+
+**Q3. Can the wording change alter who may release a lock, the merge lock included?**
+No.
+- The change is inside `if (!force) { … }`. Every path there ends in `return refuse(...)`, so it only picks which refusal text is shown.
+- Whether the release goes ahead is still decided by `mayBeat(...)`, which did not change.
+- `byBranch` (`theirs === 'unknown' || ours === 'unknown'`) is exactly the condition under which `mayBeat` compares by branch, so the wording now matches what was compared.
+- A chat that takes the merge lock with `take` and releases it with `release` in the same session has the same session id, so `mayBeat` is true and this code is never reached. Its behaviour is unchanged.
+- With `--force`, the path still skips history only (`record = false`) and keeps the "lock changed" re-check.
+
+## Findings, ranked
+
+**1. (Low to medium) With several scripts in one send, the print does not say which script was refused.**
+- **Failure:** a fanned-out send is the documented use. Say it carries `a.mjs b.mjs c.mjs` and only `b.mjs` sets a phone size. The send prints `<out>/walk-trial-windows-1/PHONE-REFUSED.txt`, then "viewport width 390 CSS px" and "walk's own exit: …", then "walk this whole script on the PC". The marker holds the reason but not the script. The folder number is GitHub's 0-based job index. Nothing printed links index 1 to `b.mjs`, and the `FAILED:` lines cannot separate the refused script from one that failed for another reason. So the chat has to guess "this whole script", or walk all three on the PC, or work out the matrix order (it does follow `--scripts` order, per `checkScripts`, but nothing says so).
+- **Cause:** `walk-send.mjs` prints only the marker's path and contents. `desktop-only.mjs` does not write the script's name into the marker.
+- **Fix, either:**
+  - in walk-send, map `walk-trial-windows-<i>` to `list.scripts[i]` and name it in the per-marker line and the closing line ("walk scripts/handpass/b.mjs whole on the PC"); or
+  - in desktop-only's `recordRefusal`, append `script: <process.argv[1]>` to the marker (a child walk would name itself, which is also useful).
+- **Failing test to add:** a fixture with `--scripts "a.mjs b.mjs"` and a marker only under `walk-trial-windows-1`. It expects exit 4 and a printed line naming `scripts/handpass/b.mjs` and not `a.mjs`.
+
+**2. (Low) The chat's guide still describes exit 4 as "no walk machine started".**
+- **Failure:** `raptor-port/docs/shipping-steps.md`, the walk-send paragraph, says exit 4 means "GitHub started no walk machine within 2 minutes and the run was stopped — walk it on the PC". It does not mention the phone-refusal case. A chat acting on the exit code from the guide gets the wrong reason. The action, walking it on the PC, is still right.
+- **Cause:** fix rounds 7 and 8 changed what 4 means in the code's header comment, but not in the guide.
+- **Fix:** add "or a phone part was refused on GitHub (D3993): walk the whole script on the PC". It is a working-guide line, so it needs its own read and his merge-live.
+- **Test:** none. It is a document line.
+
+**3. (Very low, wording only, not new) "on another branch" can be wrong when the checkout has no branch.**
+- **Failure:** in a session-less release from a detached-HEAD checkout, `branchName` returns 'a chat'. The refusal then says "held by claude/x — … on another branch" even though the checkout may be on `claude/x`'s commit. Who may release is not affected, and `--force` advice stays correct.
+- **Fix, optional:** when `branchName` gives 'a chat', say "this checkout has no branch, so it cannot tell it is yours".
+- **Test:** a session-less release in a detached checkout expects that text.
+
+Not findings: printing each marker followed by a blank line (the marker ends in a newline) is cosmetic. Showing "walk's own exit: 1" without comment is harmless, because the whole script goes back to the PC anyway and it no longer drives any wording.
+
+### The host's decision on it (chat 383)
+
+The brief named the notes commit (d4d123f4e) instead of the fix (51f3c8e78) — the host read `git log -2` newest first
+the wrong way round; the reader found the right commit itself and read it. Finding 1 (which script was refused, in a
+send of several) is fixed in round 9. Finding 2 (the guide `raptor-port/docs/shipping-steps.md` still gives exit 4 only
+as "no walk machine started") and finding 3 (a detached checkout's "on another branch") are filed under [PC-PLACES]'s
+leftovers: a guide line needs its own blind reads, so it rides with the next change to that guide (step 2).
+
+## The narrow read of fix round 9 (commit 07887d66e) — the eighth read round, past the usual cap (chat 383)
+
+### Its brief
+
+You are a fresh, blind reader of a small fix another model wrote: is it right and complete, and what did it break
+beside it. Keep it VERY NARROW: this one change and what it could break beside it. Read only: change no file, take no
+lock, push nothing, start no GitHub run, and start NO browser of any kind, headless included. Do not read `HANDOFF.md`,
+anything under `D:/raptor-work/` other than this brief, any builder's report, or the reads file under
+`raptor-port/docs/superpowers/briefs/`. Tests you may run, from `raptor-port/`: `node --test
+scripts/ci/walk-send.test.mjs scripts/ci/walk-trial.test.mjs scripts/ci/desktop-only.test.mjs`.
+
+Repo: D:\raptor-work\chats\Raptor\unruffled-cannon-75c0f6, branch `claude/walk-trial-2-376`. The fix: commit
+07887d66e — the newest commit on the branch (`git show 07887d66e`; check that it is the one touching
+`desktop-only.mjs` and `walk-send.mjs`); the files as they now stand.
+
+The change: when the walk job's preload `raptor-port/scripts/ci/desktop-only.mjs` refuses a phone size on GitHub, the
+marker `PHONE-REFUSED.txt` it writes beside the pictures now opens with `script: <the walk>`; and
+`raptor-port/scripts/ci/walk-send.mjs`, after downloading a send of one or several scripts, names which script(s) to
+walk whole on the PC — mapping each marker's job folder (`walk-trial-windows-<i>`) to the `--scripts` entry at that
+place, falling back to the marker's own `script:` line — and still returns 4 (back to the PC).
+
+Questions: can it name the wrong script, or none when one was refused? Can a send with a refusal now return anything
+but 4, or one without a refusal return 4? Does the folder-to-script mapping hold for how `gh run download` lays out
+one artifact and several (check the workflow's artifact names in `.github/workflows/walk-trial.yml` and the matrix
+order in `raptor-port/scripts/ci/walk-trial.mjs`)?
+
+For each finding: a concrete failure, its cause, its fix, the failing test you would add; ranked. Not a finding: a
+problem living only in data already stored while the code is correct going forward (D56). Return everything in your
+final message — begin it with "BLIND READ: [PC-PLACES] step 1, fix round 9 (commit 07887d66e)".
+
+### The fresh Opus
+
+BLIND READ: [PC-PLACES] step 1, fix round 9 (commit 07887d66e)
+
+I confirmed that 07887d66e is HEAD of `claude/walk-trial-2-376`. It touches `raptor-port/scripts/ci/desktop-only.mjs`, `raptor-port/scripts/ci/walk-send.mjs` and their two test files. The three test files the brief allows: 113 pass, 0 fail.
+
+**Verdict: the fix is right for the real download layout. Nothing above low.** Every question is answered from evidence. I checked GitHub's real downloads (read-only, into my scratch folder, deleted afterwards). No run was started, no browser was opened and no project file was changed. The four modified files in the working tree were already there and are not mine.
+
+**Answers to the brief's questions**
+
+- **Download layout, one artifact and several.** `gh` 2.97 without `-n` always puts each artifact in its own folder, a single artifact included.
+  - Run 49053129902 (one script, one artifact) downloaded as `<out>/walk-trial-windows-0/g4-D/...`, not flat.
+  - So the folder-to-script mapping applies on every real send. The fallback to the marker's `script:` line is only a backstop.
+- **Matrix order.** `strategy.job-index` follows the `--scripts` order.
+  - The list-order chain holds: walk-send passes `scripts=${list.scripts.join(' ')}`, and the plan job splits it with the same `checkScripts`.
+  - Evidence from run 49005482113: its plan job logged the list as g1 g2 g3 g4 g5 g6. Artifact `walk-trial-windows-3`, downloaded alone, contains `g4-D`, which is index 3 = g4.
+  - The Windows and Linux artifact names (`walk-trial-{windows,linux}-${{ strategy.job-index }}`) match the regex.
+  - The marker is written at the root of `HP_SHOTS`, which is the root of the uploaded artifact. A marker in a subfolder still maps, because only the first path part is read.
+- **Can it name the wrong script?** Not on the real layout: the job folder decides, and a child's own `script:` line is ignored there, as the comment intends.
+  - The fallback can name a child script (low, L1 below). It is only reached when the folder is not `walk-trial-*-<n>` or the index is out of range, which today's `gh` does not produce.
+- **Can it name none when one was refused?** Not when a marker comes back: every marker maps or falls back to its header. The header is written on each process's first refusal whenever `argv[1]` exists, which is always true for `node $W_SCRIPT`.
+- **Return codes.**
+  - Any marker found makes `reportRefusals` return true, so the send returns 4 on both paths, download OK or failed.
+  - With no marker it returns false, so the old 0 or 1 logic is unchanged.
+  - A marker cannot exist without a refusal: only `recordRefusal` writes it, `--out` must be empty and claimed, and GitHub's checkout leaves out `docs/img/`. So a send with no refusal cannot return 4.
+
+**Findings, ranked (all low)**
+
+**L1 (low). The fallback can name a child script, not the submitted walk.**
+- Failure: if a marker ever sits outside a `walk-trial-*-<n>` folder, or at an index past the list, and its first `script:` line is a child's (for example `walks/child.mjs`), the report says to walk the child whole. The commit's own comment says the whole submitted walk should be retried.
+- Today this is unreachable (layout verified above). It would bite only if `gh` changed its layout or someone added `-n`.
+- Cause: the fallback takes the first `/^script: (.+)$/m` match, whatever process wrote it.
+- Fix: when `scripts.length === 1`, use `scripts[0]`. Otherwise prefer a `script:` line that is in `scripts`, and only then any line.
+- Test: a one-script send, marker at the root of `--out` (folder `''`) holding `script: walks/child.mjs` → expect `<that script> whole` and exit 4. The existing test "an unreadable job index uses the marker script" expects the child name, and would change to expect the submitted script when there is one.
+
+**L2 (low, tests only). The default fixture models an impossible layout, so the real single-script message is untested.**
+- Failure: the fixture's default folders are `walk-trial-windows-` + (i + 1). A one-script send therefore puts its marker in `walk-trial-windows-1`, which `scripts[1]` cannot map.
+- The four older "sends the whole script back once" tests (two markers for a single script) end up testing the "this whole script" path. A real one-script send goes through `walk-trial-windows-0` and prints `scripts/handpass/<x>.mjs whole` instead. No test pins that real line.
+- Cause: the fixture predates the mapping.
+- Fix: make the default folder `walk-trial-windows-<i>` (0-based), update `retryOnPC` in those tests to the named form, and keep one deliberate unnamed case.
+- Test: a one-script send with one marker in `walk-trial-windows-0` → exactly one line, `walk scripts/handpass/x.mjs whole on the PC`, and exit 4.
+
+**L3 (low, wording). The mixed message is unclear with several scripts.**
+- When one marker maps and another has no header and no folder match, the line reads "walk a.mjs whole and this whole script". With several scripts, "this whole script" does not say which one.
+- Theoretical only: a header is always written when `argv[1]` exists.
+- Fix: say "every sent script whole" when `scripts.length > 1`.
+- Test: a two-script send, one mapped marker and one headerless marker at the root of `--out` → expect the explicit wording.
+
+**Note, not from this commit and not a finding against it.**
+- The preload reads `process.env.HP_SHOTS` at the moment of refusal. A walk that changes it to a path outside the pictures folder would write the marker where it is never uploaded. Then the send returns 1 ("ended failure"), not 4, and names nothing.
+  - Example: `scripts/handpass/aa-C-lib.mjs` sets a fixed `C:/Users/...` path.
+- Such a walk's pictures would not upload either, so the send is already broken for it.
+- Possible later hardening: capture `HP_SHOTS` once, when the preload loads.
+- Changing it to a subfolder (for example `am-10-rollcall`'s per-world folder) is fine: the marker stays inside the artifact and still maps.
+
+**Checked, fine**
+- Header and reason go in one `appendFileSync`, so a parent's and a child's lines cannot split.
+- The header path is relative to the folder the walk runs from, with `\` turned into `/`, so it matches the `--scripts` format.
+- `parentPath` with recursive `readdirSync` is correct on the PC's Node 24.21.
+- No other code or guide parses the old "walk this whole script" line.
+- The order of names follows the send order.
+
+**Files**
+- D:\raptor-work\chats\Raptor\unruffled-cannon-75c0f6\raptor-port\scripts\ci\walk-send.mjs (`reportRefusals`)
+- D:\raptor-work\chats\Raptor\unruffled-cannon-75c0f6\raptor-port\scripts\ci\desktop-only.mjs (`recordRefusal`)
+- D:\raptor-work\chats\Raptor\unruffled-cannon-75c0f6\raptor-port\scripts\ci\walk-send.test.mjs (fixture download, around lines 283–289; new tests around lines 645–659)
+- D:\raptor-work\chats\Raptor\unruffled-cannon-75c0f6\.github\workflows\walk-trial.yml (artifact names, lines 176 and 285)
+
+### The host's decision on it (chat 383)
+
+Nothing above low, and the rounds stop here. L1 and L3 cannot happen with GitHub's download layout today (checked
+against real runs); L2 is a test fixture modelling an impossible layout; the note (a walk that moves `HP_SHOTS` outside
+its pictures folder) is already broken for that walk's pictures. All four are filed under [PC-PLACES]'s leftovers.
