@@ -14,14 +14,18 @@ export async function launchWalk(base, engine, options, pc, preview) {
   const launch = engine[rawLaunch] || engine.launch
   let ticket, origin
   function stopPreview() {
-    if (origin && --origin.users === 0) {
+    const active = origin
+    origin = undefined
+    if (active && --active.users === 0) {
       automatic = undefined
-      origin.server.then(s => s.close()).catch(e => console.error(e.message))
+      active.server.then(s => s.close()).catch(e => console.error(e.message))
     }
   }
   try {
     if (process.env.CI === undefined && !ownExclusive()) {
-      ticket = await bookWalk(pc, base ? Number(new URL(base).port) : undefined)
+      const port = base ? Number(new URL(base).port) : undefined
+      if (base && !port) throw Error('Specify the reserved preview port.')
+      ticket = await bookWalk(pc, port)
     }
     if (!base) {
       if (!ticket) throw Error('Set WALK_PORT to the served port inside a heavy run or on GitHub.')
@@ -42,7 +46,7 @@ export async function launchWalk(base, engine, options, pc, preview) {
     }
     const browser = await launch.call(engine, options)
     addresses.set(browser, base)
-    ticket?.track(browser, 'disconnected', stopPreview)
+    await ticket?.track(browser, 'disconnected', stopPreview)
     return browser
   } catch (e) { stopPreview(); ticket?.finish(); throw e }
 }

@@ -21,11 +21,12 @@
 // a commit message or a pull request's text routinely NAMES a check or a push without running one (the fresh read's
 // finding 1, 17 Oct 26). Like bg-cwd-guard.mjs, anything it cannot read is let through (exit 0) — a guard that breaks
 // every command would be worse than the traps it guards. Its tests: `node --test .claude/hooks/push-guard.test.mjs`.
-import { basename, resolve, isAbsolute, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { basename, dirname, resolve, isAbsolute, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
+import { browserRequest } from '../../raptor-port/scripts/pc-places.mjs'
 import { npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
 
 const STALE_MS = 2 * 60 * 60 * 1000; // the lock script's own: a lock older than this is broken by the next `take`
@@ -161,7 +162,7 @@ function assignment(w) {
  *  that starts another shell with a command (`bash -c "…"`, `powershell -Command "…"`) is read as that command, and the
  *  text run inside `$( … )` is read as a command of its own. */
 function steps(cmd, cwd, tool, depth = 0, vars = {}) {
-  const out = []; let here = cwd;
+  const out = []; let here = cwd, gateHolder = process.env.RAPTOR_GATE_HOLDER;
   const ps = /powershell/i.test(tool || '');
   for (const { w, q, sub, pipeIn } of parse(cmd, tool)) {
     if (depth < 3) for (const t of sub) out.push(...steps(t, here, tool, depth + 1, vars));
@@ -183,7 +184,19 @@ function steps(cmd, cwd, tool, depth = 0, vars = {}) {
       out.push(...steps(w.slice(ci + 1).join(' '), here, /^(pwsh|powershell)/i.test(basename(w[si])) ? 'PowerShell' : 'Bash', depth + 1, vars));
       continue;
     }
-    out.push({ w, q, seg: w.join(' '), cwd: here, vars: { ...vars }, ps, pipeIn: pipeIn || '' });
+    // A manual take prints the key for this command. Only a real environment
+    // assignment counts, never an argument that happens to name the key.
+    let member = gateHolder
+    if (ps) {
+      const set = /^\$env:RAPTOR_GATE_HOLDER\s*=\s*([\w-]+)$/i.exec(w.join(' '))
+      if (set) gateHolder = set[1]
+    } else {
+      for (const arg of w) {
+        if (!/^[A-Za-z_]\w*=/.test(arg)) break
+        if (arg.startsWith('RAPTOR_GATE_HOLDER=')) member = arg.slice(arg.indexOf('=')+1)
+      }
+    }
+    out.push({ w, q, seg: w.join(' '), cwd: here, vars: { ...vars }, ps, member, pipeIn: pipeIn || '' });
   }
   return out;
 }
@@ -320,6 +333,20 @@ export function lockNeed(all, q = [], cwd = process.cwd()) {
 // Ignore quoted examples (including the disposable scripts in the tests).
 const launches = source => /\.launch(?:Server|PersistentContext)?\s*\(/.test(
   String(source).replace(/'(?:\\.|[^'\\\r\n])*'|"(?:\\.|[^"\\\r\n])*"/g,'""'))
+// Follow local helpers too (for example itflow/capture -> lib).
+function opensBrowser(file, seen = new Set()) {
+  if (seen.has(file)) return false
+  seen.add(file)
+  let source
+  try { source = readFileSync(file, 'utf8') } catch { return false }
+  if (launches(source)) return true
+  for (const [, name] of source.matchAll(/(?:\bfrom\s*|\b(?:import|require)\s*\(?\s*)['"](\.{1,2}\/[^'"]+\.[cm]?[jt]s)['"]/g))
+    if (opensBrowser(resolve(dirname(file),name),seen)) return true
+  return false
+}
+function browserNeed(args) {
+  return browserRequest(args, 1).type === 'browser' ? 'free' : 'held'
+}
 /** The lock a command needs when its tool sits at word `p`. */
 function needAt(w, p, cwd) {
   const t = basename(w[p] || '').toLowerCase().replace(/\.(cmd|exe)$/, '');
@@ -332,9 +359,13 @@ function needAt(w, p, cwd) {
     const f = script ? files(w, k + 1) : [];
     if (npmInstall(w.slice(p+1))) return 'install';
     if (script === 'test' || script === 't') return f.length === 1 ? 'free' : 'held';
-    if (script === 'test:e2e' || script === 'e2e:quick') return f.length === 1 ? 'free' : 'held';
+    if (['test:e2e','e2e:quick','e2e:leave'].includes(script)) {
+      const args = w.slice(k+1)
+      if (args[0] === '--') args.shift()
+      if (script === 'e2e:leave') args.unshift('e2e/leavewar.spec.ts')
+      return browserNeed(args)
+    }
     if (['e2e:board','smoke:tracker','perf','probes:adapted'].includes(script)) return 'held';
-    if (script === 'e2e:leave') return f.length ? 'held' : 'free';
     if (['build','build:powerapps','pc'].includes(script)) return 'free';
     return null;
   }
@@ -343,10 +374,10 @@ function needAt(w, p, cwd) {
     const sub = w[p + 1];
     return files(w, sub === 'run' ? p + 2 : p + 1).length === 1 ? 'free' : 'held';
   }
-  if (t === 'playwright') return w[p + 1] === 'test' ? (files(w, p + 2).length === 1 ? 'free' : 'held') : null;
+  if (t === 'playwright') return w[p + 1] === 'test' ? browserNeed(w.slice(p+2)) : null;
   if (t === 'node') {
     // Walk names after a sender or booking command are data.
-    let preload = false, a
+    let preload = w.slice(0,p).some(word => /^NODE_OPTIONS=.*--import[= ].*[/\\]pc-browser\.mjs(?:\s|$)/i.test(word)), a
     for (let i = p+1; i < w.length; i++) {
       const arg = w[i]
       if (arg === '--') { a = w[i+1]; break }
@@ -367,7 +398,7 @@ function needAt(w, p, cwd) {
     if (!preload && /\.[cm]?[jt]s$/i.test(a)) {
       try {
         const path = resolve(cwd,nativePath(a))
-        if (statSync(path).isFile() && launches(readFileSync(path,'utf8'))) return 'walk'
+        if (opensBrowser(path)) return 'walk'
       } catch {} // Run dynamic scripts with --import too.
     }
     return null
@@ -397,7 +428,12 @@ function lockVerdict(step, deps, tool) {
       if (deps.hasPC?.(port)) return 'INSTALL GUARD: from raptor-port run npm run pc -- ' +
         install.command + ' with the same arguments to book a light place.'
     } else if (port && deps.hasPC?.(port)) {
-      return 'WALK GUARD: from raptor-port run node --import ./scripts/pc-browser.mjs <script> with the same arguments.'
+      const option = '--import=' + pathToFileURL(join(port,'scripts','pc-browser.mjs')).href
+      const run = runPart(step.w,step.q,tool)
+      // In PowerShell keep it one command. The preload itself passes the
+      // absolute option on to every Node child through NODE_OPTIONS.
+      if (tool === 'PowerShell') return 'WALK GUARD: run ' + run.replace(/^(?:'[^']+'|"[^"]+"|\S+)/, node => node + ' ' + option)
+      return `WALK GUARD: run NODE_OPTIONS="$NODE_OPTIONS ${option}" ${run}`
     }
     // Older checkout: its own exclusive launcher exists even without the pc script.
     need = 'held'
@@ -408,9 +444,9 @@ function lockVerdict(step, deps, tool) {
   const first = live ? live.owner.split('\n')[0] : '';
   const session = process.env.CLAUDE_CODE_HOST_SESSION_ID || process.env.CLAUDE_CODE_SESSION_ID;
   const owner = live && /^session: (.+)$/m.exec(live.owner)?.[1];
-  const holder = live && /^holder-pid: (\d+)$/m.exec(live.owner)?.[1];
+  const holder = live && /^(?:holder-pid|manual-id): ([\w-]+)$/m.exec(live.owner)?.[1];
   const mine = !!(live && cur && first.split(' — ')[0].trim() === cur &&
-    (!holder || holder === process.env.RAPTOR_GATE_HOLDER) &&
+    holder && holder === step.member &&
     (!session || !owner || owner === 'unknown' || session === owner));
   if (need === 'free' && (!live || mine)) return null;
   if (need === 'held' && mine) return null;

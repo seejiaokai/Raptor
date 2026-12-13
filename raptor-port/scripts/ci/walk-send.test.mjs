@@ -241,6 +241,8 @@ test('a short wait ends when free, overdue, replaced or out of time', () => {
 function fixture(t, options = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'send-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const dispatchRoot = options.dispatchRoot ?? mkdtempSync(join(tmpdir(),'dispatch-'))
+  if (!options.dispatchRoot) t.after(()=>rmSync(dispatchRoot,{recursive:true,force:true}))
   const out = options.missing ? join(dir, 'new') : dir
   const calls = [], lines = [], sleeps = [], locks = [...(options.locks || [])]
   let clock = 0, branch, stopping = false, failures = options.failures || 0
@@ -307,6 +309,7 @@ function fixture(t, options = {}) {
   const send = (destination = out) => main(['--chat', '381', '--scripts', scripts.join(' '), '--pictures', pictures, '--out', destination,
     ...(options.args ? ['--args', options.args] : []),
     ...(options.locks ? [] : ['--anyway']), ...(options.dryRun ? ['--dry-run'] : [])], {
+    dispatchRoot,
     isFile: path => scripts.includes(path), read: () => "'D'",
     run, now: () => Date.parse(job.created_at) + clock, sleep: async ms => { sleeps.push(ms); clock += ms }, log: line => lines.push(line),
   })
@@ -741,4 +744,13 @@ test('the local check asks about every simultaneous browser, without reserving',
   assert.equal(await f.send(), 5)
   assert.deepEqual(f.calls[0].slice(-2), ['--for-walk','2'])
   assert.deepEqual(f.pushes(), [])
+})
+
+test('S13 two simultaneous senders cannot both take the second send',async t=>{
+  const dispatchRoot=mkdtempSync(join(tmpdir(),'dispatch-'))
+  t.after(()=>rmSync(dispatchRoot,{recursive:true,force:true}))
+  const runs=[{headBranch:'walk/a',status:'in_progress'}]
+  const pair=[fixture(t,{dispatchRoot,runs}),fixture(t,{dispatchRoot,runs})]
+  assert.deepEqual((await Promise.all(pair.map(f=>f.send()))).sort(),[0,3])
+  assert.equal(pair.flatMap(f=>f.calls).filter(c=>c[1]==='workflow'&&c[2]==='run').length,1)
 })

@@ -6,7 +6,7 @@ import react from '@vitejs/plugin-react'
 import { TimedSequencer } from './src/testing/timed-sequencer'
 import { powerAppsPage } from './src/powerapps/vite-plugin'
 
-// D4020: Vite counts the build. The preceding standalone typecheck stays free.
+// D4020: reuse the enclosing build's place, or count a direct Vite invocation here.
 function countBuild(): Plugin {
   let finish: ((ok: boolean) => void) | undefined
   const close = (ok: boolean) => {

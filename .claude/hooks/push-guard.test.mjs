@@ -71,7 +71,7 @@ test('the lock: what each check command needs', () => {
     'npm run test:e2e', 'npx playwright test', 'npx playwright test a.spec.ts b.spec.ts', 'npx playwright test --project raptor',
     'npm run smoke:tracker', 'node scripts/tracker/smoke.mjs', 'npm run e2e:board']) assert.equal(need(c), 'held', c);
   for (const c of ['npm run perf','npm run probes:adapted','node probes/run.cjs all port']) assert.equal(need(c), 'held', c);
-  for (const c of ['npx playwright test e2e/a.spec.ts', 'npm run test:e2e -- e2e/a.spec.ts', 'npm run build',
+  for (const c of ['npx playwright test e2e/geometry.spec.ts', 'npm run test:e2e -- e2e/geometry.spec.ts', 'npm run build',
     'npx vitest run src/a.test.ts', 'npm test -- src/a.test.ts', 'npm run e2e:leave']) assert.equal(need(c), 'free', c);
   assert.equal(need('npm ci'), 'install');
   for (const c of ['npm run docsize', 'npx tsc -b',
@@ -81,7 +81,7 @@ test('the lock: what each check command needs', () => {
 test('a walk holds no lock: light jobs and single files go through, never a full run', () => {
   const walking = world()
   const other = world({ lock: { owner: 'claude/other — full', ageMs: 0 } });
-  for (const c of ['npm run build','npm test -- a.test.ts','npx playwright test a.spec.ts']) {
+  for (const c of ['npm run build','npm test -- a.test.ts','npx playwright test e2e/geometry.spec.ts']) {
     assert.equal(verdict(call(c), walking), null);
     assert.ok(refused(verdict(call(c), other)));
   }
@@ -91,18 +91,32 @@ test('a walk holds no lock: light jobs and single files go through, never a full
   assert.match(verdict(call('npm ci','/repo/raptor-port'), { ...walking,top:()=>'/repo',hasPC:()=>true }).refuse, /npm run pc -- ci/);
 });
 
-test('the lock: a full run needs this chat to hold it; a build waits only for another chat', () => {
+function heavyCommand(t) {
+  const prior=process.env.RAPTOR_GATE_HOLDER
+  process.env.RAPTOR_GATE_HOLDER='manual-test'
+  t.after(()=>{ if (prior===undefined) delete process.env.RAPTOR_GATE_HOLDER
+    else process.env.RAPTOR_GATE_HOLDER=prior })
+}
+
+test('the lock: a full run needs explicit membership; unrelated builds wait', t => {
   const held = (owner, min = 5) => ({ owner, ageMs: min * 60000 });
   const full = 'cd raptor-port && npx vitest run';
   assert.ok(refused(verdict(call(full), world())), 'nobody holds it');
   assert.ok(refused(verdict(call(full), world({ lock: held('claude/other — unit') }))), 'another chat holds it');
-  assert.equal(verdict(call(full), world({ lock: held('claude/job — unit') })), null, 'this chat holds it');
+  const ours = world({lock:held('claude/job — unit\nmanual-id: manual-test')})
+  assert.ok(refused(verdict(call(full),ours)), 'the same chat alone cannot join')
+  assert.ok(refused(verdict(call('npm run build'),ours)))
+  assert.equal(verdict(call('RAPTOR_GATE_HOLDER=manual-test npx vitest run'),ours),null)
+  assert.equal(verdict({...call('$env:RAPTOR_GATE_HOLDER = "manual-test"; npx vitest run'),tool_name:'PowerShell'},ours),null)
+  assert.ok(refused(verdict(call('npx vitest run RAPTOR_GATE_HOLDER=manual-test'),ours)))
+  heavyCommand(t)
+  assert.equal(verdict(call(full),ours),null,'the named command holds it')
   assert.ok(refused(verdict(call(full), world({ lock: held('claude/job — unit\nholder-pid: 123456789') }))),
     'another automatic command on the same branch is not our booking');
   assert.ok(refused(verdict(call(full), world({ lock: held('claude/job — unit', 200) }))), 'its own stale lock is no lock');
   const build = 'cd raptor-port && npm run build';
   assert.equal(verdict(call(build), world()), null, 'free');
-  assert.equal(verdict(call(build), world({ lock: held('claude/job — e2e') })), null, 'held by this chat');
+  assert.equal(verdict(call(build), world({ lock: held('claude/job — e2e\nmanual-id: manual-test') })), null, 'held by this chat');
   assert.ok(refused(verdict(call(build), world({ lock: held('claude/other — e2e') }))), 'held by another');
   assert.equal(verdict(call(build), world({ lock: held('claude/other — e2e', 200) })), null, 'a stale lock');
   const v = verdict(call(full), world());
@@ -184,10 +198,11 @@ test('finding 4: pushes to main written other ways are refused', () => {
   ]) assert.ok(refused(verdict(call(c), world())), c);
 });
 
-test('finding 5: a lock held by a branch whose name only begins like this one is not this chat\'s', () => {
-  const w = world({ branch: 'claude/x', sha: {}, lock: { owner: 'claude/x-fix — unit', ageMs: 60000 } });
+test('finding 5: a lock held by a branch whose name only begins like this one is not this chat\'s', t => {
+  heavyCommand(t)
+  const w = world({ branch: 'claude/x', sha: {}, lock: { owner: 'claude/x-fix — unit\nmanual-id: manual-test', ageMs: 60000 } });
   assert.ok(refused(verdict(call('npx vitest run'), w)));
-  const mine = world({ branch: 'claude/x', sha: {}, lock: { owner: 'claude/x — unit', ageMs: 60000 } });
+  const mine = world({ branch: 'claude/x', sha: {}, lock: { owner: 'claude/x — unit\nmanual-id: manual-test', ageMs: 60000 } });
   assert.equal(verdict(call('npx vitest run'), mine), null);
 });
 
@@ -474,4 +489,31 @@ test('R2 H3 guard resolves npm aliases, parent packages and prefix', t => {
 test('R2 M7 guard lets the booking tests run',()=>{
   const cmd='node --test scripts/pc-fixes.test.mjs ../.claude/hooks/push-guard.test.mjs'
   assert.equal(verdict(call(cmd,join(HERE,'../../raptor-port')),world()),null)
+})
+
+test('S5 indirect walk needs inherited counting', () => {
+  const cwd=join(HERE,'../../raptor-port')
+  const deps={...world(),top:()=>join(HERE,'../..'),hasPC:()=>true}
+  const cmd='node scripts/itflow/capture.mjs'
+  for (const tool_name of ['Bash','PowerShell']) {
+    const check=command=>verdict({...call(command,cwd),tool_name},deps)
+    const advice=check(cmd)?.refuse ?? ''
+    assert.match(advice,tool_name==='Bash' ? /NODE_OPTIONS/ : /--import=/)
+    assert.equal(check(advice.replace('WALK GUARD: run ','')),null,tool_name)
+  }
+  assert.equal(verdict(call('node --import ./scripts/pc-browser.mjs scripts/itflow/capture.mjs',cwd),deps),null)
+})
+for (const [args,expected] of [
+  ['e2e/geometry.spec.ts --trace on','free'],
+  ['e2e/geometry.spec.ts --max-failures 1','free'],
+  ['leavewar.spec.ts','held'],
+  ['-c scripts/tapjump/repro.config.ts repro.spec.ts','held']
+]) test('S9 guard and runner agree on '+args,async()=>{
+  const {browserRequest}=await import('../../raptor-port/scripts/pc-places.mjs')
+  for (const prefix of ['npx playwright test ','npm run test:e2e -- '])
+    assert.equal(lockNeed((prefix+args).split(' ')),expected)
+  assert.equal(browserRequest(args.split(' '),10).type,expected==='free'?'browser':'exclusive')
+})
+test('S9 install after separated npm option',()=>{
+  assert.equal(lockNeed(['npm','--fetch-retries','3','ci']),'install')
 })

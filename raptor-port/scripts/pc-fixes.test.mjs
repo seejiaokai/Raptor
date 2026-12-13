@@ -284,11 +284,12 @@ test('F H1 concurrent driver ticks under 250ms', async t => {
   })
   const deadline = Date.now()+5000
   while (!ids.every(id=>fs.existsSync(join(dir,id))) && Date.now()<deadline) await sleep(5)
-  const mutex = join(root,'mutex'), key = process.pid+'-'+(Date.now()-5000)+'-live'
-  fs.mkdirSync(mutex); fs.writeFileSync(join(mutex,key),'')
-  fs.writeFileSync(join(dir,'go'),'')
-  await sleep(320)
-  fs.unlinkSync(join(mutex,key)); fs.rmdirSync(mutex)
+  const {tryWriter}=await import('./pc-places.mjs')
+  const unlock=tryWriter(root,'writer')
+  try {
+    fs.writeFileSync(join(dir,'go'),'')
+    await sleep(320)
+  } finally { unlock() }
   const worst=Math.max(...await Promise.all(results))
   t.diagnostic('worst booking pause '+worst+' ms')
   assert.ok(worst < 250, 'booking pause exceeded 250ms')
@@ -414,13 +415,13 @@ test('D3993 only successful timed holds can make a full PC look free soon',async
   advance(120000)
   pc.close(a.id,false)
   const b=await pc.request(full)
-  assert.equal(pc.estimate(1),null)
+  assert.equal(await pc.estimate(1),null)
   advance(150000)
   pc.close(b.id,true)
   await pc.request(full)
-  assert.equal(pc.estimate(1),150000)
+  assert.equal(await pc.estimate(1),150000)
   advance(150001)
-  assert.equal(pc.estimate(1),null)
+  assert.equal(await pc.estimate(1),null)
 })
 
 test('a stopped writer cannot leave the record locked',async t=>{
@@ -429,6 +430,11 @@ test('a stopped writer cannot leave the record locked',async t=>{
   const dir=join(root,'mutex')
   fs.mkdirSync(dir)
   fs.writeFileSync(join(dir,'1-abandoned'),'')
+  const stopped=cp.spawnSync(process.execPath,['--input-type=module','-e',`
+    import {atomic} from './scripts/pc-places.mjs'
+    atomic(process.env.RAPTOR_PC_RECORD,()=>process.exit(19))
+  `],{timeout:5000})
+  assert.equal(stopped.status,19)
   assert.equal(pc.snapshot().free,11)
   assert.ok(pc.touch(ticket.id))
 })
@@ -450,4 +456,309 @@ test('recover an automatic port left between publication and a stopped write, ne
   claimPort(root,[4600],{id:'stopped'})
   fs.writeFileSync(join(dir,'4601.json'),JSON.stringify({port:4601,given:Date.now()}))
   assert.deepEqual(pc.snapshot().ports.map(p=>p.port),[4601])
+})
+
+// SIMPLE, round 1. Never let a blocked test outlive its disposable PC.
+const preload = new URL('./pc-browser.mjs', import.meta.url).href
+const geometry = 'e2e/geometry.spec.ts'
+const makeBrowser = () => {
+  const browser = new EventEmitter()
+  browser.close = async () => browser.emit('disconnected')
+  return browser
+}
+const engine = { launch: async () => makeBrowser() }
+
+for (const [script,peak] of [['drawcheck/check.mjs',2],['handpass/bl-walk-a.mjs',2],
+  ['handpass/lwsf-walk.mjs',2],['handpass/lwg6-walk.mjs',3],['handpass/lwdl-walk-appr.mjs',3],
+  ['handpass/lwdl-walk-held.mjs',2]]) {
+  test('S1 first grant covers ' + script, async t => {
+    const {pc,lock} = fixture(t)
+    const old = process.argv[1]
+    process.argv[1] = join(process.cwd(),'scripts',script)
+    t.after(() => { process.argv[1] = old })
+    const a = await launchWalk(null,engine,{},pc,preview)
+    try {
+      tryTake('heavy',lock)
+      assert.equal(pc.snapshot().free,12-peak)
+      const rest = await Promise.all(Array.from({length:peak-1},()=>launchWalk(null,engine,{},pc,preview)))
+      assert.equal(pc.snapshot().held.length,1)
+      for (const b of rest) await b.close()
+    } finally { await a.close() }
+  })
+}
+
+test('S1 unexpected extra open ends the group instead of waiting on itself', async t => {
+  const {pc,lock} = fixture(t)
+  const a = await launchWalk(null,engine,{},pc,preview)
+  tryTake('heavy',lock,null,null,'other')
+  // Turn an attempted wait into a diagnostic instead of stranding the test.
+  let waited
+  pc.book = async job => {
+    waited = (await pc.request(job)).answer
+    throw Error(waited)
+  }
+  try {
+    const error = await launchWalk(null,engine,{},pc,preview).catch(e=>e)
+    assert.equal(waited,undefined,'tried to wait while holding a place: '+waited)
+    assert.match(error.message,/WALK_BROWSERS=2/)
+    assert.equal(pc.snapshot().free,12)
+  } finally { await a.close() }
+})
+
+function fullRecord(root,tickets) {
+  fs.mkdirSync(join(root,'ports'),{recursive:true})
+  fs.writeFileSync(join(root,'bookings.json'), JSON.stringify({tickets,notes:[],sends:[]}))
+}
+function reserve(root,port,extra={}) {
+  fs.mkdirSync(join(root,'ports'),{recursive:true})
+  fs.writeFileSync(join(root,'ports',port+'.json'),JSON.stringify({port,given:Date.now(),...extra}))
+}
+test('S2 retired FULL shared lock clears before the first build', async t => {
+  const {pc,lock,root,advance} = fixture(t)
+  fullRecord(root,[{...walk,started:pc.now(),last:pc.now(),places:1}])
+  tryTake('PC places — shared browsers',lock,null,null,'pc-bridge-test')
+  assert.equal((await pc.request(walk)).answer,'WAIT')
+  advance(16*60000)
+  assert.equal((await pc.request(light)).answer,'GRANTED')
+  assert.equal(status(lock),null)
+  tryTake('heavy',lock)
+  assert.equal((await pc.request(light)).answer,'WAIT')
+})
+test('S2 FULL record-only light holds back a heavy check', async t => {
+  const {pc,root,advance} = fixture(t)
+  fullRecord(root,[{...light,id:'a',started:pc.now(),last:pc.now(),recordOnly:true,places:0}])
+  let waits = 0
+  await pc.drain(async () => {
+    assert.equal(pc.snapshot().light.length,1)
+    advance(16*60000)
+    assert.equal(++waits,1)
+  })
+  assert.equal(waits,1)
+})
+test('S2 orphan FULL ports return, separate previews stay', async t => {
+  const {pc,root} = fixture(t)
+  fullRecord(root,[])
+  reserve(root,4600,{id:'full',given:pc.now()-13*3600000})
+  reserve(root,4601,{session:'one'})
+  assert.deepEqual(pc.snapshot().ports.map(p=>p.port),[4601])
+})
+
+test('S3 paused publisher cannot grant the fourth place twice', async t => {
+  const {pc,file,dir} = fixture(t)
+  for (let i=0;i<3;i++) await pc.request(light)
+  const marker = join(dir,'paused')
+  const run = pause => cp.spawn(process.execPath,['--input-type=module','-e',`
+    import fs from 'node:fs'
+    import { syncBuiltinESMExports } from 'node:module'
+    import { createPC } from './scripts/pc-places.mjs'
+    const original=fs.renameSync
+    fs.renameSync=(a,b)=>{
+      if (${pause} && b===${JSON.stringify(file)}) {
+        fs.writeFileSync(${JSON.stringify(marker)},'')
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,6200)
+      }
+      original(a,b)
+    }
+    syncBuiltinESMExports()
+    console.log((await createPC({branch:'test'}).request({type:'light',kind:'build'})).answer)
+  `], {windowsHide:true,timeout:18000})
+  async function result(child) {
+    let out = ''
+    child.stdout.on('data',chunk=>out+=chunk)
+    assert.equal((await once(child,'close'))[0],0)
+    return out.trim()
+  }
+  const first = result(run(true))
+  for(let i=0;i<200&&!fs.existsSync(marker);i++) await sleep(20)
+  assert.ok(fs.existsSync(marker))
+  const grants = await Promise.all([first,result(run(false))])
+  assert.deepEqual(grants.sort(),['GRANTED','WAIT'])
+  assert.equal(pc.snapshot().light.length,4)
+})
+
+test('S4 browser build holds a light place through typecheck failure',async t=>{
+  const {pc} = fixture(t)
+  let during
+  await assert.rejects(setupBrowser({workers:1,projects:[]},{pc,args:[geometry],build:async()=>{
+    during=pc.snapshot().light.map(x=>x.kind)
+    return 1
+  }}),/build failed/)
+  assert.deepEqual(during,['build'])
+  assert.equal(pc.snapshot().light.length,0)
+})
+
+// The CLI stand-in runs at npm entry, before even a preinstall or typecheck.
+// Use an empty project with no node_modules and a separate npm executable.
+function npmProbe(t) {
+  const {dir,pc} = fixture(t)
+  const cwd = join(dir,'raptor-port'), bin = join(dir,'node_modules/npm/bin')
+  fs.mkdirSync(join(cwd,'scripts'),{recursive:true})
+  fs.mkdirSync(bin,{recursive:true})
+  fs.writeFileSync(join(cwd,'package.json'),'{"type":"module"}')
+  for (const name of ['pc-browser','pc-places','gatelock','pc-record','pc-install']) {
+    fs.copyFileSync('scripts/'+name+'.mjs',join(cwd,'scripts',name+'.mjs'))
+  }
+  const cli = join(bin,'npm-cli.js')
+  fs.writeFileSync(cli,`
+    const file=process.env.RAPTOR_PC_RECORD+'/places.json'
+    const fs=require('fs')
+    console.log(JSON.stringify(fs.existsSync(file)?JSON.parse(fs.readFileSync(file)).tickets.map(t=>t.kind):[]))
+    process.exitCode=17
+  `)
+  const probe = args => {
+    const run = cp.spawnSync(process.execPath,args,{cwd,encoding:'utf8',timeout:8000,env:{
+      ...process.env,npm_execpath:cli,NODE_OPTIONS:'--import=./scripts/pc-browser.mjs'}})
+    assert.equal(run.status,17,run.stderr)
+    assert.equal(pc.snapshot().light.length,0)
+    return JSON.parse(run.stdout)
+  }
+  return {cli,probe}
+}
+test('S4 ordinary npm build already counted at entry',t=>{
+  const {cli,probe}=npmProbe(t)
+  assert.deepEqual(probe([cli,'run','build']),['build'])
+})
+test('S10 fresh bare and explicit installs count exactly once',t=>{
+  const {cli,probe}=npmProbe(t)
+  assert.deepEqual(probe([cli,'ci']),['install'])
+  assert.deepEqual(probe([cli,'--fetch-retries','3','install']),['install'])
+  assert.deepEqual(probe(['scripts/pc-places.mjs','ci']),['install'])
+})
+
+test('S5 plain Node child inherits the browser counter and existing options',t=>{
+  const {dir}=fixture(t)
+  const child=join(dir,'child.cjs')
+  fs.writeFileSync(child,`
+    const {chromium}=require(${JSON.stringify(createRequire(import.meta.url).resolve('playwright'))})
+    console.log(!!chromium[Symbol.for('raptor.bookedLaunch')],process.env.NODE_OPTIONS.includes('--no-warnings'))
+  `)
+  const run=cp.spawnSync(process.execPath,['--import',preload,'-e',
+    "require('child_process').execFileSync(process.execPath,[process.argv[1]],{stdio:'inherit'})",child],
+    {encoding:'utf8',env:{...process.env,NODE_OPTIONS:'--no-warnings'}})
+  assert.equal(run.status,0,run.stderr)
+  assert.equal(run.stdout.trim(),'true true')
+})
+for (const name of ['pics','repro']) test('S5 '+name+' config has local admission',async t=>{
+  fixture(t)
+  const {default:config}=await import('./tapjump/'+name+'.config.ts')
+  assert.ok(config.globalSetup,'workers can start without admission')
+})
+
+test('S6 thirteen opens never reach launch',async t=>{
+  const {pc}=fixture(t)
+  let launches=0
+  const many=await Promise.allSettled(Array.from({length:13},()=>launchWalk(null,{
+    launch:async()=>{ launches++; return makeBrowser() }
+  },{},pc,preview)))
+  for (const r of many) if (r.status==='fulfilled') await r.value.close()
+  assert.equal(launches,0)
+  for (const r of many) assert.match(r.reason.message,/12/)
+})
+for (const foreign of [false,true]) test('S6 refuse '+(foreign?'foreign':'unreserved')+' preview',async t=>{
+  const {pc,root}=fixture(t)
+  if (foreign) reserve(root,4600,{session:'two'})
+  await assert.rejects(launchWalk('http://localhost:4600',engine,{},pc),/reservation/)
+  assert.equal(pc.snapshot().free,12)
+})
+test('S7 same chat is not the heavy command',async t=>{
+  const {pc,lock}=fixture(t)
+  process.env.CLAUDE_CODE_HOST_SESSION_ID='same'
+  const {ownExclusive}=await import('./pc-places.mjs')
+  const {take}=await import('./gatelock.mjs')
+  const a=await pc.request(walk)
+  const seen=[]
+  await take('branch — heavy',{lock,pc:{drain:async()=>{seen.push(ownExclusive());pc.close(a.id)}}})
+  seen.push(ownExclusive())
+  assert.deepEqual(seen,[false,false])
+  process.env.RAPTOR_GATE_HOLDER=/^manual-id: (.+)$/m.exec(status(lock).owner)[1]
+  assert.equal(ownExclusive(),true)
+})
+test('S8 lost refresh stops the open walk',async t=>{
+  const {pc,advance,lock}=fixture(t)
+  let tick
+  patch(t,globalThis,'setInterval',()=>fn=>{tick=fn;return {unref(){}}})
+  const a=await launchWalk(null,engine,{},pc,preview)
+  let closed=false
+  a.once('disconnected',()=>closed=true)
+  advance(16*60000)
+  assert.equal(pc.snapshot().free,12)
+  tryTake('heavy',lock)
+  await tick()
+  try { assert.equal(closed,true) } finally { await a.close() }
+  assert.equal(pc.snapshot().held.length,0)
+})
+test('S9 max-failures uses the reduced grant',async t=>{
+  const {pc}=fixture(t)
+  const args=[geometry,'--max-failures','1']
+  assert.equal(browserRequest(args,10).type,'browser')
+  await pc.request({...walk,places:10})
+  const config={workers:10,projects:[]}
+  const done=await setupBrowser(config,{pc,args,build:async()=>0,preview})
+  try { assert.equal(config.workers,2) } finally { await done() }
+})
+test('S11 no port means unknown wait',async t=>{
+  const {pc,root}=fixture(t)
+  for(let p=4600;p<4650;p++) reserve(root,p)
+  assert.equal((await pc.request(walk)).answer,'WAIT')
+  assert.equal(await pc.estimate(1),null)
+})
+test('S11 occupied sockets also prevent a local start',async t=>{
+  const {opts}=fixture(t)
+  const pc=createPC({...opts,busy:async p=>p!==4601})
+  assert.equal(await pc.estimate(2,2),null)
+  assert.equal(await pc.estimate(2,1),0)
+})
+test('S6 mixed preview group refuses the second address',async t=>{
+  const {pc,root}=fixture(t)
+  process.env.WALK_BROWSERS='2'
+  reserve(root,4600,{session:'one'})
+  reserve(root,4601,{session:'two'})
+  const a=await launchWalk('http://localhost:4600',engine,{},pc)
+  try { await assert.rejects(launchWalk('http://localhost:4601',engine,{},pc),/port|preview/) }
+  finally { await a.close() }
+})
+test('S12 a killed manual waiter is immediately recoverable',async t=>{
+  const {pc,lock}=fixture(t)
+  const {breakReason}=await import('./gatelock.mjs')
+  const a=await pc.request(walk)
+  const child=cp.spawn(process.execPath,['scripts/gatelock.mjs','take','test — heavy'],{windowsHide:true,timeout:10000})
+  const end=once(child,'close')
+  try {
+    for(let i=0;i<150&&!status(lock);i++) await sleep(25)
+    assert.ok(status(lock))
+  } finally { child.kill(); await end }
+  pc.close(a.id)
+  assert.equal(breakReason(status(lock)),'gone')
+  assert.equal((await pc.request(light)).answer,'GRANTED')
+})
+
+test('S5 child launched through a helper sees all twelve places occupied',async t=>{
+  const {pc,dir}=fixture(t)
+  await pc.request({...walk,places:12})
+  const helper=join(dir,'lib.cjs'), child=join(dir,'child.cjs')
+  fs.writeFileSync(helper,"require("+JSON.stringify(createRequire(import.meta.url).resolve('playwright'))+
+    ").chromium.launch({executablePath:'missing-child-browser'})")
+  fs.writeFileSync(child,"require('./lib.cjs')")
+  const run=cp.spawnSync(process.execPath,['--import',preload,'-e',`
+    const r=require('child_process').spawnSync(process.execPath,[process.argv[1]],{timeout:6500,encoding:'utf8'})
+    console.log(r.stderr)
+  `,child],{cwd:dir,encoding:'utf8',timeout:10000,env:{
+    ...process.env,NODE_OPTIONS:'--import='+new URL('./pc-test-cpu.mjs',import.meta.url).href}})
+  assert.equal(run.status,0,run.stderr)
+  assert.doesNotMatch(run.stdout,/missing-child-browser/)
+  assert.match(run.stdout,/WAIT/)
+})
+
+test('S6 direct preload refuses oversized groups too',t=>{
+  const {dir}=fixture(t)
+  const fake=join(dir,'fake.cjs')
+  fs.writeFileSync(fake,"require("+JSON.stringify(createRequire(import.meta.url).resolve('playwright-core'))+
+    ").chromium.launch=async()=>{ console.log('opened'); return new (require('events').EventEmitter)() }")
+  const run=cp.spawnSync(process.execPath,['-r',fake,'--import',preload,'--input-type=module','-e',`
+    import {chromium} from 'playwright'
+    const all=await Promise.allSettled(Array.from({length:13},()=>chromium['launch']()))
+    console.log(all.filter(r=>r.reason?.code==='INVALID_BOOKING').length)
+  `],{encoding:'utf8',timeout:10000,env:{...process.env,NODE_OPTIONS:''}})
+  assert.equal(run.status,0,run.stderr)
+  assert.equal(run.stdout.trim(),'13')
 })

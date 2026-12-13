@@ -38,6 +38,8 @@
       the whole script back to the PC (exit 4), even if the script caught the refusal.
    Exit: 0 green with pictures (or a successful dry run); 1 a failed step or uncertain stop; 3 two sends already out;
    4 back to the PC; 5 the PC is free — walk there; 2 a wrong command. */
+import { tryWriter } from '../pc-places.mjs'
+import { LOCK } from '../gatelock.mjs'
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync, statSync, readdirSync, unlinkSync, rmdirSync } from 'node:fs'
@@ -177,8 +179,8 @@ export const runCommand = (cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: 
 const isFile = p => { try { return statSync(join(ROOT, p)).isFile() } catch { return false } }
 const read = p => readFileSync(join(ROOT, p), 'utf8')
 const defaults = { run: runCommand, sleep: pause, now: Date.now, log: console.log, isFile, read }
-function readLock(run, places) {
-  const st = run(process.execPath, [join(ROOT, 'scripts', 'gatelock.mjs'), 'status', '--json', '--for-walk', String(places)])
+function readLock(run, places, previews) {
+  const st = run(process.execPath, [join(ROOT, 'scripts', 'gatelock.mjs'), 'status', '--json', '--previews', String(previews), '--for-walk', String(places)])
   try { return JSON.parse(st.stdout) } catch { return { held: true, leftMs: null } }
 }
 function walkLocally(log) {
@@ -200,7 +202,8 @@ export async function main(argv, deps = defaults) {
   const checkNow = !has('--anyway') && !has('--dry-run')
   const places = Number(opt('--browsers') ?? Math.min(12, scripts.trim().split(/\s+/).length))
   if (!Number.isInteger(places) || places < 1 || places > 12) { log('Expected 1–12 simultaneous browsers.'); return 2 }
-  const first = checkNow ? readLock(deps.run, places) : null
+  const previews = Math.min(places, scripts.trim().split(/\s+/).length)
+  const first = checkNow ? readLock(deps.run, places, previews) : null
   if (checkNow && routeFor(first) === 'pc-free') return walkLocally(log)
 
   // the form's own rules, checked on the PC before a push
@@ -210,7 +213,15 @@ export async function main(argv, deps = defaults) {
   // 1. Two sends may both see an empty folder. Only one can create its marker.
   const marker = join(out, '.walk-send-claim')
   const created = mkdirSync(out, { recursive: true }) !== undefined
-  let claimed = false, attempted = false
+  let claimed = false, attempted = false, unlock
+  // Serialize the final count through discovery only. No send booking
+  // survives the command, and this never locks local PC admission.
+  function beginDispatch() {
+    if (has('--dry-run')) return true
+    unlock = tryWriter(deps.dispatchRoot ?? process.env.RAPTOR_PC_RECORD ?? LOCK + '.record', 'dispatch')
+    return !!unlock
+  }
+  function endDispatch() { unlock?.(); unlock = undefined }
   try {
     if (readdirSync(out).length) {
       log(`REFUSED: ${out} is not empty. Choose a fresh folder for this walk.`)
@@ -223,8 +234,9 @@ export async function main(argv, deps = defaults) {
       return 1
     }
     claimed = true
-    return await sendClaimed({ chat, list, pictures, out, args, port, has, start, first, places }, deps, () => { attempted = true })
+    return await sendClaimed({ chat, list, pictures, out, args, port, has, start, first, places, previews, beginDispatch, endDispatch }, deps, () => { attempted = true })
   } finally {
+    endDispatch()
     if (!attempted) {
       if (claimed) {
         try { unlinkSync(marker) } catch (e) { if (e.code !== 'ENOENT') throw e }
@@ -278,7 +290,7 @@ function reportDownload(out, scripts, log) {
   return true
 }
 
-async function sendClaimed({ chat, list, pictures, out, args, port, has, start, first, places }, { run, sleep, now, log }, onDispatch) {
+async function sendClaimed({ chat, list, pictures, out, args, port, has, start, first, places, previews, beginDispatch, endDispatch }, { run, sleep, now, log }, onDispatch) {
   const must = (cmd, args, what) => {
     const r = run(cmd, args)
     if (r.status !== 0) throw new Error(`${what} failed: ${(r.stderr || r.stdout || '').trim().split('\n').slice(-3).join(' / ')}`)
@@ -299,7 +311,7 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
   if (local.length) { for (const w of local) log(`REFUSED: ${w}`); return 1 }
 
   // 2. Wait only after the local checks pass.
-  if (has('--dry-run') && !has('--anyway')) first = readLock(run, places)
+  if (has('--dry-run') && !has('--anyway')) first = readLock(run, places, previews)
   if (first) {
     let route = routeFor(first)
     if (route === 'pc-soon' && has('--dry-run')) {
@@ -307,13 +319,17 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
     } else if (route === 'pc-soon') log(`Waiting for ${first.owner} to finish on the PC.`)
     while (route === 'pc-soon' && !has('--dry-run')) {
       await sleep(Math.min(10_000, Math.max(0, start + CUTOFF_MS - now())))
-      route = nextRoute(first, readLock(run, places), now() - start)
+      route = nextRoute(first, readLock(run, places, previews), now() - start)
     }
     if (route === 'pc-free') return walkLocally(log)
     if (route === 'github') log(has('--dry-run') ? 'The PC is busy. Would send to GitHub’s Windows machines.' : 'The PC is busy. Sending to GitHub\'s Windows machines.')
   }
 
   // 3. the GitHub checks
+  if (!beginDispatch()) {
+    log('Another chat is starting a send. Retry when GitHub shows its run.')
+    return 3
+  }
   const runs = JSON.parse(gh(['run', 'list', '--workflow', 'walk-trial.yml', '--limit', '100', '--json', 'headBranch,status'], 'listing the walk runs'))
   const workflowText = must('git', ['show', `${commit}:.github/workflows/walk-trial.yml`], 'reading the walk job')
   const zone = zoneOf(new Date().getTimezoneOffset())
@@ -401,6 +417,7 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
     if (!remote) {
       log('No matching run appeared within 2 minutes.')
     } else {
+      endDispatch()
       log(`run ${remote.databaseId} started — ${remote.url}`)
       finished = await waitForWalk(remote.databaseId)
     }

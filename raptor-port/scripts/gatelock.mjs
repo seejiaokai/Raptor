@@ -263,25 +263,50 @@ export function breakLock(lock, judged) {
 }
 let child = null                                                           // the command a run or an exec is running
 const sleep = ms => new Promise(r => setTimeout(r, ms))
+
+// The waiting command owns the lock until the drain succeeds. Stage the
+// handover inside that same folder: a retake loses the unique source file,
+// so the final rename cannot overwrite another taker's owner.txt.
+function handOver(lock, owner) {
+  const key = randomUUID()
+  const staged = join(lock, key)
+  const manual = owner.replace(/^holder-pid: \d+$/m,
+    'taken by hand: refresh it with `gatelock.mjs beat` while its run goes on\nmanual-id: ' + key)
+  writeFileSync(staged, manual + '\n', {flag:'wx'})
+  try {
+    if (status(lock)?.owner !== owner) throw Error('PC lock changed during handover.')
+    renameSync(staged, join(lock,'owner.txt'))
+  } finally { rmSync(staged, {force:true}) }
+  return key
+}
+
 export async function take(who, { lock = LOCK, everyMs = 30_000, log = console.log, holderPid = null, kind = null, pc } = {}) {
   let said = false, warned = false
+  const merge = basename(lock) === '.raptor-merge-lock'
+  const waitingPid = merge ? holderPid : holderPid ?? process.pid
   for (;;) {
-    if (tryTake(who, lock, holderPid, kind)) {
-      if (basename(lock) === '.raptor-merge-lock') return true
+    if (tryTake(who, lock, waitingPid, kind)) {
+      if (merge) return true
       const owner = status(lock)?.owner
       const stop = keepBeating(lock)
       try {
         const { createPC } = await import('./pc-places.mjs')
         await (pc ?? createPC({ lock, log })).drain()
         if (!owner || status(lock)?.owner !== owner) throw Error('PC lock changed while waiting. Retry the command.')
+        if (!holderPid) log('For the heavy command only, set RAPTOR_GATE_HOLDER=' + handOver(lock,owner))
         return true
       } catch (e) {
         // If the count is unknown a heavy run cannot safely start.
-        if (owner && status(lock)?.owner === owner) release(lock, false, holderPid, { force: true })
+        if (owner && status(lock)?.owner === owner) release(lock, false, waitingPid)
         throw e
       } finally { stop() }
     }
     const s = status(lock)
+    if (s?.owner.startsWith('PC places — shared browsers\n') && !merge) {
+      const { createPC } = await import('./pc-places.mjs')
+      ;(pc ?? createPC({ lock, log })).snapshot()
+      if (!status(lock)) continue
+    }
     // a lock that cannot be broken (a folder still in use) is waited on like any other — never retried without a pause
     const why = breakReason(s)
     if (why === 'gone' && breakLock(lock, s)) { log(`gatelock: broke a lock whose run ended without releasing it — ${s.owner.split('\n')[0]}`); continue }
@@ -412,6 +437,7 @@ async function main() {
     const { livePorts } = await import('./pc-record.mjs')
     const { createPC, processorPercent } = await import('./pc-places.mjs')
     const pc = createPC()
+    if (status()?.owner.startsWith('PC places — shared browsers\n')) pc.snapshot()
     const s = status()
     const left = s ? expectedLeftMs(s, readHistory()) : null
     if (opt('--for-walk')) {
@@ -419,7 +445,9 @@ async function main() {
       if (!Number.isInteger(n) || n < 1 || n > 12) throw Error('Expected 1–12 browsers')
       if (s && !breakReason(s)) return console.log(JSON.stringify({
         held: true, owner: s.owner.split('\n')[0], started: startedOf(s), leftMs: left }))
-      const leftMs = await processorPercent() > 90 ? null : pc.estimate(n)
+      const previews = Number(opt('--previews') ?? 1)
+      if (!Number.isInteger(previews) || previews < 1 || previews > n) throw Error('Invalid preview count')
+      const leftMs = await processorPercent() > 90 ? null : await pc.estimate(n, previews)
       return console.log(JSON.stringify({ held: leftMs !== 0, leftMs, owner: 'the browser places' }))
     }
     let state
