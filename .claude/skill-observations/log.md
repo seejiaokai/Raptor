@@ -3583,3 +3583,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** `spawn('npx.cmd', [..., '-g', 'the grid draws a window of months'], { shell: true })` joins the arguments unquoted (Node warns DEP0190), so the runner took "the" as the name and the other words as file filters and ran most of the file's tests; the load never finished a round inside the measurement, and no test result came back. Nothing failed, so the mistake showed only as "0 rounds" in the load's summary.
 **Suggested improvement:** On Windows, name a test by `file:line` (no spaces) or quote the argument yourself when `shell: true`; and make a load loop's summary fail loudly when a load finished no round in the measured window.
 **Principle:** An argument list handed to a shell is a string, not a list — any space is a split; and a load that never reports is not a load that passed.
+
+### Observation 1351: Re-ask "is this design still worth its weight?" when fix rounds keep finding faults in the machinery itself
+
+**Status:** OPEN
+**Date:** 13 Dec 26
+**Session context:** Chat 391, [PC-PLACES] step 4: Astra's build of the booking system for sharing his PC, read blind three times and fixed three times
+**Skill:** claudex-loop
+**Type:** open-source
+**Phase/Area:** The review and fix loop: when to stop fixing and question the design
+
+**Issue:** A plan written before its measurements was built in full. Three blind read rounds found 46 faults, most of them in machinery that guarded against overload: a queue, leases, a process supervisor, a start-up hook and a compatibility bridge. Each fix round added more machinery, and the next read found faults in that. The measurements taken between planning and building had already shown that overload slowed the work but never spoiled a result. Nobody re-asked whether the machinery was still needed until the owner asked why the build was so complicated. A blind two-reader red team then split on keeping it.
+**Suggested improvement:** In the loop's fix step, after a second round whose findings sit mostly in the protective machinery rather than the feature, add a checkpoint. Re-read the evidence gathered since the plan was approved, and ask the readers one question beside the fault list: would a smaller design meet the requirement? Then red-team the two designs blind before a third fix round.
+**Principle:** When fixes keep generating faults in the same layer, the design is the finding: re-test it against the newest evidence before fixing again.
