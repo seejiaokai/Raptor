@@ -34,7 +34,7 @@ each failing on an assertion; seven more fresh Astra sessions checked each test 
 | R6-1 | msq posting | archiving or deleting a moved man erases his Leave War history and past manpower in his old squadron | Medium | chat 388 |
 | R6-2 | msq posting | deleting him leaves future bids and OIL awards in the old squadron | Medium | chat 388 |
 | R6-3 | msq posting | a posting held for another admin already takes him out of manpower and ALL AVAIL | Medium | chat 388 |
-| R6-4 | msq posting | a pilot can be picked for crew, availability and CUR CK before he joins (also [FABLE-READ-FAULTS] r) | High | chat 388 |
+| R6-4 | msq posting | a pilot posted in is offered for crew, Available all day and CUR CK on days BEFORE his post-in date (ALL AVAIL already leaves him out); from his post-in date on he must stay offered, however far ahead it is planned — his example, 13 Dec 26: today 5 Dec, he joins 10 Dec, the scheduler plans him from 10 Dec on (D308, D2328; the test already requires it) (also [FABLE-READ-FAULTS] r) | High | chat 388 |
 | R6-5 | msq posting | View of another squadron counts the wrong ALL AVAIL crowd (also [FABLE-READ-FAULTS] n) | Medium | chat 388 |
 | R6-6 | msq posting | a restored member can bid in the gap between his postings | Medium | chat 388 |
 | R6-7 | msq posting | the manpower breakdown counts another squadron's SANS commitments | Low | chat 388 |
