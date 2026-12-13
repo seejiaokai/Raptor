@@ -4,6 +4,7 @@
    evidence sheet has something to show. */
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'
+import { locatorPicture, watchLateness } from './walk-late.mjs'
 
 const CHROMIUM = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium'
 const launchOptions = existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {}
@@ -12,7 +13,8 @@ const launchOptions = existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {}
 // without HP_SHOTS re-drew saved pictures (the Opus read). A walk's pictures go to its folder on D (walk-scripts.md §5).
 export const SHOTS = process.env.HP_SHOTS
   || (() => { throw new Error("HP_SHOTS is not set: a walk's pictures go to D:/raptor-work/<chat>/walks/<date>-<job>/ (his D3374, raptor-port/docs/walk-scripts.md §5)") })()
-export const BASE = process.env.HP_URL || 'http://localhost:4173'
+// [PC-PLACES] step 2 (D3994, D4000). Older walks still use their original preview.
+export const BASE = process.env.HP_URL || `http://localhost:${process.env.WALK_PORT || 4173}`
 /* the drivers read the app's probe bridge, which exists on THIS PC only since [ACCOUNTS]
    (26 Sep 26 — src/main.tsx): refuse a deployed URL rather than report missing
    behaviour that is really a missing bridge (Astra R2-5) */
@@ -48,6 +50,7 @@ export async function open({ width = 1440, height = 900, who = 'a', fresh = fals
   mkdirSync(SHOTS, { recursive: true })
   const browser = await chromium.launch({ headless: true, ...launchOptions })
   const ctx = await browser.newContext({ viewport: { width, height }, ...(state ? { storageState: state } : {}) })
+  await watchLateness(ctx)
   const page = await ctx.newPage()
   const errors = []
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
@@ -214,7 +217,7 @@ export async function put(page, armSel, prefs) {
 
 export async function shot(page, name, locator) {
   const file = `${SHOTS}/${name}.png`
-  if (locator) await locator.screenshot({ path: file })
+  if (locator) await locatorPicture(page, locator, { path: file })
   else await page.screenshot({ path: file, fullPage: false })
   return file
 }

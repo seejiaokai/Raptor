@@ -3,6 +3,8 @@
   "private": true,
   "version": "0.0.0",
   "scripts": {
+    "preinstall": "node scripts/pc-record.mjs light-start install",
+    "postinstall": "node scripts/pc-record.mjs light-end install",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:powerapps": "tsc -b && vite build --mode powerapps --outDir dist-powerapps",

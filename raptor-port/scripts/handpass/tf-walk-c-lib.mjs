@@ -1,18 +1,34 @@
-/* [TRAFFIC-FROZEN] walker C's own driver (3 Dec 26). Port 4196, the frozen build .tmp/tf-walk-dist.
-   D = Chromium 1536x864 at 1.25; P = WebKit 402x874 touch. Pictures under docs/img/handpass/2026-12-03-traffic-frozen/C/<run>/. */
+/* [TRAFFIC-FROZEN] walker C's own driver (3 Dec 26).
+   D = Chromium 1536x864 at 1.25; P = WebKit 402x874 touch. */
 import { existsSync, mkdirSync, writeFileSync, appendFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { basename, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, webkit } from '@playwright/test'
+import { watchLateness } from './walk-late.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const ROOT = resolve(HERE, '../..')
-export const BASE = 'http://localhost:4196'
+// [PC-PLACES] step 2 (D3994, D4000). Guessing the preview can give a
+// clean walk of another chat's build. GitHub already names its own URL.
+function preview({ HP_URL, WALK_PORT }) {
+  if (HP_URL !== undefined) {
+    try {
+      const url = new URL(HP_URL)
+      if (['http:', 'https:'].includes(url.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) return HP_URL
+    } catch {}
+  } else if (/^\d+$/.test(WALK_PORT) && Number(WALK_PORT) >= 1024 && Number(WALK_PORT) <= 65535) {
+    return 'http://localhost:' + Number(WALK_PORT)
+  }
+  throw new Error('Set HP_URL to a localhost address or run "node scripts/gatelock.mjs port" and set WALK_PORT to the number it gives you (1024–65535).')
+}
+export const BASE = preview(process.env)
 const CHROMIUM = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium'
 const launchOptions = existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {}
 
 export function picDir(run) {
-  const d = resolve(ROOT, 'docs/img/handpass/2026-12-03-traffic-frozen/C', run)
+  const base = process.env.HP_SHOTS || resolve(ROOT, 'docs/img/handpass/2026-12-03-traffic-frozen/C')
+  // The single-group GitHub job already includes the run in its folder.
+  const d = basename(base) === run ? resolve(base) : resolve(base, run)
   mkdirSync(d, { recursive: true })
   return d
 }
@@ -34,6 +50,8 @@ export async function openWorld(size, who = 'a') {
 }
 
 export async function newTab(ctx, errors) {
+  // Both sizes enter here, as do later tabs sharing the same clock.
+  await watchLateness(ctx)
   const page = await ctx.newPage()
   page.setDefaultTimeout(10000)
   page.on('console', m => { if (m.type() === 'error') errors.push('[console] ' + m.text()) })

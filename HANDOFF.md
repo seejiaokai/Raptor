@@ -20,6 +20,15 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/pc-places-step2-385 -->
+### CHAT 385 — [PC-PLACES] step 2 (lateness timer, ports given out, light work counted), Astra building — written 13 Dec 26 — verify before use
+- **Job:** step 2 of `raptor-port/docs/superpowers/plans/2026-12-13-pc-places-plan.md` — counting only, the checks lock unchanged (D228 stands till step 4). Astra builds (Model B); the work order, its full form, Astra's log and report in `D:/raptor-work/385-pcplaces2/`. Plus the filed guide line (send exit 4 also means a phone part was refused, D3993) — written in `raptor-port/docs/shipping-steps.md`, its reads owed.
+- **Figures at the start (tally):** weekly all models 89%, Fable 66%; Codex weekly 31%.
+- **Overlap told:** `raptor-port/vite.config.ts` is also changed by pull request 826 (`claude/msq-b1-screens-135`, the scheduler project's setupFiles line) — told its chat; ours leaves that line alone.
+- **His D4001 (13 Dec 26), recorded on `claude/msq-s1-guard-340`, not yet on `main` — checked there:** on a walk of medium or high risk (a path many controls share, saved data, the published record, OIL, permissions) Astra walks too, beside the Sonnet walkers; this job's tooling touches none of the five, so its tool run keeps no Astra walker (the agent's reading).
+- **His D4003 (13 Dec 26), being recorded by chat 378 (seen in its transcript, not yet pushed):** on a medium- or high-risk Astra build a fresh Astra session (never the builder) reads the finished code blind too, an extra reader. So this job's code read: a fresh, blind Opus; a fresh, blind Fable (Astra's seat, the builder being Astra); and a fresh Astra session as the extra reader.
+- **Live only on his "merge live".** · **Rulings:** none yet · **Model:** Opus 5.5, high
+<!-- /now -->
 <!-- now:claude/look-close-377-handoff -->
 ### CHAT 377 — [LOOK-CLOSE-OTHER-KEYS] LIVE; next: check its four leads, [LOOK-CLOSE-377-LEADS], written 13 Dec 26 07:05 — verify before use
 - **Where it started:** chat 374 started this chat for the Model B trial's second Astra build: the keys to the day's plans selector after four more keyboard closes of a day's look. One compaction mid-job; the state was in the repo.

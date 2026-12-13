@@ -185,8 +185,8 @@ lands on the short form, which names the section here. The rulings behind each l
   D:/raptor-work/<chat>/walks/<date>-<job>`. It reads the lock's expected end: within about 2½ minutes it looks again
   every 10 seconds; it sends when the end is later, unknown or overdue, when the lock changes hands, or when the PC is
   still busy 2½ minutes after its first look. Its exit: 5 the PC is free — take the lock and walk it there now; 4
-  GitHub started no walk machine within 2 minutes and the run was stopped — walk it on the PC, taking the lock first
-  (waiting if it is held); 3 two sends are already out — wait for one, or walk on the PC as for 4; 0 walked green, the
+  GitHub started no walk machine within 2 minutes and the run was stopped, or a phone part of the script was refused
+  there (D3993) — walk the whole script on the PC, taking the lock first (waiting if it is held); 3 two sends are already out — wait for one, or walk on the PC as for 4; 0 walked green, the
   pictures in `--out` (or a `--dry-run` passed); 1 it refused the send, a step or the walk failed, or a run may still
   be going — read what it printed and the run's page before walking it anywhere else; 2 a wrong command or a form it
   refused (a phone walk, a bad script or pictures folder). A send never takes or holds the lock. Not for a walk still

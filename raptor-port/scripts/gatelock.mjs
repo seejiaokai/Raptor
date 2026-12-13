@@ -8,6 +8,7 @@
  * "is anyone running?" test on every file system. Inside, owner.txt says who and since when.
  *
  *   node raptor-port/scripts/gatelock.mjs status               who holds it, if anyone
+ *   node raptor-port/scripts/gatelock.mjs port [--who "<branch — what>"] | port --release <port> [--force]
  *   node raptor-port/scripts/gatelock.mjs take "<branch — what>"  wait until free (checks every 30 s), then take it
  *   node raptor-port/scripts/gatelock.mjs release [--failed] [--force]   force another chat's manual hold or a holder past three missed beats, never a live child
  *   node raptor-port/scripts/gatelock.mjs run [--from raptor-port] [--logs <dir>]
@@ -364,25 +365,45 @@ function releaseOnSignal() {
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK', 'SIGHUP']) { try { process.on(sig, stop) } catch {} }
 }
 /* the branch, so the lock's owner line names it (the guard matches "<branch> — …"); a worktree's .git is a file, so ask git */
-function branchName(from) {
-  try { const r = spawnSync('git', ['symbolic-ref', '--short', '-q', 'HEAD'], { cwd: from, encoding: 'utf8', windowsHide: true }); return (r.status === 0 && r.stdout.trim()) || 'a chat' } catch { return 'a chat' }
+export function branchName(from, fallback = 'a chat', timeout = 0) {
+  try { const r = spawnSync('git', ['symbolic-ref', '--short', '-q', 'HEAD'], { cwd: from, encoding: 'utf8', windowsHide: true, timeout }); return (r.status === 0 && r.stdout.trim()) || fallback } catch { return fallback }
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))
-if (isMain) {
+// [PC-PLACES] step 2 (D3994, D4000). Only the two reporting and port
+// commands need the record. Let the module finish loading before they
+// import it back for the lock helpers. Taking the lock stays independent.
+if (isMain) main().catch(e => { console.error(e.message); process.exitCode = 1 })
+async function main() {
   const [verb, ...rest] = process.argv.slice(2)
   // an option is read only before a "--": what follows it is exec's command, whose own words are never ours
   const dash = rest.indexOf('--'), ours = dash >= 0 ? rest.slice(0, dash) : rest
   const opt = n => { const i = ours.indexOf(n); return i >= 0 ? ours[i + 1] : null }
   const who = ours.find((word, i) => !word.startsWith('--') && ours[i - 1] !== '--kind')
   if (verb === 'status') {
+    const { liveLight, livePorts } = await import('./pc-record.mjs')
+    const light = liveLight(), ports = livePorts()
     const s = status()
     const left = s ? expectedLeftMs(s, readHistory()) : null
-    if (ours.includes('--json')) console.log(JSON.stringify({ held: !!s, owner: s ? s.owner.split('\n')[0] : null, started: startedOf(s), kind: kindOf(s), ageMs: s ? s.ageMs : null, leftMs: left, breakable: s ? breakReason(s) : null }))
+    if (ours.includes('--json')) return console.log(JSON.stringify({ held: !!s, owner: s ? s.owner.split('\n')[0] : null, started: startedOf(s), kind: kindOf(s), ageMs: s ? s.ageMs : null, leftMs: left, breakable: s ? breakReason(s) : null, light, ports }))
     else if (!s) console.log('free')
     else {
       const when = left == null ? 'finish time unknown' : left < 0 ? `overdue by about ${Math.round(-left / 60000)} min (finish time unknown)` : `expected to finish in about ${Math.round(left / 60000)} min`
       console.log(`held by ${s.owner.replace(/\n/g, ' · ')} (${Math.round(s.ageMs / 60000)} min) — ${when}`)
+    }
+    if (light.length) console.log(`light work now: ${light.length} — ` + light.map(t => `${t.kind} (${t.branch})`).join(', '))
+    if (ports.length) console.log('ports given out: ' + ports.map(t => `${t.port} (${t.who})`).join(', '))
+  }
+  else if (verb === 'port') {
+    const { givePort, releasePort } = await import('./pc-record.mjs')
+    if (ours.includes('--release')) {
+      const port = Number(opt('--release'))
+      if (!releasePort(port, ours.includes('--force'))) throw new Error('Port not released. Check the port and owner. Use --force only if its work has ended.')
+      console.log(`released port ${port}`)
+    } else {
+      const ticket = await givePort(opt('--who'))
+      if (!ticket) throw new Error('Could not reserve a port from 4400 to 4449. Check the available ports and the PC record.')
+      console.log(ticket.port)
     }
   }
   else if (verb === 'take') { await take(who || 'a chat', { kind: opt('--kind') }); console.log('gatelock: taken') }
