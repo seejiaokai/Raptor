@@ -91,6 +91,8 @@ a converted area). His words and the readings he was told are in the full rows,
 
 - Multi-squadron: Fable reviews what it has not yet read, first how the kinds of sign-in work together — who may edit, who only view, whether each is guarded — and reports which areas need more care; fixes may go to parallel chats, the agent choosing each one's model [D2259].
 
+- One-off, the Leave War Undo landing ([LW-UNDO-LANDING-GAPS]) until it merges live: Astra takes every seat — plans and builds fix round 13, writes or rewords any rule line or words, and a fresh Astra session is the blind code reader; no Fable, no Opus reader; Opus only runs the chat [D4022].
+
 - One-off, the amendment look's check of the request line and the emptied boxes' line only: Astra and a fresh Opus design its scenarios, a Sonnet walker runs them, the code read unchanged [D3070].
 
 ## Order of work
