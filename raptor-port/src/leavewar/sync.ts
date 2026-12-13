@@ -287,6 +287,13 @@ export function refreshAbsencesAndRepaint(): void {
   if (!cmdDeferEffect(() => { if (getVersion() === at) absencesChanged() })) absencesChanged()
 }
 
+/** Approvals follows a decision in either direction (D3994). Look only at the inputs the step
+ *  changed, on both sides of it, with one line per person even for a shared input (D756). */
+export function absencesInStep(changes: readonly Change[]): AbsenceIndex {
+  const inputs = changes.filter(c => c.collection === 'inputs').flatMap(c => [c.before, c.after]).filter(Boolean) as InputRead[]
+  return buildAbsenceIndex(warLines(inputs))
+}
+
 /** THE ABSENCES A RESTORE WILL LEAVE ON A DAY (Astra's final code read, finding 1, 26 Sep 26) — for the war's check
  *  on what an Undo or Redo may put back (store.ts restoreBlocker). The Inputs as they will stand once this restore has
  *  run: every input it writes, at its after-image; every one it deletes, gone; the rest as they are. An absence the

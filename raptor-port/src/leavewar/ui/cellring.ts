@@ -104,8 +104,9 @@ export function bringRowIntoView(personId: string, date: string): void {
       if (cell && panel.left < cell.right && panel.right > cell.left && panel.top - top >= r.height) bottom = Math.min(bottom, panel.top)
     }
     const panelAtFoot = bottom < foot
-    // At 125% the same painted edge can measure 849 and 849.000013 (D672).
-    if (r.top >= top - 0.5 && r.bottom <= bottom + 0.5) return
+    // Scrolling steps by a device pixel (0.8 CSS px at 125%). Only a full step counts as clipped (D672).
+    const pixel = 1 / window.devicePixelRatio
+    if (r.top > top - pixel && r.bottom < bottom + pixel) return
     /* A passing note never makes a visible row move. A row coming up from below rests above it. */
     const note = noteTop(window.innerHeight)
     if (note != null && note - top >= r.height) bottom = Math.min(bottom, note)

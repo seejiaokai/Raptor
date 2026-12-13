@@ -26,10 +26,9 @@
    visit: a request placed since wears the cyan dot, and "New N" shows only those. The dots go when he leaves Approvals. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { boxText, kindOf, overlaps, requestWin, type RequestRec } from '../engine'
-import { buildAbsenceIndex, warLines, type InputRead } from '../absences'
 import { decideRequests, getState, getVersion, lineStale, postedOutBy, selectWar, worldUnit, type DecideTo } from '../state/store'
 import { figuresOf, linesOfWar, pendingCount, pendingElsewhere, type ApprFigures, type ApprLine } from '../approvals'
-import { alsoSince, openRequestDocs, postingPendingTag, puckHtml, rosterCallsign, type AlsoLine } from '../sync'
+import { absencesInStep, alsoSince, openRequestDocs, postingPendingTag, puckHtml, rosterCallsign, type AlsoLine } from '../sync'
 import { openApprovals } from '../../state/apprseen'
 import { me } from '../../state/perms'
 import { ClipIcon } from '../../ui/icons'
@@ -92,8 +91,7 @@ function decisionRows({ changes, warId }: ApprStep): Row[] {
       if (!list.some(p => p.id === r.id)) list.push({ ...r, state: 'pending' })
     }
   }
-  const inputs = changes.filter(c => c.collection === 'inputs').flatMap(c => [c.before, c.after]).filter(Boolean) as InputRead[]
-  const index = buildAbsenceIndex(warLines(inputs))
+  const index = absencesInStep(changes)
   return linesOfWar({ period: { id: warId }, recs }).map(line => {
     const forms: NonNullable<Row['forms']> = []
     if (line.parts.every(p => refused.has(p.recId!))) {
