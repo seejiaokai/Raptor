@@ -146,5 +146,15 @@ either way; any fix gets its own read and re-walk). Reports saved whole in `D:/r
   period lands on the first period, and now asks first; fix: no switch to a war the step removes. R3 (low, by reading):
   a Redo of "Approve all" across periods shows one of its lines; fix: a line per man. R4 (note): the grid's first
   month trusts a soft focus date outside the period; one-line guard. Tidiness: filed with the round.
+- **The batch's standing Fable** — F1 (highest, REPRODUCED red by the host, `378-fix/repro-fable-s-test.tsx`): the
+  Required panel stays open across a page change; an Undo pressed on Inputs switches the war's period under it with no
+  question (round 4 refused that switch) — and the reading told to him with D3993, "pressed from another page no war
+  form is open", is untrue: to correct with him. F2 = fable-a R1; F3 = R3; F4: an untouched panel rides the switch
+  holding the old year's days; F5 = R2. Several squadrons: no finding.
+- **Fresh Opus** — O1 = R1 (its own failing test, red); O2: `closeWarWork` closes forms before the restore is known to
+  apply (a refused restore loses a quiet one-box form), the roll's line for `undo-wire.ts` no longer true; O3: the
+  request brought back on Approvals wears no ring (D672's reading (7), D1449); O4 = R4.
+- **Fix round 6** (Astra, D3991; order `378-fix/order6.md`): all of the above but the tidiness notes; unit tests only
+  while the walkers serve the build.
 
 ## Walk:
