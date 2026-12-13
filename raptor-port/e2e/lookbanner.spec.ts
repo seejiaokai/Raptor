@@ -1,6 +1,6 @@
 import { chromium, expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { go, login } from './app'
+import { go, login, monthStill } from './app'
 
 /* [PLAN-BANNER-IN-USE] the look banner's rows — his D3272 (4 Dec 26, "should the vertical space be smaller or can they
    fit into 1 row?", then "Yes, every version"), D3224 ("q2 b": the 8 Nov drawing's compact rows, Back, the eye and the
@@ -665,6 +665,367 @@ for (const onBoard of [false, true]) {
     expect((await keysOnPlanMenu(page)).planMenu, 'a mouse press: the selector not given the keys').toBe(false)
   })
 }
+
+/* ---- [LOOK-CLOSE-OTHER-KEYS]: four OLDER ways the keys fell to the page, or under a bar ------------------------------
+   Met by [LOOK-CLOSE-KEYS]'s reads and walk (chat 374, 12 Dec 26; its sheet docs/handpass/2026-12-12-look-close-keys.md,
+   F2, F3, S4, S14; the fresh read of its fix round 3), outside its four presses. The design guide §2's keyboard table:
+   "when it closes, the keyboard goes back to the button that opened it (or the nearest sensible place if that is gone)"
+   — here the day's plans selector on the surface pressed, as keysAfterBanner already does for the four closes; and focus
+   is "never hidden under a bar that stays". Written red first by chat 377 (13 Dec 26), for Astra's build. */
+const keysOn = (page: Page, day: number) => page.evaluate((day) => {
+  const a = document.activeElement as HTMLElement | null
+  return { planMenu: !!a?.matches(`[data-planmenu="${day}"]`), onBoard: !!a?.closest('#schedBoard') }
+}, day)
+const settled = (page: Page) => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))))
+
+/* (2) "That plan is no longer available": the plan is deleted under the open look (as another tab, or a stale button,
+   would leave it) and Switch is then pressed by the keys */
+for (const onBoard of [false, true]) {
+  const where = onBoard ? 'the board' : "Edit Schedule's week"
+  const BAR = onBoard ? BOARD_BAR : '#eWeek .dprev-bar'
+  const planGone = async (page: Page) => {
+    await lookAtOtherPlan(page, onBoard)
+    const id = await page.locator(`${BAR} [data-draftgo="0"]`).getAttribute('data-draftid')
+    await page.evaluate((id) => { const w = window as any; w.draftDelete(0, id) }, id)   // gone, the banner not yet redrawn
+    expect(await page.evaluate((id) => (window as any).dayDrafts(0).some((x: any) => x.id === id), id)).toBe(false)
+  }
+  test(`LOOK-CLOSE-OTHER-KEYS ${where}: "That plan is no longer available" by the keys — the keys on the day's plans selector`, async ({ page }) => {
+    await planGone(page)
+    await page.locator(`${BAR} [data-draftgo="0"]`).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('#toastEl')).toContainText('That plan is no longer available')
+    await expect.poll(() => keysOn(page, 0), 'the refusal: the keys on the day\'s plans selector, on the surface pressed')
+      .toEqual({ planMenu: true, onBoard })
+  })
+  test(`LOOK-CLOSE-OTHER-KEYS ${where}: "That plan is no longer available" by a MOUSE press — the keys left as they were`, async ({ page }) => {
+    await planGone(page)
+    await page.locator(`${BAR} [data-draftgo="0"]`).click()
+    await expect(page.locator('#toastEl')).toContainText('That plan is no longer available')
+    await settled(page)
+    expect((await keysOn(page, 0)).planMenu, 'a mouse press: the selector not given the keys').toBe(false)
+  })
+}
+
+/* (3) "That version is no longer available": Load on a version the day no longer has (a stale button — the look's version
+   id changed under it), nothing to discard, so the one press goes straight to the load, which refuses */
+for (const onBoard of [false, true]) {
+  const where = onBoard ? 'the board' : "Edit Schedule's week"
+  const BAR = onBoard ? BOARD_BAR : WEEK_BAR
+  test(`LOOK-CLOSE-OTHER-KEYS ${where}: "That version is no longer available" by the keys — the keys on the day's plans selector`, async ({ page }) => {
+    await lookNothingToDiscard(page, onBoard, true)
+    const load = page.locator(`${BAR} [data-restore="0"]`)
+    await load.evaluate((el: HTMLElement) => { el.dataset.rver = 'no-such-version' })
+    await load.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('#toastEl')).toContainText('That version is no longer available')
+    await expect.poll(() => keysOn(page, 0), 'the refusal: the keys on the day\'s plans selector, on the surface pressed')
+      .toEqual({ planMenu: true, onBoard })
+  })
+}
+
+/* (1) THE OIL LIST A KEYBOARD LOAD OPENS (his D818, D862): a published Friday whose load puts back a Training that needs an
+   OIL answer (the day made a holiday after it was published — set up as e2e/oil-uncancel-load.spec.ts "D818", through the
+   app's own controls; the read's proof P2 of chat 374). The list's window takes the keys; when it closes, its opener —
+   the pressed confirm — has gone with the look, so the keys go to the day's plans selector on the surface pressed. */
+const OMONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
+async function toMonth(p: Page, sel: { mon: string; prev: string; next: string }, y: number, m: number) {
+  for (let i = 0; i < 240; i++) {
+    const [name, year] = (await p.locator(sel.mon).innerText()).trim().toLowerCase().split(/\s+/)
+    const d = y * 12 + (m - 1) - (+year * 12 + OMONTHS.findIndex(x => x.startsWith(name.slice(0, 3))))
+    if (!d) return monthStill(p)
+    await p.locator(d > 0 ? sel.next : sel.prev).click()
+  }
+  throw new Error('the calendar never reached the month asked for')
+}
+const tid = (p: Page, t: string) => p.locator(`[data-testid="${t}"]`)
+async function boardOn(p: Page, di: number) {
+  await go(p, 'editsched')
+  await p.locator(`#eWeek [data-sbday="${di}"]`).first().evaluate((e: HTMLElement) => { e.scrollIntoView({ block: 'center', inline: 'center' }); e.click() })
+  await p.locator('#schedBoard .sb-sec').first().waitFor({ state: 'attached' })
+}
+/* Friday 17 Jul published with a Training on its Ground Programme; the day then made a holiday (its OIL left unanswered by
+   Later) and the Training taken off the working copy — so loading the published version puts it back, needing an answer */
+async function oilLoadReady(p: Page, savePlan = false) {
+  test.setTimeout(150_000)
+  p.setDefaultTimeout(15_000)
+  await p.setViewportSize({ width: 1440, height: 900 })
+  await login(p)
+  // Park Plan A before filing the Training on Plan B. A manual rejection survives a switch (D865).
+  if (savePlan) {
+    await go(p, 'editsched')
+    await p.locator('#eWeek [data-planmenu="4"]').click()
+    await p.locator('[data-plandup]').click()
+    await expect(p.locator('#eWeek [data-planmenu="4"]')).toContainText('Plan B')
+  }
+  await go(p, 'inputs')
+  if (await p.locator('#inCalBtn').getAttribute('aria-pressed') !== 'true') await p.locator('#inCalBtn').click()
+  await toMonth(p, { mon: '#inpCal .ic-mon', prev: '#icPrev', next: '#icNext' }, 2026, 7)
+  await p.locator('#inpCal [data-icday="2026-07-17"]').focus()
+  await p.keyboard.press('Enter')
+  await tid(p, 'win-inputsday').waitFor()
+  await p.locator('#icPopAdd').click()
+  await p.locator('#inpEditPop #inpEditType').selectOption('Training')
+  await p.locator('#inpEditPop #inpEditPerson').selectOption('bane')
+  const ad = p.locator('#inpEditPop #inpEditAllday'); if (await ad.count() && await ad.isChecked()) await ad.click()
+  await p.locator('#inpEditPop #inpEditStart').fill('09:00'); await p.locator('#inpEditPop #inpEditEnd').fill('10:00')
+  await p.locator('#inpEditPop #inpEditOwnTitle').fill('Range brief')
+  const before = await p.evaluate(() => (window as any).INPUTS.length)
+  await p.locator('#inpEditSave').click()
+  await p.waitForFunction(n => (window as any).INPUTS.length === n + 1, before)
+  const id = await p.evaluate(() => String((window as any).INPUTS[0].iid))
+  await tid(p, 'win-inputsday-x').click()
+  await boardOn(p, 4)
+  const sels = p.locator('#schedBoard .sb-sign select:visible, #schedBoard [data-sign] select:visible')
+  for (let i = 0, n = await sels.count(); i < n; i++) {
+    const opts = await sels.nth(i).locator('option').evaluateAll(os => os.map(o => (o as HTMLOptionElement).value).filter(v => v && v !== '—'))
+    await sels.nth(i).selectOption(opts[Math.min(i, opts.length - 1)])
+  }
+  const beak = p.locator('#schedBoard [data-beak="4"]:visible')
+  await beak.first().click()
+  await expect(beak).toHaveCount(0)
+  await p.locator('#sbDone').click()
+  await go(p, 'inputs')
+  await p.locator('#inGear').click()
+  await tid(p, 'iset-days').click()
+  if (await tid(p, 'days-tab-holidays').count()) await tid(p, 'days-tab-holidays').click()
+  await tid(p, 'hol-add').click()
+  await tid(p, 'hol-kind-ph').click()
+  await tid(p, 'hol-name').fill('Walk holiday')
+  await toMonth(p, { mon: '[data-testid="holcal-title"] .dcal-my', prev: '[data-testid="holcal-prev"]', next: '[data-testid="holcal-next"]' }, 2026, 7)
+  await tid(p, 'holcal-day-2026-07-17').click()
+  await tid(p, 'hol-save').click()
+  await expect(tid(p, `odl-yes-${id}`)).toBeVisible()
+  await tid(p, 'odl-later').click()
+  for (const x of ['win-days-x', 'win-inputsset-x']) if (await tid(p, x).count()) await tid(p, x).click()
+  await boardOn(p, 4)
+  await p.waitForFunction(id => (window as any).DAYS[4].ground.some((g: any) => String(g.src) === id), id)
+  if (savePlan) {
+    await p.locator('#schedBoard [data-planmenu="4"]').click()
+    await p.locator('[data-plansel]').press('Enter')
+    await expect(p.locator('#schedBoard [data-planmenu="4"]')).toContainText('Plan A')
+    await p.waitForFunction(id => !(window as any).INPUTS.find((x: any) => String(x.iid) === id).acc, id)
+    return id
+  }
+  const ri = await p.evaluate(id => (window as any).DAYS[4].ground.findIndex((g: any) => String(g.src) === id), id)
+  const del = p.locator(`#schedBoard [data-grdel="4.${ri}"]`).first()
+  await del.scrollIntoViewIfNeeded(); await del.click()
+  await p.waitForFunction(id => (window as any).INPUTS.find((x: any) => String(x.iid) === id).acc !== 'g', id)
+  return id
+}
+for (const onBoard of [false, true]) {
+  const where = onBoard ? 'the board' : "Edit Schedule's week"
+  const surface = onBoard ? '#schedBoard' : '#eWeek'
+  for (const way of ['Escape', 'Later']) {
+    test(`LOOK-CLOSE-OTHER-KEYS ${where}: the OIL list a keyboard load opens, closed by ${way} — the keys on the day's plans selector`, async ({ page }) => {
+      await oilLoadReady(page)
+      if (!onBoard) await page.locator('#sbDone').click()
+      await page.locator(`${surface} [data-planmenu="4"]`).first().click()
+      const pv = page.locator('[data-planpv]').first()
+      const ver = await pv.getAttribute('data-planpv')
+      await pv.click()
+      const load = page.locator(`${surface} button[data-restore="4"][data-rver="${ver}"]`).first()
+      await load.click()                                // arms (a mouse press — L1 untouched)
+      await load.focus()
+      await page.keyboard.press('Enter')                // the armed confirm, by the keys
+      const win = tid(page, 'win-oilday')
+      await expect(win).toBeVisible()
+      await expect.poll(() => win.evaluate((w: HTMLElement) => w.contains(document.activeElement)), 'the list took the keys').toBe(true)
+      if (way === 'Escape') await page.keyboard.press('Escape')
+      else { await tid(page, 'odl-later').focus(); await page.keyboard.press('Enter') }
+      await expect(win).toHaveCount(0)
+      await expect.poll(() => keysOn(page, 4), 'the list closed: the keys on the day\'s plans selector, on the surface pressed')
+        .toEqual({ planMenu: true, onBoard })
+    })
+  }
+}
+
+for (const door of ['banner', 'plans menu', 'Manage plans', 'Manage plans on the week', 'mouse', 'keys moved', 'empty list', 'bell'] as const) {
+  test(`LOOK-CLOSE-OTHER-KEYS D865: Switch (${door}) — only the keyboard switch's own list returns to plans when it still has focus`, async ({ page }) => {
+    await oilLoadReady(page, true)
+    const surface = door === 'plans menu' || door === 'Manage plans on the week' ? '#eWeek' : '#schedBoard'
+    if (surface === '#eWeek') await page.locator('#sbDone').click()
+    const menu = page.locator(`${surface} [data-planmenu="4"]`)
+    if (door === 'plans menu' || door === 'Manage plans' || door === 'Manage plans on the week') {
+      await menu.press('Enter')
+      if (door === 'plans menu') await page.locator('[data-plansel]').press('Enter')
+      else {
+        await page.locator('[data-planmanage]').press('Enter')
+        await page.locator('#draftsModal .tpl-tab').last().press('Enter')
+        await page.locator('#draftsModal').getByRole('button', { name: 'Select', exact: true }).press('Enter')
+      }
+    } else {
+      await page.evaluate(() => {
+        const w = window as any
+        w.setDayPreview(4, 'd:' + w.dayDrafts(4)[1].id)
+      })
+      const switchPlan = page.locator('#schedBoard [data-draftgo="4"]')
+      if (door === 'mouse') await switchPlan.click()
+      else await switchPlan.press('Space')
+    }
+    const list = tid(page, 'win-oilday')
+    await expect(list).toBeFocused()
+    if (door === 'banner') {
+      await tid(page, 'odl-noall').press('Enter')
+      await tid(page, 'odl-save').press('Enter')
+    } else if (door === 'keys moved') {
+      await page.locator('#sbDone').focus()
+      await page.keyboard.press('Escape')
+    } else if (door === 'empty list') {
+      // Someone else answered while the window was up. Its foot has just Close now.
+      await list.evaluate(el => {
+        const w = window as any
+        for (const no of el.querySelectorAll<HTMLElement>('[data-testid^="odl-no-"]')) {
+          const id = no.dataset.testid!.slice('odl-no-'.length)
+          const input = w.INPUTS.find((x: any) => String(x.iid) === id)
+          input.oil = { ...input.oil, '2026-07-17': 0 }
+        }
+        w.renderScheduler()
+      })
+      await tid(page, 'odl-close').press('Enter')
+    } else if (door === 'bell') {
+      // The same dates keep the same window. The holiday notice must not inherit the switch's return.
+      await page.locator('#sbBell').press('Enter')
+      await page.locator('.bell-list .bl-line').filter({ hasText: 'Walk holiday' }).first().press('Enter')
+      await expect(tid(page, 'bell-list')).toHaveCount(0)
+      await tid(page, 'odl-later').press('Enter')
+    } else await tid(page, 'win-oilday-x').press('Enter')
+    await expect(list).toHaveCount(0)
+    await settled(page)
+    if (door === 'mouse' || door === 'bell') await expect(menu).not.toBeFocused()
+    else if (door === 'keys moved') await expect(page.locator('#sbDone')).toBeFocused()
+    else await selectorInSight(page, surface, 4)
+  })
+}
+
+/* (4) THE BANNER'S OWN LANDINGS UNDER THE FOLDED CREW TAB (the fresh read of [LOOK-CLOSE-KEYS] fix round 3, H1's sibling):
+   Thursday published with an edit waiting, the crew panel folded, the day placed so its banner's Load sits under the CREW
+   tab. Load armed by the keys puts them on Keep editing ([BANNER-OLD-FINDS] L1) — the browser's own focus scroll counts a
+   button inside the week's box as seen even under the tab. Then Keep editing by the keys puts them back on Load. Each must
+   sit clear of the tab, its ring too (the guide: focus never hidden under a bar that stays). */
+async function foldedArmableThursday(page: Page) {
+  await page.setViewportSize(DESK)
+  await login(page, 'a')
+  await go(page, 'editsched')
+  await page.evaluate(() => {
+    const w = window as any
+    const g = w.signOf(3); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'
+    w.setDayApproved(3, true)
+    w.txtSet('dn:3.0', 'A CHANGE NOT YET PUBLISHED'); w.afterSchedMutate()
+    w.setDayPreview(3, w.dayCurVer(3))
+  })
+  await page.locator('.ros-rail').click()
+  await expect(page.locator('body')).toHaveClass(/ros-collapsed/)
+  const load = page.locator('#eWeek section.day[data-day="3"] .dprev-bar [data-restore="3"]')
+  await load.waitFor()
+  /* the day's right end under the tab, at the tab's height */
+  const covered = await load.evaluate((el: HTMLElement) => {
+    const rail = document.querySelector('.ros-rail')!.getBoundingClientRect()
+    const week = document.querySelector('#eWeek')!
+    let r = el.getBoundingClientRect()
+    week.scrollBy({ left: r.right - (rail.left + rail.width / 2), behavior: 'instant' })
+    r = el.getBoundingClientRect()
+    window.scrollBy({ top: r.top + r.height / 2 - (rail.top + rail.height / 2), behavior: 'instant' })
+    r = el.getBoundingClientRect()
+    return r.left < rail.right && r.right > rail.left && r.top < rail.bottom && r.bottom > rail.top
+  })
+  expect(covered, 'the setup: Load sits under the CREW tab').toBe(true)
+  return load
+}
+const clearOfRail = (page: Page, sel: string) => page.locator(sel).first().evaluate((el: HTMLElement) => {
+  const r = el.getBoundingClientRect()
+  const ring = 4
+  const bars = [...document.querySelectorAll('.ros-collapsed .ros-rail, .week-nav')].map(b => b.getBoundingClientRect())
+  const under = bars.some(b => r.left - ring < b.right && r.right + ring > b.left && r.top - ring < b.bottom && r.bottom + ring > b.top)
+  return { under, onTop: el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)), focused: document.activeElement === el }
+})
+test('LOOK-CLOSE-OTHER-KEYS folded week: Load armed by the keys — Keep editing lands clear of the CREW tab', async ({ page }) => {
+  const load = await foldedArmableThursday(page)
+  await load.evaluate((el: HTMLElement) => el.focus({ preventScroll: true }))
+  await page.keyboard.press('Enter')
+  const keep = '#eWeek section.day[data-day="3"] .dprev-bar [data-restcancel="3"]'
+  await expect(page.locator(keep)).toBeFocused()
+  await expect.poll(() => clearOfRail(page, keep), 'Keep editing, its ring too, clear of the CREW tab and the arrows')
+    .toEqual({ under: false, onTop: true, focused: true })
+})
+test('LOOK-CLOSE-OTHER-KEYS folded week: Keep editing by the keys — Load lands clear of the CREW tab', async ({ page }) => {
+  const load = await foldedArmableThursday(page)
+  await load.click()                                    // arm by the mouse: nothing moves (L1)
+  const keep = page.locator('#eWeek section.day[data-day="3"] .dprev-bar [data-restcancel="3"]')
+  await keep.waitFor()
+  /* Keep editing placed under the tab too, then pressed by the keys */
+  await keep.evaluate((el: HTMLElement) => {
+    const rail = document.querySelector('.ros-rail')!.getBoundingClientRect()
+    const r = el.getBoundingClientRect()
+    document.querySelector('#eWeek')!.scrollBy({ left: r.right - (rail.left + rail.width / 2), behavior: 'instant' })
+    el.focus({ preventScroll: true })
+  })
+  await page.keyboard.press('Enter')
+  const back = '#eWeek section.day[data-day="3"] .dprev-bar [data-restore="3"]'
+  await expect(page.locator(back)).toBeFocused()
+  await expect.poll(() => clearOfRail(page, back), 'Load, its ring too, clear of the CREW tab and the arrows')
+    .toEqual({ under: false, onTop: true, focused: true })
+})
+
+/* The fresh blind Opus read of Astra's build 1 (chat 377, 13 Dec 26), F1 and F2, reproduced by the host; written red
+   before fix round 1. The keyboard's confirmed load on the WEEK's Friday, which opens the OIL list. */
+async function keyboardLoadOnWeek(page: Page) {
+  await oilLoadReady(page)
+  await page.locator('#sbDone').click()
+  await page.locator('#eWeek [data-planmenu="4"]').first().click()
+  const pv = page.locator('[data-planpv]').first()
+  const ver = await pv.getAttribute('data-planpv')
+  await pv.click()
+  const load = page.locator(`#eWeek button[data-restore="4"][data-rver="${ver}"]`).first()
+  await load.click()                                // arms (a mouse press)
+  await load.focus()
+  await page.keyboard.press('Enter')                // the armed confirm, by the keys
+  const win = tid(page, 'win-oilday')
+  await expect(win).toBeVisible()
+  await expect.poll(() => win.evaluate((w: HTMLElement) => w.contains(document.activeElement))).toBe(true)
+  return { win, ver: ver! }
+}
+/* F1: the list a keyboard load opened, closed by a MOUSE press of Later after the week was moved to Monday (the page
+   behind works while the list is up — D641). A mouse press is left as it was: the week stays, the selector takes no keys */
+test('LOOK-CLOSE-OTHER-KEYS: a MOUSE Later on the list a keyboard load opened moves neither the week nor the keys', async ({ page }) => {
+  const { win } = await keyboardLoadOnWeek(page)
+  /* narrower than oilLoadReady's 1440, so Monday at the front leaves Friday off screen on any machine's letters (at 1440
+     GitHub's narrower font kept Friday in sight, and the set-up below failed — pull request 966's run, 13 Dec 26) */
+  await page.setViewportSize({ width: 1000, height: 900 })
+  await settled(page)
+  /* Monday to the front, again until it stays: on a slower machine the load's own glide to Friday can still be running
+     and pull the week back after one scroll (GitHub's run, 13 Dec 26) */
+  const fridayHidden = () => page.locator('#eWeek [data-planmenu="4"]').evaluate((el: HTMLElement) =>
+    el.getBoundingClientRect().left >= document.querySelector('#eWeek')!.getBoundingClientRect().right)
+  await expect.poll(async () => {
+    await page.evaluate(() => {
+      const w = document.querySelector('#eWeek') as HTMLElement
+      w.scrollLeft = 0
+      w.dispatchEvent(new Event('scroll'))
+    })
+    await settled(page)
+    /* at the far left, not on the way there: a smooth scroll still sliding was read at 163 on GitHub's run, then came to
+       rest at 0 after the press and read as the week moved */
+    return (await fridayHidden()) && await page.evaluate(() => (document.querySelector('#eWeek') as HTMLElement).scrollLeft === 0)
+  }, 'the setup: Friday out of sight, the week at rest on Monday').toBe(true)
+  const left = await page.evaluate(() => (document.querySelector('#eWeek') as HTMLElement).scrollLeft)
+  await tid(page, 'odl-later').click()
+  await expect(win).toHaveCount(0)
+  await settled(page); await settled(page)
+  expect(await page.evaluate(() => (document.querySelector('#eWeek') as HTMLElement).scrollLeft), 'the week not moved by a mouse press').toBe(left)
+  await expect(page.locator('#eWeek [data-planmenu="4"]')).not.toBeFocused()
+})
+/* F2: a look opened on Friday while the list is up (the keys: out of the list, Friday's plans menu, a version, back into
+   the list), then Later by the keys: Friday's selector is drawn as the look's (class pv) — it takes the keys */
+test("LOOK-CLOSE-OTHER-KEYS: a look opened on the day while the list is up — Later by the keys still lands on the day's selector", async ({ page }) => {
+  const { win, ver } = await keyboardLoadOnWeek(page)
+  await page.evaluate((ver) => { const w = window as any; w.setDayPreview(4, ver) }, ver)
+  await expect(page.locator('#eWeek [data-planmenu="4"].pv')).toHaveCount(1)
+  await tid(page, 'odl-later').focus()
+  await page.keyboard.press('Enter')
+  await expect(win).toHaveCount(0)
+  await expect.poll(() => page.evaluate(() => !!document.activeElement?.matches('#eWeek [data-planmenu="4"]')),
+    "the keys on Friday's plans selector, the one drawn").toBe(true)
+})
 
 /* ---- L5: the plans rename window's Done on one press -------------------------------------------------------------- */
 /* two plans on Monday with short names, so their tabs share one row; the rename window opened from the plans menu's pencil */

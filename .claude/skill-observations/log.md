@@ -3559,3 +3559,16 @@ Met again 12 Dec 26 (chat 370, [CHECKS-ON-GITHUB] fix round 2, the secrets self-
 **Issue:** The host pushed a commit whose title named its own confirmed finding ("F1 … an Undo across two days that are not neighbours") minutes before starting a fresh Fable reader on a stripped copy. The reader's session context carried the real checkout's recent commit titles, so it saw the finding's subject and said so in its report: one of its findings could not count as blind. The copy was clean; the leak was the session's own git context.
 **Suggested improvement:** In the order §4's "Before a brief leaves" (or the export recipe): until every blind reader of a round has reported, the host's commit titles on that branch name no finding or suspect — a neutral title ("Chat N: the check's records") — and the findings go in the commit body or a file outside the checkout; or start the readers before committing anything that names one.
 **Principle:** Blindness is what a reader can reach, not what its brief forbids — and a reader's harness may hand it the repository's recent history as context; keep conclusions out of anything the harness shows by itself (commit titles, branch names, status lines) until the blind reads are in.
+
+### Observation 1342: A fix round's work order should say which checks Astra runs
+
+**Status:** OPEN
+**Date:** 2026-12-13
+**Session context:** chat 377, [LOOK-CLOSE-OTHER-KEYS], the Model B trial's fix round 1 (numbered past 1341, the highest on the open branches)
+**Skill:** claudex-loop:codex-build (and the project's codex-guide, "When you build")
+**Type:** open-source
+**Phase/Area:** the fix-round work order — the checks the builder is told to run
+
+**Issue:** Astra's build took 18 minutes; its fix round, about 30 changed lines, took 93 minutes and 23.5M input tokens, because the order let it re-run every browser set it had run for the build (a whole 102-test file and three more files, plus two unit sets). The host re-walks and GitHub runs the whole set anyway, so most of that time bought nothing new.
+**Suggested improvement:** in the fix-round order template, name the checks: the failing tests the round must turn green, the test file they live in, the typecheck and lint of changed files — and say the full sets run on GitHub and the host re-walks, so the builder does not repeat them.
+**Principle:** a fix round's verification should be scoped to what the fix touches; when independent full checks follow, tell the builder so, or it re-runs everything and the round costs several times the build.

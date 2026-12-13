@@ -9124,3 +9124,29 @@ A walk script written partly in another letter coding (Latin-1) made the code ch
 **Where:** `raptor-port/src/ui/interactions.ts` (the restore, confirm and Back presses), `board.ts` (Switch to this plan).
 **Prepared 12 Dec 26 (chat 374) as the Model B trial's first Astra build — his pick, "Yes, prepare it":** the failing browser tests are written (`raptor-port/e2e/lookbanner.spec.ts`, block `[LOOK-CLOSE-KEYS]` — 8 fail today, the keys landing on nothing; the 2 mouse cases pass); the tier is WALK; the walk's scenarios designed before the build by a fresh Fable and a fresh Opus, blind (Astra builds, so cannot design). Astra's work order, and what the chat running it does: `raptor-port/docs/superpowers/plans/2026-12-12-look-close-keys-work-order.md`. Waits for [ASTRA-RULES-LOADER] to be live. **Look only, his D3990 (12 Dec 26, "Ok A" to question LK1):** under the keys the week's plans selector wears the app's cyan keyboard ring, as the board's does — never the browser's white one, never after a click or a tap; built with this job, held by a browser test naming D3990.
 
+
+*Moved here 2026-12-13 by backlog-archive.mjs ([LOOK-CLOSE-OTHER-KEYS]). Forward facts: `raptor-port/docs/handpass/2026-12-13-look-close-other-keys.md`.*
+
+### [LOOK-CLOSE-OTHER-KEYS] Three more ways a day's look closes by the keyboard and the keys fall to the page (chat 374's read and walk, 12 Dec 26) — DONE, live 13 Dec 26 (pull request 966, on his "merge live")
+**What:** older than [LOOK-CLOSE-KEYS], outside its four presses; each met by its fresh Opus code read and its walk, the same on the build before that job. (1) **The OIL list a keyboard load opens** — a published day whose load puts back an input that needs an OIL answer (the D818 road): the list's window takes the keys (right), but on its close by Later, Save, ✕ or Escape they fall to the page — the window remembers the pressed Load as its opener, and the repaint has removed it (`FloatWindow.tsx`; the read's F2, its proof `D:/raptor-work/372/read/proofs/look-close-keys-proofs.spec.ts` P2, failing on the job's build; the walk's S4). (2) **"That plan is no longer available"** — Switch pressed by keys on a plan deleted meanwhile: the keys fall to the page (the walk's S14, week and board). (3) **"That version is no longer available"** — the refusal redraws the banner without the button that held the keys (the read's F3, by reading). The design guide §2: when a window closes the keys go back to the button that opened it, or the nearest sensible place if it is gone — here the day's plans selector. (4) **Under the folded CREW tab, by reading** (the fresh Opus read of fix round 3, not proved): the banner's own landings — Keep editing after Load arms, Load again — keep the browser's focus scroll, which counts a button inside the week's box as seen even under the folded CREW tab or the › arrow; the same for anything Tab reaches on the week. The guide: nothing that takes the keys under a bar that stays.
+**To do:** red tests first; (4) the same covered-or-land treatment as the plans selector's (`interactions.ts showPlanSelector`), or a scroll padding on the week, after a test proves it; (1) the reader's fix: a one-shot way back a window takes when its recorded opener is gone (as `sheetfocus.ts noteOpener`), set by a keyboard load or switch to the day's plans selector on the surface pressed — `FloatWindow.tsx` is every window's, so its own roll-call; (2), (3) the keys to the day's selector as `keysAfterBanner` does.
+**Where:** `raptor-port/src/ui/FloatWindow.tsx`, `interactions.ts` (the Switch and Load refusals).
+**Being built (chat 377, 13 Dec 26, the Model B trial — Astra builds):** branch `claude/look-close-other-keys-377`; work order `raptor-port/docs/superpowers/plans/2026-12-13-look-close-other-keys-work-order.md`; evidence sheet `raptor-port/docs/handpass/2026-12-13-look-close-other-keys.md`.
+**Left by chat 377 for after this job (13 Dec 26), to move into an item of their own when it closes:** (a) the fresh Opus
+read of build 1, F3, not reproduced — the banner's landings (Keep editing, Load) may rest under the week's foot scroll bar
+(`.hscroll.on`, fixed at the window's foot), since `interactions.ts showPlanControl` takes the window's foot as the
+visible foot; the reader's proof could not place Load under the bar with its centre in sight at 1536×864 — try a shorter
+window, red first, then measure against the bar's top; (b) tidiness from the same read, filed not fixed: "a keyboard
+press, so remember its surface" written three ways (`interactions.ts bannerSurface`, `board.ts planMenu`,
+`DraftsModal.tsx`) — one small helper; `keysAfterOilList` sits in the click router but is called by the OIL list's window
+(beside `noteOilPlan` in `board.ts` would read better); (c) the walk's RECORD: ✓ Done pressed on the board with the list
+up, then Later by the keys — the keys go to the page (the board is gone; `main` the same); the week's selector for that
+day would be the nearest sensible place — his call whether it is worth a change; (d) from the fresh Opus read of fix
+round 1 (no findings), a note: a keyboard load while the OIL list is already up from the bell — the list's window keeps
+its first opener, so its close gives the keys back to the bell button, not the day's selector (from build 1, not the
+fix; walk it before calling it a fault); and its tidiness: `keysAfterOilList`'s comment ("only the list's own close
+actions come here") no longer says a mouse close does not come there either.
+**Closed (chat 377, 13 Dec 26):** all four cases built by Astra (build 1 and fix round 1), read by a fresh blind Opus
+each round, walked twice (WALK tier), merged on his "merge live" as pull request 966; the evidence sheet
+`raptor-port/docs/handpass/2026-12-13-look-close-other-keys.md`; the leads above moved to [LOOK-CLOSE-377-LEADS].
+
