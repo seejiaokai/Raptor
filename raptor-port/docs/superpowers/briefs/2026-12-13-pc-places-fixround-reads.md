@@ -379,3 +379,141 @@ No safeguard is dropped and nothing contradicts a ruling outright. Two medium fi
 - D228's mark now states correctly that, until booked places go live, the lock stands except that a finished desktop walk goes to GitHub rather than waiting.
 - Not dropping D3994 from shipping.md's parallel-chats citation is fine: D3994 does narrow D228.
 - The send bullet's limits match D3993 and its readings: not for a walk being written or fixed, a live walk or a phone walk; Windows only, which the command forces.
+
+## The narrow read of fix rounds 2 and 3 (commit 887d50b1f)
+
+### Its brief
+
+You are a fresh, blind reader of a fix another model wrote ("a fix is new code": is each fix right and complete, and
+what did it break beside it). Read only: change no file, take no lock, push nothing, start no GitHub run. Do not read
+`HANDOFF.md`, anything under `D:/raptor-work/381/` other than this brief, or any builder's report. Tests you may run,
+from `raptor-port/`: `node --test scripts/ci/walk-send.test.mjs scripts/ci/walk-trial.test.mjs` and
+`npx vitest run src/testing/gatelock-expect.test.ts src/testing/gatelock-beat.test.ts src/testing/gatelock-port.test.ts`.
+
+Repo: C:\Users\User\projects\Raptor\.claude\worktrees\al-traffic-lines-bug-check-ec060e, branch
+`claude/walk-trial-2-376`. The fix: the commit whose title starts "Chat 381: [PC-PLACES] fix rounds 2 and 3"
+(`git log --oneline -3`, then `git show <id>`); the files as they now stand.
+
+The findings it answers are the code read's, in `raptor-port/docs/superpowers/briefs/2026-12-13-pc-places-fixround-reads.md`,
+section "The code read" → "The fresh Opus": F1 (phone and both-size words — now the args must hold a desktop word, `D`
+exactly or `desk`/`desktop` in any case, and no phone or both-size word; an explicitly empty args refused), F2 (a
+failure before the run is identified — one more look, a cancel if found, else a "may still be going" line), F3 (a hand
+release of a run's or exec's lock records nothing), F4 (the stop confirmed for about 90 s), F5 (the hand release:
+the session check taken out; no lock → exit 0; a folder with no owner file removed), M3 (the `--out` folder claimed by
+an exclusive marker before the wait, and given back on every exit where nothing was dispatched), M5 (the local
+refusals before the route's wait), the cheap part of M4 (`HP_STATE` set → refused), and the missing test of fix 12
+(both walk jobs pass `HP_SHOTS` and `HP_URL`). Also: no project address typed into the code.
+
+The lock (`raptor-port/scripts/gatelock.mjs`) is used by every chat on his PC and by the push guard
+(`.claude/hooks/push-guard.mjs` reads its owner file): anything that could break a lock holder, the guard, a waiting
+chat or the merge lock (the same script with `RAPTOR_GATE_LOCK` set) matters most. Then a send that leaves a run going
+while telling the chat to walk on the PC, or that refuses a walk it should send.
+
+Asked of you: is each fix right and complete; what did it break beside it (the twin paths — run and exec, the signal
+path, a hand release and a run's release, each exit of the send command); a test that would have failed before each
+fix. For each finding: a concrete failure, its cause, its fix, the failing test you would add; ranked. Not a finding:
+a problem living only in data already stored while the code is correct going forward (D56).
+
+Return everything in your final message.
+</content>
+</invoke>
+
+### The fresh Opus
+
+BLIND READ: [PC-PLACES] step 1, fix rounds 2 and 3 (commit 887d50b1f on claude/walk-trial-2-376; files read as they now stand)
+
+I changed no file, took no real lock and pushed nothing. For one probe I used a throwaway lock folder in my scratchpad, with RAPTOR_GATE_LOCK pointed at it the way the tests do; I deleted it afterwards.
+
+**Tests, from raptor-port/:**
+- `node --test scripts/ci/walk-send.test.mjs scripts/ci/walk-trial.test.mjs`: 62 of 62 passed.
+- `npx vitest run` on gatelock-expect, gatelock-beat and gatelock-port: 35 of 35 passed.
+
+**Would the new tests have failed before the fixes?** I judged this by reading the old code; I did not run it.
+- These would have failed: F1's word list, F3 (the dead holder-pid), F5's three tests, F4 (ten pending reads), M3 (a second send on the same folder), M5 (unsaved work refused before the lock is read), HP_STATE, and F2's "gh run list … --branch" warning.
+- The fix-12 test (HP_SHOTS and HP_URL) checks a fix made in the earlier round, so it would pass on the old code too. That is fine: it was asked for as a missing test.
+
+## 1. Each fix
+
+| Fix | Verdict |
+|---|---|
+| F1 | Partly fixed. The allow-list still lets through words that particular scripts read as a phone (finding 2). |
+| F2 | Done, with a caveat. The "one more look" happens at once, with no wait (finding 4). After a "no matching run" it still exits 1, even when that late look confirms the stop (finding 5). |
+| F3 | Done. A release with no pid of a lock that has a holder-pid line never records. Test present. |
+| F4 | Done. 30 reads about 3 s apart, about 87 s. Tests at 10 pending reads and at the full window. |
+| F5 | (a) and (b) done. But the session check was removed with nothing in its place (finding 1, the top one). F5 itself had asked for a refusal that names the holder, not for the check's removal. |
+| M3 | Done. The marker is created with `wx`, the claim is given back on every exit before dispatch and kept from the dispatch on. Tests cover the PC-free route, the dry run, GitHub's refusals and an error before dispatch. |
+| M5 | Done, but it changed what a free PC returns (finding 3). |
+| M4, the cheap part | Done (HP_STATE set → refused). Other saved-world variables such as ALW_STATE pass. Note that local environment values never reach GitHub at all. |
+| Fix 12 test | Done. It checks the text in front of the walk command in both workflow steps. |
+| No project address | Done. There is a test that the source holds no "github.com/". The warning prints the `gh run list` command instead. |
+
+## 2. Findings, ranked
+
+**1. (Medium, the lock) A hand `release` now deletes any chat's live lock, including a `run` or `exec` still running.**
+- **Failure, case one:**
+  - Chat A's `gatelock exec` holder is hard-killed (a tool timeout).
+  - Chat B, waiting in `take`, breaks the lock as "gone" within about 30 s and takes it for its own `exec`.
+  - Chat A follows gates-and-deploy (3), "release it yourself at once", and runs `gatelock.mjs release --failed`.
+  - That deletes B's live lock. Chat C's waiting `take` then starts beside B: two heavy runs at once, which is D86's false failures.
+- **Failure, case two:** merge step 4 run without the `RAPTOR_GATE_LOCK=` prefix. The step's own text warns that "a bare `release` deletes the checks lock". It now deletes another chat's running checks lock and prints "released", exit 0. Round 1's session check refused both cases; my probe confirms a release from a different session now clears a lock with a holder-pid.
+- **Cause:** `release()` with no pid removes whatever lock is there. The session check was taken out and nothing replaced it.
+- **Fix:**
+  - A hand release refuses while the owner's holder-pid or child-pid is alive (the same test `holderGone` makes). It prints the holder's first line, exit 1. Nothing else may release a running run.
+  - It also refuses a hand-taken lock of a different known session unless `--force`, and the refusal names `--force`. That keeps F5(c), a successor clearing its predecessor, as a deliberate step. F5(a) and (b) are unchanged.
+- **Failing test:** `tryTake('b — x', lock, process.pid, 'k')` (a live holder), then the CLI `release` with `CLAUDE_CODE_HOST_SESSION_ID: 'two'`. Expect the lock still there and a non-zero exit. Today it is deleted with exit 0.
+
+**2. (Medium-low) F1 is still open: the word list cannot know each script's own size words.**
+- **Failure, the traffic walk:** `--args desk` on a tf-walk-c script passes; I checked with `sendForm`. tf-walk-c-lib launches WebKit for anything but exactly `'D'`, so `desk` means a phone. The fix's own comment names this script, yet it accepts `desk`.
+- **Failure, ask-at-inputs-b:** `--args D` passes. The script ignores it and keeps its default `sizes=desktop,phone`. It walks the phone size in Chromium's phone emulation and can come back green with phone pictures not drawn as on his iPhone. That silently breaks D3993's "phone walks stay on the PC".
+- **Failure, sizes from the environment:** scripts such as alw-c-plain take their size from `ALW_SIZE`, and alw-c-plain defaults to `'P'`. Any `--args` passes, and GitHub, which never gets the PC's environment values, walks the phone.
+- **Not a phone walk, but wasted:** `--args D` to a cal-B script (`SIZES['D']` is undefined) crashes on GitHub.
+- **Cause:** one word list for every script, while the scripts use different words: `D` (traffic, alw), `desk` (cal-B, cal-C), `desktop` (isr-A), sizes from the environment (alw-c), and both-size defaults.
+- **Fix:** check against the script's text (the listed script plus its local `./*-lib.mjs` imports, read from disk):
+  - the desktop word sent must appear in it as a quoted word (`'D'`, `'desk'`, `'desktop'`);
+  - refuse a script that reads its size from the environment (`process.env.\w*SIZE`) or has a both-size default (`desktop,phone`, `|| 'both'`, `|| 'phone'`, `|| 'P'`).
+  - Better still: allow only scripts built on the shared walk driver that reads HP_SHOTS.
+- **Failing tests:**
+  - `sendForm` on `scripts/handpass/tf-walk-c-g4.mjs` with `'desk'`: expect a refusal (the disk object needs a way to read the file).
+  - `scripts/handpass/alw-c-plain.mjs` with `'D'`: expect a refusal.
+  - `scripts/handpass/ask-at-inputs-b.mjs` with `'D'`: expect a refusal.
+
+**3. (Low-medium) M5's reorder makes a free PC refuse unsaved work, where it used to say "walk on the PC".**
+- **Failure:** a chat mid-fix with edits not yet committed runs the send, and the PC is free. It now gets "REFUSED: unsaved changes… commit them first", exit 1, instead of exit 5. Untracked files and HP_STATE (exit 1, while its message says "walk it on the PC") do the same. The chat must commit only to learn the PC was free.
+- **Cause:** every local refusal now comes before the lock is read at all.
+- **Fix:** read the lock once first, which costs no wait. Free or breakable → exit 5. Otherwise run the local refusals, then the wait. That still meets M5: nothing waits before a refusal.
+- **Failing test:** `fixture(t, { dirty: ' M src/a.ts', locks: [{ held: false }] })`: expect 5. Today it is 1.
+
+**4. (Low) F2's one more look is taken at once, with no wait.**
+- **Failure:** the reply to `gh workflow run` is lost, though GitHub accepted it. A new run usually takes a few seconds to appear in `run list`, so the immediate look misses it. The send warns "may still be going", deletes the spare branch, and the run can still walk on GitHub.
+- **Cause:** `findRun(1)` is called in `finally` with no pause.
+- **Fix:** look up to 3 times over about 15 s, using the sleep the send already has, before warning.
+- **Failing test:** a fixture with `dispatchError` whose branch list stays empty until 10 s of the fake clock after the dispatch. Expect `cancels()` to equal `['42']`. Today it is `[]`.
+
+**5. (Low) After "No matching run appeared within 2 minutes", a stop confirmed by the late look still exits 1.**
+- **Cause:** `return 1` inside the `try` wins over `stopped`, which is set later in `finally`.
+- **Harm:** the chat is told the step failed when it may walk on the PC. No walk runs twice: this errs on the safe side.
+- **Fix:** don't return inside the `try` there, so the function ends on the `stopped` check (exit 4).
+- **Failing test:** a fixture whose list returns nothing until the deadline, then finds run 42 on the last look. Expect 4.
+
+**6. (Low) A lock folder with no owner file is removed at once, and that races with a `take`.**
+- **Failure:** `tryTake` makes the folder, then writes owner.txt. A hand release in between removes the folder:
+  - the taker's write then fails with ENOENT. `exec` crashes with a raw error and no command run; `run` exits 1;
+  - or, rarer, the release removes the folder just after owner.txt is written, and the taker runs with no lock.
+- **Fix:** remove a folder with no owner only if its time stamp is a few seconds old. `breakLock` already guards a folder that a chat has only just made.
+- **Failing test:** `mkdirSync(lock)` then release at once: expect it left in place. Set its time stamp an hour back: expect it removed.
+
+**7. (Low, a note) A successor's plain `release` of a predecessor's hand-taken lock records the whole hold as good.**
+- The new test asserts this. If the predecessor crashed, the cut-short length enters the history and lowers the median. The harm stops at the 2½-minute cut-off.
+- **Fix:** where the owner's session differs from the releaser's, record only with an explicit `--ok`, or never.
+
+**8. (Low) Gaps in the M3 tests and edges in its code.**
+- The "second send" test never reaches the `wx`/EEXIST refusal. The first send claims the folder before its first pause, so the second sees "not empty". Add a test that writes the marker between the emptiness check and the claim.
+- If another sender's `rmdirSync` removes the folder between this send's emptiness check and its claim, the `wx` fails with ENOENT. That path rethrows as a raw error; it should be a plain refusal.
+- In `finally`, `unlinkSync(marker)` throws if the marker is already gone, and that error hides the real exit code. Wrap it to ignore ENOENT.
+
+Not a finding (D56): none. Every point above is about behaviour going forward.
+
+## 3. Tidiness note (filed, not fixed)
+- **Repeated:** `checkSend` still takes `dirty` and `untracked`, but `main` no longer passes them: dead inputs. `releaseIfMine` is still `release` with its arguments reordered. `activeSends(runs)` is still worked out twice.
+- **Unclear:** the usage line "clear any lock" now says what finding 1 warns about. The comment above `sendForm` speaks of a lower-case `d` but not of `desk`. In `release` the meaning sits in the expression `pid != null || !/^holder-pid:/m.test(owner)`; a name such as `handTaken` would say it.
+- **Bigger than needed:** `main` plus `sendClaimed` is about 200 lines. The test's fake of git and gh now carries about 12 options.
