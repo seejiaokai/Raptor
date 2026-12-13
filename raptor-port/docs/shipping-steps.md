@@ -173,7 +173,9 @@ lands on the short form, which names the section here. The rulings behind each l
   alongside; a finished desktop walk script goes by the send command instead, below (D3993). Release it the moment the
   run ends, pass or fail: `… gatelock.mjs release` after a run that passed, `… gatelock.mjs release --failed` after
   one that failed or stopped early — its length is then not recorded, so it cannot shorten the next chat's expected
-  wait — or delete the folder, which records nothing either (D228).
+  wait — or delete the folder, which records nothing either (D228). A hand `release` refuses a lock whose `run` or
+  `exec` is still going, `--force` or not, and refuses a lock another chat took by hand unless `--force` — given only
+  once its holder says its work has ended (D302).
 - A finished desktop walk that would wait for the lock — a fanned-out walk (D3993; one walk script needs no lock, D228):
   run the send command BEFORE `take`, which waits as long as the lock is held. Commit every change, name an `--out`
   folder that is new or empty, and run it IN THE BACKGROUND — a send waits up to 40 minutes, and a command killed in
