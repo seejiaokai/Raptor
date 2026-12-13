@@ -59,16 +59,50 @@ script, real keys; the whole `e2e/lookbanner.spec.ts` run; a fresh, blind Opus r
 
 ## The scenarios walked
 
-(filled in after the walk)
+Script `D:/raptor-work/382/walks/walk.mjs`, real keys (a control placed under the bar by scrolling the page, focused
+only with `preventScroll`, as the keys leave it), the browser's scroll bars shown. "Good" = the control holding the keys
+whole, its 4px ring too, clear of the foot bar, the top bar, the CREW tab and the arrows, its centre on top, ringed —
+at once and 1 s later. Walk 1 on `main` bd8586e12 (frozen, `walks/w0-main`, `w0b-main`) — the baseline; walk 2 on the
+build f016f01ce (frozen `D:/raptor-work/382/dist2`, `walks/w2`), 13 Dec 26.
+
+| # | Scenario | `main` | Build |
+|---|---|---|---|
+| W1 | 1000×450 and 874×402: Load under the bar, Enter (or Space) six times — arm, Keep editing, arm… | FAIL ×2: under the bar | PASS ×2: each landing clear; no creep |
+| W3 | 1000×330: the day head under the bar, "← Back to live copy" by the keys → the plans selector | FAIL: under the bar | PASS |
+| W5 | 1536×864: Enter, Enter with the banner clear — nothing moves | PASS | PASS: scroll unchanged |
+| W6 | 821×450 (bar shown) and 820×450 (none) | PASS ×2 | PASS ×2 |
+| W7 | 2560×450, crew folded (the bar still on: the week spills) | PASS | PASS |
+| W8 | 1000×450, crew folded: Thursday's Load under the CREW tab and the bar at once — Enter, Enter | FAIL | PASS: clear of both |
+| W9 | Armed at 1000×700, then the window made 450 tall (and the crew folded too); Keep editing by the keys | FAIL ×2 | PASS ×2 |
+| W10 | 1000×450: Load under the top bar, armed by the keys | PASS | PASS |
+| W12 | 874×402 with "Not saved" up (`?savefail`): squeezed between the band and the bar — Enter, Enter | FAIL | PASS |
+| W13 | The board at 1000×450 and 874×402: Enter, Enter (the board's branch); then ✓ Done and the week's landing | board PASS, week FAIL | PASS ×2 |
+| W14 | Phone upright 402×874: no bar; Load armed by the keys | PASS | PASS |
+| W15 | 1000×450: Load and Keep editing by the MOUSE — the page not moved | PASS | PASS |
+| W16 | 1000×450: Enter held on Load (key repeat) — arms once, lands clear, never loads | FAIL (under the bar) | PASS |
+| W17 | Real windows started at 125% (no emulated size), 450, 451 and 437 tall | FAIL ×3 (`w0b-main`) | PASS ×3 |
+| C1 | His D3999: a keyboard load on the board, ✓ Done with the OIL list up, Later by the keys | (the page) | the cyan ring on Friday's "Live working copy ▾" on the week (picture 27) |
+
+Not walked, with reason: the page at its very foot before a press (a control off screen cannot be pressed by the keys
+without Tab bringing it into view first — the scenario was a script artefact); Switch and the refusals at a short window
+(the same landing code as W3, carried at full size by `e2e/lookbanner.spec.ts`); the OIL list's closes at a short window
+(the same landing as W3, carried by the e2e file). For his iPhone look: a phone on its side, where Safari's own toolbar
+at the foot can sit over a landing — the test browser cannot show it.
 
 ## The cases carried by a test
 
-`e2e/lookbanner.spec.ts`, the block `[LOOK-CLOSE-377-LEADS] (a)` (commit 5d167d47f; both failed on `main`).
+`e2e/lookbanner.spec.ts`: the block `[LOOK-CLOSE-377-LEADS] (a)` (commit 5d167d47f; both failed on `main`) and the
+block "his D3999" (Later and Escape failed before build 2; a mouse Later passes both ways). The whole file: 107 passed
+on his PC on the build.
 
 ## The pictures
 
-(filled in after the walk)
+`D:/raptor-work/382/walks/w2/` (27, each deciding one opened by the host): 01 and 03 — Keep editing clear of the bar at
+1000×450 and 874×402; 05 — the plans selector clear at 1000×330; 15 — squeezed under "Not saved"; 27 — D3999's landing.
+Kept in the project: `docs/handpass/kept/2026-12-13-look-close-377-leads/`. Before the fix: `D:/raptor-work/382/walks/a/`.
 
 ## Errors seen
 
-(filled in after the walk)
+None — no page error, console error or failed request in any scenario of walk 2. **Met on the way (RECORD, not this
+change's):** in 01, 03 and 15 the passing note "Monday published and approved" (raised by the walk's own set-up) sits
+over part of the confirm pair for its few seconds — the note's place over controls is [W345-OLDER-FINDS] (2).
