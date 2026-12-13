@@ -3506,3 +3506,16 @@ Met again 12 Dec 26 (chat 370, [CHECKS-ON-GITHUB] fix round 2, the secrets self-
 **Issue:** The first design passed the PC's time-zone NAME as a workflow input, so the public run page would have printed a country beside the project's other public facts — enough, together, to help identify a private organisation. Only a dry run printing the value caught it; no check or review list asked "what does this input reveal on a public page?".
 **Suggested improvement:** when a script sends local machine facts (zone, host name, user name, paths) to a CI service whose logs are public, list each value as it will appear in the log and pass the least revealing form that still works (an offset, not a zone name); add the question to code-read briefs for any CI-dispatch code.
 **Principle:** Inputs and logs of a public CI run are publications; derive the minimum the job needs instead of forwarding the machine's own descriptive values.
+
+### Observation 1344: a reviewer's document fix can break a rule the project's own checker enforces
+
+**Status:** OPEN
+**Date:** 13 Dec 26
+**Session context:** chat 381, [PC-PLACES] step 1's fix round — applying a fix list built from two blind reads of a working-guide change
+**Skill:** claudex-loop:claudex-loop (the guide-read brief and the fix list built from it)
+**Type:** open-source
+**Phase/Area:** turning reviewers' guide findings into a fix list
+
+**Issue:** Two blind readers (and a third) said to drop a ruling number from a guide line's citation as "a citation without a matching rule"; the fix list carried it on. Applied, the project's document checker failed at once: a line stating a ruling must also cite the later ruling that narrows it. The readers did not know the checker's rule, and the fix list was written without running the checker on it.
+**Suggested improvement:** in the guide-read brief, name the mechanical rules the document checker enforces on citations (or tell readers to run it on any wording they propose); and when a fix list is built from reviewers' document findings, run the checker against each proposed edit before listing it as a fix.
+**Principle:** reviewers judge meaning, a checker judges structure; a fix proposed by a reader is checked against the project's automated document rules before it becomes a task, so the next session does not undo it.

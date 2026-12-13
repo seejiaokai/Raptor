@@ -1,0 +1,381 @@
+# [PC-PLACES] step 1, fix round 1 — the blind reads (chat 381, 13 Dec 26)
+
+Astra (GPT-6.3 Astra) built the round (the Model B trial); a fresh Opus read its code, blind. The guide change (written by Opus, adjusted once by a fresh Fable, D3473) was read by Astra and a fresh Opus, each blind to the other. The briefs and every report, kept whole. The fix list built from them is in `HANDOFF.md` (chat 381's block) and the [PC-PLACES] backlog item.
+
+## The code read
+
+### Its brief
+
+You are a fresh, blind reader of a fix round another model wrote. Read only: change no file, run no command that
+changes anything, take no lock, push nothing, start no GitHub run. Tests you may run, from `raptor-port/`:
+`node --test scripts/ci/walk-send.test.mjs scripts/ci/walk-trial.test.mjs` and
+`npx vitest run src/testing/gatelock-expect.test.ts src/testing/gatelock-beat.test.ts src/testing/gatelock-port.test.ts`.
+Do not read `HANDOFF.md`, anything under `D:/raptor-work/381/` other than this brief, or any other reader's or the
+builder's report.
+
+Repo: C:\Users\User\projects\Raptor\.claude\worktrees\al-traffic-lines-bug-check-ec060e, branch
+`claude/walk-trial-2-376`. The fix round: `git diff 0bf9ebcd2 HEAD -- raptor-port/scripts .github raptor-port/src`
+(the same diff's document changes are read by others — leave them).
+
+## What it answers
+Step 1 of [PC-PLACES] built a send command (`raptor-port/scripts/ci/walk-send.mjs`) that takes a finished desktop
+walk script to GitHub's Windows machines when his PC is busy (his D3993: when the PC will not be free within about
+2½ minutes, or the wait cannot be known), and gave the PC's checks lock (`raptor-port/scripts/gatelock.mjs`) an
+expected finish: each hold may name a kind, a release records how long that kind took, the expected end is the
+median of that kind's last five. Two earlier blind reads found faults; their reports are kept whole in
+`raptor-port/docs/superpowers/briefs/2026-12-13-pc-places-step1-reads.md`. The fix list answers 14 of them:
+(1) refuse a listed script not in the commit sent, and untracked files under `raptor-port/scripts/` and
+`raptor-port/src/`; (2) record a hold's length only when its run ended well (exec exit 0, the gate set all green,
+never the signal path or a port refusal; a hand `release` records unless `--failed`), the whole command line as the
+kind, no 120-character cut; (3) strip U+2028, U+2029, U+0085 as well as line breaks from the kind and the who;
+(4) release: owner read and checked, folder removed, THEN the history appended — never widening the race;
+(5) only a started, not-skipped Windows walk job counts as picked up; (6) the cancel's result checked, the run
+cancelled in `finally` if the wait broke, poll reads retried 3 times, one deadline for the run appearing and a walk
+machine starting; (7) a green run whose download failed exits 1; (8) a random suffix on the spare branch, created
+only if absent, the run matched by its commit, the branch deleted only while it points at that commit; (9) "PC soon
+free" waits and looks again: free → walk on the PC; holder changed, overdue or past the cut-off → send;
+(10) refuse phone sizes (an args word P, phone, webkit); (11) refuse an `--out` folder that exists and is not empty;
+(12) HP_SHOTS and HP_URL passed to the walk in both workflow jobs; (13) exec/take: the who is the first word that is
+not an option; (14) a stale D3970 comment, and the sends counted from 100 runs.
+
+## What matters most
+The lock is used by every chat on his PC and by the push guard (`.claude/hooks/push-guard.mjs` reads the owner file).
+Anything that could break an existing lock holder, the guard, a waiting chat, or an older copy of `gatelock.mjs` on
+another branch sharing the same lock and history file matters most. Then: a send that leaves a run going on GitHub
+while telling the chat to walk on the PC (a walk run twice), a send that returns another send's pictures, or a
+success claimed without the pictures.
+
+## Asked of you
+1. Is each of the 14 fixes right and complete? For each: the fix answers its finding fully, or what is left.
+2. What did the fixes break beside them? A fix is new code: look at the paths around each change (the twin path — take
+   and exec, run and exec, the signal path and the normal one, a hand release and a run's release).
+3. Is a test there for each fix that would have failed before it? Name any fix with no such test.
+4. What is MISSING — a case none of the tests covers that a real chat would hit.
+For each finding: a concrete failure (inputs/state → what goes wrong), its cause, its fix, and the failing test you
+would add. Rank them. Then a short tidiness note — three questions of the changed lines (anything repeated, unclear,
+or bigger than it needs to be) — filed, not fixed.
+
+Not a finding: a problem that lives only in data already stored while the code is correct going forward (the
+project's D56) — an old history file's lines need no rewriting.
+
+Return everything in your final message.
+</content>
+</invoke>
+
+### The fresh Opus
+
+BLIND READ: [PC-PLACES] step 1's fix round (commit 26674c7ee on claude/walk-trial-2-376; files read as they now stand)
+
+I changed no file, took no lock and pushed nothing. As the brief allows, I also read the two earlier reads' reports in `raptor-port/docs/superpowers/briefs/2026-12-13-pc-places-step1-reads.md`.
+
+**Tests, from raptor-port/:**
+- `node --test scripts/ci/walk-send.test.mjs scripts/ci/walk-trial.test.mjs`: 48 of 48 passed.
+- `npx vitest run src/testing/gatelock-expect.test.ts src/testing/gatelock-beat.test.ts src/testing/gatelock-port.test.ts`: 32 of 32 passed.
+
+**Did the new tests fail before the fixes?**
+- **walk-send:** I tried running the new test file against the old code in a scratch copy. It could not load at all: `nextRoute` and `probes-gate.mjs` are missing there. So I could not check each test on its own.
+- **gatelock:** I checked by reading the old code. Every new gatelock-expect test would have failed against it. For the separator test that holds for U+2028, U+2029 and U+0085; `\r` and `\n` were already stripped.
+
+**Compatibility, which matters most.** The owner file keeps exactly the same lines. The push guard reads only the first line plus anchored `^holder-pid:` and `^child-pid:` lines, so nothing there breaks. On every remote branch, including `main`, the only copy of gatelock that writes a history is this branch's own fixed one. Older copies write no kind and record nothing, so they cannot pollute the "successful holds only" history. Nothing outside gatelock imports `release` or `releaseIfMine` (I grepped), so the changed signatures break no caller.
+
+## 1. The 14 fixes, one by one
+
+1. **Uncommitted or untracked files: right.**
+   - Each listed script is checked in the exact commit sent (`git cat-file -e <commit>:raptor-port/<script>`).
+   - Untracked files under scripts/ and src/ are refused (`ls-files --others --exclude-standard`, run from raptor-port).
+   - Residue: anything the walk needs outside the commit or outside GitHub's sparse checkout is not seen (see M4).
+2. **Recording only good holds: right for exec, run, the signal path and a port refusal; one gap.**
+   - exec records only on exit 0. `runAll` records only when every gate passed. The signal path passes `false`. A port refusal leaves `code = 1`. The whole command is kept as the kind.
+   - Gap (F3): a hand `release` of a lock that `run` or `exec` took still records. The only time a chat does that is after the run was stopped.
+3. **Line separators: right.** U+2028, U+2029, U+0085, `\r` and `\n` are stripped from both the who and the kind.
+4. **Release order: right as the fix list words it.** The owner is read and checked, the folder removed, then the history appended from the owner text captured earlier. A history write that fails no longer blocks the release.
+   - The read-then-remove race that was there before is narrowed but not closed. Astra's rename-aside-and-verify was not done. That is low and pre-existing.
+   - This fix also adds a session check on the hand release (see F5).
+5. **Picked up: right.** Only a job named `walk (windows) …` counts, with a start time, in progress or completed, not skipped, and started by the deadline. The job name matches walk-trial.yml.
+6. **Cancel and retries: right for every path after the run is identified.**
+   - Poll reads are retried 3 times. The cancel is confirmed by reading the run back. `finally` cancels when the wait broke. One deadline covers both the run appearing and a machine starting.
+   - Gap (F2): failures before the run is identified (dispatch, or discovery after 3 failed reads).
+   - Gap (F4): the confirmation window is about 10 s.
+7. **Green run, failed download: right.** It exits 1. jobs.json and the times are written first. "pictures in" is not printed.
+8. **Spare branch: right.**
+   - 12 random hex characters on the name.
+   - It is created only if absent: `--force-with-lease=<ref>:` with an empty expected value, plus a check that the push output says a new ref (`*`).
+   - The run is matched by branch and commit.
+   - The branch is deleted under `--force-with-lease=<ref>:<commit>`.
+9. **"PC soon free": right.** It looks again every 10 s, never past 150 s from its own start. Free or breakable means walk on the PC (exit 5). A different first line, a different `started`, overdue, or past the cut-off means send. `status --json` now gives `started`.
+10. **Phone sizes: incomplete (F1).** It refuses only the exact words P, phone and webkit. Common phone and both-size words get through.
+11. **Non-empty `--out`: right**, for one send at a time (M3).
+12. **HP_SHOTS and HP_URL: right in both jobs.** Linux sets `$PWD/$W_PICTURES` (working folder raptor-port); Windows uses `Join-Path`. lib.mjs reads both, and the host check accepts `localhost`. **No test** (section 3).
+13. **The who: right.** It is the first word in front of `--` that does not start with `--` and is not `--kind`'s value. `exec --kind k -- cmd` with no who now gets the usage message (exit 2) instead of taking "--kind" as the who.
+14. **Stale comment and 100 runs: right.** The walk-trial.mjs header no longer cites D3970. The run list uses `--limit 100`, with a test.
+
+## 2. Findings, ranked (failure → cause → fix → the failing test I would add)
+
+**F1 (medium-low): a phone or both-size walk can still be sent.**
+- **Failure:** `--args both` on a script whose "both" walks desk then phone (for example `which === 'both' ? ['desk','phone']`). Or `--args d` / `--args ""` on a traffic script: tf-walk-c-lib opens WebKit for anything but exactly `'D'`. Or `iphone` / `M` (26 scripts use `'M'`). Each passes `sendForm`.
+- **What goes wrong:** the Windows job installs only Chromium, so the phone part fails. It runs red for minutes on a Windows machine and takes one of the two send places. It ends exit 1 with only the desk pictures. No false success is claimed, but D3993's "phone walks stay on the PC" is broken in fact.
+- **Cause:** a deny-list of three words at walk-send.mjs line 92. The test even asserts that `''` passes.
+- **Fix:** widen the refusal to `both|iphone|ios|mobile|m|tablet`, and refuse empty args for scripts whose size defaults to a phone. Better: an allow-list — require an explicit desktop word (`D|desk|desktop|pc|chromium`) unless `--anyway`.
+- **Test:** `sendForm({scripts, args}, disk).why` is non-empty for each of `both`, `iphone`, `M`, `d` and `''` on a tf-walk-c script.
+
+**F2 (medium-low): a failure before the run is identified gives no "may still be going" warning and cancels nothing — the walk can run twice.**
+- **Failure:** `gh workflow run` is accepted, then all three discovery reads fail (a network blip or rate limit). Or the dispatch command returns non-zero after GitHub accepted the request.
+- **What goes wrong:** `remote` is still unset, so `finally` cancels nothing. The spare branch is deleted. The error goes up as "walk-send: finding the run failed: …", exit 1. The doc's "read the run's page" has no page or branch to read. The chat may walk on the PC while GitHub walks too, holding a Windows machine and one of the two send places.
+- **Cause:** the cancel and warning code only covers the time after `remote` is set.
+- **Fix:** once the dispatch has been attempted, catch any error, try one more discovery, cancel a run if one is found, and otherwise log "The remote run may still be going. Check GitHub for <branch>" before rethrowing.
+- **Test:** `fixture(t, { fault: 'list', failures: Infinity })`, then assert the lines match `/may still be going/` and contain the branch. Today it rejects with only "read failed".
+
+**F3 (low): a hand release of a stopped run or exec records it as a successful hold.**
+- **Failure:** `gatelock.mjs run` is killed with a hard kill (a tool timeout on Windows), so no signal handler runs. The chat follows gates-and-deploy.md item (3), "release it yourself at once (`gatelock.mjs release`)", which has no `--failed`. The history gets `{kind:'the full gate set', ms:<minutes of a cut-short run>}`.
+- **What goes wrong:** the median shrinks, and walk-send may wait up to 2½ minutes for a long run instead of sending at once. The harm stops at the cut-off.
+- **Cause:** `release()` with no pid records whenever `record` is true, whoever took the lock.
+- **Fix:** when `pid == null` and the owner has a `holder-pid:` line, never record. A run's own process records; a hand release of it means the run was stopped. The doc line should also say `--failed`.
+- **Test:** `tryTake('a — x', lock, 999999999, 'k')`, then CLI `release`. Expect the lock gone and the history empty.
+
+**F4 (low): the cancel is given only about 10 s to confirm.**
+- **Failure:** a Windows job starts just after the deadline, so walk-send cancels it. Cancelling an in-progress job often takes 10–30 s. `cancel()` reads 6 times about 2 s apart, prints "Could not confirm the stop" and exits 1 where 4 (walk on the PC) was right. The chat is left checking GitHub by hand.
+- **Fix:** confirm for about 60–90 s.
+- **Test:** a fixture whose `view` returns `in_progress` 10 times after the cancel, then `completed/cancelled`. Expect 4; today it is 1.
+
+**F5 (low): the hand `release` now behaves differently in three ways.**
+- **(a) No lock at all:** it now prints "no matching owner — not released" with exit 1. Before, it printed "released" with exit 0. A `release && …` chain stops, and the message is misleading.
+- **(b) A lock folder with no owner.txt** (a crash between `mkdir` and the write) can no longer be cleared by `release`. It waits 2 h, or someone deletes it by hand.
+- **(c) A successor chat** (a handoff or the account rota) cannot release its predecessor's hand-taken lock. That is arguably the intended safety, but shipping-steps merge step 4 still says "release deletes the folder whoever holds it", and gates-and-deploy (3) still says a plain `release`. Those documents are others' to read.
+- **Fix:** an absent folder prints "no lock to release" with exit 0. A refusal names the holder's first line and how to clear the lock when its run is surely over.
+- **Test:** CLI `release` on a fresh path gives status 0 and the message /no lock/.
+
+**F6 (low, pre-existing, narrowed):** the race between reading the owner and removing the folder remains. A stale-lock waiter could break and retake in that instant. The fix list's wording ("never widening") is met. Astra's rename-aside-and-verify would close it.
+
+## 3. Fixes with no test that would have failed before them
+
+- **Fix 12 (HP_SHOTS / HP_URL):** no test. Add a walk-trial.test.mjs check that both the Linux "Walk" step and the Windows "Serve and walk" step set both values from W_PICTURES and W_PORT. Or a fixture walk using lib.mjs on a non-default port and pictures folder.
+- **Fix 2:**
+  - the signal path's "never record" is untested (e.g. spawn `exec … -- node -e "setTimeout(()=>{},1e5)"`, send SIGINT where the platform allows, expect an empty history);
+  - `runAll`'s all-green versus failing-gate rule is untested;
+  - the hand release recording by default is only covered by the older in-process test.
+- **Fix 8:** "deleted only while it points at that commit" is checked only as the shape of the arguments, not as behaviour. That is acceptable.
+- **Fix 10:** tested only against the three refused words. The cases in F1 are untested.
+- **Fix 14's comment** needs no test.
+
+## 4. Missing cases a real chat would hit
+
+- **M1 = F2:** a failure before the run is identified.
+- **M2 = F1:** phone and both-size words.
+- **M3 — two sends with the same `--out`:** two sends started together with the same `--out` both pass the emptiness check. It runs minutes before the download, and the folder is not created until then. Their pictures mix.
+  - Fix: claim the folder at check time (a `mkdirSync` without recursive that fails if it exists, or a marker file).
+  - Test: two `main()` calls with one `out`, interleaved; expect the second to be refused.
+- **M4 — files the walk needs that GitHub's copy does not have:** a walk script that needs files outside the commit or outside GitHub's checkout passes every check on the PC and fails on GitHub. Examples: lib.mjs's `HP_STATE` saved world, whose default path is in the PC's scratchpad; anything under `docs/handpass/` or `docs/img/`, which the sparse checkout leaves out.
+  - Fix: refuse when HP_STATE is set, or when a listed script or a helper it imports uses `state:` or those folders.
+  - This belongs to step 1's design rather than this round.
+- **M5:** the route is decided (up to 2½ minutes of waiting) before the cheap refusals (untracked files, a used `--out`, phone words). A chat can wait, then be refused. Minor — reorder.
+
+## Tidiness note (filed, not fixed)
+
+- **Repeated:**
+  - `activeSends(runs)` is still worked out twice (walk-send lines 163–164).
+  - `releaseIfMine` is now only `release` with its arguments reordered.
+  - `oneLine` is rebuilt on every `tryTake`.
+  - `s.owner.split('\n')[0]` still appears many times.
+- **Unclear:**
+  - positional booleans (`release(LOCK, !failed)`, `releaseIfMine(LOCK, pid, code === 0)`);
+  - "when both copies know it" in the release comment means the owner's session and the caller's;
+  - the phone regex sits inside `sendForm`, with no note of which scripts' words it covers;
+  - the test fixture works out each fake command's action as `args[0]==='api' ? 'jobs' : args[1]`, which is fragile.
+- **Bigger than needed:**
+  - walk-send `main` is still one function of about 165 lines (route, checks, push, dispatch, wait, cancel, collect, clean-up), with a 60-line fake of git and gh in the test;
+  - the whole command line is now the kind, so the history file grows without limit (long playwright file lists, env-prefixed commands that never match each other) and is read whole on every `status`.
+
+Not a finding (D56): none — every point above concerns new data or behaviour going forward.
+
+## The guide read
+
+### Its brief
+
+You are a blind reader of a working-guide change. Read only: change no file, run no command that changes anything.
+Do not read `HANDOFF.md`, anything under `D:/raptor-work/381/` other than this brief, or any other reader's report.
+
+Repo: C:\Users\User\projects\Raptor\.claude\worktrees\al-traffic-lines-bug-check-ec060e, branch
+`claude/walk-trial-2-376`. The change: two commits, read together —
+`git show 537168125 b92a54268 -- .claude raptor-port/docs` (the second carries a fresh Fable's adjustments of the
+first's lines). Files: `.claude/rules/shipping.md` (the checks-lock bullet),
+`.claude/rules/decisions/how-we-work.md` (the D3994 line), `raptor-port/docs/how-we-work-when-needed.md` (the
+[CHECKS-ON-GITHUB] and [PC-PLACES] lines), `raptor-port/docs/shipping-steps.md` §The checks (the lock bullet and the
+new send-command bullet), `.claude/decisions-full/how-we-work.md` (D228's NARROWED mark).
+
+Why: two earlier blind reads of step 1 found these guide faults, kept whole in
+`raptor-port/docs/superpowers/briefs/2026-12-13-pc-places-step1-reads.md` (the B and C parts of each report): no
+guide said how to send a walk (its command, exits, running it in the background, naming the kind when taking the lock
+by hand); "if the wait passes" read as waiting 2½ minutes first; D3500's machine-minutes clause dropped from the page;
+"never held" missing "or counted"; "one test file" too broad; D228's mark not naming D3993. One proposed fix was NOT
+made: dropping D3994 from shipping.md's parallel-chats citation (the project's document check requires a line stating
+D228 to cite D3994, which narrows it).
+
+The rulings, in full: `grep -h '^| D3993 |\|^| D3994 |\|^| D228 |\|^| D3500 |' .claude/decisions-full/how-we-work.md`
+(the shell's grep — the Grep tool hides a long row). What the send command and the lock really do: the head comment of
+`raptor-port/scripts/ci/walk-send.mjs` and the usage line of `raptor-port/scripts/gatelock.mjs`.
+
+## The narrow brief
+For each change: does it say what its ruling (or the finding it answers) meant — no more, no less; does it contradict
+another guide or a ruling; does it drop a safeguard; does it add bulk. Is every fact in the steps true of the command?
+Rank each finding, with its place and the wording you would use. This is a read of documents only.
+
+Return everything in your final message.
+</content>
+</invoke>
+
+### Astra
+
+## Blind guide review — chat 381
+
+**Verdict — revise before approval.** I found two medium and three low issues across the two changes. The earlier wording corrections otherwise hold.
+
+### Medium
+
+**1. The checks — returning a walk to the PC**
+
+The instructions for outcomes 3, 4 and 5 can send a walk back to the PC without first securing the lock. The command never takes that lock. Another chat could still be running a check, or could have taken the lock since it was checked.
+
+**Suggested wording**
+
+> Before starting any walk on the PC, follow the lock rules above. A send never reserves the PC. For a walk split across several groups, take the lock first, even when the command reported the PC free.
+
+**2. The checks — starting the send in the background**
+
+The example relies on already being in the correct folder. A background command starts in the chat’s original folder. Following the example literally can therefore fail before the send starts.
+
+**Suggested wording**
+
+> Run in the background. Inside that command, first move to this working copy’s app folder using its full path. Commit every change first and choose a new or empty destination for the pictures.
+
+Prefix the existing command with the full-path folder change. The empty-folder requirement also prevents a refusal when repeating a walk.
+
+### Low
+
+**3. The checks — deciding when to send**
+
+The command also sends when the lock changes hands during a short wait, even if the new holder expects to finish soon. It stops waiting after 2½ minutes in total. Neither condition appears in the new instructions.
+
+**Suggested wording**
+
+> If the expected wait is within 2½ minutes, check again every 10 seconds. Send if the wait is longer, unknown or overdue, if the lock changes hands, or if 2½ minutes have passed and the PC is still busy.
+
+**4. Booked places — one browser-test file**
+
+The new wording says that one browser-test file books one place. The approved plan assigns a place for each browser running that file. A file using several browsers could therefore be counted too lightly.
+
+**Suggested wording**
+
+> One unit test file is a light job. A single browser-test file books one place for each browser it runs, as set out in the approved plan.
+
+**5. The checks — failed and interrupted runs**
+
+The new instructions correctly distinguish a successful release from a failed one. The following existing bullet still says that stopping a full run leaves its lock behind and requires immediate manual release. The command handles an ordinary interruption itself. A forced stop can leave the checks running.
+
+**Suggested wording**
+
+> After stopping a run, check whether its work has ended and whether you still hold the lock. If both are true, release it as failed. Never release another chat’s lock.
+
+### Changes that pass
+
+| Change | Assessment |
+|---|---|
+| Expected wait exceeding about 2½ minutes, or unknown | Correct. It removes the suggestion that every walk must wait first. |
+| Work needing nothing is never held or counted | Correctly restores D3994. |
+| Measuring and reporting private-project machine minutes | Correctly restores D3500. |
+| Naming the kind of run and excluding failed runs from its timing history | Correct. |
+| D228’s description of the current GitHub exception | Correctly names D3993 and preserves the later change to booked places. |
+| Retaining D3994 beside the parallel-chat rule | Correct. The document check requires the narrowing ruling there. |
+| Send outcomes 0–5 | Their meanings match the ordinary send command. The local lock safeguard in finding 1 still needs stating. |
+
+**Bulk:** The additional instructions earn their place. I would keep the operational detail in the shipping steps and leave the short guides short.
+
+**Scope:** Read-only document review. I checked the rulings, approved plan, both changes and the command behaviour. I ran no tests or walks, changed no files and read no other reviewer’s report.
+
+**Rulings:** none this session.
+
+### The fresh Opus
+
+Blind read of the [PC-PLACES] step 1 fix round (commits 537168125 and b92a54268, read together). This was a read of documents only. I changed no file. I did not open HANDOFF.md or any other reader's report.
+
+**Overall:** the round fixes all six faults it set out to fix:
+- the steps now give the send command, its exits, running it in the background, and `--kind` on `take`;
+- "if the wait passes" is now "the expected wait is over";
+- D3500's machine-minutes clause is back;
+- the D3994 line now says "never held or counted";
+- "one test file" is narrowed to "one unit test file";
+- D228's mark now names D3993.
+
+I checked every fact in the steps against the code of `walk-send.mjs` and `gatelock.mjs`, and each one is true:
+- 10-second rechecks, a 2½-minute cut-off, a 2-minute pickup, at most 2 sends, a 40-minute limit;
+- exits 5, 4, 3, 0, 1 and 2;
+- `--failed` skips the measurement, and deleting the folder by hand records nothing;
+- a kind with no history gives an unknown end, and an unknown end goes to GitHub;
+- a command killed in the foreground leaves its run and spare branch behind, because the clean-up step never runs.
+
+No safeguard is dropped and nothing contradicts a ruling outright. Two medium findings are about how the steps join up, not about whether any fact is true.
+
+## MEDIUM
+
+**M1. Following the steps in order traps the chat inside `take`, and two exits say "walk on the PC" without saying to take the lock first.**
+- Place: `raptor-port/docs/shipping-steps.md` §The checks, the lock bullet and the new send bullet.
+- The problem: the lock bullet says to take the lock before a fanned-out walk with `gatelock.mjs take …`. But `take` waits for as long as the lock is held (it checks every 30 s and never gives up). A chat with a finished desktop walk that follows the order literally sits inside `take` and never reaches the send command. Also, exit 5 ("the PC is free — walk it there now") and exit 4 ("walk it on the PC") say nothing about the lock. A fanned-out walk still needs it, and with exit 4 the lock may still be held.
+- Wording I would use, added to the send bullet: "Run it before `take` — `take` waits for as long as the lock is held. … Its exit: 5 the PC is free — take the lock (a fanned-out walk) and walk it there now; 4 … — walk it on the PC, taking the lock as above (wait if it is still held); …"
+
+**M2. A single finished walk script with the lock held: run it on the PC beside the lock, or send it?**
+- Place: `.claude/rules/shipping.md`, the checks-lock bullet, and the steps' no-lock bullet.
+- The problem: both say "one walk script on a build already served needs none". So the "Held: wait … a finished desktop walk script goes by itself to GitHub" clause seems to cover only walks that need the lock, i.e. fanned-out ones. A strict reader would run a single finished script on the PC beside a held lock.
+- On the other side:
+  - D3993 says send "when his PC will not be free".
+  - The send command sends whenever the lock is held, however many scripts.
+  - D3994's trial exists because walk pictures under load are not yet trusted.
+- This gap was there before this round; the round reworded the clause without closing it.
+- Wording I would use (if the host reads D3993 as covering single scripts) in shipping.md: "…one unit test file, a typecheck or one walk script on a build already served needs none — but a finished desktop walk script, one or several, finding the lock held goes by the steps' send command (D3993)." The same at the steps' no-lock bullet. If the host reads it the other way, the send bullet's heading should say "a fanned-out finished desktop walk".
+
+## LOW
+
+**L1. "it" now points at the wrong thing.**
+- Place: shipping.md, end of the lock bullet: "a stale lock: the steps (D228); booked places replace it once [PC-PLACES] is live (D3994)."
+- The fresh Fable's change from "this lock" to "it" makes "it" read as "a stale lock".
+- Wording: "booked places replace the checks lock once [PC-PLACES] is live (D3994)."
+
+**L2. "Finished" and "failed" overlap, and the code means "passed".**
+- Place: steps, the lock bullet: "`release` after a run that finished, `release --failed` after one that failed or stopped early", and "a kind not yet run to its end".
+- A run with failing tests both finished and failed. The code records only successful holds (`run` records when it passed, `exec` when its exit code is 0, and the expected end is the median of the last five successful holds).
+- Wording: "`release` after a run that passed, `release --failed` after one that failed or stopped early …"; "with no kind, or a kind with no passed run yet, it is unknown".
+
+**L3. `exec` also takes `--kind`, and the steps do not say so.**
+- Place: steps, the `exec` bullet.
+- Its usage line has `--kind <k>`; without it the command itself becomes its kind. A chat that uses `exec` for a walk may give each run a slightly different command, so the end stays unknown and every walk is sent.
+- Wording to add: "`exec` takes `--kind` too; without it the command itself is its kind."
+
+**L4. D3993's effect on D228 is in the mark's words only.**
+- Place: `.claude/decisions-full/how-we-work.md`, D228's mark, and D3993's row.
+- D228's mark now names D3993, but only in prose. The document check's pattern registers only "NARROWED … BY D3994". D3993's own row never says it narrows D228. Its "where it lives" cell does not list `.claude/rules/shipping.md` §The checks or `shipping-steps.md` §The checks, although both now state it.
+- Suggestion: add to D3993's row "narrows D228: a finished desktop walk script does not wait for the lock past about 2½ minutes", and add those two homes to its list. Whether D228 also needs its own "NARROWED 13 Dec 26 BY D3993" mark is the host's call, against how the check pairs marks.
+
+**L5. The restored [CHECKS-ON-GITHUB] clause is the agent's reading but is not marked as one.**
+- Place: `raptor-port/docs/how-we-work-when-needed.md`.
+- In D3500's row this clause sits under "Readings, the agent's". The same line marks D3993's readings as "told to him", but states this one as a plain rule. "For every check moved to GitHub" is also a small sharpening of D3500's general wording. It is faithful in effect, though.
+- Wording: "…; the agent's reading, told to him: the machine-minutes a private project would count, for every check moved to GitHub, are measured and told him before it goes private [D3500]."
+
+**L6. The new reading in the [PC-PLACES] line is not in D3994's row.**
+- Place: how-we-work-when-needed.md: "(a browser-test file books a place, the agent's reading)".
+- D3994's full row still lists the light jobs as "one test file", so the page and the row now disagree. The reading itself is sound and fits today's lock rule, under which a browser-test file builds and waits.
+- Suggestion: add the same reading to D3994's row, or list it to be told to him with the trial's figures.
+
+**L7. Small gaps in the send bullet (true, but incomplete).**
+- The command also sends if the lock's holder changes, or if the PC is still not free 2½ minutes after its first look.
+- Exit 0 is also a successful `--dry-run`.
+- Exit 2 also covers a refused form (a phone walk, a bad script or pictures folder).
+- Optional words: "…it sends — and also if the holder changes or the PC is still busy 2½ minutes after its first look."
+
+**L8. Bulk and layout.**
+- The steps' lock bullet and the new send bullet add about 15 lines; each line is needed, because these are the facts the earlier reads found missing.
+- The send bullet's last line ("…2 a wrong command. Not for a walk still being written…") and shipping.md's reflowed line run past the files' usual wrap width. Re-wrapping them would make the next diff easier to read.
+
+## Not findings (checked)
+- shipping.md's "if the expected wait is over about 2½ minutes or unknown" says what D3993 means ("will not be free within about 2½ minutes or the wait cannot be known"). An overdue holder counts as unknown in the code and in the status text.
+- The D3994 line ("never held or counted") and the [PC-PLACES] line's "one unit test file" match D3994 and its readings. The figures are the agents' call.
+- D228's mark now states correctly that, until booked places go live, the lock stands except that a finished desktop walk goes to GitHub rather than waiting.
+- Not dropping D3994 from shipping.md's parallel-chats citation is fine: D3994 does narrow D228.
+- The send bullet's limits match D3993 and its readings: not for a walk being written or fixed, a live walk or a phone walk; Windows only, which the command forces.
