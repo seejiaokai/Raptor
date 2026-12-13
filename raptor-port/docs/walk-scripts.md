@@ -20,6 +20,16 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   browser, as §8 does — no port and no server to start, and several walkers share one build. **Every new walk library
   takes its build folder and its picture folder from settings from its first line**, so an old script re-runs unchanged
   into a new folder and never over the run it is compared with (3 Nov 26).
+- **A walk's port is given out, never chosen** ([PC-PLACES] step 2, D3994): `node scripts/gatelock.mjs port --who
+  "<branch> — <walk>"` prints a free port from 4400–4449, held for this chat; serve the build there
+  (`npx vite preview --port <p> --strictPort`), run the script with `WALK_PORT=<p>`, then stop the server by its port
+  and free it, `node scripts/gatelock.mjs port --release <p>`. The traffic walk's driver stops without `WALK_PORT` or
+  `HP_URL`; `lib.mjs` and `trk-lib.mjs` still fall back to 4173 and 4180, which two chats can share by mistake.
+- **A late picture is re-taken** ([PC-PLACES] step 2): the three drivers write one line per picture to
+  `walk-lateness.jsonl` in its folder — how late the PC was running as it was taken — and, at the end, a `walk lateness:`
+  line on the error output naming each folder with a picture past the limit (`WALK_LATE_MS`, 250 ms until step 3
+  measures it). The scripts wait fixed times, so a late PC takes pictures too early: re-run that group before trusting
+  them.
 - **A new script's name carries its job's word and is proved free** — list the folder and search `docs/file-map.md`
   first. A write tool that answers "updated" to what was meant as a create is a stop (14 Oct 26: a new walk script went
   over the previous day's script of the same name, and was run and cited under it).
