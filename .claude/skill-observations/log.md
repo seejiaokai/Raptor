@@ -5100,3 +5100,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Suggested improvement:** In the section on dispatching a reviewer: write the brief, confirm the write succeeded (or read its first lines back), and only then start the reviewer, in a later step. Never put the brief's write and the reviewer's launch in one parallel batch.
 **Principle:** a hand-off by file is only as good as the file at the moment it is read; make the write and its check finish before anything that reads it starts.
 Met again 13 Dec 26 (chat 383, the same session): the brief for a fresh Fable helper reading D4000's rule lines was written and the helper started in one parallel batch; the write landed first and the read was sound, but only by luck. Guard proposed: a reviewer's launch never shares a batch with any write it reads — a default, not a judgement each time.
+
+### Observation 1348: A ruling-number clash with main checked only for the numbers the handoff named
+
+**Status:** OPEN
+**Date:** 13 Dec 26
+**Session context:** chat 388, bringing `main` into `claude/msq-s1-guard-340` (numbered past 1346-1347 seen on other branches)
+**Skill:** session-handoff (and the merge steps of `raptor-port/scripts/records-merge.mjs` / `backlog-archive.mjs --rulings --merge`)
+**Type:** open-source
+**Phase/Area:** bringing the main line into a long-lived branch; the handoff's "renumber these" list
+
+**Issue:** The handoff named two ruling numbers that clashed with main (D3993, D3994). The chat renumbered those two, committed, and started the merge; only then did a third clash (D3995: a different ruling under the same number on each side) show, in a backlog line main had added. The merge had to be aborted and redone after a second renumbering. The rulings merge tool works from git's staged sides, so it could not have repaired the clash after the fact. Meanwhile main moved again and a second bring-in was needed.
+**Suggested improvement:** Before any bring-in of main, run a check that lists every ruling number whose row was added on both sides since the merge base with different text (a short script comparing the rows of both sides, as chat 388's `clash.mjs` did), and renumber all of them in one commit before the merge starts; the handoff names the check, not a list of numbers, since the other side keeps adding rulings after the handoff is written. Claim the new numbers with the live chats first.
+**Principle:** A list of conflicts written at handoff time is a snapshot; before a merge, recompute conflicts from both sides at the moment of merging rather than trusting the list.
