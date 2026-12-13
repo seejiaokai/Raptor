@@ -116,3 +116,27 @@ changes the navigation counter, so the carried return is dropped) checked. Put t
 plans opens the same list and is not carried across ✓ Done (D3999 names a load). Filed in the item: **L1** — other
 week landings and the browser's own focus scroll ignore the foot bar; **L2** — the board reopened before the list closes.
 Its tidiness note, filed: the new foot line could read per branch; the bar's selector now lives in two files.
+
+## D4004 — the keyboard switch (chat 387, 13 Dec 26)
+
+His "Q1 yes" (D4004) restates D3999 with a keyboard switch of plans added. **Tier:** the closing round of this sheet's
+WALK check — the read's question, ruled, then fixed and re-walked (the order's §5, "a fix is new code"): no OIL,
+published record, saved data, permission or warning touched, no new control or surface.
+- **Red first:** three tests "D4004 (switch)" — the plans list's row, the banner's "Switch to this plan", Manage plans'
+  Select, each by the keys, then ✓ Done, then Later by the keys — failed on the build before the fix, the keys on the
+  page (commit 287621ca7; the D3999 block's titles renamed "D4004 (load)").
+- **Built:** Astra, the Model B trial (fd6318b62): `board.ts closeScheduler` no longer carries only a load's return;
+  the load/switch tag, then unread, removed. Its own checks: vitest planselector, draftsui, board 192 passed; build passed.
+- **Tests:** `e2e/lookbanner.spec.ts` whole through the checks lock — 110 passed.
+- **Re-walk of C1 for a switch** (a throwaway copy of the spec with a picture step, never committed; 1440×900, real keys):
+  load, plans list's row, banner, Manage plans — each lands on Friday's "Plan B" button on the week with the cyan ring,
+  the page not moved, picture right after Later and settled; a mouse Later after a switch moves nothing; 0 page errors.
+  Pictures `D:/raptor-work/387/walks/2026-12-13-d4004/` (20 pictures, 5 result files); the three deciding ones kept in
+  `raptor-port/docs/handpass/kept/2026-12-13-d4004/`.
+- **The read:** a narrow, fresh, blind Opus read of the fix (brief `D:/raptor-work/387/read-brief.md`, report
+  `D:/raptor-work/387/read-opus.md`): **no finding** — no reader of the old tag left; a week's switch, a day step, a
+  page change and a list closed before ✓ Done each drop the return; the D865 switch tests unaffected. Its lead, filed as
+  L3 in the item: a board opened by the keys (no test covers it; the same as a load). Its tidiness note, filed: the
+  ✓ Done comment no longer says the return must be "still current" (the check lives in `takeOilPlan`); the
+  "made on the board" check cannot fail today, a cheap guard.
+- **Rulings:** none new (D4004 was recorded by chat 382).
