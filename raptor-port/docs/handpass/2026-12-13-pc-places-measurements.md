@@ -82,3 +82,36 @@ unchanged); memory never fell below 11 GB.
 
 Tier: LOOK — no app file changed; the runs above are the check. Walk: the measurements themselves — 11 runs, 2,171 pictures,
 one group alone as the time-of-day check; 0 logs or pictures changed by load.
+
+## Step 4's measurement — his D4018 (chat 392, 13 Dec 26, 14:34–15:17 UTC)
+
+The three points the red team split on, by a Sonnet helper, the host checking. The traffic walk's six groups ran from a
+copy of `main` (no booking), so each load ran exactly as it would beside a walk under SIMPLE. Script, results, logs:
+`D:/raptor-work/392/` (`m392.mjs`, `runs/`, `brief-sonnet.md`; the rule for choosing, written before the figures:
+`decide.md`). The checks lock was held for parts 1 and 3; part 2 ran without it, as the branch's build waits behind it.
+His PC runs Bitdefender; Windows Defender is off.
+
+| Run | Load | Walks | The load |
+|---|---|---|---|
+| m0 | none — the baseline | 163 s, 6 of 6 clean | — |
+| p1-alone | full unit suite, alone | — | 699 s, 17,769 passed, 0 failed; processor 89% mean |
+| p1 | full unit suite beside the walks | 200 s (22% slower), 6 of 6 clean, logs as m0; 2 of 167 pictures differ | 725 s, 0 failed; processor 95% mean |
+| p3-alone | grid test, 8 workers × 8, alone | — | 1 round, 8 of 8 passed |
+| p3-8 | grid test at 8 beside the walks | 6 of 6 clean, 0 pictures differ | 2 of 20 rounds failed (1 test each, 2 of 160) |
+| p3-8and4 | grid tests at 8 and at 4 (two chats) beside the walks | 6 of 6 clean, 0 pictures differ | 4 of 16 and 5 of 18 rounds failed |
+| p2-main-alone / p2-branch-alone | 11 builds each, alone | — | `main` 5.2 s, branch 7.9 s; 0 failed |
+| p2-main-walks / p2-branch-walks | builds looping beside the walks | 6 of 6 clean, 0 pictures differ | `main` 5.3 s (33 builds), branch 7.9 s (22); 0 failed |
+
+- **Part 1 — a heavy run beside a walk:** no false failure in the suite (its 17,769 tests passed beside the walks as
+  alone) or in the walks. Of the two pictures that differ, one is a single faint line of pixels; the other
+  (`g3/13-after-badge`) is the same screen, same place, 7% dimmer — the closing window's fade caught a moment early under
+  95% load (`kept/2026-12-13-pc-places-step4/`). Same content, a timing catch, not a wrong screen — the host's judgement.
+- **Part 2 — what FULL adds to a build:** 2.7 s on every build (5.2 → 7.9 s, about half again), alone and beside walks
+  alike; 34 FULL builds, none failed — its compiled supervisor started every time under Bitdefender.
+- **Part 3 — browser tests beside walks:** the grid test at 8 workers fails falsely beside six walk browsers (about 1
+  test in 80); at 8 + 4 more often. Walks were never hurt. Step 3's "8 at most, booked as places" stands only if the
+  test's workers and the walk browsers share the 12 places — both versions' safeguards do; the grid test's own
+  unsteadiness stays [LW-GRID-WINDOW-UNSTEADY]'s. Its alone baseline is one round only.
+
+**Not measured:** whether FULL's shared record ever stalls every chat (it cannot show in 40 minutes); a live walk; a
+phone walk.
