@@ -1416,13 +1416,16 @@ for (const size of [{ width: 1000, height: 450 }, { width: 874, height: 402 }]) 
   })
 }
 
-/* ---- his D3999 (13 Dec 26, question C1 "B"): ✓ Done with the OIL list still up, then the list closed by the keys ------
-   A keyboard load on the board opens the OIL list; the board is closed by ✓ Done with the list still up; the list is
-   then closed by the keys. The board's selector is gone with the board: the keys go to that day's plans selector on Edit
-   Schedule's week, with the cyan ring (before D3999 they fell to the page — chat 377's walk, C8). Every keyboard close
-   of the list is read the same (the agent's reading); a mouse close still moves nothing. */
+/* ---- his D4004 (13 Dec 26, "Q1 yes" — it restates D3999, question C1 "B", whole, a keyboard switch added): ✓ Done with
+   the OIL list still up, then the list closed by the keys ---------------------------------------------------------------
+   A keyboard load or a keyboard switch of plans on the board opens the OIL list; the board is closed by ✓ Done with the
+   list still up; the list is then closed by the keys. The board's selector is gone with the board: the keys go to that
+   day's plans selector on Edit Schedule's week, with the cyan ring (before D3999 they fell to the page — chat 377's walk,
+   C8; after a switch they still did until D4004 — chat 382's read, Q1). Every keyboard close of the list is read the
+   same, and every keyboard switch on the board — the plans list's row, the banner's "Switch to this plan", Manage plans'
+   Select (the agent's readings); a mouse close still moves nothing. */
 for (const way of ['Later', 'Escape', 'mouse Later'] as const) {
-  test(`D3999: ✓ Done with the OIL list up, then ${way} — ${way === 'mouse Later' ? 'the keys not moved' : "the keys on the day's plans selector on the week"}`, async ({ page }) => {
+  test(`D4004 (load): ✓ Done with the OIL list up, then ${way} — ${way === 'mouse Later' ? 'the keys not moved' : "the keys on the day's plans selector on the week"}`, async ({ page }) => {
     await oilLoadReady(page)
     await page.locator('#schedBoard [data-planmenu="4"]').first().click()
     const pv = page.locator('[data-planpv]').first()
@@ -1448,5 +1451,33 @@ for (const way of ['Later', 'Escape', 'mouse Later'] as const) {
       await expect(page.locator('#eWeek [data-planmenu="4"]')).toBeFocused()
       expect(await page.locator('#eWeek [data-planmenu="4"]').evaluate(e => e.matches(':focus-visible')), 'with the cyan ring (the keys\' ring)').toBe(true)
     }
+  })
+}
+for (const door of ['plans menu', 'banner', 'Manage plans'] as const) {
+  test(`D4004 (switch): a keyboard switch (${door}) on the board opens the OIL list, ✓ Done, then Later by the keys — the keys on the day's plans selector on the week`, async ({ page }) => {
+    await oilLoadReady(page, true)                    // the board on Friday, Plan A in use; switching to Plan B puts the Training back
+    if (door === 'banner') {
+      await page.evaluate(() => { const w = window as any; w.setDayPreview(4, 'd:' + w.dayDrafts(4)[1].id) })
+      await page.locator('#schedBoard [data-draftgo="4"]').press('Space')
+    } else {
+      await page.locator('#schedBoard [data-planmenu="4"]').press('Enter')
+      if (door === 'plans menu') await page.locator('[data-plansel]').press('Enter')
+      else {
+        await page.locator('[data-planmanage]').press('Enter')
+        await page.locator('#draftsModal .tpl-tab').last().press('Enter')
+        await page.locator('#draftsModal').getByRole('button', { name: 'Select', exact: true }).press('Enter')
+      }
+    }
+    const win = tid(page, 'win-oilday')
+    await expect(win).toBeFocused()
+    await page.locator('#sbDone').click()             // the board closed with the list still up
+    await expect(page.locator('#schedBoard')).toBeHidden()
+    await expect(win).toBeVisible()
+    await tid(page, 'odl-later').press('Enter')
+    await expect(win).toHaveCount(0)
+    await settled(page); await settled(page)
+    await expect.poll(() => keysOn(page, 4), "the keys on Friday's plans selector, on the week").toEqual({ planMenu: true, onBoard: false })
+    await expect(page.locator('#eWeek [data-planmenu="4"]')).toBeFocused()
+    expect(await page.locator('#eWeek [data-planmenu="4"]').evaluate(e => e.matches(':focus-visible')), 'with the cyan ring (the keys\' ring)').toBe(true)
   })
 }
