@@ -40,6 +40,10 @@ beforeEach(() => { elogClear(); n = 0; seen = new Set(); setCurWeek('13/07/2026'
 const MET = { key: 'a:1.3.0', lbl: 'Programme · MET' }
 const SODB = { key: 'a:1.5.0', lbl: 'Programme · SODB' }
 const BRIEF = { key: 'a:1.7.0', lbl: 'Programme · MASS BRIEF' }
+/* A programme row is a crowd: each man taken off or added there is one (D113, as "N pending" counts it — D3956). A
+   replacement that counts ONE needs one seat: VIPER 1's front seat (Tuesday, wave 1, line 1, jet 1), stored by position,
+   so the count reads it as its lines left it. */
+const SEAT = { key: '1.0.0.0.p', lbl: 'VIPER 1 · FCP' }
 const undo = (steps: string[], x: Partial<ELogRow> = {}) => row({ lbl: 'Undo — x', sect: 'day', rv: 'undo', steps, ...x })
 const redo = (steps: string[], x: Partial<ELogRow> = {}) => row({ lbl: 'Redo — x', sect: 'day', rv: 'redo', steps, ...x })
 /* Hex moves Bane from MET to SODB — one step, two lines */
@@ -102,8 +106,11 @@ describe('the design\'s cases — a move, its put-back, Undo and Redo (D3466, D3
     put(row({ ...MET, from: 'bane', to: 'hex' }), row({ ...SODB, from: 'hex', to: 'bane' }))
     expect(fresh(), 'a swap').toBe(2)
     elogClear(); n = 0
+    put(row({ ...SEAT, from: 'bane', to: 'hex' }))
+    expect(fresh(), 'a replacement in one seat').toBe(1)
+    elogClear(); n = 0
     put(row({ ...MET, from: 'bane', to: 'hex' }))
-    expect(fresh(), 'a replacement').toBe(1)
+    expect(fresh(), 'the same on a programme row, a crowd: one off and one on (D113)').toBe(2)
   })
   it('a seeded account that never marked: the net of what others changed and still stands, not a count of lines', () => {
     put(...move('p.s1'), row({ ...BRIEF, from: '—', to: 'pike' }), row({ ...BRIEF, from: 'pike', to: '—' }), row({ key: 'ap:1.1.str', lbl: 'Programme · MASS BRIEF · start', from: '06:00', to: '06:15' }))
@@ -131,11 +138,11 @@ describe('your own changes (D3954, D3955 — the design\'s Q1, Q2, the walk\'s F
     expect(fresh(), 'MASS BRIEF itself counts nothing: he set it himself').toBe(0)
   })
   it('Saber puts Viper on a seat; Hex replaces him with Tally: 1 new', () => {
-    put(mine({ ...BRIEF, from: '—', to: 'viper' }), row({ ...BRIEF, from: 'viper', to: 'tally' }))
+    put(mine({ ...SEAT, from: '—', to: 'viper' }), row({ ...SEAT, from: 'viper', to: 'tally' }))
     expect(fresh()).toBe(1)
   })
   it('alternating: Saber P1, Hex P2, Saber P3, Hex changes P1 → Saber 2 new, Hex 1; Saber marks → 0; Hex Undoes his P1 change → Saber 1', () => {
-    put(mine({ ...MET, from: '—', to: 'bane', step: 'p.s1' }), row({ ...SODB, from: '—', to: 'hex', step: 'p.s2' }), mine({ ...BRIEF, from: '—', to: 'pike', step: 'p.s3' }), row({ ...MET, from: 'bane', to: 'tally', step: 'p.s4' }))
+    put(mine({ ...SEAT, from: '—', to: 'bane', step: 'p.s1' }), row({ ...SODB, from: '—', to: 'hex', step: 'p.s2' }), mine({ ...BRIEF, from: '—', to: 'pike', step: 'p.s3' }), row({ ...SEAT, from: 'bane', to: 'tally', step: 'p.s4' }))
     expect(fresh(), 'Saber: P2 and P1').toBe(2)
     const forHex = (r: ELogRow) => !!r.pid && r.pid !== HEX
     expect(dayCounts(forHex)[TUE]!.fresh, 'Hex: P3 — Saber\'s P1 he has since set himself').toBe(1)

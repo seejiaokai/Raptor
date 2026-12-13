@@ -543,7 +543,8 @@ describe('the count after another person edits the day', () => {
     writeText('ff:4.0.' + i + '.msn', 'ACM')
     writeText('fr:4.0.' + i + '.0', 'DS for EAGLE')
     await settle()
-    expect(setMissionRole(roleTarget(FRI, fs[i].rid)!, 'red').ok).toBe(true)
+    // the result may also be "queued", which has no `ok`: the answer must have been written now
+    expect(setMissionRole(roleTarget(FRI, fs[i].rid)!, 'red')).toMatchObject({ ok: true })
     press({ ldel: '4.0.' + i + '.0' })
     await settle()
     as('saber')
