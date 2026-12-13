@@ -36,6 +36,9 @@ import type { CommitEnvelope, Change } from '../command/types'
 import { ELOG, logAction, keyLabel, elogStepId, elogStepUnits, type LineAt } from '../engine/editlog'
 import { stepSeqs } from '../undo/timeline'
 import { parseHideDetail } from '../engine/hidedetail'
+import { hideKey } from '../engine/warnhide'
+import { workingWarn } from '../engine/validate'
+import { ridKey, rowIdsOfKey } from '../engine/rowids'
 import { decodeRoleId, roleAnswerName, roleSideWord } from '../engine/mission-role'
 import type { RoleIdentity } from '../engine/mission-role'
 import { DAYS } from '../engine/data'
@@ -808,7 +811,13 @@ export function changeLinesFor(env: CommitEnvelope): void {
         const after = Array.isArray(change.after) ? change.after : []
         const unchanged = new Set(h.hidden ? before : after)
         const key = (h.hidden ? after : before).find(k => !unchanged.has(k))
-        logAction(h.di, `Warning · ${h.words}`, { sect: 'day', from: h.hidden ? 'flagged' : 'hidden', to: h.hidden ? 'hidden' : 'flagged again', ...(key ? { pl: `hide:${key}`, pv: h.hidden ? ['', 'h'] : ['h', ''] } : {}) })
+        // C4: keep the owning row while it still exists. A clash, a shared
+        // warning or a whole-day issue has no single row to take it away.
+        const matches = (workingWarn().byDay[h.di]?.warns || []).filter((w: unknown) => hideKey(w) === key)
+        const w = matches.length === 1 && matches[0]
+        const owner = w?.key && !w.also && !w.items?.length && rowIdsOfKey(ridKey(w.key, DAYS)).at(-1)
+        const pl = owner ? `hide-row:${owner}:${key}` : `hide:${key}`
+        logAction(h.di, `Warning · ${h.words}`, { sect: 'day', from: h.hidden ? 'flagged' : 'hidden', to: h.hidden ? 'hidden' : 'flagged again', ...(key ? { pl, pv: h.hidden ? ['', 'h'] : ['h', ''] } : {}) })
       }
     }
     /* A NOTE MADE PUBLIC, OR SCHEDULER-ONLY AGAIN (D1588 — saved with the note and shared). The choice is everyone's now,

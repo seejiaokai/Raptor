@@ -95,7 +95,7 @@ export type ELogRow = {
      added or removed, a cancel, an input's own change, a warning hidden — had none, so its put-back could never net to
      nothing. A keyed line can also distinguish the field or note within a shared address. A keyless line without them (kept before
      12 Dec 26 — demo data, D56) is its own place and counts while unseen, as it always did */
-  pl?: string         // the netting place: `row:<rid path>` (several rows of one line joined by `|`), `cx:<rid key>`, `hide:<mute key>`, `inp:<iid>[:<field>]`, `sign:<role>`, `note:<rid>`, `role`, `fly`, `wave`
+  pl?: string         // the netting place: `row:<rid path>` (several rows of one line joined by `|`), `cx:<rid key>`, `hide:<mute key>` or `hide-row:<rid>:<mute key>`, `inp:<iid>[:<field>]`, `sign:<role>`, `note:<rid>`, `role`, `fly`, `wave`
   pv?: [string, string] // the place's value before and after, where `from` / `to` are words and not the value ('' — not there / off)
   key: string        // the slot key, '' for a structural note
   lbl: string         // WHAT it was, in words — frozen at log time, see below

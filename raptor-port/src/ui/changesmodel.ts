@@ -575,15 +575,17 @@ function netAll(dates: string[], isNew: IsNew, undone = undoneSteps()): CLine[] 
 type Place = {
   id: string
   kind: 'key' | 'pl' | 'sg' | 'ver' | 'role' | 'line'
-  date: string | null      // one projection per day, including each day of an input
+  date: string | null      // an input detail has no date until it is counted
+  input?: string           // the presence place shared by this input's details
+  warningRow?: string      // only when a single row owns the warning
   field?: string
   key: string              // the cell's stored key / the `pl` place / the sign-off box's role
   first: string            // where it stood before the first line kept
   cur: string
-  evs: { to: string; known: boolean; row: ELogRow }[]
+  evs: { to: string; known: boolean; row: ELogRow; silent?: boolean }[]
 }
 /* one change of one place, kept by its step so an Undo can play it back and a Redo forward */
-type Op = { place: Place; fwd: (cur: string) => string; back: (cur: string) => string; quiet?: boolean }
+type Op = { place: Place; fwd: (cur: string) => string; back: (cur: string) => string; quiet?: boolean; detail?: ELogRow }
 type NewPlace = { p: Place; from: string; to: string; rep: ELogRow; coveredByRow?: boolean }
 const NOCUT = new Map<string, number>()
 /* the day's issued versions standing, as one value: published one after another, a withdrawal taking off the newest of
@@ -623,6 +625,7 @@ function owners(p: Place): string[] {
   if (p.kind === 'key') return rowIdsOfKey(p.key)
   if (p.kind !== 'pl') return []
   if (p.key.startsWith('note:')) return [p.key.slice(5)]
+  if (p.warningRow) return [p.warningRow]
   if (p.key.startsWith('cx:')) return rowIdsOfKey(p.key.slice(3))
   if (p.key.startsWith('row:')) return p.key.slice(4).split('.').slice(0, -1)
   return []
@@ -632,7 +635,8 @@ function newPlaces(isNew: IsNew): NewPlace[] {
   const wk = weekDates(CURWEEK), inWk = new Set(wk)
   const places = new Map<string, Place>()
   const byStep = new Map<string, Op[]>()
-  const undone = new Set<string>()
+  const undone = new Set<Op>()
+  const knownEdit = new Map<string, number>()
   const at = (id: string, kind: Place['kind'], date: string | null, key: string, first = ''): Place => {
     let p = places.get(id)
     if (!p) { p = { id, kind, date, key, first, cur: first, evs: [] }; places.set(id, p) }
@@ -640,7 +644,9 @@ function newPlaces(isNew: IsNew): NewPlace[] {
   }
   for (const r of ELOG.rows) {
     const dates = wk.filter(d => rowTouches(r, d))
-    if (!dates.length) continue
+    // C2: the input can leave even this week, change there, then return.
+    const input = r.iid && r.pl?.startsWith(`inp:${r.iid}:`) ? 'inp:' + r.iid : undefined
+    if (!dates.length && !input && !r.rv) continue
     const known = !isNew(r)
     /* AN UNDO'S OR A REDO'S LINE: its steps' changes played back, or forward again, as this line's own */
     if (r.rv) {
@@ -648,17 +654,16 @@ function newPlaces(isNew: IsNew): NewPlace[] {
         const un = r.rv === 'undo'
         // A1 (D3466): one reversal line per run of dates. Only its own days inherit its seen state.
         const ops = byStep.get(s) || []
-        for (const date of dates) {
-          const id = date + '|' + s
-          if (un === undone.has(id)) continue
-          for (const op of un ? ops.slice().reverse() : ops) {
-            if (op.place.date !== date) continue
-            const to = (un ? op.back : op.fwd)(op.place.cur)
-            op.place.evs.push({ to, known: op.quiet || known, row: r })
-            op.place.cur = to
-          }
-          if (un) undone.add(id)
-          else undone.delete(id)
+        for (const op of un ? ops.slice().reverse() : ops) {
+          // Replay a shared detail once, on the run the input returns to.
+          const date = op.place.date ?? (un ? op.detail?.wdate ?? op.detail?.date : op.detail?.date)
+          if (!date || !rowTouches(r, date) || un === undone.has(op)) continue
+          const to = (un ? op.back : op.fwd)(op.place.cur)
+          op.place.evs.push({ to, known: op.quiet || known, row: r })
+          op.place.cur = to
+          if (known && op.place.kind !== 'sg') knownEdit.set(date, r.seq)
+          if (un) undone.add(op)
+          else undone.delete(op)
         }
       }
       continue
@@ -668,17 +673,18 @@ function newPlaces(isNew: IsNew): NewPlace[] {
     const set = (p: Place, to: string, from?: string, quiet?: boolean) => {
       const prev = from ?? p.cur
       p.evs.push({ to, known: quiet ? true : known, row: r }); p.cur = to
-      ops.push({ place: p, fwd: () => to, back: () => prev, ...(quiet ? { quiet } : {}) })
+      ops.push({ place: p, fwd: () => to, back: () => prev, ...(quiet ? { quiet } : {}), detail: p.input ? r : undefined })
     }
     const sign = signLine(r, wk, NOCUT), pubV = publishVer(r), wdV = pubV ? '' : withdrawVer(r)
     if (sign) {
       const date = wk[sign.di]!
       for (const role of sign.role ? [sign.role] : (SIGN_ROLES as any[]).map(x => String(x[0]))) {
         const box = at(`sg|${date}|${role}`, 'sg', date, role, r.pv?.[0])
-        // A23, B4 (D3466): the box can empty without a history line, even on an unseen edit.
-        // Compare later signatures with what the box showed just before the press. The edit still counts separately.
+        // A23, B4, C1: an edit can empty the box without a line. Only a known edit changes
+        // what the viewer last knew. An unseen one can still explain a return to empty.
         if (r.pv && box.cur !== r.pv[0]) {
-          box.evs.push({ to: r.pv[0], known: true, row: r })
+          const seen = (knownEdit.get(date) || 0) > (box.evs.at(-1)?.row.seq || 0)
+          box.evs.push({ to: r.pv[0], known: seen, silent: true, row: r })
         }
         set(box, r.pv?.[1] ?? (sign.signed ? signedName(r, role) : ''), r.pv?.[0])
       }
@@ -691,18 +697,29 @@ function newPlaces(isNew: IsNew): NewPlace[] {
       set(cell, r.pv?.[1] ?? EMPTY(r.to), from)
     } else if (r.pl) {
       const from = r.pv?.[0] ?? EMPTY(r.from), to = r.pv?.[1] ?? EMPTY(r.to)
+      const rejection = input && r.pl === input + ':filed' && (from === 'r' || to === 'r')
+      if (input && !rejection) {
+        const detail = at(r.pl, 'pl', null, r.pl, from)
+        detail.input = input
+        set(detail, to, from)
+      }
       for (const date of dates) {
-        const write = (key: string, a: string, b: string) => set(at(date + '|' + key, 'pl', date, key, a), b, a)
+        const write = (key: string, a: string, b: string) => {
+          // The same mute key still pairs with a flag-again line kept without a row id.
+          const warning = /^hide-row:([^:]+):/.exec(key)
+          const id = warning ? 'hide:' + key.slice(warning[0].length) : key
+          const place = at(date + '|' + id, 'pl', date, id, a)
+          if (warning) place.warningRow = warning[1]!
+          set(place, b, a)
+        }
         // A22 (D3466, D3956): entering or leaving a day changes presence there, just like filing or deletion.
-        // Only the days in both spans have a change of dates on a continuing input.
         if (r.iid && r.pl === `inp:${r.iid}:dates` && r.wdate) {
           const before = rowTouches({ date: r.wdate, end: r.wend }, date)
           const after = rowTouches({ date: r.date, end: r.end }, date)
           if (before !== after) write('inp:' + r.iid, before ? '1' : '', after ? '1' : '')
-          else write(r.pl, from, to)
-        } else if (r.iid && r.pl === `inp:${r.iid}:filed` && (from === 'r' || to === 'r')) {
+        } else if (rejection) {
           write('inp:' + r.iid, from === 'r' ? '' : '1', to === 'r' ? '' : '1')
-        } else {
+        } else if (!input) {
           for (const pl of r.pl.startsWith('row:') ? r.pl.split('|') : [r.pl]) write(pl, from, to)
         }
       }
@@ -726,14 +743,15 @@ function newPlaces(isNew: IsNew): NewPlace[] {
       /* a line with no place is its own: there once kept, gone again only when its step is undone */
       for (const date of dates) set(at(`l|${date}|${r.seq}`, 'line', date, String(r.seq)), '1', '')
     }
+    if (known && (r.key || r.iid || r.pl?.startsWith('row:') || r.pl?.startsWith('cx:') || r.pl?.startsWith('hide'))) {
+      for (const date of dates) knownEdit.set(date, r.seq)
+    }
     if (r.step && ops.length) byStep.set(r.step, [...(byStep.get(r.step) || []), ...ops])
   }
   // A25 (D3954): to edit a detail you had to know its row existed. Keep the last such observation
   // separately so that a later deletion is still new, without marking the other details seen.
   const observed = new Map<string, number>()
   const parents = (p: Place) => {
-    const input = p.kind === 'pl' && /^(inp:[^:]+):/.exec(p.key)
-    if (input) return [p.date + '|' + input[1]]
     return owners(p).map(id => p.date + '|row:' + id)
   }
   const parentId = (p: Place) => p.key.startsWith('row:')
@@ -746,9 +764,13 @@ function newPlaces(isNew: IsNew): NewPlace[] {
   for (const p of places.values()) {
     const r = p.evs[lastKnown(p)]?.row
     if (!r) continue
-    // B2 (D3954): details from the same save are listed on days the input left, too.
-    // They show the input was present only on the days it still covered after that save.
-    if (p.date && r.iid && !r.rv && !rowTouches({ date: r.date, end: r.end, days: r.days }, p.date)) continue
+    // B2: a known save shows presence only on its resulting span. Reversals have
+    // their own presence operations for each day entered or left.
+    if (p.input && !r.rv) for (const date of wk) {
+      if (!rowTouches({ date: r.date, end: r.end, days: r.days }, date)) continue
+      const id = date + '|' + p.input
+      observed.set(id, Math.max(r.seq, observed.get(id) || 0))
+    }
     for (const id of parents(p)) observed.set(id, Math.max(r.seq, observed.get(id) || 0))
   }
   // A21d (D3461): a new row already accounts for its cells. A removed row takes its details with it.
@@ -784,24 +806,36 @@ function newPlaces(isNew: IsNew): NewPlace[] {
       const gone = !p.cur && !present(p.date!, rid)
       const added = p.cur && !from && k < n - 1
       if (gone || added) covered.add(id)
-    } else if (p.kind === 'pl' && /^inp:[^:]+$/.test(p.key) && !p.cur) covered.add(id)
+    }
     if (k === n - 1) continue
     let to = last.to
     if (p.kind === 'sg') {
       to = boxNow(p.date!, p.key)
       // A21f (D3466): only old signatures lack an id. Keep the historical label for those.
       if (!p.evs.some(e => e.row.pv)) to = String(PEOPLE[to]?.cs || to)
+      if (p.evs.some((e, i) => i > k && e.silent && e.to === to)) continue
     } else if (p.kind === 'key') to = liveCell(p)
     else if (p.kind === 'pl' && p.key.startsWith('note:')) {
       const note = DAYS[wk.indexOf(p.date!)]?.notes?.find((x: { rid: string }) => x.rid === p.key.slice(5))
       to = note?.t || ''
     }
-    if (from !== to) out.push({ p, from, to, rep: last.row })
+    if (from === to) continue
+    if (p.input) {
+      // C2 (D3466, D3956): compare once, count on the days still covered. With
+      // no entry or exit on a day, the original detail's span still applies.
+      for (const date of wk) {
+        const presence = places.get(date + '|' + p.input)
+        if (presence ? presence.cur : rowTouches(p.evs[0]!.row, date)) {
+          out.push({ p: { ...p, date }, from, to, rep: last.row })
+        }
+      }
+    } else out.push({ p, from, to, rep: last.row })
   }
   // A21d, A26 (D172): even when a new row covers a puck in the count, the puck keeps its own tag.
-  // B3: a Blue/Red answer names only its formation. Removing the wave removes that formation too.
+  // B3, C4: a wave can take the formation with its answer, or a parent its row with a warning.
   for (const x of out) x.coveredByRow = parents(x.p).some(id => covered.has(id))
     || (x.p.kind === 'role' && !!x.p.date && !present(x.p.date, x.p.key))
+    || (!!x.p.warningRow && !!x.p.date && !present(x.p.date, x.p.warningRow))
   return out
 }
 const placeOn = (x: NewPlace, d: string) => x.p.date === d

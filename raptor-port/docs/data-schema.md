@@ -536,26 +536,26 @@ the steps it reversed — the step and every change the app folded into it. The 
 database step: `step` a text column, `rv` a choice, `steps` a short list (usually one). A line saved before 11 Dec 26 has
 none and counts as it always did.
 
-**Since 12 Dec 26 ([DRAFT-COUNT-HANDOVER] step (2), the count — his D3466, D3954–D3957):** a line that names no cell (no
-`key`) may carry its PLACE, `pl`, and its values there, `pv` — two optional fields, written only by the line's own writer
-through `logAction` (no new record, no new command), read back by `elogLoad`:
-- `pl` — a short text: `row:<rid path>` for a row added or removed (the row's stable hidden ids, parent first —
-  `<wave>.<formation>.<jet>`, `<duty block>.<row>`, or one id; several rows of one line joined by `|` — "Line added" is
-  its formation and its jet; `src/ui/board.ts logRow`); `cx:<the marked key by its rows' ids>` for a cancel or a restore
-  (`board.ts cxCommit`); `hide:<the warning's words>` for a warning hidden or flagged again; and for an input's own line
-  (`src/state/changelines.ts inputLines`) `inp:<iid>` (filed, deleted), `inp:<iid>:<detail>` (one of `whose`, `type`,
-  `dates`, `times`, `title`, `to`, `remarks`, `till`, `filed`, `oil`, `docs`, `cx`, `flag`, `info`, `late`, `offer`) or
-  `inp:<iid>:p:<person id>` (one person put in or taken out).
-- `pv` — `[before, after]`, two short texts, only where the line's `from` / `to` are words and not the value: `''` for
-  "not there / off", `'1'` there, `'cx'` cancelled, `'h'` hidden; a documents line keeps the two lists of document ids.
-  Without it the place's values are the line's own `from` / `to`.
+**Since 12 Dec 26 ([DRAFT-COUNT-HANDOVER], D3466, D3954–D3957)** both cell edits (`logEdit`, with a `key`) and actions
+(`logAction`) can carry two optional fields. `pl` names the place. Where the displayed `from` and `to` need more detail,
+`pv` holds the underlying values as two strings, `[before, after]`. `elogLoad` keeps both fields on the same line.
 
-The day's "N new" reads them (`src/ui/changesmodel.ts newPlaces`: what you last knew against what stands now, place by
-place — a thing added and removed, or cancelled and restored, by someone else and never seen, counts nothing; one
-input's lines count once). Nothing a person reads is made from them. A Leave War decision's line, a Quals line, a
-posting, "sorted", a template applied and an OIL switch carry none: each such line is its own place, new until seen. At
-the database step: `pl` a text column, `pv` two short text columns. A line saved before 12 Dec 26 has neither and counts
-while unseen, as it always did (demo data — D56).
+- A cell keeps its `key`. A day's note also stores `note:<rid>`, and the role and Flies switches sharing an address
+  store `role` and `fly` respectively. A wave heading (`wl:`) stores `wave` when the wave is found. Each value in `pv`
+  joins label, night, kind, standalone and noconf with `␟`, using 1 or 0 for the switches (`restore.ts waveValue`).
+- A row added or removed stores `row:<rid path>`, parent first, e.g. `<wave>.<formation>.<jet>`. A line naming several
+  rows joins their places with `|`. Presence is `'1'` or `''`. A cancel or restore stores `cx:<rid key>` and values
+  `cx:<trimmed reason>` or `''` (`src/ui/board.ts`). A signature stores `sign:<role>` and person ids or `''`.
+- A warning hidden or flagged again stores `hide:<mute key>` or, for a warning traced to one row,
+  `hide-row:<rid>:<mute key>`. Its values are `'h'` and `''`. A clash's mute key includes both items.
+- An input stores `inp:<iid>` for filing or deletion (presence as above), or `inp:<iid>:<detail>` for `people`, `type`,
+  `dates`, `times`, `title`, `to`, `remarks`, `till`, `filed`, `oil`, `docs`, `cx`, `flag`, `info`, `late` or `offer`
+  (`src/state/changelines.ts inputLines`). Each membership line carries both complete sorted lists of person ids as
+  JSON. Date spans and OIL answers also use JSON. Documents carry comma-separated ids. Title, destination, remarks
+  and filing carry their underlying text or code, with `''` for empty.
+
+Lines saved before 12 Dec 26 have neither field (demo data, D56). The database plan gives `pl` one text column and
+`pv` two text columns.
 
 `{ seq, t, who, pid, di, date, end?, wdate?, wend?, iid?, sect?, step?, rv?, steps?, pl?, pv?, key, lbl, from, to }` — the line's number (only rises,
 kept across a reload), wall-clock, display name (from `HOOKS.whoami()` — the signed-in CALLSIGN since `[ACCOUNTS]`, 26 Sep
