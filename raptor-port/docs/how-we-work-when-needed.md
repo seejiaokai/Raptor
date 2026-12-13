@@ -81,7 +81,7 @@ a converted area). His words and the readings he was told are in the full rows,
 
 ## Multi-squadron reads and one-offs
 
-- Multi-squadron fix reads: Astra stopped by its service is accepted — saved findings reproduced, no stand-in, brief never reworded, read listed partial [D2232].
+- Multi-squadron fix reads: Astra stopped by its service is accepted — saved findings reproduced, no stand-in, brief never reworded to get past the stop, read listed partial; only the look-back's catch-up reads of that build reword its brief — in plain behaviour words, what the app must do, never how someone could abuse it, the same facts [D3968].
 - Multi-squadron: a fault a fix meant to close, come back, is Fable's to fix, new ones Opus's [D2233] — during the Model B trial Astra's, the ordinary and medium-risk ones (the agent's reading) [D3991]; Fable samples a batch, a full review on his word if it finds faults [D2234]; batch 1's: Fable and a fresh Opus, blind, each reads the rest and says where its shape breeds faults [D2235, D2234]; every read keeps all its readers, none cut for cost [D2236]; its three core files read whole by Astra, a fresh Opus and the security reader [D2237]; its open faults fixed by reshaping where they come from first, the plan read by Astra, a fresh Opus and Fable [D2238].
 
 - Talon's rehearsal 2: two Opus chats at once, no Sonnet [D3422].
@@ -92,7 +92,7 @@ a converted area). His words and the readings he was told are in the full rows,
 
 - The batch's bring-in of `main` on 30 Nov: the full tests, GitHub's run and one fresh, blind Opus reader of the eight screen files both sides changed and the renumbered rulings; no Fable [D2999].
 
-- One-off, the draft count's re-walk: Astra walks it whole, no Sonnet — from the walkers' briefs only, never its own code read; about five scenarios first, the host opening their pictures before it goes on; the host reproduces every finding; every known fault kept, what passed and the fixes do not touch skipped [D3966].
+- One-off, the draft count's re-walk: two Sonnet walkers and Astra as a third, Sonnet's walk signing off — Astra from the walkers' briefs only, never its own code read; about five scenarios first, the host opening their pictures before it goes on; the host reproduces every finding; every known fault kept, to prove each fix on screen, what passed and the fixes do not touch skipped [D3968].
 
 - One-off, the draft count's fix round: Astra builds it; the risky fixes — how the change history is saved or "new" counted, the published record, the security fix — read by a fresh, blind Fable and a fresh, blind Opus, the lower-risk ones by a fresh, blind Opus alone; nothing owed; the sorting his, confirmed [D3967].
 

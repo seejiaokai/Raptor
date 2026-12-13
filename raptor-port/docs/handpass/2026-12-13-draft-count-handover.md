@@ -48,10 +48,12 @@ rows: `.claude/decisions-full/scheduler.md`. No clash between them found: D3501 
 | D169 / D211 | Members see the full change history, read only | |
 | D785 | A scheduler is always an admin — no scenario for a scheduler who is not | n/a |
 
-**How this check's fix round and re-walk run — his two one-offs, given to chat 379 on 13 Dec 26, recorded by chat 380:**
-D3966 — Astra walks the re-walk whole, no Sonnet walker: from the walkers' briefs only, never its own code read; about
-five scenarios first, the host opening their pictures before it goes on; the host reproduces every finding; every known
-fault kept, what passed and the fixes do not touch skipped. D3967 — Astra builds the fix round; the risky fixes (how the
+**How this check's fix round and re-walk run — his two one-offs, given to chat 379 on 13 Dec 26, recorded by chat 380;
+the re-walk's changed by his D3968 the same day, recorded by chat 386:**
+D3968 (replacing D3966, under which Astra walked alone) — the re-walk is two Sonnet walkers and Astra as a third, Sonnet's
+walk signing off: Astra from the walkers' briefs only, never its own code read; about five scenarios first, the host
+opening their pictures before it goes on; the host reproduces every finding; every known fault kept, to prove each fix on
+screen, what passed and the fixes do not touch skipped. D3967 — Astra builds the fix round; the risky fixes (how the
 change history is saved or "new" counted, the published record, the security fix) are read by a fresh, blind Fable and a
 fresh, blind Opus, the lower-risk ones (the four browser tests' expectations, the heading's measurements and button
 width, comments) by a fresh, blind Opus alone; nothing owed.
