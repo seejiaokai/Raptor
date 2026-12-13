@@ -25,8 +25,12 @@ import { ManningSheet } from '../leavewar/ui/ManningSheet'
 import { OpenDatesSheet } from '../leavewar/ui/OpenDatesSheet'
 import { ReqNameForm } from '../leavewar/ui/ReqNameForm'
 import { globalUndo, globalRedo } from '../undo/timeline'
-import { withThird, PID, ACCT, SIGN } from '../test-support/msq-world'
-import { apprMode, askLw, setApprMode, subscribeLwNav } from '../leavewar/ui/lwnav'
+import type { UndoEntry } from '../undo/types'
+import { _snapView } from '../state/undo-wire'
+import { commitSetDayApproved } from '../state/sched-commit'
+import { dayApproved, signOf } from '../engine/publish'
+import { withThird, signInAs, PID, ACCT, SIGN } from '../test-support/msq-world'
+import { apprMode, apprStepAsked, askLw, setApprMode, subscribeLwNav } from '../leavewar/ui/lwnav'
 import { updateAccount, signIn, sessionFor } from '../state/accounts'
 import { SESSION, ME, setSession, setMe } from '../state/auth'
 import { notify } from '../state/store'
@@ -35,7 +39,7 @@ import { PEOPLE } from '../engine/people'
 import { homeOn, todayIso } from '../state/units'
 import { setWarSheetsProbe, UNSAID, warSheetCounts } from '../state/guard'
 import { setConflictChecker } from '../command'
-import { getState as lwState, createWar, loadWars, rawState, grantOil, grantTo, awardsOnDay, setCell, holidayAdd } from '../leavewar/state/store'
+import { getState as lwState, createWar, loadWars, rawState, grantOil, grantTo, awardsOnDay, setCell, holidayAdd, selectWar } from '../leavewar/state/store'
 import { holidaysIn } from '../leavewar/sync'
 import { elevenCounters } from '../leavewar/testkit'
 import { isUnread } from '../state/noticeseen'
@@ -122,6 +126,80 @@ function asked(at: Element | null) {
   expect(war(), 'the war unchanged while it stands').toBe('y2026')
   expect(remarks()?.value, 'the panel as typed').toBe('Family trip')
 }
+
+describe('Undo of a weekend publish on Edit Schedule with another Leave War period selected (D672, D3993)', () => {
+  const credit = () => rawState().wars.find(w => w.period.id === 'y2026')!.recs.plasma?.['2026-07-18']?.some(r => r.kind === 'credit') ?? false
+  beforeEach(() => {
+    signInAs('saber')
+    selectWar('y2027')
+    setPage('editsched')
+    // Saturday's duty earns OIL. Its credit belongs to the same Undo step as the publish.
+    Object.assign(signOf(5), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' })
+    expect(commitSetDayApproved(5, true)).toMatchObject({ ok: true })
+    expect([war(), dayApproved(5), credit()]).toEqual(['y2027', true, true])
+  })
+  it.each([0, 2])('leaves a war window with %i typed boxes open without asking to discard', boxes => {
+    let open = true
+    const close = vi.fn(() => { open = false })
+    const was = setWarSheetsProbe(() => open ? [{ showOnly: false, close, count: () => ({ boxes }) }] : [])
+    try {
+      expect(globalUndo()).toMatchObject({ ok: true })
+      expect(CURPAGE).toBe('editsched')
+      expect(close).not.toHaveBeenCalled()
+      expect(discardStanding()).toBeNull()
+    } finally { setWarSheetsProbe(was) }
+  })
+  it('withdraws and restores the credit without moving the period behind Edit Schedule', () => {
+    expect(globalUndo()).toMatchObject({ ok: true })
+    expect([CURPAGE, war(), dayApproved(5), credit()]).toEqual(['editsched', 'y2027', false, false])
+    expect(globalRedo()).toMatchObject({ ok: true })
+    expect([CURPAGE, war(), dayApproved(5), credit()]).toEqual(['editsched', 'y2027', true, true])
+  })
+  it('still undoes the publish when a war window cannot close', () => {
+    const was = setWarSheetsProbe(() => [{ showOnly: false, close: () => {}, count: () => ({ boxes: 0 }) }])
+    try {
+      expect(globalUndo()).toMatchObject({ ok: true })
+      expect([dayApproved(5), credit()]).toEqual([false, false])
+    } finally { setWarSheetsProbe(was) }
+  })
+})
+
+describe('Approvals follows only changes to requests (D3994)', () => {
+  beforeEach(() => {
+    signInAs('saber')
+    setPage('leavewar')
+    selectWar('y2027')
+    setApprMode('page')
+  })
+  afterEach(() => setApprMode('off'))
+  const bid = { kind: 'request', id: 'bid', code: '*LL', state: 'pending' }
+  const credit = { kind: 'credit', id: 'oil', code: 'HO', oil: 'auto' }
+  // Exercise the landing alone. A credit or notice can share an address with an unchanged bid.
+  it.each([
+    { kind: 'credit', before: [], after: [credit] },
+    { kind: 'notice beside a bid', before: [bid, { kind: 'notice', id: 'notice' }], after: [bid] },
+  ])('a changed $kind leaves Approvals on its current period', ({ before, after }) => {
+    const entry = {
+      scope: { module: 'lw', warId: 'y2026' },
+      forward: [{ op: 'put', collection: 'lw.cell', id: 'y2026:bane:2026-07-18', before, after }],
+    } as UndoEntry
+    for (const dir of ['undo', 'redo'] as const) {
+      _snapView(entry, dir)
+      expect([apprMode(), war()]).toEqual(['page', 'y2027'])
+    }
+  })
+  it('lands on the changed request even when a credit comes first in the step', () => {
+    const entry = {
+      scope: { module: 'lw', warId: 'y2026' },
+      forward: [
+        { op: 'put', collection: 'lw.cell', id: 'y2026:plasma:2026-07-18', before: [], after: [credit] },
+        { op: 'put', collection: 'lw.cell', id: 'y2026:bane:2026-07-20', before: [bid], after: [{ ...bid, state: 'refused' }] },
+      ],
+    } as UndoEntry
+    _snapView(entry, 'undo')
+    expect(apprStepAsked()).toMatchObject({ warId: 'y2026', personId: 'bane', date: '2026-07-20' })
+  })
+})
 
 /* CHAT 376 (D3413, D3442): the step is an award, kept in the ledger, so it can be made for next
    January without leaving July or closing a form. Pick the year already in front again. Only

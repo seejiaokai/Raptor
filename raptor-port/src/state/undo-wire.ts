@@ -49,6 +49,7 @@ import { CURWEEK } from '../engine/waves'
 import { PEOPLE } from '../engine/people'
 import { parseVerId, dayIso } from '../engine/verid'
 import { lwStore, LW_COLLS, rawState, selectWar, focusDay, bumpLwHistEpoch, restoreBlocker } from '../leavewar/state/store'
+import { cellParts } from '../leavewar/state/rows'
 import { restoreAbsencesOf, warNoticesReversed, acctNoticesReversed, warDayRefusal, showWarGrid } from '../leavewar/sync'
 import { askApprStep, lwPage } from '../leavewar/ui/lwnav'
 import { warHolding } from '../leavewar/engine'
@@ -147,18 +148,31 @@ function lwLandingOf(entry: UndoEntry, offWar = false): WarLanding | null {
   return changed ?? first
 }
 
+/* A credit or notice can change beside an untouched bid. Approvals follows the
+   first changed request, even if another cell comes first in the step (D3994). */
+function requestLanding(entry: UndoEntry): WarLanding | null {
+  const requests = (value: unknown) => Array.isArray(value) ? value.filter(r => r.kind === 'request') : []
+  for (const c of entry.forward) {
+    if (c.collection !== 'lw.cell' || sameImage(requests(c.before), requests(c.after))) continue
+    const { pid, date } = cellParts(c.id)
+    return { date, person: pid }
+  }
+  return null
+}
+
 /* ---- the hooks (UndoHooks) ------------------------------------------------- */
 /* The guard and the landing must agree before either moves the period (D3993, D3994).
    A bid or holiday has a war context. Required and awards can have just a day. */
 function warDestination(entry: UndoEntry, land: Landing | null, from: string, dir: 'undo' | 'redo') {
-  if (from === 'leavewar') {
-    const page = lwPage()
-    if (page === 'balances' || (page === 'approvals' && !entry.forward.some(c => c.collection === 'lw.cell'))) return null
-  }
   const onWar = land && (land.primary === 'leavewar' || (from === 'leavewar' && land.also.includes('leavewar')))
-  const landing = onWar ? lwLandingOf(entry, from !== 'leavewar') : null
+  // A weekend publish carries a war context for the OIL it earned, but lands on Edit Schedule.
+  if (!onWar) return null
+  const page = from === 'leavewar' ? lwPage() : null
+  if (page === 'balances') return null
+  const landing = page === 'approvals' ? requestLanding(entry) : lwLandingOf(entry, from !== 'leavewar')
+  if (page === 'approvals' && !landing) return null
   // A shared weekday rule has no single day on the grid (D670).
-  const date = onWar ? landing?.date ?? flyDateOf(entry, land.primary !== 'leavewar') : null
+  const date = landing?.date ?? flyDateOf(entry, land.primary !== 'leavewar')
   const state = rawState()
   const ctx = entry.contexts?.find(c => c.kind === 'war')
   const war = (date && warHolding(state.wars, date)) || (ctx && state.wars.find(w => w.period.id === ctx.warId))
@@ -348,7 +362,6 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void | PendingLanding
   const target = warDestination(entry, land, from, dir)
   if (land && land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE) && stepPage(land.primary, answered ? { discard: [...answered] } : {}) !== 'went') return
   if (land && land.then) land.then()
-  const onWar = land && (land.primary === 'leavewar' || (from === 'leavewar' && land.also.includes('leavewar')))
   const landOnWar = () => {
     if (target?.switchTo) selectWar(target.switchTo)
     if (!target?.date) return
@@ -366,9 +379,10 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void | PendingLanding
   // Keep the old period and its sheets through the second conflict and restore
   // checks. A stuck sheet can still veto before the step is recorded (D3993).
   const pending = target?.switchTo ? { accept: () => closeWarWork() ? null : UNSAID, land: landOnWar } : undefined
-  if (onWar) return pending ?? landOnWar()
+  if (target) return pending ?? landOnWar()
+  if (CURPAGE !== 'editsched') return
   const di = schedDayOf(entry) ?? inputDayOf(entry)
-  if (di == null || CURPAGE !== 'editsched') return pending
+  if (di == null) return
   /* the board: bring the changed day onto it — and reopen it there when a week load closed it (A1-F2) */
   /* …and the changed box onto the screen when it is out of view, never when it is in view (D672 — [BOARD-UNDO-SAME-DAY]:
      the board only changed day, so a change scrolled out of view on the day already open went back unseen). Which box
@@ -381,12 +395,11 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void | PendingLanding
     const keys = boardLandKeys(entry, dir, di)
     if (keys.length) setTimeout(() => { if (!!entry.undone === (dir === 'undo')) bringBoardChangeOnScreen(keys, di) }, 0)
   }
-  if (SBDAY != null) { if (SBDAY !== di) boardTab(di); toBox(); return pending }
-  if (boardWas != null) { setBoardDay(di); toBox(); return pending }
+  if (SBDAY != null) { if (SBDAY !== di) boardTab(di); toBox(); return }
+  if (boardWas != null) { setBoardDay(di); toBox(); return }
   /* the week (walker A1-F3): the changed day brought on screen — stepped to on a phone, to the front on a desktop — once
      the undo has repainted it */
   setTimeout(() => bringDayIntoView(di), 0)
-  return pending
 }
 
 /* §3.4 / Fable N9 — hold the scheduler HIST.lock for the restore's duration, so
