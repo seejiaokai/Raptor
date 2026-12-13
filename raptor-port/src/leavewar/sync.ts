@@ -168,6 +168,7 @@ import { units as unitList, homeOn, todayIso, unitRows } from '../state/units'
 import { foreignWar, setForeignDoor, readForeign, type ForeignWar } from './state/foreign'
 import type { StorageBackend } from './state/storage'
 import { HOOKS } from '../engine/hooks'
+import { captureGrid } from './approvals'
 import { deferEffect as cmdDeferEffect, commitProjection as cmdCommitProjection, commit as cmdCommit, CmdRefused, isInReducer, isCommitting as cmdIsCommitting, activeEnvelope, isQueued, isOk, type CommitResult, type Txn } from '../command'
 /* [POST-OUT-OUTCOMES] (27 Sep 26): the posting's outcomes cross the seam HERE, the one place the war meets Raptor */
 import { suspendForPosting, enableAfterPosting, lastAdminIfGone, lastAdminLock, masterDeleteProblem, masterChangeProblem, otherSquadronPersonProblem, accountOfPid, suspendForArchive, enableForRestore, ACCOUNTS_LIST, isAdminAccount, adminLineAudience, endRightsOfArchived } from '../state/accounts'
@@ -408,7 +409,7 @@ export function installAbsenceDoor(): void {
      and the bell's holiday line asks how many inputs are still left to answer (state/notices.ts) */
   setHolidayTell(tellHoliday)
   /* M4 batch 9: a decision on a man's leave, and bidding opened or closed, tell the bell (tellWar, below) */
-  setDecisionTell({ leave: warLeaveNow, decisions: tellWar, openings: tellBidding })
+  setDecisionTell({ captureGrid, leave: warLeaveNow, decisions: tellWar, openings: tellBidding })
   /* (and the admins' line for a posting with nothing to run — postedLines, [POSTOUT-RUN-NOTICE]) */
   setDerivedNotices(pid => [...endedLines(pid), ...postedLines(pid), ...sansUnfiledLines(pid)])
   setHolidayLeft(holidayLeft)
@@ -1157,7 +1158,7 @@ function clashCodeShown(c: Contrib): string {
   /* …and a leave across noon by its typed hours — the pair clashes on them, never on the half it counts as (`heldCodeShown`) */
   return heldCodeShown(c)
 }
-function notationOf(code: string, win: readonly [number, number]): string {
+export function notationOf(code: string, win: readonly [number, number]): string {
   const p = portionOf(win)
   return p === 'am' ? `*${code}` : p === 'pm' ? `${code}*` : code
 }

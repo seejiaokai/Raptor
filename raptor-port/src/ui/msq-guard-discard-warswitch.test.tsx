@@ -462,6 +462,139 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
     expect(lines('LL').map(l => button(l, which).textContent)).toEqual([which === 'approve' ? 'Approved' : 'Refused'])
     expect(lines('LL').map(figures)).toEqual([pending])
   })
+
+  const dates = (l: HTMLElement) => l.querySelector('[data-testid="appr-dates"]')!.textContent
+  const bal = (l: HTMLElement) => l.querySelector('.appr-bal')!.textContent!.trim()
+  const requestsOn = (d: string) => (rawState().wars.find(w => w.period.id === 'y2026')!.recs[PID.ranger]?.[d] ?? [])
+    .flatMap(r => r.kind === 'request' ? [`${r.code}:${r.state}`] : [])
+  const pair = [{ personId: PID.ranger, date: '2026-02-12' }, { personId: PID.ranger, date: '2026-02-13' }]
+
+  async function split() {
+    await start(true)
+    await doing(() => { expect(setCell(PID.ranger, '2026-02-13', 'LL')).toBe(true) })
+    expect(lines('LL').map(dates), 'the premise: one line, 12-13 Feb').toEqual(['Thu 12 – Fri 13 Feb ›'])
+    await doing(() => { expect(setBidStates([pair[0]!], 'refused').decided).toBe(1) })
+    await doing(() => { expect(setBidStates(pair, 'approved').decided).toBe(2) })
+    await press($('#undoBtn'))
+    expect([requestsOn('2026-02-12'), requestsOn('2026-02-13')], 'the premise: the 12th refused, the 13th pending').toEqual([['LL:refused'], ['LL:pending']])
+    expect(lines('LL').map(dates), 'the premise: two lines').toEqual(['Thu 12 Feb ›', 'Fri 13 Feb ›'])
+  }
+
+  it('the refused 12th keeps the figures it was refused on: both days pending, 20 - 2 = 18 (round 12, D1192, D4006, D1421)', async () => {
+    await split()
+    expect(bal(lines('LL')[0]!)).toBe('18')
+  })
+  it('Approve pressed on the 13th changes the 13th line only (round 12, D4006, D1421)', async () => {
+    await split()
+    await press(button(lines('LL')[1]!, 'approve'))
+    expect([requestsOn('2026-02-12'), requestsOn('2026-02-13')], 'the record: the 13th approved').toEqual([['LL:refused'], []])
+    expect(lines('LL').map(l => [dates(l), button(l, 'approve').textContent, button(l, 'refuse').textContent])).toEqual([
+      ['Thu 12 Feb ›', 'Approve', 'Refused'],
+      ['Fri 13 Feb ›', 'Approved', 'Refuse'],
+    ])
+  })
+  it('a tap on the 12th line never decides the 13th (round 12, D4006, D1421)', async () => {
+    await split()
+    await press(button(lines('LL')[1]!, 'approve'))
+    // whatever the 12th line now reads, pressing its Approve must touch only the 12th
+    await press(button(lines('LL')[0]!, 'approve'))
+    expect(requestsOn('2026-02-13'), 'the 13th stays approved').toEqual([])
+  })
+
+  it('Redo splitting a joined bid keeps each date independent (round 12, D4006, D1421)', async () => {
+    await app('hunter')
+    await goLeaveWar()
+    await doing(() => {
+      setCell(PID.ranger, '2026-02-11', 'LL')
+      setCell(PID.ranger, day, 'LL')
+      setBidState(PID.ranger, '2026-02-11', 'approved')
+    })
+    await press(tid('lw-tab-approvals'))
+    await press($('#undoBtn'))
+    await press($('#redoBtn'))
+
+    expect.soft(lines('LL').filter(
+      l => l.classList.contains('lw-ring')
+    )).toHaveLength(1)
+
+    await press(button(lines('LL')[1]!, 'refuse'))
+    expect.soft(lines('LL').map(seen)).toEqual([
+      ['Approved', 'Refuse', false, false, ''],
+      ['Approve', 'Refused', false, false, ''],
+    ])
+
+    await press(button(lines('LL')[0]!, 'approve'))
+    expect(recs()).toEqual(['LL:refused'])
+  })
+
+  it('Auto-approve of existing bids restores a usable approval (round 12, D4006, D1421)', async () => {
+    await app('hunter')
+    await goLeaveWar()
+    await doing(() => {
+      setCell(PID.ranger, '2026-02-11', 'LL')
+      setCell(PID.ranger, day, 'LL')
+    })
+    await pickDays(PID.ranger, '2026-02-11', day)
+    if (tid('sel-approve-tick')!.getAttribute('aria-checked') !== 'true')
+      await press(tid('sel-approve-tick'))
+    await press(tid('sel-LL'))
+    await press(tid('lw-tab-approvals'))
+
+    await fromNextYear('undo')
+    await press($('#redoBtn'))
+    expect.soft(lines('LL').map(seen)).toEqual([
+      ['Approved', 'Refuse', false, false, ''],
+    ])
+    await press($('#undoBtn'))
+    await fromNextYear('redo')
+    expect(lines('LL').map(seen)).toEqual([
+      ['Approved', 'Refuse', false, false, ''],
+    ])
+  })
+
+  it('Undo restores the first grid refusal’s own balance (round 12, D1192, D4006, D1421)', async () => {
+    await app('hunter')
+    await goLeaveWar()
+    await doing(() => {
+      setTypedBalance(PID.ranger, 'LVE', 20, 0)
+      setCell(PID.ranger, day, 'LL')
+      setCell(PID.ranger, '2026-02-11', 'OL')
+      setBidState(PID.ranger, day, 'refused')
+      setBidState(PID.ranger, '2026-02-11', 'refused')
+      setBidState(PID.ranger, day, 'approved')
+    })
+    await press(tid('lw-tab-approvals'))
+    await fromNextYear('undo')
+    expect(lines('LL').map(seen)).toEqual([
+      ['Approve', 'Refused', false, false, ''],
+    ])
+    expect(figures(lines('LL')[0]!)[1]).toBe('18')
+  })
+
+  it('Approve all reveals changed requests outside the first month (round 12, D4006, D1421)', async () => {
+    await start()
+    await doing(() => {
+      setCell(PID.ranger, '2026-03-12', 'OL')
+    })
+    await press(tid('appr-approve-all'))
+    await press(tid('appr-approve-all'))
+    await press(tid('appr-m-2026-01'))
+
+    await press($('#undoBtn'))
+    expect.soft(tid('appr-all')?.getAttribute('aria-pressed')).toBe('true')
+    expect.soft(lines('LL')).toHaveLength(1)
+    expect.soft(lines('OL')).toHaveLength(1)
+    const ringed = () => [...document.querySelectorAll('.appr-line.lw-ring')]
+    expect(ringed()).toEqual([document.querySelector('.appr-line')])
+
+    await press($('#redoBtn'))
+    expect(tid('appr-all')?.getAttribute('aria-pressed')).toBe('true')
+    expect(ringed()).toEqual([document.querySelector('.appr-line')])
+    expect(lines('OL').map(seen)).toEqual([
+      ['Approved', 'Refuse', false, false, ''],
+    ])
+  })
+
 })
 
 describe('Approvals follows only changes to requests (D4006)', () => {
@@ -931,6 +1064,19 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
       expect([hasBid(), num()?.value, war()]).toEqual([true, '4', 'y2026'])
     } finally { setConflictChecker(null) }
   })
+  it('D4005 — a late refusal in the same period keeps Required work', async () => {
+    await typedReq(true, async () => {
+      await doing(() => { expect(setCell(PID.ranger, '2026-02-12', 'LL')).toBe(true) })
+    })
+    const conflict = vi.fn((changes: { collection: string }[]) =>
+      changes.some(c => c.collection === 'lw.cell') ? 'refuse restore' : null)
+    setConflictChecker(conflict)
+    try {
+      await press($('#undoBtn'))
+      expect(conflict).toHaveReturnedWith('refuse restore')
+      expect([card(), num()?.value, war()]).toEqual([null, '4', 'y2026'])
+    } finally { setConflictChecker(null) }
+  })
   it('a late refusal leaves Selected days open with both edits', async () => {
     await app('hunter')
     await goLeaveWar()
@@ -1082,6 +1228,57 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     await pickPeriod('y2027')
     expect([card(), war()]).toEqual([null, 'y2027'])
   })
+
+  async function selected2028() {
+    await app('hunter')
+    await goLeaveWar()
+    await doing(() => {
+      expect(createWar('JAN - FEB 28',
+        '2028-01-03', '2028-02-10')).toBe('created')
+    })
+    const id = lwState().wars.find(
+      w => w.period.start === '2028-01-03'
+    )!.period.id
+    await pickPeriod(id)
+  }
+
+  it('Undo of the selected period leaves the survivor writable (round 12, D4005)', async () => {
+    await selected2028()
+    await press($('#undoBtn'))
+    expect.soft(rawState().currentId).toBe(war())
+    expect.soft(lwState().focusDate).toMatch(/^2026-/)
+
+    await press(tid('month-FEB'))
+    await press(tid('event-0-2026-02-12'))
+    await press(tid('event-other'))
+    await press(tid('event-tag-off'))
+    await typeIn('[data-testid="event-text"]', 'Test holiday')
+    await press(tid('event-apply'))
+    expect(lwState().period.days.find(
+      d => d.date === '2026-02-12'
+    )!.events[0]).toBe('Test holiday')
+    await press(tid('lw-tab-approvals'))
+    expect([...document.querySelectorAll('.appr-elsewhere')].some(el => el.textContent?.includes('DEC 26'))).toBe(false)
+  })
+
+  it('Undo of the selected period protects Required work (round 12, D4005)', async () => {
+    await selected2028()
+    await pickRequired('2028-01-10', '2028-01-11')
+    await typeIn('#req-panel-num', '4')
+    await press(tid('req-panel-run'))
+    await press($('#undoBtn'))
+
+    expect(card()).not.toBeNull()
+    await press(tid('discard-stay'))
+    expect(lwState().period.start).toBe('2028-01-03')
+    expect(num()?.value).toBe('4')
+
+    await press($('#undoBtn'))
+    await press(tid('discard-go'))
+    expect(req()).toBeNull()
+    expect(rawState().currentId).toBe(war())
+  })
+
 })
 
 describe('G1-fix2 item 7 — a clash line of the other war (the coordinator\'s reading, as the Period picker)', () => {

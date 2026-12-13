@@ -23,7 +23,7 @@ import { projectPeople } from './state/raptorRoster'
 import { dayEventShort, shortOf, SHORT_RULE } from './engine'
 import {
   addEventBand, addEventRow, addEventType, deleteEvent, getState, holidayAdd, holidayChange, initStore as lwInitStore,
-  lwHistInit, moveEvent, resetEventTypes, saveEvent, setDayEvent, setDayEventRange, setPeople, setRole, updateEventType,
+  rawState, lwHistInit, moveEvent, resetEventTypes, saveEvent, setDayEvent, setDayEventRange, setPeople, setRole, updateEventType,
 } from './state/store'
 import { memoryBackend, type StorageBackend } from './state/storage'
 import { dayFacts, holidaysIn, wireLeaveWarSync } from './sync'
@@ -129,6 +129,12 @@ describe('a move carries it', () => {
 describe('the Event sheet’s Save is one command', () => {
   const save = (over: Partial<Parameters<typeof saveEvent>[0]> = {}) =>
     saveEvent({ line: 0, date: D, scope: 'day', text: 'National Day', kind: 'off', short: 'NAT', ...over })
+
+  it('D4005 — a missing selected period cannot report an event saved', () => {
+    rawState().currentId = 'removed'
+    expect(save().ok).toBe(false)
+    expect(ev(D)[0]).toBe('')
+  })
 
   it('this day', () => {
     expect(save()).toEqual({ ok: true })

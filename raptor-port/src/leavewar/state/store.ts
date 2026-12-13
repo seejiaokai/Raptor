@@ -434,7 +434,10 @@ function withCurrent(s: Omit<State, 'period'>): State {
   // stands. `period` is then NO_PERIOD: never stored, no days, a draft — every reader of the current period finds
   // nothing inside it, and no screen shows it.
   const war = s.wars.find(w => w.period.id === s.currentId) ?? s.wars[0]
-  return { ...s, period: war ? war.period : NO_PERIOD }
+  const period = war?.period ?? NO_PERIOD
+  // Undo can remove the selected period. Reads, writes and the grid switch together.
+  if (period.id !== s.currentId) return { ...s, ...warFocus(period, s.focusSeq), period }
+  return { ...s, period }
 }
 /** the current period of a store holding no war (above): code, never data — no id, no days, nothing open */
 export const NO_PERIOD: Period = Object.freeze({ id: '', name: '', start: '', end: '', open: [], lastClosed: null, days: [], bands: [] }) as unknown as Period
@@ -3180,6 +3183,7 @@ export interface WarTell {
 }
 export interface OpenTell { from: string; to: string; open: boolean }
 export interface TellHooks {
+  captureGrid?(cells: readonly { personId: string; date: string; recId?: string; iid?: string }[], code?: string): void
   /** each man's war-approved leave as it stands: person → "date|notation" → the leave's notation (LL, *LL) — one entry a
    *  half, so a day holding two war-approved halves keeps both (M2) */
   leave(): Map<string, Map<string, string>>
@@ -4012,6 +4016,7 @@ export function placeApproved(cells: { personId: string; date: string }[], code:
   let whyBy: WhyOf[] = []
   const pending: Array<{ personId: string; date: string }> = []
   gesture('lw.placeApproved', () => {
+    TELL?.captureGrid?.(cells, clean)
     const portion = portionOfCode(clean)
     /* (the fresh read's 2) a day already holding this very pending bid: re-typing it writes nothing (setCell keeps it), so it
        is not "not written" — it is approved with the rest, and carries the window's words */
@@ -4092,6 +4097,7 @@ export function setBidStates(cells: { personId: string; date: string }[], bid: B
      was ALREADY approved changes nothing, and it was counted as "decided" — "3 decided" for two changes. */
   let decided = 0, skipped = 0, already = 0
   gesture('lw.decide', () => {
+    TELL?.captureGrid?.(cells)
     const toApprove: Array<{ personId: string; date: string; recId: string }> = []
     const toUnapprove: Array<{ personId: string; date: string; iid: string }> = []
     const wasQuiet = quiet
@@ -4152,6 +4158,7 @@ export function decideRequestById(personId: string, date: string, recId: string,
     /* an Approve the rules refuse answers with their reason — "He posts out on 1 Mar: refuse or delete it", a locked week —
        so the day's list says what Approvals says, never a guess (the fixes' M5, D1436) */
     return gesture('lw.decide', () => {
+      TELL?.captureGrid?.([{ personId, date, recId }])
       if (!DOOR) return false
       const r = DOOR.approve([{ personId, date, recId }])
       return r.done > 0 ? true : (r.why[0] ?? false)
@@ -4159,7 +4166,10 @@ export function decideRequestById(personId: string, date: string, recId: string,
   }
   /* (a day now another squadron's takes only removals — said, as `decideWhy` says it: W2-F3) */
   if (notThisWarsDay(personId, date)) return NOT_SAVED
-  return gesture('lw.decide', () => decideRequest(personId, date, recId, bid))
+  return gesture('lw.decide', () => {
+    TELL?.captureGrid?.([{ personId, date, recId }])
+    return decideRequest(personId, date, recId, bid)
+  })
 }
 
 /* ---- APPROVALS' ONE WRITER (the overhaul's M4, 8.3 and 8.5 — D1361, D1330, D1421; the red team's A4 and B8) ----------
@@ -4415,7 +4425,7 @@ function decideWhy(line: DecideLine): string | null {
 
 /** Decide every line given — Approve, Refuse, back to pending, or Approve all — as ONE command and one Undo, each line
  *  answering for itself (see above). Admin only, at any time (`canDecide`; D1177). */
-export function decideRequests(lines: readonly DecideLine[]): DecideOutcome[] {
+export function decideRequests(lines: readonly DecideLine[], figuresAlreadyTaken = false): DecideOutcome[] {
   if (!canDecide(state.role)) return lines.map(() => ({ kind: 'refused', why: 'Only an admin decides leave' }))
   const out: DecideOutcome[] = lines.map(line => {
     for (const p of line.parts) { const s = staleWhy(line.personId, p); if (s) return { kind: 'stale', why: s } }
@@ -4435,6 +4445,7 @@ export function decideRequests(lines: readonly DecideLine[]): DecideOutcome[] {
     codeOf.set(p, rec?.code ?? p.code)
   }
   gesture('lw.decide', () => {
+    if (!figuresAlreadyTaken) TELL?.captureGrid?.(go.flatMap(({ l }) => l.parts.map(p => ({ ...p, personId: l.personId }))))
     const approve: Array<{ personId: string; date: string; recId: string }> = []
     const putBack = new Map<DecideTo, Array<{ personId: string; date: string; iid: string }>>()
     const wasQuiet = quiet
@@ -4510,7 +4521,11 @@ export function changeAbsenceById(personId: string, date: string, iid: string, t
   if (!canDecide(state.role)) return 'Only an admin can change approved leave'
   if (!DOOR) return 'Not available'
   const item = [{ personId, date, iid }]
-  const r = gesture(to === 'removed' ? 'lw.edit' : 'lw.decide', () => (to === 'removed' ? DOOR!.removeApproved(item) : DOOR!.decideApproved(item, to)))
+  const r = gesture(to === 'removed' ? 'lw.edit' : 'lw.decide', () => {
+    if (to === 'removed') return DOOR!.removeApproved(item)
+    TELL?.captureGrid?.(item)
+    return DOOR!.decideApproved(item, to)
+  })
   /* a refusal inside the command (a locked week) rolls the gesture back and
      leaves `r` unset — report it rather than read through it (Fable #3) */
   if (!r) return 'Couldn’t change that — the week is locked, or something else refused it'
@@ -4767,6 +4782,7 @@ export type EventSaveResult = { ok: true } | { ok: false; reason: EventSaveFail;
 export function saveEvent(e: EventSave): EventSaveResult {
   const fail = (reason: EventSaveFail, message: string): EventSaveResult => ({ ok: false, reason, message })
   if (state.role !== 'admin') return fail('forbidden', 'Only an admin can edit events.')
+  if (!state.wars.some(w => w.period.id === state.currentId)) return fail('outside', NOT_SAVED)
   if (!e || typeof e !== 'object' || !Number.isInteger(e.line) || e.line < 0 || e.line >= state.eventRows)
     return fail('dates', 'That Event row is no longer there.')
   const p = state.period
@@ -6564,6 +6580,16 @@ export function takeFocusRow(date: string): string | null {
   return a && a.date === date ? a.person : null
 }
 
+function warFocus(period: Period, seq: number) {
+  return {
+    currentId: period.id,
+    focusDate: period.id ? focusDateOf(period, memberToday()) : null,
+    focusSeq: seq + 1,
+    focusSoft: false,
+    focusQuiet: false,
+  }
+}
+
 /** Put a different leave war on screen. Unknown ids are ignored rather than
  *  blanking the grid — a stale link is not worth an empty page. */
 export function selectWar(id: string): void {
@@ -6576,14 +6602,7 @@ export function selectWar(id: string): void {
   // names no column in the new grid — so it had to go; this is a real column
   // here and where the reader wants to be. `focusSeq` bumps so the matrix re-runs its jump even when the two
   // wars happen to share a start date.
-  state = withCurrent({
-    ...state,
-    currentId: id,
-    focusDate: focusDateOf(picked.period, memberToday()),
-    focusSeq: state.focusSeq + 1,
-    focusSoft: false,                 // a period switched to is always a jump (D670 is Undo's and Redo's alone)
-    focusQuiet: false,
-  })
+  state = withCurrent({ ...state, ...warFocus(picked.period, state.focusSeq) })
   persistNotify()
   // Undo is scoped to the war on screen: switching wars starts a fresh stack,
   // so an undo can never reach back and silently rewrite the war just left

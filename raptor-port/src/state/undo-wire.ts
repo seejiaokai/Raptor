@@ -175,13 +175,20 @@ function warDestination(entry: UndoEntry, land: Landing | null, from: string, di
   const onWar = land && (land.primary === 'leavewar' || (from === 'leavewar' && land.also.includes('leavewar')))
   // A weekend publish carries a war context for the OIL it earned, but lands on Edit Schedule.
   if (!onWar) return null
+  const state = rawState()
+  const changes = dir === 'undo' ? entry.inverse : entry.forward
+  if (changes?.some(c => c.collection === 'lw.war' && c.op === 'delete' && c.id === state.currentId)) {
+    // Even the last period has work to close. In that case selectWar
+    // safely ignores its removed id and the store shows the empty page.
+    const survivor = state.wars.find(w => w.period.id !== state.currentId)
+    return { switchTo: survivor?.period.id ?? state.currentId, date: undefined, person: null }
+  }
   const page = from === 'leavewar' ? lwPage() : null
   if (page === 'balances') return null
   const landing = page === 'approvals' ? requestLanding(entry, dir) : lwLandingOf(entry, from !== 'leavewar')
   if (page === 'approvals' && !landing) return null
   // A shared weekday rule has no single day on the grid (D670).
   const date = landing?.date ?? flyDateOf(entry, land.primary !== 'leavewar')
-  const state = rawState()
   const ctx = entry.contexts?.find(c => c.kind === 'war')
   const war = (date && warHolding(state.wars, date)) || (ctx && state.wars.find(w => w.period.id === ctx.warId))
   // Undo of New period names the period it removes. It cannot be a landing.
@@ -377,7 +384,7 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void | PendingLanding
     else if (lwPage() === 'approvals') {
       if (target.person) {
         askApprStep({ seq: entry.seq, warId: target.switchTo ?? rawState().currentId, switching: !!target.switchTo, personId: target.person, date: target.date,
-          requestIds: target.requestIds ?? [], changes: entry.type === 'lw.decide' ? entry.forward : [] })
+          requestIds: target.requestIds ?? [], changes: entry.type === 'lw.decide' || entry.type === 'lw.placeApproved' ? entry.forward : [] })
       }
       return
     }
