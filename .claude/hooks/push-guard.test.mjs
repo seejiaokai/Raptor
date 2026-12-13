@@ -6,7 +6,7 @@ import { mkdtempSync, existsSync, mkdirSync, writeFileSync, rmSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { verdict, lockNeed } from './push-guard.mjs';
+import { verdict, lockNeed, realDeps } from './push-guard.mjs';
 import { createRequire } from 'node:module';
 const require_ = createRequire(import.meta.url);
 
@@ -279,6 +279,27 @@ test('round 3, finding 7: a computed target from main, --git-dir, and eval', () 
   assert.ok(refused(verdict(call('git --git-dir .git push origin main'), world())));
   assert.ok(refused(verdict(call('git --work-tree . push origin main'), world())));
   assert.ok(refused(verdict(call("eval 'git push origin main'"), world())));
+});
+
+test('the guard judges the last gate after the holder dies', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gl-'));
+  const saved = { ...process.env };
+  try {
+    process.env.RAPTOR_GATE_LOCK = dir;
+    process.env.RAPTOR_GATE_HISTORY = join(dir, 'history');
+    const file = join(dir, 'owner.txt');
+    const owner = 'b — x\nholder-pid: 999999999\nchild-pid: 999999998\nchild-pid: ' + process.pid;
+    writeFileSync(file, owner + '\n');
+    assert.equal(realDeps.lock()?.owner, owner);
+    writeFileSync(file, owner + '\nchild-pid: 999999997\n');
+    assert.equal(realDeps.lock(), null);
+  } finally {
+    for (const key of ['RAPTOR_GATE_LOCK', 'RAPTOR_GATE_HISTORY']) {
+      if (saved[key] === undefined) delete process.env[key];
+      else process.env[key] = saved[key];
+    }
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('round 3, finding 8: a lock whose holder died while its checks still run is still held', async () => {

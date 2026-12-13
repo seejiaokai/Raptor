@@ -416,7 +416,7 @@ export const realDeps = {
     let owner = '(no owner.txt)';
     try { owner = readFileSync(join(dir, 'owner.txt'), 'utf8').trim(); } catch {}
     // a lock whose holding process (gatelock exec / run) has died is no lock: the next `take` breaks it
-    const hp = /^holder-pid: (\d+)$/m.exec(owner); const cp = /^child-pid: (\d+)$/m.exec(owner);
+    const hp = /^holder-pid: (\d+)$/m.exec(owner); const cp = [...owner.matchAll(/^child-pid: (\d+)$/gm)].at(-1);
     if (hp && !alive(Number(hp[1])) && !(cp && alive(Number(cp[1])))) return null;   // its run (and the checks it started) ended
     try { return { owner, ageMs: Date.now() - statSync(dir).mtimeMs }; } catch { return null; }
   },
