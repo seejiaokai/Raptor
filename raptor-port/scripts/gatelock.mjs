@@ -82,7 +82,7 @@ export function noteChild(p, lock = LOCK, holderPid = process.pid) {
    app's own number for the session that took it — never the take command's process, which is gone the moment a lock is
    taken by hand and so told a waiter nothing ([GATELOCK-STALE-LIVE]). */
 /** @param {string} who @param {string} [lock] @param {number | null} [holderPid] @param {string | null} [kind] */
-export function tryTake(who, lock = LOCK, holderPid = null, kind = null, session = mySession()) {
+export function tryTake(who, lock = LOCK, holderPid = null, kind = null, session = mySession(), waiting = false) {
   if (existsSync(lock)) return false
   const stage = lock + '.taking-' + randomUUID()
   // Both fields must stay on one line: the guard reads process numbers with a multiline match.
@@ -92,6 +92,7 @@ export function tryTake(who, lock = LOCK, holderPid = null, kind = null, session
   try {
     mkdirSync(stage)
     writeFileSync(join(stage, 'owner.txt'), `${who}\nstarted: ${new Date().toISOString()}\nsession: ${oneLine(session)}\n${k ? `kind: ${k}\n` : ''}${holderPid ? `holder-pid: ${holderPid}\n` : 'taken by hand: refresh it with `gatelock.mjs beat` while its run goes on\n'}`)
+    if (waiting) appendFileSync(join(stage,'owner.txt'), 'waiting: drain\n')
     renameSync(stage, lock)
     return true
   } catch (e) {
@@ -267,12 +268,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 // The waiting command owns the lock until the drain succeeds. Stage the
 // handover inside that same folder: a retake loses the unique source file,
 // so the final rename cannot overwrite another taker's owner.txt.
-function handOver(lock, owner) {
+function handOver(lock, owner, holderPid) {
   const key = randomUUID()
   const staged = join(lock, key)
-  const manual = owner.replace(/^holder-pid: \d+$/m,
+  const ready = owner.replace(/\nwaiting: drain$/, '')
+  const next = holderPid ? ready : ready.replace(/^holder-pid: \d+$/m,
     'taken by hand: refresh it with `gatelock.mjs beat` while its run goes on\nmanual-id: ' + key)
-  writeFileSync(staged, manual + '\n', {flag:'wx'})
+  writeFileSync(staged, next + '\n', {flag:'wx'})
   try {
     if (status(lock)?.owner !== owner) throw Error('PC lock changed during handover.')
     renameSync(staged, join(lock,'owner.txt'))
@@ -284,8 +286,9 @@ export async function take(who, { lock = LOCK, everyMs = 30_000, log = console.l
   let said = false, warned = false
   const merge = basename(lock) === '.raptor-merge-lock'
   const waitingPid = merge ? holderPid : holderPid ?? process.pid
+  const deadline = Date.now() + STALE_MS
   for (;;) {
-    if (tryTake(who, lock, waitingPid, kind)) {
+    if (tryTake(who, lock, waitingPid, kind, mySession(), !merge)) {
       if (merge) return true
       const owner = status(lock)?.owner
       const stop = keepBeating(lock)
@@ -293,7 +296,8 @@ export async function take(who, { lock = LOCK, everyMs = 30_000, log = console.l
         const { createPC } = await import('./pc-places.mjs')
         await (pc ?? createPC({ lock, log })).drain()
         if (!owner || status(lock)?.owner !== owner) throw Error('PC lock changed while waiting. Retry the command.')
-        if (!holderPid) log('For the heavy command only, set RAPTOR_GATE_HOLDER=' + handOver(lock,owner))
+        const key = handOver(lock,owner,holderPid)
+        if (!holderPid) log('For the heavy command only, set RAPTOR_GATE_HOLDER=' + key)
         return true
       } catch (e) {
         // If the count is unknown a heavy run cannot safely start.
@@ -311,6 +315,7 @@ export async function take(who, { lock = LOCK, everyMs = 30_000, log = console.l
     const why = breakReason(s)
     if (why === 'gone' && breakLock(lock, s)) { log(`gatelock: broke a lock whose run ended without releasing it — ${s.owner.split('\n')[0]}`); continue }
     if (why === 'stale' && breakLock(lock, s)) { log(`gatelock: broke a stale lock (no sign of life for ${Math.round(s.ageMs / 60000)} min) — ${s.owner.split('\n')[0]}`); continue }
+    if (!merge && Date.now() >= deadline) throw Error('PC lock still held. Retry the command.')
     if (!said && s) {
       log(`gatelock: waiting — held by ${s.owner.split('\n')[0]} (last sign of life ${Math.round(s.ageMs / 60000)} min ago)`)
       said = true
@@ -342,7 +347,8 @@ export function portListenable(port) {
   })
 }
 export async function portBusy(port) {
-  return (await portAnswering(port)) || (await portAnswering(port, '::1')) || !(await portListenable(port))
+  const answers = await Promise.all([portAnswering(port), portAnswering(port,'::1')])
+  return answers.some(Boolean) || !(await portListenable(port))
 }
 export async function freePort(from = 4300, to = 4399, busy = portBusy) {
   for (let p = from; p <= to; p++) if (!(await busy(p))) return p

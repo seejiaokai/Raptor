@@ -18,6 +18,7 @@ export async function launchWalk(base, engine, options, pc, preview) {
     origin = undefined
     if (active && --active.users === 0) {
       automatic = undefined
+      delete process.env.RAPTOR_WALK_PREVIEW
       active.server.then(s => s.close()).catch(e => console.error(e.message))
     }
   }
@@ -27,6 +28,8 @@ export async function launchWalk(base, engine, options, pc, preview) {
       if (base && !port) throw Error('Specify the reserved preview port.')
       ticket = await bookWalk(pc, port)
     }
+    if (!base && ticket?.inherited && process.env.RAPTOR_WALK_PREVIEW === String(ticket.port))
+      base = 'http://localhost:' + ticket.port
     if (!base) {
       if (!ticket) throw Error('Set WALK_PORT to the served port inside a heavy run or on GitHub.')
       // Multiple opens can be awaiting the same preview. Keep the same
@@ -42,6 +45,7 @@ export async function launchWalk(base, engine, options, pc, preview) {
       origin = automatic
       origin.users++
       const server = await origin.server
+      if (ticket.port) process.env.RAPTOR_WALK_PREVIEW = String(ticket.port)
       base = 'http://localhost:' + (server.httpServer?.address().port ?? ticket.port)
     }
     const browser = await launch.call(engine, options)

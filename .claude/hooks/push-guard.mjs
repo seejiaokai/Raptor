@@ -26,7 +26,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { browserRequest } from '../../raptor-port/scripts/pc-places.mjs'
+import { browserRequest, sharedLock } from '../../raptor-port/scripts/pc-places.mjs'
 import { npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
 
 const STALE_MS = 2 * 60 * 60 * 1000; // the lock script's own: a lock older than this is broken by the next `take`
@@ -446,9 +446,10 @@ function lockVerdict(step, deps, tool) {
   const owner = live && /^session: (.+)$/m.exec(live.owner)?.[1];
   const holder = live && /^(?:holder-pid|manual-id): ([\w-]+)$/m.exec(live.owner)?.[1];
   const mine = !!(live && cur && first.split(' — ')[0].trim() === cur &&
-    holder && holder === step.member &&
+    holder && holder === step.member && !/^waiting: drain$/m.test(live.owner) &&
     (!session || !owner || owner === 'unknown' || session === owner));
-  if (need === 'free' && (!live || mine)) return null;
+  // Counted commands re-read FULL's bookings and retire only the shared hold.
+  if (need === 'free' && (!live || mine || sharedLock(live))) return null;
   if (need === 'held' && mine) return null;
   const who = `${cur || '<branch>'} — <what>`;
   const gl = `${((deps.top && deps.top(step.cwd)) || '<repo>').replace(/\\/g, '/')}/raptor-port/scripts/gatelock.mjs`;

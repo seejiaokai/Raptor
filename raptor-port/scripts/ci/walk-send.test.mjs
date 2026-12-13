@@ -272,6 +272,7 @@ function fixture(t, options = {}) {
       }
       if (action === options.fault && failures-- > 0) throw new Error('read failed')
       if (action === 'list') {
+        if(options.reconcile) return ok(options.reconcile(args[args.indexOf('--branch')+1]))
         const match = { databaseId: 42, headBranch: branch, headSha: commit, url }
         return ok(clock < (options.appears || 0) ? [] : [...(options.wrong || []).map(run => ({ headBranch: branch, ...run })), match])
       }
@@ -753,4 +754,21 @@ test('S13 two simultaneous senders cannot both take the second send',async t=>{
   const pair=[fixture(t,{dispatchRoot,runs}),fixture(t,{dispatchRoot,runs})]
   assert.deepEqual((await Promise.all(pair.map(f=>f.send()))).sort(),[0,3])
   assert.equal(pair.flatMap(f=>f.calls).filter(c=>c[1]==='workflow'&&c[2]==='run').length,1)
+})
+
+test('Fix2 13 lost reply blocks a third send until the spare branch is reconciled',async t=>{
+  const dispatchRoot=mkdtempSync(join(tmpdir(),'dispatch-'))
+  t.after(()=>rmSync(dispatchRoot,{recursive:true,force:true}))
+  const runs=[{headBranch:'walk/a',status:'in_progress'}]
+  const lost=fixture(t,{dispatchRoot,runs,dispatchError:true,appears:Infinity})
+  await assert.rejects(lost.send(),/starting the walk job/)
+  const branch=lost.calls.find(c=>c[1]==='workflow')[5]
+  for(const status of [null,'queued','completed']){
+    const next=fixture(t,{dispatchRoot,runs,reconcile:b=>b===branch
+      ? status?[{headBranch:b,headSha:commit,status}]:[]
+      : [{databaseId:42,headBranch:b,headSha:commit,url}]})
+    assert.equal(await next.send(),status==='completed'?0:3)
+    assert.ok(next.calls.some(c=>c.includes('--branch')&&c.includes(branch)))
+    assert.equal(next.calls.filter(c=>c[1]==='workflow').length,status==='completed'?1:0)
+  }
 })

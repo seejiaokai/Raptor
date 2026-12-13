@@ -214,11 +214,12 @@ export async function main(argv, deps = defaults) {
   const marker = join(out, '.walk-send-claim')
   const created = mkdirSync(out, { recursive: true }) !== undefined
   let claimed = false, attempted = false, unlock
-  // Serialize the final count through discovery only. No send booking
-  // survives the command, and this never locks local PC admission.
+  // Separate from PC admission. The writer covers discovery, and a
+  // branch marker survives a kill or lost reply before discovery.
+  const dispatch = join(deps.dispatchRoot ?? process.env.RAPTOR_PC_RECORD ?? LOCK + '.record','dispatch')
   function beginDispatch() {
     if (has('--dry-run')) return true
-    unlock = tryWriter(deps.dispatchRoot ?? process.env.RAPTOR_PC_RECORD ?? LOCK + '.record', 'dispatch')
+    unlock = tryWriter(dispatch, 'sender')
     return !!unlock
   }
   function endDispatch() { unlock?.(); unlock = undefined }
@@ -234,7 +235,7 @@ export async function main(argv, deps = defaults) {
       return 1
     }
     claimed = true
-    return await sendClaimed({ chat, list, pictures, out, args, port, has, start, first, places, previews, beginDispatch, endDispatch }, deps, () => { attempted = true })
+    return await sendClaimed({ chat, list, pictures, out, args, port, has, start, first, places, previews, dispatch, beginDispatch, endDispatch }, deps, () => { attempted = true })
   } finally {
     endDispatch()
     if (!attempted) {
@@ -290,7 +291,7 @@ function reportDownload(out, scripts, log) {
   return true
 }
 
-async function sendClaimed({ chat, list, pictures, out, args, port, has, start, first, places, previews, beginDispatch, endDispatch }, { run, sleep, now, log }, onDispatch) {
+async function sendClaimed({ chat, list, pictures, out, args, port, has, start, first, places, previews, dispatch, beginDispatch, endDispatch }, { run, sleep, now, log }, onDispatch) {
   const must = (cmd, args, what) => {
     const r = run(cmd, args)
     if (r.status !== 0) throw new Error(`${what} failed: ${(r.stderr || r.stdout || '').trim().split('\n').slice(-3).join(' / ')}`)
@@ -331,6 +332,24 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
     return 3
   }
   const runs = JSON.parse(gh(['run', 'list', '--workflow', 'walk-trial.yml', '--limit', '100', '--json', 'headBranch,status'], 'listing the walk runs'))
+  if (!has('--dry-run')) {
+    for (const name of readdirSync(dispatch).filter(n=>n.endsWith('.pending'))) {
+      const file = join(dispatch,name)
+      const prior = 'walk/' + name.slice(0,-8)
+      // A live sender can finish between enumeration and this read.
+      let sha
+      try { sha = readFileSync(file,'utf8') }
+      catch (e) { if (e.code === 'ENOENT') continue; throw e }
+      const matches = JSON.parse(gh(['run','list','--workflow','walk-trial.yml','--branch',prior,
+        '--json','headBranch,headSha,status'], 'checking '+prior))
+      const found = matches.find(r=>r.headBranch===prior && r.headSha===sha)
+      if (found?.status === 'completed') clearPending(file)
+      else if (!runs.some(r=>r.headBranch===prior && r.status!=='completed')) {
+        log('Counting an unconfirmed send on '+prior+'. Check that branch before retrying.')
+        runs.push({headBranch:prior,status:'pending'})
+      }
+    }
+  }
   const workflowText = must('git', ['show', `${commit}:.github/workflows/walk-trial.yml`], 'reading the walk job')
   const zone = zoneOf(new Date().getTimezoneOffset())
   const why = [...checkSend({ workflowText, active: activeSends(runs) }), ...checkZone(zone)]
@@ -405,7 +424,12 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
   }
 
   let remote, finished, stopped = false
+  const pending = join(dispatch,branch.slice(5)+'.pending')
+  function clearPending(file) {
+    try { unlinkSync(file) } catch (e) { if (e.code !== 'ENOENT') log('Could not clear '+file) }
+  }
   try {
+    writeFileSync(pending,commit,{flag:'wx'})
     onDispatch()
     gh(['workflow', 'run', 'walk-trial.yml', '--ref', branch, '-f', `scripts=${list.scripts.join(' ')}`, '-f', 'machine=windows',
       '-f', `args=${args}`, '-f', `port=${port}`, '-f', `pictures=${pictures}`, '-f', `zone=${zone}`], 'starting the walk job')
@@ -422,6 +446,7 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
       finished = await waitForWalk(remote.databaseId)
     }
     if (finished) {
+      clearPending(pending)
       const id = remote.databaseId
       // 6. Save and print the record first. Even a failed download must leave the times and the failed steps.
       const record = await jobsOf(id)
@@ -452,6 +477,7 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
       if (!remote) log(runWarning())
     }
     if (remote && !finished) stopped = await cancel(remote)
+    if (stopped) clearPending(pending)
     const d = run('git', ['push', `--force-with-lease=${ref}:${commit}`, 'origin', '--delete', ref])
     log(d.status === 0 ? `spare branch ${branch} deleted` : `could not delete ${branch}. Check who owns it before removing it.`)
   }

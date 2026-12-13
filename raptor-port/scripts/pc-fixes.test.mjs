@@ -2,14 +2,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import os from 'node:os'
 import cp from 'node:child_process'
 import { createRequire, syncBuiltinESMExports } from 'node:module'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { EventEmitter, once } from 'node:events'
 import { setTimeout as sleep } from 'node:timers/promises'
-import setupBrowser, { createPC, browserRequest, startJob } from './pc-places.mjs'
-import { tryTake, status } from './gatelock.mjs'
+import setupBrowser, { createPC, browserRequest, startJob, startLightJob, ownExclusive, tryWriter } from './pc-places.mjs'
+import { tryTake, status, take } from './gatelock.mjs'
 import { launchWalk, walkAddress } from './handpass/walk-late.mjs'
 
 test('R2 M7 PR build runs both suites with the walk driver', () => {
@@ -31,9 +32,12 @@ function fixture(t) {
   const pc = createPC(opts)
   const env = { RAPTOR_GATE_LOCK: lock, RAPTOR_PC_RECORD: root, RAPTOR_GATE_HISTORY: join(dir, 'history') }
   const old = process.env
+  const listeners = new Set(process.listeners('exit'))
   process.env = { ...old, ...env }
-  for (const k of ['CI','WALK_BROWSERS','RAPTOR_GATE_HOLDER']) delete process.env[k]
+  for (const k of ['CI','WALK_BROWSERS','RAPTOR_GATE_HOLDER','RAPTOR_LIGHT_TICKET','RAPTOR_WALK_GROUP']) delete process.env[k]
   t.after(() => {
+    // Successful walk timings belong to this disposable PC only.
+    for (const fn of process.listeners('exit')) if (!listeners.has(fn) && fn.name==='recordPassedWalk') process.off('exit',fn)
     process.env = old
     fs.rmSync(dir, {recursive:true,force:true,maxRetries:3})
   })
@@ -273,18 +277,19 @@ test('F H1 concurrent driver ticks under 250ms', async t => {
       await wait(5)
     }
     if(renewed<5) throw Error('renewals never completed')
+    console.error('diagnostic separate from timing')
     console.log(Math.ceil(worst))
   `,join(dir,id),join(dir,'go'),id],{windowsHide:true}))
   const results = workers.map(async child => {
-    let s=''
-    child.stdout.on('data',line=>s+=line)
-    child.stderr.on('data',line=>s+=line)
-    assert.equal((await once(child,'close'))[0],0,s)
-    return Number(s)
+    let out='',err=''
+    child.stdout.on('data',line=>out+=line)
+    child.stderr.on('data',line=>err+=line)
+    assert.equal((await once(child,'close'))[0],0,err)
+    assert.ok(out.trim() && Number.isFinite(Number(out)),out+err)
+    return Number(out)
   })
   const deadline = Date.now()+5000
   while (!ids.every(id=>fs.existsSync(join(dir,id))) && Date.now()<deadline) await sleep(5)
-  const {tryWriter}=await import('./pc-places.mjs')
   const unlock=tryWriter(root,'writer')
   try {
     fs.writeFileSync(join(dir,'go'),'')
@@ -300,7 +305,10 @@ test('F L4 release resolves branch before mutex', async t => {
   fs.writeFileSync(preload,`
     const cp=require('node:child_process'),orig=cp.spawnSync
     cp.spawnSync=(cmd,...args)=>{
-      if(cmd==='git'&&require('node:fs').existsSync(process.env.RAPTOR_PC_RECORD+'/mutex')) console.error('git inside mutex')
+      if(cmd==='git'){
+        if(require('node:fs').existsSync(process.env.RAPTOR_PC_RECORD+'/writer.lock')) console.error('git inside mutex')
+        console.error('checked git')
+      }
       return orig(cmd,...args)
     }
     require('module').syncBuiltinESMExports()
@@ -308,6 +316,7 @@ test('F L4 release resolves branch before mutex', async t => {
   tryTake('test — release',lock,null,null,'unknown')
   const r=cp.spawnSync(process.execPath,['-r',preload,'scripts/gatelock.mjs','release','--force'],{encoding:'utf8'})
   assert.equal(r.status,0,r.stderr)
+  assert.match(r.stderr,/checked git/)
   assert.doesNotMatch(r.stderr,/git inside mutex/)
 })
 test('A L1 F M4 walk guide states both port choices and group size', () => {
@@ -469,6 +478,7 @@ const makeBrowser = () => {
 const engine = { launch: async () => makeBrowser() }
 
 for (const [script,peak] of [['drawcheck/check.mjs',2],['handpass/bl-walk-a.mjs',2],
+  ['handpass/talon-claw-build-frames.mjs',2],['handpass/talon-page-claw-walk.mjs',2],
   ['handpass/lwsf-walk.mjs',2],['handpass/lwg6-walk.mjs',3],['handpass/lwdl-walk-appr.mjs',3],
   ['handpass/lwdl-walk-held.mjs',2]]) {
   test('S1 first grant covers ' + script, async t => {
@@ -612,7 +622,7 @@ function npmProbe(t) {
     assert.equal(pc.snapshot().light.length,0)
     return JSON.parse(run.stdout)
   }
-  return {cli,probe}
+  return {cli,probe,cwd,pc}
 }
 test('S4 ordinary npm build already counted at entry',t=>{
   const {cli,probe}=npmProbe(t)
@@ -663,8 +673,6 @@ for (const foreign of [false,true]) test('S6 refuse '+(foreign?'foreign':'unrese
 test('S7 same chat is not the heavy command',async t=>{
   const {pc,lock}=fixture(t)
   process.env.CLAUDE_CODE_HOST_SESSION_ID='same'
-  const {ownExclusive}=await import('./pc-places.mjs')
-  const {take}=await import('./gatelock.mjs')
   const a=await pc.request(walk)
   const seen=[]
   await take('branch — heavy',{lock,pc:{drain:async()=>{seen.push(ownExclusive());pc.close(a.id)}}})
@@ -761,4 +769,223 @@ test('S6 direct preload refuses oversized groups too',t=>{
   `],{encoding:'utf8',timeout:10000,env:{...process.env,NODE_OPTIONS:''}})
   assert.equal(run.status,0,run.stderr)
   assert.equal(run.stdout.trim(),'13')
+})
+
+test('Fix2 1 transient parent read during drain never rebooks',async t=>{
+  const {pc,lock,messages}=fixture(t)
+  const parent=await pc.request(light)
+  process.env.RAPTOR_LIGHT_TICKET=parent.id
+  tryTake('heavy',lock)
+  const child={...pc,snapshot(){ throw Error('brief failure') },book:async()=>assert.fail('second booking')}
+  await startLightJob('build',child)
+  assert.match(messages.join(),/brief failure/)
+  assert.doesNotMatch(messages.join(),/second booking/)
+  assert.equal(pc.snapshot().light[0].id,parent.id)
+})
+
+test('Fix2 2 paused writer bounds returns, status, admission and heavy drain',async t=>{
+  const {pc,root,lock,messages}=fixture(t)
+  const held=await pc.request(walk)
+  const release=tryWriter(root,'writer')
+  let start
+  patch(t,Atomics,'wait',orig=>(...args)=>{
+    if(performance.now()-start>=250) throw Error('unbounded writer wait')
+    return orig(...args)
+  })
+  try {
+    for(const op of [()=>pc.snapshot(),()=>pc.close(held.id),()=>take('heavy',{lock,pc})]){
+      start=performance.now()
+      await assert.rejects(Promise.resolve().then(op),/busy/i)
+      assert.ok(performance.now()-start<250,'writer wait exceeded 250 ms')
+    }
+    for(const job of [light,walk]){
+      start=performance.now()
+      assert.equal((await startJob(job,pc)).id,undefined)
+      assert.ok(performance.now()-start<250,'writer wait exceeded 250 ms')
+    }
+    assert.equal(status(lock),null)
+    assert.equal(messages.filter(m=>/uncounted.*busy/i.test(m)).length,2)
+  } finally {release()}
+  assert.equal(pc.snapshot().free,11)
+})
+
+test('Fix2 2 publication delayed sixteen minutes still grants a live place',async t=>{
+  const {pc,file,advance}=fixture(t)
+  let paused=false
+  patch(t,fs,'renameSync',orig=>(a,b)=>{
+    if(!paused && b===file){ paused=true; advance(16*60000) }
+    return orig(a,b)
+  })
+  const grant=await pc.request(walk)
+  assert.ok(paused)
+  assert.equal(grant.answer,'GRANTED')
+  assert.equal(pc.snapshot().held[0]?.id,grant.id)
+  assert.equal(pc.snapshot().ports[0].port,grant.port)
+})
+
+for(const peak of [1,2]) test('Fix2 3 child during drain, peak '+peak,async t=>{
+  const {pc,lock}=fixture(t)
+  process.env.WALK_BROWSERS=String(peak)
+  const parent=await launchWalk(null,engine,{},pc,preview)
+  tryTake('heavy',lock)
+  try {
+    const result=cp.spawnSync(process.execPath,['--input-type=module','-e',[
+      "import {launchWalk,walkAddress} from './scripts/handpass/walk-late.mjs'",
+      "import {EventEmitter} from 'node:events'",
+      "import assert from 'node:assert/strict'",
+      "const launch=async()=>new EventEmitter()",
+      "const open=()=>launchWalk(null,{launch},{},undefined,()=>assert.fail('second preview'))",
+      "if(process.env.WALK_BROWSERS==='1') await assert.rejects(open(),/retry/i)",
+      "else for(let i=0;i<2;i++){",
+      "  const b=await open()",
+      "  console.log(walkAddress(b))",
+      "  await assert.rejects(open(),/retry/i)",
+      "  b.emit('disconnected')",
+      "}"
+    ].join('\n')],{env:process.env,encoding:'utf8',timeout:5000})
+    assert.equal(result.status,0,result.stderr)
+    if(peak===2) assert.deepEqual(result.stdout.trim().split(/\s+/),[walkAddress(parent),walkAddress(parent)])
+    assert.equal(pc.snapshot().held.length,1)
+    assert.equal(pc.snapshot().free,12-peak)
+  } finally { await parent.close() }
+  assert.equal(pc.snapshot().free,12)
+})
+
+test('Fix2 4 actual npm build without preload counts both phases and releases on failure',t=>{
+  const {cwd,pc}=npmProbe(t)
+  fs.copyFileSync('package.json',join(cwd,'package.json'))
+  const bin=join(cwd,'node_modules/.bin')
+  fs.mkdirSync(bin,{recursive:true})
+  for(const [tool,path] of [['tsc','typescript/bin/tsc'],['vite','vite/bin/vite.js']]){
+    const file=join(cwd,'node_modules',path)
+    fs.mkdirSync(join(file,'..'),{recursive:true})
+    fs.writeFileSync(file,"const fs=require('fs'),f=process.env.RAPTOR_PC_RECORD+'/places.json';"+
+      "console.log('"+tool+" '+(fs.existsSync(f)?JSON.parse(fs.readFileSync(f)).tickets.map(t=>t.id):'none'));"+
+      "if(process.env.FAIL==='"+tool+"')process.exitCode=17")
+    fs.writeFileSync(join(bin,tool+'.cmd'),'@node "%~dp0../'+path+'" %*')
+    fs.writeFileSync(join(bin,tool),'#!/bin/sh\nnode node_modules/'+path+' "$@"\n',{mode:0o755})
+  }
+  for(const fail of ['vite','tsc','']){
+    const r=cp.spawnSync('npm run build --silent',
+      {cwd,env:{...process.env,NODE_OPTIONS:'',FAIL:fail},shell:true,encoding:'utf8',timeout:10000})
+    assert.equal(r.status,fail?17:0,r.stderr)
+    assert.match(r.stdout.trim(),fail==='tsc'?/^tsc [\w-]{36}$/:/^tsc ([\w-]{36})\r?\nvite \1$/)
+    assert.equal(pc.snapshot().light.length,0)
+  }
+})
+
+test('Fix2 5 no experimental SQLite load on the booking path',async t=>{
+  const {pc}=fixture(t)
+  patch(t,process,'getBuiltinModule',orig=>name=>{
+    assert.notEqual(name,'node:sqlite')
+    return orig(name)
+  })
+  const a=await pc.request(light)
+  pc.close(a.id)
+})
+
+test('Fix2 2 idle booking under 250ms including CPU and port selection',async t=>{
+  const {opts}=fixture(t)
+  let idle=0
+  patch(t,os,'cpus',()=>()=>[{times:{idle:++idle,user:0}}])
+  const pc=createPC({...opts,busy:undefined,sample:undefined})
+  const start=performance.now()
+  const grant=await pc.request(walk)
+  const ms=performance.now()-start
+  assert.equal(grant.answer,'GRANTED')
+  t.diagnostic('idle booking '+Math.ceil(ms)+' ms')
+  pc.close(grant.id)
+  assert.ok(ms<250)
+  assert.ok(idle>=2)
+})
+
+test('Fix2 2 heavy drain must read the older light record',async t=>{
+  const {lock,pc,root}=fixture(t)
+  fs.mkdirSync(root)
+  fs.writeFileSync(join(root,'light'),'not a folder')
+  await assert.rejects(take('heavy',{lock,pc}),/ENOTDIR|directory/i)
+  assert.equal(status(lock),null)
+})
+
+test('Fix2 10 cached browsers across sizes, side views and engines',async t=>{
+  const {pc}=fixture(t)
+  const old=process.argv[1]
+  t.after(()=>{process.argv[1]=old})
+  for(const name of ['mg1105-mock','mg1105-rewalk','aw1105-mock','sb1105-mock','mgb-mock-q1','mgb-look',
+    'nsr1105-today','nsr1106-walk','nsr1106-reason-pics','nsr1106-docnote-probe','trk-chat9-walk-b',
+    'trk-chat9-walk-e','trk-chat20-walk','trk-chat20-questions','trk-kept-copies-pixels',
+    'trk-chat9-walk-c','trk-chat9-walk-d','mgb-walk-a2']){
+    const peak=['trk-chat9-walk-c','trk-chat9-walk-d','mgb-walk-a2'].includes(name)?3:2
+    process.argv[1]=join(process.cwd(),'scripts/handpass',name+'.mjs')
+    const opened=[]
+    try {
+      for(let i=0;i<peak;i++) opened.push(await launchWalk(null,engine,{},pc,preview))
+      assert.equal(pc.snapshot().free,12-peak,name)
+    } finally {for(const b of opened) b.emit('disconnected')}
+  }
+})
+
+test('Fix2 6 first standalone reservation retires fifty orphan ports',async t=>{
+  const {root}=fixture(t)
+  const {givePort}=await import('./pc-record.mjs')
+  fullRecord(root,[])
+  for(let p=4600;p<4650;p++) reserve(root,p,{id:'old'+p,automatic:p%2===0})
+  assert.equal((await givePort('manual',async()=>false))?.port,4600)
+})
+
+test('Fix2 7 lost test booking interrupts workers and closes preview once',async t=>{
+  const {pc,advance,messages}=fixture(t)
+  let tick,closed=0,workers=8
+  patch(t,globalThis,'setInterval',()=>fn=>{tick=fn;return {unref(){}}})
+  const stop=()=>{workers=0}
+  process.once('SIGINT',stop)
+  t.after(()=>process.off('SIGINT',stop))
+  const done=await setupBrowser({workers,projects:[]},{pc,args:[geometry],build:async()=>0,
+    preview:async()=>({close:async()=>closed++})})
+  advance(16*60000)
+  await tick()
+  assert.equal(workers,0)
+  assert.equal(closed,1)
+  assert.match(messages.join(),/expired.*retry/i)
+  await assert.rejects(done(),/expired.*retry/i)
+  assert.equal(closed,1)
+})
+
+test('Fix2 10 drawing stays open across two successive build browsers',async t=>{
+  const {pc,lock}=fixture(t)
+  const old=process.argv[1]
+  process.argv[1]=join(process.cwd(),'scripts/handpass/alw-draw.mjs')
+  t.after(()=>{process.argv[1]=old})
+  const drawing=await launchWalk(null,engine,{},pc,preview)
+  tryTake('heavy',lock)
+  try {
+    for(let i=0;i<2;i++){
+      const build=await launchWalk(null,engine,{},pc,preview)
+      await build.close()
+      assert.equal(pc.snapshot().free,10)
+    }
+  } finally { await drawing.close() }
+  assert.equal(pc.snapshot().free,12)
+})
+
+for(const op of ['readdirSync','readFileSync']) test('Fix2 11 unavailable reservation '+op,async t=>{
+  const {pc,root,messages}=fixture(t)
+  reserve(root,4600,{session:'one'})
+  patch(t,fs,op,orig=>(path,...args)=>{
+    if(String(path).startsWith(join(root,'ports'))) throw Object.assign(Error('unreadable'),{code:'EACCES'})
+    return orig(path,...args)
+  })
+  const b=await launchWalk('http://localhost:4600',engine,{},pc)
+  await b.close()
+  assert.match(messages.join(),/uncounted.*unreadable/)
+})
+
+test('Fix2 12 waiting holder is never a heavy member',async t=>{
+  const {lock}=fixture(t)
+  process.env.RAPTOR_GATE_HOLDER=String(process.pid)
+  let accepted
+  await take('manual',{lock,log:()=>{},pc:{drain:async()=>{accepted=ownExclusive()}}})
+  assert.equal(accepted,false)
+  process.env.RAPTOR_GATE_HOLDER=/^manual-id: (.+)$/m.exec(status(lock).owner)[1]
+  assert.equal(ownExclusive(),true)
 })

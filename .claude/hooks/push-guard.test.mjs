@@ -113,7 +113,7 @@ test('the lock: a full run needs explicit membership; unrelated builds wait', t 
   assert.equal(verdict(call(full),ours),null,'the named command holds it')
   assert.ok(refused(verdict(call(full), world({ lock: held('claude/job — unit\nholder-pid: 123456789') }))),
     'another automatic command on the same branch is not our booking');
-  assert.ok(refused(verdict(call(full), world({ lock: held('claude/job — unit', 200) }))), 'its own stale lock is no lock');
+  assert.ok(refused(verdict(call(full), world({ lock: held('claude/job — unit\nmanual-id: manual-test', 200) }))), 'its own stale lock is no lock');
   const build = 'cd raptor-port && npm run build';
   assert.equal(verdict(call(build), world()), null, 'free');
   assert.equal(verdict(call(build), world({ lock: held('claude/job — e2e\nmanual-id: manual-test') })), null, 'held by this chat');
@@ -122,6 +122,17 @@ test('the lock: a full run needs explicit membership; unrelated builds wait', t 
   const v = verdict(call(full), world());
   assert.match(v.refuse, /gatelock\.mjs" exec "claude\/job — <what>" -- npx vitest run/);
 });
+
+test('Fix2 6 let counted builds retire FULL but keep genuine holds',()=>{
+  const check=owner=>verdict(call('npm run build'),world({lock:{owner,ageMs:16*60000}}))
+  assert.ok(refused(check('PC places — shared browsers\nsession: genuine')))
+  assert.ok(refused(check('heavy\nsession: pc-bridge-test')))
+  assert.equal(check('PC places — shared browsers\nsession: pc-bridge-test'),null)
+})
+test('Fix2 12 waiting pid cannot admit a heavy command',()=>{
+  const lock={owner:'claude/job — unit\nholder-pid: 123\nwaiting: drain',ageMs:1}
+  assert.ok(refused(verdict(call('RAPTOR_GATE_HOLDER=123 npx vitest run'),world({lock}))))
+})
 
 test('as the hook: refuses with exit 2 and its reason; lets the rest through with exit 0', t => {
   const dir = mkdtempSync(join(tmpdir(),'hook-'))

@@ -1,5 +1,5 @@
 // Step 2 measurement and port formats remain readable by older branches.
-import { atomic, ownExclusive, startLightJob, startHeavy } from './pc-places.mjs'
+import { atomic, createPC, ownExclusive, startLightJob, startHeavy } from './pc-places.mjs'
 import { appendFileSync, linkSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
@@ -18,7 +18,7 @@ function create(file, ticket) {
   try { linkSync(temp, file) } finally { try { unlinkSync(temp) } catch {} }
 }
 
-export function liveLight(base = root()) {
+export function liveLight(base = root(), strict = false) {
   const tickets = []
   try {
     for (const name of readdirSync(join(base, 'light'))) {
@@ -27,13 +27,13 @@ export function liveLight(base = root()) {
         const file = join(join(base, 'light'), name)
         const t = read(file)
         if (name !== t.id + '.json' || typeof t.kind !== 'string' || typeof t.branch !== 'string' ||
-            !Number.isFinite(t.started) || (t.pid != null && !(Number.isInteger(t.pid) && t.pid > 0))) continue
+            !Number.isFinite(t.started) || (t.pid != null && !(Number.isInteger(t.pid) && t.pid > 0))) throw Error('Invalid light record')
         // Step 2 writers do not refresh. SIMPLE jobs refresh their own entry instead.
         if (Date.now() - t.started >= 15 * minute) unlinkSync(file)
         else tickets.push(t)
-      } catch {} // Another command can end during the scan.
+      } catch (e) { if (strict && e.code !== 'ENOENT') throw e } // Another command can end during the scan.
     }
-  } catch {}
+  } catch (e) { if (strict && e.code !== 'ENOENT') throw e }
   return tickets.sort((a, b) => a.started - b.started)
 }
 
@@ -126,12 +126,12 @@ export function livePorts(base = root()) {
       const file = join(base, 'ports', name)
       try {
         const t = read(file)
-        if (t.port + '.json' !== name || !Number.isFinite(t.given)) continue
+        if (t.port + '.json' !== name || !Number.isFinite(t.given)) throw Error('Invalid port reservation')
         if (!t.id && expired(t)) removePort(file, expired)
         else ports.push(t)
-      } catch {}
+      } catch (e) { if (e.code !== 'ENOENT') throw e }
     }
-  } catch {}
+  } catch (e) { if (e.code !== 'ENOENT') throw e }
   return ports
 }
 
@@ -139,8 +139,8 @@ export async function givePort(who, busy = portBusy) {
   try {
     if (process.env.CI !== undefined) return null
     mkdirSync(folder('ports'), { recursive: true })
-    const taken = new Set(livePorts().map(t => t.port))
     const branch = branchName(process.cwd(), 'unknown', 500)
+    const taken = new Set(createPC({branch,root:root()}).snapshot().ports.map(t => t.port))
     for (let port = 4600; port <= 4649; port++) {
       try {
         if (taken.has(port) || await busy(port)) continue
