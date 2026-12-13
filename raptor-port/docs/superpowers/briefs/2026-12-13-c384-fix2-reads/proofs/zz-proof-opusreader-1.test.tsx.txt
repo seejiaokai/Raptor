@@ -1,0 +1,42 @@
+// @vitest-environment jsdom
+// Proof 1 (B4): a box re-signed with the SAME name Saber last saw, after an unseen edit voided it, still counts as new.
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { DAYS } from './engine/data'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { chgDayNew } from './ui/changesmodel'
+import { SCHED, signShown } from './engine/publish'
+import { applyDrop, setDrag } from './ui/drag'
+import { writeSign } from './ui/oilsign'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+
+describe('B4 follow-on: the box shows exactly what Saber last saw', () => {
+  const FRI = 4
+  const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(FRI) }
+  const freeRows = (): number[] => ((DAYS[FRI] as any).allhands as any[]).map((r, i) => (!r.who ? i : -1)).filter(i => i >= 0)
+  const cellOn = (row: number): HTMLElement => { const cell = document.createElement('div'); cell.dataset.fill = `a:${FRI}.${row}.+`; document.body.append(cell); return cell }
+  const fromCrewList = (pid: string, row: number) => { setDrag({ kind: 'roster', id: pid }); expect(applyDrop(cellOn(row), 0, 0)).toBe(true) }
+  it('Hunter voids Saber\'s CUR CK with an edit, then puts Saber\'s name back in it: only the edit is new', async () => {
+    as('saber')
+    writeSign(FRI, 'cur', PID.saber); await settle()
+    as('hunter')
+    fromCrewList(PID.ranger, freeRows()[0]!); await settle()
+    expect((signShown(FRI) as any).cur || '', 'the edit voided Saber\'s signature').toBe('')
+    as('saber')
+    const edit = chgDayNew(FRI)
+    expect(edit, 'the man put on, unseen').toBe(1)
+    as('hunter')
+    writeSign(FRI, 'cur', PID.saber); await settle()
+    expect((signShown(FRI) as any).cur, 'the box shows Saber again, as Saber last saw it').toBe(PID.saber)
+    as('saber')
+    expect(chgDayNew(FRI), 'the box reads as Saber left it; only the edit is new (design section 4: the content change counts; the box does not)').toBe(edit)
+  })
+})
