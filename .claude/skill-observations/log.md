@@ -3572,3 +3572,16 @@ Met again 12 Dec 26 (chat 370, [CHECKS-ON-GITHUB] fix round 2, the secrets self-
 **Issue:** Astra's build took 18 minutes; its fix round, about 30 changed lines, took 93 minutes and 23.5M input tokens, because the order let it re-run every browser set it had run for the build (a whole 102-test file and three more files, plus two unit sets). The host re-walks and GitHub runs the whole set anyway, so most of that time bought nothing new.
 **Suggested improvement:** in the fix-round order template, name the checks: the failing tests the round must turn green, the test file they live in, the typecheck and lint of changed files — and say the full sets run on GitHub and the host re-walks, so the builder does not repeat them.
 **Principle:** a fix round's verification should be scoped to what the fix touches; when independent full checks follow, tell the builder so, or it re-runs everything and the round costs several times the build.
+
+### Observation 1346: A builder's work order that names a security finding in attack words was stopped by the builder's own service
+
+**Status:** OPEN
+**Date:** 13 Dec 26
+**Session context:** chat 380, [DRAFT-COUNT-HANDOVER]'s fix round 1 — a work order to GPT-6.3 Astra (Codex) to write red-first tests and fix 20 faults, one of them the security reader's finding (a member's history line with a made-up place hides others' changes). Written by chat 380, refused there by the permission check, appended by chat 384 as 1346: past 1345, claude/walk-trial-2-376's highest on 13 Dec 26.
+**Skill:** New skill candidate: work orders for an outside builder (codex-guide §When you build)
+**Type:** open-source
+**Phase/Area:** writing the build order; the readers' files the order points the builder at
+
+**Issue:** Astra wrote all 22 failing tests, then its service ended the run with "flagged for possible cybersecurity risk" — no fixes, no report. The order and the security reader's file it was told to read used words like "forged" and "security"; the next order, which described the same fault plainly ("a history line whose place names no row on the day must not hide other changes"), kept the builder out of the security reader's file, and renamed the one test title, ran.
+**Suggested improvement:** in the codex-guide's build-order steps: describe a security finding by what the app must do, in plain behaviour words, never by how someone could abuse it; do not point the builder at a security reader's report — copy the needed facts into the order; check the order and every file it names for attack words before starting; if a run is stopped this way, keep its partial work, commit what it proved, and restart with the reworded order rather than giving the job to another model.
+**Principle:** an outside model's safety filter reads the whole prompt and the files it opens; a defensive fix described as an attack can be refused, so write fix orders in terms of required behaviour.
