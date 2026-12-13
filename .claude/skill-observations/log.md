@@ -3557,3 +3557,29 @@ list before reading the diff.
 
 **Principle:** An open-ended "find any such…" in a builder's order is read as licence to edit everything that matches;
 name the files, and make any other file a question, not an edit.
+
+### Observation 1349: A load test's picture check stopped on pictures that change with the clock, not the load
+
+**Status:** OPEN
+**Date:** 13 Dec 26
+**Session context:** [PC-PLACES] step 3 — the traffic walk's six groups beside rising load on his PC, each run's pictures compared pixel for pixel with the unloaded first run (chat 390; numbered past 1348, the highest seen on the open branches)
+**Skill:** New skill candidate: load-measurement of walks (today the brief and two throwaway scripts in `D:/raptor-work/390/`)
+**Type:** open-source
+**Phase/Area:** judging a run — the stop rule
+
+**Issue:** The helper's stop rule ("stop adding load at the first picture that differs") fired at the second load step on six pictures whose page scroll moves with the time of day; a repeat at a load that had already passed failed the same way, and only one unloaded run of the same group, minutes later, showed the cause was time. Two load steps were skipped and a second sitting of his PC was needed. Earlier, a fading message and an arrow mid-change had also differed between runs on an idle PC.
+**Suggested improvement:** Before any load step is judged, run the baseline twice, minutes apart, unloaded, and put every picture that differs between those two on a "varies on its own" list judged by the host, never by the stop rule; when a picture first differs under load, re-run that group unloaded before calling it a load failure.
+**Principle:** A pixel comparison across runs measures everything that changes between them — the clock included; establish what varies with nothing loaded before blaming the load.
+
+### Observation 1350: Node's spawn with shell:true on Windows split a test name with spaces into file filters
+
+**Status:** OPEN
+**Date:** 13 Dec 26
+**Session context:** [PC-PLACES] step 3, chat 390 — a measurement script starting `npx playwright test <file> -g "<a test name with spaces>"` as a looping load
+**Skill:** New skill candidate: load-measurement of walks
+**Type:** open-source
+**Phase/Area:** starting a load process
+
+**Issue:** `spawn('npx.cmd', [..., '-g', 'the grid draws a window of months'], { shell: true })` joins the arguments unquoted (Node warns DEP0190), so the runner took "the" as the name and the other words as file filters and ran most of the file's tests; the load never finished a round inside the measurement, and no test result came back. Nothing failed, so the mistake showed only as "0 rounds" in the load's summary.
+**Suggested improvement:** On Windows, name a test by `file:line` (no spaces) or quote the argument yourself when `shell: true`; and make a load loop's summary fail loudly when a load finished no round in the measured window.
+**Principle:** An argument list handed to a shell is a string, not a list — any space is a split; and a load that never reports is not a load that passed.
