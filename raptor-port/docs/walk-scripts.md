@@ -20,6 +20,22 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   browser, as §8 does — no port and no server to start, and several walkers share one build. **Every new walk library
   takes its build folder and its picture folder from settings from its first line**, so an old script re-runs unchanged
   into a new folder and never over the run it is compared with (3 Nov 26).
+- **A walk served by a real server takes the port given out, never one it picks** ([PC-PLACES] step 2, D3994; a build
+  served from inside the test browser, §8, needs none): `node scripts/gatelock.mjs port --who "<branch> — <walk>"`
+  prints a free port from 4600–4649, held for this chat until freed, 12 hours at most; serve the build there
+  (`npx vite preview --port <p> --strictPort`), run the script with `WALK_PORT=<p>`, then stop the server by its port
+  and free it, `node scripts/gatelock.mjs port --release <p>`. `HP_URL`, where set, wins over `WALK_PORT`. A saved
+  world loads only on the port it was saved on: save and walk it under one port, or save it again. The traffic walk's
+  driver stops without one of the two; `lib.mjs` and `trk-lib.mjs` still fall back to 4173 and 4180, which two chats
+  can share by mistake, so give them `WALK_PORT` too.
+- **A picture taken while the PC ran late is re-taken** ([PC-PLACES] step 2): a picture saved through a shared driver's
+  own page — its `shot()`, a page screenshot or a locator's — gets one line in `walk-lateness.jsonl` in its folder,
+  saying how late the walk's own clock ran just before it; a picture on a page a script opened itself gets none. At its
+  end the walk prints a `walk lateness:` line on the error output, never in its log, for each folder with a picture past
+  the limit (`WALK_LATE_MS`, 250 ms until step 3 measures it); its exit code does not change, so look for the line —
+  after a send, the send command prints it. The scripts wait fixed times, so a late PC takes pictures too early:
+  re-run that group before trusting its pictures; a group late again on a quiet PC is reported with its lines, not
+  re-run a third time.
 - **A new script's name carries its job's word and is proved free** — list the folder and search `docs/file-map.md`
   first. A write tool that answers "updated" to what was meant as a create is a stop (14 Oct 26: a new walk script went
   over the previous day's script of the same name, and was run and cited under it).

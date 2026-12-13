@@ -20,17 +20,16 @@ import { dirname, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
+import { walkPreview, watchLateness } from './walk-late.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const ROOT = resolve(HERE, '..', '..')                     // raptor-port/
+// [PC-PLACES] step 2 (D3994, D4000). Keep the Tracker's old preview for earlier walks.
+export const BASE = walkPreview(4180)
 // No default folder since his D3374 (7 Dec 26) — the old one was a walk folder the project tracks (the Opus read)
 export const SHOTS = process.env.HP_SHOTS
   || (() => { throw new Error("HP_SHOTS is not set: a walk's pictures go to D:/raptor-work/<chat>/walks/<date>-<job>/ (his D3374, raptor-port/docs/walk-scripts.md §5)") })()
 export const OUT = process.env.HP_OUT || resolve(ROOT, 'docs/handpass/parts/tracker')   // per-script JSON results (HP_OUT: a re-walk keeps the first walk's)
-export const BASE = process.env.HP_URL || 'http://localhost:4180'
-/* this PC only — see lib.mjs ([ACCOUNTS], 26 Sep 26) */
-{ const h = new URL(BASE).hostname
-  if (!['localhost', '127.0.0.1', '[::1]', '::1'].includes(h)) throw new Error(`HP_URL must be a local build (localhost): the probe bridge the drivers read is not installed on ${h}`) }
 /* big, regenerable artefacts (exported files, whole-chart snapshots) stay OUT of
    the repo (D69 — no bloat); a re-run rebuilds them */
 export const TMP = process.env.HP_TMP || resolve(tmpdir(), 'trk-handpass')
@@ -63,6 +62,7 @@ export async function open({ size = DESK, who = 'a', state = null, tracker = tru
     ...(touch ? { hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : {}),
     acceptDownloads: true,
   })
+  await watchLateness(ctx)
   const page = await ctx.newPage()
   const errors = []
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })

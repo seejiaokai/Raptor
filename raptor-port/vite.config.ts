@@ -1,9 +1,41 @@
 /// <reference types="vitest/config" />
 import { availableParallelism } from 'node:os'
-import { defineConfig } from 'vite'
+import { createRequire } from 'node:module'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { TimedSequencer } from './src/testing/timed-sequencer'
 import { powerAppsPage } from './src/powerapps/vite-plugin'
+
+// [PC-PLACES] step 2 (D3994, D4000). Measure only a real build, outside
+// the app's module graph. A failed build might never close its bundle.
+function countBuild(): Plugin {
+  let finish: (() => void) | undefined
+  const close = () => {
+    process.off('exit', close)
+    finish?.()
+    finish = undefined
+  }
+  return {
+    name: 'pc-record',
+    apply: 'build',
+    buildStart() {
+      if (process.env.VITEST || process.env.CI !== undefined) return
+      try {
+        const { startLight, endLight } = createRequire(import.meta.url)('./scripts/pc-record.mjs') as {
+          startLight(kind: string): string | undefined
+          endLight(id: string): void
+        }
+        const id = startLight('build')
+        if (id) {
+          finish = () => endLight(id)
+          process.once('exit', close)
+        }
+      } catch {} // Counting must never prevent a build.
+    },
+    buildEnd(error) { if (error) close() },
+    closeBundle: close,
+  }
+}
 
 export default defineConfig(({ mode }) => ({
   /* relative asset paths, so the same build works served from the domain
@@ -11,15 +43,15 @@ export default defineConfig(({ mode }) => ({
      serves project sites at /<repo>/) */
   base: './',
   /* the Power Apps build (`npm run build:powerapps`, [M365-HOSTING-TRIAL]) alone moves the page's inline script into a
-     file, the player's content rules refusing an inline one (src/powerapps/vite-plugin.ts); every other build's plugins
-     are as they were */
-  plugins: mode === 'powerapps' ? [react(), powerAppsPage()] : [react()],
+     file, the player's content rules refusing an inline one (src/powerapps/vite-plugin.ts) */
+  plugins: [react(), mode === 'powerapps' && powerAppsPage(), countBuild()],
   /* THE BUILD'S LIST OF ITS FILES, page-files.json beside index.html (D1633, 4 Nov 26). Retry on a page whose download
      failed fetches that page's files afresh before it reloads the app — WebKit keeps a failed file failed even across a
      reload until then (the re-walk, 4 Nov 26) — and reads their names here: each page under its source path
      (src/leavewar/LeaveWarPage.tsx, src/tracker/TrackerPage.tsx — ui/Shell.tsx names them; pagedownload.ts reads it). */
   build: { manifest: 'page-files.json' },
   test: {
+    globalSetup: './scripts/pc-record.mjs',
     /* GitHub's unit legs (`--shard=k/n`, .github/workflows/deploy.yml) split the files by their measured time, not
        vitest's equal-count hash split, which put the heavy files on one machine ([CI-UNIT-SHARE-2-6], 21 Oct 26);
        without --shard (his PC, `npm test`) it is vitest's own order. src/testing/timed-sequencer.ts. */
