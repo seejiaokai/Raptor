@@ -20,26 +20,32 @@ Then, before you execute anything:
    open them, never from memory: they change (D1735).
 2. **Answer its eight questions (§5)** against the actual change, and state the tier out loud: NONE / LOOK / WALK /
    FULL. A question you cannot answer NO with a reason you could write down is a YES.
-3. **Tell him, in one short block, what that tier means you are about to do** — the list of checks, the size of the
-   walk and why, and roughly how long (D607, D608 — step 4). He reads it; he does not have to choose it. If he wants
-   less, he will say so — his call to make, not yours to assume.
-4. **Then execute it,** in the order §5 gives: roll-call and door check → size the walk
-   (`raptor-port/docs/walk-ledger.md`) → walk → gates → the model reads → fix → re-walk what the fixes touched →
+3. **Tell him at once, in one short block, which checks apply.** If a walk is due, give a first estimate of its size
+   and time (D607, D608, D4059). He reads it. He does not have to choose it. If he wants less, he will say so — his
+   call to make, not yours to assume.
+4. **Run the steps that apply in §5 order.** Start with the roll-call and door check where required. Once all affected
+   places are listed, size the walk (`raptor-port/docs/walk-ledger.md`). Before walking, tell him the firm size, why
+   and how long it should take (D4059). Then walk → gates → the model reads → fix → re-walk what the fixes touched →
    evidence sheet → his look. Sizing never means no walk, and a test that changes the data directly never stands in
    for pressing a control on screen (the order's §7.0 — D607, D608).
 
-## A fault he finds that the walk missed (D1297)
+## A fault he finds that the walk missed (D4057)
 
-- Learn from it by yourself, the same day, without asking him: fix it red-first, write why the walk missed it as a
-  lesson in the order's §7.11, and from then on every sizing step and walker's brief checks its scenarios against that
-  list (D1297).
-- Every closing report names the lessons added, and he may strike any (D1297).
+- The same day, without asking him, show the fault in a failing test, fix it and log why the walk missed it in the
+  order's §7.11. Name the kind of gap, never just the screen. One fresh reader checks each lesson says what was missed.
+- When sizing each later walk, check the scenarios against all lessons once. Give each walker only the lessons for
+  its part. Check the combined results cover every lesson. A lesson that cannot apply counts as covered once the
+  sizing step says why (D4057).
+- Every closing report names the lessons added, and he may strike any (D4057).
 
 ## The three that get skipped under pressure — do not
 
+**Do everything the chosen size of check requires** (§5, D4064). NONE needs nothing. LOOK needs the gates, one
+before-and-after picture at phone and desktop and a two-line sheet. WALK and FULL both need a walk of the running app.
+
 - **A code review plus green tests is not a bug check:** reading code cannot find a line that is not there.
-- **The roll-call comes first:** list every place the app draws the thing you touched, and give each one a written
-  *has it / must not, because… / MISSING*. No blank cells.
+- **Roll-call table first for every FULL and for WALK with a shared drawer.** List every place the app draws the thing
+  you touched and give each one a written *has it / must not, because… / MISSING*. No blank cells.
 - **A walk that left no picture did not happen:** the closing report carries the `Walk:` line from §9, and without it
   nothing may be reported as ready for "merge live".
 

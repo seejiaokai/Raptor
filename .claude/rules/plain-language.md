@@ -54,7 +54,7 @@ Run it on every message before sending — a rule you agree with and don't apply
   Re-explain fully, without shortening the substance, and don't repeat the framing that failed. Do not defend the first
   version.
 - **Longer context makes this worse, not better:** the drift showed up in the long, dense replies late in a session,
-  where internal vocabulary had been building up for hours. The more context you are holding, the harder you run this
-  check.
+  where internal vocabulary had been building up for hours. Watch for technical words creeping back into a long reply
+  (D4066).
 
 ## The old wording of this file, its stories and worked examples with it — moved whole to `raptor-port/docs/archive/rule-files-2026-11-08.md` (D138, D1735)

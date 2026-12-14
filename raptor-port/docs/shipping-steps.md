@@ -76,7 +76,7 @@ lands on the short form, which names the section here. The rulings behind each l
 - The pull request's checks finish after each push: read their results on your next turn and fix a red one then —
   never discover it at "merge live".
 - A green pull request sitting open is the intended resting state, not a thing to finish. The link never gates the
-  merge — only his "merge live" does.
+  merge. For when his "merge live" is needed, follow `.claude/rules/shipping.md` (D4063).
 - Where the link is (D3356): `https://seejiaokai.github.io/Raptor/pr/<number>/`, built by the pull request's run of the
   "GitHub link and previews" workflow (`.github/workflows/pages.yml`), whose summary names the link, the commit and its
   page's bundle file. Before sending it, check the run's summary names the pushed head commit — a pull request that
