@@ -1,282 +1,337 @@
-<!-- Saved by chat 394 from the Fable planner's hand-back, unedited (his D4030) -->
+<!-- Saved by chat 394 from the Fable planner's hand-back, unedited (his D4030). Revision 2, after the blind reads by Astra (D:/raptor-work/394/plan-read-astra.md) and a fresh Opus (plan-read-opus.md). His D4032 (14 Dec 26) answered the hand hold: A, end it — piece 7 goes ahead. -->
 
-# [PC-PLACES] step 4: ownership redesign plan (Fable planner, D4030, 14 Dec 26)
+# [PC-PLACES] step 4: ownership plan, revision 2 (Fable planner, D4030, 14 Dec 26)
 
-**Verdict.** Read 6's outline holds and can be built mostly by removal: no new file, and one new mechanism (a deferred `process.exit` in the walk owner).
+**Both reads are taken in. The largest change: the deferred `process.exit` wrapper is gone.** Astra's objection to it holds (part B). It is replaced by a synchronous release at exit, a crash route and one awaited finishing helper. I also dropped two of my own mechanisms (writer re-entry, the remembered membership answer) and restructured less, so far fewer existing tests move.
 
-- **Decision for him first:** the hand hold on the checks lock has to go (part 3). Piece 7 waits on his answer; pieces 1–6 do not.
-- **FULL changeover:** it needs no code in admission. FULL never went live, and I checked his PC: nothing of FULL's is active.
-
-**What I verified and what I assume**
-- **Read, not run:** `pc-places.mjs` (whole, in slices), `gatelock.mjs`, `pc-record.mjs`, `pc-browser.mjs`, `pc-install.mjs`, the starters' diffs, the guard's hold checks, read 6 whole, parts of fix 5, read 5, read 1 and read 2, and the rulings' full rows. I ran no test.
-- **Checked on his PC (read-only, about 19:50):**
-  - no checks-lock folder exists;
-  - `~/.raptor-gates-lock.record/places.json` is `{"tickets":[]}`;
-  - `bookings.json` is already renamed `…retired-…`;
-  - `ports/` and `light/` are empty.
-- **Checked worktrees:** of 46, four carry `pc-places.mjs` and all four are SIMPLE. No checkout can still write FULL's format.
-- **Checked in Playwright 1.62.1 (`lib/coreBundle.js`):** its own `exit` listener force-kills every launched browser synchronously (`taskkill /T /F`). I do not rely on this; see Risks.
-- **Counted:** 4,255 walk scripts, 351 call `process.exit(`, and roughly 168 of those show no browser close (rough grep). Per-script edits are out.
-- **Merge lock:** it uses the same `take`/`release` with `RAPTOR_GATE_LOCK` (`shipping-steps.md` lines 41 and 52), so hand-taken lock code must stay for it.
-- **Assumed:** Playwright's `browser.close()` resolves only after `disconnected` has fired. Read 6's reproduction implies it for stand-ins; piece 3's test C1 must prove it.
+**What I checked this round, and what I did not**
+- Read both reads whole, and the existing tests each one names. Ran nothing.
+- The test list in part D comes from reading the named tests and grepping the test files for the mechanisms that change. I did not read all 2,489 lines of `pc-fixes.test.mjs`. That is why part D ends with a stop rule.
+- Assumed, to be proved by test C11 before the crash route is built: a rejected top-level `await` reaches Node's `uncaughtException` listeners.
+- I did not locate the two walks Astra cites in A-H4. I accept the finding on the mechanism alone: a wrapper that returns lets the next line run.
+- Carried from revision 1: his PC has no FULL booking, port or lock (checked about 19:50), and all four worktrees carrying the booking script are SIMPLE.
 
 ---
 
-## 1. The ownership model
+## A. The revised plan (replaces the saved one whole)
 
-**R1. Only a running process holds anything.** Each hold names the one process that owns it, in the same write that creates it. Nothing a second, unrelated process can present (a key, a word, a file) joins a hold. Descendants join only by inheritance: the launcher's environment for heavy work, the owner's pipe for a walk.
+### A1. The ownership model
 
-**R2. Heavy work is owned by its launcher from start to end.**
-- The launcher is `gatelock.mjs exec` or `run`, or the test runner's own setup (`startHeavy`).
-- It takes the lock, waits for the PC to empty, starts the command, registers it, waits for it and releases.
-- If registration fails, the launcher stops the command, waits for it to end, and only then releases.
-- The hold is live while the launcher or its last registered command is alive; when both are dead it is free at once.
-- There is no hand hold on the checks lock.
+**R1. Only a running process holds anything.** Each hold names its one owner in the write that creates it. Descendants join only by inheritance: the launcher's environment for heavy work, the owner's pipe for a walk.
+- Honest limit: the inherited value is the launcher's process number, so it can be forged by hand. The guard refuses a typed one. Fault 4 is therefore narrowed, not closed.
+
+**R2. Heavy work is owned by its launcher from start to end** (`exec`, `run`, or the test runner's own `startHeavy`).
+- **Protection is written before the command starts.** The launcher appends `child-pid: starting` to the owner file, then starts the command, then appends the real number.
+  - If the "starting" line cannot be written, nothing is started.
+  - If the real number cannot be written, the command is stopped (tree) and the launcher waits for it to end.
+- **Liveness.** The hold is live while the launcher or its last registered command is alive. A hold whose last line is still "starting" is never judged gone by process checks; only the age rule can clear it.
+- **Interruption.** A signal stops the command and releases only if the command is confirmed dead. Otherwise the lock stays.
+- **The age rule is unchanged.** Beats stop after 4 hours; the lock is breakable 2 hours later. That is the existing hung-run rule.
+- **Limit.** The guarantee covers the launcher and the command it started, not a worker that outlives both.
 
 **R3. A walk group has one owner process for its whole life.**
-- The owner books the peak at first launch and decides once whether it is inside a heavy run. Later openings consult memory only.
-- Children use the owner's places through its pipe (round 5's code, kept).
-- Every ending goes through one shutdown operation, `end()`: natural end, `process.exit`, or a lost booking.
-- Places return only when every browser is confirmed closed. Otherwise they expire in 15 minutes.
+- The owner books the peak at first launch. Whether it is inside a heavy run is decided when the group is created. Later openings ask the group first and read no file.
+- Children use the owner's pipe (round 5, kept).
+- Places return only on confirmed shutdown, by one of three routes:
+  - **Natural end or `finishWalk(code)`:** the awaited `end()`, with its bounded retries.
+  - **`process.exit` with every browser already closed:** a synchronous, bounded release in the `exit` listener.
+  - **A crash with browsers open** (uncaught exception or unhandled rejection): the preload's listener prints the error, runs `end()`, then exits 1.
+- Anything else leaves the places to expire in 15 minutes, with one line saying why. `process.exit` keeps its ordinary meaning.
 
-**R4. A booking is handed over only fresh, and used only while confirmed.**
-- "Fresh" means the record confirmed it within the last minute, so at least 14 minutes remain.
-- "Usable" means the last confirmation is under 14 minutes old.
-- One predicate is used at handover, at every opening, at preview start and in the timer.
-- The timer runs from the last confirmation, never from handover.
+**R4. One booking clock: the last confirmed time.**
+- **Handover** needs a confirmation under 1 minute old, checked again after any refresh and immediately before handing over.
+- **Use** (an opening, a preview start, the timer) needs a confirmation under 14 minutes old.
+- Once shutdown has begun, a late renewal cannot revive the booking.
+- Limit: this protects only while the owner can run.
 
-**R5. Publishing and renewing are separate.** `request` publishes once and the id never changes. `renew(id)` only moves that id's time. If the id is gone it is never re-created: the caller starts a new request or stops. A delayed grant that cannot be renewed is abandoned and the launch refused; a build runs uncounted, as today.
+**R5. Publishing and renewing stay separate.** The id never changes. Renewal only moves that id's time. An absent id is never re-created. A published grant that cannot be made fresh is abandoned and the launch refused; a build runs uncounted, as today.
 
-**R6. Writer cleanup has no deadline and belongs to the process.**
-- A finished writer keeps retrying removal of its own entry, slowly and off the driver, for as long as the process lives.
-- The same process may re-use its own unreleased entry.
-- Anyone removes a dead process's entry. Nobody takes one over by age.
-- Admission keeps its own separate bound: 100 ms, then `WriterBusy`, then the build fallback.
+**R6. Writer cleanup has no deadline.** A finished writer keeps retrying removal of its own entry while its process lives: 10 ms steps as today, then capped near 1 s, unref'd, one schedule per entry, one log line. No re-entry. Anyone removes a dead process's entry; nobody takes one over by age. Admission keeps its own 100 ms bound.
 
-**R7. One reading of the heavy lock, used everywhere.** There are four answers: none, mine, held, unreadable.
-- Every old format (a step-2 hand-taken lock, FULL's shared lock, a `manual-id` lock) is "held". Browsers wait; light jobs warn and continue, counted.
-- Only "unreadable" gets the bounded error.
-- FULL's reader is deleted. The changeover is one check at go-live.
+**R7. One reading of the heavy lock, by facts, with the outcome fixed per job type:**
 
-### Read 6's seven faults
-
-| # | Fault | Closed by | Why it cannot return in another form |
+| What the lock is | Walk or browser test | Build | Other light job |
 |---|---|---|---|
-| 1 | Writer cleanup blocks every chat | R6 | The state "owner alive, has given up" no longer exists: `release` has no terminal branch, and the owner re-enters on its own entry. Still possible: a process blocked in a long synchronous stretch, or Windows refusing the delete to everyone. Builds then fall back as agreed. |
-| 2 | Almost-expired booking handed over | R4, R5 | No path returns a ticket older than a minute. The stop deadline is always at least 13 minutes after handover and is measured from confirmation. |
-| 3 | Immediate exit leaves places held | R3 | Every ending runs `end()`. A browserless exit releases synchronously; an exit with browsers open is deferred until they are confirmed closed. No script needs editing. |
-| 4 | Second manual heavy command unrecorded | R1, R2 | There is no key. A second command must go through a launcher, and `take()` makes it wait. |
-| 5 | Failed registration leaves heavy work unprotected | R2 | Either registration succeeded or the command is dead before the launcher goes on. Residue: a hard kill landing inside the roughly 15 ms synchronous registration. |
-| 6 | FULL booking treated as unknown | R7 | The two admission checks call one classifier, so they cannot disagree. FULL's special case is gone. |
-| 7 | Ownership checks push the driver past 250 ms | R3 | After the first launch an opening does no file read at all. A test asserts zero reads. |
+| Absent, or breakable | goes | goes | goes |
+| Mine: inherited value matches and the hold is not draining. Also: owner file unreadable but a numeric value was inherited | runs inside, uncounted | same | same |
+| Live: launcher alive, or registered command alive, or draining, or "starting" | waits, named each minute | waits | waits |
+| Old format (no `holder-pid`) with a live registered command | waits | waits | waits |
+| Old format, idle: an older branch's hand hold, or FULL's shared lock | waits, no abort | warns, runs, counted (as today) | **waits, no abort** |
+| Unreadable, nothing inherited | bounded error | goes on after 450 ms | bounded error |
 
----
+- FULL gets no special case.
+- The guard's own answers are left as they are and pinned in the same table test.
 
-## 2. Keep, drop, rewrite
+### A2. The seven faults
+
+| # | Closed by | Left open |
+|---|---|---|
+| 1 Writer cleanup blocks every chat | R6 | Windows refusing the delete to everyone; a process stuck in a long synchronous stretch. |
+| 2 Almost-expired handover | R4, R5 | An owner frozen 15 minutes or more (see A6). |
+| 3 Exits leave places held | R3 | Closed for close-then-exit, crashes and scripts using `finishWalk`. An unmigrated script that exits with browsers open still waits out 15 minutes: a delay, never an overlap. |
+| 4 Second manual heavy command | R1, R2, piece 7 | Narrowed: the forgeable process number. |
+| 5 Failed registration | R2 | A double fault (registration fails and the launcher dies) costs a hold of up to 2 hours. That is the safe direction. |
+| 6 FULL treated as unknown | R7 | None. |
+| 7 Ownership checks past 250 ms | R3 | None once both launch routes ask the group first. |
+
+### A3. Keep, drop, rewrite
 
 **`pc-places.mjs`**
-- **Keep as is:**
-  - the constants, `read`, `write`, `abandoned`, `atomic`, `retryIO`, `processorPercent`, `admissionCPU`;
-  - `capacity`, `describe`, `snapshot`, `gridConflict`, `lightHolders`, `close`, `record`, `drain`, `estimate`;
-  - `requireExclusive`, `startLightJob`, `walkPeak`, `bounded`, `monitor`, `validate`, `enter`, `servePreview`, `acceptChild`;
-  - `browserRequest`, `build`, `startHeavy`, `setupBrowser`, `main`.
-- **Remove:**
-  - `sharedLock` and `changeover()` (lines 134–155);
-  - the `previous` argument through `update`, `describe`, `drain`, `fallback` and `activate`;
-  - `activate()`;
-  - the manual branch of `ownExclusive`;
-  - the delayed-refresh block inside `request` (lines 327–341) and its recursive `request(job,false)`;
-  - `admission`'s `initial` argument and its "unconfirmed heavy owner" abort.
+- **Keep:** everything revision 1 kept. Also now kept: `request`'s shape including its delayed-refresh block, `touch` by name and return value, `book`, and the one-minute timer interval.
+- **Remove:** `sharedLock`, `changeover()`, the `previous` argument, and `admission`'s `initial` argument. In piece 7 only: `activate()` and `ownExclusive`'s manual branch.
 - **Rewrite, small:**
-  - `tryWriter`'s `release` (lines 88–95): no give-up at attempt 20, back-off capped near 1 s, unref'd, one log line. Add re-entry on the process's own unreleased entry.
-  - `admission`: calls the one classifier.
-  - `book`: after a grant, hand over only if fresh. Otherwise `renew`: true means hand over, absent means loop for a new request, unknown means abandon the id and throw `InvalidBooking`.
-  - `touch`: becomes `renew(id)`, the single renewal used by `book` and the timer.
-  - `startJob`: the timer ticks every 15 s. It renews when the confirmation is a minute old and calls `lost()` at 14 minutes or on a confirmed absence. `valid()` uses the 14-minute line.
-  - `ownExclusive`: no record write. A positive answer is remembered per lock and key.
-  - `bookWalk`: an existing group skips the heavy check entirely. Add the `exit` listener and the deferred exit (piece 3).
-  - `childBrowser`: the same deferred exit.
+  - `tryWriter`'s `release`: no give-up.
+  - `request`'s delayed-refresh block: accept only a confirmation under a minute old, re-checked after the refresh returns; otherwise abandon the id and throw.
+  - `startJob`: `valid()` uses the 14-minute line. After `lost()` fires, no renewal is accepted.
+  - `admission`: uses the classifier.
+  - `close`: add a synchronous bounded form (about 500 ms) for the `exit` listener; light jobs use it too.
+  - `shutdown`: `passed` is judged after the closes are confirmed.
+  - `bookWalk`: add the `exit` listener and a set of live groups.
+- **New exports:** `walkTicket(pc, port)` (group first, then the heavy check, then book) and `endWalks()`.
 
 **`gatelock.mjs`**
-- **Keep:** `status`, `retryOwner`, `childAlive`, `holderGone`, `tryTake`, `release`, `beat`, `keepBeating`, `mayBeat`, `breakReason`, `breakLock`, the port and history helpers, `releaseOnSignal`. The hand-taken form stays for the merge lock and for older branches' locks.
-- **Remove:**
-  - `manual-id` from `membership` and `noteChild`;
-  - `handOver`'s manual branch and the "set RAPTOR_GATE_HOLDER=" line in `take`;
-  - the shared-lock branches in `take` and in the `status` verb.
+- **Keep:** as revision 1.
 - **Rewrite:**
-  - Export the classifier, built from `membership`.
-  - `runOne` and the `exec` spawn act on `noteChild`'s result (fail-stop).
-  - The `take` verb refuses the checks lock and points to `exec`; it still works for the merge lock.
+  - Export the classifier.
+  - `holderGone` honours "starting".
+  - `runOne` and the `exec` spawn write the marker and stop on a failed registration. A stand-in child with no process number counts as "nothing started", so today's gate-run test stands.
+  - `releaseOnSignal` releases only on confirmed death.
+- **Remove:** the shared-lock branches in `take` and `status`.
+- **Piece 7 only:** remove `manual-id` and the key line; `take` needs a holder for the checks lock; the `take` verb works only on a lock named `.raptor-merge-lock`.
 
-**Unchanged:** `pc-record.mjs`, `pc-browser.mjs`, `pc-install.mjs`, `handpass/walk-late.mjs`, every `handpass/*-lib.mjs`, `ci/walk-send.mjs`, `playwright.config.ts`.
+**Other files**
+- **`pc-record.mjs`:** one word. A port without `automatic` expires at 12 hours whether or not it has an id. FULL's leftover ports then clear themselves, and two existing tests stand.
+- **`pc-browser.mjs`:** calls `walkTicket`; installs the crash listener, once per process.
+- **`handpass/walk-late.mjs`:** `launchWalk` calls `walkTicket`; exports `finishWalk(code)`, which awaits `endWalks()` then calls `process.exit(code ?? process.exitCode ?? 0)`.
+- **The three shared starters:** re-export `finishWalk`.
+- **`push-guard.mjs`:** drop the `sharedLock` branch (piece 4); refuse a typed key (piece 7).
+- **Unchanged:** `pc-install.mjs`, `ci/walk-send.mjs`, `playwright.config.ts`.
 
-**`.claude/hooks/push-guard.mjs`:** drop the `sharedLock` import and branch (line 472). A typed `RAPTOR_GATE_HOLDER=` assignment is refused with a pointer to `exec` (lines 192–202).
+### A4. The hand hold
 
-**Tests that leave with their mechanism.** The host lists each in its report, with the test that replaces it:
-- `S2 retired FULL shared lock…`, `S2 FULL record-only light…`, `S2 orphan FULL ports…` → D1, D5.
-- `R5 5 a manual heavy member holds off unrelated builds` → the same test through `exec`.
-- `R5 5 a build already started under an idle hand hold prevents heavy activation` → the existing drain test.
-- `R5 5 a manual member cannot start when the ownership read never succeeds` → the `exec`-descendant version.
-- `S12 a killed manual waiter…` → the same for a killed `exec` waiter.
-- `A build warns and counts when a hand hold has no live process` → kept, re-pointed at an older-format lock (D2).
-- `push-guard.test.mjs` lines 95–134 and 214–216 → G4.
+Unchanged from revision 1: the design needs it gone on the checks lock; the merge lock keeps `take`/`release`; older branches' hand locks are respected.
 
-No other test may change. The checker confirms this from the diff.
+The paragraph for him is unchanged, with one sentence added to choice A: "One small weak spot remains either way: a command could be told by hand to pretend it belongs to a running heavy check; the guard refuses that where it can see it."
 
----
+Answer B makes piece 7 read 6's narrower fix: one registered command per hand hold.
 
-## 3. The hand hold
+### A5. Build order
 
-**The design needs it gone on the checks lock.** I looked for a narrower form and found none that is safe:
-- A hand hold is useful only if separate commands can run under it.
-- That needs either a reusable key (fault 4) or a "same chat adopts the hold" step.
-- Adoption needs a second compare-and-swap on the lock, with its own stale-owner cleanup. That is the loop again.
+Pieces 1–6 need no answer from him. Piece 7 waits. Each piece: failing tests first, then the change, then I check it.
 
-What stays:
-- `exec` runs a sequence in one launcher: `exec "<who>" -- "<a> && <b>"`, or one script.
-- The merge lock's `take`/`release` is untouched.
-- Older branches' hand-taken locks are still respected until the changeover ends.
+**Piece 1 — writer cleanup.** File: `pc-places.mjs`.
+- A1: removal of the writer's own entry fails for 2.65 s. After it clears, the entry is gone within 1.5 s with no further call. The same process then renews and a second real process books.
+- A2: 30 s of failure on fake timers: still retrying, one log line, one timer.
+- A3: two overlapping releases of one entry leave one schedule.
+- A4: 3 s of continuous failure: worst driver pause under 20 ms.
+- A5: the "never by age" and paused-writer tests stay green.
 
-**Paragraph for him (D228 narrows; D4030 reading (d)):**
+**Piece 2 — the booking clock.** File: `pc-places.mjs`.
+- B1: publication returns 14 min 55 s late and every refresh fails. The walk is refused, no launch happens, the id is abandoned.
+- B2: the same through `setupBrowser`, 8 workers.
+- B3: publication on time, the refresh itself returns 14 min 55 s late and "succeeds". Not handed over.
+- B4: 59 s late is handed over as is. 61 s late with a good refresh is handed over with the recorded time. Ticket absent: one new ticket, never two.
+- B5: renewals fail from confirmation + 50 s. `lost()` fires at 14 minutes, and a renewal arriving after `lost()` does not revive the booking.
+- B6: a child opening at 14 minutes is refused; at 14 minutes less 1 ms it is admitted.
+- B7: a build with an unconfirmable delayed grant runs uncounted.
 
-> **Question — holding the PC by hand.** When it happens: rarely. A chat wants to run several heavy checks one after another on your PC, such as a build, then the Tracker's check, then the speed check, and does not want another chat's walk to start in between. Today it can "take the PC by hand", run its commands one at a time, then let go (your ruling of 26 Sep). That by-hand hold is where the latest read found a heavy check able to run beside another chat's work: the PC cannot tell which commands belong to the hold.
-> **A (recommended) — end the by-hand hold.** A chat that needs several heavy checks in a row gives them to the PC as one command, and the PC is held from the first to the last. Cost: a chat that wants to look at one result before deciding the next heavy check gives the PC back in between, and its next check waits for whatever started meanwhile, or goes to GitHub. The lock chats take to merge is not affected.
-> **B — keep it, with a patch.** Only one command at a time may run under a by-hand hold. Cost: the weak spot stays in a smaller form, and it is the kind of patch that kept the fix rounds going.
+**Piece 3 — walk endings.** Files: `pc-places.mjs`, `pc-browser.mjs`, `walk-late.mjs`, the three starters, the migrated scripts.
+- C1: a real child process opens two stand-ins, closes both, calls `process.exit(0)`. 12 places free, port returned, one passed history entry.
+- C2: C1 with another chat holding the writer for 50 ms at exit, and again with two failed writes. Same result.
+- C3: C1 with exit 1: returned, no passed entry.
+- C4: `await finishWalk(0)` with a browser open: closed, returned, one passed entry, exit 0. A line placed after it never runs.
+- C5: `process.exitCode = 1; await finishWalk()` exits 1 with no passed entry.
+- C6: `finishWalk` in a child with two browsers, one slow to disconnect. The owner hears "closed" for both and is neither failed nor uncertain.
+- C7: a close that never completes: exit after the bound, places held, expiring at 15 minutes.
+- C8: today's `R5 3 a forced owner exit…` and `R5 edge a stopped parent…` stay green, unchanged.
+- C9: strengthen `R5 3 shared child requests a usable preview…`: fixture build with a marker, status 200, marker in the body, fetch rejected after the end.
+- C10: no build present: "Build first", never a 404 page.
+- C11, three parts:
+  - with the preload, a throw, an unhandled rejection and a rejected top-level `await`, each with two browsers open: error printed, browsers closed, places returned, exit 1;
+  - a second error during shutdown exits at once;
+  - without the preload, places are held.
+- C12: two pc instances with groups in one process: exit with neither open, then with one open.
+- **Migration.** The host lists scripts that call `process.exit` with a browser possibly open and are still in use. In use means: named by `package.json`, a workflow, `walk-scripts.md` or the drawing check; changed on `main` in the last 30 days; plus `sb63-walk` and `sb64-rewalk`. Each such exit becomes `await finishWalk(code)`. The list comes to me before the edits.
 
-If he answers B, piece 7 becomes read 6's narrower fix: one registered command per hold, a second refused while the first lives. I would then flag fault 4 as narrowed, not closed.
+**Piece 4 — one reading of the lock; FULL out.** Files: `gatelock.mjs`, `pc-places.mjs`, `pc-record.mjs`, `push-guard.mjs`.
+- D1: one table test over the states (absent; launcher live; launcher dead with command live; both dead; draining; "starting" with the launcher dead; old format idle; old format with a live registered command; FULL's shared lock; stale; unreadable; unreadable with an inherited value). For each, the outcome for a walk, a build, a unit file, an install and the guard. Both admission checks must agree.
+- D2: a walk and a unit file on an old idle lock are still waiting at 1, 3 and 6 s, and go when it is released.
+- D3: a live `exec` run: a build and a unit file both wait.
+- D4: a `bookings.json` full of "active" tickets changes no capacity.
+- `manual-id` membership stays exactly as it is.
+- **Go-live check**, done with status showing the PC free:
+  - no `bookings.json`;
+  - no lock whose first line is FULL's;
+  - no port file carrying an `id` without `automatic`.
+  - A port with no id is a chat's own preview and is never touched. Anything unexpected: stop and bring it to the host. No forced release.
 
----
+**Piece 5 — the group answers first.** Files: `pc-places.mjs`, `pc-browser.mjs`, `walk-late.mjs`.
+- E1: one of 12 open, owner file unreadable, no heavy run, 11 openings together through the preload. All admitted, zero owner-file reads, lateness under 50 ms.
+- E2: the same through `launchWalk`.
+- E3: confirmation 14 minutes old: refused with no read.
+- E4: a process that was inside a heavy run, after that run is replaced by another chat's, is not treated as inside.
 
-## 4. Build order
+**Piece 6 — heavy protection before work.** File: `gatelock.mjs`.
+- F1: the "starting" write fails: nothing is started, the lock is released as failed.
+- F2: the number write fails: the command is stopped, its end awaited, released as failed. A build is admitted only after it has gone.
+- F3: the number write fails, the stop fails, the launcher is interrupted: the lock stays, and a build waits.
+- F4: the launcher is hard-killed between "starting" and the number: `holderGone` is false, and a build waits.
+- F5: `run`: a failure at gate 3 stops the run.
+- F6: the shell is registered and ends while a grandchild lives. The test pins today's outcome (released) and names it the known limit.
+- F7: `exec -- npx vitest run` with the owner file unreadable during setup: the suite runs inside and does not wait on its own parent.
+- The existing ceiling test (`a holder stops beating after its ceiling…`) stays green.
 
-Each piece: failing tests first, then the change, then I check the piece.
+**Piece 7 — no key. After his answer.** Files: `gatelock.mjs`, `pc-places.mjs`, `push-guard.mjs`.
+- G1: a second `exec` and a bare full unit run both wait behind `exec` #1.
+- G2: `take` on the checks lock is refused and leaves nothing; on the merge lock it works.
+- G3: `exec -- "a && b"`: a build asked for between a and b waits.
+- G4: the guard refuses a typed key, in both shells.
+- G5: an old lock carrying `manual-id:` gives no membership.
 
-**Piece 1 — writer cleanup (fault 1).** File: `pc-places.mjs` (`tryWriter`).
-- A1: after a good booking, make removal of the writer's own entry fail for 2.65 s. The same process renews at once. After the fault clears, the entry is gone within 1.5 s with no further booking call, and a second real Node process books.
-- A2: removal fails for 30 s on fake timers. It is still retrying, with one log line.
-- A3: the owner exits with its entry unreleased; another process removes it.
-- A4: with removal failing continuously for 3 s, the lateness timer's worst pause stays under 20 ms.
-- A5: the existing "never by age" tests stay green.
-- Done: A1–A4 fail first, then pass. Read 6's table (renew, heavy, another booking) all succeed.
+**Piece 8 — records, then the build's blind reads, the PC check, the walk, his "merge live".**
 
-**Piece 2 — fresh handover (fault 2).** File: `pc-places.mjs` (`request`, `book`, `renew`, `startJob`).
-- B1: a published booking returns 14 min 55 s late and every renewal fails. `bookWalk` rejects, no launch is called, the ticket is abandoned, and a heavy request is granted with no browser connected.
-- B2: the same through `setupBrowser` with 8 workers. Setup throws before the preview starts.
-- B3: a 59 s delay hands over with no extra write. 61 s with a good renewal hands over renewed. 61 s with the ticket absent makes one new ticket, never two.
-- B4: handed over at confirmation + 50 s, renewals then fail. `lost()` fires by confirmation + 14 min 15 s, and `valid()` is false from 14 min.
-- B5: a build with an unconfirmable delayed grant runs uncounted with a warning.
-- B6: the clock jumps 20 minutes with no tick. The next opening is refused, and the first tick calls `lost()`.
-- Done: the round 5 identity tests (`R5 6 …`, `R5 4 expired owner refuses …`) are unchanged and green.
+### A6. Risks and what is not covered
 
-**Piece 3 — one way to end a walk (fault 3, and the 404 test).** File: `pc-places.mjs` (`bookWalk`, `childBrowser`, `servePreview`).
+**Told to him in the closing report**
+- A walk frozen for 15 minutes or more (the PC asleep, a paused program) loses its places, and a heavy check may then start while its browsers are still open. This is SIMPLE's "frees itself after 15 minutes", already told to him under D4020.
+- A heavy command's worker that outlives both its launcher and the command is not seen.
 
-How it works:
-- **`exit` listener:** if no browser is open and nothing is uncertain, call the existing `ticket.finish(passed)`. Its first attempt is synchronous, the same route light jobs use. Otherwise log "N browsers not confirmed closed; places held up to 15 minutes".
-- **Deferred exit:** `process.exit` is wrapped while a group lives. With no browser open it exits for real at once. With browsers open, the first code wins: set `process.exitCode`, run `end()`, then exit for real. Later calls are ignored. The `exit` listener restores the first code.
-- The wrapper is removed when the group ends.
+**Other risks**
+- An unmigrated walk that exits with browsers open holds its places 15 minutes. The exit line names the fix.
+- After a crash, other pending steps of the script can run for up to about 3 s; the exit code stays 1.
+- A forged inherited number.
+- A dead launcher's number reused by another program holds the lock up to 2 hours.
+- A lock folder over 2 hours old with no owner file gives the bounded error until a heavy run clears it.
+- D4021's gaps and D4020's older-branch overlap; Linux and Node 22.
 
-Tests:
-- C1: a real child process opens two stand-in browsers through `lw-r3-lib`'s starter, closes both and calls `process.exit(0)`. Afterwards 12 places are free, the port is returned and there is one passed history entry.
-- C2: the same with exit 1. Places are returned and no passed entry is written.
-- C3: `process.exit(0)` with one browser still open. The stand-in is closed, places return, the code is 0, in under 3.5 s.
-- C4: the close never completes. The process exits 0 after the bound, places stay held and expire at 15 minutes.
-- C4b: a hard kill with a browser open leaves the places held. This is today's `R5 3 a forced owner exit…`, split into C4 and C4b, not weakened.
-- C5: `exit(1)` then `exit(0)` gives 1. An exception thrown after a deferred `exit(0)` still gives 0.
-- C6: a child process exits at once with its browser open. The owner receives `closed` and is neither failed nor uncertain.
-- C7: an exit before any launch is immediate.
-- C9: fix `R5 3 shared child requests a usable preview…` (`pc-fixes.test.mjs` line 2038). Use a fixture `dist` with a marker, and require status 200 and the marker in the body. The fetch after `endWalk` must reject.
-- C10: no `dist/index.html`. The owner refuses the preview with "Build first" and the child gets a refusal, never a 404 page.
-- Done: no file under `handpass/` changes.
+**PC check, added to revision 1's list**
+- A real Chromium and a real WebKit walk ended each of three ways: close then exit, `finishWalk`, and a thrown error. Places free within seconds each time.
+- After a real full unit run, a multi-file browser run and the Tracker smoke, once ended normally and once with the launcher killed: no worker survives. If one does, the Windows process-group safeguard comes back as a question for the host.
+- A build and a unit file beside a live `exec` run both wait.
+- An older checkout's hand lock: a new walk and a new unit file wait; a new build warns and runs.
 
-**Piece 4 — one reading of the heavy lock; FULL's code out (fault 6).** Files: `gatelock.mjs`, `pc-places.mjs`, `push-guard.mjs`.
-- D1: a fresh lock in FULL's shared format. A walk is still waiting at 1, 3 and 6 s with no error, and is granted on release.
-- D2: a step-2 hand-taken lock. A walk waits; a build and a unit file warn, run and are counted.
-- D3: a persistently unreadable owner file. A build goes on within 450 ms; a walk gets the bounded error.
-- D4: a table test over eight states: absent, launcher live, launcher dead with child live, both dead, draining, old hand-taken, stale, unreadable. The pre-check, the in-writer check and the guard give the same answer for each.
-- D5: a `bookings.json` with "active" tickets changes no capacity.
-- Done: no mention of FULL or `bookings.json` remains in the three files.
-- **Go-live check (the changeover step):** just before merge, confirm again that there is no `bookings.json`, no port file without `automatic`, and no shared lock. If any appears, clear it with the existing `release --force` and `port --release --force`.
+### A7. Docs (the host writes)
 
-**Piece 5 — one decision per group (fault 7).** Files: `pc-places.mjs`; `pc-browser.mjs` and `walk-late.mjs` only if the call moves.
-- E1: one of 12 open, owner file unreadable, 11 openings together. All are admitted, lateness is under 50 ms, and an injected counter shows zero owner-file reads.
-- E2: the same through the preload and through `launchWalk`.
-- E3: inside a heavy run, 12 launches cost one read.
-- E4: with the confirmation 14 minutes old, an opening is refused with no read.
-
-**Piece 6 — heavy registration fails safe (fault 5).** File: `gatelock.mjs` (`runOne`, `exec`).
-- F1: all three registration attempts fail. The command is killed (tree), its close is awaited, the lock is released as failed and the exit is non-zero. The command's marker shows it did not finish, and a build is admitted only after it has gone.
-- F2: in `run`, a failure at gate 3 kills that gate, stops the run and releases as failed.
-- F3: the command will not die. The launcher keeps the lock and keeps beating.
-- F4: the existing `R5 5 gate child survives a missed …` stays green.
-
-**Piece 7 — no key (fault 4). After his answer.** Files: `gatelock.mjs`, `pc-places.mjs`, `push-guard.mjs`.
-- G1: while `exec` #1 runs, a second `exec` and a bare full unit run both wait. The owner file always names the one running, and a build never starts beside either.
-- G2: `take` on the checks lock exits non-zero, leaves no lock and points to `exec`. The merge-lock `take`/`release` tests are unchanged.
-- G3: `exec -- "a && b"`. A build requested between a and b waits until b ends.
-- G4: the guard refuses a typed `RAPTOR_GATE_HOLDER=`, in bash and PowerShell.
-- G5: an old lock carrying `manual-id:` is "held", and the matching environment value gives no membership.
-
-**Piece 8 — records.** The docs in part 7, the rule lines (a fresh Astra reads them, D4016), and the item's notes. Then the blind reads of the build (Astra and a fresh Fable), the PC check, the walk, and his "merge live".
-
----
-
-## 5. Walk scripts
-
-None are edited. Piece 3 fixes all 351 at the owner:
-- The scripts read 6 names (`lw-m3n-rw-fix`, `nk28-route`, `aa-host-walk`, `year-walk`) close their browsers first, so they take the synchronous release.
-- `sb63-walk` and `sb64-rewalk` exit with engines open, so they take the deferred exit.
-
-One line goes into `walk-scripts.md` for new scripts: close browsers before exiting. It is advice, not a requirement.
-
----
-
-## 6. Risks, what is not covered, and the PC check
-
-**Risks**
-- **Deferred exit.** Code written after a `process.exit` can run for up to about 6 s. New launches are refused and the first code is kept. A script that calls `exit(0)` and then misbehaves is rare, but possible.
-- **Rejected alternative.** Letting Playwright's own exit-kill count as "confirmed" needs no wrapper, but it rests on listener order and an unchecked kill. A blind reader would reopen it.
-- **A forgotten hand-taken lock from an older branch** makes new walks wait up to 2 hours, as D228 always allowed. `walk-send` routes them to GitHub. Light jobs continue.
-- **A forged `RAPTOR_GATE_HOLDER`** still gives membership. The guard refuses it where hooks run, and no document names it. A random secret would harden it; I left it out as a new mechanism.
-- **System clock changes** move expiry. This is unchanged.
-- **The exec-waiter replacement for `S12`** must be a real kill test.
-
-**Not covered**
-- The hard-kill window inside registration.
-- A launcher-less runner (`startHeavy`) dying while its workers live.
-- A child build outliving its parent's light ticket (`RAPTOR_LIGHT_TICKET`).
-- D4021's known gaps and D4020's older-branch overlap.
-- Linux and Node 22.
-- Loaded-PC timing.
-
-**PC check: changes to the combined read 1 and read 2 scenarios**
-- **Read 2's #2 (stop a hand `take` while it waits):** becomes "stop an `exec` while it waits", and it recovers at once.
-- **Both #11 (FULL fixtures):** become the go-live check, plus an old-format lock where a walk waits and a build continues.
-- **#10:** add an older checkout's hand `take`. A new walk waits and a new unit file runs with a warning.
-- **New:**
-  1. a real walk ending in `process.exit(0)`, with and without a browser open: places free within seconds;
-  2. two heavy commands from one chat at once: strictly one after the other;
-  3. `exec -- "a && b"` with a build requested between;
-  4. eleven openings together on a real walk: lateness under 250 ms;
-  5. `take` on the checks lock refused, and the merge lock still works.
+- **`shipping-steps.md` §The checks:**
+  - "Heavy checks go to GitHub first": add the sequence in one `exec`. In piece 7, remove the manual hold.
+  - "Walks on the PC": end with `await finishWalk(code)`; what an exit with open browsers costs; the crash route.
+  - "Check who is running": the refused stale handover.
+  - "Hand holds and changeover" and "Changeover": per R7's table; FULL removed.
+  - The guard bullet.
+- **`.claude/rules/shipping.md` §The checks:** line 98 must change if he answers A. It tells a chat to take the checks lock before a fanned-out walk. It is a rule file, so it needs his "merge live".
+- **`AGENTS.md` line 53:** a working guide. It needs Astra and a fresh, blind Opus to read it, and his "merge live".
+- **`gates-and-deploy.md` §Now:** lines 239 and 255–257.
+- **`file-map.md`:** lines 1345–1350 and 1507.
+- **`walk-scripts.md`:** the ending rule.
+- **`gatelock.mjs` header.**
+- **If he answers A:** a ruling narrowing D228.
 
 ---
 
-## 7. Docs to update (the host writes)
+## B. Where the two reads differ
 
-- **`raptor-port/docs/shipping-steps.md` §The checks:**
-  - "Heavy checks go to GitHub first": drop the manual-hold sentences; add the one-command sequence.
-  - "Walks on the PC": add the ending behaviour.
-  - "Check who is running": add the refused stale handover.
-  - "Hand holds and changeover": rewrite. Ended for the checks lock, merge lock unchanged, older locks respected.
-  - "Changeover": add walks wait, light jobs warn and continue; remove FULL.
-  - The guard bullet: add the refused typed key.
-- **`.claude/rules/shipping.md` §The checks:** only if a line there still implies a hand hold. It is a rule file, so it needs his "merge live".
-- **`raptor-port/docs/gates-and-deploy.md` §Now:** line 239 (`npm run perf` "under `gatelock.mjs take`" becomes `exec`), and lines 255–257 (hand hold, `release --failed`, `beat`).
-- **`raptor-port/docs/file-map.md`:** the rows for `gatelock.mjs`, `pc-places.mjs`, `pc-browser.mjs`, `pc-record.mjs` (lines 1345–1350) and the guard's row (1507). No new file.
-- **`AGENTS.md` line 53:** `gatelock.mjs take` for heavy runs becomes `exec`.
-- **`raptor-port/docs/walk-scripts.md`:** the one line on closing browsers.
-- **`gatelock.mjs` header comment:** the usage lines.
-- **The ruling:** if he answers A, a new ruling narrows D228 and D228's row gets its mark. `OUTSTANDING.md` [PC-PLACES] and the plan's step 4 get this plan's pointer.
+**The exit wrapper: Astra's route, plus Opus's crash route. No wrapper.**
+1. **A wrapper that returns lets the next line run.** Astra shows walks where that line acts on something the script just decided was missing. Opus's own L8 says the same code can overwrite evidence pictures. A walk's pictures are the bug test, so a wrong picture costs more than a 15-minute wait.
+2. **The wrapper needs rules of its own.** Four of Opus's findings (M4, L2, L3, L8) are about the wrapper, not about ownership: first code wins, bare `exit()`, nesting, a test runner's stub. That is the loop again.
+3. **Without it the worst case is a delay**, never an overlap and never a changed walk.
+4. **What I keep from Opus:**
+   - The crash route (H2). It changes no script's meaning, and Opus's count suggests it is the most common bad ending.
+   - The history rule (M4) and the exit-code rule (L2), both now inside `finishWalk`.
+5. **What it costs.** Scripts that exit with browsers open must be migrated. I limit that to scripts still in use and put the helper in the starters for new walks.
+
+**Old-format locks (O-M3, against my revision 1): D4020 is left as he ruled it.** Non-build light jobs wait on an old idle lock, with no abort. Builds continue as they already do today.
+
+**Registration (A-H1 against Opus's "closed by design"):** Astra is right. The "starting" line makes protection precede the work.
+
+**Fault 4 (Opus's "narrowed" against Astra's "yes"):** narrowed. The plan now says so.
+
+**The test list (both):** part D.
+
+---
+
+## C. Every finding
+
+| Finding | Result | Reason |
+|---|---|---|
+| A-H1 failed registration, then interruption | Accepted | "Starting" line before the command; release on signal only on confirmed death (F1–F4). |
+| A-H2 worker outlives the recorded command | Changed | Real, but the fix is the Windows process-group machinery SIMPLE dropped. Stated as R2's limit, pinned by F6, measured in the PC check, told to him. |
+| A-H3 live hold ages out | Rejected | The 4 h + 2 h age-out is the deliberate hung-run rule, held by the existing test `a holder stops beating after its ceiling…`. Without it a hung command or a reused number holds the PC for ever. No honest run nears 6 hours. |
+| A-H4 delayed exit changes walks | Accepted | Wrapper dropped (part B). |
+| A-H5 busy writer at exit strands the booking | Accepted | Synchronous bounded release at exit; awaited on the other routes (C2). |
+| A-H6 frozen owner, heavy starts | Changed | True and inherited. An owner that cannot run cannot be made safe without an outside process. R4's claim is narrowed in words, listed, told to him. A drain grace period was considered and dropped: it would change existing drain tests. |
+| A-H7 go-live check clears valid ports | Accepted | The check names only ports with an id and no `automatic`. No forced release; stop on anything unexpected. |
+| A-M1 a renewal can itself be late | Accepted | Age re-checked after the refresh and before handover (B3). |
+| A-M2 writer re-entry hazards | Accepted | Re-entry removed; one schedule per entry (A3). |
+| A-M3 remembered membership; forged number | Changed | No answer is remembered outside a group (E4). The forged number stays, stated as "narrowed". |
+| A-M4 classifier loses a distinction | Accepted | R7 is by facts, with a per-job outcome table (D1). |
+| A-M5 test list incomplete | Accepted | Part D. Less was restructured, so most of the listed conflicts no longer arise. |
+| A-L1 child reports failure after a good close | Accepted | `finishWalk` uses the tracked close and waits for "closed" (C6). |
+| A-L2 stand-ins cannot prove browser order | Accepted | Real Chromium and WebKit in the PC check. |
+| O-H1 fault 7 not closed | Accepted | Both routes call `walkTicket`, group first. Mandatory. |
+| O-H2 crash route | Accepted | Listener in the preload (C11). |
+| O-M1 "held" ambiguous | Accepted | As A-M4. A live run makes builds and unit files wait (D3). |
+| O-M2 unreadable owner with an inherited value | Accepted | Counts as "mine", as today (F7). |
+| O-M3 widens D4020 | Accepted | Non-build light jobs wait; no widening. |
+| O-M4 deferred exits lose history | Changed | No deferred exit. `finishWalk` judges `passed` after confirmed closes (C4). |
+| O-M5 `take` tests missing from the list | Accepted | Part D, piece 7. |
+| O-M6 piece 4 ahead of his answer | Accepted | `manual-id` untouched until piece 7. |
+| O-L1 random token | Changed | Not built. The inherited value equalling `holder-pid` is a contract older branches' light records and four existing tests rely on. Fault 4 is worded "narrowed". |
+| O-L2 bare `exit()` trap | Changed | No wrapper. `finishWalk` uses `code ?? process.exitCode` (C5). |
+| O-L3 single wrapper, exact re-entry | Changed | Both mechanisms removed. The crash listener is one per process (C12). |
+| O-L4 back-off and drain | Changed | Early retries stay at 10 ms steps. `drain` does not retry a busy writer, because `Fix2 2 paused writer bounds…` requires a heavy take to fail within 250 ms. |
+| O-L5 reused launcher number | Changed | Filed, not built. Checking another process's start time needs the slow system query, and this reading runs on the walk driver. Bounded at 2 hours. |
+| O-L6 documents and their reads | Accepted | A7. |
+| O-L7 old ownerless folder | Changed | Filed, not built. `R5 5 unresolved owner ends the wait…` deliberately pins the bounded error for that fixture. |
+| O-L8 code after a deferred exit | Changed | No deferred exit. The crash route's few seconds go into `walk-scripts.md`. |
+
+---
+
+## D. The test replacement list
+
+Line numbers are today's. "Fixture only" means the assertions do not change.
+
+**Piece 1:** none.
+
+**Piece 2** (`pc-fixes.test.mjs`)
+- `Fix4 4 only the owner renews even when a child opens near expiry` (1206): the advance becomes 14 minutes less 1 ms; same assertions. Its old boundary is covered by new B6.
+
+**Piece 3**
+- `R5 3 shared child requests a usable preview from a direct owner` (2038): strengthened as C9. Nothing is removed.
+
+**Piece 4**
+- `S2 retired FULL shared lock clears before the first build` (571): removed. Replaced by D1's FULL row and D2.
+- `S2 FULL record-only light holds back a heavy check` (582): removed. Replaced by the go-live check and D4.
+- `Fix4 1 a surviving shared browser hold cannot queue a build` (1309): only the message assertion changes ("shared" becomes the cannot-confirm warning). No wait and counted stay.
+- `push-guard.test.mjs` line 130: a FULL shared lock is refused like any other chat's. Lines 128–129 stay.
+- Stay unchanged: `S2 orphan FULL ports return…` (593) and `Fix2 6 first standalone reservation…` (1018), through the 12-hour port rule.
+
+**Pieces 5 and 6:** none.
+
+**Piece 7** (`pc-fixes.test.mjs`)
+- `A M8 isolated commands ignore real CPU` (123): `take` becomes `exec … -- node -e ""`. Fixture only.
+- `a heavy command losing its lock while waiting…` (503), `Fix2 2 paused writer bounds…` (883), `Fix2 2 heavy drain must read the older light record` (992): add `holderPid` to the `take` call. Fixture only.
+- `S7 same chat is not the heavy command` (760): `take` gets `holderPid`; the last two lines (the manual key) go. Replaced by G5.
+- `S12 a killed manual waiter is immediately recoverable` (815): the killed command becomes `exec`; same assertions.
+- `Fix2 12 waiting holder is never a heavy member` (1073): `take` gets `holderPid: process.pid`; the manual-key lines go. The final check stands on the inherited number.
+- `R5 5 a manual heavy member holds off unrelated builds` (1800): the same through a launcher hold.
+- `R5 5 a build already started under an idle hand hold prevents heavy activation` (1811): removed with `activate`. Its protection is held by `D4020 light jobs alone also hold a heavy run back` and G1.
+- `R5 5 a manual member cannot start when the ownership read never succeeds` (2368): removed. Replaced by F7 and the existing `An unreadable owner with a key…`.
+
+**Piece 7** (`push-guard.test.mjs`)
+- Lines 95–119 and 214–216 (the manual-key cases): replaced by G4. Line 134 stays.
+
+**Piece 7** (`src/testing/gatelock-beat.test.ts`)
+- `a lock with no sign of life for two hours is broken by the next take…` (53): the lock is named `.raptor-merge-lock`. Fixture only.
+- `the beat command refreshes a lock taken by hand…` (128): the hand lock is made with `tryTake`. Fixture only.
+
+**Piece 7** (`src/testing/gatelock-expect.test.ts`)
+- Lines 97, 110, 284, 294, 303: the command-line `take` becomes `tryTake` with the same owner line, kind and session. Fixture only.
+- Line 130 (the merge lock), the 344 loop and 427 (`take --kind`): the lock is named `.raptor-merge-lock`. Fixture only.
+
+**Piece 7** (`src/testing/pc-record.test.ts`)
+- `records the holder for exec and distinguishes an unrelated job` (179): the `take` line becomes making the lock folder directly. Fixture only.
+
+**The stop rule.** If any test outside this list goes red, the host stops and brings it to me before touching it. I say whether the plan or the test is wrong, and the list is amended in writing.
 
 **Changes:** none. No file edited, no commit, no test run.
 **Rulings:** none this session.
