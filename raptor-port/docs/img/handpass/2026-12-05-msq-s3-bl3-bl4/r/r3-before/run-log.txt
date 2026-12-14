@@ -1,0 +1,7 @@
+a288-r-oil v1 · lot r3-before · base http://localhost:4788 · dist D:/wt/a283-dist-2002a7f94 · out C:\Users\User\projects\Raptor\.claude\worktrees\a288-bl3-bl4\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\r\r3-before · 2026-12-05T05:09:37.872Z
+  signed in ad2 
+  [RECORD] R3 (R3o) AS IT WAS (build a283): the held box and the foot after choosing "Hunter · 142" :: {"inView":"149","list":{"held":true,"label":"PLANNED BY","name":"Hunter","border":"dotted","beside":"waiting for your answer","foot":"Later: Hunter signs, and the next sign-off asks again","count":"1 to answer","title":"OIL — Fri 17 JulPublic holiday · Walk Day"},"boxBehind":{"v":"— name —","on":false,"offered":["— name —","Kestrel","Hunter · 142","Saber · 142"],"value":"— name —"}}
+  [RECORD] R3 (R3o) AS IT WAS: the closed PLANNED BY box after Later :: {"box":{"v":"Hunter · 142","on":true,"offered":["— name —","Hunter · 142","Kestrel","Saber · 142"],"value":"Hunter · 142"}}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+r3-before: 1 PASS · 0 FAIL · 2 RECORD · 0 NOT WALKED

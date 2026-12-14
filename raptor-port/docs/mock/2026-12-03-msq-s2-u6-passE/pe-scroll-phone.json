@@ -1,0 +1,51 @@
+{
+ "phone": {
+  "man": {
+   "pid": "kes9",
+   "cs": "Kestrel"
+  },
+  "fold": "u149",
+  "picked": "none",
+  "before": {
+   "y": 2982,
+   "rowTop": 836.5
+  },
+  "searching": {
+   "y": 0,
+   "rowTop": 344
+  },
+  "after": {
+   "runs": [
+    {
+     "who": "kes9",
+     "o": "{\"block\":\"nearest\"}",
+     "top": 736,
+     "bottom": 874,
+     "y": 3083,
+     "docH": 4338
+    }
+   ],
+   "ys": [
+    [
+     0,
+     "accFind"
+    ],
+    [
+     3083,
+     "accFind"
+    ]
+   ],
+   "docH": 4338,
+   "y": 3083,
+   "rowTop": 735.5,
+   "rowBottom": 873.5,
+   "pad": 142,
+   "vh": 874,
+   "underPinned": false,
+   "belowFoot": false,
+   "inSight": true,
+   "pick": "none"
+  },
+  "errs": []
+ }
+}

@@ -18,10 +18,10 @@ import { NOTICES, noticePass, noticesFor, noticeWords } from '../state/notices'
 import { isUnread, noticeSeenLoad } from '../state/noticeseen'
 import { commitInputEdit, draftOf } from '../ui/inputedit'
 import {
-  closeDates, decideRequests, getState, initStore as lwInitStore, lwHistInit, moveRecords, openDates, placeApproved,
+  closeDates, decideRequests, figureCtxOf, getState, initStore as lwInitStore, lwHistInit, moveRecords, openDates, placeApproved,
   recordsAt, setCell, setCellRange, setPeople, clearCells, decisionTells, type DecideLine, type DecidePart,
 } from './state/store'
-import { type RequestRec, setMemberTodayForTests } from './engine'
+import { oilLedgerOf, type RequestRec, setMemberTodayForTests } from './engine'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
 import { wireLeaveWarSync } from './sync'
@@ -71,6 +71,55 @@ beforeEach(() => {
 afterEach(() => { HOOKS.toast = toast; _resetTimeline(); resetSession(null) })
 
 describe('a decision on his leave — one line, naming who (9.1, 9.2)', () => {
+  it.each([['*LL', 'LL'], ['LL*', 'LL'], ['LL', '*LL'], ['LL', 'LL*']])(
+    'D1142 D1525 — the bell follows the approved portion from %s to %s', (before, after) => {
+      const date = DAYS[1]!
+      expect(setCell('bane', date, before)).toBe(true)
+      expect(placeApproved([{ personId: 'bane', date }], after).approved).toBe(1)
+      const name = after === '*LL' ? 'LL (AM)' : after === 'LL*' ? 'LL (PM)' : 'LL'
+      expect(lines('bane')).toEqual([`Your leave · Wed 4 Feb · ${name} approved · Saber`])
+    })
+
+  it('D1142 D1525 — two bids covered by one approval give one whole-day bell line', () => {
+    const date = DAYS[1]!
+    for (const code of ['*LL', 'LL*']) expect(setCell('bane', date, code)).toBe(true)
+    expect(placeApproved([{ personId: 'bane', date }], 'LL').approved).toBe(1)
+    expect(lines('bane')).toEqual(['Your leave · Wed 4 Feb · LL approved · Saber'])
+  })
+
+  it.each([['*LL', 'OL*'], ['*OL', 'LL*']])('D1142 D1525 — one approval over %s and %s, both orders', (am, pm) => {
+    const date = DAYS[1]!
+    for (const code of [am, pm]) expect(setCell('bane', date, code)).toBe(true)
+    expect(placeApproved([{ personId: 'bane', date }], 'LL').approved).toBe(1)
+    const line = 'Your leave · Wed 4 Feb · LL approved · Saber'
+    expect(lines('bane')).toEqual([line])
+    expect(globalUndo().ok).toBe(true)
+    expect(lines('bane')).toEqual([])
+    expect(globalRedo().ok).toBe(true)
+    expect(lines('bane')).toEqual([line])
+  })
+
+  it('D1142 D1216 D1209 — splitting OIL changes only the middle debit and its bell line', () => {
+    bids('bane', 'OIL')
+    const [a] = decideRequests([lineOf('bane', DAYS, 'approved')])
+    if (a?.kind !== 'done') throw Error('approval failed')
+    const check = (split: boolean) => {
+      const ledger = oilLedgerOf(figureCtxOf(), 'bane')
+      expect(ledger.taken).toBe(split ? 2 : 3)
+      expect(ledger.debits.filter(d => d.source === 'taken').map(d => d.date)).toEqual(split ? [DAYS[0], DAYS[2]] : DAYS)
+      expect(leaveOf('bane')).toHaveLength(split ? 2 : 1)
+      const approval = 'Your leave · Tue 3 – Thu 5 Feb · OIL approved · Saber'
+      expect(lines('bane')).toEqual(split ? ['Your leave · Wed 4 Feb · OIL refused · Saber', approval] : [approval])
+    }
+    check(false)
+    T(9)
+    expect(decideRequests([{ personId: 'bane', parts: [a.parts[1]!], to: 'refused' }])[0]!.kind).toBe('done')
+    check(true)
+    expect(globalUndo().ok).toBe(true)
+    check(false)
+    expect(globalRedo().ok).toBe(true)
+    check(true)
+  })
   it('a run approved together is ONE line; the Inputs page’s copy of it tells nothing beside it (B1)', () => {
     bids('bane')
     decideRequests([lineOf('bane', DAYS, 'approved')])

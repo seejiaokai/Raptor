@@ -1,0 +1,210 @@
+[
+ {
+  "id": "J seat:Pilots → people",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":false,\"tickKept\":true,\"expectedKept\":true,\"after\":{\"cur\":\"admin\",\"filterLit\":true,\"find\":\"\",\"lit\":[\"people\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":false,\"incoming\":true,\"others\":false}},\"jumpOnUsers\":{\"k\":\"people\",\"t\":\"People 59\",\"on\":true,\"cur\":\"location\",\"off\":false,\"dis\":null,\"y\":168,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-seat-Pilots-people.png"
+  ]
+ },
+ {
+  "id": "J seat:Pilots → outgoing",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":false,\"tickKept\":true,\"expectedKept\":true,\"after\":{\"cur\":\"admin\",\"filterLit\":true,\"find\":\"\",\"lit\":[\"outgoing\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":false,\"incoming\":true,\"others\":false}},\"jumpOnUsers\":{\"k\":\"outgoing\",\"t\":\"Outgoing 1\",\"on\":false,\"cur\":null,\"off\":false,\"dis\":null,\"y\":198,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-seat-Pilots-outgoing.png"
+  ]
+ },
+ {
+  "id": "J seat:Pilots → incoming",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":true,\"tickKept\":false,\"expectedKept\":false,\"after\":{\"cur\":\"admin\",\"filterLit\":false,\"find\":\"\",\"lit\":[\"incoming\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":false,\"incoming\":false,\"others\":false}},\"jumpOnUsers\":{\"k\":\"incoming\",\"t\":\"Incoming 1\",\"on\":false,\"cur\":null,\"off\":false,\"dis\":null,\"y\":228,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-seat-Pilots-incoming.png"
+  ]
+ },
+ {
+  "id": "J seat:Pilots → others",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":false,\"tickKept\":true,\"expectedKept\":true,\"after\":{\"cur\":\"admin\",\"filterLit\":true,\"find\":\"\",\"lit\":[\"others\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":false,\"incoming\":true,\"others\":false}},\"jumpOnUsers\":{\"k\":\"others\",\"t\":\"From other squadrons 1\",\"on\":false,\"cur\":null,\"off\":false,\"dis\":null,\"y\":258,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-seat-Pilots-others.png"
+  ]
+ },
+ {
+  "id": "J seat:WSOs → people",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":false,\"tickKept\":true,\"expectedKept\":true,\"after\":{\"cur\":\"admin\",\"filterLit\":true,\"find\":\"\",\"lit\":[\"people\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":true,\"incoming\":false,\"others\":true}},\"jumpOnUsers\":{\"k\":\"people\",\"t\":\"People 59\",\"on\":true,\"cur\":\"location\",\"off\":false,\"dis\":null,\"y\":168,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-seat-WSOs-people.png"
+  ]
+ },
+ {
+  "id": "J seat:WSOs → outgoing",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":true,\"tickKept\":false,\"expectedKept\":false,\"after\":{\"cur\":\"admin\",\"filterLit\":false,\"find\":\"\",\"lit\":[\"outgoing\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":false,\"incoming\":false,\"others\":false}},\"jumpOnUsers\":{\"k\":\"outgoing\",\"t\":\"Outgoing 1\",\"on\":false,\"cur\":null,\"off\":false,\"dis\":null,\"y\":198,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-seat-WSOs-outgoing.png"
+  ]
+ },
+ {
+  "id": "J seat:WSOs → incoming",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":false,\"tickKept\":true,\"expectedKept\":true,\"after\":{\"cur\":\"admin\",\"filterLit\":true,\"find\":\"\",\"lit\":[\"incoming\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":true,\"incoming\":false,\"others\":true}},\"jumpOnUsers\":{\"k\":\"incoming\",\"t\":\"Incoming 1\",\"on\":false,\"cur\":null,\"off\":false,\"dis\":null,\"y\":228,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-seat-WSOs-incoming.png"
+  ]
+ },
+ {
+  "id": "J seat:WSOs → others",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":true,\"tickKept\":false,\"expectedKept\":false,\"after\":{\"cur\":\"admin\",\"filterLit\":false,\"find\":\"\",\"lit\":[\"others\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":false,\"incoming\":false,\"others\":false}},\"jumpOnUsers\":{\"k\":\"others\",\"t\":\"From other squadrons 1\",\"on\":false,\"cur\":null,\"off\":false,\"dis\":null,\"y\":258,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-seat-WSOs-others.png"
+  ]
+ },
+ {
+  "id": "J seat:Personnel → people",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":false,\"tickKept\":true,\"expectedKept\":true,\"after\":{\"cur\":\"admin\",\"filterLit\":true,\"find\":\"\",\"lit\":[\"people\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":true,\"incoming\":true,\"others\":true}},\"jumpOnUsers\":{\"k\":\"people\",\"t\":\"People 59\",\"on\":true,\"cur\":\"location\",\"off\":false,\"dis\":null,\"y\":168,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-seat-Personnel-people.png"
+  ]
+ },
+ {
+  "id": "J seat:Personnel → outgoing",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":true,\"tickKept\":false,\"expectedKept\":false,\"after\":{\"cur\":\"admin\",\"filterLit\":false,\"find\":\"\",\"lit\":[\"outgoing\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":false,\"incoming\":false,\"others\":false}},\"jumpOnUsers\":{\"k\":\"outgoing\",\"t\":\"Outgoing 1\",\"on\":false,\"cur\":null,\"off\":false,\"dis\":null,\"y\":198,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-seat-Personnel-outgoing.png"
+  ]
+ },
+ {
+  "id": "J seat:Personnel → incoming",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":true,\"tickKept\":false,\"expectedKept\":false,\"after\":{\"cur\":\"admin\",\"filterLit\":false,\"find\":\"\",\"lit\":[\"incoming\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":false,\"incoming\":false,\"others\":false}},\"jumpOnUsers\":{\"k\":\"incoming\",\"t\":\"Incoming 1\",\"on\":false,\"cur\":null,\"off\":false,\"dis\":null,\"y\":228,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-seat-Personnel-incoming.png"
+  ]
+ },
+ {
+  "id": "J seat:Personnel → others",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":true,\"tickKept\":false,\"expectedKept\":false,\"after\":{\"cur\":\"admin\",\"filterLit\":false,\"find\":\"\",\"lit\":[\"others\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":false,\"incoming\":false,\"others\":false}},\"jumpOnUsers\":{\"k\":\"others\",\"t\":\"From other squadrons 1\",\"on\":false,\"cur\":null,\"off\":false,\"dis\":null,\"y\":258,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-seat-Personnel-others.png"
+  ]
+ },
+ {
+  "id": "J role:member → people",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":false,\"tickKept\":true,\"expectedKept\":true,\"after\":{\"cur\":\"admin\",\"filterLit\":true,\"find\":\"\",\"lit\":[\"people\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":true,\"incoming\":true,\"others\":true}},\"jumpOnUsers\":{\"k\":\"people\",\"t\":\"People 59\",\"on\":true,\"cur\":\"location\",\"off\":false,\"dis\":null,\"y\":168,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-role-member-people.png"
+  ]
+ },
+ {
+  "id": "J role:member → outgoing",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":true,\"tickKept\":false,\"expectedKept\":false,\"after\":{\"cur\":\"admin\",\"filterLit\":false,\"find\":\"\",\"lit\":[\"outgoing\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":false,\"incoming\":false,\"others\":false}},\"jumpOnUsers\":{\"k\":\"outgoing\",\"t\":\"Outgoing 1\",\"on\":false,\"cur\":null,\"off\":false,\"dis\":null,\"y\":198,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-role-member-outgoing.png"
+  ]
+ },
+ {
+  "id": "J role:member → incoming",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":true,\"tickKept\":false,\"expectedKept\":false,\"after\":{\"cur\":\"admin\",\"filterLit\":false,\"find\":\"\",\"lit\":[\"incoming\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":false,\"incoming\":false,\"others\":false}},\"jumpOnUsers\":{\"k\":\"incoming\",\"t\":\"Incoming 1\",\"on\":false,\"cur\":null,\"off\":false,\"dis\":null,\"y\":228,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-role-member-incoming.png"
+  ]
+ },
+ {
+  "id": "J role:member → others",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":true,\"tickKept\":false,\"expectedKept\":false,\"after\":{\"cur\":\"admin\",\"filterLit\":false,\"find\":\"\",\"lit\":[\"others\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":false,\"incoming\":false,\"others\":false}},\"jumpOnUsers\":{\"k\":\"others\",\"t\":\"From other squadrons 1\",\"on\":false,\"cur\":null,\"off\":false,\"dis\":null,\"y\":258,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-role-member-others.png"
+  ]
+ },
+ {
+  "id": "J role:admin → people",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":false,\"tickKept\":true,\"expectedKept\":true,\"after\":{\"cur\":\"admin\",\"filterLit\":true,\"find\":\"\",\"lit\":[\"people\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":true,\"incoming\":true,\"others\":false}},\"jumpOnUsers\":{\"k\":\"people\",\"t\":\"People 59\",\"on\":true,\"cur\":\"location\",\"off\":false,\"dis\":null,\"y\":168,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-role-admin-people.png"
+  ]
+ },
+ {
+  "id": "J role:admin → outgoing",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":true,\"tickKept\":false,\"expectedKept\":false,\"after\":{\"cur\":\"admin\",\"filterLit\":false,\"find\":\"\",\"lit\":[\"outgoing\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":false,\"incoming\":false,\"others\":false}},\"jumpOnUsers\":{\"k\":\"outgoing\",\"t\":\"Outgoing 1\",\"on\":false,\"cur\":null,\"off\":false,\"dis\":null,\"y\":198,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-role-admin-outgoing.png"
+  ]
+ },
+ {
+  "id": "J role:admin → incoming",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":true,\"tickKept\":false,\"expectedKept\":false,\"after\":{\"cur\":\"admin\",\"filterLit\":false,\"find\":\"\",\"lit\":[\"incoming\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":false,\"incoming\":false,\"others\":false}},\"jumpOnUsers\":{\"k\":\"incoming\",\"t\":\"Incoming 1\",\"on\":false,\"cur\":null,\"off\":false,\"dis\":null,\"y\":228,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-role-admin-incoming.png"
+  ]
+ },
+ {
+  "id": "J role:admin → others",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":false,\"tickKept\":true,\"expectedKept\":true,\"after\":{\"cur\":\"admin\",\"filterLit\":true,\"find\":\"\",\"lit\":[\"others\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":true,\"incoming\":true,\"others\":false}},\"jumpOnUsers\":{\"k\":\"others\",\"t\":\"From other squadrons 1\",\"on\":false,\"cur\":null,\"off\":false,\"dis\":null,\"y\":258,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-role-admin-others.png"
+  ]
+ },
+ {
+  "id": "J role:plans → people",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":true,\"tickKept\":false,\"expectedKept\":false,\"after\":{\"cur\":\"admin\",\"filterLit\":false,\"find\":\"\",\"lit\":[\"people\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":false,\"incoming\":false,\"others\":false}},\"jumpOnUsers\":{\"k\":\"people\",\"t\":\"People 59\",\"on\":true,\"cur\":\"location\",\"off\":false,\"dis\":null,\"y\":168,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-role-plans-people.png"
+  ]
+ },
+ {
+  "id": "J role:plans → outgoing",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":true,\"tickKept\":false,\"expectedKept\":false,\"after\":{\"cur\":\"admin\",\"filterLit\":false,\"find\":\"\",\"lit\":[\"outgoing\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":false,\"incoming\":false,\"others\":false}},\"jumpOnUsers\":{\"k\":\"outgoing\",\"t\":\"Outgoing 1\",\"on\":false,\"cur\":null,\"off\":false,\"dis\":null,\"y\":198,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-role-plans-outgoing.png"
+  ]
+ },
+ {
+  "id": "J role:plans → incoming",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":true,\"tickKept\":false,\"expectedKept\":false,\"after\":{\"cur\":\"admin\",\"filterLit\":false,\"find\":\"\",\"lit\":[\"incoming\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":false,\"incoming\":false,\"others\":false}},\"jumpOnUsers\":{\"k\":\"incoming\",\"t\":\"Incoming 1\",\"on\":false,\"cur\":null,\"off\":false,\"dis\":null,\"y\":228,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-role-plans-incoming.png"
+  ]
+ },
+ {
+  "id": "J role:plans → others",
+  "verdict": "PASS",
+  "saw": "{\"hidWholeGroup\":true,\"tickKept\":false,\"expectedKept\":false,\"after\":{\"cur\":\"admin\",\"filterLit\":false,\"find\":\"\",\"lit\":[\"others\"],\"emptiedAfter\":{\"people\":false,\"outgoing\":false,\"incoming\":false,\"others\":false}},\"jumpOnUsers\":{\"k\":\"others\",\"t\":\"From other squadrons 1\",\"on\":false,\"cur\":null,\"off\":false,\"dis\":null,\"y\":258,\"x\":380.4,\"w\":182,\"h\":28}}",
+  "pics": [
+   "J-role-plans-others.png"
+  ]
+ },
+ {
+  "id": "J search \"a\" + seat:WSOs → outgoing",
+  "verdict": "PASS",
+  "saw": "{\"filterLit\":false,\"find\":\"\",\"lit\":[\"outgoing\"],\"emptied\":{\"people\":false,\"outgoing\":false,\"incoming\":false,\"others\":false}}",
+  "pics": [
+   "J-search-and-tick-outgoing.png"
+  ]
+ },
+ {
+  "id": "J on Users itself, seat:WSOs → outgoing",
+  "verdict": "PASS",
+  "saw": "{\"filterLit\":true,\"emptied\":{\"people\":false,\"outgoing\":true,\"incoming\":false,\"others\":true}}",
+  "pics": [
+   "J-on-users-outgoing.png"
+  ]
+ }
+]

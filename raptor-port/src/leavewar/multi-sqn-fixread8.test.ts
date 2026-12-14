@@ -4,6 +4,7 @@
    code the readers read (71fdfbfd5). Hunter (142's plain admin, `ad2`) files LL for Ranger (142, `us`) on 15 Jul; Saber
    is the master (`ad`); Kestrel and Osprey are 149's (`ad9`, `us9`). Harness as leavewar/multi-sqn-fixread7.test.ts. */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setBellSquadron } from '../state/bellsqn'
 import { storeBackend, HOOKS } from '../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../engine/people'
 import { initStore as raptorInitStore, notify as raptorNotify, resetSession, writeInputsBatch } from '../state/store'
@@ -71,6 +72,13 @@ const lineTo = (pid: string): Notice | undefined => NOTICES.find(n => n.to === p
 const env = (changes: any[], origin = 'user', type = 'inputs.batch'): any => ({ type, origin, actor: deriveActor(), changes })
 const readIt = (pid: string, l: Notice) => { mem[`sqn142_noticeseen:${pid}`] = JSON.stringify({ upto: 0, ids: [l.id] }); noticeSeenLoad() }
 const shown = (pid: string, id: string) => noticesFor(pid).some(n => n.id === id)
+/* (HIS BELL'S SWITCH — batch 1's second half §7 item 3, §16 D5′; D2198: once a master admin's home is 149, 142's lines not
+   about him are off on his bell by default. These tests are about the move's rule, so the old squadron is switched on, as
+   he would switch it, before the line is looked for) */
+/* (U2 fix round 11, R10-2: a bell switch is no longer written bare — the settings write hook refuses it outside its own
+   command. So the man presses his own switch, as the comment above always said he would: signed in as him, through
+   the bell's own door, state/bellsqn.ts setBellSquadron. Every caller signs in as someone else straight after.) */
+const bellOn = (pid: string, u: string) => { const [n, p] = (pid === 'stiff' ? ['ad', 'a'] : ['ad2', 'a2']); signInAs(n, p); expect(setBellSquadron(u, true)).toBe(true) }
 /* Outlaw (`casper`) as a plain 142 admin — as the gate reads an actor (fix read 7's harness) */
 const outlaw = { id: 'acoutlaw', role: 'admin', personId: 'casper', session: null }
 const asOutlaw = (changes: any[], type = 'inputs.batch'): any => ({ type, origin: 'user', actor: outlaw, changes })
@@ -141,6 +149,7 @@ describe('fault D — a right given ON the move day never brings the retired lin
   /* (§4.5 of the reshape plan, rewrite 4 — the master-mark half kept: a master admin's reach is no right and is not ended
      (D2203's reading); a Plan held before his move day ends with it — his D2203, D2243 (Q4) — so its line is retired) */
   it('(control) the master mark set the day before his move keeps the line; Plan held from then ends with the move', () => {
+    bellOn('prowler', 'u142')
     const l = hunterLine()
     signInAs('ad', 'a'); expect(setMaster('acad2', true).ok).toBe(true)
     hunterMovesOn16(); on(17)
@@ -168,10 +177,13 @@ describe('fault G — the gate checks a grant’s day and the master mark’s da
     const was = { id: 'gfr8h', account: 'acad2', unit: 'u142', level: 'view', from: '2026-07-17' }
     mem['sqn142_' + GRANT_PFX + 'gfr8h'] = JSON.stringify(was); unitsLoad()
     expect(ownershipViolation(grantPut({ ...was, from: '2026-01-01' }, was)) ?? 'allowed').toMatch(/not dated today/)
-    expect(ownershipViolation(grantPut({ ...was, level: 'admin' }, was)) ?? 'allowed').toMatch(/not dated today/)
-    /* (§9.3 of the reshape plan — rewritten to the ruling's outcome: raised to Plan, even dated today, a plain admin is now
-       refused — Plan is a master admin's to give, D2199, D2211, the Plan audit's PA1) */
-    expect(ownershipViolation(grantPut({ ...was, level: 'admin', from: '2026-07-18' }, was))).toMatch(/Plan given, changed or taken by one who is not a master admin/)
+    /* (RE-POINTED AT U2: raised to Plan, Hunter — moved to 149, a member there in force (K3, D2160) — is now refused first
+       as a Plan on a member's account, the gate's receiver check reading the role in force after the command; the "not
+       dated today" rule stays pinned by the re-dated View above and the new rows of the two tests before) */
+    expect(ownershipViolation(grantPut({ ...was, level: 'admin' }, was)) ?? 'allowed').toMatch(/Plan on an account that is not an admin's/)
+    /* (§9.3 of the reshape plan — rewritten to the ruling's outcome: raised to Plan, even dated today, refused — since U2
+       first as the same receiver's) */
+    expect(ownershipViolation(grantPut({ ...was, level: 'admin', from: '2026-07-18' }, was))).toMatch(/Plan on an account that is not an admin's/)
   })
   it('(Fable 1 step 2) a master’s master mark back-dated is refused', () => {
     hunterMovesOn16(); on(18)
@@ -211,7 +223,8 @@ describe('fault N — a line dated past midnight, written in the last minutes be
   it('(SEC8-1) Outlaw at 23:57 on 15 Jul: a plain line and a marked filer line dated 00:01 on the 16th are refused', () => {
     hunterLine(); hunterMovesOn16(); on(15, 23, 57)
     const plain = { id: 'nfr8-p', to: 'prowler', by: 'casper', iid: '', name: '142 words', day: '2026-07-25', what: [{ k: 'rmk' }] }
-    const marked = { id: 'nfr8-m', to: 'prowler', by: 'casper', iid: IID, name: 'LL', day: '2026-07-25', what: [{ k: 'rmk' }], fu: ['u142'] }
+    /* (stamped with the input's squadron, as the pass stamps it — batch 1's second half, §7 item 1) */
+    const marked = { id: 'nfr8-m', to: 'prowler', by: 'casper', iid: IID, name: 'LL', day: '2026-07-25', what: [{ k: 'rmk' }], fu: ['u142'], u: 'u142' }
     /* (the plain line, naming no input, is refused since fix read 10's fault A whatever its date — no change of the war owes
        it; the marked line still pins the date) */
     expect(ownershipViolation(asOutlaw([put({ ...plain, at: at(16, 0, 1) })])) ?? 'allowed').toMatch(/about nothing the command changed/)
@@ -226,13 +239,14 @@ describe('fault N — a line dated past midnight, written in the last minutes be
     signInAs('us', 'us')
     const now = { ...theInput() }
     const ch = { collection: 'inputs', id: IID, op: 'put', before: now, after: { ...now, remarks: 'Ranger words' } }
-    const toHunter = { id: 'nfr8-mh', to: 'prowler', by: 'bane', iid: IID, name: 'LL', day: '2026-07-25', what: [{ k: 'rmk' }], fu: ['u142'] }
+    /* (each stamped with its input's squadron, as the pass stamps it — batch 1's second half, §7 item 1) */
+    const toHunter = { id: 'nfr8-mh', to: 'prowler', by: 'bane', iid: IID, name: 'LL', day: '2026-07-25', what: [{ k: 'rmk' }], fu: ['u142'], u: 'u142' }
     expect(ownershipViolation(env([ch, put({ ...toHunter, at: at(16, 0, 1) })])) ?? 'allowed').toMatch(/not dated now/)
     expect(ownershipViolation(env([ch, put({ ...toHunter, at: at(15, 23, 57) })]))).toBeNull()
     /* Ranger's Training for Ace, its remark changed, his line to Ace (named in it: no mark) */
     const tr = { person: 'dj', date: 'Jul 25', yr: 2026, s: '09:00', e: '10:00', type: 'Training', remarks: 'for Ace', by: 'bane', at: Date.now(), iid: 'ipd-fr8t', ord: 99982 }
     const ch2 = { collection: 'inputs', id: 'ipd-fr8t', op: 'put', before: tr, after: { ...tr, remarks: 'new words' } }
-    const toAce = { id: 'nfr8-ma', to: 'dj', by: 'bane', iid: 'ipd-fr8t', name: 'Training', day: '2026-07-25', what: [{ k: 'rmk' }] }
+    const toAce = { id: 'nfr8-ma', to: 'dj', by: 'bane', iid: 'ipd-fr8t', name: 'Training', day: '2026-07-25', what: [{ k: 'rmk' }], u: 'u142' }
     expect(ownershipViolation(env([ch2, put({ ...toAce, at: at(16, 0, 1) })])) ?? 'allowed').toMatch(/not dated now/)
     expect(ownershipViolation(env([ch2, put({ ...toAce, at: at(15, 23, 57) })]))).toBeNull()
   })

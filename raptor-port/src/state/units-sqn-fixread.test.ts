@@ -215,7 +215,9 @@ describe('Astra 6 — what is new to a man is kept per squadron', () => {
     logAction(null, 'old-shape probe', { date: '2026-07-13', sect: 'day' })
     elogFlush()
     signInAs('ad', 'a')
-    store.set('seen:stiff', { upto: { at: Date.now() + 60_000, lineId: 'zz.1' }, extra: [] })
+    /* (U2 fix round 11, R10-2: a "seen" row is no longer written bare — the old-shape row goes in through the row's own
+       command, `changes.seen`, his own row, as state/changes.test.ts writes one) */
+    expect((commitSettingsIntent('changes.seen', { owner: 'stiff' }, () => { store.set('seen:stiff', { upto: { at: Date.now() + 60_000, lineId: 'zz.1' }, extra: [] }) }) as any).ok).toBe(true)
     changesLoad()
     switchUnit('u149')
     const l = ELOG.rows.find(r => r.lbl === 'old-shape probe')!

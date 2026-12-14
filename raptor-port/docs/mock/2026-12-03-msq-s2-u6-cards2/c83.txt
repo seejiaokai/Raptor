@@ -1,0 +1,18 @@
+{
+ "made_by": "k-compose.mjs v2 (3 Dec 26) - from pictures already taken; nothing run against the app, no press",
+ "who_and_day": "the pictures behind it: Hunter (142's admin) on 142's Admin -> Users, world jump142; the left side the 2 Dec question pictures he answered (q0-top-d, q0-top-p, q1-ctx-p, as the drawing check replays them), the right side the drawing check's build pictures on the frozen build 04d3d97a1 (run 3 Dec 26 13:37)",
+ "c83-pc.png": {
+  "pairs": ["The list under Users - 2 Dec picture | The app as built"],
+  "dropped": "the pair 'Heron (149's WSO) in 149's list' (the gap before the 'posting in 14 Dec' tag) - that item is withdrawn",
+  "ring_as_built": "round the list under Users and the Users box's foot: from just above 'People 59' to the box's bottom (CSS 372,161 196x134 on the 1536-wide page); the built box is 184 high against 196 drawn, the list 9px higher",
+  "counts_on_it": "People 59, Outgoing 1, Incoming 1, From other squadrons 1 - both sides"
+ },
+ "c83-phone.png": {
+  "pairs": ["At the top: '+ Add a person' under the jump buttons", "Scrolled: the search row under the top bar"],
+  "ring_as_built_1": "round the gap under the jump buttons and '+ Add a person' (CSS 37,211 328x40 on the 402-wide phone); built 36 below the jumps' top against 45 drawn",
+  "ring_as_built_2": "round the gap under the top bar and the search row (CSS 37,49 328x46); the search row's top at 59 built against 65 drawn",
+  "stray_ring_removed": "the 2 Dec picture (left, second pair) carried its own ring round the jump buttons, drawn for its 2 Dec question; its teal pixels (6840 device pixels, only inside the strip round the jump row, CSS 26,98 350x50) are painted with the middle colour of the band's own pixels round them; nothing else in that picture changed",
+  "counts_on_it": "People 59, Outgoing 1, Incoming 1, Others 1 - every side"
+ },
+ "drawn_not_built": "only the teal dashed rings (the picture's mark, not the app's) and the captions/labels"
+}

@@ -1,0 +1,9 @@
+v1 · lot c23-c23-P · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\b\c23-c23-P · 2026-12-05T17:41:16.705Z
+  signed in us9 
+  signed in ad 
+  [RECORD] C23-P-saber-landing :: {"where":{"page":"viewsched","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":null},"note":null,"bellSel":"#notifyBell","lit":true}
+  [RECORD] C23-P-bell-before-open :: {"sel":"#notifyBell","lit":true,"where":{"page":"admin","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":"DisplaySquadron colours›"},"note":null}
+  [RECORD] C23-P-report-rings-saber-149-off :: {"opened":false,"lines":null,"show":null,"empty":null}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+c23-c23-P: 1 PASS · 0 FAIL · 8 RECORD · 0 NOT WALKED

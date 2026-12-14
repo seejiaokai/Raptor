@@ -1,0 +1,33 @@
+import * as K from '../kr-d-lib.mjs'
+import { observe, tagBtn } from './wb-lib.mjs'
+const { say, sleep, pressAt, vis, bringAndPress } = K
+const J = x => JSON.stringify(x)
+const s = await K.open('wb3', { path: '/?savefail' })
+await K.signIn(s, 'ad2')
+const { page } = s
+await K.pick(s, 149); await sleep(900)
+await K.go(s, 'inputs'); await sleep(800)
+await pressAt(s, await tagBtn(page, '^List$', 'list'), 800)
+await pressAt(s, '#inNew', 900)
+await page.selectOption('#inpEditPerson', { index: 1 })
+await pressAt(s, await tagBtn(page, '^14$', 'd14'), 400)
+await pressAt(s, '#inpEditRmk', 200); await page.keyboard.type('wb 149 filing C', { delay: 20 })
+await pressAt(s, await tagBtn(page, '^Add$', 'add'), 1500)
+if (await vis(s, 'button:has-text("No document")').count()) await pressAt(s, await tagBtn(page, '^No document$', 'nodoc'), 1800)
+say('set-up', J((await observe(page)).band))
+await K.users(s); await sleep(600)
+await bringAndPress(s, await tagBtn(page, '^▸ 142 · 60 people', 'g142'), 700)
+await bringAndPress(s, await page.evaluate(() => { const r = [...document.querySelectorAll('#page-admin .acc-row')].filter(b => b.getBoundingClientRect().width > 1 && /^Ace/.test(b.textContent.trim())).pop(); r.setAttribute('data-wb', 'ace'); return '[data-wb="ace"]' }), 800)
+say('before', J(await observe(page)))
+await K.shot(s, 'w34c-0-ace-open')
+await pressAt(s, await tagBtn(page, '^Edit on 142', 'e142'), 1600)
+const o = await observe(page)
+const nt = await page.evaluate(() => { const t = document.getElementById('toastEl'); if (!t) return null; const r = t.getBoundingClientRect(); return { text: t.textContent.replace(/\s+/g, ' ').trim(), box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] } })
+say('after Edit on 142', J({ unit: o.unit, page: o.page, toast: nt, band: o.band.length, retryTop: o.retry.map(r => r.top), focus: o.focus, aceOpen: await vis(s, 'button:has-text("Edit on 142")').count() }))
+await K.shot(s, 'w34c-1-after-edit-on-142')
+// then the badge: to member view
+await pressAt(s, '#roleBadge', 1500)
+say('badge', J({ ...(await observe(page)).toast ? { toast: (await observe(page)).toast } : {}, unit: (await observe(page)).unit }))
+await K.shot(s, 'w34c-2-badge')
+say('errs', J(s.errs))
+await K.done(s); await K.closeAll()

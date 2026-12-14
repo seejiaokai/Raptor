@@ -1,0 +1,31 @@
+{
+ "world": "cards",
+ "who": "Saber",
+ "given150": "Saved",
+ "undoTitle": "Undo — View of 150 given · Osprey",
+ "undoNote": "Undid: View of 150 given · Osprey",
+ "rowOpenAfterUndo": true,
+ "saveNote": "Osprey’s row changed while it was open, so nothing was saved. Open it again.",
+ "rowOpenAfterSave": false,
+ "toast": {
+  "x": 539.2312622070312,
+  "y": 665.794921875,
+  "w": 457.5375061035156,
+  "h": 38.400001525878906
+ },
+ "row": {
+  "x": 596.7999877929688,
+  "y": 300.1000061035156,
+  "w": 604.4000244140625,
+  "h": 166.90000915527344,
+  "pid": "osp9"
+ },
+ "row2": {
+  "x": 606.7999877929688,
+  "y": 381.3000183105469,
+  "w": 584.4000244140625,
+  "h": 51.20000076293945,
+  "pid": "osp9"
+ },
+ "errs": []
+}

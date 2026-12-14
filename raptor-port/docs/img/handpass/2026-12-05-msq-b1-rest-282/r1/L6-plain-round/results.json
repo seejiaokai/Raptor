@@ -1,0 +1,580 @@
+{
+ "lot": "L6-plain-round",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a282-dist-7897f97c8",
+ "at": "2026-12-04T21:39:01.736Z",
+ "results": [
+  {
+   "id": "C55d the same list, numbers, colours and foot from every page and from the board's own bell (two places that must agree; the shared-bell contract)",
+   "verdict": "PASS",
+   "saw": {
+    "pages": [
+     "viewsched",
+     "editsched",
+     "inputs",
+     "quals",
+     "logic",
+     "leavewar",
+     "tracker",
+     "help",
+     "admin",
+     "board"
+    ],
+    "differ": 1
+   },
+   "pics": []
+  },
+  {
+   "id": "C55d Escape and a press outside close it on every page; on the board the list stands on top (not behind the board)",
+   "verdict": "PASS",
+   "saw": {
+    "viewsched": {
+     "esc": true,
+     "out": true,
+     "at": {
+      "listTop": 50,
+      "bellBottom": 44,
+      "listRight": 1218,
+      "bellRight": 1218
+     }
+    },
+    "editsched": {
+     "esc": true,
+     "out": true,
+     "at": {
+      "listTop": 51,
+      "bellBottom": 45,
+      "listRight": 1218,
+      "bellRight": 1218
+     }
+    },
+    "inputs": {
+     "esc": true,
+     "out": true,
+     "at": {
+      "listTop": 50,
+      "bellBottom": 44,
+      "listRight": 1218,
+      "bellRight": 1218
+     }
+    },
+    "quals": {
+     "esc": true,
+     "out": true,
+     "at": {
+      "listTop": 50,
+      "bellBottom": 44,
+      "listRight": 1218,
+      "bellRight": 1218
+     }
+    },
+    "logic": {
+     "esc": true,
+     "out": true,
+     "at": {
+      "listTop": 50,
+      "bellBottom": 44,
+      "listRight": 1218,
+      "bellRight": 1218
+     }
+    },
+    "leavewar": {
+     "esc": true,
+     "out": true,
+     "at": {
+      "listTop": 50,
+      "bellBottom": 44,
+      "listRight": 1218,
+      "bellRight": 1218
+     }
+    },
+    "tracker": {
+     "esc": true,
+     "out": true,
+     "at": {
+      "listTop": 50,
+      "bellBottom": 44,
+      "listRight": 1218,
+      "bellRight": 1218
+     }
+    },
+    "help": {
+     "esc": true,
+     "out": true,
+     "at": {
+      "listTop": 50,
+      "bellBottom": 44,
+      "listRight": 1218,
+      "bellRight": 1218
+     }
+    },
+    "admin": {
+     "esc": true,
+     "out": true,
+     "at": {
+      "listTop": 50,
+      "bellBottom": 44,
+      "listRight": 1218,
+      "bellRight": 1218
+     }
+    },
+    "board": {
+     "bell": "#sbBell",
+     "esc": true,
+     "listOnTop": true
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C55p the same list, numbers, colours and foot from every page and from the board's own bell (two places that must agree; the shared-bell contract)",
+   "verdict": "PASS",
+   "saw": {
+    "pages": [
+     "viewsched",
+     "editsched",
+     "inputs",
+     "quals",
+     "logic",
+     "leavewar",
+     "tracker",
+     "help",
+     "admin",
+     "board"
+    ],
+    "differ": 1
+   },
+   "pics": []
+  },
+  {
+   "id": "C55p Escape and a press outside close it on every page; on the board the list stands on top (not behind the board)",
+   "verdict": "PASS",
+   "saw": {
+    "viewsched": {
+     "esc": true,
+     "out": true,
+     "at": {
+      "listTop": 46,
+      "bellBottom": 40,
+      "listRight": 394,
+      "bellRight": 388
+     }
+    },
+    "editsched": {
+     "esc": true,
+     "out": true,
+     "at": {
+      "listTop": 46,
+      "bellBottom": 40,
+      "listRight": 394,
+      "bellRight": 388
+     }
+    },
+    "inputs": {
+     "esc": true,
+     "out": true,
+     "at": {
+      "listTop": 46,
+      "bellBottom": 40,
+      "listRight": 394,
+      "bellRight": 388
+     }
+    },
+    "quals": {
+     "esc": true,
+     "out": true,
+     "at": {
+      "listTop": 46,
+      "bellBottom": 40,
+      "listRight": 394,
+      "bellRight": 388
+     }
+    },
+    "logic": {
+     "esc": true,
+     "out": true,
+     "at": {
+      "listTop": 46,
+      "bellBottom": 40,
+      "listRight": 394,
+      "bellRight": 388
+     }
+    },
+    "leavewar": {
+     "esc": true,
+     "out": true,
+     "at": {
+      "listTop": 46,
+      "bellBottom": 40,
+      "listRight": 394,
+      "bellRight": 388
+     }
+    },
+    "tracker": {
+     "esc": true,
+     "out": true,
+     "at": {
+      "listTop": 46,
+      "bellBottom": 40,
+      "listRight": 394,
+      "bellRight": 388
+     }
+    },
+    "help": {
+     "esc": true,
+     "out": true,
+     "at": {
+      "listTop": 46,
+      "bellBottom": 40,
+      "listRight": 394,
+      "bellRight": 388
+     }
+    },
+    "admin": {
+     "esc": true,
+     "out": true,
+     "at": {
+      "listTop": 46,
+      "bellBottom": 40,
+      "listRight": 394,
+      "bellRight": 388
+     }
+    },
+    "board": {
+     "bell": "#sbBell",
+     "esc": true,
+     "listOnTop": true
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C56p lit on arrival; 149 off and on again brings back the same list (the Show contract: kept, back as he left it)",
+   "verdict": "PASS",
+   "saw": {
+    "lit": true,
+    "n0": 3,
+    "off": 1
+   },
+   "pics": []
+  },
+  {
+   "id": "C56p a tap on the Plan line opens 149's Admin → Users (D2730 Q4) — proved on screen before anything in it is pressed",
+   "verdict": "PASS",
+   "saw": {
+    "page": "admin",
+    "picked": "149",
+    "bellOpen": false,
+    "windows": [],
+    "rowOpen": false,
+    "adminPanel": "UsersSign-in and roster›"
+   },
+   "pics": [
+    "C56p-tap-plan-line-0.png"
+   ]
+  },
+  {
+   "id": "C56p Mark all read: the bell dark, every line read, the Show row still there",
+   "verdict": "PASS",
+   "saw": {
+    "lit2": false,
+    "show": true
+   },
+   "pics": []
+  },
+  {
+   "id": "C56p the bell closes by its own button and by Escape",
+   "verdict": "PASS",
+   "saw": {
+    "byBell": true,
+    "byEsc": true
+   },
+   "pics": []
+  },
+  {
+   "id": "C56p signed out; Ranger on the same tab: nothing of Hunter's shows — no Show row, no Plan lines",
+   "verdict": "PASS",
+   "saw": {
+    "lines": []
+   },
+   "pics": [
+    "C56p-ranger-same-tab.png"
+   ]
+  },
+  {
+   "id": "C56d lit on arrival; 149 off and on again brings back the same list (the Show contract: kept, back as he left it)",
+   "verdict": "PASS",
+   "saw": {
+    "lit": true,
+    "n0": 1,
+    "off": 0
+   },
+   "pics": []
+  },
+  {
+   "id": "C56d a tap on the Plan line opens 149's Admin → Users (D2730 Q4) — proved on screen before anything in it is pressed",
+   "verdict": "PASS",
+   "saw": {
+    "page": "admin",
+    "picked": "149",
+    "bellOpen": false,
+    "windows": [],
+    "rowOpen": false,
+    "adminPanel": "UsersSign-in and roster›"
+   },
+   "pics": [
+    "C56d-tap-plan-line-0.png"
+   ]
+  },
+  {
+   "id": "C56d Mark all read: the bell dark, every line read, the Show row still there",
+   "verdict": "PASS",
+   "saw": {
+    "lit2": false,
+    "show": true
+   },
+   "pics": []
+  },
+  {
+   "id": "C56d the bell closes by its own button and by Escape",
+   "verdict": "PASS",
+   "saw": {
+    "byBell": true,
+    "byEsc": true
+   },
+   "pics": []
+  },
+  {
+   "id": "C56d signed out; Ranger on the same tab: nothing of Saber's shows — no Show row, no Plan lines",
+   "verdict": "PASS",
+   "saw": {
+    "lines": []
+   },
+   "pics": [
+    "C56d-ranger-same-tab.png"
+   ]
+  },
+  {
+   "id": "C57 \"Find a callsign or sign-in\" finds Merlin; his row opens and Cancel closes it",
+   "verdict": "PASS",
+   "saw": {
+    "found": [
+     "Merlin"
+    ],
+    "stillOpen": false
+   },
+   "pics": []
+  },
+  {
+   "id": "C57 RECORD: \"What each role allows\" opened and closed",
+   "verdict": "RECORD",
+   "saw": {
+    "fold": true
+   },
+   "pics": [
+    "C57-roles-fold-open.png",
+    "C57-roles-fold-closed.png"
+   ]
+  },
+  {
+   "id": "C57 RECORD: each door's note (as today)",
+   "verdict": "RECORD",
+   "saw": {
+    "member": [
+     "Gannet can sign in now"
+    ],
+    "admin": [
+     "Merlin can sign in now"
+    ],
+    "rename": [
+     "Saved"
+    ],
+    "roleOut": [
+     "Saved"
+    ],
+    "roleBack": [
+     "Saved"
+    ],
+    "addNoSign": [
+     "Quoll added to the roster — set flight and quals on the Quals page"
+    ],
+    "addSign": [
+     "Echidna added — echidna@mail can sign in now"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C57 each man's own bell says what D2251 lists and nothing twice: Gannet (member sign-in) nothing; Merlin one \"Made an admin\" (a rename adds nothing); Osprey \"Made an admin\" then \"Made a member\"; Echidna (added with a member sign-in) nothing",
+   "verdict": "PASS",
+   "saw": {
+    "gannet@mail": [],
+    "merlin2@mail": [
+     "Merlin / Sat 5 Dec / Made an admin of 149 · Kestrel"
+    ],
+    "us9": [
+     "Osprey / Sat 5 Dec / Made a member · Kestrel",
+     "Osprey / Sat 5 Dec / Made an admin of 149 · Kestrel"
+    ],
+    "echidna@mail": []
+   },
+   "pics": []
+  },
+  {
+   "id": "C57 RECORD: each request answered (On the roster, New person, Refuse) — the notes and what is left waiting",
+   "verdict": "RECORD",
+   "saw": {
+    "a1": [
+     "r1@mail can sign in now"
+    ],
+    "a2": [
+     "Wallaby added — r2@mail can sign in now"
+    ],
+    "refused": true,
+    "waitLeft": ""
+   },
+   "pics": []
+  },
+  {
+   "id": "C57 the two approved as members: no line about a sign-in on either bell (D2952 is \"as an admin\")",
+   "verdict": "PASS",
+   "saw": {
+    "r1": [],
+    "r2": []
+   },
+   "pics": []
+  },
+  {
+   "id": "C58 a double press on Give access: one sign-in, ONE line on his bell — never two (D2952)",
+   "verdict": "PASS",
+   "saw": {
+    "lines": [
+     "Raven / Sat 5 Dec / Made an admin of 149 · Kestrel"
+    ]
+   },
+   "pics": [
+    "C58-give-access-double.png"
+   ]
+  },
+  {
+   "id": "C58 RECORD: browser Back and Forward after the note — what the page shows",
+   "verdict": "RECORD",
+   "saw": {},
+   "pics": [
+    "C58-back.png",
+    "C58-forward.png"
+   ]
+  },
+  {
+   "id": "C59 Enter on the bell opens the list (the guide's keyboard rules)",
+   "verdict": "PASS",
+   "saw": {
+    "opened": true
+   },
+   "pics": []
+  },
+  {
+   "id": "C59 Tab reaches a Show button; Space toggles it",
+   "verdict": "PASS",
+   "saw": {
+    "btns": 2,
+    "ring": {
+     "id": "",
+     "tag": "BUTTON",
+     "t": "142",
+     "inShow": true,
+     "outline": "solid rgb(59, 198, 232) 2px",
+     "shadow": "none",
+     "pressed": "true"
+    },
+    "toggled": "false"
+   },
+   "pics": []
+  },
+  {
+   "id": "C59 the keyboard's ring on a coloured Show button is PAINTED in the app's cyan (D1646 — BL0's pin)",
+   "verdict": "PASS",
+   "saw": {
+    "ring": {
+     "id": "",
+     "tag": "BUTTON",
+     "t": "142",
+     "inShow": true,
+     "outline": "solid rgb(59, 198, 232) 2px",
+     "shadow": "none",
+     "pressed": "true"
+    }
+   },
+   "pics": [
+    "C59-keyboard-on-show-button.png"
+   ]
+  },
+  {
+   "id": "C59 RECORD: after Escape, where the keys are — closed: true, focus on: (nothing)",
+   "verdict": "RECORD",
+   "saw": {
+    "back": ""
+   },
+   "pics": []
+  },
+  {
+   "id": "C60 across midnight no line changes the squadron it wears, nor its home number (a line's own day)",
+   "verdict": "PASS",
+   "saw": {
+    "before": [
+     [
+      "Kite / Sat 5 Dec / Plan of 149 ended · Kestrel",
+      "149",
+      "142",
+      "now"
+     ]
+    ],
+    "open": [
+     [
+      "Kite / Sat 5 Dec / Plan of 149 ended · Kestrel",
+      "149",
+      "142",
+      "3 min"
+     ]
+    ],
+    "re": [
+     [
+      "Kite / Sat 5 Dec / Plan of 149 ended · Kestrel",
+      "149",
+      "142",
+      "3 min"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C60 RECORD (reading (i)): the ages before and after midnight, open and reopened; a man moving home after the line's day is NOT WALKABLE here (Transfer to Sqn not built — Post out \"To squadron\" not tried by script)",
+   "verdict": "RECORD",
+   "saw": {
+    "before": [
+     "now"
+    ],
+    "open": [
+     "3 min"
+    ],
+    "re": [
+     "3 min"
+    ]
+   },
+   "pics": [
+    "C60-before-midnight.png",
+    "C60-after-midnight-reopened.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+a282 lot4-colours-show v3 · lot L4-colours-show · base http://localhost:4749 · dist D:/wt/a282-dist-7897f97c8 · out C:\Users\User\projects\Raptor\.claude\worktrees\plan-banner-241-479b24\raptor-port\docs\img\handpass\2026-12-05-msq-b1-rest-282\r1\L4-colours-show · 2026-12-04T21:28:33.480Z
+  signed in ad 
+  [PASS] C43 Cancel on "+ New squadron": no 150 on Squadrons or in the Schedules menu :: {"rows":["142","149"],"menu":["142","149"]}
+  [PASS] C41 150 arrives blue (D2638's sample "142 orange, 149 gold, 150 blue"); 142 and 149 exactly as before :: {"c0":{"142":{"on":true,"color":"rgb(242, 140, 40)"},"149":{"on":true,"color":"rgb(212, 175, 55)"}},"c1":{"142":{"on":true,"color":"rgb(242, 140, 40)"},"149":{"on":true,"color":"rgb(212, 175, 55)"},"150":{"on":true,"color":"rgb(59, 130, 246)"}},"n150":[]}
+  [PASS] C41 Saber's Show row reads 142, 145, 149, 150 (home first, then by number — D2730 Q1) :: {"order":["142","145","149","150"],"n145":[]}
+  [PASS] C41 145 arrives on a fourth colour none of the others has; 149's and 150's colours do not move though 145 sorts before them (D2652 N2 "each squadron starting on a colour of its own") :: {"c1":{"142":{"on":true,"color":"rgb(242, 140, 40)"},"149":{"on":true,"color":"rgb(212, 175, 55)"},"150":{"on":true,"color":"rgb(59, 130, 246)"}},"c2":{"142":{"on":true,"color":"rgb(242, 140, 40)"},"145":{"on":true,"color":"rgb(59, 227, 143)"},"149":{"on":true,"color":"rgb(212, 175, 55)"},"150":{"on":true,"color":"rgb(59, 130, 246)"}}}
+  [RECORD] C41 RECORD — a picture for him, no expected value: 145's colour (the fourth starting colour he has not seen) :: {"c145":{"on":true,"color":"rgb(59, 227, 143)"}}
+  signed in ad9 
+  [PASS] C41 Kestrel (150's first admin): his line "Given Plan of 150 …· Saber" and NO "Made an admin" line (D2952 "+ New squadron's first admin keeps its own lines") :: {"lines":["Kestrel / Sat 5 Dec / Given Plan of 150: full access to 150 · Saber"]}
+  signed in ad 
+  signed in ad 
+  [PASS] C44 after a reload Saber keeps his own Show choices (145 off) and every colour (BL0's pin: saved as his own) :: {"keep":{"142":{"on":true,"color":"rgb(242, 140, 40)"},"145":{"on":false,"color":"rgb(241, 244, 247)"},"149":{"on":true,"color":"rgb(212, 175, 55)"},"150":{"on":true,"color":"rgb(59, 130, 246)"}},"after":{"142":{"on":true,"color":"rgb(242, 140, 40)"},"145":{"on":false,"color":"rgb(182, 192, 203)"},"149":{"on":true,"color":"rgb(212, 175, 55)"},"150":{"on":true,"color":"rgb(59, 130, 246)"}}}
+  signed in ad2 
+  [PASS] C44 Hunter (another person, a second window): 142, 149 and 150 wear the same colours as on Saber's bell (D2731 Q3c "the same on every screen until someone picks his own") :: {"hunter":{"142":{"on":true,"color":"rgb(242, 140, 40)"},"145":{"on":true,"color":"rgb(59, 227, 143)"},"149":{"on":true,"color":"rgb(212, 175, 55)"},"150":{"on":true,"color":"rgb(59, 130, 246)"}},"saber":{"142":{"on":true,"color":"rgb(242, 140, 40)"},"145":{"on":true,"color":"rgb(59, 227, 143)"},"149":{"on":true,"color":"rgb(212, 175, 55)"},"150":{"on":true,"color":"rgb(59, 130, 246)"}}}
+  signed in ad2 
+  [PASS] C44 Saber's switches do not move Hunter's: Hunter's 149 still on after Saber turned his off (each bell his own — D2198) :: {"hunter":{"142":{"on":true,"color":"rgb(242, 140, 40)"},"145":{"on":true,"color":"rgb(59, 227, 143)"},"149":{"on":true,"color":"rgb(212, 175, 55)"},"150":{"on":true,"color":"rgb(59, 130, 246)"}}}
+  signed in ad 
+  [PASS] C46 ten presses (an even number): the button back where it started, and the same after a reload :: {"start":true,"mid":true,"end":true}
+  [PASS] C48 Save pressed twice makes ONE squadron 151 :: {"r0":["142","145","149","150"],"r1":["142","145","149","150","151"]}
+  signed in ad 
+  [PASS] C42 Undo ("Undo — adding a squadron"): 150 gone from the Show row and the Schedules menu; 142 and 149 keep their colours :: {"ut":{"title":"Undo — adding a squadron","disabled":false},"after":{"142":{"on":true,"color":"rgb(242, 140, 40)"},"149":{"on":true,"color":"rgb(212, 175, 55)"}},"menu":["142","149"]}
+  [PASS] C42 Redo: 150 back BLUE — the colour it had, not a new one — the others unmoved :: {"c1":{"142":{"on":true,"color":"rgb(242, 140, 40)"},"149":{"on":true,"color":"rgb(212, 175, 55)"},"150":{"on":true,"color":"rgb(59, 130, 246)"}},"c2":{"142":{"on":true,"color":"rgb(242, 140, 40)"},"149":{"on":true,"color":"rgb(212, 175, 55)"},"150":{"on":true,"color":"rgb(59, 130, 246)"}}}
+  [RECORD] C42 RECORD (reading (f)): after Undo, "+ New squadron" 151 — its colour (the lowest free start is blue) :: {"c3":{"142":{"on":true,"color":"rgb(242, 140, 40)"},"149":{"on":true,"color":"rgb(212, 175, 55)"},"151":{"on":true,"color":"rgb(59, 130, 246)"}}}
+  [PASS] C42 no two squadrons on screen share a colour at any step (D2652 N2) :: {"c1":{"142":{"on":true,"color":"rgb(242, 140, 40)"},"149":{"on":true,"color":"rgb(212, 175, 55)"},"150":{"on":true,"color":"rgb(59, 130, 246)"}},"c2":{"142":{"on":true,"color":"rgb(242, 140, 40)"},"149":{"on":true,"color":"rgb(212, 175, 55)"},"150":{"on":true,"color":"rgb(59, 130, 246)"}},"c3":{"142":{"on":true,"color":"rgb(242, 140, 40)"},"149":{"on":true,"color":"rgb(212, 175, 55)"},"151":{"on"
+  signed in ad 
+  [RECORD] C45 RECORD (reading (f), the reading's case — shown to him beside C41): 145 made before 150 in a second browser — which colours each wears (C41 made 150 first: 150 blue) :: {"c":{"142":{"on":true,"color":"rgb(242, 140, 40)"},"145":{"on":true,"color":"rgb(59, 130, 246)"},"149":{"on":true,"color":"rgb(212, 175, 55)"},"150":{"on":true,"color":"rgb(59, 227, 143)"}}}
+  [RECORD] C47 RECORD: the 12-character number "ABCDEFGH1234" at "+ New squadron" — the note, and whether the form stayed open (refused) :: {"msg":[],"formOpen":false}
+  [NOT WALKED] C47 the bell with eight or more squadrons :: {"why":"the bell's list did not open on a press — the host reproduces it before it is a finding","st":{"bells":[{"id":"notifyBell","x":1192,"w":34},{"id":"sbBell","x":0,"w":0}],"list":false,"page":"viewsched"}}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+L4-colours-show: 14 PASS · 0 FAIL · 4 RECORD · 1 NOT WALKED

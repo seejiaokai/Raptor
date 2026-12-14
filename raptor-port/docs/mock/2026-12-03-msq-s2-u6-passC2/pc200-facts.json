@@ -1,0 +1,153 @@
+{
+ "size": "pc200",
+ "window": {
+  "w": 768,
+  "h": 365,
+  "dpr": 2.5,
+  "phone": true
+ },
+ "world": {
+  "heads": [
+   "Waiting for access",
+   "People · 59",
+   "▾ Outgoing · 1",
+   "▾ Incoming · 1",
+   "▾ From other squadrons · 1"
+  ],
+  "row": [
+   "People59",
+   "Outgoing1",
+   "Incoming1",
+   "Others1"
+  ],
+  "look": "equal"
+ },
+ "font": {
+  "family": "\"Inter Tight\", sans-serif",
+  "set": 271.75,
+  "drawn": [
+   "Arial",
+   "Helvetica"
+  ]
+ },
+ "rest": {
+  "phone": true,
+  "y": 0,
+  "max": 3599,
+  "barFoot": 48.8,
+  "barVar": 48.79999923706055,
+  "part": {
+   "top": 134.4,
+   "bottom": 206.4,
+   "h": 72,
+   "left": 36.8,
+   "right": 731.2,
+   "position": "sticky"
+  },
+  "partBelowBar": 85.6,
+  "fill": {
+   "top": 118.4,
+   "bottom": 214.4
+  },
+  "stuck": false,
+  "hairline": null,
+  "head": {
+   "top": 67.6,
+   "bottom": 118.4
+  },
+  "pad": 141.8,
+  "padRule": "calc(var(--topbar-h, 0px) + 93px)"
+ },
+ "rest-head": {
+  "bad": [],
+  "back": true
+ },
+ "rest-fill-vs-head": {
+  "fillTop": 118.4,
+  "headFoot": 118.4,
+  "over": 0
+ },
+ "mid": {
+  "phone": true,
+  "y": 1800,
+  "max": 3599,
+  "barFoot": 48.8,
+  "barVar": 48.79999923706055,
+  "part": {
+   "top": 58.8,
+   "bottom": 130.8,
+   "h": 72,
+   "left": 36.8,
+   "right": 731.2,
+   "position": "sticky"
+  },
+  "partBelowBar": 10,
+  "fill": {
+   "top": 42.8,
+   "bottom": 140.8
+  },
+  "stuck": true,
+  "hairline": {
+   "top": 140.8,
+   "h": 1
+  },
+  "head": {
+   "top": -1732.4,
+   "bottom": -1681.6
+  },
+  "pad": 141.8,
+  "padRule": "calc(var(--topbar-h, 0px) + 93px)"
+ },
+ "mid-band": {
+  "foot": 141.8,
+  "height": 93,
+  "padLessBar": 93
+ },
+ "mid-leak": {
+  "points": 651,
+  "bad": [],
+  "nBad": 0
+ },
+ "filter-mid": {
+  "top": 100.8,
+  "bottom": 334.8,
+  "h": 234,
+  "scrolls": false,
+  "inner": 232,
+  "foot": 365.2,
+  "clearOff": 30.4,
+  "clearReached": true,
+  "lastTickReached": true,
+  "clearBottom": 322
+ },
+ "filter-mid-leak": {
+  "points": 651,
+  "bad": [],
+  "nBad": 0
+ },
+ "filter-top": {
+  "top": 176.4,
+  "bottom": 356.4,
+  "h": 180,
+  "scrolls": true,
+  "inner": 232,
+  "foot": 365.2,
+  "clearOff": 8.8,
+  "clearReached": true,
+  "lastTickReached": true,
+  "clearBottom": 343.6
+ },
+ "filter-top-scrolled": {
+  "top": 100.8,
+  "bottom": 334.8,
+  "h": 234,
+  "scrolls": false,
+  "inner": 232,
+  "foot": 365.2,
+  "clearOff": 30.4,
+  "clearReached": true,
+  "lastTickReached": true,
+  "clearBottom": 322
+ },
+ "errors": []
+}

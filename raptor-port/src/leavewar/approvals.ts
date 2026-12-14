@@ -25,14 +25,16 @@
      Available rows never count (SANS) reads "SANS · not in Avail". */
 import {
   addDays, availPointsOf, availVerdict, chargedDays, codeOf as leaveCodeOf, counterLabel, dayView,
-  evaluateDay, fillRow, oilLedgerOf, parseCell,
+  evaluateDay, fillRow, oilLedgerOf, parseCell, overlaps, requestWin,
   type Person, type RequestRec, type Views, type CounterName, type FigureCtx, type LeaveSource, type WarRec,
 } from './engine'
 import { AM, FULL, PM, type DayView } from './engine/dayview'
 import { BAL_KINDS, KIND_COUNTER } from './engine/leaveyear'
 import { dayWhatIf, type DayWhatIf, type WhatIfLevel, type WhatIfWar } from './engine/whatif'
-import { availRules, figureCtxOf, getState, groupIdOf, leaveFiguresOf, peopleCountedFor, rawState, reqRunKey, type DecidePart } from './state/store'
-import { flyAnswer, rosterIsSans } from './sync'
+import { availRules, figureCtxOf, getState, groupIdOf, leaveFiguresOf, peopleCountedFor, rawState, recordsAt, reqRunKey, lineStale, type DecidePart, type DecideTo } from './state/store'
+import type { CommitEnvelope } from '../command'
+import { cellParts } from './state/rows'
+import { absencesInStep, flyAnswer, inputById, notationOf, rosterIsSans, rowDocIds } from './sync'
 
 export interface ApprLine {
   /** steady for the visit: the man and his first request's id when the line was first drawn */
@@ -60,8 +62,8 @@ export interface ApprFigures {
   sans: boolean
 }
 
-/** Every line waiting in one war's records (pending requests only), oldest placed first. */
-export function linesOfWar(war: { period: { id: string }; recs: Record<string, Record<string, readonly WarRec[]>> }): ApprLine[] {
+/** Pending lines, oldest first. A grid decision also needs its refused runs, grouped separately. */
+export function linesOfWar(war: { period: { id: string }; recs: Record<string, Record<string, readonly WarRec[]>> }, includeRefused = false): ApprLine[] {
   const out: ApprLine[] = []
   for (const [personId, byDate] of Object.entries(war.recs)) {
     const dates = Object.keys(byDate).sort()
@@ -69,21 +71,21 @@ export function linesOfWar(war: { period: { id: string }; recs: Record<string, R
     const open = new Map<string, ApprLine>()          // run key → the line the day before ended
     let prevDate = ''
     for (const date of dates) {
-      const reqs = (byDate[date] ?? []).filter((r): r is RequestRec => r && r.kind === 'request' && r.state === 'pending')
+      const reqs = (byDate[date] ?? []).filter((r): r is RequestRec => r && r.kind === 'request' && (includeRefused || r.state === 'pending'))
       const next = new Map<string, ApprLine>()
       for (const r of reqs) {
         const k = reqRunKey(r)
         const line = prevDate && addDays(prevDate, 1) === date ? open.get(k) : undefined
         if (line) {
           line.to = date
-          line.parts.push({ date, recId: r.id, code: r.code, state: 'pending' })
+          line.parts.push({ date, recId: r.id, code: r.code, state: r.state })
           if (typeof r.placedAt === 'number' && (line.placedAt === undefined || r.placedAt < line.placedAt)) { line.placedAt = r.placedAt; line.placedBy = r.placedBy }
           next.set(k, line)
           continue
         }
         const l: ApprLine = {
           key: `${personId}|${r.id}`, personId, warId: war.period.id, code: r.code, from: date, to: date,
-          parts: [{ date, recId: r.id, code: r.code, state: 'pending' }],
+          parts: [{ date, recId: r.id, code: r.code, state: r.state }],
           ...(typeof r.placedAt === 'number' ? { placedAt: r.placedAt } : {}), ...(r.placedBy ? { placedBy: r.placedBy } : {}),
           ...(r.remarks ? { remarks: r.remarks } : {}), docIds: [...(r.docIds ?? [])],
         }
@@ -141,18 +143,18 @@ export function ownDays(personId: string, parts: ReadonlyArray<{ date: string; c
   return Math.round(days * 2) / 2
 }
 
-/** One line's figures, on the war on screen (the list shows the period on view — D1184). */
+/** Pending and lit rows use the same current figures (D4013). */
 export function figuresOf(line: ApprLine, who: Person | undefined): ApprFigures {
   const st = getState()
+  const parts = line.parts
   const ctx = figureCtxOf()
-  /* DAYS — the request's own days, as its kind charges them (`ownDays`) */
-  const days = ownDays(line.personId, line.parts, ctx)
   /* LVE BAL — his War bal of the kind it spends, as it stands (it already counts this request — D1153); OIL the tracker's */
   const spends = leaveCodeOf(line.code)?.spends ?? null
   let bal: ApprFigures['bal'] = null
   if (spends) {
     const kind = BAL_KINDS.find(k => KIND_COUNTER[k] === spends.counter)
-    const value = spends.counter === 'oil' ? oilLedgerOf(ctx, line.personId).balance : kind ? leaveFiguresOf(line.personId).kinds[kind].war : null
+    const value = spends.counter === 'oil' ? oilLedgerOf(ctx, line.personId).balance
+      : kind ? leaveFiguresOf(line.personId).kinds[kind].war : null
     /* OIL is counted from its awards, never typed; any other kind may never have been typed (D2746) */
     const nt = spends.counter !== 'oil' && !!kind && leaveFiguresOf(line.personId).kinds[kind].notTyped
     if (value !== null) bal = { counter: spends.counter, label: spends.counter === 'annual' ? '' : counterLabel(spends.counter), value, ...(nt ? { nt: true as const } : {}) }
@@ -162,16 +164,23 @@ export function figuresOf(line: ApprLine, who: Person | undefined): ApprFigures 
      roster has no row for him and the roster is asked (the scenario designer's ★10) */
   const sans = who ? groupIdOf(who) === 'SANS' : rosterIsSans(line.personId)
   const war: WhatIfWar = { people: st.people, grid: st.grid, states: st.states, requirements: st.requirements, views: st.views, avail: availRules() }
+  const days = ownDays(line.personId, parts, ctx)
   let avail: ApprFigures['avail'] = null
   const turned = new Map<string, { label: string; value: number; level: WhatIfLevel }>()
-  for (const p of line.parts) {
+  for (const p of parts) {
     const row = st.views[line.personId] ?? {}
     const day = row[p.date]
     /* the day WITHOUT just this request — the other half and everything else kept */
-    const without = day ? dayView(day.all.filter(c => c.id !== p.recId)) : undefined
+    const without = day ? dayView(day.all.filter(c => c.id !== (p.iid ?? p.recId))) : undefined
     const views: Views = { ...st.views, [line.personId]: { ...row, ...(without ? { [p.date]: without } : {}) } }
     const w: DayWhatIf = dayWhatIf({ ...war, views }, line.personId, p.date, line.code, judge)
-    if (w.avail && (!avail || w.avail.after < avail.value)) avail = { label: w.avail.label, value: w.avail.after, level: w.avail.level }
+    // A refusal costs no availability and turns no Manning row amber or red.
+    if (w.avail) {
+      const { seat, label, before, after, level } = w.avail
+      const value = p.state === 'refused' ? before : after
+      if (!avail || value < avail.value) avail = { label, value, level: p.state === 'refused' ? judge(seat, value, p.date) || null : level }
+    }
+    if (p.state === 'refused') continue
     /* the Manning rows, by the bubble's rule (D1345): a row the request turns amber or red, or one already there whose
        figure it lowers further */
     const after: Views = { ...views, [line.personId]: fillRow(views[line.personId] ?? {}, [p.date], line.code) }
@@ -187,4 +196,182 @@ export function figuresOf(line: ApprLine, who: Person | undefined): ApprFigures 
     }
   }
   return { days, bal, avail, turned: [...turned.values()], sans }
+}
+
+export interface ApprRow {
+  key: string
+  line: ApprLine
+  lit?: Exclude<DecideTo, 'pending'>
+  msg?: { kind: 'refused' | 'stale'; why: string }
+  figs?: ApprFigures
+}
+
+/** Keep the visit's place and dates, but read what the button will decide.
+ * In particular, an approval can carry papers and words the bid never had. */
+function currentLine(line: ApprLine): ApprLine {
+  const part = line.parts[0]!
+  if (part.iid) {
+    const leave = inputById(part.iid)
+    if (leave) return { ...line, code: part.code!, docIds: rowDocIds(leave), remarks: leave.remarks ?? '' }
+  } else {
+    const bid = recordsAt(line.personId, part.date).find((r): r is RequestRec => r.kind === 'request' && r.id === part.recId)
+    if (bid) return { ...line, code: bid.code, docIds: bid.docIds ?? [], remarks: bid.remarks }
+  }
+  return line
+}
+
+export type DecisionStep = Pick<CommitEnvelope, 'type' | 'changes'>
+const requests = (v: unknown): RequestRec[] => Array.isArray(v) ? v.filter(r => r.kind === 'request') : []
+
+/** D1421. A neighbouring decision can split a leave, or join two by
+ * approving the day between them. Follow only a proven continuation on
+ * BOTH sides of this decision. When replaying this visit's own decision
+ * at the bar, replace just its former parts with the restored ones. */
+export function followDecision(rows: ApprRow[], step: DecisionStep, replayWar?: string): ApprRow[] {
+  if (!replayWar && !rows.some(r => r.lit === 'approved')) return rows
+  const before = absencesInStep(step.changes, 'before')
+  const after = absencesInStep(step.changes, 'after')
+  const changed = new Set<string>()
+  if (replayWar) for (const c of step.changes) {
+    if (c.collection !== 'lw.cell' || cellParts(c.id).warId !== replayWar) continue
+    const now = requests(c.after)
+    for (const r of requests(c.before)) if (!now.some(n => n.id === r.id && n.state === r.state)) changed.add(r.id)
+  }
+  const kept: ApprRow[] = []
+  for (const row of rows) {
+    const { line } = row
+    if (line.parts.some(p => p.recId && changed.has(p.recId))) continue
+    if (row.lit !== 'approved') { kept.push(row); continue }
+    let removed = false
+    const parts = line.parts.map(p => {
+      const was = before.get(line.personId)?.get(p.date)?.some(c => c.lw && c.id === p.iid && notationOf(c.code, c.win) === p.code)
+      if (!was) return p
+      const now = after.get(line.personId)?.get(p.date)?.find(c => c.lw && notationOf(c.code, c.win) === p.code)
+      if (!now) removed = true
+      return now ? { ...p, iid: now.id } : p
+    })
+    if (!replayWar || !removed) kept.push({ ...row, line: { ...line, parts } })
+  }
+  return replayWar ? kept.concat(decisionRows(step, replayWar, [])) : kept
+}
+
+/** A trip Back can have shown a grid decision grey, or a new pending
+ * bid instead of a lit approval. Undo at the bar can recover that visit
+ * line only when its exact original records are back, all dates included.
+ * Pending runs outside those dates are always rebuilt by visitRows. */
+export function restoredVisitRows(rows: ApprRow[], displaced: ApprLine[]): ApprRow[] {
+  for (const line of displaced) {
+    const lit = line.parts[0]!.state
+    if (lit === 'pending' || lineStale(line.personId, line.parts)) continue
+    rows = rows.filter(({ line: l }) => l.personId !== line.personId || l.code !== line.code ||
+      l.to < line.from || l.from > line.to)
+    rows.push({ key: line.key, line, lit })
+  }
+  return rows
+}
+
+/** A grid decision can take just the middle of a line. Leave its grey
+ * explanation on those dates alone (D1467). The surviving runs have
+ * independent buttons, even when they shared one Input before the cut. */
+function visitPieces(row: ApprRow, pending: ReadonlyMap<string, ApprRow>): ApprRow[] {
+  const { line } = row
+  if (line.parts.length === 1 || line.parts.every(p => p.recId && pending.has(p.recId))) return [row]
+  const pieces: ApprRow[] = []
+  let start = 0
+  let reason = lineStale(line.personId, [line.parts[0]!])
+  for (let i = 1; i <= line.parts.length; i++) {
+    const next = line.parts[i]
+    const why = next ? lineStale(line.personId, [next]) : null
+    if (next && why === reason && next.iid === line.parts[start]!.iid) continue
+    if (!start && !next) return [row]
+    const parts = line.parts.slice(start, i)
+    const from = parts[0]!.date, to = parts[parts.length - 1]!.date
+    const key = start ? `${row.key}|${from}` : row.key
+    pieces.push({ ...row, key, line: { ...line, key, parts, from, to } })
+    start = i
+    reason = why
+  }
+  return pieces
+}
+
+/** Ordinary visit (D1421). A pending run comes from the records, even when
+ * a new bid joins two lines. Keep decisions and explanations until a reset. */
+export function visitRows(previous: ApprRow[], fresh: ApprLine[]): ApprRow[] {
+  const rows: ApprRow[] = fresh.map(line => ({ key: line.key, line }))
+  const pending = new Map(fresh.flatMap((line, i) => line.parts.map(p => [p.recId!, rows[i]!] as const)))
+  for (const prior of previous.flatMap(row => visitPieces(row, pending))) {
+    const { line } = prior
+    const match = line.parts.find(p => p.recId && pending.has(p.recId))
+    if (match) {
+      const row = pending.get(match.recId!)!
+      if (prior.msg?.kind === 'refused' && row.line.from === line.from && row.line.to === line.to) row.msg = prior.msg
+      continue
+    }
+    const why = lineStale(line.personId, line.parts)
+    if (prior.lit && !why) rows.push({ ...prior, line: currentLine(line) })
+    // Putting an approved leave back on the grid makes a new bid id (D1330).
+    else if (!prior.lit || !fresh.some(l => l.personId === line.personId && l.code === line.code &&
+      l.from <= line.from && l.to >= line.to)) {
+      rows.push({ ...prior, lit: undefined, msg: { kind: 'stale', why: why || 'No longer there' } })
+    }
+  }
+  return rows.sort((a, b) => (a.line.placedAt ?? -1) - (b.line.placedAt ?? -1) ||
+    a.line.from.localeCompare(b.line.from) || (a.key < b.key ? -1 : 1))
+}
+
+/** The changes are in the direction actually taken, including on Undo.
+ * The former bids tell us which dates were decided together. Only the
+ * resulting record supplies the kind, half and id of each decided day. */
+export function decisionRows(command: DecisionStep, warId: string, requestIds: readonly string[]): ApprRow[] {
+  const decision = command.type === 'lw.decide' || command.type === 'lw.placeApproved'
+  if (!decision && !requestIds.length) return []
+  const former = absencesInStep(command.changes, 'before')
+  const leaves = absencesInStep(command.changes, 'after')
+  const ids = new Set(requestIds)
+  const groups = new Map<string, Record<string, Record<string, RequestRec[]>>>()
+  const decided = new Map<string, DecidePart>()
+  for (const c of command.changes) {
+    if (c.collection !== 'lw.cell') continue
+    const { warId: war, pid, date } = cellParts(c.id)
+    if (war !== warId) continue
+    const before = requests(c.before), after = requests(c.after)
+    const add = (group: string, r: RequestRec, part: DecidePart) => {
+      if (!groups.has(group)) groups.set(group, {})
+      const recs = groups.get(group)!
+      const list = (recs[pid] ??= {})[date] ??= []
+      list.push(r)
+      decided.set(r.id, part)
+    }
+    // Undo of a refusal may also put back older refusals it displaced.
+    // Only the bid that changed state or traded places with an approved
+    // leave was decided. A non-decision (clear, move) uses the returned ids.
+    for (const r of after) {
+      if (r.state !== 'refused') continue
+      const was = before.find(x => x.id === r.id)
+      const transitioned = was ? was.state !== r.state
+        : former.get(pid)?.get(date)?.some(x => x.lw && notationOf(x.code, x.win) === r.code)
+      if (decision ? !transitioned : !ids.has(r.id)) continue
+      add(was?.state ?? 'restored', r, { date, recId: r.id, code: r.code, state: r.state })
+    }
+    if (!decision) continue
+    // Iterate the leaves, not the bids. One whole day can replace two
+    // halves. An Auto-approve on an empty day decided no existing request.
+    for (const leave of leaves.get(pid)?.get(date) ?? []) {
+      if (!leave.lw) continue
+      const code = notationOf(leave.code, leave.win)
+      const bid = before.find(r => !after.some(x => x.id === r.id) &&
+        (command.type === 'lw.placeApproved' ? overlaps(leave.win, requestWin(r.code)) : r.code === code))
+      if (!bid) continue
+      add('approved:' + leave.id, bid, { date, iid: leave.id, code, state: 'approved' })
+    }
+  }
+  const rows: ApprRow[] = []
+  for (const recs of groups.values()) for (const line of linesOfWar({ period: { id: warId }, recs }, true)) {
+    const parts = line.parts.map(p => decided.get(p.recId!)!)
+    const lit = parts[0]!.state
+    if (lit !== 'pending' && !lineStale(line.personId, parts)) {
+      rows.push({ key: line.key, line: currentLine({ ...line, parts }), lit })
+    }
+  }
+  return rows
 }

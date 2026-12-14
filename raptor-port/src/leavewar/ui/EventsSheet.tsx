@@ -29,7 +29,7 @@ import { deleteEvent, getState, saveEvent } from '../state/store'
 import { isLwOnScreen, subLwScreen } from '../state/screen'
 import { PenIcon } from '../../ui/icons'
 import { globalUndoEngine } from '../../ui/topstate'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
 import { usePhone } from './phone'
 import { useVersion } from './useStore'
 import './bidpicker.css'
@@ -243,7 +243,7 @@ export function EventsSheet({ onClose, onOpenEvent, onAdd, onPresets, fresh }: {
         <div className="bidsheet-hd">
           <span className="who">EVENTS</span>
           <span className="dt" data-testid="events-period">{period.name}</span>
-          <button className="x" data-testid="events-close" onClick={onClose} aria-label="Close">✕</button>
+          <SheetX testid="events-close" label="Close" />
         </div>
         <div className="bidsheet-row ev-top">
           <button className="rtbtn" data-testid="events-add" title="Add an event — pick its day or days" onClick={onAdd}>＋ Event</button>

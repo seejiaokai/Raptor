@@ -6,9 +6,11 @@
    The same choices on the three doors: the bid sheet's Post out, an existing posting's Post out sheet, the drag
    selection's Post out.
 
-   The agent's calls, on his look card: tapping the chosen chip again un-chooses it — "off the manpower, nothing else"
-   (the old switch turned off, and the one way to record a transfer until Transfer is built — KEPT by his "1 keep", D303,
-   27 Sep 26).
+   ONE CHOICE IS ALWAYS LIT (his D3164, 3 Dec 26 — [PO-NEED-OUTCOME], replacing D303): a sheet opens on Overseas Sqn and
+   tapping the lit chip does nothing, so a posting is never "off the manpower, nothing else" (the old un-choose, once the
+   stopgap for a move to another squadron — that now waits for Transfer). The writer refuses a posting with none whatever
+   door asks (leavewar/sync.ts postOutProblem). A posting already stored with none (practice data, D56) draws no chip lit
+   on its sheet; a chip tapped there picks it.
 
    "TRANSFER TO SQN" IS LEFT OUT altogether until the Transfer step builds it (his D2659, 26 Nov 26 — "leave it out for
    now"): no greyed chip, no line saying why; it comes back with that step, and with it the "To squadron" box beside
@@ -63,7 +65,7 @@ export function OutcomeChips({ value, onChange, testid, noSans }: {
           const on = value === c.v
           return (
             <button key={c.v} type="button" className={`pchip${on ? ' on' : ''}`} data-testid={`${testid}-${c.v}`}
-              aria-pressed={on} onClick={() => onChange(on ? 'none' : c.v)}>
+              aria-pressed={on} onClick={() => { if (!on) onChange(c.v) }}>
               {on ? '✓ ' : ''}{c.l}
             </button>
           )

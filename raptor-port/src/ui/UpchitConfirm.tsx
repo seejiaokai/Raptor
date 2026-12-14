@@ -26,6 +26,7 @@ import { useEffect, useState, useRef } from 'react'
 import { ordLabel } from '../engine/medical'
 import { clickedSurround } from './outside'
 import { useSheetFocus } from './sheetfocus'
+import { useNoTextUndoBehind } from './AskCard'
 
 export function UpchitConfirm({ who, dateLabel, effects, cuts = [], onSave, onCancel, deleting }: {
   who: string
@@ -38,6 +39,9 @@ export function UpchitConfirm({ who, dateLabel, effects, cuts = [], onSave, onCa
   /** the question before the upchit is DELETED (D1022), not saved */
   deleting?: boolean
 }) {
+  /* the text-undo keys held while it stands, wherever it opens — the Input window's question, or the medical move's and the
+     upchit delete's over any page (MedMoveConfirm.tsx): G1-fix5 item 8, as OilConfirm.tsx says; no box to type in */
+  useNoTextUndoBehind(true)
   /* keyed by leftover index — the forced choice, unset until the filer picks */
   const [choice, setChoice] = useState<Record<number, 'keep' | 'remove'>>({})
   const ready = effects.leftovers.every((_: any, i: number) => !!choice[i])

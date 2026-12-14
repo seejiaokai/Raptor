@@ -1,0 +1,3 @@
+a289-help-look v1 · lot desk-ad · base http://localhost:4749 · dist C:/Users/User/projects/Raptor/.claude/worktrees/msq-s3-bell-next-cfd085/raptor-port/dist · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-a289-d3339-look\desk-ad · 2026-12-05T06:18:43.163Z
+  signed in ad 
+  [PASS] D3339-desk-ad :: {"text":"Spotted something wrong, or something that could work better? Only the master admins see your report.","inside":true,"w":646,"h":17}

@@ -1,0 +1,22 @@
+a283-b-repro1 v1 · lot b-repro1 · base http://localhost:4766 · dist D:/wt/a283-dist-2002a7f94 · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\b\b-repro1 · 2026-12-05T03:05:10.823Z
+  signed in ad 
+  signed in us9 
+  signed in ad 
+  signed in ad 
+  [RECORD] repro ad by bell :: {"u":"ad","door":"bell","litStart":true,"first":{"sel":"#notifyBell","notes":["1 new bug report"],"page":"help","listOpen":false},"rows":[["RP ad bell",true]],"keysNow":["raptor:settings/bugseen:stiff:bmx9ty336yxg1qi","raptor:settings/bugreport:bmx9ty336yxg1qi"],"ringOnHelp":{"lit":false,"bug":true,"said":["1 new bug report"],"page":"help"},"ringOtherPage":{"lit":false,"bug":false,"said":[],"page"
+  signed in us9 
+  signed in mk 
+  signed in mk 
+  [RECORD] repro mk by bell :: {"u":"mk","door":"bell","litStart":true,"first":{"sel":"#notifyBell","notes":["2 new bug reports"],"page":"help","listOpen":false},"rows":[["RP mk bell",true],["RP ad bell",true]],"keysNow":["raptor:settings/bugseen:pmx9txxttfguk29:bmx9tyfuuokan0b","raptor:settings/bugseen:stiff:bmx9ty336yxg1qi","raptor:settings/bugreport:bmx9ty336yxg1qi","raptor:settings/bugseen:pmx9txxttfguk29:bmx9ty336yxg1qi","
+  signed in us9 
+  signed in ad 
+  signed in ad 
+  [RECORD] repro ad by link :: {"u":"ad","door":"link","litStart":true,"rows":[["RP ad link",true],["RP mk bell",true]],"keysNow":["raptor:settings/bugseen:stiff:bmx9tysnafb4sr9","raptor:settings/bugseen:pmx9txxttfguk29:bmx9tyfuuokan0b","raptor:settings/bugseen:stiff:bmx9ty336yxg1qi","raptor:settings/bugreport:bmx9ty336yxg1qi","raptor:settings/bugreport:bmx9tysnafb4sr9","raptor:settings/bugseen:pmx9txxttfguk29:bmx9ty336yxg1qi",
+  signed in us9 
+  signed in mk 
+  signed in mk 
+  [RECORD] repro mk by link :: {"u":"mk","door":"link","litStart":true,"rows":[["RP mk link",true],["RP ad link",true]],"keysNow":["raptor:settings/bugseen:stiff:bmx9tysnafb4sr9","raptor:settings/bugseen:pmx9txxttfguk29:bmx9tz5jvrgjoxa","raptor:settings/bugseen:pmx9txxttfguk29:bmx9tyfuuokan0b","raptor:settings/bugseen:stiff:bmx9ty336yxg1qi","raptor:settings/bugreport:bmx9ty336yxg1qi","raptor:settings/bugreport:bmx9tysnafb4sr9",
+  [RECORD] set-up :: {"add":["Mako added — mk can sign in now"],"made":["Saved"]}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+b-repro1: 1 PASS · 0 FAIL · 5 RECORD · 0 NOT WALKED

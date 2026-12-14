@@ -1,0 +1,62 @@
+// @vitest-environment jsdom
+/* FABLE 5 — (negatives, seen passing) the hand Archive and the hand Delete of another squadron's man, by a master admin
+   whose own war is the one loaded, and by that squadron's own admin; and a Delete posting through another squadron's
+   stored war on its date. */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { withThird, signInAs, signOut, PID, ACCT, third, on, pastMidnight } from '../test-support/msq-world'
+import { NOTICES, noticeWords, type Notice } from './notices'
+import { saveAccess, updateAccount } from './accounts'
+import { PEOPLE } from '../engine/people'
+import { archivePerson, postOut } from '../leavewar/sync'
+import { deletePerson } from './person-delete'
+
+withThird()
+beforeEach(() => {
+  on(15, 8)
+  /* Osprey (149's member) made 149's admin by Kestrel and given Plan of 150 by Mako */
+  signInAs('kestrel')
+  expect(updateAccount(ACCT.osprey, { role: 'admin' })).toBeNull()
+  signInAs('mako')
+  expect(saveAccess(ACCT.osprey, { grants: { [third.u150]: 'plan' } })).toBeNull()
+  signOut()
+  NOTICES.length = 0
+  on(15, 9)
+})
+const cs = (pid: string): string => String((PEOPLE as any)[pid]?.cs ?? pid)
+const isSq = (n: Notice): boolean => ((n.what || [])[0] as any)?.k === 'sqplan'
+const sq = (): string[] => NOTICES.filter(isSq).map(n => {
+  const w = noticeWords(n)
+  return `${cs(n.to)} ← ${w.name} · ${w.what}${w.who ? ` · ${w.who}` : ''}`
+}).sort()
+
+describe('fable 5 — another squadron\'s man', () => {
+  it('Saber (master admin, 142 loaded) archives Osprey of 149: 150 told "archived · Saber"', () => {
+    signInAs('saber')
+    expect(archivePerson(PID.osprey).bad).toBeNull()
+    expect(sq()).toEqual(['Mako ← Osprey · Plan of 150 ended: archived · Saber'])
+  })
+  it('Kestrel (149\'s own admin) archives Osprey: Mako and Saber told "archived · Kestrel"', () => {
+    signInAs('kestrel')
+    expect(archivePerson(PID.osprey).bad).toBeNull()
+    expect(sq()).toEqual(['Mako ← Osprey · Plan of 150 ended: archived · Kestrel', 'Saber ← Osprey · Plan of 150 ended: archived · Kestrel'])
+  })
+  it('Kestrel deletes Osprey by hand: Mako and Saber told "deleted · Kestrel"', () => {
+    signInAs('kestrel')
+    expect(deletePerson(PID.osprey)).toBeNull()
+    expect(sq()).toEqual(['Mako ← Osprey · Plan of 150 ended: deleted · Kestrel', 'Saber ← Osprey · Plan of 150 ended: deleted · Kestrel'])
+  })
+  it('Saber deletes Osprey by hand (142 loaded): Mako told "deleted · Saber"', () => {
+    signInAs('saber')
+    expect(deletePerson(PID.osprey)).toBeNull()
+    expect(sq()).toEqual(['Mako ← Osprey · Plan of 150 ended: deleted · Saber'])
+  })
+  it('a Delete posting on 149\'s stored war, run on its date with Saber signed in on 142: unsigned "deleted" to Mako and Saber', () => {
+    signInAs('kestrel')
+    expect(postOut(PID.osprey, '2026-07-16', 'delete')).toBe(true)
+    signInAs('saber')
+    NOTICES.length = 0
+    expect(pastMidnight()).toBe('2026-07-16')
+    expect((PEOPLE as any)[PID.osprey].deleted, 'the premise: the posting ran').toBe(true)
+    expect(sq()).toEqual(['Mako ← Osprey · Plan of 150 ended: deleted', 'Saber ← Osprey · Plan of 150 ended: deleted'])
+  })
+})

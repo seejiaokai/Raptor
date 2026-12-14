@@ -26,6 +26,7 @@ import { projectPeople } from '../state/raptorRoster'
 import { flyAnswer } from '../sync'
 import { planPick } from './reqpick'
 import { Matrix } from './Matrix'
+import { sheetFormName } from '../../ui/discard-names'
 
 const mem = new Map<string, string>()
 const origEFP = document.elementFromPoint
@@ -125,6 +126,20 @@ describe('a drag over the Required rows opens the panel', () => {
       await pick('req-w', '2026-01-30', 'req-w', '2026-02-02')
       expect(txt('req-panel-title')).toBe('Req W')
       expect(txt('req-panel-span')).toBe('30 Jan – 2 Feb · 2 days')
+    } finally { (window as any).matchMedia = orig }
+  })
+  it('on a phone the "Discard what you typed?" card still names the panel in full — "Req P" reads as a code there (chat 332, the fresh Fable word read, D2441)', async () => {
+    const orig = window.matchMedia
+    ;(window as any).matchMedia = (q: string) => ({ matches: q.includes('max-width: 430px'), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })
+    try {
+      render(<Matrix />)
+      await pick('req-p', MON, 'req-w', FRI)
+      expect(txt('req-panel-title'), 'the premise: the phone\'s short head').toBe('Req P and W')
+      expect(sheetFormName(screen.getByTestId('req-panel'))).toBe('Required P and W')
+      fireEvent.click(screen.getByTestId('req-panel-x'))
+      await pick('req-w', '2026-01-30', 'req-w', '2026-02-02')
+      expect(txt('req-panel-title'), 'the premise: the phone\'s short head').toBe('Req W')
+      expect(sheetFormName(screen.getByTestId('req-panel'))).toBe('Required W')
     } finally { (window as any).matchMedia = orig }
   })
   it('is not a blocking window (D641): no veil, a press on the page behind leaves it up, the grid behind still works', async () => {

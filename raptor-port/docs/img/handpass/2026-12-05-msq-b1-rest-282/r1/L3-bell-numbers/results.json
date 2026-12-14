@@ -1,0 +1,1190 @@
+{
+ "lot": "L3-bell-numbers",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a282-dist-7897f97c8",
+ "at": "2026-12-04T21:31:43.964Z",
+ "results": [
+  {
+   "id": "world: Saber gives Hunter Plan of 149 (note)",
+   "verdict": "PASS",
+   "saw": {
+    "w1": [
+     "Saved"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "world RECORD: what each input door said, and whether 149's form offers a 142 man (Ranger, Hunter)",
+   "verdict": "RECORD",
+   "saw": {
+    "inp142": [],
+    "inpR": [],
+    "opts149has": {
+     "bane": true,
+     "prowler": true
+    },
+    "inpR149": [],
+    "inpH149": [],
+    "pickedWhenFiled": "142"
+   },
+   "pics": []
+  },
+  {
+   "id": "C26 Kestrel: a line \"Hunter <day> / Given Plan of 149 · Saber\"; no Show row, no number, no column",
+   "verdict": "PASS",
+   "saw": {
+    "show": [],
+    "lines": [
+     "[ ] Hunter / Sat 5 Dec / Given Plan of 149 · Saber U"
+    ]
+   },
+   "pics": [
+    "C26-kestrel-bell-list.png"
+   ]
+  },
+  {
+   "id": "C26 RECORD (reading (h), the reading's case — shown to him; the other side C32): does \"142\" stand after Hunter on a bell with no Show row (D2638 names Hunter's home number; the page's \"Not drawn\": one squadron shown, no numbers)",
+   "verdict": "RECORD",
+   "saw": {
+    "after": null,
+    "words": "Hunter / Sat 5 Dec / Given Plan of 149 · Saber"
+   },
+   "pics": [
+    "C26-kestrel-bell-list.png"
+   ]
+  },
+  {
+   "id": "C26 the tap opens 149's Admin → Users at Hunter's row, in sight before anything is pressed (D2730 Q4)",
+   "verdict": "PASS",
+   "saw": {
+    "w": {
+     "page": "admin",
+     "picked": null,
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "UsersSign-in and roster›"
+    },
+    "hunterRow": {
+     "top": 545,
+     "inView": true,
+     "open": false,
+     "lit": "acc-row od-row acc-ring"
+    }
+   },
+   "pics": [
+    "C26-tap-plan-line-0.png",
+    "C26-tap-plan-line.png"
+   ]
+  },
+  {
+   "id": "C27 Ranger (member): no Show row; his 142 line wears no number and no colour (D2624 one squadron: no numbers)",
+   "verdict": "PASS",
+   "saw": {
+    "show": [],
+    "lines": [
+     "[ ] Training / Wed 9 Dec / You were added · Hunter U",
+     "[ ] Meeting / Thu 10 Dec / You were added · Saber U"
+    ]
+   },
+   "pics": [
+    "C27-ranger-bell-list.png"
+   ]
+  },
+  {
+   "id": "C27 the unread dot is the app's blue",
+   "verdict": "PASS",
+   "saw": {
+    "dots": [
+     {
+      "bg": "rgb(59, 198, 232)",
+      "w": 7
+     },
+     {
+      "bg": "rgb(59, 198, 232)",
+      "w": 7
+     }
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "world: Saber gives Kite (a 142 admin) Plan of 149 (note)",
+   "verdict": "PASS",
+   "saw": {
+    "kite": [
+     "Saved"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C28 Hunter's foot: \"Show 142 149\", both switched on (D2202; D2730 Q1)",
+   "verdict": "PASS",
+   "saw": {
+    "show": [
+     "142*:rgb(242, 140, 40)",
+     "149*:rgb(212, 175, 55)"
+    ],
+    "lines": [
+     "[149] Kite / Sat 5 Dec / Given Plan of 149 · Saber {after 142 rgb(242, 140, 40)} U",
+     "[142] Meeting / Fri 11 Dec / You were added · Saber U",
+     "[142] Training / Tue 8 Dec / You were added · Saber U",
+     "[ ] Hunter / Sat 5 Dec / Given Plan of 149: full access to 149 · Saber U"
+    ]
+   },
+   "pics": [
+    "C28-hunter-two-on-list.png"
+   ]
+  },
+  {
+   "id": "C28 premise: his list holds a 142 line and a 149 line that are not about his account",
+   "verdict": "PASS",
+   "saw": {
+    "show": [
+     "142*:rgb(242, 140, 40)",
+     "149*:rgb(212, 175, 55)"
+    ],
+    "lines": [
+     "[149] Kite / Sat 5 Dec / Given Plan of 149 · Saber {after 142 rgb(242, 140, 40)} U",
+     "[142] Meeting / Fri 11 Dec / You were added · Saber U",
+     "[142] Training / Tue 8 Dec / You were added · Saber U",
+     "[ ] Hunter / Sat 5 Dec / Given Plan of 149: full access to 149 · Saber U"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C28 every line not about his account starts with its squadron's number (D2624); his account's lines none, their names in the one column (D2319)",
+   "verdict": "PASS",
+   "saw": {
+    "n": 4,
+    "nSq": 3,
+    "everySqNumbered": true,
+    "numberColoursStart": true,
+    "numberMatchesButton": true,
+    "accountUnnumbered": true,
+    "oneNameEdge": true,
+    "lefts": [
+     940.1
+    ],
+    "oneBoxWidth": true,
+    "widths": [
+     31.1
+    ],
+    "dotsBlue": true
+   },
+   "pics": [
+    "C28-hunter-two-on-list.png"
+   ]
+  },
+  {
+   "id": "C28 each number PAINTED in its squadron's colour — 142 orange, 149 gold — the same as its Show button (D2638; the drawing's values)",
+   "verdict": "PASS",
+   "saw": {
+    "R": {
+     "n": 4,
+     "nSq": 3,
+     "everySqNumbered": true,
+     "numberColoursStart": true,
+     "numberMatchesButton": true,
+     "accountUnnumbered": true,
+     "oneNameEdge": true,
+     "lefts": [
+      940.1
+     ],
+     "oneBoxWidth": true,
+     "widths": [
+      31.1
+     ],
+     "dotsBlue": true
+    },
+    "show": [
+     {
+      "t": "142",
+      "on": true,
+      "color": "rgb(242, 140, 40)",
+      "bg": "rgba(242, 140, 40, 0.16)",
+      "border": "rgba(242, 140, 40, 0.6)",
+      "left": 920.6,
+      "top": 273.1,
+      "w": 44
+     },
+     {
+      "t": "149",
+      "on": true,
+      "color": "rgb(212, 175, 55)",
+      "bg": "rgba(212, 175, 55, 0.16)",
+      "border": "rgba(212, 175, 55, 0.6)",
+      "left": 970.6,
+      "top": 273.1,
+      "w": 44
+     }
+    ]
+   },
+   "pics": [
+    "C28-hunter-two-on-list.png"
+   ]
+  },
+  {
+   "id": "C28 the unread dot the app's blue on every line (D2638)",
+   "verdict": "PASS",
+   "saw": {
+    "dots": [
+     "rgb(59, 198, 232)",
+     "rgb(59, 198, 232)",
+     "rgb(59, 198, 232)",
+     "rgb(59, 198, 232)"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C34 a 149 line about Hunter (the fix (i) case)",
+   "verdict": "NOT WALKED",
+   "saw": {
+    "why": "the input filed with 149 picked is not a 149 line — with two on it wears [142]: the Inputs page files a man's input on his own squadron. Host: the door the fix names (a 149 line about a 142 man) is to be found and walked by hand",
+    "meetingNum": "142"
+   },
+   "pics": []
+  },
+  {
+   "id": "C27 a 149 line about Ranger (the grey mark of another squadron)",
+   "verdict": "NOT WALKED",
+   "saw": {
+    "why": "an input filed with 149 picked is the man's own squadron's (on Hunter's two-on bell it wore [142]) — no 149 line about a 142 member is made by this door; host: walk the grey mark by hand through a door that makes one",
+    "lines": {
+     "show": [],
+     "lines": [
+      "[ ] Training / Wed 9 Dec / You were added · Hunter U",
+      "[ ] Meeting / Thu 10 Dec / You were added · Saber U"
+     ]
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "world: Hunter gives Kestrel Plan of 142 (note)",
+   "verdict": "PASS",
+   "saw": {
+    "k142": [
+     "Saved"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C38 given: a Show row \"149 142\" (home first), 142 ON by default (D2202), numbers on his squadron lines, his \"Given Plan of 142…\" line unnumbered",
+   "verdict": "PASS",
+   "saw": {
+    "show": [
+     "149*:rgb(212, 175, 55)",
+     "142*:rgb(242, 140, 40)"
+    ],
+    "lines": [
+     "[ ] Kestrel / Sat 5 Dec / Given Plan of 142: full access to 142 · Hunter U",
+     "[149] Kite / Sat 5 Dec / Given Plan of 149 · Saber {after 142 rgb(242, 140, 40)} U",
+     "[149] Hunter / Sat 5 Dec / Given Plan of 149 · Saber {after 142 rgb(242, 140, 40)} r"
+    ]
+   },
+   "pics": [
+    "C38-kestrel-given-142-list.png"
+   ]
+  },
+  {
+   "id": "C38 ended: the Show row gone, no numbers; his own \"Plan of 142 ended · Hunter\" line there, unnumbered",
+   "verdict": "PASS",
+   "saw": {
+    "show": [],
+    "lines": [
+     "[ ] Kestrel / Sat 5 Dec / Plan of 142 ended · Hunter U",
+     "[ ] Kestrel / Sat 5 Dec / Given Plan of 142: full access to 142 · Hunter U",
+     "[ ] Kite / Sat 5 Dec / Given Plan of 149 · Saber U",
+     "[ ] Hunter / Sat 5 Dec / Given Plan of 149 · Saber r"
+    ]
+   },
+   "pics": [
+    "C38-kestrel-ended-142-list.png"
+   ]
+  },
+  {
+   "id": "world RECORD: 150 made (first admin Kestrel), Mako added as its admin, Hunter View then Plan of 150 by Mako",
+   "verdict": "RECORD",
+   "saw": {
+    "n150": [],
+    "mk": [
+     "Mako added — mako can sign in now"
+    ],
+    "hv": [
+     "Saved"
+    ],
+    "hp": [
+     "Saved"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "world: Kestrel ends Kite's Plan of 149, then gives it again (notes)",
+   "verdict": "PASS",
+   "saw": {
+    "ke": [
+     "Saved"
+    ],
+    "kg": [
+     "Saved"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C29 start: 142 on, 149 and 150 off (D2198); no number, no column on any line (D2624 \"with one squadron shown, no numbers, as today\")",
+   "verdict": "PASS",
+   "saw": {
+    "show": [
+     "142*:rgb(59, 198, 232)",
+     "149:rgb(182, 192, 203)",
+     "150:rgb(182, 192, 203)"
+    ],
+    "lines": [
+     "[ ] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter U",
+     "[ ] Kestrel / Sat 5 Dec / Plan of 142 ended · Hunter U",
+     "[ ] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter U"
+    ]
+   },
+   "pics": [
+    "C29-saber-start-list.png"
+   ]
+  },
+  {
+   "id": "C29 RECORD (one on: the step-0 read said \"142 stays orange\", the contract says no colour anywhere — the reading's case, shown to him): 142's button with one on",
+   "verdict": "RECORD",
+   "saw": {
+    "b142": {
+     "t": "142",
+     "on": true,
+     "color": "rgb(59, 198, 232)",
+     "bg": "rgba(59, 198, 232, 0.16)",
+     "border": "rgba(59, 198, 232, 0.6)",
+     "left": 928.6,
+     "top": 221.3,
+     "w": 44
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C29 149 on: its lines appear at once and EVERY line now wears its number, 142's too (D2624); coloured as its button",
+   "verdict": "PASS",
+   "saw": {
+    "R2": {
+     "n": 5,
+     "nSq": 5,
+     "everySqNumbered": true,
+     "numberColoursStart": true,
+     "numberMatchesButton": true,
+     "accountUnnumbered": true,
+     "oneNameEdge": true,
+     "lefts": [
+      948.1
+     ],
+     "oneBoxWidth": true,
+     "widths": [
+      31.1
+     ],
+     "dotsBlue": true
+    },
+    "show": [
+     "142*:rgb(242, 140, 40)",
+     "149*:rgb(212, 175, 55)",
+     "150:rgb(182, 192, 203)"
+    ],
+    "lines": [
+     "[149] Kite / Sat 5 Dec / Given Plan of 149 · Kestrel {after 142 rgb(242, 140, 40)} U",
+     "[149] Kite / Sat 5 Dec / Plan of 149 ended · Kestrel {after 142 rgb(242, 140, 40)} U",
+     "[142] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter {after 149 rgb(212, 175, 55)} U",
+     "[142] Kestrel / Sat 5 Dec / Plan of 142 ended · Hunter {after 149 rgb(212, 175, 55)} U",
+     "[142] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter {after 149 rgb(212, 175, 55)} U"
+    ]
+   },
+   "pics": [
+    "C29-149-on.png"
+   ]
+  },
+  {
+   "id": "C29 150 on: three numbers, three colours, no two alike (D2652 N2) — 150 blue",
+   "verdict": "PASS",
+   "saw": {
+    "R3": {
+     "n": 6,
+     "nSq": 6,
+     "everySqNumbered": true,
+     "numberColoursStart": true,
+     "numberMatchesButton": true,
+     "accountUnnumbered": true,
+     "oneNameEdge": true,
+     "lefts": [
+      948.1
+     ],
+     "oneBoxWidth": true,
+     "widths": [
+      31.1
+     ],
+     "dotsBlue": true
+    },
+    "show": [
+     "142*:rgb(242, 140, 40)",
+     "149*:rgb(212, 175, 55)",
+     "150*:rgb(59, 130, 246)"
+    ],
+    "lines": [
+     "[149] Kite / Sat 5 Dec / Given Plan of 149 · Kestrel {after 142 rgb(242, 140, 40)} U",
+     "[149] Kite / Sat 5 Dec / Plan of 149 ended · Kestrel {after 142 rgb(242, 140, 40)} U",
+     "[150] Hunter / Sat 5 Dec / Given Plan of 150 · Mako {after 142 rgb(242, 140, 40)} U",
+     "[142] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter {after 149 rgb(212, 175, 55)} U",
+     "[142] Kestrel / Sat 5 Dec / Plan of 142 ended · Hunter {after 149 rgb(212, 175, 55)} U",
+     "[142] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter {after 149 rgb(212, 175, 55)} U"
+    ]
+   },
+   "pics": [
+    "C29-three-on-list.png"
+   ]
+  },
+  {
+   "id": "C29 149 off (two still on): 149's lines leave, the rest keep their numbers",
+   "verdict": "PASS",
+   "saw": {
+    "show": [
+     "142*:rgb(242, 140, 40)",
+     "149:rgb(182, 192, 203)",
+     "150*:rgb(59, 130, 246)"
+    ],
+    "lines": [
+     "[150] Hunter / Sat 5 Dec / Given Plan of 150 · Mako {after 142 rgb(242, 140, 40)} U",
+     "[142] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter {after 149 rgb(212, 175, 55)} U",
+     "[142] Kestrel / Sat 5 Dec / Plan of 142 ended · Hunter {after 149 rgb(212, 175, 55)} U",
+     "[142] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter {after 149 rgb(212, 175, 55)} U"
+    ]
+   },
+   "pics": [
+    "C29-149-off.png"
+   ]
+  },
+  {
+   "id": "C29 RECORD (reading (g), shown to him: step-0 question 4 — A grey as today, B dimmed in its colour): 149's OFF button",
+   "verdict": "RECORD",
+   "saw": {
+    "b149": {
+     "t": "149",
+     "on": false,
+     "color": "rgb(182, 192, 203)",
+     "bg": "rgb(26, 31, 38)",
+     "border": "rgb(42, 49, 58)",
+     "left": 978.6,
+     "top": 273.1,
+     "w": 44
+    }
+   },
+   "pics": [
+    "C29-149-off.png"
+   ]
+  },
+  {
+   "id": "C29 back to one on: no numbers, no column",
+   "verdict": "PASS",
+   "saw": {
+    "show": [
+     "142*:rgb(59, 198, 232)",
+     "149:rgb(182, 192, 203)",
+     "150:rgb(182, 192, 203)"
+    ],
+    "lines": [
+     "[ ] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter U",
+     "[ ] Kestrel / Sat 5 Dec / Plan of 142 ended · Hunter U",
+     "[ ] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter U"
+    ]
+   },
+   "pics": [
+    "C29-150-off.png"
+   ]
+  },
+  {
+   "id": "C29 RECORD (reading (h), the reading's case — both pictures to him): 142's button with one on again — orange (step-0 Q4) or the app's cyan (the contract)",
+   "verdict": "RECORD",
+   "saw": {
+    "b142": {
+     "t": "142",
+     "on": true,
+     "color": "rgb(59, 198, 232)",
+     "bg": "rgba(59, 198, 232, 0.16)",
+     "border": "rgba(59, 198, 232, 0.6)",
+     "left": 928.6,
+     "top": 221.3,
+     "w": 44
+    }
+   },
+   "pics": [
+    "C29-150-off.png"
+   ]
+  },
+  {
+   "id": "C29 RECORD: all off — the list (lines about himself must stay, as today), the foot, the bell's light",
+   "verdict": "RECORD",
+   "saw": {
+    "show": [
+     "142:rgb(182, 192, 203)",
+     "149:rgb(182, 192, 203)",
+     "150:rgb(182, 192, 203)"
+    ],
+    "lines": [],
+    "lit": false,
+    "empty": true
+   },
+   "pics": [
+    "C29-all-off.png"
+   ]
+  },
+  {
+   "id": "C29 none of the presses is an Undo step: Undo's tooltip as before (BL0's pin; D2731 Q3d)",
+   "verdict": "PASS",
+   "saw": {
+    "u0": null,
+    "u1": null
+   },
+   "pics": []
+  },
+  {
+   "id": "C30 the bell the same at each pick — the same lines, order, numbers, colours, dots, Show order and \"↓ N more\"; the Show row never re-orders to the pick (D2624 \"whichever squadron is picked\"; D2730 Q1)",
+   "verdict": "PASS",
+   "saw": {
+    "differ": 1
+   },
+   "pics": [
+    "C30-picked-149-list.png",
+    "C30-picked-150-list.png"
+   ]
+  },
+  {
+   "id": "C32 \"[149] Kite [142] … Given Plan of 149\" — the first box 149's gold, the box after the name 142's orange (D2638 \"Hunter's home number after his name wears 142's colour too\"; D2652 N1)",
+   "verdict": "PASS",
+   "saw": {
+    "g": {
+     "id": "bell-line-nmx9hz64754qh",
+     "words": "Kite / Sat 5 Dec / Given Plan of 149 · Kestrel",
+     "unread": true,
+     "top": 55,
+     "bottom": 106.8,
+     "inView": true,
+     "col": {
+      "left": 910,
+      "w": 31.1
+     },
+     "num": {
+      "t": "149",
+      "color": "rgb(212, 175, 55)",
+      "bg": "rgba(212, 175, 55, 0.16)",
+      "border": "rgba(212, 175, 55, 0.6)",
+      "left": 910,
+      "w": 31.1,
+      "h": 13.5
+     },
+     "name": {
+      "left": 948.1,
+      "t": "Kite"
+     },
+     "after": {
+      "t": "142",
+      "color": "rgb(242, 140, 40)",
+      "bg": "rgba(242, 140, 40, 0.16)",
+      "border": "rgba(242, 140, 40, 0.6)",
+      "left": 976.9,
+      "w": 31.1,
+      "h": 13.5
+     },
+     "dot": {
+      "bg": "rgb(59, 198, 232)",
+      "w": 7
+     },
+     "ago": "now"
+    }
+   },
+   "pics": [
+    "C32-home-numbers-list.png"
+   ]
+  },
+  {
+   "id": "C32 the ended line reads the same way: [149] Kite [142] … Plan of 149 ended · Kestrel",
+   "verdict": "PASS",
+   "saw": {
+    "e": {
+     "id": "bell-line-nmx9hz3mq2djb",
+     "words": "Kite / Sat 5 Dec / Plan of 149 ended · Kestrel",
+     "unread": true,
+     "top": 106.8,
+     "bottom": 158.5,
+     "inView": true,
+     "col": {
+      "left": 910,
+      "w": 31.1
+     },
+     "num": {
+      "t": "149",
+      "color": "rgb(212, 175, 55)",
+      "bg": "rgba(212, 175, 55, 0.16)",
+      "border": "rgba(212, 175, 55, 0.6)",
+      "left": 910,
+      "w": 31.1,
+      "h": 13.5
+     },
+     "name": {
+      "left": 948.1,
+      "t": "Kite"
+     },
+     "after": {
+      "t": "142",
+      "color": "rgb(242, 140, 40)",
+      "bg": "rgba(242, 140, 40, 0.16)",
+      "border": "rgba(242, 140, 40, 0.6)",
+      "left": 976.9,
+      "w": 31.1,
+      "h": 13.5
+     },
+     "dot": {
+      "bg": "rgb(59, 198, 232)",
+      "w": 7
+     },
+     "ago": "now"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C32 a 150 line about Hunter: [150] Hunter [142], 150 blue",
+   "verdict": "PASS",
+   "saw": {
+    "h150": {
+     "id": "bell-line-nmx9hyz8r26vj",
+     "words": "Hunter / Sat 5 Dec / Given Plan of 150 · Mako",
+     "unread": true,
+     "top": 158.5,
+     "bottom": 210.3,
+     "inView": true,
+     "col": {
+      "left": 910,
+      "w": 31.1
+     },
+     "num": {
+      "t": "150",
+      "color": "rgb(59, 130, 246)",
+      "bg": "rgba(59, 130, 246, 0.16)",
+      "border": "rgba(59, 130, 246, 0.6)",
+      "left": 910,
+      "w": 31.1,
+      "h": 13.5
+     },
+     "name": {
+      "left": 948.1,
+      "t": "Hunter"
+     },
+     "after": {
+      "t": "142",
+      "color": "rgb(242, 140, 40)",
+      "bg": "rgba(242, 140, 40, 0.16)",
+      "border": "rgba(242, 140, 40, 0.6)",
+      "left": 995.1,
+      "w": 31.1,
+      "h": 13.5
+     },
+     "dot": {
+      "bg": "rgb(59, 198, 232)",
+      "w": 7
+     },
+     "ago": "now"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C32 the home number stands AFTER the name; the words under it carry no number of their own",
+   "verdict": "PASS",
+   "saw": {
+    "g": {
+     "id": "bell-line-nmx9hz64754qh",
+     "words": "Kite / Sat 5 Dec / Given Plan of 149 · Kestrel",
+     "unread": true,
+     "top": 55,
+     "bottom": 106.8,
+     "inView": true,
+     "col": {
+      "left": 910,
+      "w": 31.1
+     },
+     "num": {
+      "t": "149",
+      "color": "rgb(212, 175, 55)",
+      "bg": "rgba(212, 175, 55, 0.16)",
+      "border": "rgba(212, 175, 55, 0.6)",
+      "left": 910,
+      "w": 31.1,
+      "h": 13.5
+     },
+     "name": {
+      "left": 948.1,
+      "t": "Kite"
+     },
+     "after": {
+      "t": "142",
+      "color": "rgb(242, 140, 40)",
+      "bg": "rgba(242, 140, 40, 0.16)",
+      "border": "rgba(242, 140, 40, 0.6)",
+      "left": 976.9,
+      "w": 31.1,
+      "h": 13.5
+     },
+     "dot": {
+      "bg": "rgb(59, 198, 232)",
+      "w": 7
+     },
+     "ago": "now"
+    },
+    "h150": {
+     "id": "bell-line-nmx9hyz8r26vj",
+     "words": "Hunter / Sat 5 Dec / Given Plan of 150 · Mako",
+     "unread": true,
+     "top": 158.5,
+     "bottom": 210.3,
+     "inView": true,
+     "col": {
+      "left": 910,
+      "w": 31.1
+     },
+     "num": {
+      "t": "150",
+      "color": "rgb(59, 130, 246)",
+      "bg": "rgba(59, 130, 246, 0.16)",
+      "border": "rgba(59, 130, 246, 0.6)",
+      "left": 910,
+      "w": 31.1,
+      "h": 13.5
+     },
+     "name": {
+      "left": 948.1,
+      "t": "Hunter"
+     },
+     "after": {
+      "t": "142",
+      "color": "rgb(242, 140, 40)",
+      "bg": "rgba(242, 140, 40, 0.16)",
+      "border": "rgba(242, 140, 40, 0.6)",
+      "left": 995.1,
+      "w": 31.1,
+      "h": 13.5
+     },
+     "dot": {
+      "bg": "rgb(59, 198, 232)",
+      "w": 7
+     },
+     "ago": "now"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C36 the 149 Plan line enters 149 and opens its Admin → Users at the man's row, in sight (D2730 Q4)",
+   "verdict": "PASS",
+   "saw": {
+    "w": {
+     "page": "admin",
+     "picked": "149",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "UsersSign-in and roster›"
+    },
+    "kiteRow": {
+     "inView": true
+    }
+   },
+   "pics": [
+    "C36-tap-149-plan-line-0.png",
+    "C36-tap-149-plan-line.png"
+   ]
+  },
+  {
+   "id": "C36 the bell reopened after the tap into 149: the same numbers and colours as before (C30)",
+   "verdict": "PASS",
+   "saw": {
+    "before": {
+     "show": [
+      "142*:rgb(242, 140, 40)",
+      "149*:rgb(212, 175, 55)",
+      "150*:rgb(59, 130, 246)"
+     ],
+     "lines": [
+      "[149] Kite / Sat 5 Dec / Given Plan of 149 · Kestrel {after 142 rgb(242, 140, 40)} U",
+      "[149] Kite / Sat 5 Dec / Plan of 149 ended · Kestrel {after 142 rgb(242, 140, 40)} U",
+      "[150] Hunter / Sat 5 Dec / Given Plan of 150 · Mako {after 142 rgb(242, 140, 40)} U",
+      "[142] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter {after 149 rgb(212, 175, 55)} U",
+      "[142] Kestrel / Sat 5 Dec / Plan of 142 ended · Hunter {after 149 rgb(212, 175, 55)} U",
+      "[142] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter {after 149 rgb(212, 175, 55)} U"
+     ]
+    },
+    "after": {
+     "show": [
+      "142*:rgb(242, 140, 40)",
+      "149*:rgb(212, 175, 55)",
+      "150*:rgb(59, 130, 246)"
+     ],
+     "lines": [
+      "[149] Kite / Sat 5 Dec / Given Plan of 149 · Kestrel {after 142 rgb(242, 140, 40)} r",
+      "[149] Kite / Sat 5 Dec / Plan of 149 ended · Kestrel {after 142 rgb(242, 140, 40)} U",
+      "[150] Hunter / Sat 5 Dec / Given Plan of 150 · Mako {after 142 rgb(242, 140, 40)} U",
+      "[142] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter {after 149 rgb(212, 175, 55)} U",
+      "[142] Kestrel / Sat 5 Dec / Plan of 142 ended · Hunter {after 149 rgb(212, 175, 55)} U",
+      "[142] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter {after 149 rgb(212, 175, 55)} U"
+     ]
+    }
+   },
+   "pics": [
+    "C36-reopened-after-tap-list.png"
+   ]
+  },
+  {
+   "id": "C31 a read line keeps its number AND its colour; only the dot and the unread look go (the page: \"Once read: each number keeps its colour\"; D2638)",
+   "verdict": "PASS",
+   "saw": {
+    "target": {
+     "id": "bell-line-nmx9hz3mq2djb",
+     "words": "Kite / Sat 5 Dec / Plan of 149 ended · Kestrel",
+     "unread": true,
+     "top": 106.8,
+     "bottom": 158.5,
+     "inView": true,
+     "col": {
+      "left": 910,
+      "w": 31.1
+     },
+     "num": {
+      "t": "149",
+      "color": "rgb(212, 175, 55)",
+      "bg": "rgba(212, 175, 55, 0.16)",
+      "border": "rgba(212, 175, 55, 0.6)",
+      "left": 910,
+      "w": 31.1,
+      "h": 13.5
+     },
+     "name": {
+      "left": 948.1,
+      "t": "Kite"
+     },
+     "after": {
+      "t": "142",
+      "color": "rgb(242, 140, 40)",
+      "bg": "rgba(242, 140, 40, 0.16)",
+      "border": "rgba(242, 140, 40, 0.6)",
+      "left": 976.9,
+      "w": 31.1,
+      "h": 13.5
+     },
+     "dot": {
+      "bg": "rgb(59, 198, 232)",
+      "w": 7
+     },
+     "ago": "now"
+    },
+    "r": {
+     "id": "bell-line-nmx9hz3mq2djb",
+     "words": "Kite / Sat 5 Dec / Plan of 149 ended · Kestrel",
+     "unread": false,
+     "top": 106.8,
+     "bottom": 158.5,
+     "inView": true,
+     "col": {
+      "left": 910,
+      "w": 31.1
+     },
+     "num": {
+      "t": "149",
+      "color": "rgb(212, 175, 55)",
+      "bg": "rgba(212, 175, 55, 0.16)",
+      "border": "rgba(212, 175, 55, 0.6)",
+      "left": 910,
+      "w": 31.1,
+      "h": 13.5
+     },
+     "name": {
+      "left": 948.1,
+      "t": "Kite"
+     },
+     "after": {
+      "t": "142",
+      "color": "rgb(242, 140, 40)",
+      "bg": "rgba(242, 140, 40, 0.16)",
+      "border": "rgba(242, 140, 40, 0.6)",
+      "left": 976,
+      "w": 31.1,
+      "h": 13.5
+     },
+     "dot": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "w": 7
+     },
+     "ago": "now"
+    }
+   },
+   "pics": [
+    "C31-read-line-list.png"
+   ]
+  },
+  {
+   "id": "C31 Mark all read: the bell's button dark, \"Mark all read\" leaves the foot, the Show row stays, every number keeps its colour",
+   "verdict": "PASS",
+   "saw": {
+    "lit": false,
+    "show": [
+     "142*:rgb(242, 140, 40)",
+     "149*:rgb(212, 175, 55)",
+     "150*:rgb(59, 130, 246)"
+    ],
+    "lines": [
+     "[149] Kite / Sat 5 Dec / Given Plan of 149 · Kestrel {after 142 rgb(242, 140, 40)} r",
+     "[149] Kite / Sat 5 Dec / Plan of 149 ended · Kestrel {after 142 rgb(242, 140, 40)} r",
+     "[150] Hunter / Sat 5 Dec / Given Plan of 150 · Mako {after 142 rgb(242, 140, 40)} r",
+     "[142] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter {after 149 rgb(212, 175, 55)} r",
+     "[142] Kestrel / Sat 5 Dec / Plan of 142 ended · Hunter {after 149 rgb(212, 175, 55)} r",
+     "[142] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter {after 149 rgb(212, 175, 55)} r"
+    ]
+   },
+   "pics": [
+    "C31-mark-all-read.png"
+   ]
+  },
+  {
+   "id": "C37 with 149 off, Mark all read leaves its lines alone: switched on, the 149 lines unread before are there STILL unread and the bell lights (BL0's pins; the contract)",
+   "verdict": "PASS",
+   "saw": {
+    "U": [
+     "bell-line-nmx9i025h5ou5",
+     "bell-line-nmx9hzzof2xks"
+    ],
+    "lit0": false,
+    "lit1": true,
+    "before": {
+     "show": [
+      "142*:rgb(242, 140, 40)",
+      "149:rgb(182, 192, 203)",
+      "150*:rgb(59, 130, 246)"
+     ],
+     "lines": [
+      "[142] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter {after 149 rgb(212, 175, 55)} U",
+      "[142] Kestrel / Sat 5 Dec / Plan of 142 ended · Hunter {after 149 rgb(212, 175, 55)} U",
+      "[150] Hunter / Sat 5 Dec / Given Plan of 150 · Mako {after 142 rgb(242, 140, 40)} r",
+      "[142] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter {after 149 rgb(212, 175, 55)} r",
+      "[142] Kestrel / Sat 5 Dec / Plan of 142 ended · Hunter {after 149 rgb(212, 175, 55)} r",
+      "[142] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter {after 149 rgb(212, 175, 55)} r"
+     ]
+    },
+    "after": {
+     "show": [
+      "142*:rgb(242, 140, 40)",
+      "149*:rgb(212, 175, 55)",
+      "150*:rgb(59, 130, 246)"
+     ],
+     "lines": [
+      "[142] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter {after 149 rgb(212, 175, 55)} r",
+      "[142] Kestrel / Sat 5 Dec / Plan of 142 ended · Hunter {after 149 rgb(212, 175, 55)} r",
+      "[149] Kite / Sat 5 Dec / Given Plan of 149 · Kestrel {after 142 rgb(242, 140, 40)} U",
+      "[149] Kite / Sat 5 Dec / Plan of 149 ended · Kestrel {after 142 rgb(242, 140, 40)} U",
+      "[149] Kite / Sat 5 Dec / Given Plan of 149 · Kestrel {after 142 rgb(242, 140, 40)} r",
+      "[149] Kite / Sat 5 Dec / Plan of 149 ended · Kestrel {after 142 rgb(242, 140, 40)} r",
+      "[150] Hunter / Sat 5 Dec / Given Plan of 150 · Mako {after 142 rgb(242, 140, 40)} r",
+      "[142] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter {after 149 rgb(212, 175, 55)} r",
+      "[142] Kestrel / Sat 5 Dec / Plan of 142 ended · Hunter {after 149 rgb(212, 175, 55)} r",
+      "[142] Kestrel / Sat 5 Dec / Given Plan of 142 · Hunter {after 149 rgb(212, 175, 55)} r"
+     ]
+    }
+   },
+   "pics": [
+    "C37-mark-all-149-off.png",
+    "C37-149-on-after-mark.png"
+   ]
+  },
+  {
+   "id": "C37 off again: the bell goes dark",
+   "verdict": "PASS",
+   "saw": {
+    "lit2": false
+   },
+   "pics": [
+    "C37-149-off-again.png"
+   ]
+  },
+  {
+   "id": "C33 Kestrel's foot \"Show 149 142 150\", Mako's \"Show 150 142 149\" — home first, then by number (D2730 Q1 \"one order everywhere\")",
+   "verdict": "PASS",
+   "saw": {
+    "ko": [
+     "149",
+     "142",
+     "150"
+    ],
+    "mo": [
+     "150",
+     "142",
+     "149"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C33 two places that agree: the Schedules menu reads the same order for each",
+   "verdict": "PASS",
+   "saw": {
+    "km": [
+     "149",
+     "142",
+     "150"
+    ],
+    "ko": [
+     "149",
+     "142",
+     "150"
+    ],
+    "mm": [
+     "150",
+     "142",
+     "149"
+    ],
+    "mo": [
+     "150",
+     "142",
+     "149"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C33 a colour belongs to the squadron, not the button's place: 149 gold and 142 orange on Kestrel's and Mako's bells (D2731 Q3 \"one starting colour on every screen\")",
+   "verdict": "PASS",
+   "saw": {
+    "k": {
+     "142": "rgb(242, 140, 40)",
+     "149": "rgb(212, 175, 55)",
+     "150": "rgb(59, 130, 246)"
+    },
+    "m": {
+     "142": "rgb(242, 140, 40)",
+     "149": "rgb(212, 175, 55)",
+     "150": "rgb(59, 130, 246)"
+    }
+   },
+   "pics": [
+    "C33-kestrel-order-list.png",
+    "C33-mako-order-list.png"
+   ]
+  },
+  {
+   "id": "C40 RECORD: the member view — the Show row, the numbers and which lines remain (admin lines hide in the member view today)",
+   "verdict": "RECORD",
+   "saw": {
+    "admin": {
+     "show": [
+      "142*:rgb(242, 140, 40)",
+      "149*:rgb(212, 175, 55)",
+      "150*:rgb(59, 130, 246)"
+     ],
+     "lines": [
+      "[149] Mako / Sat 5 Dec / Given Plan of 149 · Saber {after 150 rgb(59, 130, 246)} U",
+      "[142] Mako / Sat 5 Dec / Given Plan of 142 · Saber {after 150 rgb(59, 130, 246)} U",
+      "[149] Kite / Sat 5 Dec / Given Plan of 149 · Kestrel {after 142 rgb(242, 140, 40)} U",
+      "[149] Kite / Sat 5 Dec / Plan of 149 ended · Kestrel {after 142 rgb(242, 140, 40)} U",
+      "[149] Kite / Sat 5 Dec / Given Plan of 149 · Kestrel {after 142 rgb(242, 140, 40)} U",
+      "[149] Kite / Sat 5 Dec / Plan of 149 ended · Kestrel {after 142 rgb(242, 140, 40)} U",
+      "[ ] Hunter / Sat 5 Dec / Given Plan of 150: full access to 150 · Mako U",
+      "[ ] Hunter / Sat 5 Dec / Given View of 150 · Saber U",
+      "[149] Kite / Sat 5 Dec / Given Plan of 149 · Saber {after 142 rgb(242, 140, 40)} U",
+      "[142] Meeting / Fri 11 Dec / You were added · Saber U",
+      "[142] Training / Tue 8 Dec / You were added · Saber U",
+      "[ ] Hunter / Sat 5 Dec / Given Plan of 149: full access to 149 · Saber U"
+     ]
+    },
+    "member": {
+     "show": [
+      "142*:rgb(242, 140, 40)",
+      "149*:rgb(212, 175, 55)",
+      "150*:rgb(59, 130, 246)"
+     ],
+     "lines": [
+      "[ ] Hunter / Sat 5 Dec / Given Plan of 150: full access to 150 · Mako U",
+      "[ ] Hunter / Sat 5 Dec / Given View of 150 · Saber U",
+      "[142] Meeting / Fri 11 Dec / You were added · Saber U",
+      "[142] Training / Tue 8 Dec / You were added · Saber U",
+      "[ ] Hunter / Sat 5 Dec / Given Plan of 149: full access to 149 · Saber U"
+     ]
+    }
+   },
+   "pics": [
+    "C40-member-view-list.png"
+   ]
+  },
+  {
+   "id": "C40 back to the admin view: the list exactly as before",
+   "verdict": "PASS",
+   "saw": {
+    "a": {
+     "show": [
+      "142*:rgb(242, 140, 40)",
+      "149*:rgb(212, 175, 55)",
+      "150*:rgb(59, 130, 246)"
+     ],
+     "lines": [
+      "[149] Mako / Sat 5 Dec / Given Plan of 149 · Saber {after 150 rgb(59, 130, 246)} U",
+      "[142] Mako / Sat 5 Dec / Given Plan of 142 · Saber {after 150 rgb(59, 130, 246)} U",
+      "[149] Kite / Sat 5 Dec / Given Plan of 149 · Kestrel {after 142 rgb(242, 140, 40)} U",
+      "[149] Kite / Sat 5 Dec / Plan of 149 ended · Kestrel {after 142 rgb(242, 140, 40)} U",
+      "[149] Kite / Sat 5 Dec / Given Plan of 149 · Kestrel {after 142 rgb(242, 140, 40)} U",
+      "[149] Kite / Sat 5 Dec / Plan of 149 ended · Kestrel {after 142 rgb(242, 140, 40)} U",
+      "[ ] Hunter / Sat 5 Dec / Given Plan of 150: full access to 150 · Mako U",
+      "[ ] Hunter / Sat 5 Dec / Given View of 150 · Saber U",
+      "[149] Kite / Sat 5 Dec / Given Plan of 149 · Saber {after 142 rgb(242, 140, 40)} U",
+      "[142] Meeting / Fri 11 Dec / You were added · Saber U",
+      "[142] Training / Tue 8 Dec / You were added · Saber U",
+      "[ ] Hunter / Sat 5 Dec / Given Plan of 149: full access to 149 · Saber U"
+     ]
+    },
+    "a2": {
+     "show": [
+      "142*:rgb(242, 140, 40)",
+      "149*:rgb(212, 175, 55)",
+      "150*:rgb(59, 130, 246)"
+     ],
+     "lines": [
+      "[149] Mako / Sat 5 Dec / Given Plan of 149 · Saber {after 150 rgb(59, 130, 246)} U",
+      "[142] Mako / Sat 5 Dec / Given Plan of 142 · Saber {after 150 rgb(59, 130, 246)} U",
+      "[149] Kite / Sat 5 Dec / Given Plan of 149 · Kestrel {after 142 rgb(242, 140, 40)} U",
+      "[149] Kite / Sat 5 Dec / Plan of 149 ended · Kestrel {after 142 rgb(242, 140, 40)} U",
+      "[149] Kite / Sat 5 Dec / Given Plan of 149 · Kestrel {after 142 rgb(242, 140, 40)} U",
+      "[149] Kite / Sat 5 Dec / Plan of 149 ended · Kestrel {after 142 rgb(242, 140, 40)} U",
+      "[ ] Hunter / Sat 5 Dec / Given Plan of 150: full access to 150 · Mako U",
+      "[ ] Hunter / Sat 5 Dec / Given View of 150 · Saber U",
+      "[149] Kite / Sat 5 Dec / Given Plan of 149 · Saber {after 142 rgb(242, 140, 40)} U",
+      "[142] Meeting / Fri 11 Dec / You were added · Saber U",
+      "[142] Training / Tue 8 Dec / You were added · Saber U",
+      "[ ] Hunter / Sat 5 Dec / Given Plan of 149: full access to 149 · Saber U"
+     ]
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+v1 · lot a-d · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\c\a-d · 2026-12-05T17:15:06.745Z
+  signed in us 
+  press: not drawn #burger
+  press: not drawn #drawerNav a[data-page="admin"]
+  go: CURPAGE never admin
+  [PASS] C42 D us :: {"names":["View-only Sched","Inputs","Quals","Logic","Leave War","Tracker","Help"],"drawer":["View-only Sched","Inputs","Quals","Logic","Leave War","Tracker","Help"],"badge":"Ranger · Member","adminLink":true,"cur":"viewsched","cats":[],"adminText":null}
+  signed in us9 
+  press: not drawn #burger
+  press: not drawn #drawerNav a[data-page="admin"]
+  go: CURPAGE never admin
+  [PASS] C42 D us9 :: {"names":["View-only Sched","Inputs","Quals","Logic","Leave War","Tracker","Help"],"drawer":["View-only Sched","Inputs","Quals","Logic","Leave War","Tracker","Help"],"badge":"Osprey · Member","adminLink":true,"cur":"viewsched","cats":[],"adminText":null}
+  signed in ad9 
+  [PASS] C42 D ad9 :: {"names":["Edit Schedule","View-only Sched","Inputs","Quals","Logic","Leave War","Tracker","Help","Admin"],"drawer":["Edit Schedule","View-only Sched","Inputs","Quals","Logic","Leave War","Tracker","Help","Admin"],"badge":"Kestrel · Admin","cur":"admin","cats":["UsersSign-in and roster›","SquadronsPlaces›","Squadron configDuty, day & wave template","DataStorage & cleanup›"]}
+  signed in ad 
+  give Hunter plan 149: ["Saved"]
+  new 150: ["Saved"] ["142","149","150"]
+  Hunter 150 view ["Saved"]
+  signed in ad2 
+  [PASS] C43 D Hunter Display rows :: {"rows":["142:rgba(242, 140, 40, 0.16)|rgb(242, 140, 40)|sw rgb(242, 140, 40)","149:rgba(212, 175, 55, 0.16)|rgb(212, 175, 55)|sw rgb(212, 175, 55)"],"menu":["142","149","150"]}
+  after pick 150 {"page":"viewsched","picked":"150","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":null} {"names":["View-only Sched","Help"],"drawerNames":["View-only Sched","Help"],"badge":"Hunter · View only","badgeTag":"SPAN","burger":false,"cur":"viewsched","adminLink":true}
+  press: not drawn #burger
+  press: not drawn #drawerNav a[data-page="admin"]
+  go: CURPAGE never admin
+  [RECORD] C43 D on 150 (View): admin route :: {"pickedOk":true,"where":{"page":"viewsched","picked":"150","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":null},"names":["View-only Sched","Help"],"drawer":["View-only Sched","Help"],"curAfterTry":"viewsched","adminCats":[],"adminText":null}
+  [PASS] C43 D back home: colours as they were :: {"before":[["142","rgba(242, 140, 40, 0.16)"],["149","rgba(212, 175, 55, 0.16)"]],"after":[["142","rgba(242, 140, 40, 0.16)"],["149","rgba(212, 175, 55, 0.16)"]]}
+  signed in ad 
+  press: not drawn #burger
+  press: not drawn #drawerNav a[data-page="admin"]
+  go: CURPAGE never admin
+  [PASS] C44 D ad member view: Display not reachable :: {"badgeBefore":"Saber · Admin","badgeAfter":"Saber · Member","names":["View-only Sched","Inputs","Quals","Logic","Leave War","Tracker","Help"],"drawer":["View-only Sched","Inputs","Quals","Logic","Leave War","Tracker","Help"],"adminLink":false,"curAfterGoAdmin":"viewsched","where":{"page":"viewsched","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":null}}
+  [RECORD] C44 D ad his colours on his bell in member view :: {"savedRow":["rgba(54, 212, 54, 0.16)","rgb(54, 212, 54)"],"showAdmin":[["142",true,"rgb(59, 198, 232)"],["149",false,"rgb(182, 192, 203)"],["150",false,"rgb(182, 192, 203)"]],"showMember":[["142",true,"rgb(59, 198, 232)"],["149",false,"rgb(182, 192, 203)"],["150",false,"rgb(182, 192, 203)"]],"memberLines":[],"memberBellNull":false}
+  [RECORD] C44 D ad slide open, member view and back (card 125 open) :: {"slidState":{"open":"149","hue":{"v":120,"min":0,"max":359},"light":{"v":45,"min":42,"max":88},"save":{"lit":true},"reset":{"lit":true},"focus":"display-light"},"slidRow149":"rgba(40, 189, 40, 0.16)","whereMid":{"page":"viewsched","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":null},"whereBack":{"page":"viewsched","picked":"142","bellOpen":false,"windows":[],"rowOpen":f
+  signed in ad2 
+  press: not drawn #burger
+  press: not drawn #drawerNav a[data-page="admin"]
+  go: CURPAGE never admin
+  [PASS] C44 D ad2 member view: Display not reachable :: {"badgeBefore":"Hunter · Admin","badgeAfter":"Hunter · Member","names":["View-only Sched","Inputs","Quals","Logic","Leave War","Tracker","Help"],"drawer":["View-only Sched","Inputs","Quals","Logic","Leave War","Tracker","Help"],"adminLink":false,"curAfterGoAdmin":"viewsched","where":{"page":"viewsched","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":null}}
+  [RECORD] C44 D ad2 his colours on his bell in member view :: {"savedRow":["rgba(54, 212, 54, 0.16)","rgb(54, 212, 54)"],"showAdmin":[["142",true,"rgb(242, 140, 40)"],["149",true,"rgb(54, 212, 54)"]],"showMember":[["142",true,"rgb(242, 140, 40)"],["149",true,"rgb(54, 212, 54)"]],"memberLines":[["Hunter / Sun 6 Dec / Given View of 150 ·",null],["Hunter / Sun 6 Dec / Given Plan of 149: ",null]],"memberBellNull":false}
+  [RECORD] C44 D ad2 slide open, member view and back (card 125 open) :: {"slidState":{"open":"149","hue":{"v":120,"min":0,"max":359},"light":{"v":45,"min":42,"max":88},"save":{"lit":true},"reset":{"lit":true},"focus":"display-light"},"slidRow149":"rgba(40, 189, 40, 0.16)","whereMid":{"page":"viewsched","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":null},"whereBack":{"page":"viewsched","picked":"142","bellOpen":false,"windows":[],"rowOpen":f
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+a-d: 8 PASS · 0 FAIL · 5 RECORD · 0 NOT WALKED

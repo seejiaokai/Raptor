@@ -232,6 +232,9 @@ describe('sign-out', () => {
        person in on the old page, and the owed reload then gave up; and a second press after the reload was called,
        before the browser replaced the page, signed in there too. */
     describe('N3, N4 — nobody is let in on the old page', () => {
+      /* the held sign-in's line under the button (ui/Login.tsx — his D2205, D2322), once a save was refused */
+      const HELD_NOT_YET = 'The last change has not saved yet — check the connection. Sign in waits until it saves.'
+      const heldLine = () => document.querySelector('#lheld')?.textContent
       /* A TEST THAT FAILS IN THE MIDDLE OF A SEND MUST NOT HOLD UP THE NEXT ONE ([TEST-DIET], his D3908). A page has one
          sign-out at a time (logout.ts: a press while one runs joins it). A test that failed before landing its slow
          saver's send (slowSaver, below) left that sign-out waiting for ever, and every later test's press joined it and
@@ -465,9 +468,12 @@ describe('sign-out', () => {
         })
       })
 
-      /* his D2205, held to be drawn first: a TEXT save failed or unsent holds sign-out with no end, and a sign-in then
-         goes on, on this page — a document write waiting beside it changes nothing of that */
-      it('N3: a text save failed beside the document write — the sign-in goes on as before, no reload', async () => {
+      /* his D2205 (M2), drawn and ruled since (D2322 — pictures 10, f6a, f6b) and built by the multi-squadron batch
+         (ui/Login.tsx, step G): a TEXT save failed or unsent holds sign-out with no end, and a sign-in pressed then is
+         HELD — "Signing in…", nobody let in — until it lands; then the owed reload runs with nobody signed in. A
+         document write waiting beside it changes nothing of that. (Until the bring-in of main, 11 Dec 26, this test held
+         the hosting trial's older path, where D2205 was still waiting to be drawn: the sign-in went on, on this page.) */
+      it('N3: a text save failed beside the document write — the sign-in is held (D2205, D2322), and the reload comes once it lands', async () => {
         vi.useFakeTimers()
         initStore()
         resetSession(admin())
@@ -478,10 +484,12 @@ describe('sign-out', () => {
         expect(await logOut()).toBe(true)
         await withLogin(async signIn => {
           await signIn('ad9', 'a9')
-          expect(auth.SESSION?.user).toBe('acad9')
+          expect(auth.SESSION, 'D2205: held, nobody let in on this page').toBeNull()
+          expect(heldLine()).toBe(HELD_NOT_YET)
+          expect(calls, 'no reload over the waiting save').toEqual(['flush'])
           await act(async () => { vi.advanceTimersByTime(DOC_PUT_LIMIT_MS); land(); vi.advanceTimersByTime(20000) })
-          expect(calls, 'never signs out someone who signed in before it landed').toEqual(['flush'])
-          expect(auth.SESSION?.user).toBe('acad9')
+          expect(calls, 'it landed: the owed reload, nobody signed in').toEqual(['flush', 'reload (signed in: no)'])
+          expect(auth.SESSION).toBeNull()
         })
       })
 
@@ -537,10 +545,11 @@ describe('sign-out', () => {
       })
 
       /* S1 of chat 352's fix read, by the route the readers walked (Astra's proof): a refusal held for the pick's other
-         file, a text save failed, sign-out, and — as his held D2205 still allows — the next person signs in on this
-         page. The other file then settles: nothing of the last person's file is said to the one now signed in, and the
-         write's place in the waiting count is still let go. */
-      it.each(['kept', 'refused', 'late'] as const)("S1: the last person's held document refusal is not said to the next person signed in under D2205 (the other file %s)", async how => {
+         file, a text save failed, sign-out, and the next person presses Sign in on this page — held there since the
+         bring-in of main, 11 Dec 26 (his D2205, D2322, built by the multi-squadron batch; before it the hosting trial
+         still let him in). The other file then settles: nothing of the last person's file is said to the one standing
+         at the card, and the write's place in the waiting count is still let go. */
+      it.each(['kept', 'refused', 'late'] as const)("S1: the last person's held document refusal is not said to the next person, held at the sign-in under D2205 (the other file %s)", async how => {
         vi.useFakeTimers()
         initStore()
         resetSession(admin())
@@ -551,7 +560,8 @@ describe('sign-out', () => {
             : new Promise<void>((ok, no) => { if (how === 'kept') setTimeout(ok, 1500); if (how === 'refused') setTimeout(() => no(new Error('quota')), 1500) }),
         })
         const said: string[] = []
-        expect(docPick([file('private-scan.pdf'), file('photo.pdf')], m => { said.push(m) })).toHaveLength(2)
+        /* (said as the app says it — through the note, ui/InputWindow.tsx DocField — so what is DRAWN can be read below) */
+        expect(docPick([file('private-scan.pdf'), file('photo.pdf')], (m, k) => { said.push(m); toast(m, k) })).toHaveLength(2)
         await vi.advanceTimersByTimeAsync(100)
         expect(said, 'held while the other file is unsettled').toEqual([])
         expect(docWritesWaiting()).toBe(1)
@@ -560,11 +570,16 @@ describe('sign-out', () => {
         expect(await logOut()).toBe(true)
         await withLogin(async signIn => {
           await signIn('ad9', 'a9')
-          expect(auth.SESSION?.user, 'D2205: the sign-in goes on, on this page').toBe('acad9')
+          expect(auth.SESSION, 'D2205: held, nobody let in on this page').toBeNull()
+          expect(heldLine()).toBe(HELD_NOT_YET)
           await act(async () => { await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS + 200) })
           expect(docWritesWaiting(), 'the write is let go all the same').toBe(0)
-          expect(said, 'the next person reads of a file that is not theirs').toEqual([])
-          expect(calls, 'and is never signed out by a reload').toEqual(['flush'])
+          /* nobody new is signed in now, so the pick's warning is still raised for the person who signed out — but from
+             the other person's press none is drawn or read out on this page (ui/logout.ts otherPressed — U1; his D3469) */
+          expect(drawn(), 'the next person reads of a file that is not theirs').toBe('')
+          expect(reader(), 'nor is it read out').toBe('')
+          expect(calls, 'the text save still waits: no reload over it').toEqual(['flush'])
+          expect(auth.SESSION).toBeNull()
         })
       })
 
@@ -780,8 +795,10 @@ describe('sign-out', () => {
       })
 
       /* …and where the send ends with a text save FAILED, that press was held all the same (nobody in while it was
-         sending), the reload is owed — and the NEXT press goes on, on this page, as his held D2205's path does today */
-      it("T3: the send ending with a failed text save — the press during it was held; the next press goes on as D2205's held path does today, and no reload ever signs him out", async () => {
+         sending), the reload is owed — and the press STAYS held, "not saved yet", until the save lands (his D2205, D2322,
+         built by the multi-squadron batch — joined at the bring-in of main, 11 Dec 26; the hosting trial's older path
+         let the next press in on this page); then the owed reload, nobody signed in */
+      it("T3: the send ending with a failed text save — the press during it was held, and stays held (D2205, D2322) until the save lands; then the reload, nobody signed in", async () => {
         initStore()
         resetSession(admin())
         const { saver, land, mend } = slowSaver('failed')
@@ -794,11 +811,12 @@ describe('sign-out', () => {
           await act(async () => { land(); expect(await out).toBe(true) })
           expect(calls, 'a text save is waiting: no reload').toEqual(['flush'])
           expect(auth.SESSION).toBeNull()
+          expect(heldLine()).toBe(HELD_NOT_YET)
           await signIn('ad9', 'a9')
-          expect(auth.SESSION?.user, 'D2205: the sign-in goes on, on this page').toBe('acad9')
+          expect(auth.SESSION, 'D2205: still held, nobody let in on this page').toBeNull()
           await act(async () => { mend() })
-          expect(calls, 'never signs out someone who signed in before it landed').toEqual(['flush'])
-          expect(auth.SESSION?.user).toBe('acad9')
+          expect(calls, 'it landed: the owed reload, nobody signed in').toEqual(['flush', 'reload (signed in: no)'])
+          expect(auth.SESSION).toBeNull()
         })
       })
 
@@ -987,7 +1005,9 @@ describe('sign-out', () => {
         })
       })
 
-      it("U1: while sign-out is still sending the queued saves with a warning up, another person's press takes it down — and the notes of the person next let in (D2205's path) are drawn as ever", async () => {
+      /* (the tail, since the bring-in of main, 11 Dec 26: the send ending with the text save failed, his press stays held
+         — his D2205, D2322 — so nobody is "next let in" on this page; the warning stays down for him all the while) */
+      it("U1: while sign-out is still sending the queued saves with a warning up, another person's press takes it down — and it stays down while he is held at the sign-in (D2205, D2322)", async () => {
         initStore()
         resetSession(admin())
         const { saver, land } = slowSaver('failed')
@@ -1004,9 +1024,10 @@ describe('sign-out', () => {
           expect(drawn(), 'and no warning is drawn for him while nobody is signed in').toBe('')
           await act(async () => { land(); expect(await out).toBe(true) })
           await signIn('ad9', 'a9')
-          expect(auth.SESSION?.user, 'D2205: the sign-in goes on, on this page').toBe('acad9')
-          toast('Saved', null)
-          expect(noteUp(), 'his own notes show').toBe('Saved')
+          expect(auth.SESSION, 'D2205: held, nobody let in on this page').toBeNull()
+          expect(heldLine()).toBe(HELD_NOT_YET)
+          toast(NAMES, 'blocked')
+          expect(drawn(), 'still no warning drawn for him').toBe('')
         })
       })
 

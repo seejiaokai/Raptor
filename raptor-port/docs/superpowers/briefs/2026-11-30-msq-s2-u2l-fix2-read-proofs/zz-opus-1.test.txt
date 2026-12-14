@@ -1,0 +1,123 @@
+// @vitest-environment jsdom
+/* opus probe — the war's take-back lines over Undo, Redo (line left out), Undo. Harness as multi-sqn-fixread4-bells. */
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { storeBackend, HOOKS } from '../engine/hooks'
+import { PEOPLE, indexCallsigns } from '../engine/people'
+import { initStore as raptorInitStore, notify as raptorNotify, resetSession } from '../state/store'
+import { accountsLoad, signIn, sessionFor } from '../state/accounts'
+import { getState, initStore as lwInitStore, setPeople, openDates, placeApproved } from './state/store'
+import { memoryBackend } from './state/storage'
+import { projectPeople } from './state/raptorRoster'
+import { wireLeaveWarSync, setWarWorldDoor } from './sync'
+import { unitsLoad } from '../state/units'
+import { HOME_PFX } from '../state/units-model'
+import { INPUTS } from '../engine/inputs'
+import { NOTICES, type Notice } from '../state/notices'
+import { noticeSeenLoad } from '../state/noticeseen'
+import { installGlobalUndo } from '../state/undo-wire'
+import { _resetTimeline, globalRedo } from '../undo/timeline'
+import { globalUndo } from '../undo'
+import { invariants } from '../command/harness'
+
+const mem: Record<string, string> = {}
+let PEOPLE0 = ''
+const signInAs = (name: string, pass = 'x') => { resetSession(sessionFor(signIn(name, pass))); raptorNotify() }
+let worlds: Record<string, any> = {}
+
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 6, 15, 9, 0, 0))
+  PEOPLE0 = JSON.stringify(PEOPLE)
+})
+afterAll(() => { vi.useRealTimers(); storeBackend.impl = null; setWarWorldDoor(null) })
+beforeEach(() => {
+  vi.setSystemTime(new Date(2026, 6, 15, 9, 0, 0))
+  Object.keys(mem).forEach(k => delete mem[k])
+  storeBackend.impl = { getItem: (k: string) => (k in mem ? mem[k]! : null), setItem: (k: string, v: string) => { mem[k] = v }, keys: () => Object.keys(mem) } as any
+  const p0 = JSON.parse(PEOPLE0)
+  for (const k of Object.keys(PEOPLE)) delete (PEOPLE as any)[k]
+  Object.assign(PEOPLE, p0); indexCallsigns()
+  for (let i = INPUTS.length - 1; i >= 0; i--) if (String((INPUTS as any)[i].iid || '').startsWith('ipd')) INPUTS.splice(i, 1)
+  worlds = { u142: memoryBackend(), u149: memoryBackend() }
+  setWarWorldDoor(null)
+  lwInitStore(worlds.u142)
+  raptorInitStore()
+  NOTICES.splice(0)
+  accountsLoad()
+  noticeSeenLoad()
+  setPeople(projectPeople())
+  wireLeaveWarSync()
+  setWarWorldDoor((u: string) => ({ backend: worlds[u] ?? (worlds[u] = memoryBackend()) }))
+  _resetTimeline(); installGlobalUndo()
+  vi.spyOn(HOOKS, 'toast').mockImplementation(() => {})
+})
+const day = () => getState().period.end
+const openLine = (n: Notice) => n.to === 'osp9' && (n.what || [])[0]?.k === 'lwopen'
+const backLines = () => NOTICES.filter(n => n.to === 'osp9' && (n.what || [])[0]?.k === 'lwback')
+const moveOsprey = () => { mem['sqn142_' + HOME_PFX + 'hfr4z'] = JSON.stringify({ id: 'hfr4z', pid: 'osp9', unit: 'u142', from: '2026-07-16' }); unitsLoad() }
+const nextDay = () => { vi.setSystemTime(new Date(2026, 6, 16, 9, 0, 0)); unitsLoad() }
+function gateSays(fn: () => void): string[] {
+  const inv: any = invariants().find(i => i.id === 'member-writes-own')
+  const orig = inv.check
+  const seen: string[] = []
+  inv.check = (env: any) => { const r = orig(env); if (r) seen.push(String(r)); return r }
+  try { fn() } finally { inv.check = orig }
+  return seen
+}
+const readAll = () => { mem['sqn142_noticeseen:osp9'] = JSON.stringify({ upto: 0, ids: NOTICES.filter(n => n.to === 'osp9').map(n => n.id) }); noticeSeenLoad() }
+
+describe('opus probe — the war\'s take-back lines over Undo, Redo (line left out), Undo', () => {
+  it('Osprey read "Bidding open"; Undo (taken back); his move; Redo leaves the line out; Undo again: not refused, nothing more told', () => {
+    signInAs('ad9', 'a9')
+    expect(openDates(day(), day())).toBe('set')
+    const line = NOTICES.find(openLine)!
+    expect(line).toBeDefined()
+    readAll()
+    const u1 = globalUndo(); expect(u1.ok, JSON.stringify(u1)).toBe(true)
+    const b1 = backLines().length
+    readAll()
+    moveOsprey(); nextDay()
+    const r = globalRedo(); expect(r.ok, JSON.stringify(r)).toBe(true)
+    expect(NOTICES.some(n => n.id === line.id), 'left out').toBe(false)
+    const u2 = globalUndo(); expect(u2.ok, JSON.stringify(u2)).toBe(true)
+    expect(backLines().length, 'no second taken back').toBe(b1)
+    console.log('first undo taken-back lines:', b1)
+  })
+  it('a line about himself: Kestrel approves his LL; read; Undo; read; his move; Redo; read; Undo: each not refused', () => {
+    signInAs('ad9', 'a9')
+    expect(placeApproved([{ personId: 'osp9', date: '2026-07-15' }], 'LL').approved).toBe(1)
+    readAll()
+    const u1 = globalUndo(); expect(u1.ok, JSON.stringify(u1)).toBe(true)
+    readAll()
+    const r = globalRedo(); expect(r.ok, JSON.stringify(r)).toBe(true)
+    readAll()
+    moveOsprey(); nextDay()
+    let u2: any
+    const said = gateSays(() => { u2 = globalUndo() })
+    console.log('gate said:', said, 'osprey lines:', NOTICES.filter(n => n.to === 'osp9').map(n => JSON.stringify(n.what[0])))
+    expect(u2.ok, JSON.stringify(u2)).toBe(true)
+  })
+  it('(control) approve, read, his move, Undo', () => {
+    signInAs('ad9', 'a9')
+    expect(placeApproved([{ personId: 'osp9', date: '2026-07-15' }], 'LL').approved).toBe(1)
+    readAll()
+    moveOsprey(); nextDay()
+    let u: any
+    const said = gateSays(() => { u = globalUndo() })
+    console.log('control gate said:', said)
+    expect(u.ok, JSON.stringify(u)).toBe(true)
+  })
+  it('(control 2) approve, read, Undo, read, Redo, read, Undo — no move', () => {
+    signInAs('ad9', 'a9')
+    expect(placeApproved([{ personId: 'osp9', date: '2026-07-15' }], 'LL').approved).toBe(1)
+    readAll()
+    expect(globalUndo().ok).toBe(true)
+    readAll()
+    expect(globalRedo().ok).toBe(true)
+    readAll()
+    let u: any
+    const said = gateSays(() => { u = globalUndo() })
+    console.log('control2 gate said:', said)
+    expect(u.ok, JSON.stringify(u)).toBe(true)
+  })
+})

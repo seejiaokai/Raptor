@@ -52,7 +52,7 @@ Then, before you execute anything:
 - **Who builds and who reads is stated once,** in `.claude/rules/decisions/how-we-work.md` §Models and readers (D2460).
 - One line of it, for this check: where Fable reads code, it is a fresh, blind helper beside Astra's and the fresh Opus
   read, never in their place — save as the stand-in that page names, once Astra's allowance is used up on an ordinary,
-  low-risk change (D903, D1770, D3471, D2258, D2440, D3464, D3468).
+  low-risk change (D903, D1770, D3471, D2258, D2440, D2905, D3350, D3464, D3468).
 
 ## What is not a finding (D56) — read this before you spend anything
 

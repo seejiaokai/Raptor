@@ -18,6 +18,10 @@ import { resetSession, notify, setPage } from '../state/store'
 import { trackerMayLogOut } from '../tracker/role.js'
 import { flushSaves, saveSending, saveWaitingOrSending, onSavesLanded, onlyDocWritesWaiting } from '../storage/savewait'
 import { SESSION } from '../state/auth'
+import { pageOffered } from '../state/perms'
+import { noteKeptName } from './signinhold'
+import { askDiscardAt } from '../state/guard'
+import { guardRow, formsAtRisk, closeNamedForm, closeAsADoor, GUARD_ROWS } from './guard'
 import { toastLeftMs, toastShowing, keepToast, hushToast } from './toast'
 import { docWarning, whoKey } from '../state/docs'
 
@@ -25,6 +29,35 @@ let reloadPage: () => void = () => { window.location.reload() }
 /** replace the page reload (tests); returns the one it replaced */
 export function setReloadSeam(fn: () => void): () => void { const prev = reloadPage; reloadPage = fn; return prev }
 
+/* G1-3 — "DISCARD WHAT YOU TYPED?" AT LOGOUT (his D3349, D3413 138 A; D2592's order — one question at a time, never one over
+   the other — as his D3436 narrowed it; the G1-3 brief, docs/superpowers/briefs/2026-12-08-msq-guard-g1-3-brief.md, its
+   Revisions 2, 3 and 3a). The ask sits HERE, inside the one Logout, so no press of it can miss it (the brief's F6):
+   (a) ONE card for every counted form — a sign-out loses them all — the Input window named on its grey line with anything
+       else half typed, never the window's own question first (his D3436, card 148 A; drawn: round three's picture 03, the
+       window in front named first). It counts at one change (his D3413 141 A), so the window alone asks too. Its own
+       question stays at its ✕ and at another input opened over it; at Logout it is never asked. The card hangs from the
+       Logout pressed (round two's picture 02, on the top bar and in the ☰ menu). Keep editing: he stays signed in, nothing
+       changed;
+   (b) Discard: every form the card named is closed, each by its row's own quiet close (his D3413 144 A, "Discard closes every
+       open form"; his D3436 for the Input window — its row's close is its Cancel, never its ✕, which asks), then an
+       UNCHANGED Input window is closed with no question (ruled D3442, card 154's reading 12) — so no window ever stands over
+       the Tracker's question;
+   (c) the Tracker's own question about unsaved chart edits (D129). Discard, then the Tracker's Stay: he stays signed in on
+       the Tracker, what he discarded gone, nothing stored (ruled D3442, card 154's reading 11).
+   `menu` — the menu the press stood in (the ☰ menu's Logout): kept open under the card, closed once it is answered, either
+   way, and at once where nothing is asked — so on Discard it is gone before the Tracker's question (F2) */
+export type LogOutOpts = { menu?: () => void }
+/* the Input window's two shapes (ui/guard.ts — on the Inputs page and floating over another) */
+const INPUT_ROWS = ['inputedit', 'inputdlg'] as const
+/** (b): the Input window open and unchanged is closed with no question, by its own Cancel (the row's close) */
+function closeUnchangedInput(): void {
+  for (const id of INPUT_ROWS) {
+    const row = guardRow(id)
+    if (!row?.open() || formsAtRisk([], r => r.id === id).length) continue
+    row.close?.()
+    return
+  }
+}
 /* SIGN-OUTS THAT OVERLAP ARE ONE (U3 of chat 352's fourth read — Astra's finding 1, T3's twin). A second call while the
    first is still at work — its Tracker question open, or its saves still being sent — used to run beside it: each asked
    the saver to send, and with one group on its way and another queued, the ask that found the queue empty came back
@@ -34,27 +67,64 @@ export function setReloadSeam(fn: () => void): () => void { const prev = reloadP
    Fable's F4). The Tracker's own rule did that before sign-outs were made one (tracker/app/core.js
    onBeforeTrackerLogout: "A question already up is answered first" — it shows the Tracker and answers no); handed the
    first's answer, a second Logout — reached by the keyboard from another page; the question's shade stops the mouse —
-   no longer came to it, and did nothing that could be seen. ASKING is true from the Tracker bringing itself forward
+   no longer came to it, and did nothing that could be seen. ASKING is set from the Tracker bringing itself forward
    for this sign-out's question until that question is answered and acted on; a press then shows the Tracker again and
    is still the same sign-out. A Tracker with nothing to ask never brings itself forward, so a second press then moves
-   no page. Nothing new on screen. */
+   no page. Nothing new on screen.
+   (JOINED WITH G1-3, above, at the bring-in of main, 11 Dec 26: the one sign-out now starts with "Discard what you
+   typed?", so a second press while that card is up is the same sign-out too and asks nothing again. ASKING holds the
+   very step that brought the Tracker forward — only where it is offered, and with the forms he answered Discard for —
+   so the second press repeats that step and no other. A second press's own menu closes as the first's does: once the
+   card is answered, and at once where none is up — CARD is the card's answer while it is awaited.) */
 let OUT: Promise<boolean> | null = null
-let ASKING = false
-const showTracker = (): void => { setPage('tracker'); notify() }
-export function logOut(): Promise<boolean> {
-  if (OUT && ASKING) showTracker()
-  OUT ??= signOut().finally(() => { OUT = null })
+let ASKING: (() => void) | null = null
+let CARD: Promise<unknown> | null = null
+export function logOut(o: LogOutOpts = {}): Promise<boolean> {
+  if (OUT) {
+    ASKING?.()
+    if (o.menu) { const shut = o.menu; void (CARD ?? Promise.resolve()).then(shut, shut) }
+    return OUT
+  }
+  OUT = signOut(o).finally(() => { OUT = null })
   return OUT
 }
-async function signOut(): Promise<boolean> {
+async function signOut(o: LogOutOpts): Promise<boolean> {
   /* THE POWER APPS BUILD HAS NO SIGN-OUT OF ITS OWN ([M365-HOSTING-TRIAL], the plan's T2; the design §3): Microsoft's
      player signed the person in, so ending the session here would hand him straight back to the sign-in, which would
      sign him in again. Its three buttons are hidden (Shell, Drawer, AccessScreen); this belt makes a missed or later
-     caller do nothing — no Tracker question, no session change, no reload. He switches account with Microsoft's own
-     sign-out. The literal mode test is folded away in every other build. */
+     caller do nothing — no question, no Tracker question, no session change, no reload. He switches account with
+     Microsoft's own sign-out. The literal mode test is folded away in every other build. */
   if (import.meta.env.MODE === 'powerapps') return false
+  /* G1-3 (a): "Discard what you typed?" comes FIRST — before the Tracker's question and before anything of the sign-out
+     itself, so Keep editing leaves him signed in with nothing changed: no session ended, no note kept or taken down, no
+     reload — and so nothing of the document warning's wait, below (his D3459, D3469), which runs only once the sign-out
+     goes on */
+  const asked = askDiscardAt({}, 'signout')
+  let answer = true
+  if (asked) { CARD = asked.go; try { answer = await asked.go } finally { CARD = null } }
+  o.menu?.()
+  if (!answer) return false
+  /* (the forms he answered Discard for, carried with the press — never a module flag — into the Tracker's page change, so
+     it is never asked again: the brief's row 14) */
+  const discard = asked?.named
+  /* (closed as a door closes — the box holding the keys left first, in the closing mode — so a box refusing its value as it is
+     left drops it silently, never a sentence said while he signs out: the fix round's item 8, Fable's F6) */
+  closeAsADoor(() => {
+    for (const id of discard ?? []) closeNamedForm(id)
+    closeUnchangedInput()
+    /* …AND, HIS DISCARD GIVEN, EVERY OTHER OPEN FORM, BELOW THE ASKING COUNT TOO (G1-fix2 item 10 — the second reads' Astra 4;
+       his D3413 144 A, "Discard closes every open form"; ruled D3442, card 154's reading 11: Discard, then the Tracker's Stay,
+       leaves him signed in on the Tracker with what he discarded gone). Closed by each form's own quiet closer, in the same
+       closing mode. Only here: an Undo still closes only what its step closes, and a Logout that asked nothing closes
+       nothing before the Tracker's question, as before */
+    if (asked) for (const row of GUARD_ROWS) if (row.form && row.open()) closeNamedForm(row.id)
+  })
+  /* the Tracker tab comes forward for its question only where it is offered: in the member view over a draft held on
+     another squadron, opening it would count as opening one of his own pages and move the Tracker off that draft
+     (state/store.ts landOnOfferedPage); the question is then asked over the page he is on (core.js) */
+  const show = (): void => { if (pageOffered('tracker')) { setPage('tracker', discard ? { discard } : {}); notify() } }
   let go = false
-  try { go = await trackerMayLogOut(() => { ASKING = true; showTracker() }) } finally { ASKING = false }
+  try { go = await trackerMayLogOut(() => { ASKING = show; show() }) } finally { ASKING = null }
   if (!go) return false
   /* EACH SIGN-OUT STARTS THE GATE'S STATE AFRESH (T1, T5 of chat 352's third read): the reload not yet asked, its
      re-ask wait back at its first length, no note's wait and no owed reload left from an earlier sign-out on this page
@@ -87,11 +157,16 @@ async function signOut(): Promise<boolean> {
      until it lands, and the gate holds a press meanwhile as it does during the send */
   if (!saveWaitingOrSending()) { reloadOnceRead(); return true }
   /* …and the reload is OWED, not dropped (the full check of multi-squadron batch 1, 18 Nov 26 — the blind reads found
-     the next person, of the other squadron, signing in on this same page and getting the first squadron's Tracker, which
-     keeps the squadron it first loaded for the life of the page, tracker/storage.js). The moment the waiting save lands
+     the next person, of the other squadron, signing in on this same page and getting the first squadron's Tracker, as it
+     then was; since his D2395 the Tracker follows his pages, tracker/storage.js). The moment the waiting save lands
      — his Retry, or the saver getting through by itself — and nobody has signed in since, the page reloads: the sign-in
      screen comes back as it was, now with nothing of the last person's squadron in memory. Someone signed in before it
      landed keeps his session (a reload would sign him out unasked). */
+  /* (since step G — batch 1's second half §8, his D2322: a sign-in pressed meanwhile is HELD until the save lands
+     (ui/Login.tsx), so nobody can sign in on this page before it; the name he typed rides the reload — ui/signinhold.ts —
+     and the card after it says "Saved. Press Sign in again." Joined with the hosting trial's gate at the bring-in of
+     main, 11 Dec 26: OWED is set by oweReload, cleared where a landing finds someone in, and the kept name is written
+     at the two calls of the page's reload — goReload and reAskReload, below — so every road to the reload carries both) */
   oweReload()
   return true
 }
@@ -139,21 +214,23 @@ function goReload(): void {
   if (saveWaitingOrSending()) { oweReload(); return }
   RELOADING = true
   RELOAD_AT = performance.now()
+  if (KEPT) noteKeptName(KEPT)
   reloadPage()
 }
 /* listen for the waiting saves to land; a second ask replaces the first, so one landing never reloads twice */
 let stopOwed: (() => void) | null = null
-function oweReload(then: () => void = reloadOnceRead): void { stopOwed?.(); stopOwed = onSavesLanded(then) }
+function oweReload(then: () => void = reloadOnceRead): void { OWED = true; stopOwed?.(); stopOwed = onSavesLanded(then) }
 /* THE RELOAD ASKED AGAIN, on a page still standing after it was asked (S4). Never over a waiting save (T2 of chat 352's
    third read — the security read's F2: every other road to the reload asks first; this one did not, and on an iPhone
    a save waiting then would be lost unasked) — nor over one BEING SENT (V1 of chat 353's fifth read): with one
    waiting or on its way the reload is owed, as sign-out owes it, and asked again here when the save lands. Still
    nobody is let in. */
 function reAskReload(): void {
-  if (SESSION) return
+  if (SESSION) { OWED = false; return }
   if (saveWaitingOrSending()) { oweReload(reAskReload); return }
   RELOAD_AT = performance.now()
   RETRY_MS = Math.min(RETRY_MS * 2, RELOAD_RETRY_MAX_MS)
+  if (KEPT) noteKeptName(KEPT)
   reloadPage()
 }
 
@@ -183,7 +260,8 @@ let NOTE_WAIT: ReturnType<typeof setTimeout> | null = null
 /** the warning's wait ended before its time, where one is running — written once (it stood three times over) */
 function endNoteWait(): void { if (NOTE_WAIT) { clearTimeout(NOTE_WAIT); NOTE_WAIT = null } }
 function reloadOnceRead(): void {
-  if (SESSION) return
+  /* (someone signed in on this page before the save landed keeps his session; no reload is owed to it any more — step G) */
+  if (SESSION) { OWED = false; return }
   const left = OTHER_PRESSED ? 0 : toastLeftMs()
   if (!left) { goReload(); return }
   endNoteWait()
@@ -265,9 +343,40 @@ export function signInWaitsForReload(who: string | null = null): boolean {
     reloadNowForSignIn()
     return true
   }
-  if (!SIGNED_OUT || SESSION || !onlyDocWritesWaiting()) return false
+  if (!SIGNED_OUT || SESSION) return false
+  if (!onlyDocWritesWaiting()) {
+    /* A TEXT SAVE FAILED OR UNSENT — the gate still answers false, and the sign-in form now HOLDS the press itself until
+       the save lands (ui/Login.tsx, step G — his D2205 M2, D2322, built by the multi-squadron batch; joined at the
+       bring-in of main, 11 Dec 26). On the hosting trial the press was let in here, and the session it started took the
+       last person's warning off the page; held, ANOTHER person now stands at the card with nobody signed in — so his
+       press takes the warning down, and none is drawn while he waits, as it does on every other road (otherPressed,
+       above; his D3469: "the moment anyone else presses Sign in it goes at once"). The person who signed out keeps it. */
+    if (!same && saveWaitingOrSending()) otherPressed()
+    return false
+  }
   if (!same) otherPressed()
   endNoteWait()
   oweReload()
   return true
+}
+
+/* THE OWED RELOAD, AS THE HELD SIGN-IN READS IT (step G): set when a sign-out left a save waiting; it stays set once the
+   reload is asked (the page is going — the held sign-in's own listener may run after this one), and clears where
+   someone signs in on this page after all (a reload held back, or a session already there when the save landed) */
+let OWED = false
+/** a sign-out on this page owes it a reload once the waiting save lands — the held sign-in then waits for it, never signs in */
+export const reloadOwed = (): boolean => OWED
+/** someone signed in on this page (ui/Login.tsx): no reload is owed to it any more */
+export function signedInHere(): void { OWED = false; KEPT = '' }
+/* the name typed into a held sign-in, kept for the card after the owed reload — never the password */
+let KEPT = ''
+export function keepNameForReload(name: string): void { KEPT = name }
+/** tests only, beside setReloadSeam: a real reload replaces the page, and the page after it starts with none of the
+ *  gate's state; the seam's reload replaces nothing, so a test that draws "the page after the reload" clears it here */
+export function freshPageSeam(): void {
+  SIGNED_OUT = false; RELOADING = false; RELOAD_AT = 0; RETRY_MS = RELOAD_RETRY_MS
+  OUT_BY = null; OTHER_PRESSED = false
+  endNoteWait()
+  stopOwed?.(); stopOwed = null
+  OWED = false; KEPT = ''
 }

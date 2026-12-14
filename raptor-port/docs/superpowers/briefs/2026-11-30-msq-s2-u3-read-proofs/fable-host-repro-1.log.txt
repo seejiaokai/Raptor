@@ -1,0 +1,56 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 D:/wt/a223-u3/raptor-port
+
+ ❯ |raptor| src/ui/zz-fable-1.test.tsx (3 tests | 1 failed) 787ms
+     × the same row opened under 142's heading — nothing written, the note 232ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |raptor| src/ui/zz-fable-1.test.tsx > F1 — a Save on a screen that still shows a Plan another admin has taken away writes nothing, wherever the row was opened > the same row opened under 142's heading — nothing written, the note
+AssertionError: expected { Object (open, saved, ...) } to deeply equal { open: false, saved: null, note: 1 }
+
+- Expected
++ Received
+
+  {
+-   "note": 1,
++   "note": 0,
+    "open": false,
+-   "saved": null,
++   "saved": "view",
+  }
+
+ ❯ src/ui/zz-fable-1.test.tsx:70:38
+     68|   })
+     69|   it('the same row opened under 142\'s heading — nothing written, the …
+     70|     expect(await saberOn149('fold')).toEqual({ open: false, saved: nul…
+       |                                      ^
+     71|   })
+     72| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  06:52:15
+   Duration  5.73s (transform 3.62s, setup 105ms, import 4.00s, tests 787ms, environment 675ms)
+

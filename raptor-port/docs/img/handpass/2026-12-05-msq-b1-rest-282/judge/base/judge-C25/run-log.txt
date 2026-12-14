@@ -1,0 +1,7 @@
+a282 judge-c25 v1 · lot judge-C25 · base http://localhost:4749 · dist D:/wt/u6d-dist-212d2c777 · out C:\Users\User\projects\Raptor\.claude\worktrees\plan-banner-241-479b24\raptor-port\docs\img\handpass\2026-12-05-msq-b1-rest-282\judge\base\judge-C25 · 2026-12-04T21:42:58.508Z
+  signed in ad9 
+  signed in ad9 
+  [RECORD] C25j under the switch: the note after Give sign-in, and the band :: {"notes":["Merlin can sign in now"],"band":"Not saved — keep this page openRetry"}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+judge-C25: 1 PASS · 0 FAIL · 1 RECORD · 0 NOT WALKED

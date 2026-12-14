@@ -1,0 +1,88 @@
+// @vitest-environment jsdom
+/* FABLE 1 — an honest Undo refused: the answer to a READ squadron line (decision 2, acctlines.ts planFollowUps) is
+   written to a reader who has since left that squadron's audience, and the gate (perms.ts planLineViolation, which owes
+   lines only to the audience as it stood before the restore) refuses the whole Undo.
+   Kestrel's change arrives as another browser's would (a remote envelope — the pattern of msq-fix4-undo-plan-master). */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { withThird, signInAs, signOut, PID, ACCT, on, mem } from '../test-support/msq-world'
+import { NOTICESEEN_PFX, noticeSeenLoad } from './noticeseen'
+import { NOTICES, noticeWords, type Notice } from './notices'
+import { saveAccess, setMaster, accountsLoad, levelIn } from './accounts'
+import { unitsLoad, unitRows, todayIso } from './units'
+import { settingsStore } from './people-settings-commit'
+import { commitAs } from '../command/commit'
+import { store } from '../engine/hooks'
+import { PEOPLE } from '../engine/people'
+import { globalUndo } from '../undo/timeline'
+
+withThird()
+beforeEach(() => {
+  on(15, 8)
+  signInAs('kestrel')
+  const bad = saveAccess(ACCT.mako, { grants: { u149: 'plan' } })
+  if (bad) throw new Error(`set-up: ${bad}`)
+  signOut()
+  NOTICES.length = 0
+  on(15, 9)
+})
+const cs = (pid: string): string => String((PEOPLE as any)[pid]?.cs ?? pid)
+const reload = () => { unitsLoad(); accountsLoad() }
+const isSq = (n: Notice): boolean => ((n.what || [])[0] as any)?.k === 'sqplan'
+const sq = (): string[] => NOTICES.filter(isSq).map(n => {
+  const w = noticeWords(n)
+  return `${cs(n.to)} ← ${w.name} · ${w.what}${w.who ? ` · ${w.who}` : ''}`
+}).sort()
+const hasReadAll = (pid: string): void => { mem[`sqn142_${NOTICESEEN_PFX}${pid}`] = JSON.stringify({ upto: Date.now(), ids: [] }); noticeSeenLoad() }
+/* Kestrel, 149's own admin, ends Mako's Plan of 149 on his own browser: it arrives here from the shared store */
+function kestrelEndsMakosPlanElsewhere(): void {
+  unitsLoad()
+  const g = unitRows().grants.find(x => x.account === ACCT.mako && x.unit === 'u149')
+  expect(g, 'the premise: Mako holds Plan of 149').toBeTruthy()
+  const KESTREL = { id: ACCT.kestrel, role: 'admin', personId: PID.kestrel, session: null } as any
+  const r = commitAs({ type: 'grant.remove', scope: { module: 'settings' }, meta: null, apply: (txn: any) => { txn.enlist(settingsStore); store.set('grant:' + g!.id, null) } } as any, { actor: KESTREL, origin: 'remote' })
+  expect((r as any).ok, JSON.stringify(r)).not.toBe(false)
+  reload()
+  expect(levelIn(ACCT.mako, 'u149', todayIso()), 'Mako\'s Plan of 149 ended').toBeNull()
+}
+
+describe('fable 1 — a reader who read the line, then lost his Plan of 149, must not make the Undo refused', () => {
+  it('(control) Mako had NOT read: Kestrel ends Mako\'s Plan elsewhere; Saber\'s Undo of "made a master admin" works', () => {
+    signInAs('saber')
+    expect(setMaster(ACCT.hunter, true).ok).toBe(true)
+    expect(sq().length, 'the premise: two lines').toBe(2)
+    on(15, 10, 10)
+    kestrelEndsMakosPlanElsewhere()
+    on(15, 10, 30)
+    expect(globalUndo()).toMatchObject({ ok: true })
+    reload()
+    expect(levelIn(ACCT.hunter, 'u149', todayIso())).toBe('admin')
+  })
+  it('made a master admin: Mako read it; Kestrel then ends Mako\'s Plan of 149; Saber\'s Undo still works', () => {
+    signInAs('saber')
+    expect(setMaster(ACCT.hunter, true).ok).toBe(true)
+    expect(sq().length, 'the premise: two lines').toBe(2)
+    on(15, 10); hasReadAll(PID.mako)
+    on(15, 10, 10)
+    kestrelEndsMakosPlanElsewhere()
+    on(15, 10, 30)
+    const r = globalUndo()
+    console.log('FABLE1a', JSON.stringify(r))
+    expect(r, 'Saber\'s Undo of "made a master admin" is not refused').toMatchObject({ ok: true })
+    reload()
+    expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'Hunter\'s Plan of 149 back').toBe('admin')
+  })
+  it('one of U2\'s lines: Saber ends Hunter\'s Plan; Mako read it; Kestrel ends Mako\'s Plan; Saber\'s Undo still works', () => {
+    signInAs('saber')
+    expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } })).toBeNull()
+    expect(sq().length, 'the premise: two lines').toBe(2)
+    on(15, 10); hasReadAll(PID.mako)
+    on(15, 10, 10)
+    kestrelEndsMakosPlanElsewhere()
+    on(15, 10, 30)
+    const r = globalUndo()
+    console.log('FABLE1b', JSON.stringify(r))
+    expect(r, 'Saber\'s Undo is not refused').toMatchObject({ ok: true })
+    reload()
+    expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'Hunter\'s Plan of 149 back').toBe('admin')
+  })
+})

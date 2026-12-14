@@ -33,6 +33,7 @@ import { clickedSurround } from './outside'
 import { useSheetFocus } from './sheetfocus'
 import { oilDayLabel } from './inputedit'
 import { DateCal } from './DateCal'
+import { useNoTextUndoBehind } from './AskCard'
 
 /* the day the question is about, with its year where that is not the year in hand — the one label every place that
    names an OIL day uses (ui/inputedit.tsx oilDayLabel; `[CARD-CHECK-SEEN]` 8: "9 Jan" for a day of 2027) */
@@ -74,6 +75,11 @@ export function OilConfirm({ who, typeLabel, plan, prev, onSave, onCancel, lead,
   noLabel?: string
   yesLabel?: string
 }) {
+  /* THE TEXT-UNDO KEYS HELD WHILE IT STANDS, WHEREVER IT OPENS (G1-fix5 item 8 — Fable's note on fix round 4, reproduced in a
+     real browser: the Input window open on the Inputs list, Remarks typed, a row's "OIL" chip pressed — this question over
+     the page — and Ctrl+Z took the Remarks back behind it). The hold lives in the sheet itself, as every question card's
+     does (AskCard.tsx), so no door that draws it can leave it out; it has no box to type in */
+  useNoTextUndoBehind(true)
   const multi = plan.length > 1
   const amt = plan[0].amt                                    // one window → one standing for every day
   const amtWord = amt === 1 ? 'FO — a full day' : 'HO — half a day'          // the several-days form's, left whole (D808)

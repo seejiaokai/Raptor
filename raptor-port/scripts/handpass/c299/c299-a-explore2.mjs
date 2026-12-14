@@ -1,0 +1,18 @@
+// c299-a-explore2 v3 (walker A) — does Hunter adding a person / Kestrel adding a person put a line on Saber's bell
+import * as L from './c299-lib.mjs'
+L.lot('x-explore2', 'v3')
+const p = await L.profile()
+const s = await L.win(p)
+await L.signIn(s, 'ad2')
+L.row('hunter-add', 'RECORD', { n: await L.addPerson(s, { cs: 'Zed', ini: 'ZZ', signin: 'zed1', role: 'admin' }) })
+await L.signOut(s)
+await L.signIn(s, 'ad9')
+L.row('kestrel-add', 'RECORD', { n: await L.addPerson(s, { cs: 'Yak', ini: 'YY', signin: 'yak1', role: 'admin' }) })
+await L.signOut(s)
+await L.signIn(s, 'ad')
+await L.bellOpen(s, 'bell0')
+await L.showSet(s, { '149': true })
+const b = await L.bellRead(s)
+L.row('saber-bell', 'RECORD', { lines: b && b.lines.map(l => ({ w: l.words, num: l.num && l.num.t, c: l.num && l.num.color, after: l.after && l.after.t })), show: b && b.show.map(x => [x.t, x.on]) })
+await L.shot(s, 'bell1', '[data-testid="bell-list"]')
+await L.finish()

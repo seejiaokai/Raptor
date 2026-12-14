@@ -36,10 +36,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
    week already owns `.day` — a date button classed `day` grew as tall as a day card (seen in the first look). */
 import { FloatWin } from './FloatWindow'
 import { MoonIcon, SunIcon } from './icons'
-import { DAYSWIN, setDaysWin } from './pops'
+import { DAYSWIN, DAYSWIN_ASK, setDaysWin } from './pops'
 import { useVersion } from './useStore'
 import { notify } from '../state/store'
-import { isAdmin } from '../state/perms'
+import { adminOfUnit } from '../state/perms'
 import { forgetWin, winStale, winUnit } from '../state/cutoff'
 import { setFlyDays, type FlySave } from '../state/flyplan'
 import { monthDates, nextCls, weekdayOf, type DayAnswer, type FlyCls } from '../state/flyplan-model'
@@ -49,6 +49,9 @@ import { EveryWeekday } from './EveryWeekday'
 import { HolidayForm, HolidaysPanel } from './HolidaysPanel'
 import { MONTHS, SAY, WD, WD_LONG, firstWeekdayFrom, isoToday, sayDate } from './daysfmt'
 import { initSideSwipe, slideIn } from './sideswipe'
+import { formsAtRisk, discardName } from './guard'
+import { askDiscard } from './discard'
+import { bringForward } from './winorder'
 
 const KEYS: Array<{ k: 'd' | 'n' | 'nf'; cls: FlyCls; text: string }> = [
   { k: 'd', cls: 'day', text: 'D' }, { k: 'n', cls: 'night', text: 'N' }, { k: 'nf', cls: 'nf', text: 'NF' },
@@ -105,7 +108,7 @@ export function DaysWindow({ unit }: { unit?: string } = {}) {
      Holidays half reads and writes the LOADED war's list (leavewar/ — not this window's to re-point), so a window a
      page's door opened for 149 showed 142's holidays once 142 was picked behind it. Closed with the squadron change, the
      two halves are always one squadron's. */
-  const refused = !!DAYSWIN && (!isAdmin() || (unit === undefined && winStale('days')))
+  const refused = !!DAYSWIN && (!adminOfUnit(unit ?? winUnit('days')) || (unit === undefined && winStale('days')))
   useEffect(() => { if (refused) setDaysWin(null) }, [refused])
   /* THE SQUADRON IT EDITS (the reshape plan §3.2 A-ii; the host's ruling of 21 Nov 26): the page it was opened from —
      `unit` when handed in, else what its door named (state/cutoff.ts openWinFor: a calendar's gear its own squadron),
@@ -116,17 +119,37 @@ export function DaysWindow({ unit }: { unit?: string } = {}) {
   /* (its month and its tags come through the Leave War's join, leavewar/sync.ts flyMonth, asked for this squadron's
      plan — the one it writes) */
   const u = unit ?? winUnit('days')
-  /* keyed by the date it was asked for, so asking again for another month (the Leave War's settings, on the month the
-     war is showing) opens on that month */
-  return <DaysBody key={DAYSWIN + '|' + u} at={DAYSWIN} unit={u} />
+  /* KEYED BY THE SQUADRON ALONE (G1-6d — a blind Fable read of chat 325, reproduced): keyed by the date asked for too, a
+     "Calendar…" pressed at another month (either calendar's settings, a SANS day, the Leave War's settings) rebuilt the
+     body, and a holiday sheet read in, a half-typed holiday or a changed "Every …" went with it, nothing asked (his D3349,
+     D3613 Q-B2; his D3492 since: "'Calendar…' pressed again at another month keeps a half-typed holiday, 'Every …' or a
+     sheet read in, and moves to the month asked for, nothing asked"). Now asking again for another month moves the month
+     shown (DaysBody, below) and loses nothing; another squadron still starts afresh */
+  return <DaysBody key={u} at={DAYSWIN} ask={DAYSWIN_ASK} unit={u} />
 }
 
-function DaysBody({ at, unit }: { at: string; unit: string }) {
+/* THE MONTH SHOWN: it opens on the date asked for, moves by its arrows, and a new date asked for (another "Calendar…" while
+   it is open) moves it to that month — only the month: the side form, the Holidays list (its year, a sheet read in) and the
+   tab stay as they are (G1-6d). Set while it is drawn with the new date — React's own way to put state right when a prop
+   changes, before the frame is shown (an effect does it one frame late).
+   …AT EVERY ASK, THE SAME DATE TOO (G1-fix2 item 16 — the full check's C-E15, walker W-C2): read by the date alone, an ask
+   for the very date it was first asked for — opened on July, its own arrows moved to May, "Calendar…" pressed again on July
+   — changed nothing, and the Calendar stayed on May. Each ask is counted (ui/pops.ts DAYSWIN_ASK), so each one moves it */
+type YM = { y: number; m: number }
+const monthOf = (iso: string): YM => ({ y: +iso.slice(0, 4), m: +iso.slice(5, 7) })
+function useMonthAsked(at: string, ask: number): [YM, React.Dispatch<React.SetStateAction<YM>>] {
+  const [ym, setYm] = useState(() => monthOf(at))
+  const [seen, setSeen] = useState(ask)
+  if (seen !== ask) { setSeen(ask); setYm(monthOf(at)) }
+  return [ym, setYm]
+}
+
+function DaysBody({ at, ask, unit }: { at: string; ask: number; unit: string }) {
   useVersion()
   useWarFacts()
   const narrow = useMedia(NARROW)
   const tabbed = useMedia(TABBED)
-  const [ym, setYm] = useState(() => ({ y: +at.slice(0, 4), m: +at.slice(5, 7) }))
+  const [ym, setYm] = useMonthAsked(at, ask)
   const [err, setErr] = useState('')
   const [tab, setTab] = useState<'month' | 'holidays'>('month')
   /* the Holidays list's own year — it starts on the year Days opened on, then moves by its own ‹ › */
@@ -138,6 +161,26 @@ function DaysBody({ at, unit }: { at: string; unit: string }) {
   const today = isoToday()
 
   const close = () => { setDaysWin(null); notify() }
+  /* ANOTHER FORM IN THE SIDE FORM'S PLACE ASKS FIRST (his D3446, card 157 A — 8 Dec 26; the People & accounts page: "another
+     Calendar form taking a half-typed one's place", D3413): a weekday's heading, "+ Add" or a holiday in the list, pressed
+     while the side form up holds two or more boxes changed (his D3349 — its own row's count, ui/guard.ts), asks "Discard
+     what you typed?" first, the card hanging from the control pressed (his D1626). Keep editing keeps the form as typed and
+     opens nothing; Discard opens the new one. Fewer boxes: the new form opens at once, as before. A press that keeps the
+     same form up (its own weekday's heading again) loses nothing and asks nothing. */
+  const swap = (to: (s: Side) => Side, at: HTMLElement | null) => {
+    const cur = side
+    const nextSide = to(cur)
+    const same = !!cur && !!nextSide && cur.k === 'every' && nextSide.k === 'every' && cur.wd === nextSide.wd
+    const rowId = !cur || same ? null : cur.k === 'hol' ? 'holiday' : 'everywd'
+    const risk = rowId ? formsAtRisk([], row => row.id === rowId) : []
+    if (!risk.length) { setSide(to); return }
+    const forms = risk.map(f => ({ name: discardName(f), open: () => f.row.open(), el: () => (f.row.sel ? document.querySelector<HTMLElement>(f.row.sel) : null) }))
+    /* Keep editing brings the side form back in front: the press on the Calendar brought the Calendar forward over it, and
+       the caret given back to its box would be behind (his D3413 142 A — "Keep editing … back into view") */
+    void askDiscard({ forms, at }).then(go => { if (go) setSide(to); else bringForward(rowId === 'holiday' ? 'holiday' : 'everywd') })
+  }
+  const openHoliday = (line: HolidayLine | null, at: HTMLElement | null) =>
+    swap(s => ({ k: 'hol', line, n: (s && s.k === 'hol' ? s.n : 0) + 1 }), at)
   const step = (by: number) => setYm(({ y, m }) => {
     const n = y * 12 + (m - 1) + by
     return { y: Math.floor(n / 12), m: (n % 12) + 1 }
@@ -190,9 +233,11 @@ function DaysBody({ at, unit }: { at: string; unit: string }) {
     slideIn(parts.current.querySelector(s.part === 'month' ? '[data-testid="days-grid"]' : '[data-testid="hol-list"], [data-testid="hol-empty"]'), s.dir)
   }, [ym.y, ym.m, holYear])
 
+  /* ITS ✕ AND ESCAPE CLOSE THE FORMS DRAWN WITH IT (Every Monday, a holiday, a holiday sheet read in), so they ask for those
+     forms first, at two boxes changed — a sheet read in always (his D3413 140 A, D3613 Q-B2 — FloatWindow's `asks`) */
   return (
     <>
-    <FloatWin id="days" title="Calendar" sub="admins only" testid="win-days" className={'dayswin' + (tabbed ? '' : ' two')} onClose={close}>
+    <FloatWin id="days" title="Calendar" sub="admins only" testid="win-days" className={'dayswin' + (tabbed ? '' : ' two')} onClose={close} asks={['holiday', 'everywd', 'holimport']}>
       {tabbed && (
         <div className="days-tabs" role="tablist" aria-label="Calendar" data-testid="days-tabs">
           {(['month', 'holidays'] as const).map(k => (
@@ -226,7 +271,7 @@ function DaysBody({ at, unit }: { at: string; unit: string }) {
             aria-label={`Every ${WD_LONG[i]}…`}
             aria-haspopup="dialog"
             aria-expanded={every === i}
-            onClick={() => setSide({ k: 'every', wd: i })}
+            onClick={e => swap(() => ({ k: 'every', wd: i }), e.currentTarget)}
           >{w}<span className="days-wd-v" aria-hidden="true">&#9662;</span></button>
         ))}
         {Array.from({ length: weekdayOf(dates[0]) }, (_, i) => <div key={'b' + i} className="days-blank" aria-hidden="true" />)}
@@ -281,7 +326,7 @@ function DaysBody({ at, unit }: { at: string; unit: string }) {
       </div>
       )}
       {(!tabbed || tab === 'holidays') && (
-        <HolidaysPanel year={holYear} setYear={setHolYear} onOpen={line => setSide(s => ({ k: 'hol', line, n: (s && s.k === 'hol' ? s.n : 0) + 1 }))} />
+        <HolidaysPanel year={holYear} setYear={setHolYear} onOpen={openHoliday} />
       )}
       </div>
     </FloatWin>

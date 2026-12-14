@@ -1,0 +1,129 @@
+<title>Add a person at midnight</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: one narrow column; a short "answer these" list on top, then one card a question */
+:root{
+  --bg:#f3f5f8; --card:#ffffff; --fg:#17202b; --quiet:#566373; --line:#d5dbe3;
+  --accent:#0b7ea3; --rec-bg:#e3f4ea; --rec-fg:#135c33; --note-bg:#fff4dc; --note-fg:#6b4a00; --shot:#0c0f14;
+  --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1218; --card:#171d26; --fg:#e8edf3; --quiet:#9aa7b6; --line:#2b3542;
+  --accent:#4cc3e6; --rec-bg:#15321f; --rec-fg:#8fe0ae; --note-bg:#33290f; --note-fg:#f1cd7a; --shot:#0c0f14; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0e1218; --card:#171d26; --fg:#e8edf3; --quiet:#9aa7b6; --line:#2b3542;
+  --accent:#4cc3e6; --rec-bg:#15321f; --rec-fg:#8fe0ae; --note-bg:#33290f; --note-fg:#f1cd7a; --shot:#0c0f14; color-scheme:dark }
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--sans);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-size:22px;line-height:1.25;margin:0;text-wrap:balance}
+.lead{margin:6px 0 0;color:var(--quiet)}
+.top{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.top h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--quiet);margin:0 0 8px}
+.top ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.top a{color:var(--accent);font-weight:600;text-decoration:none}
+.top a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top .r{display:block;color:var(--quiet);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 16px;display:flex;flex-direction:column;gap:12px}
+.card h2{font-size:18px;line-height:1.3;margin:0;text-wrap:balance}
+.num{display:inline-block;min-width:1.7em;text-align:center;background:var(--accent);color:var(--card);border-radius:6px;font-weight:700;margin-right:8px;padding:0 6px}
+.card p{margin:0}
+.lbl{font-weight:700}
+.appwords{background:var(--note-bg);color:var(--note-fg);border-radius:6px;padding:1px 6px;font-weight:600}
+figure{margin:0;display:flex;flex-direction:column;gap:6px}
+figure button{all:unset;cursor:zoom-in;display:block;background:var(--shot);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+figure img{display:block;width:100%;height:auto}
+figure.tall img{max-height:420px;object-fit:contain}
+figcaption{font-size:14px;color:var(--quiet)}
+.opt{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.opt.rec{background:var(--rec-bg);border-color:transparent}
+.opt.rec .tag{color:var(--rec-fg);font-weight:700}
+.foot{color:var(--quiet);font-size:14.5px;margin:0}
+#zoom{position:fixed;inset:0;background:rgba(5,8,12,.94);z-index:50;display:flex;flex-direction:column}
+#zoom[hidden]{display:none}
+#zoom .bar{display:flex;justify-content:flex-end;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 10px 12px}
+#zoom .bar button{font:700 17px var(--sans);color:#10161d;background:#ffffff;border:0;border-radius:10px;padding:12px 26px;cursor:pointer}
+#zoom .pane{flex:1;overflow:auto;touch-action:pan-x pan-y pinch-zoom;padding:0 12px calc(16px + env(safe-area-inset-bottom,0px))}
+#zoom img{display:block;max-width:none;margin:0 auto}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>“Add a person” at midnight: three questions</h1>
+    <p class="lead">Admin → Users. Reply with the number and a letter, for example “1 A, 2 A, 3 A”. Tap a picture to enlarge it.</p>
+  </header>
+
+  <section class="top" aria-label="The questions in short">
+    <h2>To answer now</h2>
+    <ol>
+      <li><a href="#q1">1 · Saber moves to 150 while adding Bandit to 150: keep the form open?</a><span class="r">Recommended: yes, it stays open and his Add works.</span></li>
+      <li><a href="#q2">2 · Hunter moves to 149 and becomes a member there: what should the note say?</a><span class="r">Recommended: “You are a member of 149 from today, so Bandit was not added.”</span></li>
+      <li><a href="#q3">3 · Add pressed one second after midnight: keep what he typed?</a><span class="r">Recommended: yes, the form stays, with a note to check Post in.</span></li>
+    </ol>
+  </section>
+
+  <section class="card" id="q1">
+    <h2><span class="num">1</span>Saber moves to 150 while he is adding Bandit to 150. Should the form stay open?</h2>
+    <p><span class="lbl">Example:</span> Late on Wed 15 Jul, Saber (master admin, 142) has 150 picked in the Schedules menu and is typing Bandit into 150’s “Add a person” form. At midnight his own move to 150, set earlier by another admin, lands. 150 is now his squadron and he may still add people to it.</p>
+    <p><span class="lbl">Today:</span> the form closes, Bandit is not added, and the note at the foot says <span class="appwords">You are 150’s from today, so Bandit was not added to 150.</span> Nothing about his add had changed.</p>
+    <figure>
+      <button type="button" aria-label="Enlarge the picture of today's note"><img src="img/q1a-note.png" alt="The amber note at the foot of the screen. Ringed in red: so Bandit was not added to 150."></button>
+      <figcaption>Today’s note. Ringed: it says Bandit was not added to 150, the squadron Saber has just joined.</figcaption>
+    </figure>
+    <div class="opt rec"><span class="tag">A (recommended):</span> the form stays open as typed, no note, and “Add person” adds Bandit to 150. He is still allowed to, so nothing should stop him.</div>
+    <div class="opt"><span class="lbl">B:</span> leave it as today. The form closes with that note and he types Bandit again.</div>
+  </section>
+
+  <section class="card" id="q2">
+    <h2><span class="num">2</span>Hunter moves to 149 and becomes a member there. What should the note say?</h2>
+    <p><span class="lbl">Example:</span> Hunter (admin of 142, given Plan of 149) is typing Bandit into 149’s “Add a person” form. At midnight his own move to 149 lands. In 149 he is a member, so he loses the Admin page and can no longer add anyone.</p>
+    <p><span class="lbl">Today:</span> the form closes, he lands on View-only Sched, and the note says <span class="appwords">You are 149’s from today, so Bandit was not added to 149.</span> It does not say why joining 149 stopped him adding to 149.</p>
+    <figure>
+      <button type="button" aria-label="Enlarge the picture of today's note for Hunter"><img src="img/q1b-note.png" alt="The amber note at the foot of View-only Sched, ringed in red: You are 149's from today, so Bandit was not added to 149."></button>
+      <figcaption>Today’s note, ringed, at the foot of Hunter’s screen after midnight.</figcaption>
+    </figure>
+    <div class="opt rec"><span class="tag">A (recommended):</span> the form still closes, and the note says <span class="appwords">You are a member of 149 from today, so Bandit was not added.</span> It gives the real reason: a member cannot add people. With no callsign typed yet, the same with <span class="appwords">so no one was added.</span></div>
+    <div class="opt"><span class="lbl">B:</span> keep today’s words.</div>
+  </section>
+
+  <section class="card" id="q3">
+    <h2><span class="num">3</span>Add is pressed one second after midnight. Should the form keep what he typed?</h2>
+    <p><span class="lbl">Example:</span> No move this time. At 23:59 on Wed 15 Jul, Saber (admin, 142) types Bandit. He leaves the Post in box alone; it shows Wed 15 Jul. He presses “Add person” one second after midnight, before the screen has caught up with the new day. Rare: it needs a press within about a second of midnight.</p>
+    <figure>
+      <button type="button" aria-label="Enlarge the picture of the form just before the press"><img src="img/q2-form.png" alt="The Add a person form with Bandit typed. Ringed in red: the Post in box showing Wed 15 Jul 26."></button>
+      <figcaption>Just before the press. Ringed: Post in still shows Wed 15 Jul, now yesterday.</figcaption>
+    </figure>
+    <p><span class="lbl">Today:</span> nothing is added, the form closes, his typing is lost, and the note says <span class="appwords">Bandit’s row changed while it was open, so nothing was saved. Open it again.</span> Bandit has no row. That sentence was written for a person’s row that is open, not for this form.</p>
+    <figure class="tall">
+      <button type="button" aria-label="Enlarge the picture after the press"><img src="img/q2-note.png" alt="Admin, Users after the press. Ringed in red at the top right: the + Add a person button, the form gone. Ringed at the foot: the note Bandit's row changed while it was open, so nothing was saved. Open it again."></button>
+      <figcaption>After the press. Ringed at the top: the form is gone, only “+ Add a person” is left. Ringed at the foot: the note about “Bandit’s row”.</figcaption>
+    </figure>
+    <div class="opt rec"><span class="tag">A (recommended):</span> the form stays as typed, Post in changes to Thu 16 Jul, and the note says <span class="appwords">It is a new day, so Post in now shows today. Check it, then press Add person again.</span> Nothing is lost and he chooses the date himself.</div>
+    <div class="opt"><span class="lbl">B:</span> leave it as today.</div>
+  </section>
+
+  <p class="foot">Not changing: when your move takes you away from the squadron the form is on, it closes with your ruled note, “You are 150’s from today, so Bandit was not added to 142.”</p>
+</div>
+
+<div id="zoom" hidden role="dialog" aria-modal="true" aria-label="Enlarged picture">
+  <div class="bar"><button type="button" id="zoomClose">Close</button></div>
+  <div class="pane" id="zoomPane"></div>
+</div>
+
+<script>
+(function(){
+  var z=document.getElementById('zoom'), zi=document.createElement('img'), zc=document.getElementById('zoomClose'), opener=null;
+  document.getElementById('zoomPane').appendChild(zi);
+  function shut(){ z.hidden=true; if(opener){opener.focus();opener=null} }
+  document.querySelectorAll('figure button').forEach(function(b){
+    b.addEventListener('click',function(){
+      var im=b.querySelector('img'); opener=b;
+      zi.src=im.getAttribute('src'); zi.alt=im.alt;
+      zi.style.width=Math.max(window.innerWidth-24, Math.min(im.naturalWidth, 1400))+'px';
+      z.hidden=false; zc.focus();
+    });
+  });
+  zc.addEventListener('click',shut);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!z.hidden) shut(); });
+})();
+</script>

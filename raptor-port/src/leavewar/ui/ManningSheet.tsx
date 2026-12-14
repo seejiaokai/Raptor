@@ -15,7 +15,8 @@
 import { useEffect, useState } from 'react'
 import { describeRule, type Threshold } from '../engine'
 import { getState, setManningThreshold } from '../state/store'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
+import { changedBoxes, LW_SETTINGS_RECORD } from './sheetcount'
 import { useVersion } from './useStore'
 import './bidpicker.css'
 
@@ -71,13 +72,13 @@ export function ManningSheet({ ruleId, onClose, onEdit }: {
   const dirty = !!threshold && valid && (a !== threshold.amber || r !== threshold.red)
 
   return (
-    <Sheet testid="manning-sheet" label={`${label} — what this row counts`} onClose={onClose}>
+    /* (G1-1: its two numbers against the stored ones, which re-seed them; the numbers live in the war's settings record) */
+    <Sheet testid="manning-sheet" label={`${label} — what this row counts`} onClose={onClose}
+      count={{ boxes: changedBoxes([amber, red], [threshold ? String(threshold.amber) : '', threshold ? String(threshold.red) : '']), record: LW_SETTINGS_RECORD }}>
       <div className="bidsheet-hd">
         <span className="who">{label}</span>
         <span className="dt">what this row counts</span>
-        <button className="x" data-testid="manning-info-close" onClick={onClose} aria-label="Close">
-          ✕
-        </button>
+        <SheetX testid="manning-info-close" label="Close" />
       </div>
 
       <div className="mdef" data-testid="manning-desc">{desc}</div>

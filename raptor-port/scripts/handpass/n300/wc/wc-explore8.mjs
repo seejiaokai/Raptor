@@ -1,0 +1,21 @@
+import { say, sleep, pressAt, press, K, state, requestAccess, bellOpen, bellInfo } from './wc-lib.mjs'
+say('wc-explore8 v1')
+const s = await K.open('base'); const { page } = s
+await K.signIn(s, 'ad2')
+await bellOpen(s); await press(s, 'Mark all read', { ms: 600 })
+say('bell after mark', JSON.stringify(await bellInfo(s)))
+await pressAt(s, '#notifyBell', 500)
+await K.signOut(s)
+await requestAccess(s, 'newguy1', 149, 'Wren', 'WR')
+await K.signIn(s, 'ad2')
+say('bell cls', JSON.stringify(await bellInfo(s)))
+await K.shot(s, 'x8-hunter-after-request')
+await K.users(s); await sleep(600)
+await K.shot(s, 'x8-users')
+const sel = await K.rowSel(s, 'Ranger'); say('row sel', sel)
+if (sel) { await K.bringAndPress(s, sel, 900) }
+say('open row', JSON.stringify(await K.openRowInfo(s)))
+await K.shot(s, 'x8-row-open')
+say('edit controls', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('#page-admin .acc-edit input,#page-admin .acc-edit select,#page-admin .acc-edit button')].filter(b => b.getBoundingClientRect().width > 1).map(b => b.tagName[0] + (b.id ? '#' + b.id : '') + '[' + (b.dataset.line || b.type || '') + ']:' + (b.value || b.textContent.replace(/\s+/g, ' ').trim()).slice(0, 25)))))
+say('errs', JSON.stringify(s.errs))
+await K.done(s); await K.closeAll()

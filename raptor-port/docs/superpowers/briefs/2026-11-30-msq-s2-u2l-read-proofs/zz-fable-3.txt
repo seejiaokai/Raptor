@@ -1,0 +1,57 @@
+// @vitest-environment jsdom
+/* FABLE 3 — after an Undo and a Redo, the Undo's answer the reader has NOT yet read is left on his bell as its newest,
+   unread line: "Given Plan of 149 · Saber" — while the man's Plan of 149 is ended again (he is a master admin again).
+   The last word on the reader's bell is false. Decision 2 / D2437, D1693: a line its reader has not read simply goes
+   when what it told is taken back. */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { withThird, signInAs, signOut, PID, ACCT, on, mem } from '../test-support/msq-world'
+import { NOTICESEEN_PFX, noticeSeenLoad } from './noticeseen'
+import { NOTICES, noticeWords, noticesFor, type Notice } from './notices'
+import { saveAccess, setMaster, accountById, accountsLoad } from './accounts'
+import { unitsLoad } from './units'
+import { PEOPLE } from '../engine/people'
+import { globalUndo, globalRedo } from '../undo/timeline'
+
+withThird()
+beforeEach(() => {
+  on(15, 8)
+  signInAs('kestrel')
+  const bad = saveAccess(ACCT.mako, { grants: { u149: 'plan' } })
+  if (bad) throw new Error(`set-up: ${bad}`)
+  signOut()
+  NOTICES.length = 0
+  on(15, 9)
+})
+const cs = (pid: string): string => String((PEOPLE as any)[pid]?.cs ?? pid)
+const reload = () => { unitsLoad(); accountsLoad() }
+const isSq = (n: Notice): boolean => ((n.what || [])[0] as any)?.k === 'sqplan'
+/* the squadron lines newest first, as the bell lists them */
+const newestFirst = (to: string): string[] => NOTICES.filter(n => isSq(n) && String(n.to) === to).sort((a, b) => b.at - a.at).map(n => {
+  const w = noticeWords(n)
+  return `${cs(n.to)} ← ${w.name} · ${w.what}${w.who ? ` · ${w.who}` : ''}`
+})
+const hasReadAll = (pid: string): void => { mem[`sqn142_${NOTICESEEN_PFX}${pid}`] = JSON.stringify({ upto: Date.now(), ids: [] }); noticeSeenLoad() }
+
+describe('fable 3 — an Undo\'s answer nobody has read does not outlive the Redo that makes it untrue', () => {
+  it('made a master admin: Kestrel read the line; Saber\'s Undo answers him; Kestrel has not looked yet; Saber\'s Redo — Kestrel\'s bell must not end on "Given Plan of 149"', () => {
+    signInAs('saber')
+    expect(setMaster(ACCT.hunter, true).ok).toBe(true)
+    on(15, 10); hasReadAll(PID.kestrel)
+    on(15, 10, 30)
+    expect(globalUndo().ok).toBe(true)
+    expect(newestFirst(PID.kestrel), 'the premise: the Undo answered him').toEqual(['Kestrel ← Hunter · Given Plan of 149 · Saber'])
+    /* (Kestrel does not open his bell) */
+    on(15, 10, 31)
+    expect(globalRedo().ok).toBe(true)
+    reload()
+    expect(accountById(ACCT.hunter)!.master, 'the premise: Hunter is a master admin again — he holds no Plan of 149').toBe(true)
+    /* what is true now: his Plan of 149 ended, he was made a master admin. The newest line on Kestrel's bell says so —
+       not "Given Plan of 149" */
+    expect.soft(newestFirst(PID.kestrel)[0]).toBe('Kestrel ← Hunter · Plan of 149 ended: made a master admin · Saber')
+    expect.soft(newestFirst(PID.kestrel)).not.toContain('Kestrel ← Hunter · Given Plan of 149 · Saber')
+    /* …and as Kestrel's own bell lists it once he signs in (notices.ts noticesFor — newest first) */
+    signInAs('kestrel')
+    const bell = noticesFor(PID.kestrel).filter(isSq).map(n => noticeWords(n).what)
+    expect(bell[0], 'the first squadron line on Kestrel\'s bell').toBe('Plan of 149 ended: made a master admin')
+  })
+})

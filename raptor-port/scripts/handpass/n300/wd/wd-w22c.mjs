@@ -1,0 +1,20 @@
+import { K, say, sleep, pressAt, vis, state, topbar, openList, newInput, pressText, fileInput, listRows } from './wd-lib.mjs'
+const s = await K.open('base'); const { page } = s
+await K.signIn(s, 'ad2')
+await openList(s)
+await fileInput(s, 'W22c input 142')
+const has = async () => page.evaluate(() => { let n = 0; for (let i = 0; i < localStorage.length; i++) { const v = localStorage.getItem(localStorage.key(i)) || ''; if (v.includes('W22c input 142')) n += v.split('W22c input 142').length - 1 } return n })
+say('stored after filing', await has())
+await K.pick(s, 150); await sleep(1500)
+// open Insights, then ctrl+z
+await pressAt(s, '#insightBtn', 1000)
+say('undo btn present on 150?', await page.evaluate(() => !!document.querySelector('#undoBtn') && document.querySelector('#undoBtn').getBoundingClientRect().width > 1))
+await page.keyboard.press('Control+z'); await sleep(1500)
+say('after ctrl+z (insights open)', JSON.stringify(await state(s)), 'stored', await has())
+await K.shot(s, 'w22c-1-ctrlz-insights')
+await page.keyboard.press('Escape'); await sleep(500)
+await page.keyboard.press('Control+z'); await sleep(1500)
+say('after ctrl+z (closed)', JSON.stringify(await state(s)), 'stored', await has())
+await K.shot(s, 'w22c-2-ctrlz')
+say('errs', JSON.stringify(s.errs))
+await K.done(s); await K.closeAll()

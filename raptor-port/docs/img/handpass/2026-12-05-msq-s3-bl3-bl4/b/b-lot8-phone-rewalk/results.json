@@ -1,0 +1,130 @@
+{
+ "lot": "b-lot8-phone-rewalk",
+ "base": "http://localhost:4769",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T03:12:59.530Z",
+ "results": [
+  {
+   "id": "W17/F-S17/A-S24 phone: after his input and a report, Undo takes back the input (not the report — \"Your reports\" still shows it, once); Redo puts the input back, the report still once",
+   "verdict": "PASS",
+   "saw": {
+    "iso": "2026-12-16",
+    "bars0": 0,
+    "form": {
+     "title": "⠿Wed 16 Dec✕+ InputNo inputs on this day. Tap + Input to add",
+     "persons": [],
+     "personShown": false
+    },
+    "saveNotes": [],
+    "bars1": 1,
+    "undo1": {
+     "title": "Undo — Osprey’s Training",
+     "disabled": false
+    },
+    "undoOnHelp": null,
+    "undoBack": {
+     "title": "Undo — Osprey’s Training",
+     "disabled": false
+    },
+    "bars2": 0,
+    "undo2": {
+     "title": "Undo",
+     "disabled": true
+    },
+    "redo2": {
+     "title": "Redo — Osprey’s Training",
+     "disabled": false
+    },
+    "mine2": [
+     "P-9 Osprey after his input (phone)"
+    ],
+    "bars3": 1,
+    "undo3": {
+     "title": "Undo — Osprey’s Training",
+     "disabled": false
+    },
+    "mine3": [
+     "P-9 Osprey after his input (phone)"
+    ],
+    "sent": [
+     "Report sent — thank you"
+    ]
+   },
+   "pics": [
+    "w17p-save",
+    "w17p-input-filed",
+    "w17p-send",
+    "w17p-undo",
+    "w17p-help-after-undo",
+    "w17p-redo"
+   ]
+  },
+  {
+   "id": "W20/A-S23 RECORD (phone): in the member view his bell is dark and Help shows no list; back in the admin view (off Help) the bell",
+   "verdict": "RECORD",
+   "saw": {
+    "lit": true,
+    "sw1": "drawer",
+    "litMember": false,
+    "member": {
+     "admin": false,
+     "headings": [
+      "Help",
+      "Report a problem"
+     ]
+    },
+    "sw2": "drawer",
+    "page": "viewsched",
+    "litBack": true
+   },
+   "pics": [
+    "w20p2-to-member",
+    "w20p2-member-help",
+    "w20p2-back-admin",
+    "w20p2-back-bar"
+   ]
+  },
+  {
+   "id": "W20/F-S23/A-S23 phone (the ruled part): Help opened in the member view does not put his bell out — lit again back in the admin view",
+   "verdict": "PASS",
+   "saw": {
+    "lit": true,
+    "sw1": "drawer",
+    "litMember": false,
+    "member": {
+     "admin": false,
+     "headings": [
+      "Help",
+      "Report a problem"
+     ]
+    },
+    "sw2": "drawer",
+    "page": "viewsched",
+    "litBack": true
+   },
+   "pics": [
+    "w20p2-member-help",
+    "w20p2-back-bar"
+   ]
+  },
+  {
+   "id": "W20 phone: his look in the admin view lists it NEW and puts the bell out",
+   "verdict": "PASS",
+   "saw": {
+    "top": "PM-9 Osprey while Saber is in the member view (phone)"
+   },
+   "pics": [
+    "w20p2-admin-help"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

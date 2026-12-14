@@ -11,7 +11,7 @@
 
    DECIDING (D1361, D1330, D1421): Approve and Refuse rest grey, their words green and red. A tap decides that one request at
    once — one command, one Undo — and its button lights; the line STAYS where it is, lit, until he leaves Approvals or
-   changes the dates, so a slip is put right by a second tap on the lit button and nothing moves under his finger. The
+   changes the dates, or presses Undo or Redo (D4013), so a slip is put right by a second tap on the lit button and nothing moves under his finger. The
    count and "Approve all" count only what is still pending. A request the rules refuse says why, in red, under its dates,
    and stays pending; one drawn from a state since changed says what happened (B8). Every decision goes through the store's
    ONE writer, `decideRequests`, which answers per line with the ids the line now has (approving turns a request into an
@@ -26,17 +26,19 @@
    visit: a request placed since wears the cyan dot, and "New N" shows only those. The dots go when he leaves Approvals. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { boxText, kindOf } from '../engine'
-import { decideRequests, getState, getVersion, lineStale, postedOutBy, selectWar, type DecideTo } from '../state/store'
-import { figuresOf, linesOfWar, pendingCount, pendingElsewhere, type ApprFigures, type ApprLine } from '../approvals'
+import { decideRequests, getState, getVersion, lineStale, postedOutBy, selectWar, worldUnit, type DecideTo } from '../state/store'
+import { followDecision, restoredVisitRows, visitRows, type ApprRow as Row, figuresOf, linesOfWar, pendingCount, pendingElsewhere, decisionRows, type ApprLine, type DecisionStep } from '../approvals'
 import { alsoSince, openRequestDocs, postingPendingTag, puckHtml, rosterCallsign, type AlsoLine } from '../sync'
 import { openApprovals } from '../../state/apprseen'
+import { commandStream, onCommit, type CommitEnvelope } from '../../command'
 import { me } from '../../state/perms'
 import { ClipIcon } from '../../ui/icons'
-import { askLw, apprMode, apprRingAsked, lwNavVersion, setApprMode, subscribeLwNav, takeApprRing } from './lwnav'
-import { ringCell } from './cellring'
+import { askLw, askApprRing, apprMode, apprRingAsked, apprStepAsked, clearApprStep, lwNavVersion, setApprMode, subscribeLwNav, takeApprRing } from './lwnav'
+import { ringCell, verticallyInView } from './cellring'
 import { RangePicker, type Range } from './RangePicker'
 import { DecideMark } from './SheetActions'
 import { decideLook } from './bidhelpers'
+import { askWarSwitch } from './sheetask'
 import { usePhone } from './phone'
 import { fitToScreen } from './screenfit'
 import { useVersion } from './useStore'
@@ -53,19 +55,6 @@ const placedWords = (at?: number) => {
 }
 
 type Filter = { kind: 'all' } | { kind: 'new' } | { kind: 'month'; ym: string } | { kind: 'range'; from: string; to: string }
-interface Row {
-  key: string
-  line: ApprLine
-  /** every request id this line has ever had — so it is found again after an Undo or its own second tap */
-  ids: Set<string>
-  lit?: Exclude<DecideTo, 'pending'>
-  /** every decision made here this visit, the newest first, each with the parts it left — so after any Undo or Redo the
-   *  line shows the one the record now holds (the scenario designer's ★1; the fixes' M3: a one-tap change of mind, D1428,
-   *  is two decisions, and an Undo of the second must light the first again) */
-  forms?: Array<{ lit: Exclude<DecideTo, 'pending'>; parts: ApprLine['parts'] }>
-  msg?: { kind: 'refused' | 'stale'; why: string }
-  figs?: ApprFigures
-}
 const recIds = (l: ApprLine) => l.parts.map(p => p.recId).filter((x): x is string => !!x)
 
 /* the visit's own facts the slim bar reads too (it lives outside the page) — `pending` the page's own count, the period
@@ -92,10 +81,12 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   const st = getState()
   const version = getVersion()
   const pid = me()
-  /* the moment he opened it — written now, the previous one kept for this visit (state/apprseen.ts) */
+  /* the moment he opened it — written now, the previous one kept for this visit (state/apprseen.ts) — ONE PER SQUADRON
+     (batch 1's second half §3 item 7, R2): the moment of the war this page shows, so 142's visit leaves 149's "New" */
   const [prev, setPrev] = useState<number | null>(null)
-  // eslint-disable-next-line react-hooks/exhaustive-deps, react-doctor/rendering-hydration-no-flicker -- once per visit: opening writes the moment he opened it, so a re-run would move his "since you last looked" mark mid-visit; and that write to storage is a side effect no render may make — until it runs nothing is marked new, so nothing flashes
-  useEffect(() => { setPrev(openApprovals(pid != null ? String(pid) : null)) }, [])
+  const war = worldUnit()
+  // eslint-disable-next-line react-hooks/exhaustive-deps, react-doctor/rendering-hydration-no-flicker -- once per visit of each squadron's war: opening writes the moment he opened it, so a re-run would move his "since you last looked" mark mid-visit — another squadron's war loaded under the page is a visit of its own; and that write to storage is a side effect no render may make — until it runs nothing is marked new, so nothing flashes
+  useEffect(() => { setPrev(openApprovals(pid != null ? String(pid) : null, war)) }, [war])
   const [filter, setFilterRaw] = useState<Filter>({ kind: 'all' })
   const [picking, setPicking] = useState(false)
   const pickRef = useRef<HTMLDivElement | null>(null)
@@ -173,7 +164,10 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   /* ANOTHER PERIOD STARTS THE PICK AFRESH (the D1444 read's F2): the rows already start afresh with the period (D1421), but the
      filter did not — "+2 in JAN - DEC 27 ›" with Feb picked opened the other period on the old Feb ("Nothing here for these
      dates", no chip lit, Approve all 0). The filter, the date picker and an armed Approve all go with the period. */
-  const periodId = st.period.id
+  /* …and so does another squadron's war (the fix read's A2, the re-walk's N1 — D2197): the visit is the war's squadron AND
+     its period, since two squadrons' periods with the same dates share an id — kept by the period alone, a pick of the
+     other squadron left the old one's rows, filter and armed Approve all on the page */
+  const periodId = `${war}|${st.period.id}`
   useEffect(() => { setFilterRaw({ kind: 'all' }); setPicking(false); setArmed(null) }, [periodId])
   /* …and the box back to the new list's first request before the frame is drawn, never one frame at the old place (the fix
      read, 13 Nov 26). On the page's first showing this wipes nothing: the page is made anew for each visit (LeaveWarPage.tsx). */
@@ -224,8 +218,42 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     if (fits && sc) { sc.scrollTop = 0; sc.scrollLeft = 0 }
   }
   /* a decision the rules refused changes nothing in the war — this repaints the line's reason */
+  const [ring, setRing] = useState<{ key: string; center: boolean } | null>(null)
   const [tick, setTick] = useState(0)
-  const rowsRef = useRef<{ period: string; rows: Row[] }>({ period: st.period.id, rows: [] })
+  const rowsRef = useRef<{ period: string; rows: Row[]; restored?: DecisionStep }>({ period: periodId, rows: [] })
+  const visit = useRef(new WeakMap<CommitEnvelope, 'page' | ApprLine[]>())
+  useLayoutEffect(() => { visit.current = new WeakMap() }, [periodId])
+
+  // D4013: start afresh only after a successful step, including one with no
+  // request to mark. Read its decision against the period shown after landing.
+  useLayoutEffect(() => {
+    return onCommit(env => {
+      const restoring = env.type === 'undo.restore' && env.origin === 'restore'
+      const original = restoring && env.causedBy !== undefined ? commandStream()[env.causedBy] : env
+      if (!restoring || !shown) {
+        if (original?.type !== 'lw.decide' && original?.type !== 'lw.placeApproved') return
+        const cur = rowsRef.current
+        // Back continues this visit. Only replay our own decisions here.
+        // A decision made on the grid still greys the line (D1467).
+        const prior = restoring && visit.current.get(original)
+        const replayWar = prior === 'page' ? getState().period.id : undefined
+        const followed = followDecision(cur.rows, { type: original.type, changes: env.changes }, replayWar)
+        if (!shown && !restoring) {
+          const displaced = cur.rows.filter((r, i) => r.lit && lineStale(r.line.personId, followed[i]!.line.parts))
+          if (displaced.length) visit.current.set(original, displaced.map(r => r.line))
+        }
+        cur.rows = Array.isArray(prior) ? restoredVisitRows(followed, prior) : followed
+        return
+      }
+      const restored = original && { type: original.type, changes: env.changes }
+      visit.current = new WeakMap()
+      if (original) visit.current.set(original, 'page')
+      rowsRef.current = { period: '', rows: [], restored }
+      setArmed(null)
+      setRing(null)
+      setTick(t => t + 1)
+    })
+  }, [shown])
 
   /* THE ROWS — the pending lines of the period on view, merged with the lines decided here this visit (they stay lit where
      they were) and the ones gone since they were drawn (they say what happened). Changing the dates — another filter, or
@@ -233,81 +261,35 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   const fresh = useMemo(() => {
     const war = getState().wars.find(w => w.period.id === getState().period.id)
     return war ? linesOfWar(war) : []
-  }, [version, st.period.id])
-  const rows = useMemo(() => {
-    let cur = rowsRef.current
-    if (cur.period !== st.period.id) cur = { period: st.period.id, rows: [] }
-    const byId = new Map<string, ApprLine>()
-    for (const l of fresh) for (const id of recIds(l)) byId.set(id, l)
-    const used = new Set<ApprLine>()
-    const out: Row[] = []
-    for (const r of cur.rows) {
-      let match: ApprLine | undefined
-      for (const id of r.ids) { const l = byId.get(id); if (l && !used.has(l)) { match = l; break } }
-      if (match) {
-        used.add(match)
-        /* pending again (an Undo of the decision made here, or one made elsewhere put back): the light goes — the decisions
-           kept aside, so a Redo lights the right one again (★1, M3) */
-        const ids = new Set([...r.ids, ...recIds(match)])
-        out.push({ key: r.key, line: match, ids, ...(r.forms ? { forms: r.forms } : {}), ...(r.msg && r.msg.kind === 'refused' ? { msg: r.msg } : {}) })
-        continue
-      }
-      /* NOT PENDING: the line shows the decision the record now holds — the newest made here whose every day still stands
-         as it left them. A lit line is asked too, never kept on trust (the fixes' M3 and M7: an Undo of a one-tap change of
-         mind left "Refused" lit over an approval standing again; a change on the grid left "Approved" lit over a bid). */
-      const standing = r.forms?.find(f => lineStale(r.line.personId, f.parts) === null)
-      if (standing) {
-        out.push({ key: r.key, line: { ...r.line, parts: standing.parts }, ids: r.ids, lit: standing.lit, ...(r.forms ? { forms: r.forms } : {}) })
-        continue
-      }
-      /* …and decided here but put back to a bid ELSEWHERE (the grid's lit Approve — D1330): the new request is the same
-         one, so it takes this line's place, pending, rather than standing beside a stale copy (M7) */
-      if (r.forms?.length) {
-        const again = fresh.find(l => !used.has(l) && l.personId === r.line.personId && l.code === r.line.code &&
-          l.parts.map(p => p.date).join() === r.line.parts.map(p => p.date).join())
-        if (again) {
-          used.add(again)
-          out.push({ key: r.key, line: again, ids: new Set([...r.ids, ...recIds(again)]), forms: r.forms })
-          continue
-        }
-      }
-      /* JOINED into a line another row already holds (a day placed between two drawn lines — D1339, D1346), every day of
-         it still standing: that row is the line now, so this one simply goes — never a greyed "No longer there" (★8) */
-      if ([...r.ids].some(id => byId.has(id)) && lineStale(r.line.personId, r.line.parts) === null) {
-        const holder = out.find(x => { const xIds = new Set(recIds(x.line)); return [...r.ids].some(id => x.ids.has(id) || xIds.has(id)) })
-        if (holder) r.ids.forEach(id => holder.ids.add(id))
-        continue
-      }
-      /* gone from the pending list while on screen (B8), or its decision here no longer standing (M7): say what happened,
-         unlit — a light says the record holds that decision, and it does not */
-      const why = r.msg?.kind === 'stale' ? r.msg.why : lineStale(r.line.personId, r.line.parts) || 'No longer there'
-      const { lit: _gone, ...rest } = r
-      out.push({ ...rest, msg: { kind: 'stale', why } })
-    }
-    for (const l of fresh) if (!used.has(l)) out.push({ key: l.key, line: l, ids: new Set(recIds(l)) })
-    out.sort((a, b) => (a.line.placedAt ?? -1) - (b.line.placedAt ?? -1) || (a.line.from < b.line.from ? -1 : a.line.from > b.line.from ? 1 : 0) || (a.key < b.key ? -1 : 1))
-    return out
+  }, [version, periodId])
+  const step = apprStepAsked()
+  const landing = shown && step?.warId === st.period.id ? step : null
+  const runs = useMemo(() => {
+    const cur = rowsRef.current
+    const previous = cur.restored ? decisionRows(cur.restored, st.period.id, landing?.requestIds ?? [])
+      : cur.period === periodId ? cur.rows : []
+    return visitRows(previous, fresh)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fresh, st.period.id, tick])
-  /* the rows as drawn, kept for the next merge and for Approve / Refuse — written once the render that drew them has
-     committed, never during a render React may throw away (the next merge, and every press, comes after it) */
-  const periodNow = st.period.id
-  useLayoutEffect(() => { rowsRef.current = { period: periodNow, rows } })
-
-  /* the figures, once per change of the war, for the lines still pending (a lit line keeps the figures it was decided on) */
+  }, [fresh, periodId, st.period.id, tick, landing])
+  /* Pending and lit figures both follow the current war (D4013). */
   const people = st.people
-  const figs = useMemo(() => {
-    const m = new Map<string, ApprFigures>()
-    /* each man found once by his id (the first with it, as a search of the list would) */
+  const rows = useMemo(() => {
     const byId = new Map<string, (typeof people)[number]>()
     for (const p of people) if (!byId.has(p.id)) byId.set(p.id, p)
-    for (const r of rows) {
-      if (r.lit || r.msg?.kind === 'stale') continue
-      m.set(r.key, figuresOf(r.line, byId.get(r.line.personId)))
-    }
-    return m
-  }, [rows, people])
-  for (const r of rows) { const f = figs.get(r.key); if (f) r.figs = f }
+    return runs.map(r => {
+      if (r.msg?.kind === 'stale') return r
+      return { ...r, figs: figuresOf(r.line, byId.get(r.line.personId)) }
+    })
+  }, [runs, people])
+
+  /* the rows as drawn, kept for the next merge and for Approve / Refuse — written once the render that drew them has
+     committed, never during a render React may throw away (the next merge, and every press, comes after it) */
+  const periodNow = periodId
+  useLayoutEffect(() => {
+    // The slim bar needs live counts, but a temporary grid change must
+    // not overwrite the decisions the user left behind (D1421, D1467).
+    if (shown || rowsRef.current.period !== periodNow) rowsRef.current = { period: periodNow, rows }
+  })
 
   const seen = prev ?? Number.MAX_SAFE_INTEGER
   const mePid = pid != null ? String(pid) : null
@@ -316,6 +298,30 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   const newCount = pendingRows.filter(isNew).length
   VISIT = { prev: seen, newCount, pending: pendingRows.length }
   const shownRows = rows.filter(r => inFilter(r.line, filter, seen, mePid))
+  // Only the step's decisions are lit in this fresh list. Reveal every
+  // changed request before measuring the first one (D4013, D672).
+  const requests = new Set(landing?.requestIds)
+  const targets = landing ? rows.filter(r => r.lit || r.line.parts.some(p => p.recId && requests.has(p.recId))) : []
+  const row = targets[0]
+  if (filter.kind !== 'all' && targets.some(r => !inFilter(r.line, filter, seen, mePid))) {
+    setFilterRaw({ kind: 'all' })
+    setArmed(null)
+  }
+  if (landing && !row && ring) setRing(null)
+  useLayoutEffect(() => {
+    if (!landing || (landing.switching && (filter.kind !== 'all' || picking))) return
+    clearApprStep()
+    if (!row) return
+    const index = shownRows.indexOf(row)
+    askApprRing({ personId: row.line.personId, date: row.line.from, stepKey: row.key })
+    const sc = scrollRef.current
+    const el = sc?.querySelectorAll<HTMLElement>('.appr-line')[index]
+    if (!sc || !el) return
+    const top = (phone ? document.querySelector('.topbar') : sc.querySelector('.appr-cols'))?.getBoundingClientRect().bottom ?? 0
+    const bottom = phone ? window.innerHeight : sc.getBoundingClientRect().bottom
+    const r = el.getBoundingClientRect()
+    if (!verticallyInView(r, top, bottom)) el.scrollIntoView?.({ block: 'center', inline: 'nearest' })
+  }, [landing, filter.kind, picking, row, shownRows, phone])
   const toApprove = shownRows.filter(r => !r.lit && r.msg?.kind !== 'stale')
   /* ARMED for exactly the lines shown when it was pressed — anything else and it is not armed (A4) */
   const sig = toApprove.map(r => `${r.key}:${recIds(r.line).join(',')}`).join('|')
@@ -329,33 +335,34 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
      saying more stood above (on main the chips scrolled away with the page, so a new list always showed from its top).
      `keepPlace`: a range's first day pressed, the calendar still open — nothing moves under the finger (2 Sep 26). */
   const setFilter = (f: Filter, keepPlace = false) => {
-    rowsRef.current = { period: st.period.id, rows: rowsRef.current.rows.filter(r => !r.lit && r.msg?.kind !== 'stale') }
+    visit.current = new WeakMap()
+    rowsRef.current = { period: periodId, rows: rowsRef.current.rows.filter(r => !r.lit && r.msg?.kind !== 'stale') }
     setFilterRaw(f); setArmed(null); setTick(t => t + 1)
     if (!keepPlace) listTop()
   }
 
   const apply = (targets: Row[], to: DecideTo) => {
+    const start = commandStream().length
     const out = decideRequests(targets.map(r => ({ personId: r.line.personId, parts: r.line.parts, to })))
+    if (out.some(o => o.kind === 'done')) {
+      for (const step of commandStream().slice(start)) if (step.type === 'lw.decide') visit.current.set(step, 'page')
+      setRing(old => old?.center ? old : null)
+    }
     const next = rowsRef.current.rows.slice()
+    const positions = new Map(next.map((r, i) => [r.key, i]))
     targets.forEach((r, i) => {
       const o = out[i]!
-      const ix = next.findIndex(x => x.key === r.key)
-      if (ix < 0) return
+      const ix = positions.get(r.key)
+      if (ix === undefined) return
       const row = { ...next[ix]! }
       if (o.kind === 'done') {
         row.line = { ...row.line, parts: o.parts }
-        row.ids = new Set([...row.ids, ...o.parts.map(p => p.recId).filter((x): x is string => !!x)])
         if (to === 'pending') delete row.lit; else row.lit = to
-        /* the decision and the parts it left, newest first — what an Undo or Redo is read against (M3). EVERY one is kept,
-           not one a light (the fixes' round 2, R2-3): each approval is a leave of its own, so Approve, Refuse, Approve lost
-           the first approval, and two Undos found no decision standing though the record held it. An older one stands only
-           where the record holds exactly its records again. */
-        if (to !== 'pending') row.forms = [{ lit: to, parts: o.parts }, ...(row.forms ?? [])]
         delete row.msg
       } else row.msg = { kind: o.kind, why: o.why }
       next[ix] = row
     })
-    rowsRef.current = { period: st.period.id, rows: next }
+    rowsRef.current = { period: periodId, rows: next }
     setArmed(null); setTick(t => t + 1)
   }
   const press = (r: Row, to: Exclude<DecideTo, 'pending'>) => apply([r], r.lit === to ? 'pending' : to)
@@ -368,31 +375,34 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
      for six seconds and is brought into view; where the dates picked hide it, every line is shown first. Taken once, after
      the render that drew the rows has committed (the rows as drawn — `rowsRef`), never in a render React may throw away. */
   const navV = useSyncExternalStore(subscribeLwNav, lwNavVersion, lwNavVersion)
-  const [ringKey, setRingKey] = useState<string | null>(null)
+  const ringKey = ring?.key
   useEffect(() => {
     if (!shown || !apprRingAsked()) return
     const a = takeApprRing()!
     /* his lines holding that day — the one of the clash's own bid first, where it names one (two bids of his on one day) */
     const onDay = rowsRef.current.rows.filter(x => x.msg?.kind !== 'stale' && x.line.personId === a.personId && x.line.parts.some(p => p.date === a.date))
     /* …by the bid's own record first (the fixes' narrow read, its 1: the code names the bid only against work), then its code */
-    const r = onDay.find(x => a.reqId != null && x.line.parts.some(p => p.date === a.date && p.recId === a.reqId))
+    const r = a.stepKey ? onDay.find(x => x.key === a.stepKey)
+      : onDay.find(x => a.reqId != null && x.line.parts.some(p => p.date === a.date && p.recId === a.reqId))
       ?? onDay.find(x => a.code != null && x.line.parts.some(p => p.date === a.date && p.code === a.code)) ?? onDay[0]
     if (!r) return
     if (!inFilter(r.line, filter, seen, mePid)) {
       /* every line shown, as a press on All does (`setFilter`) */
-      rowsRef.current = { period: st.period.id, rows: rowsRef.current.rows.filter(x => !x.lit && x.msg?.kind !== 'stale') }
+      visit.current = new WeakMap()
+      rowsRef.current = { period: periodId, rows: rowsRef.current.rows.filter(x => !x.lit && x.msg?.kind !== 'stale') }
       // eslint-disable-next-line react-doctor/no-adjust-state-on-prop-change -- the answer to an ask from outside the page (the clash note's link, taken once from lwnav), not to a prop: a render may not take the ask, so it is taken here after the rows it looks in have committed
       setFilterRaw({ kind: 'all' }); setArmed(null); setTick(t => t + 1)
     }
-    setRingKey(r.key)
+    // Undo has already brought the line into view if needed (D672). Restart even on the same line.
+    setRing({ key: r.key, center: !a.stepKey })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when an ask arrives (the nav's version) or the page comes up; the filter and the rows are read as they stand then
   }, [navV, shown])
   useEffect(() => {
-    if (!ringKey) return
-    document.querySelector<HTMLElement>('#page-leavewar .appr-line.lw-ring, .appr-line.lw-ring')?.scrollIntoView?.({ block: 'center' })
-    const t = setTimeout(() => setRingKey(null), 6000)
+    if (!ring) return
+    if (ring.center) document.querySelector<HTMLElement>('#page-leavewar .appr-line.lw-ring, .appr-line.lw-ring')?.scrollIntoView?.({ block: 'center' })
+    const t = setTimeout(() => setRing(null), 6000)
     return () => clearTimeout(t)
-  }, [ringKey])
+  }, [ring])
   /* a request's dates → the Grid, the day ringed, the slim bar up (8.5); a man with no row on the grid → his person window.
      The "also" lines' dates the same (D1231's reading): a withdrawn bid's day ringed, nothing in it. */
   const openAt = (personId: string, date: string) => {
@@ -459,8 +469,11 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
             with nothing new they would say the pending ones came since he last looked */}
         {pendingRows.length} pending{newCount ? ` · ${newCount} new` : ''}{!phone && prev && newCount ? ` since you last looked, ${dow(isoOf(prev))} ${dm(isoOf(prev))} ${placedWords(prev).split(' ').pop()}` : ''}
       </span>
+      {/* (asks first where "Selected days" or the Required panel, still up under this page, would lose two boxes — the
+          period switched drops it: G1-fix3 item 4, sheetask.ts askWarSwitch, the card at this button; the period still one
+          of the squadron's after his Discard, before the panel closes — G1-fix5 item 5, as the Period picker) */}
       {elsewhere.map(e => (
-        <button key={e.warId} type="button" className="appr-elsewhere" data-testid="appr-elsewhere" onClick={() => selectWar(e.warId)}>
+        <button key={e.warId} type="button" className="appr-elsewhere" data-testid="appr-elsewhere" onClick={ev => askWarSwitch({ differs: e.warId !== getState().period.id, at: ev.currentTarget, still: () => getState().wars.some(w => w.period.id === e.warId) }, () => selectWar(e.warId))}>
           {/* on a phone "+2 in JAN – DEC 27 ›" — the period's own name, "pending" dropped — so it stands on the title's line
               (his D1444); the desktop keeps its words */}
           +{e.n}{phone ? '' : ' pending'} in {e.name} ›

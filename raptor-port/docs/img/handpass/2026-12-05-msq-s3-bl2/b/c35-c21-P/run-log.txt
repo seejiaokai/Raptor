@@ -1,0 +1,5 @@
+v2 · lot c35-c21-P · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\b\c35-c21-P · 2026-12-05T17:33:38.779Z
+  signed in ad9 
+  [RECORD] C21-P-kestrel-gives-hunter-plan-149 :: {"notes":["Saved"],"where":{"page":"admin","picked":null,"bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":"UsersSign-in and roster›"}}
+  [RECORD] C21-P-one-squadron-bell :: {"lines":[],"show":[],"numberColumn":false}
+  lot end

@@ -1,0 +1,697 @@
+{
+ "lot": "a9-keys-chromium",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:16:28.084Z",
+ "results": [
+  {
+   "id": "C9-tab-to-Display",
+   "verdict": "RECORD",
+   "saw": {
+    "stops": 7,
+    "at": {
+     "tag": "BUTTON",
+     "tid": null,
+     "cls": "adm-cat",
+     "text": "DisplaySquadron colours›",
+     "outline": "solid 2px rgb(59, 198, 232)",
+     "shadow": "none",
+     "y": 441,
+     "inView": true
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C9-enter-opens-display",
+   "verdict": "RECORD",
+   "saw": {
+    "open": true,
+    "focus": {
+     "tag": "BUTTON",
+     "tid": null,
+     "cls": "adm-cat on",
+     "text": "DisplaySquadron colours›",
+     "outline": "solid 2px rgb(59, 198, 232)",
+     "shadow": "none",
+     "y": 441,
+     "inView": true
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C9-tab-to-row149",
+   "verdict": "RECORD",
+   "saw": {
+    "stops": 2,
+    "at": {
+     "tag": "BUTTON",
+     "tid": null,
+     "cls": "dsp-rowbtn",
+     "text": "149",
+     "outline": "solid 2px rgb(59, 198, 232)",
+     "shadow": "none",
+     "y": 252,
+     "inView": true
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C9 Enter on row 149 opens it",
+   "verdict": "PASS",
+   "saw": {
+    "open": "149",
+    "hue": {
+     "v": 46,
+     "min": 0,
+     "max": 359
+    },
+    "light": {
+     "v": 52,
+     "min": 44,
+     "max": 88
+    },
+    "save": {
+     "lit": false
+    },
+    "reset": {
+     "lit": false
+    },
+    "focus": "dsp-rowbtn"
+   },
+   "pics": []
+  },
+  {
+   "id": "C9-space-on-row",
+   "verdict": "RECORD",
+   "saw": {
+    "open": null,
+    "focus": "dsp-rowbtn"
+   },
+   "pics": []
+  },
+  {
+   "id": "C9 Space toggles the row (closed then open again)",
+   "verdict": "PASS",
+   "saw": {
+    "afterSpace": null,
+    "now": "149"
+   },
+   "pics": []
+  },
+  {
+   "id": "C9 Tab from the row reaches Colour and the stop wears a ring",
+   "verdict": "PASS",
+   "saw": {
+    "tag": "INPUT",
+    "tid": "display-hue",
+    "cls": "dsp-range",
+    "text": "",
+    "outline": "solid 2px rgb(59, 198, 232)",
+    "shadow": "none",
+    "y": 321,
+    "inView": true
+   },
+   "pics": []
+  },
+  {
+   "id": "C9-colour-keys",
+   "verdict": "RECORD",
+   "saw": {
+    "ArrowRight": {
+     "v": [
+      46,
+      49
+     ],
+     "min": 0,
+     "max": 359,
+     "sw": "rgb(212, 183, 54)",
+     "pv": "rgb(212, 183, 54)",
+     "pageMoved": false,
+     "save": true
+    },
+    "ArrowLeft": {
+     "v": [
+      49,
+      48
+     ],
+     "min": 0,
+     "max": 359,
+     "sw": "rgb(212, 180, 54)",
+     "pv": "rgb(212, 180, 54)",
+     "pageMoved": false,
+     "save": true
+    },
+    "Home": {
+     "v": [
+      48,
+      0
+     ],
+     "min": 0,
+     "max": 359,
+     "sw": "rgb(226, 121, 121)",
+     "pv": "rgb(226, 121, 121)",
+     "pageMoved": false,
+     "save": true
+    },
+    "End": {
+     "v": [
+      0,
+      359
+     ],
+     "min": 0,
+     "max": 359,
+     "sw": "rgb(226, 121, 122)",
+     "pv": "rgb(226, 121, 122)",
+     "pageMoved": false,
+     "save": true
+    },
+    "PageUp": {
+     "v": [
+      359,
+      359
+     ],
+     "min": 0,
+     "max": 359,
+     "sw": "rgb(226, 121, 122)",
+     "pv": "rgb(226, 121, 122)",
+     "pageMoved": false,
+     "save": true
+    },
+    "PageDown": {
+     "v": [
+      359,
+      323
+     ],
+     "min": 0,
+     "max": 359,
+     "sw": "rgb(226, 121, 186)",
+     "pv": "rgb(226, 121, 186)",
+     "pageMoved": false,
+     "save": true
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C9 arrows move the slider and never the page; row and preview follow",
+   "verdict": "PASS",
+   "saw": {
+    "moved": []
+   },
+   "pics": []
+  },
+  {
+   "id": "C9 Enter on a slider does nothing",
+   "verdict": "PASS",
+   "saw": {
+    "st": {
+     "open": "149",
+     "hue": {
+      "v": 323,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 68,
+      "min": 67,
+      "max": 88
+     },
+     "save": {
+      "lit": true
+     },
+     "reset": {
+      "lit": true
+     },
+     "focus": "display-hue"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C9-tab-to-brightness",
+   "verdict": "RECORD",
+   "saw": {
+    "tag": "INPUT",
+    "tid": "display-light",
+    "cls": "dsp-range",
+    "text": "",
+    "outline": "solid 2px rgb(59, 198, 232)",
+    "shadow": "none",
+    "y": 383,
+    "inView": true
+   },
+   "pics": []
+  },
+  {
+   "id": "C9-brightness-keys",
+   "verdict": "RECORD",
+   "saw": {
+    "ArrowRight": {
+     "v": [
+      68,
+      71
+     ],
+     "min": 67,
+     "max": 88,
+     "sw": "rgb(229, 133, 192)",
+     "pv": "rgb(229, 133, 192)",
+     "pageMoved": false,
+     "save": true
+    },
+    "ArrowLeft": {
+     "v": [
+      71,
+      70
+     ],
+     "min": 67,
+     "max": 88,
+     "sw": "rgb(228, 129, 190)",
+     "pv": "rgb(228, 129, 190)",
+     "pageMoved": false,
+     "save": true
+    },
+    "Home": {
+     "v": [
+      70,
+      67
+     ],
+     "min": 67,
+     "max": 88,
+     "sw": "rgb(225, 116, 184)",
+     "pv": "rgb(225, 116, 184)",
+     "pageMoved": false,
+     "save": true
+    },
+    "End": {
+     "v": [
+      67,
+      88
+     ],
+     "min": 67,
+     "max": 88,
+     "sw": "rgb(244, 205, 229)",
+     "pv": "rgb(244, 205, 229)",
+     "pageMoved": false,
+     "save": true
+    },
+    "PageUp": {
+     "v": [
+      88,
+      88
+     ],
+     "min": 67,
+     "max": 88,
+     "sw": "rgb(244, 205, 229)",
+     "pv": "rgb(244, 205, 229)",
+     "pageMoved": false,
+     "save": true
+    },
+    "PageDown": {
+     "v": [
+      88,
+      86
+     ],
+     "min": 67,
+     "max": 88,
+     "sw": "rgb(242, 196, 225)",
+     "pv": "rgb(242, 196, 225)",
+     "pageMoved": false,
+     "save": true
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C9 Brightness held at both ends stays in its range",
+   "verdict": "PASS",
+   "saw": {
+    "atMax": {
+     "v": 88,
+     "min": 67,
+     "max": 88
+    },
+    "atMin": {
+     "v": 67,
+     "min": 67,
+     "max": 88
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C9-tab-to-save",
+   "verdict": "RECORD",
+   "saw": {
+    "tag": "BUTTON",
+    "tid": "display-save",
+    "cls": "abtn primary",
+    "text": "Save",
+    "outline": "solid 2px rgb(59, 198, 232)",
+    "shadow": "none",
+    "y": 422,
+    "inView": true
+   },
+   "pics": []
+  },
+  {
+   "id": "C9-after-save",
+   "verdict": "RECORD",
+   "saw": {
+    "st": {
+     "open": "149",
+     "hue": {
+      "v": 323,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 67,
+      "min": 67,
+      "max": 88
+     },
+     "save": {
+      "lit": false
+     },
+     "reset": {
+      "lit": true
+     },
+     "focus": "BODY"
+    },
+    "focus": {
+     "tag": "BODY",
+     "tid": null,
+     "cls": "",
+     "text": "142TALONEdit ScheduleView-only",
+     "outline": "none 3px rgb(241, 244, 247)",
+     "shadow": "none",
+     "y": 0,
+     "inView": true
+    },
+    "note": "where the keys are after Save (the button they were on greys)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C9-escape-after-save",
+   "verdict": "RECORD",
+   "saw": {
+    "openBefore": "149",
+    "open": "149",
+    "focus": "BODY",
+    "info": {
+     "tag": "BODY",
+     "tid": null,
+     "cls": "",
+     "text": "142TALONEdit ScheduleView-only",
+     "outline": "none 3px rgb(241, 244, 247)",
+     "shadow": "none",
+     "y": 0,
+     "inView": true
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C9-tab-back-to-row149",
+   "verdict": "RECORD",
+   "saw": {
+    "n": 26,
+    "at": {
+     "tag": "BUTTON",
+     "tid": null,
+     "cls": "dsp-rowbtn",
+     "text": "149",
+     "outline": "solid 2px rgb(59, 198, 232)",
+     "shadow": "none",
+     "y": 252,
+     "inView": true
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C9-tab-to-reset",
+   "verdict": "RECORD",
+   "saw": {
+    "n": 3,
+    "f": {
+     "tag": "BUTTON",
+     "tid": "display-reset",
+     "cls": "abtn",
+     "text": "Reset",
+     "outline": "solid 2px rgb(59, 198, 232)",
+     "shadow": "none",
+     "y": 422,
+     "inView": true
+    },
+    "st": {
+     "open": "149",
+     "hue": {
+      "v": 323,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 67,
+      "min": 67,
+      "max": 88
+     },
+     "save": {
+      "lit": false
+     },
+     "reset": {
+      "lit": true
+     },
+     "focus": "display-reset"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C9-after-reset",
+   "verdict": "RECORD",
+   "saw": {
+    "st": {
+     "open": "149",
+     "hue": {
+      "v": 46,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 52,
+      "min": 44,
+      "max": 88
+     },
+     "save": {
+      "lit": false
+     },
+     "reset": {
+      "lit": false
+     },
+     "focus": "BODY"
+    },
+    "focus": {
+     "tag": "BODY",
+     "tid": null,
+     "cls": "",
+     "text": "142TALONEdit ScheduleView-only",
+     "outline": "none 3px rgb(241, 244, 247)",
+     "shadow": "none",
+     "y": 0,
+     "inView": true
+    },
+    "swatch": "rgb(212, 175, 55)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C9 Reset from the keys puts 149 on its starting gold",
+   "verdict": "PASS",
+   "saw": {
+    "sw": "rgb(212, 175, 55)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C9-escape-after-reset",
+   "verdict": "RECORD",
+   "saw": {
+    "st": {
+     "open": "149",
+     "hue": {
+      "v": 46,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 52,
+      "min": 44,
+      "max": 88
+     },
+     "save": {
+      "lit": false
+     },
+     "reset": {
+      "lit": false
+     },
+     "focus": "BODY"
+    },
+    "info": {
+     "tag": "BODY",
+     "tid": null,
+     "cls": "",
+     "text": "142TALONEdit ScheduleView-only",
+     "outline": "none 3px rgb(241, 244, 247)",
+     "shadow": "none",
+     "y": 0,
+     "inView": true
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C9-tab-after-reset-escape",
+   "verdict": "RECORD",
+   "saw": {
+    "tag": "BODY",
+    "tid": null,
+    "cls": "",
+    "text": "142TALONEdit ScheduleView-only",
+    "outline": "none 3px rgb(241, 244, 247)",
+    "shadow": "none",
+    "y": 0,
+    "inView": true
+   },
+   "pics": []
+  },
+  {
+   "id": "C9 Escape closes the row and puts the keys on row 149",
+   "verdict": "PASS",
+   "saw": {
+    "st": {
+     "open": null,
+     "hue": null,
+     "light": null,
+     "save": null,
+     "reset": null,
+     "focus": "dsp-rowbtn"
+    },
+    "info": {
+     "tag": "BUTTON",
+     "tid": null,
+     "cls": "dsp-rowbtn",
+     "text": "149",
+     "outline": "solid 2px rgb(59, 198, 232)",
+     "shadow": "none",
+     "y": 252,
+     "inView": true
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C9-scrolled-page",
+   "verdict": "RECORD",
+   "saw": {
+    "scrollBefore": 120,
+    "afterFocus": 120,
+    "afterArrows": 120,
+    "info": {
+     "tag": "INPUT",
+     "tid": "display-hue",
+     "cls": "dsp-range",
+     "text": "",
+     "outline": "solid 2px rgb(59, 198, 232)",
+     "shadow": "none",
+     "y": 201,
+     "inView": true
+    },
+    "st": {
+     "open": "149",
+     "hue": {
+      "v": 50,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 52,
+      "min": 42,
+      "max": 88
+     },
+     "save": {
+      "lit": true
+     },
+     "reset": {
+      "lit": true
+     },
+     "focus": "display-hue"
+    },
+    "topbarOverFocus": "nothing over it"
+   },
+   "pics": []
+  },
+  {
+   "id": "C9-all-stops",
+   "verdict": "RECORD",
+   "saw": {
+    "stops": [
+     "BUTTON:adm-cat on:UsersSign-in and roster›",
+     "BUTTON:adm-jump on:People 61",
+     "BUTTON:adm-jump:From other squadrons 0",
+     "BUTTON:adm-cat:SquadronsPlaces›",
+     "BUTTON:adm-cat:Squadron configDuty, day & wav",
+     "BUTTON:adm-cat:DataStorage & cleanup›",
+     "BUTTON:adm-cat:DisplaySquadron colours›",
+     "BUTTON:dsp-rowbtn:142",
+     "BUTTON:dsp-rowbtn:149",
+     "INPUT:display-hue:",
+     "INPUT:display-light:",
+     "BUTTON:display-save:Save",
+     "BUTTON:display-reset:Reset",
+     "BODY::142TALONEdit ScheduleView-only",
+     "BUTTON:sqm-btn:142TALON",
+     "A::Edit Schedule",
+     "A::View-only Sched",
+     "A::Inputs",
+     "A::Quals",
+     "A::Logic",
+     "A::Leave War",
+     "A::Tracker",
+     "A::Help",
+     "A:on:Admin",
+     "BUTTON:fastsync:Sync · slow",
+     "BUTTON:bellbtn:",
+     "BUTTON:abtn:Insights",
+     "BUTTON:abtn ghost:Logout",
+     "BUTTON:abtn rolechip tgl admin:Saber · Admin",
+     "BUTTON:adm-cat:UsersSign-in and roster›",
+     "BUTTON:adm-jump:People 61",
+     "BUTTON:adm-jump:From other squadrons 0",
+     "BUTTON:adm-cat:SquadronsPlaces›",
+     "BUTTON:adm-cat:Squadron configDuty, day & wav",
+     "BUTTON:adm-cat:DataStorage & cleanup›",
+     "BUTTON:adm-cat on:DisplaySquadron colours›",
+     "BUTTON:dsp-rowbtn:142",
+     "BUTTON:dsp-rowbtn:149",
+     "INPUT:display-hue:",
+     "INPUT:display-light:",
+     "BUTTON:display-reset:Reset"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

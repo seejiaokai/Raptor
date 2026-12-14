@@ -1,0 +1,37 @@
+v1 · lot c26-D · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\b\c26-D · 2026-12-05T17:22:27.811Z
+  signed in ad 
+  world: Hunter plan 149 ["Saved"]
+  world: 150 made ["Saved"] ["142","149","150"]
+  [RECORD] setup-D-kestrel-plan-142 :: {"n":["Saved"]}
+  signed in ad2 
+  [FAIL] C31-D-fresh :: {"undo":null,"redo":null}
+  [PASS] C31-D-undo-grey-after-save :: {"u1":{"undo":{"title":"Undo","disabled":true},"redo":{"title":"Redo","disabled":true}},"rows":{"142":{"text":"rgb(242, 140, 40)","sw":"rgb(242, 140, 40)","box":"rgba(242, 140, 40, 0.16)"},"149":{"text":"rgb(54, 212, 54)","sw":"rgb(54, 212, 54)","box":"rgba(54, 212, 54, 0.16)"}},"st":{"open":"149","hue":{"v":120,"min":0,"max":359},"light":{"v":52,"min":42,"max":88},"save":{"lit":false},"reset":{"l
+  [RECORD] C32-D-remark-made :: {"box":"DIV.ah-note txed","ud":{"undo":{"title":"Undo — a day note","disabled":false},"redo":{"title":"Redo","disabled":true}}}
+  [RECORD] C32-D-after-save :: {"u2":{"undo":{"title":"Undo — a day note","disabled":false},"redo":{"title":"Redo","disabled":true}},"rows":{"142":{"text":"rgb(242, 140, 40)","sw":"rgb(242, 140, 40)","box":"rgba(242, 140, 40, 0.16)"},"149":{"text":"rgb(62, 163, 214)","sw":"rgb(62, 163, 214)","box":"rgba(62, 163, 214, 0.16)"}}}
+  [FAIL] C32-D-undo-takes-remark-colour-stays :: {"u2":{"undo":{"title":"Undo — a day note","disabled":false},"redo":{"title":"Redo","disabled":true}},"u3":{"undo":{"title":"Undo","disabled":true},"redo":{"title":"Redo — a day note","disabled":false}},"before149":{"text":"rgb(62, 163, 214)","sw":"rgb(62, 163, 214)","box":"rgba(62, 163, 214, 0.16)"},"note":"Undid: a day note"}
+  [FAIL] C32-D-redo-brings-remark-colour-stays :: {"u4":{"undo":{"title":"Undo — a day note","disabled":false},"redo":{"title":"Redo","disabled":true}}}
+  [RECORD] C33-D-redo-after-save :: {"remarkMade":{"undo":{"title":"Undo — a day note","disabled":false},"redo":{"title":"Redo","disabled":true}},"afterUndo":{"undo":{"title":"Undo — a day note","disabled":false},"redo":{"title":"Redo — a day note","disabled":false}},"afterSave":{"undo":{"title":"Undo — a day note","disabled":false},"redo":{"title":"Redo — a day note","disabled":false}},"rows":{"142":{"text":"rgb(244, 72, 244)","sw"
+  [RECORD] C33-D-redo-pressed :: {"ud":{"undo":{"title":"Undo — a day note","disabled":false},"redo":{"title":"Redo","disabled":true}},"rows":{},"where":{"page":"editsched","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":null}}
+  [RECORD] C34-D-undo-with-slide :: {"before":{"st":{"open":"149","hue":{"v":60,"min":0,"max":359},"light":{"v":54,"min":38,"max":88},"save":{"lit":true},"reset":{"lit":true},"focus":"display-hue"},"rows":{"142":{"text":"rgb(244, 72, 244)","sw":"rgb(244, 72, 244)","box":"rgba(244, 72, 244, 0.16)"},"149":{"text":"rgb(214, 214, 62)","sw":"rgb(214, 214, 62)","box":"rgba(214, 214, 62, 0.16)"}},"ud":{"undo":{"title":"Undo — a day note","
+  [RECORD] C34-D-redo-with-slide :: {"st":{"open":null,"hue":null,"light":null,"save":null,"reset":null,"focus":"BODY"},"ud":{"undo":{"title":"Undo — a day note","disabled":false},"redo":{"title":"Redo","disabled":true}},"where":{"page":"editsched","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":null}}
+  signed in ad2 
+  signed in ad9 
+  signed in ad 
+  signed in ad2 
+  [PASS] C26-D-his-alone :: {"hunterGreen":"rgb(62, 214, 62)","kestrelBefore":"rgb(212, 175, 55)","kestrelAfter":"rgb(223, 108, 223)","saber149":"rgb(212, 175, 55)","hunterBack":"rgb(62, 214, 62)","saberShow":[["142",true,"rgb(59, 198, 232)"],["149",false,"rgb(182, 192, 203)"],["150",false,"rgb(182, 192, 203)"]],"hunterShow":[["142",true,"rgb(244, 72, 244)"],["149",true,"rgb(62, 214, 62)"]],"hunterLineNums":[["rgb(244, 72, 2
+  signed in ad 
+  [PASS] C27-D-saber-after-hunters-slide :: {"landing":{"page":"viewsched","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":null},"rows":[{"num":"142","open":false,"box":"rgba(242, 140, 40, 0.16)","boxText":"rgb(242, 140, 40)","swatch":"rgb(242, 140, 40)"},{"num":"149","open":false,"box":"rgba(212, 175, 55, 0.16)","boxText":"rgb(212, 175, 55)","swatch":"rgb(212, 175, 55)"},{"num":"150","open":false,"box":"rgba(59, 1
+  signed in ad2 
+  signed in ad9 
+  [RECORD] C27-D-kestrel-after-hunters-slide :: {"landing":{"page":"viewsched","picked":"149","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":null},"rows":[{"num":"149","open":false,"box":"rgba(223, 108, 223, 0.16)","boxText":"rgb(223, 108, 223)","swatch":"rgb(223, 108, 223)"},{"num":"142","open":false,"box":"rgba(242, 140, 40, 0.16)","boxText":"rgb(242, 140, 40)","swatch":"rgb(242, 140, 40)"},{"num":"150","open":false,"box":"rgba(59
+  signed in ad2 
+  [RECORD] C27-D-hunter-back :: {"rows":[{"num":"142","open":false,"box":"rgba(244, 72, 244, 0.16)","boxText":"rgb(244, 72, 244)","swatch":"rgb(244, 72, 244)"},{"num":"149","open":false,"box":"rgba(62, 214, 62, 0.16)","boxText":"rgb(62, 214, 62)","swatch":"rgb(62, 214, 62)"}],"st":{"open":null,"hue":null,"light":null,"save":null,"reset":null,"focus":"adm-cat on"}}
+  signed in ad2 
+  signed in ad2 
+  [PASS] C28-D-reload-and-signin-keep-green :: {"green":"rgb(62, 214, 62)","afterReload":"rgb(62, 214, 62)","afterSignin":"rgb(62, 214, 62)","signedInAfterReload":false,"show":[["142",true,"rgb(244, 72, 244)"],["149",true,"rgb(62, 214, 62)"]]}
+  signed in ad 
+  signed in ad 
+  [PASS] C29-D-each-save-keeps-the-others :: {"a1":"rgb(54, 212, 54)|rgb(242, 140, 40)|rgb(59, 130, 246)","a2":"rgb(54, 212, 54)|rgb(203, 116, 247)|rgb(59, 130, 246)","a3":"rgb(54, 212, 54)|rgb(203, 116, 247)|rgb(246, 122, 60)","a4":"rgb(53, 212, 185)|rgb(203, 116, 247)|rgb(246, 122, 60)","a5":"rgb(53, 212, 185)|rgb(203, 116, 247)|rgb(246, 122, 60)","a6":"rgb(53, 212, 185)|rgb(203, 116, 247)|rgb(246, 122, 60)","bellShow":[["142",true,"rgb(59
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+c26-D: 6 PASS · 3 FAIL · 9 RECORD · 0 NOT WALKED

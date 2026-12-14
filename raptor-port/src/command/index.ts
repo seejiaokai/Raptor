@@ -12,7 +12,7 @@ export { isOk, isQueued } from './types'
 
 export {
   commit, onCommit, commandStream, revisionOf,
-  deferEffect, isCommitting, registerGuardedStore, setConflictChecker,
+  deferEffect, isCommitting, isWritingOwnChanges, registerGuardedStore, setConflictChecker,
   commitProjection, isInReducer, commitPhase, CmdRefused, setTxnWrapper, onPipelineBegin, activeEnvelope, isEnlisted,
 } from './commit'
 export type { TxnWrapper, TxnHandle, TxnSavepoint, TxnInfo } from './commit'

@@ -1,0 +1,69 @@
+// @vitest-environment jsdom
+/* fable proof 2 — Escape on a short row whose group is drawn open ONLY because it holds the open row (decision 3): the
+   search that opened "▾ 142" cleared, or the man carried there by a regrouping. Closed, where do the keys go? */
+import { describe, it, expect, afterEach } from 'vitest'
+import { useState } from 'react'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, signInAs, PID, ACCT, SIGN, type Who } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { accountsLoad, saveAccess, sessionFor, signIn } from '../state/accounts'
+import { SESSION, ME, setSession, setMe } from '../state/auth'
+import { unitsLoad } from '../state/units'
+import { notify } from '../state/store'
+import { clearToast } from './toast'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(() => { cleanup(); clearToast(); document.getElementById('toastEl')?.remove(); document.getElementById('srSay')?.remove() })
+
+function Live() { useVersion(); const [s] = useState(true); return <UsersPanel shown={s} /> }
+const reload = () => { unitsLoad(); accountsLoad() }
+function as<T>(who: Who, write: () => T): T {
+  const ps = SESSION, pm = ME
+  const s = sessionFor(signIn(SIGN[who][0], SIGN[who][1]))
+  if (!s) throw new Error(`no ${who}`)
+  setSession(s); setMe(s.pid)
+  try { return write() } finally { setSession(ps); setMe(pm) }
+}
+const under = (u: string, pid: string) => `[data-testid="acc-folds"] .acc-list[data-unit="${u}"] .acc-row[data-person="${pid}"]`
+const onPeople = (pid: string) => `[data-testid="acc-groups"] .acc-row[data-person="${pid}"]`
+const where = (): string => {
+  const a = document.activeElement as HTMLElement | null
+  if (!a || a === document.body) return 'nowhere (the page body)'
+  return a.id ? `#${a.id}` : a.getAttribute('data-fold') ? `heading ${a.getAttribute('data-fold')}` : a.className
+}
+
+describe('fable 2 — Escape where the group stands open only for the open row', () => {
+  it('Kestrel finds "Ranger", opens his row under 142, clears the search (the row and "▾ 142" stay — decision 3), presses Escape: the keys must be on Ranger\'s row or on the 142 heading, never nowhere', async () => {
+    signInAs('kestrel')
+    const page = render(<Live />)
+    const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
+    const find = async (q: string) => { await act(async () => { fireEvent.change($('#accFind')!, { target: { value: q } }) }) }
+    await find('Ranger')
+    await act(async () => { fireEvent.click($(`${under('u142', PID.ranger)} .acc-tap`)!) })
+    await find('')
+    expect($(`${under('u142', PID.ranger)} .acc-edit`), 'premise: still open under 142, the search cleared').not.toBeNull()
+    const cancel = $('#accEdCancel')!
+    cancel.focus()
+    await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) })
+    const got = { closed: !$('.acc-edit'), fold: $('[data-fold="u142"]')!.getAttribute('aria-expanded'), rowDrawn: !!$(under('u142', PID.ranger)), keys: where() }
+    console.log('FABLE-2a', JSON.stringify(got))
+    expect(got.closed).toBe(true)
+    expect(got.keys).not.toBe('nowhere (the page body)')
+  })
+  it('Kestrel opens Hunter on People; Saber takes his Plan of 149 (the page redraws, the row carried under "▾ 142" — R5); Escape: the keys must not be nowhere', async () => {
+    signInAs('kestrel')
+    const page = render(<Live />)
+    const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
+    await act(async () => { fireEvent.click($(`${onPeople(PID.hunter)} .acc-tap`)!) })
+    await act(async () => { expect(as('saber', () => saveAccess(ACCT.hunter, { grants: { u149: 'none' } }))).toBeNull(); reload(); notify() })
+    expect($(`${under('u142', PID.hunter)} .acc-edit`), 'premise: carried under 142, open').not.toBeNull()
+    $('#accEdCancel')!.focus()
+    await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) })
+    const got = { closed: !$('.acc-edit'), fold: $('[data-fold="u142"]')!.getAttribute('aria-expanded'), rowDrawn: !!$(`.acc-row[data-person="${PID.hunter}"]`), keys: where() }
+    console.log('FABLE-2b', JSON.stringify(got))
+    expect(got.closed).toBe(true)
+    expect(got.keys).not.toBe('nowhere (the page body)')
+  })
+})

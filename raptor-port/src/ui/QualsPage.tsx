@@ -12,6 +12,7 @@ import { validate } from '../engine/validate'
 import { HOOKS } from '../engine/hooks'
 import { isAdmin, mayEditQualsOf, mayManageRoster, mayRenameCallsign, mayTickManagement, mayTickScheduler, pageUnit } from '../state/perms'
 import { rosterOf, rosterToday } from '../engine/roster'
+import { unitById } from '../state/units'
 import { catsFor, CALLSIGN_LABEL } from '../state/roster-add'
 import './postout.css'
 import { openAdminUsers } from './adminopen'
@@ -23,6 +24,7 @@ import { notify } from '../state/store'
 import { persistPeople } from '../state/people-settings-commit'
 import { DEFAULT_QUAL_COLS, MGMT_KEY, SCHED_KEY, qualColsOf, setQualColsOf } from '../engine/qualcols'
 import { useVersion } from './useStore'
+import { useGuardCloses, useGuardOpen } from './guard'
 /* ONE LIFT, EVERY DRAG (owner, 6 Sep 26) — the shared drag decoration every
    surface in the app wears. A column is a COMPOSITE thing (a heading and a
    cell per person), so it takes the overlay frame rather than a class. */
@@ -205,8 +207,17 @@ function qualsHead(cols: any[], qSeatView: string, qSort: any, qualsEdit: boolea
    It lives in the LIVE table only and scrolls away with its rows — it is
    deliberately NOT in the frozen mirror (owner, 30 Aug 26 — "there isn't a need
    to freeze this bar"); only the column headers freeze. */
-function qualsGrpRow(qSeatView: string, n: number, colsLen: number) {
+/* A TAB NOBODY IN THE SQUADRON STANDS IN SAYS SO, never a blank table (his D3318, 5 Dec 26 — "Fable's way": the tab is
+   kept at a change of squadron, so 149's WSOs may be nobody — "No WSOs in 149"): the heading row's own place and look,
+   in plain words, the squadron by its bare number (D58). Only with the filter box empty — a search that finds nobody
+   keeps "Assigned WSOs · 0", the box above saying why. */
+const QUALS_NOBODY: Record<string, string> = { FCP: 'No pilots', RCP: 'No WSOs', GND: 'No personnel', ALL: 'No one' }
+function qualsGrpRow(qSeatView: string, n: number, colsLen: number, qSearch = '') {
   const grp = qSeatView === 'FCP' ? 'Assigned pilots' : qSeatView === 'RCP' ? 'Assigned WSOs' : qSeatView === 'GND' ? 'Personnel (ground crew)' : 'Assigned aircrew'
+  if (n === 0 && !qSearch) {
+    const u = qualsPageUnit()
+    return `<tr class="grp"><td colspan="${5 + colsLen}" data-testid="quals-nobody">${QUALS_NOBODY[qSeatView] ?? 'No one'} in ${esc(unitById(u)?.num ?? u)}</td></tr>`
+  }
   return `<tr class="grp"><td colspan="${5 + colsLen}">${grp} · ${n}</td></tr>`
 }
 
@@ -293,7 +304,7 @@ function qualsTable(cols: any[], qSeatView: string, qSort: any, qEditing: boolea
     return `<tr class="${trRo.trim()}"><td class="qname" data-person="${id}" title="${esc(p.name || '')}">${cs}</td><td class="qinitc">${init}</td><td class="qfltc">${flt}</td><td>${lvl}</td>${cells}<td style="text-align:left;color:var(--ink-3)">${LEVELNAME[p.q]}</td></tr>`
   }).join('')
   return qualsHead(cols, qSeatView, qSort, qualsEdit, armDel)
-    + `<tbody>${qualsGrpRow(qSeatView, ids.length, cols.length)}${rows}</tbody>`
+    + `<tbody>${qualsGrpRow(qSeatView, ids.length, cols.length, qSearch)}${rows}</tbody>`
 }
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function, react-doctor/no-giant-component -- the table, its frozen heading row, the pinch and the column drag share one set of refs and the order their effects run in (the pinned row measured after the pinch lets go, the landing flash after the reorder); split, that order would move on a page tuned frame by frame on his iPhone
@@ -497,6 +508,26 @@ export function QualsPage() {
      person`, which puts someone on the roster, and EDIT QUALS, which decides
      which qualifications the whole squadron's LoX carries. */
   const canEditQuals = () => admin && qEditing && qualsEdit
+  /* THE GUARD RAIL (ui/guard.ts). Words in "Add qualification" are saved only by Add or Enter, so while its box is drawn and
+     holds words they count, as a row being edited (D2729 Q2 — §3.2 (i)). The edit mode itself is handed over while it is on,
+     for a door to end at its last step (D2627 A4 — §18.1): editing off, "Edit quals" off, an armed ✕ disarmed — never the
+     words in the box, and never Done's own "Quals saved". */
+  /* (a door closes it by the box's only discard, its words emptied — nothing stored: step KR, D2825) */
+  /* (G1-1: its one box — the words; one box never asks alone, his D3413 144 A) */
+  useGuardOpen('qualsnew', canEditQuals() && newQual.trim() !== '', () => setNewQual(''), undefined, { boxes: 1 })
+  useGuardCloses('qedit', qEditing, () => { setEditing(false); setQualsEdit(false); setArmDel('') })
+  /* WORDS LEFT HIDDEN IN THE BOX ARE DROPPED WHEN THE SQUADRON IN VIEW CHANGES (the orchestrator's call at K0 — §21.1, "K0 —
+     done"; nothing new is drawn): Done, or "✕ Edit quals", hides the box and keeps what was typed in it, and on the same
+     squadron it comes back as before — but the page stays mounted across a pick, and those words, typed for 142, came back
+     in 149's box. Put right while the page is drawn for the new squadron, never an effect a frame late. A box in sight
+     keeps its words: that is the `qualsnew` row's to refuse. */
+  const qualsSqn = qualsPageUnit()
+  const [wordsSqn, setWordsSqn] = useState(qualsSqn)
+  /* …AND THE FILTER BOX EMPTIES WITH THEM (his D3316, 5 Dec 26 "each sqn is separated"; D3318's B: yes as drawn —
+     docs/mock/2026-12-05-switch-clears-pages/ pictures 11 and 14), so the new squadron opens whole. Pilots / WSOs /
+     Personnel / All stays where he left it (D3318's G, "tab kept" — never back to Pilots, never remembered per squadron);
+     a tab nobody in the new squadron stands in says so in plain words (qualsGrpRow). Never kept per squadron (D3317). */
+  if (wordsSqn !== qualsSqn) { setWordsSqn(qualsSqn); if (!canEditQuals()) setNewQual(''); setQSearch('') }
   /* THE TABLE IS DRAWN AGAIN ONLY WHEN WHAT IT SHOWS CHANGED ([KEYBOARD-SCROLL] walker A's A12, 19 Oct 26): React sets a
      `dangerouslySetInnerHTML` again whenever its OBJECT is a new one — not only when the markup differs (probed on the built
      app: the same 48,350 characters set again) — so every repaint of the page, the pinned heading coming and going as
@@ -1215,6 +1246,8 @@ export function QualsPage() {
           <button id="qViewA" className={qSeatView === 'ALL' ? 'on' : ''} aria-pressed={qSeatView === 'ALL'} onClick={() => setSeat('ALL')}>All</button>
         </div>
         <div className="grow"></div>
+        {/* (no mark: the page door asks by itself, as at every page change — but nothing of two boxes can be open on Quals, so in
+            practice it never asks; his D3446, card 156 part 3: "It never asks" — named for his look in the G1-5 report: R9) */}
         {admin && <button className="abtn" id="qAddToggle" title="Add a new person on Admin → Users"
           onClick={() => openAdminUsers({ newPerson: true })}>+ Add person</button>}
       </div>

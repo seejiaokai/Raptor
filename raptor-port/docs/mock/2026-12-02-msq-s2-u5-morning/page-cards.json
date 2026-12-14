@@ -1,0 +1,179 @@
+{
+  "heading": "Admin → Users: 8 questions",
+  "sub": "From the night of 2 Dec 26. **62–66** are about Admin → Users as built today. **67–69** are about the jumps, which are planned but not built yet. Tap a picture to see all of it. Reply with the numbers and your choice, e.g. \"62 A, 66 A\", or \"all as recommended\".",
+  "foot": "Numbers 62–69 carry on from the last questions page (cards up to 61). That page belongs to your other account, so these are on a page of their own.",
+  "cards": [
+    {
+      "n": 62,
+      "kind": "Question · built today",
+      "short": "After a search is cleared, bring his open row back into view?",
+      "rec": "Recommended: yes, scroll to it.",
+      "title": "After he clears a search, should the page bring his open row back into view?",
+      "example": "Kestrel (admin of 149) opens the row of Hunter (admin of 142, who also plans 149) and picks View. Before saving, he searches \"hun\", then clears the search. This happens now and then.",
+      "pics": [
+        {
+          "file": "D:/wt/s232-s2/raptor-port/docs/mock/2026-12-02-msq-s2-u5-morning/m1-0-hun-typed.png",
+          "cap": "Step 1. He types \"hun\" in the search (boxed): Hunter’s open row comes up, with View picked and not saved yet."
+        },
+        {
+          "file": "D:/wt/s232-s2/raptor-port/docs/mock/2026-12-02-msq-s2-u5-morning/m1-a-search-cleared.png",
+          "cap": "Step 2. He clears the search (boxed): the page goes back to its top, and Hunter’s row is nowhere in sight. (This was taken before the postings of card 65 were set up, so all 10 of 149’s men are still under People.)"
+        },
+        {
+          "file": "D:/wt/s232-s2/raptor-port/docs/mock/2026-12-02-msq-s2-u5-morning/m1-b-open-row-further-down.png",
+          "cap": "Step 3. Hunter’s row is still open, View still not saved, about one and a half screens further down, under 142."
+        }
+      ],
+      "a": "The page scrolls to his open row, so his unsaved pick stays in front of him.",
+      "b": "Leave it. The page stays at the top, and the row waits further down, still open."
+    },
+    {
+      "n": 63,
+      "kind": "Question · built today",
+      "short": "What People shows when it is empty and nothing is searched",
+      "rec": "Recommended: no line at all.",
+      "title": "What should People show when it is empty and nothing is searched?",
+      "example": "Mako (admin of 150, its only man) has a posting-out date of 4 Jan. He opens Admin → Users. This is rare: it happens only when every man of a squadron has a posting date coming.",
+      "pics": [
+        {
+          "file": "D:/wt/s232-s2/raptor-port/docs/mock/2026-12-02-msq-s2-u5-morning/m2-nobody-matches.png",
+          "cap": "\"People · 0\". Nothing is searched and no Filter tick is on, yet the page says \"Nobody matches.\" (boxed). Mako is under Outgoing."
+        }
+      ],
+      "a": "Show no line. \"People · 0\" already says it, and no new words are needed.",
+      "b": "Show a short line saying everyone here has a posting date coming. Its exact words would be drawn for you first."
+    },
+    {
+      "n": 64,
+      "kind": "Words · reworded by Fable",
+      "short": "The line under Plan: reworded so it claims no more than Plan gives",
+      "rec": "Recommended: A.",
+      "title": "What should the line under Plan say?",
+      "example": "Kestrel (admin of 149) is on his phone. He opens the row of Hunter (admin of 142) and picks Plan on the 149 line. One grey line under the buttons tells him what Plan will give Hunter. Today it says Hunter gets 149’s “people and their sign-ins” — but Hunter cannot give Plan of 149, make an admin of 149, or change a 149 admin’s sign-in. Those are greyed for him, each with a line saying who can.",
+      "pics": [
+        {
+          "file": "D:/wt/s232-s2/raptor-port/docs/mock/2026-12-02-msq-s2-u5-morning/m3-drawing-vs-built-phone.png",
+          "cap": "Left: the drawing. Right: as built, with today’s line (boxed) — the one being reworded. The heading says 3, not 4, only because the test squadron has 3."
+        }
+      ],
+      "built": "“Full access to 149, every page: its schedule and publishing, its settings, its people and their sign-ins.” (104 letters, two lines on a phone)",
+      "aLabel": "A — recommended",
+      "a": "“Full access to 149, every page, except making its admins, changing their sign-ins or who has Plan.” Your idea: it keeps “Full access” and names the three things he cannot do. 98 letters, so two lines on a phone.",
+      "bLabel": "B",
+      "b": "“Every page of 149: its schedule and publishing, its settings, adding people, members’ sign-ins and View.” Lists only what he can do and leaves the limits to the greyed buttons, but he has to work out what is missing.",
+      "cLabel": "C",
+      "c": "No line here, as drawn. The row stays the drawn height."
+    },
+    {
+      "n": 65,
+      "kind": "Look · built today",
+      "short": "Admin → Squadrons says \"10 people\" where People says 5: what should it count?",
+      "rec": "Recommended: A.",
+      "title": "Admin → Squadrons says \"10 people\" where People says 5. What should 149's count be?",
+      "example": "Kestrel (admin of 149) has 4 men posting out and Heron posting in on 14 Dec. On 2 Dec he looks at Admin → Users, then at Admin → Squadrons. He sees this whenever any man has a posting date coming. Your point (2 Dec): Heron is not 149's until 14 Dec, but 149 can already plan him from 14 Dec, because you plan 1–2 weeks ahead. The app already allows that, and counts him in ALL AVAIL and the Leave War only from 14 Dec.",
+      "pics": [
+        {
+          "file": "D:/wt/s232-s2/raptor-port/docs/mock/2026-12-02-msq-s2-u5-morning/m4-a-users-149.png",
+          "cap": "Admin → Users: People · 5, Outgoing · 4, Incoming · 1 (boxed)."
+        },
+        {
+          "file": "D:/wt/s232-s2/raptor-port/docs/mock/2026-12-02-msq-s2-u5-morning/m4-b-squadrons-149.png",
+          "cap": "Admin → Squadrons: 149 reads \"Home base · 10 people\" (boxed). That is the three groups added together."
+        }
+      ],
+      "built": "Admin → Squadrons counts every one of 149's men, those going and coming included (10). People counts only those not going or coming (5).",
+      "aLabel": "A — recommended",
+      "a": "9 — the men who are 149's today: the 5 under People and the 4 still here until their posting out. Heron is added on 14 Dec. The same rule as ALL AVAIL and the Leave War: a man counts by what he is that day. Planning Heron ahead is not affected.",
+      "bLabel": "B",
+      "b": "10, as built — everyone on 149's list, Heron too, because he can already be planned ahead.",
+      "cLabel": "C",
+      "c": "5 — the same as People."
+    },
+    {
+      "n": 66,
+      "kind": "Look · built today",
+      "short": "A Save that quietly undoes another admin's change",
+      "rec": "Recommended: stop that Save, with the same note.",
+      "title": "A Save that quietly undoes another admin's change. Stop it?",
+      "example": "Kestrel (admin of 149) has the row of Hunter (admin of 142, who plans 149) open, with View picked. Meanwhile Saber (master admin) takes away Hunter's access to 149. Kestrel then opens ▸ 150 to look at something, and presses Save. This is rare: it needs two admins working on the same man within minutes.",
+      "pics": [
+        {
+          "file": "D:/wt/s232-s2/raptor-port/docs/mock/2026-12-02-msq-s2-u5-morning/m5-before-hunter-open.png",
+          "cap": "Kestrel's screen before Saber's change: Hunter's row is open, View picked, not saved (boxed). The moment itself cannot be pictured, because the demo's two windows do not see each other's changes."
+        }
+      ],
+      "built": "Kestrel's Save goes through. Hunter gets View, Saber's change is undone, and neither admin is told. Had Kestrel pressed nothing else first, his Save would have stopped with \"Hunter's row changed while it was open, so nothing was saved. Open it again.\"",
+      "aLabel": "Change — recommended",
+      "a": "Stop this Save too, with the same note. On the page that gives people access, one admin should not quietly undo another's change to the same man.",
+      "bLabel": "Keep as built",
+      "b": "Kestrel gets exactly what he picked."
+    },
+    {
+      "n": 67,
+      "kind": "Question · the jumps, not built yet",
+      "short": "On a desktop, keep the search in reach while he scrolls?",
+      "rec": "Recommended: yes, the top row stays.",
+      "title": "On a desktop, should the search stay in reach while he scrolls?",
+      "example": "Hunter (admin of 142) is at his desk, halfway down his 59 people, and wants to find or add a man. He does this most weeks. On a phone, the search already stays in reach.",
+      "pics": [
+        {
+          "file": "D:/wt/a232-u6/raptor-port/docs/mock/2026-12-02-msq-s2-u6-questions/q1-rec-d-crop.png",
+          "cap": "A (recommended): halfway down the list, the search, Filter and \"+ Add a person\" (ringed) stay under the top bar."
+        },
+        {
+          "file": "D:/wt/a232-u6/raptor-port/docs/mock/2026-12-02-msq-s2-u6-questions/q1-alt-d-crop.png",
+          "cap": "B (as approved): the same place in the list. The search, Filter and \"+ Add a person\" have scrolled away; only the jumps in the left column (ringed) stay."
+        }
+      ],
+      "a": "The top row stays under the top bar, so he can search from anywhere. It costs a band 61px high, about 8% of his window.",
+      "b": "As approved. The row scrolls away with the list, and he scrolls back up about two screens to search.",
+      "meanwhile": "Until you choose: built as B."
+    },
+    {
+      "n": 68,
+      "kind": "Question · the jumps, not built yet",
+      "short": "Which jump is lit at the end of the page?",
+      "rec": "Recommended: it steps on through the last groups.",
+      "title": "Which jump is lit when he scrolls to the end of the page?",
+      "example": "Hunter (admin of 142) scrolls to the foot of his page, a few times a week, to see who is leaving and arriving. The last groups are short, so the end of the page shows the last five of People, then Outgoing, Incoming and From other squadrons, all at once. (The jumps are the short list under Users in the left column; each takes him to its group.)",
+      "pics": [
+        {
+          "file": "D:/wt/a232-u6/raptor-port/docs/mock/2026-12-02-msq-s2-u6-questions/q2-mid-d-crop.png",
+          "cap": "A (recommended), part-way: a little before the end, Outgoing comes onto the screen and \"Outgoing 1\" is lit (ringed)."
+        },
+        {
+          "file": "D:/wt/a232-u6/raptor-port/docs/mock/2026-12-02-msq-s2-u6-questions/q2-rec-d-crop.png",
+          "cap": "A (recommended), at the very end: \"From other squadrons 1\" is lit (ringed), with the last five of People still at the top of the screen."
+        },
+        {
+          "file": "D:/wt/a232-u6/raptor-port/docs/mock/2026-12-02-msq-s2-u6-questions/q2-alt-d-crop.png",
+          "cap": "B: the same end of the page, but \"People 59\" is still lit (ringed), though most of the screen shows the other three groups."
+        }
+      ],
+      "a": "Over the last screenful, the lit jump steps on to Outgoing, then Incoming, then From other squadrons at the very end, so it matches what he is looking at.",
+      "b": "The lit jump is always the group at the top of the screen. At the end, \"People 59\" stays lit, though most of the screen shows the other three groups.",
+      "meanwhile": "Until you choose: built as A."
+    },
+    {
+      "n": 69,
+      "kind": "Question · the jumps, not built yet",
+      "short": "Does the list under Users stay when another Admin page is open?",
+      "rec": "Recommended: yes, it stays.",
+      "title": "When he opens another Admin page, does the list under Users stay?",
+      "example": "Hunter (admin of 142) is at his desk on Admin → Users and presses Squadrons in the left column. He does this a few times a week. It only matters on a desktop: a phone held upright has no left column.",
+      "pics": [
+        {
+          "file": "D:/wt/a232-u6/raptor-port/docs/mock/2026-12-02-msq-s2-u6-questions/q3-stays-d-crop.png",
+          "cap": "A: Squadrons is open, the list stays under Users with no jump lit, and his pointer is still on Squadrons."
+        },
+        {
+          "file": "D:/wt/a232-u6/raptor-port/docs/mock/2026-12-02-msq-s2-u6-questions/q3-gone-d-crop.png",
+          "cap": "B: Squadrons is open, the list has gone, every entry has moved up, and his pointer now stands on Data."
+        }
+      ],
+      "a": "The list stays under Users on every Admin page, so nothing in the left column moves under his pointer. It makes the column about 140px taller on the other pages.",
+      "b": "The list shows only while Users is open. Pressing Squadrons moves every entry below it up about 140px, and leaves his pointer on Data.",
+      "meanwhile": "Until you choose: built as B."
+    }
+  ]
+}

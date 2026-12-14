@@ -1,0 +1,17 @@
+v1 · lot c40b · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\b\c40b · 2026-12-05T17:44:55.354Z
+  signed in ad 
+  world: Hunter plan 149 ["Saved"]
+  [RECORD] C40-selects :: [{"id":"admWipeMode","opts":["before=Anything older than a date","on=A specific date","range=A date range"]},{"id":"admLogMode","opts":["before=Anything older than a date","on=A specific date","range=A date range"]}]
+  [RECORD] C40-1-day :: {"dbx":"datebox is-empty","day":"BUTTON"}
+  [RECORD] C40-1-ready :: {"picked":"before=Anything older than a date","button":"Clear old clutter…","info":{"disabled":false}}
+  [RECORD] C40-1-question :: {"dialog":[],"note":"No old clutter in that period"}
+  [RECORD] C40-1-no-confirm-button :: {"where":"no Yes/Clear button found"}
+  [RECORD] C40-2-day :: {"dbx":"datebox is-empty","day":"BUTTON"}
+  [RECORD] C40-2-ready :: {"picked":"before=Anything older than a date","button":"Clear edit history…","info":{"disabled":false}}
+  [RECORD] C40-2-question :: {"dialog":[],"note":"No edits on record in that period"}
+  [RECORD] C40-2-no-confirm-button :: {"where":"no Yes/Clear button found"}
+  signed in ad 
+  [RECORD] C40-colours-after :: {"survived149":true,"survived142":true,"before":["rgb(54, 212, 54)","rgb(203, 116, 247)"],"after":["rgb(54, 212, 54)","rgb(203, 116, 247)"]}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+c40b: 1 PASS · 0 FAIL · 10 RECORD · 0 NOT WALKED

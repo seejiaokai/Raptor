@@ -1,0 +1,265 @@
+{
+ "lot": "r4",
+ "base": "http://localhost:4788",
+ "dist": "D:/wt/a288-dist-1331cc2ef",
+ "at": "2026-12-05T05:18:50.466Z",
+ "results": [
+  {
+   "id": "R4a Saber (master admin) sends a report from Help: \"Report sent\", listed under \"Bug reports\", and his bell stays dark",
+   "verdict": "PASS",
+   "saw": {
+    "before": {
+     "lit": false,
+     "log": []
+    },
+    "send": {
+     "notes": [
+      "Report sent — thank you"
+     ],
+     "cat": "Inputs & calendar"
+    },
+    "listed": true,
+    "lit": [
+     false,
+     false
+    ],
+    "list": {
+     "head": "1 report, newest first.",
+     "rows": [
+      {
+       "id": "bmrifeoq1xdy4o1",
+       "t": "142Inputs & calendar13/7 07:30 · SaberWalk R4a: Saber's own report from Help.",
+       "isNew": false
+      }
+     ]
+    },
+    "mine": null
+   },
+   "pics": [
+    "R4a-saber-send-0.png",
+    "R4a-saber-send.png",
+    "04-R4a-saber-bar-after.png",
+    "05-R4a-saber-bell-after.png",
+    "06-R4a-saber-bug-reports.png"
+   ]
+  },
+  {
+   "id": "R4d set-up: Kestrel's bell made dark before Osprey's report",
+   "verdict": "RECORD",
+   "saw": {
+    "lit": false,
+    "log": [
+     {
+      "press": 0,
+      "page": "viewsched",
+      "listOpen": true,
+      "lines": [
+       [
+        "Walk Day / Fri 17 Jul / 1 input needs an OIL answer · Kestre",
+        true
+       ],
+       [
+        "Hunter / Mon 13 Jul / Given Plan of 149 · Saber",
+        true
+       ],
+       [
+        "Kestrel / Mon 13 Jul / Given Plan of 150: full access to 150",
+        true
+       ]
+      ],
+      "markAll": true
+     }
+    ]
+   },
+   "pics": [
+    "09-R4d-kestrel-bar-before.png"
+   ]
+  },
+  {
+   "id": "R4b Osprey (149's member) sends a report: \"Report sent\", it stands under \"Your reports\", no \"Bug reports\" list",
+   "verdict": "PASS",
+   "saw": {
+    "send": {
+     "notes": [
+      "Report sent — thank you"
+     ],
+     "cat": "Inputs & calendar"
+    },
+    "mine": [
+     {
+      "id": "bmrifews99z01o4",
+      "t": "Inputs & calendar13/7 07:30Walk R4b: Osprey's report - the week did not scroll.",
+      "isNew": false
+     }
+    ],
+    "list": null
+   },
+   "pics": [
+    "R4b-osprey-send-0.png",
+    "R4b-osprey-send.png"
+   ]
+  },
+  {
+   "id": "R4d Kestrel (149's admin, not a master admin): his bell not lit by Osprey's report and no report line in his list; Help shows no \"Bug reports\" and no \"Your reports\" (he has sent none)",
+   "verdict": "PASS",
+   "saw": {
+    "lit": false,
+    "lines": [
+     "Walk Day / Fri 17 Jul / 1 input needs an OIL answer · Kestrel",
+     "Hunter / Mon 13 Jul / Given Plan of 149 · Saber",
+     "Kestrel / Mon 13 Jul / Given Plan of 150: full access to 150 · Saber"
+    ],
+    "help": {
+     "page": "help",
+     "lead": "Spotted something wrong, or something that could work better? The schedulers see every report.",
+     "mine": null,
+     "list": null,
+     "text": ""
+    }
+   },
+   "pics": [
+    "14-R4d-kestrel-bar-after-osprey.png",
+    "17-R4d-kestrel-bell-list.png",
+    "18-R4d-kestrel-help.png"
+   ]
+  },
+  {
+   "id": "R4b Saber signs in: the bell lit; a press of it opens Help, Osprey's report marked NEW, and the bell is dark",
+   "verdict": "PASS",
+   "saw": {
+    "litBefore": true,
+    "notes": [
+     "1 new bug report"
+    ],
+    "page": "help",
+    "osprey": {
+     "id": "bmrifews99z01o4",
+     "t": "149Inputs & calendarNEW13/7 07:30 · OspreyWalk R4b: Osprey's report - the week did not scroll.",
+     "isNew": true
+    },
+    "saberOwn": {
+     "id": "bmrifeoq1xdy4o1",
+     "t": "142Inputs & calendar13/7 07:30 · SaberWalk R4a: Saber's own report from Help.",
+     "isNew": false
+    },
+    "litAfter": false
+   },
+   "pics": [
+    "19-R4b-saber-bar-lit.png",
+    "20-R4b-saber-bell-lit.png",
+    "R4b-saber-bell-press-0.png",
+    "R4b-saber-bell-press.png",
+    "23-R4b-saber-help-new.png",
+    "24-R4b-saber-bar-dark.png"
+   ]
+  },
+  {
+   "id": "R4b RECORD: Saber's own report (R4a) in the list — marked NEW or not",
+   "verdict": "RECORD",
+   "saw": {
+    "saberOwn": {
+     "id": "bmrifeoq1xdy4o1",
+     "t": "142Inputs & calendar13/7 07:30 · SaberWalk R4a: Saber's own report from Help.",
+     "isNew": false
+    }
+   },
+   "pics": [
+    "23-R4b-saber-help-new.png"
+   ]
+  },
+  {
+   "id": "R4c a report arriving while Saber's Help is open",
+   "verdict": "NOT WALKED",
+   "saw": {
+    "why": "page 1 does not show page 2's report without a reload — the app reads the stored records only when a page opens (walk-scripts.md §3); held by the unit test src/ui/msq-s3-reports.test.tsx, \"a report arriving while Help is open\"",
+    "filedOnP2": {
+     "notes": [
+      "Report sent — thank you"
+     ],
+     "cat": "Inputs & calendar"
+    },
+    "p1Before": {
+     "rows": 2,
+     "lit": false
+    },
+    "p1After": {
+     "rows": [
+      "149Inputs & calendarNEW13/7 07:30 · Ospr",
+      "142Inputs & calendar13/7 07:30 · SaberWa"
+     ],
+     "lit": false
+    },
+    "reads": [
+     {
+      "at": 500,
+      "rows": [
+       "149Inputs & calendarNEW13/7 07:30 · Ospr",
+       "142Inputs & calendar13/7 07:30 · SaberWa"
+      ],
+      "who": "Saber · Admin",
+      "lit": false
+     },
+     {
+      "at": 1500,
+      "rows": [
+       "149Inputs & calendarNEW13/7 07:30 · Ospr",
+       "142Inputs & calendar13/7 07:30 · SaberWa"
+      ],
+      "who": "Saber · Admin",
+      "lit": false
+     },
+     {
+      "at": 3000,
+      "rows": [
+       "149Inputs & calendarNEW13/7 07:30 · Ospr",
+       "142Inputs & calendar13/7 07:30 · SaberWa"
+      ],
+      "who": "Saber · Admin",
+      "lit": false
+     },
+     {
+      "at": 6000,
+      "rows": [
+       "149Inputs & calendarNEW13/7 07:30 · Ospr",
+       "142Inputs & calendar13/7 07:30 · SaberWa"
+      ],
+      "who": "Saber · Admin",
+      "lit": false
+     }
+    ]
+   },
+   "pics": [
+    "28-R4c-p1-saber-help-no-reload.png",
+    "29-R4c-p1-saber-bar.png"
+   ]
+  },
+  {
+   "id": "R4c RECORD: page 1 after a reload — who is signed in, the page, the bell",
+   "verdict": "RECORD",
+   "saw": {
+    "where": {
+     "page": "viewsched",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "lit": true,
+    "badge": "Saber · Admin"
+   },
+   "pics": [
+    "30-R4c-p1-after-reload.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

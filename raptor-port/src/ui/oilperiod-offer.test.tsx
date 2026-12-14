@@ -68,6 +68,20 @@ describe('the day offers to create the leave war period it says is missing', () 
     expect(getState().currentId, 'the new period is the one on screen').toBe(w!.period.id)
   })
 
+  /* WITH BALANCES LEFT UP (the fresh Opus read of [LW-RETURN-KEEPS-SEARCH], F3, 11 Dec 26): since his D3606 a war left
+     from Balances keeps Balances up, and the note's "Open its dates for bidding here" pointed at nothing on screen. The
+     period just made is shown on the grid, where its "Open for bidding" is (interactions.ts showWarGrid) */
+  it('with Balances left up, pressing it lands on the grid, where its dates are opened', async () => {
+    const { lwPage, setBalancesUp } = await import('../leavewar/ui/lwnav')
+    setRole('admin')
+    setBalancesUp(true)
+    draw()
+    offer()!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    expect(view.CURPAGE).toBe('leavewar')
+    expect(lwPage(), 'the grid, not Balances').toBe('grid')
+    setBalancesUp(false)
+  })
+
   /* the words (owner D838, 14 Oct 26 — N31, N32: a fact, then what to do; each dash became a full stop) */
   it('it says the period is created; pressed again, that one already covers the year', () => {
     setRole('admin')

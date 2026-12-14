@@ -1,0 +1,127 @@
+{
+  "heading": "Admin → Users: 1 look",
+  "sub": "Round 4, 5 Dec 26. Every question is answered (85–88, below). **89** is a short thing to try on your iPhone. Tap a picture to see all of it.",
+  "top": "The pictures come from the practice set-up, so names and dates are made up. In each picture the green labels are mine; anything marked “drawn” is a choice not built, drawn over the real screen.",
+  "foot": "Numbers carry on from the last questions page (cards up to 61), which belongs to your other account. Cards 75–84 were answered or taken off on 3 Dec; they are listed below.",
+  "cards": [
+    {
+      "n": 89,
+      "kind": "a look on your iPhone",
+      "tag": "Look",
+      "short": "On your iPhone: a finger on the “Delete …?” card’s words must not pick SANS.",
+      "rec": "Nothing to decide: try it, and tell me if it does not look like the picture.",
+      "title": "A look on your iPhone: a finger on the “Delete …?” card must not pick SANS",
+      "when": "Next time you have the preview open on your iPhone. Two minutes.",
+      "look": {
+        "try": "On the Leave War, post a man out (any man, a date ahead, Overseas Sqn left picked). Tap one of his PO days: his sheet opens. Tap Delete: the card “Delete …?” comes up, covering SANS. Put your finger on the card’s words, where the red circle is in the picture.",
+        "see": "Delete stays picked and the card stays up. Press Cancel: the card goes, Overseas Sqn is lit again and SANS is not picked. (Before the fix, in the iPhone’s browser, that tap picked SANS and saved it.)"
+      },
+      "after": "Afterwards, “Undo post out” on his sheet puts him back.",
+      "pics": [
+        {
+          "file": "c90-look-p.png",
+          "cap": "Your iPhone’s size, on the practice set-up: the sheet of Forge (142’s pilot), the card up, where to put your finger (red circle), and what you should see after the tap."
+        }
+      ]
+    }
+  ],
+  "withdrawn": [
+    {
+      "n": 75,
+      "q": "After picking another squadron, which jump button is lit?",
+      "ans": "My call: the one for the part of the page in view, as after any scroll. I will also look at opening the picked squadron’s Users at its top rather than its end, and show you."
+    },
+    {
+      "n": 76,
+      "q": "A man already posted out of another squadron",
+      "ans": "Now part of 84."
+    },
+    {
+      "n": 80,
+      "q": "Where a man posted out with nothing picked stands",
+      "ans": "No longer needed: from your answer of 3 Dec a man cannot be posted out with nothing picked, so there is no such man."
+    },
+    {
+      "n": 79,
+      "q": "The smallest iPhone zoomed to 200%",
+      "ans": "My call: left as it is; it stays on the list of small-screen faults."
+    },
+    {
+      "n": 81,
+      "q": "A row opened half under the search",
+      "ans": "My call: the row slides just enough to show the man’s name, on your PC and your phone. I will show you."
+    }
+  ],
+  "answered": [
+    {
+      "n": 88,
+      "q": "Shown, as promised on 3 Dec: picking another squadron on Users opens it at its top",
+      "ans": "Kept as built: a picked squadron opens at its top."
+    },
+    {
+      "n": 87,
+      "q": "A question card like “Delete Cobra?”: should a click elsewhere on the sheet close it?",
+      "ans": "A, as recommended: a question card closes on a click anywhere off it, as its Cancel — nothing deleted, the choice still picked. To build."
+    },
+    {
+      "n": 86,
+      "q": "Pressing Incoming from another Admin page with a Filter tick on: should the tick stay when it hides everyone there?",
+      "ans": "B, as recommended: Filter ticks that hide everyone in the group you jump to from another Admin page go; ticks that hide nobody there stay. To build."
+    },
+    {
+      "n": 85,
+      "q": "Another squadron’s list at the foot of Users: should it show where each leaving man is going, or only the date?",
+      "ans": "B, as built: everyone sees where a leaving man is going, beside his date. When moving to another squadron in the app is built, his tag names that squadron, for everyone."
+    },
+    {
+      "n": 84,
+      "q": "Should each other squadron’s list at the foot of Users be laid out like your own — People, Outgoing, Incoming?",
+      "ans": "As recommended: each other squadron’s list laid out like your own — People, Outgoing, Incoming; one list where nobody is moving."
+    },
+    {
+      "n": 83,
+      "q": "Four small spacings differ from the pictures you answered on 2 and 3 Dec — keep as built?",
+      "ans": "As recommended: all four spacings stay as built."
+    },
+    {
+      "n": 82,
+      "q": "A search left typed in Users: should it grey out the buttons under Users on the other Admin pages?",
+      "ans": "As recommended: all four always pressable; a press opens Users with the search cleared."
+    },
+    {
+      "n": 78,
+      "q": "Should your own Undo stop your Save on an open row?",
+      "ans": "As recommended: your own Undo stops the Save too — one rule; pick again."
+    },
+    {
+      "n": 77,
+      "q": "Which changes by another admin should stop your Save on an open row?",
+      "ans": "As recommended: only a change to his sign-in or access stops the Save."
+    },
+    {
+      "n": 74,
+      "q": "Does “no screen reader” cover the whole app?",
+      "ans": "The whole app: nothing is written, checked or asked about for a screen reader; what is already built stays."
+    },
+    {
+      "n": 73,
+      "q": "What should a screen reader call the list under Users?",
+      "ans": "Dropped — you are not building for a screen reader, so the list gets no spoken name."
+    },
+    {
+      "n": 72,
+      "q": "Should another squadron’s heading count a man who has not joined yet?",
+      "ans": "As recommended: “149 · 9 people”, and his row says “posting in 14 Dec”."
+    },
+    {
+      "n": 71,
+      "q": "When People has nobody in it, do its two column heads stay?",
+      "ans": "As recommended: they stay, with no gap under them."
+    },
+    {
+      "n": 70,
+      "q": "On an iPhone zoomed in, how should the jump buttons fit?",
+      "ans": "As recommended: two rows of two, all in sight — one to a row where even that will not fit."
+    }
+  ]
+}

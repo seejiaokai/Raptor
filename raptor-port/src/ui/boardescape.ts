@@ -28,7 +28,7 @@ import { closeScheduler } from './board'
 const TYPING = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]'
 /* what can lie over the board that its own flags do not say: the small menus (+ Block, Templates, the plans selector, a
    jet's stores — `.wavemenu`), the ⋯ menu, the bell's list, a date box's calendar, a movable window, any veiled window */
-const OVER = '.wavemenu, #sbMoreMenu, .bell-list, .dcal-layer:not(.dcal-patch), .floatwin:not([hidden]), .airpop:not([hidden])'
+const OVER = '.wavemenu, #sbMoreMenu, .bell-list:not(.bl-preview), .dcal-layer:not(.dcal-patch), .floatwin:not([hidden]), .airpop:not([hidden])'
 
 /* something stands over the board, and Escape is its to answer */
 export function overBoard(): boolean {
@@ -61,7 +61,7 @@ export function boardEscapeWants(target: EventTarget | null): Want {
    box's calendar or a veiled window, this stands aside. A stop is a control the keys can land on and the eye can see
    (in a browser test — jsdom draws nothing, and there every stop counts). */
 const STOPS = 'button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"]),[contenteditable="true"],[contenteditable=""]'
-const LAYERS = '.wavemenu, #sbMoreMenu, .bell-list, .dcal-layer, .floatwin, .airpop, .modal'
+const LAYERS = '.wavemenu, #sbMoreMenu, .bell-list:not(.bl-preview), .dcal-layer, .floatwin, .airpop, .modal'
 export function keepTabOnBoard(e: KeyboardEvent): void {
   if (e.key !== 'Tab' || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return
   if (SBDAY == null || CURPAGE !== 'editsched' || topSheet()) return

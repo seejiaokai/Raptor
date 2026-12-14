@@ -1,0 +1,39 @@
+c-lib v1 (29 Nov 26) out C:\Users\User\projects\Raptor\raptor-port\docs\img\handpass\2026-11-29-msq-s2-d2826\c
+c-fix v1
+=== A-S35
+  signed in ad Saber
+  signed in ad Saber
+  signed out ad
+  signed in keeper1 
+ROW PASS | A-S35 (reload: only the completed add survives) | d | added ["Keeper added — keeper1 can sign in now"]; taken ["Zulu is already taken — callsigns must be unique"]; after reload: note "", form open false; Keeper [{"unit":"u142","pid":"pmrm383ib8anp5r","from":"2026-07-15","seat":"pilot","q":"C"}]; Dropper 0; Users list Keeper true Dropper false; Zulu "Zulu no sign-in · WSO · CAT OCU"; Quals draws Keeper 9, Dropper 0; keeper1 signs in "Keeper · Member" | A-S35-reloaded-d.png, A-S35-keeper-signed-in-d.png
+  errs []
+=== A-S32
+  signed in ad Saber
+  step: Disposo added [{"unit":"u142","pid":"pmrm3836r7zgu27","from":"2026-07-15","seat":"pilot","q":"C"}]
+  step: archive said ["Disposo archived"] Archive still shown false
+  step: new Disposo said ["Disposo added to the roster — set flight and quals on the Quals page"] [{"unit":"u142","pid":"pmrm386nikkbj6s","from":"2026-07-15","seat":"pilot","q":"C"},{"unit":"u142","pid":"pmrm3836r7zgu27","from":"2026-07-15","seat":"pilot","q":"C"}]
+  step: archived fold ["BUTTON#accArchToggle|▾ Archived · 1","BUTTON#|Disposono sign-in · Pilot · CA"]
+  ERROR TimeoutError: locator.fill: Timeout 30000ms exceeded.
+ROW NOT EXERCISED | A-S32 | d | script stopped: TimeoutError: locator.fill: Timeout 30000ms exceeded. | 
+  errs []
+=== A-S30h
+  signed in ad2 Hunter
+  picked 149 bar 149TALON
+ROW PASS | A-S30 (Hunter, Plan of 149, on 149) | d | add form Role [{"t":"Member","dis":false},{"t":"Admin","dis":true}], its lines ["Only 149's own admins or a master admin can make an admin of 149."]; Kestrel's row: protected line true, sign-in box {"disabled":false,"readOnly":true}, Plan buttons [{"line":"Access to 142","dis":false},{"line":"Access to 150","dis":true}]; Osprey's row: Role [{"t":"Member","dis":false},{"t":"Admin","dis":true},{"t":"Master admin","dis":true}], Plan buttons [{"line":"Access to 142","dis":true},{"line":"Access to 150","dis":true}] (RECORD: the app writes "149's" with a straight apostrophe) | A-S30-hunter-add-roles-fix-d.png, A-S30-hunter-kestrel-fix-d.png, A-S30-hunter-osprey-fix-d.png
+  errs []
+=== A-S30h
+  signed in ad2 Hunter
+  picked 149 bar 149TALON
+ROW PASS | A-S30 (Hunter, Plan of 149, on 149) | p | add form Role [{"t":"Member","dis":false},{"t":"Admin","dis":true}], its lines ["Only 149's own admins or a master admin can make an admin of 149."]; Kestrel's row: protected line true, sign-in box {"disabled":false,"readOnly":true}, Plan buttons [{"line":"Access to 142","dis":false},{"line":"Access to 150","dis":true}]; Osprey's row: Role [{"t":"Member","dis":false},{"t":"Admin","dis":true},{"t":"Master admin","dis":true}], Plan buttons [{"line":"Access to 142","dis":true},{"line":"Access to 150","dis":true}] (RECORD: the app writes "149's" with a straight apostrophe) | A-S30-hunter-add-roles-fix-p.png, A-S30-hunter-kestrel-fix-p.png, A-S30-hunter-osprey-fix-p.png
+  errs []
+=== MOVED6
+  SETUP planted move (host call 1): Saber u142 -> umrm5d8mcdjjmfr from 2026-07-16 ["hmrm8xqp2m862","hmrm8xqp4kn9r"]
+  signed in ad Saber
+ROW FAIL | MOVED 6 (planted move; 150’s page: role Save, Cancel, a second row over a typed one, Undo, his own row) | d | bar 150TALON; "Moverone moverone · Pilot · CAT C MEMBER" -> role Admin ["Saved"] -> "Moverone moverone · Pilot · CAT C ADMIN"; Cancel true; second row: said [], first now "Moverone moverone · Pilot · CAT C ADMIN", second open true; Undo ["Undid: Moverone’s role"] -> "Moverone moverone · Pilot · CAT C MEMBER"; his own row {"disabled":true,"title":"Your own account — another admin can change it"} | MOVED-6-rows-d.png
+  errs []
+=== MOVED6
+  SETUP planted move (host call 1): Saber u142 -> umrm5d8mcdjjmfr from 2026-07-16 ["hmrm8xqz64sfx","hmrm8xqz7ntyr"]
+  signed in ad Saber
+ROW FAIL | MOVED 6 (planted move; 150’s page: role Save, Cancel, a second row over a typed one, Undo, his own row) | p | bar 150TALON; "Moverone moverone · Member · Pilot · CAT C" -> role Admin ["Saved"] -> "Moverone moverone · Admin · Pilot · CAT C"; Cancel true; second row: said [], first now "Moverone moverone · Admin · Pilot · CAT C", second open true; Undo ["Undid: Moverone’s role"] -> "Moverone moverone · Member · Pilot · CAT C"; his own row {"disabled":true,"title":"Your own account — another admin can change it"} | MOVED-6-rows-p.png
+  errs []
+c-fix done

@@ -39,6 +39,7 @@ import { dateOrd } from '../engine/inputs'
 import { fmtDay } from './inputedit'
 import { clickedSurround } from './outside'
 import { useSheetFocus } from './sheetfocus'
+import { useNoTextUndoBehind } from './AskCard'
 
 export function MedClashConfirm({ who, newType, span, clashes, aOrd, bOrd, onSave, onCancel }: {
   who: string
@@ -50,6 +51,9 @@ export function MedClashConfirm({ who, newType, span, clashes, aOrd, bOrd, onSav
   onSave: (choices: string[], keepTail: any[]) => void
   onCancel: () => void
 }) {
+  /* the text-undo keys held while it stands, wherever it opens — the Input window's question, or the medical move's over any
+     page (MedMoveConfirm.tsx): G1-fix5 item 8, as OilConfirm.tsx says; it has no box to type in */
+  useNoTextUndoBehind(true)
   /* keyed by clash index — the forced who-holds-them choice, unset until picked */
   const [choice, setChoice] = useState<Record<number, 'new' | 'old'>>({})
   /* keyed by clash index — the leftover's Remove/Keep, DEFAULT 'remove' (unset reads as remove) */

@@ -1,0 +1,73 @@
+{
+ "e8-d-badge-r": {
+  "drawing_css": [
+   474.0,
+   74.0
+  ],
+  "build_css": [
+   474.0,
+   74.0
+  ],
+  "anchor": "right",
+  "pixels_differing": 290,
+  "share": 0.0021,
+  "regions_css": [
+   {
+    "x": 14,
+    "y": 23,
+    "w": 8,
+    "h": 9,
+    "cells": 26
+   },
+   {
+    "x": 352,
+    "y": 23,
+    "w": 9,
+    "h": 9,
+    "cells": 48
+   },
+   {
+    "x": 422,
+    "y": 23,
+    "w": 8,
+    "h": 9,
+    "cells": 42
+   },
+   {
+    "x": 240,
+    "y": 25,
+    "w": 7,
+    "h": 7,
+    "cells": 38
+   }
+  ]
+ },
+ "e8b-d-badge-149": {
+  "drawing_css": [
+   564.0,
+   74.0
+  ],
+  "build_css": [
+   564.0,
+   74.0
+  ],
+  "anchor": "right",
+  "pixels_differing": 0,
+  "share": 0.0,
+  "regions_css": []
+ },
+ "e8-p-menu-r": {
+  "drawing_css": [
+   335.0,
+   96.0
+  ],
+  "build_css": [
+   335.0,
+   96.0
+  ],
+  "anchor": "left",
+  "pixels_differing": 0,
+  "share": 0.0,
+  "regions_css": []
+ }
+}

@@ -102,6 +102,9 @@ describe("a shared store's first boot: nothing demo, and the first admin", () =>
     })
     expect(unitRows.map(x => x.slice(0, x.indexOf(':'))).sort()).toEqual(['home', 'place', 'unit', 'unitplace'])
     expect(unitRows).toContain('unit:u142')
+    /* (its starting slot, the first, written with it — the boot is not a command, so the commit gate's rule that a new
+       squadron's row carries a slot is never asked of it; it writes one all the same: a pin, chat A282's fix round 1) */
+    expect(JSON.parse(be.peek('settings', 'unit:u142')!)).toEqual({ id: 'u142', num: '142', kind: 'sqn', slot: 1 })
     expect(k.changes).toHaveLength(1)
     const batch = JSON.parse(be.peek('changes', k.changes[0])!)
     expect(batch.type).toBe('boot')

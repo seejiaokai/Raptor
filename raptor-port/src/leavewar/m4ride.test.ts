@@ -13,19 +13,20 @@ import { ELOG } from '../engine/editlog'
 import { initStore as raptorInitStore, notify as raptorNotify, resetSession, writeInputs } from '../state/store'
 import { accountsLoad, signIn, sessionFor } from '../state/accounts'
 import { installGlobalUndo } from '../state/undo-wire'
+import { commandStream } from '../command'
 import { globalUndo } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
 import { NOTICES, noticesFor, noticeWords } from '../state/notices'
 import { noticeSeenLoad } from '../state/noticeseen'
 import { ownershipViolation } from '../state/perms'
 import { setLeaveRemarks } from '../ui/inputedit'
-import { clearCells, getState, initStore as lwInitStore, installDemoCounters, lwHistInit, recordsAt, selectWar, setCell, setPeople, setRequestWords } from './state/store'
+import { setTypedBalance, setBidStates, clearCells, getState, initStore as lwInitStore, installDemoCounters, lwHistInit, recordsAt, selectWar, setCell, setPeople, setRequestWords } from './state/store'
 import { type NoticeRec, type RequestRec } from './engine'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
 import { alsoSince, openWarAt, replacedCarry, wireLeaveWarSync } from './sync'
 import { takeLwAsk } from './ui/lwnav'
-import { figuresOf, linesOfWar, pendingCount, pendingElsewhere } from './approvals'
+import { decisionRows, figuresOf, linesOfWar, pendingCount, pendingElsewhere } from './approvals'
 
 const mem: Record<string, string> = {}
 let PEOPLE0 = ''
@@ -251,4 +252,18 @@ describe('the Approvals figures and the other periods\u2019 count', () => {
     const inNext = linesOfWar(getState().wars.find(w => w.period.id === getState().period.id)!).length
     expect(pendingCount(), 'the tab counts every period').toBe(inFirst + inNext)
   })
+})
+
+it('D4013, D1192 — refusing a two-day grid approval keeps both dates and frees both days', () => {
+  expect(setTypedBalance('bane', 'LVE', 20, 0)).toBe(true)
+  const cells = [D, '2026-02-11'].map(date => ({ personId: 'bane', date }))
+  for (const { date } of cells) expect(setCell('bane', date, 'LL')).toBe(true)
+  expect(setBidStates(cells, 'approved').decided).toBe(2)
+  expect(setBidStates(cells, 'refused').decided).toBe(2)
+  const command = [...commandStream()].reverse().find(c => c.type === 'lw.decide')!
+  const rows = decisionRows(command, 'y2026', [])
+  expect(rows.map(r => {
+    const f = figuresOf(r.line, getState().people.find(p => p.id === 'bane'))
+    return [r.lit, f.days, f.bal?.value]
+  })).toEqual([['refused', 2, 20]])
 })

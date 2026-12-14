@@ -111,11 +111,14 @@ describe('PO2 — overseas: archived on Quals and his account suspended, on the 
     expect(P('bane').archived).toBe(true)
     expect(accountByName('us')!.on).toBe(false)
   })
-  it('"nothing else" (no chip chosen) takes him off the manpower and does nothing more', () => {
-    expect(postOut('bane', TODAY, 'none')).toBe(true)
+  it('a posting with no choice picked is refused, whatever door asks (his D3164, replacing D303\'s "nothing else")', () => {
+    expect(postOutProblem('bane', 'none'), 'said before anything is written').toBeTruthy()
+    expect(postOut('bane', TODAY, 'none')).toBe(false)
+    expect(postOut('bane', TODAY, false), 'the old switch turned off is the same posting').toBe(false)
+    expect(war('bane')!.to, 'no posting written').toBeNull()
+    expect(getState().postOuts.bane).toBeFalsy()
     expect(P('bane').archived).toBeFalsy()
     expect(accountByName('us')!.on).toBe(true)
-    expect(war('bane')!.to).toBe('2026-07-14')
   })
   it('an account an admin suspended by hand is never enabled by the posting coming back', () => {
     const a = accountByName('us')!
@@ -196,12 +199,44 @@ describe('PO9 — SANS: he becomes SANS on the date (D283)', () => {
     expect(P('rocky').san).toBeFalsy()
     expect(P('rocky').sanBy).toBeUndefined()
   })
-  it('turning the posting into "nothing else" after it ran takes the SANS tick back', () => {
+  it('a posting that ran cannot be turned into no choice (his D3164): refused, the SANS tick and the posting stand', () => {
     expect(postOut('rocky', TODAY, 'sans')).toBe(true)
     expect(P('rocky').san).toBe(true)
-    expect(postOut('rocky', TODAY, 'none')).toBe(true)
-    expect(P('rocky').san).toBeFalsy()
-    expect(war('rocky')!.to).toBe('2026-07-14')
+    expect(postOut('rocky', TODAY, 'none')).toBe(false)
+    expect(P('rocky').san).toBe(true)
+    expect(getState().postOuts.rocky.poOutcome).toBe('sans')
+  })
+  /* Fable's read of 4 Dec 26, N1: the cases above that once changed a ran posting to "none" became refusals (his
+     D3164), so nothing said any more that a posting which RAN, given ANOTHER choice on its date, takes back what it
+     made and runs the new one. These three say it (Fable's proof 3, which passed against the same code). */
+  it('a SANS posting that ran, changed ON its date to Overseas Sqn: the SANS tick lifted, he is archived', () => {
+    expect(postOut('rocky', TODAY, 'sans')).toBe(true)
+    expect(P('rocky').san).toBe(true)
+    expect(postOut('rocky', TODAY, 'overseas')).toBe(true)
+    raptorNotify()
+    expect(P('rocky').san, 'the posting’s SANS tick taken back').toBeFalsy()
+    expect(P('rocky').sanBy).toBeUndefined()
+    expect(P('rocky').archived, 'the new choice ran: archived').toBe(true)
+    expect(P('rocky').archivedBy).toBe('po')
+    expect(getState().postOuts.rocky?.poOutcome).toBe('overseas')
+  })
+  it('a SANS posting that ran, changed ON its date to Delete: he is gone', () => {
+    expect(postOut('rocky', TODAY, 'sans')).toBe(true)
+    expect(P('rocky').san).toBe(true)
+    expect(postOut('rocky', TODAY, 'delete')).toBe(true)
+    raptorNotify()
+    expect(P('rocky')?.san, 'the posting’s SANS tick taken back').toBeFalsy()
+    expect(P('rocky')?.deleted, 'the new choice ran: deleted').toBe(true)
+    expect(war('rocky')!.gone).toBe(true)
+  })
+  it('an Overseas Sqn posting still to come, changed to SANS with today’s date: he is SANS, not archived', () => {
+    expect(postOut('rocky', '2026-07-20', 'overseas')).toBe(true)
+    expect(P('rocky').archived).toBeFalsy()
+    expect(postOut('rocky', TODAY, 'sans')).toBe(true)
+    raptorNotify()
+    expect(P('rocky').san).toBe(true)
+    expect(P('rocky').sanBy).toBe('po')
+    expect(P('rocky').archived, 'the Overseas Sqn posting never ran').toBeFalsy()
   })
 })
 

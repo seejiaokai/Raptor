@@ -1,0 +1,21 @@
+
+ RUN  v4.1.10 C:/Users/User/projects/Raptor/raptor-port
+
+stdout | src/state/zz-fable-1.test.ts > zz-fable-1 — a second Undo, after a Redo that left a reader's line out > Mako read; left 149's readers; Undo; Redo (his line left out); back among 149's readers; Undo again: not refused, and no answer to a line it did not take
+   the refused command: undo.restore restore [{"id":"nmrldi1s0au3x","op":"delete","before":"Hunter: View of 150 ended: master admin covers every squadron","after":null},{"id":"nmrldi1s0bxsr","op":"delete","before":"Hunter: Plan of 149 ended: master admin covers every squadron","after":null},{"id":"nmrldi1s0c45l","op":"delete","before":"Hunter: Made a master admin: full access to every squadron","after":null},{"id":"nmrldi1s0d2jd","op":"delete","before":"Kestrel: Plan of 149 ended: made a master admin","after":null},{"id":"nmrlhfidclil1","op":"put","before":null,"after":"Mako: Given Plan of 149 (answers nmrldi1s0ee6l)"}]
+SECOND UNDO ok = false | gate: ["a squadron's Plan line answering no line this Undo or Redo takes back or puts back (notices/nmrlhfidclil1)"] | Mako about Hunter: [] | Hunter master: true
+
+stdout | src/state/zz-fable-1.test.ts > zz-fable-1 — a second Undo, after a Redo that left a reader's line out > …the same where the first Undo answered him (he was still a reader then), and a retry is refused again
+   the refused command: undo.restore restore [{"id":"nmrldi1s0vsex","op":"delete","before":"Hunter: View of 150 ended: master admin covers every squadron","after":null},{"id":"nmrldi1s0w0ua","op":"delete","before":"Hunter: Plan of 149 ended: master admin covers every squadron","after":null},{"id":"nmrldi1s0x7sa","op":"delete","before":"Hunter: Made a master admin: full access to every squadron","after":null},{"id":"nmrldi1s0yzlm","op":"delete","before":"Kestrel: Plan of 149 ended: made a master admin","after":null},{"id":"nmrlhfidc17h6d","op":"put","before":null,"after":"Mako: Given Plan of 149 (answers nmrldi1s0zmap)"}]
+   the refused command: undo.restore restore [{"id":"nmrldi1s0vsex","op":"delete","before":"Hunter: View of 150 ended: master admin covers every squadron","after":null},{"id":"nmrldi1s0w0ua","op":"delete","before":"Hunter: Plan of 149 ended: master admin covers every squadron","after":null},{"id":"nmrldi1s0x7sa","op":"delete","before":"Hunter: Made a master admin: full access to every squadron","after":null},{"id":"nmrldi1s0yzlm","op":"delete","before":"Kestrel: Plan of 149 ended: made a master admin","after":null},{"id":"nmrlhsdc018qup","op":"put","before":null,"after":"Mako: Given Plan of 149 (answers nmrldi1s0zmap)"}]
+B: SECOND UNDO ok = false | gate: ["a squadron's Plan line answering no line this Undo or Redo takes back or puts back (notices/nmrlhfidc17h6d)"] | RETRY ok = false | gate: ["a squadron's Plan line answering no line this Undo or Redo takes back or puts back (notices/nmrlhsdc018qup)"] | Hunter master: true | Mako: ["Mako ← Hunter · Given Plan of 149 · Saber"]
+
+ ❯ |raptor| src/state/zz-fable-1.test.ts (2 tests | 2 failed) 692ms
+     × Mako read; left 149's readers; Undo; Redo (his line left out); back among 149's readers; Undo again: not refused, and no answer to a line it did not take 466ms
+     × …the same where the first Undo answered him (he was still a reader then), and a retry is refused again 222ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  02:05:26
+   Duration  6.66s (transform 4.54s, setup 112ms, import 4.87s, tests 692ms, environment 771ms)
+

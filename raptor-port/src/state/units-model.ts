@@ -23,7 +23,12 @@ export const UNIT_TYPES = ['unit.add', 'unit.place', 'place.set', 'grant.set', '
 
 export type GrantLevel = 'admin' | 'view'
 export type UnitLevel = 'admin' | 'member' | 'view'
-export interface Unit { id: string; num: string; kind: 'sqn'; parent?: string }
+/* `slot` (the bell section's step BL1 — the step-0 read's F3; his D2652 N2 b, D2731 Q3c): the squadron's STARTING SLOT, a
+   whole number from 1, written when the squadron is made (units.ts addUnit — the lowest slot no squadron holds) and
+   never moved after (the commit gate, perms.ts unitRowViolation — slotBreach below). The bell reads a squadron's starting
+   colour from it (state/sqncolour.ts): 1 orange, 2 gold, 3 blue, then stepped hues. Absent on a row stored before it
+   was kept (D56): read by slotsIn's one rule, below. */
+export interface Unit { id: string; num: string; kind: 'sqn'; parent?: string; slot?: number }
 export interface Place { id: string; name: string; tz: string }
 export interface UnitPlace { id: string; unit: string; place: string; from: string }
 /* `from` (fix read 7, fault P — Astra's A2, Fable's 2): the day the grant was given, written by units.ts setGrant. Only a
@@ -34,7 +39,12 @@ export interface UnitPlace { id: string; unit: string; place: string; from: stri
 /* `first` (the sign-in kinds review's K3 — D2160, D2191, D2247): the Plan "+ New squadron" gives the squadron's named first
    admin (units.ts addUnit, a master admin's alone). A man who moves squadron joins as a member — save the first admin of
    a new squadron, who moves into it as its admin: adminRoleHolds reads this mark for that, and nothing else does. */
-export interface Grant { id: string; account: string; unit: string; level: GrantLevel; from?: string; first?: true }
+/* `fromAt` (batch 1's second half, plan §16 D1′ — his D2310, D2218): the MOMENT the right became Plan (ms), written by
+   every door that makes a grant's level `admin` (units.ts setGrant, putGrantLine, addUnit) and kept while it stays Plan;
+   a View row has none. The bell shows a squadron's admin line only where the right its reader holds there began no later
+   than the line (notices.ts rightStart), so Plan taken at 10:00 and given at 11:00 brings none of the old lines back.
+   An Undo restores the row whole, its moment with it. Absent on a row from before it was kept (D56): from always. */
+export interface Grant { id: string; account: string; unit: string; level: GrantLevel; from?: string; first?: true; fromAt?: number }
 export interface Home { id: string; pid: string; unit: string; from: string }
 export interface UnitRows { units: Unit[]; places: Place[]; unitplaces: UnitPlace[]; grants: Grant[]; homes: Home[] }
 
@@ -79,7 +89,80 @@ export function validUnit(v: any, key?: string): Unit | null {
   if (!v || typeof v !== 'object' || !isUnitId(v.id) || (key != null && v.id !== key)) return null
   if (!validUnitNum(v.num) || v.kind !== 'sqn') return null
   if (v.parent !== undefined && (!isUnitId(v.parent) || v.parent === v.id)) return null
-  return { id: v.id, num: v.num, kind: 'sqn', ...(v.parent !== undefined ? { parent: v.parent } : {}) }
+  /* (its slot kept only where it reads as one — the loader's leniency, as a grant's day: a row whose slot cannot be read
+     is still the squadron, read as one with no slot kept; the gate is the strict one, perms.ts unitRowViolation) */
+  return { id: v.id, num: v.num, kind: 'sqn', ...(v.parent !== undefined ? { parent: v.parent } : {}), ...(validSlot(v.slot) ? { slot: v.slot } : {}) }
+}
+
+/* ---- A SQUADRON'S STARTING SLOT (the bell section's step BL1 — the step-0 read's F3) ----
+   Each squadron keeps a slot of its own; the bell's starting colours are read from it (state/sqncolour.ts), so "no two
+   alike" and "the same on every screen" (his D2652 N2 b, D2731 Q3c) hold by the rows themselves, and a squadron made
+   later — whatever its number — moves nobody's colour.
+   - A slot is a whole number from 1 to 9,999 (validSlot, MAX_SLOT).
+   - slotsIn — THE SLOT EACH SQUADRON READS: the slot kept on its row; and for a row with none (stored before slots were
+     kept — no command makes one since, below), in the order of the rows' ids, the lowest slots no KEPT slot holds. An id the app
+     minted begins with the moment it was minted (engine/newid.ts), so that order is the order such squadrons were made;
+     ids are only sorted here, never parsed. Two rows kept on one slot (the gate refuses it) still read apart: the later
+     id is read as having none.
+   - nextSlot — what the door writes on a squadron it makes: the lowest slot no squadron reads.
+   - slotBreach — THE GATE'S RULE, before a command against after it: no two squadrons newly KEPT on one slot (a pair
+     that already stood so before the command is not its doing — said at the function), and no squadron
+     standing on both sides reading another slot than it did. So a slot is only ever given to a NEW squadron, and nothing
+     — a hand-made command, a master admin's too — shifts the colour a standing squadron starts on. WHY IT CAN NEVER
+     SHIFT LATER: a row's read slot depends only on the kept slots and on which slotless rows stand; a kept slot never
+     changes and a new one never lands on a slot a standing row reads (this rule); and NO COMMAND MAKES A SLOTLESS ROW —
+     the doors write one (addUnit; a shared store's first boot), and the gate refuses a new squadron's row with none
+     and a kept slot taken off a standing row, a master admin's hand-made command and another device's change alike
+     (perms.ts unitRowViolation — chat A282's fix round 1, the Opus reader's finding 2: until then the gate checked a
+     slot only where one was written, a slotless 152 written beside 151 read the slot above it, and the Undo of
+     "+ New squadron" 151, which would have moved 152 down, was refused for good). So the only slotless rows are those
+     saved before slots were kept (5 Dec 26). They read the lowest slots no kept slot holds, every squadron made since
+     sits above them, and none of them leaves the store: the "+ New squadron" that made one belongs to a session long
+     ended (an Undo list is a session's own). Taking a later squadron away frees a slot above theirs and moves none. */
+export const MAX_SLOT = 9999
+export const validSlot = (x: unknown): x is number => typeof x === 'number' && Number.isInteger(x) && x >= 1 && x <= MAX_SLOT
+const SLOTS = new WeakMap<readonly Unit[], Map<string, number>>()
+export function slotsIn(r: { units: readonly Unit[] }): Map<string, number> {
+  const had = SLOTS.get(r.units)
+  if (had && had.size === r.units.length) return had
+  const byId = [...r.units].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  const out = new Map<string, number>(), held = new Set<number>()
+  for (const u of byId) if (validSlot(u.slot) && !held.has(u.slot)) { out.set(u.id, u.slot); held.add(u.slot) }
+  let next = 1
+  for (const u of byId) {
+    if (out.has(u.id)) continue
+    while (held.has(next)) next++
+    out.set(u.id, next); held.add(next)
+  }
+  SLOTS.set(r.units, out)
+  return out
+}
+export function nextSlot(r: { units: readonly Unit[] }): number {
+  const held = new Set(slotsIn(r).values())
+  let n = 1
+  while (held.has(n)) n++
+  return n
+}
+/* ONLY A CLASH THE COMMAND ITSELF MAKES (chat A282's fix round 1 — the Opus reader's finding 3). The first half used to
+   refuse on ANY two squadrons kept on one slot after the command. A pair that stood before it is not the command's
+   doing: once a shared store lets two devices' "+ New squadron" both land on one slot (each read "the lowest nobody
+   holds" from its own rows), every later command touching a squadron's row — every "+ New squadron" — would have been
+   refused for good. So a pair is a breach only where the two were not BOTH kept on that slot before; a third squadron
+   written onto a clashing slot still is one (it was not there before). The stored pair meanwhile reads apart (slotsIn:
+   the later id as having none), and the second half below still holds every standing squadron's reading still. */
+export function slotBreach(before: { units: readonly Unit[] }, after: { units: readonly Unit[] }): string | null {
+  const keptWas = new Map<string, number>()
+  for (const u of before.units) if (validSlot(u.slot)) keptWas.set(u.id, u.slot)
+  const kept = new Map<number, string>()
+  for (const u of after.units) {
+    if (!validSlot(u.slot)) continue
+    const other = kept.get(u.slot)
+    if (other == null) { kept.set(u.slot, u.id); continue }
+    if (keptWas.get(other) !== u.slot || keptWas.get(u.id) !== u.slot) return `two squadrons on one starting slot (${other}, ${u.id})`
+  }
+  const was = slotsIn(before), now = slotsIn(after)
+  for (const [id, s] of was) { const n = now.get(id); if (n != null && n !== s) return `a squadron's starting slot changed (${id})` }
+  return null
 }
 export function validPlace(v: any, key?: string): Place | null {
   if (!v || typeof v !== 'object' || !isPlaceId(v.id) || (key != null && v.id !== key)) return null
@@ -95,7 +178,8 @@ export function validUnitPlace(v: any, key?: string): UnitPlace | null {
 export function validGrant(v: any, key?: string): Grant | null {
   if (!v || typeof v !== 'object' || typeof v.id !== 'string' || !GRANT_ID.test(v.id) || (key != null && v.id !== key)) return null
   if (!isStr(v.account) || !isUnitId(v.unit) || (v.level !== 'admin' && v.level !== 'view')) return null
-  return { id: v.id, account: v.account, unit: v.unit, level: v.level, ...(validIso(v.from) ? { from: String(v.from) } : {}), ...(v.first === true && v.level === 'admin' ? { first: true as const } : {}) }
+  return { id: v.id, account: v.account, unit: v.unit, level: v.level, ...(validIso(v.from) ? { from: String(v.from) } : {}), ...(v.first === true && v.level === 'admin' ? { first: true as const } : {}),
+    ...(v.level === 'admin' && Number.isFinite(v.fromAt) ? { fromAt: +v.fromAt } : {}) }
 }
 export function validHome(v: any, key?: string): Home | null {
   if (!v || typeof v !== 'object' || typeof v.id !== 'string' || !HOME_ID.test(v.id) || (key != null && v.id !== key)) return null
@@ -143,6 +227,13 @@ export const unitIn = (r: UnitRows, id: string): Unit | undefined => r.units.fin
 export const placeIn = (r: UnitRows, id: string): Place | undefined => r.places.find(p => p.id === id)
 /* the place a unit is at on a date (its place's id), or null for a unit never placed */
 export const placeIdOn = (r: UnitRows, unit: string, iso: string): string | null => atOn(r.unitplaces.filter(x => x.unit === unit), iso)?.place ?? null
+/* THE SQUADRONS AT A PLACE (batch 1's second half §6 item 3 — D2196, D2336, PG1; §15 D13, R-O8a): every squadron whose
+   place that day is it, or whose place row names it from a later day (a move saved for tomorrow counts) — the set an
+   admin must be an admin of, every one, to change its time zone; the door (state/units.ts setPlace) and the gate
+   (state/perms.ts unitRowViolation) read this one body */
+export const unitsAtPlace = (r: UnitRows, placeId: string, iso: string): string[] =>
+  r.units.filter(u => placeIdOn(r, u.id, iso) === placeId
+    || r.unitplaces.some(x => x.unit === u.id && x.place === placeId && x.from > iso)).map(u => u.id)
 
 /* HOMES INDEXED BY PERSON, ONCE PER SET OF ROWS (the reshape plan §3.2 A-i; C10's measured cost): every read of a man's
    squadron used to filter every home row; a list over a year of days (the Leave War's rosters, Piece D) and a right read
@@ -276,7 +367,10 @@ export function datedRowsBreach(before: UnitRows, after: UnitRows, today: string
          `takeBack`, a verified replay of his own step (D148) — as an admin of the squadron the man is in TODAY, the day
          keeping him where he is. 142's admin who moved his own man to 149 from tomorrow could not undo it: on that day the
          rows already read 149, whose admin he is not. Never a hand-made change: a move the master admin saved is not 142's
-         plain admin's to cancel — the full check's F2, state/units-sqn-fixread.test.ts) */
+         plain admin's to cancel — the full check's F2, state/units-sqn-fixread.test.ts.
+         ONE answer for every man in the command: the gate hands it true only where the restore is the timeline's own
+         AND every person, sign-in and squadron row in it is one the step recorded, image for image (perms.ts
+         restoreTakesBack — U2 fix round 9, rule 2: a hand-made cancel joined into a real Undo once rode this) */
       const here = opts.takeBack ? homeUnitOn(before, pid, today, opts.fallback) : null
       if (opts.adminOn && !opts.adminOn(was) && !(here != null && now === here && opts.adminOn(here))) return { code: 'leaves', who: pid, unit: was, date: d }
     }
@@ -357,5 +451,94 @@ export function levelFrom(acct: LevelAccount | null | undefined, unit: string, i
   return g.level
 }
 
+/* WHO MAY GIVE OR END PLAN OF A SQUADRON — AND SO WHO MAY MAKE ITS ADMINS: THE ONE BODY (his D2626: "given and taken away
+   by that squadron's own admins or a master admin, never by a Plan holder"; D2730 Q8, D2806: whoever may give Plan of a
+   squadron is the only one who may make a man its admin; D2730 Q10: only admins who can still sign in; the plan
+   docs/superpowers/plans/2026-11-25-msq-pick-guard-build1.md §19.2's definition — the security reader's S1 fix, F3, F7,
+   note 1). True only for:
+   1. a master admin whose role (the role the caller reads — the role in force) is an admin's: a master admin in the member
+      view gives nothing (K1, D2253);
+   2. an account whose home that day is `unit` and whose level there is admin — read through levelFrom's home branch,
+      adminRoleHolds unchanged, its `first` path with it (a new squadron's named first admin, once moved in, is its own
+      admin and gives Plan of it — D2191, D2247). Never his level by a grant (a Plan holder of `unit` gives nothing of it),
+      and never a stored role read beside a home (Viper, 142's admin moved to 149, joins as a member though his account
+      still stores "admin" — K3, D2160).
+   FAILS CLOSED: false for no account, an account switched off, a man archived, deleted or a placeholder, a home that cannot
+   be read, rows not handed in. `acct.role` is the role the caller reads: the doors and the gate hand an admin's role only
+   where both the account and the role in force are an admin's. Pure: the doors' reader (accounts.ts mayGivePlanNow) and
+   the gate's (perms.ts mayGivePlanOf) are thin wrappers over this, so the screen, the doors and the gate give one answer. */
+export function mayGivePlanAt(acct: (LevelAccount & { on?: boolean }) | null | undefined, person: any, unit: string, iso: string, r: UnitRows | null | undefined, fallback: string | null): boolean {
+  if (!acct || !r || acct.on === false) return false
+  if (!person || person.special || person.deleted || person.archived) return false
+  /* his home read FIRST, for a master admin too (U2 fix round 1, fix 3 — Astra 1): R1's "an unreadable home answers no"
+     is every reader's, so a master admin whose home cannot be read gives nothing */
+  const home = homeUnitOn(r, acct.pid, iso, fallback)
+  if (home == null) return false
+  if (acct.master) return acct.role === 'admin'
+  if (home !== unit) return false
+  return levelFrom(acct, unit, iso, r, fallback) === 'admin'
+}
+
+/* WHO A COMMAND MADE AN ADMIN, AND OF WHICH SQUADRON (his D2730 Q8, D2806, D2807, D2903 — the brief
+   docs/superpowers/briefs/2026-11-27-msq-s2-u2-brief.md R2): every man whose ROLE, after the command, is an admin's of the
+   squadron he is at home in today (levelFrom — K3: a moved admin is a member where he is now) and was not before it —
+   keyed by the MAN (a re-link puts an admin's sign-in on a man who had none), judged today, over the accounts and rows
+   before and after. ONE pure helper: the commit gate (perms.ts madeAdminViolation) and the Undo's own check
+   (state/undo-wire.ts makeAdminStuck) ask it, so the two never disagree. A home row alone makes nobody an admin today (a
+   move counts from tomorrow, D2119): the first admin of a new squadron moving in is never caught here. A master admin
+   made one is a master admin's act, judged by its own rules.
+   THE ROLE, WHATEVER HIS SWITCH, HIS ARCHIVE OR ANY MARK (his D2903, 28 Nov 26: "switching a suspended, archived or
+   posted-out admin back on is not making an admin" — whoever may manage the squadron's people may Enable, Restore or
+   take a posting back, and the man returns with the role he had). Round 1's fix 4 read "an admin IN FORCE" here — his
+   sign-in on and his man on the roster — so Enable and Restore counted as making an admin, and a role written while he
+   was out of force did not: a Plan holder of 149 wrote an admin's role on a 149 sign-in that was switched off, or whose
+   man was archived or marked a placeholder, and the next Enable, Restore or lifted mark by one who may brought back an
+   admin nobody entitled had made (the security reader's S1 and S2 — U2 fix round 3, fix 2). Both went with that half:
+   "in force" no longer enters into it, and no mark is watched.
+   HIS ADMIN SEAT HANDED TO ANOTHER SIGN-IN IS MAKING AN ADMIN (U2 fix round 4, part 3 — Fable's proof 1 of the round 3
+   re-read; D2806): keyed by the man alone, a row whose sign-in name changed made nobody an admin here, so Hunter (Plan of
+   149, not its own admin) changed a switched-off 149 admin's sign-in name to a mail of his choosing, pressed Enable
+   (D2903) — and whoever signed in with that mail was 149's own admin. So an admin of his home squadron, after, whose
+   sign-in name is not the one the same man's admin row had before — the row renamed, or deleted and made again under
+   another name — is made one too. A master admin's account is left to its own rules (only a master admin changes it,
+   D2205), and a caller that hands no names asks only the man and the role, as before. */
+export interface MadeAdmin { account: string; pid: string; unit: string }
+type NamedLevelAccount = LevelAccount & { name?: string }
+/* the same man's admin row, now under another sign-in name (the half above) */
+const seatHanded = (x: NamedLevelAccount, y: NamedLevelAccount): boolean =>
+  !y.master && x.name != null && y.name != null && String(x.name) !== String(y.name)
+export function madeAdminsIn(w: {
+  acctB: readonly NamedLevelAccount[]; acctA: readonly NamedLevelAccount[]; rowsB: UnitRows; rowsA: UnitRows; today: string; fallback: string | null
+}): MadeAdmin[] {
+  const out: MadeAdmin[] = []
+  for (const y of w.acctA) {
+    if (y.role !== 'admin' || y.pid == null || y.pid === '') continue
+    const u = homeUnitOn(w.rowsA, String(y.pid), w.today, w.fallback)
+    if (u == null || levelFrom(y, u, w.today, w.rowsA, w.fallback) !== 'admin') continue
+    const x = w.acctB.find(z => String(z.pid) === String(y.pid))
+    if (x && levelFrom(x, u, w.today, w.rowsB, w.fallback) === 'admin' && !seatHanded(x, y)) continue
+    out.push({ account: y.id, pid: String(y.pid), unit: u })
+  }
+  return out
+}
+
 /* the date a move counts from: the next day's start (D2119) — a move typed today never rewrites today */
 export const moveFrom = (today: string): string => addDays(today, 1)
+
+/* THE ONE ORDER OF SQUADRONS (his D2730 Q1: "home squadron first, then the rest by number, in every list of squadrons —
+   one order everywhere"). Every list of squadrons the app draws calls this, so no list keeps a sort of its own that could
+   drift from the others. Numbers compare as numbers, exactly as the sorts it replaces did (9 < 142 < 249 < 1000); a home
+   that is not in the list, or none, leaves it plain by number; equal numbers keep the order they came in (a stable
+   sort). Generic over what a caller holds — bare unit ids, Unit rows, { id, num } rows — through `idOf` and `numOf`, so
+   none needs a second copy of the comparison. `bySquadronOrder` is the comparator, for a caller that sorts in place;
+   `squadronOrder` returns a new array and never changes the one it is given. */
+export function bySquadronOrder<T>(home: string | null | undefined, idOf: (x: T) => string, numOf: (x: T) => string): (a: T, b: T) => number {
+  return (a, b) => {
+    const ah = home ? idOf(a) === home : false, bh = home ? idOf(b) === home : false
+    if (ah !== bh) return ah ? -1 : 1
+    return String(numOf(a)).localeCompare(String(numOf(b)), undefined, { numeric: true })
+  }
+}
+export function squadronOrder<T>(items: readonly T[], home: string | null | undefined, idOf: (x: T) => string, numOf: (x: T) => string): T[] {
+  return [...items].sort(bySquadronOrder(home, idOf, numOf))
+}

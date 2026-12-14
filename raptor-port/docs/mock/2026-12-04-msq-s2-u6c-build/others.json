@@ -1,0 +1,65 @@
+{
+ "c82": {
+  "onUsers": [
+   "people(grey)",
+   "outgoing*",
+   "incoming(grey)",
+   "others(grey)"
+  ],
+  "onSquadrons": [
+   "people",
+   "outgoing",
+   "incoming",
+   "others"
+  ],
+  "afterPress": {
+   "page": "users",
+   "search": "",
+   "lit": [
+    "people",
+    "outgoing",
+    "incoming*",
+    "others"
+   ],
+   "inHeadTop": 303.3000183105469
+  },
+  "errs": []
+ },
+ "c75": {
+  "at142": {
+   "lit": [
+    "people",
+    "outgoing",
+    "incoming*",
+    "others"
+   ],
+   "y": 3156
+  },
+  "after149": {
+   "lit": [
+    "people*",
+    "incoming",
+    "others"
+   ],
+   "y": 0,
+   "page": "admin"
+  },
+  "errs": []
+ },
+ "c81-desk": {
+  "cs": "Ledger",
+  "pinFoot": 118.20000076293945,
+  "nameBefore": 93.70000457763672,
+  "nameAfter": 118.5,
+  "pageMoved": 24.8,
+  "errs": []
+ },
+ "c81-phone": {
+  "cs": "Nomad",
+  "pinFoot": 142,
+  "nameBefore": 133.5,
+  "nameAfter": 142.5,
+  "pageMoved": 9,
+  "errs": []
+ }
+}

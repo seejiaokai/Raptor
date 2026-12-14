@@ -1,0 +1,26 @@
+a288-r-plain v1 · lot r5 · base http://localhost:4788 · dist D:/wt/a288-dist-1331cc2ef · out C:\Users\User\projects\Raptor\.claude\worktrees\a288-bl3-bl4\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\r\r5 · 2026-12-05T05:20:22.463Z
+  signed in us 
+  [PASS] P1 (d) Help opens from the bar's link :: {"page":"help"}
+  [PASS] P1 (d) Send with nothing typed is refused with its words, "Describe the problem first — a sentence is plenty", and files nothing :: {"notes":["Describe the problem first — a sentence is plenty"],"mineBefore":null}
+  [PASS] P1 (d) a category and words, Send: "Report sent — thank you", the box emptied, the report under "Your reports" (its category and words); no Undo step :: {"notes":["Report sent — thank you"],"mine":["Inputs & calendar13/7 07:30Walk R5 d: the week did not scroll after Jump to a date."],"list":null,"undo":[null,null]}
+  signed in us 
+  [PASS] P1 (d) after a reload and signing in again, "Your reports" still holds it :: {"mine":["Inputs & calendar13/7 07:30Walk R5 d: the week did not scroll after Jump to a date."]}
+  [PASS] P1 (d) Logout signs him out to the sign-in card; no report drawn there :: {"out":true,"helpLeft":{"bugrows":0}}
+  signed in us 
+  [PASS] P1 (p) the ☰ menu opens, and closes by Escape, by a tap on its shade, and by a page link (which opens Help) :: {"esc0":true,"escClosed":true,"shadeClosed":true,"linkClosed":true,"onHelp":true}
+  [PASS] P1 (p) Send with nothing typed is refused with its words, "Describe the problem first — a sentence is plenty", and files nothing :: {"notes":["Describe the problem first — a sentence is plenty"],"mineBefore":null}
+  [PASS] P1 (p) a category and words, Send: "Report sent — thank you", the box emptied, the report under "Your reports" (its category and words); no Undo step :: {"notes":["Report sent — thank you"],"mine":["Inputs & calendar13/7 07:30Walk R5 p: the week did not scroll after Jump to a date."],"list":null,"undo":[null,null]}
+  signed in us 
+  [PASS] P1 (p) after a reload and signing in again, "Your reports" still holds it :: {"mine":["Inputs & calendar13/7 07:30Walk R5 p: the week did not scroll after Jump to a date."]}
+  [PASS] P1 (p) Logout signs him out to the sign-in card; no report drawn there :: {"out":true,"helpLeft":{"bugrows":0}}
+  signed in ad2 
+  in view 149
+  [PASS] P3 (d) Hunter on 149's Monday 13 Jul: the four boxes chosen, each shows the name chosen (PLANNED BY "Hunter · 142"), no OIL list on this working day :: {"signed":[{"k":"cur","who":"Kestrel","ok":true,"shown":"Kestrel","win":[],"offered":["— name —","Condor","Falcon","Gannet","Harrier","Heron","Kestrel","Merlin","Osprey","Raven","Shrike"]},{"k":"sked","who":"Kestrel","ok":true,"shown":"Kestrel","win":[],"offered":["— name —","Kestrel","Hunter · 142","Saber · 142"]},{"k":"plan","who":"Hunter · 142","ok":true,"shown":"Hunter · 142","win":[],"offered
+  [PASS] P3 (d) Publish day: the Signed line on Edit Schedule names the four, "PLANNED Hunter · 142" :: {"pub":{"at":{"x":187,"y":266},"confirmed":null,"win":[]},"notes":["Monday published and approved"],"sl":["SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDHunter · 142APPROVEDKestrel"]}
+  [PASS] P3 (d) View-only Sched draws the same Signed line :: {"sv":["SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDHunter · 142APPROVEDKestrel","SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDHunter · 142APPROVEDKestrel"],"sl":["SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDHunter · 142APPROVEDKestrel"]}
+  [PASS] P3 (d) the Scheduler Board (opened from the Monday's date) draws the same Signed line, and ✓ Done closes it :: {"sb":["SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDHunter · 142APPROVEDKestrel"],"done":true,"closed":true}
+  signed in us9 
+  [PASS] P3 (p) Osprey (149's member) on his phone: View-only Sched's Signed line for the Monday names "Hunter · 142" :: {"so":["SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDHunter · 142APPROVEDKestrel"],"head":"Monday"}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+r5: 16 PASS · 0 FAIL · 0 RECORD · 0 NOT WALKED

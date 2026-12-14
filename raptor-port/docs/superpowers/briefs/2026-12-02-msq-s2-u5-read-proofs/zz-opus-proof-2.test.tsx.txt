@@ -1,0 +1,30 @@
+// @vitest-environment jsdom
+/* PROOF 2 (fresh Opus reader of U5 — a note, not a fault of the rule): People's own "Nobody matches." is for a Filter
+   tick that empties it with no search (his D3094; D3085 "as People does"). Since D3081 a squadron whose every man is
+   coming or going has an empty People with nothing typed and nothing ticked — and the page says "Nobody matches." */
+import { it, expect, afterEach } from 'vitest'
+import { act, cleanup, render } from '@testing-library/react'
+import { withThird, signInAs, PID } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { accountsLoad } from '../state/accounts'
+import { unitsLoad } from '../state/units'
+import { postOut } from '../leavewar/sync'
+import { notify } from '../state/store'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(() => cleanup())
+function Live() { useVersion(); return <UsersPanel shown /> }
+
+it('Mako (150\'s only man, its admin) posts himself out from 4 Jan: no search, no tick — yet People reads "Nobody matches."', async () => {
+  signInAs('mako')
+  expect(postOut(PID.mako, '2027-01-04', 'none'), 'setup: Mako out from 4 Jan, no outcome').toBe(true)
+  unitsLoad(); accountsLoad(); signInAs('mako'); notify()
+  let page!: ReturnType<typeof render>
+  await act(async () => { page = render(<Live />) })
+  const $ = (s: string) => page.container.querySelector(s)
+  expect([$('.od-head .adm-sub')?.textContent, $('[data-group="outgoing"]')?.textContent, ($('#accFind') as HTMLInputElement).value, $('#accFilter')?.textContent])
+    .toEqual(['People · 0', '▾ Outgoing · 1', '', 'Filter'])
+  expect($('#accList #accNoMatch')?.textContent ?? null).toBeNull()
+})

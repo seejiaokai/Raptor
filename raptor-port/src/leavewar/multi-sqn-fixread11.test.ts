@@ -5,6 +5,7 @@
    is the master (`ad`); Kestrel and Osprey are 149's (`ad9`, `us9`); Outlaw (`casper`) a 142 man. Harness as
    leavewar/multi-sqn-fixread10.test.ts. */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setBellSquadron } from '../state/bellsqn'
 import { storeBackend, HOOKS, store as settingsStore } from '../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../engine/people'
 import { initStore as raptorInitStore, notify as raptorNotify, resetSession, writeInputsBatch } from '../state/store'
@@ -75,6 +76,13 @@ const homes = (pid: string, key: string, rows: [string, string][]) => {
 const on = (d: number, h = 9, m = 0) => { vi.setSystemTime(new Date(2026, 6, d, h, m, 0)); unitsLoad() }
 const lineTo = (pid: string): Notice | undefined => NOTICES.find(n => n.to === pid && n.iid === IID)
 const shown = (pid: string, id: string) => noticesFor(pid).some(n => n.id === id)
+/* (HIS BELL'S SWITCH — batch 1's second half §7 item 3, §16 D5′; D2198: once a master admin's home is 149, 142's lines not
+   about him are off on his bell by default. These tests are about the move's rule, so the old squadron is switched on, as
+   he would switch it, before the line is looked for) */
+/* (U2 fix round 11, R10-2: a bell switch is no longer written bare — the settings write hook refuses it outside its own
+   command. So the man presses his own switch, as the comment above always said he would: signed in as him, through
+   the bell's own door, state/bellsqn.ts setBellSquadron. Every caller signs in as someone else straight after.) */
+const bellOn = (pid: string, u: string) => { const [n, p] = (pid === 'stiff' ? ['ad', 'a'] : ['ad2', 'a2']); signInAs(n, p); expect(setBellSquadron(u, true)).toBe(true) }
 /* Outlaw (`casper`) as a plain 142 admin — as the gate reads an actor (fix read 7's harness) */
 const outlaw = { id: 'acoutlaw', role: 'admin', personId: 'casper', session: null }
 const asOutlaw = (changes: any[], type = 'inputs.batch'): any => ({ type, origin: 'user', actor: outlaw, changes })
@@ -447,7 +455,8 @@ describe('fault E — a right goes with its account, and a new account row under
     const { p1, p2, id } = planned()
     on(18)
     signInAs('ad9', 'a9')
-    expect(updateAccount(id, { pid: p2 }), 'the door refuses the re-link (fix read 10, fault D)').toMatch(/Only a master admin/)
+    /* (RE-POINTED AT U2 — his D2730 Q12: the refusal names who can, 142's own admins or a master admin) */
+    expect(updateAccount(id, { pid: p2 }), 'the door refuses the re-link (fix read 10, fault D)').toBe('This sign-in holds a right in 142. Only 142\'s own admins or a master admin can link it to another person.')
     deletePerson(p1)
     accountsLoad(); unitsLoad()
     const row = { id, name: 'spare2@mail', role: 'main', pid: p2, on: true }
@@ -483,7 +492,8 @@ describe('fault E — a right goes with its account, and a new account row under
     const row = { id, name: 'spare2@mail', role: 'main', pid: p2, on: true }
     const e = (after: any): any => ({ type: 'account.add', origin: 'user', actor: deriveActor(), changes: [{ collection: 'settings', id: 'account:' + id, op: 'put', before: null, after }] })
     signInAs('ad9', 'a9')
-    expect(ownershipViolation(e({ ...row, pidFrom: '2026-07-18' })) ?? 'allowed', 'Kestrel, even dated today').toMatch(/re-linked by one who is not a master/)
+    /* (RE-POINTED AT U2 — G4's words: re-linked by one who may not end the Plan it holds, his D2626, D2730 Q12) */
+    expect(ownershipViolation(e({ ...row, pidFrom: '2026-07-18' })) ?? 'allowed', 'Kestrel, even dated today').toMatch(/re-linked by one who may not end it/)
     signInAs('ad', 'a')
     expect(ownershipViolation(e(row)) ?? 'allowed', 'Saber, undated').toMatch(/link to its person not dated today/)
     /* (§4.5 of the reshape plan, rewrite 14 — guardrail 1: a sign-in linked to another person carries no right; Saber's
@@ -565,10 +575,11 @@ describe('fault H — a person delete is never refused for a right he holds in a
       { collection: 'settings', id: 'account:' + id, op: 'put', before: a, after: null }] })
     /* (refused; since the Plan audit's PA1 — D2199 — a Plan taken by one who is not a master admin is refused first, in
        its own words: §9.3 of the reshape plan, rewritten to the ruling's outcome) */
-    expect(ownershipViolation(e('account.update')) ?? 'allowed').toMatch(/not an admin of u142|Plan given, changed or taken by one who is not a master admin/)
+    /* (RE-POINTED AT U2 — the who-check's words since his D2626: "by one who may not give it") */
+    expect(ownershipViolation(e('account.update')) ?? 'allowed').toMatch(/not an admin of u142|Plan given, changed or taken by one who may not give it/)
     /* and a person delete whose command removes the grant but keeps the account row: refused the same */
     const kept: any = { type: 'person.delete', origin: 'user', actor: deriveActor(), changes: [{ collection: 'settings', id: 'grant:' + g.id, op: 'put', before: gb, after: null }] }
-    expect(ownershipViolation(kept) ?? 'allowed').toMatch(/not an admin of u142|Plan given, changed or taken by one who is not a master admin/)
+    expect(ownershipViolation(kept) ?? 'allowed').toMatch(/not an admin of u142|Plan given, changed or taken by one who may not give it/)
   })
   it('(control) Saber (master, 142 admin) deletes a 149 man holding Plan of 142: still works, the grant gone with him', () => {
     const { p1, id } = planned()
@@ -610,6 +621,7 @@ describe('fault F — an older Undo of the same account row keeps the link\'s da
 
 describe('fault G — three Undo cases keep the line the man kept (F11-5a, F11-5b, F11-6)', () => {
   it('(Fable F11-5a) master since 10 Jul; the mark taken off and undone on 11 Jul; he moves 12 Jul as the master; on 13 Jul the Redo by mistake and its Undo at once: his day and his line come back', () => {
+    bellOn('prowler', 'u142')
     on(10)
     signInAs('ad', 'a'); expect(setMaster('acad2', true).ok).toBe(true)
     const l = hunterLine()
@@ -666,6 +678,7 @@ describe('fault G — three Undo cases keep the line the man kept (F11-5a, F11-5
     expect(levelIn('acad2', 'u149', rosterToday()), '17 Jul, after the Undo').toBeNull()
   })
   it('(Fable F11-6) Hunter master since 10 Jul, moved 12 Jul; on 15 Jul Saber links his sign-in to Newby by mistake and presses Undo: his mark day and his line come back', () => {
+    bellOn('prowler', 'u142')
     on(10)
     signInAs('ad', 'a'); expect(setMaster('acad2', true).ok).toBe(true)
     const l = hunterLine()

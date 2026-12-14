@@ -1,9 +1,14 @@
 // D1666 (5 Nov 26): the ?savefail test switch on the real build — the app opens as usual on what is saved, signing in works,
 // the first save is refused so the "Not saved" band comes up (and the pass reads "Not sent yet"); without the switch, nothing.
 // Usage (from raptor-port/): WALK_DIR=<frozen dist> node scripts/handpass/mgb-savefail.mjs
+// v2 (5 Dec 26, [SAVEFAIL-SWITCH-SIGNIN] — corrected, NOT RUN since): the switch now lets the boot's own first write land
+// (storage/boot.ts armSaveFail), so the first sign-in on a browser that never opened the app is no longer held. And since
+// his D2205 M2 a sign-in waits while the last person's change on the page has not saved — with the switch on it never
+// saves — so the admin's part no longer follows the stranger's on the SAME page (v1 did, written before D2205 was built):
+// it opens the link afresh in its own tab; the held sign-in on the first page is checked as it stands.
 import { chromium, webkit } from '@playwright/test'
 import { serveFrozen } from './isr-serve.mjs'
-console.log('[mgb-savefail v1]')
+console.log('[mgb-savefail v2]')
 const URL = 'http://localhost:4251/'
 const OUT = 'docs/img/handpass/2026-11-05-member-guest-build/savefail'
 let bad = 0
@@ -27,15 +32,24 @@ for (const [name, engine, opts] of [['phone', webkit, { viewport: { width: 402, 
   /* Retry is refused again while the switch is on */
   await page.locator('.saveband.is-screen button').click(); await page.waitForTimeout(1500)
   say(await page.locator('.saveband.is-screen').count() === 1, `${name}: Retry refused again, the band stays`, {})
-  /* an admin with the switch on: the app opens as usual on what is saved; a change brings the band */
+  /* as it stands (D2205 M2): he signs out with that request still not saved, and the next sign-in on this page is held,
+     saying why — under the switch it never saves, so this page stays there; the link opened again starts clean */
   await page.locator('#accOut').click(); await page.waitForSelector('#luser')
   await page.fill('#luser', 'ad'); await page.fill('#lpass', 'a'); await page.click('#loginForm button[type=submit]')
-  const up = await page.waitForSelector('#vWeek .day, #eWeek .day', { timeout: 10000 }).then(() => true, () => false)
+  const heldLine = await page.waitForSelector('#lheld', { timeout: 4000 }).then(el => el.textContent(), () => null)
+  say(!!heldLine && /has not saved yet/.test(heldLine), `${name}: after a refused save, the next sign-in on the same page is held (as it stands)`, { heldLine })
+  await page.screenshot({ path: `${OUT}/held-${name}.png` })
+  /* an admin with the switch on, the link opened afresh in its own tab: the app opens as usual on what is saved; a change
+     brings the band */
+  const pa = await ctx.newPage(); pa.on('pageerror', e => errs.push(e.message))
+  await pa.goto(URL + '?savefail'); await pa.waitForSelector('#luser')
+  await pa.fill('#luser', 'ad'); await pa.fill('#lpass', 'a'); await pa.click('#loginForm button[type=submit]')
+  const up = await pa.waitForSelector('#vWeek .day, #eWeek .day', { timeout: 10000 }).then(() => true, () => false)
   say(up, `${name}: the app opens with the switch on`, { up })
-  await page.evaluate(() => window.go('editsched')); await page.waitForTimeout(800)
-  const top = await page.waitForSelector('.topbar > .savestat.failed', { timeout: 8000 }).then(() => true, () => false)
+  await pa.evaluate(() => window.go('editsched')); await pa.waitForTimeout(800)
+  const top = await pa.waitForSelector('.topbar > .savestat.failed', { timeout: 8000 }).then(() => true, () => false)
   say(top, `${name}: the band in the top bar`, { top })
-  await page.screenshot({ path: `${OUT}/admin-${name}.png` })
+  await pa.screenshot({ path: `${OUT}/admin-${name}.png` })
   /* without the switch, a fresh tab saves as always */
   const p2 = await ctx.newPage(); await p2.goto(URL); await p2.waitForSelector('#luser')
   await p2.fill('#luser', 'ad'); await p2.fill('#lpass', 'a'); await p2.click('#loginForm button[type=submit]')

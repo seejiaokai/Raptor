@@ -1,0 +1,83 @@
+// @vitest-environment jsdom
+/* Fable's probe 3 (fix round 2 read): Ranger (a master admin then) makes Hunter a member; Saber takes Ranger's mark off;
+   Ranger's Undo (the role back, the Plan left out); Kestrel gives Hunter Plan of 149 again; Ranger's Redo. */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { withThird, signInAs, signOut, PID, ACCT, SIGN, on, mem, type Who } from '../test-support/msq-world'
+import { NOTICESEEN_PFX, noticeSeenLoad } from './noticeseen'
+import { NOTICES, noticeWords, type Notice } from './notices'
+import { saveAccess, updateAccount, setMaster, accountsLoad, levelIn, accountById, signIn, sessionFor } from './accounts'
+import { setSession, setMe } from './auth'
+import { unitsLoad, unitRows, todayIso } from './units'
+import { invariants } from '../command/harness'
+import { PEOPLE } from '../engine/people'
+import { globalUndo, globalRedo } from '../undo/timeline'
+
+withThird()
+beforeEach(() => {
+  on(15, 8)
+  signInAs('kestrel')
+  const bad = saveAccess(ACCT.mako, { grants: { u149: 'plan' } })
+  if (bad) throw new Error(`set-up: ${bad}`)
+  signOut()
+  NOTICES.length = 0
+  on(15, 9)
+})
+const cs = (pid: string): string => String((PEOPLE as any)[pid]?.cs ?? pid)
+const reload = () => { unitsLoad(); accountsLoad() }
+const all = (): string[] => NOTICES.map(n => { const w = noticeWords(n as Notice); return `${cs(String(n.to))} ← ${w.name} · ${w.what}${w.who ? ` · ${w.who}` : ''}${(n as any).ref ? ' [answer]' : ''}` }).sort()
+const readAll = (): void => { for (const p of [PID.hunter, PID.kestrel, PID.mako, PID.saber]) mem[`sqn142_${NOTICESEEN_PFX}${p}`] = JSON.stringify({ upto: Date.now(), ids: [] }); noticeSeenLoad() }
+function gateSays(fn: () => void): string[] {
+  const inv: any = invariants().find(i => i.id === 'member-writes-own')
+  const orig = inv.check
+  const seen: string[] = []
+  inv.check = (env: any) => { const r = orig(env); if (r) seen.push(String(r)); return r }
+  try { fn() } finally { inv.check = orig }
+  return seen
+}
+function as(who: Who, fn: () => void): void {
+  const [n, p] = SIGN[who]
+  setSession(sessionFor(signIn(n, p))); setMe((PID as any)[who])
+  try { fn() } finally { const [n2, p2] = SIGN.ranger; setSession(sessionFor(signIn(n2, p2))); setMe(PID.ranger); reload() }
+}
+const state = (): string => `role ${accountById(ACCT.hunter)!.role} | plan149 ${levelIn(ACCT.hunter, 'u149', todayIso())} | rows ${unitRows().grants.filter(g => g.account === ACCT.hunter && g.unit === 'u149').map(g => g.level).join(',') || 'none'}`
+const press = (label: string, fn: () => { ok: boolean; reason?: string }): { ok: boolean; reason?: string; said: string[] } => {
+  let r: any
+  const said = gateSays(() => { r = fn() })
+  reload()
+  console.log(`${label}: ok=${r.ok} reason=${r.reason ?? ''} gate=${JSON.stringify(said)} | ${state()}`)
+  console.log(`   ${all().join(' || ')}`)
+  return { ok: r.ok, reason: r.reason, said }
+}
+
+describe('probe 3 — the Undo of "made a member" left the Plan out; Kestrel gives it again; the Redo', () => {
+  it('what the Redo does', () => {
+    signInAs('saber')
+    expect(updateAccount(ACCT.ranger, { role: 'admin' })).toBeNull()
+    expect(setMaster(ACCT.ranger, true).ok).toBe(true)
+    signInAs('ranger')
+    NOTICES.length = 0
+    on(15, 9, 5)
+    expect(updateAccount(ACCT.hunter, { role: 'main' }), 'Ranger makes Hunter a member').toBeNull()
+    reload()
+    console.log(`the step: ${state()} || ${all().join(' || ')}`)
+    on(15, 10); readAll()
+    on(15, 10, 10); as('saber', () => { expect(setMaster(ACCT.ranger, false).ok).toBe(true) })
+    on(15, 10, 20)
+    const u1 = press('undo 1 (Plan left out)', globalUndo)
+    expect(u1.ok).toBe(true)
+    on(15, 10, 30); readAll()
+    on(15, 10, 40); as('kestrel', () => { expect(saveAccess(ACCT.hunter, { grants: { u149: 'plan' } }), 'Kestrel gives Hunter Plan of 149 again').toBeNull() })
+    console.log(`after Kestrel's give: ${state()} || ${all().join(' || ')}`)
+    on(15, 10, 50); readAll()
+    on(15, 11)
+    const r1 = press('redo 1', globalRedo)
+    /* what should be: either refused in words that say who changed it since (D148), or — passing — Hunter a member with
+       NO Plan of 149 left on his sign-in (D2250), 149's readers told */
+    if (r1.ok) {
+      expect(unitRows().grants.filter(g => g.account === ACCT.hunter && g.unit === 'u149' && g.level === 'admin').length, 'a member holds no Plan row (D2250)').toBe(0)
+    } else {
+      const again = press('redo 1 again', globalRedo)
+      expect(again.ok, 'not refused for good').toBe(true)
+    }
+  })
+})

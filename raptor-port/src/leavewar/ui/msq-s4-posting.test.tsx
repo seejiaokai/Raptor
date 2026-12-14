@@ -96,7 +96,7 @@ describe('PT3 — ✕ closes it; the day pressed after it opens the day\'s sheet
 })
 
 describe('PT4 — "Post out" is the app\'s blue main button and posts exactly as today (D2653 b)', () => {
-  it.each([['overseas', null], ['sans', 'po-sans'], ['none', 'po-overseas']] as const)('%s: one posting, the same date and outcome', (want, press) => {
+  it.each([['overseas', null], ['sans', 'po-sans']] as const)('%s: one posting, the same date and outcome', (want, press) => {
     signInAs('hunter')
     render(<Matrix />)
     openPostOut()
@@ -107,6 +107,20 @@ describe('PT4 — "Post out" is the app\'s blue main button and posts exactly as
     fireEvent.click(go)
     expect(cinch().to).toBe('2026-12-13')
     expect(cinch().poOutcome ?? 'none').toBe(want)
+  })
+  /* CHANGED 3 Dec 26 by his D3164 (replacing D303): the lit chip tapped again used to un-choose it and post him with no
+     choice ("none"); now it stays lit, and the posting is the lit one */
+  it('the lit Overseas Sqn tapped again stays lit (D3164): one posting, Overseas Sqn', () => {
+    signInAs('hunter')
+    render(<Matrix />)
+    openPostOut()
+    const chip = screen.getByTestId('po-overseas')
+    expect(chip.getAttribute('aria-pressed'), 'the sheet opens on Overseas Sqn').toBe('true')
+    fireEvent.click(chip)
+    expect(screen.getByTestId('po-overseas').getAttribute('aria-pressed'), 'still lit').toBe('true')
+    fireEvent.click(screen.getByTestId('po-confirm'))
+    expect(cinch().to).toBe('2026-12-13')
+    expect(cinch().poOutcome).toBe('overseas')
   })
 })
 

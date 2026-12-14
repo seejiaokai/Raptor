@@ -37,7 +37,8 @@ const URL = process.env.PORT_URL || 'http://localhost:4173/'
   }
   await p.goto(URL)
   await p.fill('#luser', 'ad'); await p.fill('#lpass', 'a')
-  await p.click('#loginForm button[type=submit]'); await p.waitForTimeout(900)
+  await p.click('#loginForm button[type=submit]')
+  await p.waitForSelector('#vWeek .day', { state: 'attached' })
 
   /* ---- parse · the remarks grammar, engine-only (ran clean before too) ---- */
   {

@@ -163,7 +163,10 @@ export type { AvailWin, AvailBox } from '../state/view'
    above), so the Leave War's settings can open it on the month the war is showing. It is one of the windows that do NOT
    block the page (D641, ui/FloatWindow.tsx), so it is deliberately NOT in windowOverSchedule below. */
 export let DAYSWIN: string | null = null
-export function setDaysWin(iso: string | null) { DAYSWIN = iso }
+/* EACH ASK COUNTED (G1-fix2 item 16 — the full check's C-E15): the Calendar moves to the month asked for at every ask, even
+   one for the very date it was first asked for, after its own arrows moved it away (ui/DaysWindow.tsx useMonthAsked) */
+export let DAYSWIN_ASK = 0
+export function setDaysWin(iso: string | null) { DAYSWIN = iso; if (iso) DAYSWIN_ASK++ }
 /* THE SANS CALENDAR'S SETTINGS (plan §3.5 "The gear"; owner D618, D639) — the window behind that calendar's gear:
    the three day colours, the SANS late cut-off, and the door to Days. A flag HERE, not state of the calendar, because
    the Logic page's row opens the same window (D639: one setting, two ways in). Like Days it does not block the page
@@ -220,6 +223,10 @@ export const POPS_RESET: { name: string; reset: () => void }[] = [
   { name: 'DRAWER', reset: () => setDrawer(false) },
   { name: 'WEEKCAL', reset: () => setWeekCal(false) },
   { name: 'DAYSWIN', reset: () => setDaysWin(null) },
+  /* (its count of asks back to its start — G1-fix7 item 5: added by G1-fix2 item 16 with no entry here, so one person's
+     count rode into the next person's session; the window itself is closed by the line above, so nothing reads the count
+     until the next ask) */
+  { name: 'DAYSWIN_ASK', reset: () => { DAYSWIN_ASK = 0 } },
   { name: 'SANSSET', reset: () => setSansSet(false) },
   { name: 'INPSET', reset: () => setInpSet(false) },
   { name: 'OILLIST', reset: () => setOilList(null) },

@@ -4820,6 +4820,512 @@ test('Undo and Redo leave the grid where it is when the changed day is on screen
   expect(Math.abs(feb1), 'the month button no longer lands its month at the left edge').toBeLessThan(3)
 })
 
+// D672, UP AND DOWN TOO (chat 358's re-walk of [LW-RETURN-KEEPS-SEARCH]; chat 371's build): "Undo and Redo, everywhere,
+// leave the screen where it is when what they change is in view, moving to the change only when it is out of view". The
+// test above holds it sideways, by the day's column; this one holds the man's ROW. The page opens at its top, so a change
+// on the grid's last man — pressed on Inputs, or on the war scrolled up — was taken back below the window, unseen.
+test('Undo and Redo bring the changed man’s row into view when it is out of view, and leave the page still when it is in view (D672)', async ({ page }) => {
+  await lwRole(page, 'admin')
+  await raptorRole(page, 'admin')
+  const DAY = '2026-02-09'
+  await page.locator('[data-testid="month-FEB"]').click()
+  await page.waitForTimeout(350)
+  /* the grid's last man — far down on every screen */
+  const pid = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll('#page-leavewar [data-testid^="row-"]')]
+    return rows[rows.length - 1].getAttribute('data-testid')!.slice('row-'.length)
+  })
+  const cell = page.locator(`[data-testid="cell-${pid}-${DAY}"]`)
+  /* his row wholly in view: below the date row (in the grid, or its pinned copy under the top bar) and above the window's foot */
+  const rowPlace = () => page.evaluate(id => {
+    const r = document.querySelector(`#page-leavewar [data-testid="row-${id}"]`)!.getBoundingClientRect()
+    const head = [...document.querySelectorAll('#page-leavewar tbody.mxhead')].find(el => !el.closest('.mxfixed'))!.getBoundingClientRect()
+    const bar = document.querySelector('.topbar')!.getBoundingClientRect().bottom
+    const top = Math.max(head.bottom, bar + head.height)
+    return { inView: r.top >= top - 1 && r.bottom <= window.innerHeight + 1, y: window.scrollY }
+  }, pid)
+  const settle = () => page.waitForTimeout(400)
+  const toTop = async () => { await page.evaluate(() => window.scrollTo(0, 0)); await settle() }
+
+  /* an LL on 9 Feb for him, then the page back at its top: his row is below the window */
+  expect(await page.evaluate(([p, d]) => (window as any).lwSetCell(p, d, 'LL'), [pid, DAY])).toBe(true)
+  await expect(cell).toContainText('LL')
+  await toTop()
+  expect((await rowPlace()).inView, 'the last man’s row should start below the window').toBe(false)
+
+  /* Undo on the war: the page comes down to his row */
+  await page.locator('#undoBtn').click()
+  await expect(cell).not.toContainText('LL')
+  await expect.poll(async () => (await rowPlace()).inView, { timeout: 4000, message: 'Undo left his row out of view' }).toBe(true)
+  /* Redo with his row in view: the page does not move */
+  await settle()
+  const y0 = (await rowPlace()).y
+  await page.locator('#redoBtn').click()
+  await expect(cell).toContainText('LL')
+  await settle()
+  expect(Math.abs((await rowPlace()).y - y0), 'Redo moved the page though his row was in view').toBeLessThan(1.5)
+
+  /* pressed on Inputs: the war comes forward on the Grid, and his row is in view, not only his day */
+  await toTop()
+  await go(page, 'inputs')
+  await page.locator('#undoBtn').click()
+  await page.waitForFunction(() => (window as any).CURPAGE === 'leavewar')
+  await expect(cell).not.toContainText('LL')
+  await expect.poll(async () => (await rowPlace()).inView, { timeout: 4000, message: 'an Undo pressed on Inputs left his row out of view' }).toBe(true)
+})
+
+// Measure the row while the note or window is still there. Waiting for it to disappear would hide a bad landing.
+async function undoRow(page: Page, fraction = 1) {
+  await lwRole(page, 'admin')
+  await raptorRole(page, 'admin')
+  await page.getByTestId('month-FEB').click()
+  await settleGrid(page)
+  const rows = page.locator('#page-leavewar [data-testid^="row-"]')
+  const row = rows.nth(Math.floor(((await rows.count()) - 1) * fraction))
+  const pid = (await row.getAttribute('data-testid'))!.slice(4)
+  const day = '2026-02-09'
+  expect(await page.evaluate(([p, d]) => (window as any).lwSetCell(p, d, 'LL'), [pid, day])).toBe(true)
+  const cell = page.getByTestId(`cell-${pid}-${day}`)
+  await expect(cell).toContainText('LL')
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await settleGrid(page)
+  return { row: page.getByTestId(`row-${pid}`), cell }
+}
+
+test('Undo row from below rests above the passing note on Undo and Redo (D672)', async ({ page }) => {
+  const { row, cell } = await undoRow(page)
+  for (const action of ['undo', 'redo']) {
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await settleGrid(page)
+    expect(await row.evaluate(el => el.getBoundingClientRect().top > innerHeight)).toBe(true)
+    await page.locator(`#${action}Btn`).click()
+    if (action === 'undo') await expect(cell).not.toContainText('LL')
+    else await expect(cell).toContainText('LL')
+    const note = page.locator('#toastEl')
+    await expect(note).toContainText(action === 'undo' ? 'Undid' : 'Redid')
+    await settleGrid(page)
+    await expect(note).toHaveCSS('opacity', '1')
+    const top = await note.evaluate(el => el.getBoundingClientRect().top)
+    expect(await row.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(top)
+  }
+})
+
+test('Undo row rests above the open day panel on a phone (D672)', async ({ page }) => {
+  test.skip(!isPhone(), 'the day panel stands at the foot on a phone')
+  const { row, cell } = await undoRow(page)
+  await page.getByTestId('head-2026-02-09').click()
+  const panel = page.getByTestId('win-lwday')
+  await expect(panel).toBeVisible()
+  await page.locator('#undoBtn').click()
+  await expect(cell).not.toContainText('LL')
+  await settleGrid(page)
+  await expect(panel).toBeVisible()
+  const dates = await page.getByTestId('sticky-head').evaluate(el => el.getBoundingClientRect().bottom)
+  expect(await row.evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(dates)
+  expect(await row.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(await panel.evaluate(el => el.getBoundingClientRect().top))
+})
+
+test('Undo row beside a desktop day panel at the foot stays still (D672)', async ({ page }) => {
+  test.skip(isPhone(), 'the desktop window can be dragged clear of the changed cell')
+  const { row, cell } = await undoRow(page, 0.6)
+  // Keep the window on the neighbouring day so taking the leave away cannot shorten it.
+  await page.getByTestId('head-2026-02-10').click()
+  const panel = page.getByTestId('win-lwday')
+  await expect(panel).toBeVisible()
+  const box = (await panel.boundingBox())!
+  const grip = (await panel.locator('.win-grip').boundingBox())!
+  const { width, height } = page.viewportSize()!
+  const x = grip.x + grip.width / 2, y = grip.y + grip.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + width - box.x - box.width - 12, y + height - box.y - box.height - 12, { steps: 12 })
+  await page.mouse.up()
+  await settleGrid(page)
+  const win = (await panel.boundingBox())!
+  expect(win.y + win.height).toBeGreaterThanOrEqual(height - 40)
+  await row.evaluate((el, top) => window.scrollBy(0, el.getBoundingClientRect().top - top), win.y + 12)
+  await settleGrid(page)
+  const r = (await row.boundingBox())!, c = (await cell.boundingBox())!
+  expect(r.y).toBeGreaterThanOrEqual(win.y)
+  expect(r.y + r.height).toBeLessThanOrEqual(win.y + win.height)
+  expect(r.y + r.height).toBeLessThanOrEqual(await page.locator('.mx-hbar').evaluate(el => el.getBoundingClientRect().top))
+  expect(c.x + c.width).toBeLessThan(win.x)
+  await expect(cell).toBeInViewport({ ratio: 1 })
+  const before = await page.evaluate(() => scrollY)
+  await page.locator('#undoBtn').click()
+  await expect(cell).not.toContainText('LL')
+  await settleGrid(page)
+  await expect(panel).toBeVisible()
+  expect(await page.evaluate(() => scrollY)).toBe(before)
+})
+
+async function landedDay(page: Page, day: string) {
+  await expect(page.getByTestId('war-picker')).toHaveValue('y' + day.slice(0, 4))
+  await settleGrid(page)
+  return page.locator('.mx-wrap').evaluate((wrap, day) => {
+    const head = wrap.querySelector('[data-testid="head-' + day + '"]')?.getBoundingClientRect()
+    const edge = wrap.querySelector('.mxhead .bal')!.getBoundingClientRect().right
+    return head && head.left >= edge - 0.5 && head.right <= wrap.getBoundingClientRect().right + 0.5
+      ? 'visible' : { edge, left: head?.left, first: wrap.querySelector('.mxhead th.day')?.getAttribute('data-testid') }
+  }, day)
+}
+
+async function requiredDraft(page: Page, boxes: number) {
+  await openManning(page)
+  await page.getByTestId('month-MAR').click()
+  await gridAtRest(page, '2026-03-09')
+  const start = page.getByTestId('req-p-2026-03-09')
+  await start.dragTo(page.getByTestId('req-p-2026-03-11'))
+  await expect(page.getByTestId('req-panel')).toBeVisible()
+  if (boxes) await page.getByTestId('req-panel-num').fill('26')
+  if (boxes === 2) await page.getByTestId('req-panel-run').click()
+}
+
+async function expectRequiredDraft(page: Page) {
+  await expect(page.getByTestId('req-panel-num')).toHaveValue('26')
+  await expect(page.getByTestId('req-panel-run')).toHaveAttribute('aria-pressed', 'true')
+}
+
+for (const form of ['bid', 'event', 'counter']) {
+  test('Undo landing after Discard over the phone ' + form + ' window (D4005)', async ({ page }) => {
+    test.skip(!isPhone(), 'the desktop backdrop covers the bar')
+    await lwRole(page, 'admin')
+    const picker = page.getByTestId('war-picker')
+    await picker.selectOption('y2027')
+    expect(await page.evaluate(() => (window as any).lwSetCell('gizmo', '2027-09-13', 'LL'))).toBe(true)
+    for (const action of ['undo', 'redo']) {
+      await picker.selectOption('y2026')
+      await page.getByTestId('month-APR').tap()
+      await gridAtRest(page, '2026-04-14')
+      if (form === 'bid') {
+        await page.getByTestId('cell-slipway-2026-04-14').tap()
+        const bid = page.getByTestId('bid-picker')
+        await bid.locator('textarea').fill('hello')
+        await bid.getByRole('button', { name: 'AM', exact: true }).tap()
+      } else if (form === 'event') {
+        await page.locator('td[data-testid^="event-"][data-testid$="-2026-04-14"]').first().tap()
+        await page.getByTestId('event-text').fill('Party')
+        await page.getByTestId('event-short').fill('PT')
+      } else {
+        await page.getByTestId('settings-open').tap()
+        await page.getByTestId('counter-add').tap()
+        await page.getByTestId('cform-name').fill('Zed')
+        await page.getByTestId('cform-amber').fill('5')
+      }
+      const press = page.locator('#' + action + 'Btn')
+      await press.tap()
+      await page.getByTestId('discard-stay').tap()
+      await expect(picker).toHaveValue('y2026')
+      await expect(press).toBeEnabled()
+      await press.tap()
+      await page.getByTestId('discard-go').tap()
+      expect(await landedDay(page, '2027-09-13')).toBe('visible')
+      const cell = page.getByTestId('cell-gizmo-2027-09-13')
+      if (action === 'undo') await expect(cell).not.toContainText('LL')
+      else await expect(cell).toContainText('LL')
+    }
+  })
+}
+
+for (const boxes of [0, 1]) {
+  test('Undo landing and View close Required quietly with ' + boxes + ' changed boxes (D4005)', async ({ page }) => {
+    await lwRole(page, 'admin')
+    const picker = page.getByTestId('war-picker')
+    await picker.selectOption('y2027')
+    expect(await page.evaluate(() => (window as any).lwSetCell('gizmo', '2027-09-13', 'LL'))).toBe(true)
+    for (const action of ['undo', 'view']) {
+      await picker.selectOption('y2026')
+      await requiredDraft(page, boxes)
+      if (action === 'undo') await page.locator('#undoBtn').click()
+      else await picker.selectOption('y2027')
+      await expect(picker).toHaveValue('y2027')
+      await expect(page.getByTestId('discard-card')).toHaveCount(0)
+      await expect(page.getByTestId('req-panel'), action).toHaveCount(0)
+    }
+  })
+}
+
+for (const [day, month] of [['2027-12-30', 'DEC'], ['2027-12-31', 'DEC'], ['2027-11-25', 'NOV']] as const) {
+  test('Undo landing from January to ' + day + ' shows the whole day and lights its month (D672 D1477)', async ({ page }) => {
+    await lwRole(page, 'admin')
+    const picker = page.getByTestId('war-picker')
+    await picker.selectOption('y2027')
+    await page.getByTestId('month-' + month).click()
+    await gridAtRest(page, day)
+    expect(await page.evaluate(d => (window as any).lwSetCell('gizmo', d, 'LL'), day)).toBe(true)
+    const cell = page.getByTestId('cell-gizmo-' + day)
+    await expect(cell).toContainText('LL')
+    for (const action of ['undo', 'redo']) {
+      await picker.selectOption('y2026')
+      await page.getByTestId('month-JAN').click()
+      await gridAtRest(page, '2026-01-01')
+      await page.locator('#' + action + 'Btn').click()
+      expect(await landedDay(page, day), action).toBe('visible')
+      await expect(cell).toBeInViewport({ ratio: 1 })
+      await expect(page.locator('.mx-wrap').getByTestId('head-' + day)).toHaveClass(/\bfocus\b/)
+      expect(await litMonths(page)).toEqual([month])
+      if (action === 'undo') await expect(cell).not.toContainText('LL')
+      else await expect(cell).toContainText('LL')
+    }
+  })
+}
+
+test('Undo landing in the same Approvals list clears the headings (D672)', async ({ page }) => {
+  test.skip(isPhone(), 'desktop list scrolls inside the card')
+  await lwRole(page, 'admin')
+  await page.evaluate(() => {
+    for (let d = 1; d <= 29; d += 2) (window as any).lwSetCell('bane', '2026-01-' + String(d).padStart(2, '0'), 'LL')
+  })
+  await page.getByTestId('lw-tab-approvals').click()
+  const list = page.getByTestId('appr-scroll')
+  const first = list.locator('.appr-line').first()
+  const button = first.getByTestId('appr-approve')
+  await button.click()
+  await expect(button).toHaveText('Approved')
+  for (const action of ['undo', 'redo']) {
+    await list.evaluate(el => { el.scrollTop = el.scrollHeight })
+    await expect(first).not.toBeInViewport()
+    await page.locator('#' + action + 'Btn').click()
+    await expect(button).toHaveText(action === 'undo' ? 'Approve' : 'Approved')
+    await expect(first).toBeInViewport({ ratio: 1 })
+    expect(await first.evaluate(el => el.getBoundingClientRect().top >= document.querySelector('.appr-cols')!.getBoundingClientRect().bottom)).toBe(true)
+    await expect(first).toHaveClass(/lw-ring/)
+  }
+})
+
+test('Undo landing on Edit Schedule keeps both Required changes on return (D3413)', async ({ page }) => {
+  test.skip(isPhone(), 'desktop week sign-off')
+  await login(page, 'a')
+  await go(page, 'editsched')
+  const sign = page.locator('#eWeek select:visible').first()
+  const before = await sign.inputValue()
+  await sign.selectOption({ index: 3 })
+  await expect(sign).not.toHaveValue(before)
+  await go(page, 'leavewar')
+  await requiredDraft(page, 2)
+  await page.locator('#undoBtn').click()
+  await expect(sign).toHaveValue(before)
+  await expect(page.getByTestId('discard-card')).toHaveCount(0)
+  await go(page, 'leavewar')
+  await expectRequiredDraft(page)
+})
+
+test('Undo landing forms ask before folding Manning only for two changes (D3413)', async ({ page }) => {
+  await lwRole(page, 'admin')
+  const fold = page.getByTestId('counts-toggle')
+  await requiredDraft(page, 1)
+  await fold.click()
+  await expect(fold).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByTestId('req-panel')).toHaveCount(0)
+  await requiredDraft(page, 2)
+  await fold.click()
+  await expect(page.getByTestId('discard-card')).toBeVisible()
+  await page.getByTestId('discard-stay').click()
+  await expectRequiredDraft(page)
+  await fold.click()
+  await page.getByTestId('discard-go').click()
+  await expect(fold).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByTestId('req-panel')).toHaveCount(0)
+})
+
+test('Undo landing ignores an unfinished phone pad figure', async ({ page }) => {
+  test.skip(!isPhone(), 'phone number pad')
+  const { cell } = await undoRow(page)
+  await openManning(page)
+  const req = page.getByTestId('req-p-2026-02-09')
+  const before = await req.innerText()
+  for (const action of ['undo', 'redo']) {
+    await req.tap()
+    for (const key of ['1', '2']) await page.getByTestId('fly-pad-' + key).tap()
+    await page.locator('#' + action + 'Btn').tap()
+    await expect(page.getByTestId('fly-pad')).toHaveCount(0)
+    if (action === 'undo') await expect(cell).not.toContainText('LL')
+    else await expect(cell).toContainText('LL')
+    await expect(req).toHaveText(before)
+  }
+})
+
+test('Undo landing clears the open Required panel on a phone (D672)', async ({ page }) => {
+  test.skip(!isPhone(), 'phone foot panel')
+  const { row, cell } = await undoRow(page)
+  await requiredDraft(page, 2)
+  await page.locator('#undoBtn').tap()
+  await expect(cell).not.toContainText('LL')
+  await settleGrid(page)
+  await expectRequiredDraft(page)
+  await expect(cell).toBeInViewport({ ratio: 1 })
+  expect(await row.evaluate(el => el.getBoundingClientRect().bottom <= document.querySelector('[data-testid="req-panel"]')!.getBoundingClientRect().top)).toBe(true)
+  await page.getByTestId('req-panel-x').tap()
+  await page.getByTestId('discard-go').tap()
+  await expect(page.getByTestId('req-panel')).toHaveCount(0)
+  await expect.poll(() => page.locator('.mx-outer').evaluate(el => (el as HTMLElement).style.paddingBottom)).toBe('')
+})
+
+test('Undo row F1 returns to the September bid across periods (D670 D672)', async ({ page }) => {
+  test.skip(!isPhone(), 'phone month window')
+  await lwRole(page, 'admin')
+  const picker = page.getByTestId('war-picker')
+  await picker.selectOption('y2027')
+  await page.getByTestId('month-SEP').click()
+  await settleGrid(page)
+  expect(await page.evaluate(() => (window as any).lwSetCell('gizmo', '2027-09-13', 'LL'))).toBe(true)
+  const cell = page.getByTestId('cell-gizmo-2027-09-13')
+  await expect(cell).toContainText('LL')
+  for (const from of ['leavewar', 'inputs', 'editsched'] as const) for (const action of ['undo', 'redo']) {
+    await picker.selectOption('y2026')
+    await page.getByTestId(action === 'undo' ? 'month-DEC' : 'month-JUL').click()
+    await settleGrid(page)
+    if (from !== 'leavewar') await go(page, from)
+    await page.locator('#' + action + 'Btn').click()
+    expect(await landedDay(page, '2027-09-13'), from + ' ' + action).toBe('visible')
+    await expect(cell).toBeInViewport({ ratio: 1 })
+    if (action === 'undo') await expect(cell).not.toContainText('LL')
+    else await expect(cell).toContainText('LL')
+  }
+})
+
+test('Undo row F2 returns to March for Required with Manning folded (D672)', async ({ page }) => {
+  await lwRole(page, 'admin')
+  await page.evaluate(() => (window as any).lwSetMemberToday('2026-12-13'))
+  await openManning(page)
+  await page.getByTestId('month-MAR').click()
+  await settleGrid(page)
+  const req = page.getByTestId('req-p-2026-03-11')
+  if (isPhone()) {
+    await req.tap()
+    for (const k of ['1', '2', 'done']) await page.getByTestId('fly-pad-' + k).tap()
+  } else {
+    await req.click()
+    const input = page.getByTestId('fly-edit-input')
+    await input.fill('12')
+    await input.press('Enter')
+  }
+  await expect(req).toHaveText('12')
+  const fold = page.getByTestId('counts-toggle')
+  await fold.click()
+  for (const from of ['leavewar', 'inputs', 'editsched'] as const) for (const action of ['undo', 'redo']) {
+    await page.getByTestId('war-picker').selectOption('y2027')
+    await settleGrid(page)
+    if (from !== 'leavewar') await go(page, from)
+    await page.locator('#' + action + 'Btn').click()
+    expect(await landedDay(page, '2026-03-11'), from + ' ' + action).toBe('visible')
+    await expect(fold).toHaveAttribute('aria-expanded', 'false')
+  }
+})
+
+test('Undo row F3 flush against the foot at 125% stays still, a clipped row moves (D672)', async ({ baseURL }) => {
+  test.skip(isPhone(), 'desktop scaling')
+  const exe = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium'
+  const browser = await chromium.launch({ headless: true, ...(existsSync(exe) ? { executablePath: exe } : {}), args: ['--force-device-scale-factor=1.25', '--window-size=1536,864'] })
+  try {
+    const page = await (await browser.newContext({ viewport: null, deviceScaleFactor: undefined, baseURL })).newPage()
+    await login(page, 'a')
+    await go(page, 'leavewar')
+    expect(await page.evaluate(() => devicePixelRatio)).toBe(1.25)
+    await page.getByTestId('month-JUL').click()
+    await settleGrid(page)
+    expect(await page.evaluate(() => (window as any).lwSetCell('casper', '2026-07-08', 'LL'))).toBe(true)
+    const cell = page.getByTestId('cell-casper-2026-07-08')
+    await expect(cell).toContainText('LL')
+    const pixel = await page.evaluate(() => 1 / devicePixelRatio)
+    const row = page.getByTestId('row-casper')
+    const overlap = () => row.evaluate(el => el.getBoundingClientRect().bottom - document.querySelector('.mx-hbar')!.getBoundingClientRect().top)
+    await page.evaluate(d => window.scrollBy(0, d), await overlap())
+    await settleGrid(page)
+    // Scroll rounds to the nearest device pixel. On Linux that left the row 0.4 CSS px clear.
+    if (await overlap() <= 0) await page.evaluate(d => window.scrollBy(0, -d), pixel)
+    // If the edges line up exactly, no scroll step can give a fractional cut. Offset the
+    // grid between steps, leaving the fixed strip and the row's own height unchanged.
+    if (await overlap() >= pixel) await page.locator('.mx-outer').evaluate((el, d) => { el.style.top = `-${d / 2}px` }, pixel)
+    await settleGrid(page)
+    const cut = await overlap()
+    expect(cut).toBeGreaterThan(0)
+    expect(cut).toBeLessThan(pixel)
+    const before = await page.evaluate(() => scrollY)
+    await page.locator('#undoBtn').click()
+    await expect(cell).not.toContainText('LL')
+    await settleGrid(page)
+    expect(await page.evaluate(() => scrollY)).toBe(before)
+    await page.evaluate(d => window.scrollBy(0, -2 * d), pixel)
+    expect(await overlap()).toBeGreaterThanOrEqual(1)
+    await page.locator('#redoBtn').click()
+    await expect(cell).toContainText('LL')
+    await settleGrid(page)
+    expect(await overlap()).toBeLessThanOrEqual(0)
+  } finally { await browser.close() }
+})
+
+test('Undo row on Approvals shows the pending then approved request across periods (D4006)', async ({ page }) => {
+  await lwRole(page, 'admin')
+  await page.evaluate(() => {
+    for (let d = 1; d <= 29; d += 2) (window as any).lwSetCell('bane', '2026-01-' + String(d).padStart(2, '0'), 'LL')
+    ;(window as any).lwSetCell('gizmo', '2026-12-29', 'LL')
+  })
+  await page.getByTestId('lw-tab-approvals').click()
+  const line = page.getByTestId('appr-line-gizmo')
+  const approve = line.getByTestId('appr-approve')
+  await approve.click()
+  await expect(approve).toHaveText('Approved')
+  const picker = page.getByTestId('war-picker')
+  for (const action of ['undo', 'redo']) {
+    await picker.selectOption('y2027')
+    await expect(line).toHaveCount(0)
+    await page.locator('#' + action + 'Btn').click()
+    await expect(picker).toHaveValue('y2026')
+    await expect(approve).toHaveText(action === 'undo' ? 'Approve' : 'Approved')
+    await expect(line).toBeInViewport({ ratio: 1 })
+    expect(await line.evaluate(el => el.getBoundingClientRect().top >= document.querySelector('.topbar')!.getBoundingClientRect().bottom)).toBe(true)
+  }
+})
+
+test('Undo row just clear of the pinned dates or the foot stays still (D672)', async ({ page }) => {
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 560 })
+  const { row, cell } = await undoRow(page, 0.5)
+  for (const edge of ['top', 'bottom']) {
+    await row.evaluate((el, edge) => {
+      const r = el.getBoundingClientRect()
+      const head = document.querySelector('.mx-wrap tbody.mxhead')!.getBoundingClientRect()
+      const top = document.querySelector('.topbar')!.getBoundingClientRect().bottom + head.height
+      const strip = document.querySelector('.mx-hbar')?.getBoundingClientRect()
+      const foot = strip?.height ? strip.top : innerHeight
+      window.scrollBy(0, edge === 'top' ? r.top - top - 2 : r.bottom - foot + 2)
+    }, edge)
+    await settleGrid(page)
+    const gap = await row.evaluate((el, edge) => {
+      const r = el.getBoundingClientRect()
+      const dates = document.querySelector('.mxfixed')!.getBoundingClientRect()
+      const strip = document.querySelector('.mx-hbar')?.getBoundingClientRect()
+      return edge === 'top' ? r.top - dates.bottom : (strip?.height ? strip.top : innerHeight) - r.bottom
+    }, edge)
+    expect(gap).toBeGreaterThanOrEqual(0)
+    expect(gap).toBeLessThan(8)
+    const y = await page.evaluate(() => scrollY)
+    await page.locator(edge === 'top' ? '#undoBtn' : '#redoBtn').click()
+    if (edge === 'top') await expect(cell).not.toContainText('LL')
+    else await expect(cell).toContainText('LL')
+    await settleGrid(page)
+    expect.soft(await page.evaluate(() => scrollY), edge).toBe(y)
+  }
+})
+
+test('Undo row in a folded group does not pull the page down when the group opens (D672)', async ({ page }) => {
+  const { row } = await undoRow(page)
+  const fold = page.getByTestId('groupfold-PERS')
+  await fold.click()
+  await expect(row).toHaveCount(0)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await settleGrid(page)
+  await page.locator('#undoBtn').click()
+  await expect(page.locator('#toastEl')).toContainText('Undid')
+  await settleGrid(page)
+  await expect(row).toHaveCount(0)
+  // A real click would scroll the button into view and hide the older Undo's move.
+  await fold.evaluate(el => (el as HTMLElement).click())
+  await expect(row).toBeVisible()
+  await settleGrid(page)
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+})
+
 // PICKING SEVERAL REQUIRED CELLS, AND THE PANEL THAT DOES NOT BLOCK THE GRID (plan §3.3 "Picking several"; D636, D637,
 // D641, D642). jsdom proves the rule and what is saved (reqpanel.test.tsx, selectreq.test.ts, nonmodal.test.tsx). A
 // real browser has to say the rest: that a REAL drag over the two rows arms and picks — a mouse on a desktop, a held

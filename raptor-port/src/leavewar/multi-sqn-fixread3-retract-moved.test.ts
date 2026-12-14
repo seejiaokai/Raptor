@@ -13,14 +13,14 @@ import { storeBackend, HOOKS } from '../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../engine/people'
 import { initStore as raptorInitStore, notify as raptorNotify, resetSession } from '../state/store'
 import { accountsLoad, signIn, sessionFor, updateAccount } from '../state/accounts'
-import { getState, initStore as lwInitStore, setPeople, worldUnit } from './state/store'
+import { getState, initStore as lwInitStore, setPeople, setPostOut, worldUnit } from './state/store'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
 import { wireLeaveWarSync, setWarWorldDoor, postOut, undoPostOut, restoreArchivedPerson } from './sync'
 import { setHome, homeOn, unitsLoad } from '../state/units'
 import { INPUTS } from '../engine/inputs'
-import { NOTICES, noticesFor, allNoticesFor, type Notice } from '../state/notices'
-import { markNoticeRead, unreadFor, noticeSeenLoad } from '../state/noticeseen'
+import { NOTICES, noticesFor, allNoticesFor, isAcctNotice, type Notice } from '../state/notices'
+import { markNoticeRead, unreadFor, noticeSeenLoad, isUnread } from '../state/noticeseen'
 import { ownershipViolation } from '../state/perms'
 import { rosterToday } from '../engine/roster'
 
@@ -28,6 +28,15 @@ const mem: Record<string, string> = {}
 let PEOPLE0 = ''
 const signInAs = (name: string, pass = 'x') => { resetSession(sessionFor(signIn(name, pass))); raptorNotify() }
 let worlds: Record<string, any> = {}
+/* his unread squadron lines — every line on his bell but those about his own account (a move now writes one: D2251) */
+const unreadSqn = (pid: string) => allNoticesFor(pid).filter(n => !isAcctNotice(n) && isUnread(n, pid)).length
+/* A posting with no choice: no door makes one since his D3164 (3 Dec 26 — the posting door refuses it); one already
+   stored is practice data (D56) whose worked-out "off the manpower" line the bell still reads and "Undo post out" still
+   takes back, so the cases about it write it with the store. Every other outcome goes through the door. */
+function post(id: string, from: string, o: 'none' | 'overseas' | 'sans'): boolean {
+  if (o !== 'none') return postOut(id, from, o)
+  const ok = setPostOut(id, from, 'none'); raptorNotify(); return ok
+}
 
 beforeAll(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -80,7 +89,10 @@ describe("D2218 — a posting taken back, and an admin since moved squadron", ()
     const old = setup(false)
     signInAs('ad2', 'a2')
     expect(noticesFor('prowler').some(n => n.id === old.id), 'off his bell from the move day').toBe(false)
-    expect(unreadFor('prowler'), 'it lights nothing').toBe(0)
+    /* (his move itself tells him on his own bell — batch 1's second half, his D2251: "Made a member: you moved to 149";
+       that line is his, not his old squadron's, and is counted apart) */
+    expect(noticesFor('prowler').filter(isAcctNotice).map(n => n.what[0]), 'his move told him, once').toEqual([{ k: 'acct', c: 'member', why: 'moved', mv: '149' }])
+    expect(unreadSqn('prowler'), 'it lights nothing').toBe(0)
     signInAs('outlaw')
     expect(undoPostOut('bane')).toBe(true)
     expect(getState().postOuts.bane?.to ?? null).toBeNull()
@@ -159,9 +171,9 @@ describe("D2218 — a posting taken back, and an admin since moved squadron", ()
    decides who read the line, and Hunter is told. */
 describe('fix read 5, walk F4 — a never-moved admin who read the posting line, one world', () => {
   for (const o of ['none', 'overseas', 'sans'] as const) {
-    it(`outcome ${o}: Hunter read the line; Undo post out leaves him one "taken back" line`, () => {
+    it(`${o === 'none' ? 'a posting stored with no choice (practice data, D56)' : `outcome ${o}`}: Hunter read the line; Undo post out leaves him one "taken back" line`, () => {
       signInAs('ad', 'a')
-      expect(postOut('bane', '2026-07-15', o)).toBe(true)
+      expect(post('bane', '2026-07-15', o)).toBe(true)
       signInAs('ad2', 'a2')
       const line = noticesFor('prowler').find(n => isPo(n))
       expect(line, 'Hunter told of the posting').toBeDefined()
@@ -182,7 +194,7 @@ describe('fix read 5, walk F4 — a never-moved admin who read the posting line,
 describe('fix read 5, walk F4 — the read made in another tab', () => {
   const run = (reload: boolean) => {
     signInAs('ad', 'a')
-    expect(postOut('bane', '2026-07-15', 'none')).toBe(true)
+    expect(post('bane', '2026-07-15', 'none')).toBe(true)        // stored with no choice — practice data (D56, D3164)
     const line = allNoticesFor('prowler').find(n => isPo(n))!   // (the "off the manpower" line is worked out, never stored)
     expect(line).toBeDefined()
     mem['sqn142_noticeseen:prowler'] = JSON.stringify({ upto: 0, ids: [line.id] })
@@ -204,7 +216,7 @@ describe('fix read 5, Astra 3 — a posting taken back after its admin moved awa
   function setupBack(read: boolean, trips: number, o: 'sans' | 'none' = 'sans'): Notice {
     signInAs('ad', 'a')
     expect(updateAccount('acoutlaw', { role: 'admin' })).toBeNull()
-    expect(postOut('bane', '2026-07-15', o)).toBe(true)
+    expect(post('bane', '2026-07-15', o)).toBe(true)
     const old = allNoticesFor('prowler').find(n => isPo(n))!
     expect(old, 'Hunter told of the posting').toBeDefined()
     if (read) { signInAs('ad2', 'a2'); expect(markNoticeRead(old.id)).toBe(true); signInAs('ad', 'a') }
@@ -236,7 +248,7 @@ describe('fix read 5, Astra 3 — a posting taken back after its admin moved awa
       expect(unreadFor('prowler'), 'nothing new lights his bell').toBe(unread0)
     })
   }
-  it('the "off the manpower" line (worked out, never stored), read, away and back: no "taken back" line', () => {
+  it('the "off the manpower" line of a posting stored with no choice (practice data, D56 — worked out, never stored), read, away and back: no "taken back" line', () => {
     setupBack(true, 1, 'none')
     expect(undoPostOut('bane')).toBe(true)
     expect(NOTICES.some(n => isPo(n, 'poback'))).toBe(false)

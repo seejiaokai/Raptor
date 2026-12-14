@@ -34,14 +34,14 @@ const ALLOWED: Record<string, { n: number; why: string }> = {
   'engine/overlay.ts': { n: 1, why: 'the deleted men and the day each is gone from (deletedCutoffs) — a deleted man is stripped from EVERY squadron\'s weeks, so it must see every squadron\'s deleted men' },
   'state/person-delete.ts': { n: 2, why: 'the deleted men again — stripped from an incoming day, and checked against an Undo or Redo — whatever squadron they were in' },
   'state/roster-restore.ts': { n: 1, why: 'the image of the WHOLE roster a restore is checked against (every record, copied)' },
-  'state/people-settings-commit.ts': { n: 12, why: 'storage and the one write funnel: the baseline and its rollback are the whole record, laid back whole; a resync and the seed\'s new bodies walk every record by definition' },
+  'state/people-settings-commit.ts': { n: 13, why: 'storage and the one write funnel: the baseline and its rollback are the whole record, laid back whole; a resync and the seed\'s new bodies walk every record by definition; and the store\'s change check signs the LIVE roster whole, so a roster change made without enlisting it is caught (U2 fix round 8, R7-4)' },
   'state/persist.ts': { n: 3, why: 'storage: the whole roster loaded and saved, one row a person' },
   'state/seeds.ts': { n: 1, why: 'the seed: the whole roster emptied before the seed is laid' },
   'state/demoseed.ts': { n: 6, why: 'the demo seed: picks its seeded men out of the demo\'s one squadron by callsign and seat, before the second squadron\'s people are seeded — and, seeding 149 (step 4, seedDemo149), puts the placeholders back last in the people\'s key order' },
   'ui/peoplepick-model.ts': { n: 1, why: 'the two placeholders (ALL AVAIL, ALL) — on every squadron\'s schedule, nobody\'s own' },
   'probe-bridge.ts': { n: 1, why: 'the developer\'s test bridge hands the browser tests the whole record' },
-  'state/accounts.ts': { n: 1, why: 'who an account can be linked to (linkablePeople): Admin → Users\' squadron of its own — whose people an admin links and sees — is batch 1\'s step 5 (the plan §3.6; O3), not this step' },
-  'ui/UsersPanel.tsx': { n: 1, why: 'Admin → Users\' list of everyone: his own squadron\'s people only, the other\'s found by search, is batch 1\'s step 5 (the plan §3.6; O3)' },
+  /* (state/accounts.ts linkablePeople and ui/UsersPanel.tsx's list left this list in batch 1's second half, §4 item 1:
+     both read the page's squadron through rosterOf — ui/userslist-model.ts) */
 }
 
 const counts = countAll(SRC, WALK)

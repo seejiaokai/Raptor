@@ -39,15 +39,16 @@ const sameRing = (a, b) => { const A = shadowLayers(a), B = shadowLayers(b)
   return A.length === B.length && A.every((x, i) => x.inset === B[i].inset && sameColour(x.c, B[i].c) && x.n.length === B[i].n.length && x.n.every((v, j) => Math.abs(v - B[i].n[j]) <= 0.5)) }
 
 // Each check returns [] or the differences it found, each { what, drawing, build, by }. Positions are of the page,
-// or — with `rel` — measured from another part's box, so a part is judged inside what holds it.
+// or — with `rel` — measured from another part's box, so a part is judged inside what holds it. With `relFoot` (S2's step
+// U6, Pass C1) its height is measured from `rel`'s foot instead of its top: the gap under a part that grew on purpose.
 export function compare(part, D, B, Drel, Brel, TOL = 2) {
   const out = [], tol = part.tol ?? TOL
   const marked = !!(D.marked || part.marked)
-  const at = (m, rel) => rel ? { x: m.box.x - rel.box.x, y: m.box.y - rel.box.y } : { x: m.box.x, y: m.box.y }
+  const at = (m, rel) => rel ? { x: m.box.x - rel.box.x, y: m.box.y - rel.box.y - (part.relFoot ? rel.box.h : 0) } : { x: m.box.x, y: m.box.y }
   for (const c of part.check) {
     if (c === 'place') {
       const d = at(D, Drel), b = at(B, Brel)
-      for (const [k, word, more, less] of [['x', 'from the left', 'further right', 'further left'], ['y', 'from the top', 'lower', 'higher']]) {
+      for (const [k, word, more, less] of [['x', 'from the left', 'further right', 'further left'], ['y', part.relFoot ? 'from the foot' : 'from the top', 'lower', 'higher']]) {
         const dd = b[k] - d[k]
         if (Math.abs(dd) > tol) out.push({ check: 'place', what: `where it sits (${word}${part.rel ? ' of ' + part.rel : ''})`, drawing: fmt(d[k]), build: fmt(b[k]), by: `${fmt(Math.abs(dd))}px ${dd > 0 ? more : less}` })
       }

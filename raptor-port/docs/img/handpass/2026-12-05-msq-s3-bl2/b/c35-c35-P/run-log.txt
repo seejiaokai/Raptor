@@ -1,0 +1,7 @@
+v2 · lot c35-c35-P · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\b\c35-c35-P · 2026-12-05T17:34:53.083Z
+  signed in ad 
+  world: Hunter plan 149 ["Saved"]
+  world: 150 made [] ["142","149","150"]
+  signed in ad2 
+  [PASS] C35-P-bell-still-lit-lines-unread :: {"lit0":true,"lit1":true,"lines":[{"w":"Hunter / Sun 6 Dec / Given Plan of 150: full access to 150 ·","un":true,"num":null,"after":null,"dot":"rgb(59, 198, 232)"},{"w":"Hunter / Sun 6 Dec / Given Plan of 149: full access to 149 ·","un":true,"num":null,"after":null,"dot":"rgb(59, 198, 232)"}],"preview":[["Hunter / Given Plan of 150: full access ",true,"rgb(59, 198, 232)"],["Hunter / Given Plan of 1
+  lot end

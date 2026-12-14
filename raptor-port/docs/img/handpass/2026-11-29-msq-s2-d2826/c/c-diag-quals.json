@@ -1,0 +1,74 @@
+[
+ {
+  "id": "A-S19/F-S15 diag: typed form, Admin left by nav, back",
+  "dev": "d",
+  "verdict": "RECORD",
+  "saw": "before cs=Bandit seat=RCP; back: open=false cs='null' seat='null' cat='null'",
+  "pics": [
+   "diag-quals-nav-d.png"
+  ]
+ },
+ {
+  "id": "A-S19/F-S15 diag: typed form, Admin left by quals-opener, back",
+  "dev": "d",
+  "verdict": "RECORD",
+  "saw": "before cs=Bandit seat=RCP; back: open=true cs='' seat='' cat=''",
+  "pics": [
+   "diag-quals-quals-opener-d.png"
+  ]
+ },
+ {
+  "id": "A-S19/F-S15 diag: typed form, Admin left by card, back",
+  "dev": "d",
+  "verdict": "RECORD",
+  "saw": "before cs=Bandit seat=RCP; back: open=true cs='Bandit' seat='RCP' cat='B'",
+  "pics": [
+   "diag-quals-card-d.png"
+  ]
+ },
+ {
+  "id": "A-S19/F-S15 diag: typed form, Admin left by sched-nav, back",
+  "dev": "d",
+  "verdict": "RECORD",
+  "saw": "before cs=Bandit seat=RCP; back: open=false cs='null' seat='null' cat='null'",
+  "pics": [
+   "diag-quals-sched-nav-d.png"
+  ]
+ },
+ {
+  "id": "A-S19/F-S15 diag: typed form, Admin left by nav, back",
+  "dev": "p",
+  "verdict": "RECORD",
+  "saw": "before cs=Bandit seat=RCP; back: open=false cs='null' seat='null' cat='null'",
+  "pics": [
+   "diag-quals-nav-p.png"
+  ]
+ },
+ {
+  "id": "A-S19/F-S15 diag: typed form, Admin left by quals-opener, back",
+  "dev": "p",
+  "verdict": "RECORD",
+  "saw": "before cs=Bandit seat=RCP; back: open=true cs='' seat='' cat=''",
+  "pics": [
+   "diag-quals-quals-opener-p.png"
+  ]
+ },
+ {
+  "id": "A-S19/F-S15 diag: typed form, Admin left by card, back",
+  "dev": "p",
+  "verdict": "RECORD",
+  "saw": "before cs=Bandit seat=RCP; back: open=true cs='Bandit' seat='RCP' cat='B'",
+  "pics": [
+   "diag-quals-card-p.png"
+  ]
+ },
+ {
+  "id": "A-S19/F-S15 diag: typed form, Admin left by sched-nav, back",
+  "dev": "p",
+  "verdict": "RECORD",
+  "saw": "before cs=Bandit seat=RCP; back: open=false cs='null' seat='null' cat='null'",
+  "pics": [
+   "diag-quals-sched-nav-p.png"
+  ]
+ }
+]

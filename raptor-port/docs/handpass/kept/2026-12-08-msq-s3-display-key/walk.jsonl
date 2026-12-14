@@ -1,0 +1,22 @@
+{"id":"new-P L1 the slide shows before leaving","verdict":"PASS","start":{"open":false,"worn":"242,140,40","hue":null},"slid":{"open":true,"worn":"39,242,39","hue":120}}
+{"id":"new-P L1 back on Display: closed, starting colour","verdict":"PASS","after":{"open":false,"worn":"242,140,40","hue":null}}
+{"id":"new-P L2 ‹ then Display again: closed, starting colour","verdict":"PASS","a2":{"open":false,"worn":"242,140,40","hue":null}}
+{"id":"new-P L4 staying on Display keeps the slide open","verdict":"PASS","a4":{"open":true,"worn":"39,242,39","hue":120}}
+{"id":"new-P L3 saved colour kept after leaving","verdict":"PASS","a3":{"open":false,"worn":"39,242,39","hue":null}}
+{"id":"new-P no errors","verdict":"PASS","errs":[]}
+{"id":"new-D L1 the slide shows before leaving","verdict":"PASS","start":{"open":false,"worn":"242,140,40","hue":null},"slid":{"open":true,"worn":"39,242,39","hue":120}}
+{"id":"new-D L1 back on Display: closed, starting colour","verdict":"PASS","after":{"open":false,"worn":"242,140,40","hue":null}}
+{"id":"new-D L4 staying on Display keeps the slide open","verdict":"PASS","a4":{"open":true,"worn":"39,242,39","hue":120}}
+{"id":"new-D L3 saved colour kept after leaving","verdict":"PASS","a3":{"open":false,"worn":"39,242,39","hue":null}}
+{"id":"new-D no errors","verdict":"PASS","errs":[]}
+{"id":"old-P L1 the slide shows before leaving","verdict":"PASS","start":{"open":false,"worn":"242,140,40","hue":null},"slid":{"open":true,"worn":"39,242,39","hue":120}}
+{"id":"old-P L1 back on Display: closed, starting colour","verdict":"PASS","after":{"open":false,"worn":"242,140,40","hue":null}}
+{"id":"old-P L2 ‹ then Display again: closed, starting colour","verdict":"PASS","a2":{"open":false,"worn":"242,140,40","hue":null}}
+{"id":"old-P L4 staying on Display keeps the slide open","verdict":"PASS","a4":{"open":true,"worn":"39,242,39","hue":120}}
+{"id":"old-P L3 saved colour kept after leaving","verdict":"PASS","a3":{"open":false,"worn":"39,242,39","hue":null}}
+{"id":"old-P no errors","verdict":"PASS","errs":[]}
+{"id":"old-D L1 the slide shows before leaving","verdict":"PASS","start":{"open":false,"worn":"242,140,40","hue":null},"slid":{"open":true,"worn":"39,242,39","hue":120}}
+{"id":"old-D L1 back on Display: closed, starting colour","verdict":"PASS","after":{"open":false,"worn":"242,140,40","hue":null}}
+{"id":"old-D L4 staying on Display keeps the slide open","verdict":"PASS","a4":{"open":true,"worn":"39,242,39","hue":120}}
+{"id":"old-D L3 saved colour kept after leaving","verdict":"PASS","a3":{"open":false,"worn":"39,242,39","hue":null}}
+{"id":"old-D no errors","verdict":"PASS","errs":[]}

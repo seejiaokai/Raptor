@@ -25,7 +25,7 @@ import { curDraftId } from '../engine/drafts'
 import { logAction } from '../engine/editlog'
 import { HOOKS } from '../engine/hooks'
 import { PEOPLE } from '../engine/people'
-import { setSign, signShown, signRoleOk, currentBind, daySigned, dayApproved, dayHasChanges, SIGN_ROLES, protectedWeek } from '../engine/publish'
+import { setSign, signShown, signRoleOk, currentBind, daySigned, dayApproved, dayHasChanges, SIGN_ROLES, protectedWeek, signWords } from '../engine/publish'
 import { UNIT } from '../engine/unitview'
 import { dayIso } from '../engine/verid'
 import { CURWEEK } from '../engine/waves'
@@ -146,7 +146,9 @@ export function holdIsLast(hold: SignHold): boolean {
  *  (the ✦ the board's box wears) and the name held in it */
 export function holdSaid(hold: SignHold): { label: string; sch: boolean; cs: string } {
   const r = SIGN_ROLES.find((x: any) => x[0] === hold.role) || []
-  return { label: String(r[1] || 'Sign-off'), sch: !!r[2], cs: String((PEOPLE as any)[hold.who]?.cs || hold.who) }
+  /* the name as the box itself reads it — another squadron's man with his number, "Hunter · 142" (his D2655 D12; Astra's
+     code read of BL3, chat A288, finding 1: the bare callsign here left the held box and its "Later:" words plain) */
+  return { label: String(r[1] || 'Sign-off'), sch: !!r[2], cs: String(signWords(hold.who, hold.di) || hold.who) }
 }
 
 /** what the box shows now — the handler puts a held pick's `<select>` back to it, so the box never reads a name not written.

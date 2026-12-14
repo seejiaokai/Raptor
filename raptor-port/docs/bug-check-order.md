@@ -1249,6 +1249,138 @@ and a seventh kind left out as doubtful, in `docs/superpowers/briefs/2026-11-10-
    any left as it was is shown to him with its picture, never left to stand on a reading (lesson 32); and a walker's
    brief carries the newest ruling on what such a line may say beside its expected words
    (`src/leavewar/sans-unfiled.test.ts`, `src/engine/avail.ts sansNoneWhy`).
+34. **A pinned part counted inside the root's scroll-padding (walker D, U6, 3 Dec 26 — F1, F2, F5; caught by the walk,
+   not by a test).** The stuck row on Admin → Users stood inside the pad that was to keep things clear of it, so the
+   browser took it for hidden: a key typed into its search moved the page, Tab onto it moved it by hundreds, and the
+   browser's scroll anchoring opened a row pressed half under it ~300px off. jsdom draws no scrolling, and the build's own
+   browser measures scrolled by script; Pass E even met the page moving under a driver's click and set it down as the
+   driver's trap. **Lesson:** anything that sticks while the root carries a scroll-padding is walked with real keys and a
+   real mouse — typing in it, Tab onto it, a row pressed half under it — and the page's place read after each; a page that
+   moves under the instrument is a finding until shown otherwise (`e2e/msq-s2-u6-band.spec.ts`).
+35. **A rule about what a gesture scrolls, tested only where the keys were put by hand (U6, F3).** "A key aimed at the page
+   ends the hold" was tested with the keys on the page; after a real mouse press they sat on the jump in the left column,
+   which the rule excluded though it did not scroll. **Lesson:** a rule that turns on where a key or wheel lands is
+   walked with the keys where the app's own presses leave them, and judged by what actually moved.
+36. **A test of focus in a browser that gives none (U6, F4).** jsdom never moves the keys on a mouse press, so the test
+   "the keys stay where the press put them" pre-focused the jump and pinned the very state that, in Chromium, made Space
+   press the jump again and then fold its group. **Lesson:** where the keys go after a pointer press is the browser's; it
+   is walked with a real press and the next real key (Space, Enter, Tab) in a real browser, never only asserted in jsdom.
+37. **A measure recorded as built against the ruling's words (U6, F6).** His D3102 says the page goes "back to its top";
+   the build measured 64px from it and wrote that as built. **Lesson:** a measured figure is set beside the ruling's own
+   words, and any difference is a finding or a reading put to him (lesson 32), never "as built".
+38. **A cure for boxes under a pinned part, never tried on a box inside it (walkers P and Q, U6, 3 Dec 26 — F-P1).** The
+   keys' lift brought a box left under the pinned rows down to their foot; the pinned search box itself stands above
+   that foot and cannot come down, so the page moved 82px under it at every tap. The tests placed every box in the list.
+   **Lesson:** a rule that moves the page for "a box above a line" is tested and walked with a box that sticks there —
+   each control of the pinned part itself tapped with the keys up, the page's place read (`src/ui/kbscroll.test.ts`).
+39. **The browser's scroll anchoring keeps a part he cannot see (walker Q, U6 — F-Q1; the same root as lesson 34's F5).**
+   With the list shrunk to one man hidden behind the pinned rows, taking the Filter tick off threw the page thousands
+   of pixels: the browser held that hidden row in place. It showed only in the taller pinned looks (the page zoomed).
+   **Lesson:** where rows are pinned over a list, every control in them that makes the list again (a search, a filter,
+   its clearing) is walked mid-list at each pinned look and zoom, the page's place read before and after — and a page
+   that lands far from where he stood is a finding, whatever the lit mark says (`e2e/msq-s2-u6-fix2.spec.ts`).
+40. **"Is it on his screen" asked once, at a draw (walker E, U6 — F-E2).** The Admin page asked the window's width when
+   it drew and nothing drew it again when the width alone changed, so Users shown by widening the window had no lit
+   jump and no stopping line. Every test reached Users by its entry. **Lesson:** a state that depends on the window's
+   width is tested by changing the width with nothing else pressed, both ways, from every screen that can stand there
+   — the lesson-17 walk (shows, hides, resizes) starts from the phone's first screen too.
+41. **Room for a focus ring measured at rest, not at the scroll edge (walker E, U6 — F-E1).** The column's 4px of room is
+   padding, scrolled away exactly where Tab stands an entry flush on the column's foot. **Lesson:** a part that scrolls
+   inside itself has its rings read with the keys at both scroll edges, in a window short enough to make it scroll.
+42. **A "changed while open" guard that compares values cannot see a change put back (the reads, U6 — Astra 2, security
+   R-1).** **Lesson:** every scenario list for such a guard carries a change-and-put-back case, by another admin and by
+   Undo then Redo, and the guard holds a count of changes, not only values.
+43. **A guard holding "his X" left out one stored field of X (the reads, U6 — Astra 1: the sign-in's name).**
+   **Lesson:** list every stored field of X and give each a written in or out before the tests are planned.
+44. **Older tests pinned the hole (U6 fix round 3).** Four passed only because a change was put back or a field was left
+   out. **Lesson:** when a guard is widened, search the older tests for the same steps and re-point them in the same change.
+45. **A hold's input that moves nothing (the reads, U6 — Astra 7).** Every planned hold test sent a wheel without asking
+   whether the page moved. **Lesson:** a hold or timer rule has a case where the input moves nothing, and one where it does.
+46. **A part drawn fresh each time a page reappears (the reads, U6 — Opus 3, a bell landing taken twice).** **Lesson:**
+   leave and re-enter within the life of any one-off signal the part consumes, such as a ring.
+47. **Measured against the visible screen in one measure only (the reads, U6 — Astra 6).** **Lesson:** anything measured
+   against the iPhone's visible screen is tested in its visible-top measure as well as the layout measure.
+48. **A count as of today checked only before a posting's date (the reads, U6 — Astra 3).** **Lesson:** counts are
+   checked a day past each kind of posting date — no outcome, SANS, held — not only before it.
+49. **"Rest" decided by clocks (the reads, U6 — Fable F3).** **Lesson:** a clock-decided rule is tested with a run that
+   starts late and one that runs past the latest clock.
+50. **A guard that reads the record of changes, tested only on a store already written to (the reads, U6 — R4-1).** The
+   test set-up had always saved the sign-ins, so the first-save shape never ran. **Lesson:** such a guard is tested on a
+   store as the demo first opens, never saved, as well.
+51. **A note kept for "the run" shared by every run (the reads, U6 — R4-2).** Every round-3 hold test used one run.
+   **Lesson:** a note for a run lives on the run, and each fix to a hold is tested with a second press straight after.
+52. **"A press that moves nothing" stubbed with a heading that had somewhere to go (the reads, U6 — R4-3).** **Lesson:**
+   the stub's heading truly has nowhere to go (on its line, or the page at its end), and a scroll with no wheel or key
+   before it (the scrollbar) is tried inside every window a clock leaves open.
+53. **A rule the store owns re-derived by hand in a screen's count (the reads, U6 — R4-1 then R5-1).** Round 4 fixed one
+   direction (the first save of sign-ins) and its mirror (that save's Undo) slipped. **Lesson:** a count over the record of
+   changes reads the thing through the store's own reader before and after each command, and every "first save" scenario
+   carries its Undo and Redo twins on a never-saved store.
+54. **A browser test that waits for a sign with no time bound (the reads, U6 — R5-2).** It cannot fail when the sign arrives
+   late by a fallback clock. **Lesson:** where the timing is the thing tested, the wait is bounded, and the test is shown
+   failing with the measure forced wrong before it is believed.
+
+*Lessons 55 to 62 come from G1's FULL check of the multi-squadron guard rail — the question card "Discard what you
+typed?" (9 Dec 26; the findings are numbered in its evidence sheet, `docs/handpass/2026-12-09-msq-guard-g1/README.md`
+§10).*
+
+55. **A question card answered by one clean press only (G1's FULL check, 9 Dec 26 — findings 13, 14; caught by the
+   walkers, not by a test).** A fast double tap on Discard pressed 149's "Quals" in the ☰ menu, which stood under the
+   finger once the card had gone. Ctrl+Z, the browser's own undo, emptied the boxes behind the card while it stood. The
+   unit tests' browser runs neither a double tap's timing nor the browser's undo of typing. Later rounds found the same
+   keys taking typing away behind the Input window's own question and its four question sheets, wherever they open —
+   over the window or over the page (findings 25, 34, 44). **Lesson:** every question card or sheet a person answers is
+   walked in a real browser with a fast double tap on each answer — a picture after, and the walk asks what the second
+   tap pressed — and with Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z while it stands, the boxes behind it read before and after.
+56. **A door reached by the keys while a pop-up covers the bar (G1's FULL check, 9 Dec 26 — finding 18; caught by the
+   walkers).** With the schedule's Input pop-up open, a squadron picked by the keys, and Logout by the keys, brought the
+   question card up behind the pop-up's backdrop, which covered its buttons. Only the keys reach those doors there, so
+   only a walker using the keys met it. Filed, not fixed (`[G1-CARD-UNDER-POPUP-KEYS]`). **Lesson:** for every pop-up that covers the bar, the walk
+   reaches each door behind it by the keys as well, and asks whether the card that comes stands in front of the pop-up
+   and can be answered.
+57. **A control that opens a form, pressed once only (G1's FULL check, 9 Dec 26 — findings 26, 30, 31, 39; the first
+   caught by the second walk, not by the tests or the reads).** The Leave War day list's "Edit…", pressed again on the
+   OIL award already open, folded the editor and dropped two typed boxes, nothing asked. "Edit…" on another award of
+   the same day opened that award instead, the typing dropped the same way. Move and Delete on another line of the list
+   lost it too. The walk could not press another award: no day in the demo held two. **Lesson:** every control that
+   opens a form in place is pressed again with the form open and two boxes typed — on its own row, and on another row —
+   and every other control on the same list (Move, Delete) is pressed the same way; the walk asks whether the typing is
+   kept or asked about, and where the demo has no second row, the walk makes one (lesson 25).
+58. **A press that waits on a question, the right to it taken meanwhile (G1's FULL check, 9 Dec 26 — findings 27, 28,
+   35).** While "Discard what you typed?" or the Tracker's "Save them before switching to 149?" stood, another admin
+   took his right away. Discard, or "Discard them", still dropped his typing or his chart edits, and only then was the
+   press refused. Fix round 4's roll-call found one more door of the same shape that the reads had not named, the
+   switch to the member view. **Lesson:** for every press that waits on a question, the scenario list holds a case
+   where the right is taken away while the question stands and the question is then answered the way that loses work —
+   nothing may close and nothing may be dropped; the roll-call lists every place that waits; and where two admins
+   cannot be walked, a named test carries the case.
+59. **A roll-call that listed by name the pieces of code that ask the question (G1's FULL check, 9 Dec 26 — findings
+   37, 38).** Fix round 4's roll-call listed five of them, by name. The very next door, the day list's, was built on a
+   sixth, and its presses judged nothing after the card: Discard dropped two typed boxes for a Move whose leave had been
+   deleted meanwhile. **Lesson:** a roll-call lists what can lose work — every place that calls any piece of code that
+   asks, found by a search (lesson 14), never a list of names — and each "has it" cell names what its check reads; a
+   check that reads nothing fails.
+60. **A thing kept while a window is up, kept after the window had gone (G1's FULL check, 9 Dec 26 — finding 46).** Fix
+   round 5 kept the day list up beside the award editor. The day was then emptied by its own Deletes, so the list went
+   and the day's own window opened. When one entry arrived on the day, the list jumped back over that window, and what
+   he had typed there (Remarks, "till") was lost, nothing asked. **Lesson:** a thing kept while a window is up is let go when that
+   window leaves the screen for any reason; the scenarios send the window away by a road other than its own Close — its
+   subject emptied, deleted, moved — and then ask what comes back.
+61. **A safeguard each press had to remember to ask for (G1's FULL check, 9 Dec 26 — findings 48, 50–52; it came back
+   after fix round 6).** Fix round 6 made the page judge a bell press again after its card, but only for a press that
+   asked for it, and only the input's line did. The reads then found the Plan line, the posting line, the access
+   request, the Leave War line and the SANS reminder without it: on a Plan or posting line, with the man archived while
+   the card stood, Discard dropped Help's report and opened Admin → Users for nothing. **Lesson:** a safeguard is built
+   into the one place every press passes, and a test fails a press that arrives without it; when a fix gives one press
+   a check, the roll-call lists every other press on the same road, each with its has it / must not, because….
+62. **A press run again that looked afresh (G1's FULL check, 9 Dec 26 — finding 56; the reads of fix round 7).** Two
+   access requests waited and he pressed the lit bell. The newest was answered while the card stood, and Discard then
+   acted on the other, older request instead — Admin → Users opened and Help's report was gone, for a request he had
+   not pressed. The bell's OIL tap ran the whole bell again the same way. The check of lesson 61 was already built into
+   this press; run again after Discard, the press picked the newest request afresh. **Lesson:** when a press waits, ask
+   what it was for — the thing, not the kind of thing — and judge that same thing again after the wait; every such
+   scenario holds two of the kind, the one pressed going while the question stands, and asks that nothing is done to
+   the other.
 
 ## 8. Making the checks FIND rather than CONFIRM
 

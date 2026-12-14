@@ -3,11 +3,13 @@ import { dayLabel, shortDate, shortSpan } from './dates'
 import { isCommitCode, isLeaveCode, isSickCode, touchesAM, touchesPM, winsOf, type Contrib, type DayView } from '../engine/dayview'
 import { INPUTS, remarksShown, remarksTyped } from '../../engine/inputs'
 import { addDays, awayFromHome, boxText, canDecide, canEditRow, focusDateOf, memberToday, openFrom, codeOf, columnKindFor, evaluatePeriod, groupOf, assignGroup, groupLabel, matchesGroup, OTHER_ID, OTHER_LABEL, SANS_GROUP_ID, inSquadron, postingSheetFor, isBiddable, opsCatOf, DEFAULT_FIGURE_ID, FIGURES, figureForLeave, dayName, isWeekend, monthsIn, parseCell, lockedOnWar, shiftedFrom, stateOf, type Person, type Period, type DayInfo, type Grid } from '../engine'
-import { actCount, filedSince, awardsOnDay, balanceAfterFill, canBidOn, ownPendingOnClosedDay, clearRecordById, oilOnDay, setDayAward, groupsInOrder, groupPriorityIds, lwHistEpoch, displayRoster, getState, takeFocusOpen, movableRecords, moveRecords, moveRecordsProblem, stayingIn, moveEvent, moveEventProblem, manningBlockOrder, setPostIn, postingProblem, hasAccount, postingBlocked, postingLocked, type MoveResult, type MoveRec, type EventMoveResult } from '../state/store'
+import { actCount, filedSince, awardsOnDay, balanceAfterFill, canBidOn, ownPendingOnClosedDay, clearRecordById, oilOnDay, setDayAward, groupsInOrder, groupPriorityIds, lwHistEpoch, displayRoster, getState, takeFocusOpen, takeFocusRow, movableRecords, moveRecords, moveRecordsProblem, stayingIn, moveEvent, moveEventProblem, manningBlockOrder, setPostIn, postingProblem, hasAccount, postingBlocked, postingLocked, type MoveResult, type MoveRec, type EventMoveResult } from '../state/store'
 import { AwardSheet, BidPicker, PostInSheet, PostOutSheet, RaptorSheet, type HeldLine } from './BidPicker'
 import { PersonWindow } from './PersonWindow'
 import { openOwnWindow } from '../../state/lwseen'
-import { ringCell } from './cellring'
+import { ringCell, bringRowIntoView, stopRowLook } from './cellring'
+import { askSheet, sheetCountAsks } from './sheetask'
+import { warSheetCounts, warSheetKeyOf } from '../../state/guard'
 import { FigureCell } from './FigureCell'
 import { show } from './figwords'
 import { NamePuck } from './NamePuck'
@@ -46,7 +48,7 @@ import { ClosedNoteSheet } from './ClosedNoteSheet'
 
 import { availRowNames, availVerdictAt, bidDayLine, dayFacts, docGet, flyMonth, leaveInputAt, openInputDocs, rowDocIds, openDays, postOut, postOutProblem, postingRunsBy, undoPostOut, undoPostOutProblem, warIdentityIfHidden, type DayAnswer } from '../sync'
 import { DayPanelHost } from './DayPanel'
-import { openDayPanel } from './daypanelopen'
+import { dayPanelDate, openDayPanel, subscribeDayPanel } from './daypanelopen'
 import { columnInView } from './inview'
 import { useVersion } from './useStore'
 import { DayListSheet } from './DayList'
@@ -82,7 +84,8 @@ const yearAt = (iso: string) => iso.slice(0, 4)
  *  stays open, where each used to close (or snap back) with nothing said. */
 function postOutOr(id: string, from: string, archive?: boolean | PostOutcome): string | undefined {
   /* never Delete oneself (the posting door's own refusal — sync.ts postOutProblem) */
-  const self = postOutProblem(id, typeof archive === 'string' ? archive : (archive === false ? 'none' : 'overseas'))
+  const outcome: PostOutcome = typeof archive === 'string' ? archive : (archive === false ? 'none' : 'overseas')
+  const self = postOutProblem(id, outcome)
   if (self) return self
   /* through the bridge, so a Post out's own archive follows the new date and switch (Astra's final read, finding 2) */
   return postOut(id, from, archive) ? undefined : (postingProblem(id, 'out', from) || 'That posting date was not taken.')
@@ -304,6 +307,18 @@ export function Matrix() {
      list that opens there, gone once another cell (or none) is open. */
   const [keptNote, setKeptNote] = useState<{ key: string; text: string } | null>(null)
   useEffect(() => { setKeptNote(k => (k && k.key === openKey ? k : null)) }, [openKey])
+  /* THE DAY'S LIST KEPT WHILE ITS AWARD EDITOR HAS BEEN DRAWN (G1-fix5 item 3 — the fifth reads' Opus F3, Fable F1; his
+     D3349: two boxes are never lost silently): another line's Delete or "OK, seen" that left the day with one entry turned
+     `listOpen` false (it reads the day's corner mark), so the list was swapped for that entry's own window and the award
+     editor's typing went with it, nothing asked. The list says when its editor is drawn (DayList `onHold`); from then the
+     cell keeps its list until the list is closed or another cell opens — nothing dropped, nothing new asked. Kept by CELL,
+     gone with the cell, as the note above.
+     …AND GONE WITH THE LIST (G1-fix6 item 1 — the sixth reads' Fable F1, Opus F2): a day emptied by the list's own Deletes
+     took the list off the screen but left the hold, so the first entry to arrive brought the list back over the day's own
+     window, its typing gone. The list says when it leaves the screen (DayList `onRelease`, on unmount) and the hold of its
+     own cell goes; the reset on `openKey` below stays as the belt */
+  const [listHeld, setListHeld] = useState<string | null>(null)
+  useEffect(() => { setListHeld(k => (k === openKey ? k : null)) }, [openKey])
   /* …HANDED OVER ONCE (round 3c, R3c-2 — the third blind read's 3): kept by cell alone, every later day's list of the same
      open cell took it again as its first words — a stale "kept pending" after the bid was deleted and another arrived. The
      list that opens in the same render as the placing has copied it into its own words by now, so it is dropped here. */
@@ -866,7 +881,8 @@ export function Matrix() {
   // jump raced the fill). `LeaveWarPage`/`selectWar` do the actual scroll via
   // `focusDate`; this only decides which columns exist when they land.
   const defaultMonth = (() => {
-    const k = focusDateOf(period, memberToday()).slice(0, 7)
+    const inPeriod = focusSoft && focusDate && period.start <= focusDate && focusDate <= period.end
+    const k = (inPeriod ? focusDate : focusDateOf(period, memberToday())).slice(0, 7)
     const i = months.findIndex(m => m.first.slice(0, 7) === k)
     return i < 0 ? 0 : i
   })()
@@ -881,13 +897,17 @@ export function Matrix() {
   // `dates` stays for what is about the WAR, not the screen — the manning
   // verdicts, the lock set, the sheets' date spans, the "365 days" caption.
   const hasLayout = () => typeof document !== 'undefined' && document.documentElement.getBoundingClientRect().width > 0
-  const [colWinRaw, setColWin] = useState<ColWin | null>(() => (hasLayout() ? windowAround(months.length, defaultMonth) : null))
-  // The stored window is only ever read CLAMPED to the current war's months:
-  // a war switch renders once with the old window against the new months
-  // before the reset effect below lands, and a one-month war under a stale
-  // {0,3} must draw whole, not index past its months (a real crash found by
-  // the "creates a leave war" browser test — the grid vanished behind an
-  // error, and the picker with it).
+  const initialWindow = () => hasLayout() ? windowAround(months.length, defaultMonth) : null
+  const [colWinRaw, setColWin] = useState<ColWin | null>(initialWindow)
+  // Change the months with their period, before any effect measures or jumps (D670, D672).
+  // Otherwise a day present in the old window lands immediately, then the reset removes
+  // its columns and the browser clamps the scroll. Undo supplies the new window's day.
+  const [windowPeriod, setWindowPeriod] = useState(period.id)
+  if (windowPeriod !== period.id) {
+    setWindowPeriod(period.id)
+    setColWin(initialWindow())
+  }
+  // Clamp even during the discarded render: a one-month war must never index past its months.
   const colWin = colWinRaw && months.length >= WINDOW_FROM_MONTHS ? clampWin(colWinRaw, months.length) : null
   const colWinRef = useRef(colWin)
   // eslint-disable-next-line react-doctor/no-ref-current-in-render -- written during render on purpose: the Required and counter rows call the grid's re-measure from their own layout effects, which run before this component's, and it must read this render's window, never the last one
@@ -1034,18 +1054,14 @@ export function Matrix() {
      the grid cannot scroll that far, the view at its end with the month whole on screen. A scroll that moves it from there
      hands the lit month back to the readout (monthview.ts). Its index in the war's months, the strip's own order. */
   const pressedRef = useRef<number | null>(null)
+  // An Undo jump can put the last few days of November beside more of December.
+  // Keep its month lit only while the grid still stands at that landing.
+  const stepMonthRef = useRef<number | null>(null)
   /* when it was pressed: a month not drawn yet lands a commit later, so for a moment after the press the view not being
      there yet is not a scroll away */
   const pressedAtRef = useRef(0)
-  // A different war is a different set of months: start its window over.
-  const warRef = useRef(period.id)
   useEffect(() => {
-    if (warRef.current === period.id) return
-    warRef.current = period.id
     pressedRef.current = null   // a month pressed in the last war's strip is not this war's (D1477)
-    const next = hasLayout() ? windowAround(months.length, defaultMonth) : null
-    setColWin(prev => (prev && next && prev.lo === next.lo && prev.hi === next.hi ? prev : next))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [period.id])
 
   // Measured live rather than read off the CSS custom properties: the two
@@ -1097,7 +1113,11 @@ export function Matrix() {
   }
 
   const hiddenJumpRef = useRef<string | null>(null)
+  /* …and the man's row an Undo or a Redo asked for with it (D672 — `revealRow` below), kept and taken the same way */
+  const hiddenRowRef = useRef<string | null>(null)
   const jumpTo = (date: string) => {
+    /* any jump ends a row still being looked for (cellring.ts): the newer ask wins */
+    stopRowLook()
     /* any jump spends a month pressed in the strip (D1477) — the strip's own press sets it again after this call, and a
        date jumped to from Approvals, the bell, the period or today is the readout's to light (the fix read's 1) */
     pressedRef.current = null
@@ -1107,12 +1127,14 @@ export function Matrix() {
        (or anything else that asks while another page stands in the grid's place) measured every box at 0, so the scroll
        moved by nothing and the jump was spent — the grid came back at the month it was on. It is kept, and taken the
        moment the grid shows again (the on-screen listener below); a later ask replaces it. */
-    if (wrap.getBoundingClientRect().width === 0) { hiddenJumpRef.current = date; return }
+    if (wrap.getBoundingClientRect().width === 0) { hiddenJumpRef.current = date; hiddenRowRef.current = null; return }
     /* …and any jump that runs spends a kept one: a request's dates tapped on the Approvals page show the grid and jump in the
        same press, and the kept landing must never be replayed over that newer jump (the fix read's F1, 28 Oct 26) */
     hiddenJumpRef.current = null
+    hiddenRowRef.current = null
     const win = colWinRef.current
     const mi = monthIndexOf(date)
+    stepMonthRef.current = focusSoft && focusDate === date ? mi : null
     // Tell the fill engine where the view is ABOUT to be, before the scroll
     // event does: its first beat after the window change can land before that
     // event, and reading the stale pre-jump view it would see a window "nowhere
@@ -1234,7 +1256,7 @@ export function Matrix() {
   // them UPSTREAM of the view — which otherwise yanks the grid sideways under
   // the reader and lands a month jump short (measured 165px off at SEP, from
   // the demo's one posted-out man leaving the roster).
-  const anchorRef = useRef<{ date: string; left: number; edge: boolean; sl: number } | null>(null)
+  const anchorRef = useRef<ReturnType<typeof anchorNow>>(null)
   // When the last scrollLeft move was a programmatic month/day JUMP, not a
   // finger flick. The anchor correction below is skipped on touch to protect a
   // fling's momentum, but a jump has no fling to protect and MUST re-centre or
@@ -1783,8 +1805,15 @@ export function Matrix() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewerNow])
   /* the next state worked out first and remembered outside the setter — an updater React may run twice must not write */
-  const toggleManning = () => {
+  const toggleManning = async (at: HTMLElement) => {
     const next = !countsOpen
+    // Folding unmounts only Required. Other open windows keep their work (D3413).
+    const panel = !next && document.querySelector<HTMLElement>('[data-testid="req-panel"]')
+    if (panel) {
+      const count = warSheetCounts().find(c => warSheetKeyOf(c) === panel)
+      if (sheetCountAsks(count) && !await askSheet(panel, at, count)) return
+      if (!panel.isConnected || !at.isConnected) return
+    }
     setCountsOpen(next)
     const k = manningKey()
     if (phoneNow && k) { try { localStorage.setItem(k, next ? 'open' : 'shut') } catch { /* a view convenience only */ } }
@@ -1798,6 +1827,15 @@ export function Matrix() {
      exactly as it always did. The fold is applied in `rosterSequence` (below),
      the one place both the real grid and the frozen overlay read. */
   const [folded, setFolded] = useState<Set<string>>(() => new Set())
+  // A fold, leaving the grid or even a quiet change of focus ends the old ask before another frame can move the page.
+  useLayoutEffect(() => () => {
+    stopRowLook()
+    hiddenRowRef.current = null
+  }, [folded, focusSeq, focusDate])
+  // Both foot panels can need extra room for a landing at the end of the grid.
+  useEffect(() => subscribeDayPanel(() => {
+    if (!dayPanelDate() && mxOuterRef.current && !document.querySelector('[data-testid="req-panel"]')) mxOuterRef.current.style.paddingBottom = ''
+  }), [])
   const toggleFold = (g: string) => setFolded(prev => {
     const next = new Set(prev)
     next.has(g) ? next.delete(g) : next.add(g)
@@ -2801,6 +2839,7 @@ export function Matrix() {
     const sl = wrap.scrollLeft
     const vl = sl + g.frozen, vr = sl + g.client
     let lit = monthInView(g.spans, vl, vr)
+    if (landedRef.current && stepMonthRef.current !== null) lit = g.spans[stepMonthRef.current]?.label ?? lit
     const pi = pressedRef.current
     if (pi !== null) {
       const sp = g.spans[pi], end = g.spans[g.spans.length - 1]
@@ -2839,7 +2878,7 @@ export function Matrix() {
   // left) puts back in the same place. Binary search — column lefts are
   // monotonic — so ~9 rect reads. Shared by the row window and the column
   // window so the two corrections cannot disagree.
-  const anchorNow = (wrap: HTMLElement): { date: string; left: number; edge: boolean; sl: number } | null => {
+  const anchorNow = (wrap: HTMLElement) => {
     const { drawnDates } = liveRef.current
     if (drawnDates.length === 0) return null
     const viewL = wrap.getBoundingClientRect().left + frozenWidth(wrap)
@@ -2855,7 +2894,10 @@ export function Matrix() {
     // `edge` within one screen dot, never under a pixel: zoomed out below 100% a dot is wider than a pixel, and a landing
     // up to a dot clear is still a landing (the fresh Opus read's F2, chat 112).
     const left = at(best)
-    return { date: drawnDates[best]!, left, edge: Math.abs(left - viewL) < Math.max(1, 1 / (window.devicePixelRatio || 1)) + 0.01, sl: wrap.scrollLeft }
+    const sl = wrap.scrollLeft
+    const end = landedRef.current && stepMonthRef.current !== null && !leftTheLanding(sl, ownLeftRef.current)
+      && sl >= wrap.scrollWidth - wrap.clientWidth - 1
+    return { date: drawnDates[best]!, left, edge: Math.abs(left - viewL) < Math.max(1, 1 / (window.devicePixelRatio || 1)) + 0.01, sl, end }
   }
 
   const measureWindow = () => {
@@ -3088,7 +3130,11 @@ export function Matrix() {
       }
       const next = stepToward(win, months.length, tLo, tHi)
       if (next.lo === win.lo && next.hi === win.hi) return    // parked — kickFillRef resumes
-      const inMotion = moving()
+      // A step's own scroll is not a fling. An estimated month drawn on its left
+      // must keep the landing, even if the browser temporarily shortens the table.
+      const holdingStep = landedRef.current && stepMonthRef.current !== null && wrapRef.current
+        && !leftTheLanding(wrapRef.current.scrollLeft, ownLeftRef.current)
+      const inMotion = !holdingStep && moving()
       // `widthExact`, not "measured once": a month measured while other rows
       // showed is not the width it will draw at now ([LW-MONTHJUMP-PHONE]).
       const sl = wrapRef.current?.scrollLeft ?? 1
@@ -3163,11 +3209,19 @@ export function Matrix() {
           remeasureRef.current()
           /* …and a jump asked while it was hidden lands now ([LW-APPR-PERIOD-LANDING]) */
           const d = hiddenJumpRef.current
+          const row = hiddenRowRef.current
           hiddenJumpRef.current = null
+          hiddenRowRef.current = null
           if (d) jumpToRef.current(d)
+          /* …with the man's row it was asked with (D672), after the jump, which ends any older look */
+          if (d && row) bringRowIntoView(row, d)
           kickFillRef.current()
         }
         return
+      }
+      if (prev) {
+        stopRowLook()
+        hiddenRowRef.current = null
       }
       if (phone) return
       const win = colWinRef.current
@@ -3227,7 +3281,12 @@ export function Matrix() {
       if (Math.abs(d) > 0.5) { padErrRef.current += d / zoom; remeasure() }
     }
     window.addEventListener('resize', remeasure)
-    return () => window.removeEventListener('resize', remeasure)
+    return () => {
+      // Child layout effects run first. Never measure the new columns with the
+      // previous period's months. The next layout effect measures them above.
+      remeasureRef.current = () => {}
+      window.removeEventListener('resize', remeasure)
+    }
     // The window's EDGES are deps, not only the drawn-day count: two windows a
     // month apart can hold the same number of days (Mar+Apr and May+Jun both
     // span 61), and the placeholders and spans would be a month off.
@@ -3291,6 +3350,13 @@ export function Matrix() {
     const wrap = wrapRef.current
     const cell = headCell(a.date)
     if (!wrap || !cell) return
+    // At the last day the browser clamps the scroll as placeholders shrink, even
+    // during the redraw. Counting that clamp as a user's scroll subtracts it twice.
+    if (a.end && landedRef.current && (wrap.scrollLeft === a.sl || wrap.scrollWidth - wrap.clientWidth < a.sl)) {
+      wrap.scrollLeft = wrap.scrollWidth
+      ownLeftRef.current = wrap.scrollLeft
+      return
+    }
     const coarse = coarsePointer()
     // The window has to hold the programmatic scroll, the 120ms rest debounce
     // and the grid's repaint; 1200ms is comfortably clear of all three and
@@ -3642,6 +3708,22 @@ export function Matrix() {
   // not drawn, the column under the frozen names, or off either edge. Every plain ask still jumps.
   useEffect(() => {
     if (!focusDate) return
+    /* THE MAN'S ROW, TOO (D672 — store.ts focusDay's `row`): an Undo or a Redo names whose change it took back, and his
+       row is brought into view up or down when it is out of view, as the day's column is sideways. Taken here, once,
+       whatever this ask goes on to do — an ask that moves nothing (the day clock, Approvals or Balances in front) drops
+       it, so it can never spring up later (the scenario designer's 34, 53). */
+    const row = takeFocusRow(focusDate)
+    const revealRow = () => {
+      if (!row) return
+      // A month may take a moment to draw. A folded group or a man off the roster must never wait for a later visit.
+      const person = people.find(p => p.id === row)
+      if (!person || folded.has(homeOf(person))) return
+      const wrap = wrapRef.current
+      if (!wrap) return
+      /* the grid hidden (another page in front): kept with the kept jump, taken when the grid shows (the listener above) */
+      if (wrap.getBoundingClientRect().width === 0) { hiddenRowRef.current = row; return }
+      bringRowIntoView(row, focusDate)
+    }
     /* the day clock's ask (D1266): the mark moves, the view stays — never a jump away from where he scrolled */
     if (focusQuiet) return
     if (focusSoft) {
@@ -3650,9 +3732,11 @@ export function Matrix() {
       /* …nor while the Balances page stands there (the same: the page he reads is not moved — the Balances builder's 4) */
       if (lwPage() !== 'grid') return
       const wrap = wrapRef.current, cell = headCell(focusDate)
-      if (wrap && cell && columnInView(cell.getBoundingClientRect(), wrap.getBoundingClientRect(), frozenWidth(wrap))) return
+      /* the column in view: no sideways move — but his row may still be out of view up or down */
+      if (wrap && cell && columnInView(cell.getBoundingClientRect(), wrap.getBoundingClientRect(), frozenWidth(wrap))) { revealRow(); return }
     }
     jumpTo(focusDate)
+    revealRow()
     /* …AND OPENED FOR ONE PERSON, where the ask said so — the clash note's tap (D827; state/store.ts takeFocusOpen).
        The very call a tap on his cell makes (`rowApi.setOpen`), so the sheet that opens — the bid's, the day's list,
        a posting's — is the one that tap would open, decided there and not here. Taken once: a later draw opens
@@ -3719,10 +3803,12 @@ export function Matrix() {
      half he may still bid on, where the free half's window comes first and names it in one line (D1353, D1371) */
   const commitHeld = !!openView && openView.all.some(c => c.kind === 'absence' && isCommitCode(c.code))
     && !(open && bidOpenOn(open.id, open.date) && freeHalfBeside(openView))
-  const listOpen = !!open && !!openView && !openHeld && (openView.mark !== '' || commitHeld || openAwayBid ||
+  /* (held by its award editor — `listHeld`, above — while the day still holds anything to list) */
+  const listKept = !!open && !!openView && listHeld === openKey && openView.all.length > 0
+  const listOpen = listKept || (!!open && !!openView && !openHeld && (openView.mark !== '' || commitHeld || openAwayBid ||
     /* leave dated outside his time opens the list on HIS OWN tap (owner answer C); an admin's tap there opens what the day
        opens on any other day (D1722, D1725 — `openGoneHolds` above) */
-    (role !== 'admin' && !!openPerson && !inSquadron(openPerson, open.date) && !!openView.main && codeOf(openView.main.code)?.spends != null))
+    (role !== 'admin' && !!openPerson && !inSquadron(openPerson, open.date) && !!openView.main && codeOf(openView.main.code)?.spends != null)))
   /* …but on a day OPEN for him, beside half a day of leave — filed on the Inputs page or approved on the war — the free
      half's bid comes first (the free-half rule, CURRENT-STATE item D — found by the screen-test helper, 22 Oct 26; for
      war-approved leave by M1's code read, M2: `main` opened the bid window there): remarks at any time must not hide the
@@ -4423,6 +4509,8 @@ export function Matrix() {
             setMoveSel({ people: [rec.personId], from: rec.date, to: rec.date, cells: [{ personId: rec.personId, date: rec.date }], only: [rec] })
           }}
           onClose={close}
+          onHold={() => setListHeld(openKey)}
+          onRelease={() => setListHeld(k => (k === openKey ? null : k))}
           note={keptNote && keptNote.key === openKey ? keptNote.text : undefined}
         />
       )}
@@ -4592,7 +4680,7 @@ export function Matrix() {
           onChange={(from, outcome) => postOutOr(open.id, from, outcome)}
           /* the archive the Post out made goes too (W5-F1); refused, with where to go, when a man on the roster now holds
              his callsign (D286 (1) — Fable's scenario 2: it closed and did nothing) */
-          onUndo={() => { const why = undoPostOutProblem(open.id); if (why) return why; undoPostOut(open.id); close() }}
+          onUndo={() => { const why = undoPostOutProblem(open.id); if (why) return why; if (!undoPostOut(open.id)) return 'That did not save'; close() }}
           onClose={close}
         />
       )}

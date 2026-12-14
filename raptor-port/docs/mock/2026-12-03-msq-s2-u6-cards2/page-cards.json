@@ -1,0 +1,85 @@
+{
+  "heading": "Admin → Users: all answered",
+  "sub": "Round 3 is answered (3 Dec 26: “all as recommended”). Nothing is waiting for you on this page; the answers are listed below, newest first.",
+  "foot": "Numbers carry on from the last questions page (cards up to 61), which belongs to your other account.",
+  "cards": [],
+  "withdrawn": [
+    {
+      "n": 75,
+      "q": "After picking another squadron, which jump button is lit?",
+      "ans": "My call: the one for the part of the page in view, as after any scroll. I will also look at opening the picked squadron’s Users at its top rather than its end, and show you."
+    },
+    {
+      "n": 76,
+      "q": "A man already posted out of another squadron",
+      "ans": "Now part of 84."
+    },
+    {
+      "n": 80,
+      "q": "Where a man posted out with nothing picked stands",
+      "ans": "No longer needed: from your answer of 3 Dec a man cannot be posted out with nothing picked, so there is no such man."
+    },
+    {
+      "n": 79,
+      "q": "The smallest iPhone zoomed to 200%",
+      "ans": "My call: left as it is; it stays on the list of small-screen faults."
+    },
+    {
+      "n": 81,
+      "q": "A row opened half under the search",
+      "ans": "My call: the row slides just enough to show the man’s name, on your PC and your phone. I will show you."
+    }
+  ],
+  "answered": [
+    {
+      "n": 84,
+      "q": "Should each other squadron’s list at the foot of Users be laid out like your own — People, Outgoing, Incoming?",
+      "ans": "As recommended: each other squadron’s list laid out like your own — People, Outgoing, Incoming; one list where nobody is moving."
+    },
+    {
+      "n": 78,
+      "q": "Should your own Undo stop your Save on an open row?",
+      "ans": "As recommended: your own Undo stops the Save too — one rule; pick again."
+    },
+    {
+      "n": 77,
+      "q": "Which changes by another admin should stop your Save on an open row?",
+      "ans": "As recommended: only a change to his sign-in or access stops the Save."
+    },
+    {
+      "n": 82,
+      "q": "A search left typed in Users: should it grey out the buttons under Users on the other Admin pages?",
+      "ans": "As recommended: all four always pressable; a press opens Users with the search cleared."
+    },
+    {
+      "n": 83,
+      "q": "Four small spacings differ from the pictures you answered on 2 and 3 Dec — keep as built?",
+      "ans": "As recommended: all four spacings stay as built."
+    },
+    {
+      "n": 74,
+      "q": "Does “no screen reader” cover the whole app?",
+      "ans": "The whole app: nothing is written, checked or asked about for a screen reader; what is already built stays."
+    },
+    {
+      "n": 73,
+      "q": "What should a screen reader call the list under Users?",
+      "ans": "Dropped — you are not building for a screen reader, so the list gets no spoken name."
+    },
+    {
+      "n": 72,
+      "q": "Should another squadron’s heading count a man who has not joined yet?",
+      "ans": "As recommended: “149 · 9 people”, and his row says “posting in 14 Dec”."
+    },
+    {
+      "n": 71,
+      "q": "When People has nobody in it, do its two column heads stay?",
+      "ans": "As recommended: they stay, with no gap under them."
+    },
+    {
+      "n": 70,
+      "q": "On an iPhone zoomed in, how should the jump buttons fit?",
+      "ans": "As recommended: two rows of two, all in sight — one to a row where even that will not fit."
+    }
+  ]
+}

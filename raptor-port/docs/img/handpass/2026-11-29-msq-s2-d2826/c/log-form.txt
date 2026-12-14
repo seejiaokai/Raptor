@@ -1,0 +1,148 @@
+c-lib v1 (29 Nov 26) out C:\Users\User\projects\Raptor\raptor-port\docs\img\handpass\2026-11-29-msq-s2-d2826\c
+c-form v1
+=== F-S29 {"phone":false}
+  signed in ad Saber
+ROW PASS | F-S29 (cancel) | d | form in view on opening true; closed true, opener true, keys on accAddOpen; before find:639,146 335x17 filter:993,136 77x36 first:607,304 584x51 opener:1078,136 113x36 | open find:639,146 456x17 filter:1114,136 77x36 first:607,627 584x51 opener:none | after find:639,146 335x17 filter:993,136 77x36 first:607,304 584x51 opener:1078,136 113x36 | F-S29-before-d.png, F-S29-cancel-open-tap-d.png, F-S29-cancel-open-d.png, F-S29-cancel-closed-d.png
+ROW PASS | F-S29 (escape) | d | form in view on opening true; closed true, opener true, keys on accAddOpen; before find:639,146 335x17 filter:993,136 77x36 first:607,304 584x51 opener:1078,136 113x36 | open find:639,146 456x17 filter:1114,136 77x36 first:607,627 584x51 opener:none | after find:639,146 335x17 filter:993,136 77x36 first:607,304 584x51 opener:1078,136 113x36 | F-S29-before-d.png, F-S29-escape-open-tap-d.png, F-S29-escape-open-d.png, F-S29-escape-closed-d.png
+ROW PASS | F-S29 (cal-escape: calendar first) | d | calendar open true -> false; form still open true cs=Bandit | F-S29-cal-escape-first-d.png
+ROW PASS | F-S29 (cal-escape) | d | form in view on opening true; closed true, opener true, keys on accAddOpen; before find:639,146 335x17 filter:993,136 77x36 first:607,304 584x51 opener:1078,136 113x36 | open find:639,146 456x17 filter:1114,136 77x36 first:607,627 584x51 opener:none | after find:639,146 335x17 filter:993,136 77x36 first:607,304 584x51 opener:1078,136 113x36 | F-S29-before-d.png, F-S29-cal-escape-open-tap-d.png, F-S29-cal-escape-open-d.png, F-S29-cal-escape-closed-d.png
+ROW PASS | F-S29 (successful Add) | d | note "Closerd added to the roster — set flight and quals on the Quals page"; form stays open=true, cs='' | F-S29-add-open-tap-d.png, F-S29-add-open-d.png, F-S29-add-closed-d.png
+ROW PASS | F-S29 (after Add, Cancel: layout as before) | d | before find:639,146 335x17 filter:993,136 77x36 first:607,304 584x51 opener:1078,136 113x36 | after find:639,146 335x17 filter:993,136 77x36 first:607,304 584x51 opener:1078,136 113x36 | 
+=== F-S29 {"phone":true}
+  signed in ad Saber
+ROW PASS | F-S29 (cancel) | p | form in view on opening true; closed true, opener true, keys on accAddOpen; before find:69,145 188x17 filter:276,135 77x36 first:37,346 316x46 opener:37,179 316x36 | open find:69,145 188x17 filter:276,135 77x36 first:37,645 316x46 opener:none | after find:69,145 188x17 filter:276,135 77x36 first:37,346 316x46 opener:37,179 316x36 | F-S29-before-p.png, F-S29-cancel-open-tap-p.png, F-S29-cancel-open-p.png, F-S29-cancel-closed-p.png
+ROW PASS | F-S29 (cal-outside: calendar first) | p | calendar open true -> false; form still open true cs=Bandit | F-S29-cal-outside-first-p.png
+ROW PASS | F-S29 (cal-outside) | p | form in view on opening true; closed true, opener true, keys on accAddOpen; before find:69,145 188x17 filter:276,135 77x36 first:37,346 316x46 opener:37,179 316x36 | open find:69,145 188x17 filter:276,135 77x36 first:37,645 316x46 opener:none | after find:69,145 188x17 filter:276,135 77x36 first:37,346 316x46 opener:37,179 316x36 | F-S29-before-p.png, F-S29-cal-outside-open-tap-p.png, F-S29-cal-outside-open-p.png, F-S29-cal-outside-closed-p.png
+ROW PASS | F-S29 (successful Add) | p | note "Closerp added to the roster — set flight and quals on the Quals page"; form stays open=true, cs='' | F-S29-add-open-tap-p.png, F-S29-add-open-p.png, F-S29-add-closed-p.png
+ROW PASS | F-S29 (after Add, Cancel: layout as before) | p | before find:69,145 188x17 filter:276,135 77x36 first:37,346 316x46 opener:37,179 316x36 | after find:69,145 188x17 filter:276,135 77x36 first:37,346 316x46 opener:37,179 316x36 | 
+=== A-S19:ad {"phone":false}
+  signed in ad Saber
+ROW FAIL | A-S19 (Saber: Quals opener, then again with the form typed) | d | lands on admin; callsign box {"top":223,"inside":true,"focus":true}; filled {"open":true,"opener":false,"cs":"Bandit","ini":"BD","seat":"RCP","cat":"B","sign":"bandit9","role":"admin","postIn":"2026-07-18","postInText":"Sat 18 Jul 26 ▾","btn":"Add person and sign-in"}; second visit {"open":true,"opener":false,"cs":"","ini":"","seat":"","cat":"","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"}; forms on page 1 | A-S19-saber-quals-open-tap-d.png, A-S19-saber-quals-open-d.png, A-S19-saber-filled-d.png, A-S19-saber-second-visit-d.png
+ROW PASS | A-S19 (Saber: after Cancel the opener gives an empty form) | d | {"open":true,"opener":false,"cs":"","ini":"","seat":"","cat":"","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} | A-S19-saber-after-cancel-d.png
+=== A-S19:ad2 {"phone":false}
+  signed in ad2 Hunter
+ROW FAIL | A-S19 (Hunter: Quals opener, then again with the form typed) | d | lands on admin; callsign box {"top":223,"inside":true,"focus":true}; filled {"open":true,"opener":false,"cs":"Bandit","ini":"BD","seat":"RCP","cat":"B","sign":"bandit9","role":"main","postIn":"2026-07-18","postInText":"Sat 18 Jul 26 ▾","btn":"Add person and sign-in"}; second visit {"open":true,"opener":false,"cs":"","ini":"","seat":"","cat":"","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"}; forms on page 1 | A-S19-hunter-quals-open-tap-d.png, A-S19-hunter-quals-open-d.png, A-S19-hunter-filled-d.png, A-S19-hunter-second-visit-d.png
+ROW PASS | A-S19 (Hunter: after Cancel the opener gives an empty form) | d | {"open":true,"opener":false,"cs":"","ini":"","seat":"","cat":"","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} | A-S19-hunter-after-cancel-d.png
+=== A-S19:ad {"phone":true}
+  signed in ad Saber
+ROW FAIL | A-S19 (Saber: Quals opener, then again with the form typed) | p | lands on admin; callsign box {"top":220,"inside":true,"focus":false}; filled {"open":true,"opener":false,"cs":"Bandit","ini":"BD","seat":"RCP","cat":"B","sign":"bandit9","role":"admin","postIn":"2026-07-18","postInText":"Sat 18 Jul 26 ▾","btn":"Add person and sign-in"}; second visit {"open":true,"opener":false,"cs":"","ini":"","seat":"","cat":"","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"}; forms on page 1 | A-S19-saber-quals-open-tap-p.png, A-S19-saber-quals-open-p.png, A-S19-saber-filled-p.png, A-S19-saber-second-visit-p.png
+ROW PASS | A-S19 (Saber: after Cancel the opener gives an empty form) | p | {"open":true,"opener":false,"cs":"","ini":"","seat":"","cat":"","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} | A-S19-saber-after-cancel-p.png
+=== A-S19:ad2 {"phone":true}
+  signed in ad2 Hunter
+ROW FAIL | A-S19 (Hunter: Quals opener, then again with the form typed) | p | lands on admin; callsign box {"top":220,"inside":true,"focus":false}; filled {"open":true,"opener":false,"cs":"Bandit","ini":"BD","seat":"RCP","cat":"B","sign":"bandit9","role":"main","postIn":"2026-07-18","postInText":"Sat 18 Jul 26 ▾","btn":"Add person and sign-in"}; second visit {"open":true,"opener":false,"cs":"","ini":"","seat":"","cat":"","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"}; forms on page 1 | A-S19-hunter-quals-open-tap-p.png, A-S19-hunter-quals-open-p.png, A-S19-hunter-filled-p.png, A-S19-hunter-second-visit-p.png
+ROW PASS | A-S19 (Hunter: after Cancel the opener gives an empty form) | p | {"open":true,"opener":false,"cs":"","ini":"","seat":"","cat":"","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} | A-S19-hunter-after-cancel-p.png
+=== A-S20 {"phone":false}
+  signed in ad Saber
+ROW PASS | A-S20 (Cancel, reopen: empty) | d | {"open":true,"opener":false,"cs":"","ini":"","seat":"","cat":"","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} | A-S20-cancel-reopen-d.png
+ROW PASS | A-S20 (Escape closes, keys back on the opener; reopen empty) | d | closed true; keys on #accAddOpen; reopened cs='' | 
+ROW PASS | A-S20 (calendar over the form, Escape) | d | calendar was open true; form kept open=true cs=Bandit; keys on #accAddPostIn | A-S20-calendar-closed-d.png
+ROW PASS | A-S20 (Filter over the form, Escape) | d | filter was open true; now closed true; form kept open=true cs=Bandit | A-S20-filter-closed-d.png
+ROW PASS | A-S20 (row opened after the typed add form; Escape closes the most recent) | d | both open {"add":true,"row":true}; after the first close: row false, add open true cs=Bandit; after a second Escape {"add":false,"row":false} | A-S20-row-and-add-d.png, A-S20-after-closing-d.png
+ROW RECORD | A-S20 (row open first, then the add form; Escape) | d | both {"add":true,"row":true,"role":"admin"}; after: {"add":false,"row":true,"role":"admin"} (EXPECTED: the most recent closes first, the other piece kept) | A-S20-row-then-add-d.png, A-S20-row-then-add-closed-d.png
+=== A-S20 {"phone":true}
+  signed in ad Saber
+ROW PASS | A-S20 (Cancel, reopen: empty) | p | {"open":true,"opener":false,"cs":"","ini":"","seat":"","cat":"","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} | A-S20-cancel-reopen-p.png
+ROW PASS | A-S20 (calendar over the form, tap outside) | p | calendar was open true; form kept open=true cs=Bandit; keys on #accAddPostIn | A-S20-calendar-closed-p.png
+ROW PASS | A-S20 (Filter over the form, its button) | p | filter was open true; now closed true; form kept open=true cs=Bandit | A-S20-filter-closed-p.png
+ROW PASS | A-S20 (row opened after the typed add form; Cancel closes the most recent) | p | both open {"add":true,"row":true}; after the first close: row false, add open true cs=Bandit; after a second Escape {"add":true,"row":false} | A-S20-row-and-add-p.png, A-S20-after-closing-p.png
+ROW RECORD | A-S20 (row open first, then the add form; Cancel) | p | both {"add":true,"row":true,"role":"admin"}; after: {"add":false,"row":true,"role":"admin"} (EXPECTED: the most recent closes first, the other piece kept) | A-S20-row-then-add-p.png, A-S20-row-then-add-closed-p.png
+=== A-S21 {"phone":false}
+  signed in ad Saber
+ROW PASS | A-S21 (Alfad: no sign-in) | d | button "Add person"; said ["Alfad added to the roster — set flight and quals on the Quals page"]; saved [{"unit":"u142","pid":"pmrm383gno4sik2","from":"2026-07-15","seat":"pilot","q":"C"}]; form after {"open":true,"opener":false,"cs":"","ini":"","seat":"","cat":"","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} | A-S21-Alfad-add-tap-d.png, A-S21-Alfad-add-d.png
+  ERROR TimeoutError: page.selectOption: Timeout 30000ms exceeded.
+ROW NOT EXERCISED | A-S21 | d | script stopped: TimeoutError: page.selectOption: Timeout 30000ms exceeded. | 
+=== A-S21 {"phone":true}
+  signed in ad Saber
+ROW PASS | A-S21 (Alfap: no sign-in) | p | button "Add person"; said ["Alfap added to the roster — set flight and quals on the Quals page"]; saved [{"unit":"u142","pid":"pmrm384zfx1xtcp","from":"2026-07-15","seat":"pilot","q":"C"}]; form after {"open":true,"opener":false,"cs":"","ini":"","seat":"","cat":"","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} | A-S21-Alfap-add-tap-p.png, A-S21-Alfap-add-p.png
+  ERROR TimeoutError: page.selectOption: Timeout 30000ms exceeded.
+ROW NOT EXERCISED | A-S21 | p | script stopped: TimeoutError: page.selectOption: Timeout 30000ms exceeded. | 
+=== A-S22:ad {"phone":false}
+  signed in ad Saber
+ROW PASS | A-S22 (Saber: empty callsign) | d | said ["Type the callsign or name"]; inline "Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date."; long-name line ""; form kept open=true cs=; people with that callsign 0 | A-S22-saber-empty-callsign-d.png
+ROW PASS | A-S22 (Saber: missing seat) | d | said ["Pick pilot, WSO or personnel"]; inline "Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date."; long-name line ""; form kept open=true cs=Bandit; people with that callsign 0 | A-S22-saber-missing-seat-d.png
+ROW PASS | A-S22 (Saber: missing CAT) | d | said ["Pick the CAT"]; inline "Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date."; long-name line ""; form kept open=true cs=Bandit; people with that callsign 0 | A-S22-saber-missing-CAT-d.png
+ROW PASS | A-S22 (Saber: taken callsign) | d | said ["Zulu is already taken — callsigns must be unique"]; inline "Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date."; long-name line ""; form kept open=true cs=Zulu; people with that callsign 0 | A-S22-saber-taken-callsign-d.png
+ROW PASS | A-S22 (Saber: 15 letters) | d | said ["A callsign or name is at most 14 letters — use a short form"]; inline "Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date."; long-name line "A callsign or name is at most 14 letters — use a short form"; form kept open=true cs=Abcdefghijklmno; people with that callsign 0 | A-S22-saber-15-letters-d.png
+ROW PASS | A-S22 (Saber: taken sign-in) | d | said ["us already has an account"]; inline "Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date."; long-name line ""; form kept open=true cs=Bandit; people with that callsign 0 | A-S22-saber-taken-sign-in-d.png
+ROW PASS | A-S22 (Saber: 14 letters goes, once) | d | said ["Abcdefghijklmn added to the roster — set flight and quals on the Quals page"]; saved 1 | A-S22-saber-14-letters-d.png
+=== A-S22:ad2 {"phone":false}
+  signed in ad2 Hunter
+ROW PASS | A-S22 (Hunter: empty callsign) | d | said ["Type the callsign or name"]; inline "Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date."; long-name line ""; form kept open=true cs=; people with that callsign 0 | A-S22-hunter-empty-callsign-d.png
+ROW PASS | A-S22 (Hunter: missing seat) | d | said ["Pick pilot, WSO or personnel"]; inline "Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date."; long-name line ""; form kept open=true cs=Bandit; people with that callsign 0 | A-S22-hunter-missing-seat-d.png
+ROW PASS | A-S22 (Hunter: missing CAT) | d | said ["Pick the CAT"]; inline "Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date."; long-name line ""; form kept open=true cs=Bandit; people with that callsign 0 | A-S22-hunter-missing-CAT-d.png
+ROW PASS | A-S22 (Hunter: taken callsign) | d | said ["Zulu is already taken — callsigns must be unique"]; inline "Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date."; long-name line ""; form kept open=true cs=Zulu; people with that callsign 0 | A-S22-hunter-taken-callsign-d.png
+ROW PASS | A-S22 (Hunter: 15 letters) | d | said ["A callsign or name is at most 14 letters — use a short form"]; inline "Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date."; long-name line "A callsign or name is at most 14 letters — use a short form"; form kept open=true cs=Abcdefghijklmno; people with that callsign 0 | A-S22-hunter-15-letters-d.png
+ROW PASS | A-S22 (Hunter: taken sign-in) | d | said ["us already has an account"]; inline "Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date."; long-name line ""; form kept open=true cs=Bandit; people with that callsign 0 | A-S22-hunter-taken-sign-in-d.png
+ROW PASS | A-S22 (Hunter: 14 letters goes, once) | d | said ["Abcdefghijklmn added to the roster — set flight and quals on the Quals page"]; saved 1 | A-S22-hunter-14-letters-d.png
+=== A-S22:ad {"phone":true}
+  signed in ad Saber
+ROW PASS | A-S22 (Saber: empty callsign) | p | said ["Type the callsign or name"]; inline "Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date."; long-name line ""; form kept open=true cs=; people with that callsign 0 | A-S22-saber-empty-callsign-p.png
+ROW PASS | A-S22 (Saber: missing seat) | p | said ["Pick pilot, WSO or personnel"]; inline "Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date."; long-name line ""; form kept open=true cs=Bandit; people with that callsign 0 | A-S22-saber-missing-seat-p.png
+ROW PASS | A-S22 (Saber: missing CAT) | p | said ["Pick the CAT"]; inline "Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date."; long-name line ""; form kept open=true cs=Bandit; people with that callsign 0 | A-S22-saber-missing-CAT-p.png
+ROW PASS | A-S22 (Saber: taken callsign) | p | said ["Zulu is already taken — callsigns must be unique"]; inline "Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date."; long-name line ""; form kept open=true cs=Zulu; people with that callsign 0 | A-S22-saber-taken-callsign-p.png
+ROW PASS | A-S22 (Saber: 15 letters) | p | said ["A callsign or name is at most 14 letters — use a short form"]; inline "Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date."; long-name line "A callsign or name is at most 14 letters — use a short form"; form kept open=true cs=Abcdefghijklmno; people with that callsign 0 | A-S22-saber-15-letters-p.png
+ROW PASS | A-S22 (Saber: taken sign-in) | p | said ["us already has an account"]; inline "Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date."; long-name line ""; form kept open=true cs=Bandit; people with that callsign 0 | A-S22-saber-taken-sign-in-p.png
+ROW PASS | A-S22 (Saber: 14 letters goes, once) | p | said ["Abcdefghijklmn added to the roster — set flight and quals on the Quals page"]; saved 1 | A-S22-saber-14-letters-p.png
+=== A-S24 {"phone":false}
+  signed in ad Saber
+ROW PASS | A-S24 (search and Filter beside the typed form) | d | "Zul" -> ["Zulu"]; nonsense -> "Nobody matches."; Pilots 34 of 61; form before {"open":true,"opener":false,"cs":"Bandit","ini":"BD","seat":"RCP","cat":"B","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} after {"open":true,"opener":false,"cs":"Bandit","ini":"BD","seat":"RCP","cat":"B","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} | A-S24-search-zul-d.png, A-S24-search-none-d.png, A-S24-filter-pilots-d.png
+ROW RECORD | A-S24 (search with a row open beside the form) | d | row still open after search true role=admin; add form {"open":true,"opener":false,"cs":"Bandit","ini":"BD","seat":"RCP","cat":"B","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} | A-S24-row-open-d.png
+=== A-S24 {"phone":true}
+  signed in ad Saber
+ROW PASS | A-S24 (search and Filter beside the typed form) | p | "Zul" -> ["Zulu"]; nonsense -> "Nobody matches."; Pilots 34 of 61; form before {"open":true,"opener":false,"cs":"Bandit","ini":"BD","seat":"RCP","cat":"B","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} after {"open":true,"opener":false,"cs":"Bandit","ini":"BD","seat":"RCP","cat":"B","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} | A-S24-search-zul-p.png, A-S24-search-none-p.png, A-S24-filter-pilots-p.png
+ROW RECORD | A-S24 (search with a row open beside the form) | p | row still open after search true role=admin; add form {"open":true,"opener":false,"cs":"Bandit","ini":"BD","seat":"RCP","cat":"B","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} | A-S24-row-open-p.png
+=== A-S25:row-save {"phone":false}
+  SETUP request access newface Newface -> TALON Waiting for an admin NEWFACE SEAT Pilot CAT C Request sent An admin approves You're on the schedule Sign out Signe
+  SETUP request access other1 Otherone -> TALON Waiting for an admin OTHERONE SEAT Pilot CAT C Request sent An admin approves You're on the schedule Sign out Sign
+  signed in ad Saber
+ROW PASS | A-S25 (row-save) | d | said ["Saved"]; before {"add":"Bandit","row":"admin","give":"B"}; after add cs='Bandit' open=true, row (closed) (null), give B; Ranger's line now "Ranger us · Pilot · CAT IP ADMIN" | A-S25-row-save-three-open-d.png, A-S25-row-save-after-d.png
+=== A-S25:give {"phone":false}
+  SETUP request access newface Newface -> TALON Waiting for an admin NEWFACE SEAT Pilot CAT C Request sent An admin approves You're on the schedule Sign out Signe
+  SETUP request access other1 Otherone -> TALON Waiting for an admin OTHERONE SEAT Pilot CAT C Request sent An admin approves You're on the schedule Sign out Sign
+  signed in ad Saber
+ROW PASS | A-S25 (give) | d | said ["Newface added — newface can sign in now"]; before {"add":"Bandit","row":"admin","give":"B"}; after add cs='Bandit' open=true, row admin (us), give (closed); Ranger's line now "Ranger us · Pilot · CAT IP MEMBER SIGN-IN (DEFENCE MAIL) ROL" | A-S25-give-three-open-d.png, A-S25-give-after-d.png
+=== A-S25:refuse {"phone":false}
+  SETUP request access newface Newface -> TALON Waiting for an admin NEWFACE SEAT Pilot CAT C Request sent An admin approves You're on the schedule Sign out Signe
+  SETUP request access other1 Otherone -> TALON Waiting for an admin OTHERONE SEAT Pilot CAT C Request sent An admin approves You're on the schedule Sign out Sign
+  signed in ad Saber
+ROW PASS | A-S25 (refuse) | d | said ["Refused other1"]; before {"add":"Bandit","row":"admin","give":"B"}; after add cs='Bandit' open=true, row admin (us), give B; Ranger's line now "Ranger us · Pilot · CAT IP MEMBER SIGN-IN (DEFENCE MAIL) ROL" | A-S25-refuse-three-open-d.png, A-S25-refuse-after-d.png
+=== A-S25:add {"phone":false}
+  SETUP request access newface Newface -> TALON Waiting for an admin NEWFACE SEAT Pilot CAT C Request sent An admin approves You're on the schedule Sign out Signe
+  SETUP request access other1 Otherone -> TALON Waiting for an admin OTHERONE SEAT Pilot CAT C Request sent An admin approves You're on the schedule Sign out Sign
+  signed in ad Saber
+ROW PASS | A-S25 (add) | d | said ["Bandit added to the roster — set flight and quals on the Quals page"]; before {"add":"Bandit","row":"admin","give":"B"}; after add cs='' open=true, row admin (us), give B; Ranger's line now "Ranger us · Pilot · CAT IP MEMBER SIGN-IN (DEFENCE MAIL) ROL" | A-S25-add-three-open-d.png, A-S25-add-after-d.png
+=== A-S25:replace-row {"phone":false}
+  SETUP request access newface Newface -> TALON Waiting for an admin NEWFACE SEAT Pilot CAT C Request sent An admin approves You're on the schedule Sign out Signe
+  SETUP request access other1 Otherone -> TALON Waiting for an admin OTHERONE SEAT Pilot CAT C Request sent An admin approves You're on the schedule Sign out Sign
+  signed in ad Saber
+ROW FAIL | A-S25 (replace-row) | d | said []; before {"add":"Bandit","row":"admin","give":"B"}; after add cs='Bandit' open=true, row admin (ad2), give B; Ranger's line now "Ranger us · Pilot · CAT IP MEMBER" | A-S25-replace-row-three-open-d.png, A-S25-replace-row-after-d.png
+=== A-S26 {"phone":false}
+  signed in ad Saber
+  SETUP rocky view 149 -> Saved
+ROW FAIL | A-S26 (Undo/Redo of Hex’s View of 149 with Bandit typed) | d | save said "Saved"; line saved "HexC" -> undo "HexC" -> redo "HexC"; said at undo ["Undid: View of 149 given · Hex"]; form kept Bandit/Bandit | A-S26-after-undo-d.png
+ROW RECORD | A-S26 (after an add: the top bar’s Undo) | d | Undo button {"disabled":false,"title":"Undo — View of 149 given · Hex","aria":"Undo"}; pressed -> said ["Undid: View of 149 given · Hex — the later change to a person stays; it isn’t undone here."]; Bandit still saved 1 (D350: an add is not undone by the top bar) | A-S26-undo-after-add-d.png
+=== A-S28 {"phone":false}
+  SETUP request access newface Newface -> TALON Waiting for an admin NEWFACE SEAT Pilot CAT C Request sent An admin approves You're on the schedule Sign out Signe
+  signed in ad Saber
+  signed out ad
+  signed in ad2 Hunter
+  signed out ad2
+  signed in us Ranger
+  signed out us
+  signed in ad Saber
+ROW FAIL | A-S28 (sign-out with three pieces open and a note up) | d | note before sign-out "Zulu is already taken — callsigns must be unique"; on the card ""; Hunter: form open false, note ""; Ranger: Admin links 1, note ""; Saber again: form open false, Ranger "CRangerIP", waiting "newface asked as Newface · Pilot · CAT C · 15/7 21:00 Give a"; Bandit saved 1 (one Add was pressed before the sign-out) | A-S28-card-d.png, A-S28-hunter-d.png, A-S28-ranger-d.png, A-S28-saber-again-d.png
+=== A-S28 {"phone":true}
+  SETUP request access newface Newface -> TALON Waiting for an admin NEWFACE SEAT Pilot CAT C Request sent An admin approves You're on the schedule Sign out Signe
+  signed in ad Saber
+  signed out ad
+  signed in ad2 Hunter
+  signed out ad2
+  signed in us Ranger
+  signed out us
+  signed in ad Saber
+ROW FAIL | A-S28 (sign-out with three pieces open and a note up) | p | note before sign-out "Zulu is already taken — callsigns must be unique"; on the card ""; Hunter: form open false, note ""; Ranger: Admin links 1, note ""; Saber again: form open false, Ranger "CRangerIP", waiting "newface asked as Newface · Pilot · CAT C · 15/7 21:00 Give a"; Bandit saved 1 (one Add was pressed before the sign-out) | A-S28-card-p.png, A-S28-hunter-p.png, A-S28-ranger-p.png, A-S28-saber-again-p.png
+=== A-S35 {"phone":false}
+  signed in ad Saber
+  ERROR TimeoutError: page.selectOption: Timeout 30000ms exceeded.
+ROW NOT EXERCISED | A-S35 | d | script stopped: TimeoutError: page.selectOption: Timeout 30000ms exceeded. | 
+c-form done
