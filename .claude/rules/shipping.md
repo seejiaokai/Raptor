@@ -100,7 +100,7 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   is free; one unit test file, a typecheck or one walk script on a build already served needs none. Held: wait, never
   start alongside — a finished desktop walk script goes by itself to GitHub's Windows machines if the expected wait is
   over about 2½ minutes or unknown, by the steps' send command (D3993). Release a lock you took the moment the run
-  ends, pass or fail; a stale lock: the steps (D228); booked places replace this lock once [PC-PLACES] is live, though an older branch's heavy run could overlap a walk during the changeover, and a browser started outside the usual routes may go uncounted (D3994, D4000, D4020, D4021); from then no chat takes the checks lock by hand — several heavy checks in a row go to the PC as one command, the merge lock unchanged (D4032).
+  ends, pass or fail; a stale lock: the steps (D228); booked places replace this lock once [PC-PLACES] is live, though an older branch's heavy run could overlap a walk during the changeover, and a browser started outside the usual routes may go uncounted (D3994, D4000, D4020, D4021); once booked places are live, no chat takes the checks lock by hand. To keep his PC from the first heavy check to the last, give it the checks as one command. The merge lock is unchanged (D4032).
 - A guard refuses a full run without the lock, a build while another chat holds it, a push that would land on `main`
   and a push while that branch's checks run ([PUSH-LOCK-GUARD], D976). It is a backstop, not the rule: every rule here
   is kept by hand all the same.
