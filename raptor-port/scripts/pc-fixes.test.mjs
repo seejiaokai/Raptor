@@ -3194,6 +3194,8 @@ if(opts.noKill){
   const ss=cp.spawnSync
   cp.spawnSync=(c,...a)=>c==='taskkill'?{status:0,stdout:'',stderr:''}:ss(c,...a)
   cp.ChildProcess.prototype.kill=function(){return true}
+  const pk=process.kill
+  process.kill=(pid,sig)=>pid<0?true:pk(pid,sig)
 }
 if(opts.sigintAfter!=null){
   const sp=cp.spawn

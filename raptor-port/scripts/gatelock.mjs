@@ -441,7 +441,9 @@ function stopTree(p) {
   try {
     if (p && p.exitCode === null && p.pid) {
       if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(p.pid), '/T', '/F'], { windowsHide: true })
-      else p.kill('SIGTERM')
+      // Elsewhere the command leads its own process group (see GROUP): the shell and everything under it stop
+      // together — signalling the shell alone left the command running on Linux (GitHub's run, 15 Dec 26).
+      else { try { process.kill(-p.pid, 'SIGTERM') } catch { p.kill('SIGTERM') } }
     }
   } catch {}
 }
@@ -454,7 +456,8 @@ function runOne(cmd, args, cwd, file, env = process.env) {
   return new Promise(res => {
     const out = createWriteStream(file)
     if (!protect()) { unprotected = true; out.end('gatelock: could not protect the heavy command; nothing ran\n'); return res(1) }
-    const p = child = spawn(cmd, args, { cwd, shell: process.platform === 'win32', env: childEnv(env) })
+    // GROUP: off Windows the command leads its own process group, so stopTree reaches all of it.
+    const p = child = spawn(cmd, args, { cwd, shell: process.platform === 'win32', env: childEnv(env), detached: process.platform !== 'win32' })
     if (noteChild(p, LOCK, process.pid) === false) { unprotected = true; stopTree(p) }
     p.stdout.pipe(out); p.stderr.pipe(out)
     p.on('close', code => { out.end(); res(unprotected ? 1 : code ?? 1) })
@@ -604,7 +607,8 @@ async function main() {
       }
       if (env && !protect()) console.error('gatelock: could not protect the heavy command; nothing ran')
       else if (env) code = await new Promise(res => {
-        const p = child = spawn(cmd, { shell: true, stdio: 'inherit', env: childEnv(env) })
+        // GROUP (as runOne): off Windows the shell and its command form one process group for stopTree.
+        const p = child = spawn(cmd, { shell: true, stdio: 'inherit', env: childEnv(env), detached: process.platform !== 'win32' })
         if (noteChild(p, LOCK, process.pid) === false) {
           unprotected = true
           console.error('gatelock: could not record the heavy command; stopping it')
