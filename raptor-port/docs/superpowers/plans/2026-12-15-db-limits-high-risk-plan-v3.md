@@ -423,6 +423,12 @@ reading service**:
   before, the inventory after, the tables as the maker pages show them**. It only answers: it never calls out, starts
   no program, and holds neither the kit's arguments nor the box argument. The pipe must refuse a caller from another
   PC; the builder shows that by test.
+  **Changed after Order 4 (the Opus chat's technical call, 15 Dec 26):** Node on Windows gives no reliable caller
+  machine for a named pipe, and Windows can serve a named pipe over the network, so the service does not use one. It
+  listens on **loopback TCP only — bound to `127.0.0.1`, a port the operating system picks, never `0.0.0.0`, `::` or a
+  host name** — which no other machine can reach, and it refuses (`REMOTE_CALLER`) and closes any connection whose peer
+  address is not `127.0.0.1`. The port is written, with the session, in the private folder only. Read "pipe" below as
+  this channel. The session key (§4.4) still guards every answer, so a caller on this PC without the key gets nothing.
 - **The session — bound to that one approval.** Opening the service writes one private record,
   `approvals/readings.json`: a random session id and a random key, the approval's digest, the binding, the run
   folder, the sitting, the time. One session serves one build-tables call and is then spent; it is good for 30 minutes
