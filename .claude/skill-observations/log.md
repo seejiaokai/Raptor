@@ -3596,3 +3596,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** the skill marks the chat number a hint, but the same opening line baked that hinted number into a literal branch name. A chat obeying the command verbatim creates a branch named for a number another chat holds, and the hint's own correction does not reach it.
 **Suggested improvement:** in "The opening line he pastes": when the line creates a new branch, write its name with a placeholder the chat fills from the number it settles on (`claude/<job>-<your chat number>`), or name the branch without a number; never a literal number beside "the next free number".
 **Principle:** an identifier written as a guess must not be copied into another identifier as a fact; derive both from the one value settled at the start.
+
+### Observation 1360: An owner's "kit" or "file" named in the records was taken to be the first matching file found on disk
+
+**Status:** OPEN
+**Date:** 14 Dec 26
+**Session context:** chat 400, [DB-LIMITS-TEST]: finding the IT side's table-building kit (D4042) on the owner's PC
+**Skill:** New skill candidate: owner-files-locator
+**Type:** open-source
+**Phase/Area:** locating an artefact the owner refers to by a loose name
+
+**Issue:** Asked where "the IT side's kit" was, the owner showed a zip on his desktop. The chat unpacked it, found a written guide with no table builder, and told him the kit "cannot build tables" and put a choice to him on that basis. The project's own handover document already recorded (8 Nov 26) that the IT side builds from a `tables.json` with their kit; a second zip (the real deployment kit, with the builder) was in his downloads. He had to send a screenshot of his chat with the IT side before the right file was found; two questions put to him were withdrawn.
+**Suggested improvement:** before telling the owner what an artefact can or cannot do, search the project's records for its subject (here "tables.json", "kit") and compare what the records say it does with what the found file does; if they disagree, search the PC for other candidates (by the names the records use) before putting anything to him.
+**Principle:** when a found file contradicts what the records say the thing does, the likelier error is the file, not the records — reconcile before reporting a limit.
