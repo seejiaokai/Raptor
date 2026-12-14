@@ -281,6 +281,11 @@ function fixture(t, options = {}) {
         return ok(options.queued || options.late ? { status: 'queued' } : { ...job, conclusion: options.conclusion ?? job.conclusion })
       }
       if (action === 'download') {
+        for (const [name, text] of Object.entries(options.timing ?? {})) {
+          const folder = join(args.at(-1), 'walk-trial-windows-0', name)
+          fs.mkdirSync(folder, { recursive: true })
+          writeFileSync(join(folder, 'walk-lateness.jsonl'), text)
+        }
         for (const [i, marker] of (options.markers ?? []).entries()) {
           const folder = join(args.at(-1), options.folders?.[i] ?? 'walk-trial-windows-' + (i + 1))
           fs.mkdirSync(folder, { recursive: true })
@@ -682,6 +687,20 @@ test('a failed walk without a phone refusal stays a failure', async t => {
   assert.equal(await f.send(), 1)
   assert.ok(f.lines.includes('the walk ran and ended "failure": read its logs in ' + f.out))
   assert.doesNotMatch(f.lines.join('\n'), /a phone part was refused/)
+})
+
+test('download reports late pictures once per affected folder, preserving success, failure and phone refusal', async t => {
+  const timing = { a: '{"late":true}\n{"late":false}\n{"late":true}\n', b: '{"late":false}\n',
+    c: 'partial\n{"late": true}\n' }
+  for (const [options, code] of [[{}, 0], [{ conclusion: 'failure' }, 1], [{ markers: ['phone'] }, 4]]) {
+    const f = fixture(t, { ...options, timing })
+    assert.equal(await f.send(), code)
+    const base = join(f.out, 'walk-trial-windows-0')
+    assert.deepEqual(f.lines.filter(l => l.startsWith('walk lateness:')).sort(), [
+      'walk lateness: 1 late picture in ' + join(base, 'c'),
+      'walk lateness: 2 late pictures in ' + join(base, 'a'),
+    ])
+  }
 })
 
 test('a failed download keeps the times and fails a green send', async t => {

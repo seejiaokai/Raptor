@@ -53,6 +53,9 @@ or fixed, a live walk, a phone walk, GitHub's Linux machines for words.
    working day — sets the processor ceiling (75% a placeholder), the lateness threshold, the lane and the reserve.
 4. The booking system itself — record, queue, leases, light lane, reserve, the in-command checks, the bridge. It changes
    the guard every chat relies on: high risk — Fable builds, Astra and a fresh Opus read, his "merge live"; a fresh chat.
+   **Changed 13 Dec 26 by his D4015 (a one-off for this step):** Astra builds; a fresh Fable and a fresh Astra session
+   read blind; no fresh Opus read, none owed; the walk and his "merge live" as before. Its figures: step 3's sheet,
+   `raptor-port/docs/handpass/2026-12-13-pc-places-measurements.md` (the working-day run dropped, D4014).
 5. The bridge removed.
 
 ## What he decides, and what is ours
