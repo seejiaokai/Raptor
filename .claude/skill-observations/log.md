@@ -5161,3 +5161,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** The handoff named two ruling numbers that clashed with main (D3993, D3994). The chat renumbered those two, committed, and started the merge; only then did a third clash (D3995: a different ruling under the same number on each side) show, in a backlog line main had added. The merge had to be aborted and redone after a second renumbering. The rulings merge tool works from git's staged sides, so it could not have repaired the clash after the fact. Meanwhile main moved again and a second bring-in was needed.
 **Suggested improvement:** Before any bring-in of main, run a check that lists every ruling number whose row was added on both sides since the merge base with different text (a short script comparing the rows of both sides, as chat 388's `clash.mjs` did), and renumber all of them in one commit before the merge starts; the handoff names the check, not a list of numbers, since the other side keeps adding rulings after the handoff is written. Claim the new numbers with the live chats first.
 **Principle:** A list of conflicts written at handoff time is a snapshot; before a merge, recompute conflicts from both sides at the moment of merging rather than trusting the list.
+
+### Observation 1355: An allowance hand-off's opening line was pasted on the same, spent account
+
+**Status:** OPEN
+**Date:** 14 Dec 26
+**Session context:** chat 395, continuing the Leave War Undo landing after chat 394 stopped at 98% weekly "to hand off to his next account" (numbered past 1354, the highest on the open branches)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the opening line written at an allowance hand-off
+
+**Issue:** Chat 394 stopped at 98% of the weekly allowance and wrote an opening line for "his next account", but the line itself never said which account, nor asked the new chat to check the figure. The owner pasted it on the same account (now 99%), and the new chat found that out only after its first reads, with only about 1% of the allowance left.
+**Suggested improvement:** When the hand-off is for an allowance stop or an account change, the opening line says so in its first words ("paste this on your other account — the one used from <day time>") and its first step is to read the weekly figure (get_usage) and stop before any heavy read if it is past the hand-off line.
+**Principle:** A hand-off made because a resource ran out must carry a check of that resource as the successor's first step; otherwise the successor repeats the stop after spending what little is left.
