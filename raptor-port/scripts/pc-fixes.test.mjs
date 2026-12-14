@@ -182,6 +182,11 @@ test('D4020 old lock closes admission first, exec starts only after walk AND lig
   fs.writeFileSync(probe, "require('node:fs').writeFileSync(process.argv[2],'ran')")
   const child = cp.spawn(process.execPath,['scripts/gatelock.mjs','exec','test — heavy','--',process.execPath,probe,marker],
     {timeout:12000,windowsHide:true})
+  // Diagnostic only (the planner's call on a once-seen exit 1, 14 Dec 26): keep the
+  // child's output for the failure message. No assertion changes.
+  let childErr = ''
+  child.stderr?.on('data', d => childErr += d)
+  child.stdout?.on('data', d => childErr += d)
   const end = once(child,'close')
   t.after(()=>child.kill())
   for(let i=0;i<100&&!status(lock);i++) await sleep(40)
@@ -192,7 +197,7 @@ test('D4020 old lock closes admission first, exec starts only after walk AND lig
   await sleep(1300)
   assert.equal(fs.existsSync(marker),false)
   pc.close(a.id)
-  assert.equal((await end)[0],0)
+  assert.equal((await end)[0],0,'exec child output:\n'+childErr)
   assert.ok(fs.existsSync(marker))
   assert.equal(status(lock),null)
 })
