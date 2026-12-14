@@ -3583,3 +3583,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** `spawn('npx.cmd', [..., '-g', 'the grid draws a window of months'], { shell: true })` joins the arguments unquoted (Node warns DEP0190), so the runner took "the" as the name and the other words as file filters and ran most of the file's tests; the load never finished a round inside the measurement, and no test result came back. Nothing failed, so the mistake showed only as "0 rounds" in the load's summary.
 **Suggested improvement:** On Windows, name a test by `file:line` (no spaces) or quote the argument yourself when `shell: true`; and make a load loop's summary fail loudly when a load finished no round in the measured window.
 **Principle:** An argument list handed to a shell is a string, not a list — any space is a split; and a load that never reports is not a load that passed.
+
+### Observation 1359: An opening line's pre-filled chat number froze into the branch name
+
+**Status:** OPEN
+**Date:** 14 Dec 26
+**Session context:** chat 398, [DB-LIMITS-TEST] — his pasted opening line said "chat 391 (or the next free number)" and also gave the literal command `switch -c claude/db-limits-test-391`; 391 was already taken (391–394, 396, 397 in use), so the chat took 398 and renamed the unpushed branch before its first push. Numbered past every open branch's log (1358 the highest seen).
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** Step 1 — The opening line he pastes ("A chat number in it is a hint")
+
+**Issue:** the skill marks the chat number a hint, but the same opening line baked that hinted number into a literal branch name. A chat obeying the command verbatim creates a branch named for a number another chat holds, and the hint's own correction does not reach it.
+**Suggested improvement:** in "The opening line he pastes": when the line creates a new branch, write its name with a placeholder the chat fills from the number it settles on (`claude/<job>-<your chat number>`), or name the branch without a number; never a literal number beside "the next free number".
+**Principle:** an identifier written as a guess must not be copied into another identifier as a fact; derive both from the one value settled at the start.
