@@ -56,7 +56,9 @@ extension in its last week, on a dated reminder with a back-up day.
 
 **The agent** (see §8 Q1 for which model builds which part; Opus runs the job): makes the practice tables, roles,
 sharing and flows **by driving Microsoft's maker pages in the test admin's signed-in profile** — `pac` is not used
-(not installed; a second tool holding his admin sign-in, its answers unread by the checks — both readers); builds the
+(not installed; a second tool holding his admin sign-in, its answers unread by the checks — both readers). **Since D4045 (14 Dec 26):** the IT side's kit (D4043) signs in through
+Windows' own sign-in box — he signs in as the test admin and picks "this app only"; Windows keeps that sign-in until the
+test ends; the kit builds nothing for any other account (its id passed on every call). The agent builds the
 harness and the scripts; runs every try; reads every result; writes the reports. Every one of those actions is in Q2.
 
 **Readers:** the safety stops (§4) and the permission and connection set-up — two readers, each blind (Astra and a
@@ -144,7 +146,9 @@ the sitting within the next few days. Possible, not certain; the dates in §1 sa
 - `raptor-port/docs/superpowers/specs/2026-12-xx-db-limits-report.md` — round 1's part first; questions for the IT side
   listed, **none sent**.
 - **Removal, in order** (both: deleting an unmanaged solution leaves its parts behind): flows off and deleted →
-  connections → sharing → the harness app → roles → the three tables; then a check that the hosting app and its
+  connections → sharing → the harness app → roles → the three tables (`talon_item` and `talon_event` before `talon_day`:
+  the kit's links refuse a parent's delete) → the solution and publisher the kit made; then the test admin's sign-in
+  removed from Windows' account list (Settings → Accounts) and the list checked (D4045); then a check that the hosting app and its
   settings are as before. Or the environment lapsing, which takes the hosting app too.
 - **D3373:** the browser profiles (they hold sign-ins) and the builds deleted; reports, logs and results kept.
 
