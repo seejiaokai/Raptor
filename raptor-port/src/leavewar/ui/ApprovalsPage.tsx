@@ -26,8 +26,8 @@
    visit: a request placed since wears the cyan dot, and "New N" shows only those. The dots go when he leaves Approvals. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { boxText, kindOf } from '../engine'
-import { decideRequests, getState, getVersion, postedOutBy, selectWar, worldUnit, type DecideTo } from '../state/store'
-import { visitRows, type ApprRow as Row, figuresOf, linesOfWar, pendingCount, pendingElsewhere, decisionRows, type ApprLine } from '../approvals'
+import { decideRequests, getState, getVersion, lineStale, postedOutBy, selectWar, worldUnit, type DecideTo } from '../state/store'
+import { followDecision, restoredVisitRows, visitRows, type ApprRow as Row, figuresOf, linesOfWar, pendingCount, pendingElsewhere, decisionRows, type ApprLine, type DecisionStep } from '../approvals'
 import { alsoSince, openRequestDocs, postingPendingTag, puckHtml, rosterCallsign, type AlsoLine } from '../sync'
 import { openApprovals } from '../../state/apprseen'
 import { commandStream, onCommit, type CommitEnvelope } from '../../command'
@@ -220,15 +220,34 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   /* a decision the rules refused changes nothing in the war — this repaints the line's reason */
   const [ring, setRing] = useState<{ key: string; center: boolean } | null>(null)
   const [tick, setTick] = useState(0)
-  const rowsRef = useRef<{ period: string; rows: Row[]; restored?: CommitEnvelope }>({ period: periodId, rows: [] })
+  const rowsRef = useRef<{ period: string; rows: Row[]; restored?: DecisionStep }>({ period: periodId, rows: [] })
+  const visit = useRef(new WeakMap<CommitEnvelope, 'page' | ApprLine[]>())
+  useLayoutEffect(() => { visit.current = new WeakMap() }, [periodId])
 
   // D4013: start afresh only after a successful step, including one with no
   // request to mark. Read its decision against the period shown after landing.
   useLayoutEffect(() => {
-    if (!shown) return
     return onCommit(env => {
-      if (env.type !== 'undo.restore' || env.origin !== 'restore') return
-      const restored = env.causedBy === undefined ? undefined : commandStream()[env.causedBy]
+      const restoring = env.type === 'undo.restore' && env.origin === 'restore'
+      const original = restoring && env.causedBy !== undefined ? commandStream()[env.causedBy] : env
+      if (!restoring || !shown) {
+        if (original?.type !== 'lw.decide' && original?.type !== 'lw.placeApproved') return
+        const cur = rowsRef.current
+        // Back continues this visit. Only replay our own decisions here.
+        // A decision made on the grid still greys the line (D1467).
+        const prior = restoring && visit.current.get(original)
+        const replayWar = prior === 'page' ? getState().period.id : undefined
+        const followed = followDecision(cur.rows, { type: original.type, changes: env.changes }, replayWar)
+        if (!shown && !restoring) {
+          const displaced = cur.rows.filter((r, i) => r.lit && lineStale(r.line.personId, followed[i]!.line.parts))
+          if (displaced.length) visit.current.set(original, displaced.map(r => r.line))
+        }
+        cur.rows = Array.isArray(prior) ? restoredVisitRows(followed, prior) : followed
+        return
+      }
+      const restored = original && { type: original.type, changes: env.changes }
+      visit.current = new WeakMap()
+      if (original) visit.current.set(original, 'page')
       rowsRef.current = { period: '', rows: [], restored }
       setArmed(null)
       setRing(null)
@@ -266,7 +285,11 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   /* the rows as drawn, kept for the next merge and for Approve / Refuse — written once the render that drew them has
      committed, never during a render React may throw away (the next merge, and every press, comes after it) */
   const periodNow = periodId
-  useLayoutEffect(() => { rowsRef.current = { period: periodNow, rows } })
+  useLayoutEffect(() => {
+    // The slim bar needs live counts, but a temporary grid change must
+    // not overwrite the decisions the user left behind (D1421, D1467).
+    if (shown || rowsRef.current.period !== periodNow) rowsRef.current = { period: periodNow, rows }
+  })
 
   const seen = prev ?? Number.MAX_SAFE_INTEGER
   const mePid = pid != null ? String(pid) : null
@@ -312,18 +335,24 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
      saying more stood above (on main the chips scrolled away with the page, so a new list always showed from its top).
      `keepPlace`: a range's first day pressed, the calendar still open — nothing moves under the finger (2 Sep 26). */
   const setFilter = (f: Filter, keepPlace = false) => {
+    visit.current = new WeakMap()
     rowsRef.current = { period: periodId, rows: rowsRef.current.rows.filter(r => !r.lit && r.msg?.kind !== 'stale') }
     setFilterRaw(f); setArmed(null); setTick(t => t + 1)
     if (!keepPlace) listTop()
   }
 
   const apply = (targets: Row[], to: DecideTo) => {
+    const start = commandStream().length
     const out = decideRequests(targets.map(r => ({ personId: r.line.personId, parts: r.line.parts, to })))
+    if (out.some(o => o.kind === 'done')) {
+      for (const step of commandStream().slice(start)) if (step.type === 'lw.decide') visit.current.set(step, 'page')
+      setRing(old => old?.center ? old : null)
+    }
     const next = rowsRef.current.rows.slice()
-    const positions = new Map(next.map((r, i) => [r, i]))
+    const positions = new Map(next.map((r, i) => [r.key, i]))
     targets.forEach((r, i) => {
       const o = out[i]!
-      const ix = positions.get(r)
+      const ix = positions.get(r.key)
       if (ix === undefined) return
       const row = { ...next[ix]! }
       if (o.kind === 'done') {
@@ -359,6 +388,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     if (!r) return
     if (!inFilter(r.line, filter, seen, mePid)) {
       /* every line shown, as a press on All does (`setFilter`) */
+      visit.current = new WeakMap()
       rowsRef.current = { period: periodId, rows: rowsRef.current.rows.filter(x => !x.lit && x.msg?.kind !== 'stale') }
       // eslint-disable-next-line react-doctor/no-adjust-state-on-prop-change -- the answer to an ask from outside the page (the clash note's link, taken once from lwnav), not to a prop: a render may not take the ask, so it is taken here after the rows it looks in have committed
       setFilterRaw({ kind: 'all' }); setArmed(null); setTick(t => t + 1)

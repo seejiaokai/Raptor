@@ -173,7 +173,7 @@ import {
   type ReqNames,
 } from '../engine'
 import { mergeWar, absencesAt, absenceRows, ownAbsenceRows, absenceVersion, awardsAt, awardRows, awardVersion, setAwardRows, type AwardRows, type MergedWar, type RecordSpans, type Views } from './merge'
-import { dayView, type DayView } from '../engine/dayview'
+import { dayView, notation, type DayView } from '../engine/dayview'
 import type { LeaveSource } from '../engine/charge'
 import { counterLabel } from '../engine/counters'
 import {
@@ -3227,6 +3227,9 @@ export function decisionTells(type: string, before: State, after: State, leaveBe
     /* keyed "date|notation" — one entry a half (M2); a key's date is its first ten letters */
     const lost = new Map([...LB].filter(([k]) => !LA.has(k)))
     const gained = new Map([...LA].filter(([k]) => !LB.has(k)))
+    // A whole-day Auto-approve can cover two former bids. Both are
+    // accounted for even after the first consumes the one notification.
+    const coverage = type === 'lw.placeApproved' ? new Map(gained) : gained
     const dateOf = (k: string) => k.slice(0, 10)
     /* the leave of `m` on that date standing on the half a request takes — never the other half's (M2) */
     const onHalf = (m: Map<string, string>, date: string, code: string) =>
@@ -3244,9 +3247,15 @@ export function decisionTells(type: string, before: State, after: State, leaveBe
       if (!now) {
         /* approved: the leave that came is this bid's own kind — leave of ANOTHER kind placed approved over it is the
            admin's own placing, told as "added and approved" below (★6) */
-        const g = onHalf(gained, date, rec.code)
-        if (g && (type !== 'lw.placeApproved' || kind(gained.get(g)!) === kind(rec.code))) { evs.push({ d: 'approved', code: rec.code, date }); gained.delete(g); continue }
-        if (g) continue
+        const g = onHalf(coverage, date, rec.code)
+        if (g) {
+          const code = gained.get(g)
+          if (code && (type !== 'lw.placeApproved' || kind(code) === kind(rec.code))) {
+            evs.push({ d: 'approved', code, date })
+            gained.delete(g)
+          }
+          continue
+        }
         if (newOn.has(date) && rec.state !== 'refused') {
           const news = newOnHalf(date, rec.code)
           const n = news.find(x => x.state === 'pending' && kind(x.code) !== kind(rec.code))
@@ -4228,7 +4237,8 @@ const warLeaveFor = (personId: string, date: string, code: string | undefined) =
 /** what became of a part since it was drawn, or null when it stands as drawn (B8) */
 function staleWhy(personId: string, p: DecidePart): string | null {
   if (p.state === 'approved') {
-    if (p.iid && warLeaveOn(personId, p.date, p.iid)) return null
+    const leave = p.iid && warLeaveOn(personId, p.date, p.iid)
+    if (leave && (p.code === undefined || notation(leave.code, leave.win) === p.code)) return null
     /* (a request back on the line's own half — the other half's bid is another line's) */
     const back = listAt(personId, p.date).find((r): r is RequestRec => r.kind === 'request' && (p.code === undefined || overlaps(requestWin(r.code), requestWin(p.code))))
     if (back) return back.state === 'refused' ? `Already refused by ${csOf(back.decidedBy) || 'an admin'}` : 'Already put back to pending'
@@ -4236,7 +4246,7 @@ function staleWhy(personId: string, p: DecidePart): string | null {
   }
   const rec = listAt(personId, p.date).find((r): r is RequestRec => r.kind === 'request' && r.id === p.recId)
   if (rec) {
-    if (rec.state === p.state) return null
+    if (rec.state === p.state) return p.code === undefined || p.code === rec.code ? null : 'No longer there'
     if (rec.state === 'refused') return `Already refused by ${csOf(rec.decidedBy) || 'an admin'}`
     return 'Already put back to pending'
   }
@@ -4437,7 +4447,8 @@ export function decideRequests(lines: readonly DecideLine[]): DecideOutcome[] {
   const codeOf = new Map<DecidePart, string | undefined>()
   for (const { l } of go) for (const p of l.parts) {
     const rec = p.recId ? listAt(l.personId, p.date).find((r): r is RequestRec => r.kind === 'request' && r.id === p.recId) : undefined
-    codeOf.set(p, rec?.code ?? p.code)
+    const leave = p.iid && warLeaveOn(l.personId, p.date, p.iid)
+    codeOf.set(p, leave ? notation(leave.code, leave.win) : rec?.code ?? p.code)
   }
   gesture('lw.decide', () => {
     const approve: Array<{ personId: string; date: string; recId: string }> = []
@@ -4465,12 +4476,12 @@ export function decideRequests(lines: readonly DecideLine[]): DecideOutcome[] {
       const code = codeOf.get(p)
       if (l.to === 'approved') {
         const leave = p.state === 'approved' ? warLeaveOn(l.personId, p.date, p.iid) : warLeaveFor(l.personId, p.date, code)
-        if (leave && !listAt(l.personId, p.date).some(r => r.id === p.recId)) parts.push({ date: p.date, iid: leave.id, ...(code ? { code } : {}), state: 'approved' })
+        if (leave && !listAt(l.personId, p.date).some(r => r.id === p.recId)) parts.push({ date: p.date, iid: leave.id, code: notation(leave.code, leave.win), state: 'approved' })
         continue
       }
       const was = idsBefore.get(`${l.personId}|${p.date}`) ?? new Set<string>()
       const rec = p.state === 'approved'
-        ? listAt(l.personId, p.date).find((r): r is RequestRec => r.kind === 'request' && r.state === l.to && !was.has(r.id))
+        ? listAt(l.personId, p.date).find((r): r is RequestRec => r.kind === 'request' && r.state === l.to && r.code === code && !was.has(r.id))
         : listAt(l.personId, p.date).find((r): r is RequestRec => r.kind === 'request' && r.id === p.recId && r.state === l.to)
       if (rec) parts.push({ date: p.date, recId: rec.id, code: rec.code, state: l.to })
     }

@@ -34,7 +34,7 @@ import { dayWhatIf, type DayWhatIf, type WhatIfLevel, type WhatIfWar } from './e
 import { availRules, figureCtxOf, getState, groupIdOf, leaveFiguresOf, peopleCountedFor, rawState, recordsAt, reqRunKey, lineStale, type DecidePart, type DecideTo } from './state/store'
 import type { CommitEnvelope } from '../command'
 import { cellParts } from './state/rows'
-import { absencesInStep, flyAnswer, rosterIsSans } from './sync'
+import { absencesInStep, flyAnswer, inputById, notationOf, rosterIsSans, rowDocIds } from './sync'
 
 export interface ApprLine {
   /** steady for the visit: the man and his first request's id when the line was first drawn */
@@ -206,12 +206,100 @@ export interface ApprRow {
   figs?: ApprFigures
 }
 
+/** Keep the visit's place and dates, but read what the button will decide.
+ * In particular, an approval can carry papers and words the bid never had. */
+function currentLine(line: ApprLine): ApprLine {
+  const part = line.parts[0]!
+  if (part.iid) {
+    const leave = inputById(part.iid)
+    if (leave) return { ...line, code: part.code!, docIds: rowDocIds(leave), remarks: leave.remarks ?? '' }
+  } else {
+    const bid = recordsAt(line.personId, part.date).find((r): r is RequestRec => r.kind === 'request' && r.id === part.recId)
+    if (bid) return { ...line, code: bid.code, docIds: bid.docIds ?? [], remarks: bid.remarks }
+  }
+  return line
+}
+
+export type DecisionStep = Pick<CommitEnvelope, 'type' | 'changes'>
+const requests = (v: unknown): RequestRec[] => Array.isArray(v) ? v.filter(r => r.kind === 'request') : []
+
+/** D1421. A neighbouring decision can split a leave, or join two by
+ * approving the day between them. Follow only a proven continuation on
+ * BOTH sides of this decision. When replaying this visit's own decision
+ * at the bar, replace just its former parts with the restored ones. */
+export function followDecision(rows: ApprRow[], step: DecisionStep, replayWar?: string): ApprRow[] {
+  if (!replayWar && !rows.some(r => r.lit === 'approved')) return rows
+  const before = absencesInStep(step.changes, 'before')
+  const after = absencesInStep(step.changes, 'after')
+  const changed = new Set<string>()
+  if (replayWar) for (const c of step.changes) {
+    if (c.collection !== 'lw.cell' || cellParts(c.id).warId !== replayWar) continue
+    const now = requests(c.after)
+    for (const r of requests(c.before)) if (!now.some(n => n.id === r.id && n.state === r.state)) changed.add(r.id)
+  }
+  const kept: ApprRow[] = []
+  for (const row of rows) {
+    const { line } = row
+    if (line.parts.some(p => p.recId && changed.has(p.recId))) continue
+    if (row.lit !== 'approved') { kept.push(row); continue }
+    let removed = false
+    const parts = line.parts.map(p => {
+      const was = before.get(line.personId)?.get(p.date)?.some(c => c.lw && c.id === p.iid && notationOf(c.code, c.win) === p.code)
+      if (!was) return p
+      const now = after.get(line.personId)?.get(p.date)?.find(c => c.lw && notationOf(c.code, c.win) === p.code)
+      if (!now) removed = true
+      return now ? { ...p, iid: now.id } : p
+    })
+    if (!replayWar || !removed) kept.push({ ...row, line: { ...line, parts } })
+  }
+  return replayWar ? kept.concat(decisionRows(step, replayWar, [])) : kept
+}
+
+/** A trip Back can have shown a grid decision grey, or a new pending
+ * bid instead of a lit approval. Undo at the bar can recover that visit
+ * line only when its exact original records are back, all dates included.
+ * Pending runs outside those dates are always rebuilt by visitRows. */
+export function restoredVisitRows(rows: ApprRow[], displaced: ApprLine[]): ApprRow[] {
+  for (const line of displaced) {
+    const lit = line.parts[0]!.state
+    if (lit === 'pending' || lineStale(line.personId, line.parts)) continue
+    rows = rows.filter(({ line: l }) => l.personId !== line.personId || l.code !== line.code ||
+      l.to < line.from || l.from > line.to)
+    rows.push({ key: line.key, line, lit })
+  }
+  return rows
+}
+
+/** A grid decision can take just the middle of a line. Leave its grey
+ * explanation on those dates alone (D1467). The surviving runs have
+ * independent buttons, even when they shared one Input before the cut. */
+function visitPieces(row: ApprRow, pending: ReadonlyMap<string, ApprRow>): ApprRow[] {
+  const { line } = row
+  if (line.parts.length === 1 || line.parts.every(p => p.recId && pending.has(p.recId))) return [row]
+  const pieces: ApprRow[] = []
+  let start = 0
+  let reason = lineStale(line.personId, [line.parts[0]!])
+  for (let i = 1; i <= line.parts.length; i++) {
+    const next = line.parts[i]
+    const why = next ? lineStale(line.personId, [next]) : null
+    if (next && why === reason && next.iid === line.parts[start]!.iid) continue
+    if (!start && !next) return [row]
+    const parts = line.parts.slice(start, i)
+    const from = parts[0]!.date, to = parts[parts.length - 1]!.date
+    const key = start ? `${row.key}|${from}` : row.key
+    pieces.push({ ...row, key, line: { ...line, key, parts, from, to } })
+    start = i
+    reason = why
+  }
+  return pieces
+}
+
 /** Ordinary visit (D1421). A pending run comes from the records, even when
  * a new bid joins two lines. Keep decisions and explanations until a reset. */
 export function visitRows(previous: ApprRow[], fresh: ApprLine[]): ApprRow[] {
   const rows: ApprRow[] = fresh.map(line => ({ key: line.key, line }))
   const pending = new Map(fresh.flatMap((line, i) => line.parts.map(p => [p.recId!, rows[i]!] as const)))
-  for (const prior of previous) {
+  for (const prior of previous.flatMap(row => visitPieces(row, pending))) {
     const { line } = prior
     const match = line.parts.find(p => p.recId && pending.has(p.recId))
     if (match) {
@@ -220,7 +308,7 @@ export function visitRows(previous: ApprRow[], fresh: ApprLine[]): ApprRow[] {
       continue
     }
     const why = lineStale(line.personId, line.parts)
-    if (prior.lit && !why) rows.push(prior)
+    if (prior.lit && !why) rows.push({ ...prior, line: currentLine(line) })
     // Putting an approved leave back on the grid makes a new bid id (D1330).
     else if (!prior.lit || !fresh.some(l => l.personId === line.personId && l.code === line.code &&
       l.from <= line.from && l.to >= line.to)) {
@@ -231,60 +319,58 @@ export function visitRows(previous: ApprRow[], fresh: ApprLine[]): ApprRow[] {
     a.line.from.localeCompare(b.line.from) || (a.key < b.key ? -1 : 1))
 }
 
-/** The grid may approve only part of a run, or both halves of one day.
- * Group the actual transitions, keeping different starting states apart. */
-export function decisionRows(command: CommitEnvelope, warId: string, requestIds: readonly string[]): ApprRow[] {
-  if (command.type !== 'lw.decide' && command.type !== 'lw.placeApproved') {
-    // Undo can restore a cleared refusal. Only include changed bids, never
-    // an untouched refusal sharing the day with a credit or another bid.
-    if (!requestIds.length) return []
-    const ids = new Set(requestIds)
-    const recs: Record<string, Record<string, RequestRec[]>> = {}
-    for (const c of command.changes) {
-      if (c.collection !== 'lw.cell') continue
-      const { warId: war, pid, date } = cellParts(c.id)
-      if (war !== warId) continue
-      const refused = recordsAt(pid, date).filter((r): r is RequestRec =>
-        r.kind === 'request' && r.state === 'refused' && ids.has(r.id))
-      if (refused.length) (recs[pid] ??= {})[date] = refused
-    }
-    return linesOfWar({ period: { id: warId }, recs }, true).map(line => ({ line, key: line.key, lit: 'refused' }))
-  }
-  const leaves = absencesInStep(command.changes)
-  const requests = (v: unknown): RequestRec[] => Array.isArray(v) ? v.filter(r => r.kind === 'request') : []
+/** The changes are in the direction actually taken, including on Undo.
+ * The former bids tell us which dates were decided together. Only the
+ * resulting record supplies the kind, half and id of each decided day. */
+export function decisionRows(command: DecisionStep, warId: string, requestIds: readonly string[]): ApprRow[] {
+  const decision = command.type === 'lw.decide' || command.type === 'lw.placeApproved'
+  if (!decision && !requestIds.length) return []
+  const former = absencesInStep(command.changes, 'before')
+  const leaves = absencesInStep(command.changes, 'after')
+  const ids = new Set(requestIds)
   const groups = new Map<string, Record<string, Record<string, RequestRec[]>>>()
-  const pairs = new Map<string, [DecidePart, DecidePart]>()
+  const decided = new Map<string, DecidePart>()
   for (const c of command.changes) {
     if (c.collection !== 'lw.cell') continue
     const { warId: war, pid, date } = cellParts(c.id)
     if (war !== warId) continue
     const before = requests(c.before), after = requests(c.after)
-    const bid = (r: RequestRec): DecidePart => ({ date, recId: r.id, code: r.code, state: r.state })
-    for (const r of [...before, ...after.filter(x => !before.some(y => x.id === y.id))]) {
-      const was = before.find(x => x.id === r.id), now = after.find(x => x.id === r.id)
-      if (was?.state === now?.state) continue
-      const leave = leaves.get(pid)?.get(date)?.find(x => x.lw && x.code === parseCell(r.code)?.type && overlaps(x.win, requestWin(r.code)))
-      if ((!was || !now) && !leave) continue
-      if (command.type === 'lw.placeApproved' && (was?.state !== 'pending' || now)) continue
-      const approved: DecidePart = { date, iid: leave?.id, code: r.code, state: 'approved' }
-      const from = was ? bid(was) : approved, to = now ? bid(now) : approved
-      const group = from.state + '>' + to.state
+    const add = (group: string, r: RequestRec, part: DecidePart) => {
       if (!groups.has(group)) groups.set(group, {})
       const recs = groups.get(group)!
       const list = (recs[pid] ??= {})[date] ??= []
       list.push(r)
-      pairs.set(r.id, [from, to])
+      decided.set(r.id, part)
+    }
+    // Undo of a refusal may also put back older refusals it displaced.
+    // Only the bid that changed state or traded places with an approved
+    // leave was decided. A non-decision (clear, move) uses the returned ids.
+    for (const r of after) {
+      if (r.state !== 'refused') continue
+      const was = before.find(x => x.id === r.id)
+      const transitioned = was ? was.state !== r.state
+        : former.get(pid)?.get(date)?.some(x => x.lw && notationOf(x.code, x.win) === r.code)
+      if (decision ? !transitioned : !ids.has(r.id)) continue
+      add(was?.state ?? 'restored', r, { date, recId: r.id, code: r.code, state: r.state })
+    }
+    if (!decision) continue
+    // Iterate the leaves, not the bids. One whole day can replace two
+    // halves. An Auto-approve on an empty day decided no existing request.
+    for (const leave of leaves.get(pid)?.get(date) ?? []) {
+      if (!leave.lw) continue
+      const code = notationOf(leave.code, leave.win)
+      const bid = before.find(r => !after.some(x => x.id === r.id) &&
+        (command.type === 'lw.placeApproved' ? overlaps(leave.win, requestWin(r.code)) : r.code === code))
+      if (!bid) continue
+      add('approved:' + leave.id, bid, { date, iid: leave.id, code, state: 'approved' })
     }
   }
   const rows: ApprRow[] = []
   for (const recs of groups.values()) for (const line of linesOfWar({ period: { id: warId }, recs }, true)) {
-    const sides = line.parts.map(p => pairs.get(p.recId!)!)
-    const before = sides.map(pair => pair[0])
-    const parts = lineStale(line.personId, before) ? sides.map(pair => pair[1]) : before
-    const state = parts[0]!.state
-    // Pending runs are already present in the freshly opened list.
-    if (state !== 'pending' && !lineStale(line.personId, parts)) {
-      rows.push({ key: line.key, line: { ...line, parts }, lit: state })
+    const parts = line.parts.map(p => decided.get(p.recId!)!)
+    const lit = parts[0]!.state
+    if (lit !== 'pending' && !lineStale(line.personId, parts)) {
+      rows.push({ key: line.key, line: currentLine({ ...line, parts }), lit })
     }
   }
   return rows

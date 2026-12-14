@@ -287,10 +287,10 @@ export function refreshAbsencesAndRepaint(): void {
   if (!cmdDeferEffect(() => { if (getVersion() === at) absencesChanged() })) absencesChanged()
 }
 
-/** Approvals follows a decision in either direction (D4006). Look only at the inputs the step
- *  changed, on both sides of it, with one line per person even for a shared input (D756). */
-export function absencesInStep(changes: readonly Change[]): AbsenceIndex {
-  const inputs = changes.filter(c => c.collection === 'inputs').flatMap(c => [c.before, c.after]).filter(Boolean) as InputRead[]
+/** Keep the sides separate. A join or split can give the same date two
+ *  different Input ids, only one of which still decides it (D1428). */
+export function absencesInStep(changes: readonly Change[], side: 'before' | 'after'): AbsenceIndex {
+  const inputs = changes.filter(c => c.collection === 'inputs').map(c => c[side]).filter(Boolean) as InputRead[]
   return buildAbsenceIndex(warLines(inputs))
 }
 

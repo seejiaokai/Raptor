@@ -109,6 +109,39 @@ describe('who placed a request (8.6)', () => {
 })
 
 describe('Approvals’ one writer (8.3, 8.5)', () => {
+  it('D1428 — a stale AM line cannot approve a whole pending bid with the same id', () => {
+    const date = DAYS[0]!
+    expect(setCell('bane', date, 'LL')).toBe(true)
+    const line = lineOf('bane', [date], 'approved')
+    line.parts[0]!.code = '*LL'
+    expect(decideRequests([line])[0]!.kind).toBe('stale')
+    expect(req('bane', date).state).toBe('pending')
+  })
+  it.each(['*LL', 'LL*', 'OL'])('D1428 — a stale %s line cannot refuse a whole LL with the same id', code => {
+    const date = DAYS[0]!
+    placeApproved([{ personId: 'bane', date }], 'LL')
+    const iid = String(leaveOf('bane')[0]!.iid)
+    const parts: DecidePart[] = [{ date, code, iid, state: 'approved' }]
+    expect(decideRequests([{ personId: 'bane', parts, to: 'refused' }])[0]!.kind).toBe('stale')
+    expect(leaveOf('bane')).toHaveLength(1)
+    expect(reqs('bane', date)).toEqual([])
+  })
+
+  it('D1428 — two halves put back together each return their own bid id', () => {
+    const date = DAYS[0]!
+    const both = ['*LL', 'LL*'].map(code => {
+      expect(setCell('bane', date, code)).toBe(true)
+      const recId = reqs('bane', date).find(r => r.code === code)!.id
+      return { personId: 'bane', parts: [{ date, code, recId, state: 'pending' }], to: 'approved' } as DecideLine
+    })
+    const approved = decideRequests(both)
+    const back = decideRequests(approved.map(o => {
+      if (o.kind !== 'done') throw Error(o.why)
+      return { personId: 'bane', parts: o.parts, to: 'pending' }
+    }))
+    expect(back.map(o => o.kind === 'done' && o.parts[0]!.recId)).toEqual(
+      both.map(l => reqs('bane', date).find(r => r.code === l.parts[0]!.code)!.id))
+  })
   it('approve a three-day line → ONE leave carrying who placed it; a second tap puts it back with the same placer; again', () => {
     openAll(); ranger()
     const t1 = T(9)

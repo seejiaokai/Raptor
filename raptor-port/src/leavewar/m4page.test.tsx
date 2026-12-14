@@ -5,7 +5,8 @@
    16 the admin's own placement is no "new" — "New" counts what OTHERS placed since he last looked;
    17 the slim bar's count is the page's own (the period on view), as the header says it;
    14 "Pick dates…" closes on a press outside it and on Escape (a click-open popup closes on a click outside it, 4 Sep 26). */
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { useSyncExternalStore } from 'react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { storeBackend, HOOKS } from '../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../engine/people'
@@ -18,18 +19,19 @@ import { _resetTimeline } from '../undo/timeline'
 import { NOTICES } from '../state/notices'
 import { noticeSeenLoad } from '../state/noticeseen'
 import { setPage } from '../state/view'
-import { clearCells, absenceDoor, getState, initStore as lwInitStore, lwHistInit, recordsAt, setAbsenceDoor, setBidState, setBidStates, setCell, setPeople, setPostOut } from './state/store'
+import { DOCVIEW, setDocView } from '../ui/pops'
+import { clearCells, absenceDoor, getState, initStore as lwInitStore, lwHistInit, moveRecords, placeApproved, recordsAt, selectWar, setAbsenceDoor, setBidState, setBidStates, setCell, setPeople, setPostOut, setTypedBalance } from './state/store'
 import { setMemberTodayForTests } from './engine'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
-import { wireLeaveWarSync } from './sync'
+import { dayFacts, wireLeaveWarSync } from './sync'
 import { ApprovalsPage, SlimBar } from './ui/ApprovalsPage'
 import { PHONE_QUERY } from './ui/phone'
 import { rangeWords } from './ui/approvaldates'
 import { DayListSheet } from './ui/DayList'
 import { Matrix } from './ui/Matrix'
 import { SelectSheet } from './ui/SelectSheet'
-import { setApprMode } from './ui/lwnav'
+import { apprMode, askApprRing, setApprMode, subscribeLwNav } from './ui/lwnav'
 
 const mem: Record<string, string> = {}
 let PEOPLE0 = ''
@@ -63,10 +65,493 @@ beforeEach(() => {
   HOOKS.toast = () => {}
   saber()
 })
-afterEach(() => { HOOKS.toast = toast; setApprMode('off'); _resetTimeline(); resetSession(null) })
+afterEach(() => { cleanup(); HOOKS.toast = toast; setApprMode('off'); _resetTimeline(); resetSession(null) })
 
 const MON = '2026-02-09', TUE = '2026-02-10', WED = '2026-02-11'
 const linesOf = (p: string) => screen.queryAllByTestId(`appr-line-${p}`)
+
+describe('the leave behind an Approvals line', () => {
+  const tue = { personId: 'bane', date: TUE }
+  const cells = [MON, TUE, WED].map(date => ({ ...tue, date }))
+  const bid = (code: string, date = TUE) => expect(setCell('bane', date, code)).toBe(true)
+  const lines = () => linesOf('bane')
+  const first = () => lines()[0]!
+  const feb = (n: number) => lines().find(l => l.querySelector('.appr-dates')!.textContent!.includes(n + ' Feb'))!
+  const click = (l: HTMLElement, name: string) => fireEvent.click(within(l).getByTestId('appr-' + name))
+  const undo = () => act(() => { expect(globalUndo().ok).toBe(true) })
+  const redo = () => act(() => { expect(globalRedo().ok).toBe(true) })
+  const display = () => lines().map(l => ['dates', 'days', 'bal', 'avail .appr-n', 'ok', 'no'].map(s => l.querySelector('.appr-' + s)?.textContent))
+  const approveAll = () => {
+    fireEvent.click(screen.getByTestId('appr-approve-all'))
+    fireEvent.click(screen.getByTestId('appr-approve-all'))
+  }
+  function Visit() {
+    const mode = useSyncExternalStore(subscribeLwNav, apprMode, apprMode)
+    return <><ApprovalsPage shown={mode === 'page'} />{mode === 'bar' && <SlimBar />}</>
+  }
+  function show() {
+    setPage('leavewar')
+    setApprMode('page')
+    return render(<Visit />)
+  }
+
+  it('D4013 D1192 — AM to whole day, Redo shows and refuses the full day', () => {
+    setTypedBalance('bane', 'LVE', 20, 0)
+    bid('*LL')
+    expect(placeApproved([tue], 'LL').approved).toBe(1)
+    show()
+    undo()
+    expect(display()[0]![1]).toBe('0.5 day')
+    redo()
+    const shown = display()
+    const actual = dayFacts(TUE).availP
+    click(first(), 'refuse')
+    expect(reqs('bane', TUE).map(r => [r.code, r.state])).toEqual([['LL', 'refused']])
+    expect(shown).toEqual([[expect.not.stringContaining('AM'), '1 day', '19', String(actual), 'Approved', 'Refuse']])
+  })
+
+  it('D4013 — two half bids become one whole approval with one decision', () => {
+    bid('*LL')
+    bid('LL*')
+    expect(placeApproved([tue], 'LL').approved).toBe(1)
+    show()
+    undo()
+    expect(lines()).toHaveLength(2)
+    redo()
+    const shown = display()
+    click(first(), 'refuse')
+    expect(reqs('bane', TUE).map(r => [r.code, r.state])).toEqual([['LL', 'refused']])
+    expect(shown).toHaveLength(1)
+  })
+
+  it('D4013 — the next decision clears the Undo outline', () => {
+    bid('LL')
+    show()
+    click(first(), 'refuse')
+    undo()
+    expect(document.querySelectorAll('.appr-line.lw-ring')).toHaveLength(1)
+    click(first(), 'approve')
+    expect(document.querySelectorAll('.appr-line.lw-ring')).toHaveLength(0)
+  })
+
+  function refuseMiddleThenLast() {
+    expect(display().map(l => l[4])).toEqual(['Approved', 'Approved', 'Approved'])
+    click(feb(10), 'refuse')
+    expect(reqs('bane', TUE)[0].state).toBe('refused')
+    expect(getState().views.bane![WED]!.main?.kind).toBe('absence')
+    expect.soft(display().map(l => [l[0], l[4], l[5]])).toEqual([
+      ['Mon 9 Feb ›', 'Approved', 'Refuse'], ['Tue 10 Feb ›', 'Approve', 'Refused'], ['Wed 11 Feb ›', 'Approved', 'Refuse'],
+    ])
+    click(feb(11), 'refuse')
+    expect(reqs('bane', WED).map(r => r.state)).toEqual(['refused'])
+  }
+  it('D4013 D1428 — grid approval replayed, refusing Tuesday keeps Wednesday working', () => {
+    for (const { date } of cells) bid('LL', date)
+    setBidState('bane', TUE, 'refused')
+    expect(setBidStates(cells, 'approved').decided).toBe(3)
+    show()
+    undo()
+    redo()
+    refuseMiddleThenLast()
+  })
+
+  it.each([false, true])('D1428 — Approve all with a middle attachment, split after replay %s', replay => {
+    bid('LL', MON)
+    expect(setCell('bane', TUE, 'LL', { docIds: ['paper'] })).toBe(true)
+    bid('LL', WED)
+    show()
+    expect(lines()).toHaveLength(3)
+    approveAll()
+    if (replay) { undo(); redo() }
+    refuseMiddleThenLast()
+  })
+
+  it('D4013 D1178 — Redo shows the new document on the approved leave', () => {
+    bid('LL')
+    bid('LL', MON)
+    expect(placeApproved(cells.slice(0, 2), 'LL', { docIds: ['newDoc'] }).approved).toBe(2)
+    show()
+    undo()
+    redo()
+    expect(display()[0]![4]).toBe('Approved')
+    expect(INPUTS.some(r => r.docId === 'newDoc' || r.docIds?.includes('newDoc'))).toBe(true)
+    expect(within(first()).queryByTestId('appr-clip')).not.toBeNull()
+  })
+
+  it.each([false, true])('D1421 D1428 — Back keeps the restored approval working, Redo %s', replay => {
+    bid('LL')
+    show()
+    click(first(), 'approve')
+    if (!replay) click(first(), 'refuse')
+    click(first(), 'dates')
+    expect(apprMode()).toBe('bar')
+    undo()
+    if (replay) redo()
+    fireEvent.click(screen.getByTestId('appr-back'))
+    expect(apprMode()).toBe('page')
+    expect(getState().views.bane![TUE]!.main?.kind).toBe('absence')
+    expect.soft(lines().map(l => l.textContent)).toEqual([expect.stringContaining('ApprovedRefuse')])
+    expect.soft(within(first()).getByTestId('appr-approve').hasAttribute('disabled')).toBe(false)
+    click(first(), 'approve')
+    expect(reqs('bane', TUE).map(r => r.state)).toEqual(['pending'])
+  })
+
+  it('D4013 D1428 — LL retyped OL, Redo shows and refuses OL', () => {
+    bid('LL')
+    expect(placeApproved([tue], 'OL').approved).toBe(1)
+    show()
+    undo()
+    expect(first().textContent).toContain('LL')
+    redo()
+    expect(getState().views.bane![TUE]!.main?.code).toBe('OL')
+    expect(lines().map(l => l.textContent)).toEqual([expect.stringContaining('OL')])
+    expect(display()[0]![4]).toBe('Approved')
+    click(first(), 'refuse')
+    expect(reqs('bane', TUE).map(r => [r.code, r.state])).toEqual([['OL', 'refused']])
+  })
+
+  it.each([['LL*', 'LL', '1 day'], ['LL', 'LL*', '0.5 day'], ['LL', '*LL', '0.5 day']])(
+    'D4013 D1192 — %s replaced by %s costs %s and returns that portion', (before, after, cost) => {
+      bid(before)
+      expect(placeApproved([tue], after).approved).toBe(1)
+      show()
+      undo()
+      redo()
+      expect(display()[0]!.slice(1, 4)).toEqual([cost, '–', String(dayFacts(TUE).availP)])
+      click(first(), 'approve')
+      expect(reqs('bane', TUE).map(r => [r.code, r.state])).toEqual([[after, 'pending']])
+    })
+
+  it('D4013 D1192 — February filter keeps the weekend and Monday in one request', () => {
+    const dates = ['2026-02-27', '2026-02-28', '2026-03-01', '2026-03-02']
+    for (const date of dates) bid('LL', date)
+    bid('OL', '2026-03-12')
+    show()
+    fireEvent.click(screen.getByTestId('appr-m-2026-02'))
+    approveAll()
+    undo()
+    redo()
+    expect(display()).toHaveLength(1)
+    expect(display()[0]![1]).toBe('2 days')
+    click(first(), 'refuse')
+    expect(dates.map(d => reqs('bane', d)[0]?.state)).toEqual(dates.map(() => 'refused'))
+    expect(reqs('bane', '2026-03-12')[0].state).toBe('pending')
+  })
+
+  it.each([[9, 11, 10], [11, 9, 10], [11, 10, 9]])(
+    'D1421 D1428 D1178 — join in order %i %i %i, split, rejoin and open both papers', (a, b, c) => {
+      cells.forEach(({ date }, i) => expect(setCell('bane', date, 'LL', {
+        docIds: i === 1 ? [] : [i === 0 ? 'left' : 'right'], remarks: 'family',
+      })).toBe(true))
+      show()
+      for (const n of [a, b, c]) click(feb(n), 'approve')
+      expect(display().map(l => l[4])).toEqual(['Approved', 'Approved', 'Approved'])
+      click(feb(10), 'refuse')
+      for (const n of [9, 11]) {
+        click(feb(n), 'clip')
+        expect(DOCVIEW.row.docIds.sort()).toEqual(['left', 'right'])
+        expect(DOCVIEW.row.remarks).toBe('family')
+        setDocView(null)
+      }
+      click(feb(10), 'approve')
+      click(feb(11), 'approve')
+      expect(reqs('bane', WED)[0]).toMatchObject({ state: 'pending', remarks: 'family', docIds: expect.arrayContaining(['left', 'right']) })
+      expect(getState().views.bane![TUE]!.main?.kind).toBe('absence')
+    })
+
+  it('D4013 D1339 — different remarks keep neighbouring approvals and their papers separate', () => {
+    for (const { date } of cells) expect(setCell('bane', date, 'LL', { docIds: [date], remarks: date })).toBe(true)
+    show()
+    approveAll()
+    undo()
+    redo()
+    click(feb(10), 'refuse')
+    for (const [i, { date }] of cells.entries()) {
+      click(feb(9 + i), 'clip')
+      expect(DOCVIEW.row).toMatchObject({ docIds: [date], remarks: date })
+      setDocView(null)
+    }
+  })
+
+  it('D4013 D1428 — refuse all selected days on the grid, replay and reopen them', () => {
+    for (const { date } of cells) bid('LL', date)
+    expect(setBidStates(cells, 'refused').decided).toBe(3)
+    show()
+    undo()
+    redo()
+    expect(display().map(l => l[5])).toEqual(['Refused'])
+    click(first(), 'refuse')
+    expect(cells.map(c => reqs('bane', c.date)[0].state)).toEqual(['pending', 'pending', 'pending'])
+  })
+
+  it('D1467 D1421 — grid decision stays grey beside a visit approval through Undo and Redo', () => {
+    bid('LL', MON)
+    bid('OL', TUE)
+    show()
+    click(feb(9), 'approve')
+    click(feb(10), 'dates')
+    act(() => setBidState('bane', TUE, 'approved'))
+    undo()
+    redo()
+    fireEvent.click(screen.getByTestId('appr-back'))
+    expect(feb(10).textContent).toContain('Already approved by Saber')
+    expect(within(feb(10)).getByTestId('appr-refuse').hasAttribute('disabled')).toBe(true)
+    click(feb(9), 'refuse')
+    expect(reqs('bane', MON)[0].state).toBe('refused')
+  })
+
+  it.each(['refused', 'pending'] as const)('D1421 D1467 — Undo after the grid makes it %s restores the visit’s own approval on Back', state => {
+    bid('LL')
+    show()
+    click(first(), 'approve')
+    click(first(), 'dates')
+    act(() => setBidState('bane', TUE, state))
+    expect(reqs('bane', TUE)[0].state).toBe(state)
+    undo()
+    fireEvent.click(screen.getByTestId('appr-back'))
+    expect(display().map(l => l[4])).toEqual(['Approved'])
+    click(first(), 'approve')
+    expect(reqs('bane', TUE)[0]?.state).toBe('pending')
+  })
+
+  it('D4013 D1422 — Auto-approve over a refusal leaves that history untouched', () => {
+    bid('LL')
+    setBidState('bane', TUE, 'refused')
+    const old = reqs('bane', TUE)[0]
+    expect(placeApproved([tue], 'OL').approved).toBe(1)
+    show()
+    undo()
+    expect(lines()).toHaveLength(0)
+    redo()
+    expect(lines()).toHaveLength(0)
+    expect(reqs('bane', TUE)).toEqual([old])
+    expect(getState().views.bane![TUE]!.main?.code).toBe('OL')
+  })
+
+  it('D4013 D4006 — old refusals restored under a whole bid are history, only the bid is outlined', () => {
+    bid('*LL')
+    bid('LL*')
+    expect(setBidStates([tue], 'refused').decided).toBe(2)
+    bid('OL')
+    setBidState('bane', TUE, 'refused')
+    show()
+    undo()
+    expect(reqs('bane', TUE).map(r => r.state)).toEqual(['refused', 'refused', 'pending'])
+    expect(display().map(l => l[5])).toEqual(['Refuse'])
+    expect(first().textContent).toContain('OL')
+    expect(first().classList.contains('lw-ring')).toBe(true)
+    redo()
+    expect(display().map(l => l[5])).toEqual(['Refused'])
+    expect(first().textContent).toContain('OL')
+  })
+
+  it('D1421 D4013 — Redo at the bar after Undo on the page keeps just the retyped approval', () => {
+    bid('LL')
+    expect(placeApproved([tue], 'OL').approved).toBe(1)
+    show()
+    undo()
+    click(first(), 'dates')
+    redo()
+    fireEvent.click(screen.getByTestId('appr-back'))
+    expect(display().map(l => l[4])).toEqual(['Approved'])
+    expect(first().textContent).toContain('OL')
+  })
+
+  it('D1421 D4013 — two halves replayed at the bar leave no stale line in either direction', () => {
+    bid('*LL')
+    bid('LL*')
+    expect(placeApproved([tue], 'OL').approved).toBe(1)
+    show()
+    undo()
+    click(first(), 'dates')
+    redo()
+    fireEvent.click(screen.getByTestId('appr-back'))
+    expect.soft(display().map(l => l[4])).toEqual(['Approved'])
+    click(first(), 'dates')
+    undo()
+    fireEvent.click(screen.getByTestId('appr-back'))
+    expect(display().map(l => l[4])).toEqual(['Approve', 'Approve'])
+    expect(screen.queryByTestId('appr-why')).toBeNull()
+  })
+
+  it('D4013 D1428 — a retyped PM leaves the other approved half alone', () => {
+    bid('*LL')
+    setBidState('bane', TUE, 'approved')
+    bid('LL*')
+    expect(placeApproved([tue], 'OL*').approved).toBe(1)
+    show()
+    undo()
+    redo()
+    expect(lines()).toHaveLength(1)
+    expect(first().textContent).toContain('PM')
+    click(first(), 'refuse')
+    expect(reqs('bane', TUE).map(r => r.code)).toEqual(['OL*'])
+    expect(getState().views.bane![TUE]!.main?.code).toBe('LL')
+  })
+
+  it('D4013 D1428 — replay of a bridge decides only its date, keeping the two old leave days', () => {
+    for (const date of [MON, WED]) expect(placeApproved([{ ...tue, date }], 'LL').approved).toBe(1)
+    bid('LL')
+    setBidState('bane', TUE, 'approved')
+    show()
+    undo()
+    redo()
+    expect(display().map(l => l[0])).toEqual(['Tue 10 Feb ›'])
+    click(first(), 'refuse')
+    expect(cells.map(c => getState().views.bane![c.date]!.main?.kind)).toEqual(['absence', 'request', 'absence'])
+    expect(reqs('bane', TUE)[0].state).toBe('refused')
+  })
+
+  it('D1421 D1467 — a grid split keeps the visit’s two surviving approvals live', () => {
+    bid('LL', MON)
+    setCell('bane', TUE, 'LL', { docIds: ['middle'] })
+    bid('LL', WED)
+    show()
+    approveAll()
+    click(feb(10), 'dates')
+    act(() => setBidState('bane', TUE, 'refused'))
+    fireEvent.click(screen.getByTestId('appr-back'))
+    expect(feb(10).textContent).toContain('Already refused')
+    expect(display().map(l => l[4])).toEqual(['Approved', 'Approve', 'Approved'])
+    click(feb(11), 'refuse')
+    expect(reqs('bane', WED)[0]?.state).toBe('refused')
+  })
+
+  it.each([true, false])('D1421 D1467 — a grid decision inside one run greys only its day, previously approved %s', approved => {
+    for (const { date } of cells) bid('LL', date)
+    show()
+    expect(lines()).toHaveLength(1)
+    if (approved) click(first(), 'approve')
+    click(first(), 'dates')
+    act(() => setBidState('bane', TUE, approved ? 'refused' : 'approved'))
+    fireEvent.click(screen.getByTestId('appr-back'))
+    expect(display().map(l => l[0]?.slice(0, 6))).toEqual(['Mon 9 ', 'Tue 10', 'Wed 11'])
+    expect(feb(10).textContent).toContain(approved ? 'Already refused' : 'Already approved')
+    expect(within(feb(10)).getByTestId('appr-refuse').hasAttribute('disabled')).toBe(true)
+    click(feb(11), 'refuse')
+    expect(reqs('bane', WED)[0]?.state).toBe('refused')
+    expect(getState().views.bane![MON]!.main?.kind).toBe(approved ? 'absence' : 'request')
+  })
+
+  it('D4013 D1421 — successive decisions replayed at the bar do not lose a neighbouring approval', () => {
+    bid('LL', MON)
+    bid('OL', WED)
+    show()
+    click(feb(9), 'approve')
+    click(feb(11), 'refuse')
+    click(feb(11), 'approve')
+    click(feb(11), 'dates')
+    undo()
+    undo()
+    redo()
+    fireEvent.click(screen.getByTestId('appr-back'))
+    expect(display().map(l => l.slice(-2))).toEqual([['Approved', 'Refuse'], ['Approve', 'Refused']])
+    click(feb(9), 'approve')
+    expect(reqs('bane', MON)[0]?.state).toBe('pending')
+  })
+
+  it('D1421 — changing dates ends the visit even for a decision replayed at the bar', () => {
+    bid('LL', MON)
+    bid('OL', WED)
+    show()
+    click(feb(9), 'approve')
+    fireEvent.click(screen.getByTestId('appr-m-2026-02'))
+    click(feb(11), 'dates')
+    undo()
+    redo()
+    fireEvent.click(screen.getByTestId('appr-back'))
+    expect(display().map(l => l[0])).toEqual(['Wed 11 Feb ›'])
+  })
+
+  it('D1421 — a round trip between periods at the bar ends the old visit', () => {
+    bid('LL')
+    show()
+    click(first(), 'approve')
+    click(first(), 'dates')
+    const here = getState().period.id
+    const other = getState().wars.find(w => w.period.id !== here)!.period.id
+    act(() => selectWar(other))
+    expect(getState().period.id).toBe(other)
+    act(() => selectWar(here))
+    fireEvent.click(screen.getByTestId('appr-back'))
+    expect(lines()).toHaveLength(0)
+  })
+
+  it.each(['refused', 'pending'] as const)('D1421 D1467 — Back before undoing grid %s still allows the original approval on return', state => {
+    bid('LL')
+    show()
+    click(first(), 'approve')
+    click(first(), 'dates')
+    act(() => setBidState('bane', TUE, state))
+    fireEvent.click(screen.getByTestId('appr-back'))
+    if (state === 'refused') expect(first().textContent).toContain('Already refused')
+    else expect(display().map(l => l.slice(-2))).toEqual([['Approve', 'Refuse']])
+    click(first(), 'dates')
+    undo()
+    fireEvent.click(screen.getByTestId('appr-back'))
+    expect(display().map(l => l[4])).toEqual(['Approved'])
+    click(first(), 'approve')
+    expect(reqs('bane', TUE)[0]?.state).toBe('pending')
+  })
+
+  it('D4013 D1545 — a blocked approval leaves the Undo outline until a decision succeeds', () => {
+    bid('LL')
+    setMemberTodayForTests('2026-01-20')
+    try {
+      expect(setPostOut('bane', MON, 'delete')).toBe(true)
+      setBidState('bane', TUE, 'refused')
+      show()
+      undo()
+      click(first(), 'approve')
+      expect(reqs('bane', TUE)[0].state).toBe('pending')
+      expect(first().classList.contains('lw-ring')).toBe(true)
+      click(first(), 'refuse')
+      expect(first().classList.contains('lw-ring')).toBe(false)
+    } finally { setMemberTodayForTests(null) }
+  })
+
+  it('D1542 D4013 — a clash outline survives a successful decision', () => {
+    bid('LL')
+    show()
+    act(() => askApprRing(tue))
+    expect(first().classList.contains('lw-ring')).toBe(true)
+    click(first(), 'approve')
+    expect(first().classList.contains('lw-ring')).toBe(true)
+  })
+
+  it.each([false, true])('D4013 D1542 — a renamed person keeps the request, archived %s', archived => {
+    bid('LL')
+    setBidState('bane', TUE, 'approved')
+    Object.assign(PEOPLE.bane!, { cs: 'Nova', archived })
+    indexCallsigns()
+    raptorNotify()
+    show()
+    undo()
+    redo()
+    expect(first().textContent).toContain('Nova')
+    click(first(), 'refuse')
+    expect(reqs('bane', TUE)[0]?.state).toBe('refused')
+  })
+
+  it('D4006 D4013 — a refused bid moved across New Year follows its period in both directions', () => {
+    const a = '2026-12-31', b = '2027-01-01'
+    bid('LL', a)
+    setBidState('bane', a, 'refused')
+    const orig = getState().period.id
+    expect(moveRecords([{ personId: 'bane', date: a, kind: 'request', id: reqs('bane', a)[0].id }], 1)).toBe('moved')
+    const next = getState().wars.find(w => w.period.start <= b && w.period.end >= b)!.period.id
+    selectWar(next)
+    show()
+    undo()
+    expect(getState().period.id).toBe(orig)
+    expect(display()[0]![5]).toBe('Refused')
+    expect(first().classList.contains('lw-ring')).toBe(true)
+    redo()
+    expect(getState().period.id).toBe(next)
+    expect(display()[0]![0]).toContain('1 Jan')
+    expect(first().classList.contains('lw-ring')).toBe(true)
+  })
+})
 
 describe('the Approvals page’s rows', () => {
   it('D4013 — Undo of clearing bids reveals both the pending and the refused request', () => {
