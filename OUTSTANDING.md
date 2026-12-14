@@ -363,6 +363,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [CI-FAIL-PICTURES] — GitHub's browser-test jobs keep no pictures of a failure — his call.
 - [CHECK-TOOLS-HARDEN] — small hardening of the checking tools — his word.
 - [TURN-END-CHECK-SLOW] — the turn-end backlog check was cancelled at its 20-second limit on most turns from 19 Nov 26: (a) its cause found and fixed 24 Nov 26 (36 seconds to 5), live that day on his "merge live" (pull request 828); left for his word: (b) the turn-end code check holds a turn about 43 seconds, (c) the lessons written into the superpowers skills are read by no chat, for the next skill review, (d) nothing says when a turn-end check is cancelled.
+- [DOCSIZE-LONG-BRANCH] — the records check takes about 20 minutes a run on a long branch (`claude/msq-s1-guard-340`, about 1,840 commits ahead of `main`): make it read only what is new — his "Yes file it" (15 Dec 26); a job of its own, a script every chat uses, live on his "merge live".
 - [CSS-SCOPE-GUARD] — a rule begun at `body`, `html` or `:root` inside a page's wrapper fails the stylesheet check — small, no look from him.
 - [ASK-PAGE-CHECK] — a script run on a mock-up or questions page before it is published to him: codes, ruling numbers and record words, and one "look at now" list — small, no look from him.
 - [READER-COMPACT-HANDOFF] — a blind reader that compacts is pasted the host's handoff — a hook change, his word.
@@ -4809,3 +4810,25 @@ never use; two dead rules at the top of `ui/postout.css`; the old walk scripts t
 
 **Not a fault, recorded for him:** the drag window turned posting has no way back to the range's leave buttons — ✕
 loses the range (no ruling names one; D2653 d named the one-day sheet's). His word if he wants one.
+
+
+### [DOCSIZE-LONG-BRANCH] The records check takes about 20 minutes a run on a long branch (filed 15 Dec 26 by chat 403, his "Yes file it")
+
+**Status:** filed, not started. **Measured (chat 403, 15 Dec 26, on his PC):** `node raptor-port/scripts/docsize.mjs` on
+`claude/msq-s1-guard-340` (about 1,840 commits ahead of `main`) took about 20 minutes a run, six runs that night; the
+rulings step (`backlog-archive.mjs --rulings`), which runs the same inventory, as long again. A short branch's run takes
+a minute or two. **What it costs him:** after a one-word answer he waits about 20 minutes (and 40 when the rulings map
+is refreshed too) before the record is saved and pushed — he asked "Is there anyway we can shorten the wait".
+
+**Where the time goes (read, not timed):** the check reads every commit since its base, `findBase()` in
+`raptor-port/scripts/docsize.mjs` (about line 572), and for each commit touching the rulings shows every rulings file
+(`tryGit('show', …)` in the loop near line 838 — "Every number the rulings held at the base OR in any commit since"),
+and the backlog check does the same for `OUTSTANDING.md`. On a long branch that is thousands of `git show` calls.
+
+**To do (the agent's reading of his yes):** time the check by part first (which loops cost what), then make it read
+only what is new — for example a cache of what each commit held (by commit id, in a git-ignored file), or a base that
+starts where the branch last took in `main` — keeping every check it makes today, a lost record still found. Compare old
+and new on the same commits in several situations (a lost ruling, a lost backlog item, a renumbering with
+`Docs-guard-allow`, a merge of `main`) before it changes. A change to a script every chat uses: two blind readers
+(Astra and a fresh Opus, D1761), live only on his "merge live" (D1407, D3603). Next to `[TURN-END-CHECK-SLOW]` (the
+turn-end hook's own limit). Nothing in the app changes.
