@@ -176,7 +176,7 @@ it('wires global setup and closes a build on error, normal completion or exit, o
 it('records the holder for exec and distinguishes an unrelated job', () => {
   run([gate, 'exec', 'test', '--kind', 'gate', '--',
     `node -e "import('./scripts/pc-record.mjs').then(m=>m.endLight(m.startLight('build')))"`])
-  run([gate, 'take', 'other'])
+  mkdirSync(join(dir, 'lock')) // no hand take of the checks lock (piece 7, D4032); the owner file follows
   writeFileSync(join(dir, 'lock/owner.txt'), 'other\nholder-pid: 123\n')
   run(js("import {startLight,endLight} from './scripts/pc-record.mjs'; endLight(startLight('build'))"),
     { RAPTOR_GATE_HOLDER: '12' })

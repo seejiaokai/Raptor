@@ -9,8 +9,10 @@
  *
  *   node raptor-port/scripts/gatelock.mjs status               who holds it, if anyone
  *   node raptor-port/scripts/gatelock.mjs port [--who "<branch — what>"] | port --release <port> [--force]
- *   node raptor-port/scripts/gatelock.mjs take "<branch — what>"  wait until free (checks every 30 s), then take it
- *   node raptor-port/scripts/gatelock.mjs release [--failed] [--force]   force another chat's manual hold or a holder past three missed beats, never a live child
+ *   node raptor-port/scripts/gatelock.mjs take "<branch — what>"  the merge lock only (RAPTOR_GATE_LOCK naming .raptor-merge-lock):
+ *        wait until free (checks every 30 s), then take it. The checks lock is never taken by hand (his D4032): heavy work
+ *        runs through `exec` or `run`, several steps as one command.
+ *   node raptor-port/scripts/gatelock.mjs release [--failed] [--force]   force another chat's manual hold (the merge lock, or an older branch's) or a holder past three missed beats, never a live child
  *   node raptor-port/scripts/gatelock.mjs run [--from raptor-port] [--logs <dir>]
  *        take it, run the whole gate set in order into log files, print one line per gate, ALWAYS release.
  *        The browser tests use E2E_PORT from the environment (each parallel chat its own port); with none set, a port
@@ -20,7 +22,7 @@
  *        take it (waiting while another chat holds it), run that one command in this folder with its output shown,
  *        ALWAYS release, and exit with the command's code. The push-and-lock guard ([PUSH-LOCK-GUARD], D976) points
  *        here when it refuses a full check run made without the lock.
- *   node raptor-port/scripts/gatelock.mjs beat                 refresh a lock taken by hand while its long run goes on
+ *   node raptor-port/scripts/gatelock.mjs beat                 refresh a lock taken by hand (the merge lock, or an older branch's) while its work goes on
  *
  * Stale: a lock with no sign of life for 2 hours is broken by `take` with a line saying so (a run that died without
  * releasing). Its sign of life is the lock folder's own time stamp — the HEARTBEAT ([GATELOCK-STALE-LIVE], 2 Nov 26):
@@ -80,7 +82,8 @@ export function membership(read = () => status(process.env.RAPTOR_GATE_LOCK || L
   const reason = breakReason(s)
   if (reason) warn('Heavy hold is '+reason+'. Ignoring it.')
   if (!s || reason) return { member:false, inside:false, live:null }
-  const holder = /^(?:holder-pid|manual-id): ([\w-]+)$/m.exec(s.owner)?.[1]
+  // Only a launcher's own number admits (ownership plan piece 7, D4032): an old manual key gives nothing.
+  const holder = /^holder-pid: (\d+)$/m.exec(s.owner)?.[1]
   const member = !!key && key === holder && !/^waiting: drain$/m.test(s.owner)
   return { member, inside:member, live:s }
 }
@@ -116,7 +119,7 @@ export function noteChild(p, lock = LOCK, holderPid = process.pid) {
       const fd = openSync(join(lock, 'owner.txt'), constants.O_RDWR | constants.O_APPEND)
       try {
         const owner = readFileSync(fd, 'utf8')
-        const holder = /^(?:holder-pid|manual-id): ([\w-]+)$/m.exec(owner)
+        const holder = /^holder-pid: (\d+)$/m.exec(owner)
         if (holder?.[1] !== String(holderPid) || /^waiting: drain$/m.test(owner)) return false
         appendFileSync(fd, 'child-pid: ' + p.pid + '\n')
         return true
@@ -322,24 +325,23 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 // handover inside that same folder: a retake loses the unique source file,
 // so the final rename cannot overwrite another taker's owner.txt.
 const currentOwner = lock => retryOwner(() => status(lock,true)?.owner)
-function handOver(lock, owner, holderPid) {
-  const key = randomUUID()
-  const staged = join(lock, key)
-  const ready = owner.replace(/\nwaiting: drain$/, '')
-  const next = holderPid ? ready : ready.replace(/^holder-pid: \d+$/m,
-    'taken by hand: refresh it with `gatelock.mjs beat` while its run goes on\nmanual-id: ' + key)
-  writeFileSync(staged, next + '\n', {flag:'wx'})
+// The drain is over: only the waiting line goes; the launcher's own number stays the holder (no key, piece 7).
+function handOver(lock, owner) {
+  const staged = join(lock, randomUUID())
+  writeFileSync(staged, owner.replace(/\nwaiting: drain$/, '') + '\n', {flag:'wx'})
   try {
     if (currentOwner(lock) !== owner) throw Error('PC lock changed during handover.')
     renameSync(staged, join(lock,'owner.txt'))
   } finally { rmSync(staged, {force:true}) }
-  return key
 }
 
 export async function take(who, { lock = LOCK, everyMs = 30_000, log = console.log, holderPid = null, kind = null, pc } = {}) {
   let said = false, warned = false
   const merge = basename(lock) === '.raptor-merge-lock'
-  const waitingPid = merge ? holderPid : holderPid ?? process.pid
+  // Heavy work runs only through its owning launcher (ownership plan piece 7, his D4032).
+  if (!merge && !holderPid) throw Error('The checks lock is no longer taken by hand (D4032). Run the heavy command through: '
+    + 'node scripts/gatelock.mjs exec "<branch> — <what>" -- <command>')
+  const waitingPid = holderPid
   const deadline = Date.now() + STALE_MS
   for (;;) {
     if (tryTake(who, lock, waitingPid, kind, mySession(), !merge)) {
@@ -353,8 +355,7 @@ export async function take(who, { lock = LOCK, everyMs = 30_000, log = console.l
         const active = retryOwner(()=>status(lock,true))
         if (!owner || active?.owner !== owner) throw Error('PC lock changed while waiting. Retry the command.')
         if (active.ageMs > STALE_MS) throw Error('Waiting lock expired. Retry the command.')
-        const key = handOver(lock,owner,holderPid)
-        if (!holderPid) log('For the heavy command only, set RAPTOR_GATE_HOLDER=' + key)
+        handOver(lock,owner)
         return true
       } catch (e) {
         // If the count is unknown a heavy run cannot safely start.

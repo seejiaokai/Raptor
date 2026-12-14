@@ -189,19 +189,19 @@ function steps(cmd, cwd, tool, depth = 0, vars = {}) {
       out.push(...steps(w.slice(ci + 1).join(' '), here, /^(pwsh|powershell)/i.test(basename(w[si])) ? 'PowerShell' : 'Bash', depth + 1, vars));
       continue;
     }
-    // A manual take prints the key for this command. Only a real environment
-    // assignment counts, never an argument that happens to name the key.
-    let member = gateHolder
+    // The heavy key is inherited from `exec`, never typed (ownership plan piece 7, his D4032): a typed
+    // assignment, in either shell, is refused outright; an argument that only names it counts for nothing.
+    const member = gateHolder
+    let typedKey = false
     if (ps) {
-      const set = /^\$env:RAPTOR_GATE_HOLDER\s*=\s*([\w-]+)$/i.exec(w.join(' '))
-      if (set) gateHolder = set[1]
+      if (/^\$env:RAPTOR_GATE_HOLDER\s*=/i.test(w.join(' '))) typedKey = true
     } else {
       for (const arg of w) {
         if (!/^[A-Za-z_]\w*=/.test(arg)) break
-        if (arg.startsWith('RAPTOR_GATE_HOLDER=')) member = arg.slice(arg.indexOf('=')+1)
+        if (arg.startsWith('RAPTOR_GATE_HOLDER=')) typedKey = true
       }
     }
-    out.push({ w, q, seg: w.join(' '), cwd: here, vars: { ...vars }, ps, member, pipeIn: pipeIn || '',
+    out.push({ w, q, seg: w.join(' '), cwd: here, vars: { ...vars }, ps, member, typedKey, pipeIn: pipeIn || '',
       original: depth===0 && ends ? {cmd,ends} : null });
   }
   return out;
@@ -494,6 +494,8 @@ export function verdict(input, deps = realDeps) {
     const p = pushOf(step);
     if (p) {
       const v = pushVerdict(p, deps); if (v && v.refuse) return v; if (v && v.note) note = v.note; continue; }
+    if (step.typedKey) return { refuse: 'LOCK GUARD ([PUSH-LOCK-GUARD], D4032): refused — RAPTOR_GATE_HOLDER is inherited from '
+      + 'gatelock exec, never typed. Run the heavy command through: node raptor-port/scripts/gatelock.mjs exec "<branch> — <what>" -- <command>' };
     let gap = false
     const l = lockVerdict(step, deps, input.tool_name, () => { gap = true });
     // A comment keeps the suggested command safe to paste in either shell.

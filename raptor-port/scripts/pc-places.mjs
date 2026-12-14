@@ -11,7 +11,7 @@ import { spawn, execFile } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync,
   rmdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
-import { LOCK, STALE_MS, status, branchName, mySession, membership, portBusy, childAlive, noteChild,
+import { LOCK, STALE_MS, status, branchName, mySession, membership, portBusy, childAlive,
   take, keepBeating, releaseIfMine, typicalMs, readHistory } from './gatelock.mjs'
 import { livePorts, liveLight, claimPort, returnPort } from './pc-record.mjs'
 
@@ -246,17 +246,6 @@ export function createPC(options = {}) {
     return {answer:'WAIT', who:who+' (live heavy process, last beat '+Math.round(live.ageMs/MINUTE)+' min ago)'}
   }
 
-  // Manual take drains before handing out the key. A build could have
-  // started in the gap. Check again and identify the running command
-  // under the very same writer used for that build's final decision.
-  function activate(key) {
-    update(held => {
-      if (held.length || liveLight(root,true).length)
-        throw new InvalidBooking('PC occupied. Retry the manual heavy command when free.')
-      if (!noteChild(process,lock,key)) throw new InvalidBooking('Cannot confirm the manual heavy owner.')
-    })
-  }
-
   function capacity(job,state) {
     if (job.type === 'light') return state.light.length < LIGHT ? 0 : null
     if (gridConflict(job,state.held)) return null
@@ -486,19 +475,14 @@ export function createPC(options = {}) {
     }
     return null
   }
-  return { request, book, snapshot, drain, touch, close, closeNow, estimate, log, lock, branch, record, now, sample, activate,
+  return { request, book, snapshot, drain, touch, close, closeNow, estimate, log, lock, branch, record, now, sample,
     endWalk() { return groups.get(this)?.end?.() } }
 }
 
+// Inside a launcher's own heavy hold? Only its inherited number answers (ownership plan piece 7, his D4032):
+// no manual key is activated any more.
 export function ownExclusive() {
-  const { member, inside, live } = membership()
-  const key = process.env.RAPTOR_GATE_HOLDER
-  if (member === null && key && !inside) throw new InvalidBooking('Cannot verify manual heavy owner.')
-  if (inside && live && /^manual-id:/m.test(live.owner) && !childAlive(live.owner)) {
-    try { createPC().activate(key) }
-    catch (e) { throw new InvalidBooking('Cannot start manual command. '+e.message) }
-  }
-  return inside
+  return membership().inside
 }
 
 export function requireExclusive(command) {

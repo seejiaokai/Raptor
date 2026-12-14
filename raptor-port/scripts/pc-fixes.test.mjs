@@ -120,7 +120,7 @@ test('A M8 isolated commands ignore real CPU', t => {
   const {dir}=fixture(t)
   const inject=join(dir,'busy.cjs')
   fs.writeFileSync(inject,"const os=require('os');let i=0;os.cpus=()=>[{times:{idle:i*9,user:i++*91}}];require('module').syncBuiltinESMExports()")
-  const r=cp.spawnSync(process.execPath,['-r',inject,'--import','./scripts/pc-test-cpu.mjs','scripts/gatelock.mjs','take','test — job'],
+  const r=cp.spawnSync(process.execPath,['-r',inject,'--import','./scripts/pc-test-cpu.mjs','scripts/gatelock.mjs','exec','test — job','--',process.execPath,'-e','0'],
     {encoding:'utf8',timeout:5500})
   assert.equal(r.status,0,'91% host load changed test result')
 })
@@ -505,7 +505,7 @@ test('a heavy command losing its lock while waiting cannot run or release the re
   const pc={drain:async()=>{
     fs.writeFileSync(join(lock,'owner.txt'),'other — heavy\nsession: other\n')
   }}
-  await assert.rejects(take('original',{lock,pc}),/changed/)
+  await assert.rejects(take('original',{lock,pc,holderPid:process.pid}),/changed/)
   assert.match(status(lock).owner,/^other/)
 })
 
@@ -748,10 +748,10 @@ test('S7 same chat is not the heavy command',async t=>{
   process.env.CLAUDE_CODE_HOST_SESSION_ID='same'
   const a=await pc.request(walk)
   const seen=[]
-  await take('branch — heavy',{lock,pc:{drain:async()=>{seen.push(ownExclusive());pc.close(a.id)}}})
+  await take('branch — heavy',{lock,holderPid:process.pid,pc:{drain:async()=>{seen.push(ownExclusive());pc.close(a.id)}}})
   seen.push(ownExclusive())
   assert.deepEqual(seen,[false,false])
-  process.env.RAPTOR_GATE_HOLDER=/^manual-id: (.+)$/m.exec(status(lock).owner)[1]
+  process.env.RAPTOR_GATE_HOLDER=String(process.pid)
   assert.equal(ownExclusive(),true)
 })
 test('S8 lost refresh stops the open walk',async t=>{
@@ -798,11 +798,11 @@ test('S6 mixed preview group refuses the second address',async t=>{
   try { await assert.rejects(launchWalk('http://localhost:4601',engine,{},pc),/port|preview/) }
   finally { await a.close() }
 })
-test('S12 a killed manual waiter is immediately recoverable',async t=>{
+test('S12 a killed waiting launcher is immediately recoverable',async t=>{
   const {pc,lock}=fixture(t)
   const {breakReason}=await import('./gatelock.mjs')
   const a=await pc.request(walk)
-  const child=cp.spawn(process.execPath,['scripts/gatelock.mjs','take','test — heavy'],{windowsHide:true,timeout:10000})
+  const child=cp.spawn(process.execPath,['scripts/gatelock.mjs','exec','test — heavy','--',process.execPath,'-e','0'],{windowsHide:true,timeout:10000})
   const end=once(child,'close')
   try {
     for(let i=0;i<150&&!status(lock);i++) await sleep(25)
@@ -866,7 +866,7 @@ test('Fix2 2 paused writer bounds returns, status, admission and heavy drain',as
     return orig(...args)
   })
   try {
-    for(const op of [()=>pc.snapshot(),()=>pc.close(held.id),()=>take('heavy',{lock,pc})]){
+    for(const op of [()=>pc.snapshot(),()=>pc.close(held.id),()=>take('heavy',{lock,pc,holderPid:process.pid})]){
       start=performance.now()
       await assert.rejects(Promise.resolve().then(op),/busy/i)
       assert.ok(performance.now()-start<250,'writer wait exceeded 250 ms')
@@ -975,7 +975,7 @@ test('Fix2 2 heavy drain must read the older light record',async t=>{
   const {lock,pc,root}=fixture(t)
   fs.mkdirSync(root)
   fs.writeFileSync(join(root,'light'),'not a folder')
-  await assert.rejects(take('heavy',{lock,pc}),/ENOTDIR|directory/i)
+  await assert.rejects(take('heavy',{lock,pc,holderPid:process.pid}),/ENOTDIR|directory/i)
   assert.equal(status(lock),null)
 })
 
@@ -1060,9 +1060,8 @@ test('Fix2 12 waiting holder is never a heavy member',async t=>{
   const {lock}=fixture(t)
   process.env.RAPTOR_GATE_HOLDER=String(process.pid)
   let accepted
-  await take('manual',{lock,log:()=>{},pc:{drain:async()=>{accepted=ownExclusive()}}})
+  await take('manual',{lock,log:()=>{},holderPid:process.pid,pc:{drain:async()=>{accepted=ownExclusive()}}})
   assert.equal(accepted,false)
-  process.env.RAPTOR_GATE_HOLDER=/^manual-id: (.+)$/m.exec(status(lock).owner)[1]
   assert.equal(ownExclusive(),true)
 })
 
@@ -1784,26 +1783,20 @@ for(const kind of ['unit file','install']) test('R5 5 unresolved owner ends the 
   assert.match(messages.join(),/owner/i)
 })
 
-test('R5 5 a manual heavy member holds off unrelated builds',async t=>{
+test('R5 5 a launcher\'s member holds off unrelated builds',async t=>{
   const {pc,lock}=fixture(t)
   const {default:setupUnits}=await import('./pc-record.mjs')
-  await take('hand — tests',{lock,pc,log:()=>{}})
-  process.env.RAPTOR_GATE_HOLDER=/^manual-id: (.+)$/m.exec(status(lock).owner)[1]
+  await take('hand — tests',{lock,pc,log:()=>{},holderPid:process.pid})
+  process.env.RAPTOR_GATE_HOLDER=String(process.pid)
   const done=await setupUnits({isRootProject:()=>true,vitest:{}},pc)
   delete process.env.RAPTOR_GATE_HOLDER
   try { assert.equal((await pc.request(light)).answer,'WAIT') }
   finally { await done?.() }
 })
 
-test('R5 5 a build already started under an idle hand hold prevents heavy activation',async t=>{
-  const {pc,lock}=fixture(t)
-  await take('hand — tests',{lock,pc,log:()=>{}})
-  const build=await pc.request(light)
-  assert.ok(build.id)
-  process.env.RAPTOR_GATE_HOLDER=/^manual-id: (.+)$/m.exec(status(lock).owner)[1]
-  const {default:setupUnits}=await import('./pc-record.mjs')
-  await assert.rejects(setupUnits({isRootProject:()=>true,vitest:{}},pc),/busy|occupied|light/i)
-})
+// 'R5 5 a build already started under an idle hand hold prevents heavy activation' removed by ownership plan
+// piece 7 (D4030, his D4032): the gap it guarded existed only on the manual route, now gone; 'D4020 light jobs
+// alone also hold a heavy run back' and P7 G1 hold its protection.
 
 for(const mode of ['full','grid','test cap','partial','sharing']) test('R5 2 port read — '+mode,async t=>{
   const {pc,opts,root,messages}=fixture(t)
@@ -2387,17 +2380,8 @@ test('R5 5 install entry reports unresolved ownership before running npm',t=>{
   assert.equal(result.stdout,'')
 })
 
-test('R5 5 a manual member cannot start when the ownership read never succeeds',async t=>{
-  const {pc,lock}=fixture(t)
-  await take('hand',{lock,pc,log:()=>{}})
-  process.env.RAPTOR_GATE_HOLDER=/^manual-id: (.+)$/m.exec(status(lock).owner)[1]
-  patch(t,fs,'readFileSync',orig=>(name,...args)=>{
-    if(name===join(lock,'owner.txt'))throw sharing()
-    return orig(name,...args)
-  })
-  const {default:setupUnits}=await import('./pc-record.mjs')
-  await assert.rejects(setupUnits({isRootProject:()=>true,vitest:{}},pc),/owner/i)
-})
+// 'R5 5 a manual member cannot start when the ownership read never succeeds' removed by ownership plan piece 7
+// (D4030, his D4032): no manual member exists; replaced by P6 F7, 'An unreadable owner with a key…' and P4 D1 row 11.
 
 // The build checkout on GitHub omits these helpers. Read the committed
 // version there, and exercise the working files locally, including their imports.
@@ -3425,4 +3409,96 @@ test('P6 F8 the starting line comes first, then the number, and a normal run end
   assert.equal(status(lock), null)
   const history = fs.readFileSync(join(dir, 'history'), 'utf8').trim().split('\n').filter(Boolean)
   assert.equal(history.length, 1)
+})
+
+// ── Piece 7 of the ownership plan (D4030; read 6 fault 4, his D4032): no key, no hand hold on the checks lock.
+// Heavy work runs only through its owning launcher (`exec`/`run`); a hand `take` is refused on the checks lock and
+// kept for the merge lock; a typed or old manual key admits nothing.
+const P7_WAIT = "const fs=require('node:fs');fs.writeFileSync(process.argv[2],'1');setTimeout(()=>{},Number(process.argv[3]))"
+const p7Launch = (t, who, args) => {
+  const child = cp.spawn(process.execPath, ['--import', './scripts/pc-test-cpu.mjs', 'scripts/gatelock.mjs', 'exec', who, '--', ...args],
+    { windowsHide: true })
+  const exited = once(child, 'exit')
+  t.after(() => child.kill())
+  return { child, exited }
+}
+
+test('P7 G1 one heavy command at a time: a second launcher waits, a take waits, a build waits', async t => {
+  const { pc, lock, dir } = fixture(t)
+  const script = join(dir, 'wait.cjs')
+  fs.writeFileSync(script, P7_WAIT)
+  const first = p7Launch(t, 'test — first', [process.execPath, script, join(dir, 'one'), '1500'])
+  for (let i = 0; i < 400 && !fs.existsSync(join(dir, 'one')); i++) await sleep(25)
+  assert.ok(fs.existsSync(join(dir, 'one')), 'the first command never started')
+  const owner = status(lock).owner
+  const second = p7Launch(t, 'test — second', [process.execPath, script, join(dir, 'two'), '0'])
+  assert.equal((await pc.request(light)).answer, 'WAIT', 'a build was let in beside the heavy command')
+  let taken = false
+  const took = take('second', { lock, pc, holderPid: process.pid, everyMs: 40, log: () => {} }).then(() => taken = true)
+  await sleep(1000)
+  assert.equal(fs.existsSync(join(dir, 'two')), false, 'a second heavy command started beside the first')
+  second.child.kill()
+  await second.exited
+  assert.equal(status(lock).owner, owner, 'the first hold changed')
+  assert.equal(taken, false, 'a take was granted beside the heavy command')
+  await first.exited
+  await Promise.race([took, sleep(8000, undefined, { ref: false }).then(() => { throw Error('the take never came') })])
+  assert.match(status(lock).owner, /^second/)
+  const { releaseIfMine } = await import('./gatelock.mjs')
+  releaseIfMine(lock, process.pid, false)
+})
+
+test('P7 G2 the checks lock is never taken by hand; the merge lock still is', async t => {
+  const { lock, dir } = fixture(t)
+  const args = ['--import', './scripts/pc-test-cpu.mjs', 'scripts/gatelock.mjs', 'take', 'x — y']
+  const r = cp.spawnSync(process.execPath, args, { encoding: 'utf8', timeout: 8000 })
+  assert.equal(r.status, 1, r.stdout + r.stderr)
+  assert.match(r.stdout + r.stderr, /exec/)
+  assert.equal(fs.existsSync(lock), false, 'a hand take left a lock')
+  const merge = join(dir, '.raptor-merge-lock')
+  const m = cp.spawnSync(process.execPath, args, { encoding: 'utf8', timeout: 8000, env: { ...process.env, RAPTOR_GATE_LOCK: merge } })
+  assert.equal(m.status, 0, m.stdout + m.stderr)
+  assert.match(fs.readFileSync(join(merge, 'owner.txt'), 'utf8'), /taken by hand/)
+  await assert.rejects(take('x', { lock, log: () => {} }), /exec/)
+  assert.equal(fs.existsSync(lock), false)
+})
+
+test('P7 G3 a sequence of heavy steps runs inside one launcher', async t => {
+  const { pc, lock, dir } = fixture(t)
+  const a = join(dir, 'a.cjs'), b = join(dir, 'b.cjs')
+  fs.writeFileSync(a, "require('node:fs').writeFileSync(process.argv[2],'a');setTimeout(()=>{},600)")
+  // b writes its file, then lingers, so the test reads the lock while b still runs.
+  fs.writeFileSync(b, "setTimeout(()=>require('node:fs').writeFileSync(process.argv[2],'b'),600);setTimeout(()=>{},1000)")
+  const q = s => '"' + s + '"'
+  const line = [q(process.execPath), q(a), q(join(dir, 'a')), '&&', q(process.execPath), q(b), q(join(dir, 'b'))].join(' ')
+  const run = p7Launch(t, 'test — sequence', [line])
+  for (let i = 0; i < 400 && !fs.existsSync(join(dir, 'a')); i++) await sleep(25)
+  assert.ok(fs.existsSync(join(dir, 'a')), 'the first step never ran')
+  const started = /^started: .+$/m.exec(status(lock).owner)[0]
+  assert.equal((await pc.request(light)).answer, 'WAIT', 'a build came in between the steps')
+  for (let i = 0; i < 400 && !fs.existsSync(join(dir, 'b')); i++) await sleep(25)
+  assert.ok(fs.existsSync(join(dir, 'b')), 'the second step never ran')
+  const s = status(lock)
+  assert.ok(s, 'the lock was let go between the steps')
+  assert.equal(/^started: .+$/m.exec(s.owner)[0], started)
+  const [code] = await Promise.race([run.exited, sleep(15000, undefined, { ref: false }).then(() => { throw Error('timed out') })])
+  assert.equal(code, 0)
+  const r = await pc.request(light)
+  assert.notEqual(r.answer, 'WAIT')
+  pc.close(r.id)
+})
+
+test('P7 G5 an old manual key gives nothing', async t => {
+  const { pc, lock, messages } = fixture(t)
+  const { noteChild } = await import('./gatelock.mjs')
+  tryTake('test — unit', lock, null)
+  fs.appendFileSync(join(lock, 'owner.txt'), 'manual-id: abc\n')
+  process.env.RAPTOR_GATE_HOLDER = 'abc'
+  assert.equal(ownExclusive(), false, 'the old key was taken as the heavy command')
+  assert.equal((await pc.request(walk)).answer, 'WAIT')
+  const build = await pc.request(light)
+  assert.notEqual(build.answer, 'WAIT')
+  assert.match(messages.join('\n'), /Cannot confirm/)
+  pc.close(build.id)
+  assert.equal(noteChild(process, lock, 'abc'), false)
 })

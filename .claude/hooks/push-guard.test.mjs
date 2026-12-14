@@ -93,7 +93,8 @@ test('a walk holds no lock: light jobs and single files go through, never a full
 
 function heavyCommand(t) {
   const prior=process.env.RAPTOR_GATE_HOLDER
-  process.env.RAPTOR_GATE_HOLDER='manual-test'
+  // inherited from exec: the launcher's own number (ownership plan piece 7, his D4032)
+  process.env.RAPTOR_GATE_HOLDER=String(process.pid)
   t.after(()=>{ if (prior===undefined) delete process.env.RAPTOR_GATE_HOLDER
     else process.env.RAPTOR_GATE_HOLDER=prior })
 }
@@ -103,20 +104,20 @@ test('the lock: a full run needs explicit membership; unrelated builds wait', t 
   const full = 'cd raptor-port && npx vitest run';
   assert.ok(refused(verdict(call(full), world())), 'nobody holds it');
   assert.ok(refused(verdict(call(full), world({ lock: held('claude/other — unit') }))), 'another chat holds it');
-  const ours = world({lock:held('claude/job — unit\nmanual-id: manual-test')})
+  // A live launcher's number: a dead one would read as gone (ownership plan piece 7; the typed key's refusal is P7 G4).
+  const launcher = 'claude/job — unit\nholder-pid: ' + process.pid
+  const ours = world({lock:held(launcher)})
   assert.ok(refused(verdict(call(full),ours)), 'the same chat alone cannot join')
   assert.ok(refused(verdict(call('npm run build'),ours)))
-  assert.equal(verdict(call('RAPTOR_GATE_HOLDER=manual-test npx vitest run'),ours),null)
-  assert.equal(verdict({...call('$env:RAPTOR_GATE_HOLDER = "manual-test"; npx vitest run'),tool_name:'PowerShell'},ours),null)
-  assert.ok(refused(verdict(call('npx vitest run RAPTOR_GATE_HOLDER=manual-test'),ours)))
+  assert.ok(refused(verdict(call('npx vitest run RAPTOR_GATE_HOLDER=' + process.pid),ours)))
   heavyCommand(t)
   assert.equal(verdict(call(full),ours),null,'the named command holds it')
   assert.ok(refused(verdict(call(full), world({ lock: held('claude/job — unit\nholder-pid: 123456789') }))),
     'another automatic command on the same branch is not our booking');
-  assert.ok(refused(verdict(call(full), world({ lock: held('claude/job — unit\nmanual-id: manual-test', 200) }))), 'its own stale lock is no lock');
+  assert.ok(refused(verdict(call(full), world({ lock: held(launcher, 200) }))), 'its own stale lock is no lock');
   const build = 'cd raptor-port && npm run build';
   assert.equal(verdict(call(build), world()), null, 'free');
-  assert.equal(verdict(call(build), world({ lock: held('claude/job — e2e\nmanual-id: manual-test') })), null, 'held by this chat');
+  assert.equal(verdict(call(build), world({ lock: held('claude/job — e2e\nholder-pid: ' + process.pid) })), null, 'held by this chat');
   assert.ok(refused(verdict(call(build), world({ lock: held('claude/other — e2e') }))), 'held by another');
   assert.equal(verdict(call(build), world({ lock: held('claude/other — e2e', 200) })), null, 'a stale lock');
   const v = verdict(call(full), world());
@@ -129,6 +130,16 @@ test('Fix2 6 a FULL shared lock is held like any other chat\'s',()=>{
   assert.ok(refused(check('PC places — shared browsers\nsession: genuine')))
   assert.ok(refused(check('heavy\nsession: pc-bridge-test')))
   assert.ok(refused(check('PC places — shared browsers\nsession: pc-bridge-test')))
+})
+// Ownership plan piece 7 (D4030, his D4032): the heavy key is inherited from exec, never typed.
+test('P7 G4 a typed heavy key is refused, in either shell', () => {
+  const lock = { owner: 'claude/job — unit\nholder-pid: ' + process.pid, ageMs: 60000 }
+  const typed = [verdict(call('RAPTOR_GATE_HOLDER=' + process.pid + ' npx vitest run'), world({ lock })),
+    verdict({ ...call('$env:RAPTOR_GATE_HOLDER = "' + process.pid + '"; npx vitest run'), tool_name: 'PowerShell' }, world({ lock }))]
+  for (const v of typed) {
+    assert.ok(refused(v), 'a typed key let a heavy command through')
+    assert.match(v.refuse, /exec/)
+  }
 })
 test('Fix2 12 waiting pid cannot admit a heavy command',()=>{
   const lock={owner:'claude/job — unit\nholder-pid: 123\nwaiting: drain',ageMs:1}
@@ -212,9 +223,9 @@ test('finding 4: pushes to main written other ways are refused', () => {
 
 test('finding 5: a lock held by a branch whose name only begins like this one is not this chat\'s', t => {
   heavyCommand(t)
-  const w = world({ branch: 'claude/x', sha: {}, lock: { owner: 'claude/x-fix — unit\nmanual-id: manual-test', ageMs: 60000 } });
+  const w = world({ branch: 'claude/x', sha: {}, lock: { owner: 'claude/x-fix — unit\nholder-pid: ' + process.pid, ageMs: 60000 } });
   assert.ok(refused(verdict(call('npx vitest run'), w)));
-  const mine = world({ branch: 'claude/x', sha: {}, lock: { owner: 'claude/x — unit\nmanual-id: manual-test', ageMs: 60000 } });
+  const mine = world({ branch: 'claude/x', sha: {}, lock: { owner: 'claude/x — unit\nholder-pid: ' + process.pid, ageMs: 60000 } });
   assert.equal(verdict(call('npx vitest run'), mine), null);
 });
 

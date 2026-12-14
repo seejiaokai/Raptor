@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process'
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, utimesSync, writeFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { pathToFileURL } from 'node:url'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { beat, breakLock, breakReason, keepBeating, mayBeat, status, STALE_MS, tryTake } from '../../scripts/gatelock.mjs'
 
 const GL = resolve(__dirname, '../../scripts/gatelock.mjs')
@@ -45,7 +45,7 @@ describe('the lock’s heartbeat', () => {
   })
 
   it('a lock with no sign of life for two hours is broken by the next take; under two hours it is waited on', () => {
-    const lock = fresh()
+    const lock = join(dirname(fresh()), '.raptor-merge-lock') // the merge lock: hand takes only there (piece 7, D4032)
     tryTake('claude/a — unit', lock)
     age(lock, STALE_MS - 60_000)
     expect(breakReason(status(lock))).toBeNull()
