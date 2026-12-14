@@ -5174,3 +5174,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** Chat 394 stopped at 98% of the weekly allowance and wrote an opening line for "his next account", but the line itself never said which account, nor asked the new chat to check the figure. The owner pasted it on the same account (now 99%), and the new chat found that out only after its first reads, with only about 1% of the allowance left.
 **Suggested improvement:** When the hand-off is for an allowance stop or an account change, the opening line says so in its first words ("paste this on your other account — the one used from <day time>") and its first step is to read the weekly figure (get_usage) and stop before any heavy read if it is past the hand-off line.
 **Principle:** A hand-off made because a resource ran out must carry a check of that resource as the successor's first step; otherwise the successor repeats the stop after spending what little is left.
+
+### Observation 1359: Where the week's allowance went — a script over every chat's transcripts answers it
+
+**Status:** OPEN
+**Date:** 14 Dec 26
+**Session context:** chat 399 (Leave War round 15 re-plan); the owner asked what used so much of his Fable allowance across his parallel chats. Numbered past 1357-1358 on other open branches.
+**Skill:** New skill candidate: allowance-breakdown
+**Type:** open-source
+**Phase/Area:** answering "where did my usage go" across several sessions
+
+**Issue:** The built-in usage explainer covers one session. His question spanned five parallel chats and their helpers. A short script over every transcript changed since the weekly reset (`~/.claude/projects/**/*.jsonl`, the assistant entries' `message.usage` and `message.model`) gave, per helper, its turns, cache writes, cache reads and output; weighting them by price (cache read 0.1, cache write 1.25, output 5) ranked the helpers. Three long Fable reads and plans were two-thirds of the Fable use. Kept at `D:/raptor-work/399/usage-scan.mjs` (a chat's own folder, not the project).
+**Suggested improvement:** A small skill (or a script in the project's scripts with a one-line pointer): given the reset time from get_usage, list each transcript's model, turns and weighted cost, name the chat by its folder and the helper by its first prompt line, and present the top few in plain words with what drove each (steps × context, briefs asking for whole-file reads), plus the levers that cost no quality.
+**Principle:** A question about where a shared allowance went is answered from the transcripts' own usage records, across every session and helper since the reset — not from one session's view, and not by guessing.
