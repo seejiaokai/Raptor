@@ -7,7 +7,7 @@ import { privateStore } from './limits-local.mjs'
 import { diskKit } from './limits-kit-files.mjs'
 import { isDeepStrictEqual as equal } from 'node:util'
 import { createConnection } from 'node:net'
-import { answer,channel,fresh as freshSession,lifetime,match,question,signed,verify } from './limits-readings.mjs'
+import { answer,channel,fresh as freshSession,lifetime,loopback,match,question,signed,verify } from './limits-readings.mjs'
 import { randomUUID } from 'node:crypto'
 import { checkDiscovery, discoveryUrl, signinDomain } from '../pa-publish-lib.mjs'
 import { current, digest, fingerprint, need, Refusal, tables, gateOf, checkedInventory, remember } from './limits-lib.mjs'
@@ -125,8 +125,7 @@ async function connectReadings(io,token,folder) {
   const {store}=io,s=store.get('readings')
   freshSession(io,s)
   match(io,s,token,folder)
-  need(store.readingPipe,'NO_READING')
-  const socket=createConnection(store.readingPipe)
+  const socket=createConnection({host:loopback,port:s.port})
   socket.on('error',()=>socket.destroy())
   const timer=setTimeout(()=>socket.destroy(),s.time+lifetime-io.now())
   const close=()=>{
@@ -191,7 +190,7 @@ function wrapper(io,terminal) {
     try {
       await store.lock(async()=>{
         try {await fn(state)}
-        finally {state.pipe?.close()}
+        finally {state.readings?.close()}
       })
     }
     catch(e) {
@@ -297,8 +296,8 @@ function wrapper(io,terminal) {
       need(token===approved(input,before,look),'NOT_APPROVED')
       let fresh
       try {
-        if(box) state.pipe=await connectReadings(io,token,input.folder)
-        fresh=box?await state.pipe.ask('before'):await live()
+        if(box) state.readings=await connectReadings(io,token,input.folder)
+        fresh=box?await state.readings.ask('before'):await live()
       }
       catch(e) {
         put('approval',{token,used:true})
@@ -330,25 +329,25 @@ function wrapper(io,terminal) {
     }
     const previous=make?get('installation'):null
     if(make) {
-      state.pipe?.ready()
+      state.readings?.ready()
       put('approval',{token,used:true})
       put('installation',{status:'started',before:before.data,binding,names:input.names,token,folder:input.folder})
     }
     put('look',null)
     // The durable journal writes themselves can stall. Only undo this
     // attempt's start marker while we know no program has run.
-    if(state.pipe) {
-      try {state.pipe.ready()}
+    if(state.readings) {
+      try {state.readings.ready()}
       catch(e) {put('installation',previous??null);throw e}
     }
     state.started=true
     let result,after,error,actual
     try { result=await direct(args) } catch { error=new Refusal(make?'INSTALL_INTERRUPTED':'TOOL') }
     if(make) {
-      if(state.pipe) {
+      if(state.readings) {
         try {
-          after=await state.pipe.ask('after')
-          actual=await state.pipe.ask('tables')
+          after=await state.readings.ask('after')
+          actual=await state.readings.ask('tables')
         } catch {throw new Refusal('AFTER_READING')}
       } else after=await live()
       put('after',after)
@@ -379,7 +378,7 @@ function wrapper(io,terminal) {
     }
     if(make) {
       const additions=changes(before.data,after,input.names)
-      compareTables(input.rows,state.pipe?actual:await io.readTables())
+      compareTables(input.rows,state.readings?actual:await io.readTables())
       remember(io,additions)
       put('installation',{status:'done',token,checked:'before and after only'})
     }

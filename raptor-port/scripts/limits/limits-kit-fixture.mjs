@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
-import { randomUUID } from 'node:crypto'
 import { privateStore } from './limits-local.mjs'
 import { world, approve, id, mail, pair } from './fixtures.mjs'
 import { digest, fingerprint, tables } from './limits-lib.mjs'
@@ -140,9 +139,7 @@ export async function boxed(t,folder) {
     w.store=privateStore(folder)
     for(const k of ['base','pins','gate','spec','look','built']) w.store.put(k,old.get(k))
     w.k=kit(w)
-  } else w.store.readingPipe='\\\\.\\pipe\\limits-test-'+randomUUID()
-  // Simulated OS verdict only. A real Windows store must fail closed.
-  w.store.localPeer=()=>true
+  }
   w.approvedToken=await w.k.propose()
   const b=await readingBrowser(w)
   const second=await readingBrowser(w)

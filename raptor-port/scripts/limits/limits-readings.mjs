@@ -1,10 +1,20 @@
 // One signed, newline-delimited JSON value in each direction per question.
-// Neither the key nor an instruction for the program goes over the pipe.
+// Neither the key nor an instruction for the program goes over the connection.
 import { createHmac,randomBytes,timingSafeEqual } from 'node:crypto'
 import { isDeepStrictEqual as equal } from 'node:util'
 import { checkedInventory,current,fingerprint,groups,need,Refusal } from './limits-lib.mjs'
 
 export const lifetime=30*60*1000
+export const loopback='127.0.0.1'
+// Check before listen: even a briefly exposed listener is too late to undo.
+export async function listenReadings(server,host) {
+  need(host==='127.0.0.1','REMOTE_CALLER')
+  await new Promise((resolve,reject)=>{
+    server.once('error',()=>reject(new Refusal('NO_READING')))
+    server.listen({host,port:0,exclusive:true},resolve)
+  })
+  return server.address().port
+}
 export const order=Object.freeze(['before','after','tables'])
 export const random=()=>randomBytes(32).toString('hex')
 const altered='READING_ALTERED',foreign='READING_FOREIGN'
@@ -38,6 +48,7 @@ export function channel(socket) {
 export function fresh(io,s) {
   need(s,'NO_READING')
   need(s.spent===false,'READING_REUSED')
+  need(Number.isInteger(s.port)&&s.port>0&&s.port<=65535,'NO_READING')
   need(valid(s.key)&&valid(s.id),altered)
   const age=io.now()-s.time
   need(Number.isSafeInteger(s.time)&&age>=0&&age<lifetime,'READING_STALE')
@@ -70,7 +81,6 @@ function inventory(value) {
   } catch {throw new Refusal(altered)}
 }
 export function answer(io,s,q,sent,reply) {
-  if(equal(reply,{error:'READING_ALTERED'})) throw new Refusal(altered)
   const fields=['id','kind','nonce']
   need(reply.id===q.id,foreign)
   need(reply.kind===q.kind&&reply.nonce===q.nonce,altered)

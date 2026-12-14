@@ -25,7 +25,6 @@ export function privateStore(folder) {
     return join(root,records[key])
   }
   return {
-    readingPipe:name+'-readings',
     async lock(fn) {
       const server = createServer(socket => socket.destroy())
       await new Promise((accept,reject) => {

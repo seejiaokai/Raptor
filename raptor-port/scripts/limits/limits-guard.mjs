@@ -3,7 +3,7 @@
 // own made-up capture and refusal tests before it can pass.
 import { isDeepStrictEqual as equal } from 'node:util'
 import { createServer } from 'node:net'
-import { channel,checkQuestion,fresh,lifetime,match,order,random,signed,verify } from './limits-readings.mjs'
+import { channel,checkQuestion,fresh,lifetime,listenReadings,loopback,match,order,random,signed,verify } from './limits-readings.mjs'
 import { chromium } from 'playwright'
 import { authorizedFlow } from './limits-flows.mjs'
 import { GUID } from '../pa-publish-lib.mjs'
@@ -178,24 +178,29 @@ async function serve(io,read,release){
     need(store.get('installation')?.status!=='started','INSTALL_OUTSTANDING')
     const approval=store.get('approval'),look=store.get('look')
     need(boxGate(io)&&approval?.token&&approval.used===false&&io.sitting&&look?.passed,'READINGS_ONLY')
-    need(store.get('readings')?.token!==approval.token,'READING_REUSED')
-    // Node's Windows pipe socket does not expose the peer computer.
-    // Never open the live listener without a trusted OS check. Only the
-    // offline fixture supplies a simulated peer verdict.
-    need(store.readingPipe&&typeof store.localPeer==='function','READINGS_ONLY')
+    // OS-picked ports don't exclude a second listener for this folder.
+    // Check the active session under the lock even if the approval changed.
+    const previous=store.get('readings')
+    need(!previous||previous.token!==approval.token&&
+      (previous.spent===true||io.now()-previous.time>=lifetime),'READING_REUSED')
     const s={id:random(),key:random(),time:io.now(),spent:false,token:approval.token,
       binding:fingerprint(current(io)),folder:look.folder,sitting:io.sitting}
     match(io,s,approval.token,look.folder)
     let socket,timer,finished=false
     const server=createServer(peer=>{
       peer.on('error',()=>peer.destroy())
+      if(peer.remoteAddress!==loopback){
+        peer.destroy()
+        close(undefined,'REMOTE_CALLER')
+        return
+      }
       if(socket||finished){peer.destroy();return}
       socket=peer
       peer.once('close',close)
       void respond(peer).catch(()=>close())
     })
     const {promise:closed,resolve}=Promise.withResolvers()
-    function close(last){
+    function close(last,reason){
       if(finished) return closed
       finished=true
       clearTimeout(timer)
@@ -209,7 +214,7 @@ async function serve(io,read,release){
         }
       } catch { /* An unreadable session must never yield a final reading. */ }
       if(!sent) socket?.destroy()
-      server.close(resolve)
+      server.close(()=>resolve(reason))
       release()
       return closed
     }
@@ -229,7 +234,6 @@ async function serve(io,read,release){
         let q
         try {
           q=verify(s,raw)
-          need(store.localPeer(peer)===true,'READINGS_ONLY')
           checkQuestion(s,q,index,used)
           check(index)
           await requireLock(store)
@@ -240,17 +244,14 @@ async function serve(io,read,release){
           if(index===2) close(frame)
           else peer.write(frame)
         } catch(e) {
-          // A bad signature cannot choose any of the signed error's fields.
-          if(!q) return close(signed(s,{error:'READING_ALTERED'}))
+          // No authenticated question: keep the reason on the guard's side.
+          if(!q) return close(undefined,'READING_ALTERED')
           const error=e instanceof Refusal?e.code:'NO_READING'
           return close(signed(s,{id:s.id,kind,nonce:q.nonce,error}))
         }
       }
     }
-    await new Promise((resolve,reject)=>{
-      server.once('error',()=>reject(new Refusal('READING_REUSED')))
-      server.listen({path:store.readingPipe,exclusive:true},resolve)
-    })
+    s.port=await listenReadings(server,loopback)
     server.on('error',()=>close())
     try {store.put('readings',s)} catch(e){close();throw e}
     timer=setTimeout(close,lifetime)

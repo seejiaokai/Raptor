@@ -1,22 +1,24 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { fork } from 'node:child_process'
-import { mkdtempSync,readFileSync,mkdirSync } from 'node:fs'
+import { mkdtempDisposableSync,readFileSync,readdirSync } from 'node:fs'
 import { createHmac } from 'node:crypto'
-import { Socket } from 'node:net'
+import { Server,Socket } from 'node:net'
 import { once } from 'node:events'
 import { id,mail } from './fixtures.mjs'
 import { tables } from './limits-lib.mjs'
 import { boxed,definitions,installed,modes,names,ok,spec } from './limits-kit-fixture.mjs'
 import { consoleRun } from './limits-kit.mjs'
 import { checkDriver } from './limits-guard.mjs'
+import * as readings from './limits-readings.mjs'
+import { outcome } from './limits-privacy.mjs'
 
 const argv=['signin',modes.make]
 const line=w=>consoleRun(argv,w)
 const background=w=>w.k.run(['make'],w.approvedToken)
 const propose=w=>w.k.propose()
 
-// Change actual frames on the local pipe, on either side of the signature.
+// Change actual frames on the local connection, on either side of the signature.
 function intercept(t,w,plant){
   const send=Socket.prototype.write
   t.mock.method(Socket.prototype,'write',function(data,...args){
@@ -58,15 +60,105 @@ async function outstanding(w,code='AFTER_READING'){
   await assert.rejects(w.b.open(),{code:'INSTALL_OUTSTANDING'})
   assert.ok(!w.clicked&&!w.sends.length)
 }
-for(const kill of [false,true]) test(kill?'K26 wrapper killed with program running':'K25 two processes on the real pipe',
+test('K27 refuse a non-local bind before listen',async()=>{
+  let calls=0
+  const server={listen(){calls++}}
+  for(const host of ['0.0.0.0','::','localhost','127.0.0.2',undefined]){
+    await assert.rejects(async()=>readings.listenReadings(server,host),{code:'REMOTE_CALLER'})
+    assert.equal(calls,0)
+  }
+})
+test('K27 remote refusal is a registered outcome',()=>{
+  assert.equal(outcome('STOPPED','REMOTE_CALLER'),'STOPPED REMOTE_CALLER A 0 results/')
+})
+for(const address of ['192.0.2.1',undefined,'::ffff:127.0.0.1']) test('K27 reject peer '+address+' without answering',async t=>{
+  const w=await boxed(t)
+  const service=await w.open()
+  let peer
+  const emit=Server.prototype.emit
+  t.mock.method(Server.prototype,'emit',function(event,...args){
+    if(event==='connection'){
+      peer=args[0]
+      Object.defineProperty(peer,'remoteAddress',{value:address})
+    }
+    return emit.call(this,event,...args)
+  })
+  await stop(w,'NO_READING')
+  assert.equal(await service.closed,'REMOTE_CALLER')
+  assert.ok(peer.destroyed)
+  assert.equal(peer.bytesWritten,0)
+  assert.equal(w.store.get('readings').spent,true)
+  assert.equal(w.trace.includes('inventory'),false)
+  await spent(w)
+})
+test('K27 no key gets no reply, even a signed error',async t=>{
+  const w=await boxed(t)
+  const service=await w.open()
+  const replies=[]
+  intercept(t,w,f=>{
+    if(f.body.token) f.mac='0'.repeat(64)
+    else replies.push(f)
+  })
+  await stop(w,'NO_READING')
+  assert.equal(replies.length,0)
+  assert.equal(await service.closed,'READING_ALTERED')
+  assert.equal(w.store.get('readings').spent,true)
+  assert.equal(w.trace.includes('inventory'),false)
+  await spent(w)
+})
+test('K25 port belongs only to the private session',async t=>{
+  const w=await boxed(t)
+  const listen=Server.prototype.listen
+  let binding
+  t.mock.method(Server.prototype,'listen',function(options,...args){
+    binding=options
+    return listen.call(this,options,...args)
+  })
+  await w.open()
+  assert.equal(binding.host,'127.0.0.1')
+  assert.ok(binding.port===0)
+  const {port}=w.store.get('readings')
+  assert.ok(Number.isInteger(port)&&port>0&&port<=65535)
+  const connect=Socket.prototype.connect
+  let local=false
+  t.mock.method(Socket.prototype,'connect',function(options,...args){
+    const dest=Array.isArray(options)?options[0]:options
+    local=dest.host==='127.0.0.1'&&dest.port===port&&!dest.path
+    if(!local) throw Error('unexpected destination')
+    return connect.call(this,options,...args)
+  })
+  const frames=[]
+  intercept(t,w,frame=>frames.push(frame))
+  await ok(line(w))
+  assert.ok(local)
+  assert.equal(frames.length,6)
+  assert.ok(!JSON.stringify([frames,w.calls,w.logs,w.results,w.card]).match(/"port":/))
+  assert.ok(!JSON.stringify([w.logs,w.results]).includes(String(port)))
+})
+for(const port of [undefined,0,-1,65536,1.5,'1234',{path:'wrong'}]) test('K25 invalid private port '+port,async t=>{
+  const w=await boxed(t)
+  await w.open()
+  w.record('readings',{...w.store.get('readings'),port})
+  const dial=t.mock.method(Socket.prototype,'connect',()=>{throw Error('unexpected connection')})
+  await stop(w,'NO_READING')
+  assert.equal(dial.mock.callCount(),0)
+  await spent(w)
+})
+for(const kill of [false,true]) test(kill?'K26 wrapper killed with program running':'K25 two processes on real loopback',
   {timeout:20000},async t=>{
-    const root='D:/raptor-work/398-db-limits/results/red/order4/'
-    mkdirSync(root,{recursive:true})
-    const folder=mkdtempSync(root+'pair-')
+    // The stand-in private store, including its history, is never a kept result.
+    const temp=mkdtempDisposableSync('D:/raptor-work/398-db-limits/order4b-test-')
+    t.after(()=>temp.remove())
+    const folder=temp.path
     const w=await boxed(t,folder)
     const service=await w.open()
+    const {port}=w.store.get('readings')
+    assert.ok(Number.isInteger(port)&&port>0&&port<=65535)
     const child=fork(new URL('./limits-kit-fixture.mjs',import.meta.url),[folder],{windowsHide:true,silent:true})
     t.after(()=>{if(child.exitCode===null&&!child.killed) child.kill()})
+    let output=''
+    for(const stream of [child.stdout,child.stderr]) stream.on('data',chunk=>{output+=chunk})
+    const closed=once(child,'close')
     const exit=once(child,'exit')
     const next=()=>Promise.race([once(child,'message').then(([v])=>v),exit.then(()=>'exited')])
     assert.equal(await next(),'started','program did not reach the stand-in')
@@ -79,7 +171,13 @@ for(const kill of [false,true]) test(kill?'K26 wrapper killed with program runni
       assert.deepEqual([result.code,count],['OK',1])
     }
     await exit
+    await closed
     await service.closed
+    assert.ok(!output.includes(String(port)))
+    for(const file of readdirSync(folder,{recursive:true})){
+      if(!file.includes('.json')||file.includes('readings.json')) continue
+      assert.ok(!/"port":/.test(readFileSync(folder+'/'+file,'utf8')))
+    }
     assert.equal(w.store.get('readings').spent,true)
     assert.equal(w.store.get('installation').status,kill?'started':'done')
     if(kill){
@@ -100,9 +198,12 @@ test('K25 no session and no browser',async t=>{
 })
 test('K25 absent service never uses saved inventory',async t=>{
   const w=await boxed(t)
-  await w.open()
-  w.store.readingPipe+='-absent'
+  const service=await w.open()
+  const session=w.store.get('readings')
+  await service.close()
+  w.record('readings',session)
   await stop(w,'NO_READING')
+  assert.equal(w.store.get('readings').spent,true)
   await spent(w)
 })
 test('K25 outstanding installation refuses before a reading',async t=>{
@@ -214,14 +315,17 @@ test('K26 lock until both after checks finish',async t=>{
   assert.equal(w.sends.length,0)
 })
 
-for(const label of ['held','missing','used','second','unverified peer']) test('K27 refuses service '+label,async t=>{
+for(const label of ['held','missing','used','second','changed approval']) test('K27 refuses service '+label,async t=>{
   const w=await boxed(t)
   if(label==='held') w.record('gate',{...w.store.get('gate'),laterCalls:'held'})
   if(label==='missing') w.record('approval',null)
   if(label==='used') w.record('approval',{token:w.approvedToken,used:true})
   if(label==='second') await w.open()
-  if(label==='unverified peer') delete w.store.localPeer
-  await assert.rejects(w.second.open(),{code:label==='second'?'READING_REUSED':'READINGS_ONLY'},'service opened')
+  if(label==='changed approval'){
+    await w.open()
+    w.record('approval',{token:'another',used:false})
+  }
+  await assert.rejects(w.second.open().then(s=>s.close()),{code:['second','changed approval'].includes(label)?'READING_REUSED':'READINGS_ONLY'},'service opened')
 })
 test('K27 same approval cannot reopen even after disconnect',async t=>{
   const w=await boxed(t)
@@ -236,18 +340,16 @@ test('K27 guard passes no change, click or side reading',async t=>{
   await assert.rejects(w.b.g.inventory(w.b.page),{code:'READINGS_ONLY'},'fourth read accepted')
   assert.ok(!w.clicked)
 })
-for(const label of ['no key','simulated remote peer','click','change','fourth read','different folder'])
+for(const label of ['click','change','fourth read','different folder'])
   test('K27 '+label,async t=>{
     const w=await boxed(t)
-    if(label==='simulated remote peer') w.store.localPeer=()=>false
     await w.open()
     intercept(t,w,(f,sign)=>{
       if(f.body.kind!=='before'||!f.body.token) return
-      if(label==='no key') f.mac='0'.repeat(64)
       if(label==='different folder'){f.body.folder='other';sign()}
       if(['click','change','fourth read'].includes(label)){f.body.kind=label;sign()}
     })
-    await stop(w,label==='no key'?'READING_ALTERED':label==='different folder'?'READING_FOREIGN':'READINGS_ONLY')
+    await stop(w,label==='different folder'?'READING_FOREIGN':'READINGS_ONLY')
     assert.equal(w.trace.includes('inventory'),false,'untrusted caller reached browser')
     await spent(w)
   })
