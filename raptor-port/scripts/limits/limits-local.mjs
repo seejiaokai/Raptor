@@ -8,7 +8,11 @@ import { execFileSync } from 'node:child_process'
 import { digest, need, Refusal } from './limits-lib.mjs'
 
 const records = { base:'base.json', pins:'pins.json', initial:'inventories/initial.json',
-  state:'approvals/stage.json', ledger:'ledger.json', journal:'journal/publish.json' }
+  state:'approvals/stage.json', ledger:'ledger.json', journal:'journal/publish.json',
+  console:'approvals/console.json',spec:'kit-digests.json',gate:'signin-gate.json',card:'approvals/card.json',launch:'journal/launch.json',
+  built:'approvals/built.json',download:'journal/download.json',look:'approvals/look.json',
+  approval:'approvals/make.json',installation:'journal/creation.json',removal:'journal/removal.json',
+  before:'inventories/before.json',after:'inventories/after.json' }
 
 // A Windows named pipe is local IPC. The OS drops the exclusive name on a
 // killed process. A lock file left by that process would block reconciliation.

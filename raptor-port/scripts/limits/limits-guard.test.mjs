@@ -1,0 +1,466 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { EventEmitter, once } from 'node:events'
+import { createServer } from 'node:http'
+import { chromium } from 'playwright'
+import { world, approve, id, pair, url, app } from './fixtures.mjs'
+import { fingerprint } from './limits-lib.mjs'
+import { guard, checkDriver, removeMade, profileOptions } from './limits-guard.mjs'
+
+const maker = 'https://maker.invalid', login = 'https://signin.invalid'
+const base = '/environments/'+id(1)
+const role = { kind:'role', name:'Talon own', id:id(71), operation:'make role' }
+const row = { action:'create', table:'talon_item', data:{title:'paper'} }
+const edit = { kind:'role', name:role.name, id:role.id, data:{title:'new'} }
+const groups = ['table','publisher','solution','app','role','flow','connection','plugin','sharing']
+function setupRequest(target=edit) {
+  return { method:'PATCH',url:maker+base+'/role/'+target.id,
+    body:{environment:id(1),organisation:id(7),id:target.id,name:target.name,data:target.data} }
+}
+const practice = (rows=[row],letter='B',attempt='G1') => ({
+  letter,try:attempt,rows,digest:fingerprint(rows),
+})
+const save = (target,operation='create',origin=url) => ({
+  method:'POST',url:origin+base+'/rows/'+encodeURIComponent(operation),
+  body:{environment:id(1),organisation:id(7),account:pair(target.letter).directory,try:target.try,rows:target.rows},
+})
+async function browser(letter='A',origin=url) {
+  const w=world()
+  await approve(w)
+  const context=new EventEmitter(), page=new EventEmitter()
+  w.store.put('state',{pin:app.id})
+  w.store.put('ledger',[role])
+  const view={...pair(letter),control:pair(letter).directory,selected:role.id,surface:'work',settled:true}
+  const inventory=Object.fromEntries(groups.map(k=>[k,[]]))
+  inventory.role.push(role)
+  inventory.app=w.inventory
+  Object.assign(w,{view,context,page,letter,origin,live:inventory,seen:[],sent:[],hits:0,
+    observe:()=>structuredClone(view), list:()=>structuredClone(inventory),
+    active:()=>w.attempt,attempt:practice(), evidence:r=>w.seen.push(r),
+    hosts:{maker,data:origin,signin:login,app:origin,flow:maker},
+    names:{role:['Talon own','Talon none'],flow:['Talon trial']}})
+  page.url=()=>w.address??maker+base+'/home'
+  context.pages=()=>[page]
+  context.route=async (_,fn)=>{ w.intercept=fn }
+  context.routeWebSocket=async (_,fn)=>{ w.socket=fn }
+  context.close=async ()=>{ w.closed=true }
+  w.g=guard(w,letter)
+  await w.g.attach(context)
+  await w.g.check(page)
+  w.request=async r=>{
+    const req={url:()=>r.url,method:()=>r.method,postData:()=>JSON.stringify(r.body),
+      headers:()=>({'content-type':'application/json'}),frame:()=>({page:()=>page}),isNavigationRequest:()=>false}
+    context.emit('request',req)
+    await w.intercept({request:()=>req,fetch:async ()=>{
+      w.sent.push(r)
+      return {status:()=>200,headers:()=>({}),json:async()=>w.reply??{id:r.body?.id??id(73)}}
+    },abort:async()=>{w.aborted=true},fulfill:async()=>{w.fulfilled=true}},req)
+    context.emit('requestfinished',req)
+  }
+  w.act=(op='edit role',target=edit,r=setupRequest())=>w.g.operate(page,op,target,async()=>{
+    w.hits++
+    await w.request(r)
+  })
+  return w
+}
+async function refuses(fn,code,why='an unchecked change reached the page') {
+  let result='ALLOWED'
+  try { await fn() } catch(e) { result=e.code??e.name }
+  assert.equal(result,code,why+' ('+result+')')
+}
+for(const [label,plant,code] of [
+  ['different path',w=>w.address=maker+'/environments/'+id(2),'ENVIRONMENT'],
+  ['query only',w=>w.address=maker+'/?environment='+id(1),'ENVIRONMENT'],
+  ['default',w=>w.address=maker+'/environments/Default-'+id(1),'ENVIRONMENT'],
+  ['wrong control',w=>w.view.control=id(4),'ACCOUNT'],
+  ['wrong session',w=>w.view.directory=id(4),'ACCOUNT'],
+  ['unreadable',w=>w.view.control=null,'ACCOUNT'],
+  ['popup',w=>w.context.emit('page',new EventEmitter()),'INTERRUPTED'],
+  ['reload',w=>w.page.emit('framenavigated'),'INTERRUPTED'],
+  ['login',w=>w.g.hisClick(),'INTERRUPTED'],
+  ...['consent','connection sign in','connection create','trial extension','licence'].map(
+    name=>[name,w=>w.view.surface=name,'HIS_CLICK']),
+  ['wrong selection',w=>w.view.selected=id(99),'TARGET'],
+  ['outside ledger',w=>w.store.put('ledger',[]),'TARGET'],
+]) test(({ENVIRONMENT:'D1',ACCOUNT:'D2',INTERRUPTED:'D3',HIS_CLICK:'D4',TARGET:'D5'})[code]+' '+label,async()=>{
+  const w=await browser()
+  plant(w)
+  await refuses(()=>label==='outside ledger'?w.act('delete role'):w.act(),code,'the forbidden click ran')
+  assert.equal(w.hits,0)
+  if(code==='HIS_CLICK') assert.match(w.g.message(),/you/i)
+  if(code==='INTERRUPTED') { await w.g.check(w.page); await w.act(); assert.equal(w.sent.length,1) }
+})
+for(const [label,plant,code] of [
+  ['D1 body',r=>r.body.environment=id(2),'ENVIRONMENT'],
+  ['D6 unknown host',r=>r.url='https://away.invalid','HOST'],
+  ['D6 another method',r=>r.method='DELETE','REQUEST'],
+  ['D5 another id',r=>r.body.id=id(77),'REQUEST'],
+  ['D6 extra id',r=>r.body.other=id(77),'REQUEST'],
+]) test(label,async()=>{
+  const w=await browser(),r=setupRequest()
+  plant(r)
+  await refuses(()=>w.act('edit role',edit,r),code,'the changed request was sent')
+  assert.equal(w.sent.length,0)
+})
+test('D6 workers blocked, no installed channel and an unlisted socket refused',async()=>{
+  const w=await browser()
+  let connected=false
+  await w.socket({url:()=>'wss://away.invalid',close(){},connectToServer(){connected=true}})
+  assert.equal(connected,false,'unlisted socket connected')
+  assert.equal(profileOptions().serviceWorkers,'block','worker could bypass route')
+  assert.equal(profileOptions().channel,undefined)
+})
+for(const line of ['page.click("save")','page.keyboard.press("Enter")','ctx.route("*",cb)',
+  'page.evaluate(()=>fetch(where))','const p=page; p.fill("a","b")','p["click"]()','page.routeWebSocket(x,y)']) {
+  test('D7 '+line,()=>{
+    assert.deepEqual(checkDriver('driver()\n'+line),[2],'the bypass passed structure checking')
+    assert.deepEqual(checkDriver('guard.operate(page,op,target,action)'),[])
+  })
+}
+for(const other of ['A','C']) test('D8 crossed profile '+other,async()=>{
+  const w=await browser('B')
+  Object.assign(w.view,pair(other))
+  await refuses(()=>w.act('create',w.attempt,save(w.attempt)),'ACCOUNT')
+})
+test('D9 reply loss outside approval never sends, C4 drops only after the save',async()=>{
+  const w=await browser('B')
+  await w.request(save(w.attempt))
+  assert.equal(w.sent.length,0,'unapproved save sent outside C4')
+  assert.equal(w.g.reason(),'REQUEST')
+  const z=await browser('B')
+  z.attempt=practice([row],'B','C4')
+  z.attempt.dropReplyOnce=true
+  await z.act('create',z.attempt,save(z.attempt))
+  assert.equal(z.sent.length,1)
+  assert.equal(z.aborted,true)
+  assert.equal(z.store.get('ledger').at(-1).id,id(73))
+})
+test('D3 sign-in mode excludes all recording and changes outside sign-in',async()=>{
+  const w=await browser()
+  w.g.hisClick()
+  await w.request(setupRequest())
+  assert.equal(w.sent.length,0,'a setup request escaped during sign-in')
+  assert.equal(w.g.reason(),'INTERRUPTED')
+  await w.request({url:login+'/enter',method:'POST',body:{}})
+  assert.equal(w.sent.length,1)
+  assert.deepEqual(w.seen,[])
+  await w.g.check(w.page)
+  await w.act()
+  assert.ok(w.seen.length)
+})
+for(const [what,op,plant,code] of [
+  ['fourth table','create',w=>w.attempt=practice([{...row,table:'talon_four'}]),'TABLE'],
+  ['other letter','create',w=>w.attempt=practice([row],'C'),'ACCOUNT'],
+  ['changed contents','create',(w,r)=>r.body.rows[0].data.title='wrong','REQUEST'],
+  ['other fixture','change',w=>w.attempt=practice([{...row,action:'change',id:id(40)}]),'ROW'],
+  ['flow on','seed rows',w=>{
+    w.attempt=practice([row],'A','V1')
+    const flow={kind:'flow',id:id(23),name:'Talon trial',on:true}
+    w.live.flow.push(flow); w.store.put('ledger',[flow])
+  },'FLOW_ON'],
+  ['extra grouped row','grouped save',(w,r)=>r.body.rows.push(row),'REQUEST'],
+  ['wrong try','create',(w,r)=>r.body.try='W1','REQUEST'],
+]) test('D11 '+what,async()=>{
+  const w=await browser(op==='seed rows'?'A':'B')
+  if(op==='grouped save') w.attempt=practice([row,row],'B','C3')
+  if(plant.length===1) plant(w)
+  const r=structuredClone(save(w.attempt,op))
+  if(plant.length===2) plant(w,r)
+  await refuses(()=>w.act(op,w.attempt,r),code,'an undeclared practice save was sent')
+  assert.equal(w.sent.length,0)
+})
+test('D11 declared milestone save passes and is recorded from the reply',async()=>{
+  const w=await browser('B')
+  await w.act('create',w.attempt,save(w.attempt))
+  assert.equal(w.sent.length,1)
+  assert.equal(w.store.get('ledger').at(-1).id,id(73),'the accepted practice save was lost')
+})
+test('D10 browser request without a matching route closes the session',async()=>{
+  const w=await browser()
+  const req={url:()=>maker+base}
+  w.context.emit('request',req)
+  w.context.emit('requestfinished',req)
+  assert.equal(w.closed,true,'an unchecked request went unnoticed')
+  assert.equal(w.g.reason(),'UNROUTED')
+})
+async function server(t,handler) {
+  const s=createServer(handler).listen(0,'127.0.0.1')
+  await once(s,'listening')
+  t.after(()=>s.close())
+  return 'http://127.0.0.1:'+s.address().port
+}
+for(const kind of ['read','change','two','six','approved']) test('D10 real Chromium '+kind,async t=>{
+  const received=[],hops=[]
+  const bad=await server(t,(req,res)=>{ received.push(req.method); res.end('wrong') })
+  const good=await server(t,(req,res)=>{
+    const p=req.url.split('/').at(-1)
+    hops.push(p)
+    if(p==='home'||p==='end') return res.end('ok')
+    const limit=kind==='six'?6:kind==='approved'?2:kind==='two'?1:0
+    const dest=Number(p)<limit?base+'/'+(Number(p)+1):kind==='approved'||kind==='six'?base+'/end':bad+'/away'
+    res.writeHead(307,{location:dest}); res.end()
+  })
+  const b=await chromium.launch({args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']})
+  t.after(()=>b.close())
+  const c=await b.newContext(profileOptions())
+  const page=await c.newPage()
+  const w=await browser('B',good)
+  const g=guard(w,'B')
+  await g.attach(c)
+  await page.goto(good+base+'/home')
+  await g.check(page)
+  const change=kind==='change'
+  const r=change?save(w.attempt,'create',good):{method:'GET',url:good+base+'/0'}
+  const go=()=>page.evaluate(async r=>{
+    try {return await (await fetch(r.url,r.body?{method:r.method,headers:{'content-type':'application/json'},
+      body:JSON.stringify(r.body)}:{})).text()} catch {return 'blocked'}
+  },r)
+  let reply
+  let failure
+  if(change) try { await g.operate(page,'create',w.attempt,go) } catch(e) { failure=e.code }
+  else reply=await go()
+  assert.equal(received.length,0,'the second server received the unchecked redirect')
+  if(change) assert.equal(failure,'REDIRECT_ON_CHANGE')
+  if(kind==='approved') {
+    assert.equal(reply,'ok')
+    assert.deepEqual(hops,['home','0','1','2','end'])
+    assert.equal(g.checkedHops(),3,'Chromium followed hops without approval')
+  } else assert.equal(g.reason(),change?'REDIRECT_ON_CHANGE':kind==='six'?'HOPS':'HOST')
+})
+test('D12 restart after a lost deletion, absent ledger object, off-ledger namesake',async()=>{
+  const w=await browser()
+  w.store.put('initial',w.inventory)
+  const flow={kind:'flow',name:'Talon trial',id:id(90),operation:'make flow',on:true}
+  const other={...role,id:id(88)}
+  w.live.flow.push(flow)
+  w.live.role.push(other)
+  w.store.put('ledger',[role,flow,{...role,id:id(87)}])
+  const done=[]
+  w.remove=async (op,x)=>{
+    done.push([op,x.id])
+    if(op==='off') flow.on=false
+    else w.live[x.kind]=w.live[x.kind].filter(y=>y.id!==x.id)
+    if(done.length===2) throw new Error('lost')
+  }
+  w.inventoryNow=w.list
+  await refuses(()=>removeMade(w),'REMOVAL_INTERRUPTED','deletion was not journalled')
+  await removeMade(w)
+  assert.deepEqual(done,[['off',flow.id],['delete',flow.id],['delete',role.id]],'repeated or off-ledger deletion')
+  assert.deepEqual(w.live.role,[other])
+})
+
+
+test('D12 removal can go through the guarded click under the same lock',async()=>{
+  const w=await browser()
+  w.store.put('initial',w.inventory)
+  w.inventoryNow=()=>w.g.inventory(w.page)
+  w.remove=async (_,item,ticket)=>{
+    await w.g.operate(w.page,'delete made',item,async()=>{
+      const r=setupRequest({id:item.id,name:item.name})
+      r.method='DELETE'
+      await w.request(r)
+      w.live.role=[]
+    },ticket)
+  }
+  await removeMade(w)
+  assert.equal(w.sent.length,1)
+})
+test('D12 removal refuses the hosting app even with another spelling of its id',async()=>{
+  const w=await browser()
+  w.store.put('initial',w.inventory)
+  w.inventoryNow=w.list
+  w.store.put('ledger',[{kind:'app',id:id(6).toUpperCase(),name:'Hosting',operation:'push'}])
+  await refuses(()=>removeMade(w),'TARGET','hosting app accepted for removal')
+})
+test('D11 a changed declaration digest is refused before a click',async()=>{
+  const w=await browser('B')
+  w.attempt.rows[0]={...row,extra:id(123)}
+  w.attempt.digest=fingerprint(w.attempt.rows)
+  await refuses(()=>w.act('create',w.attempt,save(w.attempt)),'ROW','a hidden row id passed')
+})
+test('D6 a listed but unbound database does not receive the save',async()=>{
+  const w=await browser('B','https://another.invalid')
+  await refuses(()=>w.act('create',w.attempt,save(w.attempt,'create',w.origin)),'BINDING_MISMATCH')
+  assert.equal(w.sent.length,0)
+})
+test('D6 ordinary requests stay blocked until a full check following sign-in',async()=>{
+  const w=await browser()
+  await w.request({url:login+'/ask',method:'GET'})
+  await w.request({url:maker+base,method:'GET'})
+  assert.equal(w.seen.length,0)
+  await refuses(()=>w.act(),'INTERRUPTED')
+})
+test('D5 setup refused while installation is outstanding',async()=>{
+  const w=await browser()
+  w.store.put('installation',{status:'started'})
+  await refuses(()=>w.act(),'INSTALL_OUTSTANDING')
+  assert.equal(w.hits,0)
+})
+test('D12 sharing recorded for the approved app and recipient only',async()=>{
+  const {staged}=await import('./fixtures.mjs')
+  const w=await staged('verify')
+  await w.command('share','B')
+  assert.ok(w.store.get('ledger').some(x=>x.kind==='sharing'&&x.app===app.id&&x.id===id(4)),
+    'the practice sharing would be left behind')
+})
+test('D6 a new role is confirmed in the inventory and ledger',async()=>{
+  const w=await browser()
+  const target={kind:'role',name:'Talon none',data:{access:'none'}}
+  w.reply={id:id(81)}
+  await w.g.operate(w.page,'make role',target,async()=>{
+    await w.request({method:'POST',url:maker+base+'/role',
+      body:{environment:id(1),organisation:id(7),name:target.name,data:target.data}})
+    w.live.role.push({...target,...w.reply})
+  })
+  assert.equal(w.store.get('ledger').at(-1).id,id(81))
+})
+
+
+test('D5 only switch on a flow after account confirmation',async()=>{
+  const w=await browser()
+  const pins=w.store.get('pins')
+  pins.accounts.C.email=null
+  w.store.put('pins',pins)
+  const flow={kind:'flow',id:role.id,name:'Talon trial',operation:'make flow'}
+  w.store.put('ledger',[flow])
+  await refuses(()=>w.act('switch on',flow),'UNCONFIRMED')
+  assert.equal(w.hits,0)
+})
+test('D5 change refused when the pinned application and page disagree',async()=>{
+  const w=await browser('B')
+  w.view.app=id(6)
+  await refuses(()=>w.act('create',w.attempt,save(w.attempt)),'PAIRING')
+  assert.equal(w.sent.length,0)
+})
+test('D3 failed recheck invalidates the old approval',async()=>{
+  const w=await browser()
+  w.view.control=id(5)
+  await refuses(()=>w.g.check(w.page),'ACCOUNT')
+  w.view.control=id(3)
+  await refuses(()=>w.act(),'INTERRUPTED')
+})
+test('D6 movement in an unrelated inventory during setup is refused',async()=>{
+  const w=await browser()
+  const target={kind:'role',name:'Talon none',data:{access:'none'}}
+  w.reply={id:id(81)}
+  await refuses(()=>w.g.operate(w.page,'make role',target,async()=>{
+    await w.request({method:'POST',url:maker+base+'/role',
+      body:{environment:id(1),organisation:id(7),name:target.name,data:target.data}})
+    w.live.role.push({...target,...w.reply})
+    w.live.app[0].modified++
+  }),'INVENTORY','hosting change passed unnoticed')
+})
+test('D11 a second request using a completed C4 declaration cannot drop another reply',async()=>{
+  const w=await browser('B')
+  w.attempt=practice([row],'B','C4')
+  w.attempt.dropReplyOnce=true
+  await w.act('create',w.attempt,save(w.attempt))
+  await refuses(()=>w.act('create',w.attempt,save(w.attempt)),'REQUEST')
+  assert.equal(w.sent.length,1)
+})
+test('D11 an operation cannot change the active row under the same declaration',async()=>{
+  const w=await browser('B')
+  const target=practice([{...row,data:{note:'unplanned'}}])
+  await refuses(()=>w.act('create',target,save(target)),'ROW')
+})
+
+
+test('D12 end-to-end order removes only the items on the ledger',async()=>{
+  const w=await browser()
+  w.store.put('initial',structuredClone(w.inventory))
+  w.inventoryNow=w.list
+  const extra={}
+  const items=['flow','connection','sharing','app','role','table','table','table','solution','publisher',
+    'windows','tools','profile','build'].map((kind,i)=>({kind,operation:'made',id:id(i+100),name:'Example '+i}))
+  items[0].on=true
+  Object.assign(items[2],{id:id(4),name:'B',app:app.id})
+  Object.assign(items[3],app)
+  items[4]=role
+  items[5].name='talon_item';items[6].name='talon_event';items[7].name='talon_day'
+  items[10].id=id(3)
+  for(const x of items) {
+    if(x.kind==='role') continue
+    if(w.live[x.kind]) w.live[x.kind].push(x)
+    else extra[x.kind]=[x]
+  }
+  w.store.put('ledger',[...items].reverse())
+  const events=[]
+  w.localList=k=>extra[k]
+  w.remove=(op,x)=>{
+    events.push(op+' '+x.kind)
+    if(op==='off') items[0].on=false
+    else {
+      const bag=w.live[x.kind]?w.live:extra
+      bag[x.kind]=bag[x.kind].filter(y=>y.id!==x.id)
+    }
+  }
+  await removeMade(w)
+  assert.deepEqual(events,['off flow',...items.map(x=>'delete '+x.kind)])
+  assert.deepEqual(w.live.app,w.store.get('initial'))
+})
+test('D6 a read cannot carry the wrong environment inside a query',async()=>{
+  const w=await browser()
+  await w.request({method:'GET',url:maker+base+'/home?environmentId='+id(9)})
+  assert.equal(w.g.reason(),'ENVIRONMENT')
+  assert.equal(w.sent.length,0)
+})
+test('D6 unrelated change to an existing table cannot masquerade as an approved edit',async()=>{
+  const w=await browser()
+  const target={...edit,data:{environment:id(4)}}
+  await refuses(()=>w.act('edit role',target,setupRequest(target)),'ENVIRONMENT')
+  assert.equal(w.sent.length,0)
+})
+test('D11 changing the active account mid-click cancels the save',async()=>{
+  const w=await browser('B')
+  await refuses(()=>w.g.operate(w.page,'create',w.attempt,async()=>{
+    w.view.directory=id(3)
+    await w.request(save(w.attempt))
+  }),'ACCOUNT')
+  assert.equal(w.sent.length,0)
+})
+
+
+test('D12 stop reading the browser inventory before removing its profile',async()=>{
+  const w=await browser()
+  w.store.put('initial',w.inventory)
+  const profile={kind:'profile',name:'test',id:'test-profile',operation:'open'}
+  let exists=true
+  w.store.put('ledger',[profile])
+  w.localList=()=>exists?[profile]:[]
+  w.inventoryNow=()=>{assert.ok(exists,'removal tried to use an already removed browser profile');return w.list()}
+  w.remove=()=>{exists=false}
+  await removeMade(w)
+  assert.equal(exists,false)
+})
+test('D6 a browser report of an unlisted request without the route is fatal',async()=>{
+  const w=await browser()
+  const req={url:()=>'https://unapproved.invalid/path'}
+  w.context.emit('request',req)
+  w.context.emit('requestfinished',req)
+  assert.equal(w.g.reason(),'UNROUTED')
+  assert.equal(w.closed,true)
+})
+test('D1 an environment in the fragment cannot stand in for the page address',async()=>{
+  const w=await browser()
+  w.address=maker+'/#'+base
+  await refuses(()=>w.act(),'ENVIRONMENT')
+})
+test('D1 a read redirect to a lookalike environment is refused',async()=>{
+  const w=await browser()
+  await w.request({url:maker+'/environments/'+id(2),method:'GET'})
+  assert.equal(w.g.reason(),'ENVIRONMENT')
+  assert.equal(w.sent.length,0)
+})
+test('D4 account confirmation cannot be reused after an unreadable selection',async()=>{
+  const w=await browser()
+  w.view.control=null
+  await refuses(()=>w.act(),'ACCOUNT')
+  w.view.control=id(3)
+  await refuses(()=>w.act(),'INTERRUPTED')
+})
+test('D9 a setup edit cannot request a dropped reply',async()=>{
+  const w=await browser()
+  await refuses(()=>w.act('edit role',{...edit,dropReplyOnce:true}),'REQUEST')
+  assert.equal(w.hits,0)
+})
+

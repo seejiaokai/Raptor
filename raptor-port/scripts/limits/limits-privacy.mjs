@@ -9,6 +9,12 @@ const codes = new Set(`
   PUBLISH_OUTSTANDING NOT_EMPTY PARENT_CONFIG STATE_MISMATCH SOURCE_CHANGED UNEXPECTED_FILE
   GENERATED INCOMPLETE PRIVATE_BUILD ADDRESS_IN_BUILD NOT_VERIFIED VERIFY_FAILED INERT
   SEND_FAILED REFUSAL_LIST SILENT REPORT EVIDENCE
+  WINDOWS_DEFAULT_CHANGED GATE LATER_CALLS_UNKNOWN DEVICE_CHANGED CARD CONSOLE SIGNIN_NEEDED
+  ZONE RUNTIME_MISSING TOOLS_CHANGED PROGRAM_CHANGED PACKAGE_CHANGED SETTINGS ALREADY_BUILT
+  TABLE PRIVATE_TABLE TABLE_MISMATCH TARGET_CHANGED LIBRARY OUTSIDE EXISTS INVENTORY INVENTORY_MOVED
+  LOOK IDENTITY INSTALL_OUTSTANDING INSTALL_INTERRUPTED AFTER_TABLE AFTER_TWO AFTER_PUBLISHER
+  AFTER_SOLUTION AFTER_ROLE AFTER_TIME AFTER_PLUGIN AFTER_APP AFTER_FLOW AFTER_CONNECTION
+  REQUEST HOST INTERRUPTED HIS_CLICK UNROUTED REDIRECT_ON_CHANGE HOPS TARGET ROW FLOW_ON REMOVAL_INTERRUPTED
 `.trim().split(/\s+/))
 const number = n => Number.isSafeInteger(n) && n >= 0
 const account = a => ['A','B','C'].includes(a)
@@ -103,7 +109,7 @@ export function privateNote(raw,values) {
     .replace(/[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}|[a-f\d]{30}\.?[a-f\d]{2}/gi,'<id>')
 }
 
-const operations = ['read','create','change','delete','grouped save','start flow','seed rows',
+const operations = ['read','create','change','delete','grouped save','start flow','seed rows','delete made',
   'make role','edit role','delete role','give role','remove role','make flow','edit flow','switch on','switch off','delete flow']
 export function evidence(row) {
   return checked(row,{

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, existsSync, readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { world, staged, approve, pair, app, id, url, mail, cfg } from './fixtures.mjs'
 import { current, pagePin, releaseRace, checkPairing, parseLimitsPrivate } from './limits-lib.mjs'
@@ -227,7 +227,8 @@ test('P3 hosting examples need every id on their file-specific list',() => {
 })
 test('P3 project sweep with the named examples only',() => {
   const files = Object.fromEntries(['fixtures.mjs','index.js','limits-local.mjs','limits-lib.mjs',
-    'limits-send.mjs','limits-privacy.mjs','limits.test.mjs','limits-extra.test.mjs']
+    'limits-send.mjs','limits-privacy.mjs','limits.test.mjs','limits-extra.test.mjs',
+    'limits-kit.mjs','limits-kit-files.mjs','limits-guard.mjs','limits-kit.test.mjs','limits-guard.test.mjs']
     .map(name => [name,readFileSync(new URL(name,import.meta.url))]))
   assert.deepEqual(sweep(files,{ refuse:[id(991)],allow:exceptions }),[])
 })
@@ -235,11 +236,15 @@ test('P3 project sweep with the named examples only',() => {
 // The host supplies this private list separately. Neither the entry nor a
 // failure involving it may appear in the test output.
 const privateList = 'D:/raptor-work/398-db-limits/private/refusal-list.json'
-if (existsSync(privateList)) test('P6 host-supplied private list, runtime only',() => {
+test('P6 host-supplied private list, runtime only',t => {
   let kind
   try {
-    const refuse = JSON.parse(readFileSync(privateList,'utf8'))
-    kind = sweep({ note:refuse[0] },{ refuse })[0]?.kind
-  } catch { assert.fail('REFUSAL_LIST') }
-  assert.equal(kind,'REFUSED')
+    const { refuse } = JSON.parse(readFileSync(privateList,'utf8').replace(/^\uFEFF/,''))
+    const planted = { note:'example '+refuse[0] }
+    kind = sweep(planted,{ refuse })[0]?.kind
+  } catch (error) {
+    if (error.code === 'ENOENT') return t.skip('The private list is absent on this PC.')
+    assert.fail('REFUSAL_LIST')
+  }
+  assert.equal(kind,'REFUSED','the private entry escaped the refusal list')
 })

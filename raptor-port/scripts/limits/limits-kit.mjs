@@ -1,0 +1,428 @@
+// This module never discovers a kit or an account on its own. The approved
+// private record supplies the program's vocabulary and reviewed file list.
+import { win32 as path } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { privateStore } from './limits-local.mjs'
+import { diskKit } from './limits-kit-files.mjs'
+import { isDeepStrictEqual as equal } from 'node:util'
+import { randomUUID } from 'node:crypto'
+import { checkDiscovery, discoveryUrl, signinDomain } from '../pa-publish-lib.mjs'
+import { current, digest, fingerprint, need, Refusal, tables } from './limits-lib.mjs'
+import { outcome, privateNote, sweep, canonical } from './limits-privacy.mjs'
+import { checkedInventory, remember } from './limits-guard.mjs'
+import { rootOf, readZones, feedFor, checkLock, settings, checkSettings } from './limits-kit-files.mjs'
+export { settings, checkSettings, runDirect } from './limits-kit-files.mjs'
+
+const ageOK=(now,then)=>Number.isFinite(then)&&now>=then&&now-then<1800000
+const roles=['Talon own','Talon basic','Talon append','Talon none']
+const calls=['offline','look','make','after']
+const text=x=>new TextDecoder('utf8',{fatal:true}).decode(typeof x==='string'?Buffer.from(x):x)
+function json(raw) {
+  const value=JSON.parse(text(raw))
+  const count=x=>!x||typeof x!=='object'?0:(Array.isArray(x)?0:Object.keys(x).length)+
+    Object.values(x).reduce((n,v)=>n+count(v),0)
+  need(count(value)===[...text(raw).matchAll(/"(?:[^"\\]|\\.)*"\s*:/g)].length,'TABLE')
+  return value
+}
+export function checkTables(rows,pins,s,refuse) {
+  need(!sweep({practice:JSON.stringify(rows)},{refuse,values:Object.values(pins.values),
+    short:signinDomain(pins.values).split('.')[0]}).length,'PRIVATE_TABLE')
+  need(Array.isArray(rows)&&rows.length===3,'TABLE')
+  for(const [i,name] of tables.entries()) {
+    const r=rows.find(x=>x.name===name)
+    need(r && r.ownership===(i?'user':'organisation') && Array.isArray(r.columns)&&
+      r.columns.every(c=>/^[a-z][a-z0-9]{0,39}$/.test(c.name)&&!s.reserved.includes(c.name)&&
+        !['file','image','autonumber'].includes(c.type)) &&
+      new Set(r.columns.map(c=>c.name)).size===r.columns.length &&
+      Array.isArray(r.links)&&r.links.length===(i?1:0)&&
+      r.links.every(l=>l.to===tables[0]&&l.onDelete==='restrict'),'TABLE')
+  }
+}
+export function compareTables(list,actual) {
+  need(equal(list,actual),'TABLE_MISMATCH')
+}
+function gateOf(io) {
+  const g=io.store.get('gate')
+  need(g?.answer==='A' && g.hisWords?.trim()==='A' && g.answeredOn?.trim() && g.evidence?.defaultAccount==='personal' &&
+    g.evidence.source && g.evidence.readBy && g.evidence.date?.trim() &&
+    ['unknown','held','box-each-call'].includes(g.laterCalls),'GATE')
+  return g
+}
+function windows(io) {
+  const code='WINDOWS_DEFAULT_CHANGED'
+  try {
+    const lines=io.windowsStatus().split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
+    const required={WamDefaultSet:'YES',WamDefaultAuthority:'consumers',AzureAdPrt:'NO'}
+    const seen=new Set(),device=[]
+    for(const line of lines) {
+      if(/^[+|].*[+|]$/.test(line)) continue
+      const field=/^([\w .()-]+?)\s*:\s*(.*)$/.exec(line)
+      need(field,code)
+      const [,key,value]=field
+      if(Object.hasOwn(required,key)) {
+        need(!seen.has(key)&&value===required[key],code)
+        seen.add(key)
+      } else need(!/^(WamDefaultSet|WamDefaultAuthority|AzureAdPrt)$/i.test(key),code)
+      if(/joined|registered|registration|workplace|deviceid|tenantid/i.test(key)) device.push([key,value])
+    }
+    need(seen.size===3,code)
+    return fingerprint(device)
+  } catch { throw new Refusal(code) }
+}
+function argsFor(op,pins,s,box) {
+  const a=pins.accounts.A
+  need(calls.includes(op)&&new Set(calls.map(k=>s.modes[k])).size===4 &&
+    calls.every(k=>/^[a-z][\w-]*$/i.test(s.modes[k])) &&
+    [s.account,s.directory,s.box].every(x=>/^--[a-z][\w-]*$/i.test(x)) &&
+    new Set([s.account,s.directory,s.box]).size===3,'ARGUMENTS')
+  return [s.binary,s.modes[op],s.account,a.signin,s.directory,a.directory,...(box?[s.box]:[])]
+}
+export function checkArguments(args,op,pins,s,box) {
+  need(equal(args,argsFor(op,pins,s,box)),'ARGUMENTS')
+}
+function programs(io,s,build,box=false) {
+  const cwd=rootOf(io),env=settings(io.env,cwd,build)
+  checkSettings(env,io.env,cwd,build)
+  return args=>io.direct(path.join(cwd,s.tool),args,{cwd,env,shell:false,interactive:box})
+}
+function checkOutput(result,pins,s,op,preparing) {
+  const raw=result.stdout+'\n'+(result.stderr??'')
+  const lines=raw.split(/\r?\n/).map(x=>x.trim())
+  const a=pins.accounts.A,d=pins.destination
+  const compact=x=>canonical(x).replace(/[-.{}]/g,'')
+  const ids=[a.directory,a.user,d.tenant,d.environment,d.organisation].map(compact)
+  const emails=raw.match(/[^\s<>"'=:]+@[a-z0-9.-]+/gi)??[]
+  need(emails.every(x=>x===a.signin)&&!/%(?:25)*40|\\u0040|\\x40/i.test(raw)&&
+    lines.every(line=>[...line.toLowerCase().replace(/[-.{}]/g,'').matchAll(/[a-f0-9]{32}/gi)].every(m=>ids.includes(m[0]))),'IDENTITY')
+  if(result.status!==0 && lines.includes(s.needed)) throw new Refusal('SIGNIN_NEEDED')
+  need(result.status===0 && !result.timedOut && !result.stderr?.trim(),'TOOL')
+  if(op==='offline') return
+  need(lines.includes(s.identity)&&emails.includes(a.signin)&&raw.includes(d.organisation)&&raw.includes(a.user),'IDENTITY')
+  if(op==='look'&&preparing) need(tables.every(t=>lines.includes(s.missing+t)),'LOOK')
+}
+function available(before,names) {
+  const lower=x=>x.toLowerCase()
+  for(const k of ['table','role','solution','publisher']) for(const x of before[k]) {
+    const name=lower(x.name)
+    need(![...tables,...roles,names.publisher,names.solution].map(lower).includes(name)&&
+      !(['publisher','solution'].includes(k)&&(/^talon/.test(name)||lower(x.prefix??'')==='talon')),'EXISTS')
+  }
+}
+function changes(before,after,names,partial=false) {
+  const wanted={table:tables,publisher:[names.publisher],solution:[names.solution]}
+  const items=[]
+  for(const k of ['table','publisher','solution','role','app','flow','connection','plugin']) {
+    const code='AFTER_'+k.toUpperCase()
+    const extra=after[k].filter(x=>!before[k].some(y=>x.id===y.id))
+    const expected=wanted[k]??[]
+    need(before[k].every(x=>after[k].some(y=>equal(x,y))),k==='app'?'AFTER_TIME':code)
+    need(extra.length<=expected.length && new Set(extra.map(x=>x.name)).size===extra.length &&
+      extra.every(x=>expected.includes(x.name)),code)
+    if(!partial) need(extra.length===expected.length,k==='table'?'AFTER_TWO':code)
+    for(const {id,name} of extra) items.push({id,name,kind:k,operation:'make tables'})
+  }
+  return items
+}
+
+export function kit(io) {
+  const {store}=io
+  const get=k=>store.get(k),put=(k,v)=>store.put(k,v)
+  const live=async()=>{
+    need(typeof io.inventoryNow==='function','INVENTORY')
+    return checkedInventory(await io.inventoryNow())
+  }
+  const pending=()=>get('installation')?.status==='started'
+  async function noPartial() {
+    if(!pending()) return
+    put('after',await live())
+    throw new Refusal('INSTALL_OUTSTANDING')
+  }
+  async function report(fn) {
+    const state={started:false}
+    let status='DONE',code='OK'
+    try { await store.lock(()=>fn(state)) }
+    catch(e) {
+      code=e instanceof Refusal||e.code==='LOCKED'?e.code:'INTERNAL'
+      status=state.started?'FAILED':'STOPPED'
+    }
+    io.log(outcome(status,code))
+    return {status,code,tell:status==='FAILED'||code==='WINDOWS_DEFAULT_CHANGED'}
+  }
+  function inputs(s,pins,make=false) {
+    const folder=rootOf(io),pin=get('built')
+    need(pin,'RUNTIME_MISSING')
+    let {files}=readZones(io,s,pin)
+    const {tenant,environment,url}=pins.destination
+    const target=JSON.stringify({tenant,environment,url})
+    if(make) need(text(files[s.target])===target,'NOT_APPROVED')
+    io.write(s.target,target)
+    files=readZones(io,s,pin).files
+    need(text(files[s.target])===target,'TARGET_CHANGED')
+    const names=json(files[s.names]),rows=json(files[s.tables])
+    need(!sweep({names:JSON.stringify(names)},{refuse:io.refuse,values:Object.values(pins.values),
+      short:signinDomain(pins.values).split('.')[0]}).length,'PRIVATE_TABLE')
+    need(Object.keys(names).every(k=>['prefix','solution','publisher','optionPrefix'].includes(k)) &&
+      names.prefix==='talon' && [names.publisher,names.solution].every(x=>/^Talon[a-z0-9 -]+$/i.test(x)),'TABLE')
+    checkTables(rows,pins,s,io.refuse)
+    const stamp=fingerprint({pins,folder,pin,files:Object.keys(files).sort().map(k=>[k,digest(files[k])])})
+    return {folder,stamp,rows,names,target}
+  }
+  function approved(input,before,look) {
+    need(before?.data,'INVENTORY')
+    need(ageOK(io.now(),before.time),'STALE')
+    need(look?.folder===input.folder && look.passed,'LOOK')
+    need(input.stamp===look.stamp,'NOT_APPROVED')
+    available(checkedInventory(before.data),input.names)
+    return fingerprint({input,before,look})
+  }
+  async function propose() {
+    return store.lock(async()=>{
+      await noPartial()
+      gateOf(io)
+      const input=inputs(get('spec'),current(io),true)
+      const before={time:io.now(),data:await live()}
+      const token=approved(input,before,get('look'))
+      put('before',before)
+      put('approval',{token,used:false})
+      return token
+    })
+  }
+  async function confirmPartial(confirm) {
+    return store.lock(async()=>{
+      const j=get('installation')
+      need(pending() && j.binding===fingerprint(current(io)),'INSTALL_OUTSTANDING')
+      const after=await live()
+      const items=changes(j.before,after,j.names,true)
+      need(await confirm(structuredClone(items))===true,'NOT_APPROVED')
+      remember(io,items)
+      put('after',after)
+    })
+  }
+  function card() {
+    return report(async()=>{
+      await noPartial()
+      gateOf(io)
+      const pins=current(io)
+      need(io.sitting && get('built')?.offline,'CARD')
+      windows(io)
+      const prompt='Choose your test admin '+pins.accounts.A.signin+'. Your work account may also appear. '+
+        'Do not choose it. Choose “No, sign in to this app only”. If you see anything else, including device '+
+        'registration or management, stop and click nothing more. Tell me so I can take over.'
+      need(await io.show(prompt)===true,'CARD')
+      put('card',{time:io.now(),sitting:io.sitting,binding:fingerprint(pins)})
+    })
+  }
+  async function invoke(state,s,pins,op,box,token,launch=false) {
+    const signed=op!=='offline',make=op==='make'
+    const gate=signed?gateOf(io):null
+    const probe=gate?.laterCalls==='unknown'&&!launch
+    const binding=fingerprint(pins)
+    let device
+    if(signed) {
+      need(get('built')?.offline,'RUNTIME_MISSING')
+      device=windows(io)
+      if(launch) need(gate.laterCalls==='unknown','CONSOLE')
+      if(probe) need(op==='look'&&get('launch')?.binding===binding&&!get('launch').probed,'LATER_CALLS_UNKNOWN')
+      else if(!launch) need(box===(gate.laterCalls==='box-each-call'),'CONSOLE')
+      if(box) {
+        need(io.console===true,'CONSOLE')
+        const card=get('card')
+        need(card?.sitting===io.sitting && card.binding===binding && ageOK(io.now(),card.time),'CARD')
+      }
+      need(checkDiscovery(await io.discover(discoveryUrl(signinDomain(pins.values))),pins.values).ok,'DISCOVERY')
+    }
+    const input=inputs(s,pins,make)
+    let before,look
+    if(make) {
+      need(typeof io.inventoryNow==='function' && typeof io.readTables==='function','INVENTORY')
+      const approval=get('approval')
+      need(approval && !approval.used && token===approval.token,'NOT_APPROVED')
+      before=get('before')
+      look=get('look')
+      need(token===approved(input,before,look),'NOT_APPROVED')
+      let fresh
+      try { fresh=await live() }
+      catch(e) {
+        put('approval',{token,used:true})
+        put('look',null)
+        throw e
+      }
+      if(!equal(fresh,before.data)) {
+        put('approval',{token,used:true})
+        put('look',null)
+        throw new Refusal('INVENTORY_MOVED')
+      }
+      need(equal(look,get('look'))&&equal(before,get('before'))&&
+        token===approved(inputs(get('spec'),current(io),true),before,look),'NOT_APPROVED')
+    }
+    const args=argsFor(op,pins,s,box)
+    const direct=programs(io,s,false,box)
+    checkArguments(args,op,current(io),s,box)
+    need(equal(current(io),pins),'BINDING_MISMATCH')
+    if(signed) {
+      need(equal(gateOf(io),gate),'GATE')
+      need(windows(io)===device,'WINDOWS_DEFAULT_CHANGED')
+      if(box) {
+        const card=get('card')
+        need(card?.sitting===io.sitting && card.binding===binding && ageOK(io.now(),card.time),'CARD')
+        put('card',null)
+      }
+      if(launch) put('launch',null)
+      if(probe) put('launch',{binding,probed:true})
+    }
+    if(make) {
+      put('approval',{token,used:true})
+      put('installation',{status:'started',before:before.data,binding,names:input.names,token})
+    }
+    put('look',null)
+    state.started=true
+    let result,after,error
+    try { result=await direct(args) } catch { error=new Refusal(make?'INSTALL_INTERRUPTED':'TOOL') }
+    if(make) {
+      after=await live()
+      put('after',after)
+    }
+    if(signed) need(windows(io)===device,'DEVICE_CHANGED')
+    const files=readZones(io,s,get('built')).files
+    need(text(files[s.target])===input.target,'TARGET_CHANGED')
+    need(inputs(s,pins,true).stamp===input.stamp,'ZONE')
+    if(op==='offline' && (error||result?.status!==0)) {
+      state.started=false
+      throw new Refusal('RUNTIME_MISSING')
+    }
+    if(error) throw error
+    const raw=result.stdout+'\n'+(result.stderr??'')
+    io.saveKit(privateNote(raw,[...Object.values(pins.values),...Object.values(pins.destination)]))
+    try { checkOutput(result,pins,s,op,!get('installation')&&!launch) }
+    catch(e) {
+      if(probe && e.code==='SIGNIN_NEEDED') {
+        put('gate',{...gate,laterCalls:'box-each-call',laterCallsSeenOn:io.now()})
+        state.started=false
+      }
+      throw e
+    }
+    if(launch) put('launch',{binding,probed:false})
+    else if(op==='look') {
+      if(probe) put('gate',{...gate,laterCalls:'held',laterCallsSeenOn:io.now()})
+      if(!get('installation')) put('look',{folder:input.folder,stamp:input.stamp,passed:true,nonce:randomUUID()})
+    }
+    if(make) {
+      const additions=changes(before.data,after,input.names)
+      compareTables(input.rows,await io.readTables())
+      remember(io,additions)
+      put('installation',{status:'done',token,checked:'before and after only'})
+    }
+  }
+  function run(argv,token) {
+    return report(async state=>{
+      await noPartial()
+      const s=get('spec')
+      const [first,next]=argv
+      const box=first==='signin',launch=box&&argv.length===1
+      const op=launch?'look':box?calls.find(x=>s.modes[x]===next):first
+      need(Array.isArray(argv)&&calls.includes(op)&&argv.length===(box&&!launch?2:1)&&
+        !(box&&op==='offline')&&(token===undefined||op==='make'),'ARGUMENTS')
+      if(box&&!launch) need(gateOf(io).laterCalls==='box-each-call','CONSOLE')
+      try { await invoke(state,s,current(io),op,box,token,launch) }
+      catch(e) {
+        // A detected substitution must not become good by restoring the
+        // old bytes. Re-approval requires a new look, even after a stop.
+        if(op==='make' && token && token===get('approval')?.token && !get('approval').used) {
+          put('approval',{token,used:true})
+          put('look',null)
+        }
+        throw e
+      }
+    })
+  }
+
+  function prepare() {
+    return report(async state=>{
+      await noPartial()
+      need(!get('built')&&!get('download'),'ALREADY_BUILT')
+      const s=get('spec'),pins=current(io),folder=rootOf(io)
+      gateOf(io)
+      need(s.archives.length>=2&&['sdk','runtime'].every(k=>s.archives.some(x=>x.kind===k&&x.checksum))&&
+        equal(s.archives,await io.archives()),'TOOLS_CHANGED')
+      readZones(io,s,null,'empty')
+      const deps=await io.libraryList()
+      const feed=feedFor(deps)
+      io.write(s.feed,feed)
+      const direct=programs(io,s,true)
+      const outside=structuredClone(await io.outside())
+      async function tool(args) {
+        const result=await direct(args)
+        need(equal(outside,await io.outside()),'OUTSIDE')
+        io.saveKit(privateNote(result.stdout+'\n'+(result.stderr??''),Object.values(pins.values)))
+        need(result.status===0&&!result.stderr?.trim()&&!result.timedOut,'TOOL')
+        return result.stdout
+      }
+      const sdk=await tool(['--list-sdks']),runtime=await tool(['--list-runtimes'])
+      const has=(lines,title,where)=>lines.split(/\r?\n/).some(line=>{
+        const match=/^(.*?) \[(.+)\]$/.exec(line)
+        return match && match[1]===title && path.normalize(match[2])===path.join(folder,s.tools,where)
+      })
+      need(has(sdk,s.sdk,'sdk')&&/^8\./.test(s.runtime)&&has(runtime,'Microsoft.NETCore.App '+s.runtime,
+        'shared/Microsoft.NETCore.App')&&(!s.desktop||has(runtime,'Microsoft.WindowsDesktop.App '+s.runtime,
+        'shared/Microsoft.WindowsDesktop.App')),'RUNTIME_MISSING')
+      const start=readZones(io,s,null,'empty')
+      need(text(start.files[s.feed])===feed,'ZONE')
+      put('download',{time:io.now(),libraries:fingerprint(deps)})
+      state.started=true
+      await tool(['restore',s.project,'--configfile',s.feed,'--use-lock-file','--lock-file-path',s.lock,
+        '-p:NuGetAudit=false','-p:BaseIntermediateOutputPath='+path.join(folder,'obj')+'\\'])
+      const restored=readZones(io,s,null,'restored')
+      need(text(restored.files[s.feed])===feed,'ZONE')
+      checkLock(restored.files[s.lock],deps)
+      const pin={packages:restored.packages,lock:digest(restored.files[s.lock]),feed:digest(feed),spec:fingerprint(s)}
+      await tool(['build',s.project,'--no-restore','-c','Release','--output',path.join(folder,'bin'),
+        '-p:RestoreLockedMode=true','-p:BaseIntermediateOutputPath='+path.join(folder,'obj')+'\\'])
+      const built=readZones(io,s,pin,'built')
+      put('built',{...pin,program:built.program,offline:false})
+      await invoke(state,s,pins,'offline',false)
+      put('built',{...get('built'),offline:true})
+    })
+  }
+  return {prepare,card,run,propose,confirmPartial}
+}
+
+// Interactive entry only. No executable path or extra argument comes from
+// the command line. The private launch record contains no executable code.
+// A process without the guarded browser cannot substitute a saved inventory.
+export async function consoleRun(argv,io) {
+  if(!io.console || argv[0]!=='signin') {
+    io.log(outcome('STOPPED','CONSOLE'))
+    return {status:'STOPPED',code:'CONSOLE'}
+  }
+  return kit(io).run(argv,io.approvedToken)
+}
+function consoleInputs() {
+  need(process.platform==='win32' && process.stdin.isTTY && process.stdout.isTTY,'CONSOLE')
+  const root=path.normalize('D:/raptor-work/398-db-limits')
+  const store=privateStore(path.join(root,'private'))
+  const config=store.get('console')
+  need(config?.sitting && path.isAbsolute(config.settings) && path.isAbsolute(config.hosting),'PRIVATE')
+  const paths={project:fileURLToPath(new URL('../../../',import.meta.url)),hosting:config.hosting,
+    source:path.join(root,'harness-src'),stage:path.join(root,'harness'),tools:path.join(root,'kit-run')}
+  return {...diskKit(paths.tools,path.join(root,'results')),paths,store,
+    sitting:config.sitting,approvedToken:config.approvedToken,now:Date.now,
+    log:line=>process.stdout.write(line+'\n'),
+    readPrivate:()=>readFileSync(config.settings,'utf8'),
+    refuse:store.get('spec').forbidden,
+    async discover(address) {
+      const response=await fetch(address,{redirect:'error',credentials:'omit',signal:AbortSignal.timeout(20000)})
+      need(response.ok,'DISCOVERY')
+      return response.text()
+    },
+  }
+}
+if(import.meta.main) {
+  Promise.resolve().then(()=>consoleRun(process.argv.slice(2),consoleInputs())).then(result=>{
+    process.exitCode=result.status==='DONE'?0:1
+  }).catch(error=>{
+    process.stdout.write(outcome('STOPPED',error instanceof Refusal?error.code:'PRIVATE')+'\n')
+    process.exitCode=1
+  })
+}
+

@@ -1,0 +1,178 @@
+// Private file names, program vocabulary and reviewed digests are data on D.
+// No project or hosting tree is scanned to find them.
+import { win32 as path } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
+import { readdirSync, readFileSync, lstatSync, realpathSync, writeFileSync, mkdirSync } from 'node:fs'
+import { isDeepStrictEqual as equal } from 'node:util'
+import { isInside } from '../pa-publish-lib.mjs'
+import { digest, fingerprint, need } from './limits-lib.mjs'
+
+const switches={
+  DOTNET_GENERATE_ASPNET_CERTIFICATE:'false',DOTNET_ADD_GLOBAL_TOOLS_TO_PATH:'false',
+  DOTNET_CLI_TELEMETRY_OPTOUT:'1',DOTNET_NOLOGO:'1',DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE:'1',
+  DOTNET_MULTILEVEL_LOOKUP:'0',
+}
+export function settings(os,folder,build) {
+  const {SystemRoot,windir,USERPROFILE,APPDATA,LOCALAPPDATA}=os
+  need([SystemRoot,windir,USERPROFILE,APPDATA,LOCALAPPDATA].every(x=>x && path.isAbsolute(x)),'SETTINGS')
+  const env={SystemRoot,windir,PATH:path.join(SystemRoot,'System32')+';'+SystemRoot}
+  if(!build) return {...env,USERPROFILE,APPDATA,LOCALAPPDATA}
+  const home=path.join(folder,'.home'),store=path.join(folder,'.nuget'),temp=path.join(folder,'.tmp')
+  return {...env,...switches,USERPROFILE:home,APPDATA:path.join(home,'Roaming'),LOCALAPPDATA:path.join(home,'Local'),
+    DOTNET_CLI_HOME:home,NUGET_PACKAGES:path.join(store,'packages'),NUGET_HTTP_CACHE_PATH:path.join(store,'cache'),
+    NUGET_PLUGINS_CACHE_PATH:path.join(store,'plugins'),NUGET_SCRATCH:path.join(store,'scratch'),TEMP:temp,TMP:temp}
+}
+export function checkSettings(env,os,folder,build) {
+  need(equal(env,settings(os,folder,build)),'SETTINGS')
+}
+export function safePath(name) {
+  return typeof name==='string' && name.split('/').every(part=>part && !/[. ]$|[\\:*?"<>|\x00-\x1f]/.test(part)
+    && !/^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i.test(part))
+}
+export function rootOf(io) {
+  const folder=io.paths.tools
+  need(/^D:[\\/].+/i.test(folder) && path.normalize(folder).toLowerCase()===
+    path.normalize(io.realpath(folder)).toLowerCase(),'FOLDER')
+  for(const k of ['stage','project','source','hosting']) {
+    const p=io.paths[k]
+    for(const dir of [p,io.realpath(p)]) need(!isInside(path.normalize(folder),path.normalize(dir))&&
+      !isInside(path.normalize(dir),path.normalize(folder)),'FOLDER')
+  }
+  need(!io.parents(folder).some(name=>/^(?:power\.config\.json|Directory\.Build\..*|global\.json|nuget\.config)$/i.test(name)),
+    'PARENT_CONFIG')
+  return folder
+}
+const inside=(name,prefix)=>name.startsWith(prefix+'/')
+export function treeHash(files,prefixes) {
+  return fingerprint(Object.keys(files).filter(k=>prefixes.some(p=>inside(k,p))).sort().map(k=>[k,digest(files[k])]))
+}
+export function readZones(io,s,pin,phase='run') {
+  rootOf(io)
+  const ours=[s.names,s.target,s.tables,s.feed,s.lock]
+  need([...ours,s.project,s.binary,s.tool,s.source,s.packages,s.tools,...Object.keys(s.sources)].every(safePath)
+    && new Set(ours.map(x=>x.toLowerCase())).size===ours.length && inside(s.tool,s.tools)
+    && path.basename(s.tool).toLowerCase()==='dotnet.exe' && inside(s.binary,'bin') && s.binary.endsWith('.dll')
+    && s.packages==='.nuget' && Object.hasOwn(s.sources,s.project),'ZONE')
+  const protectedTrees=[s.tools,s.packages,'bin','obj','.home','.tmp']
+  for(const name of ours) {
+    const lower=name.toLowerCase()
+    need(!protectedTrees.some(p=>inside(lower,p.toLowerCase())||lower===p.toLowerCase()) &&
+      !Object.keys(s.sources).some(k=>k.toLowerCase()===lower),'ZONE')
+  }
+  const files=io.tree()
+  const forbidden=new Set(['power.config.json','package.json','node_modules',...s.forbidden].map(x=>x.toLowerCase()))
+  for(const name of Object.keys(files)) {
+    need(safePath(name),'ZONE')
+    if(inside(name,s.tools)||inside(name,s.packages)||inside(name,'bin')||inside(name,'obj')) continue
+    need(!name.split('/').some(x=>forbidden.has(x.toLowerCase())||/\.(?:ps1|cmd|bat|vbs|sh|js|exe)$/i.test(x)),'ZONE')
+    if(ours.includes(name)) continue
+    if(inside(name,s.source)) need(Object.hasOwn(s.sources,name),'SOURCE_CHANGED')
+    else need(inside(name,'.home')||inside(name,'.tmp'),'ZONE')
+  }
+  for(const [name,hash] of Object.entries(s.sources))
+    need(inside(name,s.source)&&Object.hasOwn(files,name)&&digest(files[name])===hash,'SOURCE_CHANGED')
+  need(Object.hasOwn(files,s.tool)&&treeHash(files,[s.tools])===s.toolTree,'TOOLS_CHANGED')
+  const packages=treeHash(files,[s.packages]),program=treeHash(files,['bin','obj'])
+  if(phase==='empty') need(!Object.hasOwn(files,s.lock)&&
+    !Object.keys(files).some(k=>['bin','obj',s.packages].some(p=>inside(k,p))),'NOT_EMPTY')
+  if(pin) {
+    need(pin.spec===fingerprint(s),'SOURCE_CHANGED')
+    need(pin.packages===packages && files[s.lock] && digest(files[s.lock])===pin.lock,'PACKAGE_CHANGED')
+    need(pin.feed===digest(files[s.feed]??''),'ZONE')
+    if(phase==='run') need(pin.program===program && Object.hasOwn(files,s.binary),'PROGRAM_CHANGED')
+  }
+  return {files,packages,program}
+}
+
+// A reviewed dependency closure includes the targeting packs, not just
+// package references from the project. Source mapping excludes unlisted ids.
+export function feedFor(deps) {
+  need(Array.isArray(deps) && deps.filter(x=>x.kind==='direct').length===3 &&
+    deps.some(x=>x.kind==='pack') && new Set(deps.map(x=>x.name.toLowerCase())).size===deps.length,'LIBRARY')
+  for(const x of deps) need(/^[a-z0-9_.-]+$/i.test(x.name)&&/^\d+(?:\.\d+){1,3}$/.test(x.version)
+    && (x.publisher==='Microsoft'||x.name==='Newtonsoft.Json') &&
+    ['direct','dependency','pack'].includes(x.kind)&&Array.isArray(x.requires)&&
+    x.requires.every(n=>deps.some(y=>y.name===n)),'LIBRARY')
+  return '<configuration><packageSources><clear/><add key="Approved" value="https://api.nuget.org/v3/index.json"/>'+
+    '</packageSources><packageSourceMapping><clear/><packageSource key="Approved">'+
+    deps.map(x=>'<package pattern="'+x.name+'"/>').join('')+'</packageSource></packageSourceMapping></configuration>'
+}
+export function checkLock(raw,deps) {
+  const groups=JSON.parse(String(raw)).dependencies
+  const seen=new Set()
+  for(const group of Object.values(groups)) for(const [name,item] of Object.entries(group)) {
+    need(deps.some(d=>d.name===name && d.version===item.resolved),'LIBRARY')
+    seen.add(name)
+  }
+  need(deps.filter(x=>x.kind==='direct').every(x=>seen.has(x.name)),'LIBRARY')
+}
+
+export function runDirect(program,args,{cwd,env,interactive=false}) {
+  need(path.isAbsolute(program)&&isInside(program,cwd)&&path.basename(program).toLowerCase()==='dotnet.exe' &&
+    (!interactive||process.stdin.isTTY&&process.stdout.isTTY),'CONSOLE')
+  const result=spawnSync(program,args,{cwd,env,shell:false,windowsHide:!interactive,
+    stdio:[interactive?'inherit':'ignore','pipe','pipe'],encoding:'utf8',maxBuffer:16*1024*1024})
+  need(!result.error && !result.signal,'TOOL')
+  return {status:result.status,stdout:result.stdout,stderr:result.stderr}
+}
+export function windowsStatus() {
+  const result=spawnSync(path.join(process.env.SystemRoot,'System32','dsregcmd.exe'),['/status'],
+    {shell:false,windowsHide:true,encoding:'utf8',timeout:15000})
+  need(!result.error && result.status===0 && !result.stderr,'WINDOWS_DEFAULT_CHANGED')
+  return result.stdout
+}
+
+// Only the isolated run folder is writable. Refuse links before reading a
+// single child, including during the post-call check.
+export function diskKit(folder,results) {
+  const root=realpathSync.native(folder)
+  need(path.normalize(folder)===root && /^D:\\/i.test(root) && /^D:\\/i.test(results) &&
+    !isInside(results,root),'FOLDER')
+  return {
+    direct:runDirect,windowsStatus,env:process.env,realpath:realpathSync.native,
+    console:Boolean(process.stdin.isTTY && process.stdout.isTTY),
+    parents(){
+      const names=[]
+      for(let dir=path.dirname(root);;dir=path.dirname(dir)){
+        names.push(...readdirSync(dir))
+        if(dir===path.dirname(dir)) return names
+      }
+    },
+    tree(){
+      const result=Object.create(null)
+      function walk(dir,prefix){
+        for(const name of readdirSync(dir)){
+          const file=path.join(dir,name),key=prefix+name
+          const stat=lstatSync(file)
+          need(!stat.isSymbolicLink()&&safePath(key),'ZONE')
+          if(stat.isDirectory()) {
+            need(!/^(?:node_modules|plugins)$/i.test(name)||/^(?:bin|obj|\.tools|\.nuget)\//.test(key),'ZONE')
+            walk(file,key+'/')
+          } else {
+            need(stat.isFile() && stat.nlink===1,'ZONE')
+            result[key]=readFileSync(file)
+          }
+        }
+      }
+      walk(root,'')
+      return result
+    },
+    write(name,data){
+      need(safePath(name),'ZONE')
+      const file=path.join(root,name)
+      need(isInside(realpathSync.native(path.dirname(file)),root),'ZONE')
+      try {
+        const stat=lstatSync(file)
+        need(stat.isFile()&&!stat.isSymbolicLink()&&stat.nlink===1,'ZONE')
+      } catch(e) { if(e.code!=='ENOENT') throw e }
+      writeFileSync(file,data,{flush:true})
+    },
+    saveKit(note){
+      const dir=path.join(results,'kit')
+      mkdirSync(dir,{recursive:true})
+      need(realpathSync.native(dir)===dir,'FOLDER')
+      writeFileSync(path.join(dir,randomUUID()+'.txt'),note,{flag:'wx',mode:0o600})
+    },
+  }
+}

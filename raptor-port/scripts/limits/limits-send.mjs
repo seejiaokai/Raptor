@@ -327,6 +327,7 @@ async function send(io,ctx,tool,args) {
 
 async function execute(io,cmd,ctx) {
   const { op,arg,first,addition } = cmd
+  need(io.store.get('installation')?.status !== 'started','INSTALL_OUTSTANDING')
   const paths = folders(io)
   const pins = current(io)
   const v = pins.values
@@ -476,7 +477,15 @@ async function execute(io,cmd,ctx) {
     clean(after)
     need(hashFiles(after.files) === s.tree,moved)
     need(ours(find(latest,s.pin),v) && equal(latest.filter(a => a.id !== s.pin),apps.filter(a => a.id !== s.pin)),'APP_DELTA')
-    if (op === 'share') need(find(latest,s.pin).version === find(apps,s.pin).version,'APP_DELTA')
+    if (op === 'share') {
+      need(find(latest,s.pin).version === find(apps,s.pin).version,'APP_DELTA')
+      const list = io.store.get('ledger') ?? []
+      const id = pins.accounts[arg].directory
+      if (!list.some(x => x.kind === 'sharing' && x.id === id && x.app === s.pin)) {
+        list.push({ kind:'sharing', id, name:arg, app:s.pin, operation:'share' })
+        io.store.put('ledger',list)
+      }
+    }
     if (op === 'push') {
       s.published = s.approved
       delete s.verified
