@@ -86,14 +86,24 @@ export function tryWriter(root, name) {
   try {
     renameSync(stage,lock)
     // Once published, no cleanup failure can replay or undo the change.
-    return function release(attempt = 0) {
-      try { remove(join(lock,owner)); remove(lock) }
+    // Cleanup has no deadline (ownership plan R6, D4030): while this process
+    // lives its entry reads as a live writer to every chat, so giving up after a
+    // set number of tries (read 6: a 2.65 s denial outlasted twenty) blocked the
+    // record for everyone. Retry off the driver, slowing to about a second, with
+    // one schedule per entry however often release is called, and one log line.
+    let done = false, scheduled = false, warned = false
+    const attempt = n => {
+      scheduled = false
+      if (done) return
+      try { remove(join(lock,owner)); remove(lock); done = true }
       catch (e) {
-        if (!attempt) return release(1)
-        if (attempt === 20) return console.error('Cannot release PC writer: '+e.message)
-        setTimeout(release,Math.min(200,attempt*10),attempt+1).unref()
+        if (!n) return attempt(1)
+        if (!warned) { warned = true; console.error('Cannot release PC writer yet, still retrying: '+e.message) }
+        scheduled = true
+        setTimeout(attempt,Math.min(1000,n*10),n+1).unref()
       }
     }
+    return function release() { if (!done && !scheduled) attempt(0) }
   } catch (e) {
     remove(join(stage,owner))
     remove(stage)

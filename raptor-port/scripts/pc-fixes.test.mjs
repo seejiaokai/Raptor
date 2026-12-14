@@ -2487,3 +2487,88 @@ test('R5 7 a refused child port cannot leave successful history',async t=>{
   for(const fn of process.listeners('exit'))if(fn.name==='recordPassedWalk')fn(0)
   assert.equal(fs.existsSync(join(root,'history.jsonl')),false)
 })
+
+// Ownership plan (D4030), piece 1: a finished writer keeps retrying its own cleanup
+// for as long as its process lives — read 6 found a 2.65 s denial outlasting the old
+// twenty attempts, after which every chat saw a live writer for ever.
+const writerDenied = (t, root, state) => patch(t, fs, 'rmdirSync', orig => path => {
+  if (state.denied && String(path).startsWith(join(root,'writer.lock'))) {
+    state.tries++
+    throw Object.assign(Error('sharing violation'), { code: 'EPERM' })
+  }
+  return orig(path)
+})
+test('P1 A1 writer cleanup outlasts a 2.65 s denial, then the record works for everyone', async t => {
+  const { pc, root } = fixture(t)
+  const state = { denied: true, tries: 0 }
+  writerDenied(t, root, state)
+  const b = await pc.request(light)
+  assert.equal(b.answer, 'GRANTED')
+  assert.ok(fs.existsSync(join(root,'writer.lock')), 'the denied cleanup leaves the writer entry')
+  await sleep(2650)
+  state.denied = false
+  const by = Date.now() + 1500
+  while (fs.existsSync(join(root,'writer.lock')) && Date.now() < by) await sleep(20)
+  assert.equal(fs.existsSync(join(root,'writer.lock')), false, 'entry still there 1.5 s after the denial cleared')
+  assert.equal(pc.touch(b.id), true, 'the same process renews')
+  const source = `import {createPC} from './scripts/pc-places.mjs'
+    const pc=createPC({sample:async()=>0,busy:async()=>false})
+    console.log((await pc.request({type:'walk',places:1})).answer)`
+  const out = await new Promise((res,rej)=>cp.execFile(process.execPath,['--input-type=module','-e',source],
+    (e,o,err)=>e?rej(Error(err||e.message)):res(o.trim())))
+  assert.equal(out, 'GRANTED', 'a second real process books')
+})
+test('P1 A2 a denial lasting 30 s is still being retried, with one log line', async t => {
+  const root = fs.mkdtempSync(join(tmpdir(), 'pc-writer-'))
+  t.after(() => fs.rmSync(root, { recursive:true, force:true }))
+  const state = { denied: true, tries: 0 }
+  writerDenied(t, root, state)
+  const lines = []
+  patch(t, console, 'error', () => (...a) => lines.push(a.join(' ')))
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  tryWriter(root, 'writer')()
+  for (let ms = 0; ms < 30_000; ms += 100) t.mock.timers.tick(100)
+  const before = state.tries
+  for (let ms = 0; ms < 2_000; ms += 100) t.mock.timers.tick(100)
+  assert.ok(state.tries > before, 'no retry after 30 s')
+  assert.equal(lines.filter(l => /PC writer/.test(l)).length, 1, lines.join('\n'))
+  state.denied = false
+  for (let ms = 0; ms < 2_000; ms += 100) t.mock.timers.tick(100)
+  assert.equal(fs.existsSync(join(root,'writer.lock')), false)
+})
+test('P1 A3 two releases of one entry keep one retry schedule', async t => {
+  const root = fs.mkdtempSync(join(tmpdir(), 'pc-writer-'))
+  t.after(() => fs.rmSync(root, { recursive:true, force:true }))
+  const state = { denied: true, tries: 0 }
+  writerDenied(t, root, state)
+  patch(t, console, 'error', () => () => {})
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const release = tryWriter(root, 'writer')
+  release(); release()
+  for (let ms = 0; ms < 60_000; ms += 100) t.mock.timers.tick(100)
+  const before = state.tries
+  for (let ms = 0; ms < 10_000; ms += 100) t.mock.timers.tick(100)
+  // One schedule capped near 1 s makes about ten tries in ten seconds; two make about twenty.
+  assert.ok(state.tries - before <= 12, 'tries in 10 s: ' + (state.tries - before))
+  assert.ok(state.tries - before >= 5, 'still retrying: ' + (state.tries - before))
+  state.denied = false
+  for (let ms = 0; ms < 2_000; ms += 100) t.mock.timers.tick(100)
+  assert.equal(fs.existsSync(join(root,'writer.lock')), false)
+})
+test('P1 A4 three seconds of denied cleanup never pause the driver over 20 ms', async t => {
+  const root = fs.mkdtempSync(join(tmpdir(), 'pc-writer-'))
+  t.after(() => fs.rmSync(root, { recursive:true, force:true }))
+  const state = { denied: true, tries: 0 }
+  writerDenied(t, root, state)
+  patch(t, console, 'error', () => () => {})
+  tryWriter(root, 'writer')()
+  let worst = 0, last = performance.now()
+  const timer = setInterval(() => { const now = performance.now(); worst = Math.max(worst, now - last - 5); last = now }, 5)
+  await sleep(3000)
+  clearInterval(timer)
+  state.denied = false
+  await sleep(1200)
+  t.diagnostic('worst driver lateness ' + worst.toFixed(1) + ' ms')
+  assert.ok(worst < 20, 'driver paused ' + worst.toFixed(1) + ' ms')
+  assert.equal(fs.existsSync(join(root,'writer.lock')), false)
+})
