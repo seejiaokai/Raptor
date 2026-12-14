@@ -157,7 +157,7 @@ sign-in lasts on a managed phone; speed under their network and shared load (mea
 
 ## Left out on purpose (both)
 
-Raptor's real tables and the IT side's kit (the database step, D1749); a server-enforced lock (D1751); the screens and
+Raptor's real tables (the database step, D1749) — the IT side's kit, left out here, builds the practice tables since his D4042 and D4043 (14 Dec 26), so it is tried after all; a server-enforced lock (D1751); the screens and
 words of the day lock; Undo of adding a person, archive, restore, delete or a posting (D350); a scheduler who is not an
 admin (D785); splitting the database by squadron (D2209); problems only in stored data (D56); Android; plug-ins and
 outside connectors; Power Apps push alerts and email alerts (Teams first, D2602).

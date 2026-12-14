@@ -70,7 +70,12 @@ and a fresh Astra session (D4003); results — the host reproduces every claimed
 1. **Three practice tables, never more (D3402):** `talon_day`, `talon_item`, `talon_event` with the columns both
    designers proposed, merged. **No results table** (Astra: a fourth exceeds the ruling; both: writing results per call
    distorts the races and fails on the narrow roles). Records a try itself needs — the "started / finished" record of
-   C3, take-over asks — go in `talon_event`.
+   C3, take-over asks — go in `talon_event`. **Built by the IT side's own deployment kit from a practice table file
+   (D4042, D4043; its sign-in D4045)** — only its table program, run from a folder on D that holds no app, wrapped by
+   the stops; the kit's own scripts (which end in an app publish) never run. The table file and the kit's details stay
+   on D, never in the project (D4044's reading of D1530); the wrapper's plan is the Fable plan's amendment 2
+   (`D:/raptor-work/400/fable-plan-amendment2.md`, private). The kit's own limits (it sets no unique keys, fixed date
+   kinds, links that refuse a parent's delete) are findings for the report, never quiet changes to the tries.
 2. **Four test roles:** a copy of the IT side's described basic role, labelled an approximation; append-only on
    `talon_event`; own rows only on `talon_item`; none. Roles add up, so before each switch the old one is removed and
    one allowed and one refused action are run to show the new one took (Astra).
