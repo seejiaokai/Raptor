@@ -456,7 +456,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 
 ### [LW-UNDO-LANDING-GAPS] Where an Undo on the Leave War lands — the gaps the D672 row fix left (filed 13 Dec 26, chat 376) — OPEN
 
-**His D4022 (14 Dec 26, chat 394) — who does the rest of this job:** Astra alone — plans and builds round 13, rewords any rule line or words, and a fresh Astra session reads blind; no Fable, no Opus reader (a one-off; the handoff's Fable plan and build are set aside for it).
+**His D4023 (14 Dec 26, chat 394; replaces D4022) — who does the rest of this job:** Astra alone — plans and builds round 13, rewords any rule line or words, and a fresh Astra session reads blind; no Fable, no Opus reader; only if a fault round 13 meant to close comes back, a fresh Fable reviews, blind, before the next fix (a one-off; the handoff's Fable plan and build are set aside for it).
 
 **His D4013 (13 Dec 26, chat 388) — to build, fix round 13:** an Undo or Redo pressed while Approvals is up starts the list afresh from the records, as on opening Approvals — the lines decided earlier in the visit leave; the step's own request shows as it now stands (pending, or lit with its buttons working), outlined in blue and in view; a lit line's figures are as they stand now. It replaces rounds 10–12's keeping of the visit's lines after an Undo (the merge that three rounds of reads found faults in); round 12's fixes that do not depend on that merge stay (the period-removal Undo leaving the survivor writable, Auto-approve's decisions recognised, Approve all under a filter, the one device-pixel rule, the new-period crash). Drawing: https://claude.ai/artifact/TBe5HVrCmkNZXtpHXnDtnS.
 
