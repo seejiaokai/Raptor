@@ -35,7 +35,7 @@ amendment 2 carries what you need).
 ## The kit, in short (from amendment 2 and the rulings)
 
 The IT side's deployment kit builds tables from a table file with a small .NET program. It signs in through Windows'
-own account broker; with `--account` and `--object-id` passed it checks the signed-in database user's directory object
+own account broker; with its two identity arguments passed it checks the signed-in database user's directory object
 id before any write. Its own scripts end in an app publish with no off switch, so only its .NET program is run, from a
 run folder on D that holds no app. D4043: a private copy of Microsoft's .NET building tools in the test's folder on D,
 nothing installed in Windows, the folder deleted at the end. D4045: he signs in himself in Windows' box as the test
