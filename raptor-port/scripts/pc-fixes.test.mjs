@@ -2681,3 +2681,177 @@ test('P2 B7 a build with an unconfirmable delayed grant runs uncounted', async t
   assert.ok(messages.some(m => /uncounted/i.test(m)), messages.join('\n'))
   hold.finish()
 })
+
+// Ownership plan (D4030), piece 3: one way to end a walk. Places return only on a
+// confirmed shutdown: a natural end or `await finishWalk(code)`; a process.exit once
+// every browser is closed (a synchronous, bounded release); or a crash, through the
+// preload's listener. Anything else waits out the 15 minutes. Read 6: walks that
+// exited at once kept their places until expiry.
+const walkHead = `import {launchWalk} from './scripts/handpass/walk-late.mjs'
+import {createPC} from './scripts/pc-places.mjs'
+import {EventEmitter} from 'node:events'
+const pc=createPC({sample:async()=>0,busy:async()=>false})
+// Like Playwright 1.62, close() resolves only after 'disconnected' has fired. 'late'
+// models the opposite order; 'hang' a close that never completes.
+const make=hang=>{const b=new EventEmitter();b.close=async()=>{
+  if(hang==='late'){setTimeout(()=>b.emit('disconnected'),5);return}
+  if(hang)return new Promise(()=>{})
+  await new Promise(r=>setTimeout(r,5));b.emit('disconnected')};return b}
+const open=hang=>launchWalk(null,{launch:async()=>make(hang)},{},pc,async()=>({close:async()=>{}}))
+`
+const runWalk = (body, { preload = false, env = {} } = {}) => cp.spawnSync(process.execPath,
+  [...(preload ? ['--import', './scripts/pc-browser.mjs'] : []), '--input-type=module', '-e', walkHead + body],
+  { encoding: 'utf8', timeout: 20000, env: { ...process.env, ...env }, windowsHide: true })
+const passedRuns = root => {
+  const f = join(root, 'history.jsonl')
+  return fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse).filter(e => e.passed).length : 0
+}
+test('P3 C1 a walk that closes its two browsers and exits at once returns everything', async t => {
+  const { pc, root } = fixture(t)
+  const r = runWalk(`const a=await open(),b=await open();await a.close();await b.close();process.exit(0)`, { env: { WALK_BROWSERS: '2' } })
+  assert.equal(r.status, 0, r.stderr)
+  assert.equal(pc.snapshot().free, 12)
+  assert.deepEqual(pc.snapshot().ports, [])
+  assert.equal(passedRuns(root), 1)
+})
+test('P3 C2 the release at exit outlasts a busy writer and two failed writes', async t => {
+  const { pc, root, dir } = fixture(t)
+  const go = join(dir, 'go'), ready = join(dir, 'ready')
+  const child = cp.spawn(process.execPath, ['--input-type=module', '-e', walkHead + `
+    import fs from 'node:fs'
+    import {syncBuiltinESMExports} from 'node:module'
+    const a=await open();await a.close()
+    fs.writeFileSync(${JSON.stringify(ready)},'')
+    while(!fs.existsSync(${JSON.stringify(go)}))await new Promise(r=>setTimeout(r,5))
+    const rename=fs.renameSync;let failed=0
+    fs.renameSync=(x,y)=>{if(String(y).endsWith('places.json')&&failed<2){failed++;throw Object.assign(Error('busy'),{code:'EBUSY'})};return rename(x,y)}
+    syncBuiltinESMExports()
+    process.exit(0)`], { env: process.env, windowsHide: true, timeout: 20000 })
+  let err = ''; child.stderr.on('data', d => err += d)
+  // Listen before waiting: a child that fails early must not leave this test hanging.
+  const closed = once(child, 'close')
+  const by = Date.now() + 10000
+  while (!fs.existsSync(ready) && child.exitCode === null && Date.now() < by) await sleep(10)
+  const unlock = tryWriter(root, 'writer')
+  fs.writeFileSync(go, '')
+  await sleep(50)
+  unlock()
+  assert.equal((await closed)[0], 0, err)
+  assert.equal(pc.snapshot().free, 12)
+  assert.deepEqual(pc.snapshot().ports, [])
+  assert.equal(passedRuns(root), 1)
+})
+test('P3 C3 the same ending with exit 1 returns everything and records no pass', async t => {
+  const { pc, root } = fixture(t)
+  const r = runWalk(`const a=await open();await a.close();process.exit(1)`)
+  assert.equal(r.status, 1, r.stderr)
+  assert.equal(pc.snapshot().free, 12)
+  assert.equal(passedRuns(root), 0)
+})
+test('P3 C4 await finishWalk(0) with a browser open closes it, returns everything, and nothing after it runs', async t => {
+  const { pc, root } = fixture(t)
+  const r = runWalk(`const {finishWalk}=await import('./scripts/handpass/walk-late.mjs')
+    await open();await finishWalk(0);console.log('AFTER')`)
+  assert.equal(r.status, 0, r.stderr)
+  assert.doesNotMatch(r.stdout, /AFTER/)
+  assert.equal(pc.snapshot().free, 12)
+  assert.deepEqual(pc.snapshot().ports, [])
+  assert.equal(passedRuns(root), 1)
+})
+test('P3 C5 a failure set as exitCode survives finishWalk() and records no pass', async t => {
+  const { pc, root } = fixture(t)
+  const r = runWalk(`const {finishWalk}=await import('./scripts/handpass/walk-late.mjs')
+    await open();process.exitCode=1;await finishWalk()`)
+  assert.equal(r.status, 1, r.stderr)
+  assert.equal(pc.snapshot().free, 12)
+  assert.equal(passedRuns(root), 0)
+})
+test('P3 C7 a browser that never confirms its close keeps its place until expiry', async t => {
+  const { pc, advance } = fixture(t)
+  const r = runWalk(`const {finishWalk}=await import('./scripts/handpass/walk-late.mjs')
+    await open(true);await finishWalk(0)`)
+  assert.equal(r.status, 0, r.stderr)
+  assert.equal(pc.snapshot().free, 11)
+  advance(16 * minute)
+  assert.equal(pc.snapshot().free, 12)
+})
+for (const [label, crash] of [['a thrown error', `setTimeout(()=>{throw Error('boom')},10);await new Promise(()=>{})`],
+  ['an unhandled rejection', `Promise.reject(Error('boom'));await new Promise(()=>{})`],
+  ['a rejected top-level await', `await Promise.reject(Error('boom'))`]])
+  test('P3 C11 with the preload, ' + label + ' with two browsers open returns everything and exits 1', async t => {
+    const { pc } = fixture(t)
+    const r = runWalk(`await open();await open();const keep=setInterval(()=>{},1000);` + crash, { preload: true, env: { WALK_BROWSERS: '2' } })
+    assert.equal(r.status, 1, r.stderr)
+    assert.match(r.stderr, /boom/)
+    assert.equal(pc.snapshot().free, 12)
+    assert.deepEqual(pc.snapshot().ports, [])
+  })
+test('P3 C11 a second error during the crash shutdown exits at once', async t => {
+  fixture(t)
+  const started = Date.now()
+  const r = runWalk(`await open(true);setTimeout(()=>{throw Error('boom')},10);setTimeout(()=>{throw Error('second-boom')},200);await new Promise(()=>{})`, { preload: true })
+  assert.equal(r.status, 1, r.stderr)
+  assert.match(r.stderr, /second-boom/)
+  // Well inside the 3 s wait for a close that never comes.
+  assert.ok(Date.now() - started < 2500, 'took ' + (Date.now() - started) + ' ms')
+})
+test('P3 C11 a crash after every browser is closed returns everything and records no pass', async t => {
+  const { pc, root } = fixture(t)
+  const r = runWalk(`const a=await open();await a.close();setTimeout(()=>{throw Error('boom')},10);await new Promise(()=>{})`, { preload: true })
+  assert.equal(r.status, 1, r.stderr)
+  assert.match(r.stderr, /boom/)
+  assert.equal(pc.snapshot().free, 12)
+  assert.equal(passedRuns(root), 0)
+})
+test('P3 C11 a script with its own crash listener keeps it: ours does nothing and the places are held', async t => {
+  const { pc } = fixture(t)
+  const r = runWalk(`process.on('uncaughtException',e=>{console.error('mine '+e.message);setTimeout(()=>process.exit(5),50)})
+    await open();await open();setTimeout(()=>{throw Error('boom')},10);await new Promise(()=>{})`, { preload: true, env: { WALK_BROWSERS: '2' } })
+  assert.equal(r.status, 5, r.stderr)
+  assert.match(r.stderr, /mine boom/)
+  assert.equal(pc.snapshot().free, 10)
+})
+test('P3 C11 once the last group has ended a crash behaves as plain Node', async t => {
+  fixture(t)
+  const r = runWalk(`const {endWalks}=await import('./scripts/pc-places.mjs')
+    const a=await open();await a.close();await endWalks(0)
+    setTimeout(()=>{throw Error('boom')},10);await new Promise(()=>{})`, { preload: true })
+  assert.equal(r.status, 1, r.stderr)
+  assert.match(r.stderr, /Node\.js v/)
+})
+test('P3 C3b a caught refusal, then a clean exit, returns everything and records no pass', async t => {
+  const { pc, root } = fixture(t)
+  const r = runWalk(`const a=await open();try{await open()}catch{};await a.close();process.exit(0)`)
+  assert.equal(r.status, 0, r.stderr)
+  assert.equal(pc.snapshot().free, 12)
+  assert.equal(passedRuns(root), 0)
+})
+test('P3 C1b a browser that reports disconnect only after close returns keeps its place at an immediate exit', async t => {
+  const { pc, advance } = fixture(t)
+  const r = runWalk(`const a=await open('late');await a.close();process.exit(0)`)
+  assert.equal(r.status, 0, r.stderr)
+  assert.equal(pc.snapshot().free, 11)
+  advance(16 * minute)
+  assert.equal(pc.snapshot().free, 12)
+})
+test('P3 C11 without the preload a crash leaves the places held', async t => {
+  const { pc } = fixture(t)
+  const r = runWalk(`await open();await open();setTimeout(()=>{throw Error('boom')},10);await new Promise(()=>{})`, { env: { WALK_BROWSERS: '2' } })
+  assert.equal(r.status, 1, r.stderr)
+  assert.equal(pc.snapshot().free, 10)
+})
+test('P3 C12 two groups in one process: each returns on exit only if its browsers are closed', async t => {
+  const { pc } = fixture(t)
+  const r = runWalk(`const other=createPC({sample:async()=>0,busy:async()=>false})
+    const a=await open()
+    // Two owners in one process happen in test processes; without this the second
+    // would join the first group as its child.
+    delete process.env.RAPTOR_WALK_GROUP
+    const b=await launchWalk(null,{launch:async()=>make()},{},other,async()=>({close:async()=>{}}))
+    await a.close()
+    process.exit(0)`)
+  assert.equal(r.status, 0, r.stderr)
+  // The first group closed its browser and returns; the second still had one open.
+  assert.equal(pc.snapshot().free, 11)
+  assert.match(r.stderr, /not confirmed closed/)
+})

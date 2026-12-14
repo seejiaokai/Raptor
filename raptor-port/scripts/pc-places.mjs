@@ -443,6 +443,26 @@ export function createPC(options = {}) {
     }
     if (ticket && (passed || ticket.type === 'light')) record(ticket,passed)
   }
+  // The synchronous form for Node's 'exit' event, which can run no timer or
+  // await (ownership plan R3, D4030): retry the return for about half a second,
+  // pausing the thread between tries, then record as close does.
+  function closeNow(id, passed) {
+    const end = performance.now() + 500
+    let ticket
+    for (;;) {
+      try {
+        ticket = update(held => {
+          const i = held.findIndex(t => t.id === id)
+          if (i >= 0) return held.splice(i, 1)[0]
+        }, false, 0)
+        break
+      } catch (e) {
+        if (performance.now() >= end) throw e
+        pause(10)
+      }
+    }
+    if (ticket && (passed || ticket.type === 'light')) record(ticket, passed)
+  }
   function record(ticket, passed, ended = now()) {
     const light = ticket.type === 'light'
     const ms = ended - ticket.started
@@ -483,7 +503,7 @@ export function createPC(options = {}) {
     }
     return null
   }
-  return { request, book, snapshot, drain, touch, close, estimate, log, lock, branch, record, now, sample, activate,
+  return { request, book, snapshot, drain, touch, close, closeNow, estimate, log, lock, branch, record, now, sample, activate,
     endWalk() { return groups.get(this)?.end?.() } }
 }
 
@@ -532,7 +552,7 @@ export async function startJob(job, pc = createPC(), lost) {
     }
   }, MINUTE)
   timer.unref()
-  const exit = code => finish(job.type === 'light' && code === 0)
+  const exit = code => finishNow(job.type === 'light' && code === 0)
   // Playwright teardown precedes its verdict. Count duration only after
   // both a normal close and a clean script exit.
   const original = ticket
@@ -550,12 +570,20 @@ export async function startJob(job, pc = createPC(), lost) {
     if (abandon) return pc.log('Cannot confirm shutdown. Leaving the booking to expire.')
     return pc.close(original.id,ok,true).catch(e=>pc.log('Could not return place: '+e.message))
   }
+  // For Node's 'exit' event: the same return, synchronous and bounded.
+  function finishNow(ok = true) {
+    if (!ticket) return
+    clearInterval(timer)
+    process.off('exit', exit)
+    ticket = null
+    try { pc.closeNow(original.id, ok) } catch (e) { pc.log('Could not return place: '+e.message) }
+  }
   // An exit handler cannot await browser or child shutdown. An abrupt
   // exit leaves those places to age out without a success entry.
   if (job.type === 'light') process.once('exit', exit)
   // Use needs a confirmation under 14 minutes old: the last minute is kept for
   // stopping workers (ownership plan R4).
-  return { ...ticket, finish, completed, valid:()=>!interrupted && pc.now()-confirmed < EXPIRY-MINUTE }
+  return { ...ticket, finish, finishNow, completed, valid:()=>!interrupted && pc.now()-confirmed < EXPIRY-MINUTE }
 }
 
 export async function startLightJob(kind, pc, children) {
@@ -579,6 +607,54 @@ export async function startLightJob(kind, pc, children) {
 // are collected before the first request, including older direct scripts.
 const groups = new WeakMap()
 let local
+// One way to end a walk (ownership plan R3, D4030). Places return only on a
+// confirmed shutdown: a natural end or finishWalk (awaited); a process.exit
+// once every browser is closed (released synchronously here); or a crash,
+// through the preload's route below. Anything else waits out the 15 minutes.
+const live = new Set()
+let exitHooked = false
+function releaseAtExit(code) {
+  for (const group of [...live]) {
+    live.delete(group)
+    const ticket = group.ticket
+    if (!ticket?.finishNow) continue
+    if (group.open.size || group.uncertain) {
+      console.error(group.open.size+' browser'+(group.open.size === 1 ? '' : 's')+
+        ' not confirmed closed; places held up to 15 minutes. End walks with await finishWalk(code).')
+      continue
+    }
+    // A group already ending may lose its return to the exit; never record a
+    // pass for it here, as its own ending may have registered one.
+    const passed = !group.ending && !code && !group.failed && ticket.valid?.() !== false
+    try { ticket.finishNow(passed) } catch (e) { console.error(e.message) }
+  }
+}
+// The crash route. The preload allows it; it is installed only while a walk
+// group lives, so no other process's crash handling changes. Another
+// uncaughtException listener means that listener decides: do nothing.
+let crashing = false
+function crashRoute(error) {
+  if (process.listenerCount('uncaughtException') > 1) return
+  console.error(error?.stack ?? error)
+  if (crashing) process.exit(1)
+  crashing = true
+  process.exitCode = 1
+  endWalks(1).finally(() => process.exit(1))
+}
+function groupStarted(group) {
+  live.add(group)
+  if (!exitHooked) { exitHooked = true; process.on('exit', releaseAtExit) }
+  if (globalThis[Symbol.for('raptor.crashRoute')] && !process.listeners('uncaughtException').includes(crashRoute))
+    process.on('uncaughtException', crashRoute)
+}
+function groupEnded(group) {
+  live.delete(group)
+  if (!live.size) process.off('uncaughtException', crashRoute)
+}
+// End every walk group of this process, as a natural end does.
+export async function endWalks(code) {
+  await Promise.allSettled([...live].map(group => group.end?.(code)))
+}
 // These older walks retain engines across states. Some also keep a
 // separately scaled Chromium. An explicit count can narrow a partial run.
 function walkPeak(script) {
@@ -613,7 +689,8 @@ function monitor(browser,event,done) {
     return pending ??= close(...args)
   }
   browser.once(event,()=>done(closing))
-  return close && (()=>pending ??= close())
+  // The owner's own close at the end of a walk is a normal close, not a failure.
+  return close && (()=>{ closing = true; return pending ??= close() })
 }
 
 async function childBrowser(key, port) {
@@ -766,8 +843,9 @@ export async function bookWalk(pc = (local ??= createPC()), port) {
       const key = (process.platform === 'win32' ? '\\\\.\\pipe\\' : tmpdir()+'/')+'walk-'+randomUUID()
       group.ticket = ticket
       const pipe = createServer(socket=>acceptChild(group,socket))
-      function end() { return group.ending ??= shutdown() }
-      async function shutdown() {
+      function end(code) { return group.ending ??= shutdown(code) }
+      async function shutdown(code) {
+        const exitCode = (typeof code === 'number' ? code : process.exitCode) ?? 0
         group.stopped = true
         process.off('beforeExit',end)
         pipe.close()
@@ -775,7 +853,6 @@ export async function bookWalk(pc = (local ??= createPC()), port) {
           delete process.env.RAPTOR_WALK_GROUP
           delete process.env.RAPTOR_WALK_PREVIEW
         }
-        const passed = !group.failed && !group.open.size && ticket.valid?.() !== false
         try {
           const stops = await bounded(Promise.allSettled([...group.open].map(async slot=>{
             await slot.close?.()
@@ -791,10 +868,15 @@ export async function bookWalk(pc = (local ??= createPC()), port) {
           try { await bounded(group.preview.then(server=>server.close())) }
           catch (e) { group.uncertain = true; pc.log(e.message) }
         }
-        if (passed && !group.uncertain) ticket.completed?.()
+        // Judged after the closes are confirmed: finishWalk(0) with a browser
+        // still open is a pass once that browser has closed (ownership plan).
+        const passed = !exitCode && !group.failed && !group.uncertain && ticket.valid?.() !== false
+        if (passed) ticket.completed?.()
+        groupEnded(group)
         return ticket.finish(false,group.uncertain)
       }
       group.end = end
+      groupStarted(group)
       process.once('beforeExit',end)
       pipe.listen(key)
       await once(pipe,'listening')

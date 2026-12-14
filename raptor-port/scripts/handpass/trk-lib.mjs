@@ -20,6 +20,8 @@ import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
 import { walkPreview, watchLateness, launchWalk, walkAddress } from './walk-late.mjs'
+// End a walk with await finishWalk(code): it returns the places first (D4030).
+export { finishWalk } from './walk-late.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const ROOT = resolve(HERE, '..', '..')                     // raptor-port/

@@ -5,6 +5,8 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'
 import { walkPreview, watchLateness, launchWalk, walkAddress } from './walk-late.mjs'
+// End a walk with await finishWalk(code): it returns the places first (D4030).
+export { finishWalk } from './walk-late.mjs'
 
 const CHROMIUM = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium'
 const launchOptions = existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {}
