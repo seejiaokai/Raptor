@@ -359,11 +359,6 @@ export async function take(who, { lock = LOCK, everyMs = 30_000, log = console.l
       } finally { stop?.() }
     }
     const s = status(lock)
-    if (s?.owner.startsWith('PC places — shared browsers\n') && !merge) {
-      const { createPC } = await import('./pc-places.mjs')
-      ;(pc ?? createPC({ lock, log })).snapshot()
-      if (!status(lock)) continue
-    }
     // a lock that cannot be broken (a folder still in use) is waited on like any other — never retried without a pause
     const why = breakReason(s)
     if (why === 'gone' && breakLock(lock, s)) { log(`gatelock: broke a lock whose run ended without releasing it — ${s.owner.split('\n')[0]}`); continue }
@@ -496,7 +491,6 @@ async function main() {
     const { livePorts } = await import('./pc-record.mjs')
     const { createPC, processorPercent } = await import('./pc-places.mjs')
     const pc = createPC()
-    if (status()?.owner.startsWith('PC places — shared browsers\n')) pc.snapshot()
     const s = status()
     const left = s ? expectedLeftMs(s, readHistory()) : null
     if (opt('--for-walk')) {

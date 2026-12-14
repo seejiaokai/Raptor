@@ -127,7 +127,9 @@ export function livePorts(base = root()) {
       try {
         const t = read(file)
         if (t.port + '.json' !== name || !Number.isFinite(t.given)) throw Error('Invalid port reservation')
-        if (!t.id && expired(t)) removePort(file, expired)
+        // Any port not tied to a live automatic booking expires at 12 hours,
+        // FULL's old ones too (ownership plan piece 4, D4030).
+        if (!t.automatic && expired(t)) removePort(file, expired)
         else ports.push(t)
       } catch (e) { if (e.code !== 'ENOENT') throw e }
     }

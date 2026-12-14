@@ -123,11 +123,12 @@ test('the lock: a full run needs explicit membership; unrelated builds wait', t 
   assert.match(v.refuse, /gatelock\.mjs" exec "claude\/job — <what>" -- npx vitest run/);
 });
 
-test('Fix2 6 let counted builds retire FULL but keep genuine holds',()=>{
+// Ownership plan piece 4 (D4030): FULL's code is gone, so its shared lock is held like any other.
+test('Fix2 6 a FULL shared lock is held like any other chat\'s',()=>{
   const check=owner=>verdict(call('npm run build'),world({lock:{owner,ageMs:16*60000}}))
   assert.ok(refused(check('PC places — shared browsers\nsession: genuine')))
   assert.ok(refused(check('heavy\nsession: pc-bridge-test')))
-  assert.equal(check('PC places — shared browsers\nsession: pc-bridge-test'),null)
+  assert.ok(refused(check('PC places — shared browsers\nsession: pc-bridge-test')))
 })
 test('Fix2 12 waiting pid cannot admit a heavy command',()=>{
   const lock={owner:'claude/job — unit\nholder-pid: 123\nwaiting: drain',ageMs:1}

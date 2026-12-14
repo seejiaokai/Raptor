@@ -11,7 +11,7 @@ import { spawn, execFile } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync,
   rmdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
-import { LOCK, STALE_MS, status, breakLock, branchName, mySession, membership, portBusy, childAlive, noteChild,
+import { LOCK, STALE_MS, status, branchName, mySession, membership, portBusy, childAlive, noteChild,
   take, keepBeating, releaseIfMine, typicalMs, readHistory } from './gatelock.mjs'
 import { livePorts, liveLight, claimPort, returnPort } from './pc-record.mjs'
 
@@ -143,28 +143,10 @@ async function retryIO(operation, ms = 165) {
   }
 }
 
-export const sharedLock = s => s?.owner.startsWith('PC places — shared browsers\n') &&
-  /^session: pc-bridge-/m.test(s.owner)
-
-// D4020 changeover only. FULL is no longer launched. While its final jobs
-// drain, re-read their last refresh, never copy them into SIMPLE's tickets.
-function changeover(root, lock, time, ports) {
-  const file = join(root, 'bookings.json')
-  const old = read(file)
-  const active = (old?.tickets ?? []).filter(t => t.started != null && time - t.last < EXPIRY)
-  for (const p of ports) {
-    if (p.id && !p.automatic && !active.some(t => (t.reservation ?? t.id) === p.id))
-      returnPort(root, p.port, p.id)
-  }
-  if (!active.length) {
-    // Admission handles an unreadable heavy owner separately from place storage.
-    let s
-    try { s = status(lock) } catch {}
-    if (sharedLock(s)) breakLock(lock, s)
-    if (old) renameSync(file, file + '.retired-' + randomUUID())
-  }
-  return active
-}
+// FULL's changeover code is gone (ownership plan piece 4, D4030): FULL never
+// went live and nothing of it is active on his PC (checked 14 Dec 26). Its
+// shared lock reads as any other old-format lock; its ports expire at 12
+// hours (pc-record.mjs); its record is not read. The go-live check confirms.
 
 export async function processorPercent(readCPU = cpus, wait = sleep) {
   const totals = () => readCPU().reduce(([sum, idle], { times }) =>
@@ -200,16 +182,14 @@ export function createPC(options = {}) {
       const held = data.tickets.filter(t => time - t.last < EXPIRY)
       // A stop can separate the port write from the booking write. Only
       // reclaim our automatic ports, while no other writer can be between them.
-      let previous = []
       if (!quick) {
         const ports = livePorts(root)
-        previous = changeover(root, lock, time, ports)
         for (const port of ports) {
           if (port.automatic && !held.some(t => t.id === port.id)) returnPort(root, port.port, port.id)
         }
       }
       const before = JSON.stringify(held)
-      const result = change(held, time, previous)
+      const result = change(held, time)
       if (held.length !== data.tickets.length || JSON.stringify(held) !== before) {
         try { write(file, { tickets: held }) }
         catch (e) {
@@ -227,23 +207,25 @@ export function createPC(options = {}) {
     }, quick, end)
   }
 
-  function describe(tickets, previous, strict = false) {
+  function describe(tickets, strict = false) {
     const used = new Set(tickets.flatMap(t => t.numbers))
     const available = Array.from({ length: PLACES }, (_, i) => i+1).filter(n => !used.has(n))
-    const held = tickets.concat(previous.map(t => ({ ...t, numbers: available.splice(0, t.places ?? 0) })))
+    const held = tickets
     const tests = held.filter(t => t.type === 'browser').reduce((n,t) => n+t.places,0)
     const light = [...liveLight(root,strict), ...held.filter(t => t.type === 'light')]
     return { held, available, free: available.length, reserve: RESERVE, tests, light }
   }
   function snapshot() {
-    return update((held, _, previous) => ({ ...describe(held, previous), ports: livePorts(root) }))
+    return update(held => ({ ...describe(held), ports: livePorts(root) }))
   }
 
   // Remove both directions together with [LW-TESTS-SETTLE-SWEEP].
   const gridConflict = (job,held) => held.some(t =>
     job.grid && t.type === 'walk' || job.type === 'walk' && t.grid)
 
-  function admission(job, initial = false, retryUntil = 0) {
+  // The one reading of the heavy lock for every job (ownership plan piece 4):
+  // the first check and the check inside the writer are the same call.
+  function admission(job, retryUntil = 0) {
     const { member, live, inside } = membership(() => status(lock,true), process.env.RAPTOR_GATE_HOLDER, log)
     if (inside) return {answer:'INHERITED'}
     if (member === null) {
@@ -251,11 +233,13 @@ export function createPC(options = {}) {
       if (performance.now() < retryUntil) throw Error('Retrying the heavy owner read.')
       return
     }
-    if (!live || (initial && sharedLock(live))) return
+    if (!live) return
     const who = live.owner.split('\n')[0]
     const holder = /^holder-pid: ([1-9]\d*)$/m.exec(live.owner)?.[1]
     if (!holder && !childAlive(live.owner)) {
-      if (job.kind !== 'build') return {answer:'WAIT', who, problem:'unconfirmed heavy owner'}
+      // An old-format idle lock (a hand hold, FULL's shared lock): wait,
+      // named, never aborting; a build goes on, counted, as before.
+      if (job.kind !== 'build') return {answer:'WAIT', who}
       log('Cannot confirm a heavy run by ' + who + '. Continuing the build.')
       return
     }
@@ -266,8 +250,8 @@ export function createPC(options = {}) {
   // started in the gap. Check again and identify the running command
   // under the very same writer used for that build's final decision.
   function activate(key) {
-    update((held, _, previous) => {
-      if (held.length || previous.length || liveLight(root,true).length)
+    update(held => {
+      if (held.length || liveLight(root,true).length)
         throw new InvalidBooking('PC occupied. Retry the manual heavy command when free.')
       if (!noteChild(process,lock,key)) throw new InvalidBooking('Cannot confirm the manual heavy owner.')
     })
@@ -288,8 +272,7 @@ export function createPC(options = {}) {
     const wanted = light ? 0 : job.places ?? 1
     if (!light && (!Number.isInteger(wanted) || wanted < 1 || wanted > PLACES)) throw new InvalidBooking('Expected 1–12 browsers')
     const wait = { answer:'WAIT' }
-    // Recheck the old shared hold inside update, after changeover.
-    const blocked = admission(job,true,retryUntil)
+    const blocked = admission(job,retryUntil)
     if (blocked) return blocked
     if (!light && await retryIO(sample) > 90) return wait
     const candidates = []
@@ -308,11 +291,11 @@ export function createPC(options = {}) {
         candidates.push(...batch.filter((_,i) => !used[i]))
       }
     }
-    const admit = (held, time, previous) => {
+    const admit = (held, time) => {
       // A heavy run takes the old lock BEFORE draining under this same mutex.
-      const blocked = admission(job,false,retryUntil)
+      const blocked = admission(job,retryUntil)
       if (blocked) return blocked
-      const state = describe(held, previous, true)
+      const state = describe(held, true)
       const places = capacity(job,state)
       if (places === null) {
         if (light) wait.who = lightHolders(state.light,time)
@@ -377,10 +360,10 @@ export function createPC(options = {}) {
     // missed capacity read here too, then check the heavy lock last.
     const recent = path => retryIO(()=>(read(path)?.tickets ?? [])
       .filter(t=>t.started != null && now()-t.last < EXPIRY),500).catch(()=>[])
-    const [held,previous] = await Promise.all([recent(file),recent(join(root,'bookings.json'))])
+    const held = await recent(file)
     const blocked = admission(job)
     if (blocked) return blocked
-    const state = describe(held,previous)
+    const state = describe(held)
     const places = capacity(job,state)
     if (places === null) return {answer:'WAIT',who:job.type==='light' ? lightHolders(state.light,now()) : undefined}
     log('Running '+(job.kind || job.type)+' uncounted: '+error.message)
@@ -474,7 +457,7 @@ export function createPC(options = {}) {
   async function drain(wait = sleep) {
     let said = false
     const end = now() + STALE_MS
-    while (update((held, _, previous) => held.length || previous.length || liveLight(root,true).length)) {
+    while (update(held => held.length || liveLight(root,true).length)) {
       if (now() >= end) throw Error('PC still occupied. Retry the heavy command.')
       if (!said) log('Waiting for browsers and light jobs to finish.')
       said = true

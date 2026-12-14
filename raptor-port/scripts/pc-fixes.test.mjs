@@ -573,28 +573,9 @@ function reserve(root,port,extra={}) {
   fs.mkdirSync(join(root,'ports'),{recursive:true})
   fs.writeFileSync(join(root,'ports',port+'.json'),JSON.stringify({port,given:Date.now(),...extra}))
 }
-test('S2 retired FULL shared lock clears before the first build', async t => {
-  const {pc,lock,root,advance} = fixture(t)
-  fullRecord(root,[{...walk,started:pc.now(),last:pc.now(),places:1}])
-  tryTake('PC places — shared browsers',lock,null,null,'pc-bridge-test')
-  assert.equal((await pc.request(walk)).answer,'WAIT')
-  advance(16*60000)
-  assert.equal((await pc.request(light)).answer,'GRANTED')
-  assert.equal(status(lock),null)
-  tryTake('heavy',lock,process.pid)
-  assert.equal((await pc.request(light)).answer,'WAIT')
-})
-test('S2 FULL record-only light holds back a heavy check', async t => {
-  const {pc,root,advance} = fixture(t)
-  fullRecord(root,[{...light,id:'a',started:pc.now(),last:pc.now(),recordOnly:true,places:0}])
-  let waits = 0
-  await pc.drain(async () => {
-    assert.equal(pc.snapshot().light.length,1)
-    advance(16*60000)
-    assert.equal(++waits,1)
-  })
-  assert.equal(waits,1)
-})
+// Two FULL changeover tests ('S2 retired FULL shared lock clears before the first build',
+// 'S2 FULL record-only light holds back a heavy check') left with FULL's code (ownership
+// plan piece 4, list D): replaced by 'P4 D1 row 8', 'P4 D2', 'P4 D4' and the go-live check.
 test('S2 orphan FULL ports return, separate previews stay', async t => {
   const {pc,root} = fixture(t)
   fullRecord(root,[])
@@ -2997,4 +2978,106 @@ test('P3 C6d a child crash with the preload closes its browser and the owner sta
   await pc.endWalk()
   assert.equal(pc.snapshot().free, 12)
   assert.equal(recorders(), before + 1)
+})
+
+// Ownership plan (D4030), piece 4: one reading of the heavy lock, FULL's code out
+// (the planner's spec, D:/raptor-work/394/p4-spec.md). One admission check for every
+// job; an old-format idle lock makes walks and light jobs other than a build wait,
+// named, never aborting; FULL's lock and record are read like any other.
+const P4 = { walk: { type: 'walk' }, build: { type: 'light', kind: 'build' },
+  unit: { type: 'light', kind: 'unit' }, install: { type: 'light', kind: 'install' } }
+const deadPid = () => cp.spawnSync(process.execPath, ['-e', '']).pid
+function liveChild(t) {
+  const c = cp.spawn(process.execPath, ['-e', 'setTimeout(()=>{},60000)'], { windowsHide: true })
+  t.after(() => c.kill())
+  return c.pid
+}
+const appendChild = (lock, pid) => fs.appendFileSync(join(lock, 'owner.txt'), 'child-pid: ' + pid + '\n')
+const rows = [
+  ['1 no lock', () => {}, { walk: 'GRANTED', build: 'GRANTED', unit: 'GRANTED', install: 'GRANTED' }],
+  ['2 a live launcher', (t, lock) => tryTake('heavy', lock, process.pid), 'WAIT'],
+  ['3 a dead launcher with its command alive', (t, lock) => { tryTake('heavy', lock, deadPid()); appendChild(lock, liveChild(t)) }, 'WAIT'],
+  ['4 launcher and command both dead', (t, lock) => { tryTake('heavy', lock, deadPid()); appendChild(lock, deadPid()) }, 'GRANTED'],
+  ['5 a draining launcher', (t, lock) => tryTake('heavy', lock, process.pid, null, 'one', true), 'WAIT'],
+  ['6 an old idle hand lock', (t, lock) => tryTake('by hand', lock), { walk: 'WAIT', build: 'GRANTED', unit: 'WAIT', install: 'WAIT' }],
+  ['7 an old hand lock with a live command', (t, lock) => { tryTake('by hand', lock); appendChild(lock, liveChild(t)) }, 'WAIT'],
+  ['8 FULL\'s shared lock', (t, lock) => tryTake('PC places — shared browsers', lock, null, null, 'pc-bridge-test'), { walk: 'WAIT', build: 'GRANTED', unit: 'WAIT', install: 'WAIT' }],
+  ['9 an old hand lock aged past two hours', (t, lock) => { tryTake('by hand', lock); const ago = new Date(Date.now() - 121 * minute); fs.utimesSync(lock, ago, ago); fs.utimesSync(join(lock, 'owner.txt'), ago, ago) }, 'GRANTED'],
+]
+for (const [label, setup, expect] of rows)
+  test('P4 D1 row ' + label, async t => {
+    const { pc, lock } = fixture(t)
+    await setup(t, lock)
+    for (const [name, job] of Object.entries(P4)) {
+      const want = typeof expect === 'string' ? expect : expect[name]
+      const got = await pc.request(job)
+      assert.equal(got.answer, want, label + ', ' + name + ': ' + JSON.stringify(got))
+      // Waiting on a lock is named and never an error that ends the wait.
+      if (got.answer === 'WAIT') assert.equal(got.problem, undefined, label + ', ' + name + ': ' + got.problem)
+    }
+  })
+test('P4 D1 row 5b a draining launcher holds even this process when it inherits the number', async t => {
+  const { pc, lock } = fixture(t)
+  tryTake('heavy', lock, process.pid, null, 'one', true)
+  process.env.RAPTOR_GATE_HOLDER = String(process.pid)
+  assert.equal((await pc.request(P4.walk)).answer, 'WAIT')
+})
+test('P4 D1 row 10 an unreadable owner: non-build jobs wait with the problem, a build goes on', async t => {
+  const { pc, lock } = fixture(t)
+  fs.mkdirSync(lock)
+  for (const name of ['walk', 'unit', 'install']) {
+    const got = await pc.request(P4[name])
+    assert.equal(got.answer, 'WAIT', name)
+    assert.ok(got.problem, name)
+  }
+  assert.equal((await pc.request(P4.build)).answer, 'GRANTED')
+})
+test('P4 D1 row 11 an unreadable owner with an inherited number counts as inside', async t => {
+  const { pc, lock } = fixture(t)
+  fs.mkdirSync(lock)
+  process.env.RAPTOR_GATE_HOLDER = '12345'
+  for (const job of Object.values(P4)) assert.equal((await pc.request(job)).answer, 'INHERITED')
+})
+for (const kind of ['walk', 'unit'])
+  test('P4 D2 a ' + kind + ' waits on an old idle hand lock without aborting, and goes when it is gone', async t => {
+    const { pc, lock } = fixture(t)
+    tryTake('by hand', lock)
+    const waits = onWait(t, n => { if (n === 6) fs.rmSync(lock, { recursive: true, force: true }) })
+    const hold = await startJob(P4[kind], pc)
+    assert.ok(hold.id, 'not granted')
+    assert.ok(waits() >= 6)
+    hold.finish()
+  })
+test('P4 D3 a live run holds a build and a unit file until it is released', async t => {
+  const { pc, lock } = fixture(t)
+  tryTake('heavy', lock, process.pid)
+  const waits = onWait(t, n => { if (n === 3) fs.rmSync(lock, { recursive: true, force: true }) })
+  const build = await startJob(P4.build, pc)
+  assert.ok(build.id && waits() >= 3)
+  build.finish()
+})
+test('P4 D4 FULL\'s record is not read', async t => {
+  const { pc, root } = fixture(t)
+  fullRecord(root, [{ ...walk, id: 'w', started: pc.now(), last: pc.now(), places: 4, numbers: [1, 2, 3, 4] },
+    { ...light, id: 'l', started: pc.now(), last: pc.now(), places: 0, numbers: [] }])
+  assert.equal(pc.snapshot().free, 12)
+  assert.equal(pc.snapshot().light.length, 0)
+  assert.equal((await pc.request({ type: 'walk', places: 12 })).answer, 'GRANTED')
+})
+test('P4 D4b drain does not wait for FULL\'s record', async t => {
+  const { pc, root } = fixture(t)
+  fullRecord(root, [{ ...light, id: 'l', started: pc.now(), last: pc.now(), recordOnly: true, places: 0, numbers: [] }])
+  let waited = 0
+  await pc.drain(async () => { waited++; throw Error('drain waited on FULL') })
+  assert.equal(waited, 0)
+})
+test('P4 D5 a FULL port expires at 12 hours like a hand-reserved one, and other ports stay', async t => {
+  const { pc, root } = fixture(t)
+  reserve(root, 4641, { id: 'full-old', given: Date.now() - 13 * 60 * minute })
+  reserve(root, 4642, { id: 'full-new', given: Date.now() - 60 * minute })
+  reserve(root, 4643, { given: Date.now() - 60 * minute })
+  const grant = await pc.request(walk)
+  const ports = pc.snapshot().ports.map(p => p.port)
+  assert.ok(!ports.includes(4641), 'a 13-hour FULL port stayed')
+  assert.ok(ports.includes(4642) && ports.includes(4643) && ports.includes(grant.port), ports.join(','))
 })

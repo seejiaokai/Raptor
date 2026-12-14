@@ -26,7 +26,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { LOCK, holderGone, membership, status } from '../../raptor-port/scripts/gatelock.mjs'
-import { browserRequest, sharedLock } from '../../raptor-port/scripts/pc-places.mjs'
+import { browserRequest } from '../../raptor-port/scripts/pc-places.mjs'
 import { npmCommand, npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
 
 const MAIN = /^(main|master)$/;
@@ -469,7 +469,8 @@ function lockVerdict(step, deps, tool, warn) {
   const mine = !!(member && cur && first.split(' — ')[0].trim() === cur &&
     (!session || !owner || owner === 'unknown' || session === owner));
   // Counted commands re-read FULL's bookings and retire only the shared hold.
-  if (need === 'free' && (!live || mine || sharedLock(live))) return null;
+  // FULL's shared lock is held like any other chat's (ownership plan piece 4, D4030).
+  if (need === 'free' && (!live || mine)) return null;
   if (need === 'held' && mine) return null;
   const who = `${cur || '<branch>'} — <what>`;
   const gl = `${((deps.top && deps.top(step.cwd)) || '<repo>').replace(/\\/g, '/')}/raptor-port/scripts/gatelock.mjs`;
