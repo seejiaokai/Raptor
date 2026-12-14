@@ -35,6 +35,7 @@ In every report, OIL is earned leave — time off banked, never pay or money [D2
 - Also of it: the scheduler's rulings stay one file [D611, D802, D976, D1944]; switching off one of his own settings stays his, and the skill-notes short form stands in for the full skill [D969, D976, D1740]; a Leave War job opens the scheduler's or People & accounts' page by hand before changing what either governs, nothing a job must read cut [D1949, D1960, D68, D1735, D1973]; the skills written here and the design guide are tightened with no rule dropped, outside skills as brought in [D1975, D1976, D1978, D1979, D1982].
 - The handoff file keeps only the newest gate count; each older one moves whole to its archive file [D1733].
 - Check all his messages for missed rulings before the first closing save, done report or handoff, then only new messages [D4058].
+- Point to the shipping rules for when his "merge live" is needed and the recording rules for where to keep decisions about one screen's look. Match bug-check reminders to the chosen size. Use ordinary letters and watch for technical words creeping back into long replies [D4063, D4064, D4065, D4066].
 
 ## Models and readers
 - Opus 5.5 plans and builds, the big features ahead included, except the high-risk work Fable plans or builds and the small fixes Sonnet may build, below; what Codex plans or builds, Opus reads; the chat that wrote a piece never reads it — a fresh, blind Opus reader may read code Opus wrote [D67, D353, D590, D601, D790, D3471, D903, D1761, D2085, D2258, D2440, D3472].
