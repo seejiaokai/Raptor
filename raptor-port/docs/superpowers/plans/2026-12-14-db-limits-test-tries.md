@@ -38,7 +38,8 @@ is red-teamed by Astra and a fresh Opus before anything is built (D3402).
   in, noted). Security roles copied from the IT side's description of their basic role, plus a few narrower ones to see
   what the database itself can hold.
 - **One test user given a mail address different from its sign-in name** — without it the email check proves nothing,
-  since in a fresh test tenant the two are the same (F:E2, A:I1).
+  since in a fresh test tenant the two are the same (F:E2, A:I1). Set by his own clicks, the agent naming each page
+  (his yes, D4034, 14 Dec 26).
 - Pin and record the library, CLI and player versions; the connector rules as D3387; the iPhone for every phone try.
 
 ## The tries — 39, grouped
@@ -138,7 +139,7 @@ Priority: **must** (shapes the tables or a feature), **should**, **could**. Hour
 **Totals, by the higher guess:** must about 105 hours, should about 12, could about 3, plus about 4 of set-up. Astra's
 own guess for its list was about 40 hours in all.
 
-## Proposed order — two rounds
+## The order — two rounds (his yes, D4033, 14 Dec 26)
 
 **Round 1 (decides how saving works and the table shapes; about 57 hours by the higher guess):** G1, C1, C2, C3, C4,
 K1, P2, U2, W1, E1, V1, T1, M1 — then a short report to him, the feature designs not yet built checked against it.
