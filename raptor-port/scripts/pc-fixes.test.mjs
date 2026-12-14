@@ -2058,8 +2058,18 @@ test('P3 a stalled child stopped by the owner records no pass',async t=>{
   finally {await child.close();await parent.close()}
 })
 
+// Run from a folder holding a build (or none): the owner's real preview serves dist/ under it.
+function inFolder(t, marker) {
+  const folder = fs.mkdtempSync(join(tmpdir(), 'pc-build-'))
+  if (marker) { fs.mkdirSync(join(folder,'dist')); fs.writeFileSync(join(folder,'dist','index.html'), '<p>'+marker+'</p>') }
+  const back = process.cwd()
+  process.chdir(folder)
+  t.after(() => { process.chdir(back); fs.rmSync(folder, { recursive:true, force:true }) })
+}
 test('R5 3 shared child requests a usable preview from a direct owner',async t=>{
   const {pc,opts}=fixture(t)
+  // Piece 3b C9 (ownership plan): prove a usable app, not just an answer (read 6 found a 404 passing).
+  inFolder(t, 'raptor-preview-marker')
   const {bookWalk}=await import('./pc-places.mjs')
   process.env.WALK_BROWSERS='2'
   const ticket=await bookWalk(pc)
@@ -2069,7 +2079,8 @@ test('R5 3 shared child requests a usable preview from a direct owner',async t=>
   const address=walkAddress(child)
   assert.equal(address,'http://localhost:'+ticket.port)
   const response=await fetch(address,{signal:AbortSignal.timeout(3000)})
-  await response.text()
+  assert.equal(response.status,200)
+  assert.match(await response.text(),/raptor-preview-marker/)
   await child.close()
   await browser.close()
   await pc.endWalk()
@@ -2885,4 +2896,33 @@ test('P3 C12 two groups in one process: each returns on exit only if its browser
   // The first group closed its browser and returns; the second still had one open.
   assert.equal(pc.snapshot().free, 11)
   assert.match(r.stderr, /not confirmed closed/)
+})
+
+// Ownership plan (D4030), piece 3b C10: with no build in the folder, the owner refuses
+// with "Build first" before any browser opens, never serving an empty 404 preview.
+test('P3 C10a a child asking for a preview with no build is refused and no browser opens', async t => {
+  const { pc, opts } = fixture(t)
+  inFolder(t)
+  const lines = []
+  patch(t, console, 'error', orig => (...a) => { lines.push(a.join(' ')); return orig(...a) })
+  const { bookWalk } = await import('./pc-places.mjs')
+  process.env.WALK_BROWSERS = '2'
+  const ticket = await bookWalk(pc)
+  const browser = makeBrowser()
+  await ticket.track(browser, 'disconnected')
+  let launched = 0
+  const counting = { launch: async () => { launched++; return makeBrowser() } }
+  await assert.rejects(launchWalk(null, counting, {}, createPC(opts)))
+  assert.equal(launched, 0)
+  assert.ok(lines.some(l => /Build first/.test(l)), lines.join('\n'))
+  await assert.rejects(fetch('http://localhost:' + ticket.port, { signal: AbortSignal.timeout(1500) }))
+  await browser.close()
+})
+test('P3 C10b an owner with no build is refused with "Build first" and no browser opens', async t => {
+  const { pc } = fixture(t)
+  inFolder(t)
+  let launched = 0
+  const counting = { launch: async () => { launched++; return makeBrowser() } }
+  await assert.rejects(launchWalk(null, counting, {}, pc), /Build first/)
+  assert.equal(launched, 0)
 })

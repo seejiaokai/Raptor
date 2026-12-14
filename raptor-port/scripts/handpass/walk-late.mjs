@@ -3,7 +3,7 @@
 // walk's log and exit status, so step 3 can compare the original logs.
 import { appendFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
-import { bookWalk, ownExclusive, endWalks } from '../pc-places.mjs'
+import { bookWalk, ownExclusive, endWalks, servedBuild } from '../pc-places.mjs'
 
 // End a walk: close its browsers, return its places, then exit with the code
 // (ownership plan R3, D4030). Unlike process.exit with browsers still open,
@@ -31,10 +31,10 @@ export async function launchWalk(base, engine, options, pc, preview) {
     if (!base) {
       if (!ticket) throw Error('Set WALK_PORT to the served port inside a heavy run or on GitHub.')
       const port = ticket.port
-      const server = await ticket.preview(async () => {
-        preview ??= (await import('vite')).preview
-        return preview({ configFile: false, preview: { port: port || 4600, strictPort: !!port } })
-      })
+      // With no injected preview, the real one refuses when there is no build (D4030).
+      const server = await ticket.preview(() => preview
+        ? preview({ configFile: false, preview: { port: port || 4600, strictPort: !!port } })
+        : servedBuild(port))
       if (ticket.port) process.env.RAPTOR_WALK_PREVIEW = String(ticket.port)
       base = 'http://localhost:' + (server.httpServer?.address().port ?? ticket.port)
     }

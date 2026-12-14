@@ -653,6 +653,15 @@ function groupEnded(group) {
   live.delete(group)
   if (!live.size) process.off('uncaughtException', crashRoute)
 }
+// The real preview of a walk (ownership plan piece 3b): with no build in this
+// folder, refuse before any browser opens rather than serve an empty 404 page,
+// which a walk's pictures would then show. Not in servePreview: stand-in
+// previews in tests need no build.
+export async function servedBuild(port) {
+  if (!existsSync(join(process.cwd(), 'dist', 'index.html')))
+    throw new InvalidBooking('Build first: no dist/index.html in this folder. Run npm run build.')
+  return (await import('vite')).preview({ configFile:false, preview:{ port:port || 4600, strictPort:!!port } })
+}
 // End every walk group of this process, as a natural end does.
 export async function endWalks(code) {
   await Promise.allSettled([...live].map(group => group.end?.(code)))
@@ -818,13 +827,16 @@ async function acceptChild(group,socket) {
       validate(group)
       if (message === 'preview' && !group.port) {
         const port = group.ticket.port
-        await servePreview(group,async()=> (await import('vite')).preview({
-          configFile:false, preview:{port:port || 4600,strictPort:!!port}
-        }))
+        await servePreview(group,()=>servedBuild(port))
       }
       validate(group)
       socket.write((group.address || group.ticket.port || group.port || 0)+'\n')
-    } catch { group.failed = true; socket.write('-1\n') }
+    } catch (e) {
+      // The child only hears a refusal; say why here.
+      console.error('Refused a child browser: '+e.message)
+      group.failed = true
+      socket.write('-1\n')
+    }
   })
   socket.write((group.ticket.port || group.address || group.port || 0)+'\n')
 }
