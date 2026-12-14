@@ -155,7 +155,10 @@ the sitting within the next few days. Possible, not certain; the dates in §1 sa
   high-risk build blind before anything is sent; one wrong destination refused first. (Replaces the Q1 text below.)
 - **Q2 → D4041:** the agent clicks, on his test account only, behind the safety stops (as below).
 - **The tables → D4042:** made with the IT side's own kit from a small practice table list (where the kit is on his PC
-  still to be asked); otherwise in Microsoft's pages. §3.1 follows it.
+  still to be asked); otherwise in Microsoft's pages. §3.1 follows it. **Answered 14 Dec 26 (chat 400): D4044 — where the
+  IT side's deployment kit and guide are on his PC; D4043 — the kit run from a private copy of .NET's building tools in
+  the test's folder on D.** §3 and §4 are to be rewritten for the kit, from the fresh Opus helper's read of it
+  (`D:/raptor-work/400/kit-card.md`, private) and the Fable plan's kit slot.
 - **The D2602 clash:** its line now reads "save the limits test's practice try of a Teams message sent from a change,
   on his test account [D3402]".
 
