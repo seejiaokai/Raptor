@@ -11,8 +11,8 @@ three need not be open. What the test tries and how it is run stay in `2026-12-1
 `D:/raptor-work/402/high-risk-plan-v3-private.md`, same section numbers. This file holds made-up values only and no
 word, name, id, file name or hash of the kit: it says "the kit's program", "the kit's table file", "the look call".
 
-**One thing waits on him: Question Q (§4.1), put to him on 15 Dec.** The kit does not sign in, and its wrapper is not
-built, until he answers: A — the kit, behind a Windows check before every signed-in call; B — no kit, the tables made
+**Question Q (§4.1) — answered "A" on 15 Dec 26 (D4052):** the kit, behind the Windows check. Before his answer the
+kit did not sign in and its wrapper was not built; the choices were: A — the kit, behind a Windows check before every signed-in call; B — no kit, the tables made
 through Microsoft's maker pages (D4042's fallback, §4.7). Nothing but his answer opens that gate.
 
 ## 0. Astra's findings — each answered
@@ -304,7 +304,7 @@ a copy kept beside the gate file):
 
 A silent attempt as his work account is permitted by neither D4045 nor D4051, and telling him is not proof. So the
 gate does not open on evidence alone, nor on "he was told": **it opens on his answer to Question Q**, put to him on
-15 Dec 26.
+15 Dec 26 — **answered A (D4052)**; the gate file records his "A" in his words, with the evidence.
 
 - **A — the kit**, with the Windows check below before the sign-in launch and before every signed-in call; and, if a
   later run does not list the test admin, the box on each signed-in call, he signing in each time, the name filled in.
