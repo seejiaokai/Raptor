@@ -3622,3 +3622,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** Each blind read closed the main faults but found new edge cases, most of them from one aim: "count every browser, however it is started". The loop only stopped converging once the host named the aim as the source, asked a fresh reviewer for its view and for a size estimate of chasing every case (4–17 hours, new cases still appearing), and put the scope to the owner; he narrowed it ("usual routes counted, the rest known gaps"), and the next round was small and clean.
 **Suggested improvement:** After a second read that finds as many new faults as it closes, group the findings by the requirement that produces them; where one requirement produces most, put its scope to the owner as a choice — the full requirement with a reviewer's size and risk estimate, or a narrower one with the gaps listed — before another fix round. Keep fixing the faults that stall or break work meanwhile.
 **Principle:** A review loop that does not converge is usually measuring an unbounded requirement, not poor fixes; bound the requirement, with the person who owns it, before spending more rounds.
+
+### Observation 1354: A read-only Codex reader's restricted shell can pass for a product fault
+
+**Status:** OPEN
+**Date:** 14 Dec 26
+**Session context:** Chat 393, [PC-PLACES] step 4 — a fresh Astra's blind read (read-only sandbox) of the SIMPLE booking system's simplification round
+**Skill:** New skill candidate: codex-blind-read (the project's codex-guide "When you read")
+**Type:** open-source
+**Phase/Area:** briefing a read-only reader that runs the code's own system calls
+
+**Issue:** The reader rated "critical" a failure of the Windows process-start enquiry, which its read-only sandbox runs under PowerShell's constrained language mode. The same test passed in the builder's workspace-write sandbox and on the host. The finding still pointed at a real hole (a failed identity check retried silently forever), but its severity and reproduction came from the reader's environment, not the PC's.
+**Suggested improvement:** In a read brief for code that shells out (PowerShell, process queries, file locks), tell the reader its sandbox may restrict those calls and ask it to mark any finding that reproduces only there; the host re-runs such a test in the normal session before rating it.
+**Principle:** A reviewer that executes code in a more restricted environment than production must separate "fails here" from "fails there" before calling something critical.
