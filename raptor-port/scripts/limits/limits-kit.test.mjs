@@ -1,111 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { world, approve, id, mail, cfg } from './fixtures.mjs'
-import { digest, fingerprint, tables, current } from './limits-lib.mjs'
-import { kit, consoleRun, checkArguments, compareTables, settings, checkSettings } from './limits-kit.mjs'
+import { id, mail, cfg } from './fixtures.mjs'
+import { tables, current } from './limits-lib.mjs'
+import { consoleRun, checkArguments, compareTables, settings, checkSettings } from './limits-kit.mjs'
 
-const good='AzureAdJoined : YES\nWamDefaultSet : YES\nWamDefaultAuthority : consumers\nAzureAdPrt : NO'
-const names={prefix:'talon',publisher:'Talon practice',solution:'Talon sample'}
-const definitions=tables.map((name,i)=>({name,ownership:i?'user':'organisation',
-  columns:[{name:'title',length:72},{name:'priority',choices:[1,2]}],
-  links:i?[{to:tables[0],onDelete:'restrict'}]:[]}))
-const host='D:/practice with spaces/tools'
-const os={SystemRoot:'C:\\Windows',windir:'C:\\Windows',USERPROFILE:'C:\\person',
-  APPDATA:'C:\\person\\data',LOCALAPPDATA:'C:\\person\\local',
-  PATH:'C:\\untrusted',CI:'true',PA_CLI_ENVIRONMENT_ID:'wrong',pa_cli_x:'wrong',NUGET_PACKAGES:'C:\\shared',
-  DOTNET_CLI_HOME:'C:\\shared',MSBuildPath:'wrong',CUSTOM_SIGNIN:'wrong'}
-const gate={answer:'A',hisWords:'A',answeredOn:'2026-12-15',
-  evidence:{defaultAccount:'personal',source:'record',readBy:'host',date:'2026-12-15'},laterCalls:'unknown'}
-const modes={offline:'sample-check',look:'sample-read',make:'sample-create',after:'sample-verify'}
-const spec={
-  modes,account:'--person',directory:'--directory',box:'--window',
-  target:'inputs/destination.json',names:'inputs/names.json',tables:'inputs/columns.json',
-  project:'code/sample.csproj',binary:'bin/sample.dll',source:'code',tool:'tools/dotnet.exe',
-  feed:'nuget.config',lock:'code/packages.lock.json',tools:'tools',packages:'.nuget',
-  forbidden:['sample-roles.cs','rights.json','sample-data.json','Plugins'],
-  identity:'person confirmed',needed:'ask again',missing:'absent ',
-  sdk:'10.0.1',runtime:'8.0.9',reserved:['owner'],
-  archives:[{kind:'sdk',checksum:'published1'},{kind:'runtime',checksum:'published2'}],
-  sources:{'code/sample.csproj':digest('project'),'code/sample.cs':digest('source')},
-}
-const deps=['Sample.Core','Sample.Auth','Newtonsoft.Json','Sample.Sub','Sample.Pack'].map((name,i)=>({
-  name,version:'1.0.0',kind:i<3?'direct':i===3?'dependency':'pack',publisher:i===2?'independent':'Microsoft',
-  requires:i===0?['Sample.Sub']:[],
-}))
-const baseTarget={tenant:id(2),environment:id(1),url:'https://practice.example.invalid'}
-const target=JSON.stringify(baseTarget)
-function installed(w) {
-  w.live.table=tables.map((name,i)=>({name,id:id(50+i)}))
-  for(const [i,k] of ['publisher','solution'].entries()) w.live[k].push({id:id(60+i),name:names[k]})
-}
-async function fixture(){
-  const w=world()
-  await approve(w)
-  w.paths.tools=host
-  const files={'code/sample.csproj':'project','code/sample.cs':'source','tools/dotnet.exe':'runtime',
-    'tools/owned.ps1':'approved',[spec.tables]:JSON.stringify(definitions),[spec.target]:target,
-    [spec.names]:JSON.stringify(names)}
-  const privateSpec=structuredClone(spec)
-  privateSpec.toolTree=fingerprint([['tools/dotnet.exe',digest('runtime')],['tools/owned.ps1',digest('approved')]])
-  const record=(key,value)=>w.store.put(key,value)
-  record('spec',privateSpec); record('gate',gate)
-  const live={app:w.inventory,flow:[],role:[],publisher:[],solution:[],table:[],connection:[],plugin:[]}
-  const calls=[],trace=[]
-  Object.assign(w,{files,live,trace,calls,record,env:os,windows:good,clock:2000000,ancestors:[],
-    now:()=>w.clock,tree:()=>({...files}),write:(k,v)=>{files[k]=v},parents:()=>w.ancestors,
-    archives:()=>structuredClone(spec.archives),libraryList:()=>structuredClone(deps),
-    outside:()=>w.external??[],windowsStatus:()=>{trace.push('windows');return w.windows},
-    inventoryNow:()=>{trace.push('inventory');return structuredClone(live)},
-    readTables:()=>{trace.push('compare');return structuredClone(definitions)},
-    sitting:'current',console:true,show:card=>{w.card=card;return true},
-    saveKit:note=>w.results.push(note),
-    async direct(exe,args,options){
-      calls.push({exe,args,options})
-      const cmd=args[0].endsWith('.dll')?args[1]:args[0]
-      trace.push(cmd)
-      let stdout=''
-      if(cmd==='--list-sdks') stdout='10.0.1 ['+host+'/tools/sdk]'
-      if(cmd==='--list-runtimes') stdout=w.runtime??'Microsoft.NETCore.App 8.0.9 ['+host+'/tools/shared/Microsoft.NETCore.App]'
-      if(cmd==='restore') {
-        files[spec.lock]=JSON.stringify({dependencies:{sample:Object.fromEntries((w.locked??deps)
-          .map(x=>[x.name,{resolved:x.version}]))}})
-        files['.nuget/cache/package']='checked'
-      }
-      if(cmd==='build') files[spec.binary]='program'
-      if([modes.look,modes.make,modes.after].includes(cmd)){
-        if(!w.saved) w.triesDefault=true
-        if(w.expired || (!w.saved&&!args.includes(spec.box))) return {status:1,stdout:spec.needed}
-        if(!w.forget) w.saved=true
-        stdout=w.programOutput??[spec.identity,id(7),id(10),mail('one'),...tables.map(x=>spec.missing+x)].join('\n')
-        if(cmd===modes.make) installed(w)
-      }
-      await w.effect?.(cmd)
-      return {status:0,stdout,stderr:''}
-    },
-  })
-  w.k=kit(w)
-  w.resetKit=()=>{calls.length=trace.length=w.logs.length=0;w.triesDefault=false}
-  return w
-}
-async function ok(p) {
-  const r=await p
-  assert.equal(r.code,'OK','fixture step '+r.code)
-  return r
-}
-async function ready(end='approved'){
-  const w=await fixture()
-  await ok(w.k.prepare())
-  if(end!=='offline'){
-    await ok(w.k.card())
-    await ok(w.k.run(['signin']))
-    if(end!=='signed'){
-      await ok(w.k.run(['look']))
-      if(end!=='look') w.token=await w.k.propose()
-    }
-  }
-  w.resetKit()
-  return w
-}
+import {boxed,good,names,definitions,host,os,gate,modes,spec,deps,target,fixture,ok,ready} from './limits-kit-fixture.mjs'
 async function stopped(w,run,code,why='the program started') {
   const r=await run
   assert.equal(r.code,code,why+' ('+r.code+')')
@@ -460,12 +359,11 @@ test('K22 a missing transitive dependency cannot be approved',async()=>{
   w.libraryList=()=>deps.filter(x=>x.kind!=='dependency')
   await stopped(w,w.k.prepare(),'LIBRARY')
 })
-test('K15 card expires during the last inventory read',async()=>{
-  const w=await ready()
-  w.record('gate',{...gate,laterCalls:'box-each-call'})
-  await ok(w.k.card())
+test('K15 card expires during the last inventory read',async t=>{
+  const w=await boxed(t)
+  await w.open()
   w.inventoryNow=()=>{w.clock+=1800000;return w.live}
-  await stopped(w,w.k.run(['signin',modes.make],w.token),'STALE')
+  await stopped(w,consoleRun(['signin',modes.make],w),'READING_STALE')
 })
 test('K17 changing only the Windows default during discovery stops before launch',async()=>{
   const w=await ready()
@@ -530,7 +428,8 @@ test('K20 a private console call without fresh inventory access cannot start cre
   w.record('gate',{...gate,laterCalls:'box-each-call'})
   await ok(w.k.card())
   delete w.inventoryNow
-  await stopped(w,w.k.run(['signin',modes.make],w.token),'INVENTORY')
+  w.approvedToken=w.token
+  await stopped(w,consoleRun(['signin',modes.make],w),'NO_READING')
 })
 test('K20 a mode name is never an argument supplied by the background caller',async()=>{
   const w=await ready()
@@ -584,15 +483,13 @@ test('K20 his console line uses the same checks and never supplies an arbitrary 
   assert.equal(w.calls[0].options.interactive,true)
   assert.equal(w.calls[0].args.at(-1),spec.box)
 })
-test('K20 a fresh interactive creation checks the live inventory under lock',async()=>{
-  const w=await ready()
-  w.record('gate',{...gate,laterCalls:'box-each-call'})
-  await ok(w.k.card())
-  w.approvedToken=w.token
+test('K20 a fresh interactive creation checks the live inventory under lock',async t=>{
+  const w=await boxed(t)
+  await w.open()
   await ok(consoleRun(['signin',modes.make],w))
   assert.equal(w.calls.length,1)
   assert.equal(w.calls[0].options.interactive,true)
-  assert.deepEqual(w.trace.slice(-3),['inventory','windows','compare'])
+  assert.deepEqual(w.trace.slice(-3),['inventory','compare','windows'])
 })
 
 

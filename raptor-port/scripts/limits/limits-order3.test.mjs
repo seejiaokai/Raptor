@@ -101,6 +101,11 @@ for(const [name,plant] of [
   plant(p)
   assert.equal(checkPermissionTable(p).code,'PERMISSION_TABLE','invalid table accepted')
 })
+for(const [key,table,right] of [['C3',day,'C'],['C4',item,'D']]) test('R6 '+key+' missing '+right,()=>{
+  const p=permissionTable()
+  p.tries[key].needs=p.tries[key].needs.filter(([t,r])=>t!==table||r!==right)
+  assert.equal(checkPermissionTable(p).results[key].code,'RIGHTS','try ran without its new right')
+})
 for(const key of ['C3','U2']) test('R5 '+key+' failed group with no proof',()=>{
   assert.deepEqual(groupReady(key,'basic',[]),{code:'SINGLES',verdict:'not tested'},'reported not possible')
 })

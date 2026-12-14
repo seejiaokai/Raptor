@@ -11,10 +11,10 @@ const records = { base:'base.json', pins:'pins.json', initial:'inventories/initi
   state:'approvals/stage.json', ledger:'ledger.json', journal:'journal/publish.json',
   console:'approvals/console.json',spec:'kit-digests.json',gate:'signin-gate.json',card:'approvals/card.json',launch:'journal/launch.json',
   built:'approvals/built.json',download:'journal/download.json',look:'approvals/look.json',
-  approval:'approvals/make.json',installation:'journal/creation.json',removal:'journal/removal.json',
+  readings:'approvals/readings.json',approval:'approvals/make.json',installation:'journal/creation.json',removal:'journal/removal.json',
   before:'inventories/before.json',after:'inventories/after.json' }
 
-// A Windows named pipe is local IPC. The OS drops the exclusive name on a
+// This lock answers no requests. The OS drops the exclusive name on a
 // killed process. A lock file left by that process would block reconciliation.
 export function privateStore(folder) {
   const root = realpathSync.native(folder)
@@ -25,6 +25,7 @@ export function privateStore(folder) {
     return join(root,records[key])
   }
   return {
+    readingPipe:name+'-readings',
     async lock(fn) {
       const server = createServer(socket => socket.destroy())
       await new Promise((accept,reject) => {

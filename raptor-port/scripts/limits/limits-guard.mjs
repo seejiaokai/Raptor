@@ -2,51 +2,25 @@
 // The recognised wire forms are deliberately narrow. A new one needs its
 // own made-up capture and refusal tests before it can pass.
 import { isDeepStrictEqual as equal } from 'node:util'
+import { createServer } from 'node:net'
+import { channel,checkQuestion,fresh,lifetime,match,order,random,signed,verify } from './limits-readings.mjs'
 import { chromium } from 'playwright'
 import { authorizedFlow } from './limits-flows.mjs'
 import { GUID } from '../pa-publish-lib.mjs'
-import { checkPairing, current, fingerprint, need, Refusal, tables, parseLimitsPrivate } from './limits-lib.mjs'
+import { checkPairing, current, fingerprint, need, Refusal, tables, parseLimitsPrivate, gateOf,
+  groups,kinds,same,checkedInventory,remember } from './limits-lib.mjs'
 import { recorder, tries, canonical } from './limits-privacy.mjs'
 
-const groups=['table','publisher','solution','app','role','flow','connection','plugin']
+export { checkedInventory,remember }
 const rows=['create','change','delete','grouped save','seed rows','start flow']
 const setup={
   'make role':'POST','edit role':'PATCH','delete role':'DELETE','give role':'POST','remove role':'DELETE',
   'make flow':'POST','edit flow':'PATCH','switch on':'PATCH','switch off':'PATCH','delete flow':'DELETE',
   'delete made':'DELETE',
 }
-const kinds=['flow','connection','sharing','app','role','table','solution','publisher','windows','tools','profile','build']
 // Only the current removal step can use its caller's lock.
 const removalSteps=new WeakMap()
 const list=io=>io.store.get('ledger')??[]
-const same=(a,b)=>a.kind===b.kind && a.id===b.id && a.name===b.name
-export function remember(io,items) {
-  const ledger=list(io)
-  // V1 adds thousands of rows at each boundary.
-  const index=new Map(ledger.map(x=>[x.kind+':'+x.id,x]))
-  for(const item of items) {
-    need(kinds.includes(item.kind)||item.kind==='row','TARGET')
-    need(item.operation && item.name && item.id,'TARGET')
-    const key=item.kind+':'+item.id
-    const old=index.get(key)
-    if(old) need(same(old,item),'TARGET')
-    else { ledger.push(item); index.set(key,item) }
-  }
-  io.store.put('ledger',ledger)
-}
-
-export function checkedInventory(raw) {
-  const copy=structuredClone(raw)
-  for(const key of groups) {
-    const set=copy?.[key]
-    need(Array.isArray(set) && set.every(x=>GUID.test(x.id) && typeof x.name==='string' && x.name.trim()
-      && (key!=='app'||(GUID.test(x.owner)&&x.version!=null&&x.modified!=null))
-      && (key!=='flow'||typeof x.on==='boolean')),'INVENTORY')
-    need(new Set(set.map(x=>x.id.toLowerCase())).size===set.length,'INVENTORY')
-    set.sort((a,b)=>a.id.localeCompare(b.id))
-  }
-  return copy
-}
 export function checkDriver(text) {
   const action=/\b(?:click|dblclick|tap|fill|type|press|pressSequentially|down|up|insertText|selectOption|check|uncheck|setChecked|dispatchEvent|dragTo|setInputFiles|hover|focus|route|routeFromHAR|routeWebSocket|unroute|unrouteAll|continue|fulfill|fetch|XMLHttpRequest|WebSocket|sendBeacon|evaluate|evaluateHandle|addInitScript|newCDPSession|screenshot|launch|launchPersistentContext|goto|request)\b/
   const lines=new Set()
@@ -83,6 +57,17 @@ function cleanIds(data,allowed,pins) {
   text=text.replace(/[0-9a-f]{32}/gi,id=>ids.has(id)?' ':id)
   need(!/[0-9a-f]{32}|:\/\//i.test(text),'UNKNOWN_ID')
 }
+// A deep insert has one new parent. Its children cannot select another day
+// or carry a second operation inside the group.
+function declaredRows(op,t) {
+  if(op==='start flow') return t.rows[0].data?.rows
+  if(!t.rows.some(r=>Object.hasOwn(r,'children'))) return t.rows
+  const [{children,...parent}]=t.rows
+  need(op==='grouped save'&&t.try==='C3'&&t.rows.length===1&&parent.table===tables[0]&&
+    parent.action==='create'&&Array.isArray(children)&&children.length===6&&
+    children.every((r,i)=>r.table===tables[i?2:1]&&r.action==='create'&&r.data&&!Object.hasOwn(r.data,'parent')),'ROW')
+  return [parent,...children]
+}
 function practice(io,pins,letter,op,t) {
   need(t.letter===letter,'ACCOUNT')
   need(tries.includes(t.try) && equal(io.active(letter),t) && Array.isArray(t.rows) &&
@@ -90,12 +75,13 @@ function practice(io,pins,letter,op,t) {
   if(op==='seed rows') need(letter==='A','ACCOUNT')
   else if(op==='grouped save') need(['C3','U2'].includes(t.try),'ROW')
   else need(t.rows.length===1,'ROW')
-  if(t.dropReplyOnce) need(t.try==='C4' && op==='create','REQUEST')
   const ledger=list(io)
+  if(t.dropReplyOnce) need(t.try==='C4' && (op==='create'||op==='delete'&&t.rows[0].table===tables[1]&&
+    ledger.some(x=>x.kind==='row'&&x.try==='C4'&&x.id===t.rows[0].id&&x.creator===letter&&!x.fixture)),'REQUEST')
   const ids=Object.values(pins.accounts).flatMap(a=>[a.directory,a.user])
   const permitted=allowedIds([...ids,...ledger.filter(x=>x.kind==='row' && !x.removed &&
     (x.try===t.try||x.fixture===true)).map(x=>x.id)])
-  const writes=op==='start flow'?t.rows[0].data?.rows:t.rows
+  const writes=declaredRows(op,t)
   if(op==='start flow') {
     const outer=t.rows[0]
     need(outer.action===op&&outer.table===tables[0]&&equal(Object.keys(outer).sort(),['action','data','id','table'])&&
@@ -119,8 +105,7 @@ function practice(io,pins,letter,op,t) {
   }
 }
 function createdRows(op,target) {
-  const writes=op==='start flow'?target.rows[0].data.rows:target.rows
-  return writes.filter(r=>r.action==='create')
+  return declaredRows(op,target).filter(r=>r.action==='create')
 }
 function expected(io,pins,letter,op,t,view) {
   if(op==='switch on') current(io,'switch-on')
@@ -176,10 +161,108 @@ function expected(io,pins,letter,op,t,view) {
     (body.principal?'/members':''),body}
 }
 
+// Opening and reserving a session share the making lock. Once open, the
+// other process owns that lock. The server must *lose* each lock attempt.
+async function requireLock(store){
+  try {await store.lock(()=>{})}
+  catch(e){if(e.code==='LOCKED') return; throw e}
+  throw new Refusal('NO_LOCK')
+}
+function boxGate(io){
+  try {return gateOf(io).laterCalls==='box-each-call'}
+  catch {return false}
+}
+async function serve(io,read,release){
+  const {store}=io
+  return store.lock(async()=>{
+    need(store.get('installation')?.status!=='started','INSTALL_OUTSTANDING')
+    const approval=store.get('approval'),look=store.get('look')
+    need(boxGate(io)&&approval?.token&&approval.used===false&&io.sitting&&look?.passed,'READINGS_ONLY')
+    need(store.get('readings')?.token!==approval.token,'READING_REUSED')
+    // Node's Windows pipe socket does not expose the peer computer.
+    // Never open the live listener without a trusted OS check. Only the
+    // offline fixture supplies a simulated peer verdict.
+    need(store.readingPipe&&typeof store.localPeer==='function','READINGS_ONLY')
+    const s={id:random(),key:random(),time:io.now(),spent:false,token:approval.token,
+      binding:fingerprint(current(io)),folder:look.folder,sitting:io.sitting}
+    match(io,s,approval.token,look.folder)
+    let socket,timer,finished=false
+    const server=createServer(peer=>{
+      peer.on('error',()=>peer.destroy())
+      if(socket||finished){peer.destroy();return}
+      socket=peer
+      peer.once('close',close)
+      void respond(peer).catch(()=>close())
+    })
+    const {promise:closed,resolve}=Promise.withResolvers()
+    function close(last){
+      if(finished) return closed
+      finished=true
+      clearTimeout(timer)
+      let sent=false
+      try {
+        if(store.get('readings')?.id===s.id) store.put('readings',{...s,spent:true})
+        if(typeof last==='string'&&socket&&!socket.destroyed){
+          socket.write(last)
+          socket.end()
+          sent=true
+        }
+      } catch { /* An unreadable session must never yield a final reading. */ }
+      if(!sent) socket?.destroy()
+      server.close(resolve)
+      release()
+      return closed
+    }
+    function check(index){
+      need(!finished,'NO_READING')
+      fresh(io,s)
+      need(equal(store.get('readings'),s),'READING_FOREIGN')
+      const a=store.get('approval'),j=store.get('installation')
+      match(io,s,a?.token,store.get('look')?.folder??j?.folder)
+      need(boxGate(io)&&a.used===(index!==0)&&
+        (index===0?j?.status!=='started':j?.status==='started'&&j.token===s.token&&j.binding===s.binding),'READING_FOREIGN')
+    }
+    async function respond(peer){
+      const receive=channel(peer),used=new Set()
+      for(const [index,kind] of order.entries()){
+        const raw=await receive()
+        let q
+        try {
+          q=verify(s,raw)
+          need(store.localPeer(peer)===true,'READINGS_ONLY')
+          checkQuestion(s,q,index,used)
+          check(index)
+          await requireLock(store)
+          const {reading,time}=await read(kind)
+          await requireLock(store)
+          check(index)
+          const frame=signed(s,{id:s.id,kind,nonce:q.nonce,time,reading})
+          if(index===2) close(frame)
+          else peer.write(frame)
+        } catch(e) {
+          // A bad signature cannot choose any of the signed error's fields.
+          if(!q) return close(signed(s,{error:'READING_ALTERED'}))
+          const error=e instanceof Refusal?e.code:'NO_READING'
+          return close(signed(s,{id:s.id,kind,nonce:q.nonce,error}))
+        }
+      }
+    }
+    await new Promise((resolve,reject)=>{
+      server.once('error',()=>reject(new Refusal('READING_REUSED')))
+      server.listen({path:store.readingPipe,exclusive:true},resolve)
+    })
+    server.on('error',()=>close())
+    try {store.put('readings',s)} catch(e){close();throw e}
+    timer=setTimeout(close,lifetime)
+    return {close:()=>close(),closed}
+  })
+}
+
 export function guard(io,letter) {
   need(['A','B','C'].includes(letter),'ACCOUNT')
   const hosts={...io.hosts}
   const log=recorder(io.evidence)
+  let readingOnly=false
   let context,checked,active,reason,message,personal=false,hops=0,epoch=0,closed=false
   const routed=new WeakSet(),pending=new Set(),pages=new WeakSet()
   function interrupt(his=false) {
@@ -235,7 +318,31 @@ export function guard(io,letter) {
     address(page.url(),true)
     return {pins,s}
   }
+  async function readings(page) {
+    need(io.store.get('installation')?.status!=='started','INSTALL_OUTSTANDING')
+    need(letter==='A'&&!readingOnly&&!active&&checked===page&&!personal&&!closed,'READINGS_ONLY')
+    const opening=epoch
+    readingOnly=true
+    const release=()=>{readingOnly=false}
+    const read=async kind=>{
+      const account=async()=>{
+        try {
+          need(epoch===opening&&readingOnly,'ACCOUNT')
+          await inspect(page)
+        } catch {throw new Refusal('ACCOUNT')}
+      }
+      await account()
+      const result=await (kind==='tables'?io.readTables(page):io.list(page))
+      const time=io.now()
+      const reading=kind==='tables'?structuredClone(result):checkedInventory(result)
+      await account()
+      return {time,reading}
+    }
+    try {return await serve(io,read,release)}
+    catch(e){release();throw e}
+  }
   async function check(page) {
+    need(!readingOnly,'READINGS_ONLY')
     interrupt()
     await inspect(page,true)
     checked=page
@@ -243,6 +350,7 @@ export function guard(io,letter) {
     log.resume({settled:true,accountChecked:true})
   }
   async function inventory(page) {
+    need(!readingOnly,'READINGS_ONLY')
     await inspect(page)
     const found=checkedInventory(await io.list(page))
     await inspect(page)
@@ -270,6 +378,7 @@ export function guard(io,letter) {
     c.on('requestfailed',end)
     await c.routeWebSocket('**/*',socket=>{
       try {
+        need(!readingOnly,'READINGS_ONLY')
         const raw=socket.url()
         need(raw.startsWith('wss://'),'HOST')
         address(raw.replace(/^wss:/,'https:'))
@@ -294,6 +403,7 @@ export function guard(io,letter) {
       const read=plain || (kind==='maker' && method==='POST' &&
         raw===hosts.maker+'/environments/'+parseLimitsPrivate(io.readPrivate()).PA_ENVIRONMENT_ID+'/inventory' &&
         req.postData()==='{"operation":"read"}')
+      need(!readingOnly||read&&kind!=='signin','READINGS_ONLY')
       const change=!read && kind!=='signin'
       const ticket=log.ticket()
       if(change) {
@@ -361,6 +471,7 @@ export function guard(io,letter) {
   }
   const navigations=new WeakMap(),dropped=new Set()
   async function operate(page,op,target,fn,ticket) {
+    need(!readingOnly,'READINGS_ONLY')
     const t=structuredClone(target)
     const step=removalSteps.get(ticket)
     if(ticket || op==='delete made') {
@@ -385,6 +496,7 @@ export function guard(io,letter) {
       if(make) need(!before[t.kind].some(x=>x.name===t.name),'TARGET')
       if(op==='seed rows') need(list(io).filter(x=>x.kind==='flow'&&!x.removed)
         .every(x=>before.flow.some(y=>same({...y,kind:'flow'},x)&&y.on===false)),'FLOW_ON')
+      need(!readingOnly,'READINGS_ONLY')
       need(!active && checked===page,'INTERRUPTED')
       const task=active={op,target:t,page,pins}
       try {
@@ -403,13 +515,14 @@ export function guard(io,letter) {
           const created=createdRows(op,t)
           const ids=task.answer.ids??[task.answer.id]
           need(ids.length===created.length && ids.every((v,i)=>GUID.test(v)&&(!created[i].id||created[i].id===v)),'ROW')
-          remember(io,created.map((r,i)=>({kind:'row',name:r.table,id:ids[i],try:t.try,operation:op})))
+          remember(io,created.map((r,i)=>({kind:'row',name:r.table,id:ids[i],try:t.try,operation:op,
+            ...(t.try==='C4'?{creator:letter}:{})})))
         }
       } finally {active=null}
     }
     return rows.includes(op)||step?run():io.store.lock(run)
   }
-  return {attach,check,inventory,operate,hisClick:()=>interrupt(true),reason:()=>reason,message:()=>message,checkedHops:()=>hops}
+  return {attach,check,inventory,readings,operate,hisClick:()=>interrupt(true),reason:()=>reason,message:()=>message,checkedHops:()=>hops}
 }
 
 // Delete by immutable identity, never by a prefix. Re-read before each step:

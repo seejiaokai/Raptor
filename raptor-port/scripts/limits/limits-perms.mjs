@@ -23,7 +23,7 @@ function entry(role,d='',i='',e='') {
 }
 const spec={roles,ownership:{[day]:'organisation',[item]:'user',[event]:'user'},tries:{
   G1:entry('own',linked,'C R W D Ap'),C2:entry('basic',linked,'C R Ap'),C1:entry('basic','R W'),
-  C3:{...entry('basic','R W ApTo','C Ap','C Ap'),run:true},C4:entry('own',linked,'C R Ap'),
+  C3:{...entry('basic','C R W ApTo','C Ap','C Ap'),run:true},C4:entry('own',linked,'C R D Ap'),
   K1:entry('basic','R W'),P2:entry('append',linked,'','C R Ap'),
   U2:entry('basic','R W ApTo','C R W D Ap','C R Ap'),W1:entry('each'),T1:entry('none'),
   V1:entry('basic','R','R','R'),M1:entry('append',linked,'','C Ap'),E1:entry('none')
@@ -130,7 +130,8 @@ export function checkSwitch(s) {
 }
 
 export const singles={
-  C3:[[day,'change'],[item,'create'],[event,'create']],
+  C3:[[day,'create'],[day,'change'],[item,'create'],[event,'create']],
+  C4:[[item,'delete']],
   U2:[[day,'change'],[item,'create'],[item,'change'],[item,'delete'],[event,'create']]
 }
 export function groupReady(key,role,proofs,actor='B') {

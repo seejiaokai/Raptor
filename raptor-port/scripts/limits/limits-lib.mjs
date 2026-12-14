@@ -209,3 +209,43 @@ export async function releaseRace(io,read,release,armed = ['B','C']) {
   need(age >= 0 && age <= 3000,'STALE')
   return release()
 }
+
+export const groups=Object.freeze(['table','publisher','solution','app','role','flow','connection','plugin'])
+export const kinds=Object.freeze(['flow','connection','sharing','app','role','table','solution','publisher','windows','tools','profile','build'])
+const list=io=>io.store.get('ledger')??[]
+export const same=(a,b)=>a.kind===b.kind && a.id===b.id && a.name===b.name
+export function remember(io,items) {
+  const ledger=list(io)
+  // V1 adds thousands of rows at each boundary.
+  const index=new Map(ledger.map(x=>[x.kind+':'+x.id,x]))
+  for(const item of items) {
+    need(kinds.includes(item.kind)||item.kind==='row','TARGET')
+    need(item.operation && item.name && item.id,'TARGET')
+    const key=item.kind+':'+item.id
+    const old=index.get(key)
+    if(old) need(same(old,item),'TARGET')
+    else { ledger.push(item); index.set(key,item) }
+  }
+  io.store.put('ledger',ledger)
+}
+
+export function checkedInventory(raw) {
+  const copy=structuredClone(raw)
+  for(const key of groups) {
+    const set=copy?.[key]
+    need(Array.isArray(set) && set.every(x=>GUID.test(x.id) && typeof x.name==='string' && x.name.trim()
+      && (key!=='app'||(GUID.test(x.owner)&&x.version!=null&&x.modified!=null))
+      && (key!=='flow'||typeof x.on==='boolean')),'INVENTORY')
+    need(new Set(set.map(x=>x.id.toLowerCase())).size===set.length,'INVENTORY')
+    set.sort((a,b)=>a.id.localeCompare(b.id))
+  }
+  return copy
+}
+
+export function gateOf(io) {
+  const g=io.store.get('gate')
+  need(g?.answer==='A' && g.hisWords?.trim()==='A' && g.answeredOn?.trim() && g.evidence?.defaultAccount==='personal' &&
+    g.evidence.source && g.evidence.readBy && g.evidence.date?.trim() &&
+    ['unknown','held','box-each-call'].includes(g.laterCalls),'GATE')
+  return g
+}

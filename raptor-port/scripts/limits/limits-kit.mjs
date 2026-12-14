@@ -6,11 +6,12 @@ import { fileURLToPath } from 'node:url'
 import { privateStore } from './limits-local.mjs'
 import { diskKit } from './limits-kit-files.mjs'
 import { isDeepStrictEqual as equal } from 'node:util'
+import { createConnection } from 'node:net'
+import { answer,channel,fresh as freshSession,lifetime,match,question,signed,verify } from './limits-readings.mjs'
 import { randomUUID } from 'node:crypto'
 import { checkDiscovery, discoveryUrl, signinDomain } from '../pa-publish-lib.mjs'
-import { current, digest, fingerprint, need, Refusal, tables } from './limits-lib.mjs'
+import { current, digest, fingerprint, need, Refusal, tables, gateOf, checkedInventory, remember } from './limits-lib.mjs'
 import { outcome, privateNote, sweep, canonical } from './limits-privacy.mjs'
-import { checkedInventory, remember } from './limits-guard.mjs'
 import { rootOf, readZones, feedFor, checkLock, settings, checkSettings } from './limits-kit-files.mjs'
 export { settings, checkSettings, runDirect } from './limits-kit-files.mjs'
 
@@ -41,13 +42,6 @@ export function checkTables(rows,pins,s,refuse) {
 }
 export function compareTables(list,actual) {
   need(equal(list,actual),'TABLE_MISMATCH')
-}
-function gateOf(io) {
-  const g=io.store.get('gate')
-  need(g?.answer==='A' && g.hisWords?.trim()==='A' && g.answeredOn?.trim() && g.evidence?.defaultAccount==='personal' &&
-    g.evidence.source && g.evidence.readBy && g.evidence.date?.trim() &&
-    ['unknown','held','box-each-call'].includes(g.laterCalls),'GATE')
-  return g
 }
 function windows(io) {
   const code='WINDOWS_DEFAULT_CHANGED'
@@ -125,7 +119,60 @@ function changes(before,after,names,partial=false) {
   return items
 }
 
+// The caller keeps the same connection across the program. Neither a
+// cached inventory nor the background profile is an alternative here.
+async function connectReadings(io,token,folder) {
+  const {store}=io,s=store.get('readings')
+  freshSession(io,s)
+  match(io,s,token,folder)
+  need(store.readingPipe,'NO_READING')
+  const socket=createConnection(store.readingPipe)
+  socket.on('error',()=>socket.destroy())
+  const timer=setTimeout(()=>socket.destroy(),s.time+lifetime-io.now())
+  const close=()=>{
+    clearTimeout(timer)
+    socket.destroy()
+    if(equal(store.get('readings'),s)) store.put('readings',{...s,spent:true})
+  }
+  socket.once('close',()=>clearTimeout(timer))
+  const receive=channel(socket)
+  let taken
+  async function ask(kind) {
+    try {
+      freshSession(io,s)
+      match(io,s,token,folder)
+      need(equal(store.get('readings'),s),'READING_FOREIGN')
+      const q=question(s,kind)
+      const sent=io.now()
+      socket.write(signed(s,q))
+      const reply=verify(s,await receive())
+      const reading=answer(io,s,q,sent,reply)
+      if(kind==='before') taken=reply.time
+      if(kind==='tables') {
+        need(equal(store.get('readings'),{...s,spent:true}),'READING_FOREIGN')
+        match(io,s,token,folder)
+      }
+      return reading
+    } catch(e) {
+      if(e instanceof Refusal) throw e
+      throw new Refusal('NO_READING')
+    }
+  }
+  function ready() {
+    freshSession(io,s)
+    match(io,s,token,folder)
+    need(equal(store.get('readings'),s),'READING_FOREIGN')
+    need(!socket.destroyed,'NO_READING')
+    const delay=io.now()-taken
+    need(delay>=0&&delay<=60000,'READING_STALE')
+  }
+  return {ask,ready,close}
+}
+
 export function kit(io) {
+  return wrapper(io,false)
+}
+function wrapper(io,terminal) {
   const {store}=io
   const get=k=>store.get(k),put=(k,v)=>store.put(k,v)
   const live=async()=>{
@@ -141,7 +188,12 @@ export function kit(io) {
   async function report(fn) {
     const state={started:false}
     let status='DONE',code='OK'
-    try { await store.lock(()=>fn(state)) }
+    try {
+      await store.lock(async()=>{
+        try {await fn(state)}
+        finally {state.pipe?.close()}
+      })
+    }
     catch(e) {
       code=e instanceof Refusal||e.code==='LOCKED'?e.code:'INTERNAL'
       status=state.started?'FAILED':'STOPPED'
@@ -181,6 +233,7 @@ export function kit(io) {
       await noPartial()
       gateOf(io)
       const input=inputs(get('spec'),current(io),true)
+      need(get('look')?.passed,'LOOK')
       const before={time:io.now(),data:await live()}
       const token=approved(input,before,get('look'))
       put('before',before)
@@ -226,7 +279,7 @@ export function kit(io) {
       if(probe) need(op==='look'&&get('launch')?.binding===binding&&!get('launch').probed,'LATER_CALLS_UNKNOWN')
       else if(!launch) need(box===(gate.laterCalls==='box-each-call'),'CONSOLE')
       if(box) {
-        need(io.console===true,'CONSOLE')
+        need(io.console===true&&(!make||terminal),'CONSOLE')
         const card=get('card')
         need(card?.sitting===io.sitting && card.binding===binding && ageOK(io.now(),card.time),'CARD')
       }
@@ -235,14 +288,18 @@ export function kit(io) {
     const input=inputs(s,pins,make)
     let before,look
     if(make) {
-      need(typeof io.inventoryNow==='function' && typeof io.readTables==='function','INVENTORY')
+      if(!box) need(typeof io.inventoryNow==='function' && typeof io.readTables==='function','INVENTORY')
       const approval=get('approval')
       need(approval && !approval.used && token===approval.token,'NOT_APPROVED')
+      if(box) freshSession(io,get('readings'))
       before=get('before')
       look=get('look')
       need(token===approved(input,before,look),'NOT_APPROVED')
       let fresh
-      try { fresh=await live() }
+      try {
+        if(box) state.pipe=await connectReadings(io,token,input.folder)
+        fresh=box?await state.pipe.ask('before'):await live()
+      }
       catch(e) {
         put('approval',{token,used:true})
         put('look',null)
@@ -271,16 +328,29 @@ export function kit(io) {
       if(launch) put('launch',null)
       if(probe) put('launch',{binding,probed:true})
     }
+    const previous=make?get('installation'):null
     if(make) {
+      state.pipe?.ready()
       put('approval',{token,used:true})
-      put('installation',{status:'started',before:before.data,binding,names:input.names,token})
+      put('installation',{status:'started',before:before.data,binding,names:input.names,token,folder:input.folder})
     }
     put('look',null)
+    // The durable journal writes themselves can stall. Only undo this
+    // attempt's start marker while we know no program has run.
+    if(state.pipe) {
+      try {state.pipe.ready()}
+      catch(e) {put('installation',previous??null);throw e}
+    }
     state.started=true
-    let result,after,error
+    let result,after,error,actual
     try { result=await direct(args) } catch { error=new Refusal(make?'INSTALL_INTERRUPTED':'TOOL') }
     if(make) {
-      after=await live()
+      if(state.pipe) {
+        try {
+          after=await state.pipe.ask('after')
+          actual=await state.pipe.ask('tables')
+        } catch {throw new Refusal('AFTER_READING')}
+      } else after=await live()
       put('after',after)
     }
     if(signed) need(windows(io)===device,'DEVICE_CHANGED')
@@ -309,18 +379,20 @@ export function kit(io) {
     }
     if(make) {
       const additions=changes(before.data,after,input.names)
-      compareTables(input.rows,await io.readTables())
+      compareTables(input.rows,state.pipe?actual:await io.readTables())
       remember(io,additions)
       put('installation',{status:'done',token,checked:'before and after only'})
     }
   }
   function run(argv,token) {
     return report(async state=>{
-      await noPartial()
+      if(argv[0]==='signin') need(!pending(),'INSTALL_OUTSTANDING')
+      else await noPartial()
       const s=get('spec')
       const [first,next]=argv
       const box=first==='signin',launch=box&&argv.length===1
       const op=launch?'look':box?calls.find(x=>s.modes[x]===next):first
+      if(terminal&&op==='make') token=io.approvedToken
       need(Array.isArray(argv)&&calls.includes(op)&&argv.length===(box&&!launch?2:1)&&
         !(box&&op==='offline')&&(token===undefined||op==='make'),'ARGUMENTS')
       if(box&&!launch) need(gateOf(io).laterCalls==='box-each-call','CONSOLE')
@@ -395,7 +467,7 @@ export async function consoleRun(argv,io) {
     io.log(outcome('STOPPED','CONSOLE'))
     return {status:'STOPPED',code:'CONSOLE'}
   }
-  return kit(io).run(argv,io.approvedToken)
+  return wrapper(io,true).run(argv)
 }
 function consoleInputs() {
   need(process.platform==='win32' && process.stdin.isTTY && process.stdout.isTTY,'CONSOLE')

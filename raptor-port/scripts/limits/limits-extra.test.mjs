@@ -229,6 +229,7 @@ test('P3 project sweep with the named examples only',() => {
   const files = Object.fromEntries(['fixtures.mjs','index.js','limits-local.mjs','limits-lib.mjs',
     'limits-send.mjs','limits-privacy.mjs','limits.test.mjs','limits-extra.test.mjs',
     'limits-kit.mjs','limits-kit-files.mjs','limits-guard.mjs','limits-kit.test.mjs','limits-guard.test.mjs',
+    'limits-kit-fixture.mjs','limits-readings.mjs','limits-readings.test.mjs',
     'limits-perms.mjs','limits-flows.mjs','limits-tries.mjs','limits-standin.mjs','limits-order3.test.mjs']
     .map(name => [name,readFileSync(new URL(name,import.meta.url))]))
   assert.deepEqual(sweep(files,{ refuse:[id(991)],allow:exceptions }),[])

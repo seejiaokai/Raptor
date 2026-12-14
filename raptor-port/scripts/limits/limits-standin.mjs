@@ -243,6 +243,8 @@ export async function simulate({scripts,makePage,source,fault,until,interruptRem
     const {table,action,data}=r
     const rowId=fault==='id dropped'&&key==='C2'&&action==='create'?next():r.id??next()
     if(fault==='single refused'&&key==='U2'&&a==='B'&&action==='delete') return {status:'privilege',row:null}
+    if(a==='B'&&(fault==='day create refused'&&key==='C3'&&table===day&&action==='create'||
+      fault==='delete refused'&&key==='C4'&&action==='delete')) return {status:'privilege',row:null}
     const before=map.get(rowId)
     const owner=before?.owner??a
     if(!permits(a,table,{create:'C',change:'W',delete:'D'}[action],action==='create'?a:owner)||
@@ -250,7 +252,11 @@ export async function simulate({scripts,makePage,source,fault,until,interruptRem
       return {status:'privilege',row:null}
     if(action==='create'&&before) return {status:'duplicate',id:rowId}
     if(action!=='create'&&!before) return {status:'missing'}
-    if(action==='delete') {map.delete(rowId);return {status:'success',row:null}}
+    if(action==='delete') {
+      map.delete(rowId)
+      if(fault==='delete undone'&&key==='C4'&&before.data.title==='physical') map.set(rowId,before)
+      return {status:'success',row:null}
+    }
     if(table!==day&&map.get(data.parent)?.table!==day) return {status:'missing'}
     if(data.expected!==undefined&&before?.version!==data.expected) return {status:'stale'}
     const row={table,id:rowId,data:copy(data),version:(before?.version??0)+1,maker:a}
@@ -373,15 +379,21 @@ export async function simulate({scripts,makePage,source,fault,until,interruptRem
     const op=viaFlow?'start flow':'grouped save'
     return pages[actor].call(op,()=>guards[actor].write(key,op,declared,()=>{
       const draft=new Map(records),results=[]
-      for(const [i,r] of rows.entries()){
-        if(i===failAt) return {status:'privilege',row:null}
-        const reply=apply(actor,r,draft)
+      const deep=rows[0].children
+      const batch=deep?[rows[0],...deep]:rows
+      for(const [i,r] of batch.entries()){
+        if(i===failAt) {
+          if(deep&&i&&fault==='partial new day') records.set(results[0].id,results[0].row)
+          return {status:'privilege',row:null}
+        }
+        const value=deep&&i?{...r,data:{...r.data,parent:fault==='wrong new parent'?parent:results[0].id}}:r
+        const reply=apply(actor,value,draft)
         if(reply.status!=='success') return reply
         results.push(reply)
       }
       for(const r of results) if(r.row) records.set(r.row.id,r.row)
       if(fault==='wrong undo'&&key==='U2') records.get(rows[0].id).data.unexpected=true
-      const ids=results.filter((_,i)=>rows[i].action==='create').map(r=>r.id)
+      const ids=results.filter((_,i)=>batch[i].action==='create').map(r=>r.id)
       return {status:'success',ids,results}
     }))
   }

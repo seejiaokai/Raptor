@@ -1,0 +1,96 @@
+// One signed, newline-delimited JSON value in each direction per question.
+// Neither the key nor an instruction for the program goes over the pipe.
+import { createHmac,randomBytes,timingSafeEqual } from 'node:crypto'
+import { isDeepStrictEqual as equal } from 'node:util'
+import { checkedInventory,current,fingerprint,groups,need,Refusal } from './limits-lib.mjs'
+
+export const lifetime=30*60*1000
+export const order=Object.freeze(['before','after','tables'])
+export const random=()=>randomBytes(32).toString('hex')
+const altered='READING_ALTERED',foreign='READING_FOREIGN'
+const valid=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x)
+const exact=(x,keys)=>x&&equal(Object.keys(x).sort(),keys.sort())
+const mac=(s,body)=>createHmac('sha256',s.key).update(JSON.stringify(body)).digest('hex')
+export const signed=(s,body)=>JSON.stringify({body,mac:mac(s,body)})+'\n'
+export function verify(s,text) {
+  let frame
+  try {frame=JSON.parse(text)} catch {throw new Refusal(altered)}
+  need(exact(frame,['body','mac'])&&JSON.stringify(frame)===text&&frame.body&&valid(frame.mac)&&
+    timingSafeEqual(Buffer.from(frame.mac),Buffer.from(mac(s,frame.body))),altered)
+  return frame.body
+}
+export function channel(socket) {
+  const input=socket.setEncoding('utf8')[Symbol.asyncIterator]()
+  return async()=>{
+    let line=''
+    for(;;){
+      const {done,value}=await input.next()
+      need(!done,'NO_READING')
+      line+=value
+      need(line.length<=16*1024*1024,altered)
+      if(line.includes('\n')){
+        need(line.indexOf('\n')===line.length-1,altered)
+        return line.slice(0,-1)
+      }
+    }
+  }
+}
+export function fresh(io,s) {
+  need(s,'NO_READING')
+  need(s.spent===false,'READING_REUSED')
+  need(valid(s.key)&&valid(s.id),altered)
+  const age=io.now()-s.time
+  need(Number.isSafeInteger(s.time)&&age>=0&&age<lifetime,'READING_STALE')
+}
+export function match(io,s,token,folder) {
+  const entry=io.store.get('console')
+  need(s.token===token&&s.folder===folder&&s.sitting===io.sitting&&
+    s.binding===fingerprint(current(io))&&(!entry||entry.sitting===s.sitting&&entry.approvedToken===s.token),foreign)
+}
+export function question({id,token,binding,folder,sitting},kind,nonce=random()){
+  return {id,token,binding,folder,sitting,kind,nonce}
+}
+export function checkQuestion(s,q,index,used){
+  need(order.includes(q.kind),'READINGS_ONLY')
+  need(valid(q.nonce),altered)
+  need(!used.has(q.nonce)&&order.indexOf(q.kind)>=index,'READING_REUSED')
+  need(q.kind===order[index],'READINGS_ONLY')
+  const wanted=question(s,q.kind,q.nonce)
+  need(exact(q,Object.keys(wanted)),altered)
+  need(equal(wanted,q),foreign)
+  used.add(q.nonce)
+}
+function inventory(value) {
+  const allowed=['id','name','owner','version','modified','prefix','on']
+  try {
+    need(exact(value,groups.slice())||exact(value,[...groups,'sharing']),altered)
+    for(const set of Object.values(value)) need(Array.isArray(set)&&set.every(row=>
+      Object.entries(row).every(([k,v])=>allowed.includes(k)&&['string','number','boolean'].includes(typeof v))),altered)
+    return checkedInventory(value)
+  } catch {throw new Refusal(altered)}
+}
+export function answer(io,s,q,sent,reply) {
+  if(equal(reply,{error:'READING_ALTERED'})) throw new Refusal(altered)
+  const fields=['id','kind','nonce']
+  need(reply.id===q.id,foreign)
+  need(reply.kind===q.kind&&reply.nonce===q.nonce,altered)
+  if(exact(reply,[...fields,'error'])){
+    need(['READINGS_ONLY','NO_READING','READING_STALE',foreign,'READING_REUSED',altered,
+      'ACCOUNT','NO_LOCK'].includes(reply.error),altered)
+    throw new Refusal(reply.error)
+  }
+  need(exact(reply,[...fields,'time','reading']),altered)
+  const now=io.now()
+  need(Number.isSafeInteger(reply.time)&&reply.time>=sent&&reply.time<=now,'READING_STALE')
+  fresh(io,s)
+  if(q.kind!=='tables') return inventory(reply.reading)
+  // Declared columns and links are checked against the approved
+  // definitions by the wrapper. No instruction may ride inside them.
+  function dataOnly(value){
+    return !value||typeof value!=='object'||Object.entries(value).every(([k,v])=>
+      !/^(?:args?|arguments?|path|digest)$/i.test(k)&&dataOnly(v))
+  }
+  need(dataOnly(reply.reading)&&Array.isArray(reply.reading)&&reply.reading.every(r=>exact(r,['name','ownership','columns','links'])&&
+    Array.isArray(r.columns)&&Array.isArray(r.links)),altered)
+  return reply.reading
+}
