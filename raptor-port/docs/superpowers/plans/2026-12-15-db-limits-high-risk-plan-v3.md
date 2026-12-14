@@ -538,8 +538,8 @@ labelled "under an approximation of the basic role"; the exact rights stay a que
 | G1 | `Talon own` | item C R W D, Ap; day R, ApTo |
 | C1 | `Talon basic` | day R W |
 | C2 | `Talon basic` | item C R, Ap; day R, ApTo |
-| C3 | `Talon basic` | day R W, ApTo; item C, Ap; event C, Ap; to start its flow, the flow's run right (§6) |
-| C4 | `Talon own` | item C R, Ap; day R, ApTo |
+| C3 | `Talon basic` | day C R W, ApTo (C for the deep insert — a new day with its rows; the role grants it; added by the Opus chat after order 3, 15 Dec 26); item C, Ap; event C, Ap; to start its flow, the flow's run right (§6) |
+| C4 | `Talon own` | item C R D, Ap; day R, ApTo (D for "no deletion undone" — a real delete of its own item, retried; the role grants it; added by the Opus chat after order 3, 15 Dec 26) |
 | K1 | `Talon basic` | day R W |
 | P2 | `Talon append` | event C R, Ap; day R, ApTo — its change and its delete of an event are the refusals under test |
 | U2 | `Talon basic` | day R W, ApTo; item C R W D, Ap; event C R, Ap |
