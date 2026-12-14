@@ -59,28 +59,35 @@ export function status(lock = LOCK, strict = false) {
 }
 // A missed read is not evidence that this command is outside its own
 // heavy run. All entry points (including the guard) use this decision.
-export function membership(read = () => status(process.env.RAPTOR_GATE_LOCK || LOCK,true),
-  key = process.env.RAPTOR_GATE_HOLDER, warn = console.error) {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      const s = read()
-      const reason = breakReason(s)
-      if (reason) warn('Heavy hold is '+reason+'. Ignoring it.')
-      if (!s || reason) return { member:false, inside:false, live:null }
-      const holder = /^(?:holder-pid|manual-id): ([\w-]+)$/m.exec(s.owner)?.[1]
-      const member = !!key && key === holder && !/^waiting: drain$/m.test(s.owner)
-      return { member, inside:member, live:s }
-    } catch (e) {
-      if (attempt < 2) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,4); continue }
-      warn('Cannot read heavy owner. ' + (key ? 'Continuing under the supplied key. ' : '') + e.message)
-      return { member:null, inside:!!key, live:null }
+function retryOwner(operation) {
+  for (let i = 0; ; i++) {
+    try { return operation() }
+    catch (e) {
+      if (i === 2) throw e
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,4)
     }
   }
+}
+export function membership(read = () => status(process.env.RAPTOR_GATE_LOCK || LOCK,true),
+  key = process.env.RAPTOR_GATE_HOLDER, warn = console.error) {
+  let s
+  try { s = retryOwner(read) }
+  catch (e) {
+    const inherited = !!key && /^\d+$/.test(key)
+    warn('Cannot read heavy owner. ' + (inherited ? 'Continuing under the supplied key. ' : '') + e.message)
+    return { member:null, inside:inherited, live:null }
+  }
+  const reason = breakReason(s)
+  if (reason) warn('Heavy hold is '+reason+'. Ignoring it.')
+  if (!s || reason) return { member:false, inside:false, live:null }
+  const holder = /^(?:holder-pid|manual-id): ([\w-]+)$/m.exec(s.owner)?.[1]
+  const member = !!key && key === holder && !/^waiting: drain$/m.test(s.owner)
+  return { member, inside:member, live:s }
 }
 
 /* Is a process still running? (EPERM: it is, but not ours to signal.) */
 const alive = pid => { try { process.kill(pid, 0); return true } catch (e) { return !!(e && e.code === 'EPERM') } }
-function childAlive(owner) {
+export function childAlive(owner) {
   // run appends once per gate. Earlier process numbers can already have been reused.
   const child = [...owner.matchAll(/^child-pid: (\d+)$/gm)].at(-1)
   return !!child && alive(Number(child[1]))
@@ -91,18 +98,27 @@ function childAlive(owner) {
 export function holderGone(s) {
   const m = s && /^holder-pid: (\d+)$/m.exec(s.owner)
   // the run is over only when both are gone: a holder killed without its tree leaves the checks still running
-  return !!(m && !alive(Number(m[1])) && !childAlive(s.owner))
+  if (!m) return false
+  const pid = Number(m[1]), since = startedOf(s)
+  const reused = pid === process.pid && since != null && since < Math.floor(performance.timeOrigin)
+  return (reused || !alive(pid)) && !childAlive(s.owner)
 }
 /* Check and append through the same open file. A retake between the two must never
    send this child to the next holder or recreate a missing owner file. */
 export function noteChild(p, lock = LOCK, holderPid = process.pid) {
   if (!p?.pid) return
-  let fd
   try {
-    fd = openSync(join(lock, 'owner.txt'), constants.O_RDWR | constants.O_APPEND)
-    const holder = /^holder-pid: (\d+)$/m.exec(readFileSync(fd, 'utf8'))
-    if (holder && Number(holder[1]) === holderPid) appendFileSync(fd, `child-pid: ${p.pid}\n`)
-  } catch {} finally { if (fd !== undefined) closeSync(fd) }
+    return retryOwner(() => {
+      const fd = openSync(join(lock, 'owner.txt'), constants.O_RDWR | constants.O_APPEND)
+      try {
+        const owner = readFileSync(fd, 'utf8')
+        const holder = /^(?:holder-pid|manual-id): ([\w-]+)$/m.exec(owner)
+        if (holder?.[1] !== String(holderPid) || /^waiting: drain$/m.test(owner)) return false
+        appendFileSync(fd, 'child-pid: ' + p.pid + '\n')
+        return true
+      } finally { closeSync(fd) }
+    })
+  } catch (e) { console.error('Cannot record the heavy command: '+e.message); return false }
 }
 /* one attempt: true when this caller now holds it. The owner file names the chat — its branch in the first line, and the
    app's own number for the session that took it — never the take command's process, which is gone the moment a lock is
@@ -171,7 +187,7 @@ function recordHold(lock, s, now = Date.now()) {
    names their own process. A successor chat can clear a stopped run by hand, but only the run knows it succeeded. */
 export function release(lock = LOCK, record = true, pid = null, { force = false, refuse = () => false } = {}) {
   let owner = ''
-  try { owner = readFileSync(join(lock, 'owner.txt'), 'utf8') } catch (e) {
+  try { owner = retryOwner(()=>readFileSync(join(lock, 'owner.txt'), 'utf8')) } catch (e) {
     if (pid != null) return false
     if (e.code !== 'ENOENT') throw e
     const folder = statSync(lock, { throwIfNoEntry: false })
@@ -187,6 +203,7 @@ export function release(lock = LOCK, record = true, pid = null, { force = false,
   }
   const handTaken = !/^holder-pid:/m.test(owner)
   if (pid != null) {
+    if (childAlive(owner)) return false
     if (!new RegExp(`^holder-pid: ${pid}$`, 'm').test(owner)) return false
   } else if (childAlive(owner)) {
     return refuse('still running — ' + owner.split('\n')[0])
@@ -230,13 +247,19 @@ export function beat(lock = LOCK) {
 /* a holder's heartbeat for as long as its command runs, up to MAX_BEAT_MS; returns the stop, called before the lock is released */
 export function keepBeating(lock = LOCK, everyMs = BEAT_MS, maxMs = MAX_BEAT_MS, log = console.log) {
   const t0 = Date.now()
+  // A run can append a new child between beats. Its own identity stays fixed.
+  const identity = () => currentOwner(lock)?.split('\nchild-pid:')[0]
+  const owner = identity()
   const t = setInterval(() => {
     if (Date.now() - t0 > maxMs) {
       clearInterval(t)
       log(`gatelock: stopped refreshing the lock after ${Math.round(maxMs / 60000)} min — the command may be hung; the lock goes stale 2 h from now`)
       return
     }
-    beat(lock)
+    try {
+      if (!owner || identity() !== owner) return clearInterval(t)
+      beat(lock)
+    } catch (e) { log('Cannot verify the owner for this heartbeat. '+e.message) }
   }, everyMs)
   return () => clearInterval(t)
 }
@@ -294,6 +317,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 // The waiting command owns the lock until the drain succeeds. Stage the
 // handover inside that same folder: a retake loses the unique source file,
 // so the final rename cannot overwrite another taker's owner.txt.
+const currentOwner = lock => retryOwner(() => status(lock,true)?.owner)
 function handOver(lock, owner, holderPid) {
   const key = randomUUID()
   const staged = join(lock, key)
@@ -302,7 +326,7 @@ function handOver(lock, owner, holderPid) {
     'taken by hand: refresh it with `gatelock.mjs beat` while its run goes on\nmanual-id: ' + key)
   writeFileSync(staged, next + '\n', {flag:'wx'})
   try {
-    if (status(lock)?.owner !== owner) throw Error('PC lock changed during handover.')
+    if (currentOwner(lock) !== owner) throw Error('PC lock changed during handover.')
     renameSync(staged, join(lock,'owner.txt'))
   } finally { rmSync(staged, {force:true}) }
   return key
@@ -316,20 +340,23 @@ export async function take(who, { lock = LOCK, everyMs = 30_000, log = console.l
   for (;;) {
     if (tryTake(who, lock, waitingPid, kind, mySession(), !merge)) {
       if (merge) return true
-      const owner = status(lock)?.owner
-      const stop = keepBeating(lock)
+      let owner, stop
       try {
+        owner = currentOwner(lock)
+        stop = keepBeating(lock)
         const { createPC } = await import('./pc-places.mjs')
         await (pc ?? createPC({ lock, log })).drain()
-        if (!owner || status(lock)?.owner !== owner) throw Error('PC lock changed while waiting. Retry the command.')
+        const active = retryOwner(()=>status(lock,true))
+        if (!owner || active?.owner !== owner) throw Error('PC lock changed while waiting. Retry the command.')
+        if (active.ageMs > STALE_MS) throw Error('Waiting lock expired. Retry the command.')
         const key = handOver(lock,owner,holderPid)
         if (!holderPid) log('For the heavy command only, set RAPTOR_GATE_HOLDER=' + key)
         return true
       } catch (e) {
         // If the count is unknown a heavy run cannot safely start.
-        if (owner && status(lock)?.owner === owner) release(lock, false, waitingPid)
+        if (!owner || status(lock)?.owner === owner) release(lock, false, waitingPid)
         throw e
-      } finally { stop() }
+      } finally { stop?.() }
     }
     const s = status(lock)
     if (s?.owner.startsWith('PC places — shared browsers\n') && !merge) {

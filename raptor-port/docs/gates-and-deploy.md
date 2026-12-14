@@ -176,8 +176,14 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   `~/.raptor-gates-lock.record` to finish. It gives up and releases the lock after two hours of waiting.
   A build waits for a live holder with a fresh heartbeat until it finishes or loses that status. The build
   has no two-hour cut-off. A fifth light job waits for a place. Older branches can miss jobs during the changeover.
-  A command carrying the heavy run's key retries an unreadable owner, then warns and uses the key if still
-  unreadable. A holder still waiting for the PC to empty cannot admit members.
+  A command carrying the running holder's process number retries an unreadable owner, then warns and uses
+  that number. A holder waiting for the PC to empty cannot admit members. A manual key alone cannot hold
+  off a build. The manual command must confirm its owner and record its process while the PC is still free.
+  If ownership stays unknown, a build warns and continues. Other jobs report the problem and stop.
+  A delayed heartbeat checks the owner before refreshing. An expired hold cannot complete handover.
+  When a writer's process number is still in use, compare its start time with the recorded start. A failed
+  enquiry is reported. Never remove a writer just because it is old. A delayed grant keeps its identity
+  through retries. An automatic port stays with that grant until its return is recorded or it expires.
   If a browser or light job reports it is running uncounted, check access to the record and tell the other chats
   before running a heavy check. An unreadable record stops a new heavy run. Leave it intact for diagnosis.
   A killed driver's places can still show for 15 minutes. An idle preview's separately reserved port can last
@@ -193,9 +199,15 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   (`codex-guide.md`). A separate Playwright installation needs the preload from its own checkout.
   Set `WALK_BROWSERS` to the peak including children. Start children asynchronously with the inherited environment
   so the parent can answer them and serve the preview. The parent counts open browsers locally, including a
-  child's through a private pipe. Closing one frees room only within that group. Even with none open, the
-  script keeps its reservation and automatic preview until exit. A browser test keeps its grant until teardown.
-  A missed renewal never resets the 15-minute clock. If a group stops for lost renewals, retry the whole group.
+  child's through a private pipe. A shared starter that retains both engines declares its peak beside the
+  launch. An explicit count overrides the default. A refused opening rules out a successful timing.
+  Closing one browser frees room only within that group. Even with none open, the script keeps its reservation
+  and automatic preview until exit. A child can request the preview from a parent that launched directly.
+  If the parent uses a separately served port the child uses it too. The group leaves that server running.
+  Shutdown waits up to three seconds for the browsers to confirm disconnection. An admitted child silent
+  for two hours triggers shutdown. A broken connection or unconfirmed stop leaves the grant to expire.
+  A browser test keeps its grant through interruption until worker teardown. A missed renewal never resets
+  the 15-minute clock. The owner checks it before and after launches. Retry the whole group on expiry.
 - **Use a literal browser filename.** A broad filter needs the heavy lock. Playwright starts its normal server
   before global setup, so local setup serves the build on a strict port and sets the workers from the grant.
   A file with its own launch can also keep the fixture browser alive. Allow two places per worker there.

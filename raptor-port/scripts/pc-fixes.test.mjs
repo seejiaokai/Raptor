@@ -1716,3 +1716,774 @@ test('Owner exit closes the real automatic preview after a gap and returns the g
   assert.deepEqual(pc.snapshot().ports,[])
   assert.equal(pc.snapshot().free,12)
 })
+
+// Chat 393, read 5. Every wait here has a test-side escape on the old code too.
+const minute = 60_000
+const sharing = () => Object.assign(Error('sharing violation'),{code:'EBUSY'})
+function onWait(t, action) {
+  let waits=0
+  patch(t,globalThis,'setTimeout',orig=>(fn,ms,...rest)=>{
+    if(ms!==1000) return orig(fn,ms,...rest)
+    if(++waits>8) throw Error('still waiting after eight retries')
+    Promise.resolve(action(waits)).then(fn)
+  })
+  return ()=>waits
+}
+
+function oldWriter(root,name='writer'){
+  const path=join(root,name+'.lock',process.ppid+'-1000-12345678-abcd-1234-1234-123456789abc')
+  fs.mkdirSync(path,{recursive:true})
+  fs.utimesSync(path,new Date(1000),new Date(1000))
+  return path
+}
+
+test('R5 1 constrained Windows can distinguish a reused writer number',async t=>{
+  const {root,pc,messages}=fixture(t)
+  const path=oldWriter(root)
+  // Run the actual Windows expression under the restriction the reader encountered.
+  // Other systems exercise their own process enquiry.
+  let command,missed=false
+  patch(t,console,'error',()=>pc.log)
+  patch(t,cp,'execFile',orig=>(exe,args,opts,done)=>{
+    if(!missed){missed=true;return queueMicrotask(()=>done(Error('start time unavailable'),''))}
+    if(exe==='powershell.exe'){
+      command=args.at(-1)
+      return orig(exe,[...args.slice(0,-1),"$ExecutionContext.SessionState.LanguageMode='ConstrainedLanguage'; "+command],opts,done)
+    }
+    command=args.join(' ')
+    return orig(exe,args,opts,done)
+  })
+  tryWriter(root,'writer')?.()
+  await sleep(5)
+  assert.ok(fs.existsSync(path),'a failed enquiry is no proof of reuse')
+  tryWriter(root,'writer')?.()
+  for(let i=0;i<100 && fs.existsSync(path);i++)await sleep(40)
+  assert.ok(command)
+  assert.equal(fs.existsSync(path),false,command)
+  assert.match(messages.join(),/start time unavailable/)
+})
+
+test('R5 1 failed identity query is reported and a stranded writer cannot trap the build',async t=>{
+  const {pc,root,messages,advance}=fixture(t)
+  const path=oldWriter(root)
+  patch(t,cp,'execFile',()=> (exe,args,opts,done)=>queueMicrotask(()=>done(Error('identity denied'),'')))
+  patch(t,console,'error',()=>pc.log)
+  onWait(t,()=>advance(minute))
+  const result=await pc.book(light)
+  assert.ok(fs.existsSync(path),'an unverified writer must never be removed')
+  assert.equal(result.answer,'UNCOUNTED')
+  assert.match(messages.join(),/identity denied/)
+  assert.match(messages.join(),/uncounted/i)
+})
+
+test('R5 1 a failed sender identity query says why the sending place is held',async t=>{
+  const {root,messages,pc}=fixture(t)
+  const path=oldWriter(root,'sender')
+  patch(t,cp,'execFile',()=> (exe,args,opts,done)=>queueMicrotask(()=>done(Error('identity denied'),'')))
+  patch(t,console,'error',()=>pc.log)
+  assert.equal(tryWriter(root,'sender'),undefined)
+  await sleep(5)
+  assert.ok(fs.existsSync(path))
+  assert.match(messages.join(),/identity denied/)
+})
+
+for(const kind of ['unit file','install']) test('R5 5 unresolved owner ends the wait for '+kind,async t=>{
+  const {pc,lock,advance,messages}=fixture(t)
+  fs.mkdirSync(lock)
+  const old=new Date(Date.now()-3*60*minute)
+  fs.utimesSync(lock,old,old)
+  onWait(t,()=>advance(minute))
+  await assert.rejects(startJob({type:'light',kind},pc),/owner/i)
+  assert.match(messages.join(),/owner/i)
+})
+
+test('R5 5 a manual heavy member holds off unrelated builds',async t=>{
+  const {pc,lock}=fixture(t)
+  const {default:setupUnits}=await import('./pc-record.mjs')
+  await take('hand — tests',{lock,pc,log:()=>{}})
+  process.env.RAPTOR_GATE_HOLDER=/^manual-id: (.+)$/m.exec(status(lock).owner)[1]
+  const done=await setupUnits({isRootProject:()=>true,vitest:{}},pc)
+  delete process.env.RAPTOR_GATE_HOLDER
+  try { assert.equal((await pc.request(light)).answer,'WAIT') }
+  finally { await done?.() }
+})
+
+test('R5 5 a build already started under an idle hand hold prevents heavy activation',async t=>{
+  const {pc,lock}=fixture(t)
+  await take('hand — tests',{lock,pc,log:()=>{}})
+  const build=await pc.request(light)
+  assert.ok(build.id)
+  process.env.RAPTOR_GATE_HOLDER=/^manual-id: (.+)$/m.exec(status(lock).owner)[1]
+  const {default:setupUnits}=await import('./pc-record.mjs')
+  await assert.rejects(setupUnits({isRootProject:()=>true,vitest:{}},pc),/busy|occupied|light/i)
+})
+
+for(const mode of ['full','grid','test cap','partial','sharing']) test('R5 2 port read — '+mode,async t=>{
+  const {pc,opts,root,messages}=fixture(t)
+  const other=mode==='test cap'?browserRequest([geometry],8):{...walk,places:mode==='full'?12:mode==='partial'?9:1}
+  const a=await pc.request(other)
+  const until=performance.now()+420
+  let misses=0,denied=true,reads=0,firstReads
+  const config={workers:8,projects:[]}
+  const waits=onWait(t,async()=>{firstReads=reads;denied=false;await pc.close(a.id)})
+  const runner=createPC({...opts,sample:async()=>{
+      if(reads)return 0
+      patch(t,fs,'readdirSync',orig=>(path,...args)=>{
+        if(path===join(root,'ports'))reads++
+        if(denied && path===join(root,'ports') && (mode==='sharing'?performance.now()<until:
+          mode==='test cap'||!misses)){misses++;throw sharing()}
+        return orig(path,...args)
+      })
+      return 0
+    }})
+  const done=await setupBrowser(config,{pc:runner,args:[mode==='grid'?'e2e/leavewar.spec.ts':geometry],preview,
+    build:async()=>0})
+  denied=false
+  try {
+    assert.ok(misses)
+    assert.equal(waits(),['full','test cap','grid'].includes(mode)?1:0)
+    if(mode==='grid')assert.ok(firstReads>=2,'grid skipped port retry')
+    assert.equal(config.workers,mode==='partial'?3:mode==='grid'?4:8)
+    assert.equal(pc.snapshot().tests,config.workers*(mode==='grid'?2:1))
+    assert.doesNotMatch(messages.join(),/uncounted/i)
+  } finally {await done()}
+})
+
+for(const mode of ['few places','test cap','full walk'])test('R5 2 unreadable writer respects known capacity — '+mode,async t=>{
+  const {pc,file,messages}=fixture(t)
+  const a=await pc.request(mode==='test cap'?browserRequest([geometry],8):{...walk,places:mode==='few places'?9:12})
+  let denied=true
+  patch(t,fs,'renameSync',orig=>(from,to)=>{
+    if(denied && to===file)throw sharing()
+    return orig(from,to)
+  })
+  patch(t,fs,'readdirSync',orig=>(path,...args)=>{
+    if(denied && String(path).endsWith('writer.lock'))throw sharing()
+    return orig(path,...args)
+  })
+  const waits=onWait(t,async()=>{denied=false;await pc.close(a.id)})
+  const job=mode==='full walk'?walk:browserRequest([geometry],8)
+  const result=await pc.book(job)
+  denied=false
+  if(mode==='few places'){
+    assert.equal(result.answer,'UNCOUNTED')
+    assert.equal(result.places,3)
+    assert.match(messages.join(),/uncounted/i)
+  } else {
+    assert.equal(waits(),1)
+    assert.ok(result.id)
+  }
+})
+
+test('R5 2 one missed old light directory cannot create a fifth place',async t=>{
+  const {pc,root}=fixture(t)
+  const {startLight}=await import('./pc-record.mjs')
+  assert.ok(startLight('build'))
+  for(let i=0;i<3;i++)assert.ok((await pc.request(light)).id)
+  let missed=false
+  patch(t,fs,'readdirSync',orig=>(path,...args)=>{
+    if(!missed && path===join(root,'light')){missed=true;throw sharing()}
+    return orig(path,...args)
+  })
+  assert.equal((await pc.request(light)).answer,'WAIT')
+  assert.ok(missed)
+})
+
+for(const fault of ['read','write','writer','light'])test('R5 6 delayed published grant survives '+fault,async t=>{
+  const {pc,file,root,advance}=fixture(t)
+  let original,failed=false
+  patch(t,fs,'rmdirSync',orig=>path=>{
+    const result=orig(path)
+    if(!original && path===join(root,'writer.lock')){
+      original=JSON.parse(fs.readFileSync(file)).tickets[0]
+      advance(61000)
+      if(fault==='writer'){
+        const release=tryWriter(root,'writer')
+        setTimeout(release,50)
+        failed=true
+      }
+    }
+    return result
+  })
+  if(fault!=='writer')patch(t,fs,fault==='write'?'renameSync':'readFileSync',orig=>(...args)=>{
+    if(original && !failed && args.includes(file)){failed=true;throw sharing()}
+    return orig(...args)
+  })
+  const result=await pc.request(fault==='light'?light:walk)
+  assert.ok(failed && original)
+  assert.equal(result.id,original.id)
+  assert.equal(pc.snapshot().held.length,1)
+  assert.equal(result.last,pc.now())
+  await pc.close(result.id)
+  assert.deepEqual(pc.snapshot().held,[])
+  assert.deepEqual(pc.snapshot().ports,[])
+})
+
+test('R5 6 failed return publication cannot free the port of a recorded grant',async t=>{
+  const {pc,file}=fixture(t)
+  const grant=await pc.request(walk)
+  let denied=true
+  patch(t,fs,'renameSync',orig=>(from,to)=>{
+    if(denied && to===file)throw sharing()
+    return orig(from,to)
+  })
+  await assert.rejects(pc.close(grant.id),/sharing/)
+  denied=false
+  const state=pc.snapshot()
+  assert.equal(state.held[0].id,grant.id)
+  assert.equal(state.ports[0]?.id,grant.id)
+  await pc.close(grant.id)
+})
+
+test('R5 6 an automatic preview cannot be borrowed by another group in the same chat',async t=>{
+  const {pc}=fixture(t)
+  const a=await pc.request(walk)
+  await assert.rejects(pc.request({...walk,port:a.port}),/reservation/)
+  assert.equal(pc.snapshot().held.length,1)
+})
+
+const childCode = `
+  import {launchWalk} from './scripts/handpass/walk-late.mjs'
+  import {EventEmitter} from 'node:events'
+  import {setTimeout as sleep} from 'node:timers/promises'
+  import fs from 'node:fs'
+  const engine={launch:async()=>{
+    const browser=new EventEmitter()
+    browser.close=async()=>{
+      await sleep(450)
+      fs.writeFileSync(process.env.CLOSED,'')
+      browser.emit('disconnected')
+      clearInterval(hold)
+    }
+    return browser
+  }}
+  const hold=setInterval(()=>{},1000)
+  await launchWalk(null,engine,{})
+  console.log('ready')
+`
+test('R5 3 heavy drain and preview wait for a real child disconnect',async t=>{
+  const {pc,dir}=fixture(t)
+  process.env.WALK_BROWSERS='2'
+  const closed=join(dir,'closed')
+  let early
+  await launchWalk(null,engine,{},pc,async()=>({close:async()=>{early=!fs.existsSync(closed)}}))
+  const child=cp.spawn(process.execPath,['--input-type=module','-e',childCode],
+    {env:{...process.env,CLOSED:closed},windowsHide:true,timeout:8000})
+  const exit=once(child,'close')
+  assert.match(String((await once(child.stdout,'data'))[0]),/ready/)
+  const end=pc.endWalk()
+  await sleep(60)
+  const during=pc.snapshot().free
+  await end
+  assert.equal((await exit)[0],0)
+  assert.ok(fs.existsSync(closed))
+  assert.equal(early,false,'preview closed before child disconnected')
+  assert.equal(during,10)
+  assert.equal(pc.snapshot().free,12)
+})
+
+for(const target of ['child','local','preview'])test('R5 3 no confirmed stop leaves the reservation to expire — '+target,async t=>{
+  const {pc,opts,advance,messages}=fixture(t)
+  process.env.WALK_BROWSERS='2'
+  const stuck={launch:async()=>Object.assign(new EventEmitter(),{close:async()=>{throw Error('cannot close')}})}
+  const parent=await launchWalk(null,target==='local'?stuck:engine,{},pc,
+    target==='preview'?async()=>({close:async()=>{throw Error('cannot close')}}):preview)
+  if(target==='child')await launchWalk(null,stuck,{},createPC(opts),preview)
+  if(target!=='local')await parent.close()
+  await pc.endWalk()
+  assert.equal(pc.snapshot().free,10)
+  assert.match(messages.join(),/expir/i)
+  advance(15*minute)
+  assert.equal(pc.snapshot().free,12)
+})
+
+test('R5 3 a forced owner exit cannot return an open browser',t=>{
+  const {pc,advance}=fixture(t)
+  const r=cp.spawnSync(process.execPath,['--input-type=module','-e',`
+    import {launchWalk} from './scripts/handpass/walk-late.mjs'
+    import {createPC} from './scripts/pc-places.mjs'
+    import {EventEmitter} from 'node:events'
+    const pc=createPC({sample:async()=>0,busy:async()=>false})
+    await launchWalk(null,{launch:async()=>new EventEmitter()},{},pc,async()=>({close(){}}))
+    process.exit(17)
+  `],{encoding:'utf8',timeout:6000})
+  assert.equal(r.status,17,r.stderr)
+  assert.equal(pc.snapshot().free,11)
+  advance(16*minute)
+  assert.equal(pc.snapshot().free,12)
+})
+
+test('R5 3 a stalled child pipe cannot keep renewing the group forever',async t=>{
+  const {pc,opts}=fixture(t)
+  const {Socket}=await import('node:net')
+  let idle
+  patch(t,Socket.prototype,'setTimeout',orig=>function(ms,...rest){
+    if(ms>3000 && ms<=2*60*minute)idle=()=>this.emit('timeout')
+    return orig.call(this,ms,...rest)
+  })
+  process.env.WALK_BROWSERS='2'
+  const parent=await launchWalk(null,engine,{},pc,preview)
+  const child=await launchWalk(null,engine,{},createPC(opts),preview)
+  try {
+    assert.ok(idle,'no lifetime bound after admission')
+    const disconnected=once(child,'disconnected')
+    idle()
+    await Promise.race([disconnected,sleep(1500).then(()=>assert.fail('child still running'))])
+    await pc.endWalk()
+    assert.equal(pc.snapshot().free,12)
+  }
+  finally {await child.close();await parent.close()}
+})
+
+test('R5 3 shared child requests a usable preview from a direct owner',async t=>{
+  const {pc,opts}=fixture(t)
+  const {bookWalk}=await import('./pc-places.mjs')
+  process.env.WALK_BROWSERS='2'
+  const ticket=await bookWalk(pc)
+  const browser=makeBrowser()
+  await ticket.track(browser,'disconnected')
+  const child=await launchWalk(null,engine,{},createPC(opts),()=>assert.fail('child started its own preview'))
+  const address=walkAddress(child)
+  assert.equal(address,'http://localhost:'+ticket.port)
+  const response=await fetch(address,{signal:AbortSignal.timeout(3000)})
+  await response.text()
+  await child.close()
+  await browser.close()
+  await pc.endWalk()
+  await assert.rejects(fetch(address,{signal:AbortSignal.timeout(3000)}))
+})
+
+for(const mode of ['local','child','launch','child launch','preview'])test('R5 4 expired owner refuses '+mode,async t=>{
+  const {pc,opts,advance,lock}=fixture(t)
+  process.env.WALK_BROWSERS='2'
+  const expire=async()=>{
+    advance(15*minute)
+    await take('replacement',{lock,pc,holderPid:process.pid})
+  }
+  let launches=0,closed=0
+  const slow={launch:async()=>{
+    launches++
+    if(mode.endsWith('launch'))await expire()
+    const b=makeBrowser()
+    b.once('disconnected',()=>closed++)
+    return b
+  }}
+  if(mode!=='preview')await (await launchWalk(null,engine,{},pc,preview)).close()
+  if(mode==='local'||mode==='child')await expire()
+  const other=mode.startsWith('child')?createPC(opts):pc
+  const opened=launchWalk(null,slow,{},other,async()=>{await expire();return preview()})
+  await assert.rejects(opened,/expired|stopped|retry/i)
+  assert.equal(launches,mode.endsWith('launch')?1:0)
+  assert.equal(closed,launches)
+  assert.equal(pc.snapshot().free,12)
+})
+
+test('R5 4 a browser test paused in preview setup cannot start workers on expired places',async t=>{
+  const {pc,advance,lock}=fixture(t)
+  let closed=0
+  await assert.rejects(setupBrowser({workers:8,projects:[]},{pc,args:[geometry],build:async()=>0,
+    preview:async()=>{
+      advance(16*minute)
+      await take('replacement',{pc,lock,holderPid:process.pid})
+      return {close:async()=>closed++}
+    }}),/expired/i)
+  assert.equal(closed,1)
+})
+
+test('R5 3 test interruption holds places until worker teardown',async t=>{
+  const {pc,advance}=fixture(t)
+  let tick,interrupted=false
+  patch(t,globalThis,'setInterval',()=>fn=>{tick=fn;return {unref(){}}})
+  const stop=()=>{interrupted=true}
+  process.once('SIGINT',stop)
+  t.after(()=>process.off('SIGINT',stop))
+  const done=await setupBrowser({workers:8,projects:[]},{pc,args:[geometry],build:async()=>0,preview})
+  pc.touch=()=>{throw sharing()}
+  advance(14*minute)
+  await tick()
+  assert.ok(interrupted)
+  const during=pc.snapshot().tests
+  await assert.rejects(done(),/expired/i)
+  assert.equal(during,8)
+  assert.equal(pc.snapshot().tests,0)
+})
+
+for(const mode of ['overflow','child overflow','wrong port'])test('R5 7 caught refusal invalidates success — '+mode,async t=>{
+  const {pc,opts,root}=fixture(t)
+  const first=await launchWalk(null,engine,{},pc,preview)
+  const other=mode==='child overflow'?createPC(opts):pc
+  await assert.rejects(launchWalk(mode==='wrong port'?'http://localhost:4601':null,engine,{},other,preview),/retry|port/i)
+  await first.close()
+  await pc.endWalk()
+  for(const fn of process.listeners('exit'))if(fn.name==='recordPassedWalk')fn(0)
+  assert.equal(fs.existsSync(join(root,'history.jsonl')),false)
+})
+
+test('R5 preview an automatic child reuses the owner’s separately served port',async t=>{
+  const {pc,opts,root}=fixture(t)
+  process.env.WALK_BROWSERS='2'
+  const {createServer}=await import('node:http')
+  const already=createServer((req,res)=>res.end('our served preview'))
+  t.after(()=>already.close())
+  // The allocator only issues 4600–4649. Choose an idle one for a real listener.
+  const {freePort}=await import('./gatelock.mjs')
+  const reserved=await freePort(4600,4649)
+  already.listen(reserved,'localhost')
+  await once(already,'listening')
+  reserve(root,reserved,{session:'one'})
+  const base='http://localhost:'+reserved
+  const parent=await launchWalk(base,engine,{},pc)
+  const child=await launchWalk(null,engine,{},createPC(opts),()=>assert.fail('second preview'))
+  assert.equal(walkAddress(child),base)
+  assert.equal(await (await fetch(base)).text(),'our served preview')
+  await child.close()
+  await parent.close()
+  await pc.endWalk()
+  assert.ok(already.listening)
+})
+
+test('R5 exit a light job returns once with its history after one missed read at exit',t=>{
+  const {root,pc}=fixture(t)
+  const run=cp.spawnSync(process.execPath,['--input-type=module','-e',[
+    "import {startLightJob} from './scripts/pc-places.mjs'",
+    "import {syncBuiltinESMExports} from 'node:module'",
+    "import fs from 'node:fs'",
+    "await startLightJob('build')",
+    "let missed=false",
+    "const read=fs.readFileSync",
+    "fs.readFileSync=(path,...args)=>{",
+    " if(!missed && String(path).endsWith('places.json')){missed=true;throw Object.assign(Error('one miss'),{code:'EBUSY'})}",
+    " return read(path,...args)",
+    "}",
+    "syncBuiltinESMExports()",
+    "process.exit(0)"
+  ].join('\n')],{timeout:5000,encoding:'utf8'})
+  assert.equal(run.status,0,run.stderr)
+  assert.equal(pc.snapshot().light.length,0)
+  const entry=JSON.parse(fs.readFileSync(join(root,'light-history.jsonl'),'utf8'))
+  assert.equal(entry.passed,true)
+})
+
+for(const child of [false,true]) test('R5 simultaneous normal and owner close share one disconnect — '+(child?'child':'local'),async t=>{
+  const {pc,opts}=fixture(t)
+  let calls=0,early
+  const slow={launch:async()=>{
+    const b=makeBrowser()
+    b.close=async()=>{calls++;await sleep(180);b.emit('disconnected')}
+    return b
+  }}
+  const serve=async()=>({close(){early=pc.snapshot().free!==12-(child?2:1)}})
+  if(child){
+    process.env.WALK_BROWSERS='2'
+    await (await launchWalk(null,engine,{},pc,serve)).close()
+  }
+  const browser=await launchWalk(null,slow,{},child?createPC(opts):pc,serve)
+  const closing=browser.close()
+  await pc.endWalk()
+  await closing
+  assert.equal(calls,1)
+  assert.equal(early,false)
+  assert.equal(pc.snapshot().free,12)
+})
+
+test('R5 edge an old heartbeat cannot refresh a replacement hold',async t=>{
+  const {lock}=fixture(t)
+  const {keepBeating,releaseIfMine}=await import('./gatelock.mjs')
+  let tick
+  patch(t,globalThis,'setInterval',()=>fn=>{tick=fn;return {unref(){}}})
+  tryTake('heavy',lock,process.pid)
+  const stop=keepBeating(lock)
+  try {
+    releaseIfMine(lock)
+    tryTake('replacement',lock,process.ppid)
+    const ago=new Date(Date.now()-5*minute)
+    fs.utimesSync(lock,ago,ago)
+    const before=status(lock)
+    tick()
+    assert.equal(status(lock).since,before.since)
+  } finally {stop()}
+})
+
+test('R5 edge a delayed handover cannot start a heavy run after the waiting lock expired',async t=>{
+  const {lock}=fixture(t)
+  const pc={drain:async()=>{
+    const ago=new Date(Date.now()-121*minute)
+    fs.utimesSync(lock,ago,ago)
+  }}
+  await assert.rejects(take('heavy',{lock,pc,holderPid:process.pid}),/expired|stale/i)
+  assert.equal(status(lock),null)
+})
+
+test('R5 edge a gate owner number reused by this build cannot prove a live heavy check',async t=>{
+  const {pc,lock}=fixture(t)
+  // Model an old holder started before this process existed, with its
+  // number later assigned to the build. Keep the heartbeat recent.
+  const OriginalDate=Date
+  patch(t,globalThis,'Date',()=>class extends OriginalDate{
+    constructor(...args){ super(...(args.length?args:[performance.timeOrigin-60000])) }
+  })
+  tryTake('old heavy',lock,process.pid)
+  assert.ok((await pc.request(light)).id)
+})
+
+test('R5 edge a stopped parent leaves both places until its surviving child has stopped',async t=>{
+  const {dir,pc,advance}=fixture(t)
+  const closed=join(dir,'survived')
+  const owner=cp.spawn(process.execPath,['--input-type=module','-e',[
+    "import {launchWalk} from './scripts/handpass/walk-late.mjs'",
+    "import {createPC} from './scripts/pc-places.mjs'",
+    "import {EventEmitter} from 'node:events'",
+    "const pc=createPC({sample:async()=>0,busy:async()=>false})",
+    "await launchWalk(null,{launch:async()=>new EventEmitter()},{},pc,async()=>({close(){}}))",
+    "console.log(process.env.RAPTOR_WALK_GROUP)",
+    "process.stdin.once('data',()=>process.exit(17))"
+  ].join('\n')],{env:{...process.env,WALK_BROWSERS:'2'},windowsHide:true,timeout:12000})
+  const exited=once(owner,'close')
+  const key=String((await once(owner.stdout,'data'))[0]).trim()
+  const child=cp.spawn(process.execPath,['--input-type=module','-e',childCode],
+    {env:{...process.env,RAPTOR_WALK_GROUP:key,RAPTOR_WALK_PREVIEW:'4600',CLOSED:closed},windowsHide:true,timeout:8000})
+  const exit=once(child,'close')
+  assert.match(String((await once(child.stdout,'data'))[0]),/ready/)
+  owner.stdin.end('quit')
+  assert.equal((await exited)[0],17)
+  const free=pc.snapshot().free
+  assert.equal((await exit)[0],0)
+  assert.ok(fs.existsSync(closed))
+  assert.equal(free,10)
+  advance(16*minute)
+  assert.equal(pc.snapshot().free,12)
+})
+
+test('R5 stress a temporary owner sharing failure cannot overlap a live heavy run',async t=>{
+  const {pc,lock}=fixture(t)
+  tryTake('live heavy',lock,process.pid)
+  const until=performance.now()+410
+  patch(t,fs,'readFileSync',orig=>(path,...args)=>{
+    if(path===join(lock,'owner.txt') && performance.now()<until)throw sharing()
+    return orig(path,...args)
+  })
+  const waits=onWait(t,()=>fs.rmSync(lock,{recursive:true}))
+  assert.ok((await pc.book(light)).id)
+  assert.equal(waits(),1)
+})
+
+test('R5 stress a port failure cannot bypass four healthy light jobs',async t=>{
+  const {pc,root}=fixture(t)
+  const holders=[]
+  for(let i=0;i<4;i++)holders.push(await pc.request(light))
+  let denied=true
+  patch(t,fs,'readdirSync',orig=>(path,...args)=>{
+    if(denied && path===join(root,'ports'))throw sharing()
+    return orig(path,...args)
+  })
+  const waits=onWait(t,async()=>{denied=false;await pc.close(holders[0].id)})
+  assert.ok((await pc.book(light)).id)
+  assert.equal(waits(),1)
+})
+
+test('R5 stress a single missed capacity read after a writer failure still sees twelve',async t=>{
+  const {pc,root,file}=fixture(t)
+  const hold=await pc.request({...walk,places:12})
+  let denied=true,missed=false
+  patch(t,fs,'readdirSync',orig=>(path,...args)=>{
+    if(denied && path===join(root,'writer.lock'))throw sharing()
+    return orig(path,...args)
+  })
+  patch(t,fs,'readFileSync',orig=>(path,...args)=>{
+    if(!missed && path===file){missed=true;throw sharing()}
+    return orig(path,...args)
+  })
+  const waits=onWait(t,async()=>{denied=false;await pc.close(hold.id)})
+  assert.ok((await pc.book(browserRequest([geometry],8))).id)
+  assert.ok(missed)
+  assert.equal(waits(),1)
+})
+
+for(const failed of ['readFileSync','renameSync'])test('R5 stress one failed ticket return '+failed,async t=>{
+  const {pc,file}=fixture(t)
+  const ticket=await pc.request(walk)
+  let missed=false
+  patch(t,fs,failed,orig=>(...args)=>{
+    if(!missed && args.includes(file)){missed=true;throw Error('temporary return failure')}
+    return orig(...args)
+  })
+  await pc.close(ticket.id)
+  assert.ok(missed)
+  assert.equal(pc.snapshot().free,12)
+})
+
+test('R5 stress one failed owner release read cannot strand a completed heavy run',async t=>{
+  const {lock}=fixture(t)
+  const {releaseIfMine}=await import('./gatelock.mjs')
+  tryTake('heavy',lock,process.pid)
+  let missed=false
+  patch(t,fs,'readFileSync',orig=>(path,...args)=>{
+    if(!missed && path===join(lock,'owner.txt')){missed=true;throw sharing()}
+    return orig(path,...args)
+  })
+  assert.ok(releaseIfMine(lock))
+  assert.equal(status(lock),null)
+})
+
+test('R5 stress one failed shutdown cannot cut short another browser or free the group',async t=>{
+  const {pc,opts}=fixture(t)
+  process.env.WALK_BROWSERS='2'
+  let early,closed=false
+  const broken={launch:async()=>Object.assign(makeBrowser(),{close:async()=>{throw Error('stuck')}})}
+  const slow={launch:async()=>{
+    const b=makeBrowser()
+    b.close=async()=>{await sleep(200);closed=true;b.emit('disconnected')}
+    return b
+  }}
+  await launchWalk(null,broken,{},pc,async()=>({close:async()=>{early=!closed}}))
+  await launchWalk(null,slow,{},createPC(opts),preview)
+  await pc.endWalk()
+  assert.equal(early,false)
+  assert.equal(pc.snapshot().free,10)
+})
+
+test('R5 stress a refused launch after a clean browser cannot pass the child group',async t=>{
+  const {pc,opts,root}=fixture(t)
+  process.env.WALK_BROWSERS='2'
+  const b=await launchWalk(null,engine,{},pc,preview)
+  const failed={launch:async()=>{throw Error('engine refused launch')}}
+  await assert.rejects(launchWalk(null,failed,{},createPC(opts),preview),/engine refused/)
+  await sleep(30)
+  await b.close()
+  await pc.endWalk()
+  for(const fn of process.listeners('exit'))if(fn.name==='recordPassedWalk')fn(0)
+  assert.equal(fs.existsSync(join(root,'history.jsonl')),false)
+})
+
+test('R5 5 install entry reports unresolved ownership before running npm',t=>{
+  const {cli,cwd,pc}=npmProbe(t)
+  fs.mkdirSync(pc.lock)
+  const result=cp.spawnSync(process.execPath,[cli,'ci'],{cwd,encoding:'utf8',timeout:7000,env:{
+    ...process.env,npm_execpath:cli,NODE_OPTIONS:'--import=./scripts/pc-browser.mjs'}})
+  assert.equal(result.status,1,result.error?.message || result.stderr)
+  assert.match(result.stderr,/owner/i)
+  assert.equal(result.stdout,'')
+})
+
+test('R5 5 a manual member cannot start when the ownership read never succeeds',async t=>{
+  const {pc,lock}=fixture(t)
+  await take('hand',{lock,pc,log:()=>{}})
+  process.env.RAPTOR_GATE_HOLDER=/^manual-id: (.+)$/m.exec(status(lock).owner)[1]
+  patch(t,fs,'readFileSync',orig=>(name,...args)=>{
+    if(name===join(lock,'owner.txt'))throw sharing()
+    return orig(name,...args)
+  })
+  const {default:setupUnits}=await import('./pc-record.mjs')
+  await assert.rejects(setupUnits({isRootProject:()=>true,vitest:{}},pc),/owner/i)
+})
+
+// The build checkout on GitHub omits these helpers. Read the committed
+// version there, and exercise the working files locally, including their imports.
+for(const [helper,script,open] of [
+  ['wr4-lib','r4wf-w2-probe4','[lib.browser,await lib.wkBrowser()]'],
+  ['trk-chat9-lib','nk28-route',"[await lib.browserFor('chromium'),await lib.browserFor('webkit')]"],
+  ['lw-r3-lib','lw-night-w1-b',"[await lib.getBrowser('chromium'),await lib.getBrowser('webkit')]"]
+])test('R5 7 first grant covers both engines in '+helper,async t=>{
+  const {dir,pc}=fixture(t)
+  const file='scripts/handpass/'+helper+'.mjs'
+  const source=fs.existsSync(file)?fs.readFileSync(file,'utf8'):
+    cp.execFileSync('git',['show','HEAD:raptor-port/'+file],{encoding:'utf8'})
+  const folder=join(dir,'scripts/handpass')
+  fs.mkdirSync(folder,{recursive:true})
+  fs.writeFileSync(join(dir,'index.html'),'fixture')
+  fs.writeFileSync(join(folder,helper+'.mjs'),source.replaceAll("'@playwright/test'",JSON.stringify(import.meta.resolve('@playwright/test'))))
+  const fake=join(dir,'stand-in.cjs')
+  fs.writeFileSync(fake,`
+    const api=require(${JSON.stringify(createRequire(import.meta.url).resolve('playwright-core'))})
+    for(const engine of [api.chromium,api.webkit])engine.launch=async()=>{
+      const b=new (require('node:events').EventEmitter)()
+      b.close=async()=>b.emit('disconnected')
+      return b
+    }
+  `)
+  const entry=join(folder,script+'.mjs')
+  fs.writeFileSync(entry,`
+    import * as lib from './${helper}.mjs'
+    import {createPC} from ${JSON.stringify(import.meta.resolve('./pc-places.mjs'))}
+    const browsers=${open}
+    console.log(createPC().snapshot().free)
+    for(const b of browsers)await b.close()
+  `)
+  const result=cp.spawnSync(process.execPath,['-r',fake,'--import','./scripts/pc-test-cpu.mjs','--import',preload,entry],
+    {encoding:'utf8',timeout:10000,env:{...process.env,NODE_OPTIONS:'',WR4_OUT:dir,WR4_NEW:dir}})
+  assert.equal(result.status,0,result.stderr)
+  assert.equal(result.stdout.trim(),'10')
+  assert.equal(pc.snapshot().free,12)
+})
+
+for(const failure of ['readFileSync','appendFileSync'])test('R5 5 gate child survives a missed '+failure,async t=>{
+  const {lock}=fixture(t)
+  const {noteChild}=await import('./gatelock.mjs')
+  tryTake('heavy',lock,process.pid)
+  let missed=false
+  patch(t,fs,failure,orig=>(fd,...args)=>{
+    if(!missed && typeof fd==='number'){missed=true;throw sharing()}
+    return orig(fd,...args)
+  })
+  noteChild({pid:process.ppid},lock)
+  assert.ok(missed)
+  assert.ok(status(lock).owner.includes('child-pid: '+process.ppid))
+})
+
+test('R5 3 an interrupted gate cannot release before its child exits',async t=>{
+  const {lock}=fixture(t)
+  const {noteChild,releaseIfMine}=await import('./gatelock.mjs')
+  tryTake('heavy',lock,process.pid)
+  const child=cp.spawn(process.execPath,['-e','setTimeout(()=>{},300)'],{windowsHide:true,timeout:4000})
+  const exit=once(child,'close')
+  noteChild(child,lock)
+  const released=releaseIfMine(lock,process.pid,false)
+  await exit
+  assert.equal(released,false)
+  assert.ok(releaseIfMine(lock,process.pid,false))
+})
+
+test('R5 5 missed owner read during take cannot strand the waiting process',async t=>{
+  const {pc,lock}=fixture(t)
+  let missed=false
+  patch(t,fs,'readFileSync',orig=>(file,...args)=>{
+    if(!missed && file===join(lock,'owner.txt')){missed=true;throw sharing()}
+    return orig(file,...args)
+  })
+  await take('checks',{lock,pc,holderPid:process.pid})
+  assert.ok(missed)
+  assert.doesNotMatch(status(lock).owner,/waiting/)
+})
+
+test('R5 5 a full light lane names the jobs still renewing it each minute',async t=>{
+  const {pc,advance,messages}=fixture(t)
+  const holders=[]
+  for(let i=0;i<4;i++) holders.push(await pc.request({...light,kind:'job-'+i}))
+  onWait(t,async n=>{
+    advance(minute)
+    for(const h of holders)pc.touch(h.id)
+    if(n===2)await pc.close(holders[0].id)
+  })
+  assert.ok((await pc.book(light)).id)
+  assert.equal(messages.filter(m=>m.includes('job-3') && /refresh/i.test(m)).length,2)
+})
+
+test('R5 3 a failed test preview shutdown cannot advertise empty places',async t=>{
+  const {pc}=fixture(t)
+  const done=await setupBrowser({workers:8,projects:[]},{pc,args:[geometry],build:async()=>0,
+    preview:async()=>({close:async()=>{throw Error('preview stuck')}})})
+  await assert.rejects(done(),/preview stuck/)
+  assert.equal(pc.snapshot().tests,8)
+})
+
+test('R5 7 a refused child port cannot leave successful history',async t=>{
+  const {pc,opts,root}=fixture(t)
+  process.env.WALK_BROWSERS='2'
+  const b=await launchWalk(null,engine,{},pc,preview)
+  await assert.rejects(launchWalk('http://localhost:4601',engine,{},createPC(opts)),/retry|port/i)
+  await b.close()
+  await sleep(30)
+  await pc.endWalk()
+  for(const fn of process.listeners('exit'))if(fn.name==='recordPassedWalk')fn(0)
+  assert.equal(fs.existsSync(join(root,'history.jsonl')),false)
+})

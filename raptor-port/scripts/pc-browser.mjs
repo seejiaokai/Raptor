@@ -22,7 +22,10 @@ if (process.env.CI === undefined && /\/npm-cli\.js$/i.test(entry)) {
       const { startLightJob } = await import('./pc-places.mjs')
       await startLightJob(job.command === 'build' ? 'build' : 'install', undefined, process.env)
     }
-  } catch (e) { console.error('Running npm uncounted: ' + e.message) }
+  } catch (e) {
+    if (e.code === 'INVALID_BOOKING') throw e
+    console.error('Running npm uncounted: ' + e.message)
+  }
 } else if (process.env.CI === undefined && !tool.test(entry)) {
   try {
     const api = createRequire(import.meta.url)('playwright-core')

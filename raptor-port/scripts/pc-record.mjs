@@ -184,7 +184,7 @@ export function claimPort(base, candidates, t) {
   mkdirSync(dir, { recursive: true })
   if (t.port) {
     const found = livePorts(base).find(p => p.port === t.port)
-    if (found) {
+    if (found && !found.id && !found.automatic) {
       if (found.session !== 'unknown' && t.session !== 'unknown'
         ? found.session !== t.session : !found.branch || found.branch === 'unknown' || found.branch !== t.branch) return
       return found

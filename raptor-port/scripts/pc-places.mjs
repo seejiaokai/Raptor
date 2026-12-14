@@ -3,13 +3,15 @@
 import { cpus, tmpdir } from 'node:os'
 import { createServer, connect } from 'node:net'
 import { once } from 'node:events'
+import { createInterface } from 'node:readline'
+import { setTimeout as deadline } from 'node:timers'
 import { randomUUID } from 'node:crypto'
 import { join, basename, resolve } from 'node:path'
 import { spawn, execFile } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync,
   rmdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
-import { LOCK, STALE_MS, status, breakLock, branchName, mySession, membership, portBusy,
+import { LOCK, STALE_MS, status, breakLock, branchName, mySession, membership, portBusy, childAlive, noteChild,
   take, keepBeating, releaseIfMine, typicalMs, readHistory } from './gatelock.mjs'
 import { livePorts, liveLight, claimPort, returnPort } from './pc-record.mjs'
 
@@ -18,7 +20,6 @@ const MINUTE = 60_000
 const EXPIRY = 15 * MINUTE
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 const pause = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
-const sharedFileError = e => ['EPERM','EACCES','EBUSY'].includes(e.code)
 const read = file => {
   try { return JSON.parse(readFileSync(file, 'utf8')) }
   catch (e) { if (e.code !== 'ENOENT') throw e }
@@ -45,10 +46,13 @@ function abandoned(pid, birth, path) {
   checking.add(path)
   const windows = process.platform === 'win32'
   execFile(windows ? 'powershell.exe' : 'ps', windows
-    ? ['-NoProfile','-NonInteractive','-Command','[DateTimeOffset]::new((Get-Process -Id '+pid+').StartTime).ToUnixTimeMilliseconds()']
+    ? ['-NoProfile','-NonInteractive','-Command',"(Get-Process -Id "+pid+" -ErrorAction Stop).StartTime.ToUniversalTime().ToString('o')"]
     : ['-p',String(pid),'-o','lstart='], {windowsHide:true,timeout:3000}, (err,out) => {
       checking.delete(path)
-      if (!err && (windows ? Number(out) : Date.parse(out)) > birth) {
+      const actual = Date.parse(out?.trim())
+      if (err || !Number.isFinite(actual)) {
+        console.error('Cannot check writer '+pid+' start time. Keeping its booking lock. '+(err?.message || 'No start time.'))
+      } else if (actual > birth) {
         try { rmdirSync(path) } catch {}
       }
     })
@@ -86,7 +90,7 @@ export function tryWriter(root, name) {
       try { remove(join(lock,owner)); remove(lock) }
       catch (e) {
         if (!attempt) return release(1)
-        if (attempt === 10) console.error('Still releasing PC writer: '+e.message)
+        if (attempt === 20) return console.error('Cannot release PC writer: '+e.message)
         setTimeout(release,Math.min(200,attempt*10),attempt+1).unref()
       }
     }
@@ -112,6 +116,19 @@ export function atomic(root, change, quick = false, end = performance.now() + 10
 
 class InvalidBooking extends Error {
   code = 'INVALID_BOOKING'
+}
+
+// Yield between attempts. In particular a slow CPU sample must not spend
+// the retry allowance for a subsequent port read or record publication.
+async function retryIO(operation, ms = 165) {
+  const end = performance.now() + ms
+  for (;;) {
+    try { return await operation() }
+    catch (e) {
+      if (e instanceof InvalidBooking || performance.now() >= end) throw e
+      await sleep(12)
+    }
+  }
 }
 
 export const sharedLock = s => s?.owner.startsWith('PC places — shared browsers\n') &&
@@ -162,7 +179,7 @@ export function createPC(options = {}) {
 
   // Driver writes try once. Synchronous status and drain have a short bound.
   function update(change, quick = false, end) {
-    const result = atomic(root, () => {
+    return atomic(root, () => {
       const data = read(file) ?? { tickets: [] }
       if (!Array.isArray(data.tickets) || data.tickets.some(t =>
         !Number.isFinite(t.last) || !Array.isArray(t.numbers) || t.numbers.length !== t.places))
@@ -181,31 +198,29 @@ export function createPC(options = {}) {
       }
       const before = JSON.stringify(held)
       const result = change(held, time, previous)
-      if (held.length !== data.tickets.length || JSON.stringify(held) !== before)
-        write(file, { tickets: held })
+      if (held.length !== data.tickets.length || JSON.stringify(held) !== before) {
+        try { write(file, { tickets: held }) }
+        catch (e) {
+          // A provisional automatic port belongs to this writer until publication.
+          if (result?.answer === 'GRANTED' && result.port) returnPort(root,result.port,result.id)
+          throw e
+        }
+      }
+      // A return cannot free a port still named by a published booking.
+      if (result?.port && result.id && !result.answer) {
+        try { returnPort(root,result.port,result.id) }
+        catch (e) { log('Port cleanup deferred until the next booking. '+e.message) }
+      }
       return result
     }, quick, end)
-    // Publication AND release can pause. Never renew a discarded ticket
-    // from a cached copy. The caller must compete again for those places.
-    if (result?.answer === 'GRANTED' && now()-result.last >= MINUTE) {
-      const renewed = update((held,time)=>{
-        const t = held.find(t=>t.id===result.id)
-        if (t) t.last = time
-        return t
-      },false,end)
-      if (!renewed) return {answer:'RETRY'}
-      if (now()-renewed.last >= MINUTE) throw Error('Could not refresh delayed booking')
-      result.last = renewed.last
-    }
-    return result
   }
 
-  function describe(tickets, previous) {
+  function describe(tickets, previous, strict = false) {
     const used = new Set(tickets.flatMap(t => t.numbers))
     const available = Array.from({ length: PLACES }, (_, i) => i+1).filter(n => !used.has(n))
     const held = tickets.concat(previous.map(t => ({ ...t, numbers: available.splice(0, t.places ?? 0) })))
     const tests = held.filter(t => t.type === 'browser').reduce((n,t) => n+t.places,0)
-    const light = [...liveLight(root), ...held.filter(t => t.type === 'light')]
+    const light = [...liveLight(root,strict), ...held.filter(t => t.type === 'light')]
     return { held, available, free: available.length, reserve: RESERVE, tests, light }
   }
   function snapshot() {
@@ -216,32 +231,59 @@ export function createPC(options = {}) {
   const gridConflict = (job,held) => held.some(t =>
     job.grid && t.type === 'walk' || job.type === 'walk' && t.grid)
 
-  function admission(job, initial = false) {
+  function admission(job, initial = false, retryUntil = 0) {
     const { member, live, inside } = membership(() => status(lock,true), process.env.RAPTOR_GATE_HOLDER, log)
     if (inside) return {answer:'INHERITED'}
-    if (member === null) return job.kind === 'build' ? undefined : {answer:'WAIT'}
+    if (member === null) {
+      if (job.kind !== 'build') return {answer:'WAIT', problem:'unreadable heavy owner'}
+      if (performance.now() < retryUntil) throw Error('Retrying the heavy owner read.')
+      return
+    }
     if (!live || (initial && sharedLock(live))) return
     const who = live.owner.split('\n')[0]
-    if (job.kind === 'build' && !/^holder-pid: [1-9]\d*$/m.test(live.owner)) {
+    const holder = /^holder-pid: ([1-9]\d*)$/m.exec(live.owner)?.[1]
+    if (!holder && !childAlive(live.owner)) {
+      if (job.kind !== 'build') return {answer:'WAIT', who, problem:'unconfirmed heavy owner'}
       log('Cannot confirm a heavy run by ' + who + '. Continuing the build.')
       return
     }
-    return {answer:'WAIT', who}
+    return {answer:'WAIT', who:who+' (live heavy process, last beat '+Math.round(live.ageMs/MINUTE)+' min ago)'}
   }
 
-  async function request(job, retry = true) {
+  // Manual take drains before handing out the key. A build could have
+  // started in the gap. Check again and identify the running command
+  // under the very same writer used for that build's final decision.
+  function activate(key) {
+    update((held, _, previous) => {
+      if (held.length || previous.length || liveLight(root,true).length)
+        throw new InvalidBooking('PC occupied. Retry the manual heavy command when free.')
+      if (!noteChild(process,lock,key)) throw new InvalidBooking('Cannot confirm the manual heavy owner.')
+    })
+  }
+
+  function capacity(job,state) {
+    if (job.type === 'light') return state.light.length < LIGHT ? 0 : null
+    if (gridConflict(job,state.held)) return null
+    const wanted = job.places ?? 1, unit = job.perWorker ?? 1
+    const n = job.type === 'browser'
+      ? Math.floor(Math.min(wanted,state.free,TEST-state.tests)/unit)*unit : wanted
+    return n > 0 && n <= state.free ? n : null
+  }
+
+  async function request(job, retry = true, retryUntil = 0) {
     const { type, kind = type, grid = false } = job
     const light = type === 'light'
     const wanted = light ? 0 : job.places ?? 1
     if (!light && (!Number.isInteger(wanted) || wanted < 1 || wanted > PLACES)) throw new InvalidBooking('Expected 1–12 browsers')
     const wait = { answer:'WAIT' }
     // Recheck the old shared hold inside update, after changeover.
-    const blocked = admission(job,true)
+    const blocked = admission(job,true,retryUntil)
     if (blocked) return blocked
-    if (!light && await sample() > 90) return wait
+    if (!light && await retryIO(sample) > 90) return wait
     const candidates = []
     if (!light && !job.port) {
-      const taken = new Set(livePorts(root).map(t => t.port))
+      const ports = await retryIO(() => livePorts(root),550)
+      const taken = new Set(ports.map(t => t.port))
       for (let p = 4600; p <= 4649 && !candidates.length;) {
         const batch = []
         // Probe a few alternatives for simultaneous takers. Probing all
@@ -250,82 +292,97 @@ export function createPC(options = {}) {
           if (!taken.has(p)) batch.push(p)
           p++
         }
-        const used = await Promise.all(batch.map(port => busy(port)))
+        const used = await Promise.all(batch.map(port => retryIO(()=>busy(port))))
         candidates.push(...batch.filter((_,i) => !used[i]))
       }
     }
-    const end = performance.now()+165
-    for (;;) {
-      let claimed
-      const admit = (held, time, previous) => {
-        // A heavy run takes the old lock BEFORE draining under this same mutex.
-        // Either we see it here or it sees us when it first checks for work.
-        const blocked = admission(job)
-        if (blocked) return blocked
-        const state = describe(held, previous)
-        if (light && state.light.length >= LIGHT) return wait
-        if (gridConflict(job,state.held)) return wait
-        const unit = job.perWorker ?? 1
-        const places = type === 'browser'
-          ? Math.floor(Math.min(wanted, state.free, TEST - state.tests) / unit) * unit : wanted
-        if (!light && (!places || places > state.free)) return wait
-        const ticket = { id: randomUUID(), branch, session, kind, type, grid, places,
-          numbers: state.available.slice(0, places), started: time, last: time,
-          alsoLight: state.light.length, pid: process.pid }
-        if (!light) {
-          const claim = claimPort(root, candidates, { ...ticket, who: kind, port: job.port })
-          if (!claim && job.port) throw new InvalidBooking('Check the port reservation for ' + job.port)
-          if (!claim) return wait
-          ticket.port = claim.port
-          if (claim.id === ticket.id) claimed = ticket
-        }
-        held.push(ticket)
-        return { ...ticket, answer: 'GRANTED' }
+    const admit = (held, time, previous) => {
+      // A heavy run takes the old lock BEFORE draining under this same mutex.
+      const blocked = admission(job,false,retryUntil)
+      if (blocked) return blocked
+      const state = describe(held, previous, true)
+      const places = capacity(job,state)
+      if (places === null) {
+        if (light) wait.who = lightHolders(state.light,time)
+        return wait
       }
-      try {
-        const result = update(admit,false,0)
-        if (result.answer !== 'RETRY') return result
-        return retry ? request(job,false) : wait
-      } catch (e) {
-        if (claimed) returnPort(root, claimed.port, claimed.id)
-        if (e instanceof InvalidBooking) throw e
-        if (performance.now() >= end) {
-          if (e instanceof WriterBusy) return wait
-          throw e
-        }
-        await sleep(12)
+      const ticket = { id: randomUUID(), branch, session, kind, type, grid, places,
+        numbers: state.available.slice(0, places), started: time, last: time,
+        alsoLight: state.light.length, pid: process.pid }
+      if (!light) {
+        const claim = claimPort(root, candidates, { ...ticket, who: kind, port: job.port })
+        if (!claim && job.port) throw new InvalidBooking('Check the port reservation for ' + job.port)
+        if (!claim) return wait
+        ticket.port = claim.port
       }
+      held.push(ticket)
+      return { ...ticket, answer: 'GRANTED' }
     }
+    let result
+    try { result = await retryIO(()=>update(admit,false,0)) }
+    catch (e) {
+      if (e instanceof WriterBusy) return {...wait, writer:true, problem:e.message}
+      throw e
+    }
+    // From here on the grant is published. Only a confirmed absence can
+    // send us back for a different ticket. Never replay a failed refresh.
+    if (result.id && now()-result.last >= MINUTE) {
+      try {
+        const renewed = await retryIO(()=>update((held,time)=>{
+          const t = held.find(t=>t.id===result.id)
+          if (t) t.last = time
+          return t?.last
+        },false,0),550)
+        if (renewed == null) return retry ? request(job,false) : wait
+        result.last = renewed
+      } catch (e) { log('Could not refresh delayed booking: '+e.message) }
+      if (now()-result.last >= EXPIRY) throw new InvalidBooking('Delayed booking expired. Retry the command.')
+    }
+    return result
+  }
+
+  function lightHolders(jobs,time) {
+    return jobs.map(t=>t.branch+' '+t.kind+' (last refresh '+
+      Math.round((time-(t.last ?? t.started))/MINUTE)+' min ago)').join(', ')
+  }
+
+  async function fallback(job, error) {
+    // An unavailable writer or port need not hide a full lane. Retry a
+    // missed capacity read here too, then check the heavy lock last.
+    const recent = path => retryIO(()=>(read(path)?.tickets ?? [])
+      .filter(t=>t.started != null && now()-t.last < EXPIRY),500).catch(()=>[])
+    const [held,previous] = await Promise.all([recent(file),recent(join(root,'bookings.json'))])
+    const blocked = admission(job)
+    if (blocked) return blocked
+    const state = describe(held,previous)
+    const places = capacity(job,state)
+    if (places === null) return {answer:'WAIT',who:job.type==='light' ? lightHolders(state.light,now()) : undefined}
+    log('Running '+(job.kind || job.type)+' uncounted: '+error.message)
+    return {answer:'UNCOUNTED', places}
   }
 
   async function book(job) {
-    let report = 0
+    let report = 0, failures = 0
     const end = now() + STALE_MS
     for (;;) {
       let ticket
-      try { ticket = await request(job) }
-      catch (e) {
+      try {
+        const retryUntil = performance.now()+450
+        ticket = await retryIO(()=>request(job,true,retryUntil),550)
+        if (ticket.writer && failures >= 3) ticket = await fallback(job,Error(ticket.problem))
+      } catch (e) {
         if (e instanceof InvalidBooking) throw e
-        ticket = admission(job)
-        // A port failure need not hide an existing walk or grid booking.
-        if (!ticket && job.type !== 'light') {
-          try {
-            const held = read(file)?.tickets.filter(t=>now()-t.last < EXPIRY) ?? []
-            if (gridConflict(job,held)) ticket = {answer:'WAIT'}
-          } catch {} // The places themselves are unreadable. Warn below.
-        }
-        if (!ticket) {
-          log('Running '+(job.kind || job.type)+' uncounted: '+e.message)
-          return {answer:'UNCOUNTED'}
-        }
+        ticket = await fallback(job,e)
       }
       if (ticket.answer !== 'WAIT') {
-        if (ticket.places) log('GRANTED ' + ticket.places + ' places, port ' + ticket.port)
+        if (ticket.id && ticket.places) log('GRANTED ' + ticket.places + ' places, port ' + ticket.port)
         return ticket
       }
+      failures = ticket.problem ? failures+1 : 0
+      if (failures >= 4) throw new InvalidBooking('Cannot verify '+ticket.problem+'. Check the heavy owner and retry.')
       if (job.type !== 'light' && now() >= end) throw new InvalidBooking('PC still occupied. Retry the command.')
-      if (now() >= report) {
-        log('WAIT — '+(job.kind || job.type)+' waiting for '+(ticket.who || 'a free place'))
+      if (now() >= report || failures === 1) {
+        log('WAIT — '+(job.kind || job.type)+' waiting for '+(ticket.who || ticket.problem || 'a free place'))
         report = now()+MINUTE
       }
       await sleep(1000)
@@ -344,17 +401,18 @@ export function createPC(options = {}) {
       const i = held.findIndex(t => t.id === id)
       if (i < 0) return
       const [t] = held.splice(i, 1)
-      if (t.port) returnPort(root, t.port, id)
       return t
     }
     // Retry only until publication. History and writer cleanup are separate.
-    const end = performance.now() + (owner ? 500 : 210)
+    // Node's exit event cannot run a timer or resume an await. Allow a
+    // light job one immediate retry and write its history in the same turn.
+    const end = performance.now() + (owner ? 550 : 215)
     let ticket
-    for (;;) {
+    for (let attempt = 0; ; attempt++) {
       try { ticket = update(remove,false,0); break }
       catch (e) {
-        if (performance.now() >= end || !(sharedFileError(e) || e instanceof WriterBusy)) throw e
-        await sleep(10)
+        if (performance.now() >= end) throw e
+        if (attempt) await sleep(10)
       }
     }
     if (ticket && (passed || ticket.type === 'light')) record(ticket,passed)
@@ -399,12 +457,19 @@ export function createPC(options = {}) {
     }
     return null
   }
-  return { request, book, snapshot, drain, touch, close, estimate, log, lock, branch, record, now, sample,
+  return { request, book, snapshot, drain, touch, close, estimate, log, lock, branch, record, now, sample, activate,
     endWalk() { return groups.get(this)?.end?.() } }
 }
 
 export function ownExclusive() {
-  return membership().inside
+  const { member, inside, live } = membership()
+  const key = process.env.RAPTOR_GATE_HOLDER
+  if (member === null && key && !inside) throw new InvalidBooking('Cannot verify manual heavy owner.')
+  if (inside && live && /^manual-id:/m.test(live.owner) && !childAlive(live.owner)) {
+    try { createPC().activate(key) }
+    catch (e) { throw new InvalidBooking('Cannot start manual command. '+e.message) }
+  }
+  return inside
 }
 
 export function requireExclusive(command) {
@@ -422,10 +487,10 @@ export async function startJob(job, pc = createPC(), lost) {
     pc.log('Running '+job.kind+' uncounted: '+e.message)
     return {finish(){}}
   }
-  if (!ticket.id) return {finish(){}}
-  let confirmed = ticket.last
+  if (!ticket.id) return { ...ticket, finish(){} }
+  let confirmed = ticket.last, interrupted = false
   const timer = setInterval(() => {
-    if (!ticket) return
+    if (!ticket || interrupted) return
     const time = pc.now()
     let renewed
     try {
@@ -434,6 +499,7 @@ export async function startJob(job, pc = createPC(), lost) {
     } catch (e) { pc.log('Could not refresh place: ' + e.message) }
     // Leave a minute to stop workers even if every remaining read fails.
     if (lost && (renewed===false || pc.now()-confirmed >= EXPIRY-MINUTE)) {
+      interrupted = true
       clearInterval(timer)
       pc.log('Browser booking expired. Retry the whole group.')
       return lost()
@@ -450,15 +516,18 @@ export async function startJob(job, pc = createPC(), lost) {
       if (!code) try { pc.record(original, true, end) } catch (e) { pc.log(e.message) }
     })
   }
-  function finish(ok = true) {
+  function finish(ok = true, abandon = false) {
     if (!ticket) return
     clearInterval(timer)
     process.off('exit', exit)
     ticket = null
+    if (abandon) return pc.log('Cannot confirm shutdown. Leaving the booking to expire.')
     return pc.close(original.id,ok,true).catch(e=>pc.log('Could not return place: '+e.message))
   }
-  process.once('exit', exit)
-  return { ...ticket, finish, completed }
+  // An exit handler cannot await browser or child shutdown. An abrupt
+  // exit leaves those places to age out without a success entry.
+  if (job.type === 'light') process.once('exit', exit)
+  return { ...ticket, finish, completed, valid:()=>!interrupted && pc.now()-confirmed < EXPIRY }
 }
 
 export async function startLightJob(kind, pc, children) {
@@ -497,29 +566,88 @@ function walkPeak(script) {
     'lw-whole-walk','lw-whole-rewalk'].includes(name)) return 2
   return /^(lwdl-|wr4-|mgb-walk-[ab]|lw-m3-|lw-m4-(?:walk|rw).*?-?b)/.test(name) ? 2 : 1
 }
-// Only the script owns the booking. A child uses the same in-memory
-// counter via a private local pipe. The connection itself represents
-// its open browser, so even a killed child cannot strand a local count.
+// A child uses one of its owner's local places. Only a disconnect
+// acknowledgement releases it. Losing the pipe proves no such thing.
+async function bounded(work, ms = 3000) {
+  let timer
+  try {
+    return await Promise.race([work,new Promise((_,reject)=>{
+      timer = deadline(()=>reject(new InvalidBooking('No reply. Retry the whole group.')),ms)
+    })])
+  } finally { clearTimeout(timer) }
+}
+
+function monitor(browser,event,done) {
+  let closing = false, pending
+  const close = browser.close?.bind(browser)
+  if (close) browser.close = (...args) => {
+    closing = true
+    return pending ??= close(...args)
+  }
+  browser.once(event,()=>done(closing))
+  return close && (()=>pending ??= close())
+}
+
 async function childBrowser(key, port) {
   const retry = new InvalidBooking('Retry with WALK_BROWSERS set to the combined peak and one preview.')
-  let socket
+  const socket = connect(key)
+  const lines = createInterface({input:socket})
+  let pending, close, stopped = false, finished = false
+  function finish(ok = false) {
+    if (finished) return
+    finished = true
+    socket.end(ok ? 'closed\n' : 'failed\n')
+  }
+  async function stop() {
+    if (stopped || finished) return
+    stopped = true
+    pending?.reject(retry)
+    try { await close?.() } catch { socket.destroy() }
+  }
+  lines.on('error',()=>socket.destroy())
+  socket.once('close',stop)
+  lines.on('line',reply=>{
+    if (reply === 'stop') void stop()
+    else pending?.resolve(Number(reply))
+  })
+  async function ask(command) {
+    if (stopped || socket.destroyed) throw retry
+    pending = Promise.withResolvers()
+    socket.ref()
+    if (command) socket.write(command+'\n')
+    try {
+      const value = await bounded(pending.promise)
+      if (stopped || !Number.isInteger(value) || value < 0) throw retry
+      return value
+    } finally { socket.unref() }
+  }
   try {
-    socket = connect(key)
-    socket.setTimeout(3000,()=>socket.destroy(retry))
-    socket.once('end',()=>socket.destroy(retry))
-    const [reply] = await once(socket,'data')
-    const assigned = Number(reply)
-    if (!Number.isInteger(assigned) || assigned < 0 || (port && port !== assigned)) throw retry
-    socket.setTimeout(0).unref()
-    socket.on('error',()=>socket.destroy())
-    return { port:assigned, inherited:true, finish:()=>socket.destroy(),
-      track(browser,event) {
-        if (socket.destroyed) { browser.close?.(); throw retry }
-        const stop = async () => { try { await browser.close?.() } catch {} }
-        socket.once('close',stop)
-        browser.once(event,()=>{ socket.off('close',stop); socket.destroy() })
+    const assigned = await ask()
+    if (port && port !== assigned) throw retry
+    return { port:assigned, finish,
+      async preview() {
+        const address = await ask('preview')
+        return {httpServer:{address:()=>({port:address})}}
+      },
+      async track(browser,event) {
+        close = monitor(browser,event,finish)
+        try { await ask('check') }
+        catch {
+          if (!finished) {
+            try { await bounded(Promise.resolve(close?.())) } catch {}
+          }
+          if (!finished) socket.destroy()
+          throw retry
+        }
       } }
-  } catch { socket?.destroy(); throw retry }
+  } catch { finish(); throw retry }
+}
+
+function validate(group) {
+  if (group.stopped || group.ticket?.valid?.() === false) {
+    group.failed = true
+    throw new InvalidBooking('Walk stopped or booking expired. Retry the whole group.')
+  }
 }
 
 // Count before yielding so simultaneous starts cannot take the same place.
@@ -528,12 +656,69 @@ async function enter(group) {
   const {open} = group
   if (group.started) {
     for (let i=0; !group.stopped && open.size>=group.size && i<50; i++) await sleep(20)
-    if (group.stopped || open.size>=group.size)
+    validate(group)
+    if (open.size>=group.size) {
+      group.failed = true
       throw new InvalidBooking('Retry the whole walk with a higher WALK_BROWSERS or split the group.')
+    }
   }
-  const slot = {}
+  const {promise,resolve} = Promise.withResolvers()
+  const slot = { done:promise, finish(ok = false) {
+    if (!open.delete(slot)) return
+    if (!ok) group.failed = true
+    resolve()
+  } }
   open.add(slot)
   return slot
+}
+
+async function servePreview(group,serve) {
+  validate(group)
+  group.preview ??= serve().then(server=>{
+    server.httpServer?.unref()
+    group.address = server.httpServer?.address().port ?? group.ticket.port
+    if (group.address) process.env.RAPTOR_WALK_PREVIEW = String(group.address)
+    return server
+  })
+  const preview = await group.preview
+  validate(group)
+  return preview
+}
+
+async function acceptChild(group,socket) {
+  socket.on('error',()=>socket.destroy())
+  let slot
+  try { slot = await enter(group) } catch { return socket.end('-1\n') }
+  if (socket.destroyed) return slot.finish()
+  slot.close = () => socket.write('stop\n')
+  slot.destroy = () => socket.destroy()
+  socket.once('close',()=>{
+    if (!group.open.has(slot)) return
+    group.uncertain = true
+    slot.finish()
+    void group.end()
+  })
+  socket.setTimeout(STALE_MS,()=>{ void group.end() })
+  const lines = createInterface({input:socket})
+  lines.on('error',()=>socket.destroy())
+  lines.on('line',async message=>{
+    if (message === 'closed' || message === 'failed') {
+      slot.finish(message === 'closed')
+      return socket.end()
+    }
+    try {
+      validate(group)
+      if (message === 'preview' && !group.port) {
+        const port = group.ticket.port
+        await servePreview(group,async()=> (await import('vite')).preview({
+          configFile:false, preview:{port:port || 4600,strictPort:!!port}
+        }))
+      }
+      validate(group)
+      socket.write((group.address || group.ticket.port || group.port || 0)+'\n')
+    } catch { group.failed = true; socket.write('-1\n') }
+  })
+  socket.write((group.ticket.port || group.address || group.port || 0)+'\n')
 }
 
 export async function bookWalk(pc = (local ??= createPC()), port) {
@@ -541,7 +726,7 @@ export async function bookWalk(pc = (local ??= createPC()), port) {
   if (!group && process.env.RAPTOR_WALK_GROUP) return childBrowser(process.env.RAPTOR_WALK_GROUP,port)
   if (!group) {
     const script = (process.argv[1] || '').replaceAll('\\','/')
-    const peak = Number(process.env.WALK_BROWSERS ?? walkPeak(script))
+    const peak = Number(process.env.WALK_BROWSERS ?? Math.max(walkPeak(script),globalThis[Symbol.for('raptor.walkPeak')] || 1))
     if (!Number.isInteger(peak) || peak < 1 || peak > PLACES) throw new InvalidBooking('WALK_BROWSERS must be 1–12')
     group = { port, size:peak, open:new Set() }
     groups.set(pc,group)
@@ -551,20 +736,10 @@ export async function bookWalk(pc = (local ??= createPC()), port) {
       const ticket = await startJob({ type:'walk', places:group.size, port,
         kind:'walk '+basename(script || 'interactive') }, pc, end)
       const key = (process.platform === 'win32' ? '\\\\.\\pipe\\' : tmpdir()+'/')+'walk-'+randomUUID()
-      const pipe = createServer(async socket=>{
-        socket.on('error',()=>socket.destroy())
-        let slot
-        try { slot = await enter(group) } catch { return socket.end('-1') }
-        if (socket.destroyed) return group.open.delete(slot)
-        slot.close = () => socket.destroy()
-        socket.once('close',()=>group.open.delete(slot))
-        if (group.stopped) return socket.destroy()
-        socket.write(String(ticket.port || group.address || 0))
-      })
-      // The preview and the listener must not keep an otherwise finished
-      // script alive. Real children and open browsers still do.
-      async function end() {
-        if (group.stopped) return
+      group.ticket = ticket
+      const pipe = createServer(socket=>acceptChild(group,socket))
+      function end() { return group.ending ??= shutdown() }
+      async function shutdown() {
         group.stopped = true
         process.off('beforeExit',end)
         pipe.close()
@@ -572,11 +747,24 @@ export async function bookWalk(pc = (local ??= createPC()), port) {
           delete process.env.RAPTOR_WALK_GROUP
           delete process.env.RAPTOR_WALK_PREVIEW
         }
-        const passed = !group.failed && !group.open.size
-        await Promise.allSettled([...group.open].map(async slot=>slot.close?.()))
-        try { await (await group.preview)?.close() } catch (e) { pc.log(e.message) }
-        if (passed) ticket.completed?.()
-        return ticket.finish(false)
+        const passed = !group.failed && !group.open.size && ticket.valid?.() !== false
+        try {
+          const stops = await bounded(Promise.allSettled([...group.open].map(async slot=>{
+            await slot.close?.()
+            await slot.done
+          })))
+          for (const stop of stops) if (stop.status === 'rejected') throw stop.reason
+        } catch (e) {
+          group.uncertain = true
+          pc.log('Cannot confirm browser shutdown. '+e.message)
+          for (const slot of group.open) slot.destroy?.()
+        }
+        if (group.preview) {
+          try { await bounded(group.preview.then(server=>server.close())) }
+          catch (e) { group.uncertain = true; pc.log(e.message) }
+        }
+        if (passed && !group.uncertain) ticket.completed?.()
+        return ticket.finish(false,group.uncertain)
       }
       group.end = end
       process.once('beforeExit',end)
@@ -591,31 +779,24 @@ export async function bookWalk(pc = (local ??= createPC()), port) {
       throw new InvalidBooking(e.message)
     })
   }
-  if (group.port !== port) throw new InvalidBooking('Use one reserved preview port for the group.')
+  if (group.port !== port) {
+    group.failed = true
+    throw new InvalidBooking('Use one reserved preview port for the group.')
+  }
   const slot = await enter(group)
   const ticket = await group.ready
-  function finish(ok = false) {
-    if (group.open.delete(slot) && !ok) group.failed = true
-  }
+  try { validate(group) } catch (e) { slot.finish(); throw e }
   async function track(opened,event) {
-    if (group.stopped) {
-      await opened.close()
-      throw new InvalidBooking('Walk stopped during launch. Retry the whole group.')
+    slot.close = monitor(opened,event,slot.finish)
+    try { validate(group) }
+    catch (e) {
+      try { await bounded(Promise.resolve(slot.close?.())) } catch {}
+      if (group.open.has(slot)) group.uncertain = true
+      throw e
     }
-    let closing = false
-    if (opened.close) {
-      slot.close = opened.close.bind(opened)
-      opened.close = (...args) => { closing = true; return slot.close(...args) }
-    }
-    opened.once(event,()=>finish(closing))
   }
-  return { port:ticket.port, finish, track,
-    preview:serve=>group.preview ??= serve().then(server=>{
-      server.httpServer?.unref()
-      group.address = server.httpServer?.address().port
-      if (group.address) process.env.RAPTOR_WALK_PREVIEW = String(group.address)
-      return server
-    }) }
+  return { port:ticket.port, finish:slot.finish, track,
+    preview:serve=>servePreview(group,serve) }
 }
 
 export function browserRequest(args, workers) {
@@ -692,14 +873,18 @@ export default async function setupBrowser(config, deps = {}) {
   }
   const job = browserRequest(deps.args ?? process.argv.slice(3), config.workers)
   const inside = ownExclusive()
-  let finish, server, completed, expired
+  let finish, server, completed, expired, valid, closing
+  function stopPreview() {
+    if (server) closing ??= bounded(Promise.resolve().then(()=>server.close()))
+    return closing
+  }
   const cleanup = async () => {
-    const current = server
-    server = undefined
-    try { await current?.close() } finally { await finish?.(false) }
+    try { await stopPreview() }
+    catch (e) { await finish?.(false,true); throw e }
+    await finish?.(false)
   }
   function checkBooking() {
-    if (expired) throw Error('Browser booking expired. Retry the whole group.')
+    if (expired || valid?.() === false) throw Error('Browser booking expired. Retry the whole group.')
   }
   try {
     if (!inside && job.type === 'exclusive') finish = await startHeavy(job.kind, deps.pc)
@@ -717,9 +902,11 @@ export default async function setupBrowser(config, deps = {}) {
         // Playwright's runner interrupts its dispatcher and stops workers
         // on SIGINT. Teardown must also fail if the last test just finished.
         process.emit('SIGINT')
-        await cleanup()
+        // Only the runner's teardown confirms that its workers have stopped.
+        try { await stopPreview() } catch (e) { console.error(e.message) }
       })
       finish = hold.finish
+      valid = hold.valid
       completed = hold.completed
       config.workers = Math.floor((hold.places ?? job.places) / job.perWorker)
       port = hold.port ?? port
@@ -733,6 +920,7 @@ export default async function setupBrowser(config, deps = {}) {
     }
     process.env.E2E_PORT = String(port)
     const preview = deps.preview ?? (await import('vite')).preview
+    checkBooking()
     server = await preview({ configFile: false, preview: { port, strictPort: true } })
     checkBooking()
     for (const project of config.projects) project.use.baseURL = 'http://localhost:' + port + '/'
