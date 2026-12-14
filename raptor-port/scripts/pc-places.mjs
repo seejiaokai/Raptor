@@ -636,7 +636,9 @@ let crashing = false
 function crashRoute(error) {
   if (process.listenerCount('uncaughtException') > 1) return
   console.error(error?.stack ?? error)
-  if (crashing) process.exit(1)
+  // A second error (closing browsers can make other steps throw) is printed and
+  // the bounded shutdown is let finish: cutting it short could only hold places.
+  if (crashing) return
   crashing = true
   process.exitCode = 1
   endWalks(1).finally(() => process.exit(1))
@@ -803,7 +805,8 @@ async function acceptChild(group,socket) {
     slot.finish()
     void group.end()
   })
-  socket.setTimeout(STALE_MS,()=>{ void group.end() })
+  // A walk cut short at the stalled child's two-hour bound is not a pass.
+  socket.setTimeout(STALE_MS,()=>{ group.failed = true; void group.end() })
   const lines = createInterface({input:socket})
   lines.on('error',()=>socket.destroy())
   lines.on('line',async message=>{

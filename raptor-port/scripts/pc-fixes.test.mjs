@@ -2035,6 +2035,28 @@ test('R5 3 a stalled child pipe cannot keep renewing the group forever',async t=
   }
   finally {await child.close();await parent.close()}
 })
+test('P3 a stalled child stopped by the owner records no pass',async t=>{
+  const {pc,opts}=fixture(t)
+  const {Socket}=await import('node:net')
+  let idle
+  patch(t,Socket.prototype,'setTimeout',orig=>function(ms,...rest){
+    if(ms>3000 && ms<=2*60*minute)idle=()=>this.emit('timeout')
+    return orig.call(this,ms,...rest)
+  })
+  const recorders=()=>process.listeners('exit').filter(fn=>fn.name==='recordPassedWalk').length
+  const before=recorders()
+  process.env.WALK_BROWSERS='2'
+  const parent=await launchWalk(null,engine,{},pc,preview)
+  const child=await launchWalk(null,engine,{},createPC(opts),preview)
+  try {
+    const disconnected=once(child,'disconnected')
+    idle()
+    await Promise.race([disconnected,sleep(1500).then(()=>assert.fail('child still running'))])
+    await pc.endWalk()
+    assert.equal(recorders(),before,'a walk cut short was recorded as passed')
+  }
+  finally {await child.close();await parent.close()}
+})
 
 test('R5 3 shared child requests a usable preview from a direct owner',async t=>{
   const {pc,opts}=fixture(t)
@@ -2695,8 +2717,8 @@ const pc=createPC({sample:async()=>0,busy:async()=>false})
 // models the opposite order; 'hang' a close that never completes.
 const make=hang=>{const b=new EventEmitter();b.close=async()=>{
   if(hang==='late'){setTimeout(()=>b.emit('disconnected'),5);return}
-  if(hang)return new Promise(()=>{})
-  await new Promise(r=>setTimeout(r,5));b.emit('disconnected')};return b}
+  if(hang===true)return new Promise(()=>{})
+  await new Promise(r=>setTimeout(r,hang==='slow'?400:5));b.emit('disconnected')};return b}
 const open=hang=>launchWalk(null,{launch:async()=>make(hang)},{},pc,async()=>({close:async()=>{}}))
 `
 const runWalk = (body, { preload = false, env = {} } = {}) => cp.spawnSync(process.execPath,
@@ -2786,14 +2808,23 @@ for (const [label, crash] of [['a thrown error', `setTimeout(()=>{throw Error('b
     assert.equal(pc.snapshot().free, 12)
     assert.deepEqual(pc.snapshot().ports, [])
   })
-test('P3 C11 a second error during the crash shutdown exits at once', async t => {
+// C11 amended (the planner's 3a build check): a second error no longer cuts the
+// shutdown short, which could only lose places; it is printed and the bounded
+// shutdown finishes.
+test('P3 C11 a second error during the crash shutdown is printed and the places still return', async t => {
+  const { pc } = fixture(t)
+  const r = runWalk(`await open('slow')
+    setTimeout(()=>{throw Error('boom')},10);setTimeout(()=>{throw Error('second-boom')},200);await new Promise(()=>{})`, { preload: true })
+  assert.equal(r.status, 1, r.stderr)
+  assert.match(r.stderr, /second-boom/)
+  assert.equal(pc.snapshot().free, 12)
+})
+test('P3 C11 a crash with a browser that never confirms still ends within the bound', async t => {
   fixture(t)
   const started = Date.now()
   const r = runWalk(`await open(true);setTimeout(()=>{throw Error('boom')},10);setTimeout(()=>{throw Error('second-boom')},200);await new Promise(()=>{})`, { preload: true })
   assert.equal(r.status, 1, r.stderr)
-  assert.match(r.stderr, /second-boom/)
-  // Well inside the 3 s wait for a close that never comes.
-  assert.ok(Date.now() - started < 2500, 'took ' + (Date.now() - started) + ' ms')
+  assert.ok(Date.now() - started < 9000, 'took ' + (Date.now() - started) + ' ms')
 })
 test('P3 C11 a crash after every browser is closed returns everything and records no pass', async t => {
   const { pc, root } = fixture(t)
