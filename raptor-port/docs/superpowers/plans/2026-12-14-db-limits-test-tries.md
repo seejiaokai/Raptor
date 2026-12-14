@@ -34,7 +34,7 @@ is red-teamed by Astra and a fresh Opus before anything is built (D3402).
 - **A throwaway "limits harness" app** in the same environment — a page of buttons and a log of every call's reply,
   time and request count — never Raptor itself, never the TALON app.
 - **Accounts:** his test admin (Saber), his test member (Ranger), and — both designers ask for it — **a third licensed
-  ordinary account**, so two ordinary people can race each other; Astra adds a fourth for the flows' owner (A may stand
+  ordinary account**, so two ordinary people can race each other (his yes, D4027, 14 Dec 26); Astra adds a fourth for the flows' owner (A may stand
   in, noted). Security roles copied from the IT side's description of their basic role, plus a few narrower ones to see
   what the database itself can hold.
 - **One test user given a mail address different from its sign-in name** — without it the email check proves nothing,
