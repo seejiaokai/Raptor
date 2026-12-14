@@ -5187,3 +5187,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** The built-in usage explainer covers one session. His question spanned five parallel chats and their helpers. A short script over every transcript changed since the weekly reset (`~/.claude/projects/**/*.jsonl`, the assistant entries' `message.usage` and `message.model`) gave, per helper, its turns, cache writes, cache reads and output; weighting them by price (cache read 0.1, cache write 1.25, output 5) ranked the helpers. Three long Fable reads and plans were two-thirds of the Fable use. Kept at `D:/raptor-work/399/usage-scan.mjs` (a chat's own folder, not the project).
 **Suggested improvement:** A small skill (or a script in the project's scripts with a one-line pointer): given the reset time from get_usage, list each transcript's model, turns and weighted cost, name the chat by its folder and the helper by its first prompt line, and present the top few in plain words with what drove each (steps × context, briefs asking for whole-file reads), plus the levers that cost no quality.
 **Principle:** A question about where a shared allowance went is answered from the transcripts' own usage records, across every session and helper since the reset — not from one session's view, and not by guessing.
+
+### Observation 1360: A rulings page's size limit is written twice in the records script
+
+**Status:** OPEN
+**Date:** 15 Dec 26
+**Session context:** chat 405, recording his D4068 on the How we work page
+**Skill:** New skill candidate: recording a ruling on a converted page (DECISIONS.md steps)
+**Type:** internal
+**Phase/Area:** raising a rulings page's limit (D3601) before `backlog-archive.mjs --rulings`
+
+**Issue:** The How we work page's limit stands in two tables of `raptor-port/scripts/docsize.mjs` — the size tripwire list and the hard-limit list (D1932). Raising only the first let `backlog-archive.mjs --rulings` run two minutes, then put every file back with only "the inventory was not clean afterwards"; the reason ("50715 of 50650 bytes — 65 OVER") showed only in `docsize.mjs --inventory`.
+**Suggested improvement:** DECISIONS.md's converted-page steps (or the limit rule's line) say "raise BOTH entries for the page in docsize.mjs"; or docsize reads one limit for both lists. backlog-archive, on a refusal, prints the inventory's first failing line.
+**Principle:** One number kept in two places drifts; a tool that refuses should print the line that made it refuse.
