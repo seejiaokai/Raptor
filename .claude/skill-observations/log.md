@@ -3583,3 +3583,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** `spawn('npx.cmd', [..., '-g', 'the grid draws a window of months'], { shell: true })` joins the arguments unquoted (Node warns DEP0190), so the runner took "the" as the name and the other words as file filters and ran most of the file's tests; the load never finished a round inside the measurement, and no test result came back. Nothing failed, so the mistake showed only as "0 rounds" in the load's summary.
 **Suggested improvement:** On Windows, name a test by `file:line` (no spaces) or quote the argument yourself when `shell: true`; and make a load loop's summary fail loudly when a load finished no round in the measured window.
 **Principle:** An argument list handed to a shell is a string, not a list — any space is a split; and a load that never reports is not a load that passed.
+
+### Observation 1351: Astra writing each answer's rule line makes "record each answer in one quick step" a five-minute step
+
+**Status:** OPEN
+**Date:** 15 Dec 26
+**Session context:** Twelve findings from Astra's read of the always-loaded rules, put to him in three rounds of four; each round's answers recorded as rulings D4052-D4059, D4063-D4066.
+**Skill:** New skill candidate: recording-rulings (the DECISIONS.md recording steps)
+**Type:** internal
+**Phase/Area:** recording an answer the moment he gives it, while a questions round is open
+
+**Issue:** D3484 asks each answer to be recorded at once in one quick step with a one-line reply; D4037 has Astra write every rule sentence and page line. Each answer therefore needed a Codex run of several minutes before its row could be written, and he waited between his answer and the next round. Separately, the ruling-number check across branches found D4060-D4062 already taken on another open branch only at the third round; the first two rounds' numbers happened to be free.
+**Suggested improvement:** In the recording steps: during an open questions round, write each answer's full row at once with his words and a placeholder rule sentence marked for Astra, and send one Astra brief for the whole round at its end; check the ruling-number range on all branches once at the round's start for the round's likely count, and again before each commit.
+**Principle:** When an outside writer is required for every line, batch its calls at natural round boundaries and record the human's words immediately, so the record never waits on the writer.
