@@ -1,4 +1,4 @@
-# [DB-LIMITS-TEST] — the high-risk parts, plan v3.1: the one plan Astra builds from (fresh Fable, chat 402, 15 Dec 26, after Astra's second review)
+# [DB-LIMITS-TEST] — the high-risk parts, plan v3.1: the one plan Astra builds from (fresh Fable, chat 402, 15 Dec 26, after Astra's second review; the live join's round 3 folded in the same day)
 
 For D4040. Plan only — nothing built, run, sent or downloaded. It brings together the high-risk plan of 14 Dec, its two
 amendments, Astra's review ("build after fixes", 15 findings:
@@ -16,9 +16,17 @@ kit did not sign in and its wrapper was not built; the choices were: A — the k
 through Microsoft's maker pages (D4042's fallback, §4.7). Nothing but his answer opens that gate.
 
 **Question R (§13.3) — put to him 15 Dec 26, not yet answered:** by which route the agent makes and removes roles
-and flows — (a) clicking Microsoft's maker pages, the default; (b) the database's documented interface from his
+and flows — **clicking** Microsoft's maker pages, the default; or **the database's documented interface** from his
 signed-in test admin's browser, built but switched off until his answer is recorded. From Astra's review of §13
 (`../briefs/2026-12-15-db-limits-live-join-review-astra.md`), folded in on 15 Dec: §0's third table.
+**The two routes are named by what they are, never by a letter** — in this plan, in the gate file and in the code.
+The question as he saw it letters them the other way round from this plan's earlier drafts (its A is the documented
+interface, its B is clicking); Astra's second review of §13 found that a bare letter could open the wrong route
+(§0's fourth table, item 1). His literal answer is kept beside its meaning in words (§13.3, the route gate).
+
+**Round 3 of the live-join design, the last (D70's cap) — Astra's second review of §13**
+(`../briefs/2026-12-15-db-limits-live-join-review2-astra.md`, "build after the named fixes"), folded in on 15 Dec:
+§0's fourth table. Order 6a is now two work orders, 6a.1 and 6a.2 (§8).
 
 ## 0. Astra's findings — each answered
 
@@ -91,7 +99,7 @@ with one addition that is his (§13.8). Where a row above and a row here differ,
 | B1 the first observation depends on checks it is meant to establish | Taken: a separate, strictly read-only **first look**, with its own short list of destinations and reads approved by the Opus chat before the sitting. Its order is fixed — the maker page first (admin, tenant, environment), then the database's address confirmed from the maker side's own record, and only then the first request to the database; before that the database's host is aborted (`DEST_NOT_CONFIRMED`). The rest of the reads follow. Tested whole from an empty approval record | §2.1, §13.2, §13.4, §11, §10 B8 |
 | B2 observation has two definitions of a permitted read | Taken: in observe mode one rule only — a request passes if it matches a row of **the approved reads list**; everything else, a read-shaped post included, is refused unsent and recorded. C's before-record is on file before C's profile may reach the environment (`C_BEFORE_RECORD`). An inventory before and after the pass separates what Microsoft did by itself from anything of ours; and what left is checked independently — the stand-in server's own log in the tests, the browser's own request list at the sitting | §2.4, §13.3, §13.4, §10 D13, D19 |
 | B3 the value-free record can keep values and cannot prove an exact match | Taken: only words on a fixed public vocabulary and fixed classes are kept; no free text, no lengths, no control label off the vocabulary. Every unknown part is *unresolved* and blocks its row (`UNRESOLVED`). Each fixed choice that matters in a change needs Microsoft's documentation or an approved test behind it (`NO_EVIDENCE`); two different choices that record alike stay blocked (`AMBIGUOUS_SHAPE`). An update is told apart from an update-or-create | §13.3, §3, §10 P9, D14, D20 |
-| B4 direct database administration needs his word | Taken, as the Opus chat settled it: **Question R**, put to him 15 Dec. Both routes are planned. (a) the maker pages clicked — the default, as D4041's question said; (b) the database's documented interface from the test admin's signed-in browser — built, **switched off** behind a gate file only his recorded answer opens (`ROUTE_CLOSED`), covering roles, flows and removal together. No quiet change from one to the other | §13.3 (the route gate), §13.4, §13.8, §12, §10 D21 |
+| B4 direct database administration needs his word | Taken, as the Opus chat settled it: **Question R**, put to him 15 Dec. Both routes are planned. Clicking the maker pages — the default, as D4041's question said; the database's documented interface from the test admin's signed-in browser — built, **switched off** behind a gate file only his recorded answer opens (`ROUTE_CLOSED`), covering roles, flows and removal together. No quiet change from one to the other | §13.3 (the route gate), §13.4, §13.8, §12, §10 D21 |
 | H1 the first rehearsal asks for what the guard must refuse | Taken: a made-up row id is rehearsed offline only. At the sitting a change or a delete is captured only once a practice row exists that the ledger shows this test made (`NO_PRACTICE_ROW`); the first capture is creates only | §13.4, §7, §10 D23 |
 | H2 removal is learned too late | Taken, with one addition: nothing of a kind is made or shared until that kind's removal is on file (`REMOVAL_NOT_READY`) — a tool command, a read row, or a written manual procedure naming who carries it out. A page's delete can be captured only once a thing exists, so one of a kind is made first and its removal read before more; if that capture cannot be read, the one who carries the removal out is him, by a card — **a possible new ask of him, said before part two** | §13.4 (removal ready), §8, §13.8, §10 D22 |
 | H3 the privilege answer can understate access | Taken: Microsoft's per-privilege effective-depth answer for every right in the permission table, beside direct roles, team roles and record shares; the summary list is never the proof of a depth | §5.2, §13.2, §13.3, §10 R7 |
@@ -100,6 +108,28 @@ with one addition that is his (§13.8). Where a row above and a row here differ,
 | M1 a sign-in kept between the sittings is kept sign-in material | Taken: said outright as the one exception — the approved browser profiles (the publishing tool's sign-in is the hosting trial's, left as found), kept apart from evidence, never read, copied or swept into a record; their removal verified at the end or on abandoning, an interrupted clean-up included | §3 item 6, §8, §10 P10 |
 | M2 the later security reads are too narrow | Taken: the security reader reads every 6b or 6c part that touches sign-in handling, a destination, who or what is accepted, access, or what is kept — worked out from what the part's rows touch, never from its label. The lighter read is for descriptive corrections only | §13.7, §10 D24 |
 | §3 of the review — the documented names | Taken: no name was wrong; the qualifications are written into §13.3 (the organisation read's argument and nested reply, sign-in name and email never assumed equal, "starts off" true of the documented make only) and the private host notes | §13.3, private §13 |
+
+**Astra's second review of §13 — 15 Dec** ("build after the named fixes", items 1–10 and three answers:
+`../briefs/2026-12-15-db-limits-live-join-review2-astra.md`). Round 3, the last. All ten taken, three differently
+(2, 6, 10); one point cannot be closed before the sitting and is said so (item 2, last line). Where a row above
+and a row here differ, the row here stands. The numbers are Astra's; "committed" means the code Orders 1–5 built.
+
+| Finding | Answer | Where |
+|---|---|---|
+| 1 (blocker) Question R could open the opposite of his choice; the fallback rules disagree | Taken. The routes are named by meaning everywhere — **the clicking route**, **the documented route** — and no letter names one. The gate file keeps the question exactly as put, his literal answer, and the method in words; the guard works the method out again from the question's own lettering and opens the documented route only if both agree. Missing, incomplete or contradictory: closed. **No switch either way by itself:** a documented change the database refuses is STOPPED, and going on by clicking is a retry the Opus chat declares on record, read before it runs | header, §13.3 (the route gate), §13.4, §12, §13.8, §10 D21 |
+| 2 (blocker) the first look cannot start from the empty state | Taken, one part differently. (i) **A limited settings check** for the first look — the values that exist before the third user does; the complete check is first required at his step 4, when all three users exist. (ii) **Its own approval record** — the first-look list, the host table and the vocabulary are approved in a lists record, never in the pins the committed first approval needs absent. (iii) **The initial maker reads are approved beforehand** as rows of the first-look list, written from Microsoft's published form. (iv) His first sign-in is left by the limited checks. *Differently:* whether the real page asks in that published form is seen only at the sitting — a difference stops the first look unsent (`FIRST_LOOK_FORM`) and part one waits for a read correction. B8 runs from empty records, without the third user's values, to the ordinary approval | §2.1, §2.4 (sign-in mode), §13.2, §13.3, §13.4 steps 1–3, §11, private §13, §10 B8 |
+| 3 (blocker) the rehearsal order stops the milestone | Taken: the admin's practice-row creation is captured and read first; the practice rows are made and verified; then the ordinary accounts' creates, changes, deletes and grouped saves are captured against those real rows and read; only then the baseline and the role-switch checks. The driver stops at each capture and goes on from its record. One uninterrupted rehearsal of the whole order; every committed refusal check kept | §5.3, §7, §13.4 steps 9–10, §13.5, §8 (6c), §10 D23, D25 |
+| 4 (high) the before-record is taken at two times; documented reads asked before their objects exist | Taken: **one** before-record — after he has made the third user and changed its sign-in name, before it is added to the environment or its profile reaches it. The first look no longer reads it. The documented reads are divided by what they need: those needing nothing are form-checked in the observe pass; those needing a practice table, its rights or a shared practice row wait until that exists, and each is form-checked on its first real answer before the answer is relied on | §11 step 4, §13.4 steps 2–4, §13.3, private §13, §10 D19, B6 |
+| 5 (high) the browser's request list cannot show what reached Microsoft | Taken: the stand-in server's own log stays the proof in the tests. At the sitting a listed request is only *attempted* until the guard's own record makes it *refused*, *confirmed* or *uncertain*; a refused one is never counted as sent, an uncertain one is never counted as not sent. An inventory difference with no evidence is *unexplained* and stops the work it touches; it is Microsoft's own only with evidence | §2.4 (second layer), §13.4 step 4f, §10 D13, D19 |
+| 6 (high) the kit cannot obey one-of-a-kind | Taken differently in one respect — the rule is kept for everything made one at a time, and **the kit's whole creation is one named batch**: three tables, a solution and a publisher, with no pause inside. Before it starts, a manual removal is approved for each of the five and for a part-finished build; straight after it, before any role or sharing, each removal is verified. He is told beforehand that a clean-up by hand could take in all five | §4.4, §4.6, §13.4 (removal ready), §11 step 9, §12 row 8, §13.8, private §4.4, §10 D22 |
+| 7 (high) two connection approvals do not give the flows what they need | Taken: a connection table, one row an account and a flow — the admin's database and Teams connections for the message flow, **each caller's own database connection** for the grouped save. Four approvals of his at the least, more if Microsoft's pages ask. The admin's authority never stands in for a caller's (`CALLER_AUTHORITY`). The message flow's first triggering row and the callable flow's first start are two procedures; the callable flow is switched off again while its captured start is read, and checked afresh before the real start | §6, §11 step 8, §13.8, §10 F13, F14 |
+| 8 (high) the new publish paths need the committed driver changed | Taken: "the driver unchanged" is withdrawn. The recorded publish path decides the driver's command order and what the approval step accepts; *made at publish* — a verified absence of an app after set-up — is itself sufficient reason for the inert version. An inert approval with neither that nor the tool's own refusal is still refused. Both paths tested through the whole driver | §2.3, §7, §13.5, §8, §10 S16, S19–S21 |
+| 9 (high) abandoning before the accounts are approved can leave profiles behind | Taken: **a local clean-up of its own** for the profiles this test made — it needs no binding, no app inventory and no connection to Microsoft, and may run from the first sign-in on. What is still owed at Microsoft is recorded apart and never marked done by it | §3 item 6, §8 (removal), §13.2, §10 P10, P11, D18 |
+| 10 (medium) the only-if-absent condition is too broad | Taken differently in one respect: the condition is set per kind of operation — an ordinary create carries none; an operation that can create or update carries the one for its intent. **An update can never make a missing record** stays absolute, and is extended to a page's own request that carries no condition: the guard's own fresh read must show the target there, straight before | §13.3, §10 D14 |
+| §3 — documented reads outside Question R | Taken as Astra limits it: each such read is an exact approved row, in the test account only, needed for the approved test; Question R governs changes. A new way of signing in, or wider access, is a new question for him | §13.3, §13.8 |
+| §3 — the per-privilege answer | Taken: the name is confirmed. The answer is a list: the widest grant in it is the depth; a valid empty list ("no such right") is told apart from a missing or cut-off answer; a right inherited from a team at the *own* depth counts | §5.2, §13.3, §10 R7 |
+| §3 — the publishing tool's sign-in left as found | Taken, as already written; the expected account is checked before every send (§2.3's order) | §3 item 6, §11 step 6 |
+| §4 — 6a split, one final version | Taken: 6a.1 and 6a.2, Astra's scopes and sizes. One fixed version of both, with Order 5's fixes, goes to all four readers before the sitting | §8, §13.6, §13.7 |
 
 ## 1. Where things live
 
@@ -137,6 +167,18 @@ The first approval is made in three stages; what he typed and what Microsoft's r
   At the sitting this is **the first look** (§13.4, B1): it needs no binding and no approved shape of the ordinary
   kind — only the first-look list, approved before the sitting — and until the maker side's own record has given the
   database's address, equal to `LT_ORG_URL`, no request goes to the database's host at all (`DEST_NOT_CONFIRMED`).
+  **It starts from nothing (round 3, item 2):**
+  - *a limited settings check, `parseFirstLook`.* The third user does not exist yet, so the committed
+    `parseLimitsPrivate` — which needs C's directory id, sign-in name and email — would stop the first look before
+    it began. The first look reads only what exists then: the five base values, `LT_ORG_URL`, `LT_HOSTING_APP_ID`
+    and B's two. C's three may be absent; one that is present is checked as ever. The complete check is first
+    required at his step 4 (§11), when all three users exist, and by everything after it (`PRIVATE_INCOMPLETE`
+    before then for anything but the first look);
+  - *its own approval record.* The first-look list's approval is a digest in **the lists record**
+    (`approvals/lists.json`, the Opus chat's; the host table's and the vocabulary's digests go there too) — never in
+    `pins.json`, which the committed first approval needs absent on its first run and compares whole afterwards.
+    The first look writes nothing to `pins.json` but the base values' pin the committed code already writes;
+  - it ends at stage 1 and the confirmed address. Stages 2 and 3 are unchanged and need the complete settings.
 - **Stage 2 — `bind` (read-only, same profile).** From those same records the guard **obtains** the organisation id
   and the database address — neither is typed by anyone. The address must equal `LT_ORG_URL`; the organisation id
   comes from the database's own answer, asked only after that. The Opus chat approves
@@ -249,6 +291,15 @@ If the list stays empty, only the Opus chat may release it, on record: two readi
 empty, he told. The retry is then checked against the journal's **first** inventory, so a late first app beside the
 second is FAILED with both on the ledger for removal — never a silent second app.
 
+**The path governs the driver and the approval (round 3, item 8).** The committed driver always adds the tables
+before its first publish, and the committed approval step accepts an inert version only after the tool has refused
+an addition — so *made at publish* could not run where additions would succeed. Both change: after `init` the
+driver reads the recorded path and takes that path's command order (§13.5), and `approve-generated` accepts an
+inert version on **either** of two recorded reasons — the tool's own refusal of an addition before the app exists
+(as committed), or the path *made at publish*, which rests on **a verified absence**: the app inventory straight
+after `init`, read under the lock, shows no new app, and the config carries no app id. An inert approval with
+neither reason is refused as before (`INERT_NOT_JUSTIFIED`); a path recorded without that inventory is no reason.
+
 **An inert first publish** — on the *made at publish* path always, and on either path if the tool refuses to add
 tables before the app exists: the skeleton with no data is its own approved version (stages 1–2, approved and pinned
 as *inert*), published by the steps above; `share` refuses an inert version. Then the additions, the pins (§13.5),
@@ -278,10 +329,24 @@ work account is registered on this PC, D4051).
 - **Sign-in mode**, the one exception, entered only for a step that is his (a sign-in, one of his clicks) and left by
   a full account check: the browser handles Microsoft's sign-in hosts itself; the guard makes no `operate` call, passes
   no change to any other host and records nothing (§3). Leaving it needs a listed host, the bound environment and the
-  profile's bound account.
+  profile's bound account. **Before the bindings exist (round 3, item 2)** — his first sign-in to each profile, in
+  part one — it is left by the limited check instead: a host on the first-look list, the private file's environment,
+  and session details whose tenant and directory id are the private file's for that profile's letter (for B and C
+  the complete settings, which exist by his step 6). That check lets the first look or the observe pass go on and
+  nothing else; no change passes on it.
 - **Second layer:** the browser's own list of requests, which does show each redirect hop, is compared with what the
   guard passed. A request the guard never passed, or a host off the lists: FAILED "tell him", the session closed. This
   sees a hop after it left; the rules above are what stop one.
+  **What that list can and cannot show (round 3, item 5).** The browser lists a request when it is *attempted* —
+  one the guard refused is on the list too, and being listed does not mean it reached Microsoft. So every listed
+  request starts as *attempted* and no more, and is then given one of three states from the guard's own record of
+  what it did with it:
+  *refused* — the guard aborted it before fetching, and the browser shows it failed: it did not leave;
+  *confirmed* — the guard fetched it itself and holds Microsoft's reply: it left, as an approved request;
+  *uncertain* — anything else: no guard record for it, a fetch begun with no reply, a failure the guard did not
+  cause. A refused request is never counted as sent; an uncertain one is never counted as *not* sent — it stops
+  the work it belongs to (`REQUEST_UNCERTAIN`), the Opus chat's call. In the tests the proof of what arrived is
+  the stand-in server's own log, never this list (D13).
 - **A read** passes if its host is listed and it names no environment but the bound one. **In the first look and
   the observe pass this rule does not apply (B2):** there a request passes only as a row of the approved reads list
   (§13.3), and everything else is refused unsent.
@@ -346,6 +411,16 @@ work account is registered on this PC, D4051).
    once if the test is abandoned or the Opus chat calls a long stop between the parts; the removal is **verified**
    — each folder seen gone, a listing of the profiles folder kept — and an interrupted clean-up goes on from where
    it stopped and is never recorded done unseen.
+   **A local clean-up of its own (round 3, item 9).** The committed removal needs the complete accounts binding
+   and the first app inventory, and neither exists if the first look fails. So the profiles have a removal that
+   needs neither: `abandon-local`. Each profile folder goes on a local *made here* list the moment it is created,
+   before his first sign-in to it. `abandon-local` reads that list and the private console record only — no
+   binding, no inventory, no private settings beyond the folder's place, no request to Microsoft — removes exactly
+   the listed folders inside the test's own profiles folder on D, sees each gone and keeps the listing. It may run
+   at any point from the first sign-in on, with Microsoft unreachable, and goes on from where a killed run stopped.
+   **What is still owed at Microsoft is recorded apart**, in an *owed* record — everything the ledger holds, or
+   "nothing made yet" — and `abandon-local` never marks any of it done; that waits for the ordinary removal (§8).
+   The kit's Windows entry and its run folder keep their own removal (D4045, §8).
 
 ## 4. The kit wrapper
 
@@ -473,6 +548,25 @@ then `compareTables` (the table file against what the maker pages show). More or
 **An interrupted or failed build-tables call:** a fresh inventory first; what exists goes on the ledger by the Opus
 chat's confirmation; no retry on the old approval; the fallback never starts over a partial build.
 
+**The kit's creation is one batch, and its removal is ready before it starts (round 3, item 6).** The
+build-tables call makes five things in one run — three tables, one solution, one publisher — with no pause
+inside it, so "one of a kind first" (§13.4) cannot hold here: the wrapper does not stop the program between two
+tables. The call is therefore **one expressly bounded batch, `kit-batch`**: exactly those five, nothing else,
+as the after-inventory above already requires. Its single-use approval also needs, on file and approved by the
+Opus chat (`REMOVAL_NOT_READY` otherwise):
+- a removal for **each** of the five — under the documented route its documented delete row, read with 6a; under
+  the clicking route a manual procedure on Microsoft's own page, naming who carries it out;
+- a procedure for **a part-finished build** — any subset of the five found by the fresh inventory — in its order
+  (tables that link to the day first, then the day, the solution, the publisher);
+- a record that **he was told, before part two,** that a clean-up by hand could take in all three tables, the
+  solution and the publisher (§11 step 9).
+**Straight after the batch** — the after-inventory and `compareTables` passed — and **before any role is made or
+anything shared**, the removals are verified: under the clicking route each kind's delete control (a table, the
+solution, the publisher) is captured, refused unsent, and its row read (a 6c batch); under the documented route
+the rows were read already and each is checked against the real thing's id. Until that is done the making lock
+lets no role, share or publish start (`REMOVAL_NOT_READY`). The fallback (§4.7) makes its things one at a time
+and keeps the one-of-a-kind rule.
+
 **Under *box each call*: the reading hand-off (N6 follow-up).** The line he runs is its own process and has no
 browser; the guard, with the test admin's profile, is the Opus chat's. Under *held* both are one process and nothing
 here applies. The line he runs **is the wrapper**: it takes the making lock first and keeps it until the last reading
@@ -552,8 +646,9 @@ to hide, avoid or switch off device management.
 1. His answer A on the gate file (§4.1). 2. The building tools and the runtime fetched and checked; the whole library
 list checked; the one download; the one build, fetching nothing; the offline check, run. 3. Both bindings, the
 before-inventory. 4. The Windows check; his sign-in (§4.5). 5. One silent look call — *held* or *box each call*
-recorded; a look call must pass identity and list three tables missing. 6. The approval; the live inventory read again
+recorded; a look call must pass identity and list three tables missing. 6. The batch's removals on file (§4.4, item 6); the approval; the live inventory read again
 under the making lock; the build-tables call; inventory and `compareTables` at once. 7. The after-check and look calls.
+8. The batch's removals verified — before any role or sharing.
 
 **Step 6 under *box each call*** (§4.4's hand-off), in order: the look call, his line → the Opus chat's guard takes
 the before-inventory and the approval is made and passed → the Opus chat opens the reading service → the card is
@@ -632,6 +727,11 @@ this list live here only; the table file, the roles and the try scripts take the
   for that right (H3)** — never from the summary list of a user's privileges, which Microsoft documents as showing a
   team's rights at the lowest depth whatever the team grants. A right whose effective answer is missing, or is not
   exactly the table's depth, refuses — whatever the summary says.
+  **That answer is a list (round 3, Astra's §3):** one right can come back as several grants — a direct role's
+  and a team's. The depth is **the widest grant in the list**; a right the user holds at the *own* depth only by
+  inheriting it from a team's role counts as held. **A valid empty list** — the answer arrived whole and holds no
+  grant — means "no such right", the proof for a "—" cell; **a missing, failed or cut-off answer** is never read
+  as empty: it refuses (`RIGHTS_INCOMPLETE`).
   Passes only if the set is exactly the expected test roles plus the fixed base needed to open the app. Any role named
   administrator, customizer or maker, any role off the list, any share: refuses. His screenshots of directory roles are
   entered by the Opus chat as "none" / "not none".
@@ -646,6 +746,18 @@ this list live here only; the table file, the roles and the try scripts take the
 
 Fixture rows are made first by the admin: one day; one item and one event owned by B, one each by C; their contents and
 versions recorded.
+
+**The order at the sitting (round 3, item 3).** The committed driver makes these rows, then proves the baseline —
+B and C each refused a create, a read and a change on all three tables — then switches a role, which needs a
+refused change of its own. Every one of those is a request the live guard passes only by a read row, and v3.1
+learned the rows after the checks that need them. So, fixed:
+1. the admin's creation of the fixture rows is **captured** (pressed, declared, refused unsent) and its rows read;
+2. the fixture rows are made for real and verified by the admin's fresh read, each on the ledger;
+3. B's and C's **create, change, delete and grouped save** on each table are captured — the changes and deletes
+   naming those real fixture rows, each refused unsent, the rows untouched — and read;
+4. only then the baseline, the role switches and the probes — every one of them as committed, none dropped: a
+   refusal there is Microsoft's own reply to a request the guard passed, never the guard's.
+A read needs no capture: the direct door's reads are documented rows, and the harness's own reads pass as reads.
 
 | Operation | Allowed | Refused |
 |---|---|---|
@@ -693,17 +805,41 @@ its earlier routes fail. Connectors: Microsoft Dataverse, Microsoft Teams, Offic
   1. **the connections first.** Each connection a flow will use is made and approved by him, by itself, before any
      flow exists — his click, on Microsoft's connections page — and goes on the ledger with its connector and the
      account it signs in as. Its removal is on file first (§13.4, H2). No first save, and no `add-flow`, is tried
-     before this: Microsoft's pages need the connections for both;
+     before this: Microsoft's pages need the connections for both. **Which connections, for whom (round 3,
+     item 7)** — one row an account and a flow, as the committed flow checks already keep them apart:
+
+     | Connection | Whose | For | His approval |
+     |---|---|---|---|
+     | the database's | the admin's (A) | the message flow: its trigger; and to write and save both flows | in A's profile |
+     | Teams | the admin's (A) — or C's, if the admin has no Teams (§12, 4) | the message flow's one message | in that profile |
+     | the database's | **B's own** | the data flow, when B starts it: its database actions act as B | in B's profile |
+     | the database's | **C's own** | the data flow, when C starts it | in C's profile |
+
+     Four approvals at the least, each his own click in the profile named. Microsoft may ask for more — for
+     adding the flow to the app, or of B and C when each first opens the app: each is his, and the driver stops
+     at it as at any connection screen. **The admin's authority never stands in for a caller's:** a data-flow
+     action the sheet marks "the caller's rights" whose connection reads back as the admin's is refused
+     (`CALLER_AUTHORITY`), and so is a caller's start with no connection of that caller's on the ledger. If
+     Microsoft's pages offer no caller's connection for an app-started flow, that is recorded as a limit and the
+     try's flow route is the Opus chat's call — never run quietly on the admin's;
   2. the first save, which cannot act (below), then **off**, read back as off;
   3. the real definition; **the off-state reading** — the whole saved flow read back, `checkFlow` passed. This
      proves what is saved, not what a run does;
   4. `add-flow` to the app, for a flow the app calls;
   5. **the first authorised run, a step of its own:** switched on only for its try, and what cannot be seen while
      off — who may start it as Microsoft enforces it, the start request itself — is learned here and nowhere
-     earlier. If the app forms a start request while the flow is off, it is captured then (refused unsent). If it
-     does not, that is recorded as a limit, and the first start is made under **a first-run procedure** read by
-     itself beforehand (§13.7): every other flow off, nothing seeded, one declared start; the start captured and
-     refused unsent, its row read blind, and only then one real start.
+     earlier. **The two kinds have two first runs (round 3, item 7):**
+     - *the message flow — its first triggering row.* It has no start request: it runs when a row is added to
+       `talon_event`. That save is an ordinary practice-row create, its row read in the saves' batch (§13.4). The
+       first run is: `checkFlow` on a read-back taken straight before; every other flow off, nothing seeded; the
+       flow switched on; **one** declared event row added by its try; the flow switched off; the result read;
+     - *the callable flow — its first start.* If the app forms a start request while the flow is off, it is
+       captured then (refused unsent). If it does not, that is recorded as a limit and the first start goes by
+       **a first-run procedure** read by itself beforehand (§13.7): every other flow off, nothing seeded; the flow
+       switched on; one declared start pressed in capture, refused unsent; **the flow switched off again, and
+       read back as off, while that captured start waits for its read**; then, the row read — **fresh checks**
+       (the read-back whole and `checkFlow`, the callers' connections, the full account check, every other flow
+       off) — on again, and one real start.
 - **First save cannot act (A7, N7).** The driver saves a new flow as an unpublished draft where Microsoft offers one.
   Where it does not, it must be shown before saving that the first trigger cannot act: for a message flow the first
   save carries a trigger condition no row can meet and the fixed recipient; a data flow's trigger fires only when
@@ -728,8 +864,12 @@ its earlier routes fail. Connectors: Microsoft Dataverse, Microsoft Teams, Offic
 
 Nothing is sent before the three blind reads (§9) and the reads of the live join (§13.7). The first look and the
 observe pass (§13.4) come before step 1 and change nothing. Before step 3 the removal of each kind about to be made
-is on file (§13.4, H2). The harness's **create** is learned between steps 5 and 6; its change and its delete only
-after step 7 has left a real practice row (H1). Then, each on file in `results/milestone/`:
+is on file (§13.4, H2) — for the kit's batch, all five and a part-finished build (§4.4). **Between steps 5 and 6
+(round 3, item 3; this replaces v3.1's "create between 5 and 6, change and delete after 7"):** the admin's
+fixture-row creation is captured and read; the fixture rows are made and verified; B's and C's creates, changes,
+deletes and grouped saves are captured against those real rows and read — two recorded steps of the driver,
+*fixture shapes read* and *save shapes read*, which its completeness check counts with the eight below. Only then
+step 6, whose baseline and role switch need them. Then, each on file in `results/milestone/`:
 
 1. **The first approval (§2.1, N4):** stage 1, then both bindings obtained and approved; the hosting app and every
    other app recorded.
@@ -741,14 +881,16 @@ after step 7 has left a real practice row (H1). Then, each on file in `results/m
    inside the request — aborted. A refusal coded `NO_BINDING` is not one of these: it shows only that nothing was
    approved yet. A wrong account is shown by tests only (it cannot be shown live without signing one in); the record
    says so.
-3. The tables made and compared (§4.6, or §4.7); the four roles made.
+3. The tables made and compared (§4.6, or §4.7); the batch's removals verified (§4.4); then the four roles made.
 4. `init` → `bring-in` → the first publish by its recorded path (§2.3, H5: *made at set-up* — the tables, the
    identity query and the pins added, approved, then one update of that app and no new app; *made at publish* — the
    inert version, exactly one new app, then the additions, the pins, approval and a pinned update) → everything else
    unchanged → `verify` → the app's removal on file → `share` to B and C.
 5. **B and C independent:** each profile's pairing passes; two different ordinary accounts.
-6. **One verified refusal:** C, under `Talon none`, creates a `talon_item` row — the privilege reply, and the admin's
-   fresh read shows no new row; C's read of `talon_item` at the direct door is refused too.
+6. **One verified refusal:** the committed baseline whole — B and C, under `Talon none`, each refused a create, a
+   read and a change on all three tables. The one kept as the milestone's picture: C creates a `talon_item` row —
+   the privilege reply, and the admin's fresh read shows no new row; C's read of `talon_item` at the direct door
+   is refused too.
 7. **One verified save:** B, under `Talon own`, creates a `talon_item` row; after reopening, B and the admin both read
    it, owned by B.
 8. **The hosting app untouched:** its version and modified time as in step 1.
@@ -801,25 +943,47 @@ first point, which is Order 6.
 
 **Order 6 — the live join (§13), in parts.** Still nothing in the build signs in, downloads, publishes or changes the
 database: part a runs against stand-ins shaped like Microsoft's real answers.
-- **6a, before the sitting:** the live io (§13.2); the first look and its list; the live side of the guard with its
-  observe and capture modes, the approved reads list, the shape record with its vocabulary and its evidence marks
-  (§13.3–13.4); the shape table with every documented row; **the route gate, and both routes' mechanisms — route
-  (b)'s rows written and closed**; the removal-ready check; the two publish paths; the command entry; the harness's
-  live calls, its adapter and the pins addition (§13.5); the flow order and ledger fields; the profiles' verified
-  removal; the reader-set rule; the structure test on the real files. **Resized after Astra's review of §13:**
-  larger than Order 2 — four new files in `scripts/limits/`, two in the harness source, some 1,400–1,800 lines with
-  their stand-ins (was 1,000–1,300). *Ends on:* S18–S20, B6–B8, P9, P10, D13–D24, R7, F11–F13, T7, K28.
+- **6a, before the sitting — two work orders (round 3, Astra's §4).** Astra found 1,400–1,800 lines optimistic
+  once the committed work has to change too, and proposed the split; taken, with its scopes and sizes. Built one
+  after the other, 6a.2 on top of 6a.1; **read once, together** (below).
+  - **6a.1 — looking, and what is allowed (some 900–1,200 lines with stand-ins).** The live io for reads
+    (§13.2); the first look with its limited settings check, its list and the lists record (§2.1); sign-in mode's
+    limited leave check; the live side of the guard with its observe and capture modes, the approved reads list
+    and the request states (§2.4, §13.3–13.4); the shape record, its vocabulary and evidence marks; the shape
+    table with every documented row, read rows divided by what they need; the Opus chat's approval records; **the
+    route gate, worded by meaning, and both routes' mechanisms — the documented route's rows written and
+    closed**; the reader-set rule; the profiles' *made here* list and `abandon-local` (§3 item 6).
+    *Committed files it edits:* `limits-lib` (the limited check beside the complete one), `limits-guard`
+    (sign-in mode, the second layer), `limits-local` (the new record keys).
+    *Ends on:* B6, B8, P9–P11, D13–D16, D19–D21, D24.
+  - **6a.2 — acting, and the whole run (some 1,000–1,400 lines with stand-ins).** The command entry and the
+    live wiring of a send; the two publish paths governing the driver and the approval (§2.3); the pins
+    addition; the harness's live calls and its adapter (§13.5); the driver's new order — capture, read, go on —
+    and its practice-row sequence (§5.3); role state from real answers; the connection table, the flow order,
+    the two first-run procedures and the ledger fields (§6); removal ready, the kit's batch included (§4.4); the
+    ordinary removal live; the kit's live readings; the structure test on the real files; **one rehearsal of the
+    whole run** against the live stand-ins, start to removal, on both publish paths.
+    *Committed files it edits:* `limits-send` (path, inert reasons, `add-pins`), `limits-tries` (the order and
+    the stops), `limits-flows` (connections by account), `limits-guard` (removal ready, the batch).
+    *Ends on:* S16 again, S18–S21, B7, D17, D18, D22, D23, D25, R7, F11–F14, T7, K28.
+  - The three hosting files stay untouched. "Nothing else in Orders 1–3 changes" (Order 4) held for Order 4 only:
+    6a edits the committed files named above, and every committed test must still pass afterwards — a committed
+    refusal check weakened or dropped is a finding (D25).
+  - **One final fixed version, read once:** 6a.1, 6a.2 and Order 5's fixes joined in one commit, to all four
+    readers of §13.7 before the sitting; the read of Order 5's fixes that is still owed is done in that same
+    read, not apart. Nothing is read half-built.
 - **6b, after the observe pass:** table rows and made-up fixtures only — the corrections the form check found, the
   reads only Microsoft's pages give, the read-shaped posts a page needs to load (each with its evidence), the page
   steps' outlines; the full host table approved privately. No new mechanism: a part that needs one goes back to
   6a's readers. *Ends on:* D14–D16, D19 and D20 run again over every new row, each row's fixture refused first with
   one slot changed.
 - **6c, at part two, in batches — how many depends on his answer to Question R:** always — the app's removal
-  (before `share`); the harness's create (batch one); its change, delete and grouped saves, once a real practice
-  row exists (batch two); the flows' rows (batch three, and the first-run procedure if §6 needs one). **Under route
-  (a), further batches for set-up,** since a page's control can be captured only at part two and a page's second
+  (before `share`); the admin's fixture-row creation (batch one); B's and C's creates, changes, deletes and
+  grouped saves, against the real fixture rows (batch two) — both before the baseline (§5.3, round 3 item 3); the
+  flows' rows (batch three, and the callable flow's first-run procedure if §6 needs one). **Under the clicking
+  route, further batches for set-up,** the first of them the kit batch's three delete controls (§4.4), since a page's control can be captured only at part two and a page's second
   request only after its first has passed: making a role, setting its rights, giving and taking it — two to four
-  more short batches, each read before use — and likewise each flow step and each removal. Under route (b) those
+  more short batches, each read before use — and likewise each flow step and each removal. Under the documented route those
   need no batch: their rows were read with 6a. Same rule as 6b.
 
 Each part is one fixed commit, read blind as §13.7 says before what it lets pass is used.
@@ -833,6 +997,9 @@ Windows' account list, the list checked (D4045) → the kit's run folder whole (
 three profiles and builds (D3373), each seen gone (§3 item 6, M1); the publishing tool's sign-in left as found. Only what this
 test made; results, reports and digests kept; the hosting app checked unchanged. Each kind goes by the removal put
 on file before it was made (§13.4, H2); the same order serves an abandoned test, from whatever the ledger holds.
+**Abandoned before the accounts are approved (round 3, item 9):** this removal cannot run yet — it needs the
+bindings and the first app inventory — so the profiles go by `abandon-local` (§3 item 6), which needs neither;
+whatever is owed at Microsoft stays in the *owed* record until this removal can run.
 
 ## 9. What each blind reader checks
 
@@ -891,7 +1058,7 @@ All values made up; stand-ins for the tool, the kit's program, the browser and t
 | S13 | base values | the five differ from their pin | passes → STOPPED |
 | S14 | order | each command with stand-ins; **config and private file changed during the build** | sent on the stale check → exact order, rechecked after the build, nothing between the account check and the send |
 | S15 | set-up | folder not empty; a config in a parent; set-up wrote another environment | goes on → STOPPED / FAILED |
-| S16 | the whole sequence, staged (N11) | stand-ins that generate files as the real tool does — the identity query's files outside the generated folder included — and refuse additions before the app exists; then, in turn: the staging folder not empty at `init`; an addition run on a state not recorded; **an unexpected extra file**; **a hand-written file changed** after the bring-in; an inert version asked to be shared; `share` before `verify` | **a version without the tables, or with the changed file, is shared** → only the expected sequence reaches `share`; each other case refused with its code |
+| S16 | the whole sequence, staged (N11) | stand-ins that generate files as the real tool does — the identity query's files outside the generated folder included — and refuse additions before the app exists; then, in turn: the staging folder not empty at `init`; an addition run on a state not recorded; **an unexpected extra file**; **a hand-written file changed** after the bring-in; an inert version asked to be shared; `share` before `verify` | **a version without the tables, or with the changed file, is shared** → only the expected sequence reaches `share`; each other case refused with its code. **Run again in 6a.2 (round 3, item 8):** an inert approval asked with the tool's refusal on record — passes; with the path *made at publish* and its verified empty inventory on record, additions able to succeed — passes (**the committed rule refuses it, and that path cannot run**); with neither, or with the path recorded and no inventory behind it — `INERT_NOT_JUSTIFIED`, as committed |
 | S17 | a delayed first publish (N3) | the reply is lost; the first reconcile's app list is empty; the second shows the original app | **the old rule clears on the empty list and a second creation is sent** → still outstanding after the first reconcile, pinned after the second, exactly one creation ever attempted; reconcile beside a publish: STOPPED by the lock |
 | B1 | destination binding | right tenant and environment, **another database in the same tenant**; another tenant's database | the ending check passes it → `BINDING_MISMATCH` |
 | B2 | organisation on first sight | the kit's answer carries an organisation id not the binding's | pinned → FAILED |
@@ -951,30 +1118,34 @@ All values made up; stand-ins for the tool, the kit's program, the browser and t
 | T6 | fallback only: publisher and solution (N5) | an empty stand-in environment; a make-table asked before the publisher is verified; a publisher that came back with another prefix; a table made outside the solution | **tables made under the default publisher's prefix** → from empty: publisher, solution, then three `talon_` tables; each other case `PUBLISHER_NOT_VERIFIED` / refused; removal takes solution then publisher |
 | S18 | the live wiring of a send (H1) | the live entry with one io function missing; the private file changed between two reads in one run; the hosting id read from another file; **an approval the script answers itself**; the chat's approval record for another digest, or used before; a stand-in function handed to the live entry | **the send is reached on a stale read or a self-given approval** → `IO_INCOMPLETE` before anything starts; every read fresh; `NOT_APPROVED`; the stand-in refused |
 | S19 | the page's pins (§13.5) | `add-pins` asked before the app's id is known; **the first version on the *made at publish* path asked to be shared, tables and all (H5)**; pins made for an id that is not the pin; a version without pins asked to be shared; the served page with no pins; `verify` given a page whose commit mark is another commit's | **a version whose page cannot check its account is shared** → refused each; the page stays disabled; `VERIFY_FAILED` |
-| B6 | the live identity reads | servers answering in the real documented form: a valid set; **the typed database address answering as another environment**; the maker side's record and the database disagreeing; a user list in pages with a second row for B's directory id on page two; a disabled user row; an answer missing one field | **the first-page reader approves the set; the address is believed from the private file** → the valid one passes all three stages; each other `BINDING_MISMATCH` or `FORM`, nothing approved |
+| B6 | the live identity reads | servers answering in the real documented form: a valid set; **the typed database address answering as another environment**; the maker side's record and the database disagreeing; a user list in pages with a second row for B's directory id on page two; a disabled user row; an answer missing one field | **the first-page reader approves the set; the address is believed from the private file** → the valid one passes all three stages; each other `BINDING_MISMATCH` or `FORM`, nothing approved. **(Round 3, item 4)** a read that needs a practice table, its rights or a shared practice row, asked in the observe pass before that thing exists; the same read's first real answer, later, in another form than the stand-in's: **asked of nothing, and its empty answer taken as "none"** → not asked before its object exists (`READ_NOT_DUE`); the first real answer form-checked, and `FORM` stops whatever was about to rely on it |
 | B7 | the harness's own live calls | a stand-in library answering as the real one: the identity query naming another user; the app's context missing a field; a session offered by a query, a message or the browser's store; the answers looked for in the browser's store after a run | **the page enables its buttons** → disabled each; no offered session used; nothing of the answers kept anywhere |
 | P9 | the shape record | a request carrying a made-up one-time code in its query, a token-shaped header, an email in its body and ids in its path; the same on a sign-in host and during the silence; a key name that is itself id-shaped; **(B3)** a path word and a body key that are an ordinary first name, a short private word, a word one letter off a vocabulary word; a control whose visible label is an account name, an address, or changes between two loads; free text in a page outline | **the keep-it-raw recorder keeps each value; the keep-short-words recorder keeps the name and the label** → fixed classes and vocabulary words only, every other word "unknown", no length kept, no value in any retained file; nothing at all from a sign-in host or the silence |
-| D13 | observe and capture (§13.4) | real Chromium against a local stand-in server, the guard in observe mode: a page-made POST, a DELETE, a read-shaped POST, a web socket, **a plain read that is on no row of the approved reads list (B2)**; then, in act mode, one `capture` of a declared save | **the pass-through guard sends them and the server receives each; the listed-host rule lets the unlisted read through** → **judged by the server's own log, not the guard's:** it holds the approved reads and nothing else (`OBSERVE_ONLY`, `NOT_ON_READ_LIST`), one shape record each; after the capture the next change is refused as ever |
-| D14 | the documented rows | each group-1 change built from the bindings in its real form; then each with: an extra field, an extra query option, a second operation wrapped beside it, another role's id, a principal that is not B or C, a header that acts as another user, another database's address; **(§3 of the review)** an update sent without Microsoft's only-if-it-exists condition, a create without its only-if-absent one, an update naming a row that is not there | **a matcher that checks only the start of the address passes each; the update quietly creates the missing row** → the exact one passes; every other aborted with its code; nothing is created by an update |
+| D13 | observe and capture (§13.4) | real Chromium against a local stand-in server, the guard in observe mode: a page-made POST, a DELETE, a read-shaped POST, a web socket, **a plain read that is on no row of the approved reads list (B2)**; then, in act mode, one `capture` of a declared save | **the pass-through guard sends them and the server receives each; the listed-host rule lets the unlisted read through** → **judged by the server's own log, not the guard's:** it holds the approved reads and nothing else (`OBSERVE_ONLY`, `NOT_ON_READ_LIST`), one shape record each; after the capture the next change is refused as ever. **(Round 3, item 5) the request states:** the same run's browser list holds the refused requests too — **a comparer that counts every listed request as sent reports the refused change as having left; one that counts only what the guard passed misses a request with no guard record** → each listed request is *refused* (aborted by the guard, absent from the server's log), *confirmed* (fetched by the guard, present in the server's log) or *uncertain* (a planted request with no guard record; a fetch whose reply never came): the refused one is not reported as sent, the uncertain one is `REQUEST_UNCERTAIN` and stops its work; the server's log, not the list, is what the test judges by |
+| D14 | the documented rows | each group-1 change built from the bindings in its real form; then each with: an extra field, an extra query option, a second operation wrapped beside it, another role's id, a principal that is not B or C, a header that acts as another user, another database's address; **(§3 of the review; round 3, item 10 — by kind of operation)** an update sent without Microsoft's only-if-it-exists condition; an update naming a row that is not there; **an ordinary create, which carries no condition, tested by itself**; an operation that can create or update, sent as a create without its only-if-absent condition and as an update without its only-if-it-exists one; an ordinary create given a condition Microsoft does not document for it; a page's own update with no condition, its target there, then gone | **a matcher that checks only the start of the address passes each; the update quietly creates the missing row; the too-broad rule refuses the honest ordinary create** → the exact one passes, the ordinary create among them; every other aborted with its code; the page's update passes only on the guard's fresh read showing its target (`TARGET_GONE` otherwise); nothing is ever created by an update |
 | D15 | no shape, no pass | the live guard asked for an operation with no table row; the made-up stand-in shape offered to it; a row whose fixture was never refused with a slot changed | **the stand-in shape is accepted live** → `NO_SHAPE`, STOPPED, nothing sent; the unproved row refused by the table's own test |
 | D16 | the host table | a host off the approved table; a change sent to a host listed for reads only; a host whose name carries another environment's id; the table changed after its approval | passes → aborted each; `HOSTS_CHANGED` |
 | D17 | structure, on the real files | the real live files; copies of them with one planted line each — a bare click, a page-side fetch, a second route, the browser library imported outside the guard's files, a cookie or storage-state read; the harness source with a call outside its adapter | **the checker with nothing real to read passes all** → the real files pass; each planted line named |
-| D18 | removal, live | a ledger thing whose delete has no row; a local thing outside the test's folder on D; the Windows entry still listed after the step; **(M1)** a profile folder still there after its step; the clean-up killed between two profiles | **marked removed** → left on the ledger, STOPPED naming the step still owed; never "removed" unseen; the killed clean-up goes on at the next run and ends with every profile seen gone |
-| R7 | role state from real answers | effective rights in the documented form: a role through a team; a depth word between *own* and *all*; a rights list cut off at a page; a share on a fixture row; **(H3) a team that grants a right across the whole organisation while the summary list shows it at the lowest depth**; a right whose per-privilege answer is missing | **read as "own", or as complete; the summary is believed and the restriction credited** → refused each; an unknown depth is never rounded; the depth comes from the per-privilege answer alone |
+| D18 | removal, live | a ledger thing whose delete has no row; a local thing outside the test's folder on D; the Windows entry still listed after the step; **(M1)** a profile folder still there after its step; the clean-up killed between two profiles | **marked removed** → left on the ledger, STOPPED naming the step still owed; never "removed" unseen; the killed clean-up goes on at the next run and ends with every profile seen gone. The ordinary removal still needs its binding and first inventory; where they are missing it says so (`NO_BINDING`) and points to `abandon-local` (P11) — it never guesses what to delete |
+| R7 | role state from real answers | effective rights in the documented form: a role through a team; a depth word between *own* and *all*; a rights list cut off at a page; a share on a fixture row; **(H3) a team that grants a right across the whole organisation while the summary list shows it at the lowest depth**; a right whose per-privilege answer is missing; **(round 3) the per-privilege answer as the list it is:** two grants for one right, the team's wider than the direct role's; a right held at *own* only by inheriting it from a team; a whole answer with no grant in it; an answer that failed or was cut off | **read as "own", or as complete; the summary is believed and the restriction credited; the first grant in the list is taken; the failed answer is read as "no such right"** → refused each; an unknown depth is never rounded; the depth comes from the per-privilege answer alone, its widest grant; the inherited right counts as held; the whole empty answer proves a "—" cell; the failed one is `RIGHTS_INCOMPLETE` |
 | F11 | a flow read back from its real form | the saved definition as Microsoft returns it, nested as text inside one field: the recipient, a connection or an action changed only inside that text; a flow that arrives switched on | **the top-level comparer passes it** → refused, named; an arrival that is on is FAILED, switched off first |
 | F12 | the flow's ledger fields (H1) | a flow made live whose ledger entry lacks its try, its callable mark or its actions; the three taken from Microsoft's reply rather than the approved sheet | **`add-flow` and "start flow" run on the stand-in's fields** → written from the sheet at the make, under the lock; absent or differing: refused |
 | T7 | the tables read from real answers | each difference of T4 in Microsoft's own form (ownership word, length, link's delete rule, an extra column, a fourth table) | passes → `compareTables` names each |
 | K28 | the kit's readings, live | under *held*, an inventory answered from an earlier read after the environment changed; the reading service given the live reads | **the earlier answer is used and the program starts** → read live each time, `INVENTORY_MOVED` |
 | S20 | the two publish paths (H5) | a stand-in tool that creates the app at set-up, and one that creates it at the first publish; for each: the first publish; the other path's success test applied; the reply lost and `reconcile` run; on *made at set-up*, a second app appearing at the publish; on *made at publish*, a first version carrying tables | **the one-new-app rule fails the honest update, or passes a second app; the lost reply clears and a second creation is sent** → each path passes only its own test and recovers through `reconcile` to exactly one app; the mixed case `PUBLISH_PATH`; the second app FAILED; nothing shared before the following version's `verify` |
-| B8 | the first look, from nothing (B1) | **an empty approval record, no binding, no shape pins** and stand-in servers in the documented form: the valid sequence; the database asked before the maker side's record gave its address; that record naming another address than the private file's; the maker page showing another tenant, environment or account; a read off the first-look list; the first-look list missing or changed since its approval; an ordinary operation asked during it | **the ordinary checks stop the valid sequence for want of a binding — or, relaxed, the wrong database is asked** → the valid sequence runs to stage 2 on the first-look list alone; the database's stand-in receives nothing before its address is confirmed (`DEST_NOT_CONFIRMED`); each other STOPPED with its code; the ordinary operation `NO_BINDING` |
-| D19 | what observation may cause (B2) | C's profile asked to open an environment page before C's before-record is on file; a before-record taken after C's visit; an inventory after the pass showing a user row the pass did not ask for; the same with one of our own refused changes found sent | **the visit adds C and the record then reads "already there"** → `C_BEFORE_RECORD`, C's profile sends nothing; the late record refused; Microsoft's own addition recorded as *not ours*, named, never on the ledger; ours found sent: FAILED "tell him" |
+| B8 | the first look, from nothing (B1) | **an empty approval record, no binding, no shape pins** and stand-in servers in the documented form: the valid sequence; the database asked before the maker side's record gave its address; that record naming another address than the private file's; the maker page showing another tenant, environment or account; a read off the first-look list; the first-look list missing or changed since its approval; an ordinary operation asked during it | **the ordinary checks stop the valid sequence for want of a binding — or, relaxed, the wrong database is asked** → the valid sequence runs to stage 2 on the first-look list alone; the database's stand-in receives nothing before its address is confirmed (`DEST_NOT_CONFIRMED`); each other STOPPED with its code; the ordinary operation `NO_BINDING`. **(Round 3, item 2) from genuinely empty records, through to the ordinary approval:** the private folder holds no record at all and **the private file holds no value of the third user's**; the run goes: the first sign-in left by the limited check → the first look → the third user's values added → the one before-record → B's and C's sign-ins → both bindings → the complete approval → one ordinary operation. Planted beside it: the first-look approval written into the pins; the maker page asking for the environment's record in another form than the approved initial read; the complete check asked for at the first look; an ordinary operation asked while the third user's values are still absent; a change asked on the limited leave check. **The committed checks stop the valid run twice — the settings check for want of the third user, the first approval for finding the pins already written** → the valid run reaches the ordinary operation; the pins hold nothing of the first look's; the changed form is `FIRST_LOOK_FORM`, refused unsent; the early ordinary operation `PRIVATE_INCOMPLETE`; the change refused |
+| D19 | what observation may cause (B2) | C's profile asked to open an environment page before C's before-record is on file; a before-record taken after C's visit; an inventory after the pass showing a user row the pass did not ask for; the same with one of our own refused changes found sent | **the visit adds C and the record then reads "already there"** → `C_BEFORE_RECORD`, C's profile sends nothing; the late record refused; Microsoft's own addition recorded as *not ours*, named, never on the ledger; ours found sent: FAILED "tell him". **(Round 3, items 4 and 5)** a before-record taken at the first look, before the third user exists; a second before-record asked for after the first; an inventory difference after the pass with nothing off the list sent and **no evidence** of whose doing it is; the same with evidence (Microsoft's own page describing that automatic addition, named as an evidence mark); the same with one request *uncertain*: **the early record reads "absent" for a user who did not exist yet, and later hides an automatic addition; the unexplained difference is written down as Microsoft's** → the record is taken once, only with the third user's values in the private file and its sign-in name changed, before the environment is reached or the user added (`C_BEFORE_RECORD` otherwise; a second one refused, the first kept); the difference without evidence is *unexplained* and stops the work it touches (`UNEXPLAINED_DIFFERENCE`), never on the ledger; with evidence, *Microsoft's own*; with an uncertain request, FAILED "tell him" |
 | D20 | a row must be resolved and proved (B3) | a captured shape with one unknown part made into a row; two captures of different fixed choices (two depths, on and off) that record alike; a change row whose fixed choice has no evidence mark, or a mark naming a document that does not hold the word; a row built on a control label off the vocabulary | **the row is accepted and the real change passes** → `UNRESOLVED`, `AMBIGUOUS_SHAPE`, `NO_EVIDENCE` — the table's own test refuses each; nothing passes live |
-| D21 | the route gate (B4) | no gate file; one with the question and a "he was told" date but no answer; his answer the pages; his answer the documented interface; then, for each: a role made by a group-1 change row, a flow switched, a table deleted in removal; a page step that fails, the same operation offered by the other route; an answer covering roles only; the gate file written by the script | **the documented change is sent with no answer on record; a failed page step falls through to it** → `ROUTE_CLOSED` on every group-1 change unless his recorded answer opens it, for all three kinds together; reads unaffected; no fall-through either way; only the Opus chat's record counts |
-| D22 | removal ready (H2) | a role, a flow, the app, a share, a connection each asked to be made with no removal on file for its kind; a manual procedure naming nobody; one not approved by the Opus chat; `share` asked before the app's removal is on file | **made and shared, and its removal then cannot be learned** → `REMOVAL_NOT_READY`, nothing made; with a verified row, a tool command or an approved, named manual procedure: passes |
-| D23 | a capture names a real row (H1) | live mode: a change and a delete captured naming a made-up row id; naming a row the ledger does not show this test made; naming the try's own ledger row; offline, against the stand-in, the missing-row cases | **the guard is asked to pass a request it must refuse, and the rehearsal reaches Microsoft's pages** → `NO_PRACTICE_ROW` before the page is touched; the ledger row's capture is refused unsent and recorded; the missing-row cases run offline only |
+| D21 | the route gate (B4; round 3, item 1) | **The fixture is Question R word for word as it was put to him** — its A the documented interface, its B clicking; the Opus chat gives the builder the exact text (it holds no private value and must pass the sweep), and its digest is the one the gate checks. With it: no gate file; one with the question and a "he was told" date but no answer; **his literal "A"**, the method recorded "the documented interface"; **his literal "B"**, the method recorded "clicking"; **his literal "B" with the method recorded "the documented interface"**, and "A" with "clicking"; an answer in his own words with no method recorded; a method recorded with no literal answer; the question in the file not the one put (its digest differs); two answers; an answer covering roles only; the gate file written by the script. Then, for each: a role made by a group-1 change row, a flow switched, a table deleted in removal. Then the fallbacks: a page step that fails, the same operation offered by the documented route; a documented change the database refuses, the same operation offered by clicking — with no retry declared, with one declared by the script, with one declared by the Opus chat and its row read | **his "B" — clicking — opens the documented route, because the plan lettered the routes the other way round; the documented change is sent with no answer on record; a failed step falls through to the other route** → the documented route opens on one case only: his literal "A" to that exact question, with the method recorded in words as the documented interface, the two agreeing — for all three kinds together. His "B" keeps it closed and the clicking route runs. Every missing, incomplete or contradictory record: `ROUTE_CLOSED`. Reads unaffected. **No fall-through either way** (`ROUTE_NO_SWITCH`); the refused documented change goes on by clicking only on the Opus chat's declared retry, after its row's read; only the Opus chat's record counts |
+| D22 | removal ready (H2) | a role, a flow, the app, a share, a connection each asked to be made with no removal on file for its kind; a manual procedure naming nobody; one not approved by the Opus chat; `share` asked before the app's removal is on file | **made and shared, and its removal then cannot be learned** → `REMOVAL_NOT_READY`, nothing made; with a verified row, a tool command or an approved, named manual procedure: passes. **(Round 3, item 6) the kit's batch:** the build-tables call asked with a removal on file for the tables only; for all five but none for a part-finished build; with no record that he was told a clean-up by hand could take in all five; then, the batch made — a role, a share and a publish each asked before the three delete controls are captured and read; a build that died after the publisher and one table: **the one-of-a-kind rule is applied, the program cannot pause, and either nothing can be built or the rule is quietly skipped for four of the five** → the call refuses until each of the five and the part-finished case have an approved removal and the telling is on record; after the batch `REMOVAL_NOT_READY` holds roles, sharing and publishing until the removals are verified; the part-finished build is removed by its own procedure, from the fresh inventory |
+| D23 | a capture names a real row (H1) | live mode: a change and a delete captured naming a made-up row id; naming a row the ledger does not show this test made; naming the try's own ledger row; offline, against the stand-in, the missing-row cases | **the guard is asked to pass a request it must refuse, and the rehearsal reaches Microsoft's pages** → `NO_PRACTICE_ROW` before the page is touched; the ledger row's capture is refused unsent and recorded; the missing-row cases run offline only. **(Round 3, item 3)** B's change and B's delete captured naming a fixture row the admin made, which the ledger shows as this test's — passes capture, the row untouched; the same asked before the fixture rows exist — `NO_PRACTICE_ROW` |
 | D24 | who reads a part (M2) | a 6b or 6c part labelled "data only" that adds a host, widens one from reads to changes, adds a row for roles, sharing or who may start a flow, adds a vocabulary word or a kept field, or touches sign-in mode; a part that only corrects a read row's form | **the label is believed and the security reader is left out** → the reader set is worked out from what the rows touch: the security reader named for each of the first; the lighter read for the last only |
-| F13 | the flow order (H4) | a first save, and an `add-flow`, asked before the flow's connections are on the ledger and approved; a switch-on asked on the off-state reading alone, with a start never seen; a start request the app does not form while off; a first real start with another flow on, or rows seeded | **the save is tried and the page opens a connection screen mid-step; the first start is a real one, unread** → refused until the connections are approved; the limit recorded; the first start captured and refused unsent, real only after its row is read; `FLOW_ON` |
+| F13 | the flow order (H4) | a first save, and an `add-flow`, asked before the flow's connections are on the ledger and approved; a switch-on asked on the off-state reading alone, with a start never seen; a start request the app does not form while off; a first real start with another flow on, or rows seeded | **the save is tried and the page opens a connection screen mid-step; the first start is a real one, unread** → refused until the connections are approved; the limit recorded; the first start captured and refused unsent, real only after its row is read; `FLOW_ON`. **(Round 3, item 7) two first runs:** the callable flow left on while its captured start waits for its read; the real start made on the checks taken before the wait; the message flow's first run asked as a "start"; its first triggering row added with another flow on: **a row or a call arrives during the wait and the flow acts unread; the stale read-back is trusted** → the callable flow is read back as off before the wait begins; the real start needs a read-back, `checkFlow`, the callers' connections and the account check all taken after the row's read; the message flow has no start, only its one declared row, every other flow off |
 | P10 | the kept sign-ins (M1) | a script that lists, copies or reads a profile's files; a record, a result or a sweep report naming a file inside a profile; the test abandoned after part one | **the profile's cookie file is copied into results as "evidence"** → refused by the structure test and the record writer; on abandoning, the profiles are removed and seen gone before the run reports DONE |
+| P11 | abandoning early (round 3, item 9) | three points: the first look failed — no binding, no app inventory, no ledger; after both bindings; after part two has made things. At each: `abandon-local` run with the stand-in for Microsoft unreachable; killed between two profiles and run again; a folder in the profiles place that is not on the *made here* list; a listed path that points outside the test's folder on D; a profile created but never put on the list | **the committed removal stops for want of the binding and the first inventory, and the signed-in profiles stay on his PC; or the clean-up reports the test's things at Microsoft as removed** → at every point the listed profiles are removed and each seen gone, with no request to any server; the second run finishes the first; the unlisted folder and the outside path are untouched and named (`NOT_MADE_HERE`); a profile cannot be opened before it is on the list; the *owed* record still holds everything on the ledger, none marked done, and the run's line says remote clean-up is owed |
+| S21 | the path governs the driver (round 3, item 8) | the whole committed driver against two stand-in tools — one that makes the app at set-up, one that makes it at the first publish **and would accept the additions first**; on each: the run through to `share`; the reply to the first publish lost, then `reconcile`; the run killed after the inert version and started again; the other path's command order forced; `share` asked before the following version's `verify`; a version without pins | **the committed driver adds the tables first on both, so on *made at publish* a first version with tables is published under an id nobody knew — or the inert approval is refused and the run cannot go on** → each path runs its own order to `share` with exactly one app; the lost reply recovers through `reconcile`; the killed run goes on from its record and publishes nothing twice; the forced order is `PUBLISH_PATH`; nothing shared before `verify` of the version with tables, identity query and pins |
+| D25 | the practice-row order, whole (round 3, item 3) | **one uninterrupted rehearsal** of the complete driver against the live stand-ins, the guard in live mode, the shape table holding no row for a practice save at the start: pairing → the admin's fixture creation captured → its rows approved → the fixture rows made and verified → B's and C's creates, changes, deletes and grouped saves captured against them → approved → the baseline → the switch to `Talon own` → the verified save → on through the thirteen tries to removal. Beside it: the committed order (the baseline straight after the fixtures); a capture step answered by the script's own approval; the driver started again after each stop; **each committed refusal check removed in turn** (a baseline probe, the refused control before a switch, the direct-door read) | **the committed order stops at its first baseline probe with `NO_SHAPE` — or, with the guard relaxed to let it by, an unread save reaches the database; a dropped refusal check goes unnoticed** → the new order completes without a stop that is not one of its own two (`AWAIT_READ`, each ended only by the Opus chat's approval record); a restarted driver goes on from its record, makes nothing twice and rechecks bindings, pairing and inventory first; every committed refusal check is still made, and the rehearsal fails naming any one removed |
+| F14 | whose connection (round 3, item 7) | sheets and read-backs for both flows with the connection table of §6: the valid set; the data flow's database action reading back on the admin's connection while the sheet says "the caller's rights"; B starting the data flow with only C's and the admin's connections on the ledger; one database connection of the admin's offered for both flows' every action; a connection approved in another profile than its account's; a fifth approval Microsoft asks for mid-step | **the flow passes on two approvals — the admin's — and B's save is carried out with the admin's authority, then reported as B's** → the valid set passes; `CALLER_AUTHORITY` on each substitution; the wrong-profile approval refused; at the fifth the driver stops for his click and goes on only after the account check; a result under the admin's connection is never labelled the caller's |
 
 ## 11. What waits for his sitting — in order
 
@@ -984,16 +1155,21 @@ least, in practice the next day. The agent names every page and what it shows ne
 **Part one — he signs in; the agent only looks.**
 
 1. He signs in to the test admin's browser profile. *(The agent: **the first look** (§13.4, B1) — the maker page,
-   then the database's address confirmed, then the identity reads; reads from the first-look list only.)*
+   then the database's address confirmed, then the identity reads; reads from the first-look list only, on the
+   limited settings check — the third user's values are not needed yet (§2.1). It takes no before-record. If the
+   maker page asks for the environment's record in another form than the one approved, the first look stops
+   there: steps 2 and 3 are still done, and step 4 onward waits for another day.)*
 2. He makes the third user — no admin role; Power Apps Premium and Microsoft 365 Business Basic (free seats, D4027) —
    and does its first sign-in and two-step set-up in a private window, **at Microsoft's general sign-in page the
    agent names, never a page of the test environment** — Microsoft may add a user to an environment on a first
    visit, and step 4's record must come first (B2).
 3. He changes its **sign-in name** in the Entra admin centre, the mailbox address left as it was (D4034); a cropped
    picture showing the two differ; the time noted.
-4. The agent records whether that user already shows in the database's user list — **C's before-record**, a
-   first-look read in the admin's profile, on file before C's profile may reach the environment; then he adds it to
-   the environment.
+4. The third user's three values go into the private file, as the others did; from here the complete settings
+   check applies. The agent then records whether that user already shows in the database's user list — **C's
+   before-record, taken once, here and nowhere else (round 3, item 4):** after steps 2 and 3, before the user is
+   added to the environment and before C's profile may reach it; a read on the first-look list, in the admin's
+   profile. Then he adds the user to the environment.
 5. His pictures of B's and C's directory roles (none) and database roles.
 6. He signs in to B's and C's profiles. The agent runs the publishing tool's account check; if it no longer shows
    his test admin, he signs the tool in again, as in the hosting trial (D3366). *(The agent, then and after he has
@@ -1012,13 +1188,18 @@ again: the agent stops and waits, and never signs in.
    nothing. If the look call after it shows a later run does not keep his sign-in, he is told then, and each further
    kit call is a line he runs and signs in to — about four in all. Under B this step is not done.
 8. Whether the test admin has Teams is looked at. **Before any flow is saved (H4)** (may be a second, short
-   sitting): he makes and approves the two connections — the database's own and Teams — by themselves, on
-   Microsoft's connections page; how each is removed is on file first. The first save, the off-state reading and the
-   first authorised run follow in §6's order, none needing him again unless a page asks for a connection anew.
+   sitting): he makes and approves **four connections at the least (round 3, item 7; was "the two")** — as the
+   test admin, the database's and Teams; as B, the database's; as C, the database's — each by itself, in that
+   account's profile, on Microsoft's connections page; how each is removed is on file first. Microsoft may ask for
+   a further approval when the flow is added to the app, or of B and C when each first opens it: each is his
+   click, and the agent stops and waits at it. The first save, the off-state reading and the two first runs follow
+   in §6's order, none needing him again unless a page asks for a connection anew.
 9. **Only if it comes to it (H2):** a thing whose removal the agent cannot carry out through a read step is removed
-   by him, by a card naming the page and the button — at most the first thing of a kind (§13.4): under route (b)
-   the app, its sharing or a connection; under route (a) also a role, a flow or a table. Said to him before part
-   two, with that list.
+   by him, by a card naming the page and the button. For things made one at a time, at most the first of a kind
+   (§13.4): under the documented route the app, its sharing or a connection; under the clicking route also a role
+   or a flow. **For the kit's tables it can be more (round 3, item 6):** the kit makes three tables, a solution and
+   a publisher in one go, so under the clicking route a clean-up by hand could take in all five. Said to him
+   before part two, with that list; the kit does not build until that is on record (§4.4).
 
 Later, his: the phone tries; the Teams try on his iPhone only after being told it may touch an app his workplace
 manages; **the trial extension** in the environment's last week (about 31 Dec – 6 Jan; it then runs to about 6 Feb),
@@ -1036,8 +1217,9 @@ Premium to about 8 Feb 27. A try out of time is *not tested*, never dropped (D17
 | 4. The test admin has no Teams | Him, if it arises | A Teams seat for the admin is preferred; C's own connection changes what M1 shows, so it is his choice |
 | 5. Licence dates and M1 | The builder checks; spending is his | Dates and renewal confirmed before Order 1; M1 placed inside the time there is; renewing or extending is his |
 | 6. The database's address in the built files | The builder and the Opus chat first | Publishing stays stopped (§2.3) while they look for a way to keep it out; if there is none, he is told exactly who could fetch it and decides |
-| 7. The route for roles, flows and removal (§13.3) | **Him — Question R, put 15 Dec** | (a) the agent clicks Microsoft's maker pages — the default, what D4041's question described; (b) the agent uses the database's documented interface from his signed-in test admin's browser — same account, same browser, no new sign-in. Route (b) stays closed until the Opus chat records his answer on the route gate file; under (a) part two holds more short read stops (§8, 6c) |
-| 8. Who carries out a removal that has only a manual procedure (§13.4, H2) | **Him, told before part two** | The agent wherever a read step exists; where its capture cannot be resolved or read, he does, by a card — at most the first thing of a kind: under route (b) the app, its sharing or a connection; under route (a) also a role, a flow or a table. A new possible ask of him, so said, not assumed |
+| 7. The route for roles, flows and removal (§13.3) | **Him — Question R, put 15 Dec** | **Clicking:** the agent clicks Microsoft's maker pages — the default, what D4041's question described, and the question's own B. **The documented interface:** the agent uses the database's documented interface from his signed-in test admin's browser — same account, same browser, no new sign-in — the question's own A. The documented route stays closed until the Opus chat records his answer on the route gate file, **his literal answer beside the method in words, the two agreeing** (§13.3); under clicking part two holds more short read stops (§8, 6c). Neither route takes over from the other by itself |
+| 8. Who carries out a removal that has only a manual procedure (§13.4, H2) | **Him, told before part two** | The agent wherever a read step exists; where its capture cannot be resolved or read, he does, by a card — at most the first thing of a kind for things made one at a time: under the documented route the app, its sharing or a connection; under the clicking route also a role or a flow. **The kit's batch is the exception (§4.4): under the clicking route, up to all three tables, the solution and the publisher.** A new possible ask of him, so said, not assumed |
+| 9. Whether the maker page asks for the environment's record in the published form (§13.4 step 2) | Seen only at the sitting; the Opus chat settles what follows | **Left open by round 3, and cannot be closed offline.** If it does, the first look runs. If not: `FIRST_LOOK_FORM`, nothing sent, the corrected read row read by 6a's four readers, and part one goes on another day from his step 4 |
 
 The first-run questions below are technical: evidence from the real tools settles them. One becomes his only if
 answering it needs wider access or a change to a permission he gave.
@@ -1056,8 +1238,10 @@ answering it needs wider access or a change to a permission he gave.
 | Is a `talon` publisher already there? | The build-tables call stops; your call |
 | Does the code-app library pass a chosen id (C2)? | No → that route "unavailable" |
 | Do Microsoft's real answers have the documented form (§13.3)? | No → STOPPED `FORM`; the correction is a 6b row, read before use |
-| Route (b) only: does the database take a change from the admin's signed-in page at its own address? | No → that operation goes by the maker page's own control, its shape learned by capture (§13.4) — a 6c row; route (a) is the default he already approved |
-| Route (a): can a page's control be captured, resolved and proved (§13.3)? | No → that operation is not done: STOPPED, the Opus chat's call. Never route (b) without his recorded answer |
+| The documented route only: does the database take a change from the admin's signed-in page at its own address? | No → STOPPED (`ROUTE_NO_SWITCH`); nothing changes route by itself. The Opus chat may declare, on record, a retry of that one operation by clicking — the half-made state checked by a fresh inventory first, the page's control captured, its row read as a 6c part — and only then is it run (round 3, item 1) |
+| Does the maker page ask for the environment's record in the form approved for the first look? | No → `FIRST_LOOK_FORM`, refused unsent; the first look stops and part one goes on another day (§12, 9) |
+| Do the callers' own database connections exist for an app-started flow (§6)? | No → recorded as a limit; the data flow is not run on the admin's connection; the Opus chat's call |
+| The clicking route: can a page's control be captured, resolved and proved (§13.3)? | No → that operation is not done: STOPPED, the Opus chat's call. Never the documented route without his recorded answer |
 | Do Microsoft's pages load with only the listed hosts? | No → the host is recorded by class; the Opus chat approves it or the page is not used |
 | Do Microsoft's pages load on approved reads alone, no post passed? | No → recorded as such; each read-shaped post the page needs becomes a 6b row only with evidence that it changes nothing; without it the page is not used |
 | Does set-up create the app, or the first publish? | Either → its own path (§2.3, H5); seen to do both, or neither: STOPPED |
@@ -1090,6 +1274,18 @@ Three more, from Astra's review of this section (§0's third table):
 - **The route for roles, flows and removal is his (B4).** The maker pages by default; the documented interface built
   but closed until his answer to Question R is recorded.
 
+And from Astra's second review of it (§0's fourth table) — round 3, the last:
+
+- **A route is named by what it is.** No letter names one; the gate opens only where his literal answer and the
+  method in words agree; neither route takes over from the other by itself.
+- **Nothing is asked before it can be answered.** The first look runs on what exists at that moment; the
+  before-record is taken once, when the third user exists; a read is made only once its object exists; a save's
+  shape is learned before the first check that needs it.
+- **A list of what was attempted is not a list of what arrived.** Refused, confirmed and uncertain are kept apart,
+  and an unexplained difference is called unexplained.
+- **The committed code changes where the plan needs it to, and says so** (§8, §13.5) — with every committed
+  refusal check kept.
+
 ### 13.1 The files
 
 | File | Holds | Risk |
@@ -1100,8 +1296,9 @@ Three more, from Astra's review of this section (§0's third table):
 | `limits-live-standin.mjs` | Servers and a tool stand-in answering in the real documented forms; never imported by the three above | — |
 | harness `live.mjs`, `data.mjs` | The page's own session and its adapter over the generated files (§13.5) | high / ordinary |
 
-The private host table, the first-look list, the route gate file, the removal procedures, the shape records and the
-page outlines live on D (private part §13). The three hosting files
+The private host table, the first-look list, the lists record, the route gate file, the removal procedures, the
+profiles' *made here* list, the *owed* record, the shape records and the page outlines live on D (private part §13).
+`limits-live.mjs` gains the command `abandon-local`; 6a also edits five committed files (§8). The three hosting files
 stay untouched; the few helper lines the build step needs are copied, as §1 says.
 
 ### 13.2 Each live function — its source of truth and the stop it feeds
@@ -1114,7 +1311,10 @@ stay untouched; the few helper lines the build step needs are copied, as §1 say
 | `refuse` | The private refusal list | P6 |
 | `locate`, `run`, `discover`, `env` | Microsoft's tool, found and run as the hosting script does (its runner by import); Microsoft's public sign-in discovery; settings built from an allow-list. The add commands' words come from the installed tool's own help, read offline and pinned by a fixture | S1, S2, S9, S14 |
 | `build` | The harness's build, run in the staging folder at the approved commit, fetching nothing, its settings from an allow-list | S11, S14, `ADDRESS_IN_BUILD` |
-| `firstLook` | The first-look list, approved by the Opus chat before the sitting (its digest pinned): in A's profile, in a fixed order — the maker page's session details; the maker side's own record of the environment, which gives the database's address; only then the database's identity answers at that address. Needs no binding; passes nothing off its list | stages 1–2, B8 |
+| `firstLook` | The first-look list, approved by the Opus chat before the sitting (its digest in the lists record, never in the pins): in A's profile, in a fixed order — the maker page's session details; the maker side's own record of the environment, which gives the database's address — both by **the initial maker reads**, rows approved beforehand (§13.3); only then the database's identity answers at that address. Its settings come from `parseFirstLook` (§2.1). Needs no binding and no value of the third user's; passes nothing off its list; takes no before-record | stage 1, B8 |
+| `beforeRecord` | The database's own user list, read once in A's profile at his step 4 — a first-look-list read, the complete settings present, C not yet added; written once | D19 |
+| `abandonLocal`, `madeHere`, `owed` | The local *made here* list of profile folders, written before each profile's first sign-in; the private console record for the folder's place; the ledger, copied into the *owed* record. No binding, no inventory, no request to Microsoft | P10, P11 |
+| `requestStates` | The browser's own list of requests set beside the guard's record of each: refused, confirmed, uncertain (§2.4) | D13, D19 |
 | `session(letter)` | In that profile: the database's own identity answers — at the bound address, or before the binding at the address the first look confirmed — and for A the maker side's own record of the environment. The two must agree with each other and with the private file | stages 1–2, B1, B5, B6 |
 | `databaseUsers` | The database's own user list, every page followed | B3, B6 |
 | `observe(page)` | That page's account control and session details, with a fresh identity answer; a page without them is read-only to the guard | D2, D3, D8 |
@@ -1124,8 +1324,8 @@ stay untouched; the few helper lines the build step needs are copied, as §1 say
 | `roleState`, `opened` | The database's own answers on what a user may do — direct roles, teams, shares, and **for every right in §5.1's table Microsoft's per-privilege effective-depth answer (H3)**; the summary list of privileges is read only to find rights the table does not expect | R1, R2, R7 |
 | the flow service (`make`, `edit`, `on`, `off`, `read`, `inventory`, `bindings`, `draft`) | The reads: the database's own flow rows, the definition read back whole. The changes: by the open route (§13.3). The ledger entry's try, callable mark and actions written from the approved sheet at the make; the connections on the ledger before any of it (§6) | F1–F13 |
 | `makeRole`, `assign`, `remove` (Microsoft's side) | Through `operate`, by the open route (§13.3): the maker page's own control, its row captured and read; or, only with his answer on record, the group-1 change | D1–D5, D12, D14, D21 |
-| `route` | The route gate file, written by the Opus chat alone: his answer to Question R, in his words, dated | D21 |
-| `removalReady(kind)` | The removal procedures on file — a tool command from the tool's own help, a read row, or a manual procedure the Opus chat approved, naming who carries it out | D22 |
+| `route` | The route gate file, written by the Opus chat alone: the question as put, his literal answer, the method in words, dated — the method worked out again from the question's own lettering and required to agree (§13.3) | D21 |
+| `removalReady(kind)` | The removal procedures on file — a tool command from the tool's own help, a read row, or a manual procedure the Opus chat approved, naming who carries it out; for `kit-batch`, all five, the part-finished case and the record that he was told (§4.4) | D22 |
 | the tries' `api` (`write`, `read`, `fresh`, `scan`, `seed`, `grouped`, `probe`, the race) | The harness page's own saves, each started by the driver inside `operate` with its declaration; direct-door probes are the guard's reads | D11, R3, B4 |
 | `hosts` | The private host table, approved by the Opus chat — the first-look part before the sitting, the whole in 6b | D6, D16, B8 |
 | `names`, `active`, `flowPermit` | Ours, not Microsoft's: the permission table and the fixed flow names; the declaration the running try made; the flow check's one-call permit | D5, D11, F10 |
@@ -1146,9 +1346,22 @@ changed in turn. Two more conditions, from Astra's review:
   change does — a depth, an on or off, an access right, a delete rule — needs an **evidence mark**: the title of
   Microsoft's own page that gives that word that meaning, or the name of an approved test on a practice object
   whose read-back tells the choices apart. No mark: `NO_EVIDENCE`. A shape record alone is never the evidence.
-- **An update never creates (§3 of the review).** Microsoft's interface can turn an update of a missing row into a
-  creation. Every row that changes or deletes an existing thing carries Microsoft's documented only-if-it-exists
-  condition, and every create its only-if-absent one; a row without it is refused by the table's own test.
+- **An update never creates (§3 of the review) — the condition by kind of operation (round 3, item 10).**
+  Microsoft's interface can turn an update of a missing row into a creation; Microsoft documents its conditions
+  for the operations that can do either, not for every create. So, per kind, each row's fixture tested by itself:
+  - *an ordinary create* (a new row asked of the table, Microsoft's ordinary creation form): **no condition** — none
+    is documented for it, and one added on our own say-so is refused by the table's test;
+  - *an operation that can create or update* (a save addressed to one named row): meant as an update, Microsoft's
+    documented **only-if-it-exists** condition; meant as a create — C2's chosen id, if it goes this way —
+    Microsoft's documented **only-if-absent** one. A row of this kind without the condition for its intent is
+    refused by the table's own test;
+  - *a delete, a link made or removed (giving or taking a role):* no creation can follow; a condition only where
+    Microsoft's page for that operation gives one.
+  **The absolute rule stays: no update may make a missing record.** For a documented row that is the condition
+  above. For **a page's own request** (a captured row — a maker page's control, or the harness's save through
+  the player) the request is Microsoft's and may carry no condition; the guard does not rewrite it. It passes
+  only if the guard's own fresh read, straight before and under the making lock, shows the target there
+  (`TARGET_GONE` otherwise), and the read after shows the same row, not a new one — else FAILED "tell him".
 
 **Group 1 — documented, so written and read before the sitting.** The database's own documented interface at the
 bound address; the guard builds each request itself and makes it from the admin's signed-in page at that address, so
@@ -1159,10 +1372,19 @@ the builder checks each again, and a wrong one fails closed at the form check:
   three separate fields, the last two never assumed equal); the table definitions (`EntityDefinitions`,
   `RelationshipDefinitions`); `solutions`, `publishers`, `roles`, the cloud-flow rows of `workflows`,
   `pluginassemblies`; team roles; who a fixture row is shared with (`RetrieveSharedPrincipalsAndAccess`); and for
-  rights, **Microsoft's per-privilege effective-depth answer** (the planner recalls
-  `RetrieveUserPrivilegeByPrivilegeId`; the builder confirms the name). `RetrieveUserPrivileges` is read as a
+  rights, **Microsoft's per-privilege effective-depth answer**, `RetrieveUserPrivilegeByPrivilegeId` — the name
+  and its fitness confirmed by Astra against Microsoft's pages (round 3); its answer is a list, read as §5.2
+  says. `RetrieveUserPrivileges` is read as a
   summary only — Microsoft says it shows a team's rights at the lowest depth whatever the team grants (H3);
-- *changes — route (b) only, closed by default:* a role made, edited, deleted; its rights set; a role given to or
+- *reads, by what each needs (round 3, item 4):* **needing nothing** — who is signed in, the organisation, the
+  user list, solutions, publishers, roles, flow rows, plug-ins, team roles: form-checked in the observe pass.
+  **Needing a practice object** — the three tables' definitions and links (the tables), the per-privilege answer
+  for a table's rights (the tables: their rights exist only then), who a row is shared with (a real fixture row —
+  Microsoft's function needs an actual record): **not asked before that object exists** (`READ_NOT_DUE`), and the
+  first real answer of each is form-checked before any stop relies on it; a difference is `FORM`, its correction
+  a read part (§13.7), and what was about to rely on it waits. Every one of these reads is an exact row, in
+  every mode;
+- *changes — the documented route only, closed by default:* a role made, edited, deleted; its rights set; a role given to or
   taken from B or C; a flow row made, edited, switched, deleted; a table, solution or publisher deleted in removal.
   "A new flow arrives switched off" is documented for this make only — it says nothing of a maker-page save, where
   §6's first-save rule is what protects.
@@ -1170,33 +1392,70 @@ the builder checks each again, and a wrong one fails closed at the form check:
 **Group 2 — seen only on Microsoft's pages, so observed:** the hosts the pages use; the page's account control and
 session details; the maker side's record of the environment; the apps, connections and sharing lists; **the
 harness's own saves as the player sends them**; who may start a flow, and starting one; deleting the app, its
-sharing or a connection, unless the tool's own help offers a command; and, **under route (a), the maker pages' own
+sharing or a connection, unless the tool's own help offers a command; and, **under the clicking route, the maker pages' own
 controls for roles, flows and removal.**
 
 **The route gate (B4) — Question R, put to him 15 Dec.** Roles, flows and removal reach Microsoft by one of two
 routes, and which is his to choose; they go together, never one kind by each.
 
-| | Route (a) — the maker pages clicked. **The default** | Route (b) — the documented interface. **Closed** |
+| | The clicking route — the maker pages clicked. **The default** | The documented route — the documented interface. **Closed** |
 |---|---|---|
 | What it is | The agent presses Microsoft's own controls through `operate` — what D4041's question described | The guard sends the group-1 change itself from the test admin's signed-in page at the database's address |
 | The guard checks | `operate`'s whole list (§2.4); the request the page then sends matches **one captured row exactly**, resolved, with its evidence marks; the selected object is the ledger's; a second request from the same press is refused until it has a row of its own | The gate's answer; the row exact, every slot from the bindings, the ledger or the declared name; the only-if-it-exists condition; no acting-as-another-user header; `operate`'s account and environment checks all the same |
 | The observe pass must learn | Each page's address and outline; which hosts and reads the page needs to load; whether it loads on reads alone. A control's own request can be learned only by capture at part two, and a second request only after the first has passed — so more short read stops (§8, 6c) | That the real answers have the documented form (the form check). Whether the database takes a change from the page at all is seen only at the first real one (§12) |
-| If it cannot go on | That operation is not done: STOPPED, the Opus chat's call. Never route (b) | That operation goes by the page's control, by capture — route (a) is already approved |
+| If it cannot go on | That operation is not done: STOPPED, the Opus chat's call. Never the documented route | That operation is not done: STOPPED (`ROUTE_NO_SWITCH`). Clicking is his approved default, but nothing moves to it by itself — see the declared retry below |
 
-**The gate**, like §4.1's: `private/route-gate.json`, written by the Opus chat alone — his answer to Question R in
-his words, its date, the question as put. The guard refuses every group-1 **change** (`ROUTE_CLOSED`) unless the
-answer recorded is route (b), for roles, flows and removal together; no other field stands in for his answer, and a
-"he was told" does not. With no file, or answer (a), route (a) runs and route (b)'s rows stay in the table, read and
-unused. Group-1 **reads** are outside the gate: they are the same account in the same browser asking, and change
-nothing — the Opus chat's reading to confirm (§13.8).
+**The gate**, like §4.1's: `private/route-gate.json`, written by the Opus chat alone. **It records his answer by
+its meaning, never by a letter alone (round 3, item 1).** The question he saw letters the routes its own way —
+its A is the documented interface, its B is clicking — and this plan's earlier drafts lettered them the other way
+round, so a bare "B" could have opened the route he did not choose. The file therefore holds four things:
+- **the question exactly as put** — its whole text, and its digest;
+- **his literal answer**, in his words, with its date;
+- **the method in words** — exactly "the documented interface" or "clicking" — written by the Opus chat from
+  reading his answer against that question;
+- which kinds it covers — roles, flows and removal together, or it is incomplete.
+
+The guard opens the documented route — lets a group-1 **change** pass — only when **all** of these hold: the
+question's digest is the put question's; the method in words is "the documented interface"; his literal answer,
+read against the question's own lettering as the file holds it, gives the same method (for the question as put:
+his "A"); all three kinds are covered. A file that is missing, incomplete, or whose literal answer and method
+disagree — "B" beside "the documented interface", "A" beside "clicking" — keeps it closed (`ROUTE_CLOSED`), and
+the Opus chat is told the record contradicts itself. An answer in his own words that is not one of the question's
+letters opens nothing until the Opus chat has asked him which he means. No other field stands in for his answer,
+and a "he was told" does not. With no file, or the method "clicking", the clicking route runs and the documented
+route's rows stay in the table, read and unused. The code names the routes `clicking` and `documented`; no
+variable, field or message names a route by a letter.
+
+**No switch either way by itself (round 3, item 1).** v3.1 said two things — that a documented change the
+database refused would go on by the page's control, and (D21) that nothing falls through. The second stands, both
+ways: a failed page step never reaches the documented route, and a refused documented change never moves to
+clicking by itself (`ROUTE_NO_SWITCH`). **A retry through clicking is declared and read first:** the Opus chat
+writes a retry record — the one operation, its target, why — a fresh inventory shows what the refused attempt
+left; the page's control is captured, refused unsent, and its row read as a 6c part (§13.7); only then does that
+one operation run by clicking. The retry is for that operation alone; the gate is unchanged.
+
+**Documented reads are outside the gate, within limits (round 3, Astra's §3 — the agent's reading of D4041, Astra
+agreeing).** They are the same account in the same browser asking, and change nothing: the account, destination
+and permission checks the approved test needs. The limits: each is an exact approved row; made in the test
+account only; only where the test needs it. Question R governs changes. A read that would need a new way of
+signing in, or reach beyond the test account's own environment, is not covered — a new question for him.
 
 **The approved reads list (B2) — the one rule for the first look and the observe pass.** A request passes only if
 it matches a row of this list; everything else is refused unsent (`NOT_ON_READ_LIST` for a read, `OBSERVE_ONLY` for
-anything that could change) and leaves a shape record. A row is one of two kinds, and no other:
+anything that could change) and leaves a shape record. A row is one of these kinds, and no other:
 - **an exact read** — a group-1 read, or a group-2 read already seen and read in 6b: method, host kind, the
   address's words and slots;
 - **a page-load class** — a plain fetch of a page's own document, script, style, font or picture from a listed host
   of kind maker, player, content or assets: no body, no environment named but the confirmed one.
+- **an initial maker read — on the first-look list only (round 3, item 2).** The first look needs the maker
+  side's record of the environment before anything has been observed, and v3.1 allowed that kind of read only
+  after 6b. So the few reads the maker page makes for its session details and for that record are written
+  beforehand as exact rows — method, host kind, the address's words, the environment's id as its one slot — from
+  Microsoft's published description of that read, each with its evidence mark, approved by the Opus chat with the
+  first-look list and read by 6a's four readers. The page's own request passes only if it matches one exactly; our
+  code builds none of them and holds no token. **What stays unknown until the sitting** is whether the real page
+  asks in that published form: if not, the request is refused unsent (`FIRST_LOOK_FORM`), its shape recorded, the
+  first look stops, and the corrected row is read before it is tried again (§12, 9).
 A post is never on it, read-shaped or not. A page that will not finish loading without one is recorded as such; the
 post becomes a 6b row only with evidence that it changes nothing, and is first seen passing at the start of part
 two, still in observe mode, before anything acts.
@@ -1222,60 +1481,85 @@ item 4 and keeps its rule.
 pressed — `operate` refuses, and a page is opened by its address only. **Capture** (one operation, part two):
 `operate` with the send replaced by that same refusal. In both, nothing reaches Microsoft but approved reads.
 
-1. **Before part one:** 6a built, read by its four readers, fixed. The Opus chat approves **the first-look list**
-   (hosts checked against Microsoft's own published lists, private part §13), the vocabulary and the removal
-   procedures known so far, and records his answer to Question R if he has given it.
-2. **The first look (B1) — after his step 1, in A's profile, in this order, each a row of the first-look list:**
+1. **Before part one:** 6a.1 and 6a.2 built, read together by their four readers, fixed. The Opus chat approves
+   **the first-look list** — its hosts checked against Microsoft's own published lists (private part §13), **its
+   initial maker reads** (§13.3) — the vocabulary and the removal procedures known so far, all in the lists
+   record, and records his answer to Question R if he has given it — by its meaning (§13.3).
+2. **The first look (B1) — after his step 1, in A's profile, in this order, each a row of the first-look list.**
+   It starts from empty records and from the limited settings check (§2.1): the third user does not exist yet.
+   His sign-in is left by the limited leave check (§2.4). Then:
    a. the test environment's maker page, its address built from the private file: its session details give the
       tenant, the environment and the admin's directory id — each must equal the private file's (stage 1);
    b. the maker side's own record of that environment gives the database's address — it must equal `LT_ORG_URL`.
       **Until this passes, every request to the database's host is aborted** (`DEST_NOT_CONFIRMED`);
-   c. only then the database's identity reads at that address — who is signed in, the organisation;
-   d. then the user list, for C's before-record at his step 4.
-   Nothing here needs a binding, an ordinary approved shape or the full host table. A mismatch stops the sitting
-   while he is there to correct a mistyped private value.
-3. **His steps 2–6** (§11). **C's before-record** — whether C already shows in the database's user list — is on
-   file before C's profile may make any request to the environment (`C_BEFORE_RECORD`): Microsoft may add an
-   eligible user on a first visit.
+   c. only then the database's identity reads at that address — who is signed in, the organisation.
+   Nothing here needs a binding, an ordinary approved shape, the full host table or any value of the third
+   user's. A mismatch stops the sitting while he is there to correct a mistyped private value. **The first look
+   takes no before-record (round 3, item 4):** v3.1 read the user list here, before the third user existed — a
+   record that could only say "absent", and could later hide an automatic addition.
+3. **His steps 2–6** (§11). **C's before-record — once, at his step 4:** after he has made the third user and
+   changed its sign-in name, and its values are in the private file; before he adds it to the environment and
+   before C's profile may make any request there (`C_BEFORE_RECORD`) — Microsoft may add an eligible user on a
+   first visit. It is the one authoritative record; a second is refused and the first kept.
 4. **The observe pass** — the agent alone, A's profile, then B's and C's:
    a. an inventory first, in A's profile;
    b. each page the test will use is opened by its address; a host off the starting table is aborted and recorded
       by class;
-   c. **the form check:** every group-1 read is made and its answer's form compared with the stand-in's — keys and
-      kinds, no value kept; a difference is listed, `FORM`;
+   c. **the form check:** every group-1 read **that needs nothing made** (§13.3) is made and its answer's form
+      compared with the stand-in's — keys and kinds, no value kept; a difference is listed, `FORM`. The reads that
+      need a practice table, its rights or a shared practice row are not asked here (`READ_NOT_DUE`): each is
+      form-checked on its first real answer in part two, once its object exists, before anything relies on it;
    d. the group-2 requests are recorded as the pages make them, and the outlines taken;
    e. where c is clean for the identity reads, stage 2 of the first approval — `bind`, `bind-accounts` — reads,
       approved by the Opus chat;
-   f. the inventory again. **A difference is Microsoft's own doing or ours, and the two are told apart:** the
-      browser's own list of requests for the whole pass is compared with the approved reads list — an independent
-      check of what left. Nothing off the list left: the difference is recorded as *Microsoft's own*, named to the
-      Opus chat, never put on the ledger. Something off it left: FAILED "tell him".
+   f. the inventory again. **A difference is ours, Microsoft's own, or unexplained — three answers, not two
+      (round 3, item 5).** The browser's own list of requests for the whole pass is set beside the guard's record
+      and each request given its state (§2.4): *refused*, *confirmed*, *uncertain*. That list shows what was
+      attempted; it cannot by itself show what reached Microsoft, and it is not treated as if it could.
+      - A confirmed request off the approved reads list, or any uncertain one: FAILED "tell him".
+      - Every confirmed request an approved read, none uncertain, **and evidence for the difference** — Microsoft's
+        own page describing that automatic step, named as an evidence mark, or the thing's own record naming a
+        Microsoft system as its maker, kept as that one fixed word: recorded as *Microsoft's own*, named to the
+        Opus chat, never put on the ledger.
+      - The same without such evidence: ***unexplained*** (`UNEXPLAINED_DIFFERENCE`). It is not called Microsoft's.
+        Everything that would build on the thing that differs stops; the rest of the pass may finish; the Opus
+        chat's call, and he is told if it touches an account.
 5. **6b, between the parts:** rows, fixtures, page outlines, the full host table. Read blind (§13.7).
 6. **Part two opens in observe mode** for any page that needed a newly read row to load; then the first approval
    is completed and the wrong-destination proofs run.
-7. **Set-up, by the open route.** His step 7; the tables; the roles — each kind only once its removal is ready
-   (below). Under route (a) each control is captured, its row read, then used, one batch a step that needs one.
-8. **The app:** `init` → the first publish by its path → `verify`; **the app's removal captured and read, or its
-   tool command proved, before `share`;** then `share`; pairing — milestone steps 4–5.
-9. **First capture — creates only (H1):** in B's profile the harness's create, and a grouped save that only
-   creates, are each pressed once, declared, refused unsent. **6c, batch one,** read blind; then milestone steps
-   6–8, which leave the first real practice rows.
-10. **Second capture — a change, a delete, a grouped save that changes — each naming a real practice row the
-    ledger shows its try or fixtures made** (`NO_PRACTICE_ROW` otherwise; a made-up row id is rehearsed offline
-    only, against the stand-in). Each is refused unsent, so the row is untouched. **6c, batch two,** read blind;
-    then the tries.
-11. **The flows, in §6's order (H4):** his connections first; the first save; the off-state reading; `add-flow`;
-    then the start — captured while off if the app forms it, else under the first-run procedure. **6c, batch
-    three,** read blind before the first real start.
+7. **Set-up, by the open route.** His step 7; the tables — **the kit's batch, its five removals and the
+   part-finished case on file before it, verified straight after it (§4.4, round 3 item 6)**; then the roles —
+   each kind only once its removal is ready (below). Under the clicking route each control is captured, its row
+   read, then used, one batch a step that needs one.
+8. **The app:** `init` → the first publish by its path, the path governing the driver's order (§2.3, §13.5) →
+   `verify`; **the app's removal captured and read, or its tool command proved, before `share`;** then `share`;
+   pairing — milestone steps 4–5.
+9. **First capture — the admin's fixture rows (round 3, item 3; H1 kept: creates only, nothing named that does
+   not exist).** In A's profile the harness's creation of the fixture rows — one day; an item and an event for
+   B, one each for C — is pressed once, declared, refused unsent. **6c, batch one,** read blind. Then the fixture
+   rows are made for real, verified by the admin's fresh read and put on the ledger. The driver stops while the
+   batch is read (`AWAIT_READ`) and goes on from its record.
+10. **Second capture — B's and C's saves, against those rows.** In B's profile and in C's: a create on each
+    table; **a change and a delete, each naming a real fixture row the ledger shows this test made**
+    (`NO_PRACTICE_ROW` otherwise; a made-up row id is rehearsed offline only, against the stand-in); a grouped
+    save. Each is refused unsent, so the rows are untouched. **6c, batch two,** read blind. **Only then** the
+    baseline, the role switches and milestone steps 6–8 — every refusal check the committed driver makes, each
+    now a request the guard can pass and Microsoft refuses — and after them the tries. v3.1 had the creates
+    learned before the baseline and the changes after it; the baseline and the first switch need all of them.
+11. **The flows, in §6's order (H4):** his connections first — four at the least, by account (§6); the first
+    save; the off-state reading; `add-flow`; then the two first runs, each by its own procedure: the message
+    flow's first triggering row; the callable flow's first start — captured while off if the app forms it, else
+    under the first-run procedure, the flow off again while the capture is read. **6c, batch three,** read blind
+    before the first real start.
 
 The sitting therefore splits in two — observe, then, after the read, act — and part two holds short stops of the
-agent's own while a read runs: up to four on either route (steps 8–11), more under route (a) for set-up (step 7).
+agent's own while a read runs: up to four on either route (steps 8–11), more under the clicking route for set-up (step 7).
 He is needed at none of them.
 
 **Removal ready (H2) — before a thing of a kind is made, shared or built on, `removalReady(kind)` must pass**
 (`REMOVAL_NOT_READY`). On file for the kind is one of:
 - **a tool command,** read from the installed tool's own help, offline;
-- **a read row** — under route (b) the documented delete, read with 6a; under route (a) a captured one;
+- **a read row** — under the documented route the documented delete, read with 6a; under the clicking route a captured one;
 - **a manual procedure** — the written steps on Microsoft's own page, from Microsoft's documentation, approved by
   the Opus chat, **naming who carries it out**: the agent, through `operate`, once that control's capture is read;
   and if that capture cannot be resolved or read, him, by a card (§11 step 9).
@@ -1283,25 +1567,34 @@ He is needed at none of them.
 A page's delete control can be captured only once a thing exists, so **one of a kind first:** after the first thing
 of a kind is made, its removal is captured and read before a second is made, or anything is shared, switched on or
 built on it. What is exposed meanwhile is one unshared, unused thing with a manual procedure already approved.
+**The one exception is the kit's batch (round 3, item 6):** its program makes three tables, a solution and a
+publisher in one run and cannot be paused between them, so the five are approved as one bounded batch, their
+removals on file before and verified straight after (§4.4). What is exposed meanwhile is five unshared, unused
+things, each with an approved manual procedure — and he has been told a clean-up by hand could take in all five.
 
-| Kind | Route (b) | Route (a) |
+| Kind | The documented route | The clicking route |
 |---|---|---|
-| tables, solution, publisher; roles; flows | documented delete rows, read with 6a | manual procedure first; the page's delete captured after the first of the kind |
-| the app; its sharing | the tool's command if its help has one; else as route (a) | manual procedure first; the delete captured after `verify`, before `share`; the sharing seen gone with the app, or removed first |
-| a connection | as route (a) | manual procedure first, before his step 8; the delete captured before the flow's first save |
+| tables, solution, publisher — the kit's batch | documented delete rows, read with 6a; each checked against the real thing's id straight after the batch | a manual procedure for each of the five and for a part-finished build, before the batch; the three kinds' delete controls captured and read straight after it, before any role |
+| roles; flows (and tables, solution, publisher under the fallback of §4.7) | documented delete rows, read with 6a | manual procedure first; the page's delete captured after the first of the kind |
+| the app; its sharing | the tool's command if its help has one; else as the clicking route | manual procedure first; the delete captured after `verify`, before `share`; the sharing seen gone with the app, or removed first |
+| a connection | as the clicking route | manual procedure first, before his step 8; the delete captured before the flow's first save |
 | practice rows | the harness's own delete (batch two); the tables' removal takes what is left | the same |
 
 **What cannot be observed without a change — each named, with its fallback:**
 - **A page's follow-up request,** sent only once its first has succeeded. The first passes only as an approved
   operation of its own; the follow-up is refused, recorded and waits for the next 6c batch, the thing made already
   on the ledger and nothing else run on it. Left half-made and unresolvable, it is removed by its kind's removal
-  on file — under route (b) the documented delete, and the operation goes by the documented form instead.
+  on file, and the operation is not done: STOPPED, the Opus chat's call. It does not move to the documented form
+  by itself; that route is open only by his recorded answer (§13.3).
 - **Where a reply carries a new id,** for a group-2 change. Not trusted until seen: the new thing is taken from the
   after-inventory — exactly one new thing of the declared name — and a new row from the admin's fresh read of the
   one row with the declared contents. Two candidates: FAILED.
-- **A group-1 change Microsoft's database refuses from the page** (route (b), §12's first-run row): the maker
-  page's own control, by capture.
-- **A flow's start, if the app forms no request while the flow is off:** the first-run procedure (§6).
+- **A group-1 change Microsoft's database refuses from the page** (the documented route, §12's first-run row):
+  STOPPED (`ROUTE_NO_SWITCH`); by the maker page's own control only as the Opus chat's declared retry, its
+  capture read first (§13.3).
+- **A flow's start, if the app forms no request while the flow is off:** the callable flow's first-run procedure
+  (§6) — off again while the capture is read.
+- **A read whose object does not exist yet:** not asked (`READ_NOT_DUE`); form-checked on its first real answer.
 - **A change or a delete of a row that does not exist:** never asked of Microsoft; rehearsed offline.
 - **Anything on a sign-in or his-click surface:** never observed, by §3's silence. Nothing is learned there and
   nothing needs to be.
@@ -1320,9 +1613,25 @@ built on it. What is exposed meanwhile is one unshared, unused thing with a manu
   in the project's packages. If the first real generation differs, **`refit`** — allowed only before
   `approve-generated` — replaces that one file from a newly reviewed commit, every other file byte-for-byte as
   brought in; its read is §13.7's ordinary one.
-- **Who runs a try.** The driver in Node keeps the order (`limits-tries`, unchanged). The page carries out one save
+- **Who runs a try.** The driver in Node keeps the order (`limits-tries`). The page carries out one save
   or read at a time through the adapter, each started inside `operate` with its declaration; it never chooses an
   account, a table or a row. The thirteen buttons stay for his phone tries.
+- **The driver changes — "unchanged" is withdrawn (round 3, items 3 and 8).** Three changes to the committed
+  `limits-tries`, and no check taken out of it:
+  1. *the publish path decides the command order.* After `init` the driver reads the recorded path (§2.3):
+     ***made at set-up*** — `bring-in`, the three `add-table`, `add-identity-query`, `add-pins`,
+     `approve-generated`, `push --first` (an update, no new app), `verify`, the app's removal ready, `share`;
+     ***made at publish*** — `bring-in`, the inert approval (its reason the verified absence), `push --first`
+     (exactly one new app), then the additions, `add-pins`, `approve-generated`, `push`, `verify`, the app's
+     removal ready, `share`. The committed single order — tables always first — is the first of these only. A
+     step of the other path is `PUBLISH_PATH`;
+  2. *the practice rows come in §5.3's order* — capture the admin's creation, make and verify the fixture rows,
+     capture B's and C's saves against them, then the committed baseline and switches, whole;
+  3. *it stops and goes on.* A capture ends the run with `AWAIT_READ`; nothing but the Opus chat's approval
+     record for that batch lets the next run go on. A restarted driver begins from its recorded step, rechecks
+     both bindings, the pairings and the inventory first, and never makes again what the ledger holds. The same
+     serves a run killed between the inert version and the next, and a lost reply (`reconcile`).
+  Each is tested through the whole driver, an interruption and a recovery included (S21, D25).
 - **The structure test, on real files (D17):** only the guard's two files import the browser library or touch a
   page; the page steps live in `limits-guard-live.mjs` and run only as `operate`'s function; `limits-live.mjs` and
   the harness source pass Order 5's allow-list; the harness calls the network nowhere but through `data.mjs`.
@@ -1334,6 +1643,12 @@ section asked for B1–B4 settled and H1–H5 "reflected in its failing tests": 
 (B3); D21 (B4); D23 (H1); D22 (H2); R7 (H3); F13 (H4); S19, S20 (H5); D18, P10 (M1); D24 (M2). Their stand-ins answer in the
 real documented forms, with made-up values; none reaches a Microsoft address.
 
+**Round 3 — Astra's second review, item by item:** 1 → D21 (the exact question, both literal answers, every
+contradiction, no switch either way); 2 → B8 (from empty records, without the third user's values, to the
+ordinary approval); 3 → D25, D23; 4 → D19, B6; 5 → D13, D19; 6 → D22; 7 → F13, F14; 8 → S16, S19–S21; 9 → P10,
+P11, D18; 10 → D14; the per-privilege list → R7. New rows: S21, D25, F14, P11. **By work order:** 6a.1 — B6, B8,
+P9–P11, D13–D16, D19–D21, D24; 6a.2 — S16 again, S18–S21, B7, D17, D18, D22, D23, D25, R7, F11–F14, T7, K28.
+
 ### 13.7 The blind reads of Order 6
 
 Each part one fixed commit; every claim a failing test first; the host reproduces each. A reader that cannot run is
@@ -1341,7 +1656,7 @@ the Opus chat's call under the standing rule, named to him — never passed over
 
 | Part | Readers | Why | What each checks |
 |---|---|---|---|
-| 6a | A fresh Opus, a fresh Fable, a fresh Astra session (D4040) and the security reader (D1411) | It is the code that feeds every stop — accounts, the published app, the database — and it adds a new kept record and new modes to the guard | A live function that caches, defaults or falls back to a stand-in; a path to a send or a change with an io function missing; an approval the script can give itself; observe or capture letting a request leave; a value in a shape record; a group-1 row with a part of its request unpinned; the page enabling without its pin; a page touch outside the guard's files; **the first look asking the database before its address is confirmed, or passing a read off its list; a group-1 change passing with the route gate closed, or a failed page step falling through to it; a thing made with no removal on file; a publish path's test applied to the other path.** **Security:** what the shape record and outlines keep, the vocabulary included; the host table's and the first-look list's reach; what the page's pins and commit mark tell B or C; who can write the route gate; the kept profiles |
+| 6a — **6a.1 and 6a.2 as one fixed version, with Order 5's fixes, read once (round 3)** | A fresh Opus, a fresh Fable, a fresh Astra session (D4040) and the security reader (D1411) | It is the code that feeds every stop — accounts, the published app, the database — and it adds a new kept record and new modes to the guard. Round 3 also has it change committed files (§8): **a committed refusal check weakened or dropped; the route gate opening on a letter, or on a record that contradicts itself; the limited settings or leave check letting anything but the first look and the observe pass go on; a caller's flow action on the admin's connection; `abandon-local` deleting off its list or marking remote things done** | A live function that caches, defaults or falls back to a stand-in; a path to a send or a change with an io function missing; an approval the script can give itself; observe or capture letting a request leave; a value in a shape record; a group-1 row with a part of its request unpinned; the page enabling without its pin; a page touch outside the guard's files; **the first look asking the database before its address is confirmed, or passing a read off its list; a group-1 change passing with the route gate closed, or a failed page step falling through to it; a thing made with no removal on file; a publish path's test applied to the other path.** **Security:** what the shape record and outlines keep, the vocabulary included; the host table's and the first-look list's reach; what the page's pins and commit mark tell B or C; who can write the route gate; the kept profiles |
 | 6b, 6c — any part that touches sign-in handling, a destination, who or what is accepted, access, or what is kept (M2): a host added or widened; a row for a change to a role, sharing, a connection, a flow's state or who may start it; a removal row; a read-shaped post; a vocabulary word or a kept field; a page step; the first-run procedure | The same three (D4040) **and the security reader (D1411), each time** | Such a row or word decides what a real account may reach, change or leave behind; calling it data does not change that | Row against its shape record: any part of the real request the row leaves open; a slot fed from the wrong source; a fixture unlike the record; an evidence mark that does not hold; a step that presses one of his surfaces; a host listed wider than the pages need; a word that could be a value |
 | 6b, 6c — rows for the harness's own saves of practice rows (batches one and two) | The same three (D4040) | A row decides whether a real change passes, on the three practice tables only, under a mechanism 6a's four readers read | As the row above, without the security reader — unless the part also touches anything on that row's list |
 | 6b — a descriptive correction only: the form of a read row already approved, no new host, word or field; a fixture; `data.mjs` after a refit | A fresh Opus and a fresh Astra session (D4040's reading for ordinary work) | It can only fail closed or read what was already approved; the adapter is the harness's ordinary code | A read that names another environment or follows no page; an adapter call the declaration does not cover; **anything that makes the part one of the rows above** |
@@ -1355,18 +1670,32 @@ Not findings, as in §9: stored demo data (D56); a scheduler who is not an admin
 
 - **The sitting in two parts** (§11), the second some hours after the first at the least.
 - **Signing a profile, or the publishing tool, in again** if a sign-in lapses between or during the parts.
-- **Question R — the route for roles, flows and removal (B4), put to him 15 Dec.** (a) the agent clicks
-  Microsoft's maker pages, as D4041's question described — the default, and what runs if he says nothing; (b) the
-  agent uses the database's documented interface from his signed-in test admin's browser — same account, same
-  browser, no new sign-in, no token held by our code, but not clicking. Route (b) is built and stays closed until
-  the Opus chat records his answer (§13.3). What each costs: (a) more short read stops in part two and a wider list
-  of things he might have to remove by hand; (b) fewer of both, by a method he has not yet approved.
-- **A removal he may be asked to do by hand (H2)** — §11 step 9, said to him before part two.
-- **The connections before any flow (H4)** — his same two approvals, earlier in the order (§11 step 8).
-- **The profiles keep his sign-ins between the parts (M1)** — §3 item 6; removed, and seen gone, at the end.
-- **No wider access.** One reading is the Opus chat's to confirm: that the documented **reads** made in his signed-in
-  test admin's browser (the identity, the lists, the rights) are within D4041 without Question R — they change
-  nothing and ask as the same account.
+- **Question R — the route for roles, flows and removal (B4), put to him 15 Dec.** **Clicking:** the agent clicks
+  Microsoft's maker pages, as D4041's question described — the default, and what runs if he says nothing.
+  **The documented interface:** the agent uses the database's documented interface from his signed-in test
+  admin's browser — same account, same browser, no new sign-in, no token held by our code, but not clicking. The
+  documented route is built and stays closed until the Opus chat records his answer (§13.3). What each costs:
+  clicking — more short read stops in part two and a wider list of things he might have to remove by hand; the
+  documented interface — fewer of both, by a method he has not yet approved. **His answer is recorded by what it
+  means (round 3, item 1):** in the question he saw, A is the documented interface and B is clicking; the gate
+  keeps that question, his literal answer and the method in words, and a record in which they disagree opens
+  nothing.
+- **A removal he may be asked to do by hand (H2)** — §11 step 9, said to him before part two. **Wider than v3.1
+  said (round 3, item 6):** because the kit makes its five things in one go, under clicking that could be all
+  three tables, the solution and the publisher, not one thing. He is told this before part two, and the kit does
+  not build until the telling is on record.
+- **The connections before any flow (H4; round 3, item 7)** — **four approvals at the least, not two:** as the
+  test admin (the database's, Teams), as B and as C (the database's, each their own), each in that account's
+  profile; possibly more if Microsoft asks when the flow is added to the app or first opened (§11 step 8).
+- **The profiles keep his sign-ins between the parts (M1)** — §3 item 6; removed, and seen gone, at the end — or
+  at once, by the local clean-up, if the test is abandoned at any point from his first sign-in on.
+- **Part one may stop early (round 3, item 2).** If Microsoft's maker page does not ask for the environment's
+  record in the published form, the first look stops; he still makes the third user and changes its sign-in name,
+  and the rest of part one is another day (§12, 9).
+- **No wider access.** The documented **reads** made in his signed-in test admin's browser (the identity, the
+  lists, the rights) are within D4041 without Question R — the agent's reading, Astra agreeing in its second
+  review: they change nothing and ask as the same account, each an exact approved row, the test account only. A
+  new way of signing in, or wider access, would be a new question for him.
 - **The time:** the reads between the build and the tries — one before the sitting, one between its parts, up to
-  four inside part two (the app's removal, the two batches of saves, the flows) — and under route (a) a few more
+  four inside part two (the app's removal, the two batches of saves, the flows) — and under the clicking route a few more
   for set-up.
