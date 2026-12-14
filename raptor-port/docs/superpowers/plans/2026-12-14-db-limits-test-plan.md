@@ -1,150 +1,197 @@
-# [DB-LIMITS-TEST] — the plan (v1, chat 398, 14 Dec 26) — for the red team before anything is built
+# [DB-LIMITS-TEST] — the plan (v2, chat 398, 14 Dec 26)
 
-What the test tries: `2026-12-14-db-limits-test-tries.md` (39 tries, designed blind by Astra and a fresh Fable, combined —
-D3402). This plan says how it is run: where, by whom, with what, behind which safety stops, in what order, ending in
-what. **Red team (D3402): Astra and a fresh Opus, each blind to the other, before anything is built.**
+What the test tries: `2026-12-14-db-limits-test-tries.md` (39 tries, designed blind by Astra and a fresh Fable —
+D3402). This plan says how it is run. **v1 was red-teamed by Astra and a fresh Opus, each blind (D3402):**
+`../briefs/2026-12-14-db-limits-test-plan-redteam-{astra,opus}.md`; every finding and what v2 did with it is in §10.
+v1 is in git history (commit 8fa5d452c).
 
 ## 0. The rulings it serves
 
-D3402 (the test: practice tables, one plain report, every unbuilt design checked against it, nothing to the IT side,
-Opus builds, plan red-teamed), D3455 (the email check), D4027 (a third sign-in, a second ordinary person), D4033 (two
-rounds, a short report after the first), D4034 (one test user's email made different from its sign-in name, by his
-clicks), D1753 (short code `talon`), D1749 (the test account matched to the IT side's restrictions — no plug-ins, no
-outside connectors), D3387 (connector rules: Dataverse, Teams, Office 365 Outlook, Notifications), D3364 and D3076 (his
-work account and environment never touched), D3366 (the agent sends to his test account only after his one sign-in,
-its script checking account and environment first), D56 (stored-data-only problems are not findings), D3373 (what the
-chat makes lives in `D:/raptor-work/398-db-limits/`; deleted when done).
+D3402 (the test; Opus builds — see §8 Q1), D3455 (the email check), D4027 (a third sign-in), D4033 (two rounds),
+D4034 (one user's email different from its sign-in name, his clicks), D1753 (`talon`), D1749 (matched to the IT side's
+restrictions), D3387 (the four connectors), D3364 and D3076 (his work account and environment never touched), D3366
+(sends only behind the checking script), D2602 (Teams alerts — see §8, a clash named), D1745 (no step rushed to a date),
+D56, D3373.
 
-## 1. Where it runs — and the date that bounds it
+## 1. Where it runs — and the dates that bound it
 
-- **His test account, environment "Raptor trial"** — the one the hosting trial uses: type **Trial** (not the Sandbox
-  the hosting plan named: a Sandbox needs 1 GB of paid database room his account lacks), with Dataverse; the hosting
-  trial's app ("Raptor", Version 6, 9 Dec) lives there too and is **not touched** by this test.
-- **It ends about 7 Jan 27** (his look, 14 Dec 26). A standard trial can be extended once by 30 days from its last week
-  (about 31 Dec → about 6 Feb 27); if it is subscription-based, its end follows the subscription instead (Microsoft
-  Learn, "About trial environments"). **Round 1 is planned to finish before 31 Dec**; the extension is pressed by him in
-  the last week, the agent reminding him; round 2 runs in the extension. If no extension appears, round 2 is cut to
-  what fits and the cut named in the report.
-- Licences there (his Billing look): Power Apps Premium 2 of 25 used, Microsoft 365 Business Basic 1 of 25 — the third
-  account's licences are free seats (D4027).
-- **Never his work account or work environment** (D3364). No name, id, address or tenant figure of his test account goes
-  into the public project: results are written with every private value replaced by a word (the hosting trial's `mask`).
+- **His test account's environment with a database** — the one the hosting trial uses, type **Trial** (his look,
+  14 Dec 26: not the Sandbox the hosting plan named — a Sandbox needs 1 GB of paid database room). The hosting trial's
+  app there is **never touched**: its app id is added to the private file as the one destination every send refuses.
+- **The environment ends about 7 Jan 27.** A standard trial can be extended once, by 30 days, from its last week
+  (about 31 Dec – 6 Jan); a subscription-based one follows its subscription; only an admin of the environment can press
+  it; a trial environment cannot be backed up — at its end the environment and everything in it are deleted (Microsoft
+  Learn, "About trial environments").
+- **The Microsoft 365 licence may end the same day** (his Billing page shows "1/7/2027"; whether that is 7 Jan or 1 Jul,
+  and whether either licence renews by itself, is **checked before the build** — Billing → Your products → the product
+  → its page). If Microsoft 365 ends 7 Jan, Teams and the third user's mailbox go with it, even if the environment is
+  extended — round 2's Teams tries then wait for a licence.
+- **Every result lives on his PC, never only in the environment:** each try's log is written to
+  `D:/raptor-work/398-db-limits/results/` as it runs (§5).
+- **If time runs out**, an unfinished try is marked **not tested**, never dropped; the job stays open until there is
+  trial time again (D1745, D4033: only a try round 1 made pointless is dropped, and named).
+- **Never his work account or work environment** (D3364). Nothing private goes into the public project (§4.3).
 
 ## 2. Who does what
 
-| Who | Does |
-|---|---|
-| **He — one sitting, about 45 minutes, the agent naming every page and what it shows next** | (1) makes the third test user in the Microsoft 365 admin centre and gives it the Power Apps Premium and Microsoft 365 Business Basic licences; (2) gives that user an email different from its sign-in name (D4034) — a second address made primary; (3) signs in once in each of three browser profiles the agent opens (admin, member, third user) — the agent never sees or types a password; (4) approves, by his clicks, the one Teams connection the flow needs (M1). Later: about 30 minutes on his iPhone for the phone tries (G1, V1, M1), and the trial's extension in its last week. |
-| **The agent (Opus, this job's chat)** | writes the practice solution, the scripts and the harness page; sends them to the test environment behind the safety stops (§4); runs every try; reads every result; writes the reports. Model choice: see §8 Q1. |
-| **Readers** | this plan: Astra and a fresh Opus, blind (D3402). The safety stops' code (§4): a fresh, blind Opus — and Astra — before the first send, as any code that guards his accounts. The tries' results: the host reproduces every claimed limit before it enters the report. |
+**He — one sitting, about an hour, the agent naming every page and what it shows next, his screenshots read by the
+agent (cropped, no ids):**
+1. **Make the third user** in the Microsoft 365 admin centre: **no admin role**; licences Power Apps Premium and
+   Microsoft 365 Business Basic (free seats); first sign-in and two-step set-up done by him in a private window.
+2. **Make its email and sign-in name differ (D4034)** — by changing its **sign-in name** in the Microsoft Entra admin
+   centre (Users → the user → Edit properties → User principal name), its mailbox address left as it was. **Not** by
+   making an alias primary in the Microsoft 365 admin centre: Microsoft's page says that also changes the sign-in name,
+   so the two would match again (the fresh Opus, from "How UPN changes affect OneDrive"). Then a cropped screenshot of
+   the user's Entra page showing the two differ; the time noted — it can take hours to spread, so E1 runs last.
+3. **Before that user is added to the environment:** the agent records whether it already appears in the database's
+   user list (Astra: this first-sign-in evidence cannot be made again with the same account) — then he adds it.
+4. **Screenshots of each ordinary account's roles** — directory roles (none) and database roles — before round 1.
+5. **Signs in once** in each of three browser profiles the agent opens (test admin, member, third user). The agent never
+   sees or types a password.
+6. **Approves the two connections the Teams flow needs** — the database's own connector (the trigger) and Teams — by his
+   clicks; the agent cannot give consent for him.
+Later: the phone tries (about 30 minutes) — and the Teams one only after he has been told plainly that adding a test
+account to his iPhone's Teams app may touch an app his workplace manages, and he chooses (the fresh Opus); the trial
+extension in its last week, on a dated reminder with a back-up day.
+
+**The agent** (see §8 Q1 for which model builds which part; Opus runs the job): makes the practice tables, roles,
+sharing and flows **by driving Microsoft's maker pages in the test admin's signed-in profile** — `pac` is not used
+(not installed; a second tool holding his admin sign-in, its answers unread by the checks — both readers); builds the
+harness and the scripts; runs every try; reads every result; writes the reports. Every one of those actions is in Q2.
+
+**Readers:** the safety stops (§4) and the permission and connection set-up — two readers, each blind (Astra and a
+fresh Opus; Fable where it did not build), before the first send; the harness page and scripts — a fresh, blind Opus
+and a fresh Astra session (D4003); results — the host reproduces every claimed limit before it is written down.
 
 ## 3. What gets built — all throwaway
 
-1. **One practice solution, `talonlimits`** (an unmanaged solution, publisher prefix `talon`): the three tables of the
-   combined list (`talon_day`, `talon_item`, `talon_event` — the columns both designers proposed, merged), a results
-   table `talon_result` (one row per call: try id, account, step, start, end, milliseconds, success, the version
-   returned, the error's shape), and four security roles (a copy of the IT side's described basic role; append-only on
-   `talon_event`; own rows only on `talon_item`; none). Written as solution files in `D:/raptor-work/398-db-limits/`,
-   imported with Microsoft's Power Platform CLI (`pac solution import`) under his test admin sign-in. Removed at the end
-   by deleting the solution (or the environment lapsing). **Why a solution, not clicks:** one import, repeatable,
-   deletable whole, and nothing made by hand that the report cannot describe.
-2. **The harness — a small, separate code app, "Talon limits"**, built with Microsoft's code-app library, never Raptor
-   itself and never the "Raptor" app's slot. One page: a list of tries, each a button that runs its steps through the
-   library's generated services, and a log showing each call's whole reply, time and request count; every call also
-   writes a `talon_result` row, so results outlive the browser. No network calls of its own (the player's default
-   rules), no Raptor code. Its source in `D:/raptor-work/398-db-limits/harness/`, **outside the public project** (it
-   carries the environment's ids in its own `power.config.json`); a copy without those files goes into the project at
-   the end, beside the report, if the report needs to cite it.
-3. **Seeding scripts** for the speed tries (V1): rows written through the harness as the test admin, in batches, their
-   own time and request count recorded (Fable: a finding in itself).
-4. **One Power Automate flow** for M1, inside the solution: "when a `talon_event` row of kind notice is added" → Teams
-   "post a message in a chat" to the person named on the row. Its Teams connection approved by his clicks.
+1. **Three practice tables, never more (D3402):** `talon_day`, `talon_item`, `talon_event` with the columns both
+   designers proposed, merged. **No results table** (Astra: a fourth exceeds the ruling; both: writing results per call
+   distorts the races and fails on the narrow roles). Records a try itself needs — the "started / finished" record of
+   C3, take-over asks — go in `talon_event`.
+2. **Four test roles:** a copy of the IT side's described basic role, labelled an approximation; append-only on
+   `talon_event`; own rows only on `talon_item`; none. Roles add up, so before each switch the old one is removed and
+   one allowed and one refused action are run to show the new one took (Astra).
+3. **The harness, "Talon limits"** — a separate small code app in `D:/raptor-work/398-db-limits/harness/`, outside the
+   public project. One page: the tries as buttons; every call's whole reply, time and the app's own count of calls
+   ("calls the app made", not Microsoft's request count — the fresh Opus) shown in a log. **Races are armed, then
+   fired** (Astra): each account's harness does its read, waits, and saves on one signal from the driver; then the order
+   is reversed. Its own checks at start and after any interruption: the account (Microsoft's context answer) and the
+   database's own "who am I" answer, compared with **one-way digests** of the private file's values (never the values
+   themselves — the page is served from a public address); for a race, proof the two sessions are two different
+   ordinary accounts. Any mismatch: every button off, one red line.
+4. **The flows, each listed with its owner and connections, each result labelled "runs as the flow's owner":**
+   M1 (a notice row added → Teams message to the third user, the one test recipient with Teams); C3's grouped save;
+   C1's compare-then-write (only if routes a–b fail). A route the IT side's restrictions would forbid — a low-code
+   plug-in, a database function — is labelled **"works here, not allowed there"** and never counted as a workaround.
+5. **Seeding** for V1 at the boundary sizes only in round 1 — 2,001, 5,001 and 20,000 rows (Astra's) — after G1 has
+   measured the rate; the database room read before and after, with a cap set first (both: Fable's 211,500 rows is over
+   five days' allowance).
 
-## 4. The safety stops — every send, every write
+## 4. The safety stops
 
-Reusing the hosting trial's checking library (`raptor-port/scripts/pa-publish-lib.mjs`, read blind four times in
-December), a new script `limits-send.mjs` (in `D:/raptor-work/398-db-limits/`, not the project) does, before every
-import, push or flow change, and again after it:
-
-1. the private file read fresh (`raptor-port/.env.powerapps.local` in this copy): the test tenant, the test
-   environment, the test admin's sign-in;
-2. Microsoft's public sign-in discovery for the sign-in's domain names the same tenant;
-3. the signed-in account asked twice, both `pa` and `pac` — his test admin, alone; the environment both tools point at
-   is the private file's; the work tenant's domain refused outright;
-4. only the `talonlimits` solution and the "Talon limits" app are ever named in a send — never "Raptor";
-5. everything printed is masked.
-
-Inside the harness: every write goes to a `talon_` table only (a fixed list in its code, checked at start), and the
-page shows the environment's name and the signed-in account at the top of every screen — **the agent stops if either is
-not the test one.** The browser profiles live in `D:/raptor-work/398-db-limits/profiles/`, outside the project, and are
-deleted at the end (they hold sign-ins).
+1. **Approved destinations, a private list** (the private file, new names added): the tenant, the environment, the
+   database's address, the test admin, the two ordinary accounts, the hosting app's id (**refused**), the harness's app
+   id (**pinned after its first push**, required on every later send). Every `pa` command that talks to Microsoft —
+   init, add data-source, push, share — goes through the stops, and its config file is checked for the harness's id and
+   refused if it holds the hosting app's (the fresh Opus: `pa app push` sends to whatever app its folder names). The
+   build folder is a setting of the new script, not the hosting trial's.
+2. **Before every send and after it:** the private file read fresh; Microsoft's public sign-in discovery names the same
+   tenant; the signed-in account asked both ways (the library's checks, `pa` only) — the test admin, alone; the
+   tenant's sign-in domain must be the test one's `.onmicrosoft.com` (an allow-list; no work domain is written anywhere
+   — the fresh Opus).
+3. **Privacy — three layers** (both readers):
+   (a) raw replies, screenshots, logs and Playwright traces stay in `D:/raptor-work/398-db-limits/`, never the project;
+   (b) the public report is written from permitted fields only — account letters (A admin, B member, C third user),
+       outcomes, timings, made-up examples;
+   (c) **a sweep** refuses any file bound for the project, or the harness's built files, holding a GUID, an email-shaped
+       text, `dynamics.com`, `onmicrosoft.com`, `powerplatformusercontent` or any private value — proven first on
+       planted values. The harness never goes into the project; at most a description of it.
+4. **In the maker pages** (the agent driving the test admin's profile): the address must carry the test environment's
+   id and the page's account must be the test admin's, checked by the driver before every click that changes anything;
+   otherwise it stops.
 
 ## 5. How the tries are run
 
-- **Driving:** the agent drives the three signed-in browser profiles with Playwright (the project's walk tool) at the
-  harness's play link — one script per try, starting the accounts' steps together for the races (C1, C2, K1) and
-  reading each page's log and the `talon_result` rows after. Heavy runs book places as the walk rules say (the checks
-  lock until [PC-PLACES] is live).
-- **Every permission try runs as the member or the third user, never the admin** (both designers): the admin role passes
-  every check.
-- **Each claimed limit is reproduced** — run again, fresh — before it is written down (as a walk's findings are).
-- **Phone tries** (G1's timings, V1 on the phone, M1's message): a short scripted list for him, each step saying what
-  the screen shows next; his screenshots read by the agent.
-- **What counts as a result:** a fresh read from the database after reopening, never a success message alone (Astra).
+- The agent drives the three signed-in profiles with Playwright (heavy runs book places as the walk rules say). Each
+  step's log goes to `results/` on D as it finishes; a try's verdict comes from a **fresh read of the database after
+  reopening**, never a success message alone.
+- **Every race and permission try runs between the two ordinary accounts** (B, C), never the admin.
+- **C4 — a lost reply:** the driver lets the save reach Microsoft and finish there, then drops the reply before the page
+  sees it (Playwright `route.fetch` then `abort`); rows are counted after, to catch the player re-sending by itself.
+  If the player's call cannot be caught, C4 says "only 'never sent' could be tried".
+- **Each claimed limit is run again, fresh**, before it is written down.
 
-## 6. Round 1 — the 13 tries (D4033)
+## 6. Round 1 — 13 tries (D4033), in this order
 
-In this order, because each settles a route the next ones use:
+**First milestone (Astra):** B and C signed in independently; one save verified; one refusal verified; one wrong
+destination refused by the stops. Then:
 
-| # | Try | Settles |
-|---|---|---|
-| 1 | G1 — the harness, base timings, the error shapes; does a save's reply carry the row's version | the measuring stick for everything after |
-| 2 | C2 — two create the same thing at once; an id chosen by the app | whether "one winner" exists without server code |
-| 3 | C1 — two saves of one record; is the older refused | whether "refuse a stale save" exists, or only "notice after" |
-| 4 | C3 — one action writing several rows: all or nothing (deep insert; a Power Automate group; a started/finished record and repair) | how a publish, an Undo and a take-over can be saved |
-| 5 | C4 — a reply that never arrives, then Retry | no OIL awarded twice, no bell line doubled |
-| 6 | K1 — two take one free day at once | the "who is editing" mark: a column or a row of its own |
-| 7 | P2 — can the database keep an issued version from change | how the published record is protected, and by whom |
-| 8 | U2 — Undo of one action that changed several rows | how Undo is saved |
-| 9 | W1 — what each account can do outside the app's screens | which permissions only the app holds |
-| 10 | E1 — email or only the fixed ID; the different-email user | D3455's answer |
-| 11 | T1 — the server's time with no server code; a date the same day everywhere | D2264's route |
-| 12 | V1 — speed with two years of made-up rows, PC and iPhone | whether the screens' reads fit |
-| 13 | M1 — one bell line → one Teams message on his iPhone | D2602's route |
+G1 (incl. whether C4's interception works) → C2 → C1 → C3 → C4 → K1 → P2 → U2 → W1 → T1 → V1 (boundary sizes) → M1 (on
+Teams on the web first, then his iPhone if he chooses) → **E1 last**, once the sign-in change has spread.
 
-Each try ends marked **works as today / works with a named workaround / not possible**, with three verdicts where an
-edit can be lost — stopped before, noticed after, put right after (Astra). **Then the round-1 report to him (D4033):**
-plain, one line per try, what it means for Raptor's features, each workaround named; and the list of feature designs
-not yet built that a mark touches, each put to him with its mark before it is built (D3402 (7)).
+Each ends **works as today / works with a named workaround / not possible / not tested**, with three verdicts where an
+edit can be lost (stopped before, noticed after, put right after). **Then the round-1 report to him** (D4033): one line a
+try, what it means for Raptor's features, each workaround named; the unbuilt feature designs a mark touches, each put
+to him with its mark before it is built (D3402).
 
-**Effort:** the designers guessed about 20 hours (Astra) to 57 (Fable) for round 1, plus about 4 of set-up; most of it
-the agent's, his about 1½ hours in all. Round 2 (the other 26 tries) after the report, a try round 1 made pointless
-dropped and named.
+**Calendar:** 17 days to 31 Dec, across Christmas. The tries guess 20 (Astra) to 57 (Fable) hours, plus set-up, the
+build, the stops' reads and the reruns. **What decides it is his sitting and the phone steps, not the agent's hours** —
+the sitting within the next few days. Possible, not certain; the dates in §1 say what happens if it runs over.
 
 ## 7. What it ends in
 
-- `raptor-port/docs/superpowers/specs/2026-12-xx-db-limits-report.md` — the one plain report (D3402), round 1's part
-  first; each try's mark, figures, workaround and what it touches in the app; the questions it leaves for the IT side
-  listed, **none sent** (D3402).
-- The backlog item [DB-LIMITS-TEST] closed when round 2's report is in; every unbuilt design then checked against it.
-- `D:/raptor-work/398-db-limits/` deleted once the report is merged (D3373) — the profiles first; the solution deleted
-  from the test environment, or left to lapse with it.
+- `raptor-port/docs/superpowers/specs/2026-12-xx-db-limits-report.md` — round 1's part first; questions for the IT side
+  listed, **none sent**.
+- **Removal, in order** (both: deleting an unmanaged solution leaves its parts behind): flows off and deleted →
+  connections → sharing → the harness app → roles → the three tables; then a check that the hosting app and its
+  settings are as before. Or the environment lapsing, which takes the hosting app too.
+- **D3373:** the browser profiles (they hold sign-ins) and the builds deleted; reports, logs and results kept.
 
-## 8. Questions for him before the build (each with a recommendation)
+## 8. Questions for him before the build
 
-- **Q1 — who builds.** D3402 (8 Dec) says Opus builds this test; his later D3941 (12 Dec, the two-week Model B trial)
-  has Astra build the ordinary and medium-risk jobs, a fresh Opus reading. The later one wins where it covers the case
-  (D90): the harness and scripts are a medium job, but they hold the safety stops for his accounts. **Recommended: Opus
-  builds the safety stops (§4) and runs the tries; Astra builds the harness page and the practice solution; a fresh,
-  blind Opus reads Astra's build.**
-- **Q2 — the agent drives his three test accounts.** Running the tries means the agent clicks through the "Talon
-  limits" app in browsers he has signed in to as his test admin, test member and third user — test accounts only,
-  the safety stops above on every screen. D3366 covers only publishing. **Recommended: yes, test accounts only.**
+- **Q1 — who builds.** Both readers rank the safety stops, the permission set-up and the flows' connections **high
+  risk** (they guard his accounts). D3402 (8 Dec) says Opus builds; his later D3941 (12 Dec, the Model B trial to about
+  26 Dec) has Astra build ordinary and medium jobs and Fable keep high-risk work. **Recommended:** a fresh **Fable**
+  builds the safety stops, the permission set-up and the flows; **Astra** builds the harness page and the try scripts;
+  **Opus** runs the job, checks the evidence, writes the reports. After the trial ends, the same split unless he says.
+- **Q2 — what the agent may do on his test account.** All of it on his test account only, behind the stops: drive the
+  test app as his three test accounts; drive Microsoft's maker pages as his test admin to make the practice tables,
+  roles, sharing and flows, add the made-up rows, and remove it all at the end; publish the test app. Never his work
+  account; never the hosting trial's app; he keeps the sign-ins, the consents and the trial extension. **Recommended:
+  yes.**
+- **A clash named, for the records (D90, D201):** the platform page's D2602 line says nothing of the Teams alerts is
+  "built or tried before that step"; D3402 (later) orders a Teams try in this test. The later one wins for this test;
+  the page line gets "save the limits test's practice try [D3402]" with Q1–Q2's recording.
 
-## 9. Risks the red team should test
+## 9. Still unsure — settled in the first days
 
-The pinned library may not expose what a try needs (then the try's mark is "not possible through the code-app library",
-and whether the Web API would do it is noted, not built); `pac` may need its own sign-in, a second tool holding his
-admin sign-in (checked as `pa` is); Playwright driving Microsoft's player may meet sign-in prompts that time out (he signs
-in again, the run waits); Microsoft may refuse a Trial environment some feature a Sandbox has (named if met); a try may
-leave rows that disturb the next (each try uses its own made-up names and clears its rows).
+Whether Microsoft's change of sign-in name spreads to the database's user list in time; whether the player's database
+call can be caught for C4; the trial's database room; whether tenant admin roles quietly give database admin (checked by
+listing roles); the licence dates and renewal.
+
+## 10. The red team's findings and what v2 did
+
+| Finding (A = Astra, O = fresh Opus) | v2 |
+|---|---|
+| O1 the email change, as written, re-matches the sign-in name | §2 (2): change the sign-in name in Entra, screenshot proof, E1 last |
+| A1, O5 a push could overwrite the hosting app; destinations not pinned | §4.1 |
+| A2 an on-screen account check is not enough | §3.3 automatic checks, digests, two-account proof |
+| A3, O2 the masking misses many private values | §4.3 three layers, the sweep |
+| O3 `pac` not installed, its answers unread | dropped; maker pages driven in the admin profile (§2, Q2) |
+| A4 four tables exceed D3402; O6 results rows distort races | §3.1 three tables; results on D (§5) |
+| A5, O4 deleting the solution leaves its parts | §7 removal in order |
+| A6, O11 users not added, roles add up, hidden admin rights | §2 (1), (3), (4); §3.2 |
+| A7, O13 restrictions not shown to match; routes they would forbid | §3.2 labelled; §3.4 "works here, not allowed there"; settings recorded before round 1 and every change logged (§9 → G1) |
+| A8 flows for C1, C3 missing | §3.4 |
+| A9 races may not overlap; O7 C4 has no method | §3.3 armed-then-fired; §5 C4 |
+| A10 first-sign-in evidence lost | §2 (3) |
+| A11, O8 Teams: two connections, recipient, limits, work phone | §2 (6), later; §3.4; M2's 25-per-5-minutes limit noted for round 2 |
+| A12, O12 seeding too big | §3.5 |
+| A13, O9 expiry: not tested, dates, no backup | §1 |
+| A14, O14 builders by risk; trial ends 26 Dec | §8 Q1 |
+| O10 deleting all of D breaks D3373 | §7 |
+| O14 the D2602 line clashes with D3402 | §8, named |
+| O15 Q2 too narrow | §8 Q2 |
+| O16 "request count" | §3.3 |
+| A3 the environment's display name in the plan | dropped from v2 |
