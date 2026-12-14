@@ -3233,6 +3233,7 @@ test('P6 F1 no starting line written, nothing runs', async t => {
 test('P6 F2 a command whose number cannot be written is stopped and the run fails', async t => {
   const { pc, lock, dir } = fixture(t)
   const { exited, out } = p6Exec(t, dir, { number: true })
+  const launched = performance.now()
   let started = null, grantedWhileHeld = false, done = false
   exited.then(() => done = true)
   const give = setTimeout(() => done = true, 15000)
@@ -3249,8 +3250,9 @@ test('P6 F2 a command whose number cannot be written is stopped and the run fail
   const ended = performance.now()
   try {
     assert.notEqual(code, 0, out.text)
-    assert.ok(started != null, 'the command never started: ' + out.text)
-    assert.ok(ended - started < 2000, 'the launcher took ' + Math.round(ended - started) + ' ms to stop it')
+    // On Linux the stop can land before the command has even started (seen on GitHub's run) — the
+    // strongest outcome; the time bound applies once it has started.
+    if (started != null) assert.ok(ended - started < 2000, 'the launcher took ' + Math.round(ended - started) + ' ms to stop it')
     assert.equal(grantedWhileHeld, false, 'a build was let in beside the unprotected command')
     assert.equal(status(lock), null)
     const r = await pc.request(light)
@@ -3258,7 +3260,7 @@ test('P6 F2 a command whose number cannot be written is stopped and the run fail
     pc.close(r.id)
     assert.equal(fs.existsSync(join(dir, 'history')) && fs.readFileSync(join(dir, 'history'), 'utf8').trim(), false,
       'a failed run recorded a timing')
-    await sleep(Math.max(0, started + 3500 - performance.now()))
+    await sleep(Math.max(0, (started ?? launched) + 3500 - performance.now()))
     assert.equal(fs.existsSync(join(dir, 'finished')), false, 'the unprotected command ran to its end')
   } finally { p6Kill(dir) }
 })
