@@ -3401,6 +3401,8 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 
 Met again 13 Dec 26 (chat 387, [LOOK-CLOSE-377-LEADS] D4004): the opening line said "384 — 383 was the highest seen"; 384 had already been used that morning by a chat no longer live (its commits on its own branch, its files in `D:/raptor-work/384/`), and 385 and 386 were live. Found only when this chat's work folder turned out to hold another chat's files; the title was renamed to 387 and the files moved. Proposed guard, costing nothing extra: the new chat's first step takes the highest of three readings — the live chats' titles (ListAgents), `git log --all --since=<2 days> | grep -oiE "chat [0-9]+"`, and the `D:/raptor-work/` folder names — plus one; the opening line names no number of its own, only "the next free one".
 
+Met again 15 Dec 26 (chat 402, [DB-LIMITS-TEST] — ruling numbers, not chat numbers): it searched every pushed branch for D4052, found it free and recorded his ruling there; the unhobble-audit chat had already claimed D4052–D4059 but not yet pushed, and its message arrived minutes later; three other chats sent range claims the same hour (D4060–D4069, D4070–D4079), two of them overlapping each other. Renumbered D4052 → D4080 (D78), declared to the docs guard. The same guard fits both counters: before taking a ruling number, message the live chats (ListAgents) with the range you will take, and wait one short beat for a clash, rather than reading only what is pushed.
+
 ### Observation 1335: A long prompt goes to a CLI agent on its input, not as an argument
 
 **Status:** OPEN
