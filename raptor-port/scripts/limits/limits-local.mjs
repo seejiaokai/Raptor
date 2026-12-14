@@ -7,7 +7,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSy
 import { execFileSync } from 'node:child_process'
 import { digest, need, Refusal } from './limits-lib.mjs'
 
-const records = { base:'base.json', pins:'pins.json', initial:'inventories/initial.json',
+const records = { local:'journal/local.json', base:'base.json', pins:'pins.json', initial:'inventories/initial.json',
   state:'approvals/stage.json', ledger:'ledger.json', journal:'journal/publish.json',
   console:'approvals/console.json',spec:'kit-digests.json',gate:'signin-gate.json',card:'approvals/card.json',launch:'journal/launch.json',
   built:'approvals/built.json',download:'journal/download.json',look:'approvals/look.json',
@@ -28,7 +28,7 @@ export function privateStore(folder) {
     async lock(fn) {
       const server = createServer(socket => socket.destroy())
       await new Promise((accept,reject) => {
-        server.once('error',() => reject(new Refusal('LOCKED')))
+        server.once('error',e => reject(new Refusal(e.code==='EADDRINUSE'?'LOCKED':'PRIVATE')))
         server.listen({ path:name, exclusive:true },accept)
       })
       try { return await fn() }
@@ -64,20 +64,20 @@ export function privateStore(folder) {
 
 // Reject junctions and links in the working trees. Include untracked and
 // ignored files in the digest even when git status would omit them.
-function snapshot(directory,stage) {
+function snapshot(directory,stage,output=false) {
   const files = Object.create(null)
   function walk(root,prefix) {
     for (const entry of readdirSync(root,{ withFileTypes:true })) {
       const file = join(root,entry.name)
       const name = prefix+entry.name
       need(!entry.isSymbolicLink(),'FOLDER')
-      if (!prefix && entry.isDirectory() && (name === '.git' || (stage && name === 'dist'))) continue
+      if (!output && !prefix && entry.isDirectory() && (name === '.git' || (stage && name === 'dist'))) continue
       if (entry.isDirectory()) {
         need(readdirSync(file).length,'UNEXPECTED_FILE')
         walk(file,name+'/')
       } else {
         need(entry.isFile() && lstatSync(file).nlink === 1,'FOLDER')
-        files[name] = name === 'power.config.json' ? readFileSync(file,'utf8') : readFileSync(file)
+        files[name] = !output && name === 'power.config.json' ? readFileSync(file,'utf8') : readFileSync(file)
       }
     }
   }
@@ -98,7 +98,7 @@ export function localStage(paths,gitProgram) {
     const repo = join(root,'.git')
     need(lstatSync(repo).isDirectory() && realpathSync.native(git(root,'rev-parse','--show-toplevel')) === root,'FOLDER')
     const local = !git(root,'remote')
-    const clean = !git(root,'status','--porcelain','--untracked-files=all')
+    const clean = !git(root,'status','--porcelain','--untracked-files=all',...(isStage?['--','.',':(exclude)dist']:[]))
     const ref = git(root,'for-each-ref','--format=%(refname)') ? git(root,'rev-parse','--verify','HEAD^{commit}') : null
     return { local,clean,head:ref,files:snapshot(root,isStage) }
   }
@@ -122,6 +122,11 @@ export function localStage(paths,gitProgram) {
       need(current.head || !existsSync(join(stage,'dist')),'NOT_EMPTY')
       return current
     },
+    buildFiles() {
+      const dir=join(stage,'dist')
+      need(lstatSync(dir).isDirectory() && realpathSync.native(dir)===dir,'FOLDER')
+      return snapshot(dir,false,true)
+    },
     reviewed: () => tree(realpathSync.native(paths.source),false),
     config: () => existsSync(join(stage,cfg)) ? readFileSync(join(stage,cfg),'utf8') : undefined,
     copy(files) {
@@ -133,7 +138,7 @@ export function localStage(paths,gitProgram) {
       }
     },
     commit() {
-      git(stage,'add','--all','--','.')
+      git(stage,'add','--all','--','.',':(exclude)dist')
       git(stage,'commit','-m','Record checked limits stage')
       return git(stage,'rev-parse','HEAD')
     },

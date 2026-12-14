@@ -192,7 +192,16 @@ export async function round(io) {
     need(result.milestone.length===8,'INCOMPLETE')
     for(const id of attempts){
       const start=io.now(),calls=io.count()
-      const {path,...row}=await tryOne(id)
+      let attempt
+      try {attempt=await tryOne(id)}
+      catch(e) {
+        if(e?.code!=='ROW'&&e?.code!=='SENT_UNCONFIRMED') throw e
+        const failed=tryRecord(id,'none',{verdict:'not shown',status:'FAILED',observations:{code:e.code}})
+        result.results.push(failed)
+        await io.record(failed)
+        throw new Refusal(e.code)
+      }
+      const {path,...row}=attempt
       const basic=plan.tries[id].roles.includes('basic')
       const detail={...tryRecord(id,path,row),duration:io.now()-start,count:io.count()-calls,
         ...(basic?{label:approximate}:{}),scope:'Practice only. The IT build may differ.'}

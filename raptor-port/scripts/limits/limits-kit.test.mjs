@@ -39,7 +39,7 @@ for(const file of [cfg,'package.json','a.ps1','node_modules/item',...spec.forbid
     w.files[prefix+file]='bad'
     await stopped(w,look(w),'ZONE')
   })
-for(const file of ['Directory.Build.props','global.json','nuget.config',cfg]) test('K4 '+file,async()=>{
+for(const file of ['Directory.Build.props','Directory.Packages.targets','Directory.Solution.props','global.json','nuget.config',cfg]) test('K4 '+file,async()=>{
   const w=await ready()
   w.ancestors.push(file)
   await stopped(w,look(w),'PARENT_CONFIG')
@@ -162,9 +162,9 @@ for(const how of ['absent','old','other sitting','background','device changed'])
   if(how==='background') w.console=false
   if(how==='device changed') {
     w.effect=()=>w.windows=good.replace('Joined : YES','Joined : NO')
-    await failed(w.k.run(['signin']),'DEVICE_CHANGED')
+    await failed(consoleRun(['signin'],w),'DEVICE_CHANGED')
     assert.ok(w.card.includes(mail('one'))&&w.card.includes('this app only')&&w.card.includes('stop'))
-  } else await stopped(w,w.k.run(['signin']),how==='background'?'CONSOLE':'CARD')
+  } else await stopped(w,consoleRun(['signin'],w),how==='background'?'CONSOLE':'CARD')
 })
 test('K16 no repeated restore or unlocked second build',async()=>{
   const w=await ready()
@@ -175,20 +175,20 @@ for(const value of [null,{...gate,answer:undefined,toldHim:true},{...gate,answer
   test('K17 gate '+String(value?.answer)+' '+Boolean(value?.hisWords),async()=>{
     const w=await ready('offline')
     w.record('gate',value)
-    await stopped(w,w.k.run(['signin']),'GATE','Windows default was tried without the answer')
+    await stopped(w,consoleRun(['signin'],w),'GATE','Windows default was tried without the answer')
     assert.equal(w.triesDefault,false)
   })
 for(const [label,value] of [
   ['work',good.replace('consumers','organizations')],['unset',good.replace('Set : YES','Set : NO')],
   ['token',good.replace('Prt : NO','Prt : YES')],['missing',good.split('\n').slice(0,-1).join('\n')],
   ['empty',''],['failed',null],['extra',good+'\nWamDefaultAuthority : organizations'],
-  ['unexpected',good+'\nunexpected extra line'],
+  ['unexpected',good+'\nmalformed WamDefaultAuthority'],
 ]) for(const op of ['signin','look','make','after']) test('K17 D4080 '+label+' '+op,async()=>{
   const w=await ready(op==='signin'?'offline':'approved')
   if(op==='signin') await ok(w.k.card())
   if(value===null) w.windowsStatus=()=>{throw Error('failure')}
   else w.windows=value
-  await stopped(w,w.k.run([op],op==='make'?w.token:undefined),'WINDOWS_DEFAULT_CHANGED','Windows was tried')
+  await stopped(w,op==='signin'?consoleRun([op],w):w.k.run([op],op==='make'?w.token:undefined),'WINDOWS_DEFAULT_CHANGED','Windows was tried')
   assert.equal(w.triesDefault,false)
 })
 for(const op of ['make','after']) test('K17 unknown '+op,async()=>{
@@ -205,21 +205,21 @@ test('K17 saved sign-in expires, never retry or add a box',async()=>{
   await failed(look(w),'SIGNIN_NEEDED')
   assert.equal(w.calls.length,1)
   assert.ok(!w.calls[0].args.includes(spec.box))
-  assert.equal(w.store.get('gate').laterCalls,'held')
+  assert.equal(w.store.get('gate').laterCalls,'unknown')
 })
 test('K17 box each time requires a fresh card and his own console',async()=>{
   const w=await ready('offline')
   w.forget=true
-  await ok(w.k.card());await ok(w.k.run(['signin']))
+  await ok(w.k.card());await ok(consoleRun(['signin'],w))
   const probe=await look(w)
   assert.equal(probe.code,'SIGNIN_NEEDED','silent ask incorrectly allowed')
   assert.equal(probe.status,'STOPPED')
   assert.equal(w.store.get('gate').laterCalls,'box-each-call')
   w.resetKit()
   await stopped(w,look(w),'CONSOLE')
-  await stopped(w,w.k.run(['signin',modes.look]),'CARD')
+  await stopped(w,consoleRun(['signin',modes.look],w),'CARD')
   await ok(w.k.card())
-  await ok(w.k.run(['signin',modes.look]))
+  await ok(consoleRun(['signin',modes.look],w))
   assert.equal(w.calls.length,1)
   assert.equal(w.calls[0].args.at(-1),spec.box)
 })
@@ -236,9 +236,9 @@ test('K19 K18 interrupted with one table, immediate inventory, no retry or fallb
   await stopped(w,make(w),'INSTALL_OUTSTANDING','the partial installation was retried')
   assert.equal(w.trace[0],'inventory')
   await assert.rejects(w.k.propose(),{code:'INSTALL_OUTSTANDING'})
-  assert.ok(!w.store.get('ledger')?.length)
+  assert.ok(!w.store.get('ledger')?.filter(x=>x.operation==='make tables').length)
   await w.k.confirmPartial(items=>items.length===1)
-  assert.equal(w.store.get('ledger').length,1)
+  assert.equal(w.store.get('ledger')?.filter(x=>x.operation==='make tables').length,1)
   await stopped(w,make(w),'INSTALL_OUTSTANDING')
 })
 test('K12 K23 successful installation compares before release and cannot repeat',async()=>{
@@ -248,7 +248,7 @@ test('K12 K23 successful installation compares before release and cannot repeat'
   const index=w.trace.indexOf(modes.make)
   assert.equal(w.trace[index+1],'inventory','another call came before the inventory')
   assert.ok(w.trace.indexOf('compare')>index)
-  assert.equal(w.store.get('ledger').length,5)
+  assert.equal(w.store.get('ledger')?.filter(x=>x.operation==='make tables').length,5)
   w.resetKit()
   await stopped(w,make(w),'NOT_APPROVED')
 })
@@ -291,7 +291,7 @@ for(const runtime of ['','Microsoft.NETCore.App 8.0.9 [C:/shared]']) test('K24 r
 test('K24 offline check runs before a signed-in call',async()=>{
   const w=await fixture()
   await ok(w.k.prepare())
-  assert.deepEqual(w.trace.filter(x=>x!=='inventory'),['--list-sdks','--list-runtimes','restore','build',modes.offline],
+  assert.deepEqual(w.trace.filter(x=>x!=='inventory'),['windows','--list-sdks','--list-runtimes','restore','build',modes.offline],
     'the first start would have been a signed-in call')
 })
 
@@ -299,7 +299,7 @@ test('K24 offline check runs before a signed-in call',async()=>{
 test('K17 a second sign-in launch cannot restart a held session',async()=>{
   const w=await ready()
   await ok(w.k.card())
-  await stopped(w,w.k.run(['signin']),'CONSOLE')
+  await stopped(w,consoleRun(['signin'],w),'CONSOLE')
 })
 test('K23 bad inventory cannot be restored and reused',async()=>{
   const w=await ready()
@@ -312,7 +312,7 @@ test('K17 failed sign-in must not be retried with an earlier launch',async()=>{
   const w=await ready('signed')
   await ok(w.k.card())
   w.expired=true
-  await failed(w.k.run(['signin']),'SIGNIN_NEEDED')
+  await failed(consoleRun(['signin'],w),'SIGNIN_NEEDED')
   w.resetKit()
   await stopped(w,look(w),'LATER_CALLS_UNKNOWN')
 })
@@ -323,7 +323,7 @@ test('K24 a failed offline start stops before any sign-in',async()=>{
   assert.equal(r.status,'STOPPED','a broken offline start was not stopped')
   assert.equal(r.code,'RUNTIME_MISSING')
   w.resetKit()
-  await stopped(w,w.k.run(['signin']),'RUNTIME_MISSING')
+  await stopped(w,consoleRun(['signin'],w),'RUNTIME_MISSING')
 })
 test('K19 sharing cannot run after a partial installation',async()=>{
   const {staged}=await import('./fixtures.mjs')
@@ -405,7 +405,7 @@ test('K15 a card that expires during discovery cannot open his box',async()=>{
   await ok(w.k.card())
   const read=w.discover
   w.discover=()=>{w.clock+=1800000;return read()}
-  await stopped(w,w.k.run(['signin']),'CARD')
+  await stopped(w,consoleRun(['signin'],w),'CARD')
 })
 
 
@@ -438,7 +438,7 @@ test('K20 a mode name is never an argument supplied by the background caller',as
 test('K17 missing sign-in evidence is not inferred from his words',async()=>{
   const w=await ready('offline')
   w.record('gate',{...gate,evidence:null})
-  await stopped(w,w.k.run(['signin']),'GATE')
+  await stopped(w,consoleRun(['signin'],w),'GATE')
 })
 test('K22 both archive checksums must match before any tool starts',async()=>{
   const w=await fixture()
@@ -519,3 +519,171 @@ test('K19 failed identity after creation blocks a second attempt and every later
   await stopped(w,look(w),'INSTALL_OUTSTANDING')
 })
 
+
+test('K17 Windows long answer and changed device between calls',async()=>{
+  const w=await ready()
+  w.windows=[good,...Array.from({length:98},(_,i)=>'Other '+i+' : sample'),'For more information visit https://example.invalid'].join('\n')
+  await ok(look(w))
+  w.resetKit()
+  w.windows=good+'\nWorkplaceJoined : YES'
+  await stopped(w,look(w),'WINDOWS_DEFAULT_CHANGED')
+})
+test('K17 changed registration despite personal default',async()=>{
+  const w=await ready()
+  w.windows+='\nWorkplaceJoined : YES'
+  await stopped(w,look(w),'WINDOWS_DEFAULT_CHANGED')
+})
+test('K17 held requires evidence of the probe for this binding',async()=>{
+  const w=await ready('offline')
+  w.record('gate',{...gate,laterCalls:'held'})
+  w.saved=true
+  await stopped(w,look(w),'LATER_CALLS_UNKNOWN')
+})
+test('K8 final checks after the creation record',async()=>{
+  const w=await ready(),write=w.store.put
+  w.store.put=(k,v)=>{
+    write(k,v)
+    if(k==='installation'&&v?.status==='started'){
+      w.files[spec.target]='changed'
+      w.windows=good.replace('consumers','organizations')
+    }
+  }
+  await stopped(w,make(w),'WINDOWS_DEFAULT_CHANGED')
+})
+test('K20 the background API never launches a sign-in',async()=>{
+  const w=await ready('offline')
+  await ok(w.k.card())
+  await stopped(w,w.k.run(['signin']),'CONSOLE')
+})
+test('OPUS-8 no console confirmation stops the launch',async()=>{
+  const w=await ready('offline')
+  await ok(w.k.card())
+  w.confirmKey=async()=>false
+  await stopped(w,consoleRun(['signin'],w),'CONSOLE')
+})
+test('P8 sign-in errors are never saved',async()=>{
+  const w=await ready()
+  w.programOutput='code=ONE_TIME_CANARY'
+  await failed(look(w),'IDENTITY')
+  assert.ok(!w.results.join('').includes('ONE_TIME_CANARY'))
+})
+test('K19 incomplete installation can be removed after confirmation',async()=>{
+  const w=await ready()
+  w.effect=()=>{w.live.table.length=1;w.live.solution=[];w.live.publisher=[];throw Error('lost')}
+  await failed(make(w),'INSTALL_INTERRUPTED')
+  await w.k.confirmPartial(items=>items.length===1)
+  assert.equal(w.store.get('installation').status,'partial-confirmed')
+  assert.equal((await look(w)).code,'INSTALL_OUTSTANDING')
+  w.store.put('initial',w.inventory)
+  w.localList=()=>[]
+  w.remove=()=>{w.live.table=[]}
+  const {removeMade}=await import('./limits-guard.mjs')
+  await removeMade(w)
+  assert.ok(!w.store.get('installation'))
+})
+test('K19 mismatched table comparison cannot confirm completion',async()=>{
+  const w=await ready()
+  w.readTables=()=>[]
+  await failed(make(w),'TABLE_MISMATCH')
+  await w.k.confirmPartial(()=>true)
+  assert.equal(w.store.get('installation').status,'partial-confirmed')
+})
+test('SEC-8 tools and Windows recorded even if his launch fails',async()=>{
+  const w=await ready('offline')
+  await ok(w.k.card())
+  w.expired=true
+  await failed(consoleRun(['signin'],w),'SIGNIN_NEEDED')
+  assert.deepEqual(w.store.get('ledger')?.map(x=>x.kind),['tools','windows'])
+})
+test('K4 run folder settings',async()=>{
+  const w=await ready()
+  w.files['Directory.Solution.props']='unexpected'
+  await stopped(w,look(w),'PARENT_CONFIG')
+})
+test('L5 private record selects destination keys',async()=>{
+  const w=await fixture()
+  w.record('spec',{...w.store.get('spec'),targetFields:{owner:'tenant',place:'environment',site:'url'}})
+  await ok(w.k.prepare())
+  assert.deepEqual(Object.keys(JSON.parse(w.files[spec.target])),['owner','place','site'])
+})
+test('OPUS-7 private record selects runtime family',async()=>{
+  const w=await fixture()
+  w.record('spec',{...w.store.get('spec'),runtimeFamily:'99'})
+  assert.equal((await w.k.prepare()).code,'RUNTIME_MISSING')
+})
+test('L5 silent calls have a deadline and a timeout fails',async()=>{
+  const w=await ready()
+  const original=w.direct
+  w.direct=async(...args)=>({...await original(...args),timedOut:true})
+  await failed(look(w),'TOOL')
+  assert.ok(w.calls[0].options.timeout>0)
+})
+
+
+test('L5 direct launch waits for a hung child to exit after timeout',async t=>{
+  const cp=(await import('node:child_process')).default
+  const {syncBuiltinESMExports}=await import('node:module')
+  const {EventEmitter}=await import('node:events')
+  const {PassThrough}=await import('node:stream')
+  const child=Object.assign(new EventEmitter(),{stdout:new PassThrough(),stderr:new PassThrough()})
+  child.kill=()=>{child.closed=true;child.emit('close',1)}
+  t.mock.method(cp,'spawn',()=>child)
+  t.mock.method(cp,'spawnSync',()=>({status:0,stdout:'',stderr:''}))
+  syncBuiltinESMExports()
+  t.after(()=>{t.mock.restoreAll();syncBuiltinESMExports()})
+  const {runDirect}=await import('./limits-kit.mjs')
+  const r=await runDirect(host+'/dotnet.exe',[],{cwd:host,env:{},timeout:15})
+  assert.ok(r.timedOut&&child.closed)
+})
+test('L5 interactive output is shown and captured',async t=>{
+  const cp=(await import('node:child_process')).default
+  const {syncBuiltinESMExports}=await import('node:module')
+  const {EventEmitter}=await import('node:events')
+  const {PassThrough}=await import('node:stream')
+  const child=Object.assign(new EventEmitter(),{stdout:new PassThrough(),stderr:new PassThrough()})
+  t.mock.method(cp,'spawn',()=>{
+    queueMicrotask(()=>{child.stdout.write('sample');child.emit('close',0)})
+    return child
+  })
+  t.mock.method(cp,'spawnSync',()=>({status:0,stdout:'sample',stderr:''}))
+  syncBuiltinESMExports()
+  t.after(()=>{t.mock.restoreAll();syncBuiltinESMExports()})
+  const {runDirect}=await import('./limits-kit.mjs')
+  let shown=''
+  for(const stream of [process.stdin,process.stdout]){
+    const descriptor=Object.getOwnPropertyDescriptor(stream,'isTTY')
+    Object.defineProperty(stream,'isTTY',{value:true,configurable:true})
+    t.after(()=>{if(descriptor) Object.defineProperty(stream,'isTTY',descriptor);else delete stream.isTTY})
+  }
+  t.mock.method(process.stdout,'write',s=>{shown+=s;return true})
+  const r=await runDirect(host+'/dotnet.exe',[],{cwd:host,env:{},interactive:true})
+  assert.equal(shown,'sample')
+  assert.equal(r.stdout,'sample')
+})
+
+test('K19 before app setup the kit inventory still protects cleanup',async()=>{
+  const w=await ready()
+  w.effect=()=>{w.live.table.length=1;w.live.solution=[];w.live.publisher=[];throw Error('lost')}
+  await failed(make(w),'INSTALL_INTERRUPTED')
+  await w.k.confirmPartial(items=>items.length===1)
+  w.localList=()=>[]
+  w.remove=()=>{w.live.table=[]}
+  const {removeMade}=await import('./limits-guard.mjs')
+  await removeMade(w)
+  assert.equal(w.live.table.length,0)
+})
+test('K17 an expired sign-in is retired even if the inventory then fails',async()=>{
+  const w=await ready()
+  w.expired=true
+  const read=w.inventoryNow
+  w.inventoryNow=()=>{if(w.calls.length) throw Error('lost');return read()}
+  assert.equal((await make(w)).status,'FAILED')
+  assert.equal(w.store.get('gate').laterCalls,'unknown')
+  assert.equal(w.store.get('launch').probed,true)
+})
+test('K20 confirmation cannot outlive his card',async()=>{
+  const w=await ready('offline')
+  await ok(w.k.card())
+  w.confirmKey=()=>{w.clock+=1800000;return true}
+  await stopped(w,consoleRun(['signin'],w),'CARD')
+})

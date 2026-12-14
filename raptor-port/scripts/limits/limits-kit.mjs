@@ -10,7 +10,7 @@ import { createConnection } from 'node:net'
 import { answer,channel,fresh as freshSession,lifetime,loopback,match,question,signed,verify } from './limits-readings.mjs'
 import { randomUUID } from 'node:crypto'
 import { checkDiscovery, discoveryUrl, signinDomain } from '../pa-publish-lib.mjs'
-import { current, digest, fingerprint, need, Refusal, tables, gateOf, checkedInventory, remember } from './limits-lib.mjs'
+import { current, digest, fingerprint, need, Refusal, tables, gateOf, checkedInventory, remember, recordLocal, installPending } from './limits-lib.mjs'
 import { outcome, privateNote, sweep, canonical } from './limits-privacy.mjs'
 import { rootOf, readZones, feedFor, checkLock, settings, checkSettings } from './limits-kit-files.mjs'
 export { settings, checkSettings, runDirect } from './limits-kit-files.mjs'
@@ -43,6 +43,14 @@ export function checkTables(rows,pins,s,refuse) {
 export function compareTables(list,actual) {
   need(equal(list,actual),'TABLE_MISMATCH')
 }
+// Called when the host records the answer. A later launch cannot
+// establish a fresh baseline on its own.
+export function recordGate(io,answer) {
+  const gate={...answer,laterCalls:'unknown',device:windows(io)}
+  gateOf({store:{get:()=>gate}})
+  io.store.put('gate',gate)
+  io.store.put('launch',null)
+}
 function windows(io) {
   const code='WINDOWS_DEFAULT_CHANGED'
   try {
@@ -50,9 +58,11 @@ function windows(io) {
     const required={WamDefaultSet:'YES',WamDefaultAuthority:'consumers',AzureAdPrt:'NO'}
     const seen=new Set(),device=[]
     for(const line of lines) {
-      if(/^[+|].*[+|]$/.test(line)) continue
       const field=/^([\w .()-]+?)\s*:\s*(.*)$/.exec(line)
-      need(field,code)
+      if(!field||!Object.hasOwn(required,field[1])) {
+        need(!/WamDefaultSet|WamDefaultAuthority|\bAzureAdPrt\b/i.test(line),code)
+        if(!field) continue
+      }
       const [,key,value]=field
       if(Object.hasOwn(required,key)) {
         need(!seen.has(key)&&value===required[key],code)
@@ -78,7 +88,7 @@ export function checkArguments(args,op,pins,s,box) {
 function programs(io,s,build,box=false) {
   const cwd=rootOf(io),env=settings(io.env,cwd,build)
   checkSettings(env,io.env,cwd,build)
-  return args=>io.direct(path.join(cwd,s.tool),args,{cwd,env,shell:false,interactive:box})
+  return args=>io.direct(path.join(cwd,s.tool),args,{cwd,env,shell:false,interactive:box,timeout:box?1800000:build?600000:120000})
 }
 function checkOutput(result,pins,s,op,preparing) {
   const raw=result.stdout+'\n'+(result.stderr??'')
@@ -89,6 +99,7 @@ function checkOutput(result,pins,s,op,preparing) {
   const emails=raw.match(/[^\s<>"'=:]+@[a-z0-9.-]+/gi)??[]
   need(emails.every(x=>x===a.signin)&&!/%(?:25)*40|\\u0040|\\x40/i.test(raw)&&
     lines.every(line=>[...line.toLowerCase().replace(/[-.{}]/g,'').matchAll(/[a-f0-9]{32}/gi)].every(m=>ids.includes(m[0]))),'IDENTITY')
+  need(!result.timedOut,'TOOL')
   if(result.status!==0 && lines.includes(s.needed)) throw new Refusal('SIGNIN_NEEDED')
   need(result.status===0 && !result.timedOut && !result.stderr?.trim(),'TOOL')
   if(op==='offline') return
@@ -178,7 +189,7 @@ function wrapper(io,terminal) {
     need(typeof io.inventoryNow==='function','INVENTORY')
     return checkedInventory(await io.inventoryNow())
   }
-  const pending=()=>get('installation')?.status==='started'
+  const pending=()=>installPending(io)
   async function noPartial() {
     if(!pending()) return
     put('after',await live())
@@ -204,8 +215,10 @@ function wrapper(io,terminal) {
     const folder=rootOf(io),pin=get('built')
     need(pin,'RUNTIME_MISSING')
     let {files}=readZones(io,s,pin)
-    const {tenant,environment,url}=pins.destination
-    const target=JSON.stringify({tenant,environment,url})
+    const fields=Object.entries(s.targetFields??{})
+    need(fields.length>=3&&fields.every(([key,source])=>key.trim()&&Object.hasOwn(pins.destination,source))
+      &&['tenant','environment','url'].every(k=>fields.some(([,source])=>source===k)),'TARGET_CHANGED')
+    const target=JSON.stringify(Object.fromEntries(fields.map(([key,source])=>[key,pins.destination[source]])))
     if(make) need(text(files[s.target])===target,'NOT_APPROVED')
     io.write(s.target,target)
     files=readZones(io,s,pin).files
@@ -235,6 +248,9 @@ function wrapper(io,terminal) {
       need(get('look')?.passed,'LOOK')
       const before={time:io.now(),data:await live()}
       const token=approved(input,before,get('look'))
+      // The practice installation precedes app setup. Preserve the
+      // hosting baseline even if the very first creation is interrupted.
+      if(!get('initial')) put('initial',before.data.app)
       put('before',before)
       put('approval',{token,used:false})
       return token
@@ -243,12 +259,19 @@ function wrapper(io,terminal) {
   async function confirmPartial(confirm) {
     return store.lock(async()=>{
       const j=get('installation')
-      need(pending() && j.binding===fingerprint(current(io)),'INSTALL_OUTSTANDING')
+      need(j?.status==='started' && j.binding===fingerprint(current(io)),'INSTALL_OUTSTANDING')
       const after=await live()
       const items=changes(j.before,after,j.names,true)
       need(await confirm(structuredClone(items))===true,'NOT_APPROVED')
       remember(io,items)
       put('after',after)
+      let status='partial-confirmed'
+      try {
+        changes(j.before,after,j.names)
+        compareTables(j.rows,await io.readTables())
+        status='done'
+      } catch { /* Still removable. A missing comparison cannot prove completion. */ }
+      put('installation',{...j,status})
     })
   }
   function card() {
@@ -257,7 +280,7 @@ function wrapper(io,terminal) {
       gateOf(io)
       const pins=current(io)
       need(io.sitting && get('built')?.offline,'CARD')
-      windows(io)
+      need(windows(io)===gateOf(io).device,'WINDOWS_DEFAULT_CHANGED')
       const prompt='Choose your test admin '+pins.accounts.A.signin+'. Your work account may also appear. '+
         'Do not choose it. Choose “No, sign in to this app only”. If you see anything else, including device '+
         'registration or management, stop and click nothing more. Tell me so I can take over.'
@@ -273,12 +296,15 @@ function wrapper(io,terminal) {
     let device
     if(signed) {
       need(get('built')?.offline,'RUNTIME_MISSING')
-      device=windows(io)
+      device=gate.device
+      need(windows(io)===device,'WINDOWS_DEFAULT_CHANGED')
+      if(gate.laterCalls==='held'&&!launch) need(get('launch')?.binding===binding&&get('launch').probed===true&&
+        Number.isFinite(gate.laterCallsSeenOn),'LATER_CALLS_UNKNOWN')
       if(launch) need(gate.laterCalls==='unknown','CONSOLE')
       if(probe) need(op==='look'&&get('launch')?.binding===binding&&!get('launch').probed,'LATER_CALLS_UNKNOWN')
       else if(!launch) need(box===(gate.laterCalls==='box-each-call'),'CONSOLE')
       if(box) {
-        need(io.console===true&&(!make||terminal),'CONSOLE')
+        need(io.console===true&&terminal,'CONSOLE')
         const card=get('card')
         need(card?.sitting===io.sitting && card.binding===binding && ageOK(io.now(),card.time),'CARD')
       }
@@ -323,26 +349,44 @@ function wrapper(io,terminal) {
         const card=get('card')
         need(card?.sitting===io.sitting && card.binding===binding && ageOK(io.now(),card.time),'CARD')
         put('card',null)
+        need(await io.confirmKey?.()===true,'CONSOLE')
+        need(card.sitting===io.sitting&&ageOK(io.now(),card.time),'CARD')
       }
-      if(launch) put('launch',null)
+      if(launch) {
+        recordLocal(io,{kind:'windows',name:pins.accounts.A.signin,id:pins.accounts.A.directory,operation:'signin'})
+        put('launch',null)
+      }
       if(probe) put('launch',{binding,probed:true})
     }
     const previous=make?get('installation'):null
     if(make) {
       state.readings?.ready()
       put('approval',{token,used:true})
-      put('installation',{status:'started',before:before.data,binding,names:input.names,token,folder:input.folder})
+      put('installation',{status:'started',before:before.data,binding,names:input.names,rows:input.rows,token,folder:input.folder})
     }
     put('look',null)
     // The durable journal writes themselves can stall. Only undo this
     // attempt's start marker while we know no program has run.
-    if(state.readings) {
-      try {state.readings.ready()}
-      catch(e) {put('installation',previous??null);throw e}
+    try {
+      if(signed) {
+        need(windows(io)===device,'WINDOWS_DEFAULT_CHANGED')
+        need(equal(gateOf(io),gate)&&equal(current(io),pins),'GATE')
+        need(inputs(get('spec'),pins,true).stamp===input.stamp,'NOT_APPROVED')
+        state.readings?.ready()
+      }
+    } catch(e) {
+      if(make) put('installation',previous??null)
+      throw e
     }
     state.started=true
     let result,after,error,actual
     try { result=await direct(args) } catch { error=new Refusal(make?'INSTALL_INTERRUPTED':'TOOL') }
+    // Retire the silent path even if a later read or private write fails.
+    if(signed&&!probe&&result&&result.status!==0&&!result.timedOut&&
+      (result.stdout+'\n'+(result.stderr??'')).split(/\r?\n/).some(line=>line.trim()===s.needed)) {
+      put('launch',{binding,probed:true})
+      put('gate',{...gate,laterCalls:'unknown',laterCallsSeenOn:io.now()})
+    }
     if(make) {
       if(state.readings) {
         try {
@@ -356,6 +400,7 @@ function wrapper(io,terminal) {
     const files=readZones(io,s,get('built')).files
     need(text(files[s.target])===input.target,'TARGET_CHANGED')
     need(inputs(s,pins,true).stamp===input.stamp,'ZONE')
+    if(result?.timedOut) throw new Refusal('TOOL')
     if(op==='offline' && (error||result?.status!==0)) {
       state.started=false
       throw new Refusal('RUNTIME_MISSING')
@@ -394,6 +439,7 @@ function wrapper(io,terminal) {
       if(terminal&&op==='make') token=io.approvedToken
       need(Array.isArray(argv)&&calls.includes(op)&&argv.length===(box&&!launch?2:1)&&
         !(box&&op==='offline')&&(token===undefined||op==='make'),'ARGUMENTS')
+      if(box) need(terminal,'CONSOLE')
       if(box&&!launch) need(gateOf(io).laterCalls==='box-each-call','CONSOLE')
       try { await invoke(state,s,current(io),op,box,token,launch) }
       catch(e) {
@@ -414,6 +460,7 @@ function wrapper(io,terminal) {
       need(!get('built')&&!get('download'),'ALREADY_BUILT')
       const s=get('spec'),pins=current(io),folder=rootOf(io)
       gateOf(io)
+      recordLocal(io,{kind:'tools',name:path.basename(folder),id:folder,operation:'prepare'})
       need(s.archives.length>=2&&['sdk','runtime'].every(k=>s.archives.some(x=>x.kind===k&&x.checksum))&&
         equal(s.archives,await io.archives()),'TOOLS_CHANGED')
       readZones(io,s,null,'empty')
@@ -426,6 +473,7 @@ function wrapper(io,terminal) {
         const result=await direct(args)
         need(equal(outside,await io.outside()),'OUTSIDE')
         io.saveKit(privateNote(result.stdout+'\n'+(result.stderr??''),Object.values(pins.values)))
+        if(result.timedOut) state.started=true
         need(result.status===0&&!result.stderr?.trim()&&!result.timedOut,'TOOL')
         return result.stdout
       }
@@ -434,9 +482,11 @@ function wrapper(io,terminal) {
         const match=/^(.*?) \[(.+)\]$/.exec(line)
         return match && match[1]===title && path.normalize(match[2])===path.join(folder,s.tools,where)
       })
-      need(has(sdk,s.sdk,'sdk')&&/^8\./.test(s.runtime)&&has(runtime,'Microsoft.NETCore.App '+s.runtime,
-        'shared/Microsoft.NETCore.App')&&(!s.desktop||has(runtime,'Microsoft.WindowsDesktop.App '+s.runtime,
-        'shared/Microsoft.WindowsDesktop.App')),'RUNTIME_MISSING')
+      const desktop=s.desktopRuntime
+      need(has(sdk,s.sdk,'sdk')&&/^\d+$/.test(s.runtimeFamily)&&s.runtime.startsWith(s.runtimeFamily+'.')&&
+        has(runtime,'Microsoft.NETCore.App '+s.runtime,'shared/Microsoft.NETCore.App')&&
+        (desktop===null||typeof desktop==='string'&&/^[\w.]+$/.test(desktop)&&
+          has(runtime,desktop+' '+s.runtime,'shared/'+desktop)),'RUNTIME_MISSING')
       const start=readZones(io,s,null,'empty')
       need(text(start.files[s.feed])===feed,'ZONE')
       put('download',{time:io.now(),libraries:fingerprint(deps)})
@@ -468,6 +518,17 @@ export async function consoleRun(argv,io) {
   }
   return wrapper(io,true).run(argv)
 }
+async function confirmKey() {
+  const input=process.stdin
+  need(input.isTTY&&process.stdout.isTTY,'CONSOLE')
+  const previous=input.isRaw
+  try {
+    input.setRawMode(true)
+    process.stdout.write('Press Y to start. Any other key cancels.\n')
+    const key=await new Promise(resolve=>input.once('data',resolve))
+    return /^y$/i.test(key.toString())
+  } finally {input.setRawMode(Boolean(previous));input.pause()}
+}
 function consoleInputs() {
   need(process.platform==='win32' && process.stdin.isTTY && process.stdout.isTTY,'CONSOLE')
   const root=path.normalize('D:/raptor-work/398-db-limits')
@@ -476,7 +537,7 @@ function consoleInputs() {
   need(config?.sitting && path.isAbsolute(config.settings) && path.isAbsolute(config.hosting),'PRIVATE')
   const paths={project:fileURLToPath(new URL('../../../',import.meta.url)),hosting:config.hosting,
     source:path.join(root,'harness-src'),stage:path.join(root,'harness'),tools:path.join(root,'kit-run')}
-  return {...diskKit(paths.tools,path.join(root,'results')),paths,store,
+  return {...diskKit(paths.tools,path.join(root,'results')),paths,store,confirmKey,
     sitting:config.sitting,approvedToken:config.approvedToken,now:Date.now,
     log:line=>process.stdout.write(line+'\n'),
     readPrivate:()=>readFileSync(config.settings,'utf8'),

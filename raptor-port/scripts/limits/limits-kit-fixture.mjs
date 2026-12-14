@@ -3,28 +3,29 @@ import { EventEmitter } from 'node:events'
 import { privateStore } from './limits-local.mjs'
 import { world, approve, id, mail, pair } from './fixtures.mjs'
 import { digest, fingerprint, tables } from './limits-lib.mjs'
-import { kit,consoleRun } from './limits-kit.mjs'
+import { kit,consoleRun,recordGate } from './limits-kit.mjs'
 
 const good='AzureAdJoined : YES\nWamDefaultSet : YES\nWamDefaultAuthority : consumers\nAzureAdPrt : NO'
 const names={prefix:'talon',publisher:'Talon practice',solution:'Talon sample'}
 const definitions=tables.map((name,i)=>({name,ownership:i?'user':'organisation',
   columns:[{name:'title',length:72},{name:'priority',choices:[1,2]}],
   links:i?[{to:tables[0],onDelete:'restrict'}]:[]}))
-const host='D:/practice with spaces/tools'
+const host='D:/raptor-work/398-db-limits/practice with spaces/tools'
 const os={SystemRoot:'C:\\Windows',windir:'C:\\Windows',USERPROFILE:'C:\\person',
   APPDATA:'C:\\person\\data',LOCALAPPDATA:'C:\\person\\local',
   PATH:'C:\\untrusted',CI:'true',PA_CLI_ENVIRONMENT_ID:'wrong',pa_cli_x:'wrong',NUGET_PACKAGES:'C:\\shared',
   DOTNET_CLI_HOME:'C:\\shared',MSBuildPath:'wrong',CUSTOM_SIGNIN:'wrong'}
 const gate={answer:'A',hisWords:'A',answeredOn:'2026-12-15',
-  evidence:{defaultAccount:'personal',source:'record',readBy:'host',date:'2026-12-15'},laterCalls:'unknown'}
+  device:fingerprint([['AzureAdJoined','YES']]),evidence:{defaultAccount:'personal',source:'record',readBy:'host',date:'2026-12-15'},laterCalls:'unknown'}
 const modes={offline:'sample-check',look:'sample-read',make:'sample-create',after:'sample-verify'}
 const spec={
   modes,account:'--person',directory:'--directory',box:'--window',
   target:'inputs/destination.json',names:'inputs/names.json',tables:'inputs/columns.json',
   project:'code/sample.csproj',binary:'bin/sample.dll',source:'code',tool:'tools/dotnet.exe',
-  feed:'nuget.config',lock:'code/packages.lock.json',tools:'tools',packages:'.nuget',
+  feed:'sample-feed.config',lock:'code/packages.lock.json',tools:'tools',packages:'.nuget',
   forbidden:['sample-roles.cs','rights.json','sample-data.json','Plugins'],
   identity:'person confirmed',needed:'ask again',missing:'absent ',
+  targetFields:{tenant:'tenant',environment:'environment',url:'url'},runtimeFamily:'8',desktopRuntime:null,
   sdk:'10.0.1',runtime:'8.0.9',reserved:['owner'],
   archives:[{kind:'sdk',checksum:'published1'},{kind:'runtime',checksum:'published2'}],
   sources:{'code/sample.csproj':digest('project'),'code/sample.cs':digest('source')},
@@ -49,7 +50,7 @@ async function fixture(){
   const privateSpec=structuredClone(spec)
   privateSpec.toolTree=fingerprint([['tools/dotnet.exe',digest('runtime')],['tools/owned.ps1',digest('approved')]])
   const record=(key,value)=>w.store.put(key,value)
-  record('spec',privateSpec); record('gate',gate)
+  record('spec',privateSpec)
   const live={app:w.inventory,flow:[],role:[],publisher:[],solution:[],table:[],connection:[],plugin:[]}
   const calls=[],trace=[]
   Object.assign(w,{files,live,trace,calls,record,env:os,windows:good,clock:2000000,ancestors:[],
@@ -58,7 +59,7 @@ async function fixture(){
     outside:()=>w.external??[],windowsStatus:()=>{trace.push('windows');return w.windows},
     inventoryNow:()=>{trace.push('inventory');return structuredClone(live)},
     readTables:()=>{trace.push('compare');return structuredClone(definitions)},
-    sitting:'current',console:true,show:card=>{w.card=card;return true},
+    sitting:'current',console:true,confirmKey:async()=>true,show:card=>{w.card=card;return true},
     saveKit:note=>w.results.push(note),
     async direct(exe,args,options){
       calls.push({exe,args,options})
@@ -84,6 +85,7 @@ async function fixture(){
       return {status:0,stdout,stderr:''}
     },
   })
+  recordGate(w,gate)
   w.k=kit(w)
   w.resetKit=()=>{calls.length=trace.length=w.logs.length=0;w.triesDefault=false}
   return w
@@ -98,7 +100,7 @@ async function ready(end='approved'){
   await ok(w.k.prepare())
   if(end!=='offline'){
     await ok(w.k.card())
-    await ok(w.k.run(['signin']))
+    await ok(consoleRun(['signin'],w))
     if(end!=='signed'){
       await ok(w.k.run(['look']))
       if(end!=='look') w.token=await w.k.propose()
@@ -130,14 +132,14 @@ export async function boxed(t,folder) {
   const w=await ready('offline')
   w.forget=true
   await ok(w.k.card())
-  await ok(w.k.run(['signin']))
+  await ok(consoleRun(['signin'],w))
   assert.equal((await w.k.run(['look'])).code,'SIGNIN_NEEDED')
   await ok(w.k.card())
-  await ok(w.k.run(['signin',modes.look]))
+  await ok(consoleRun(['signin',modes.look],w))
   if(folder){
     const old=w.store
     w.store=privateStore(folder)
-    for(const k of ['base','pins','gate','spec','look','built']) w.store.put(k,old.get(k))
+    for(const k of ['base','pins','gate','spec','look','built','ledger','local']) w.store.put(k,old.get(k))
     w.k=kit(w)
   }
   w.approvedToken=await w.k.propose()

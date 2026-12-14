@@ -8,7 +8,7 @@ const codes = new Set(`
   CONFIG_CHANGED APP_EXISTS APP_ID_NOT_FROM_INIT ALREADY_PINNED APP_DELTA APP_REQUIRED
   PUBLISH_OUTSTANDING NOT_EMPTY PARENT_CONFIG STATE_MISMATCH SOURCE_CHANGED UNEXPECTED_FILE
   GENERATED INCOMPLETE PRIVATE_BUILD ADDRESS_IN_BUILD NOT_VERIFIED VERIFY_FAILED INERT
-  SEND_FAILED REFUSAL_LIST SILENT REPORT EVIDENCE
+  SEND_FAILED SENT_UNCONFIRMED REFUSAL_LIST SILENT REPORT EVIDENCE
   WINDOWS_DEFAULT_CHANGED GATE LATER_CALLS_UNKNOWN DEVICE_CHANGED CARD CONSOLE SIGNIN_NEEDED
   ZONE RUNTIME_MISSING TOOLS_CHANGED PROGRAM_CHANGED PACKAGE_CHANGED SETTINGS ALREADY_BUILT
   TABLE PRIVATE_TABLE TABLE_MISMATCH TARGET_CHANGED LIBRARY OUTSIDE EXISTS INVENTORY INVENTORY_MOVED
@@ -92,7 +92,13 @@ export function sweep(files,{ values = [],short,refuse,allow = {} }) {
       text = typeof bytes === 'string' ? bytes : new TextDecoder('utf8',{ fatal:true }).decode(bytes)
     } catch { flag('BINARY'); continue }
     if (binary.test(file) || /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(text)) { flag('BINARY'); continue }
-    const raw = canonical(file+'\n'+text)
+    // Check base64 and base64url text before folding case.
+    const plain=decoded(text).replace(/[a-zA-Z0-9+/_-]{12,}={0,2}/g,word=>{
+      const bytes=Buffer.from(word,'base64')
+      return bytes.toString('base64url')===word.replace(/=+$/,'').replaceAll('+','-').replaceAll('/','_')
+        ?word+' '+bytes.toString('utf8'):word
+    })
+    const raw = canonical(file+'\n'+plain)
     if (contains(raw,refuse)) { flag('REFUSED'); continue }
     if (contains(raw,[...values,short].filter(Boolean))) { flag('PRIVATE'); continue }
     // Exceptions are exact literals in one named file, never a whole file,
@@ -109,6 +115,7 @@ export function sweep(files,{ values = [],short,refuse,allow = {} }) {
 // For the private results only. This is never the decision to print a line.
 export function privateNote(raw,values) {
   let text = decoded(String(raw))
+  if(/(?:^|[?&#\s"'])(?:code|access_token|refresh_token|id_token|authorization|cookie)["']?\s*[:=]/i.test(text)) return '<private>'
   for (const value of values.filter(Boolean)) {
     text = text.replace(new RegExp(value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),'<private>')
   }

@@ -67,11 +67,11 @@ export function checkProbe(op,expected,e) {
   if(!['create','read','change','delete'].includes(op)||!['allowed','refused'].includes(expected)||
     !ordinary(e?.actor)||!tables.includes(e.table)||!text(e.id)||e.actorFresh!==true||e.adminFresh!==true) return no
   const {before,after,want,reply,reopened,direct}=e
-  const valid=row=>row?.id===e.id && Number.isSafeInteger(row.version)&&row.version>0 &&
+  const valid=row=>row?.id===e.id && (row.table===undefined||row.table===e.table) && Number.isSafeInteger(row.version)&&row.version>0 &&
     row.data && typeof row.data==='object' && (e.table===day||ordinary(row.owner))
   const sameRow=(a,b)=>e.table===day && a && b?equal({...a,owner:null},{...b,owner:null}):equal(a,b)
   const read=(r,row)=>r?.status==='success' && sameRow(r.row,row)
-  const denied=r=>['privilege','empty'].includes(r?.status)&&r.row===null
+  const denied=r=>['privilege','empty'].includes(r?.status)&&r.id===e.id&&r.row===null
   if(op==='create'?before!==null:!valid(before)) return no
   if(op==='delete'?want!==null:!valid(want)) return no
   if(op==='read'&&!sameRow(want,before)) return no

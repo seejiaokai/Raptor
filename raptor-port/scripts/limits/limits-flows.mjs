@@ -21,7 +21,7 @@ function inspect(s,b) {
     if(!connectors.includes(c?.connector)) return 'CONNECTOR'
     if(c.approvedBy!=='owner'||typeof c.approvedAt!=='string'||!Number.isFinite(Date.parse(c.approvedAt))) return 'APPROVAL'
     if(!keys(c,'connector','account','id','approvedBy','approvedAt')||!GUID.test(c.id)||byId.has(c.id)||
-      !person(c.account)||!b.accounts[c.account]||!equal(b.connections.filter(x=>x.id===c.id),[c])) return 'CONNECTION'
+      (msg?(!person(c.account)||!b.accounts[c.account]):(c.connector!==db||c.account!=='caller'))||!equal(b.connections.filter(x=>x.id===c.id),[c])) return 'CONNECTION'
     byId.set(c.id,c.connector)
   }
   const t=s.trigger
@@ -33,7 +33,7 @@ function inspect(s,b) {
   for(const a of s.actions){
     if(!connectors.includes(a?.connector)) return 'CONNECTOR'
     if(byId.get(a.connection)!==a.connector) return 'CONNECTION'
-    if(!right(a.rights)) return 'AUTHORITY'
+    if(!right(a.rights)||!msg&&a.rights!=='caller') return 'AUTHORITY'
     if(msg){
       const c=b.accounts.C
       if(!c?.signin||!c.email||typeof a.recipient!=='string'||![c.signin,c.email].includes(a.recipient)) return 'RECIPIENT'
@@ -71,6 +71,7 @@ function requireFlow(sheet,read,bindings){
   need(code==='OK',code)
 }
 export function flowsOff(ledger,live) {
+  need(!live.some(f=>/^Talon /i.test(f.name)&&f.on!==false),'FLOW_ON')
   for(const f of ledger.filter(x=>x.kind==='flow'&&!x.removed)){
     const matches=live.filter(x=>x.id===f.id)
     need(matches.length===1&&matches[0].name===f.name&&matches[0].on===false,'FLOW_ON')
@@ -122,15 +123,17 @@ export async function installFlow(io,approved) {
   requireFlow(sheet,await io.read(),await io.bindings())
 }
 export async function runFlow(io,approved,fn) {
-  const sheet=structuredClone(approved)
+  const sheet=structuredClone(approved),target=structuredClone(io.target)
   need(sheet.state==='off','FLOW_STATE')
   await confirmed(io,false)
   requireFlow(sheet,await io.read(),await io.bindings())
+  need(equal(io.target,target),'TARGET')
   try {
     await change(io,'switch on')
     await confirmed(io,true)
     const active=await io.read()
     requireFlow({...sheet,state:'on'},active,await io.bindings())
+    need(equal(io.target,target),'TARGET')
     return await fn(active)
   } finally { await stop(io) }
 }
@@ -142,8 +145,12 @@ export function flowEvidence(sheet,starter,results) {
     return person(name)||msg&&name==='bot'?name:'not shown'
   })
   const shown=outcomes.length===sheet.actions.length&&outcomes.every(name=>name===sheet.owner)
+  const used=sheet.actions.map(a=>sheet.connections.find(c=>c.id===a.connection))
+  const same=used.some(c=>c?.account===sheet.owner)
+  const authority=!shown?'not shown':same?'owner and connection the same — not told apart':
+    used.length&&used.every(c=>c&&c.account!==sheet.owner)?"runs as the flow's owner":'not shown'
   return {owner:sheet.owner,starter,connections:sheet.connections.map(({id,account})=>({id,account})),
-    outcomes,authority:shown?"runs as the flow's owner":'not shown'}
+    outcomes,authority}
 }
 export function routeLabel(path,verdict) {
   const label=['plug-in','database function'].includes(path)?'works here, not allowed there':

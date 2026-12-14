@@ -4,6 +4,7 @@ import { EventEmitter, once } from 'node:events'
 import { createServer } from 'node:http'
 import { chromium } from 'playwright'
 import { world, approve, id, pair, url, app } from './fixtures.mjs'
+import { permissionTable } from './limits-perms.mjs'
 import { fingerprint } from './limits-lib.mjs'
 import { guard, checkDriver, removeMade, profileOptions } from './limits-guard.mjs'
 
@@ -11,7 +12,7 @@ const maker = 'https://maker.invalid', login = 'https://signin.invalid'
 const base = '/environments/'+id(1)
 const role = { kind:'role', name:'Talon own', id:id(71), operation:'make role' }
 const row = { action:'create', table:'talon_item', data:{title:'paper'} }
-const edit = { kind:'role', name:role.name, id:role.id, data:{title:'new'} }
+const edit = { kind:'role', name:role.name, id:role.id, data:permissionTable().roles.own.rights }
 const groups = ['table','publisher','solution','app','role','flow','connection','plugin','sharing']
 function setupRequest(target=edit) {
   return { method:'PATCH',url:maker+base+'/role/'+target.id,
@@ -49,11 +50,11 @@ async function browser(letter='A',origin=url) {
   await w.g.check(page)
   w.request=async r=>{
     const req={url:()=>r.url,method:()=>r.method,postData:()=>JSON.stringify(r.body),
-      headers:()=>({'content-type':'application/json'}),frame:()=>({page:()=>page}),isNavigationRequest:()=>false}
+      headers:()=>({'content-type':'application/json',...w.header}),frame:()=>({page:()=>page}),isNavigationRequest:()=>false}
     context.emit('request',req)
     await w.intercept({request:()=>req,fetch:async ()=>{
       w.sent.push(r)
-      return {status:()=>200,headers:()=>({}),json:async()=>w.reply??{id:r.body?.id??id(73)}}
+      return {status:()=>w.httpStatus??200,headers:()=>({}),json:async()=>w.reply??{id:r.body?.id??id(73)}}
     },abort:async()=>{w.aborted=true},fulfill:async()=>{w.fulfilled=true}},req)
     context.emit('requestfinished',req)
   }
@@ -113,7 +114,7 @@ test('D6 workers blocked, no installed channel and an unlisted socket refused',a
 for(const line of ['page.click("save")','page.keyboard.press("Enter")','ctx.route("*",cb)',
   'page.evaluate(()=>fetch(where))','const p=page; p.fill("a","b")','p["click"]()','page.routeWebSocket(x,y)']) {
   test('D7 '+line,()=>{
-    assert.deepEqual(checkDriver('driver()\n'+line),[2],'the bypass passed structure checking')
+    assert.deepEqual(checkDriver('// driver()\n'+line),[2],'the bypass passed structure checking')
     assert.deepEqual(checkDriver('guard.operate(page,op,target,action)'),[])
   })
 }
@@ -205,6 +206,7 @@ for(const kind of ['read','change','two','six','approved']) test('D10 real Chrom
   const c=await b.newContext(profileOptions())
   const page=await c.newPage()
   const w=await browser('B',good)
+  w.standIn=true
   const g=guard(w,'B')
   await g.attach(c)
   await page.goto(good+base+'/home')
@@ -220,7 +222,7 @@ for(const kind of ['read','change','two','six','approved']) test('D10 real Chrom
   if(change) try { await g.operate(page,'create',w.attempt,go) } catch(e) { failure=e.code }
   else reply=await go()
   assert.equal(received.length,0,'the second server received the unchecked redirect')
-  if(change) assert.equal(failure,'REDIRECT_ON_CHANGE')
+  if(change) assert.equal(failure,'SENT_UNCONFIRMED')
   if(kind==='approved') {
     assert.equal(reply,'ok')
     assert.deepEqual(hops,['home','0','1','2','end'])
@@ -305,7 +307,7 @@ test('D12 sharing recorded for the approved app and recipient only',async()=>{
 })
 test('D6 a new role is confirmed in the inventory and ledger',async()=>{
   const w=await browser()
-  const target={kind:'role',name:'Talon none',data:{access:'none'}}
+  const target={kind:'role',name:'Talon none',data:permissionTable().roles.none.rights}
   w.reply={id:id(81)}
   await w.g.operate(w.page,'make role',target,async()=>{
     await w.request({method:'POST',url:maker+base+'/role',
@@ -341,14 +343,14 @@ test('D3 failed recheck invalidates the old approval',async()=>{
 })
 test('D6 movement in an unrelated inventory during setup is refused',async()=>{
   const w=await browser()
-  const target={kind:'role',name:'Talon none',data:{access:'none'}}
+  const target={kind:'role',name:'Talon none',data:permissionTable().roles.none.rights}
   w.reply={id:id(81)}
   await refuses(()=>w.g.operate(w.page,'make role',target,async()=>{
     await w.request({method:'POST',url:maker+base+'/role',
       body:{environment:id(1),organisation:id(7),name:target.name,data:target.data}})
     w.live.role.push({...target,...w.reply})
     w.live.app[0].modified++
-  }),'INVENTORY','hosting change passed unnoticed')
+   }),'SENT_UNCONFIRMED','hosting change passed unnoticed')
 })
 test('D11 a second request using a completed C4 declaration cannot drop another reply',async()=>{
   const w=await browser('B')
@@ -378,6 +380,7 @@ test('D12 end-to-end order removes only the items on the ledger',async()=>{
   items[4]=role
   items[5].name='talon_item';items[6].name='talon_event';items[7].name='talon_day'
   items[10].id=id(3)
+  for(const x of items.slice(11)) x.id='D:/raptor-work/398-db-limits/sample/'+x.kind
   for(const x of items) {
     if(x.kind==='role') continue
     if(w.live[x.kind]) w.live[x.kind].push(x)
@@ -385,7 +388,7 @@ test('D12 end-to-end order removes only the items on the ledger',async()=>{
   }
   w.store.put('ledger',[...items].reverse())
   const events=[]
-  w.localList=k=>extra[k]
+  w.localList=k=>extra[k]??[]
   w.remove=(op,x)=>{
     events.push(op+' '+x.kind)
     if(op==='off') items[0].on=false
@@ -423,10 +426,10 @@ test('D11 changing the active account mid-click cancels the save',async()=>{
 test('D12 stop reading the browser inventory before removing its profile',async()=>{
   const w=await browser()
   w.store.put('initial',w.inventory)
-  const profile={kind:'profile',name:'test',id:'test-profile',operation:'open'}
+  const profile={kind:'profile',name:'test',id:'D:/raptor-work/398-db-limits/sample/test-profile',operation:'open'}
   let exists=true
   w.store.put('ledger',[profile])
-  w.localList=()=>exists?[profile]:[]
+  w.localList=k=>k==='profile'&&exists?[profile]:[]
   w.inventoryNow=()=>{assert.ok(exists,'removal tried to use an already removed browser profile');return w.list()}
   w.remove=()=>{exists=false}
   await removeMade(w)
@@ -464,3 +467,194 @@ test('D9 a setup edit cannot request a dropped reply',async()=>{
   assert.equal(w.hits,0)
 })
 
+
+test('SEC-1 real Chromium exposes no shared worker, RTC or WebTransport constructors',async t=>{
+  const good=await server(t,(_,res)=>res.end('ok'))
+  const options=profileOptions()
+  const b=await chromium.launch({args:[...(options.args??[]),'--disable-background-networking',
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']})
+  t.after(()=>b.close())
+  const c=await b.newContext(options)
+  const page=await c.newPage()
+  const w=await browser('B',good)
+  w.standIn=true
+  const g=guard(w,'B')
+  await g.attach(c)
+  await page.goto(good+base+'/home')
+  assert.deepEqual(await page.evaluate(()=>[typeof SharedWorker,typeof RTCPeerConnection,
+    typeof webkitRTCPeerConnection,typeof WebTransport]),Array(4).fill('undefined'))
+})
+test('SEC-1 shared worker notification shuts down the context',async()=>{
+  const w=await browser()
+  const cdp=new EventEmitter()
+  cdp.send=async()=>({})
+  w.context.newCDPSession=async()=>cdp
+  await guard(w,'A').attach(w.context)
+  cdp.emit('Target.targetCreated',{targetInfo:{type:'shared_worker'}})
+  assert.equal(w.closed,true)
+})
+for(const [name,origin,path] of [['wrong database','https://other.invalid',base+'/read'],
+  ['wrong player',url,'/play/e/'+id(88)+'/a/'+id(89)],['interrupted',url,base+'/home'],
+  ['other id',url,base+'?other='+id(77)],['local read','http://127.0.0.1:9',base]]) {
+  test('D6 '+name,async()=>{
+    const w=await browser('B',origin)
+    if(name==='interrupted') w.g.hisClick()
+    await w.request({url:origin+path,method:'GET'})
+    assert.equal(w.sent.length,0)
+  })
+}
+test('D5 only the declared role rights',async()=>{
+  const w=await browser(),t={...edit,data:{talon_item:{assign:'all',share:'all'},talon_event:{D:'all'}}}
+  await assert.rejects(w.act('edit role',t,setupRequest(t)),{code:'RIGHTS'})
+  assert.equal(w.sent.length,0)
+})
+test('D6 actor override refused before sending',async()=>{
+  const w=await browser('B')
+  w.header={MSCRMCallerID:id(10)}
+  await assert.rejects(w.act('create',w.attempt,save(w.attempt)),{code:'REQUEST'})
+  assert.equal(w.sent.length,0)
+})
+test('C4 a server failure cannot count as a lost success',async()=>{
+  const w=await browser('B')
+  w.attempt={...practice([row],'B','C4'),dropReplyOnce:true}
+  w.httpStatus=503
+  await assert.rejects(w.act('create',w.attempt,save(w.attempt)),{code:'SENT_UNCONFIRMED'})
+  assert.equal(w.fulfilled,true)
+  assert.ok(!w.aborted)
+})
+test('D7 tracking mouse actions and bracket reads',()=>{
+  for(const line of ['page.mouse.move(20,30)','page.mouse.wheel(0,300)','page.locator("input").blur()',
+    'page["title"]()','page.futureAction()','page.locator("input").unknown()'])
+    assert.deepEqual(checkDriver(line),[1])
+  assert.deepEqual(checkDriver('await page.locator("input").textContent()'),[])
+})
+test('D11 seeding refuses an unrecorded live Talon flow',async()=>{
+  const w=await browser()
+  w.live.flow.push({name:'Talon extra',on:true,id:id(65)})
+  w.attempt=practice([row],'A','V1')
+  await assert.rejects(w.act('seed rows',w.attempt,save(w.attempt,'seed rows')),{code:'FLOW_ON'})
+  assert.equal(w.sent.length,0)
+})
+test('OPUS-1 a post-send failure still records row ids',async()=>{
+  const w=await browser('B')
+  await assert.rejects(w.g.operate(w.page,'create',w.attempt,async()=>{
+    await w.request(save(w.attempt))
+    throw Error('lost')
+  }),{code:'SENT_UNCONFIRMED'})
+  assert.equal(w.store.get('ledger').at(-1).id,id(73))
+})
+test('SEC-8 approved connection recorded after a new account check',async()=>{
+  const w=await browser()
+  const connection={id:id(72),name:'example'}
+  await w.g.approveConnection(w.page,async()=>{w.live.connection.push(connection);return true})
+  assert.equal(w.store.get('ledger').at(-1).id,connection.id)
+})
+
+
+test('SEC-8 missing expected local entry stops cleanup',async()=>{
+  const w=await browser()
+  w.store.put('initial',w.inventory)
+  w.store.put('local',[{kind:'profile',id:'D:/raptor-work/398-db-limits/mock',name:'A'}])
+  w.store.put('ledger',[])
+  w.inventoryNow=w.list
+  w.localList=()=>[]
+  await assert.rejects(removeMade(w),{code:'TARGET'})
+})
+test('SEC-3 a link out of the test folder cannot be removed',async()=>{
+  const w=await browser()
+  const item={kind:'profile',operation:'open',id:'D:/raptor-work/398-db-limits/mock',name:'A'}
+  w.store.put('initial',w.inventory)
+  w.store.put('ledger',[item])
+  w.inventoryNow=w.list
+  w.realpath=p=>p.includes('mock')?'C:/hosting':p
+  w.localList=k=>k==='profile'?[item]:[]
+  w.remove=()=>{w.deleted=true}
+  await assert.rejects(removeMade(w),{code:'TARGET'})
+  assert.ok(!w.deleted)
+})
+
+test('SEC-8 a profile is registered before launch and cannot carry a test flag',async t=>{
+  const {openProfile}=await import('./limits-guard.mjs')
+  const w=world()
+  t.mock.method(chromium,'launchPersistentContext',async()=>{throw Error('stopped')})
+  const path='D:/raptor-work/398-db-limits/example/profile-A'
+  await assert.rejects(openProfile({...w,standIn:false},'A',path),{code:'BINDING_MISMATCH'})
+  await assert.rejects(openProfile(w,'A',path),/stopped/)
+  assert.equal(w.store.get('ledger')?.[0].id,path)
+  assert.equal(w.store.get('local')?.[0].name,'A')
+})
+test('SEC-8 an unreadable local inventory never proves absence',async()=>{
+  const w=await browser()
+  w.store.put('initial',w.inventory)
+  w.store.put('ledger',[])
+  w.inventoryNow=w.list
+  w.localList=()=>undefined
+  await assert.rejects(removeMade(w),{code:'INVENTORY'})
+})
+test('D7 browser entry cannot call an arbitrary helper',()=>{
+  assert.deepEqual(checkDriver('driver()'),[1])
+})
+test('OPUS-1 a later evidence error still records ids in the reply',async()=>{
+  const w=await browser('B')
+  w.seen.push=()=>{throw Error('storage')}
+  await assert.rejects(w.act('create',w.attempt,save(w.attempt)),{code:'SENT_UNCONFIRMED'})
+  assert.equal(w.store.get('ledger').at(-1).id,id(73))
+})
+test('D6 server error without deliberate reply loss fails too',async()=>{
+  const w=await browser('B')
+  w.httpStatus=500
+  await assert.rejects(w.act('create',w.attempt,save(w.attempt)),{code:'SENT_UNCONFIRMED'})
+})
+
+test('SEC-8 a changed inventory still records the approved connection',async()=>{
+  const w=await browser()
+  const connection={id:id(74),name:'sample'}
+  await assert.rejects(w.g.approveConnection(w.page,()=>{
+    w.live.connection.push(connection)
+    w.live.app[0].modified++
+    return true
+  }),{code:'CONNECTION'})
+  assert.ok(w.store.get('ledger').some(x=>x.id===connection.id))
+})
+test('SEC-8 connection approval cannot be considered removed on stale evidence',async()=>{
+  const w=await browser()
+  w.store.put('initial',w.inventory)
+  const item={kind:'connection',id:id(74),name:'sample',operation:'approved',removed:true}
+  w.live.connection.push(item)
+  w.store.put('ledger',[item])
+  w.inventoryNow=w.list
+  await assert.rejects(removeMade(w),{code:'REMOVAL_INTERRUPTED'})
+})
+test('OPUS-1 a matching name is not a substitute for a different returned id',async()=>{
+  const w=await browser()
+  const t={kind:'role',name:'Talon none',data:permissionTable().roles.none.rights}
+  w.reply={id:id(80)}
+  await assert.rejects(w.g.operate(w.page,'make role',t,async()=>{
+    await w.request({method:'POST',url:maker+base+'/role',
+      body:{environment:id(1),organisation:id(7),name:t.name,data:t.data}})
+    w.live.role.push({...t,id:id(81)})
+  }),{code:'SENT_UNCONFIRMED'})
+  assert.equal(w.store.get('ledger').at(-1).unconfirmed,true)
+})
+
+test('D7 the non-browser modules also reject unfamiliar methods and computed calls',async()=>{
+  const {checkNonDriver}=await import('./limits-guard.mjs')
+  for(const line of ['page.unknownAction()','ctx[key]()','const p=page; p.futureMethod()'])
+    assert.deepEqual(checkNonDriver(line),[1])
+})
+test('SEC-8 a missing tools ledger cannot be excused by a missing local checklist',async()=>{
+  const w=await browser()
+  w.store.put('initial',w.inventory)
+  w.store.put('built',{offline:true})
+  w.store.put('ledger',[])
+  w.inventoryNow=w.list
+  w.localList=()=>[]
+  await assert.rejects(removeMade(w),{code:'TARGET'})
+})
+test('SEC-8 a recreated profile needs fresh cleanup',async()=>{
+  const {recordLocal}=await import('./limits-lib.mjs')
+  const w=world(),item={kind:'profile',id:'D:/raptor-work/398-db-limits/example/profile',name:'B',operation:'open'}
+  w.store.put('ledger',[{...item,removed:true}])
+  recordLocal(w,item)
+  assert.ok(w.store.get('ledger').some(x=>x.kind==='profile'&&!x.removed))
+})

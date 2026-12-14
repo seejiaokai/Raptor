@@ -1,3 +1,4 @@
+import { tmpdir } from 'node:os'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { fork } from 'node:child_process'
@@ -9,7 +10,7 @@ import { id,mail } from './fixtures.mjs'
 import { tables } from './limits-lib.mjs'
 import { boxed,definitions,installed,modes,names,ok,spec } from './limits-kit-fixture.mjs'
 import { consoleRun } from './limits-kit.mjs'
-import { checkDriver } from './limits-guard.mjs'
+import { checkNonDriver } from './limits-guard.mjs'
 import * as readings from './limits-readings.mjs'
 import { outcome } from './limits-privacy.mjs'
 
@@ -147,7 +148,7 @@ for(const port of [undefined,0,-1,65536,1.5,'1234',{path:'wrong'}]) test('K25 in
 for(const kill of [false,true]) test(kill?'K26 wrapper killed with program running':'K25 two processes on real loopback',
   {timeout:20000},async t=>{
     // The stand-in private store, including its history, is never a kept result.
-    const temp=mkdtempDisposableSync('D:/raptor-work/398-db-limits/order4b-test-')
+    const temp=mkdtempDisposableSync(tmpdir()+'/limits-test-')
     t.after(()=>temp.remove())
     const folder=temp.path
     const w=await boxed(t,folder)
@@ -185,7 +186,7 @@ for(const kill of [false,true]) test(kill?'K26 wrapper killed with program runni
       await assert.rejects(w.second.change(),{code:'INSTALL_OUTSTANDING'})
     } else {
       assert.deepEqual(w.trace,['inventory','inventory','compare'])
-      assert.equal(w.store.get('ledger').length,5)
+      assert.equal(w.store.get('ledger')?.filter(x=>x.operation==='make tables').length,5)
     }
   })
 test('K25 no session and no browser',async t=>{
@@ -362,8 +363,8 @@ test('K27 console has no profile, action, route or arbitrary arguments',async t=
   const src=readFileSync(new URL('./limits-kit.mjs',import.meta.url),'utf8')
   const entry=src.slice(src.indexOf('export async function consoleRun'))
   assert.ok(entry.length>0)
-  assert.deepEqual(checkDriver(entry.replace('await fetch(address','await discover(address')),[])
-  assert.deepEqual(checkDriver(entry.replace('await fetch(address','await discover(address')+'\npage.route()'),[entry.split('\n').length+1])
+  assert.deepEqual(checkNonDriver(entry.replace('await fetch(address','await discover(address')),[])
+  assert.deepEqual(checkNonDriver(entry.replace('await fetch(address','await discover(address')+'\npage.route()'),[entry.split('\n').length+1])
   assert.doesNotMatch(src,/playwright|openProfile|limits-guard/)
   const w=await boxed(t)
   await w.open()
@@ -428,9 +429,9 @@ test('K19 K18 box interrupted after one table, fresh inventory before adoption',
   }
   await outstanding(w,'INSTALL_INTERRUPTED')
   assert.equal(w.store.get('after').table.length,1)
-  assert.ok(!w.store.get('ledger')?.length)
+  assert.ok(!w.store.get('ledger')?.filter(x=>x.operation==='make tables').length)
   await w.k.confirmPartial(items=>items.length===1)
-  assert.equal(w.store.get('ledger').length,1)
+  assert.equal(w.store.get('ledger')?.filter(x=>x.operation==='make tables').length,1)
 })
 test('K23 box while setup holds lock',async t=>{
   const w=await boxed(t)

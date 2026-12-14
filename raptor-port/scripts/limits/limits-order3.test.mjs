@@ -18,7 +18,7 @@ const saved={...old,version:2,data:{title:'after'}}
 function probe(op,allowed) {
   const before=op==='create'?null:old
   const after=allowed?(op==='delete'?null:op==='read'?old:saved):before
-  const reply={status:allowed?'success':'privilege',row:allowed?after:null}
+  const reply={id:old.id,status:allowed?'success':'privilege',row:allowed?after:null}
   const reopened=op==='read'&&!allowed?reply:{status:'success',row:after}
   return JSON.parse(JSON.stringify({actor:'B',table:item,id:old.id,before,after,reply,reopened,
     want:op==='read'?old:op==='delete'?null:saved,adminFresh:true,actorFresh:true}))
@@ -146,7 +146,7 @@ const db='Microsoft Dataverse',teams='Microsoft Teams'
 async function flow(kind='message'){
   const pins=await approve(world())
   const connections=[db,teams].slice(0,kind==='message'?2:1).map((connector,i)=>({
-    connector,id:id(100+i),account:'A',approvedBy:'owner',approvedAt:'2026-12-15T01:00:00Z'}))
+    connector,id:id(100+i),account:kind==='data'?'caller':'A',approvedBy:'owner',approvedAt:'2026-12-15T01:00:00Z'}))
   const message=kind==='message'
   const trigger=message?{operation:'added',table:event,connection:id(100),runAs:'connection',condition:'always'}
     :{operation:'code app',runAs:'caller'}
@@ -273,4 +273,32 @@ test('F6 drift at run time never enables',async()=>{
   const service={read:()=>read,bindings:()=>bindings,on:()=>{enabled=true},off:()=>{},inventory:()=>({exists:true,on:false})}
   await assert.rejects(runFlow(service,sheet,async()=>{}),{code:'RECIPIENT'},'wrong recipient enabled')
   assert.equal(enabled,false)
+})
+
+test('R3 a different table is not proof',()=>{
+  const e=probe('read',true)
+  for(const row of [e.before,e.after,e.want,e.reply.row,e.reopened.row]) row.table=event
+  assert.equal(checkProbe('read','allowed',e),'NOT_SHOWN')
+})
+test('OPUS-6 a missing requested id cannot prove a refusal',()=>{
+  const e=probe('read',false)
+  delete e.reply.id
+  assert.equal(checkProbe('read','refused',e),'NOT_SHOWN')
+})
+test('F6 rechecking bindings cannot change the flow target',async()=>{
+  const {sheet,bindings}=await flow()
+  let on=false,enabled=false
+  const target={id:id(83),kind:'flow',name:'Talon M1'}
+  const service={target,inventory:()=>({exists:true,on}),read:()=>({...sheet,state:on?'on':'off'}),
+    bindings:()=>{target.id=id(84);return bindings},on:()=>{enabled=true;on=true},off:()=>{on=false}}
+  await assert.rejects(runFlow(service,sheet,()=>{}),{code:'TARGET'})
+  assert.equal(enabled,false)
+})
+test('F8 live unrecorded flow stops the try',()=>{
+  assert.throws(()=>flowsOff([],[{name:'Talon unknown',on:true}]),{code:'FLOW_ON'})
+})
+test('SEC-2 even caller actions cannot use an admin connection',async()=>{
+  const {sheet,read,bindings}=await flow('data')
+  for(const s of [sheet,read,bindings]) s.connections[0].account='A'
+  assert.equal(checkFlow(sheet,read,bindings),'CONNECTION')
 })

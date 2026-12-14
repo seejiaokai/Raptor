@@ -2,9 +2,9 @@
 import { EventEmitter } from 'node:events'
 import { isDeepStrictEqual as equal } from 'node:util'
 import { world,approve,id,pair,app,fileHash,cfg,mail,url } from './fixtures.mjs'
-import { checkPairing,current,digest,fingerprint,need,pagePin,Refusal,tables } from './limits-lib.mjs'
+import { recordLocal,checkPairing,current,digest,fingerprint,need,pagePin,Refusal,tables } from './limits-lib.mjs'
 import { guard,remember } from './limits-guard.mjs'
-import { kit } from './limits-kit.mjs'
+import { kit,recordGate,consoleRun } from './limits-kit.mjs'
 import { readZones,treeHash } from './limits-kit-files.mjs'
 import { permissionTable,checkProbe } from './limits-perms.mjs'
 import { flowEvidence,flowsOff,runFlow,installFlow } from './limits-flows.mjs'
@@ -17,13 +17,14 @@ const maker='https://maker.invalid',base='/environments/'+id(1)
 const names={prefix:'talon',solution:'Talon sample',publisher:'Talon practice'}
 const spec={source:'code',project:'code/sample.csproj',sources:{'code/sample.csproj':digest('sample')},
   binary:'bin/sample.dll',tools:'tools',tool:'tools/dotnet.exe',packages:'.nuget',lock:'code/lock.json',
-  target:'target.json',tables:'tables.json',names:'names.json',feed:'feed.config',reserved:[],forbidden:[],
+  target:'target.json',tables:'sample-columns.json',names:'names.json',feed:'feed.config',reserved:[],forbidden:[],
   account:'--person',directory:'--person-id',box:'--window',identity:'example',missing:'absent ',
+  runtimeFamily:'8',desktopRuntime:null,targetFields:{tenant:'tenant',environment:'environment',url:'url'},
   sdk:'10.0.1',runtime:'8.0.9',archives:[{kind:'sdk',checksum:'one'},{kind:'runtime',checksum:'two'}],
   modes:{offline:'sample-test',look:'sample-read',make:'sample-create',after:'sample-after'}}
 const program={'code/sample.csproj':'sample',[spec.tool]:'fake'}
 spec.toolTree=treeHash(program,['tools'])
-const inputs={paths:{tools:'D:/example/tools',stage:'D:/example/stage',project:'C:/example',
+const inputs={paths:{tools:'D:/raptor-work/398-db-limits/example/tools',stage:'D:/example/stage',project:'C:/example',
   source:'D:/example/source',hosting:'C:/hosting'},parents:()=>[],realpath:x=>x}
 async function makeTables(w,ownership) {
   const definitions=tables.map((name,i)=>({name,ownership:ownership[name],
@@ -37,12 +38,12 @@ async function makeTables(w,ownership) {
     env:{SystemRoot:os,windir:os,USERPROFILE:os,APPDATA:os,LOCALAPPDATA:os},
     archives:()=>spec.archives,libraryList:()=>deps,outside:()=>[],saveKit:()=>{},
     windowsStatus:()=>['WamDefaultSet : YES','WamDefaultAuthority : consumers','AzureAdPrt : NO'].join('\n'),
-    sitting:'practice',console:true,show:()=>true,readTables:()=>w.live.table.map(x=>x.definition),
+    sitting:'practice',console:true,confirmKey:()=>true,show:()=>true,readTables:()=>w.live.table.map(x=>x.definition),
     direct:(_,args)=>{
       const cmd=args[0]===spec.binary?args[1]:args[0]
       let stdout=''
-      if(cmd==='--list-sdks') stdout=spec.sdk+' [D:/example/tools/tools/sdk]'
-      if(cmd==='--list-runtimes') stdout='Microsoft.NETCore.App '+spec.runtime+' [D:/example/tools/tools/shared/Microsoft.NETCore.App]'
+      if(cmd==='--list-sdks') stdout=spec.sdk+' [D:/raptor-work/398-db-limits/example/tools/tools/sdk]'
+      if(cmd==='--list-runtimes') stdout='Microsoft.NETCore.App '+spec.runtime+' [D:/raptor-work/398-db-limits/example/tools/tools/shared/Microsoft.NETCore.App]'
       if(cmd==='restore') files[spec.lock]=JSON.stringify({dependencies:{sample:
         Object.fromEntries(deps.map(d=>[d.name,{resolved:d.version}]))}})
       if(cmd==='build') files[spec.binary]='sample'
@@ -55,13 +56,13 @@ async function makeTables(w,ownership) {
       return {stdout,status:0,stderr:''}
     }}
   w.store.put('spec',spec)
-  w.store.put('gate',{answer:'A',hisWords:'A',answeredOn:'2026-12-15',laterCalls:'unknown',
+  recordGate(io,{answer:'A',hisWords:'A',answeredOn:'2026-12-15',laterCalls:'unknown',
     evidence:{defaultAccount:'personal',source:'example',readBy:'host',date:'2026-12-15'}})
   const k=kit(io)
   const ok=async step=>{const result=await step;need(result.status==='DONE',result.code)}
   await ok(k.prepare())
   await ok(k.card())
-  await ok(k.run(['signin']))
+  await ok(consoleRun(['signin'],io))
   await ok(k.run(['look']))
   await ok(k.run(['make'],await k.propose()))
 }
@@ -125,7 +126,7 @@ async function profile(w,a) {
     finally {active=null}
   }
   return {setup,write,flow,view,reload:async()=>{page.emit('framenavigated');await g.check(page)},
-    personal:async()=>{g.hisClick();await g.check(page)},inventory:()=>g.inventory(page)}
+    approveConnection:fn=>g.approveConnection(page,fn),inventory:()=>g.inventory(page)}
 }
 
 export async function simulate({scripts,makePage,source,fault,until,interruptRemoval=false,trace,record=()=>{}}) {
@@ -175,7 +176,7 @@ export async function simulate({scripts,makePage,source,fault,until,interruptRem
     catch(e){return e.code}
   }
   const wrongEnvironment=async()=>{
-    try {await guards.A.setup('make role',{kind:'role',name:roles.own.name,data:{}},()=>{},undefined,true)}
+    try {await guards.A.setup('make role',{kind:'role',name:roles.own.name,data:roles.own.rights},()=>{},undefined,true)}
     catch(e){return e.code}
   }
   const makeRole=async role=>{
@@ -212,11 +213,11 @@ export async function simulate({scripts,makePage,source,fault,until,interruptRem
       remember(w,[{kind:'flow',operation:'fixture',...stray}])
     }
     if(fault==='changed host') live.app[0].modified++
-    for(const kind of ['windows','tools','profile','build']){
-      const row={kind,name:kind,id:kind==='windows'?pair('A').directory:next(),operation:'fixture'}
-      local.push(row)
-      remember(w,[row])
+    for(const name of ['A','B','C']) {
+      const row={kind:'profile',name,id:'D:/raptor-work/398-db-limits/example/profile-'+name,operation:'open'}
+      recordLocal(w,row)
     }
+    local.push(...copy(w.store.get('local')))
   }
   const reopen=async a=>{
     pages[a].interrupt()
@@ -272,7 +273,7 @@ export async function simulate({scripts,makePage,source,fault,until,interruptRem
     catch(e){
       // The guard refused to adopt the different id. This cannot turn
       // into a successful create, even when the row actually landed.
-      if(e.code==='ROW'&&key==='C2'&&r.id&&reply?.id&&r.id!==reply.id) return {status:'unavailable'}
+      if(e.cause?.code==='ROW'&&key==='C2'&&r.id&&reply?.id&&r.id!==reply.id) return {status:'unavailable'}
       throw e
     }
   })
@@ -303,21 +304,23 @@ export async function simulate({scripts,makePage,source,fault,until,interruptRem
       (await read('A',table,rowId)).row
     await reopen(a)
     const reopened=await read(a,table,rowId)
-    return {actor:a,table,id:rowId,before,want,reply,after,reopened,adminFresh:true,actorFresh:true,
+    return {actor:a,table,id:rowId,before,want,reply:{id:rowId,...reply},after,reopened:{id:rowId,...reopened},adminFresh:true,actorFresh:true,
       ...(direct&&fault!=='no direct proof'&&!(fault==='no direct W1'&&key==='W1')?
-        {direct:contents(table,a,rowId)}:{})}
+        {direct:{id:rowId,...contents(table,a,rowId)}}:{})}
   }
   const flow=async name=>{
     const msg=name==='M1'
     const db='Microsoft Dataverse',teams='Microsoft Teams'
     const connectors=msg?[db,teams]:[db]
-    for(const connector of connectors) if(!live.connection.some(x=>x.name===connector)){
-      await guards.A.personal()
-      const row={name:connector,id:next(),account:'A',approvedBy:'owner',approvedAt:'2026-12-15T01:00:00Z'}
-      live.connection.push(row)
-      remember(w,[{...row,kind:'connection',operation:'approved'}])
+    const account=msg?'A':'caller'
+    for(const connector of connectors) if(!live.connection.some(x=>x.name===connector&&x.account===account)){
+      await guards.A.approveConnection(()=>{
+        live.connection.push({name:connector,id:next(),account,approvedBy:'owner',approvedAt:'2026-12-15T01:00:00Z'})
+        return true
+      })
     }
-    const connections=()=>live.connection.filter(x=>connectors.includes(x.name)).map(({name,...c})=>({...c,connector:name}))
+    const connections=()=>live.connection.filter(x=>connectors.includes(x.name)&&x.account===account)
+      .map(({name,...c})=>({...c,connector:name}))
     const [data,chat]=connections()
     const group=name==='C1'?[[day,'change']]:[[day,'change'],[item,'create'],...Array.from({length:5},()=>[event,'create'])]
     const sheet={kind:msg?'message':'data',owner:'A',try:name,solution:live.solution[0].id,
@@ -501,7 +504,7 @@ export async function simulate({scripts,makePage,source,fault,until,interruptRem
     startPages,fixtures,flow,api,reopen,probe,remove,failure:trace,
     async record(row){
       await record(row)
-      if(until&&row.id===until) throw new Refusal('INTERRUPTED')
+      if(until&&row.id===until&&row.status!=='FAILED') throw new Refusal('INTERRUPTED')
     },
     armed:()=>{w.waiting=true;armed()},
     now:()=>++clock,evidence:[],inventoryNow:()=>guards.A.inventory(),makeTables:o=>makeTables(w,o),

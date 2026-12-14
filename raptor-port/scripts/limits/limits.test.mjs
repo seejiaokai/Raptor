@@ -349,13 +349,13 @@ test('P8 all sign-in hops including redirects, return and reply stay silent',() 
   assert.equal(files.length,1)
 })
 
-// The inventory and stage commits are checked separately. No intervening call at
-// the last account check is permitted, even a second inventory read.
+// Only synchronous local verification may follow the final account check.
 test('S14 all sends use the fresh checks in order',async () => {
   const w = await staged('empty')
   const checks = ['private','git','config']
   const account = ['json','words']
   const before = ['discovery','locate',...account]
+  const final = ['git','config']
   const after = ['send',...account,'config','git']
   const commands = [['init'],['bring-in'],...tables.map(t => ['add-table',t]),['add-identity-query'],
     ['approve-generated'],first,['verify'],['share','B'],['check']]
@@ -368,13 +368,13 @@ test('S14 all sends use the fresh checks in order',async () => {
     const expected = [...checks]
     if (op === 'push') expected.push('build',...checks)
     if (send || ['check','verify'].includes(op)) expected.push(...before)
-    if (send) expected.push(...after)
+    if (send) expected.push(...final,...after)
     if (op === 'verify') expected.push('proof')
     const actual = w.events.filter(e => !['inventory','commit'].includes(e))
     assert.deepEqual(actual.slice(0,expected.length),expected,op+' reached without the ordered checks')
     assert.equal(w.sends.length,Number(send))
     if (send) {
-      assert.deepEqual(w.events.slice(w.events.indexOf('send')-2,w.events.indexOf('send')+5),[...account,...after])
+      assert.deepEqual(w.events.slice(w.events.indexOf('send')-4,w.events.indexOf('send')+5),[...account,...final,...after])
       assert.equal(w.sends[0].opts.env.PA_CLI_ENVIRONMENT_ID,id(1))
     }
   }

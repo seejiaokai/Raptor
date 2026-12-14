@@ -101,9 +101,12 @@ async function observe(io,binding) {
     need(matches.length === 1,mismatch)
     const row = matches[0]
     need(users.filter(u => u.user === row.user).length === 1,mismatch)
-    // An absent C address can wait for propagation. A conflicting one cannot.
+    // Directory identity is fixed. C's new sign-in name can still be propagating.
     accounts[letter] = { profile:letter, directory:expected, user:row.user, signin:row.signin ?? null }
-    if (letter === 'C') accounts.C.email = row.email ?? null
+    if (letter === 'C') {
+      if (row.signin !== v.LT_C_SIGNIN) accounts.C.signin = null
+      accounts.C.email = row.email ?? null
+    }
   }
   const pins = { destination, accounts, settings:extended(v) }
   validate(v,pins)
@@ -229,14 +232,34 @@ export function remember(io,items) {
   io.store.put('ledger',ledger)
 }
 
-export function checkedInventory(raw) {
+export function installPending(io) {
+  return ['started','partial-confirmed'].includes(io.store.get('installation')?.status)
+}
+
+// Keep a second list of expected local identities. A missing ledger entry
+// must never be interpreted as proof that cleanup is complete.
+export function recordLocal(io,item) {
+  const expected=io.store.get('local')??[]
+  if(!expected.some(x=>same(x,item))) io.store.put('local',[...expected,item])
+  const ledger=list(io)
+  const old=ledger.find(x=>same(x,item))
+  if(old?.removed) {
+    // Reopening a profile at the same path creates a new cleanup obligation.
+    delete old.removed
+    io.store.put('ledger',ledger)
+  } else remember(io,[item])
+}
+
+export function checkedInventory(raw,onlyApps=false) {
   const copy=structuredClone(raw)
-  for(const key of groups) {
+  for(const key of onlyApps?['app']:groups) {
+    const code=onlyApps?'APP_DELTA':'INVENTORY'
     const set=copy?.[key]
-    need(Array.isArray(set) && set.every(x=>GUID.test(x.id) && typeof x.name==='string' && x.name.trim()
+    need(Array.isArray(set) && set.every(x=>typeof x?.id==='string' && GUID.test(x.id) && typeof x.name==='string' && x.name.trim()
       && (key!=='app'||(GUID.test(x.owner)&&x.version!=null&&x.modified!=null))
-      && (key!=='flow'||typeof x.on==='boolean')),'INVENTORY')
-    need(new Set(set.map(x=>x.id.toLowerCase())).size===set.length,'INVENTORY')
+      && (key!=='flow'||typeof x.on==='boolean')),code)
+    for(const x of set) x.id=x.id.toLowerCase()
+    need(new Set(set.map(x=>x.id.toLowerCase())).size===set.length,code)
     set.sort((a,b)=>a.id.localeCompare(b.id))
   }
   return copy
@@ -246,6 +269,6 @@ export function gateOf(io) {
   const g=io.store.get('gate')
   need(g?.answer==='A' && g.hisWords?.trim()==='A' && g.answeredOn?.trim() && g.evidence?.defaultAccount==='personal' &&
     g.evidence.source && g.evidence.readBy && g.evidence.date?.trim() &&
-    ['unknown','held','box-each-call'].includes(g.laterCalls),'GATE')
+    /^[a-f0-9]{64}$/.test(g.device) && ['unknown','held','box-each-call'].includes(g.laterCalls),'GATE')
   return g
 }

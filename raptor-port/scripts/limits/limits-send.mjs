@@ -6,7 +6,7 @@ import { win32 as path } from 'node:path'
 import { GUID, checkDiscovery, discoveryUrl, signinDomain, isInside, newlyListed, pickTool } from '../pa-publish-lib.mjs'
 // The approved publishing runner handles its timeout with killTree.
 export { runCommand as publishingRunner } from '../pa-publish.mjs'
-import { need, Refusal, current, digest, fingerprint, checkAuthStrong, checkPairing, tables } from './limits-lib.mjs'
+import { checkedInventory, installPending, recordLocal, need, Refusal, current, digest, fingerprint, checkAuthStrong, checkPairing, tables } from './limits-lib.mjs'
 import { canonical, sweep, outcome, privateNote } from './limits-privacy.mjs'
 
 const config = 'power.config.json'
@@ -82,15 +82,9 @@ function parseConfig(text,pins) {
   return c
 }
 
-function checkedInventory(rows) {
-  need(Array.isArray(rows) && rows.every(a => typeof a.id === 'string' && GUID.test(a.id) && GUID.test(a.owner) &&
-    typeof a.name === 'string' && a.name && a.version != null && a.modified != null),'APP_DELTA')
-  const copy = rows.map(({id,name,owner,version,modified}) => ({ id:id.toLowerCase(),name,owner,version,modified }))
-  need(new Set(copy.map(a => a.id)).size === copy.length,'APP_DELTA')
-  return copy.sort((a,b) => a.id.localeCompare(b.id))
-}
+const appList=rows=>checkedInventory({app:rows},true).app
 const find = (rows,id) => rows.find(a => a.id === id?.toLowerCase())
-const ours = (row,v) => row && row.name === title && row.owner === v.PA_ADMIN_OBJECT_ID
+const ours = (row,v) => row && row.name === title && row.owner.toLowerCase() === v.PA_ADMIN_OBJECT_ID.toLowerCase()
 
 function checkTarget(c,s,apps) {
   if (s.pin) need(c.appId === s.pin,change)
@@ -215,17 +209,23 @@ function inspectBuild(io,pins,s,files) {
 // A first publish has two baselines if setup already created the app. Its
 // creation is measured from before setup. Its update is measured from the
 // inventory immediately before the send, with every other app unchanged.
-function ledger(io,rows,operation) {
+function ledger(io,rows,operation,confirmedId) {
   const list = io.store.get('ledger') ?? []
-  for (const row of rows) if (!list.some(x => x.kind === 'app' && x.id === row.id)) {
-    list.push({ kind:'app', id:row.id, name:row.name, operation })
+  for (const row of rows) {
+    let item=list.find(x=>x.kind==='app' && x.id===row.id)
+    if(!item) {
+      item={kind:'app',id:row.id,name:row.name,operation,unconfirmed:true}
+      list.push(item)
+    }
+    // A namesake is evidence for reconciliation, never a delete permit.
+    if(row.id===confirmedId?.toLowerCase()) delete item.unconfirmed
   }
-  io.store.put('ledger',list)
+  if(rows.length) io.store.put('ledger',list)
 }
 function delta(io,before,after,v,id,operation) {
   const fresh = after.filter(a => !find(before,a.id))
   const matches = fresh.filter(a => ours(a,v))
-  if (matches.length > 1) ledger(io,matches,operation)
+  ledger(io,matches,operation)
   need(before.every(a => equal(a,find(after,a.id))) && fresh.length <= 1,'APP_DELTA')
   if (fresh.length) need(matches.length === 1 && fresh[0].id === id?.toLowerCase(),'APP_DELTA')
   return fresh[0]
@@ -239,7 +239,7 @@ function ensureInventory(s,apps,v) {
 function finishFirst(io,s,j,apps,c,tree) {
   const row = delta(io,j.original,apps,j.admin,c.appId,'push')
   need(row,outstanding)
-  ledger(io,[row],'push')
+  ledger(io,[row],'push',c.appId)
   s.pin = c.appId
   s.published = j.approved
   s.inventory = apps
@@ -259,6 +259,15 @@ function unchangedExceptId(tree,s,raw,c,j) {
 
 function reconcile(io,s,j,apps,tree,raw,pins) {
   need(j?.status === 'started' && equal(j.approved,s.approved) && j.settings === fingerprint(pins),outstanding)
+  const fresh=apps.filter(a=>!find(j.before,a.id)&&ours(a,pins.values))
+  ledger(io,fresh,j.op)
+  if(j.op==='init') {
+    need(fresh.length,outstanding)
+    need(raw,'APP_DELTA')
+    return finishInit(io,s,j,apps,tree,raw,pins)
+  }
+  need(!j.changedBuild,moved)
+  verifyBuild(io,j)
   const c = parseConfig(raw,pins)
   if (s.pin) {
     need(c.appId === s.pin && equal(s.inventory,apps) && equal(s.published,j.approved),outstanding)
@@ -323,14 +332,43 @@ async function prepare(io,pins,paths) {
   return { call,account }
 }
 
+function finishInit(io,s,j,latest,tree,raw,pins) {
+  const c=parseConfig(raw,pins)
+  need(tree.local && !tree.head && tree.files[config]===raw,moved)
+  need(newlyListed('',Object.keys(tree.files).join('\n')).every(k=>k===config),'UNEXPECTED_FILE')
+  need(!find(j.before,c.appId),'APP_EXISTS')
+  const created=delta(io,j.before,latest,pins.values,c.appId,'init')
+  if(created) {
+    ledger(io,[created],'init',c.appId)
+    s.created=c.appId
+  }
+  Object.assign(s,{hosting:pins.values.LT_HOSTING_APP_ID,original:j.before,inventory:latest,settings:j.settings,
+    initialId:c.appId||null,initialConfig:digest(raw)})
+  recorded(io,s,tree)
+  io.store.put('journal',{...j,status:'done'})
+}
+function verifyBuild(io,ctx) {
+  if(ctx.build) need(hashFiles(io.buildFiles())===ctx.build,moved)
+}
 async function send(io,ctx,tool,args) {
   await tool.account()
+  // The account queries may take time. Close the gap with synchronous
+  // reads of the actual staged bytes immediately before the call.
+  const final=io.git()
+  clean(final)
+  need(final.head===ctx.head && hashFiles(final.files)===ctx.tree && io.config()===ctx.raw,moved)
+  verifyBuild(io,ctx)
   ctx.started = true
   let reply, error
   try { reply = await tool.call(args) } catch (e) { error = e }
   // Always perform ALL three postconditions, even on timeout or error.
   let problem, raw, tree
-  try { await tool.account() } catch (e) { problem = e }
+  try { verifyBuild(io,ctx) }
+  catch {
+    problem = new Refusal(moved)
+    if(ctx.journal) io.store.put('journal',{...ctx.journal,changedBuild:true})
+  }
+  try { await tool.account() } catch (e) { problem ??= e }
   try { raw = io.config() } catch { problem ??= new Refusal(change) }
   try { tree = io.git() } catch { problem ??= new Refusal(moved) }
   io.save(privateNote(error ? error.message : JSON.stringify(reply),ctx.privateValues))
@@ -342,7 +380,7 @@ async function send(io,ctx,tool,args) {
 
 async function execute(io,cmd,ctx) {
   const { op,arg,first,addition } = cmd
-  need(io.store.get('installation')?.status !== 'started','INSTALL_OUTSTANDING')
+  need(!installPending(io),'INSTALL_OUTSTANDING')
   const paths = folders(io)
   const pins = current(io)
   const v = pins.values
@@ -354,8 +392,10 @@ async function execute(io,cmd,ctx) {
   const tree = io.git()
   const raw = io.config()
   ctx.head = tree.head
+  ctx.raw=raw
+  ctx.tree=hashFiles(tree.files)
   let apps
-  try { apps = checkedInventory(await io.apps()) }
+  try { apps = appList(await io.apps()) }
   catch (e) {
     if (op === 'reconcile') throw new Refusal(outstanding)
     throw e
@@ -405,8 +445,11 @@ async function execute(io,cmd,ctx) {
     need(first || s.pin,'APP_ID_NOT_FROM_INIT')
     need(s.approved && (s.approved.commit === tree.head && s.approved.tree === s.tree),'NOT_APPROVED')
     generated(io,s,tree.files,pins)
+    const folder=path.join(paths[0],'dist')
+    recordLocal(io,{kind:'build',name:'dist',id:folder,operation:'build'})
     const built = await io.build(tree.head)
     inspectBuild(io,pins,s,built)
+    ctx.build=hashFiles(built)
     const again = current(io)
     need(equal(pins,again) && equal(s,io.store.get('state')),moved)
     hosting(io,again.values)
@@ -416,7 +459,7 @@ async function execute(io,cmd,ctx) {
     checkTarget(parseConfig(reread,again),s,apps)
     need(reread === raw,change)
     need(after.head === tree.head && hashFiles(after.files) === s.tree,moved)
-    need(equal(apps,checkedInventory(await io.apps())),'APP_DELTA')
+    need(equal(apps,appList(await io.apps())),'APP_DELTA')
   }
   if (op === 'verify' || op === 'share') {
     need(!s.approved?.inert,'INERT')
@@ -447,16 +490,17 @@ async function execute(io,cmd,ctx) {
   const sender = op==='add-flow' ? { account:tool.account, call:input=>io.addFlow(input) } : tool
   let journal
   if (op === 'init') io.store.put('initial',apps)
-  if (first) {
-    journal = { status:'started', before:apps, original:j?.status === 'released' ? j.original : s.original,
+  if (first || op==='init') {
+    journal = { op,build:ctx.build,status:'started', before:apps, original:j?.status === 'released' ? j.original : s.original,
       admin:{ PA_ADMIN_OBJECT_ID:v.PA_ADMIN_OBJECT_ID }, approved:s.approved, config:raw,
       settings:fingerprint(pins), attempt:fingerprint([io.now(),apps,s.head,j?.attempt]), released:j?.status === 'released' }
+    ctx.journal=journal
     io.store.put('journal',journal)
   }
   let sent
   try { sent = await send(io,ctx,sender,args) }
   catch (e) {
-    if (first && !ctx.started) io.store.put('journal',j ?? { status:'not sent' })
+    if (journal && !ctx.started) io.store.put('journal',j ?? { status:'not sent' })
     throw e
   }
   const { tree:after,raw:result,reply } = sent
@@ -475,18 +519,9 @@ async function execute(io,cmd,ctx) {
   }
   if (!first && !addition && op !== 'init') need(raw === result,change)
   const c = parseConfig(result,pins)
-  const latest = checkedInventory(await io.apps())
+  const latest = appList(await io.apps())
   if (op === 'init') {
-    need(newlyListed('',Object.keys(after.files).join('\n')).every(k => k === config),'UNEXPECTED_FILE')
-    need(!find(apps,c.appId),'APP_EXISTS')
-    const created = delta(io,apps,latest,v,c.appId,'init')
-    if (created) {
-      ledger(io,[created],'init')
-      s.created = c.appId
-    }
-    Object.assign(s,{ hosting:v.LT_HOSTING_APP_ID, original:apps, inventory:latest, settings:fingerprint(pins),
-      initialId:c.appId || null, initialConfig:digest(result) })
-    recorded(io,s,after)
+    finishInit(io,s,journal,latest,after,result,pins)
   } else if (first) {
     unchangedExceptId(after,s,result,c,journal)
     finishFirst(io,s,journal,latest,c,after)
@@ -525,7 +560,18 @@ export async function run(argv,io) {
   try {
     const cmd = argsOf(argv)
     if (cmd.op === 'share') letter = cmd.arg
-    await io.store.lock(() => execute(io,cmd,ctx))
+    await io.store.lock(async()=>{
+      try {await execute(io,cmd,ctx)}
+      catch(e) {
+        if(ctx.started && ctx.journal) {
+          const j=ctx.journal
+          // Leave the attempt open even when this inventory cannot be read.
+          const after=appList(await io.apps())
+          ledger(io,after.filter(a=>!find(j.before,a.id)&&ours(a,j.admin)),j.op)
+        }
+        throw e
+      }
+    })
   } catch (e) {
     code = e instanceof Refusal || e?.code === 'LOCKED' ? e.code : 'INTERNAL'
     status = ctx.started || (argv?.[0] === 'reconcile' && code === 'APP_DELTA') ? 'FAILED' : 'STOPPED'

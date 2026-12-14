@@ -45,7 +45,7 @@ export function world() {
   const apps = [{ ...app, id: id(6), name: 'Hosting' }, { ...app, id: id(8), name: 'Existing' }]
   const io = {
     events, sends, logs, results, store, profiles, users, privateValues, files, source, inventory: apps,
-    paths: { stage: 'D:/practice/harness', source: 'D:/practice/source', project: 'C:/project',
+    paths: { stage: 'D:/raptor-work/398-db-limits/example/harness', source: 'D:/practice/source', project: 'C:/project',
       hosting: 'C:/hosting', tools: 'D:/practice/tools' },
     parents: () => false, realpath: p => p, now: () => 10000,
     readPrivate() { events.push('private'); return Object.entries(privateValues).map(([k,v]) => k+'='+v).join('\n') },
@@ -62,6 +62,7 @@ export function world() {
     copy: entries => Object.assign(files, entries),
     commit() { events.push('commit'); io.head = fileHash(files); io.dirty = false; return io.head },
     output: { 'index.html': '<main></main>' },
+    buildFiles:()=>({...io.output}),
     build() { events.push('build'); io.onBuild?.(); return { ...io.output } },
     refuse: ['fictional-private-entry'],
     discover() { events.push('discovery'); return JSON.stringify({ issuer: 'https://login.microsoftonline.com/'+id(2)+'/v2.0' }) },

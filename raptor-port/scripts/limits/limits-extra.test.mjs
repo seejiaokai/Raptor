@@ -1,3 +1,4 @@
+import { tmpdir } from 'node:os'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync } from 'node:fs'
@@ -38,7 +39,7 @@ test('S5 an app made during setup is traced before the first push',async () => {
   await good(w,...first)
   assert.equal(w.inventory.length,3)
   assert.equal(w.store.get('state').pin,app.id)
-  assert.equal(w.store.get('ledger').length,1)
+  assert.equal(w.store.get('ledger')?.filter(x=>x.kind==='app').length,1)
 })
 test('S17 two empty readings and a recorded release still catch a late first app',async () => {
   const w = await staged()
@@ -54,7 +55,7 @@ test('S17 two empty readings and a recorded release still catch a late first app
   await good(w,'reconcile')
   w.after = () => { w.inventory.push({ ...app,id:id(33) }) }
   assert.equal((await w.command(...first)).code,'APP_DELTA')
-  assert.equal(w.store.get('ledger').length,2)
+  assert.equal(w.store.get('ledger')?.filter(x=>x.kind==='app').length,2)
   assert.equal(w.store.get('state').pin,undefined)
 })
 test('S17 an unreadable inventory is inconclusive', async () => {
@@ -66,7 +67,7 @@ test('S17 an unreadable inventory is inconclusive', async () => {
   assert.equal(w.store.get('journal').status,'started')
 })
 test('S17 durable records survive a new instance and exclude a second holder',async () => {
-  const path = mkdtempSync('D:/raptor-work/398-db-limits/results/red/order1/storage-')
+  const path = mkdtempSync(tmpdir()+'/limits-test-')
   const one = privateStore(path), two = privateStore(path)
   await one.lock(async () => {
     one.put('journal',{status:'started'})
@@ -249,4 +250,99 @@ test('P6 host-supplied private list, runtime only',t => {
     assert.fail('REFUSAL_LIST')
   }
   assert.equal(kind,'REFUSED','the private entry escaped the refusal list')
+})
+
+test('S14 stage checked after final account reading',async()=>{
+  const w=await staged(),run=w.run
+  w.run=async(...args)=>{
+    const result=await run(...args)
+    if(args[1][0]==='auth'&&!w.sends.length) w.plant({appId:id(6)})
+    return result
+  }
+  assert.equal((await w.command(...first)).status,'STOPPED')
+  assert.equal(w.sends.length,0)
+})
+for(const when of ['before','after']) test('S14 changed build '+when,async()=>{
+  const w=await staged(),run=w.run
+  w.run=async(...args)=>{
+    if(when==='before'&&args[1][0]==='auth'||when==='after'&&args[1][1]==='push') w.output.extra='changed'
+    return run(...args)
+  }
+  assert.deepEqual(await w.command(...first),{status:when==='before'?'STOPPED':'FAILED',code:'STATE_MISMATCH'})
+  assert.equal(w.sends.length,when==='before'?0:1)
+})
+test('S5 namesake recorded but not automatically removed',async()=>{
+  const w=await staged()
+  w.after=()=>w.inventory.push({...app,id:id(999)})
+  assert.equal((await w.command(...first)).code,'APP_DELTA')
+  const deleted=[]
+  w.inventoryNow=()=>({app:w.apps(),role:[],flow:[],table:[],publisher:[],solution:[],plugin:[],connection:[]})
+  w.remove=(_,x)=>{deleted.push(x.id);w.inventory.splice(w.inventory.findIndex(a=>a.id===x.id),1)}
+  const {removeMade}=await import('./limits-guard.mjs')
+  await removeMade(w).catch(e=>assert.equal(e.code,'APP_DELTA'))
+  assert.ok(w.store.get('ledger').some(x=>x.id===id(999)))
+  assert.ok(!deleted.includes(id(999)))
+})
+test('S17 lost setup stays started through empty inventory then reconciles',async()=>{
+  const w=await staged('empty')
+  w.before=()=>{throw Error('lost')}
+  await w.command('init')
+  w.before=null
+  assert.equal((await w.command('init')).code,'PUBLISH_OUTSTANDING')
+  assert.equal((await w.command('reconcile')).code,'PUBLISH_OUTSTANDING')
+  w.plant({appId:app.id})
+  w.inventory.push({...app})
+  await good(w,'reconcile')
+  assert.equal(w.store.get('journal').status,'done')
+  assert.equal(w.sends.length,1)
+})
+test('P1 encoded private value',async()=>{
+  const w=await staged()
+  w.output['index.html']=Buffer.from(mail('one')).toString('base64')
+  assert.equal((await w.command(...first)).code,'PRIVATE_BUILD')
+  assert.equal(w.sends.length,0)
+})
+test('P8 errors never keep one-time text',async()=>{
+  const w=await staged()
+  w.before=()=>{throw Error('test.invalid/?code=ONE_TIME_CANARY')}
+  await w.command(...first)
+  assert.ok(!w.results.join('').includes('ONE_TIME_CANARY'))
+})
+test('B3 differing C sign-in waits only for E1 and switch-on',async()=>{
+  const w=world()
+  w.users[2].signin=mail('old')
+  await approve(w)
+  assert.equal(current(w).accounts.C.signin,null)
+  for(const purpose of ['E1','switch-on']) assert.throws(()=>current(w,purpose),{code:'UNCONFIRMED'})
+})
+test('L3 a listen failure does not prove the lock is held',async t=>{
+  const {Server}=await import('node:net')
+  t.mock.method(Server.prototype,'listen',function(){this.emit('error',{code:'EACCES'})})
+  await assert.rejects(privateStore(tmpdir()).lock(()=>{}),{code:'PRIVATE'})
+})
+
+
+test('S14 changed output at first publish cannot be reconciled as reviewed',async()=>{
+  const w=await staged()
+  w.after=()=>{w.output.extra='changed'}
+  await w.command(...first)
+  assert.notEqual((await w.command('reconcile')).status,'DONE')
+  assert.equal(w.store.get('state').pin,undefined)
+})
+test('S17 lost setup reconciles the app list before missing config',async()=>{
+  const w=await staged('empty')
+  w.before=()=>{throw Error('lost')}
+  await w.command('init')
+  w.inventory.push({...app})
+  assert.equal((await w.command('reconcile')).code,'APP_DELTA')
+  assert.equal(w.store.get('ledger')[0].id,app.id)
+})
+
+test('S17 uncertain setup prevents a false cleanup report',async()=>{
+  const w=await staged('empty')
+  w.before=()=>{throw Error('lost')}
+  await w.command('init')
+  const {removeMade}=await import('./limits-guard.mjs')
+  w.inventoryNow=()=>({app:w.apps(),role:[],flow:[],table:[],publisher:[],solution:[],plugin:[],connection:[]})
+  await assert.rejects(removeMade(w),{code:'PUBLISH_OUTSTANDING'})
 })

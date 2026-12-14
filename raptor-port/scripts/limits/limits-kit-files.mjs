@@ -1,7 +1,7 @@
 // Private file names, program vocabulary and reviewed digests are data on D.
 // No project or hosting tree is scanned to find them.
 import { win32 as path } from 'node:path'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { readdirSync, readFileSync, lstatSync, realpathSync, writeFileSync, mkdirSync } from 'node:fs'
 import { isDeepStrictEqual as equal } from 'node:util'
@@ -39,7 +39,7 @@ export function rootOf(io) {
     for(const dir of [p,io.realpath(p)]) need(!isInside(path.normalize(folder),path.normalize(dir))&&
       !isInside(path.normalize(dir),path.normalize(folder)),'FOLDER')
   }
-  need(!io.parents(folder).some(name=>/^(?:power\.config\.json|Directory\.Build\..*|global\.json|nuget\.config)$/i.test(name)),
+  need(!io.parents(folder).some(name=>/^(?:power\.config\.json|Directory\.(?:Build|Packages|Solution)\..*|global\.json|nuget\.config)$/i.test(name)),
     'PARENT_CONFIG')
   return folder
 }
@@ -61,6 +61,7 @@ export function readZones(io,s,pin,phase='run') {
       !Object.keys(s.sources).some(k=>k.toLowerCase()===lower),'ZONE')
   }
   const files=io.tree()
+  need(!Object.keys(files).some(k=>/^(?:Directory\.(?:Build|Packages|Solution)\..*|global\.json|nuget\.config)$/i.test(k)),'PARENT_CONFIG')
   const forbidden=new Set(['power.config.json','package.json','node_modules',...s.forbidden].map(x=>x.toLowerCase()))
   for(const name of Object.keys(files)) {
     need(safePath(name),'ZONE')
@@ -108,13 +109,36 @@ export function checkLock(raw,deps) {
   need(deps.filter(x=>x.kind==='direct').every(x=>seen.has(x.name)),'LIBRARY')
 }
 
-export function runDirect(program,args,{cwd,env,interactive=false}) {
+export async function runDirect(program,args,{cwd,env,interactive=false,timeout=120000}) {
   need(path.isAbsolute(program)&&isInside(program,cwd)&&path.basename(program).toLowerCase()==='dotnet.exe' &&
     (!interactive||process.stdin.isTTY&&process.stdout.isTTY),'CONSOLE')
-  const result=spawnSync(program,args,{cwd,env,shell:false,windowsHide:!interactive,
-    stdio:[interactive?'inherit':'ignore','pipe','pipe'],encoding:'utf8',maxBuffer:16*1024*1024})
-  need(!result.error && !result.signal,'TOOL')
-  return {status:result.status,stdout:result.stdout,stderr:result.stderr}
+  return new Promise(resolve=>{
+    const child=spawn(program,args,{cwd,env,shell:false,windowsHide:!interactive,
+      stdio:[interactive?'inherit':'ignore','pipe','pipe']})
+    const output={stdout:'',stderr:'',timedOut:false}
+    let size=0,failed=false
+    function stop() {
+      if(child.pid&&process.platform==='win32') {
+        spawnSync(path.join(process.env.SystemRoot,'System32','taskkill.exe'),
+          ['/pid',String(child.pid),'/T','/F'],{windowsHide:true,stdio:'ignore',timeout:10000})
+      }
+      child.kill('SIGKILL')
+    }
+    const timer=setTimeout(()=>{output.timedOut=true;stop()},timeout)
+    for(const key of ['stdout','stderr']) child[key].setEncoding('utf8').on('data',chunk=>{
+      if(failed) return
+      size+=Buffer.byteLength(chunk)
+      if(size>16*1024*1024) {failed=true;stop();return}
+      if(interactive) process[key].write(chunk)
+      output[key]+=chunk
+    })
+    child.on('error',()=>{failed=true})
+    // Keep the making lock until the child and its streams actually close.
+    child.once('close',(status,signal)=>{
+      clearTimeout(timer)
+      resolve({...output,status:failed||signal||output.timedOut?1:status})
+    })
+  })
 }
 export function windowsStatus() {
   const result=spawnSync(path.join(process.env.SystemRoot,'System32','dsregcmd.exe'),['/status'],
@@ -134,7 +158,7 @@ export function diskKit(folder,results) {
     console:Boolean(process.stdin.isTTY && process.stdout.isTTY),
     parents(){
       const names=[]
-      for(let dir=path.dirname(root);;dir=path.dirname(dir)){
+      for(let dir=root;;dir=path.dirname(dir)){
         names.push(...readdirSync(dir))
         if(dir===path.dirname(dir)) return names
       }
