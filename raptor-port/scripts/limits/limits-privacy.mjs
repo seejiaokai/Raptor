@@ -15,6 +15,8 @@ const codes = new Set(`
   LOOK IDENTITY INSTALL_OUTSTANDING INSTALL_INTERRUPTED AFTER_TABLE AFTER_TWO AFTER_PUBLISHER
   AFTER_SOLUTION AFTER_ROLE AFTER_TIME AFTER_PLUGIN AFTER_APP AFTER_FLOW AFTER_CONNECTION
   REQUEST HOST INTERRUPTED HIS_CLICK UNROUTED REDIRECT_ON_CHANGE HOPS TARGET ROW FLOW_ON REMOVAL_INTERRUPTED
+  PERMISSION_TABLE RIGHTS SWITCH ROLE_STATE NOT_SHOWN DIRECT_ACCESS SINGLES BASELINE
+  APPROVAL CONNECTOR RECIPIENT CONNECTION AUTHORITY STARTERS TRIGGER ACTIONS DEFINITION FLOW_STATE ROUTE CAP
 `.trim().split(/\s+/))
 const number = n => Number.isSafeInteger(n) && n >= 0
 const account = a => ['A','B','C'].includes(a)
@@ -37,6 +39,10 @@ function checked(row,rules,code) {
     result[key] = value
   }
   return result
+}
+export function tryRecord(id,path,row) {
+  need(tries.includes(id)&&routes.includes(path),'REPORT')
+  return {...row,id,route:path}
 }
 export function report(rows) {
   need(Array.isArray(rows) && rows.length === tries.length,'REPORT')

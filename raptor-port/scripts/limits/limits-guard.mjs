@@ -3,6 +3,7 @@
 // own made-up capture and refusal tests before it can pass.
 import { isDeepStrictEqual as equal } from 'node:util'
 import { chromium } from 'playwright'
+import { authorizedFlow } from './limits-flows.mjs'
 import { GUID } from '../pa-publish-lib.mjs'
 import { checkPairing, current, fingerprint, need, Refusal, tables, parseLimitsPrivate } from './limits-lib.mjs'
 import { recorder, tries, canonical } from './limits-privacy.mjs'
@@ -21,12 +22,15 @@ const list=io=>io.store.get('ledger')??[]
 const same=(a,b)=>a.kind===b.kind && a.id===b.id && a.name===b.name
 export function remember(io,items) {
   const ledger=list(io)
+  // V1 adds thousands of rows at each boundary.
+  const index=new Map(ledger.map(x=>[x.kind+':'+x.id,x]))
   for(const item of items) {
     need(kinds.includes(item.kind)||item.kind==='row','TARGET')
     need(item.operation && item.name && item.id,'TARGET')
-    const old=ledger.find(x=>x.kind===item.kind && x.id===item.id)
+    const key=item.kind+':'+item.id
+    const old=index.get(key)
     if(old) need(same(old,item),'TARGET')
-    else ledger.push(item)
+    else { ledger.push(item); index.set(key,item) }
   }
   io.store.put('ledger',ledger)
 }
@@ -61,6 +65,7 @@ export async function openProfile(io,letter,folder) {
     return {guard:instance,page:context.pages()[0],close:()=>context.close()}
   } catch(e) { await context.close(); throw e }
 }
+const allowedIds=values=>new Set(values.filter(id=>GUID.test(id)).map(id=>id.replaceAll('-','').toLowerCase()))
 function cleanIds(data,allowed,pins) {
   function destinationFields(value) {
     if(!value || typeof value!=='object') return
@@ -74,7 +79,8 @@ function cleanIds(data,allowed,pins) {
   }
   destinationFields(data)
   let text=canonical(JSON.stringify(data)).replace(/[.{}-]/g,'')
-  for(const id of allowed) if(GUID.test(id)) text=text.replaceAll(id.replaceAll('-','').toLowerCase(),' ')
+  const ids=allowed instanceof Set?allowed:allowedIds(allowed)
+  text=text.replace(/[0-9a-f]{32}/gi,id=>ids.has(id)?' ':id)
   need(!/[0-9a-f]{32}|:\/\//i.test(text),'UNKNOWN_ID')
 }
 function practice(io,pins,letter,op,t) {
@@ -87,20 +93,34 @@ function practice(io,pins,letter,op,t) {
   if(t.dropReplyOnce) need(t.try==='C4' && op==='create','REQUEST')
   const ledger=list(io)
   const ids=Object.values(pins.accounts).flatMap(a=>[a.directory,a.user])
-  for(const r of t.rows) {
+  const permitted=allowedIds([...ids,...ledger.filter(x=>x.kind==='row' && !x.removed &&
+    (x.try===t.try||x.fixture===true)).map(x=>x.id)])
+  const writes=op==='start flow'?t.rows[0].data?.rows:t.rows
+  if(op==='start flow') {
+    const outer=t.rows[0]
+    need(outer.action===op&&outer.table===tables[0]&&equal(Object.keys(outer).sort(),['action','data','id','table'])&&
+      Array.isArray(writes)&&writes.length&&equal(Object.keys(outer.data),['rows']),'ROW')
+    need(['B','C'].includes(letter)&&['C1','C3'].includes(t.try)&&
+      ledger.some(x=>x.kind==='flow'&&!x.removed&&x.id===outer.id&&x.callable===true&&x.try===t.try),'ROW')
+    const steps=ledger.find(x=>x.kind==='flow'&&x.id===outer.id).actions
+    need(writes.every(r=>tables.includes(r.table)),'TABLE')
+    need(equal(steps,writes.map(r=>[r.table,r.action])),'ACTIONS')
+  }
+  for(const r of writes) {
     need(tables.includes(r.table),'TABLE')
     need(Object.keys(r).every(k=>['table','action','id','data'].includes(k)),'ROW')
-    need(['create','change','delete','start flow'].includes(r.action) &&
-      (op==='grouped save'?r.action!=='start flow':r.action===(op==='seed rows'?'create':op)),'ROW')
-    if(r.action==='start flow') {
-      need(ledger.some(x=>x.kind==='flow'&&x.id===r.id&&x.callable===true&&x.try===t.try),'ROW')
-    } else if(r.action!=='create') {
+    need(['create','change','delete'].includes(r.action) &&
+      (op==='grouped save'||op==='start flow'||r.action===(op==='seed rows'?'create':op)),'ROW')
+    if(r.action!=='create') {
       need(ledger.some(x=>x.kind==='row' && x.id===r.id && x.name===r.table &&
         (x.try===t.try||x.fixture===true) && !x.removed),'ROW')
     } else if(r.id) need(t.try==='C2' && GUID.test(r.id),'ROW')
-    cleanIds(r.data??{},[...ids,...ledger.filter(x=>x.kind==='row' && !x.removed &&
-      (x.try===t.try||x.fixture===true)).map(x=>x.id)],pins)
+    cleanIds(r.data??{},permitted,pins)
   }
+}
+function createdRows(op,target) {
+  const writes=op==='start flow'?target.rows[0].data.rows:target.rows
+  return writes.filter(r=>r.action==='create')
 }
 function expected(io,pins,letter,op,t,view) {
   if(op==='switch on') current(io,'switch-on')
@@ -119,6 +139,18 @@ function expected(io,pins,letter,op,t,view) {
   const kind=op==='delete made'?t.kind:isFlow?'flow':'role'
   need(t.kind===kind && kinds.slice(0,8).includes(kind),'TARGET')
   const allowed=[...Object.values(pins.destination),...Object.values(pins.accounts).flatMap(a=>[a.directory,a.user])]
+  if(['make flow','edit flow','switch on'].includes(op)) {
+    need(authorizedFlow(io.flowPermit?.(),op,t),'DEFINITION')
+    if(t.data) {
+      const ledger=list(io).filter(x=>!x.removed)
+      need(ledger.some(x=>x.kind==='solution'&&x.id===t.data.solution),'DEFINITION')
+      allowed.push(t.data.solution)
+      for(const c of t.data.connections) {
+        need(ledger.some(x=>x.kind==='connection'&&x.id===c.id),'CONNECTION')
+        allowed.push(c.id)
+      }
+    }
+  }
   if(making) {
     need(!t.id && /^Talon .+/.test(t.name) && io.names[kind].includes(t.name),'TARGET')
   } else {
@@ -309,7 +341,7 @@ export function guard(io,letter) {
         operation:change?task.op:'read',status:reply.status()},ticket)
       if(change) {
         if(reply.status()>=200 && reply.status()<300) {
-          const creating=task.op.startsWith('make ')||rows.includes(task.op)&&task.target.rows.some(r=>r.action==='create')
+          const creating=task.op.startsWith('make ')||rows.includes(task.op)&&createdRows(task.op,task.target).length
           if(creating) task.answer=await reply.json()
         }
         task.finished=true
@@ -342,7 +374,14 @@ export function guard(io,letter) {
       expected(io,pins,letter,op,t,s)
       if(t.dropReplyOnce) need(rows.includes(op)&&!dropped.has(fingerprint(t)),'REQUEST')
       const make=op.startsWith('make ')
-      const before=make||op==='seed rows'?await inventory(page):null
+      const before=make||op==='seed rows'||op==='start flow'?await inventory(page):null
+      if(op==='start flow'){
+        const state=io.store.get('state')
+        need(state?.flows?.[t.try]===t.rows[0].id&&state.verified&&equal(state.verified,state.published)&&
+          equal(state.verified,state.approved),'NOT_VERIFIED')
+        const target=list(io).find(x=>x.kind==='flow'&&!x.removed&&x.id===t.rows[0].id)
+        need(target&&before.flow.some(y=>same({...y,kind:'flow'},target)&&y.on===true),'FLOW_STATE')
+      }
       if(make) need(!before[t.kind].some(x=>x.name===t.name),'TARGET')
       if(op==='seed rows') need(list(io).filter(x=>x.kind==='flow'&&!x.removed)
         .every(x=>before.flow.some(y=>same({...y,kind:'flow'},x)&&y.on===false)),'FLOW_ON')
@@ -361,7 +400,7 @@ export function guard(io,letter) {
           need(GUID.test(id) && diff.length===1 && diff[0].id===id && diff[0].name===t.name,'INVENTORY')
           remember(io,[{kind:t.kind,id,name:t.name,operation:op}])
         } else if(task.answer) {
-          const created=t.rows.filter(x=>x.action==='create')
+          const created=createdRows(op,t)
           const ids=task.answer.ids??[task.answer.id]
           need(ids.length===created.length && ids.every((v,i)=>GUID.test(v)&&(!created[i].id||created[i].id===v)),'ROW')
           remember(io,created.map((r,i)=>({kind:'row',name:r.table,id:ids[i],try:t.try,operation:op})))

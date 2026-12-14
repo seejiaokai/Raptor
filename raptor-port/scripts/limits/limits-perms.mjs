@@ -1,0 +1,141 @@
+import { isDeepStrictEqual as equal } from 'node:util'
+import { tables } from './limits-lib.mjs'
+import { tries } from './limits-privacy.mjs'
+
+const [day,item,event]=tables
+const rights=(all='',own='')=>Object.fromEntries([...all.split(' ').filter(Boolean).map(k=>[k,'all']),
+  ...own.split(' ').filter(Boolean).map(k=>[k,'own'])])
+const full='C R W D Ap ApTo'
+const linked='R ApTo'
+const basic=()=>rights(full)
+const levels=['none','own','append','basic']
+const roles={
+  none:{name:'Talon none',rights:{[day]:{},[item]:{},[event]:{}},allowed:'open',refused:['item']},
+  own:{name:'Talon own',rights:{[day]:rights(linked),[item]:rights('','C R W D Ap'),[event]:{}},
+    allowed:'item',refused:['other item','other item']},
+  append:{name:'Talon append',rights:{[day]:rights(linked),[item]:{},[event]:rights('R','C Ap')},
+    allowed:'event',refused:['event','event','other event','other event']},
+  basic:{name:'Talon basic',rights:{[day]:basic(),[item]:basic(),[event]:basic()},allowed:'day',refused:[]}
+}
+function entry(role,d='',i='',e='') {
+  const needs=[d,i,e].flatMap((s,n)=>s.split(' ').filter(Boolean).map(r=>[tables[n],r]))
+  return {roles:role==='each'?levels:[role],needs}
+}
+const spec={roles,ownership:{[day]:'organisation',[item]:'user',[event]:'user'},tries:{
+  G1:entry('own',linked,'C R W D Ap'),C2:entry('basic',linked,'C R Ap'),C1:entry('basic','R W'),
+  C3:{...entry('basic','R W ApTo','C Ap','C Ap'),run:true},C4:entry('own',linked,'C R Ap'),
+  K1:entry('basic','R W'),P2:entry('append',linked,'','C R Ap'),
+  U2:entry('basic','R W ApTo','C R W D Ap','C R Ap'),W1:entry('each'),T1:entry('none'),
+  V1:entry('basic','R','R','R'),M1:entry('append',linked,'','C Ap'),E1:entry('none')
+}}
+export const permissionTable=()=>structuredClone(spec)
+
+export const approximate='under an approximation of the basic role'
+const starved=code=>({code,verdict:'not tested'})
+export function checkPermissionTable(p=spec) {
+  const results={}
+  for(const key of tries) {
+    const tr=p?.tries?.[key]
+    // Compare with the independent, unexposed list too. A shortened needs
+    // list would otherwise "prove" that an incomplete role was sufficient.
+    const enough=equal(tr,spec.tries[key]) && tr.roles.every(role=>{
+      const given=p.roles?.[role]
+      return equal(given,roles[role]) && tr.needs.every(([table,r])=>given.rights[table][r])
+    })
+    results[key]=enough?{code:'OK'}:starved('RIGHTS')
+  }
+  return {code:equal(p,spec)&&tries.every(k=>results[k].code==='OK')?'OK':'PERMISSION_TABLE',results}
+}
+
+const ordinary=a=>a==='B'||a==='C'
+const text=s=>typeof s==='string'&&s.trim().length>0
+export function checkRoleState(e,x) {
+  const role=roles[x?.role]
+  if(!role?.name || !ordinary(x.actor) || !text(x.unit) || !Array.isArray(x.base) || !x.base.length ||
+    !x.base.every(n=>text(n)&&!/admin|customi[sz]er|maker|^Talon /i.test(n))) return 'ROLE_STATE'
+  const wanted=[...x.base,role.name].sort()
+  return e?.actor===x.actor && e.unit===x.unit && e.complete===true && e.directory==='none' &&
+    equal(e.base,x.base) && Array.isArray(e.direct) && equal([...e.direct].sort(),wanted) &&
+    Array.isArray(e.teams) && e.teams.every(t=>text(t?.name)&&equal(t.roles,[])) &&
+    equal(e.shares,[]) && equal(e.rights,role.rights)?'OK':'ROLE_STATE'
+}
+
+// Null means a completed query found no row. Missing evidence, a failed
+// query, and a privilege reply are different values throughout.
+export function checkProbe(op,expected,e) {
+  const no='NOT_SHOWN'
+  if(!['create','read','change','delete'].includes(op)||!['allowed','refused'].includes(expected)||
+    !ordinary(e?.actor)||!tables.includes(e.table)||!text(e.id)||e.actorFresh!==true||e.adminFresh!==true) return no
+  const {before,after,want,reply,reopened,direct}=e
+  const valid=row=>row?.id===e.id && Number.isSafeInteger(row.version)&&row.version>0 &&
+    row.data && typeof row.data==='object' && (e.table===day||ordinary(row.owner))
+  const sameRow=(a,b)=>e.table===day && a && b?equal({...a,owner:null},{...b,owner:null}):equal(a,b)
+  const read=(r,row)=>r?.status==='success' && sameRow(r.row,row)
+  const denied=r=>['privilege','empty'].includes(r?.status)&&r.row===null
+  if(op==='create'?before!==null:!valid(before)) return no
+  if(op==='delete'?want!==null:!valid(want)) return no
+  if(op==='read'&&!sameRow(want,before)) return no
+  if(op==='create'&&e.table!==day&&want.owner!==e.actor) return no
+  if(op==='change' && (e.table!==day&&want.owner!==before.owner || equal(before.data,want.data))) return no
+  if(expected==='allowed'){
+    if(!sameRow(after,want)||!read(reopened,after)||!read(reply,want)) return no
+    if(op==='change'&&after.version<=before.version) return no
+    if(direct!==undefined && (op!=='read'||!read(direct,after))) return no
+  } else {
+    if(!sameRow(after,before)) return no
+    if(op==='read'){
+      if(!denied(reply)||!denied(reopened)) return no
+      if(direct!==undefined && !denied(direct)) return read(direct,before)?'DIRECT_ACCESS':no
+    } else if(reply?.status!=='privilege'||reply.row!==null||
+      !(read(reopened,before)||denied(reopened))) return no
+  }
+  return 'OK'
+}
+
+const positive={open:'open',item:'create',event:'create',day:'change'}
+const negativeOps={none:['create'],own:['read','change'],append:['change','delete','change','delete'],basic:[]}
+export function roleControls(role){
+  const {allowed,refused}=roles[role]
+  return [[allowed,positive[allowed]],...refused.map((name,i)=>[name,negativeOps[role][i]])]
+}
+function proved(c,actor,name,op,expected) {
+  if(c?.name!==name||c.op!==op||c.e?.actor!==actor) return false
+  if(name==='open') return c.e.open===true && expected==='allowed'
+  const other=name.startsWith('other ')
+  const table=name==='day'?day:name.endsWith('item')?item:event
+  const row=op==='create'?c.e.want:c.e.before
+  return c.e.table===table && (table===day || (row?.owner!==actor)===other) &&
+    checkProbe(op,expected,c.e)==='OK'
+}
+export function checkSwitch(s) {
+  const bad='SWITCH'
+  if(checkRoleState(s?.state,s?.expected)!=='OK') return bad
+  const {actor,role}=s.expected
+  const target=roles[role]
+  const priorRole=Object.values(roles).find(r=>r.name===s.removed)
+  const fresh=(c,name,op,outcome)=>Number.isFinite(c?.opened)&&c.opened>s.changed&&proved(c,actor,name,op,outcome)
+  if(!Number.isFinite(s.changed)||s.state.direct.includes(s.removed)||(!priorRole&&s.removed!==null)||
+    !fresh(s.allowed,target.allowed,positive[target.allowed],'allowed')||
+    !Array.isArray(s.refused)||s.refused.length!==target.refused.length) return bad
+  if(!target.refused.every((name,i)=>fresh(s.refused[i],name,negativeOps[role][i],'refused'))) return bad
+  if(role==='none') return 'OK'
+  if(!Number.isFinite(s.prior?.opened)||s.prior.opened>=s.changed) return bad
+  if(role==='basic'){
+    const c=s.prior
+    if(!priorRole?.refused.some((name,i)=>name===c.name &&
+      negativeOps[levels.find(k=>roles[k]===priorRole)][i]===c.op) ||
+      !proved(c,actor,c.name,c.op,'refused')||!fresh(s.nowAllowed,c.name,c.op,'allowed')) return bad
+  } else if(!proved(s.prior,actor,target.allowed,positive[target.allowed],'refused')) return bad
+  return 'OK'
+}
+
+export const singles={
+  C3:[[day,'change'],[item,'create'],[event,'create']],
+  U2:[[day,'change'],[item,'create'],[item,'change'],[item,'delete'],[event,'create']]
+}
+export function groupReady(key,role,proofs,actor='B') {
+  const valid=Object.hasOwn(singles,key)&&spec.tries[key].roles.includes(role)&&ordinary(actor)&&
+    Array.isArray(proofs)&&singles[key].every(([table,op])=>proofs.some(p=>
+      p.role===role&&p.op===op&&p.e?.actor===actor&&p.e.table===table&&checkProbe(op,'allowed',p.e)==='OK'))
+  return valid?{code:'OK'}:starved('SINGLES')
+}

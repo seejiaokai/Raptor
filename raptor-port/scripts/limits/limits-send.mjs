@@ -14,7 +14,8 @@ const title = 'Talon limits'
 const buildPath = './dist'
 const query = 'WhoAmI'
 const additions = [...tables,query]
-const expected = Object.fromEntries(tables.map(t => [t,['generated/'+t+'.ts']]))
+const callable = ['C1','C3']
+const expected = Object.fromEntries([...tables,...callable].map(t => [t,['generated/'+t+'.ts']]))
 expected[query] = ['generated/WhoAmI.ts','descriptions/WhoAmI.json']
 const hashFiles = files => fingerprint(Object.entries(files).sort().map(([name,data]) => [name,digest(data)]))
 const bytes = value => typeof value === 'string' ? value : new TextDecoder('utf8',{ fatal:true }).decode(value)
@@ -28,9 +29,9 @@ function argsOf(argv) {
   const [op,arg] = argv
   const valid = (argv.length === 1 && ['check','init','bring-in','add-identity-query','approve-generated','push','verify','reconcile'].includes(op))
     || (argv.length === 2 && ((op === 'share' && ['B','C'].includes(arg)) ||
-      (op === 'add-table' && tables.includes(arg)) || (op === 'push' && arg === '--first')))
+      (op === 'add-flow' && callable.includes(arg)) || (op === 'add-table' && tables.includes(arg)) || (op === 'push' && arg === '--first')))
   need(valid,'ARGUMENTS')
-  return { op,arg, first:arg === '--first', addition:op === 'add-table' ? arg : op === 'add-identity-query' ? query : null }
+  return { op,arg, first:arg === '--first', addition:op === 'add-table' || op === 'add-flow' ? arg : op === 'add-identity-query' ? query : null }
 }
 export const wrongDestination = (result,expectedCode) => result?.status === 'STOPPED' &&
   ['APP_EXISTS','APP_ID_NOT_FROM_INIT','HOSTING_ID','ENVIRONMENT'].includes(expectedCode) && result.code === expectedCode
@@ -150,6 +151,14 @@ function policy(io,pins,s) {
     ...Object.values(pins.accounts).map(a => a.user),s.pin,s.initialId].filter(Boolean),
     short:signinDomain(pins.values).split('.')[0], refuse:io.refuse }
 }
+// The caller supplies only a try name. Pin the ledger identity through
+// generation, re-approval and every subsequent send.
+function flowId(io,name) {
+  const entries=(io.store.get('ledger')??[]).filter(x=>x.kind==='flow'&&!x.removed&&x.try===name)
+  const row=entries[0]
+  need(entries.length===1&&row.callable===true&&row.name==='Talon '+name&&GUID.test(row.id),'TARGET')
+  return row.id
+}
 function generated(io,s,files,pins) {
   sameSource(files,s)
   const planned = s.added.flatMap(a => expected[a])
@@ -162,6 +171,12 @@ function generated(io,s,files,pins) {
     // narrow shapes must be extended from reviewed made-up captures when
     // the generator first runs. Unknown code cannot earn approval.
     const text = canonical(raw)
+    if(callable.includes(a)) {
+      const ref=flowId(io,a)
+      need(ref===s.flows?.[a]&&raw==='export const flow = "'+Buffer.from(digest(ref),'hex').toString('base64url')+'"','GENERATED')
+      check[name]=raw
+      continue
+    }
     const declaration = a === query ? 'action' : 'table'
     const body = name.endsWith('.json') ? JSON.stringify({ name:a }) : 'export const '+declaration+' = "'+a+'"'
     need(raw === body || raw === body+'\n// '+pins.destination.url,'GENERATED')
@@ -361,10 +376,16 @@ async function execute(io,cmd,ctx) {
     need(hashFiles(tree.files) === s.tree,moved)
     need(s.settings === fingerprint(pins),moved)
     ensureInventory(s,apps,v)
+    for(const a of s.added.filter(k=>callable.includes(k))) need(flowId(io,a)===s.flows?.[a],'TARGET')
   }
 
   if (op === 'bring-in') return reviewed(io,s,tree)
-  if (addition) {
+  if (op === 'add-flow') {
+    need(s.pin && s.verified && equal(s.verified,s.published) && equal(s.verified,s.approved) &&
+      !s.approved.inert && !s.added.includes(arg),'NOT_VERIFIED')
+    s.flows={...s.flows,[arg]:flowId(io,arg)}
+    need(typeof io.addFlow==='function','TOOL')
+  } else if (addition) {
     need(s.source && !s.added.includes(addition) && (!s.approved || (s.approved.inert && s.pin)),'INCOMPLETE')
     if (addition === query) need(tables.every(t => s.added.includes(t)),'INCOMPLETE')
   }
@@ -420,7 +441,10 @@ async function execute(io,cmd,ctx) {
     }
     return
   }
-  const args = toolArgs(cmd,pins)
+  // No guessed command-line switches. The offline adapter models just
+  // this typed operation, with the same account and staging checks.
+  const args = op==='add-flow' ? {name:arg,id:s.flows[arg]} : toolArgs(cmd,pins)
+  const sender = op==='add-flow' ? { account:tool.account, call:input=>io.addFlow(input) } : tool
   let journal
   if (op === 'init') io.store.put('initial',apps)
   if (first) {
@@ -430,7 +454,7 @@ async function execute(io,cmd,ctx) {
     io.store.put('journal',journal)
   }
   let sent
-  try { sent = await send(io,ctx,tool,args) }
+  try { sent = await send(io,ctx,sender,args) }
   catch (e) {
     if (first && !ctx.started) io.store.put('journal',j ?? { status:'not sent' })
     throw e

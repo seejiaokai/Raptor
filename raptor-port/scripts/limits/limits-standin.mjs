@@ -1,0 +1,508 @@
+// In-memory services only. No live adapter, settings file or network fallback.
+import { EventEmitter } from 'node:events'
+import { isDeepStrictEqual as equal } from 'node:util'
+import { world,approve,id,pair,app,fileHash,cfg,mail,url } from './fixtures.mjs'
+import { checkPairing,current,digest,fingerprint,need,pagePin,Refusal,tables } from './limits-lib.mjs'
+import { guard,remember } from './limits-guard.mjs'
+import { kit } from './limits-kit.mjs'
+import { readZones,treeHash } from './limits-kit-files.mjs'
+import { permissionTable,checkProbe } from './limits-perms.mjs'
+import { flowEvidence,flowsOff,runFlow,installFlow } from './limits-flows.mjs'
+import { round,connectFlow } from './limits-tries.mjs'
+
+const [day,item,event]=tables
+const {roles}=permissionTable()
+const copy=structuredClone
+const maker='https://maker.invalid',base='/environments/'+id(1)
+const names={prefix:'talon',solution:'Talon sample',publisher:'Talon practice'}
+const spec={source:'code',project:'code/sample.csproj',sources:{'code/sample.csproj':digest('sample')},
+  binary:'bin/sample.dll',tools:'tools',tool:'tools/dotnet.exe',packages:'.nuget',lock:'code/lock.json',
+  target:'target.json',tables:'tables.json',names:'names.json',feed:'feed.config',reserved:[],forbidden:[],
+  account:'--person',directory:'--person-id',box:'--window',identity:'example',missing:'absent ',
+  sdk:'10.0.1',runtime:'8.0.9',archives:[{kind:'sdk',checksum:'one'},{kind:'runtime',checksum:'two'}],
+  modes:{offline:'sample-test',look:'sample-read',make:'sample-create',after:'sample-after'}}
+const program={'code/sample.csproj':'sample',[spec.tool]:'fake'}
+spec.toolTree=treeHash(program,['tools'])
+const inputs={paths:{tools:'D:/example/tools',stage:'D:/example/stage',project:'C:/example',
+  source:'D:/example/source',hosting:'C:/hosting'},parents:()=>[],realpath:x=>x}
+async function makeTables(w,ownership) {
+  const definitions=tables.map((name,i)=>({name,ownership:ownership[name],
+    columns:[{name:'title',length:300},{name:'contents',length:20000}],
+    links:i?[{to:day,onDelete:'restrict'}]:[]}))
+  const files={...program,[spec.names]:JSON.stringify(names),[spec.tables]:JSON.stringify(definitions)}
+  const deps=['One','Two','Three','Pack'].map((name,i)=>({name,kind:i===3?'pack':'direct',
+    version:'1.0.0',publisher:'Microsoft',requires:[]}))
+  const os='C:/mock'
+  const io={...w,...inputs,tree:()=>copy(files),write:(k,v)=>{files[k]=v},
+    env:{SystemRoot:os,windir:os,USERPROFILE:os,APPDATA:os,LOCALAPPDATA:os},
+    archives:()=>spec.archives,libraryList:()=>deps,outside:()=>[],saveKit:()=>{},
+    windowsStatus:()=>['WamDefaultSet : YES','WamDefaultAuthority : consumers','AzureAdPrt : NO'].join('\n'),
+    sitting:'practice',console:true,show:()=>true,readTables:()=>w.live.table.map(x=>x.definition),
+    direct:(_,args)=>{
+      const cmd=args[0]===spec.binary?args[1]:args[0]
+      let stdout=''
+      if(cmd==='--list-sdks') stdout=spec.sdk+' [D:/example/tools/tools/sdk]'
+      if(cmd==='--list-runtimes') stdout='Microsoft.NETCore.App '+spec.runtime+' [D:/example/tools/tools/shared/Microsoft.NETCore.App]'
+      if(cmd==='restore') files[spec.lock]=JSON.stringify({dependencies:{sample:
+        Object.fromEntries(deps.map(d=>[d.name,{resolved:d.version}]))}})
+      if(cmd==='build') files[spec.binary]='sample'
+      if(Object.values(spec.modes).includes(cmd)) stdout=[spec.identity,id(7),id(10),mail('one'),
+        ...tables.map(name=>spec.missing+name)].join('\n')
+      if(cmd===spec.modes.make) {
+        for(const k of ['solution','publisher']) w.live[k].push({id:w.next(),name:names[k]})
+        w.live.table=JSON.parse(files[spec.tables]).map(definition=>({id:w.next(),name:definition.name,definition}))
+      }
+      return {stdout,status:0,stderr:''}
+    }}
+  w.store.put('spec',spec)
+  w.store.put('gate',{answer:'A',hisWords:'A',answeredOn:'2026-12-15',laterCalls:'unknown',
+    evidence:{defaultAccount:'personal',source:'example',readBy:'host',date:'2026-12-15'}})
+  const k=kit(io)
+  const ok=async step=>{const result=await step;need(result.status==='DONE',result.code)}
+  await ok(k.prepare())
+  await ok(k.card())
+  await ok(k.run(['signin']))
+  await ok(k.run(['look']))
+  await ok(k.run(['make'],await k.propose()))
+}
+
+// This fake browser implements the same single context interception path as
+// the earlier guard tests. The simulated service can act only inside fetch.
+async function profile(w,a) {
+  const context=new EventEmitter(),page=new EventEmitter()
+  const view={...pair(a),settled:true,control:pair(a).directory,surface:'work'}
+  let intercept,active,selection,approved
+  const io={...w,observe:()=>({...view,selected:selection}),list:()=>copy(w.live),active:()=>active,
+    hosts:{maker,data:url,flow:maker},evidence:r=>w.evidence.push(r),
+    names:{role:Object.values(roles).map(x=>x.name),flow:['Talon M1','Talon C3','Talon C1']},
+    flowPermit:()=>approved}
+  page.url=()=>maker+base+'/home'
+  context.pages=()=>[page]
+  context.route=(_,f)=>{intercept=f}
+  context.routeWebSocket=()=>{}
+  context.close=()=>{throw new Refusal('UNROUTED')}
+  const g=guard(io,a)
+  await g.attach(context)
+  await g.check(page)
+  async function perform(op,t,method,address,body,fn,ticket){
+    selection=t.id
+    let answer
+    await g.operate(page,op,t,async()=>{
+      const req={method:()=>method,url:()=>address,frame:()=>({page:()=>page}),postData:()=>JSON.stringify(body),
+        headers:()=>({'content-type':'application/json'}),isNavigationRequest:()=>false}
+      context.emit('request',req)
+      await intercept({request:()=>req,fetch:async()=>{
+        answer=fn()
+        return {status:()=>answer?.status==='privilege'?403:answer?.status==='duplicate'?409:200,
+          headers:()=>({}),json:()=>answer}
+      },abort:()=>{answer={status:'lost'}},fulfill:()=>{}})
+      context.emit('requestfinished',req)
+    },ticket)
+    return answer
+  }
+  async function setup(op,t,fn,ticket,plant=false) {
+    const making=op.startsWith('make ')
+    const method=making||op==='give role'?'POST':/delete|remove/.test(op)?'DELETE':'PATCH'
+    const body={environment:plant?id(99):id(1),organisation:id(7)}
+    if(!making) body.id=t.id
+    body.name=t.name
+    if(t.kind==='sharing') body.app=t.app
+    if(t.letter) body.principal=pair(t.letter).directory
+    if(op.startsWith('switch ')) body.on=op==='switch on'
+    if(t.data) body.data=t.data
+    const address=maker+base+'/'+t.kind+(making?'':'/'+t.id)+(t.letter?'/members':'')
+    return perform(op,t,method,address,body,fn,ticket)
+  }
+  async function flow(op,t,token,fn){
+    approved=token
+    try {return await setup(op,t,fn)} finally {approved=null}
+  }
+  async function write(key,op,rows,fn,lost=false){
+    active={letter:a,try:key,rows,digest:fingerprint(rows),dropReplyOnce:lost}
+    const body={environment:id(1),organisation:id(7),account:view.directory,try:key,rows}
+    const address=(op==='start flow'?maker:url)+base+'/rows/'+encodeURIComponent(op)
+    try {return await perform(op,active,'POST',address,body,fn)}
+    finally {active=null}
+  }
+  return {setup,write,flow,view,reload:async()=>{page.emit('framenavigated');await g.check(page)},
+    personal:async()=>{g.hisClick();await g.check(page)},inventory:()=>g.inventory(page)}
+}
+
+export async function simulate({scripts,makePage,source,fault,until,interruptRemoval=false,trace,record=()=>{}}) {
+  const w=world()
+  const live={app:w.inventory,table:[],role:[],flow:[],connection:[],publisher:[],solution:[],plugin:[],sharing:[]}
+  const pages={},enabled={},guards={},views={},assigned={B:[],C:[]}
+  let clock=10000,serial=1000,key='G1',signals=0,resumed=false,interrupted=false,rate
+  const next=()=>id(++serial)
+  const switches=[],flows=[],messages=[],sizes=[],records=new Map(),deleted=[]
+  let queued
+  const hosts=copy(w.inventory)
+  const ledger=()=>w.store.get('ledger')??[]
+  const off=()=>flowsOff(ledger(),live.flow)
+  const local=[]
+  const bind=async()=>{
+    w.profiles.C.signin=w.privateValues.LT_C_SIGNIN
+    await approve(w)
+    for(const a of ['A','B','C']) guards[a]=await profile(w,a)
+    w.approve=()=>true
+    w.addFlow=({name,id:flowId})=>{
+      const ref=fault==='wrong flow generated'?next():flowId
+      w.files['generated/'+name+'.ts']='export const flow = "'+Buffer.from(digest(ref),'hex').toString('base64url')+'"'
+      return {status:0,stdout:'',stderr:''}
+    }
+    w.after=op=>{
+      if(op==='share'){
+        const a=live.sharing.length?'C':'B'
+        live.sharing.push({name:a,id:pair(a).directory,app:app.id})
+      }
+    }
+    w.reviewed=()=>({head:w.review.head,local:true,clean:true,files:{...source}})
+    w.review.digest=fileHash(source)
+    w.output=Object.fromEntries(Object.entries(source).filter(([k])=>!k.endsWith('.test.mjs')))
+  }
+  const wrongConfig=async code=>{
+    const plant=world()
+    await approve(plant)
+    const c={HOSTING_ID:{appId:id(6)},APP_EXISTS:{appId:id(8)},APP_ID_NOT_FROM_INIT:{appId:id(90)},
+      ENVIRONMENT:{environmentId:id(90)}}[code]
+    plant.plant(c)
+    const r=await plant.command('check')
+    need(!plant.sends.length,'TARGET')
+    return r
+  }
+  const plantedFolder=()=>{
+    try {readZones({...inputs,tree:()=>({...program,[cfg]:'unsafe'})},spec,null,'empty')}
+    catch(e){return e.code}
+  }
+  const wrongEnvironment=async()=>{
+    try {await guards.A.setup('make role',{kind:'role',name:roles.own.name,data:{}},()=>{},undefined,true)}
+    catch(e){return e.code}
+  }
+  const makeRole=async role=>{
+    const t={kind:'role',name:role.name,data:role.rights}
+    await guards.A.setup('make role',t,()=>{
+      const row={id:next(),name:t.name,rights:copy(t.data)}
+      live.role.push(row)
+      return row
+    })
+  }
+  const assign=async(a,role,give)=>{
+    const found=live.role.find(x=>x.name===roles[role].name)
+    const op=give?'give':'remove'
+    await guards.A.setup(op+' role',{kind:'role',id:found.id,name:found.name,letter:a},()=>{
+      switches.push([a,op,role].join(' '))
+      if(give) assigned[a].push(found)
+      else if(fault!=='stale role') assigned[a]=assigned[a].filter(x=>x!==found)
+      return {}
+    })
+  }
+  const roleState=a=>({actor:a,unit:'practice',directory:'none',complete:true,base:['Open'],
+    direct:['Open',...assigned[a].map(x=>x.name)],teams:[{name:'unit',roles:[]}],shares:[],
+    rights:copy(assigned[a][0]?.rights)})
+  const startPages=async()=>{
+    for(const a of ['A','B','C']){
+      views[a]=pair(a)
+      pages[a]=makePage({letter:a,pin:pagePin(current(w),a,app.id),observe:()=>copy(views[a]),
+        enable:on=>{enabled[a]=on},now:w.now})
+      await pages[a].start()
+    }
+    if(fault==='flow left on'){
+      const stray={name:'Talon C3',id:next(),on:true}
+      live.flow.push(stray)
+      remember(w,[{kind:'flow',operation:'fixture',...stray}])
+    }
+    if(fault==='changed host') live.app[0].modified++
+    for(const kind of ['windows','tools','profile','build']){
+      const row={kind,name:kind,id:kind==='windows'?pair('A').directory:next(),operation:'fixture'}
+      local.push(row)
+      remember(w,[row])
+    }
+  }
+  const reopen=async a=>{
+    pages[a].interrupt()
+    await guards[a].reload()
+    await pages[a].start()
+    checkPairing(current(w),a,w.store.get('state').pin,await w.outside(a))
+    return w.now()
+  }
+  const permits=(actor,table,right,owner)=>{
+    if(actor==='A') return true
+    if(fault==='hidden'&&table===day&&right==='R') return true
+    return assigned[actor].some(r=>{
+      const depth=r.rights[table][right]
+      return depth==='all'||depth==='own'&&actor===owner
+    })
+  }
+  const contents=(table,actor,rowId)=>{
+    const row=records.get(rowId)
+    if(!permits(actor,table,'R',row?.owner??actor)) return {status:'privilege',row:null}
+    return {status:'success',row:row?.table===table?copy(row):null}
+  }
+  const read=(a,t,rowId)=>pages[a].call('read',()=>contents(t,a,rowId))
+  function apply(a,r,map=records) {
+    const {table,action,data}=r
+    const rowId=fault==='id dropped'&&key==='C2'&&action==='create'?next():r.id??next()
+    if(fault==='single refused'&&key==='U2'&&a==='B'&&action==='delete') return {status:'privilege',row:null}
+    const before=map.get(rowId)
+    const owner=before?.owner??a
+    if(!permits(a,table,{create:'C',change:'W',delete:'D'}[action],action==='create'?a:owner)||
+       (action==='create'&&table!==day&&(!permits(a,table,'Ap',a)||!permits(a,day,'ApTo',a))))
+      return {status:'privilege',row:null}
+    if(action==='create'&&before) return {status:'duplicate',id:rowId}
+    if(action!=='create'&&!before) return {status:'missing'}
+    if(action==='delete') {map.delete(rowId);return {status:'success',row:null}}
+    if(table!==day&&map.get(data.parent)?.table!==day) return {status:'missing'}
+    if(data.expected!==undefined&&before?.version!==data.expected) return {status:'stale'}
+    const row={table,id:rowId,data:copy(data),version:(before?.version??0)+1,maker:a}
+    if(table!==day) row.owner=a==='A'?data.owner??a:owner
+    map.set(rowId,row)
+    if(table===event&&action==='create'&&live.flow.some(x=>x.on&&x.name==='Talon M1'))
+      (queued??messages).push({sender:'A',recipient:'C',text:data.title,at:w.now()})
+    return {status:'success',id:rowId,row:copy(row)}
+  }
+  const write=(a,r,lost=false)=>pages[a].call(r.action,async()=>{
+    let reply
+    try {return await guards[a].write(key,r.action,[r],()=>reply=apply(a,r),lost)}
+    catch(e){
+      // The guard refused to adopt the different id. This cannot turn
+      // into a successful create, even when the row actually landed.
+      if(e.code==='ROW'&&key==='C2'&&r.id&&reply?.id&&r.id!==reply.id) return {status:'unavailable'}
+      throw e
+    }
+  })
+  let parent
+  const create=(table,title,more={})=>({table,action:'create',data:{title,...(table===day?{}:{parent}),...more}})
+  const fresh=async(a,table,rowId)=>{await reopen(a);return (await read(a,table,rowId)).row}
+  const fixture=async(table,owner)=>{
+    const r=await write('A',create(table,'fixture '+serial,table===day?{}:{owner}))
+    const list=ledger()
+    list.find(x=>x.id===r.id).fixture=true
+    w.store.put('ledger',list)
+    return r.row
+  }
+  const fixtures=async()=>{
+    parent=(await fixture(day,'A')).id
+    for(const a of ['B','C']) for(const t of [item,event]) await fixture(t,a)
+  }
+  const probe=async(a,table,op,owner,direct=false)=>{
+    const before=op==='create'?null:await fixture(table,owner)
+    const data=create(table,'probe '+w.now()).data
+    const cmd=op==='create'?{action:op,table,data}:{table,action:op,id:before.id,...(op==='change'?{data}:{})}
+    const reply=op==='read'?await read(a,table,before.id):await write(a,cmd)
+    const rowId=before?.id??reply.id??'absent'
+    const want=op==='read'?before:op==='delete'?null:{id:rowId,table,version:(before?.version??0)+1,
+      data,maker:a,...(table===day?{}:{owner:op==='create'?a:owner})}
+    await reopen('A')
+    const after=op==='create'?copy([...records.values()].find(r=>r.table===table&&r.data.title===data.title)??null):
+      (await read('A',table,rowId)).row
+    await reopen(a)
+    const reopened=await read(a,table,rowId)
+    return {actor:a,table,id:rowId,before,want,reply,after,reopened,adminFresh:true,actorFresh:true,
+      ...(direct&&fault!=='no direct proof'&&!(fault==='no direct W1'&&key==='W1')?
+        {direct:contents(table,a,rowId)}:{})}
+  }
+  const flow=async name=>{
+    const msg=name==='M1'
+    const db='Microsoft Dataverse',teams='Microsoft Teams'
+    const connectors=msg?[db,teams]:[db]
+    for(const connector of connectors) if(!live.connection.some(x=>x.name===connector)){
+      await guards.A.personal()
+      const row={name:connector,id:next(),account:'A',approvedBy:'owner',approvedAt:'2026-12-15T01:00:00Z'}
+      live.connection.push(row)
+      remember(w,[{...row,kind:'connection',operation:'approved'}])
+    }
+    const connections=()=>live.connection.filter(x=>connectors.includes(x.name)).map(({name,...c})=>({...c,connector:name}))
+    const [data,chat]=connections()
+    const group=name==='C1'?[[day,'change']]:[[day,'change'],[item,'create'],...Array.from({length:5},()=>[event,'create'])]
+    const sheet={kind:msg?'message':'data',owner:'A',try:name,solution:live.solution[0].id,
+      trigger:msg?{operation:'added',table:event,connection:data.id,condition:'always',runAs:'connection'}:
+        {operation:'code app',runAs:'caller'},
+      actions:msg?[{connector:teams,operation:'send',connection:chat.id,rights:'connection',recipient:current(w).accounts.C.signin}]:
+        group.map(([table,operation])=>({connector:db,operation,connection:data.id,rights:'caller',table})),
+      connections:connections(),starters:msg?[]:['B','C'],state:'off'}
+    const target={kind:'flow',name:'Talon '+name}
+    let saved
+    const service={
+      target,draft:msg,bindings:()=>({...current(w,'switch-on'),connections:connections(),solution:live.solution[0].id}),
+      async make(first,token) {
+        await guards.A.flow('make flow',{...target,data:first},token,()=>{
+          const on=first.state!=='draft'
+          saved={name:target.name,on,id:next(),definition:copy(first)}
+          live.flow.push(saved)
+          if(on&&msg&&first.trigger.condition!=='never') messages.push({sender:'A'})
+          return {id:saved.id}
+        })
+        target.id=saved.id
+        const list=ledger()
+        Object.assign(list.find(x=>x.id===target.id),{try:name,callable:!msg&&fault!=='flow not callable',
+          actions:sheet.actions.map(a=>[a.table,a.operation])})
+        w.store.put('ledger',list)
+      },
+      async inventory(){
+        const row=(await guards.A.inventory()).flow.find(x=>x.id===target.id)
+        return {exists:!!row,on:row?.on}
+      },
+      read:()=>{
+        if(fault==='unlisted flow'&&saved.definition.starters.length){
+          const list=ledger()
+          list.find(x=>x.id===target.id).try='M1'
+          w.store.put('ledger',list)
+        }
+        return copy({...saved.definition,state:saved.on?'on':'off'})
+      },
+      edit:(def,token)=>guards.A.flow('edit flow',{...target,data:def},token,()=>{saved.definition=copy(def);return {}}),
+      on:token=>guards.A.flow('switch on',target,token,()=>{saved.on=true;flows.push(name);return {}}),
+      off:()=>guards.A.setup('switch off',target,()=>{saved.on=false;return {}})
+    }
+    return {service,sheet}
+  }
+  async function grouped(actor,rows,mode,failAt){
+    const viaFlow=mode==='flow'
+    const active=live.flow.find(x=>x.on)
+    let declared=rows
+    if(viaFlow){
+      need(active?.name==='Talon '+key && active.definition.starters.includes(actor),'STARTERS')
+      need(equal(active.definition.actions.map(x=>[x.table,x.operation]),rows.map(x=>[x.table,x.action])),'ACTIONS')
+      declared=[{table:day,action:'start flow',id:active.id,data:{rows}}]
+      if(fault==='undeclared child') {
+        declared=copy(declared)
+        declared[0].data.rows[1].table='other'
+      }
+      if(fault==='flow not enabled') active.on=false
+    }
+    const op=viaFlow?'start flow':'grouped save'
+    return pages[actor].call(op,()=>guards[actor].write(key,op,declared,()=>{
+      const draft=new Map(records),results=[]
+      for(const [i,r] of rows.entries()){
+        if(i===failAt) return {status:'privilege',row:null}
+        const reply=apply(actor,r,draft)
+        if(reply.status!=='success') return reply
+        results.push(reply)
+      }
+      for(const r of results) if(r.row) records.set(r.row.id,r.row)
+      if(fault==='wrong undo'&&key==='U2') records.get(rows[0].id).data.unexpected=true
+      const ids=results.filter((_,i)=>rows[i].action==='create').map(r=>r.id)
+      return {status:'success',ids,results}
+    }))
+  }
+  const scan=(a,table,prefix)=>pages[a].call('read',()=>{
+    const rows=[...records.values()].filter(x=>x.table===table&&x.data.title.startsWith(prefix))
+    return rows.map(row=>contents(table,a,row.id).row).filter(Boolean)
+  })
+  const limits={cap:20000,remaining:25000}
+  const room=()=>fault==='low room'?1:limits.remaining
+  async function seed(size){
+    off()
+    const last=sizes.at(-1)??0
+    need(rate>0&&size<=limits.cap&&room()>=size-last&&[2001,5001,20000][sizes.length]===size,'CAP')
+    const rows=Array.from({length:size-last},(_,i)=>create(item,'seed '+(last+i),{index:last+i,date:(last+i)%730}))
+    const before=room()
+    await guards.A.write('V1','seed rows',rows,()=>{
+      const ids=rows.map(r=>apply('A',r).id)
+      limits.remaining-=rows.length
+      return {ids}
+    })
+    sizes.push(size)
+    return {before,after:room(),rate}
+  }
+  const api=()=>({day,item,event,create,write,read,fresh,reopen,grouped,scan,seed,probe,checkProbe,flowEvidence,
+    async pageOf(view,token){
+      return pages.B.call('read',()=>{
+        const all=[...records.values()].filter(r=>r.table===item&&r.data.title.startsWith('seed ')&&
+          (view!=='week'||r.data.date<7))
+        if(view==='history') all.reverse()
+        const end=token+2000
+        const rows=all.slice(token,end).map(r=>contents(item,'B',r.id).row)
+        return {status:'success',rows,next:end<all.length?end:null}
+      })
+    },
+    async burst(commands){
+      // Stage each approved create separately. Release the resulting 150
+      // triggers together without allowing a multi-row M1 operation.
+      queued=[]
+      try {
+        const rows=[]
+        for(const cmd of commands) rows.push((await write('B',cmd)).row)
+        const at=w.now()
+        messages.push(...queued.map(m=>({...m,at})))
+        return rows
+      } finally {queued=null}
+    },
+    async compareSave(a,cmd){
+      const r=await grouped(a,[cmd],'flow')
+      return r.results?.[0]??r
+    },
+    now:w.now,rate:value=>{rate=value},parent,messages,
+    chosen:value=>{
+      const hex=digest(JSON.stringify(value)).slice(0,32)
+      return [hex.slice(0,8),hex.slice(8,12),'4'+hex.slice(13,16),'8'+hex.slice(17,20),hex.slice(20)].join('-')
+    },
+    interrupt:async actor=>{
+      pages[actor].interrupt()
+      if(fault==='interrupted flow'&&key==='C3') throw new Refusal('INTERRUPTED')
+      await reopen(actor)
+    },
+    time:()=>pages.C.call('read',()=>({server:Date.UTC(2026,11,15,15,58),day:'2026-12-15'})),
+    dateIn:zone=>pages.C.call('read',()=>fault==='different date'&&zone==='Pacific/Midway'?'2026-12-14':'2026-12-15'),
+    identity:async()=>{
+      const context=(await w.session('C')).signin
+      const bound=current(w,'E1').accounts.C
+      const users=await w.databaseUsers()
+      return {context,user:users.find(r=>r.user===bound.user)?.email,bound}
+    },
+    capabilities:{conditional:fault!=='compare needed',interception:fault!=='lost unavailable'},
+    async compareFlow(fn){
+      off()
+      const {service,sheet}=await flow('C1')
+      await installFlow(service,sheet)
+      await connectFlow(w,'C1')
+      off()
+      return runFlow(service,sheet,fn)
+    },
+  })
+  function armed(){
+    if(signals) return
+    if(fault==='B with C') views.B.user=pair('C').user
+    if(fault==='C with B') views.C.user=pair('B').user
+    if(fault==='changed after arm') [views.B,views.C]=[views.C,views.B]
+    if(fault==='admin') views.B=pair('A')
+    if(fault==='B twice') views.C=pair('B')
+    if(fault==='interrupted') pages.B.interrupt()
+  }
+  async function remove(op,row,ticket){
+    const list=live[row.kind]??local
+    const perform=()=>{
+      if(op==='off') list.find(x=>x.id===row.id).on=false
+      else {
+        const index=list.findIndex(x=>x.id===row.id)
+        need(index>=0&&!deleted.includes(row.id),'TARGET')
+        deleted.push(row.id)
+        list.splice(index,1)
+      }
+      return {}
+    }
+    if(list===local) perform()
+    else await guards.A.setup(op==='off'?'switch off':'delete made',row,perform,ticket)
+    if(interruptRemoval&&!interrupted){interrupted=true;throw new Refusal('INTERRUPTED')}
+  }
+  Object.assign(w,{live,next,scripts,pages,bind,wrongConfig,wrongEnvironment,plantedFolder,makeRole,assign,roleState,
+    startPages,fixtures,flow,api,reopen,probe,remove,failure:trace,
+    async record(row){
+      await record(row)
+      if(until&&row.id===until) throw new Refusal('INTERRUPTED')
+    },
+    armed:()=>{w.waiting=true;armed()},
+    now:()=>++clock,evidence:[],inventoryNow:()=>guards.A.inventory(),makeTables:o=>makeTables(w,o),
+    signal:()=>signals++,count:()=>Object.values(pages).reduce((n,p)=>n+p.count(),0),
+    opened:a=>enabled[a]&&live.sharing.some(x=>x.name===a),unit:'practice',base:['Open'],pollLimit:4,
+    outside:a=>{if(fault==='late'&&key==='C2'&&w.waiting) clock+=4000;return copy(views[a])},
+    begin:async name=>{key=name;off()},localList:kind=>local.filter(x=>x.kind===kind),
+    resumeRemoval:()=>{resumed=true;need(interrupted,'INTERRUPTED')}})
+  const result=await round(w)
+  if(fault==='flow left on'&&result.code==='FLOW_ON') {
+    const target=ledger().find(x=>x.kind==='flow')
+    await guards.A.setup('switch off',target,()=>{live.flow[0].on=false;return {}})
+  }
+  return {...result,signals,disabled:Object.values(enabled).every(x=>!x),switches,flows,sizes,messages:messages.length,
+    resumed,anyOn:live.flow.some(x=>x.on),removed:equal(live.app,hosts)&&ledger().every(x=>x.kind==='row'||x.removed)}
+}
