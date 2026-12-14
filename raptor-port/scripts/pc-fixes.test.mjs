@@ -2926,3 +2926,70 @@ test('P3 C10b an owner with no build is refused with "Build first" and no browse
   await assert.rejects(launchWalk(null, counting, {}, pc), /Build first/)
   assert.equal(launched, 0)
 })
+
+// Ownership plan (D4030), piece 3b C6: a child process sharing a walk ends cleanly. Its
+// browsers close, the owner hears "closed" for each, and the owner is neither failed nor
+// uncertain. The owner here runs in the test process with one local browser open.
+const childHead = `import {launchWalk} from './scripts/handpass/walk-late.mjs'
+import {EventEmitter} from 'node:events'
+const make=ms=>{const b=new EventEmitter();b.close=async()=>{await new Promise(r=>setTimeout(r,ms??5));b.emit('disconnected')};return b}
+const open=ms=>launchWalk('http://localhost:'+process.env.OWNER_PORT,{launch:async()=>make(ms)},{},undefined)
+const {finishWalk}=await import('./scripts/handpass/walk-late.mjs')
+`
+async function ownerWithChild(t, body, { preload = false } = {}) {
+  const f = fixture(t)
+  process.env.WALK_BROWSERS = '3'
+  const { bookWalk } = await import('./pc-places.mjs')
+  const ticket = await bookWalk(f.pc)
+  const browser = makeBrowser()
+  await ticket.track(browser, 'disconnected')
+  const result = await new Promise(resolve => cp.execFile(process.execPath,
+    [...(preload ? ['--import', './scripts/pc-browser.mjs'] : []), '--input-type=module', '-e', childHead + body],
+    { env: { ...process.env, OWNER_PORT: String(ticket.port) }, timeout: 20000, windowsHide: true },
+    (error, stdout, stderr) => resolve({ status: error ? error.code : 0, stdout, stderr })))
+  const recorders = () => process.listeners('exit').filter(fn => fn.name === 'recordPassedWalk').length
+  return { ...f, ticket, browser, result, recorders }
+}
+// A further child can take the two places back: proof the first child's came back to the group.
+async function secondChildAdmitted(ticket) {
+  return await new Promise(resolve => cp.execFile(process.execPath, ['--input-type=module', '-e', childHead +
+    `const a=await open(),b=await open();await a.close();await b.close();process.exit(0)`],
+    { env: { ...process.env, OWNER_PORT: String(ticket.port) }, timeout: 20000, windowsHide: true },
+    error => resolve(!error)))
+}
+for (const [label, body] of [['finishWalk with one slow close', `await open(450);await open();await finishWalk(0)`],
+  ['closing both then exiting at once', `const a=await open(450),b=await open();await a.close();await b.close();process.exit(0)`]])
+  test('P3 C6 a child ending by ' + label + ' hands both places back cleanly', async t => {
+    const { pc, browser, result, recorders, ticket } = await ownerWithChild(t, body)
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(pc.snapshot().free, 9)
+    assert.ok(await secondChildAdmitted(ticket), 'a further child was refused: the places did not come back')
+    const before = recorders()
+    await browser.close()
+    await pc.endWalk()
+    assert.equal(pc.snapshot().free, 12)
+    assert.equal(recorders(), before + 1, 'the owner was left failed or uncertain')
+  })
+test('P3 C6c a child exiting with a browser open leaves the owner uncertain and the places to expire', async t => {
+  const { pc, browser, result, recorders, advance } = await ownerWithChild(t, `await open();process.exit(0)`)
+  assert.equal(result.status, 0, result.stderr)
+  const before = recorders()
+  await browser.close()
+  await pc.endWalk()
+  assert.equal(recorders(), before)
+  assert.equal(pc.snapshot().free, 9)
+  advance(16 * minute)
+  assert.equal(pc.snapshot().free, 12)
+})
+test('P3 C6d a child crash with the preload closes its browser and the owner stays sure', async t => {
+  const { pc, browser, result, recorders } = await ownerWithChild(t,
+    `await open();setTimeout(()=>{throw Error('child-boom')},10);await new Promise(()=>{})`, { preload: true })
+  assert.equal(result.status, 1, result.stderr)
+  assert.match(result.stderr, /child-boom/)
+  assert.equal(pc.snapshot().free, 9)
+  const before = recorders()
+  await browser.close()
+  await pc.endWalk()
+  assert.equal(pc.snapshot().free, 12)
+  assert.equal(recorders(), before + 1)
+})

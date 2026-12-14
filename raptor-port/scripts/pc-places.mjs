@@ -713,7 +713,21 @@ async function childBrowser(key, port) {
     if (finished) return
     finished = true
     socket.end(ok ? 'closed\n' : 'failed\n')
+    groupEnded(member)
   }
+  // A child is a member of its owner's walk in this process (ownership plan
+  // piece 3b): finishWalk and the crash route end it as they end a group —
+  // close its browser through the tracked closer, so the owner hears
+  // "closed", then wait for the pipe to finish. Exit-time release skips it:
+  // the places are the owner's.
+  const member = { open: new Set(), end() {
+    return member.ending ??= (async () => {
+      if (!finished) { try { await bounded(Promise.resolve(close?.())) } catch {} }
+      if (!finished) socket.destroy()
+      if (!socket.closed) { try { await bounded(once(socket,'close')) } catch {} }
+      groupEnded(member)
+    })()
+  } }
   async function stop() {
     if (stopped || finished) return
     stopped = true
@@ -747,6 +761,7 @@ async function childBrowser(key, port) {
       },
       async track(browser,event) {
         close = monitor(browser,event,finish)
+        groupStarted(member)
         try { await ask('check') }
         catch {
           if (!finished) {
