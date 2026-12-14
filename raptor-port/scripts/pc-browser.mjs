@@ -44,8 +44,9 @@ if (process.env.CI === undefined && /\/npm-cli\.js$/i.test(entry)) {
         engine[method] = async function (...args) {
           let ticket
           try {
-            const { ownExclusive, bookWalk } = await import('./pc-places.mjs')
-            if (!ownExclusive()) ticket = await bookWalk()
+            const { ownExclusive, bookWalk, hasWalk } = await import('./pc-places.mjs')
+            // The group answers first: no lock read for a walk's next browser (D4030).
+            if (hasWalk() || !ownExclusive()) ticket = await bookWalk()
           } catch (e) {
             if (e.code === 'INVALID_BOOKING') throw e
             warn(e)

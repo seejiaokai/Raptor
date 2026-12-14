@@ -3,7 +3,7 @@
 // walk's log and exit status, so step 3 can compare the original logs.
 import { appendFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
-import { bookWalk, ownExclusive, endWalks, servedBuild } from '../pc-places.mjs'
+import { bookWalk, ownExclusive, endWalks, servedBuild, hasWalk } from '../pc-places.mjs'
 
 // End a walk: close its browsers, return its places, then exit with the code
 // (ownership plan R3, D4030). Unlike process.exit with browsers still open,
@@ -21,7 +21,7 @@ export async function launchWalk(base, engine, options, pc, preview) {
   const launch = engine[rawLaunch] || engine.launch
   let ticket
   try {
-    if (process.env.CI === undefined && !ownExclusive()) {
+    if (process.env.CI === undefined && (hasWalk(pc) || !ownExclusive())) {
       const port = base ? Number(new URL(base).port) : undefined
       if (base && !port) throw Error('Specify the reserved preview port.')
       ticket = await bookWalk(pc, port)

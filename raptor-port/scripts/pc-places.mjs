@@ -839,6 +839,12 @@ async function acceptChild(group,socket) {
   socket.write((group.ticket.port || group.address || group.port || 0)+'\n')
 }
 
+// The group answers first (ownership plan piece 5, D4030): a process that
+// already has a walk group for this booking, or is a child of one, opens its
+// next browser through the group and reads no lock file. Nothing is
+// remembered: a process with no group asks the lock afresh every launch.
+export const hasWalk = (pc = local) => !!(pc && groups.get(pc)) || !!process.env.RAPTOR_WALK_GROUP
+
 export async function bookWalk(pc = (local ??= createPC()), port) {
   let group = groups.get(pc)
   if (!group && process.env.RAPTOR_WALK_GROUP) return childBrowser(process.env.RAPTOR_WALK_GROUP,port)

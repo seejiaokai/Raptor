@@ -3089,3 +3089,74 @@ test('P4 D5 a FULL port expires at 12 hours like a hand-reserved one, and other 
   assert.ok(!ports.includes(4641), 'a 13-hour FULL port stayed')
   assert.ok(ports.includes(4642) && ports.includes(4643) && ports.includes(grant.port), ports.join(','))
 })
+
+// Ownership plan (D4030), piece 5: a process that already has a walk group (or is a
+// child of one) asks the group first and reads no lock file at all (read 6 fault 7:
+// eleven openings during a bad lock read paused the driver 335 ms). Nothing is remembered.
+function countLockReads(t, lock, { failOwner = false } = {}) {
+  const n = { reads: 0 }
+  patch(t, fs, 'statSync', orig => (p, ...rest) => { if (String(p).startsWith(lock)) n.reads++; return orig(p, ...rest) })
+  patch(t, fs, 'readFileSync', orig => (p, ...rest) => {
+    if (String(p).startsWith(lock)) {
+      n.reads++
+      if (failOwner) throw Object.assign(Error('sharing violation'), { code: 'EBUSY' })
+    }
+    return orig(p, ...rest)
+  })
+  return n
+}
+test('P5 E1 eleven openings in a live walk read no lock file, even while the lock is unreadable', async t => {
+  const { pc, lock } = fixture(t)
+  process.env.WALK_BROWSERS = '12'
+  const first = await launchWalk(null, engine, {}, pc, preview)
+  fs.mkdirSync(lock); fs.writeFileSync(join(lock, 'owner.txt'), 'heavy\n')
+  const n = countLockReads(t, lock, { failOwner: true })
+  let worst = 0, last = performance.now()
+  const timer = setInterval(() => { const now = performance.now(); worst = Math.max(worst, now - last - 5); last = now }, 5)
+  const rest = await Promise.all(Array.from({ length: 11 }, () => launchWalk(null, engine, {}, pc, preview)))
+  clearInterval(timer)
+  assert.equal(rest.length, 11)
+  assert.equal(n.reads, 0, 'lock reads: ' + n.reads)
+  assert.ok(worst < 100, 'driver paused ' + worst.toFixed(1) + ' ms')
+  for (const b of [first, ...rest]) await b.close()
+  fs.rmSync(lock, { recursive: true, force: true })
+})
+test('P5 E3 a child of a walk group launches through its owner and reads no lock file', async t => {
+  const { pc, opts, lock } = fixture(t)
+  process.env.WALK_BROWSERS = '2'
+  const parent = await launchWalk(null, engine, {}, pc, preview)
+  const n = countLockReads(t, lock)
+  const child = await launchWalk(null, engine, {}, createPC(opts), preview)
+  assert.equal(n.reads, 0, 'lock reads: ' + n.reads)
+  await child.close(); await parent.close()
+})
+test('P5 E4 an opening refused as expired reads no lock file', async t => {
+  const { pc, lock, advance } = fixture(t)
+  process.env.WALK_BROWSERS = '2'
+  patch(t, globalThis, 'setInterval', () => () => ({ unref(){} }))
+  const first = await launchWalk(null, engine, {}, pc, preview)
+  advance(14 * minute)
+  const n = countLockReads(t, lock)
+  await assert.rejects(launchWalk(null, engine, {}, pc, preview), /expired/i)
+  assert.equal(n.reads, 0, 'lock reads: ' + n.reads)
+  await first.close()
+})
+test('P5 E5 nothing is remembered: a replaced heavy run no longer counts this process inside', async t => {
+  const { pc, lock } = fixture(t)
+  tryTake('heavy', lock, process.pid)
+  process.env.RAPTOR_GATE_HOLDER = String(process.pid)
+  assert.equal(ownExclusive(), true)
+  fs.rmSync(lock, { recursive: true, force: true })
+  tryTake('heavy', lock, liveChild(t))
+  assert.equal(ownExclusive(), false)
+  assert.equal((await pc.request(walk)).answer, 'WAIT')
+})
+test('P5 E6 inside a heavy run with no walk group, each launch asks the lock (the saving is for walks)', async t => {
+  const { pc, lock } = fixture(t)
+  tryTake('heavy', lock, process.pid)
+  process.env.RAPTOR_GATE_HOLDER = String(process.pid)
+  const n = countLockReads(t, lock)
+  for (let i = 0; i < 3; i++) await (await launchWalk('http://localhost:4600', engine, {}, pc, preview)).close()
+  assert.ok(n.reads >= 3, 'lock reads: ' + n.reads)
+  assert.equal(pc.snapshot().free, 12, 'a launch inside a heavy run was counted')
+})
