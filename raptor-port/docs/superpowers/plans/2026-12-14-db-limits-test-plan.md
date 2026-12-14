@@ -148,7 +148,18 @@ the sitting within the next few days. Possible, not certain; the dates in §1 sa
   settings are as before. Or the environment lapsing, which takes the hosting app too.
 - **D3373:** the browser profiles (they hold sign-ins) and the builds deleted; reports, logs and results kept.
 
-## 8. Questions for him before the build
+## 8. Questions for him before the build — answered 14 Dec 26, "all as recommended"
+
+- **Q1 → D4040:** a fresh Fable helper plans the high-risk parts with the tests that must fail first; Astra reviews that
+  plan and builds the whole test; this Opus chat runs it; a fresh Opus, a fresh Fable and a fresh Astra session read the
+  high-risk build blind before anything is sent; one wrong destination refused first. (Replaces the Q1 text below.)
+- **Q2 → D4041:** the agent clicks, on his test account only, behind the safety stops (as below).
+- **The tables → D4042:** made with the IT side's own kit from a small practice table list (where the kit is on his PC
+  still to be asked); otherwise in Microsoft's pages. §3.1 follows it.
+- **The D2602 clash:** its line now reads "save the limits test's practice try of a Teams message sent from a change,
+  on his test account [D3402]".
+
+The questions as put:
 
 - **Q1 — who builds.** Both readers rank the safety stops, the permission set-up and the flows' connections **high
   risk** (they guard his accounts). D3402 (8 Dec) says Opus builds; his later D3941 (12 Dec, the Model B trial to about
