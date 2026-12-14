@@ -3715,3 +3715,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** The project has source-scanning guards (every read of the inputs list through inputsFor; every file reaching the inputs on one list) that fail on a new reader in any file. The order listed the count's test files and "the test files beside any file you changed", which does not include a guard that scans all of src. The builder reported green; a second Astra round (about 2M fresh tokens) was needed after the host's full run.
 **Suggested improvement:** the rules loader appends, for each file the order names, the guard tests that scan it (any `*-readers.test.ts` / enumguard user whose pattern the file matches) to the order's test list; until then a work order names `src/engine/*-readers.test.ts` whenever the job touches who reads the inputs, people or rows.
 **Principle:** a builder's verification list must include the repository's cross-cutting guards for the kind of change, not only the tests beside the changed files.
+
+### Observation 1365: A design red-team loop that does not shrink is a signal to offer a simpler design, measured by the count per round
+
+**Status:** OPEN
+**Date:** 15 Dec 26
+**Session context:** chat 404, [DRAFT-COUNT-HANDOVER] — the simpler "N new" count's design and build plan, three blind red-team rounds (Astra, a fresh Opus, a fresh Fable each) with one writer revising (numbered past the other branches' 1359, 1360, 1364).
+**Skill:** brainstorming
+**Type:** open-source
+**Phase/Area:** design red-team loop (the cap of about three rounds)
+
+**Issue:** each round found 48 findings (v3, v4, v5), with no fall; each revision added new mechanisms that the next round broke. Only when the host asked the writer outright "is this converging?" did it say no and sketch a smaller design — after three rounds' allowance was spent. The earlier fix rounds of the same feature had shown the same pattern.
+**Suggested improvement:** in the red-team loop, record each round's finding count and the share found in parts added by the last revision; if a round's count does not fall by about half, or most findings sit in new parts, stop and put a simpler alternative to the owner before another round — and ask the writer for that alternative in every revision brief, not only at the end.
+**Principle:** a review loop is converging only if its finding count falls; flat counts mean the design's premise, not its details, is the problem — offer a simpler premise instead of another patch round.
