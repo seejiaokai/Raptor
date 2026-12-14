@@ -81,6 +81,21 @@ const card = () => tid('discard-card')
 const cardSub = () => card()?.querySelector('.askcard-sub')?.textContent ?? null
 const panel = () => tid('select-sheet')
 const war = () => lwState().period.id
+// Switching years redraws the grid even under Approvals. Keep the two
+// real periods and the picker, but only draw dates these tests can use.
+const nextJanuaryDay = () => makeWar('y2027', 'January', '2027-01-11', '2027-01-11')
+const julyPeriods = () => [makeWar('y2026', 'July', '2026-07-15', '2026-07-24'), nextJanuaryDay()]
+type Periods = ReturnType<typeof makeWar>[]
+async function openGrid(periods?: Periods) {
+  await app('hunter')
+  if (periods) await doing(() => {
+    // Loading alone leaves the dates unsaved. Select 2026 to save them
+    // before the first edit, so its Undo cannot also undo the test setup.
+    expect(loadWars(periods, 'y2027')).toBe(true)
+    selectWar('y2026')
+  })
+  await goLeaveWar()
+}
 /** a man of 142's other than Hunter and Ranger, on the grid */
 const man = (): string => Object.keys(PEOPLE).find(id => { const p = (PEOPLE as any)[id]; return !p.special && !p.archived && id !== PID.hunter && id !== PID.ranger && homeOn(id, todayIso()) === 'u142' && !!tid(`cell-${id}-2026-07-20`) })!
 /** his days `a`–`b` picked by a drag on the grid (the panel opens) */
@@ -106,10 +121,9 @@ async function twoBoxes(both = true) {
   await settle()
   if (both) expect(warSheetCounts().some(c => c.boxes >= 2), 'the premise: two boxes').toBe(true)
 }
-/** Hunter on 142's Leave War, JAN – DEC 26 on screen, "Selected days" open over a man's two days with `both` boxes typed */
-async function typedPanel(both = true) {
-  await app('hunter')
-  await goLeaveWar()
+/** Hunter on 142's Leave War, 2026 on screen, "Selected days" open over a man's two days with `both` boxes typed */
+async function typedPanel(both = true, periods?: Periods) {
+  await openGrid(periods)
   expect(war(), 'the premise: JAN – DEC 26 on screen').toBe('y2026')
   await pickDays(man())
   await twoBoxes(both)
@@ -178,9 +192,9 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
   const figures = (l: HTMLElement) => ['days', 'bal', 'avail'].map(k => l.querySelector(`.appr-${k}`)!.textContent!.trim())
   const recs = () => (rawState().wars.find(w => w.period.id === 'y2026')!.recs[PID.ranger]?.[day] ?? [])
     .flatMap(r => r.kind === 'request' ? [`${r.code}:${r.state}`] : []).sort()
-  async function start(typed = false) {
-    await app('hunter')
-    await goLeaveWar()
+  const februaryPeriods = () => [makeWar('y2026', 'February', '2026-02-11', day), nextJanuaryDay()]
+  async function start(typed = false, periods?: Periods) {
+    await openGrid(periods)
     expect(war()).toBe('y2026')
     await doing(() => {
       if (typed) expect(setTypedBalance(PID.ranger, 'LVE', 20, 0)).toBe(true)
@@ -208,7 +222,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
   }))
 
   it('D4006, D1421 — Redo lights the second distinct line restored by Undo', async () => {
-    await start()
+    await start(false, februaryPeriods())
     await addOL()
     await tap('LL', 'approve')
     await tap('OL', 'approve')
@@ -276,7 +290,8 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
       addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {},
     }))
     try {
-      await start()
+      // The row bounds below put Blade out of view even with a one-day grid.
+      await start(false, [makeWar('y2026', 'February', day, day), nextJanuaryDay()])
       await doing(() => { expect(setCell('slash', day, 'LL')).toBe(true) })
       const blade = () => tid('appr-line-slash') as HTMLElement
       await tap('LL', 'approve')
@@ -321,7 +336,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
   }
 
   it('D4013 — a changed decision shows the current balance on both sides', async () => {
-    await start(true)
+    await start(true, februaryPeriods())
     await addOL()
     const balance = () => figures(lines('LL')[0]!)[1]
 
@@ -340,7 +355,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
 
   it('D4013 — Redo of two grid refusals frees both days',
     async () => {
-      await start(true)
+      await start(true, februaryPeriods())
       await addOL()
       const balances = () => ['LL', 'OL'].map(
         code => figures(lines(code)[0]!)[1],
@@ -358,8 +373,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
 
   it('D672 — a placed afternoon bid never rings the unchanged morning bid',
     async () => {
-      await app('hunter')
-      await goLeaveWar()
+      await openGrid(februaryPeriods())
       await doing(() => {
         expect(setCell(PID.ranger, day, '*LL')).toBe(true)
         vi.setSystemTime(new Date(Date.now() + 60000))
@@ -390,7 +404,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
         addListener() {}, removeListener() {},
       }))
       try {
-        await start()
+        await start(false, februaryPeriods())
         await tap('LL', 'approve')
         const row = lines('LL')[0]!
         expect(row.classList.contains('ph')).toBe(true)
@@ -409,8 +423,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
     })
 
   it('D4006 — grid path, the OL alone after Undo and Redo', async () => {
-    await app('hunter')
-    await goLeaveWar()
+    await openGrid(februaryPeriods())
     await doing(() => { expect(setCell(PID.ranger, day, 'LL')).toBe(true) })
     await doing(() => setBidState(PID.ranger, day, 'refused'))
     await doing(() => { expect(setCell(PID.ranger, day, 'OL')).toBe(true) })
@@ -427,8 +440,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
   })
 
   it('a grid approval brought back by Redo keeps the pending figures (D1189, D1192)', async () => {
-    await app('hunter')
-    await goLeaveWar()
+    await openGrid(februaryPeriods())
     await doing(() => { setTypedBalance(PID.ranger, 'LVE', 20, 0); expect(setCell(PID.ranger, day, 'LL')).toBe(true) })
     await press(tid('lw-tab-approvals'))
     const pending = figures(lines('LL')[0]!)
@@ -442,7 +454,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
   })
 
   it('Undo and Redo ring the OL alone, even when refusing it displaced a refused LL on the same day', async () => {
-    await start()
+    await start(false, februaryPeriods())
     await press(button(lines('LL')[0]!, 'refuse'))
     expect(recs()).toEqual(['LL:refused'])
     await doing(() => { expect(setCell(PID.ranger, day, 'OL')).toBe(true) })
@@ -464,7 +476,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
   })
 
   it('Approve, Refuse, Approve then two Undos restore the first approval with both buttons working (D1428)', async () => {
-    await start()
+    await start(false, februaryPeriods())
     const tap = (which: 'approve' | 'refuse') => press(button(lines('LL')[0]!, which))
     const approved = [['Approved', 'Refuse', false, false, '']]
     const refused = [['Approve', 'Refused', false, false, '']]
@@ -492,7 +504,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
   })
 
   it('D4013 — a grid refusal brought back to Approvals frees the day', async () => {
-    await start(true)
+    await start(true, februaryPeriods())
     const pending = figures(lines('LL')[0]!)
     expect(pending[1]).toBe('19')
     await doing(() => setBidState(PID.ranger, day, 'refused'))
@@ -505,7 +517,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
   })
 
   it.each(['approve', 'refuse'] as const)('D4013 — %s shows current Days, LVE Bal and Lowest Avail here and after a return from 2027', async which => {
-    await start(true)
+    await start(true, februaryPeriods())
     const pending = figures(lines('LL')[0]!)
     expect(pending[0]).toBe('1 day')
     expect(pending[1]).toBe('19')
@@ -587,8 +599,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
   })
 
   it('Auto-approve of existing bids restores a usable approval (round 12, D4006, D1421)', async () => {
-    await app('hunter')
-    await goLeaveWar()
+    await openGrid(februaryPeriods())
     await doing(() => {
       setCell(PID.ranger, '2026-02-11', 'LL')
       setCell(PID.ranger, day, 'LL')
@@ -748,8 +759,7 @@ describe('Undo landing in another period with a form open (D3413)', () => {
     ['Credit bar', 'oil-reason', 'Training']
   ] as const
   it.each(sheets)('%s keeps edits in this period and uses the View count on a switch (D4005)', async (name, box, value) => {
-    await app('hunter')
-    await goLeaveWar()
+    await openGrid(julyPeriods())
     let field: string = box
     let sheet: ReturnType<typeof render>
     const close = () => sheet.rerender(<></>)
@@ -891,9 +901,8 @@ describe('G1-fix2 item 7 — the Period picker (the coordinator\'s reading: a pr
 describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 2 item 7\'s other panel)', () => {
   const req = () => tid('req-panel')
   const num = () => tid('req-panel-num') as HTMLInputElement | null
-  async function typedReq(both: boolean | 'untouched' = true, pre?: () => Promise<void>) {
-    await app('hunter')
-    await goLeaveWar()
+  async function typedReq(both: boolean | 'untouched' = true, pre?: () => Promise<void>, periods?: Periods) {
+    await openGrid(periods)
     if (pre) await pre()
     expect(war(), 'the premise: JAN – DEC 26 on screen').toBe('y2026')
     await pickRequired('2026-07-20', '2026-07-21')
@@ -970,8 +979,10 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
   })
 
   it('D672 — Undo from January shows the May holiday saved in Edit event and names it', async () => {
-    await app('hunter')
-    await goLeaveWar()
+    await openGrid([
+      makeWar('y2026', 'Jan – Feb', '2026-01-31', '2026-02-01'),
+      makeWar('y2027', 'Apr – May', '2027-04-30', '2027-05-05'),
+    ])
     await pickPeriod('y2027')
     await press(tid('month-MAY'))
     const day = '2027-05-05'
@@ -1047,7 +1058,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     ['holiday', holidayInJanuary, hasHoliday],
     ['award', nextJanuary, hasAward],
   ] as const)('D4005 asks before Undo of a January %s closes July’s Required panel', async (_, prepare, present) => {
-    await typedReq(true, prepare)
+    await typedReq(true, prepare, julyPeriods())
     await press($('#undoBtn'))
     expect(card()).not.toBeNull()
     expect([present(), war(), num()?.value, warSheetCounts()[0]?.boxes]).toEqual([true, 'y2026', '4', 2])
@@ -1058,7 +1069,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     expect([present(), war(), card()]).toEqual([true, 'y2027', null])
   })
   it('D4006 Undo and Redo of a holiday leave Approvals and typed work alone', async () => {
-    await typedReq(true, holidayInJanuary)
+    await typedReq(true, holidayInJanuary, julyPeriods())
     await press(tid('lw-tab-approvals'))
     for (const action of ['undo', 'redo']) {
       await press($('#' + action + 'Btn'))
@@ -1075,7 +1086,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     expect(lwState().wars.some(w => w.period.name === 'Next')).toBe(false)
   })
   it.each(['inputs', 'editsched'])('D4005 Undo pressed on %s asks before switching under the Required panel', async page => {
-    await typedReq(true, bidInJanuary)
+    await typedReq(true, bidInJanuary, julyPeriods())
     await act(async () => { setPage(page) })
     await settle()
     expect([CURPAGE, num()?.value]).toEqual([page, '4'])
@@ -1089,8 +1100,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     expect([CURPAGE, hasBid(), war(), req()]).toEqual(['leavewar', false, 'y2027', null])
   })
   it('D4005 two boxes in Selected days ask before Undo of a bid in another period', async () => {
-    await app('hunter')
-    await goLeaveWar()
+    await openGrid(julyPeriods())
     await bidInJanuary()
     await pickDays(man())
     await twoBoxes()
@@ -1172,7 +1182,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     }
   })
   it('D4005 Keep editing keeps both figures and the same Undo available', async () => {
-    await typedReq(true, bidInJanuary)
+    await typedReq(true, bidInJanuary, julyPeriods())
     await press($('#undoBtn'))
     expect(card()).not.toBeNull()
     await press(tid('discard-stay'))
@@ -1187,7 +1197,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
       await bidInJanuary()
       await press($('#undoBtn'))
       await pickPeriod('y2026')
-    })
+    }, julyPeriods())
     await press($('#redoBtn'))
     expect(card()).not.toBeNull()
     await press(tid('discard-stay'))
@@ -1197,12 +1207,12 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     expect([hasBid(), war(), req()]).toEqual([true, 'y2027', null])
   })
   it('D4005 one changed Required box closes quietly on Undo across periods', async () => {
-    await typedReq(false, bidInJanuary)
+    await typedReq(false, bidInJanuary, julyPeriods())
     await press($('#undoBtn'))
     expect([card(), war(), hasBid(), req()]).toEqual([null, 'y2027', false, null])
   })
   it('D4006 asks before a period switch over typed Required work on Approvals', async () => {
-    await typedReq(true, bidInJanuary)
+    await typedReq(true, bidInJanuary, julyPeriods())
     await press(tid('lw-tab-approvals'))
     expect(num()?.value).toBe('4')
     await press($('#undoBtn'))
@@ -1215,8 +1225,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     expect(tid('lw-tab-approvals')?.getAttribute('aria-selected')).toBe('true')
   })
   it('D4006 a January bid switches the period and keeps Approvals in front', async () => {
-    await app('hunter')
-    await goLeaveWar()
+    await openGrid(julyPeriods())
     await bidInJanuary()
     await press(tid('lw-tab-approvals'))
     for (const action of ['undo', 'redo']) {
@@ -1227,8 +1236,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     }
   })
   it('D4006 a decision returns to its request on Approvals, pending on Undo and approved on Redo', async () => {
-    await app('hunter')
-    await goLeaveWar()
+    await openGrid(julyPeriods())
     await doing(() => { expect(setCell(PID.ranger, '2026-07-20', 'LL')).toBe(true) })
     await press(tid('lw-tab-approvals'))
     const button = () => tid('appr-line-' + PID.ranger)?.querySelector<HTMLElement>('[data-testid="appr-approve"]')
@@ -1245,8 +1253,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     }
   })
   it('D4006 Redo of Approve all brings back every changed line and rings the first (D1449)', async () => {
-    await app('hunter')
-    await goLeaveWar()
+    await openGrid(julyPeriods())
     await doing(() => {
       expect(setCell(PID.ranger, '2026-07-20', 'LL')).toBe(true)
       expect(setCell(PID.ranger, '2026-07-21', 'LL')).toBe(true)
@@ -1381,7 +1388,7 @@ describe('G1-fix2 item 7 — a clash line of the other war (the coordinator\'s r
 describe('G1-fix3 item 3 — a bell line about the other war, tapped from another page: one card for the panel and the page\'s form', () => {
   /** the panel typed on the Leave War, then Admin with "Add a person" at two boxes (no card on the way: reading 8) */
   async function panelAndAddForm() {
-    await typedPanel()
+    await typedPanel(true, [makeWar('y2026', 'Jul – Aug', '2026-07-20', '2026-08-03'), nextJanuaryDay()])
     await openAddForm()
     await typeIn('#accAddCs', 'Bandit')
     await typeIn('#accAddIni', 'BK')
@@ -1437,7 +1444,7 @@ describe('G1-fix3 item 3 — a bell line about the other war, tapped from anothe
     expect([CURPAGE, war(), remarks()?.value, !!$('#inLookWeeks'), isUnread(n)]).toEqual(['inputs', 'y2026', 'Family trip', true, true])
   })
   it('PIN — only the page\'s form at two boxes (the panel at one): one card naming "Add a person"; Discard — JAN – DEC 27, the panel gone as one box always went', async () => {
-    await typedPanel(false)
+    await typedPanel(false, julyPeriods())
     await openAddForm()
     await typeIn('#accAddCs', 'Bandit')
     await typeIn('#accAddIni', 'BK')
@@ -1530,7 +1537,7 @@ describe('G1-fix3 item 4 — the schedule\'s "Create the period" over "Selected 
   }
   afterEach(() => { document.querySelectorAll('[data-test-offer]').forEach(n => n.remove()) })
   async function onScheduleWithPanel(both = true) {
-    await typedPanel(both)
+    await typedPanel(both, julyPeriods())
     await doing(() => { setPage('editsched') })
     expect(CURPAGE, 'the premise: on the schedule').toBe('editsched')
     expect(remarks()?.value, 'the premise: the panel kept across the page change').toBe('Family trip')
@@ -1567,7 +1574,7 @@ describe('G1-fix3 item 4 — Approvals\' "+N pending in …" over "Selected days
   afterEach(() => { fake.elsewhere = null; setApprMode('off') })
   async function onApprovals(both = true) {
     fake.elsewhere = [{ warId: 'y2027', name: 'JAN – DEC 27', n: 2 }]
-    await typedPanel(both)
+    await typedPanel(both, julyPeriods())
     await press(tid('lw-tab-approvals'), 'Approvals')
     await settle()
     expect(panel(), 'the fact: "Selected days" stays up under the Approvals page').not.toBeNull()
