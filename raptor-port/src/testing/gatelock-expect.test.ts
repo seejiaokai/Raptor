@@ -10,7 +10,7 @@ import { createServer } from 'node:net'
 import { pathToFileURL } from 'node:url'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { breakReason, expectedLeftMs, historyFile, holderGone, kindOf, noteChild, readHistory, release, releaseIfMine, status, tryTake, typicalMs } from '../../scripts/gatelock.mjs'
+import { breakReason, expectedLeftMs, historyFile, holderGone, kindOf, noteChild, readHistory, release, releaseIfMine, STALE_MS, status, tryTake, typicalMs } from '../../scripts/gatelock.mjs'
 
 const GL = resolve(__dirname, '../../scripts/gatelock.mjs')
 const dirs: string[] = []
@@ -45,6 +45,26 @@ function checkout(lock: string, branch: string) {
 }
 
 describe('manual release', () => {
+  // Ownership plan piece 6 (D4030): a hold caught between "starting" and its command's number is never judged gone by
+  // process checks — only the two-hour age rule, or a forced release after missed beats, clears it.
+  it('P6 F4 a hold caught starting its command is never judged gone by process checks', () => {
+    const lock = fresh()
+    expect(tryTake('b — x', lock, 999999999, 'k')).toBe(true)
+    const file = join(lock, 'owner.txt')
+    appendFileSync(file, 'child-pid: starting\n')
+    const s = status(lock)!
+    expect.soft(holderGone(s)).toBe(false)
+    expect.soft(breakReason(s)).toBeNull()
+    const r = cli(lock, ['release'])
+    expect.soft(r.status, r.stdout).toBe(1)
+    expect.soft(status(lock)?.owner).toBe(s.owner)
+    const old = new Date(Date.now() - STALE_MS - 60_000)
+    utimesSync(lock, old, old)
+    expect.soft(breakReason(status(lock))).toBe('stale')
+    appendFileSync(file, 'child-pid: 999999998\n')
+    expect(holderGone(status(lock))).toBe(true)
+  })
+
   it('the last gate keeps the lock after its holder dies', () => {
     const lock = fresh()
     expect(tryTake('b — x', lock, 999999999, 'k')).toBe(true)

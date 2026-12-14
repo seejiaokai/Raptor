@@ -3186,3 +3186,241 @@ test('P5 E2 through the preload, eleven more launches in a live walk read no loc
   assert.equal(r.status, 0, r.stderr)
   assert.deepEqual(r.stdout.trim().split(/\s+/).slice(-2), ['0', '12'], r.stdout + r.stderr)
 })
+
+// ── Piece 6 of the ownership plan (D4030; read 6 fault 5, Astra's H1): heavy protection before work.
+// A heavy command starts only once a "starting" line is on the lock, and is stopped (the run failing) when its
+// number cannot be written; an interrupt releases only once the command is confirmed gone. Real `exec` launchers,
+// with a small -r inject file making chosen appends fail (no backslashes in these sources: they are template strings).
+const P6_CMD = `const fs=require('node:fs'),[,,dir,ms]=process.argv
+fs.writeFileSync(dir+'/pid',String(process.pid));fs.writeFileSync(dir+'/started','1')
+setTimeout(()=>fs.writeFileSync(dir+'/finished','1'),Number(ms||3000))`
+const P6_INJECT_SRC = `const fs=require('node:fs'),cp=require('node:child_process'),{syncBuiltinESMExports}=require('node:module')
+const opts=JSON.parse(process.env.P6_INJECT||'{}')
+const fail=()=>Object.assign(Error('injected append failure'),{code:'EBUSY'})
+const append=fs.appendFileSync
+fs.appendFileSync=(f,data,...rest)=>{
+  const s=String(data)
+  if(opts.marker&&s.startsWith('child-pid: starting'))throw fail()
+  if(opts.number&&/^child-pid: [0-9]/.test(s))throw fail()
+  return append(f,data,...rest)
+}
+if(opts.noKill){
+  const ss=cp.spawnSync
+  cp.spawnSync=(c,...a)=>c==='taskkill'?{status:0,stdout:'',stderr:''}:ss(c,...a)
+  cp.ChildProcess.prototype.kill=function(){return true}
+}
+if(opts.sigintAfter!=null){
+  const sp=cp.spawn
+  cp.spawn=(...a)=>{const p=sp(...a);if(String(a[0]).includes(opts.tag))setTimeout(()=>process.emit('SIGINT'),opts.sigintAfter);return p}
+}
+syncBuiltinESMExports()`
+const p6Within = (p, ms) => Promise.race([p, sleep(ms, undefined, { ref: false }).then(() => { throw Error('timed out after ' + ms + ' ms') })])
+const p6Alive = pid => { try { process.kill(pid, 0); return true } catch (e) { return e.code === 'EPERM' } }
+const p6Kill = (dir, name = 'pid') => { try { process.kill(Number(fs.readFileSync(join(dir, name), 'utf8'))) } catch {} }
+function p6Exec(t, dir, inject, extraEnv = {}, ms = 3000) {
+  const script = join(dir, 'cmd.cjs'), inj = join(dir, 'inject.cjs')
+  fs.writeFileSync(script, P6_CMD)
+  fs.writeFileSync(inj, P6_INJECT_SRC)
+  const out = { text: '' }
+  const child = cp.spawn(process.execPath, ['-r', inj, '--import', './scripts/pc-test-cpu.mjs', 'scripts/gatelock.mjs', 'exec', 'test — heavy',
+    '--', process.execPath, script, dir, String(ms)],
+  { windowsHide: true, env: { ...process.env, P6_INJECT: JSON.stringify({ tag: dir, ...inject }), ...extraEnv } })
+  child.stdout.on('data', d => out.text += d)
+  child.stderr.on('data', d => out.text += d)
+  // 'exit', not 'close': a command that survives its launcher keeps the inherited pipes open.
+  const exited = once(child, 'exit')
+  t.after(() => { child.kill(); p6Kill(dir) })
+  return { child, exited, out }
+}
+
+test('P6 F1 no starting line written, nothing runs', async t => {
+  const { lock, dir } = fixture(t)
+  const { exited, out } = p6Exec(t, dir, { marker: true }, {}, 500)
+  const [code] = await p6Within(exited, 15000)
+  await sleep(300)
+  assert.notEqual(code, 0, out.text)
+  assert.equal(fs.existsSync(join(dir, 'started')), false, 'the command ran: ' + out.text)
+  assert.equal(status(lock), null)
+  assert.match(out.text, /nothing ran/)
+})
+
+test('P6 F2 a command whose number cannot be written is stopped and the run fails', async t => {
+  const { pc, lock, dir } = fixture(t)
+  const { exited, out } = p6Exec(t, dir, { number: true })
+  let started = null, grantedWhileHeld = false, done = false
+  exited.then(() => done = true)
+  const give = setTimeout(() => done = true, 15000)
+  while (!done) {
+    if (started == null && fs.existsSync(join(dir, 'started'))) started = performance.now()
+    if (status(lock)) {
+      const r = await pc.request(light)
+      if (r.answer !== 'WAIT') { if (status(lock)) grantedWhileHeld = true; pc.close(r.id) }
+    }
+    await sleep(25)
+  }
+  clearTimeout(give)
+  const [code] = await p6Within(exited, 1000)
+  const ended = performance.now()
+  try {
+    assert.notEqual(code, 0, out.text)
+    assert.ok(started != null, 'the command never started: ' + out.text)
+    assert.ok(ended - started < 2000, 'the launcher took ' + Math.round(ended - started) + ' ms to stop it')
+    assert.equal(grantedWhileHeld, false, 'a build was let in beside the unprotected command')
+    assert.equal(status(lock), null)
+    const r = await pc.request(light)
+    assert.notEqual(r.answer, 'WAIT')
+    pc.close(r.id)
+    assert.equal(fs.existsSync(join(dir, 'history')) && fs.readFileSync(join(dir, 'history'), 'utf8').trim(), false,
+      'a failed run recorded a timing')
+    await sleep(Math.max(0, started + 3500 - performance.now()))
+    assert.equal(fs.existsSync(join(dir, 'finished')), false, 'the unprotected command ran to its end')
+  } finally { p6Kill(dir) }
+})
+
+test('P6 F3 a command that will not stop keeps the lock through an interrupt', async t => {
+  const { pc, lock, dir } = fixture(t)
+  const { breakReason } = await import('./gatelock.mjs')
+  const { exited, out } = p6Exec(t, dir, { number: true, noKill: true, sigintAfter: 800 }, {}, 4000)
+  const [code] = await p6Within(exited, 15000)
+  try {
+    assert.equal(code, 130, out.text)
+    const s = status(lock)
+    assert.ok(s, 'the lock was released while the command still ran: ' + out.text)
+    assert.match(s.owner, /child-pid: starting$/)
+    assert.equal(breakReason(s), null)
+    assert.equal((await pc.request(light)).answer, 'WAIT')
+  } finally { p6Kill(dir) }
+})
+
+test('P6 F3b an ordinary interrupt stops the command, then releases', async t => {
+  const { lock, dir } = fixture(t)
+  const { exited, out } = p6Exec(t, dir, { sigintAfter: 500 }, {}, 2000)
+  const [code] = await p6Within(exited, 15000)
+  assert.equal(code, 130, out.text)
+  assert.equal(status(lock), null)
+  assert.ok(fs.existsSync(join(dir, 'pid')), 'the command never started: ' + out.text)
+  const pid = Number(fs.readFileSync(join(dir, 'pid'), 'utf8'))
+  for (let i = 0; i < 20 && p6Alive(pid); i++) await sleep(50)
+  assert.equal(p6Alive(pid), false, 'the command outlived the interrupt')
+  await sleep(2200)
+  assert.equal(fs.existsSync(join(dir, 'finished')), false)
+})
+
+test('P6 F3c a command that will not stop keeps its launcher holding and beating', async t => {
+  const { lock, dir } = fixture(t)
+  const { child, exited, out } = p6Exec(t, dir, { number: true, noKill: true }, { GATELOCK_BEAT_MS: '50' }, 4000)
+  for (let i = 0; i < 400 && !fs.existsSync(join(dir, 'started')); i++) await sleep(25)
+  const first = status(lock)?.since
+  await sleep(1500)
+  try {
+    assert.equal(child.exitCode, null, 'the launcher ended: ' + out.text)
+    const s = status(lock)
+    assert.ok(s, 'the lock was released while the command ran')
+    assert.ok(first != null && s.since > first, 'no beat since the command started')
+  } finally { p6Kill(dir); await p6Within(exited, 15000).catch(() => {}) }
+})
+
+test('P6 F5 run stops at a gate whose number cannot be written', t => {
+  const { lock, dir } = fixture(t)
+  const script = join(dir, 'run.mjs'), gl = join(process.cwd(), 'scripts', 'gatelock.mjs')
+  // The stand-in gates carry a disposable sleeper's number, so the stop is real.
+  fs.writeFileSync(script, `
+import cp from 'node:child_process'
+import fs from 'node:fs'
+import { syncBuiltinESMExports } from 'node:module'
+import { PassThrough } from 'node:stream'
+import { pathToFileURL } from 'node:url'
+const gl = ${JSON.stringify(gl)}
+const spawn = cp.spawn, append = fs.appendFileSync
+let gate = 0
+fs.appendFileSync = (f, data, ...rest) => {
+  if (gate === 3 && /^child-pid: [0-9]/.test(String(data))) throw Object.assign(Error('injected'), { code: 'EBUSY' })
+  return append(f, data, ...rest)
+}
+cp.spawn = (cmd, args, options) => {
+  if (!options?.env?.RAPTOR_GATE_HOLDER) return spawn(cmd, args, options)
+  gate++
+  console.log('start ' + gate)
+  const sleeper = spawn(process.execPath, ['-e', 'setTimeout(()=>{},4000)'], { windowsHide: true, stdio: 'ignore' })
+  const fake = new PassThrough()
+  fake.stdout = new PassThrough(); fake.stderr = new PassThrough()
+  fake.pid = sleeper.pid; fake.exitCode = null; fake.signalCode = null
+  const close = c => { fake.exitCode = c; fake.stdout.end(); fake.stderr.end(); fake.emit('close', c) }
+  if (gate === 3) sleeper.on('exit', c => close(c ?? 1))
+  else setImmediate(() => { sleeper.kill(); close(0) })
+  return fake
+}
+syncBuiltinESMExports()
+process.argv = [process.argv[0], gl, 'run', '--logs', ${JSON.stringify(join(dir, 'logs'))}]
+await import(pathToFileURL(gl).href)
+`)
+  const r = cp.spawnSync(process.execPath, ['--import', './scripts/pc-test-cpu.mjs', script], { encoding: 'utf8', timeout: 25000 })
+  const said = r.stdout + r.stderr
+  assert.equal((r.stdout.match(/^start /gm) || []).length, 3, said)
+  assert.match(r.stdout, /^FAIL tfin/m, said)
+  assert.notEqual(r.status, 0, said)
+  assert.equal(status(lock), null)
+})
+
+test('P6 F6 the stated limit: a detached grandchild outlives the hold', async t => {
+  const { lock, dir } = fixture(t)
+  const parent = join(dir, 'parent.cjs'), grand = join(dir, 'grand'), pidFile = join(dir, 'grandpid')
+  fs.writeFileSync(parent, `const cp=require('node:child_process')
+const g=cp.spawn(process.execPath,['-e',"const fs=require('node:fs');let n=0;const t=setInterval(()=>{fs.appendFileSync(process.argv[1],'x');if(++n>80)clearInterval(t)},50)",process.argv[2]],{detached:true,stdio:'ignore',windowsHide:true})
+require('node:fs').writeFileSync(process.argv[3],String(g.pid))
+g.unref()`)
+  const child = cp.spawn(process.execPath, ['--import', './scripts/pc-test-cpu.mjs', 'scripts/gatelock.mjs', 'exec', 'test — heavy',
+    '--', process.execPath, parent, grand, pidFile], { windowsHide: true })
+  const exited = once(child, 'exit')
+  t.after(() => { child.kill(); p6Kill(dir, 'grandpid') })
+  try {
+    const [code] = await p6Within(exited, 15000)
+    assert.equal(code, 0)
+    assert.equal(status(lock), null, 'the hold outlived its command')
+    for (let i = 0; i < 40 && !fs.existsSync(grand); i++) await sleep(25)
+    const before = fs.statSync(grand).size
+    await sleep(400)
+    assert.ok(fs.statSync(grand).size > before, 'the grandchild had already stopped: the limit is not shown')
+  } finally { p6Kill(dir, 'grandpid') }
+})
+
+test('P6 F7 a unit suite inside exec, its owner file unreadable, takes no second lock', async t => {
+  const { lock } = fixture(t)
+  tryTake('heavy', lock, process.pid)
+  process.env.RAPTOR_GATE_HOLDER = String(process.pid)
+  const before = status(lock).owner
+  let blocked = true
+  patch(t, fs, 'readFileSync', orig => (file, ...args) => {
+    if (blocked && String(file) === join(lock, 'owner.txt')) throw sharing()
+    return orig(file, ...args)
+  })
+  const { default: setup } = await import('./pc-record.mjs')
+  const project = { isRootProject: () => true, vitest: { filenamePattern: null } }
+  const result = await Promise.race([setup(project).then(() => 'returned', e => 'rejected: ' + e.message),
+    sleep(5000, undefined, { ref: false }).then(() => 'hung')])
+  blocked = false
+  assert.equal(result, 'returned')
+  assert.equal(status(lock).owner, before)
+})
+
+test('P6 F8 the starting line comes first, then the number, and a normal run ends clean', async t => {
+  const { lock, dir } = fixture(t)
+  const { exited, out } = p6Exec(t, dir, {}, { GATELOCK_BEAT_MS: '50' }, 1000)
+  let seen = null
+  for (let i = 0; i < 400 && !seen; i++) {
+    const s = status(lock)
+    if (s && /^child-pid: [0-9]+$/m.test(s.owner)) seen = s
+    else await sleep(20)
+  }
+  assert.ok(seen, 'no number recorded: ' + out.text)
+  const lines = seen.owner.split('\n').filter(l => l.startsWith('child-pid: ')).map(l => l.slice(11))
+  assert.deepEqual(lines.map(l => /^[0-9]+$/.test(l) ? 'number' : l), ['starting', 'number'])
+  await sleep(300)
+  const later = status(lock)
+  assert.ok(later && later.since > seen.since, 'no beat after the command started')
+  const [code] = await p6Within(exited, 15000)
+  assert.equal(code, 0, out.text)
+  assert.equal(status(lock), null)
+  const history = fs.readFileSync(join(dir, 'history'), 'utf8').trim().split('\n').filter(Boolean)
+  assert.equal(history.length, 1)
+})
