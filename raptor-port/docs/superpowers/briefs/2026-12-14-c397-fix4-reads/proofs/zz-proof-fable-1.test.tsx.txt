@@ -1,0 +1,49 @@
+// @vitest-environment jsdom
+/* PROOF 1 (D2) — a sign-off box: "what you last knew is what it showed" holds only while the day's own week is on screen.
+   Hunter signs CUR CK on Friday; Saber marks it seen. Saber files a meeting on that Friday herself — which empties the box.
+   Hunter signs the box again. Saber should read "1 new" on Friday (the box she last knew empty is signed again), and does
+   when her own change was made with Friday's week on screen (the control). Made with NEXT week on screen — the Inputs page
+   and the Leave War are not tied to the week on screen — her line stores no `boxes`, and Friday reads nothing new. */
+import { it, expect, describe, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { chgDayNew, weekRows } from './ui/changesmodel'
+import { markSeen } from './state/changes'
+import { commitNewInput, draftOf } from './ui/inputedit'
+import { DAYS } from './engine/data'
+import { SCHED, signShown } from './engine/publish'
+import { writeSign } from './ui/oilsign'
+import { loadWeek } from './state/store'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const FRI = 4, fri = '2026-07-17'
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(FRI) }
+const cur = () => String((signShown(FRI) as any).cur || '')
+const fileOnFriday = async () => {
+  const d = draftOf({ person: PID.ranger, type: 'Meeting', title: 'Review', date: 'Jul 17', yr: 2026, allday: false, s: 540, e: 600, remarks: '' })
+  expect(commitNewInput({ ...d, start: fri })).toBe(true); await settle()
+}
+
+describe('PROOF 1 — my own change made with another week on screen, then the same man signs again', () => {
+  for (const otherWeek of [false, true]) it(otherWeek ? 'with NEXT week on screen when I file the meeting: Friday must read "1 new" too' : 'the control — with Friday\'s week on screen: "1 new"', async () => {
+    as('hunter'); writeSign(FRI, 'cur', PID.hunter); await settle()
+    as('saber'); expect(markSeen(weekRows())).toBe(true); await settle()
+    expect(chgDayNew(FRI)).toBe(0)
+    if (otherWeek) { loadWeek('20/07/2026'); await settle() }
+    await fileOnFriday()
+    if (otherWeek) { loadWeek('13/07/2026'); await settle(); setBoardDay(FRI) }
+    expect(cur(), 'my meeting emptied the box').toBe('')
+    expect(chgDayNew(FRI), 'my own change is not new to me').toBe(0)
+    as('hunter'); writeSign(FRI, 'cur', PID.hunter); await settle()
+    as('saber')
+    expect(cur()).toBe(PID.hunter)
+    expect(chgDayNew(FRI), 'the box I last knew empty is signed again: "1 new"').toBe(1)
+  })
+})

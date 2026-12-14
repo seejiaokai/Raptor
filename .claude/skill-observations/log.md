@@ -3689,3 +3689,29 @@ name the files, and make any other file a question, not an edit.
 **Issue:** The recipe forces a wider font so width faults (text wrapping, overflow) show on Windows. It passed 4 of 4 here, because the fault was not width: a buttons line was held at one button's height by a margin measured with Windows' letters, and Linux's letters make that button a pixel taller, so a day without that button came out a pixel short. A substitute font changes widths a lot but does not reproduce another font's line-box rounding.
 **Suggested improvement:** in the gate document's "A geometry test red on GitHub's Linux machines only" recipe: say it reproduces width faults; for a fault of a pixel or two in HEIGHT, read the CSS for heights pinned by margins or by content, and fix by giving the line or its controls an explicit height, proving red-then-green on GitHub's run itself.
 **Principle:** emulating another platform's fonts with a stand-in reproduces gross metric differences (width), not sub-pixel line-height rounding; layout that must be identical across platforms should not depend on font metrics at all.
+
+### Observation 1357: A tolerance check that failed on another machine did not print the value it measured, so one CI round told only "4 off"
+
+**Status:** OPEN
+**Date:** 14 Dec 26
+**Session context:** chat 397, [DRAFT-COUNT-HANDOVER] — the day heading's one-height browser test, red on GitHub's Linux machines only: "the drawing's 97, within 3" received 4
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** writing an assertion with a tolerance (a measured size against a drawn one)
+
+**Issue:** The failing line's message said only that the difference was 4 against an allowance of 3. Whether the heading was 93 or 101 — which decides whether the fixed sizes or the allowance is wrong — was not in the CI report, and the artifacts held only a JSON summary. Another full CI round was needed just to learn the number.
+**Suggested improvement:** in the skill's assertion guidance: a check with a tolerance, or one that may run on another machine, prints the measured value and the target in its message (and, for a set, every member's value), so the first red run already carries the evidence.
+**Principle:** an assertion that can fail somewhere you cannot reproduce must say what it saw, not only that it was out of bounds.
+
+### Observation 1358: A builder's work order named the files to change but not the guard tests that police them; the builder's focused run missed two red guards
+
+**Status:** OPEN
+**Date:** 14 Dec 26
+**Session context:** chat 397, [DRAFT-COUNT-HANDOVER] fix round 4 — Astra's change read the whole inputs list in `engine/editlog.ts`; its own focused run (518 tests) was green; the host's full unit run found `inputsfor-readers.test.ts` and `inputs-readers.test.ts` red
+**Skill:** New skill candidate: the Astra work order (raptor-port/docs/codex-guide.md §When you build, raptor-port/scripts/astra-rules.mjs)
+**Type:** internal
+**Phase/Area:** the order's "what you hand back" test list
+
+**Issue:** The project has source-scanning guards (every read of the inputs list through inputsFor; every file reaching the inputs on one list) that fail on a new reader in any file. The order listed the count's test files and "the test files beside any file you changed", which does not include a guard that scans all of src. The builder reported green; a second Astra round (about 2M fresh tokens) was needed after the host's full run.
+**Suggested improvement:** the rules loader appends, for each file the order names, the guard tests that scan it (any `*-readers.test.ts` / enumguard user whose pattern the file matches) to the order's test list; until then a work order names `src/engine/*-readers.test.ts` whenever the job touches who reads the inputs, people or rows.
+**Principle:** a builder's verification list must include the repository's cross-cutting guards for the kind of change, not only the tests beside the changed files.

@@ -1,0 +1,130 @@
+// @vitest-environment jsdom
+import { it, expect, describe, beforeEach } from 'vitest'
+import { appendFileSync } from 'node:fs'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { setPage, setBoardDay, VWORK, DPREV, afterSchedMutate } from './state/view'
+import { chgDayNew, weekNew, linesFor } from './ui/changesmodel'
+import { markSeen } from './state/changes'
+import { INPUTS, inputSpanIso } from './engine/inputs'
+import { commitNewInput, commitInput, draftOf, removeInput } from './ui/inputedit'
+import { DAYS } from './engine/data'
+import { SCHED, signShown } from './engine/publish'
+import { writeSign } from './ui/oilsign'
+import { globalUndo, globalRedo } from './undo/timeline'
+import { weekDates, ELOG, elogLoad } from './engine/editlog'
+import { CURWEEK } from './engine/waves'
+import { acceptInput, unacceptInput } from './engine/slots'
+import { boardMbtn } from './ui/board'
+import { writeSlot, writeText } from './state/store'
+import { validate, workingWarn } from './engine/validate'
+import { hideKey, hideDetail } from './engine/warnhide'
+import { schedWriteValue, SCHED_TYPES } from './state/sched-commit'
+import { toggleWarnOff } from './state/view'
+const WARN_OPS = true
+const FIRST = Number(process.env.FZ_FIRST || 2000), COUNT = Number(process.env.FZ_COUNT || 120)
+
+const NL = String.fromCharCode(10)
+const LOG = (...a: unknown[]) => appendFileSync('zz-fuzz.log', a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ') + NL)
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const FRI = 4
+const row = () => (INPUTS as any[]).find(r => r.title === 'Review')
+const press = (data: Record<string, string>) => {
+  const b = document.createElement('button')
+  b.className = 'mbtn'; Object.assign(b.dataset, data); document.body.appendChild(b)
+  boardMbtn({ target: b } as any); b.remove()
+}
+const rng = (seed: number) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296 }
+const DAYSOUT = ['2026-07-14', '2026-07-15', '2026-07-16', '2026-07-17', '2026-07-21', '2026-07-22']
+
+async function run(seed: number, steps: number): Promise<string[]> {
+  const r = rng(seed), pick = <T,>(a: T[]): T => a[Math.floor(r() * a.length)]!
+  const trace: string[] = []
+  let who: 'saber' | 'hunter' = 'saber', canUndo = 0, canRedo = 0, added = 0
+  const as = (w: 'saber' | 'hunter') => { if (w !== who || !trace.length) { signInAs(w); setPage('editsched'); setBoardDay(FRI); who = w; canUndo = 0; canRedo = 0 } }
+  as('saber'); signInAs('saber'); setPage('editsched'); setBoardDay(FRI)
+  const did = (s: string) => { trace.push(`${who}: ${s}`) }
+  const people = () => (row() ? (row().people || [{ p: row().person }]).map((x: any) => String(x.p ?? x)) : [])
+  for (let i = 0; i < steps; i++) {
+    if (r() < 0.45) as(pick(['saber', 'hunter'] as const))
+    const acts: Array<() => boolean | void> = []
+    const inp = row()
+    if (!inp) acts.push(() => {
+      const start = pick(DAYSOUT.slice(0, 4)), two = r() < 0.3
+      const d = draftOf({ person: PID.ranger, type: 'Meeting', title: 'Review', date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, remarks: '' })
+      const end = two ? DAYSOUT[DAYSOUT.indexOf(start) + 1]! : start
+      const ok = commitNewInput({ ...d, start, ...(two && end <= '2026-07-17' ? { end } : {}) }); if (ok) { did(`file ${start}${two ? '+' : ''}`); canUndo++ } return ok
+    })
+    else {
+      const sp = inputSpanIso(inp)!, di = weekDates(CURWEEK).indexOf(sp[0])
+      const edit = (patch: object, ppl?: string[], say = '') => { const ok = commitInput(row(), { ...draftOf(row()), ...patch }, ppl || [PID.ranger]); if (ok) { did(say); canUndo++; canRedo = 0 } return ok }
+      acts.push(() => { const to = pick(DAYSOUT); return edit({ start: to, end: to }, undefined, `move to ${to}`) })
+      acts.push(() => { const t = pick(['A', 'B', '']); return edit({ remarks: t }, undefined, `remark "${t}"`) })
+      acts.push(() => { const t = pick(['09:10', '09:20']); return edit({ sTime: t }, undefined, `start ${t}`) })
+      acts.push(() => edit({}, [PID.ranger, PID.kestrel], 'people ranger+kestrel'))
+      if (di >= 0 && inp.acc !== 'r') acts.push(() => { const ok = unacceptInput(di, row()); if (ok) { afterSchedMutate(); did('reject'); canUndo++; canRedo = 0 } return ok })
+      if (di >= 0 && inp.acc === 'r') acts.push(() => { const dest = pick(['g', 'u']); const ok = acceptInput(di, row(), dest); if (ok) { afterSchedMutate(); did('accept ' + dest); canUndo++; canRedo = 0 } return ok })
+      acts.push(() => { const ok = removeInput(row()); if (ok) { did('delete'); canUndo++; canRedo = 0 } return ok })
+    }
+    acts.push(() => { const name = pick([PID.hunter, PID.saber, '']); if (!name && !(signShown(FRI) as any).cur) return false; writeSign(FRI, 'cur', name); did(`sign CUR "${name}"`); canUndo++; canRedo = 0 })
+    acts.push(() => { press({ gradd: String(FRI) }); did('ground row add Fri'); canUndo++; canRedo = 0 })
+    if (WARN_OPS) {
+      const g = () => DAYS[0].ground as any[]
+      acts.push(() => { const i = g().length; press({ gradd: '0' }); writeText('gr:0.' + i + '.prog', 'Review'); writeSlot('g:0.' + i, 'divot'); added++; did('Mon: new row "Review" with Divot'); canUndo = 0; canRedo = 0 })
+      acts.push(() => { const i = g().length; press({ gradd: '0' }); writeText('gr:0.' + i + '.prog', 'Review'); writeSlot('g:0.' + i, 'divot'); added++; did('Mon: new row "Review" with Divot'); canUndo = 0; canRedo = 0 })
+      if (added > 0) {
+        acts.push(() => { press({ grdel: '0.' + (g().length - 1) }); added--; did('Mon: last row deleted'); canUndo++; canRedo = 0 })
+        acts.push(() => { const i = g().length - 1; const was = g()[i].who; writeSlot('g:0.' + i, was ? '' : 'divot'); did('Mon: last row man ' + (was ? 'off' : 'on')); canUndo++; canRedo = 0 })
+        for (let n = 0; n < 2; n++) acts.push(() => {
+          validate()
+          const ws = (workingWarn().byDay[0].warns as any[]).filter(w => String(w.msg).includes('Review'))
+          if (!ws.length) return false
+          const w = pick(ws)
+          schedWriteValue(SCHED_TYPES.warnMute, () => toggleWarnOff(hideKey(w)), { key: hideDetail(!w.off, 0, w.msg) })
+          did('Mon: warning ' + (w.off ? 'flagged again' : 'hidden')); canUndo++; canRedo = 0
+        })
+      }
+    }
+    if (canUndo > 0) acts.push(() => { const ok = globalUndo().ok; if (ok) { did('UNDO'); canUndo--; canRedo++ } return ok })
+    if (canUndo > 0) acts.push(() => { const ok = globalUndo().ok; if (ok) { did('UNDO'); canUndo--; canRedo++ } return ok })
+    if (canRedo > 0) acts.push(() => { const ok = globalRedo().ok; if (ok) { did('REDO'); canRedo--; canUndo++ } return ok })
+    if (who === 'saber' && r() < 0.2) acts.push(() => { const d = pick(weekDates(CURWEEK)); const f = linesFor([d]).filter(l => l.fresh); if (!f.length) return false; markSeen(f.flatMap(l => l.rows)); did('mark seen ' + d) })
+    try { pick(acts)() } catch (e) { trace.push('THREW ' + String(e)) }
+    await settle(); validate()
+  }
+  return trace
+}
+
+async function check(seed: number, trace: string[], reload: boolean): Promise<string[]> {
+  const bad: string[] = []
+  signInAs('saber'); setPage('editsched'); setBoardDay(FRI)
+  if (reload) elogLoad()
+  validate()
+  const wk = weekDates(CURWEEK)
+  const before = wk.map((_, di) => chgDayNew(di))
+  wk.forEach((d, di) => { if (before[di]! > 0 && !linesFor([d]).some(l => l.fresh)) bad.push(`day ${d} says ${before[di]} new and lists nothing new`) })
+  for (const [di, d] of wk.entries()) {
+    const f = linesFor([d]).filter(l => l.fresh)
+    if (f.length) { markSeen(f.flatMap(l => l.rows)); await settle() }
+    if (chgDayNew(di) > 0) bad.push(`day ${d} still says ${chgDayNew(di)} new after its Mark all as seen`)
+  }
+  if (weekNew() > 0) bad.push(`the clock still says ${weekNew()} after every day was marked`)
+  if (bad.length) LOG('SEED', seed, reload ? '(reload)' : '', NL + trace.join(NL) + NL + '  => ' + bad.join(' ; ') + NL + '  counts before: ' + JSON.stringify(before) + NL + ELOG.rows.map(x => `   ${x.seq} ${x.pid} ${x.date} w${x.wdate || ''} pl=${x.pl} pv=${JSON.stringify(x.pv)} rv=${x.rv || ''} bx=${JSON.stringify(x.boxes)} ${x.lbl}`).join(NL))
+  return bad
+}
+
+describe('fuzz: what counts is listed, and Mark all as seen clears it', () => {
+  for (let block = 0; block < COUNT; block++) it('seeds ' + block, async () => {
+    const seed = FIRST + block
+    const trace = await run(seed, 12)
+    const bad = await check(seed, trace, block % 2 === 1)
+    LOG('seed', seed, bad.length ? 'BAD' : 'ok', trace.length)
+    expect(true).toBe(true)
+  })
+})
