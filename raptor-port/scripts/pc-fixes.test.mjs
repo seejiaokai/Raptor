@@ -2050,7 +2050,9 @@ function inFolder(t, marker) {
   if (marker) { fs.mkdirSync(join(folder,'dist')); fs.writeFileSync(join(folder,'dist','index.html'), '<p>'+marker+'</p>') }
   const back = process.cwd()
   process.chdir(folder)
-  t.after(() => { process.chdir(back); fs.rmSync(folder, { recursive:true, force:true }) })
+  // Back out of the folder first (Windows will not delete the folder a process stands in), then
+  // retry: the owner's preview can hold it a moment after it stops (the planner's ruling, piece 6 check).
+  t.after(() => { process.chdir(back); fs.rmSync(folder, { recursive:true, force:true, maxRetries:5, retryDelay:100 }) })
 }
 test('R5 3 shared child requests a usable preview from a direct owner',async t=>{
   const {pc,opts}=fixture(t)

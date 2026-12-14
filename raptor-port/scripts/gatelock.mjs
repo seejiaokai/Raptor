@@ -442,15 +442,6 @@ function stopTree(p) {
     }
   } catch {}
 }
-// Confirm a stopped command is really gone; Windows can show a killed process for a moment.
-function confirmedGone(p) {
-  const end = performance.now() + 500
-  for (;;) {
-    if (!p?.pid || p.exitCode !== null || p.signalCode !== null || !alive(p.pid)) return true
-    if (performance.now() >= end) return false
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20)
-  }
-}
 // A heavy command starts only once its protection is written, and never runs
 // unprotected (ownership plan piece 6): no "starting" line, nothing starts; no
 // number line, the command is stopped and its end awaited before failing.
@@ -493,11 +484,20 @@ async function runAll(from, logs) {
 /* an interrupt (Ctrl-C, a stop) stops the command it is running, THEN releases — a run must never go on after the lock is
  * free; a hard kill of this process is caught by holder-pid instead */
 function releaseOnSignal() {
-  const stop = () => {
-    stopTree(child)
+  let stopping = false
+  const stop = async () => {
+    if (stopping) return
+    stopping = true
     // Release only when the command is confirmed gone; a survivor stays protected
     // by its number (or the "starting" line) on the lock (ownership plan piece 6).
-    if (!confirmedGone(child)) {
+    // Its own close event is the confirmation, awaited with the event loop running:
+    // on Linux a killed child stays in the process table until Node collects it,
+    // which a blocking poll would prevent (the planner's piece 6 check).
+    const p = child
+    const gone = !p?.pid || p.exitCode !== null || p.signalCode !== null ? Promise.resolve(true)
+      : new Promise(res => { p.once('close', () => res(true)); setTimeout(() => res(false), 500) })
+    stopTree(p)
+    if (!await gone) {
       console.error('gatelock: the command did not stop; keeping the lock')
       process.exit(130)
     }
