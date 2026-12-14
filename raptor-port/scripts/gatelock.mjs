@@ -99,6 +99,10 @@ export function holderGone(s) {
   const m = s && /^holder-pid: (\d+)$/m.exec(s.owner)
   // the run is over only when both are gone: a holder killed without its tree leaves the checks still running
   if (!m) return false
+  // Protection is written before the command starts (ownership plan piece 6, D4030): a hold
+  // caught between "starting" and the command's number is never judged gone by process
+  // checks — only the two-hour age rule, or a forced release, clears it.
+  if ([...s.owner.matchAll(/^child-pid: (\S+)$/gm)].at(-1)?.[1] === 'starting') return false
   const pid = Number(m[1]), since = startedOf(s)
   const reused = pid === process.pid && since != null && since < Math.floor(performance.timeOrigin)
   return (reused || !alive(pid)) && !childAlive(s.owner)
@@ -429,12 +433,37 @@ const GATES = [
 ]
 // Builds and unit runs inside this hold are its own work, not competition.
 const childEnv = env => ({ ...env, RAPTOR_GATE_HOLDER: String(process.pid) })
+// Stop a command and everything it started (Windows: the whole tree).
+function stopTree(p) {
+  try {
+    if (p && p.exitCode === null && p.pid) {
+      if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(p.pid), '/T', '/F'], { windowsHide: true })
+      else p.kill('SIGTERM')
+    }
+  } catch {}
+}
+// Confirm a stopped command is really gone; Windows can show a killed process for a moment.
+function confirmedGone(p) {
+  const end = performance.now() + 500
+  for (;;) {
+    if (!p?.pid || p.exitCode !== null || p.signalCode !== null || !alive(p.pid)) return true
+    if (performance.now() >= end) return false
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20)
+  }
+}
+// A heavy command starts only once its protection is written, and never runs
+// unprotected (ownership plan piece 6): no "starting" line, nothing starts; no
+// number line, the command is stopped and its end awaited before failing.
+const protect = () => noteChild({ pid: 'starting' }, LOCK, process.pid) !== false
+let unprotected = false
 function runOne(cmd, args, cwd, file, env = process.env) {
   return new Promise(res => {
     const out = createWriteStream(file)
-    const p = child = spawn(cmd, args, { cwd, shell: process.platform === 'win32', env: childEnv(env) }); noteChild(p, LOCK, process.pid)
+    if (!protect()) { unprotected = true; out.end('gatelock: could not protect the heavy command; nothing ran\n'); return res(1) }
+    const p = child = spawn(cmd, args, { cwd, shell: process.platform === 'win32', env: childEnv(env) })
+    if (noteChild(p, LOCK, process.pid) === false) { unprotected = true; stopTree(p) }
     p.stdout.pipe(out); p.stderr.pipe(out)
-    p.on('close', code => { out.end(); res(code ?? 1) })
+    p.on('close', code => { out.end(); res(unprotected ? 1 : code ?? 1) })
     p.on('error', () => { out.end(); res(1) })
   })
 }
@@ -454,6 +483,8 @@ async function runAll(from, logs) {
       const code = await runOne(cmd, args, from, file, ports.env)
       if (code !== 0) bad++
       console.log(`${code === 0 ? 'PASS' : 'FAIL'} ${name} (${Math.round((Date.now() - t) / 1000)} s) → ${file}`)
+      // An unprotected gate stops the run: no later gate starts (ownership plan piece 6).
+      if (unprotected) break
     }
     passed = bad === 0
   } finally { stopBeat(); releaseIfMine(LOCK, process.pid, passed) }
@@ -463,12 +494,13 @@ async function runAll(from, logs) {
  * free; a hard kill of this process is caught by holder-pid instead */
 function releaseOnSignal() {
   const stop = () => {
-    try {
-      if (child && child.exitCode === null && child.pid) {
-        if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true })
-        else child.kill('SIGTERM')
-      }
-    } catch {}
+    stopTree(child)
+    // Release only when the command is confirmed gone; a survivor stays protected
+    // by its number (or the "starting" line) on the lock (ownership plan piece 6).
+    if (!confirmedGone(child)) {
+      console.error('gatelock: the command did not stop; keeping the lock')
+      process.exit(130)
+    }
     try { releaseIfMine(LOCK, process.pid, false) } finally { process.exit(130) }
   }
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK', 'SIGHUP']) { try { process.on(sig, stop) } catch {} }
@@ -567,9 +599,15 @@ async function main() {
         try { const ports = await browserPorts(process.env); env = ports.env; console.log(`gatelock: the browser runs on ${ports.said}`) }
         catch (e) { console.log(String(e && e.message || e)); env = null }
       }
-      if (env) code = await new Promise(res => {
-        const p = child = spawn(cmd, { shell: true, stdio: 'inherit', env: childEnv(env) }); noteChild(p, LOCK, process.pid)
-        p.on('close', c => res(c ?? 1)); p.on('error', () => res(1))
+      if (env && !protect()) console.error('gatelock: could not protect the heavy command; nothing ran')
+      else if (env) code = await new Promise(res => {
+        const p = child = spawn(cmd, { shell: true, stdio: 'inherit', env: childEnv(env) })
+        if (noteChild(p, LOCK, process.pid) === false) {
+          unprotected = true
+          console.error('gatelock: could not record the heavy command; stopping it')
+          stopTree(p)
+        }
+        p.on('close', c => res(unprotected ? 1 : c ?? 1)); p.on('error', () => res(1))
       })
     } finally { stopBeat(); releaseIfMine(LOCK, process.pid, code === 0) }
     console.log(`gatelock: released (the command exited ${code})`)
