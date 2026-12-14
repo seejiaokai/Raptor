@@ -307,7 +307,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [ASTRA-BLIND-TEST] — the blind test done (Astra 31.5, Opus's first builds 27.5); his D3941 ("ok B"): a two-week Model B trial from 12 Dec 26 — Astra builds the ordinary and medium jobs; its tally sheet set up (chat 373), the count runs to 26 Dec 26 (chat 363, 12 Dec 26).
 - [ASTRA-RULES-LOADER] — a script puts the right rules pages into every work order for Astra; built before the Model B trial's first Astra job (his D3942, 12 Dec 26). Built by chat 373; the reads, then his "merge live".
 - [ASTRA-LOOK-BACK] — Astra reads and walks the past high-risk work beside two Sonnet walkers, OIL and the published record first, then the multi-squadron build; two questions to him first (live walks on GitHub; the rules changed together) — his D3968, a fresh chat.
-- [SOL-RULE-LINES-TRIAL] — does Sol 6.2 write a rule line as well as Fable? At the next rule lines, Sol writes each too, blind, from Fable's brief; shown to him side by side, unnamed — his ask, chat 397, 14 Dec 26.
+- [SOL-RULE-LINES-TRIAL] — does Sol 6.2 write a rule line, and a question's words, as well as Fable? Sol writes each too, blind, from Fable's brief; shown to him side by side, unnamed — his ask, chat 397, 14 Dec 26.
 
 **Documents and guides**
 - [RULE-FILE-LESSONS] — six lessons for the rule files and the steps for recording a ruling — his word.
@@ -374,7 +374,8 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 
 **What:** his words, 14 Dec 26, to chat 397: "can we test to see if sol 6.2 writes as well as fable for rulings? later when u are doing able to show me". Today a fresh Fable writes or adjusts every line stating one of his rulings (how-we-work.md §Models and readers, D3473, D3470); this tests whether GPT-6.2 Sol (`codex exec -m gpt-6.2-sol`, in his Codex list) does it as well.
 **How (the agent's plan, told to him):** at the next rule lines a chat writes, Fable writes each as the rules say — its line is the one that stands — and a fresh Sol 6.2, read-only, writes the same line from the same brief, blind to Fable's; a few lines Fable wrote recently may be redone by Sol from their briefs as well, to reach about five pairs. Each pair goes to him on one page, the two versions unnamed (A / B, the order mixed), beside his words and the old line; he says which reads better, and only then is told which model wrote which. The tally — his picks, and each model's tokens — goes in this item.
-**Place:** chat 397 runs it if its job writes rule lines; otherwise the next chat that does. Nothing changes who writes rule lines until he rules on the result.
+**Widened (his words, 14 Dec 26, to chat 397, after "which chat is asking sol to reword rules?"): "And text on questions"** — the agent's reading: the words of the questions put to him (a question card's explanation and choices, which Fable writes on his call, D2393) are tested the same way, Sol writing its own version blind from the same brief, shown beside Fable's, unnamed.
+**Place:** chat 397 ran the first pairs (D3968's nine pieces; D4028 and D4029's lines); the next chat that writes rule lines or a questions page for him adds pairs; the page of pairs goes to him at his next look. Nothing changes who writes rule lines or questions until he rules on the result.
 
 ### [ASTRA-LOOK-BACK] Astra reads and walks the past high-risk work, OIL and the published record first (his D3968, 13 Dec 26, chat 384; filed by chat 386) — OPEN
 

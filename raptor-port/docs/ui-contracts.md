@@ -1177,7 +1177,7 @@ chip and the changes window carry that). Per place, never per person (a man on t
 Astra DP-11). Decided in the one function that marks a slot (`publish.ts alAttr`) through one engine hook,
 `HOOKS.newToMe` (`ui/changesmodel.ts` installs it; headless, false — byte-identical HTML). On the edit week, the board
 and View-only Sched's live draft of a day not yet published; never on a published day (its ALn tags say it), never in
-print or CSV (the guest's view, where it never showed either, is removed — D2239). "Mark all as seen" takes it away. The day headings are unchanged (D172).
+print or CSV (the guest's view, where it never showed either, is removed — D2239). "Mark all as seen" takes it away. The day headings are unchanged (D172). **(His D4028, 14 Dec 26: opening the changes window will mark as seen what it lists as new, no button press — not built; [DRAFT-COUNT-HANDOVER]'s redesign, D4029.)**
 **A seat that also holds the ALL AVAIL / ALL count** (`.seat:has(> .oilcount)`) wears its tag — OG, the waiting ALn and the
 issued ALn alike — on the PUCK's own corner, its right edge 3px past the puck's (`left: calc(var(--puck-w) + 3px)` and a
 shift back by its own width), not the seat's: the seat's corner there is the count's, and the tag lay over the count's
