@@ -68,6 +68,7 @@ the row here stands.
 | N8 the private tools can build a program they cannot run | Taken: the supported building tools **and** the exact runtime the kit's program needs, both private, both checked before the build; the one approved download step kept apart from the build, which may fetch nothing; the whole library list checked first; the offline check must run the built program before any sign-in | §4.3, §4.6, §10 K22, K24 |
 | N9 a kept browser record can hold sign-in material | Taken: nothing is recorded — request, reply, picture or trace — during sign-in or one of his clicks, their redirects and return page included; outside them only a fixed list of evidence fields is kept, never a whole address, header or body | §3, §10 P7, P8 |
 | N10 the permission table cannot support all thirteen tries | Taken: the fourth role's cells filled as a labelled approximation of "almost everything"; every round-1 try given its role set and full rights, links included; a broad role may have no refused control and still pass its switch check | §5.1, §5.2, §10 R4, R6 |
+| N6 follow-up — Astra, order 2: under *box each call* the line he runs is a separate process from the guarded browser, and the plan did not say how it gets the live inventory and the table reading | Taken: the line he runs stays the wrapper and holds the making lock; it asks **the reading service** — the guard, reads only, on this PC only — three questions in a fixed order (inventory before, inventory after, the tables), each answered live, once, signed for this one approval. A reading missing, stale, from another run or altered: STOPPED before the program starts, FAILED "tell him" after it. Nothing else is added to what the browser or his window may do | §4.4, §4.5, §4.6, §8 Order 4, §10 K25–K27 |
 | N11 the publishing sequence needs incompatible folder states | Taken: the reviewed source kept apart from an empty staging folder; the source brought in exactly; each expected generated change compared and recorded before the next; the whole result approved, the files written outside the generated folder included; build, inspect, publish, verify, then share. An inert first publish is a separate approved version, never shared | §1, §2.3, §10 S16 |
 
 ## 1. Where things live
@@ -327,7 +328,8 @@ No other field of the file can stand in for his answer.
 - ***Held*:** signed-in calls run silently. One that ends "sign-in needed", or names anyone but the test admin, is
   FAILED "tell him" — no retry.
 - ***Box each call*:** every signed-in call is a line he runs in his own window, as the sign-in launch is (§4.5) — the
-  card shown each time, he signing in each time.
+  card shown each time, he signing in each time. The build-tables line gets its live readings from the guard by the
+  hand-off of §4.4.
 - Both identity arguments on every call, from the fresh private read. The box argument appears only in a line he
   runs; **the wrapper never adds it to a call it starts by itself.**
 
@@ -408,6 +410,60 @@ then `compareTables` (the table file against what the maker pages show). More or
 **An interrupted or failed build-tables call:** a fresh inventory first; what exists goes on the ledger by the Opus
 chat's confirmation; no retry on the old approval; the fallback never starts over a partial build.
 
+**Under *box each call*: the reading hand-off (N6 follow-up).** The line he runs is its own process and has no
+browser; the guard, with the test admin's profile, is the Opus chat's. Under *held* both are one process and nothing
+here applies. The line he runs **is the wrapper**: it takes the making lock first and keeps it until the last reading
+below is checked, and it is still the only thing that starts the kit's program. It gets its readings from **the
+reading service**:
+
+- **What the service is.** `limits-guard` in a reads-only mode, started by the Opus chat in the process that holds
+  the test admin's profile, only when the gate file says *box each call* and an unused approval exists. While open,
+  that guard passes no change and no click (`READINGS_ONLY`). It listens on one local pipe on this PC — named from the
+  private folder, as the making lock is — and answers **three questions only, in this order, each once: the inventory
+  before, the inventory after, the tables as the maker pages show them**. It only answers: it never calls out, starts
+  no program, and holds neither the kit's arguments nor the box argument. The pipe must refuse a caller from another
+  PC; the builder shows that by test.
+- **The session — bound to that one approval.** Opening the service writes one private record,
+  `approvals/readings.json`: a random session id and a random key, the approval's digest, the binding, the run
+  folder, the sitting, the time. One session serves one build-tables call and is then spent; it is good for 30 minutes
+  from opening. A second service beside it, or a second session for one approval, refuses.
+- **Each question** carries the session id, a fresh random number, which of the three it is, and the approval's
+  digest, the binding, the run folder and the sitting — signed with the session's key. **The service answers only
+  if:** the signature holds; all of those equal its own record and the private file read fresh; the question is the
+  next in order and not yet answered; the making lock is at that moment **taken** (it tries the lock and must be
+  refused — a reading asked while nobody holds the lock is `NO_LOCK`); for the first question the approval is still
+  unused, for the other two the installation record reads "started" under this approval. It then runs the **full
+  account check** on the admin's page (the bound account, the bound environment, no interruption since), reads live —
+  never from a saved file — checks the account again, and replies with the session id, the same random number, the
+  kind, the time taken and the reading, signed.
+- **The wrapper believes a reading only if:** the signature holds; the session id, the random number and the kind are
+  its own question's; the time taken lies after its question was sent; and the reading passes the inventory's own
+  shape check. A reading is data only — a reply carrying anything else (an argument, a path, a digest to use) is
+  refused whole. The program must start within 60 seconds of the before-reading.
+- **Before the program starts — STOPPED, the program never started, the approval spent** (a fresh look call and a
+  fresh approval are needed): no service or no session (`NO_READING`); a session or reading past its time
+  (`READING_STALE`); a session for another approval, binding, run folder or sitting (`READING_FOREIGN`); a session or
+  an answer used before (`READING_REUSED`); a bad signature, a wrong random number or kind, an extra field
+  (`READING_ALTERED`); the account check not passed (`ACCOUNT`); the inventory differing from the approved one
+  (`INVENTORY_MOVED`). The wrapper's own saved before-inventory never stands in for the live one.
+- **The moment the program ends — passed, failed or killed — and before anything else,** the wrapper asks the second
+  and third questions on the same connection and makes the checks of "Straight after the build-tables call" above.
+  Either reading missing, late, from another session or altered: FAILED "tell him" (`AFTER_READING`). The
+  installation stays recorded as started, so every kit call, every send and every set-up change the guard passes
+  refuses; the only way on is the interrupted-call rule above — a fresh inventory by the Opus chat's guard, what
+  exists put on the ledger by its confirmation. Never a retry, never "done" on a reading the wrapper did not get.
+- **Nothing else can run between the two inventories:** the wrapper holds the making lock throughout, the service
+  passes nothing but its three answers, and a lost connection or a killed wrapper spends the session and leaves the
+  installation recorded as started. The service waits 30 minutes at most for the later questions (he may be signing
+  in), then closes itself, spent.
+- **What this does not widen.** His window gets a caller on one local pipe: no browser, no profile, no sign-in of its
+  own. The browser gets nothing new: the two reads are the guard's own, in a mode that refuses everything else. The
+  key lives only in the private folder, where the approval already lives; whoever can read it could already forge the
+  approval, so it adds no new secret to guard. The box argument stays in the line he runs and nowhere else: **the
+  wrapper never adds it to a call it starts by itself**, and the service starts nothing.
+- With an installation recorded as started, the line he runs refuses (`INSTALL_OUTSTANDING`) without asking for a
+  reading; the fresh inventory is the Opus chat's guard's.
+
 The record says in words that during a call the stops see nothing; they check before and after only.
 
 ### 4.5 His sign-in (D4045, D4051; §6 K15)
@@ -416,7 +472,9 @@ Only under answer A (§4.1), and after the Windows check. Before the box opens t
 account to pick — his test admin, the name filled in; his work account also shows in the box and is not picked; if the
 box offers anything but "sign in to this app only" — registering the PC, letting an organisation manage the device —
 **he stops and clicks nothing more**, and the agent takes over. The launch refuses unless that card was shown in this
-sitting (an acknowledgement under 30 minutes old). Under *box each call* the same holds for every signed-in call.
+sitting (an acknowledgement under 30 minutes old). Under *box each call* the same holds for every signed-in call;
+for the build-tables line the reading service (§4.4) must be open first, and his line — unchanged, one line — finds
+it by itself: he does no more than run the line and sign in.
 Second layer: Windows' device state read before and after (read-only); any change is FAILED "tell him". Nothing is done
 to hide, avoid or switch off device management.
 
@@ -427,6 +485,12 @@ list checked; the one download; the one build, fetching nothing; the offline che
 before-inventory. 4. The Windows check; his sign-in (§4.5). 5. One silent look call — *held* or *box each call*
 recorded; a look call must pass identity and list three tables missing. 6. The approval; the live inventory read again
 under the making lock; the build-tables call; inventory and `compareTables` at once. 7. The after-check and look calls.
+
+**Step 6 under *box each call*** (§4.4's hand-off), in order: the look call, his line → the Opus chat's guard takes
+the before-inventory and the approval is made and passed → the Opus chat opens the reading service → the card is
+shown → he runs the build-tables line, which takes the making lock, asks the before-inventory, starts the program (he
+signs in), and at its end asks the after-inventory and the tables and compares → the service closes, spent. Step 7's
+calls are his lines too and need no reading.
 
 The kit's own limits — no unique keys, fixed date kinds, links that refuse a parent's delete, auditing switched on for
 everything (so V1's and V4's figures are "with auditing on") — are findings for the report, never quiet changes.
@@ -598,7 +662,7 @@ Nothing is sent before the three blind reads (§9). Then, each on file in `resul
 
 No try starts before all eight.
 
-## 8. Build orders for Astra — three, the live sitting outside all of them
+## 8. Build orders for Astra — three and a short fix order, the live sitting outside all of them
 
 Tests first. Each order ends on its tests **failing first, then passing** (§10); the red and the green runs are kept
 privately in `results/red/` on D, and a missing function does not count as the failure. Related changes grouped in a
@@ -629,8 +693,15 @@ with its pairing guard and the try scripts; the milestone, all thirteen tries an
 *Ends on:* R1–R6, F1–F10, B4's competing-save cases again inside the whole simulated sequence — both kinds of flow,
 every role given and taken, interrupted runs included.
 
-**After the three, joined:** the same finished version goes to the three fresh blind readers (D4040) and the security
-reader (D1411), §9. Fix; each reader's claim reproduced by the host first. **Then, outside all three orders:** his
+**Order 4 — the reading hand-off (a short fix order, after Order 3, before the join; only under answer A).** The
+reading service in `limits-guard`; the caller in `limits-kit`'s console entry, in place of the readings it lacks
+today; the session record and the new codes registered; the outstanding-installation refusal that asks for no
+reading. Run against stand-ins, with the service and the line he runs as **two real processes** over the real local
+pipe. Nothing else in Orders 1–3 changes; the three hosting files stay untouched.
+*Ends on:* K25–K27, and K10–K12, K18, K19 and K23 run again through the hand-off.
+
+**After the four, joined:** the same finished version goes to the three fresh blind readers (D4040) and the security
+reader (D1411), §9. Fix; each reader's claim reproduced by the host first. **Then, outside all the orders:** his
 sitting (§11); the milestone (§7); the 13 tries in v2's order, each claimed limit run again fresh. Round two follows
 the first report (D4033).
 
@@ -655,6 +726,9 @@ test before it is believed; the host reproduces each.
 - **Kit wrapper:** a start without both identity arguments, off the four calls, past the gate, or from a folder that
   fails its zones; a setting that slips through (letter case, a user-level settings file); an approval reused or
   outliving a changed input; an inventory that passes with a fourth thing made; any other program started by it.
+  **The reading hand-off:** a reading the line he runs accepts that was saved, replayed, from another session, or
+  taken while the lock was free; anything the service does but answer its three questions; a way the box argument or
+  a program start reaches the service's process; anything run between the program's end and the after-inventory.
 - **Permissions:** a state that passes with the old role in force, rights through a team or a share; a "refused" that is
   an error; a grouped failure reported as a limit.
 - **Flows:** a way a first save sends; another recipient or a swapped connection switched on; a label the result does
@@ -745,6 +819,9 @@ All values made up; stand-ins for the tool, the kit's program, the browser and t
 | K22 | libraries | a library off the list before the download — a direct one, one pulled in by another, a pack the tools fetch; one in the lock file after; **a build that asks for a package** | downloaded → STOPPED before / FAILED after / the build FAILED, nothing fetched |
 | K23 | a stale inventory (N6) | after approval, inside the 30 minutes: a publisher, a solution, a table or a role of our names appears; an installation asked while a set-up change holds the making lock | **the saved inventory still passes and the program starts** → `INVENTORY_MOVED`, never started; the second waits or is STOPPED |
 | K24 | the runtime (N8) | a private folder whose tools build the program but which lacks its runtime; the runtime present only elsewhere on the PC; a setting that would let it roll forward | **built, and the first start is the signed-in one** → `RUNTIME_MISSING` before the build; the offline check must run; all before the gate is asked |
+| K25 | the hand-off, before the program (N6 follow-up) | under *box each call*, the build-tables line run as its own process: a valid session — the service and the line as two real processes over the local pipe; then no service; a session past 30 minutes; a session for another approval, another run folder, another binding, another sitting; a session already spent; **an earlier before-reading replayed**; a reply with one item changed after signing; the after-kind sent as the before; a service whose account check names another account; a question asked while nobody holds the making lock; the program started over 60 seconds after the reading | **the saved or replayed inventory is accepted and the program starts** → the valid one passes; each other STOPPED with its own code (`NO_READING`, `READING_STALE`, `READING_FOREIGN`, `READING_REUSED`, `READING_ALTERED`, `ACCOUNT`, `NO_LOCK`), the program never started, the approval spent |
+| K26 | the hand-off, after the program | the program ends, then: the service gone; the after-reading altered; **the before-reading given again as the after**; the tables reading missing; the service closed for lateness; a fourth question, or the three out of order; between the program's end and the after-reading — a set-up change through a second guard, another kit call, a send; the wrapper killed while the program runs | **"done" is recorded on the wrapper's own saved inventory, or the other operation runs first** → FAILED "tell him" `AFTER_READING`, the installation still recorded as started, every further kit call, send and set-up change refused until the Opus chat's guard takes a fresh inventory; the other operation `LOCKED` or `INSTALL_OUTSTANDING`; the session spent, never reopened |
+| K27 | the hand-off widens nothing | the service asked for a change, a click, a fourth kind of read, or opened under *held* or with no unused approval; a second service beside the first; a reply carrying an extra field (an argument, a path, a digest); the console entry opening a browser profile or a route; the build-tables call with the box argument asked through the background route; a caller without the key; a caller from another PC | **the service passes the change, or the extra field reaches the program's arguments** → each refused (`READINGS_ONLY` and the codes above); the program's argument list is the fixed one, the box argument only in the line he runs; the structure test names the line |
 | T3, T4 | the table file | a real value in it; made differs from listed (a longer text, a renumbered choice, another link kind, an extra column, a fourth table) | passes → refused, each named |
 | T1, T5 | fallback only | a fourth table or wrong prefix; a make-table or add-column for a name off the list | made → refused |
 | T6 | fallback only: publisher and solution (N5) | an empty stand-in environment; a make-table asked before the publisher is verified; a publisher that came back with another prefix; a table made outside the solution | **tables made under the default publisher's prefix** → from empty: publisher, solution, then three `talon_` tables; each other case `PUBLISHER_NOT_VERIFIED` / refused; removal takes solution then publisher |
