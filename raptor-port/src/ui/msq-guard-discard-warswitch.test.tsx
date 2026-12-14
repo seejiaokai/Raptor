@@ -41,7 +41,8 @@ import { homeOn, todayIso } from '../state/units'
 import { setWarSheetsProbe, UNSAID, warSheetCounts } from '../state/guard'
 import { setConflictChecker } from '../command'
 import { getState as lwState, createWar, loadWars, rawState, grantOil, grantTo, awardsOnDay, setBidState, setBidStates, setCell, setTypedBalance, holidayAdd, selectWar } from '../leavewar/state/store'
-import { holidaysIn } from '../leavewar/sync'
+import { dayFacts, holidaysIn } from '../leavewar/sync'
+import { makeWar } from '../leavewar/engine'
 import { elevenCounters } from '../leavewar/testkit'
 import { isUnread } from '../state/noticeseen'
 import type { Notice } from '../state/notices'
@@ -264,7 +265,62 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
     },
   )
 
-  it('D1189, D1192 — a changed decision has its own figures on both sides', async () => {
+  it.each(['desktop', 'phone'])('D4013 — %s Undo drops Ranger and reveals Blade pending, Redo reveals a usable refusal', async size => {
+    const phone = size === 'phone'
+    const width = phone ? 402 : 1536
+    vi.spyOn(document.documentElement, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, width, 874))
+    vi.stubGlobal('innerWidth', width)
+    vi.stubGlobal('innerHeight', 874)
+    vi.stubGlobal('matchMedia', (media: string) => ({
+      media, matches: phone && media === '(max-width: 700px)',
+      addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {},
+    }))
+    try {
+      await start()
+      await doing(() => { expect(setCell('slash', day, 'LL')).toBe(true) })
+      const blade = () => tid('appr-line-slash') as HTMLElement
+      await tap('LL', 'approve')
+      await press(button(blade(), 'refuse'))
+      expect(seen(lines('LL')[0]!)[0]).toBe('Approved')
+      expect(seen(blade())[1]).toBe('Refused')
+      expect(blade().classList.contains('ph')).toBe(phone)
+      const scroll = vi.fn()
+      blade().scrollIntoView = scroll
+      vi.spyOn(blade(), 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 920, width, 60))
+      if (!phone) vi.spyOn(tid('appr-scroll')!, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 120, width, 700))
+      for (const action of ['undo', 'redo']) {
+        scroll.mockClear()
+        await press($('#' + action + 'Btn'))
+        expect.soft(lines('LL').length, action + ' leaves Ranger off the list').toBe(0)
+        expect(seen(blade())).toEqual(['Approve', action === 'undo' ? 'Refuse' : 'Refused', false, false, ''])
+        expect([...document.querySelectorAll('.appr-line.lw-ring')]).toEqual([blade()])
+        expect(scroll).toHaveBeenCalledWith({ block: 'center', inline: 'nearest' })
+      }
+      await press(button(blade(), 'approve'))
+      expect(seen(blade())).toEqual(['Approved', 'Refuse', false, false, ''])
+      await press(button(blade(), 'refuse'))
+      expect(seen(blade())).toEqual(['Approve', 'Refused', false, false, ''])
+    } finally {
+      vi.unstubAllGlobals()
+      vi.restoreAllMocks()
+    }
+  })
+
+  it('D4013 — Undo of an award clears earlier decisions without marking a request', async () => {
+    await start()
+    await tap('LL', 'approve')
+    await doing(() => { expect(grantOil([PID.hunter], 1, day, 'Exercise')).toBeNull() })
+    await press($('#undoBtn'))
+    expect(lines('LL').length).toBe(0)
+    expect(document.querySelector('.appr-line.lw-ring')).toBeNull()
+  })
+
+  function currentRefusal(line: HTMLElement, balance: string) {
+    expect.soft(figures(line).slice(0, 2)).toEqual(['1 day', balance])
+    expect.soft(line.querySelector('.appr-avail .appr-n')?.textContent).toBe(String(dayFacts(day).availP))
+  }
+
+  it('D4013 — a changed decision shows the current balance on both sides', async () => {
     await start(true)
     await addOL()
     const balance = () => figures(lines('LL')[0]!)[1]
@@ -272,17 +328,17 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
     expect(balance()).toBe('18')
     await tap('LL', 'refuse')
     await tap('OL', 'refuse')
-    expect(balance()).toBe('18')
+    expect.soft(balance()).toBe('20')
 
     await tap('LL', 'approve')
     expect.soft(balance()).toBe('19')
     await fromNextYear('undo')
-    expect.soft(balance()).toBe('18')
+    expect.soft(balance()).toBe('20')
     await fromNextYear('redo')
     expect(balance()).toBe('19')
   })
 
-  it('D1189, D1192 — a grid refusal of two lines restores their common balance',
+  it('D4013 — Redo of two grid refusals frees both days',
     async () => {
       await start(true)
       await addOL()
@@ -297,7 +353,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
       await fromNextYear('undo')
       expect(balances()).toEqual(['18', '18'])
       await fromNextYear('redo')
-      expect(balances()).toEqual(['18', '18'])
+      expect(balances()).toEqual(['20', '20'])
     })
 
   it('D672 — a placed afternoon bid never rings the unchanged morning bid',
@@ -435,7 +491,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
     expect(recs()).toEqual(['LL:pending'])
   })
 
-  it('a grid refusal brought back to Approvals shows the balance with the request pending (D4006, D1192)', async () => {
+  it('D4013 — a grid refusal brought back to Approvals frees the day', async () => {
     await start(true)
     const pending = figures(lines('LL')[0]!)
     expect(pending[1]).toBe('19')
@@ -445,26 +501,29 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
     expect(lines('LL').map(figures)).toEqual([pending])
     await fromNextYear('redo')
     expect(lines('LL').map(seen)).toEqual([['Approve', 'Refused', false, false, '']])
-    expect(lines('LL').map(figures)).toEqual([pending])
+    currentRefusal(lines('LL')[0]!, '20')
   })
 
-  it.each(['approve', 'refuse'] as const)('%s keeps Days, LVE Bal and Lowest Avail here and after a return from 2027 (D1189, D1192)', async which => {
+  it.each(['approve', 'refuse'] as const)('D4013 — %s shows current Days, LVE Bal and Lowest Avail here and after a return from 2027', async which => {
     await start(true)
     const pending = figures(lines('LL')[0]!)
     expect(pending[0]).toBe('1 day')
     expect(pending[1]).toBe('19')
     expect(pending[2]).not.toBe('')
     await press(button(lines('LL')[0]!, which))
-    expect.soft(lines('LL').map(figures)).toEqual([pending])
+    const check = () => {
+      if (which === 'refuse') currentRefusal(lines('LL')[0]!, '20')
+      else expect(lines('LL').map(figures)).toEqual([pending])
+    }
+    check()
     await fromNextYear('undo')
     expect(lines('LL').map(figures)).toEqual([pending])
     await fromNextYear('redo')
     expect(lines('LL').map(l => button(l, which).textContent)).toEqual([which === 'approve' ? 'Approved' : 'Refused'])
-    expect(lines('LL').map(figures)).toEqual([pending])
+    check()
   })
 
   const dates = (l: HTMLElement) => l.querySelector('[data-testid="appr-dates"]')!.textContent
-  const bal = (l: HTMLElement) => l.querySelector('.appr-bal')!.textContent!.trim()
   const requestsOn = (d: string) => (rawState().wars.find(w => w.period.id === 'y2026')!.recs[PID.ranger]?.[d] ?? [])
     .flatMap(r => r.kind === 'request' ? [`${r.code}:${r.state}`] : [])
   const pair = [{ personId: PID.ranger, date: '2026-02-12' }, { personId: PID.ranger, date: '2026-02-13' }]
@@ -480,9 +539,9 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
     expect(lines('LL').map(dates), 'the premise: two lines').toEqual(['Thu 12 Feb ›', 'Fri 13 Feb ›'])
   }
 
-  it('the refused 12th keeps the figures it was refused on: both days pending, 20 - 2 = 18 (round 12, D1192, D4006, D1421)', async () => {
+  it('D4013 — Undo shows the refused 12th with only the 13th pending', async () => {
     await split()
-    expect(bal(lines('LL')[0]!)).toBe('18')
+    currentRefusal(lines('LL')[0]!, '19')
   })
   it('Approve pressed on the 13th changes the 13th line only (round 12, D4006, D1421)', async () => {
     await split()
@@ -552,7 +611,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
     ])
   })
 
-  it('Undo restores the first grid refusal’s own balance (round 12, D1192, D4006, D1421)', async () => {
+  it('D4013 — Undo shows the first grid refusal with both days free', async () => {
     await app('hunter')
     await goLeaveWar()
     await doing(() => {
@@ -568,7 +627,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
     expect(lines('LL').map(seen)).toEqual([
       ['Approve', 'Refused', false, false, ''],
     ])
-    expect(figures(lines('LL')[0]!)[1]).toBe('18')
+    currentRefusal(lines('LL')[0]!, '20')
   })
 
   it('Approve all reveals changed requests outside the first month (round 12, D4006, D1421)', async () => {
@@ -940,7 +999,15 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     }))
     try {
       await app('hunter')
-      await doing(() => { expect(grantTo([PID.ranger], 'oil', 1, '2026-07-20', 'Exercise', '')).toBeNull() })
+      // Two periods are needed, but only these two days. Keep the real
+      // picker, tracker and discard path without drawing two full years.
+      await doing(() => {
+        expect(loadWars([
+          makeWar('y2026', 'July', '2026-07-20', '2026-07-20'),
+          makeWar('y2027', 'January', '2027-01-11', '2027-01-11'),
+        ], 'y2026')).toBe(true)
+        expect(grantTo([PID.ranger], 'oil', 1, '2026-07-20', 'Exercise', '')).toBeNull()
+      })
       const id = lwState().ledger.at(-1)!.id
       await goLeaveWar()
       await bidInJanuary()

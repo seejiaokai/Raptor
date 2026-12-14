@@ -11,7 +11,7 @@
 
    DECIDING (D1361, D1330, D1421): Approve and Refuse rest grey, their words green and red. A tap decides that one request at
    once — one command, one Undo — and its button lights; the line STAYS where it is, lit, until he leaves Approvals or
-   changes the dates, so a slip is put right by a second tap on the lit button and nothing moves under his finger. The
+   changes the dates, or presses Undo or Redo (D4013), so a slip is put right by a second tap on the lit button and nothing moves under his finger. The
    count and "Approve all" count only what is still pending. A request the rules refuse says why, in red, under its dates,
    and stays pending; one drawn from a state since changed says what happened (B8). Every decision goes through the store's
    ONE writer, `decideRequests`, which answers per line with the ids the line now has (approving turns a request into an
@@ -26,11 +26,11 @@
    visit: a request placed since wears the cyan dot, and "New N" shows only those. The dots go when he leaves Approvals. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { boxText, kindOf } from '../engine'
-import { decideRequests, getState, getVersion, lineStale, postedOutBy, selectWar, worldUnit, type DecideTo } from '../state/store'
-import { partKey, visitRows, type ApprRow as Row, figuresOf, withPendingBids, linesOfWar, pendingCount, pendingElsewhere, type Decision, decisions, decisionRows, type ApprLine } from '../approvals'
+import { decideRequests, getState, getVersion, postedOutBy, selectWar, worldUnit, type DecideTo } from '../state/store'
+import { visitRows, type ApprRow as Row, figuresOf, linesOfWar, pendingCount, pendingElsewhere, decisionRows, type ApprLine } from '../approvals'
 import { alsoSince, openRequestDocs, postingPendingTag, puckHtml, rosterCallsign, type AlsoLine } from '../sync'
 import { openApprovals } from '../../state/apprseen'
-import { commandStream } from '../../command'
+import { commandStream, onCommit, type CommitEnvelope } from '../../command'
 import { me } from '../../state/perms'
 import { ClipIcon } from '../../ui/icons'
 import { askLw, askApprRing, apprMode, apprRingAsked, apprStepAsked, clearApprStep, lwNavVersion, setApprMode, subscribeLwNav, takeApprRing } from './lwnav'
@@ -218,8 +218,23 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     if (fits && sc) { sc.scrollTop = 0; sc.scrollLeft = 0 }
   }
   /* a decision the rules refused changes nothing in the war — this repaints the line's reason */
+  const [ring, setRing] = useState<{ key: string; center: boolean } | null>(null)
   const [tick, setTick] = useState(0)
-  const rowsRef = useRef<{ period: string; rows: Row[] }>({ period: periodId, rows: [] })
+  const rowsRef = useRef<{ period: string; rows: Row[]; restored?: CommitEnvelope }>({ period: periodId, rows: [] })
+
+  // D4013: start afresh only after a successful step, including one with no
+  // request to mark. Read its decision against the period shown after landing.
+  useLayoutEffect(() => {
+    if (!shown) return
+    return onCommit(env => {
+      if (env.type !== 'undo.restore' || env.origin !== 'restore') return
+      const restored = env.causedBy === undefined ? undefined : commandStream()[env.causedBy]
+      rowsRef.current = { period: '', rows: [], restored }
+      setArmed(null)
+      setRing(null)
+      setTick(t => t + 1)
+    })
+  }, [shown])
 
   /* THE ROWS — the pending lines of the period on view, merged with the lines decided here this visit (they stay lit where
      they were) and the ones gone since they were drawn (they say what happened). Changing the dates — another filter, or
@@ -229,23 +244,22 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     return war ? linesOfWar(war) : []
   }, [version, periodId])
   const step = apprStepAsked()
-  const returning = useMemo(() => step && step.warId === st.period.id ? decisionRows(step) : [], [step, st.period.id])
+  const landing = shown && step?.warId === st.period.id ? step : null
   const runs = useMemo(() => {
     const cur = rowsRef.current
-    const previous = cur.period === periodId ? cur.rows : []
-    return visitRows(previous, fresh, returning, lineStale)
+    const previous = cur.restored ? decisionRows(cur.restored, st.period.id, landing?.requestIds ?? [])
+      : cur.period === periodId ? cur.rows : []
+    return visitRows(previous, fresh)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fresh, periodId, tick, returning])
-  /* the figures, once per change of the war, for the lines still pending (a lit line keeps the figures it was decided on) */
+  }, [fresh, periodId, st.period.id, tick, landing])
+  /* Pending and lit figures both follow the current war (D4013). */
   const people = st.people
   const rows = useMemo(() => {
     const byId = new Map<string, (typeof people)[number]>()
     for (const p of people) if (!byId.has(p.id)) byId.set(p.id, p)
     return runs.map(r => {
-      if ((r.lit && r.figs) || r.msg?.kind === 'stale') return r
-      const figs = figuresOf(r.line, byId.get(r.line.personId))
-      if (r.lit && r.splitBalance !== undefined) figs.bal = r.splitBalance
-      return { ...r, figs }
+      if (r.msg?.kind === 'stale') return r
+      return { ...r, figs: figuresOf(r.line, byId.get(r.line.personId)) }
     })
   }, [runs, people])
 
@@ -261,14 +275,10 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   const newCount = pendingRows.filter(isNew).length
   VISIT = { prev: seen, newCount, pending: pendingRows.length }
   const shownRows = rows.filter(r => inFilter(r.line, filter, seen, mePid))
-  const [ring, setRing] = useState<{ key: string; center: boolean } | null>(null)
-  // Search the whole visit first. A filter that hides the target must give
-  // way before measuring the list, without dropping other decisions (D672).
-  const landing = shown && step?.warId === st.period.id ? step : null
-  const changed = new Set(returning.flatMap(r => r.line.parts.map(p => partKey(r.line.personId, p))))
-  const requests = new Set(!returning.length && landing ? landing.requestIds : [])
-  const targets = landing ? rows.filter(r => r.msg?.kind !== 'stale' && r.line.parts.some(p =>
-    changed.has(partKey(r.line.personId, p)) || (p.recId && requests.has(p.recId)))) : []
+  // Only the step's decisions are lit in this fresh list. Reveal every
+  // changed request before measuring the first one (D4013, D672).
+  const requests = new Set(landing?.requestIds)
+  const targets = landing ? rows.filter(r => r.lit || r.line.parts.some(p => p.recId && requests.has(p.recId))) : []
   const row = targets[0]
   if (filter.kind !== 'all' && targets.some(r => !inFilter(r.line, filter, seen, mePid))) {
     setFilterRaw({ kind: 'all' })
@@ -308,13 +318,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   }
 
   const apply = (targets: Row[], to: DecideTo) => {
-    // A change of mind is a new decision. Read the figures before writing
-    // anything, keeping the previous light's own figures for Undo.
-    const bids = withPendingBids(targets.map(r => r.line))
-    const figures = targets.map(r => r.lit ? figuresOf(r.line, people.find(p => p.id === r.line.personId), bids) : r.figs)
-    const at = commandStream().length
-    const out = decideRequests(targets.map(r => ({ personId: r.line.personId, parts: r.line.parts, to })), true)
-    const decided: Decision[] = []
+    const out = decideRequests(targets.map(r => ({ personId: r.line.personId, parts: r.line.parts, to })))
     const next = rowsRef.current.rows.slice()
     const positions = new Map(next.map((r, i) => [r, i]))
     targets.forEach((r, i) => {
@@ -323,23 +327,12 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
       if (ix === undefined) return
       const row = { ...next[ix]! }
       if (o.kind === 'done') {
-        const figs = figures[i]
-        decided.push({ before: r.line, after: o.parts, previous: r.figs, figs })
-        delete row.splitBalance
-        row.figs = figs
         row.line = { ...row.line, parts: o.parts }
         if (to === 'pending') delete row.lit; else row.lit = to
-        /* the decision and the parts it left, newest first — what an Undo or Redo is read against (M3). EVERY one is kept,
-           not one a light (the fixes' round 2, R2-3): each approval is a leave of its own, so Approve, Refuse, Approve lost
-           the first approval, and two Undos found no decision standing though the record held it. An older one stands only
-           where the record holds exactly its records again. */
-        if (to !== 'pending') row.forms = [{ lit: to, parts: o.parts, figs }, ...(row.forms ?? [])]
         delete row.msg
       } else row.msg = { kind: o.kind, why: o.why }
       next[ix] = row
     })
-    const command = commandStream()[at]
-    if (command?.type === 'lw.decide' && decided.length) decisions.set(command, decided)
     rowsRef.current = { period: periodId, rows: next }
     setArmed(null); setTick(t => t + 1)
   }

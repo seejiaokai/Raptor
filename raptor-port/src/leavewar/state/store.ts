@@ -3183,7 +3183,6 @@ export interface WarTell {
 }
 export interface OpenTell { from: string; to: string; open: boolean }
 export interface TellHooks {
-  captureGrid?(cells: readonly { personId: string; date: string; recId?: string; iid?: string }[], code?: string): void
   /** each man's war-approved leave as it stands: person → "date|notation" → the leave's notation (LL, *LL) — one entry a
    *  half, so a day holding two war-approved halves keeps both (M2) */
   leave(): Map<string, Map<string, string>>
@@ -4016,7 +4015,6 @@ export function placeApproved(cells: { personId: string; date: string }[], code:
   let whyBy: WhyOf[] = []
   const pending: Array<{ personId: string; date: string }> = []
   gesture('lw.placeApproved', () => {
-    TELL?.captureGrid?.(cells, clean)
     const portion = portionOfCode(clean)
     /* (the fresh read's 2) a day already holding this very pending bid: re-typing it writes nothing (setCell keeps it), so it
        is not "not written" — it is approved with the rest, and carries the window's words */
@@ -4097,7 +4095,6 @@ export function setBidStates(cells: { personId: string; date: string }[], bid: B
      was ALREADY approved changes nothing, and it was counted as "decided" — "3 decided" for two changes. */
   let decided = 0, skipped = 0, already = 0
   gesture('lw.decide', () => {
-    TELL?.captureGrid?.(cells)
     const toApprove: Array<{ personId: string; date: string; recId: string }> = []
     const toUnapprove: Array<{ personId: string; date: string; iid: string }> = []
     const wasQuiet = quiet
@@ -4158,7 +4155,6 @@ export function decideRequestById(personId: string, date: string, recId: string,
     /* an Approve the rules refuse answers with their reason — "He posts out on 1 Mar: refuse or delete it", a locked week —
        so the day's list says what Approvals says, never a guess (the fixes' M5, D1436) */
     return gesture('lw.decide', () => {
-      TELL?.captureGrid?.([{ personId, date, recId }])
       if (!DOOR) return false
       const r = DOOR.approve([{ personId, date, recId }])
       return r.done > 0 ? true : (r.why[0] ?? false)
@@ -4167,7 +4163,6 @@ export function decideRequestById(personId: string, date: string, recId: string,
   /* (a day now another squadron's takes only removals — said, as `decideWhy` says it: W2-F3) */
   if (notThisWarsDay(personId, date)) return NOT_SAVED
   return gesture('lw.decide', () => {
-    TELL?.captureGrid?.([{ personId, date, recId }])
     return decideRequest(personId, date, recId, bid)
   })
 }
@@ -4425,7 +4420,7 @@ function decideWhy(line: DecideLine): string | null {
 
 /** Decide every line given — Approve, Refuse, back to pending, or Approve all — as ONE command and one Undo, each line
  *  answering for itself (see above). Admin only, at any time (`canDecide`; D1177). */
-export function decideRequests(lines: readonly DecideLine[], figuresAlreadyTaken = false): DecideOutcome[] {
+export function decideRequests(lines: readonly DecideLine[]): DecideOutcome[] {
   if (!canDecide(state.role)) return lines.map(() => ({ kind: 'refused', why: 'Only an admin decides leave' }))
   const out: DecideOutcome[] = lines.map(line => {
     for (const p of line.parts) { const s = staleWhy(line.personId, p); if (s) return { kind: 'stale', why: s } }
@@ -4445,7 +4440,6 @@ export function decideRequests(lines: readonly DecideLine[], figuresAlreadyTaken
     codeOf.set(p, rec?.code ?? p.code)
   }
   gesture('lw.decide', () => {
-    if (!figuresAlreadyTaken) TELL?.captureGrid?.(go.flatMap(({ l }) => l.parts.map(p => ({ ...p, personId: l.personId }))))
     const approve: Array<{ personId: string; date: string; recId: string }> = []
     const putBack = new Map<DecideTo, Array<{ personId: string; date: string; iid: string }>>()
     const wasQuiet = quiet
@@ -4523,7 +4517,6 @@ export function changeAbsenceById(personId: string, date: string, iid: string, t
   const item = [{ personId, date, iid }]
   const r = gesture(to === 'removed' ? 'lw.edit' : 'lw.decide', () => {
     if (to === 'removed') return DOOR!.removeApproved(item)
-    TELL?.captureGrid?.(item)
     return DOOR!.decideApproved(item, to)
   })
   /* a refusal inside the command (a locked week) rolls the gesture back and

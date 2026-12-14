@@ -20,13 +20,13 @@ import { NOTICES, noticesFor, noticeWords } from '../state/notices'
 import { noticeSeenLoad } from '../state/noticeseen'
 import { ownershipViolation } from '../state/perms'
 import { setLeaveRemarks } from '../ui/inputedit'
-import { setBidStates, clearCells, getState, initStore as lwInitStore, installDemoCounters, lwHistInit, recordsAt, selectWar, setCell, setPeople, setRequestWords } from './state/store'
+import { setTypedBalance, setBidStates, clearCells, getState, initStore as lwInitStore, installDemoCounters, lwHistInit, recordsAt, selectWar, setCell, setPeople, setRequestWords } from './state/store'
 import { type NoticeRec, type RequestRec } from './engine'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
 import { alsoSince, openWarAt, replacedCarry, wireLeaveWarSync } from './sync'
 import { takeLwAsk } from './ui/lwnav'
-import { decisionRows, visitRows, type ApprRow, type ApprLine, figuresOf, linesOfWar, pendingCount, pendingElsewhere } from './approvals'
+import { decisionRows, figuresOf, linesOfWar, pendingCount, pendingElsewhere } from './approvals'
 
 const mem: Record<string, string> = {}
 let PEOPLE0 = ''
@@ -254,63 +254,16 @@ describe('the Approvals figures and the other periods\u2019 count', () => {
   })
 })
 
-describe('Approvals line identity through a visit (D1421, D4006)', () => {
-  function bid(...ids: string[]): ApprLine {
-    const parts = ids.map(id => ({ date: '2026-02-' + id, recId: id, code: 'LL', state: 'pending' as const }))
-    return { key: 'bane|' + ids[0], personId: 'bane', warId: 'y2026', code: 'LL', parts,
-      from: parts[0]!.date, to: parts[parts.length - 1]!.date, docIds: [] }
-  }
-  const row = (line: ApprLine): ApprRow => ({ line, key: line.key })
-  function refused(line: ApprLine): ApprRow {
-    const parts = line.parts.map(p => ({ ...p, state: 'refused' as const }))
-    return { ...row(line), line: { ...line, parts }, lit: 'refused', forms: [{ lit: 'refused', parts }] }
-  }
-  const draw = (previous: ApprRow[], fresh: ApprLine[], back: ApprRow[] = []) =>
-    visitRows(previous, fresh, back, () => null)
-  const keys = (rows: ApprRow[]) => rows.map(r => r.key)
-  const a = bid('11'), b = bid('12'), both = bid('11', '12')
-
-  it('D1421 — splitting a run keeps its first key and gives the other day its own', () => {
-    const rows = draw([row(both)], [a, b])
-    expect(keys(rows)).toEqual([a.key, b.key])
-    expect(keys(draw(rows, [a, b]))).toEqual(keys(rows))
-  })
-  it('D1421 — joining two rows keeps just one owner', () => {
-    expect(keys(draw([row(a), row(b)], [both]))).toEqual([a.key])
-  })
-  it('D4006 — one run restored in two states has two owners', () => {
-    const rows = draw([row(both)], [b], [refused(a), row(b)])
-    expect(rows.map(r => [r.key, r.lit])).toEqual([[a.key, 'refused'], [b.key, undefined]])
-  })
-  it('D4006 — Undo splits an earlier decision without lending the pending day its key', () => {
-    const rows = draw([refused(both)], [a], [row(a), refused(b)])
-    expect(rows.map(r => [r.key, r.lit])).toEqual([[a.key, undefined], [b.key, 'refused']])
-    expect(keys(draw(rows, [a]))).toEqual([a.key, b.key])
-  })
-  it('D1421 — a split leaves an earlier refusal lit on the unchanged day', () => {
-    const prior = refused(both)
-    const rows = visitRows([prior], [a], [row(a)], (_, parts) =>
-      parts.some(p => p.recId === '11' && p.state === 'refused') ? 'Already put back to pending' : null)
-    expect(rows.map(r => [r.key, r.line.from, r.line.to, r.lit])).toEqual([
-      [a.key, a.from, a.to, undefined], [b.key, b.from, b.to, 'refused'],
-    ])
-  })
-  it('D1421 — two steps keep the later day’s key with it through a join and split', () => {
-    const joined = draw([row(b)], [both], [row(a)])
-    expect(keys(joined)).toEqual([b.key])
-    const split = draw(joined, [b], [refused(a)])
-    expect(keys(split)).toEqual([a.key, b.key])
-    expect(keys(draw(split, [b]))).toEqual(keys(split))
-  })
-})
-
-it('D1192 — changing a two-day grid approval to refused keeps both days in its figures', () => {
+it('D4013, D1192 — refusing a two-day grid approval keeps both dates and frees both days', () => {
+  expect(setTypedBalance('bane', 'LVE', 20, 0)).toBe(true)
   const cells = [D, '2026-02-11'].map(date => ({ personId: 'bane', date }))
   for (const { date } of cells) expect(setCell('bane', date, 'LL')).toBe(true)
   expect(setBidStates(cells, 'approved').decided).toBe(2)
   expect(setBidStates(cells, 'refused').decided).toBe(2)
   const command = [...commandStream()].reverse().find(c => c.type === 'lw.decide')!
-  const rows = decisionRows({ seq: command.seq, changes: command.changes, warId: 'y2026',
-    switching: false, requestIds: [], personId: 'bane', date: D })
-  expect(rows.map(r => [r.lit, r.figs?.days])).toEqual([['refused', 2]])
+  const rows = decisionRows(command, 'y2026', [])
+  expect(rows.map(r => {
+    const f = figuresOf(r.line, getState().people.find(p => p.id === 'bane'))
+    return [r.lit, f.days, f.bal?.value]
+  })).toEqual([['refused', 2, 20]])
 })

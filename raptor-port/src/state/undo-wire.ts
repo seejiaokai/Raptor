@@ -152,7 +152,8 @@ function lwLandingOf(entry: UndoEntry, offWar = false): WarLanding | null {
    first changed request, even if another cell comes first in the step (D4006). */
 function requestLanding(entry: UndoEntry, dir: 'undo' | 'redo'): WarLanding | null {
   const requests = (value: unknown) => Array.isArray(value) ? value.filter(r => r.kind === 'request') : []
-  let removed: WarLanding | null = null
+  let first: WarLanding | null = null, removed: WarLanding | null = null
+  const ids: string[] = []
   for (const c of entry.forward) {
     if (c.collection !== 'lw.cell') continue
     const before = requests(c.before), after = requests(c.after)
@@ -162,10 +163,11 @@ function requestLanding(entry: UndoEntry, dir: 'undo' | 'redo'): WarLanding | nu
     const [restored, other] = dir === 'undo' ? [before, after] : [after, before]
     const requestIds = restored.filter(r => !other.some(o => sameImage(o, r))).map(r => r.id)
     const landing = { date, person: pid, requestIds }
-    if (requestIds.length || entry.type === 'lw.decide') return landing
+    ids.push(...requestIds)
+    if (requestIds.length || entry.type === 'lw.decide') first ??= landing
     removed ??= landing
   }
-  return removed
+  return first ? { ...first, requestIds: ids } : removed
 }
 
 /* ---- the hooks (UndoHooks) ------------------------------------------------- */
@@ -383,8 +385,8 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void | PendingLanding
     if (from !== 'leavewar') showWarGrid()
     else if (lwPage() === 'approvals') {
       if (target.person) {
-        askApprStep({ seq: entry.seq, warId: target.switchTo ?? rawState().currentId, switching: !!target.switchTo, personId: target.person, date: target.date,
-          requestIds: target.requestIds ?? [], changes: entry.type === 'lw.decide' || entry.type === 'lw.placeApproved' ? entry.forward : [] })
+        askApprStep({ warId: target.switchTo ?? rawState().currentId, switching: !!target.switchTo, personId: target.person, date: target.date,
+          requestIds: target.requestIds ?? [] })
       }
       return
     }
@@ -394,6 +396,7 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void | PendingLanding
   // Keep the old period and its sheets through the second conflict and restore
   // checks. A stuck sheet can still veto before the step is recorded (D4005).
   const pending = target?.switchTo ? { accept: () => closeWarWork() ? null : UNSAID, land: landOnWar } : undefined
+  if (target && from === 'leavewar' && lwPage() === 'approvals' && !pending) return { accept: () => null, land: landOnWar }
   if (target) return pending ?? landOnWar()
   if (CURPAGE !== 'editsched') return
   const di = schedDayOf(entry) ?? inputDayOf(entry)

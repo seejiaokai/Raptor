@@ -6,8 +6,6 @@
    war's store — it is not saved, not undone, and repaints no grid. The grid answers back one fact the tabs need: whether
    the OIL tracker is up, so the OIL tab reads as the one chosen while it is. */
 
-import type { Change } from '../../command'
-
 export type LwAsk =
   | { kind: 'grid' }
   /* `id`: opened on that person's row (the Balances page's "0 ›" — D1255); none opens it at the top */
@@ -99,7 +97,7 @@ export const apprRingAsked = (): ApprRingAsk | null => apprRing
 export function takeApprRing(): ApprRingAsk | null { const a = apprRing; apprRing = null; return a }
 
 /** Only a step crossing periods waits for the new list's filter reset (D4006). */
-export interface ApprStep { seq: number; warId: string; switching: boolean; personId: string; date: string; requestIds: readonly string[]; changes: readonly Change[] }
+export interface ApprStep { warId: string; switching: boolean; personId: string; date: string; requestIds: readonly string[] }
 let apprStep: ApprStep | null = null
 export function askApprStep(a: ApprStep) { apprStep = a; ping() }
 export const apprStepAsked = () => apprStep

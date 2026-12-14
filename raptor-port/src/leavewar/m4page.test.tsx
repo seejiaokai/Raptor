@@ -17,7 +17,8 @@ import { globalUndo, globalRedo } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
 import { NOTICES } from '../state/notices'
 import { noticeSeenLoad } from '../state/noticeseen'
-import { absenceDoor, getState, initStore as lwInitStore, lwHistInit, recordsAt, setAbsenceDoor, setBidState, setBidStates, setCell, setPeople, setPostOut } from './state/store'
+import { setPage } from '../state/view'
+import { clearCells, absenceDoor, getState, initStore as lwInitStore, lwHistInit, recordsAt, setAbsenceDoor, setBidState, setBidStates, setCell, setPeople, setPostOut } from './state/store'
 import { setMemberTodayForTests } from './engine'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
@@ -68,6 +69,25 @@ const MON = '2026-02-09', TUE = '2026-02-10', WED = '2026-02-11'
 const linesOf = (p: string) => screen.queryAllByTestId(`appr-line-${p}`)
 
 describe('the Approvals page’s rows', () => {
+  it('D4013 — Undo of clearing bids reveals both the pending and the refused request', () => {
+    setPage('leavewar')
+    setApprMode('page')
+    const march = '2026-03-10'
+    for (const date of [TUE, march]) expect(setCell('bane', date, 'LL')).toBe(true)
+    setBidState('bane', march, 'refused')
+    expect(clearCells([TUE, march].map(date => ({ personId: 'bane', date }))).written).toBe(2)
+    const page = render(<ApprovalsPage shown={true} />)
+    fireEvent.click(screen.getByTestId('appr-m-2026-02'))
+    act(() => { expect(globalUndo().ok).toBe(true) })
+    expect(reqs('bane', march)[0]?.state).toBe('refused')
+    expect(linesOf('bane').map(l => within(l).getByTestId('appr-refuse').textContent)).toEqual(['Refuse', 'Refused'])
+    expect(screen.getByTestId('appr-all').getAttribute('aria-pressed')).toBe('true')
+    expect([...document.querySelectorAll('.appr-line.lw-ring')]).toEqual([linesOf('bane')[0]])
+    fireEvent.click(within(linesOf('bane')[1]!).getByTestId('appr-refuse'))
+    expect(reqs('bane', march)[0]?.state).toBe('pending')
+    page.unmount()
+  })
+
   it('★1 Approve → Undo → Redo: lit again, and a second tap still sends it back', () => {
     ranger(); expect(setCell('bane', TUE, 'LL')).toBe(true); saber()
     T(9)
