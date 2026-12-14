@@ -1210,7 +1210,8 @@ test('Fix4 4 only the owner renews even when a child opens near expiry',async t=
   patch(t,globalThis,'setInterval',()=>fn=>{tick=fn;return {unref(){}}})
   const parent=await launchWalk(null,engine,{},pc,preview)
   const original=pc.snapshot().held[0]
-  advance(900000-1)
+  // Ownership plan piece 2: use needs a confirmation under 14 minutes old (was 15).
+  advance(14*60000-1)
   const child=await launchWalk(null,engine,{},createPC(opts),preview)
   assert.deepEqual(pc.snapshot().held,[original])
   await tick()
@@ -2546,6 +2547,9 @@ test('P1 A3 two releases of one entry keep one retry schedule', async t => {
   const release = tryWriter(root, 'writer')
   release(); release()
   for (let ms = 0; ms < 60_000; ms += 100) t.mock.timers.tick(100)
+  // A late call between two timer firings must not start a second schedule either.
+  t.mock.timers.tick(50)
+  release()
   const before = state.tries
   for (let ms = 0; ms < 10_000; ms += 100) t.mock.timers.tick(100)
   // One schedule capped near 1 s makes about ten tries in ten seconds; two make about twenty.
@@ -2555,7 +2559,10 @@ test('P1 A3 two releases of one entry keep one retry schedule', async t => {
   for (let ms = 0; ms < 2_000; ms += 100) t.mock.timers.tick(100)
   assert.equal(fs.existsSync(join(root,'writer.lock')), false)
 })
-test('P1 A4 three seconds of denied cleanup never pause the driver over 20 ms', async t => {
+// A4 amended (the Fable planner's check of piece 1): 20 ms was the Windows timer's own
+// noise (12–14 ms measured before and after the fix); the rule is no blocking retry and
+// a slowing schedule, so lateness stays far inside 250 ms and tries stay few.
+test('P1 A4 three seconds of denied cleanup never pause the driver and slow down', async t => {
   const root = fs.mkdtempSync(join(tmpdir(), 'pc-writer-'))
   t.after(() => fs.rmSync(root, { recursive:true, force:true }))
   const state = { denied: true, tries: 0 }
@@ -2569,6 +2576,108 @@ test('P1 A4 three seconds of denied cleanup never pause the driver over 20 ms', 
   state.denied = false
   await sleep(1200)
   t.diagnostic('worst driver lateness ' + worst.toFixed(1) + ' ms')
-  assert.ok(worst < 20, 'driver paused ' + worst.toFixed(1) + ' ms')
+  assert.ok(worst < 100, 'driver paused ' + worst.toFixed(1) + ' ms')
+  assert.ok(state.tries <= 30, 'cleanup tries in 3 s: ' + state.tries)
   assert.equal(fs.existsSync(join(root,'writer.lock')), false)
+})
+
+// Ownership plan (D4030), piece 2: one booking clock, the last confirmed time. A booking
+// is handed over only when confirmed under a minute ago; it is used only while confirmed
+// under 14 minutes ago. Read 6 handed over a delayed booking with five seconds left.
+const DELAY = 14*60000 + 55000
+// Publication of the first booking is delayed by `first` ms; later writes of the record
+// fail (`fail`) or are delayed by `later` ms.
+// `match` picks which booking is the delayed one (browser-test setup books its build first).
+function delayedRecord(t, file, advance, { first = DELAY, fail = false, later = 0, match } = {}) {
+  let writes = 0, delayed = 0, stopped = false
+  const read = fs.readFileSync
+  patch(t, fs, 'renameSync', orig => (a, b) => {
+    if (b === file && !stopped) {
+      writes++
+      if (!delayed && (!match || match(String(read(a))))) { delayed = writes; const r = orig(a, b); advance(first); return r }
+      if (!delayed) return orig(a, b)
+      if (fail) throw Object.assign(Error('sharing violation'), { code: 'EBUSY' })
+      if (later && writes === delayed + 1) { const r = orig(a, b); advance(later); return r }
+    }
+    return orig(a, b)
+  })
+  return Object.assign(() => writes, { stop: () => { stopped = true } })
+}
+test('P2 B1 a walk is refused when its delayed booking cannot be confirmed', async t => {
+  const { pc, file, advance } = fixture(t)
+  const record = delayedRecord(t, file, advance, { fail: true })
+  let launched = 0
+  const counting = { launch: async () => { launched++; return makeBrowser() } }
+  await assert.rejects(launchWalk(null, counting, {}, pc, preview), /delayed booking/i)
+  assert.equal(launched, 0, 'no browser may open on a booking about to expire')
+  // Its removal could not be written either; the places come back by expiry.
+  assert.equal(JSON.parse(fs.readFileSync(file)).tickets.length, 1)
+  record.stop()
+  advance(15*60000)
+  assert.deepEqual(pc.snapshot().held, [])
+})
+test('P2 B2 browser-test setup stops before its preview when the delayed booking cannot be confirmed', async t => {
+  const { pc, file, advance } = fixture(t)
+  delayedRecord(t, file, advance, { fail: true, match: text => /"type":"browser"/.test(text) })
+  let served = 0
+  await assert.rejects(setupBrowser({ workers: 8, projects: [] }, { pc, args: [geometry], build: async () => 0,
+    preview: async () => { served++; return { close: async () => {} } } }), /delayed booking/i)
+  assert.equal(served, 0)
+})
+test('P2 B3 a refresh that itself lands 14 min 55 s late is not handed over', async t => {
+  const { pc, file, advance } = fixture(t)
+  delayedRecord(t, file, advance, { first: 61000, later: DELAY })
+  await assert.rejects(pc.request(walk), /delayed booking/i)
+  // The refused booking is given up at once, not left holding places and a port.
+  assert.deepEqual(pc.snapshot().held, [])
+  assert.deepEqual(pc.snapshot().ports, [])
+})
+test('P2 B4 a booking published 59 s late is handed over with no extra write', async t => {
+  const { pc, file, advance } = fixture(t)
+  const writes = delayedRecord(t, file, advance, { first: 59000 })
+  const grant = await pc.request(walk)
+  assert.equal(grant.answer, 'GRANTED')
+  assert.equal(writes(), 1)
+})
+test('P2 B5 renewals failing from 50 s on stop the booking by 14 min 50 s, and a late renewal cannot revive it', async t => {
+  const { pc, file, advance } = fixture(t)
+  let tick, lost = 0, failing = false
+  patch(t, globalThis, 'setInterval', () => fn => { tick = fn; return { unref(){} } })
+  patch(t, fs, 'renameSync', orig => (a, b) => {
+    if (failing && b === file) throw Object.assign(Error('sharing violation'), { code: 'EBUSY' })
+    return orig(a, b)
+  })
+  const hold = await startJob(walk, pc, () => { lost++ })
+  const last = pc.snapshot().held[0].last
+  advance(50000)
+  failing = true
+  for (let k = 1; k <= 13; k++) { advance(60000); await tick() }
+  assert.equal(lost, 0, 'stopped before 14 minutes without confirmation')
+  advance(60000); await tick()
+  assert.equal(lost, 1)
+  assert.equal(hold.valid(), false)
+  failing = false
+  advance(60000); await tick()
+  assert.equal(lost, 1)
+  assert.equal(pc.snapshot().held[0]?.last ?? last, last, 'a renewal after the stop revived the booking')
+})
+for (const [label, age, admitted] of [['14 minutes', 14*60000, false], ['14 minutes less 1 ms', 14*60000-1, true]])
+  test('P2 B6 a second browser opening at ' + label + ' is ' + (admitted ? 'admitted' : 'refused'), async t => {
+    const { pc, advance } = fixture(t)
+    process.env.WALK_BROWSERS = '2'
+    patch(t, globalThis, 'setInterval', () => () => ({ unref(){} }))
+    const first = await launchWalk(null, engine, {}, pc, preview)
+    advance(age)
+    const second = launchWalk(null, engine, {}, pc, preview)
+    if (admitted) await (await second).close()
+    else await assert.rejects(second, /expired/i)
+    await first.close()
+  })
+test('P2 B7 a build with an unconfirmable delayed grant runs uncounted', async t => {
+  const { pc, file, advance, messages } = fixture(t)
+  delayedRecord(t, file, advance, { fail: true })
+  const hold = await startJob({ type: 'light', kind: 'build' }, pc)
+  assert.equal(hold.id, undefined)
+  assert.ok(messages.some(m => /uncounted/i.test(m)), messages.join('\n'))
+  hold.finish()
 })

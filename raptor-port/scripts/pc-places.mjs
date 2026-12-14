@@ -98,7 +98,9 @@ export function tryWriter(root, name) {
       try { remove(join(lock,owner)); remove(lock); done = true }
       catch (e) {
         if (!n) return attempt(1)
-        if (!warned) { warned = true; console.error('Cannot release PC writer yet, still retrying: '+e.message) }
+        // Speak only once the retry has lasted about two seconds: a brief
+        // sharing blip must not print into a walk's or a build's output.
+        if (n >= 20 && !warned) { warned = true; console.error('Cannot release PC writer yet, still retrying: '+e.message) }
         scheduled = true
         setTimeout(attempt,Math.min(1000,n*10),n+1).unref()
       }
@@ -346,7 +348,21 @@ export function createPC(options = {}) {
         if (renewed == null) return retry ? request(job,false) : wait
         result.last = renewed
       } catch (e) { log('Could not refresh delayed booking: '+e.message) }
-      if (now()-result.last >= EXPIRY) throw new InvalidBooking('Delayed booking expired. Retry the command.')
+      // One booking clock (ownership plan R4, D4030): hand over only a booking
+      // confirmed under a minute ago, checked after the refresh, which can itself
+      // land late. Read 6 handed over a delayed booking with five seconds left.
+      if (now()-result.last >= MINUTE) {
+        // Give a refused browser booking up at once (one try) so it does not hold
+        // places and a port for up to 15 minutes. A build goes on uncounted with
+        // its ticket left in place, which keeps it counted while it lasts.
+        if (!light) try {
+          update(held => {
+            const i = held.findIndex(t => t.id === result.id)
+            if (i >= 0) return { id: result.id, port: held.splice(i, 1)[0].port }
+          }, false, 0)
+        } catch {}
+        throw new InvalidBooking('Delayed booking could not be confirmed in time. Retry the command.')
+      }
     }
     return result
   }
@@ -537,7 +553,9 @@ export async function startJob(job, pc = createPC(), lost) {
   // An exit handler cannot await browser or child shutdown. An abrupt
   // exit leaves those places to age out without a success entry.
   if (job.type === 'light') process.once('exit', exit)
-  return { ...ticket, finish, completed, valid:()=>!interrupted && pc.now()-confirmed < EXPIRY }
+  // Use needs a confirmation under 14 minutes old: the last minute is kept for
+  // stopping workers (ownership plan R4).
+  return { ...ticket, finish, completed, valid:()=>!interrupted && pc.now()-confirmed < EXPIRY-MINUTE }
 }
 
 export async function startLightJob(kind, pc, children) {
