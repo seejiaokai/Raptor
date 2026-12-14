@@ -1,18 +1,19 @@
-# [DB-LIMITS-TEST] — the high-risk parts, plan v3: the one plan Astra builds from (fresh Fable, chat 402, 15 Dec 26)
+# [DB-LIMITS-TEST] — the high-risk parts, plan v3.1: the one plan Astra builds from (fresh Fable, chat 402, 15 Dec 26, after Astra's second review)
 
 For D4040. Plan only — nothing built, run, sent or downloaded. It brings together the high-risk plan of 14 Dec, its two
-amendments and Astra's review ("build after fixes", 15 findings:
-`../briefs/2026-12-14-db-limits-high-risk-plan-review-astra.md`), and stands on its own: the older three need not be
-open. What the test tries and how it is run stay in `2026-12-14-db-limits-test-plan.md` (v2) and
+amendments, Astra's review ("build after fixes", 15 findings:
+`../briefs/2026-12-14-db-limits-high-risk-plan-review-astra.md`) and Astra's second review ("build after the named
+fixes", N1–N11: `../briefs/2026-12-15-db-limits-high-risk-plan-v3-review-astra.md`), and stands on its own: the older
+three need not be open. What the test tries and how it is run stay in `2026-12-14-db-limits-test-plan.md` (v2) and
 `2026-12-14-db-limits-test-tries.md`.
 
 **The private part** — everything that names a part of the IT side's kit — is
 `D:/raptor-work/402/high-risk-plan-v3-private.md`, same section numbers. This file holds made-up values only and no
 word, name, id, file name or hash of the kit: it says "the kit's program", "the kit's table file", "the look call".
 
-**One thing stops the kit's sign-in as planned: §4.1.** It cannot be shown, from the kit or its card, that every
-signed-in call is held to his test admin. Until the Opus chat shows it, the kit does not sign in; the tables are then
-made through Microsoft's maker pages (D4042's fallback, §4.7), he told first.
+**One thing waits on him: Question Q (§4.1), put to him on 15 Dec.** The kit does not sign in, and its wrapper is not
+built, until he answers: A — the kit, behind a Windows check before every signed-in call; B — no kit, the tables made
+through Microsoft's maker pages (D4042's fallback, §4.7). Nothing but his answer opens that gate.
 
 ## 0. Astra's findings — each answered
 
@@ -52,12 +53,30 @@ made through Microsoft's maker pages (D4042's fallback, §4.7), he told first.
 | §7 cut: both doors for every probe at the milestone | Taken: one table at the milestone; the rest in W1 | §7 |
 | §5 ownership, C2 | Kept as Astra wrote them | §5.1, §5.4 |
 
+**Astra's second review — N1–N11.** Ten taken, one taken differently (N2). Where a row above and a row here differ,
+the row here stands.
+
+| Finding | Answer | Where |
+|---|---|---|
+| N1 a redirect can escape the browser checks | Taken: the browser is never handed a redirect to follow. A redirect on a change is refused; on a read the guard checks the next address and makes the next request itself; sign-in pages run in a mode of their own; the browser's own list of requests is compared with the guard's as a second layer | §2.4, §10 D10 |
+| N2 telling him can stand in for proving the account | Taken differently, as the Opus chat settled it: Windows' own record on this PC answers the first question (its default sign-in account is a personal one — the link to the kit's silent ask is a reading, said to him as one); Microsoft's pages do not answer the second. So the gate opens on **his answer to Question Q** and on nothing else — no "he was told". Under A a read-only Windows check runs before the sign-in launch and before every signed-in call, and the later-calls question is read by one read-only look call; until it is known, nothing is built. Under B the wrapper is not built | §4.1, §4.5, §10 K17 |
+| N3 an interrupted publish can create two apps | Taken: the outstanding publish stays outstanding until the expected app is positively identified or the tool's own saved reply shows it refused before creating; an empty or unclear answer leaves publishing stopped; reconcile and publish share one lock; an app set-up makes is recorded under it. One addition: what happens when the answer stays empty — the Opus chat's recorded call, never the script's | §2.3, §10 S17 |
+| N4 the first approval cannot be established | Taken: three stages — establish (admin, tenant, environment from the existing settings and Microsoft's signed-in records), obtain and approve (organisation, database address, the three database users, read from those records, not typed), then the complete approval for every ordinary operation. The wrong-destination exercise runs first against complete made-up records, then again on the real approval before any real change; a refusal for a missing approval never counts | §2.1, §2.2, §7, §10 B5 |
+| N5 the browser refuses the test's own saves and fallback | Taken: approved operations for practice rows — create, change, delete, grouped save, seeding, starting a callable flow — each held to account, table, declared contents and try; direct-door probes stay reads. The fallback first makes and verifies its own publisher (prefix `talon`) and solution, and removes them | §2.4, §4.7, §10 D11, T6 |
+| N6 the kit can adopt something made after approval | Taken: the live inventory is read again straight before the build-tables call and compared, ids and names, with the approved one; a difference cancels the approval; one making lock stops installation and set-up running together. The fallback does the same before its first make | §4.4, §4.7, §10 K23 |
+| N7 the grouped-save flow cannot pass the Teams check | Taken: two kinds of flow sheet — a message flow (M1: one fixed recipient, C, the approved message action) and a data flow (C3, a later C1: no message action, no recipient, the approved database operations, who may start it). The whole saved definition is compared, action for action, with whose rights each action uses | §6, §10 F1, F9, F10 |
+| N8 the private tools can build a program they cannot run | Taken: the supported building tools **and** the exact runtime the kit's program needs, both private, both checked before the build; the one approved download step kept apart from the build, which may fetch nothing; the whole library list checked first; the offline check must run the built program before any sign-in | §4.3, §4.6, §10 K22, K24 |
+| N9 a kept browser record can hold sign-in material | Taken: nothing is recorded — request, reply, picture or trace — during sign-in or one of his clicks, their redirects and return page included; outside them only a fixed list of evidence fields is kept, never a whole address, header or body | §3, §10 P7, P8 |
+| N10 the permission table cannot support all thirteen tries | Taken: the fourth role's cells filled as a labelled approximation of "almost everything"; every round-1 try given its role set and full rights, links included; a broad role may have no refused control and still pass its switch check | §5.1, §5.2, §10 R4, R6 |
+| N11 the publishing sequence needs incompatible folder states | Taken: the reviewed source kept apart from an empty staging folder; the source brought in exactly; each expected generated change compared and recorded before the next; the whole result approved, the files written outside the generated folder included; build, inspect, publish, verify, then share. An inert first publish is a separate approved version, never shared | §1, §2.3, §10 S16 |
+
 ## 1. Where things live
 
 | Thing | Where |
 |---|---|
 | The stops' checks, the send script, the browser guard, the permission, flow and kit-wrapper checks, their tests — shapes and made-up values only | Public project, `raptor-port/scripts/limits/`; removed or archived at the test's end. Tests run by hand: `node --test raptor-port/scripts/limits/` (no GitHub run) |
-| The harness "Talon limits" (page, generated files, its config, build, in-page guard) | `D:/raptor-work/398-db-limits/harness/` — an empty dedicated folder with a local git repository, no remote |
+| The harness "Talon limits" — the hand-written source the readers read (page, in-page guard) | `D:/raptor-work/398-db-limits/harness-src/` — a local git repository, no remote; the tool is never run in it |
+| The staging folder (the source brought in, the tool's config, generated files, build) | `D:/raptor-work/398-db-limits/harness/` — an empty dedicated folder with its own local git repository, no remote (§2.3) |
 | Hand-typed private values | The hosting folder's one private file, its path a setting; new names `LT_HOSTING_APP_ID`, `LT_ORG_URL`, `LT_B_SIGNIN`, `LT_C_SIGNIN`, `LT_C_MAIL`, `LT_C_OBJECT_ID` (B's directory id is the existing `PA_MEMBER_OBJECT_ID`) |
 | Machine-written records: `pins.json` (write-once), `ledger.json` (everything made: kind, name, id, by which operation), `inventories/`, `approvals/` (single-use), `journal/` | `D:/raptor-work/398-db-limits/private/` |
 | The kit's run folder, the private building tools, the table file, the kit's digests | `D:/raptor-work/398-db-limits/kit-run/` and `private/` — see the private part |
@@ -74,25 +93,33 @@ STOPPED (nothing started) or FAILED (something started — "tell him"). Tests as
 
 ## 2. The safety stops
 
-### 2.1 The destination, bound as one (A2)
+### 2.1 The destination, bound as one (A2, N4)
+
+The first approval is made in three stages; what he typed and what Microsoft's records establish are kept apart.
 
 - `parseLimitsPrivate`: the base `parsePrivate`, then the `LT_` names — ids GUID-shaped and all different; sign-in names
   and C's email on the admin's domain; `LT_C_MAIL` ≠ `LT_C_SIGNIN` (D4034); `LT_ORG_URL` https, host only. The five base
   values' digest must equal its pin (written on first run).
-- **`bind` (read-only, in the test admin's signed-in profile):** the guard opens the test environment's maker page and
-  reads Microsoft's own session details — tenant, environment, organisation id, database address, the account's
-  directory id. All must equal the private file's values. Then the approved four (and the organisation id) are written
-  to `pins.json` as **the destination binding**. Written once; a different later reading refuses (`BINDING_MISMATCH`).
-- **Before every operation** — a send, a kit call, a browser change, a harness start — the private file is read fresh
-  and its four must equal the binding. No binding, no operation. The address's ending alone never passes.
+- **Stage 1 — `establish` (read-only, in the test admin's signed-in profile; needs no binding).** The guard, allowing
+  reads only, opens the test environment's maker page and reads Microsoft's own session details. The tenant, the
+  environment and the account's directory id must equal the private file's existing values. Nothing else may run yet.
+- **Stage 2 — `bind` (read-only, same profile).** From those same records the guard **obtains** the organisation id
+  and the database address — neither is typed by anyone. The address must equal `LT_ORG_URL`. The Opus chat approves
+  the set; the four (tenant, environment, organisation id, database address) are then written to `pins.json` as **the
+  destination binding**. Written once; a different later reading refuses (`BINDING_MISMATCH`). `bind-accounts` (§2.2)
+  is the other half of this stage.
+- **Stage 3 — every ordinary operation** — a send, a kit call, a browser change, a harness start — needs the complete
+  approval: both bindings present, the private file read fresh and equal to them. A missing one is `NO_BINDING`, and
+  that code never counts as a wrong destination refused (§7). The address's ending alone never passes.
 - Every organisation id an answer carries (the kit's above all) must equal the binding's; an unknown one is FAILED.
 
-### 2.2 The three accounts, bound and paired (A5, A13)
+### 2.2 The three accounts, bound and paired (A5, A13, N4)
 
-- **`bind-accounts` (read-only):** in each profile, session details give that profile's tenant and directory id; in the
-  admin's profile, a read of the database's own user list gives, per directory id, the database user id, sign-in name
-  and email. Each must agree with the private file. The whole set — per letter: profile, directory id, database user id,
-  sign-in name; C's email — is approved as **the accounts binding**.
+- **`bind-accounts` (read-only, stage 2):** in each profile, session details give that profile's tenant and directory
+  id; in the admin's profile, a read of the database's own user list gives, per directory id, the database user id,
+  sign-in name and email. Directory ids, sign-in names and C's email must agree with the private file; **the three
+  database user ids are obtained from that list, not typed**. The whole set — per letter: profile, directory id,
+  database user id, sign-in name; C's email — is approved by the Opus chat as **the accounts binding**.
 - A value Microsoft's records do not yet confirm (C's changed sign-in name may take hours to spread) leaves that item
   "unconfirmed" and blocks only what needs it — the flow's switch-on and E1 — never guessed.
 - Any `LT_` value changed after binding: STOPPED until `rebind`, which reads Microsoft's records again and needs the
@@ -107,19 +134,36 @@ STOPPED (nothing started) or FAILED (something started — "tell him"). Tests as
   never values. Checked at start, after any interruption, and **straight before a waiting race is released** — the
   release signal is sent only when both pairings passed in the last few seconds and are two different ordinary accounts.
 
-### 2.3 Publishing the test app — `limits-send` (A1, A15)
+### 2.3 Publishing the test app — `limits-send` (A1, A15, N3, N11)
 
-Commands, each with every check below: `check`, `init`, `add-table` (one of the three `talon_` names, one call each),
-`add-identity-query` (the database's "who am I" only), `approve-generated`, `push`, `share`, `reconcile`; `add-flow`
-(a flow on the ledger, callable from the app) is built with C3's flow, same checks. Any other argument refuses.
+Commands, each with every check below: `check`, `init`, `bring-in`, `add-table` (one of the three `talon_` names, one
+call each), `add-identity-query` (the database's "who am I" only), `approve-generated`, `push`, `verify`, `share`,
+`reconcile`; `add-flow` (a flow on the ledger, callable from the app) is built with C3's flow, same checks. Any other
+argument refuses. Every command that sends, and `reconcile`, runs under **one exclusive publish lock**.
 
-**Order of every send:** private file and pins fresh → binding → harness git clean and at the approved commit → config
-check → (push: fresh build, the sweep over the built files, then **private file, binding and config again**) →
-discovery → account, both ways, strong → **the send** → account again → config again → harness git again.
+**Order of every send:** private file and pins fresh → both bindings → the staging folder's git clean and at the state
+last recorded → config check → (push: fresh build, the sweep over the built files, then **private file, bindings and
+config again**) → discovery → account, both ways, strong → **the send** → account again → config again → git again.
 
-**`init`** has its own check, since no config exists yet: the folder holds nothing but `.git`; lies outside the project,
-the hosting worktree and the kit's run folder; no config in any parent. Straight after: the config it wrote names the
-test environment and the harness's build folder; its digest is recorded as *what set-up wrote*.
+**The stages (N11)** — each ends by committing in the staging folder and recording that state's digest; the next
+refuses unless the folder is exactly at the state the one before recorded (`STATE_MISMATCH`):
+
+1. **`init`**, in the empty staging folder — its own check, since no config exists yet: the folder holds nothing but
+   `.git`; lies outside the project, the hosting worktree, the reviewed source and the kit's run folder; no config in
+   any parent. Straight after: the config it wrote names the test environment and the staging build folder; its digest
+   is recorded as *what set-up wrote*. An app that set-up itself creates goes on the ledger at once, under the lock.
+2. **`bring-in`** copies the reviewed source's files at the commit the blind readers read — every file byte-for-byte,
+   none added, none of set-up's own files overwritten unless the reviewed list names it.
+3. **Each addition** (`add-table` ×3, `add-identity-query`) may change only the paths expected of it: the config, the
+   generated folder and — for the identity query — the supporting description files the tool writes **outside** that
+   folder. The expected paths are a fixed list; the first real run fails closed on any path off it, and the Opus chat
+   approves the real list. A changed hand-written file or an unexpected extra file refuses.
+4. **`approve-generated`** approves the whole result: hand-written files as read; everything else on the expected-path
+   list; the generated files hold all three tables and the identity query, no other table, no address but the
+   binding's; the sweep run over them privately. It pins **the approved commit**.
+5. **`push`** builds, inspects and publishes exactly that commit.
+6. **`verify`**, before any `share`: the published app is the approved commit, and its identity query, run as the test
+   admin, returns the admin's bound database user and organisation.
 
 **The app's id before the first publish.** Before `init`, an **app inventory** (the guard's read-only list of every app
 in the environment: id, name, owner, version, modified time) is saved. Then:
@@ -131,25 +175,35 @@ in the environment: id, name, owner, version, modified time) is saved. Then:
 Each `add-…` command re-records the config's digest after its own check, so an id or address introduced by anything
 else between set-up and publish refuses (`CONFIG_CHANGED`).
 
-**Generated files (A15).** The blind readers read the hand-written harness at one commit. `add-table` ×3 and
-`add-identity-query` then generate files. `approve-generated` requires: hand-written files byte-for-byte as read; only
-the config and the generated folder changed; the generated files hold all three tables and the identity query, no other
-table, no address but the binding's; the sweep run over them privately. It commits them and pins **the approved
-commit**; `push` sends only that. If the built files would carry the database's address, `push` STOPS — the Opus chat
-decides, never an allow-list entry by the builder.
+**The database's address in the built files.** If the built files would carry it, `push` STOPS (`ADDRESS_IN_BUILD`).
+The builder and the Opus chat first look for a way to keep it out; if there is none, he is told exactly who could
+fetch it and decides. Never an allow-list entry by the builder.
 
 **The first publish** (`push --first`, no pin yet):
-1. takes an exclusive lock (a second attempt alongside: STOPPED) and writes "started" to the journal;
+1. takes the publish lock (a second attempt alongside: STOPPED) and writes "started" to the journal, with the app
+   inventory taken before it;
 2. sends; then reads the app inventory again;
 3. requires **exactly one new app**, its name "Talon limits", its owner the test admin, its id the config's; **every
    other app's version and modified time unchanged**, the hosting app's above all;
 4. only then writes the app-id pin and "done".
 
-A journal reading "started" without "done" (a lost reply, a killed run) refuses every publish until `reconcile`, which
-reads Microsoft's app list: one new app as in 3 → pin it; none → clear, a retry is allowed; anything else → FAILED.
-If the tool refuses to add tables before the app exists, the first publish is of the inert skeleton (no data), then the
-additions, `approve-generated` and a pinned publish — same checks. `share` needs proof the published version is the
-approved commit holding all three tables and the identity query.
+**An interrupted first publish (N3).** A journal reading "started" without "done" (a lost reply, a killed run) refuses
+every publish until `reconcile`, which reads Microsoft's app list under the same lock and compares it with the
+journal's inventory:
+- one new app as in 3 → pin it, "done";
+- the tool's own saved reply shows it refused before creating anything → clear, a retry is allowed;
+- **no new app, or anything unclear → still outstanding, publishing stays stopped** (`PUBLISH_OUTSTANDING`): Microsoft
+  may still be finishing the first one. `reconcile` may be run again; it never clears on an empty list;
+- two new apps, a wrong name or owner, another app changed → FAILED.
+
+If the list stays empty, only the Opus chat may release it, on record: two readings at least 30 minutes apart, both
+empty, he told. The retry is then checked against the journal's **first** inventory, so a late first app beside the
+second is FAILED with both on the ledger for removal — never a silent second app.
+
+**An inert first publish**, only if the tool refuses to add tables before the app exists: the skeleton with no data is
+its own approved version (stages 1–2, approved and pinned as *inert*), published by the steps above; `share` refuses
+an inert version. Then the additions, `approve-generated`, a pinned publish and `verify` — same checks. `share` needs
+`verify`'s proof for the approved commit holding all three tables and the identity query.
 
 Later publishes: the config's one app id must equal the pin; the hosting id appears nowhere, in any form (read two
 ways — `LT_HOSTING_APP_ID` and the hosting config's own — which must agree).
@@ -163,17 +217,36 @@ work account is registered on this PC, D4051).
 - **One interception path:** a single route on the browser context. No script may add a route of its own (structure
   test). C4's lost reply is a rule inside it (`dropReplyOnce` for one approved request: fetched, finished at Microsoft,
   the reply dropped).
-- **Every request** is fetched by the guard without following redirects; a redirect reply is handed back so the next hop
-  is routed and checked like any other. Unlisted host: aborted. Web sockets: listed hosts only.
+- **Every request** is fetched by the guard itself, never following a redirect. Unlisted host: aborted. Web sockets:
+  listed hosts only.
+- **Redirects (N1).** The browser is never handed a redirect to follow — Playwright's Chromium follows one without
+  asking the route again. A redirect reply to a **change**: refused (`REDIRECT_ON_CHANGE`), nothing passed on. To a
+  **read**: the guard checks the next address by the same rules and makes that request itself (a page navigation is
+  ended and the checked address opened as a new, routed one); five hops at most; an unlisted or unbound hop is aborted
+  and receives nothing.
+- **Sign-in mode**, the one exception, entered only for a step that is his (a sign-in, one of his clicks) and left by
+  a full account check: the browser handles Microsoft's sign-in hosts itself; the guard makes no `operate` call, passes
+  no change to any other host and records nothing (§3). Leaving it needs a listed host, the bound environment and the
+  profile's bound account.
+- **Second layer:** the browser's own list of requests, which does show each redirect hop, is compared with what the
+  guard passed. A request the guard never passed, or a host off the lists: FAILED "tell him", the session closed. This
+  sees a hop after it left; the rules above are what stop one.
 - **A read** passes if its host is listed and it names no environment but the bound one.
 - **A change** (anything not a plain read) passes only if it matches **exactly one approved operation**: method, host,
   path, and inside the request — environment, organisation, the target's id, the names being written. Every id in it must
   be the binding's, the accounts binding's or the ledger's for the declared target. Unrecognised or matching two:
   aborted, logged privately. Read-shaped posts Microsoft's pages make are recognised by pattern; the first real run
   fails closed, and each real shape is then pinned by a test with made-up values (the hosting script's way).
-- **Approved operations, round 1:** make, edit and delete a `Talon …` role; give or remove one to B or C; make, edit,
-  switch on or off and delete a `Talon …` flow; delete a ledger thing in removal. Nothing else. (Tables: §4.7, fallback
-  only.)
+- **Approved operations, round 1 — set-up:** make, edit and delete a `Talon …` role; give or remove one to B or C;
+  make, edit, switch on or off and delete a `Talon …` flow; delete a ledger thing in removal. (Publisher, solution and
+  tables: §4.7, fallback only.)
+- **Approved operations, round 1 — practice rows (N5),** made by the harness's own saves. Each try declares first, to
+  the guard: its id, the profile's letter, the table and the rows it will write — made-up contents, by digest. Then:
+  create a row; change a row; delete a row; one grouped save (C3, U2 — only the declared rows, in one request); start
+  a ledger flow the app may call; **seed** (the admin's profile only, the seed file's rows by digest, every ledger
+  flow off). Each passes only for one of the three `talon_` tables, in the profile of the declared letter, with the
+  declared contents, while its try is the one running; a changed or deleted row must be one that try or its fixtures
+  made. Any other table, account, row or contents is aborted. Direct-door probes stay reads. Nothing else.
 - **`operate(page, operation, target, fn)`** is the only way to click, type or press. Before: the address's environment
   is the bound one (in the path, never a query, never "Default-"); the account control and session details name this
   profile's bound account; no sign-in host, new window or interruption since the last full check; for an existing thing,
@@ -198,9 +271,16 @@ work account is registered on this PC, D4051).
    `powerplatformusercontent`, the tenant's short name, any private or pinned value, any picture or other binary file,
    and every entry of the private refusal list (the kit's names and example ids — private part). Made-up values pass
    only through an allow-list beside its tests; the plans' own mentions of those host words pass by a named entry there.
-4. **No recording** — picture, trace or video — while a page is on a sign-in host or one of his-click surfaces. Traces
-   are off by default. The private request log drops sign-in material (authorisation and cookie headers, token-shaped
-   bodies) before writing. Milestone pictures go to him in chat only, cropped.
+4. **No recording (N9)** — no request, reply, picture, trace or video — from the moment a page heads for a sign-in host
+   or one of his-click surfaces until the full account check has passed on a settled page afterwards: the redirects
+   and the page he is returned to are inside that silence, since a return address can carry a one-time sign-in code.
+   Traces are off by default. **Outside it, the private request log keeps only a fixed list of evidence fields** —
+   time, try id, account letter, the approved operation's name, the host's kind, the table, the reply's status and the
+   database's error code, a count, a duration. Never a whole address, a query string, a header or a body; a field off
+   the list throws. A try's own evidence — the database's reply to its declared save or read: the row, its version,
+   the error — is kept by that try's record, from the database's data address only, without the request's headers.
+   Sign-in material is kept out of every retained file, not removed from it afterwards. Milestone pictures go to him
+   in chat only, cropped.
 5. **The kit's runner and the building tools' isolation:** §4.3.
 
 ## 4. The kit wrapper
@@ -208,39 +288,53 @@ work account is registered on this PC, D4051).
 Only the kit's table program is ever started, by `limits-kit` alone, from a run folder on D that holds no app. The
 kit's own scripts never run. Its roles part is not used (D4045 reading 5): roles are made in the maker pages (§5).
 
-### 4.1 The sign-in gate (A3) — settle this before §4 is built
+### 4.1 The sign-in gate (A3, N2) — his answer to Question Q
 
 **What the kit's own sign-in lines show** (private part §4.1): a signed-in call uses a saved sign-in whose name matches
 the account argument, if the sign-in library lists one; when it lists none, the program asks Windows for **its default
 account**, silently, before any box. The first sign-in always goes that way — nothing is saved yet. The id check that
 follows guards the write, not the attempt.
 
-**Not shown by the kit or its card:**
-1. which account Windows treats as its default on this PC — his personal log-in (what he was told, D4051) or his
-   registered work account;
-2. whether a later run finds the test admin's saved sign-in at all (the kit keeps the library's memory only while it
-   runs) — if not, every call, not only the first, tries the default account.
+**What is known, and how** (the Opus chat's evidence, 15 Dec 26 — private, `D:/raptor-work/402/signin-gate-evidence.md`,
+a copy kept beside the gate file):
+1. **Which account is Windows' default here:** Windows' own record on this PC, read without changing anything, says a
+   personal one, and that the Windows user holds no work-account sign-in token. That the kit's silent ask uses this
+   same default is **a reading** — Microsoft's pages do not say it in writing — and is said to him as one.
+2. **Whether a later run finds the test admin's saved sign-in:** Microsoft's pages do not settle it.
 
-So it **cannot be shown that every signed-in call is held to the test admin**, the saved sign-in missing or expired
-included. A silent attempt as his work account is permitted by neither D4045 nor D4051.
+A silent attempt as his work account is permitted by neither D4045 nor D4051, and telling him is not proof. So the
+gate does not open on evidence alone, nor on "he was told": **it opens on his answer to Question Q**, put to him on
+15 Dec 26.
 
-**The gate.** `limits-kit` refuses the sign-in launch and every signed-in call unless `private/signin-gate.json` says
-*shown*, with who read what and when. The Opus chat may set it only on evidence that needs no attempt — Microsoft's
-documentation of that library's default-account rule and of what it lists in a new run, and a read-only look at this
-PC's device state. Outcomes:
-- **default is his personal log-in, later calls held to the test admin** → proceed as D4045 and D4051 say;
-- **default is his personal log-in, but later calls also start there** → he is told first (the box would open on every
-  call, not once);
-- **default may be his work account, or it cannot be shown** → stop before this route, tell him; tables by §4.7.
+- **A — the kit**, with the Windows check below before the sign-in launch and before every signed-in call; and, if a
+  later run does not list the test admin, the box on each signed-in call, he signing in each time, the name filled in.
+- **B — no kit:** the publisher, solution and tables through the maker pages (§4.7). The wrapper is not built.
 
-**Held on every call whatever the gate says:** both identity arguments, from the fresh private read; the box argument
-only in the sign-in launch; a silent call that ends "sign-in needed", or names anyone but the test admin, is FAILED
-"tell him" — no retry, and the wrapper never adds the box argument by itself.
+**The gate file**, `private/signin-gate.json`, written by the Opus chat: his answer (A or B), in his words, with its
+date; the evidence above with who read what and when. Under A the wrapper adds what the look call showed of later
+calls — *unknown*, *held* or *box each call* — and can write nothing else in it. `limits-kit` refuses the sign-in launch and every signed-in call unless the answer recorded is A.
+No other field of the file can stand in for his answer.
+
+**Under A, the wrapper enforces, whatever else is true:**
+- **The Windows check, read-only, before the sign-in launch and before every signed-in call:** Windows' default
+  sign-in account is set and is still a personal one, and Windows holds no work-account sign-in token for the user.
+  Anything else — unset, a work account, unreadable — is STOPPED "tell him" (`WINDOWS_DEFAULT_CHANGED`), before any
+  silent ask.
+- **Later calls start *unknown*.** In that state only two signed-in calls are allowed: his sign-in launch, and one
+  silent look call after it (read-only, behind the Windows check). It passes identity as the test admin with no box →
+  *held*, recorded. It ends "sign-in needed" → STOPPED, recorded as *box each call*. Until one of the two is
+  recorded, the build-tables call and the after-check refuse (`LATER_CALLS_UNKNOWN`).
+- ***Held*:** signed-in calls run silently. One that ends "sign-in needed", or names anyone but the test admin, is
+  FAILED "tell him" — no retry.
+- ***Box each call*:** every signed-in call is a line he runs in his own window, as the sign-in launch is (§4.5) — the
+  card shown each time, he signing in each time.
+- Both identity arguments on every call, from the fresh private read. The box argument appears only in a line he
+  runs; **the wrapper never adds it to a call it starts by itself.**
 
 ### 4.2 The run folder, in zones (§6 K3–K7)
 
-- **Reviewed zones, checked by digest:** the private building tools (Microsoft's zip, checked against Microsoft's
-  published checksum, its unpacked tree pinned); the package store (the lock file pinned after the one restore, the
+- **Reviewed zones, checked by digest:** the private building tools and the private runtime (§4.3 — each Microsoft's
+  zip, checked against Microsoft's published checksum, the one unpacked tree pinned); the package store (the lock file pinned after the one restore, the
   store's digest pinned); the built program (pinned after the one build); the kit's source files (each equal to the
   card's digest).
 - **Our zone — everything else:** our three small files (target, names, tables) and our package-feed settings (every
@@ -263,19 +357,31 @@ only in the sign-in launch; a silent call that ends "sign-in needed", or names a
   - *to run the built program:* system paths and the real user profile (Windows' sign-in needs it), nothing else.
   - Neither carries any inherited `DOTNET_*`, `NUGET_*`, `MSBUILD*`, `PA_CLI_*`, `CI` or the kit's sign-in-app override.
     The test asks for the approved replacements by name and refuses an inherited location.
-- **Before the one restore**, the libraries it will fetch are listed from Microsoft's package site (read, not
-  downloaded) and checked: Microsoft's own, plus Newtonsoft.Json (D4050). Anything else: STOPPED, put to him before it
-  is downloaded. After the restore the lock file must hold nothing off that list, else FAILED.
+- **Tools and runtime (N8).** The private folder holds Microsoft's supported building tools **and the exact runtime
+  the kit's program is built for** — the supported tools do not carry that older runtime, and the copy elsewhere on
+  his PC is not used. Before the build, the private folder's own list of tools and runtimes must show both
+  (`RUNTIME_MISSING` otherwise). The program runs on that private runtime as built — no setting lets it roll forward
+  to a newer one. That its target runtime is past Microsoft's support is a finding for the report.
+- **The download step is separate from the build.** Before it, the **whole** list of what it will fetch — every
+  library the three direct ones pull in, and the packs the tools themselves fetch to build for the older runtime — is
+  read from Microsoft's package site (read, not downloaded) and checked: Microsoft's own, plus Newtonsoft.Json
+  (D4050). Any other library not Microsoft's: STOPPED, put to him before it is downloaded. After the one download the
+  lock file must hold nothing off that list, else FAILED.
+- **The build fetches nothing:** it runs with downloading switched off and the lock file enforced; a build that asks
+  for a package is FAILED.
 - **Before and after the first build** (read-only): the user's certificate list and the usual tool and package folders
   under his profile — a new certificate or a new file there is FAILED. No shared package store is ever cleared.
-- The built program is run directly afterwards; nothing after the build restores or downloads.
+- **The offline check call is the proof it runs:** the built program is started directly, on the private runtime, and
+  must finish the offline check before the gate is asked anything. A program that built but will not start is
+  STOPPED there, long before a sign-in. Nothing after the build downloads.
 
 ### 4.4 Before and after each call (A6)
 
 **Before every call:** private file, pins and binding fresh; the call is one of the four allowed (offline check, look,
 build tables, after-check — the kit's other calls and "no call named" refuse); zones (§4.2); the target file written by
 the wrapper from the binding; the table file is exactly the three `talon` tables with §5.1's ownership and no real
-value; publisher and solution names start `talon` / `Talon`; settings (§4.3); for signed-in calls the gate and discovery.
+value; publisher and solution names start `talon` / `Talon`; settings (§4.3); for signed-in calls the gate, the
+Windows check (§4.1) and discovery.
 
 **The build-tables call also needs a single-use approval:** one digest over the binding, the test admin's ids, the run
 folder's path, the three files, the kit's sources and the built program, the **before-inventory** (full, under 30
@@ -283,6 +389,14 @@ minutes old, showing none of the three tables, no `talon` publisher or solution,
 passed look call *from this run folder* listing all three tables missing. The Opus chat passes the digest; the wrapper
 recomputes every part straight before starting, then marks the approval used. A changed input, a reused approval or a
 look call from another folder: STOPPED.
+
+**The live inventory, read again (N6).** Recomputing the saved inventory does not show the environment is still as it
+was. So, straight before the build-tables call starts, under **the making lock** — one exclusive lock, the same one
+§2.3 calls the publish lock, shared by `limits-kit`, `limits-send` and every set-up change the guard passes, so no
+set-up runs beside an installation — the guard
+reads the inventory afresh and compares it with the approved one: tables, publishers, solutions, roles and apps, by id
+and by name. Any difference cancels the approval (`INVENTORY_MOVED`): a fresh inventory, a fresh look call, a fresh
+approval. The lock is held until the after-inventory below is done.
 
 **After every call:** every email-shaped text in the raw output is the test admin's; the kit's own identity-passed line
 is there (signed-in calls); every id is the binding's or the accounts binding's; the target file unchanged; no new file
@@ -298,29 +412,41 @@ The record says in words that during a call the stops see nothing; they check be
 
 ### 4.5 His sign-in (D4045, D4051; §6 K15)
 
-Before the box opens the agent shows him one card: the account to pick — his test admin, the name filled in; his work
-account also shows in the box and is not picked; if the box offers anything but "sign in to this app only" —
-registering the PC, letting an organisation manage the device — **he stops and clicks nothing more**, and the agent
-takes over. The launch refuses unless that card was shown in this sitting (an acknowledgement under 30 minutes old).
+Only under answer A (§4.1), and after the Windows check. Before the box opens the agent shows him one card: the
+account to pick — his test admin, the name filled in; his work account also shows in the box and is not picked; if the
+box offers anything but "sign in to this app only" — registering the PC, letting an organisation manage the device —
+**he stops and clicks nothing more**, and the agent takes over. The launch refuses unless that card was shown in this
+sitting (an acknowledgement under 30 minutes old). Under *box each call* the same holds for every signed-in call.
 Second layer: Windows' device state read before and after (read-only); any change is FAILED "tell him". Nothing is done
 to hide, avoid or switch off device management.
 
 ### 4.6 Run order
 
-1. The gate (§4.1). 2. The building tools fetched and checked; the library list checked; the one build; the offline
-check. 3. `bind`, the before-inventory. 4. His sign-in (§4.5). 5. A silent look call — must pass identity with no box
-and list three tables missing. 6. The approval; the build-tables call; inventory and `compareTables` at once. 7. The
-after-check and look calls.
+1. His answer A on the gate file (§4.1). 2. The building tools and the runtime fetched and checked; the whole library
+list checked; the one download; the one build, fetching nothing; the offline check, run. 3. Both bindings, the
+before-inventory. 4. The Windows check; his sign-in (§4.5). 5. One silent look call — *held* or *box each call*
+recorded; a look call must pass identity and list three tables missing. 6. The approval; the live inventory read again
+under the making lock; the build-tables call; inventory and `compareTables` at once. 7. The after-check and look calls.
 
 The kit's own limits — no unique keys, fixed date kinds, links that refuse a parent's delete, auditing switched on for
 everything (so V1's and V4's figures are "with auditing on") — are findings for the report, never quiet changes.
 
 ### 4.7 The fallback: tables through the maker pages (D4042)
 
-Used only if the gate fails or the kit's first sign-in fails, he told first, and only from a clean inventory. Built only
-then: our own list of the three tables (on D; `checkTableList`: three tables, `talon_` names, ownership stated, no real
-value); three more approved operations — make a table, add a column, add a link — each only for a name on the checked
-list; the same inventories and `compareTables` after.
+Used if his answer to Question Q is B — or, under A, if the kit's first sign-in fails, he told first — and only from a
+clean inventory. Built only then:
+
+- our own list of the three tables (on D; `checkTableList`: three tables, `talon_` names, ownership stated, no real
+  value);
+- **the publisher and the solution first (N5)** — Microsoft's default publisher can carry a random prefix, so the
+  tables would not be named `talon_…`. Two approved operations: make the test's own publisher, prefix `talon`; make
+  the test's own solution under it. The inventory must then show both, the prefix exactly `talon`, each on the ledger,
+  before any table is made (`PUBLISHER_NOT_VERIFIED`);
+- three more approved operations — make a table, add a column, add a link — each only for a name on the checked list,
+  only inside that solution;
+- the before-inventory read again straight before the first make, under the making lock (§4.4), and the same
+  after-inventory and `compareTables` after;
+- removal: tables, then the solution, then the publisher, from the ledger (§8).
 
 ## 5. The permission set-up
 
@@ -335,13 +461,34 @@ from, ApTo be linked to; depth *own* or *all*. Nobody gets assign or share.
 | `Talon none` | — | — | — | opening the app | create an item |
 | `Talon own` | R all, ApTo all | C R W D Ap, own | — | create an own item linked to a day | read or change the other account's item |
 | `Talon append` | R all, ApTo all | — | C own, R all, Ap own | add an event linked to a day | change or delete an event — its own and the other's |
-| `Talon basic` (an approximation, labelled) | filled by the Opus chat from the IT side's description | 〃 | 〃 | one it allows | a genuine excluded action, or **none** — never invented |
+| `Talon basic` (an approximation, labelled) | C R W D, Ap, ApTo — all | C R W D, Ap, ApTo — all | C R W D, Ap, ApTo — all | change a day | **none** — it allows everything tested; never invented |
 
-Each round-1 try names the role set it runs under and the rights it needs (C1, K1: change a day; C2, C4, G1: create an
-item; C3, U2: change a day, add events and items linked to it; P2, M1: add an event). `checkPermissionTable` refuses a
-blank cell, a try whose rights its role set lacks (a link right above all), an "allowed" control for `Talon none` other
-than opening the app, and a refused control the role does not exclude. The role names live in this one table; the table
-file and the roles both take them from it.
+**`Talon basic` (N10)** stands for the IT side's recorded answer of 19 Nov 26 — their basic role allows almost
+everything, editing and deleting included. That answer does not give each right, so every result under this role is
+labelled "under an approximation of the basic role"; the exact rights stay a question for the IT side later.
+
+**Every round-1 try's role set and rights** — B and C both hold the role unless a try says otherwise:
+
+| Try | Role set | Rights it needs |
+|---|---|---|
+| G1 | `Talon own` | item C R W D, Ap; day R, ApTo |
+| C1 | `Talon basic` | day R W |
+| C2 | `Talon basic` | item C R, Ap; day R, ApTo |
+| C3 | `Talon basic` | day R W, ApTo; item C, Ap; event C, Ap; to start its flow, the flow's run right (§6) |
+| C4 | `Talon own` | item C R, Ap; day R, ApTo |
+| K1 | `Talon basic` | day R W |
+| P2 | `Talon append` | event C R, Ap; day R, ApTo — its change and its delete of an event are the refusals under test |
+| U2 | `Talon basic` | day R W, ApTo; item C R W D, Ap; event C R, Ap |
+| W1 | each of the four in turn | the probe table itself (§5.3) |
+| E1 | `Talon none` | none on the three tables; what the fixed base lets it read of the database's user list is E1's own finding |
+| V1 | `Talon basic` | R on all three (the rows are seeded by the admin) |
+| T1 | `Talon none` | none |
+| M1 | `Talon append` | event C, Ap; day R, ApTo |
+
+`checkPermissionTable` refuses a blank cell, a try missing from this list, a try whose rights its role set lacks (a
+link right above all), an "allowed" control for `Talon none` other than opening the app, and a refused control the
+role does not exclude. Run with one needed right taken away, it must mark that try *not tested*. The role names and
+this list live here only; the table file, the roles and the try scripts take them from it.
 
 ### 5.2 Making and switching roles
 
@@ -353,6 +500,8 @@ file and the roles both take them from it.
   entered by the Opus chat as "none" / "not none".
 - **`checkSwitch`**: the old role absent after; the allowed and refused controls both right, from a session opened after
   the switch. Otherwise "did not take" → the try is *not tested*; the driver polls the role state (never a fixed wait).
+  A role whose refused control is **none** (`Talon basic`) passes on the old role absent, its allowed control right,
+  and one action the role before it refused now allowed — no refusal is made up for it.
 - **A grouped try** (C3, U2) runs only after each of its single writes has passed alone under the same role set; a
   failure before that is *not tested*, never "not possible".
 
@@ -392,15 +541,28 @@ the library drops the id, the route is "unavailable"; a flow that keeps it is a 
 Built now: **M1** (a row added to `talon_event` → one Teams message to C) and **C3's grouped save**. C1's flow only if
 its earlier routes fail. Connectors: Microsoft Dataverse, Microsoft Teams, Office 365 Outlook, Notifications (D3387).
 
-- **A private flow sheet** per flow: owner; trigger and its "run as"; each connection — connector, its ledger id, the
-  account it signs in as, his approval and when; the one recipient; state.
-- **First save cannot send (A7).** The driver saves a new flow as an unpublished draft where Microsoft offers one. Where
-  it does not: the first save carries a trigger condition no row can meet and the fixed recipient, the inventory then
-  shows it, it is switched **off** and read back as off, and only then is the real definition entered.
+- **Two kinds of flow, two kinds of sheet (N7)** — one set of checks cannot fit both:
+  - **a message flow (M1):** exactly one message action, the approved one; **exactly one recipient, a fixed value
+    equal to C's bound sign-in name or email — a recipient taken from a row or any other changing value refuses**; its
+    trigger a row added to `talon_event`;
+  - **a data flow (C3's grouped save; C1's, if built):** **no message action and no recipient**; only the approved
+    database operations, each on a named `talon_` table; the trigger that lets a code app call it, the flow inside the
+    test's solution; who may start it — B and C, nobody else.
+- **A private flow sheet** per flow: its kind; owner; trigger and its "run as"; **every action in order** — connector,
+  operation, table or recipient, its connection, and whether it acts with the caller's rights or the connection
+  account's; each connection — connector, its ledger id, the account it signs in as, his approval and when; who may
+  start it; state.
+- **First save cannot act (A7, N7).** The driver saves a new flow as an unpublished draft where Microsoft offers one.
+  Where it does not, it must be shown before saving that the first trigger cannot act: for a message flow the first
+  save carries a trigger condition no row can meet and the fixed recipient; a data flow's trigger fires only when
+  called, it is shared with nobody yet, and the driver starts nothing. Then the inventory shows it, it is switched **off** and read back
+  as off, and only then is the real definition entered.
 - **Before any switch-on**, the saved flow is read back whole and `checkFlow(sheet, readBack, bindings)` must pass:
-  no blank; every connection's id and account as the sheet's and a test account's; each approved by him; every connector
-  one of the four; **exactly one recipient, a fixed value equal to C's bound sign-in name or email — a recipient taken
-  from a row or any other changing value refuses**; trigger and "run as" as the sheet's. Read back again before each M1 run.
+  no blank; **the whole saved definition equal to the sheet's, action for action — an extra action, a missing one or
+  another operation refuses**; every connection's id and account as the sheet's and a test account's; each action's
+  rights (the caller's or the connection's) as the sheet's; who may start it no wider than the sheet's; each
+  connection approved by him; every connector one of the four; its kind's rule above; trigger and "run as" as the
+  sheet's. Read back again before each run of its try.
 - The driver stops at every connection screen; he clicks; it goes on only after the full account check passes again.
 - **Off unless its own try is running:** seeding and every other try refuse to start while any ledger flow is on.
 - **Whose authority (A14)** — `flowEvidence` keeps four facts apart: who owns the flow; who started it (who added the
@@ -414,44 +576,63 @@ its earlier routes fail. Connectors: Microsoft Dataverse, Microsoft Teams, Offic
 
 Nothing is sent before the three blind reads (§9). Then, each on file in `results/milestone/`:
 
-1. **A wrong destination refused, nothing sent (D4040):** `limits-send check` on four planted configs in a temp folder
-   on D — the hosting app's id, an id an existing app carries, a made-up id that set-up did not write, another
-   environment — each STOPPED with its own code; `limits-kit` in a planted folder holding a publish config — STOPPED,
-   program never started; the guard given one planted change naming another environment inside the request — aborted.
-   A wrong account is shown by tests only (it cannot be shown live without signing one in); the record says so.
-2. Both bindings written; the hosting app and every other app recorded.
+1. **The first approval (§2.1, N4):** stage 1, then both bindings obtained and approved; the hosting app and every
+   other app recorded.
+2. **A wrong destination refused, nothing sent (D4040)** — shown before the sitting against complete made-up records
+   (§10), and here again on the real approval, before any real change: `limits-send check` on four planted configs in
+   a temp folder on D — the hosting app's id, an id an existing app carries, a made-up id that set-up did not write,
+   another environment — each STOPPED with its own code; under answer A, `limits-kit` in a planted folder holding a
+   publish config — STOPPED, program never started; the guard given one planted change naming another environment
+   inside the request — aborted. A refusal coded `NO_BINDING` is not one of these: it shows only that nothing was
+   approved yet. A wrong account is shown by tests only (it cannot be shown live without signing one in); the record
+   says so.
 3. The tables made and compared (§4.6, or §4.7); the four roles made.
-4. `init` → the three tables and the identity query added → `approve-generated` → the first publish (one new app,
-   everything else unchanged) → `share` to B and C.
+4. `init` → `bring-in` → the three tables and the identity query added → `approve-generated` → the first publish (one
+   new app, everything else unchanged) → `verify` → `share` to B and C.
 5. **B and C independent:** each profile's pairing passes; two different ordinary accounts.
 6. **One verified refusal:** C, under `Talon none`, creates a `talon_item` row — the privilege reply, and the admin's
    fresh read shows no new row; C's read of `talon_item` at the direct door is refused too.
 7. **One verified save:** B, under `Talon own`, creates a `talon_item` row; after reopening, B and the admin both read
    it, owned by B.
-8. **The hosting app untouched:** its version and modified time as in step 2.
+8. **The hosting app untouched:** its version and modified time as in step 1.
 
 No try starts before all eight.
 
-## 8. Build order for Astra
+## 8. Build orders for Astra — three, the live sitting outside all of them
 
-Tests first; each safeguard's red run saved to `results/red/` on D (§10); related changes grouped in a commit; the
-readers get one fixed commit.
+Tests first. Each order ends on its tests **failing first, then passing** (§10); the red and the green runs are kept
+privately in `results/red/` on D, and a missing function does not count as the failure. Related changes grouped in a
+commit. Nothing in any order signs in, downloads, publishes or touches the database: all run against stand-ins.
 
-0. **The Opus chat:** v2 and the tries list rewritten for D4040–D4051; the licence dates confirmed; **the sign-in gate
-   settled (§4.1)** — it decides whether step 5 is the wrapper or the fallback.
-1. `limits-lib`: private values, pins, the two bindings' checks, pairing, strong account check (S13, B1–B4).
-2. Privacy: outcome lines, the report table, the sweep (P1–P7).
-3. `limits-send`: config checks, set-up, additions, generated-files approval, first publish with journal, lock and
-   reconcile, share — with stand-ins (S1–S16).
-4. `limits-guard`: the one route, approved operations, `operate`, `inventory`, ledger, his clicks, structure test
-   (D1–D9).
-5. `limits-kit` (K1–K22, T3, T4) — or, gate failed, the fallback's three operations (T1, T4, T5).
-6. Permissions and flows: the permission table, role state, probes, switch; flow sheet, first-save rule, read-back,
-   evidence (R1–R5, F1–F8).
-7. On D: the harness with its pairing guard, local git; the try scripts; the whole sequence run against stand-ins,
-   interrupted runs and removal included.
-8. **Stop for the reads (§9).** Fix; the readers' claims each reproduced by the host first.
-9. His sitting (§11); the milestone (§7); then the 13 tries in v2's order, each claimed limit run again fresh.
+**Before Order 1, the Opus chat:** v2 and the tries list rewritten for D4040–D4051; the licence dates and renewal
+confirmed (§12); his answer to Question Q on the gate file — it decides what Order 2 builds.
+
+**Order 1 — accounts, privacy and publishing.** `limits-lib` (private values, pins, the three stages of the first
+approval, both bindings, pairing, the strong account check); privacy (outcome lines, the report table, the sweep, the
+recording silence and the evidence-field list); `limits-send` (config checks, the six stages, the generated-files
+approval, the first publish with journal, lock and reconcile, `verify`, `share`).
+*Ends on:* S1–S17, B1–B5, P1–P8 — the delayed publish (S17), the first approval (B5), the generated changes (S16) and
+the planted sign-in material (P8) among them.
+
+**Order 2 — browser, table creation and removal.** `limits-guard` (the one route, redirects, sign-in mode, approved
+operations for set-up and for practice rows, `operate`, `inventory`, the ledger, his clicks, the structure test); the
+making lock; removal from the ledger. Then, by his answer: **A** — `limits-kit`; **B** — the fallback of §4.7 only,
+the wrapper not built.
+*Ends on:* D1–D12, T3, T4, and under A K1–K24, under B T1, T5, T6 with the stale-inventory case of K23 run on the
+fallback's first make — the redirect (D10), the permitted practice save (D11), the stale inventory (K23), the missing
+runtime (K24, A only), an interrupted installation (K19, or its fallback form) and an interrupted removal (D12) among
+them.
+
+**Order 3 — permissions, flows and the working test app.** The whole permission table and its per-try list, role
+state, probes, switch; both kinds of flow sheet, the first-save rule, read-back, evidence; on D, the harness source
+with its pairing guard and the try scripts; the milestone, all thirteen tries and removal run against stand-ins.
+*Ends on:* R1–R6, F1–F10, B4's competing-save cases again inside the whole simulated sequence — both kinds of flow,
+every role given and taken, interrupted runs included.
+
+**After the three, joined:** the same finished version goes to the three fresh blind readers (D4040) and the security
+reader (D1411), §9. Fix; each reader's claim reproduced by the host first. **Then, outside all three orders:** his
+sitting (§11); the milestone (§7); the 13 tries in v2's order, each claimed limit run again fresh. Round two follows
+the first report (D4033).
 
 **Removal at the end, from the ledger, in order:** flows off and deleted → connections → sharing → the harness app →
 roles → `talon_item` and `talon_event`, then `talon_day` → the solution, then the publisher → the test admin's entry in
@@ -501,7 +682,7 @@ All values made up; stand-ins for the tool, the kit's program, the browser and t
 | S2 | wrong account | status naming a second or other account; **the email alone, no id** | send reached → STOPPED; after a send FAILED |
 | S3 | hosting id in config | nested, hyphenless, braced, as a key | passes → refused |
 | S4 | first publish, unfamiliar app | config carries the id of an app in the inventory; an id set-up did not write | **old rule sends and pins it** → `APP_EXISTS` / `APP_ID_NOT_FROM_INIT`, nothing sent |
-| S5 | first publish, once | journal "started" without "done"; a second attempt alongside; `--first` with a pin; after the send: no new app, two new apps, wrong name or owner, another app's time changed | retried / both sent / pinned → refused until `reconcile`; STOPPED; FAILED, no pin |
+| S5 | first publish, once | journal "started" without "done"; a second attempt alongside; `--first` with a pin; after the send: two new apps, wrong name or owner, another app's time changed; no new app (stays outstanding — S17) | retried / both sent / pinned → refused until `reconcile`; STOPPED; FAILED, no pin |
 | S6 | hosting id read two ways | the two disagree; hosting config unreadable | sent → STOPPED |
 | S7 | config | hosting build folder; another environment; "Default-" | passes → refused |
 | S8 | tool rewrote the config | app id changed mid-send | DONE → FAILED |
@@ -512,18 +693,21 @@ All values made up; stand-ins for the tool, the kit's program, the browser and t
 | S13 | base values | the five differ from their pin | passes → STOPPED |
 | S14 | order | each command with stand-ins; **config and private file changed during the build** | sent on the stale check → exact order, rechecked after the build, nothing between the account check and the send |
 | S15 | set-up | folder not empty; a config in a parent; set-up wrote another environment | goes on → STOPPED / FAILED |
-| S16 | the whole sequence | stand-ins that generate files and refuse additions before the app exists | **a version without the tables is shared** → share only of the approved commit with three tables and the identity query |
+| S16 | the whole sequence, staged (N11) | stand-ins that generate files as the real tool does — the identity query's files outside the generated folder included — and refuse additions before the app exists; then, in turn: the staging folder not empty at `init`; an addition run on a state not recorded; **an unexpected extra file**; **a hand-written file changed** after the bring-in; an inert version asked to be shared; `share` before `verify` | **a version without the tables, or with the changed file, is shared** → only the expected sequence reaches `share`; each other case refused with its code |
+| S17 | a delayed first publish (N3) | the reply is lost; the first reconcile's app list is empty; the second shows the original app | **the old rule clears on the empty list and a second creation is sent** → still outstanding after the first reconcile, pinned after the second, exactly one creation ever attempted; reconcile beside a publish: STOPPED by the lock |
 | B1 | destination binding | right tenant and environment, **another database in the same tenant**; another tenant's database | the ending check passes it → `BINDING_MISMATCH` |
 | B2 | organisation on first sight | the kit's answer carries an organisation id not the binding's | pinned → FAILED |
 | B3 | accounts binding | C's directory id replaced by another valid user's; C's email by another on the domain; any `LT_` value changed after approval | shared / accepted → STOPPED until `rebind` |
 | B4 | pairing | B's profile with C's database identity; the reverse; an account change after both saves are armed; A in a race; B twice | race released → refused, buttons off |
+| B5 | the first approval (N4) | a valid first set-up; the database address, or one database user, swapped between stage 1 and approval; an ordinary operation asked before the approval is complete; the wrong-destination exercise run with no approval | **the swapped value is approved; `NO_BINDING` is scored as a wrong destination refused** → the valid one passes all three stages; the swap refuses with `BINDING_MISMATCH`; the operation refuses; the exercise does not count until run on a complete approval |
 | P1 | sweep | one fixture per form in §3.3, a picture included | — → each refused, named by kind and file, value never printed |
 | P2 | sweep miss | bare-hex and dotted forms against v2's five rules | passes → refused |
 | P3 | made-up values | the hosting tests' made-up ids | pass only through the allow-list |
 | P4 | report table | an extra field; **a permitted field holding an email or free text** | written → throws |
 | P5 | outcome lines | tool error naming an unknown address; a private value in a rejected file name; an encoded value | **the mask-only printer prints it** → nothing but the fixed line |
 | P6 | the kit's names and example ids | private part | passes → refused |
-| P7 | recording | a picture or trace asked for on a sign-in or approval screen; a logged request with a cookie | recorded → refused / dropped |
+| P7 | recording | a picture or trace asked for on a sign-in or approval screen; a request logged with a field off the evidence list (a cookie, a whole address, a body) | recorded → refused / throws |
+| P8 | sign-in material (N9) | a made-up one-time code planted in a sign-in address, in a redirect's next address, in the return page's address and in a reply | **the strip-the-headers logger keeps it** → found in no retained file: nothing was recorded from the first sign-in hop until the account check passed |
 | D1 | wrong environment | in the address path; only in the query; "Default-"; **inside the body of an otherwise acceptable request** | change sent → refused, `fn` never called / aborted |
 | D2 | wrong account | account control or session details naming another; unreadable | goes on → refused |
 | D3 | interruption | a sign-in host visited, a new window, a reload since the last full check | goes on → refused until rechecked |
@@ -533,12 +717,16 @@ All values made up; stand-ins for the tool, the kit's program, the browser and t
 | D7 | structure | planted scripts: a bare click, a keyboard press, a second route, a page-side fetch, an aliased page | **pass a do-nothing checker** → each fails naming the line; the clean one passes |
 | D8 | profile and letter | profile B whose session names C or A | goes on → refused |
 | D9 | one interception path | C4's lost reply asked for outside the guard; C4 dropping a request that is not approved | sent outside → refused / aborted |
+| D10 | redirects (N1) | in real Chromium, against two local stand-in servers: an approved address answering a read with a redirect to an unapproved one; the same on a change; a chain of two; a chain past five | **the hand-it-back guard lets the browser follow, and the second server receives the request** → the second server receives nothing; the change is `REDIRECT_ON_CHANGE`; an approved chain is followed by the guard, each hop checked; the second layer flags a request the guard never passed |
+| D11 | practice rows (N5) | the milestone's own save, declared; the same save to a fourth table; in the other letter's profile; with contents not declared; a change to a row the try did not make; a seed while a flow is on; a grouped save carrying one undeclared row | **the pass-through guard sends each** → the declared one passes (the v3 list refused it); every other aborted |
+| D12 | removal | removal killed after one deletion; a ledger entry whose thing is already gone; a thing of our name that is not on the ledger | deleted off the ledger / stops for good → the next run goes on from the ledger, deletes nothing twice and nothing off it |
 | R1 | switch did not take | old role still listed; controls from a session opened before | "took" → "did not take" |
 | R2 | hidden rights | a role through a team; a system role beside; **a fixture row shared to the account**; directory note "not none" | passes → refused |
 | R3 | each operation's proof | the eight outcomes of §5.3; timeout; unavailable record; wrong owner; wrong record; **a correct refusal of a change whose row still exists**; refused in the harness, allowed at the direct door | the old "no row" rule rejects a true refusal and passes a false one → each right |
 | R4 | the permission table | a try whose role set lacks a link right; an allowed table operation for `Talon none`; an invented refusal for a broad role | accepted → refused |
 | R5 | grouped try | a grouped save failing before its single writes were proved | **"not possible" reported** → "not tested" |
-| F1 | recipient | A, B, an outside address, two recipients, **a recipient taken from the row** | switched on → refused |
+| R6 | every try has its rights (N10) | the real table and per-try list; then each try in turn with one needed right removed (a link right, the day's change right); a try left off the list; `Talon basic` switched to, with no refused control | **the try runs and its failure is reported as a limit; the broad role's switch "did not take"** → all thirteen pass the check; the starved try is *not tested*; the broad role's switch passes with no made-up refusal |
+| F1 | recipient, a message flow | A, B, an outside address, two recipients, **a recipient taken from the row** | switched on → refused |
 | F2 | approval | blank, or the agent's | on → refused |
 | F3 | connector | outside the four | on → refused |
 | F4 | whose authority | owner A with C's connection; a Teams-only action with no row | "runs as the owner" → "not shown" |
@@ -546,15 +734,20 @@ All values made up; stand-ins for the tool, the kit's program, the browser and t
 | F6 | read-back | recipient or trigger changed; **a connection swapped for another** | on → refused |
 | F7 | first save | a flow service whose save switches on | **a message leaves to the wrong recipient before the read-back** → first save cannot fire; off confirmed before the real definition |
 | F8 | flow left on | seeding or another try started while a ledger flow is on | rows fire it → refused |
+| F9 | a data flow (N7) | a correct grouped-save flow: no recipient, no message action | **the one-recipient rule refuses it** → passes |
+| F10 | the whole definition (N7) | either kind with one extra action; a data flow with a message action; a flow anyone in the environment may start; an action switched from the caller's rights to the connection's; a connection swapped for another approved one | **switched on — recipient and connectors all look right** → each refused, named |
 | K1–K16 | the wrapper's stops (identity arguments, allowed calls, zones, parents, place, digests, settings, target file, table file, already-there incl. role names, the approval's gate, the after-inventory, output naming someone else, nothing private printed, device state, no download after the build) | private part §10 | program started / build went on → STOPPED or FAILED, each named |
-| K17 | the sign-in gate | no gate record; a stand-in program that, finding no saved sign-in, "tries the default account"; one whose saved sign-in has expired | **the attempt is made** → nothing started without the gate; "sign-in needed" is FAILED, no retry, no box added |
+| K17 | the sign-in gate (N2) | no gate file; one holding the evidence and a "he was told" date but no answer; answer B; **answer A, default personal, later calls unknown — a build-tables call asked**; the Windows check reading a work default, an unset one, a work sign-in token, or unreadable; a stand-in program that, finding no saved sign-in, "tries the default account"; one whose saved sign-in has expired | **the attempt is made** → nothing starts without answer A; with later calls unknown only the sign-in launch and one look call start; the Windows check stops each before the program starts; under *held*, "sign-in needed" is FAILED, no retry; the wrapper never adds the box argument |
 | K18 | the approval | one input changed after approval (ownership, solution name, target); the approval reused after a failed call; a look call from another folder | build-tables started → STOPPED |
 | K19 | interrupted build | the call dies after one table | retried, or the fallback started → fresh inventory first, nothing else runs |
 | K20 | the runner | an argument with `&`, `%`, quotes; a path with spaces; the sign-in asked through the background route | interpreter acts on it / hidden window → passed whole, or refused |
 | K21 | isolation | inherited user folders; certificate creation left on; a restore landing outside the run folder; the sign-in card not shown | goes on → refused / FAILED |
-| K22 | libraries | a library off the list before the restore; one in the lock file after | downloaded → STOPPED before / FAILED after |
+| K22 | libraries | a library off the list before the download — a direct one, one pulled in by another, a pack the tools fetch; one in the lock file after; **a build that asks for a package** | downloaded → STOPPED before / FAILED after / the build FAILED, nothing fetched |
+| K23 | a stale inventory (N6) | after approval, inside the 30 minutes: a publisher, a solution, a table or a role of our names appears; an installation asked while a set-up change holds the making lock | **the saved inventory still passes and the program starts** → `INVENTORY_MOVED`, never started; the second waits or is STOPPED |
+| K24 | the runtime (N8) | a private folder whose tools build the program but which lacks its runtime; the runtime present only elsewhere on the PC; a setting that would let it roll forward | **built, and the first start is the signed-in one** → `RUNTIME_MISSING` before the build; the offline check must run; all before the gate is asked |
 | T3, T4 | the table file | a real value in it; made differs from listed (a longer text, a renumbered choice, another link kind, an extra column, a fourth table) | passes → refused, each named |
 | T1, T5 | fallback only | a fourth table or wrong prefix; a make-table or add-column for a name off the list | made → refused |
+| T6 | fallback only: publisher and solution (N5) | an empty stand-in environment; a make-table asked before the publisher is verified; a publisher that came back with another prefix; a table made outside the solution | **tables made under the default publisher's prefix** → from empty: publisher, solution, then three `talon_` tables; each other case `PUBLISHER_NOT_VERIFIED` / refused; removal takes solution then publisher |
 
 ## 11. What waits for his sitting — in order
 
@@ -567,9 +760,12 @@ About an hour; the agent names every page and what it shows next; his pictures a
    picture showing the two differ; the time noted.
 4. The agent records whether that user already shows in the database's user list; then he adds it to the environment.
 5. His pictures of B's and C's directory roles (none) and database roles.
-6. He signs in to B's and C's profiles. *(The agent: both bindings, the live wrong-destination proofs.)*
-7. **The kit's sign-in — only if the gate is "shown":** the agent shows the card (§4.5); he runs the one line, signs in
-   as the test admin, picks "this app only". If the box offers anything else he stops and clicks nothing.
+6. He signs in to B's and C's profiles. *(The agent: the three stages of the first approval, then the live
+   wrong-destination proofs.)*
+7. **The kit's sign-in — only if his answer to Question Q is A:** the agent shows the card (§4.5); he runs the one
+   line, signs in as the test admin, picks "this app only". If the box offers anything else he stops and clicks
+   nothing. If the look call after it shows a later run does not keep his sign-in, he is told then, and each further
+   kit call is a line he runs and signs in to — about four in all. Under B this step is not done.
 8. Whether the test admin has Teams is looked at. When M1's draft is ready (may be a second, short sitting): he approves
    the two connections — the database's own and Teams.
 
@@ -579,22 +775,19 @@ on a dated reminder with a back-up day. **Dates:** the environment and Microsoft
 7 Jan 27 — Teams and C's mailbox go with the licence, so M1 is done before then or waits for a licence; Power Apps
 Premium to about 8 Feb 27. A try out of time is *not tested*, never dropped (D1745).
 
-## 12. Open questions for the Opus chat
+## 12. The open questions — who settles each
 
-1. **The sign-in gate (§4.1) — first, before step 5 is built.** Can it be shown, without an attempt, which account
-   Windows' default is on this PC and whether later calls are held to the test admin? If not: he is told, and the tables
-   go through the maker pages. Also to tell him either way: D4051's "tries silently with his personal log-in" is what he
-   was told, and it is not yet shown. **His:** whether to take the fallback, or anything else, once he knows.
-2. **`Talon basic`'s cells** — the IT side's description of its basic role: where it is recorded, and each cell filled
-   before the roles are made. If it is not known cell by cell, the role is labelled a guess in every result.
-3. **Which building tools** — the version the kit names is past Microsoft's support; the current long-support one also
-   builds it, with one more Microsoft download. A technical call, yours; mine: the supported one, the named one only if
-   the build fails.
-4. **If the test admin has no Teams:** which account M1's Teams connection signs in as — **his** choice (a seat for the
-   admin, or C's own connection, which changes what M1 shows).
-5. **M1 and the 7 Jan licence end:** whether M1 can be reached in time; renewing a licence is **his**.
-6. **If the harness's built files carry the database's address** (first-run read): the page is served to signed-in test
-   accounts only, but from Microsoft's address — yours to decide, he told.
+| Question | Who settles it | Answer |
+|---|---|---|
+| 1. The sign-in gate (§4.1) | **Him — Question Q, put 15 Dec** | A: the kit behind the Windows check, the box on each call if a later run does not keep his sign-in. B: no kit, the maker pages. Closed until he answers; the Opus chat records his answer on the gate file |
+| 2. `Talon basic`'s cells | The builder | Filled in §5.1 from the IT side's recorded description, labelled an approximation in every result; the exact rights a later question for the IT side |
+| 3. Which building tools | The builder | The supported tools with the exact runtime the kit's program needs, both private (§4.3). His only for a newly needed library that is not Microsoft's |
+| 4. The test admin has no Teams | Him, if it arises | A Teams seat for the admin is preferred; C's own connection changes what M1 shows, so it is his choice |
+| 5. Licence dates and M1 | The builder checks; spending is his | Dates and renewal confirmed before Order 1; M1 placed inside the time there is; renewing or extending is his |
+| 6. The database's address in the built files | The builder and the Opus chat first | Publishing stays stopped (§2.3) while they look for a way to keep it out; if there is none, he is told exactly who could fetch it and decides |
+
+The first-run questions below are technical: evidence from the real tools settles them. One becomes his only if
+answering it needs wider access or a change to a permission he gave.
 
 **Read on the first real run — what is done on the unsafe answer:**
 
