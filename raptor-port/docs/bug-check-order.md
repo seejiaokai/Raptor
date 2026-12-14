@@ -47,9 +47,10 @@ is the agent's job, answered out of §5.
 2. **Answer the eight questions in §5** against the actual change and **state the TIER out loud**:
    NONE / LOOK / WALK / FULL. If a question cannot be answered NO with a reason that could be
    written down, the answer is YES.
-3. **Tell him in one short block what that tier means you are about to do** — the checks, the size
-   of the walk and why (§7.0), and roughly how long. He reads it; he does not choose it. If he wants less, he will say so, and that
-   is his call to make, not the agent's to assume. Name no check beyond the tier's own list unless its route is traced —
+3. **Tell him at once in one short block which checks apply.** For a walk, give a first estimate of size and time.
+   Once all affected places are listed and before the walk, tell him the firm size, why and how long it should take
+   (§7.0, D4059). He reads it. He does not choose it. If he wants less, he will say so, and that is his call to make,
+   not the agent's to assume. Name no check beyond the tier's own list unless its route is traced —
    which control, in which state, proves it — and quote a duration from the last recorded run (`HANDOFF.md` §Gate baseline,
    the walk ledger), or say it is not measured: a check withdrawn later, or an hour that turns out to be fourteen
    minutes, costs trust. A FULL check also names its chats when where its chat starts, plus what will load by itself as
@@ -755,7 +756,8 @@ part of a bug check and the only part that finds a screen nobody wired up, so it
 never by habit, in either direction. After the roll-call and before any walker starts, Opus (the host when the host
 is Opus, an Opus helper otherwise) writes the five sizing lines of `docs/walk-ledger.md` into the evidence sheet —
 the type of change, what only a walk could find here, what the ledger says about walks of that type, the walk
-chosen, and its row added afterwards — and the choice is told to him in the tier block (§0a, step 3).
+chosen, and its row added afterwards. Once all affected places are listed and before walking, tell him the firm size,
+why and how long it should take. The tier block gives a first estimate (§0a, step 3, D4059).
 
 - **What can be chosen:** who walks — the host, one helper, or several (a long pass is fanned out, §4, D16); how
   many scenarios; which sizes are useful BEYOND the required ones (phone and desktop width always, §7.2's short screen
@@ -977,11 +979,14 @@ his iPhone in one day had passed every walk, each a state no step looked at. So,
 
 ---
 
-**7.11 The faults he found that a walk missed — and what each teaches (owner D1297, 24 Oct 26).** Whenever he finds a
-fault a bug check's walk let through, the same day and without asking him: the fault is fixed red-first, and WHY the walk
-missed it is written here as a lesson about the KIND of gap, numbered in the order written (lessons 25–30 are older finds, swept in on 10 Nov 26). **Every sizing step (§7.0) and every walker's
-brief reads this list and says, for each lesson, which scenario or named test covers it for the change in hand** — or why
-it cannot apply. One fresh reader checks each lesson; the closing report names the lessons added; he may strike any.
+**7.11 The faults he found that a walk missed — and what each teaches (owner D4057, 15 Dec 26).** The day he finds
+a fault a walk missed, without asking him, show it in a failing test, fix it and write here why the walk missed it.
+Name the kind of gap, never just the screen. Number lessons in the order written. The list starts with his finds of
+24 Oct 26 and earlier misses in the evidence sheets (lessons 25–30 swept in on 10 Nov 26). One fresh reader checks
+each lesson says what was missed. Every closing report names the lessons added, and he may strike any.
+**When sizing each later walk (§7.0), check the scenarios against the whole list once.** For each lesson, name the
+scenario or test that covers it, or say why it cannot apply. Give each walker only the lessons for its part. Check
+the combined results cover every lesson. A lesson that cannot apply counts as covered once the sizing step says why.
 **And each lesson's fault is a case in the code reader's test set (his D1410, 27 Oct 26 — to build, [REVIEW-LAYERS]):** when
 the reader's instructions or model change, it is run on every case and a change that catches fewer is not kept.
 1. **A reading checked in one state only (D1296, the Leave War M3, 24 Oct 26).** The bid window's day line was read before a
