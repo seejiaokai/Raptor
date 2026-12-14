@@ -263,6 +263,16 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   tests appended at the same place share their closing lines: read the join, not only the markers.
   **(6) On this shared PC, stop only what you started, by its own id** — the harness's task id, the process id noted at
   launch, the port. Never by a program's name: `taskkill /IM codex.exe` ends every chat's reviewer.
+- **Three holds that outlast their command, from the booked places' ownership build (15 Dec 26, [PC-PLACES] step 4,
+  his D4030):**
+  **(1) A walk that exits with a browser still open keeps its places booked for up to 15 minutes.** `finishWalk(code)`
+  closes the browsers and returns the places; a plain `process.exit` returns them only when every browser is already
+  closed, and the script says so.
+  **(2) An interrupted `exec` whose command did not stop keeps the lock.** It says "the command did not stop; keeping
+  the lock" and exits 130; the lock protects the survivor until it ends.
+  **(3) A launcher killed between its "starting" line and its command's number leaves the PC held for up to two
+  hours.** Builds wait, each minute naming the hold; `release --force` clears it once three beats are missed and its
+  work has ended.
 - **Bringing `main` into an OLD worktree after the working guides changed needs two things set on his PC — both were
   set on 13 Oct 26** (met after the skills review, pull request #494, changed files under `.claude/skills/`). The app's
   own update (`sync_with_base_branch`) is the only way to bring protected guide files into a worktree, and it refused

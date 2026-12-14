@@ -335,3 +335,16 @@ Line numbers are today's. "Fixture only" means the assertions do not change.
 
 **Changes:** none. No file edited, no commit, no test run.
 **Rulings:** none this session.
+
+## E. Amendments made during the build (the host, chat 394, 15 Dec 26 — each agreed by the planner)
+
+So the blind readers see the plan as built. Each was checked by the planner before or after it landed; its saved checks are in `D:/raptor-work/394/` (`p3a-check.md`, `p3a-build-check-and-3b-tests.md`, `p3b-check-and-migration.md`, `p4-spec.md`, `p5-spec.md`, `p6-spec.md`, `p6-check-and-p7-tests.md`, `p7-check-and-p8-list.md`).
+
+- **A4's writer limit** is 100 ms plus a count of tries (piece 1).
+- **A crash shutdown:** a second error during it is printed and the bounded shutdown still finishes; a forced stop of a stalled child never records a pass (piece 3a).
+- **"Build first"** sits in `servedBuild` (piece 3b).
+- **No separate classifier:** `admission()` is the one reading, its `initial` flag gone (piece 4).
+- **`hasWalk(pc)`** replaced the planned `walkTicket`: the preload and `launchWalk` ask the group before the lock (piece 5).
+- **The interrupt's wait** is the command's own `close` event, awaited with the event loop running, not a blocking poll — on Linux a killed child stays in the process table until Node collects it (piece 6, after GitHub's Linux run kept the lock in F3b).
+- **The heavy key** is refused by the guard when typed in either shell; `export`/`env` forms get no membership and are refused as "needs the lock" (piece 7).
+- **List D's amendments:** the line-177 D4020 test carries a diagnostic only (its child's output in the failure message), watched, no tolerance; `inFolder`'s clean-up retries (`maxRetries: 5, retryDelay: 100`); 'direct Chromium launches share the declared group…' watched as a load flake (if it fails again, its child gets `pc-test-cpu.mjs`, authorised in advance); P6 F2 applies its time bound only once the command has started (on Linux the stop can land first); P7 G3's second step lingers so the lock is read while it runs.

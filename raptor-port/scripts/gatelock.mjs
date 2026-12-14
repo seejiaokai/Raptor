@@ -97,7 +97,9 @@ export function childAlive(owner) {
 }
 /* The holder that went away (D976, the guard's fresh read): `exec` and `run` write `holder-pid:` — their own process, which
  * lives as long as the run — so a lock whose run was killed (a tool timeout, a stop, a tree kill that no signal handler
- * sees) is known to be dead at once, not only after two hours. A lock taken by hand with `take` has no holder-pid. */
+ * sees) is known to be dead at once, not only after two hours. A lock taken by hand with `take` has no holder-pid.
+ * Before each command starts, its launcher writes `child-pid: starting`; while that is the last child line the hold is
+ * never judged gone by process checks (ownership plan piece 6). */
 export function holderGone(s) {
   const m = s && /^holder-pid: (\d+)$/m.exec(s.owner)
   // the run is over only when both are gone: a holder killed without its tree leaves the checks still running
