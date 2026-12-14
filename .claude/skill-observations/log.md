@@ -3584,7 +3584,20 @@ name the files, and make any other file a question, not an edit.
 **Suggested improvement:** On Windows, name a test by `file:line` (no spaces) or quote the argument yourself when `shell: true`; and make a load loop's summary fail loudly when a load finished no round in the measured window.
 **Principle:** An argument list handed to a shell is a string, not a list — any space is a split; and a load that never reports is not a load that passed.
 
-### Observation 1351: Re-ask "is this design still worth its weight?" when fix rounds keep finding faults in the machinery itself
+### Observation 1351: Astra writing each answer's rule line makes "record each answer in one quick step" a five-minute step
+
+**Status:** OPEN
+**Date:** 15 Dec 26
+**Session context:** Twelve findings from Astra's read of the always-loaded rules, put to him in three rounds of four; each round's answers recorded as rulings D4052-D4059, D4063-D4066.
+**Skill:** New skill candidate: recording-rulings (the DECISIONS.md recording steps)
+**Type:** internal
+**Phase/Area:** recording an answer the moment he gives it, while a questions round is open
+
+**Issue:** D3484 asks each answer to be recorded at once in one quick step with a one-line reply; D4037 has Astra write every rule sentence and page line. Each answer therefore needed a Codex run of several minutes before its row could be written, and he waited between his answer and the next round. Separately, the ruling-number check across branches found D4060-D4062 already taken on another open branch only at the third round; the first two rounds' numbers happened to be free.
+**Suggested improvement:** In the recording steps: during an open questions round, write each answer's full row at once with his words and a placeholder rule sentence marked for Astra, and send one Astra brief for the whole round at its end; check the ruling-number range on all branches once at the round's start for the round's likely count, and again before each commit.
+**Principle:** When an outside writer is required for every line, batch its calls at natural round boundaries and record the human's words immediately, so the record never waits on the writer.
+
+### Observation 1361: Re-ask "is this design still worth its weight?" when fix rounds keep finding faults in the machinery itself
 
 **Status:** OPEN
 **Date:** 13 Dec 26
@@ -3597,7 +3610,7 @@ name the files, and make any other file a question, not an edit.
 **Suggested improvement:** In the loop's fix step, after a second round whose findings sit mostly in the protective machinery rather than the feature, add a checkpoint. Re-read the evidence gathered since the plan was approved, and ask the readers one question beside the fault list: would a smaller design meet the requirement? Then red-team the two designs blind before a third fix round.
 **Principle:** When fixes keep generating faults in the same layer, the design is the finding: re-test it against the newest evidence before fixing again.
 
-### Observation 1352: Measuring a guard that wraps every command — run the bare load from a copy without it
+### Observation 1362: Measuring a guard that wraps every command — run the bare load from a copy without it
 
 **Status:** OPEN
 **Date:** 13 Dec 26
@@ -3610,7 +3623,7 @@ name the files, and make any other file a question, not an edit.
 **Suggested improvement:** Before writing a load measurement for a change that wraps commands, list which commands the change intercepts and which locks it waits on; run the "what happens physically" loads from a clean copy of the main line, and time the change's own commands separately, without any lock it would wait behind. Write the rule for choosing before the figures come back.
 **Principle:** To measure what a guard protects against, take the guard out of the path; to measure what the guard costs, time it alone — never both in one run.
 
-### Observation 1353: Fix rounds that keep opening edge cases — put the requirement's scope to the owner, with a size estimate
+### Observation 1363: Fix rounds that keep opening edge cases — put the requirement's scope to the owner, with a size estimate
 
 **Status:** OPEN
 **Date:** 14 Dec 26
@@ -3623,7 +3636,7 @@ name the files, and make any other file a question, not an edit.
 **Suggested improvement:** After a second read that finds as many new faults as it closes, group the findings by the requirement that produces them; where one requirement produces most, put its scope to the owner as a choice — the full requirement with a reviewer's size and risk estimate, or a narrower one with the gaps listed — before another fix round. Keep fixing the faults that stall or break work meanwhile.
 **Principle:** A review loop that does not converge is usually measuring an unbounded requirement, not poor fixes; bound the requirement, with the person who owns it, before spending more rounds.
 
-### Observation 1354: A read-only Codex reader's restricted shell can pass for a product fault
+### Observation 1364: A read-only Codex reader's restricted shell can pass for a product fault
 
 **Status:** OPEN
 **Date:** 14 Dec 26
