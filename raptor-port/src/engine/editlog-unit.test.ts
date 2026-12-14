@@ -6,14 +6,14 @@
    the list in memory holds the unit in view's lines only, read again whenever the unit in view changes. */
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { storeBackend, store } from './hooks'
-import { INPUTS, leadOf } from './inputs'
+import { INPUTS, inputSpanIso, leadOf } from './inputs'
 import { initStore, resetSession, notify, writeInputsBatch } from '../state/store'
 import { signIn, sessionFor, accountsLoad } from '../state/accounts'
 import { setSession } from '../state/auth'
 import { installGlobalUndo } from '../state/undo-wire'
 import { _resetTimeline } from '../undo/timeline'
 import { setUnitSeeds } from '../state/units'
-import { ELOG, elogFlush, elogWeekRows, elogSweep } from './editlog'
+import { ELOG, elogFlush, elogInputDays, elogWeekRows, elogSweep } from './editlog'
 import { UNIT } from './unitview'
 import { updatePersonField } from '../state/quals-write'
 import { PEOPLE } from './people'
@@ -48,6 +48,16 @@ function heronRemark(text: string) {
 }
 
 describe('the change history across squadrons', () => {
+  it("an input's details follow its live dates only in the squadron it belongs to", () => {
+    heronRemark('Family emergency')
+    const input = INPUTS.find(r => leadOf(r) === 'her9')!
+    const [day] = inputSpanIso(input)!
+    const key = 'inp:' + input.iid
+    expect(elogInputDays([day]).get(key)).toEqual([day])
+    signInAs('us', 'us')
+    expect(UNIT).toBe('u142')
+    expect(elogInputDays([day]).has(key)).toBe(false)
+  })
   it("a 149 remark never reaches a 142 member's changes window", () => {
     heronRemark('Family emergency - private')
     signInAs('us', 'us')

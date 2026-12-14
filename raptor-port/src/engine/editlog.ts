@@ -1,3 +1,5 @@
+import { inputsOnDay, inputSpanIso } from './inputs'
+import { SCHED, SIGN_ROLES, signShown } from './publish'
 import { DAYS } from './data'
 import { PEOPLE } from './people'
 import { HOOKS, store } from './hooks'
@@ -96,6 +98,7 @@ export type ELogRow = {
      nothing. A keyed line can also distinguish the field or note within a shared address. A keyless line without them (kept before
      12 Dec 26 — demo data, D56) is its own place and counts while unseen, as it always did */
   pl?: string         // the netting place: `row:<rid path>` (several rows of one line joined by `|`), `cx:<rid key>`, `hide:<mute key>` or `hide-row:<rid>:<mute key>`, `inp:<iid>[:<field>]`, `sign:<role>`, `note:<rid>`, `role`, `fly`, `wave`
+  boxes?: Record<string, string[]> // visible signers after this line, by ISO day in SIGN_ROLES order
   pv?: [string, string] // the place's value before and after, where `from` / `to` are words and not the value ('' — not there / off)
   key: string        // the slot key, '' for a structural note
   lbl: string         // WHAT it was, in words — frozen at log time, see below
@@ -133,9 +136,6 @@ const inSpan = (a: string | null | undefined, b: string | null | undefined, iso:
 export function rowTouches(r: { date: string | null; end?: string; wdate?: string; wend?: string; days?: string[]; wdays?: string[] }, iso: string): boolean {
   return (r.days ? r.days.includes(iso) : inSpan(r.date, r.end, iso)) || (r.wdays ? r.wdays.includes(iso) : inSpan(r.wdate, r.wend, iso))
 }
-const spanMeets = (a: string | null | undefined, b: string | null | undefined, lo: string, hi: string) =>
-  !!a && a <= hi && (b && b > a ? b : a) >= lo
-
 /* the seven calendar days of a week key ('dd/mm/yyyy', its Monday) */
 export function weekDates(weekKey: string = CURWEEK): string[] {
   const out: string[] = []
@@ -143,12 +143,40 @@ export function weekDates(weekKey: string = CURWEEK): string[] {
   return out
 }
 
-/* every line on any day of a week, NEWEST FIRST — the changes window's whole data path for a week */
+/* Keep the original calendar dates. A detail also belongs to the live input's days,
+   including the particular Undo or Redo line that plays that detail. */
+export function elogInputDays(days: string[]): Map<string, string[]> {
+  const live = new Map<string, string[]>()
+  for (const day of days) for (const input of inputsOnDay(UNIT, day)) {
+    const span = inputSpanIso(input)
+    if (!span || input.acc === 'r' || !inSpan(span[0], span[1], day)) continue
+    const key = 'inp:' + input.iid, here = live.get(key) || []
+    here.push(day); live.set(key, here)
+  }
+  return live
+}
+export function inputDetail(r: ELogRow): string | undefined {
+  return r.iid && r.pl?.startsWith('inp:' + r.iid + ':') ? 'inp:' + r.iid : undefined
+}
+export function elogRowsForDates(days: string[]): ELogRow[] {
+  const live = elogInputDays(days), steps = new Map<string, ELogRow[]>()
+  return ELOG.rows.filter(r => {
+    const input = inputDetail(r)
+    if (input && live.has(input)) {
+      if (r.step) {
+        const lines = steps.get(r.step) || []
+        lines.push(r); steps.set(r.step, lines)
+      }
+      return true
+    }
+    return days.some(d => rowTouches(r, d)) || !!r.steps?.some(step => steps.get(step)?.some(line => {
+      const d = r.rv === 'undo' ? line.wdate ?? line.date : line.date
+      return d && rowTouches(r, d)
+    }))
+  })
+}
 export function elogWeekRows(weekKey: string = CURWEEK): ELogRow[] {
-  const days = weekDates(weekKey)
-  if (!days.length) return []
-  const lo = days[0]!, hi = days[6]!
-  return ELOG.rows.filter(r => spanMeets(r.date, r.end, lo, hi) || spanMeets(r.wdate, r.wend, lo, hi)).reverse()
+  return elogRowsForDates(weekDates(weekKey)).reverse()
 }
 
 /* ---- saving and loading (D336 (b); one row per line since [DB-READINESS] group A, phase 4.3) ---- */
@@ -243,6 +271,9 @@ export function elogLoad(): void {
     if (x.rv === 'undo' || x.rv === 'redo') { r.rv = x.rv; r.steps = strs(x.steps, s => !!s) }
     /* …and a keyless line's place and its values there ([DRAFT-COUNT-HANDOVER], the count): read back, or a reload changes "N new" */
     if (typeof x.pl === 'string' && x.pl) { r.pl = x.pl; if (Array.isArray(x.pv) && x.pv.length === 2 && typeof x.pv[0] === 'string' && typeof x.pv[1] === 'string') r.pv = [x.pv[0], x.pv[1]] }
+    if (x.boxes && typeof x.boxes === 'object') for (const [date, names] of Object.entries(x.boxes)) {
+      if (isoOk(date) && Array.isArray(names) && names.length === SIGN_ROLES.length && names.every(v => typeof v === 'string')) (r.boxes ??= {})[date] = names
+    }
     rows.push(r)
   }
   rows.sort(lineCmp)
@@ -516,7 +547,14 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
     const r = { ...row, u, lineId: mintLineId(), seq: ELOG.next++, ...(st != null ? { step: elogStepId(st) } : {}) } as ELogRow
     if (r.step) noteStepUnit(r.step, u)
     /* the list in memory is the unit in view's only (elogLoad); another squadron's line is saved, and read with it */
-    if (u === UNIT) ELOG.rows.push(r)
+    if (u === UNIT) {
+      if (r.date && !r.pl?.startsWith('sign:')) weekDates().forEach((date,di)=>{
+        if (!SCHED.sign?.[di] || !rowTouches(r,date)) return
+        const shown=signShown(di)
+        ;(r.boxes ??= {})[date]=SIGN_ROLES.map(([role])=>String(shown[role]||''))
+      })
+      ELOG.rows.push(r)
+    }
     writeRow(r)
     while (ELOG.rows.length > ELOG.cap) dropRow(ELOG.rows.shift()!)
   }

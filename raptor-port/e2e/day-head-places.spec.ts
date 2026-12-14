@@ -62,7 +62,7 @@ for (const [name, vp, drawn] of [['desktop', DESK, 70], ['phone', PHONE, 97]] as
     expect(all.some(d => d.published) && all.some(d => !d.published), 'the demo week holds both a published day and one not yet published').toBe(true)
     const tallest = Math.max(...all.map(d => d.h)), lowest = Math.min(...all.map(d => d.h))
     expect(tallest - lowest, `one height on every day — ${JSON.stringify(all.map(d => [d.day, d.h]))}`).toBe(0)
-    expect(Math.abs(lowest - drawn), `the drawing's ${drawn}, within 3 for the machine's fonts`).toBeLessThanOrEqual(3)
+    expect(Math.abs(lowest - drawn), `the drawing's ${drawn}, within 3 for the machine's fonts — measured ${lowest}`).toBeLessThanOrEqual(3)
   })
 
   test(`${name}: an edit and its Undo move nothing in a day's heading (D3498, D3461)`, async ({ page }) => {

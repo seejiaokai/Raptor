@@ -695,6 +695,7 @@ Today the rows `settings/seen:<pid>`, holding each squadron's cursor under `unit
 | `days`, `wasDays` | date, many | no | the exact days after / before when they are not one run (`days`, `wdays` — a gap day is not touched) |
 | `place` | string | no | `pl` (12 Dec 26, [DRAFT-COUNT-HANDOVER] the count — D3466, D3954–D3957) — the netting place of a line with no `slotKey`: a row added or removed (`row:` and its stable ids), a cancel (`cx:`), a hidden warning (`hide:`), an input, one of its details or one of its people (`inp:`); the day's "N new" compares what a person last knew with what stands now, place by place. The full grammar: `data-schema.md` §Edit log |
 | `placeFrom`, `placeTo` | string | no | `pv` — the place's value before and after, where the line's own from / to are words and not the value (`''` not there / off, `'1'` there, `'cx'`, `'h'`); absent, the line's from / to are the values |
+| `boxes` | JSON | no | Sign-off boxes shown after the action, including Undo and Redo. Each ISO day maps to four person ids or empty strings in the order in `data-schema.md` §Edit log |
 | `byName` | string | yes | `who`, from `HOOKS.whoami()` |
 | `weekId` | ref ScheduleWeek | no | |
 | `dayIndex` | int | no | null for a structural edit |
