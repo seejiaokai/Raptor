@@ -1,0 +1,211 @@
+// First approval and the checks shared by send, the driver and the page.
+// The reader supplies session(letter) and databaseUsers() from read-only
+// records. An account is never learned from the first operation using it.
+import { createHash, randomBytes } from 'node:crypto'
+import { isDeepStrictEqual as equal } from 'node:util'
+import { PRIVATE_NAMES, GUID, parsePrivate, signinDomain, checkAuth, checkAuthWords } from '../pa-publish-lib.mjs'
+
+export const digest = data => createHash('sha256').update(data).digest('hex')
+export const fingerprint = data => digest(JSON.stringify(data))
+export const tables = Object.freeze(['talon_day','talon_item','talon_event'])
+export class Refusal extends Error {
+  constructor(code) { super(code); this.code = code }
+}
+export function need(ok,code) {
+  if (!ok) throw new Refusal(code)
+}
+const mismatch = 'BINDING_MISMATCH'
+const extras = ['LT_HOSTING_APP_ID','LT_ORG_URL','LT_B_SIGNIN','LT_C_SIGNIN','LT_C_MAIL','LT_C_OBJECT_ID']
+const letters = ['A','B','C']
+const unique = list => new Set(list.map(x => x.toLowerCase())).size === list.length
+const ids = v => [v.PA_TENANT_ID,v.PA_ENVIRONMENT_ID,v.PA_ADMIN_OBJECT_ID,v.PA_MEMBER_OBJECT_ID,
+  v.LT_C_OBJECT_ID,v.LT_HOSTING_APP_ID]
+const directory = v => [v.PA_ADMIN_OBJECT_ID,v.PA_MEMBER_OBJECT_ID,v.LT_C_OBJECT_ID]
+const names = v => [v.PA_ADMIN_SIGNIN,v.LT_B_SIGNIN,v.LT_C_SIGNIN]
+const base = v => fingerprint(PRIVATE_NAMES.map(k => v[k]))
+const extended = v => fingerprint(extras.map(k => v[k]))
+
+export function parseLimitsPrivate(text) {
+  const { values:v } = parsePrivate(text)
+  need(v && extras.every(k => v[k]) && Object.keys(v).every(k => !k.startsWith('LT_') || extras.includes(k)), 'PRIVATE')
+  need(ids(v).every(x => GUID.test(x)) && unique(ids(v)), 'PRIVATE')
+  const addresses = [...names(v),v.LT_C_MAIL]
+  need(unique(addresses) && addresses.every(a => /^[^@\s"'<>]+@[^@\s]+$/.test(a)
+    && a.split('@')[1].toLowerCase() === signinDomain(v)), 'PRIVATE')
+  need(/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*$/i.test(v.LT_ORG_URL), 'PRIVATE')
+  return v
+}
+
+function fresh(io,first = false) {
+  const values = parseLimitsPrivate(io.readPrivate())
+  const old = io.store.get('base')
+  if (!old && first && !io.store.get('pins')) io.store.put('base',base(values))
+  else need(old === base(values), old ? 'BASE_CHANGED' : 'NO_BINDING')
+  return values
+}
+
+async function admin(io,v) {
+  const a = await io.session('A')
+  need(a?.profile === 'A' && a.tenant === v.PA_TENANT_ID && a.directory === v.PA_ADMIN_OBJECT_ID
+    && a.environment === v.PA_ENVIRONMENT_ID && !a.interrupted,mismatch)
+  return a
+}
+
+export async function establish(io) {
+  const v = fresh(io,true)
+  const a = await admin(io,v)
+  // Keep any extra observations separate from the three facts needed to start.
+  return { settings:fingerprint(v), tenant:a.tenant, environment:a.environment, directory:a.directory,
+    organisation:a.organisation, url:a.url }
+}
+
+export async function bind(io,established) {
+  const v = fresh(io)
+  const a = await admin(io,v)
+  need(established?.settings === fingerprint(v) &&
+    ['tenant','environment','directory','organisation','url'].every(k =>
+      established[k] === a[k] || (['organisation','url'].includes(k) && established[k] == null)),mismatch)
+  need(GUID.test(a.organisation) && a.url === v.LT_ORG_URL,mismatch)
+  const destination = { tenant:a.tenant, environment:a.environment, organisation:a.organisation, url:a.url }
+  return { established, destination }
+}
+
+function validate(v,pins) {
+  const { destination:d, accounts } = pins
+  need(d && accounts && letters.every(l => accounts[l]),'NO_BINDING')
+  need(pins.settings === extended(v) && d.tenant === v.PA_TENANT_ID && d.environment === v.PA_ENVIRONMENT_ID
+    && d.url === v.LT_ORG_URL && GUID.test(d.organisation),mismatch)
+  const all = [...ids(v),d.organisation]
+  for (const [i,l] of letters.entries()) {
+    const a = accounts[l]
+    need(a.profile === l && a.directory === directory(v)[i] && GUID.test(a.user) &&
+      (a.signin === names(v)[i] || (l === 'C' && a.signin === null)),mismatch)
+    all.push(a.user)
+  }
+  need(unique(all) && [null,v.LT_C_MAIL].includes(accounts.C.email),mismatch)
+}
+
+async function observe(io,binding) {
+  const { destination } = await bind(io,binding.established)
+  need(equal(destination,binding.destination),mismatch)
+  const v = fresh(io)
+  const users = await io.databaseUsers()
+  const accounts = {}
+  for (const [i,letter] of letters.entries()) {
+    const profile = await io.session(letter)
+    const expected = directory(v)[i]
+    need(profile?.profile === letter && profile.directory === expected && !profile.interrupted &&
+      profile.tenant === destination.tenant && (!profile.organisation || profile.organisation === destination.organisation) &&
+      (!profile.environment || profile.environment === destination.environment),mismatch)
+    const matches = users.filter(u => u.directory === expected)
+    need(matches.length === 1,mismatch)
+    const row = matches[0]
+    need(users.filter(u => u.user === row.user).length === 1,mismatch)
+    // An absent C address can wait for propagation. A conflicting one cannot.
+    accounts[letter] = { profile:letter, directory:expected, user:row.user, signin:row.signin ?? null }
+    if (letter === 'C') accounts.C.email = row.email ?? null
+  }
+  const pins = { destination, accounts, settings:extended(v) }
+  validate(v,pins)
+  return pins
+}
+
+async function approveSet(io,binding,approve,replace) {
+  return io.store.lock(async () => {
+    const previous = io.store.get('pins')
+    const proposed = await observe(io,binding)
+    if (previous && !replace) need(equal(previous,proposed),mismatch)
+    need(typeof approve === 'function' && await approve(structuredClone(proposed)) === true,'NOT_APPROVED')
+    // Approval belongs to the records presented, not to a later lookup.
+    need(equal(proposed,await observe(io,binding)),mismatch)
+    if (replace) {
+      need(io.store.get('journal')?.status !== 'started','PUBLISH_OUTSTANDING')
+      const stage = io.store.get('state')
+      if (stage) {
+        const values = fresh(io)
+        need(equal(previous.destination,proposed.destination) && stage.hosting === values.LT_HOSTING_APP_ID,mismatch)
+        // Replacing an account does not approve the old verification for it.
+        delete stage.verified
+        stage.settings = fingerprint({ ...proposed,values })
+        io.store.put('state',stage)
+      }
+    }
+    if (!previous || replace) io.store.put('pins',proposed)
+    return proposed
+  })
+}
+export const bindAccounts = (io,binding,{ approve } = {}) => approveSet(io,binding,approve,false)
+export async function rebind(io,{ replace,approve } = {}) {
+  need(replace === true && io.store.get('pins'),'NOT_APPROVED')
+  return approveSet(io,await bind(io,await establish(io)),approve,true)
+}
+export function current(io,purpose) {
+  const values = fresh(io)
+  const pins = io.store.get('pins')
+  need(pins,'NO_BINDING')
+  validate(values,pins)
+  const { C } = pins.accounts
+  if (['E1','switch-on'].includes(purpose)) need(C.email && C.signin,'UNCONFIRMED')
+  return { ...pins, values }
+}
+export function checkOrganisation(pins,organisation) {
+  need(GUID.test(organisation) && organisation === pins?.destination?.organisation,'ORGANISATION')
+}
+
+export function checkAuthStrong(raw,words,v) {
+  need(checkAuth(raw,v).ok && checkAuthWords(words,v).ok,'ACCOUNT')
+  // A notice, a key, or a hint containing both ids is not identity evidence.
+  let data
+  try { data = JSON.parse(raw.trim()) } catch { throw new Refusal('ACCOUNT') }
+  need(!/[a-f0-9]{30}\.?[a-f0-9]{2}|%40/i.test(JSON.stringify(data)+' '+words),'ACCOUNT')
+  const a = data?.account ?? data?.accounts?.[0] ?? data
+  const tenant = v.PA_TENANT_ID.toLowerCase()
+  const person = v.PA_ADMIN_OBJECT_ID.toLowerCase()
+  const home = a?.homeAccountId?.toLowerCase?.()
+  const same = (x,y) => typeof x === 'string' && x.toLowerCase() === y
+  need(same(a?.username ?? a?.email,v.PA_ADMIN_SIGNIN.toLowerCase()) &&
+    (home === person+'.'+tenant || (same(a?.tenantId,tenant) && same(a?.objectId ?? a?.localAccountId,person))) &&
+    (!home || home === person+'.'+tenant),'ACCOUNT')
+  for (const [key,want] of [['tenantId',tenant],['objectId',person],['localAccountId',person]]) {
+    if (Object.hasOwn(a,key)) need(same(a[key],want),'ACCOUNT')
+  }
+}
+
+function identity(pins,letter,app) {
+  const a = pins.accounts[letter]
+  need(letters.includes(letter) && a && GUID.test(app),'PAIRING')
+  const { tenant,environment,organisation } = pins.destination
+  return { profile:letter, tenant, environment, organisation, directory:a.directory, user:a.user, app }
+}
+const salted = (row,salt) => digest(salt+'\0'+JSON.stringify(row))
+// Only this opaque pair is for the served page. The driver checks independently.
+export function pagePin(pins,letter,app) {
+  const salt = randomBytes(24).toString('base64url')
+  const hash = Buffer.from(salted(identity(pins,letter,app),salt),'hex').toString('base64url')
+  return { salt, hash }
+}
+export function checkPairing(pins,letter,app,observed) {
+  if (pins?.hash) {
+    need(observed && !observed.interrupted && observed.profile === letter && observed.app === app,'PAIRING')
+    const { profile,tenant,environment,organisation,directory,user } = observed
+    const row = { profile,tenant,environment,organisation,directory,user,app }
+    const value = Buffer.from(salted(row,pins.salt),'hex').toString('base64url')
+    need(value === pins.hash,'PAIRING')
+    return true
+  }
+  const expected = identity(pins,letter,app)
+  need(observed && !observed.interrupted && Object.keys(expected).every(k => observed[k] === expected[k]),'PAIRING')
+  return true
+}
+export async function releaseRace(io,read,release,armed = ['B','C']) {
+  const pins = current(io)
+  const app = io.store.get('state')?.pin
+  const start = io.now()
+  const rows = await Promise.all([read(0),read(1)])
+  for (const row of rows) checkPairing(pins,row?.profile,app,row)
+  need(rows.map(r => r.profile).sort().join('') === 'BC','RACE_ACCOUNTS')
+  need(equal(armed,rows.map(r => r.profile)),'PAIRING')
+  const age = io.now() - start
+  need(age >= 0 && age <= 3000,'STALE')
+  return release()
+}

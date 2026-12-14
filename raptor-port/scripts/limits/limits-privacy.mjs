@@ -1,0 +1,135 @@
+import { need,tables } from './limits-lib.mjs'
+
+// Neither errors from a tool nor filenames are outcome text.
+const codes = new Set(`
+  OK INTERNAL LOCKED PRIVATE NO_BINDING BASE_CHANGED BINDING_MISMATCH UNCONFIRMED
+  ORGANISATION PAIRING RACE_ACCOUNTS STALE ACCOUNT NOT_APPROVED ARGUMENTS FOLDER TOOL
+  DISCOVERY HOSTING_ID HOSTING_MISMATCH ENVIRONMENT BUILD_PATH UNKNOWN_ID ADDRESS
+  CONFIG_CHANGED APP_EXISTS APP_ID_NOT_FROM_INIT ALREADY_PINNED APP_DELTA APP_REQUIRED
+  PUBLISH_OUTSTANDING NOT_EMPTY PARENT_CONFIG STATE_MISMATCH SOURCE_CHANGED UNEXPECTED_FILE
+  GENERATED INCOMPLETE PRIVATE_BUILD ADDRESS_IN_BUILD NOT_VERIFIED VERIFY_FAILED INERT
+  SEND_FAILED REFUSAL_LIST SILENT REPORT EVIDENCE
+`.trim().split(/\s+/))
+const number = n => Number.isSafeInteger(n) && n >= 0
+const account = a => ['A','B','C'].includes(a)
+export function outcome(status,code,letter = 'A',count = 0) {
+  if (!['DONE','STOPPED','FAILED'].includes(status) || !codes.has(code) || !account(letter) || !number(count)) {
+    return 'FAILED INTERNAL A 0 results/'
+  }
+  return [status,code,letter,count,'results/'].join(' ')
+}
+
+export const tries = Object.freeze(['G1','C1','C2','C3','C4','K1','P2','U2','W1','E1','V1','T1','M1'])
+const verdicts = ['works as today','works with a named workaround','not possible','not tested']
+const routes = ['none','code app','direct read','flow','grouped save','Teams','chosen id','conditional update']
+function checked(row,rules,code) {
+  need(row && Object.getPrototypeOf(row) === Object.prototype,code)
+  const result = {}
+  for (const key of Reflect.ownKeys(row)) {
+    const value = row[key]
+    need(Object.hasOwn(rules,key) && rules[key](value),code)
+    result[key] = value
+  }
+  return result
+}
+export function report(rows) {
+  need(Array.isArray(rows) && rows.length === tries.length,'REPORT')
+  const seen = new Map()
+  for (const row of rows) {
+    const r = checked(row,{
+      id:x => tries.includes(x), verdict:x => verdicts.includes(x), route:x => routes.includes(x),
+      count:number, duration:number, before:x => verdicts.includes(x), after:x => verdicts.includes(x),
+      recovered:x => verdicts.includes(x),
+    },'REPORT')
+    need(r.id && r.verdict && r.route && !seen.has(r.id) &&
+      !(r.verdict === verdicts[1] && r.route === 'none'),'REPORT')
+    seen.set(r.id,r)
+  }
+  return tries.map(id => seen.get(id))
+}
+
+// Decode repeated URL escapes and escaped characters in source text before
+// comparing. Keep names in the private result, never the matched value.
+function decoded(s) {
+  let text = s.normalize('NFKC')
+  for (;;) {
+    const next = text.replace(/%([\da-f]{2})|\\u([\da-f]{4})|\\x([\da-f]{2})/gi,
+      (_,p,u,x) => String.fromCharCode(parseInt(p || u || x,16)))
+      .replace(/\\\//g,'/').replace(/["'`]\s*\+\s*["'`]/g,'')
+    if (text === next) return text
+    text = next
+  }
+}
+const flatten = s => s.toLowerCase().replace(/[\s\u200b-\u200d\ufeff]/g,'')
+export const canonical = s => flatten(decoded(s))
+const compact = s => s.replace(/[-.{}]/g,'')
+const contains = (text,list) => list.some(item => {
+  const x = canonical(item)
+  return x && (text.includes(x) || (x.length >= 32 && compact(text).includes(compact(x))))
+})
+const binary = /\.(?:png|gif|webp|jpe?g|bmp|svg|ico|avif|pdf|zip|wasm|woff2?|ttf|webm|mp4)$/i
+const guid = /[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}|[a-f\d]{30}\.?[a-f\d]{2}/i
+export function sweep(files,{ values = [],short,refuse,allow = {} }) {
+  need(Array.isArray(refuse) && refuse.length && refuse.every(x => typeof x === 'string' && x.trim()),'REFUSAL_LIST')
+  const findings = []
+  for (const [file,bytes] of Object.entries(files)) {
+    const flag = kind => findings.push({ file,kind })
+    let text
+    try {
+      text = typeof bytes === 'string' ? bytes : new TextDecoder('utf8',{ fatal:true }).decode(bytes)
+    } catch { flag('BINARY'); continue }
+    if (binary.test(file) || /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(text)) { flag('BINARY'); continue }
+    const raw = canonical(file+'\n'+text)
+    if (contains(raw,refuse)) { flag('REFUSED'); continue }
+    if (contains(raw,[...values,short].filter(Boolean))) { flag('PRIVATE'); continue }
+    // Exceptions are exact literals in one named file, never a whole file,
+    // never a private match, and never used on a build.
+    if (Object.hasOwn(allow,file)) for (const literal of allow[file]) text = text.replaceAll(literal,' ')
+    const s = canonical(file+'\n'+text)
+    if (guid.test(s)) flag('GUID')
+    else if (/[^\s@"'<>]@[a-z0-9.-]+\.[a-z]{2,}/i.test(s)) flag('EMAIL')
+    else if (/dynamics\.com|onmicrosoft\.com|powerplatformusercontent/.test(s)) flag('HOST')
+  }
+  return findings
+}
+
+// For the private results only. This is never the decision to print a line.
+export function privateNote(raw,values) {
+  let text = decoded(String(raw))
+  for (const value of values.filter(Boolean)) {
+    text = text.replace(new RegExp(value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),'<private>')
+  }
+  return text.replace(/[^\s@"'<>]{1,254}@[^\s@"'<>]+/g,'<account>')
+    .replace(/[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}|[a-f\d]{30}\.?[a-f\d]{2}/gi,'<id>')
+}
+
+const operations = ['read','create','change','delete','grouped save','start flow','seed rows',
+  'make role','edit role','delete role','give role','remove role','make flow','edit flow','switch on','switch off','delete flow']
+export function evidence(row) {
+  return checked(row,{
+    time:number, try:x => tries.includes(x), account, operation:x => operations.includes(x),
+    host:x => ['maker','data','app','flow'].includes(x), table:x => tables.includes(x),
+    status:x => number(x) && x >= 100 && x <= 599,
+    error:x => typeof x === 'string' && /^0x[0-9a-f]{8}$/i.test(x), count:number, duration:number,
+  },'EVIDENCE')
+}
+
+// The guard enters silence BEFORE the first hop. Queued work from an older
+// page must not become recordable when the next page passes its account check.
+export function recorder(save) {
+  let silent = true
+  let generation = 0
+  return {
+    silence() { silent = true; generation++ },
+    resume(proof) {
+      need(proof?.settled === true && proof.accountChecked === true,'SILENT')
+      silent = false
+    },
+    ticket: () => silent ? null : generation,
+    record(kind,data,ticket = silent ? null : generation) {
+      need(!silent && ticket === generation,'SILENT')
+      need(kind === 'request' || kind === 'reply','EVIDENCE')
+      return save(evidence(data))
+    },
+  }
+}

@@ -1,0 +1,245 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { world, staged, approve, pair, app, id, url, mail, cfg } from './fixtures.mjs'
+import { current, pagePin, releaseRace, checkPairing, parseLimitsPrivate } from './limits-lib.mjs'
+import { privateStore } from './limits-local.mjs'
+import { sweep, recorder } from './limits-privacy.mjs'
+
+const first = ['push','--first']
+async function good(w,...args) {
+  const result = await w.command(...args)
+  assert.equal(result.status,'DONE',args[0]+' '+result.code)
+}
+
+test('S14 additions use only the bound database and the named operation',async () => {
+  const w = await staged('bring-in')
+  for (const table of ['talon_day','talon_item','talon_event']) {
+    await good(w,'add-table',table)
+    const { args,opts } = w.sends.at(-1)
+    assert.equal(opts.env.PA_CLI_ORG_URL,url,'addition sent without bound address')
+    assert.deepEqual(args,['app','add','data-source','--connector','dataverse','--table',table])
+  }
+  await good(w,'add-identity-query')
+  assert.deepEqual(w.sends.at(-1).args,['app','add','dataverse-api','--api-name','WhoAmI'])
+})
+test('S5 an app made during setup is traced before the first push',async () => {
+  const w = await staged('empty')
+  w.after = () => { w.plant({ appId:app.id }); w.inventory.push({ ...app }) }
+  await good(w,'init')
+  assert.equal(w.store.get('ledger')[0].id,app.id)
+  w.after = undefined
+  await good(w,'bring-in')
+  for (const t of ['talon_day','talon_item','talon_event']) await good(w,'add-table',t)
+  await good(w,'add-identity-query')
+  w.approve = () => true
+  await good(w,'approve-generated')
+  await good(w,...first)
+  assert.equal(w.inventory.length,3)
+  assert.equal(w.store.get('state').pin,app.id)
+  assert.equal(w.store.get('ledger').length,1)
+})
+test('S17 two empty readings and a recorded release still catch a late first app',async () => {
+  const w = await staged()
+  w.before = () => { throw new Error('lost') }
+  assert.equal((await w.command(...first)).code,'SEND_FAILED')
+  const attempt = w.store.get('journal').attempt
+  w.before = null
+  w.releaseOutstanding = { by:'Opus', attempt, told:true }
+  assert.equal((await w.command('reconcile')).code,'PUBLISH_OUTSTANDING')
+  w.now = () => 1809999
+  assert.equal((await w.command('reconcile')).code,'PUBLISH_OUTSTANDING')
+  w.now = () => 1810000
+  await good(w,'reconcile')
+  w.after = () => { w.inventory.push({ ...app,id:id(33) }) }
+  assert.equal((await w.command(...first)).code,'APP_DELTA')
+  assert.equal(w.store.get('ledger').length,2)
+  assert.equal(w.store.get('state').pin,undefined)
+})
+test('S17 an unreadable inventory is inconclusive', async () => {
+  const w = await staged()
+  w.before = () => { throw new Error('lost') }
+  await w.command(...first)
+  w.apps = () => null
+  assert.equal((await w.command('reconcile')).code,'PUBLISH_OUTSTANDING','an unreadable answer was treated as a confirmed change')
+  assert.equal(w.store.get('journal').status,'started')
+})
+test('S17 durable records survive a new instance and exclude a second holder',async () => {
+  const path = mkdtempSync('D:/raptor-work/398-db-limits/results/red/order1/storage-')
+  const one = privateStore(path), two = privateStore(path)
+  await one.lock(async () => {
+    one.put('journal',{status:'started'})
+    assert.equal(two.get('journal')?.status,'started','a new instance lost the outstanding attempt')
+    await assert.rejects(two.lock(() => assert.fail('concurrent send reached')),{ code:'LOCKED' })
+  })
+  await two.lock(() => two.put('journal',{status:'done'}))
+  assert.equal(one.get('journal').status,'done')
+})
+test('B4 both profiles switched after arming',async () => {
+  const w = await staged('verify')
+  let released = false
+  await assert.rejects(releaseRace(w,i => pair(i ? 'B' : 'C'),() => { released = true },['B','C']),
+    { code:'PAIRING' },'race released under swapped profiles')
+  assert.equal(released,false)
+})
+test('B4 salted page check agrees with the outside check and exposes no raw value',async () => {
+  const w = await staged('verify')
+  const pins = current(w)
+  const pin = pagePin(pins,'B',app.id)
+  assert.notDeepEqual(pin,pagePin(pins,'B',app.id))
+  for (const field of Object.keys(pair('B'))) {
+    const changed = { ...pair('B'),[field]:'other' }
+    assert.throws(() => checkPairing(pins,'B',app.id,changed),{ code:'PAIRING' })
+    assert.throws(() => checkPairing(pin,'B',app.id,changed),{ code:'PAIRING' },'the page accepted a mismatched '+field)
+  }
+  assert.ok(checkPairing(pin,'B',app.id,pair('B')))
+  assert.deepEqual(Object.keys(pin).sort(),['hash','salt'])
+})
+test('B5 unconfirmed C address is not guessed',async () => {
+  const w = world()
+  delete w.users[2].email
+  await approve(w)
+  assert.equal(current(w).accounts.C.email,null)
+  for (const purpose of ['E1','switch-on']) assert.throws(() => current(w,purpose),{ code:'UNCONFIRMED' })
+})
+test('B5 invalid private values are refused even at first setup',() => {
+  const w = world()
+  const text = w.readPrivate()
+  for (const [from,to] of [[id(5),id(3)],[mail('three'),mail('inbox')],[mail('two'),'b@outside.invalid'],
+    [url,url+'/path'],[url,url+':443'],[url,'http://example.invalid']]) {
+    assert.throws(() => parseLimitsPrivate(text.replace(from,to)),{ code:'PRIVATE' })
+  }
+})
+test('P8 a delayed response from the silent interval stays excluded',() => {
+  const r = recorder(() => assert.fail('retained a late reply'))
+  r.silence('approval')
+  const ticket = r.ticket()
+  r.resume({ settled:true, accountChecked:true })
+  assert.throws(() => r.record('reply',{ status:200 },ticket),{ code:'SILENT' })
+})
+test('P1 encoded and split private forms in a file name or text',() => {
+  const policy = { refuse:['fictional-folder'], values:['private.example.invalid'] }
+  for (const [name,raw] of [['x','%2566ictional-folder'],['x','fictional-" + "folder'],
+    ['x','%70rivate.example.invalid'],['x','a%2540outside.invalid'],['fictional-folder/name','x']]) {
+    assert.equal(sweep({ [name]:raw },policy).length,1)
+  }
+})
+test('P6 missing list halts the build', async () => {
+  const w = await staged()
+  w.refuse = []
+  assert.equal((await w.command(...first)).code,'REFUSAL_LIST')
+  assert.equal(w.sends.length,0)
+})
+
+test('S17 a literally empty inventory cannot clear or fail the outstanding attempt',async () => {
+  const w = await staged()
+  w.before = () => { throw new Error('lost') }
+  await w.command(...first)
+  w.apps = () => []
+  const result = await w.command('reconcile')
+  assert.equal(result.code,'PUBLISH_OUTSTANDING','an empty reply was treated as proof other apps changed')
+  assert.equal(w.store.get('journal').status,'started')
+})
+test('S16 a failed repeat verification must revoke the earlier proof',async () => {
+  const w = await staged('verify')
+  w.proof = () => pair('C')
+  assert.equal((await w.command('verify')).code,'VERIFY_FAILED')
+  const attempt = await w.command('share','C')
+  assert.deepEqual([attempt.code,w.sends.length],['NOT_VERIFIED',0],'shared after verification failed')
+})
+test('S16 a fourth table outside the prefix in an approved path',async () => {
+  const w = await staged('bring-in')
+  w.after = () => { w.files['generated/talon_day.ts'] += '\nexport const extraTable = "unrelated"' }
+  assert.equal((await w.command('add-table','talon_day')).code,'GENERATED','fourth table was accepted')
+})
+test('S16 address with a deceptive authority inside generated files',async () => {
+  const w = await staged('bring-in')
+  w.after = () => { w.files['generated/talon_day.ts'] += '// '+url+'-other.invalid' }
+  assert.equal((await w.command('add-table','talon_day')).code,'GENERATED','different host accepted')
+})
+test('S2 a second account in bare hex cannot pass the strong check',async () => {
+  const w = await staged()
+  w.auth = { ...w.auth,other:id(44).replaceAll('-','') }
+  const r = await w.command(...first)
+  assert.deepEqual([r.code,w.sends.length],['ACCOUNT',0],'send reached with another account')
+})
+test('S14 a known invalid staging path cannot be concealed by a link',async () => {
+  const w = await staged('empty')
+  w.paths.stage = 'C:/project/link'
+  w.realpath = p => p.endsWith('link') ? 'D:/linked' : p
+  const r = await w.command('init')
+  assert.deepEqual([r.code,w.sends.length],['FOLDER',0],'setup reached through a project link')
+})
+test('S16 a changed shared version cannot be recorded as verified',async () => {
+  const w = await staged('verify')
+  w.after = () => { w.inventory.at(-1).version = 'different' }
+  const shared = await w.command('share','B')
+  const second = await w.command('share','C')
+  assert.deepEqual([shared.code,second.code,w.sends.length],['APP_DELTA','APP_DELTA',1],'second share trusted an unverified version')
+})
+test('P1 invalid UTF-8 in a built file is refused as private',async () => {
+  const w = await staged()
+  w.output['blob'] = Buffer.from([255])
+  assert.equal((await w.command(...first)).code,'PRIVATE_BUILD','binary file escaped the classified sweep')
+})
+test('B3 rebind uses fresh records and enables the newly approved recipient',async () => {
+  const w = await staged('verify')
+  w.privateValues.LT_C_MAIL = w.users[2].email = mail('replacement')
+  const { rebind } = await import('./limits-lib.mjs')
+  await rebind(w,{ replace:true,approve:() => true })
+  await good(w,'verify')
+  await good(w,'share','C')
+  assert.equal(w.sends.length,1)
+})
+
+// Exact exceptions for public examples, scoped to their own files. The private
+// refusal list always wins, even over these literals.
+const hosts = ['onmicrosoft.com','dynamics.com','powerplatformusercontent']
+const hosting = [
+  '11111111-2222-4333-8444-555555555555','66666666-7777-4888-8999-aaaaaaaaaaaa',
+  'bbbbbbbb-cccc-4ddd-8eee-ffffffffffff','12345678-1234-4123-8123-123456789abc',
+  '12345678-1234-4123-8123-cba987654321','99999999-9999-4999-8999-999999999999',
+  '77777777-7777-4777-8777-777777777777','88888888-8888-4888-8888-888888888888',
+  '00000000-0000-4000-8000-000000000001','trial-admin@contoso.onmicrosoft.com',
+  'me@work.example.gov','test-admin@example.invalid','me@onmicrosoft.com.example.gov',
+  'a@evil.example/x?.onmicrosoft.com',...hosts,
+]
+const examples = ['a@outside.invalid','a%40outside.invalid','someone@outside.invalid']
+const exceptions = {
+  'pa-publish.test.mjs': hosting,
+  '2026-12-15-db-limits-high-risk-plan-v3.md': hosts,
+  '2026-12-14-db-limits-test-plan.md': hosts,
+  'fixtures.mjs': ['@contoso.onmicrosoft.com'],
+  'limits.test.mjs': [hosting[0],...examples,...hosts],
+  'limits-extra.test.mjs': ['b@outside.invalid','a%2540outside.invalid',...examples,...hosting],
+  'limits-privacy.mjs': ['powerplatformusercontent'],
+}
+test('P3 hosting examples need every id on their file-specific list',() => {
+  const name = 'pa-publish.test.mjs'
+  const files = { [name]:readFileSync(new URL('../'+name,import.meta.url)) }
+  const refuse = ['fictional-private-entry']
+  for (const id of hosting.slice(0,9)) {
+    const allow = { [name]: hosting.filter(x => x !== id) }
+    assert.equal(sweep(files,{ refuse,allow })[0]?.kind,'GUID')
+  }
+  assert.deepEqual(sweep(files,{ refuse,allow:exceptions }),[])
+})
+test('P3 project sweep with the named examples only',() => {
+  const files = Object.fromEntries(['fixtures.mjs','index.js','limits-local.mjs','limits-lib.mjs',
+    'limits-send.mjs','limits-privacy.mjs','limits.test.mjs','limits-extra.test.mjs']
+    .map(name => [name,readFileSync(new URL(name,import.meta.url))]))
+  assert.deepEqual(sweep(files,{ refuse:[id(991)],allow:exceptions }),[])
+})
+
+// The host supplies this private list separately. Neither the entry nor a
+// failure involving it may appear in the test output.
+const privateList = 'D:/raptor-work/398-db-limits/private/refusal-list.json'
+if (existsSync(privateList)) test('P6 host-supplied private list, runtime only',() => {
+  let kind
+  try {
+    const refuse = JSON.parse(readFileSync(privateList,'utf8'))
+    kind = sweep({ note:refuse[0] },{ refuse })[0]?.kind
+  } catch { assert.fail('REFUSAL_LIST') }
+  assert.equal(kind,'REFUSED')
+})
