@@ -3160,3 +3160,29 @@ test('P5 E6 inside a heavy run with no walk group, each launch asks the lock (th
   assert.ok(n.reads >= 3, 'lock reads: ' + n.reads)
   assert.equal(pc.snapshot().free, 12, 'a launch inside a heavy run was counted')
 })
+
+test('P5 E2 through the preload, eleven more launches in a live walk read no lock file', t => {
+  const { dir } = fixture(t)
+  const fake = join(dir, 'stand-in.cjs')
+  fs.writeFileSync(fake, "require(" + JSON.stringify(createRequire(import.meta.url).resolve('playwright-core')) +
+    ").chromium.launch=async()=>new (require('node:events').EventEmitter)()")
+  const args = ['-r', fake, '--input-type=module', '-e', [
+    "import fs from 'node:fs'",
+    "import { syncBuiltinESMExports } from 'node:module'",
+    "import { chromium } from 'playwright'",
+    "const a = await chromium.launch()",
+    "const lock = process.env.RAPTOR_GATE_LOCK",
+    "fs.mkdirSync(lock, { recursive: true }); fs.writeFileSync(lock + '/owner.txt', 'heavy\\n')",
+    "let reads = 0; const st = fs.statSync, rd = fs.readFileSync",
+    "fs.statSync = (p, ...r) => { if (String(p).startsWith(lock)) reads++; return st(p, ...r) }",
+    "fs.readFileSync = (p, ...r) => { if (String(p).startsWith(lock)) { reads++; throw Object.assign(Error('busy'), { code: 'EBUSY' }) } return rd(p, ...r) }",
+    "syncBuiltinESMExports()",
+    "const rest = await Promise.allSettled(Array.from({ length: 11 }, () => chromium.launch()))",
+    "console.log(reads, 1 + rest.filter(r => r.status === 'fulfilled').length)",
+    "process.exit(0)"
+  ].join('\n')]
+  const r = cp.spawnSync(process.execPath, args, { encoding: 'utf8', timeout: 15000, env: { ...process.env, WALK_BROWSERS: '12',
+    NODE_OPTIONS: '--import=' + new URL('./pc-browser.mjs', import.meta.url).href } })
+  assert.equal(r.status, 0, r.stderr)
+  assert.deepEqual(r.stdout.trim().split(/\s+/).slice(-2), ['0', '12'], r.stdout + r.stderr)
+})
