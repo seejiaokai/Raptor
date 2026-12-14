@@ -307,7 +307,6 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [ASTRA-BLIND-TEST] — the blind test done (Astra 31.5, Opus's first builds 27.5); his D3941 ("ok B"): a two-week Model B trial from 12 Dec 26 — Astra builds the ordinary and medium jobs; its tally sheet set up (chat 373), the count runs to 26 Dec 26 (chat 363, 12 Dec 26).
 - [ASTRA-RULES-LOADER] — a script puts the right rules pages into every work order for Astra; built before the Model B trial's first Astra job (his D3942, 12 Dec 26). Built by chat 373; the reads, then his "merge live".
 - [ASTRA-LOOK-BACK] — Astra reads and walks the past high-risk work beside two Sonnet walkers, OIL and the published record first, then the multi-squadron build; two questions to him first (live walks on GitHub; the rules changed together) — his D3968, a fresh chat.
-- [SOL-RULE-LINES-TRIAL] — does Sol 6.2 write a rule line, and a question's words, as well as Fable? Sol writes each too, blind, from Fable's brief; shown to him side by side, unnamed — his ask, chat 397, 14 Dec 26.
 
 **Documents and guides**
 - [RULE-FILE-LESSONS] — six lessons for the rule files and the steps for recording a ruling — his word.
@@ -370,7 +369,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 
 ## Items
 
-### [SOL-RULE-LINES-TRIAL] Does Sol 6.2 write a rule line as well as Fable? A side-by-side test (his ask, chat 397, 14 Dec 26) — OPEN
+### [SOL-RULE-LINES-TRIAL] Does Sol 6.2 write a rule line as well as Fable? A side-by-side test (his ask, chat 397, 14 Dec 26) — DONE 14 Dec 26: he picked Astra — D4037 (Astra writes the rule lines), D4038 (Astra reviews and rewords the questions put to him); to the archive at the next tidy
 
 **What:** his words, 14 Dec 26, to chat 397: "can we test to see if sol 6.2 writes as well as fable for rulings? later when u are doing able to show me". Today a fresh Fable writes or adjusts every line stating one of his rulings (how-we-work.md §Models and readers, D3473, D3470); this tests whether GPT-6.2 Sol (`codex exec -m gpt-6.2-sol`, in his Codex list) does it as well.
 **How (the agent's plan, told to him):** at the next rule lines a chat writes, Fable writes each as the rules say — its line is the one that stands — and a fresh Sol 6.2, read-only, writes the same line from the same brief, blind to Fable's; a few lines Fable wrote recently may be redone by Sol from their briefs as well, to reach about five pairs. Each pair goes to him on one page, the two versions unnamed (A / B, the order mixed), beside his words and the old line; he says which reads better, and only then is told which model wrote which. The tally — his picks, and each model's tokens — goes in this item.
