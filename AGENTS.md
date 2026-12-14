@@ -49,9 +49,10 @@ or change anything.**
   a Vercel link to look at (`shipping.md`).
 - **Branches:** each build job gets its own branch, `codex/<short-name>`, cut from `main` unless he names another
   base.
-- **One full check at a time on his PC:** take the lock before the full unit suite, a multi-file browser run, the
-  Tracker smoke or a fanned-out walk — `node raptor-port/scripts/gatelock.mjs take "<branch> — <what>"`; release it
-  the moment the run ends (`shipping.md` §The checks).
+- **Heavy checks go to GitHub first.** On his PC run the full unit suite, several test files together, Tracker
+  smoke, speed check or probes through `node raptor-port/scripts/gatelock.mjs exec "<branch> — <what>" -- <command>`.
+  Give several checks as one command. Never take the checks lock by hand. A fanned-out walk books browser
+  places and takes no lock (`shipping.md` §The checks, D3994, D4030, D4032).
 - Never edit `.claude/hooks/`, `.claude/settings*.json`, `.claude/skills/`, a reviewer's brief after its run, or
   this file's limits to get a result accepted. Never weaken a test to pass. Never delete data or history.
 - `reference/` is read-only; `src/engine/` bodies are verbatim ports — a change there is the behaviour change only.

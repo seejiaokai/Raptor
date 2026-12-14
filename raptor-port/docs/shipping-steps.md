@@ -170,15 +170,26 @@ lands on the short form, which names the section here. The rulings behind each l
   and their last refresh each minute.
   Both `npm run build` and `npm run build:powerapps` count once from before typechecking through bundling.
   A build waits while another heavy run is confirmed live, naming it every minute, even past two hours.
-  If it cannot confirm the holder after brief retries it warns and continues. Other jobs report an unresolved
-  owner and stop after bounded retries. Use the install commands here even without hooks.
+  If the lock's owner file stays unreadable after brief retries, a build warns and continues. Other jobs
+  report the problem and stop. On an older branch's hand-held lock with no live command, a unit file or
+  install waits and a build warns and runs, counted. If a booking stalls for a minute and cannot be confirmed,
+  a unit file or install stops with "Retry the command." Run it again. A build continues uncounted (D4030).
+  Use the install commands here even without hooks.
 - **Heavy checks go to GitHub first.** The full unit suite, several test files together, Tracker smoke, speed check
   and probes need the PC to themselves. For a needed local run use
   `node scripts/gatelock.mjs exec "<branch> — <what>" -- <command>` (D976). `run` runs the whole gate set.
   They take the old lock, blocking new starts, then wait for all browsers and light jobs to finish. They keep
   the lock while their child is still running. Builds and browsers inside that command are part of its hold.
-  With a manual hold use the printed key only for the heavy command. It checks the PC is still empty and
-  records its process before starting. A build can start in the gap before that check.
+  Never take the checks lock by hand. To keep the PC from the first heavy check to the last, give `exec`
+  one quoted command after `--`, joining the checks with `&&`. If the next check depends on the result,
+  give the PC back between checks. The next waits its turn or goes to GitHub (D4032).
+  Before starting, the launcher records "starting", then records the command's process number (D4030).
+  "Could not protect the heavy command" means nothing ran. "Could not record the heavy command" means
+  the launcher stopped it. In either case run it again.
+  An interrupted `exec` releases only once its command has closed. If the command did not stop, `exec`
+  keeps the lock and exits 130. A launcher killed between "starting" and the number leaves the PC held
+  for up to two hours. Check `status`. Use `release --force` only after three missed beats and once the
+  work has ended.
 - **Browsers share 12 numbered places.** Two more stay free for his use. A walk or browser test waits for the old
   lock to clear and for processor use to fall to 90% or less over three seconds. It retries until it fits.
   For one browser file use `npm run test:e2e -- e2e/geometry.spec.ts` with the actual path. It builds first,
@@ -191,6 +202,12 @@ lands on the short form, which names the section here. The rulings behind each l
   `NODE_OPTIONS` in `codex-guide.md`. Set `WALK_BROWSERS` to the peak including children. Known multi-browser
   scripts and shared starters have their own defaults, otherwise one. The script books the whole group at first launch. Close each
   browser to reuse its place. The script keeps all its places and its automatic preview until it ends.
+  End every walk with `await finishWalk(code)` from `walk-late.mjs` or the shared driver (`lib.mjs`,
+  `trk-lib.mjs` or `tf-walk-c-lib.mjs`). It closes the browsers, returns the places and exits (D4030).
+  A plain `process.exit` returns the places only if every browser is already closed. Otherwise the script
+  warns that the places stay booked for up to 15 minutes. With the preload, a crash closes the browsers
+  and returns the places before exiting 1. A child sharing the group ends the same way.
+  Without a build in this folder the automatic preview refuses with "Build first".
   Start children asynchronously. The owner serves their preview on request and waits for their browsers to
   disconnect before returning places. An extra launch waits briefly for reuse. A refused launch fails the
   group even if the script catches it. Rerun with the combined peak or split the group.
@@ -205,11 +222,14 @@ lands on the short form, which names the section here. The rulings behind each l
   **Advice for checking a failure.** A browser test that fails while such a gap may have been open is run again
   with the PC free before the failure is accepted.
 - **Check who is running** with `node scripts/gatelock.mjs status`. It shows the lock, its holder and expected finish,
-  numbered places, test and light counts and ports. Jobs refresh every minute. After 15 minutes without a refresh
-  the next check frees the places and automatic port. Counted browsers stop a minute before expiry if refreshes
-  keep failing. A paused script cannot reopen on expired places. If shutdown is uncertain, leave the places
-  to expire. A busy writer is retried. If recording still fails, light work and browser launches warn and run
-  uncounted within any readable limits. Check the record before relying on the totals (`gates-and-deploy.md`).
+  numbered places, test and light counts and ports. A walk or test gets a booking only if the record confirmed
+  it less than a minute ago. Otherwise it stops with "Delayed booking could not be confirmed in time."
+  Run the command again. Later browsers in a walk ask the group for a place without reading the lock (D4030).
+  Jobs refresh every minute. After 15 minutes without a refresh the next check frees the places and automatic
+  port. Counted browsers stop a minute before expiry if refreshes keep failing. A paused script cannot reopen
+  on expired places. If shutdown is uncertain, leave the places to expire. A busy writer is retried.
+  If recording still fails, light work and browser launches warn and run uncounted within any readable limits.
+  This does not override a refused booking. Check the record before relying on the totals (`gates-and-deploy.md`).
 - **Before launching a finished desktop script** (D3993), use the send command. Commit every change, name an `--out`
   folder that is new or empty, and run it IN THE BACKGROUND — a send waits up to 40 minutes, and a command killed in
   the foreground leaves its GitHub run and spare branch behind — moving in by the full path, since a background
@@ -228,19 +248,26 @@ lands on the short form, which names the section here. The rulings behind each l
   be going — read what it printed and the run's page before walking it anywhere else; 2 a wrong command or a form it
   refused (a phone walk, a bad script or pictures folder). A send never takes or holds the lock. Not for a walk still
   being written or fixed, a live walk or a phone walk: those stay on the PC.
-- **Hand holds and changeover** (D228). Only for work needing an exclusive across separate commands, use
-  `node scripts/gatelock.mjs take "<branch> — <what>" --kind "<kind of run>"`. Use the same kind each time.
-  Refresh with `beat` during a long run ([GATELOCK-STALE-LIVE]). Release immediately with `release` on success,
-  `release --failed` on failure or early stop so the time is excluded. Two hours without a beat is stale.
-  Ask the holder before breaking a stale lock and report it. Use `--force` only after its holder confirms the work
-  ended (D302). Never remove the folder. The merge lock is separate.
-- **Changeover** (D4020). An older branch sees the heavy lock. Its build records itself under step 2, its walks
-  follow the old rules and its heavy run can start beside a new walk. New walks always wait for the lock.
+- **Hand holds and changeover** (D228, D4032). Never take the checks lock by hand. `take` refuses and names
+  `exec`. The merge lock is unchanged. Use `take`, `beat` and `release` with `RAPTOR_GATE_LOCK` naming
+  `.raptor-merge-lock` each time (§"Push" and "merge live", D1746).
+  Respect an older branch's hand-held checks lock (D4020, D4030). New walks, browser tests, unit files and
+  installs wait. Use the send command first for a finished desktop walk (D3993). A new build warns and runs,
+  counted, unless a heavy command is confirmed live.
+  For either hand hold, refresh your own with `beat` during long work ([GATELOCK-STALE-LIVE]). Release at
+  once with `release` on success or `release --failed` on failure or early stop so the time is excluded.
+  Two hours without a beat is stale. Ask the holder before breaking a stale lock and report it.
+  Use `release --force` only after the holder confirms the work ended (D302). Never remove the folder.
+- **Changeover** (D4020). An older branch sees the heavy lock but misses its new "starting" protection (D4030).
+  Its build records itself under step 2, its walks follow the old rules and its heavy run can start beside a
+  new walk. New walks always wait for the lock.
   Each open chat brings in the new script or uses GitHub before a heavy run. Repeat any failed heavy run from
   an older branch once before accepting the failure. Report the date the last open branch has the new script.
 - The guard ([PUSH-LOCK-GUARD], D976) refuses unbooked full runs, builds and single files during another chat's
-  exclusive, pushes landing on `main` and pushes during the branch's checks. When GitHub cannot be reached it lets
-  a push through with a note. Keep these rules even without hooks.
+  exclusive, pushes landing on `main` and pushes during the branch's checks. In Bash and PowerShell it also
+  refuses a command that sets `RAPTOR_GATE_HOLDER` by hand. The command inherits it from the launcher
+  (D4030, D4032). When GitHub cannot be reached it lets a push through with a note. Keep these rules even
+  without hooks.
 - Parallel chats talk to each other so they never clash in anything: before changing a file or function another open
   chat's branch also changes (compare the branches: `git diff --name-only $(git merge-base origin/main <branch>) <branch>`),
   message that chat (`ListAgents`, then `SendMessage`) — what you will change there and what you will leave; answer

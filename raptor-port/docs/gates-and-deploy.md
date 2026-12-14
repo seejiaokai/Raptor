@@ -236,7 +236,7 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   is broken only when its owner line still says what was judged — it is never set aside first and put back.
 - **Four traps met running the checks by hand (30 Sep – 1 Oct 26, `[DB-READINESS]` phases 0–6; carried here from their
   handoff blocks when those were removed):** `gatelock.mjs run`'s gate list has NO perf — run `PORT_URL=<the build's
-  address> npm run perf` under `gatelock.mjs take`; `tsc -p tsconfig.json` checks nothing here (the root config lists no
+  address> npm run perf` through `gatelock.mjs exec` (D4032). `tsc -p tsconfig.json` checks nothing here (the root config lists no
   files) — the typecheck is `npx tsc --noEmit -p tsconfig.app.json` — in a checkout with no `node_modules` (a fresh worktree)
   `npx tsc` downloads an unrelated package named `tsc` and fails, so `npm run pc -- ci` first and read no `npx` failure as the
   project's until the tool is its own (8 Nov 26); `git worktree add` of an OLD commit fails on this repo
@@ -252,9 +252,11 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   no place and may continue (D3994). Keep builds in separate checkouts.
   **(3) Stopping the shell can leave its checks running.** Check `node scripts/gatelock.mjs status`. Once both
   the holder and its last child have stopped, the next lock taker clears the lock without recording a success.
-  For a hand hold interrupted early, use `release --failed`.
-  **(4) A hand lock is stale after two hours without a beat** ([GATELOCK-STALE-LIVE], 2 Nov 26).
-  Refresh your own hand lock with `gatelock.mjs beat`. Ask the holder before breaking a stale lock. On 28 Sep 26
+  For an interrupted merge lock or an older branch's hand-held checks lock, use `release --failed` (D4032).
+  **(4) The merge lock and an older branch's hand-held checks lock go stale after two hours without a beat**
+  ([GATELOCK-STALE-LIVE], 2 Nov 26, D4032).
+  Use `gatelock.mjs beat` only on your own merge lock or an older branch's checks lock you hold by hand
+  (D4032). Ask the holder before breaking a stale lock. On 28 Sep 26
   a queued run came within three minutes of breaking a lock whose holder had just started its last suite.
   Prefer `exec`. It and `run` refresh the old lock every minute while the command runs. Investigate the warning
   after four hours. Automatic refresh stops then. Two more hours without a beat makes the lock stale.
