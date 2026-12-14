@@ -3056,6 +3056,14 @@ test('P4 D3 a live run holds a build and a unit file until it is released', asyn
   assert.ok(build.id && waits() >= 3)
   build.finish()
 })
+test('P4 D3b a live run holds a unit file until it is released', async t => {
+  const { pc, lock } = fixture(t)
+  tryTake('heavy', lock, process.pid)
+  const waits = onWait(t, n => { if (n === 3) fs.rmSync(lock, { recursive: true, force: true }) })
+  const unit = await startJob(P4.unit, pc)
+  assert.ok(unit.id && waits() >= 3)
+  unit.finish()
+})
 test('P4 D4 FULL\'s record is not read', async t => {
   const { pc, root } = fixture(t)
   fullRecord(root, [{ ...walk, id: 'w', started: pc.now(), last: pc.now(), places: 4, numbers: [1, 2, 3, 4] },
