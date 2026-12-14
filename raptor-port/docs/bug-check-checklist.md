@@ -95,7 +95,7 @@ next. Never from memory — the order changes.
     everything day or an anti-pattern, in the same change as the fix (§11). For one a walk missed (§7.11's head,
     D4057), the same day, without asking him, show it in a failing test, fix it and log why the walk missed it there.
     Name the kind of gap, never just the screen. One fresh reader checks each lesson says what was missed. Every
-    closing report names the lessons added, and he may strike any.
+    closing report names the lessons added, and he may strike any (the agent's readings under D4057).
 
 **LOOK:** the gates, one before-and-after picture at phone and desktop, a two-line sheet (§5); a surface an earlier walk
 script already pictures re-runs that one step into a new folder (§5; `docs/walk-scripts.md` §6). **NONE:** nothing.

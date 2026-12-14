@@ -11,7 +11,7 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 - Push a branch freely; ask before `main`. A branch push changes nothing official — once its pull request is open, one
   that changes the app gets its own GitHub preview link; Vercel builds `main` only (D3355, D3356, D3367) — so "push" and "merge
   live" are not the same thing (D60, D1407, D3603, D1980, D3430).
-- Wait for his "merge live" or his "auto merge live" for the run (D1093, D4063). A pull request changing only notes
+- Nothing reaches `main` without his explicit "merge live", or his "auto merge live" for the run (D1093, D4063). The other exception: a pull request changing only notes
   goes live by itself once its run is green — the agent checks the file list, merges and says so in its report. A
   rules-diet step that only rewrites or shortens his rulings is notes too, once its blind reads find no meaning changed,
   he told what it rewrote or shortened (D60, D1407, D3603, D1980, D3430); an unattended run's notes wait for the morning

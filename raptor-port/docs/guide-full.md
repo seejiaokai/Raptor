@@ -155,7 +155,7 @@ any bug check — by its checklist, `docs/bug-check-checklist.md`, each section 
 short form, because it is the one that keeps being broken: **a code review plus green tests is NOT
 a bug check.** Two frontier models reviewed the OIL build and passed it; the owner then found three
 defects by opening the app, all of them surfaces that were never wired up, which reading code
-cannot find. NONE needs nothing. LOOK needs the gates, one before-and-after picture at phone and
+cannot find. NONE adds no standard checks; a check the kind of change requires (the checklist, step 8; the order, §6) applies at any size. LOOK needs the gates, one before-and-after picture at phone and
 desktop and a two-line evidence sheet. FULL needs everything. WALK and FULL both need a walk of
 the running app. Make the roll-call table first for every FULL check and for WALK with a shared
 drawer. In that table list every place the app draws the thing, each with a written yes / no-because / MISSING.
@@ -199,7 +199,7 @@ to HEAVY (spec, plan, tests and independent final reviews) only where a
 defect would be silent rather than obvious: persisted data,
 roles and permissions, the validation engine, anything the byte-exact
 reference parity or the perf ceilings sit on top of. During a HEAVY build,
-review only after a step that would be hard to undo or that the rest
+run the review and fix loop only after a step that would be hard to undo or that the rest
 depends on (D4054). Say at the time that
 you are escalating, and why. A visual change across many surfaces is still
 MEDIUM (the 6–7 Sep 26 drag-lift build ran HEAVY at about an hour a task and

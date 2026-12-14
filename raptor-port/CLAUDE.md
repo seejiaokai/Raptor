@@ -17,7 +17,7 @@ load in every chat. Map: §Where things live, at the end.
 
 ## How to work here
 
-**Write his rulings down at the moment he says them** (21 Sep 26, D4058): in its area's rulings file before the work, where it belongs, not where you work, its home made to carry it; sweep for misses at the first closing point, then only newer messages; reports carry `Rulings:` (`../.claude/rules/record-decisions.md`) · full text: docs/guide-full.md §Write his rulings down at the moment
+**Write his rulings down at the moment he says them** (21 Sep 26, D4058): in its area's rulings file before the work, where it belongs, not where you work, its home made to carry it; sweep for misses at the first closing point, then only newer messages; closing reports carry `Rulings:` (`../.claude/rules/record-decisions.md`) · full text: docs/guide-full.md §Write his rulings down at the moment
 
 **The newest owner instruction wins** (owner, 17 Sep 26; D90): where two rules conflict, follow the later-dated one and say which you followed and which you set aside; an undated rule loses to a dated one; if the newer one does not clearly cover the case, ask; fix the stale text in the same change · full text: docs/guide-full.md §The newest owner instruction wins
 
@@ -39,7 +39,7 @@ that needs his choice undone, park the choice in the run's one list, carry on wi
 
 **`/brainstorming` overrides this section, and usually should not:** it mandates a committed spec and a task-by-task plan — for a list of concrete asks, ask the questions, then build; reach for it only when the shape is genuinely unsettled · full text: docs/guide-full.md §Brainstorming is the heavy path
 
-**Match the process to the risk** (7 Aug 26, D4054). MEDIUM default, wide visual changes too (build, one reviewer, report). LIGHT for cosmetics (build, gates). HEAVY only for silent faults (spec, plan, tests, independent final reviews). Review mid-build only after a step hard to undo or one the rest depends on. Say why, give times, prefer batches · full text: docs/guide-full.md §Match the process to the risk
+**Match the process to the risk** (7 Aug 26, D4054): MEDIUM default (wide visual too): build, a reviewer, report, no spec or plan; LIGHT, cosmetics: build, gates; HEAVY only for silent faults (saved data, roles, engine, parity, perf): spec, plan, tests, final reviews; mid-build review and fix only after hard-to-undo steps; say why, time it, batch · full text: docs/guide-full.md §Match the process to the risk
 
 - **The owner is non-technical** (6–10 Aug 26): what he reads is plain, complete and short — no raw output, what it means for him first, the app's own names; vocabulary, not depth — never hide a limitation; technical decisions are yours to make and explain, product direction stays his (`../.claude/rules/plain-language.md`, every session) · full text: docs/guide-full.md §The owner is non-technical
 - **Shipping** — follow `../.claude/rules/shipping.md` (loaded in every chat) for when his "merge live" is needed and what "done" means — live on the GitHub link, Vercel brought up to date (D143, D3356, D4063). The Pages-era wording (10 Aug – 2 Sep 26) moved 24 Sep 26, whole, to `docs/archive/raptor-claude-md-2026-09-24.md`.

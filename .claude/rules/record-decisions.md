@@ -30,10 +30,10 @@ rulings down at the moment (D1556).
   archive pass from lost (D29 rule 2, D137) — a look-only design choice aside, next.
 - **A look-only design choice stays off the pages** (D3241, D3243, D4065). Record how one screen looks for one job —
   a size, a place, a word, a count — with its number in the backlog item and any plan. Start the full row's last cell
-  with `Look only: [ITEM-ID]`. Before changing or checking the screen, open the item and plan and search its full rows.
-  The check fails a ruling no builder would read. Keep existing unbuilt lines, standing rules, who may do what, what is
+  with `Look only: [ITEM-ID]`.
+  The document check still fails a ruling written nowhere a builder will read, and counts the job's item and plan as such a place (D3243). Keep existing unbuilt lines, standing rules, who may do what, what is
   saved or recorded, how every screen behaves, what a fresh model would get wrong untold and doubtful cases on the page.
-  Finish only when a test holds each choice and names its ruling (`DECISIONS.md`). A ruling only on how one built thing behaves
+  A build is finished only when a test holds each choice and names its ruling (`DECISIONS.md`). A ruling only on how one built thing behaves
   moves from its page to the register of rules held by tests once a test holds it whole (D3380, D3393 — `DECISIONS.md`).
 - **Put it where it belongs, not where you happen to be working** — the error both misses shared.
 

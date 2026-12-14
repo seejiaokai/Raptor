@@ -32,15 +32,15 @@ Then, before you execute anything:
 ## A fault he finds that the walk missed (D4057)
 
 - The same day, without asking him, show the fault in a failing test, fix it and log why the walk missed it in the
-  order's §7.11. Name the kind of gap, never just the screen. One fresh reader checks each lesson says what was missed.
+  order's §7.11. Name the kind of gap, never just the screen; one fresh reader checks each lesson says what was missed (the agent's readings under D4057).
 - When sizing each later walk, check the scenarios against all lessons once. Give each walker only the lessons for
   its part. Check the combined results cover every lesson. A lesson that cannot apply counts as covered once the
   sizing step says why (D4057).
-- Every closing report names the lessons added, and he may strike any (D4057).
+- Every closing report names the lessons added, and he may strike any (D4057; the agent's reading).
 
 ## The three that get skipped under pressure — do not
 
-**Do everything the chosen size of check requires** (§5, D4064). NONE needs nothing. LOOK needs the gates, one
+**Do everything the chosen size of check requires** (§5, D4064). NONE adds no standard checks; a check the kind of change requires (the checklist, step 8; the order, §6) applies at any size. LOOK needs the gates, one
 before-and-after picture at phone and desktop and a two-line sheet. WALK and FULL both need a walk of the running app.
 
 - **A code review plus green tests is not a bug check:** reading code cannot find a line that is not there.
