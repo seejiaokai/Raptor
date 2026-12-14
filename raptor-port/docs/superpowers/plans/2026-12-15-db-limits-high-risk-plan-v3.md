@@ -299,7 +299,7 @@ follows guards the write, not the attempt.
 **What is known, and how** (the Opus chat's evidence, 15 Dec 26 — private, `D:/raptor-work/402/signin-gate-evidence.md`,
 a copy kept beside the gate file):
 1. **Which account is Windows' default here:** Windows' own record on this PC, read without changing anything, says a
-   personal one, and that the Windows user holds no work-account sign-in token. That the kit's silent ask uses this
+   personal one, and that the Windows user has no work-account sign-in of its own (Windows' "primary" token absent) — which does not mean Windows holds no work-account sign-in: his work account is registered on the PC (D4051), with its own; the stop that counts is the default (corrected 15 Dec 26 after the security read). That the kit's silent ask uses this
    same default is **a reading** — Microsoft's pages do not say it in writing — and is said to him as one.
 2. **Whether a later run finds the test admin's saved sign-in:** Microsoft's pages do not settle it.
 
@@ -318,7 +318,7 @@ No other field of the file can stand in for his answer.
 
 **Under A, the wrapper enforces, whatever else is true:**
 - **The Windows check, read-only, before the sign-in launch and before every signed-in call:** Windows' default
-  sign-in account is set and is still a personal one, and Windows holds no work-account sign-in token for the user.
+  sign-in account is set and is still a personal one, the Windows user has no work-account sign-in of its own, and the device's joined and registered state is unchanged since his answer (its digest kept in the gate record).
   Anything else — unset, a work account, unreadable — is STOPPED "tell him" (`WINDOWS_DEFAULT_CHANGED`), before any
   silent ask.
 - **Later calls start *unknown*.** In that state only two signed-in calls are allowed: his sign-in launch, and one
