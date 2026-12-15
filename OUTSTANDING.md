@@ -123,6 +123,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 **Leave War**
 - [LW-RETURN-KEEPS-SEARCH] — his D3610 (restating D3605, D3606): within one squadron Balances keeps its words and view until he picks another squadron or signs out, back from another war tab or another page; back from another page the war reopens on Balances if he left from it; built, his round 3 answered, the Q9 build walked; then join into the batch.
 - [LW-UNDO-LANDING-GAPS] — the cases the D672 Undo row fix leaves (X8, X9, a weekday rule off screen, several days' classes, the foot note, the OIL tracker) and his Q1/Q2 on an Undo in another period — readings for his call, with pictures.
+- [SIGNOUT-JOIN-UNPROVEN] — five unproven sign-out points on `claude/msq-s1-guard-340` (chat 425's held review), each to prove or disprove by test, then fix what holds.
 - [LW-SLIMBAR-HIDES-MOVE] — on a phone the slim bar ("Back to Approvals") covers the grid's Move bar, so a move started from Approvals cannot be confirmed (found 14 Dec 26, chat 399).
 - [LW-BALANCES-COMPACT] — his D2815: the Balances page takes too much height; made compact (heading block and rows), drawn first for his look, then built with [LW-POSTIN-BALANCE].
 - [DOC-ONE-BUTTON] — his D3048 (2 Dec 26), D3126 (3 Dec 26): one Document button beside Remarks everywhere, as wide as Pick a range (up-arrow "Add"; paperclip and number, D3127); the viewer gains Add and Remove, a puck, the code's box and Previous / Next (D3137, D3138, D3151–D3153); the file window as G, one height, kept at once, Remove asks (D3156–D3160, D3175–D3177); the medical window still to draw, then plan; not built.
@@ -442,6 +443,10 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ---
 
 ## Items
+
+### [SIGNOUT-JOIN-UNPROVEN] Five unproven points on this branch's sign-out join, to prove or disprove by test (chat 425's held review, 16 Dec 26; taken by chat 420) — OPEN
+
+**What:** a fresh Fable's read of the sign-out join on `claude/msq-s1-guard-340` (chat 425's held reviews under his D4128; report `D:/raptor-work/425/r1-report.md` §Unproven claims) left five points unproven: U1 (would be medium) the held sign-in has no way out while a text save keeps failing, and a page that starts with a failed save holds every sign-in for good; U2 the card signs a person in by itself from the name and password kept in memory when the hold ends, however long ago he pressed; U3 "Saved. Press Sign in again." shows while the document warning still holds him, each press wiping his password; U4 an unknown name with any password counts as another person (a built cell, `logout-cells.test.ts` — maybe his question, not a fault); U5 sign-out's `flushSaves` has no time limit for a store that never answers. **To do:** Astra writes one test per point asserting the right behaviour, app untouched (the order: `D:/raptor-work/420/astra/order-G.md`); the host runs them; each that fails is a finding — sign-in is high risk, so a fresh Fable finds its cause and Astra writes the fix (D4128, D3991); tell chat 425 which hold. Also from chat 425, done in round 15's step 2 order: the Approvals landing tests' lost discrimination (`D:/raptor-work/425/r4-report.md`).
 
 ### [D4127-WORDS-RIPPLE] The documents that still say a fresh Fable reviews the app's words (his D4127, 16 Dec 26, chat 417) — OPEN
 

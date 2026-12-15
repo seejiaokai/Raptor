@@ -5254,3 +5254,16 @@ Met again 15 Dec 26, chat 413: his yes made it ruling D4121; the guard (`.claude
 **Issue:** The short form's one-line search passes every remote branch name to one `git grep`. With 776 branches Git Bash refuses it ("Argument list too long", exit 126); with `2>/dev/null` it prints nothing, which reads as "no such number anywhere". The same shape used for a ruling number said D4111 was free when chat 409 had used it on the build branch; the number was nearly given to a new ruling. A batched form (`xargs -n 100 git grep ...`) also missed a number present on one branch, with no error shown.
 **Suggested improvement:** In the short form's step 1 and the ruling-number check, replace the one-command search with a per-branch loop (`for b in $(git for-each-ref ...); do git show "$b:<file>" | grep ...; done`, with `MSYS_NO_PATHCONV=1` on Windows), and add a positive control: the search must first find a number known to be used (the current branch's highest) before its silence is believed.
 **Principle:** A search whose empty result is the answer must prove it can find a known hit first; never hide its errors, because a failed search and a clean one look the same.
+
+### Observation 1383: Astra's build sandbox cannot take the PC's checks lock, so its whole-folder runs never start
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** chat 420, round 15 builds D, C1 and D1 on `claude/msq-s1-guard-340` (numbered past 1382, the highest on any recently pushed branch)
+**Skill:** New skill candidate: none — the codex guide's build recipe (`raptor-port/docs/codex-guide.md`, "When you build", step 3)
+**Type:** internal
+**Phase/Area:** Astra build orders — the checks the order asks Astra to run
+
+**Issue:** The work orders told Astra to run the whole unit folders through `node scripts/gatelock.mjs exec …`. Under `codex exec -s workspace-write --add-dir ~/.raptor-gates-lock.record` the lock itself (`~/.raptor-gates-lock`, scripts/gatelock.mjs) cannot be created, so both full runs were refused and Astra reported its build "INCOMPLETE pending the two full suites"; the host ran them instead (about 20 minutes each). Chat 417's order C had asked the same, so the gap is in the recipe, not one order.
+**Suggested improvement:** In the codex guide's build recipe, say that Astra runs only named test files, `tsc -b` and the changed-code check, and that the host runs the whole folders and browser suites under the lock after the build — or add the lock folder to the `--add-dir` list if Astra should take it. Every order template follows the one chosen.
+**Principle:** A sandboxed builder can only run what its sandbox lets it write; an order that asks for a check the sandbox refuses produces a build reported incomplete and a check the host must remember to run.
