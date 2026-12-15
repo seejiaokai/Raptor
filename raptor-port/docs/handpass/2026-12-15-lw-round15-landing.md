@@ -78,3 +78,11 @@ Each cell YES / NO-because / MISSING, no blanks at the close.
   Undo). That is D4093's "way 2", planned as task 1h's cases (e)–(h) — its exact case goes into 1h's tests. Not
   checked by it, for the scenarios: a refusal in another squadron's war on a day of this war's leave; a posted-out man
   with no squadron on the day.
+- **The narrow fresh Opus read of fix B2 and 1d (chat 417, `D:/raptor-work/417/reads/opus-B2.md`):** no high or medium;
+  the depth count proven restored after every throw, refusal and tried save. Two LOW, each proven, neither reachable by
+  any door today — to file in `OUTSTANDING.md` with the round's records: L1 one command changing a man's leave AND
+  filing a medical over its new hours is now refused in both orders (only one order passed before); L2 an absence
+  refusal of a `commitInput` nested inside a door's own save (`saveBatchX`, `reqdoor`) reads amber, not D1669's grey
+  "Blocked:". Weak test spots: the tried-save test never sees the decision made inside the trial (to Astra, order C);
+  the OIL-award guard cannot fail (kept as a guard). Its bonus: a two-segment medical save over a three-day LL, refused
+  before, now saves and cuts the leave both days.
