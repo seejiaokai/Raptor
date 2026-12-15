@@ -5226,3 +5226,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** The host listed as a fault of the maker that a refused bid's file showed as a named chip with ✕ and its own "Add", against a ruled single Document button. That chip is how the running app draws it today; the ruled button is not built. The owner was told the maker had invented it, and the claim had to be withdrawn later in the session.
 **Suggested improvement:** In the mock-up check, before calling any detail a departure, open the same window in the running app (the maker's own "today" picture is usually there) and compare: a detail present today is "unchanged from the app", never the maker's fault; only a difference from today's app and from the approved drawing is listed.
 **Principle:** Judge a proposal against what is there now as well as against what was ruled; a rule not yet built is not today's behaviour.
+
+### Observation 1374: A handoff's opening line says "npm ci" with no guard against a linked packages folder
+
+**Status:** OPEN
+**Date:** 15 Dec 26
+**Session context:** chat 411, taking over round 15 of [LW-UNDO-LANDING-GAPS] from chat 409's opening line
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the ready-to-paste opening line (its setup steps)
+
+**Issue:** The opening line told the new chat to "npm ci in raptor-port". The chat's working copy had its packages folder as a link to the main checkout's; `npm ci` deleted the main checkout's packages through the link (stopped part-way on a locked file), breaking every chat using the main folder for minutes. The same happened on 7 Dec 26; a memory note warned of it and was not read in time.
+**Suggested improvement:** In the skill's opening-line template, never write a bare install step: write "install packages only if `raptor-port/node_modules` is a real folder (if it is a link, remove the link first, then install)". Better still, a pre-command guard that refuses `npm ci` / `npm install` when the target's packages folder is a link.
+**Principle:** A setup step copied into a handoff runs with no judgement; any step that deletes must carry its own precondition, or be guarded mechanically, because a reminder elsewhere is not read at the moment it matters.
