@@ -344,6 +344,16 @@ work account is registered on this PC, D4051).
   inside one, a change to a host on a short his-click list in the lists record (empty until 6b names the addresses,
   each read by the security reader) passes unrecorded, and the inventory after must show exactly the one expected
   connection, by the expected account. Nothing else changes outside his click.
+  **A database sign-in that lapses between commands (chat 410, after the second fix read — Opus M4, Fable L5; the
+  agent's reading):** each command is its own browser run, and the database's sign-in may last only one run, so
+  "run `signin-data` again" alone could never get the sitting past its first database step. A command whose
+  database read meets a 401, or a redirect to a sign-in host, may therefore renew it **once, inside its own run,
+  under exactly `signin-data`'s rules** — the confirmed data origin, the approved sign-in hosts, one form POST from a
+  sign-in host — **only if Microsoft completes it without asking anything** (his own sign-in at the sign-in host
+  still valid); `session()`'s account check then runs again before the read is retried once. If the sign-in page
+  waits for any input, the command stops `DATA_SIGNIN_NEEDED`, and he runs the same command again with `--signin`:
+  it opens the database sign-in as his step inside that run, leaves it by the same checks, and goes on. Nothing is
+  recorded in either; no other host and no other change passes.
 - **Second layer:** the browser's own list of requests, which does show each redirect hop, is compared with what the
   guard passed. A request the guard never passed, or a host off the lists: FAILED "tell him", the session closed. This
   sees a hop after it left; the rules above are what stop one.
@@ -1642,7 +1652,11 @@ things, each with an approved manual procedure — and he has been told a clean-
   save or read. Its expected form is taken offline from the installed tool's own generator and the code-app library
   in the project's packages. If the first real generation differs, **`refit`** — allowed only before
   `approve-generated` — replaces that one file from a newly reviewed commit, every other file byte-for-byte as
-  brought in; its read is §13.7's ordinary one.
+  brought in; its read is §13.7's ordinary one. **The reviewed generated set, `limits-generated.json`, holds no
+  private value (chat 410, the security reader's P1):** the bound address and every bound id appear in it only as
+  placeholders, filled from the pins at check time, as the flow's digest already is; a test refuses an address or
+  an id-shaped value in it outside a placeholder, and a correction at the sitting uses the placeholder. A file every
+  addition rewrites is accepted per **set** of additions made so far, never one text per addition.
 - **Who runs a try.** The driver in Node keeps the order (`limits-tries`). The page carries out one save
   or read at a time through the adapter, each started inside `operate` with its declaration; it never chooses an
   account, a table or a row. The thirteen buttons stay for his phone tries.
