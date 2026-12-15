@@ -25,3 +25,10 @@ are inherited from the built input lines.
 | L7 | A calendar day's title set, changed or cleared (the day popover on the Inputs calendar; the screen calls it "Day title") | `Day title` with old → new (`—` for none) | `Day title   — → Stand-down PM`; cleared: `Day title   Stand-down PM → —` |
 | L8 | The people on a calendar note put in a new order, no one added or taken off | `‹note› · order of people changed` (the note named as the existing note lines name it) | `Note "Ranger's brief" · order of people changed` |
 | L9 | A day's calendar notes put in a new order | `Planning notes · order changed` | `Planning notes · order changed` (under 22 Dec) |
+
+## Checked against his D4076 (15 Dec 26) — no words change
+
+D4076: a publish and the signatures it used add nothing to "N new". None of L1–L9 is a publish, an Unpublish or a
+signature line, and none of their words says or implies that a publish counts or is "new". The built lines D4076 is
+about — "Published — …", "The Original withdrawn", "AL n withdrawn", the sign-off lines, "Sign-offs cleared" — are not
+in this set and their words are untouched. Nothing here needs a second word review for D4076.

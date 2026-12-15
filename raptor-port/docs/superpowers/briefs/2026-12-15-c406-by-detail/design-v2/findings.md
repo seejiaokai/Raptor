@@ -4,7 +4,8 @@ For the revised design and plan in this folder (`design.md`, `build-plan.md`), 1
 section; "step" is the revised plan's. "Drops with D4074" means the finding existed only because your own later change
 could settle someone else's (the first design's §3.6), which his D4074 removed. **Checked** = I read the code named.
 The last table is the blind read of this revision (`read-opus.md` in this folder) and what was done with it; where it
-changed an earlier answer, the earlier row says so.
+changed an earlier answer, the earlier row says so. **His D4076 (15 Dec 26) came after all of this; the table at the
+foot says which answers above it makes moot or changes. The rows above are left as they were written.**
 
 Where the reads disagreed, and which I took:
 - **The move pairing** — Opus 5 and Fable 2 said share one pairing body between the window and the count; Astra 7 said
@@ -121,3 +122,32 @@ Where the reads disagreed, and which I took:
 | 8b | Simpler: the seat numbering exists only to make case 41 read 2; dropping it gives one case that reads one low | **Taken.** The numbering is dropped. Case 41 reads 1 where pending reads 2 — listed in §7.3 (low), pinned by T-M6. Never nothing. | design §2 row 17, §3.2, §7.3, case 41; plan step 2.1, T-M6 |
 | Note 1 | `chgDayHasLines` reads the live inputs; its memo on the new count's key is safe only while every move of an input writes a line | **Taken.** That one function's memo keeps the store's version. | design §9; plan step 3c |
 | Note 2 | Step 1b asks the builder to report how the pending list reads a red box line keyed on a name box, but not what to do if it reads it as a change of the name | **Taken.** Then the two lines are written with no key, their row in the place mark, filed under "The day"; the builder says which way was built, and the choice goes into his look. | plan step 1b |
+
+## After his D4076 (15 Dec 26) — which answers above it makes moot or changes
+
+D4076: a publish and the signatures it used count nothing in "N new", your own publish included; other unseen changes
+still count; an Unpublish before you look reads "1 new". It replaces D3957 and narrows D4049 and D4074. One line each.
+
+| Finding above | What D4076 does to it |
+|---|---|
+| "Where the reads disagreed" — signatures and a publish before his answer (build A, or build 5 and no switch) | **Moot.** He chose neither: nothing counts. Built as design §3.7; no default is left. |
+| Astra 5 — publishing one plan can swallow another plan's signatures | **Changed, not moot.** The fold into a publish is gone, but "the signatures a publish used" meets the same wall: a signature line does not say which plan it was made on. The same limit is kept — back to the day's last saved-plan line — now as Fable's reading R1 (design §3.7, §13); test T-P9. |
+| Opus 6 — folding signatures into a publish shipped as the default before his answer | **Moot.** He has answered; the build's default of 5 is gone. |
+| Opus 9b — drop the Q2 switch | **Moot.** No switch was built and none is needed. |
+| Opus "Sound" — the publish exception | **Changed.** It is no longer "a publish never cancels with its Undo". A publish that stands counts nothing; one that was undone reads 1, as an Unpublish does (design §3.5 — Fable's reading R6); tests H-5, T-U5. |
+| Fable 5 — "your own publish settles them" taken out of Q2, and answered "4 new" as Q6 | **Reversed by his ruling.** Your own publish does stop the signatures it used counting. Q6 is answered "nothing"; reading 10 is settled; test T-P5 now expects nothing. Fable's point that it was a second decision stands — he ruled on it by name (his page's P4). |
+| Fable "Simpler 2" — no both-ways switch; the default 5 built, A left as the "to do" test T-P1b | **Moot.** T-P1b is deleted; T-P1 expects nothing. |
+| Fable 7b and the blind read's finding 4 — T-K2 requires at least 1 on any day whose picture differs | **Changed.** A day that went out differs — its tag and its four spent boxes — and by his ruling shows no count. T-K2 compares such a day without its tag and boxes (plan step 3a). "No change is hidden" has this one ruled exception (design §7.1, §13). |
+| The blind read's finding 7a — "5" must be called the build's default, not "as ruled" | **Moot.** The total is ruled now: nothing. Every "5 until he answers" is gone from the design. |
+| The blind read's finding 1 — a Logic-page change that empties the boxes (Q7) | **Unchanged.** D4076 is about a publish; the Logic limit stands and Q7 stays open. |
+| Opus 2 — a seen change, then its Undo and Redo unseen, reads 1 (Q3) | **Narrowed for one kind of line.** A publish undone and redone stands again and counts nothing (R6). Every other change reads 1 as before. |
+
+**Found while revising for D4076, not in any read**
+
+| What | Where it went |
+|---|---|
+| An amendment going out writes the same "Published — …" line as the Original, and "AL n withdrawn" the same kind as "The Original withdrawn" (**checked:** `changelines.ts boundaryLines`) — so "a publish" in the count is every version going out | design §3.7 R4, §13; test T-P11 |
+| An undone publish empties the boxes of every saved plan of the day, "the same as the Unpublish button" (**checked:** the comment at `sched-commit.ts schedPostRestore`) — so Undo of a publish is read as an Unpublish | design §3.5, R6 |
+| "Sign-offs cleared" is a line that names no detail, not a signature — it still counts when a publish follows | design §3.7 R3; K3; test T-P10 |
+| The publish and its signatures still wear NEW in the window while the heading shows no count | design §6.2 R5; K1 — it bears on Q1 |
+| Published, unpublished and published again reads 1 on a day that is out | design §7.3; K2; test T-P10 |
