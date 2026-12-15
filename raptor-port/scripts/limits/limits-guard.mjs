@@ -16,7 +16,7 @@ import { checkPairing, current, fingerprint, need, Refusal, tables, parseLimitsP
 import { recorder, tries, canonical } from './limits-privacy.mjs'
 import { limitedLeave, hostKind, states, difference } from './limits-guard-live.mjs'
 
-import {wireOf,submit} from './limits-guard-live.mjs'
+import {wireOf,submit,keepProfile,whichPage} from './limits-guard-live.mjs'
 import {documentedRequest,byRoute,routeGate} from './limits-live.mjs'
 import {documentedReply,pageRows} from './limits-shapes.mjs'
 import {joined,removalReady,requirePractice,practiceRecord,verifyDeletion} from './limits-acting.mjs'
@@ -31,7 +31,7 @@ const setup={
 // Only the current removal step can use its caller's lock.
 const removalSteps=new WeakMap()
 const playwrightCore=fileURLToPath(import.meta.resolve('playwright-core/lib/coreBundle'))
-const blocked=new WeakMap()
+const blocked=new WeakMap(),routes=new WeakMap()
 const list=io=>io.store.get('ledger')??[]
 // Browser drivers get a closed vocabulary. Parse the syntax so a split line,
 // optional chain or computed property cannot change the decision.
@@ -70,18 +70,20 @@ export function checkNonDriver(text) {
     createTextNode append findIndex onInterrupt stringify create fresh checkProbe rate chosen race read
     compareSave compareFlow grouped scan flowEvidence permissionWalk time dateIn seed pageOf burst identity
     reduce replace toISOString isFinite format has add at from reverse encode digest replaceAll fromCharCode`.split(/\s+/))
-  const driverCalls=new Set(['Date.parse','Math.floor','Object.hasOwn','Number.isInteger','store.lock','io.raceRelease','io.resumeRate','io.retryChange'])
+  const driverCalls=new Set(['Date.parse','Math.floor','Math.min','Math.max','Object.hasOwn','Number.isInteger','store.lock','io.raceRelease','io.resumeRate','io.retryChange'])
   // Limit the new non-browser calls to the exact inputs the harness uses.
   const rehearsalCalls=new Set(['serverTime(start)','serverTime(collected)','serverTime(saved.sentAt)',
-    'recordData(row)','recordMaker(r)','structuredClone(value)'])
+    'recordData(row)','recordMaker(r)','structuredClone(value)',
+    'range(m.at-from.high,m.at-from.low)','range(arrival-at.high,arrival-at.low)',
+    'range(Math.max(b,d-width),Math.max(b,d))','range(Math.max(within,b-c,d-width-a),Math.max(within,b-c+width,d-a))'])
   const direct=new Set(`recoverRole remember resumeRole validation joined fingerprint batch has checkpoint awaitBatch captureSaves one requirePractice publish publishPath state approvedPush send removalReady captureStart firstRun capture boot Boolean String add allOff baseline btoa call change checkPairing checkPermissionTable
     checkProbe checkRoleState checkSwitch cmd compete connectFlow consoleInputs consoleRun control createSet current
     discover diskKit done enable equal erase fileURLToPath flowsOff fn groupReady installFlow interrupt kind log
     losses makePage mark milestone mount must need now observe ok other outcome pair permissionTable privateStore
     read readFileSync releaseRace removeMade report requireReady result roleControls run runFlow same sameContents payload save switchTo
     test tryOne tryRecord verify visible wrapper wrongDestination`.split(/\s+/))
-  const indexed=new Set(`argv controls.basic controls.none controls controls[role] days entry.roles io.pages
-    matches found candidates fresh io.scripts letters order orders originals plan.roles plan.roles[role].rights plan.roles[role].rights[table]
+  const indexed=new Set(`argv controls.basic controls.none controls controls[role] days entry.roles racePages participantPages
+    matches found candidates fresh procedures letters order orders originals plan.roles plan.roles[role].rights plan.roles[role].rights[table]
     plan.tries replies roleOf rows saved screens scripts singles steps timings`.split(/\s+/))
   const lines=new Set()
   const source=node=>text.slice(node.start,node.end)
@@ -95,7 +97,7 @@ export function checkNonDriver(text) {
       const c=node.callee
       if(c.type==='Identifier') {
         if(!direct.has(c.name)&&!rehearsalCalls.has(source(node))) reject()
-      } else if(c.type!=='MemberExpression'||(c.computed?source(c)!=='io.scripts[id]':!calls.has(c.property.name)&&!driverCalls.has(source(c)))) reject()
+      } else if(c.type!=='MemberExpression'||(c.computed?source(c)!=='procedures[id]':!calls.has(c.property.name)&&!driverCalls.has(source(c)))) reject()
     }
     if(node.type==='NewExpression'&&!['Date','Error','Intl.DateTimeFormat','Promise','Refusal','Set',
       'TextEncoder','URL','Uint8Array'].includes(source(node.callee))) reject()
@@ -146,7 +148,7 @@ export async function openProfile(io,letter,folder) {
     need(io.policy,'NO_SHAPE')
     localFolder(io,folder)
     await instance.attach(context)
-    return {guard:instance,letter,policy:io.policy,maker:context.pages()[0],page:context.pages()[0],close:()=>context.close()}
+    return keepProfile(io,letter,context,instance)
   } catch(e) { await context.close(); throw e }
 }
 const allowedIds=values=>new Set(values.filter(id=>GUID.test(id)).map(id=>id.replaceAll('-','').toLowerCase()))
@@ -443,7 +445,7 @@ export function guard(io,letter) {
     const pins=current(io)
     address(page.url(),true)
     let s
-    try { s=await io.observe(page) }
+    try { s=await io.observe(letter,whichPage(io,letter,page)) }
     catch(e) { interrupt(); if(e.code==='DATA_SIGNIN_NEEDED') throw e; throw new Refusal('ACCOUNT') }
     const a=pins.accounts[letter],d=pins.destination
     if(!(s?.settled===true && s.profile===letter && s.directory===a.directory && s.control===a.directory &&
@@ -476,7 +478,7 @@ export function guard(io,letter) {
         } catch {throw new Refusal('ACCOUNT')}
       }
       await account()
-      const result=await (kind==='tables'?io.readTables(page):io.list(page))
+      const result=await (kind==='tables'?io.readTables():io.list())
       const time=io.now()
       const reading=kind==='tables'?structuredClone(result):checkedInventory(result)
       await account()
@@ -505,7 +507,7 @@ export function guard(io,letter) {
   }
   async function finishPersonal(page) {
     need(personal&&!closed&&pages.has(page),'INTERRUPTED')
-    const p=current(io),s=await io.details(letter,page)
+    const p=current(io),s=await io.details(letter)
     need(s.settled&&s.surface==='work'&&s.control===p.accounts[letter].directory&&
       s.directory===s.control&&s.tenant===p.destination.tenant&&s.environment===p.destination.environment,'ACCOUNT')
     if(personal==='signin-data') renewals++
@@ -514,7 +516,7 @@ export function guard(io,letter) {
   async function leave(page) {
     need(policy?.mode==='observe'&&personal&&!closed&&pages.has(page)&&!io.store.get('pins'),'INTERRUPTED')
     const version=epoch
-    const s=await io.details(letter,page)
+    const s=await io.details(letter)
     limitedLeave(io,letter,page.url(),s)
     need(version===epoch&&!closed,'INTERRUPTED')
     personal=false
@@ -525,7 +527,7 @@ export function guard(io,letter) {
   async function inventory(page) {
     need(!readingOnly,'READINGS_ONLY')
     await inspect(page)
-    const found=checkedInventory(await io.list(page))
+    const found=checkedInventory(await io.list())
     await inspect(page)
     return found
   }
@@ -602,9 +604,14 @@ export function guard(io,letter) {
       for(const stop of stops) stop()
       throw new Refusal('UNROUTED')
     }
-    // Playwright itself reads context.request in the Page constructor,
-    // Route.fetch and BrowserContext.close. Never give out the helper.
-    // Only the installed library gets these two narrow operations.
+    // Runtime locks cover routing, the browser, the request sender and
+    // its channel on this context and its watched pages. The source
+    // check below stops other private members and alternate spellings.
+    // Playwright needs request in Page construction, Route.fetch and close.
+    const clientOnly=value=>({configurable:false,get(){
+      if(value&&getCallSites(2,{sourceMap:false})[1]?.scriptName===playwrightCore) return value
+      return refuse()
+    }})
     const api=holder===context&&holder.request
     let internal
     if(api) {
@@ -622,17 +629,16 @@ export function guard(io,letter) {
         return send({request:req,url:ticket.url,maxRedirects:0,maxRetries:0})
       }
       Object.defineProperties(api,{
+        _channel:clientOnly(api._channel),
         _innerFetch:{value:checked,writable:false,configurable:false},
         storageState:{get:refuse,configurable:false}
       })
       internal=Object.freeze({dispose:options=>api.dispose(options),_innerFetch:checked})
     }
-    for(const key of ['unroute','unrouteAll','routeFromHAR','removeAllListeners','newCDPSession','setExtraHTTPHeaders'])
+    if(holder===context) Object.defineProperty(holder,'browser',{configurable:false,get:refuse})
+    for(const key of ['route','routeWebSocket','unroute','unrouteAll','routeFromHAR','removeAllListeners','newCDPSession','setExtraHTTPHeaders'])
       Object.defineProperty(holder,key,{configurable:false,get:refuse})
-    Object.defineProperty(holder,'request',{configurable:false,get(){
-      if(internal&&getCallSites(2,{sourceMap:false})[1]?.scriptName===playwrightCore) return internal
-      return refuse()
-    }})
+    Object.defineProperty(holder,'request',clientOnly(internal))
     blocked.set(holder,stops)
   }
   function watch(page) {
@@ -648,6 +654,9 @@ export function guard(io,letter) {
     context=c
     // Only the guard's shared-worker monitor gets this capability.
     const newSession=c.newCDPSession?.bind(c)
+    // A rehearsal may reattach the same double. Never read locked methods again.
+    if(!routes.has(c)) routes.set(c,{http:c.route.bind(c),socket:c.routeWebSocket.bind(c)})
+    const {http,socket:installSocket}=routes.get(c)
     protect(c)
     c.on('page',p=>{interrupt();watch(p)})
     c.pages().forEach(watch)
@@ -682,7 +691,7 @@ export function guard(io,letter) {
     const end=r=>{ if(!routed.has(r)) fail(); if(events.has(r)) events.get(r).open=false; pending.delete(r) }
     c.on('requestfinished',end)
     c.on('requestfailed',r=>{if(events.has(r)) events.get(r).failed=true;end(r)})
-    await c.routeWebSocket('**/*',async socket=>{
+    await installSocket('**/*',async socket=>{
       try {
         need(!readingOnly,'READINGS_ONLY')
         need(!io.store.disk||policy,'NO_SHAPE')
@@ -697,7 +706,7 @@ export function guard(io,letter) {
         socket.connectToServer()
       } catch { void socket.close() }
     })
-    await c.route('**/*',route)
+    await http('**/*',route)
   }
   async function route(handler) {
     const req=handler.request()
@@ -1330,29 +1339,113 @@ export function structure(name,text) {
   const restricted=!guard&&!live&&!adapter
   const privateKey=key=>typeof key==='string'&&key.startsWith('_')&&!/^_\w+_value$/.test(key)
   const blockedMembers=new Set(['getBuiltinModule','constructor','getPrototypeOf','setPrototypeOf','__proto__',
+    'page','browser','newBrowserCDPSession','contexts','getOwnPropertyDescriptors','waitForEvent',
+    'waitForRequest','off','removeListener','listeners','setStorageState',
     'addListener','prependListener','prependOnceListener','unroute','unrouteAll','routeFromHAR',
     'removeAllListeners','newCDPSession','setExtraHTTPHeaders','waitForResponse','goBack','goForward','inputValue'])
   // Only these existing Node event sources use once. No addListener exception.
   const onceReceivers={'limits-kit-files.mjs':['child'],'limits-kit-fixture.mjs':['process'],
     'limits-kit.mjs':['socket','input'],'limits-local.mjs':['server','input'],'limits-readings.mjs':['server']}
   // Enumerate only known records. A profile can have any local name.
+  const indexed={
+    'limits-acting.mjs':['tables','procedure','ids','slots','batchInfo','verified.ids','services',
+      'bindings.accounts','recordPins.accounts','statuses','active','dispatched','queues','pages','writes','sizes',
+      "store.get('state').flows"],
+    'limits-flows.mjs':['connectionsByOwner','tables','readBack.actions','matches','flowAction.connection'],
+    'limits-kit-files.mjs':['pathsIO.paths','contents','files','child','output','lines','treeFiles'],
+    'limits-kit-fixture.mjs':['tables','fixtureWorld.live','names','files','args'],
+    'limits-kit.mjs':['tables','field','required','toolSpec.modes','m','initialItems','afterItems','beforeItems',
+      'wanted','inputPins.destination','beforeWrite','inputFiles','checkedFiles','runSpec.modes','start.files',
+      'restored.files'],
+    'limits-lib.mjs':['baseValues','extraValues','privateSettings','established','adminIdentity','boundAccounts',
+      'matches','newAccounts','signedAccount','pairing.accounts','observed','wantedIdentity','items','copy'],
+    'limits-live-standin.mjs':['fixtures','responses','rows'],
+    'limits-live.mjs':['lettering','pageRows','rows','steps','depths','user','rightsColumns','entity','tables','own',
+      'renewedPins.accounts','current(io).accounts','inventoryRows','item','roleFacts?.directory',
+      'rolePins.accounts','rights','tableRights','roleFacts.directory','identityPins.accounts','labels',
+      'requestPins.accounts','assignedRole.rights','rightNames','made',"visitStore.get('profileIds')",
+      "visitStore.get('signins')",'prior','observations','observedInventory','currentItems',
+      'permissionTable().roles','checkedPins.accounts','pages'],
+    'limits-local.mjs':['folders','records','collected',"profileStore.get('profileIds')",'profileIds','folderIds',
+      "removal.store.get('folderIds')"],
+    'limits-perms.mjs':['tables','permissions?.tries','spec.tries','permissions.roles','roles','given.rights[table]',
+      'given.rights','results','positive','negativeOps[role]','negativeOps','change.refused','negativeOps[previous]',
+      'singles'],
+    'limits-privacy.mjs':['record','rules','result','verdicts','allow'],
+    'limits-readings.mjs':["socket.setEncoding('utf8')",'order'],
+    'limits-rehearsal.mjs':['grants','answers','answers[name].value','grants[actor][0]?.rights[logical]',
+      'grants[actor][0]?.rights','grants[actor]','current(w).accounts','practice.store','disk','sourcePins.accounts',
+      'lengths'],
+    'limits-send.mjs':['fileMap','fields?.accounts[letter]','fields?.accounts','manifest','expected','services',
+      'folderIO.paths','configRecord','localFiles','reviewedFiles','entries','binding.accounts','pinValues',
+      'additionState.source','generation.flows','generatedFilesByName','check','initialTree.files',
+      'changedTree.files','targetPins.accounts','previousFlows','nextFlows','registeredFlows','signedAccounts'],
+    'limits-shapes.mjs':['rows','argumentsByName','before.pageRows','after.pageRows','reply.headers'],
+    'limits-standin.mjs':['program','ownership','kitFiles','tableWorld.live','names','guards','mistakes','planted',
+      'roles','assigned','views','pages','enabled','live.app','assignment.rights[table]','assignment.rights',
+      'required','live.solution','writes','batch','live','creators','requests','orderBy','groupWrites','statuses',
+      'pins','runtime','live.flow'],
+    'limits-tries.mjs':['racePages','letters','saved','matches','candidates','fresh','participantPages','roleOf',
+      'controls.none','controls[role]','controls','controls.basic','plan.roles','plan.roles[role].rights[table]',
+      'plan.roles[role].rights','plan.tries','procedures','singles'],
+    'driver.mjs':['scripts'],
+    'live.mjs':['expected','sessionPins'],
+    'tries.mjs':['days','originals','timings','screens']}
   const records={
-    'fixtures.mjs':['files','privateValues'],
-    'limits-acting.mjs':['ids'],
-    'limits-flows.mjs':['x','d.actions.Save?.actions??{}'],
-    'limits-kit-files.mjs':['s.sources','groups','group'],
-    'limits-kit.mjs':['x','pins.values','s.targetFields??{}','pins.destination'],
-    'limits-live.mjs':['permissionTable().roles','inventoryKinds','rightNames','role.rights[table]','pages'],
-    'limits-local.mjs':['x','process.env','files','source.files'],
+    'fixtures.mjs':['contents','inputs','privateValues'],
+    'limits-acting.mjs':['operationsByName','pageRows','ids','recordPins.accounts','flows'],
+    'limits-flows.mjs':['node','d.actions.Save?.actions??{}','saved.properties.definition.actions.Save?.actions??{}'],
+    'limits-kit-files.mjs':['contents','s.sources','files','groups','group'],
+    'limits-kit.mjs':['node','tablePins.values','inputSpec.targetFields??{}','inputPins.values','inputNames',
+      'inputFiles','hidden','destinationFields','toolPins.values'],
+    'limits-lib.mjs':['privateSettings','wantedIdentity'],
+    'limits-live-standin.mjs':['rows','fixtures'],
+    'limits-live.mjs':['q','replyChoice','routeRecord','effective','permissionTable().roles','response',
+      'inventoryKinds','rightNames','approvedNames','existingItems','assignedRole.rights[table]','observedInventory',
+      'pages'],
+    'limits-local.mjs':['node','environment','copied','source.files'],
     'limits-perms.mjs':['roles'],
     'limits-privacy.mjs':['files'],
-    'limits-readings.mjs':['value','row'],
-    'limits-send.mjs':['manifest','files','s.source','source.files','pins.values','pins.accounts','accepted',
-      's.flows??{}','io.env ?? {}'],
-    'limits-shapes.mjs':['descriptions','headers'],
+    'limits-readings.mjs':['object','wanted','inventoryData','row','content'],
+    'limits-send.mjs':['manifest','group','generatedSet','contents','configRecord','sourceState.source',
+      'reviewedSource.files','priorTree.files','policyPins.values','policyPins.accounts','pinValues',
+      'refitSource.files','additionState.source','accepted','generatedFilesByName','generation.flows??{}',
+      'initialTree.files','changedTree.files','buildFiles','tools.env ?? {}','initTree.files','projectFiles'],
+    'limits-shapes.mjs':['descriptions','headers','grant','before.pageRows','after.pageRows','entry','reply.headers'],
     'limits-standin.mjs':['spec.modes','roles','source','pages','enabled'],
-    'limits-tries.mjs':['plan.roles','ops','io.pages'],
+    'limits-tries.mjs':['plan.tries','plan.roles','ops','openPages'],
+    'driver.mjs':['scripts'],
     'live.mjs':['facts']}
+
+  // Each approved expression starts with one uniquely bound name. Snippets
+  // need only declare the names they use. Reject shadowing and later writes.
+  const receivers=new Set([...(indexed[name]??[]),...(records[name]??[])])
+  const root=expr=>expr.match(/^\w+/)?.[0]
+  const listed=new Set([...receivers].map(root)),declared=new Set(),used=new Map()
+  function permitted(list,node){
+    if(!node||!list[name]?.includes(code(node))) return false
+    used.set(root(code(node)),node.start)
+    return true
+  }
+  function targets(n,visit) {
+    if(!n) return
+    if(n.type==='Identifier'||n.type==='MemberExpression') visit(n)
+    else if(n.type==='AssignmentPattern') targets(n.left,visit)
+    else if(n.type==='RestElement') targets(n.argument,visit)
+    else if(n.type==='ObjectPattern') for(const prop of n.properties) targets(prop.value??prop,visit)
+    else if(n.type==='ArrayPattern') for(const element of n.elements) targets(element,visit)
+  }
+  function bindings(n,declare,assign) {
+    if(n.type==='VariableDeclarator') targets(n.id,declare)
+    if(n.type==='CatchClause') targets(n.param,declare)
+    if(n.type.startsWith('Import')&&n.local) declare(n.local)
+    if(n.type.includes('Function')||n.type.startsWith('Class')) {
+      if(n.id) declare(n.id)
+      for(const param of n.params??[]) targets(param,declare)
+    }
+    if(['AssignmentExpression','ForInStatement','ForOfStatement'].includes(n.type)) targets(n.left,assign)
+    if(n.type==='UpdateExpression') targets(n.argument,assign)
+  }
   const fakeContext=name==='limits-standin.mjs'||name==='limits-kit-fixture.mjs'
   const protectedArgument=n=>{
     if(n.type==='ChainExpression'||n.type==='SpreadElement') return protectedArgument(n.expression??n.argument)
@@ -1388,6 +1481,17 @@ export function structure(name,text) {
     if(n.type==='FunctionDeclaration') owner=n.id.name
     if(n.type==='Property'&&n.method) owner=n.key.name
     const reject=()=>bad.add(text.slice(0,n.start).split('\n').length)
+    if(restricted&&n.type) {
+      bindings(n,id=>{
+        if(!listed.has(id.name)) return
+        if(declared.has(id.name)) reject()
+        declared.add(id.name)
+      },target=>{
+        if(listed.has(target.name)||receivers.has(code(target))) reject()
+      })
+      if(n.type==='ForInStatement'&&!permitted(records,n.right)) reject()
+      if(n.type==='Identifier'&&['getOwnPropertyDescriptors','byKind','operationRow'].includes(n.name)) reject()
+    }
     if(restricted&&n.type==='Property') {
       const key=n.key.name??n.key.value
       if(n.computed||parent?.type==='ObjectPattern'&&(privateKey(key)||blockedMembers.has(key)||key==='once')) reject()
@@ -1407,7 +1511,7 @@ export function structure(name,text) {
       if(alias) {
         const value=alias.type==='ChainExpression'?alias.expression:alias
         const key=value.type==='MemberExpression'?(value.computed?value.property.value:value.property.name):value.name
-        if(protectedNames.includes(key)) reject()
+        if(protectedNames.includes(key)||key==='page') reject()
       }
       if(n.type==='ObjectPattern'&&!recordReader(parent)&&n.properties.some(p=>protectedNames.includes(p.key?.name??p.key?.value))&&
         !(name==='live.mjs'&&owner==='execute'&&code(n)==='{operation,table,id,data:body,options,flow}')) reject()
@@ -1434,11 +1538,16 @@ export function structure(name,text) {
       const receiver=code(n.object)
       if(restricted) {
         if(privateKey(key)||blockedMembers.has(key)) reject()
+        if(n.computed&&(!(n.property.type==='Identifier'||n.property.type==='Literal'&&typeof key==='number')||
+          !permitted(indexed,n.object))) reject()
+        const base=n.object.type==='ChainExpression'?n.object.expression:n.object
+        if(['call','apply','bind'].includes(key)&&base.type==='MemberExpression'&&
+          ['route','routeWebSocket'].includes(base.property.name??base.property.value)) reject()
         if(key==='once'&&!(parent?.callee===n&&onceReceivers[name]?.includes(receiver))) reject()
         if(['maker','player','data'].includes(key)&&!(parent?.type==='MemberExpression'&&parent.object===n)) reject()
-        if(receiver==='Object'&&['values','entries'].includes(key)) {
+        if(receiver==='Object'&&['keys','values','entries'].includes(key)) {
           const arg=parent?.callee===n&&parent.arguments[0]
-          if(!arg||!records[name]?.includes(code(arg))) reject()
+          if(!permitted(records,arg)) reject()
         }
       }
       if(!guard&&!live){
@@ -1461,7 +1570,7 @@ export function structure(name,text) {
         const reads=['url','title','locator','getByRole','count','innerText','isVisible','isEnabled','textContent','getAttribute','mainFrame']
         const allowed=guard?{attach:['on','route','routeWebSocket','newCDPSession','pages','addInitScript'],
           watch:['on'],openProfile:['pages','close'],fail:['close'],act:['context'],route:['goto']}:
-          live?{ask:['context','newPage','waitForResponse','goto'],observe:['context'],letterOf:['context'],
+          live?{keepProfile:['pages'],close:['close'],ask:['context','newPage','waitForResponse','goto'],observe:['context'],letterOf:['context'],
             outline:['evaluateAll'],signPage:['context','newPage','close','goto'],database:['goto','evaluate'],
             submit:['evaluate','click'],play:['context','newPage','goto'],openWork:['goto'],observePages:['goto'],
             classify:['environment','organisation','accounts','ledger','names']}:
@@ -1470,7 +1579,8 @@ export function structure(name,text) {
         const field=live&&owner==='classify'||!guard&&!live&&['opened','V1'].includes(owner)
         const callback=name==='driver.mjs'&&owner==='mount'&&code(parent)==='session.onInterrupt(page.interrupt)'||
           name==='live.mjs'&&owner==='boot'&&code(parent)==="globalThis.addEventListener('pagehide',page.interrupt)"
-        const probe=guard&&owner==='attach'&&receiver==='c'&&['newCDPSession','addInitScript'].includes(key)
+        const probe=guard&&owner==='attach'&&receiver==='c'&&(['newCDPSession','addInitScript'].includes(key)||
+          ['c.route.bind','c.routeWebSocket.bind'].includes(code(parent)))
         if(n.computed||!reads.includes(key)&&!(allowed[owner]?.includes(key)&&(called||field||callback||probe))) reject()
       }
       if(['cookies','storageState','addCookies','localStorage','sessionStorage','cookie','sendBeacon','requestSubmit'].includes(key)) reject()
@@ -1502,5 +1612,6 @@ export function structure(name,text) {
     strings=outer
   }
   walk(ast)
+  for(const [id,start] of used) if(!declared.has(id)) bad.add(text.slice(0,start).split('\n').length)
   return [...bad].sort((a,b)=>a-b)
 }

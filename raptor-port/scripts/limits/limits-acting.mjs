@@ -3,7 +3,7 @@
 import {isDeepStrictEqual as equal} from 'node:util'
 import {GUID} from '../pa-publish-lib.mjs'
 import {recordData,recordMaker,current,need,fingerprint,tables,Refusal} from './limits-lib.mjs'
-import {rows,pageRows,shape} from './limits-shapes.mjs'
+import {rows as operationsByName,pageRows,shape} from './limits-shapes.mjs'
 import {routeGate,consume,practiceId} from './limits-live.mjs'
 
 export const joined=io=>io.liveReads===true||io.store.disk===true
@@ -13,51 +13,53 @@ const valid=x=>x?.by==='Opus'&&typeof x.date==='string'&&Number.isFinite(Date.pa
 const written=x=>valid(x)&&['owner','agent'].includes(x.who)&&Array.isArray(x.steps)&&x.steps.length>0&&
   x.steps.every(s=>typeof s==='string'&&s.trim())
 const nameOf=x=>x.kind==='table'?'table:'+x.name:x.kind
-const operationRow=(list,operation)=>list[operation]
 function batch(io) {
-  const b=io.store.get('procedure:kit-batch')
-  need(valid(b)&&equal(b.partial,removalOrder)&&Number.isFinite(Date.parse(b.toldHim?.date))&&
-    typeof b.toldHim.message==='string'&&b.toldHim.message.trim(),ready)
+  const procedure=io.store.get('procedure:kit-batch')
+  need(valid(procedure)&&equal(procedure.partial,removalOrder)&&Number.isFinite(Date.parse(procedure.toldHim?.date))&&
+    typeof procedure.toldHim.message==='string'&&procedure.toldHim.message.trim(),ready)
   const documented=routeGate(io)==='documented'
   for(const name of removalOrder) {
-    const op='delete '+name.split(':')[0]
-    const row=operationRow(rows,op)
-    need(documented?b[name]===op&&row?.method==='DELETE':written(b[name]),ready)
+    const op='delete '+name.split(':').at(0)
+    const row=new Map(Object.entries(operationsByName)).get(op)
+    need(documented?procedure[name]===op&&row?.method==='DELETE':written(procedure[name]),ready)
   }
-  return b
+  return procedure
 }
 export function verifyBatch(io,items,partial=false) {
-  const b=batch(io),route=routeGate(io)
+  const batchInfo=batch(io),route=routeGate(io)
   const ids={}
   for(const x of items) {
     const key=nameOf(x)
     need(removalOrder.includes(key)&&!ids[key]&&GUID.test(x.id)&&!x.unconfirmed,ready)
     if(route==='documented') {
       const slots={url:current(io).destination.url}
-      slots[x.kind]=x.id
-      const wire=shape(b[key],slots)
+      const {kind}=x
+      slots[kind]=x.id
+      const wire=shape(batchInfo[key],slots)
       need(wire.method==='DELETE'&&wire.url.endsWith('('+x.id+')'),ready)
     } else {
-      const row=operationRow(pageRows,'delete '+x.kind)
+      const op='delete '+x.kind
+      const row=new Map(Object.entries(pageRows)).get(op)
       need(row?.method==='DELETE',ready)
     }
     ids[key]=x.id
   }
   need((partial||items.length===5)&&new Set(Object.values(ids)).size===items.length,ready)
-  io.store.put('batchChecked',{ids,route,digest:fingerprint(b),partial})
+  io.store.put('batchChecked',{ids,route,digest:fingerprint(batchInfo),partial})
 }
 export function removalReady(io,kind,item) {
   if(kind==='kit-batch') return fingerprint(batch(io))
   const installation=io.store.get('installation')
   if(installation&&(!item||['table','publisher','solution'].includes(kind))) {
+    const itemName=item&&nameOf(item)
     const verified=io.store.get('batchChecked')
     need(verified&&verified.route===routeGate(io)&&verified.digest===fingerprint(batch(io))&&
-      (item?verified.ids[nameOf(item)]===item.id:!verified.partial&&installation.status==='done'&&
+      (item?verified.ids[itemName]===item.id:!verified.partial&&installation.status==='done'&&
       removalOrder.every(k=>(io.store.get('ledger')??[]).some(x=>!x.removed&&!x.unconfirmed&&
         nameOf(x)===k&&verified.ids[k]===x.id))),ready)
   }
   const op='delete '+kind
-  const documented=operationRow(rows,op),pageRow=operationRow(pageRows,op)
+  const documented=new Map(Object.entries(operationsByName)).get(op),pageRow=new Map(Object.entries(pageRows)).get(op)
   if(routeGate(io)==='documented'&&documented?.method==='DELETE') return op
   if(Object.hasOwn(pageRows,op)&&pageRow.method==='DELETE') return op
   const manual=io.store.get('procedure:'+kind)
@@ -108,9 +110,9 @@ export async function freshInventory(before,read) {
   need(equal(now,before),'INVENTORY_MOVED')
   return now
 }
-export function requireSend(io) {
+export function requireSend(services) {
   const funcs='readPrivate readHostingId git config reviewed commit copy build buildFiles apps locate discover run proof approve realpath parents now save log'
-  need(!('standIn' in io)&&funcs.split(' ').every(key=>typeof io[key]==='function'&&!('standIn' in io[key])),'IO_INCOMPLETE')
+  need(!('standIn' in services)&&funcs.split(' ').every(key=>typeof services[key]==='function'&&!('standIn' in services[key])),'IO_INCOMPLETE')
 }
 export function publishPath(io,s) {
   const p=io.store.get('publishPath')
@@ -131,17 +133,18 @@ const parentKey='talon_dayid'+bind
 const ownerKey='ownerid'+bind
 const payload=row=>({...recordData(row)})
 const form=ok=>need(ok,'FORM')
-export function pageData(r,pins,cut) {
+export function pageData(r,bindings,cut) {
   need(tables.includes(r.table),'TABLE')
   if(r.action==='delete') return
-  const data=payload(r)
-  need(data&&typeof data.title==='string'&&data.title.length<=(cut===r?301:300),'ROW')
-  const fields=new Map([['talon_title',data.title],['talon_contents',JSON.stringify(data)]])
-  if(data.parent) fields.set(parentKey,'/talon_days('+data.parent+')')
-  if(data.owner) fields.set(ownerKey,'/systemusers('+pins.accounts[data.owner].user+')')
+  const payloadFields=payload(r)
+  need(payloadFields&&typeof payloadFields.title==='string'&&payloadFields.title.length<=(cut===r?301:300),'ROW')
+  const fields=new Map([['talon_title',payloadFields.title],['talon_contents',JSON.stringify(payloadFields)]])
+  if(payloadFields.parent) fields.set(parentKey,'/talon_days('+payloadFields.parent+')')
+  const {owner}=payloadFields
+  if(owner) fields.set(ownerKey,'/systemusers('+bindings.accounts[owner].user+')')
   if(r.id) fields.set(r.table+'id',r.id)
   if(r.children) for(const t of [item,event])
-    fields.set(t+'s',r.children.filter(x=>x.table===t).map(x=>pageData(x,pins,cut)))
+    fields.set(t+'s',r.children.filter(x=>x.table===t).map(x=>pageData(x,bindings,cut)))
   return Object.fromEntries(fields)
 }
 export function practiceCommand(op,t,pins) {
@@ -150,12 +153,12 @@ export function practiceCommand(op,t,pins) {
   need(tables.includes(table),'TABLE')
   let cut
   if(t.failAt!==undefined) {
-    const writes=op==='start flow'?row.data.rows:row.children?[row,...row.children]:t.rows
+    const operations=op==='start flow'?row.data.rows:row.children?[row,...row.children]:t.rows
     need(t.try==='C3'&&['grouped save','start flow'].includes(op)&&
-      Number.isInteger(t.failAt)&&t.failAt>=0&&t.failAt<writes.length,'ROW')
+      Number.isInteger(t.failAt)&&t.failAt>=0&&t.failAt<operations.length,'ROW')
     // A declared, out-of-range title on just this step. The guard sees
     // the very same value as the page. Never turn a cut into a good save.
-    cut=writes[t.failAt]
+    cut=operations.at(t.failAt)
     need(cut.data.title.length===301,'ROW')
   }
   if(op==='read'||op==='scan') return {operation:op,table,id,options:t.options}
@@ -169,14 +172,14 @@ export function practiceCommand(op,t,pins) {
   }
   return {operation:op,table,id,data:pageData(row,pins,cut)}
 }
-export function practiceRecord(table,raw,pins) {
+export function practiceRecord(table,raw,recordPins) {
   const id=practiceId(raw,table)
   form(tables.includes(table)&&raw&&GUID.test(id)&&typeof raw.talon_contents==='string'&&
     Number.isSafeInteger(raw.versionnumber)&&raw.versionnumber>0)
   let data
   try {data=JSON.parse(raw.talon_contents)} catch {}
   form(typeof data?.title==='string'&&data.title===raw.talon_title)
-  const letter=id=>Object.keys(pins.accounts).find(a=>pins.accounts[a].user===id)
+  const letter=id=>Object.keys(recordPins.accounts).find(a=>recordPins.accounts[a].user===id)
   const maker=letter(raw._createdby_value)
   form(maker)
   const row={table,id,data,version:raw.versionnumber,maker}
@@ -197,7 +200,9 @@ export function practiceReply(op,answer,table,pins,id) {
       return {status:'validation',code:answer.error.code}
     if(['grouped save','start flow'].includes(op)&&answer.error?.status===400)
       return {status:'unrelated'}
-    const status=({'403':'privilege','404':'missing','409':'duplicate','412':'stale'})[answer.error?.status]
+    const statuses={'403':'privilege','404':'missing','409':'duplicate','412':'stale'}
+    const code=answer.error?.status
+    const status=statuses[code]
     form(status&&typeof answer.error?.status==='number')
     if(status==='missing'&&op==='read') return {status:'success',id,row:null}
     return {status,id,row:null}
@@ -262,7 +267,7 @@ export function practiceDriver(io,port) {
     const rows=await io.read('practiceOne',{letter:a,table,id})
     if(rows==='privilege') return {status:'privilege',row:null,id}
     form(Array.isArray(rows)&&rows.length<=1)
-    return {status:rows.length?'success':'empty',row:rows.length?practiceRecord(table,rows[0],pins()):null,id}
+    return {status:rows.length?'success':'empty',row:rows.length?practiceRecord(table,rows.at(0),pins()):null,id}
   }
   async function step(a,op,rows,opts={}) {
     const t={letter:a,try:key,rows,digest:fingerprint(rows),...opts}
@@ -275,8 +280,8 @@ export function practiceDriver(io,port) {
         const result=await port.step(a,op,t,command)
         if(t.capture) return result
         if(t.dropReplyOnce) return {status:'lost'}
-        const trial=key==='C2'&&op==='create'&&rows[0].data.title==='chosen'
-        const reply=practiceReply(op,result,rows[0].table,pins(),trial?undefined:rows[0].id)
+        const trial=key==='C2'&&op==='create'&&rows.at(0).data.title==='chosen'
+        const reply=practiceReply(op,result,rows.at(0).table,pins(),trial?undefined:rows.at(0).id)
         if(dispatched[a]!==undefined) reply.sentAt=dispatched[a]
         if(key==='M1'&&op==='create') {
           reply.replyAt=result.replyAt??io.now()
@@ -391,18 +396,20 @@ export function practiceDriver(io,port) {
     const opts=failAt===undefined?{}:{failAt}
     if(failAt!==undefined) {
       rows=structuredClone(rows)
-      const writes=rows[0].children?[rows[0],...rows[0].children]:rows
+      const writes=rows.at(0).children?[rows.at(0),...rows.at(0).children]:rows
       need(key==='C3'&&Number.isInteger(failAt)&&writes[failAt],'ROW')
       writes[failAt].data.title=writes[failAt].data.title.padEnd(301,'x')
     }
     if(mode!=='flow') return step(a,'grouped save',rows,opts)
-    const id=operationRow(store.get('state').flows,key)
+    const {flows}=store.get('state')
+    const id=new Map(Object.entries(flows)).get(key)
     return step(a,'start flow',[{action:'start flow',id,table:day,data:{rows}}],opts)
   }
   const seeded=[]
   async function seed(size) {
     const before=await port.room()
-    need(rate>0&&[2001,5001,20000][[0,2001,5001].indexOf(volume)]===size&&before>=size-volume,'CAP')
+    const sizes=[2001,5001,20000],position=[0,2001,5001].indexOf(volume)
+    need(rate>0&&sizes[position]===size&&before>=size-volume,'CAP')
     flowsOff(ledger(),(await io.inventoryNow()).flow)
     io.seeding=true
     try {
@@ -411,7 +418,7 @@ export function practiceDriver(io,port) {
       const r=await step('A','seed rows',batch)
       need(r.status==='success'&&r.ids.length===batch.length,'ROW')
       // The guard matched the ids in order against independently read rows.
-      batch.forEach((row,i)=>seeded.push({id:r.ids[i],data:payload(row)}))
+      batch.forEach((row,i)=>seeded.push({id:r.ids.at(i),data:payload(row)}))
       volume=size
       return {before,after:await port.room(),rate,records:seeded}
     } finally {io.seeding=false}
@@ -493,7 +500,7 @@ export function practiceDriver(io,port) {
       need(r.status==='success','ROW')
       if(id==='M1') {
         const rows=await port.messages(1)
-        need(rows.length===1&&rows[0].recipient==='C'&&rows[0].text==='first','ROW')
+        need(rows.length===1&&rows.at(0).recipient==='C'&&rows.at(0).text==='first','ROW')
       } else {
         const saved=await fresh('A',day,fixture(day,'A').id)
         need(r.ids.length===6&&saved?.data.title==='first','ROW')

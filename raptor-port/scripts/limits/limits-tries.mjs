@@ -21,7 +21,8 @@ const ok=code=>need(code==='OK',code)
 const controls=Object.fromEntries(Object.keys(plan.roles).map(k=>[k,roleControls(k)]))
 
 export async function compete(io,letters,read,save) {
-  const pages=letters.map(a=>io.pages[a])
+  const racePages=io.pages
+  const pages=letters.map(a=>racePages[a])
   await Promise.all(pages.map((p,i)=>p.arm(()=>read(letters[i]),row=>save(letters[i],row))))
   await io.armed?.()
   const started=io.now()
@@ -123,7 +124,12 @@ export async function recoverRole(io,live,role) {
     const receipt=store.get(key)
     if(!candidates.length&&!receipt?.pending) return undefined
     const skew=io.clock?.skewMs
-    if(candidates.length) need(Number.isFinite(skew)&&skew>=-120000&&skew<=120000&&receipt?.pending===true&&receipt.route==='documented'&&
+    // An exact clock is supplied only by offline fixtures. Even the
+    // latest possible receipt must precede creation, allowing two seconds.
+    const low=Number.isFinite(skew)?skew:skew?.low
+    const high=Number.isFinite(skew)?skew:skew?.high
+    if(candidates.length) need(Number.isFinite(low)&&Number.isFinite(high)&&low>=-120000&&high<=120000&&
+      low<=high&&high-low<=120000&&receipt?.pending===true&&receipt.route==='documented'&&
       receipt.sent===true&&!receipt.refused&&
       (!Object.hasOwn(receipt,'answered')||Number.isInteger(receipt.answered)&&
         (receipt.answered>=500||receipt.answered>=200&&receipt.answered<300))&&
@@ -135,7 +141,7 @@ export async function recoverRole(io,live,role) {
     need(fresh.length===1&&fresh[0].name===role.name&&fresh[0].id===id,'EXISTS')
     const origin=await io.read('roleOrigin',{id,roleName:role.name})
     need(origin?.roleid===id&&origin.name===role.name&&origin._createdby_value===current(io).accounts.A.user&&
-      Date.parse(origin.createdon)>=Math.floor(receipt.written/1000)*1000+skew-2000&&
+      Date.parse(origin.createdon)>=receipt.written+high-2000&&
       equal(receipt,store.get(key))&&equal(ledger,store.get('ledger')??[])&&
       !ledger.some(x=>x.id===id),'EXISTS')
     remember(io,[{kind:'role',name:role.name,id,operation:'make role'}])
@@ -188,7 +194,8 @@ export async function round(io) {
   const allOff=async()=>flowsOff(store.get('ledger')??[],(await io.inventoryNow()).flow)
   async function pair(a) {
     const pins=current(io),app=store.get('state').pin
-    await io.pages[a].start()
+    const participantPages=io.pages
+    await participantPages[a].start()
     checkPairing(pins,a,app,await io.outside(a))
   }
   async function control(actor,[name,op],opened) {
@@ -270,7 +277,7 @@ export async function round(io) {
       for(const role of Object.values(plan.roles))
         roles.push({role,existing:await recoverRole(io,inventory.role,role)})
       await io.makeTables(plan.ownership)
-      for(const entry of roles) await io.makeRole(entry.role,entry.existing)
+      for(const assignment of roles) await io.makeRole(assignment.role,assignment.existing)
       await mark('tables and roles')
       await checkpoint('prepared')
     }
@@ -333,7 +340,7 @@ export async function round(io) {
     current(io,id)
     for(const a of actors) await pair(a)
     const entry=plan.tries[id]
-    const role=entry.roles[0]
+    const role=entry.roles.at(0)
     for(const actor of actors) await switchTo(actor,role)
     await io.begin(id)
     if(live&&id==='V1') io.resumeRate?.(result.results.find(x=>x.id==='G1')?.observations)
@@ -342,7 +349,8 @@ export async function round(io) {
     const context={...api,permissionWalk,race:(...args)=>compete(io,...args)}
     const run=async active=>{
       try {
-        const result=await io.scripts[id](context,active)
+        const procedures=io.scripts
+        const result=await procedures[id](context,active)
         if(id==='C4'&&live&&result.observations.lost)
           result.observations.changeRetry=await io.retryChange()
         return result
@@ -427,7 +435,8 @@ export async function round(io) {
     if(e.connectionUnconfirmed) result.notice='The connection could not be confirmed. Stop and tell the owner.'
     if(e.code==='ROUTE_CLOSED'&&e.line) result.notice='The route record is incomplete or contradicts the answer.'
     io.failure?.(e)
-    for(const p of Object.values(io.pages)) p.interrupt()
+    const openPages=io.pages
+    for(const p of Object.values(openPages)) p.interrupt()
   }
   const status=result.code==='OK'?'DONE':result.failed||result.milestone.length&&!result.stopped?'FAILED':'STOPPED'
   io.log(outcome(status,result.code,result.letter??'A',result.results.length)+(result.notice?' '+result.notice:''))

@@ -37,11 +37,11 @@ export function outcome(status,code,letter = 'A',count = 0) {
 export const tries = Object.freeze(['G1','C1','C2','C3','C4','K1','P2','U2','W1','E1','V1','T1','M1'])
 const verdicts = ['works as today','works with a named workaround','not possible','not tested']
 const routes = ['none','code app','direct read','flow','grouped save','Teams','chosen id','conditional update']
-function checked(row,rules,code) {
-  need(row && equal(row,{...row}),code)
+function checked(record,rules,code) {
+  need(record && equal(record,{...record}),code)
   const result = {}
-  for (const key of [...Object.getOwnPropertyNames(row),...Object.getOwnPropertySymbols(row)]) {
-    const value = row[key]
+  for (const key of [...Object.getOwnPropertyNames(record),...Object.getOwnPropertySymbols(record)]) {
+    const value = record[key]
     need(Object.hasOwn(rules,key) && rules[key](value),code)
     result[key] = value
   }

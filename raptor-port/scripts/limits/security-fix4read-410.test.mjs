@@ -151,7 +151,7 @@ test('SF4-3 a role made by hand 150 s before the make is not adopted when the PC
     return { UserId: id(30), OrganizationId: id(7), BusinessUnitId: id(9) }
   }
   await p.database(dataPage, request, 'WhoAmI', {})
-  assert.equal(p.skew(), 100_000, 'control: the policy measured the difference from the database reply')
+  assert.deepEqual(p.skew(), {low:100_000,high:101_000}, 'control: the policy measured the difference from the database reply')
   // The make: written on the PC clock, sent, reply lost (no answered).
   const role = permissionTable().roles.own, t = { kind: 'role', name: role.name, data: role.rights }
   await approve(w)

@@ -19,10 +19,10 @@ async function timing(offset,delay) {
   }}
   p.dataSignin(page,values.url)
   await p.database(page,fixtures.WhoAmI,'WhoAmI')
-  assert.equal(p.skew(),offset)
+  assert.deepEqual(p.skew(),{low:offset,high:offset+1000})
   pc+=500
   await p.database(page,fixtures.WhoAmI,'WhoAmI')
-  assert.equal(p.skew(),offset,'keep the first sample')
+  assert.deepEqual(p.skew(),{low:offset,high:offset+1000},'keep the first sample')
   pc=start
   const rows=[],messages=[]
   const r=await scripts.M1({now:w.now,skewMs:p.skew(),messages,
@@ -48,8 +48,8 @@ test('M1 excludes the last arrival 87 seconds after collection on the database c
 })
 
 test('M1 arrival offsets use the same clock as the start',async()=>{
-  assert.equal((await timing(0,2000)).arrivals[0],2000)
+  assert.deepEqual((await timing(0,2000)).arrivals[0],{low:1000,high:2000})
   const o=await timing(-60000,2000)
   assert.equal(o.deliveryTime,2000)
-  assert.equal(o.arrivals[0],2000)
+  assert.deepEqual(o.arrivals[0],{low:1000,high:2000})
 })

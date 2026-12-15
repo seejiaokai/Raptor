@@ -9,15 +9,16 @@ const person=a=>['A','B','C'].includes(a)
 const right=r=>['caller','connection'].includes(r)
 
 function inspect(s,b) {
+  const owner=s?.owner,connectionsByOwner=b.accounts
   if(!keys(s,'kind','owner','trigger','actions','connections','starters','state','solution','try') ||
-    !person(s.owner)||!b.accounts?.[s.owner]||!GUID.test(s.solution)||s.solution!==b.solution||
+    !person(s.owner)||!connectionsByOwner?.[owner]||!GUID.test(s.solution)||s.solution!==b.solution||
     !['off','on'].includes(s.state)) return 'DEFINITION'
   const msg=s.kind==='message'
   if(!(msg?s.try==='M1':s.kind==='data'&&['C1','C3'].includes(s.try))) return 'DEFINITION'
   if(!equal(s.starters,msg?[]:['B','C'])) return 'STARTERS'
   if(!Array.isArray(s.connections)||!s.connections.length||!Array.isArray(b.connections)) return 'CONNECTION'
   if(b.live&&msg&&(s.owner!=='A'||s.connections.length!==2||s.connections.some(x=>x.account!=='A'&&!(x.connector===teams&&x.account==='C'))||
-    s.trigger?.runAs!=='connection'||s.actions?.[0]?.rights!=='connection')) return 'CALLER_AUTHORITY'
+    s.trigger?.runAs!=='connection'||s.actions?.at(0)?.rights!=='connection')) return 'CALLER_AUTHORITY'
   const split=!msg&&(b.live||s.connections.some(c=>['B','C'].includes(c.account)))
   if(b.live&&!msg&&s.owner!=='A') return 'CALLER_AUTHORITY'
   if(split&&!equal(s.connections.map(c=>c.account).sort(),['B','C'])) return 'CALLER_AUTHORITY'
@@ -25,8 +26,9 @@ function inspect(s,b) {
   for(const c of s.connections){
     if(!connectors.includes(c?.connector)) return 'CONNECTOR'
     if(c.approvedBy!=='owner'||typeof c.approvedAt!=='string'||!Number.isFinite(Date.parse(c.approvedAt))) return 'APPROVAL'
+    const {account}=c
     if(!keys(c,'connector','account','id','approvedBy','approvedAt')||!connectionId(c.id)||byId.has(c.id)||
-      (msg?(!person(c.account)||!b.accounts[c.account]):(c.connector!==db||(split?!['B','C'].includes(c.account):c.account!=='caller')))||!equal(b.connections.filter(x=>x.id===c.id),[c])) return 'CONNECTION'
+      (msg?(!person(c.account)||!connectionsByOwner[account]):(c.connector!==db||(split?!['B','C'].includes(c.account):c.account!=='caller')))||!equal(b.connections.filter(x=>x.id===c.id),[c])) return 'CONNECTION'
     byId.set(c.id,c.connector)
   }
   const t=s.trigger
@@ -110,7 +112,7 @@ async function confirmed(io,on) {
   need(f?.exists===true && f.on===on,'FLOW_STATE')
 }
 async function stop(io) {
-  await io.off()
+  await io.switchOff()
   await confirmed(io,false)
   const read=await io.read()
   need(read?.state==='off','FLOW_STATE')
@@ -157,7 +159,7 @@ export function flowEvidence(sheet,starter,results) {
     return person(name)||msg&&name==='bot'?name:'not shown'
   })
   const shown=outcomes.length===sheet.actions.length&&outcomes.every(name=>name===sheet.owner)
-  const used=sheet.actions.map(a=>sheet.connections.find(c=>c.id===(a.connection?.[starter]??a.connection)))
+  const used=sheet.actions.map(flowAction=>sheet.connections.find(c=>c.id===(flowAction.connection?.[starter]??flowAction.connection)))
   const same=used.some(c=>c?.account===sheet.owner)
   const authority=!shown?'not shown':same?'owner and connection the same — not told apart':
     used.length&&used.every(c=>c&&c.account!==sheet.owner)?"runs as the flow's owner":'not shown'
@@ -175,12 +177,12 @@ export function connections(ledger,live) {
   const rows=ledger.filter(x=>x.kind==='connection'&&!x.removed&&!x.unconfirmed)
   const approved=[]
   const sender=rows.filter(x=>x.name===teams)
-  need(sender.length===1&&['A','C'].includes(sender[0].account),'CONNECTION')
-  for(const [account,connector] of [['A',db],[sender[0].account,teams],['B',db],['C',db]]) {
+  need(sender.length===1&&['A','C'].includes(sender.at(0).account),'CONNECTION')
+  for(const [account,connector] of [['A',db],[sender.at(0).account,teams],['B',db],['C',db]]) {
     const found=rows.filter(x=>x.name===connector&&x.account===account)
     const code=account==='A'?'CONNECTION':'CALLER_AUTHORITY'
     need(found.length===1,code)
-    const x=found[0]
+    const x=found.at(0)
     need(connectionId(x.id)&&!approved.some(y=>x.id===y.id)&&live?.filter(y=>y.id===x.id).length===1&&
       live.some(y=>y.id===x.id&&y.name===connector&&y.account===account),code)
     need(x.approvedBy==='owner'&&Number.isFinite(Date.parse(x.approvedAt))&&x.profile===account,'APPROVAL')
@@ -199,7 +201,7 @@ export function flowEntry(row,sheet) {
 export function definition(row,expected) {
   let value
   try {value=JSON.parse(row.clientdata)} catch {}
-  const count=x=>!x||typeof x!=='object'?0:Object.values(x).reduce((n,v)=>n+count(v),Array.isArray(x)?0:Object.keys(x).length)
+  const count=node=>!node||typeof node!=='object'?0:Object.values(node).reduce((n,v)=>n+count(v),Array.isArray(node)?0:Object.keys(node).length)
   need(value?.properties?.definition&&value.properties.connectionReferences&&
     count(value)===[...row.clientdata.matchAll(/"(?:[^"\\]|\\.)*"\s*:/g)].length,'DEFINITION')
   need(equal(value,expected),'DEFINITION')
@@ -243,8 +245,8 @@ export async function liveFlow(io,name,change,codec) {
   function restore() {
     const found=entry()
     need(found.length===1,'TARGET')
-    flowEntry(found[0],sheet)
-    target.id=found[0].id
+    flowEntry(found.at(0),sheet)
+    target.id=found.at(0).id
   }
   if(entry().length) restore()
   const inventory=async()=>{
@@ -268,13 +270,13 @@ export async function liveFlow(io,name,change,codec) {
     },
     edit:(data,permit)=>change('edit flow',{...target,data},undefined,permit),
     on:permit=>change('switch on',target,undefined,permit),
-    off:()=>change('switch off',target),
+    switchOff:()=>change('switch off',target),
     async preflight() {
       await io.recheck()
       const now=await io.inventoryNow()
       quiet(now.flow,io.seeding)
       flowsOff(ledger(),now.flow)
-      flowEntry(entry()[0],sheet)
+      flowEntry(entry().at(0),sheet)
       await bindings()
     },
     async read(){

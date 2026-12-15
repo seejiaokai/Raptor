@@ -1,3 +1,4 @@
+import {keepProfile} from './limits-guard-live.mjs'
 // Proofs for the fresh Fable read of the fix, commit 3b5c91c36 (chat 408, Order 6a.4). Made-up values only.
 // Each test states the safe behaviour and fails on that commit for its stated reason.
 import {localTransport} from './limits-live-standin.mjs'
@@ -61,7 +62,7 @@ function certificate() {
 }
 async function chain(t, onward, options={}) {
   const { visit, liveIO } = await import('./limits-live.mjs')
-  const w = prepare(sample()), profiles = {}, arrivals = [], keys = []
+  const w = prepare(sample()), profiles=new Map(), contexts=new Map(), arrivals = [], keys = []
   delete w.standIn
   const put = w.store.put
   w.store.put = (key, value) => { keys.push(key); put(key, value) }
@@ -137,21 +138,27 @@ async function chain(t, onward, options={}) {
     })
     page.setDefaultTimeout(3500)
     await g.attach(c)
-    return profiles[a] = { letter: a, maker: page, policy: src.policy, guard: g, close: () => c.close() }
+    contexts.set(a,c)
+    const handle=keepProfile(src,a,c,g)
+    profiles.set(a,handle)
+    return handle
   }
   const run = async (op, a = 'A') => {
     try {
-      return await visit(io, profiles, op, a, open, async p => {
-        if (op !== 'signin-data' && !options.interactive) return
+      return await visit(io, profiles, op, a, open, async letter=>{
+        const tabs=contexts.get(letter).pages()
+        if(op !== 'signin-data' && !options.interactive) return
         if(options.interactive) options.waited=true
-        await p.data.getByText('Continue').click()
+        await tabs.at(-1).getByText('Continue').click()
         const until = Date.now() + 3000
         while (!arrivals.some(x => x[0] === a && x[1] === 'POST' && x[2] === url + '/') && Date.now() < until)
           await new Promise(r => setTimeout(r, 25))
         await new Promise(r => setTimeout(r, 600))
       }, options.interactive?['--signin']:[])
     } finally {
-      for (const key of Object.keys(profiles)) { await profiles[key].close(); delete profiles[key] }
+      for(const handle of profiles.values()) await handle.close()
+      profiles.clear()
+      contexts.clear()
     }
   }
   return { w, run, arrivals, keys }

@@ -29,42 +29,44 @@ const spec={source:'code',project:'code/sample.csproj',sources:{'code/sample.csp
   sdk:'10.0.1',runtime:'8.0.9',archives:[{kind:'sdk',checksum:'one'},{kind:'runtime',checksum:'two'}],
   modes:{offline:'sample-test',look:'sample-read',make:'sample-create',after:'sample-after'}}
 const program={'code/sample.csproj':'sample'}
-program[spec.tool]='fake'
+const {tool}=spec
+program[tool]='fake'
 spec.toolTree=treeHash(program,['tools'])
 const inputs={paths:{tools:'D:/raptor-work/398-db-limits/example/tools',stage:'D:/example/stage',project:'C:/example',
   source:'D:/example/source',hosting:'C:/hosting'},parents:()=>[],realpath:x=>x}
-async function makeTables(w,ownership) {
+async function makeTables(tableWorld,ownership) {
   const definitions=tables.map((name,i)=>({name,ownership:ownership[name],
     columns:[{name:'title',length:300},{name:'contents',length:20000}],
     links:i?[{to:day,onDelete:'restrict'}]:[]}))
-  const files={...program}
-  files[spec.names]=JSON.stringify(names)
-  files[spec.tables]=JSON.stringify(definitions)
+  const kitFiles={...program}
+  const {names:namesFile,tables:tablesFile,lock:lockFile,binary:binaryFile}=spec
+  kitFiles[namesFile]=JSON.stringify(names)
+  kitFiles[tablesFile]=JSON.stringify(definitions)
   const deps=['One','Two','Three','Pack'].map((name,i)=>({name,kind:i===3?'pack':'direct',
     version:'1.0.0',publisher:'Microsoft',requires:[]}))
   const os='C:/mock'
-  const io={...w,...inputs,tree:()=>copy(files),write:(k,v)=>{files[k]=v},
+  const io={...tableWorld,...inputs,tree:()=>copy(kitFiles),write:(k,v)=>{kitFiles[k]=v},
     env:{SystemRoot:os,windir:os,USERPROFILE:os,APPDATA:os,LOCALAPPDATA:os},
     archives:()=>spec.archives,libraryList:()=>deps,outside:()=>[],saveKit:()=>{},
     windowsStatus:()=>['WamDefaultSet : YES','WamDefaultAuthority : consumers','AzureAdPrt : NO'].join('\n'),
-    sitting:'practice',console:true,confirmKey:()=>true,show:()=>true,readTables:w.readTables??(()=>w.live.table.map(x=>x.definition)),
+    sitting:'practice',console:true,confirmKey:()=>true,show:()=>true,readTables:tableWorld.readTables??(()=>tableWorld.live.table.map(x=>x.definition)),
     direct:(_,args)=>{
-      const cmd=args[0]===spec.binary?args[1]:args[0]
+      const cmd=args.at(0)===spec.binary?args.at(1):args.at(0)
       let stdout=''
       if(cmd==='--list-sdks') stdout=spec.sdk+' [D:/raptor-work/398-db-limits/example/tools/tools/sdk]'
       if(cmd==='--list-runtimes') stdout='Microsoft.NETCore.App '+spec.runtime+' [D:/raptor-work/398-db-limits/example/tools/tools/shared/Microsoft.NETCore.App]'
-      if(cmd==='restore') files[spec.lock]=JSON.stringify({dependencies:{sample:
+      if(cmd==='restore') kitFiles[lockFile]=JSON.stringify({dependencies:{sample:
         Object.fromEntries(deps.map(d=>[d.name,{resolved:d.version}]))}})
-      if(cmd==='build') files[spec.binary]='sample'
+      if(cmd==='build') kitFiles[binaryFile]='sample'
       if(Object.values(spec.modes).includes(cmd)) stdout=[spec.identity,id(7),id(10),mail('one'),
         ...tables.map(name=>spec.missing+name)].join('\n')
       if(cmd===spec.modes.make) {
-        for(const k of ['solution','publisher']) w.live[k].push({id:w.next(),name:names[k]})
-        w.live.table=JSON.parse(files[spec.tables]).map(definition=>({id:w.next(),name:definition.name,definition}))
+        for(const k of ['solution','publisher']) tableWorld.live[k].push({id:tableWorld.next(),name:names[k]})
+        tableWorld.live.table=JSON.parse(kitFiles[tablesFile]).map(definition=>({id:tableWorld.next(),name:definition.name,definition}))
       }
       return {stdout,status:0,stderr:''}
     }}
-  w.store.put('spec',spec)
+  tableWorld.store.put('spec',spec)
   recordGate(io,{answer:'A',hisWords:'A',answeredOn:'2026-12-15',laterCalls:'unknown',
     evidence:{defaultAccount:'personal',source:'example',readBy:'host',date:'2026-12-15'}})
   const k=kit(io)
@@ -185,11 +187,11 @@ async function profile(w,a) {
     approveConnection:(fn,name)=>g.approveConnection(page,fn,name),inventory:()=>g.inventory(page)}
 }
 
-export async function simulate({scripts,makePage,source,join,offset=0,fault,until,interruptRemoval=false,trace,record=()=>{}}) {
+export async function simulate({scripts,makePage,source,join,offset=0,skewMs=offset,fault,until,interruptRemoval=false,trace,record=()=>{}}) {
   const w=world()
   const live={app:w.inventory,table:[],role:[],flow:[],connection:[],publisher:[],solution:[],plugin:[],sharing:[]}
   const pages={},enabled={},guards={},views={},assigned={B:[],C:[]}
-  w.clock={skewMs:offset}
+  w.clock={skewMs}
   let clock=10000,serial=1000,key='G1',signals=0,resumed=false,interrupted=false,rate
   const next=()=>id(++serial)
   const switches=[],flows=[],messages=[],sizes=[],records=new Map(),deleted=[]
@@ -223,17 +225,17 @@ export async function simulate({scripts,makePage,source,join,offset=0,fault,unti
   const wrongConfig=async code=>{
     const plant=world()
     await approve(plant)
-    const c={HOSTING_ID:{appId:id(6)},APP_EXISTS:{appId:id(8)},APP_ID_NOT_FROM_INIT:{appId:id(90)},
-      ENVIRONMENT:{environmentId:id(90)}}[code]
-    plant.plant(c)
+    const mistakes={HOSTING_ID:{appId:id(6)},APP_EXISTS:{appId:id(8)},APP_ID_NOT_FROM_INIT:{appId:id(90)},
+      ENVIRONMENT:{environmentId:id(90)}}
+    plant.plant(mistakes[code])
     const r=await plant.command('check')
     need(!plant.sends.length,'TARGET')
     return r
   }
   const plantedFolder=()=>{
-    const files={...program}
-    files[cfg]='unsafe'
-    try {readZones({...inputs,tree:()=>files},spec,null,'empty')}
+    const planted={...program}
+    planted[cfg]='unsafe'
+    try {readZones({...inputs,tree:()=>planted},spec,null,'empty')}
     catch(e){return e.code}
   }
   const wrongEnvironment=async()=>{
@@ -265,7 +267,7 @@ export async function simulate({scripts,makePage,source,join,offset=0,fault,unti
   }
   const roleState=a=>({actor:a,unit:'practice',directory:'none',complete:true,base:['Open'],
     direct:['Open',...assigned[a].map(x=>x.name)],teams:[{name:'unit',roles:[]}],shares:[],
-    rights:copy(assigned[a][0]?.rights)})
+    rights:copy(assigned[a].at(0)?.rights)})
   const startPages=async()=>{
     if(join&&pages.A) {for(const page of Object.values(pages)) await page.start();return}
     for(const a of ['A','B','C']){
@@ -296,8 +298,8 @@ export async function simulate({scripts,makePage,source,join,offset=0,fault,unti
   const permits=(actor,table,right,owner)=>{
     if(actor==='A') return true
     if(fault==='hidden'&&table===day&&right==='R') return true
-    return assigned[actor].some(r=>{
-      const depth=r.rights[table][right]
+    return assigned[actor].some(assignment=>{
+      const depth=assignment.rights[table][right]
       return depth==='all'||depth==='own'&&actor===owner
     })
   }
@@ -315,7 +317,8 @@ export async function simulate({scripts,makePage,source,join,offset=0,fault,unti
       fault==='delete refused'&&key==='C4'&&action==='delete')) return {status:'privilege',row:null}
     const before=map.get(rowId)
     const owner=before?.owner??a
-    if(!permits(a,table,{create:'C',change:'W',delete:'D'}[action],action==='create'?a:owner)||
+    const required={create:'C',change:'W',delete:'D'}
+    if(!permits(a,table,required[action],action==='create'?a:owner)||
        (action==='create'&&table!==day&&(!permits(a,table,'Ap',a)||!permits(a,day,'ApTo',a))))
       return {status:'privilege',row:null}
     if(action==='create'&&before) return {status:'duplicate',id:rowId}
@@ -459,14 +462,14 @@ export async function simulate({scripts,makePage,source,join,offset=0,fault,unti
       },
       edit:(def,token)=>guards.A.flow('edit flow',{...target,data:def},token,()=>{saved.definition=copy(def);return {}}),
       on:token=>guards.A.flow('switch on',target,token,()=>{saved.on=true;flows.push(name);return {}}),
-      off:()=>guards.A.setup('switch off',target,()=>{saved.on=false;return {}})
+      switchOff:()=>guards.A.setup('switch off',target,()=>{saved.on=false;return {}})
     }
     return {service,sheet}
   }
   async function grouped(actor,rows,mode,failAt){
     if(!join&&failAt!==undefined) {
       rows=copy(rows)
-      const writes=rows[0].children?[rows[0],...rows[0].children]:rows
+      const writes=rows.at(0).children?[rows.at(0),...rows.at(0).children]:rows
       writes[failAt].data.title=writes[failAt].data.title.padEnd(301,'x')
     }
     const viaFlow=mode==='flow'
@@ -478,28 +481,28 @@ export async function simulate({scripts,makePage,source,join,offset=0,fault,unti
       declared=[{table:day,action:'start flow',id:active.id,data:{rows}}]
       if(fault==='undeclared child') {
         declared=copy(declared)
-        declared[0].data.rows[1].table='other'
+        declared.at(0).data.rows.at(1).table='other'
       }
       if(fault==='flow not enabled') active.on=false
     }
     const op=viaFlow?'start flow':'grouped save'
     const transaction=()=>{
       const draft=new Map(records),results=[]
-      const deep=rows[0].children
-      const batch=deep?[rows[0],...deep]:rows
+      const deep=rows.at(0).children
+      const batch=deep?[rows.at(0),...deep]:rows
       for(const [i,r] of batch.entries()){
         if(r.data.title.length>300) {
           need(i===failAt,'ROW')
-          if(deep&&i&&fault==='partial new day') records.set(results[0].id,results[0].row)
+          if(deep&&i&&fault==='partial new day') records.set(results.at(0).id,results.at(0).row)
           return {status:'validation',code:'StringLengthTooLong'}
         }
-        const value=deep&&i?{...r,data:{...payload(r),parent:fault==='wrong new parent'?parent:results[0].id}}:r
+        const value=deep&&i?{...r,data:{...payload(r),parent:fault==='wrong new parent'?parent:results.at(0).id}}:r
         const reply=apply(actor,value,draft)
         if(reply.status!=='success') return reply
         results.push(reply)
       }
       for(const r of results) if(r.row) records.set(r.row.id,r.row)
-      if(fault==='wrong undo'&&key==='U2') records.get(rows[0].id).data.unexpected=true
+      if(fault==='wrong undo'&&key==='U2') records.get(rows.at(0).id).data.unexpected=true
       const ids=results.filter((_,i)=>batch[i].action==='create').map(r=>r.id)
       return {status:'success',ids,results}
     }
@@ -515,7 +518,7 @@ export async function simulate({scripts,makePage,source,join,offset=0,fault,unti
   async function seed(size){
     off()
     const last=sizes.at(-1)??0
-    need(rate>0&&size<=limits.cap&&room()>=size-last&&[2001,5001,20000][sizes.length]===size,'CAP')
+    need(rate>0&&size<=limits.cap&&room()>=size-last&&[2001,5001,20000].at(sizes.length)===size,'CAP')
     const rows=Array.from({length:size-last},(_,i)=>create(item,'seed '+(last+i),{index:last+i,date:(last+i)%730}))
     const before=room()
     await guards.A.write('V1','seed rows',rows,()=>{
@@ -539,7 +542,7 @@ export async function simulate({scripts,makePage,source,join,offset=0,fault,unti
         return {status:'success',rows,next:end<all.length?end:null}
       })
     },
-    now:w.now,skewMs:offset,rate:value=>{rate=value},parent,messages,
+    now:w.now,skewMs,rate:value=>{rate=value},parent,messages,
     chosen:value=>{
       const hex=digest(JSON.stringify(value)).slice(0,32)
       return [hex.slice(0,8),hex.slice(8,12),'4'+hex.slice(13,16),'8'+hex.slice(17,20),hex.slice(20)].join('-')
@@ -569,7 +572,8 @@ export async function simulate({scripts,makePage,source,join,offset=0,fault,unti
     if(fault==='interrupted') pages.B.interrupt()
   }
   async function remove(op,row,ticket){
-    const list=live[row.kind]??local
+    const {kind}=row
+    const list=live[kind]??local
     const perform=()=>{
       if(op==='off') list.find(x=>x.id===row.id).on=false
       else {
@@ -605,8 +609,9 @@ export async function simulate({scripts,makePage,source,join,offset=0,fault,unti
     const {sessionFor}=await import(pathToFileURL(base+'live.mjs'))
     const runtime={},requests={}
     const creators=Object.fromEntries(['A','B','C'].map(a=>[a,pair(a).user]))
+    const createdBy=actor=>creators[actor]
     const raw=r=>({...Object.fromEntries([[r.table+'id',r.id]]),talon_title:r.data.title,talon_contents:JSON.stringify(payload(r)),
-      versionnumber:r.version,createdon:noticeTimes.get(r.id)??'2026-12-15T00:00:00Z',_createdby_value:creators[recordMaker(r)],
+      versionnumber:r.version,createdon:noticeTimes.get(r.id)??'2026-12-15T00:00:00Z',_createdby_value:createdBy(recordMaker(r)),
       ...(r.table===day?{}:{_ownerid_value:pair(r.owner).user,_talon_dayid_value:r.data.parent})})
     w.practiceCalls=new Set()
     w.denied=(letter,table,id)=>letter==='B'&&contents(table,letter,id).status==='privilege'
@@ -663,16 +668,17 @@ export async function simulate({scripts,makePage,source,join,offset=0,fault,unti
         const group=Array.isArray(recordData(command))?command.data.map(r=>({
           table:r.table,action:r.action,...(r.id?{id:r.id}:{}),data:JSON.parse(r.data.talon_contents)})):rows
         assert.deepEqual(group,rows)
-        const writes=flow?rows[0].data.rows:group
-        const physical=writes[0].children?[writes[0],...writes[0].children]:writes
+        const groupWrites=flow?rows.at(0).data.rows:group
+        const physical=groupWrites[0].children?[groupWrites[0],...groupWrites[0].children]:groupWrites
         const cut=physical.findIndex(x=>x.data.title.length>300)
         assert.equal(cut<0?undefined:cut,t.failAt)
-        reply=await grouped(a,writes,flow?'flow':'group',cut)
+        reply=await grouped(a,groupWrites,flow?'flow':'group',cut)
         if(reply.status==='success') return {success:true,data:flow?null:{ids:reply.ids}}
-      } else reply=apply(a,rows[0])
+      } else reply=apply(a,rows.at(0))
       if(reply.status==='success'&&(reply.row||op==='delete')) return {success:true,data:reply.row?raw(reply.row):null}
       if(reply.status==='validation') return {success:false,error:{status:400,code:reply.code,field:'talon_title'}}
-      return {success:false,error:{status:({duplicate:409,privilege:403,stale:412,missing:404})[reply.status]??404}}
+      const statuses={duplicate:409,privilege:403,stale:412,missing:404},status=reply.status
+      return {success:false,error:{status:statuses[status]??404}}
     }
     for(const a of ['A','B','C']) {
       const p=pair(a)

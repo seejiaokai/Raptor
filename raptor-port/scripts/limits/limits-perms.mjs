@@ -33,25 +33,25 @@ export const permissionTable=()=>structuredClone(spec)
 
 export const approximate='under an approximation of the basic role'
 const starved=code=>({code,verdict:'not tested'})
-export function checkPermissionTable(p=spec) {
+export function checkPermissionTable(permissions=spec) {
   const results={}
   for(const key of tries) {
-    const tr=p?.tries?.[key]
+    const tr=permissions?.tries?.[key]
     // Compare with the independent, unexposed list too. A shortened needs
     // list would otherwise "prove" that an incomplete role was sufficient.
     const enough=equal(tr,spec.tries[key]) && tr.roles.every(role=>{
-      const given=p.roles?.[role]
+      const given=permissions.roles?.[role]
       return equal(given,roles[role]) && tr.needs.every(([table,r])=>given.rights[table][r])
     })
     results[key]=enough?{code:'OK'}:starved('RIGHTS')
   }
-  return {code:equal(p,spec)&&tries.every(k=>results[k].code==='OK')?'OK':'PERMISSION_TABLE',results}
+  return {code:equal(permissions,spec)&&tries.every(k=>results[k].code==='OK')?'OK':'PERMISSION_TABLE',results}
 }
 
 const ordinary=a=>a==='B'||a==='C'
 const text=s=>typeof s==='string'&&s.trim().length>0
 export function checkRoleState(e,x) {
-  const role=roles[x?.role]
+  const level=x?.role,role=roles[level]
   if(!role?.name || !ordinary(x.actor) || !text(x.unit) || !Array.isArray(x.base) || !x.base.length ||
     !x.base.every(n=>text(n)&&!/admin|customi[sz]er|maker|^Talon /i.test(n))) return 'ROLE_STATE'
   const wanted=[...x.base,role.name].sort()
@@ -112,25 +112,26 @@ function proved(c,actor,name,op,expected) {
   return c.e.table===table && (table===day || (row?.owner!==actor)===other) &&
     checkProbe(op,expected,c.e)==='OK'
 }
-export function checkSwitch(s) {
+export function checkSwitch(change) {
   const bad='SWITCH'
-  if(checkRoleState(s?.state,s?.expected)!=='OK') return bad
-  const {actor,role}=s.expected
+  if(checkRoleState(change?.state,change?.expected)!=='OK') return bad
+  const {actor,role}=change.expected
   const target=roles[role]
-  const priorRole=Object.values(roles).find(r=>r.name===s.removed)
-  const fresh=(c,name,op,outcome)=>Number.isFinite(c?.opened)&&c.opened>s.changed&&proved(c,actor,name,op,outcome)
-  if(!Number.isFinite(s.changed)||s.state.direct.includes(s.removed)||(!priorRole&&s.removed!==null)||
-    !fresh(s.allowed,target.allowed,positive[target.allowed],'allowed')||
-    !Array.isArray(s.refused)||s.refused.length!==target.refused.length) return bad
-  if(!target.refused.every((name,i)=>fresh(s.refused[i],name,negativeOps[role][i],'refused'))) return bad
+  const allowed=target.allowed
+  const priorRole=Object.values(roles).find(r=>r.name===change.removed)
+  const fresh=(c,name,op,outcome)=>Number.isFinite(c?.opened)&&c.opened>change.changed&&proved(c,actor,name,op,outcome)
+  if(!Number.isFinite(change.changed)||change.state.direct.includes(change.removed)||(!priorRole&&change.removed!==null)||
+    !fresh(change.allowed,target.allowed,positive[allowed],'allowed')||
+    !Array.isArray(change.refused)||change.refused.length!==target.refused.length) return bad
+  if(!target.refused.every((name,i)=>fresh(change.refused[i],name,negativeOps[role][i],'refused'))) return bad
   if(role==='none') return 'OK'
-  if(!Number.isFinite(s.prior?.opened)||s.prior.opened>=s.changed) return bad
+  if(!Number.isFinite(change.prior?.opened)||change.prior.opened>=change.changed) return bad
   if(role==='basic'){
-    const c=s.prior
+    const c=change.prior,previous=levels.find(k=>roles[k]===priorRole)
     if(!priorRole?.refused.some((name,i)=>name===c.name &&
-      negativeOps[levels.find(k=>roles[k]===priorRole)][i]===c.op) ||
-      !proved(c,actor,c.name,c.op,'refused')||!fresh(s.nowAllowed,c.name,c.op,'allowed')) return bad
-  } else if(!proved(s.prior,actor,target.allowed,positive[target.allowed],'refused')) return bad
+      negativeOps[previous][i]===c.op) ||
+      !proved(c,actor,c.name,c.op,'refused')||!fresh(change.nowAllowed,c.name,c.op,'allowed')) return bad
+  } else if(!proved(change.prior,actor,target.allowed,positive[allowed],'refused')) return bad
   return 'OK'
 }
 

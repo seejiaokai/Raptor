@@ -228,7 +228,7 @@ for(const draft of [true,false]) for(const kind of ['message','data']) test('F7 
       }
     },
     async inventory(){return {exists:true,on:saved.state==='on'}},
-    async off(){saved.state='off'},
+    async switchOff(){saved.state='off'},
     async read(){confirmed=saved.state==='off';return structuredClone(saved)},
     async edit(def){assert.ok(confirmed);saved=structuredClone(def)}
   }
@@ -254,7 +254,7 @@ test('F7 no draft and no proof of the off state',async()=>{
   const service={draft:false,bindings:()=>bindings,make:first=>{
     assert.equal(first.trigger.condition,'never')
     assert.equal(first.actions[0].recipient,bindings.accounts.C.signin)
-  },off:()=>{},inventory:()=>({exists:true,on:true}),edit:()=>{changed=true}}
+  },switchOff:()=>{},inventory:()=>({exists:true,on:true}),edit:()=>{changed=true}}
   await assert.rejects(installFlow(service,sheet),{code:'FLOW_STATE'})
   assert.equal(changed,false)
 })
@@ -270,7 +270,7 @@ test('F6 drift at run time never enables',async()=>{
   const {sheet,read,bindings}=await flow()
   read.actions[0].recipient=mail('two')
   let enabled=false
-  const service={read:()=>read,bindings:()=>bindings,on:()=>{enabled=true},off:()=>{},inventory:()=>({exists:true,on:false})}
+  const service={read:()=>read,bindings:()=>bindings,on:()=>{enabled=true},switchOff:()=>{},inventory:()=>({exists:true,on:false})}
   await assert.rejects(runFlow(service,sheet,async()=>{}),{code:'RECIPIENT'},'wrong recipient enabled')
   assert.equal(enabled,false)
 })
@@ -290,7 +290,7 @@ test('F6 rechecking bindings cannot change the flow target',async()=>{
   let on=false,enabled=false
   const target={id:id(83),kind:'flow',name:'Talon M1'}
   const service={target,inventory:()=>({exists:true,on}),read:()=>({...sheet,state:on?'on':'off'}),
-    bindings:()=>{target.id=id(84);return bindings},on:()=>{enabled=true;on=true},off:()=>{on=false}}
+    bindings:()=>{target.id=id(84);return bindings},on:()=>{enabled=true;on=true},switchOff:()=>{on=false}}
   await assert.rejects(runFlow(service,sheet,()=>{}),{code:'TARGET'})
   assert.equal(enabled,false)
 })

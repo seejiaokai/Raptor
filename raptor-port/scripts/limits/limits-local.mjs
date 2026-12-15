@@ -25,6 +25,7 @@ const records = {'limit:C3':'journal/first-start-C3.json','limit:C1':'journal/fi
   cBefore:'inventories/c-before.json',firstLook:'first-look.json',hosts:'hosts.json',
   lists:'approvals/lists.json',review:'approvals/review.json',release:'approvals/release.json',
   route:'route-gate.json',refusal:'refusal-list.json',driver:'journal/driver.json' }
+const environment=process.env
 const external=new Set(['sheet','procedure','console','route','hosts','firstLook','lists','review','release','refusal','given','retry'])
 const folders={pending:'approvals/pending',given:'approvals/given',used:'journal/used',
   retry:'approvals/retries',routes:'journal/routes',evidence:'../results/observe/evidence',shapes:'shapes',outlines:'../results/observe'}
@@ -69,9 +70,9 @@ export function privateStore(folder) {
         const raw=readFileSync(file,'utf8').replace(/^\uFEFF/,'')
         const value=JSON.parse(raw)
         // A duplicate answer, even an escaped spelling of the key, is ambiguous.
-        if(external.has(key.split(':')[0])) {
-          const count=x=>x&&typeof x==='object'?Object.values(x).reduce((n,v)=>n+count(v),
-            Array.isArray(x)?0:Object.keys(x).length):0
+        if(external.has(key.split(':').at(0))) {
+          const count=node=>node&&typeof node==='object'?Object.values(node).reduce((n,v)=>n+count(v),
+            Array.isArray(node)?0:Object.keys(node).length):0
           need(count(value)===[...raw.matchAll(/"(?:[^"\\]|\\.)*"\s*:/g)].length,'PRIVATE')
         }
         return value
@@ -82,7 +83,7 @@ export function privateStore(folder) {
       }
     },
     put(key,value) {
-      need(!external.has(key.split(':')[0]),'NOT_APPROVED')
+      need(!external.has(key.split(':').at(0)),'NOT_APPROVED')
       const file = pathOf(key)
       const data = JSON.stringify(value)
       // The profile directory itself is a ledger identity. No record
@@ -112,7 +113,7 @@ export function privateStore(folder) {
 // Reject junctions and links in the working trees. Include untracked and
 // ignored files in the digest even when git status would omit them.
 function snapshot(directory,stage,output=false) {
-  const files = Object.create(null)
+  const collected = Object.create(null)
   function walk(root,prefix) {
     for (const entry of readdirSync(root,{ withFileTypes:true })) {
       const file = join(root,entry.name)
@@ -124,18 +125,18 @@ function snapshot(directory,stage,output=false) {
         walk(file,name+'/')
       } else {
         need(entry.isFile() && lstatSync(file).nlink === 1,'FOLDER')
-        files[name] = !output && name === 'power.config.json' ? readFileSync(file,'utf8') : readFileSync(file)
+        collected[name] = !output && name === 'power.config.json' ? readFileSync(file,'utf8') : readFileSync(file)
       }
     }
   }
   walk(directory,'')
-  return files
+  return collected
 }
 
 export function localStage(paths,gitProgram) {
   const stage = realpathSync.native(paths.stage)
   const cfg = 'power.config.json'
-  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) =>
+  const env = Object.fromEntries(Object.entries(environment).filter(([k]) =>
     /^(PATH|SystemRoot|TEMP|TMP|USERPROFILE|HOME|APPDATA|LOCALAPPDATA)$/i.test(k)))
   function git(cwd,...args) {
     return execFileSync(gitProgram,args,{ cwd,env,windowsHide:true,encoding:'utf8',
@@ -176,8 +177,8 @@ export function localStage(paths,gitProgram) {
     },
     reviewed: () => tree(realpathSync.native(paths.source),false),
     config: () => existsSync(join(stage,cfg)) ? readFileSync(join(stage,cfg),'utf8') : undefined,
-    copy(files) {
-      for (const [name,data] of Object.entries(files)) {
+    copy(copied) {
+      for (const [name,data] of Object.entries(copied)) {
         const file = resolve(stage,name)
         need(file.startsWith(stage+'\\'),'FOLDER')
         mkdirSync(dirname(file),{ recursive:true })
@@ -194,8 +195,8 @@ export function localStage(paths,gitProgram) {
 
 // Profile contents are opaque. Only the parent is enumerated. A directory
 // identity survives a restart, unlike a name that someone else could reuse.
-export function profileFolders(store,scratch) {
-  const location=stores.get(store)
+export function profileFolders(profileStore,scratch) {
+  const location=stores.get(profileStore)
   need(location,'NOT_MADE_HERE')
   const root=dirname(location)
   const expected=resolve('D:/raptor-work/398-db-limits')
@@ -211,7 +212,7 @@ export function profileFolders(store,scratch) {
     return String(stat.dev)+':'+String(stat.ino)
   }
   function base(create=false) {
-    const config=store.get('console')
+    const config=profileStore.get('console')
     need(config&&(!config.profiles||resolve(config.profiles)===parent),code)
     exact(root)
     if(!existsSync(parent)&&create) mkdirSync(parent)
@@ -225,29 +226,29 @@ export function profileFolders(store,scratch) {
   }
   function verify(letter) {
     const key=exact(folder(letter))
-    need(store.get('profileIds')?.[letter]===key,code)
+    need(profileStore.get('profileIds')?.[letter]===key,code)
   }
   return {
     madeHere(letter,path) {
       need(folder(letter)===resolve(path)&&base(true),code)
       const file=folder(letter)
-      const entries=store.get('madeHere')??[]
+      const entries=profileStore.get('madeHere')??[]
       if(existsSync(file)) {
         need(entries.includes(letter),code)
         verify(letter)
       } else {
         mkdirSync(file)
-        const ids=store.get('profileIds')??{}
-        ids[letter]=exact(file)
-        store.put('profileIds',ids)
-        store.put('madeHere',[...new Set([...entries,letter])])
+        const profileIds=profileStore.get('profileIds')??{}
+        profileIds[letter]=exact(file)
+        profileStore.put('profileIds',profileIds)
+        profileStore.put('madeHere',[...new Set([...entries,letter])])
       }
-      need(store.get('madeHere').includes(letter),code)
+      need(profileStore.get('madeHere').includes(letter),code)
       verify(letter)
     },
     list:()=>base()?readdirSync(parent):[],
     remove(letter) {
-      need(base()&&store.get('madeHere')?.includes(letter),code)
+      need(base()&&profileStore.get('madeHere')?.includes(letter),code)
       verify(letter)
       rmSync(folder(letter),{recursive:true})
       need(!existsSync(folder(letter)),'REMOVAL_INTERRUPTED')
@@ -281,23 +282,15 @@ const root=resolve('D:/raptor-work/398-db-limits')
 export const practiceStore=()=>privateStore(join(root,'private'))
 export const profileFolder=a=>join(root,'profiles',a)
 export const results=join(root,'results')
-export function waitForOwner() {
-  need(process.stdin.isTTY,'HIS_CLICK')
+export async function waitForOwner() {
+  const input=process.stdin
+  need(input.isTTY,'HIS_CLICK')
   log('Please complete this step yourself and press Enter.')
-  return new Promise((resolve,reject)=>{
-    const input=process.stdin
-    const end=()=>{input.off('data',done);reject(new Refusal('HIS_CLICK'))}
-    function done(chunk) {
-      if(!/[\r\n]/.test(String(chunk))) return
-      input.off('data',done)
-      input.off('end',end)
-      input.pause()
-      resolve()
-    }
-    input.on('data',done)
-    input.once('end',end)
-    input.resume()
-  })
+  try {
+    for await(const chunk of input.iterator({destroyOnReturn:false}))
+      if(/[\r\n]/.test(String(chunk))) return
+    throw new Refusal('HIS_CLICK')
+  } finally {input.pause()}
 }
 export const log=line=>process.stdout.write(line+'\n')
 export async function discover(address) {
@@ -307,11 +300,11 @@ export async function discover(address) {
 }
 export function sendServices(io,runner) {
   need(stores.get(io.store)===join(root,'private')&&process.platform==='win32','IO_INCOMPLETE')
-  const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>
+  const env=Object.fromEntries(Object.entries(environment).filter(([k])=>
     /^(PATH|SystemRoot|windir|TEMP|TMP|USERPROFILE|LOCALAPPDATA|APPDATA)$/i.test(k)))
   const where=name=>execFileSync('where.exe',[name],{cwd:io.paths.stage,env,windowsHide:true,
     encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim()
-  const git=where('git.exe').split(/\r?\n/)[0]
+  const git=where('git.exe').split(/\r?\n/).at(0)
   const stage=localStage(io.paths,git)
   const {paths,...ops}=stage
   return {...ops,env,log,discover,locate:()=>where('pa'),run:runner,
@@ -355,16 +348,16 @@ function directoryId(path) {
 export function pinFolder(store,kind,path) {
   need(stores.get(store)===join(root,'private')&&
     (kind==='tools'&&path===join(root,'kit-run')||kind==='build'&&path===join(root,'harness','dist')),'TARGET')
-  const ids=store.get('folderIds')??{}
+  const folderIds=store.get('folderIds')??{}
   const key=directoryId(path)
-  need(!ids[kind]||ids[kind]===key,'TARGET')
-  ids[kind]=key
-  store.put('folderIds',ids)
+  need(!folderIds[kind]||folderIds[kind]===key,'TARGET')
+  folderIds[kind]=key
+  store.put('folderIds',folderIds)
 }
 // Folder identities are fixed, and profile contents remain opaque. The
 // Windows account list needs an independently observed reader. No inference
 // from a default Windows account or from the presence of the run folder.
-export function localRemoval(io,windows) {
+export function localRemoval(removal,windows) {
   const owned=x=>{
     const expected=x.kind==='profile'?profileFolder(x.name):x.kind==='tools'?join(root,'kit-run'):join(root,'harness','dist')
     need(expected===x.id&&(!existsSync(expected)||realpathSync.native(expected)===expected&&
@@ -373,7 +366,7 @@ export function localRemoval(io,windows) {
   }
   return {
     async localList(kind) {
-      const entries=(io.store.get('local')??[]).filter(x=>x.kind===kind)
+      const entries=(removal.store.get('local')??[]).filter(x=>x.kind===kind)
       if(kind==='windows') {
         if(!entries.length) return []
         need(typeof windows==='function','REMOVAL_INTERRUPTED')
@@ -381,16 +374,17 @@ export function localRemoval(io,windows) {
         need(entries.length===1&&typeof found==='boolean','INVENTORY')
         return found?entries:[]
       }
-      if(kind==='profile') need(io.profilesLocal.list().every(a=>entries.some(x=>x.name===a)),'NOT_MADE_HERE')
+      if(kind==='profile') need(removal.profilesLocal.list().every(a=>entries.some(x=>x.name===a)),'NOT_MADE_HERE')
       return entries.filter(x=>existsSync(owned(x)))
     },
     removeLocal(item) {
       if(item.kind==='windows') throw new Refusal('HIS_CLICK')
       const path=owned(item)
-      if(item.kind==='profile') io.profilesLocal.remove(item.name)
+      if(item.kind==='profile') removal.profilesLocal.remove(item.name)
       else {
         need(['build','tools'].includes(item.kind),'TARGET')
-        const key=io.store.get('folderIds')?.[item.kind]
+        const {kind}=item
+        const key=removal.store.get('folderIds')?.[kind]
         need(key&&key===directoryId(path),'TARGET')
         // A changed root, link, outside hard link or a repository is never
         // removed, even if its parent is one of the two recorded folders.

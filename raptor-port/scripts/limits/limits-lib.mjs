@@ -25,21 +25,21 @@ const ids = v => [v.PA_TENANT_ID,v.PA_ENVIRONMENT_ID,v.PA_ADMIN_OBJECT_ID,v.PA_M
   v.LT_C_OBJECT_ID,v.LT_HOSTING_APP_ID]
 const directory = v => [v.PA_ADMIN_OBJECT_ID,v.PA_MEMBER_OBJECT_ID,v.LT_C_OBJECT_ID]
 const names = v => [v.PA_ADMIN_SIGNIN,v.LT_B_SIGNIN,v.LT_C_SIGNIN]
-const base = v => fingerprint(PRIVATE_NAMES.map(k => v[k]))
-const extended = v => fingerprint(extras.map(k => v[k]))
+const base = baseValues => fingerprint(PRIVATE_NAMES.map(k => baseValues[k]))
+const extended = extraValues => fingerprint(extras.map(k => extraValues[k]))
 
 function settings(text,limited,code) {
-  const { values:v } = parsePrivate(text)
-  need(v && extras.every(k => v[k] || limited && k.startsWith('LT_C_') && !Object.hasOwn(v,k))
-    && Object.keys(v).every(k => !k.startsWith('LT_') || extras.includes(k)),code)
+  const { values:privateSettings } = parsePrivate(text)
+  need(privateSettings && extras.every(k => privateSettings[k] || limited && k.startsWith('LT_C_') && !Object.hasOwn(privateSettings,k))
+    && Object.keys(privateSettings).every(k => !k.startsWith('LT_') || extras.includes(k)),code)
   const present=x=>x!==undefined
-  const identifiers=ids(v).filter(present)
+  const identifiers=ids(privateSettings).filter(present)
   need(identifiers.every(x => GUID.test(x)) && unique(identifiers),code)
-  const addresses = [...names(v),v.LT_C_MAIL].filter(present)
+  const addresses = [...names(privateSettings),privateSettings.LT_C_MAIL].filter(present)
   need(unique(addresses) && addresses.every(a => /^[^@\s"'<>]+@[^@\s]+$/.test(a)
-    && a.split('@')[1].toLowerCase() === signinDomain(v)),code)
-  need(/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*$/i.test(v.LT_ORG_URL),code)
-  return v
+    && a.split('@').at(1).toLowerCase() === signinDomain(privateSettings)),code)
+  need(/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*$/i.test(privateSettings.LT_ORG_URL),code)
+  return privateSettings
 }
 export const parseLimitsPrivate=text=>settings(text,false,'PRIVATE')
 export const parseFirstLook=text=>settings(text,true,'PRIVATE_INCOMPLETE')
@@ -78,28 +78,28 @@ export async function establish(io) {
 
 export async function bind(io,established) {
   const v = fresh(io)
-  const a = await admin(io,v)
+  const adminIdentity = await admin(io,v)
   need(established?.settings === fingerprint(v) &&
     ['tenant','environment','directory','organisation','url'].every(k =>
-      established[k] === a[k] || (['organisation','url'].includes(k) && established[k] == null)),mismatch)
-  need(GUID.test(a.organisation) && a.url === v.LT_ORG_URL,mismatch)
-  const destination = { tenant:a.tenant, environment:a.environment, organisation:a.organisation, url:a.url }
+      established[k] === adminIdentity[k] || (['organisation','url'].includes(k) && established[k] == null)),mismatch)
+  need(GUID.test(adminIdentity.organisation) && adminIdentity.url === v.LT_ORG_URL,mismatch)
+  const destination = { tenant:adminIdentity.tenant, environment:adminIdentity.environment, organisation:adminIdentity.organisation, url:adminIdentity.url }
   return { established, destination }
 }
 
 function validate(v,pins) {
-  const { destination:d, accounts } = pins
-  need(d && accounts && letters.every(l => accounts[l]),'NO_BINDING')
+  const { destination:d, accounts:boundAccounts } = pins
+  need(d && boundAccounts && letters.every(l => boundAccounts[l]),'NO_BINDING')
   need(pins.settings === extended(v) && d.tenant === v.PA_TENANT_ID && d.environment === v.PA_ENVIRONMENT_ID
     && d.url === v.LT_ORG_URL && GUID.test(d.organisation),mismatch)
   const all = [...ids(v),d.organisation]
   for (const [i,l] of letters.entries()) {
-    const a = accounts[l]
-    need(a.profile === l && a.directory === directory(v)[i] && GUID.test(a.user) &&
-      (a.signin === names(v)[i] || (l === 'C' && a.signin === null)),mismatch)
+    const a = boundAccounts[l]
+    need(a.profile === l && a.directory === directory(v).at(i) && GUID.test(a.user) &&
+      (a.signin === names(v).at(i) || (l === 'C' && a.signin === null)),mismatch)
     all.push(a.user)
   }
-  need(unique(all) && [null,v.LT_C_MAIL].includes(accounts.C.email),mismatch)
+  need(unique(all) && [null,v.LT_C_MAIL].includes(boundAccounts.C.email),mismatch)
 }
 
 async function observe(io,binding) {
@@ -107,10 +107,10 @@ async function observe(io,binding) {
   need(equal(destination,binding.destination),mismatch)
   const v = fresh(io)
   const users = await io.databaseUsers()
-  const accounts = {}
+  const newAccounts = {}
   for (const [i,letter] of letters.entries()) {
     const profile = await io.session(letter)
-    const expected = directory(v)[i]
+    const expected = directory(v).at(i)
     need(profile?.profile === letter && profile.directory === expected && !profile.interrupted &&
       profile.tenant === destination.tenant && (!profile.organisation || profile.organisation === destination.organisation) &&
       (!profile.environment || profile.environment === destination.environment),mismatch)
@@ -120,13 +120,13 @@ async function observe(io,binding) {
     if(io.liveReads) need(profile.user===row.user&&!row.disabled,mismatch)
     need(users.filter(u => u.user === row.user).length === 1,mismatch)
     // Directory identity is fixed. C's new sign-in name can still be propagating.
-    accounts[letter] = { profile:letter, directory:expected, user:row.user, signin:row.signin ?? null }
+    newAccounts[letter] = { profile:letter, directory:expected, user:row.user, signin:row.signin ?? null }
     if (letter === 'C') {
-      if (row.signin !== v.LT_C_SIGNIN) accounts.C.signin = null
-      accounts.C.email = row.email ?? null
+      if (row.signin !== v.LT_C_SIGNIN) newAccounts.C.signin = null
+      newAccounts.C.email = row.email ?? null
     }
   }
-  const pins = { destination, accounts, settings:extended(v) }
+  const pins = { destination, accounts:newAccounts, settings:extended(v) }
   validate(v,pins)
   return pins
 }
@@ -180,23 +180,23 @@ export function checkAuthStrong(raw,words,v) {
   let data
   try { data = JSON.parse(raw.trim()) } catch { throw new Refusal('ACCOUNT') }
   need(!/[a-f0-9]{30}\.?[a-f0-9]{2}|%40/i.test(JSON.stringify(data)+' '+words),'ACCOUNT')
-  const a = data?.account ?? data?.accounts?.[0] ?? data
+  const signedAccount = data?.account ?? data?.accounts?.at(0) ?? data
   const tenant = v.PA_TENANT_ID.toLowerCase()
   const person = v.PA_ADMIN_OBJECT_ID.toLowerCase()
-  const home = a?.homeAccountId?.toLowerCase?.()
+  const home = signedAccount?.homeAccountId?.toLowerCase?.()
   const same = (x,y) => typeof x === 'string' && x.toLowerCase() === y
-  need(same(a?.username ?? a?.email,v.PA_ADMIN_SIGNIN.toLowerCase()) &&
-    (home === person+'.'+tenant || (same(a?.tenantId,tenant) && same(a?.objectId ?? a?.localAccountId,person))) &&
+  need(same(signedAccount?.username ?? signedAccount?.email,v.PA_ADMIN_SIGNIN.toLowerCase()) &&
+    (home === person+'.'+tenant || (same(signedAccount?.tenantId,tenant) && same(signedAccount?.objectId ?? signedAccount?.localAccountId,person))) &&
     (!home || home === person+'.'+tenant),'ACCOUNT')
   for (const [key,want] of [['tenantId',tenant],['objectId',person],['localAccountId',person]]) {
-    if (Object.hasOwn(a,key)) need(same(a[key],want),'ACCOUNT')
+    if (Object.hasOwn(signedAccount,key)) need(same(signedAccount[key],want),'ACCOUNT')
   }
 }
 
-function identity(pins,letter,app) {
-  const a = pins.accounts[letter]
+function identity(pairing,letter,app) {
+  const a = pairing.accounts[letter]
   need(letters.includes(letter) && a && GUID.test(app),'PAIRING')
-  const { tenant,environment,organisation } = pins.destination
+  const { tenant,environment,organisation } = pairing.destination
   return { profile:letter, tenant, environment, organisation, directory:a.directory, user:a.user, app }
 }
 const salted = (row,salt) => digest(salt+'\0'+JSON.stringify(row))
@@ -215,8 +215,8 @@ export function checkPairing(pins,letter,app,observed) {
     need(value === pins.hash,'PAIRING')
     return true
   }
-  const expected = identity(pins,letter,app)
-  need(observed && !observed.interrupted && Object.keys(expected).every(k => observed[k] === expected[k]),'PAIRING')
+  const wantedIdentity = identity(pins,letter,app)
+  need(observed && !observed.interrupted && Object.keys(wantedIdentity).every(k => observed[k] === wantedIdentity[k]),'PAIRING')
   return true
 }
 export async function releaseRace(io,read,release,armed = ['B','C']) {

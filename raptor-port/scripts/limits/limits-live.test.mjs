@@ -663,8 +663,13 @@ test('6a5 sign-in failure leaves the earlier maker and database record intact',a
   const {visit}=await import('./limits-live.mjs')
   const w=prepare(sample()),saved={A:{maker:'prior',data:'prior'}}
   w.store.put('signins',saved)
-  const open=()=>({guard:{hisClick(){}},maker:{goto:async()=>{}}})
-  await assert.rejects(visit(w,{},'signin','A',open,()=>{throw Error('cancelled')}),/cancelled/)
+  const {keepProfile}=await import('./limits-guard-live.mjs')
+  w.policy=readPolicy(w,'A')
+  const open=letter=>keepProfile(w,letter,{pages:()=>[{goto:async()=>{}}]},{hisClick(){}})
+  await assert.rejects(visit(w,new Map(),'signin','A',open,letter=>{
+    assert.equal(letter,'A')
+    throw Error('cancelled')
+  }),/cancelled/)
   assert.deepEqual(w.store.get('signins'),saved)
 })
 
@@ -757,10 +762,16 @@ test('6a6 every environment id and name must match, including after a nested pro
 test('6a7 lost role recovery bounds the measured clock difference and checks the answer',async()=>{
   const {recoverRole}=await import('./limits-tries.mjs')
   for(const [skewMs,answered,age,allowed] of [
-    [3000,500,-999,false],[3000,503,-1000,true],[-3000,500,5000,true],[-3000,503,5001,false],
-    [120000,undefined,-118000,true],[-120000,undefined,122000,true],
+    [{low:2000,high:3000},500,-1699,false],[{low:2000,high:3000},500,-1700,true],
+    [{low:-120000,high:0},500,1300,true],[{low:-120000,high:1},500,-5000,false],
+    [{low:119000,high:120000},500,-118700,true],[{low:119000,high:120001},500,-120001,false],
+    [{low:-120001,high:-119001},500,-1000,false],[{low:0,high:NaN},500,-1000,false],
+    [3000,500,-999,false],[{low:2000,high:3000},500,-1000,false],[3000,503,-1000,false],[-3000,500,5000,false],[-3000,503,5001,false],
+    [3000,503,-1700,true],[-3000,500,4300,true],
+    [120000,undefined,-118000,false],[-120000,undefined,122000,false],
+    [120000,undefined,-118700,true],[-120000,undefined,121300,true],
     [120001,undefined,-120001,false],[-120001,undefined,-1000,false],
-    [0,204,-1000,true],[0,299,2000,true],[0,300,-1000,false],[0,199,-1000,false],
+    [0,204,-1000,true],[0,299,2000,false],[0,299,1300,true],[0,300,-1000,false],[0,199,-1000,false],
     [0,499,-1000,false],[NaN,undefined,-1000,false]]){
     const w=sample(),role=permissionTable().roles.own,t={kind:'role',name:role.name,data:role.rights}
     await approve(w)

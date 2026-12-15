@@ -34,12 +34,78 @@ async function measure(fraction,delay=0) {
 }
 
 test('M1: matching clocks and simultaneous timestamps cannot prove delivery',async()=>{
-  assert.equal((await measure(0)).deliveryTime,'unmeasured')
-  assert.equal((await measure(900)).deliveryTime,'unmeasured')
+  assert.deepEqual((await measure(0)).deliveryTime,{low:-1000,high:0})
+  assert.deepEqual((await measure(900)).deliveryTime,{low:-100,high:900})
 })
 
 test('M1: the sample fraction must not inflate a known two-second arrival',async()=>{
   const o=await measure(900,2000)
   assert.equal(o.deliveryTime,2000)
-  assert.ok([2000,'unmeasured'].includes(o.arrivals[0]),String(o.arrivals[0]))
+  assert.deepEqual(o.arrivals[0],{low:1900,high:2900})
+})
+
+test('6a9 the first identity sample spans both the trip and the whole second',async()=>{
+  for(const [sent,received,want] of [[10900,11150,{low:-1150,high:100}],[NaN,11000,NaN],
+    [10000,NaN,NaN],[11000,10000,NaN],[undefined,11000,NaN]]) {
+    const w=prepare(sample()),p=readPolicy(w,'A')
+    let pc=sent
+    w.now=()=>pc
+    w.store.put('lookAddress',addressKey(w))
+    const page={url:()=>values.url,async evaluate(){
+      const req={method:()=>'GET',url:()=>fixtures.WhoAmI.url,headers:()=>({}),postData:()=>null}
+      const info=p.check(req,false)
+      pc=received
+      await p.reply(info,{status:()=>200,headers:()=>({date:new Date(10000).toUTCString()})})
+      return w.replies.WhoAmI
+    }}
+    p.dataSignin(page,values.url)
+    await p.database(page,fixtures.WhoAmI,'WhoAmI')
+    assert.deepEqual(p.skew(),want)
+    pc=received
+    await p.database(page,fixtures.WhoAmI,'WhoAmI')
+    assert.deepEqual(p.skew(),want)
+  }
+})
+
+test('6a9 same clock shift for all 151 saves, including mixed sources',async()=>{
+  for(const mode of ['dispatch','mixed','early','late']) {
+    const rows=[],messages=[]
+    let pc=10000
+    const {observations:o}=await scripts.M1({now:()=>pc,skewMs:{low:-900,high:100},messages,
+      create:(table,title)=>({table,data:{title}}),
+      write(a,row){
+        const sentAt=pc
+        rows.push(row)
+        const exact=mode==='mixed'&&rows.length===1
+        const delay=exact?2200:mode==='early'?-901:mode==='late'?3100:2000
+        messages.unshift({recipient:'C',text:row.data.title,at:pc+delay})
+        pc+=3000
+        return {status:'success',row,sentAt,createdon:exact?new Date(sentAt).toISOString():undefined}
+      },
+      fresh:()=>rows[0],reopen(){},scan:()=>rows,flowEvidence:(active,actor,[m])=>m.text})
+    assert.deepEqual(o.evidence,rows.map(r=>r.data.title))
+    assert.deepEqual(o.arrivals[0],mode==='mixed'?{low:2100,high:3100}:
+      mode==='early'?{low:-1001,high:-1}:mode==='late'?{low:3000,high:4000}:{low:1900,high:2900})
+    if(mode==='early'||mode==='late') {
+      assert.deepEqual([o.delays.at(-1),o.deliveryTime,o.deliverySpread],Array(3).fill('unmeasured'))
+    } else {
+      assert.deepEqual(o.delays.at(-1),{low:1900,high:2900})
+      assert.deepEqual(o.deliveryTime,{low:mode==='mixed'?2200:1900,high:2900})
+      assert.deepEqual(o.deliverySpread,mode==='mixed'?{low:0,high:700}:0)
+    }
+  }
+})
+
+test('6a9 equal Microsoft timestamps have an exact zero difference',async()=>{
+  const rows=[],messages=[],pc=10000
+  const {observations:o}=await scripts.M1({now:()=>pc,skewMs:{low:-900,high:100},messages,
+    create:(table,title)=>({table,data:{title}}),
+    write(a,row){
+      rows.push(row)
+      messages.push({recipient:'C',text:row.data.title,at:pc})
+      return {status:'success',row,createdon:new Date(pc).toISOString()}
+    },
+    fresh:()=>rows[0],reopen(){},scan:()=>rows,flowEvidence(){}})
+  assert.deepEqual(o.delays,Array(151).fill(0))
+  assert.deepEqual([o.deliveryTime,o.deliverySpread],[0,0])
 })

@@ -11,7 +11,7 @@ export const cfg = 'power.config.json'
 export const conf = { environmentId: id(1), buildPath: './dist', displayName: 'Talon limits' }
 export const app = { id: id(20), name: 'Talon limits', owner: id(3), version: '1', modified: 1 }
 const hash = b => createHash('sha256').update(b).digest('hex')
-export const fileHash = files => hash(JSON.stringify(Object.entries(files).sort().map(([k,v]) => [k, hash(v)])))
+export const fileHash = contents => hash(JSON.stringify(Object.entries(contents).sort().map(([k,v]) => [k, hash(v)])))
 export const trial = {
   PA_ENVIRONMENT_ID: id(1), PA_TENANT_ID: id(2), PA_ADMIN_OBJECT_ID: id(3), PA_MEMBER_OBJECT_ID: id(4),
   PA_ADMIN_SIGNIN: mail('one'), LT_HOSTING_APP_ID: id(6), LT_ORG_URL: url, LT_C_OBJECT_ID: id(5),
@@ -42,7 +42,7 @@ export function world() {
     directory: id(3+i), user: id(10+i), signin: mail(name), email: mail(i === 2 ? 'inbox' : name),
   }))
   const privateValues = { ...trial }
-  const configOf = files => new Map(Object.entries(files)).get(cfg)
+  const configOf = inputs => new Map(Object.entries(inputs)).get(cfg)
   const putConfig = value => Object.assign(files,Object.fromEntries([[cfg,JSON.stringify(value)]]))
   const files = {}, source = { 'src/main.ts': 'reviewed', 'index.html': '<main></main>' }
   const apps = [{ ...app, id: id(6), name: 'Hosting' }, { ...app, id: id(8), name: 'Existing' }]
@@ -76,14 +76,14 @@ export function world() {
     log: line => logs.push(line), save: data => results.push(data),
     async run(tool,args,opts) {
       const ok = { status: 0, stdout: '', stderr: '' }
-      if (args[0] === 'auth') {
+      if (args.at(0) === 'auth') {
         const json = args.includes('--json')
         events.push(json ? 'json' : 'words')
         return { ...ok, stdout: json ? JSON.stringify(io.auth) : io.words }
       }
       events.push('send')
       sends.push({ args, opts })
-      const op = args[1] === 'add' ? args[2] : args[1]
+      const op = args.at(1) === 'add' ? args.at(2) : args.at(1)
       if (io.before) {
         const reply = await io.before(op, args)
         if (reply) return reply
@@ -126,10 +126,10 @@ export async function staged(end = 'approve-generated') {
   if (end !== 'empty') {
     for (const args of [['init'],['bring-in'], ...tables.map(t => ['add-table', t]), ['add-identity-query'],
       ['approve-generated'],['push','--first'],['verify']]) {
-      if (args[0] === 'approve-generated') w.approve = () => true
+      if (args.at(0) === 'approve-generated') w.approve = () => true
       const r = await w.command(...args)
-      if (r.status !== 'DONE') throw new Error('fixture failed at '+args[0]+' '+r.code)
-      if (args[0] === end) break
+      if (r.status !== 'DONE') throw new Error('fixture failed at '+args.at(0)+' '+r.code)
+      if (args.at(0) === end) break
     }
   }
   w.reset()

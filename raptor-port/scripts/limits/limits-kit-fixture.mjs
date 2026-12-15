@@ -41,9 +41,9 @@ const deps=['Sample.Core','Sample.Auth','Newtonsoft.Json','Sample.Sub','Sample.P
 }))
 const baseTarget={tenant:id(2),environment:id(1),url:'https://practice.example.invalid'}
 const target=JSON.stringify(baseTarget)
-function installed(w) {
-  w.live.table=tables.map((name,i)=>({name,id:id(50+i)}))
-  for(const [i,k] of ['publisher','solution'].entries()) w.live[k].push({id:id(60+i),name:names[k]})
+function installed(fixtureWorld) {
+  fixtureWorld.live.table=tables.map((name,i)=>({name,id:id(50+i)}))
+  for(const [i,k] of ['publisher','solution'].entries()) fixtureWorld.live[k].push({id:id(60+i),name:names[k]})
 }
 async function fixture(){
   const w=world()
@@ -51,9 +51,10 @@ async function fixture(){
   w.paths.tools=host
   const files={'code/sample.csproj':'project','code/sample.cs':'source','tools/dotnet.exe':'runtime',
     'tools/owned.ps1':'approved'}
-  files[spec.tables]=JSON.stringify(definitions)
-  files[spec.target]=target
-  files[spec.names]=JSON.stringify(names)
+  const {names:namesFile,tables:tablesFile,lock:lockFile,binary:binaryFile,target:targetFile}=spec
+  files[tablesFile]=JSON.stringify(definitions)
+  files[targetFile]=target
+  files[namesFile]=JSON.stringify(names)
   const privateSpec=structuredClone(spec)
   privateSpec.toolTree=fingerprint([['tools/dotnet.exe',digest('runtime')],['tools/owned.ps1',digest('approved')]])
   const record=(key,value)=>w.store.put(key,value)
@@ -76,11 +77,11 @@ async function fixture(){
       if(cmd==='--list-sdks') stdout='10.0.1 ['+host+'/tools/sdk]'
       if(cmd==='--list-runtimes') stdout=w.runtime??'Microsoft.NETCore.App 8.0.9 ['+host+'/tools/shared/Microsoft.NETCore.App]'
       if(cmd==='restore') {
-        files[spec.lock]=JSON.stringify({dependencies:{sample:Object.fromEntries((w.locked??deps)
+        files[lockFile]=JSON.stringify({dependencies:{sample:Object.fromEntries((w.locked??deps)
           .map(x=>[x.name,{resolved:x.version}]))}})
         Object.assign(files,{'.nuget/cache/package':'checked'})
       }
-      if(cmd==='build') files[spec.binary]='program'
+      if(cmd==='build') files[binaryFile]='program'
       if([modes.look,modes.make,modes.after].includes(cmd)){
         if(!w.saved) w.triesDefault=true
         if(w.expired || (!w.saved&&!args.includes(spec.box))) return {status:1,stdout:spec.needed}
@@ -147,7 +148,7 @@ export async function boxed(t,folder) {
     assert.equal(dirname(resolve(folder)),resolve(tmpdir()))
     const batch={by:'Opus',date:'2026-12-15',partial:removalOrder,
       toldHim:{date:'2026-12-15',message:'All five may need manual removal.'},
-      ...Object.fromEntries(removalOrder.map(k=>[k,'delete '+k.split(':')[0]]))}
+      ...Object.fromEntries(removalOrder.map(k=>[k,'delete '+k.split(':').at(0)]))}
     mkdirSync(join(folder,'removal'))
     writeFileSync(join(folder,'removal','kit-batch.json'),JSON.stringify(batch),{flag:'wx'})
     writeFileSync(join(folder,'route-gate.json'),JSON.stringify(gateRecord('A','the documented interface')),{flag:'wx'})
@@ -177,7 +178,7 @@ export async function boxed(t,folder) {
 async function runChild() {
   const w=await ready('offline')
   w.resetKit()
-  w.store=privateStore(process.argv[2])
+  w.store=privateStore(process.argv.at(2))
   w.approvedToken=w.store.get('approval').token
   delete w.inventoryNow
   delete w.readTables

@@ -31,22 +31,22 @@ export function safePath(name) {
   return typeof name==='string' && name.split('/').every(part=>part && !/[. ]$|[\\:*?"<>|\x00-\x1f]/.test(part)
     && !/^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i.test(part))
 }
-export function rootOf(io) {
-  const folder=io.paths.tools
+export function rootOf(pathsIO) {
+  const folder=pathsIO.paths.tools
   need(/^D:[\\/].+/i.test(folder) && path.normalize(folder).toLowerCase()===
-    path.normalize(io.realpath(folder)).toLowerCase(),'FOLDER')
+    path.normalize(pathsIO.realpath(folder)).toLowerCase(),'FOLDER')
   for(const k of ['stage','project','source','hosting']) {
-    const p=io.paths[k]
-    for(const dir of [p,io.realpath(p)]) need(!isInside(path.normalize(folder),path.normalize(dir))&&
+    const p=pathsIO.paths[k]
+    for(const dir of [p,pathsIO.realpath(p)]) need(!isInside(path.normalize(folder),path.normalize(dir))&&
       !isInside(path.normalize(dir),path.normalize(folder)),'FOLDER')
   }
-  need(!io.parents(folder).some(name=>/^(?:power\.config\.json|Directory\.(?:Build|Packages|Solution)\..*|global\.json|nuget\.config)$/i.test(name)),
+  need(!pathsIO.parents(folder).some(name=>/^(?:power\.config\.json|Directory\.(?:Build|Packages|Solution)\..*|global\.json|nuget\.config)$/i.test(name)),
     'PARENT_CONFIG')
   return folder
 }
 const inside=(name,prefix)=>name.startsWith(prefix+'/')
-export function treeHash(files,prefixes) {
-  return fingerprint(Object.keys(files).filter(k=>prefixes.some(p=>inside(k,p))).sort().map(k=>[k,digest(files[k])]))
+export function treeHash(contents,prefixes) {
+  return fingerprint(Object.keys(contents).filter(k=>prefixes.some(p=>inside(k,p))).sort().map(k=>[k,digest(contents[k])]))
 }
 export function readZones(io,s,pin,phase='run') {
   rootOf(io)
@@ -61,7 +61,7 @@ export function readZones(io,s,pin,phase='run') {
     need(!protectedTrees.some(p=>inside(lower,p.toLowerCase())||lower===p.toLowerCase()) &&
       !Object.keys(s.sources).some(k=>k.toLowerCase()===lower),'ZONE')
   }
-  const files=io.tree()
+  const files=io.tree(),{lock,feed}=s
   need(!Object.keys(files).some(k=>/^(?:Directory\.(?:Build|Packages|Solution)\..*|global\.json|nuget\.config)$/i.test(k)),'PARENT_CONFIG')
   const forbidden=new Set(['power.config.json','package.json','node_modules',...s.forbidden].map(x=>x.toLowerCase()))
   for(const name of Object.keys(files)) {
@@ -80,8 +80,8 @@ export function readZones(io,s,pin,phase='run') {
     !Object.keys(files).some(k=>['bin','obj',s.packages].some(p=>inside(k,p))),'NOT_EMPTY')
   if(pin) {
     need(pin.spec===fingerprint(s),'SOURCE_CHANGED')
-    need(pin.packages===packages && files[s.lock] && digest(files[s.lock])===pin.lock,'PACKAGE_CHANGED')
-    need(pin.feed===digest(files[s.feed]??''),'ZONE')
+    need(pin.packages===packages && files[lock] && digest(files[lock])===pin.lock,'PACKAGE_CHANGED')
+    need(pin.feed===digest(files[feed]??''),'ZONE')
     if(phase==='run') need(pin.program===program && Object.hasOwn(files,s.binary),'PROGRAM_CHANGED')
   }
   return {files,packages,program}
@@ -130,7 +130,7 @@ export async function runDirect(program,args,{cwd,env,interactive=false,timeout=
       if(failed) return
       size+=Buffer.byteLength(chunk)
       if(size>16*1024*1024) {failed=true;stop();return}
-      if(interactive) process[key].write(chunk)
+      if(interactive) (key==='stdout'?process.stdout:process.stderr).write(chunk)
       output[key]+=chunk
     })
     child.on('error',()=>{failed=true})
@@ -145,7 +145,7 @@ export async function runDirect(program,args,{cwd,env,interactive=false,timeout=
 // from settings, profile selection or child diagnostics in the result.
 export function windowsRead(args,run=spawnSync,values) {
   need(Array.isArray(args)&&args.length===1,'ARGUMENTS')
-  const word=args[0]
+  const word=args.at(0)
   need(word==='/status'||word==='/ListAccounts','ARGUMENTS')
   const code=word==='/status'?'WINDOWS_DEFAULT_CHANGED':'REMOVAL_INTERRUPTED'
   let result
@@ -162,19 +162,19 @@ export function listed(text,{PA_ADMIN_OBJECT_ID:admin,PA_TENANT_ID:tenant}) {
   need(GUID.test(admin)&&GUID.test(tenant)&&typeof text==='string','FORM')
   const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
   let i=0,found=false
-  need(lines[i++]==='Call ListAccounts to list WAM accounts from the current user profile.','FORM')
+  need(lines.at(i++)==='Call ListAccounts to list WAM accounts from the current user profile.','FORM')
   for(const label of ['User accounts:','Application accounts:']) {
-    need(lines[i++]===label,'FORM')
+    need(lines.at(i++)===label,'FORM')
     let count=0
     while(lines[i]?.startsWith('Account:')) {
-      const match=/^Account: u:([a-f\d-]+)\.([a-f\d-]+), user: [^,\s]+, authority: https:\/\/login\.microsoftonline\.com\/([a-f\d-]+)\.$/i.exec(lines[i++])
+      const match=/^Account: u:([a-f\d-]+)\.([a-f\d-]+), user: [^,\s]+, authority: https:\/\/login\.microsoftonline\.com\/([a-f\d-]+)\.$/i.exec(lines.at(i++))
       need(match&&match.slice(1).every(x=>GUID.test(x)),'FORM')
       const [person,org,authority]=match.slice(1).map(x=>x.toLowerCase())
       need(org===authority,'FORM')
       if(person===admin.toLowerCase()&&org===tenant.toLowerCase()) found=true
       count++
     }
-    need(lines[i++]==='Accounts found: '+count+'.','FORM')
+    need(lines.at(i++)==='Accounts found: '+count+'.','FORM')
   }
   need(i+1===lines.length&&/^Default account: [a-f\d]{32}, user: [^,\s]+$/i.test(lines[i]),'FORM')
   return found
@@ -198,7 +198,7 @@ export function diskKit(folder,results) {
       }
     },
     tree(){
-      const result=Object.create(null)
+      const treeFiles=Object.create(null)
       function walk(dir,prefix){
         for(const name of readdirSync(dir)){
           const file=path.join(dir,name),key=prefix+name
@@ -209,12 +209,12 @@ export function diskKit(folder,results) {
             walk(file,key+'/')
           } else {
             need(stat.isFile() && stat.nlink===1,'ZONE')
-            result[key]=readFileSync(file)
+            treeFiles[key]=readFileSync(file)
           }
         }
       }
       walk(root,'')
-      return result
+      return treeFiles
     },
     write(name,data){
       need(safePath(name),'ZONE')

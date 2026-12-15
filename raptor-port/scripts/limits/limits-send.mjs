@@ -15,7 +15,7 @@ import { canonical, sweep, outcome, privateNote } from './limits-privacy.mjs'
 
 const config = 'power.config.json'
 const addFile=(name,data)=>Object.fromEntries([[name,data]])
-const fileAt = (files,path) => files[path]
+const fileAt = (fileMap,path) => fileMap[path]
 const configOf = files => fileAt(files,config)
 const title = 'Talon limits'
 const buildPath = './dist'
@@ -26,18 +26,18 @@ const callable = ['C1','C3']
 // The offline examples and their dependencies are reviewed together. A
 // different generator output requires a new review of the data file.
 import manifest from './limits-generated.json' with {type:'json'}
-const expected=Object.fromEntries(Object.entries(manifest).map(([a,files])=>[a,Object.keys(files)]))
+const expected=Object.fromEntries(Object.entries(manifest).map(([a,group])=>[a,Object.keys(group)]))
 const shared='.power/appschemas/dataSourcesInfo.ts'
 const sequence=[...additions,...callable]
 // Only reviewed slots can introduce private values, and only in the
 // checked generator output. The served build still gets the full sweep.
-export function generatedText(text,pins,ref,app) {
+export function generatedText(text,fields,ref,app) {
   need(typeof text==='string'&&!/:\/\/|[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}|[a-f\d]{30}\.?[a-f\d]{2}/i.test(canonical(text)),'GENERATED')
-  const slots=new Map([['url',pins?.destination.url],['environment',pins?.destination.environment],
-    ['organisation',pins?.destination.organisation],['tenant',pins?.destination.tenant],
-    ['hosting',pins?.values.LT_HOSTING_APP_ID],['app',app],['flow',ref]])
+  const slots=new Map([['url',fields?.destination.url],['environment',fields?.destination.environment],
+    ['organisation',fields?.destination.organisation],['tenant',fields?.destination.tenant],
+    ['hosting',fields?.values.LT_HOSTING_APP_ID],['app',app],['flow',ref]])
   for(const letter of ['A','B','C']) for(const field of ['user','directory'])
-    slots.set(letter+'.'+field,pins?.accounts[letter][field])
+    slots.set(letter+'.'+field,fields?.accounts[letter][field])
   const filled=text.replace(/\{\{([\w.]+)\}\}/g,(_,key)=>{
     if(key==='flowDigest'&&GUID.test(ref)) return Buffer.from(digest(ref),'hex').toString('base64url')
     const value=slots.get(key)
@@ -50,16 +50,18 @@ export function generatedText(text,pins,ref,app) {
 export function generatedFiles(a,ref,added=sequence.slice(0,sequence.indexOf(a)+1),pins,app) {
   need(Object.hasOwn(manifest,a)&&added.at(-1)===a&&new Set(added).size===added.length&&
     added.every(k=>Object.hasOwn(manifest,k))&&(!callable.includes(a)||GUID.test(ref)),'GENERATED')
-  const files={...manifest[a]}
+  const generatedSet={...manifest[a]}
   // Each reviewed fragment contributes one source in installation order.
   const fragments=added.map(k=>fileAt(manifest[k],shared))
-  Object.assign(files,addFile(shared,'export const dataSourcesInfo = { '+fragments.join(', ')+' };\n'))
-  return Object.fromEntries(Object.entries(files).map(([name,text])=>[name,generatedText(text,pins,ref,app)]))
+  Object.assign(generatedSet,addFile(shared,'export const dataSourcesInfo = { '+fragments.join(', ')+' };\n'))
+  return Object.fromEntries(Object.entries(generatedSet).map(([name,text])=>[name,generatedText(text,pins,ref,app)]))
 }
 export function serviceSource(a,ref) {
-  return generatedFiles(a,ref)[expected[a].find(name=>name.startsWith('generated/services/'))]
+  const services=generatedFiles(a,ref)
+  const file=expected[a].find(name=>name.startsWith('generated/services/'))
+  return services[file]
 }
-const hashFiles = files => fingerprint(Object.entries(files).sort().map(([name,data]) => [name,digest(data)]))
+const hashFiles = contents => fingerprint(Object.entries(contents).sort().map(([name,data]) => [name,digest(data)]))
 const bytes = value => typeof value === 'string' ? value : new TextDecoder('utf8',{ fatal:true }).decode(value)
 const flatId = v => canonical(v).replace(/[.{}-]/g,'')
 const change = 'CONFIG_CHANGED'
@@ -78,17 +80,17 @@ function argsOf(argv) {
 export const wrongDestination = (result,expectedCode) => result?.status === 'STOPPED' &&
   ['APP_EXISTS','APP_ID_NOT_FROM_INIT','HOSTING_ID','ENVIRONMENT'].includes(expectedCode) && result.code === expectedCode
 
-function folders(io) {
+function folders(folderIO) {
   const resolve = p => {
     need(typeof p === 'string' && path.isAbsolute(p),'FOLDER')
-    return path.normalize(io.realpath(path.normalize(p)))
+    return path.normalize(folderIO.realpath(path.normalize(p)))
   }
-  const declared = path.normalize(io.paths.stage)
+  const declared = path.normalize(folderIO.paths.stage)
   const stage = resolve(declared)
-  const others = ['project','hosting','source','tools'].map(k => resolve(io.paths[k]))
+  const others = ['project','hosting','source','tools'].map(k => resolve(folderIO.paths[k]))
   need(!others.some(p => isInside(declared,p) || isInside(stage,p) || isInside(p,stage)) &&
     stage !== path.parse(stage).root,'FOLDER')
-  need(io.parents(stage) === false,'PARENT_CONFIG')
+  need(folderIO.parents(stage) === false,'PARENT_CONFIG')
   return [stage,...others]
 }
 
@@ -102,8 +104,9 @@ function hosting(io,v) {
 // made-up fixture. JSON.parse alone hides a duplicate key's first value.
 function parseConfig(text,pins) {
   need(typeof text === 'string',change)
-  let c
-  try { c = JSON.parse(text) } catch { throw new Refusal(change) }
+  let parsed
+  try { parsed = JSON.parse(text) } catch { throw new Refusal(change) }
+  const configRecord=parsed,c=configRecord
   need(c && typeof c==='object' && !Array.isArray(c),change)
   const keys = [...text.matchAll(/"((?:[^"\\]|\\.)*)"\s*:/g)]
   const whole = JSON.stringify(c)
@@ -114,13 +117,13 @@ function parseConfig(text,pins) {
   if ('environmentUrl' in c) need(c.environmentUrl === pins.destination.url,'ADDRESS')
   if ('displayName' in c) need(c.displayName === title,change)
   const known = ['environmentId','buildPath','displayName','environmentUrl','appId']
-  for (const key of Object.keys(c)) if (!known.includes(key)) {
-    const s = canonical(JSON.stringify([key,c[key]]))
+  for (const key of Object.keys(configRecord)) if (!known.includes(key)) {
+    const s = canonical(JSON.stringify([key,configRecord[key]]))
     need(!s.includes('://'),'ADDRESS')
     need(!/[\da-f]{32}/.test(flatId(s)),'UNKNOWN_ID')
     throw new Refusal(change)
   }
-  need(keys.length === Object.keys(c).length && (!c.appId || (typeof c.appId === 'string' && GUID.test(c.appId))),change)
+  need(keys.length === Object.keys(configRecord).length && (!c.appId || (typeof c.appId === 'string' && GUID.test(c.appId))),change)
   return c
 }
 
@@ -135,9 +138,9 @@ function checkTarget(c,s,apps) {
     need((c.appId || null) === (s.initialId || null),'APP_ID_NOT_FROM_INIT')
   }
 }
-function sameSource(files,s) {
-  if (s.source) for (const [k,h] of Object.entries(s.source)) {
-    need(Object.hasOwn(files,k) && digest(files[k]) === h,'SOURCE_CHANGED')
+function sameSource(localFiles,sourceState) {
+  if (sourceState.source) for (const [k,h] of Object.entries(sourceState.source)) {
+    need(Object.hasOwn(localFiles,k) && digest(localFiles[k]) === h,'SOURCE_CHANGED')
   }
 }
 function clean(tree) {
@@ -156,36 +159,37 @@ function recorded(io,state,tree) {
   state.config = digest(configOf(after.files))
   io.store.put('state',state)
 }
-function reviewed(io,s,tree) {
+function reviewed(io,reviewState,priorTree) {
   const r = io.review
-  const source = io.reviewed()
-  clean(source)
-  need(!s.source && source.head && r.head === source.head && r.digest === hashFiles(source.files),'SOURCE_CHANGED')
+  const reviewedSource = io.reviewed()
+  clean(reviewedSource)
+  need(!reviewState.source && reviewedSource.head && r.head === reviewedSource.head && r.digest === hashFiles(reviewedSource.files),'SOURCE_CHANGED')
   const seen = new Set()
-  s.source = {}
-  for (const [k,data] of Object.entries(source.files)) {
+  const reviewedFiles = {}
+  reviewState.source = reviewedFiles
+  for (const [k,data] of Object.entries(reviewedSource.files)) {
     const name = k.toLowerCase()
     need(readableName(k) && name !== config && !name.startsWith('generated/') && !name.startsWith('descriptions/')
       && !seen.has(name) && name !== '__proto__','SOURCE_CHANGED')
     seen.add(name)
-    for (const old of Object.keys(tree.files)) if (old.toLowerCase() === name) {
+    for (const old of Object.keys(priorTree.files)) if (old.toLowerCase() === name) {
       need(old === k && r.replace.includes(k),'SOURCE_CHANGED')
     }
-    s.source[k] = digest(data)
+    reviewedFiles[k] = digest(data)
   }
   need(seen.size > 0,'SOURCE_CHANGED')
-  const wanted = hashFiles({ ...tree.files,...source.files })
-  io.copy(source.files)
+  const wanted = hashFiles({ ...priorTree.files,...reviewedSource.files })
+  io.copy(reviewedSource.files)
   const copied = io.git()
-  need(copied.head === tree.head && hashFiles(copied.files) === wanted,'SOURCE_CHANGED')
-  sameSource(copied.files,s)
-  recorded(io,s,copied)
+  need(copied.head === priorTree.head && hashFiles(copied.files) === wanted,'SOURCE_CHANGED')
+  sameSource(copied.files,reviewState)
+  recorded(io,reviewState,copied)
 }
 
-function policy(io,pins,s) {
-  return { values:[...Object.values(pins.values),pins.destination.organisation,
-    ...Object.values(pins.accounts).map(a => a.user),s.pin,s.initialId].filter(Boolean),
-    short:signinDomain(pins.values).split('.')[0], refuse:io.refuse }
+function policy(io,policyPins,s) {
+  return { values:[...Object.values(policyPins.values),policyPins.destination.organisation,
+    ...Object.values(policyPins.accounts).map(a => a.user),s.pin,s.initialId].filter(Boolean),
+    short:signinDomain(policyPins.values).split('.').at(0), refuse:io.refuse }
 }
 // The caller supplies only a try name. Pin the ledger identity through
 // generation, re-approval and every subsequent send.
@@ -199,73 +203,73 @@ function flowId(io,name) {
   }
   return row.id
 }
-function checkPins(s,files,pins) {
+function checkPins(s,files,binding) {
   const app=s.pin||s.created
   const raw=fileAt(files,pinFile)
   need(app&&s.pins?.app===app&&digest(raw??'')===s.pins.digest,'PAIRING')
   const text=bytes(raw)
-  const values=JSON.parse(text.slice('export default '.length))
-  need(text==='export default '+JSON.stringify(values)&&equal(Object.keys(values),['A','B','C']),'PAIRING')
+  const pinValues=JSON.parse(text.slice('export default '.length))
+  need(text==='export default '+JSON.stringify(pinValues)&&equal(Object.keys(pinValues),['A','B','C']),'PAIRING')
   for(const profile of ['A','B','C']) {
-    const {directory,user}=pins.accounts[profile]
-    const {tenant,environment,organisation}=pins.destination
-    checkPairing(values[profile],profile,app,{profile,directory,user,tenant,environment,organisation,app})
+    const {directory,user}=binding.accounts[profile]
+    const {tenant,environment,organisation}=binding.destination
+    checkPairing(pinValues[profile],profile,app,{profile,directory,user,tenant,environment,organisation,app})
   }
 }
-function localAddition(io,op,s,tree,pins) {
-  need(s.source&&!s.approved,'NOT_APPROVED')
+function localAddition(io,op,additionState,tree,pins) {
+  need(additionState.source&&!additionState.approved,'NOT_APPROVED')
   let name,data
   if(op==='refit') {
     name='data.mjs'
-    const source=io.reviewed(),review=io.review
-    clean(source)
-    const prior=fileAt(s.source,name),replacement=fileAt(source.files,name)
-    need(source.head&&source.head===review.head&&review.digest===hashFiles(source.files)&&
-      prior&&equal(Object.keys(source.files).sort(),Object.keys(s.source).sort())&&
-      Object.entries(source.files).every(([k,value])=>k===name||digest(value)===s.source[k]),'SOURCE_CHANGED')
+    const refitSource=io.reviewed(),review=io.review
+    clean(refitSource)
+    const prior=fileAt(additionState.source,name),replacement=fileAt(refitSource.files,name)
+    need(refitSource.head&&refitSource.head===review.head&&review.digest===hashFiles(refitSource.files)&&
+      prior&&equal(Object.keys(refitSource.files).sort(),Object.keys(additionState.source).sort())&&
+      Object.entries(refitSource.files).every(([k,value])=>k===name||digest(value)===additionState.source[k]),'SOURCE_CHANGED')
     data=replacement
     need(digest(data)!==prior,'SOURCE_CHANGED')
-    Object.assign(s.source,addFile(name,digest(data)))
+    Object.assign(additionState.source,addFile(name,digest(data)))
   } else {
-    const app=s.pin||s.created
+    const app=additionState.pin||additionState.created
     need(app&&app===JSON.parse(configOf(tree.files)).appId,'PUBLISH_PATH')
-    need(!s.pins&&additions.every(a=>s.added.includes(a)),'INCOMPLETE')
+    need(!additionState.pins&&additions.every(a=>additionState.added.includes(a)),'INCOMPLETE')
     name=pinFile
     const values=Object.fromEntries(['A','B','C'].map(l=>[l,pagePin(pins,l,app)]))
     data='export default '+JSON.stringify(values)
-    s.pins={app,digest:digest(data)}
+    additionState.pins={app,digest:digest(data)}
   }
-  need(equal(current(io),pins)&&!s.approved,'STATE_MISMATCH')
+  need(equal(current(io),pins)&&!additionState.approved,'STATE_MISMATCH')
   const addition=addFile(name,data)
   const expectedHash=hashFiles({...tree.files,...addition})
   io.copy(addition)
   const after=io.git()
   need(after.local&&after.head===tree.head&&hashFiles(after.files)===expectedHash,'UNEXPECTED_FILE')
-  generated(io,s,after.files,pins)
-  recorded(io,s,after)
+  generated(io,additionState,after.files,pins)
+  recorded(io,additionState,after)
 }
-function generated(io,s,files,pins) {
-  sameSource(files,s)
+function generated(io,generation,generatedFilesByName,pins) {
+  sameSource(generatedFilesByName,generation)
   // The generator can rewrite a shared dependency with each addition.
   // Check each step, retaining only the latest reviewed text for each path.
   const accepted=Object.create(null)
   const added=[]
-  for(const a of s.added) {
+  for(const a of generation.added) {
     added.push(a)
     const ref=callable.includes(a)?flowId(io,a):undefined
-    if(ref) need(ref===s.flows?.[a],'GENERATED')
-    Object.assign(accepted,generatedFiles(a,ref,added,pins,s.pin??s.initialId))
+    if(ref) need(ref===generation.flows?.[a],'GENERATED')
+    Object.assign(accepted,generatedFiles(a,ref,added,pins,generation.pin??generation.initialId))
   }
   const planned=Object.keys(accepted)
-  if(s.pins) {
-    checkPins(s,files,pins)
+  if(generation.pins) {
+    checkPins(generation,generatedFilesByName,pins)
     planned.push(pinFile)
   }
-  const others = Object.keys(files).filter(k => k !== config && !Object.hasOwn(s.source,k))
+  const others = Object.keys(generatedFilesByName).filter(k => k !== config && !Object.hasOwn(generation.source,k))
   need(equal(others.sort(),planned.sort()),'UNEXPECTED_FILE')
   const check = {}
   for (const [name,body] of Object.entries(accepted)) {
-    const raw = bytes(files[name])
+    const raw = bytes(generatedFilesByName[name])
     // Recognise a complete output form, not a name in a comment. These
     // narrow shapes must be extended from reviewed made-up captures when
     // the generator first runs. Unknown code cannot earn approval.
@@ -278,25 +282,25 @@ function generated(io,s,files,pins) {
     // Exact equality and the literal check above establish the origin
     // of these substitutions. Do not exempt any other private value.
     let reviewed=raw.replaceAll(pins.destination.url,'')
-    for(const value of [...policy(io,pins,s).values,...Object.values(s.flows??{})])
+    for(const value of [...policy(io,pins,generation).values,...Object.values(generation.flows??{})])
       if(GUID.test(value)) reviewed=reviewed.replaceAll(value,'')
     check[name]=reviewed
   }
-  need(sweep(check,policy(io,pins,s)).length === 0,'GENERATED')
+  need(sweep(check,policy(io,pins,generation)).length === 0,'GENERATED')
 }
-function checkWrites(io,s,tree,after,addition,pins) {
-  sameSource(after.files,s)
+function checkWrites(io,s,initialTree,changedTree,addition,pins) {
+  sameSource(changedTree.files,s)
   const permitted = [config,...expected[addition]]
-  for (const k of new Set([...Object.keys(tree.files),...Object.keys(after.files)])) {
-    if (!equal(tree.files[k],after.files[k])) need(permitted.includes(k),'UNEXPECTED_FILE')
+  for (const k of new Set([...Object.keys(initialTree.files),...Object.keys(changedTree.files)])) {
+    if (!equal(initialTree.files[k],changedTree.files[k])) need(permitted.includes(k),'UNEXPECTED_FILE')
   }
   s.added.push(addition)
-  generated(io,s,after.files,pins)
+  generated(io,s,changedTree.files,pins)
 }
-function inspectBuild(io,pins,s,files) {
-  need(files && Object.hasOwn(files,'index.html') && Object.keys(files).every(readableName),'PRIVATE_BUILD')
-  const hits = sweep(files,policy(io,pins,s))
-  for (const [name,data] of Object.entries(files)) {
+function inspectBuild(io,pins,s,buildFiles) {
+  need(buildFiles && Object.hasOwn(buildFiles,'index.html') && Object.keys(buildFiles).every(readableName),'PRIVATE_BUILD')
+  const hits = sweep(buildFiles,policy(io,pins,s))
+  for (const [name,data] of Object.entries(buildFiles)) {
     if (hits.some(hit => hit.file === name && hit.kind === 'BINARY')) continue
     const address = new URL(pins.destination.url).hostname
     need(!canonical(name+' '+bytes(data)).includes(address),'ADDRESS_IN_BUILD')
@@ -328,8 +332,8 @@ function delta(io,before,after,v,id,operation) {
   const matches = fresh.filter(a => ours(a,v))
   ledger(io,matches,operation)
   need(before.every(a => equal(a,find(after,a.id))) && fresh.length <= 1,'APP_DELTA')
-  if (fresh.length) need(matches.length === 1 && fresh[0].id === id?.toLowerCase(),'APP_DELTA')
-  return fresh[0]
+  if (fresh.length) need(matches.length === 1 && fresh.at(0).id === id?.toLowerCase(),'APP_DELTA')
+  return fresh.at(0)
 }
 function ensureInventory(s,apps,v) {
   if (!s.inventory) return
@@ -404,34 +408,34 @@ function reconcile(io,s,j,apps,tree,raw,pins) {
 
 // Tool arguments are exclusively constants, checked table names and bound
 // identifiers. No private address or free text is passed to a shell.
-function toolArgs({ op,arg },pins) {
+function toolArgs({ op,arg },targetPins) {
   switch (op) {
-    case 'init': return ['app','init','--display-name','"Talon limits"','--environment-id',pins.destination.environment,'--build-path',buildPath]
+    case 'init': return ['app','init','--display-name','"Talon limits"','--environment-id',targetPins.destination.environment,'--build-path',buildPath]
     case 'add-table': return ['app','add','data-source','--connector','dataverse','--table',arg]
     case 'add-identity-query': return ['app','add','dataverse-api','--api-name',query]
-    case 'share': return ['app','share','--principal',pins.accounts[arg].directory,'--access','play']
+    case 'share': return ['app','share','--principal',targetPins.accounts[arg].directory,'--access','play']
     case 'push': return ['app','push','--non-interactive']
     default: throw new Refusal('ARGUMENTS')
   }
 }
-async function prepare(io,pins,paths) {
+async function prepare(tools,pins,paths) {
   const v = pins.values
   let raw
-  try { raw = await io.discover(discoveryUrl(signinDomain(v))) } catch { raw = null }
+  try { raw = await tools.discover(discoveryUrl(signinDomain(v))) } catch { raw = null }
   need(checkDiscovery(raw,v).ok,'DISCOVERY')
-  const found = await io.locate()
+  const found = await tools.locate()
   for (const candidate of found.split(/\r?\n/).filter(Boolean)) {
-    need(!paths.some(p => isInside(candidate,p) || isInside(io.realpath(candidate),p)),'TOOL')
+    need(!paths.some(p => isInside(candidate,p) || isInside(tools.realpath(candidate),p)),'TOOL')
   }
   const tool = pickTool(found,'win32')
   need(tool.path,'TOOL')
-  const env = Object.fromEntries(Object.entries(io.env ?? {}).filter(([key]) =>
+  const env = Object.fromEntries(Object.entries(tools.env ?? {}).filter(([key]) =>
     /^(PATH|SystemRoot|windir|TEMP|TMP|USERPROFILE|LOCALAPPDATA|APPDATA)$/i.test(key)))
   Object.assign(env,{ PA_CLI_ENVIRONMENT_ID:v.PA_ENVIRONMENT_ID, PA_CLI_APP_BUILD_PATH:buildPath,
     PA_CLI_ORG_URL:pins.destination.url, PA_CLI_CLOUD:'public', PA_CLI_TELEMETRY:'off', NO_COLOR:'1' })
-  const runner = io.run
+  const runner = tools.run
   need(typeof runner === 'function','TOOL')
-  const call = args => runner.call(io,'"'+tool.path+'"',args,{ cwd:paths[0],env })
+  const call = args => runner.call(tools,'"'+tool.path+'"',args,{ cwd:paths.at(0),env })
   async function account() {
     try {
       const json = await call(['auth','status','--json'])
@@ -443,10 +447,10 @@ async function prepare(io,pins,paths) {
   return { call,account }
 }
 
-function finishInit(io,s,j,latest,tree,raw,pins) {
+function finishInit(io,s,j,latest,initTree,raw,pins) {
   const c=parseConfig(raw,pins)
-  need(tree.local && !tree.head && configOf(tree.files)===raw,moved)
-  need(newlyListed('',Object.keys(tree.files).join('\n')).every(k=>k===config),'UNEXPECTED_FILE')
+  need(initTree.local && !initTree.head && configOf(initTree.files)===raw,moved)
+  need(newlyListed('',Object.keys(initTree.files).join('\n')).every(k=>k===config),'UNEXPECTED_FILE')
   need(!find(j.before,c.appId),'APP_EXISTS')
   const created=delta(io,j.before,latest,pins.values,c.appId,'init')
   if(created) {
@@ -462,7 +466,7 @@ function finishInit(io,s,j,latest,tree,raw,pins) {
   }
   Object.assign(s,{hosting:pins.values.LT_HOSTING_APP_ID,original:j.before,inventory:latest,settings:j.settings,
     initialId:c.appId||null,initialConfig:digest(raw)})
-  recorded(io,s,tree)
+  recorded(io,s,initTree)
   io.store.put('journal',{...j,status:'done'})
 }
 function verifyBuild(io,ctx) {
@@ -481,7 +485,7 @@ async function send(io,ctx,tool,args) {
     need(equal(ctx.binding,pins),moved)
     hosting(io,pins.values)
     removalReady(io,'app')
-    if(args[1]==='share') removalReady(io,'sharing')
+    if(args.at(1)==='share') removalReady(io,'sharing')
     const state=io.store.get('state')
     if(state?.head) publishPath(io,state)
   }
@@ -530,6 +534,7 @@ async function execute(io,cmd,ctx) {
   hosting(io,v)
   if (op !== 'reconcile') need(j?.status !== 'started',outstanding)
   const tree = io.git()
+  const projectFiles=tree.files
   const raw = io.config()
   ctx.head = tree.head
   ctx.raw=raw
@@ -546,7 +551,7 @@ async function execute(io,cmd,ctx) {
   }
   clean(tree)
   if (op === 'init') {
-    need(!s.head && !tree.head && !raw && !Object.keys(tree.files).length,'NOT_EMPTY')
+    need(!s.head && !tree.head && !raw && !Object.keys(projectFiles).length,'NOT_EMPTY')
   } else {
     const c = parseConfig(raw,pins)
     checkTarget(c,s,apps)
@@ -556,7 +561,8 @@ async function execute(io,cmd,ctx) {
     need(hashFiles(tree.files) === s.tree,moved)
     need(s.settings === fingerprint(pins),moved)
     ensureInventory(s,apps,v)
-    for(const a of s.added.filter(k=>callable.includes(k))) need(flowId(io,a)===s.flows?.[a],'TARGET')
+    const previousFlows=s.flows
+    for(const a of s.added.filter(k=>callable.includes(k))) need(flowId(io,a)===previousFlows?.[a],'TARGET')
   }
 
   if (op==='refit'||op==='add-pins') return localAddition(io,op,s,tree,pins)
@@ -564,8 +570,9 @@ async function execute(io,cmd,ctx) {
   if (op === 'add-flow') {
     need(s.pin && s.verified && equal(s.verified,s.published) && equal(s.verified,s.approved) &&
       !s.approved.inert && !s.added.includes(arg),'NOT_VERIFIED')
-    s.flows={...s.flows}
-    s.flows[arg]=flowId(io,arg)
+    const nextFlows={...s.flows}
+    nextFlows[arg]=flowId(io,arg)
+    s.flows=nextFlows
     need(live||typeof io.addFlow==='function','TOOL')
   } else if (addition) {
     need(s.source && !s.added.includes(addition) && (!s.approved || (s.approved.inert && s.pin)),'INCOMPLETE')
@@ -601,7 +608,7 @@ async function execute(io,cmd,ctx) {
         s.pins&&additions.every(a=>s.added.includes(a))&&(s.pin||s.path==='setup'),'PUBLISH_PATH')
     }
     generated(io,s,tree.files,pins)
-    const folder=path.join(paths[0],'dist')
+    const folder=path.join(paths.at(0),'dist')
     recordLocal(io,{kind:'build',name:'dist',id:folder,operation:'build'})
     const built = await io.build(tree.head)
     inspectBuild(io,pins,s,built)
@@ -647,8 +654,9 @@ async function execute(io,cmd,ctx) {
   }
   // No guessed command-line switches. The offline adapter models just
   // this typed operation, with the same account and staging checks.
-  const args = op==='add-flow' ? live?['app','add','flow','--flow-id',s.flows[arg]]:
-    {name:arg,id:s.flows[arg]} : toolArgs(cmd,pins)
+  const registeredFlows=s.flows
+  const args = op==='add-flow' ? live?['app','add','flow','--flow-id',registeredFlows[arg]]:
+    {name:arg,id:registeredFlows[arg]} : toolArgs(cmd,pins)
   const sender = op==='add-flow'&&!live ? { account:tool.account, call:input=>io.addFlow(input) } : tool
   let journal
   if (op === 'init') {
@@ -705,7 +713,8 @@ async function execute(io,cmd,ctx) {
     if (op === 'share') {
       need(find(latest,s.pin).version === find(apps,s.pin).version,'APP_DELTA')
       const list = io.store.get('ledger') ?? []
-      const id = pins.accounts[arg].directory
+      const signedAccounts=pins.accounts
+      const id = signedAccounts[arg].directory
       if (!list.some(x => x.kind === 'sharing' && x.id === id && x.app === s.pin)) {
         list.push({ kind:'sharing', id, name:arg, app:s.pin, operation:'share' })
         io.store.put('ledger',list)
@@ -743,7 +752,7 @@ export async function run(argv,io) {
     code = e instanceof Refusal || e?.code === 'LOCKED' ? e.code : 'INTERNAL'
     if(code==='DATA_SIGNIN_NEEDED') letter=e.letter
     if(code==='ROUTE_CLOSED'&&e.line) notice=' The route record is incomplete or contradicts the answer.'
-    status = ctx.started || (argv?.[0] === 'reconcile' && code === 'APP_DELTA') ? 'FAILED' : 'STOPPED'
+    status = ctx.started || (argv?.at(0) === 'reconcile' && code === 'APP_DELTA') ? 'FAILED' : 'STOPPED'
     try { io.save(privateNote(e?.message,ctx.privateValues)) } catch { code = 'INTERNAL' }
   }
   io.log(outcome(status,code,letter,0)+notice)

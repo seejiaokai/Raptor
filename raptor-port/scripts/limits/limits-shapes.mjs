@@ -90,7 +90,8 @@ export function checkRow(row,other=[]) {
   const text=JSON.stringify(row.record)
   need(!/unknown (?:word|text|id|label|host)/.test(text),'UNRESOLVED')
   need(!other.some(x=>equal(x.record,row.record)&&!equal(x.choice,row.choice)),'AMBIGUOUS_SHAPE')
-  const expected=Object.hasOwn(rows,row.name)&&rows[row.name]
+  const operation=row.name
+  const expected=Object.hasOwn(rows,operation)&&rows[operation]
   need(expected&&equal(row.evidence,expected.evidence),'NO_EVIDENCE')
   need(row.fixture&&equal(row.refused,expected.slots),'NO_SHAPE')
 }
@@ -103,11 +104,11 @@ export function checkCondition(kind,headers) {
   const conditions=Object.fromEntries(Object.entries(headers).filter(([k])=>/^if-/i.test(k)))
   need(equal(conditions,condition(kind)),'REQUEST')
 }
-export function shape(name,s) {
+export function shape(name,argumentsByName) {
   need(Object.hasOwn(rows,name),'NO_SHAPE')
   const row=rows[name]
   for(const key of row.slots) {
-    const x=s[key]
+    const x=argumentsByName[key]
     if(key==='url') need(typeof x==='string'&&/^https:\/\/[a-z0-9.-]+$/i.test(x),'HOST')
     else if(key==='solutionName') need(typeof x==='string'&&/^[A-Za-z0-9][A-Za-z0-9_ -]*$/.test(x),'TARGET')
     else if(key==='name') need(/^Talon [\w -]+$/.test(x),'TARGET')
@@ -118,13 +119,13 @@ export function shape(name,s) {
       try {data=JSON.parse(x)} catch {}
       need(typeof x==='string'&&data?.properties?.definition&&data.properties.connectionReferences,'DEFINITION')
     } else if(key==='rights') {
-      need(Array.isArray(x)&&new Set(x.map(p=>p.PrivilegeId)).size===x.length&&x.every(p=>
-        GUID.test(p.PrivilegeId)&&['Basic','Global'].includes(p.Depth)&&Object.keys(p).length===2),'RIGHTS')
+      need(Array.isArray(x)&&new Set(x.map(p=>p.PrivilegeId)).size===x.length&&x.every(grant=>
+        GUID.test(grant.PrivilegeId)&&['Basic','Global'].includes(grant.Depth)&&Object.keys(grant).length===2),'RIGHTS')
     } else need(typeof x==='string'&&GUID.test(x),'TARGET')
   }
-  const url=s.url+(row.host==='data'?root:'')+row.path.replace(/\{(\w+)\}/g,(_,k)=>s[k])
-  const body=row.body?.(s)
-  const solution=name==='make flow'?{'mscrm.solutionuniquename':s.solutionName}:{}
+  const url=argumentsByName.url+(row.host==='data'?root:'')+row.path.replace(/\{(\w+)\}/g,(_,k)=>argumentsByName[k])
+  const body=row.body?.(argumentsByName)
+  const solution=name==='make flow'?{'mscrm.solutionuniquename':argumentsByName.solutionName}:{}
   return {url,method:row.method,headers:{...condition(row.kind),...solution,...(body?{'content-type':'application/json'}:{})},
     body:body?JSON.stringify(body):null}
 }
@@ -145,9 +146,9 @@ export function readersFor(before,after) {
     const a=before.pageRows[key],b=after.pageRows[key]
     if(equal(a,b)) continue
     if(a?.method==='GET'&&b?.method==='GET'&&equal({...a,form:null,fixture:null},{...b,form:null,fixture:null})) continue
-    if(![a,b].filter(Boolean).every(row=>tables.includes(row.table)&&
-      ['create','change','delete','grouped save'].includes(row.operation)&&
-      Object.keys(row).every(k=>['operation','table','fixture','body','slots','evidence'].includes(k)))) return full
+    if(![a,b].filter(Boolean).every(entry=>tables.includes(entry.table)&&
+      ['create','change','delete','grouped save'].includes(entry.operation)&&
+      Object.keys(entry).every(k=>['operation','table','fixture','body','slots','evidence'].includes(k)))) return full
     result=practice
   }
   return result
@@ -171,7 +172,8 @@ export function documentedReply(name,origin,reply) {
     return {}
   }
   const prefix=origin+root+row.path+'('
-  const uri=reply.headers[field[0]]
+  const [key]=field
+  const uri=reply.headers[key]
   need(field.length===1&&typeof uri==='string'&&uri.startsWith(prefix)&&uri.endsWith(')'),'FORM')
   const id=uri.slice(prefix.length,-1)
   need(GUID.test(id),'FORM')

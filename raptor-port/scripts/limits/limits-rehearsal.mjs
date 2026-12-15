@@ -14,7 +14,7 @@ import {current,fingerprint,need,Refusal} from './limits-lib.mjs'
 import {removalOrder,practiceCommand} from './limits-acting.mjs'
 const [day,item,event]=tables
 const rights=['C','R','W','D','Ap','ApTo']
-export async function readings(w,assigned) {
+export async function readings(w,grants) {
   const fake=sample(),ask=fake.ask.bind(fake)
   fake.store=w.store
   prepare(fake)
@@ -37,7 +37,7 @@ export async function readings(w,assigned) {
     }
     if(name==='workflows') return {value:w.live.flow.map(x=>({workflowid:x.id,name:x.name,statecode:x.on?1:0}))}
     if(name==='tables') return {value:w.live.table.map(x=>({LogicalName:x.name,MetadataId:x.id}))}
-    if(name==='direct') return {value:[{roleid:id(59),name:'Open'},...assigned[actor].map(x=>({roleid:x.id,name:x.name}))]}
+    if(name==='direct') return {value:[{roleid:id(59),name:'Open'},...grants[actor].map(x=>({roleid:x.id,name:x.name}))]}
     if(name==='EntityDefinitions') return {...answers[name],MetadataId:s.table,LogicalName:s.logical,
       OwnershipType:s.logical===day?'OrganizationOwned':'UserOwned',EntitySetName:s.logical+'s',
       Attributes:['talon_title','talon_contents'].map(LogicalName=>({LogicalName,AttributeType:'String',IsCustomAttribute:true})),
@@ -51,7 +51,8 @@ export async function readings(w,assigned) {
     if(name==='RetrieveUserPrivileges') return {RolePrivileges:[]}
     if(name==='RetrieveUserPrivilegeByPrivilegeId') {
       const key=rights.find((_,i)=>priv(s.logical,i)===s.privilege)
-      const depth=assigned[actor][0]?.rights[s.logical]?.[key]
+      const {logical}=s
+      const depth=grants[actor][0]?.rights[logical]?.[key]
       return {RolePrivileges:depth?[{Depth:depth==='all'?'Global':'Basic',PrivilegeId:s.privilege,BusinessUnitId:id(9)}]:[]}
     }
     if(name==='RetrieveSharedPrincipalsAndAccess') return {PrincipalAccesses:[]}
@@ -60,7 +61,7 @@ export async function readings(w,assigned) {
   const answer=fake.ask
   fake.ask=async(...args)=>{
     const value=await answer(...args)
-    return w.alter?w.alter(args[1],value,args[3]):value
+    return w.alter?w.alter(args.at(1),value,args.at(3)):value
   }
   const r=liveReads(fake)
   await r.session('A')
@@ -76,27 +77,27 @@ export function rehearsal(path,gate,manual,fallback=true) {
   mkdirSync(given,{recursive:true})
   return {
     dropId:fallback,compareNeeded:fallback,
-    async bind(w,assigned) {
+    async bind(practice,assigned) {
       for(const fn of ['get','put']) {
-        const memory=w.store[fn].bind(w.store)
-        w.store[fn]=(k,...args)=>{
-          if(fn==='put'&&k.startsWith('pending:')&&args[0].kind==='generated') proposal=k.slice(8)
+        const memory=practice.store[fn].bind(practice.store)
+        practice.store[fn]=(k,...args)=>{
+          if(fn==='put'&&k.startsWith('pending:')&&args.at(0).kind==='generated') proposal=k.slice(8)
           return /^(given|pending|used):/.test(k)?disk[fn](k,...args):memory(k,...args)
         }
       }
-      const entries=w.store.entries
-      w.store.entries=kind=>kind==='used'?disk.entries(kind):entries(kind)
-      w.store.put('route',gate)
-      for(const k of ['app','sharing','connection']) w.store.put('procedure:'+k,manual)
-      w.store.put('procedure:kit-batch',{...manual,partial:removalOrder,toldHim:{date:manual.date,message:'All five may require manual removal.'},
-        ...Object.fromEntries(removalOrder.map(k=>[k,'delete '+k.split(':')[0]]))})
-      await readings(w,assigned)
-      w.encodeFlow=encodeFlow
-      if(path==='publish') w.offStart={firstProcedure:true,offResponse:r=>r.error?.code==='FlowDisabled'}
+      const entries=practice.store.entries
+      practice.store.entries=kind=>kind==='used'?disk.entries(kind):entries(kind)
+      practice.store.put('route',gate)
+      for(const k of ['app','sharing','connection']) practice.store.put('procedure:'+k,manual)
+      practice.store.put('procedure:kit-batch',{...manual,partial:removalOrder,toldHim:{date:manual.date,message:'All five may require manual removal.'},
+        ...Object.fromEntries(removalOrder.map(k=>[k,'delete '+k.split(':').at(0)]))})
+      await readings(practice,assigned)
+      practice.encodeFlow=encodeFlow
+      if(path==='publish') practice.offStart={firstProcedure:true,offResponse:r=>r.error?.code==='FlowDisabled'}
       // These rows exist in the rehearsal only. The recorded forms
       // grant just the named actor, table and operation. No other
       // method, host, account or field can match the wire comparison.
-      w.reviewedRow=(a,op,t)=>{
+      practice.reviewedRow=(a,op,t)=>{
         if(!t.rows&&a==='A'&&t.name==='Talon C3'&&['make flow','switch on','edit flow'].includes(op))
           return {request:(target,pins)=>({method:'POST',
             url:'https://maker.invalid/environments/'+pins.destination.environment+'/flow',
@@ -106,10 +107,10 @@ export function rehearsal(path,gate,manual,fallback=true) {
         const key=op==='start flow'?'start '+t.try:
           [a,op==='seed rows'?'create':op,table].join('/')
         if(!approved.has(key)) return
-        return {request:(target,pins)=>({method:'POST',
-          url:'https://maker.invalid/environments/'+pins.destination.environment+'/rows/'+encodeURIComponent(op),
+        return {request:(target,sourcePins)=>({method:'POST',
+          url:'https://maker.invalid/environments/'+sourcePins.destination.environment+'/rows/'+encodeURIComponent(op),
           headers:{'content-type':'application/json'},
-          body:JSON.stringify({account:pins.accounts[a].directory,command:practiceCommand(op,target,pins)})})}
+          body:JSON.stringify({account:sourcePins.accounts[a].directory,command:practiceCommand(op,target,sourcePins)})})}
       }
     },
     tool(w) {
@@ -127,13 +128,13 @@ export function rehearsal(path,gate,manual,fallback=true) {
       }
       const command=w.command
       w.command=async(...args)=>{
-        if(args[0]==='add-table'&&!interrupted&&w.store.get('state').published?.inert) {
+        if(args.at(0)==='add-table'&&!interrupted&&w.store.get('state').published?.inert) {
           interrupted=true
           throw new Refusal('INTERRUPTED')
         }
-        commands.push(args[0])
+        commands.push(args.at(0))
         let result=await command(...args)
-        if(args[0]==='approve-generated') {
+        if(args.at(0)==='approve-generated') {
           assert.equal(result.code,'NOT_APPROVED')
           const digest=proposal
           assert.equal(disk.get('pending:'+digest).value.path,path)
@@ -153,7 +154,8 @@ export function rehearsal(path,gate,manual,fallback=true) {
         return probe(...args)
       }
       w.acceptBatch=batch=>{
-        assert.equal(batch.records.length,({fixtures:5,saves:20,'start C3':1})[batch.name])
+        const lengths={fixtures:5,saves:20,'start C3':1},batchName=batch.name
+        assert.equal(batch.records.length,lengths[batchName])
         for(const x of batch.records) {
           const r=x.record??x
           assert.equal(r.method,'POST')
@@ -204,7 +206,7 @@ export function rehearsal(path,gate,manual,fallback=true) {
       assert.equal(ledger().filter(x=>x.kind==='app').length,1)
       assert.equal(ledger().filter(x=>x.kind==='connection').length,4)
       assert.equal(ledger().filter(x=>x.kind==='row'&&x.fixture).length,5)
-      assert.deepEqual(w.sends.find(x=>x.args[2]==='flow').args,['app','add','flow','--flow-id',w.store.get('state').flows.C3])
+      assert.deepEqual(w.sends.find(x=>x.args.at(2)==='flow').args,['app','add','flow','--flow-id',w.store.get('state').flows.C3])
       const expected=[]
       for(const a of ['B','C']) {
         expected.push([a,item,'create',a])

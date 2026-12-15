@@ -22,14 +22,14 @@ const calls=['offline','look','make','after']
 const text=x=>new TextDecoder('utf8',{fatal:true}).decode(typeof x==='string'?Buffer.from(x):x)
 function json(raw) {
   const value=JSON.parse(text(raw))
-  const count=x=>!x||typeof x!=='object'?0:(Array.isArray(x)?0:Object.keys(x).length)+
-    Object.values(x).reduce((n,v)=>n+count(v),0)
+  const count=node=>!node||typeof node!=='object'?0:(Array.isArray(node)?0:Object.keys(node).length)+
+    Object.values(node).reduce((n,v)=>n+count(v),0)
   need(count(value)===[...text(raw).matchAll(/"(?:[^"\\]|\\.)*"\s*:/g)].length,'TABLE')
   return value
 }
-export function checkTables(rows,pins,s,refuse) {
-  need(!sweep({practice:JSON.stringify(rows)},{refuse,values:Object.values(pins.values),
-    short:signinDomain(pins.values).split('.')[0]}).length,'PRIVATE_TABLE')
+export function checkTables(rows,tablePins,s,refuse) {
+  need(!sweep({practice:JSON.stringify(rows)},{refuse,values:Object.values(tablePins.values),
+    short:signinDomain(tablePins.values).split('.').at(0)}).length,'PRIVATE_TABLE')
   need(Array.isArray(rows)&&rows.length===3,'TABLE')
   for(const [i,name] of tables.entries()) {
     const r=rows.find(x=>x.name===name)
@@ -75,13 +75,13 @@ function windows(io) {
     return fingerprint(device)
   } catch { throw new Refusal(code) }
 }
-function argsFor(op,pins,s,box) {
+function argsFor(op,pins,toolSpec,box) {
   const a=pins.accounts.A
-  need(calls.includes(op)&&new Set(calls.map(k=>s.modes[k])).size===4 &&
-    calls.every(k=>/^[a-z][\w-]*$/i.test(s.modes[k])) &&
-    [s.account,s.directory,s.box].every(x=>/^--[a-z][\w-]*$/i.test(x)) &&
-    new Set([s.account,s.directory,s.box]).size===3,'ARGUMENTS')
-  return [s.binary,s.modes[op],s.account,a.signin,s.directory,a.directory,...(box?[s.box]:[])]
+  need(calls.includes(op)&&new Set(calls.map(k=>toolSpec.modes[k])).size===4 &&
+    calls.every(k=>/^[a-z][\w-]*$/i.test(toolSpec.modes[k])) &&
+    [toolSpec.account,toolSpec.directory,toolSpec.box].every(x=>/^--[a-z][\w-]*$/i.test(x)) &&
+    new Set([toolSpec.account,toolSpec.directory,toolSpec.box]).size===3,'ARGUMENTS')
+  return [toolSpec.binary,toolSpec.modes[op],toolSpec.account,a.signin,toolSpec.directory,a.directory,...(box?[toolSpec.box]:[])]
 }
 export function checkArguments(args,op,pins,s,box) {
   need(equal(args,argsFor(op,pins,s,box)),'ARGUMENTS')
@@ -107,22 +107,22 @@ function checkOutput(result,pins,s,op,preparing) {
   need(lines.includes(s.identity)&&emails.includes(a.signin)&&raw.includes(d.organisation)&&raw.includes(a.user),'IDENTITY')
   if(op==='look'&&preparing) need(tables.every(t=>lines.includes(s.missing+t)),'LOOK')
 }
-function available(before,names) {
+function available(initialItems,names) {
   const lower=x=>x.toLowerCase()
-  for(const k of ['table','role','solution','publisher']) for(const x of before[k]) {
+  for(const k of ['table','role','solution','publisher']) for(const x of initialItems[k]) {
     const name=lower(x.name)
     need(![...tables,...roles,names.publisher,names.solution].map(lower).includes(name)&&
       !(['publisher','solution'].includes(k)&&(/^talon/.test(name)||lower(x.prefix??'')==='talon')),'EXISTS')
   }
 }
-function changes(before,after,names,partial=false) {
+function changes(beforeItems,afterItems,names,partial=false) {
   const wanted={table:tables,publisher:[names.publisher],solution:[names.solution]}
   const items=[]
   for(const k of ['table','publisher','solution','role','app','flow','connection','plugin']) {
     const code='AFTER_'+k.toUpperCase()
-    const extra=after[k].filter(x=>!before[k].some(y=>x.id===y.id))
+    const extra=afterItems[k].filter(x=>!beforeItems[k].some(y=>x.id===y.id))
     const expected=wanted[k]??[]
-    need(before[k].every(x=>after[k].some(y=>equal(x,y))),k==='app'?'AFTER_TIME':code)
+    need(beforeItems[k].every(x=>afterItems[k].some(y=>equal(x,y))),k==='app'?'AFTER_TIME':code)
     need(extra.length<=expected.length && new Set(extra.map(x=>x.name)).size===extra.length &&
       extra.every(x=>expected.includes(x.name)),code)
     if(!partial) need(extra.length===expected.length,k==='table'?'AFTER_TWO':code)
@@ -212,26 +212,27 @@ function wrapper(io,terminal) {
     io.log(outcome(status,code))
     return {status,code,tell:status==='FAILED'||code==='WINDOWS_DEFAULT_CHANGED'}
   }
-  function inputs(s,pins,make=false) {
+  function inputs(inputSpec,inputPins,make=false) {
     const folder=rootOf(io),pin=get('built')
     need(pin,'RUNTIME_MISSING')
-    let {files}=readZones(io,s,pin)
-    const fields=Object.entries(s.targetFields??{})
-    need(fields.length>=3&&fields.every(([key,source])=>key.trim()&&Object.hasOwn(pins.destination,source))
+    const {files:beforeWrite}=readZones(io,inputSpec,pin)
+    const {target:targetFile,names:namesFile,tables:tablesFile}=inputSpec
+    const fields=Object.entries(inputSpec.targetFields??{})
+    need(fields.length>=3&&fields.every(([key,source])=>key.trim()&&Object.hasOwn(inputPins.destination,source))
       &&['tenant','environment','url'].every(k=>fields.some(([,source])=>source===k)),'TARGET_CHANGED')
-    const target=JSON.stringify(Object.fromEntries(fields.map(([key,source])=>[key,pins.destination[source]])))
-    if(make) need(text(files[s.target])===target,'NOT_APPROVED')
-    io.write(s.target,target)
-    files=readZones(io,s,pin).files
-    need(text(files[s.target])===target,'TARGET_CHANGED')
-    const names=json(files[s.names]),rows=json(files[s.tables])
-    need(!sweep({names:JSON.stringify(names)},{refuse:io.refuse,values:Object.values(pins.values),
-      short:signinDomain(pins.values).split('.')[0]}).length,'PRIVATE_TABLE')
-    need(Object.keys(names).every(k=>['prefix','solution','publisher','optionPrefix'].includes(k)) &&
-      names.prefix==='talon' && [names.publisher,names.solution].every(x=>/^Talon[a-z0-9 -]+$/i.test(x)),'TABLE')
-    checkTables(rows,pins,s,io.refuse)
-    const stamp=fingerprint({pins,folder,pin,files:Object.keys(files).sort().map(k=>[k,digest(files[k])])})
-    return {folder,stamp,rows,names,target}
+    const target=JSON.stringify(Object.fromEntries(fields.map(([key,source])=>[key,inputPins.destination[source]])))
+    if(make) need(text(beforeWrite[targetFile])===target,'NOT_APPROVED')
+    io.write(inputSpec.target,target)
+    const inputFiles=readZones(io,inputSpec,pin).files
+    need(text(inputFiles[targetFile])===target,'TARGET_CHANGED')
+    const inputNames=json(inputFiles[namesFile]),rows=json(inputFiles[tablesFile])
+    need(!sweep({names:JSON.stringify(inputNames)},{refuse:io.refuse,values:Object.values(inputPins.values),
+      short:signinDomain(inputPins.values).split('.').at(0)}).length,'PRIVATE_TABLE')
+    need(Object.keys(inputNames).every(k=>['prefix','solution','publisher','optionPrefix'].includes(k)) &&
+      inputNames.prefix==='talon' && [inputNames.publisher,inputNames.solution].every(x=>/^Talon[a-z0-9 -]+$/i.test(x)),'TABLE')
+    checkTables(rows,inputPins,inputSpec,io.refuse)
+    const stamp=fingerprint({pins:inputPins,folder,pin,files:Object.keys(inputFiles).sort().map(k=>[k,digest(inputFiles[k])])})
+    return {folder,stamp,rows,names:inputNames,target}
   }
   const inventoryOf=reading=>recordData(reading)
   function approved(input,before,look) {
@@ -400,8 +401,9 @@ function wrapper(io,terminal) {
       put('after',after)
     }
     if(signed) need(windows(io)===device,'DEVICE_CHANGED')
-    const files=readZones(io,s,get('built')).files
-    need(text(files[s.target])===input.target,'TARGET_CHANGED')
+    const {target:targetFile}=s
+    const checkedFiles=readZones(io,s,get('built')).files
+    need(text(checkedFiles[targetFile])===input.target,'TARGET_CHANGED')
     need(inputs(s,pins,true).stamp===input.stamp,'ZONE')
     if(result?.timedOut) throw new Refusal('TOOL')
     if(op==='offline' && (error||result?.status!==0)) {
@@ -410,7 +412,8 @@ function wrapper(io,terminal) {
     }
     if(error) throw error
     const raw=result.stdout+'\n'+(result.stderr??'')
-    io.saveKit(privateNote(raw,[...Object.values(pins.values),...Object.values(pins.destination)]))
+    const hidden=pins.values,destinationFields=pins.destination
+    io.saveKit(privateNote(raw,[...Object.values(hidden),...Object.values(destinationFields)]))
     try { checkOutput(result,pins,s,op,!get('installation')&&!launch) }
     catch(e) {
       if(probe && e.code==='SIGNIN_NEEDED') {
@@ -434,18 +437,18 @@ function wrapper(io,terminal) {
   }
   function run(argv,token) {
     return report(async state=>{
-      if(argv[0]==='signin') need(!pending(),'INSTALL_OUTSTANDING')
+      if(argv.at(0)==='signin') need(!pending(),'INSTALL_OUTSTANDING')
       else await noPartial()
-      const s=get('spec')
+      const runSpec=get('spec')
       const [first,next]=argv
       const box=first==='signin',launch=box&&argv.length===1
-      const op=launch?'look':box?calls.find(x=>s.modes[x]===next):first
+      const op=launch?'look':box?calls.find(x=>runSpec.modes[x]===next):first
       if(terminal&&op==='make') token=io.approvedToken
       need(Array.isArray(argv)&&calls.includes(op)&&argv.length===(box&&!launch?2:1)&&
         !(box&&op==='offline')&&(token===undefined||op==='make'),'ARGUMENTS')
       if(box) need(terminal,'CONSOLE')
       if(box&&!launch) need(gateOf(io).laterCalls==='box-each-call','CONSOLE')
-      try { await invoke(state,s,current(io),op,box,token,launch) }
+      try { await invoke(state,runSpec,current(io),op,box,token,launch) }
       catch(e) {
         // A detected substitution must not become good by restoring the
         // old bytes. Re-approval requires a new look, even after a stop.
@@ -462,7 +465,7 @@ function wrapper(io,terminal) {
     return report(async state=>{
       await noPartial()
       need(!get('built')&&!get('download'),'ALREADY_BUILT')
-      const s=get('spec'),pins=current(io),folder=rootOf(io)
+      const s=get('spec'),toolPins=current(io),folder=rootOf(io)
       gateOf(io)
       recordLocal(io,{kind:'tools',name:path.basename(folder),id:folder,operation:'prepare'})
       need(s.archives.length>=2&&['sdk','runtime'].every(k=>s.archives.some(x=>x.kind===k&&x.checksum))&&
@@ -477,7 +480,7 @@ function wrapper(io,terminal) {
       async function tool(args) {
         const result=await direct(args)
         need(equal(outside,await io.outside()),'OUTSIDE')
-        io.saveKit(privateNote(result.stdout+'\n'+(result.stderr??''),Object.values(pins.values)))
+        io.saveKit(privateNote(result.stdout+'\n'+(result.stderr??''),Object.values(toolPins.values)))
         if(result.timedOut) state.started=true
         need(result.status===0&&!result.stderr?.trim()&&!result.timedOut,'TOOL')
         return result.stdout
@@ -485,28 +488,29 @@ function wrapper(io,terminal) {
       const sdk=await tool(['--list-sdks']),runtime=await tool(['--list-runtimes'])
       const has=(lines,title,where)=>lines.split(/\r?\n/).some(line=>{
         const match=/^(.*?) \[(.+)\]$/.exec(line)
-        return match && match[1]===title && path.normalize(match[2])===path.join(folder,s.tools,where)
+        return match && match.at(1)===title && path.normalize(match.at(2))===path.join(folder,s.tools,where)
       })
       const desktop=s.desktopRuntime
       need(has(sdk,s.sdk,'sdk')&&/^\d+$/.test(s.runtimeFamily)&&s.runtime.startsWith(s.runtimeFamily+'.')&&
         has(runtime,'Microsoft.NETCore.App '+s.runtime,'shared/Microsoft.NETCore.App')&&
         (desktop===null||typeof desktop==='string'&&/^[\w.]+$/.test(desktop)&&
           has(runtime,desktop+' '+s.runtime,'shared/'+desktop)),'RUNTIME_MISSING')
+      const {feed:feedFile,lock:lockFile}=s
       const start=readZones(io,s,null,'empty')
-      need(text(start.files[s.feed])===feed,'ZONE')
+      need(text(start.files[feedFile])===feed,'ZONE')
       put('download',{time:io.now(),libraries:fingerprint(deps)})
       state.started=true
       await tool(['restore',s.project,'--configfile',s.feed,'--use-lock-file','--lock-file-path',s.lock,
         '-p:NuGetAudit=false','-p:BaseIntermediateOutputPath='+path.join(folder,'obj')+'\\'])
       const restored=readZones(io,s,null,'restored')
-      need(text(restored.files[s.feed])===feed,'ZONE')
-      checkLock(restored.files[s.lock],deps)
-      const pin={packages:restored.packages,lock:digest(restored.files[s.lock]),feed:digest(feed),spec:fingerprint(s)}
+      need(text(restored.files[feedFile])===feed,'ZONE')
+      checkLock(restored.files[lockFile],deps)
+      const pin={packages:restored.packages,lock:digest(restored.files[lockFile]),feed:digest(feed),spec:fingerprint(s)}
       await tool(['build',s.project,'--no-restore','-c','Release','--output',path.join(folder,'bin'),
         '-p:RestoreLockedMode=true','-p:BaseIntermediateOutputPath='+path.join(folder,'obj')+'\\'])
       const built=readZones(io,s,pin,'built')
       put('built',{...pin,program:built.program,offline:false})
-      await invoke(state,s,pins,'offline',false)
+      await invoke(state,s,toolPins,'offline',false)
       put('built',{...get('built'),offline:true})
     })
   }
@@ -517,7 +521,7 @@ function wrapper(io,terminal) {
 // the command line. The private launch record contains no executable code.
 // A process without the guarded browser cannot substitute a saved inventory.
 export async function consoleRun(argv,io) {
-  if(!io.console || argv[0]!=='signin') {
+  if(!io.console || argv.at(0)!=='signin') {
     io.log(outcome('STOPPED','CONSOLE'))
     return {status:'STOPPED',code:'CONSOLE'}
   }

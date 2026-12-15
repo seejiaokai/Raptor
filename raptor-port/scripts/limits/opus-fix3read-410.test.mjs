@@ -1,3 +1,4 @@
+import {keepProfile} from './limits-guard-live.mjs'
 // Third fix read (Opus seat), chat 410, of commit 28c4136474. Made-up values only; nothing leaves 127.0.0.1.
 // Each test states the safe or intended behaviour and fails on that commit for its stated reason. Not in index.js.
 import {localTransport} from './limits-live-standin.mjs'
@@ -42,7 +43,7 @@ function certificate() {
 }
 async function scriptedChain(t) {
   const { visit, liveIO } = await import(at('limits-live.mjs'))
-  const w = prepare(sample()), profiles = {}, arrivals = []
+  const w = prepare(sample()), profiles=new Map(), contexts=new Map(), arrivals = []
   delete w.standIn
   const io = liveIO({ store: w.store, readPrivate: w.readPrivate }, profiles)
   const server = httpsServer(certificate(), (req, res) => {
@@ -83,20 +84,26 @@ async function scriptedChain(t) {
     const page = await c.newPage()
     page.setDefaultTimeout(3500)
     await g.attach(c)
-    return profiles[a] = { letter: a, maker: page, policy: src.policy, guard: g, close: () => c.close() }
+    contexts.set(a,c)
+    const handle=keepProfile(src,a,c,g)
+    profiles.set(a,handle)
+    return handle
   }
   const run = async (op, a = 'A') => {
     try {
-      return await visit(io, profiles, op, a, open, async p => {
-        if (op !== 'signin-data') return
-        await p.data.getByText('Continue').click()
+      return await visit(io, profiles, op, a, open, async letter=>{
+        const tabs=contexts.get(letter).pages()
+        if(op !== 'signin-data') return
+        await tabs.at(-1).getByText('Continue').click()
         const until = Date.now() + 3000
         while (!arrivals.some(x => x[0] === a && x[1] === 'POST' && x[2] === url + '/') && Date.now() < until)
           await new Promise(r => setTimeout(r, 25))
         await new Promise(r => setTimeout(r, 600))
       })
     } finally {
-      for (const key of Object.keys(profiles)) { await profiles[key].close(); delete profiles[key] }
+      for(const handle of profiles.values()) await handle.close()
+      profiles.clear()
+      contexts.clear()
     }
   }
   return { run, arrivals }
@@ -252,13 +259,13 @@ test('OF3-6 a guard check whose identity read renewed the database sign-in still
   w.details = () => structuredClone(w.view)
   let renewed = false
   const observe = w.observe
-  w.observe = async page => {
+  w.observe = async () => {
     if (!renewed) {
       renewed = true
       w.g.hisClick('signin-data')
-      await w.g.finishPersonal(page)
+      await w.g.finishPersonal(w.page)
     }
-    return observe(page)
+    return observe()
   }
   let code
   try { await w.g.check(w.page) } catch (e) { code = e.code }

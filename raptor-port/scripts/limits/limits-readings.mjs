@@ -19,7 +19,7 @@ export const order=Object.freeze(['before','after','tables'])
 export const random=()=>randomBytes(32).toString('hex')
 const altered='READING_ALTERED',foreign='READING_FOREIGN'
 const valid=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x)
-const exact=(x,keys)=>x&&equal(Object.keys(x).sort(),keys.sort())
+const exact=(object,keys)=>object&&equal(Object.keys(object).sort(),keys.sort())
 const mac=(s,body)=>createHmac('sha256',s.key).update(JSON.stringify(body)).digest('hex')
 export const signed=(s,body)=>JSON.stringify({body,mac:mac(s,body)})+'\n'
 export function verify(s,text) {
@@ -30,7 +30,8 @@ export function verify(s,text) {
   return frame.body
 }
 export function channel(socket) {
-  const input=socket.setEncoding('utf8')[Symbol.asyncIterator]()
+  const iterator=Symbol.asyncIterator
+  const input=socket.setEncoding('utf8')[iterator]()
   return async()=>{
     let line=''
     for(;;){
@@ -71,13 +72,13 @@ export function checkQuestion(s,q,index,used){
   need(equal(wanted,q),foreign)
   used.add(q.nonce)
 }
-function inventory(value) {
+function inventory(inventoryData) {
   const allowed=['id','name','owner','version','modified','prefix','on']
   try {
-    need(exact(value,groups.slice())||exact(value,[...groups,'sharing']),altered)
-    for(const set of Object.values(value)) need(Array.isArray(set)&&set.every(row=>
+    need(exact(inventoryData,groups.slice())||exact(inventoryData,[...groups,'sharing']),altered)
+    for(const set of Object.values(inventoryData)) need(Array.isArray(set)&&set.every(row=>
       Object.entries(row).every(([k,v])=>allowed.includes(k)&&['string','number','boolean'].includes(typeof v))),altered)
-    return checkedInventory(value)
+    return checkedInventory(inventoryData)
   } catch {throw new Refusal(altered)}
 }
 export function answer(io,s,q,sent,reply) {
@@ -96,8 +97,8 @@ export function answer(io,s,q,sent,reply) {
   if(q.kind!=='tables') return inventory(reply.reading)
   // Declared columns and links are checked against the approved
   // definitions by the wrapper. No instruction may ride inside them.
-  function dataOnly(value){
-    return !value||typeof value!=='object'||Object.entries(value).every(([k,v])=>
+  function dataOnly(content){
+    return !content||typeof content!=='object'||Object.entries(content).every(([k,v])=>
       !/^(?:args?|arguments?|path|digest)$/i.test(k)&&dataOnly(v))
   }
   need(dataOnly(reply.reading)&&Array.isArray(reply.reading)&&reply.reading.every(r=>exact(r,['name','ownership','columns','links'])&&

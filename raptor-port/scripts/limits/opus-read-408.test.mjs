@@ -1,3 +1,4 @@
+import {keepProfile} from './limits-guard-live.mjs'
 // Blind Opus read, chat 408, of commit 546e7ddf9. Made-up values only.
 // Each test states the safe behaviour and fails on the current code.
 import {localTransport} from './limits-live-standin.mjs'
@@ -135,7 +136,7 @@ test('408 only the tested disk construction is reachable from the command',()=>{
 })
 test('408 Chromium on local https through both sign-ins, observation and binding',async t=>{
   const {visit,liveIO}=await import('./limits-live.mjs')
-  const w=prepare(sample()),profiles={},arrivals=[],records=[]
+  const w=prepare(sample()),profiles=new Map(), contexts=new Map(),arrivals=[],records=[]
   delete w.standIn
   const put=w.store.put
   let proposal
@@ -181,22 +182,28 @@ test('408 Chromium on local https through both sign-ins, observation and binding
     const page=await c.newPage()
     page.setDefaultTimeout(3500)
     await g.attach(c)
-    return profiles[a]={letter:a,maker:page,policy:src.policy,guard:g,close:()=>c.close()}
+    contexts.set(a,c)
+    const handle=keepProfile(src,a,c,g)
+    profiles.set(a,handle)
+    return handle
   }
   const run=async(op,a='A')=>{
     try {
-      return await visit(io,profiles,op,a,open,async p=>{
+      return await visit(io,profiles,op,a,open,async letter=>{
+        const tabs=contexts.get(letter).pages()
         if(op==='signin-data') {
-          const done=p.data.waitForResponse(r=>r.request().method()==='POST'&&r.url()===url+'/')
-          await p.data.getByText('Continue').click()
+          const done=tabs.at(-1).waitForResponse(r=>r.request().method()==='POST'&&r.url()===url+'/')
+          await tabs.at(-1).getByText('Continue').click()
           await done
         } else {
-          await p.maker.evaluate(()=>fetch('https://login.live.com/').catch(()=>{}))
-          assert.equal(p.guard.reason(),'HOST')
+          await tabs[0].evaluate(()=>fetch('https://login.live.com/').catch(()=>{}))
+          assert.equal(profiles.get(letter).reason(),'HOST')
         }
       })
     } finally {
-      for(const key of Object.keys(profiles)) {await profiles[key].close();delete profiles[key]}
+      for(const handle of profiles.values()) await handle.close()
+      profiles.clear()
+      contexts.clear()
     }
   }
   await assert.rejects(run('first-look'),{code:'SIGNIN_NEEDED'})

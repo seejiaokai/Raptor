@@ -219,7 +219,7 @@ function clickIds(io,url,body) {
 export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={}) {
   need(['observe','act'].includes(mode)&&(!first||mode==='observe'),'OBSERVE_ONLY')
   let pending,identityRequest,confirmed,initial,silent=true,capture,dataPage,replySeen=false
-  let click,makerPage,skewMs,signinOK=false
+  let click,makerPage,sentAt,skewMs,signinOK=false
   const pass=fingerprint([Date.now(),Math.random(),letter])
   const records=[]
   const pages=new WeakMap()
@@ -307,6 +307,8 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
         need(pending&&!pending.seen&&pending.url===raw,'NOT_ON_READ_LIST')
         need(equal(wireOf(req),pending),'REQUEST')
         pending.seen=true
+        // Sample at the guard's send, after matching the exact read.
+        if(pending===identityRequest&&skewMs===undefined) sentAt=io.now?.()
         return {data:true}
       }
       need(kind!=='api'||!first,'FIRST_LOOK_FORM')
@@ -361,10 +363,14 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
           return redirect
         }
         if(status===200&&pending&&pending===identityRequest&&skewMs===undefined) {
+          const received=io.now?.()
           const date=response.headers?.().date
           const server=Date.parse(date)
-          skewMs=Number.isFinite(server)&&new Date(server).toUTCString()===date?
-            server-(io.now?.()??Date.now()):NaN
+          // The header truncates to the second. Microsoft minus PC is
+          // bounded below inclusively and above exclusively, even at zero RTT.
+          skewMs=Number.isFinite(sentAt)&&Number.isFinite(received)&&received>=sentAt&&
+            Number.isFinite(server)&&new Date(server).toUTCString()===date?
+            Object.freeze({low:server-received,high:server+1000-sentAt}):NaN
         }
         if(status===401||next&&approvedList(io,first).hosts.some(x=>x.kind==='signin'&&x.origin===next.origin)) {
           pending.expired=true
@@ -479,32 +485,66 @@ export async function pageDetails(page,letter,fields) {
   result.surface=await page.locator(fields.work).isVisible()?'work':'his'
   return result
 }
+// One private table per run. The public handle never contains a Playwright
+// object, and no callback from the driver receives a page.
+const sessions=new WeakMap()
+function profile(io,letter) {
+  const p=sessions.get(io.store)?.get(letter)
+  need(p,'IO_INCOMPLETE')
+  return p
+}
+export function profileAt(io,letter) {
+  return sessions.get(io.store)?.get(letter)?.handle
+}
+export function keepProfile(io,letter,context,guard) {
+  need(['A','B','C'].includes(letter)&&!profileAt(io,letter),'ACCOUNT')
+  const table=sessions.get(io.store)??new Map()
+  sessions.set(io.store,table)
+  const maker=context.pages()[0]
+  need(maker&&io.policy,'NO_SHAPE')
+  const handle=Object.freeze({letter,hisClick:guard.hisClick,readStates:guard.readStates,
+    compareInventory:guard.compareInventory,reason:guard.reason,
+    async close(){
+      try {await context.close()}
+      finally {if(table.get(letter)?.handle===handle) table.delete(letter)}
+    }})
+  table.set(letter,{letter,handle,guard,context,maker,policy:io.policy})
+  return handle
+}
+export function whichPage(io,letter,page) {
+  const p=sessions.get(io.store)?.get(letter)
+  if(!p) return
+  need(page===p.maker||page===p.player,'ACCOUNT')
+  return page===p.maker?'maker':'player'
+}
 export function browserSource(io,profiles) {
   need(!('standIn' in io)&&(io.store.disk||approvedList(io).hosts.every(x=>
     new URL(x.origin).hostname.endsWith('.invalid'))),'IO_INCOMPLETE')
   let ticket
   const context=letter=>{
     beforeRequired(io,letter)
-    const p=profiles[letter]
-    need(p?.policy&&p.maker&&p.guard&&p.letter===letter&&!('standIn' in p),'IO_INCOMPLETE')
+    const p=profile(io,letter)
+    need(p.handle===profiles.get(letter),'IO_INCOMPLETE')
     return p
   }
-  const details=async(letter,page)=>{
+  const details=async letter=>{
     const p=context(letter)
     const initial=approvedList(io)
     const origin=initial.hosts.find(x=>x.kind==='maker').origin
     const url=origin+'/environments/'+firstSettings(io).PA_ENVIRONMENT_ID+'/home'
-    const maker=page??p.maker
-    need(maker===p.maker&&maker.url()===url,'ENVIRONMENT')
+    const maker=p.maker
+    need(maker.url()===url,'ENVIRONMENT')
     return pageDetails(maker,letter,initial.fields)
   }
-  async function observe(letter,page) {
+  async function observe(letter,tab) {
     const p=context(letter)
+    const page=tab==='maker'?p.maker:tab==='player'?p.player:null
+    need(page,'NO_SHAPE')
     const {fields}=approvedList(io,false)
     need(fields,'NO_SHAPE')
     const u=new URL(page.url())
     const kind=hostKind(io,u.href,false,false)
-    need(page.context()===p.maker.context()&&['maker','player'].includes(kind),'ACCOUNT')
+    need(page.context()===p.context&&kind===tab,'ACCOUNT')
     const s=await pageDetails(page,letter,fields[kind])
     if(kind==='player') {
       const parts=u.pathname.split('/')
@@ -529,7 +569,7 @@ export function browserSource(io,profiles) {
         const row=pageRows[key]
         if(partial&&!row) {lists[key]='not yet readable';continue}
         need(row?.method==='GET'&&typeof row.read==='function','NO_SHAPE')
-        lists[key]=await row.read(p.maker)
+        lists[key]=structuredClone(await row.read(p.maker))
         await p.guard.readStates()
       }
       return lists
@@ -537,12 +577,7 @@ export function browserSource(io,profiles) {
     observePlayer(letter) {
       const page=context(letter).player
       need(page,'NO_SHAPE')
-      return io.observe(page)
-    },
-    letterOf(page) {
-      const found=Object.values(profiles).filter(p=>p.maker.context()===page.context())
-      need(found.length===1,'ACCOUNT')
-      return found[0].letter
+      return io.observe(letter,'player')
     },
     confirm(letter,address){context(letter).policy.confirm(address,ticket)},
     async ask(letter,name,request,slots) {
@@ -612,7 +647,8 @@ export function addressKey(io) {
 }
 const homeOf=io=>approvedList(io).hosts.find(h=>h.kind==='maker').origin+
   '/environments/'+firstSettings(io).PA_ENVIRONMENT_ID+'/home'
-export async function signPage(io,p,data,wait) {
+export async function signPage(io,letter,data,wait) {
+  const p=profile(io,letter)
   if(data) {
     const origin=firstSettings(io).LT_ORG_URL
     if(p.data) await p.data.close()
@@ -620,7 +656,7 @@ export async function signPage(io,p,data,wait) {
     p.policy.dataSignin(p.data,origin)
     await p.data.goto(origin+'/').catch(()=>{})
   } else await p.maker.goto(homeOf(io)).catch(()=>{})
-  if(wait) await wait(p)
+  if(wait) await wait(letter)
   else {
     // Never act on a sign-in prompt. Only the guarded return from the
     // identity provider can complete the unattended step.
@@ -637,8 +673,9 @@ export async function signPage(io,p,data,wait) {
     await p.maker.goto(homeOf(io))
   }
 }
-export async function observePages(io,p) {
-  await openWork(io,p)
+export async function observePages(io,letter) {
+  const p=profile(io,letter)
+  await openWork(io,letter)
   const start=p.policy.outlines()
   await p.policy.outline(p.maker)
   const list=approvedList(io,false)
@@ -648,17 +685,19 @@ export async function observePages(io,p) {
     await p.guard.readStates()
     await p.policy.outline(p.maker)
   }
-  if(list.pages?.length) await openWork(io,p)
+  if(list.pages?.length) await openWork(io,letter)
   return p.policy.outlines()-start
 }
-export async function openWork(io,p,record=true) {
+export async function openWork(io,letter,record=true) {
+  const p=profile(io,letter)
   const home=approvedList(io).hosts.find(h=>h.kind==='maker').origin
   const url=home+'/environments/'+firstSettings(io).PA_ENVIRONMENT_ID+'/home'
   if(record) p.policy.resume()
   await p.maker.goto(url,{waitUntil:'load'})
   await p.guard.readStates()
 }
-export async function play(io,p) {
+export async function play(io,letter) {
+  const p=profile(io,letter)
   const origin=approvedList(io,false).hosts.find(h=>h.kind==='player')?.origin
   const pin=io.store.get('state')?.pin
   need(origin&&GUID.test(pin),'PAIRING')
@@ -669,7 +708,8 @@ export async function play(io,p) {
   await p.guard.check(p.player)
   await p.guard.readStates()
 }
-export async function pageStep(p,operation,target,command,capture) {
+export async function pageStep(io,letter,operation,target,command,capture) {
+  const p=profile(io,letter)
   const page=p.player
   need(page,'NO_SHAPE')
   await p.guard.check(page)
@@ -684,7 +724,8 @@ export async function pageStep(p,operation,target,command,capture) {
 
 // These are the page observations whose selectors are read at 6b.
 // No generic selector or arbitrary action may come from the command.
-export async function observedValue(p,key,arg) {
+export async function observedValue(io,letter,key,arg) {
+  const p=profile(io,letter)
   const row=pageRows[key]
   need(['messages','room','dateIn','time','identity','flowFacts'].includes(key)&&
     row?.method==='GET'&&typeof row.read==='function','NO_SHAPE')
@@ -693,9 +734,10 @@ export async function observedValue(p,key,arg) {
   const value=await row.read(page,arg)
   await p.guard.readStates()
   await p.guard.check(page)
-  return value
+  return structuredClone(value)
 }
-export async function connectionStep(p,name) {
+export async function connectionStep(io,letter,name) {
+  const p=profile(io,letter)
   const row=pageRows.connection
   need(typeof row?.waitForOwner==='function','HIS_CLICK')
   await p.guard.check(p.maker)
@@ -703,16 +745,20 @@ export async function connectionStep(p,name) {
   await p.guard.readStates()
 }
 
-// Keep dynamic profile lookup and every page argument inside the guarded boundary.
-export const profileAt=(profiles,letter)=>profiles[letter]
-export function setProfile(profiles,letter,p) {
-  need(['A','B','C'].includes(letter),'ACCOUNT')
-  if(!p) delete profiles[letter]
-  else profiles[letter]=p
-  return p
+export function finishSign(io,letter,bound) {
+  const p=profile(io,letter)
+  return bound?p.guard.finishPersonal(p.maker):p.guard.leave(p.maker)
 }
-export const finishSign=(p,bound)=>bound?p.guard.finishPersonal(p.maker):p.guard.leave(p.maker)
-export const checkMaker=p=>p.guard.check(p.maker)
-export const makerReadings=p=>p.guard.readings(p.maker)
-export const makerAction=(p,name,t,ticket,route)=>p.guard.act(p.maker,name,t,{ticket,data:p.data,route})
+export function checkMaker(io,letter) {
+  const p=profile(io,letter)
+  return p.guard.check(p.maker)
+}
+export function makerReadings(io,letter) {
+  const p=profile(io,letter)
+  return p.guard.readings(p.maker)
+}
+export function makerAction(io,letter,name,t,ticket,route) {
+  const p=profile(io,letter)
+  return p.guard.act(p.maker,name,t,{ticket,data:p.data,route})
+}
 export const reviewedRequest=row=>typeof row?.request==='function'

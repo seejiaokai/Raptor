@@ -159,11 +159,11 @@ async function timing(part) {
 }
 test('FIX5F-5 control: a reading taken on the whole second measures the delivery', async () => {
   const { skew, o } = await timing(0)
-  assert.equal(skew, 0)
+  assert.deepEqual(skew, {low:0,high:1000})
   assert.ok(Number.isFinite(o.deliveryTime), 'control')
 })
 test('FIX5F-5 M1 measures a message that arrived 200 ms before collection, whatever part of a second the reading fell on', async () => {
   const { skew, o } = await timing(900)
-  assert.equal(skew, -900, 'control: the reading is behind the true difference (0) by the part of a second')
+  assert.deepEqual(skew, {low:-900,high:100})
   assert.ok(Number.isFinite(o.deliveryTime), 'the last message arrived before collection, yet the delivery time is ' + o.deliveryTime)
 })

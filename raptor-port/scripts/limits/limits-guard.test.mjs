@@ -934,11 +934,11 @@ test('6a7 a renewed inspection runs again once and a second interruption stands'
   const w=await browser()
   w.details=()=>w.view
   let visits=0
-  w.observe=async page=>{
+  w.observe=async()=>{
     if(++visits===1){
       w.g.hisClick('signin-data')
-      await w.g.finishPersonal(page)
-    }else page.emit('framenavigated')
+      await w.g.finishPersonal(w.page)
+    }else w.page.emit('framenavigated')
     return w.view
   }
   await assert.rejects(w.g.check(w.page),{code:'INTERRUPTED'})
@@ -953,7 +953,8 @@ test('6a7 string keys, returned pages and page events are refused even alone',as
       'clear','dragTo','dragAndDrop','selectOption','setInputFiles','hover','focus','addInitScript',
       'reload','newPage','newContext','content','exposeBinding'].map(key=>'obj.'+key)])
     assert.deepEqual(structure('limits-live.mjs',line),[1],line)
-  assert.deepEqual(structure('limits-live.mjs','for(let i=0;i<2;i++) list[i]=list[0]'),[])
+  assert.deepEqual(structure('limits-live.mjs','for(let i=0;i<2;i++) list[i]=list[0]'),[1])
+  assert.deepEqual(structure('limits-live.mjs','const pages=[];for(let i=0;i<2;i++) pages[i]=pages[0]'),[])
 })
 
 test('6a7 a late connection still raises a failure with a pending click',async()=>{
@@ -1004,4 +1005,89 @@ test('6a8 structure rejects each spelling independently',async()=>{
       'setExtraHTTPHeaders','waitForResponse','goBack','goForward','inputValue'].map(k=>'x.'+k)])
     assert.deepEqual(structure('limits-live.mjs',line),[1],line)
   assert.deepEqual(structure('limits-live.mjs','x._createdby_value; const {_ownerid_value:id}=row'),[])
+})
+
+test('6a9 only named, single-binding collections can be indexed or enumerated',async()=>{
+  const {structure}=await import('./limits-guard.mjs')
+  const {readFileSync}=await import('node:fs')
+  const source=readFileSync(new URL('./limits-live.mjs',import.meta.url),'utf8')
+  for(const line of ['{const pages={}}','function duplicate(pages){}','pages=other','({pages}=other)',
+    'for(pages of more){}','pages++','Object.keys(other)','for(const k in other){}','pages[fn()]',
+    'pages[1+1]','other[0]','other[i]','const alias=page','x.page','x.browser','x.contexts',
+    'Object.getOwnPropertyDescriptors(x)','x.waitForEvent','x.waitForRequest','x.off','x.removeListener',
+    'x.listeners','x.setStorageState','x.newBrowserCDPSession','gate.route.bind(gate)',
+    'gate.route.apply(gate,args)','gate.route.call(gate)'])
+    assert.deepEqual(structure('limits-live.mjs',source+'\n'+line),[source.split('\n').length+1],line)
+})
+
+test('6a9 walk both guard exports with a real Chromium profile, only data and closed operations leave',async t=>{
+  const core=await import('./limits-guard.mjs'),live=await import('./limits-guard-live.mjs')
+  const folder='D:/raptor-work/398-db-limits/example/profile-A'
+  const {origin,received}=await localServer(t)
+  const launch=chromium.launchPersistentContext.bind(chromium)
+  let context
+  t.mock.method(chromium,'launchPersistentContext',async(dir,options)=>{
+    context=await launch('',{...options,headless:true,proxy:{server:origin,bypass:'127.0.0.1'},args:[...options.args,'--disable-background-networking',
+      '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']})
+    return context
+  })
+  const w=prepare(sample())
+  delete w.standIn
+  w.madeHere=()=>{}
+  w.policy=readPolicy(w,'A')
+  const handle=await core.openProfile(w,'A',folder)
+  t.after(()=>context.close())
+  const data=value=>{
+    if(value==null||typeof value!=='object') return assert.notEqual(typeof value,'function')
+    assert.ok([Object.prototype,Array.prototype,null].includes(Object.getPrototypeOf(value)),'non-data result')
+    for(const key of Reflect.ownKeys(value)) data(value[key])
+  }
+  const methods=['close','hisClick','readStates','compareInventory','reason']
+  assert.deepEqual(Object.keys(handle).sort(),['letter',...methods].sort())
+  assert.equal(handle.letter,'A')
+  assert.ok(Object.isFrozen(handle))
+  assert.equal(live.profileAt(w,'A'),handle)
+  const services=live.browserSource(w,new Map([['A',handle]]))
+  prepare(w,origin)
+  w.standIn=true
+  data(await live.openWork(w,'A'))
+  assert.deepEqual(received,['GET '+home])
+  const calls={
+    openProfile:()=>handle,profileAt:()=>live.profileAt(w,'A'),browserSource:()=>services,
+    openWork:()=>live.openWork(w,'A'),observePages:()=>live.observePages(w,'A'),
+    signPage:()=>live.signPage(w,'A',false,letter=>assert.equal(letter,'A')),
+    finishSign:()=>live.finishSign(w,'A',false),play:()=>live.play(w,'A'),
+    pageStep:()=>live.pageStep(w,'A','read',{}),observedValue:()=>live.observedValue(w,'A','room'),
+    connectionStep:()=>live.connectionStep(w,'A','test'),checkMaker:()=>live.checkMaker(w,'A'),
+    makerReadings:()=>live.makerReadings(w,'A'),makerAction:()=>live.makerAction(w,'A','make role',{})
+  }
+  // Pure checks and low-level inputs have no profile lookup. Any new export needs classification.
+  const other=new Set(('guard checkedInventory remember profileOptions removeMade checkDriver checkNonDriver structure '+
+    'addressKey approvedList beforeKey beforeRequired capturedUpdate checkClass complete difference hostKind '+
+    'limitedLeave outline pageDetails pageLoad readPolicy readPost reviewedRequest shapeRecord states submit wireOf keepProfile whichPage').split(' '))
+  const seen=[]
+  const probe=async fn=>{
+    let value
+    try {value=await fn()} catch(e) {
+      // No approved destination, selectors or binding in this isolated profile.
+      assert.ok(e.code,e.message)
+      return
+    }
+    if(value!==handle&&value!==services) data(value)
+  }
+  for(const mod of [core,live]) for(const [name,fn] of Object.entries(mod)) {
+    assert.equal(typeof fn,'function')
+    if(other.has(name)) continue
+    assert.ok(Object.hasOwn(calls,name),name)
+    seen.push(name)
+    await probe(calls[name])
+  }
+  assert.deepEqual(seen.sort(),Object.keys(calls).sort())
+  for(const [name,fn] of Object.entries(services)) {
+    assert.ok(['details','observe','observePlayer','skew','makerLists','confirm','ask'].includes(name),name)
+    await probe(()=>fn(name==='makerLists'?true:'A'))
+  }
+  for(const name of methods) if(name!=='close') await probe(()=>handle[name]('signin'))
+  data(await handle.close())
+  assert.equal(live.profileAt(w,'A'),undefined)
 })

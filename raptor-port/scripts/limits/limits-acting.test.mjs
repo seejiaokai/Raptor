@@ -150,13 +150,33 @@ const matchPage=async(...args)=>(await import(pathToFileURL(base+'live.mjs'))).m
 import {gateRecord} from './limits-live-standin.mjs'
 import {simulate} from './limits-standin.mjs'
 import {rehearsal} from './limits-rehearsal.mjs'
+async function sampleClock(offset,fraction){
+  const {sample,fixtures,values}=await import('./limits-live-standin.mjs')
+  const {addressKey,readPolicy}=await import('./limits-guard-live.mjs')
+  const w=prepare(sample()),policy=readPolicy(w,'A')
+  const pc=Date.parse('2026-12-15T09:00:00Z')+fraction
+  w.now=()=>pc
+  w.store.put('lookAddress',addressKey(w))
+  const page={url:()=>values.url,async evaluate(){
+    const request={method:()=>'GET',url:()=>fixtures.WhoAmI.url,headers:()=>({}),postData:()=>null}
+    const date=new Date(pc+offset).toUTCString()
+    await policy.reply(policy.check(request,false),{status:()=>200,headers:()=>({date})})
+    return w.replies.WhoAmI
+  }}
+  policy.dataSignin(page,values.url)
+  await policy.database(page,fixtures.WhoAmI,'WhoAmI')
+  return policy.skew()
+}
 for(const path of ['setup','publish']) for(const fallback of [true,false])
 test('S21 D25 rehearsal '+path+(fallback?' fallback':' ordinary'),async()=>{
   const {makePage}=await import(pathToFileURL(base+'page.mjs'))
   const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
   const source=Object.fromEntries(['index.html','driver.mjs','tries.mjs','live.mjs','data.mjs','page.mjs'].map(name=>[name,read('@'+name)]))
   const offset=path==='setup'?-60000:60000
-  const result=await simulate({source,scripts,makePage,interruptRemoval:true,offset,
+  const fraction=fallback?900:0
+  const skewMs=await sampleClock(offset,fraction)
+  assert.deepEqual(skewMs,{low:offset-fraction,high:offset+1000-fraction})
+  const result=await simulate({source,scripts,makePage,interruptRemoval:true,offset,skewMs,
     join:rehearsal(path,gateRecord('A','the documented interface'),manual(),fallback)})
   const measured=id=>result.results.find(x=>x.id===id)
   assert.equal(measured('C2').observations[fallback?'substitution':'wins'],fallback?'confirmed':8)
@@ -168,7 +188,12 @@ test('S21 D25 rehearsal '+path+(fallback?' fallback':' ordinary'),async()=>{
   assert.ok(timing.delays.every(n=>Number.isFinite(n)&&n>0))
   assert.equal(timing.deliveryTime,1)
   assert.equal(timing.deliverySpread,0)
-  assert.ok(timing.arrivals.every((n,i)=>n>0&&n<=timing.replyTimes[i]))
+  assert.equal(timing.arrivals.length,151)
+  for(const [i,bounds] of timing.arrivals.entries()){
+    const actual=bounds.high-fraction
+    assert.ok(actual>0&&actual<=timing.replyTimes[i])
+    assert.equal(bounds.low,actual+fraction-1000)
+  }
   assert.deepEqual(timing.delayClocks,Array(151).fill('Microsoft'))
   assert.equal(result.report.find(x=>x.id==='M1').burst,'not tested')
   assert.equal(result.code,'OK')
@@ -367,7 +392,7 @@ test('F11 F13 first start with no off-state request and an unexpected on state',
   let on=false,reads=0
   const service={target:{name:'Talon C3',kind:'flow',id:id(77)},draft:false,documented:true,
     preflight:()=>{reads++},inventory:()=>({exists:true,on}),read:()=>({...sheet,state:on?'on':'off'}),
-    bindings:()=>bindings,make:()=>{on=true},off:()=>{on=false},on:()=>{on=true}}
+    bindings:()=>bindings,make:()=>{on=true},switchOff:()=>{on=false},on:()=>{on=true}}
   await assert.rejects(installFlow(service,sheet),{code:'FLOW_STATE'})
   assert.equal(on,false)
   await assert.rejects(captureStart(service,sheet,()=>null),{code:'NO_SHAPE'})

@@ -22,7 +22,8 @@ export function sample() {
       if(request.method!=='GET'||request.body!==null||!(request.url===fixture.url||
         name==='systemusers'&&request.url===fixture.url+'&$skiptoken=more')) throw new Error('Unexpected request')
       received.push(request.url)
-      const result=structuredClone(request.url.endsWith('=more')?this.replies.more:this.replies[name])
+      const responses=this.replies
+      const result=structuredClone(request.url.endsWith('=more')?responses.more:responses[name])
       if(name==='WhoAmI'&&letter!=='A') result.UserId=pair(letter).user
       return result
     }})
