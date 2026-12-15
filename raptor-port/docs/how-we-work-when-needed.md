@@ -79,6 +79,7 @@ a converted area). His words and the readings he was told are in the full rows,
 - The kit's own files, marked for use inside the service only, are not put into the public project — the agent's reading of keeping the project public, not checked with him [D1530].
 - Every link for his look is GitHub's: each built job's own preview, its saved data kept till another preview opens and clears all previews' but its own (never the main link's, asking GitHub nothing); on his "merge live" the GitHub link, showing `main`, rebuilt by every merge; Vercel's only when he asks [D2906, D3353, D3356, D3367].
 - Vercel is on the free plan, nothing spent beyond it (the agent's reading); it builds `main` only, its live build awaited till READY; one its daily limit refuses the chat brings up to date once it allows, per [VERCEL-CATCH-UP], never pushing `main`, done meanwhile once the GitHub link shows the merge (the agent's reading); a notes-only push is to skip its build — [PAGES-FOLLOWS-MAIN], [VERCEL-NOT-CHASED], [VERCEL-SKIP-NOTES] [D1794, D2032, D2906, D2907, D143, D3353, D3355, D3356, D3367].
+- His PC's runner (JK) stays registered and stopped while the repo is public, and the second account with write access belongs to his IT side. His “leave it” sets aside the workflow note's instruction to remove the runner before adding any collaborator for that account alone (the agent's reading) [D4140].
 
 ## Multi-squadron reads and one-offs
 
