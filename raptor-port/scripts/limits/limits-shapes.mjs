@@ -133,7 +133,9 @@ export function matchRequest(name,slots,wire) {
 }
 export function readersFor(before,after) {
   const ordinary=['Opus','Astra'],practice=[...ordinary,'Fable'],full=[...practice,'security']
-  if(!before?.pageRows||!after?.pageRows||!equal(before.hosts,after.hosts)||
+  if(!before?.pageRows||!after?.pageRows||!before.rows||!after.rows||
+    !Array.isArray(before.firstReads)||!Array.isArray(after.firstReads)||!equal(before.hosts,after.hosts)||
+    !equal(before.rows,after.rows)||!equal(before.firstReads,after.firstReads)||
     !equal(before.vocabulary,after.vocabulary)) return full
   let result=ordinary
   for(const key of new Set([...Object.keys(before.pageRows),...Object.keys(after.pageRows)])) {
@@ -150,7 +152,7 @@ export function readersFor(before,after) {
 
 // Page operations enter this table only in a reviewed observation part.
 // A caller's claim that it read a row cannot introduce a live operation.
-export const pageRows=Object.freeze({})
+export {pageRows} from './limits-lib.mjs'
 
 export function documentedReply(name,origin,reply) {
   const row=Object.hasOwn(rows,name)&&rows[name]

@@ -734,3 +734,56 @@ test('D13 one declared capture in act mode, later change refused',async t=>{
   assert.deepEqual(received,['GET '+home])
   assert.deepEqual(g.requestStates(),['confirmed','refused','refused'])
 })
+
+for(const moved of [true,false]) test('6a5 refused role change checks its inventory, moved='+moved,async()=>{
+  const w=prepare(await browser())
+  w.context.removeAllListeners()
+  const {gateRecord}=await import('./limits-live-standin.mjs')
+  w.store.put('route',gateRecord('A','the documented interface'))
+  w.policy=readPolicy(w,'A',{first:false,mode:'act'})
+  const g=guard(w,'A')
+  await g.attach(w.context)
+  await g.check(w.page)
+  // Intercept exactly as the guarded page does, including the documented headers.
+  const perform=async wire=>{
+    const req={method:()=>wire.method,url:()=>wire.url,headers:()=>wire.headers,postData:()=>wire.body,
+      frame:()=>({page:()=>w.page}),isNavigationRequest:()=>false}
+    // The original browser fixture also watches its context. Use only the new guard's listeners.
+    w.context.emit('request',req)
+    await w.intercept({request:()=>req,abort:()=>{},fetch:()=>{
+      if(moved) w.live.role=[]
+      return {status:()=>403,headers:()=>({}),json:()=>({error:{code:'denied',message:'refused'}})}
+    }})
+    w.context.emit('requestfailed',req)
+  }
+  await assert.rejects(g.act(w.page,'give role',{...role,letter:'B'},{data:w.page,perform}),
+    moved?{code:'SENT_UNCONFIRMED',status:'FAILED'}:{code:'ROUTE_NO_SWITCH',status:'STOPPED'})
+})
+
+test('6a5 the final connection inventory waits for the approved request to finish',async()=>{
+  const w=prepare(await browser()),full=w.store.get('hosts')
+  full.hosts.find(x=>x.kind==='maker').changes=true
+  full.hisClick=[{method:'POST',host:'maker',path:'/connect'}]
+  w.store.put('hosts',full)
+  w.store.put('lists',{...w.store.get('lists'),hosts:{by:'Opus',date:'2026-12-15',digest:fingerprint(full)}})
+  w.context.removeAllListeners()
+  w.policy=readPolicy(w,'A',{first:false,mode:'act'})
+  const g=guard(w,'A')
+  await g.attach(w.context)
+  await g.check(w.page)
+  const connection={name:'example',id:id(72)}
+  let ending
+  const result=g.approveConnection(w.page,()=>{
+    const req={method:()=>'POST',url:()=>maker+'/connect',headers:()=>({}),postData:()=>'{}',
+      frame:()=>({page:()=>w.page}),isNavigationRequest:()=>false}
+    w.context.emit('request',req)
+    ending=w.intercept({request:()=>req,abort:()=>{},fulfill:()=>{},fetch:async()=>{
+      await new Promise(resolve=>setImmediate(resolve))
+      w.live.connection.push(connection)
+      return {status:()=>204}
+    }}).finally(()=>w.context.emit('requestfinished',req))
+    return true
+  })
+  try {await result} finally {await ending}
+  assert.equal(w.store.get('ledger').at(-1).id,connection.id)
+})

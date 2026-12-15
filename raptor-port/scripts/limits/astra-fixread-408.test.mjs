@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {makePage} from 'file:///D:/raptor-work/398-db-limits/harness-src/page.mjs'
 import {scripts} from 'file:///D:/raptor-work/398-db-limits/harness-src/tries.mjs'
-const {simulate}=await import('./limits-standin.mjs')
+import {simulate} from './limits-standin.mjs'
 
 const source=Object.fromEntries(
   ['index.html','page.mjs','tries.mjs','driver.mjs','page.test.mjs']
@@ -59,4 +59,25 @@ test('ASTRAFIX408 M1 immediate delivery takes zero time even with slow saves',as
     reopen(){},scan:()=>saved,flowEvidence(){}})
   assert.equal(r.observations.creationTime,1510)
   assert.equal(r.observations.deliveryTime,0)
+})
+
+test('6a5 M1 pairs out-of-order delivery and names missing arrival times',async()=>{
+  for(const missing of [false,true]){
+    const messages=[],saved=[]
+    let clock=0
+    const save=r=>{
+      const row={...r,id:saved.length}
+      saved.push(row)
+      clock+=10
+      messages.unshift({recipient:'C',text:r.data.title,at:missing&&!row.id?undefined:clock+row.id})
+      return row
+    }
+    const r=await scripts.M1({now:()=>clock,messages,create:(table,title)=>({table,data:{title}}),
+      write:(a,r)=>({status:'success',id:saved.length,row:save(r)}),fresh:()=>saved[0],
+      burst:rows=>rows.map(save),scan:()=>saved,reopen(){},flowEvidence(){}})
+    const o=r.observations
+    assert.equal(o.deliveryTime,missing?'unmeasured':150)
+    assert.equal(o.deliverySpread,missing?'unmeasured':150)
+    assert.deepEqual(o.delays,saved.map(r=>missing&&!r.id?'unmeasured':r.id))
+  }
 })

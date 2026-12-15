@@ -13,7 +13,7 @@ const codes = new Set(`
   PUBLISH_OUTSTANDING NOT_EMPTY PARENT_CONFIG STATE_MISMATCH SOURCE_CHANGED UNEXPECTED_FILE
   GENERATED INCOMPLETE PRIVATE_BUILD ADDRESS_IN_BUILD NOT_VERIFIED VERIFY_FAILED INERT
   SEND_FAILED SENT_UNCONFIRMED REFUSAL_LIST SILENT REPORT EVIDENCE
-  WINDOWS_DEFAULT_CHANGED GATE LATER_CALLS_UNKNOWN DEVICE_CHANGED CARD CONSOLE SIGNIN_NEEDED
+  WINDOWS_DEFAULT_CHANGED GATE LATER_CALLS_UNKNOWN DEVICE_CHANGED CARD CONSOLE SIGNIN_NEEDED DATA_SIGNIN_NEEDED
   ZONE RUNTIME_MISSING TOOLS_CHANGED PROGRAM_CHANGED PACKAGE_CHANGED SETTINGS ALREADY_BUILT
   TABLE PRIVATE_TABLE TABLE_MISMATCH TARGET_CHANGED LIBRARY OUTSIDE EXISTS INVENTORY INVENTORY_MOVED
   NO_READING READING_STALE READING_FOREIGN READING_REUSED READING_ALTERED NO_LOCK AFTER_READING READINGS_ONLY REMOTE_CALLER
@@ -29,6 +29,7 @@ export function outcome(status,code,letter = 'A',count = 0) {
   if (!['DONE','STOPPED','FAILED'].includes(status) || !codes.has(code) || !account(letter) || !number(count)) {
     return 'FAILED INTERNAL A 0 results/'
   }
+  if(code==='DATA_SIGNIN_NEEDED') return status+' '+code+' — run signin-data '+letter+' again.'
   return [status,code,letter,count,'results/'].join(' ')
 }
 
@@ -57,6 +58,7 @@ export function report(rows) {
       id:x => tries.includes(x), verdict:x => verdicts.includes(x), route:x => routes.includes(x),
       count:number, duration:number, before:x => verdicts.includes(x), after:x => verdicts.includes(x),
       recovered:x => verdicts.includes(x),
+      burst:x=>row.id==='M1'&&x==='not tested',successiveSaves:x=>row.id==='M1'&&x===150,
     },'REPORT')
     need(r.id && r.verdict && r.route && !seen.has(r.id) &&
       !(r.verdict === verdicts[1] && r.route === 'none'),'REPORT')

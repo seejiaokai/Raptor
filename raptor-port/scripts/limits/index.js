@@ -16,3 +16,8 @@ require('./opus-read-408.test.mjs')
 require('./security-read-408.test.mjs')
 require('./astra-read-408.test.mjs')
 require('./fable-read-408.test.mjs')
+
+require('./opus-fixread-408.test.mjs')
+require('./fable-fixread-408.test.mjs')
+require('./security-fixread-408.test.mjs')
+require('./astra-fixread-408.test.mjs')

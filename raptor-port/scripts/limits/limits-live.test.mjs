@@ -8,7 +8,7 @@ import { sample,home,maker,userRows,readServer } from './limits-live-standin.mjs
 import { prepare,mark,api } from './limits-live-standin.mjs'
 import { parseFirstLook } from './limits-lib.mjs'
 import { readPolicy,shapeRecord,hostKind,states,difference,outline } from './limits-guard-live.mjs'
-import { readersFor,checkRow,matchRequest,shape,rows,condition,checkCondition } from './limits-shapes.mjs'
+import { readersFor,checkRow,matchRequest,shape,rows,firstReads,condition,checkCondition } from './limits-shapes.mjs'
 import { routeGate,decideRoute,byRoute,liveReads,profileRecord,abandonLocal,effectiveDepth } from './limits-live.mjs'
 const limited=()=>{const w=sample();for(const k of Object.keys(w.privateValues)) if(k.startsWith('LT_C_')) delete w.privateValues[k];return w}
 const code=async(fn,want,why)=>{let got='allowed';try{await fn()}catch(e){got=e.code??e.name}
@@ -92,7 +92,16 @@ test('D21 no switch even after a refusal',async()=>{
   await code(()=>decideRoute(w,'make role','clicking',{failed:'documented'}),'ROUTE_NO_SWITCH','the refusal switched routes')
 })
 test('D24 a new host needs the security reader',()=>{
-  assert.ok(readersFor([{label:'data only',host:'maker'}]).includes('security'),'the label hid the new host')
+  const base={pageRows:{},hosts:[{kind:'maker',origin:maker}],rows,firstReads:['WhoAmI']}
+  assert.deepEqual(readersFor(base,base),['Opus','Astra'])
+  for(const missing of ['rows','firstReads']){
+    const copy={...base}
+    delete copy[missing]
+    assert.ok(readersFor(copy,copy).includes('security'))
+  }
+  for(const delta of [{hosts:[...base.hosts,{kind:'maker',origin:'https://other.invalid'}]},
+    {rows:{...rows,extra:{method:'PATCH'}}},{firstReads:[...base.firstReads,'roles']}])
+    assert.ok(readersFor(base,{...base,...delta}).includes('security'))
 })
 function gateRecord(literal,method){
   return {question:{text:question,sha256:fingerprintQuestion,lettering:{A:'the documented interface',B:'clicking'}},
@@ -145,8 +154,9 @@ test('B8 from empty through one ordinary operation with a separate one-use appro
   const io=liveReads(w)
   leave(w,'A')
   await io.firstLook()
-  assert.equal(arrivals.length,3)
-  assert.deepEqual(w.received,[fixtures.environment.url,fixtures.WhoAmI.url,fixtures.RetrieveCurrentOrganization.url])
+  assert.equal(arrivals.length,5)
+  assert.deepEqual(w.received,[fixtures.environment.url,fixtures.WhoAmI.url,fixtures.RetrieveCurrentOrganization.url,
+    fixtures.systemusers.url,fixtures.systemusers.url+'&$skiptoken=more'])
   assert.equal(w.store.get('pins'),undefined)
   assert.throws(()=>current(io),{code:'PRIVATE_INCOMPLETE'})
   Object.assign(w.privateValues,trial)
@@ -266,7 +276,7 @@ test('D20 equal records need separate evidence',()=>{
   assert.throws(()=>checkRow({record,choice:'on'},[{record,choice:'off'}]),{code:'AMBIGUOUS_SHAPE'})
 })
 test('D24 mixed batches use the widest reader set',()=>{
-  const base={pageRows:{systemusers:{method:'GET',form:[]}},hosts:[],vocabulary:[]}
+  const base={pageRows:{systemusers:{method:'GET',form:[]}},hosts:[],vocabulary:[],rows,firstReads}
   const compare=pageRows=>readersFor(base,{...base,pageRows:{...base.pageRows,...pageRows}})
   assert.deepEqual(compare({systemusers:{method:'GET',form:['name']}}),['Opus','Astra'])
   assert.ok(compare({'make role':{method:'POST'}}).includes('security'))
@@ -366,7 +376,8 @@ test('D16 exact approved hosts and B8 list digests',()=>{
   const w=prepare(sample())
   const host='https://signin.invalid'
   assert.throws(()=>hostKind(w,host),{code:'INTERRUPTED'})
-  assert.equal(hostKind(w,host,false,true,true),'signin')
+  assert.equal(hostKind(w,host,false,true,'signin'),'signin')
+  for(const mode of [true,'connection',false]) assert.throws(()=>hostKind(w,host,false,true,mode),{code:'INTERRUPTED'})
   assert.throws(()=>hostKind(w,'https://other.invalid'),{code:'HOST'})
   const list=w.store.get('hosts')
   list.hosts.push({origin:'https://'+id(99)+'.invalid',format:'guid',kind:'api'})
@@ -593,4 +604,62 @@ test('D15 a review digest cannot stand in for a live clicking row',async()=>{
   w.store.disk=true
   await assert.rejects(byRoute(w,'make role',{},'clicking',{
     reviewed:()=>digest('stand-in'),clicking:()=>assert.fail('pressed')}),{code:'NO_SHAPE'})
+})
+
+test('6a5 the by-hand route record opens the documented role route only for the stated writer',()=>{
+  const w=sample(),r=gateRecord('A','the documented interface')
+  r.question.put_to_him='2026-12-15'
+  Object.assign(r.his_answer,{his_words:'A',his_words_before:'a question',told_in_reply:'a reply'})
+  Object.assign(r,{written_at:'2026-12-15',ruling:'D4100',retry_by_clicking:'ask first',
+    written_by:'the Opus chat (chat 402), by hand from his reply in chat — never by a script of the build'})
+  w.store.put('route',r)
+  assert.equal(routeGate(w,'make role'),'documented')
+  for(const written_by of ['a '+r.written_by,'the Opus chat (chat x)','the opus chat (chat 402)','the Opus chat (chat 402)other']){
+    w.store.put('route',{...r,written_by})
+    assert.throws(()=>routeGate(w,'make role'),{code:'ROUTE_CLOSED'})
+  }
+})
+test('6a5 two approvals of the same kind have independent attempts',async()=>{
+  const {proposalFor,consume}=await import('./limits-live.mjs')
+  const w=sample(),one=proposalFor(w,'generated',{n:1}),two=proposalFor(w,'generated',{n:2})
+  for(const value of [one,two]){
+    assert.equal(consume(w,value.kind,value.value),false)
+    w.store.put('given:'+fingerprint(value),mark(value))
+  }
+  assert.ok(consume(w,one.kind,one.value))
+  assert.equal(proposalFor(w,one.kind,one.value).attempt,1)
+  assert.ok(consume(w,two.kind,two.value))
+})
+test('6a5 session rejects the other database user even before binding',async()=>{
+  const w=prepare(sample())
+  w.replies.WhoAmI.UserId=pair('B').user
+  await assert.rejects(liveReads(w).firstLook(),{code:'BINDING_MISMATCH'})
+})
+test('6a5 only a pending documented make can recover a role after a second matching inventory',async()=>{
+  const {recoverRole}=await import('./limits-tries.mjs')
+  const w=sample(),role=permissionTable().roles.own,t={kind:'role',name:role.name,data:role.rights}
+  const key='routes:'+fingerprint(['make role',t]),found={name:t.name,id:id(62)}
+  let reads=0
+  w.inventoryNow=()=>{reads++;return {role:[found]}}
+  for(const record of [{route:'clicking',pending:true},{route:'documented',pending:false}]){
+    w.store.put(key,record)
+    await assert.rejects(recoverRole(w,[found],role),{code:'EXISTS'})
+  }
+  w.store.put(key,{route:'documented',pending:true})
+  await assert.rejects(recoverRole(w,[],role),{code:'EXISTS'})
+  await assert.rejects(recoverRole(w,[found,found],role),{code:'EXISTS'})
+  await assert.rejects(recoverRole(w,[{...found,id:id(63)}],role),{code:'EXISTS'})
+  assert.equal(await recoverRole(w,[found],role),found.id)
+  assert.equal(reads,2)
+  assert.equal(w.store.get('ledger').at(-1).id,found.id)
+  assert.equal(w.store.get(key).pending,false)
+})
+
+test('6a5 sign-in failure leaves the earlier maker and database record intact',async()=>{
+  const {visit}=await import('./limits-live.mjs')
+  const w=prepare(sample()),saved={A:{maker:'prior',data:'prior'}}
+  w.store.put('signins',saved)
+  const open=()=>({guard:{hisClick(){}},maker:{goto:async()=>{}}})
+  await assert.rejects(visit(w,{},'signin','A',open,()=>{throw Error('cancelled')}),/cancelled/)
+  assert.deepEqual(w.store.get('signins'),saved)
 })

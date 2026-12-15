@@ -151,7 +151,7 @@ test('FABLE2-7 the generated files the send approves are the files the page read
 
 import {gateRecord} from './limits-live-standin.mjs'
 import {decideRoute,abandonLocal} from './limits-live.mjs'
-import {readersFor,documentedReply} from './limits-shapes.mjs'
+import {readersFor,documentedReply,rows as documentedRows,firstReads} from './limits-shapes.mjs'
 import {id,approve} from './fixtures.mjs'
 import {checkedInventory} from './limits-lib.mjs'
 import {removalReady} from './limits-acting.mjs'
@@ -163,7 +163,8 @@ test('408 A leaves data flow setup to clicks and covers every flow delete',()=>{
   w.store.put('route',gate)
   for(const name of ['Talon C3','Talon C1']) {
     const target={kind:'flow',name}
-    for(const op of ['make flow','edit flow','switch on','switch off']) {
+    assert.equal(decideRoute(w,'switch off','documented',{target}),'documented')
+    for(const op of ['make flow','edit flow','switch on']) {
       assert.equal(decideRoute(w,op,'clicking',{target}),'clicking')
       assert.throws(()=>decideRoute(w,op,'documented',{target}),{code:'ROUTE_CLOSED'})
     }
@@ -178,7 +179,7 @@ test('408 only a clear documented refusal may stop without uncertainty',()=>{
     assert.throws(()=>reply(status,error),{code:'FORM'})
 })
 test('408 real rows decide the readers',()=>{
-  const base={pageRows:{},hosts:[],vocabulary:[]}
+  const base={pageRows:{},hosts:[],vocabulary:[],rows:documentedRows,firstReads}
   const row={operation:'create',table:'talon_day'}
   const after={...base,pageRows:{create:row}}
   assert.deepEqual(readersFor(base,after),['Opus','Astra','Fable'])
@@ -207,9 +208,11 @@ for(const [key,record,word] of [
 test('408 connection names stay exact and scoped to connections',()=>{
   const name='shared-teams-'+ 'a'.repeat(32)
   const inv={app:[],role:[],flow:[],publisher:[],table:[],solution:[],plugin:[],connection:[{name:'Teams',id:name}]}
-  assert.equal(checkedInventory(inv).connection[0].id,name)
+  assert.throws(()=>checkedInventory(inv),{code:'INVENTORY'})
+  const reviewed={prefix:'shared-teams-',format:'compact'}
+  assert.equal(checkedInventory(inv,false,reviewed).connection[0].id,name)
   for(const bad of [name+'z','../'+name,name.slice(1),'shared-unknown-'+ 'a'.repeat(32)])
-    assert.throws(()=>checkedInventory({...inv,connection:[{name:'Teams',id:bad}]}))
+    assert.throws(()=>checkedInventory({...inv,connection:[{name:'Teams',id:bad}]},false,reviewed))
   assert.throws(()=>checkedInventory({...inv,role:inv.connection}))
 })
 test('408 a request held open after its reply is still uncertain at timeout',async()=>{
@@ -233,16 +236,33 @@ test('408 capture is void when another page supplies the only refusal',async()=>
   const press=()=>p.record({method:'POST',url:'https://maker.invalid/save'},'maker',other)
   await assert.rejects(p.captureOne({},press,page),{code:'NO_SHAPE'})
 })
-test('408 his connection approval permits only its reviewed host during his step',()=>{
+test('408 his connection approval permits only one reviewed change on his own page',async()=>{
   const w=prepare(sample()),full=w.store.get('hosts')
-  const req={method:()=> 'POST',url:()=> 'https://maker.invalid/connect',postData:()=> '{}',headers:()=>({})}
-  const p=readPolicy(w,'A',{first:false,mode:'act'})
-  assert.throws(()=>p.check(req,'connection'))
-  full.hisClick=['https://maker.invalid']
-  w.store.put('hosts',full)
-  w.store.put('lists',{...w.store.get('lists'),hosts:mark(full)})
-  assert.ok(p.check(req,'connection'))
-  assert.throws(()=>p.check(req,true))
+  await approve(w)
+  const page={},p=readPolicy(w,'A',{first:false,mode:'act'})
+  const req=(path='/connect',body='{}',source=page,method='POST')=>({
+    method:()=>method,url:()=> 'https://maker.invalid'+path,postData:()=>body,headers:()=>({}),frame:()=>({page:()=>source})})
+  const change=(...args)=>p.check(req(...args),'connection')
+  assert.throws(()=>change())
+  full.hisClick=[{method:'POST',host:'maker',path:'/connect'}]
+  const update=()=>{
+    w.store.put('hosts',full)
+    w.store.put('lists',{...w.store.get('lists'),hosts:mark(full)})
+  }
+  update()
+  p.connection(page)
+  assert.throws(()=>change())
+  full.hosts.find(x=>x.kind==='maker').changes=true
+  update()
+  assert.throws(()=>change('/elsewhere'))
+  assert.throws(()=>change('/connect','{}',{}))
+  assert.throws(()=>change('/connect','{}',page,'PATCH'))
+  assert.throws(()=>change('/connect?$filter='+id(77)),{code:'UNKNOWN_ID'})
+  assert.throws(()=>change('/connect',JSON.stringify({id:id(77)})),{code:'UNKNOWN_ID'})
+  assert.throws(()=>change('/connect',JSON.stringify({environment:{id:id(2)}})),{code:'ENVIRONMENT'})
+  assert.ok(change('/connect',JSON.stringify({environment:id(1)})))
+  assert.throws(()=>change())
+  assert.throws(()=>p.check(req(),'signin'))
   assert.deepEqual(p.observed(),[])
 })
 test('408 evidence and security review required for a part two observe post',async()=>{
@@ -251,4 +271,23 @@ test('408 evidence and security review required for a part two observe post',asy
   const permitted=(patch,mode='observe',partTwo=true)=>readPost([{...row,...patch}],{method:'POST'},'A',{},mode,partTwo)
   assert.ok(permitted({}))
   assert.ok(!permitted({evidence:{noChange:'List items'}})&&!permitted({},'act')&&!permitted({},'observe',false))
+})
+
+test('6a5 a sign-in POST cannot redirect beyond the confirmed origin',async()=>{
+  const {addressKey}=await import('./limits-guard-live.mjs')
+  const w=prepare(sample()),p=readPolicy(w,'A')
+  w.store.put('lookAddress',addressKey(w))
+  p.dataSignin({},trial.LT_ORG_URL)
+  const reply=location=>p.reply({root:true,post:true},{status:()=>302,headers:()=>({location})})
+  await assert.rejects(reply('https://maker.invalid/'),{code:'HOST'})
+  assert.equal(p.signedIn(),false)
+  assert.equal(await reply('/start'),true)
+  assert.equal(p.signedIn(),true)
+})
+
+test('6a5 the structural check refuses recording options, recording methods and aliases',()=>{
+  for(const line of ['const tab=p.data','const tab=p.player','const tab=p.maker','const open=browserSource',
+    'const open=liveIO','const {data:tab}=p','const {tracing}=ctx','const opts={recordHar:{}}',
+    'const opts={recordVideo:{}}','player.close()',...['tracing','screenshot','pdf','video','mainFrame','setContent'].map(k=>'tab.'+k+'()')])
+    assert.deepEqual(structure('limits-live.mjs',line),[1],line)
 })

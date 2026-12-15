@@ -1,5 +1,5 @@
 // In-memory services only. No live adapter, settings file or network fallback.
-import {serviceSource} from './limits-send.mjs'
+import {generatedFiles} from './limits-send.mjs'
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 import { isDeepStrictEqual as equal } from 'node:util'
@@ -118,12 +118,13 @@ async function profile(w,a) {
       const req={method:()=>method,url:()=>address,frame:()=>({page:()=>page}),postData:()=>JSON.stringify(body),
         headers:()=>({'content-type':'application/json'}),isNavigationRequest:()=>false}
       context.emit('request',req)
+      let aborted=false
       await intercept({request:()=>req,fetch:async()=>{
         answer=fn()
         return {status:()=>answer?.status==='validation'?400:answer?.status==='privilege'?403:answer?.status==='duplicate'?409:200,
           headers:()=>({}),json:()=>answer}
-      },abort:()=>{answer={status:'lost'}},fulfill:()=>{}})
-      context.emit('requestfinished',req)
+      },abort:()=>{aborted=true;answer={status:'lost'}},fulfill:()=>{}})
+      context.emit(aborted?'requestfailed':'requestfinished',req)
     },ticket)
     return answer
   }
@@ -199,7 +200,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
     w.approve=()=>true
     w.addFlow=({name,id:flowId})=>{
       const ref=fault==='wrong flow generated'?next():flowId
-      w.files['generated/services/Talon'+name+'Service.ts']=serviceSource(name,ref)
+      Object.assign(w.files,generatedFiles(name,ref))
       return {status:0,stdout:'',stderr:''}
     }
     w.after=op=>{
@@ -321,9 +322,12 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
     const row={table,id:rowId,data:copy(data),version:(before?.version??0)+1,maker:join?before?.maker??a:a}
     if(table!==day) row.owner=a==='A'?data.owner??a:owner
     map.set(rowId,row)
-    if(table===event&&action==='create'&&live.flow.some(x=>x.on&&x.name==='Talon M1'))
-      messages.push({sender:'A',recipient:'C',text:data.title,at:w.now()})
-    return {status:'success',id:rowId,row:copy(row)}
+    const reply={status:'success',id:rowId,row:copy(row)}
+    if(table===event&&action==='create'&&live.flow.some(x=>x.on&&x.name==='Talon M1')){
+      reply.savedAt=w.now()
+      messages.push({sender:'A',recipient:'C',text:data.title,at:reply.savedAt})
+    }
+    return reply
   }
   const write=(a,r,lost=false)=>pages[a].call(r.action,async()=>{
     return guards[a].write(key,r.action,[r],()=>apply(a,r),lost)
@@ -518,17 +522,12 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
       return pages.B.call('read',()=>{
         const all=[...records.values()].filter(r=>r.table===item&&r.data.title.startsWith('seed ')&&
           (view==='week'?r.data.date<7:view==='grid'?r.data.index<100:view==='history'?
-            r.data.index>=sizes.at(-1)-50:view==='search'?r.data.index===sizes.at(-1)-1:true))
+            r.data.index>=sizes.at(-1)-50:view==='search'?r.data.index>=1:true))
         if(view==='history') all.reverse()
-        const end=token+2000
+        const end=token+(view==='search'?1000:2000)
         const rows=all.slice(token,end).map(r=>contents(item,'B',r.id).row)
         return {status:'success',rows,next:end<all.length?end:null}
       })
-    },
-    async burst(commands){
-      const rows=[]
-      for(const cmd of commands) rows.push((await write('B',cmd)).row)
-      return rows
     },
     now:w.now,rate:value=>{rate=value},parent,messages,
     chosen:value=>{
@@ -548,7 +547,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
       const users=await w.databaseUsers()
       return {context,user:users.find(r=>r.user===bound.user)?.email,bound}
     },
-    capabilities:{get conditional(){return key!=='C1'||!(fault==='compare needed'||join?.compareNeeded)},interception:fault!=='lost unavailable'},
+    capabilities:{get conditional(){return !((key==='C1'||key==='K1')&&join?.compareNeeded||key==='C1'&&fault==='compare needed')},interception:fault!=='lost unavailable'},
   })
   function armed(){
     if(signals) return
@@ -660,7 +659,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
         reply=await grouped(a,writes,flow?'flow':'group',cut)
         if(reply.status==='success') return {success:true,data:flow?null:{ids:reply.ids}}
       } else reply=apply(a,rows[0])
-      if(reply.status==='success'&&(reply.row||op==='delete')) return {success:true,data:reply.row?raw(reply.row):null}
+      if(reply.status==='success'&&(reply.row||op==='delete')) return {success:true,data:reply.row?raw(reply.row):null,...(reply.savedAt?{savedAt:reply.savedAt}:{})}
       if(reply.status==='validation') return {success:false,error:{status:400,code:reply.code,field:'talon_title'}}
       return {success:false,error:{status:({duplicate:409,privilege:403,stale:412,missing:404})[reply.status]??404}}
     }

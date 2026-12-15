@@ -228,7 +228,7 @@ test('P3 hosting examples need every id on their file-specific list',() => {
 })
 test('P3 project sweep with the named examples only',() => {
   const files = Object.fromEntries(['fixtures.mjs','index.js','limits-local.mjs','limits-lib.mjs',
-    'limits-send.mjs','limits-privacy.mjs','limits.test.mjs','limits-extra.test.mjs',
+    'limits-send.mjs','limits-generated.json','limits-privacy.mjs','limits.test.mjs','limits-extra.test.mjs',
     'limits-kit.mjs','limits-kit-files.mjs','limits-guard.mjs','limits-kit.test.mjs','limits-guard.test.mjs',
     'limits-kit-fixture.mjs','limits-readings.mjs','limits-readings.test.mjs',
     'limits-perms.mjs','limits-flows.mjs','limits-tries.mjs','limits-standin.mjs','limits-order3.test.mjs']
@@ -345,4 +345,25 @@ test('S17 uncertain setup prevents a false cleanup report',async()=>{
   const {removeMade}=await import('./limits-guard.mjs')
   w.inventoryNow=()=>({app:w.apps(),role:[],flow:[],table:[],publisher:[],solution:[],plugin:[],connection:[]})
   await assert.rejects(removeMade(w),{code:'PUBLISH_OUTSTANDING'})
+})
+
+for(const file of ['generated/models/Talon_daysModel.ts','generated/models/CommonModels.ts',
+  '.power/appschemas/dataSourcesInfo.ts']) test('6a5 exact generated dependency '+file,async()=>{
+  const w=await staged('bring-in')
+  w.after=()=>{ w.files[file]+=' changed' }
+  const result=await w.command('add-table','talon_day')
+  assert.equal(result.status,'FAILED')
+  assert.equal(result.code,'GENERATED')
+})
+
+test('6a5 a shared generated file must match its latest reviewed addition',async()=>{
+  const path='.power/appschemas/dataSourcesInfo.ts'
+  const w=await staged('add-table')
+  const first=w.files[path]
+  await good(w,'add-table','talon_item')
+  assert.notEqual(w.files[path],first)
+  w.after=()=>{ w.files[path]=first }
+  const stale=await w.command('add-table','talon_event')
+  assert.equal(stale.status,'FAILED')
+  assert.equal(stale.code,'GENERATED')
 })

@@ -150,12 +150,20 @@ const matchPage=async(...args)=>(await import(pathToFileURL(base+'live.mjs'))).m
 import {gateRecord} from './limits-live-standin.mjs'
 import {simulate} from './limits-standin.mjs'
 import {rehearsal} from './limits-rehearsal.mjs'
-for(const path of ['setup','publish']) test('S21 D25 rehearsal '+path,async()=>{
+for(const path of ['setup','publish']) for(const fallback of [true,false])
+test('S21 D25 rehearsal '+path+(fallback?' fallback':' ordinary'),async()=>{
   const {makePage}=await import(pathToFileURL(base+'page.mjs'))
   const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
   const source=Object.fromEntries(['index.html','driver.mjs','tries.mjs','live.mjs','data.mjs','page.mjs'].map(name=>[name,read('@'+name)]))
   const result=await simulate({source,scripts,makePage,interruptRemoval:true,
-    join:rehearsal(path,gateRecord('A','the documented interface'),manual())})
+    join:rehearsal(path,gateRecord('A','the documented interface'),manual(),fallback)})
+  const measured=id=>result.results.find(x=>x.id===id)
+  assert.equal(measured('C2').observations[fallback?'substitution':'wins'],fallback?'confirmed':8)
+  assert.equal(measured('C1').route,fallback?'code app':'conditional update')
+  assert.equal(measured('K1').before,fallback?'not possible':'works as today')
+  assert.equal(measured('K1').observations.doubles,fallback?30:0)
+  assert.equal(measured('M1').observations.delays.length,151)
+  assert.equal(result.report.find(x=>x.id==='M1').burst,'not tested')
   assert.equal(result.code,'OK')
   assert.equal(result.milestone.length,10)
   assert.equal(result.results.length,13)
@@ -646,4 +654,27 @@ test('6a3 D11 a mixed group must carry the destination and intent of every row',
     ...[1,2].map(i=>({table:tables[i],action:'create',data:{title:'new',parent:id(355)}}))]
   const command=practiceCommand('grouped save',{try:'C3',rows},{})
   assert.deepEqual(command.data.map(x=>[x.table,x.action,x.id]),rows.map(x=>[x.table,x.action,x.id]))
+})
+
+test('6a5 reviewed services match the adapter and every relative import has accepted text',()=>{
+  const manifest=JSON.parse(read('limits-generated.json'))
+  const adapter=read('@data.mjs')
+  const services=[]
+  for(const [addition,files] of Object.entries(manifest)){
+    const service=Object.keys(files).find(path=>path.startsWith('generated/services/'))
+    const name=service.split('/').at(-1).slice(0,-3)
+    services.push(service)
+    assert.ok(adapter.includes("files['./"+service+"']?."+name))
+    assert.ok(files[service].includes('export class '+name+' {'))
+    for(const method of tables.includes(addition)?['get','getAll','create','update','delete']:[addition==='WhoAmI'?'WhoAmI':'Run']){
+      assert.ok(files[service].includes('public static async '+method+'('))
+      assert.ok(adapter.includes('.'+method+'('))
+    }
+    for(const [,path] of files[service].matchAll(/from ['"]([^'"]+)['"]/g)){
+      if(path==='@microsoft/power-apps/data') continue
+      const file=new URL(path+'.ts','file:///'+service).pathname.slice(1)
+      assert.ok(files[file]?.trim(),file)
+    }
+  }
+  assert.deepEqual(services.sort(),[...adapter.matchAll(/files\['\.\/(.*?)'\]/g)].map(m=>m[1]).sort())
 })

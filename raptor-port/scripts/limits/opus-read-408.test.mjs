@@ -157,7 +157,10 @@ test('408 Chromium on local https through both sign-ins, observation and binding
     }
     if(address===url+'/'&&req.method==='GET') return html('<a href="https://signin.invalid/reply">Continue</a>')
     if(address==='https://signin.invalid/reply') return html('<form action="'+url+'/" method="post"><input name="test" value="made-up"></form><script>document.forms[0].submit()</script>')
-    if(address===url+'/'&&req.method==='POST') return html('Finished')
+    if(address===url+'/'&&req.method==='POST') {
+      res.writeHead(302,{location:url+'/main.aspx?pagetype=apps'})
+      return res.end()
+    }
     const name=Object.keys(fixtures).find(k=>fixtures[k].url===address.replace(id(10),id(11)).replace(id(12),id(11)))
     const result=name==='WhoAmI'?{...w.replies.WhoAmI,UserId:pair(actor).user}:
       address.endsWith('=more')?w.replies.more:w.replies[name]??answers[name]
@@ -218,6 +221,7 @@ test('408 Chromium on local https through both sign-ins, observation and binding
     const n=records.length
     await run('signin-data',a)
     assert.equal(records.length,n)
+    assert.ok(!arrivals.some(x=>x[2].includes('/main.aspx')))
     assert.ok(arrivals.some(x=>x[0]===a&&x[1]==='POST'&&x[2]===url+'/'))
   }
   await signData('A')

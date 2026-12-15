@@ -266,14 +266,22 @@ export function recordLocal(io,item) {
   } else remember(io,[item])
 }
 
-export const connectionId=id=>typeof id==='string'&&(GUID.test(id)||
-  /^(?:[a-f0-9]{32}|shared-(?:teams|commondataserviceforapps)-[a-f0-9]{32})$/.test(id))
-export function checkedInventory(raw,onlyApps=false) {
+// The connection list and every consumer of its names must use the
+// same reviewed 6b form. There is no inferred connector prefix.
+export const pageRows=Object.freeze({})
+export function connectionId(id,form=pageRows.connection?.nameForm) {
+  if(typeof id!=='string') return false
+  if(GUID.test(id)) return true
+  if(!form||!/^[-a-z0-9]+$/.test(form.prefix)||!id.startsWith(form.prefix)) return false
+  const suffix=id.slice(form.prefix.length)
+  return form.format==='compact'?/^[a-f0-9]{32}$/.test(suffix):form.format==='guid'&&GUID.test(suffix)
+}
+export function checkedInventory(raw,onlyApps=false,form) {
   const copy=structuredClone(raw)
   for(const key of onlyApps?['app']:groups) {
     const code=onlyApps?'APP_DELTA':'INVENTORY'
     const set=copy?.[key]
-    need(Array.isArray(set) && set.every(x=>typeof x?.id==='string' && (key==='connection'?connectionId(x.id):GUID.test(x.id)) && typeof x.name==='string' && x.name.trim()
+    need(Array.isArray(set) && set.every(x=>typeof x?.id==='string' && (key==='connection'?connectionId(x.id,form):GUID.test(x.id)) && typeof x.name==='string' && x.name.trim()
       && (key!=='app'||(GUID.test(x.owner)&&x.version!=null&&x.modified!=null))
       && (key!=='flow'||typeof x.on==='boolean')),code)
     for(const x of set) x.id=x.id.toLowerCase()

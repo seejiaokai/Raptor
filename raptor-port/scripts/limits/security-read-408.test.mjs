@@ -61,10 +61,8 @@ test('S408-4 the live entry has a guarded step for his sign-in',()=>{
   assert.ok(/\.hisClick\(|\.leave\(/.test(text),'no live command opens sign-in mode or leaves it by the limited check')
 })
 
-// LOW. The guard deletes WebTransport from the page's main world only. A
-// dedicated worker, which the guard allows, still has it; WebTransport (HTTP/3)
-// is not seen by the context route.
-test('S408-5 no WebTransport constructor inside a dedicated worker of a guarded page or the context closes',{timeout:12000},async t=>{
+import {createSocket} from 'node:dgram'
+test('S408-5 a guarded new document sends no worker packet to the local listener',{timeout:12000},async t=>{
   const s=createServer((_,res)=>{res.setHeader('content-type','text/html');res.end('<p>ok</p>')})
   s.listen(0,'127.0.0.1')
   await once(s,'listening')
@@ -80,24 +78,21 @@ test('S408-5 no WebTransport constructor inside a dedicated worker of a guarded 
     addInitScript:c.addInitScript.bind(c),newCDPSession:undefined,close:c.close.bind(c)})
   const page=await c.newPage()
   await page.goto(origin+'/')
-  const inWorker=await page.evaluate(()=>new Promise(done=>{
-    const code='postMessage(typeof WebTransport)'
-    const w=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})))
-    w.onmessage=e=>done(e.data)
-  }))
-  const inPage=await page.evaluate(()=>typeof WebTransport)
-  assert.equal(inPage,'undefined')
-  assert.ok(options.args.includes('--disable-features=WebTransport'))
-  if(inWorker!=='undefined') {
-    const live=await b.newContext(options),p=await live.newPage()
-    const attached=guard({standIn:true,hosts:{maker:origin},store:{get:()=>undefined},evidence:()=>{}},'A')
-    await attached.attach(live)
-    const closed=once(live,'close')
-    await p.evaluate(()=>{new Worker(URL.createObjectURL(new Blob(['postMessage(typeof WebTransport)'])))})
-      .catch(()=>{})
-    await closed
-    assert.equal(attached.reason(),'UNROUTED')
-  }
+  const udp=createSocket('udp4')
+  let packets=0
+  udp.on('message',()=>packets++)
+  udp.bind(0,'127.0.0.1')
+  await once(udp,'listening')
+  t.after(()=>udp.close())
+  const code="try{new WebTransport('https://127.0.0.1:"+udp.address().port+"/x').ready.catch(()=>{})}catch{}"
+  const types=await page.evaluate(code=>{
+    try {new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})))} catch {}
+    return [typeof Worker,typeof SharedWorker,typeof WebTransport]
+  },code)
+  await new Promise(resolve=>setTimeout(resolve,1500))
+  assert.equal(packets,0)
+  assert.deepEqual(types,['undefined','undefined','undefined'])
+  assert.ok(!options.args.includes('--disable-features=WebTransport'))
 })
 
 // MEDIUM (a reading of D4100, for the Opus chat). His "A" replaced clicking for

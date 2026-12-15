@@ -67,15 +67,15 @@ export function checkNonDriver(text) {
     createTextNode append findIndex onInterrupt stringify create fresh checkProbe rate chosen race read
     compareSave compareFlow grouped scan flowEvidence permissionWalk time dateIn seed pageOf burst identity
     reduce replace toISOString isFinite format has add at from reverse encode digest replaceAll fromCharCode`.split(/\s+/))
-  const driverCalls=new Set(['io.raceRelease','io.resumeRate','io.retryChange'])
-  const direct=new Set(`resumeRole validation joined fingerprint batch has checkpoint awaitBatch captureSaves one requirePractice publish publishPath state approvedPush send removalReady captureStart firstRun capture boot Boolean String add allOff baseline btoa call change checkPairing checkPermissionTable
+  const driverCalls=new Set(['store.lock','io.raceRelease','io.resumeRate','io.retryChange'])
+  const direct=new Set(`recoverRole remember resumeRole validation joined fingerprint batch has checkpoint awaitBatch captureSaves one requirePractice publish publishPath state approvedPush send removalReady captureStart firstRun capture boot Boolean String add allOff baseline btoa call change checkPairing checkPermissionTable
     checkProbe checkRoleState checkSwitch cmd compete connectFlow consoleInputs consoleRun control createSet current
     discover diskKit done enable equal erase fileURLToPath flowsOff fn groupReady installFlow interrupt kind log
     losses makePage mark milestone mount must need now observe ok other outcome pair permissionTable privateStore
     read readFileSync releaseRace removeMade report requireReady result roleControls run runFlow same save switchTo
     test tryOne tryRecord verify visible wrapper wrongDestination`.split(/\s+/))
   const indexed=new Set(`argv controls.basic controls.none controls controls[role] days entry.roles io.pages
-    matches found io.scripts letters order orders originals plan.roles plan.roles[role].rights plan.roles[role].rights[table]
+    matches found candidates fresh io.scripts letters order orders originals plan.roles plan.roles[role].rights plan.roles[role].rights[table]
     plan.tries replies roleOf rows saved screens scripts singles steps timings`.split(/\s+/))
   const lines=new Set()
   const source=node=>text.slice(node.start,node.end)
@@ -100,7 +100,7 @@ export function checkNonDriver(text) {
   visit(ast)
   return [...lines].sort((a,b)=>a-b)
 }
-export const profileOptions=()=>({serviceWorkers:'block',acceptDownloads:false,args:['--disable-shared-workers','--disable-features=WebTransport']})
+export const profileOptions=()=>({serviceWorkers:'block',acceptDownloads:false,args:['--disable-shared-workers']})
 const root=path.normalize('D:/raptor-work/398-db-limits')
 function localFolder(io,value,resolve=true) {
   const inside=(child,parent)=>{
@@ -437,7 +437,7 @@ export function guard(io,letter) {
     address(page.url(),true)
     let s
     try { s=await io.observe(page) }
-    catch { interrupt(); throw new Refusal('ACCOUNT') }
+    catch(e) { interrupt(); if(e.code==='DATA_SIGNIN_NEEDED') throw e; throw new Refusal('ACCOUNT') }
     const a=pins.accounts[letter],d=pins.destination
     if(!(s?.settled===true && s.profile===letter && s.directory===a.directory && s.control===a.directory &&
       s.tenant===d.tenant && s.environment===d.environment && s.organisation===d.organisation &&
@@ -522,33 +522,41 @@ export function guard(io,letter) {
       need(!installPending(io),'INSTALL_OUTSTANDING')
       if(joined(io)) removalReady(io,'connection')
       const before=await inventory(page)
-      hisClick('connection')
-      need(await approval()===true,'APPROVAL')
-      if(io.store.disk) {
-        // Leave his surface only after the maker page again shows
-        // the bound profile. The earlier destination ticket expired.
-        const p=current(io),s=await io.details(letter,page)
-        need(s.settled&&s.surface==='work'&&s.control===p.accounts[letter].directory&&
-          s.directory===s.control&&s.tenant===p.destination.tenant&&
-          s.environment===p.destination.environment,'ACCOUNT')
-        personal=false
-        const fresh=await io.session(letter)
-        need(fresh.user===p.accounts[letter].user&&equal(p,current(io)),'ACCOUNT')
-      }
-      await check(page)
+      let accepted=false
       try {
-      const after=await inventory(page)
-      const added=after.connection.filter(x=>!before.connection.some(y=>x.id===y.id))
-      need(added.length===1,'CONNECTION')
-      const {name,id}=added[0]
-      const row={kind:'connection',name,id,operation:'approved'}
-      if(joined(io)) {
-        checkConnection(letter,connector??name,added[0])
-        Object.assign(row,{account:letter,profile:letter,approvedBy:'owner',approvedAt:new Date(io.now()).toISOString()})
-      }
-      remember(io,[row])
-      need(equal({...after,connection:after.connection.filter(x=>x.id!==id)},before),'CONNECTION')
-      } catch(e) {
+        try {
+          hisClick('connection')
+          policy?.connection(page)
+          accepted=await approval()===true
+        } finally {
+          try {
+            policy?.endConnection()
+            // Close the one-change window before waiting for a request
+            // already sent by the page. Only then read the inventory.
+            await readStates()
+            if(io.store.disk) await finishPersonal(page)
+          } finally {personal=false}
+          if(io.store.disk) {
+            const pins=current(io),fresh=await io.session(letter)
+            need(fresh.user===pins.accounts[letter].user&&equal(pins,current(io)),'ACCOUNT')
+          }
+          await check(page)
+          const after=await inventory(page)
+          const added=after.connection.filter(x=>!before.connection.some(y=>x.id===y.id))
+          let confirmed=false
+          try {
+            need(accepted&&added.length===1,'CONNECTION')
+            if(joined(io)) checkConnection(letter,connector??added[0].name,added[0])
+            need(equal({...after,connection:after.connection.filter(x=>x.id!==added[0].id)},before),'CONNECTION')
+            confirmed=true
+          } finally {
+            if(added.length) remember(io,added.map(({name,id})=>({kind:'connection',name,id,
+              operation:'approved',...(!confirmed?{unconfirmed:true}:joined(io)?
+                {account:letter,profile:letter,approvedBy:'owner',approvedAt:new Date(io.now()).toISOString()}:{} )})))
+          }
+        }
+      } catch(error) {
+        const e=error instanceof Refusal?error:new Refusal('CONNECTION')
         e.status='FAILED'
         message='The connection could not be confirmed. Stop and tell the owner.'
         e.connectionUnconfirmed=true
@@ -576,11 +584,17 @@ export function guard(io,letter) {
       session.on('Target.targetInfoChanged',target)
       await session.send('Target.setDiscoverTargets',{discover:true})
     }
-    if(c.addInitScript) await c.addInitScript(()=>{
-      for(const key of ['SharedWorker','RTCPeerConnection','webkitRTCPeerConnection','WebTransport'])
+    const restrict=()=>{
+      for(const key of ['Worker','SharedWorker','RTCPeerConnection','webkitRTCPeerConnection','WebTransport'])
         Object.defineProperty(globalThis,key,{value:undefined,configurable:false,writable:false})
-    })
+    }
     c.pages().forEach(watch)
+    if(c.addInitScript) {
+      await c.addInitScript(restrict)
+      // Init scripts run on the next document. Cover the already open
+      // document as well, including any frames it had at attachment.
+      for(const tab of c.pages()) for(const frame of tab.frames()) await frame.evaluate(restrict)
+    }
     c.on('page',p=>{interrupt();watch(p)})
     c.on('serviceworker',fail)
     c.on('request',r=>{
@@ -653,6 +667,7 @@ export function guard(io,letter) {
           need(status<500,'ROW')
           task.status=status
           if(status>=200&&status<300) {
+            if(task.target.try==='M1'&&task.op==='create') io.noteDispatch?.(letter)
             task.success=true
             if(rows.includes(task.op)&&status!==204&&createdRows(task.op,task.target).length) {
               const body=await response.json()
@@ -675,6 +690,12 @@ export function guard(io,letter) {
         event.fetched=true
         const response=await handler.fetch({maxRedirects:0,maxRetries:0})
         event.reply=true
+        if(await policy.reply(info,response)) {
+          // The guarded fetch got the answer. Never hand the browser
+          // a Location to follow or a sign-in response body to execute.
+          await handler.fulfill({status:info.root?200:401,contentType:'text/html',body:'<link rel="icon" href="data:,">'})
+          return
+        }
         if(response.status()>=300&&response.status()<400) {
           need(req.isNavigationRequest()&&(method==='GET'||info.signin&&[302,303].includes(response.status())),'REDIRECT_ON_CHANGE')
           const page=req.frame().page()
@@ -688,7 +709,6 @@ export function guard(io,letter) {
           return
         }
         if(req.isNavigationRequest()) navigations.delete(req.frame().page())
-        await policy.reply(info,response)
         await handler.fulfill({response})
         return
       }
@@ -873,7 +893,7 @@ export function guard(io,letter) {
       }
       if(t.dropReplyOnce) need(rows.includes(op)&&!dropped.has(fingerprint(t)),'REQUEST')
       const make=op.startsWith('make ')
-      const before=make||op==='seed rows'||op==='start flow'?await inventory(page):null
+      const before=action?.name||make||op==='seed rows'||op==='start flow'?await inventory(page):null
       if(op==='start flow'){
         const state=io.store.get('state')
         need(state?.flows?.[t.try]===t.rows[0].id&&state.verified&&equal(state.verified,state.published)&&
@@ -1003,7 +1023,8 @@ export function guard(io,letter) {
         if(task.refused&&task.error==='ROUTE_NO_SWITCH') {
           try {
             const fresh=await inventory(page)
-            if(!before||equal(before,fresh)) {
+            if(equal(before[t.kind],fresh[t.kind])&&
+              (!action.name.startsWith('delete ')||fresh[t.kind].some(x=>x.id===t.id&&x.name===t.name))) {
               const refused=new Refusal('ROUTE_NO_SWITCH')
               refused.status='STOPPED'
               throw refused
@@ -1131,7 +1152,7 @@ export async function removeMade(io) {
         removalSteps.set(ticket,{store:io.store,item,op:op==='off'?'switch off':'delete made'})
         try {await io.remove(op,structuredClone(item),ticket)}
         catch(e) {
-          if(e instanceof Refusal&&['ROUTE_NO_SWITCH','ROUTE_CLOSED','SENT_UNCONFIRMED'].includes(e.code)) throw e
+          if(e instanceof Refusal&&['DATA_SIGNIN_NEEDED','ROUTE_NO_SWITCH','ROUTE_CLOSED','SENT_UNCONFIRMED'].includes(e.code)) throw e
           throw new Refusal('REMOVAL_INTERRUPTED')
         }
         finally {removalSteps.delete(ticket)}
@@ -1167,6 +1188,7 @@ export function structure(name,text) {
   const bad=new Set()
   const guard=name==='limits-guard.mjs',live=name==='limits-guard-live.mjs'
   const adapter=name==='data.mjs'
+  const recording=['screenshot','tracing','pdf','video','recordHar','recordVideo','setContent','mainFrame']
   const code=node=>text.slice(node.start,node.end)
   let ast
   try {ast=parseAst(text)}catch{return [1]}
@@ -1176,6 +1198,19 @@ export function structure(name,text) {
     if(n.type==='FunctionDeclaration') owner=n.id.name
     if(n.type==='Property'&&n.method) owner=n.key.name
     const reject=()=>bad.add(text.slice(0,n.start).split('\n').length)
+    if(!guard&&!live) {
+      if(n.type==='Property'&&recording.includes(n.key.name??n.key.value)) reject()
+      const protectedNames=['maker','player','data','liveIO','browserSource']
+      const alias=n.type==='VariableDeclarator'?n.init:n.type==='AssignmentExpression'?n.right:null
+      if(alias) {
+        const value=alias.type==='ChainExpression'?alias.expression:alias
+        const key=value.type==='MemberExpression'?(value.computed?value.property.value:value.property.name):value.name
+        if(protectedNames.includes(key)) reject()
+      }
+      if(n.type==='ObjectPattern'&&n.properties.some(p=>protectedNames.includes(p.key?.name??p.key?.value))&&
+        !(name==='live.mjs'&&owner==='execute'&&code(n)==='{operation,table,id,data:body,options,flow}')) reject()
+      if(n.type==='ImportSpecifier'&&protectedNames.includes(n.imported.name)&&n.imported.name!==n.local.name) reject()
+    }
     if(n.type==='CallExpression'&&['liveIO','browserSource'].includes(n.callee.name)&&
       !(name==='limits-live.mjs'&&(owner==='command'&&code(n)==='liveIO(diskInputs(store),profiles)'||
         owner==='liveIO'&&code(n)==='browserSource(disk,profiles)'))) reject()
@@ -1189,7 +1224,12 @@ export function structure(name,text) {
     if(n.type==='MemberExpression') {
       const key=n.computed?n.property.value:n.property.name
       const receiver=code(n.object)
-      const browserMember=/^(?:page|maker|context|dataPage|locator|button|p\.data|action\.source)$|\.(?:maker|player|page)$|\.(?:context|locator|getByRole|page)\(.*\)$/.test(receiver)||
+      if(!guard&&!live&&recording.includes(key)) reject()
+      const dataPage=(receiver==='data'||/\.data$/.test(receiver))&&
+        !(name==='tries.mjs'&&['title','parent','date','index','expected'].includes(key))&&
+        !(name==='live.mjs'&&receiver==='data'&&['context','identity','create','change','delete','read','scan','grouped'].includes(key))&&
+        !(receiver==='t.data'&&key==='solution')
+      const browserMember=!guard&&!live&&dataPage||/^(?:page|maker|player|context|dataPage|locator|button|p\.data|action\.source)$|\.(?:maker|player|page)$|\.(?:context|locator|getByRole|page)\(.*\)$/.test(receiver)||
         guard&&owner==='attach'&&receiver==='c'
       if(browserMember) {
         const reads=['url','title','locator','getByRole','count','innerText','isVisible','isEnabled','textContent','getAttribute','mainFrame']
@@ -1209,10 +1249,11 @@ export function structure(name,text) {
       }
       if(['cookies','storageState','addCookies','localStorage','sessionStorage','cookie','sendBeacon','requestSubmit'].includes(key)) reject()
       if(['route','routeWebSocket'].includes(key)&&!(guard&&owner==='attach'&&code(n.object)==='c')&&
-        !(key==='route'&&['answer(io)','gate','previous','row','options'].includes(code(n.object)))) reject()
+        !(key==='route'&&['answer(io)','gate','previous','row','options','receipt'].includes(code(n.object)))) reject()
       if(!adapter&&/^(?:getAll|Run|WhoAmI)$/.test(key)) reject()
       if(['click','fill','press','evaluate','evaluateAll','goto','fetch'].includes(key)) {
-        const allowed=guard&&owner==='route'&&['handler.fetch','page.goto'].includes(code(n))||
+        const allowed=guard&&owner==='attach'&&code(parent)==='frame.evaluate(restrict)'||
+          guard&&owner==='route'&&['handler.fetch','page.goto'].includes(code(n))||
           live&&({outline:['evaluateAll'],database:['goto','evaluate'],ask:['goto'],submit:['evaluate','click'],
             openWork:['goto'],signPage:['goto'],observePages:['goto'],play:['goto','evaluate'],pageStep:['click','evaluate']})[owner]?.includes(key)
         if(!allowed) reject()

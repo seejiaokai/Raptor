@@ -266,6 +266,7 @@ export function practiceDriver(io,port) {
         const trial=key==='C2'&&op==='create'&&rows[0].data.title==='chosen'
         const reply=practiceReply(op,result,rows[0].table,pins(),trial?undefined:rows[0].id)
         if(dispatched[a]!==undefined) reply.sentAt=dispatched[a]
+        if(key==='M1'&&op==='create') reply.savedAt=dispatched[a]??result.savedAt??io.now()
         return reply
       } finally {delete active[a]}
     }
@@ -295,8 +296,9 @@ export function practiceDriver(io,port) {
     if(view==='week') filter+=" and endswith(talon_title,' week')"
     if(view==='grid') filter+=" and talon_title lt '"+title(100)+"'"
     if(view==='history') filter+=" and talon_title ge '"+title(volume-50)+"'"
-    if(view==='search') filter="startswith(talon_title,'"+title(volume-1)+"')"
-    const options={filter,maxPageSize:2000,...(skipToken?{skipToken}:{}),
+    // Exclude the first seed. At 2,001 even the smallest search needs a second page.
+    if(view==='search') filter+=" and talon_title ge '"+title(1)+"'"
+    const options={filter,maxPageSize:view==='search'?1000:2000,...(skipToken?{skipToken}:{}),
       ...(view?{orderBy:['talon_title '+(view==='history'?'desc':'asc')]}:{})}
     return step(a,'scan',[{action:'scan',table}],{options})
   }
@@ -409,11 +411,6 @@ export function practiceDriver(io,port) {
         return r
       },
       async interrupt(a){pages[a].interrupt();await reopen(a)},
-      async burst(commands){
-        const saved=[]
-        for(const r of commands) saved.push((await write('B',r)).row)
-        return saved
-      },
       async deliver(){messages.push(...await port.messages(151))},
       time:port.time,
       dateIn(zone){

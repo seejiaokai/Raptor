@@ -66,7 +66,7 @@ export async function readings(w,assigned) {
   Object.assign(w,{read:r.read,roleState:r.roleState,readTables:r.readTables,unit:id(9),liveReads:true,
     recheck:async()=>{for(const a of ['A','B','C']) assert.equal((await r.session(a)).user,current(w).accounts[a].user)}})
 }
-export function rehearsal(path,gate,manual) {
+export function rehearsal(path,gate,manual,fallback=true) {
   const approved=new Set(),stops=[],commands=[]
   let lost=false,interrupted=false,proposal
   const folder=mkdtempSync(join(tmpdir(),'limits-approvals-'))
@@ -74,7 +74,7 @@ export function rehearsal(path,gate,manual) {
   const given=join(folder,'approvals','given')
   mkdirSync(given,{recursive:true})
   return {
-    dropId:true,compareNeeded:true,
+    dropId:fallback,compareNeeded:fallback,
     async bind(w,assigned) {
       for(const fn of ['get','put']) {
         const memory=w.store[fn].bind(w.store)
@@ -96,7 +96,7 @@ export function rehearsal(path,gate,manual) {
       // grant just the named actor, table and operation. No other
       // method, host, account or field can match the wire comparison.
       w.reviewedRow=(a,op,t)=>{
-        if(!t.rows&&a==='A'&&t.name==='Talon C3'&&['make flow','switch on','switch off','edit flow'].includes(op))
+        if(!t.rows&&a==='A'&&t.name==='Talon C3'&&['make flow','switch on','edit flow'].includes(op))
           return {request:(target,pins)=>({method:'POST',
             url:'https://maker.invalid/environments/'+pins.destination.environment+'/flow',
             headers:{'content-type':'application/json'},body:JSON.stringify({op,target})})}
@@ -215,8 +215,13 @@ export function rehearsal(path,gate,manual) {
         ['B',item,'read','C'],['B',item,'change','C'],['B',item,'create','B'])
       assert.deepEqual(probes,expected)
       assert.equal(w.store.get('limit:C3')?.offStart,path==='publish'?true:undefined)
-      assert.equal(result.results.find(x=>x.id==='C1').observations.code,'C1_FLOW_NOT_READY')
-      assert.equal(result.results.find(x=>x.id==='C2').observations.substitution,'confirmed')
+      if(fallback) {
+        assert.equal(result.results.find(x=>x.id==='C1').observations.code,'C1_FLOW_NOT_READY')
+        assert.equal(result.results.find(x=>x.id==='C2').observations.substitution,'confirmed')
+      } else {
+        assert.equal(result.results.find(x=>x.id==='C1').route,'conditional update')
+        assert.equal(result.results.find(x=>x.id==='C2').observations.wins,8)
+      }
       assert.ok(ledger().some(x=>x.kind==='row'&&x.try==='C2'))
       assert.equal(result.results.find(x=>x.id==='M1').observations.burst,'not tested')
       const c4=result.results.find(x=>x.id==='C4').observations

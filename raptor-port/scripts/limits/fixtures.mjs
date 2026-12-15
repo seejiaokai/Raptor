@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { establish, bind, bindAccounts } from './limits-lib.mjs'
-import { run,serviceSource } from './limits-send.mjs'
+import { run,generatedFiles } from './limits-send.mjs'
 
 // All external reads, including the reviewed local git trees, are separate copies.
 export const id = n => 'fa000000-0000-4000-8000-' + String(n).padStart(12, '0')
@@ -88,11 +88,10 @@ export function world() {
       if (op === 'init') files[cfg] = JSON.stringify(conf)
       if (op === 'data-source') {
         const table = args.at(-1)
-        files['generated/services/Talon_'+table.slice(6)+'sService.ts'] = serviceSource(table)
+        Object.assign(files,generatedFiles(table))
       }
       if (op === 'dataverse-api') {
-        files['generated/services/WhoAmIService.ts'] = serviceSource('WhoAmI')
-        files['descriptions/WhoAmI.json'] = '{"name":"WhoAmI"}'
+        Object.assign(files,generatedFiles('WhoAmI'))
       }
       if (op === 'push') {
         const c = JSON.parse(files[cfg])

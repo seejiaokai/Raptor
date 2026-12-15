@@ -22,14 +22,15 @@ function answer(io) {
   const contradiction=typeof a?.literal!=='string'||!equal(q?.lettering,lettering)||!Object.hasOwn(lettering,a?.literal)||
     lettering[a.literal]!==r.method
   if(contradiction||Object.keys(q).some(k=>!['lettering','sha256','text','put_to_him'].includes(k))||q?.sha256!==questionDigest||typeof q.text!=='string'||digest(q.text)!==questionDigest||
-    typeof r.written_by!=='string'||!/^(?:Opus(?: chat)?(?: \d+)?|chat \d+ \(Opus\))$/i.test(r.written_by)||
+    typeof r.written_by!=='string'||!/^(?:Opus(?: chat)?(?: \d+)?|chat \d+ \(Opus\))$/i.test(r.written_by)&&
+      !/^the Opus chat \(chat \d+\)(?:,|$)/.test(r.written_by)||
     typeof a.date!=='string'||!a.date.trim()||!Array.isArray(r.covers)||r.covers.length!==3||!kinds.every(k=>r.covers.includes(k))||
     Object.keys(a).some(k=>!['literal','date','his_words','his_words_before','told_in_reply'].includes(k))||
     Object.keys(r).some(k=>!['question','his_answer','method','covers','written_by','written_at','ruling','retry_by_clicking'].includes(k)))
     return {contradiction:true}
   return {route:r.method==='the documented interface'?'documented':'clicking'}
 }
-const flowChange=op=>['make flow','edit flow','switch on','switch off'].includes(op)
+const flowChange=op=>['make flow','edit flow','switch on'].includes(op)
 export function routeGate(io,op,target) {
   const gate=answer(io)
   if(gate.contradiction) {
@@ -37,6 +38,7 @@ export function routeGate(io,op,target) {
     error.line='ROUTE_CLOSED — the route record is incomplete or contradicts the answer.'
     throw error
   }
+  if(op==='switch off'&&(target?.kind!=='flow'||!['Talon M1','Talon C1','Talon C3'].includes(target.name))) return 'clicking'
   if(flowChange(op)&&!(target?.kind==='flow'&&target.name==='Talon M1')) return 'clicking'
   if(['delete app','delete sharing','delete connection'].includes(op)) return 'clicking'
   return gate.route??'clicking'
@@ -82,7 +84,9 @@ export async function byRoute(io,op,target,choice,steps) {
 // The approval files are read-only to privateStore. Use a separate,
 // exclusive receipt so two processes cannot spend a single approval.
 export function proposalFor(io,kind,value) {
-  const attempt=io.store.entries('used').filter(x=>x.kind===kind).length
+  const spent=new Set(io.store.entries('used').filter(x=>x.kind===kind).map(x=>x.digest))
+  let attempt=0
+  while(spent.has(fingerprint({kind,value,attempt}))) attempt++
   return {kind,value,attempt}
 }
 export function consume(io,kind,value) {
@@ -215,6 +219,10 @@ export function liveReads(source) {
       return
     }
     const ids=await identity(letter,v,org)
+    const people=await request(letter,'systemusers',v)
+    const own=people.filter(x=>x.azureactivedirectoryobjectid?.toLowerCase()===directory.toLowerCase())
+    matches(own.length===1&&!own[0].isdisabled&&own[0].systemuserid.toLowerCase()===ids.user.toLowerCase()&&
+      people.filter(x=>x.systemuserid.toLowerCase()===ids.user.toLowerCase()).length===1)
     const result={...s,...ids,url:v.LT_ORG_URL}
     if(letter==='A') established=structuredClone(result)
     return result
@@ -650,19 +658,20 @@ export async function visit(io,profiles,op,letter,open,wait) {
     const p=await open(letter,options)
     const prior=store.get('signins')??{}
     const row=data?{maker:prior[letter].maker}:{}
-    store.put('signins',{...prior,[letter]:row})
     p.guard.hisClick(op)
     await signPage(io,p,data,wait)
-    if(bound) {
-      await p.guard.finishPersonal(p.maker)
+    if(bound) await p.guard.finishPersonal(p.maker)
+    else await p.guard.leave(p.maker)
+    if(data) {
       if(letter!=='A') {
         const admin=await open('A',options)
-        await openWork(io,admin)
+        await openWork(io,admin,false)
         await io.session('A')
       }
-      await io.session(letter)
-      await p.guard.check(p.maker)
-    } else await p.guard.leave(p.maker)
+      if(!bound&&letter==='A') await io.firstLook()
+      else await io.session(letter)
+      if(bound) await p.guard.check(p.maker)
+    }
     store.put('signins',{...prior,[letter]:{...row,[data?'data':'maker']:stamp(letter)}})
     return
   }
@@ -684,7 +693,7 @@ export async function visit(io,profiles,op,letter,open,wait) {
   await io.session('A')
   const before=await io.inventoryNow(true)
   const p=letter==='A'?admin:await open(letter,options)
-  await observePages(io,p)
+  need(await observePages(io,p)>0,'FORM')
   const identity=await io.session(letter)
   const users=await io.databaseUsers()
   matches(users.some(x=>x.directory===identity.directory&&x.user===identity.user))
@@ -840,7 +849,7 @@ if(import.meta.main) {
   }).catch(e=>{
     if(process.argv[2]==='remove'&&e.code==='NO_BINDING') log('STOPPED NO_BINDING. Use abandon-local for the test profiles only.')
     else if(e instanceof Refusal&&e.code==='ROUTE_CLOSED'&&e.line) log('STOPPED '+e.line)
-    else log(outcome(e.status==='FAILED'?'FAILED':'STOPPED',e instanceof Refusal?e.code:'INTERNAL'))
+    else log(outcome(e.status==='FAILED'?'FAILED':'STOPPED',e instanceof Refusal?e.code:'INTERNAL',e.letter??'A'))
     process.exitCode=1
   })
 }

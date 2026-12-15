@@ -8,7 +8,7 @@ import { flowsOff,installFlow,runFlow,captureStart,firstRun } from './limits-flo
 import { removeMade } from './limits-guard.mjs'
 import { wrongDestination } from './limits-send.mjs'
 import {joined,awaitBatch,publishPath,requirePractice,removalReady} from './limits-acting.mjs'
-import {fingerprint} from './limits-lib.mjs'
+import {fingerprint,remember} from './limits-lib.mjs'
 import { outcome,report,tryRecord } from './limits-privacy.mjs'
 
 const [day,item,event]=tables
@@ -108,6 +108,31 @@ export function resumeRole(live,ledger,role) {
   need(saved.length===1&&!saved[0].unconfirmed&&matches.length===1&&
     matches[0].name===role.name&&matches[0].id===saved[0].id,'INVENTORY_MOVED')
   return saved[0].id
+}
+
+// A crash can leave a documented creation pending after the server made
+// the role. Only that exact declaration can account for the extra name.
+export async function recoverRole(io,live,role) {
+  const {store}=io,ledger=store.get('ledger')??[]
+  const candidates=live.filter(x=>x.name.toLowerCase()===role.name.toLowerCase())
+  if(ledger.some(x=>x.kind==='role'&&!x.removed&&x.name===role.name))
+    return resumeRole(live,ledger,role)
+  const target={kind:'role',name:role.name,data:role.rights}
+  const key='routes:'+fingerprint(['make role',target])
+  return store.lock(async()=>{
+    const receipt=store.get(key)
+    if(!candidates.length&&!receipt?.pending) return undefined
+    need(receipt?.pending===true&&receipt.route==='documented'&&candidates.length===1&&
+      candidates[0].name===role.name,'EXISTS')
+    const fresh=(await io.inventoryNow()).role.filter(x=>x.name.toLowerCase()===role.name.toLowerCase())
+    const id=candidates[0].id
+    need(fresh.length===1&&fresh[0].name===role.name&&fresh[0].id===id&&
+      equal(receipt,store.get(key))&&equal(ledger,store.get('ledger')??[])&&
+      !ledger.some(x=>x.id===id),'EXISTS')
+    remember(io,[{kind:'role',name:role.name,id,operation:'make role'}])
+    store.put(key,{...receipt,pending:false})
+    return id
+  })
 }
 
 export async function round(io) {
@@ -232,8 +257,9 @@ export async function round(io) {
       need(await io.plantedFolder()==='ZONE'&&await io.wrongEnvironment()==='ENVIRONMENT','TARGET')
       await mark('refused')
       const inventory=await io.inventoryNow()
-      const roles=Object.values(plan.roles).map(role=>({
-        role,existing:resumeRole(inventory.role,store.get('ledger')??[],role)}))
+      const roles=[]
+      for(const role of Object.values(plan.roles))
+        roles.push({role,existing:await recoverRole(io,inventory.role,role)})
       await io.makeTables(plan.ownership)
       for(const entry of roles) await io.makeRole(entry.role,entry.existing)
       await mark('tables and roles')
@@ -374,7 +400,8 @@ export async function round(io) {
       await io.record(detail)
       await checkpoint(id)
     }
-    result.report=report(result.results.map(({observations,label,scope,...publicRow})=>publicRow))
+    result.report=report(result.results.map(({observations,label,scope,...publicRow})=>
+      publicRow.id==='M1'?{...publicRow,successiveSaves:observations.successiveSaves,burst:observations.burst}:publicRow))
     for(const a of actors) await io.assign(a,roleOf[a],false)
     try {await removeMade(io)}
     catch(e){
@@ -385,7 +412,8 @@ export async function round(io) {
     result.code='OK'
   } catch(e){
     result.code=e instanceof Refusal||e?.code==='PAIRING'?e.code:'INTERNAL'
-    if(live&&['AWAIT_READ','NOT_APPROVED','HIS_CLICK','ROUTE_NO_SWITCH','ROUTE_CLOSED'].includes(result.code)) result.stopped=true
+    if(live&&['DATA_SIGNIN_NEEDED','AWAIT_READ','NOT_APPROVED','HIS_CLICK','ROUTE_NO_SWITCH','ROUTE_CLOSED'].includes(result.code)) result.stopped=true
+    if(e.code==='DATA_SIGNIN_NEEDED') result.letter=e.letter
     if(e.status==='FAILED') result.failed=true
     if(e.connectionUnconfirmed) result.notice='The connection could not be confirmed. Stop and tell the owner.'
     if(e.code==='ROUTE_CLOSED'&&e.line) result.notice='The route record is incomplete or contradicts the answer.'
@@ -393,6 +421,6 @@ export async function round(io) {
     for(const p of Object.values(io.pages)) p.interrupt()
   }
   const status=result.code==='OK'?'DONE':result.failed||result.milestone.length&&!result.stopped?'FAILED':'STOPPED'
-  io.log(outcome(status,result.code,'A',result.results.length)+(result.notice?' '+result.notice:''))
+  io.log(outcome(status,result.code,result.letter??'A',result.results.length)+(result.notice?' '+result.notice:''))
   return result
 }

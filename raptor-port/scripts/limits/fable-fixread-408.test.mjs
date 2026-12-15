@@ -58,7 +58,7 @@ function certificate() {
   return { key: privateKey.export({ type: 'pkcs8', format: 'pem' }),
     cert: '-----BEGIN CERTIFICATE-----\n' + cert.toString('base64') + '\n-----END CERTIFICATE-----' }
 }
-async function chain(t, onward) {
+async function chain(t, onward, options={}) {
   const { visit, liveIO } = await import('./limits-live.mjs')
   const w = prepare(sample()), profiles = {}, arrivals = [], keys = []
   delete w.standIn
@@ -85,7 +85,11 @@ async function chain(t, onward) {
     }
     if (address === url + '/main.aspx?pagetype=apps') return html('Start page')
     const name = Object.keys(fixtures).find(k => fixtures[k].url === address.replace(id(10), id(11)).replace(id(12), id(11)))
-    const result = name === 'WhoAmI' ? { ...w.replies.WhoAmI, UserId: pair(actor).user } :
+    if (options.expired && name === options.expired) {
+      res.writeHead(options.redirect ? 302 : 401, options.redirect ? {location:'https://signin.invalid/renew'} : {})
+      return res.end()
+    }
+    const result = name === 'WhoAmI' ? { ...w.replies.WhoAmI, UserId: pair(options.wrong?'B':actor).user } :
       address.endsWith('=more') ? w.replies.more : w.replies[name] ?? answers[name]
     res.setHeader('access-control-allow-origin', maker)
     res.setHeader('content-type', 'application/json')
@@ -211,8 +215,8 @@ test('FIXF-5 every file the accepted service text imports is a file the approval
   const source = serviceSource('talon_day')
   const imported = [...source.matchAll(/from '(\.\.\/models\/[^']+)'/g)].map(m => 'generated/models/' + m[1].slice(10) + '.ts')
   assert.ok(imported.length, 'control: the accepted text imports model files')
-  const send = text('limits-send.mjs')
-  for (const file of imported) assert.ok(send.includes('generated/models/'),
+  const accepted=JSON.parse(text('limits-generated.json'))
+  for (const file of imported) assert.ok(accepted.talon_day[file],
     file + ' must exist for the accepted service file to build, and the approved list (generated/services/… only) refuses it')
 })
 
@@ -232,7 +236,7 @@ for (const line of ['profiles.A.data.screenshot({path:"signin.png"})',
 // F7 — each command is its own run of the browser (command() closes every profile at its end). A sign-in kept in a
 // cookie that ends with the browser is gone by the next command. Whether the database's sign-in is that kind is
 // Microsoft's, and nothing offline answers it; this shows the browser's side with the project's own launch options.
-test('FIXF-7 a sign-in held in a session cookie is still there for the next command', { timeout: 60000 }, async t => {
+test('FIXF-7 a session cookie ends with the browser and the next read asks him to sign in again', { timeout: 60000 }, async t => {
   const got = []
   const server = createServer((q, s) => {
     got.push(q.headers.cookie ?? null)
@@ -248,5 +252,39 @@ test('FIXF-7 a sign-in held in a session cookie is still there for the next comm
     await c.pages()[0].goto(origin + path)
     await c.close()
   }
-  assert.equal(got[1], 'made-up-session=one', 'the next command opens the profile without the sign-in the last one made')
+  assert.equal(got[1], null)
+  const options={}
+  const {run}=await chain(t,true,options)
+  await run('signin')
+  await run('first-look')
+  await run('signin-data')
+  options.expired='WhoAmI'
+  await assert.rejects(run('before-record'),{code:'DATA_SIGNIN_NEEDED',status:'STOPPED',letter:'A'})
+})
+
+test('6a5 a later database read cannot renew through the sign-in host',async t=>{
+  const options={}
+  const {run,arrivals}=await chain(t,false,options)
+  await run('signin')
+  await run('first-look')
+  await run('signin-data')
+  options.expired='RetrieveCurrentOrganization'
+  options.redirect=true
+  await assert.rejects(run('before-record'),{code:'DATA_SIGNIN_NEEDED',status:'STOPPED',letter:'A'})
+  assert.ok(!arrivals.some(([, ,url])=>url.endsWith('/renew')))
+})
+test('6a5 the database account is checked before signin-data can succeed',async t=>{
+  const {run,w}=await chain(t,false,{wrong:true})
+  await run('signin')
+  await run('first-look')
+  await assert.rejects(run('signin-data'),{code:'BINDING_MISMATCH'})
+  assert.equal(w.store.get('signins').A.data,undefined)
+})
+test('6a5 an interrupted approval records every new connection before failing',async()=>{
+  const w=await browser()
+  await assert.rejects(w.g.approveConnection(w.page,()=>{
+    w.live.connection.push({id:id(72),name:'one'},{id:id(73),name:'two'})
+    return false
+  }),{status:'FAILED',connectionUnconfirmed:true})
+  assert.deepEqual(w.store.get('ledger').slice(-2).map(x=>x.id),[id(72),id(73)])
 })
