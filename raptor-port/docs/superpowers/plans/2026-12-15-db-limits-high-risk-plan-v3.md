@@ -15,7 +15,8 @@ word, name, id, file name or hash of the kit: it says "the kit's program", "the 
 kit did not sign in and its wrapper was not built; the choices were: A — the kit, behind a Windows check before every signed-in call; B — no kit, the tables made
 through Microsoft's maker pages (D4042's fallback, §4.7). Nothing but his answer opens that gate.
 
-**Question R (§13.3) — put to him 15 Dec 26, not yet answered:** by which route the agent makes and removes roles
+**Question R (§13.3) — answered "A" on 15 Dec 26 (D4100): the documented route,** recorded by its meaning and his
+literal answer in the route gate file (written by the Opus chat). The question was: by which route the agent makes and removes roles
 and flows — **clicking** Microsoft's maker pages, the default; or **the database's documented interface** from his
 signed-in test admin's browser, built but switched off until his answer is recorded. From Astra's review of §13
 (`../briefs/2026-12-15-db-limits-live-join-review-astra.md`), folded in on 15 Dec: §0's third table.
@@ -1432,7 +1433,9 @@ ways: a failed page step never reaches the documented route, and a refused docum
 clicking by itself (`ROUTE_NO_SWITCH`). **A retry through clicking is declared and read first:** the Opus chat
 writes a retry record — the one operation, its target, why — a fresh inventory shows what the refused attempt
 left; the page's control is captured, refused unsent, and its row read as a 6c part (§13.7); only then does that
-one operation run by clicking. The retry is for that operation alone; the gate is unchanged.
+one operation run by clicking. The retry is for that operation alone; the gate is unchanged. **His "A" did not
+cover a retry by clicking (D4100, reading 2): the Opus chat asks him first, and only on his word writes the retry
+record.**
 
 **Documented reads are outside the gate, within limits (round 3, Astra's §3 — the agent's reading of D4041, Astra
 agreeing).** They are the same account in the same browser asking, and change nothing: the account, destination
