@@ -62,9 +62,9 @@ describe('D4098 — Changes names each replaced day once', () => {
     }
     elogClear()
   }
-  function replacements() {
+  function replacements(noun: 'bid' | 'bids' = 'bid') {
     expect(war().map(r => r.lbl).join(' ')).not.toMatch(/deleted|kind changed|bid taken away/)
-    const rows = war().filter(r => r.lbl.includes('refused bid replaced by new leave'))
+    const rows = war().filter(r => r.lbl.endsWith(`: refused ${noun} replaced by new leave`))
     expect(rows.some(r => r.fld === 'deleted')).toBe(false)
     return rows
   }
@@ -107,9 +107,9 @@ describe('D4098 — Changes names each replaced day once', () => {
     }
     elogClear()
     expect(setCell('bane', start, 'LL')).toBe(true)
-    const rows = replacements()
+    const rows = replacements('bids')
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.lbl).toContain('*LL / OL* 10 Feb')
+    expect(rows[0]!.lbl).toBe('Leave War · Ranger · *LL / OL* 10 Feb: refused bids replaced by new leave')
   })
 })
 

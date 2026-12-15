@@ -112,7 +112,7 @@ describe('D4069 direct approval and fresh Auto-approve', () => {
     expect(labels).toContainEqual(expect.stringMatching(/LL.*approved on the Leave War/))
     expect(labels.join(' ')).not.toMatch(/deleted|kind changed|bid taken away/)
     if (door !== 'fresh Auto-approve') expect(labels).toHaveLength(1)
-    else expect(labels).toContainEqual(expect.stringContaining('LL 3 Feb: refused bid replaced by new leave'))
+    else expect(labels).toContain('Leave War · Ranger · LL 3 Feb: refused bid replaced by new leave')
     expect(reqs('bane', cell.date)).toEqual([])
   })
 })

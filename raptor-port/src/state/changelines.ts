@@ -277,7 +277,7 @@ function replacementLines(env: CommitEnvelope): Set<string> {
     if (!gone.length) continue
     for (const r of gone) replaced.add(r.id)
     const code = gone.map(r => r.code).join(' / ')
-    logAction(null, `Leave War · ${cs(pid)} · ${code} ${dayWord(date)}: refused bid replaced by new leave`, { date, sect: 'abs', sub: pid })
+    logAction(null, `Leave War · ${cs(pid)} · ${code} ${dayWord(date)}: refused ${gone.length === 1 ? 'bid' : 'bids'} replaced by new leave`, { date, sect: 'abs', sub: pid })
   }
   return replaced
 }

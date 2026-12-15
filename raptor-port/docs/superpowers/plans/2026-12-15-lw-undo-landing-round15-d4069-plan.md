@@ -94,7 +94,7 @@ Leave lives in two kinds of record, so there are two seats. Both call one helper
 - **The grid:** only the new leave on that day. The grey struck box is gone.
 - **His leave list** (the person window, My leave): only the new leave, in its state. No crossed-out line, no "Replaced" line.
 - **"Changes"** (the change history): one line for each day a refused bid was replaced. It never reads "deleted", "kind changed" or "bid taken away".
-  - The draft he saw: "LL 10 Feb: refused bid replaced by new leave". **These are not final.** The exact words go to a fresh Fable at the build (D2441, the app's words rule). The builder builds the line with the draft and marks it for that review.
+  - The wording reviewed under D4127 is `LL 10 Feb: refused bid replaced by new leave`. When new leave replaces two separate half-day bids, the one line reads `*LL / OL* 10 Feb: refused bids replaced by new leave`.
   - The agent's reading (§6): the door's own line (the new bid placed, the leave moved) stays as today, and the replacement line is added to it.
   - The line never carries the struck-out mark (`fld: 'deleted'` in `state/changelines.ts`), which his person window would draw as a crossed-out entry. (read: Opus 4)
 - **His bell:** the old "refused" line stays. The removal sends nothing.
