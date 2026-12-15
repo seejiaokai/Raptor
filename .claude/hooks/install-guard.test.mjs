@@ -1,10 +1,13 @@
-// D4121. Only the hook runs. The install commands are text on its input.
+// D4121. Installs are only text. Only the two unlink examples run, on disposable junctions.
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
+import { refusal } from './install-guard.mjs';
 import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const hook = fileURLToPath(new URL('./install-guard.mjs', import.meta.url));
@@ -44,8 +47,11 @@ function check(cwd, command, expected, tool_name = 'Bash', project) {
 test('D4121: npm ci through a Windows junction exits 2 and names the link, destination and safe fixes', () => {
   assert.ok(lstatSync(link).isSymbolicLink());
   const reason = check(app, 'npm ci', 2);
-  for (const text of [target, 'cmd /c rmdir "' + link + '"', 'cmd //c rmdir "' + link.replaceAll('/', '\\') + '"',
-    '(Get-Item "' + link + '").Delete()']) assert.ok(reason.includes(text), reason);
+  for (const text of [target, 'cmd //c rmdir "' + link.replaceAll('/', '\\') + '"',
+    "(Get-Item -LiteralPath '" + link.replaceAll("'", "''") + "').Delete()"]) assert.ok(reason.includes(text), reason);
+  assert.doesNotMatch(reason, /Windows:|cmd \/c rmdir/);
+  assert.match(reason, /on its own.*install again.*separate command/i);
+  assert.match(reason, /Never .*rm -rf.*Remove-Item -Recurse.*empties the other folder too/);
   assert.match(reason, /empty.*packages/i);
   assert.match(reason, /install again/i);
 });
@@ -160,4 +166,171 @@ test('Bash and PowerShell run the guard synchronously with the background guardâ
   const model = entries.find(h => h.command.includes('/bg-cwd-guard.mjs'));
   const installed = entries.filter(h => h.command.includes('/install-guard.mjs'));
   assert.deepEqual(installed, [{ ...model, command: model.command.replaceAll('bg-cwd-guard', 'install-guard') }]);
+});
+
+// One result per spelling, without starting another node process for each.
+function reason(cwd, command, tool_name = 'Bash', env = {}) {
+  return refusal({ cwd, tool_name, tool_input: { command } }, env);
+}
+
+function cases(cwd, commands, block, tool = 'Bash', env) {
+  for (const command of commands) test(tool + (block ? ' refuses ' : ' allows ') + command, () => {
+    const message = reason(cwd, command, tool, env);
+    if (block) assert.match(message, /INSTALL GUARD \(D4121\)/);
+    else assert.equal(message, null);
+  });
+}
+
+cases(copy, [
+  'cd raptor-port; if ($?) { npm ci }',
+  'Push-Location raptor-port; try { npm ci } finally { Pop-Location }',
+  "foreach ($d in @('raptor-port')) { Push-Location $d; npm ci; Pop-Location }",
+  'if ($ok) { Set-Location raptor-port; npm ci }',
+], true, 'PowerShell');
+cases(app, [
+  'if (Test-Path p) { npm ci } else { npm install }',
+  'if (-not (Test-Path node_modules\\vite)) { npm ci }',
+  'if ($a) { npm test } elseif (($b)) { npm ci }',
+  'if ($a) { npm test } else { npm install }',
+  'while ($retry) { npm ci }', 'for ($i=0; $i -lt 2; $i++) { npm ci }',
+  'switch ($x) { default { npm ci } }', 'try { npm ci } catch { exit 1 }',
+  'try { npm test } catch { npm ci }', '$r = npm ci 2>&1', '$r=npm ci',
+  'Invoke-Expression "npm ci"', 'Start-Process npm.cmd -ArgumentList ci -Wait',
+  'Start-Process -FilePath npm.cmd -ArgumentList "install foo" -Wait',
+], true, 'PowerShell');
+cases(app, [
+  'if (Test-Path p) { npm run build }', 'Write-Host "{ npm ci }"',
+  "git commit -m @'\n{ npm ci }\n'@", '$r = "npm ci"',
+  'Start-Process echo -ArgumentList "npm ci"', 'bash -c "npm test" "npm ci"',
+], false, 'PowerShell');
+cases(real, ['Start-Process npm.cmd -ArgumentList ci -WorkingDirectory ../raptor-port'], true, 'PowerShell');
+cases(app, ['Start-Process npm.cmd -ArgumentList ci -WorkingDirectory ../real'], false, 'PowerShell');
+
+cases(copy, [
+  'for d in raptor-port; do (cd $d && npm ci); done',
+  'if true; then (cd raptor-port && npm ci); fi', '! (cd raptor-port && npm ci)',
+  'npm -C raptor-port ci', 'npm ci -C raptor-port', 'env -C raptor-port npm ci',
+], true);
+// npm 11.19 loadLocalPrefix reads the CLI prefix only. Verified with npm root.
+cases(copy, ['NPM_CONFIG_PREFIX=raptor-port npm ci'], false);
+cases(app, ['NPM_CONFIG_PREFIX=../real npm ci', 'npm ci > --dry-run', 'npm i > --package-lock-only'], true);
+cases(app, ['npm link 2>&1', 'npm audit > fix', 'npm exec -- echo "x; npm ci"'], false);
+for (const tail of ['> log', '2>&1 | tail -3']) {
+  cases(app, ['(cd ../real && npm test) ' + tail + '; npm ci'], true);
+  cases(real, ['(cd ../raptor-port && npm test) ' + tail + '; npm ci'], false);
+}
+cases(app, [
+  'timeout 600 npm ci', 'timeout -k 5 1m npm ci', 'while ! npm ci; do sleep 1; done',
+  'until npm ci; do sleep 1; done', 'if false; then :; elif npm ci; then :; fi',
+  'nice npm ci', 'nice -n 5 npm ci', 'winpty npm ci', 'xargs npm ci', 'xargs -n 1 npm ci',
+  'stdbuf -oL npm ci', 'eval npm ci', 'eval "npm ci"', 'bash -ec "npm ci"',
+  'powershell "npm ci"', 'powershell.exe -NoProfile "if ($?) { npm ci }"',
+  "bash <<'EOF'\nnpm ci\nEOF", 'npx npm ci', 'npm exec -- npm ci',
+  'npm audit fix', 'npm link foo', 'npm ln foo', 'npm --fetch-timeout 600000 ci',
+  'npm --prefer-offline true ci', 'npm i>out.txt', 'npm install --package-lock-only=false',
+  'npm ci --package-lock-only', 'npm audit --fix=false fix', 'npm link -- foo',
+  'npm --package-lock-only=false install', 'npm i --package-lock-only false',
+  'powershell.exe -NoProfile "cd .; npm ci"',
+  "bash <<-END\n\tnpm ci\n\tEND", "bash <<EOF\nnpm ci\nEOF",
+  'npm install --package-lock-only --no-package-lock-only', 'pnpm -w add x',
+  ...'rm uninstall un up upgrade prune rebuild rb dedupe link install-test it ci'.split(' ').map(v => 'pnpm ' + v + ' x'),
+  ...'upgrade up dedupe link rebuild'.split(' ').map(v => 'yarn ' + v + ' x'),
+], true);
+cases(app, [
+  'npm install --package-lock-only', 'npm --package-lock-only true install',
+  'npm i --package-lock-only', 'npm install --package-lock-only=false --package-lock-only',
+  'npm run ci', 'npm run-script install', 'npm test -- npm ci', 'npm config get prefix',
+  'echo "bash <<EOF\nnpm ci\nEOF"', 'bash -c "echo ok" "x; npm ci"',
+  'npm audit', 'npm link', 'npm ln', 'npm help install', 'npm view ci', 'npm explain i',
+  'npm exec -- echo npm ci', 'npx echo npm ci', 'powershell -File build.ps1 npm ci',
+  'npm -C ../real ci', 'env -C ../real npm ci',
+  "bash -c true; cat <<'EOF'\nnpm ci\nEOF", "bash <<'EOF'\necho 'npm ci'\nEOF",
+], false);
+cases(real, ["cd ../raptor-port; bash <<'EOF'\nnpm ci\nEOF"], true);
+cases(app, ["bash <<'EOF'\ncd ../real && npm ci\nEOF"], false);
+
+const home = { HOME: copy, TEMP: copy, TMP: copy, USERPROFILE: copy, CLAUDE_PROJECT_DIR: copy };
+cases(app, ['cd ~/real && npm i', ...['HOME', 'TEMP', 'TMP', 'CLAUDE_PROJECT_DIR'].map(k => 'cd "$' + k + '/real" && npm ci')], false, 'Bash', home);
+cases(app, ['cd $env:TEMP\\real; npm ci', 'cd "$env:USERPROFILE\\real"; npm ci'], false, 'PowerShell', home);
+cases(real, ['cd "$HOME/raptor-port" && npm ci'], true, 'Bash', { HOME: copy });
+
+// Keep these checks local and deterministic even on a PC with no network.
+function failRead(t, method, path) {
+  const read = fs[method];
+  t.mock.method(fs, method, (p, ...args) => {
+    if (p === path) throw new Error('unreachable');
+    return read(p, ...args);
+  });
+  syncBuiltinESMExports();
+  t.after(() => { t.mock.restoreAll(); syncBuiltinESMExports(); });
+}
+test('a throwing cd still checks nearby links', t => {
+  failRead(t, 'statSync', resolve('//nohost/share'));
+  assert.match(reason(app, 'cd //nohost/share; npm ci'), /INSTALL GUARD/);
+});
+test('one unreadable package marker does not hide the link beside it', t => {
+  failRead(t, 'statSync', join(app, 'package.json'));
+  assert.match(reason(app, 'npm ci'), /INSTALL GUARD/);
+});
+test('one unreadable candidate does not hide a later link', t => {
+  failRead(t, 'lstatSync', join(copy, 'node_modules'));
+  assert.match(reason(copy, 'cd "$unknown"; npm ci'), /INSTALL GUARD/);
+});
+test('a confirmed link is refused even without its destination', t => {
+  failRead(t, 'readlinkSync', link);
+  assert.match(reason(app, 'npm ci'), /links to another folder/);
+});
+
+cases(copy, ['cmd /c "cd raptor-port && npm ci"', 'cmd //c "cd /d raptor-port && npm ci"',
+  'powershell -Command "cd raptor-port; npm ci"', 'pwsh -c "cd raptor-port; npm ci"'], true);
+cases(app, ['bash -c "npm ci"'], true, 'PowerShell');
+cases(app, ['npm ci 2>&1 | tail -20', 'npm ci > log 2>&1', 'echo y | npm install', 'npm ci &',
+  'cmd //c rmdir "' + link + '" && npm ci'], true);
+test('both drive spellings work without CLAUDE_PROJECT_DIR, including an explicit prefix', () => {
+  const slash = app.replaceAll('\\', '/');
+  const bash = slash.replace(/^([a-z]):/i, '/$1');
+  for (const cwd of [slash, bash]) {
+    assert.match(reason(cwd, 'npm ci'), /INSTALL GUARD/);
+    assert.match(reason(real, 'npm --prefix "' + cwd + '" ci'), /INSTALL GUARD/);
+  }
+});
+test('a dangling junction is still a link and a plain file is not', () => {
+  const dir = mkdtempSync(join(root, 'dangling-'));
+  const path = join(dir, 'node_modules');
+  symlinkSync(join(root, 'never created'), path, 'junction');
+  check(dir, 'npm ci', 2);
+  const plain = mkdtempSync(join(root, 'file-'));
+  writeFileSync(join(plain, 'node_modules'), '');
+  check(plain, 'npm ci', 0);
+});
+test('a large command reaches its final install well inside the five second timeout', () => {
+  const command = 'echo "' + 'npm ci '.repeat(100000) + '"; npm ci';
+  const start = performance.now();
+  assert.match(reason(app, command), /INSTALL GUARD/);
+  assert.ok(performance.now() - start < 2000);
+});
+
+for (const shell of ['Bash', 'PowerShell']) test(shell + ' advice removes only the junction on Windows',
+  { skip: process.platform !== 'win32' }, () => {
+    const dir = mkdtempSync(join(root, 'copy [one] (two)-'));
+    const path = join(dir, 'node_modules');
+    const marker = join(target, 'keep.txt');
+    writeFileSync(marker, 'keep');
+    symlinkSync(target, path, 'junction');
+    const message = check(dir, 'npm ci', 2, shell);
+    const command = message.split('\n').find(s => s.trimStart().startsWith(shell + ':')).split(/:\s+/, 2)[1];
+    assert.ok(command.includes(path));
+    const result = shell === 'Bash'
+      ? spawnSync('bash', ['-c', command], { encoding: 'utf8' })
+      : spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', command], { encoding: 'utf8' });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(lstatSync(path, { throwIfNoEntry: false }), undefined);
+    assert.equal(readFileSync(marker, 'utf8'), 'keep');
+    check(dir, 'npm ci', 0, shell);
+  });
+
+test('settings describe the guard and its ruling', () => {
+  const { description } = JSON.parse(readFileSync(new URL('../settings.json', import.meta.url), 'utf8'));
+  assert.match(description, /install guard .*?D4121/);
 });
