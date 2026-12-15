@@ -62,7 +62,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
   progress graph still waits until he releases it (D774).
 - **At the end (D473):** the database step — the "Database step" group below.
 - **ChatGPT is back on a Pro plan (D1734, 7 Nov 26) — Astra the standing reviewer again (D1770, 8 Nov 26), Sol 6.1 on his word:** the reads owed in [NO-ASTRA-LIST], each his to call (D761).
-- **Before any collaborator is added:** the checks runner comes off this repo ([REPO-PRIVATE]).
+- **The checks runner stays registered and stopped** — the one account with write access is his IT side's, and he said leave it (D4140, 16 Dec 26); it is never started while the repo is public ([REPO-PRIVATE]).
 - **His step:** the repo stays public until everything is built and handed to his IT side (D3904, 12 Dec 26); making it private then, and restarting his PC's check runner, is his ([REPO-PRIVATE]).
 
 **Schedule and amendments**
@@ -1818,7 +1818,7 @@ real names/IDs/DOB/next-of-kin/rank), and the stores, mission and area vocabular
 terms and compass points). The only `RESTRICTED` is the stamp the app PRINTS on schedules it
 generates (`src/ui/printpdf.ts`) — the product working, not a trace of anything received.
 `tracker.css`'s `.restricted` banner is dead style, rendered nowhere. **That check never opened the Tracker's SYLLABUS data** (222 events of course content) — and he has since ruled it out of scope (D62): leave it, never flag it again. Every other mention of the aircraft type is now "fighter squadron" or the bare "F-15" (D63, D64) — only that syllabus data keeps it.
-**Found by chat 425's held review (16 Dec 26, a fresh Fable on running tests and walks on GitHub's machines while public, each fact re-checked by the host):** his PC's runner is still registered to the public project while a second account can already write — the "before any collaborator" step above is due; remove the registration until the handover (his call, put to him 16 Dec 26), and whether that account is his (asked); four more safeguards — fork approval for all outside contributors, never merge an outside pull request on green unread, the publish jobs' build split from the write token, GitHub-owned actions only — `raptor-port/docs/superpowers/briefs/2026-12-16-held-reviews-425.md` §R2a.
+**Found by chat 425's held review (16 Dec 26, a fresh Fable on running tests and walks on GitHub's machines while public, each fact re-checked by the host):** his PC's runner is still registered to the public project while a second account can already write — **answered by his D4140 (16 Dec 26): the account is his IT side's and the runner stays registered and stopped — leave it**; `deploy.yml`'s note (lines 160–169) still says to remove the runner before any collaborator, to be brought in line with D4140 in the next change to that file; four more safeguards, not yet put to him — fork approval for all outside contributors, never merge an outside pull request on green unread, the publish jobs' build split from the write token, GitHub-owned actions only — `raptor-port/docs/superpowers/briefs/2026-12-16-held-reviews-425.md` §R2a.
 ### [BACKLOG-ORDER] The backlog proper, in the owner's order (21 Sep 26)
 After the hunt. Recorded here because he gave the ORDER, which the individual items do not carry:
 1. **[PUB-UNAVAIL]** — a published day's "not available" list changes silently. File a new absence
