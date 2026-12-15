@@ -1,0 +1,403 @@
+// Playwright stays behind limits-guard's single context route. This side
+// knows the approved forms. A host is necessary but never sufficient.
+import { isDeepStrictEqual as equal } from 'node:util'
+import { GUID } from '../pa-publish-lib.mjs'
+import { current, fingerprint, firstSettings, need, parseLimitsPrivate, Refusal } from './limits-lib.mjs'
+import { canonical } from './limits-privacy.mjs'
+import { firstReads, rows, shape, vocabulary } from './limits-shapes.mjs'
+
+const confirmations=new WeakMap()
+const kinds=['maker','api','data','assets','content','player','signin']
+const personalHost=host=>/(^|\.)(live\.com|passport\.net|gfx\.ms)$/.test(host)
+const accounts=v=>({A:v.PA_ADMIN_OBJECT_ID,B:v.PA_MEMBER_OBJECT_ID,C:v.LT_C_OBJECT_ID})
+const approved=(mark,value)=>mark?.by==='Opus'&&Boolean(mark.date)&&mark.digest===fingerprint(value)
+export function approvedList(io,first=true) {
+  const marks=io.store.get('lists')
+  const list=io.store.get(first?'firstLook':'hosts')
+  const code=first?'FIRST_LOOK_CHANGED':'HOSTS_CHANGED'
+  need(list&&approved(marks?.[first?'firstLook':'hosts'],list)&&Array.isArray(list.hosts),code)
+  need(approved(marks?.vocabulary,vocabulary),'NOT_APPROVED')
+  if(first) {
+    need(equal(list.reads,firstReads)&&equal(list.initial,rows.environment)&&
+      list.hosts.every(x=>['maker','api','data','signin','assets'].includes(x.kind))&&
+      ['maker','api','data'].every(k=>list.hosts.filter(x=>x.kind===k).length===1),code)
+  }
+  return list
+}
+// Private host families are kept with the approved lists on D. This pins
+// the reviewed classification, not permission for a wildcard destination.
+const catalogDigest=['10c3dec6256ac1ca','a01bf0b978be89b6','7081b935d6dbe227','e11267677656e441'].join('')
+export function checkClass(catalog,host,entry,first,change) {
+  const has=key=>catalog[key].some(x=>x.startsWith('*.')?host.endsWith(x.slice(1)):host===x)
+  need(!has('never'),'HOST')
+  const {kind}=entry
+  if(kind==='data') {
+    const parts=host.split('.')
+    need(parts.length===4&&/^crm[0-9]*$/.test(parts[1])&&catalog.data.includes(parts.slice(2).join('.')),'HOST')
+  } else if(kind==='maker') need(has('maker')||!first&&has('automation'),'HOST')
+  else if(kind==='assets') need(has('assets')||!first&&has('playerAssets')&&entry.playerOnly===true,'HOST')
+  else if(kind==='api') need(has('initial')&&!change||!first&&(has('api')||
+    has('environmentApi')&&entry.format==='split'||has('pageOnly')&&!change&&entry.pageOnly===true),'HOST')
+  else need(has(kind),'HOST')
+}
+export function hostKind(io,address,change=false,first=true,personal=false) {
+  const list=approvedList(io,first)
+  let u
+  try {u=new URL(address)} catch {throw new Refusal('HOST')}
+  const local=io.standIn===true&&u.hostname==='127.0.0.1'&&u.protocol==='http:'
+  need(!u.username&&!u.password&&(local||u.protocol==='https:'&&!u.port),'HOST')
+  const host=u.hostname
+  // The private catalog is narrowed to exact origins on the approved list.
+  // A family entry or a personal sign-in never confers permission.
+  need(!personalHost(host),'HOST')
+  const matches=list.hosts.filter(x=>x.origin===u.origin)
+  const entry=matches[0]
+  need(matches.length===1&&kinds.includes(entry.kind)&&!host.includes('*'),'HOST')
+  const {kind}=entry
+  if(io.store.disk) {
+    need(list.catalog&&fingerprint(list.catalog)===catalogDigest,'HOSTS_CHANGED')
+    checkClass(list.catalog,host,entry,first,change)
+  }
+  const v=firstSettings(io)
+  if(kind==='data') need(u.origin===v.LT_ORG_URL,'BINDING_MISMATCH')
+  if(kind==='signin') need(personal&&!change,'INTERRUPTED')
+  if(change) need(!first&&entry.changes===true&&['data','maker','api'].includes(kind),'HOST')
+  const env=v.PA_ENVIRONMENT_ID.toLowerCase()
+  const short=env.replaceAll('-','')
+  const plain=canonical(address)
+  need(!plain.includes('default-')&&!/%|\\/.test(plain),'ENVIRONMENT')
+  for(const found of plain.matchAll(/(?:environments?\/|\/e\/|[?&#](?:env\w*)=)([^/?&#]+)/g))
+    need(found[1]===env,'ENVIRONMENT')
+  for(const [k,value] of u.searchParams) if(/^env/i.test(k)) need(canonical(value)===env,'ENVIRONMENT')
+  const split=short.slice(0,30)+'.'+short.slice(30)
+  for(const [token] of host.matchAll(/[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}|[a-f\d]{30}\.?[a-f\d]{2}/g))
+    need(entry.format==='split'?kind==='api'&&token===split:
+      !first&&(entry.format==='guid'&&token===env||entry.format==='compact'&&token===short),'ENVIRONMENT')
+  if(entry.format==='split') need(host.startsWith(split+'.'),'ENVIRONMENT')
+  return kind
+}
+
+const known=new Set(vocabulary)
+function classify(value,context) {
+  if(typeof value==='number'||typeof value==='string'&&/^\d+$/.test(value)) return 'number'
+  if(typeof value!=='string') return 'unknown text'
+  if(known.has(value)) return value
+  if(value===context.environment) return 'bound environment'
+  if(value===context.organisation) return 'bound organisation'
+  if(context.accounts?.includes(value)) return 'bound account'
+  if(context.ledger?.includes(value)) return 'ledger id'
+  if(context.names?.includes(value)) return 'declared name'
+  if(GUID.test(value)||/^[\da-f]{32}$/i.test(value)) return 'unknown id'
+  return /^[\p{L}_-]+$/u.test(value)?'unknown word':'unknown text'
+}
+export function shapeRecord(request,kind,context={},silent=false) {
+  if(kind==='signin'||silent) return
+  const word=x=>classify(x,context)
+  const walk=(x,n=0)=>n>32?'unknown text':Array.isArray(x)?x.map(y=>walk(y,n+1)):
+    x&&typeof x==='object'?Object.entries(x).map(([k,v])=>[word(k),walk(v,n+1)]):word(x)
+  const url=new URL(request.url)
+  const method=['GET','POST','PUT','PATCH','HEAD','DELETE','OPTIONS','WS'].includes(request.method)?request.method:'unknown word'
+  let data=request.body
+  if(typeof data==='string') try{data=JSON.parse(data)}catch{data=''}
+  return {method,host:kinds.includes(kind)?kind:'unknown host',
+    path:url.pathname.split('/').slice(1).map(x=>{try{return word(decodeURIComponent(x))}catch{return 'unknown text'}}),
+    query:[...url.searchParams].map(([key,value])=>[word(key),word(value)]),
+    body:data==null?[]:walk(data)}
+}
+const roles=['button','link','textbox','checkbox','combobox','menuitem','heading','dialog','tab']
+export function outline(controls,silent=false) {
+  if(!silent) return controls.map(({role,label})=>({role:roles.includes(role)?role:'unknown word',
+    label:known.has(label)?label:'unknown label'}))
+}
+export function states(attempts) {
+  const result=attempts.map(x=>x.reply&&x.fetched?'confirmed':x.aborted&&x.failed&&!x.fetched?'refused':'uncertain')
+  if(result.includes('uncertain')||attempts.some((x,i)=>result[i]==='confirmed'&&!x.approved)) {
+    const e=new Refusal(result.includes('uncertain')?'REQUEST_UNCERTAIN':'UNROUTED')
+    e.status='FAILED'
+    e.states=result
+    throw e
+  }
+  return result
+}
+export function difference(before,after,attempts,evidence) {
+  states(attempts)
+  if(equal(before,after)) return 'unchanged'
+  need(evidence?.difference===fingerprint([before,after])&&
+    (evidence.system==='Microsoft'||evidence.title==='Add users to an environment'&&evidence.kind==='user'),
+    'UNEXPLAINED_DIFFERENCE')
+  return 'Microsoft'
+}
+
+export function complete(io) {
+  try{return parseLimitsPrivate(io.readPrivate())}catch{throw new Refusal('PRIVATE_INCOMPLETE')}
+}
+export function beforeRequired(io,letter) {
+  if(letter==='A') return
+  const v=complete(io)
+  const record=io.store.get('cBefore')
+  need(record?.settings===fingerprint(v)&&record.added===false,'C_BEFORE_RECORD')
+}
+export function limitedLeave(io,letter,url,session) {
+  beforeRequired(io,letter)
+  const v=letter==='A'?firstSettings(io):complete(io)
+  const kind=hostKind(io,url)
+  need(kind==='maker'&&new URL(url).pathname.split('/').some((x,i,a)=>x==='environments'&&a[i+1]===v.PA_ENVIRONMENT_ID),
+    'ENVIRONMENT')
+  need(session?.tenant===v.PA_TENANT_ID&&session.environment===v.PA_ENVIRONMENT_ID&&
+    session.directory===accounts(v)[letter]&&session.profile===letter&&session.settled===true&&
+    session.surface==='work'&&!session.interrupted,'ACCOUNT')
+}
+
+// This is also the wire check for 6a.2. The expected body is serialized
+// once. Re-parsing a received body would hide duplicate keys.
+export function wireOf(req) {
+  const headers={}
+  for(const [key,value] of Object.entries(req.headers())) {
+    if(/^(?:accept(?:-language|-encoding)?|origin|referer|user-agent|sec-[a-z-]+|cache-control|pragma|connection|host|content-length)$/i.test(key)) continue
+    headers[key.toLowerCase()]=value
+  }
+  return {method:req.method(),url:req.url(),headers,body:req.postData()??null}
+}
+export function pageLoad(req,kind,v) {
+  const u=new URL(req.url())
+  need(['maker','player','content','assets'].includes(kind)&&!req.postData()&&req.method()==='GET'&&
+    ['document','script','stylesheet','font','image'].includes(req.resourceType()),'NOT_ON_READ_LIST')
+  const allowed=[v.PA_ENVIRONMENT_ID,...(v.app?[v.app]:[])].map(x=>x.replaceAll('-','').toLowerCase())
+  for(const [id] of canonical(u.pathname+u.search+u.hash).replace(/[.{}-]/g,'').matchAll(/[a-f\d]{32}/g))
+    need(allowed.includes(id),'UNKNOWN_ID')
+}
+export function readPolicy(io,letter,{first=true,mode='observe'}={}) {
+  need(['observe','act'].includes(mode)&&(!first||mode==='observe'),'OBSERVE_ONLY')
+  let pending,confirmed,initial,silent=true,capture
+  const pass=fingerprint([Date.now(),Math.random(),letter])
+  const records=[]
+  function record(r,kind) {
+    if(silent||kind==='signin') return
+    const host=new URL(r.url).hostname
+    const list=approvedList(io,first)
+    if(list.hosts.some(x=>x.kind==='signin'&&new URL(x.origin).hostname===host)||
+      list.catalog?.signin.some(x=>x.startsWith('*.')?host.endsWith(x.slice(1)):host===x)||
+      personalHost(host)) return
+    const v=firstSettings(io)
+    const pins=io.store.get('pins')
+    records.push(shapeRecord(r,kind,{environment:v.PA_ENVIRONMENT_ID,organisation:pins?.destination?.organisation,
+      accounts:Object.values(accounts(v)),ledger:(io.store.get('ledger')??[]).map(x=>x.id),names:[capture?.name]}))
+    io.store.put('shapes:'+pass,records)
+  }
+  function check(req,personal) {
+    if(personal) silent=true
+    beforeRequired(io,letter)
+    const raw=req.url(),plain=req.method()==='GET'&&req.postData()==null
+    let kind
+    try {
+      kind=hostKind(io,raw,false,first,personal)
+      if(kind==='signin') return {signin:true}
+      if(kind==='assets') need(!Object.hasOwn(req.headers(),'cookie'),'HOST')
+      if(kind==='assets'&&approvedList(io,first).hosts.find(x=>x.origin===new URL(raw).origin).playerOnly)
+        need(hostKind(io,req.frame().page().url(),false,first)==='player','HOST')
+      const v=firstSettings(io)
+      if(kind==='data') need(!personal&&confirmed===v.LT_ORG_URL,'DEST_NOT_CONFIRMED')
+      need(plain,'OBSERVE_ONLY')
+      if(kind==='api'&&initial) {
+        need(!personal&&initial?.ready&&!initial.seen&&raw===initial.request.url,'FIRST_LOOK_FORM')
+        initial.seen=true
+        return {initial}
+      }
+      if(kind==='data') {
+        need(pending&&!pending.seen&&pending.url===raw,'NOT_ON_READ_LIST')
+        need(equal(wireOf(req),pending),'REQUEST')
+        pending.seen=true
+        return {data:true}
+      }
+      need(kind!=='api'||!first,'FIRST_LOOK_FORM')
+      pageLoad(req,kind,{...v,app:io.store.get('state')?.pin})
+      return {}
+    } catch(e) {
+      if(!personal) record({url:raw,method:req.method(),body:req.postData()},kind)
+      if(e.code==='FIRST_LOOK_FORM'&&initial) initial.error=e.code
+      throw e
+    }
+  }
+  return {
+    first,mode,check,record,observed:()=>structuredClone(records),
+    silence(){silent=true;confirmed=undefined;initial=undefined},
+    resume(){silent=false},
+    async outline(page) {
+      if(silent||mode!=='observe') return
+      const controls=await page.locator('[role]').evaluateAll(all=>all.map(x=>({
+        role:x.getAttribute('role'),label:x.getAttribute('aria-label')??x.textContent})))
+      if(!silent) io.store.put('outlines:'+pass,[...(io.store.get('outlines:'+pass)??[]),outline(controls)])
+    },
+    async reply(info,response) {
+      if(info.initial&&initial===info.initial) {
+        need(response.status()===200,'FIRST_LOOK_FORM')
+        const data=await response.json()
+        need(initial===info.initial,'FIRST_LOOK_FORM')
+        info.initial.value=data
+      }
+    },
+    async environment(request,open) {
+      const list=approvedList(io)
+      const expected=shape('environment',{url:list.hosts.find(x=>x.kind==='api').origin,
+        environment:firstSettings(io).PA_ENVIRONMENT_ID})
+      need(letter==='A'&&equal(request,expected),'FIRST_LOOK_FORM')
+      const ticket=initial={ready:true,request}
+      confirmed=undefined
+      try {
+        await open()
+        need(initial===ticket&&!ticket.error&&ticket.value,'FIRST_LOOK_FORM')
+        return ticket.value
+      } finally {initial=undefined}
+    },
+    confirm(address,ticket) {
+      const proof=confirmations.get(ticket)
+      const v=firstSettings(io)
+      need(proof&&proof.store===io.store&&proof.url===address&&address===v.LT_ORG_URL&&
+        proof.tenantId===v.PA_TENANT_ID&&proof.id===v.PA_ENVIRONMENT_ID,'DEST_NOT_CONFIRMED')
+      confirmed=address
+    },
+    async database(page,request,name,slots) {
+      const list=approvedList(io,first)
+      need(Object.hasOwn(rows,name)&&rows[name].method==='GET'&&rows[name].host==='data'&&
+        list.reads.includes(name)&&(!first||firstReads.includes(name)),'NOT_ON_READ_LIST')
+      need(confirmed,'DEST_NOT_CONFIRMED')
+      const exact=shape(name,{...slots,url:confirmed})
+      if(request.url!==exact.url) {
+        const prefix=exact.url+(exact.url.includes('?')?'&':'?')+'$skiptoken='
+        need(request.url.startsWith(prefix)&&/^(?:[A-Za-z0-9._~+-]|%[a-f0-9]{2})+$/i.test(request.url.slice(prefix.length)),'NOT_ON_READ_LIST')
+        exact.url=request.url
+      }
+      need(equal(exact,request),'NOT_ON_READ_LIST')
+      need(!pending&&confirmed&&new URL(request.url).origin===confirmed&&request.method==='GET','DEST_NOT_CONFIRMED')
+      pending=structuredClone(request)
+      try {
+        if(new URL(page.url()).origin!==confirmed) {
+          need(page.url()==='about:blank'&&name==='WhoAmI','DEST_NOT_CONFIRMED')
+          const response=await page.goto(request.url)
+          need(pending.seen&&response?.status()===200,'FORM')
+          return await response.json()
+        }
+        const answer=await page.evaluate(async url=>{
+          const result=await fetch(url,{redirect:'error',cache:'no-store',credentials:'same-origin'})
+          if(result.status===200) return result.json()
+        },request.url)
+        need(pending.seen&&answer,'FORM')
+        return answer
+      } finally {pending=undefined}
+    },
+    async captureOne(target,press) {
+      need(mode==='act'&&!capture&&!silent,'OBSERVE_ONLY')
+      current(io)
+      capture=target
+      const n=records.length
+      try {await press()} finally {capture=null}
+      need(records.length===n+1,'NO_SHAPE')
+      return records.at(-1)
+    },
+  }
+}
+
+// The selectors and addresses of maker controls are data for 6b. Until
+// observed, a missing control leaves the page read-only. Session details
+// are read on the page, never inferred from the environment record.
+export async function pageDetails(page,letter,fields) {
+  need(fields&&['directory','environment','tenant','control','work'].every(k=>typeof fields[k]==='string'&&fields[k]),'FIRST_LOOK_FORM')
+  const result={profile:letter,settled:true}
+  for(const k of ['directory','environment','tenant','control','selected']) {
+    if(k==='selected'&&!fields[k]) continue
+    const locator=page.locator(fields[k])
+    need(await locator.count()===1&&await locator.isVisible(),'ACCOUNT')
+    const id=(await locator.innerText()).trim()
+    need(GUID.test(id),'ACCOUNT')
+    result[k]=id
+  }
+  need(result.control===result.directory,'ACCOUNT')
+  result.surface=await page.locator(fields.work).isVisible()?'work':'his'
+  return result
+}
+export function browserSource(io,profiles) {
+  need(!('standIn' in io)&&io.store.disk,'IO_INCOMPLETE')
+  let ticket
+  const context=letter=>{
+    beforeRequired(io,letter)
+    const p=profiles[letter]
+    need(p?.policy&&p.maker&&p.guard&&p.letter===letter&&!('standIn' in p),'IO_INCOMPLETE')
+    return p
+  }
+  const details=async(letter,page)=>{
+    const p=context(letter)
+    const initial=approvedList(io)
+    const origin=initial.hosts.find(x=>x.kind==='maker').origin
+    const url=origin+'/environments/'+firstSettings(io).PA_ENVIRONMENT_ID+'/home'
+    const maker=page??p.maker
+    need(maker===p.maker&&maker.url()===url,'ENVIRONMENT')
+    return pageDetails(maker,letter,initial.fields)
+  }
+  async function observe(letter,page) {
+    const p=context(letter)
+    const {fields}=approvedList(io,false)
+    need(fields,'NO_SHAPE')
+    const u=new URL(page.url())
+    const kind=hostKind(io,u.href,false,false)
+    need(page.context()===p.maker.context()&&['maker','player'].includes(kind),'ACCOUNT')
+    const s=await pageDetails(page,letter,fields[kind])
+    if(kind==='player') {
+      const parts=u.pathname.split('/')
+      need(parts[1]==='play'&&parts[2]==='e'&&parts[3]===s.environment&&parts[4]==='a'&&GUID.test(parts[5]),'PAIRING')
+      s.app=parts[5]
+      const proof=fields.player
+      need(proof.commit&&proof.matched,'NO_SHAPE')
+      s.commit=(await page.locator(proof.commit).innerText()).trim()
+      s.matched=await page.locator(proof.matched).isVisible()
+    }
+    return s
+  }
+  return {
+    details,observe,
+    player:letter=>context(letter).player,
+    letterOf(page) {
+      const found=Object.values(profiles).filter(p=>p.maker.context()===page.context())
+      need(found.length===1,'ACCOUNT')
+      return found[0].letter
+    },
+    confirm(letter,address){context(letter).policy.confirm(address,ticket)},
+    async ask(letter,name,request,slots) {
+      const p=context(letter)
+      if(name==='environment') {
+        need(letter==='A','ACCOUNT')
+        ticket=undefined
+        const before=await details(letter)
+        const result=await p.policy.environment(request,async()=>{
+          try {
+            await Promise.all([p.maker.waitForResponse(request.url),p.maker.goto(p.maker.url(),{waitUntil:'load'})])
+          } catch {throw new Refusal('FIRST_LOOK_FORM')}
+        })
+        need(equal(before,await details(letter)),'ACCOUNT')
+        p.guard.requestStates()
+        need(before.environment===result.id&&before.tenant===result.tenantId&&GUID.test(result.dataverseId),'BINDING_MISMATCH')
+        ticket={}
+        confirmations.set(ticket,{store:io.store,url:result.url,id:result.id,tenantId:result.tenantId})
+        return result
+      }
+      if(!p.data) p.data=await p.maker.context().newPage()
+      need(p.data.context()===p.maker.context(),'ACCOUNT')
+      const value=await p.policy.database(p.data,request,name,slots)
+      p.guard.requestStates()
+      return value
+    },
+  }
+}
+
+// A control without a condition is usable only between two positive
+// observations of the same target. The caller is inside operate's lock.
+export async function capturedUpdate(id,read,press) {
+  const before=await read()
+  need(GUID.test(id)&&before?.id===id&&before.created,'TARGET_GONE')
+  await press()
+  const after=await read()
+  if(after?.id!==id||before.created!==after.created) {
+    const e=new Refusal('SENT_UNCONFIRMED')
+    e.status='FAILED'
+    throw e
+  }
+}

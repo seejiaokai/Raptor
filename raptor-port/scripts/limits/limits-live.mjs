@@ -1,0 +1,538 @@
+// Read side only. No command starts on import and no host, account, sign-in
+// or approval has a default. The disk interface is constructed separately
+// from the browser so abandoning requires neither settings nor a network.
+import { isDeepStrictEqual as equal } from 'node:util'
+import { GUID } from '../pa-publish-lib.mjs'
+import { need,digest,fingerprint,Refusal,firstSettings,current,tables } from './limits-lib.mjs'
+import { rows,shape,matchRequest,pageRows } from './limits-shapes.mjs'
+import { approvedList,beforeRequired,complete,hostKind,browserSource,readPolicy } from './limits-guard-live.mjs'
+import { evidence } from './limits-privacy.mjs'
+import { permissionTable } from './limits-perms.mjs'
+import { authorizedFlow } from './limits-flows.mjs'
+import { diskInputs } from './limits-local.mjs'
+
+export const questionDigest=['5a7da676de0d1216','50c172743064b8af','c1a7eff8cbcda9d8','58a5346308f4474f'].join('')
+const lettering={A:'the documented interface',B:'clicking'}
+const kinds=['roles','flows','removal']
+function answer(io) {
+  let r
+  try {r=io.store.get('route')} catch {return {contradiction:true}}
+  if(!r) return {}
+  const q=r.question,a=r.his_answer
+  const contradiction=typeof a?.literal!=='string'||!equal(q?.lettering,lettering)||!Object.hasOwn(lettering,a?.literal)||
+    lettering[a.literal]!==r.method
+  if(contradiction||Object.keys(q).some(k=>!['lettering','sha256','text'].includes(k))||q?.sha256!==questionDigest||typeof q.text!=='string'||digest(q.text)!==questionDigest||
+    typeof r.written_by!=='string'||!/^(?:Opus(?: chat)?(?: \d+)?|chat \d+ \(Opus\))$/i.test(r.written_by)||
+    typeof a.date!=='string'||!a.date.trim()||!Array.isArray(r.covers)||r.covers.length!==3||!kinds.every(k=>r.covers.includes(k))||
+    Object.keys(a).some(k=>!['literal','date','his_words','his_words_before','told_in_reply'].includes(k))||
+    Object.keys(r).some(k=>!['question','his_answer','method','covers','written_by','written_at','ruling','retry_by_clicking'].includes(k)))
+    return {contradiction}
+  return {route:r.method==='the documented interface'?'documented':'clicking'}
+}
+export const routeGate=io=>answer(io).route??'clicking'
+export function decideRoute(io,op,choice,{failed,target,inventory,reviewed}={}) {
+  const gate=answer(io)
+  const selected=gate.route??'clicking'
+  if(failed&&failed!==choice) {
+    const key=fingerprint([op,target])
+    const retry=io.store.get('retry:'+key)
+    need(failed==='documented'&&selected==='documented'&&choice==='clicking'&&target&&inventory&&
+      retry?.by==='Opus'&&retry.operation===op&&equal(retry.target,target)&&retry.why?.trim?.()&&
+      retry.inventory===fingerprint(inventory)&&reviewed&&retry.row===reviewed&&
+      consume(io,'retry',{op,target,reviewed,inventory:retry.inventory}),'ROUTE_NO_SWITCH')
+    return choice
+  }
+  if(choice==='documented'&&selected!=='documented') {
+    const e=new Refusal('ROUTE_CLOSED')
+    e.line=gate.contradiction?'ROUTE_CLOSED — the answer and method contradict each other.':'ROUTE_CLOSED'
+    throw e
+  }
+  need(choice===selected,'ROUTE_NO_SWITCH')
+  return choice
+}
+// Record the selection before starting. A restart after a missing reply
+// must not silently run the same operation down the other route.
+export async function byRoute(io,op,target,choice,steps) {
+  const key='routes:'+fingerprint([op,target])
+  const previous=io.store.get(key)
+  const failed=previous?.pending?previous.route:null
+  const retry=failed==='documented'&&choice==='clicking'
+  const inventory=retry?await io.inventoryNow():null
+  const reviewed=choice==='clicking'?await steps.reviewed?.(op,target):null
+  if(choice==='clicking'&&io.store.disk)
+    need(Object.hasOwn(pageRows,op)&&reviewed===fingerprint(pageRows[op]),'NO_SHAPE')
+  const route=decideRoute(io,op,choice,{failed,target,inventory,reviewed})
+  if(route==='clicking') need(typeof reviewed==='string'&&/^[a-f0-9]{64}$/.test(reviewed),'NO_SHAPE')
+  else need(Object.hasOwn(rows,op)&&rows[op].method!=='GET','NO_SHAPE')
+  need(typeof steps[route]==='function','NO_SHAPE')
+  io.store.put(key,{route,pending:true})
+  const result=await steps[route]()
+  need(result===true,'ROUTE_NO_SWITCH')
+  io.store.put(key,{route,pending:false})
+  return result
+}
+
+// The approval files are read-only to privateStore. Use a separate,
+// exclusive receipt so two processes cannot spend a single approval.
+export function consume(io,kind,value) {
+  const proposal={kind,value},hash=fingerprint(proposal)
+  const pending='pending:'+hash,used='used:'+hash
+  if(io.store.get(used)) return false
+  const old=io.store.get(pending)
+  if(!old) {io.store.put(pending,proposal);return false}
+  const mark=io.store.get('given:'+hash)
+  if(!equal(old,proposal)||mark?.by!=='Opus'||!mark.date||mark.digest!==hash) return false
+  io.store.put(used,{digest:hash})
+  return true
+}
+const form=x=>need(x,'FORM')
+const matches=x=>need(x,'BINDING_MISMATCH')
+const guid=x=>typeof x==='string'&&GUID.test(x)
+const string=x=>typeof x==='string'&&x.trim().length>0
+const array=Array.isArray
+const depths=['Basic','Local','Deep','Global']
+export function effectiveDepth(result,privilege) {
+  const grants=result?.RolePrivileges
+  need(guid(privilege)&&array(grants)&&!Object.keys(result).some(k=>/nextLink/i.test(k))&&
+    grants.every(x=>x?.PrivilegeId===privilege&&depths.includes(x.Depth)&&guid(x.BusinessUnitId)),'RIGHTS_INCOMPLETE')
+  return depths[Math.max(-1,...grants.map(x=>depths.indexOf(x.Depth)))]??'none'
+}
+const columns={
+  tables:['MetadataId','LogicalName'],solutions:['solutionid','uniquename'],publishers:['publisherid','uniquename'],
+  roles:['roleid','name'],workflows:['workflowid','name'],pluginassemblies:['pluginassemblyid','name'],
+  direct:['roleid','name'],teamRoles:['roleid','name'],teams:['teamid']
+}
+function checked(name,result,s) {
+  form(result&&typeof result==='object'&&!array(result)&&!result.error)
+  if(name==='WhoAmI') form([result.UserId,result.OrganizationId,result.BusinessUnitId].every(guid))
+  else if(name==='RetrieveCurrentOrganization') {
+    const d=result.Detail
+    form(d&&[d.OrganizationId,d.EnvironmentId,d.TenantId].every(guid))
+  } else if(name==='systemusers') {
+    form(array(result.value)&&result.value.every(x=>guid(x?.systemuserid)&&typeof x.isdisabled==='boolean'&&
+      (guid(x.azureactivedirectoryobjectid)||x.azureactivedirectoryobjectid===null)&&
+      ['domainname','internalemailaddress'].every(k=>string(x[k])||x[k]===null)))
+  } else if(Object.hasOwn(columns,name)) {
+    const [id,label]=columns[name]
+    form(array(result.value)&&result.value.every(x=>guid(x?.[id])&&(!label||string(x[label]))&&
+      (name!=='publishers'||string(x.customizationprefix))&&(name!=='workflows'||[0,1,2].includes(x.statecode))))
+  } else if(name==='EntityDefinitions') {
+    form(result.MetadataId===s.table&&result.LogicalName===s.logical&&string(result.EntitySetName)&&
+      ['UserOwned','OrganizationOwned'].includes(result.OwnershipType)&&array(result.Privileges)&&
+      result.Privileges.every(p=>guid(p?.PrivilegeId)&&string(p.PrivilegeType))&&array(result.Attributes)&&
+      result.Attributes.every(a=>string(a?.LogicalName)&&string(a.AttributeType)&&typeof a.IsCustomAttribute==='boolean'))
+  } else if(name==='lengths') {
+    form(array(result.value)&&result.value.every(x=>string(x?.LogicalName)&&Number.isInteger(x.MaxLength)&&x.MaxLength>0))
+  } else if(name==='choices') {
+    form(array(result.value)&&result.value.every(x=>{
+      const options=(x?.GlobalOptionSet??x?.OptionSet)?.Options
+      return string(x?.LogicalName)&&array(options)&&options.every(y=>Number.isInteger(y?.Value))
+    }))
+  } else if(name==='RelationshipDefinitions') {
+    form(array(result.value)&&result.value.every(x=>x?.ReferencingEntity===s.logical&&string(x.ReferencedEntity)&&
+      string(x.ReferencingAttribute)&&string(x.CascadeConfiguration?.Delete)))
+  } else if(name==='RetrieveUserPrivilegeByPrivilegeId') {
+    form(array(result.RolePrivileges)&&result.RolePrivileges.every(x=>x?.PrivilegeId===s.privilege&&
+      guid(x.BusinessUnitId)&&depths.includes(x.Depth)))
+  } else if(name==='RetrieveUserPrivileges') {
+    form(array(result.RolePrivileges)&&result.RolePrivileges.every(x=>guid(x?.PrivilegeId)))
+    return result.RolePrivileges.map(x=>x.PrivilegeId)
+  } else if(name==='RetrieveSharedPrincipalsAndAccess') {
+    form(array(result.PrincipalAccesses)&&result.PrincipalAccesses.every(x=>string(x?.AccessMask)&&
+      [x.Principal?.systemuserid,x.Principal?.teamid,x.Principal?.organizationid].filter(guid).length===1))
+  } else if(name==='flow') {
+    form(result.workflowid===s.flow&&result.category===5&&[0,1,2].includes(result.statecode)&&string(result.name))
+    let body
+    try {body=JSON.parse(result.clientdata)} catch {}
+    form(body?.properties?.definition&&body.properties.connectionReferences)
+  } else throw new Refusal('NO_SHAPE')
+  return result
+}
+
+export function liveReads(source) {
+  const {store}=source
+  need(typeof source.ask==='function'&&typeof source.details==='function','IO_INCOMPLETE')
+  const io={liveReads:true,store,readPrivate:()=>source.readPrivate(),
+    names:{role:Object.values(permissionTable().roles).map(x=>x.name),flow:['Talon M1','Talon C3','Talon C1']},
+    approve:value=>consume(io,'generated',value),approveBindings:value=>consume(io,'bindings',value)}
+  let established
+  const users=['A','B','C']
+  function sameSettings(v) {matches(equal(firstSettings(io),v))}
+  async function identity(letter,v,org) {
+    const who=await request(letter,'WhoAmI',v)
+    const {Detail:d}=await request(letter,'RetrieveCurrentOrganization',v)
+    matches(d.OrganizationId===who.OrganizationId&&d.TenantId===v.PA_TENANT_ID&&
+      d.EnvironmentId===v.PA_ENVIRONMENT_ID&&(!org||org===d.OrganizationId))
+    return {user:who.UserId,organisation:d.OrganizationId,unit:who.BusinessUnitId}
+  }
+  async function session(letter='A',limited=false) {
+    need(users.includes(letter),'ACCOUNT')
+    beforeRequired(io,letter)
+    if(limited) need(!store.get('pins'),'NO_BINDING')
+    const v=limited?firstSettings(io):complete(io)
+    const list=approvedList(io)
+    const env=v.PA_ENVIRONMENT_ID
+    const s=await source.details(letter)
+    if(store.disk) need(s?.settled&&s.surface==='work'&&s.control===s.directory,'ACCOUNT')
+    const directory=[v.PA_ADMIN_OBJECT_ID,v.PA_MEMBER_OBJECT_ID,v.LT_C_OBJECT_ID][users.indexOf(letter)]
+    matches(s?.profile===letter&&s.directory===directory&&s.environment===env&&s.tenant===v.PA_TENANT_ID&&!s.interrupted)
+    let org
+    if(letter==='A') {
+      established=undefined
+      const address=list.hosts.find(x=>x.kind==='api').origin
+      const req=shape('environment',{url:address,environment:env})
+      hostKind(io,req.url)
+      const record=await source.ask(letter,'environment',req)
+      need(record&&[record.id,record.tenantId,record.dataverseId].every(guid)&&string(record.url),'FIRST_LOOK_FORM')
+      matches(record.id===env&&record.tenantId===s.tenant&&record.url===v.LT_ORG_URL)
+      org=record.dataverseId
+    } else {
+      need(established,'DEST_NOT_CONFIRMED')
+      matches(established.url===v.LT_ORG_URL&&established.environment===env)
+      org=established.organisation
+    }
+    sameSettings(v)
+    source.confirm?.(letter,v.LT_ORG_URL)
+    const ids=await identity(letter,v,org)
+    const result={...s,...ids,url:v.LT_ORG_URL}
+    if(letter==='A') established=structuredClone(result)
+    return result
+  }
+  async function request(letter,name,v,slots={}) {
+    const row=Object.hasOwn(rows,name)&&rows[name]
+    need(row?.host==='data'&&row.method==='GET','NO_SHAPE')
+    const wire=shape(name,{...slots,url:v.LT_ORG_URL})
+    const first=wire.url,seen=new Set(),all=[]
+    for(;;) {
+      sameSettings(v)
+      const initial=['WhoAmI','RetrieveCurrentOrganization','systemusers'].includes(name)
+      const list=approvedList(io,initial)
+      need(list.reads.includes(name),'NOT_ON_READ_LIST')
+      hostKind(io,wire.url,false,initial)
+      need(!seen.has(wire.url),'FORM')
+      seen.add(wire.url)
+      const result=checked(name,await source.ask(letter,name,{...wire},slots),slots)
+      sameSettings(v)
+      if(!array(result.value)) {
+        form(!Object.keys(result).some(k=>/nextlink/i.test(k)))
+        return result
+      }
+      all.push(...result.value)
+      const next=result['@odata.nextLink']
+      if(!Object.hasOwn(result,'@odata.nextLink')) return all
+      const prefix=first+(first.includes('?')?'&':'?')+'$skiptoken='
+      form(typeof next==='string'&&next.startsWith(prefix)&&/^(?:[A-Za-z0-9._~+-]|%[\da-fA-F]{2})+$/.test(next.slice(prefix.length)))
+      wire.url=next
+    }
+  }
+  async function databaseUsers() {
+    const v=complete(io)
+    need(established&&established.url===v.LT_ORG_URL,'DEST_NOT_CONFIRMED')
+    const raw=await request('A','systemusers',v)
+    const people=raw.map(x=>({directory:x.azureactivedirectoryobjectid?.toLowerCase(),user:x.systemuserid.toLowerCase(),
+      signin:x.domainname,email:x.internalemailaddress,disabled:x.isdisabled}))
+    for(const id of [v.PA_ADMIN_OBJECT_ID,v.PA_MEMBER_OBJECT_ID,v.LT_C_OBJECT_ID]) {
+      const group=people.filter(x=>x.directory===id.toLowerCase())
+      matches(group.length<2&&!group.some(x=>x.disabled||!x.signin||!x.email))
+    }
+    matches(new Set(people.map(x=>x.user)).size===people.length)
+    return people
+  }
+  async function beforeRecord() {
+    return store.lock(async()=>{
+      need(established&&!store.get('cBefore')&&!store.get('pins'),'C_BEFORE_RECORD')
+      let v
+      try {v=complete(io)}catch{throw new Refusal('C_BEFORE_RECORD')}
+      await session('A')
+      const people=await databaseUsers()
+      need(!people.some(p=>p.directory===v.LT_C_OBJECT_ID.toLowerCase()||
+        p.signin?.toLowerCase()===v.LT_C_SIGNIN.toLowerCase()||p.email?.toLowerCase()===v.LT_C_MAIL.toLowerCase()),'C_BEFORE_RECORD')
+      sameSettings(v)
+      store.put('cBefore',{settings:fingerprint(v),added:false})
+    })
+  }
+  async function read(name,{letter,table,right,team,id}={}) {
+    const row=Object.hasOwn(rows,name)&&rows[name]
+    need(row?.method==='GET'&&row.host==='data','NO_SHAPE')
+    const ledger=store.get('ledger')??[]
+    const target=(kind,test)=>ledger.find(x=>x.kind===kind&&!x.removed&&!x.unconfirmed&&test(x))
+    let t=target('table',x=>tables.includes(table)&&x.name===table)
+    // The kit compares definitions before remembering any additions.
+    // Only the named, freshly appeared tables of that installation qualify.
+    if(!t&&row.requires==='table'&&tables.includes(table)) {
+      const j=store.get('installation')
+      if(j?.status==='started'&&j.binding===fingerprint(current(io))&&
+        j.rows.some(x=>x.name===table)&&!j.before.table.some(x=>x.name===table)) {
+        const found=(await read('tables')).filter(x=>x.LogicalName===table)
+        if(found.length===1&&!j.before.table.some(x=>x.id===found[0].MetadataId)&&equal(j,store.get('installation')))
+          t={name:table,id:found[0].MetadataId}
+      }
+    }
+    const s={}
+    if(row.requires==='flow') s.flow=target('flow',x=>x.id===id)?.id
+    else if(row.requires) {
+      need(t,'READ_NOT_DUE')
+      s.table=t.id
+      s.logical=t.name
+      if(row.requires==='row') s.row=target('row',x=>x.fixture===true&&x.name===table&&x.id===id)?.id
+    }
+    need(row.requires!=='flow'||s.flow,'READ_NOT_DUE')
+    need(row.requires!=='row'||s.row,'READ_NOT_DUE')
+    const v=complete(io)
+    need(established,'DEST_NOT_CONFIRMED')
+    if(row.slots.includes('user')||name==='teamRoles') {
+      const people=await databaseUsers()
+      const key=[v.PA_ADMIN_OBJECT_ID,v.PA_MEMBER_OBJECT_ID,v.LT_C_OBJECT_ID][users.indexOf(letter)]
+      need(key,'ACCOUNT')
+      s.user=people.find(x=>x.directory===key.toLowerCase())?.user
+      matches(s.user&&(!store.get('pins')||current(io).accounts[letter].user===s.user))
+    }
+    if(name==='teamRoles') {
+      const teams=await request('A','teams',v,s)
+      matches(teams.some(x=>x.teamid===team))
+      s.team=team
+    }
+    if(['privilege','row'].includes(row.requires)) {
+      const definition=await request('A','EntityDefinitions',v,s)
+      if(s.row) s.collection=definition.EntitySetName
+      else {
+        const found=definition.Privileges.filter(x=>x.PrivilegeType===right)
+        need(found.length===1,'READ_NOT_DUE')
+        s.privilege=found[0].PrivilegeId
+      }
+    }
+    return request('A',name,v,s)
+  }
+  async function inventoryNow() {
+    const inventory={}
+    for(const [name,kind] of Object.entries({tables:'table',solutions:'solution',publishers:'publisher',
+      roles:'role',workflows:'flow',pluginassemblies:'plugin'})) {
+      const [id,label]=columns[name]
+      inventory[kind]=(await read(name)).map(x=>({id:x[id],name:x[label],
+        ...(kind==='publisher'?{prefix:x.customizationprefix}:{}),...(kind==='flow'?{on:x.statecode!==0}:{})}))
+    }
+    // A missing maker list is unknown, never an empty inventory.
+    need(source.makerLists,'NO_SHAPE')
+    const {app,connection,sharing}=await source.makerLists()
+    form([app,connection,sharing].every(array))
+    return {...inventory,app,connection,sharing}
+  }
+  async function roleState(actor) {
+    need(['B','C'].includes(actor),'ACCOUNT')
+    const pins=current(io)
+    const facts=approvedList(io,false).roleFacts
+    need(facts?.directory?.[actor]==='none'&&array(facts.base)&&facts.base.length,'ROLE_STATE')
+    const profile=await session(actor)
+    matches(profile.user===pins.accounts[actor].user&&profile.unit===facts.unit)
+    const ledger=store.get('ledger')??[]
+    const fixtures=ledger.filter(x=>x.kind==='row'&&x.fixture===true&&!x.removed&&!x.unconfirmed)
+    need(fixtures.length===5&&new Set(fixtures.map(x=>x.id)).size===5&&
+      tables.every((table,i)=>fixtures.filter(x=>x.name===table).length===(i?2:1)),'READ_NOT_DUE')
+    const direct=await read('direct',{letter:actor})
+    for(const role of direct.filter(x=>x.name.startsWith('Talon ')))
+      need(ledger.some(x=>x.kind==='role'&&!x.removed&&!x.unconfirmed&&x.id===role.roleid&&x.name===role.name),'ROLE_STATE')
+    const teams=[],shares=[],rights={}
+    for(const {teamid} of await read('teams',{letter:actor})) {
+      const roles=await read('teamRoles',{letter:actor,team:teamid})
+      teams.push({name:teamid,roles:roles.map(x=>x.name)})
+    }
+    for(const {name:table,id} of fixtures) {
+      const reply=await read('RetrieveSharedPrincipalsAndAccess',{table,id})
+      shares.push(...reply.PrincipalAccesses)
+    }
+    const summary=await read('RetrieveUserPrivileges',{letter:actor})
+    for(const table of tables) {
+      const {Privileges}=await read('EntityDefinitions',{table})
+      rights[table]={}
+      for(const [key,right] of Object.entries(rightNames)) {
+        const found=Privileges.filter(x=>x.PrivilegeType===right)
+        need(found.length===1,'RIGHTS_INCOMPLETE')
+        const id=found[0].PrivilegeId
+        const answer=await read('RetrieveUserPrivilegeByPrivilegeId',{letter:actor,table,right})
+        const depth=effectiveDepth(answer,id)
+        need(['Basic','Global','none'].includes(depth)&&!(depth==='none'&&summary.includes(id)),'RIGHTS_INCOMPLETE')
+        if(depth!=='none') rights[table][key]=depth==='Basic'?'own':'all'
+      }
+      for(const p of Privileges)
+        need(Object.values(rightNames).includes(p.PrivilegeType)||!summary.includes(p.PrivilegeId),'RIGHTS_INCOMPLETE')
+    }
+    matches(equal(pins,current(io))&&equal(ledger,store.get('ledger'))&&equal(facts,approvedList(io,false).roleFacts))
+    return {actor,base:facts.base,unit:profile.unit,directory:facts.directory[actor],complete:true,
+      direct:direct.map(x=>x.name),teams,shares,rights}
+  }
+  async function readTables() {
+    // One outstanding read per profile.
+    const records=[]
+    for(const table of tables) {
+      const get=name=>read(name,{table})
+      const d=await get('EntityDefinitions')
+      const relations=await get('RelationshipDefinitions')
+      const lengths=await get('lengths'),choices=await get('choices')
+      const one=(set,key)=>{
+        const found=set.filter(x=>x.LogicalName===key)
+        form(found.length===1)
+        return found[0]
+      }
+      const columns=[]
+      for(const a of d.Attributes.filter(x=>x.IsCustomAttribute)) {
+        form(/^talon_[a-z][a-z0-9]*$/.test(a.LogicalName))
+        const name=a.LogicalName.slice(6)
+        if(a.AttributeType==='String') columns.push({name,length:one(lengths,a.LogicalName).MaxLength})
+        else if(a.AttributeType==='Picklist') {
+          const set=one(choices,a.LogicalName)
+          columns.push({name,choices:(set.GlobalOptionSet??set.OptionSet).Options.map(x=>x.Value)})
+        } else if(a.AttributeType==='Lookup') {
+          form(relations.some(r=>r.ReferencingAttribute===a.LogicalName))
+        } else throw new Refusal('TABLE_MISMATCH')
+      }
+      const links=relations.filter(x=>x.ReferencingAttribute.startsWith('talon_')).map(x=>({
+        to:x.ReferencedEntity,onDelete:x.CascadeConfiguration.Delete.toLowerCase()}))
+      form(equal(d,await get('EntityDefinitions')))
+      records.push({name:d.LogicalName,ownership:d.OwnershipType==='UserOwned'?'user':'organisation',columns,links})
+    }
+    return records
+  }
+  return Object.assign(io,{firstLook:()=>session('A',true),session:l=>session(l),beforeRecord,databaseUsers,read,
+    async identityAtPage(letter) {
+      const pins=current(io)
+      const details=await source.details(letter)
+      const fresh=await identity(letter,pins.values,pins.destination.organisation)
+      matches(details.directory===pins.accounts[letter].directory&&fresh.user===pins.accounts[letter].user)
+      return {...details,...fresh}
+    },
+    roleState,readTables,inventoryNow,list:inventoryNow,apps:async()=>(await inventoryNow()).app})
+}
+
+export function liveIO(store,profiles) {
+  const disk=diskInputs(store)
+  const browser=browserSource(disk,profiles)
+  const io=Object.assign(disk,liveReads({...browser,store,readPrivate:disk.readPrivate}))
+  const journal='evidence:'+fingerprint([Date.now(),Math.random()])
+  io.evidence=row=>store.put(journal,[...(store.get(journal)??[]),evidence(row)])
+  function profileIO(letter,options) {
+    need(['A','B','C'].includes(letter),'ACCOUNT')
+    beforeRequired(io,letter)
+    const policy=readPolicy(io,letter,options)
+    return Object.assign(Object.create(io),{policy,details:browser.details})
+  }
+  async function observe(page) {
+    const letter=browser.letterOf(page)
+    const s=await browser.observe(letter,page)
+    const identity=await io.identityAtPage(letter)
+    matches(equal(s,await browser.observe(letter,page))&&s.directory===identity.directory&&
+      s.environment===identity.environment&&s.tenant===identity.tenant)
+    return {...identity,...s}
+  }
+  async function outside(letter) {
+    const page=browser.player(letter)
+    need(page,'NO_SHAPE')
+    const s=await observe(page)
+    need(s.profile===letter&&s.app&&s.matched&&s.commit,'PAIRING')
+    return s
+  }
+  return Object.assign(io,{profileIO,observe,outside,proof:()=>outside('A'),
+    async opened(letter) {
+      const page=await outside(letter)
+      const state=store.get('state')
+      return Boolean(page.app===state?.pin&&page.commit&&page.commit===state.verified?.commit)
+    }})
+}
+
+export function profileRecord(list) {
+  need(Array.isArray(list)&&list.every(x=>['A','B','C'].includes(x))&&new Set(list).size===list.length,'EVIDENCE')
+  return [...list]
+}
+export async function abandonLocal(io) {
+  return io.store.lock(async()=>{
+    const disk=io.profilesLocal
+    const entries=io.store.get('madeHere')??[]
+    need(array(entries),'NOT_MADE_HERE')
+    const ledger=io.store.get('ledger')??[]
+    need(array(ledger),'PRIVATE')
+    const remote=ledger.filter(x=>!['profile','build','windows','tools'].includes(x.kind)&&!x.removed)
+    io.store.put('owed',{ledger,remote:remote.length?'owed':'nothing made yet'})
+    let refused=false
+    for(const letter of entries) {
+      if(!['A','B','C'].includes(letter)){refused=true;continue}
+      if(disk.list().includes(letter)) {
+        try {disk.remove(letter)}catch(e){
+          if(e.code!=='NOT_MADE_HERE') throw e
+          refused=true
+        }
+      }
+    }
+    const left=disk.list()
+    io.store.put('profileListing',profileRecord(left.filter(x=>entries.includes(x)&&['A','B','C'].includes(x))))
+    need(!refused&&left.every(x=>entries.includes(x)),'NOT_MADE_HERE')
+    need(!left.length,'REMOVAL_INTERRUPTED')
+    return {status:'DONE',line:remote.length?'Local profiles removed. Remote clean-up is owed.':
+      'Local profiles removed. Nothing made yet.'}
+  })
+}
+
+// Resolve all variable parts again at the guard, apart from the page's
+// submitted request. Operate has already checked the page and taken its
+// lock. The flow encoder belongs to the reviewed connection step in 6a.2.
+const rightNames={C:'Create',R:'Read',W:'Write',D:'Delete',Ap:'Append',ApTo:'AppendTo'}
+export async function documentedRequest(io,name,t,view,wire) {
+  const row=Object.hasOwn(rows,name)&&rows[name]
+  need(row&&row.method!=='GET'&&row.route==='documented','NO_SHAPE')
+  decideRoute(io,name,'documented')
+  const pins=current(io,name==='switch on'?'switch-on':undefined)
+  const a=pins.accounts.A,d=pins.destination
+  need(view?.profile==='A'&&view.directory===a.directory&&view.control===a.directory&&
+    view.user===a.user&&view.tenant===d.tenant&&view.environment===d.environment&&
+    view.organisation===d.organisation&&view.surface==='work'&&view.settled===true&&!view.interrupted,'ACCOUNT')
+  const kind=['switch on','switch off'].includes(name)?'flow':name==='set rights'?'role':name.split(' ')[1]
+  const s={url:d.url,name:t.name}
+  const existing=()=>io.store.get('ledger')?.some(x=>x.kind===kind&&x.id===t.id&&x.name===t.name&&!x.removed&&!x.unconfirmed)
+  need(t.kind===kind,'TARGET')
+  if(row.kind==='create') need(!t.id&&io.names[kind].includes(t.name),'TARGET')
+  else {
+    need(existing()&&view.selected===t.id&&guid(t.id)&&t.id!==pins.values.LT_HOSTING_APP_ID,'TARGET')
+    if(kind==='table') need(tables.includes(t.name),'TARGET')
+    s[kind]=t.id
+  }
+  if(kind==='role') {
+    const role=Object.values(permissionTable().roles).find(x=>x.name===t.name)
+    need(role,'TARGET')
+    if(name==='make role') {
+      const who=await io.read('WhoAmI')
+      matches(who.UserId===a.user&&who.OrganizationId===d.organisation)
+      s.unit=who.BusinessUnitId
+    }
+    if(row.slots.includes('user')) {
+      need(['B','C'].includes(t.letter),'ACCOUNT')
+      s.user=pins.accounts[t.letter].user
+    }
+    if(name==='set rights') {
+      need(equal(role.rights,t.data),'RIGHTS')
+      s.rights=[]
+      for(const table of tables) {
+        const {Privileges}=await io.read('EntityDefinitions',{table})
+        for(const [key,level] of Object.entries(role.rights[table])) {
+          const found=Privileges.filter(x=>x.PrivilegeType===rightNames[key])
+          need(found.length===1&&['own','all'].includes(level),'RIGHTS')
+          s.rights.push({PrivilegeId:found[0].PrivilegeId,Depth:level==='own'?'Basic':'Global'})
+        }
+      }
+    }
+  }
+  if(kind==='flow'&&['make flow','edit flow','switch on'].includes(name)) {
+    need(authorizedFlow(io.flowPermit?.(),name,t),'DEFINITION')
+    if(row.slots.includes('definition')) {
+      need(typeof io.encodeFlow==='function','IO_INCOMPLETE')
+      s.definition=await io.encodeFlow(structuredClone(t.data))
+    }
+  }
+  if(row.kind==='update') {
+    const records=await io.read(kind==='role'?'roles':'workflows')
+    need(records.some(x=>x[kind==='role'?'roleid':'workflowid']===t.id&&x.name===t.name),'TARGET_GONE')
+  }
+  need(equal(pins,current(io))&&(row.kind==='create'||existing()),'TARGET')
+  decideRoute(io,name,'documented')
+  const request=shape(name,s)
+  hostKind(io,request.url,true,false)
+  if(wire!==undefined) matchRequest(name,s,wire)
+  return request
+}

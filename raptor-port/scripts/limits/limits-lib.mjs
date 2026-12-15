@@ -25,19 +25,33 @@ const names = v => [v.PA_ADMIN_SIGNIN,v.LT_B_SIGNIN,v.LT_C_SIGNIN]
 const base = v => fingerprint(PRIVATE_NAMES.map(k => v[k]))
 const extended = v => fingerprint(extras.map(k => v[k]))
 
-export function parseLimitsPrivate(text) {
+function settings(text,limited,code) {
   const { values:v } = parsePrivate(text)
-  need(v && extras.every(k => v[k]) && Object.keys(v).every(k => !k.startsWith('LT_') || extras.includes(k)), 'PRIVATE')
-  need(ids(v).every(x => GUID.test(x)) && unique(ids(v)), 'PRIVATE')
-  const addresses = [...names(v),v.LT_C_MAIL]
+  need(v && extras.every(k => v[k] || limited && k.startsWith('LT_C_') && !Object.hasOwn(v,k))
+    && Object.keys(v).every(k => !k.startsWith('LT_') || extras.includes(k)),code)
+  const present=x=>x!==undefined
+  const identifiers=ids(v).filter(present)
+  need(identifiers.every(x => GUID.test(x)) && unique(identifiers),code)
+  const addresses = [...names(v),v.LT_C_MAIL].filter(present)
   need(unique(addresses) && addresses.every(a => /^[^@\s"'<>]+@[^@\s]+$/.test(a)
-    && a.split('@')[1].toLowerCase() === signinDomain(v)), 'PRIVATE')
-  need(/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*$/i.test(v.LT_ORG_URL), 'PRIVATE')
+    && a.split('@')[1].toLowerCase() === signinDomain(v)),code)
+  need(/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*$/i.test(v.LT_ORG_URL),code)
+  return v
+}
+export const parseLimitsPrivate=text=>settings(text,false,'PRIVATE')
+export const parseFirstLook=text=>settings(text,true,'PRIVATE_INCOMPLETE')
+export function firstSettings(io) {
+  const v=parseFirstLook(io.readPrivate())
+  const pin=io.store.get('base')
+  if(pin===undefined && !io.store.get('pins')) io.store.put('base',base(v))
+  else need(pin===base(v),'BASE_CHANGED')
   return v
 }
 
 function fresh(io,first = false) {
-  const values = parseLimitsPrivate(io.readPrivate())
+  const text=io.readPrivate()
+  if(io.liveReads) settings(text,false,'PRIVATE_INCOMPLETE')
+  const values = parseLimitsPrivate(text)
   const old = io.store.get('base')
   if (!old && first && !io.store.get('pins')) io.store.put('base',base(values))
   else need(old === base(values), old ? 'BASE_CHANGED' : 'NO_BINDING')
@@ -100,6 +114,7 @@ async function observe(io,binding) {
     const matches = users.filter(u => u.directory === expected)
     need(matches.length === 1,mismatch)
     const row = matches[0]
+    if(io.liveReads) need(profile.user===row.user&&!row.disabled,mismatch)
     need(users.filter(u => u.user === row.user).length === 1,mismatch)
     // Directory identity is fixed. C's new sign-in name can still be propagating.
     accounts[letter] = { profile:letter, directory:expected, user:row.user, signin:row.signin ?? null }
@@ -118,6 +133,7 @@ async function approveSet(io,binding,approve,replace) {
     const previous = io.store.get('pins')
     const proposed = await observe(io,binding)
     if (previous && !replace) need(equal(previous,proposed),mismatch)
+    if(io.liveReads) need(approve===io.approveBindings,'NOT_APPROVED')
     need(typeof approve === 'function' && await approve(structuredClone(proposed)) === true,'NOT_APPROVED')
     // Approval belongs to the records presented, not to a later lookup.
     need(equal(proposed,await observe(io,binding)),mismatch)

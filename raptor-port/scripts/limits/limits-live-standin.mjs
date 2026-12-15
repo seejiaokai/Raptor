@@ -1,0 +1,170 @@
+// All identities and hosts here are fictional. No stand-in is a live default.
+import { createServer } from 'node:http'
+import { once } from 'node:events'
+import { world, id, pair, url } from './fixtures.mjs'
+export const maker='https://maker.invalid', api='https://api.invalid'
+export const home='/environments/'+id(1)+'/home'
+export const userRows=world().users.map(x=>({systemuserid:x.user,azureactivedirectoryobjectid:x.directory,
+  domainname:x.signin,internalemailaddress:x.email,isdisabled:false}))
+export const environment={id:id(1),tenantId:id(2),dataverseId:id(7),url}
+export function sample() {
+  const w=world()
+  const received=[]
+  const replies={
+    environment,WhoAmI:{UserId:id(10),OrganizationId:id(7),BusinessUnitId:id(9)},
+    RetrieveCurrentOrganization:{Detail:{EnvironmentId:id(1),OrganizationId:id(7),TenantId:id(2)}},
+    systemusers:{value:userRows.slice(0,2),'@odata.nextLink':url+'/api/data/v9.2/systemusers?$select=systemuserid,azureactivedirectoryobjectid,domainname,internalemailaddress,isdisabled&$skiptoken=more'},
+    more:{value:userRows.slice(2)}
+  }
+  return Object.assign(w,{received,replies:structuredClone(replies),standIn:true,details:l=>pair(l),
+    async ask(letter,name,request){
+      const fixture=fixtures[name]
+      if(request.method!=='GET'||request.body!==null||!(request.url===fixture.url||
+        name==='systemusers'&&request.url===fixture.url+'&$skiptoken=more')) throw new Error('Unexpected request')
+      received.push(request.url)
+      const result=structuredClone(this.replies[request.url.endsWith('=more')?'more':name])
+      if(name==='WhoAmI'&&letter!=='A') result.UserId=pair(letter).user
+      return result
+    }})
+}
+export async function localServer(t) {
+  const received=[]
+  const server=createServer((req,res)=>{
+    received.push(req.method+' '+req.url)
+    if(req.url==='/lost') return req.socket.destroy()
+    res.setHeader('Content-Type','text/html')
+    res.end('<html><link rel="icon" href="data:,"></html>')
+  })
+  server.on('upgrade',(req,socket)=>{received.push('WS');socket.destroy()})
+  server.listen(0,'127.0.0.1')
+  await once(server,'listening')
+  t.after(()=>{server.closeAllConnections();server.close()})
+  return {origin:'http://127.0.0.1:'+server.address().port,received}
+}
+
+import { rows, vocabulary, firstReads } from './limits-shapes.mjs'
+import { fingerprint } from './limits-lib.mjs'
+export const mark=value=>({by:'Opus',date:'2026-12-15',digest:fingerprint(value)})
+export function prepare(w,origin=maker) {
+  const hosts=[{origin,kind:'maker'},{origin:api,kind:'api'},{origin:url,kind:'data'},
+    {origin:'https://signin.invalid',kind:'signin'},{origin:'https://assets.invalid',kind:'assets'}]
+  const firstLook={hosts,reads:firstReads,initial:rows.environment,
+    fields:{directory:'#directory',control:'#control',tenant:'#tenant',environment:'#environment',work:'#home'}}
+  const full={hosts:hosts.map(x=>({...x,changes:x.kind==='data'})),reads:Object.keys(rows).filter(k=>rows[k].method==='GET')}
+  w.store.put('firstLook',firstLook)
+  w.store.put('hosts',full)
+  w.store.put('lists',{firstLook:mark(firstLook),hosts:mark(full),vocabulary:mark(vocabulary)})
+  return w
+}
+
+// Independent examples, including the exact options, redirect-free body,
+// and the distinction between the role's database user and directory id.
+const base=url+'/api/data/v9.2/'
+export const values={url,environment:id(1),role:id(21),flow:id(22),table:id(23),logical:'talon_item',
+  collection:'talon_items',row:id(24),team:id(25),unit:id(9),user:id(11),privilege:id(26),
+  solution:id(27),publisher:id(28),name:'Talon own',rights:[{PrivilegeId:id(26),Depth:'Basic'}],
+  definition:JSON.stringify({properties:{definition:{actions:{}},connectionReferences:{}}})}
+const get=(path,origin=base)=>({url:origin+path,method:'GET',headers:{},body:null})
+const create=(path,data)=>({method:'POST',url:base+path,headers:{'content-type':'application/json'},body:JSON.stringify(data)})
+const update=(path,data)=>({...create(path,data),method:'PATCH',headers:{'if-match':'*','content-type':'application/json'}})
+const remove=path=>({method:'DELETE',url:base+path,body:null,headers:{}})
+const roles='roles('+values.role+')',user='systemusers('+values.user+')/'
+const flow='workflows('+values.flow+')'
+export const fixtures={
+  environment:get('/environmentmanagement/environments/'+id(1)+'?api-version=2024-10-01',api),
+  WhoAmI:get('WhoAmI'),
+  RetrieveCurrentOrganization:get("RetrieveCurrentOrganization(AccessType=Microsoft.Dynamics.CRM.EndpointAccessType'Default')"),
+  systemusers:get('systemusers?$select=systemuserid,azureactivedirectoryobjectid,domainname,internalemailaddress,isdisabled'),
+  tables:get('EntityDefinitions?$select=MetadataId,LogicalName'),
+  EntityDefinitions:get('EntityDefinitions('+id(23)+')?$select=MetadataId,LogicalName,EntitySetName,OwnershipType,Privileges&$expand=Attributes($select=LogicalName,AttributeType,IsCustomAttribute)'),
+  lengths:get('EntityDefinitions('+id(23)+')/Attributes/Microsoft.Dynamics.CRM.StringAttributeMetadata?$select=LogicalName,MaxLength'),
+  choices:get('EntityDefinitions('+id(23)+')/Attributes/Microsoft.Dynamics.CRM.PicklistAttributeMetadata?$select=LogicalName&$expand=OptionSet,GlobalOptionSet'),
+  RelationshipDefinitions:get('RelationshipDefinitions/Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata?$select=ReferencedEntity,ReferencingEntity,ReferencingAttribute,CascadeConfiguration&$filter=ReferencingEntity%20eq%20%27talon_item%27'),
+  solutions:get('solutions?$select=solutionid,uniquename'),
+  publishers:get('publishers?$select=publisherid,uniquename,customizationprefix'),
+  roles:get('roles?$select=roleid,name'),
+  workflows:get('workflows?$select=workflowid,name,statecode&$filter=category%20eq%205'),
+  flow:get(flow+'?$select=workflowid,name,category,statecode,clientdata'),
+  pluginassemblies:get('pluginassemblies?$select=pluginassemblyid,name'),
+  direct:get(user+'systemuserroles_association?$select=roleid,name'),
+  teams:get(user+'teammembership_association?$select=teamid'),
+  teamRoles:get('teams('+id(25)+')/teamroles_association?$select=roleid,name'),
+  RetrieveUserPrivileges:get(user+'Microsoft.Dynamics.CRM.RetrieveUserPrivileges()'),
+  RetrieveUserPrivilegeByPrivilegeId:get(user+'Microsoft.Dynamics.CRM.RetrieveUserPrivilegeByPrivilegeId(PrivilegeId='+id(26)+',ExcludeTeamBasic=false)'),
+  RetrieveSharedPrincipalsAndAccess:get('RetrieveSharedPrincipalsAndAccess(Target=@p1)?@p1=%7B%22%40odata.id%22%3A%22talon_items%28'+id(24)+'%29%22%7D'),
+  'make role':create('roles',{name:'Talon own',[['businessunitid','@odata.bind'].join('')]:'/businessunits('+id(9)+')'}),
+  'edit role':update(roles,{name:'Talon own'}),
+  'set rights':create(roles+'/Microsoft.Dynamics.CRM.ReplacePrivilegesRole',{Privileges:values.rights}),
+  'delete role':remove(roles),
+  'give role':create(user+'systemuserroles_association/$ref',{'@odata.id':base+roles}),
+  'remove role':remove(user+'systemuserroles_association('+id(21)+')/$ref'),
+  'make flow':create('workflows',{name:'Talon own',category:5,type:1,primaryentity:'none',clientdata:values.definition}),
+  'edit flow':update(flow,{clientdata:values.definition}),
+  'switch on':update(flow,{statecode:1}),
+  'switch off':update(flow,{statecode:0}),
+  'delete flow':remove(flow),
+  'delete table':remove('EntityDefinitions('+id(23)+')'),
+  'delete solution':remove('solutions('+id(27)+')'),
+  'delete publisher':remove('publishers('+id(28)+')'),
+}
+export const answers={
+  tables:{value:[{MetadataId:id(23),LogicalName:'talon_item'}]},
+  EntityDefinitions:{MetadataId:id(23),LogicalName:'talon_item',EntitySetName:'talon_items',OwnershipType:'UserOwned',
+    Privileges:[{PrivilegeType:'Read',PrivilegeId:id(26)}],Attributes:[{LogicalName:'talon_title',AttributeType:'String',IsCustomAttribute:true}]},
+  lengths:{value:[{LogicalName:'talon_title',MaxLength:72}]},
+  choices:{value:[{LogicalName:'talon_priority',OptionSet:{Options:[{Value:1},{Value:2}]},GlobalOptionSet:null}]},
+  RelationshipDefinitions:{value:[{ReferencingEntity:'talon_item',ReferencedEntity:'talon_day',
+    ReferencingAttribute:'talon_dayid',CascadeConfiguration:{Delete:'Restrict'}}]},
+  solutions:{value:[{solutionid:id(27),uniquename:'sample'}]},
+  publishers:{value:[{publisherid:id(28),uniquename:'sample',customizationprefix:'talon'}]},
+  roles:{value:[{roleid:id(21),name:'Talon own'}]},
+  workflows:{value:[{workflowid:id(22),name:'Talon sample',statecode:0}]},
+  flow:{workflowid:id(22),name:'Talon sample',statecode:0,category:5,clientdata:values.definition},
+  pluginassemblies:{value:[{pluginassemblyid:id(29),name:'sample'}]},
+  direct:{value:[]},teams:{value:[{teamid:id(25)}]},teamRoles:{value:[]},
+  RetrieveUserPrivileges:{RolePrivileges:[{PrivilegeId:id(26),Depth:'Basic',BusinessUnitId:id(9)}]},
+  RetrieveUserPrivilegeByPrivilegeId:{RolePrivileges:['Basic','Global'].map(Depth=>({PrivilegeId:id(26),Depth,BusinessUnitId:id(9)}))},
+  RetrieveSharedPrincipalsAndAccess:{PrincipalAccesses:[{AccessMask:'ReadAccess',Principal:{teamid:id(25)}}]}
+}
+
+// A second witness for B6/B8. Only the path goes on the wire and the
+// server has no redirect or proxy route. Its arrivals are the evidence.
+export async function readServer(t,w) {
+  const transcript=[]
+  const answer=w.ask.bind(w)
+  const server=createServer(async(req,res)=>{
+    transcript.push(req.url)
+    const name=Object.keys(fixtures).find(key=>{
+      const f=fixtures[key]
+      return f.method==='GET'&&(new URL(f.url).pathname+new URL(f.url).search===req.url||
+        key==='systemusers'&&req.url===f.url.slice(url.length)+'&$skiptoken=more')
+    })
+    if(!name||req.method!=='GET') {res.writeHead(400);res.end();return}
+    const request={...fixtures[name],url:(name==='environment'?api:url)+req.url}
+    const data=await answer(req.headers.profile,name,request)
+    res.setHeader('content-type','application/json')
+    res.end(JSON.stringify(data))
+  })
+  server.listen(0,'127.0.0.1')
+  await once(server,'listening')
+  t.after(()=>{server.closeAllConnections();server.close()})
+  w.ask=async(letter,name,request)=>{
+    const u=new URL(request.url)
+    const endpoint='http://127.0.0.1:'+server.address().port+u.pathname+u.search
+    const response=await fetch(endpoint,{redirect:'error',headers:{profile:letter}})
+    if(!response.ok) throw Error('Unexpected request')
+    return response.json()
+  }
+  return transcript
+}
+
+// No preference for a representation is sent. The two ordinary creates
+// return the id in a header. No change returns a made-up JSON result.
+const empty=()=>({status:204,headers:{},body:null})
+const made=entity=>({...empty(),headers:{'odata-entityid':base+entity}})
+export const changeAnswers={
+  'make role':made(roles),'edit role':empty(),'delete role':empty(),'set rights':empty(),
+  'give role':empty(),'remove role':empty(),
+  'make flow':made(flow),'edit flow':empty(),'switch on':empty(),'switch off':empty(),'delete flow':empty(),
+  'delete table':empty(),'delete solution':empty(),'delete publisher':empty()
+}

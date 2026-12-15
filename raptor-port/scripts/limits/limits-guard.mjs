@@ -13,6 +13,7 @@ import { GUID } from '../pa-publish-lib.mjs'
 import { checkPairing, current, fingerprint, need, Refusal, tables, parseLimitsPrivate, gateOf,
   groups,kinds,same,checkedInventory,remember,recordLocal,installPending } from './limits-lib.mjs'
 import { recorder, tries, canonical } from './limits-privacy.mjs'
+import { limitedLeave, hostKind, states, difference } from './limits-guard-live.mjs'
 
 export { checkedInventory,remember }
 const rows=['create','change','delete','grouped save','seed rows','start flow']
@@ -119,12 +120,21 @@ export async function openProfile(io,letter,folder) {
   need(!('standIn' in io),'BINDING_MISMATCH')
   const instance=guard(io,letter)
   localFolder(io,folder,false)
-  await io.store.lock(()=>recordLocal(io,{kind:'profile',id:folder,name:letter,operation:'open'}))
+  await io.store.lock(()=>{
+    if(io.policy) io.madeHere(letter,folder)
+    else {
+      // The original in-memory rehearsal has no disk registration service.
+      need(!io.store.disk,'NO_SHAPE')
+      io.store.put('madeHere',[...new Set([...(io.store.get('madeHere')??[]),letter])])
+    }
+    recordLocal(io,{kind:'profile',id:folder,name:letter,operation:'open'})
+  })
   const context=await chromium.launchPersistentContext(folder,{...profileOptions(),headless:false})
   try {
+    need(io.policy,'NO_SHAPE')
     localFolder(io,folder)
     await instance.attach(context)
-    return {guard:instance,page:context.pages()[0],close:()=>context.close()}
+    return {guard:instance,letter,policy:io.policy,maker:context.pages()[0],page:context.pages()[0],close:()=>context.close()}
   } catch(e) { await context.close(); throw e }
 }
 const allowedIds=values=>new Set(values.filter(id=>GUID.test(id)).map(id=>id.replaceAll('-','').toLowerCase()))
@@ -353,10 +363,14 @@ export function guard(io,letter) {
   const hosts={...io.hosts}
   const standIn=io.standIn===true
   const log=recorder(io.evidence)
+  const policy=io.policy
+  need(!io.liveReads||policy,'NO_SHAPE')
+  const attempts=[],events=new WeakMap()
   let readingOnly=false,interrupted=false
   let context,checked,active,reason,message,personal=false,hops=0,epoch=0,closed=false
   const routed=new WeakSet(),pending=new Set(),pages=new WeakSet()
   function interrupt(his=false) {
+    if(his) policy?.silence()
     checked=null
     interrupted=true
     personal ||= his
@@ -369,9 +383,16 @@ export function guard(io,letter) {
     interrupt()
     reason='UNROUTED'
     message='An unchecked request left the browser. Stop and tell the owner.'
-    void context.close()
+    void Promise.resolve(context.close()).catch(()=>{})
   }
   function address(raw,full=false) {
+    if(policy) {
+      const kind=hostKind(io,raw,false,policy.first,personal)
+      if(full) need(kind!=='signin'&&new URL(raw).pathname.split('/').some((p,i,a)=>
+        (p==='environments'||kind==='player'&&p==='e'&&a[i+2]==='a'&&a[i+3]===io.store.get('state')?.pin)&&
+        a[i+1]===current(io).destination.environment),'ENVIRONMENT')
+      return kind
+    }
     const u=new URL(raw)
     const kind=Object.keys(hosts).find(k=>hosts[k]===u.origin)
     need(kind && !u.username && !u.password && (u.protocol==='https:'||
@@ -455,7 +476,19 @@ export function guard(io,letter) {
     checked=page
     interrupted=false
     personal=false
+    policy?.resume()
     log.resume({settled:true,accountChecked:true})
+  }
+  async function leave(page) {
+    need(policy?.mode==='observe'&&personal&&!closed&&pages.has(page)&&!io.store.get('pins'),'INTERRUPTED')
+    const version=epoch
+    const s=await io.details(letter,page)
+    limitedLeave(io,letter,page.url(),s)
+    need(version===epoch&&!closed,'INTERRUPTED')
+    personal=false
+    interrupted=false
+    policy.resume()
+    // Deliberately leave checked unset. Only check() can arm operate().
   }
   async function inventory(page) {
     need(!readingOnly,'READINGS_ONLY')
@@ -490,7 +523,10 @@ export function guard(io,letter) {
   async function attach(c) {
     need(!context,'REQUEST')
     context=c
+    // A two-process rehearsal also has a disk store, but no browser.
+    // Any actual browser over a disk store must have the live policy.
     if(c.newCDPSession) {
+      need(!io.store.disk||policy,'NO_SHAPE')
       const session=await c.newCDPSession(c.pages()[0])
       const target=({targetInfo})=>{if(targetInfo.type==='shared_worker') fail()}
       session.on('Target.targetCreated',target)
@@ -506,15 +542,24 @@ export function guard(io,letter) {
     c.on('serviceworker',fail)
     c.on('request',r=>{
       pending.add(r)
+      const event={}
+      events.set(r,event)
+      if(!personal) attempts.push(event)
       if(r.redirectedFrom?.()) fail()
     })
     const end=r=>{ if(!routed.has(r)) fail(); pending.delete(r) }
     c.on('requestfinished',end)
-    c.on('requestfailed',end)
-    await c.routeWebSocket('**/*',socket=>{
+    c.on('requestfailed',r=>{if(events.has(r)) events.get(r).failed=true;end(r)})
+    await c.routeWebSocket('**/*',async socket=>{
       try {
         need(!readingOnly,'READINGS_ONLY')
+        need(!io.store.disk||policy,'NO_SHAPE')
         const raw=socket.url()
+        if(policy) {
+          if(!personal) policy.record({method:'WS',url:raw},'unknown host')
+          reason='OBSERVE_ONLY'
+          return await socket.close()
+        }
         need(raw.startsWith('wss://'),'HOST')
         address(raw.replace(/^wss:/,'https:'))
         socket.connectToServer()
@@ -526,10 +571,36 @@ export function guard(io,letter) {
     const req=handler.request()
     routed.add(req)
     const task=active
+    const event=events.get(req)
     try {
+      need(!io.store.disk||policy,'NO_SHAPE')
       need(!closed && pending.has(req),'UNROUTED')
       const raw=req.url(),method=req.method()
       need(!Object.keys(req.headers()).some(k=>/override|^(?:mscrmcallerid|callerobjectid|x-ms-caller-id)$|^x-(?:http-method|original-url|rewrite-url)/i.test(k)),'REQUEST')
+      if(policy) {
+        need(!readingOnly||method==='GET'&&!personal,'READINGS_ONLY')
+        const info=policy.check(req,personal)
+        event.approved=true
+        event.fetched=true
+        const response=await handler.fetch({maxRedirects:0,maxRetries:0})
+        event.reply=true
+        if(response.status()>=300&&response.status()<400) {
+          need(req.isNavigationRequest()&&(method==='GET'||info.signin&&[302,303].includes(response.status())),'REDIRECT_ON_CHANGE')
+          const page=req.frame().page()
+          const count=navigations.get(page)??0
+          need(count<5&&response.headers().location,'HOPS')
+          const next=new URL(response.headers().location,raw).href
+          address(next)
+          navigations.set(page,count+1)
+          await handler.abort()
+          void page.goto(next).catch(()=>{})
+          return
+        }
+        if(req.isNavigationRequest()) navigations.delete(req.frame().page())
+        await policy.reply(info,response)
+        await handler.fulfill({response})
+        return
+      }
       const kind=address(raw)
       if(kind==='signin') {
         if(!personal) { interrupt(); throw new Refusal('INTERRUPTED') }
@@ -560,7 +631,11 @@ export function guard(io,letter) {
       let next=raw,reply,depth=0
       for(;;) {
         // Never forward credentials or a body across an origin boundary.
+        event.approved=true
+        event.fetched=true
+        event.reply=false
         reply=await handler.fetch({url:next,maxRedirects:0,maxRetries:0})
+        event.reply=true
         if(reply.status()<300 || reply.status()>=400) break
         const returnPage=kind==='signin' && personal && req.isNavigationRequest() && [302,303].includes(reply.status())
         need(plain || returnPage,'REDIRECT_ON_CHANGE')
@@ -608,12 +683,28 @@ export function guard(io,letter) {
       reason=e instanceof Refusal?e.code:'REQUEST'
       if(task) task.error=reason
       if(reason==='UNROUTED') fail()
+      if(policy&&reason==='INTERRUPTED') interrupt()
       try {if(log.ticket()!==null) log.record('request',{account:letter,count:0})}
-      finally {await handler.abort().catch(()=>{})}
+      finally {
+        if(event&&!event.fetched) event.aborted=true
+        await handler.abort().catch(()=>{if(event) event.aborted=false})
+      }
     }
   }
   const navigations=new WeakMap(),dropped=new Set()
+  const captures=new WeakSet()
+  async function capture(page,op,target,fn) {
+    need(policy?.mode==='act','OBSERVE_ONLY')
+    const action=()=>policy.captureOne(target,fn)
+    captures.add(action)
+    return operate(page,op,target,action)
+  }
   async function operate(page,op,target,fn,ticket) {
+    need(policy?.mode!=='observe','OBSERVE_ONLY')
+    const capturing=captures.delete(fn)
+    // Until the reviewed action wiring exists, only declared captures
+    // can press a control. Never run a stand-in operation on a live page.
+    need(!policy||capturing,'NO_SHAPE')
     need(!readingOnly,'READINGS_ONLY')
     const t=structuredClone(target)
     const step=removalSteps.get(ticket)
@@ -667,6 +758,12 @@ export function guard(io,letter) {
       }
       let recorded=false
       try {
+        if(capturing) {
+          const record=await fn()
+          need(task.error==='OBSERVE_ONLY'&&!task.sent,'NO_SHAPE')
+          await inspect(page)
+          return record
+        }
         try { await fn() } catch(e) { if(!task.error && !(task.finished && t.dropReplyOnce)) throw e }
         need(!task.error,task.error)
         need(task.sent && task.finished,'REQUEST')
@@ -686,7 +783,16 @@ export function guard(io,letter) {
     }
     return rows.includes(op)||step?run():io.store.lock(run)
   }
-  return {attach,check,inventory,readings,operate,approveConnection,hisClick,reason:()=>reason,message:()=>message,checkedHops:()=>hops}
+  function requestStates() {
+    try {return states(attempts)}
+    catch(e) {fail();reason=e.code;throw e}
+  }
+  function compareInventory(before,after,evidence) {
+    requestStates()
+    return difference(before,after,attempts,evidence)
+  }
+  return {attach,check,leave,inventory,readings,operate,capture,approveConnection,hisClick,requestStates,compareInventory,
+    reason:()=>reason,message:()=>message,checkedHops:()=>hops}
 }
 
 // Delete by immutable identity, never by a prefix. Re-read before each step:

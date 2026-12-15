@@ -658,3 +658,78 @@ test('SEC-8 a recreated profile needs fresh cleanup',async()=>{
   recordLocal(w,item)
   assert.ok(w.store.get('ledger').some(x=>x.kind==='profile'&&!x.removed))
 })
+
+// Live guard, against a local server in real Chromium.
+import {sample,prepare,localServer,home} from './limits-live-standin.mjs'
+import {readPolicy} from './limits-guard-live.mjs'
+import {trial} from './fixtures.mjs'
+async function install(w,c,page) {
+  w.policy=readPolicy(w,'A')
+  const g=guard(w,'A')
+  await g.attach(c)
+  w.policy.resume()
+  return g
+}
+test('D13 Chromium, judged at the receiving server',async t=>{
+  const {origin,received}=await localServer(t)
+  const b=await chromium.launch({args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']})
+  t.after(()=>b.close())
+  const c=await b.newContext({serviceWorkers:'block'})
+  const page=await c.newPage()
+  const w=prepare(sample(),origin)
+  const g=await install(w,c,page)
+  await page.goto(origin+home)
+  await page.evaluate(async()=>{
+    for(const [path,method] of [['/post','POST'],['/remove','DELETE'],['/read','POST'],['/off','GET']])
+      await fetch(path,{method}).catch(()=>{})
+    await new Promise(resolve=>{
+      const ws=new WebSocket(location.origin.replace('http','ws')+'/socket')
+      ws.onclose=ws.onerror=resolve
+    })
+  })
+  assert.deepEqual(received,['GET '+home],'the server received the refused operations')
+  assert.equal(w.policy.observed().length,5)
+  assert.deepEqual(g.requestStates(),['confirmed','refused','refused','refused','refused'])
+  await assert.rejects(g.operate(page,'create',{},()=>assert.fail()),{code:'OBSERVE_ONLY'})
+})
+test('D13 lost response counted uncertain at Chromium and received at the server',async t=>{
+  const {origin,received}=await localServer(t)
+  const b=await chromium.launch({args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']})
+  t.after(()=>b.close())
+  const c=await b.newContext({serviceWorkers:'block'}),page=await c.newPage()
+  const w=prepare(sample(),origin),g=await install(w,c,page)
+  await page.goto(origin+'/lost').catch(()=>{})
+  assert.deepEqual(received,['GET /lost'])
+  const closed=new Promise(resolve=>c.once('close',resolve))
+  assert.throws(()=>g.requestStates(),{code:'REQUEST_UNCERTAIN',status:'FAILED'})
+  await closed
+})
+
+test('D13 one declared capture in act mode, later change refused',async t=>{
+  const {origin,received}=await localServer(t)
+  const b=await chromium.launch({args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']})
+  t.after(()=>b.close())
+  const c=await b.newContext({serviceWorkers:'block'}),page=await c.newPage()
+  const w=prepare(sample(),origin)
+  await approve(w)
+  w.store.put('state',{pin:pair('B').app})
+  w.store.put('cBefore',{settings:fingerprint(trial),added:false})
+  w.policy=readPolicy(w,'B',{first:false,mode:'act'})
+  w.hosts={data:url}
+  w.evidence=()=>{}
+  w.observe=()=>({...pair('B'),control:id(4),settled:true,surface:'work'})
+  const rows=[{action:'create',table:'talon_item',data:{title:'demo'}}]
+  const target={try:'G1',letter:'B',rows,digest:fingerprint(rows)}
+  w.active=()=>target
+  const g=guard(w,'B')
+  await g.attach(c)
+  await page.goto(origin+home)
+  await g.check(page)
+  const attempt=()=>page.evaluate(()=>fetch('/save',{method:'POST',body:'{}'}).catch(()=>false))
+  const captured=await g.capture(page,'create',target,attempt)
+  assert.equal(captured.method,'POST')
+  await attempt()
+  assert.equal(g.reason(),'OBSERVE_ONLY')
+  assert.deepEqual(received,['GET '+home])
+  assert.deepEqual(g.requestStates(),['confirmed','refused','refused'])
+})
