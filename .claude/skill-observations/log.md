@@ -3609,3 +3609,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** The first draft turned "review every task" into "review the tasks the plan marks", with a yes/no branch. Both blind readers found the same hole: every plan written before the change has no marks, and the "no" branch silently took them, so an old heavy plan would run with no mid-build review at all. They also found that only one of the two execution routes (subagent vs inline) acted on the marks.
 **Suggested improvement:** When a mandatory step becomes conditional on a new field, the same change (1) adds a pre-flight check that the field is present, never reading absence as the cheap answer, and (2) greps every route that consumes the plan for the old step, not only the skill named in the request.
 **Principle:** Making a safeguard conditional creates a third state — "not decided" — that must default to the safe side and be caught before work starts; and every consumer of the new field must act on it.
+
+### Observation 1381: A cheap second model is the right tool for records searches; reserve the ruling number before drafting
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** chat 415 — the audit of jobs Astra did alone, and recording D4128 (numbered past 1380, the highest on the open branches)
+**Skill:** New skill candidate: records-search-by-cheap-model
+**Type:** open-source
+**Phase/Area:** delegating research over a large project record
+
+**Issue:** Five searches across the project's history (every branch, the rulings, evidence sheets, work folders) were handed to the cheaper second model on the owner's ask; each came back with a citation for every claim, and the host's spot checks held every time, at almost no cost to the scarce allowance. Separately, while the host drafted a ruling, two other chats took the next ruling numbers (one took ten at once), and the number the host had told the others was "next free" became wrong twice within an hour.
+**Suggested improvement:** For a broad search of the record, brief the cheap model with the question, the places to look, "every claim cites its line or commit, write 'not in the record' rather than guess", and a word limit; the host then spot-checks two or three claims before reporting. Before drafting a ruling, claim its number by message to the live chats at once, and say "next free after a check of every branch", never a bare number.
+**Principle:** Spend the plentiful model on reading wide and the scarce one on checking a sample; and a shared counter is reserved before work that depends on it, not after.
