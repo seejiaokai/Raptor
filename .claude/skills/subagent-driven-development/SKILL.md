@@ -5,11 +5,11 @@ description: Use when executing implementation plans with independent tasks in t
 
 # Subagent-Driven Development
 
-Execute plan by dispatching a fresh implementer subagent per task, a task review (spec compliance + code quality) after each, and a broad whole-branch review at the end.
+Dispatch a fresh implementer subagent to build and test each task. Dispatch a task reviewer (spec compliance + code quality) only for tasks the plan marks for review. Run the broad whole-branch review at the end (D4054, D4082).
 
 **Why subagents:** You delegate tasks to specialized agents with isolated context. By precisely crafting their instructions and context, you ensure they stay focused and succeed at their task. They should never inherit your session's context or history — you construct exactly what they need. This also preserves your own context for coordination work.
 
-**Core principle:** Fresh subagent per task + task review (spec + quality) + broad final review = high quality, fast iteration
+**Core principle:** Fresh implementer and tests per task + review of marked tasks (spec + quality) + broad final review (D4054, D4082).
 
 **Narration:** between tool calls, narrate at most one short line — the
 ledger and the tool results carry the record.
@@ -39,7 +39,7 @@ digraph when_to_use {
 **vs. Executing Plans (parallel session):**
 - Same session (no context switch)
 - Fresh subagent per task (no context pollution)
-- Review after each task (spec compliance + code quality), broad review at the end
+- Review only tasks the plan marks (spec compliance + code quality), broad review at the end (D4054, D4082)
 - Faster iteration (no human-in-loop between tasks)
 
 ## The Process
@@ -54,6 +54,7 @@ digraph process {
         "Implementer asks questions?" [shape=diamond];
         "Answer questions, provide context" [shape=box];
         "Implementer implements, tests, commits, self-reviews" [shape=box];
+        "Plan marks this task for review?" [shape=diamond]; // (D4054, D4082)
         "Generate review package, dispatch task reviewer (./task-reviewer-prompt.md)" [shape=box];
         "Spec ✅ and quality approved?" [shape=diamond];
         "Finding conflicts with plan text?" [shape=diamond];
@@ -83,7 +84,9 @@ digraph process {
     "Implementer asks questions?" -> "Answer questions, provide context" [label="yes"];
     "Answer questions, provide context" -> "Implementer implements, tests, commits, self-reviews";
     "Implementer asks questions?" -> "Implementer implements, tests, commits, self-reviews" [label="no"];
-    "Implementer implements, tests, commits, self-reviews" -> "Generate review package, dispatch task reviewer (./task-reviewer-prompt.md)";
+    "Implementer implements, tests, commits, self-reviews" -> "Plan marks this task for review?";
+    "Plan marks this task for review?" -> "Generate review package, dispatch task reviewer (./task-reviewer-prompt.md)" [label="yes"];
+    "Plan marks this task for review?" -> "Append completion to ledger, mark todo complete" [label="no"];
     "Generate review package, dispatch task reviewer (./task-reviewer-prompt.md)" -> "Spec ✅ and quality approved?";
     "Spec ✅ and quality approved?" -> "Append completion to ledger, mark todo complete" [label="yes"];
     "Spec ✅ and quality approved?" -> "Finding conflicts with plan text?" [label="no"];
@@ -269,9 +272,12 @@ Template: [implementer-prompt.md](implementer-prompt.md)
 
 Implementer subagents report one of four statuses. Handle each appropriately:
 
-**DONE:** Generate the review package (`scripts/review-package PLAN_FILE BASE HEAD`, from this skill's directory — it prints the unique file path it wrote; BASE is the commit you recorded before dispatching the implementer — never `HEAD~1`, which silently drops all but the last commit of a multi-commit task), then dispatch the task reviewer with the printed path.
+**DONE:** Check the implementer's test results. Follow the plan's review decision (D4054, D4082).
 
-**DONE_WITH_CONCERNS:** The implementer completed the work but flagged doubts. Read the concerns before proceeding. If the concerns are about correctness or scope, address them before review. If they're observations (e.g., "this file is getting large"), note them and proceed to review. A concern that names a requirement the implementer left undone ("beyond the brief — their call") is neither: resume the implementer to finish it before the review, and review the combined diff. An implementer whose measured value disagrees with a number in the brief reports it here; neither the code nor the test is bent to match silently. You settle it: check the measured value against the fixture, correct the brief and the plan, and ledger it — a number is yours to verify, never a question for your human partner.
+- **No:** Once the tests pass, go to **5. Complete the task**.
+- **Yes:** Generate the review package (`scripts/review-package PLAN_FILE BASE HEAD`, from this skill's directory). It prints the unique file path it wrote. BASE is the commit you recorded before dispatching the implementer — never `HEAD~1`, which silently drops all but the last commit of a multi-commit task. Dispatch the task reviewer with the printed path.
+
+**DONE_WITH_CONCERNS:** Read the concerns before proceeding. Address concerns about correctness or scope. Note observations (e.g., "this file is getting large"). If a concern names a requirement the implementer left undone ("beyond the brief — their call"), resume the implementer to finish and test it. Then follow **DONE** above. For a marked task, review the combined diff (D4054, D4082). An implementer whose measured value disagrees with a number in the brief reports it here; neither the code nor the test is bent to match silently. You settle it: check the measured value against the fixture, correct the brief and the plan, and ledger it — a number is yours to verify, never a question for your human partner.
 
 **NEEDS_CONTEXT:** The implementer needs information that wasn't provided. Provide the missing context and re-dispatch.
 
@@ -287,13 +293,13 @@ If the implementer asks questions — before starting or mid-task — answer
 clearly and completely, provide additional context if needed, and don't
 rush it into implementation.
 
-### 3. Review the task
+### 3. Review a marked task
 
-Per-task reviews are task-scoped gates. The broad review happens once, at the
-final whole-branch review. Never skip the task review, and never accept a
-report missing either verdict — spec compliance AND task quality are both
-required. Implementer self-review never replaces the task review; both are
-needed.
+Run this step only for tasks the plan marks for review (D4054, D4082).
+Never skip a marked task's review. Keep it scoped to that task and require
+both verdicts — spec compliance and task quality. Implementer self-review
+never replaces the task review. The broad whole-branch review happens
+once, at the end.
 
 - Hand the reviewer its diff as a file: run this skill's
   `scripts/review-package PLAN_FILE BASE HEAD` and pass the reviewer the file path
@@ -442,10 +448,12 @@ a silent discard is forbidden.
 
 ### 5. Complete the task
 
-When the review comes back clean — or every open finding is parked with a
-ruling at the cap — append the completion line to the ledger in the same
-message as your other bookkeeping:
+For an unmarked task, record completion once the implementer's tests pass.
+For a marked task, wait until the review comes back clean or every open
+finding is parked with a ruling at the cap (D4054, D4082). Append the
+completion line to the ledger in the same message as your other bookkeeping:
 
+- `Task <N>: complete (commits <base7>..<head7>, tests passed, no task review planned)`
 - `Task <N>: complete (commits <base7>..<head7>, review clean)`
 - `Task <N>: complete (commits <base7>..<head7>, <K> parked)` after a
   tripped breaker
@@ -505,7 +513,7 @@ Use finishing-a-development-branch.
 | "The reviewer will just find something new anyway" | Scoped re-reviews verify fixes; they cannot wander. New findings on untouched code go to the ledger, not the loop. |
 | "This finding is obviously wrong, I'll drop it" | You adjudicate only at the cap, and every ruling is a ledger entry. Silent discards are forbidden. |
 | "The fix was small, skip the re-review" | Unreviewed fixes are how regressions land. Every round ends with a scoped re-review. |
-| "Reviews slow the loop down" | The loop without reviews is just unverified churn. Reviews are the loop's brakes and steering. |
+| "Reviews slow the loop down" | The plan decides which tasks get reviewed. Never skip a marked task's review or the final review (D4054, D4082). |
 | "Ledger bookkeeping is overhead" | The ledger is what survives compaction. Controllers without one have re-dispatched entire completed task sequences. |
 
 ## Example Workflow
@@ -517,6 +525,10 @@ You: I'm using Subagent-Driven Development to execute this plan.
 [Read plan file once: docs/superpowers/plans/feature-plan.md]
 [Resolve workspace: scripts/sdd-workspace docs/superpowers/plans/feature-plan.md — no ledger inside, fresh start]
 [Create todos for all tasks]
+[Read the plan's review decisions (D4054, D4082):
+ Task 1 — yes, recovery modes build on the installation script.
+ Task 2 — yes, later tasks rely on verification and repair.
+ Tasks marked no go straight to the ledger once tested and self-reviewed.]
 
 Task 1: Hook installation script
 

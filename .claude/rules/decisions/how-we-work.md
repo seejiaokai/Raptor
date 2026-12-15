@@ -136,6 +136,7 @@ In every report, OIL is earned leave — time off banked, never pay or money [D2
 - While the multi-squadron work runs, `main` comes into the batch every day or two; a section chat brings the batch in, never `main` directly, before its next step — the guard rail first [D3003].
 - No guide for bringing a third app in as a tab until one comes [D73]. The SANS availability calendar's new layout, called back by him and live since 9 Oct 26 (pull request 487): no tidy-up deletes its branch, records, pictures, backlog items or rulings [D610].
 - Heavy builds keep the plan, tests and independent final reviews. During the build, review only after a step that would be hard to undo or that the rest depends on [D4054].
+- The plan says whether each task gets that review and briefly why. Builders test every task. Record tasks marked "no" as done once their tests pass [D4082].
 
 ## The platform and the database
 - The database comes at the end, once the features are built — after phase 7 no more database-readiness work until then; the table list is kept true as each feature is added; he writes the table format with his AI for the IT side [D473, D203, D453].

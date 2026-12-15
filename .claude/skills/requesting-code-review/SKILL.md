@@ -12,7 +12,7 @@ Dispatch a code reviewer subagent to catch issues before they cascade. The revie
 ## When to Request Review
 
 **Mandatory:**
-- After each task in subagent-driven development
+- In subagent-driven development, after a task the plan marks for review because it would be hard to undo or later tasks build on it (D4054, D4082)
 - After completing major feature
 - Before merge to main
 
@@ -59,6 +59,7 @@ Dispatch a `general-purpose` subagent, filling the template at [code-reviewer.md
 
 ```
 [Just completed Task 2: Add verification function]
+[Plan marks Task 2 for review because Task 3 uses the verification result (D4054, D4082).]
 
 You: Let me request code review before proceeding.
 

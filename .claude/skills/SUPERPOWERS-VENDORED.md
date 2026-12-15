@@ -102,11 +102,22 @@ did not.
    | `test-driven-development` | Verify RED "Read the red": a premise asserted, never behind an `if`; a fixture read back through the app's own loader; a failing control sends you to the fixture first, then to the code. GREEN "Which other tests?": the whole-output tests of a builder whose output changed. Verify GREEN: a new or changed test file passes the pipeline's own type check, confirmed to include it, or is named not type-checked |
    | `subagent-driven-development` | "What rides along": each finding stated as the case, the wrong and the right result, a mechanism only a suggestion |
 
+9. **Local change of 15 Dec 26** (his D4054 and D4082; the drafts written by Astra under D4037 and read by a
+   fresh, blind Opus reader and a fresh Astra session, each blind to the other; the same rules as changes 3 to 8).
+
+   | Skill | What changed |
+   |---|---|
+   | `writing-plans` | Each task says whether it gets a review during the build and briefly why — hard to undo, later tasks build on it, or neither. The task template and execution offer follow that rule. |
+   | `subagent-driven-development` | The implementer tests every task. Only marked tasks go through task review and its fix loop. The diagram, report handling, ledger and worked example follow the plan's decision. The final whole-branch review stays. |
+   | `requesting-code-review` | The mandatory task review and its example follow the plan's marks. The major-feature and pre-merge reviews stay. |
+   | `using-superpowers` | `references/codex-tools.md` closes an implementer when its task is recorded complete, keeping it available through any required review and fix loop. |
+   | `writing-skills` | `persuasion-principles.md` uses a marked task in its example of an immediate review. |
+
 ## Updating
 
 There is no auto-update. Re-clone upstream, copy `skills/` over, and re-apply
-change 1 — then changes 3 to 8: `cp -a` overwrites every edited file (and keeps
-the added reference files), so diff each skill in the tables of changes 3 to 8
+change 1 — then changes 3 to 9: `cp -a` overwrites every edited file (and keeps
+the added reference files), so diff each skill in the tables of changes 3 to 9
 against the pre-refresh commit and carry the local lines forward:
 
 ```sh

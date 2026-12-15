@@ -145,8 +145,8 @@ lands on the short form, which names the section here. The rulings behind each l
   area still run (D1089).
 - While the repo is public, on his PC run only the tests of what you change and the build the walk drives — no full
   gate run there (D1086).
-- Nothing merges until GitHub's run is green and he has said "merge live" (a notes-only pull request: D1407, a
-  rules-diet step's rewording of his rulings among them, D3603 — never on an unattended run, D1980); a red run is fixed before his look is asked for (D1086).
+- Nothing merges until GitHub's run is green. Fix a red run before asking for his look (D1086).
+  For when his "merge live" is needed, follow `.claude/rules/shipping.md` §"Push" and "merge live" (D4063).
 - GitHub's machines download the project without the walks' pictures, which no check reads (D1091).
 - GitHub's run holds the six adapted browser probes and the speed check too, in one step of its Tracker job
   (`scripts/ci/probes-gate.mjs`; either failing turns that job red) — no longer only on his PC, by hand. The break
