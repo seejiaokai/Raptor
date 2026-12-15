@@ -22,7 +22,7 @@ import { globalUndo, globalRedo } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
 import {
   absenceDoor, changeAbsenceById, closeDates, decideRequestById, decideRequests, forgetPersonFrom, getState, initStore as lwInitStore, lwHistInit, moveRecords, openDates,
-  cellProblem, inOneWarCommand, movableRecords, setCellRange, setCells,
+  awardsOnDay, cellProblem, inOneWarCommand, movableRecords, setCellRange, setCells, setDayAward,
   placeApproved, recordsAt, setAbsenceDoor, setBidStates, setCell, setPeople, setPostOut, type DecideLine, type DecidePart,
 } from './state/store'
 import { readRec, setMemberTodayForTests, type RequestRec } from './engine'
@@ -523,6 +523,13 @@ describe('D4069 — the two seats, by door', () => {
   ] as const
   type Door = typeof doors[number]
 
+  it.each([1, 0.5])('an OIL award of %s day leaves the refused bid whole', amount => {
+    const old = structuredClone(refuse(date))
+    expect(setDayAward(p, date, amount, { note: 'Recovery', givenBy: 'OC Ops' })).toBeNull()
+    expect(awardsOnDay(p, date)).toMatchObject([{ amount }])
+    expect(reqs(p, date)).toEqual([old])
+  })
+
   function prepare(door: Door) {
     const direct = door.startsWith('approve refused')
     const separate = door === 'B approve pending' || door.startsWith('A approved to')
@@ -534,7 +541,7 @@ describe('D4069 — the two seats, by door', () => {
     if (direct) saber()
     const days = door === 'approve refused whole-leave' ? pair : [cell]
     expect(setBidStates(days, 'refused').decided).toBe(days.length)
-    const old = req(p, date)
+    const old = structuredClone(req(p, date))
     expect(old).toMatchObject({ state: 'refused', ...wedding })
     if (door === 'A widen AM' || door === 'B approve pending') expect(setCell(p, date, '*OL')).toBe(true)
     if (door.startsWith('A approved to')) expect(placeApproved([cell], '*OL').approved).toBe(1)
@@ -568,11 +575,11 @@ describe('D4069 — the two seats, by door', () => {
     }
     function check() {
       expect(req(p, '2026-02-09')).toEqual(neighbour)
-      if (separate) expect(reqs(p, date)).toContainEqual(old)
-      else expect(reqs(p, date)).not.toContainEqual(old)
-      const left = reqs(p, date).filter(r => r.id !== old.id)
+      const requests = reqs(p, date)
+      if (!separate) expect(requests.find(r => r.id === old.id)).toBeUndefined()
+      const kept = separate ? [old] : []
       if (direct || door === 'A fresh Auto-approve' || door.startsWith('B ')) {
-        expect(left).toEqual([])
+        expect(requests).toEqual(kept)
         expect(approved()).toHaveLength(1)
         const row = approved()[0]!
         expect(row.type).toBe(direct || door === 'A fresh Auto-approve' ? 'LL' : 'OL')
@@ -587,8 +594,11 @@ describe('D4069 — the two seats, by door', () => {
         }
       } else {
         expect(approved()).toEqual([])
-        expect(left).toMatchObject([{ code: separate || door === 'A one-day' ? '*OL' : 'OL',
-          state: door === 'A approved to refused' ? 'refused' : 'pending' }])
+        expect(requests).toHaveLength(kept.length + 1)
+        expect(requests).toEqual(expect.arrayContaining([...kept, expect.objectContaining({
+          code: separate || door === 'A one-day' ? '*OL' : 'OL',
+          state: door === 'A approved to refused' ? 'refused' : 'pending',
+        })]))
         if (door === 'A drag' || door === 'A Pick a range') expect(req(p, next).code).toBe('OL')
       }
       if (door.includes('move') || door === 'B Inputs change') {

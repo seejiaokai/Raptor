@@ -719,9 +719,10 @@ function decideApprovedWhy(it: { personId: string; date: string; iid: string }, 
   const contrib = absencesAt(it.personId, it.date).find(c => c.id === it.iid)
   if (!contrib || !warHolding(rawState().wars, it.date)) return 'No longer there'
   const list = recsAt(warHolding(rawState().wars, it.date)!.recs, it.personId, it.date)
-  /* design §24.1 (Codex AS4-002): un-approving never overwrites or sits beside a request already stored on that time —
-     pending, acknowledged OR a refused one kept as history — for every destination state */
-  const blocking = list.filter((r): r is RequestRec => r.kind === 'request' && overlaps(requestWin(r.code), contrib.win))
+  /* AS4-002 protects a pending request (including an acknowledged one).
+     Seat A replaces an overlapping refusal when it puts the request back (D4069). */
+  const blocking = list.filter((r): r is RequestRec =>
+    r.kind === 'request' && r.state !== 'refused' && overlaps(requestWin(r.code), contrib.win))
   if (blocking.length) return `${blocking[0]!.code} request on ${shortDate(it.date)} — decide or clear it before changing the ${contrib.code}`
   return null
 }
@@ -1012,7 +1013,7 @@ function carriedRemark(text: unknown): string {
 /** un-approve approved leave back into a request of `to` (design §5.2
  *  `lw.decideApproved`, §24): the Input shrinks / splits / goes on those dates,
  *  and a request carrying its remark and moved marks takes its place. Refused
- *  per date where a different request already sits on that time (§24.1). */
+ *  per date where a live request already sits on that time (§24.1). */
 function doorDecideApproved(items: Array<{ personId: string; date: string; iid: string }>, to: RequestState): { done: number; skipped: number; why: string[]; whyOf: Array<{ personId: string; why: string }> } {
   const why: string[] = []
   /* …and whose each reason is, so a window over several men names each (the fixes' round 3, R3-4) */
@@ -4023,7 +4024,6 @@ export function leaveReplacements(inputs: readonly Change[]) {
     finalAbsences ??= restoreAbsencesOf(inputs)
     const covered = [...day.before]
     for (const c of finalAbsences(day.personId, day.date)) {
-      if (c.lwU && c.lwU !== worldUnit()) continue
       if (isSickCode(c.code) || (isLeaveCode(c.code) && !touched.has(c.id))) covered.push(...winsOf(c))
     }
     let added = day.after

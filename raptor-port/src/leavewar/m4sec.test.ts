@@ -28,7 +28,7 @@ import { canBidOn, clearCells, getState, initStore as lwInitStore, lwEditLists, 
 import { memberToday, setMemberTodayForTests, type RequestRec } from './engine'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
-import { wireLeaveWarSync } from './sync'
+import { leaveReplacements, wireLeaveWarSync } from './sync'
 
 const mem: Record<string, string> = {}
 let PEOPLE0 = ''
@@ -118,6 +118,16 @@ describe('1b — D4069, a member replacing a refused bid on a closed day', () =>
     const copy = inp(pmHours)
     expect(writeInputs(() => { INPUTS.push(copy) })).toBe(false)
     expect(check(filing(copy), cell([refusedPM], []))).toEqual(expect.stringMatching(closed))
+  })
+
+  it('D4069 — hours approved by another squadron already cover the afternoon for both checks', () => {
+    const existing = inp({ iid: 'existing', lw: getState().period.id, lwU: 'u149', ...pmHours })
+    expect(writeInputs(() => { INPUTS.push(existing) })).toBe(true)
+    ranger()
+    const copy = { ...filing(inp(pmHours)), collection: 'inputs' as const, op: 'put' as const }
+    const drop = cell([refusedPM], [])
+    expect.soft(leaveReplacements([copy]).removed(drop.id, [refusedPM])).toEqual([])
+    expect(check(copy, drop)).toEqual(expect.stringMatching(closed))
   })
 
   it('D1166 — closed-day AM leave takes only the AM refusal beside his PM medical', () => {

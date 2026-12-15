@@ -9,7 +9,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { storeBackend, HOOKS } from '../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../engine/people'
 import { INPUTS, holds, idsOf } from '../engine/inputs'
-import { initStore as raptorInitStore, notify as raptorNotify, resetSession } from '../state/store'
+import { initStore as raptorInitStore, notify as raptorNotify, resetSession, tryInputsBatch } from '../state/store'
+import { NOTICES, noticesFor, noticeWords } from '../state/notices'
 import { makeSchema } from '../storage/schema'
 import { SCHEMA_VERSION } from '../storage/reset'
 import { Whiteboard } from '../storage/whiteboard'
@@ -18,7 +19,7 @@ import { accountsLoad, signIn, sessionFor } from '../state/accounts'
 import { installGlobalUndo } from '../state/undo-wire'
 import { globalUndo, globalRedo } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
-import { commitInput } from '../ui/inputedit'
+import { commitEditMedChoices, commitInput, draftOf, medAskFor, setInpField } from '../ui/inputedit'
 import { getState, initStore as lwInitStore, lwHistInit, openDates, recordsAt, setBidStates, setCell, setPeople } from './state/store'
 import type { RequestRec } from './engine'
 import { memoryBackend } from './state/storage'
@@ -56,6 +57,7 @@ beforeEach(() => {
   for (const k of Object.keys(PEOPLE)) delete (PEOPLE as any)[k]
   Object.assign(PEOPLE, p0); indexCallsigns()
   INPUTS.length = 0; JSON.parse(ISNAP).forEach((r: any) => INPUTS.push(r))
+  NOTICES.length = 0
   boot()
   HOOKS.toast = () => {}
   saber()
@@ -107,7 +109,7 @@ describe('D4069 — a group leave moved onto two refused bids with one man taken
     check()
   })
 
-  it('a reload reads Bane’s refused bid whole', () => {
+  function startStorage() {
     const board = new Whiteboard()
     board.set('settings', 'schema', JSON.stringify(makeSchema(SCHEMA_VERSION, true)))
     wireRows(board)
@@ -117,15 +119,163 @@ describe('D4069 — a group leave moved onto two refused bids with one man taken
     setPeople(projectPeople())
     wireLeaveWarSync()
     saber()
+    return () => {
+      _resetTimeline()
+      INPUTS.length = 0
+      hydrate(board)
+      lwInitStore(storage)
+      raptorInitStore()
+      setPeople(projectPeople())
+      wireLeaveWarSync()
+    }
+  }
+
+  it('a reload reads Bane’s refused bid whole', () => {
+    const reload = startStorage()
     const { press, check } = prepare()
     expect(press()).toBe(true)
-    _resetTimeline()
-    INPUTS.length = 0
-    hydrate(board)
-    lwInitStore(storage)
-    raptorInitStore()
-    setPeople(projectPeople())
-    wireLeaveWarSync()
+    reload()
     check()
+  })
+
+  function bid(p: string, refused = true) {
+    expect(setCell(p, TO, 'LL', wedding)).toBe(true)
+    if (refused) expect(setBidStates([{ personId: p, date: TO }], 'refused').decided).toBe(1)
+    return structuredClone(reqs(p, TO))
+  }
+
+  function swap() {
+    const { before } = prepare()
+    const rocky = bid('rocky')
+    expect(commitInput(group(), D(TO), ['ammo', 'rocky'])).toBe(true)
+    function check() {
+      expect(group().date).toBe('Feb 4')
+      expect(idsOf(group())).toEqual(['ammo', 'rocky'])
+      expect(reqs('ammo', TO)).toEqual([])
+      expect(reqs('rocky', TO)).toEqual([])
+      expect(reqs('bane', TO)).toEqual(before.bane)
+    }
+    return { before, rocky, check }
+  }
+
+  it('move and swap in one save, Undo and Redo follow the final pair', () => {
+    const { before, rocky, check } = swap()
+    check()
+    expect(globalUndo().ok).toBe(true)
+    expect(group()).toEqual(before.input)
+    expect(reqs('ammo', TO)).toEqual(before.ammo)
+    expect(reqs('bane', TO)).toEqual(before.bane)
+    expect(reqs('rocky', TO)).toEqual(rocky)
+    expect(globalRedo().ok).toBe(true)
+    check()
+  })
+
+  it('reload reads the swap and only the outgoing man’s whole bid', () => {
+    const reload = startStorage()
+    const { check } = swap()
+    reload()
+    check()
+  })
+
+  it('retyping a Meeting to OL excludes the person removed in the same save', () => {
+    openAll()
+    const before = bid('bane')
+    expect(commitInput(null, { ...D(TO), type: 'Meeting' }, [...MEN])).toBe(true)
+    const meeting = INPUTS.find(r => r.type === 'Meeting' && r.date === 'Feb 4' && holds(r, 'bane'))
+    expect(meeting).toBeDefined()
+    expect(commitInput(meeting, D(TO), ['ammo'])).toBe(true)
+    expect(idsOf(group())).toEqual(['ammo'])
+    expect(reqs('bane', TO)).toEqual(before)
+  })
+
+  it('only the staying man loses his pending bid and gets a replacement notice, bell line and warning', () => {
+    openAll()
+    bid('ammo', false)
+    const before = bid('bane', false)
+    expect(commitInput(null, D(FROM), [...MEN])).toBe(true)
+    NOTICES.length = 0
+    const said: string[] = []
+    HOOKS.toast = s => { said.push(s) }
+    expect(commitInput(group(), D(TO), ['ammo'])).toBe(true)
+    expect.soft(recordsAt('bane', TO)).toEqual(before)
+    expect(recordsAt('ammo', TO)).toMatchObject([{ kind: 'notice', was: 'pending', code: 'LL', ...wedding }])
+    const bell = (p: string) => noticesFor(p).map(n => noticeWords(n).what)
+    expect.soft(bell('bane')).toEqual(['You were taken off'])
+    expect.soft(bell('ammo').join(' ')).toContain('replaces your LL bid')
+    expect(said).toEqual(["This replaces Cinder's LL bid on 4 Feb on the Leave War"])
+  })
+
+  it.each(['LL', 'ATT C'])('the outgoing man’s own %s on the new day does not block the save', type => {
+    expect(commitInput(null, { ...D(TO), type }, ['bane'])).toBe(true)
+    expect(commitInput(null, D(FROM), [...MEN])).toBe(true)
+    expect(commitInput(group(), D(TO), ['ammo'])).toBe(true)
+    expect(group().date).toBe('Feb 4')
+    expect(idsOf(group())).toEqual(['ammo'])
+    expect(INPUTS.some(r => r.date === 'Feb 4' && r.type === type && holds(r, 'bane'))).toBe(true)
+  })
+
+  it.each(['move and add', 'new group', 'move unchanged'])('%s clears all covered refusals', mode => {
+    openAll()
+    for (const p of MEN) bid(p)
+    if (mode !== 'new group') expect(commitInput(null, D(FROM), mode === 'move and add' ? ['ammo'] : [...MEN])).toBe(true)
+    expect(commitInput(mode === 'new group' ? null : group(), D(TO), [...MEN])).toBe(true)
+    expect(idsOf(group())).toEqual([...MEN])
+    for (const p of MEN) expect(reqs(p, TO)).toEqual([])
+  })
+
+  it('the staying man’s LL still blocks both the trial and the save, leaving both stores whole', () => {
+    openAll()
+    bid('bane')
+    expect(commitInput(null, { ...D(TO), type: 'LL' }, ['ammo'])).toBe(true)
+    expect(commitInput(null, D(FROM), [...MEN])).toBe(true)
+    const state = () => ({ inputs: INPUTS, recs: getState().wars.map(w => w.recs) })
+    const before = structuredClone(state())
+    const press = () => commitInput(group(), D(TO), ['ammo'])
+    expect(tryInputsBatch(press)).toBe(false)
+    expect(state()).toEqual(before)
+    const said: string[] = []
+    HOOKS.toast = s => { said.push(s) }
+    expect(press()).toBe(false)
+    expect(said).toEqual(["Blocked: Cinder already has LL on 4 Feb — OL can't overlap it. Nothing was saved."])
+    expect(state()).toEqual(before)
+  })
+
+  it('a trial leaves both bids whole during the nested edit and rolls the final decision back', () => {
+    const { before, press } = prepare()
+    let during: RequestRec[][] = []
+    expect(tryInputsBatch(() => {
+      const ok = press()
+      during = structuredClone(MEN.map(p => reqs(p, TO)))
+      return ok
+    })).toBe(true)
+    expect(group()).toEqual(before.input)
+    expect(MEN.map(p => reqs(p, TO))).toEqual([before.ammo, before.bane])
+    expect(during).toEqual([before.ammo, before.bane])
+  })
+
+  it('changing one man’s remark splits his own row and keeps both refusals on the other day', () => {
+    const { before } = prepare()
+    expect(setInpField(group(), 'rmks', 'Family', 'bane')).toBe(true)
+    const rows = INPUTS.filter(r => r.type === 'OL' && r.date === 'Feb 3')
+    expect(rows).toHaveLength(2)
+    expect(rows.map(r => [idsOf(r), r.remarks])).toEqual([[['ammo'], ''], [['bane'], 'Family']])
+    expect(MEN.map(p => reqs(p, TO))).toEqual([before.ammo, before.bane])
+  })
+
+  it('the medical sheet keeps the middle status, makes both pieces and cuts leave', () => {
+    const file = (type: string, start: string) => expect(commitInput(null, { ...D(start), type }, ['ammo'])).toBe(true)
+    file('ATT C', FROM)
+    file('ATT B', '2026-02-05')
+    file('LL', TO)
+    const row = INPUTS.find(r => r.type === 'ATT C' && r.date === 'Feb 3' && holds(r, 'ammo'))
+    const draft = { ...draftOf(row), end: '2026-02-06' }
+    const ask = medAskFor(row, draft)
+    if (!ask || ask === 'refused' || ask.kind !== 'clash') throw new Error('expected a medical clash')
+    expect(commitEditMedChoices(row, draft, ask, ['old'], [])).toBe(true)
+    const rows = INPUTS.filter(r => holds(r, 'ammo') && String(r.date).startsWith('Feb'))
+    expect(rows.map(r => [r.type, r.date, r.endDate || r.date]).sort()).toEqual([
+      ['ATT B', 'Feb 5', 'Feb 5'], ['ATT C', 'Feb 3', 'Feb 4'], ['ATT C', 'Feb 6', 'Feb 6'],
+    ])
+    expect(new Set(rows.map(r => r.iid).filter(Boolean)).size).toBe(3)
   })
 })

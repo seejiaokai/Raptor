@@ -563,6 +563,7 @@ function protectedTouched(before: any, prot: string[]): boolean {
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return true
   return false
 }
+let inputWriteDepth = 0
 /* run the caller's INPUTS mutation `fn` behind the quarantine backstop, then the
    `renderInputs/reflow/histPush` epilogue only if the batch was legal. Rolls the
    whole model back (the same restore undo runs) on an illegal touch, pushing no
@@ -578,22 +579,28 @@ function runInputWrite(fn: () => void, suppressHist: boolean): boolean {
   const snap = prot.length ? histSnap() : null
   const push = HOOKS.histPush
   if (suppressHist) HOOKS.histPush = () => {}
-  /* [ARCH-STACK] step 4 — the absence rules (inputgate-hook.ts): snapshot
-     before, enforce after, inside this same command */
-  const gate = inputGate()
-  const gateSnap = gate ? gate.snapshot() : null
+  /* A nested edit can already have the new dates but still have the old people.
+     Judge absences once, from the outer write's starting rows to its final rows.
+     Each write still settles its dates and checks the locked weeks. */
+  const gate = inputWriteDepth === 0 ? inputGate() : null
+  inputWriteDepth++
   /* (WHAT ONE RECORD MAY HOLD is held at the save boundary, for every command — placeholderShapeViolation, below. The
      check that kept a group of one-record-a-man honest — one man once an entry, one filer a group — went with the
      group: the one-rule build, step 2 (g).) */
   try {
-    fn(); if (gate) gate.apply(gateSnap)
+    const gateSnap = gate?.snapshot()
+    fn()
+    if (gate) gate.apply(gateSnap)
     /* a till-date tick the change just overtook — a one-day commitment stretched, a kind moved out of its group — is
        replaced by the new default (owner D953 reading 2; engine/inputs.ts tillSettle). Here, after the absence rules'
        own cuts, so every door that writes an input is held by it; only a record whose default flipped carries one. */
     for (const r of INPUTS) tillSettle(r)
   }
   catch (e) { if (snap) { histRestore(snap); view.armDrop() } HOOKS.histPush = push; HOOKS.renderInputs(); HOOKS.reflow(); throw e }
-  finally { if (suppressHist) HOOKS.histPush = push }
+  finally {
+    inputWriteDepth--
+    if (suppressHist) HOOKS.histPush = push
+  }
   if (snap && protectedTouched(JSON.parse(snap), prot)) {
     /* [CMDL-FINISH] §6/N5 — THROW (a silent CmdRefused) instead of a soft return:
        commit's phase-6 rollback then restores EVERY enlisted store — the scheduler
