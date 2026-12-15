@@ -2,7 +2,7 @@
 // Neither the key nor an instruction for the program goes over the connection.
 import { createHmac,randomBytes,timingSafeEqual } from 'node:crypto'
 import { isDeepStrictEqual as equal } from 'node:util'
-import { checkedInventory,current,fingerprint,groups,need,Refusal } from './limits-lib.mjs'
+import { recordBinding,checkedInventory,current,fingerprint,groups,need,Refusal } from './limits-lib.mjs'
 
 export const lifetime=30*60*1000
 export const loopback='127.0.0.1'
@@ -57,9 +57,10 @@ export function fresh(io,s) {
 export function match(io,s,token,folder) {
   const entry=io.store.get('console')
   need(s.token===token&&s.folder===folder&&s.sitting===io.sitting&&
-    s.binding===fingerprint(current(io))&&(!entry||entry.sitting===s.sitting&&entry.approvedToken===s.token),foreign)
+    recordBinding(s)===fingerprint(current(io))&&(!entry||entry.sitting===s.sitting&&entry.approvedToken===s.token),foreign)
 }
-export function question({id,token,binding,folder,sitting},kind,nonce=random()){
+export function question(session,kind,nonce=random()){
+  const {id,token,folder,sitting}=session,binding=recordBinding(session)
   return {id,token,binding,folder,sitting,kind,nonce}
 }
 export function checkQuestion(s,q,index,used){

@@ -14,7 +14,7 @@ const pageReaders=Object.freeze({})
 export function requirePolicy(io,letter) {
   const policy=io.policy
   const owner=issued.get(policy)
-  need(owner&&owner.store===io.store&&owner.letter===letter,'NO_SHAPE')
+  need(owner&&owner.store===io.store&&owner.letter===letter,'NO_SHAPE',letter)
   return policy
 }
 const kinds=['maker','api','data','assets','content','player','signin']
@@ -119,22 +119,22 @@ export function outline(controls,silent=false) {
   if(!silent) return controls.map(({role,label})=>({role:roles.includes(role)?role:'unknown word',
     label:known.has(label)?label:'unknown label'}))
 }
-export function states(attempts) {
+export function states(attempts,letter) {
   const result=attempts.map(x=>x.open?'uncertain':x.reply&&x.fetched?'confirmed':x.aborted&&x.failed&&!x.fetched?'refused':'uncertain')
   if(result.includes('uncertain')||attempts.some((x,i)=>result[i]==='confirmed'&&!x.approved)) {
-    const e=new Refusal(result.includes('uncertain')?'REQUEST_UNCERTAIN':'UNROUTED')
+    const e=new Refusal(result.includes('uncertain')?'REQUEST_UNCERTAIN':'UNROUTED',letter)
     e.status='FAILED'
     e.states=result
     throw e
   }
   return result
 }
-export function difference(before,after,attempts,evidence) {
-  states(attempts)
+export function difference(before,after,attempts,evidence,letter) {
+  states(attempts,letter)
   if(equal(before,after)) return 'unchanged'
   need(evidence?.difference===fingerprint([before,after])&&
     (evidence.system==='Microsoft'||evidence.title==='Add users to an environment'&&evidence.kind==='user'),
-    'UNEXPLAINED_DIFFERENCE')
+    'UNEXPLAINED_DIFFERENCE',letter)
   return 'Microsoft'
 }
 
@@ -146,17 +146,17 @@ export function beforeRequired(io,letter) {
   if(letter==='A') return
   const v=complete(io)
   const record=io.store.get('cBefore')
-  need(record?.settings===beforeKey(v)&&record.added===false,'C_BEFORE_RECORD')
+  need(record?.settings===beforeKey(v)&&record.added===false,'C_BEFORE_RECORD','C')
 }
 export function limitedLeave(io,letter,url,session) {
   beforeRequired(io,letter)
   const v=letter==='A'?firstSettings(io):complete(io)
   const kind=hostKind(io,url)
   need(kind==='maker'&&new URL(url).pathname.split('/').some((x,i,a)=>x==='environments'&&a[i+1]===v.PA_ENVIRONMENT_ID),
-    'ENVIRONMENT')
+    'ENVIRONMENT',letter)
   need(session?.tenant===v.PA_TENANT_ID&&session.environment===v.PA_ENVIRONMENT_ID&&
     session.directory===accounts(v)[letter]&&session.profile===letter&&session.settled===true&&
-    session.surface==='work'&&!session.interrupted,'ACCOUNT')
+    session.surface==='work'&&!session.interrupted,'ACCOUNT',letter)
 }
 
 // This is also the wire check for 6a.2. The expected body is serialized
@@ -226,7 +226,9 @@ function clickIds(io,url,body) {
       for(const [,value] of object.matchAll(/["']?(?:id|name)["']?:["']?([^"',}]+)/g)) check(value)
   }
 }
+const profileCheck=need
 export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={}) {
+  const need=(ok,code)=>profileCheck(ok,code,letter)
   need(['observe','act'].includes(mode)&&(!first||mode==='observe'),'OBSERVE_ONLY')
   let pending,identityRequest,confirmed,initial,silent=true,capture,dataPage,replySeen=false
   let click,makerPage,sentAt,skewMs,signinOK=false
@@ -483,17 +485,17 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
 // observed, a missing control leaves the page read-only. Session details
 // are read on the page, never inferred from the environment record.
 export async function pageDetails(page,letter,fields) {
-  need(fields&&['directory','environment','tenant','control','work'].every(k=>typeof fields[k]==='string'&&fields[k]),'FIRST_LOOK_FORM')
+  need(fields&&['directory','environment','tenant','control','work'].every(k=>typeof fields[k]==='string'&&fields[k]),'FIRST_LOOK_FORM',letter)
   const result={profile:letter,settled:true}
   for(const k of ['directory','environment','tenant','control','selected']) {
     if(k==='selected'&&!fields[k]) continue
     const locator=page.locator(fields[k])
-    need(await locator.count()===1&&await locator.isVisible(),'ACCOUNT')
+    need(await locator.count()===1&&await locator.isVisible(),'ACCOUNT',letter)
     const id=(await locator.innerText()).trim()
-    need(GUID.test(id),'ACCOUNT')
+    need(GUID.test(id),'ACCOUNT',letter)
     result[k]=id
   }
-  need(result.control===result.directory,'ACCOUNT')
+  need(result.control===result.directory,'ACCOUNT',letter)
   result.surface=await page.locator(fields.work).isVisible()?'work':'his'
   return result
 }
@@ -502,7 +504,7 @@ export async function pageDetails(page,letter,fields) {
 const sessions=new WeakMap()
 function profile(io,letter) {
   const p=sessions.get(io.store)?.get(letter)
-  need(p,'IO_INCOMPLETE')
+  need(p,'IO_INCOMPLETE',letter)
   return p
 }
 export function profileAt(io,letter) {
@@ -510,11 +512,11 @@ export function profileAt(io,letter) {
 }
 export function keepProfile(io,letter,context,guard) {
   const policy=requirePolicy(io,letter)
-  need(['A','B','C'].includes(letter)&&!profileAt(io,letter),'ACCOUNT')
+  need(['A','B','C'].includes(letter)&&!profileAt(io,letter),'ACCOUNT',letter)
   const table=sessions.get(io.store)??new Map()
   sessions.set(io.store,table)
   const maker=context.pages()[0]
-  need(maker,'NO_SHAPE')
+  need(maker,'NO_SHAPE',letter)
   const handle=Object.freeze({letter,hisClick:guard.hisClick,readStates:guard.readStates,
     compareInventory:guard.compareInventory,reason:guard.reason,
     async close(){
@@ -527,7 +529,7 @@ export function keepProfile(io,letter,context,guard) {
 export function whichPage(io,letter,page) {
   const p=sessions.get(io.store)?.get(letter)
   if(!p) return
-  need(page===p.maker||page===p.player,'ACCOUNT')
+  need(page===p.maker||page===p.player,'ACCOUNT',letter)
   return page===p.maker?'maker':'player'
 }
 export function browserSource(io,profiles) {
@@ -537,7 +539,7 @@ export function browserSource(io,profiles) {
   const context=letter=>{
     beforeRequired(io,letter)
     const p=profile(io,letter)
-    need(p.handle===profiles.get(letter),'IO_INCOMPLETE')
+    need(p.handle===profiles.get(letter),'IO_INCOMPLETE',letter)
     return p
   }
   const details=async letter=>{
@@ -546,28 +548,28 @@ export function browserSource(io,profiles) {
     const origin=initial.hosts.find(x=>x.kind==='maker').origin
     const url=origin+'/environments/'+firstSettings(io).PA_ENVIRONMENT_ID+'/home'
     const maker=p.maker
-    need(maker.url()===url,'ENVIRONMENT')
+    need(maker.url()===url,'ENVIRONMENT',letter)
     return pageDetails(maker,letter,initial.fields)
   }
   async function observe(letter,tab) {
     const p=context(letter)
     const page=tab==='maker'?p.maker:tab==='player'?p.player:null
-    need(page,'NO_SHAPE')
+    need(page,'NO_SHAPE',letter)
     const {fields}=approvedList(io,false)
-    need(fields,'NO_SHAPE')
+    need(fields,'NO_SHAPE',letter)
     const u=new URL(page.url())
     const kind=hostKind(io,u.href,false,false)
-    need(page.context()===p.context&&kind===tab,'ACCOUNT')
+    need(page.context()===p.context&&kind===tab,'ACCOUNT',letter)
     const s=await pageDetails(page,letter,fields[kind])
     if(kind==='player') {
       const parts=u.pathname.split('/')
-      need(parts[1]==='play'&&parts[2]==='e'&&parts[3]===s.environment&&parts[4]==='a'&&GUID.test(parts[5]),'PAIRING')
+      need(parts[1]==='play'&&parts[2]==='e'&&parts[3]===s.environment&&parts[4]==='a'&&GUID.test(parts[5]),'PAIRING',letter)
       s.app=parts[5]
       const proof=fields.player
-      need(proof.commit&&proof.matched,'NO_SHAPE')
+      need(proof.commit&&proof.matched,'NO_SHAPE',letter)
       const content=await page.locator(proof.commit).textContent()
       const mark=content?.trim()
-      need(typeof mark==='string'&&/^[a-zA-Z0-9_-]{27}$/.test(mark),'VERIFY_FAILED')
+      need(typeof mark==='string'&&/^[a-zA-Z0-9_-]{27}$/.test(mark),'VERIFY_FAILED',letter)
       s.commit=Buffer.from(mark,'base64url').toString('hex')
       s.matched=await page.locator(proof.matched).isVisible()
     }
@@ -582,7 +584,7 @@ export function browserSource(io,profiles) {
         const row=pageRows[key]
         if(partial&&!row) {lists[key]='not yet readable';continue}
         const reader=pageReaders[key]
-        need(row?.method==='GET'&&typeof reader?.read==='function','NO_SHAPE')
+        need(row?.method==='GET'&&typeof reader?.read==='function','NO_SHAPE','A')
         lists[key]=structuredClone(await reader.read(p.maker))
         await p.guard.readStates()
       }
@@ -590,30 +592,30 @@ export function browserSource(io,profiles) {
     },
     observePlayer(letter) {
       const page=context(letter).player
-      need(page,'NO_SHAPE')
+      need(page,'NO_SHAPE',letter)
       return io.observe(letter,'player')
     },
     confirm(letter,address){context(letter).policy.confirm(address,ticket)},
     async ask(letter,name,request,slots) {
       const p=context(letter)
       if(name==='environment') {
-        need(letter==='A','ACCOUNT')
+        need(letter==='A','ACCOUNT',letter)
         ticket=undefined
         const before=await details(letter)
         const result=await p.policy.environment(request,async()=>{
           try {
             await Promise.all([p.maker.waitForResponse(request.url),p.maker.goto(p.maker.url(),{waitUntil:'load'})])
-          } catch {throw new Refusal('FIRST_LOOK_FORM')}
+          } catch {throw new Refusal('FIRST_LOOK_FORM',letter)}
         })
-        need(equal(before,await details(letter)),'ACCOUNT')
+        need(equal(before,await details(letter)),'ACCOUNT',letter)
         await p.guard.readStates()
-        need(before.environment===result.id&&before.tenant===result.tenantId&&GUID.test(result.dataverseId),'BINDING_MISMATCH')
+        need(before.environment===result.id&&before.tenant===result.tenantId&&GUID.test(result.dataverseId),'BINDING_MISMATCH',letter)
         ticket={}
         confirmations.set(ticket,{store:io.store,url:result.url,id:result.id,tenantId:result.tenantId})
         return result
       }
       if(!p.data) p.data=await p.maker.context().newPage()
-      need(p.data.context()===p.maker.context(),'ACCOUNT')
+      need(p.data.context()===p.maker.context(),'ACCOUNT',letter)
       // Drain the original request even on expiry, before closing its page.
       try {return await p.policy.database(p.data,request,name,slots)}
       finally {await p.guard.readStates()}
@@ -694,7 +696,7 @@ export async function observePages(io,letter) {
   await p.policy.outline(p.maker)
   const list=approvedList(io,false)
   for(const url of list.pages??[]) {
-    need(['maker','player','content'].includes(hostKind(io,url,false,false)),'HOST')
+    need(['maker','player','content'].includes(hostKind(io,url,false,false)),'HOST',letter)
     await p.maker.goto(url,{waitUntil:'load'})
     await p.guard.readStates()
     await p.policy.outline(p.maker)
@@ -714,7 +716,7 @@ export async function play(io,letter) {
   const p=profile(io,letter)
   const origin=approvedList(io,false).hosts.find(h=>h.kind==='player')?.origin
   const pin=io.store.get('state')?.pin
-  need(origin&&GUID.test(pin),'PAIRING')
+  need(origin&&GUID.test(pin),'PAIRING',letter)
   const url=origin+'/play/e/'+current(io).destination.environment+'/a/'+pin
   hostKind(io,url,false,false)
   p.player??=await p.maker.context().newPage()
@@ -725,7 +727,7 @@ export async function play(io,letter) {
 export async function pageStep(io,letter,operation,target,command,capture) {
   const p=profile(io,letter)
   const page=p.player
-  need(page,'NO_SHAPE')
+  need(page,'NO_SHAPE',letter)
   await p.guard.check(page)
   if(capture) return p.guard.capture(page,operation,target,async()=>{
     try {return await submit(page,null,false,command)}
@@ -742,7 +744,7 @@ export async function observedValue(io,letter,key,arg) {
   const p=profile(io,letter)
   const row=pageRows[key],reader=pageReaders[key]
   need(['messages','room','dateIn','time','identity','flowFacts'].includes(key)&&
-    row?.method==='GET'&&typeof reader?.read==='function','NO_SHAPE')
+    row?.method==='GET'&&typeof reader?.read==='function','NO_SHAPE',letter)
   const page=key==='flowFacts'||key==='room'?p.maker:p.player
   await p.guard.check(page)
   const value=await reader.read(page,arg)
@@ -753,7 +755,7 @@ export async function observedValue(io,letter,key,arg) {
 export async function connectionStep(io,letter,name) {
   const p=profile(io,letter)
   const reader=pageReaders.connection
-  need(pageRows.connection&&typeof reader?.waitForOwner==='function','HIS_CLICK')
+  need(pageRows.connection&&typeof reader?.waitForOwner==='function','HIS_CLICK',letter)
   await p.guard.check(p.maker)
   await p.guard.approveConnection(p.maker,()=>reader.waitForOwner(p.maker,name),name)
   await p.guard.readStates()

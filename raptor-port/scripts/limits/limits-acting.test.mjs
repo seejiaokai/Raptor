@@ -190,8 +190,12 @@ test('S21 D25 rehearsal '+path+(fallback?' fallback':' ordinary'),async()=>{
   assert.equal(timing.deliverySpread,0)
   assert.equal(timing.arrivals.length,151)
   const start=timing.collected-timing.creationTime-timing.collectionTime
-  const lower=Math.max(skewMs.low,...timing.timestamps.map(t=>t.arrival-timing.collected))
-  const upper=Math.min(skewMs.high,...timing.timestamps.map(t=>t.arrival-t.sentAt))
+  // This rehearsal supplies exact creation timestamps, so they bound
+  // the common offset at both ends, alongside the original message bounds.
+  const lower=Math.max(skewMs.low,...timing.timestamps.map(t=>t.arrival-timing.collected),
+    ...timing.timestamps.map(t=>Date.parse(t.createdon)-t.replyAt))
+  const upper=Math.min(skewMs.high,...timing.timestamps.map(t=>t.arrival-t.sentAt),
+    ...timing.timestamps.map(t=>Date.parse(t.createdon)-t.sentAt))
   assert.ok(upper>=offset&&upper<skewMs.high)
   if(fallback) assert.ok(lower>skewMs.low)
   for(const [i,bounds] of timing.arrivals.entries()){
@@ -776,7 +780,7 @@ test('6a7 M1 pairs each save with its message and permits measured skew only on 
       messages.unshift({recipient:'C',text:row.data.title,at:now+(i===1?1001:i===2?1:1000)})
       const createdon=i===2||i===3?undefined:i===4?'2026-12-15':'2026-12-15T09:00:00Z'
       const sentAt=pc
-      pc=now
+      if(i) pc=now
       return {status:'success',row,createdon,sentAt,replyAt:now}
     },
     fresh:()=>rows[0],reopen(){},scan:()=>rows,flowEvidence(){}})
@@ -836,9 +840,11 @@ test('6a10 M1 intersects all messages once, retaining an inclusive constraint be
   assert.deepEqual(impossible.delays,Array(151).fill('unmeasured'))
   assert.deepEqual(impossible.timestamps.at(-1),{sentAt:160000,arrival:161301})
   const coarse=await batch(0,true)
-  assert.deepEqual(coarse.delays[0],{low:200,high:1200})
-  assert.deepEqual(coarse.deliveryTime,{low:200,high:1200})
-  assert.deepEqual(coarse.deliverySpread,{low:0,high:1000})
+  // Collection puts the clock at least 200 ms ahead. Creation cannot
+  // precede dispatch, excluding the first 200 ms of each stamped second.
+  assert.deepEqual(coarse.delays[0],{low:200,high:1000})
+  assert.deepEqual(coarse.deliveryTime,{low:200,high:1000})
+  assert.deepEqual(coarse.deliverySpread,{low:0,high:800})
 })
 
 test('6a10 C2 refuses a third reply before looking up its opposite',async()=>{
@@ -931,4 +937,54 @@ test('6a12 a recorded C3 failure consumes its saved approval count',async()=>{
   assert.equal(failed.status,'FAILED')
   assert.ok(carried>0&&failed.count>=carried)
   assert.equal(driver().calls,undefined)
+})
+test('6a13 a creation stamp narrows the clock for every PC delay',async()=>{
+  const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
+  const rows=[],messages=[]
+  let pc=10000
+  const {observations:o}=await scripts.M1({now:()=>pc,skewMs:{low:0,high:1000},messages,
+    create:(table,title)=>({table,data:{title}}),
+    write(a,row){
+      const sentAt=pc
+      rows.push(row)
+      messages.push({recipient:'C',text:row.data.title,at:pc+1200})
+      pc+=100
+      return {status:'success',row,sentAt,replyAt:pc,
+        createdon:rows.length===1?new Date(sentAt+500).toISOString():undefined}
+    },
+    deliver(){pc+=2000},fresh:()=>rows[0],reopen(){},scan:()=>rows,flowEvidence(){}})
+  assert.deepEqual(o.delays.slice(1),Array(150).fill({low:700,high:800}))
+  assert.deepEqual(o.deliveryTime,{low:700,high:800})
+})
+test('6a13 switch-off failure alone fails the run and keeps the cleanup account',async()=>{
+  const {runFlow}=await import('./limits-flows.mjs')
+  const {sheet,bindings}=dataFlow()
+  let on=false
+  const service={target:{name:'Talon C3',kind:'flow',id:id(77)},bindings:()=>bindings,
+    inventory:()=>({exists:true,on}),read:()=>({...sheet,state:on?'on':'off'}),on(){on=true},
+    switchOff(){throw Object.assign(new Refusal('HIS_CLICK'),{letter:'C'})}}
+  await assert.rejects(runFlow(service,sheet,()=>true),{code:'HIS_CLICK',status:'FAILED',letter:'C'})
+})
+
+test('6a13 a failed flow and its failed switch-off are both reported',async()=>{
+  const lines=[]
+  await joinedRefusal('SENT_UNCONFIRMED',w=>{
+    w.log=line=>lines.push(line)
+    let sent=false
+    const flow=w.flow
+    w.flow=async id=>{
+      const f=await flow(id),off=f.service.switchOff
+      f.service.switchOff=async()=>{
+        if(!sent) return off()
+        throw Object.assign(new Refusal('HIS_CLICK'),{letter:'C'})
+      }
+      return f
+    }
+    w.scripts={...w.scripts,C3(){
+      sent=true
+      throw Object.assign(new Refusal('SENT_UNCONFIRMED'),{letter:'B'})
+    }}
+  })
+  assert.match(lines.at(-2),/^FAILED SENT_UNCONFIRMED B /)
+  assert.match(lines.at(-1),/^FAILED HIS_CLICK C .*switch-off/i)
 })

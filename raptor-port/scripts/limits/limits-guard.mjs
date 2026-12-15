@@ -11,7 +11,7 @@ import { parseAst } from 'rolldown/parseAst'
 import { permissionTable } from './limits-perms.mjs'
 import { authorizedFlow, flowsOff } from './limits-flows.mjs'
 import { GUID } from '../pa-publish-lib.mjs'
-import { checkPairing, current, fingerprint, need, Refusal, tables, parseLimitsPrivate, gateOf,
+import { checkPairing, current, fingerprint, need, Refusal, recordBinding, tables, parseLimitsPrivate, gateOf,
   connectionId,groups,kinds,same,checkedInventory,remember,recordLocal,installPending } from './limits-lib.mjs'
 import { recorder, tries, canonical } from './limits-privacy.mjs'
 import { limitedLeave, hostKind, states, difference } from './limits-guard-live.mjs'
@@ -31,7 +31,36 @@ const setup={
 // Only the current removal step can use its caller's lock.
 const removalSteps=new WeakMap()
 const playwrightCore=fileURLToPath(import.meta.resolve('playwright-core/lib/coreBundle'))
-const blocked=new WeakMap(),routes=new WeakMap()
+const blocked=new WeakMap(),routes=new WeakMap(),originals=new WeakMap()
+const lockedMethods=['route','routeWebSocket','unroute','unrouteAll','routeFromHAR','removeAllListeners','newCDPSession','setExtraHTTPHeaders']
+function refuseLocked(holder) {
+  const {stops,letter}=blocked.get(holder)
+  for(const stop of stops) stop()
+  throw new Refusal('UNROUTED',letter)
+}
+// Prototypes are shared with later profiles and ordinary, unprotected
+// objects. Keep their methods once and check the actual receiver each time.
+function protectPrototypes(holder) {
+  for(let p=Object.getPrototypeOf(holder);p;p=Object.getPrototypeOf(p)){
+    if(originals.has(p)) continue
+    const saved=new Map()
+    for(const key of lockedMethods) {
+      const descriptor=Object.getOwnPropertyDescriptor(p,key)
+      const original=descriptor?.value
+      if(typeof original!=='function') continue
+      saved.set(key,original)
+      Object.defineProperty(p,key,{...descriptor,value:function(...args){
+        if(blocked.has(this)) return refuseLocked(this)
+        return Reflect.apply(original,this,args)
+      }})
+    }
+    originals.set(p,saved)
+  }
+}
+function originalMethod(holder,key) {
+  for(let p=holder;p;p=Object.getPrototypeOf(p))
+    if(Object.hasOwn(p,key)) return (originals.get(p)?.get(key)??p[key])?.bind(holder)
+}
 const list=io=>io.store.get('ledger')??[]
 // Browser drivers get a closed vocabulary. Parse the syntax so a split line,
 // optional chain or computed property cannot change the decision.
@@ -72,7 +101,7 @@ export function checkNonDriver(text) {
     reduce replace toISOString isFinite format has add at from reverse encode digest replaceAll fromCharCode`.split(/\s+/))
   const driverCalls=new Set(['Date.parse','Math.floor','Math.min','Math.max','Object.hasOwn','Number.isInteger','store.lock','io.raceRelease','io.resumeRate','io.retryChange'])
   // Limit the new non-browser calls to the exact inputs the harness uses.
-  const rehearsalCalls=new Set(['serverTime(start)','serverTime(collected)','serverTime(saved.sentAt)',
+  const rehearsalCalls=new Set(['recordBinding(waiting)','recordBinding(progress)',
     'recordData(row)','recordMaker(r)','structuredClone(value)',
     'range(m.at-start-upper,m.at-start-lower)','range(lo,hi)','range(arrival-sentAt-upper,arrival-sentAt-lower)',
     'range(Math.max(maxLow,last-upper),Math.max(maxHigh,last-lower))',
@@ -132,7 +161,7 @@ function localFolder(io,value,resolve=true) {
   } catch {throw new Refusal('TARGET')}
 }
 export async function openProfile(io,letter,folder) {
-  need(!('standIn' in io),'BINDING_MISMATCH')
+  need(!('standIn' in io),'BINDING_MISMATCH',letter)
   const policy=requirePolicy(io,letter)
   const instance=createGuard(io,letter,policy)
   localFolder(io,folder,false)
@@ -140,10 +169,10 @@ export async function openProfile(io,letter,folder) {
     io.madeHere(letter,folder)
     recordLocal(io,{kind:'profile',id:folder,name:letter,operation:'open'})
   })
-  need(requirePolicy(io,letter)===policy,'NO_SHAPE')
+  need(requirePolicy(io,letter)===policy,'NO_SHAPE',letter)
   const context=await chromium.launchPersistentContext(folder,{...profileOptions(),headless:false})
   try {
-    need(requirePolicy(io,letter)===policy,'NO_SHAPE')
+    need(requirePolicy(io,letter)===policy,'NO_SHAPE',letter)
     localFolder(io,folder)
     await instance.attach(context)
     return keepProfile(io,letter,context,instance)
@@ -179,6 +208,7 @@ function declaredRows(op,t) {
   return [parent,...children]
 }
 function practice(io,pins,letter,op,t) {
+  const need=(ok,code)=>profileCheck(ok,code,letter)
   need(t.letter===letter,'ACCOUNT')
   need(tries.includes(t.try) && equal(io.active(letter),t) && Array.isArray(t.rows) &&
     t.rows.length && fingerprint(t.rows)===t.digest,'ROW')
@@ -231,7 +261,7 @@ function expected(io,pins,letter,op,t,view) {
     return {method:'POST',url:(op==='start flow'?io.hosts.flow:io.hosts.data)+base+'/rows/'+encodeURIComponent(op),
       body:{environment,organisation,account:pins.accounts[letter].directory,try:t.try,rows:t.rows}}
   }
-  need(letter==='A' && Object.hasOwn(setup,op),'REQUEST')
+  need(letter==='A' && Object.hasOwn(setup,op),'REQUEST',letter)
   const isFlow=['make flow','edit flow','switch on','switch off','delete flow'].includes(op)
   const making=op.startsWith('make ')
   const kind=op==='delete made'?t.kind:isFlow?'flow':'role'
@@ -244,7 +274,7 @@ function expected(io,pins,letter,op,t,view) {
       need(ledger.some(x=>x.kind==='solution'&&x.id===t.data.solution),'DEFINITION')
       allowed.push(t.data.solution)
       for(const c of t.data.connections) {
-        need(ledger.some(x=>x.kind==='connection'&&x.id===c.id),'CONNECTION')
+        need(ledger.some(x=>x.kind==='connection'&&x.id===c.id),'CONNECTION',c.account)
         allowed.push(c.id)
       }
     }
@@ -259,10 +289,10 @@ function expected(io,pins,letter,op,t,view) {
   const body={environment,organisation,id:t.id,name:t.name}
   if(making) delete body.id
   if(kind==='sharing') {
-    need(t.app===io.store.get('state')?.pin && ['B','C'].some(l=>pins.accounts[l].directory===t.id),'TARGET')
+    need(t.app===io.store.get('state')?.pin && ['B','C'].some(l=>pins.accounts[l].directory===t.id),'TARGET',t.name)
     body.app=t.app
   } else if(['give role','remove role'].includes(op)) {
-    need(['B','C'].includes(t.letter),'ACCOUNT')
+    need(['B','C'].includes(t.letter),'ACCOUNT',t.letter)
     body.principal=pins.accounts[t.letter].directory
   } else if(op.startsWith('switch ')) body.on=op==='switch on'
   else if(making||op.startsWith('edit ')) {
@@ -340,7 +370,7 @@ async function serve(io,read,release){
       const a=store.get('approval'),j=store.get('installation')
       match(io,s,a?.token,store.get('look')?.folder??j?.folder)
       need(boxGate(io)&&a.used===(index!==0)&&
-        (index===0?j?.status!=='started':j?.status==='started'&&j.token===s.token&&j.binding===s.binding),'READING_FOREIGN')
+        (index===0?j?.status!=='started':j?.status==='started'&&j.token===s.token&&recordBinding(j)===recordBinding(s)),'READING_FOREIGN')
     }
     async function respond(peer){
       const receive=channel(peer),used=new Set()
@@ -377,7 +407,9 @@ async function serve(io,read,release){
 export function guard(io,letter) {
   return createGuard(io,letter,io.policy)
 }
+const profileCheck=need
 function createGuard(io,letter,policy) {
+  const need=(ok,code)=>profileCheck(ok,code,letter)
   need(['A','B','C'].includes(letter),'ACCOUNT')
   const hosts={...io.hosts}
   const standIn=io.standIn===true
@@ -447,19 +479,19 @@ function createGuard(io,letter,policy) {
     address(page.url(),true)
     let s
     try { s=await io.observe(letter,whichPage(io,letter,page)) }
-    catch(e) { interrupt(); if(e.code==='DATA_SIGNIN_NEEDED') throw e; throw new Refusal('ACCOUNT') }
+    catch(e) { interrupt(); if(e.code==='DATA_SIGNIN_NEEDED') throw e; throw new Refusal('ACCOUNT',letter) }
     const a=pins.accounts[letter],d=pins.destination
     if(!(s?.settled===true && s.profile===letter && s.directory===a.directory && s.control===a.directory &&
       s.tenant===d.tenant && s.environment===d.environment && s.organisation===d.organisation &&
       (!s.user||s.user===a.user) && !s.interrupted)) {
       interrupt()
-      throw new Refusal('ACCOUNT')
+      throw new Refusal('ACCOUNT',letter)
     }
-    if(io.store.get('state')?.pin && s.app && s.app!==io.store.get('state').pin) throw new Refusal('PAIRING')
+    if(io.store.get('state')?.pin && s.app && s.app!==io.store.get('state').pin) throw new Refusal('PAIRING',letter)
     if(s.surface!=='work') {
       interrupt(true)
       message='This step needs you. Please handle the sign-in or approval yourself.'
-      throw new Refusal('HIS_CLICK')
+      throw new Refusal('HIS_CLICK',letter)
     }
     need(version===epoch,'INTERRUPTED')
     address(page.url(),true)
@@ -476,7 +508,7 @@ function createGuard(io,letter,policy) {
         try {
           need(epoch===opening&&readingOnly,'ACCOUNT')
           await inspect(page)
-        } catch {throw new Refusal('ACCOUNT')}
+        } catch {throw new Refusal('ACCOUNT',letter)}
       }
       await account()
       const result=await (kind==='tables'?io.readTables():io.list())
@@ -586,7 +618,8 @@ function createGuard(io,letter,policy) {
           }
         }
       } catch(error) {
-        const e=error instanceof Refusal?error:new Refusal('CONNECTION')
+        const e=error instanceof Refusal?error:new Refusal('CONNECTION',letter)
+        e.letter??=letter
         e.status='FAILED'
         message='The connection could not be confirmed. Stop and tell the owner.'
         e.connectionUnconfirmed=true
@@ -597,18 +630,15 @@ function createGuard(io,letter,policy) {
   function protect(holder) {
     // A test double may be attached again. The property itself is permanent.
     if(blocked.has(holder)) {
-      blocked.get(holder).add(fail)
+      blocked.get(holder).stops.add(fail)
       return
     }
     const stops=new Set([fail])
-    const refuse=()=>{
-      for(const stop of stops) stop()
-      throw new Refusal('UNROUTED')
-    }
+    const refuse=()=>refuseLocked(holder)
     // On attached objects we lock the listed route and context methods,
     // the request getter, the sender and its channel. Playwright still
-    // needs page creation, Route.fetch and disposal. These locks do not
-    // cover arbitrary prototype calls, private handles or Node networking.
+    // needs page creation, Route.fetch and disposal. Private handles
+    // (_channel, _connection) and Node networking remain structure's job.
     const clientOnly=(value,channel=false)=>({configurable:false,get(){
       const [,caller,wrapper,operation,starter]=getCallSites(5,{sourceMap:false})
       if(!value||caller?.scriptName!==playwrightCore||caller.functionName==='_wrapApiCall'||
@@ -644,10 +674,11 @@ function createGuard(io,letter,policy) {
       internal=Object.freeze({dispose:options=>api.dispose(options),_innerFetch:checked})
     }
     if(holder===context) Object.defineProperty(holder,'browser',{configurable:false,get:refuse})
-    for(const key of ['route','routeWebSocket','unroute','unrouteAll','routeFromHAR','removeAllListeners','newCDPSession','setExtraHTTPHeaders'])
+    for(const key of lockedMethods)
       Object.defineProperty(holder,key,{configurable:false,get:refuse})
     Object.defineProperty(holder,'request',clientOnly(internal))
-    blocked.set(holder,stops)
+    blocked.set(holder,{stops,letter})
+    protectPrototypes(holder)
   }
   function watch(page) {
     protect(page)
@@ -661,10 +692,10 @@ function createGuard(io,letter,policy) {
     need(!context,'REQUEST')
     context=c
     // Only the guard's shared-worker monitor gets this capability.
-    const newSession=c.newCDPSession?.bind(c)
     // A rehearsal may reattach the same double. Never read locked methods again.
-    if(!routes.has(c)) routes.set(c,{http:c.route.bind(c),socket:c.routeWebSocket.bind(c)})
-    const {http,socket:installSocket}=routes.get(c)
+    if(!routes.has(c)) routes.set(c,{http:originalMethod(c,'route'),socket:originalMethod(c,'routeWebSocket'),
+      newSession:originalMethod(c,'newCDPSession')})
+    const {http,socket:installSocket,newSession}=routes.get(c)
     protect(c)
     c.on('page',p=>{interrupt();watch(p)})
     c.pages().forEach(watch)
@@ -826,7 +857,7 @@ function createGuard(io,letter,policy) {
       }
       const kind=address(raw)
       if(kind==='signin') {
-        if(!personal) { interrupt(); throw new Refusal('INTERRUPTED') }
+        if(!personal) { interrupt(); throw new Refusal('INTERRUPTED',letter) }
       }
       const plain=['GET','HEAD'].includes(method) && !req.postData()
       const read=plain || (kind==='maker' && method==='POST' &&
@@ -845,7 +876,7 @@ function createGuard(io,letter,policy) {
         const headers=req.headers()
         const data=req.postData()
         let body
-        try { body=JSON.parse(data) } catch { throw new Refusal('REQUEST') }
+        try { body=JSON.parse(data) } catch { throw new Refusal('REQUEST',letter) }
         need(body?.environment===pins.destination.environment,'ENVIRONMENT')
         need(method===want.method && raw===want.url && /^application\/json(?:;|$)/i.test(headers['content-type']) &&
           data===JSON.stringify(want.body),'REQUEST')
@@ -867,7 +898,7 @@ function createGuard(io,letter,policy) {
         need(location,'REQUEST')
         next=new URL(location,next).href
         const nextKind=address(next)
-        if(nextKind==='signin'&&!personal) { interrupt(); throw new Refusal('INTERRUPTED') }
+        if(nextKind==='signin'&&!personal) { interrupt(); throw new Refusal('INTERRUPTED',letter) }
         checkRead(next,nextKind,req.isNavigationRequest())
         hops++
         if(req.isNavigationRequest()) {
@@ -1047,7 +1078,7 @@ function createGuard(io,letter,policy) {
           const all=await readAll(r.table)
           const saved=all.find(x=>x[r.table+'id']===r.id)
           if(r.action==='delete'&&(task.success||t.retry)) {
-            verifyDeletion(ids,all.map(x=>x[r.table+'id']),r.id)
+            verifyDeletion(ids,all.map(x=>x[r.table+'id']),r.id,letter)
           } else need(saved?.createdon===created,'SENT_UNCONFIRMED')
         }
         if(guarded&&task.success&&op==='delete'&&!t.retry) {
@@ -1068,7 +1099,7 @@ function createGuard(io,letter,policy) {
             const matches=diff.filter(x=>x.name===t.name)
             const id=task.answer?.id?.toLowerCase?.()
             // A lost documented creation reply needs the separate origin check.
-            if(action?.name==='make role'&&!id) throw new Refusal('SENT_UNCONFIRMED')
+            if(action?.name==='make role'&&!id) throw new Refusal('SENT_UNCONFIRMED',letter)
             if(matches.length===1) remember(io,[{kind:t.kind,id:matches[0].id,name:t.name,operation:op,...fields,
               ...(id&&id!==matches[0].id?{unconfirmed:true}:{})}])
             else if(GUID.test(id)&&!before[t.kind].some(x=>x.id===id))
@@ -1155,7 +1186,7 @@ function createGuard(io,letter,policy) {
             const fresh=await inventory(page)
             if(equal(prior,await roleState())&&equal(before[t.kind],fresh[t.kind])&&
               (!action.name.startsWith('delete ')||fresh[t.kind].some(x=>x.id===t.id&&x.name===t.name))) {
-              const refused=new Refusal('ROUTE_NO_SWITCH')
+              const refused=new Refusal('ROUTE_NO_SWITCH',letter)
               refused.status='STOPPED'
               throw refused
             }
@@ -1165,7 +1196,7 @@ function createGuard(io,letter,policy) {
         if(!recorded) {
           try {await recordChanges()} catch { /* A failed inventory is itself inconclusive. */ }
         }
-        const failure=new Refusal('SENT_UNCONFIRMED')
+        const failure=new Refusal('SENT_UNCONFIRMED',letter)
         failure.cause=error
         failure.status='FAILED'
         throw failure
@@ -1180,20 +1211,20 @@ function createGuard(io,letter,policy) {
     if([...pending].some(req=>events.get(req)!==active?.checking)) {
       fail()
       reason='REQUEST_UNCERTAIN'
-      const error=new Refusal(reason)
+      const error=new Refusal(reason,letter)
       error.status='FAILED'
       throw error
     }
     if(!active?.checking) return requestStates()
-    return states(attempts.filter(x=>x!==active.checking))
+    return states(attempts.filter(x=>x!==active.checking),letter)
   }
   function requestStates() {
-    try {return states(attempts)}
+    try {return states(attempts,letter)}
     catch(e) {fail();reason=e.code;throw e}
   }
   async function compareInventory(before,after,evidence) {
     await readStates()
-    return difference(before,after,attempts,evidence)
+    return difference(before,after,attempts,evidence,letter)
   }
   return {attach,check,verifyPage:check,leave,finishPersonal,inventory,readings,act,operate,readAction,capture,approveConnection,hisClick,requestStates,readStates,compareInventory,
     reason:()=>reason,message:()=>message,checkedHops:()=>hops}
@@ -1268,21 +1299,22 @@ export async function removeMade(io) {
     }
     let remoteDone=false
     for(const item of ledger.filter(x=>!x.removed&&x.kind!=='row').sort((a,b)=>rank(a)-rank(b))) {
-      need(kinds.includes(item.kind) && item.operation && item.id && String(item.id).toLowerCase()!==host.id.toLowerCase(),'TARGET')
+      const account=item.kind==='profile'||item.kind==='sharing'?item.name:item.account
+      need(kinds.includes(item.kind) && item.operation && item.id && String(item.id).toLowerCase()!==host.id.toLowerCase(),'TARGET',account)
       if(localKinds.includes(item.kind)&&!remoteDone) {
         await clearPartial()
         remoteDone=true
       }
       if(item.kind==='app') need(!initial.some(x=>x.id.toLowerCase()===item.id.toLowerCase()),'TARGET')
       if(item.kind==='sharing') need(item.app===io.store.get('state')?.pin &&
-        ['B','C'].some(l=>accounts[l].directory===item.id),'TARGET')
-      if(item.kind==='windows') need(item.id===accounts.A.directory,'TARGET')
+        ['B','C'].some(l=>accounts[l].directory===item.id),'TARGET',account)
+      if(item.kind==='windows') need(item.id===accounts.A.directory,'TARGET','A')
       if(item.kind==='table') need(tables.includes(item.name),'TARGET')
       const find=async()=>{
         const live=groups.includes(item.kind)||item.kind==='sharing'?(await read())[item.kind]:await io.localList(item.kind)
-        need(Array.isArray(live),'INVENTORY')
+        need(Array.isArray(live),'INVENTORY',account)
         const match=live.find(x=>x.id===item.id && (item.kind!=='sharing'||x.app===item.app))
-        need(!match||match.name===item.name,'TARGET')
+        need(!match||match.name===item.name,'TARGET',account)
         return match
       }
       const act=async op=>{
@@ -1292,7 +1324,7 @@ export async function removeMade(io) {
         try {await io.remove(op,structuredClone(item),ticket)}
         catch(e) {
           if(e instanceof Refusal&&['DATA_SIGNIN_NEEDED','ROUTE_NO_SWITCH','ROUTE_CLOSED','SENT_UNCONFIRMED'].includes(e.code)) throw e
-          throw new Refusal('REMOVAL_INTERRUPTED')
+          throw new Refusal('REMOVAL_INTERRUPTED',e.letter??account)
         }
         finally {removalSteps.delete(ticket)}
       }
@@ -1308,7 +1340,7 @@ export async function removeMade(io) {
           need((await find())?.on===false,'REMOVAL_INTERRUPTED')
         }
         await act('delete')
-        need(!await find(),'REMOVAL_INTERRUPTED')
+        need(!await find(),'REMOVAL_INTERRUPTED',account)
       }
       item.removed=true
       io.store.put('ledger',ledger)
@@ -1350,7 +1382,7 @@ export function structure(name,text) {
   // This cannot track every alias or what a returned object can do. Refuse
   // connect on any receiver, including an alias of standard input.
   const processMembers=new Set(['argv','disconnect','env','exitCode','once','platform','send','stderr','stdin','stdout'])
-  const blockedMembers=new Set(['connect','getBuiltinModule','constructor','getPrototypeOf','setPrototypeOf','__proto__',
+  const blockedMembers=new Set(['connect','binding','dlopen','getBuiltinModule','constructor','getPrototypeOf','setPrototypeOf','__proto__',
     'page','browser','newBrowserCDPSession','contexts','getOwnPropertyDescriptors','waitForEvent',
     'waitForRequest','off','removeListener','listeners','setStorageState',
     'addListener','prependListener','prependOnceListener','unroute','unrouteAll','routeFromHAR',
@@ -1451,6 +1483,23 @@ export function structure(name,text) {
     return parent.type==='MemberExpression'&&parent.object===id&&!parent.computed&&
       (id.name==='process'&&processMembers.has(parent.property.name)||id.name==='globalThis'&&['addEventListener','talonPractice'].includes(parent.property.name))
   }
+  // Once sendServices stores the runner on io, a name list cannot
+  // follow calls through io.run. Restrict the original handoffs here.
+  const runners=new Set(['publishingRunner','runCommand','runDirect','diskKit'])
+  const hostingExport="export { runCommand as publishingRunner } from '../pa-publish.mjs'"
+  function runnerUse(id,parent,grandparent,owner){
+    if(name==='limits-kit-files.mjs') return parent.type==='FunctionDeclaration'&&parent.id===id&&
+      ['runDirect','diskKit'].includes(id.name)||owner==='diskKit'&&code(parent)==='direct:runDirect'
+    if(name==='limits-kit.mjs') return id.name==='runDirect'&&parent.type==='ExportSpecifier'&&
+      code(grandparent)==="export { settings, checkSettings, runDirect } from './limits-kit-files.mjs'"||
+      id.name==='diskKit'&&(parent.type==='ImportSpecifier'&&code(grandparent)==="import { diskKit } from './limits-kit-files.mjs'"||
+        owner==='consoleInputs'&&code(parent)==="diskKit(paths.tools,path.join(root,'results'))")
+    if(name==='limits-send.mjs') return parent.type==='ExportSpecifier'&&code(grandparent)===hostingExport
+    return name==='limits-live.mjs'&&owner==='command'&&(
+      parent.type==='Property'&&parent.shorthand&&grandparent?.type==='ObjectPattern'&&
+        ['{run,publishingRunner}','{diskKit}'].includes(code(grandparent))||
+      ['sendServices(io,publishingRunner)','diskKit(io.paths.tools,results)'].includes(code(parent)))
+  }
   const scopes=new Set(['Program','BlockStatement','CatchClause','ForStatement','ForOfStatement','ForInStatement',
     'SwitchStatement','FunctionDeclaration','FunctionExpression','ArrowFunctionExpression','ClassExpression','StaticBlock'])
   const pageKey=k=>k==='read'||k==='waitForOwner'
@@ -1530,6 +1579,7 @@ export function structure(name,text) {
     if(n.type==='FunctionDeclaration') owner=n.id?.name
     if(n.type==='Property'&&n.method) owner=n.key.name
     const reject=()=>bad.add(text.slice(0,n.start).split('\n').length)
+    if(n.type==='Identifier'&&runners.has(n.name)&&!runnerUse(n,parent,grandparent,owner)) reject()
     if(restricted&&n.type) {
       bindings(n,id=>{
         if(!listed.has(id.name)) return
@@ -1561,7 +1611,9 @@ export function structure(name,text) {
     }
     if(restricted&&n.type==='Property') {
       const key=n.key.name??n.key.value
-      if(n.computed||parent?.type==='ObjectPattern'&&(privateKey(key)||blockedMembers.has(key)||
+      const fingerprintOnly=key==='binding'&&name==='limits-lib.mjs'&&grandparent?.type==='FunctionDeclaration'&&
+        code(grandparent)==="function recordBinding({binding:value}) {return typeof value==='string'?value:undefined}"
+      if(n.computed||runners.has(n.key.value)||parent?.type==='ObjectPattern'&&(privateKey(key)||blockedMembers.has(key)&&!fingerprintOnly||
         restrictedNames.has(key)||objectKeys.has(key)||key==='once')) reject()
       if(parent?.type==='ObjectExpression'&&!dataField(key,n.value,owner,parent)) reject()
     }
@@ -1590,21 +1642,24 @@ export function structure(name,text) {
       !(name==='limits-live.mjs'&&(owner==='command'&&code(n)==='liveIO(diskInputs(store),profiles)'||
         owner==='liveIO'&&code(n)==='browserSource(disk,profiles)'))) reject()
     if(n.type==='Identifier'&&['sessionStorage','localStorage','indexedDB'].includes(n.name)) reject()
-    if(n.type==='ImportDeclaration'||n.type==='ImportExpression') {
+    const reexport=n.source&&(n.type==='ExportNamedDeclaration'||n.type==='ExportAllDeclaration')
+    if(n.type==='ImportDeclaration'||n.type==='ImportExpression'||reexport) {
       const from=n.source.value
-      const local=typeof from==='string'&&/^(?:node:util|\.\.?\/[-\w]+\.mjs)$/.test(from)&&
-        !/standin|fixture|rehearsal|\.test\./.test(from)
+      const local=typeof from==='string'&&/^(?:\.\/[-\w]+\.mjs|\.\.\/pa-publish-lib\.mjs)$/.test(from)&&
+        !/standin|fixture|rehearsal|\.test\./.test(from)||name==='limits-send.mjs'&&code(n)===hostingExport
+      if(reexport&&!local) reject()
       const builtin=typeof from==='string'&&from.startsWith('node:')&&from.slice(5)
       const example=offline&&(['assert/strict','events','fs','http','path','os','url'].includes(builtin)||
         ['./fixtures.mjs','./limits-live-standin.mjs'].includes(from)||
         ["import(pathToFileURL(base+'data.mjs'))","import(pathToFileURL(base+'live.mjs'))"].includes(code(n)))
-      if(!local&&!example&&!builtins[name]?.includes(builtin)&&!dependencies[name]?.includes(from)&&
+      if(!local&&from!=='node:util'&&!example&&!builtins[name]?.includes(builtin)&&!dependencies[name]?.includes(from)&&
         !(name==='limits-local.mjs'&&owner==='loadTries'&&code(n)==='import(pathToFileURL(file).href)')&&
         !(adapter&&from==='@microsoft/power-apps/app')) reject()
     }
     if(n.type==='MemberExpression') {
       const key=n.computed?n.property.value:n.property.name
       const receiver=code(n.object)
+      if(key==='binding'||key==='dlopen') reject()
       if(restricted) {
         if(privateKey(key)||blockedMembers.has(key)||restrictedNames.has(key)) reject()
         if(receiver==='Object'&&['assign','defineProperty','defineProperties'].includes(key)) {
@@ -1660,8 +1715,7 @@ export function structure(name,text) {
         const field=live&&owner==='classify'||!guard&&!live&&['opened','V1'].includes(owner)
         const callback=name==='driver.mjs'&&owner==='mount'&&code(parent)==='session.onInterrupt(page.interrupt)'||
           name==='live.mjs'&&owner==='boot'&&code(parent)==="globalThis.addEventListener('pagehide',page.interrupt)"
-        const probe=guard&&owner==='attach'&&receiver==='c'&&(['newCDPSession','addInitScript'].includes(key)||
-          ['c.route.bind','c.routeWebSocket.bind'].includes(code(parent)))
+        const probe=guard&&owner==='attach'&&receiver==='c'&&key==='addInitScript'
         if(n.computed||!reads.includes(key)&&!(allowed[owner]?.includes(key)&&(called||field||callback||probe))) reject()
       }
       if(['cookies','storageState','addCookies','localStorage','sessionStorage','cookie','sendBeacon','requestSubmit'].includes(key)) reject()

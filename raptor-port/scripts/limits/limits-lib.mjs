@@ -10,12 +10,19 @@ export const fingerprint = data => digest(JSON.stringify(data))
 // Take only serialisable record fields. A browser page cannot be cloned.
 export function recordData({data:value}) {return structuredClone(value)}
 export function recordMaker({maker:value}) {return structuredClone(value)}
+// The stored binding is a fingerprint, never a callable process member.
+// Keep the existing record format and return only text.
+export function recordBinding({binding:value}) {return typeof value==='string'?value:undefined}
 export const tables = Object.freeze(['talon_day','talon_item','talon_event'])
 export class Refusal extends Error {
-  constructor(code) { super(code); this.code = code }
+  constructor(code,letter) {
+    super(code)
+    this.code=code
+    if(['A','B','C'].includes(letter)) this.letter=letter
+  }
 }
-export function need(ok,code) {
-  if (!ok) throw new Refusal(code)
+export function need(ok,code,letter) {
+  if (!ok) throw new Refusal(code,letter)
 }
 const mismatch = 'BINDING_MISMATCH'
 const extras = ['LT_HOSTING_APP_ID','LT_ORG_URL','LT_B_SIGNIN','LT_C_SIGNIN','LT_C_MAIL','LT_C_OBJECT_ID']
@@ -64,7 +71,7 @@ function fresh(io,first = false) {
 async function admin(io,v) {
   const a = await io.session('A')
   need(a?.profile === 'A' && a.tenant === v.PA_TENANT_ID && a.directory === v.PA_ADMIN_OBJECT_ID
-    && a.environment === v.PA_ENVIRONMENT_ID && !a.interrupted,mismatch)
+    && a.environment === v.PA_ENVIRONMENT_ID && !a.interrupted,mismatch,'A')
   return a
 }
 
@@ -81,30 +88,32 @@ export async function bind(io,established) {
   const adminIdentity = await admin(io,v)
   need(established?.settings === fingerprint(v) &&
     ['tenant','environment','directory','organisation','url'].every(k =>
-      established[k] === adminIdentity[k] || (['organisation','url'].includes(k) && established[k] == null)),mismatch)
-  need(GUID.test(adminIdentity.organisation) && adminIdentity.url === v.LT_ORG_URL,mismatch)
+      established[k] === adminIdentity[k] || (['organisation','url'].includes(k) && established[k] == null)),mismatch,'A')
+  need(GUID.test(adminIdentity.organisation) && adminIdentity.url === v.LT_ORG_URL,mismatch,'A')
   const destination = { tenant:adminIdentity.tenant, environment:adminIdentity.environment, organisation:adminIdentity.organisation, url:adminIdentity.url }
   return { established, destination }
 }
 
 function validate(v,pins) {
   const { destination:d, accounts:boundAccounts } = pins
-  need(d && boundAccounts && letters.every(l => boundAccounts[l]),'NO_BINDING')
+  need(d && boundAccounts,'NO_BINDING')
+  for(const l of letters) need(boundAccounts[l],'NO_BINDING',l)
   need(pins.settings === extended(v) && d.tenant === v.PA_TENANT_ID && d.environment === v.PA_ENVIRONMENT_ID
     && d.url === v.LT_ORG_URL && GUID.test(d.organisation),mismatch)
   const all = [...ids(v),d.organisation]
   for (const [i,l] of letters.entries()) {
     const a = boundAccounts[l]
     need(a.profile === l && a.directory === directory(v).at(i) && GUID.test(a.user) &&
-      (a.signin === names(v).at(i) || (l === 'C' && a.signin === null)),mismatch)
+      (a.signin === names(v).at(i) || (l === 'C' && a.signin === null)),mismatch,l)
     all.push(a.user)
   }
-  need(unique(all) && [null,v.LT_C_MAIL].includes(boundAccounts.C.email),mismatch)
+  need(unique(all),mismatch)
+  need([null,v.LT_C_MAIL].includes(boundAccounts.C.email),mismatch,'C')
 }
 
 async function observe(io,binding) {
   const { destination } = await bind(io,binding.established)
-  need(equal(destination,binding.destination),mismatch)
+  need(equal(destination,binding.destination),mismatch,'A')
   const v = fresh(io)
   const users = await io.databaseUsers()
   const newAccounts = {}
@@ -113,12 +122,12 @@ async function observe(io,binding) {
     const expected = directory(v).at(i)
     need(profile?.profile === letter && profile.directory === expected && !profile.interrupted &&
       profile.tenant === destination.tenant && (!profile.organisation || profile.organisation === destination.organisation) &&
-      (!profile.environment || profile.environment === destination.environment),mismatch)
+      (!profile.environment || profile.environment === destination.environment),mismatch,letter)
     const matches = users.filter(u => u.directory === expected)
-    need(matches.length === 1,mismatch)
+    need(matches.length === 1,mismatch,letter)
     const row = matches[0]
-    if(io.liveReads) need(profile.user===row.user&&!row.disabled,mismatch)
-    need(users.filter(u => u.user === row.user).length === 1,mismatch)
+    if(io.liveReads) need(profile.user===row.user&&!row.disabled,mismatch,letter)
+    need(users.filter(u => u.user === row.user).length === 1,mismatch,letter)
     // Directory identity is fixed. C's new sign-in name can still be propagating.
     newAccounts[letter] = { profile:letter, directory:expected, user:row.user, signin:row.signin ?? null }
     if (letter === 'C') {
@@ -167,7 +176,7 @@ export function current(io,purpose) {
   need(pins,'NO_BINDING')
   validate(values,pins)
   const { C } = pins.accounts
-  if (['E1','switch-on'].includes(purpose)) need(C.email && C.signin,'UNCONFIRMED')
+  if (['E1','switch-on'].includes(purpose)) need(C.email && C.signin,'UNCONFIRMED','C')
   return { ...pins, values }
 }
 export function checkOrganisation(pins,organisation) {
@@ -175,11 +184,11 @@ export function checkOrganisation(pins,organisation) {
 }
 
 export function checkAuthStrong(raw,words,v) {
-  need(checkAuth(raw,v).ok && checkAuthWords(words,v).ok,'ACCOUNT')
+  need(checkAuth(raw,v).ok && checkAuthWords(words,v).ok,'ACCOUNT','A')
   // A notice, a key, or a hint containing both ids is not identity evidence.
   let data
-  try { data = JSON.parse(raw.trim()) } catch { throw new Refusal('ACCOUNT') }
-  need(!/[a-f0-9]{30}\.?[a-f0-9]{2}|%40/i.test(JSON.stringify(data)+' '+words),'ACCOUNT')
+  try { data = JSON.parse(raw.trim()) } catch { throw new Refusal('ACCOUNT','A') }
+  need(!/[a-f0-9]{30}\.?[a-f0-9]{2}|%40/i.test(JSON.stringify(data)+' '+words),'ACCOUNT','A')
   const signedAccount = data?.account ?? data?.accounts?.at(0) ?? data
   const tenant = v.PA_TENANT_ID.toLowerCase()
   const person = v.PA_ADMIN_OBJECT_ID.toLowerCase()
@@ -187,15 +196,15 @@ export function checkAuthStrong(raw,words,v) {
   const same = (x,y) => typeof x === 'string' && x.toLowerCase() === y
   need(same(signedAccount?.username ?? signedAccount?.email,v.PA_ADMIN_SIGNIN.toLowerCase()) &&
     (home === person+'.'+tenant || (same(signedAccount?.tenantId,tenant) && same(signedAccount?.objectId ?? signedAccount?.localAccountId,person))) &&
-    (!home || home === person+'.'+tenant),'ACCOUNT')
+    (!home || home === person+'.'+tenant),'ACCOUNT','A')
   for (const [key,want] of [['tenantId',tenant],['objectId',person],['localAccountId',person]]) {
-    if (Object.hasOwn(signedAccount,key)) need(same(signedAccount[key],want),'ACCOUNT')
+    if (Object.hasOwn(signedAccount,key)) need(same(signedAccount[key],want),'ACCOUNT','A')
   }
 }
 
 function identity(pairing,letter,app) {
   const a = pairing.accounts[letter]
-  need(letters.includes(letter) && a && GUID.test(app),'PAIRING')
+  need(letters.includes(letter) && a && GUID.test(app),'PAIRING',letter)
   const { tenant,environment,organisation } = pairing.destination
   return { profile:letter, tenant, environment, organisation, directory:a.directory, user:a.user, app }
 }
@@ -208,15 +217,15 @@ export function pagePin(pins,letter,app) {
 }
 export function checkPairing(pins,letter,app,observed) {
   if (pins?.hash) {
-    need(observed && !observed.interrupted && observed.profile === letter && observed.app === app,'PAIRING')
+    need(observed && !observed.interrupted && observed.profile === letter && observed.app === app,'PAIRING',letter)
     const { profile,tenant,environment,organisation,directory,user } = observed
     const row = { profile,tenant,environment,organisation,directory,user,app }
     const value = Buffer.from(salted(row,pins.salt),'hex').toString('base64url')
-    need(value === pins.hash,'PAIRING')
+    need(value === pins.hash,'PAIRING',letter)
     return true
   }
   const wantedIdentity = identity(pins,letter,app)
-  need(observed && !observed.interrupted && Object.keys(wantedIdentity).every(k => observed[k] === wantedIdentity[k]),'PAIRING')
+  need(observed && !observed.interrupted && Object.keys(wantedIdentity).every(k => observed[k] === wantedIdentity[k]),'PAIRING',letter)
   return true
 }
 export async function releaseRace(io,read,release,armed = ['B','C']) {

@@ -8,7 +8,7 @@ import { flowsOff,installFlow,runFlow,captureStart,firstRun } from './limits-flo
 import { removeMade } from './limits-guard.mjs'
 import { wrongDestination } from './limits-send.mjs'
 import {joined,awaitBatch,publishPath,requirePractice,removalReady} from './limits-acting.mjs'
-import {fingerprint,remember} from './limits-lib.mjs'
+import {recordBinding,fingerprint,remember} from './limits-lib.mjs'
 import { outcome,report,tryRecord,practiceScope } from './limits-privacy.mjs'
 
 const [day,item,event]=tables
@@ -16,8 +16,8 @@ const actors=['B','C']
 const other=a=>a==='B'?'C':'B'
 const plan=permissionTable()
 const attempts=Object.keys(plan.tries)
-const done=result=>need(result.status==='DONE',result.code)
-const ok=code=>need(code==='OK',code)
+const done=result=>need(result.status==='DONE',result.code,result.letter)
+const ok=(code,letter)=>need(code==='OK',code,letter)
 const controls=Object.fromEntries(Object.keys(plan.roles).map(k=>[k,roleControls(k)]))
 
 export async function compete(io,letters,read,save) {
@@ -82,7 +82,7 @@ export async function captureSaves(io,stage) {
   async function one(actor,op,table,row) {
     if(row&&op!=='create') requirePractice(io.store.get('ledger'),{try:'G1',rows:[{action:op,table,id:row.id}]})
     const record=await io.captureSave(actor,op,table,row)
-    need(record&&record.method&&record.method!=='GET','NO_SHAPE')
+    need(record&&record.method&&record.method!=='GET','NO_SHAPE',actor)
     records.push({actor,op,table,record})
   }
   if(stage==='fixtures') {
@@ -92,7 +92,7 @@ export async function captureSaves(io,stage) {
     for(const table of tables) {
       const fixture=io.store.get('ledger').find(x=>x.kind==='row'&&x.name===table&&
         x.fixture&&!x.removed&&!x.unconfirmed&&(table===day||x.owner===actor))
-      need(fixture,'NO_PRACTICE_ROW')
+      need(fixture,'NO_PRACTICE_ROW',actor)
       await one(actor,'create',table)
       await one(actor,'change',table,fixture)
       await one(actor,'delete',table,fixture)
@@ -163,15 +163,18 @@ export async function round(io,print=true) {
   const has=name=>progress.steps.includes(name)
   // Page counters may restart in a new process or continue in a rehearsal.
   // Add this run's delta to the saved total, never to the last checkpoint's.
-  let calls,carried
+  let calls,carried,start,duration
   const checkpoint=async name=>{
     if(!live) return
     if(name&&!has(name)) progress.steps.push(name)
     progress.milestone=result.milestone
     progress.results=result.results
-    progress.binding=fingerprint(current(io))
+    Object.assign(progress,{binding:fingerprint(current(io))})
     const latest=await io.inventoryNow()
-    if(calls!==undefined) progress.calls=carried+io.count()-calls
+    if(calls!==undefined) {
+      progress.calls=carried+io.count()-calls
+      progress.duration=duration+(io.now()-start)
+    }
     progress.inventory=fingerprint(latest)
     const {app,sharing,...fixed}=latest
     progress.fixed=fingerprint(fixed)
@@ -186,7 +189,7 @@ export async function round(io,print=true) {
       await checkpoint()
     }
     const waiting=progress.waiting
-    need(waiting.name===name&&waiting.binding===fingerprint(current(io))&&
+    need(waiting.name===name&&recordBinding(waiting)===fingerprint(current(io))&&
       waiting.ledger===fingerprint(store.get('ledger'))&&waiting.app===store.get('state').pin,'NOT_APPROVED')
     if(io.validateBatch) await io.validateBatch(waiting)
     awaitBatch(io,waiting)
@@ -212,7 +215,7 @@ export async function round(io,print=true) {
     const expected={actor,role,unit:io.unit,base:io.base}
     const old=roleOf[actor]
     if(old===role) {
-      ok(checkRoleState(await io.roleState(actor),expected))
+      ok(checkRoleState(await io.roleState(actor),expected),actor)
       return
     }
     // Fixed base + none gives a real before-refusal even when moving away
@@ -220,10 +223,10 @@ export async function round(io,print=true) {
     if(role!=='none'&&old!=='none') await switchTo(actor,'none')
     const from=roleOf[actor]
     const prior=role==='none'?null:await control(actor,role==='basic'?controls.none[1]:controls[role][0],await io.reopen(actor))
-    if(prior) need(checkProbe(prior.op,'refused',prior.e)==='OK','SWITCH')
+    if(prior) need(checkProbe(prior.op,'refused',prior.e)==='OK','SWITCH',actor)
     if(role==='basic') {
       const before=await control(actor,controls.basic[0],await io.reopen(actor))
-      need(checkProbe(before.op,'refused',before.e)==='OK','SWITCH')
+      need(checkProbe(before.op,'refused',before.e)==='OK','SWITCH',actor)
     }
     if(from) await io.assign(actor,from,false)
     await io.assign(actor,role,true)
@@ -233,14 +236,14 @@ export async function round(io,print=true) {
       state=await io.roleState(actor)
       if(checkRoleState(state,expected)==='OK') break
     }
-    need(checkRoleState(state,expected)==='OK','SWITCH')
+    need(checkRoleState(state,expected)==='OK','SWITCH',actor)
     const opened=await io.reopen(actor)
     const [yes,...no]=controls[role]
     const allowed=await control(actor,yes,opened)
     const refused=[]
     for(const c of no) refused.push(await control(actor,c,opened))
     const nowAllowed=role==='basic'?await control(actor,controls.none[1],opened):null
-    ok(checkSwitch({expected,state,changed,removed:from?plan.roles[from].name:null,prior,allowed,refused,nowAllowed}))
+    ok(checkSwitch({expected,state,changed,removed:from?plan.roles[from].name:null,prior,allowed,refused,nowAllowed}),actor)
     roleOf[actor]=role
   }
   async function baseline() {
@@ -248,15 +251,15 @@ export async function round(io,print=true) {
       await switchTo(actor,'none')
       for(const table of tables) for(const op of ['create','read','change']){
         const e=await io.probe(actor,table,op,actor,table===item&&op==='read')
-        if(table===item&&op==='read') need(e.direct,'NOT_SHOWN')
-        need(checkProbe(op,'refused',e)==='OK','BASELINE')
+        if(table===item&&op==='read') need(e.direct,'NOT_SHOWN',actor)
+        need(checkProbe(op,'refused',e)==='OK','BASELINE',actor)
       }
     }
   }
   async function milestone() {
-    if(live&&progress.binding) {
+    if(live&&Object.hasOwn(progress,'binding')) {
       await io.recheck()
-      need(progress.binding===fingerprint(current(io)),'BINDING_MISMATCH')
+      need(recordBinding(progress)===fingerprint(current(io)),'BINDING_MISMATCH')
       const latest=await io.inventoryNow()
       if(has('shared')||!has('prepared')) need(progress.inventory===fingerprint(latest),'INVENTORY_MOVED')
       else {
@@ -314,7 +317,7 @@ export async function round(io,print=true) {
     await baseline()
     await mark('refused create and direct read')
     await switchTo('B','own')
-    ok(checkProbe('create','allowed',await io.probe('B',item,'create','B')))
+    ok(checkProbe('create','allowed',await io.probe('B',item,'create','B')),'B')
     await mark('saved')
     const after=await io.apps()
     need(equal(before,after.filter(x=>x.id!==store.get('state').pin)),'APP_DELTA')
@@ -331,8 +334,8 @@ export async function round(io,print=true) {
           const depth=plan.roles[role].rights[table][right]
           const want=depth==='all'||depth==='own'&&a===owner?'allowed':'refused'
           const e=await io.probe(a,table,op,owner,op==='read')
-          if(op==='read') need(e.direct,'NOT_SHOWN')
-          ok(checkProbe(op,want,e))
+          if(op==='read') need(e.direct,'NOT_SHOWN',a)
+          ok(checkProbe(op,want,e),a)
           proofs.push({role,actor:a,table,owner,op,want,...(role==='basic'?{label:approximate}:{})})
         }
       }
@@ -362,7 +365,7 @@ export async function round(io,print=true) {
       catch(e){
         if(id==='C3'&&e?.code==='INCONCLUSIVE')
           return {verdict:'not tested',path:'grouped save',observations:{code:'INCONCLUSIVE'}}
-        if(e?.code==='ROW') throw new Refusal('ROW')
+        if(e?.code==='ROW') throw new Refusal('ROW',e.letter)
         throw e
       }
     }
@@ -400,38 +403,43 @@ export async function round(io,print=true) {
     await milestone()
     need(result.milestone.length===(live?10:8),'INCOMPLETE')
     for(const id of attempts.slice(result.results.length)){
-      const start=io.now()
+      start=io.now()
       calls=io.count()
       carried=progress.calls??0
-      need(Number.isSafeInteger(carried)&&carried>=0,'STATE_MISMATCH')
+      duration=progress.duration??0
+      need(Number.isSafeInteger(carried)&&carried>=0&&Number.isSafeInteger(duration)&&duration>=0,'STATE_MISMATCH')
       let attempt
       try {attempt=await tryOne(id)}
       catch(e) {
         if(e?.code!=='ROW'&&e?.code!=='SENT_UNCONFIRMED') throw e
         const failed=tryRecord(id,'none',{verdict:'not shown',status:'FAILED',observations:{code:e.code},
-          count:carried+io.count()-calls,...(plan.tries[id].roles.includes('basic')?{label:approximate}:{}),scope:practiceScope})
+          duration:duration+(io.now()-start),count:carried+io.count()-calls,...(plan.tries[id].roles.includes('basic')?{label:approximate}:{}),scope:practiceScope})
         result.results.push(failed)
         await io.record(failed)
-        // Consume the count without advancing past a failed try or
+        // Consume both measurements without advancing past a failed try or
         // replacing the last checked inventory with a new one.
         if(live&&progress.calls!==undefined) {
           const previousCheckpoint=store.get('driver')
           delete previousCheckpoint.calls
+          delete previousCheckpoint.duration
           store.put('driver',previousCheckpoint)
         }
-        const failure=new Refusal(e.code)
+        const failure=new Refusal(e.code,e.letter)
+        if(e.switchOffFailure) failure.switchOffFailure=e.switchOffFailure
+        if(e.switchOffOwed) failure.switchOffOwed=true
         failure.cause=e
         failure.status='FAILED'
         throw failure
       }
       const {path,...row}=attempt
       const basic=plan.tries[id].roles.includes('basic')
-      const detail={...tryRecord(id,path,row),duration:io.now()-start,count:carried+io.count()-calls,
+      const detail={...tryRecord(id,path,row),duration:duration+(io.now()-start),count:carried+io.count()-calls,
         ...(basic?{label:approximate}:{}),scope:practiceScope}
       result.results.push(detail)
       await io.record(detail)
       calls=undefined
       delete progress.calls
+      delete progress.duration
       await checkpoint(id)
     }
     result.report=report(result.results.map(({observations,...publicRow})=>
@@ -446,18 +454,26 @@ export async function round(io,print=true) {
     result.code='OK'
   } catch(e){
     result.code=e instanceof Refusal||e?.code==='PAIRING'?e.code:'INTERNAL'
-    if(live&&['DATA_SIGNIN_NEEDED','AWAIT_READ','NOT_APPROVED','HIS_CLICK','ROUTE_NO_SWITCH','ROUTE_CLOSED'].includes(result.code)) result.stopped=true
-    if(e.code==='DATA_SIGNIN_NEEDED') result.letter=e.letter
-    if(e.status==='FAILED') result.failed=true
+    if(e.status==='FAILED'||result.code==='SENT_UNCONFIRMED') result.failed=true
+    else if(e.status==='STOPPED'||live&&['DATA_SIGNIN_NEEDED','AWAIT_READ','NOT_APPROVED','HIS_CLICK',
+      'ROUTE_NO_SWITCH','ROUTE_CLOSED'].includes(result.code)) result.stopped=true
+    if(e.letter) result.letter=e.letter
+    const cleanup=e.switchOffFailure
+    if(cleanup instanceof Refusal)
+      result.cleanupLine=outcome('FAILED',cleanup.code,cleanup.letter)+' Flow switch-off still required.'
     if(e.connectionUnconfirmed) result.notice='The connection could not be confirmed. Stop and tell the owner.'
     if(e.code==='ROUTE_CLOSED'&&e.line) result.notice='The route record is incomplete or contradicts the answer.'
+    if(e.switchOffOwed) result.notice=(result.notice?result.notice+' ':'')+'Flow switch-off still required.'
     io.failure?.(e)
     const openPages=io.pages
     for(const p of Object.values(openPages)) p.interrupt()
   }
-  const status=result.code==='OK'?'DONE':result.failed||result.code==='SENT_UNCONFIRMED'||result.milestone.length&&!result.stopped?'FAILED':'STOPPED'
+  const status=result.code==='OK'?'DONE':result.failed||result.milestone.length&&!result.stopped?'FAILED':'STOPPED'
   const line=outcome(status,result.code,result.letter??'A',result.results.length)+(result.notice?' '+result.notice:'')
-  if(print) io.log(line)
+  if(print) {
+    io.log(line)
+    if(result.cleanupLine) io.log(result.cleanupLine)
+  }
   else return {...result,status,line}
   return result
 }

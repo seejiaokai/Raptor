@@ -41,7 +41,8 @@ test('M1: matching clocks and simultaneous timestamps cannot prove delivery',asy
 test('M1: the sample fraction must not inflate a known two-second arrival',async()=>{
   const o=await measure(900,2000)
   assert.equal(o.deliveryTime,2000)
-  assert.deepEqual(o.arrivals[0],{low:1900,high:2900})
+  // The exact creation matches dispatch, so the shared offset cannot exceed zero.
+  assert.deepEqual(o.arrivals[0],{low:2000,high:2900})
 })
 
 test('6a9 the first identity sample spans both the trip and the whole second',async()=>{
@@ -84,7 +85,7 @@ test('6a9 same clock shift for all 151 saves, including mixed sources',async()=>
       },
       fresh:()=>rows[0],reopen(){},scan:()=>rows,flowEvidence:(active,actor,[m])=>m.text})
     assert.deepEqual(o.evidence,rows.map(r=>r.data.title))
-    assert.deepEqual(o.arrivals[0],mode==='mixed'?{low:2100,high:3100}:
+    assert.deepEqual(o.arrivals[0],mode==='mixed'?{low:2200,high:3100}:
       mode==='early'||mode==='late'?'unmeasured':{low:1900,high:2900})
     if(mode==='early'||mode==='late') {
       assert.match(o.clocks,/inconsistent/i)
@@ -93,7 +94,8 @@ test('6a9 same clock shift for all 151 saves, including mixed sources',async()=>
       assert.deepEqual(o.delays,Array(151).fill('unmeasured'))
       assert.deepEqual([o.delays.at(-1),o.deliveryTime,o.deliverySpread],Array(3).fill('unmeasured'))
     } else {
-      assert.deepEqual(o.delays.at(-1),{low:1900,high:2900})
+      // Only the mixed run has the creation stamp that rules out positive offsets.
+      assert.deepEqual(o.delays.at(-1),{low:mode==='mixed'?2000:1900,high:2900})
       assert.deepEqual(o.deliveryTime,{low:mode==='mixed'?2200:1900,high:2900})
       assert.deepEqual(o.deliverySpread,mode==='mixed'?{low:0,high:700}:0)
     }

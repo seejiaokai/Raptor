@@ -833,7 +833,7 @@ test('6a10 standalone '+op+' closes after final read, fails='+fails,async()=>{
   assert.deepEqual(events,['open','last read','close'])
 })
 
-async function runWithProfiles(args,visit,closeError){
+async function runWithProfiles(args,visit,closeError,mismatch){
   const {runInNewContext}=await import('node:vm')
   const {Refusal,need}=await import('./limits-lib.mjs')
   const {outcome}=await import('./limits-privacy.mjs')
@@ -846,9 +846,9 @@ async function runWithProfiles(args,visit,closeError){
   const process={argv:['node','test',...args]}
   const pins={accounts:{},destination:{organisation:1,tenant:2}}
   for(const a of 'ABC') pins.accounts[a]={user:a,directory:a}
-  const io={signinOption:noop,profileIO:noop,log,session:a=>({...pins.accounts[a],...pins.destination})}
+  const io={signinOption:noop,profileIO:noop,log,session:a=>({...pins.accounts[a],...pins.destination,...(a===mismatch?{user:'wrong'}:{})})}
   await runInNewContext('(async()=>{'+body+'})()',{
-    process,need,Refusal,outcome,log,matches:assert.ok,equal:(await import('node:util')).isDeepStrictEqual,
+    process,need,Refusal,outcome,log,matches:(ok,a)=>need(ok,'BINDING_MISMATCH',a),equal:(await import('node:util')).isDeepStrictEqual,
     practiceStore:()=>({get:noop}),diskInputs:noop,liveIO:(_,profiles)=>{io.profiles=profiles;return io},
     current:()=>pins,profileAt:(_,a)=>io.profiles.get(a),driverIO:()=>io,visit,
     fixture:()=>({openProfile:(_,a)=>({async close(){
@@ -877,5 +877,24 @@ test('6a12 personal completions and refusals keep the account, including an expl
       const stop=()=>{throw Object.assign(new Refusal('ACCOUNT'),{letter})}
       assert.deepEqual((await runWithProfiles(args,stop)).events,['STOPPED ACCOUNT '+(letter??'C')+' 0 results/'])
     }
+  }
+})
+test('6a13 a refusal survives a separate private close error',async()=>{
+  const {Refusal}=await import('./limits-lib.mjs')
+  const refuse=async(io,profiles,op,letter,open)=>{
+    await open('B')
+    throw Object.assign(new Refusal('SIGNIN_NEEDED'),{letter:'A'})
+  }
+  const {events,closed,exit}=await runWithProfiles(['observe','C'],refuse,Error('private details'))
+  assert.deepEqual(closed,['B'])
+  assert.equal(exit,1)
+  assert.deepEqual(events,['FAILED INTERNAL B 0 results/','STOPPED SIGNIN_NEEDED A 0 results/'])
+})
+
+test('6a13 round recheck names the account that changed',async()=>{
+  for(const a of ['B','C']){
+    const {events,exit}=await runWithProfiles(['round'],undefined,undefined,a)
+    assert.equal(exit,1)
+    assert.deepEqual(events,['STOPPED BINDING_MISMATCH '+a+' 0 results/'])
   }
 })

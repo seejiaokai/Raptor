@@ -92,7 +92,7 @@ export function privateStore(folder) {
       mkdirSync(dirname(file),{ recursive:true })
       const write = p => writeFileSync(p,data,{ flag:'wx',flush:true,mode:0o600 })
       if (key === 'publishPath'||key === 'base'||key==='cBefore'||key.startsWith('used:')) {
-        try {return write(file)} catch {throw new Refusal(key==='cBefore'?'C_BEFORE_RECORD':'NOT_APPROVED')}
+        try {return write(file)} catch {throw new Refusal(key==='cBefore'?'C_BEFORE_RECORD':'NOT_APPROVED',key==='cBefore'?'C':undefined)}
       }
       // Preserve a history of approvals, releases and retries. Readers only
       // see the old or new complete record, never a partially written one.
@@ -226,15 +226,15 @@ export function profileFolders(profileStore,scratch) {
   }
   function verify(letter) {
     const key=exact(folder(letter))
-    need(profileStore.get('profileIds')?.[letter]===key,code)
+    need(profileStore.get('profileIds')?.[letter]===key,code,letter)
   }
   return {
     madeHere(letter,path) {
-      need(folder(letter)===resolve(path)&&base(true),code)
+      need(folder(letter)===resolve(path)&&base(true),code,letter)
       const file=folder(letter)
       const entries=profileStore.get('madeHere')??[]
       if(existsSync(file)) {
-        need(entries.includes(letter),code)
+        need(entries.includes(letter),code,letter)
         verify(letter)
       } else {
         mkdirSync(file)
@@ -243,15 +243,15 @@ export function profileFolders(profileStore,scratch) {
         profileStore.put('profileIds',profileIds)
         profileStore.put('madeHere',[...new Set([...entries,letter])])
       }
-      need(profileStore.get('madeHere').includes(letter),code)
+      need(profileStore.get('madeHere').includes(letter),code,letter)
       verify(letter)
     },
     list:()=>base()?readdirSync(parent):[],
     remove(letter) {
-      need(base()&&profileStore.get('madeHere')?.includes(letter),code)
+      need(base()&&profileStore.get('madeHere')?.includes(letter),code,letter)
       verify(letter)
       rmSync(folder(letter),{recursive:true})
-      need(!existsSync(folder(letter)),'REMOVAL_INTERRUPTED')
+      need(!existsSync(folder(letter)),'REMOVAL_INTERRUPTED',letter)
     }
   }
 }
@@ -379,7 +379,7 @@ export function localRemoval(removal,windows) {
       return entries.filter(x=>existsSync(owned(x)))
     },
     removeLocal(item) {
-      if(item.kind==='windows') throw new Refusal('HIS_CLICK')
+      if(item.kind==='windows') throw new Refusal('HIS_CLICK','A')
       const path=owned(item)
       if(item.kind==='profile') removal.profilesLocal.remove(item.name)
       else {

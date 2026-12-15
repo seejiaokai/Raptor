@@ -3,7 +3,7 @@
 // is no default to the hosting folder.
 import {joined,publishPath,removalReady,requireSend} from './limits-acting.mjs'
 import {consume} from './limits-live.mjs'
-import {pagePin} from './limits-lib.mjs'
+import {recordBinding,pagePin} from './limits-lib.mjs'
 import {connections,flowEntry} from './limits-flows.mjs'
 import { isDeepStrictEqual as equal } from 'node:util'
 import { win32 as path } from 'node:path'
@@ -438,9 +438,9 @@ async function prepare(tools,pins,paths) {
     try {
       const json = await call(['auth','status','--json'])
       const words = await call(['auth','status'])
-      need([json,words].every(r => r.status === 0 && !r.timedOut && !r.stderr?.trim()),'ACCOUNT')
+      need([json,words].every(r => r.status === 0 && !r.timedOut && !r.stderr?.trim()),'ACCOUNT','A')
       checkAuthStrong(json.stdout,words.stdout,v)
-    } catch { throw new Refusal('ACCOUNT') }
+    } catch { throw new Refusal('ACCOUNT','A') }
   }
   return { call,account }
 }
@@ -480,7 +480,7 @@ async function send(io,ctx,tool,args) {
   verifyBuild(io,ctx)
   if(joined(io)) {
     const pins=current(io)
-    need(equal(ctx.binding,pins),moved)
+    need(equal(ctx.pins,pins),moved)
     hosting(io,pins.values)
     removalReady(io,'app')
     if(args.at(1)==='share') removalReady(io,'sharing')
@@ -514,7 +514,7 @@ async function execute(io,cmd,ctx) {
   if(live) requireSend(io)
   const paths = folders(io)
   const pins = current(io)
-  if(live) ctx.binding=pins
+  if(live) ctx.pins=pins
   const v = pins.values
   const s = io.store.get('state') ?? { added:[] }
   const j = io.store.get('journal')
@@ -585,7 +585,7 @@ async function execute(io,cmd,ctx) {
     const proposed = { commit:tree.head, tree:s.tree, inert:Boolean(inert) }
     if(live) {
       proposed.path=publishPath(io,s)
-      proposed.binding=fingerprint(pins)
+      Object.assign(proposed,{binding:fingerprint(pins)})
       proposed.inventory=fingerprint(apps)
       if(inert) proposed.reason=s.requiresApp?'APP_REQUIRED':'verified absence'
     }
@@ -600,7 +600,7 @@ async function execute(io,cmd,ctx) {
     need(first || s.pin,'APP_ID_NOT_FROM_INIT')
     need(s.approved && (s.approved.commit === tree.head && s.approved.tree === s.tree),'NOT_APPROVED')
     if(live) {
-      need(s.approved.path===s.path&&s.approved.binding===fingerprint(pins)&&
+      need(s.approved.path===s.path&&recordBinding(s.approved)===fingerprint(pins)&&
         s.approved.inventory===fingerprint(apps),'NOT_APPROVED')
       need(s.approved.inert?!s.pin&&!s.pins&&!s.added.length&&(s.requiresApp||s.path==='publish'):
         s.pins&&additions.every(a=>s.added.includes(a))&&(s.pin||s.path==='setup'),'PUBLISH_PATH')
@@ -748,13 +748,13 @@ export async function run(argv,io) {
     })
   } catch (e) {
     code = e instanceof Refusal || e?.code === 'LOCKED' ? e.code : 'INTERNAL'
-    if(code==='DATA_SIGNIN_NEEDED') letter=e.letter
+    if(e instanceof Refusal&&e.letter) letter=e.letter
     if(code==='ROUTE_CLOSED'&&e.line) notice=' The route record is incomplete or contradicts the answer.'
     status = ctx.started || (argv?.at(0) === 'reconcile' && code === 'APP_DELTA') ? 'FAILED' : 'STOPPED'
     try { io.save(privateNote(e?.message,ctx.privateValues)) } catch { code = 'INTERNAL' }
   }
   io.log(outcome(status,code,letter,0)+notice)
-  return { status,code }
+  return { status,code,...(status!=='DONE'&&letter!=='A'?{letter}:{}) }
 }
 
 // These are negative controls, run locally through the same target checks.

@@ -141,10 +141,10 @@ test('FIX3F-4 M1 gives a delivery time from the reply the live practice page giv
     return reply
   }, fresh: () => rows[0], deliver() { now += 2000 }, scan: () => rows, reopen() {}, flowEvidence() {} })
   assert.equal(r.observations.count, 151, 'control: every message arrived with its own time')
-  // 6a.10: the page supplies only the second. The actual save can be
-  // anywhere inside it, so the delay is greater than 1 s and at most 2 s.
-  assert.deepEqual(r.observations.deliveryTime, { low: 1000, high: 2000 })
-  assert.deepEqual(r.observations.delays, Array(151).fill({ low: 1000, high: 2000 }))
+  // Dispatch and reply coincide here with zero clock difference. They
+  // pin creation to the start of the second even without a fraction.
+  assert.equal(r.observations.deliveryTime, 2000)
+  assert.deepEqual(r.observations.delays, Array(151).fill(2000))
 })
 
 // F5 — fix 10. My six lines are named now. The test still knows a page by how it is spelt: a profile fetched by

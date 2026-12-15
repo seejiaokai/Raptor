@@ -658,8 +658,7 @@ test('D7 the non-browser modules also reject unfamiliar methods and computed cal
 })
 test('6a8 D7 permits only the new record and clock calls used by the rehearsal',async()=>{
   const {checkNonDriver}=await import('./limits-guard.mjs')
-  for(const call of ['serverTime(start)','serverTime(collected)','serverTime(saved.sentAt)',
-    'recordData(row)','recordMaker(r)','structuredClone(value)'])
+  for(const call of ['recordData(row)','recordMaker(r)','structuredClone(value)'])
     assert.deepEqual(checkNonDriver(call),[],call)
 })
 test('SEC-8 a missing tools ledger cannot be excused by a missing local checklist',async()=>{
@@ -1191,4 +1190,12 @@ test('6a10 the permitted data reads cannot be reused as another page row',async(
   for(const [file,line] of [['limits-live.mjs','const extra={read}'],['limits-flows.mjs','const extra={read:readFlow}'],
     ['limits-rehearsal.mjs','const extra={read:r.read}'],['limits-standin.mjs','const extra={read:readFlow}']])
     assert.deepEqual(structure(file,line),[1],file)
+})
+test('6a13 reject native process members on any receiver, remote exports and stale timing calls',async()=>{
+  const {structure,checkNonDriver}=await import('./limits-guard.mjs')
+  for(const line of ['x.binding()', 'x.dlopen()', 'export * from "node:util"',
+    'export * from "../other.mjs"', 'import {diskKit} from "./limits-kit-files.mjs"'])
+    assert.deepEqual(structure('limits-live.mjs',line),[1],line)
+  for(const arg of ['start','collected','saved.sentAt'])
+    assert.deepEqual(checkNonDriver('serverTime('+arg+')'),[1])
 })

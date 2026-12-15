@@ -77,25 +77,25 @@ export function removalReady(io,kind,item) {
 export function lostCreation(before,after,letter) {
   const added=after.slice(before).filter(r=>r.kind==='row'&&r.name===item&&r.try==='C4'&&
     r.creator===letter&&r.operation==='create'&&!r.removed&&!r.unconfirmed)
-  need(added.length===1&&added.at(0).id,'ROW')
+  need(added.length===1&&added.at(0).id,'ROW',letter)
   return added.at(0).id
 }
 export function retryProof(ledger,t) {
   const [r]=t.rows
   need(t.try==='C4'&&t.retry===true&&!t.dropReplyOnce&&t.rows.length===1&&
-    ['B','C'].includes(t.letter)&&r.table===tables[1]&&GUID.test(r.id),'NO_PRACTICE_ROW')
+    ['B','C'].includes(t.letter)&&r.table===tables[1]&&GUID.test(r.id),'NO_PRACTICE_ROW',t.letter)
   const matches=ledger.filter(x=>x.kind==='row'&&x.id===r.id)
   const [x]=matches
   need(matches.length===1&&x.name===r.table&&x.operation==='create'&&x.try==='C4'&&
     !x.fixture&&!x.unconfirmed&&x.removed===true&&x.creator===t.letter&&
-    x.deletion?.letter===t.letter&&x.deletion.digest===fingerprint(r.action==='delete'?t.rows:[{table:r.table,action:'delete',id:r.id}]),'NO_PRACTICE_ROW')
-  need(r.action!=='change','TARGET_GONE')
-  need(r.action==='delete'&&t.digest===fingerprint(t.rows),'NO_PRACTICE_ROW')
+    x.deletion?.letter===t.letter&&x.deletion.digest===fingerprint(r.action==='delete'?t.rows:[{table:r.table,action:'delete',id:r.id}]),'NO_PRACTICE_ROW',t.letter)
+  need(r.action!=='change','TARGET_GONE',t.letter)
+  need(r.action==='delete'&&t.digest===fingerprint(t.rows),'NO_PRACTICE_ROW',t.letter)
   return true
 }
-export function verifyDeletion(before,after,id) {
+export function verifyDeletion(before,after,id,letter) {
   if(after.includes(id)||!equal(before.filter(x=>x!==id).sort(),[...after].sort())) {
-    const failure=new Refusal('SENT_UNCONFIRMED')
+    const failure=new Refusal('SENT_UNCONFIRMED',letter)
     failure.status='FAILED'
     throw failure
   }
@@ -104,7 +104,7 @@ export function requirePractice(ledger,target) {
   if(target.retry) return retryProof(ledger,target)
   for(const row of target.rows) if(['change','delete'].includes(row.action))
     need(GUID.test(row.id)&&ledger.some(x=>x.kind==='row'&&x.name===row.table&&x.id===row.id&&!x.removed&&
-      !x.unconfirmed&&(x.fixture===true||x.try===target.try)),'NO_PRACTICE_ROW')
+      !x.unconfirmed&&(x.fixture===true||x.try===target.try)),'NO_PRACTICE_ROW',target.letter)
 }
 export function awaitBatch(io,batch) {
   need(batch?.records?.length&&consume(io,'capture',batch),'AWAIT_READ')
@@ -235,28 +235,28 @@ export function practiceReply(op,answer,table,pins,id) {
   return reply
 }
 
-export function practicePage(start,confirm) {
+export function practicePage(start,confirm,letter) {
   let epoch=0,ready=false,pending,calls=0
   function interrupt(){epoch++;ready=false;pending=undefined}
   // Arm and fire wrap calls already counted by step.
   async function run(fn,op) {
     const n=epoch
-    need(ready,'PAIRING')
+    need(ready,'PAIRING',letter)
     if(op) calls++
     const result=await fn()
-    need(ready&&n===epoch,'PAIRING')
+    need(ready&&n===epoch,'PAIRING',letter)
     return result
   }
   return {call:(op,fn)=>run(fn,op),interrupt,count:()=>calls,
     async start(){interrupt();await start();ready=true},
     async arm(read,save){
-      need(!pending,'PAIRING')
+      need(!pending,'PAIRING',letter)
       const value=await run(read)
       pending=()=>run(()=>save(value))
     },
-    async confirm(){need(ready&&pending,'PAIRING');await confirm();need(ready&&pending,'PAIRING')},
+    async confirm(){need(ready&&pending,'PAIRING',letter);await confirm();need(ready&&pending,'PAIRING',letter)},
     waiting:()=>ready&&!!pending,
-    fire(){need(ready&&pending,'PAIRING');const fn=pending;pending=null;return fn()}}
+    fire(){need(ready&&pending,'PAIRING',letter);const fn=pending;pending=null;return fn()}}
 }
 
 // The same driver owns the declarations for the player and both rehearsals.
@@ -281,7 +281,7 @@ export function practiceDriver(io,port) {
   async function step(a,op,rows,opts={}) {
     const t={letter:a,try:key,rows,digest:fingerprint(rows),...opts}
     const run=async()=>{
-      need(!active[a],'REQUEST')
+      need(!active[a],'REQUEST',a)
       active[a]=t
       delete dispatched[a]
       try {
@@ -303,7 +303,10 @@ export function practiceDriver(io,port) {
     }
     // A page may have just one declared operation. Independent profiles
     // remain concurrent for the paired release.
-    const next=(queues[a]??Promise.resolve()).then(()=>pages[a].call(op,run))
+    const next=(queues[a]??Promise.resolve()).then(()=>pages[a].call(op,run)).catch(error=>{
+      if(error instanceof Refusal) error.letter??=a
+      throw error
+    })
     queues[a]=next.catch(()=>{})
     return next
   }
@@ -312,7 +315,7 @@ export function practiceDriver(io,port) {
   const fresh=async(a,table,id)=>{
     await reopen(a)
     const r=await read(a,table,id)
-    need(r.status==='success','ROW')
+    need(r.status==='success','ROW',a)
     return r.row
   }
   const write=async(a,r,lost=false)=>{
@@ -337,25 +340,25 @@ export function practiceDriver(io,port) {
     const all=[],seen=new Set()
     let token
     do {
-      need(!seen.has(token),'ROW')
+      need(!seen.has(token),'ROW',a)
       seen.add(token)
       const part=await scanPage(a,table,prefix,token)
-      need(part.status==='success'&&part.rows.every(x=>x.data.title.startsWith(prefix)),'ROW')
+      need(part.status==='success'&&part.rows.every(x=>x.data.title.startsWith(prefix)),'ROW',a)
       all.push(...part.rows)
       token=part.next
     } while(token!==null)
-    need(new Set(all.map(x=>x.id)).size===all.length,'ROW')
+    need(new Set(all.map(x=>x.id)).size===all.length,'ROW',a)
     return all
   }
   const sample=async(table,owner,fixed=false)=>{
     const cmd=create(table,fixed?'fixture '+owner:'sample row '+(++serial),table===day?{}:{owner})
     const r=await write('A',cmd)
-    need(r.status==='success','ROW')
+    need(r.status==='success','ROW','A')
     const after=await fresh('A',table,r.id)
-    need(after&&equal(after,r.row)&&equal(payload(after),payload(cmd))&&(table===day||after.owner===owner),'ROW')
+    need(after&&equal(after,r.row)&&equal(payload(after),payload(cmd))&&(table===day||after.owner===owner),'ROW','A')
     if(fixed) await store.lock(()=>{
       const list=ledger(),entry=list.find(x=>x.id===r.id&&x.kind==='row'&&x.name===table&&!x.removed)
-      need(entry&&!entry.unconfirmed,'ROW')
+      need(entry&&!entry.unconfirmed,'ROW','A')
       Object.assign(entry,{fixture:true,owner,version:after.version})
       store.put('ledger',list)
     })
@@ -371,11 +374,11 @@ export function practiceDriver(io,port) {
   async function verifyFixtures(){
     for(const [t,a] of initial) {
       const x=fixture(t,a)
-      need(x,'NO_PRACTICE_ROW')
+      need(x,'NO_PRACTICE_ROW',a)
       if(t===day) parent=x.id
       const r=await fresh('A',t,x.id)
       need(r&&recordMaker(r)==='A'&&r.version===x.version&&(t===day||r.owner===a)&&
-        equal(payload(r),payload(create(t,'fixture '+a,t===day?{}:{owner:a}))),'ROW')
+        equal(payload(r),payload(create(t,'fixture '+a,t===day?{}:{owner:a}))),'ROW',a)
     }
   }
   async function probe(a,table,op,owner,withDirect=false) {
@@ -391,11 +394,11 @@ export function practiceDriver(io,port) {
       if(id!=='absent') return read(actor,table,id)
       const r=await scanPage(actor,table,data.title)
       if(r.status!=='success') return r
-      need(!r.next&&!r.rows.length,'ROW')
+      need(!r.next&&!r.rows.length,'ROW',actor)
       return {status:'success',row:null}
     }
     const after=await check('A')
-    need(after.status==='success','ROW')
+    need(after.status==='success','ROW','A')
     const opened=await check(a)
     return {actor:a,table,id,before,want,reply:{...reply,id},after:after.row,reopened:{...opened,id},
       adminFresh:true,actorFresh:true,...(withDirect?{direct:await direct(a,table,id)}:{})}
@@ -408,7 +411,7 @@ export function practiceDriver(io,port) {
     if(failAt!==undefined) {
       rows=structuredClone(rows)
       const writes=rows.at(0).children?[rows.at(0),...rows.at(0).children]:rows
-      need(key==='C3'&&Number.isInteger(failAt)&&writes[failAt],'ROW')
+      need(key==='C3'&&Number.isInteger(failAt)&&writes[failAt],'ROW',a)
       writes[failAt].data.title=writes[failAt].data.title.padEnd(301,'x')
     }
     if(mode!=='flow') return step(a,'grouped save',rows,opts)
@@ -427,7 +430,7 @@ export function practiceDriver(io,port) {
       const batch=Array.from({length:size-volume},(_,i)=>create(item,'seed '+String(volume+i).padStart(5,'0')+((volume+i)%730<7?' week':''),
         {index:volume+i,date:(volume+i)%730}))
       const r=await step('A','seed rows',batch)
-      need(r.status==='success'&&r.ids.length===batch.length,'ROW')
+      need(r.status==='success'&&r.ids.length===batch.length,'ROW','A')
       // The guard matched the ids in order against independently read rows.
       batch.forEach((row,i)=>seeded.push({id:r.ids.at(i),data:payload(row)}))
       volume=size
@@ -486,10 +489,10 @@ export function practiceDriver(io,port) {
       await port.begin?.(id)
     },
     async retryChange(){
-      need(physical,'ROW')
+      need(physical,'ROW','B')
       const row={...physical,action:'change',data:{title:'physical',parent:fixture(day,'A').id}}
       try {await write('B',row)} catch(e){if(e.code==='TARGET_GONE') return e.code;throw e}
-      throw new Refusal('SENT_UNCONFIRMED')
+      throw new Refusal('SENT_UNCONFIRMED','B')
     },
     captureSave(a,op,table,row){
       const cmd=op==='delete'?{table,action:op,id:row.id}:create(table,'capture',op==='create'&&row?.owner?{owner:row.owner}:{})
@@ -509,13 +512,13 @@ export function practiceDriver(io,port) {
     firstStart:id=>step('B','start flow',startRows({id:store.get('state').flows[id]})),
     firstEvent:()=>write('B',create(event,'first')),
     async verifyFirst(id,r){
-      need(r.status==='success','ROW')
+      need(r.status==='success','ROW','B')
       if(id==='M1') {
         const rows=await port.messages(1)
-        need(rows.length===1&&rows.at(0).recipient==='C'&&rows.at(0).text==='first','ROW')
+        need(rows.length===1&&rows.at(0).recipient==='C'&&rows.at(0).text==='first','ROW','C')
       } else {
         const saved=await fresh('A',day,fixture(day,'A').id)
-        need(r.ids.length===6&&saved?.data.title==='first','ROW')
+        need(r.ids.length===6&&saved?.data.title==='first','ROW','A')
       }
     }}
 }

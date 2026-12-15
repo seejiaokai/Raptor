@@ -11,7 +11,7 @@ import { createConnection } from 'node:net'
 import { answer,channel,fresh as freshSession,lifetime,loopback,match,question,signed,verify } from './limits-readings.mjs'
 import { randomUUID } from 'node:crypto'
 import { checkDiscovery, discoveryUrl, signinDomain } from '../pa-publish-lib.mjs'
-import { recordData, current, digest, fingerprint, need, Refusal, tables, gateOf, checkedInventory, remember, recordLocal, installPending } from './limits-lib.mjs'
+import { recordBinding, recordData, current, digest, fingerprint, need, Refusal, tables, gateOf, checkedInventory, remember, recordLocal, installPending } from './limits-lib.mjs'
 import { outcome, privateNote, sweep, canonical } from './limits-privacy.mjs'
 import { rootOf, readZones, feedFor, checkLock, settings, checkSettings } from './limits-kit-files.mjs'
 export { settings, checkSettings, runDirect } from './limits-kit-files.mjs'
@@ -99,12 +99,12 @@ function checkOutput(result,pins,s,op,preparing) {
   const ids=[a.directory,a.user,d.tenant,d.environment,d.organisation].map(compact)
   const emails=raw.match(/[^\s<>"'=:]+@[a-z0-9.-]+/gi)??[]
   need(emails.every(x=>x===a.signin)&&!/%(?:25)*40|\\u0040|\\x40/i.test(raw)&&
-    lines.every(line=>[...line.toLowerCase().replace(/[-.{}]/g,'').matchAll(/[a-f0-9]{32}/gi)].every(m=>ids.includes(m[0]))),'IDENTITY')
+    lines.every(line=>[...line.toLowerCase().replace(/[-.{}]/g,'').matchAll(/[a-f0-9]{32}/gi)].every(m=>ids.includes(m[0]))),'IDENTITY','A')
   need(!result.timedOut,'TOOL')
-  if(result.status!==0 && lines.includes(s.needed)) throw new Refusal('SIGNIN_NEEDED')
+  if(result.status!==0 && lines.includes(s.needed)) throw new Refusal('SIGNIN_NEEDED','A')
   need(result.status===0 && !result.timedOut && !result.stderr?.trim(),'TOOL')
   if(op==='offline') return
-  need(lines.includes(s.identity)&&emails.includes(a.signin)&&raw.includes(d.organisation)&&raw.includes(a.user),'IDENTITY')
+  need(lines.includes(s.identity)&&emails.includes(a.signin)&&raw.includes(d.organisation)&&raw.includes(a.user),'IDENTITY','A')
   if(op==='look'&&preparing) need(tables.every(t=>lines.includes(s.missing+t)),'LOOK')
 }
 function available(initialItems,names) {
@@ -198,7 +198,7 @@ function wrapper(io,terminal) {
   }
   async function report(fn) {
     const state={started:false}
-    let status='DONE',code='OK'
+    let status='DONE',code='OK',letter
     try {
       await store.lock(async()=>{
         try {await fn(state)}
@@ -206,10 +206,11 @@ function wrapper(io,terminal) {
       })
     }
     catch(e) {
+      if(e instanceof Refusal) letter=e.letter
       code=e instanceof Refusal||e.code==='LOCKED'?e.code:'INTERNAL'
       status=state.started?'FAILED':'STOPPED'
     }
-    io.log(outcome(status,code))
+    io.log(outcome(status,code,letter))
     return {status,code,tell:status==='FAILED'||code==='WINDOWS_DEFAULT_CHANGED'}
   }
   function inputs(inputSpec,inputPins,make=false) {
@@ -262,7 +263,7 @@ function wrapper(io,terminal) {
   async function confirmPartial(confirm) {
     return store.lock(async()=>{
       const j=get('installation')
-      need(j?.status==='started' && j.binding===fingerprint(current(io)),'INSTALL_OUTSTANDING')
+      need(j?.status==='started' && recordBinding(j)===fingerprint(current(io)),'INSTALL_OUTSTANDING')
       const after=await live()
       const items=changes(j.before,after,j.names,true)
       need(await confirm(structuredClone(items))===true,'NOT_APPROVED')
@@ -302,15 +303,15 @@ function wrapper(io,terminal) {
       need(get('built')?.offline,'RUNTIME_MISSING')
       device=gate.device
       need(windows(io)===device,'WINDOWS_DEFAULT_CHANGED')
-      if(gate.laterCalls==='held'&&!launch) need(get('launch')?.binding===binding&&get('launch').probed===true&&
+      if(gate.laterCalls==='held'&&!launch) need(recordBinding(get('launch')??{})===binding&&get('launch').probed===true&&
         Number.isFinite(gate.laterCallsSeenOn),'LATER_CALLS_UNKNOWN')
       if(launch) need(gate.laterCalls==='unknown','CONSOLE')
-      if(probe) need(op==='look'&&get('launch')?.binding===binding&&!get('launch').probed,'LATER_CALLS_UNKNOWN')
+      if(probe) need(op==='look'&&recordBinding(get('launch')??{})===binding&&!get('launch').probed,'LATER_CALLS_UNKNOWN')
       else if(!launch) need(box===(gate.laterCalls==='box-each-call'),'CONSOLE')
       if(box) {
         need(io.console===true&&terminal,'CONSOLE')
         const card=get('card')
-        need(card?.sitting===io.sitting && card.binding===binding && ageOK(io.now(),card.time),'CARD')
+        need(card?.sitting===io.sitting && recordBinding(card)===binding && ageOK(io.now(),card.time),'CARD')
       }
       need(checkDiscovery(await io.discover(discoveryUrl(signinDomain(pins.values))),pins.values).ok,'DISCOVERY')
     }
@@ -351,7 +352,7 @@ function wrapper(io,terminal) {
       need(windows(io)===device,'WINDOWS_DEFAULT_CHANGED')
       if(box) {
         const card=get('card')
-        need(card?.sitting===io.sitting && card.binding===binding && ageOK(io.now(),card.time),'CARD')
+        need(card?.sitting===io.sitting && recordBinding(card)===binding && ageOK(io.now(),card.time),'CARD')
         put('card',null)
         need(await io.confirmKey?.()===true,'CONSOLE')
         need(card.sitting===io.sitting&&ageOK(io.now(),card.time),'CARD')

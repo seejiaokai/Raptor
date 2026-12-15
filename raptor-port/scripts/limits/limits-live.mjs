@@ -3,7 +3,7 @@
 // from the browser so abandoning requires neither settings nor a network.
 import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
-import { recordData,recordMaker,need,digest,fingerprint,Refusal,firstSettings,current,tables } from './limits-lib.mjs'
+import { recordBinding,recordData,recordMaker,need,digest,fingerprint,Refusal,firstSettings,current,tables } from './limits-lib.mjs'
 import { rows,shape,matchRequest,pageRows } from './limits-shapes.mjs'
 import { approvedList,beforeKey,beforeRequired,complete,hostKind,browserSource,readPolicy } from './limits-guard-live.mjs'
 import { evidence } from './limits-privacy.mjs'
@@ -115,15 +115,15 @@ export function consume(io,kind,value) {
   return true
 }
 const form=x=>need(x,'FORM')
-const matches=x=>need(x,'BINDING_MISMATCH')
+const matches=(x,letter)=>need(x,'BINDING_MISMATCH',letter)
 const guid=x=>typeof x==='string'&&GUID.test(x)
 const string=x=>typeof x==='string'&&x.trim().length>0
 const array=Array.isArray
 const depths=['Basic','Local','Deep','Global']
-export function effectiveDepth(effective,privilege) {
+export function effectiveDepth(effective,privilege,actor) {
   const grants=effective?.RolePrivileges
   need(guid(privilege)&&array(grants)&&!Object.keys(effective).some(k=>/nextLink/i.test(k))&&
-    grants.every(x=>x?.PrivilegeId===privilege&&depths.includes(x.Depth)&&guid(x.BusinessUnitId)),'RIGHTS_INCOMPLETE')
+    grants.every(x=>x?.PrivilegeId===privilege&&depths.includes(x.Depth)&&guid(x.BusinessUnitId)),'RIGHTS_INCOMPLETE',actor)
   const deepest=Math.max(-1,...grants.map(x=>depths.indexOf(x.Depth)))
   return depths[deepest]??'none'
 }
@@ -211,7 +211,7 @@ export function liveReads(source) {
     const who=await ask(letter,'WhoAmI',v)
     const {Detail:d}=await ask(letter,'RetrieveCurrentOrganization',v)
     matches(d.OrganizationId===who.OrganizationId&&d.TenantId===v.PA_TENANT_ID&&
-      d.EnvironmentId===v.PA_ENVIRONMENT_ID&&(!org||org===d.OrganizationId))
+      d.EnvironmentId===v.PA_ENVIRONMENT_ID&&(!org||org===d.OrganizationId),letter)
     return {user:who.UserId,organisation:d.OrganizationId,unit:who.BusinessUnitId}
   }
   async function session(letter='A',limited=false,addressOnly=false,ask=request) {
@@ -222,9 +222,9 @@ export function liveReads(source) {
     const list=approvedList(io)
     const env=v.PA_ENVIRONMENT_ID
     const s=await source.details(letter)
-    if(store.disk) need(s?.settled&&s.surface==='work'&&s.control===s.directory,'ACCOUNT')
+    if(store.disk) need(s?.settled&&s.surface==='work'&&s.control===s.directory,'ACCOUNT',letter)
     const directory=[v.PA_ADMIN_OBJECT_ID,v.PA_MEMBER_OBJECT_ID,v.LT_C_OBJECT_ID].at(index)
-    matches(s?.profile===letter&&s.directory===directory&&s.environment===env&&s.tenant===v.PA_TENANT_ID&&!s.interrupted)
+    matches(s?.profile===letter&&s.directory===directory&&s.environment===env&&s.tenant===v.PA_TENANT_ID&&!s.interrupted,letter)
     let org
     if(letter==='A') {
       established=undefined
@@ -232,18 +232,18 @@ export function liveReads(source) {
       const req=shape('environment',{url:address,environment:env})
       hostKind(io,req.url)
       const record=await source.ask(letter,'environment',req)
-      need(record&&[record.id,record.tenantId,record.dataverseId].every(guid)&&string(record.url),'FIRST_LOOK_FORM')
-      matches(record.id===env&&record.tenantId===s.tenant&&record.url===v.LT_ORG_URL)
+      need(record&&[record.id,record.tenantId,record.dataverseId].every(guid)&&string(record.url),'FIRST_LOOK_FORM','A')
+      matches(record.id===env&&record.tenantId===s.tenant&&record.url===v.LT_ORG_URL,letter)
       org=record.dataverseId
     } else {
       need(established,'DEST_NOT_CONFIRMED')
-      matches(established.url===v.LT_ORG_URL&&established.environment===env)
+      matches(established.url===v.LT_ORG_URL&&established.environment===env,letter)
       org=established.organisation
     }
     sameSettings(v)
     source.confirm?.(letter,v.LT_ORG_URL)
     if(addressOnly) {
-      need(letter==='A','ACCOUNT')
+      need(letter==='A','ACCOUNT',letter)
       store.put('lookAddress',addressKey(io))
       return
     }
@@ -254,7 +254,7 @@ export function liveReads(source) {
     const people=await ask('A','systemusers',v)
     const own=people.filter(x=>x.azureactivedirectoryobjectid?.toLowerCase()===directory.toLowerCase())
     matches(own.length===1&&!own[0].isdisabled&&own[0].systemuserid.toLowerCase()===ids.user.toLowerCase()&&
-      people.filter(x=>x.systemuserid.toLowerCase()===ids.user.toLowerCase()).length===1)
+      people.filter(x=>x.systemuserid.toLowerCase()===ids.user.toLowerCase()).length===1,letter)
     const result={...s,...ids,url:v.LT_ORG_URL}
     if(letter==='A') established=structuredClone(result)
     return result
@@ -275,12 +275,15 @@ export function liveReads(source) {
         const renewedPins=store.get('pins')&&current(io)
         const checked=await session(letter,!renewedPins&&letter==='A',false,ask)
         if(renewedPins) matches(checked.user===renewedPins.accounts[letter].user&&
-          checked.organisation===renewedPins.destination.organisation&&equal(current(io),renewedPins))
+          checked.organisation===renewedPins.destination.organisation&&equal(current(io),renewedPins),letter)
         sameSettings(v)
         return requestPages(letter,name,v,slots)
       }
     }
-    const value=(reading.get(letter)??Promise.resolve()).then(start)
+    const value=(reading.get(letter)??Promise.resolve()).then(start).catch(error=>{
+      if(error instanceof Refusal) error.letter??=letter
+      throw error
+    })
     reading.set(letter,value.then(()=>{},()=>{}))
     return value
   }
@@ -319,22 +322,22 @@ export function liveReads(source) {
     const raw=await request('A','systemusers',v)
     const people=raw.map(x=>({directory:x.azureactivedirectoryobjectid?.toLowerCase(),user:x.systemuserid.toLowerCase(),
       signin:x.domainname,email:x.internalemailaddress,disabled:x.isdisabled}))
-    for(const id of [v.PA_ADMIN_OBJECT_ID,v.PA_MEMBER_OBJECT_ID,v.LT_C_OBJECT_ID]) {
+    for(const [i,id] of [v.PA_ADMIN_OBJECT_ID,v.PA_MEMBER_OBJECT_ID,v.LT_C_OBJECT_ID].entries()) {
       const group=people.filter(x=>x.directory===id.toLowerCase())
-      matches(group.length<2&&!group.some(x=>x.disabled||!x.signin||!x.email))
+      matches(group.length<2&&!group.some(x=>x.disabled||!x.signin||!x.email),users.at(i))
     }
     matches(new Set(people.map(x=>x.user)).size===people.length)
     return people
   }
   async function beforeRecord() {
     return store.lock(async()=>{
-      need(established&&!store.get('cBefore')&&!store.get('pins'),'C_BEFORE_RECORD')
+      need(established&&!store.get('cBefore')&&!store.get('pins'),'C_BEFORE_RECORD','C')
       let v
-      try {v=complete(io)}catch{throw new Refusal('C_BEFORE_RECORD')}
+      try {v=complete(io)}catch{throw new Refusal('C_BEFORE_RECORD','C')}
       await session('A')
       const people=await databaseUsers()
       need(!people.some(p=>p.directory===v.LT_C_OBJECT_ID.toLowerCase()||
-        p.signin?.toLowerCase()===v.LT_C_SIGNIN.toLowerCase()||p.email?.toLowerCase()===v.LT_C_MAIL.toLowerCase()),'C_BEFORE_RECORD')
+        p.signin?.toLowerCase()===v.LT_C_SIGNIN.toLowerCase()||p.email?.toLowerCase()===v.LT_C_MAIL.toLowerCase()),'C_BEFORE_RECORD','C')
       sameSettings(v)
       store.put('cBefore',{settings:beforeKey(v),added:false})
     })
@@ -351,7 +354,7 @@ export function liveReads(source) {
     // Only the named, freshly appeared tables of that installation qualify.
     if(!t&&row.requires==='table'&&tables.includes(table)) {
       const j=store.get('installation')
-      if(j?.status==='started'&&j.binding===fingerprint(current(io))&&
+      if(j?.status==='started'&&recordBinding(j)===fingerprint(current(io))&&
         j.rows.some(x=>x.name===table)&&!j.before.table.some(x=>x.name===table)) {
         const found=(await read('tables')).filter(x=>x.LogicalName===table)
         if(found.length===1&&!j.before.table.some(x=>x.id===found.at(0).MetadataId)&&equal(j,store.get('installation')))
@@ -387,14 +390,14 @@ export function liveReads(source) {
     need(established,'DEST_NOT_CONFIRMED')
     if(forUser) {
       const key=[v.PA_ADMIN_OBJECT_ID,v.PA_MEMBER_OBJECT_ID,v.LT_C_OBJECT_ID].at(index)
-      need(key,'ACCOUNT')
+      need(key,'ACCOUNT',letter)
       const people=await databaseUsers()
       s.user=people.find(x=>x.directory===key.toLowerCase())?.user
-      matches(s.user&&(!store.get('pins')||current(io).accounts[letter].user===s.user))
+      matches(s.user&&(!store.get('pins')||current(io).accounts[letter].user===s.user),letter)
     }
     if(name==='teamRoles') {
       const teams=await request('A','teams',v,s)
-      matches(teams.some(x=>x.teamid===team))
+      matches(teams.some(x=>x.teamid===team),letter)
       s.team=team
     }
     if(['privilege','row'].includes(row.requires)) {
@@ -435,19 +438,19 @@ export function liveReads(source) {
     return {...inventoryRows,app,connection,sharing}
   }
   async function roleState(actor) {
-    need(['B','C'].includes(actor),'ACCOUNT')
+    need(['B','C'].includes(actor),'ACCOUNT',actor)
     const rolePins=current(io)
     const roleFacts=approvedList(io,false).roleFacts
-    need(roleFacts?.directory?.[actor]==='none'&&array(roleFacts.base)&&roleFacts.base.length,'ROLE_STATE')
+    need(roleFacts?.directory?.[actor]==='none'&&array(roleFacts.base)&&roleFacts.base.length,'ROLE_STATE',actor)
     const profile=await session(actor)
-    matches(profile.user===rolePins.accounts[actor].user&&profile.unit===roleFacts.unit)
+    matches(profile.user===rolePins.accounts[actor].user&&profile.unit===roleFacts.unit,actor)
     const ledger=store.get('ledger')??[]
     const fixtures=ledger.filter(x=>x.kind==='row'&&x.fixture===true&&!x.removed&&!x.unconfirmed)
     need(fixtures.length===5&&new Set(fixtures.map(x=>x.id)).size===5&&
       tables.every((table,i)=>fixtures.filter(x=>x.name===table).length===(i?2:1)),'READ_NOT_DUE')
     const direct=await read('direct',{letter:actor})
     for(const role of direct.filter(x=>x.name.startsWith('Talon ')))
-      need(ledger.some(x=>x.kind==='role'&&!x.removed&&!x.unconfirmed&&x.id===role.roleid&&x.name===role.name),'ROLE_STATE')
+      need(ledger.some(x=>x.kind==='role'&&!x.removed&&!x.unconfirmed&&x.id===role.roleid&&x.name===role.name),'ROLE_STATE',actor)
     const teams=[],shares=[],rights={}
     for(const {teamid} of await read('teams',{letter:actor})) {
       const roles=await read('teamRoles',{letter:actor,team:teamid})
@@ -464,18 +467,18 @@ export function liveReads(source) {
       rights[table]=tableRights
       for(const [key,right] of Object.entries(rightNames)) {
         const found=Privileges.filter(x=>x.PrivilegeType===right)
-        need(found.length===1,'RIGHTS_INCOMPLETE')
+        need(found.length===1,'RIGHTS_INCOMPLETE',actor)
         const id=found.at(0).PrivilegeId
         const answer=await read('RetrieveUserPrivilegeByPrivilegeId',{letter:actor,table,right}).catch(error=>{
-          if(['FORM','REQUEST','NOT_ON_READ_LIST'].includes(error.code)) throw new Refusal('RIGHTS_INCOMPLETE')
+          if(['FORM','REQUEST','NOT_ON_READ_LIST'].includes(error.code)) throw new Refusal('RIGHTS_INCOMPLETE',actor)
           throw error
         })
-        const depth=effectiveDepth(answer,id)
-        need(['Basic','Global','none'].includes(depth)&&!(depth==='none'&&summary.includes(id)),'RIGHTS_INCOMPLETE')
+        const depth=effectiveDepth(answer,id,actor)
+        need(['Basic','Global','none'].includes(depth)&&!(depth==='none'&&summary.includes(id)),'RIGHTS_INCOMPLETE',actor)
         if(depth!=='none') tableRights[key]=depth==='Basic'?'own':'all'
       }
       for(const p of Privileges)
-        need(Object.values(rightNames).includes(p.PrivilegeType)||!summary.includes(p.PrivilegeId),'RIGHTS_INCOMPLETE')
+        need(Object.values(rightNames).includes(p.PrivilegeType)||!summary.includes(p.PrivilegeId),'RIGHTS_INCOMPLETE',actor)
     }
     matches(equal(rolePins,current(io))&&equal(ledger,store.get('ledger'))&&equal(roleFacts,approvedList(io,false).roleFacts))
     return {actor,base:roleFacts.base,unit:profile.unit,directory:roleFacts.directory[actor],complete:true,
@@ -523,7 +526,7 @@ export function liveReads(source) {
       const identityPins=current(io)
       const details=await source.details(letter)
       const fresh=await identity(letter,identityPins.values,identityPins.destination.organisation)
-      matches(details.directory===identityPins.accounts[letter].directory&&fresh.user===identityPins.accounts[letter].user)
+      matches(details.directory===identityPins.accounts[letter].directory&&fresh.user===identityPins.accounts[letter].user,letter)
       return {...details,...fresh}
     },
     roleState,readTables,inventoryNow,list:inventoryNow,apps:async()=>(await inventoryNow()).app})
@@ -556,12 +559,12 @@ export function liveIO(disk,profiles) {
     const s=await browser.observe(letter,tab)
     const identity=await io.identityAtPage(letter)
     matches(equal(s,await browser.observe(letter,tab))&&s.directory===identity.directory&&
-      s.environment===identity.environment&&s.tenant===identity.tenant)
+      s.environment===identity.environment&&s.tenant===identity.tenant,letter)
     return {...identity,...s}
   }
   async function outside(letter) {
     const s=await browser.observePlayer(letter)
-    need(s.profile===letter&&s.app&&s.matched&&s.commit,'PAIRING')
+    need(s.profile===letter&&s.app&&s.matched&&s.commit,'PAIRING',letter)
     return s
   }
   return Object.assign(io,{profileIO,observe,outside,proof:()=>outside('A'),
@@ -595,20 +598,21 @@ export async function abandonLocal(io) {
     if(!leftKinds.size&&io.store.get('pins')) leftKinds.add('check the bound inventory')
     const reasons=[...leftKinds]
     io.store.put('owed',{ledger,reasons,remote:reasons.length?'owed':'nothing made yet'})
-    let refused=false
+    let refused=false,failedProfile
     for(const letter of entries) {
       if(!['A','B','C'].includes(letter)){refused=true;continue}
       if(disk.list().includes(letter)) {
         try {disk.remove(letter)}catch(e){
           if(e.code!=='NOT_MADE_HERE') throw e
+          failedProfile??=letter
           refused=true
         }
       }
     }
     const left=disk.list()
     io.store.put('profileListing',profileRecord(left.filter(x=>entries.includes(x)&&['A','B','C'].includes(x))))
-    need(!refused&&left.every(x=>entries.includes(x)),'NOT_MADE_HERE')
-    need(!left.length,'REMOVAL_INTERRUPTED')
+    need(!refused&&left.every(x=>entries.includes(x)),'NOT_MADE_HERE',failedProfile)
+    need(!left.length,'REMOVAL_INTERRUPTED',left.at(0))
     return {status:'DONE',line:reasons.length?'Local profiles removed. Clean-up owed for '+reasons.join(', ')+'.':
       'Local profiles removed. Nothing made yet.'}
   })
@@ -627,7 +631,7 @@ export async function documentedRequest(io,name,t,view,wire) {
   const a=requestPins.accounts.A,d=requestPins.destination
   need(view?.profile==='A'&&view.directory===a.directory&&view.control===a.directory&&
     view.user===a.user&&view.tenant===d.tenant&&view.environment===d.environment&&
-    view.organisation===d.organisation&&view.surface==='work'&&view.settled===true&&!view.interrupted,'ACCOUNT')
+    view.organisation===d.organisation&&view.surface==='work'&&view.settled===true&&!view.interrupted,'ACCOUNT','A')
   const kind=['switch on','switch off'].includes(name)?'flow':name==='set rights'?'role':name.split(' ').at(1)
   const s={url:d.url,name:t.name}
   const existing=()=>io.store.get('ledger')?.some(x=>x.kind===kind&&x.id===t.id&&x.name===t.name&&!x.removed&&!x.unconfirmed)
@@ -654,11 +658,11 @@ export async function documentedRequest(io,name,t,view,wire) {
     need(assignedRole,'TARGET')
     if(name==='make role') {
       const who=await io.read('WhoAmI')
-      matches(who.UserId===a.user&&who.OrganizationId===d.organisation)
+      matches(who.UserId===a.user&&who.OrganizationId===d.organisation,'A')
       s.unit=who.BusinessUnitId
     }
     if(row.slots.includes('user')) {
-      need(['B','C'].includes(t.letter),'ACCOUNT')
+      need(['B','C'].includes(t.letter),'ACCOUNT',t.letter)
       const {letter}=t
       s.user=requestPins.accounts[letter].user
     }
@@ -730,7 +734,7 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
   }
   const requireSign=(a,both=true)=>{
     const signed=visitStore.get('signins')?.[a]
-    need(signed&&recordMaker(signed)===stamp(a)&&(!both||recordData(signed)===stamp(a)),'SIGNIN_NEEDED')
+    need(signed&&recordMaker(signed)===stamp(a)&&(!both||recordData(signed)===stamp(a)),'SIGNIN_NEEDED',a)
   }
   if(op==='signin'||data) {
     accountIndex(letter)
@@ -776,10 +780,10 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
   await io.session('A')
   const before=await io.inventoryNow(true)
   const p=letter==='A'?admin:await open(letter,options)
-  need(await observePages(io,letter)>0,'FORM')
+  need(await observePages(io,letter)>0,'FORM',letter)
   const identity=await io.session(letter)
   const users=await io.databaseUsers()
-  matches(users.some(x=>x.directory===identity.directory&&x.user===identity.user))
+  matches(users.some(x=>x.directory===identity.directory&&x.user===identity.user),letter)
   for(const name of ['direct','RetrieveUserPrivileges']) await io.read(name,{letter})
   for(const team of await io.read('teams',{letter})) await io.read('teamRoles',{letter,team:team.teamid})
   const observedInventory=await io.inventoryNow(true)
@@ -820,7 +824,10 @@ async function command(argv) {
     // Never replace an in-flight refusal. A close required before local
     // removal still stops that operation immediately.
     if(refused) return log(outcome('FAILED',error instanceof Refusal?error.code:'INTERNAL',letter))
-    if(!completed) throw error
+    if(!completed) {
+      if(error instanceof Refusal) error.letter??=letter
+      throw error
+    }
     // Direct callers receive the original error. Only this dispatcher can
     // supply a completed outcome for the command line to print alongside it.
     const failure=Object.isExtensible(error)&&!('completion' in error)?error:new Error('INTERNAL')
@@ -882,7 +889,7 @@ async function command(argv) {
       await close()
       return local.removeLocal(row)
     }
-    if(typeof removalReady(io,row.kind,row)!=='string') throw new Refusal('HIS_CLICK')
+    if(typeof removalReady(io,row.kind,row)!=='string') throw new Refusal('HIS_CLICK',row.kind==='sharing'?row.name:row.account)
     await change(op==='off'?'switch off':'delete made',row,ticket)
   }
   io.makeRole=async (role,existing)=>{
@@ -900,7 +907,7 @@ async function command(argv) {
       await open(a)
       const s=await io.session(a)
       matches(s.directory===checkedPins.accounts[a].directory&&s.user===checkedPins.accounts[a].user&&
-        s.organisation===checkedPins.destination.organisation&&s.tenant===checkedPins.destination.tenant)
+        s.organisation===checkedPins.destination.organisation&&s.tenant===checkedPins.destination.tenant,a)
     }
     matches(equal(checkedPins,current(io)))
   }
@@ -915,7 +922,7 @@ async function command(argv) {
     {
       if(!localOnly) {
         const a=await io.session('A')
-        matches(a.user===current(io).accounts.A.user&&a.organisation===current(io).destination.organisation)
+        matches(a.user===current(io).accounts.A.user&&a.organisation===current(io).destination.organisation,'A')
         await checkMaker(io,'A')
       }
       if(op==='send') return await io.command(...args)
@@ -940,7 +947,7 @@ async function command(argv) {
         const driver=await driverIO(io,change)
         const result=await round(driver,false)
         const status=result.status??(result.code==='OK'?'DONE':result.failed||result.code==='SENT_UNCONFIRMED'?'FAILED':'STOPPED')
-        return {status,code:result.code,line:result.line??outcome(status,result.code,result.letter,result.results?.length)}
+        return {status,code:result.code,cleanupLine:result.cleanupLine,line:result.line??outcome(status,result.code,result.letter,result.results?.length)}
       }
     }
     return {status:'DONE',code:'OK'}
@@ -960,6 +967,7 @@ if(import.meta.main) {
     if(result.line) log(result.line)
     else if(!result.code||!['send','kit','round'].includes(process.argv.at(2))||['propose','partial'].includes(process.argv.at(3)))
       log(outcome(result.status,result.code??'OK',result.letter??account))
+    if(result.cleanupLine) log(result.cleanupLine)
     process.exitCode=result.status==='DONE'?0:1
   }
   Promise.resolve().then(()=>command(process.argv.slice(2))).then(print).catch(e=>{
@@ -1040,7 +1048,7 @@ async function driverIO(io,change) {
       for(const a of actors) {
         pages[a]??=practicePage(()=>start(a),async()=>{
           checkPairing(current(io),a,location(),await io.outside(a))
-        })
+        },a)
         await pages[a].start()
       }
     },

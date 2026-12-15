@@ -1,6 +1,6 @@
 import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
-import { recordMaker,need,tables,connectionId } from './limits-lib.mjs'
+import { Refusal,recordMaker,need,tables,connectionId } from './limits-lib.mjs'
 
 const db='Microsoft Dataverse',teams='Microsoft Teams'
 const connectors=[db,teams,'Office 365 Outlook','Notifications']
@@ -142,6 +142,7 @@ export async function runFlow(io,approved,fn) {
   await io.preflight?.()
   requireFlow(sheet,await io.read(),await io.bindings())
   need(equal(io.target,target),'TARGET')
+  let failed=false,primary
   try {
     await change(io,'switch on')
     await confirmed(io,true)
@@ -149,10 +150,31 @@ export async function runFlow(io,approved,fn) {
     requireFlow({...sheet,state:'on'},active,await io.bindings())
     need(equal(io.target,target),'TARGET')
     return await fn(active)
-  } finally { await stop(io) }
+  } catch(error) {
+    failed=true
+    primary=error
+    throw error
+  } finally {
+    try {await stop(io)}
+    catch(error) {
+      // Never let cleanup replace an earlier refusal. Keep only the
+      // checked outcome fields for the separate switch-off report.
+      const cleanup=new Refusal(error instanceof Refusal?error.code:'INTERNAL',error?.letter??'A')
+      cleanup.status='FAILED'
+      if(!failed) {
+        cleanup.switchOffOwed=true
+        throw cleanup
+      }
+      if(Object.isExtensible(primary)) primary.switchOffFailure=cleanup
+      else {
+        const failure=new Refusal(primary instanceof Refusal?primary.code:'INTERNAL',primary?.letter)
+        throw Object.assign(failure,{status:primary?.status,cause:primary,switchOffFailure:cleanup})
+      }
+    }
+  }
 }
 export function flowEvidence(sheet,starter,results) {
-  need(['B','C'].includes(starter)&&Array.isArray(results),'AUTHORITY')
+  need(['B','C'].includes(starter)&&Array.isArray(results),'AUTHORITY',starter)
   const msg=sheet.kind==='message'
   const outcomes=results.map(r=>{
     const name=msg?r.sender:recordMaker(r)
@@ -181,11 +203,11 @@ export function connections(ledger,live) {
   for(const [account,connector] of [['A',db],[sender.at(0).account,teams],['B',db],['C',db]]) {
     const found=rows.filter(x=>x.name===connector&&x.account===account)
     const code=account==='A'?'CONNECTION':'CALLER_AUTHORITY'
-    need(found.length===1,code)
+    need(found.length===1,code,account)
     const x=found.at(0)
     need(connectionId(x.id)&&!approved.some(y=>x.id===y.id)&&live?.filter(y=>y.id===x.id).length===1&&
-      live.some(y=>y.id===x.id&&y.name===connector&&y.account===account),code)
-    need(x.approvedBy==='owner'&&Number.isFinite(Date.parse(x.approvedAt))&&x.profile===account,'APPROVAL')
+      live.some(y=>y.id===x.id&&y.name===connector&&y.account===account),code,account)
+    need(x.approvedBy==='owner'&&Number.isFinite(Date.parse(x.approvedAt))&&x.profile===account,'APPROVAL',account)
     approved.push({connector,id:x.id,account,approvedAt:x.approvedAt,approvedBy:x.approvedBy})
   }
   return approved
@@ -392,18 +414,18 @@ export function flowCodec(facts,firstProcedure=false) {
 }
 
 export function checkConnection(letter,name,row) {
-  need(row?.account===letter,'CALLER_AUTHORITY')
-  need([db,teams].includes(name)&&row.name===name&&connectionId(row.id),'CONNECTION')
+  need(row?.account===letter,'CALLER_AUTHORITY',letter)
+  need([db,teams].includes(name)&&row.name===name&&connectionId(row.id),'CONNECTION',letter)
 }
 export async function waitConnections(io,observe) {
   const ledger=()=>io.store.get('ledger')??[]
   const sender=io.store.get('sheet:M1')?.connections.find(x=>x.connector===teams)?.account??'A'
-  need(['A','C'].includes(sender),'CALLER_AUTHORITY')
+  need(['A','C'].includes(sender),'CALLER_AUTHORITY',sender)
   for(const [letter,name] of [['A',db],[sender,teams],['B',db],['C',db]]) {
     if(ledger().some(x=>x.kind==='connection'&&x.name===name&&x.account===letter&&!x.removed)) continue
     await observe(letter,name)
     await io.recheck()
-    need(ledger().some(x=>x.kind==='connection'&&x.name===name&&x.account===letter&&!x.removed),'APPROVAL')
+    need(ledger().some(x=>x.kind==='connection'&&x.name===name&&x.account===letter&&!x.removed),'APPROVAL',letter)
   }
   return connections(ledger(),(await io.inventoryNow()).connection)
 }
