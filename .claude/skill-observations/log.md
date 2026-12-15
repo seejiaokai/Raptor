@@ -3650,3 +3650,17 @@ name the files, and make any other file a question, not an edit.
 **Issue:** the helper script rewrote a reader's file reads to absolute addresses and then repaired the closing bracket with a pattern written for a loop variable named `f`. A reader who named it `n` got a line with the bracket in the wrong place — a read that would have failed for a reason unrelated to the finding. It was caught only because the script prints every rewritten import and read line and the chat looked at them.
 **Suggested improvement:** in the bring-proofs step, after the rewrite, parse the file (`node --check`) and run it once, and treat any failure whose message is a syntax or module error as the script's, not the finding's; better, rewrite by a path resolver (an import hook) rather than by text patterns.
 **Principle:** a text rewrite proves nothing about the cases it was not written for; check its output mechanically before a failing test is counted as evidence.
+
+### Observation 1376: A builder run started in the background dies with the chat that started it
+
+**Status:** OPEN
+**Date:** 15 Dec 26
+**Session context:** [DB-LIMITS-TEST], chat 416 continuing chat 412 (numbered past every branch's log, highest 1375)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the handoff block's "Running when written" line
+
+**Issue:** Chat 412 handed off while a Codex build (Order 6a.10) ran as one of its own background commands, and wrote "wait for the report". When the chat closed, the build process was killed mid-run: no report, the log cut off, half the final checks undone. The next chat found an empty report and no running process, and had to work out that the run was dead, not slow, before resuming the same Codex session by its thread id.
+**Suggested improvement:** In session-handoff's step for work still running: name whose process it is; if it is this chat's own background command, say it stops when this chat closes, and give the resume command (for Codex: `codex exec resume <thread id>` from the same folder, with the same model and sandbox settings, the thread id read from the log's first line). Better still, hand off only after the run finishes, or start long builder runs detached from the chat.
+**Principle:** A handoff that says "wait for X" must also say whether X can outlive the chat writing it, and how to restart X if it did not.
+
