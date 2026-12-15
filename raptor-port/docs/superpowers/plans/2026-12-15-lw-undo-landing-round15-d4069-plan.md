@@ -103,6 +103,8 @@ Leave lives in two kinds of record, so there are two seats. Both call one helper
 
 ---
 
+**The refused bid named in the Placed / Refused line (his D4113, 15 Dec 26 — look only).** The bid window's line names the refused bid's leave — "Refused LL · Saber · Mon 5 Jan, 09:15" — so the window says what was refused whether or not the note shows; the words as he approves them on the note's mock-up page; built in step 5 with the note; a browser test names D4113.
+
 ## 4. The one-line note in the bid window (D4069, D4110)
 
 **Its words and look are not in this plan.** They come from the mock-up Astra is drawing on the real bid window, reviewed by a fresh Astra session (D4110), for his approval. The build of the note **waits for his approved picture** (D1625). Once approved, the picture is the drawing of record and the drawing check runs against it at both sizes (D1494).
