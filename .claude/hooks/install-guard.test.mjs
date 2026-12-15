@@ -236,6 +236,19 @@ cases(app, [
   "cat <<'EOF' | git commit -F -\nnpm ci\nEOF", "echo 'cd ../real && npm ci' | bash",
 ], false);
 
+// Bash finishes reading options and their values before choosing the -c script.
+cases(app, [
+  ...['-euo pipefail -c', '-eo pipefail -c', '-xo pipefail -c', '-oe pipefail -c',
+    '-co pipefail', '-c -o pipefail', '-eO extglob -c', '-coO pipefail extglob', '-c -e', '-c --']
+    .map(flags => 'bash ' + flags + " 'npm ci'"),
+  "bash <<<'npm ci'", "bash<<<'npm ci'",
+], true);
+cases(app, [
+  'bash script.sh npm ci', 'bash -x script.sh', 'bash -o pipefail script.sh',
+  "bash -o pipefail -c 'npm run build'", "bash -c -e 'npm test' 'npm ci'",
+  "bash<<<'npm test'", "bash -c cat <<<'npm ci'", "echo \"bash<<<'npm ci'\"",
+], false);
+
 cases(copy, [
   'for d in raptor-port; do (cd $d && npm ci); done',
   'if true; then (cd raptor-port && npm ci); fi', '! (cd raptor-port && npm ci)',

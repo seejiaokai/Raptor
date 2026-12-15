@@ -168,7 +168,8 @@ function heredocs(command, bodies) {
 // punctuation survives intact, so undo the marks before looking inside them.
 const OPEN = '\x01', CLOSE = '\x02', BLOCK = '\x03', HERE_STRING = '\x05';
 const unmark = s => s.replaceAll(OPEN + ' ', '').replaceAll(' ' + CLOSE, '')
-  .replaceAll(';' + BLOCK + '{;', '{').replaceAll(';' + BLOCK + '};', '}').replaceAll(HERE_STRING, '<<<');
+  .replaceAll(';' + BLOCK + '{;', '{').replaceAll(';' + BLOCK + '};', '}')
+  .replaceAll(' ' + HERE_STRING + ' ', '<<<').replaceAll(HERE_STRING, '<<<');
 
 // In PowerShell a condition or argument can itself run a command. Read the
 // innermost words first, leaving an unknown value in the surrounding command.
@@ -202,8 +203,9 @@ function* expressions({ w, q }) {
 }
 
 function* steps(command, tool, ps, bodies) {
-  // Keep <<< distinct from a heredoc, including inside a quoted script.
-  let marked = heredocs(command.replaceAll('<<<', HERE_STRING), bodies)
+  // Even in bash<<<'script', <<< is a separate word. Inside quotes the
+  // spaces survive parsing, so unmark removes them with the marker.
+  let marked = heredocs(command.replaceAll('<<<', ' ' + HERE_STRING + ' '), bodies)
     .replaceAll('(', '(' + OPEN + ' ').replaceAll(')', ' ' + CLOSE + ')');
   if (ps) marked = marked.replace(/[{}]/g, ';' + BLOCK + '$&;');
   for (const step of parse(marked, tool)) {
@@ -266,6 +268,7 @@ function shellScript(name, args, bodies, piped) {
   const ps = /^(powershell|pwsh)/i.test(name);
   const cmd = /^cmd/i.test(name);
   const tool = ps ? 'PowerShell' : 'Bash';
+  let sawC = false;
   for (let i = 1; i < args.length; i++) {
     const arg = args[i];
     if (arg.startsWith(DOC)) return { tool, text: bodies[Number(arg.slice(1))] };
@@ -276,9 +279,14 @@ function shellScript(name, args, bodies, piped) {
       if (/^-(executionpolicy|inputformat|outputformat|windowstyle|workingdirectory|version)$/i.test(arg)) i++;
     } else if (cmd && /^\/\/?c$/i.test(arg)) return { tool, text: args.slice(i + 1).join(' ') };
     else if (!cmd && arg === '<<<') return { tool, text: args[i + 1] };
-    else if (!cmd && /^(?:[-+][oO]|--rcfile|--init-file)$/.test(arg)) i++;
-    else if (!cmd && /^-[a-z]*c[a-z]*$/.test(arg)) return { tool, text: args[i + 1] };
-    else if (!cmd && !arg.startsWith('-')) return {};
+    else if (!cmd && /^[-+][a-zA-Z]+$/.test(arg)) {
+      // Each o or O takes a value, even in -euo or -co. The script
+      // follows all the options, including any that come after -c.
+      if (arg[0] === '-' && arg.includes('c')) sawC = true;
+      i += (arg.match(/[oO]/g) || []).length;
+    } else if (!cmd && /^(--rcfile|--init-file)$/.test(arg)) i++;
+    else if (!cmd && sawC && arg === '--') return { tool, text: args[i + 1] };
+    else if (!cmd && !arg.startsWith('-')) return sawC ? { tool, text: arg } : {};
   }
   return ps || cmd ? {} : { tool, text: piped };
 }
