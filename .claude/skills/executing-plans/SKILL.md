@@ -37,7 +37,8 @@ For each task:
 1. Mark as in_progress
 2. Follow each step exactly (plan has bite-sized steps)
 3. Run verifications as specified
-4. Mark as completed
+4. If the plan marks this task for review, request code review (requesting-code-review) and fix what it finds before the next task (D4054, D4082)
+5. Mark as completed
 
 A step that says "each of these N sites" is a pointer, not the scope: re-derive
 the full set with an exhaustive read-only sweep before building, and enforce
