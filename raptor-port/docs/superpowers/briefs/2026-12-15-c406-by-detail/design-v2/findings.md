@@ -231,3 +231,28 @@ a line on each such day. D4136, D4137, D4138: design Q3, Q5, Q8 as built. D4139:
 | D4133's rule sentence and D4139's "undoing a publish gives 1 new" meet on a publish and its Undo | design §3.5, §13 "For the host to confirm" — D4139 taken for a publish |
 | R7 (a used signature stays not NEW after an Unpublish) is accepted by D4139 only where the signatures had been marked seen | design §13, R7 — still Fable's |
 | D4133 says nothing of a Redo after an unseen change and its Undo, nor of a publish's Redo after a marked Undo | design §13, R25, R26; tests T-Q3, T-U5 |
+
+## After his D4141, D4142 and D4143 (16 Dec 26) — what they change above
+
+D4141 (his own answer to J1): a change to an input is listed on the day the input is on now, with a quiet note under
+it saying where the input was, and not on the day it left; the move's own line stays on both days; the note stays
+after NEW goes; its words are not settled. D4142: for everyone, seen or not. D4143: the input's whole history, the
+filing too.
+
+| Finding above | What the rulings do to it |
+|---|---|
+| "Where the reads disagreed" — the window's list for a moved input (Opus 10: tell him the list is cut; Fable 6: keep the list); the D4079 table's first row, "the list is still not cut — it is widened by one rule" | **Reversed by his ruling.** The list is cut for an input's line: it asks the count's one day test and nothing else (design §6.3). R21 and J1 are closed; tests T-D1, T-D16 to T-D23. |
+| "Found while revising for D4079" — the window finds a moved input's lines through the live input, so a moved-then-deleted input needed a widening | **Replaced.** The list no longer asks the live input for an input's line, so no widening is needed (design §6.3 rule 2; T-D9). |
+| "Found while revising for D4079" — a leave moved in part reads low on the days that stayed (R18, §7.3) | **Closed, by a change to the placing rule (Fable's reading, R35).** With the list cut, the old rule would have taken the line out of the history of days the leave never left — the gap Astra's view named. Where a line is now is its own days, less the days each later move left, plus the days each reached (design §3.1 rule 3, §7.1; H-16 (l), T-D17). It changes a count D4079's design gave. |
+| "Found while revising for D4079" — a followed line keeps the words it was written with, naming the old date | **Still for the host to show him — now with the note under it** (design §5.1). |
+
+**Found while revising for D4141, not in any read**
+
+| What | Where it went |
+|---|---|
+| Today's list takes any line whose own dates touch the day (**checked:** `elogRowsForDates`), so the old day would go on listing a followed line unless the list's own rule changes | design §4, §6.3; plan step 3c |
+| The History button's test (`chgDayHasLines`) reads the live inputs; left alone it could part from the list | design §6.3 rule 6, R34; test T-D22 |
+| The war's "moved" line names the days left and the days the moved piece landed on, never the days of a piece that stayed (**checked:** `warInputLines`, read not run) | design §3.1 rule 3; plan step 2.1 item 8 (BLOCKED if the line differs) |
+| After two moves the first move's line is listed on the day it left and the day the meeting is on now — the middle day lists only the move away | design §6.3 rule 3, R34; test T-D7 |
+| The note is new on screen: its picture and words come before its drawing is built; where a line is listed does not wait | design §5.1; plan "Open, and not built ahead" |
+| D3501 ("every line of the window stays") and D4073 ("changes the heading's count alone") beside D4141 | design §13 "For the host to confirm" — said, not settled |
