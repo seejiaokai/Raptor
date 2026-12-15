@@ -335,6 +335,15 @@ work account is registered on this PC, D4051).
   and session details whose tenant and directory id are the private file's for that profile's letter (for B and C
   the complete settings, which exist by his step 6). That check lets the first look or the observe pass go on and
   nothing else; no change passes on it.
+  **How he gets in and out (chat 408, after the 6a read — Opus 4, Fable H1, security M2):** a `signin <letter>`
+  command opens the profile, enters sign-in mode before its first navigation, opens the maker page, waits for him,
+  and leaves by the limited check before the bindings exist, by the full check after; `first-look` and `bind` require
+  its record. **The database's own sign-in** is a second, separate step, `signin-data <letter>`, allowed only after
+  the first look has confirmed the database's address: inside it the one change that may pass is Microsoft's sign-in
+  reply to the **confirmed** data origin, unrecorded. **His connection approvals (§11 step 8)** are his clicks too:
+  inside one, a change to a host on a short his-click list in the lists record (empty until 6b names the addresses,
+  each read by the security reader) passes unrecorded, and the inventory after must show exactly the one expected
+  connection, by the expected account. Nothing else changes outside his click.
 - **Second layer:** the browser's own list of requests, which does show each redirect hop, is compared with what the
   guard passed. A request the guard never passed, or a host off the lists: FAILED "tell him", the session closed. This
   sees a hop after it left; the rules above are what stop one.
@@ -1415,6 +1424,14 @@ round, so a bare "B" could have opened the route he did not choose. The file the
 - **the method in words** — exactly "the documented interface" or "clicking" — written by the Opus chat from
   reading his answer against that question;
 - which kinds it covers — roles, flows and removal together, or it is incomplete.
+
+**What his "A" covers — D4100's rule sentence (chat 408, after the security reader's M3 and Fable's L6):** three
+things only — **the practice roles, the Teams flow (M1) and removal at the end**. The gate file's word "flows" means
+the Teams flow alone. The app-started data flows (C3's grouped save, and C1's if its earlier routes fail) are made,
+edited and switched **by clicking, as D4041 stands**: their make and switch are captured 6c rows, never a documented
+change; their removal at the end is covered by his "A" and goes by the documented delete. `decideRoute` takes the
+target, and a documented flow change for any flow but `Talon M1` is `ROUTE_CLOSED`. Widening this to the data flows
+would be a new question for him.
 
 The guard opens the documented route — lets a group-1 **change** pass — only when **all** of these hold: the
 question's digest is the put question's; the method in words is "the documented interface"; his literal answer,
