@@ -62,7 +62,7 @@ export function prepare(w,origin=maker) {
 const base=url+'/api/data/v9.2/'
 export const values={url,environment:id(1),role:id(21),flow:id(22),table:id(23),logical:'talon_item',
   collection:'talon_items',row:id(24),team:id(25),unit:id(9),user:id(11),privilege:id(26),
-  solution:id(27),publisher:id(28),name:'Talon own',rights:[{PrivilegeId:id(26),Depth:'Basic'}],
+  solution:id(27),solutionName:'sample',publisher:id(28),name:'Talon own',rights:[{PrivilegeId:id(26),Depth:'Basic'}],
   definition:JSON.stringify({properties:{definition:{actions:{}},connectionReferences:{}}})}
 const get=(path,origin=base)=>({url:origin+path,method:'GET',headers:{},body:null})
 const create=(path,data)=>({method:'POST',url:base+path,headers:{'content-type':'application/json'},body:JSON.stringify(data)})
@@ -84,6 +84,8 @@ export const fixtures={
   publishers:get('publishers?$select=publisherid,uniquename,customizationprefix'),
   roles:get('roles?$select=roleid,name'),
   workflows:get('workflows?$select=workflowid,name,statecode&$filter=category%20eq%205'),
+  practiceRows:get('talon_items'),
+  practiceOne:get('talon_items?$filter=talon_itemid%20eq%20'+id(24)),
   flow:get(flow+'?$select=workflowid,name,category,statecode,clientdata'),
   pluginassemblies:get('pluginassemblies?$select=pluginassemblyid,name'),
   direct:get(user+'systemuserroles_association?$select=roleid,name'),
@@ -98,7 +100,8 @@ export const fixtures={
   'delete role':remove(roles),
   'give role':create(user+'systemuserroles_association/$ref',{'@odata.id':base+roles}),
   'remove role':remove(user+'systemuserroles_association('+id(21)+')/$ref'),
-  'make flow':create('workflows',{name:'Talon own',category:5,type:1,primaryentity:'none',clientdata:values.definition}),
+  'make flow':{...create('workflows',{name:'Talon own',category:5,type:1,primaryentity:'none',clientdata:values.definition}),
+    headers:{'content-type':'application/json','mscrm.solutionuniquename':'sample'}},
   'edit flow':update(flow,{clientdata:values.definition}),
   'switch on':update(flow,{statecode:1}),
   'switch off':update(flow,{statecode:0}),
@@ -119,6 +122,7 @@ export const answers={
   publishers:{value:[{publisherid:id(28),uniquename:'sample',customizationprefix:'talon'}]},
   roles:{value:[{roleid:id(21),name:'Talon own'}]},
   workflows:{value:[{workflowid:id(22),name:'Talon sample',statecode:0}]},
+  practiceRows:{value:[]},practiceOne:{value:[]},
   flow:{workflowid:id(22),name:'Talon sample',statecode:0,category:5,clientdata:values.definition},
   pluginassemblies:{value:[{pluginassemblyid:id(29),name:'sample'}]},
   direct:{value:[]},teams:{value:[{teamid:id(25)}]},teamRoles:{value:[]},

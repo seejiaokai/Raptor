@@ -140,6 +140,11 @@ function checked(name,result,s) {
   } else if(name==='RetrieveSharedPrincipalsAndAccess') {
     form(array(result.PrincipalAccesses)&&result.PrincipalAccesses.every(x=>string(x?.AccessMask)&&
       [x.Principal?.systemuserid,x.Principal?.teamid,x.Principal?.organizationid].filter(guid).length===1))
+  } else if(name==='practiceRows'||name==='practiceOne') {
+    form(array(result.value)&&result.value.every(x=>guid(x?.[s.logical+'id'])&&
+      string(x.talon_title)&&string(x.talon_contents)&&guid(x._createdby_value)&&
+      (s.logical===tables[0]||guid(x._ownerid_value)&&guid(x._talon_dayid_value))&&
+      Number.isSafeInteger(x.versionnumber)&&x.versionnumber>0&&(!s.row||s.row===x[s.logical+'id'])))
   } else if(name==='flow') {
     form(result.workflowid===s.flow&&result.category===5&&[0,1,2].includes(result.statecode)&&string(result.name))
     let body
@@ -198,7 +203,16 @@ export function liveReads(source) {
     if(letter==='A') established=structuredClone(result)
     return result
   }
-  async function request(letter,name,v,slots={}) {
+  // The two race participants can require the admin's independent
+  // reads concurrently. A profile has just one pending read slot.
+  const reading=new Map()
+  function request(letter,name,v,slots={}) {
+    const start=()=>requestPages(letter,name,v,slots)
+    const value=(reading.get(letter)??Promise.resolve()).then(start)
+    reading.set(letter,value.then(()=>{},()=>{}))
+    return value
+  }
+  async function requestPages(letter,name,v,slots) {
     const row=Object.hasOwn(rows,name)&&rows[name]
     need(row?.host==='data'&&row.method==='GET','NO_SHAPE')
     const wire=shape(name,{...slots,url:v.LT_ORG_URL})
@@ -211,8 +225,10 @@ export function liveReads(source) {
       hostKind(io,wire.url,false,initial)
       need(!seen.has(wire.url),'FORM')
       seen.add(wire.url)
-      const result=checked(name,await source.ask(letter,name,{...wire},slots),slots)
+      const raw=await source.ask(letter,name,{...wire},slots)
       sameSettings(v)
+      if(name==='practiceOne'&&raw===403&&seen.size===1&&letter!=='A') return 'privilege'
+      const result=checked(name,raw,slots)
       if(!array(result.value)) {
         form(!Object.keys(result).some(k=>/nextlink/i.test(k)))
         return result
@@ -274,6 +290,10 @@ export function liveReads(source) {
       need(t,'READ_NOT_DUE')
       s.table=t.id
       s.logical=t.name
+      if(row.requires==='practice') {
+        need(ledger.some(x=>x.kind==='row'&&x.id===id&&x.name===table&&!x.unconfirmed),'READ_NOT_DUE')
+        s.row=id
+      }
       if(row.requires==='row') s.row=target('row',x=>x.fixture===true&&x.name===table&&x.id===id)?.id
     }
     need(row.requires!=='flow'||s.flow,'READ_NOT_DUE')
@@ -300,6 +320,17 @@ export function liveReads(source) {
         need(found.length===1,'READ_NOT_DUE')
         s.privilege=found[0].PrivilegeId
       }
+    }
+    if(['practiceOne','practiceRows'].includes(name)) {
+      const meta=await request('A','EntityDefinitions',v,s)
+      need(meta.EntitySetName===table+'s','FORM')
+      s.collection=meta.EntitySetName
+      const actor=name==='practiceOne'?letter:'A'
+      need(users.includes(actor),'ACCOUNT')
+      const result=await request(actor,name,v,s)
+      if(name==='practiceOne'&&result==='privilege') return result
+      form(new Set(result.map(x=>x[table+'id'])).size===result.length)
+      return result
     }
     return request('A',name,v,s)
   }
@@ -535,6 +566,13 @@ export async function documentedRequest(io,name,t,view,wire) {
   }
   if(kind==='flow'&&['make flow','edit flow','switch on'].includes(name)) {
     need(authorizedFlow(io.flowPermit?.(),name,t),'DEFINITION')
+    if(name==='make flow') {
+      const made=io.store.get('ledger').filter(x=>x.kind==='solution'&&x.id===t.data.solution&&!x.removed&&!x.unconfirmed)
+      need(made.length===1,'TARGET')
+      const live=(await io.inventoryNow()).solution.filter(x=>x.id===made[0].id&&x.name===made[0].name)
+      need(live.length===1,'TARGET_GONE')
+      s.solutionName=live[0].name
+    }
     if(row.slots.includes('definition')) {
       need(typeof io.encodeFlow==='function','IO_INCOMPLETE')
       s.definition=await io.encodeFlow(structuredClone(t.data))
@@ -556,8 +594,11 @@ import {checkTablesMade,requireSend,removalReady} from './limits-acting.mjs'
 import {openWork,play,pageStep} from './limits-guard-live.mjs'
 import {establish,bind,bindAccounts,checkPairing} from './limits-lib.mjs'
 import {outcome} from './limits-privacy.mjs'
+import {windowsPresent} from './limits-kit-files.mjs'
 import {loadTries} from './limits-local.mjs'
-import {liveFlow,connections} from './limits-flows.mjs'
+import {practiceDriver,practicePage} from './limits-acting.mjs'
+import {observedValue,connectionStep} from './limits-guard-live.mjs'
+import {liveFlow,waitConnections,flowCodec,encodeFlow} from './limits-flows.mjs'
 
 // Only the process entry constructs a disk sender. No command may supply
 // an approval callback, tool path, browser or alternative settings source.
@@ -619,7 +660,7 @@ async function command(argv) {
     need(matches.length===1,'TARGET')
     return matches[0].id
   }
-  const local=localRemoval(io,pageRows.windows?.read)
+  const local=localRemoval(io,()=>windowsPresent(current(io).values))
   io.localList=local.localList
   io.remove=async(op,row,ticket)=>{
     if(['windows','tools','profile','build'].includes(row.kind)) {
@@ -686,7 +727,7 @@ async function command(argv) {
         const {round}=await import('./limits-tries.mjs')
         const driver=await driverIO(io,profiles,change)
         const result=await round(driver)
-        return {status:result.code==='OK'?'DONE':'STOPPED',code:result.code}
+        return {status:result.code==='OK'?'DONE':result.code==='SENT_UNCONFIRMED'?'FAILED':'STOPPED',code:result.code}
       }
     }
     return {status:'DONE',code:'OK'}
@@ -718,49 +759,39 @@ async function driverIO(io,profiles,change) {
   const scripts=await loadTries(io)
   const facts=approvedList(io,false).roleFacts
   need(facts?.unit&&facts.base,'ROLE_STATE')
-  const pages={},active={}
-  const codec=pageRows.practice
-  need(codec?.read&&codec?.command&&codec?.probe&&codec?.api&&codec?.fixture,'NO_SHAPE')
+  const pages={}
+  const observe=(a,key,arg)=>observedValue(profiles[a],key,arg)
   const location=()=>store.get('state').pin
   async function start(a) {
     await play(io,profiles[a])
     checkPairing(current(io),a,location(),await io.outside(a))
     return io.now()
   }
-  async function step(a,id,operation,rows,capture=false,dropReplyOnce=false) {
-    need(!active[a],'REQUEST')
-    const t={letter:a,try:id,rows,digest:fingerprint(rows),dropReplyOnce}
-    const command=codec.command(operation,t,current(io))
-    active[a]=t
-    try {
-      const p=profiles[a]
-      await p.guard.check(p.player)
-      const result=await pageStep(p,operation,t,command,capture)
-      p.guard.requestStates()
-      return result
-    } finally {delete active[a]}
+  async function step(a,op,t,command) {
+    const p=profiles[a]
+    await p.guard.check(p.player)
+    const result=await pageStep(p,op,t,command,t.capture)
+    p.guard.requestStates()
+    return result
   }
-  const fixture=(table,owner)=>ledger().find(x=>x.kind==='row'&&x.name===table&&
-    x.fixture&&!x.removed&&!x.unconfirmed&&x.owner===owner)
-  const rows=[[tables[0],'A'],...[1,2].flatMap(i=>['B','C'].map(a=>[tables[i],a]))]
-  async function verifyFixtures(){
-    await start('A')
-    for(const [table,owner] of rows) {
-      const row=fixture(table,owner)
-      need(row&&equal(await codec.read('A',table,row.id),codec.fixture(table,owner,row.id,current(io))),'ROW')
-    }
-  }
+  const matchesBatch=waiting=>need(waiting.records.every(x=>{
+    const row=pageRows[x.op??'start flow']
+    return typeof row?.request==='function'&&row.matches?.(x,waiting.name)===true
+  }),'NO_SHAPE')
+  const reopen=async a=>{await pages[a].start();return io.now()}
+  const port={step,capabilities:{conditional:pageRows.change?.conditional===true,interception:true},
+    room:()=>observe('A','room'),messages:n=>observe('C','messages',n),
+    time:()=>observe('C','time'),dateIn:zone=>observe('C','dateIn',zone),
+    identity:()=>observe('C','identity'),
+    compareFlow:()=>{throw new Refusal('NO_SHAPE')}}
+  Object.assign(io,{reopen,pages})
   io.bindings=()=>current(io,'switch-on')
   io.seeding=false
-  io.active=a=>active[a]
   io.documented=routeGate(io)==='documented'
   io.hosts=Object.fromEntries(approvedList(io,false).hosts.map(h=>[h.kind,h.origin]))
-  io.encodeFlow=sheet=>{
-    need(pageRows.flow?.encode,'NO_SHAPE')
-    return pageRows.flow.encode(sheet)
-  }
+  io.encodeFlow=encodeFlow
   const record=row=>store.put('evidence:'+fingerprint([io.now(),row]),row)
-  return Object.assign(io,{pages,scripts,base:facts.base,unit:facts.unit,pollLimit:4,record,
+  return Object.assign(io,practiceDriver(io,port),{pages,scripts,base:facts.base,unit:facts.unit,pollLimit:4,record,
     count:()=>Object.values(pages).reduce((n,p)=>n+p.count(),0),
     bind:io.recheck,wrongConfig:code=>wrongConfig(io,code),
     wrongEnvironment(){
@@ -779,40 +810,22 @@ async function driverIO(io,profiles,change) {
     },
     async startPages(){
       for(const a of actors) {
-        pages[a]=codec.page(a,()=>start(a))
+        pages[a]??=practicePage(()=>start(a),async()=>{
+          checkPairing(current(io),a,location(),await io.outside(a))
+        })
         await pages[a].start()
       }
     },
-    reopen:start,verifyFixtures,
-    async fixtures(){
-      for(const [table,owner] of rows) {
-        if(fixture(table,owner)) continue
-        const before=ledger()
-        const row=codec.createFixture(table,owner,fixture(tables[0],'A'),current(io))
-        await step('A','G1','create',[row])
-        await store.lock(()=>{
-          const after=ledger(),created=after.filter(x=>!before.some(y=>y.id===x.id))
-          need(created.length===1&&created[0].name===table&&created[0].kind==='row','ROW')
-          Object.assign(created[0],{fixture:true,owner})
-          store.put('ledger',after)
-        })
-      }
-    },
-    captureSave:(a,op,table,row)=>step(a,op==='grouped save'?'C3':'G1',op,codec.capture(a,op,table,row,ledger()),true),
+    signal:()=>need(['B','C'].every(a=>pages[a].waiting()),'PAIRING'),
     validateBatch:waiting=>{
       const hash=fingerprint({kind:'capture',value:waiting})
-      if(store.get('given:'+hash)) need(waiting.records.every(x=>codec.matches(x,pageRows)),'NO_SHAPE')
+      if(store.get('given:'+hash)) matchesBatch(waiting)
     },
-    acceptBatch:waiting=>need(waiting.records.every(x=>codec.matches(x,pageRows)),'NO_SHAPE'),
-    begin:id=>codec.begin(id),signal:()=>codec.signal(),
-    probe:(...args)=>codec.probe(step,...args),
-    api:id=>codec.api(id,step,start),
+    acceptBatch:matchesBatch,
     async flow(name) {
-      connections(ledger(),(await io.inventoryNow()).connection)
-      return liveFlow(io,name,change,pageRows.flow)
+      await waitConnections(io,(a,connector)=>connectionStep(profiles[a],connector))
+      const codec=flowCodec(id=>observe('A','flowFacts',id),pageRows.offStart?.firstProcedure===true)
+      return liveFlow(io,name,change,codec)
     },
-    captureStart:(service,sheet,on)=>step('B',sheet.try,'start flow',codec.start(service.target,sheet,on),true),
-    firstEvent:id=>step('B',id,'create',[codec.event()]),
-    firstStart:id=>step('B',id,'start flow',codec.start({id:store.get('state').flows[id]},store.get('sheet:'+id),true)),
-    verifyFirst:(id,reply)=>codec.verifyFirst(id,reply)})
+  })
 }

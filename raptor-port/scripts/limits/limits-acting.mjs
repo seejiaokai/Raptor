@@ -56,7 +56,28 @@ export function removalReady(io,kind,item) {
   need(written(manual),ready)
   return manual
 }
+export function retryProof(ledger,t) {
+  const [r]=t.rows
+  need(t.try==='C4'&&t.retry===true&&!t.dropReplyOnce&&t.rows.length===1&&
+    ['B','C'].includes(t.letter)&&r.table===tables[1]&&GUID.test(r.id),'NO_PRACTICE_ROW')
+  const matches=ledger.filter(x=>x.kind==='row'&&x.id===r.id)
+  const [x]=matches
+  need(matches.length===1&&x.name===r.table&&x.operation==='create'&&x.try==='C4'&&
+    !x.fixture&&!x.unconfirmed&&x.removed===true&&x.creator===t.letter&&
+    x.deletion?.letter===t.letter&&x.deletion.digest===fingerprint(r.action==='delete'?t.rows:[{table:r.table,action:'delete',id:r.id}]),'NO_PRACTICE_ROW')
+  need(r.action!=='change','TARGET_GONE')
+  need(r.action==='delete'&&t.digest===fingerprint(t.rows),'NO_PRACTICE_ROW')
+  return true
+}
+export function verifyDeletion(before,after,id) {
+  if(after.includes(id)||!equal(before.filter(x=>x!==id).sort(),[...after].sort())) {
+    const failure=new Refusal('SENT_UNCONFIRMED')
+    failure.status='FAILED'
+    throw failure
+  }
+}
 export function requirePractice(ledger,target) {
+  if(target.retry) return retryProof(ledger,target)
   for(const row of target.rows) if(['change','delete'].includes(row.action))
     need(GUID.test(row.id)&&ledger.some(x=>x.kind==='row'&&x.name===row.table&&x.id===row.id&&!x.removed&&
       !x.unconfirmed&&(x.fixture===true||x.try===target.try)),'NO_PRACTICE_ROW')
@@ -85,4 +106,364 @@ export function publishPath(io,s) {
       p.after.some(x=>x.id===s.created)&&equal(p.before,p.after.filter(x=>x.id!==s.created)):
       p.path==='publish'&&!s.created&&!s.initialId&&equal(p.before,p.after)),'PUBLISH_PATH')
   return p.path
+}
+
+import {checkProbe} from './limits-perms.mjs'
+import {flowEvidence,flowsOff} from './limits-flows.mjs'
+
+const [day,item,event]=tables
+const bind='@odata.bind'
+const parentKey='talon_dayid'+bind
+const ownerKey='ownerid'+bind
+const form=ok=>need(ok,'FORM')
+export function pageData(r,pins,cut) {
+  need(tables.includes(r.table),'TABLE')
+  if(r.action==='delete') return
+  const data=r.data
+  need(data&&typeof data.title==='string'&&data.title.length<=(cut===r?301:300),'ROW')
+  const result={talon_title:data.title,talon_contents:JSON.stringify(data)}
+  if(data.parent) result[parentKey]='/talon_days('+data.parent+')'
+  if(data.owner) result[ownerKey]='/systemusers('+pins.accounts[data.owner].user+')'
+  if(r.id) result[r.table+'id']=r.id
+  if(r.children) for(const t of [item,event])
+    result[t+'s']=r.children.filter(x=>x.table===t).map(x=>pageData(x,pins,cut))
+  return result
+}
+export function practiceCommand(op,t,pins) {
+  const [row]=t.rows
+  const {table,id}=row
+  need(tables.includes(table),'TABLE')
+  let cut
+  if(t.failAt!==undefined) {
+    const writes=op==='start flow'?row.data.rows:row.children?[row,...row.children]:t.rows
+    need(t.try==='C3'&&['grouped save','start flow'].includes(op)&&
+      Number.isInteger(t.failAt)&&t.failAt>=0&&t.failAt<writes.length,'ROW')
+    // A declared, out-of-range title on just this step. The guard sees
+    // the very same value as the page. Never turn a cut into a good save.
+    cut=writes[t.failAt]
+    need(cut.data.title.length===301,'ROW')
+  }
+  if(op==='read'||op==='scan') return {operation:op,table,id,options:t.options}
+  if(op==='start flow') return {operation:op,flow:t.try,data:{text:JSON.stringify(row.data.rows.map(x=>pageData(x,pins,cut)))}}
+  if(op==='seed rows') return {operation:'grouped save',table,data:t.rows.map(x=>pageData(x,pins))}
+  if(op==='grouped save'&&!row.children) {
+    // A group may span tables and mix changes with creates. Its
+    // destination cannot be inferred from the first row in the list.
+    return {operation:op,table,data:t.rows.map(x=>({table:x.table,action:x.action,
+      ...(x.id?{id:x.id}:{}),data:pageData(x,pins,cut)}))}
+  }
+  return {operation:op,table,id,data:pageData(row,pins,cut)}
+}
+export function practiceRecord(table,raw,pins) {
+  form(tables.includes(table)&&raw&&GUID.test(raw[table+'id'])&&typeof raw.talon_contents==='string'&&
+    Number.isSafeInteger(raw.versionnumber)&&raw.versionnumber>0)
+  let data
+  try {data=JSON.parse(raw.talon_contents)} catch {}
+  form(typeof data?.title==='string'&&data.title===raw.talon_title)
+  const letter=id=>Object.keys(pins.accounts).find(a=>pins.accounts[a].user===id)
+  const maker=letter(raw._createdby_value)
+  form(maker)
+  const row={table,id:raw[table+'id'],data,version:raw.versionnumber,maker}
+  if(table!==day) {
+    row.owner=letter(raw._ownerid_value)
+    form(row.owner&&GUID.test(raw._talon_dayid_value))
+    if(data.parent===undefined) data.parent=raw._talon_dayid_value
+    form(data.parent===raw._talon_dayid_value)
+  }
+  return row
+}
+// A transport failure or a malformed success is never a privilege result.
+export function practiceReply(op,answer,table,pins,id) {
+  form(typeof answer?.success==='boolean')
+  if(!answer.success) {
+    const status=({'403':'privilege','404':'missing','409':'duplicate','412':'stale'})[answer.error?.status]
+    form(status&&typeof answer.error?.status==='number')
+    if(status==='missing'&&op==='read') return {status:'success',id,row:null}
+    return {status,id,row:null}
+  }
+  const raw=answer.data
+  if(op==='scan') {
+    form(Array.isArray(raw)&&(!answer.skipToken||typeof answer.skipToken==='string')&&!answer.nextLink)
+    return {status:'success',rows:raw.map(x=>practiceRecord(table,x,pins)),next:answer.skipToken??null}
+  }
+  if(op==='delete') {
+    form(raw==null)
+    return {status:'success',id,row:null}
+  }
+  if(['grouped save','start flow','seed rows'].includes(op)) {
+    form(Array.isArray(raw?.ids)&&raw.ids.every(x=>GUID.test(x))&&new Set(raw.ids).size===raw.ids.length)
+    return {status:'success',ids:raw.ids}
+  }
+  const row=practiceRecord(table,raw,pins)
+  form(!id||row.id===id)
+  return {status:'success',row,id:row.id}
+}
+
+export function practicePage(start,confirm) {
+  let epoch=0,ready=false,pending,calls=0
+  function interrupt(){epoch++;ready=false;pending=undefined}
+  async function call(op,fn) {
+    const n=epoch
+    need(ready,'PAIRING')
+    calls++
+    const result=await fn()
+    need(ready&&n===epoch,'PAIRING')
+    return result
+  }
+  return {call,interrupt,count:()=>calls,
+    async start(){interrupt();await start();ready=true},
+    async arm(read,save){
+      need(!pending,'PAIRING')
+      const value=await call('read',read)
+      pending=()=>call('save',()=>save(value))
+    },
+    async confirm(){need(ready&&pending,'PAIRING');await confirm();need(ready&&pending,'PAIRING')},
+    waiting:()=>ready&&!!pending,
+    fire(){need(ready&&pending,'PAIRING');const fn=pending;pending=null;return fn()}}
+}
+
+// The same driver owns the declarations for the player and both rehearsals.
+// The port can carry an operation and read evidence. It cannot pick a try,
+// an actor, a row, a successful result or a substitute for a missing read.
+export function practiceDriver(io,port) {
+  const {store,pages}=io
+  let key='G1',serial=0,rate=0,volume=0,physical,parent
+  const active={},queues={},messages=[]
+  const pins=()=>current(io)
+  const ledger=()=>store.get('ledger')??[]
+  const fixture=(table,owner)=>ledger().find(x=>x.kind==='row'&&x.name===table&&
+    x.fixture&&x.owner===owner&&!x.removed&&!x.unconfirmed)
+  const create=(table,title,more={})=>({table,action:'create',data:{title,
+    ...(table===day?{}:{parent}),...more}})
+  const direct=async(a,table,id)=>{
+    const rows=await io.read('practiceOne',{letter:a,table,id})
+    if(rows==='privilege') return {status:'privilege',row:null,id}
+    form(Array.isArray(rows)&&rows.length<=1)
+    return {status:rows.length?'success':'empty',row:rows.length?practiceRecord(table,rows[0],pins()):null,id}
+  }
+  async function step(a,op,rows,opts={}) {
+    const t={letter:a,try:key,rows,digest:fingerprint(rows),...opts}
+    const run=async()=>{
+      need(!active[a],'REQUEST')
+      active[a]=t
+      try {
+        const command=practiceCommand(op,t,pins())
+        const result=await port.step(a,op,t,command)
+        if(t.capture) return result
+        if(t.dropReplyOnce) return {status:'lost'}
+        return practiceReply(op,result,rows[0].table,pins(),rows[0].id)
+      } finally {delete active[a]}
+    }
+    // A page may have just one declared operation. Independent profiles
+    // remain concurrent for the paired release.
+    const next=(queues[a]??Promise.resolve()).then(()=>pages[a].call(op,run))
+    queues[a]=next.catch(()=>{})
+    return next
+  }
+  const read=(a,table,id)=>step(a,'read',[{table,id,action:'read'}])
+  const reopen=io.reopen
+  const fresh=async(a,table,id)=>{
+    await reopen(a)
+    const r=await read(a,table,id)
+    need(r.status==='success','ROW')
+    return r.row
+  }
+  const write=async(a,r,lost=false)=>{
+    const retry=key==='C4'&&!lost&&r.id&&r.id===physical?.id
+    const result=await step(a,r.action,[r],{dropReplyOnce:lost,...(retry?{retry:true}:{})})
+    if(key==='C4'&&lost&&r.action==='delete') physical=r
+    return result
+  }
+  const scanPage=(a,table,prefix,skipToken,view)=>{
+    const filter="startswith(talon_title,'"+prefix.replaceAll("'","''")+"')"
+    const options={filter,maxPageSize:2000,...(skipToken?{skipToken}:{}),
+      ...(view?{orderBy:['talon_title '+(view==='history'?'desc':'asc')]}:{})}
+    return step(a,'scan',[{action:'scan',table}],{options})
+  }
+  async function scan(a,table,prefix) {
+    const all=[],seen=new Set()
+    let token
+    do {
+      need(!seen.has(token),'ROW')
+      seen.add(token)
+      const page=await scanPage(a,table,prefix,token)
+      need(page.status==='success'&&page.rows.every(x=>x.data.title.startsWith(prefix)),'ROW')
+      all.push(...page.rows)
+      token=page.next
+    } while(token!==null)
+    need(new Set(all.map(x=>x.id)).size===all.length,'ROW')
+    return all
+  }
+  const sample=async(table,owner,fixed=false)=>{
+    const cmd=create(table,fixed?'fixture '+owner:'sample row '+(++serial),table===day?{}:{owner})
+    const r=await write('A',cmd)
+    need(r.status==='success','ROW')
+    const after=await fresh('A',table,r.id)
+    need(after&&equal(after,r.row)&&equal(after.data,cmd.data)&&(table===day||after.owner===owner),'ROW')
+    if(fixed) await store.lock(()=>{
+      const list=ledger(),entry=list.find(x=>x.id===r.id&&x.kind==='row'&&x.name===table&&!x.removed)
+      need(entry&&!entry.unconfirmed,'ROW')
+      Object.assign(entry,{fixture:true,owner,version:after.version})
+      store.put('ledger',list)
+    })
+    return after
+  }
+  const initial=[[day,'A'],[item,'B'],[event,'B'],[item,'C'],[event,'C']]
+  async function fixtures(){
+    for(const [t,a] of initial) {
+      if(!fixture(t,a)) await sample(t,a,true)
+      if(t===day) parent=fixture(day,'A').id
+    }
+  }
+  async function verifyFixtures(){
+    for(const [t,a] of initial) {
+      const x=fixture(t,a)
+      need(x,'NO_PRACTICE_ROW')
+      if(t===day) parent=x.id
+      const r=await fresh('A',t,x.id)
+      need(r?.maker==='A'&&r.version===x.version&&(t===day||r.owner===a)&&
+        equal(r.data,create(t,'fixture '+a,t===day?{}:{owner:a}).data),'ROW')
+    }
+  }
+  async function probe(a,table,op,owner,withDirect=false) {
+    const before=op==='create'?null:await sample(table,owner)
+    const data=create(table,'probe '+(++serial)).data
+    const cmd={table,action:op,...(before?{id:before.id}:{}),...(op==='delete'?{}:{data})}
+    const reply=op==='read'?await read(a,table,before.id):await write(a,cmd)
+    const id=before?.id??reply.id??'absent'
+    const want=op==='read'?before:op==='delete'?null:{table,id,data,version:reply.row?.version??1,
+      maker:before?.maker??a,...(table===day?{}:{owner:before?.owner??a})}
+    async function check(actor) {
+      await reopen(actor)
+      if(id!=='absent') return read(actor,table,id)
+      const r=await scanPage(actor,table,data.title)
+      if(r.status!=='success') return r
+      need(!r.next&&!r.rows.length,'ROW')
+      return {status:'success',row:null}
+    }
+    const after=await check('A')
+    need(after.status==='success','ROW')
+    const opened=await check(a)
+    return {actor:a,table,id,before,want,reply:{...reply,id},after:after.row,reopened:{...opened,id},
+      adminFresh:true,actorFresh:true,...(withDirect?{direct:await direct(a,table,id)}:{})}
+  }
+  const startRows=target=>[{action:'start flow',id:target.id,table:day,data:{rows:[
+    {action:'change',table:day,id:fixture(day,'A').id,data:{title:'first'}},
+    ...[item,event,event,event,event,event].map((t,i)=>create(t,'first '+i))]}}]
+  function grouped(a,rows,mode,failAt) {
+    const opts=failAt===undefined?{}:{failAt}
+    if(failAt!==undefined) {
+      rows=structuredClone(rows)
+      const writes=rows[0].children?[rows[0],...rows[0].children]:rows
+      need(key==='C3'&&Number.isInteger(failAt)&&writes[failAt],'ROW')
+      writes[failAt].data.title=writes[failAt].data.title.padEnd(301,'x')
+    }
+    if(mode!=='flow') return step(a,'grouped save',rows,opts)
+    const id=store.get('state').flows[key]
+    return step(a,'start flow',[{action:'start flow',id,table:day,data:{rows}}],opts)
+  }
+  async function seed(size) {
+    const before=await port.room()
+    need(rate>0&&[2001,5001,20000][[0,2001,5001].indexOf(volume)]===size&&before>=size-volume,'CAP')
+    flowsOff(ledger(),(await io.inventoryNow()).flow)
+    io.seeding=true
+    try {
+      const batch=Array.from({length:size-volume},(_,i)=>create(item,'seed '+String(volume+i).padStart(5,'0'),
+        {index:volume+i,date:(volume+i)%730}))
+      const r=await step('A','seed rows',batch)
+      need(r.status==='success'&&r.ids.length===batch.length,'ROW')
+      volume=size
+      return {before,after:await port.room(),rate}
+    } finally {io.seeding=false}
+  }
+  let observing=Promise.resolve()
+  function api() {
+    return {day,item,event,create,read,write,fresh,scan,probe,checkProbe,reopen,grouped,seed,flowEvidence,messages,
+      capabilities:port.capabilities,now:io.now,rate:n=>{rate=n},
+      chosen(value){
+        const h=fingerprint(value)
+        return [h.slice(0,8),h.slice(8,12),'4'+h.slice(13,16),'8'+h.slice(17,20),h.slice(20,32)].join('-')
+      },
+      async pageOf(view,token) {
+        const r=await scanPage('B',item,'seed ',token,view)
+        if(view==='week'&&r.rows) r.rows=r.rows.filter(x=>x.data.date<7)
+        return r
+      },
+      async interrupt(a){pages[a].interrupt();await reopen(a)},
+      async burst(commands){
+        const saved=[]
+        for(const r of commands) saved.push((await write('B',r)).row)
+        messages.push(...await port.messages(151))
+        return saved
+      },
+      time:port.time,
+      dateIn(zone){
+        // T1 asks for three dates together. Each observation checks
+        // the same profile twice and must finish before the next one.
+        const value=observing.then(()=>port.dateIn(zone))
+        observing=value.then(()=>{},()=>{})
+        return value
+      },
+      async identity(){
+        const bound=current(io,'E1').accounts.C
+        const user=(await io.databaseUsers()).find(x=>x.user===bound.user)?.email
+        return {context:await port.identity(),bound,user}
+      },
+      compareFlow:port.compareFlow,compareSave:(a,r)=>grouped(a,[r],'flow')}
+  }
+  let race
+  return {active:a=>active[a],fixtures,verifyFixtures,probe,api,
+    racing:a=>race?.includes(a),
+    raceRelease:(letters,fire)=>store.lock(async()=>{
+      need(!race&&['C1','C2','K1'].includes(key)&&[...letters].sort().join('')==='BC','RACE_ACCOUNTS')
+      race=[...letters]
+      try {
+        const replies=await Promise.allSettled(fire())
+        const error=replies.find(x=>x.status==='rejected')
+        if(error) throw error.reason
+        return replies.map(x=>x.value)
+      } finally {race=null}
+    }),
+    resumeRate(o){if(o?.durations?.length===20) rate=80/o.durations.reduce((a,b)=>a+b)},
+    async begin(id){
+      key=id
+      parent=fixture(day,'A')?.id
+      need(parent,'NO_PRACTICE_ROW')
+      serial=Math.max(serial,ledger().length)
+      await port.begin?.(id)
+    },
+    async retryChange(){
+      need(physical,'ROW')
+      const row={...physical,action:'change',data:{title:'physical',parent:fixture(day,'A').id}}
+      try {await write('B',row)} catch(e){if(e.code==='TARGET_GONE') return e.code;throw e}
+      throw new Refusal('SENT_UNCONFIRMED')
+    },
+    captureSave(a,op,table,row){
+      const cmd=create(table,'capture',op==='create'&&row?.owner?{owner:row.owner}:{})
+      if(op==='delete'||op==='change') Object.assign(cmd,{action:op,id:row.id})
+      if(op==='delete') delete cmd.data
+      key=op==='grouped save'?'C3':'G1'
+      if(op==='grouped save') {
+        cmd.children=[item,event,event,event,event,event].map((table,i)=>
+          ({table,action:'create',data:{title:'capture '+i}}))
+      }
+      return step(a,op,[cmd],{capture:true}).finally(()=>{key='G1'})
+    },
+    async captureStart(service,sheet,on){
+      const result=await step('B','start flow',startRows(service.target),{capture:true,on})
+      if(!on&&result===null) store.put('limit:'+sheet.try,{offStart:true})
+      return result
+    },
+    firstStart:id=>step('B','start flow',startRows({id:store.get('state').flows[id]})),
+    firstEvent:()=>write('B',create(event,'first')),
+    async verifyFirst(id,r){
+      need(r.status==='success','ROW')
+      if(id==='M1') {
+        const rows=await port.messages(1)
+        need(rows.length===1&&rows[0].recipient==='C'&&rows[0].text==='first','ROW')
+      } else {
+        const saved=await fresh('A',day,fixture(day,'A').id)
+        need(r.ids.length===6&&saved?.data.title==='first','ROW')
+      }
+    }}
 }

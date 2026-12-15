@@ -16,7 +16,7 @@ function inspect(s,b) {
   if(!(msg?s.try==='M1':s.kind==='data'&&['C1','C3'].includes(s.try))) return 'DEFINITION'
   if(!equal(s.starters,msg?[]:['B','C'])) return 'STARTERS'
   if(!Array.isArray(s.connections)||!s.connections.length||!Array.isArray(b.connections)) return 'CONNECTION'
-  if(b.live&&msg&&(s.owner!=='A'||s.connections.length!==2||s.connections.some(x=>x.account!=='A')||
+  if(b.live&&msg&&(s.owner!=='A'||s.connections.length!==2||s.connections.some(x=>x.account!=='A'&&!(x.connector===teams&&x.account==='C'))||
     s.trigger?.runAs!=='connection'||s.actions?.[0]?.rights!=='connection')) return 'CALLER_AUTHORITY'
   const split=!msg&&(b.live||s.connections.some(c=>['B','C'].includes(c.account)))
   if(b.live&&!msg&&s.owner!=='A') return 'CALLER_AUTHORITY'
@@ -173,7 +173,9 @@ export function routeLabel(path,verdict) {
 export function connections(ledger,live) {
   const rows=ledger.filter(x=>x.kind==='connection'&&!x.removed&&!x.unconfirmed)
   const approved=[]
-  for(const [account,connector] of [['A',db],['A',teams],['B',db],['C',db]]) {
+  const sender=rows.filter(x=>x.name===teams)
+  need(sender.length===1&&['A','C'].includes(sender[0].account),'CONNECTION')
+  for(const [account,connector] of [['A',db],[sender[0].account,teams],['B',db],['C',db]]) {
     const found=rows.filter(x=>x.name===connector&&x.account===account)
     const code=account==='A'?'CONNECTION':'CALLER_AUTHORITY'
     need(found.length===1,code)
@@ -277,9 +279,127 @@ export async function liveFlow(io,name,change,codec) {
     async read(){
       const row=await io.read('flow',{id:target.id})
       need(row.name===target.name&&row.workflowid===target.id&&[0,1].includes(row.statecode),'TARGET')
-      const decoded=codec.decode(row)
-      definition(row,JSON.parse(codec.encode(decoded)))
+      const decoded=await codec.decode(row,sheet)
+      definition(row,JSON.parse(await codec.encode(decoded)))
       return {...decoded,state:row.statecode===1?'on':'off'}
     }}
   return {sheet,service}
+}
+
+// Learn page titles are part of the reviewable choices (§13.3). An
+// invoker reference identifies a policy, never a particular caller.
+// The profile-specific reference and starter list must also be observed.
+export const flowEvidenceMarks=Object.freeze({
+  schema:'Work with cloud flows using code',
+  embedded:'Work with cloud flows using code',
+  invoker:'Share a cloud flow',
+  PowerAppV2:'Process Stage (ProcessStage) table/entity reference',
+  Changeset:'Process Stage (ProcessStage) table/entity reference',
+  OpenApiConnectionWebhook:'Process Stage (ProcessStage) table/entity reference',
+  callable:'Add Power Automate Flows to a Code App',
+  changeTypeAndScope:'Callback Registration (CallbackRegistration) table/entity reference',
+  SubscribeWebhookTrigger:'Microsoft Dataverse - Connectors',
+  ExecuteChangeset:'Microsoft Dataverse - Connectors',
+  CreateRecord:'Microsoft Dataverse - Connectors',
+  UpdateOnlyRecord:'Microsoft Dataverse - Connectors',
+  PostMessageToConversation:'Microsoft Teams - Connectors',
+  recipient:'Send a message in Teams using Power Automate'
+})
+const database='shared_commondataserviceforapps',chat='shared_teams'
+const binding='@odata.bind'
+const dayLookup='talon_dayid'+binding
+const apiId=name=>'/providers/Microsoft.PowerApps/apis/'+name
+function inputs(connectionName,operationId,parameters) {
+  need(Object.hasOwn(flowEvidenceMarks,operationId),'NO_EVIDENCE')
+  return {host:{apiId:apiId(connectionName),connectionName,operationId},parameters,
+    authentication:"@parameters('$authentication')"}
+}
+function reference(name,connection,runtimeSource) {
+  return {runtimeSource,connection,api:{name}}
+}
+export function encodeFlow(sheet) {
+  const msg=sheet.kind==='message'
+  const definition={$schema:'https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#',
+    contentVersion:'1.0.0.0',parameters:{$connections:{defaultValue:{},type:'Object'},
+      $authentication:{defaultValue:{},type:'SecureObject'}},triggers:{},actions:{}}
+  const connectionReferences={}
+  if(msg) {
+    const [action]=sheet.actions
+    need(sheet.actions.length===1&&sheet.try==='M1'&&action.operation==='send'&&
+      sheet.trigger.table===tables[2]&&sheet.trigger.operation==='added'&&
+      sheet.trigger.condition==='always'&&typeof action.recipient==='string'&&
+      /^[^@\s;,{}]+@[^@\s;,{}]+$/.test(action.recipient),'DEFINITION')
+    connectionReferences[database]=reference(database,{name:sheet.trigger.connection},'embedded')
+    connectionReferences[chat]=reference(chat,{name:action.connection},'embedded')
+    definition.triggers.Added={type:'OpenApiConnectionWebhook',inputs:inputs(database,'SubscribeWebhookTrigger',{
+      'subscriptionRequest/message':1,'subscriptionRequest/entityname':tables[2],'subscriptionRequest/scope':4})}
+    definition.actions.Notify={type:'OpenApiConnection',runAfter:{},inputs:inputs(chat,'PostMessageToConversation',{
+      poster:'Flow bot',location:'Chat with Flow bot','body/recipient':action.recipient,
+      'body/messageBody':"@triggerOutputs()?['body/talon_title']"})}
+  } else {
+    need(sheet.try==='C3'&&sheet.trigger.operation==='code app','DEFINITION')
+    const steps=[[tables[0],'change'],[tables[1],'create'],...Array(5).fill([tables[2],'create'])]
+    need(equal(sheet.actions.map(x=>[x.table,x.operation]),steps),'ACTIONS')
+    connectionReferences[database]=reference(database,{},'invoker')
+    definition.triggers.manual={metadata:{},type:'Request',kind:'PowerAppV2',
+      inputs:{schema:{type:'object',properties:{text:{type:'string',title:'rows','x-ms-content-hint':'TEXT'}},required:['text']}}}
+    const actions={}
+    for(const [i,a] of sheet.actions.entries()) {
+      const row="@json(triggerBody()?['text'])["+i+"]"
+      const params={entityName:a.table+'s','item/talon_title':row+"?['talon_title']",
+        'item/talon_contents':row+"?['talon_contents']"}
+      if(!i) params.recordId=row+"?['talon_dayid']"
+      else params['item/'+dayLookup]=row+"?['"+dayLookup+"']"
+      actions['Save_'+i]={type:'OpenApiConnection',runAfter:{},
+        inputs:inputs(database,i?'CreateRecord':'UpdateOnlyRecord',params)}
+    }
+    definition.actions.Save={type:'Changeset',runAfter:{},actions,inputs:inputs(database,'ExecuteChangeset',{})}
+  }
+  return JSON.stringify({properties:{connectionReferences,definition},schemaVersion:'1.0.0.0'})
+}
+export function decodeFlow(row,sheet,facts) {
+  let value
+  try {value=JSON.parse(row.clientdata)} catch {}
+  const d=value?.properties?.definition
+  need(typeof row.clientdata==='string'&&value?.schemaVersion==='1.0.0.0'&&d?.triggers&&
+    d.actions&&value.properties.connectionReferences,'FORM')
+  need(row.category===5&&row.name==='Talon '+sheet.try&&GUID.test(row.workflowid),'FORM')
+  const expected=JSON.parse(encodeFlow(sheet))
+  if(sheet.kind==='data') {
+    need(equal(value.properties.connectionReferences,expected.properties.connectionReferences),'CALLER_AUTHORITY')
+    for(const a of Object.values(d.actions.Save?.actions??{}))
+      need(a?.inputs?.host?.connectionName===database,'CALLER_AUTHORITY')
+  }
+  const saved=definition(row,expected)
+  need(equal(Object.keys(saved.properties.definition.actions.Save?.actions??{}),
+    sheet.kind==='data'?sheet.actions.map((_,i)=>'Save_'+i):[]),'ACTIONS')
+  // clientdata has no owner, starter list or caller-specific approval ids.
+  // They must come from the corresponding account and sharing readings.
+  need(facts&&facts.id===row.workflowid&&facts.solution===sheet.solution&&
+    facts.owner===sheet.owner&&[0,1].includes(row.statecode),'FORM')
+  need(equal(facts.starters,sheet.starters),'STARTERS')
+  need(equal(facts.connections,sheet.connections.map(({connector,id,account})=>({connector,id,account}))),
+    sheet.kind==='data'?'CALLER_AUTHORITY':'CONNECTION')
+  return {...structuredClone(sheet),state:row.statecode?'on':'off'}
+}
+export function flowCodec(facts,firstProcedure=false) {
+  return {draft:true,firstProcedure,encode:encodeFlow,
+    async decode(row,sheet){return decodeFlow(row,sheet,await facts(row.workflowid))}}
+}
+
+export function checkConnection(letter,name,row) {
+  need(row?.account===letter,'CALLER_AUTHORITY')
+  need([db,teams].includes(name)&&row.name===name&&GUID.test(row.id),'CONNECTION')
+}
+export async function waitConnections(io,observe) {
+  const ledger=()=>io.store.get('ledger')??[]
+  const sender=io.store.get('sheet:M1')?.connections.find(x=>x.connector===teams)?.account??'A'
+  need(['A','C'].includes(sender),'CALLER_AUTHORITY')
+  for(const [letter,name] of [['A',db],[sender,teams],['B',db],['C',db]]) {
+    if(ledger().some(x=>x.kind==='connection'&&x.name===name&&x.account===letter&&!x.removed)) continue
+    await observe(letter,name)
+    await io.recheck()
+    need(ledger().some(x=>x.kind==='connection'&&x.name===name&&x.account===letter&&!x.removed),'APPROVAL')
+  }
+  return connections(ledger(),(await io.inventoryNow()).connection)
 }

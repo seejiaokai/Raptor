@@ -418,3 +418,214 @@ test('T7 table differences from the guarded metadata rows',async()=>{
   w.store.put('installation',{status:'started',before:{table:[]}})
   await assert.rejects(w.readTables(),{code:'TABLE_MISMATCH'})
 })
+
+const windowsLine=(person=id(3),tenant=id(2))=>
+  'Account: u:'+person+'.'+tenant+', user: '+mail('someone')+', authority: https://login.microsoftonline.com/'+tenant+'.'
+const listing=(one=[],two=[])=>['Call ListAccounts to list WAM accounts from the current user profile.',
+  'User accounts:',...one,'Accounts found: '+one.length+'.','Application accounts:',...two,
+  'Accounts found: '+two.length+'.','Default account: '+('ab'.repeat(16))+', user: '+mail('someone')].join('\r\n')
+const ids={PA_ADMIN_OBJECT_ID:id(3),PA_TENANT_ID:id(2)}
+import {windowsRead,listed} from './limits-kit-files.mjs'
+import {decodeFlow,checkConnection} from './limits-flows.mjs'
+import {retryProof,verifyDeletion,practiceReply} from './limits-acting.mjs'
+for(const arg of ['/CleanupAccounts','/leave','/join','/RefreshPrt','','/status /leave',undefined,['/status','/leave']])
+  test('6a3 D18 refuse Windows argument '+String(arg),async()=>{
+    let starts=0
+    await refused(()=>windowsRead(Array.isArray(arg)?arg:arg===undefined?[]:[arg],()=>{starts++}),
+      'ARGUMENTS','a forbidden Windows program started')
+    assert.equal(starts,0)
+  })
+test('6a3 D18 only the two ids and matching authority count',()=>{
+  assert.equal(listed(listing([windowsLine(id(5))],[windowsLine(id(3),id(8))]),ids),false,'email alone marked the account present')
+  for(const text of [listing([windowsLine()]),listing([],[windowsLine()])]) assert.equal(listed(text,ids),true)
+})
+test('6a3 D18 inconsistent sections cannot clear the obligation',async()=>{
+  const good=listing([windowsLine()])
+  for(const text of [good.replace('found: 1','found: 0'),good.replace('u:','u:?'),good.replace('/'+id(2),'/'+id(9)),
+    good.replace('Application accounts:',''),good.replace('authority:','field:'),good.replace('Default account:','Account:')])
+    await refused(()=>listed(text,ids),'FORM','an incomplete Windows answer cleared the obligation')
+})
+test('6a3 F11 a saved action behind the string cannot change',async()=>{
+  const {sheet}=dataFlow()
+  await refused(()=>decodeFlow({clientdata:JSON.stringify(bad)},sheet),'FORM','the top-level reader approved an invented definition')
+})
+test('6a3 F14 only his approval in the right profile',async()=>{
+  await refused(()=>checkConnection('B','Microsoft Dataverse',{name:'Microsoft Dataverse',account:'A'}),
+    'CALLER_AUTHORITY','the admin connection replaced the caller')
+})
+test('6a3 D25 an empty generated reply cannot prove a successful save',async()=>{
+  await refused(()=>practiceReply('create',{success:true},tables[1],{}),'FORM','the page claimed a save without a row')
+})
+const retryRow={table:tables[1],action:'delete',id:id(710)}
+const retryTarget={try:'C4',letter:'B',retry:true,rows:[retryRow],digest:fingerprint([retryRow])}
+const removedRow={kind:'row',try:'C4',creator:'B',removed:true,name:tables[1],id:id(710),operation:'create',
+  deletion:{letter:'B',digest:retryTarget.digest}}
+test('6a3 D23 C4 only a proven same-account retry may reach the page',async()=>{
+  for(const ledger of [[],[{...removedRow,deletion:null}],[{...removedRow,creator:'C'}],[{...removedRow,fixture:true}]])
+    await refused(()=>retryProof(ledger,retryTarget),'NO_PRACTICE_ROW','a never-made or unrelated row was sent')
+  assert.equal(retryProof([removedRow],retryTarget),true)
+  await refused(()=>retryProof([removedRow],{...retryTarget,rows:[{...retryRow,action:'change'}]}),
+    'TARGET_GONE','a change would have revived a deleted row')
+})
+test('6a3 D14 C4 after-read rejects both a revival and another row',async()=>{
+  for(const after of [[id(710)],[id(711)]])
+    await refused(()=>verifyDeletion([],after,id(710)),'SENT_UNCONFIRMED','a new row went unreported')
+})
+
+test('6a3 D18 direct read in the current profile, result only',()=>{
+  for(const word of ['/status','/ListAccounts']) {
+    const result=windowsRead([word],(exe,args,options)=>{
+      assert.match(exe,/System32[\\/]dsregcmd\.exe$/i)
+      assert.deepEqual(args,[word])
+      assert.equal(options.shell,false)
+      assert.equal(options.env,undefined)
+      return {status:0,stdout:listing(),stderr:''}
+    },ids)
+    assert.equal(result,word==='/status'?listing():false)
+  }
+  assert.throws(()=>windowsRead(['/ListAccounts'],()=>({status:1,stdout:listing()})),{code:'REMOVAL_INTERRUPTED'})
+})
+
+import {encodeFlow} from './limits-flows.mjs'
+function savedFlow(message=false) {
+  const {sheet,bindings}=dataFlow()
+  if(message) {
+    Object.assign(sheet,{kind:'message',try:'M1',starters:[],connections:bindings.connections.slice(0,2),
+      trigger:{operation:'added',table:tables[2],connection:id(81),runAs:'connection',condition:'always'},
+      actions:[{operation:'send',recipient:mail('practice'),connector:'Microsoft Teams',connection:id(82),rights:'connection'}]})
+  } else for(const index of [1,2,2,2,2,2])
+    sheet.actions.push({...sheet.actions[0],table:tables[index],operation:'create'})
+  const row={workflowid:id(87),category:5,name:'Talon '+sheet.try,clientdata:encodeFlow(sheet),statecode:0}
+  const facts={id:row.workflowid,solution:sheet.solution,owner:'A',starters:sheet.starters,
+    connections:sheet.connections.map(({id,account,connector})=>({id,account,connector}))}
+  return {sheet,row,facts}
+}
+test('6a3 F14 an embedded administrator in the actual saved caller reference is named',()=>{
+  const {sheet,row,facts}=savedFlow()
+  const data=JSON.parse(row.clientdata)
+  const [db]=Object.values(data.properties.connectionReferences)
+  Object.assign(db,{runtimeSource:'embedded',connection:{name:id(81)}})
+  assert.throws(()=>decodeFlow({...row,clientdata:JSON.stringify(data)},sheet,facts),{code:'CALLER_AUTHORITY'})
+})
+test('6a3 F11 only a cloud flow of the declared name and category can pass',()=>{
+  for(const message of [true,false]) {
+    const {sheet,row,facts}=savedFlow(message)
+    assert.deepEqual(decodeFlow(row,sheet,facts),sheet)
+    for(const edit of [{category:0},{name:'Talon other'}])
+      assert.throws(()=>decodeFlow({...row,...edit},sheet,facts),{code:'FORM'})
+    const data=JSON.parse(row.clientdata)
+    const {actions}=data.properties.definition
+    if(message) actions.Notify.inputs.parameters['body/recipient']=mail('other')
+    else delete actions.Save.actions.Save_3
+    assert.throws(()=>decodeFlow({...row,clientdata:JSON.stringify(data)},sheet,facts),{code:'DEFINITION'})
+  }
+})
+test('6a3 D11 cannot silently send a normal save instead of a declared failed step',async()=>{
+  const {practiceCommand}=await import('./limits-acting.mjs')
+  const row={table:tables[0],action:'create',data:{title:'test'}}
+  const t={letter:'B',try:'C3',rows:[row],failAt:2}
+  assert.throws(()=>practiceCommand('grouped save',t,{}),{code:'ROW'})
+})
+test('6a3 D23 retry is refused outside C4 or with a substituted declaration',()=>{
+  for(const edit of [{letter:'C'},{try:'G1'},{digest:'other'},{rows:[{...retryRow,data:{}}]}])
+    assert.throws(()=>retryProof([removedRow],{...retryTarget,...edit}),{code:'NO_PRACTICE_ROW'})
+})
+
+test('6a3 D14 a make outside the named solution must be refused before it leaves',async()=>{
+  const {values}=await import('./limits-live-standin.mjs')
+  const {shape,matchRequest}=await import('./limits-shapes.mjs')
+  const wire=shape('make flow',values)
+  delete wire.headers['mscrm.solutionuniquename']
+  assert.throws(()=>matchRequest('make flow',values,wire),{code:'REQUEST'})
+})
+
+test('6a3 F11 F13 a plain scope cannot stand for the atomic changeset',()=>{
+  const {sheet,row,facts}=savedFlow()
+  const value=JSON.parse(row.clientdata)
+  value.properties.definition.actions.Save.type='Scope'
+  assert.throws(()=>decodeFlow({...row,clientdata:JSON.stringify(value)},sheet,facts),{code:'DEFINITION'})
+})
+test('6a3 F13 no off-state request is a limit only for the recognised answer',async()=>{
+  const {readPolicy}=await import('./limits-guard-live.mjs')
+  const w=await setup()
+  const policy=readPolicy(Object.assign(w,{offStart:{firstProcedure:true,
+    offResponse:r=>r?.error?.code==='FlowDisabled'}}),'B',{first:false,mode:'act'})
+  policy.resume()
+  const t={letter:'B',try:'C3',capture:true,on:false,rows:[{action:'start flow'}]}
+  await assert.rejects(policy.captureOne(t,()=>undefined),{code:'NO_SHAPE'})
+  const off=()=>({success:false,error:{code:'FlowDisabled'}})
+  await assert.rejects(policy.captureOne({...t,on:true},off),{code:'NO_SHAPE'})
+  assert.equal(await policy.captureOne(t,off),null)
+})
+
+async function joinedRefusal(code,install){
+  const {makePage}=await import(pathToFileURL(base+'page.mjs'))
+  const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
+  const source=Object.fromEntries(['index.html','driver.mjs','tries.mjs','live.mjs','data.mjs','page.mjs'].map(name=>[name,read('@'+name)]))
+  const join=rehearsal('setup',gateRecord('A','the documented interface'),manual())
+  const bind=join.bind
+  join.bind=async(w,...args)=>{await bind(w,...args);install(w)}
+  await assert.rejects(simulate({source,scripts,makePage,join}),error=>{
+    assert.equal(error.cause?.code,code)
+    if(code==='SENT_UNCONFIRMED') assert.equal(error.cause.status,'FAILED')
+    return true
+  })
+}
+test('6a3 D25 missing approved row stops the live driver before its first fixture',async()=>{
+  let count
+  await joinedRefusal('NO_SHAPE',w=>{
+    w.reviewedRow=()=>undefined
+    const run=w.practiceRows
+    w.practiceRows=(...args)=>{count=(count??0)+1;return run(...args)}
+  })
+  assert.equal(count,undefined)
+})
+test('6a3 D11 a different body at the player never reaches the generated service',async()=>{
+  await joinedRefusal('REQUEST',w=>{
+    const row=w.reviewedRow
+    w.reviewedRow=(...args)=>({request:(...values)=>({...row(...args).request(...values),body:'{}'})})
+  })
+})
+for(const revive of [true,false]) test('6a3 D14 live retry reads back '+(revive?'a revival':'an extra row'),async()=>{
+  let reads=0
+  await joinedRefusal('SENT_UNCONFIRMED',w=>{
+    const read=w.practiceRows
+    w.practiceRows=(a,table,id)=>{
+      const data=read(a,table,id)
+      const t=w.active('B')
+      if(a==='A'&&t?.retry&&table===tables[1]&&++reads===2)
+        data.push({...data[0],[table+'id']:revive?t.rows[0].id:pair('B').user})
+      return data
+    }
+  })
+  assert.equal(reads,2)
+})
+
+test('6a3 R3 a direct refusal is distinct from an empty answer and a broken read',async()=>{
+  const w=await measured()
+  const target={letter:'B',table:tables[1],id:id(206)}
+  w.practiceRows=()=>[]
+  assert.deepEqual(await w.read('practiceOne',target),[])
+  w.alter=(name,r)=>name==='practiceOne'?{error:{code:'failed'}}:r
+  await assert.rejects(w.read('practiceOne',target),{code:'FORM'})
+  w.alter=(name,r)=>name==='practiceOne'?403:r
+  assert.equal(await w.read('practiceOne',target),'privilege')
+  w.alter=(name,r)=>name==='practiceRows'?403:r
+  await assert.rejects(w.read('practiceRows',target),{code:'FORM'})
+})
+
+test('6a3 D7 the added driver calls belong only to the driver',async()=>{
+  const {checkNonDriver}=await import('./limits-guard.mjs')
+  for(const method of ['raceRelease','resumeRate','retryChange']){
+    for(const receiver of ['page','context','other','io.page'])
+      assert.deepEqual(checkNonDriver(receiver+'.'+method+'()'),[1])
+    assert.deepEqual(checkNonDriver('io.'+method+'()'),[])
+  }
+})
+test('6a3 D11 a mixed group must carry the destination and intent of every row',async()=>{
+  const {practiceCommand}=await import('./limits-acting.mjs')
+  const rows=[{table:tables[0],action:'change',id:id(355),data:{title:'saved'}},
+    ...[1,2].map(i=>({table:tables[i],action:'create',data:{title:'new',parent:id(355)}}))]
+  const command=practiceCommand('grouped save',{try:'C3',rows},{})
+  assert.deepEqual(command.data.map(x=>[x.table,x.action,x.id]),rows.map(x=>[x.table,x.action,x.id]))
+})

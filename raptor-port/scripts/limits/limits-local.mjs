@@ -8,7 +8,8 @@ import { rmSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, re
 import { execFileSync } from 'node:child_process'
 import { digest, fingerprint, need, Refusal } from './limits-lib.mjs'
 
-const records = {folderIds:'journal/folder-ids.json','sheet:C1':'flows/C1.json','sheet:C3':'flows/C3.json','sheet:M1':'flows/M1.json',publishPath:'journal/path.json',batchChecked:'journal/batch.json',
+const records = {'limit:C3':'journal/first-start-C3.json','limit:C1':'journal/first-start-C1.json',
+  folderIds:'journal/folder-ids.json','sheet:C1':'flows/C1.json','sheet:C3':'flows/C3.json','sheet:M1':'flows/M1.json',publishPath:'journal/path.json',batchChecked:'journal/batch.json',
   'procedure:kit-batch':'removal/kit-batch.json','procedure:role':'removal/role.json',
   'procedure:flow':'removal/flow.json','procedure:app':'removal/app.json',
   'procedure:sharing':'removal/sharing.json','procedure:connection':'removal/connection.json',
@@ -346,8 +347,8 @@ export function localRemoval(io,windows) {
         if(!entries.length) return []
         need(typeof windows==='function','REMOVAL_INTERRUPTED')
         const found=await windows()
-        need(Array.isArray(found),'INVENTORY')
-        return entries.filter(x=>found.some(y=>y.id===x.id||y.name===x.name))
+        need(entries.length===1&&typeof found==='boolean','INVENTORY')
+        return found?entries:[]
       }
       if(kind==='profile') need(io.profilesLocal.list().every(a=>entries.some(x=>x.name===a)),'NOT_MADE_HERE')
       return entries.filter(x=>existsSync(owned(x)))

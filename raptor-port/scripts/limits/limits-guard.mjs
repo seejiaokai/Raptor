@@ -18,8 +18,8 @@ import { limitedLeave, hostKind, states, difference } from './limits-guard-live.
 import {wireOf,submit} from './limits-guard-live.mjs'
 import {documentedRequest,byRoute,routeGate} from './limits-live.mjs'
 import {documentedReply,pageRows} from './limits-shapes.mjs'
-import {joined,removalReady,requirePractice} from './limits-acting.mjs'
-import {flowFields,flowEntry,connections} from './limits-flows.mjs'
+import {joined,removalReady,requirePractice,practiceRecord,verifyDeletion} from './limits-acting.mjs'
+import {flowFields,flowEntry,connections,checkConnection} from './limits-flows.mjs'
 export { checkedInventory,remember }
 const rows=['create','change','delete','grouped save','seed rows','start flow']
 const setup={
@@ -67,6 +67,7 @@ export function checkNonDriver(text) {
     createTextNode append findIndex onInterrupt stringify create fresh checkProbe rate chosen race read
     compareSave compareFlow grouped scan flowEvidence permissionWalk time dateIn seed pageOf burst identity
     reduce replace toISOString isFinite format has add at from reverse encode digest replaceAll fromCharCode`.split(/\s+/))
+  const driverCalls=new Set(['io.raceRelease','io.resumeRate','io.retryChange'])
   const direct=new Set(`joined fingerprint batch has checkpoint awaitBatch captureSaves one requirePractice publish publishPath state approvedPush send removalReady captureStart firstRun capture boot Boolean String add allOff baseline btoa call change checkPairing checkPermissionTable
     checkProbe checkRoleState checkSwitch cmd compete connectFlow consoleInputs consoleRun control createSet current
     discover diskKit done enable equal erase fileURLToPath flowsOff fn groupReady installFlow interrupt kind log
@@ -88,7 +89,7 @@ export function checkNonDriver(text) {
       const c=node.callee
       if(c.type==='Identifier') {
         if(!direct.has(c.name)) reject()
-      } else if(c.type!=='MemberExpression'||(c.computed?source(c)!=='io.scripts[id]':!calls.has(c.property.name))) reject()
+      } else if(c.type!=='MemberExpression'||(c.computed?source(c)!=='io.scripts[id]':!calls.has(c.property.name)&&!driverCalls.has(source(c)))) reject()
     }
     if(node.type==='NewExpression'&&!['Date','Error','Intl.DateTimeFormat','Promise','Refusal','Set',
       'TextEncoder','URL','Uint8Array'].includes(source(node.callee))) reject()
@@ -179,7 +180,7 @@ function practice(io,pins,letter,op,t) {
   else if(op==='grouped save') need(['C3','U2'].includes(t.try),'ROW')
   else need(t.rows.length===1,'ROW')
   const ledger=list(io)
-  if(joined(io)) requirePractice(ledger,t)
+  if(joined(io)) requirePractice(ledger,op==='start flow'?{...t,rows:declaredRows(op,t)}:t)
   if(t.dropReplyOnce) need(t.try==='C4' && (op==='create'||op==='delete'&&t.rows[0].table===tables[1]&&
     ledger.some(x=>x.kind==='row'&&x.try==='C4'&&x.id===t.rows[0].id&&x.creator===letter&&!x.fixture)),'REQUEST')
   const ids=Object.values(pins.accounts).flatMap(a=>[a.directory,a.user])
@@ -205,7 +206,7 @@ function practice(io,pins,letter,op,t) {
       (op==='grouped save'||op==='start flow'||r.action===(op==='seed rows'?'create':op)),'ROW')
     if(r.action!=='create') {
       need(ledger.some(x=>x.kind==='row' && x.id===r.id && x.name===r.table &&
-        (x.try===t.try||x.fixture===true) && !x.removed),'ROW')
+        (x.try===t.try||x.fixture===true) && (!x.removed||joined(io)&&t.retry&&op==='delete')),'ROW')
     } else if(r.id) need(t.try==='C2' && GUID.test(r.id),'ROW')
     cleanIds(r.data??{},permitted,pins)
   }
@@ -506,13 +507,24 @@ export function guard(io,letter) {
     return found
   }
   const hisClick=()=>interrupt(true)
-  async function approveConnection(page,approval) {
+  async function approveConnection(page,approval,connector) {
     return io.store.lock(async()=>{
       need(!installPending(io),'INSTALL_OUTSTANDING')
       if(joined(io)) removalReady(io,'connection')
       const before=await inventory(page)
       hisClick()
       need(await approval()===true,'APPROVAL')
+      if(io.store.disk) {
+        // Leave his surface only after the maker page again shows
+        // the bound profile. The earlier destination ticket expired.
+        const p=current(io),s=await io.details(letter,page)
+        need(s.settled&&s.surface==='work'&&s.control===p.accounts[letter].directory&&
+          s.directory===s.control&&s.tenant===p.destination.tenant&&
+          s.environment===p.destination.environment,'ACCOUNT')
+        personal=false
+        const fresh=await io.session(letter)
+        need(fresh.user===p.accounts[letter].user&&equal(p,current(io)),'ACCOUNT')
+      }
       await check(page)
       const after=await inventory(page)
       const added=after.connection.filter(x=>!before.connection.some(y=>x.id===y.id))
@@ -520,7 +532,7 @@ export function guard(io,letter) {
       const {name,id}=added[0]
       const row={kind:'connection',name,id,operation:'approved'}
       if(joined(io)) {
-        need(added[0].account===letter,'CALLER_AUTHORITY')
+        checkConnection(letter,connector??name,added[0])
         Object.assign(row,{account:letter,profile:letter,approvedBy:'owner',approvedAt:new Date(io.now()).toISOString()})
       }
       remember(io,[row])
@@ -601,10 +613,9 @@ export function guard(io,letter) {
         if(name) await documentedRequest(io,name,task.target,s,wireOf(req))
         else {
           expected(io,pins,letter,task.op,task.target,s)
-          if(io.store.disk) {
-            hostKind(io,wire.url,true,false)
-            need(equal(wire,pageRows[task.action.row].request(task.target,pins)),'REQUEST')
-          }
+          const row=io.store.disk?pageRows[task.action.row]:io.reviewedRow?.(letter,task.op,task.target)
+          hostKind(io,wire.url,true,false)
+          need(row&&equal(wire,row.request(task.target,pins)),'REQUEST')
         }
         need(equal(wire,wireOf(req))&&equal(pins,task.pins)&&checked===task.page&&
           task===active&&!task.sent&&!task.error,'REQUEST')
@@ -622,9 +633,13 @@ export function guard(io,letter) {
           if(name.startsWith('make ')) task.answer=answer
         } else {
           need(status<500,'ROW')
+          task.status=status
           if(status>=200&&status<300) {
             task.success=true
-            if(createdRows(task.op,task.target).length) task.answer=await response.json()
+            if(createdRows(task.op,task.target).length&&status!==204) {
+              const body=await response.json()
+              task.answer=body?.data??body
+            }
           }
         }
         task.finished=true
@@ -762,8 +777,8 @@ export function guard(io,letter) {
       const fire=()=>io.store.disk?submit(action.source,action.wire,documented,command):
         options.perform(action.wire)
       actions.set(fire,action)
-      await operate(page,op,t,fire,options.ticket)
-      return true
+      const reply=await operate(page,op,t,fire,options.ticket)
+      return rows.includes(op)?reply:true
     }
     if(rows.includes(op)) return run(false)
     return byRoute(io,name,t,options.route??routeGate(io),{
@@ -775,6 +790,14 @@ export function guard(io,letter) {
     const action=()=>policy.captureOne(target,fn)
     captures.add(action)
     return operate(page,op,target,action)
+  }
+  async function readAction(page,t,fn) {
+    need(policy?.mode==='act'&&t.letter===letter&&equal(t,io.active(letter))&&
+      t.digest===fingerprint(t.rows)&&t.rows.length===1&&tries.includes(t.try),'REQUEST')
+    const [r]=t.rows
+    need(tables.includes(r.table)&&(r.action==='scan'||r.action==='read'&&GUID.test(r.id)),'ROW')
+    actions.set(fn,{read:true})
+    return operate(page,r.action,t,fn)
   }
   async function operate(page,op,target,fn,ticket) {
     need(policy?.mode!=='observe','OBSERVE_ONLY')
@@ -793,6 +816,13 @@ export function guard(io,letter) {
       need(!active,'REQUEST')
       need(!installPending(io)||step&&io.store.get('installation')?.status==='partial-confirmed','INSTALL_OUTSTANDING')
       const {pins,s}=await inspect(page)
+      if(action?.read) {
+        checkPairing(pins,letter,io.store.get('state').pin,s)
+        const answer=await fn()
+        const after=await inspect(page)
+        need(equal(pins,after.pins)&&equal(t,io.active(letter)),'ACCOUNT')
+        return answer
+      }
       if(joined(io)&&op.startsWith('make ')) {
         removalReady(io,t.kind)
         if(t.kind==='flow') {
@@ -806,17 +836,13 @@ export function guard(io,letter) {
         need(letter==='A','ACCOUNT')
         action.wire=await documentedRequest(io,action.name,t,s)
       } else {
-        const want=expected(io,pins,letter,op,t,s)
+        expected(io,pins,letter,op,t,s)
         if(action) {
-          if(io.store.disk) {
-            const row=Object.hasOwn(pageRows,action.row)&&pageRows[action.row]
-            need(typeof row?.request==='function','NO_SHAPE')
-            action.wire=row.request(t,pins)
-            hostKind(io,action.wire.url,true,false)
-          } else {
-            need(io.reviewedRow?.(letter,op,t),'NO_SHAPE')
-            action.wire={...want,body:JSON.stringify(want.body),headers:{'content-type':'application/json'}}
-          }
+          const row=io.store.disk?Object.hasOwn(pageRows,action.row)&&pageRows[action.row]:
+            io.reviewedRow?.(letter,op,t)
+          need(typeof row?.request==='function','NO_SHAPE')
+          action.wire=row.request(t,pins)
+          hostKind(io,action.wire.url,true,false)
         }
       }
       if(t.dropReplyOnce) need(rows.includes(op)&&!dropped.has(fingerprint(t)),'REQUEST')
@@ -833,13 +859,32 @@ export function guard(io,letter) {
       if(op==='seed rows') flowsOff(list(io),before.flow)
       need(!readingOnly,'READINGS_ONLY')
       need(!active && checked===page,'INTERRUPTED')
+      const guarded=joined(io)&&rows.includes(op)&&!capturing
+      const changes=guarded?declaredRows(op,t).filter(x=>x.action!=='create'):[]
+      const readAll=table=>io.read('practiceRows',{table})
+      const earlier=[]
+      for(const r of changes) {
+        const all=await readAll(r.table)
+        const row=all.find(x=>x[r.table+'id']===r.id)
+        need(t.retry?!row:row&&row.createdon,'TARGET_GONE')
+        earlier.push({r,created:row?.createdon,ids:all.map(x=>x[r.table+'id'])})
+      }
+      need(!active&&checked===page,'INTERRUPTED')
       const task=active={op,target:t,page,pins,action}
       async function recordChanges() {
-        if(io.store.disk&&task.success&&op==='delete') {
-          // A physical delete cannot be retried against an absent row.
+        for(const {r,created,ids} of earlier) {
+          const all=await readAll(r.table)
+          const saved=all.find(x=>x[r.table+'id']===r.id)
+          if(r.action==='delete'&&(task.success||t.retry)) {
+            verifyDeletion(ids,all.map(x=>x[r.table+'id']),r.id)
+          } else need(saved?.createdon===created,'SENT_UNCONFIRMED')
+        }
+        if(guarded&&task.success&&op==='delete'&&!t.retry) {
           const ledger=list(io)
           const row=ledger.find(x=>x.kind==='row'&&x.id===t.rows[0].id&&x.name===t.rows[0].table)
           need(row,'NO_PRACTICE_ROW')
+          if(t.try==='C4'&&t.dropReplyOnce&&row.creator===letter&&!row.fixture)
+            row.deletion={letter,digest:t.digest}
           row.removed=true
           io.store.put('ledger',ledger)
         }
@@ -859,6 +904,35 @@ export function guard(io,letter) {
           const id=task.answer?.id?.toLowerCase?.()
           need(equal({...after,[t.kind]:after[t.kind].filter(x=>x.id!==id)},before),'INVENTORY')
           need(GUID.test(id)&&after[t.kind].some(x=>x.id===id&&x.name===t.name),'INVENTORY')
+        } else if(guarded&&task.success&&createdRows(op,t).length) {
+          // The generated service's create response varies. Adopt only
+          // rows observed independently by A with the declared contents.
+          const created=createdRows(op,t)
+          const known=new Set(list(io).filter(x=>x.kind==='row').map(x=>x.id))
+          const found=[],byTable=new Map()
+          for(const r of created) {
+            if(!byTable.has(r.table)) {
+              const titles=new Map()
+              for(const raw of await readAll(r.table)) {
+                if(known.has(raw[r.table+'id'])) continue
+                const title=raw.talon_title
+                if(!titles.has(title)) titles.set(title,[])
+                titles.get(title).push(raw)
+              }
+              byTable.set(r.table,titles)
+            }
+            const candidates=byTable.get(r.table).get(r.data.title)
+            need(candidates?.length===1,'ROW')
+            const saved=practiceRecord(r.table,candidates.pop(),pins)
+            const data={...r.data}
+            if(t.rows[0].children&&r.table!==tables[0]) data.parent=found[0].id
+            need(equal(saved.data,data)&&(!r.id||r.id===saved.id)&&saved.maker===letter&&
+              (r.table===tables[0]||saved.owner===(data.owner??letter)),'ROW')
+            found.push({kind:'row',name:r.table,id:saved.id,try:t.try,operation:op,
+              ...(t.try==='C4'?{creator:letter}:{})})
+          }
+          remember(io,found)
+          task.ids=found.map(x=>x.id)
         } else if(task.answer) {
           const created=createdRows(op,t)
           const ids=task.answer.ids??[task.answer.id]
@@ -871,16 +945,31 @@ export function guard(io,letter) {
       try {
         if(capturing) {
           const record=await fn()
-          need(task.error==='OBSERVE_ONLY'&&!task.sent,'NO_SHAPE')
+          if(record===null) need(op==='start flow'&&t.on===false&&!task.error&&!task.sent,'NO_SHAPE')
+          else need(task.error==='OBSERVE_ONLY'&&!task.sent,'NO_SHAPE')
           await inspect(page)
           return record
         }
-        try { await fn() } catch(e) { if(!task.error && !(task.finished && t.dropReplyOnce)) throw e }
+        let reply
+        try { reply=await fn() } catch(e) { if(!task.error && !(task.finished && t.dropReplyOnce)) throw e }
         need(!task.error,task.error)
         need(task.sent && task.finished,'REQUEST')
         await inspect(page)
         recorded=true
         await recordChanges()
+        if(guarded&&!t.dropReplyOnce) {
+          need(reply?.success===!!task.success,'FORM')
+          if(!task.success) need(reply.error?.status===task.status,'FORM')
+          if(task.ids) {
+            // An app-started flow with no response action may only
+            // acknowledge the start. In that case use the six newly
+            // verified ids, never ids inferred from a successful status.
+            if(op==='start flow'&&reply.data==null) return {success:true,data:{ids:task.ids}}
+            const ids=reply.data?.ids??[reply.data?.[t.rows[0].table+'id']]
+            need(equal(ids,task.ids),'ROW')
+          }
+        }
+        return reply
       } catch(error) {
         if(!task.sent) throw error
         if(!recorded) {
@@ -892,7 +981,7 @@ export function guard(io,letter) {
         throw failure
       } finally {active=null}
     }
-    return rows.includes(op)||step?run():io.store.lock(run)
+    return action?.read||step||rows.includes(op)&&(!joined(io)||io.racing?.(letter))?run():io.store.lock(run)
   }
   function readStates() {
     if(!active?.checking) return requestStates()
@@ -906,7 +995,7 @@ export function guard(io,letter) {
     requestStates()
     return difference(before,after,attempts,evidence)
   }
-  return {attach,check,leave,inventory,readings,act,operate,capture,approveConnection,hisClick,requestStates,readStates,compareInventory,
+  return {attach,check,leave,inventory,readings,act,operate,readAction,capture,approveConnection,hisClick,requestStates,readStates,compareInventory,
     reason:()=>reason,message:()=>message,checkedHops:()=>hops}
 }
 

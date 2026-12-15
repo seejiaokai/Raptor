@@ -197,6 +197,10 @@ export function readPolicy(io,letter,{first=true,mode='observe'}={}) {
         need(hostKind(io,req.frame().page().url(),false,first)==='player','HOST')
       const v=firstSettings(io)
       if(kind==='data') need(!personal&&confirmed===v.LT_ORG_URL,'DEST_NOT_CONFIRMED')
+      // Player reads have their own exact, reviewed 6b rows. They do
+      // not confer permission to make a change during capture.
+      if(!first&&!personal&&plain&&kind!=='data'&&pageRows.reads?.some(r=>
+        r.method==='GET'&&r.matches(wireOf(req),letter,current(io)))) return {}
       need(plain,'OBSERVE_ONLY')
       if(kind==='api'&&initial) {
         need(!personal&&initial?.ready&&!initial.seen&&raw===initial.request.url,'FIRST_LOOK_FORM')
@@ -279,9 +283,16 @@ export function readPolicy(io,letter,{first=true,mode='observe'}={}) {
         }
         const answer=await page.evaluate(async url=>{
           const result=await fetch(url,{redirect:'error',cache:'no-store',credentials:'same-origin'})
-          if(result.status===200) return result.json()
+          if(result.status===200) {
+            const body=await result.json()
+            if(body&&typeof body==='object') return body
+          }
+          if(result.status===403) {
+            const body=await result.json()
+            if(typeof body?.error?.code==='string'&&body.error.code) return 403
+          }
         },request.url)
-        need(pending.seen&&answer,'FORM')
+        need(pending.seen&&answer&&(answer!==403||name==='practiceOne'),'FORM')
         return answer
       } finally {pending=undefined}
     },
@@ -290,7 +301,12 @@ export function readPolicy(io,letter,{first=true,mode='observe'}={}) {
       current(io)
       capture=target
       const n=records.length
-      try {await press()} finally {capture=null}
+      let answer
+      try {answer=await press()} finally {capture=null}
+      const off=io.store.disk?pageRows.offStart:io.offStart
+      if(records.length===n&&target.on===false&&target.capture===true&&target.letter===letter&&
+        target.rows?.[0]?.action==='start flow'&&answer?.success===false&&off?.firstProcedure===true&&
+        off.offResponse?.(answer)===true) return null
       need(records.length===n+1,'NO_SHAPE')
       return records.at(-1)
     },
@@ -457,8 +473,31 @@ export async function pageStep(p,operation,target,command,capture) {
   const page=p.player
   need(page,'NO_SHAPE')
   if(capture) return p.guard.capture(page,operation,target,async()=>{
-    try {await page.evaluate(value=>globalThis.talonPractice.execute(value),command)}
-    catch { /* A refused save normally rejects. capture requires the matching refusal. */ }
+    try {return await submit(page,null,false,command)}
+    catch {return} // Only a matching refusal counts as capture.
   })
+  if(['read','scan'].includes(operation))
+    return p.guard.readAction(page,target,()=>submit(page,null,false,command))
   return p.guard.act(page,operation,target,{command})
+}
+
+// These are the page observations whose selectors are read at 6b.
+// No generic selector or arbitrary action may come from the command.
+export async function observedValue(p,key,arg) {
+  const row=pageRows[key]
+  need(['messages','room','dateIn','time','identity','flowFacts'].includes(key)&&
+    row?.method==='GET'&&typeof row.read==='function','NO_SHAPE')
+  const page=key==='flowFacts'||key==='room'?p.maker:p.player
+  await p.guard.check(page)
+  const value=await row.read(page,arg)
+  p.guard.requestStates()
+  await p.guard.check(page)
+  return value
+}
+export async function connectionStep(p,name) {
+  const row=pageRows.connection
+  need(typeof row?.waitForOwner==='function','HIS_CLICK')
+  await p.guard.check(p.maker)
+  await p.guard.approveConnection(p.maker,()=>row.waitForOwner(p.maker,name),name)
+  p.guard.requestStates()
 }

@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto'
 import { readdirSync, readFileSync, lstatSync, realpathSync, writeFileSync, mkdirSync } from 'node:fs'
 import { isDeepStrictEqual as equal } from 'node:util'
 import { isInside } from '../pa-publish-lib.mjs'
+import { GUID } from '../pa-publish-lib.mjs'
 import { digest, fingerprint, need } from './limits-lib.mjs'
 
 const switches={
@@ -140,12 +141,45 @@ export async function runDirect(program,args,{cwd,env,interactive=false,timeout=
     })
   })
 }
-export function windowsStatus() {
-  const result=spawnSync(path.join(process.env.SystemRoot,'System32','dsregcmd.exe'),['/status'],
-    {shell:false,windowsHide:true,encoding:'utf8',timeout:15000})
-  need(!result.error && result.status===0 && !result.stderr,'WINDOWS_DEFAULT_CHANGED')
-  return result.stdout
+// Copy the single allowed word into a new vector. No shell, arguments
+// from settings, profile selection or child diagnostics in the result.
+export function windowsRead(args,run=spawnSync,values) {
+  need(Array.isArray(args)&&args.length===1,'ARGUMENTS')
+  const word=args[0]
+  need(word==='/status'||word==='/ListAccounts','ARGUMENTS')
+  const code=word==='/status'?'WINDOWS_DEFAULT_CHANGED':'REMOVAL_INTERRUPTED'
+  let result
+  try {
+    result=run(path.join(process.env.SystemRoot,'System32','dsregcmd.exe'),[word],
+      {shell:false,windowsHide:true,encoding:'utf8',timeout:15000})
+  } catch {need(false,code)}
+  need(result&&!result.error&&result.status===0&&!result.stderr&&typeof result.stdout==='string',code)
+  return word==='/status'?result.stdout:listed(result.stdout,values)
 }
+export const windowsStatus=()=>windowsRead(['/status'])
+
+export function listed(text,{PA_ADMIN_OBJECT_ID:admin,PA_TENANT_ID:tenant}) {
+  need(GUID.test(admin)&&GUID.test(tenant)&&typeof text==='string','FORM')
+  const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
+  let i=0,found=false
+  need(lines[i++]==='Call ListAccounts to list WAM accounts from the current user profile.','FORM')
+  for(const label of ['User accounts:','Application accounts:']) {
+    need(lines[i++]===label,'FORM')
+    let count=0
+    while(lines[i]?.startsWith('Account:')) {
+      const match=/^Account: u:([a-f\d-]+)\.([a-f\d-]+), user: [^,\s]+, authority: https:\/\/login\.microsoftonline\.com\/([a-f\d-]+)\.$/i.exec(lines[i++])
+      need(match&&match.slice(1).every(x=>GUID.test(x)),'FORM')
+      const [person,org,authority]=match.slice(1).map(x=>x.toLowerCase())
+      need(org===authority,'FORM')
+      if(person===admin.toLowerCase()&&org===tenant.toLowerCase()) found=true
+      count++
+    }
+    need(lines[i++]==='Accounts found: '+count+'.','FORM')
+  }
+  need(i+1===lines.length&&/^Default account: [a-f\d]{32}, user: [^,\s]+$/i.test(lines[i]),'FORM')
+  return found
+}
+export const windowsPresent=values=>windowsRead(['/ListAccounts'],spawnSync,values)
 
 // Only the isolated run folder is writable. Refuse links before reading a
 // single child, including during the post-call check.

@@ -6,10 +6,11 @@ import {tmpdir} from 'node:os'
 import assert from 'node:assert/strict'
 import {id,app,trial,pair,tables} from './fixtures.mjs'
 import {sample,prepare,answers,mark} from './limits-live-standin.mjs'
+import {encodeFlow} from './limits-flows.mjs'
 import {liveReads} from './limits-live.mjs'
 import {privateStore} from './limits-local.mjs'
 import {current,fingerprint,need,Refusal} from './limits-lib.mjs'
-import {removalOrder} from './limits-acting.mjs'
+import {removalOrder,practiceCommand} from './limits-acting.mjs'
 const [day,item,event]=tables
 const rights=['C','R','W','D','Ap','ApTo']
 export async function readings(w,assigned) {
@@ -17,12 +18,18 @@ export async function readings(w,assigned) {
   fake.store=w.store
   prepare(fake)
   const hosts={...w.store.get('hosts'),roleFacts:{base:['Open'],unit:id(9),directory:{B:'none',C:'none'}}}
+  hosts.hosts=hosts.hosts.map(h=>h.origin==='https://maker.invalid'?{...h,changes:true}:h)
   w.store.put('hosts',hosts)
   w.store.put('lists',{...w.store.get('lists'),hosts:mark(hosts)})
   w.store.put('cBefore',{settings:fingerprint(trial),added:false})
   const priv=(table,i)=>id(100+tables.indexOf(table)*10+i)
   fake.ask=(letter,name,request,s)=>{
     const actor=['B','C'].find(x=>pair(x).user===s?.user)
+    if(name==='practiceOne'||name==='practiceRows') {
+      const rows=w.practiceRows(letter,s.logical,s.row)
+      if(name==='practiceOne'&&w.denied?.(letter,s.logical,s.row)) return 403
+      return {value:rows}
+    }
     if(name==='flow') {
       const x=w.live.flow.find(f=>f.id===s.flow)
       return {workflowid:x.id,name:x.name,category:5,statecode:x.on?1:0,clientdata:x.clientdata}
@@ -79,8 +86,22 @@ export function rehearsal(path,gate,manual) {
       w.store.put('procedure:kit-batch',{...manual,partial:removalOrder,toldHim:{date:manual.date,message:'All five may require manual removal.'},
         ...Object.fromEntries(removalOrder.map(k=>[k,'delete '+k.split(':')[0]]))})
       await readings(w,assigned)
-      w.encodeFlow=sheet=>JSON.stringify({properties:{definition:sheet,connectionReferences:sheet.connections}})
-      w.reviewedRow=(a,op,t)=>approved.has(op==='start flow'?'start '+t.try:a==='A'?'fixtures':'saves')
+      w.encodeFlow=encodeFlow
+      if(path==='publish') w.offStart={firstProcedure:true,offResponse:r=>r.error?.code==='FlowDisabled'}
+      // These rows exist in the rehearsal only. The recorded forms
+      // grant just the named actor, table and operation. No other
+      // method, host, account or field can match the wire comparison.
+      w.reviewedRow=(a,op,t)=>{
+        const [r]=t.rows
+        const table=op==='grouped save'?day:r.table
+        const key=op==='start flow'?'start '+t.try:
+          [a,op==='seed rows'?'create':op,table].join('/')
+        if(!approved.has(key)) return
+        return {request:(target,pins)=>({method:'POST',
+          url:'https://maker.invalid/environments/'+pins.destination.environment+'/rows/'+encodeURIComponent(op),
+          headers:{'content-type':'application/json'},
+          body:JSON.stringify({account:pins.accounts[a].directory,command:practiceCommand(op,target,pins)})})}
+      }
     },
     tool(w) {
       const after=w.after
@@ -122,16 +143,19 @@ export function rehearsal(path,gate,manual) {
         if(!w.store.get('driver').steps.includes('complete')) probes.push(args)
         return probe(...args)
       }
-      const fixture=()=>ledger().find(x=>x.fixture&&x.name===day)
-      const capture=(a,op,rows,key='G1')=>guards[a].write(key,op,rows,()=>assert.fail('capture sent'),false,true)
-      w.captureSave=(a,op,table,row)=>{
-        const data={title:'capture'}
-        if(op==='create'&&row?.owner) data.owner=row.owner
-        if(table!==day&&fixture()) data.parent=fixture().id
-        const action=op==='grouped save'?'create':op
-        return capture(a,op,[{action,table,...(row?.id?{id:row.id}:{}),...(op==='delete'?{}:{data})}],op==='grouped save'?'C3':'G1')
+      w.acceptBatch=batch=>{
+        assert.equal(batch.records.length,({fixtures:5,saves:20,'start C3':1})[batch.name])
+        for(const x of batch.records) {
+          const r=x.record??x
+          assert.equal(r.method,'POST')
+          assert.equal(r.host,'maker')
+          assert.ok(r.body.length)
+          approved.add(x.record?[x.actor,x.op,x.table].join('/'):batch.name)
+        }
       }
-      w.verifyFixtures=()=>{
+      const original=w.verifyFixtures
+      w.verifyFixtures=async()=>{
+        await original()
         const rows=ledger().filter(x=>x.fixture)
         assert.equal(rows.length,5)
         for(const x of rows) {
@@ -139,21 +163,6 @@ export function rehearsal(path,gate,manual) {
           assert.equal(row.table,x.name)
           if(x.name!==day) assert.equal(row.owner,x.owner)
         }
-      }
-      w.acceptBatch=batch=>{
-        assert.equal(batch.records.length,({fixtures:5,saves:20,'start C3':1})[batch.name])
-        approved.add(batch.name)
-      }
-      const actions=()=>[{table:day,action:'change',id:fixture().id,data:{title:'first'}},
-        ...[item,event,event,event,event,event].map(t=>w.api().create(t,'first'))]
-      w.captureStart=service=>capture('B','start flow',
-        [{table:day,action:'start flow',id:service.target.id,data:{rows:actions()}}],'C3')
-      w.firstStart=()=>w.api().grouped('B',actions(),'flow')
-      w.firstEvent=()=>w.api().write('B',w.api().create(event,'first'))
-      w.verifyFirst=(id,reply)=>{
-        assert.ok(w.live.flow.every(x=>!x.on))
-        assert.equal(reply.status,'success')
-        if(id==='M1') assert.equal(w.api().messages.shift().recipient,'C')
       }
       let error
       w.failure=e=>{error=e}
@@ -197,6 +206,11 @@ export function rehearsal(path,gate,manual) {
       expected.push(['B',item,'create','B'],['B',item,'create','B'],
         ['B',item,'read','C'],['B',item,'change','C'],['B',item,'create','B'])
       assert.deepEqual(probes,expected)
+      assert.equal(w.store.get('limit:C3')?.offStart,path==='publish'?true:undefined)
+      const c4=result.results.find(x=>x.id==='C4').observations
+      assert.deepEqual(c4.physicalDelete,['lost','missing','missing'])
+      assert.equal(c4.changeRetry,'TARGET_GONE')
+      assert.ok(w.practiceCalls.has('scan')&&w.practiceCalls.has('read')&&w.practiceCalls.has('start flow'))
       assert.equal(result.results.find(x=>x.id==='W1').observations.proofs.length,144)
       return {...result,stops}
     }}

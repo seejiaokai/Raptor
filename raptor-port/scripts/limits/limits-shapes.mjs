@@ -35,6 +35,8 @@ const descriptions={
   publishers:read('publishers?$select=publisherid,uniquename,customizationprefix'),
   roles:read('roles?$select=roleid,name'),
   workflows:read('workflows?$select=workflowid,name,statecode&$filter=category%20eq%205'),
+  practiceRows:read('{collection}',['collection'],'table'),
+  practiceOne:read('{collection}?$filter={logical}id%20eq%20{row}',['collection','logical','row'],'practice'),
   flow:read('workflows({flow})?$select=workflowid,name,category,statecode,clientdata',['flow'],'flow'),
   pluginassemblies:read('pluginassemblies?$select=pluginassemblyid,name'),
   direct:read(user+'systemuserroles_association?$select=roleid,name',['user']),
@@ -52,7 +54,7 @@ const descriptions={
   'give role':change('POST',user+'systemuserroles_association/$ref',['user','role'],linkPage,
     s=>({'@odata.id':s.url+root+'roles('+s.role+')'})),
   'remove role':change('DELETE',user+'systemuserroles_association({role})/$ref',['user','role'],linkPage),
-  'make flow':change('POST','workflows',['name','definition'],flowPage,
+  'make flow':change('POST','workflows',['name','definition','solutionName'],[flowPage,'Compose HTTP requests and handle errors'],
     s=>({name:s.name,category:5,type:1,primaryentity:'none',...definition(s)}),'create'),
   'edit flow':change('PATCH','workflows({flow})',['flow','definition'],flowPage,definition,'update'),
   'switch on':change('PATCH','workflows({flow})',['flow'],flowPage,()=>({statecode:1}),'update'),
@@ -104,6 +106,7 @@ export function shape(name,s) {
   for(const key of row.slots) {
     const x=s[key]
     if(key==='url') need(typeof x==='string'&&/^https:\/\/[a-z0-9.-]+$/i.test(x),'HOST')
+    else if(key==='solutionName') need(typeof x==='string'&&/^[A-Za-z0-9][A-Za-z0-9_ -]*$/.test(x),'TARGET')
     else if(key==='name') need(/^Talon [\w -]+$/.test(x),'TARGET')
     else if(key==='logical') need(tables.includes(x),'TABLE')
     else if(key==='collection') need(/^talon_[a-z0-9_]+$/.test(x),'TABLE')
@@ -118,7 +121,8 @@ export function shape(name,s) {
   }
   const url=s.url+(row.host==='data'?root:'')+row.path.replace(/\{(\w+)\}/g,(_,k)=>s[k])
   const body=row.body?.(s)
-  return {url,method:row.method,headers:{...condition(row.kind),...(body?{'content-type':'application/json'}:{})},
+  const solution=name==='make flow'?{'mscrm.solutionuniquename':s.solutionName}:{}
+  return {url,method:row.method,headers:{...condition(row.kind),...solution,...(body?{'content-type':'application/json'}:{})},
     body:body?JSON.stringify(body):null}
 }
 export function matchRequest(name,slots,wire) {

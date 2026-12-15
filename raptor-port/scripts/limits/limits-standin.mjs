@@ -1,4 +1,5 @@
 // In-memory services only. No live adapter, settings file or network fallback.
+import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 import { isDeepStrictEqual as equal } from 'node:util'
 import { world,approve,id,pair,app,fileHash,cfg,mail,url } from './fixtures.mjs'
@@ -9,7 +10,9 @@ import { readZones,treeHash } from './limits-kit-files.mjs'
 import { permissionTable,checkProbe } from './limits-perms.mjs'
 import { flowEvidence,flowsOff,runFlow,installFlow } from './limits-flows.mjs'
 import { readPolicy } from './limits-guard-live.mjs'
-import { connections as checkedConnections,liveFlow } from './limits-flows.mjs'
+import {practiceDriver,practiceCommand} from './limits-acting.mjs'
+import {pathToFileURL} from 'node:url'
+import { connections as checkedConnections,liveFlow,flowCodec,waitConnections } from './limits-flows.mjs'
 import { round,connectFlow } from './limits-tries.mjs'
 
 const [day,item,event]=tables
@@ -147,8 +150,33 @@ async function profile(w,a) {
     try {return await perform(op,active,'POST',address,body,fn)}
     finally {active=null}
   }
-  return {setup,write,flow,view,reload:async()=>{page.emit('framenavigated');await g.check(page)},
-    approveConnection:fn=>g.approveConnection(page,fn),inventory:()=>g.inventory(page)}
+  async function step(op,t,command,execute) {
+    active=t
+    try {
+      if(['read','scan'].includes(op)) return await g.readAction(page,t,execute)
+      const send=async perform=>{
+        const wire={method:'POST',url:maker+base+'/rows/'+encodeURIComponent(op),
+          body:JSON.stringify({account:view.directory,command}),headers:{'content-type':'application/json'}}
+        const req={method:()=>wire.method,url:()=>wire.url,frame:()=>({page:()=>page}),
+          postData:()=>wire.body,headers:()=>wire.headers,isNavigationRequest:()=>false}
+        context.emit('request',req)
+        let reply
+        await intercept({request:()=>req,fetch:async()=>{
+          try {reply=await perform()} catch(e){w.pageFailure=e;throw e}
+          return {status:()=>reply.success?200:reply.error.status,json:()=>reply,headers:()=>({})}
+        },abort:()=>{reply=null},fulfill:()=>{}})
+        context.emit(reply?'requestfinished':'requestfailed',req)
+        return reply
+      }
+      const press=()=>execute(send)
+      if(t.capture) return await g.capture(page,op,t,press)
+      const reply=await g.act(page,op,t,{command,perform:press}).catch(e=>{throw w.pageFailure??e})
+      g.requestStates()
+      return reply
+    } finally {active=null}
+  }
+  return {step,setup,write,flow,view,reload:async()=>{page.emit('framenavigated');await g.check(page)},
+    approveConnection:(fn,name)=>g.approveConnection(page,fn,name),inventory:()=>g.inventory(page)}
 }
 
 export async function simulate({scripts,makePage,source,join,fault,until,interruptRemoval=false,trace,record=()=>{}}) {
@@ -290,7 +318,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
     }
     if(table!==day&&map.get(data.parent)?.table!==day) return {status:'missing'}
     if(data.expected!==undefined&&before?.version!==data.expected) return {status:'stale'}
-    const row={table,id:rowId,data:copy(data),version:(before?.version??0)+1,maker:a}
+    const row={table,id:rowId,data:copy(data),version:(before?.version??0)+1,maker:join?before?.maker??a:a}
     if(table!==day) row.owner=a==='A'?data.owner??a:owner
     map.set(rowId,row)
     if(table===event&&action==='create'&&live.flow.some(x=>x.on&&x.name==='Talon M1'))
@@ -346,13 +374,12 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
     const connectors=msg?[db,teams]:[db]
     const account=msg?'A':'caller'
     if(join) {
-      for(const [a,name] of [['A',db],['A',teams],['B',db],['C',db]]) {
-        if(live.connection.some(x=>x.name===name&&x.account===a)) continue
+      await waitConnections(w,async(a,name)=>{
         await guards[a].approveConnection(()=>{
           live.connection.push({id:next(),name,account:a})
           return true
-        })
-      }
+        },name)
+      })
     } else for(const connector of connectors) if(!live.connection.some(x=>x.name===connector&&x.account===account)){
       await guards.A.approveConnection(()=>{
         live.connection.push({name:connector,id:next(),account,approvedBy:'owner',approvedAt:'2026-12-15T01:00:00Z'})
@@ -376,7 +403,9 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
       w.documented=true
       w.seeding=false
       w.bindings=()=>current(w,'switch-on')
-      const codec={draft:msg,encode:w.encodeFlow,decode:r=>JSON.parse(r.clientdata).properties.definition}
+      const codec=flowCodec(id=>({id,solution:live.solution[0].id,owner:'A',starters:msg?[]:['B','C'],
+        connections:live.connection.filter(c=>msg?c.account==='A':c.account!=='A')
+          .map(({name:connector,id,account})=>({connector,id,account}))}),w.offStart?.firstProcedure===true)
       const change=(op,t,_,token)=>guards.A.flow(op,t,token,()=>{
         if(op==='make flow') {
           saved={name:t.name,id:next(),on:false}
@@ -443,7 +472,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
       if(fault==='flow not enabled') active.on=false
     }
     const op=viaFlow?'start flow':'grouped save'
-    return pages[actor].call(op,()=>guards[actor].write(key,op,declared,()=>{
+    const transaction=()=>{
       const draft=new Map(records),results=[]
       const deep=rows[0].children
       const batch=deep?[rows[0],...deep]:rows
@@ -461,7 +490,9 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
       if(fault==='wrong undo'&&key==='U2') records.get(rows[0].id).data.unexpected=true
       const ids=results.filter((_,i)=>batch[i].action==='create').map(r=>r.id)
       return {status:'success',ids,results}
-    }))
+    }
+    if(join) return transaction()
+    return pages[actor].call(op,()=>guards[actor].write(key,op,declared,transaction))
   }
   const scan=(a,table,prefix)=>pages[a].call('read',()=>{
     const rows=[...records.values()].filter(x=>x.table===table&&x.data.title.startsWith(prefix))
@@ -577,7 +608,96 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
     outside:a=>{if(fault==='late'&&key==='C2'&&w.waiting) clock+=4000;return copy(views[a])},
     begin:async name=>{key=name;off()},localList:kind=>local.filter(x=>x.kind===kind),
     resumeRemoval:()=>{resumed=true;need(interrupted,'INTERRUPTED')}})
-  if(join) w.liveReads=true
+  if(join) {
+    w.liveReads=true
+    const base='D:/raptor-work/398-db-limits/harness-src/'
+    const {adapter}=await import(pathToFileURL(base+'data.mjs'))
+    const {sessionFor}=await import(pathToFileURL(base+'live.mjs'))
+    const runtime={},requests={}
+    const raw=r=>({[r.table+'id']:r.id,talon_title:r.data.title,talon_contents:JSON.stringify(r.data),
+      versionnumber:r.version,createdon:'2026-12-15T00:00:00Z',_createdby_value:pair(r.maker).user,
+      ...(r.table===day?{}:{_ownerid_value:pair(r.owner).user,_talon_dayid_value:r.data.parent})})
+    w.practiceCalls=new Set()
+    w.denied=(letter,table,id)=>letter==='B'&&contents(table,letter,id).status==='privilege'
+    w.practiceRows=(a,table,rowId)=>{
+      const all=rowId?[records.get(rowId)]:[...records.values()]
+      return all.filter(r=>r?.table===table&&permits(a,table,'R',r.owner)).map(raw)
+    }
+    const generated=async(a,table,method,...args)=>{
+      const {op,t,command}=requests[a]
+      assert.deepEqual(command,practiceCommand(op,t,current(w)))
+      const expected=command.operation
+      assert.equal(method,expected==='grouped save'?'create':expected)
+      assert.equal(table,command.table)
+      const inputs=method==='read'?[command.id]:method==='scan'?[command.options]:
+        method==='delete'?[command.id]:method==='change'?[command.id,command.data]:[command.data]
+      assert.deepEqual(args,inputs)
+      w.practiceCalls.add(op)
+      if(op==='start flow'&&t.capture&&!t.on&&w.offStart) {
+        assert.ok(live.flow.every(x=>!x.on))
+        return {success:false,error:{code:'FlowDisabled'}}
+      }
+      if(op==='start flow'&&t.capture&&w.offStart) assert.ok(t.on&&live.flow.some(x=>x.on))
+      if(!['read','scan'].includes(op)) return requests[a].send(()=>respond(a,table,op,command,t))
+      return respond(a,table,op,command,t)
+    }
+    async function respond(a,table,op,command,t) {
+      assert.ok(!t.capture,'a capture reached the service')
+      const {rows}=t
+      let reply
+      if(op==='read') reply=contents(table,a,command.id)
+      else if(op==='scan') {
+        if(!permits(a,table,'R',a)) return {success:false,error:{status:403}}
+        const {filter,orderBy,skipToken,maxPageSize}=command.options
+        const prefix=filter.slice("startswith(talon_title,'".length,-2).replaceAll("''","'")
+        const all=w.practiceRows(a,table).filter(x=>x.talon_title.startsWith(prefix))
+        if(orderBy) all.sort((x,y)=>x.talon_title.localeCompare(y.talon_title))
+        if(orderBy?.[0].endsWith(' desc')) all.reverse()
+        const start=Number(skipToken??0),end=start+maxPageSize
+        return {success:true,data:all.slice(start,end),...(end<all.length?{skipToken:String(end)}:{})}
+      } else if(op==='seed rows') {
+        const ids=rows.map(r=>apply(a,r).id)
+        limits.remaining-=ids.length
+        sizes.push(limits.cap+5000-limits.remaining)
+        return {success:true,data:{ids}}
+      } else if(op==='start flow'||op==='grouped save') {
+        const flow=op==='start flow'
+        const group=Array.isArray(command.data)?command.data.map(({table,action,id,data})=>({
+          table,action,...(id?{id}:{}),data:JSON.parse(data.talon_contents)})):rows
+        assert.deepEqual(group,rows)
+        const writes=flow?rows[0].data.rows:group
+        const physical=writes[0].children?[writes[0],...writes[0].children]:writes
+        const cut=physical.findIndex(x=>x.data.title.length>300)
+        assert.equal(cut<0?undefined:cut,t.failAt)
+        reply=await grouped(a,writes,flow?'flow':'group',cut)
+        if(reply.status==='success') return {success:true,data:flow?null:{ids:reply.ids}}
+      } else reply=apply(a,rows[0])
+      if(reply.status==='success'&&(reply.row||op==='delete')) return {success:true,data:reply.row?raw(reply.row):null}
+      return {success:false,error:{status:({duplicate:409,privilege:403,stale:412,missing:404})[reply.status]??404}}
+    }
+    for(const a of ['A','B','C']) {
+      const p=pair(a)
+      const context=()=>({app:{appId:p.app,environmentId:p.environment},user:{tenantId:p.tenant,objectId:p.directory}})
+      const identity={WhoAmI:()=>({success:true,data:{OrganizationId:p.organisation,UserId:p.user}})}
+      const services=Object.fromEntries(tables.map(t=>[t,{create:v=>generated(a,t,'create',v),
+        update:(id,v)=>generated(a,t,'change',id,v),delete:id=>generated(a,t,'delete',id),
+        get:id=>generated(a,t,'read',id),getAll:o=>generated(a,t,'scan',o)}]))
+      const data=adapter(context,identity,services,{C3:{Run:v=>generated(a,undefined,'start flow',v)}})
+      runtime[a]=await sessionFor(data,{[a]:pagePin({accounts:Object.fromEntries(['A','B','C'].map(k=>[k,pair(k)])),
+        destination:p},a,app.id)})
+    }
+    Object.assign(w,practiceDriver(w,{begin:w.begin,room,capabilities:api().capabilities,
+      time:api().time,dateIn:api().dateIn,identity:async()=>w.profiles.C.signin,
+      messages:n=>messages.splice(0,n),compareFlow:api().compareFlow,
+      async step(a,op,t,command) {
+        requests[a]={op,t,command}
+        try {return await guards[a].step(op,t,command,send=>{
+          requests[a].send=send
+          return runtime[a].execute(command)
+        })}
+        finally {delete requests[a]}
+      }}))
+  }
   const result=join?await join.run(w,guards,records,()=>round(w)):await round(w)
   if(fault==='flow left on'&&result.code==='FLOW_ON') {
     const target=ledger().find(x=>x.kind==='flow')

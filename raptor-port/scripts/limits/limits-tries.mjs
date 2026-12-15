@@ -31,6 +31,7 @@ export async function compete(io,letters,read,save) {
     need(age>=0&&age<=3000,'STALE')
     need(pages.every(p=>p.waiting()),'PAIRING')
     io.signal()
+    if(io.raceRelease) return io.raceRelease(letters,()=>pages.map(p=>p.fire()))
     return Promise.all(pages.map(p=>p.fire()))
   },letters)
 }
@@ -291,11 +292,17 @@ export async function round(io) {
     const role=entry.roles[0]
     for(const actor of actors) await switchTo(actor,role)
     await io.begin(id)
+    if(live&&id==='V1') io.resumeRate?.(result.results.find(x=>x.id==='G1')?.observations)
     result.started.push(id)
     const api=io.api(id)
     const context={...api,permissionWalk,race:(...args)=>compete(io,...args)}
     const run=async active=>{
-      try {return await io.scripts[id](context,active)}
+      try {
+        const result=await io.scripts[id](context,active)
+        if(id==='C4'&&live&&result.observations.lost)
+          result.observations.changeRetry=await io.retryChange()
+        return result
+      }
       catch(e){
         if(e?.code==='ROW') throw new Refusal('ROW')
         throw e
@@ -343,7 +350,9 @@ export async function round(io) {
         const failed=tryRecord(id,'none',{verdict:'not shown',status:'FAILED',observations:{code:e.code}})
         result.results.push(failed)
         await io.record(failed)
-        throw new Refusal(e.code)
+        const failure=new Refusal(e.code)
+        failure.status='FAILED'
+        throw failure
       }
       const {path,...row}=attempt
       const basic=plan.tries[id].roles.includes('basic')
