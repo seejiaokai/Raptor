@@ -233,7 +233,7 @@ function wrapper(io,terminal) {
     const stamp=fingerprint({pins,folder,pin,files:Object.keys(files).sort().map(k=>[k,digest(files[k])])})
     return {folder,stamp,rows,names,target}
   }
-  const inventoryOf=reading=>reading.data
+  const inventoryOf=reading=>reading.data&&({...reading.data})
   function approved(input,before,look) {
     need(before&&inventoryOf(before),'INVENTORY')
     need(ageOK(io.now(),before.time),'STALE')

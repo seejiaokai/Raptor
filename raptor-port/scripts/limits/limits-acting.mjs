@@ -20,7 +20,8 @@ function batch(io) {
   const documented=routeGate(io)==='documented'
   for(const name of removalOrder) {
     const op='delete '+name.split(':')[0]
-    need(documented?b[name]===op&&rows[op]?.method==='DELETE':written(b[name]),ready)
+    const {[op]:row}=rows
+    need(documented?b[name]===op&&row?.method==='DELETE':written(b[name]),ready)
   }
   return b
 }
@@ -33,7 +34,10 @@ export function verifyBatch(io,items,partial=false) {
     if(route==='documented') {
       const wire=shape(b[key],{url:current(io).destination.url,[x.kind]:x.id})
       need(wire.method==='DELETE'&&wire.url.endsWith('('+x.id+')'),ready)
-    } else need(pageRows['delete '+x.kind]?.method==='DELETE',ready)
+    } else {
+      const {['delete '+x.kind]:row}=pageRows
+      need(row?.method==='DELETE',ready)
+    }
     ids[key]=x.id
   }
   need((partial||items.length===5)&&new Set(Object.values(ids)).size===items.length,ready)
@@ -50,8 +54,9 @@ export function removalReady(io,kind,item) {
         nameOf(x)===k&&verified.ids[k]===x.id))),ready)
   }
   const op='delete '+kind
-  if(routeGate(io)==='documented'&&rows[op]?.method==='DELETE') return op
-  if(Object.hasOwn(pageRows,op)&&pageRows[op].method==='DELETE') return op
+  const {[op]:documented}=rows,{[op]:pageRow}=pageRows
+  if(routeGate(io)==='documented'&&documented?.method==='DELETE') return op
+  if(Object.hasOwn(pageRows,op)&&pageRow.method==='DELETE') return op
   const manual=io.store.get('procedure:'+kind)
   if(valid(manual)&&manual.tool?.operation===op&&manual.tool.help&&
     Array.isArray(manual.tool.command)&&manual.tool.command.length&&
@@ -121,7 +126,7 @@ const [day,item,event]=tables
 const bind='@odata.bind'
 const parentKey='talon_dayid'+bind
 const ownerKey='ownerid'+bind
-const payload=row=>row.data
+const payload=row=>({...row.data})
 const form=ok=>need(ok,'FORM')
 export function pageData(r,pins,cut) {
   need(tables.includes(r.table),'TABLE')
@@ -129,11 +134,11 @@ export function pageData(r,pins,cut) {
   const data=payload(r)
   need(data&&typeof data.title==='string'&&data.title.length<=(cut===r?301:300),'ROW')
   const result={talon_title:data.title,talon_contents:JSON.stringify(data)}
-  if(data.parent) result[parentKey]='/talon_days('+data.parent+')'
-  if(data.owner) result[ownerKey]='/systemusers('+pins.accounts[data.owner].user+')'
-  if(r.id) result[r.table+'id']=r.id
+  if(data.parent) Object.assign(result,{[parentKey]:'/talon_days('+data.parent+')'})
+  if(data.owner) Object.assign(result,{[ownerKey]:'/systemusers('+pins.accounts[data.owner].user+')'})
+  if(r.id) Object.assign(result,{[r.table+'id']:r.id})
   if(r.children) for(const t of [item,event])
-    result[t+'s']=r.children.filter(x=>x.table===t).map(x=>pageData(x,pins,cut))
+    Object.assign(result,{[t+'s']:r.children.filter(x=>x.table===t).map(x=>pageData(x,pins,cut))})
   return result
 }
 export function practiceCommand(op,t,pins) {
@@ -162,7 +167,8 @@ export function practiceCommand(op,t,pins) {
   return {operation:op,table,id,data:pageData(row,pins,cut)}
 }
 export function practiceRecord(table,raw,pins) {
-  form(tables.includes(table)&&raw&&GUID.test(raw[table+'id'])&&typeof raw.talon_contents==='string'&&
+  const {[table+'id']:id}=raw??{}
+  form(tables.includes(table)&&raw&&GUID.test(id)&&typeof raw.talon_contents==='string'&&
     Number.isSafeInteger(raw.versionnumber)&&raw.versionnumber>0)
   let data
   try {data=JSON.parse(raw.talon_contents)} catch {}
@@ -170,7 +176,7 @@ export function practiceRecord(table,raw,pins) {
   const letter=id=>Object.keys(pins.accounts).find(a=>pins.accounts[a].user===id)
   const maker=letter(raw._createdby_value)
   form(maker)
-  const row={table,id:raw[table+'id'],data,version:raw.versionnumber,maker}
+  const row={table,id,data,version:raw.versionnumber,maker}
   if(table!==day) {
     row.owner=letter(raw._ownerid_value)
     form(row.owner&&GUID.test(raw._talon_dayid_value))
@@ -193,7 +199,7 @@ export function practiceReply(op,answer,table,pins,id) {
     if(status==='missing'&&op==='read') return {status:'success',id,row:null}
     return {status,id,row:null}
   }
-  const raw=payload(answer)
+  const raw=answer.data??null
   if(op==='scan') {
     form(Array.isArray(raw)&&(!answer.skipToken||typeof answer.skipToken==='string')&&!answer.nextLink)
     return {status:'success',rows:raw.map(x=>practiceRecord(table,x,pins)),next:answer.skipToken??null}
@@ -208,7 +214,9 @@ export function practiceReply(op,answer,table,pins,id) {
   }
   const row=practiceRecord(table,raw,pins)
   form(!id||row.id===id)
-  return {status:'success',row,id:row.id}
+  const reply={status:'success',row,id:row.id}
+  if(op==='create'&&raw.createdon!=null) reply.createdon=raw.createdon
+  return reply
 }
 
 export function practicePage(start,confirm) {
@@ -268,8 +276,9 @@ export function practiceDriver(io,port) {
         const reply=practiceReply(op,result,rows[0].table,pins(),trial?undefined:rows[0].id)
         if(dispatched[a]!==undefined) reply.sentAt=dispatched[a]
         if(key==='M1'&&op==='create') {
-          reply.replyAt=dispatched[a]??io.now()
-          reply.savedAt=result.savedAt
+          reply.replyAt=io.now()
+          reply.createdon=result.createdon??reply.createdon
+          reply.savedAt=dispatched[a]
           delete reply.sentAt
         }
         return reply
@@ -386,7 +395,7 @@ export function practiceDriver(io,port) {
       writes[failAt].data.title=writes[failAt].data.title.padEnd(301,'x')
     }
     if(mode!=='flow') return step(a,'grouped save',rows,opts)
-    const id=store.get('state').flows[key]
+    const {[key]:id}=store.get('state').flows
     return step(a,'start flow',[{action:'start flow',id,table:day,data:{rows}}],opts)
   }
   const seeded=[]
@@ -401,7 +410,7 @@ export function practiceDriver(io,port) {
       const r=await step('A','seed rows',batch)
       need(r.status==='success'&&r.ids.length===batch.length,'ROW')
       // The guard matched the ids in order against independently read rows.
-      batch.forEach((row,i)=>seeded.push({id:r.ids[i],title:row.data.title}))
+      batch.forEach((row,i)=>seeded.push({id:r.ids[i],data:payload(row)}))
       volume=size
       return {before,after:await port.room(),rate,records:seeded}
     } finally {io.seeding=false}
@@ -409,7 +418,7 @@ export function practiceDriver(io,port) {
   let observing=Promise.resolve()
   function api() {
     return {day,item,event,create,read,write,fresh,scan,probe,checkProbe,reopen,grouped,seed,flowEvidence,messages,
-      capabilities:port.capabilities,now:io.now,rate:n=>{rate=n},
+      capabilities:port.capabilities,now:io.now,skewMs:io.clock?.skewMs,rate:n=>{rate=n},
       chosen(value){
         const h=fingerprint(value)
         return [h.slice(0,8),h.slice(8,12),'4'+h.slice(13,16),'8'+h.slice(17,20),h.slice(20,32)].join('-')

@@ -1,7 +1,8 @@
 // All driver traffic passes through this context, including a lost C4 reply.
 // The recognised wire forms are deliberately narrow. A new one needs its
 // own made-up capture and refusal tests before it can pass.
-import { isDeepStrictEqual as equal } from 'node:util'
+import { getCallSites, isDeepStrictEqual as equal } from 'node:util'
+import { fileURLToPath } from 'node:url'
 import { createServer } from 'node:net'
 import { channel,checkQuestion,fresh,lifetime,listenReadings,loopback,match,order,random,signed,verify } from './limits-readings.mjs'
 import { chromium } from 'playwright'
@@ -29,6 +30,8 @@ const setup={
 }
 // Only the current removal step can use its caller's lock.
 const removalSteps=new WeakMap()
+const playwrightCore=fileURLToPath(import.meta.resolve('playwright-core/lib/coreBundle'))
+const blocked=new WeakMap()
 const list=io=>io.store.get('ledger')??[]
 // Browser drivers get a closed vocabulary. Parse the syntax so a split line,
 // optional chain or computed property cannot change the decision.
@@ -67,7 +70,7 @@ export function checkNonDriver(text) {
     createTextNode append findIndex onInterrupt stringify create fresh checkProbe rate chosen race read
     compareSave compareFlow grouped scan flowEvidence permissionWalk time dateIn seed pageOf burst identity
     reduce replace toISOString isFinite format has add at from reverse encode digest replaceAll fromCharCode`.split(/\s+/))
-  const driverCalls=new Set(['Date.parse','store.lock','io.raceRelease','io.resumeRate','io.retryChange'])
+  const driverCalls=new Set(['Date.parse','Math.floor','Object.hasOwn','Number.isInteger','store.lock','io.raceRelease','io.resumeRate','io.retryChange'])
   const direct=new Set(`recoverRole remember resumeRole validation joined fingerprint batch has checkpoint awaitBatch captureSaves one requirePractice publish publishPath state approvedPush send removalReady captureStart firstRun capture boot Boolean String add allOff baseline btoa call change checkPairing checkPermissionTable
     checkProbe checkRoleState checkSwitch cmd compete connectFlow consoleInputs consoleRun control createSet current
     discover diskKit done enable equal erase fileURLToPath flowsOff fn groupReady installFlow interrupt kind log
@@ -375,7 +378,7 @@ export function guard(io,letter) {
   const policy=io.policy
   need(!io.liveReads||policy,'NO_SHAPE')
   const attempts=[],events=new WeakMap()
-  let readingOnly=false,interrupted=false
+  let readingOnly=false,interrupted=false,renewals=0
   let context,checked,active,reason,message,personal=false,hops=0,epoch=0,closed=false
   const routed=new WeakSet(),pending=new Set(),pages=new WeakSet()
   function interrupt(his=false) {
@@ -388,11 +391,12 @@ export function guard(io,letter) {
     if(active) active.error='INTERRUPTED'
   }
   function fail() {
+    if(closed) return
     closed=true
     interrupt()
     reason='UNROUTED'
     message='An unchecked request left the browser. Stop and tell the owner.'
-    void Promise.resolve(context.close()).catch(()=>{})
+    try {void Promise.resolve(context.close()).catch(()=>{})} catch { /* already failed */ }
   }
   function address(raw,full=false) {
     if(policy) {
@@ -480,8 +484,16 @@ export function guard(io,letter) {
   }
   async function check(page) {
     need(!readingOnly,'READINGS_ONLY')
+    const prior=renewals
     interrupt()
-    await inspect(page,true)
+    try {await inspect(page,true)}
+    catch(error) {
+      // Only the completion of this profile's database sign-in can
+      // restart a check. An ordinary interruption still disarms it.
+      if(error.code!=='INTERRUPTED'||renewals!==prior+1||personal||closed) throw error
+      interrupt()
+      await inspect(page,true)
+    }
     checked=page
     interrupted=false
     personal=false
@@ -493,6 +505,7 @@ export function guard(io,letter) {
     const p=current(io),s=await io.details(letter,page)
     need(s.settled&&s.surface==='work'&&s.control===p.accounts[letter].directory&&
       s.directory===s.control&&s.tenant===p.destination.tenant&&s.environment===p.destination.environment,'ACCOUNT')
+    if(personal==='signin-data') renewals++
     personal=false
   }
   async function leave(page) {
@@ -522,7 +535,7 @@ export function guard(io,letter) {
       need(!installPending(io),'INSTALL_OUTSTANDING')
       if(joined(io)) removalReady(io,'connection')
       const before=await inventory(page)
-      let accepted=false
+      let accepted=false,waited=false
       const click=fingerprint([letter,connector,before,io.now(),list(io).length])
       try {
         try {
@@ -530,6 +543,7 @@ export function guard(io,letter) {
           hisClick('connection')
           policy?.connection(page)
           accepted=await approval()===true
+          waited=true
         } finally {
           try {
             policy?.endConnection()
@@ -544,6 +558,14 @@ export function guard(io,letter) {
           }
           await check(page)
           const after=await inventory(page)
+          if(waited&&equal(before,after)) {
+            // Settle only this click, never an earlier uncertain one.
+            const ledger=list(io)
+            const index=ledger.findIndex(({kind,unconfirmed,click:token})=>kind==='connection'&&unconfirmed&&token===click)
+            need(index>=0,'CONNECTION')
+            ledger.splice(index,1)
+            io.store.put('ledger',ledger)
+          }
           const added=after.connection.filter(x=>!before.connection.some(y=>x.id===y.id))
           let confirmed=false
           try {
@@ -566,7 +588,38 @@ export function guard(io,letter) {
       }
     })
   }
+  function blockRequest(holder) {
+    // A test double may be attached again. The property itself is permanent.
+    if(blocked.has(holder)) {
+      blocked.get(holder).add(fail)
+      return
+    }
+    const stops=new Set([fail])
+    const refuse=()=>{
+      for(const stop of stops) stop()
+      throw new Refusal('UNROUTED')
+    }
+    // Playwright itself reads context.request in the Page constructor,
+    // Route.fetch and BrowserContext.close. Never give out the helper.
+    // Only the installed library gets these two narrow operations.
+    const api=holder===context&&holder.request
+    const internal=api&&Object.freeze({
+      dispose:options=>api.dispose(options),
+      _innerFetch(options){
+        const req=options.request
+        if(closed||!pending.has(req)||!routed.has(req)||!events.get(req)?.approved||
+          options.maxRedirects!==0||options.maxRetries!==0) refuse()
+        return api._innerFetch(options)
+      }
+    })
+    Object.defineProperty(holder,'request',{configurable:false,get(){
+      if(internal&&getCallSites(2,{sourceMap:false})[1]?.scriptName===playwrightCore) return internal
+      return refuse()
+    }})
+    blocked.set(holder,stops)
+  }
   function watch(page) {
+    blockRequest(page)
     pages.add(page)
     page.on('framenavigated',frame=>{ if(!frame||!frame.parentFrame()) interrupt() })
     page.on('download',d=>{ void d.cancel(); fail() })
@@ -576,6 +629,9 @@ export function guard(io,letter) {
   async function attach(c) {
     need(!context,'REQUEST')
     context=c
+    blockRequest(c)
+    c.on('page',p=>{interrupt();watch(p)})
+    c.pages().forEach(watch)
     // A two-process rehearsal also has a disk store, but no browser.
     // Any actual browser over a disk store must have the live policy.
     if(c.newCDPSession) {
@@ -590,14 +646,12 @@ export function guard(io,letter) {
       for(const key of ['Worker','SharedWorker','RTCPeerConnection','webkitRTCPeerConnection','WebTransport'])
         Object.defineProperty(globalThis,key,{value:undefined,configurable:false,writable:false})
     }
-    c.pages().forEach(watch)
     if(c.addInitScript) {
       await c.addInitScript(restrict)
       // Init scripts run on the next document. Cover the already open
       // document as well, including any frames it had at attachment.
       for(const tab of c.pages()) for(const frame of tab.frames()) await frame.evaluate(restrict)
     }
-    c.on('page',p=>{interrupt();watch(p)})
     c.on('serviceworker',fail)
     c.on('request',r=>{
       pending.add(r)
@@ -664,10 +718,15 @@ export function guard(io,letter) {
         task.sent=true
         event.approved=true
         event.fetched=true
-        if(task.target.try==='C1'&&task.op==='change') io.noteDispatch?.(letter)
+        if(task.target.try==='C1'&&task.op==='change'||task.target.try==='M1'&&task.op==='create')
+          io.noteDispatch?.(letter)
         const response=await handler.fetch({maxRedirects:0,maxRetries:0})
         event.reply=true
         const status=response.status()
+        if(name?.startsWith('make ')) {
+          const key='routes:'+fingerprint([name,task.target])
+          io.store.put(key,{...io.store.get(key),answered:status})
+        }
         need(status<300||status>=400,'REDIRECT_ON_CHANGE')
         if(name) {
           const answer=documentedReply(name,pins.destination.url,{status,headers:response.headers(),
@@ -677,7 +736,6 @@ export function guard(io,letter) {
           need(status<500,'ROW')
           task.status=status
           if(status>=200&&status<300) {
-            if(task.target.try==='M1'&&task.op==='create') io.noteDispatch?.(letter)
             task.success=true
             if(rows.includes(task.op)&&status!==204&&createdRows(task.op,task.target).length) {
               const body=await response.json()
@@ -904,9 +962,19 @@ export function guard(io,letter) {
       if(t.dropReplyOnce) need(rows.includes(op)&&!dropped.has(fingerprint(t)),'REQUEST')
       const make=op.startsWith('make ')
       const before=action?.name||make||op==='seed rows'||op==='start flow'?await inventory(page):null
-      const roleState=action?.name==='set rights'?()=>io.read('RetrieveRolePrivilegesRole',{id:t.id}):
-        ['give role','remove role'].includes(action?.name)?()=>io.read('direct',{letter:t.letter}):null
-      const prior=roleState&&structuredClone(await roleState())
+      // Compare membership, including multiplicity, independent of
+      // response order. Repeated identities cannot prove a refusal.
+      const roleState=async()=>{
+        const rights=action?.name==='set rights'
+        if(!rights&&!['give role','remove role'].includes(action?.name)) return
+        const items=rights?(await io.read('RetrieveRolePrivilegesRole',{id:t.id})).RolePrivileges:
+          await io.read('direct',{letter:t.letter})
+        const tuples=items.map(x=>rights?[x.PrivilegeId,x.Depth,x.BusinessUnitId]:[x.roleid,x.name])
+        const keys=tuples.map(x=>JSON.stringify(x))
+        need(new Set(keys).size===keys.length,'ROLE_STATE')
+        return keys.sort()
+      }
+      const prior=await roleState()
       if(op==='start flow'){
         const state=io.store.get('state')
         need(state?.flows?.[t.try]===t.rows[0].id&&state.verified&&equal(state.verified,state.published)&&
@@ -985,7 +1053,9 @@ export function guard(io,letter) {
             }
             const candidates=byTable.get(r.table).get(r.data.title)
             need(candidates?.length===1,'ROW')
-            const saved=practiceRecord(r.table,candidates.pop(),pins)
+            const raw=candidates.pop()
+            const saved=practiceRecord(r.table,raw,pins)
+            if(t.try==='M1'&&op==='create') task.createdon=raw.createdon
             const data={...r.data}
             if(t.rows[0].children&&r.table!==tables[0]) data.parent=found[0].id
             need(equal(saved.data,data)&&(!r.id||r.id===saved.id||t.try==='C2'&&op==='create'&&r.data.title==='chosen')&&saved.maker===letter&&
@@ -1030,6 +1100,7 @@ export function guard(io,letter) {
             if(op==='start flow'&&reply.data==null) return {success:true,data:{ids:task.ids}}
             const ids=reply.data?.ids??[reply.data?.[t.rows[0].table+'id']]
             need(equal(ids,task.ids),'ROW')
+            if(task.createdon!=null) reply={...reply,createdon:task.createdon}
           }
         }
         return reply
@@ -1038,7 +1109,7 @@ export function guard(io,letter) {
         if(task.refused&&task.error==='ROUTE_NO_SWITCH') {
           try {
             const fresh=await inventory(page)
-            if((!roleState||equal(prior,await roleState()))&&equal(before[t.kind],fresh[t.kind])&&
+            if(equal(prior,await roleState())&&equal(before[t.kind],fresh[t.kind])&&
               (!action.name.startsWith('delete ')||fresh[t.kind].some(x=>x.id===t.id&&x.name===t.name))) {
               const refused=new Refusal('ROUTE_NO_SWITCH')
               refused.status='STOPPED'
@@ -1098,6 +1169,13 @@ export async function removeMade(io) {
     async function read(){
       const live=checkedInventory(await io.inventoryNow())
       need(equal(host,live.app.find(a=>a.id===host.id)),'APP_DELTA')
+      // The initial app list has no connections. The kit's checked
+      // inventory predates all approvals. Never adopt a late arrival.
+      const before=io.store.get('before')
+      const original=before?checkedInventory(before.data).connection:[]
+      if(live.connection.some(c=>!original.some(x=>x.id===c.id&&x.name===c.name)&&
+          !ledger.some(x=>x.kind==='connection'&&x.id===c.id&&x.name===c.name)))
+        throw Object.assign(new Refusal('APP_DELTA'),{status:'FAILED'})
       return live
     }
     const ledger=list(io)
@@ -1107,7 +1185,7 @@ export async function removeMade(io) {
     need(expected.every(x=>ledger.some(y=>same(x,y))),'TARGET')
     if(io.store.get('built')||io.store.get('download')) need(ledger.some(x=>x.kind==='tools'),'TARGET')
     if(io.store.get('launch')) need(ledger.some(x=>x.kind==='windows'&&x.id===accounts.A.directory),'TARGET')
-    need(!ledger.some(x=>x.unconfirmed),'APP_DELTA')
+    need(!ledger.some(x=>x.kind!=='connection'&&x.unconfirmed),'APP_DELTA')
     need(io.store.get('journal')?.status!=='started','PUBLISH_OUTSTANDING')
     const checkLocal=async final=>{
       for(const kind of localKinds) {
@@ -1129,8 +1207,10 @@ export async function removeMade(io) {
     // Check the hosting app before local cleanup. After deleting the
     // profiles there is no longer a signed-in browser to read it with.
     const remote=ledger.some(x=>!x.removed && kinds.slice(0,8).includes(x.kind))
-    if(remote || !io.store.get('removal')?.hostingChecked) {
+    const pendingConnection=ledger.some(x=>x.kind==='connection'&&x.unconfirmed)
+    if(remote || pendingConnection || !io.store.get('removal')?.hostingChecked) {
       const live=await read()
+      need(!pendingConnection,'APP_DELTA')
       need(!ledger.some(x=>x.kind==='connection'&&x.removed&&live.connection.some(c=>c.id===x.id)),'REMOVAL_INTERRUPTED')
       io.store.put('removal',{hostingChecked:true})
     }
@@ -1212,11 +1292,13 @@ export function structure(name,text) {
     'limits-kit-files.mjs':['path','child_process','crypto','fs'],
     'limits-local.mjs':['os','url','net','crypto','path','fs','child_process'],
     'limits-readings.mjs':['crypto'],'limits-lib.mjs':['crypto'],
-    'limits-send.mjs':['path'],'limits-guard.mjs':['net','path']}
+    'limits-send.mjs':['path'],'limits-guard.mjs':['net','path','url']}
   const dependencies={'limits-local.mjs':['vite'],'limits-send.mjs':['./limits-generated.json'],
     'limits-guard.mjs':['playwright','rolldown/parseAst']}
   const forbidden=new Set(['request','keyboard','mouse','touchscreen','dispatchEvent','dblclick','$eval','$$eval',
-    'evaluateHandle','waitForFunction','exposeFunction','addScriptTag','unrouteAll'])
+    'evaluateHandle','waitForFunction','exposeFunction','addScriptTag','unrouteAll',
+    'tap','pressSequentially','setChecked','uncheck','clear','dragTo','dragAndDrop','selectOption',
+    'setInputFiles','hover','focus','addInitScript','reload','newPage','newContext','content','exposeBinding'])
   const fakeContext=name==='limits-standin.mjs'||name==='limits-kit-fixture.mjs'
   const protectedArgument=n=>{
     if(n.type==='ChainExpression'||n.type==='SpreadElement') return protectedArgument(n.expression??n.argument)
@@ -1230,13 +1312,29 @@ export function structure(name,text) {
   const code=node=>text.slice(node.start,node.end)
   let ast
   try {ast=parseAst(text)}catch{return [1]}
+  let strings=new Set()
+  function stringKey(key) {
+    if(key.type==='Literal') return typeof key.value==='string'
+    if(key.type==='Identifier') return strings.has(key.name)
+    if(key.type==='BinaryExpression'&&key.operator==='+') return stringKey(key.left)||stringKey(key.right)
+    if(key.type==='ConditionalExpression') return stringKey(key.consequent)||stringKey(key.alternate)
+    return key.type==='TemplateLiteral'||key.type==='CallExpression'&&key.callee.name==='String'
+  }
   function walk(n,owner='',parent) {
     if(!n||typeof n!=='object') return
     if(Array.isArray(n)) {for(const item of n) walk(item,owner,parent);return}
+    const outer=strings
+    if(['BlockStatement','FunctionExpression','FunctionDeclaration','ArrowFunctionExpression'].includes(n.type))
+      strings=new Set(strings)
     if(n.type==='FunctionDeclaration') owner=n.id.name
     if(n.type==='Property'&&n.method) owner=n.key.name
     const reject=()=>bad.add(text.slice(0,n.start).split('\n').length)
     if(!guard&&!live) {
+      if(n.type==='Identifier'&&['Reflect','getOwnPropertyDescriptor'].includes(n.name)) reject()
+      if(n.type==='VariableDeclarator'&&n.id.type==='Identifier'&&n.init&&stringKey(n.init)) strings.add(n.id.name)
+      if(n.type==='AssignmentExpression'&&n.left.type==='Identifier'&&stringKey(n.right)) strings.add(n.left.name)
+      if(n.type==='ReturnStatement'&&n.argument&&protectedArgument(n.argument)||
+        n.type==='ArrowFunctionExpression'&&protectedArgument(n.body)) reject()
       // finishSign, checkMaker, makerReadings, makerAction and pageStep
       // take the profile itself. No raw page argument is needed here.
       if(n.type==='CallExpression'&&n.arguments.some(protectedArgument)) reject()
@@ -1272,6 +1370,9 @@ export function structure(name,text) {
       const key=n.computed?n.property.value:n.property.name
       const receiver=code(n.object)
       if(!guard&&!live){
+        if(n.computed&&stringKey(n.property)) reject()
+        if(key==='on'&&parent?.callee===n&&!(name==='limits-flows.mjs'&&receiver==='io')&&
+          !['limits-kit-files.mjs','limits-kit.mjs','limits-local.mjs','limits-live-standin.mjs'].includes(name)) reject()
         if(recording.includes(key)||forbidden.has(key)||['type','check'].includes(key)&&parent?.callee===n) reject()
         if(n.computed&&n.property.type!=='Literal'&&(/(?:^|\.)(?:profiles|page)(?:[.[]|$)/.test(receiver)||receiver==='p')) reject()
       }
@@ -1326,6 +1427,7 @@ export function structure(name,text) {
         code(n)==="fetch(endpoint,{redirect:'error',headers:{profile:letter}})")) reject()
     if(n.type==='NewExpression'&&['WebSocket','XMLHttpRequest','Function','Worker','EventSource'].includes(code(n.callee))) reject()
     for(const child of Object.values(n)) walk(child,owner,n)
+    strings=outer
   }
   walk(ast)
   return [...bad].sort((a,b)=>a-b)

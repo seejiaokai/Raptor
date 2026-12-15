@@ -339,7 +339,8 @@ export function sendServices(io,runner) {
         plugins:[{name:'practice-commit',transformIndexHtml:html=>html.replace('</h1>',
           '</h1><span hidden data-commit>'+marker+'</span>')}]})
       const files=stage.buildFiles()
-      need(files['index.html']?.toString().includes('data-commit>'+marker+'<'),'VERIFY_FAILED')
+      const {'index.html':index}=files
+      need(index?.toString().includes('data-commit>'+marker+'<'),'VERIFY_FAILED')
       return files
     }}
 }
@@ -411,8 +412,9 @@ export async function loadTries(io) {
   need(source.clean&&source.local&&review.head===source.head&&review.digest===
     fingerprint(Object.entries(source.files).sort().map(([k,data])=>[k,digest(data)])),'SOURCE_CHANGED')
   const file=join(io.paths.source,'tries.mjs')
-  need(realpathSync.native(file)===file&&digest(readFileSync(file))===digest(source.files['tries.mjs']),'SOURCE_CHANGED')
+  const {'tries.mjs':reviewed}=source.files
+  need(realpathSync.native(file)===file&&digest(readFileSync(file))===digest(reviewed),'SOURCE_CHANGED')
   const {scripts}=await import(pathToFileURL(file).href)
-  need(digest(readFileSync(file))===digest(source.files['tries.mjs']),'SOURCE_CHANGED')
+  need(digest(readFileSync(file))===digest(reviewed),'SOURCE_CHANGED')
   return scripts
 }

@@ -127,6 +127,10 @@ const columns={
   roles:['roleid','name'],workflows:['workflowid','name'],pluginassemblies:['pluginassemblyid','name'],
   direct:['roleid','name'],teamRoles:['roleid','name'],teams:['teamid']
 }
+function practiceId(row,table) {
+  const {[table+'id']:id}=row??{}
+  return id
+}
 function checked(name,result,s) {
   form(result&&typeof result==='object'&&!array(result)&&!result.error)
   if(name==='WhoAmI') form([result.UserId,result.OrganizationId,result.BusinessUnitId].every(guid))
@@ -171,10 +175,10 @@ function checked(name,result,s) {
     form(array(result.PrincipalAccesses)&&result.PrincipalAccesses.every(x=>string(x?.AccessMask)&&
       [x.Principal?.systemuserid,x.Principal?.teamid,x.Principal?.organizationid].filter(guid).length===1))
   } else if(name==='practiceRows'||name==='practiceOne') {
-    form(array(result.value)&&result.value.every(x=>guid(x?.[s.logical+'id'])&&
+    form(array(result.value)&&result.value.every(x=>guid(practiceId(x,s.logical))&&
       string(x.talon_title)&&string(x.talon_contents)&&guid(x._createdby_value)&&
       (s.logical===tables[0]||guid(x._ownerid_value)&&guid(x._talon_dayid_value))&&
-      Number.isSafeInteger(x.versionnumber)&&x.versionnumber>0&&(!s.row||s.row===x[s.logical+'id'])))
+      Number.isSafeInteger(x.versionnumber)&&x.versionnumber>0&&(!s.row||s.row===practiceId(x,s.logical))))
   } else if(name==='flow') {
     form(result.workflowid===s.flow&&result.category===5&&[0,1,2].includes(result.statecode)&&string(result.name))
     let body
@@ -187,7 +191,7 @@ function checked(name,result,s) {
 export function liveReads(source) {
   const {store}=source
   need(typeof source.ask==='function'&&typeof source.details==='function','IO_INCOMPLETE')
-  const io={liveReads:true,store,readPrivate:()=>source.readPrivate(),
+  const io={liveReads:true,clock:{},store,readPrivate:()=>source.readPrivate(),
     names:{role:Object.values(permissionTable().roles).map(x=>x.name),flow:['Talon M1','Talon C3','Talon C1']},
     approve:value=>consume(io,'generated',value),approveBindings:value=>consume(io,'bindings',value)}
   let established
@@ -234,6 +238,9 @@ export function liveReads(source) {
       return
     }
     const ids=await identity(letter,v,org,ask)
+    // Keep the first checked database clock for this run, including
+    // an unusable sample. A later check cannot erase excessive skew.
+    if(io.clock.skewMs===undefined) io.clock.skewMs=source.skew?.(letter)??NaN
     const people=await ask('A','systemusers',v)
     const own=people.filter(x=>x.azureactivedirectoryobjectid?.toLowerCase()===directory.toLowerCase())
     matches(own.length===1&&!own[0].isdisabled&&own[0].systemuserid.toLowerCase()===ids.user.toLowerCase()&&
@@ -289,7 +296,7 @@ export function liveReads(source) {
         return result
       }
       all.push(...result.value)
-      const next=result['@odata.nextLink']
+      const {'@odata.nextLink':next}=result
       if(!Object.hasOwn(result,'@odata.nextLink')) return all
       const prefix=first+(first.includes('?')?'&':'?')+'$skiptoken='
       form(typeof next==='string'&&next.startsWith(prefix)&&/^(?:[A-Za-z0-9._~+-]|%[\da-fA-F]{2})+$/.test(next.slice(prefix.length)))
@@ -395,7 +402,7 @@ export function liveReads(source) {
       need(users.includes(actor),'ACCOUNT')
       const result=await request(actor,name,v,s)
       if(name==='practiceOne'&&result==='privilege') return result
-      form(new Set(result.map(x=>x[table+'id'])).size===result.length)
+      form(new Set(result.map(x=>practiceId(x,table))).size===result.length)
       return result
     }
     return request('A',name,v,s)
@@ -598,7 +605,7 @@ export async function abandonLocal(io) {
 // Resolve all variable parts again at the guard, apart from the page's
 // submitted request. Operate has already checked the page and taken its
 // lock. The flow encoder belongs to the reviewed connection step in 6a.2.
-const bodyOf=target=>target.data
+const bodyOf=target=>({...target.data})
 const rightNames={C:'Create',R:'Read',W:'Write',D:'Delete',Ap:'Append',ApTo:'AppendTo'}
 export async function documentedRequest(io,name,t,view,wire) {
   const row=Object.hasOwn(rows,name)&&rows[name]
@@ -613,18 +620,21 @@ export async function documentedRequest(io,name,t,view,wire) {
   const s={url:d.url,name:t.name}
   const existing=()=>io.store.get('ledger')?.some(x=>x.kind===kind&&x.id===t.id&&x.name===t.name&&!x.removed&&!x.unconfirmed)
   need(t.kind===kind,'TARGET')
-  if(row.kind==='create') need(!t.id&&io.names[kind].includes(t.name),'TARGET')
-  else {
+  if(row.kind==='create') {
+    const {[kind]:allowedNames}=io.names
+    need(!t.id&&allowedNames.includes(t.name),'TARGET')
+  } else {
     need(existing()&&guid(t.id)&&t.id!==pins.values.LT_HOSTING_APP_ID,'TARGET')
     if(io.store.disk) {
       // A documented request selects by id, independently of any maker
       // control. Resolve it immediately before submission and interception.
       const live=await io.inventoryNow()
-      need(live[kind]?.filter(x=>x.name===t.name&&x.id===t.id).length===1,'TARGET_GONE')
+      const {[kind]:entries}=live
+      need(entries?.filter(x=>x.name===t.name&&x.id===t.id).length===1,'TARGET_GONE')
       need(!view.selected||view.selected===t.id,'TARGET')
     } else need(view.selected===t.id,'TARGET')
     if(kind==='table') need(tables.includes(t.name),'TARGET')
-    s[kind]=t.id
+    Object.assign(s,{[kind]:t.id})
   }
   if(kind==='role') {
     const role=Object.values(permissionTable().roles).find(x=>x.name===t.name)
@@ -667,7 +677,7 @@ export async function documentedRequest(io,name,t,view,wire) {
   }
   if(row.kind==='update') {
     const records=await io.read(kind==='role'?'roles':'workflows')
-    need(records.some(x=>x[kind==='role'?'roleid':'workflowid']===t.id&&x.name===t.name),'TARGET_GONE')
+    need(records.some(x=>(kind==='role'?x.roleid:x.workflowid)===t.id&&x.name===t.name),'TARGET_GONE')
   }
   need(equal(pins,current(io))&&(row.kind==='create'||existing()),'TARGET')
   decideRoute(io,name,'documented',{target:t})

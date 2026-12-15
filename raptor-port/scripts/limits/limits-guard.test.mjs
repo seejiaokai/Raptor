@@ -789,7 +789,9 @@ test('6a5 the final connection inventory waits for the approved request to finis
   assert.equal(w.store.get('ledger').at(-1).id,connection.id)
 })
 
-for(const op of ['give role','remove role','set rights']) test('6a6 refusal verifies actual state for '+op,async()=>{
+for(const op of ['give role','remove role','set rights'])
+for(const variant of op==='set rights'?['changed','reordered','unit','duplicate']:['changed'])
+test((variant==='changed'?'6a6':'6a7')+' refusal verifies actual state for '+op+' '+variant,async()=>{
   const w=prepare(await browser())
   const {gateRecord}=await import('./limits-live-standin.mjs')
   w.context.removeAllListeners()
@@ -801,8 +803,15 @@ for(const op of ['give role','remove role','set rights']) test('6a6 refusal veri
     if(name==='EntityDefinitions') return {Privileges:['Create','Read','Write','Delete','Append','AppendTo']
       .map((PrivilegeType,i)=>({PrivilegeType,PrivilegeId:id(100+10*Object.keys(edit.data).indexOf(args.table)+i)}))}
     seen.push([name,args])
-    return op==='set rights'?{RolePrivileges:[{PrivilegeId:id(90),Depth:moved?'Global':'Basic'}]}:
-      (moved===(op==='give role')?[{roleid:role.id,name:role.name}]:[])
+    if(op!=='set rights') return moved===(op==='give role')?[{roleid:role.id,name:role.name}]:[]
+    const rights=[{PrivilegeId:id(90),Depth:'Basic',BusinessUnitId:id(9)},{PrivilegeId:id(91),Depth:'Global'}]
+    if(moved){
+      if(variant==='changed') rights[0].Depth='Global'
+      if(variant==='duplicate') rights.push(rights[0])
+      if(variant==='unit') rights[0].BusinessUnitId=id(10)
+      rights.reverse()
+    }
+    return {RolePrivileges:rights}
   }
   const g=guard(w,'A')
   await g.attach(w.context)
@@ -818,12 +827,12 @@ for(const op of ['give role','remove role','set rights']) test('6a6 refusal veri
     w.context.emit('requestfailed',req)
   }
   await assert.rejects(g.act(w.page,op,op==='set rights'?edit:{...role,letter:'C'},{data:w.page,perform}),
-    {code:'SENT_UNCONFIRMED',status:'FAILED'})
+    variant==='reordered'?{code:'ROUTE_NO_SWITCH',status:'STOPPED'}:{code:'SENT_UNCONFIRMED',status:'FAILED'})
   assert.deepEqual(seen,Array(2).fill(op==='set rights'?['RetrieveRolePrivilegesRole',{id:role.id}]:['direct',{letter:'C'}]))
   const receipt=w.store.get('routes:'+fingerprint([op,op==='set rights'?edit:{...role,letter:'C'}]))
   assert.equal(receipt.sent,true)
   assert.equal(receipt.pending,true)
-  assert.ok(!receipt.refused)
+  assert.equal(!!receipt.refused,variant==='reordered')
 })
 
 test('6a6 the placeholder precedes the click and survives interruption',async()=>{
@@ -831,7 +840,8 @@ test('6a6 the placeholder precedes the click and survives interruption',async()=
   let entry
   await assert.rejects(w.g.approveConnection(w.page,()=>{
     entry=w.store.get('ledger').at(-1)
-    throw Error()
+    w.observe=()=>{throw Error()}
+    return false
   }),{status:'FAILED'})
   assert.equal(entry.kind,'connection')
   assert.equal(entry.unconfirmed,true)
@@ -872,5 +882,75 @@ test('6a6 a make receipt changes only as the guard hands on the request',async()
     {code:'ROUTE_NO_SWITCH',status:'STOPPED'})
   assert.deepEqual(before,{route:'documented',pending:true,written:w.now()})
   assert.deepEqual(atSend,{...before,sent:true})
-  assert.deepEqual(w.store.get(key),{...atSend,refused:true})
+  assert.deepEqual(w.store.get(key),{...atSend,answered:403,refused:true})
+})
+
+test('6a7 removal checks for late connections before touching anything',async()=>{
+  const w=await browser()
+  w.store.put('initial',w.inventory)
+  w.store.put('ledger',[])
+  w.live.connection.push({name:'original',id:id(94)})
+  w.store.put('before',{data:structuredClone(w.live)})
+  w.inventoryNow=w.list
+  w.live.connection.push({name:'late',id:id(95)})
+  await assert.rejects(removeMade(w),{code:'APP_DELTA',status:'FAILED'})
+  assert.equal(w.store.get('removal'),undefined)
+  w.live.connection.pop()
+  await removeMade(w)
+  assert.equal(w.live.connection.length,1)
+})
+
+for(const holder of ['context','first','later']) test('6a7 Chromium blocks direct request on '+holder,async t=>{
+  const {origin,received}=await localServer(t)
+  const b=await chromium.launch({args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']})
+  t.after(()=>b.close())
+  const context=await b.newContext(profileOptions())
+  const first=await context.newPage()
+  const g=await install(prepare(sample(),origin),context,first)
+  const later=await context.newPage()
+  await later.goto(origin+home)
+  const obj={context,first,later}[holder]
+  const closed=once(context,'close')
+  assert.throws(()=>Reflect.get(obj,'request'),{code:'UNROUTED'})
+  assert.equal(Object.getOwnPropertyDescriptor(obj,'request').configurable,false)
+  assert.equal(g.reason(),'UNROUTED')
+  await closed
+  assert.deepEqual(received,['GET '+home])
+})
+
+test('6a7 a renewed inspection runs again once and a second interruption stands',async()=>{
+  const w=await browser()
+  w.details=()=>w.view
+  let visits=0
+  w.observe=async page=>{
+    if(++visits===1){
+      w.g.hisClick('signin-data')
+      await w.g.finishPersonal(page)
+    }else page.emit('framenavigated')
+    return w.view
+  }
+  await assert.rejects(w.g.check(w.page),{code:'INTERRUPTED'})
+  assert.equal(visits,2)
+})
+
+test('6a7 string keys, returned pages and page events are refused even alone',async()=>{
+  const {structure}=await import('./limits-guard.mjs')
+  for(const line of ['function pick(obj){return obj.player}', 'obj=>obj.data','obj=>obj.maker',
+    'obj["abc"]','obj["a"+"b"]','obj[`a${i}`]','const k="a";obj[k]','obj.on("response",fn)',
+    'Reflect','Object.getOwnPropertyDescriptor',...['tap','pressSequentially','setChecked','uncheck',
+      'clear','dragTo','dragAndDrop','selectOption','setInputFiles','hover','focus','addInitScript',
+      'reload','newPage','newContext','content','exposeBinding'].map(key=>'obj.'+key)])
+    assert.deepEqual(structure('limits-live.mjs',line),[1],line)
+  assert.deepEqual(structure('limits-live.mjs','for(let i=0;i<2;i++) list[i]=list[0]'),[])
+})
+
+test('6a7 a late connection still raises a failure with a pending click',async()=>{
+  const w=await browser()
+  w.store.put('initial',w.inventory)
+  await assert.rejects(w.g.approveConnection(w.page,()=>{throw Error()}),{status:'FAILED'})
+  assert.equal(w.store.get('ledger').at(-1).unconfirmed,true)
+  w.inventoryNow=w.list
+  w.live.connection.push({name:'late',id:id(95)})
+  await assert.rejects(removeMade(w),{code:'APP_DELTA',status:'FAILED'})
+  assert.equal(w.store.get('removal'),undefined)
 })

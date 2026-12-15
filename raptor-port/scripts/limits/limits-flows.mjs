@@ -4,7 +4,7 @@ import { need,tables,connectionId } from './limits-lib.mjs'
 
 const db='Microsoft Dataverse',teams='Microsoft Teams'
 const connectors=[db,teams,'Office 365 Outlook','Notifications']
-const keys=(row,...names)=>row && equal(Reflect.ownKeys(row).sort(),names.sort())
+const keys=(row,...names)=>row && !Object.getOwnPropertySymbols(row).length && equal(Object.getOwnPropertyNames(row).sort(),names.sort())
 const person=a=>['A','B','C'].includes(a)
 const right=r=>['caller','connection'].includes(r)
 
@@ -330,8 +330,8 @@ export function encodeFlow(sheet) {
       sheet.trigger.table===tables[2]&&sheet.trigger.operation==='added'&&
       sheet.trigger.condition==='always'&&typeof action.recipient==='string'&&
       /^[^@\s;,{}]+@[^@\s;,{}]+$/.test(action.recipient),'DEFINITION')
-    connectionReferences[database]=reference(database,{name:sheet.trigger.connection},'embedded')
-    connectionReferences[chat]=reference(chat,{name:action.connection},'embedded')
+    connectionReferences.shared_commondataserviceforapps=reference(database,{name:sheet.trigger.connection},'embedded')
+    connectionReferences.shared_teams=reference(chat,{name:action.connection},'embedded')
     definition.triggers.Added={type:'OpenApiConnectionWebhook',inputs:inputs(database,'SubscribeWebhookTrigger',{
       'subscriptionRequest/message':1,'subscriptionRequest/entityname':tables[2],'subscriptionRequest/scope':4})}
     definition.actions.Notify={type:'OpenApiConnection',runAfter:{},inputs:inputs(chat,'PostMessageToConversation',{
@@ -341,7 +341,7 @@ export function encodeFlow(sheet) {
     need(sheet.try==='C3'&&sheet.trigger.operation==='code app','DEFINITION')
     const steps=[[tables[0],'change'],[tables[1],'create'],...Array.from({length:5},()=>[tables[2],'create'])]
     need(equal(sheet.actions.map(x=>[x.table,x.operation]),steps),'ACTIONS')
-    connectionReferences[database]=reference(database,{},'invoker')
+    connectionReferences.shared_commondataserviceforapps=reference(database,{},'invoker')
     definition.triggers.manual={metadata:{},type:'Request',kind:'PowerAppV2',
       inputs:{schema:{type:'object',properties:{text:{type:'string',title:'rows','x-ms-content-hint':'TEXT'}},required:['text']}}}
     const actions={}
@@ -350,9 +350,9 @@ export function encodeFlow(sheet) {
       const params={entityName:a.table+'s','item/talon_title':row+"?['talon_title']",
         'item/talon_contents':row+"?['talon_contents']"}
       if(!i) params.recordId=row+"?['talon_dayid']"
-      else params['item/'+dayLookup]=row+"?['"+dayLookup+"']"
-      actions['Save_'+i]={type:'OpenApiConnection',runAfter:{},
-        inputs:inputs(database,i?'CreateRecord':'UpdateOnlyRecord',params)}
+      else Object.assign(params,{['item/'+dayLookup]:row+"?['"+dayLookup+"']"})
+      Object.assign(actions,{['Save_'+i]:{type:'OpenApiConnection',runAfter:{},
+        inputs:inputs(database,i?'CreateRecord':'UpdateOnlyRecord',params)}})
     }
     definition.actions.Save={type:'Changeset',runAfter:{},actions,inputs:inputs(database,'ExecuteChangeset',{})}
   }

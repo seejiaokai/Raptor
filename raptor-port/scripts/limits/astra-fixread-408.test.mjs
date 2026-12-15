@@ -42,7 +42,7 @@ test('ASTRAFIX408 M1 summary preserves the untried burst',async()=>{
   assert.ok(m.verdict!=='works as today'||m.burst==='not tested')
 })
 
-test('ASTRAFIX408 M1 immediate delivery takes zero time even with slow saves',async()=>{
+test('ASTRAFIX408 M1 a simultaneous timestamp cannot prove delivery after a slow save',async()=>{
   const saved=[],messages=[]
   let now=0
   function save(r){
@@ -58,7 +58,7 @@ test('ASTRAFIX408 M1 immediate delivery takes zero time even with slow saves',as
     fresh:()=>saved[0],burst:rows=>rows.map(save),
     reopen(){},scan:()=>saved,flowEvidence(){}})
   assert.equal(r.observations.creationTime,1510)
-  assert.equal(r.observations.deliveryTime,0)
+  assert.equal(r.observations.deliveryTime,'unmeasured')
 })
 
 test('6a5 M1 pairs out-of-order delivery and names missing arrival times',async()=>{
@@ -69,16 +69,16 @@ test('6a5 M1 pairs out-of-order delivery and names missing arrival times',async(
       const row={...r,id:saved.length}
       saved.push(row)
       clock+=10
-      messages.unshift({recipient:'C',text:r.data.title,at:missing&&!row.id?undefined:clock+row.id})
+      messages.unshift({recipient:'C',text:r.data.title,at:missing&&!row.id?undefined:clock+row.id+1})
       return row
     }
     const r=await scripts.M1({now:()=>clock,messages,create:(table,title)=>({table,data:{title}}),
       write:(a,r)=>({status:'success',id:saved.length,row:save(r),savedAt:clock}),fresh:()=>saved[0],
-      burst:rows=>rows.map(save),scan:()=>saved,reopen(){},flowEvidence(){}})
+      deliver(){clock+=151},burst:rows=>rows.map(save),scan:()=>saved,reopen(){},flowEvidence(){}})
     const o=r.observations
-    assert.equal(o.deliveryTime,missing?'unmeasured':150)
+    assert.equal(o.deliveryTime,missing?'unmeasured':151)
     assert.equal(o.deliverySpread,missing?'unmeasured':150)
-    assert.deepEqual(o.delays,saved.map(r=>missing&&!r.id?'unmeasured':r.id))
+    assert.deepEqual(o.delays,saved.map(r=>missing&&!r.id?'unmeasured':r.id+1))
   }
 })
 

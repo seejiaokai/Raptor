@@ -16,13 +16,13 @@ export function sample() {
     systemusers:{value:userRows.slice(0,2),'@odata.nextLink':url+'/api/data/v9.2/systemusers?$select=systemuserid,azureactivedirectoryobjectid,domainname,internalemailaddress,isdisabled&$skiptoken=more'},
     more:{value:userRows.slice(2)}
   }
-  return Object.assign(w,{received,replies:structuredClone(replies),standIn:true,details:l=>pair(l),
+  return Object.assign(w,{clock:{skewMs:0},skew:()=>0,received,replies:structuredClone(replies),standIn:true,details:l=>pair(l),
     async ask(letter,name,request){
       const fixture=fixtures[name]
       if(request.method!=='GET'||request.body!==null||!(request.url===fixture.url||
         name==='systemusers'&&request.url===fixture.url+'&$skiptoken=more')) throw new Error('Unexpected request')
       received.push(request.url)
-      const result=structuredClone(this.replies[request.url.endsWith('=more')?'more':name])
+      const result=structuredClone(request.url.endsWith('=more')?this.replies.more:this.replies[name])
       if(name==='WhoAmI'&&letter!=='A') result.UserId=pair(letter).user
       return result
     }})

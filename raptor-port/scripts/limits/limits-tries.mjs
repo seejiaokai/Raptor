@@ -122,8 +122,11 @@ export async function recoverRole(io,live,role) {
   return store.lock(async()=>{
     const receipt=store.get(key)
     if(!candidates.length&&!receipt?.pending) return undefined
-    if(candidates.length) need(receipt?.pending===true&&receipt.route==='documented'&&
-      receipt.sent===true&&!receipt.refused&&Number.isFinite(receipt.written)&&candidates.length===1&&
+    const skew=io.clock?.skewMs
+    if(candidates.length) need(Number.isFinite(skew)&&skew>=0&&skew<=120000&&receipt?.pending===true&&receipt.route==='documented'&&
+      receipt.sent===true&&!receipt.refused&&
+      (!Object.hasOwn(receipt,'answered')||Number.isInteger(receipt.answered)&&receipt.answered>=500)&&
+      Number.isFinite(receipt.written)&&candidates.length===1&&
       candidates[0].name===role.name,'EXISTS')
     const fresh=(await io.inventoryNow()).role.filter(x=>x.name.toLowerCase()===role.name.toLowerCase())
     if(!fresh.length) return undefined
@@ -131,7 +134,7 @@ export async function recoverRole(io,live,role) {
     need(fresh.length===1&&fresh[0].name===role.name&&fresh[0].id===id,'EXISTS')
     const origin=await io.read('roleOrigin',{id,roleName:role.name})
     need(origin?.roleid===id&&origin.name===role.name&&origin._createdby_value===current(io).accounts.A.user&&
-      Date.parse(origin.createdon)>receipt.written&&
+      Date.parse(origin.createdon)>=Math.floor(receipt.written/1000)*1000-skew-2000&&
       equal(receipt,store.get(key))&&equal(ledger,store.get('ledger')??[])&&
       !ledger.some(x=>x.id===id),'EXISTS')
     remember(io,[{kind:'role',name:role.name,id,operation:'make role'}])

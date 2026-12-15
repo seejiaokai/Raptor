@@ -17,9 +17,10 @@ test('M1 times delivery from the known save, not the later reply',async()=>{
   w.now=()=>now
   const driver=practiceDriver(w,{step(a,op,t,c){
     const savedAt=now+100
-    now=savedAt+30
+    now=savedAt
     driver.noteDispatch(a)
-    return {success:true,savedAt,data:{...c.data,talon_eventid:id(now),
+    now+=30
+    return {success:true,data:{...c.data,talon_eventid:id(now),
       versionnumber:1,_createdby_value:pair(a).user,_ownerid_value:pair(a).user,
       _talon_dayid_value:id(20)}}
   }})
@@ -33,6 +34,8 @@ test('M1 times delivery from the known save, not the later reply',async()=>{
     return reply
   },fresh:()=>rows[0],deliver(){now+=20},scan:()=>rows,reopen(){},flowEvidence(){}})
   assert.equal(r.observations.deliveryTime,50)
+  assert.equal(r.observations.replyTimes[0],130)
+  assert.equal(r.observations.delayClocks[0],'PC')
 })
 
 const source=Object.fromEntries(['index.html','page.mjs','tries.mjs','driver.mjs','page.test.mjs']

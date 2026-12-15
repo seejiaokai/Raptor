@@ -42,6 +42,8 @@ export function world() {
     directory: id(3+i), user: id(10+i), signin: mail(name), email: mail(i === 2 ? 'inbox' : name),
   }))
   const privateValues = { ...trial }
+  const configOf = ({[cfg]:text}) => text
+  const putConfig = value => Object.assign(files, { [cfg]: JSON.stringify(value) })
   const files = {}, source = { 'src/main.ts': 'reviewed', 'index.html': '<main></main>' }
   const apps = [{ ...app, id: id(6), name: 'Hosting' }, { ...app, id: id(8), name: 'Existing' }]
   const io = {
@@ -58,7 +60,7 @@ export function world() {
     apps() { events.push('inventory'); return structuredClone(apps) },
     head: null, dirty: false,
     git() { events.push('git'); return { head: io.head, clean: !io.dirty, local: true, files: { ...files } } },
-    config() { events.push('config'); return files[cfg] },
+    config() { events.push('config'); return configOf(files) },
     reviewed: () => ({ head: 'reviewed', local: true, clean: true, files: { ...source } }),
     review: { head: 'reviewed', digest: fileHash(source), replace: [] },
     copy: entries => Object.assign(files, entries),
@@ -86,7 +88,7 @@ export function world() {
         const reply = await io.before(op, args)
         if (reply) return reply
       }
-      if (op === 'init') files[cfg] = JSON.stringify(conf)
+      if (op === 'init') putConfig(conf)
       if (op === 'data-source') {
         const table = args.at(-1)
         Object.assign(files,generatedFiles(table,undefined,[...store.get('state').added,table]))
@@ -95,9 +97,9 @@ export function world() {
         Object.assign(files,generatedFiles('WhoAmI',undefined,[...store.get('state').added,'WhoAmI']))
       }
       if (op === 'push') {
-        const c = JSON.parse(files[cfg])
+        const c = JSON.parse(configOf(files))
         c.appId ||= app.id
-        files[cfg] = JSON.stringify(c)
+        putConfig(c)
         const old = apps.find(a => a.id === c.appId)
         if (old) old.modified++
         else apps.push({ ...app, id: c.appId })
@@ -108,7 +110,7 @@ export function world() {
   }
   io.command = (...args) => run(args,io)
   io.reset = () => { events.length = sends.length = logs.length = 0 }
-  io.plant = o => { files[cfg] = JSON.stringify({ ...conf, ...o }) }
+  io.plant = o => { putConfig({ ...conf, ...o }) }
   return io
 }
 

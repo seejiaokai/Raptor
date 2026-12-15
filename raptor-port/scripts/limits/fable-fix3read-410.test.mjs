@@ -41,7 +41,7 @@ test('FIX3F-1 after the database sign-in the work page it returns to may load it
   const { p, makerPage, post } = signedInAgain()
   await p.reply(p.check(post, 'signin-data'), { status: () => 200, headers: () => ({}) })
   assert.ok(p.completed(), 'control: the sign-in is complete')
-  p.endData()
+  p.endData(makerPage)
   assert.ok(p.check(request(maker + home, 'document', makerPage), 'signin-data'), 'control: the home document passes')
   for (const [address, type] of [[maker + '/static/app.js', 'script'], [maker + '/static/app.css', 'stylesheet'],
     ['https://assets.invalid/app.js', 'script']]) {
@@ -139,9 +139,9 @@ test('FIX3F-4 M1 gives a delivery time from the reply the live practice page giv
     rows.push(reply.row)
     messages.push({ recipient: 'C', text: c.data.title, at: now + 2000 })
     return reply
-  }, fresh: () => rows[0], deliver() {}, scan: () => rows, reopen() {}, flowEvidence() {} })
+  }, fresh: () => rows[0], deliver() { now += 2000 }, scan: () => rows, reopen() {}, flowEvidence() {} })
   assert.equal(r.observations.count, 151, 'control: every message arrived with its own time')
-  assert.notEqual(r.observations.deliveryTime, 'unmeasured',
+  assert.equal(r.observations.deliveryTime, 2000,
     'each row was saved at a known time and each message arrived 2 s later, and M1 says the delivery time is unmeasured')
 })
 

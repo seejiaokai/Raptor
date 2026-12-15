@@ -700,14 +700,14 @@ test('6a6 no unrelated host or change during either database sign-in',()=>{
   }
 })
 
-test('6a6 a pending make needs a sent receipt, creator and later creation date',async()=>{
+test('6a6 a pending make needs a sent receipt, creator and compatible creation date',async()=>{
   const {recoverRole}=await import('./limits-tries.mjs')
   const w=sample(),role=permissionTable().roles.own,t={kind:'role',name:role.name,data:role.rights}
   await approve(w)
   const key='routes:'+fingerprint(['make role',t]),found={name:t.name,id:id(62)}
   w.inventoryNow=()=>({role:[found]})
   for(const [change,patch] of [[{sent:false},{}],[{refused:true},{}],[{},{_createdby_value:pair('B').user}],
-    [{},{createdon:new Date(1000).toISOString()}],[{},{roleid:id(63)}]]){
+    [{},{createdon:new Date(-2000).toISOString()}],[{},{roleid:id(63)}]]){
     w.store.put(key,{route:'documented',pending:true,sent:true,written:1000,...change})
     w.read=()=>({roleid:found.id,name:t.name,createdon:new Date(2000).toISOString(),_createdby_value:pair('A').user,...patch})
     await assert.rejects(recoverRole(w,[found],role),{code:'EXISTS'})
@@ -752,4 +752,23 @@ test('6a6 every environment id and name must match, including after a nested pro
   const short=id(1).replaceAll('-','')
   assert.ok(submit({details:{},id:id(1),name:id(1)}))
   assert.ok(submit({name:short.slice(0,30)+'.'+short.slice(30)}))
+})
+
+test('6a7 lost role recovery bounds the measured clock difference and checks the answer',async()=>{
+  const {recoverRole}=await import('./limits-tries.mjs')
+  for(const [skewMs,answered,age,allowed] of [[3000,500,5000,true],[3000,503,5001,false],
+    [120000,undefined,122000,true],[120001,undefined,-1000,false],[0,204,-1000,false],
+    [0,499,-1000,false],[NaN,undefined,-1000,false]]){
+    const w=sample(),role=permissionTable().roles.own,t={kind:'role',name:role.name,data:role.rights}
+    await approve(w)
+    w.clock={skewMs}
+    const found={name:t.name,id:id(62)}
+    w.inventoryNow=()=>({role:[found]})
+    w.store.put('routes:'+fingerprint(['make role',t]),{route:'documented',pending:true,sent:true,
+      written:200700,...(answered===undefined?{}:{answered})})
+    w.read=()=>({roleid:found.id,name:t.name,createdon:new Date(200000-age).toISOString(),_createdby_value:pair('A').user})
+    const result=recoverRole(w,[found],role)
+    if(allowed) assert.equal(await result,found.id)
+    else await assert.rejects(result,{code:'EXISTS'})
+  }
 })

@@ -61,7 +61,7 @@ test('SF3-2 a role A made by hand after a refused, answered make is not adopted'
   await approve(w)
   const key = 'routes:' + fingerprint(['make role', t]), hand = { name: t.name, id: id(65) }
   // Our request left (sent) and Microsoft answered it with an error: no role.
-  w.store.put(key, { route: 'documented', pending: true, sent: true, written: 1000 })
+  w.store.put(key, { route: 'documented', pending: true, sent: true, written: 1000, answered: 403 })
   // The owner then makes the role by hand as A.
   w.inventoryNow = () => ({ role: [hand] })
   w.read = () => ({ roleid: hand.id, name: t.name, createdon: new Date(5000).toISOString(),

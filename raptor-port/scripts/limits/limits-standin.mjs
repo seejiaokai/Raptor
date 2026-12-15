@@ -75,7 +75,7 @@ async function makeTables(w,ownership) {
 
 // This fake browser implements the same single context interception path as
 // the earlier guard tests. The simulated service can act only inside fetch.
-const payload=r=>r.data
+const payload=r=>({...r.data})
 async function profile(w,a) {
   const context=new EventEmitter(),page=new EventEmitter()
   const view={...pair(a),settled:true,control:pair(a).directory,surface:'work'}
@@ -178,7 +178,7 @@ async function profile(w,a) {
       return reply
     } finally {active=null}
   }
-  return {step,setup,write,flow,view,reload:async()=>{page.emit('framenavigated');await g.verifyPage(page)},
+  return {step,setup,write,flow,view,reopen:async()=>{page.emit('framenavigated');await g.verifyPage(page)},
     approveConnection:(fn,name)=>g.approveConnection(page,fn,name),inventory:()=>g.inventory(page)}
 }
 
@@ -189,6 +189,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
   let clock=10000,serial=1000,key='G1',signals=0,resumed=false,interrupted=false,rate
   const next=()=>id(++serial)
   const switches=[],flows=[],messages=[],sizes=[],records=new Map(),deleted=[]
+  const noticeTimes=new Map()
   const hosts=copy(w.inventory)
   const ledger=()=>w.store.get('ledger')??[]
   const off=()=>flowsOff(ledger(),live.flow)
@@ -281,7 +282,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
   }
   const reopen=async a=>{
     pages[a].interrupt()
-    await guards[a].reload()
+    await guards[a].reopen()
     await pages[a].start()
     checkPairing(current(w),a,w.store.get('state').pin,await w.outside(a))
     return w.now()
@@ -326,7 +327,8 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
     const reply={status:'success',id:rowId,row:copy(row)}
     if(table===event&&action==='create'&&live.flow.some(x=>x.on&&x.name==='Talon M1')){
       reply.savedAt=w.now()
-      messages.push({sender:'A',recipient:'C',text:data.title,at:reply.savedAt})
+      noticeTimes.set(rowId,new Date(reply.savedAt).toISOString())
+      messages.push({sender:'A',recipient:'C',text:data.title,at:w.now()})
     }
     return reply
   }
@@ -517,7 +519,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
     })
     sizes.push(size)
     return {before,after:room(),rate,records:[...records.values()]
-      .filter(r=>r.table===item&&r.data.title.startsWith('seed ')).map(r=>({id:r.id,title:r.data.title}))}
+      .filter(r=>r.table===item&&r.data.title.startsWith('seed ')).map(r=>({id:r.id,data:payload(r)}))}
   }
   const api=()=>({day,item,event,create,write,read,fresh,reopen,grouped,scan,seed,probe,checkProbe,flowEvidence,
     async pageOf(view,token){
@@ -598,7 +600,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
     const runtime={},requests={}
     const creators=Object.fromEntries(['A','B','C'].map(a=>[a,pair(a).user]))
     const raw=r=>({[r.table+'id']:r.id,talon_title:r.data.title,talon_contents:JSON.stringify(payload(r)),
-      versionnumber:r.version,createdon:'2026-12-15T00:00:00Z',_createdby_value:creators[r.maker],
+      versionnumber:r.version,createdon:noticeTimes.get(r.id)??'2026-12-15T00:00:00Z',_createdby_value:creators[r.maker],
       ...(r.table===day?{}:{_ownerid_value:pair(r.owner).user,_talon_dayid_value:r.data.parent})})
     w.practiceCalls=new Set()
     w.denied=(letter,table,id)=>letter==='B'&&contents(table,letter,id).status==='privilege'
@@ -652,7 +654,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
         return {success:true,data:{ids}}
       } else if(op==='start flow'||op==='grouped save') {
         const flow=op==='start flow'
-        const group=Array.isArray(payload(command))?command.data.map(r=>({
+        const group=Array.isArray(command.data??null)?command.data.map(r=>({
           table:r.table,action:r.action,...(r.id?{id:r.id}:{}),data:JSON.parse(r.data.talon_contents)})):rows
         assert.deepEqual(group,rows)
         const writes=flow?rows[0].data.rows:group
@@ -662,7 +664,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
         reply=await grouped(a,writes,flow?'flow':'group',cut)
         if(reply.status==='success') return {success:true,data:flow?null:{ids:reply.ids}}
       } else reply=apply(a,rows[0])
-      if(reply.status==='success'&&(reply.row||op==='delete')) return {success:true,data:reply.row?raw(reply.row):null,...(reply.savedAt?{savedAt:reply.savedAt}:{})}
+      if(reply.status==='success'&&(reply.row||op==='delete')) return {success:true,data:reply.row?raw(reply.row):null}
       if(reply.status==='validation') return {success:false,error:{status:400,code:reply.code,field:'talon_title'}}
       return {success:false,error:{status:({duplicate:409,privilege:403,stale:412,missing:404})[reply.status]??404}}
     }

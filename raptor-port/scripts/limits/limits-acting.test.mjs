@@ -162,7 +162,10 @@ test('S21 D25 rehearsal '+path+(fallback?' fallback':' ordinary'),async()=>{
   assert.equal(measured('C1').route,fallback?'code app':'conditional update')
   assert.equal(measured('K1').before,fallback?'not possible':'works as today')
   assert.equal(measured('K1').observations.doubles,fallback?30:0)
-  assert.equal(measured('M1').observations.delays.length,151)
+  const timing=measured('M1').observations
+  assert.equal(timing.delays.length,151)
+  assert.ok(timing.delays.every(n=>Number.isFinite(n)&&n>0))
+  assert.deepEqual(timing.delayClocks,Array(151).fill('Microsoft'))
   assert.equal(result.report.find(x=>x.id==='M1').burst,'not tested')
   assert.equal(result.code,'OK')
   assert.equal(result.milestone.length,10)
@@ -666,7 +669,8 @@ test('6a5 reviewed services match the adapter and every relative import has acce
     const service=Object.keys(files).find(path=>path.startsWith('generated/services/'))
     const name=service.split('/').at(-1).slice(0,-3)
     services.push(service)
-    assert.ok(adapter.includes("files['./"+service+"']?."+name))
+    assert.ok(adapter.includes("'./"+service+"':"+name+"Module"))
+    assert.ok(adapter.includes(name+'Module?.'+name))
     assert.ok(files[service].includes('export class '+name+' {'))
     for(const method of tables.includes(addition)?['get','getAll','create','update','delete']:[addition==='WhoAmI'?'WhoAmI':'Run']){
       assert.ok(files[service].includes('public static async '+method+'('))
@@ -678,7 +682,7 @@ test('6a5 reviewed services match the adapter and every relative import has acce
       assert.ok(files[file]?.trim(),file)
     }
   }
-  assert.deepEqual(services.sort(),[...adapter.matchAll(/files\['\.\/(.*?)'\]/g)].map(m=>m[1]).sort())
+  assert.deepEqual(services.sort(),[...adapter.matchAll(/'\.\/(generated\/services\/[^']+)'\s*:/g)].map(m=>m[1]).sort())
 })
 
 test('6a6 every non-test module has its browser actions checked',async()=>{
@@ -716,4 +720,23 @@ test('6a6 the shared dependency follows the actual flow additions in order',asyn
     const shared=files['.power/appschemas/dataSourcesInfo.ts']
     assert.deepEqual(shared.match(/talonc[13]/g),flows.map(x=>'talon'+x.toLowerCase()))
   }
+})
+
+test('6a7 M1 pairs each save with its message and permits measured skew only on the Microsoft clock',async()=>{
+  const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
+  const rows=[],messages=[]
+  const now=Date.parse('2026-12-15T09:00:01Z')
+  const {observations:o}=await scripts.M1({now:()=>now,skewMs:1000,messages,
+    create:(table,title)=>({table,data:{title}}),
+    write(a,row){
+      const i=rows.length
+      rows.push(row)
+      messages.unshift({recipient:'C',text:row.data.title,at:now+(i===1?1001:i===2?1:1000)})
+      const createdon=i===2||i===3?undefined:i===4?'2026-12-15':'2026-12-15T09:00:00Z'
+      return {status:'success',row,createdon,savedAt:now}
+    },
+    fresh:()=>rows[0],reopen(){},scan:()=>rows,flowEvidence(){}})
+  assert.deepEqual(o.delayClocks.slice(0,5),['Microsoft','Microsoft','PC','PC','Microsoft'])
+  assert.deepEqual(o.delays.slice(0,5),[2000,'unmeasured','unmeasured','unmeasured','unmeasured'])
+  assert.equal(o.deliveryTime,'unmeasured')
 })

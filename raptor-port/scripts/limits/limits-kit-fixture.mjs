@@ -76,7 +76,7 @@ async function fixture(){
       if(cmd==='restore') {
         files[spec.lock]=JSON.stringify({dependencies:{sample:Object.fromEntries((w.locked??deps)
           .map(x=>[x.name,{resolved:x.version}]))}})
-        files['.nuget/cache/package']='checked'
+        Object.assign(files,{'.nuget/cache/package':'checked'})
       }
       if(cmd==='build') files[spec.binary]='program'
       if([modes.look,modes.make,modes.after].includes(cmd)){

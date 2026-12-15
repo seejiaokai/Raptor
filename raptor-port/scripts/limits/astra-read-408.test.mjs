@@ -102,17 +102,17 @@ test('408 M1 successive saves cannot establish a burst',async()=>{
   const save=r=>{
     const row={...r,id:saved.length}
     saved.push(row)
-    messages.push({text:row.data.title,recipient:'C',at:++clock})
+    messages.push({text:row.data.title,recipient:'C',at:++clock+1})
     return row
   }
   const r=await scripts.M1({now:()=>clock,messages,
     create:(table,title)=>({table,data:{title}}),
     write:(a,r)=>({status:'success',id:0,row:save(r),savedAt:clock}),fresh:()=>saved[0],
-    burst:rows=>rows.map(save),scan:()=>saved,reopen(){},flowEvidence(){}})
+    deliver(){clock++},burst:rows=>rows.map(save),scan:()=>saved,reopen(){},flowEvidence(){}})
   assert.equal(r.observations.burst,'not tested')
   assert.equal(r.observations.arrivals.length,151)
-  assert.equal(r.observations.arrivals.at(-1),151)
-  assert.equal(r.observations.deliveryTime,0)
+  assert.equal(r.observations.arrivals.at(-1),152)
+  assert.equal(r.observations.deliveryTime,1)
   assert.equal(r.observations.deliverySpread,0)
   assert.ok(r.observations.creationTime>0&&r.observations.deliveryTime>=0)
 })

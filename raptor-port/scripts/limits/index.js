@@ -26,3 +26,8 @@ require('./astra-fix2read-410.test.mjs')
 require('./fable-fix2read-410.test.mjs')
 require('./opus-fix2read-410.test.mjs')
 require('./security-fix2read-410.test.mjs')
+
+require('./opus-fix3read-410.test.mjs')
+require('./fable-fix3read-410.test.mjs')
+require('./security-fix3read-410.test.mjs')
+require('./astra-fix3read-410.test.mjs')

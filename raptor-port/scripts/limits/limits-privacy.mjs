@@ -39,7 +39,7 @@ const routes = ['none','code app','direct read','flow','grouped save','Teams','c
 function checked(row,rules,code) {
   need(row && Object.getPrototypeOf(row) === Object.prototype,code)
   const result = {}
-  for (const key of Reflect.ownKeys(row)) {
+  for (const key of [...Object.getOwnPropertyNames(row),...Object.getOwnPropertySymbols(row)]) {
     const value = row[key]
     need(Object.hasOwn(rules,key) && rules[key](value),code)
     result[key] = value

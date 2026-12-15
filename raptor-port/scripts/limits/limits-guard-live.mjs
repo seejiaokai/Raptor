@@ -218,8 +218,8 @@ function clickIds(io,url,body) {
 }
 export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={}) {
   need(['observe','act'].includes(mode)&&(!first||mode==='observe'),'OBSERVE_ONLY')
-  let pending,confirmed,initial,silent=true,capture,dataPage,replySeen=false
-  let click,signinOK=false
+  let pending,identityRequest,confirmed,initial,silent=true,capture,dataPage,replySeen=false
+  let click,makerPage,skewMs,signinOK=false
   const pass=fingerprint([Date.now(),Math.random(),letter])
   const records=[]
   const pages=new WeakMap()
@@ -246,8 +246,15 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
     try {
       kind=hostKind(io,raw,false,first,personal)
       if(personal==='signin-data'){
-        need(kind==='signin'||kind==='data'||!dataPage&&signinOK&&kind==='maker'&&plain&&raw===homeOf(io),'HOST')
-        if(kind==='signin') need(dataPage&&req.frame().page()===dataPage,'HIS_CLICK')
+        if(dataPage) {
+          need(kind==='signin'||kind==='data','HOST')
+          if(kind==='signin') need(req.frame().page()===dataPage,'HIS_CLICK')
+        } else {
+          // Only this tab may load the portal again. Fall through to
+          // pageLoad and the ordinary asset checks, including cookies.
+          need(signinOK&&makerPage&&plain&&['maker','assets','content'].includes(kind)&&
+            req.frame().page()===makerPage,'HOST')
+        }
       }
       if(kind==='signin') return {signin:true}
       const connecting=personal==='connection'&&!first&&mode==='act'
@@ -313,12 +320,17 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
   }
   return {
     first,mode,check,record,observed:()=>structuredClone(records),
-    silence(){silent=true;confirmed=undefined;initial=undefined;dataPage=undefined;replySeen=false;signinOK=false;click=undefined},
+    silence(){silent=true;confirmed=undefined;initial=undefined;dataPage=makerPage=undefined;replySeen=false;signinOK=false;click=undefined},
     connection(page){need(page&&mode==='act'&&!first&&!click,'HIS_CLICK');click={page,spent:false}},
     endConnection(){click=undefined},
     signedIn:()=>signinOK,
     completed:()=>signinOK&&replySeen,
-    endData(){need(signinOK,'DEST_NOT_CONFIRMED');dataPage=undefined},
+    endData(maker){
+      need(signinOK&&dataPage&&maker&&maker!==dataPage,'DEST_NOT_CONFIRMED')
+      makerPage=maker
+      dataPage=undefined
+    },
+    skew:()=>skewMs,
     outlines:()=>io.store.get('outlines:'+pass)?.length??0,
     dataSignin(page,address) {
       need(silent&&address===firstSettings(io).LT_ORG_URL&&io.store.get('lookAddress')===addressKey(io),
@@ -347,6 +359,12 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
           }
           if(info.post||!replySeen) signinOK=status>=200&&status<300||redirect&&!!next
           return redirect
+        }
+        if(status===200&&pending&&pending===identityRequest) {
+          const date=response.headers?.().date
+          const server=Date.parse(date)
+          skewMs=Number.isFinite(server)&&new Date(server).toUTCString()===date?
+            Math.abs((io.now?.()??Date.now())-server):NaN
         }
         if(status===401||next&&approvedList(io,first).hosts.some(x=>x.kind==='signin'&&x.origin===next.origin)) {
           pending.expired=true
@@ -394,6 +412,7 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
       need(equal(exact,request),'NOT_ON_READ_LIST')
       need(!pending&&confirmed&&new URL(request.url).origin===confirmed&&request.method==='GET','DEST_NOT_CONFIRMED')
       pending=structuredClone(request)
+      if(name==='WhoAmI') identityRequest=pending
       try {
         if(new URL(page.url()).origin!==confirmed) {
           need(page.url()==='about:blank'&&name==='WhoAmI','DEST_NOT_CONFIRMED')
@@ -416,7 +435,7 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
         return answer
       } finally {
         const expired=pending.expired
-        pending=undefined
+        pending=identityRequest=undefined
         if(expired) {
           const error=new Refusal('DATA_SIGNIN_NEEDED')
           error.status='STOPPED'
@@ -502,7 +521,7 @@ export function browserSource(io,profiles) {
     return s
   }
   return {
-    details,observe,
+    details,observe,skew:letter=>context(letter).policy.skew(),
     async makerLists(partial=false) {
       const p=context('A')
       const lists={}
@@ -608,7 +627,7 @@ export async function signPage(io,p,data,wait) {
   }
   await p.guard.readStates()
   if(data) {
-    p.policy.endData()
+    p.policy.endData(p.maker)
     await p.data.close()
     p.data=undefined
     await p.maker.goto(homeOf(io))

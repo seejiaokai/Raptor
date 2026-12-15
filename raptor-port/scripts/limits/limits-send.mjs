@@ -14,6 +14,7 @@ import { checkedInventory, installPending, recordLocal, need, Refusal, current, 
 import { canonical, sweep, outcome, privateNote } from './limits-privacy.mjs'
 
 const config = 'power.config.json'
+const configOf = ({[config]:text}) => text
 const title = 'Talon limits'
 const buildPath = './dist'
 const query = 'WhoAmI'
@@ -34,7 +35,7 @@ export function generatedText(text,pins,ref,app) {
     organisation:pins?.destination.organisation,tenant:pins?.destination.tenant,
     hosting:pins?.values.LT_HOSTING_APP_ID,app,flow:ref}
   for(const letter of ['A','B','C']) for(const field of ['user','directory'])
-    slots[letter+'.'+field]=pins?.accounts[letter][field]
+    Object.assign(slots,{[letter+'.'+field]:pins?.accounts[letter][field]})
   const filled=text.replace(/\{\{([\w.]+)\}\}/g,(_,key)=>{
     if(key==='flowDigest'&&GUID.test(ref)) return Buffer.from(digest(ref),'hex').toString('base64url')
     need(Object.hasOwn(slots,key)&&(key==='url'?!!slots.url:GUID.test(slots[key])),'GENERATED')
@@ -48,7 +49,8 @@ export function generatedFiles(a,ref,added=sequence.slice(0,sequence.indexOf(a)+
     added.every(k=>Object.hasOwn(manifest,k))&&(!callable.includes(a)||GUID.test(ref)),'GENERATED')
   const files={...manifest[a]}
   // Each reviewed fragment contributes one source in installation order.
-  files[shared]='export const dataSourcesInfo = { '+added.map(k=>manifest[k][shared]).join(', ')+' };\n'
+  const fragments=added.map(k=>{const {[shared]:text}=manifest[k];return text})
+  Object.assign(files,{[shared]:'export const dataSourcesInfo = { '+fragments.join(', ')+' };\n'})
   return Object.fromEntries(Object.entries(files).map(([name,text])=>[name,generatedText(text,pins,ref,app)]))
 }
 export function serviceSource(a,ref) {
@@ -148,7 +150,7 @@ function recorded(io,state,tree) {
   need(head && head === after.head && hashFiles(after.files) === hashFiles(tree.files),moved)
   state.head = head
   state.tree = hashFiles(after.files)
-  state.config = digest(after.files[config])
+  state.config = digest(configOf(after.files))
   io.store.put('state',state)
 }
 function reviewed(io,s,tree) {
@@ -196,8 +198,9 @@ function flowId(io,name) {
 }
 function checkPins(s,files,pins) {
   const app=s.pin||s.created
-  need(app&&s.pins?.app===app&&digest(files[pinFile]??'')===s.pins.digest,'PAIRING')
-  const text=bytes(files[pinFile])
+  const {[pinFile]:raw}=files
+  need(app&&s.pins?.app===app&&digest(raw??'')===s.pins.digest,'PAIRING')
+  const text=bytes(raw)
   const values=JSON.parse(text.slice('export default '.length))
   need(text==='export default '+JSON.stringify(values)&&equal(Object.keys(values),['A','B','C']),'PAIRING')
   for(const profile of ['A','B','C']) {
@@ -213,15 +216,16 @@ function localAddition(io,op,s,tree,pins) {
     name='data.mjs'
     const source=io.reviewed(),review=io.review
     clean(source)
+    const {[name]:prior}=s.source,{[name]:replacement}=source.files
     need(source.head&&source.head===review.head&&review.digest===hashFiles(source.files)&&
-      s.source[name]&&equal(Object.keys(source.files).sort(),Object.keys(s.source).sort())&&
+      prior&&equal(Object.keys(source.files).sort(),Object.keys(s.source).sort())&&
       Object.entries(source.files).every(([k,value])=>k===name||digest(value)===s.source[k]),'SOURCE_CHANGED')
-    data=source.files[name]
-    need(digest(data)!==s.source[name],'SOURCE_CHANGED')
-    s.source[name]=digest(data)
+    data=replacement
+    need(digest(data)!==prior,'SOURCE_CHANGED')
+    Object.assign(s.source,{[name]:digest(data)})
   } else {
     const app=s.pin||s.created
-    need(app&&app===JSON.parse(tree.files[config]).appId,'PUBLISH_PATH')
+    need(app&&app===JSON.parse(configOf(tree.files)).appId,'PUBLISH_PATH')
     need(!s.pins&&additions.every(a=>s.added.includes(a)),'INCOMPLETE')
     name=pinFile
     const values=Object.fromEntries(['A','B','C'].map(l=>[l,pagePin(pins,l,app)]))
@@ -354,7 +358,7 @@ function finishFirst(io,s,j,apps,c,tree) {
   io.store.put('journal',{ ...j,status:'done' })
 }
 function unchangedExceptId(tree,s,raw,c,j) {
-  need(tree.head === s.head && equal(tree.files[config],raw),moved)
+  need(tree.head === s.head && equal(configOf(tree.files),raw),moved)
   const old = JSON.parse(j.config)
   need((!old.appId || old.appId === c.appId) && equal({ ...old,appId:c.appId },{ ...c,appId:c.appId }),change)
   need(hashFiles({ ...tree.files,[config]:j.config }) === s.tree,moved)
@@ -437,7 +441,7 @@ async function prepare(io,pins,paths) {
 
 function finishInit(io,s,j,latest,tree,raw,pins) {
   const c=parseConfig(raw,pins)
-  need(tree.local && !tree.head && tree.files[config]===raw,moved)
+  need(tree.local && !tree.head && configOf(tree.files)===raw,moved)
   need(newlyListed('',Object.keys(tree.files).join('\n')).every(k=>k===config),'UNEXPECTED_FILE')
   need(!find(j.before,c.appId),'APP_EXISTS')
   const created=delta(io,j.before,latest,pins.values,c.appId,'init')
@@ -493,7 +497,7 @@ async function send(io,ctx,tool,args) {
   io.save(privateNote(error ? error.message : JSON.stringify(reply),ctx.privateValues))
   if (problem) throw problem
   need(tree.local && tree.head === ctx.head,moved)
-  need(equal(tree.files[config],raw),change)
+  need(equal(configOf(tree.files),raw),change)
   return { raw,tree,reply }
 }
 
@@ -543,7 +547,7 @@ async function execute(io,cmd,ctx) {
     const c = parseConfig(raw,pins)
     checkTarget(c,s,apps)
     need(s.head && tree.head === s.head,moved)
-    need(tree.files[config] === raw && digest(raw) === s.config,change)
+    need(configOf(tree.files) === raw && digest(raw) === s.config,change)
     sameSource(tree.files,s)
     need(hashFiles(tree.files) === s.tree,moved)
     need(s.settings === fingerprint(pins),moved)
