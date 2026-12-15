@@ -30,7 +30,7 @@ rows: `.claude/decisions-full/scheduler.md`. No clash between them found: D3501 
 |---|---|---|
 | D3466 | A change you had seen, put back by someone else (Undo or by hand), shows "1 new"; a change and its put-back you never saw, nothing; your own put-back, nothing; a seen sign-off cleared by another; a Redo of a change you saw undone; members too, each their own | |
 | D3954 | Your own change that someone else puts back shows "1 new" | |
-| D3955 | A place someone else changed that you change yourself before seeing theirs is not new; the place their change left still counts | |
+| D3955 | A place someone else changed that you change yourself before seeing theirs is not new; the place their change left still counts | replaced by D4074 (15 Dec 26), not walked |
 | D3956 | One changed input counts once, as "pending" does | |
 | D3957 | A day someone else published that you have not looked at since shows "1 new" | |
 | D170 / D118 / D3461 / D3462 | A move counts one; a change and its Undo, or a move put back, count nothing whoever made them — no "N new", no gold dot; the window still lists both lines; "Mark all as seen" clears your own "new" only | |

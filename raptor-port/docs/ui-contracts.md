@@ -1292,7 +1292,8 @@ history).
   new only when that differs from now. So: a change you saw, put back by someone else by Undo or by hand, is 1; a change
   and its put-back you never saw is nothing; your own put-back is nothing; your own change that someone else puts back
   or changes further is 1 (D3954); a place someone changed that you then set yourself is not new and wears no OG tag,
-  the place their change left still counts (D3955); a day someone else published is 1 until seen (D3957). Units as
+  the place their change left still counts (D3955). Replaced by D4074 (15 Dec 26) — their change stays new and keeps its OG tag
+  until you press "Mark all as seen". The build is [DRAFT-COUNT-HANDOVER]'s. A day someone else published is 1 until seen (D3957). Units as
   "N pending" counts them: a move one (D109), a replacement one (D113), ONE INPUT ONE however many of its lines are new
   (D3956), each person put in or taken out of an input you knew one each (D736), the rows of one structural line one;
   a row or an input that is gone takes what was changed on it with it. One answer, kept once a week of history
