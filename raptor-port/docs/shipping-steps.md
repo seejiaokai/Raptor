@@ -36,7 +36,7 @@ lands on the short form, which names the section here. The rulings behind each l
   and level check below; the later one merges `main` in first and renumbers its own clashing rulings (D78, D1746).
 - Every merge into `main` — on his word, a notes-only pull request merging by itself (D1407, D3603, D1980), an "auto merge
   live" run (D1093) — is made in the Bash tool from the repo root, each command whole on one line (split, it runs without the
-  folder setting and takes the checks lock), in four steps (D1746):
+  folder setting and aims at the checks lock, which `take` refuses), in four steps (D1746):
   1. Take the merge lock — the Bash call's timeout 600000 — and go on only once it prints `gatelock: taken`:
      `RAPTOR_GATE_LOCK='C:/Users/User/.raptor-merge-lock' node raptor-port/scripts/gatelock.mjs take "<branch> — merge <PR>"`
   2. `git fetch origin main <branch>`, then `git merge-base --is-ancestor origin/main origin/<branch> && echo level || echo behind`.
