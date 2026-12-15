@@ -3611,3 +3611,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** Asked where "the IT side's kit" was, the owner showed a zip on his desktop. The chat unpacked it, found a written guide with no table builder, and told him the kit "cannot build tables" and put a choice to him on that basis. The project's own handover document already recorded (8 Nov 26) that the IT side builds from a `tables.json` with their kit; a second zip (the real deployment kit, with the builder) was in his downloads. He had to send a screenshot of his chat with the IT side before the right file was found; two questions put to him were withdrawn.
 **Suggested improvement:** before telling the owner what an artefact can or cannot do, search the project's records for its subject (here "tables.json", "kit") and compare what the records say it does with what the found file does; if they disagree, search the PC for other candidates (by the names the records use) before putting anything to him.
 **Principle:** when a found file contradicts what the records say the thing does, the likelier error is the file, not the records — reconcile before reporting a limit.
+
+### Observation 1368: Astra's sandbox can fail a passing test by refusing to stop a timed-out program
+
+**Status:** OPEN
+**Date:** 15 Dec 26
+**Session context:** chat 408, [DB-LIMITS-TEST] Order 6a.1 built by Astra (numbered past 1367, the highest on any branch)
+**Skill:** New skill candidate: codex-build work orders (the project's codex-guide, "When you build")
+**Type:** open-source
+**Phase/Area:** the builder's final test run, and the host's check of it
+
+**Issue:** Astra reported the unchanged hosting tests 71/72 FAIL, three runs, because Windows denied its sandbox the right to stop a timed-out test program; the same suite run by the host outside the sandbox passed 72/72. Its lock-folder creation was refused for the same reason. A report taken at its word would have sent a fix after code that is not broken.
+**Suggested improvement:** in the work-order template, say that a failure whose cause is the sandbox (a refused kill, a refused folder) is named as such and left for the host to rerun; the host always reruns every suite outside the sandbox before believing a red or a green.
+**Principle:** a sandboxed builder's test result is evidence about the sandbox as well as the code; the host reruns outside it before acting on either verdict.

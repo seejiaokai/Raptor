@@ -1,6 +1,10 @@
 // Order 1. All external effects are explicit dependencies. In particular the
 // inventory and verification readers must come from the guarded profile. There
-// is deliberately no live entry point and no default to the hosting folder.
+// is no default to the hosting folder.
+import {joined,publishPath,removalReady,requireSend} from './limits-acting.mjs'
+import {consume} from './limits-live.mjs'
+import {pagePin} from './limits-lib.mjs'
+import {connections,flowEntry} from './limits-flows.mjs'
 import { isDeepStrictEqual as equal } from 'node:util'
 import { win32 as path } from 'node:path'
 import { GUID, checkDiscovery, discoveryUrl, signinDomain, isInside, newlyListed, pickTool } from '../pa-publish-lib.mjs'
@@ -13,6 +17,7 @@ const config = 'power.config.json'
 const title = 'Talon limits'
 const buildPath = './dist'
 const query = 'WhoAmI'
+const pinFile='generated/pins.mjs'
 const additions = [...tables,query]
 const callable = ['C1','C3']
 const expected = Object.fromEntries([...tables,...callable].map(t => [t,['generated/'+t+'.ts']]))
@@ -27,7 +32,7 @@ const outstanding = 'PUBLISH_OUTSTANDING'
 function argsOf(argv) {
   need(Array.isArray(argv),'ARGUMENTS')
   const [op,arg] = argv
-  const valid = (argv.length === 1 && ['check','init','bring-in','add-identity-query','approve-generated','push','verify','reconcile'].includes(op))
+  const valid = (argv.length === 1 && ['add-pins','refit','check','init','bring-in','add-identity-query','approve-generated','push','verify','reconcile'].includes(op))
     || (argv.length === 2 && ((op === 'share' && ['B','C'].includes(arg)) ||
       (op === 'add-flow' && callable.includes(arg)) || (op === 'add-table' && tables.includes(arg)) || (op === 'push' && arg === '--first')))
   need(valid,'ARGUMENTS')
@@ -151,11 +156,61 @@ function flowId(io,name) {
   const entries=(io.store.get('ledger')??[]).filter(x=>x.kind==='flow'&&!x.removed&&x.try===name)
   const row=entries[0]
   need(entries.length===1&&row.callable===true&&row.name==='Talon '+name&&GUID.test(row.id),'TARGET')
+  if(joined(io)) {
+    flowEntry(row,io.store.get('sheet:'+name))
+    connections(io.store.get('ledger'),io.connectionsNow)
+  }
   return row.id
+}
+function checkPins(s,files,pins) {
+  const app=s.pin||s.created
+  need(app&&s.pins?.app===app&&digest(files[pinFile]??'')===s.pins.digest,'PAIRING')
+  const text=bytes(files[pinFile])
+  const values=JSON.parse(text.slice('export default '.length))
+  need(text==='export default '+JSON.stringify(values)&&equal(Object.keys(values),['A','B','C']),'PAIRING')
+  for(const profile of ['A','B','C']) {
+    const {directory,user}=pins.accounts[profile]
+    const {tenant,environment,organisation}=pins.destination
+    checkPairing(values[profile],profile,app,{profile,directory,user,tenant,environment,organisation,app})
+  }
+}
+function localAddition(io,op,s,tree,pins) {
+  need(s.source&&!s.approved,'NOT_APPROVED')
+  let name,data
+  if(op==='refit') {
+    name='data.mjs'
+    const source=io.reviewed(),review=io.review
+    clean(source)
+    need(source.head&&source.head===review.head&&review.digest===hashFiles(source.files)&&
+      s.source[name]&&equal(Object.keys(source.files).sort(),Object.keys(s.source).sort())&&
+      Object.entries(source.files).every(([k,value])=>k===name||digest(value)===s.source[k]),'SOURCE_CHANGED')
+    data=source.files[name]
+    need(digest(data)!==s.source[name],'SOURCE_CHANGED')
+    s.source[name]=digest(data)
+  } else {
+    const app=s.pin||s.created
+    need(app&&app===JSON.parse(tree.files[config]).appId,'PUBLISH_PATH')
+    need(!s.pins&&additions.every(a=>s.added.includes(a)),'INCOMPLETE')
+    name=pinFile
+    const values=Object.fromEntries(['A','B','C'].map(l=>[l,pagePin(pins,l,app)]))
+    data='export default '+JSON.stringify(values)
+    s.pins={app,digest:digest(data)}
+  }
+  need(equal(current(io),pins)&&!s.approved,'STATE_MISMATCH')
+  const expectedHash=hashFiles({...tree.files,[name]:data})
+  io.copy({[name]:data})
+  const after=io.git()
+  need(after.local&&after.head===tree.head&&hashFiles(after.files)===expectedHash,'UNEXPECTED_FILE')
+  generated(io,s,after.files,pins)
+  recorded(io,s,after)
 }
 function generated(io,s,files,pins) {
   sameSource(files,s)
   const planned = s.added.flatMap(a => expected[a])
+  if(s.pins) {
+    checkPins(s,files,pins)
+    planned.push(pinFile)
+  }
   const others = Object.keys(files).filter(k => k !== config && !Object.hasOwn(s.source,k))
   need(equal(others.sort(),planned.sort()),'UNEXPECTED_FILE')
   const check = {}
@@ -237,6 +292,16 @@ function ensureInventory(s,apps,v) {
   need(equal(s.inventory,apps),'APP_DELTA')
 }
 function finishFirst(io,s,j,apps,c,tree) {
+  if(joined(io)) {
+    const path=publishPath(io,s)
+    need(path===j.path&&equal(j.before,s.inventory),'PUBLISH_PATH')
+    if(path==='setup') {
+      need(c.appId===s.created,'PUBLISH_PATH')
+      const after=find(apps,s.created)
+      need(ours(after,j.admin)&&equal(apps.filter(x=>x.id!==s.created),j.before.filter(x=>x.id!==s.created)),'APP_DELTA')
+      need(after.version!==find(j.before,s.created).version,outstanding)
+    } else need(j.approved.inert&&!s.added.length&&!s.pins,'PUBLISH_PATH')
+  }
   const row = delta(io,j.original,apps,j.admin,c.appId,'push')
   need(row,outstanding)
   ledger(io,[row],'push',c.appId)
@@ -342,6 +407,13 @@ function finishInit(io,s,j,latest,tree,raw,pins) {
     ledger(io,[created],'init',c.appId)
     s.created=c.appId
   }
+  if(joined(io)) {
+    need(Boolean(created)===Boolean(c.appId),'PUBLISH_PATH')
+    s.path=created?'setup':'publish'
+    const record={path:s.path,before:j.before,after:latest,config:digest(raw)}
+    if(!io.store.get('publishPath')) io.store.put('publishPath',record)
+    else need(equal(io.store.get('publishPath'),record),'PUBLISH_PATH')
+  }
   Object.assign(s,{hosting:pins.values.LT_HOSTING_APP_ID,original:j.before,inventory:latest,settings:j.settings,
     initialId:c.appId||null,initialConfig:digest(raw)})
   recorded(io,s,tree)
@@ -358,6 +430,15 @@ async function send(io,ctx,tool,args) {
   clean(final)
   need(final.head===ctx.head && hashFiles(final.files)===ctx.tree && io.config()===ctx.raw,moved)
   verifyBuild(io,ctx)
+  if(joined(io)) {
+    const pins=current(io)
+    need(equal(ctx.binding,pins),moved)
+    hosting(io,pins.values)
+    removalReady(io,'app')
+    if(args[1]==='share') removalReady(io,'sharing')
+    const state=io.store.get('state')
+    if(state?.head) publishPath(io,state)
+  }
   ctx.started = true
   let reply, error
   try { reply = await tool.call(args) } catch (e) { error = e }
@@ -381,11 +462,24 @@ async function send(io,ctx,tool,args) {
 async function execute(io,cmd,ctx) {
   const { op,arg,first,addition } = cmd
   need(!installPending(io),'INSTALL_OUTSTANDING')
+  const live=joined(io)
+  if(live) requireSend(io)
   const paths = folders(io)
   const pins = current(io)
+  if(live) ctx.binding=pins
   const v = pins.values
   const s = io.store.get('state') ?? { added:[] }
   const j = io.store.get('journal')
+  if(live&&op!=='reconcile'&&op!=='check') {
+    removalReady(io,'app')
+    if(op==='share') removalReady(io,'sharing')
+    if(s.head&&op!=='init') {
+      const path=publishPath(io,s)
+      if(!s.pin&&path==='publish') need(!addition&&op!=='add-pins','PUBLISH_PATH')
+    }
+    if(op==='add-flow'||s.added.some(a=>callable.includes(a)))
+      io.connectionsNow=(await io.inventoryNow()).connection
+  }
   ctx.privateValues = policy(io,pins,s).values
   hosting(io,v)
   if (op !== 'reconcile') need(j?.status !== 'started',outstanding)
@@ -419,22 +513,31 @@ async function execute(io,cmd,ctx) {
     for(const a of s.added.filter(k=>callable.includes(k))) need(flowId(io,a)===s.flows?.[a],'TARGET')
   }
 
+  if (op==='refit'||op==='add-pins') return localAddition(io,op,s,tree,pins)
   if (op === 'bring-in') return reviewed(io,s,tree)
   if (op === 'add-flow') {
     need(s.pin && s.verified && equal(s.verified,s.published) && equal(s.verified,s.approved) &&
       !s.approved.inert && !s.added.includes(arg),'NOT_VERIFIED')
     s.flows={...s.flows,[arg]:flowId(io,arg)}
-    need(typeof io.addFlow==='function','TOOL')
+    need(live||typeof io.addFlow==='function','TOOL')
   } else if (addition) {
     need(s.source && !s.added.includes(addition) && (!s.approved || (s.approved.inert && s.pin)),'INCOMPLETE')
     if (addition === query) need(tables.every(t => s.added.includes(t)),'INCOMPLETE')
   }
   if (op === 'approve-generated') {
-    const inert = s.requiresApp && !s.added.length && !s.pin
+    const inert = !s.added.length && !s.pin && (s.requiresApp||live&&publishPath(io,s)==='publish')
+    if(live&&!s.added.length&&!inert) throw new Refusal('INERT_NOT_JUSTIFIED')
+    if(live&&!inert) need(s.pins,'INCOMPLETE')
     need(s.source && (inert || additions.every(t => s.added.includes(t))),'INCOMPLETE')
     generated(io,s,tree.files,pins)
     const proposed = { commit:tree.head, tree:s.tree, inert:Boolean(inert) }
-    need(await io.approve({ ...proposed }) === true,'NOT_APPROVED')
+    if(live) {
+      proposed.path=publishPath(io,s)
+      proposed.binding=fingerprint(pins)
+      proposed.inventory=fingerprint(apps)
+      if(inert) proposed.reason=s.requiresApp?'APP_REQUIRED':'verified absence'
+    }
+    need(live?consume(io,'generated',proposed):await io.approve({ ...proposed }) === true,'NOT_APPROVED')
     s.approved = proposed
     delete s.verified
     io.store.put('state',s)
@@ -444,6 +547,12 @@ async function execute(io,cmd,ctx) {
     need(!first || !s.pin,'ALREADY_PINNED')
     need(first || s.pin,'APP_ID_NOT_FROM_INIT')
     need(s.approved && (s.approved.commit === tree.head && s.approved.tree === s.tree),'NOT_APPROVED')
+    if(live) {
+      need(s.approved.path===s.path&&s.approved.binding===fingerprint(pins)&&
+        s.approved.inventory===fingerprint(apps),'NOT_APPROVED')
+      need(s.approved.inert?!s.pin&&!s.pins&&!s.added.length&&(s.requiresApp||s.path==='publish'):
+        s.pins&&additions.every(a=>s.added.includes(a))&&(s.pin||s.path==='setup'),'PUBLISH_PATH')
+    }
     generated(io,s,tree.files,pins)
     const folder=path.join(paths[0],'dist')
     recordLocal(io,{kind:'build',name:'dist',id:folder,operation:'build'})
@@ -464,6 +573,7 @@ async function execute(io,cmd,ctx) {
   if (op === 'verify' || op === 'share') {
     need(!s.approved?.inert,'INERT')
     need(s.pin && s.approved && equal(s.published,s.approved) && additions.every(t => s.added.includes(t)),'NOT_VERIFIED')
+    if(live) checkPins(s,tree.files,pins)
     if (op === 'share') need(equal(s.verified,s.published),'NOT_VERIFIED')
   }
   if (op === 'verify' && s.verified) {
@@ -475,6 +585,10 @@ async function execute(io,cmd,ctx) {
     await tool.account()
     if (op === 'verify') {
       const proof = await io.proof()
+      if(live) {
+        need(equal(current(io),pins),moved)
+        hosting(io,pins.values)
+      }
       try {
         need(proof.commit === s.approved.commit,'VERIFY_FAILED')
         checkPairing(pins,'A',s.pin,proof)
@@ -486,12 +600,17 @@ async function execute(io,cmd,ctx) {
   }
   // No guessed command-line switches. The offline adapter models just
   // this typed operation, with the same account and staging checks.
-  const args = op==='add-flow' ? {name:arg,id:s.flows[arg]} : toolArgs(cmd,pins)
-  const sender = op==='add-flow' ? { account:tool.account, call:input=>io.addFlow(input) } : tool
+  const args = op==='add-flow' ? live?['app','add','flow','--flow-id',s.flows[arg]]:
+    {name:arg,id:s.flows[arg]} : toolArgs(cmd,pins)
+  const sender = op==='add-flow'&&!live ? { account:tool.account, call:input=>io.addFlow(input) } : tool
   let journal
-  if (op === 'init') io.store.put('initial',apps)
+  if (op === 'init') {
+    const initial=io.store.get('initial')
+    if(live&&initial) need(equal(initial,apps),'APP_DELTA')
+    else io.store.put('initial',apps)
+  }
   if (first || op==='init') {
-    journal = { op,build:ctx.build,status:'started', before:apps, original:j?.status === 'released' ? j.original : s.original,
+    journal = { op,...(first&&live?{path:s.path}:{}),build:ctx.build,status:'started', before:apps, original:j?.status === 'released' ? j.original : s.original,
       admin:{ PA_ADMIN_OBJECT_ID:v.PA_ADMIN_OBJECT_ID }, approved:s.approved, config:raw,
       settings:fingerprint(pins), attempt:fingerprint([io.now(),apps,s.head,j?.attempt]), released:j?.status === 'released' }
     ctx.journal=journal
@@ -546,6 +665,7 @@ async function execute(io,cmd,ctx) {
       }
     }
     if (op === 'push') {
+      if(live) need(find(latest,s.pin).version!==find(apps,s.pin).version,'APP_DELTA')
       s.published = s.approved
       delete s.verified
     }
@@ -579,4 +699,21 @@ export async function run(argv,io) {
   }
   io.log(outcome(status,code,letter,0))
   return { status,code }
+}
+
+// These are negative controls, run locally through the same target checks.
+// A different environment, a pre-existing app and an unexplained id must
+// all be rejected before the tool is even located.
+export function wrongConfig(io,code) {
+  const pins=current(io),v=pins.values
+  const other=pins.accounts.B.directory
+  const config={buildPath,environmentId:code==='ENVIRONMENT'?other:v.PA_ENVIRONMENT_ID,
+    appId:code==='HOSTING_ID'?v.LT_HOSTING_APP_ID:other}
+  try {
+    checkTarget(parseConfig(JSON.stringify(config),pins),{},code==='APP_EXISTS'?[{id:other}]:[])
+  } catch(e) {
+    if(e instanceof Refusal) return {status:'STOPPED',code:e.code}
+    throw e
+  }
+  throw new Refusal('TARGET')
 }

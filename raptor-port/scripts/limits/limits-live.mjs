@@ -1,4 +1,4 @@
-// Read side only. No command starts on import and no host, account, sign-in
+// No command starts on import and no host, account, sign-in
 // or approval has a default. The disk interface is constructed separately
 // from the browser so abandoning requires neither settings nor a network.
 import { isDeepStrictEqual as equal } from 'node:util'
@@ -9,7 +9,7 @@ import { approvedList,beforeRequired,complete,hostKind,browserSource,readPolicy 
 import { evidence } from './limits-privacy.mjs'
 import { permissionTable } from './limits-perms.mjs'
 import { authorizedFlow } from './limits-flows.mjs'
-import { diskInputs } from './limits-local.mjs'
+import { diskInputs,practiceStore,profileFolder,localRemoval,sendServices,results,discover,log } from './limits-local.mjs'
 
 export const questionDigest=['5a7da676de0d1216','50c172743064b8af','c1a7eff8cbcda9d8','58a5346308f4474f'].join('')
 const lettering={A:'the documented interface',B:'clicking'}
@@ -348,7 +348,10 @@ export function liveReads(source) {
         const found=Privileges.filter(x=>x.PrivilegeType===right)
         need(found.length===1,'RIGHTS_INCOMPLETE')
         const id=found[0].PrivilegeId
-        const answer=await read('RetrieveUserPrivilegeByPrivilegeId',{letter:actor,table,right})
+        const answer=await read('RetrieveUserPrivilegeByPrivilegeId',{letter:actor,table,right}).catch(error=>{
+          if(['FORM','REQUEST','NOT_ON_READ_LIST'].includes(error.code)) throw new Refusal('RIGHTS_INCOMPLETE')
+          throw error
+        })
         const depth=effectiveDepth(answer,id)
         need(['Basic','Global','none'].includes(depth)&&!(depth==='none'&&summary.includes(id)),'RIGHTS_INCOMPLETE')
         if(depth!=='none') rights[table][key]=depth==='Basic'?'own':'all'
@@ -389,6 +392,11 @@ export function liveReads(source) {
         to:x.ReferencedEntity,onDelete:x.CascadeConfiguration.Delete.toLowerCase()}))
       form(equal(d,await get('EntityDefinitions')))
       records.push({name:d.LogicalName,ownership:d.OwnershipType==='UserOwned'?'user':'organisation',columns,links})
+    }
+    const creation=store.get('installation')
+    if(creation?.status==='started') {
+      const extra=(await read('tables')).filter(x=>!creation.before.table.some(y=>y.id===x.MetadataId))
+      checkTablesMade(tables,extra)
     }
     return records
   }
@@ -489,7 +497,14 @@ export async function documentedRequest(io,name,t,view,wire) {
   need(t.kind===kind,'TARGET')
   if(row.kind==='create') need(!t.id&&io.names[kind].includes(t.name),'TARGET')
   else {
-    need(existing()&&view.selected===t.id&&guid(t.id)&&t.id!==pins.values.LT_HOSTING_APP_ID,'TARGET')
+    need(existing()&&guid(t.id)&&t.id!==pins.values.LT_HOSTING_APP_ID,'TARGET')
+    if(io.store.disk) {
+      // A documented request selects by id, independently of any maker
+      // control. Resolve it immediately before submission and interception.
+      const live=await io.inventoryNow()
+      need(live[kind]?.filter(x=>x.name===t.name&&x.id===t.id).length===1,'TARGET_GONE')
+      need(!view.selected||view.selected===t.id,'TARGET')
+    } else need(view.selected===t.id,'TARGET')
     if(kind==='table') need(tables.includes(t.name),'TARGET')
     s[kind]=t.id
   }
@@ -535,4 +550,269 @@ export async function documentedRequest(io,name,t,view,wire) {
   hostKind(io,request.url,true,false)
   if(wire!==undefined) matchRequest(name,s,wire)
   return request
+}
+
+import {checkTablesMade,requireSend,removalReady} from './limits-acting.mjs'
+import {openWork,play,pageStep} from './limits-guard-live.mjs'
+import {establish,bind,bindAccounts,checkPairing} from './limits-lib.mjs'
+import {outcome} from './limits-privacy.mjs'
+import {loadTries} from './limits-local.mjs'
+import {liveFlow,connections} from './limits-flows.mjs'
+
+// Only the process entry constructs a disk sender. No command may supply
+// an approval callback, tool path, browser or alternative settings source.
+async function command(argv) {
+  const [op,...args]=argv
+  const store=practiceStore()
+  if(op==='abandon-local'&&!args.length) return abandonLocal(diskInputs(store))
+  const early=['first-look','before-record'].includes(op)
+  need(['first-look','before-record','bind','remove','readings','send','kit','round'].includes(op)&&
+    (['send','kit'].includes(op)?args.length>0:args.length===0),'ARGUMENTS')
+  const profiles={}
+  const io=liveIO(store,profiles)
+  const {openProfile,removeMade}=await import('./limits-guard.mjs')
+  const close=async()=>{
+    for(const [a,p] of Object.entries(profiles)) {
+      await p.close()
+      delete profiles[a]
+    }
+  }
+  const {run,publishingRunner}=await import('./limits-send.mjs')
+  if(op==='send'||op==='round') {
+    Object.assign(io,sendServices(io,publishingRunner))
+    const proof=io.proof
+    io.proof=async()=>{await play(io,profiles.A);return proof()}
+    io.command=(...words)=>run(words,io)
+    requireSend(io)
+  }
+  if(op==='remove') need(store.get('pins')&&store.get('initial'),'NO_BINDING')
+  if(!early&&op!=='bind') current(io)
+  const open=async a=>{
+    if(profiles[a]) return
+    const source=io.profileIO(a,{first:early,mode:early||op==='bind'||op==='readings'?'observe':'act'})
+    const p=profiles[a]=await openProfile(source,a,profileFolder(a))
+    await openWork(io,p)
+  }
+  let permit
+  io.flowPermit=()=>permit
+  async function change(name,t,ticket,token) {
+    const p=profiles.A
+    await p.guard.check(p.maker)
+    if(t.id) {
+      const found=(await io.inventoryNow())[t.kind]
+      need(found.filter(x=>x.id===t.id&&x.name===t.name).length===1,'TARGET_GONE')
+    }
+    need(!permit,'REQUEST')
+    permit=token
+    try {
+      const operation=name==='delete made'?'delete '+t.kind:name
+      const key=fingerprint([operation,t])
+      const {pending,route}=store.get('routes:'+key)??{}
+      const retry=pending&&route==='documented'&&store.get('retry:'+key)
+      await p.guard.act(p.maker,name,t,{ticket,data:p.data,route:retry?'clicking':routeGate(io)})
+    } finally {permit=undefined}
+    p.guard.requestStates()
+  }
+  const ledger=()=>store.get('ledger')??[]
+  const find=(kind,name)=>{
+    const matches=ledger().filter(x=>x.name===name&&x.kind===kind&&!x.removed&&!x.unconfirmed)
+    need(matches.length===1,'TARGET')
+    return matches[0].id
+  }
+  const local=localRemoval(io,pageRows.windows?.read)
+  io.localList=local.localList
+  io.remove=async(op,row,ticket)=>{
+    if(['windows','tools','profile','build'].includes(row.kind)) {
+      await close()
+      return local.removeLocal(row)
+    }
+    if(typeof removalReady(io,row.kind,row)!=='string') throw new Refusal('HIS_CLICK')
+    await change(op==='off'?'switch off':'delete made',row,ticket)
+  }
+  io.makeRole=async role=>{
+    const t={kind:'role',name:role.name,data:role.rights}
+    await change('make role',t)
+    await change('set rights',{...t,id:find('role',role.name)})
+  }
+  io.assign=async(letter,role,give)=>{
+    const name=permissionTable().roles[role].name
+    await change(give?'give role':'remove role',{letter,kind:'role',name,id:find('role',name)})
+  }
+  io.recheck=async()=>{
+    const pins=current(io)
+    for(const a of ['A','B','C']) {
+      await open(a)
+      const s=await io.session(a)
+      matches(s.directory===pins.accounts[a].directory&&s.user===pins.accounts[a].user&&
+        s.organisation===pins.destination.organisation&&s.tenant===pins.destination.tenant)
+    }
+    matches(equal(pins,current(io)))
+  }
+  try {
+    const localOnly=op==='remove'&&store.get('removal')?.hostingChecked&&
+      ledger().every(x=>x.removed||['row','windows','tools','build','profile'].includes(x.kind))
+    if(!localOnly) await open('A')
+    if(early) {
+      await io.firstLook()
+      if(op==='before-record') await io.beforeRecord()
+    } else if(op==='bind') {
+      for(const a of ['B','C']) await open(a)
+      await bindAccounts(io,await bind(io,await establish(io)),{approve:io.approveBindings})
+    } else {
+      if(!localOnly) {
+        const a=await io.session('A')
+        matches(a.user===current(io).accounts.A.user&&a.organisation===current(io).destination.organisation)
+        await profiles.A.guard.check(profiles.A.maker)
+      }
+      if(op==='send') return io.command(...args)
+      if(op==='remove') await removeMade(io)
+      if(op==='readings') {
+        const service=await profiles.A.guard.readings(profiles.A.maker)
+        const error=await service.closed
+        need(!error,error)
+        need(store.get('readings')?.spent,'NO_READING')
+      }
+      if(op==='kit') {
+        need(args.length===1&&['look','after','make','propose','partial'].includes(args[0]),'ARGUMENTS')
+        const {kit}=await import('./limits-kit.mjs')
+        const {diskKit}=await import('./limits-kit-files.mjs')
+        const k=kit(Object.assign(Object.create(io),diskKit(io.paths.tools,results),{log,discover}))
+        if(args[0]==='propose') await k.propose()
+        else if(args[0]==='partial') await k.confirmPartial(items=>consume(io,'partial',items))
+        else return k.run(args,args[0]==='make'?store.get('console')?.approvedToken:undefined)
+      }
+      if(op==='round') {
+        await io.recheck()
+        const {round}=await import('./limits-tries.mjs')
+        const driver=await driverIO(io,profiles,change)
+        const result=await round(driver)
+        return {status:result.code==='OK'?'DONE':'STOPPED',code:result.code}
+      }
+    }
+    return {status:'DONE',code:'OK'}
+  } finally {await close()}
+}
+if(import.meta.main) {
+  Promise.resolve().then(()=>command(process.argv.slice(2))).then(result=>{
+    if(result.line) log(result.line)
+    else if(!result.code||!['send','kit','round'].includes(process.argv[2])||['propose','partial'].includes(process.argv[3]))
+      log(outcome(result.status,result.code??'OK'))
+    process.exitCode=result.status==='DONE'?0:1
+  }).catch(e=>{
+    if(process.argv[2]==='remove'&&e.code==='NO_BINDING') log('STOPPED NO_BINDING. Use abandon-local for the test profiles only.')
+    else log(outcome('STOPPED',e instanceof Refusal?e.code:'INTERNAL'))
+    process.exitCode=1
+  })
+}
+
+// 6b records the player and maker read forms. 6c supplies the exact wire
+// rows for saves. Neither an inbox approval nor a command argument is a
+// substitute for a missing row in the reviewed table.
+async function driverIO(io,profiles,change) {
+  const {wrongConfig}=await import('./limits-send.mjs')
+  const {readZones}=await import('./limits-kit-files.mjs')
+  const {compareTables}=await import('./limits-kit.mjs')
+  const {store}=io
+  const ledger=()=>store.get('ledger')??[]
+  const actors=['A','B','C']
+  const scripts=await loadTries(io)
+  const facts=approvedList(io,false).roleFacts
+  need(facts?.unit&&facts.base,'ROLE_STATE')
+  const pages={},active={}
+  const codec=pageRows.practice
+  need(codec?.read&&codec?.command&&codec?.probe&&codec?.api&&codec?.fixture,'NO_SHAPE')
+  const location=()=>store.get('state').pin
+  async function start(a) {
+    await play(io,profiles[a])
+    checkPairing(current(io),a,location(),await io.outside(a))
+    return io.now()
+  }
+  async function step(a,id,operation,rows,capture=false,dropReplyOnce=false) {
+    need(!active[a],'REQUEST')
+    const t={letter:a,try:id,rows,digest:fingerprint(rows),dropReplyOnce}
+    const command=codec.command(operation,t,current(io))
+    active[a]=t
+    try {
+      const p=profiles[a]
+      await p.guard.check(p.player)
+      const result=await pageStep(p,operation,t,command,capture)
+      p.guard.requestStates()
+      return result
+    } finally {delete active[a]}
+  }
+  const fixture=(table,owner)=>ledger().find(x=>x.kind==='row'&&x.name===table&&
+    x.fixture&&!x.removed&&!x.unconfirmed&&x.owner===owner)
+  const rows=[[tables[0],'A'],...[1,2].flatMap(i=>['B','C'].map(a=>[tables[i],a]))]
+  async function verifyFixtures(){
+    await start('A')
+    for(const [table,owner] of rows) {
+      const row=fixture(table,owner)
+      need(row&&equal(await codec.read('A',table,row.id),codec.fixture(table,owner,row.id,current(io))),'ROW')
+    }
+  }
+  io.bindings=()=>current(io,'switch-on')
+  io.seeding=false
+  io.active=a=>active[a]
+  io.documented=routeGate(io)==='documented'
+  io.hosts=Object.fromEntries(approvedList(io,false).hosts.map(h=>[h.kind,h.origin]))
+  io.encodeFlow=sheet=>{
+    need(pageRows.flow?.encode,'NO_SHAPE')
+    return pageRows.flow.encode(sheet)
+  }
+  const record=row=>store.put('evidence:'+fingerprint([io.now(),row]),row)
+  return Object.assign(io,{pages,scripts,base:facts.base,unit:facts.unit,pollLimit:4,record,
+    count:()=>Object.values(pages).reduce((n,p)=>n+p.count(),0),
+    bind:io.recheck,wrongConfig:code=>wrongConfig(io,code),
+    wrongEnvironment(){
+      try {hostKind(io,io.hosts.maker+'/environments/'+current(io).accounts.B.directory,false,false)}
+      catch(e){return e.code}
+    },
+    plantedFolder(){
+      try {readZones({paths:io.paths,realpath:io.realpath,parents:()=>[],tree:()=>({'power.config.json':''})},
+        store.get('spec'),null,'empty')}
+      catch(e){return e.code}
+    },
+    async makeTables(){
+      need(store.get('installation')?.status==='done','INSTALL_OUTSTANDING')
+      removalReady(io,'role')
+      compareTables(store.get('installation').rows,await io.readTables())
+    },
+    async startPages(){
+      for(const a of actors) {
+        pages[a]=codec.page(a,()=>start(a))
+        await pages[a].start()
+      }
+    },
+    reopen:start,verifyFixtures,
+    async fixtures(){
+      for(const [table,owner] of rows) {
+        if(fixture(table,owner)) continue
+        const before=ledger()
+        const row=codec.createFixture(table,owner,fixture(tables[0],'A'),current(io))
+        await step('A','G1','create',[row])
+        await store.lock(()=>{
+          const after=ledger(),created=after.filter(x=>!before.some(y=>y.id===x.id))
+          need(created.length===1&&created[0].name===table&&created[0].kind==='row','ROW')
+          Object.assign(created[0],{fixture:true,owner})
+          store.put('ledger',after)
+        })
+      }
+    },
+    captureSave:(a,op,table,row)=>step(a,op==='grouped save'?'C3':'G1',op,codec.capture(a,op,table,row,ledger()),true),
+    validateBatch:waiting=>{
+      const hash=fingerprint({kind:'capture',value:waiting})
+      if(store.get('given:'+hash)) need(waiting.records.every(x=>codec.matches(x,pageRows)),'NO_SHAPE')
+    },
+    acceptBatch:waiting=>need(waiting.records.every(x=>codec.matches(x,pageRows)),'NO_SHAPE'),
+    begin:id=>codec.begin(id),signal:()=>codec.signal(),
+    probe:(...args)=>codec.probe(step,...args),
+    api:id=>codec.api(id,step,start),
+    async flow(name) {
+      connections(ledger(),(await io.inventoryNow()).connection)
+      return liveFlow(io,name,change,pageRows.flow)
+    },
+    captureStart:(service,sheet,on)=>step('B',sheet.try,'start flow',codec.start(service.target,sheet,on),true),
+    firstEvent:id=>step('B',id,'create',[codec.event()]),
+    firstStart:id=>step('B',id,'start flow',codec.start({id:store.get('state').flows[id]},store.get('sheet:'+id),true)),
+    verifyFirst:(id,reply)=>codec.verifyFirst(id,reply)})
 }

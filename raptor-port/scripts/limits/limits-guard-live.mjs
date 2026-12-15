@@ -4,7 +4,7 @@ import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
 import { current, fingerprint, firstSettings, need, parseLimitsPrivate, Refusal } from './limits-lib.mjs'
 import { canonical } from './limits-privacy.mjs'
-import { firstReads, rows, shape, vocabulary } from './limits-shapes.mjs'
+import { pageRows, firstReads, rows, shape, vocabulary } from './limits-shapes.mjs'
 
 const confirmations=new WeakMap()
 const kinds=['maker','api','data','assets','content','player','signin']
@@ -347,13 +347,26 @@ export function browserSource(io,profiles) {
       s.app=parts[5]
       const proof=fields.player
       need(proof.commit&&proof.matched,'NO_SHAPE')
-      s.commit=(await page.locator(proof.commit).innerText()).trim()
+      const mark=(await page.locator(proof.commit).textContent())?.trim()
+      need(typeof mark==='string'&&/^[a-zA-Z0-9_-]{27}$/.test(mark),'VERIFY_FAILED')
+      s.commit=Buffer.from(mark,'base64url').toString('hex')
       s.matched=await page.locator(proof.matched).isVisible()
     }
     return s
   }
   return {
     details,observe,
+    async makerLists() {
+      const p=context('A')
+      const lists={}
+      for(const key of ['app','sharing','connection']) {
+        const row=pageRows[key]
+        need(row?.method==='GET'&&typeof row.read==='function','NO_SHAPE')
+        lists[key]=await row.read(p.maker)
+        p.guard.readStates()
+      }
+      return lists
+    },
     player:letter=>context(letter).player,
     letterOf(page) {
       const found=Object.values(profiles).filter(p=>p.maker.context()===page.context())
@@ -373,7 +386,7 @@ export function browserSource(io,profiles) {
           } catch {throw new Refusal('FIRST_LOOK_FORM')}
         })
         need(equal(before,await details(letter)),'ACCOUNT')
-        p.guard.requestStates()
+        p.guard.readStates()
         need(before.environment===result.id&&before.tenant===result.tenantId&&GUID.test(result.dataverseId),'BINDING_MISMATCH')
         ticket={}
         confirmations.set(ticket,{store:io.store,url:result.url,id:result.id,tenantId:result.tenantId})
@@ -382,7 +395,7 @@ export function browserSource(io,profiles) {
       if(!p.data) p.data=await p.maker.context().newPage()
       need(p.data.context()===p.maker.context(),'ACCOUNT')
       const value=await p.policy.database(p.data,request,name,slots)
-      p.guard.requestStates()
+      p.guard.readStates()
       return value
     },
   }
@@ -400,4 +413,52 @@ export async function capturedUpdate(id,read,press) {
     e.status='FAILED'
     throw e
   }
+}
+
+// The page submits only inside the guard's active operation. No redirects,
+// alternate origin, saved browser state or automatic retries.
+export async function submit(page,wire,documented,command) {
+  if(!documented) {
+    if(command?.control) {
+      const row=pageRows[command.control]
+      need(row?.control&&row.control.role==='button'&&row.control.name,'NO_SHAPE')
+      const button=page.getByRole(row.control.role,{name:row.control.name,exact:true})
+      need(await button.count()===1&&await button.isVisible()&&await button.isEnabled(),'TARGET')
+      return button.click()
+    }
+    return page.evaluate(value=>globalThis.talonPractice.execute(value),command)
+  }
+  need(new URL(page.url()).origin===new URL(wire.url).origin,'HOST')
+  await page.evaluate(async ({url,method,body,headers})=>{
+    const response=await fetch(url,{method,body,headers,mode:'same-origin',redirect:'error'})
+    if(!response.ok) throw new Error('REQUEST')
+  },wire)
+}
+
+export async function openWork(io,p) {
+  const home=approvedList(io).hosts.find(h=>h.kind==='maker').origin
+  const url=home+'/environments/'+firstSettings(io).PA_ENVIRONMENT_ID+'/home'
+  p.policy.resume()
+  await p.maker.goto(url,{waitUntil:'load'})
+  p.guard.readStates()
+}
+export async function play(io,p) {
+  const origin=approvedList(io,false).hosts.find(h=>h.kind==='player')?.origin
+  const pin=io.store.get('state')?.pin
+  need(origin&&GUID.test(pin),'PAIRING')
+  const url=origin+'/play/e/'+current(io).destination.environment+'/a/'+pin
+  hostKind(io,url,false,false)
+  p.player??=await p.maker.context().newPage()
+  await p.player.goto(url,{waitUntil:'load'})
+  await p.guard.check(p.player)
+  p.guard.readStates()
+}
+export async function pageStep(p,operation,target,command,capture) {
+  const page=p.player
+  need(page,'NO_SHAPE')
+  if(capture) return p.guard.capture(page,operation,target,async()=>{
+    try {await page.evaluate(value=>globalThis.talonPractice.execute(value),command)}
+    catch { /* A refused save normally rejects. capture requires the matching refusal. */ }
+  })
+  return p.guard.act(page,operation,target,{command})
 }

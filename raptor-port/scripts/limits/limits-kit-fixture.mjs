@@ -1,3 +1,8 @@
+import {writeFileSync,mkdirSync} from 'node:fs'
+import {join,dirname,resolve} from 'node:path'
+import {tmpdir} from 'node:os'
+import {gateRecord} from './limits-live-standin.mjs'
+import {removalOrder} from './limits-acting.mjs'
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 import { privateStore } from './limits-local.mjs'
@@ -137,6 +142,13 @@ export async function boxed(t,folder) {
   await ok(w.k.card())
   await ok(consoleRun(['signin',modes.look],w))
   if(folder){
+    assert.equal(dirname(resolve(folder)),resolve(tmpdir()))
+    const batch={by:'Opus',date:'2026-12-15',partial:removalOrder,
+      toldHim:{date:'2026-12-15',message:'All five may need manual removal.'},
+      ...Object.fromEntries(removalOrder.map(k=>[k,'delete '+k.split(':')[0]]))}
+    mkdirSync(join(folder,'removal'))
+    writeFileSync(join(folder,'removal','kit-batch.json'),JSON.stringify(batch),{flag:'wx'})
+    writeFileSync(join(folder,'route-gate.json'),JSON.stringify(gateRecord('A','the documented interface')),{flag:'wx'})
     const old=w.store
     w.store=privateStore(folder)
     for(const k of ['base','pins','gate','spec','look','built','ledger','local']) w.store.put(k,old.get(k))

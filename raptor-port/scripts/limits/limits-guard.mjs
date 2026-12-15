@@ -15,6 +15,11 @@ import { checkPairing, current, fingerprint, need, Refusal, tables, parseLimitsP
 import { recorder, tries, canonical } from './limits-privacy.mjs'
 import { limitedLeave, hostKind, states, difference } from './limits-guard-live.mjs'
 
+import {wireOf,submit} from './limits-guard-live.mjs'
+import {documentedRequest,byRoute,routeGate} from './limits-live.mjs'
+import {documentedReply,pageRows} from './limits-shapes.mjs'
+import {joined,removalReady,requirePractice} from './limits-acting.mjs'
+import {flowFields,flowEntry,connections} from './limits-flows.mjs'
 export { checkedInventory,remember }
 const rows=['create','change','delete','grouped save','seed rows','start flow']
 const setup={
@@ -54,15 +59,15 @@ export function checkDriver(text) {
 // They do not receive Playwright. Allow their specific service calls and
 // collection indexing separately, never as extra powers for a browser driver.
 export function checkNonDriver(text) {
-  const calls=new Set(`keys fromEntries values entries assign map all resolve every arm confirm waiting fire interrupt
-    armed now outside signal command record inventoryNow opened probe roleState reopen bind apps wrongConfig
+  const calls=new Set(`put find recheck verifyFixtures captureSave captureStart validateBatch acceptBatch firstRun firstEvent firstStart verifyFirst keys fromEntries values entries assign map all resolve every arm confirm waiting fire interrupt
+    armed boot now outside signal command record inventoryNow opened probe roleState reopen bind apps wrongConfig
     plantedFolder wrongEnvironment makeTables makeRole startPages fixtures begin api flow count resumeRemoval
     failure log push get start startsWith endsWith some toLowerCase filter includes run setRawMode once pause write
     test toString normalize join isAbsolute timeout text catch then slice querySelector createElement
     createTextNode append findIndex onInterrupt stringify create fresh checkProbe rate chosen race read
     compareSave compareFlow grouped scan flowEvidence permissionWalk time dateIn seed pageOf burst identity
     reduce replace toISOString isFinite format has add at from reverse encode digest replaceAll fromCharCode`.split(/\s+/))
-  const direct=new Set(`Boolean String add allOff baseline btoa call change checkPairing checkPermissionTable
+  const direct=new Set(`joined fingerprint batch has checkpoint awaitBatch captureSaves one requirePractice publish publishPath state approvedPush send removalReady captureStart firstRun capture boot Boolean String add allOff baseline btoa call change checkPairing checkPermissionTable
     checkProbe checkRoleState checkSwitch cmd compete connectFlow consoleInputs consoleRun control createSet current
     discover diskKit done enable equal erase fileURLToPath flowsOff fn groupReady installFlow interrupt kind log
     losses makePage mark milestone mount must need now observe ok other outcome pair permissionTable privateStore
@@ -174,6 +179,7 @@ function practice(io,pins,letter,op,t) {
   else if(op==='grouped save') need(['C3','U2'].includes(t.try),'ROW')
   else need(t.rows.length===1,'ROW')
   const ledger=list(io)
+  if(joined(io)) requirePractice(ledger,t)
   if(t.dropReplyOnce) need(t.try==='C4' && (op==='create'||op==='delete'&&t.rows[0].table===tables[1]&&
     ledger.some(x=>x.kind==='row'&&x.try==='C4'&&x.id===t.rows[0].id&&x.creator===letter&&!x.fixture)),'REQUEST')
   const ids=Object.values(pins.accounts).flatMap(a=>[a.directory,a.user])
@@ -186,7 +192,9 @@ function practice(io,pins,letter,op,t) {
       Array.isArray(writes)&&writes.length&&equal(Object.keys(outer.data),['rows']),'ROW')
     need(['B','C'].includes(letter)&&['C1','C3'].includes(t.try)&&
       ledger.some(x=>x.kind==='flow'&&!x.removed&&x.id===outer.id&&x.callable===true&&x.try===t.try),'ROW')
-    const steps=ledger.find(x=>x.kind==='flow'&&x.id===outer.id).actions
+    const record=ledger.find(x=>x.kind==='flow'&&x.id===outer.id)
+    if(joined(io)) flowEntry(record,io.store.get('sheet:'+t.try))
+    const steps=record.actions
     need(writes.every(r=>tables.includes(r.table)),'TABLE')
     need(equal(steps,writes.map(r=>[r.table,r.action])),'ACTIONS')
   }
@@ -501,6 +509,7 @@ export function guard(io,letter) {
   async function approveConnection(page,approval) {
     return io.store.lock(async()=>{
       need(!installPending(io),'INSTALL_OUTSTANDING')
+      if(joined(io)) removalReady(io,'connection')
       const before=await inventory(page)
       hisClick()
       need(await approval()===true,'APPROVAL')
@@ -509,7 +518,12 @@ export function guard(io,letter) {
       const added=after.connection.filter(x=>!before.connection.some(y=>x.id===y.id))
       need(added.length===1,'CONNECTION')
       const {name,id}=added[0]
-      remember(io,[{kind:'connection',name,id,operation:'approved'}])
+      const row={kind:'connection',name,id,operation:'approved'}
+      if(joined(io)) {
+        need(added[0].account===letter,'CALLER_AUTHORITY')
+        Object.assign(row,{account:letter,profile:letter,approvedBy:'owner',approvedAt:new Date(io.now()).toISOString()})
+      }
+      remember(io,[row])
       need(equal({...after,connection:after.connection.filter(x=>x.id!==id)},before),'CONNECTION')
     })
   }
@@ -577,6 +591,50 @@ export function guard(io,letter) {
       need(!closed && pending.has(req),'UNROUTED')
       const raw=req.url(),method=req.method()
       need(!Object.keys(req.headers()).some(k=>/override|^(?:mscrmcallerid|callerobjectid|x-ms-caller-id)$|^x-(?:http-method|original-url|rewrite-url)/i.test(k)),'REQUEST')
+      if(policy&&task?.action&&method!=='GET'&&!personal) {
+        need(!readingOnly&&policy.mode==='act'&&!task.sent&&!task.error&&
+          req.frame().page()===task.action.source,'REQUEST')
+        need(!task.checking,'REQUEST')
+        task.checking=event
+        const {pins,s}=await inspect(task.page)
+        const {name,wire}=task.action
+        if(name) await documentedRequest(io,name,task.target,s,wireOf(req))
+        else {
+          expected(io,pins,letter,task.op,task.target,s)
+          if(io.store.disk) {
+            hostKind(io,wire.url,true,false)
+            need(equal(wire,pageRows[task.action.row].request(task.target,pins)),'REQUEST')
+          }
+        }
+        need(equal(wire,wireOf(req))&&equal(pins,task.pins)&&checked===task.page&&
+          task===active&&!task.sent&&!task.error,'REQUEST')
+        task.checking=null
+        task.sent=true
+        event.approved=true
+        event.fetched=true
+        const response=await handler.fetch({maxRedirects:0,maxRetries:0})
+        event.reply=true
+        const status=response.status()
+        need(status<300||status>=400,'REDIRECT_ON_CHANGE')
+        if(name) {
+          const answer=documentedReply(name,pins.destination.url,{status,headers:response.headers(),
+            body:status===204?null:await response.json()})
+          if(name.startsWith('make ')) task.answer=answer
+        } else {
+          need(status<500,'ROW')
+          if(status>=200&&status<300) {
+            task.success=true
+            if(createdRows(task.op,task.target).length) task.answer=await response.json()
+          }
+        }
+        task.finished=true
+        if(task.target.dropReplyOnce) {
+          need(status>=200&&status<300,'ROW')
+          dropped.add(fingerprint(task.target))
+          return await handler.abort()
+        }
+        return await handler.fulfill({response})
+      }
       if(policy) {
         need(!readingOnly||method==='GET'&&!personal,'READINGS_ONLY')
         const info=policy.check(req,personal)
@@ -687,12 +745,31 @@ export function guard(io,letter) {
       try {if(log.ticket()!==null) log.record('request',{account:letter,count:0})}
       finally {
         if(event&&!event.fetched) event.aborted=true
-        await handler.abort().catch(()=>{if(event) event.aborted=false})
+        await Promise.resolve(handler.abort()).catch(()=>{if(event) event.aborted=false})
       }
     }
   }
   const navigations=new WeakMap(),dropped=new Set()
-  const captures=new WeakSet()
+  const captures=new WeakSet(),actions=new WeakMap()
+  async function act(page,op,target,options={}) {
+    need(policy?.mode==='act','OBSERVE_ONLY')
+    const t=structuredClone(target)
+    const name=op==='delete made'?'delete '+t.kind:op
+    const run=async documented=>{
+      const action={name:documented?name:null,row:name,source:documented?options.data:page}
+      need(action.source&&(io.store.disk?action.source.context()===page.context():true),'ACCOUNT')
+      const command=rows.includes(op)?options.command:{control:name}
+      const fire=()=>io.store.disk?submit(action.source,action.wire,documented,command):
+        options.perform(action.wire)
+      actions.set(fire,action)
+      await operate(page,op,t,fire,options.ticket)
+      return true
+    }
+    if(rows.includes(op)) return run(false)
+    return byRoute(io,name,t,options.route??routeGate(io),{
+      documented:()=>run(true),clicking:()=>run(false),
+      reviewed:()=>pageRows[name]&&fingerprint(pageRows[name])})
+  }
   async function capture(page,op,target,fn) {
     need(policy?.mode==='act','OBSERVE_ONLY')
     const action=()=>policy.captureOne(target,fn)
@@ -702,9 +779,9 @@ export function guard(io,letter) {
   async function operate(page,op,target,fn,ticket) {
     need(policy?.mode!=='observe','OBSERVE_ONLY')
     const capturing=captures.delete(fn)
-    // Until the reviewed action wiring exists, only declared captures
-    // can press a control. Never run a stand-in operation on a live page.
-    need(!policy||capturing,'NO_SHAPE')
+    const action=actions.get(fn)
+    actions.delete(fn)
+    need(!policy||capturing||action,'NO_SHAPE')
     need(!readingOnly,'READINGS_ONLY')
     const t=structuredClone(target)
     const step=removalSteps.get(ticket)
@@ -716,7 +793,32 @@ export function guard(io,letter) {
       need(!active,'REQUEST')
       need(!installPending(io)||step&&io.store.get('installation')?.status==='partial-confirmed','INSTALL_OUTSTANDING')
       const {pins,s}=await inspect(page)
-      expected(io,pins,letter,op,t,s)
+      if(joined(io)&&op.startsWith('make ')) {
+        removalReady(io,t.kind)
+        if(t.kind==='flow') {
+          const sheet=io.store.get('sheet:'+t.data.try)
+          need(sheet&&equal(flowFields(sheet),flowFields(t.data))&&sheet.solution===t.data.solution&&
+            list(io).some(x=>x.kind==='solution'&&!x.removed&&x.id===sheet.solution),'DEFINITION')
+          connections(list(io),(await inventory(page)).connection)
+        }
+      }
+      if(action?.name) {
+        need(letter==='A','ACCOUNT')
+        action.wire=await documentedRequest(io,action.name,t,s)
+      } else {
+        const want=expected(io,pins,letter,op,t,s)
+        if(action) {
+          if(io.store.disk) {
+            const row=Object.hasOwn(pageRows,action.row)&&pageRows[action.row]
+            need(typeof row?.request==='function','NO_SHAPE')
+            action.wire=row.request(t,pins)
+            hostKind(io,action.wire.url,true,false)
+          } else {
+            need(io.reviewedRow?.(letter,op,t),'NO_SHAPE')
+            action.wire={...want,body:JSON.stringify(want.body),headers:{'content-type':'application/json'}}
+          }
+        }
+      }
       if(t.dropReplyOnce) need(rows.includes(op)&&!dropped.has(fingerprint(t)),'REQUEST')
       const make=op.startsWith('make ')
       const before=make||op==='seed rows'||op==='start flow'?await inventory(page):null
@@ -725,25 +827,34 @@ export function guard(io,letter) {
         need(state?.flows?.[t.try]===t.rows[0].id&&state.verified&&equal(state.verified,state.published)&&
           equal(state.verified,state.approved),'NOT_VERIFIED')
         const target=list(io).find(x=>x.kind==='flow'&&!x.removed&&x.id===t.rows[0].id)
-        need(target&&before.flow.some(y=>same({...y,kind:'flow'},target)&&y.on===true),'FLOW_STATE')
+        need(target&&before.flow.some(y=>same({...y,kind:'flow'},target)&&(capturing||y.on===true)),'FLOW_STATE')
       }
       if(make) need(!before[t.kind].some(x=>x.name===t.name),'TARGET')
       if(op==='seed rows') flowsOff(list(io),before.flow)
       need(!readingOnly,'READINGS_ONLY')
       need(!active && checked===page,'INTERRUPTED')
-      const task=active={op,target:t,page,pins}
+      const task=active={op,target:t,page,pins,action}
       async function recordChanges() {
+        if(io.store.disk&&task.success&&op==='delete') {
+          // A physical delete cannot be retried against an absent row.
+          const ledger=list(io)
+          const row=ledger.find(x=>x.kind==='row'&&x.id===t.rows[0].id&&x.name===t.rows[0].table)
+          need(row,'NO_PRACTICE_ROW')
+          row.removed=true
+          io.store.put('ledger',ledger)
+        }
         if(make) {
+          const fields=joined(io)&&t.kind==='flow'?flowFields(io.store.get('sheet:'+t.data.try)):{}
           let after
           try {after=await inventory(page)}
           finally {
             const diff=after?.[t.kind].filter(x=>!before[t.kind].some(y=>x.id===y.id))??[]
             const matches=diff.filter(x=>x.name===t.name)
             const id=task.answer?.id?.toLowerCase?.()
-            if(matches.length===1) remember(io,[{kind:t.kind,id:matches[0].id,name:t.name,operation:op,
+            if(matches.length===1) remember(io,[{kind:t.kind,id:matches[0].id,name:t.name,operation:op,...fields,
               ...(id&&id!==matches[0].id?{unconfirmed:true}:{})}])
             else if(GUID.test(id)&&!before[t.kind].some(x=>x.id===id))
-              remember(io,[{kind:t.kind,id,name:t.name,operation:op}])
+              remember(io,[{kind:t.kind,id,name:t.name,operation:op,...fields}])
           }
           const id=task.answer?.id?.toLowerCase?.()
           need(equal({...after,[t.kind]:after[t.kind].filter(x=>x.id!==id)},before),'INVENTORY')
@@ -783,6 +894,10 @@ export function guard(io,letter) {
     }
     return rows.includes(op)||step?run():io.store.lock(run)
   }
+  function readStates() {
+    if(!active?.checking) return requestStates()
+    return states(attempts.filter(x=>x!==active.checking))
+  }
   function requestStates() {
     try {return states(attempts)}
     catch(e) {fail();reason=e.code;throw e}
@@ -791,7 +906,7 @@ export function guard(io,letter) {
     requestStates()
     return difference(before,after,attempts,evidence)
   }
-  return {attach,check,leave,inventory,readings,operate,capture,approveConnection,hisClick,requestStates,compareInventory,
+  return {attach,check,leave,inventory,readings,act,operate,capture,approveConnection,hisClick,requestStates,readStates,compareInventory,
     reason:()=>reason,message:()=>message,checkedHops:()=>hops}
 }
 
@@ -802,6 +917,7 @@ export async function removeMade(io) {
   return io.store.lock(async()=>{
     const installation=io.store.get('installation')
     need(installation?.status!=='started','INSTALL_OUTSTANDING')
+    if(joined(io)) need(io.store.get('pins')&&io.store.get('initial')?.length,'NO_BINDING')
     const {values,accounts}=current(io)
     const host=io.store.get('initial')?.find(a=>a.id.toLowerCase()===values.LT_HOSTING_APP_ID.toLowerCase())
     need(host,'INVENTORY')
@@ -825,6 +941,9 @@ export async function removeMade(io) {
           need(!ledger.some(x=>x.kind===kind),'TARGET')
           continue
         }
+        // Do not prevent remote removal if the Windows list cannot be
+        // read. Its own step and the final check still require that list.
+        if(kind==='windows'&&!final&&io.store.disk) continue
         const found=await io.localList(kind)
         need(Array.isArray(found),'INVENTORY')
         need(found.every(x=>!final&&ledger.some(y=>
@@ -878,8 +997,10 @@ export async function removeMade(io) {
       }
       const folder=['profile','build','tools'].includes(item.kind)
       if(folder) localFolder(io,item.id,false)
+      if(joined(io)) io.store.put('removal',{item,status:'checking',hostingChecked:true})
       const found=await find()
       if(found) {
+        if(joined(io)&&!localKinds.includes(item.kind)) removalReady(io,item.kind,item)
         if(folder) localFolder(io,item.id)
         if(item.kind==='flow' && found.on) {
           await act('off')
@@ -895,5 +1016,52 @@ export async function removeMade(io) {
     if(!remoteDone) await clearPartial()
     await checkLocal(true)
     need(expected.every(x=>ledger.some(y=>y.removed&&same(x,y))),'TARGET')
+    if(joined(io)) io.store.put('owed',{remote:'cleared'})
   })
+}
+
+// Check the real source, including code outside the short driver snippets.
+// Privileged operations are confined to their reviewed function and receiver.
+export function structure(name,text) {
+  const bad=new Set()
+  const guard=name==='limits-guard.mjs',live=name==='limits-guard-live.mjs'
+  const adapter=name==='data.mjs'
+  const code=node=>text.slice(node.start,node.end)
+  let ast
+  try {ast=parseAst(text)}catch{return [1]}
+  function walk(n,owner='') {
+    if(!n||typeof n!=='object') return
+    if(n.type==='FunctionDeclaration') owner=n.id.name
+    if(n.type==='Property'&&n.method) owner=n.key.name
+    const reject=()=>bad.add(text.slice(0,n.start).split('\n').length)
+    if(n.type==='Identifier'&&['sessionStorage','localStorage','indexedDB'].includes(n.name)) reject()
+    if(n.type==='ImportDeclaration'||n.type==='ImportExpression') {
+      const from=n.source.value
+      if(typeof from!=='string'||!/^(?:node:util|\.\.?\/[-\w]+\.mjs)$/.test(from)&&
+        !(adapter&&from==='@microsoft/power-apps/app')&&
+        !(guard&&['node:net','node:path','playwright','rolldown/parseAst'].includes(from))) reject()
+    }
+    if(n.type==='MemberExpression') {
+      const key=n.computed?n.property.value:n.property.name
+      if(['cookies','storageState','addCookies','localStorage','sessionStorage','cookie','sendBeacon','requestSubmit'].includes(key)) reject()
+      if(['route','routeWebSocket'].includes(key)&&!(guard&&owner==='attach'&&code(n.object)==='c')&&
+        !(key==='route'&&['answer(io)','gate','previous','row','options'].includes(code(n.object)))) reject()
+      if(!adapter&&/^(?:getAll|Run|WhoAmI)$/.test(key)) reject()
+      if(['click','fill','press','evaluate','evaluateAll','goto','fetch'].includes(key)) {
+        const allowed=guard&&owner==='route'&&['handler.fetch','page.goto'].includes(code(n))||
+          live&&({outline:['evaluateAll'],database:['goto','evaluate'],ask:['goto'],submit:['evaluate','click'],
+            openWork:['goto'],play:['goto','evaluate'],pageStep:['click','evaluate']})[owner]?.includes(key)
+        if(!allowed) reject()
+      }
+      if(!adapter&&/Service$/.test(code(n.object))) reject()
+    }
+    if(n.type==='CallExpression'&&!n.callee.computed&&['route','routeWebSocket'].includes(n.callee.property?.name)&&
+      !(guard&&owner==='attach'&&code(n.callee.object)==='c')) reject()
+    if(n.type==='CallExpression'&&['fetch','eval','require'].includes(n.callee.name)&&
+      !(live&&n.callee.name==='fetch'&&['database','submit'].includes(owner))) reject()
+    if(n.type==='NewExpression'&&['WebSocket','XMLHttpRequest','Function','Worker','EventSource'].includes(code(n.callee))) reject()
+    for(const child of Object.values(n)) walk(child,owner)
+  }
+  walk(ast)
+  return [...bad].sort((a,b)=>a-b)
 }

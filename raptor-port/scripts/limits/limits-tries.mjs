@@ -4,9 +4,11 @@ import { isDeepStrictEqual as equal } from 'node:util'
 import { checkPairing,current,need,releaseRace,tables,Refusal } from './limits-lib.mjs'
 import { checkPermissionTable,permissionTable,approximate,checkProbe,checkRoleState,
   checkSwitch,groupReady,singles,roleControls } from './limits-perms.mjs'
-import { flowsOff,installFlow,runFlow } from './limits-flows.mjs'
+import { flowsOff,installFlow,runFlow,captureStart,firstRun } from './limits-flows.mjs'
 import { removeMade } from './limits-guard.mjs'
 import { wrongDestination } from './limits-send.mjs'
+import {joined,awaitBatch,publishPath,requirePractice,removalReady} from './limits-acting.mjs'
+import {fingerprint} from './limits-lib.mjs'
 import { outcome,report,tryRecord } from './limits-privacy.mjs'
 
 const [day,item,event]=tables
@@ -38,6 +40,66 @@ export async function connectFlow(io,name){
     done(await io.command(...args))
 }
 
+// Work out the next command from the sender's durable state. A journalled
+// first send can only be reconciled, never reissued on a lost reply.
+export async function publish(io,flow) {
+  const send=async(...args)=>done(await io.command(...args))
+  const state=()=>io.store.get('state')
+  if(io.store.get('journal')?.status==='started') await send('reconcile')
+  if(!state()?.head) await send('init')
+  const path=publishPath(io,state())
+  if(!state().source) await send('bring-in')
+  async function approvedPush() {
+    if(state().approved?.commit!==state().head) await send('approve-generated')
+    if(!equal(state().approved,state().published)) {
+      if(state().pin) await send('push')
+      else await send('push','--first')
+    }
+  }
+  if(!state().pin&&path==='publish') await approvedPush()
+  for(const name of tables) if(!state().added.includes(name)) {
+    const result=await io.command('add-table',name)
+    if(result.code==='APP_REQUIRED'&&!state().pin) {
+      await approvedPush()
+      await send('add-table',name)
+    } else done(result)
+  }
+  if(!state().added.includes('WhoAmI')) await send('add-identity-query')
+  if(!state().pins) await send('add-pins')
+  if(flow&&!state().added.includes(flow)) await send('add-flow',flow)
+  await approvedPush()
+  await send('verify')
+  if(flow) return
+  removalReady(io,'app')
+  for(const letter of actors) if(!io.store.get('ledger').some(x=>
+    x.kind==='sharing'&&!x.removed&&x.name===letter&&x.app===state().pin)) await send('share',letter)
+}
+
+export async function captureSaves(io,stage) {
+  const records=[]
+  async function one(actor,op,table,row) {
+    if(row&&op!=='create') requirePractice(io.store.get('ledger'),{try:'G1',rows:[{action:op,table,id:row.id}]})
+    const record=await io.captureSave(actor,op,table,row)
+    need(record&&record.method&&record.method!=='GET','NO_SHAPE')
+    records.push({actor,op,table,record})
+  }
+  if(stage==='fixtures') {
+    await one('A','create',day)
+    for(const owner of actors) for(const table of [item,event]) await one('A','create',table,{owner})
+  } else for(const actor of actors) {
+    for(const table of tables) {
+      const fixture=io.store.get('ledger').find(x=>x.kind==='row'&&x.name===table&&
+        x.fixture&&!x.removed&&!x.unconfirmed&&(table===day||x.owner===actor))
+      need(fixture,'NO_PRACTICE_ROW')
+      await one(actor,'create',table)
+      await one(actor,'change',table,fixture)
+      await one(actor,'delete',table,fixture)
+    }
+    await one(actor,'grouped save',day)
+  }
+  return records
+}
+
 export async function round(io) {
   const result={started:[],milestone:[],results:[]}
   const {store}=io
@@ -45,7 +107,40 @@ export async function round(io) {
     result.milestone.push(name)
     await io.record({step:name})
   }
-  const roleOf={}
+  const live=joined(io)
+  const progress=live&&store.get('driver')||{steps:[],roles:{}}
+  const roleOf=progress.roles
+  const has=name=>progress.steps.includes(name)
+  const checkpoint=async name=>{
+    if(!live) return
+    if(name&&!has(name)) progress.steps.push(name)
+    progress.milestone=result.milestone
+    progress.results=result.results
+    progress.binding=fingerprint(current(io))
+    const latest=await io.inventoryNow()
+    progress.inventory=fingerprint(latest)
+    const {app,sharing,...fixed}=latest
+    progress.fixed=fingerprint(fixed)
+    store.put('driver',progress)
+  }
+  async function batch(name,capture) {
+    if(has(name)) return
+    if(!progress.waiting) {
+      const records=await capture()
+      progress.waiting={name,records,binding:fingerprint(current(io)),app:store.get('state').pin,
+        ledger:fingerprint(store.get('ledger'))}
+      await checkpoint()
+    }
+    const waiting=progress.waiting
+    need(waiting.name===name&&waiting.binding===fingerprint(current(io))&&
+      waiting.ledger===fingerprint(store.get('ledger'))&&waiting.app===store.get('state').pin,'NOT_APPROVED')
+    if(io.validateBatch) await io.validateBatch(waiting)
+    awaitBatch(io,waiting)
+    await io.acceptBatch(waiting)
+    delete progress.waiting
+    if(name==='fixtures'||name==='saves') await mark(name+' shapes read')
+    await checkpoint(name)
+  }
   const allOff=async()=>flowsOff(store.get('ledger')??[],(await io.inventoryNow()).flow)
   async function pair(a) {
     const pins=current(io),app=store.get('state').pin
@@ -104,28 +199,62 @@ export async function round(io) {
     }
   }
   async function milestone() {
-    await io.bind()
-    const before=await io.apps()
-    current(io)
-    await mark('bound')
-    for(const code of ['HOSTING_ID','APP_EXISTS','APP_ID_NOT_FROM_INIT','ENVIRONMENT'])
-      need(wrongDestination(await io.wrongConfig(code),code),'TARGET')
-    need(await io.plantedFolder()==='ZONE'&&await io.wrongEnvironment()==='ENVIRONMENT','TARGET')
-    await mark('refused')
-    const inventory=await io.inventoryNow()
-    for(const role of Object.values(plan.roles))
-      need(!inventory.role.some(x=>x.name.toLowerCase()===role.name.toLowerCase()),'EXISTS')
-    await io.makeTables(plan.ownership)
-    for(const role of Object.values(plan.roles)) await io.makeRole(role)
-    await mark('tables and roles')
-    for(const args of [['init'],['bring-in'],...tables.map(t=>['add-table',t]),['add-identity-query'],
-      ['approve-generated'],['push','--first'],['verify'],['share','B'],['share','C']]) done(await io.command(...args))
-    await mark('shared')
+    if(live&&progress.binding) {
+      await io.recheck()
+      need(progress.binding===fingerprint(current(io)),'BINDING_MISMATCH')
+      const latest=await io.inventoryNow()
+      if(has('shared')||!has('prepared')) need(progress.inventory===fingerprint(latest),'INVENTORY_MOVED')
+      else {
+        const {app,sharing,...fixed}=latest
+        need(progress.fixed===fingerprint(fixed),'INVENTORY_MOVED')
+      }
+      result.milestone=progress.milestone
+      result.results=progress.results
+      result.started=result.results.map(x=>x.id)
+    } else await io.bind()
+    const before=progress.before??await io.apps()
+    progress.before=before
+    if(!has('prepared')) {
+      current(io)
+      await mark('bound')
+      for(const code of ['HOSTING_ID','APP_EXISTS','APP_ID_NOT_FROM_INIT','ENVIRONMENT'])
+        need(wrongDestination(await io.wrongConfig(code),code),'TARGET')
+      need(await io.plantedFolder()==='ZONE'&&await io.wrongEnvironment()==='ENVIRONMENT','TARGET')
+      await mark('refused')
+      const inventory=await io.inventoryNow()
+      for(const role of Object.values(plan.roles))
+        need(!inventory.role.some(x=>x.name.toLowerCase()===role.name.toLowerCase()),'EXISTS')
+      await io.makeTables(plan.ownership)
+      for(const role of Object.values(plan.roles)) await io.makeRole(role)
+      await mark('tables and roles')
+      await checkpoint('prepared')
+    }
+    if(!has('shared')) {
+      if(live) await publish(io)
+      else for(const args of [['init'],['bring-in'],...tables.map(t=>['add-table',t]),['add-identity-query'],
+        ['approve-generated'],['push','--first'],['verify'],['share','B'],['share','C']]) done(await io.command(...args))
+      await mark('shared')
+      await checkpoint('shared')
+    }
     await io.startPages()
     for(const a of actors) await pair(a)
-    await mark('paired')
+    if(has('complete')) return
+    if(!has('paired')) {
+      await mark('paired')
+      await checkpoint('paired')
+    }
     await allOff()
-    await io.fixtures()
+    if(live) await batch('fixtures',()=>captureSaves(io,'fixtures'))
+    if(!has('made')) {
+      await io.fixtures()
+      if(live) await io.verifyFixtures()
+      await checkpoint('made')
+    }
+    if(live) {
+      await io.verifyFixtures()
+      await batch('saves',()=>captureSaves(io,'saves'))
+      await io.verifyFixtures()
+    }
     await baseline()
     await mark('refused create and direct read')
     await switchTo('B','own')
@@ -134,6 +263,7 @@ export async function round(io) {
     const after=await io.apps()
     need(equal(before,after.filter(x=>x.id!==store.get('state').pin)),'APP_DELTA')
     await mark('hosting unchanged')
+    await checkpoint('complete')
   }
   async function permissionWalk(){
     const proofs=[]
@@ -171,7 +301,7 @@ export async function round(io) {
         throw e
       }
     }
-    if(singles[id]){
+    if(singles[id]&&!has(id+' controls')){
       for(const actor of actors) {
         const proofs=[]
         for(const [table,op] of singles[id]) proofs.push({role,op,e:await io.probe(actor,table,op,actor)})
@@ -180,17 +310,31 @@ export async function round(io) {
       }
     }
     if(!['C3','M1'].includes(id)) return run()
+    await checkpoint(id+' controls')
     const {service,sheet}=await io.flow(id)
-    await installFlow(service,sheet)
-    if(sheet.kind==='data') await connectFlow(io,id)
+    if(live) {
+      if(!service.target.id) {
+        await installFlow(service,sheet)
+        await checkpoint(id+' installed')
+      }
+      if(sheet.kind==='data') {
+        await publish(io,id)
+        await batch('start '+id,()=>captureStart(service,sheet,on=>io.captureStart(service,sheet,on)))
+      }
+      await firstRun(service,sheet,{read:has('start '+id),event:()=>io.firstEvent(id),
+        start:()=>io.firstStart(id),verify:reply=>io.verifyFirst(id,reply)})
+    } else {
+      await installFlow(service,sheet)
+      if(sheet.kind==='data') await connectFlow(io,id)
+    }
     await allOff()
     return runFlow(service,sheet,run)
   }
   try {
     ok(checkPermissionTable(plan).code)
     await milestone()
-    need(result.milestone.length===8,'INCOMPLETE')
-    for(const id of attempts){
+    need(result.milestone.length===(live?10:8),'INCOMPLETE')
+    for(const id of attempts.slice(result.results.length)){
       const start=io.now(),calls=io.count()
       let attempt
       try {attempt=await tryOne(id)}
@@ -207,6 +351,7 @@ export async function round(io) {
         ...(basic?{label:approximate}:{}),scope:'Practice only. The IT build may differ.'}
       result.results.push(detail)
       await io.record(detail)
+      await checkpoint(id)
     }
     result.report=report(result.results.map(({observations,label,scope,...publicRow})=>publicRow))
     for(const a of actors) await io.assign(a,roleOf[a],false)
@@ -219,9 +364,10 @@ export async function round(io) {
     result.code='OK'
   } catch(e){
     result.code=e instanceof Refusal||e?.code==='PAIRING'?e.code:'INTERNAL'
+    if(live&&['AWAIT_READ','NOT_APPROVED','HIS_CLICK'].includes(result.code)) result.stopped=true
     io.failure?.(e)
     for(const p of Object.values(io.pages)) p.interrupt()
   }
-  io.log(outcome(result.code==='OK'?'DONE':result.milestone.length?'FAILED':'STOPPED',result.code,'A',result.results.length))
+  io.log(outcome(result.code==='OK'?'DONE':result.milestone.length&&!result.stopped?'FAILED':'STOPPED',result.code,'A',result.results.length))
   return result
 }

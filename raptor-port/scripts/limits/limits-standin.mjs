@@ -8,6 +8,8 @@ import { kit,recordGate,consoleRun } from './limits-kit.mjs'
 import { readZones,treeHash } from './limits-kit-files.mjs'
 import { permissionTable,checkProbe } from './limits-perms.mjs'
 import { flowEvidence,flowsOff,runFlow,installFlow } from './limits-flows.mjs'
+import { readPolicy } from './limits-guard-live.mjs'
+import { connections as checkedConnections,liveFlow } from './limits-flows.mjs'
 import { round,connectFlow } from './limits-tries.mjs'
 
 const [day,item,event]=tables
@@ -38,7 +40,7 @@ async function makeTables(w,ownership) {
     env:{SystemRoot:os,windir:os,USERPROFILE:os,APPDATA:os,LOCALAPPDATA:os},
     archives:()=>spec.archives,libraryList:()=>deps,outside:()=>[],saveKit:()=>{},
     windowsStatus:()=>['WamDefaultSet : YES','WamDefaultAuthority : consumers','AzureAdPrt : NO'].join('\n'),
-    sitting:'practice',console:true,confirmKey:()=>true,show:()=>true,readTables:()=>w.live.table.map(x=>x.definition),
+    sitting:'practice',console:true,confirmKey:()=>true,show:()=>true,readTables:w.readTables??(()=>w.live.table.map(x=>x.definition)),
     direct:(_,args)=>{
       const cmd=args[0]===spec.binary?args[1]:args[0]
       let stdout=''
@@ -82,12 +84,32 @@ async function profile(w,a) {
   context.route=(_,f)=>{intercept=f}
   context.routeWebSocket=()=>{}
   context.close=()=>{throw new Refusal('UNROUTED')}
+  if(w.liveReads) io.policy=readPolicy(io,a,{first:false,mode:'act'})
   const g=guard(io,a)
   await g.attach(context)
   await g.check(page)
   async function perform(op,t,method,address,body,fn,ticket){
     selection=t.id
     let answer
+    const dispatch=async wire=>{
+      const req={...wire,method:()=>wire.method,url:()=>wire.url,frame:()=>({page:()=>page}),
+        postData:()=>wire.body,headers:()=>wire.headers,isNavigationRequest:()=>false}
+      context.emit('request',req)
+      await intercept({request:()=>req,fetch:async()=>{
+        answer=fn()
+        const admin=!t.rows
+        return {status:()=>admin?204:answer?.status==='privilege'?403:answer?.status==='duplicate'?409:200,
+          headers:()=>op.startsWith('make ')?{'odata-entityid':wire.url+'('+answer.id+')'}:{},json:()=>answer}
+      },abort:async()=>{answer={status:'lost'}},fulfill:async()=>{}})
+      context.emit(t.capture?'requestfailed':'requestfinished',req)
+    }
+    if(w.liveReads) {
+      if(t.capture) return g.capture(page,op,t,()=>dispatch({method,url:address,body:JSON.stringify(body),
+        headers:{'content-type':'application/json'}}))
+      await g.act(page,op,t,{ticket,data:page,perform:dispatch})
+      g.requestStates()
+      return answer
+    }
     await g.operate(page,op,t,async()=>{
       const req={method:()=>method,url:()=>address,frame:()=>({page:()=>page}),postData:()=>JSON.stringify(body),
         headers:()=>({'content-type':'application/json'}),isNavigationRequest:()=>false}
@@ -118,10 +140,10 @@ async function profile(w,a) {
     approved=token
     try {return await setup(op,t,fn)} finally {approved=null}
   }
-  async function write(key,op,rows,fn,lost=false){
-    active={letter:a,try:key,rows,digest:fingerprint(rows),dropReplyOnce:lost}
+  async function write(key,op,rows,fn,lost=false,capture=false){
+    active={letter:a,try:key,rows,digest:fingerprint(rows),dropReplyOnce:lost,...(capture?{capture:true}:{})}
     const body={environment:id(1),organisation:id(7),account:view.directory,try:key,rows}
-    const address=(op==='start flow'?maker:url)+base+'/rows/'+encodeURIComponent(op)
+    const address=(capture||op==='start flow'?maker:url)+base+'/rows/'+encodeURIComponent(op)
     try {return await perform(op,active,'POST',address,body,fn)}
     finally {active=null}
   }
@@ -129,7 +151,7 @@ async function profile(w,a) {
     approveConnection:fn=>g.approveConnection(page,fn),inventory:()=>g.inventory(page)}
 }
 
-export async function simulate({scripts,makePage,source,fault,until,interruptRemoval=false,trace,record=()=>{}}) {
+export async function simulate({scripts,makePage,source,join,fault,until,interruptRemoval=false,trace,record=()=>{}}) {
   const w=world()
   const live={app:w.inventory,table:[],role:[],flow:[],connection:[],publisher:[],solution:[],plugin:[],sharing:[]}
   const pages={},enabled={},guards={},views={},assigned={B:[],C:[]}
@@ -143,7 +165,8 @@ export async function simulate({scripts,makePage,source,fault,until,interruptRem
   const local=[]
   const bind=async()=>{
     w.profiles.C.signin=w.privateValues.LT_C_SIGNIN
-    await approve(w)
+    await approve(join?{...w,liveReads:false}:w)
+    if(join) await join.bind(w,assigned)
     for(const a of ['A','B','C']) guards[a]=await profile(w,a)
     w.approve=()=>true
     w.addFlow=({name,id:flowId})=>{
@@ -157,6 +180,7 @@ export async function simulate({scripts,makePage,source,fault,until,interruptRem
         live.sharing.push({name:a,id:pair(a).directory,app:app.id})
       }
     }
+    if(join) join.tool(w)
     w.reviewed=()=>({head:w.review.head,local:true,clean:true,files:{...source}})
     w.review.digest=fileHash(source)
     w.output=Object.fromEntries(Object.entries(source).filter(([k])=>!k.endsWith('.test.mjs')))
@@ -176,6 +200,7 @@ export async function simulate({scripts,makePage,source,fault,until,interruptRem
     catch(e){return e.code}
   }
   const wrongEnvironment=async()=>{
+    if(join) return wrongConfig('ENVIRONMENT').then(r=>r.code)
     try {await guards.A.setup('make role',{kind:'role',name:roles.own.name,data:roles.own.rights},()=>{},undefined,true)}
     catch(e){return e.code}
   }
@@ -186,6 +211,10 @@ export async function simulate({scripts,makePage,source,fault,until,interruptRem
       live.role.push(row)
       return row
     })
+    if(join) {
+      const row=live.role.at(-1)
+      await guards.A.setup('set rights',{...t,id:row.id},()=>({}))
+    }
   }
   const assign=async(a,role,give)=>{
     const found=live.role.find(x=>x.name===roles[role].name)
@@ -201,6 +230,7 @@ export async function simulate({scripts,makePage,source,fault,until,interruptRem
     direct:['Open',...assigned[a].map(x=>x.name)],teams:[{name:'unit',roles:[]}],shares:[],
     rights:copy(assigned[a][0]?.rights)})
   const startPages=async()=>{
+    if(join&&pages.A) {for(const page of Object.values(pages)) await page.start();return}
     for(const a of ['A','B','C']){
       views[a]=pair(a)
       pages[a]=makePage({letter:a,pin:pagePin(current(w),a,app.id),observe:()=>copy(views[a]),
@@ -280,16 +310,16 @@ export async function simulate({scripts,makePage,source,fault,until,interruptRem
   let parent
   const create=(table,title,more={})=>({table,action:'create',data:{title,...(table===day?{}:{parent}),...more}})
   const fresh=async(a,table,rowId)=>{await reopen(a);return (await read(a,table,rowId)).row}
-  const fixture=async(table,owner)=>{
+  const fixture=async(table,owner,initial=false)=>{
     const r=await write('A',create(table,'fixture '+serial,table===day?{}:{owner}))
     const list=ledger()
-    list.find(x=>x.id===r.id).fixture=true
+    if(initial||!join) Object.assign(list.find(x=>x.id===r.id),{fixture:true,owner})
     w.store.put('ledger',list)
     return r.row
   }
   const fixtures=async()=>{
-    parent=(await fixture(day,'A')).id
-    for(const a of ['B','C']) for(const t of [item,event]) await fixture(t,a)
+    parent=(await fixture(day,'A',true)).id
+    for(const a of ['B','C']) for(const t of [item,event]) await fixture(t,a,true)
   }
   const probe=async(a,table,op,owner,direct=false)=>{
     const before=op==='create'?null:await fixture(table,owner)
@@ -308,18 +338,28 @@ export async function simulate({scripts,makePage,source,fault,until,interruptRem
       ...(direct&&fault!=='no direct proof'&&!(fault==='no direct W1'&&key==='W1')?
         {direct:{id:rowId,...contents(table,a,rowId)}}:{})}
   }
+  const services=new Map()
   const flow=async name=>{
+    if(join&&services.has(name)) return services.get(name)
     const msg=name==='M1'
     const db='Microsoft Dataverse',teams='Microsoft Teams'
     const connectors=msg?[db,teams]:[db]
     const account=msg?'A':'caller'
-    for(const connector of connectors) if(!live.connection.some(x=>x.name===connector&&x.account===account)){
+    if(join) {
+      for(const [a,name] of [['A',db],['A',teams],['B',db],['C',db]]) {
+        if(live.connection.some(x=>x.name===name&&x.account===a)) continue
+        await guards[a].approveConnection(()=>{
+          live.connection.push({id:next(),name,account:a})
+          return true
+        })
+      }
+    } else for(const connector of connectors) if(!live.connection.some(x=>x.name===connector&&x.account===account)){
       await guards.A.approveConnection(()=>{
         live.connection.push({name:connector,id:next(),account,approvedBy:'owner',approvedAt:'2026-12-15T01:00:00Z'})
         return true
       })
     }
-    const connections=()=>live.connection.filter(x=>connectors.includes(x.name)&&x.account===account)
+    const connections=()=>join?checkedConnections(ledger(),live.connection).filter(x=>msg?x.account==='A':x.account!=='A'):live.connection.filter(x=>connectors.includes(x.name)&&x.account===account)
       .map(({name,...c})=>({...c,connector:name}))
     const [data,chat]=connections()
     const group=name==='C1'?[[day,'change']]:[[day,'change'],[item,'create'],...Array.from({length:5},()=>[event,'create'])]
@@ -327,12 +367,35 @@ export async function simulate({scripts,makePage,source,fault,until,interruptRem
       trigger:msg?{operation:'added',table:event,connection:data.id,condition:'always',runAs:'connection'}:
         {operation:'code app',runAs:'caller'},
       actions:msg?[{connector:teams,operation:'send',connection:chat.id,rights:'connection',recipient:current(w).accounts.C.signin}]:
-        group.map(([table,operation])=>({connector:db,operation,connection:data.id,rights:'caller',table})),
+        group.map(([table,operation])=>({connector:db,operation,connection:join?{B:data.id,C:chat.id}:data.id,rights:'caller',table})),
       connections:connections(),starters:msg?[]:['B','C'],state:'off'}
     const target={kind:'flow',name:'Talon '+name}
     let saved
+    if(join) {
+      w.store.put('sheet:'+name,sheet)
+      w.documented=true
+      w.seeding=false
+      w.bindings=()=>current(w,'switch-on')
+      const codec={draft:msg,encode:w.encodeFlow,decode:r=>JSON.parse(r.clientdata).properties.definition}
+      const change=(op,t,_,token)=>guards.A.flow(op,t,token,()=>{
+        if(op==='make flow') {
+          saved={name:t.name,id:next(),on:false}
+          live.flow.push(saved)
+        }
+        if(t.data) {
+          saved.definition=copy(t.data)
+          saved.clientdata=w.encodeFlow(t.data)
+        }
+        if(op==='switch on'){saved.on=true;flows.push(name)}
+        if(op==='switch off') saved.on=false
+        return op==='make flow'?{id:saved.id}:{}
+      })
+      const result=await liveFlow(w,name,change,codec)
+      services.set(name,result)
+      return result
+    }
     const service={
-      target,draft:msg,bindings:()=>({...current(w,'switch-on'),connections:connections(),solution:live.solution[0].id}),
+      target,draft:msg,bindings:()=>({live:!!join,...current(w,'switch-on'),connections:connections(),solution:live.solution[0].id}),
       async make(first,token) {
         await guards.A.flow('make flow',{...target,data:first},token,()=>{
           const on=first.state!=='draft'
@@ -497,6 +560,7 @@ export async function simulate({scripts,makePage,source,fault,until,interruptRem
       return {}
     }
     if(list===local) perform()
+    else if(join&&['app','sharing','connection'].includes(row.kind)) perform()
     else await guards.A.setup(op==='off'?'switch off':'delete made',row,perform,ticket)
     if(interruptRemoval&&!interrupted){interrupted=true;throw new Refusal('INTERRUPTED')}
   }
@@ -513,7 +577,8 @@ export async function simulate({scripts,makePage,source,fault,until,interruptRem
     outside:a=>{if(fault==='late'&&key==='C2'&&w.waiting) clock+=4000;return copy(views[a])},
     begin:async name=>{key=name;off()},localList:kind=>local.filter(x=>x.kind===kind),
     resumeRemoval:()=>{resumed=true;need(interrupted,'INTERRUPTED')}})
-  const result=await round(w)
+  if(join) w.liveReads=true
+  const result=join?await join.run(w,guards,records,()=>round(w)):await round(w)
   if(fault==='flow left on'&&result.code==='FLOW_ON') {
     const target=ledger().find(x=>x.kind==='flow')
     await guards.A.setup('switch off',target,()=>{live.flow[0].on=false;return {}})

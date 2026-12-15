@@ -1,14 +1,18 @@
 // Disk side of the same interface as the offline tests. No sign-in, tool
 // lookup, hosting settings, browser or publish operation is started on import.
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath,pathToFileURL } from 'node:url'
 import { createServer } from 'node:net'
 import { randomUUID } from 'node:crypto'
 import { join, dirname, resolve } from 'node:path'
 import { rmSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { digest, need, Refusal } from './limits-lib.mjs'
+import { digest, fingerprint, need, Refusal } from './limits-lib.mjs'
 
-const records = { local:'journal/local.json', base:'base.json', pins:'pins.json', initial:'inventories/initial.json',
+const records = {folderIds:'journal/folder-ids.json','sheet:C1':'flows/C1.json','sheet:C3':'flows/C3.json','sheet:M1':'flows/M1.json',publishPath:'journal/path.json',batchChecked:'journal/batch.json',
+  'procedure:kit-batch':'removal/kit-batch.json','procedure:role':'removal/role.json',
+  'procedure:flow':'removal/flow.json','procedure:app':'removal/app.json',
+  'procedure:sharing':'removal/sharing.json','procedure:connection':'removal/connection.json',
+  'procedure:table':'removal/table.json','procedure:solution':'removal/solution.json','procedure:publisher':'removal/publisher.json', local:'journal/local.json', base:'base.json', pins:'pins.json', initial:'inventories/initial.json',
   state:'approvals/stage.json', ledger:'ledger.json', journal:'journal/publish.json',
   console:'approvals/console.json',spec:'kit-digests.json',gate:'signin-gate.json',card:'approvals/card.json',launch:'journal/launch.json',
   built:'approvals/built.json',download:'journal/download.json',look:'approvals/look.json',
@@ -18,7 +22,7 @@ const records = { local:'journal/local.json', base:'base.json', pins:'pins.json'
   cBefore:'inventories/c-before.json',firstLook:'first-look.json',hosts:'hosts.json',
   lists:'approvals/lists.json',review:'approvals/review.json',release:'approvals/release.json',
   route:'route-gate.json',refusal:'refusal-list.json',driver:'journal/driver.json' }
-const external=new Set(['console','route','hosts','firstLook','lists','review','release','refusal','given','retry'])
+const external=new Set(['sheet','procedure','console','route','hosts','firstLook','lists','review','release','refusal','given','retry'])
 const folders={pending:'approvals/pending',given:'approvals/given',used:'journal/used',
   retry:'approvals/retries',routes:'journal/routes',evidence:'../results/observe/evidence',shapes:'shapes',outlines:'../results/observe'}
 
@@ -76,7 +80,7 @@ export function privateStore(folder) {
       need(!/profiles[\\/]+[^\\/"]+[\\/]+/i.test(data),'EVIDENCE')
       mkdirSync(dirname(file),{ recursive:true })
       const write = p => writeFileSync(p,data,{ flag:'wx',flush:true,mode:0o600 })
-      if (key === 'base'||key==='cBefore'||key.startsWith('used:')) {
+      if (key === 'publishPath'||key === 'base'||key==='cBefore'||key.startsWith('used:')) {
         try {return write(file)} catch {throw new Refusal(key==='cBefore'?'C_BEFORE_RECORD':'NOT_APPROVED')}
       }
       // Preserve a history of approvals, releases and retries. Readers only
@@ -259,4 +263,128 @@ export function diskInputs(store) {
     get review(){return store.get('review')},
     get releaseOutstanding(){return store.get('release')},
     get refuse(){return store.get('refusal')?.refuse}}
+}
+
+const root=resolve('D:/raptor-work/398-db-limits')
+export const practiceStore=()=>privateStore(join(root,'private'))
+export const profileFolder=a=>join(root,'profiles',a)
+export const results=join(root,'results')
+export const log=line=>process.stdout.write(line+'\n')
+export async function discover(address) {
+  const result=await fetch(address,{redirect:'error',credentials:'omit',signal:AbortSignal.timeout(20000)})
+  need(result.ok,'DISCOVERY')
+  return result.text()
+}
+export function sendServices(io,runner) {
+  need(stores.get(io.store)===join(root,'private')&&process.platform==='win32','IO_INCOMPLETE')
+  const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>
+    /^(PATH|SystemRoot|windir|TEMP|TMP|USERPROFILE|LOCALAPPDATA|APPDATA)$/i.test(k)))
+  const where=name=>execFileSync('where.exe',[name],{cwd:io.paths.stage,env,windowsHide:true,
+    encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim()
+  const git=where('git.exe').split(/\r?\n/)[0]
+  const stage=localStage(io.paths,git)
+  const {paths,...ops}=stage
+  return {...ops,env,log,discover,locate:()=>where('pa'),run:runner,
+    save(note) {
+      const dir=join(results,'send')
+      mkdirSync(dir,{recursive:true})
+      need(realpathSync.native(dir)===dir,'FOLDER')
+      writeFileSync(join(dir,randomUUID()+'.txt'),note,{flag:'wx',mode:0o600})
+    },
+    async build(head) {
+      need(stage.git().head===head&&io.store.get('state').approved.commit===head,'NOT_APPROVED')
+      const dir=join(paths.stage,'dist')
+      if(existsSync(dir)) {
+        stage.buildFiles()
+        need(io.store.get('folderIds')?.build===directoryId(dir),'TARGET')
+      } else {
+        mkdirSync(dir)
+        pinFolder(io.store,'build',dir)
+      }
+      // No project config, project environment, resolver plug-ins or install.
+      const {build}=await import('vite')
+      const marker=Buffer.from(head,'hex').toString('base64url')
+      const sdk=join(paths.hosting,'node_modules','@microsoft','power-apps')
+      await build({root:paths.stage,configFile:false,envFile:false,envPrefix:'TALON_UNUSED_',
+        publicDir:false,base:'./',logLevel:'silent',build:{emptyOutDir:false,sourcemap:false},
+        resolve:{alias:{'@microsoft/power-apps':sdk}},
+        plugins:[{name:'practice-commit',transformIndexHtml:html=>html.replace('</h1>',
+          '</h1><span hidden data-commit>'+marker+'</span>')}]})
+      const files=stage.buildFiles()
+      need(files['index.html']?.toString().includes('data-commit>'+marker+'<'),'VERIFY_FAILED')
+      return files
+    }}
+}
+
+function directoryId(path) {
+  const stat=lstatSync(path,{bigint:true})
+  need(stat.isDirectory()&&!stat.isSymbolicLink()&&realpathSync.native(path)===path,'TARGET')
+  return String(stat.dev)+':'+String(stat.ino)
+}
+export function pinFolder(store,kind,path) {
+  need(stores.get(store)===join(root,'private')&&
+    (kind==='tools'&&path===join(root,'kit-run')||kind==='build'&&path===join(root,'harness','dist')),'TARGET')
+  const ids=store.get('folderIds')??{}
+  const key=directoryId(path)
+  need(!ids[kind]||ids[kind]===key,'TARGET')
+  store.put('folderIds',{...ids,[kind]:key})
+}
+// Folder identities are fixed, and profile contents remain opaque. The
+// Windows account list needs an independently observed reader. No inference
+// from a default Windows account or from the presence of the run folder.
+export function localRemoval(io,windows) {
+  const owned=x=>{
+    const expected=x.kind==='profile'?profileFolder(x.name):x.kind==='tools'?join(root,'kit-run'):join(root,'harness','dist')
+    need(expected===x.id&&(!existsSync(expected)||realpathSync.native(expected)===expected&&
+      lstatSync(expected).isDirectory()&&!lstatSync(expected).isSymbolicLink()),'TARGET')
+    return expected
+  }
+  return {
+    async localList(kind) {
+      const entries=(io.store.get('local')??[]).filter(x=>x.kind===kind)
+      if(kind==='windows') {
+        if(!entries.length) return []
+        need(typeof windows==='function','REMOVAL_INTERRUPTED')
+        const found=await windows()
+        need(Array.isArray(found),'INVENTORY')
+        return entries.filter(x=>found.some(y=>y.id===x.id||y.name===x.name))
+      }
+      if(kind==='profile') need(io.profilesLocal.list().every(a=>entries.some(x=>x.name===a)),'NOT_MADE_HERE')
+      return entries.filter(x=>existsSync(owned(x)))
+    },
+    removeLocal(item) {
+      if(item.kind==='windows') throw new Refusal('HIS_CLICK')
+      const path=owned(item)
+      if(item.kind==='profile') io.profilesLocal.remove(item.name)
+      else {
+        need(['build','tools'].includes(item.kind),'TARGET')
+        const key=io.store.get('folderIds')?.[item.kind]
+        need(key&&key===directoryId(path),'TARGET')
+        // A changed root, link, outside hard link or a repository is never
+        // removed, even if its parent is one of the two recorded folders.
+        function inspect(dir) {
+          for(const entry of readdirSync(dir,{withFileTypes:true})) {
+            const file=join(dir,entry.name)
+            need(entry.name.toLowerCase()!=='.git'&&!entry.isSymbolicLink()&&realpathSync.native(file)===file,'TARGET')
+            if(entry.isDirectory()) inspect(file)
+            else need(entry.isFile()&&lstatSync(file).nlink===1,'TARGET')
+          }
+        }
+        inspect(path)
+        need(key===directoryId(owned(item)),'TARGET')
+        rmSync(path,{recursive:true})
+      }
+      need(!existsSync(path),'REMOVAL_INTERRUPTED')
+    }}
+}
+
+export async function loadTries(io) {
+  const review=io.review,source=io.reviewed()
+  need(source.clean&&source.local&&review.head===source.head&&review.digest===
+    fingerprint(Object.entries(source.files).sort().map(([k,data])=>[k,digest(data)])),'SOURCE_CHANGED')
+  const file=join(io.paths.source,'tries.mjs')
+  need(realpathSync.native(file)===file&&digest(readFileSync(file))===digest(source.files['tries.mjs']),'SOURCE_CHANGED')
+  const {scripts}=await import(pathToFileURL(file).href)
+  need(digest(readFileSync(file))===digest(source.files['tries.mjs']),'SOURCE_CHANGED')
+  return scripts
 }

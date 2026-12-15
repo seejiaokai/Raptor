@@ -3,7 +3,8 @@
 import { win32 as path } from 'node:path'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { privateStore } from './limits-local.mjs'
+import {joined,removalReady,verifyBatch,freshInventory} from './limits-acting.mjs'
+import { privateStore,pinFolder } from './limits-local.mjs'
 import { diskKit } from './limits-kit-files.mjs'
 import { isDeepStrictEqual as equal } from 'node:util'
 import { createConnection } from 'node:net'
@@ -238,7 +239,7 @@ function wrapper(io,terminal) {
     need(look?.folder===input.folder && look.passed,'LOOK')
     need(input.stamp===look.stamp,'NOT_APPROVED')
     available(checkedInventory(before.data),input.names)
-    return fingerprint({input,before,look})
+    return fingerprint({input,before,look,...(joined(io)?{removals:removalReady(io,'kit-batch')}:{})})
   }
   async function propose() {
     return store.lock(async()=>{
@@ -271,6 +272,7 @@ function wrapper(io,terminal) {
         compareTables(j.rows,await io.readTables())
         status='done'
       } catch { /* Still removable. A missing comparison cannot prove completion. */ }
+      if(joined(io)) verifyBatch(io,items,status!=='done')
       put('installation',{...j,status})
     })
   }
@@ -323,7 +325,7 @@ function wrapper(io,terminal) {
       let fresh
       try {
         if(box) state.readings=await connectReadings(io,token,input.folder)
-        fresh=box?await state.readings.ask('before'):await live()
+        fresh=box?await state.readings.ask('before'):await freshInventory(before.data,live)
       }
       catch(e) {
         put('approval',{token,used:true})
@@ -425,7 +427,8 @@ function wrapper(io,terminal) {
       const additions=changes(before.data,after,input.names)
       compareTables(input.rows,state.readings?actual:await io.readTables())
       remember(io,additions)
-      put('installation',{status:'done',token,checked:'before and after only'})
+      if(joined(io)) verifyBatch(io,additions)
+      put('installation',{status:'done',token,checked:'before and after only',...(joined(io)?{rows:input.rows}:{})})
     }
   }
   function run(argv,token) {
@@ -464,6 +467,7 @@ function wrapper(io,terminal) {
       need(s.archives.length>=2&&['sdk','runtime'].every(k=>s.archives.some(x=>x.kind===k&&x.checksum))&&
         equal(s.archives,await io.archives()),'TOOLS_CHANGED')
       readZones(io,s,null,'empty')
+      if(io.store.disk) pinFolder(io.store,'tools',folder)
       const deps=await io.libraryList()
       const feed=feedFor(deps)
       io.write(s.feed,feed)
