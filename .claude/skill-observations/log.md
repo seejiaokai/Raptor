@@ -3767,3 +3767,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** The host writes a ruling's full row with a placeholder for the rule sentence, and a second model fills it. Twice the next answer arrived while that model was still editing the same file: a second identical placeholder could have been filled with the wrong ruling's words, and inserting a new row next to the row being patched could break the other model's edit. The host had to hold the new rows back until the run finished. (Numbered 1380, past main's and this branch's highest, 1375, to clear parallel writers.)
 **Suggested improvement:** Give each placeholder the ruling's number (`RULE-BY-ASTRA-D4079`), and never insert rows into a file another model is editing — stage them in a script and apply after its run ends.
 **Principle:** When two agents edit one file in turn, make every handoff marker unique and serialise writes to that file.
+
+### Observation 1382: A mark on an older ruling's row makes the check demand the new number on every page line citing it
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** chat 419, writing D4130-D4139's rule lines and the marks on the rulings they narrow or answer
+**Skill:** New skill candidate: recording-rulings-with-a-separate-rule-writer
+**Type:** open-source
+**Phase/Area:** marking an older ruling NARROWED or READING ANSWERED
+
+**Issue:** A fresh reader rightly asked for NARROWED and READING ANSWERED notes on four older rows. Once written, the document check demanded the new numbers beside the old one on nine more page lines (about 80 bytes past a page's hard size limit, already raised once that round), and it refused the reading note until it took the set form `**READING, ANSWERED BY D<n> (<date>): ...**`. The rule writer had been told neither, so it took a third round. (Numbered 1382, past 1381 on another branch.)
+**Suggested improvement:** In the order to the rule writer, before any mark: list the page lines that cite the ruling being marked (grep the page for its number), say each will take the new number, budget those bytes, and give the exact mark formats from DECISIONS.md step 2 and "A reading".
+**Principle:** A record that cascades by rule (a mark forcing citations elsewhere) should be sized and shaped before the first write, not discovered from the check afterwards.
