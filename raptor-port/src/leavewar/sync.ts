@@ -29,7 +29,7 @@ import { rosterOf, homeUnitOf, unitPeople } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
 import { qualify } from '../storage/unitid'
 import { balancesLocked, setHiddenIdentityLookup, snapshotNow, setWarHomeProbe, readStoredPost, samePosting } from './state/store'
-import { setLwManDayProbe, setLwLeaveAddsProbe, setLwxPostingProbe } from '../state/perms'
+import { setLwClosedBaseProbe, setLwManDayProbe, setLwLeaveAddsProbe, setLwxPostingProbe } from '../state/perms'
 import { PROFILE } from './state/rows'
 import { UNIT_ROW_PREFIXES } from '../state/units-model'
 import { onCommit as cmdOnCommit } from '../command'
@@ -66,6 +66,9 @@ import {
   recContribs,
   isOilAward,
   requestWin,
+  winsOf,
+  wouldClear,
+  type Win,
   barsWrite,
   forbiddenPair,
   liveRequestsOn,
@@ -159,6 +162,7 @@ import {
   postedOutBy,
   initStore as lwInitStore,
   lwHistInit,
+  notThisWarsDay,
   worldUnit,
   readStoredPeriods,
   postOutIsSaved,
@@ -202,7 +206,7 @@ import { codeWorth } from './engine/credit'
 import { cs, dm, installInputGate } from './inputgate'
 import { projectPeople, qualCatalogue, homeStintsFor, laidHome } from './state/raptorRoster'
 import {
-  labelToISO, warVisible, warCounts, absenceSignature, buildAbsenceIndex, inputDates, takenWindow, inputRowFor, isoToInputDate, warInputs, warLines, rosterBody,
+  labelToISO, warVisible, warCounts, absenceSignature, buildAbsenceIndex, contribsOfInput, inputDates, takenWindow, inputRowFor, isoToInputDate, warInputs, warLines, rosterBody,
   type AbsenceIndex, type WarInput, type InputRead,
 } from './absences'
 
@@ -366,6 +370,7 @@ export function installAbsenceDoor(): void {
   setLwManDayProbe(warCellDay)
   /* …and the days a command adds to a war's approved leave, which is an Input (the fix read of the reshape — `warLeaveAdds`) */
   setLwLeaveAddsProbe(warLeaveAdds)
+  setLwClosedBaseProbe(closedDayBase)
   /* …AND HOLDS A MAN'S ABSENCE ONLY WHERE IT IS ITS OWN (the reshape walk's W2-F2; D2243 Q6, A1 — state/merge.ts) */
   setAbsenceOwner({ token: absenceOwnerToken, of: absenceOwnerOf })
   /* A5 — ANOTHER SQUADRON'S POSTING AS THAT SQUADRON SAVED IT (perms.ts setLwxPostingProbe, step 7), installed with the pass
@@ -3973,6 +3978,50 @@ export function warCellDay(c: Change): { pid: string; iso: string } | null {
   const pid = rest.slice(iPid + 1), iso = id.slice(iDate + 1)
   return pid && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? { pid, iso } : null
 }
+
+// D4069 — a split, a re-save or a change of kind may leave the hours unchanged.
+// Compare all leave in the command by address, including the real tail after midnight.
+function closedDayBase(inputs: readonly Change[]): (cell: Change) => unknown {
+  const days = new Map<string, { before: Win[]; after: Win[] }>()
+  function collect(id: string, image: unknown, side: 'before' | 'after') {
+    if (!image || typeof image !== 'object' || Array.isArray(image)) return
+    const row = image as WarInput
+    if (String(row.iid) !== id || !isLeave(row.type)) return
+    for (const line of warLines([row])) {
+      const pid = String(line.person)
+      for (const [date, c] of contribsOfInput(line)) {
+        if (c.lwU && c.lwU !== worldUnit()) continue
+        const war = warHolding(getState().wars, date)
+        if (!war || notThisWarsDay(pid, date)) continue
+        const key = `${war.period.id}:${pid}:${date}`
+        const day = days.get(key) ?? { before: [], after: [] }
+        day[side].push(...winsOf(c))
+        days.set(key, day)
+      }
+    }
+  }
+  for (const c of inputs) {
+    collect(c.id, c.before, 'before')
+    if (c.op === 'put') collect(c.id, c.after, 'after')
+  }
+  return cell => {
+    const day = days.get(cell.id)
+    if (!day || !Array.isArray(cell.before)) return cell.before
+    let added = day.after
+    for (const [start, end] of day.before) {
+      added = added.flatMap(([s, e]): Win[] => {
+        if (e <= start || s >= end) return [[s, e]]
+        const rest: Win[] = []
+        if (s < start) rest.push([s, start])
+        if (e > end) rest.push([end, e])
+        return rest
+      })
+    }
+    const removed = new Set(wouldClear(cell.before, added))
+    return cell.before.filter(r => !removed.has(r))
+  }
+}
+
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 /* the day written as the approved sentence writes it — "Thu 16 Jul" */
 const dowDayMon = (iso: string) => `${DOW[weekday(iso)]} ${dayMon(iso)}`

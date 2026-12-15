@@ -23,8 +23,8 @@ import { _resetTimeline, verifiedReplay } from '../undo/timeline'
 import { NOTICES } from '../state/notices'
 import { noticeSeenLoad } from '../state/noticeseen'
 import { cmdAuthorize, ownershipViolation, setInputReplayCheck } from '../state/perms'
-import { clearCells, getState, initStore as lwInitStore, lwHistInit, recordsAt, setCell, setPeople } from './state/store'
-import { type RequestRec } from './engine'
+import { canBidOn, clearCells, getState, initStore as lwInitStore, lwEditLists, lwHistInit, recordsAt, setBidState, setCell, setPeople, setWarHomeProbe, worldUnit } from './state/store'
+import { memberToday, setMemberTodayForTests, type RequestRec } from './engine'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
 import { wireLeaveWarSync } from './sync'
@@ -71,6 +71,112 @@ const cell = (before: any[], after: any[], d = D) => ({ collection: 'lw.cell', i
 const req = (extra: any = {}) => ({ id: 'q1', kind: 'request', code: 'LL', state: 'pending', ...extra })
 const env = (changes: any[], type = 'lw.edit', origin = 'user'): any => ({ type, origin, actor: BANE, changes })
 const inp = (extra: any = {}) => ({ iid: 'x1', person: 'bane', type: 'LL', date: 'Feb 10', yr: 2026, allday: true, remarks: '', mod: '2026-02-01', by: 'bane', at: Date.now(), ...extra })
+
+describe('1b — D4069, a member replacing a refused bid on a closed day', () => {
+  let today: string
+  beforeEach(() => { today = memberToday(); setMemberTodayForTests('2026-02-15') })
+  afterEach(() => { setMemberTodayForTests(today) })
+
+  const refused = req({ state: 'refused', decidedBy: 'stiff', decidedAt: 5 })
+  let removal: ReturnType<typeof cell>
+  beforeEach(() => { removal = cell([refused], []) })
+  const filing = (after = inp(), before: unknown = null) => ({ collection: 'inputs', id: after.iid, op: 'put', before, after })
+  const check = (...changes: unknown[]) => ownershipViolation(env(changes, 'inputs.write'))
+
+  it('requires leave added in this command, never a bare removal, a medical or unchanged hours', () => {
+    expect(check(removal)).toBeTruthy()
+    expect(check(filing(inp({ type: 'OML' })), removal)).toBeTruthy()
+    expect(check(filing(inp({ remarks: 'new' }), inp()), removal)).toBeTruthy()
+    expect(check(filing(), removal)).toBeNull()
+  })
+
+  it('requires the same person, period and date on each day of a multi-day filing', () => {
+    expect(check(filing(), { ...removal, id: cellId(D, 'stiff') })).toMatch(/another person's war row/)
+    expect(check(filing(), { ...removal, id: `another:bane:${D}` })).toBeTruthy()
+    const second = cell([{ ...refused, id: 'q2' }], [], D2)
+    expect(check(filing(), second)).toBeTruthy()
+    expect(check(filing(inp({ endDate: 'Feb 11' })), removal, second)).toBeNull()
+  })
+
+  it('allows only the date still belonging to this squadron on a filing across a posting', () => {
+    setWarHomeProbe((_, d) => d === D ? worldUnit() : 'u149')
+    try {
+      const leave = filing(inp({ endDate: 'Feb 11' }))
+      expect(check(leave, cell([refused], [], D2))).toBeTruthy()
+      expect(check(leave, removal)).toBeNull()
+    } finally { wireLeaveWarSync() }
+  })
+
+  it('checks a kept record from the lawful base, allowing pending words alone but no change of kind', () => {
+    const kept = req({ id: 'q2', code: '*LL', placedBy: 'bane', placedAt: 1 })
+    const before = [kept, { ...refused, code: 'LL*' }]
+    const pm = filing(inp({ allday: false, half: 'pm', s: 721, e: 1439 }))
+    expect(check(pm, cell(before, [{ ...kept, code: '*OL' }]))).toBeTruthy()
+    expect(check(pm, cell(before, [{ ...kept, remarks: 'new' }]))).toBeNull()
+  })
+
+  it('10:00–14:00 reaches a refused whole day and both halves, only where hours were added', () => {
+    const hours = inp({ allday: false, s: 600, e: 840 })
+    const am = cell([{ ...refused, code: '*LL' }], [])
+    const pm = cell([{ ...refused, code: 'LL*' }], [])
+    const extended = filing(hours, inp({ allday: false, s: 600, e: 720 }))
+    expect(check(extended, am)).toBeTruthy()
+    expect(check(filing(hours), removal)).toBeNull()
+    expect(check(filing(hours), am)).toBeNull()
+    expect(check(extended, pm)).toBeNull()
+  })
+
+  it('an overnight filing reaches only the real tail on the next date', () => {
+    const night = filing(inp({ allday: false, s: 1320, e: 120 }))
+    expect(check(night, cell([{ ...refused, code: 'LL*' }], [], D2))).toBeTruthy()
+    expect(check(night, cell([{ ...refused, code: '*LL' }], [], D2))).toBeNull()
+  })
+
+  // Supply the proposed refused removal inside the real Inputs command until 1c wires it.
+  // The pending half still goes through the ordinary Inputs rule, as do Undo and Redo.
+  const file = (half: 'am' | 'pm' | 'whole', drop: string[]) => writeInputs(() => {
+    const times = half === 'whole' ? {} : { allday: false, half, s: half === 'am' ? 0 : 721, e: half === 'am' ? 720 : 1439 }
+    INPUTS.push(inp({ type: 'OL', ...times }))
+    if (drop.length) lwEditLists([{ personId: 'bane', date: D, drop, add: [] }])
+  })
+  const prepare = () => {
+    expect(setCell('bane', D, 'LL*')).toBe(true)
+    setBidState('bane', D, 'refused')
+    expect(setCell('bane', D, '*LL')).toBe(true)
+    ranger()
+    const before = recordsAt('bane', D)
+    expect(reqs('bane', D).map(r => [r.code, r.state]).sort()).toEqual([['*LL', 'pending'], ['LL*', 'refused']])
+    return { before, id: reqs('bane', D).find(r => r.state === 'refused')!.id }
+  }
+  it.each(['whole', 'am', 'pm'] as const)('closed day, pending AM and refused PM — %s OL, Undo and Redo', half => {
+    const { before, id } = prepare()
+    expect(canBidOn('bane', D)).toBe(false)
+    if (half === 'am') expect(file(half, [id])).toBe(false)
+    expect(file(half, half === 'am' ? [] : [id])).toBe(true)
+    const after = before.filter(r => r.kind === 'request' && (half === 'am' ? r.id === id : half === 'pm' && r.id !== id))
+    const filed = () => INPUTS.some((r: { iid: string }) => r.iid === 'x1')
+    expect(filed()).toBe(true)
+    expect(recordsAt('bane', D)).toEqual(after)
+    expect(globalUndo()).toBeTruthy()
+    expect(filed()).toBe(false)
+    expect(recordsAt('bane', D)).toEqual(before)
+    expect(globalRedo()).toBeTruthy()
+    expect(filed()).toBe(true)
+    expect(recordsAt('bane', D)).toEqual(after)
+  })
+
+  it.each(['pm', 'whole'] as const)('D1263 — after closing, Undo of %s OL can restore only a refusal, never a live bid', half => {
+    setMemberTodayForTests('2026-02-01')
+    const { before, id } = prepare()
+    expect(canBidOn('bane', D)).toBe(true)
+    expect(file(half, [id])).toBe(true)
+    setMemberTodayForTests('2026-02-15')
+    expect(canBidOn('bane', D)).toBe(false)
+    globalUndo()
+    expect(recordsAt('bane', D)).toEqual(half === 'pm' ? before : [])
+    expect(INPUTS.some((r: { iid: string }) => r.iid === 'x1')).toBe(half === 'whole')
+  })
+})
 
 describe('1. a change that only calls itself a restore is judged as any other', () => {
   it('the reader’s two cases: a forged placed / decided stamp, and an Input’s placer, both refused', () => {

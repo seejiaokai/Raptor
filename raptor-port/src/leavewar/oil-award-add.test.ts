@@ -23,7 +23,9 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { balanceOf } from './engine'
 import { oilLedgerFor } from './engine/oiltracker'
 import { countsFor } from './engine/availability'
-import { listProblem, readRecs, type WarRec } from './engine/warrecs'
+import { listProblem, readRecs, recContribs, settleRefused, wouldClear, type RequestRec, type WarRec } from './engine/warrecs'
+import { dayView, winsOf } from './engine/dayview'
+import { contribsOfInput } from './absences'
 import {
   awardsOnDay, cellProblem, clearRaptorCell, editAward, getState, ingestDutyCredit, initStore, OIL_DOOR_MSG, rawState,
   figureCtxOf, setCell, setDayAward, setRole,
@@ -33,6 +35,78 @@ import { memoryBackend, type StorageBackend } from './state/storage'
 const P = 'slammed'
 const SAT = '2026-01-03'      // a Saturday inside the seeded war
 const TUE = '2026-01-13'      // an ordinary weekday
+
+describe('1a — D4069, settling a day’s records', () => {
+  const refused = (id: string, code: string): RequestRec => ({
+    id, kind: 'request', state: 'refused', code, ord: 7, remarks: 'Wedding', docIds: ['file'],
+    placedBy: 'bane', placedAt: 1, decidedBy: 'stiff', decidedAt: 2,
+  })
+  const morning = refused('am', '*LL')
+  const afternoon = refused('pm', 'LL*')
+  const whole = refused('day', 'LL')
+  const grid = (list: WarRec[]) => {
+    expect(listProblem(list)).toBeNull()
+    return dayView(recContribs(list)).all.map(c => c.id).sort()
+  }
+
+  it.each([
+    ['whole → AM', [whole], '*OL', [whole], []],
+    ['AM → AM', [morning], '*OL', [morning], []],
+    ['AM → whole', [morning], 'OL', [morning], []],
+    ['whole → whole', [whole], 'OL', [whole], []],
+    ['AM beside PM', [morning], 'OL*', [], [morning]],
+    ['separate AM and PM → AM', [morning, afternoon], '*OL', [morning], [afternoon]],
+  ] as const)('%s clears only the overlapping refusals, in full', (_, old, code, gone, kept) => {
+    const bid: RequestRec = { kind: 'request', state: 'pending', id: 'new', code }
+    const result = settleRefused(old, [...old, bid])
+    expect(result.removed).toEqual(gone)
+    expect(result.list).toEqual([...kept, bid])
+    expect(grid(result.list)).toEqual([...kept.map(r => r.id), bid.id].sort())
+    expect(dayView(recContribs(result.list)).code).toBe(code)
+  })
+
+  it.each([
+    ['10:00–14:00 clears both halves', 600, 840, '2026-02-10', [morning, afternoon], []],
+    ['13:00–15:00 keeps AM', 780, 900, '2026-02-10', [afternoon], ['am']],
+    ['22:00–02:00 tail clears only the next morning', 1320, 120, '2026-02-11', [morning], ['pm']],
+  ] as const)('%s', (_, s, e, date, gone, kept) => {
+    const list = [morning, afternoon]
+    const hours = contribsOfInput({ iid: 'leave', person: 'bane', type: 'OL', date: 'Feb 10', yr: 2026, s, e })
+      .filter(([d]) => d === date).flatMap(([, c]) => winsOf(c))
+    const removed = wouldClear(list, hours)
+    expect(removed).toEqual(gone)
+    expect(grid(list.filter(r => !removed.includes(r)))).toEqual(kept)
+  })
+
+  it('a newer refusal removes the older one whole, even when the request keeps its id', () => {
+    const pending: RequestRec = { id: morning.id, kind: 'request', code: '*LL', state: 'pending' }
+    const result = settleRefused([whole, pending], [morning, whole])
+    expect(result.removed).toEqual([whole])
+    expect(grid(result.list)).toEqual(['am'])
+    expect(result.list).toEqual([morning])
+  })
+
+  it('keeps place, words, files and stamps intact and never edits the before image', () => {
+    const credit: WarRec = { id: 'credit', kind: 'credit', oil: 'auto', code: 'HO', ord: 1 }
+    const before = [credit, morning, afternoon]
+    const snapshot = structuredClone(before)
+    const bid: RequestRec = { kind: 'request', id: 'new', state: 'pending', code: '*OL' }
+    const result = settleRefused(before, [credit, morning, bid, afternoon])
+    expect(before).toEqual(snapshot)
+    expect(result.removed).toEqual([morning])
+    expect(result.list).toEqual([credit, bid, afternoon])
+    expect(result.list[0]).toBe(credit)
+    expect(result.list[2]).toBe(afternoon)
+    expect(grid(result.list)).toEqual(['credit', 'new', 'pm'])
+  })
+
+  it('widening a live request with the same id reaches the other half', () => {
+    const bid: RequestRec = { kind: 'request', id: 'bid', state: 'pending', code: '*OL' }
+    const result = settleRefused([bid, afternoon], [{ ...bid, code: 'OL' }, afternoon])
+    expect(result.removed).toEqual([afternoon])
+    expect(grid(result.list)).toEqual(['bid'])
+  })
+})
 
 /** The hours the schedule reports for a worked Saturday, in minutes. */
 const WORKED: Array<[number, number]> = [[480, 1080]]      // 08:00–18:00

@@ -758,26 +758,46 @@ export function verifiedReplay(env: { origin: string; type: string; causedBy?: n
   }
 }
 
+// D4069 — restoring a refusal after bidding closes creates no live bid. A live
+// request on the other half must already be there, unchanged. Undo may also
+// take away the new bid that displaced the refusal.
+function restoresOnlyRefused(c: Change): boolean {
+  if (c.op !== 'put' || !Array.isArray(c.after)) return false
+  const before = Array.isArray(c.before) ? c.before : []
+  const kept = new Map(before.map(r => [r.id, r]))
+  let restored = false
+  for (const r of c.after) {
+    if (kept.has(r.id)) {
+      if (!deepEqual(kept.get(r.id), r)) return false
+      kept.delete(r.id)
+    } else {
+      if (r.kind !== 'request' || r.state !== 'refused') return false
+      restored = true
+    }
+  }
+  return restored && [...kept.values()].every(r => r.kind === 'request' && (r.state === 'pending' || r.state === 'acknowledged'))
+}
+
 /* D1263 (22 Oct 26, his "no" — [LW-REDO-ONTO-CLOSED]): A MEMBER'S RESTORE ON A LEAVE WAR DAY CLOSED FOR HIM. Undo and Redo
    cannot tell "back" from "new" by the records alone, so the commit gate (state/perms.ts, the `lw.cell` case) asks here.
    It vouches for a war record only when the restore THIS module is applying is an UNDO of the same person's step, the
-   step changed that record on a day already closed for him when he made it (`closedAt`, kept as it was recorded), and the
+   step changed that record on a day already closed for him (`closedAt`) or restores only a refusal, and the
    record is, image for image, what the step found there. So his Undo of deleting his own pending bid on a closed day
    puts it back (B-F1), and his Undo of an Inputs-page half day that cut his bid there gives the bid its whole day back;
-   a Redo, or the Undo of a step he made while the day was open, is never vouched for. */
+   a Redo is never vouched for. */
 export function verifiedWarRestore(env: { origin: string; type: string; causedBy?: number; actor: Actor }): ((c: Change) => boolean) | null {
   const a = APPLYING
   if (!a || a.dir !== 'undo' || env.origin !== 'restore' || env.type !== 'undo.restore' || env.causedBy !== a.entry.seq) return null
   if ((a.entry.actor.personId ?? null) !== (env.actor.personId ?? null)) return null
   const closed = new Set(a.entry.closedAt ?? [])
-  if (!closed.size) return null
   const want = new Map<string, Change>()
   for (const ch of a.changes) if (ch.collection === 'lw.cell') want.set(ch.id, ch)
   return (c: Change): boolean => {
     /* (A-v, Opus 6 of round 3: under the step's stamp, as `closedAt` was kept) */
-    if (c.collection !== 'lw.cell' || !closed.has(recordKeyIn(c,a.entry.stamp))) return false
+    if (c.collection !== 'lw.cell') return false
     const w = want.get(c.id)
     if (!w) return false
+    if (!closed.has(recordKeyIn(c, a.entry.stamp)) && !restoresOnlyRefused(w)) return false
     if (w.op === 'delete') return c.op === 'delete'
     return c.op === 'put' && deepEqual(w.after, c.after)
   }

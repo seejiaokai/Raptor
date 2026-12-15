@@ -1112,19 +1112,22 @@ function judgedElsewhere(env: CommitEnvelope): boolean {
 
 /* THE OPEN DAYS JOIN THE WAR'S PERMISSION (the red team's B8, 22 Oct 26; D1177, D1211, D1225). A member's war record —
    `lw.cell`, id `war:person:date` — may change on a day OPEN for him (the period holding it has the day open, and it is
-   not before today); on any other day his command may only TAKE AWAY his own pending (live) bids there (D1225: "a
-   member may delete his own pending bid on a day that has since closed") or a replaced-bid notice he has seen — never
-   add or change a record. Whether a day is open is the Leave War's to say (its store installs the probe: the pure rule
+   not before today). On other days the checks below allow withdrawals, pending words, notices he has seen and a
+   refusal displaced by new leave. Whether a day is open is the Leave War's to say (its store installs the probe: the pure rule
    `leavewar/engine/access.ts canEditCell`, asked of the period holding the date); with no war wired every day reads
    open, as before. Undo and Redo: D1263, below. */
 type LwDayOpen = (cellId: string) => boolean
 let LW_DAY_OPEN: LwDayOpen | null = null
 export function setLwDayOpenProbe(fn: LwDayOpen | null): void { LW_DAY_OPEN = fn }
-/* D1263 (22 Oct 26, his "no" — [LW-REDO-ONTO-CLOSED]): a member's Undo or Redo never puts a bid of his back on a day closed
+// Compute the leave added across the whole command once, even when it spans many dates.
+type LwClosedBase = (inputs: readonly Change[]) => (cell: Change) => unknown
+let LW_CLOSED_BASE: LwClosedBase | null = null
+export function setLwClosedBaseProbe(fn: LwClosedBase | null): void { LW_CLOSED_BASE = fn }
+/* D1263 (22 Oct 26, his "no" — [LW-REDO-ONTO-CLOSED]): a member's Undo or Redo never puts a live bid of his back on a day closed
    for him since; the one exception is his Undo of a step he made on that day while it was ALREADY closed — deleting his
    own pending bid there (D1225, the walk's B-F1), or an Inputs-page half day that cut his bid there (D1166). The timeline
    vouches for such a restore, record by record (undo/timeline.ts verifiedWarRestore, installed by state/undo-wire.ts);
-   anything else that would add or change a war record on a closed day is refused, whatever calls itself a restore.
+   it also vouches for his Undo putting back only a displaced refusal after the day closed (D4069).
    `lwClosedKeys` is what the timeline keeps on each step as it is recorded: the war records a member's step changed on a
    day not open for him at that moment. */
 let LW_RESTORE: ReplayCheck | null = null
@@ -5304,6 +5307,7 @@ function ownershipChecks(env: CommitEnvelope): string | null {
   if (!a || a.role === 'system' || a.role === 'admin') return null
   let replayed: ((c: Change) => boolean) | null | undefined
   let warRestore: ((c: Change) => boolean) | null | undefined
+  let closedBase: ReturnType<LwClosedBase> | undefined
   for (const c of env.changes) {
     const where = `${c.collection}/${c.id}`
     if (a.role !== 'member') {
@@ -5397,10 +5401,6 @@ function ownershipChecks(env: CommitEnvelope): string | null {
       case 'lw.cell': {
         const parts = c.id.split(':')
         if (parts[parts.length - 2] !== pid) return `another person's war row (${where})`
-        /* …and his Undo of such a step puts back exactly what it took (the walk's B-F1, 22 Oct 26: the Undo was refused) —
-           but ONLY that (D1263): an Undo the timeline vouches for, of his own step made on the day already closed, image
-           for image. A Redo, the Undo of a step made while the day was open, or a command that only calls itself a
-           restore puts nothing back on a closed day. (Taking his own pending bid away passes above, Undo or not.) */
         const after = c.op === 'delete' ? [] : c.after
         /* WHO PLACED A REQUEST AND WHO DECIDED IT (M4 8.6 — the security read's question: a forged "placed by"): a request a
            member writes is placed by HIM, now — or keeps the stamp it already had (a re-typed kind keeps the first; a move
@@ -5410,7 +5410,12 @@ function ownershipChecks(env: CommitEnvelope): string | null {
            that merely calls itself a restore is judged as any other: the security read's finding 1, 27 Oct 26) */
         if (replayed === undefined) replayed = env.origin === 'restore' && REPLAY ? REPLAY(env) : null
         if (!(replayed && replayed(c))) { const bad = stampForged(env, c, after, pid); if (bad) return `${bad} (${where})` }
-        if (LW_DAY_OPEN && !LW_DAY_OPEN(c.id) && !onlyTakesPending(c.before, after) && !onlyChangesWords(c.before, after)) {
+        if (LW_DAY_OPEN && !LW_DAY_OPEN(c.id)) {
+          // One filing can take a refused PM and a pending AM together. Account for the
+          // refusal first, then require the ordinary closed-day rules for everything else.
+          if (!closedBase && LW_CLOSED_BASE) closedBase = LW_CLOSED_BASE(env.changes.filter(isInputChange))
+          const base = closedBase ? closedBase(c) : c.before
+          if (onlyTakesPending(base, after) || onlyChangesWords(base, after)) break
           if (warRestore === undefined) warRestore = env.origin === 'restore' && LW_RESTORE ? LW_RESTORE(env) : null
           if (!(warRestore && warRestore(c))) return `a war day not open for bidding (${where})`
         }

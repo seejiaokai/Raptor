@@ -27,7 +27,7 @@
 
 import { formatCell, parseCell, type Portion } from './codes'
 import type { LedgerEntry } from './counters'
-import { AM, PM, FULL, isLeaveCode, isSickCode, portionOf, type Contrib, type RequestState, type Win } from './dayview'
+import { AM, PM, FULL, isLeaveCode, isSickCode, overlaps, portionOf, type Contrib, type RequestState, type Win } from './dayview'
 
 /** ITS PLACE AT ITS ADDRESS ([DB-READINESS] group A, phase 3 — plan §8 P3-CELL-DIFF; the design's `LeaveBid.sortIndex`).
  *  Every record is its own stored row now, so the order of the list at a person/date rides on each record: minted by
@@ -189,6 +189,31 @@ export function requestWin(code: string): Win {
   const p = parseCell(code)?.portion ?? 'full'
   return p === 'am' ? AM : p === 'pm' ? PM : FULL
 }
+
+// D4069, D4090 — even a partial overlap takes the entire refused request on this date.
+// Use the leave's real hours here, since its box can show just one half across noon.
+export function wouldClear(list: readonly WarRec[], wins: readonly Win[]): RequestRec[] {
+  return list.filter((r): r is RequestRec => isRequest(r) && r.state === 'refused' &&
+    wins.some(w => overlaps(requestWin(r.code), w)))
+}
+
+// A move into the day, a change of hours or a new decision can replace an older refusal.
+// A change of words or stamps cannot. Keep the original records for history and Undo.
+export function settleRefused(before: readonly WarRec[], list: readonly WarRec[]): { list: WarRec[]; removed: RequestRec[] } {
+  const prior = new Map(before.filter(isRequest).map(r => [r.id, r]))
+  const older: RequestRec[] = []
+  const wins: Win[] = []
+  for (const r of list) {
+    if (!isRequest(r)) continue
+    const old = prior.get(r.id)
+    if (r.state === 'refused' && old?.state === 'refused') older.push(r)
+    else if (!old || old.state !== r.state || old.code !== r.code) wins.push(requestWin(r.code))
+  }
+  const removed = wouldClear(older, wins)
+  const gone = new Set<WarRec>(removed)
+  return { list: list.filter(r => !gone.has(r)), removed }
+}
+
 /** The window a credit takes: its work times, else the whole day. Several
  *  spans are joined end to end for the box (their union is what overlaps). */
 export function creditWins(c: CreditRec): Win[] {
