@@ -5213,3 +5213,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** The opening line told the next chat to work in the outgoing chat's worktree. The new chat was started by the app in a worktree of its own, so writes into the named folder would be refused by the one-checkout guard; the outgoing chat was still live there; and archiving the outgoing chat deletes that folder. The outgoing chat noticed afterwards and had to message the new chat to move, while the new chat had already lent the old folder's installed packages to a helper's drawing run, so the archive had to wait.
 **Suggested improvement:** In the skill's opening-line section: the line never names the outgoing chat's folder as the place to work; it says "in your own folder: fetch, switch to <branch>, install the packages", and names the outgoing chat's folder only as a read-only place for its kept files, adding that it disappears when that chat is archived.
 **Principle:** A handoff must not point the successor at a workspace whose life is tied to the predecessor; give it its own, and say which shared resources vanish when the predecessor closes.
+
+### Observation 1373: A mock-up detail called the maker's "departure" was in fact today's app
+
+**Status:** OPEN
+**Date:** 15 Dec 26
+**Session context:** chat 409 — the host's fault list beside Astra's mock-up of the bid window's refused-bid note (numbered past 1372, the highest on any branch).
+**Skill:** brainstorming (mockups-on-the-real-app)
+**Type:** open-source
+**Phase/Area:** checking a mock-up before it is shown
+
+**Issue:** The host listed as a fault of the maker that a refused bid's file showed as a named chip with ✕ and its own "Add", against a ruled single Document button. That chip is how the running app draws it today; the ruled button is not built. The owner was told the maker had invented it, and the claim had to be withdrawn later in the session.
+**Suggested improvement:** In the mock-up check, before calling any detail a departure, open the same window in the running app (the maker's own "today" picture is usually there) and compare: a detail present today is "unchanged from the app", never the maker's fault; only a difference from today's app and from the approved drawing is listed.
+**Principle:** Judge a proposal against what is there now as well as against what was ruled; a rule not yet built is not today's behaviour.
