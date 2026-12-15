@@ -18,6 +18,13 @@
             "type": "command",
             "shell": "bash",
             "async": false,
+            "command": "if [ -f \"$CLAUDE_PROJECT_DIR/.claude/hooks/install-guard.mjs\" ] && command -v node >/dev/null 2>&1; then node \"$CLAUDE_PROJECT_DIR/.claude/hooks/install-guard.mjs\"; else exit 0; fi",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "shell": "bash",
+            "async": false,
             "command": "if [ -f \"$CLAUDE_PROJECT_DIR/.claude/hooks/push-guard.mjs\" ] && command -v node >/dev/null 2>&1; then node \"$CLAUDE_PROJECT_DIR/.claude/hooks/push-guard.mjs\"; else exit 0; fi",
             "timeout": 30
           },
