@@ -109,7 +109,7 @@ Leave lives in two kinds of record, so there are two seats. Both call one helper
 
 ## 4. The one-line note in the bid window (D4069, D4110)
 
-**Its words and look are not in this plan.** They come from the mock-up Astra is drawing on the real bid window, reviewed by a fresh Astra session (D4110), for his approval. The build of the note **waits for his approved picture** (D1625). Once approved, the picture is the drawing of record and the drawing check runs against it at both sizes (D1494).
+**Its words and look are not in this plan.** They come from the mock-up Astra drew on the real bid window, reviewed by a fresh Astra session (D4110). **He approved it as drawn (D4118, 15 Dec 26):** the drawing of record is `docs/mock/2026-12-15-lw-refused-note/` (its `README.md` says which pictures to build from). The drawing check runs against it at both sizes (D1494).
 
 What the plan fixes is when the note shows. The builder takes the rule from `wouldClear` (§1), so the note and the write can never disagree.
 
@@ -227,7 +227,7 @@ Each is built as written unless he says otherwise. None needs his answer before 
 
 ### Still to ask — none before the build
 
-His answers leave no product case open for steps 1–4. One thing waits on him: **his approval of the note's picture** (D4110), before step 5. If that picture leaves out the combined below-zero line or the drag window with several people, the host asks then.
+His answers leave no product case open for steps 1–4. **The note's picture is approved (D4118, 15 Dec 26)**, the combined below-zero line and the drag window with several people both drawn (examples 7, 8a, 8b; Q7).
 
 ---
 
@@ -481,10 +481,10 @@ The list is `linesOfWar(war)`: **pending requests only**, drawn afresh from the 
 - `e2e/leavewar.spec.ts` "D1444 … keeps its chip" and "(B) … goes with its last" rewritten to the one rule, with a look-only Back and a cancelled picker.
 - **Review during the build: no** — screen behaviour, held by browser tests and the walk.
 
-### Step 5 — the note in the bid window. Waits for his approved picture.
+### Step 5 — the note in the bid window. His picture approved (D4118, 15 Dec 26).
 
-- Not started until he has approved Astra's mock-up (D4110). Steps 1–4 do not wait for it.
-- Built to the picture, checked beside it with the drawing check at his iPhone's size and a desktop's (D1494).
+- Approved as drawn (D4118): `docs/mock/2026-12-15-lw-refused-note/` — its "All 13 examples" and "Tall window" pictures and the Q6 and Q7 "A" pictures, at both sizes; the folder's `README.md` names them. With it his D4111–D4116, D4119 and D4120 (§3, §4): the note on its own line above the Duration row, the window growing upward (when the window has reached the screen's top on a phone its contents scroll up inside it, Duration and the leave buttons still not moving — the "Tall window" picture); the Placed / Refused line led by its leave and half, even for a day's only entry; the refused bid's remark and files read only on one quiet line, the new bid's boxes empty; several people: only those whose refused bid goes, one Placed line per such person, his name first. Built after steps 1–4.
+- Built to the picture, checked beside it with the drawing check at his iPhone's size and a desktop's (D1494). Browser tests name D4111–D4116, D4119 and D4120.
 - `ui/BidPicker.tsx` and `ui/SelectSheet.tsx`: the note drawn from the one store question of §4 (the days the leave can reach, then `wouldClear`) for the window's present days, people and Duration.
 - Failing tests first, `leavewar/ui/` (a new `refusednote.test.tsx`), one per case of §4 — each "shows" and each "no note" case — plus, for the days the leave cannot reach (read: Astra 7): a range whose only refused bid is on a skipped day → no note; a day a medical holds so no leave can be placed → no note; a Delete posting's day where the new bid really lands pending → the note shows, and the refused bid is then gone. Plus: the note follows Duration and the range; with below zero, one amber line and two taps at most; a refused press shows the refusal's sentence; the tapped leave button's place is the same before and after the line changes (browser test, both sizes).
 - **Review during the build: no** — it reads the helper and writes nothing; the drawing check and the finished-code reads cover it.

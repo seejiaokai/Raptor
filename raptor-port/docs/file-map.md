@@ -1,5 +1,11 @@
 # The file map — where each source file lives and what it does
 
+15 Dec 26 on `claude/msq-s1-guard-340` (chats 409 and 411 — [LW-UNDO-LANDING-GAPS] round 15, his D4110, D4118). **New:**
+`docs/mock/2026-12-15-lw-refused-note/` — the approved drawing of the bid window's note when a refused bid will be
+replaced: the page `index.html` he approved (D4118), its pictures in `r4/`–`r9/`, the drawing scripts `make.mjs`,
+`shoot.mjs`, `world.mjs`, `words.mjs`, `ruler.mjs`, `check.mjs`, `probe.mjs` and each round's own beside its pictures,
+and `README.md` (which pictures the build follows).
+
 11 Dec 26 on `claude/lw-return-search-353` (chats 353, 356, 357 — [LW-RETURN-KEEPS-SEARCH], his D3605, D3606: left from
 Balances, the Leave War comes back on Balances as he left it). **Changed:** `src/leavewar/LeaveWarPage.tsx` (the page's
 leave no longer puts Balances down; a return onto Balances keeps the grid off screen and the window at its top; the
