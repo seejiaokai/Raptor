@@ -47,9 +47,9 @@ function check(cwd, command, expected, tool_name = 'Bash', project) {
 test('D4121: npm ci through a Windows junction exits 2 and names the link, destination and safe fixes', () => {
   assert.ok(lstatSync(link).isSymbolicLink());
   const reason = check(app, 'npm ci', 2);
-  for (const text of [target, 'cmd //c rmdir "' + link.replaceAll('/', '\\') + '"',
+  for (const text of [target, "unlink '" + link.replaceAll("'", "'\\''") + "'",
     "(Get-Item -LiteralPath '" + link.replaceAll("'", "''") + "').Delete()"]) assert.ok(reason.includes(text), reason);
-  assert.doesNotMatch(reason, /Windows:|cmd \/c rmdir/);
+  assert.doesNotMatch(reason, /Windows:|cmd \/\/?c rmdir/);
   assert.match(reason, /on its own.*install again.*separate command/i);
   assert.match(reason, /Never .*rm -rf.*Remove-Item -Recurse.*empties the other folder too/);
   assert.match(reason, /empty.*packages/i);
@@ -205,6 +205,36 @@ cases(app, [
 ], false, 'PowerShell');
 cases(real, ['Start-Process npm.cmd -ArgumentList ci -WorkingDirectory ../raptor-port'], true, 'PowerShell');
 cases(app, ['Start-Process npm.cmd -ArgumentList ci -WorkingDirectory ../real'], false, 'PowerShell');
+cases(app, [
+  'if (npm ci) { exit }', 'if ((npm ci) -and $?) { exit }',
+  'foreach ($l in (npm ci 2>&1)) { Write-Host $l }', 'while (-not (npm ci)) { break }',
+  '[void](npm ci)', 'if (! (npm ci)) { exit }', 'if ($ok -and (npm ci)) { exit }',
+  'if (npm ci --dry-run) {} elseif (npm ci) {}', 'saps npm.cmd ci',
+  "Start-Process -FilePath npm.cmd -ArgumentList @('ci') -Wait",
+  "if (Start-Process npm.cmd -ArgumentList @('ci') -Wait) { exit }",
+  'if (npm ci 2>&1 | Out-String) { exit }',
+], true, 'PowerShell');
+cases(real, ['if (npm ci --prefix ../raptor-port) { exit }',
+  'saps npm.cmd ci -WorkingDirectory ../raptor-port'], true, 'PowerShell');
+cases(app, [
+  'if (npm ci --prefix ../real) { exit }', 'if ((npm run build) -and $?) { exit }',
+  'Write-Output "if (npm ci) { exit }"', "if ('yarn') { Write-Host 'npm ci' }",
+  'if (Test-Path (Join-Path $HOME yarn)) { npm test }', 'saps npm.cmd ci -WorkingDirectory ../real',
+  "Start-Process npm.cmd -ArgumentList @('run','build')", "Write-Output @('yarn')",
+], false, 'PowerShell');
+cases(app, [
+  ...['-o pipefail', '-e -o pipefail', '-O extglob', '+o pipefail', '+O extglob', '--rcfile f', '--init-file f']
+    .map(flags => 'bash ' + flags + " -c 'npm ci'"),
+  'command yarn', 'command -p yarn', 'command -- npm ci', 'command npm ci -V',
+  "echo 'npm ci' | bash", "bash <<< 'npm ci'", "cat <<'EOF' | bash\nnpm ci\nEOF",
+], true);
+cases(app, [
+  'command -v yarn', 'command -V yarn', 'command -p -v yarn', 'command -pv yarn',
+  "bash --rcfile f script -c 'npm ci'", "bash -o pipefail -c true 'npm ci'",
+  "echo 'npm ci' | cat", "echo 'npm ci' | bash -c 'cat'", "bash <<< 'npm test'",
+  "echo 'npm ci' | cat | bash -c 'true'", "echo 'bash <<< npm ci'",
+  "cat <<'EOF' | git commit -F -\nnpm ci\nEOF", "echo 'cd ../real && npm ci' | bash",
+], false);
 
 cases(copy, [
   'for d in raptor-port; do (cd $d && npm ci); done',
@@ -250,8 +280,22 @@ cases(real, ["cd ../raptor-port; bash <<'EOF'\nnpm ci\nEOF"], true);
 cases(app, ["bash <<'EOF'\ncd ../real && npm ci\nEOF"], false);
 
 const home = { HOME: copy, TEMP: copy, TMP: copy, USERPROFILE: copy, CLAUDE_PROJECT_DIR: copy };
-cases(app, ['cd ~/real && npm i', ...['HOME', 'TEMP', 'TMP', 'CLAUDE_PROJECT_DIR'].map(k => 'cd "$' + k + '/real" && npm ci')], false, 'Bash', home);
+cases(app, ['cd ~/real && npm i', ...['HOME', 'TEMP', 'TMP', 'USERPROFILE'].map(k => 'cd "$' + k + '/real" && npm ci')], false, 'Bash', home);
+// The project path is supplied to the hook, never assumed to be set in the tool.
+cases(app, ['cd "$CLAUDE_PROJECT_DIR/real" && npm ci', 'cd "$CLAUDE_PROJECT_DIR"; npm ci',
+  'cd $env:TEMP; npm ci', 'cd $temp; npm ci', 'cd $home; npm ci', 'env -C $temp npm ci',
+  'npm --prefix "$CLAUDE_PROJECT_DIR" ci'], true, 'Bash', home);
+cases(app, ['cd $env:CLAUDE_PROJECT_DIR; npm ci', 'Set-Location $env:HOME; npm ci',
+  'cd $TEMP; npm ci', 'cd $USERPROFILE; npm ci', 'Set-Location $CLAUDE_PROJECT_DIR; npm ci',
+  'cd $TMP; npm ci', 'Start-Process npm.cmd ci -WorkingDirectory $TEMP', 'npm ci --prefix $TEMP'],
+  true, 'PowerShell', home);
+cases(app, ['cd ~; npm ci', 'cd $HOME; npm ci', 'cd $env:tmp; npm ci', 'cd $Env:Temp; npm ci'],
+  false, 'PowerShell', { ...home, HOME: app, USERPROFILE: real });
 cases(app, ['cd $env:TEMP\\real; npm ci', 'cd "$env:USERPROFILE\\real"; npm ci'], false, 'PowerShell', home);
+cases(real, ['cd ../raptor-port; cd $TEMP; npm ci'], true, 'PowerShell', { TEMP: real });
+cases(real, ['cd ../raptor-port; cd $temp; npm ci', 'cd ../raptor-port; cd $temp; bash -c "npm ci"'],
+  true, 'Bash', { TEMP: real });
+cases(real, ['(cd ../raptor-port; npm test); cd $temp; npm ci'], false, 'Bash', { TEMP: real });
 cases(real, ['cd "$HOME/raptor-port" && npm ci'], true, 'Bash', { HOME: copy });
 
 // Keep these checks local and deterministic even on a PC with no network.
@@ -294,6 +338,14 @@ test('both drive spellings work without CLAUDE_PROJECT_DIR, including an explici
     assert.match(reason(real, 'npm --prefix "' + cwd + '" ci'), /INSTALL GUARD/);
   }
 });
+for (const name of ['$cash', '%name%']) test('literal working and project paths containing ' + name, () => {
+  const dir = mkdtempSync(join(root, name));
+  symlinkSync(target, join(dir, 'node_modules'), 'junction');
+  assert.match(reason(dir, 'npm ci'), /INSTALL GUARD/);
+  assert.match(reason(undefined, 'npm ci', 'PowerShell', { CLAUDE_PROJECT_DIR: dir }), /INSTALL GUARD/);
+  assert.match(reason(real, 'cd $unknown; npm ci', 'Bash', { CLAUDE_PROJECT_DIR: dir }), /INSTALL GUARD/);
+  assert.equal(reason(dir, 'cd ../repo/..; npm ci'), null);
+});
 test('a dangling junction is still a link and a plain file is not', () => {
   const dir = mkdtempSync(join(root, 'dangling-'));
   const path = join(dir, 'node_modules');
@@ -310,16 +362,20 @@ test('a large command reaches its final install well inside the five second time
   assert.ok(performance.now() - start < 2000);
 });
 
-for (const shell of ['Bash', 'PowerShell']) test(shell + ' advice removes only the junction on Windows',
+for (const [shell, prefix] of [
+  ...['Bash', 'PowerShell'].flatMap(shell => ['copy [one] (two)-', "sp & amp; it's [one]-"].map(name => [shell, name])),
+  ['Bash', 'x&y;z,a=b^c-'], ['Bash', '\x60tick-'],
+]) test(shell + ' advice removes only the junction on Windows: ' + prefix,
   { skip: process.platform !== 'win32' }, () => {
-    const dir = mkdtempSync(join(root, 'copy [one] (two)-'));
+    const dir = mkdtempSync(join(root, prefix));
     const path = join(dir, 'node_modules');
     const marker = join(target, 'keep.txt');
     writeFileSync(marker, 'keep');
     symlinkSync(target, path, 'junction');
     const message = check(dir, 'npm ci', 2, shell);
     const command = message.split('\n').find(s => s.trimStart().startsWith(shell + ':')).split(/:\s+/, 2)[1];
-    assert.ok(command.includes(path));
+    const quoted = path.replaceAll("'", shell === 'Bash' ? "'\\''" : "''");
+    assert.equal(command, shell === 'Bash' ? "unlink '" + quoted + "'" : "(Get-Item -LiteralPath '" + quoted + "').Delete()");
     const result = shell === 'Bash'
       ? spawnSync('bash', ['-c', command], { encoding: 'utf8' })
       : spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', command], { encoding: 'utf8' });

@@ -88,15 +88,24 @@ function stat(path, read = statSync) {
   try { return read(path, { throwIfNoEntry: false }); } catch { return undefined; }
 }
 
-function folder(base, raw, env) {
-  if (typeof raw !== 'string' || !raw || raw === '-') return null;
-  const expanded = raw.replace(/^~(?=[\\/]|$)|\$(?:env:)?(HOME|TEMP|TMP|USERPROFILE|CLAUDE_PROJECT_DIR)\b/gi,
-    (token, key) => (key ? env[key.toUpperCase()] : env.HOME || env.USERPROFILE) || token);
-  if (/^~|[$*?]|%[^%]+%/.test(expanded)) return null;
-  const path = process.platform === 'win32' ? expanded.replace(/^\/([a-z])(\/|$)/i, '$1:/') : expanded;
+// cwd and the hook's project directory are already paths, even with $ or % in a name.
+function literalFolder(base, raw) {
+  if (typeof raw !== 'string' || !raw) return null;
+  const path = process.platform === 'win32' ? raw.replace(/^\/([a-z])(\/|$)/i, '$1:/') : raw;
   if (!base && !isAbsolute(path)) return null;
   const dir = resolve(base || path, path);
   return stat(dir)?.isDirectory() ? dir : null;
+}
+
+// Expand only names the tool shell shares with the hook. In particular the
+// hook's CLAUDE_PROJECT_DIR says nothing about whether a cd there will work.
+function folder(base, raw, env, ps) {
+  if (!raw || raw === '-') return null;
+  const variable = ps ? /^~(?=[\\/]|$)|\$HOME\b|\$env:(TEMP|TMP|USERPROFILE)\b/gi
+    : /^~(?=[\\/]|$)|\$(HOME|TEMP|TMP|USERPROFILE)\b/g;
+  const home = ps ? env.USERPROFILE : env.HOME || env.USERPROFILE;
+  const expanded = raw.replace(variable, (token, key) => (key ? env[key.toUpperCase()] : home) || token);
+  return /^~|[$*?]|%[^%]+%/.test(expanded) ? null : literalFolder(base, expanded);
 }
 
 // As in npm's loadLocalPrefix, a node_modules directory also marks a package root,
@@ -119,7 +128,7 @@ function warning(dir) {
     link + ' links to ' + target + '.',
     "Installing through this link can empty the other folder's packages.",
     'Remove only the link. Run one line below on its own, then install again in a separate command.',
-    '  Bash:       cmd //c rmdir "' + link.replaceAll('/', '\\').replace(/[$`]/g, '\\$&') + '"',
+    "  Bash:       unlink '" + link.replaceAll("'", "'\\''") + "'",
     "  PowerShell: (Get-Item -LiteralPath '" + link.replaceAll("'", "''") + "').Delete()",
     'Never `rm -rf` or `Remove-Item -Recurse` this folder — that empties the other folder too.',
   ].join('\n');
@@ -157,14 +166,53 @@ function heredocs(command, bodies) {
 // parse drops grouping punctuation. Mark the inside edges of parentheses and
 // split PowerShell blocks at braces. In quoted words and substitutions the
 // punctuation survives intact, so undo the marks before looking inside them.
-const OPEN = '\x01', CLOSE = '\x02', BLOCK = '\x03';
+const OPEN = '\x01', CLOSE = '\x02', BLOCK = '\x03', HERE_STRING = '\x05';
 const unmark = s => s.replaceAll(OPEN + ' ', '').replaceAll(' ' + CLOSE, '')
-  .replaceAll(';' + BLOCK + '{;', '{').replaceAll(';' + BLOCK + '};', '}');
+  .replaceAll(';' + BLOCK + '{;', '{').replaceAll(';' + BLOCK + '};', '}').replaceAll(HERE_STRING, '<<<');
 
-function steps(command, tool, ps, bodies) {
-  let marked = heredocs(command, bodies).replaceAll('(', '(' + OPEN + ' ').replaceAll(')', ' ' + CLOSE + ')');
+// In PowerShell a condition or argument can itself run a command. Read the
+// innermost words first, leaving an unknown value in the surrounding command.
+// Keep the words from parse (including quoted strings) and visit each once.
+function* expressions({ w, q }) {
+  const stack = [];
+  let words = [];
+  for (let i = 0; i < w.length; i++) {
+    if (w[i] === OPEN) {
+      // A quoted argument, as in -ArgumentList @('ci'), is already a
+      // value. Keep it for the outer command, never run it on its own.
+      if (words.length && !controls.test(words[0]) && q[i + 1] && w[i + 2] === CLOSE) {
+        words.push(w[i + 1]);
+        i += 2;
+        continue;
+      }
+      words.push('$()');
+      stack.push(words);
+      words = [];
+    } else if (w[i] === CLOSE) {
+      if (words.length) yield words;
+      words = stack.pop() || [];
+    } else if (stack.length && !words.length) {
+      if (q[i]) words.push('$()'); // ('yarn') is a string, not a bare yarn install.
+      else if (!/^(-not|!)$/i.test(w[i])) words.push(w[i]);
+    } else words.push(w[i]);
+  }
+  // A pipeline or a semicolon can split an expression across parsed steps.
+  if (words.length) yield words;
+  while (stack.length) yield stack.pop();
+}
+
+function* steps(command, tool, ps, bodies) {
+  // Keep <<< distinct from a heredoc, including inside a quoted script.
+  let marked = heredocs(command.replaceAll('<<<', HERE_STRING), bodies)
+    .replaceAll('(', '(' + OPEN + ' ').replaceAll(')', ' ' + CLOSE + ')');
   if (ps) marked = marked.replace(/[{}]/g, ';' + BLOCK + '$&;');
-  return parse(marked, tool);
+  for (const step of parse(marked, tool)) {
+    if (!ps || !step.w.some(w => w === OPEN || w === CLOSE)) yield step;
+    else {
+      if (step.sub.length) yield { w: [], sub: step.sub };
+      for (const w of expressions(step)) yield { w, sub: [] };
+    }
+  }
 }
 
 const controls = /^(if|elseif|else|while|foreach|for|switch|try|catch|finally)$/i;
@@ -186,19 +234,11 @@ function unwrap(words, ps, state, env) {
     const word = words[i];
     const wrapper = wrappers.exec(basename(word))?.[1].toLowerCase();
     if (word === OPEN) {
-      state.groups.push({ here: state.here, stack: state.stack });
+      state.groups.push({ here: state.here, last: state.last, stack: state.stack });
       state.stack = state.stack.slice();
       i++;
-    } else if (ps && controls.test(word)) {
-      i++;
-      if (words[i] === OPEN) {
-        let balance = 0;
-        do {
-          if (words[i] === OPEN) balance++;
-          if (words[i++] === CLOSE) balance--;
-        } while (balance && i < words.length);
-      }
-    } else if (ps && /^\$[\w:]+$/.test(word) && words[i + 1] === '=') i += 2;
+    } else if (ps && controls.test(word)) i++;
+    else if (ps && /^\$[\w:]+$/.test(word) && words[i + 1] === '=') i += 2;
     else if (ps && /^\$[\w:]+=/.test(word)) {
       words[i] = word.slice(word.indexOf('=') + 1);
       if (!words[i]) i++;
@@ -208,6 +248,9 @@ function unwrap(words, ps, state, env) {
       while (words[i]?.startsWith('-')) {
         const flag = words[i++];
         if (flag === '--') break;
+        // A lookup runs nothing. Keep any surrounding group's closing marker.
+        if (wrapper === 'command' && /^-p*[vV][pvV]*$/.test(flag))
+          return { args: words.slice(i).filter(w => w === OPEN || w === CLOSE), cwd: state.here };
         if (wrapper === 'env' && /^(?:-C|--chdir)$/.test(flag)) directory = words[i++] || '';
         else if (wrapper === 'env' && flag.startsWith('--chdir=')) directory = flag.slice(8);
         else if (optionValue[wrapper]?.test(flag)) i++;
@@ -215,11 +258,11 @@ function unwrap(words, ps, state, env) {
       if (wrapper === 'timeout') i++; // duration
     } else break;
   }
-  const cwd = directory === undefined ? state.here : folder(state.here, directory, env);
+  const cwd = directory === undefined ? state.here : folder(state.here, directory, env, ps);
   return { args: words.slice(i), cwd };
 }
 
-function shellScript(name, args, bodies) {
+function shellScript(name, args, bodies, piped) {
   const ps = /^(powershell|pwsh)/i.test(name);
   const cmd = /^cmd/i.test(name);
   const tool = ps ? 'PowerShell' : 'Bash';
@@ -232,30 +275,32 @@ function shellScript(name, args, bodies) {
       if (!arg.startsWith('-')) return { tool, text: args.slice(i).join(' ') };
       if (/^-(executionpolicy|inputformat|outputformat|windowstyle|workingdirectory|version)$/i.test(arg)) i++;
     } else if (cmd && /^\/\/?c$/i.test(arg)) return { tool, text: args.slice(i + 1).join(' ') };
+    else if (!cmd && arg === '<<<') return { tool, text: args[i + 1] };
+    else if (!cmd && /^(?:[-+][oO]|--rcfile|--init-file)$/.test(arg)) i++;
     else if (!cmd && /^-[a-z]*c[a-z]*$/.test(arg)) return { tool, text: args[i + 1] };
-    else if (!cmd && !arg.startsWith('-')) break;
+    else if (!cmd && !arg.startsWith('-')) return {};
   }
-  return {};
+  return ps || cmd ? {} : { tool, text: piped };
 }
 
 // Start-Process receives a program plus an optional string or array of arguments.
 function startProcess(args, cwd, env) {
   const rest = [];
   for (let i = 1; i < args.length; i++) {
-    if (/^-WorkingDirectory$/i.test(args[i])) cwd = folder(cwd, args[++i], env);
+    if (/^-WorkingDirectory$/i.test(args[i])) cwd = folder(cwd, args[++i], env, true);
     else if (!/^-(FilePath|ArgumentList|Wait|NoNewWindow|PassThru)$/i.test(args[i])) rest.push(args[i]);
   }
   const program = rest.shift() || '';
   return { cwd, args: [program, ...rest.join(' ').split(/[\s,]+/).filter(Boolean)] };
 }
 
-function checkInstall(args, cwd, start, here, { project, env }) {
+function checkInstall(args, cwd, start, here, { project, env }, ps) {
   // npm exec -- passes arguments, not a new shell program. Keep a quoted
   // example in one word and apply the outer prefix before the inner one.
   for (let depth = 0; depth <= 5 && args.length; depth++) {
     const step = install(args);
     if (!step) break;
-    if (step.directory !== undefined) cwd = folder(cwd, step.directory, env);
+    if (step.directory !== undefined) cwd = folder(cwd, step.directory, env, ps);
     if (step.nested) {
       args = step.nested;
       continue;
@@ -272,14 +317,19 @@ function checkInstall(args, cwd, start, here, { project, env }) {
   return null;
 }
 
-function inspect(command, tool, start, context, depth = 0) {
+function inspect(command, tool, start, context, depth = 0, fallback = start) {
   if (depth > 5 || !command) return null;
   const { env } = context;
   const ps = /powershell/i.test(tool);
   const bodies = [];
-  const state = { here: start, stack: [], groups: [] };
-  const nested = (text, shell, cwd) => inspect(text, shell, cwd, context, depth + 1);
-  for (const { w, sub } of steps(command, tool, ps, bodies)) {
+  // A failed move can leave the shell in the last known folder, even when
+  // it has already moved away from the starting point.
+  const state = { here: start, last: fallback, stack: [], groups: [] };
+  const nested = (text, shell, cwd) => inspect(text, shell, cwd, context, depth + 1, cwd || state.last);
+  let output;
+  for (const { w, sub, pipeIn } of steps(command, tool, ps, bodies)) {
+    const piped = pipeIn ? output : undefined;
+    output = undefined;
     for (const text of sub) {
       const why = nested(unmark(text), tool, state.here);
       if (why) return why;
@@ -302,24 +352,29 @@ function inspect(command, tool, start, context, depth = 0) {
         if (why) return why;
       }
     }
-    if (ps && /^Start-Process$/i.test(args[0])) ({ args, cwd } = startProcess(args, cwd, env));
+    if (ps && /^(Start-Process|saps)$/i.test(args[0])) ({ args, cwd } = startProcess(args, cwd, env));
     const name = basename(args[0] || '');
     if (/^(cd|chdir|pushd|push-location|set-location|sl)$/i.test(name)) {
       if (/^push/i.test(name)) state.stack.push(cwd);
-      state.here = folder(cwd, args.slice(1).find(x => !/^(--|-path|-literalpath|\/d)$/i.test(x)), env);
+      state.here = folder(cwd, args.slice(1).find(x => !/^(--|-path|-literalpath|\/d)$/i.test(x)), env, ps);
     } else if (/^(popd|pop-location)$/i.test(name)) {
       state.here = state.stack.pop() || null;
+    } else if (name === 'echo') {
+      output = args.slice(1).join(' ');
+    } else if (name === 'cat' && args.length === 2 && args[1].startsWith(DOC)) {
+      output = bodies[Number(args[1].slice(1))];
     } else if (/^(bash|sh|pwsh|powershell|cmd)(\.exe)?$/i.test(name)) {
-      const script = shellScript(name, args, bodies);
+      const script = shellScript(name, args, bodies, piped);
       const why = nested(script.text, script.tool, cwd);
       if (why) return why;
     } else if (/^(eval|Invoke-Expression|iex)$/i.test(name)) {
       const why = nested(args.slice(1).join(' '), tool, cwd);
       if (why) return why;
     } else if (name) {
-      const why = checkInstall(args, cwd, start, state.here, context);
+      const why = checkInstall(args, cwd, start, state.last, context, ps);
       if (why) return why;
     }
+    if (state.here) state.last = state.here;
     while (close-- > 0 && state.groups.length) Object.assign(state, state.groups.pop());
   }
   return null;
@@ -330,8 +385,8 @@ export function refusal(input, env = process.env) {
   if (typeof command !== 'string' || !/(npm|yarn)/i.test(command)) return null;
   if (input.tool_name && !/^(Bash|PowerShell)$/i.test(input.tool_name)) return null;
   try {
-    const project = folder(null, env.CLAUDE_PROJECT_DIR, env);
-    return inspect(command, input.tool_name, folder(null, input.cwd, env) || project, { project, env });
+    const project = literalFolder(null, env.CLAUDE_PROJECT_DIR);
+    return inspect(command, input.tool_name, literalFolder(null, input.cwd) || project, { project, env });
   } catch { return null; } // Unreadable input or filesystem: let the shell run.
 }
 
