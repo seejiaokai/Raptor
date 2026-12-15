@@ -1,4 +1,4 @@
-# "N new" as A by detail — the design, revised (his D4073, D4074)
+# "N new" as A by detail — the design, revised (his D4073, D4074, D4076, D4077, D4079)
 
 Revised 15 Dec 26 by a fresh Fable helper (Fable 5.2) for chat 414, from the brief `D:/raptor-work/414/design/brief.md`.
 It replaces the first design in `raptor-port/docs/superpowers/briefs/2026-12-15-c406-by-detail/design/design.md`. Read
@@ -37,12 +37,34 @@ lines, an empty tab reads "Nothing new to you on ‹day›.", and the button is 
 `ui/oilsign.ts` line 61 and `state/changelines.ts` line 628 (**checked:** neither a signature's line nor the publish
 line carries a key). **Not checked:** which tab the window opens on. Nothing was run.
 
+**Revised a fifth time, 16 Dec 26, for his D4079** (a fresh Fable helper, for chat 418). His answer to P2 (this
+design's Q4 case) was "B": Hex adds a remark to Ranger's Tuesday meeting; Saber, before seeing it, moves the meeting to
+Thursday herself. **The new count follows the meeting — Thursday "1 new", Tuesday nothing.** His reason: Thursday is
+where the meeting now is. It replaces the "day it was made for" part of D4049 (15 Dec), whose signature part stands as
+D4076 narrowed it. Still worked out from the history lines alone, nothing saved, never the live schedule (D4073).
+Changed for it: §1, §2 (the line on days), **§3.1 (rewritten, with a new part "Where an input is now")**, §3.2, §3.4,
+§3.5, §4, §6.1, **§6.3 (rewritten)**, §7.1, §7.2, §7.3, §9, §10, §11 (cases 19 and 35, and the new 59–67), §12 (Q4
+answered, kept for the record; the opening and closing lines) and §13 (a new part — what D4079 leaves open, R12 to R24
+and two questions, J1 and J2). Opened for it: D4079's full row (its rule cell was still being written);
+`state/changelines.ts inputLines` (**checked:** every change of an input's days through the envelope writes one
+"dates" line, `pl: inp:<iid>:dates`, carrying the days after as `date`–`end` and the days before as `wdate`–`wend`;
+every other line of the input carries the days it covered when the line was written as `date`–`end`; a delete's line
+carries the days it had) and its Leave War writer (**checked:** a move on the war writes one line marked
+`fld: 'moved'` with the new record's id first in `iids`, the days reached as `date`–`end` / `days` and the days left
+as `wdate`–`wend` / `wdays`; a move there can re-file the leave under a new id); `engine/editlog.ts rowTouches`,
+`elogInputDays`, `elogRowsForDates` (**checked:** the window's list reads the live inputs to list an input's detail
+lines on the days it covers now); `ui/histbubble.ts storyOf`, `seatInputLines`, `refreshHistDots` (**checked:** an
+input's row shows, and is dotted by, only the lines whose own dates touch the row's day, found by the input's present
+id). **Not checked:** whether any door changes an input's days without going through that envelope; the planning
+calendar's request lines. Nothing was run.
+
 **What changed against the first design, in short**
 - His D4074: your own later change never settles someone else's. §3.6 is gone whole, and with it every settle key,
   every "set by you" test, the input's start-and-end split (§5.3) and the plan wall.
 - Undo and Redo are judged line by line (§3.5), and an Undo then a Redo of a change you had seen now counts.
 - The count pairs a move itself, by the man and the day (§3.2). It no longer borrows the window's pairing.
-- The window's list stays as built. Only its NEW mark follows the line's own day (§6.3).
+- The window's list stays as built, save one widening. Its NEW mark follows the count's own day test: the line's own
+  day, and for an input's line the day the input is on now (§6.3, D4079).
 - Nothing is built ahead of his open answers (§6.2, §8.4). §3.7 was one of them; it is settled since by D4076.
 - The build order is new: every step ends building and green (`build-plan.md`).
 
@@ -85,7 +107,9 @@ day has someone else touched?**
      back. Only "Mark all as seen" does (D4074) — save a publish, which stops the signatures it used counting
      (D4076);**
    - your own changes never count for you;
-   - a change counts on the day written on its own line (D4049).
+   - **a change to an input — a meeting, a leave — counts on the day the input is on now: it follows the input
+     through every later move, whoever moved it, you included (D4079). The move is read from the history's own lines.
+     Any other change counts on the day written on its own line.**
 5. The changes window lists every line the count rests on as new, so "Mark all as seen" always brings the count to
    nothing (D4047, D4073).
 6. **The publish and the signatures it used are never new to anyone: never marked NEW, never under "New to you",
@@ -112,7 +136,8 @@ A line gives:
 
 There is no settle key any more (D4074).
 
-All addresses are per calendar day: the count for a day uses the lines that touch that day (`rowTouches`).
+All addresses are per calendar day: the count for a day uses the lines that are on that day by §3.1's test — the
+line's own dates (`rowTouches`), and for an input's line the days the input is on now (D4079).
 
 The table is read **top to bottom, the first row that fits wins**. The order matters and is part of the design: the
 marked kinds come before the plain typed box, so a note made public is never read as its words (Astra 4), and "whose"
@@ -173,9 +198,61 @@ seen; **seen** if someone else made it and you have. A line made by no person is
 
 ### 3.1 Which lines are in play on a day
 
-A line is on day D when `rowTouches(line, D)` — the dates stored on the line itself, both spans of a line that moved
-(D4049's reading: "the dates stored on the change's own line"). The heading counts by this test, and the window marks a
-line NEW by this same test (§6.3). A line spanning several days is in play on each.
+**One test says whether a line is on day D. The heading counts by it, the window marks a line NEW by it, and an
+input's row is dotted and its bubble filled by it (§6.1, §6.3) — so the four always agree.**
+
+- **A line that is not an input's** (every row of §2 but 10 and 12–15): on D when `rowTouches(line, D)` — the dates
+  stored on the line itself, both spans of a line that moved. This is the old reading of D4049 ("the dates stored on
+  the change's own line"), and it stands for these lines (§10, reading 16).
+- **An input's line** (rows 10, 12, 13, 14, 15 — its remark, times, title, a man added or taken off, "whose", its own
+  "added" line): on D when the input is on D **now** — his D4079. "Now" is worked out from the lines, below.
+- A line spanning several days is in play on each.
+
+#### Where an input is now — from the lines alone (D4079)
+
+No input is read from the schedule or the Inputs list. The pass reads the history's own lines:
+
+1. **Which lines show a move — a "move line".** Two kinds, and no other:
+   - the input's **dates line** — `pl` is `inp:<iid>:dates`. It carries the days the input covers after the change
+     (`date`–`end`) and the days it covered before (`wdate`–`wend`) **(checked:** `changelines.ts inputLines`**)**;
+   - the Leave War's **moved line** — `fld` is `moved` with `iid` set. It carries the days reached (`days`, else
+     `date`–`end`) and the days left (`wdays`, else `wdate`–`wend`) **(checked)**.
+   A move line is read **whoever made it — you included — seen or not.** It is a marker here, as a publish line is in
+   §3.7; your own lines are still never in E.
+2. **A move line counts as a move only while its step stands** — it has no Undo line, or the latest Undo or Redo line
+   naming its step is a Redo. An undone move puts the input back, so it is skipped; redone, it is read again.
+3. **Where a line L of the input is now:** take the **latest standing move line of that input that comes after L** in
+   the history's order. L is on the days that move line says the input covers after it. If there is none, L is on its
+   own `date`–`end` — the days the input covered when L was written **(checked:** every input line carries them**)**.
+   So several moves in a row need no chain: the last standing one says where the input is.
+4. **A move line's own two halves.** The days it **reached** follow the input like any other line of it (rule 3). The
+   days it **left** stay where they are — that day did lose the input. So when someone else moves a meeting from
+   Tuesday to Thursday, Tuesday and Thursday each read 1, as before (case 40); if it is then moved on to Friday, the
+   move reads on Tuesday and Friday.
+5. **Across weeks.** The loaded history holds every week's lines (the newest 2,000), so a move to another week is
+   followed the same way. The change counts in the week the input is in now and shows nothing in the week it left.
+6. **The input deleted after the change.** A delete is not a move and names no new day. The line stays where rule 3
+   puts it: **the day the input was last on.** (If someone else deleted it and you have not seen that, everything of
+   the input folds into the one "gone" detail on that same day — §3.4.)
+7. **A Leave War move that re-files the leave under a new id.** The moved line names the new record first and the old
+   ones after it (`iids`). All the ids one such line names are read as **one input from then on**, on the days that
+   line reached. So a remark on the old record follows the leave to its new days.
+
+Worked through (Hex's line unseen by Saber each time):
+- Hex adds a remark to Ranger's Tuesday meeting; Saber moves it to Thursday → Thursday 1, Tuesday nothing (his P2).
+- …Saber then moves it on to Friday → Friday 1; Tuesday and Thursday nothing.
+- …the meeting is moved to next Monday → this week nothing for it; next week's Monday 1.
+- …Saber then deletes the meeting on Thursday → Thursday 1 (D4074: her delete settles nothing).
+- Hex adds the remark and moves the meeting to Thursday himself → Thursday 1 (the meeting, once — its remark and its
+  arrival), Tuesday 1 (it left), the week 1.
+- Saber moves it to Thursday and presses Undo → Tuesday 1 again, Thursday nothing.
+- Saber had pressed "Mark all as seen" on Tuesday before moving it → nothing anywhere: a seen line stays seen
+  wherever the input goes.
+
+**Readings in this part — Fable's, none of them his rule (§13, R12 to R19):** which lines are move lines (1); an undone
+move (2); every line of the input follows, its "added" line too (3); the two halves of a move line (4); a change of
+dates that is not a move — a meeting made longer or shorter — follows the same way (3); the deleted input (6); the
+Leave War's new id, and a leave that is split (7). D4079's own case is one remark and one move by the person looking.
 
 Step A works out, per day, the set **E** of lines that count:
 - your own lines: never in E;
@@ -227,6 +304,8 @@ Worked through:
 - A man moved A → B → C → the two moves share `m:B|man` → 1.
 - A man taken off MET, and five minutes later put on SODB → paired, 1, as pending reads it. The window lists two lines.
 - A man moved to another day: his lines are on two days, so nothing pairs — one on each day (D109).
+- A leg from an input's people line is paired on the day that line is on now (§3.1, D4079): Hex puts Pike into
+  Ranger's Tuesday meeting and Saber moves the meeting to Thursday → Pike's leg is Thursday's.
 
 **This closes gap 7:** the window lists a move under both items, and the count reads 1.
 
@@ -267,7 +346,8 @@ For each input `<iid>` with lines in E on the day (rows 13, 14, 15):
 So a meeting re-timed and re-worded is 1; with one man added, 2; a meeting filed for four, 1. Its row on the schedule is
 the input itself (a time or remark typed on the row writes the input's own line — D739), so it is counted with it.
 
-An input covering several days counts 1 on each day it covers and once in the week's number.
+An input covering several days counts 1 on each day it covers **now** (§3.1, D4079) and once in the week's number. A
+day it no longer covers shows nothing for it, unless a move line of someone else's left that day (§3.1, rule 4).
 
 A puck put on or taken off an input's row writes the input's own people line (row 12), not a line on the row's place
 (D755) — **(not checked in the write path;** the plan has the builder prove it with a test, Opus 7**)**. If one such line
@@ -295,6 +375,12 @@ it, the line does not count — though D4073's words are that a change and its U
 How it can happen: Hex's step changes Tuesday only, but his Undo's line covers Monday and Tuesday; Saber marks
 Monday's window, which marks that Undo line. Tuesday then shows nothing: the change is undone, and the day is as she
 last knew it. Told to him as Q8.
+
+**An input's line that has followed its input (D4079; Fable's reading, R20).** L is judged on the day it is on now
+(§3.1). Its events are every Undo or Redo line that names L's step, whatever dates those lines carry — they go with L.
+Hex adds a remark on Tuesday, Saber moves the meeting to Thursday, Hex presses Undo on his remark, none of it seen by
+her before: Thursday shows nothing (a change and its Undo she saw neither of). Had she marked the remark seen first:
+Thursday 1.
 
 A line that counts goes into E and is filed, paired, folded and joined like any other. So a seen step with two details,
 then undone, reads 2.
@@ -447,7 +533,8 @@ Not a question:
 | `step`, `rv`, `steps` | **Stay** | §3.5 reads them. |
 | The whole old count in `changesmodel.ts`: `netRows`, `netAll`, `undoneSteps`, `signLine`, `publishVer`, `withdrawVer`, `isPubSwitch`, and the block "what you last knew against what stands now" (`Place`, `Op`, `newPlaces`, `liveCell`, `owners`, `membership`, `unitsOf`, `freshOf`, the `shownBoxes` / `storedBoxes` memo) | **Goes** | D4073 replaces the count; no fifth fix round. The new count reads no live cell, no warning list, no sign-off box. |
 | The plain net count (`dayCounts().all`, `chgDayCounts().all`) | **Goes with it.** Nothing on screen reads it **(checked:** the only callers outside tests are `chgDayNew`, `chgDayHasLines`, `weekNew`, `dayFresh` and the tag**)** | No heading shows a plain count since D3501. Left in, it is a second count nobody sees, and it needs the old machinery kept alive. The host may hold this; the plan says how. |
-| `elogInputDays`, `inputDetail`, `elogRowsForDates`' rule "an input's detail lines show on the days it covers now", `chgDayHasLines` | **Stay, unchanged** (the first design removed them) | D4073 changes the heading's count alone. The window's list stays as built; only NEW becomes day-true (§6.3). The tests that keep two squadrons' inputs apart through these stay too (Astra 9). |
+| `elogInputDays`, `inputDetail`, `elogRowsForDates`' rule "an input's detail lines show on the days it covers now", `chgDayHasLines` | **Stay, unchanged** (the first design removed them) | D4073 changes the heading's count alone. The window's list stays as built, save one widening made beside it, not in these helpers: a day's list also holds any line the count puts on that day (§6.3, D4079). NEW goes by the count's own day test. The tests that keep two squadrons' inputs apart through these stay too (Astra 9). |
+| The History bubble's and the gold dot's day test for an input's row (`histbubble.ts storyOf`, `seatInputLines`, `refreshHistDots` — "the line's own dates touch the row's day", found by the input's present id) | **Changes** — they ask §3.1's one test, and find an input's lines by all the ids a Leave War move joined | D4079: the heading, the window, the dot and the bubble must agree. Today the meeting's Thursday row would not show Hex's Tuesday remark. |
 | The window's paired-move line (`linesOf`), items, groups, "Group by: Item / Who", the gold dots | **Stay, unchanged** | The same. The count has its own pairing (§3.2), so nothing is shared and nothing imports in a circle (Opus 5, Fable 2). |
 | D4048's reading "the built test of one Undo over two days becomes one acknowledgement (D338 (5))" | **Dropped, by name** | See §10, reading 3. The built tests already expect each day cleared by its own window **(checked:** `changes-fresh.test.ts`, "C01"**)**. |
 | D3955 and every test and comment that holds it | **Rewritten** — `build-plan.md` step 3 names each | Replaced by D4074. |
@@ -590,12 +677,22 @@ counts.
   carry no key **(checked:** `oilsign.ts` 61, `changelines.ts` 628**)**, so no box of the day gets a dot or a bubble
   from them; and the bubble asks of no line whether it is new **(checked:** `histbubble.ts` has no such test**)**. Any
   surface that later asks "is this line new" asks the one test, never the bookmark by itself.
+- **An input's own row — its gold dot and its bubble — follows the input (D4079).** Today the row of a meeting shows,
+  and is dotted by, only the lines whose own dates touch the row's day **(checked:** `histbubble.ts storyOf`,
+  `refreshHistDots`, `seatInputLines`**)**. So after P2's move the meeting's Thursday row would not tell Hex's remark,
+  while Thursday's heading counts it and the window's tap lands on that row. The build makes the three ask §3.1's one
+  test: a line of the input is told on the row's day when it is on that day **now**. The meeting's Thursday row is
+  dotted, and its bubble tells Hex's remark and Saber's move; a man Hex put into the meeting has his line on his puck
+  there. Nothing on Tuesday can show it — the meeting has no row there any more. The lines are found by every id a
+  Leave War move joined (§3.1, rule 7), so a re-filed leave keeps its story. Fable's reading, R22.
 - **The admin's clock on Edit Schedule:** the lines that count on any day of the loaded week, taken together and
   grouped once — a line or an input covering several days counts once there. It is worked out from the days' own
   answers, never by running §3.5 again over the week as if it were one long day (Astra 1's second case: a move seen,
   undone, one day marked, redone — the day reads 1 and so does the week).
 - The "OG" tag on a puck (D172): worn where a counted line put that man on that place — a fixed seat by its key, a
-  list by `<list>|<man>`. As today, whether the puck still holds that man is checked as the puck is drawn. Your own
+  list by `<list>|<man>`. For a man someone put into an input, the tag follows the input with the count: Hex puts Pike
+  into Ranger's Tuesday meeting, Saber moves it to Thursday — Pike's puck on the Thursday row wears it (D4079 as
+  read, R23). As today, whether the puck still holds that man is checked as the puck is drawn. Your own
   change does not take the tag off a puck someone else changed (D4074's reading): Tally's puck in MASS BRIEF keeps its
   tag after Saber adds Viper beside him. **Reading (the agent's):** the check as the puck is drawn is not "reading the
   live schedule to work out the count", which reads nothing live.
@@ -618,24 +715,38 @@ counts.
   lines on one detail (case 1: 1 against 5), which is Q1 itself; and a change and its Undo that cancel (case 6:
   nothing against 2) — §13, R10.
 
-### 6.3 Gap 11 — the heading and the window agree on the day of a new line
+### 6.3 Gap 11 — the heading and the window agree on the day of a new line (rewritten for D4079)
 
-Today the window also lists an input's detail lines on the days the input covers **now**. D4049 rules the day a change
-shows **as new**: the day on its own line.
+His D4049 ruled the day a change shows **as new**: the day it was made for, read then as the dates on its own line.
+**His D4079 replaces that for an input:** the change is new on the day the input is on **now**. For every other line
+the line's own dates still say the day.
 
-**The list stays as built. Only the NEW mark changes** (Fable 6, Opus 10; the first design cut the list instead):
-a line wears NEW in a day's window only when it is unseen **and touches that day** by `rowTouches` — **and is not a
-spent line (D4077, §3.7)**. The "New to you" tab lists the lines that wear NEW, so it too follows the line's own day.
+**The NEW mark asks §3.1's one test.** A line wears NEW in a day's window only when it is unseen, **is on that day by
+§3.1** — its own dates, or for an input's line the days the input is on now — **and is not a spent line (D4077,
+§3.7)**. The "New to you" tab lists the lines that wear NEW. The heading counts by the same test, so the two cannot
+disagree on the day.
 
-- Hex adds a remark to Ranger's Tuesday meeting; Saber moves it to Thursday. Tuesday: "1 new"; its window lists Hex's
-  remark as NEW, and Saber's move. Thursday: nothing new; "All changes" there still lists the remark and the move, the
-  remark without NEW; "New to you" there lists nothing. A tap on the Tuesday line goes to the meeting on Thursday.
-- Pressing "Mark all as seen" on Thursday does not mark the remark — it was not listed as new there. Tuesday's does.
-- `chgDayHasLines` (whether the History button shows) is unchanged.
-- The History bubble already goes by the line's own dates **(checked:** `histbubble.ts` tests each line with
-  `rowTouches`**)** — nothing to change, one test to pin it.
+**The list stays as built, with one widening.** Today a day's list holds every line whose own dates touch the day, and
+an input's detail lines on the days the live input covers now. The build adds: **any line §3.1 puts on that day.**
+Nearly always that adds nothing — the two rules name the same days. It matters where the live input cannot be found:
+an input moved and then deleted (its lines are dated the day they were made for, and the count puts them on the day it
+was last on). Without it the heading could count a line its own window does not list, and "Mark all as seen" could not
+clear it (§7.2). Nothing is ever taken off a list.
 
-This is a reading; he is told it as Q4 (§12).
+His P2, on each surface:
+- **Thursday:** "1 new". Its window lists Hex's remark as NEW and Saber's move; "New to you" lists the remark.
+  Pressing "Mark all as seen" there clears it. A tap on the remark goes to the meeting's row, which is dotted and
+  whose bubble tells the remark (§6.1).
+- **Tuesday:** nothing new. **Its "All changes" still lists Hex's remark, without NEW, and Saber's move; its "New to
+  you" lists neither.** The list is as built — the remark's own dates are Tuesday's — so Tuesday's history still says
+  what was done to the meeting while it stood there. Pressing "Mark all as seen" on Tuesday does not mark the remark:
+  it was not listed as new there. A tap on it goes to the meeting on Thursday. **This is Fable's reading (R21) and
+  goes to him as J1:** the other way is to take the remark off Tuesday's list, so it moves with the meeting.
+- The week's window lists the remark once, NEW, under the meeting.
+- `chgDayHasLines` (whether the History button shows) is unchanged: Tuesday still has lines, so its History button
+  stays.
+
+Q4 of §12 is answered by D4079 and kept there for the record.
 
 ---
 
@@ -681,20 +792,29 @@ says (D4076).
   way a day can differ with nothing new shown; put to him as Q7;**
 - the 2,000-line limit (§8.1);
 - a Quals change shows on the day it was made, not on the days whose pucks it changes (§8.3);
+- **only an input follows its own moves (D4079).** A change to a calendar note that someone then moves to another day
+  stays on the day it was made for; it is still counted, on that day (§13, R24; J2);
+- **a change of an input's days that wrote no dates line** would leave its earlier lines on the old day — counted, on
+  the wrong day. None is known; §5.2's checker asks a line of every command on every day it changed, which covers a
+  move's two days;
 - a change made on another saved plan of the same day is listed and counted on that day, but the line does not say
   which plan (it never hides; it may puzzle);
 - two devices' clocks, at the database step (§8.2).
 
 ### 7.2 "Mark all as seen" always clears
 
-1. The heading's count for a day rests only on lines that touch that day by `rowTouches`. The window's "New to you" tab
-   for that day lists exactly the unseen lines that touch it by the same function, less the spent lines (§6.3, D4077)
-   — every one, because the window's list holds every line that touches the day, and more. "Unseen" below means
+1. The heading's count for a day rests only on lines that are on that day by §3.1's test — a line's own dates, or
+   for an input's line the days the input is on now (D4079). The window's "New to you" tab for that day lists exactly
+   the unseen lines that are on it by the same function, less the spent lines (§6.3, D4077) — every one, because the
+   window's list holds every line whose dates touch the day, and every line §3.1 puts on it (§6.3's widening). "Unseen" below means
    unseen and not spent: a spent line is read as seen by everyone (§3.7).
 2. Every counted detail needs at least one **unseen** line on that day:
    - a line in E that is itself unseen is that line;
    - a seen line is in E only while an Undo or Redo line of its step, on that day, later than the latest event you
-     saw, is unseen (§3.5);
+     saw, is unseen (§3.5) — for an input's line that has followed its input, the Undo or Redo line goes with it, and
+     the window lists it on that day with the line it plays (the built list already takes an Undo's line with the
+     input's detail it plays — **not checked for a moved input;** the plan's T-D12 proves it, and if it fails the
+     widening takes those lines too);
    - an Undo or Redo group with no change line counts only while it holds an unseen line on that day.
 3. The button marks every unseen line the tab lists, by the line's own identity. A line arriving between the drawing
    and the press is not marked and shows as new afterwards — correct.
@@ -734,6 +854,8 @@ the week's count is made of the days' own counted lines, and the week's press ma
 | A seen step with two details, then undone | 2, over one listed line (the Undo) | Two details went back. See Q1. |
 | A man put on a seat, then moved on, then taken off that second seat by hand | 1 or 2 by the order of the lines | Pairing is by the man's lines in order (§3.2). Never nothing. |
 | A Blue/Red answer made on a week not on screen, then its wave removed | 2 | The writer could not find the wave to mark it (§5.4). |
+| Hex extends a Tue–Thu meeting back to Monday; Saber then extends it to Friday | 1 on Friday too, a day Hex's change never reached | D4079 as read (R16): the change is on every day the meeting covers now. |
+| Hex changes a meeting's remark; Saber moves it to Thursday and then deletes it | 1 on Thursday, on a thing she removed | D4074, and D4079 as read (R17): the day it was last on. |
 
 **Low** (the heading says less — never nothing):
 
@@ -750,6 +872,8 @@ the week's count is made of the days' own counted lines, and the week's press ma
 | A step that changed one day, whose Undo line also covers a neighbouring day you marked: you saw the Undo, never the change | nothing — and nothing differs | The agent's reading (§3.5; Q8). |
 | A box signed, cleared and signed again, then the day published | nothing for that box | The box is one detail and the publish used it (§3.7, R2). Fable's reading. |
 | A publish you had seen; then its Undo and its Redo, neither seen | nothing, where Q3's rule gives any other change 1 | A publish that stands counts nothing (D4076). Fable's reading, R6. |
+| Hex changes a remark on a leave of Monday to Thursday; on the Leave War the Thursday is moved to Friday and the rest stays | 1 on Friday only — nothing on Monday to Wednesday, where the rest of the leave still stands | The moved line's ids are read as one input on the days it reached (§3.1, rule 7). Fable's reading, R18. Never nothing. |
+| Hex changes a meeting's remark; the meeting is moved to another week | nothing in the week on screen; 1 in the week it is in now | D4079: the count follows the meeting (R19). The clock on this week does not show it. |
 
 **Nothing, by his ruling — not a limit:** four boxes signed and the day published (D4076). The first two revisions of
 this design read 5 here, and Q2's first recommendation read 1. By D4077 the window shows nothing new there either.
@@ -825,6 +949,10 @@ way — the Logic change writing a line on each day whose signatures it empties 
   on every pass. So the bookmark steps over a spent line as it already steps over your own lines. That is safe
   because spent is for good: a publish line is always spent, and a used signature stays used (§3.7). Nothing is saved
   for a spent line, and nothing extra for the count.
+- **Following an input (D4079).** One more map made in the same pass, from the lines: for each input, its standing
+  move lines in order, with the ids a Leave War move joined. Placing a line is one look-up — the last standing move
+  after it. No input is read from the store, so the count's key needs nothing new: a move writes a line, and a line
+  changes the history's numbers. The bubble and the dots ask the same map.
 - **Size.** 2,000 lines, a handful of map and set operations each. Earlier estimates (well under a few milliseconds)
   were not phone measurements. The plan's cost test gates on **work done** — how many lines were filed, and that a
   second read files none — not on a stopwatch, which wobbles on GitHub's machines (Opus 11); it prints the time, and
@@ -849,14 +977,16 @@ way — the Logic change writing a line on each day whose signatures it empties 
 | Change + own Undo: nothing only if you saw neither; an Undo or Redo of a seen change counts | D4073, D3466, D3462 |
 | Your own later change settles nothing; only "Mark all as seen" does — save your own publish, for the signatures it used | **D4074** (replacing D3955; narrowing D4049, D4073, D3466), as D4076 narrowed it |
 | Your own change someone else puts back: 1 | D3954, D3466 |
-| A change shows as new on the day it was made for, even if the input moves | D4049 |
-| "The day it was made for" is the dates stored on the change's own line | **the agent's reading**, recorded as such in D4049's own row — reading 16 below |
+| A change to an input shows as new on the day the input is on now — it follows the input through later moves | **D4079** (16 Dec 26, his P2 "B"; replacing the "day it was made for" part of D4049, whose signature part stands) |
+| "Where the input is now" is read from the history's own move lines, never from the schedule | D4073 (lines only); how — **Fable's readings**, R12 to R19 of §13 |
+| Any other change shows on the dates stored on its own line | **the agent's reading** of D4049, recorded as such in its row — reading 16 below, now for lines that are not an input's |
 | Opening marks nothing; the button marks what the window lists as new, for you alone | D4047, as D4077 narrowed it (a spent line is never listed as new) |
 | The publish and the signatures it used are never NEW and never in "New to you"; "All changes" lists them; your own publish does the same for the signatures it used | **D4077** (narrowing D170 and D4047; answering K1; replacing reading R5) |
 | A publish counts nothing; the signatures it used stop counting, your own publish included; other unseen changes still count; an Unpublish before you look reads 1 | **D4076** (replacing D3957; narrowing D4049 and D4074; answering D4073's open total) |
 | Four signatures and a publish: nothing | **D4076** — his answer to Q2 |
 | The tab goes on counting lines | D3958 |
-| The window's list is not changed | D4073 ("changes the heading's count alone"), D3958 |
+| The window's list is not cut; one widening — a day's list also holds any line the count puts on that day | D4073 ("changes the heading's count alone"), D3958; D4047 (the button must be able to clear what the heading counts) |
+| An input's row — its dot, its bubble, the OG tag — goes by the same day test as the count | D4079 as read (R22, R23) |
 | The OG tag stands, and your own change does not take it off someone else's puck | D172; D4074's recorded reading |
 | Members count too, each their own | D3466, D170 |
 | A line naming no detail once; every omission gets a line | D4073 |
@@ -880,7 +1010,9 @@ way — the Logic change writing a line on each day whose signatures it empties 
 6. A published day with nothing waiting uses this same count (§6.1). Told.
 7. A mark on a line already written is not "saving something extra" (§5.4). Told.
 8. The OG tag checking the puck it is drawn on is not a live read by the count (§6.1). Told.
-9. The window's list stays as built and only NEW follows the line's own day (§6.3) — **Q4** (Fable 6, Opus 10).
+9. **Changed by D4079.** It read: the window's list stays as built and only NEW follows the line's own day — Q4
+   (Fable 6, Opus 10). He answered P2 with "B": NEW follows the input. What is left of it is R21 (§13): the day the
+   input left still lists the line, without NEW — **J1**.
 10. **Settled by D4076 — no longer a reading.** You publish a day Hex signed: his four signatures stop counting
     (§3.7). This was Q6, and the design's own answer had been "4 new".
 11. A wholesale change — a plan switched in, a template, a version loaded — takes the other lines of its own step with
@@ -893,7 +1025,8 @@ way — the Logic change writing a line on each day whose signatures it empties 
 15. **Settled by D4076 — no longer a reading.** Four signatures then a publish count nothing. This was Q2; the
     build's default had been 5.
 16. "The day a change was made for" is the dates stored on the change's own line (§3.1). Already recorded as the
-    agent's reading in D4049's row, and told to him then. Told again with the design.
+    agent's reading in D4049's row, and told to him then. **Narrowed by his D4079:** it no longer holds for an
+    input's line, which is on the day the input is on now. It stands for every other line.
 17. A change and its Undo, where you saw only the Undo, show nothing (§3.5) — against D4073's literal "cancel only if
     you saw neither" — **Q8**.
 18. A row you added yourself, then filled in by someone else, counts one for each detail they typed, not once as a
@@ -907,6 +1040,11 @@ way — the Logic change writing a line on each day whose signatures it empties 
 26. to 30. **The five readings D4077 brings — R7 to R11 of §13** (a used signature stays seen after an Unpublish or
     an Undo; a publish's own Undo and Redo lines are ordinary lines; an amendment's lines go the same way; where the
     tab and the heading still differ; the window opening on an empty tab). Each is Fable's.
+31. to 43. **The thirteen readings D4079 brings — R12 to R24 of §13** (which lines show a move; every line of the
+    input follows; a move line's two halves; an undone move; a meeting made longer or shorter; the input deleted
+    afterwards; a Leave War move under a new id, and a split leave; another week; a followed line's own Undo; the day
+    the input left still lists the line; the row's dot and bubble; the OG tag; only inputs follow). Each is Fable's.
+    Two go to him as questions: **J1** (R21) and **J2** (R24).
 
 ---
 
@@ -937,7 +1075,7 @@ change the first number, never the list). **Bold** rows are the ones D4074 or th
 | 16 | Hex files a meeting for four people | 1 (D736) | 1 | 1 | 1 |
 | **17** | **Hex changes the meeting's start; Saber, not having looked, changes only its end** | — | 1 (D4074; no start-and-end split needed) | 1 | 2 |
 | **18** | **Hex changes a line's start; Saber, not having looked, types her own start there** | — | **1** (was nothing; D4074) | 1, NEW | 2 |
-| **19** | **Hex adds a remark to Ranger's Tuesday meeting; Saber moves it to Thursday** | — | Tue 1, Thu nothing (D4049) | Tue 1; Thu 0 | Tue 2; **Thu 2, the remark without NEW** (Q4) |
+| **19** | **Hex adds a remark to Ranger's Tuesday meeting; Saber moves it to Thursday (his P2)** | — | **Thu 1, Tue nothing (D4079; was Tue 1, Thu nothing — D4049)** | **Thu 1; Tue 0** | Thu 2; **Tue 2, the remark without NEW** (R21; J1) |
 | 20 | Hex signs all four boxes | counted in neither | 4 | 4 | 4 |
 | 21 | Hex signs CUR CK, then clears it | — | 1 (D4049) | 2 | 2 |
 | **22** | **Hex signs four boxes and publishes** | — | **nothing — the heading shows ORIG and the History button (D4076; the earlier revisions read 5)** | **0 — "Nothing new to you on Monday.", the button greyed (D4077; the third revision read 5)** | 5, none NEW |
@@ -953,7 +1091,7 @@ change the first number, never the list). **Bold** rows are the ones D4074 or th
 | **32** | **Hex renames WAVE 1 and makes it a night wave on the Board; Saber types "WAVE 1" back on the week** | — | **1** (the first design: nothing) | 1 | 2 |
 | **33** | **Hex makes the programme notes public; Saber edits their words** | — | **1** (the first design: nothing) | 1 | 2 |
 | **34** | **Hex clears Monday's CUR CK; Saber signs Tuesday's CUR CK** | — | **Monday 1** (the first design: nothing) | Mon 1 | Mon 1, Tue 1 |
-| **35** | **Hex extends a Tue–Thu meeting back to Monday; Saber extends its end to Friday** | — | **Mon 1, Tue–Thu 1 each** (the first design: Monday nothing) | by day | by day |
+| **35** | **Hex extends a Tue–Thu meeting back to Monday; Saber extends its end to Friday** | — | **Mon to Fri 1 each — Friday too, where the meeting now is (D4079 as read, R16; was Mon 1, Tue–Thu 1 each)** | by day | by day |
 | **36** | **Hex's one step changes a start and a remark; Saber marks seen, types her own start; Hex presses Undo** | — | **2** — both details went back (if D148 lets the Undo through) | 1 (the Undo) | 4 |
 | **37** | **Hex drags Pike from one Tuesday meeting to another** | 1 (D109) | **1** (the first design: 2) | 2 | 2 |
 | **38** | **Hex swaps Bane and Viper between two programme crowds** | 2 (D109) | **2** (the first design: 4) | as many lines as the swap writes — not checked | the same |
@@ -977,6 +1115,15 @@ change the first number, never the list). **Bold** rows are the ones D4074 or th
 | **56** | **Hex signs four on Monday evening; Saber sees "4 new" and does not press the button; on Tuesday Hex publishes** | — | **4, then nothing (D4049, D4076)** | **4, then 0 — the four lines stop being NEW with no press (D4077)** | 4, then 5 |
 | **57** | **On a published day Hex changes a start, gets the amendment signed and publishes it (AL1)** | — | **1 — the changed start (R4)** | **1 — the changed start; the amendment's publish and its signatures never NEW (D4077 as read, R9)** | 6 |
 | **58** | **Hex signs four, publishes, presses Undo, then Redo; Saber saw none of it** | — | **nothing — the publish stands (R6)** | **2 — the Undo and the Redo, ordinary lines, NEW until marked; the button enabled (R8)** | 7 |
+| **59** | **Case 19, then Saber moves the meeting on, Thursday → Friday** | — | **Fri 1; Tue and Thu nothing (D4079)** | Fri 1; Tue 0; Thu 0 | Fri 3; Thu 2; Tue 2 — the remark without NEW on Tue (R21) |
+| **60** | **Hex adds a remark to Ranger's Friday meeting; Saber moves it to next Monday** | — | **this week nothing for it, the clock too; next week's Monday 1 (D4079, R19)** | this week 0; next Monday 1 | Fri 2, the remark without NEW; next Monday 2 |
+| **61** | **Case 19, then Saber deletes the meeting** | — | **Thu 1 — the day it was last on (R17; D4074); Tue nothing** | Thu 1 | Thu 3 — Thursday's list takes the remark by §6.3's widening; Tue 2 |
+| **62** | **Hex adds the remark and moves the meeting to Thursday himself** | — | **Thu 1 (the meeting, once), Tue 1 (it left), the week 1 (R14)** | Thu 2; Tue 1 (the move) | Thu 2; Tue 2 |
+| **63** | **Case 19, then Saber presses Undo on her move** | — | **Tue 1, Thu nothing — the meeting is back (R15)** | Tue 1; Thu 0 | by day |
+| **64** | **Saber marks Hex's remark seen on Tuesday, then moves the meeting to Thursday** | — | nothing anywhere — seen stays seen | 0 | Thu 2; Tue 2 |
+| **65** | **Hex puts Pike into Ranger's Tuesday meeting; Saber moves it to Thursday** | — | **Thu 1; Pike's puck on the Thursday row wears the OG tag (R23); Tue nothing** | Thu 1 | Thu 2; Tue 2 |
+| **66** | **Hex files a new meeting on Tuesday; Saber, not having looked, moves it to Thursday** | — | **Thu 1 — the new meeting (R13); Tue nothing** | Thu 1 | Thu 2; Tue 2 |
+| **67** | **Hex changes a remark on Ranger's Tuesday leave; on the Leave War Saber moves the leave to Thursday (a new record)** | — | **Thu 1 — the ids the moved line names are one input (R18); Tue nothing** | Thu 1 | by day |
 
 More, for the tests: a row added then deleted (1); a new wave with three lines added (1); an existing line cancelled
 then restored (1); an OIL item switched off and on (2); "Sign-offs cleared" after four signatures (5); Hex's change on
@@ -989,10 +1136,12 @@ an admin (the same numbers, his own bookmark).
 ## 12. Questions for him
 
 Eight were written. **Q2 and Q6 are answered by his D4076 (15 Dec 26)** and are kept below, marked, for the record.
-Six stay open: Q1, Q3, Q4, Q5, Q7, Q8 — and the words of the new history lines (§5.1). Three new ones that D4076
-brought are K1–K3 in §13; **K1 is answered by his D4077 (15 Dec 26)**, K2 and K3 stay open. Each is one decision, has a worked example, and does not depend on another. Astra rewords them before they
+**Q4's case is answered by his D4079 (16 Dec 26, P2 "B")** and is kept below, marked. Five stay open: Q1, Q3, Q5, Q7,
+Q8 — and the words of the new history lines (§5.1). Three new ones that D4076
+brought are K1–K3 in §13; **K1 is answered by his D4077 (15 Dec 26)**, K2 and K3 stay open. **Two new ones that D4079
+brings are J1 and J2 in §13.** Each is one decision, has a worked example, and does not depend on another. Astra rewords them before they
 reach him (D4038); each needs its picture on the real app (D853) — the host's step. Q1 and Q7 are open choices.
-Q3 to Q5 and Q8 are readings the reads said he must be told: the build follows the recommendation, and each is one
+Q3, Q5 and Q8 are readings the reads said he must be told: the build follows the recommendation, and each is one
 small change if he says otherwise.
 
 **Q1 — the number on the window's "New to you" tab.**
@@ -1041,7 +1190,17 @@ Redo. Bane is on SODB, exactly as Saber last saw.
   both lines.
 - B: nothing — the day is as she last saw it.
 
-**Q4 — an input moved to another day: what the window on its new day lists.**
+**Q4 — an input moved to another day: what the window on its new day lists. — ITS CASE ANSWERED 16 Dec 26 by D4079
+(his page's P2, "B"): the new count follows the meeting.**
+*His answer:* on his questions page this case came back as P2, asked of the count itself. He asked whether Thursday
+should also get a "new" — "Cus its a new input" — and who is looking, on which page (Saber, on Edit Schedule; the same
+count on the Scheduler Board and on View-only's working copy). The choices: A, as he ruled on 15 Dec (D4049) —
+Tuesday "1 new", Thursday nothing; **B (recommended) — Thursday "1 new", Tuesday nothing**; C — both days. He chose B.
+Told before he answered: the count follows the input through later moves, still worked out from the history lines
+alone; the move itself is not new to Saber, being her own; had Hex moved it, Thursday already shows new for her.
+Built as §3.1 "Where an input is now" and §6.3. So the question below no longer stands as written: Thursday's window
+lists Hex's remark **as NEW**. What is left of it is the mirror, on the day the meeting left — **J1 in §13.** The
+question as it was first written here, for the record:
 *When it happens:* whenever a meeting or leave is moved after someone else changed it — a few times a week.
 *Example:* Hex adds a remark to Ranger's Tuesday meeting. Saber, not having looked, moves the meeting to Thursday.
 Tuesday reads "1 new" and Thursday nothing, as you ruled (D4049).
@@ -1103,13 +1262,13 @@ opens Monday's window and presses "Mark all as seen", which marks that Undo line
   one of them.
 
 **Not questions — told to him with the design, for him to strike:** readings 2, 4–8, 11–13, 16 and 18 of §10, and
-R1–R4 and R6–R11 of §13 (R5 is replaced by D4077). **For his look
+R1–R4 and R6–R24 of §13 (R5 is replaced by D4077; R21 and R24 also go to him as J1 and J2). **For his look
 before they are built:** the new history lines of §5.1, once the host has their words drafted and reviewed, with the
 gold dot and bubble they bring.
 
 ---
 
-## 13. What D4076 and D4077 leave open — Fable's readings, and the questions (K1 answered by D4077)
+## 13. What D4076, D4077 and D4079 leave open — Fable's readings, and the questions (K1 answered by D4077)
 
 None of this is his rule. Each reading is what the build does until he says otherwise; each is one small change if he
 strikes it. Astra rewords the questions before they reach him (D4038); each needs its picture on the real app (D853).
@@ -1240,3 +1399,96 @@ otherwise.
 - **"All changes" is unchanged:** every line, a spent one included, without NEW. "Group by: Item / Who" still shows
   who signed.
 - **The bookmark:** steps over spent lines (§9) — built, nothing saved.
+
+**What D4079 leaves open — Fable's readings (R12 to R24) and two questions (J1, J2); none is his rule**
+
+D4079's own case is one remark, one move, made by the person looking: Thursday "1 new", Tuesday nothing. He was told
+the count then follows the input through later moves, from the history lines alone. Everything below is what the
+build does until he says otherwise; each is one small change if he strikes it.
+
+*How the input is followed (§3.1)*
+
+- **R12 — which lines show a move.** Two kinds only: the input's own "dates" line, and the Leave War's "moved" line.
+  Whoever made them, the person looking included, seen or not. A change of an input's days that wrote neither would
+  not be followed; none is known (**not checked** for every door — the build's checker of §5.2 asks it).
+- **R13 — every line of the input follows, not only a remark.** Its times, title, a man added or taken off, "whose",
+  and its own "added" line. So a meeting Hex filed on Tuesday, which Saber moved to Thursday before looking, reads
+  "1 new" on Thursday — the new meeting — and nothing on Tuesday (case 66).
+- **R14 — a move made by someone else still counts on the day it left.** His words for B were "Tuesday nothing" — in
+  his case the move was Saber's own, which never counts for her. When Hex moves the meeting, Tuesday reads "1 new"
+  (the meeting left) and Thursday "1 new", as before D4079 (cases 40, 62). If the meeting is then moved on to Friday,
+  Hex's move reads on Tuesday and on Friday — the day it reached follows the meeting, the day it left stays.
+- **R15 — a move that was undone is not followed.** Saber moves the meeting to Thursday and presses Undo: the remark
+  is back on Tuesday (case 63). Redo sends it to Thursday again.
+- **R16 — a meeting made longer or shorter is followed the same way.** The change counts on every day the meeting
+  covers now and on no day it has stopped covering. Hex's change to a Tuesday-to-Thursday meeting that Saber then
+  stretches to Friday reads on Friday too (case 35 — one more day than before). Shortened to Tuesday and Wednesday,
+  Thursday shows nothing for it.
+- **R17 — the input deleted after the change.** It is nowhere now. The change counts on **the day it was last on** —
+  Thursday in P2's case, if Saber then deletes the meeting (case 61) — where her own delete is listed. The other way,
+  back on the day it was made for (Tuesday), would send the count away from the last thing she did to it.
+- **R18 — a Leave War move files the leave under a new record.** The ids its line names are read as one input from
+  then on, on the days it reached (case 67). **A known low:** when only part of a leave is moved and the rest stays,
+  an earlier unseen change counts on the days that part reached and not on the days that stayed (§7.3). Never nothing.
+- **R19 — another week.** The change counts in the week the input is in now, and shows nothing — on the day or on the
+  admin's clock — in the week it left (case 60). Saber sees it when she opens that week.
+- **R20 — a followed line's own Undo goes with it** (§3.5). Hex's Undo of his remark, after the move, is judged on
+  Thursday with the remark.
+
+*What each surface shows*
+
+- **R21 — the day the input left still lists the line, without NEW.** Tuesday's "All changes" keeps Hex's remark and
+  the move; "New to you" there lists neither; a tap goes to the meeting on Thursday. Thursday lists the remark as
+  NEW. Reason: the list is as built (D4073 changes the count alone), Tuesday's history still says what happened to
+  the meeting while it stood there, and nothing is taken off a list. Cost: the same line is listed on two days, and on
+  Tuesday it reads as old news about a meeting that is no longer there. **Goes to him as J1.**
+- **R22 — the meeting's row: its gold dot and its History bubble go by the same test** (§6.1). The Thursday row is
+  dotted and its bubble tells Hex's remark. Today it would not — a change to what the bubble shows, so the host shows
+  it in his look.
+- **R23 — the OG tag follows too.** A man Hex put into the meeting wears the tag on the meeting's row on Thursday
+  (case 65).
+- **The window's list is widened, never cut** (§6.3): a day's list also holds any line the count puts on that day.
+  Not a reading he need rule on — without it "Mark all as seen" could miss a counted line (D4047).
+- **The line's own words are not changed.** Hex's remark line was written when the meeting was on Tuesday, and its
+  words still say that date. Under Thursday it reads, in placeholder words, "Ranger · Meeting ‹Tuesday's date› ·
+  remarks", marked NEW. The item it is filed under carries the meeting's present day. For the host to show him; no
+  words are built.
+- **"Mark all as seen"** on Thursday, or on the week, clears it; on Tuesday it does not. If Saber had marked the
+  remark seen on Tuesday before moving the meeting, it stays seen (case 64).
+
+*What does not follow*
+
+- **R24 — only an input follows its moves.** D4079 speaks of a meeting — an input. A change to a **calendar note**
+  that is then moved to another day, a planning-calendar request, a man dragged from one day to another (D109: one on
+  each day), and every typed row of the schedule stay on the day written on their own line — reading 16 of §10, which
+  stands for them. A calendar note's lines carry no detail of their own (§2 row 21), so following one would need its
+  id on its lines first. **Goes to him as J2.**
+- **Signatures and a publish** are not an input's lines; D4049's signature part stands as D4076 and D4077 left it.
+- **"N pending" on a published day** is worked out apart from this count and is unchanged. If the meeting lands on a
+  published day, that day reads "pending" for the move, and its gold dot is lit while this count is above nothing.
+- **Q5 and Q8** are unchanged: an Undo of someone else's move still writes its line on the day left and the day
+  reached.
+
+**New questions (J) — each one decision. Astra rewords them (D4038); each needs its picture on the real app (D853).**
+
+**J1 — the day a meeting was moved away from: does its history still list the change?**
+*When it happens:* whenever a meeting or leave is moved after someone else changed it — a few times a week.
+*Example:* Hex (scheduler) adds a remark to Ranger's Tuesday meeting. Saber (scheduler), before seeing it, moves the
+meeting to Thursday. Thursday reads "1 new" and its window lists the remark as new, as you ruled. Saber opens
+Tuesday's window.
+*The decision:* does Tuesday's "All changes" still list Hex's remark?
+- **A (recommended, and what the build does): yes — listed on Tuesday without the NEW mark, beside the move.**
+  Tuesday's history still says what was done to the meeting while it stood there. Cost: the remark is listed on two
+  days.
+- B: no — the remark is listed on Thursday alone; Tuesday lists only the move away. Cost: a line leaves a day's
+  history when its meeting moves, and comes back if the move is undone.
+
+**J2 — a calendar note changed, then moved to another day.**
+*When it happens:* rarely — a note on the Inputs calendar is reworded by one scheduler and moved by another before
+looking.
+*Example:* Hex changes the words of Monday's calendar note. Saber, before seeing it, moves the note to Wednesday.
+*The decision:* where does Saber see "1 new"?
+- A (what the build does): on Monday, the day the change was made for — as every change read before your P2 answer.
+- **B (recommended): on Wednesday, where the note now is — the same as a meeting.** Cost: a note's history lines
+  must first carry the note's own id (a mark on lines already written, no new words), so it is a little more to
+  build.

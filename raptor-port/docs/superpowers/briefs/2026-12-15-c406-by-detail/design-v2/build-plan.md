@@ -1,4 +1,14 @@
-# "N new" as A by detail — the build plan, revised (for Astra; his D4073, D4074, D4076, D4077, D4070)
+# "N new" as A by detail — the build plan, revised (for Astra; his D4073, D4074, D4076, D4077, D4079, D4070)
+
+**Revised 16 Dec 26 for his D4079** (a fresh Fable helper, for chat 418): his answer to P2 was "B" — a change to an
+input counts on the day the input is on **now**; it follows the input through later moves. Hex adds a remark to
+Ranger's Tuesday meeting, Saber moves it to Thursday herself: Thursday "1 new", Tuesday nothing. It replaces the "day
+it was made for" part of D4049; D4049's signature part stands. Lines only, as everything here (D4073). Changed for it:
+the rulings list, "Not built until he answers", step 2.1 (items 2 and 3, **new item 8**), **new H-16**, T-D1 and T-D1b
+(both rewritten — they held D4049's placement), **new T-D7 to T-D15**, step 3c (the NEW mark, the list's widening,
+`histbubble.ts`), step 3d, step 4 and the two closing lists. Design §3.1 "Where an input is now" and §6.3 are the
+rule; §13 holds the readings it brings (R12–R24) and two questions (J1, J2). Red first: T-D1, T-D1b and T-D7 to T-D15
+are written before step 3b and run on today's code; the "today" column says what each should read there.
 
 **Revised 15 Dec 26 for his D4077** (a fresh Fable helper, for chat 418): his answer to K1 was "B" — the publish and
 the signatures it used are never marked NEW and never sit in "New to you"; "All changes" lists them. Changed for it:
@@ -19,8 +29,10 @@ request 965. Run everything from `raptor-port/`. House rules: `raptor-port/CLAUD
 — red first, never weaken an assertion, `src/engine/` diffs are the behaviour change and nothing else, comments say why.
 The checks after the build (gates, walk, reads) are the host's.
 
-**Rulings to name in tests and comments:** D4073 (the count), D4074 (your own change settles nothing), D4049 (the line's
-own day; a signature until seen or used by a publish), **D4076 (a publish and the signatures it used count nothing,
+**Rulings to name in tests and comments:** D4073 (the count), D4074 (your own change settles nothing), D4049 (a signature until seen or used by a publish; **its "day it was made for" part is replaced by D4079 — name
+D4049 for a day only on a line that is not an input's, and then as the agent's reading**), **D4079 (a change to an
+input counts on the day the input is on now — it follows the input through later moves, read from the history's
+lines)**, **D4076 (a publish and the signatures it used count nothing,
 your own publish included; an Unpublish counts once)**, **D4077 (the publish and the signatures it used are never NEW
 and never in "New to you"; "All changes" lists them)**, D4047 (the button), D3954, D3956, D3466, D3462, D109, D113,
 D736, D3958, D172, D338, D148. **Never D3955 and never D3957** — both are replaced (by D4074 and by D4076); every test
@@ -29,7 +41,7 @@ and comment that names either is rewritten in step 3.
 **Readings the build must not settle silently** (design §10): if a step forces a choice among them, stop and report
 BLOCKED with the case.
 
-**Not built until he answers** (design §6.2, §8.4, §13): the "New to you" tab's number (Q1), and a line for a Logic-page change that empties a day's sign-off boxes (Q7 — until then a named limit). No switch, no second path. Each has a test written as a "to do" (`it.todo`) naming its question. **Q2 and Q6 are answered (D4076) and are built** — design §3.7. **K1 is answered too (D4077, "B") and is built** — design §3.7 "Spent lines", §6.2. The two questions still open from D4076 (design §13, K2 and K3) are not built ahead: the build does each one's "A", and each has an `it.todo` naming it. D4077's own readings (R7–R11) are named in the tests that hold them.
+**Not built until he answers** (design §6.2, §8.4, §13): the "New to you" tab's number (Q1), and a line for a Logic-page change that empties a day's sign-off boxes (Q7 — until then a named limit). No switch, no second path. Each has a test written as a "to do" (`it.todo`) naming its question. **Q2 and Q6 are answered (D4076) and are built** — design §3.7. **K1 is answered too (D4077, "B") and is built** — design §3.7 "Spent lines", §6.2. The two questions still open from D4076 (design §13, K2 and K3) are not built ahead: the build does each one's "A", and each has an `it.todo` naming it. D4077's own readings (R7–R11) are named in the tests that hold them. **D4079 is built** — design §3.1, §6.3. Its two questions (design §13, J1 and J2) are not built ahead: the build does each one's "A", and each has an `it.todo` naming it. Its readings (R12–R24) are named in the tests that hold them.
 
 ## The order, and the rule for every step
 
@@ -240,7 +252,10 @@ Two small additions elsewhere, both used from here on:
      put on and taken off such a row through the request door writes only the input's people line. If one is written,
      report it; do not pass the live input rows to `placeOf`.
 2. `eOf(day, rows, isNew, mine)` → the set E for one day — design §3.1 and §3.5, line by line:
-   - index the Undo and Redo lines on the day by each step id they name;
+   - **"on the day" is `onDayNow(r, day)` (item 8) everywhere in this function and after it — never `rowTouches`
+     called directly (D4079).** For a line that is not an input's the two give the same answer;
+   - index the Undo and Redo lines on the day by each step id they name; **for an input's line L, its events are
+     every Undo or Redo line naming L's step, whatever dates those lines carry (design §3.5, R20);**
    - for a line L of someone else: its events are L and those lines, in `posCmp` order; apply §3.5's two cases;
    - **a publish line (`addrOf(L).publish`) — D4076, design §3.7 and §3.5:** while it stands (its last event on the day
      is the line itself or a Redo) it is **never in E**, seen or not. Undone (its last event is an Undo): the publish
@@ -265,7 +280,7 @@ Two small additions elsewhere, both used from here on:
      moved Tuesday → Thursday is never paired across the two days: 1 on each, 2 in the week); in order, the i-th "off"
      with the i-th "on"; where the two `at` differ, mark both lines as move legs and join their `m:` addresses; a
      fixed-seat line that is a move leg does not carry `k:<key>`. A leg from an input's people line (which can span
-     days) is paired on each day it touches, with that day's legs only. **No seat numbering** — it was dropped on the
+     days) is paired on each day it is on **now** (`onDayNow`, item 8 — D4079), with that day's legs only. **No seat numbering** — it was dropped on the
      blind read's advice; case 41 reads 1;
    - union-find over the addresses; a list replacement is two units, a fixed-seat replacement one;
    - returns the groups, each with its lines (for the tag and the tests).
@@ -285,6 +300,29 @@ Two small additions elsewhere, both used from here on:
    answering **"new to me, and not spent"**. This is the one test the count (item 2), the window's two tabs and the
    button (step 3c) ask; nothing outside `state/changes.ts` asks the bookmark by itself after step 3. A withdrawal
    line, an Undo's or a Redo's own line, "Sign-offs cleared" and a signature no publish used are **not** spent.
+8. **Where an input is now — D4079, design §3.1.** Lines only: no `INPUTS`, no `inputsOnDay`, no `elogInputDays`
+   (T-K1's import list stands, and gains a line: the file's text never names `elogInputDays` or `inputsOnDay`).
+   - `inputMoves(rows)` → made once a pass, kept on the count's memo key. Walk the rows oldest first.
+     **A move line** is: `pl === 'inp:' + iid + ':dates'` (days after: `date`–`end`; days before: `wdate`–`wend`),
+     or `fld === 'moved'` with `iid` set (days after: `days`, else `date`–`end`; days before: `wdays`, else
+     `wdate`–`wend`). **Anyone's — the looker's too — seen or not.** A Leave War moved line joins every id in its
+     `iids` into one group (a small union-find over input ids); every other line belongs to its `iid`'s group.
+     A move line **stands** when no `rv` line names its step, or the latest such line in `posCmp` order is a Redo.
+     Keep, per group, the standing move lines in order.
+   - `isInputLine(r)`: rows 10, 12, 13, 14, 15 of design §2 — the line has an `iid` and its `pl` is `inp:<iid>` or
+     starts `inp:<iid>:`, or it has no `pl`. A row-21 line that names a man and no input is not one.
+   - `nowDays(r)` for an input's line → the days after of **the latest standing move line of its group later than
+     `r`**; none → `r`'s own `days`, else `date`–`end`. For a move line `r` itself this places its **reached** half.
+   - `onDayNow(r, day)`: not an input's line → `rowTouches(r, day)`. An input's line → `day` is in `nowDays(r)`;
+     **and, for a move line, also when `day` is in its own days before** (`wdays`, else `wdate`–`wend`) — the half
+     that stays (R14). For any other input line `wdate`–`wend` is **not** read: it is the span before the same save
+     and says nothing the dates line does not.
+   - A deleted input needs no branch: a delete's line is not a move line, so the last standing move still places
+     every earlier line (R17).
+   - Exports: `onDayNow`, `nowDays`, and `inputGroup(iid)` → every id joined with it (for `histbubble.ts`, step 3c).
+   - **Report, do not settle:** a door that changes an input's days and writes neither kind of move line (step 1a's
+     checker asks a line on both days of every such command); and whether a Leave War move that leaves part of a
+     leave behind can be told from its line (design §7.3 lists it as a known low — R18).
 
 ### 2.2 Tests for this step — headless, on lines made by hand
 
@@ -303,6 +341,7 @@ them, each named by its ruling:
 | H-5 | **D4076, a publish undone (design §3.5):** a publish and its Undo, none seen → 1; the publish seen, the Undo not → 1; both seen → nothing; publish, Undo and Redo → nothing, seen or not (it stands); a publish undone and an Unpublish on one day → 1, not 2 (one address); a withdrawal and its Undo cancel. **D4077:** the publish unseen and its Undo seen → nothing; in every case here the publish line's id is in `spentLines` and the Undo's is not |
 | H-14 | **D4076, the step by itself (design §3.7), each as lines made by hand:** four signatures then a publish → nothing; the same with the publish **made by the one looking** → nothing; a signature **after** the publish → 1; four signatures, a `whole:plan` line, four more, a publish → 5 (R1); a box signed, cleared, signed, then the publish → nothing (R2); four signatures, "Sign-offs cleared", four more, a publish → 1 (R3); a publish marked seen and the signatures not → nothing; `usedByPublish` reads no sign-off box (it is in the module T-K1 guards) |
 | H-15 | **D4077, the spent set by itself (design §3.7 "Spent lines"), lines made by hand, nothing marked seen:** four signatures then a publish → all five ids in `spentLines`, and `newForMeFn()` says no for each, for a third person too; four signatures and no publish → none spent, each new; a signature **after** the publish → not spent, new; four signatures, a `whole:plan` line, four more, a publish → the first four not spent (R1), the last four and the publish spent; the publish **made by the one looking** → Hex's four spent; four signatures, a publish, a `ver:wd` line → the five still spent, the withdrawal new (R7 — named so in the title); a publish and its Undo → the publish spent, the Undo's line new; publish, Undo, Redo → the Undo's and the Redo's lines new (R8 — named so); "Sign-offs cleared" between two rounds, then a publish → that line not spent (K3 A); an amendment's publish line carries the same mark and is spent (R9 — named so) |
+| H-16 | **D4079, the placing by itself (design §3.1), lines made by hand, each case named D4079 in its title:** (a) Hex's remark line dated Tuesday, then Saber's dates line Tue → Thu → Thursday 1, Tuesday nothing (his P2); (b) a second dates line Thu → Fri → Friday 1, Tuesday and Thursday nothing; (c) a dates line to a day of another week → `countFor` on this week nothing for it, on that week 1; (d) (a) then Saber's delete line → Thursday 1 (R17); (e) the remark and the dates line both Hex's → Thursday 1, Tuesday 1, the week 1 (R14); (f) (a) then an Undo line naming the move's step → Tuesday 1, Thursday nothing; then a Redo → Thursday 1 (R15); (g) the remark marked seen, then the move → nothing; (h) a `fld: 'moved'` line whose `iids` names a new id first and the remark's id after → the remark counts on the days that line reached (R18); (i) a dates line Tue–Thu → Mon–Fri after Hex's remark → 1 on each of the five (R16); (j) `onDayNow` equals `rowTouches` for a line with no `iid`; (k) Hex's remark, the move, then an Undo line naming the remark's step, none seen → Thursday nothing; with the remark seen first → Thursday 1 (R20) |
 | H-6 | an Undo line with no change line on the day → 1 while unseen; nothing once seen |
 | H-7 | §3.2, every worked case, with the numbers written there (cases 4, 5, 10–13, 37, 38, 41 of §11 — case 41 reads 1, pinned as the known "one low"); **a man moved Tuesday → Thursday: 1 on each day and 2 for the week (case 48)** |
 | H-13 | reading 17: a step on Tuesday whose Undo line covers Monday and Tuesday, the Undo seen and the change not → Tuesday nothing (case 47; Q8) |
@@ -389,8 +428,17 @@ old count is about to be deleted.
 | T-I1 | D3956 | a meeting re-timed and re-worded | 1 | check |
 | T-I2 | D736 | …and a man added | 2 | check |
 | T-I3 | D736 | a meeting filed for four | 1 | check |
-| T-D1 | gap 11 — D4049 (Q4) | case 19: Hex adds a remark to a Tue meeting; Saber moves it to Thu | Tue 1, Thu 0; **Thu's "All changes" lists Hex's line without NEW, Thu's "New to you" does not list it**; Thu's press leaves Tue at 1; Tue's press clears | the NEW mark red |
-| T-D1b | D4049 | the History bubble on the meeting's Thursday row and its Tuesday place | pinned as it behaves today | green |
+| T-D1 | gap 11 — **D4079** (his P2 "B"; the title names D4079, never D4049) | case 19: Hex adds a remark to Ranger's Tue meeting; Saber, not having looked, moves it to Thu through the input's own window | **Thu 1, Tue nothing; the week 1.** Thu's "New to you" lists Hex's remark, NEW; **Tue's "All changes" lists it without NEW and Tue's "New to you" does not list it (R21 — named so; `it.todo('J1 B — the remark leaves Tuesday\'s list')`)**; Tue's press leaves Thu at 1; Thu's press clears | red — today Tue 1, Thu nothing |
+| T-D1b | **D4079**, design §6.1 (R22) | the same steps, History on: the meeting's Thursday row | the row wears a gold dot and its bubble's story (`storyOf`) holds Hex's remark and Saber's move; no cell on Tuesday answers for the remark | red — today the bubble on Thursday does not tell the remark |
+| T-D7 | **D4079** — two moves in a row | case 59: …Saber then moves the meeting on, Thu → Fri | Fri 1; Tue and Thu nothing; Fri's press clears | red — today Tue 1 |
+| T-D8 | **D4079** — across the week's edge (R19) | case 60: Hex adds a remark to a Friday meeting; Saber moves it to next week's Monday | the loaded week: every day nothing for it and `weekNew` nothing; load next week: Monday 1, its window lists the remark NEW, its press clears; back on the first week, Friday's "All changes" still lists it without NEW | red — today Friday 1 |
+| T-D9 | **D4079** — the input deleted after the change (R17), D4074 | case 61: case 19, then Saber deletes the meeting | Thu 1 — the day it was last on; Tue nothing; **Thu's window lists the remark NEW (the list's widening, step 3c) and Thu's press clears it** | red — today Tue 1 |
+| T-D10 | **D4079** — Hex moves it himself (R14) | case 62: Hex adds the remark, then moves the meeting Tue → Thu | Thu 1 (the meeting, once), Tue 1 (it left), the week 1; either day's press clears that day, the week's clears both | check — today's numbers should be the same; it stays as the guard that D4079 did not change them |
+| T-D11 | **D4079** — a move undone (R15); seen stays seen | case 63: case 19, then Saber presses Undo → Tue 1, Thu nothing; Redo → Thu 1. Case 64: Saber marks the remark seen on Tuesday, then moves the meeting → nothing on any day | as written | red for the Redo half; check the rest |
+| T-D12 | **D4079**, design §3.5 (R20), §7.2 | case 19, then Hex presses Undo on his remark (if D148 refuses the Undo because Saber has since changed the meeting, say so and keep the test as that refusal) | Thu nothing; Thu's window lists the remark and its Undo, both NEW, and the press marks both. With the remark seen before the move: Thu 1, and the press clears | check |
+| T-D13 | **D4079** — every line of the input follows (R13), the OG tag (R23) | case 65: Hex puts Pike into the Tue meeting; Saber moves it to Thu → Thu 1, Pike's puck on the Thursday row wears the OG tag, Tue nothing. Case 66: Hex files a new meeting on Tue; Saber moves it to Thu → Thu 1, Tue nothing | as written | red |
+| T-D14 | **D4079** — a Leave War move under a new record (R18) | case 67: Hex changes a remark on Ranger's Tuesday leave; Saber moves the leave to Thursday on the Leave War | Thu 1, Tue nothing; the leave's Thursday row tells the remark (the ids joined). `it.todo` naming R18's known low: part of a leave moved, the rest left behind | red |
+| T-D15 | **D4079** — made longer, not moved (R16) | case 35: Hex extends a Tue–Thu meeting back to Monday; Saber extends its end to Friday | Mon to Fri 1 each, the week 1 | red — today Friday nothing |
 | T-D2 | measured | a new line with four details | 1 | check |
 | T-D3 | measured | an existing line's start + pilot + remark | 3 | check |
 | T-D4 | D4073 | a start typed and typed back | 1 | 0 — red |
@@ -401,6 +449,10 @@ old count is about to be deleted.
 | T-K4 | gap 8 | the oldest unseen line pushed out by 2,000 newer ones: the count and the window both lose it — pinned as the known limit, named in the test's title | pass | pass |
 | T-K5 | Fable 9 | two squadrons each with a full history: switch squadron — the counts are the new squadron's; a note deleted so another note's key renumbers — the count is worked out again | pass | check |
 | T-X1 | D3466 | every row of T-U…T-D once more with a **member** looking | same numbers | check |
+
+For T-K2 and D4079: its random edits must include moving an input to another day, by Hex and by Saber, and deleting
+one. Property (b) — after her press on each day every day reads nothing — is then also the proof that a day's window
+lists every line the count puts on that day (the widening of step 3c).
 
 For T-K2 (a): a day may differ by a change Saber made herself — that is why the stretch compared holds only Hex's
 changes. A change and its own Undo, both by Hex, both unseen, leaves the picture the same and may read nothing.
@@ -430,8 +482,12 @@ In `src/ui/changesmodel.ts`:
   list place — look up `placeOf(ridKey(key)) + '|' + slotVal(key)`; an input's row — the ground row whose `src` is a
   counted input, tagging the men its counted people lines added (today's way of finding that row, moved beside the
   hook; it places a tag and is outside the count). Still no tag on a published day or in a look at a version.
-- **The NEW mark follows the line's own day** (design §6.3): in `linesFor(dates, isNew)`, a row is new only when
-  `isNew(row) && dates.some(d => rowTouches(row, d))`. The default `isNew` becomes one `newForMeFn()` made per call
+- **The NEW mark asks the count's own day test — D4079** (design §6.3): in `linesFor(dates, isNew)`, a row is new only
+  when `isNew(row) && dates.some(d => onDayNow(row, d))` (step 2.1 item 8). **And the list is widened, never cut:**
+  the rows `linesFor` starts from are `elogRowsForDates(dates)` **plus every loaded row with
+  `dates.some(d => onDayNow(row, d))` that it does not already hold**, in the history's order. Nearly always that adds
+  nothing; it is what lists a moved-then-deleted input's lines on the day the count puts them (T-D9). If T-D12 shows
+  an Undo's line missing beside a followed line it plays, the widening takes that Undo line too. The default `isNew` becomes one `newForMeFn()` made per call
   (Astra 10 — the window's list paid the same cost) — **"new to me, and not spent" (D4077; step 2.1 item 7), so a
   publish line and a signature a publish used never wear NEW and are never among the tab's lines.** When a caller
   passes its own `isNew`, `linesFor` still takes the spent lines out (`&& !isSpent(row)`). `elogRowsForDates`, `elogInputDays`, `inputDetail`,
@@ -466,7 +522,13 @@ oldest publish in the history and every later mark is kept one by one. `isNewToM
 **Q1 is not built**: `it.todo('Q1 A — the tab shows the heading\'s number')`; if he picks A it becomes
 `dayFresh()[day]` (the week: `weekNew()`), one line.
 
-`src/ui/histbubble.ts`: nothing to change — it already tests each line with `rowTouches` **(checked)**; T-D1b pins it.
+`src/ui/histbubble.ts` — **changes for D4079** (design §6.1, R22; T-D1b, T-D14 first). Three places test an input's
+line with `rowTouches(r, day)` and find it by the input's present id **(checked:** `storyOf` ~310, `seatInputLines`
+~340, `refreshHistDots` ~513**)**. In each: the day test becomes `onDayNow(r, day)`, and "is this line the input's"
+becomes "its `iid`, or one of its `iids`, is in `inputGroup(iid)`". Nothing else in the file changes — the one-man
+rule (`one`, `sub`), the look-only rule and the one-dot-a-detail rule stay. `histbubble.ts` imports from
+`changescount.ts`; `changescount.ts` imports nothing from `ui/`. The dots' pass builds its by-input map once, as it
+does now.
 
 ### 3d. The tests that still hold the old rule — each named, each rewritten here
 
@@ -477,7 +539,7 @@ pass — each change traces to D4073 replacing D4048, D4074 replacing D3955, or 
 |---|---|
 | `src/ui/changes-fresh.test.ts` (headless, 364 lines) | Calls `dayCounts(isNew).fresh` — re-point to `countFor(isNew)`. Keep every scenario; re-derive each number from the design. **Flips, each named:** "Saber drags back himself, seen or not: nothing" → unseen 1, seen nothing (D4074); **"D3955: … MASS BRIEF is not new, SODB still counts 1" → retitled D4074: 1, both places count, the move once**; "moves and … drags back, never seen: nothing" → 1 by hand, nothing by Undo (D4073); "the change seen; its Undo and Redo both unseen: nothing" → 1 (D4073); "cancels and un-cancels, unseen", "a row added then deleted", "a line added … then removed", "times typed 08:00 → 09:00 → 08:00", "a warning hidden and flagged again", "a Blue/Red answer given and changed back", "a person put in and taken out again", "an input added then deleted" → 1 each (D4073: put back by hand counts); "Hex publishes and withdraws it, or Undoes it, never seen: nothing" → withdrawn by hand 1 (D4076: Unpublish before you look), undone 1 (reading 2, design §3.5); **the block `describe('D3957 — a day someone else published that you have not looked at since')` (~line 283): every "1" for an unseen publish that stands becomes nothing, retitled D4076; any case there with signatures before the publish drops them too;** "withdrawing AL1 unseen puts it back to nothing" → 1. **The "alternating" test (~line 144: "Saber P1, Hex P2, Saber P3, Hex changes P1 → Saber 2 new, Hex 1 …") holds D3955 too** — its "Hex: P3 — Saber's P1 he has since set himself" expects 1 for Hex; under D4074 Hex reads 2 (Saber's P1 and P3 — his own later change to P1 settles nothing). Retitle with D4074; Saber's numbers in it are re-derived the same way. Its header comment loses D3955 and "what you last knew against what stands now". Its `all` assertions go with the plain count. |
 | `src/ui/draft-count-fresh.test.tsx` (707 lines) | Keep every scenario; re-derive. **`describe('a published day (D3957, …)')` (~line 259) and its "D3957: Hunter signs and publishes Friday, nothing else changed: Saber sees "1 new"; seen: nothing" → nothing both times, retitled D4076; the header comment's D3957 becomes D4076.** **"D3955: Hunter moves a man X → Y (unseen); Saber moves him on himself, Y → Z: Y and Z are not new and wear no tag; X … still counts 1" → retitled D4074: 1, Hunter's move; no tag on Z** (T-S4). "Saber drags him back himself: nothing new" → 1 while unseen (D4074). "drags him back, never seen: nothing", "adds a ground item and removes it", "cancels … and restores it", "every structural add and its removal net to nothing", "published and unpublished …, never seen", "A3", "A8", "A22" and the like → by D4073. Those built on the saved `boxes` or on reading a sign-off box as it shows now ("A21f", "A23") lose that set-up: a signature counts until marked (D4049). Its header comment loses D3955. |
-| `src/ui/draft-count-fix4.test.tsx` (566 lines) | **"D3 D3955 — a known save keeps the input on that day in your history" (two tests) and "D4 D3955 — the day of your own edit is known" (one test)**: the rule they hold — your own save makes someone else's change known — is gone. Keep the steps; the expected number becomes what D4074 and D4049 give (someone else's unseen line still counts, on its own day); retitle with D4074. "D1" (the window lists and marks every line behind the count) stays and must pass — it is §7.2. "D2" (compare the box after the last known action with the box now) is the old machinery: keep its scenarios with D4049's numbers. "D5"–"D8": re-derive; "D7 … all unseen: nothing is new" → by D4073. |
+| `src/ui/draft-count-fix4.test.tsx` (566 lines) | **"D3 D3955 — a known save keeps the input on that day in your history" (two tests) and "D4 D3955 — the day of your own edit is known" (one test)**: the rule they hold — your own save makes someone else's change known — is gone. Keep the steps; the expected number becomes what D4074 and D4079 give (someone else's unseen line still counts — **on the day the input is on now, D4079; where the test's own steps moved the input, that is the day it was moved to, not the day the line was made for**); retitle with D4074 and D4079. "D1" (the window lists and marks every line behind the count) stays and must pass — it is §7.2. "D2" (compare the box after the last known action with the box now) is the old machinery: keep its scenarios with D4049's numbers. "D5"–"D8": re-derive; "D7 … all unseen: nothing is new" → by D4073. |
 | `src/ui/draft-count-fix2.test.tsx`, `draft-count-fix3.test.tsx` | Written for "what you last knew against what stands". Keep every scenario; re-derive. "B1 … a wave name put back unseen … counts nothing" → by hand 1, by Undo nothing; "typing the old label alone leaves the change to night in place" → case 32. "B4", "C1" (a box signed again as you last knew it) → each box counts once until marked (D4049). "B3" (a removed wave takes its Blue/Red answer) → T-D6. A test that only pins the old machinery with no number a person sees is deleted, named in the commit with its reason. |
 | `src/ui/draft-count-after-undo.test.tsx` | Its `all` assertions go with the plain count (if the host holds it, they stay). Its `fresh` assertions: change + Undo unseen stays nothing; the seen-then-undone case is T-U1. |
 | `src/ui/draft-count-memo-cost.test.tsx`, `draft-count-memo-shown.test.tsx` | The memo no longer reads the sign-off boxes or the store's version: replaced by T-K3; delete both, naming D4073. |
@@ -485,16 +547,18 @@ pass — each change traces to D4073 replacing D4048, D4074 replacing D3955, or 
 | `src/ui/changesmodel.test.ts` | Lines, items, groups, the window's pairing: unchanged, must stay green. **Not** green as written where it expects zero for an unseen put-back by hand or an undone publish through a count (Astra 9) — update those, named. The squadron-separation tests that go through `elogInputDays` stay as they are; the helper stays. |
 | `e2e/changeswin.spec.ts` and the 7 browser tests red since chat 378 | Re-run after the build; fix those this build causes or cures; report the rest with evidence. |
 
+**For D4079, in every file of this table and in `e2e/changeswin.spec.ts`:** find each test where someone else's change to an input is followed by a change of that input's days, and each that asserts an input's line is new, counted, dotted or told in a bubble on "its own day" after such a move (**not checked which exist** — the `D3`/`D4` tests of `draft-count-fix4.test.tsx` are the known ones). Each becomes "on the day the input is on now", the commit message naming D4079 replacing D4049's "day it was made for". A test with no move in it keeps its number. `histbubble`'s own tests: any that pins "an input's row tells only the lines dated that day" after a move is rewritten the same way.
+
 **For D4077, in every file of this table and in `e2e/changeswin.spec.ts`:** find each assertion that a publish line, or a signature a publish used, is listed as new or wears NEW, or that "Mark all as seen" is enabled on a day where only those are unseen (**not checked which exist**). Each becomes "not NEW; under "All changes" only", the commit message naming D4077.
 
-`npm run rulecheck`: add register lines for D4073's, D4074's, D4076's and D4077's rules so each test above is named by its ruling.
+`npm run rulecheck`: add register lines for D4073's, D4074's, D4076's, D4077's and D4079's rules so each test above is named by its ruling.
 
 Commit. Step 3 ends green.
 
 ## Step 4 — documents, in the same change
 
 - `docs/ui-contracts.md` §The one changes window: the count's rule (design §1), the address table (§2) in short, what
-  each surface shows (§6), **D4076's rule — a publish and the signatures it used count nothing, an Unpublish once (§3.7; the ruling's row names this note as a home)**, **D4077's rule — those same lines are never NEW and never in "New to you", "All changes" lists them, and the bookmark steps over them (§3.7 "Spent lines", §6.2, §9)**, the NEW mark's day, the known limits (§7.1, §8 — the Logic-page limit of §8.4 among them, by name); remove the "known state against now"
+  each surface shows (§6), **D4076's rule — a publish and the signatures it used count nothing, an Unpublish once (§3.7; the ruling's row names this note as a home)**, **D4077's rule — those same lines are never NEW and never in "New to you", "All changes" lists them, and the bookmark steps over them (§3.7 "Spent lines", §6.2, §9)**, **D4079's rule — a change to an input counts, is NEW, is dotted and is told in the bubble on the day the input is on now, followed from the history's own move lines (§3.1 "Where an input is now", §6.1, §6.3), and the day it left still lists the line without NEW**, the NEW mark's day, the known limits (§7.1, §8 — the Logic-page limit of §8.4 among them, by name); remove the "known state against now"
   description and every sentence that says your own change stops a detail counting.
 - `docs/engine-rules.md` (history): the new lines (red box, information only, order changed, sorted, plan renamed,
   plan deleted), the marks of §5.4, the note's moved line on both days, the Undo's line reaching every day.
@@ -508,7 +572,7 @@ Commit. Step 3 ends green.
 - `docs/held-by-tests.md` / the scheduler page: nothing leaves the page in this build. **The page's lines that still
   say "not built — [DRAFT-COUNT-HANDOVER]"** (§History and undo, and the "Settled" line for D338) go stale with this
   build: list them for the host, for Astra's rule-line pass (D4037) — do not reword them here (Opus 11, Fable 12).
-- `OUTSTANDING.md` [DRAFT-COUNT-HANDOVER]: built state; Q1, Q3–Q5, Q7 and Q8 open; Q2 and Q6 answered by D4076 and built; K1 answered by D4077 and built; K2 and K3 of design §13 open; readings R1–R4 and R6–R11 for him to strike (R5 replaced by D4077); R10 (a change and its Undo that cancel, under Q1's "A") and R11 (the window opening on an empty tab) named for the host to put to him; the Logic limit (design §8.4) written under [HIST-PER-PAGE] as well; the new lines' words waiting on his look; filed:
+- `OUTSTANDING.md` [DRAFT-COUNT-HANDOVER]: built state; Q1, Q3, Q5, Q7 and Q8 open; Q2 and Q6 answered by D4076 and built; K1 answered by D4077 and built; K2 and K3 of design §13 open; **Q4's case answered by D4079 and built; J1 and J2 of design §13 open; readings R12–R24 for him to strike;** readings R1–R4 and R6–R11 for him to strike (R5 replaced by D4077); R10 (a change and its Undo that cancel, under Q1's "A") and R11 (the window opening on an empty tab) named for the host to put to him; the Logic limit (design §8.4) written under [HIST-PER-PAGE] as well; the new lines' words waiting on his look; filed:
   the OIL switch lines' address (reads 2 for off-and-on), the plan a line belongs to, the 2,000 limit and the clocks
   for the database step. [DRAFT-COUNT-PREEXISTING]: (2) and (4) closed by step 1; (5) as step 1 left it.
 - `npm run docsize` before ending the turn.
@@ -516,7 +580,7 @@ Commit. Step 3 ends green.
 ## What "done" is for the builder
 
 Finish with the executor's footer (Status / Changes / Checks / Open items / Readings). Under **Readings** list each of
-design §10's readings (nineteen; D4076's R1–R4 and R6; D4077's R7–R11 — all in §13) that the build touched, and anything found that the design did not foresee — especially:
+design §10's readings (nineteen; D4076's R1–R4 and R6; D4077's R7–R11; D4079's R12–R24 — all in §13) that the build touched, and anything found that the design did not foresee — especially:
 - a list place that does not shuffle or a fixed one that does (step 2.1);
 - a person-key line written on a row that came from an input (step 2.1);
 - a command the checker caught, and the allow-list with each reason (step 1a);
@@ -527,6 +591,11 @@ design §10's readings (nineteen; D4076's R1–R4 and R6; D4077's R7–R11 — a
 - for D4077: every place found that asks whether a line is new, and which test each now asks; whether any gold dot
   or bubble was lit by a signature's or a publish's line before the build (the design found neither line carries a
   key); which tab the changes window opens on when nothing is new (R11 — report it, change nothing);
+- for D4079: every door found that changes an input's days, and the line each writes (a door writing neither a
+  "dates" line nor a Leave War "moved" line is a finding); whether a Leave War move that leaves part of a leave behind
+  can be told from its line (R18); T-D12's answer (does D148 refuse Hex's Undo of a remark on a meeting Saber has
+  since moved); whether the window's built list already carries an Undo's line beside a followed line; what the
+  meeting's row showed in its bubble before and after (R22);
 - T-S7's answer (does D148 refuse that Undo);
 - what each key reader does with a red box line (step 1b).
 
@@ -536,6 +605,9 @@ design §10's readings (nineteen; D4076's R1–R4 and R6; D4077's R7–R11 — a
 - The "B" side of K2 and K3 (design §13) — after his answers. (K1's "B" **is** in this build: D4077.)
 - Anything for R10 or R11 (design §13): a change and its Undo that cancel still list two NEW lines under a heading
   with no count, and the window opens as it does today.
+- The "B" side of J1 and J2 (design §13) — after his answers: a line still listed, without NEW, on the day its
+  input left; a calendar note's change staying on the day it was made for when the note is moved.
+- Any change to a history line's words for D4079: a followed line still names the date it was written for.
 - The final words of the new lines — placeholders until his look.
 - An address for the OIL switch lines, the Leave War's record ids, a calendar note's id — each would turn a "2" into a
   "1"; D4073 accepts "counts once" for them. Filed.

@@ -174,3 +174,30 @@ changes" lists them. It narrows D170 and D4047 and replaces the design's reading
 | A publish undone and redone leaves two ordinary lines, the Undo and the Redo, NEW under a heading with no count | design §13, R8; case 58; test T-U5 |
 | Under Q1's "A", a change and its Undo that cancel would read nothing on the tab above two NEW lines — the picture he called weird | design §13, R10; §12 Q1's note |
 | The window on a day that just went out shows an empty "New to you"; which tab it opens on was not checked | design §13, R11 |
+
+## After his D4079 (16 Dec 26) — what it changes above
+
+D4079 (his P2, "B"): a change to an input counts on the day the input is on now — it follows the input through later
+moves, worked out from the history lines alone. It replaces the "day it was made for" part of D4049; D4049's signature
+part stands.
+
+| Finding above | What D4079 does to it |
+|---|---|
+| "Where the reads disagreed" — the window's list for a moved input (Opus 10: tell him the list is cut; Fable 6: keep the list, make only NEW follow the line's own day) | **Reversed for the NEW mark, kept for the list.** NEW now follows the input, not the line's own day: on the day the input moved to, the line is listed NEW; on the day it left, it is still listed, without NEW (design §6.3, R21; J1). The list is still not cut — it is widened by one rule. |
+| Opus 10 — "that is D4049's own example" overstates it | **Moot.** D4049's "day it was made for" part is replaced; the example (case 19) now reads the other way, by his own answer. |
+| Fable 6 — keep the list, make only NEW day-true; told as Q4 | **Q4's case is answered.** Built as design §3.1 "Where an input is now" and §6.3; tests T-D1, T-D7 to T-D15, H-16. |
+| Blind read 7b — "the line's own dates" is the agent's reading of D4049, not his rule | **Narrowed.** That reading (10, reading 16) now holds only for lines that are not an input's. |
+| Blind read 8a — a man moved Tuesday → Thursday is never paired across the two days | **Unchanged.** A man is not an input; his lines stay on their own days (R24). An input's people line is paired on the day the input is on now. |
+| Opus 4 / T-U11 — an Undo's line reaches every day its step's lines are on | **Unchanged, one addition.** For an input's line that has followed its input, its Undo and Redo lines are judged with it, whatever dates they carry (design §3.5, R20; test T-D12). |
+
+**Found while revising for D4079, not in any read**
+
+| What | Where it went |
+|---|---|
+| The History bubble and the gold dot on an input's row show only the lines whose own dates touch the row's day, found by the input's present id (**checked:** `histbubble.ts storyOf`, `seatInputLines`, `refreshHistDots`) — after P2's move the meeting's Thursday row would not tell Hex's remark | design §6.1, R22; plan step 3c; test T-D1b. The earlier "nothing to change in `histbubble.ts`" is withdrawn |
+| The window's list finds a moved input's lines through the live input (**checked:** `elogInputDays`); for an input moved and then deleted there is none, so the heading could count a line its window does not list | design §6.3 (the widening), §7.2; plan step 3c; test T-D9 |
+| A Leave War move can file the leave under a new record; its line names the new id first and the old ones after (**checked:** the war's writer in `changelines.ts`) — an earlier line carries the old id | design §3.1 rule 7, R18; test T-D14. A leave moved in part reads low on the days that stayed — §7.3 |
+| A move line has two halves: the days reached follow the input, the days left stay | design §3.1 rule 4, R14; case 62; test T-D10 |
+| A meeting made longer by the looker after someone else's change now counts on the added day too (case 35 reads Friday) | design §7.3 (high), R16; test T-D15 |
+| A followed line keeps the words it was written with, naming the old date, while listed NEW under the new day | design §13 ("The line's own words are not changed") — for the host to show him |
+| Only inputs follow; a calendar note changed and then moved stays on the day the change was made for | design §13, R24; J2 |
