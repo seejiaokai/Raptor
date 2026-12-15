@@ -1,0 +1,62 @@
+// Fix read by a fresh Astra session, chat 408, of commit 3b5c91c36 — its four proof tests, copied from its report
+// (D:/raptor-work/408/fixread-astra.md); only the paths changed for this folder. Made-up values only.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {makePage} from 'file:///D:/raptor-work/398-db-limits/harness-src/page.mjs'
+import {scripts} from 'file:///D:/raptor-work/398-db-limits/harness-src/tries.mjs'
+const {simulate}=await import('./limits-standin.mjs')
+
+const source=Object.fromEntries(
+  ['index.html','page.mjs','tries.mjs','driver.mjs','page.test.mjs']
+    .map(f=>[f,readFileSync('D:/raptor-work/398-db-limits/harness-src/'+f,'utf8')]))
+const run=(patch={},until)=>simulate({
+  scripts:{...scripts,...patch},makePage,source,until
+})
+
+test('ASTRAFIX408 K1 needs two reads of the same free version',async()=>{
+  const r=await run({K1:x=>scripts.K1({...x,async read(a,t,id){
+    const reply=await x.read(a,t,id)
+    if(a==='C'&&reply.row.data.title==='free')
+      return {...reply,row:{...reply.row,version:reply.row.version+2}}
+    return reply
+  }})},'K1')
+  assert.equal(r.results.at(-1).id,'K1')
+  assert.notEqual(r.results.at(-1).verdict,'works as today')
+})
+
+const done=run()
+test('ASTRAFIX408 V1 reaches a later search page at every size',async()=>{
+  const r=await done
+  assert.equal(r.code,'OK')
+  const {samples}=r.results.find(x=>x.id==='V1').observations
+  assert.ok(samples.every(s=>s.screens.search.pages>1),
+    JSON.stringify(samples.map(s=>s.screens.search.pages)))
+})
+
+test('ASTRAFIX408 M1 summary preserves the untried burst',async()=>{
+  const r=await done
+  assert.equal(r.code,'OK')
+  assert.equal(r.results.find(x=>x.id==='M1').observations.burst,'not tested')
+  const m=r.report.find(x=>x.id==='M1')
+  assert.ok(m.verdict!=='works as today'||m.burst==='not tested')
+})
+
+test('ASTRAFIX408 M1 immediate delivery takes zero time even with slow saves',async()=>{
+  const saved=[],messages=[]
+  let now=0
+  function save(r){
+    now+=10
+    const row={...r,id:saved.length}
+    saved.push(row)
+    messages.push({recipient:'C',text:r.data.title,at:now})
+    return row
+  }
+  const r=await scripts.M1({now:()=>now,messages,
+    create:(table,title)=>({table,data:{title}}),
+    write:(a,r)=>({status:'success',id:0,row:save(r)}),
+    fresh:()=>saved[0],burst:rows=>rows.map(save),
+    reopen(){},scan:()=>saved,flowEvidence(){}})
+  assert.equal(r.observations.creationTime,1510)
+  assert.equal(r.observations.deliveryTime,0)
+})

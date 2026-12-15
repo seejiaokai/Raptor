@@ -1430,7 +1430,10 @@ things only — **the practice roles, the Teams flow (M1) and removal at the end
 the Teams flow alone. The app-started data flows (C3's grouped save, and C1's if its earlier routes fail) are made,
 edited and switched **by clicking, as D4041 stands**: their make and switch are captured 6c rows, never a documented
 change; their removal at the end is covered by his "A" and goes by the documented delete. `decideRoute` takes the
-target, and a documented flow change for any flow but `Talon M1` is `ROUTE_CLOSED`. Widening this to the data flows
+target, and a documented flow change for any flow but `Talon M1` is `ROUTE_CLOSED`. **Switching a flow off is part of
+its removal** (the agent's reading of "removal at the end", chat 408, after Fable's fix read F1): inside removal — or
+to make a running practice flow safe before its removal — any Talon flow is switched off by the documented change, so
+nothing can be switched on that cannot be switched off; switching on stays clicking for every flow but `Talon M1`. Widening this to the data flows
 would be a new question for him.
 
 The guard opens the documented route — lets a group-1 **change** pass — only when **all** of these hold: the
