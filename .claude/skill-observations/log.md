@@ -3741,3 +3741,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** the chat told him a rulings-only pull request needed his "merge live" because it raised a page's size limit in `raptor-port/scripts/docsize.mjs`, a file the shipping steps' notes-only list does not name. His D3601 and D3603 say a limit raise needs no approval and only a line in the report, and pull request 979 had gone live as notes with the same file. The chat had cited D3601 itself minutes earlier when raising the limit, but did not search his rulings or past merges before telling him what needed his word. He caught it.
 **Suggested improvement:** in the shipping steps' notes-only list, name the size-limit lines of `docsize.mjs` changed under D3601 as notes; and before telling him anything needs his word, search the rulings for the subject (here "limit" and "merge"), as record-decisions.md already requires before saying something is undecided.
 **Principle:** before telling the owner a step needs his approval, search his rulings for that step; a general list is not the whole rule when a later ruling relaxes it.
+
+### Observation 1375: A fair side-by-side of two designers needs names stripped and a snapshot taken before later reads
+
+**Status:** OPEN
+**Date:** 15 Dec 26
+**Session context:** chat 414 — the owner asked whether Astra could design high-risk work as well as Fable; Astra revised the same design blind beside Fable and a fresh Opus compared the two (D4075). Numbered past 1374, seen on another open branch.
+**Skill:** New skill candidate: model-comparison
+**Type:** open-source
+**Phase/Area:** setting up a blind comparison of two models' work on one task
+
+**Issue:** Three things nearly made the comparison unfair: one designer's work kept improving from a later blind read while the other's could not; each file named its writer; and the comparison brief had to list the traps the later read found so both were checked for them, not only the one that had been read. Taking a copy of the first designer's files before the read, labelling the two X and Y with self-naming lines removed, and giving the comparer one checklist applied to both fixed it.
+**Suggested improvement:** a short recipe: same brief to both, each blind to the other's folder; snapshot both at the same stage; strip names; one checklist (findings closed, hidden faults, build order, buildable from the plan alone, rulings vs readings, simpler); verdict "clearly better / about equal"; record as a lean, not proof, with the caveats.
+**Principle:** when comparing two models' outputs, compare them at the same stage, unnamed, on one checklist, and say how small the sample is.
