@@ -10,19 +10,19 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 
 - Push a branch freely; ask before `main`. A branch push changes nothing official — once its pull request is open, one
   that changes the app gets its own GitHub preview link; Vercel builds `main` only (D3355, D3356, D3367) — so "push" and "merge
-  live" are not the same thing (D60, D1407, D3603, D1980, D3430).
+  live" are not the same thing (D60, D1407, D4072, D3603, D1980, D3430).
 - Nothing reaches `main` without his explicit "merge live", or his "auto merge live" for the run (D1093, D4063). The other exception: a pull request changing only notes
   goes live by itself once its run is green — the agent checks the file list, merges and says so in its report. A
   rules-diet step that only rewrites or shortens his rulings is notes too, once its blind reads find no meaning changed,
-  he told what it rewrote or shortened (D60, D1407, D3603, D1980, D3430); an unattended run's notes wait for the morning
+  he told what it rewrote or shortened (D60, D1407, D4072, D3603, D1980, D3430); an unattended run's notes wait for the morning
   unless he gave "auto merge live" (D1093). On trial 8–15 Dec 26: a chat's notes ride with its job's next merge, never
   merged alone; a chat whose work is only notes merges them once, at its close (the agent's reading); notes he asks to
   go live at once still do (D3430).
 - **Before deciding a job ships as notes only, and before merging one, open the steps** — §"Push" and "merge live" —
-  for the exact file list and the checks to run on his PC first. The rulings files, `HANDOFF.md`, `OUTSTANDING*.md`,
-  evidence sheets and the reference documents under `raptor-port/docs/` can qualify; an unscoped rule file, a working
-  guide, a hook, a setting, a skill, an agent, `.claude/launch.json`, anything under `.github/`, `AGENTS.md` and
-  `raptor-port/CLAUDE.md` cannot (D1407, D3603, D1980, D3430).
+  for the exact file list and the checks to run on his PC first. Rulings files, `HANDOFF.md`, `OUTSTANDING*.md`, evidence
+  sheets, reference documents under `raptor-port/docs/` and D3601 limit raises in `docsize.mjs` (D4072) can qualify,
+  but unscoped rule files, working guides, hooks, settings, skills, agents, `.claude/launch.json`, anything under
+  `.github/`, `AGENTS.md` and `raptor-port/CLAUDE.md` cannot (D1407, D4072, D3603, D1980, D3430).
 - **Before every merge into `main`** — on his word, a notes-only one, an "auto merge live" run — **open the steps and
   follow the four there:** take the merge lock, check the branch is level with `main`, `gh pr merge <PR> --merge`
   (never `--auto`), release the lock (D1746).
@@ -48,7 +48,7 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 - Do not go quiet waiting on the checks or a preview: take the next change. Read the checks' results on your next turn
   and fix a red one then — never discover it at "merge live".
 - A green pull request sitting open is the intended resting state. The link never gates the merge. Wait for his
-  "merge live" unless the notes rule above applies or his "auto merge live" covers the run (D1093, D1407, D1980, D3430, D3603, D4063).
+  "merge live" unless the notes rule above applies or his "auto merge live" covers the run (D1093, D1407, D4072, D1980, D3430, D3603, D4063).
 - Vercel is never your drive target: it sits behind his sign-in. Your surface is the local build and preview, the same
   bundle; the GitHub links are public, so you may open them too. The preview link is not a gate — correctness rides the
   gates.
@@ -108,10 +108,10 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   change and what you will leave — and settle the overlap at once; answer the same when asked, and repeat what you
   promised in your own `HANDOFF.md` block (how to compare the branches and reach the other chat: the steps); the
   merge order and "merge live" stay his, and a
-  chat never merges for another (D302, D60, D78, D1746; notes only: D1407, D3603, D1980, D3430).
+  chat never merges for another (D302, D60, D78, D1746; notes only: D1407, D4072, D3603, D1980, D3430).
 - Docs-only changes skip the gates, not the Docs guard, and not his word: only a change of notes merges by itself — till 15 Dec 26 with its job's next merge, or once at a notes-only chat's close (D3430); a
   rule that governs the agent, a hook, a setting, a working guide or a workflow merges only on his "merge live"
-  (D1407, D3603, D1980, D3430). A pull request that mixes code and docs runs everything (D151).
+  (D1407, D4072, D3603, D1980, D3430). A pull request that mixes code and docs runs everything (D151).
 
 ## Pull requests
 
