@@ -92,6 +92,8 @@ a converted area). His words and the readings he was told are in the full rows,
 
 - The batch's bring-in of `main` on 30 Nov: the full tests, GitHub's run and one fresh, blind Opus reader of the eight screen files both sides changed and the renumbered rulings; no Fable [D2999].
 
+- One-off, the draft count's design revision: For [DRAFT-COUNT-HANDOVER] only, Astra and a fresh Fable revise the design and build plan to the same brief, each blind to the other, and a fresh Opus compares the two on one checklist. Fable's stays the design of record unless Astra's is clearly better, and the result goes in the Model B trial's tally as a lean. [D4075].
+
 - One-off, the draft count's re-walk: two Sonnet walkers and Astra as a third, Sonnet's walk signing off — Astra from the walkers' briefs only, never its own code read; about five scenarios first, the host opening their pictures before it goes on; the host reproduces every finding; every known fault kept, to prove each fix on screen, what passed and the fixes do not touch skipped [D3968].
 
 - One-off, the draft count's fix round: Astra builds it; the risky fixes — how the change history is saved or "new" counted, the published record, the security fix — read by a fresh, blind Fable and a fresh, blind Opus, the lower-risk ones by a fresh, blind Opus alone; nothing owed; the sorting his, confirmed [D3967].
