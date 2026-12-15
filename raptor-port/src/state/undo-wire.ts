@@ -27,7 +27,7 @@ import { deletedRestoreProblem, postingRestoreProblem } from './person-delete'
 import {
   installUndo, registerUndoStore, setCutoverModules, setUndoHooks, setDescribeNames,
 } from '../undo'
-import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, outOfBandWords, changedByWords, globalUndo, globalRedo, type PendingLanding } from '../undo/timeline'
+import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, outOfBandWords, changedByWords, globalUndo, globalRedo, type LeaveConflict, type PendingLanding } from '../undo/timeline'
 import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
 import { refuse, saidNote, UNSAID, closeOpen, askDiscardAt, closeWarWork, type DiscardWhich } from './guard'
 import type { RecordCtx, UndoEntry } from '../undo/types'
@@ -53,7 +53,7 @@ import { cellParts } from '../leavewar/state/rows'
 import { leaveReplacements, restoreAbsencesOf, warNoticesReversed, acctNoticesReversed, warDayRefusal, showWarGrid } from '../leavewar/sync'
 import { askApprStep, lwPage } from '../leavewar/ui/lwnav'
 import { addedLeaveHours, isLeaveCode, overlaps, requestWin, warHolding, winsOf, wouldClear, type RequestRec, type Win } from '../leavewar/engine'
-import { inputDates, warCounts, type InputRead } from '../leavewar/absences'
+import { inputDates, warCodeOf, warCounts, type InputRead } from '../leavewar/absences'
 import { DATES, inputCoversDate, isSansAvail, namedOf } from '../engine/inputs'
 import { UNIT_ROW_PREFIXES, GRANT_PFX, UNIT_PFX, UNITPLACE_PFX, PLACE_PFX } from './units-model'
 import { noticeDay, noticeLeftBell, isAcctNotice, isPlanLine, NOTICES, type Notice } from './notices'
@@ -148,22 +148,30 @@ function lwLandingOf(entry: UndoEntry, offWar = false): WarLanding | null {
   return changed ?? first
 }
 
-// D4093. All the drafts for a refused Undo or Redo live here.
-function leaveConflictWords(date: string, filing: boolean, who?: string): string {
-  const what = filing
-    ? (who ? `${who} filed leave` : 'Leave was filed')
-    : (who ? `${who} refused a bid` : 'A bid was refused')
-  return `${what} on ${noticeDay(date)} after your action — it can't be undone now.`
+// D4093. Keep the person's id for the timeline's own-change check.
+type LeaveWriter = { action: 'filed' | 'approved' | 'changed' | 'refused'; by?: string }
+function leaveConflictWords(date: string, { action, by }: LeaveWriter): LeaveConflict {
+  const who = callsignOf(by)
+  if (action === 'changed') return { by, text: changedByWords(who) }
+  const what = {
+    filed: who ? `${who} filed leave` : 'Leave was filed',
+    approved: who ? `${who} approved the bid` : 'The bid was approved',
+    refused: who ? `${who} refused a bid` : 'A bid was refused',
+  }[action]
+  return { by, text: `${what} on ${noticeDay(date)} after your action — it can’t be undone now.` }
 }
 
 const callsignOf = (pid?: string): string | undefined => pid ? PEOPLE[pid]?.cs : undefined
 const requests = (value: unknown): RequestRec[] => Array.isArray(value) ? value.filter(r => r?.kind === 'request') : []
 const liveHours = (bids: RequestRec[]) => bids.filter(r => r.state !== 'refused').map(r => requestWin(r.code))
 
-// Only on a conflict, trace who brought leave to these hours. A remark, a
-// split or an approval of a bid already there adds no hours to this day.
-function leaveWriter(key: string, hours: Win[], since: number): string | undefined {
+// The filer wins over a later edit. If the hours already stood at the
+// step, keep the newest change to that bid or leave on those hours.
+function leaveWriter(key: string, hours: Win[], since: number): LeaveWriter {
   const stream = commandStream()
+  const touches = (w: Win) => hours.some(h => overlaps(w, h))
+  const bids = (value: unknown) => requests(value).filter(r => r.state !== 'refused' && touches(requestWin(r.code)))
+  let latest: LeaveWriter | undefined
   for (let i = stream.length - 1; i >= 0; i--) {
     const env = stream[i]!
     if (env.seq <= since) break
@@ -171,16 +179,30 @@ function leaveWriter(key: string, hours: Win[], since: number): string | undefin
     const inputs = env.changes.filter(c => c.collection === 'inputs')
     if (!cell && !inputs.length) continue
     const day = leaveReplacements(inputs).days.get(key)
-    const before = [...(day?.before ?? []), ...liveHours(requests(cell?.before))]
-    const after = [...(day?.after ?? []), ...liveHours(requests(cell?.after))]
-    if (addedLeaveHours(after, before).some(w => hours.some(h => overlaps(w, h)))) return callsignOf(env.actor.personId)
+    const prior = bids(cell?.before), next = bids(cell?.after)
+    const before = [...(day?.before ?? []), ...liveHours(prior)]
+    const after = [...(day?.after ?? []), ...liveHours(next)]
+    const by = env.actor.personId
+    if (addedLeaveHours(after, before).some(touches)) return { action: 'filed', by }
+    if (latest) continue
+    if (sameImage(prior, next) && !day?.before.some(touches) && !day?.after.some(touches)) continue
+    // Like the bell, count Auto-approve as approving the old bid only
+    // when the leave that took its place was of the same kind.
+    const approved = day?.after.some(touches) && prior.some(r => {
+      if (next.some(n => n.id === r.id)) return false
+      if (env.type === 'lw.decide') return true
+      return env.type === 'lw.placeApproved' && inputs.some(c =>
+        c.op === 'put' && warCodeOf((c.after as InputRead).type) === r.code.replace(/\*/g, '') &&
+        leaveReplacements([c]).days.get(key)?.after.some(w => overlaps(w, requestWin(r.code))))
+    })
+    latest = { action: approved ? 'approved' : 'changed', by }
   }
-  return undefined
+  return latest ?? { action: 'filed' }
 }
 
 // Judge the whole step, including changes in the other store. A command
 // closure can write the same row twice. Only its last image will stand.
-function leaveConflict(changes: Change[], since: number, actor?: string): string | null {
+function leaveConflict(changes: Change[], since: number, actor?: string): LeaveConflict | null {
   const cells = new Map<string, Change>(), inputs = new Map<string, Change>()
   for (const c of changes) {
     if (c.collection !== 'lw.cell' && c.collection !== 'inputs') continue
@@ -193,7 +215,7 @@ function leaveConflict(changes: Change[], since: number, actor?: string): string
   const days = leaveReplacements(rows).days
   const current = restoreAbsencesOf([])
   let restored: typeof current | undefined
-  let changedBid: string | null = null
+  let changedBid: LeaveConflict | null = null
   for (const key of new Set([...cells.keys(), ...days.keys()])) {
     const { warId, pid, date } = cellParts(key)
     const war = rawState().wars.find(w => w.period.id === warId)
@@ -209,7 +231,7 @@ function leaveConflict(changes: Change[], since: number, actor?: string): string
     for (const r of now) {
       if (r.state === 'refused' && r.decidedBy && r.decidedBy !== actor &&
           before.some(b => b.id === r.id && b.state !== 'refused') && !after.some(b => b.id === r.id)) {
-        changedBid = changedByWords(callsignOf(r.decidedBy))
+        changedBid = leaveConflictWords(date, { action: 'changed', by: r.decidedBy })
       }
     }
     if (!result.some(r => r.state === 'refused')) continue
@@ -223,9 +245,9 @@ function leaveConflict(changes: Change[], since: number, actor?: string): string
       const win = requestWin(bid.code)
       const clash = finalHours.filter(w => overlaps(w, win)).map(([a, b]): Win => [Math.max(a, win[0]), Math.min(b, win[1])])
       if (existing) {
-        if (addedLeaveHours(clash, standing).length) return leaveConflictWords(date, false, callsignOf(existing.decidedBy))
+        if (addedLeaveHours(clash, standing).length) return leaveConflictWords(date, { action: 'refused', by: existing.decidedBy })
       } else {
-        return leaveConflictWords(date, true, leaveWriter(key, clash, since))
+        return leaveConflictWords(date, leaveWriter(key, clash, since))
       }
     }
   }

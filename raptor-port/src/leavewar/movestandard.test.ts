@@ -13,6 +13,8 @@
 // Scenarios: Fable's list,
 // docs/superpowers/specs/2026-09-27-lw-move-standard-scenarios-fable.md (S1–S8, S27–S32).
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { deriveActor } from '../command'
+import { commitAs } from '../command/commit'
 import { INPUTS, holds } from '../engine/inputs'
 import { HOOKS } from '../engine/hooks'
 import { initStore as raptorInitStore, writeInputs } from '../state/store'
@@ -25,11 +27,11 @@ import {
 } from './state/store'
 import { memoryBackend } from './state/storage'
 import { restoreAbsencesOf, wireLeaveWarSync } from './sync'
-import { clearRecordById } from './state/store'
+import { clearRecordById, lwStore, placeApproved } from './state/store'
 import { setMemberTodayForTests } from './engine'
 import { ELOG, elogClear } from '../engine/editlog'
 import { NOTICES, noticesFor, noticeWords } from '../state/notices'
-import { globalRedo, globalUndo } from '../undo'
+import { globalRedo, globalUndo, undoMark, undoState } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
 import { installGlobalUndo } from '../state/undo-wire'
 
@@ -338,7 +340,7 @@ describe('D4093 — FR3 and S32, one timeline across the Inputs page and the war
   const blocked = (words: string, press = globalUndo) => {
     const result = press()
     expect(result.ok).toBe(false)
-    expect(result.reason).toMatch(new RegExp('^' + words + " on Tue 10 Feb after your action — it can't be undone now\\."))
+    expect(result.reason).toMatch(new RegExp('^' + words + ' on Tue 10 Feb after your action — it can’t be undone now\\.'))
     proof()
   }
   const refusedAlone = () => {
@@ -351,6 +353,108 @@ describe('D4093 — FR3 and S32, one timeline across the Inputs page and the war
     elogClear()
   })
   afterEach(() => setMemberTodayForTests('2000-01-01'))
+
+  describe('fix D1', () => {
+    const own = 'You changed this somewhere else after this action — it can’t be undone now.'
+    const pendingAgain = (direction: 'Undo' | 'Redo') => {
+      ranger()
+      const id = bid()
+      refuse(id)
+      if (direction === 'Undo') expect(decideRequestById(p, tue, id, 'pending')).toBe(true)
+      else expect(globalUndo().ok).toBe(true)
+      expect(bids()).toMatchObject([{ id, state: 'pending' }])
+      return id
+    }
+
+    it.each(['Undo', 'Redo'] as const)('%s names the admin who approved the already pending bid', direction => {
+      const id = pendingAgain(direction)
+      saber()
+      const approve = () => { expect(decideRequestById(p, tue, id, 'approved')).toBe(true) }
+      if (direction === 'Undo') approve()
+      else {
+        // An incoming decision on another device does not fork the local Redo list.
+        expect(commitAs({ type: 'lw.decide', scope: { module: 'lw', warId: getState().period.id },
+          apply: txn => { txn.enlist(lwStore); approve() },
+        }, { actor: deriveActor(), origin: 'remote' })).toMatchObject({ ok: true })
+      }
+      hex()
+      const mark = undoMark()
+      if (direction === 'Redo') expect(undoState().canRedo).toBe(true)
+      const result = direction === 'Undo' ? globalUndo() : globalRedo()
+      expect(result.ok).toBe(false)
+      expect(result.reason).toContain('Saber approved the bid on Tue 10 Feb after your action — it can’t be undone now.')
+      expect(bids()).toEqual([])
+      expect(leaves()).toEqual(['LL'])
+      if (direction === 'Redo') expect(undoState().canRedo).toBe(false)
+      else expect(undoMark()).not.toBe(mark)
+    })
+
+    it.each(['LL', 'OL'])('Auto-approve of %s calls only the same kind an approval of the pending LL', code => {
+      pendingAgain('Undo')
+      saber()
+      expect(placeApproved(one(p, tue), code).approved).toBe(1)
+      hex()
+      const words = code === 'LL' ? 'Saber approved the bid on Tue 10 Feb' : 'Saber changed this'
+      expect(globalUndo().reason).toContain(`${words} after your action — it can’t be undone now.`)
+      expect(leaves()).toEqual([code])
+    })
+
+    it('names the latest change to the approved leave when nobody added hours', () => {
+      const id = pendingAgain('Undo')
+      saber()
+      expect(decideRequestById(p, tue, id, 'approved')).toBe(true)
+      ranger()
+      const row = lwRows(p)[0]!
+      expect(writeInputs(() => { row.remarks = 'Trip' })).toBe(true)
+      hex()
+      expect(globalUndo().reason).toContain('Ranger changed this after your action — it can’t be undone now.')
+      expect(lwRows(p)).toMatchObject([{ remarks: 'Trip' }])
+    })
+
+    it('keeps the filer ahead of a later approval and uses the usual apostrophe', () => {
+      deleteRefusal()
+      ranger()
+      const id = bid('OL')
+      saber()
+      expect(decideRequestById(p, tue, id, 'approved')).toBe(true)
+      hex()
+      blocked('Ranger filed leave')
+      expect(leaves()).toEqual(['OL'])
+    })
+
+    it('retries Redo after he clears his own later refusal', () => {
+      hex()
+      filed()
+      expect(globalUndo().ok).toBe(true)
+      ranger()
+      const id = bid()
+      refuse(id)
+      expect.soft(globalRedo()).toMatchObject({ ok: false, reason: own })
+      expect.soft(undoState().canRedo).toBe(true)
+      refusedAlone()
+      expect(clearRecordById(p, tue, id)).toBe(true)
+      expect(globalRedo().ok).toBe(true)
+      expect(leaves()).toEqual(['OL'])
+      expect(bids()).toEqual([])
+    })
+
+    it('retries Undo after he removes his own later filing on another device', () => {
+      deleteRefusal()
+      const mark = undoMark()
+      const elsewhere = (apply: () => void) => {
+        expect(commitAs({ type: 'inputs.batch', scope: { module: 'inputs' }, apply },
+          { actor: deriveActor(), origin: 'remote' })).toMatchObject({ ok: true })
+      }
+      elsewhere(() => { filed() })
+      expect.soft(globalUndo()).toMatchObject({ ok: false, reason: own })
+      expect.soft(undoMark()).toBe(mark)
+      expect(leaves()).toEqual(['OL'])
+      expect(bids()).toEqual([])
+      elsewhere(() => remove(INPUTS[0]!))
+      expect(globalUndo().ok).toBe(true)
+      refusedAlone()
+    })
+  })
 
   it.each(['Inputs', 'bid', 'remark', 'unknown'] as const)('a b l m n — deletion under later leave (%s)', route => {
     hex()

@@ -88,7 +88,7 @@ export interface UndoHooks {
   /* (`entry` — the step itself, as deadRefusal has it: a posting out's refusal tells a war step's approval by its module —
      state/person-delete.ts postingRestoreProblem) */
   restoreRefusal?(changes: Change[], dir: 'undo' | 'redo', entry?: UndoEntry): string | null
-  leaveConflict?(changes: Change[], since: number, actor?: string): string | null
+  leaveConflict?(changes: Change[], since: number, actor?: string): LeaveConflict | null
   squadronRefusal?(entry: UndoEntry, dir: 'undo' | 'redo'): string | null
   /* [POST-OUT-OUTCOMES] (the plan's Round 2, Astra round-2 2, Fable round-2 1): a step whose restore would put a DELETED
      man back (state/person-delete.ts deletedRestoreProblem) can NEVER be taken — a delete is final — so the dispatcher
@@ -871,6 +871,7 @@ function dayKeysOf(entry: UndoEntry): string[] {
 /* D148 — the refusal for a change made OUTSIDE his line of steps on the same thing, naming who made it: another person
    (his callsign), the app's own posting pass, or — when nothing names it — today's words. */
 const OUT_OF_BAND = 'Something else changed this after your action — it can’t be undone now.'
+const OWN_CHANGE = 'You changed this somewhere else after this action — it can’t be undone now.'
 /* (exported for a refusal the wiring finds by its own rule on a record another person changed — state/undo-wire.ts
    masterRightRefusal, the fix reads' A4 and their third round — so it names him by this one body.) `by`: where the thing
    that blocks is one CHANGE of the record rather than its last write — the master mark set on an account whose name was
@@ -888,7 +889,7 @@ export function outOfBandWords(key: string, by?: (env: CommitEnvelope) => boolea
       : 'The app changed this after your action — it can’t be undone now.'
   }
   const cur = currentActor()
-  if (a.personId != null && a.personId === cur.personId) return 'You changed this somewhere else after this action — it can’t be undone now.'
+  if (a.personId != null && a.personId === cur.personId) return OWN_CHANGE
   const nm = hooks.nameOf ? hooks.nameOf(a) : null
   return changedByWords(nm)
 }
@@ -898,6 +899,7 @@ export function changedByWords(nm?: string | null): string {
 /* a refusal, and whether it can NEVER pass (a sticky barrier — someone else's, or the app's, change on the same thing):
    only those are passed over on the next press (§11.5 (a)); every other conflict refuses every press */
 interface Conflict { text: string; sticky: boolean }
+export interface LeaveConflict { text: string; by?: string }
 /* the sticky part of the check, shared by undo and redo: the barrier after `since`, and the stateless revision check
    (§8.1, B6.5 — a record whose revision is not the one this timeline expects has been changed by someone outside it:
    refused in words BEFORE the view moves, never reaching the restore's "stale revision") */
@@ -909,12 +911,25 @@ function outOfBandConflict(entry: UndoEntry, since: number): Conflict | null {
   }
   return null
 }
+// D4093 checks across records. His own later leave or refusal can go away,
+// so keep the step available. Prefer an ordinary named conflict to a nameless one.
+function recordConflict(entry: UndoEntry, dir: 'undo' | 'redo'): Conflict | null {
+  const since = dir === 'undo' ? entry.seq : entry.undoneSeq ?? entry.seq
+  const changes = keptOf(entry, dir === 'undo' ? entry.inverse : entry.forward, dir)
+  const leave = changes.some(c => c.collection === 'lw.cell' || c.collection === 'inputs')
+    ? hooks.leaveConflict?.(changes, since, entry.actor.personId) : null
+  if (leave?.by) {
+    if (leave.by === entry.actor.personId) return { text: OWN_CHANGE, sticky: false }
+    return { text: leave.text, sticky: true }
+  }
+  const other = outOfBandConflict(entry, since)
+  if (leave && (!other || other.text === OUT_OF_BAND)) return { text: leave.text, sticky: true }
+  return other
+}
 function undoConflictOf(entry: UndoEntry): Conflict | null {
-  const leave = hooks.leaveConflict?.(keptOf(entry, entry.inverse, 'undo'), entry.seq, entry.actor.personId)
-  if (leave) return { text: leave, sticky: true }
+  const conflict = recordConflict(entry, 'undo')
+  if (conflict) return conflict
   const keys = keySet(entry)
-  const oob = outOfBandConflict(entry, entry.seq)
-  if (oob) return oob
   // publication barrier (§6.3): an edit behind a later publish of the same day
   const pubBar = computePubBar()
   for (const dk of dayKeysOf(entry)) {
@@ -949,12 +964,10 @@ function undoConflictOf(entry: UndoEntry): Conflict | null {
 }
 function undoConflict(entry: UndoEntry): string | null { const c = undoConflictOf(entry); return c ? c.text : null }
 function redoConflictOf(entry: UndoEntry): Conflict | null {
-  const leave = hooks.leaveConflict?.(keptOf(entry, entry.forward, 'redo'), entry.undoneSeq ?? entry.seq, entry.actor.personId)
-  if (leave) return { text: leave, sticky: true }
-  const keys = keySet(entry)
   /* B6.4 — Redo has a barrier too: a change made by someone else while the step stood undone (Fable 3c-3) */
-  const oob = outOfBandConflict(entry, entry.undoneSeq ?? entry.seq)
-  if (oob) return oob
+  const conflict = recordConflict(entry, 'redo')
+  if (conflict) return conflict
+  const keys = keySet(entry)
   for (const o of entries) {
     if (o === entry) continue
     // an ABANDONED entry is never redone, so it can never be "redone first" (F-w3-2)

@@ -86,3 +86,30 @@ Each cell YES / NO-because / MISSING, no blanks at the close.
   "Blocked:". Weak test spots: the tried-save test never sees the decision made inside the trial (to Astra, order C);
   the OIL-award guard cannot fail (kept as a guard). Its bonus: a two-segment medical save over a three-day LL, refused
   before, now saves and cuts the leave both days.
+- **The fresh Opus read of 1e + 1f (chat 420, `D:/raptor-work/420/reads/opus-C.md`):** no fault in 1e (bell and
+  "Changes"); four in 1f, each proven by the reader: F1 (medium) a course, overseas duty, Other or Attach filed from a
+  refused bid's window lost its picked file (the entry pointed at nothing); F2 (medium) a file picked on a refused bid
+  lost when the bid stopped being refused under the window; F3 (low) words typed on a refused morning lost when he bid
+  the free afternoon; F4 (low) a Delete over a range kept a picked file nothing points to. Unproven then, proven real
+  since: a leave whose approving squadron changes with its hours unchanged gave "Changes" a wrong "bid taken away" line.
+  Three test gaps in 1e named. **A fresh Fable helper found the cause** (`D:/raptor-work/420/fable/cause-report.md`): one
+  root cause — "is this box held apart for a refused bid?" answered in five places from two readings — and two more
+  faults: F2-M (the same loss through the leave tap) and F5 (medium; sign-out with the window open lost what it held,
+  nothing asked). Every road out of the window tabled. **Fix C1 by Astra** (`fb1c0f2cd3`): the host ran the 17 new
+  fault tests on the old code (a copy at `9267eb6830`) — all 17 failed — and they pass on the fix. Kept as built, the
+  host's choice: a file picked into a NEW bid's box on a refused bid's day is stored at the pick, as on any other day
+  (D3250's "a close keeps no file" is [DOC-ONE-BUTTON]'s, not built). The cause report's reading, kept: words typed in
+  the refused bid's box, then Pick a range and a leave → the new bids are clean and those words go with the refused bid
+  (the screen had shown him an empty box).
+- **The fresh Astra review of the "Changes" line's words (his D4127, chat 420):** kept "refused bid replaced by new
+  leave"; "bids" where one leave replaces two separate half-day refused bids (`65b01b7c86`). Its note, kept as the app
+  works: a new pending bid has never had a "Changes" line of its own — only decisions, moves and deletions do — so a
+  bid placed over a refused one shows the replacement line alone.
+- **The fresh Opus read of 1g + 1h + step 3 (chat 420, `D:/raptor-work/420/reads/opus-D.md`):** no high; 1g cannot let an
+  approval through. One medium, proven: an approval by another admin since the step gave a nameless "Leave was filed…"
+  line where D148 wants who did what. Three low: his own later refusal treated as someone else's, the Redo passed over
+  for good; two kinds of apostrophe in one line; a guard test that could not fail. A note for step 4: OIL Earn armed
+  swallows a note's "only this step" Undo. **Fix D1 by Astra** (the commit after `fb1c0f2cd3`): the approving admin
+  named ("Saber approved the bid on Tue 10 Feb after your action — it can’t be undone now."), his own later change
+  refused for now and never passed over, a named conflict preferred to a nameless one, the curly apostrophe, the guard
+  made real; the host ran its tests on the old code — they fail — and they pass on the fix.

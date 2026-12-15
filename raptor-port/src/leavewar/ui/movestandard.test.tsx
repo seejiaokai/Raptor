@@ -384,8 +384,8 @@ describe('FR4 — Decide over a picked range, from a day with no bid (Fable 4, A
   })
 })
 
-describe('D4093 — FR5, a live morning after a refused one', () => {
-  it('the second admin’s morning stands alone and Move names no refusal left behind', () => {
+describe('fix D1', () => {
+  it('D4093 — FR5, the second admin’s morning stands alone and Move names no refusal left behind', () => {
     const admin = (pid: string) => {
       setSession({ user: pid, role: 'admin' }); setMe(pid); setRole('admin'); setViewer(pid)
     }
@@ -402,7 +402,7 @@ describe('D4093 — FR5, a live morning after a refused one', () => {
       admin('stiff')
       expect(setCell(p, day, '*OL')).toBe(true)
       admin('rocky')
-      expect(globalUndo().reason).toContain("Saber filed leave on Tue 10 Feb after your action — it can't be undone now.")
+      expect(globalUndo().reason).toContain('Saber filed leave on Tue 10 Feb after your action — it can’t be undone now.')
       expect(bidsAt(p, day)).toMatchObject([{ code: '*OL', state: 'pending' }])
       expect(ELOG.rows.some(r => r.date === day && r.lbl.includes('Ranger') && r.lbl.endsWith('refused'))).toBe(true)
       expect(noticesFor(p).map(noticeWords)).toContainEqual(expect.objectContaining({ what: 'LL (AM) refused', who: 'Hex' }))

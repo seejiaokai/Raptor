@@ -64,16 +64,22 @@ describe('only the requested Undo step', () => {
     expect(globalRedo().ok).toBe(true)
     expect(s.get('x')).toEqual({ v: 1 })
   })
+})
 
-  it('D4093 leaves another page’s conflict words unchanged', () => {
+describe('fix D1', () => {
+  it.each(['Undo', 'Redo'])('D4093 leaves another page’s conflict words unchanged on %s', direction => {
     const s = makeStore('S', 'settings')
     registerUndoStore(s.store, ['settings']); setCutoverModules(['settings'])
-    setUndoHooks({ currentActor: () => A('admin', 'boss'), nameOf: a => a.personId ?? null })
+    const actors = { currentActor: () => A('admin', 'boss'), nameOf: (a: Actor) => a.personId ?? null }
+    setUndoHooks(actors)
     edit(s.store, { module: 'settings' }, () => s.set('x', { v: 1 }))
+    if (direction === 'Redo') expect(globalUndo().ok).toBe(true)
     commitAs({ type: 'test.put', scope: { module: 'settings' }, apply: txn => {
       txn.enlist(s.store); s.set('x', { v: 2 })
     } }, { actor: A('admin', 'Hex'), origin: 'remote' })
-    expect(globalUndo().reason).toBe('Hex changed this after your action — it can’t be undone now.')
+    setUndoHooks({ ...actors, leaveConflict: () => { throw new Error('A settings step reached the leave check') } })
+    const press = direction === 'Undo' ? globalUndo : globalRedo
+    expect(press().reason).toBe('Hex changed this after your action — it can’t be undone now.')
     expect(s.get('x')).toEqual({ v: 2 })
   })
 })
