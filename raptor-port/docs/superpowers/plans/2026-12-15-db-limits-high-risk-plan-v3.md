@@ -1599,6 +1599,13 @@ things, each with an approved manual procedure — and he has been told a clean-
   (§6) — off again while the capture is read.
 - **A read whose object does not exist yet:** not asked (`READ_NOT_DUE`); form-checked on its first real answer.
 - **A change or a delete of a row that does not exist:** never asked of Microsoft; rehearsed offline.
+  **One exception, try C4's retry (the Opus chat's call, chat 408, 15 Dec 26 — Astra found the committed retry
+  asking it):** a *delete* sent again by the app's own Retry, of a practice row the ledger shows this test made and
+  this try's first delete already removed, by the same account, inside C4's declaration, passes with the guard's
+  fresh read showing it gone — a delete can create nothing — and the read after must show it still gone and no new
+  row, else FAILED "tell him". A *change* sent again after the row is gone stays refused unsent (`TARGET_GONE`); for
+  C4 that refusal is the try's evidence ("the retry would have brought the deleted row back"), recorded as its
+  outcome, not as a failure of the run. A row never made is still never asked of Microsoft.
 - **Anything on a sign-in or his-click surface:** never observed, by §3's silence. Nothing is learned there and
   nothing needs to be.
 
