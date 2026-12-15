@@ -8,7 +8,7 @@ multi-ship line, `engine/editlog.ts`). For his look as a picture (D1625) on the 
 | L1 | Red box on or off (a jet, a programme item, a duty row, a sim row, a typed ground row) | `‹row› · red box` with `off → on` / `on → off` | `VL BFM · #2 · red box  off → on`; `Ground · SODB · red box  off → on` |
 | L2 | "Info only" on or off (a programme item, a typed ground row) | `‹row› · information only` with `no → yes` / `yes → no` | `Ground · SODB · information only  no → yes` |
 | L3 | A row moved by ▲ / ▼ or dragged within its list | `‹list› · order changed` | `AM · order changed`; `Ground · order changed`; `Duty block · SC DAY · order changed` |
-| L4 | A section's ⇅ Auto sort | `‹list› · sorted` | `Ground · sorted`; `AM · sorted` |
+| L4 | A section's ⇅ Auto sort | `‹list› · Auto sorted` (his D4078, 16 Dec 26 — was `‹list› · sorted`) | `Ground · Auto sorted`; `AM · Auto sorted` |
 | L5 | A saved plan renamed | `Plan "‹old›" renamed to "‹new›"` | `Plan "Wx backup" renamed to "Low cloud"` |
 | L6 | A saved plan deleted | `Plan "‹name›" deleted` | `Plan "Low cloud" deleted` |
 
@@ -16,7 +16,9 @@ Builder's notes: the row's name is the section word the window already gives tha
 …`, `Duty · SDO`, `Sim · …`; a jet `‹line› · #N` on a multi-ship line, never the remarks box's own name); a list is
 named by what moved inside it, a wave by its real label (`AM`), never its position; waves moved among themselves read
 `Flying waves`, duty blocks moved `Duties`. "Every section on ‹Mon› sorted" stays as built. `off → on` and `no → yes`
-are inherited from the built input lines.
+are inherited from the built input lines. L4 (his D4078): exactly `Auto sorted` — capital A, small s, the button's own
+name — no ⇅ and no old → new part; a section's Auto sort is a new line (today only Sort all writes one), and Sort all
+still writes its one line for the day, never an `Auto sorted` line per section as well (a fresh Fable's check, 16 Dec 26).
 
 ## Three more (W15–W17), after a second fresh Fable review (`review2-fable.md`)
 
