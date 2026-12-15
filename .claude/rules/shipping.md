@@ -11,7 +11,7 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 - Push a branch freely; ask before `main`. A branch push changes nothing official — once its pull request is open, one
   that changes the app gets its own GitHub preview link; Vercel builds `main` only (D3355, D3356, D3367) — so "push" and "merge
   live" are not the same thing (D60, D1407, D3603, D1980, D3430).
-- Nothing reaches `main` without his explicit "merge live". The one exception: a pull request that changes only notes
+- Nothing reaches `main` without his explicit "merge live", or his "auto merge live" for the run (D1093, D4063). The other exception: a pull request changing only notes
   goes live by itself once its run is green — the agent checks the file list, merges and says so in its report. A
   rules-diet step that only rewrites or shortens his rulings is notes too, once its blind reads find no meaning changed,
   he told what it rewrote or shortened (D60, D1407, D3603, D1980, D3430); an unattended run's notes wait for the morning
@@ -47,8 +47,8 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   and push when it has finished ([RUN-CHECK-BOTH-RUNS], D151, D870).
 - Do not go quiet waiting on the checks or a preview: take the next change. Read the checks' results on your next turn
   and fix a red one then — never discover it at "merge live".
-- A green pull request sitting open is the intended resting state. The link never gates the merge — only his "merge
-  live" does.
+- A green pull request sitting open is the intended resting state. The link never gates the merge. Wait for his
+  "merge live" unless the notes rule above applies or his "auto merge live" covers the run (D1093, D1407, D1980, D3430, D3603, D4063).
 - Vercel is never your drive target: it sits behind his sign-in. Your surface is the local build and preview, the same
   bundle; the GitHub links are public, so you may open them too. The preview link is not a gate — correctness rides the
   gates.
@@ -91,8 +91,8 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   full check; on his PC run only the tests of what you change and the build the walk drives (D1086, D1089, D902). A
   branch with no pull request, or one based on another branch, starts no checks. GitHub's machines download the
   project without the walks' pictures, which no check reads (D1091).
-- Nothing merges until GitHub's run on the branch's last pushed commit is green and he has said "merge live" (notes
-  only: the rule above); a red run is fixed before his look is asked for (D1086, D151).
+- Nothing merges until GitHub's run on the branch's last pushed commit is green and the rules above allow the merge
+  (§"Push" and "merge live", D4063). Fix a red run before asking for his look (D1086, D151).
 - Once the repo is private again — at the handover to his IT side, not before (D3904) — the full check is back on his
   PC and his runner restarts — read the steps first (D89, D106, D1530).
 - **His PC is shared by booked places. Open the steps before a heavy check, a walk, a browser test or an install** ([PC-PLACES], D228, D3994, D4000). Heavy checks go to GitHub first. On his PC the full unit suite, several test files together, Tracker smoke, speed check and probes run alone through `gatelock.mjs exec`, or `run` for the whole gate set. Never take the checks lock by hand. To keep the PC from the first heavy check to the last, give `exec` the checks as one command. The launcher releases the lock when its command ends, pass or fail. For a stale lock follow the steps. The merge lock is unchanged (D4030, D4032, D4081). Walks, including fanned-out walks, and single-file browser tests book places for their browsers, with room held back. Builds, one unit test file and installs count as light jobs and never queue behind a walk. A typecheck alone and work needing no place are never held or counted. A finished desktop walk script goes by itself to GitHub's Windows machines if the expected wait is over about 2½ minutes or unknown, by the steps' send command (D3993). During the changeover an older branch's heavy run could overlap a walk. A browser started outside the usual routes may go uncounted (D4020, D4021).

@@ -13,7 +13,7 @@ lands on the short form, which names the section here. The rulings behind each l
   change is notes only has none);
   Vercel builds `main` only (D3355, D3356), so it needs no permission; `main` stays gated behind his "merge live" —
   "push" and "merge live" are not the same thing (D60, D1407, D3603, D1980).
-- Nothing reaches `main` without his explicit "merge live", whatever the change that touches the app — but a pull
+- Nothing reaches `main` without his explicit "merge live" (or his "auto merge live" for the run, D1093, D4063), whatever the change that touches the app — but a pull
   request that changes only notes goes live by itself once its run is green: the agent checks the file list, merges and
   says so in its report. A rules-diet step that only rewrites or shortens his rulings is notes too, once its blind reads find
   no meaning changed, he told what it rewrote or shortened (D60, D1407, D3603, D1980); an unattended run's notes wait for the morning unless he gave "auto merge live" (D1093).
@@ -76,7 +76,7 @@ lands on the short form, which names the section here. The rulings behind each l
 - The pull request's checks finish after each push: read their results on your next turn and fix a red one then —
   never discover it at "merge live".
 - A green pull request sitting open is the intended resting state, not a thing to finish. The link never gates the
-  merge — only his "merge live" does.
+  merge. For when his "merge live" is needed, follow `.claude/rules/shipping.md` (D4063).
 - Where the link is (D3356): `https://seejiaokai.github.io/Raptor/pr/<number>/`, built by the pull request's run of the
   "GitHub link and previews" workflow (`.github/workflows/pages.yml`), whose summary names the link, the commit and its
   page's bundle file. Before sending it, check the run's summary names the pushed head commit — a pull request that

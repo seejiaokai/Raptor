@@ -19,10 +19,12 @@ next. Never from memory — the order changes.
    target, mode or button), a new surface, roles, the warning list (what warnings say, or how a rule is read); a question
    not answerable NO with a written reason is YES. YES to 1, 2, 3, 7 or 8 → FULL; else YES to 4, 5 or 6 → WALK; else
    cosmetic on one surface → LOOK; words only → NONE. A cosmetic change to a shared drawer is never LOOK.
-3. **Tell him, in one block** (§0a step 3): the tier, its checks, the walk's size and why (step 10), and how long — from
-   the last recorded run or "not measured". He reads it; he does not choose it. A FULL check names its chats too when
-   its start plus what its area pages will load (`docsize.mjs --reads`) leaves too little room for the walk: A for the
-   tier, sheet, roll-call, break tests and scenario brief, B for the walk, the reads and the fixes.
+3. **Tell him at once, in one block, the tier and its checks** (§0a step 3, D4059). For a walk give a first estimate
+   of size and time — from the last recorded run or "not measured". Once all affected places are listed and before
+   walking, tell him the firm size, why and how long it should take (step 10). He reads it. He does not choose it.
+   A FULL check names its chats too when its start plus what its area pages will load (`docsize.mjs --reads`) leaves
+   too little room for the walk — A for the tier, sheet, roll-call, break tests and scenario brief, B for the walk,
+   the reads and the fixes.
 4. **Lay down the evidence sheet now** (WALK and FULL) — open **§9**: every section it lists as an empty heading, the
    roll-call table drawn one row per surface, so a row nobody walked shows as a blank during the walk, not at the close.
 5. **Something new he will see** — a box, a message, a mark, a button, even inside a fix: drawn and shown to him before
@@ -53,9 +55,10 @@ next. Never from memory — the order changes.
     is; the words under it: what the day that has everything on it is for the Tracker and the Leave War, and that a new
     area writes its own once) and the walk ledger's sizing step (`docs/walk-ledger.md` §Before any walk). Five lines
     into the sheet; a WALK or FULL never has no walk; a screen with an approved drawing gets the drawing check; a test
-    carries only repeated cases of a route already walked; resize when the evidence changes. **Go through every lesson
-    below**, in the sizing lines and in each walker's brief: for each, the scenario or named test that covers it, or
-    why it cannot apply — opening its full text in **§7.11** for each that applies.
+    carries only repeated cases of a route already walked; resize when the evidence changes. **Check the scenarios
+    against all lessons below once at sizing** (D4057). In the sizing lines name the scenario or test for each, opening
+    the full text of each applicable lesson in **§7.11**. A lesson that cannot apply counts as covered once the sizing
+    lines say why. Give each walker only the lessons for its part. Check the combined results cover every lesson.
 11. **The plain-user round** (**§7.0a**): the area's everyday tasks start to finish, every control that opens or closes
     something pressed, every other place that shows the result looked at.
 12. **The fixture** — the day that has everything on it, in the demo seed (**§7.1**), made through the app's own controls
@@ -89,9 +92,10 @@ next. Never from memory — the order changes.
 21. **Before calling it bug-checked** — open **§12** and tick every box; nothing stands in for an unticked one.
 22. **His look** (**§11**): last, a "look here" card of three to five lines in the app's own words.
 23. **A fault he finds** — every defect he finds costs the method a line: a roll-call row, an order line, a kind for the
-    everything day or an anti-pattern, in the same change as the fix (§11). One a walk missed (§7.11's head, D1297):
-    fixed red-first the same day, and why the walk missed it written as a new lesson there, read by one fresh reader,
-    named in the closing report.
+    everything day or an anti-pattern, in the same change as the fix (§11). For one a walk missed (§7.11's head,
+    D4057), the same day, without asking him, show it in a failing test, fix it and log why the walk missed it there.
+    Name the kind of gap, never just the screen. One fresh reader checks each lesson says what was missed. Every
+    closing report names the lessons added, and he may strike any (the agent's readings under D4057).
 
 **LOOK:** the gates, one before-and-after picture at phone and desktop, a two-line sheet (§5); a surface an earlier walk
 script already pictures re-runs that one step into a new folder (§5; `docs/walk-scripts.md` §6). **NONE:** nothing.
