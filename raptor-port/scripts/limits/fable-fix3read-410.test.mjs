@@ -134,7 +134,7 @@ test('FIX3F-4 M1 gives a delivery time from the reply the live practice page giv
   await driver.begin('M1')
   const x = driver.api()
   const rows = [], messages = []
-  const r = await scripts.M1({ ...x, messages, async write(a, c) {
+  const r = await scripts.M1({ ...x, skewMs: 0, messages, async write(a, c) {
     const reply = await x.write(a, c)
     rows.push(reply.row)
     messages.push({ recipient: 'C', text: c.data.title, at: now + 2000 })

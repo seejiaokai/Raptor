@@ -70,6 +70,7 @@ const update=(path,data)=>({...create(path,data),method:'PATCH',headers:{'if-mat
 const remove=path=>({method:'DELETE',url:base+path,body:null,headers:{}})
 const roles='roles('+values.role+')',user='systemusers('+values.user+')/'
 const flow='workflows('+values.flow+')'
+const bind='@odata.bind'
 export const fixtures={
   environment:get('/environmentmanagement/environments/'+id(1)+'?api-version=2024-10-01',api),
   WhoAmI:get('WhoAmI'),
@@ -96,7 +97,7 @@ export const fixtures={
   RetrieveUserPrivileges:get(user+'Microsoft.Dynamics.CRM.RetrieveUserPrivileges()'),
   RetrieveUserPrivilegeByPrivilegeId:get(user+'Microsoft.Dynamics.CRM.RetrieveUserPrivilegeByPrivilegeId(PrivilegeId='+id(26)+',ExcludeTeamBasic=false)'),
   RetrieveSharedPrincipalsAndAccess:get('RetrieveSharedPrincipalsAndAccess(Target=@p1)?@p1=%7B%22%40odata.id%22%3A%22talon_items%28'+id(24)+'%29%22%7D'),
-  'make role':create('roles',{name:'Talon own',[['businessunitid','@odata.bind'].join('')]:'/businessunits('+id(9)+')'}),
+  'make role':create('roles',Object.fromEntries([['name','Talon own'],['businessunitid'+bind,'/businessunits('+id(9)+')']])),
   'edit role':update(roles,{name:'Talon own'}),
   'set rights':create(roles+'/Microsoft.Dynamics.CRM.ReplacePrivilegesRole',{Privileges:values.rights}),
   'delete role':remove(roles),
@@ -181,3 +182,28 @@ export function gateRecord(literal,method){
 }
 const question="**Question R — How should I set up the test and clean up afterwards?**\n\nWhen we sit down together, you’ll sign in as your test admin. I’ll set up the practice roles (who can see and change what) and the Teams flow (what sends a Teams message when something changes). I’ll remove everything we set up at the end.\n\nYou’ve already agreed that I can do this by clicking through Microsoft’s admin pages. There’s another way. From the same browser, I can send Microsoft’s published instructions straight to the database. Both ways give you the same result.\n\n**Why this matters:** My safety check examines every change before the browser sends it. The difference is how I know what to check for.\n\n**A — Send the instructions directly. I recommend this.** Microsoft publishes exactly what each instruction should look like. That leaves fewer unknowns for the safety check. I need your permission because you previously agreed to clicking.\n\n**B — Click through Microsoft’s pages. Astra recommends keeping this as the default.** This is what you already agreed to. During the first part of our sitting, while I’m only looking, I’ll learn what the pages send behind the scenes. The safety check will then compare each change against what I’ve learned.\n\n**Either way**, I’ll work only on your test account. I’ll never touch your work account or the app already there for the hosting trial. You keep control of sign-ins, approvals and extending the trial.\n\n---\n\n**Note:** A requires explicit permission. B remains the default until then.  \n**Rulings:** None. No files changed."
 const fingerprintQuestion=['5a7da676de0d1216','50c172743064b8af','c1a7eff8cbcda9d8','58a5346308f4474f'].join('')
+
+// Terminate fictional HTTPS connections at the local fixture. The guard
+// and Playwright send exactly the reviewed URL and headers, unmodified.
+// Nothing is forwarded. Each profile has its own loopback listener.
+export function localTransport(t,server) {
+  const actors=new Map()
+  return {
+    actor:req=>actors.get(req.socket.localPort),
+    async proxy(letter) {
+      const listener=createServer()
+      listener.on('connect',(req,socket,head)=>{
+        if(!/^[a-z0-9.-]+\.invalid:443$/i.test(req.url)) return socket.destroy()
+        socket.write('HTTP/1.1 200 Connection Established\r\n\r\n')
+        if(head.length) socket.unshift(head)
+        server.emit('connection',socket)
+      })
+      listener.listen(0,'127.0.0.1')
+      await once(listener,'listening')
+      t.after(()=>listener.close())
+      const {port}=listener.address()
+      actors.set(port,letter)
+      return {server:'http://127.0.0.1:'+port}
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { isDeepStrictEqual as equal } from 'node:util'
 import { need,tables } from './limits-lib.mjs'
 
 // Neither errors from a tool nor filenames are outcome text.
@@ -37,7 +38,7 @@ export const tries = Object.freeze(['G1','C1','C2','C3','C4','K1','P2','U2','W1'
 const verdicts = ['works as today','works with a named workaround','not possible','not tested']
 const routes = ['none','code app','direct read','flow','grouped save','Teams','chosen id','conditional update']
 function checked(row,rules,code) {
-  need(row && Object.getPrototypeOf(row) === Object.prototype,code)
+  need(row && equal(row,{...row}),code)
   const result = {}
   for (const key of [...Object.getOwnPropertyNames(row),...Object.getOwnPropertySymbols(row)]) {
     const value = row[key]

@@ -155,7 +155,8 @@ test('S21 D25 rehearsal '+path+(fallback?' fallback':' ordinary'),async()=>{
   const {makePage}=await import(pathToFileURL(base+'page.mjs'))
   const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
   const source=Object.fromEntries(['index.html','driver.mjs','tries.mjs','live.mjs','data.mjs','page.mjs'].map(name=>[name,read('@'+name)]))
-  const result=await simulate({source,scripts,makePage,interruptRemoval:true,
+  const offset=path==='setup'?-60000:60000
+  const result=await simulate({source,scripts,makePage,interruptRemoval:true,offset,
     join:rehearsal(path,gateRecord('A','the documented interface'),manual(),fallback)})
   const measured=id=>result.results.find(x=>x.id===id)
   assert.equal(measured('C2').observations[fallback?'substitution':'wins'],fallback?'confirmed':8)
@@ -165,6 +166,9 @@ test('S21 D25 rehearsal '+path+(fallback?' fallback':' ordinary'),async()=>{
   const timing=measured('M1').observations
   assert.equal(timing.delays.length,151)
   assert.ok(timing.delays.every(n=>Number.isFinite(n)&&n>0))
+  assert.equal(timing.deliveryTime,1)
+  assert.equal(timing.deliverySpread,0)
+  assert.ok(timing.arrivals.every((n,i)=>n>0&&n<=timing.replyTimes[i]))
   assert.deepEqual(timing.delayClocks,Array(151).fill('Microsoft'))
   assert.equal(result.report.find(x=>x.id==='M1').burst,'not tested')
   assert.equal(result.code,'OK')
@@ -733,10 +737,30 @@ test('6a7 M1 pairs each save with its message and permits measured skew only on 
       rows.push(row)
       messages.unshift({recipient:'C',text:row.data.title,at:now+(i===1?1001:i===2?1:1000)})
       const createdon=i===2||i===3?undefined:i===4?'2026-12-15':'2026-12-15T09:00:00Z'
-      return {status:'success',row,createdon,savedAt:now}
+      return {status:'success',row,createdon,sentAt:now}
     },
     fresh:()=>rows[0],reopen(){},scan:()=>rows,flowEvidence(){}})
   assert.deepEqual(o.delayClocks.slice(0,5),['Microsoft','Microsoft','PC','PC','Microsoft'])
   assert.deepEqual(o.delays.slice(0,5),[2000,'unmeasured','unmeasured','unmeasured','unmeasured'])
   assert.equal(o.deliveryTime,'unmeasured')
+})
+
+for(const offset of [-60000,60000,NaN,undefined]) test('6a8 M1 converts dispatch and arrival, offset '+offset,async()=>{
+  const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
+  const rows=[],messages=[],pc=100000
+  let now=pc
+  const {observations:o}=await scripts.M1({now:()=>now,skewMs:offset,messages,
+    create:(table,title)=>({table,data:{title}}),
+    write(a,row){
+      const at=pc+(offset||0)
+      messages.push({recipient:'C',text:row.data.title,at:at+30})
+      rows.push(row)
+      return {status:'success',row,sentAt:pc,...(rows.length%2?{createdon:new Date(at).toISOString()}:{})}
+    },
+    fresh:()=>rows[0],deliver(){now+=30},reopen(){},scan:()=>rows,flowEvidence(){}})
+  const measured=Number.isFinite(offset)
+  assert.deepEqual(o.arrivals,Array(151).fill(measured?30:'unmeasured'))
+  assert.deepEqual(o.delays,Array(151).fill(measured?30:'unmeasured'))
+  assert.equal(o.deliveryTime,measured?30:'unmeasured')
+  assert.equal(o.deliverySpread,measured?0:'unmeasured')
 })

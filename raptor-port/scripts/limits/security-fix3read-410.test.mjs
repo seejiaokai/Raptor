@@ -34,7 +34,11 @@ test('SF3-1 after attach the request helper of the context and its pages is unus
   const w = world()
   await approve(w)
   const context = new EventEmitter(), page = new EventEmitter()
-  const helper = { post: async () => 'sent past the route' }
+  // As in Playwright 1.62.1, a retained sender goes through _innerFetch too.
+  const helper = {
+    async post() { return this._innerFetch({method: 'POST'}) },
+    async _innerFetch() { return 'sent past the route' }
+  }
   context.request = helper
   page.request = helper
   page.url = () => 'https://maker.invalid/'
@@ -48,6 +52,7 @@ test('SF3-1 after attach the request helper of the context and its pages is unus
   for (const [label, holder] of [['context', context], ['page', page]])
     try { if (Reflect.get(holder, 'request')) usable.push(label) } catch {}
   assert.deepEqual(usable, [], 'the request helper, which no route sees, is still usable after attach')
+  await assert.rejects(helper.post(), {code: 'UNROUTED'})
 })
 
 // LOW (fix 1). A documented make that was sent and answered with an error

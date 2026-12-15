@@ -1,5 +1,6 @@
 // Third fix read (Opus seat), chat 410, of commit 28c4136474. Made-up values only; nothing leaves 127.0.0.1.
 // Each test states the safe or intended behaviour and fails on that commit for its stated reason. Not in index.js.
+import {localTransport} from './limits-live-standin.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -45,7 +46,8 @@ async function scriptedChain(t) {
   delete w.standIn
   const io = liveIO({ store: w.store, readPrivate: w.readPrivate }, profiles)
   const server = httpsServer(certificate(), (req, res) => {
-    const { actor, originhost } = req.headers
+    const actor=transport.actor(req),originhost=req.headers.host
+    assert.ok(originhost.endsWith('.invalid'))
     const address = 'https://' + originhost + req.url
     arrivals.push([actor, req.method, address])
     const html = body => { res.setHeader('content-type', 'text/html'); res.end('<link rel="icon" href="data:,">' + body) }
@@ -70,24 +72,16 @@ async function scriptedChain(t) {
     res.setHeader('content-type', 'application/json')
     res.end(JSON.stringify(result ?? {}))
   })
-  server.listen(0, '127.0.0.1')
-  await once(server, 'listening')
-  t.after(() => { server.closeAllConnections(); server.close() })
+  const transport=localTransport(t,server)
+  t.after(()=>server.closeAllConnections())
   const b = await chromium.launch({ args: [...profileOptions().args, '--disable-background-networking',
-    '--host-resolver-rules=MAP *.invalid 127.0.0.1:' + server.address().port + ', MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] })
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] })
   t.after(() => b.close())
   async function open(a, options) {
     const src = io.profileIO(a, options), g = guard(src, a)
-    const c = await b.newContext({ ...profileOptions(), ignoreHTTPSErrors: true })
+    const c = await b.newContext({ ...profileOptions(),proxy:await transport.proxy(a),ignoreHTTPSErrors:true })
     const page = await c.newPage()
     page.setDefaultTimeout(3500)
-    const route = c.route.bind(c)
-    c.route = (pattern, handle) => route(pattern, r => {
-      const req = r.request(), u = new URL(req.url())
-      return handle({ request: () => req, abort: () => r.abort(), fulfill: o => r.fulfill(o),
-        fetch: o => r.fetch({ ...o, url: 'https://127.0.0.1:' + server.address().port + u.pathname + u.search,
-          headers: { ...req.headers(), originhost: u.hostname, actor: a } }) })
-    })
     await g.attach(c)
     return profiles[a] = { letter: a, maker: page, policy: src.policy, guard: g, close: () => c.close() }
   }
@@ -232,7 +226,7 @@ test('OF3-5 M1 still measures delivery when the page reports no save time, as th
   await driver.begin('M1')
   const x = driver.api()
   const rows = [], messages = []
-  const r = await scripts.M1({ ...x, messages, async write(a, c) {
+  const r = await scripts.M1({ ...x, skewMs: 0, messages, async write(a, c) {
     const reply = await x.write(a, c)
     rows.push(reply.row)
     messages.push({ recipient: 'C', text: c.data.title, at: now + 20 })

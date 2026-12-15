@@ -11,7 +11,7 @@ import { createConnection } from 'node:net'
 import { answer,channel,fresh as freshSession,lifetime,loopback,match,question,signed,verify } from './limits-readings.mjs'
 import { randomUUID } from 'node:crypto'
 import { checkDiscovery, discoveryUrl, signinDomain } from '../pa-publish-lib.mjs'
-import { current, digest, fingerprint, need, Refusal, tables, gateOf, checkedInventory, remember, recordLocal, installPending } from './limits-lib.mjs'
+import { recordData, current, digest, fingerprint, need, Refusal, tables, gateOf, checkedInventory, remember, recordLocal, installPending } from './limits-lib.mjs'
 import { outcome, privateNote, sweep, canonical } from './limits-privacy.mjs'
 import { rootOf, readZones, feedFor, checkLock, settings, checkSettings } from './limits-kit-files.mjs'
 export { settings, checkSettings, runDirect } from './limits-kit-files.mjs'
@@ -233,7 +233,7 @@ function wrapper(io,terminal) {
     const stamp=fingerprint({pins,folder,pin,files:Object.keys(files).sort().map(k=>[k,digest(files[k])])})
     return {folder,stamp,rows,names,target}
   }
-  const inventoryOf=reading=>reading.data&&({...reading.data})
+  const inventoryOf=reading=>recordData(reading)
   function approved(input,before,look) {
     need(before&&inventoryOf(before),'INVENTORY')
     need(ageOK(io.now(),before.time),'STALE')

@@ -360,11 +360,11 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
           if(info.post||!replySeen) signinOK=status>=200&&status<300||redirect&&!!next
           return redirect
         }
-        if(status===200&&pending&&pending===identityRequest) {
+        if(status===200&&pending&&pending===identityRequest&&skewMs===undefined) {
           const date=response.headers?.().date
           const server=Date.parse(date)
           skewMs=Number.isFinite(server)&&new Date(server).toUTCString()===date?
-            Math.abs((io.now?.()??Date.now())-server):NaN
+            server-(io.now?.()??Date.now()):NaN
         }
         if(status===401||next&&approvedList(io,first).hosts.some(x=>x.kind==='signin'&&x.origin===next.origin)) {
           pending.expired=true
@@ -534,7 +534,11 @@ export function browserSource(io,profiles) {
       }
       return lists
     },
-    player:letter=>context(letter).player,
+    observePlayer(letter) {
+      const page=context(letter).player
+      need(page,'NO_SHAPE')
+      return io.observe(page)
+    },
     letterOf(page) {
       const found=Object.values(profiles).filter(p=>p.maker.context()===page.context())
       need(found.length===1,'ACCOUNT')

@@ -9,13 +9,13 @@ import {id} from './fixtures.mjs'
 test('M1 cannot time a message dated after collection',async()=>{
   let now=0
   const messages=[],rows=[]
-  const r=await scripts.M1({now:()=>now,messages,
+  const r=await scripts.M1({skewMs:0,now:()=>now,messages,
     create:(table,title)=>({table,data:{title}}),
     write(a,row){
       rows.push(row)
-      const savedAt=++now
-      messages.push({recipient:'C',text:row.data.title,at:savedAt+60000})
-      return {status:'success',row,savedAt}
+      const sentAt=++now
+      messages.push({recipient:'C',text:row.data.title,at:sentAt+60000})
+      return {status:'success',row,sentAt}
     },
     fresh:()=>rows[0],deliver(){now+=10},
     reopen(){},scan:()=>rows,flowEvidence(){}})

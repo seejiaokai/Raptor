@@ -1,5 +1,5 @@
 import { isDeepStrictEqual as equal } from 'node:util'
-import { tables } from './limits-lib.mjs'
+import { recordData,tables } from './limits-lib.mjs'
 import { tries } from './limits-privacy.mjs'
 
 const [day,item,event]=tables
@@ -9,19 +9,20 @@ const full='C R W D Ap ApTo'
 const linked='R ApTo'
 const basic=()=>rights(full)
 const levels=['none','own','append','basic']
+const byTable=(d,i,e)=>Object.fromEntries([[day,d],[item,i],[event,e]])
 const roles={
-  none:{name:'Talon none',rights:{[day]:{},[item]:{},[event]:{}},allowed:'open',refused:['item']},
-  own:{name:'Talon own',rights:{[day]:rights(linked),[item]:rights('','C R W D Ap'),[event]:{}},
+  none:{name:'Talon none',rights:byTable({},{},{}),allowed:'open',refused:['item']},
+  own:{name:'Talon own',rights:byTable(rights(linked),rights('','C R W D Ap'),{}),
     allowed:'item',refused:['other item','other item']},
-  append:{name:'Talon append',rights:{[day]:rights(linked),[item]:{},[event]:rights('R','C Ap')},
+  append:{name:'Talon append',rights:byTable(rights(linked),{},rights('R','C Ap')),
     allowed:'event',refused:['event','event','other event','other event']},
-  basic:{name:'Talon basic',rights:{[day]:basic(),[item]:basic(),[event]:basic()},allowed:'day',refused:[]}
+  basic:{name:'Talon basic',rights:byTable(basic(),basic(),basic()),allowed:'day',refused:[]}
 }
 function entry(role,d='',i='',e='') {
   const needs=[d,i,e].flatMap((s,n)=>s.split(' ').filter(Boolean).map(r=>[tables[n],r]))
   return {roles:role==='each'?levels:[role],needs}
 }
-const spec={roles,ownership:{[day]:'organisation',[item]:'user',[event]:'user'},tries:{
+const spec={roles,ownership:byTable('organisation','user','user'),tries:{
   G1:entry('own',linked,'C R W D Ap'),C2:entry('basic',linked,'C R Ap'),C1:entry('basic','R W'),
   C3:{...entry('basic','C R W ApTo','C Ap','C Ap'),run:true},C4:entry('own',linked,'C R D Ap'),
   K1:entry('basic','R W'),P2:entry('append',linked,'','C R Ap'),
@@ -67,8 +68,12 @@ export function checkProbe(op,expected,e) {
   if(!['create','read','change','delete'].includes(op)||!['allowed','refused'].includes(expected)||
     !ordinary(e?.actor)||!tables.includes(e.table)||!text(e.id)||e.actorFresh!==true||e.adminFresh!==true) return no
   const {before,after,want,reply,reopened,direct}=e
-  const valid=row=>row?.id===e.id && (row.table===undefined||row.table===e.table) && Number.isSafeInteger(row.version)&&row.version>0 &&
-    row.data && typeof row.data==='object' && (e.table===day||ordinary(row.owner))
+  const valid=row=>{
+    if(row?.id!==e.id||row.table!==undefined&&row.table!==e.table) return false
+    const body=recordData(row)
+    return Number.isSafeInteger(row.version)&&row.version>0&&body&&typeof body==='object'&&
+      (e.table===day||ordinary(row.owner))
+  }
   const sameRow=(a,b)=>e.table===day && a && b?equal({...a,owner:null},{...b,owner:null}):equal(a,b)
   const read=(r,row)=>r?.status==='success' && sameRow(r.row,row)
   const denied=r=>['privilege','empty'].includes(r?.status)&&r.id===e.id&&r.row===null
@@ -76,7 +81,7 @@ export function checkProbe(op,expected,e) {
   if(op==='delete'?want!==null:!valid(want)) return no
   if(op==='read'&&!sameRow(want,before)) return no
   if(op==='create'&&e.table!==day&&want.owner!==e.actor) return no
-  if(op==='change' && (e.table!==day&&want.owner!==before.owner || equal({data:before.data},{data:want.data}))) return no
+  if(op==='change' && (e.table!==day&&want.owner!==before.owner || equal(recordData(before),recordData(want)))) return no
   if(expected==='allowed'){
     if(!sameRow(after,want)||!read(reopened,after)||!read(reply,want)) return no
     if(op==='change'&&after.version<=before.version) return no

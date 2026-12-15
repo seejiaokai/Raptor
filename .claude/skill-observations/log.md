@@ -3637,3 +3637,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** the watcher looked for the letters "rror" anywhere in the copy script's log to catch a failure. The log also held hundreds of git line-ending warnings, one of which named a file containing "error", so the watcher reported a failure while the script was working normally. Separately, a fresh Astra reading seat said at its start that it would not probe ways around the safety guards — its read was functional only — which a chat must notice and name, so the security seat is known to carry that part alone.
 **Suggested improvement:** match only the script's own failure lines, anchored (its "stop" and "not its own repo" messages, a line starting "fatal"), never a bare word over the whole log; and when a reader states a narrower scope than its brief, record that in the report and the reads' summary.
 **Principle:** a failure signal is the program's own failure message, matched exactly — never a word that ordinary output can contain; and a reviewer's self-declared scope is part of its result.
+
+### Observation 1374: A text rewrite that knows one spelling silently breaks the others
+
+**Status:** OPEN
+**Date:** 15 Dec 26
+**Session context:** chat 412, [DB-LIMITS-TEST] — bringing four blind readers' proof tests onto the branch (numbered past 1373, the highest on any branch)
+**Skill:** New skill candidate: bringing a blind reader's proofs onto the branch (the bring-proofs step)
+**Type:** open-source
+**Phase/Area:** rewriting a proof file's paths from the reader's copy to the branch
+
+**Issue:** the helper script rewrote a reader's file reads to absolute addresses and then repaired the closing bracket with a pattern written for a loop variable named `f`. A reader who named it `n` got a line with the bracket in the wrong place — a read that would have failed for a reason unrelated to the finding. It was caught only because the script prints every rewritten import and read line and the chat looked at them.
+**Suggested improvement:** in the bring-proofs step, after the rewrite, parse the file (`node --check`) and run it once, and treat any failure whose message is a syntax or module error as the script's, not the finding's; better, rewrite by a path resolver (an import hook) rather than by text patterns.
+**Principle:** a text rewrite proves nothing about the cases it was not written for; check its output mechanically before a failing test is counted as evidence.

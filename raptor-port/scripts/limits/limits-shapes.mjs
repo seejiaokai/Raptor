@@ -49,7 +49,7 @@ const descriptions={
   RetrieveUserPrivilegeByPrivilegeId:read(user+crm+'RetrieveUserPrivilegeByPrivilegeId(PrivilegeId={privilege},ExcludeTeamBasic=false)',['user','privilege'],'privilege'),
   RetrieveSharedPrincipalsAndAccess:read('RetrieveSharedPrincipalsAndAccess(Target=@p1)?@p1=%7B%22%40odata.id%22%3A%22{collection}%28{row}%29%22%7D',['collection','row'],'row'),
   'make role':change('POST','roles',['name','unit'],rolePage,
-    s=>({name:s.name,[businessUnit]:'/businessunits('+s.unit+')'}),'create'),
+    s=>Object.fromEntries([['name',s.name],[businessUnit,'/businessunits('+s.unit+')']]),'create'),
   'edit role':change('PATCH','roles({role})',['role','name'],rolePage,s=>({name:s.name}),'update'),
   'delete role':change('DELETE','roles({role})',['role'],rolePage),
   'set rights':change('POST','roles({role})/'+crm+'ReplacePrivilegesRole',['role','rights'],rightsPages,

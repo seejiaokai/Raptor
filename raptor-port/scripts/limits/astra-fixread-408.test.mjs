@@ -52,9 +52,9 @@ test('ASTRAFIX408 M1 a simultaneous timestamp cannot prove delivery after a slow
     messages.push({recipient:'C',text:r.data.title,at:now})
     return row
   }
-  const r=await scripts.M1({now:()=>now,messages,
+  const r=await scripts.M1({skewMs:0,now:()=>now,messages,
     create:(table,title)=>({table,data:{title}}),
-    write:(a,r)=>({status:'success',id:0,row:save(r),savedAt:now}),
+    write:(a,r)=>({status:'success',id:0,row:save(r),sentAt:now}),
     fresh:()=>saved[0],burst:rows=>rows.map(save),
     reopen(){},scan:()=>saved,flowEvidence(){}})
   assert.equal(r.observations.creationTime,1510)
@@ -72,8 +72,8 @@ test('6a5 M1 pairs out-of-order delivery and names missing arrival times',async(
       messages.unshift({recipient:'C',text:r.data.title,at:missing&&!row.id?undefined:clock+row.id+1})
       return row
     }
-    const r=await scripts.M1({now:()=>clock,messages,create:(table,title)=>({table,data:{title}}),
-      write:(a,r)=>({status:'success',id:saved.length,row:save(r),savedAt:clock}),fresh:()=>saved[0],
+    const r=await scripts.M1({skewMs:0,now:()=>clock,messages,create:(table,title)=>({table,data:{title}}),
+      write:(a,r)=>({status:'success',id:saved.length,row:save(r),sentAt:clock}),fresh:()=>saved[0],
       deliver(){clock+=151},burst:rows=>rows.map(save),scan:()=>saved,reopen(){},flowEvidence(){}})
     const o=r.observations
     assert.equal(o.deliveryTime,missing?'unmeasured':151)
@@ -83,14 +83,14 @@ test('6a5 M1 pairs out-of-order delivery and names missing arrival times',async(
 })
 
 test('6a6 M1 never treats a reply or unrelated clock as the save',async()=>{
-  for(const savedAt of [undefined,-1000,Number.NaN]){
+  for(const sentAt of [undefined,-1000,Number.NaN]){
     const messages=[],rows=[]
     let now=0
-    const result=await scripts.M1({messages,now:()=>now,create:(table,title)=>({data:{title}}),
+    const result=await scripts.M1({skewMs:0,messages,now:()=>now,create:(table,title)=>({data:{title}}),
       write(a,row){
         rows.push(row)
         messages.push({recipient:'C',text:row.data.title,at:++now})
-        return {status:'success',row,savedAt}
+        return {status:'success',row,sentAt}
       },fresh:()=>rows[0],scan:()=>rows,reopen(){},flowEvidence(){}})
     assert.equal(result.observations.deliveryTime,'unmeasured')
     assert.equal(result.observations.replyTimes.length,151)

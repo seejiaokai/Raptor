@@ -1,5 +1,6 @@
 // Proofs for the fresh Fable read of the fix, commit 3b5c91c36 (chat 408, Order 6a.4). Made-up values only.
 // Each test states the safe behaviour and fails on that commit for its stated reason.
+import {localTransport} from './limits-live-standin.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs'
@@ -66,7 +67,8 @@ async function chain(t, onward, options={}) {
   w.store.put = (key, value) => { keys.push(key); put(key, value) }
   const io = liveIO({ store: w.store, readPrivate: w.readPrivate }, profiles)
   const server = httpsServer(certificate(), (req, res) => {
-    const { actor, originhost } = req.headers
+    const actor=transport.actor(req),originhost=req.headers.host
+    assert.ok(originhost.endsWith('.invalid'))
     const address = 'https://' + originhost + req.url
     arrivals.push([actor, req.method, address])
     const html = body => { res.setHeader('content-type', 'text/html'); res.end('<link rel="icon" href="data:,">' + body) }
@@ -108,11 +110,10 @@ async function chain(t, onward, options={}) {
     res.setHeader('content-type', 'application/json')
     res.end(JSON.stringify(result ?? {}))
   })
-  server.listen(0, '127.0.0.1')
-  await once(server, 'listening')
-  t.after(() => { server.closeAllConnections(); server.close() })
+  const transport=localTransport(t,server)
+  t.after(()=>server.closeAllConnections())
   const b = await chromium.launch({ args: [...profileOptions().args, '--disable-background-networking',
-    '--host-resolver-rules=MAP *.invalid 127.0.0.1:' + server.address().port + ', MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] })
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] })
   t.after(() => b.close())
   const optionsForRun=options
   async function open(a, options) {
@@ -128,20 +129,13 @@ async function chain(t, onward, options={}) {
       await leave(page)
       if(optionsForRun.renew) optionsForRun.end=keys.length
     }
-    const c = await b.newContext({ ...profileOptions(), ignoreHTTPSErrors: true })
+    const c = await b.newContext({ ...profileOptions(),proxy:await transport.proxy(a),ignoreHTTPSErrors:true })
     const page = await c.newPage()
     c.on('request',r=>{
       if(optionsForRun.renew&&[maker+'/other',url+'/roles'].includes(r.url()))
         optionsForRun.probes.push(r.method())
     })
     page.setDefaultTimeout(3500)
-    const route = c.route.bind(c)
-    c.route = (pattern, handle) => route(pattern, r => {
-      const req = r.request(), u = new URL(req.url())
-      return handle({ request: () => req, abort: () => r.abort(), fulfill: o => r.fulfill(o),
-        fetch: o => r.fetch({ ...o, url: 'https://127.0.0.1:' + server.address().port + u.pathname + u.search,
-          headers: { ...req.headers(), originhost: u.hostname, actor: a } }) })
-    })
     await g.attach(c)
     return profiles[a] = { letter: a, maker: page, policy: src.policy, guard: g, close: () => c.close() }
   }

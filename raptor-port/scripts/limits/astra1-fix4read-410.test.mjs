@@ -5,21 +5,33 @@ import {scripts} from 'file:///D:/raptor-work/398-db-limits/harness-src/tries.mj
 import {makePage} from 'file:///D:/raptor-work/398-db-limits/harness-src/page.mjs'
 import {simulate} from './limits-standin.mjs'
 import {rehearsal} from './limits-rehearsal.mjs'
-import {gateRecord} from './limits-live-standin.mjs'
+import {addressKey,readPolicy} from './limits-guard-live.mjs'
+import {prepare,sample,fixtures,values,gateRecord} from './limits-live-standin.mjs'
 
 test('M1: a fast PC cannot move the collection deadline forward',async()=>{
   const rows=[],messages=[]
   const server=Date.parse('2026-12-15T09:00:00Z')
   const ahead=60000
   let pc=server+ahead
+  const w=prepare(sample())
+  w.now=()=>pc
+  w.store.put('lookAddress',addressKey(w))
+  const policy=readPolicy(w,'A')
+  const page={url:()=>values.url,async evaluate(){
+    const req={method:()=>'GET',url:()=>fixtures.WhoAmI.url,headers:()=>({}),postData:()=>null}
+    await policy.reply(policy.check(req,false),{status:()=>200,headers:()=>({date:new Date(server).toUTCString()})})
+    return w.replies.WhoAmI
+  }}
+  policy.dataSignin(page,values.url)
+  await policy.database(page,fixtures.WhoAmI,'WhoAmI')
   const {observations:o}=await scripts.M1({
-    now:()=>pc,skewMs:ahead,messages,
+    now:()=>pc,skewMs:policy.skew(),messages,
     create:(table,title)=>({table,data:{title}}),
     write(a,row){
       rows.push(row)
       const at=server+(rows.length===151?30000:1000)
       messages.push({recipient:'C',text:row.data.title,at})
-      return {status:'success',row,savedAt:pc,createdon:new Date(pc-ahead).toISOString()}
+      return {status:'success',row,sentAt:pc,createdon:new Date(pc-ahead).toISOString()}
     },
     deliver(){pc+=2000},fresh:()=>rows[0],scan:()=>rows,reopen(){},flowEvidence(){}
   })

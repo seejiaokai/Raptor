@@ -50,8 +50,10 @@ async function fixture(){
   await approve(w)
   w.paths.tools=host
   const files={'code/sample.csproj':'project','code/sample.cs':'source','tools/dotnet.exe':'runtime',
-    'tools/owned.ps1':'approved',[spec.tables]:JSON.stringify(definitions),[spec.target]:target,
-    [spec.names]:JSON.stringify(names)}
+    'tools/owned.ps1':'approved'}
+  files[spec.tables]=JSON.stringify(definitions)
+  files[spec.target]=target
+  files[spec.names]=JSON.stringify(names)
   const privateSpec=structuredClone(spec)
   privateSpec.toolTree=fingerprint([['tools/dotnet.exe',digest('runtime')],['tools/owned.ps1',digest('approved')]])
   const record=(key,value)=>w.store.put(key,value)

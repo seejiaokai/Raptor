@@ -19,7 +19,11 @@ async function timing(offset,delay) {
   }}
   p.dataSignin(page,values.url)
   await p.database(page,fixtures.WhoAmI,'WhoAmI')
-  assert.equal(p.skew(),Math.abs(offset))
+  assert.equal(p.skew(),offset)
+  pc+=500
+  await p.database(page,fixtures.WhoAmI,'WhoAmI')
+  assert.equal(p.skew(),offset,'keep the first sample')
+  pc=start
   const rows=[],messages=[]
   const r=await scripts.M1({now:w.now,skewMs:p.skew(),messages,
     create:(table,title)=>({table,data:{title}}),

@@ -3,7 +3,7 @@
 // from the browser so abandoning requires neither settings nor a network.
 import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
-import { need,digest,fingerprint,Refusal,firstSettings,current,tables } from './limits-lib.mjs'
+import { recordData,recordMaker,need,digest,fingerprint,Refusal,firstSettings,current,tables } from './limits-lib.mjs'
 import { rows,shape,matchRequest,pageRows } from './limits-shapes.mjs'
 import { approvedList,beforeKey,beforeRequired,complete,hostKind,browserSource,readPolicy } from './limits-guard-live.mjs'
 import { evidence } from './limits-privacy.mjs'
@@ -127,9 +127,9 @@ const columns={
   roles:['roleid','name'],workflows:['workflowid','name'],pluginassemblies:['pluginassemblyid','name'],
   direct:['roleid','name'],teamRoles:['roleid','name'],teams:['teamid']
 }
-function practiceId(row,table) {
-  const {[table+'id']:id}=row??{}
-  return id
+export function practiceId(row,table) {
+  return table==='talon_day'?row?.talon_dayid:table==='talon_item'?row?.talon_itemid:
+    table==='talon_event'?row?.talon_eventid:undefined
 }
 function checked(name,result,s) {
   form(result&&typeof result==='object'&&!array(result)&&!result.error)
@@ -409,8 +409,9 @@ export function liveReads(source) {
   }
   async function inventoryNow(partial=false) {
     const inventory={}
-    for(const [name,kind] of Object.entries({tables:'table',solutions:'solution',publishers:'publisher',
-      roles:'role',workflows:'flow',pluginassemblies:'plugin'})) {
+    const inventoryKinds={tables:'table',solutions:'solution',publishers:'publisher',
+      roles:'role',workflows:'flow',pluginassemblies:'plugin'}
+    for(const [name,kind] of Object.entries(inventoryKinds)) {
       const [id,label]=columns[name]
       inventory[kind]=(await read(name)).map(x=>({id:x[id],name:x[label],
         ...(kind==='publisher'?{prefix:x.customizationprefix}:{}),...(kind==='flow'?{on:x.statecode!==0}:{})}))
@@ -547,9 +548,7 @@ export function liveIO(disk,profiles) {
     return {...identity,...s}
   }
   async function outside(letter) {
-    const page=browser.player(letter)
-    need(page,'NO_SHAPE')
-    const s=await observe(page)
+    const s=await browser.observePlayer(letter)
     need(s.profile===letter&&s.app&&s.matched&&s.commit,'PAIRING')
     return s
   }
@@ -605,7 +604,8 @@ export async function abandonLocal(io) {
 // Resolve all variable parts again at the guard, apart from the page's
 // submitted request. Operate has already checked the page and taken its
 // lock. The flow encoder belongs to the reviewed connection step in 6a.2.
-const bodyOf=target=>({...target.data})
+const bodyOf=target=>({...recordData(target)})
+const byKind=(inventory,kind)=>inventory[kind]
 const rightNames={C:'Create',R:'Read',W:'Write',D:'Delete',Ap:'Append',ApTo:'AppendTo'}
 export async function documentedRequest(io,name,t,view,wire) {
   const row=Object.hasOwn(rows,name)&&rows[name]
@@ -621,7 +621,7 @@ export async function documentedRequest(io,name,t,view,wire) {
   const existing=()=>io.store.get('ledger')?.some(x=>x.kind===kind&&x.id===t.id&&x.name===t.name&&!x.removed&&!x.unconfirmed)
   need(t.kind===kind,'TARGET')
   if(row.kind==='create') {
-    const {[kind]:allowedNames}=io.names
+    const allowedNames=byKind(io.names,kind)
     need(!t.id&&allowedNames.includes(t.name),'TARGET')
   } else {
     need(existing()&&guid(t.id)&&t.id!==pins.values.LT_HOSTING_APP_ID,'TARGET')
@@ -629,12 +629,12 @@ export async function documentedRequest(io,name,t,view,wire) {
       // A documented request selects by id, independently of any maker
       // control. Resolve it immediately before submission and interception.
       const live=await io.inventoryNow()
-      const {[kind]:entries}=live
+      const entries=byKind(live,kind)
       need(entries?.filter(x=>x.name===t.name&&x.id===t.id).length===1,'TARGET_GONE')
       need(!view.selected||view.selected===t.id,'TARGET')
     } else need(view.selected===t.id,'TARGET')
     if(kind==='table') need(tables.includes(t.name),'TARGET')
-    Object.assign(s,{[kind]:t.id})
+    Object.assign(s,Object.fromEntries([[kind,t.id]]))
   }
   if(kind==='role') {
     const role=Object.values(permissionTable().roles).find(x=>x.name===t.name)
@@ -715,7 +715,7 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
   }
   const requireSign=(a,both=true)=>{
     const signed=store.get('signins')?.[a]
-    need(signed?.maker===stamp(a)&&(!both||signed.data===stamp(a)),'SIGNIN_NEEDED')
+    need(signed&&recordMaker(signed)===stamp(a)&&(!both||recordData(signed)===stamp(a)),'SIGNIN_NEEDED')
   }
   if(op==='signin'||data) {
     if(data) {
@@ -724,7 +724,6 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
     }
     const p=await open(letter,options)
     const prior=store.get('signins')??{}
-    const row=data?{maker:prior[letter].maker}:{}
     p.guard.hisClick(op)
     await signPage(io,p,data,wait)
     await finishSign(p,bound)
@@ -738,7 +737,8 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
       else await io.session(letter)
       if(bound) await checkMaker(p)
     }
-    store.put('signins',{...prior,[letter]:{...row,[data?'data':'maker']:stamp(letter)}})
+    prior[letter]=data?{maker:recordMaker(prior[letter]),data:stamp(letter)}:{maker:stamp(letter)}
+    store.put('signins',prior)
     return
   }
   requireSign('A',op!=='first-look')
@@ -769,8 +769,9 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
   if(p!==admin) await p.guard.readStates()
   const evidence=approvedList(io,false).difference
   const difference=await admin.guard.compareInventory(before,inventory,evidence)
-  store.put('observations',{...store.get('observations'),[letter]:{difference,
-    unreadable:Object.keys(inventory).filter(k=>inventory[k]==='not yet readable')}})
+  const observations=store.get('observations')??{}
+  observations[letter]={difference,unreadable:Object.keys(inventory).filter(k=>inventory[k]==='not yet readable')}
+  store.put('observations',observations)
   return {difference,inventory}
 }
 
@@ -790,8 +791,8 @@ async function command(argv) {
   io.signinOption(flags.length?waitForOwner:undefined)
   const {openProfile,removeMade}=await import('./limits-guard.mjs')
   const close=async()=>{
-    for(const [a,p] of Object.entries(profiles)) {
-      await p.close()
+    for(const a of Object.keys(profiles)) {
+      await profileAt(profiles,a).close()
       setProfile(profiles,a,null)
     }
   }
@@ -971,7 +972,7 @@ async function driverIO(io,profiles,change) {
     count:()=>Object.values(pages).reduce((n,p)=>n+p.count(),0),
     bind:io.recheck,wrongConfig:code=>wrongConfig(io,code),
     wrongEnvironment(){
-      try {hostKind(io,io.hosts.maker+'/environments/'+current(io).accounts.B.directory,false,false)}
+      try {hostKind(io,recordMaker(io.hosts)+'/environments/'+current(io).accounts.B.directory,false,false)}
       catch(e){return e.code}
     },
     plantedFolder(){

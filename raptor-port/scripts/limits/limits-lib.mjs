@@ -7,6 +7,9 @@ import { PRIVATE_NAMES, GUID, parsePrivate, signinDomain, checkAuth, checkAuthWo
 
 export const digest = data => createHash('sha256').update(data).digest('hex')
 export const fingerprint = data => digest(JSON.stringify(data))
+// Take only serialisable record fields. A browser page cannot be cloned.
+export function recordData({data:value}) {return structuredClone(value)}
+export function recordMaker({maker:value}) {return structuredClone(value)}
 export const tables = Object.freeze(['talon_day','talon_item','talon_event'])
 export class Refusal extends Error {
   constructor(code) { super(code); this.code = code }

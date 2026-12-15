@@ -2,9 +2,9 @@
 // Only fresh inventory can establish what was created or removed.
 import {isDeepStrictEqual as equal} from 'node:util'
 import {GUID} from '../pa-publish-lib.mjs'
-import {current,need,fingerprint,tables,Refusal} from './limits-lib.mjs'
+import {recordData,recordMaker,current,need,fingerprint,tables,Refusal} from './limits-lib.mjs'
 import {rows,pageRows,shape} from './limits-shapes.mjs'
-import {routeGate,consume} from './limits-live.mjs'
+import {routeGate,consume,practiceId} from './limits-live.mjs'
 
 export const joined=io=>io.liveReads===true||io.store.disk===true
 const ready='REMOVAL_NOT_READY'
@@ -13,6 +13,7 @@ const valid=x=>x?.by==='Opus'&&typeof x.date==='string'&&Number.isFinite(Date.pa
 const written=x=>valid(x)&&['owner','agent'].includes(x.who)&&Array.isArray(x.steps)&&x.steps.length>0&&
   x.steps.every(s=>typeof s==='string'&&s.trim())
 const nameOf=x=>x.kind==='table'?'table:'+x.name:x.kind
+const operationRow=(list,operation)=>list[operation]
 function batch(io) {
   const b=io.store.get('procedure:kit-batch')
   need(valid(b)&&equal(b.partial,removalOrder)&&Number.isFinite(Date.parse(b.toldHim?.date))&&
@@ -20,7 +21,7 @@ function batch(io) {
   const documented=routeGate(io)==='documented'
   for(const name of removalOrder) {
     const op='delete '+name.split(':')[0]
-    const {[op]:row}=rows
+    const row=operationRow(rows,op)
     need(documented?b[name]===op&&row?.method==='DELETE':written(b[name]),ready)
   }
   return b
@@ -32,10 +33,12 @@ export function verifyBatch(io,items,partial=false) {
     const key=nameOf(x)
     need(removalOrder.includes(key)&&!ids[key]&&GUID.test(x.id)&&!x.unconfirmed,ready)
     if(route==='documented') {
-      const wire=shape(b[key],{url:current(io).destination.url,[x.kind]:x.id})
+      const slots={url:current(io).destination.url}
+      slots[x.kind]=x.id
+      const wire=shape(b[key],slots)
       need(wire.method==='DELETE'&&wire.url.endsWith('('+x.id+')'),ready)
     } else {
-      const {['delete '+x.kind]:row}=pageRows
+      const row=operationRow(pageRows,'delete '+x.kind)
       need(row?.method==='DELETE',ready)
     }
     ids[key]=x.id
@@ -54,7 +57,7 @@ export function removalReady(io,kind,item) {
         nameOf(x)===k&&verified.ids[k]===x.id))),ready)
   }
   const op='delete '+kind
-  const {[op]:documented}=rows,{[op]:pageRow}=pageRows
+  const documented=operationRow(rows,op),pageRow=operationRow(pageRows,op)
   if(routeGate(io)==='documented'&&documented?.method==='DELETE') return op
   if(Object.hasOwn(pageRows,op)&&pageRow.method==='DELETE') return op
   const manual=io.store.get('procedure:'+kind)
@@ -126,20 +129,20 @@ const [day,item,event]=tables
 const bind='@odata.bind'
 const parentKey='talon_dayid'+bind
 const ownerKey='ownerid'+bind
-const payload=row=>({...row.data})
+const payload=row=>({...recordData(row)})
 const form=ok=>need(ok,'FORM')
 export function pageData(r,pins,cut) {
   need(tables.includes(r.table),'TABLE')
   if(r.action==='delete') return
   const data=payload(r)
   need(data&&typeof data.title==='string'&&data.title.length<=(cut===r?301:300),'ROW')
-  const result={talon_title:data.title,talon_contents:JSON.stringify(data)}
-  if(data.parent) Object.assign(result,{[parentKey]:'/talon_days('+data.parent+')'})
-  if(data.owner) Object.assign(result,{[ownerKey]:'/systemusers('+pins.accounts[data.owner].user+')'})
-  if(r.id) Object.assign(result,{[r.table+'id']:r.id})
+  const fields=new Map([['talon_title',data.title],['talon_contents',JSON.stringify(data)]])
+  if(data.parent) fields.set(parentKey,'/talon_days('+data.parent+')')
+  if(data.owner) fields.set(ownerKey,'/systemusers('+pins.accounts[data.owner].user+')')
+  if(r.id) fields.set(r.table+'id',r.id)
   if(r.children) for(const t of [item,event])
-    Object.assign(result,{[t+'s']:r.children.filter(x=>x.table===t).map(x=>pageData(x,pins,cut))})
-  return result
+    fields.set(t+'s',r.children.filter(x=>x.table===t).map(x=>pageData(x,pins,cut)))
+  return Object.fromEntries(fields)
 }
 export function practiceCommand(op,t,pins) {
   const [row]=t.rows
@@ -167,7 +170,7 @@ export function practiceCommand(op,t,pins) {
   return {operation:op,table,id,data:pageData(row,pins,cut)}
 }
 export function practiceRecord(table,raw,pins) {
-  const {[table+'id']:id}=raw??{}
+  const id=practiceId(raw,table)
   form(tables.includes(table)&&raw&&GUID.test(id)&&typeof raw.talon_contents==='string'&&
     Number.isSafeInteger(raw.versionnumber)&&raw.versionnumber>0)
   let data
@@ -199,7 +202,7 @@ export function practiceReply(op,answer,table,pins,id) {
     if(status==='missing'&&op==='read') return {status:'success',id,row:null}
     return {status,id,row:null}
   }
-  const raw=answer.data??null
+  const raw=recordData(answer)??null
   if(op==='scan') {
     form(Array.isArray(raw)&&(!answer.skipToken||typeof answer.skipToken==='string')&&!answer.nextLink)
     return {status:'success',rows:raw.map(x=>practiceRecord(table,x,pins)),next:answer.skipToken??null}
@@ -276,10 +279,8 @@ export function practiceDriver(io,port) {
         const reply=practiceReply(op,result,rows[0].table,pins(),trial?undefined:rows[0].id)
         if(dispatched[a]!==undefined) reply.sentAt=dispatched[a]
         if(key==='M1'&&op==='create') {
-          reply.replyAt=io.now()
+          reply.replyAt=result.replyAt??io.now()
           reply.createdon=result.createdon??reply.createdon
-          reply.savedAt=dispatched[a]
-          delete reply.sentAt
         }
         return reply
       } finally {delete active[a]}
@@ -357,7 +358,7 @@ export function practiceDriver(io,port) {
       need(x,'NO_PRACTICE_ROW')
       if(t===day) parent=x.id
       const r=await fresh('A',t,x.id)
-      need(r?.maker==='A'&&r.version===x.version&&(t===day||r.owner===a)&&
+      need(r&&recordMaker(r)==='A'&&r.version===x.version&&(t===day||r.owner===a)&&
         equal(payload(r),payload(create(t,'fixture '+a,t===day?{}:{owner:a}))),'ROW')
     }
   }
@@ -368,7 +369,7 @@ export function practiceDriver(io,port) {
     const reply=op==='read'?await read(a,table,before.id):await write(a,cmd)
     const id=before?.id??reply.id??'absent'
     const want=op==='read'?before:op==='delete'?null:{table,id,data,version:reply.row?.version??1,
-      maker:before?.maker??a,...(table===day?{}:{owner:before?.owner??a})}
+      maker:before?recordMaker(before)??a:a,...(table===day?{}:{owner:before?.owner??a})}
     async function check(actor) {
       await reopen(actor)
       if(id!=='absent') return read(actor,table,id)
@@ -395,7 +396,7 @@ export function practiceDriver(io,port) {
       writes[failAt].data.title=writes[failAt].data.title.padEnd(301,'x')
     }
     if(mode!=='flow') return step(a,'grouped save',rows,opts)
-    const {[key]:id}=store.get('state').flows
+    const id=operationRow(store.get('state').flows,key)
     return step(a,'start flow',[{action:'start flow',id,table:day,data:{rows}}],opts)
   }
   const seeded=[]
@@ -472,9 +473,8 @@ export function practiceDriver(io,port) {
       throw new Refusal('SENT_UNCONFIRMED')
     },
     captureSave(a,op,table,row){
-      const cmd=create(table,'capture',op==='create'&&row?.owner?{owner:row.owner}:{})
-      if(op==='delete'||op==='change') Object.assign(cmd,{action:op,id:row.id})
-      if(op==='delete') delete cmd.data
+      const cmd=op==='delete'?{table,action:op,id:row.id}:create(table,'capture',op==='create'&&row?.owner?{owner:row.owner}:{})
+      if(op==='change') Object.assign(cmd,{action:op,id:row.id})
       key=op==='grouped save'?'C3':'G1'
       if(op==='grouped save') {
         cmd.children=[item,event,event,event,event,event].map((table,i)=>

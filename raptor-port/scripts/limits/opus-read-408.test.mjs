@@ -1,5 +1,6 @@
 // Blind Opus read, chat 408, of commit 546e7ddf9. Made-up values only.
 // Each test states the safe behaviour and fails on the current code.
+import {localTransport} from './limits-live-standin.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -145,7 +146,8 @@ test('408 Chromium on local https through both sign-ins, observation and binding
   }
   const io=liveIO({store:w.store,readPrivate:w.readPrivate},profiles)
   const server=httpsServer(certificate(),(req,res)=>{
-    const {actor,originhost}=req.headers
+    const actor=transport.actor(req),originhost=req.headers.host
+    assert.ok(originhost.endsWith('.invalid'))
     const address='https://'+originhost+req.url
     arrivals.push([actor,req.method,address])
     const html=body=>{res.setHeader('content-type','text/html');res.end('<link rel="icon" href="data:,">'+body)}
@@ -168,29 +170,16 @@ test('408 Chromium on local https through both sign-ins, observation and binding
     res.setHeader('content-type','application/json')
     res.end(JSON.stringify(result??{}))
   })
-  server.listen(0,'127.0.0.1')
-  await once(server,'listening')
-  t.after(()=>{server.closeAllConnections();server.close()})
+  const transport=localTransport(t,server)
+  t.after(()=>server.closeAllConnections())
   const b=await chromium.launch({args:[...profileOptions().args,'--disable-background-networking',
-    '--host-resolver-rules=MAP *.invalid 127.0.0.1:'+server.address().port+', MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']})
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']})
   t.after(()=>b.close())
   async function open(a,options) {
     const src=io.profileIO(a,options),g=guard(src,a)
-    const c=await b.newContext({...profileOptions(),ignoreHTTPSErrors:true})
+    const c=await b.newContext({...profileOptions(),proxy:await transport.proxy(a),ignoreHTTPSErrors:true})
     const page=await c.newPage()
     page.setDefaultTimeout(3500)
-    // Playwright's route.fetch uses Node, outside Chromium's resolver.
-    // Map its transport too, preserving the original wire seen by the guard.
-    const route=c.route.bind(c)
-    c.route=(pattern,handle)=>route(pattern,r=>{
-      const req=r.request(),u=new URL(req.url())
-      return handle({request:()=>req,abort:()=>r.abort(),fulfill:o=>r.fulfill(o),
-        fetch:o=>{
-          assert.ok(u.hostname.endsWith('.invalid'))
-          return r.fetch({...o,url:'https://127.0.0.1:'+server.address().port+u.pathname+u.search,
-            headers:{...req.headers(),originhost:u.hostname,actor:a}})
-        }})
-    })
     await g.attach(c)
     return profiles[a]={letter:a,maker:page,policy:src.policy,guard:g,close:()=>c.close()}
   }

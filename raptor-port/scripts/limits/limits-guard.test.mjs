@@ -26,7 +26,7 @@ const save = (target,operation='create',origin=url) => ({
   method:'POST',url:origin+base+'/rows/'+encodeURIComponent(operation),
   body:{environment:id(1),organisation:id(7),account:pair(target.letter).directory,try:target.try,rows:target.rows},
 })
-async function browser(letter='A',origin=url) {
+async function browser(letter='A',origin=url,attach=true) {
   const w=world()
   await approve(w)
   const context=new EventEmitter(), page=new EventEmitter()
@@ -46,6 +46,7 @@ async function browser(letter='A',origin=url) {
   context.route=async (_,fn)=>{ w.intercept=fn }
   context.routeWebSocket=async (_,fn)=>{ w.socket=fn }
   context.close=async ()=>{ w.closed=true }
+  if(!attach) return w
   w.g=guard(w,letter)
   await w.g.attach(context)
   await w.g.check(page)
@@ -191,13 +192,15 @@ async function server(t,handler) {
   t.after(()=>s.close())
   return 'http://127.0.0.1:'+s.address().port
 }
-for(const kind of ['read','change','two','six','approved']) test('D10 real Chromium '+kind,async t=>{
+for(const kind of ['read','change','two','six','approved','approved save']) test('D10 real Chromium '+kind,async t=>{
   const received=[],hops=[]
   const bad=await server(t,(req,res)=>{ received.push(req.method); res.end('wrong') })
   const good=await server(t,(req,res)=>{
     const p=req.url.split('/').at(-1)
     hops.push(p)
     if(p==='home'||p==='end') return res.end('ok')
+    if(kind==='approved save'&&req.method==='POST'&&p==='create')
+      return res.end(JSON.stringify({id:id(73)}))
     const limit=kind==='six'?6:kind==='approved'?2:kind==='two'?1:0
     const dest=Number(p)<limit?base+'/'+(Number(p)+1):kind==='approved'||kind==='six'?base+'/end':bad+'/away'
     res.writeHead(307,{location:dest}); res.end()
@@ -212,7 +215,7 @@ for(const kind of ['read','change','two','six','approved']) test('D10 real Chrom
   await g.attach(c)
   await page.goto(good+base+'/home')
   await g.check(page)
-  const change=kind==='change'
+  const change=kind==='change'||kind==='approved save'
   const r=change?save(w.attempt,'create',good):{method:'GET',url:good+base+'/0'}
   const go=()=>page.evaluate(async r=>{
     try {return await (await fetch(r.url,r.body?{method:r.method,headers:{'content-type':'application/json'},
@@ -223,6 +226,13 @@ for(const kind of ['read','change','two','six','approved']) test('D10 real Chrom
   if(change) try { await g.operate(page,'create',w.attempt,go) } catch(e) { failure=e.code }
   else reply=await go()
   assert.equal(received.length,0,'the second server received the unchecked redirect')
+  if(kind==='approved save') {
+    assert.equal(failure,undefined)
+    assert.equal(w.store.get('ledger').at(-1).id,id(73))
+    assert.deepEqual(hops,['home','create'])
+    await c.close()
+    return
+  }
   if(change) assert.equal(failure,'SENT_UNCONFIRMED')
   if(kind==='approved') {
     assert.equal(reply,'ok')
@@ -486,7 +496,7 @@ test('SEC-1 real Chromium exposes no shared worker, RTC or WebTransport construc
     typeof webkitRTCPeerConnection,typeof WebTransport]),Array(4).fill('undefined'))
 })
 test('SEC-1 shared worker notification shuts down the context',async()=>{
-  const w=await browser()
+  const w=await browser('A',url,false)
   const cdp=new EventEmitter()
   cdp.send=async()=>({})
   w.context.newCDPSession=async()=>cdp
@@ -640,8 +650,15 @@ test('OPUS-1 a matching name is not a substitute for a different returned id',as
 
 test('D7 the non-browser modules also reject unfamiliar methods and computed calls',async()=>{
   const {checkNonDriver}=await import('./limits-guard.mjs')
-  for(const line of ['page.unknownAction()','ctx[key]()','const p=page; p.futureMethod()'])
+  for(const line of ['page.unknownAction()','ctx[key]()','const p=page; p.futureMethod()',
+    'serverTime(other)','recordData(other)','recordMaker(other)','structuredClone(other)'])
     assert.deepEqual(checkNonDriver(line),[1])
+})
+test('6a8 D7 permits only the new record and clock calls used by the rehearsal',async()=>{
+  const {checkNonDriver}=await import('./limits-guard.mjs')
+  for(const call of ['serverTime(start)','serverTime(collected)','serverTime(saved.sentAt)',
+    'recordData(row)','recordMaker(r)','structuredClone(value)'])
+    assert.deepEqual(checkNonDriver(call),[],call)
 })
 test('SEC-8 a missing tools ledger cannot be excused by a missing local checklist',async()=>{
   const w=await browser()
@@ -736,8 +753,7 @@ test('D13 one declared capture in act mode, later change refused',async t=>{
 })
 
 for(const moved of [true,false]) test('6a5 refused role change checks its inventory, moved='+moved,async()=>{
-  const w=prepare(await browser())
-  w.context.removeAllListeners()
+  const w=prepare(await browser('A',url,false))
   const {gateRecord}=await import('./limits-live-standin.mjs')
   w.store.put('route',gateRecord('A','the documented interface'))
   w.policy=readPolicy(w,'A',{first:false,mode:'act'})
@@ -749,7 +765,6 @@ for(const moved of [true,false]) test('6a5 refused role change checks its invent
   const perform=async wire=>{
     const req={method:()=>wire.method,url:()=>wire.url,headers:()=>wire.headers,postData:()=>wire.body,
       frame:()=>({page:()=>w.page}),isNavigationRequest:()=>false}
-    // The original browser fixture also watches its context. Use only the new guard's listeners.
     w.context.emit('request',req)
     await w.intercept({request:()=>req,abort:()=>{},fetch:()=>{
       if(moved) w.live.role=[]
@@ -762,12 +777,11 @@ for(const moved of [true,false]) test('6a5 refused role change checks its invent
 })
 
 test('6a5 the final connection inventory waits for the approved request to finish',async()=>{
-  const w=prepare(await browser()),full=w.store.get('hosts')
+  const w=prepare(await browser('A',url,false)),full=w.store.get('hosts')
   full.hosts.find(x=>x.kind==='maker').changes=true
   full.hisClick=[{method:'POST',host:'maker',path:'/connect'}]
   w.store.put('hosts',full)
   w.store.put('lists',{...w.store.get('lists'),hosts:{by:'Opus',date:'2026-12-15',digest:fingerprint(full)}})
-  w.context.removeAllListeners()
   w.policy=readPolicy(w,'A',{first:false,mode:'act'})
   const g=guard(w,'A')
   await g.attach(w.context)
@@ -792,9 +806,8 @@ test('6a5 the final connection inventory waits for the approved request to finis
 for(const op of ['give role','remove role','set rights'])
 for(const variant of op==='set rights'?['changed','reordered','unit','duplicate']:['changed'])
 test((variant==='changed'?'6a6':'6a7')+' refusal verifies actual state for '+op+' '+variant,async()=>{
-  const w=prepare(await browser())
+  const w=prepare(await browser('A',url,false))
   const {gateRecord}=await import('./limits-live-standin.mjs')
-  w.context.removeAllListeners()
   w.store.put('route',gateRecord('A','the documented interface'))
   w.policy=readPolicy(w,'A',{first:false,mode:'act'})
   let moved=false
@@ -852,9 +865,8 @@ test('6a6 the placeholder precedes the click and survives interruption',async()=
 })
 
 test('6a6 a make receipt changes only as the guard hands on the request',async()=>{
-  const w=prepare(await browser())
+  const w=prepare(await browser('A',url,false))
   const {gateRecord}=await import('./limits-live-standin.mjs')
-  w.context.removeAllListeners()
   w.store.put('route',gateRecord('A','the documented interface'))
   w.policy=readPolicy(w,'A',{first:false,mode:'act'})
   w.live.role=[]
@@ -953,4 +965,43 @@ test('6a7 a late connection still raises a failure with a pending click',async()
   w.live.connection.push({name:'late',id:id(95)})
   await assert.rejects(removeMade(w),{code:'APP_DELTA',status:'FAILED'})
   assert.equal(w.store.get('removal'),undefined)
+})
+
+test('6a8 only the guard controls the context and every watched page',async()=>{
+  const w=await browser(),later=new EventEmitter()
+  w.context.emit('page',later)
+  for(const holder of [w.context,w.page,later])
+    for(const name of ['unroute','unrouteAll','routeFromHAR','removeAllListeners','newCDPSession','setExtraHTTPHeaders']){
+      assert.throws(()=>Reflect.get(holder,name),{code:'UNROUTED'})
+      assert.equal(Object.getOwnPropertyDescriptor(holder,name).configurable,false)
+    }
+  assert.equal(w.g.reason(),'UNROUTED')
+})
+
+test('6a8 the captured sender and storage cannot be replaced or used separately',async()=>{
+  const api={_innerFetch(){assert.fail('unchecked send')},storageState(){assert.fail('storage read')}}
+  const c=new EventEmitter()
+  Object.assign(c,{request:api,pages:()=>[],route(){},routeWebSocket(){},close(){}})
+  const g=guard(world(),'A')
+  await g.attach(c)
+  assert.throws(()=>api.storageState(),{code:'UNROUTED'})
+  assert.equal(g.reason(),'UNROUTED')
+  const d=Object.getOwnPropertyDescriptor(api,'_innerFetch')
+  assert.equal(d.configurable,false)
+  assert.equal(d.writable,false)
+  assert.throws(()=>api._innerFetch({}),{code:'UNROUTED'})
+})
+
+test('6a8 structure rejects each spelling independently',async()=>{
+  const {structure}=await import('./limits-guard.mjs')
+  for(const line of ['x._private','const {_private:x}=y','const {[k]:x}=y','const o={[k]:x}',
+    'const x=Object.values(profileAt(profiles,a))','const x=Object.entries(p)',
+    'const held=profileAt(profiles,a); const all=Object.values(held)',
+    'const held=profileAt(profiles,a); const pairs=Object.entries(held)',
+    ...['[x.maker]','({q:x.player})','x.data||y','x.data??y','a?x.player:y','(0,x.maker)'],
+    ...['getBuiltinModule','constructor','getPrototypeOf','setPrototypeOf','__proto__','addListener','once',
+      'prependListener','prependOnceListener','unroute','routeFromHAR','removeAllListeners','newCDPSession',
+      'setExtraHTTPHeaders','waitForResponse','goBack','goForward','inputValue'].map(k=>'x.'+k)])
+    assert.deepEqual(structure('limits-live.mjs',line),[1],line)
+  assert.deepEqual(structure('limits-live.mjs','x._createdby_value; const {_ownerid_value:id}=row'),[])
 })

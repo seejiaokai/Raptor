@@ -1,6 +1,6 @@
 import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
-import { need,tables,connectionId } from './limits-lib.mjs'
+import { recordMaker,need,tables,connectionId } from './limits-lib.mjs'
 
 const db='Microsoft Dataverse',teams='Microsoft Teams'
 const connectors=[db,teams,'Office 365 Outlook','Notifications']
@@ -100,10 +100,10 @@ async function change(io,op,definition) {
 }
 export function authorizedFlow(token,op,target) {
   const grant=permits.get(token)
-  if(!grant?.target||grant.op!==op) return false
-  const identity={...target}
-  delete identity.data
-  return equal(identity,grant.target)&&equal({body:target.data},{body:grant.body})
+  if(!grant?.target||grant.op!==op||Object.hasOwn(grant.target,'data')) return false
+  const expected={...grant.target}
+  if(grant.body!==undefined||Object.hasOwn(target,'data')) Object.assign(expected,{data:grant.body})
+  return equal(target,expected)
 }
 async function confirmed(io,on) {
   const f=await io.inventory()
@@ -153,7 +153,7 @@ export function flowEvidence(sheet,starter,results) {
   need(['B','C'].includes(starter)&&Array.isArray(results),'AUTHORITY')
   const msg=sheet.kind==='message'
   const outcomes=results.map(r=>{
-    const name=msg?r.sender:r.maker
+    const name=msg?r.sender:recordMaker(r)
     return person(name)||msg&&name==='bot'?name:'not shown'
   })
   const shown=outcomes.length===sheet.actions.length&&outcomes.every(name=>name===sheet.owner)
@@ -344,17 +344,17 @@ export function encodeFlow(sheet) {
     connectionReferences.shared_commondataserviceforapps=reference(database,{},'invoker')
     definition.triggers.manual={metadata:{},type:'Request',kind:'PowerAppV2',
       inputs:{schema:{type:'object',properties:{text:{type:'string',title:'rows','x-ms-content-hint':'TEXT'}},required:['text']}}}
-    const actions={}
+    const actions=new Map()
     for(const [i,a] of sheet.actions.entries()) {
       const row="@json(triggerBody()?['text'])["+i+"]"
-      const params={entityName:a.table+'s','item/talon_title':row+"?['talon_title']",
-        'item/talon_contents':row+"?['talon_contents']"}
-      if(!i) params.recordId=row+"?['talon_dayid']"
-      else Object.assign(params,{['item/'+dayLookup]:row+"?['"+dayLookup+"']"})
-      Object.assign(actions,{['Save_'+i]:{type:'OpenApiConnection',runAfter:{},
-        inputs:inputs(database,i?'CreateRecord':'UpdateOnlyRecord',params)}})
+      const params=new Map([['entityName',a.table+'s'],['item/talon_title',row+"?['talon_title']"],
+        ['item/talon_contents',row+"?['talon_contents']"]])
+      if(!i) params.set('recordId',row+"?['talon_dayid']")
+      else params.set('item/'+dayLookup,row+"?['"+dayLookup+"']")
+      actions.set('Save_'+i,{type:'OpenApiConnection',runAfter:{},
+        inputs:inputs(database,i?'CreateRecord':'UpdateOnlyRecord',Object.fromEntries(params))})
     }
-    definition.actions.Save={type:'Changeset',runAfter:{},actions,inputs:inputs(database,'ExecuteChangeset',{})}
+    definition.actions.Save={type:'Changeset',runAfter:{},actions:Object.fromEntries(actions),inputs:inputs(database,'ExecuteChangeset',{})}
   }
   return JSON.stringify({properties:{connectionReferences,definition},schemaVersion:'1.0.0.0'})
 }

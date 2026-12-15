@@ -42,8 +42,8 @@ export function world() {
     directory: id(3+i), user: id(10+i), signin: mail(name), email: mail(i === 2 ? 'inbox' : name),
   }))
   const privateValues = { ...trial }
-  const configOf = ({[cfg]:text}) => text
-  const putConfig = value => Object.assign(files, { [cfg]: JSON.stringify(value) })
+  const configOf = files => new Map(Object.entries(files)).get(cfg)
+  const putConfig = value => Object.assign(files,Object.fromEntries([[cfg,JSON.stringify(value)]]))
   const files = {}, source = { 'src/main.ts': 'reviewed', 'index.html': '<main></main>' }
   const apps = [{ ...app, id: id(6), name: 'Hosting' }, { ...app, id: id(8), name: 'Existing' }]
   const io = {

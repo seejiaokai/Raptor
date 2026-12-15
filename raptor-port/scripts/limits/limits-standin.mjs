@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 import { isDeepStrictEqual as equal } from 'node:util'
 import { world,approve,id,pair,app,fileHash,cfg,mail,url } from './fixtures.mjs'
-import { recordLocal,checkPairing,current,digest,fingerprint,need,pagePin,Refusal,tables } from './limits-lib.mjs'
+import { recordData,recordMaker,recordLocal,checkPairing,current,digest,fingerprint,need,pagePin,Refusal,tables } from './limits-lib.mjs'
 import { guard,remember } from './limits-guard.mjs'
 import { kit,recordGate,consoleRun } from './limits-kit.mjs'
 import { readZones,treeHash } from './limits-kit-files.mjs'
@@ -28,7 +28,8 @@ const spec={source:'code',project:'code/sample.csproj',sources:{'code/sample.csp
   runtimeFamily:'8',desktopRuntime:null,targetFields:{tenant:'tenant',environment:'environment',url:'url'},
   sdk:'10.0.1',runtime:'8.0.9',archives:[{kind:'sdk',checksum:'one'},{kind:'runtime',checksum:'two'}],
   modes:{offline:'sample-test',look:'sample-read',make:'sample-create',after:'sample-after'}}
-const program={'code/sample.csproj':'sample',[spec.tool]:'fake'}
+const program={'code/sample.csproj':'sample'}
+program[spec.tool]='fake'
 spec.toolTree=treeHash(program,['tools'])
 const inputs={paths:{tools:'D:/raptor-work/398-db-limits/example/tools',stage:'D:/example/stage',project:'C:/example',
   source:'D:/example/source',hosting:'C:/hosting'},parents:()=>[],realpath:x=>x}
@@ -36,7 +37,9 @@ async function makeTables(w,ownership) {
   const definitions=tables.map((name,i)=>({name,ownership:ownership[name],
     columns:[{name:'title',length:300},{name:'contents',length:20000}],
     links:i?[{to:day,onDelete:'restrict'}]:[]}))
-  const files={...program,[spec.names]:JSON.stringify(names),[spec.tables]:JSON.stringify(definitions)}
+  const files={...program}
+  files[spec.names]=JSON.stringify(names)
+  files[spec.tables]=JSON.stringify(definitions)
   const deps=['One','Two','Three','Pack'].map((name,i)=>({name,kind:i===3?'pack':'direct',
     version:'1.0.0',publisher:'Microsoft',requires:[]}))
   const os='C:/mock'
@@ -75,7 +78,7 @@ async function makeTables(w,ownership) {
 
 // This fake browser implements the same single context interception path as
 // the earlier guard tests. The simulated service can act only inside fetch.
-const payload=r=>({...r.data})
+const payload=r=>({...recordData(r)})
 async function profile(w,a) {
   const context=new EventEmitter(),page=new EventEmitter()
   const view={...pair(a),settled:true,control:pair(a).directory,surface:'work'}
@@ -138,7 +141,7 @@ async function profile(w,a) {
     if(t.kind==='sharing') body.app=t.app
     if(t.letter) body.principal=pair(t.letter).directory
     if(op.startsWith('switch ')) body.on=op==='switch on'
-    if(t.data) body.data=payload(t)
+    if(recordData(t)) Object.assign(body,{data:payload(t)})
     const address=maker+base+'/'+t.kind+(making?'':'/'+t.id)+(t.letter?'/members':'')
     return perform(op,t,method,address,body,fn,ticket)
   }
@@ -182,10 +185,11 @@ async function profile(w,a) {
     approveConnection:(fn,name)=>g.approveConnection(page,fn,name),inventory:()=>g.inventory(page)}
 }
 
-export async function simulate({scripts,makePage,source,join,fault,until,interruptRemoval=false,trace,record=()=>{}}) {
+export async function simulate({scripts,makePage,source,join,offset=0,fault,until,interruptRemoval=false,trace,record=()=>{}}) {
   const w=world()
   const live={app:w.inventory,table:[],role:[],flow:[],connection:[],publisher:[],solution:[],plugin:[],sharing:[]}
   const pages={},enabled={},guards={},views={},assigned={B:[],C:[]}
+  w.clock={skewMs:offset}
   let clock=10000,serial=1000,key='G1',signals=0,resumed=false,interrupted=false,rate
   const next=()=>id(++serial)
   const switches=[],flows=[],messages=[],sizes=[],records=new Map(),deleted=[]
@@ -227,7 +231,9 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
     return r
   }
   const plantedFolder=()=>{
-    try {readZones({...inputs,tree:()=>({...program,[cfg]:'unsafe'})},spec,null,'empty')}
+    const files={...program}
+    files[cfg]='unsafe'
+    try {readZones({...inputs,tree:()=>files},spec,null,'empty')}
     catch(e){return e.code}
   }
   const wrongEnvironment=async()=>{
@@ -321,14 +327,14 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
     }
     if(table!==day&&map.get(data.parent)?.table!==day) return {status:'missing'}
     if(data.expected!==undefined&&before?.version!==data.expected) return {status:'stale'}
-    const row={table,id:rowId,data:copy(data),version:(before?.version??0)+1,maker:join?before?.maker??a:a}
+    const row={table,id:rowId,data:copy(data),version:(before?.version??0)+1,maker:join&&before?recordMaker(before)??a:a}
     if(table!==day) row.owner=a==='A'?data.owner??a:owner
     map.set(rowId,row)
     const reply={status:'success',id:rowId,row:copy(row)}
     if(table===event&&action==='create'&&live.flow.some(x=>x.on&&x.name==='Talon M1')){
-      reply.savedAt=w.now()
-      noticeTimes.set(rowId,new Date(reply.savedAt).toISOString())
-      messages.push({sender:'A',recipient:'C',text:data.title,at:w.now()})
+      reply.sentAt=w.now()
+      noticeTimes.set(rowId,new Date(reply.sentAt+offset).toISOString())
+      messages.push({sender:'A',recipient:'C',text:data.title,at:w.now()+offset})
     }
     return reply
   }
@@ -411,7 +417,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
           saved={name:t.name,id:next(),on:false}
           live.flow.push(saved)
         }
-        if(t.data) {
+        if(recordData(t)) {
           saved.definition=copy(payload(t))
           saved.clientdata=w.encodeFlow(payload(t))
         }
@@ -487,7 +493,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
           if(deep&&i&&fault==='partial new day') records.set(results[0].id,results[0].row)
           return {status:'validation',code:'StringLengthTooLong'}
         }
-        const value=deep&&i?{...r,data:{...r.data,parent:fault==='wrong new parent'?parent:results[0].id}}:r
+        const value=deep&&i?{...r,data:{...payload(r),parent:fault==='wrong new parent'?parent:results[0].id}}:r
         const reply=apply(actor,value,draft)
         if(reply.status!=='success') return reply
         results.push(reply)
@@ -533,7 +539,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
         return {status:'success',rows,next:end<all.length?end:null}
       })
     },
-    now:w.now,rate:value=>{rate=value},parent,messages,
+    now:w.now,skewMs:offset,rate:value=>{rate=value},parent,messages,
     chosen:value=>{
       const hex=digest(JSON.stringify(value)).slice(0,32)
       return [hex.slice(0,8),hex.slice(8,12),'4'+hex.slice(13,16),'8'+hex.slice(17,20),hex.slice(20)].join('-')
@@ -599,8 +605,8 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
     const {sessionFor}=await import(pathToFileURL(base+'live.mjs'))
     const runtime={},requests={}
     const creators=Object.fromEntries(['A','B','C'].map(a=>[a,pair(a).user]))
-    const raw=r=>({[r.table+'id']:r.id,talon_title:r.data.title,talon_contents:JSON.stringify(payload(r)),
-      versionnumber:r.version,createdon:noticeTimes.get(r.id)??'2026-12-15T00:00:00Z',_createdby_value:creators[r.maker],
+    const raw=r=>({...Object.fromEntries([[r.table+'id',r.id]]),talon_title:r.data.title,talon_contents:JSON.stringify(payload(r)),
+      versionnumber:r.version,createdon:noticeTimes.get(r.id)??'2026-12-15T00:00:00Z',_createdby_value:creators[recordMaker(r)],
       ...(r.table===day?{}:{_ownerid_value:pair(r.owner).user,_talon_dayid_value:r.data.parent})})
     w.practiceCalls=new Set()
     w.denied=(letter,table,id)=>letter==='B'&&contents(table,letter,id).status==='privilege'
@@ -615,7 +621,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
       assert.equal(method,expected==='grouped save'?'create':expected)
       assert.equal(table,command.table)
       const inputs=method==='read'?[command.id]:method==='scan'?[command.options]:
-        method==='delete'?[command.id]:method==='change'?[command.id,command.data]:[command.data]
+        method==='delete'?[command.id]:method==='change'?[command.id,recordData(command)]:[recordData(command)]
       assert.deepEqual(args,inputs)
       w.practiceCalls.add(op)
       if(op==='start flow'&&t.capture&&!t.on&&w.offStart) {
@@ -654,7 +660,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
         return {success:true,data:{ids}}
       } else if(op==='start flow'||op==='grouped save') {
         const flow=op==='start flow'
-        const group=Array.isArray(command.data??null)?command.data.map(r=>({
+        const group=Array.isArray(recordData(command))?command.data.map(r=>({
           table:r.table,action:r.action,...(r.id?{id:r.id}:{}),data:JSON.parse(r.data.talon_contents)})):rows
         assert.deepEqual(group,rows)
         const writes=flow?rows[0].data.rows:group
@@ -676,8 +682,9 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
         update:(id,v)=>generated(a,t,'change',id,v),delete:id=>generated(a,t,'delete',id),
         get:id=>generated(a,t,'read',id),getAll:o=>generated(a,t,'scan',o)}]))
       const data=adapter(context,identity,services,{C3:{Run:v=>generated(a,undefined,'start flow',v)}})
-      runtime[a]=await sessionFor(data,{[a]:pagePin({accounts:Object.fromEntries(['A','B','C'].map(k=>[k,pair(k)])),
-        destination:p},a,app.id)})
+      const pins={}
+      pins[a]=pagePin({accounts:Object.fromEntries(['A','B','C'].map(k=>[k,pair(k)])),destination:p},a,app.id)
+      runtime[a]=await sessionFor(data,pins)
     }
     Object.assign(w,practiceDriver(w,{begin:w.begin,room,capabilities:api().capabilities,
       time:api().time,dateIn:api().dateIn,identity:async()=>w.profiles.C.signin,

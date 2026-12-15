@@ -756,8 +756,11 @@ test('6a6 every environment id and name must match, including after a nested pro
 
 test('6a7 lost role recovery bounds the measured clock difference and checks the answer',async()=>{
   const {recoverRole}=await import('./limits-tries.mjs')
-  for(const [skewMs,answered,age,allowed] of [[3000,500,5000,true],[3000,503,5001,false],
-    [120000,undefined,122000,true],[120001,undefined,-1000,false],[0,204,-1000,false],
+  for(const [skewMs,answered,age,allowed] of [
+    [3000,500,-999,false],[3000,503,-1000,true],[-3000,500,5000,true],[-3000,503,5001,false],
+    [120000,undefined,-118000,true],[-120000,undefined,122000,true],
+    [120001,undefined,-120001,false],[-120001,undefined,-1000,false],
+    [0,204,-1000,true],[0,299,2000,true],[0,300,-1000,false],[0,199,-1000,false],
     [0,499,-1000,false],[NaN,undefined,-1000,false]]){
     const w=sample(),role=permissionTable().roles.own,t={kind:'role',name:role.name,data:role.rights}
     await approve(w)

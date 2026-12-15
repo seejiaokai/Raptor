@@ -16,8 +16,8 @@ test('M1 times delivery from the known save, not the later reply',async()=>{
   let now=0
   w.now=()=>now
   const driver=practiceDriver(w,{step(a,op,t,c){
-    const savedAt=now+100
-    now=savedAt
+    const sentAt=now+100
+    now=sentAt
     driver.noteDispatch(a)
     now+=30
     return {success:true,data:{...c.data,talon_eventid:id(now),
@@ -27,7 +27,7 @@ test('M1 times delivery from the known save, not the later reply',async()=>{
   await driver.begin('M1')
   const x=driver.api()
   const rows=[],messages=[]
-  const r=await scripts.M1({...x,messages,async write(a,c){
+  const r=await scripts.M1({...x,skewMs:0,messages,async write(a,c){
     const reply=await x.write(a,c)
     rows.push(reply.row)
     messages.push({recipient:'C',text:c.data.title,at:now+20})

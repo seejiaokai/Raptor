@@ -237,7 +237,9 @@ export function profileFolders(store,scratch) {
         verify(letter)
       } else {
         mkdirSync(file)
-        store.put('profileIds',{...store.get('profileIds'),[letter]:exact(file)})
+        const ids=store.get('profileIds')??{}
+        ids[letter]=exact(file)
+        store.put('profileIds',ids)
         store.put('madeHere',[...new Set([...entries,letter])])
       }
       need(store.get('madeHere').includes(letter),code)
@@ -356,7 +358,8 @@ export function pinFolder(store,kind,path) {
   const ids=store.get('folderIds')??{}
   const key=directoryId(path)
   need(!ids[kind]||ids[kind]===key,'TARGET')
-  store.put('folderIds',{...ids,[kind]:key})
+  ids[kind]=key
+  store.put('folderIds',ids)
 }
 // Folder identities are fixed, and profile contents remain opaque. The
 // Windows account list needs an independently observed reader. No inference

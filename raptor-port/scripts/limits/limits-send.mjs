@@ -14,7 +14,9 @@ import { checkedInventory, installPending, recordLocal, need, Refusal, current, 
 import { canonical, sweep, outcome, privateNote } from './limits-privacy.mjs'
 
 const config = 'power.config.json'
-const configOf = ({[config]:text}) => text
+const addFile=(name,data)=>Object.fromEntries([[name,data]])
+const fileAt = (files,path) => files[path]
+const configOf = files => fileAt(files,config)
 const title = 'Talon limits'
 const buildPath = './dist'
 const query = 'WhoAmI'
@@ -31,15 +33,16 @@ const sequence=[...additions,...callable]
 // checked generator output. The served build still gets the full sweep.
 export function generatedText(text,pins,ref,app) {
   need(typeof text==='string'&&!/:\/\/|[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}|[a-f\d]{30}\.?[a-f\d]{2}/i.test(canonical(text)),'GENERATED')
-  const slots={url:pins?.destination.url,environment:pins?.destination.environment,
-    organisation:pins?.destination.organisation,tenant:pins?.destination.tenant,
-    hosting:pins?.values.LT_HOSTING_APP_ID,app,flow:ref}
+  const slots=new Map([['url',pins?.destination.url],['environment',pins?.destination.environment],
+    ['organisation',pins?.destination.organisation],['tenant',pins?.destination.tenant],
+    ['hosting',pins?.values.LT_HOSTING_APP_ID],['app',app],['flow',ref]])
   for(const letter of ['A','B','C']) for(const field of ['user','directory'])
-    Object.assign(slots,{[letter+'.'+field]:pins?.accounts[letter][field]})
+    slots.set(letter+'.'+field,pins?.accounts[letter][field])
   const filled=text.replace(/\{\{([\w.]+)\}\}/g,(_,key)=>{
     if(key==='flowDigest'&&GUID.test(ref)) return Buffer.from(digest(ref),'hex').toString('base64url')
-    need(Object.hasOwn(slots,key)&&(key==='url'?!!slots.url:GUID.test(slots[key])),'GENERATED')
-    return slots[key]
+    const value=slots.get(key)
+    need(slots.has(key)&&(key==='url'?!!value:GUID.test(value)),'GENERATED')
+    return value
   })
   need(!filled.includes('{{'),'GENERATED')
   return filled
@@ -49,8 +52,8 @@ export function generatedFiles(a,ref,added=sequence.slice(0,sequence.indexOf(a)+
     added.every(k=>Object.hasOwn(manifest,k))&&(!callable.includes(a)||GUID.test(ref)),'GENERATED')
   const files={...manifest[a]}
   // Each reviewed fragment contributes one source in installation order.
-  const fragments=added.map(k=>{const {[shared]:text}=manifest[k];return text})
-  Object.assign(files,{[shared]:'export const dataSourcesInfo = { '+fragments.join(', ')+' };\n'})
+  const fragments=added.map(k=>fileAt(manifest[k],shared))
+  Object.assign(files,addFile(shared,'export const dataSourcesInfo = { '+fragments.join(', ')+' };\n'))
   return Object.fromEntries(Object.entries(files).map(([name,text])=>[name,generatedText(text,pins,ref,app)]))
 }
 export function serviceSource(a,ref) {
@@ -101,7 +104,7 @@ function parseConfig(text,pins) {
   need(typeof text === 'string',change)
   let c
   try { c = JSON.parse(text) } catch { throw new Refusal(change) }
-  need(c && Object.getPrototypeOf(c) === Object.prototype,change)
+  need(c && typeof c==='object' && !Array.isArray(c),change)
   const keys = [...text.matchAll(/"((?:[^"\\]|\\.)*)"\s*:/g)]
   const whole = JSON.stringify(c)
   const host = flatId(pins.values.LT_HOSTING_APP_ID)
@@ -198,7 +201,7 @@ function flowId(io,name) {
 }
 function checkPins(s,files,pins) {
   const app=s.pin||s.created
-  const {[pinFile]:raw}=files
+  const raw=fileAt(files,pinFile)
   need(app&&s.pins?.app===app&&digest(raw??'')===s.pins.digest,'PAIRING')
   const text=bytes(raw)
   const values=JSON.parse(text.slice('export default '.length))
@@ -216,13 +219,13 @@ function localAddition(io,op,s,tree,pins) {
     name='data.mjs'
     const source=io.reviewed(),review=io.review
     clean(source)
-    const {[name]:prior}=s.source,{[name]:replacement}=source.files
+    const prior=fileAt(s.source,name),replacement=fileAt(source.files,name)
     need(source.head&&source.head===review.head&&review.digest===hashFiles(source.files)&&
       prior&&equal(Object.keys(source.files).sort(),Object.keys(s.source).sort())&&
       Object.entries(source.files).every(([k,value])=>k===name||digest(value)===s.source[k]),'SOURCE_CHANGED')
     data=replacement
     need(digest(data)!==prior,'SOURCE_CHANGED')
-    Object.assign(s.source,{[name]:digest(data)})
+    Object.assign(s.source,addFile(name,digest(data)))
   } else {
     const app=s.pin||s.created
     need(app&&app===JSON.parse(configOf(tree.files)).appId,'PUBLISH_PATH')
@@ -233,8 +236,9 @@ function localAddition(io,op,s,tree,pins) {
     s.pins={app,digest:digest(data)}
   }
   need(equal(current(io),pins)&&!s.approved,'STATE_MISMATCH')
-  const expectedHash=hashFiles({...tree.files,[name]:data})
-  io.copy({[name]:data})
+  const addition=addFile(name,data)
+  const expectedHash=hashFiles({...tree.files,...addition})
+  io.copy(addition)
   const after=io.git()
   need(after.local&&after.head===tree.head&&hashFiles(after.files)===expectedHash,'UNEXPECTED_FILE')
   generated(io,s,after.files,pins)
@@ -361,7 +365,7 @@ function unchangedExceptId(tree,s,raw,c,j) {
   need(tree.head === s.head && equal(configOf(tree.files),raw),moved)
   const old = JSON.parse(j.config)
   need((!old.appId || old.appId === c.appId) && equal({ ...old,appId:c.appId },{ ...c,appId:c.appId }),change)
-  need(hashFiles({ ...tree.files,[config]:j.config }) === s.tree,moved)
+  need(hashFiles({...tree.files,...addFile(config,j.config)}) === s.tree,moved)
 }
 
 function reconcile(io,s,j,apps,tree,raw,pins) {
@@ -560,7 +564,8 @@ async function execute(io,cmd,ctx) {
   if (op === 'add-flow') {
     need(s.pin && s.verified && equal(s.verified,s.published) && equal(s.verified,s.approved) &&
       !s.approved.inert && !s.added.includes(arg),'NOT_VERIFIED')
-    s.flows={...s.flows,[arg]:flowId(io,arg)}
+    s.flows={...s.flows}
+    s.flows[arg]=flowId(io,arg)
     need(live||typeof io.addFlow==='function','TOOL')
   } else if (addition) {
     need(s.source && !s.added.includes(addition) && (!s.approved || (s.approved.inert && s.pin)),'INCOMPLETE')

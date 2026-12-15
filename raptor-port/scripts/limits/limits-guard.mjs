@@ -71,6 +71,9 @@ export function checkNonDriver(text) {
     compareSave compareFlow grouped scan flowEvidence permissionWalk time dateIn seed pageOf burst identity
     reduce replace toISOString isFinite format has add at from reverse encode digest replaceAll fromCharCode`.split(/\s+/))
   const driverCalls=new Set(['Date.parse','Math.floor','Object.hasOwn','Number.isInteger','store.lock','io.raceRelease','io.resumeRate','io.retryChange'])
+  // Limit the new non-browser calls to the exact inputs the harness uses.
+  const rehearsalCalls=new Set(['serverTime(start)','serverTime(collected)','serverTime(saved.sentAt)',
+    'recordData(row)','recordMaker(r)','structuredClone(value)'])
   const direct=new Set(`recoverRole remember resumeRole validation joined fingerprint batch has checkpoint awaitBatch captureSaves one requirePractice publish publishPath state approvedPush send removalReady captureStart firstRun capture boot Boolean String add allOff baseline btoa call change checkPairing checkPermissionTable
     checkProbe checkRoleState checkSwitch cmd compete connectFlow consoleInputs consoleRun control createSet current
     discover diskKit done enable equal erase fileURLToPath flowsOff fn groupReady installFlow interrupt kind log
@@ -91,7 +94,7 @@ export function checkNonDriver(text) {
     if(node.type==='CallExpression') {
       const c=node.callee
       if(c.type==='Identifier') {
-        if(!direct.has(c.name)) reject()
+        if(!direct.has(c.name)&&!rehearsalCalls.has(source(node))) reject()
       } else if(c.type!=='MemberExpression'||(c.computed?source(c)!=='io.scripts[id]':!calls.has(c.property.name)&&!driverCalls.has(source(c)))) reject()
     }
     if(node.type==='NewExpression'&&!['Date','Error','Intl.DateTimeFormat','Promise','Refusal','Set',
@@ -588,7 +591,7 @@ export function guard(io,letter) {
       }
     })
   }
-  function blockRequest(holder) {
+  function protect(holder) {
     // A test double may be attached again. The property itself is permanent.
     if(blocked.has(holder)) {
       blocked.get(holder).add(fail)
@@ -603,15 +606,29 @@ export function guard(io,letter) {
     // Route.fetch and BrowserContext.close. Never give out the helper.
     // Only the installed library gets these two narrow operations.
     const api=holder===context&&holder.request
-    const internal=api&&Object.freeze({
-      dispose:options=>api.dispose(options),
-      _innerFetch(options){
-        const req=options.request
-        if(closed||!pending.has(req)||!routed.has(req)||!events.get(req)?.approved||
-          options.maxRedirects!==0||options.maxRetries!==0) refuse()
-        return api._innerFetch(options)
+    let internal
+    if(api) {
+      // In Playwright 1.62.1 all public HTTP methods and Route.fetch
+      // converge here. Protect the sender even through another reference.
+      const send=api._innerFetch.bind(api)
+      const checked=options=>{
+        const req=options?.request,event=events.get(req)
+        const ticket=event?.ticket
+        if(event) delete event.ticket
+        if(closed||!ticket||!pending.has(req)||!routed.has(req)||!event.approved||
+          options.maxRedirects!==0||options.maxRetries!==0||
+          options.url!==undefined&&options.url!==ticket.url||
+          ['method','headers','params','form','multipart','data'].some(k=>options[k]!==undefined)) refuse()
+        return send({request:req,url:ticket.url,maxRedirects:0,maxRetries:0})
       }
-    })
+      Object.defineProperties(api,{
+        _innerFetch:{value:checked,writable:false,configurable:false},
+        storageState:{get:refuse,configurable:false}
+      })
+      internal=Object.freeze({dispose:options=>api.dispose(options),_innerFetch:checked})
+    }
+    for(const key of ['unroute','unrouteAll','routeFromHAR','removeAllListeners','newCDPSession','setExtraHTTPHeaders'])
+      Object.defineProperty(holder,key,{configurable:false,get:refuse})
     Object.defineProperty(holder,'request',{configurable:false,get(){
       if(internal&&getCallSites(2,{sourceMap:false})[1]?.scriptName===playwrightCore) return internal
       return refuse()
@@ -619,7 +636,7 @@ export function guard(io,letter) {
     blocked.set(holder,stops)
   }
   function watch(page) {
-    blockRequest(page)
+    protect(page)
     pages.add(page)
     page.on('framenavigated',frame=>{ if(!frame||!frame.parentFrame()) interrupt() })
     page.on('download',d=>{ void d.cancel(); fail() })
@@ -629,14 +646,16 @@ export function guard(io,letter) {
   async function attach(c) {
     need(!context,'REQUEST')
     context=c
-    blockRequest(c)
+    // Only the guard's shared-worker monitor gets this capability.
+    const newSession=c.newCDPSession?.bind(c)
+    protect(c)
     c.on('page',p=>{interrupt();watch(p)})
     c.pages().forEach(watch)
     // A two-process rehearsal also has a disk store, but no browser.
     // Any actual browser over a disk store must have the live policy.
-    if(c.newCDPSession) {
+    if(newSession) {
       need(!io.store.disk||policy,'NO_SHAPE')
-      const session=await c.newCDPSession(c.pages()[0])
+      const session=await newSession(c.pages()[0])
       const target=({targetInfo})=>{if(targetInfo.type==='shared_worker') fail()}
       session.on('Target.targetCreated',target)
       session.on('Target.targetInfoChanged',target)
@@ -685,6 +704,13 @@ export function guard(io,letter) {
     routed.add(req)
     const task=active
     const event=events.get(req)
+    // Concurrent requests have independent tickets. Each checked hop
+    // gets one use, cleared even when the browser fails before sending.
+    const fetchChecked=async url=>{
+      event.ticket={url}
+      try {return await handler.fetch({url,maxRedirects:0,maxRetries:0})}
+      finally {delete event.ticket}
+    }
     try {
       need(!io.store.disk||policy,'NO_SHAPE')
       need(!closed && pending.has(req),'UNROUTED')
@@ -720,7 +746,8 @@ export function guard(io,letter) {
         event.fetched=true
         if(task.target.try==='C1'&&task.op==='change'||task.target.try==='M1'&&task.op==='create')
           io.noteDispatch?.(letter)
-        const response=await handler.fetch({maxRedirects:0,maxRetries:0})
+        const response=await fetchChecked()
+        if(task.target.try==='M1'&&task.op==='create') task.replyAt=io.now()
         event.reply=true
         const status=response.status()
         if(name?.startsWith('make ')) {
@@ -756,7 +783,7 @@ export function guard(io,letter) {
         const info=policy.check(req,personal)
         event.approved=true
         event.fetched=true
-        const response=await handler.fetch({maxRedirects:0,maxRetries:0})
+        const response=await fetchChecked()
         event.reply=true
         if(await policy.reply(info,response)) {
           // The guarded fetch got the answer. Never hand the browser
@@ -813,7 +840,7 @@ export function guard(io,letter) {
         event.approved=true
         event.fetched=true
         event.reply=false
-        reply=await handler.fetch({url:next,maxRedirects:0,maxRetries:0})
+        reply=await fetchChecked(next)
         event.reply=true
         if(reply.status()<300 || reply.status()>=400) break
         const returnPage=kind==='signin' && personal && req.isNavigationRequest() && [302,303].includes(reply.status())
@@ -1100,7 +1127,7 @@ export function guard(io,letter) {
             if(op==='start flow'&&reply.data==null) return {success:true,data:{ids:task.ids}}
             const ids=reply.data?.ids??[reply.data?.[t.rows[0].table+'id']]
             need(equal(ids,task.ids),'ROW')
-            if(task.createdon!=null) reply={...reply,createdon:task.createdon}
+            if(t.try==='M1'&&op==='create') reply={...reply,replyAt:task.replyAt,createdon:task.createdon}
           }
         }
         return reply
@@ -1278,7 +1305,8 @@ export async function removeMade(io) {
 }
 
 // Check the real source, including code outside the short driver snippets.
-// Privileged operations are confined to their reviewed function and receiver.
+// The runtime guard protects the sender and the route. This source check
+// stops private members and alternate spellings outside the reviewed code.
 export function structure(name,text) {
   const bad=new Set()
   const guard=name==='limits-guard.mjs',live=name==='limits-guard-live.mjs'
@@ -1299,6 +1327,32 @@ export function structure(name,text) {
     'evaluateHandle','waitForFunction','exposeFunction','addScriptTag','unrouteAll',
     'tap','pressSequentially','setChecked','uncheck','clear','dragTo','dragAndDrop','selectOption',
     'setInputFiles','hover','focus','addInitScript','reload','newPage','newContext','content','exposeBinding'])
+  const restricted=!guard&&!live&&!adapter
+  const privateKey=key=>typeof key==='string'&&key.startsWith('_')&&!/^_\w+_value$/.test(key)
+  const blockedMembers=new Set(['getBuiltinModule','constructor','getPrototypeOf','setPrototypeOf','__proto__',
+    'addListener','prependListener','prependOnceListener','unroute','unrouteAll','routeFromHAR',
+    'removeAllListeners','newCDPSession','setExtraHTTPHeaders','waitForResponse','goBack','goForward','inputValue'])
+  // Only these existing Node event sources use once. No addListener exception.
+  const onceReceivers={'limits-kit-files.mjs':['child'],'limits-kit-fixture.mjs':['process'],
+    'limits-kit.mjs':['socket','input'],'limits-local.mjs':['server','input'],'limits-readings.mjs':['server']}
+  // Enumerate only known records. A profile can have any local name.
+  const records={
+    'fixtures.mjs':['files','privateValues'],
+    'limits-acting.mjs':['ids'],
+    'limits-flows.mjs':['x','d.actions.Save?.actions??{}'],
+    'limits-kit-files.mjs':['s.sources','groups','group'],
+    'limits-kit.mjs':['x','pins.values','s.targetFields??{}','pins.destination'],
+    'limits-live.mjs':['permissionTable().roles','inventoryKinds','rightNames','role.rights[table]','pages'],
+    'limits-local.mjs':['x','process.env','files','source.files'],
+    'limits-perms.mjs':['roles'],
+    'limits-privacy.mjs':['files'],
+    'limits-readings.mjs':['value','row'],
+    'limits-send.mjs':['manifest','files','s.source','source.files','pins.values','pins.accounts','accepted',
+      's.flows??{}','io.env ?? {}'],
+    'limits-shapes.mjs':['descriptions','headers'],
+    'limits-standin.mjs':['spec.modes','roles','source','pages','enabled'],
+    'limits-tries.mjs':['plan.roles','ops','io.pages'],
+    'live.mjs':['facts']}
   const fakeContext=name==='limits-standin.mjs'||name==='limits-kit-fixture.mjs'
   const protectedArgument=n=>{
     if(n.type==='ChainExpression'||n.type==='SpreadElement') return protectedArgument(n.expression??n.argument)
@@ -1312,6 +1366,11 @@ export function structure(name,text) {
   const code=node=>text.slice(node.start,node.end)
   let ast
   try {ast=parseAst(text)}catch{return [1]}
+  // A record may also have fields named data and maker. These two
+  // exact readers return copies, never a live reference to a page.
+  const recordReader=n=>['limits-lib.mjs','tries.mjs'].includes(name)&&n?.type==='FunctionDeclaration'&&
+    ['function recordData({data:value}) {return structuredClone(value)}',
+      'function recordMaker({maker:value}) {return structuredClone(value)}'].includes(code(n))
   let strings=new Set()
   function stringKey(key) {
     if(key.type==='Literal') return typeof key.value==='string'
@@ -1329,6 +1388,10 @@ export function structure(name,text) {
     if(n.type==='FunctionDeclaration') owner=n.id.name
     if(n.type==='Property'&&n.method) owner=n.key.name
     const reject=()=>bad.add(text.slice(0,n.start).split('\n').length)
+    if(restricted&&n.type==='Property') {
+      const key=n.key.name??n.key.value
+      if(n.computed||parent?.type==='ObjectPattern'&&(privateKey(key)||blockedMembers.has(key)||key==='once')) reject()
+    }
     if(!guard&&!live) {
       if(n.type==='Identifier'&&['Reflect','getOwnPropertyDescriptor'].includes(n.name)) reject()
       if(n.type==='VariableDeclarator'&&n.id.type==='Identifier'&&n.init&&stringKey(n.init)) strings.add(n.id.name)
@@ -1346,7 +1409,7 @@ export function structure(name,text) {
         const key=value.type==='MemberExpression'?(value.computed?value.property.value:value.property.name):value.name
         if(protectedNames.includes(key)) reject()
       }
-      if(n.type==='ObjectPattern'&&n.properties.some(p=>protectedNames.includes(p.key?.name??p.key?.value))&&
+      if(n.type==='ObjectPattern'&&!recordReader(parent)&&n.properties.some(p=>protectedNames.includes(p.key?.name??p.key?.value))&&
         !(name==='live.mjs'&&owner==='execute'&&code(n)==='{operation,table,id,data:body,options,flow}')) reject()
       if(n.type==='ImportSpecifier'&&protectedNames.includes(n.imported.name)&&n.imported.name!==n.local.name) reject()
     }
@@ -1369,6 +1432,15 @@ export function structure(name,text) {
     if(n.type==='MemberExpression') {
       const key=n.computed?n.property.value:n.property.name
       const receiver=code(n.object)
+      if(restricted) {
+        if(privateKey(key)||blockedMembers.has(key)) reject()
+        if(key==='once'&&!(parent?.callee===n&&onceReceivers[name]?.includes(receiver))) reject()
+        if(['maker','player','data'].includes(key)&&!(parent?.type==='MemberExpression'&&parent.object===n)) reject()
+        if(receiver==='Object'&&['values','entries'].includes(key)) {
+          const arg=parent?.callee===n&&parent.arguments[0]
+          if(!arg||!records[name]?.includes(code(arg))) reject()
+        }
+      }
       if(!guard&&!live){
         if(n.computed&&stringKey(n.property)) reject()
         if(key==='on'&&parent?.callee===n&&!(name==='limits-flows.mjs'&&receiver==='io')&&
