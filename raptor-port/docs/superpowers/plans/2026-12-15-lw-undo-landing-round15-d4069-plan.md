@@ -103,7 +103,7 @@ Leave lives in two kinds of record, so there are two seats. Both call one helper
 
 ---
 
-**The refused bid named in the Placed / Refused line (his D4113, 15 Dec 26 — look only).** The bid window's line names the refused bid's leave — "Refused LL · Saber · Mon 5 Jan, 09:15" — so the window says what was refused whether or not the note shows; the words as he approves them on the note's mock-up page; built in step 5 with the note; a browser test names D4113.
+**The refused bid named in the Placed / Refused line (his D4113, 15 Dec 26 — look only).** The bid window's line names the refused bid's leave — "Refused LL · Saber · Mon 5 Jan, 09:15" — so the window says what was refused whether or not the note shows; the words as he approves them on the note's mock-up page; built in step 5 with the note; a browser test names D4113. **Narrowed by his D4114:** every Placed / Decided line in the bid window starts with its leave, and its half where the day holds two — "LL (AM) · Placed Ranger · Mon 5 Jan, 09:15 · Approved Saber · Thu 8 Jan, 08:40"; a refused one "LL · Placed Ranger · … · Refused Saber · …"; the tap list, whose lines already name their leave, left as it is (the agent's reading); a browser test names D4114.
 
 ## 4. The one-line note in the bid window (D4069, D4110)
 
