@@ -72,6 +72,14 @@ export function removalReady(io,kind,item) {
   if(exists) need(manual.who==='owner'&&valid(manual.captureUnreadable),ready)
   return manual
 }
+// The reply may be lost, but the guard has independently recorded the
+// created row. Pin the very first retry read to that identity too.
+export function lostCreation(before,after,letter) {
+  const added=after.slice(before).filter(r=>r.kind==='row'&&r.name===item&&r.try==='C4'&&
+    r.creator===letter&&r.operation==='create'&&!r.removed&&!r.unconfirmed)
+  need(added.length===1&&added.at(0).id,'ROW')
+  return added.at(0).id
+}
 export function retryProof(ledger,t) {
   const [r]=t.rows
   need(t.try==='C4'&&t.retry===true&&!t.dropReplyOnce&&t.rows.length===1&&
@@ -278,8 +286,10 @@ export function practiceDriver(io,port) {
       delete dispatched[a]
       try {
         const command=practiceCommand(op,t,pins())
+        const before=t.dropReplyOnce&&op==='create'?ledger().length:undefined
         const result=await port.step(a,op,t,command)
         if(t.capture) return result
+        if(before!==undefined) return {status:'lost',id:lostCreation(before,ledger(),a)}
         if(t.dropReplyOnce) return {status:'lost'}
         const trial=key==='C2'&&op==='create'&&rows.at(0).data.title==='chosen'
         const reply=practiceReply(op,result,rows.at(0).table,pins(),trial?undefined:rows.at(0).id)

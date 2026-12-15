@@ -449,3 +449,24 @@ test('P1 private filename without private contents',() => {
 test('P7 values of evidence fields are restricted too',() => {
   assert.throws(() => evidence({ operation: 'https://else.invalid/?code=secret' }),{ code:'EVIDENCE' },'unchecked address logged')
 })
+
+test('6a12 a basic-role attempt needs both exact practice qualifications',()=>{
+  for(const id of ['C1','C2','C3','K1','U2','W1','V1']){
+    const list=rows(),row=list.find(r=>r.id===id)
+    Object.assign(row,{verdict:'works as today',route:'code app',count:1})
+    const fixed={label:'under an approximation of the basic role',scope:'Practice only. The IT build may differ.'}
+    Object.assign(row,fixed)
+    assert.deepEqual(report(list).find(r=>r.id===id),row)
+    for(const key of ['label','scope']){
+      delete row[key]
+      assert.throws(()=>report(list),{code:'REPORT'})
+      row[key]=fixed[key]+' changed'
+      assert.throws(()=>report(list),{code:'REPORT'})
+      row[key]=fixed[key]
+    }
+  }
+})
+
+test('6a12 a sign-in needed refusal keeps the failing account',()=>{
+  assert.match(outcome('STOPPED','DATA_SIGNIN_NEEDED','C'),/^STOPPED DATA_SIGNIN_NEEDED C .*--signin/)
+})

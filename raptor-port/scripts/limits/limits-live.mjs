@@ -803,6 +803,7 @@ async function command(argv) {
   need([...visits,'remove','readings','send','kit','round'].includes(op)&&
     (personalSteps.includes(op)?args.length===1&&['A','B','C'].includes(args.at(0)):
       ['send','kit'].includes(op)?args.length>0:args.length===0),'ARGUMENTS')
+  let completed,refused=false
   const profiles=new Map()
   const io=liveIO(diskInputs(store),profiles)
   io.signinOption(flags.length?waitForOwner:undefined)
@@ -811,10 +812,19 @@ async function command(argv) {
     let first
     for(const a of ['A','B','C']) {
       try {await profileAt(io,a)?.close()}
-      catch(error) {first??={error}}
+      catch(error) {first??={error,letter:a}}
       finally {profiles.delete(a)}
     }
-    if(first) throw first.error
+    if(!first) return
+    const {error,letter}=first
+    // Never replace an in-flight refusal. A close required before local
+    // removal still stops that operation immediately.
+    if(refused) return log(outcome('FAILED',error instanceof Refusal?error.code:'INTERNAL',letter))
+    if(!completed) throw error
+    // Direct callers receive the original error. Only this dispatcher can
+    // supply a completed outcome for the command line to print alongside it.
+    const failure=Object.isExtensible(error)&&!('completion' in error)?error:new Error('INTERNAL')
+    throw Object.assign(failure,{completion:{source:command,completed,letter}})
   }
   const {run,publishingRunner}=await import('./limits-send.mjs')
   if(op==='send'||op==='round') {
@@ -894,10 +904,10 @@ async function command(argv) {
     }
     matches(equal(checkedPins,current(io)))
   }
-  try {
+  const perform=async()=>{
     if(visits.includes(op)) {
       await visit(io,profiles,op,args.at(0)??'A',create,waitForOwner,flags)
-      return {status:'DONE',code:'OK'}
+      return {status:'DONE',code:'OK',letter:personalSteps.includes(op)?args.at(0):'A'}
     }
     const localOnly=op==='remove'&&store.get('removal')?.hostingChecked&&
       ledger().every(x=>x.removed||['row','windows','tools','build','profile'].includes(x.kind))
@@ -928,23 +938,38 @@ async function command(argv) {
         await io.recheck()
         const {round}=await import('./limits-tries.mjs')
         const driver=await driverIO(io,change)
-        const result=await round(driver)
-        return {status:result.code==='OK'?'DONE':result.failed||result.code==='SENT_UNCONFIRMED'?'FAILED':'STOPPED',code:result.code}
+        const result=await round(driver,false)
+        const status=result.status??(result.code==='OK'?'DONE':result.failed||result.code==='SENT_UNCONFIRMED'?'FAILED':'STOPPED')
+        return {status,code:result.code,line:result.line??outcome(status,result.code,result.letter,result.results?.length)}
       }
     }
     return {status:'DONE',code:'OK'}
+  }
+  try {
+    completed=await perform()
+    return completed
+  } catch(error) {
+    refused=true
+    throw error
   } finally {await close()}
 }
 if(import.meta.main) {
-  Promise.resolve().then(()=>command(process.argv.slice(2))).then(result=>{
+  const [op,letter]=process.argv.slice(2)
+  const account=personalSteps.includes(op)&&['A','B','C'].includes(letter)?letter:'A'
+  const print=result=>{
     if(result.line) log(result.line)
     else if(!result.code||!['send','kit','round'].includes(process.argv.at(2))||['propose','partial'].includes(process.argv.at(3)))
-      log(outcome(result.status,result.code??'OK'))
+      log(outcome(result.status,result.code??'OK',result.letter??account))
     process.exitCode=result.status==='DONE'?0:1
-  }).catch(e=>{
-    if(process.argv.at(2)==='remove'&&e.code==='NO_BINDING') log('STOPPED NO_BINDING. Use abandon-local for the test profiles only.')
+  }
+  Promise.resolve().then(()=>command(process.argv.slice(2))).then(print).catch(e=>{
+    if(e.completion?.source===command) {
+      print(e.completion.completed)
+      log(outcome('FAILED',e instanceof Refusal?e.code:'INTERNAL',e.completion.letter))
+    }
+    else if(process.argv.at(2)==='remove'&&e.code==='NO_BINDING') log('STOPPED NO_BINDING. Use abandon-local for the test profiles only.')
     else if(e instanceof Refusal&&e.code==='ROUTE_CLOSED'&&e.line) log('STOPPED '+e.line)
-    else log(outcome(e.status==='FAILED'?'FAILED':'STOPPED',e instanceof Refusal?e.code:'INTERNAL',e.letter??'A'))
+    else log(outcome(e.status==='FAILED'?'FAILED':'STOPPED',e instanceof Refusal?e.code:'INTERNAL',e.letter??account))
     process.exitCode=1
   })
 }

@@ -11,7 +11,7 @@ import { readZones,treeHash } from './limits-kit-files.mjs'
 import { permissionTable,checkProbe } from './limits-perms.mjs'
 import { flowEvidence,flowsOff,runFlow,installFlow } from './limits-flows.mjs'
 import { readPolicy } from './limits-guard-live.mjs'
-import {practiceDriver,practiceCommand} from './limits-acting.mjs'
+import {practiceDriver,practiceCommand,lostCreation} from './limits-acting.mjs'
 import {pathToFileURL} from 'node:url'
 import { connections as checkedConnections,liveFlow,flowCodec,waitConnections } from './limits-flows.mjs'
 import { round,connectFlow } from './limits-tries.mjs'
@@ -342,7 +342,10 @@ export async function simulate({scripts,makePage,source,join,offset=0,skewMs=off
     return reply
   }
   const write=(a,r,lost=false)=>pages[a].call(r.action,async()=>{
-    return guards[a].write(key,r.action,[r],()=>apply(a,r),lost)
+    const before=lost&&r.action==='create'?ledger().length:undefined
+    const reply=await guards[a].write(key,r.action,[r],()=>apply(a,r),lost)
+    if(before!==undefined&&reply.status==='lost') reply.id=lostCreation(before,ledger(),a)
+    return reply
   })
   let parent
   const create=(table,title,more={})=>({table,action:'create',data:{title,...(table===day?{}:{parent}),...more}})

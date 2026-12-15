@@ -832,3 +832,50 @@ test('6a10 standalone '+op+' closes after final read, fails='+fails,async()=>{
   else assert.equal(await pending,'done')
   assert.deepEqual(events,['open','last read','close'])
 })
+
+async function runWithProfiles(args,visit,closeError){
+  const {runInNewContext}=await import('node:vm')
+  const {Refusal,need}=await import('./limits-lib.mjs')
+  const {outcome}=await import('./limits-privacy.mjs')
+  const src=readFileSync(new URL('./limits-live.mjs',import.meta.url),'utf8')
+  const body=(src.slice(src.indexOf('const personalSteps='),src.indexOf('export async function visit'))+
+    src.slice(src.indexOf('async function command(argv)'),src.indexOf('// 6b records')))
+    .replaceAll('await import(','await fixture(').replace('if(import.meta.main)','if(true)')
+    .replace('Promise.resolve().then(()=>command','return Promise.resolve().then(()=>command')
+  const events=[],closed=[],noop=()=>{},log=line=>events.push(line)
+  const process={argv:['node','test',...args]}
+  const pins={accounts:{},destination:{organisation:1,tenant:2}}
+  for(const a of 'ABC') pins.accounts[a]={user:a,directory:a}
+  const io={signinOption:noop,profileIO:noop,log,session:a=>({...pins.accounts[a],...pins.destination})}
+  await runInNewContext('(async()=>{'+body+'})()',{
+    process,need,Refusal,outcome,log,matches:assert.ok,equal:(await import('node:util')).isDeepStrictEqual,
+    practiceStore:()=>({get:noop}),diskInputs:noop,liveIO:(_,profiles)=>{io.profiles=profiles;return io},
+    current:()=>pins,profileAt:(_,a)=>io.profiles.get(a),driverIO:()=>io,visit,
+    fixture:()=>({openProfile:(_,a)=>({async close(){
+      closed.push(a)
+      if(a==='B'&&closeError) throw closeError
+    }}),round:async()=>{events.push('round');return {failed:true,code:'SENT_UNCONFIRMED',results:[]}}}),
+    profileFolder:noop,openWork:noop,checkMaker:noop,localRemoval:()=>({}),
+    sendServices:noop,requireSend:noop,waitForOwner:noop
+  })
+  return {events,closed,exit:process.exitCode}
+}
+
+test('6a12 a close failure cannot replace a failed round with a stop',async()=>{
+  const {closed,exit,events}=await runWithProfiles(['round'],undefined,Error('private closing details'))
+  assert.deepEqual(closed,['A','B','C'])
+  assert.equal(exit,1)
+  assert.deepEqual(events,['round','FAILED SENT_UNCONFIRMED A 0 results/','FAILED INTERNAL B 0 results/'])
+})
+
+test('6a12 personal completions and refusals keep the account, including an explicit failure elsewhere',async()=>{
+  const {Refusal}=await import('./limits-lib.mjs')
+  for(const op of ['signin','signin-data','observe']){
+    const args=[op,'C']
+    assert.deepEqual((await runWithProfiles(args,()=>{})).events,['DONE OK C 0 results/'])
+    for(const letter of [undefined,'B']){
+      const stop=()=>{throw Object.assign(new Refusal('ACCOUNT'),{letter})}
+      assert.deepEqual((await runWithProfiles(args,stop)).events,['STOPPED ACCOUNT '+(letter??'C')+' 0 results/'])
+    }
+  }
+})

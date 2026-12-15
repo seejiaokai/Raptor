@@ -205,7 +205,7 @@ test('S21 D25 rehearsal '+path+(fallback?' fallback':' ordinary'),async()=>{
   assert.deepEqual(timing.delayClocks,Array(151).fill('Microsoft'))
   assert.equal(result.report.find(x=>x.id==='M1').burst,'not tested')
   assert.equal(measured('E1').verdict,'not tested')
-  assert.equal(measured('E1').observations.directory,'not shown')
+  assert.equal(measured('E1').observations.directory,'not tested')
   assert.equal(result.code,'OK')
   assert.equal(result.milestone.length,10)
   assert.equal(result.results.length,13)
@@ -765,18 +765,25 @@ test('6a7 M1 pairs each save with its message and permits measured skew only on 
   const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
   const rows=[],messages=[]
   const now=Date.parse('2026-12-15T09:00:01Z')
-  const {observations:o}=await scripts.M1({now:()=>now,skewMs:1000,messages,
+  // Dispatch the first save in time for the recorded creation second.
+  // The sixth keeps the old, impossible dispatch as a negative control.
+  let pc=now-2000
+  const {observations:o}=await scripts.M1({now:()=>pc,skewMs:1000,messages,
     create:(table,title)=>({table,data:{title}}),
     write(a,row){
       const i=rows.length
       rows.push(row)
       messages.unshift({recipient:'C',text:row.data.title,at:now+(i===1?1001:i===2?1:1000)})
       const createdon=i===2||i===3?undefined:i===4?'2026-12-15':'2026-12-15T09:00:00Z'
-      return {status:'success',row,createdon,sentAt:now}
+      const sentAt=pc
+      pc=now
+      return {status:'success',row,createdon,sentAt,replyAt:now}
     },
     fresh:()=>rows[0],reopen(){},scan:()=>rows,flowEvidence(){}})
   assert.deepEqual(o.delayClocks.slice(0,5),['Microsoft','Microsoft','PC','PC','Microsoft'])
   assert.deepEqual(o.delays.slice(0,5),[{low:1000,high:2000},'unmeasured','unmeasured','unmeasured','unmeasured'])
+  assert.equal(o.delays[5],'unmeasured')
+  assert.ok(o.inconsistentSaves.includes(5))
   assert.equal(o.deliveryTime,'unmeasured')
 })
 
@@ -905,4 +912,23 @@ test('6a11 paired callbacks count only their declared calls in the rehearsal',as
   assert.equal(await page.fire(),2)
   assert.equal(page.count(),2)
   assert.deepEqual(log,['read','change'])
+})
+
+test('6a12 a recorded C3 failure consumes its saved approval count',async()=>{
+  let driver,carried,failed
+  await joinedRefusal('ROW',w=>{
+    driver=()=>w.store.get('driver')
+    w.scripts={...w.scripts,C3(){
+      carried=driver().calls
+      throw new Refusal('ROW')
+    }}
+    const record=w.record
+    w.record=row=>{
+      if(row.id==='C3') failed=row
+      return record(row)
+    }
+  })
+  assert.equal(failed.status,'FAILED')
+  assert.ok(carried>0&&failed.count>=carried)
+  assert.equal(driver().calls,undefined)
 })

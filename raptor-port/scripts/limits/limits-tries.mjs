@@ -9,7 +9,7 @@ import { removeMade } from './limits-guard.mjs'
 import { wrongDestination } from './limits-send.mjs'
 import {joined,awaitBatch,publishPath,requirePractice,removalReady} from './limits-acting.mjs'
 import {fingerprint,remember} from './limits-lib.mjs'
-import { outcome,report,tryRecord } from './limits-privacy.mjs'
+import { outcome,report,tryRecord,practiceScope } from './limits-privacy.mjs'
 
 const [day,item,event]=tables
 const actors=['B','C']
@@ -150,7 +150,7 @@ export async function recoverRole(io,live,role) {
   })
 }
 
-export async function round(io) {
+export async function round(io,print=true) {
   const result={started:[],milestone:[],results:[]}
   const {store}=io
   const mark=async name=>{
@@ -161,6 +161,9 @@ export async function round(io) {
   const progress=live&&store.get('driver')||{steps:[],roles:{}}
   const roleOf=progress.roles
   const has=name=>progress.steps.includes(name)
+  // Page counters may restart in a new process or continue in a rehearsal.
+  // Add this run's delta to the saved total, never to the last checkpoint's.
+  let calls,carried
   const checkpoint=async name=>{
     if(!live) return
     if(name&&!has(name)) progress.steps.push(name)
@@ -168,6 +171,7 @@ export async function round(io) {
     progress.results=result.results
     progress.binding=fingerprint(current(io))
     const latest=await io.inventoryNow()
+    if(calls!==undefined) progress.calls=carried+io.count()-calls
     progress.inventory=fingerprint(latest)
     const {app,sharing,...fixed}=latest
     progress.fixed=fingerprint(fixed)
@@ -396,14 +400,25 @@ export async function round(io) {
     await milestone()
     need(result.milestone.length===(live?10:8),'INCOMPLETE')
     for(const id of attempts.slice(result.results.length)){
-      const start=io.now(),calls=io.count()
+      const start=io.now()
+      calls=io.count()
+      carried=progress.calls??0
+      need(Number.isSafeInteger(carried)&&carried>=0,'STATE_MISMATCH')
       let attempt
       try {attempt=await tryOne(id)}
       catch(e) {
         if(e?.code!=='ROW'&&e?.code!=='SENT_UNCONFIRMED') throw e
-        const failed=tryRecord(id,'none',{verdict:'not shown',status:'FAILED',observations:{code:e.code}})
+        const failed=tryRecord(id,'none',{verdict:'not shown',status:'FAILED',observations:{code:e.code},
+          count:carried+io.count()-calls,...(plan.tries[id].roles.includes('basic')?{label:approximate}:{}),scope:practiceScope})
         result.results.push(failed)
         await io.record(failed)
+        // Consume the count without advancing past a failed try or
+        // replacing the last checked inventory with a new one.
+        if(live&&progress.calls!==undefined) {
+          const previousCheckpoint=store.get('driver')
+          delete previousCheckpoint.calls
+          store.put('driver',previousCheckpoint)
+        }
         const failure=new Refusal(e.code)
         failure.cause=e
         failure.status='FAILED'
@@ -411,13 +426,15 @@ export async function round(io) {
       }
       const {path,...row}=attempt
       const basic=plan.tries[id].roles.includes('basic')
-      const detail={...tryRecord(id,path,row),duration:io.now()-start,count:io.count()-calls,
-        ...(basic?{label:approximate}:{}),scope:'Practice only. The IT build may differ.'}
+      const detail={...tryRecord(id,path,row),duration:io.now()-start,count:carried+io.count()-calls,
+        ...(basic?{label:approximate}:{}),scope:practiceScope}
       result.results.push(detail)
       await io.record(detail)
+      calls=undefined
+      delete progress.calls
       await checkpoint(id)
     }
-    result.report=report(result.results.map(({observations,label,scope,...publicRow})=>
+    result.report=report(result.results.map(({observations,...publicRow})=>
       publicRow.id==='M1'?{...publicRow,successiveSaves:observations.successiveSaves,burst:observations.burst}:publicRow))
     for(const a of actors) await io.assign(a,roleOf[a],false)
     try {await removeMade(io)}
@@ -438,7 +455,9 @@ export async function round(io) {
     const openPages=io.pages
     for(const p of Object.values(openPages)) p.interrupt()
   }
-  const status=result.code==='OK'?'DONE':result.failed||result.milestone.length&&!result.stopped?'FAILED':'STOPPED'
-  io.log(outcome(status,result.code,result.letter??'A',result.results.length)+(result.notice?' '+result.notice:''))
+  const status=result.code==='OK'?'DONE':result.failed||result.code==='SENT_UNCONFIRMED'||result.milestone.length&&!result.stopped?'FAILED':'STOPPED'
+  const line=outcome(status,result.code,result.letter??'A',result.results.length)+(result.notice?' '+result.notice:'')
+  if(print) io.log(line)
+  else return {...result,status,line}
   return result
 }

@@ -1,6 +1,6 @@
 import { isDeepStrictEqual as equal } from 'node:util'
 import { recordData,tables } from './limits-lib.mjs'
-import { tries } from './limits-privacy.mjs'
+export const tries = Object.freeze(['G1','C1','C2','C3','C4','K1','P2','U2','W1','E1','V1','T1','M1'])
 
 const [day,item,event]=tables
 const rights=(all='',own='')=>Object.fromEntries([...all.split(' ').filter(Boolean).map(k=>[k,'all']),
@@ -31,6 +31,7 @@ const spec={roles,ownership:byTable('organisation','user','user'),tries:{
 }}
 export const permissionTable=()=>structuredClone(spec)
 
+export const usesBasic=id=>spec.tries[id].roles.includes('basic')
 export const approximate='under an approximation of the basic role'
 const starved=code=>({code,verdict:'not tested'})
 export function checkPermissionTable(permissions=spec) {

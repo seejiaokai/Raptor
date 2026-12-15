@@ -294,6 +294,7 @@ export async function waitForOwner() {
 }
 export const log=line=>process.stdout.write(line+'\n')
 export async function discover(address) {
+  need(typeof address==='string'&&/^https:\/\/login\.microsoftonline\.com\/[a-z0-9.-]+\/v2\.0\/\.well-known\/openid-configuration$/.test(address),'DISCOVERY')
   const result=await fetch(address,{redirect:'error',credentials:'omit',signal:AbortSignal.timeout(20000)})
   need(result.ok,'DISCOVERY')
   return result.text()

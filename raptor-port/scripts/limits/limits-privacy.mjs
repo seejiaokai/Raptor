@@ -1,5 +1,6 @@
 import { isDeepStrictEqual as equal } from 'node:util'
 import { need,tables } from './limits-lib.mjs'
+import { tries,usesBasic,approximate } from './limits-perms.mjs'
 
 // Neither errors from a tool nor filenames are outcome text.
 const codes = new Set(`
@@ -30,11 +31,12 @@ export function outcome(status,code,letter = 'A',count = 0) {
   if (!['DONE','STOPPED','FAILED'].includes(status) || !codes.has(code) || !account(letter) || !number(count)) {
     return 'FAILED INTERNAL A 0 results/'
   }
-  if(code==='DATA_SIGNIN_NEEDED') return status+' '+code+' — run the same command with --signin.'
+  if(code==='DATA_SIGNIN_NEEDED') return status+' '+code+' '+letter+' — run the same command with --signin.'
   return [status,code,letter,count,'results/'].join(' ')
 }
 
-export const tries = Object.freeze(['G1','C1','C2','C3','C4','K1','P2','U2','W1','E1','V1','T1','M1'])
+export { tries }
+export const practiceScope='Practice only. The IT build may differ.'
 const verdicts = ['works as today','works with a named workaround','not possible','not tested']
 const routes = ['none','code app','direct read','flow','grouped save','Teams','chosen id','conditional update']
 function checked(record,rules,code) {
@@ -59,10 +61,17 @@ export function report(rows) {
       id:x => tries.includes(x), verdict:x => verdicts.includes(x), route:x => routes.includes(x),
       count:number, duration:number, before:x => verdicts.includes(x), after:x => verdicts.includes(x),
       recovered:x => verdicts.includes(x),
+      label:x=>x===approximate,scope:x=>x===practiceScope,
       burst:x=>row.id==='M1'&&x==='not tested',successiveSaves:x=>row.id==='M1'&&x===150,
     },'REPORT')
     need(r.id && r.verdict && r.route && !seen.has(r.id) &&
       !(r.verdict === verdicts[1] && r.route === 'none'),'REPORT')
+    // Empty, untried slots have no role evidence. A completed attempt,
+    // including an inconclusive one, keeps both qualifications.
+    const empty=r.verdict==='not tested'&&r.route==='none'&&r.count===0&&
+      r.duration===undefined&&!r.before&&!r.after&&!r.recovered&&!r.scope&&!r.label
+    if(usesBasic(r.id)&&!empty) need(r.label===approximate&&r.scope===practiceScope,'REPORT')
+    else need(!r.label,'REPORT')
     seen.set(r.id,r)
   }
   return tries.map(id => seen.get(id))

@@ -611,7 +611,8 @@ function createGuard(io,letter,policy) {
     // cover arbitrary prototype calls, private handles or Node networking.
     const clientOnly=(value,channel=false)=>({configurable:false,get(){
       const [,caller,wrapper,operation,starter]=getCallSites(5,{sourceMap:false})
-      if(!value||caller?.scriptName!==playwrightCore||caller.functionName==='_wrapApiCall') return refuse()
+      if(!value||caller?.scriptName!==playwrightCore||caller.functionName==='_wrapApiCall'||
+        channel&&caller.functionName==='storageState') return refuse()
       // The bundled wrapper can also invoke a callback from an unnamed
       // frame. The sender's own anonymous callback belongs to _innerFetch.
       if(channel&&!caller.functionName&&!(wrapper?.functionName==='_wrapApiCall'&&
@@ -1345,7 +1346,11 @@ export function structure(name,text) {
     'setInputFiles','hover','focus','addInitScript','reload','newPage','newContext','content','exposeBinding'])
   const restricted=!guard&&!live&&!adapter
   const privateKey=key=>typeof key==='string'&&key.startsWith('_')&&!/^_\w+_value$/.test(key)
-  const blockedMembers=new Set(['getBuiltinModule','constructor','getPrototypeOf','setPrototypeOf','__proto__',
+  // Limit direct process references to the members these files actually use.
+  // This cannot track every alias or what a returned object can do. Refuse
+  // connect on any receiver, including an alias of standard input.
+  const processMembers=new Set(['argv','disconnect','env','exitCode','once','platform','send','stderr','stdin','stdout'])
+  const blockedMembers=new Set(['connect','getBuiltinModule','constructor','getPrototypeOf','setPrototypeOf','__proto__',
     'page','browser','newBrowserCDPSession','contexts','getOwnPropertyDescriptors','waitForEvent',
     'waitForRequest','off','removeListener','listeners','setStorageState',
     'addListener','prependListener','prependOnceListener','unroute','unrouteAll','routeFromHAR',
@@ -1432,10 +1437,10 @@ export function structure(name,text) {
   const restrictedNames=new Set(['fetch','WebSocket','EventSource','XMLHttpRequest','globalThis','global',
     'process','Function','eval','require'])
   const objectKeys=new Set(['assign','defineProperty','defineProperties','entries','values','keys'])
-  // Three approved calls: kit discovery, publisher discovery and the
-  // local stand-in's read. No alias or indirect invocation is approved.
+  // Only shared discovery and the local stand-in's read may call fetch.
+  // No alias or indirect invocation is approved.
   function approvedFetch(call,owner) {
-    return ['limits-kit.mjs','limits-local.mjs'].includes(name)&&owner==='discover'&&
+    return name==='limits-local.mjs'&&owner==='discover'&&
       code(call)==="fetch(address,{redirect:'error',credentials:'omit',signal:AbortSignal.timeout(20000)})"||
       name==='limits-live-standin.mjs'&&owner==='readServer'&&
       code(call)==="fetch(endpoint,{redirect:'error',headers:{profile:letter}})"
@@ -1444,7 +1449,7 @@ export function structure(name,text) {
     if(id.name==='fetch') return parent.type==='CallExpression'&&parent.callee===id&&approvedFetch(parent,owner)
     // Node process members and the two practice-page globals only.
     return parent.type==='MemberExpression'&&parent.object===id&&!parent.computed&&
-      (id.name==='process'&&!['binding','dlopen'].includes(parent.property.name)||id.name==='globalThis'&&['addEventListener','talonPractice'].includes(parent.property.name))
+      (id.name==='process'&&processMembers.has(parent.property.name)||id.name==='globalThis'&&['addEventListener','talonPractice'].includes(parent.property.name))
   }
   const scopes=new Set(['Program','BlockStatement','CatchClause','ForStatement','ForOfStatement','ForInStatement',
     'SwitchStatement','FunctionDeclaration','FunctionExpression','ArrowFunctionExpression','ClassExpression','StaticBlock'])

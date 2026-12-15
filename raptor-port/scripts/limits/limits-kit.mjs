@@ -4,7 +4,7 @@ import { win32 as path } from 'node:path'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {joined,removalReady,verifyBatch,freshInventory} from './limits-acting.mjs'
-import { privateStore,pinFolder } from './limits-local.mjs'
+import { privateStore,pinFolder,discover } from './limits-local.mjs'
 import { diskKit } from './limits-kit-files.mjs'
 import { isDeepStrictEqual as equal } from 'node:util'
 import { createConnection } from 'node:net'
@@ -551,11 +551,7 @@ function consoleInputs() {
     log:line=>process.stdout.write(line+'\n'),
     readPrivate:()=>readFileSync(config.settings,'utf8'),
     refuse:store.get('spec').forbidden,
-    async discover(address) {
-      const response=await fetch(address,{redirect:'error',credentials:'omit',signal:AbortSignal.timeout(20000)})
-      need(response.ok,'DISCOVERY')
-      return response.text()
-    },
+    discover,
   }
 }
 if(import.meta.main) {
