@@ -3754,3 +3754,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** Three things nearly made the comparison unfair: one designer's work kept improving from a later blind read while the other's could not; each file named its writer; and the comparison brief had to list the traps the later read found so both were checked for them, not only the one that had been read. Taking a copy of the first designer's files before the read, labelling the two X and Y with self-naming lines removed, and giving the comparer one checklist applied to both fixed it.
 **Suggested improvement:** a short recipe: same brief to both, each blind to the other's folder; snapshot both at the same stage; strip names; one checklist (findings closed, hidden faults, build order, buildable from the plan alone, rulings vs readings, simpler); verdict "clearly better / about equal"; record as a lean, not proof, with the caveats.
 **Principle:** when comparing two models' outputs, compare them at the same stage, unnamed, on one checklist, and say how small the sample is.
+
+### Observation 1380: Two writers on one rulings file — a placeholder and a running edit collide
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** chat 418, recording his answers on the draft-count questions page while Astra wrote rule cells
+**Skill:** New skill candidate: recording-rulings-with-a-separate-rule-writer
+**Type:** open-source
+**Phase/Area:** recording a ruling whose rule sentence another model writes
+
+**Issue:** The host writes a ruling's full row with a placeholder for the rule sentence, and a second model fills it. Twice the next answer arrived while that model was still editing the same file: a second identical placeholder could have been filled with the wrong ruling's words, and inserting a new row next to the row being patched could break the other model's edit. The host had to hold the new rows back until the run finished. (Numbered 1380, past main's and this branch's highest, 1375, to clear parallel writers.)
+**Suggested improvement:** Give each placeholder the ruling's number (`RULE-BY-ASTRA-D4079`), and never insert rows into a file another model is editing — stage them in a script and apply after its run ends.
+**Principle:** When two agents edit one file in turn, make every handoff marker unique and serialise writes to that file.
