@@ -3622,3 +3622,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** Five searches across the project's history (every branch, the rulings, evidence sheets, work folders) were handed to the cheaper second model on the owner's ask; each came back with a citation for every claim, and the host's spot checks held every time, at almost no cost to the scarce allowance. Separately, while the host drafted a ruling, two other chats took the next ruling numbers (one took ten at once), and the number the host had told the others was "next free" became wrong twice within an hour.
 **Suggested improvement:** For a broad search of the record, brief the cheap model with the question, the places to look, "every claim cites its line or commit, write 'not in the record' rather than guess", and a word limit; the host then spot-checks two or three claims before reporting. Before drafting a ruling, claim its number by message to the live chats at once, and say "next free after a check of every branch", never a bare number.
 **Principle:** Spend the plentiful model on reading wide and the scarce one on checking a sample; and a shared counter is reserved before work that depends on it, not after.
+
+### Observation 1382: A review's findings filed into a backlog near its line ceiling — check the room first
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** chat 425 filing four held reviews' findings into `OUTSTANDING.md` (ceiling 3820, base 3817)
+**Skill:** session-handoff
+**Type:** internal
+**Phase/Area:** filing what is open before the handoff
+
+**Issue:** two new backlog items were drafted in full (heading, What, Proof, Fix, Where) before the document check showed the backlog was 3 lines from its ceiling; the draft was set aside and redone as one pointer line on each existing item, with the detail in a tier-3 brief (`raptor-port/docs/superpowers/briefs/2026-12-16-held-reviews-425.md`).
+**Suggested improvement:** in the handoff skill's filing step, before writing any new backlog item, compare `wc -l OUTSTANDING.md` with its ceiling in `raptor-port/scripts/docsize.mjs`; near it, put the detail in a brief and one dated line on the existing item that owns the area.
+**Principle:** Measure the room a record has before writing into it; detail goes to its own document and the index gets a pointer.
