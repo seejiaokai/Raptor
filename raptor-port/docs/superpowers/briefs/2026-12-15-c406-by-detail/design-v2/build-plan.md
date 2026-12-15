@@ -1,0 +1,479 @@
+# "N new" as A by detail — the build plan, revised (for Astra; his D4073, D4074, D4070)
+
+Read `design.md` beside this first; section numbers below (§) are its. Branch `claude/draft-count-handover-360`, pull
+request 965. Run everything from `raptor-port/`. House rules: `raptor-port/CLAUDE.md`, `.claude/rules/raptor-executor.md`
+— red first, never weaken an assertion, `src/engine/` diffs are the behaviour change and nothing else, comments say why.
+The checks after the build (gates, walk, reads) are the host's.
+
+**Rulings to name in tests and comments:** D4073 (the count), D4074 (your own change settles nothing), D4049 (the line's
+own day; a signature until seen), D4047 (the button), D3954, D3956, D3957, D3466, D3462, D109, D113, D736, D3958, D172,
+D338, D148. **Never D3955** — it is replaced; every test and comment that names it is rewritten in step 3.
+
+**Readings the build must not settle silently** (design §10): if a step forces a choice among them, stop and report
+BLOCKED with the case.
+
+**Not built until he answers** (design §3.7, §6.2, §8.4): the "New to you" tab's number (Q1), signatures going with a
+publish (Q2), and a line for a Logic-page change that empties a day's sign-off boxes (Q7 — until then a named limit). No switch, no second path. Each has a test written as a "to do" (`it.todo`) naming its question.
+
+## The order, and the rule for every step
+
+0 `main` in → 1 the lines for changes that write none, with the checker that finds them → 2 the new count, standing
+beside the old one, not wired → 3 the switch: marks, readers, the old count deleted, the old tests rewritten → 4
+documents.
+
+**Every step ends with the branch building and its tests green** (Astra 9, Fable 1, Opus 5). Red-first still holds,
+inside a step: write the step's tests, run them, copy what fails and with what number into the commit message, then
+write the code, then commit — one commit a step, or several, each green. Nothing is removed in a step while code that
+still reads it is alive: the saved sign-off boxes and the old count go together in step 3, and the input-day helpers
+(`elogInputDays`, `inputDetail`, `elogRowsForDates`) are **not removed at all** (design §4).
+
+While iterating run only the touched test files; then `npm run build` (the type check — `tsc --noEmit` is hollow here)
+and `npm run lint:changed`. The full gates are GitHub's run on the pull request. Push only when the pull request's
+checks are not running.
+
+---
+
+## Step 0 — bring `main` in (first, before any code)
+
+`main` is 14 commits ahead **(checked 15 Dec 26)** and pull request 965 conflicts with it. Merge `origin/main` into the
+branch, settle the conflicts (expect the rulings files, `HANDOFF.md`, `OUTSTANDING.md`; the app files only if `main`
+touched `changesmodel.ts`, `editlog.ts`, `board.ts`), renumber nothing of `main`'s. Push, and confirm the pull request
+shows real checks, not only Vercel ticks (a conflicting pull request runs none). Record the 7 browser tests already red
+on this branch (the handoff block lists them) so they are not mistaken for this build's.
+
+## Step 1 — every change to a day writes a line on that day (gap 5; design §5)
+
+The old count is still in charge through this step. A new line is read by it harmlessly: a keyed line with `from` /
+`to` is an ordinary place; a keyless `order:` line has no values and counts nothing there **(checked:**
+`changesmodel.ts` ~718–746**)**.
+
+### 1a. The checker (tests only) — red first
+
+New file `src/test/elog-audit.ts`. Two halves, kept apart (the blind read of the revision, findings 2 and 3):
+
+**Collect, in the commit callback — and nothing else there.** `auditCommits()` subscribes to the command layer's commit
+(`onCommit`, as `state/changelines.ts registerChangeLines` does). For every commit a person made (`env.origin ===
+'user'`) it only stores `{ type: env.type, seq: env.seq, days }`. It does not flush and does not check: several lines
+are written just after their command and kept by a later `elog.line` command in the same turn (a day template, a plan
+switch, the OIL switches, a cancel's reason) — checked in the callback, each would look like a missing line.
+
+**The days, by the checker's own finder** `daysOfCommit(changes): string[]` — written here, **not** lifted from
+`logReversed`, which is left exactly as it is (lifting it would change nothing for the Undo, and the Undo's loop is too
+narrow for this job). It maps:
+- `days/<wk>#<di>` and `sched.mutes/<wk>#<di>` → that day;
+- **`sched.book/<wk>#<di>` → that day** (the day's book: its sign-off boxes, its saved plans, which plan is live —
+  `logReversed`'s loop gives this no day, so a plan renamed or deleted would never have gone red);
+- `inputs/<iid>` → the input's span before and after;
+- `plan` records: a calendar note (`pp:`) → its date before and after; **a day's title (`dm:<iso>`) → that day**;
+- `lw.cell`, `lw.ledger`, `sched.issuance`, `sched.retraction`, `insights.role` → as `logReversed` reads them.
+Read `state/sched-commit.ts` for the full list of the scheduler's record kinds first; any kind that names a day and is
+not in this list is added, or put in the allow-list with its reason.
+
+**Check, in `afterEach`,** after `elogFlush()`: for each stored commit and each of its days, a line exists with `step
+=== elogStepId(seq)`, no `rv`, and `rowTouches(line, day)`. Failures are thrown there, as `{ type, day }`, so they land
+on the test that caused them.
+
+**What the checker cannot see, by design:** a command that names no day — a Logic or Admin setting. That gap is design
+§8.4 and Q7; T-K6 (step 3a) pins it.
+
+New file `src/ui/draft-count-nolines.test.tsx`, each `it(...)` titled with D4073, each set up through the app's own
+doors (as `draft-count-fix4.test.tsx` does — never by writing the data directly), with `auditCommits()` on:
+- red box: a flying line's jet (`data-lflag`), a programme item (`data-pflag`), a duty row (`data-drflag`), a sim row
+  (`data-srflag`), a typed ground row (`data-grflag`); and **a ground row that came from an input: exactly one line,
+  the input's own**;
+- "Info only": a programme item (`data-pinfo`), a typed ground row (`data-grinfo`);
+- ▲ and ▼ on a programme row, a ground row, a duty row, a sim row, a formation, a jet, a day note (`data-mvup` /
+  `data-mvdn`);
+- a drag through `ui/rowdrag.ts`'s drop for a row and for a wave (`applyMove` with the two addresses, wrapped as the
+  handler wraps it);
+- **a wave's in-time lines dragged into the other order: exactly one line, the box's own (`it:`), and no order line**
+  (Astra 8);
+- ⇅ Auto sort for each kind: `w` (a wave's lines, and a wave whose in-time lines alone are out of order), `d`, `s`,
+  `g`, `p` (`data-sortsec`);
+- a calendar note moved from one day to another: a line touches the day it **left** and the day it reached;
+- the week's drag of a man from one day's place to another day's: a line on the day he **reached** (W12);
+- Manage plans: a saved plan renamed; a saved plan deleted (W13, W14);
+- the Inputs calendar, each its own `it(...)`: a day's remark set, changed and cleared (W15 — a line on that day each
+  time, the words before → after); the people on a note put in another order (W16 — exactly one line, on the note's
+  day); a day's notes dragged into another order (W17 — **exactly one line for the drag**, however many notes'
+  records it rewrote);
+- the sweep, one `it.each`: every other `data-` branch of `boardMbtn`, `boardChange`, `boardArmClick` and the week's
+  handlers in `interactions.ts` that changes a day (add/remove rows, cancel, stores, MAIN / SPARE, Flies, in-time
+  add/remove, traffic, wave kind, OIL blanket / item / person, plan create / switch, day template, version load, sign,
+  clear, publish, unpublish, hide a warning, note public); **and beyond the board** (Opus 8): an input saved, edited,
+  moved and deleted from its own window; a puck put on and taken off an input's row and the request door's drag
+  (`ui/reqdoor.ts`); the ALL AVAIL window's switch of a man; a Leave War approve, move and take-back; a Quals tick.
+
+Expected red today: W1–W17 of design §5 (W11 and W12 on the day check). The checker's finder reaches W15–W17 by
+itself — a day's remark is `dm:<iso>`, and a note's order and its people's order are saved on its own `pp:<id>` record
+(checked: `state/persist.ts`) — and they are named in the list as well, because no test drove those doors. **W13 and W14 are also asserted directly** —
+"after the rename, the history holds a line on that day naming both names"; "after the delete, a line naming the plan
+that went" — so they are red whether or not the checker's finder reaches the day's book. Anything else red is a new
+finding: give it a line in 1b and tell the host.
+
+**Then the whole suite as a probe:** add `auditCommits()` to the test setup behind `ELOG_AUDIT=1` and run the full unit
+suite once with it on, output to a file. List every failing command type. Each is either a missing line (fix in 1b) or
+a command that changes a day's record without changing what the day shows (say which, and why, in an allow-list inside
+`elog-audit.ts`, each entry with its reason). When the run is clean, switch it on for every run (no env flag).
+If that list is long or unclear, stop and report it to the host before going on — do not guess the allow-list.
+
+### 1b. The writers
+
+**The red box and "Info only" (W1–W7), `src/ui/board.ts`.** One helper beside `logRow`:
+`logMark(di, key, what: 'flag' | 'info', on: boolean)` → `logAction(di, <placeholder words>, { key: ridKey(key, DAYS),
+from, to, pl: what })`, `from` / `to` being `'off'|'on'` for the red box and `'no'|'yes'` for "Info only", as the
+input's own two lines are. Called in each of the seven branches before `afterSchedMutate()`, with the key `markEdit` is
+already given there. Not in the `onInputRow` branches — the input writes its own. Check `ds.pflag` / `ds.pinfo` on a
+Common Programme row that came from an ALL AVAIL input: if it reaches these branches, route it as the ground twin is
+routed and say so.
+Check while there: which readers of the history by key now see these lines on the row's name or remarks box —
+`elogFor`, `elogAllFor`, `elogKeySet`, `histbubble.ts`, `pendlist.ts`. They should show the line in the bubble and
+light the dot; none may treat it as a change of the name or the remark (Fable 10). Report what each does.
+**If any reader does read it as a change of the name or the remark** — the pending list printing "name: off → on", a
+count of pending changes moving, an amendment mark landing on the name box — do not patch that reader: write the two
+lines with **no key** instead (`logAction(di, words, { pl: 'flag:<the row's rid chain>' | 'info:<…>', from, to })`),
+filed under "The day". `addrOf` then reads the address and the chain from the `pl` (design §2: one more row,
+`flag:` / `info:` prefix, beside `order:`). Say which way was built; the choice goes into his look of the new lines.
+
+**Row order (W8–W10), `src/ui/board.ts`, `src/ui/rowdrag.ts`.** One helper `logOrder(di, listId, sorted: boolean)` →
+`logAction(di, <placeholder words>, { pl: 'order:' + listId })`, called where `applyMove` returned true (`board.ts`
+~1005, `rowdrag.ts` ~302) and where a section's Auto sort changed something (`board.ts` ~1046, the `changed` branch),
+before `afterSchedMutate()`.
+- `listId`, from the move address (`engine/reorder.ts applyMove`): a wave's lines → the wave's `rid`; a formation's
+  jets → the formation's `rid`; a duty block's rows → the block's `rid`; the day's waves `waves`; `ground`; `prog`;
+  `sims.<kind>`; `notes`. Mint ids first with `ensureRowIds(DAYS)` as `logRow` does.
+- **Not for a wave's in-time lines moved by a drag** — `moveInTime` already writes the box's line. A wave's Auto sort
+  that reorders its in-time lines writes the wave's one "sorted" line.
+- A section drag that changes display only ("Set default order?") writes nothing — it is not a change to the day.
+- `engine/reorder.ts` itself is not touched.
+
+**The calendar note moved (W11), `src/state/changelines.ts noteLines` (~525):** add `wdate: String(b.date || '')` to the
+"moved" line.
+
+**The drag across days (W12).** Find why the arrival writes no line (the write should pass `noteChange` with both
+values). If it is a bypass of the funnel, fix the bypass — that is the bug `raptor-port/CLAUDE.md` names. The Undo that
+leaves the man on both days is [DRAFT-COUNT-PREEXISTING] (5): fix it here only if the same cause; otherwise leave it
+filed and say so.
+
+**Manage plans (W13, W14), `src/ui/DraftsModal.tsx`:** inside the rename and the delete commands, where `ok` is true,
+`logAction(di, <placeholder words>)` — no mark; each names no detail (design §2 row 21).
+
+**The Inputs calendar (W15–W17), `src/state/changelines.ts`,** beside `noteLines`, in the same subscriber — these are
+written from the command's own record of changes, as a note's lines are, so every door is covered:
+- W15: in `changeLinesFor`, a `plan` change whose id (unit split off, `localOf`) starts `dm:` → one line on that day,
+  `{ date: <iso>, sect: 'day', from: <words before or ''>, to: <words after or ''>, pl: 'dayrmk' }`.
+- W16: in `noteLines`, when the people are the same set but `b.ids` and `a.ids` differ in order → one line,
+  `{ date, sect: 'day', pl: 'order:calnote:' + <the note's id> }`.
+- W17: **once a command, not once a note** — after the loop over the changes, if any `pp:` record changed only in its
+  place in the list (`ord`; words, date and people the same), one line for each day so touched,
+  `{ date, sect: 'day', pl: 'order:calnotes' }`. A note moved to another day is W11's line, not this one.
+`addrOf` reads `order:…` by design §2 row 7 and `dayrmk` as its own address. The old count meets these as keyless
+lines with a mark and no values, and counts nothing for them, as for the row-order line.
+
+**The words.** Every line above is written with a named constant in one new place, `src/ui/histwords.ts`, holding the
+**placeholder** text of design §5.1. Do not polish them. The host has the words drafted and reviewed (D2441) and shown
+to him (D1625) before the pull request's look; a later one-line change sets them.
+
+### 1c. Existing tests this step changes
+
+- `reqdoor.test.tsx` and any test asserting an exact number of history lines after a red box, a row move or a sort: one
+  more line now — update, naming D4073 ("give every confirmed omission a line").
+- `draft-count-memo-shown.test.tsx` ("signed, then a ground row moved with no line") and the comment in
+  `changesmodel.ts` ~991 rest on the move writing no line. Keep the test green for now by what it still proves; it is
+  deleted in step 3 with the memo it tests.
+
+Commit. Step 1 ends green.
+
+## Step 2 — the new count, standing alone (design §2, §3, §9)
+
+New file `src/ui/changescount.ts` (ordinary TS, 2-space, no semicolons). **Nothing imports it yet**, and it imports
+nothing from `changesmodel.ts` — ever (Opus 5, Fable 2: no circle, and no back door to the live schedule through the
+window's words).
+
+It imports only: `ELOG`, `ELOG_REV` (below), `rowTouches`, `weekDates`, `isPersonKey`, `posOf`, `posCmp`, type `ELogRow`
+(engine/editlog); `rowIdsOfKey` (engine/rowids); `placeOf`, `isList` (engine/canonical); `newToMeFn`, `SEEN_VER`
+(state/changes); `me` (state/perms); `CURWEEK` (engine/waves); `UNIT` (engine/unitview). **No import of `DAYS`,
+`INPUTS`, `SCHED`, `slots`, `publish`, `validate`, `warnhide`, the store's version, `changesmodel`.** T-K1 asserts the
+import list by reading the file's text, and that `placeOf(` is never called with a second argument.
+
+Two small additions elsewhere, both used from here on:
+- `src/engine/editlog.ts`: `export let ELOG_REV = 0`, raised by one in `elogLoad`, `elogClear`, a sweep that removed
+  lines, and `elogRemap`'s `apply` when it changed any key (Fable 9).
+- `src/state/changes.ts`: `export function newToMeFn(pid = me()): (r: ELogRow) => boolean` — the same answer as
+  `isNewToMe`, but the "marked one by one" list is made into a `Set` once, when the function is made (Astra 10).
+  `isNewToMe` and `markSeen` stay; `markSeen`'s own filter may use it.
+
+### 2.1 Functions, in the order to write them
+
+1. `addrOf(r)` → `{ addrs: string[]; chain: string[]; input?: { iid: string; kind: 'self' | 'detail' | 'man' | 'whose'
+   }; legs: Array<{ man: string; at: string; dir: 'off' | 'on' }>; seat?: string; whole?: boolean; publish?: boolean;
+   rows?: string[] }` — design §2's table, **top to bottom, the first row that fits wins, in that order.** The last
+   branch returns `addrs: ['line:' + r.lineId]`. No cache (design §9).
+   - Row 12 (a man in or out of an input): `(r as any).one` and `pl === 'inp:<iid>:people'`; the direction from `pv`
+     (two JSON lists of ids, before and after) and `sub`. A `pv` that will not read: no leg, the address stands.
+   - Row 10 (`fld === 'whose'`) before row 12 and before rows 13–14.
+   - Rows 17 and 18: `const pl = placeOf(r.key)`; `isList(pl)` → row 18, else row 17. The men are the line's raw
+     `from` / `to` (the stored ids; `'—'` and `''` are "nobody").
+   - **Check each list kind really shuffles** (programme crowd, a duty desk's extras, a ground row's extras, a sim's
+     passengers) and that a fixed kind never does (take the holder off a desk that has extras: does an extra move into
+     the holder's place with no line?). If a "fixed" place shuffles, it is a list for this purpose — report it.
+   - **Prove no person-key line is written on a row that came from an input** (design §3.4; Opus 7): one test — a puck
+     put on and taken off such a row through the request door writes only the input's people line. If one is written,
+     report it; do not pass the live input rows to `placeOf`.
+2. `eOf(day, rows, isNew, mine)` → the set E for one day — design §3.1 and §3.5, line by line:
+   - index the Undo and Redo lines on the day by each step id they name;
+   - for a line L of someone else: its events are L and those lines, in `posCmp` order; apply §3.5's two cases; the
+     publish exception (`addrOf(L).publish`);
+   - Undo and Redo lines none of whose steps has a non-`rv` line on the day: group by their first step id; the group
+     yields one synthetic entry `line:<the group's newest unseen lineId>` when §3.5's last rule says it counts.
+3. `groupsOf(E, prefix)` → the details:
+   - wholesale fold (§3.3): lines sharing `step` with a `whole` line take that line's address;
+   - S = row ids of the `row:` lines in E; fold by chain (§3.3);
+   - inputs (§3.4);
+   - **Said plainly: the week's move pairing stays within one day.** A "left" on Tuesday is never paired with a
+     "reached" on Thursday, in a day's count or in the week's. A man moved Tuesday → Thursday reads 1 on Tuesday, 1 on
+     Thursday and 2 for the week (H-7, T-M9).
+   - legs and pairing (§3.2): **per man and per day — the line's own date — also when grouping the week** (a man
+     moved Tuesday → Thursday is never paired across the two days: 1 on each, 2 in the week); in order, the i-th "off"
+     with the i-th "on"; where the two `at` differ, mark both lines as move legs and join their `m:` addresses; a
+     fixed-seat line that is a move leg does not carry `k:<key>`. A leg from an input's people line (which can span
+     days) is paired on each day it touches, with that day's legs only. **No seat numbering** — it was dropped on the
+     blind read's advice; case 41 reads 1;
+   - union-find over the addresses; a list replacement is two units, a fixed-seat replacement one;
+   - returns the groups, each with its lines (for the tag and the tests).
+   `prefix(r)` puts the line's own `date` in front of every `k:`, `m:`, `sign:`, `ver`, `order:` and `line:` address
+   (a key carries its day's number, not its week); an input's and a row's ids are already unique.
+4. `countDays(isNew?)` → per day of the loaded week `{ n, groups }`, and for the week: **the union of the seven days'
+   E sets, as lines, grouped once** (design §6.1; Astra 1) — never §3.5 run over the week as one day.
+5. The memo: `${ELOG_REV}|${ELOG.next}|${ELOG.rows.length}|${SEEN_VER}|${CURWEEK}|${UNIT}|${me() || ''}`; a test's own
+   `isNew` bypasses it. With no `isNew` given, one `newToMeFn()` is made per pass.
+6. Exports, named for what step 3 needs: `countDay(di)`, `countByDay()`, `countWeek(isNew?)`, `countedPlaces()` (for
+   the OG tag: fixed seats as key → man, lists as `<list>|<man>`, inputs as iid → the men added), and
+   `countFor(isNew)` → `{ byDay, week }` for headless tests.
+
+### 2.2 Tests for this step — headless, on lines made by hand
+
+New file `src/ui/changescount.test.ts`, in the shape of `changes-fresh.test.ts` (rows pushed into `ELOG`, "seen" a set
+in the test). They cannot fail on today's count — the module does not exist — so red-first here is "the file fails to
+import"; the tests that fail on **today's count** are step 3's, through the app's doors. One test for every row of
+design §2's table (its address, its chain, its legs), and every case of design §11 that needs no running app. Among
+them, each named by its ruling:
+
+| Test | Holds |
+|---|---|
+| H-1 | the table's order: a note's `pub` line is not the note's words; a "whose" line is not a man added (Astra 4, Opus 11) |
+| H-2 | §3.5, every row: none seen and undone → nothing; none seen, redone → counts; seen + Undo → counts; seen + Undo + Redo, both unseen → **counts** (D4073; Q3); seen, Undo seen, Redo unseen → counts; everything seen → nothing |
+| H-3 | Astra 1: a two-line step, one line seen and one not, undone → only the seen line's detail counts |
+| H-4 | Astra 1, the week: a move seen, undone, one day marked, redone → that day 1 and the week 1 |
+| H-5 | the publish exception; a withdrawal and its Undo cancel |
+| H-6 | an Undo line with no change line on the day → 1 while unseen; nothing once seen |
+| H-7 | §3.2, every worked case, with the numbers written there (cases 4, 5, 10–13, 37, 38, 41 of §11 — case 41 reads 1, pinned as the known "one low"); **a man moved Tuesday → Thursday: 1 on each day and 2 for the week (case 48)** |
+| H-13 | reading 17: a step on Tuesday whose Undo line covers Monday and Tuesday, the Undo seen and the change not → Tuesday nothing (case 47; Q8) |
+| H-8 | §3.3: every worked case; a Blue/Red answer with its wave mark folds, without it does not; a template's own step folds |
+| H-9 | §3.4: an input re-timed and re-worded 1; a man added 2; filed for four 1; added then deleted 1 |
+| H-10 | D4074, each as a line of Saber's after Hex's: the same detail; the same seat; the same crowd place; the other end of a meeting; another day's box; a put-back; a delete of the row — **Hex's detail still counts every time**, and nothing of Saber's counts |
+| H-11 | a line that names no detail counts once; two such lines count twice |
+| H-12 | the week: an input over three days counts 1 on each and 1 for the week |
+| T-K1 | the import list, and `placeOf` with one argument |
+| T-K3 | cost by work, not by a stopwatch: 2,000 lines, a cold count calls `addrOf` at most once a line a day it touches; a second read calls it not at all; **the same with the oldest line unseen and the 1,999 after it marked seen one by one — `newToMeFn` is made once and no list is searched** (Astra 10). The time is printed, and fails only past 200 ms (a guard against a runaway, not a budget — Opus 11) |
+
+Commit. Step 2 ends green; the app is unchanged.
+
+## Step 3 — the switch (design §4, §5.4, §6)
+
+One step because it has to be: the marks change what the old count reads, so they, the re-pointing and the old count's
+removal land together. It may be several commits if each builds and is green.
+
+### 3a. The through-the-doors tests, written first and run red on today's count
+
+New file `src/ui/draft-count-by-detail.test.tsx`. Each drives the app's real doors with two signed-in people (Hex
+makes, Saber looks; the pattern of `draft-count-fix4.test.tsx`), asserts the heading's number (`chgDayNew`), then
+presses the window's real "Mark all as seen" (`markSeen` with the tab's own new lines) and asserts nothing is left.
+**Write them all before 3b; run them; put in the commit message which fail on today's code and with what number.**
+"check" = run it on today's code and write down what it says; a test green before the switch still stays, because the
+old count is about to be deleted.
+
+| Test | Gap / ruling | Steps | Expect | Today's code (expected) |
+|---|---|---|---|---|
+| T-U1 | gap 1 — D4073, D3466 | Hex moves a man; Saber marks seen; Hex Undo | 1; clears | check — a built test already expects 1 (Astra 9) |
+| T-U2 | gap 1 | …Saber marks the Undo seen; Hex Redo | 1; clears | check |
+| T-U3 | D3462 | change + Undo, both unseen | nothing; both lines listed NEW; button enabled; clears | green |
+| T-U4 | D4073 (Q3) | seen change; Undo + Redo unseen | **1**; clears | nothing — red |
+| T-U5 | gap 6, reading 2 | Saber saw four signatures; Hex publishes, Undo | 1 | 0 — red |
+| T-U6 | reading 3 (Q5) | an Undo over Tue and Thu; Saber marks Tuesday's window | Tue nothing, Thu still 1; Thu's press clears | check — built tests "C01" expect this already |
+| T-U6b | Fable 11 | an Undo over Mon and Tue (neighbours): Monday's press | both clear — one line | check |
+| T-U7 | §3.5 | seen step with two details, undone | 2 | check |
+| T-U8 | §3.5 | Hex publishes, presses Unpublish, then Undo of the Unpublish — assert the sign-off boxes show as before the Unpublish | boxes back → the pair cancels unseen; **boxes not back → report, and the withdrawal joins the publish exception** | check |
+| T-U9 | Astra 1 | case 39 of §11 (the Tue–Wed meeting) | Tue 1 | 0 — red |
+| T-U10 | Astra 1 | case 40 (the week) | Tue 1, Thu 1, week 1 | check |
+| T-U11 | Opus 4 | an input moved Tue → Thu and undone; a calendar note moved and undone: the Undo's line is on **both** days | on both | **green today — a guard, not a red-first test**: the Undo's writer already takes both dates from the record itself for an input and for a calendar note (checked). What is red today for the note is its own "moved" line on the day it left (W11, step 1) |
+| T-C1 | gap 2 — D736 | Hex takes Bane off a crowd, then Ace who moved up | 2 | 1 — red |
+| T-C2 | gap 2, D4074 | case 13: Hex takes Bane off place 2; Saber adds Viper who lands there | 1 | 0 — red |
+| T-C3 | **D4074, D3466** | case 29: Hex takes Bane off; Saber, not having looked, puts Bane back herself | **1**; after her mark, nothing | 0 — red |
+| T-C4 | D3466, D4074 | case 30: Saber marked it seen, then puts Bane back | nothing | check |
+| T-S1 | D4074 | case 17: Hex changes a meeting's start; Saber only its end | 1 | check |
+| T-S2 | **D4074** | case 18: Hex changes a start; Saber types her own there | **1**; Hex's line NEW in the tab; clears | 0 — red |
+| T-S3 | **D4074** | case 27: Hex moves Tally SODB → MASS BRIEF; Saber puts Viper into MASS BRIEF | **1**; Tally's puck wears the OG tag, Viper's does not; clears, the tag gone | red (today: SODB only, no tag on MASS BRIEF) |
+| T-S4 | D4074 | case 31: Hex moves X → Y; Saber moves him on, Y → Z | 1; no tag on Z | check |
+| T-S5 | D4074 | cases 32–35: the wave name retyped; the note's words edited after it was made public; Tuesday's box signed after Monday's cleared; the meeting's other end extended | 1 each (Monday 1) | the first three red, by the old settling |
+| T-S6 | D4074 | Hex changes a remark on a row; Saber deletes the row | 1 | check |
+| T-S7 | D4074, D148 | case 36: seen step of two details, Saber types her own start, Hex Undo | if the Undo is refused: nothing new, and say so; if it goes through: 2 | check |
+| T-S8 | D4073 | Hex changes Fri's start on Plan B; Saber switches to A, changes it, switches back | Hex's change still counts | check |
+| T-N1 | gap 4 | each of: plan switched in, version loaded, day template, Sort all, "Sign-offs cleared", a calendar note, an OIL switch, a Leave War decision line, a plan renamed, a plan deleted | 1 each, never 0; clears | mixed — record |
+| T-N2 | Fable 11 | a day template that copies Blue/Red answers | 1 | check |
+| T-L1…L4 | gap 5 | a red box; "Info only"; a row dragged; Auto sort — by Hex | 1 each | 0 or check, after step 1 |
+| T-L6 | gap 5 — W15 | Hex sets a remark on Tuesday on the Inputs calendar; then clears it | 1 after the first, still 1 after the second (one detail); clears | 0 — red (no line) |
+| T-L7 | gap 5 — W16 | Hex puts a calendar note's people in another order | 1; clears | 0 — red |
+| T-L8 | gap 5 — W17 | Hex drags a day's calendar notes into another order, twice | 1 (one order detail for that day's notes); clears | 0 — red |
+| T-L5 | Astra 8 | a wave's two in-time lines dragged into the other order | 1 | check |
+| T-P1 | D4049, D3957 | Hex signs four and publishes | **5**; clears | record |
+| T-P1b | Q2 | `it.todo`: "Q2 A — four signatures and their publish read 1" | — | — |
+| T-P2 | D3957 | Hex publishes; Saber had seen the signatures | 1 | check |
+| T-P3 | D4049 | Hex signs CUR CK and clears it | 1 | check |
+| T-P4 | D4073 | four signed, then "Sign-offs cleared" | 5 | record |
+| T-P5 | D4049, D4074 (Q6) | Hex signs four; Saber publishes | 4 | check |
+| T-M1 | gap 7 — D109 | a move | 1 (the window lists it under two items) | check |
+| T-M2 | D4073 | a move dragged back by hand | 1 | 0 — red |
+| T-M3 | D109 | a move, then another man into the place left | 2 | check |
+| T-M4 | D109 | a swap across two cockpit seats; a swap across two programme crowds | 2 each | check — the built tests expect 2 |
+| T-M5 | D113 | a man off a seat, another on | 1 | check |
+| T-M6 | §7.3 (low) | case 41: Bane on seat 1, moved to seat 2, Ace on seat 1 | 1 — the known "one low", named in the title; never nothing; clears | check |
+| T-M9 | D109 | case 48: Hex moves a man from Tuesday's place to a Thursday place | Tue 1, Thu 1, the week 2 | check |
+| T-M7 | Astra 7 — D109 | case 37: Pike dragged from one meeting to another | 1 | check |
+| T-M8 | D109 | a man taken off MET, and by a separate act put on SODB | 1 | check |
+| T-I1 | D3956 | a meeting re-timed and re-worded | 1 | check |
+| T-I2 | D736 | …and a man added | 2 | check |
+| T-I3 | D736 | a meeting filed for four | 1 | check |
+| T-D1 | gap 11 — D4049 (Q4) | case 19: Hex adds a remark to a Tue meeting; Saber moves it to Thu | Tue 1, Thu 0; **Thu's "All changes" lists Hex's line without NEW, Thu's "New to you" does not list it**; Thu's press leaves Tue at 1; Tue's press clears | the NEW mark red |
+| T-D1b | D4049 | the History bubble on the meeting's Thursday row and its Tuesday place | pinned as it behaves today | green |
+| T-D2 | measured | a new line with four details | 1 | check |
+| T-D3 | measured | an existing line's start + pilot + remark | 3 | check |
+| T-D4 | D4073 | a start typed and typed back | 1 | 0 — red |
+| T-D5 | D4073 | a row added then deleted | 1 | 0 — red |
+| T-D6 | Astra 8 | Hex answers Blue/Red on a line, then removes its wave | 1 | check — a built test expects 1 |
+| T-K2 | **D4073 "no change is hidden", D4047** (Fable 7) | a seeded run of 300 random edits through the real doors, by Hex **and by Saber, mixed**, with "Mark all as seen" pressed by Saber at random points. At each of her presses, keep a picture of each day **as it shows, not as it is stored**: the day drawn by the app's own builder for View-only Sched's working copy (its rows, people, times, remarks, marks, notes, order), its inputs as their rows print, its sign-off boxes as shown, its issued version — never the stored record, which can change with nothing visible changing (hidden row ids minted for rows that lack them). **Hex's random edits leave out Quals changes (design §8.3) and Logic-page changes (§8.4): both are named limits with their own pinned tests, and mixing them in would make this test fail for a limit already stated.** **(a)** after any later stretch in which only Hex changed things, every day whose picture differs reads at least 1; **(b)** after her press on each day, every day reads nothing; **(c)** the week's number is nothing exactly when every day's is. The test may read the live schedule; the count may not | pass | n/a |
+| T-K6 | design §8.4 (Q7) | **the Logic limit, pinned by name:** Saber marks a signed, unpublished, OIL-earning day seen; Hex changes an OIL value on the Logic page. First assert the boxes really show empty (if they do not, the limit does not exist as described — report it and drop the test). Then: the heading reads nothing; the title says "known limit — a Logic change writes no line (D4073; Q7)". `it.todo('Q7 B — the Logic change writes a line on each day whose signatures it empties')` | pass | pass |
+| T-K4 | gap 8 | the oldest unseen line pushed out by 2,000 newer ones: the count and the window both lose it — pinned as the known limit, named in the test's title | pass | pass |
+| T-K5 | Fable 9 | two squadrons each with a full history: switch squadron — the counts are the new squadron's; a note deleted so another note's key renumbers — the count is worked out again | pass | check |
+| T-X1 | D3466 | every row of T-U…T-D once more with a **member** looking | same numbers | check |
+
+For T-K2 (a): a day may differ by a change Saber made herself — that is why the stretch compared holds only Hex's
+changes. A change and its own Undo, both by Hex, both unseen, leaves the picture the same and may read nothing.
+
+### 3b. The marks on lines already written (design §5.4)
+
+- `src/ui/board.ts`, `src/ui/interactions.ts`: `{ pl: 'whole:plan' }` on the plan switch (~1927) and "Plan … created"
+  (~2027); `{ pl: 'whole:tpl' }` on "Day template … applied" (~1868); `{ pl: 'whole:ver' }` on the version load
+  (`interactions.ts` ~1880). No words change.
+- `src/state/changelines.ts boundaryLines` (~628): `pl: 'ver:pub'` on "Published — …", `pl: 'ver:wd'` on "… withdrawn".
+- `changelines.ts`, the `sched.notePub` line (~828): `pl: 'pub'`.
+- `changelines.ts`, the Blue/Red line (~789): where `roleFormationName`'s walk finds the formation on the loaded week,
+  also take its wave's `rid` and add `pl: 'role:<wave rid>.<formation rid>'`. Not found: as today.
+- `changelines.ts logReversed` (~697): for each of the step's own lines add every day `rowTouches` would give it — its
+  `date`–`end`, its `wdate`–`wend`, its `days`, its `wdays` (Opus 4). **This closes no hole known today**: for an
+  input and a calendar note the writer already takes both dates from the record (checked; T-U11 is green before it).
+  It is a guard for a line whose days its record does not give; keep it small, and drop it if it reddens anything.
+- `src/engine/editlog.ts`: update the header comment for `pl` (every value now written) and `pv` (its one reader in
+  the count: a people line's membership).
+
+### 3c. The readers
+
+In `src/ui/changesmodel.ts`:
+- `chgDayNew`, `dayFresh`, `weekNew` become thin calls of `changescount.ts` (`changesmodel` imports `changescount`,
+  never the other way), so `html.ts`, `Shell.tsx`, `ChangesWindow.tsx` import as before.
+- `HOOKS.newToMe`: fixed seat — `countedPlaces()` by `ridKey(key)`, and the cell's man equals the puck's, as today; a
+  list place — look up `placeOf(ridKey(key)) + '|' + slotVal(key)`; an input's row — the ground row whose `src` is a
+  counted input, tagging the men its counted people lines added (today's way of finding that row, moved beside the
+  hook; it places a tag and is outside the count). Still no tag on a published day or in a look at a version.
+- **The NEW mark follows the line's own day** (design §6.3): in `linesFor(dates, isNew)`, a row is new only when
+  `isNew(row) && dates.some(d => rowTouches(row, d))`. The default `isNew` becomes one `newToMeFn()` made per call
+  (Astra 10 — the window's list paid the same cost). `elogRowsForDates`, `elogInputDays`, `inputDetail`,
+  `chgDayHasLines`, `linesOf` and its pairing are **not changed**.
+- Delete the old count: `undoneSteps`, `signLine`, `publishVer`, `withdrawVer`, `isPubSwitch`, `netRows`, `netAll`,
+  the block from "N NEW — WHAT YOU LAST KNEW…" to `freshOf` (the types `Place`, `Op`, `NewPlace`; `verPush`, `verPop`,
+  `signedName`, `liveCell`, `owners`, `spanContains`, `newPlaces`, `placeOn`, `membership`, `unitsOf`, `freshOf`),
+  `FRESH` / `freshMemo`, `storedBoxes`, `sameAll`, `SHOWN`, `shownBoxes`, `memoKey`, `dayCounts`, `chgDayCounts`,
+  `ogPlaces`, and every import only they used — remove each only once the build says it is unused.
+  `chgDayHasLines` keeps its own small memo on the new count's key **with the store's version (`getVersion()`) added**:
+  it reads the live inputs, so it must not rest on every move of an input writing a line (the blind read's note).
+- **The plain count (`all`) goes with it** — nothing on screen reads it **(checked)**. This is the one deletion the host
+  may hold: ask before deleting. If held, keep `netRows`, `netAll`, `undoneSteps`, `publishVer`, `withdrawVer`,
+  `isPubSwitch` and `chgDayCounts().all` exactly as they are, re-point only `fresh`, and say so.
+- Rewrite the file's header and its long comment blocks to say what is true now — among them the three that state
+  D3955 (~550, ~959, ~1094): the rule is D4074's. The old story is in the commits.
+
+`src/engine/editlog.ts`, only now: remove `boxes` from `ELogRow`; the block in `push` (~551–555) that fills it; the
+lines in `elogLoad` (~274–276) that read it; then the `SCHED`, `SIGN_ROLES`, `signShown` imports if nothing else in the
+file uses them. A stored line that still carries `boxes` is demo data (D56): simply not read.
+
+`src/ui/ChangesWindow.tsx`: no change to the list or the button. The tab's number stays `fresh.length` (D3958).
+**Q1 is not built**: `it.todo('Q1 A — the tab shows the heading\'s number')`; if he picks A it becomes
+`dayFresh()[day]` (the week: `weekNew()`), one line.
+
+`src/ui/histbubble.ts`: nothing to change — it already tests each line with `rowTouches` **(checked)**; T-D1b pins it.
+
+### 3d. The tests that still hold the old rule — each named, each rewritten here
+
+Run each file after 3c. For every assertion that changes, the commit message names the ruling. Never edit a number to
+pass — each change traces to D4073 replacing D4048, D4074 replacing D3955, or D3501.
+
+| File | What happens |
+|---|---|
+| `src/ui/changes-fresh.test.ts` (headless, 364 lines) | Calls `dayCounts(isNew).fresh` — re-point to `countFor(isNew)`. Keep every scenario; re-derive each number from the design. **Flips, each named:** "Saber drags back himself, seen or not: nothing" → unseen 1, seen nothing (D4074); **"D3955: … MASS BRIEF is not new, SODB still counts 1" → retitled D4074: 1, both places count, the move once**; "moves and … drags back, never seen: nothing" → 1 by hand, nothing by Undo (D4073); "the change seen; its Undo and Redo both unseen: nothing" → 1 (D4073); "cancels and un-cancels, unseen", "a row added then deleted", "a line added … then removed", "times typed 08:00 → 09:00 → 08:00", "a warning hidden and flagged again", "a Blue/Red answer given and changed back", "a person put in and taken out again", "an input added then deleted" → 1 each (D4073: put back by hand counts); "Hex publishes and withdraws it, or Undoes it, never seen: nothing" → withdrawn by hand 1 (D4073), undone 1 (the publish exception — reading 2); "withdrawing AL1 unseen puts it back to nothing" → 1. **The "alternating" test (~line 144: "Saber P1, Hex P2, Saber P3, Hex changes P1 → Saber 2 new, Hex 1 …") holds D3955 too** — its "Hex: P3 — Saber's P1 he has since set himself" expects 1 for Hex; under D4074 Hex reads 2 (Saber's P1 and P3 — his own later change to P1 settles nothing). Retitle with D4074; Saber's numbers in it are re-derived the same way. Its header comment loses D3955 and "what you last knew against what stands now". Its `all` assertions go with the plain count. |
+| `src/ui/draft-count-fresh.test.tsx` (707 lines) | Keep every scenario; re-derive. **"D3955: Hunter moves a man X → Y (unseen); Saber moves him on himself, Y → Z: Y and Z are not new and wear no tag; X … still counts 1" → retitled D4074: 1, Hunter's move; no tag on Z** (T-S4). "Saber drags him back himself: nothing new" → 1 while unseen (D4074). "drags him back, never seen: nothing", "adds a ground item and removes it", "cancels … and restores it", "every structural add and its removal net to nothing", "published and unpublished …, never seen", "A3", "A8", "A22" and the like → by D4073. Those built on the saved `boxes` or on reading a sign-off box as it shows now ("A21f", "A23") lose that set-up: a signature counts until marked (D4049). Its header comment loses D3955. |
+| `src/ui/draft-count-fix4.test.tsx` (566 lines) | **"D3 D3955 — a known save keeps the input on that day in your history" (two tests) and "D4 D3955 — the day of your own edit is known" (one test)**: the rule they hold — your own save makes someone else's change known — is gone. Keep the steps; the expected number becomes what D4074 and D4049 give (someone else's unseen line still counts, on its own day); retitle with D4074. "D1" (the window lists and marks every line behind the count) stays and must pass — it is §7.2. "D2" (compare the box after the last known action with the box now) is the old machinery: keep its scenarios with D4049's numbers. "D5"–"D8": re-derive; "D7 … all unseen: nothing is new" → by D4073. |
+| `src/ui/draft-count-fix2.test.tsx`, `draft-count-fix3.test.tsx` | Written for "what you last knew against what stands". Keep every scenario; re-derive. "B1 … a wave name put back unseen … counts nothing" → by hand 1, by Undo nothing; "typing the old label alone leaves the change to night in place" → case 32. "B4", "C1" (a box signed again as you last knew it) → each box counts once until marked (D4049). "B3" (a removed wave takes its Blue/Red answer) → T-D6. A test that only pins the old machinery with no number a person sees is deleted, named in the commit with its reason. |
+| `src/ui/draft-count-after-undo.test.tsx` | Its `all` assertions go with the plain count (if the host holds it, they stay). Its `fresh` assertions: change + Undo unseen stays nothing; the seen-then-undone case is T-U1. |
+| `src/ui/draft-count-memo-cost.test.tsx`, `draft-count-memo-shown.test.tsx` | The memo no longer reads the sign-off boxes or the store's version: replaced by T-K3; delete both, naming D4073. |
+| `src/ui/draft-count-surfaces.test.tsx` | Heading, ⓘ panel, picker dots, clock, the OG tag all read one number — keep; numbers re-derived. |
+| `src/ui/changesmodel.test.ts` | Lines, items, groups, the window's pairing: unchanged, must stay green. **Not** green as written where it expects zero for an unseen put-back by hand or an undone publish through a count (Astra 9) — update those, named. The squadron-separation tests that go through `elogInputDays` stay as they are; the helper stays. |
+| `e2e/changeswin.spec.ts` and the 7 browser tests red since chat 378 | Re-run after the build; fix those this build causes or cures; report the rest with evidence. |
+
+`npm run rulecheck`: add register lines for D4073's and D4074's rules so each test above is named by its ruling.
+
+Commit. Step 3 ends green.
+
+## Step 4 — documents, in the same change
+
+- `docs/ui-contracts.md` §The one changes window: the count's rule (design §1), the address table (§2) in short, what
+  each surface shows (§6), the NEW mark's day, the known limits (§7.1, §8 — the Logic-page limit of §8.4 among them, by name); remove the "known state against now"
+  description and every sentence that says your own change stops a detail counting.
+- `docs/engine-rules.md` (history): the new lines (red box, information only, order changed, sorted, plan renamed,
+  plan deleted), the marks of §5.4, the note's moved line on both days, the Undo's line reaching every day.
+- `docs/data-schema.md` and `docs/data-model.md` (the EditLog entity): `boxes` removed; `pl`'s values; `pv`'s readers;
+  a note for the database step — the count's input is "every line after the person's bookmark for the loaded days",
+  and the order is the store's running number (§8.1, §8.2).
+- `docs/file-map.md`: `src/ui/changescount.ts`, `src/ui/histwords.ts`, `src/test/elog-audit.ts`, the new test files,
+  each test file deleted.
+- `docs/feature-impact.md`: the changes window / day heading row — every command that changes a day must write a line
+  on that day (the checker's name), and a new kind of line needs a row in `addrOf` or it counts once by itself.
+- `docs/held-by-tests.md` / the scheduler page: nothing leaves the page in this build. **The page's lines that still
+  say "not built — [DRAFT-COUNT-HANDOVER]"** (§History and undo, and the "Settled" line for D338) go stale with this
+  build: list them for the host, for Astra's rule-line pass (D4037) — do not reword them here (Opus 11, Fable 12).
+- `OUTSTANDING.md` [DRAFT-COUNT-HANDOVER]: built state; Q1–Q8 open; the Logic limit (design §8.4) written under [HIST-PER-PAGE] as well; the new lines' words waiting on his look; filed:
+  the OIL switch lines' address (reads 2 for off-and-on), the plan a line belongs to, the 2,000 limit and the clocks
+  for the database step. [DRAFT-COUNT-PREEXISTING]: (2) and (4) closed by step 1; (5) as step 1 left it.
+- `npm run docsize` before ending the turn.
+
+## What "done" is for the builder
+
+Finish with the executor's footer (Status / Changes / Checks / Open items / Readings). Under **Readings** list each of
+design §10's nineteen that the build touched, and anything found that the design did not foresee — especially:
+- a list place that does not shuffle or a fixed one that does (step 2.1);
+- a person-key line written on a row that came from an input (step 2.1);
+- a command the checker caught, and the allow-list with each reason (step 1a);
+- T-U8's answer (do the boxes come back when an Unpublish is undone);
+- T-S7's answer (does D148 refuse that Undo);
+- what each key reader does with a red box line (step 1b).
+
+## What is not in this build
+
+- The tab's number (Q1) and signatures going with a publish (Q2) — after his answers.
+- The final words of the new lines — placeholders until his look.
+- An address for the OIL switch lines, the Leave War's record ids, a calendar note's id — each would turn a "2" into a
+  "1"; D4073 accepts "counts once" for them. Filed.
+- Which saved plan a line belongs to.
+- Anything for the 2,000 limit or two clocks.
+- The heading's look, the History button, "To sign / To publish" — built already on this branch, untouched.
+- The first design's start-and-end mark on an input's times line, its settle keys and its plan wall — dropped with
+  D4074.

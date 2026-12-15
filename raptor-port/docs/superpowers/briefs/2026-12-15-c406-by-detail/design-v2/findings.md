@@ -1,0 +1,123 @@
+# The three reads' findings — what was done with each
+
+For the revised design and plan in this folder (`design.md`, `build-plan.md`), 15 Dec 26. "§" is the revised design's
+section; "step" is the revised plan's. "Drops with D4074" means the finding existed only because your own later change
+could settle someone else's (the first design's §3.6), which his D4074 removed. **Checked** = I read the code named.
+The last table is the blind read of this revision (`read-opus.md` in this folder) and what was done with it; where it
+changed an earlier answer, the earlier row says so.
+
+Where the reads disagreed, and which I took:
+- **The move pairing** — Opus 5 and Fable 2 said share one pairing body between the window and the count; Astra 7 said
+  the window's pairing cannot do the count's job at all. Took Astra's: the count pairs by the man and the day itself
+  and shares nothing. That also removes the circular import Opus and Fable found, so their finding closes the same way.
+- **The window's list for a moved input** — Opus 10 said tell him the list is cut; Fable 6 said do not cut it, make
+  only NEW follow the day. Took Fable's: D4073 changes the heading's count alone, and less is removed.
+- **Signatures and a publish before his answer** — Fable said build A and leave B as a skipped test; Opus 6 and 9 said
+  build 5 and no switch. Took Opus's, as the brief says: nothing built ahead of his answer. (5 is the build's default,
+  not a ruled total — the blind read of the revision, finding 7.)
+- **The over-joined seat (1 where pending reads 2)** — Opus 11 said list it as "reads low"; Fable 11 said fix it. I
+  first fixed it with a running number on each seat; the blind read of the revision (finding 8) called that more than
+  the case is worth. **Now listed as "one low", not fixed** — Opus 11's way.
+- **Your own delete of a row someone changed** — Fable 11 said your own removal should settle it. Not taken: D4074.
+
+## Astra (`read-astra.md`)
+
+| # | What it said | What I did |
+|---|---|---|
+| 1a | Marking one day can hide an Undo on another: a two-line step, one line seen through another day, then undone, read nothing | **Taken.** §3.5 now judges each line of a step against its own seen mark, not the step as a whole. Case 39 of §11; tests H-3, T-U9. |
+| 1b | The week: a move seen, undone, one day marked, redone — the day reads 1 but the week's own pass can read 0 | **Taken.** §6.1: the week is the days' own counted lines taken together and grouped once. Case 40; tests H-4, T-U10; step 2.1 item 4. |
+| 2 | A wave's label typed back hides its change to a night wave (same address, settled) | **Drops with D4074** — nothing settles. What is left is a count shape, not a hidden change: label and kind are one detail and read 1 (**checked:** `logEdit` gives every label line the one mark `wave`). Listed in §7.3 (low) and §10 reading 13; case 32; test T-S5. |
+| 3a | A meeting's date range: Saber extending the end settles Hex's change to the start | **Drops with D4074.** Case 35; test T-S5. |
+| 3b | The first plan's instructions for the times line named the wrong stored values | **No longer applies.** The start-and-end mark on the times line served only settling; it is not built (§5.3). |
+| 4 | A note made public is caught by the typed-box rule first; editing its words then hides it. Check "whose" against the membership rule too | **Taken**, though with D4074 it can no longer hide anything. The table is now an ordered list, marked kinds first (§2); the note's switch gets its own mark `pub` (§5.4); "whose" comes before a man added (**checked:** the "whose" line carries the people mark's `pl` but not `one`). Tests H-1, T-S5. |
+| 5 | Publishing one plan can swallow another plan's signatures under the recommended fold | **Taken.** The fold is not built (§3.7). If he picks it, it is limited to signatures after the day's last plan switch before that publish, and that limit is said in Q2. |
+| 6 | Manage plans: renaming the live plan or deleting a saved one writes no line | **Taken. Checked:** `DraftsModal.tsx` calls `draftRename` / `draftDelete` with no line. W13, W14 in §5; step 1b; asserted directly in the audit test. |
+| 7 | The window's pairing misses a man moved between two meetings (2, should be 1) and both halves of a swap between two crowds (4, should be 2) | **Taken. Checked:** `linesOf` pairs only two neighbouring person-key lines, one off and one on. The count pairs by the man and the day (§3.2). Cases 37, 38; tests H-7, T-M4, T-M7. |
+| 8a | A Blue/Red answer, then its wave removed: 2 instead of 1 | **Taken.** The answer's line records its wave (§5.4), so it folds (§3.3). Where the writer cannot find the wave (a week not on screen) it still reads 2 — listed in §7.3. Case 42; test T-D6. |
+| 8b | Dragging two in-time lines: the proposed order line would double the line that drag already writes | **Taken. Checked:** `reorder.ts moveInTime` writes the box's own line, old order → new. No order line for it (§5 W9; step 1b); the audit asserts exactly one line; test T-L5. |
+| 9a | Step 2 removed the saved signatures and the input-date helpers while the old count still read them | **Taken.** New order (plan, "The order"): nothing is removed while its reader lives; `boxes` goes with the old count in step 3; the input-date helpers are not removed at all. |
+| 9b | Run the failing tests against today's branch before changing the writers; several "red" tests already pass (seen-move Undo and Redo, separate days) | **Taken.** Step 3a: written and run on today's count first, results in the commit; T-U1, T-U2, T-U6 are marked "check", not "red" (**checked:** `changes-fresh.test.ts` already expects these). |
+| 9c | "Keep the existing changes tests green" conflicts with their zeros for an unseen put-back and an undone publish; keep the squadron-separation checks | **Taken.** Step 3d names each file and each flip; `elogInputDays` stays, so those checks stay. |
+| 10 | The phone cost test misses the expensive bookmark: 1,999 lines marked one by one, searched for every line | **Taken. Checked:** `isNewToMe` searches the list with `includes` per line. One set per pass (`newToMeFn`), used by the count and by the window's list (§9; step 2). T-K3 measures that case. |
+| Closing: no stuck count | "No independent stuck count if the button marks every contributing unseen line" | **Kept true and re-proved** without settling (§7.2). |
+| Closing: the History bubble | It already checks the dates on an input's own lines | **Checked** (`histbubble.ts` tests with `rowTouches`). Nothing to change; one test pins it (T-D1b). |
+| Closing: the simpler order | Establish what each person has seen on each day, then group moves, inputs and deleted items; derive the week from those | **Taken** as the shape of §3 and of step 2.1 (`eOf` → `groupsOf` → the week from the days). Its middle step — "remove only the exact details they set" — is gone with D4074. |
+
+## Opus (`read-opus.md` of the first design)
+
+| # | What it said | What I did |
+|---|---|---|
+| 1 | "Your own later change" is not tied to the same day: signing Tuesday's box settles Monday's | **Drops with D4074.** Case 34; test T-S5. Its side point stands and is kept: in the week's count every key-based address carries its own date (step 2.1 item 3). |
+| 2 | Seen change, then Undo and Redo both unseen, read nothing; D4073's words give 1 | **Taken.** §3.5 counts it; case 9; tests H-2, T-U4. Still a reading against the old built test, so he is told as **Q3**. |
+| 3 | A line with two settle keys (start and end in one save) is undefined | **Drops with D4074** — no settle keys. |
+| 4 | An Undo or Redo with no line on a day counts as "known" and hides; the Undo writer takes only `date`–`end` of its step's lines | **Taken. Checked:** `logReversed` adds `r.date`–`r.end` of its step's lines only. The writer is widened (§5.4; step 3b); §3.5 uses only the events that are on the day; an Undo line with no change line under it counts once (never hides). Test H-6. **Corrected by the blind read of the revision (finding 5):** for an input and a calendar note the writer already takes both dates from the record, so the widening closes no hole known today — it is kept as a guard, and T-U11 is a guard that is green today. |
+| 5 | Plan step 3.2: exporting the window's pairing makes a circular import and brings the live labels in by the back door | **Taken**, by removing the dependence: the count has its own pairing and imports nothing from `changesmodel.ts` (step 2; T-K1 asserts it). |
+| 6 | Folding signatures into a publish shipped as the default before his answer | **Taken.** The build's default is 5; no switch; Q2 says how his answer is wired (§3.7). |
+| 7 | Crowd or seat decided without the live input rows: a ground row from an input reads as a fixed seat, and settling could then hide a change | **The hidden change drops with D4074.** The rest is kept as a check: `placeOf` is called with the key alone; the builder proves no person-key line is written on an input's row (step 2.1); if one is, it can only shift a count, never hide it (§3.4). |
+| 8 | The audit test is too weak (a line exists, but not on the day changed) and too narrow (board and week only); a check in the command funnel across the whole suite is simpler and stronger | **Taken.** §5.2; step 1a: one checker on every command, each changed day needing a line on it, run in the audit test and across the whole suite; the audit's list widened to inputs, the request door, the Leave War, OIL, Quals. (Its day-finder and its timing were then corrected — the last table, findings 2 and 3.) |
+| 9a | With 2 taken, §3.5 becomes one rule | **Taken** — §3.5 is those two cases, per line. |
+| 9b | Drop the Q2 switch | **Taken** (see 6). |
+| 10 | "That is D4049's own example" overstates it; dropping the meeting's Tuesday lines from Thursday's list is the designer's reading | **Taken, and the list is no longer cut** (see Fable 6). What remains is a reading — NEW follows the line's own day — told to him as **Q4**. |
+| 11a | Lines with no person are never new; "Cleared N items of old clutter" would contradict row 23 if it has none | **Checked:** both writers stamp the signed-in person; that line has one. Said in §2. |
+| 11b | Table order: "whose" is caught by the people row first | **Taken** — row 10 before row 12 (§2). |
+| 11c | The union-find over-joins and reads low unlisted: Bane on seat 1, moved to SODB, Ace on seat 1 reads 1 | **Listed** in §7.3 (low), as this finding asked. (I first fixed it with a seat number; that was dropped on the blind read of the revision, finding 8.) Case 41 reads 1; test T-M6 pins it by name. |
+| 11d | The person in an address should be the decoded man, never the raw callsign | **Taken, the other way round. Checked:** the stored `from` / `to` on a person line is already the person's id; the decoded value is his callsign of the day. The address uses the stored id (§2). |
+| 11e | T-S5's "red today" is a guess | **Taken.** That test (the plan case) is now T-S8, marked "check"; every guess is marked "check". |
+| 11f | T-K3's 15 ms limit may flake on GitHub | **Taken.** T-K3 gates on work done, prints the time, and fails only past 200 ms (§9; step 2.2). |
+| 11g | The scheduler page's "not built" markers go stale | **Taken.** Step 4 lists them for the host, for Astra's rule-line pass (D4037). |
+| Sound | Clears by §7.2 once 4 is fixed; moves once; crowds by the man; the fold; one input once; the `whole:` mark; the publish exception; `main` first | **Kept.** The `whole:` mark's reader changed: it was the plan wall for settling; it is now the fold of a wholesale change's own step (§3.3). The publish exception's ground was checked in code (`schedPostRestore`). |
+
+## Fable (`read-fable.md`)
+
+| # | What it said | What I did |
+|---|---|---|
+| 1 | Step 2 breaks the branch: it removes `boxes`, `elogInputDays`, `inputDetail` while `changesmodel.ts` still reads them | **Taken.** New order; `boxes` goes in step 3 with its reader; the two helpers stay for good. |
+| 2 | Step 3.2 cannot be built as written: the pairing is taken from a module the import list forbids, then re-exported back — a cycle | **Taken** (see Opus 5). The pairing is step 2.1 item 3, written whole inside the new module. |
+| 3 | A line with two settle keys: built as "any key matches" it hides the start | **Drops with D4074.** |
+| 4 | Settling against a line an Undo brought back | **Drops with D4074.** The steps are kept as case 36 and test T-S7, which now only asks whether D148 lets that Undo through and that both details count if it does. |
+| 5 | A reading inside Q2: "your own publish settles them" — two decisions in one question | **Taken.** That clause is gone: by D4049 and D4074 Hex's four signatures still count after you publish. Told to him by itself as **Q6**; reading 10 of §10. |
+| 6 | The window's list changes and he is not told; simpler: keep the list, make only NEW day-true | **Taken as proposed.** §6.3; step 3c (one line in `linesFor`). The list, `elogRowsForDates` and its helpers are untouched. Told as **Q4**. |
+| 7a | The audit asserts a line exists, not that it is on the day changed | **Taken** — the checker's rule (§5.2; step 1a). |
+| 7b | Nothing tests "no change is hidden"; T-K2 only proves the count clears | **Taken.** T-K2 now also keeps a picture of each day at each "Mark all as seen" and requires at least 1 on any day another person has since changed (step 3a). (The picture is what the day shows, and Logic and Quals changes are left out — the last table, findings 1 and 4.) |
+| 8 | Publish and withdraw recognised by their words | **Taken.** Marks `ver:pub`, `ver:wd` (§5.4; step 3b). |
+| 9 | The memo key: no squadron (two full histories look alike), and a renumbered key is not noticed | **Taken. Checked:** `elogLoad` sets the next number from the length, and `elogRemap` rewrites keys in place. The key gains the squadron and a change number; the per-line cache is dropped (§9; step 2). Test T-K5. |
+| 10 | The red box and info-only lines are keyed to an existing box: it gains a gold dot and its bubble leads with the new line — a picture first; check no reader treats them as edits of the name | **Taken.** §5.1 marks every new line "needs his look first", says what the keyed choice brings on screen and names the other way; step 1b has the builder report what each key reader does, and says what to build if one reads it as a change of the name (no key). |
+| 11a | Bane on seat 1, moved to seat 2, Ace on seat 1 chains into 1 | **Not fixed — listed as "one low"** (§7.3; see Opus 11c and the blind read of the revision, finding 8). |
+| 11b | Hex changes a remark; Saber deletes the row herself: "1 new" on a thing she removed; fix: your own removal settles it | **Not taken — D4074**: your own change settles nothing. Listed in §7.3 (high); test T-S6. |
+| 11c | A day template reads 1 plus one for each copied Blue/Red answer | **Taken.** A wholesale change takes its own step's lines (§3.3). A reading of mine (11 of §10), told to him. Case 43; tests H-8, T-N2. |
+| 11d | Reading 3 holds only for days apart: an Undo over Monday and Tuesday is one line | **Taken. Checked:** `logReversed` writes one line per run of neighbouring days. Said in §3.5, reading 3 and **Q5**; test T-U6b. |
+| 11e | A man taken off and put elsewhere more than 1.5 seconds apart is two lines, so 2, where pending pairs it as 1 | **Fixed.** The count's pairing has no time limit (§3.2): 1. Reading 12 of §10; test T-M8. |
+| 12 | The scheduler page's lines still say "not built"; name them for Astra's rule-line pass | **Taken** (step 4). |
+| Simpler 1 | Finding 6's one-line rule in place of changing the window's line set | **Taken.** |
+| Simpler 2 | The both-ways switch is a second path to keep; build A, leave B as a skipped test | **Taken in part:** no switch and no second path. But the side built is the default 5, not A — nothing is built ahead of his answer; A is the "to do" test T-P1b. |
+| Sound | No stuck count; the heading and tab on one day test; `markSeen` by line id; publish and withdraw are real lines; the helpers exist | **Kept.** |
+
+## Found while revising, not in any read
+
+| What | Where it went |
+|---|---|
+| An input's people line does not say "added" or "taken out" in any field but its words — the direction has to come from the membership before and after, which the line already stores (`pv`) | §2 row 12; step 2.1 |
+| The old count reads any `pl` on a keyless line as a place, so the new marks on existing lines would change it if added early | §5.4; they land in step 3 with the switch |
+| The window's own list pays the bookmark's cost too, not only the count | §9; step 3c |
+| The week's drag of a man to another day writes no line on the day he reaches (chat 379's walk; [DRAFT-COUNT-PREEXISTING] (5)) | W12 in §5; step 1b |
+| D4074 changes six numbers the first design's cases gave as "nothing" | §11, the bold rows; step 3d names the tests |
+| Three more changes that write no line — a calendar day remark set or cleared (W15), a note's people reordered (W16), a day's calendar notes reordered (W17) — found by a separate check (the side-by-side comparison, D4075), each checked in the code | design §5, §5.1, §7.1; plan steps 1a, 1b, 2.1; tests T-L6–T-L8 |
+
+## Blind read of the revision (a fresh Opus, `read-opus.md` in this folder — verdict "build with the listed fixes")
+
+| # | Finding | What I did | Where |
+|---|---|---|---|
+| 1 | A hidden change: a Logic-page change can empty a day's sign-off boxes (a signature stands only while the day would earn the same OIL), and the Logic page writes no line on any day — so the heading reads nothing | **Taken; not settled alone, as the host asked.** Named as a limit and filed with [HIST-PER-PAGE]; put to him as **Q7** with both ways — (a) a named limit, (b) the Logic change writes a line on each day whose signatures it empties — each with its example and cost; I recommend (b); **the build does (a) until he answers.** The bullet "the change that caused it is what counts" now says "where that change wrote a line". T-K2 leaves Logic changes out; T-K6 pins the limit by name and first asserts the boxes do show empty. **Checked:** the comment in `publish.ts currentBindNow` naming the OIL part of a signature; no history line is written from the Logic page's files. **Not checked:** the signature check itself, nor run. | design §3.7, §5.2, §7.1, **§8.4 (new)**, §10 reading 19, case 46, Q7; plan: "Not built until he answers", step 1a, T-K2, T-K6, step 4 |
+| 2 | The checker's day-finding, lifted from the Undo's loop, gives no day for a day's book or a day's title — so W13 and W14 would not go red, and §7.1 point 1 claims too much | **Taken. Checked:** `logReversed`'s loop names neither `sched.book` nor a plan record other than a calendar note. The checker has its own finder covering both; `logReversed` is left as it is; W13 and W14 are also asserted directly; §7.1 point 1 now says what the checker covers and what it does not. | design §5.2, §7.1; plan step 1a |
+| 3 | The checker runs too early: lines written just after their command are kept by a later command of the same turn; checking in the commit callback reports false omissions | **Taken. Checked:** `editlog.ts hold` and the note on a turn's step in `changelines.ts`. The callback only collects; the check runs in `afterEach`, after `elogFlush()`. | design §5.2; plan step 1a |
+| 4 | T-K2's picture compares the stored record, which can change with nothing visible changing (hidden row ids minted) | **Taken.** The picture is what the day shows — the app's own drawing of the working copy, its inputs as printed, its boxes as shown, its issued version. Quals and Logic changes are left out of Hex's random edits. | plan T-K2 |
+| 5 | T-U11's "the note: red" will not be red: the Undo's writer already takes both dates from the record; Opus 4's widening closes no hole known today | **Taken. Checked:** `logReversed` takes an input's span before and after and a calendar note's date before and after. T-U11 is a guard, green today, and says so; the widening is marked a guard, to be dropped if it reddens anything. | plan T-U11, step 3b |
+| 6 | `changes-fresh.test.ts`'s "alternating" test still holds the replaced rule (Hex reads 1 because he has since set Saber's P1 himself) and is not named | **Taken. Checked** at line 144: under D4074 Hex reads 2. Named in step 3d, to be retitled D4074. | plan step 3d |
+| 7a | "5" for four signatures and a publish is called "as ruled"; D4073 says that total needs a separate rule | **Taken.** Everywhere it is "the build's default until he answers", each line counted by its own ruling; marked as my reading. | design §3.7, §7.3, §10 (table and reading 15), case 22, Q2 |
+| 7b | §10 cites "the line's own dates" as D4049; in D4049's row that part is the agent's reading | **Taken.** The table splits the ruling (a change shows on the day it was made for) from the reading (that day is the dates on the change's own line); reading 16. Already told to him under D4049, so told again, not asked again. | design §10 |
+| 7c | §3.5's "latest event you saw" cancels a change and its Undo when you saw only the Undo — against D4073's literal "cancel only if you saw neither" | **Taken.** Marked as my reading in §3.5 with the reader's own example; reading 17; put to him as **Q8** (recommended: nothing — the day is as she knew it). | design §3.5, §7.1 point 2, §7.3, §10, case 47, Q8; plan H-13 |
+| 7d | §3.3's "a row you added, then filled in by someone else, counts one per detail" is a reading | **Taken.** Marked; reading 18; told to him with the design. | design §3.3, §10 |
+| 8a | In the week's grouping, moves are paired by the man only and the seat numbering runs across days: a man moved Tuesday → Thursday reads 1 in the week though 1 on each day | **Taken.** Pairing is by the man and the day in the week too: 1 on each day, 2 for the week. | design §3.2, case 48; plan step 2.1 item 3, H-7, T-M9 |
+| 8b | Simpler: the seat numbering exists only to make case 41 read 2; dropping it gives one case that reads one low | **Taken.** The numbering is dropped. Case 41 reads 1 where pending reads 2 — listed in §7.3 (low), pinned by T-M6. Never nothing. | design §2 row 17, §3.2, §7.3, case 41; plan step 2.1, T-M6 |
+| Note 1 | `chgDayHasLines` reads the live inputs; its memo on the new count's key is safe only while every move of an input writes a line | **Taken.** That one function's memo keeps the store's version. | design §9; plan step 3c |
+| Note 2 | Step 1b asks the builder to report how the pending list reads a red box line keyed on a name box, but not what to do if it reads it as a change of the name | **Taken.** Then the two lines are written with no key, their row in the place mark, filed under "The day"; the builder says which way was built, and the choice goes into his look. | plan step 1b |
