@@ -3,6 +3,8 @@
 Host's draft: `draft.md`; the review's changes taken whole (checked: the window already names a jet `#N` only on a
 multi-ship line, `engine/editlog.ts`). For his look as a picture (D1625) on the questions page.
 
+**His D4135 (16 Dec 26, look only): lines L1–L3 and L5–L9 keep these words.**
+
 | # | Change | Words | Example |
 |---|---|---|---|
 | L1 | Red box on or off (a jet, a programme item, a duty row, a sim row, a typed ground row) | `‹row› · red box` with `off → on` / `on → off` | `VL BFM · #2 · red box  off → on`; `Ground · SODB · red box  off → on` |

@@ -37,7 +37,7 @@ rows: `.claude/decisions-full/scheduler.md`. No clash between them found: D3501 
 | D338 / D3501 | One count a day in one place: "N pending", else "N new", else the History button; never "N changes"; the history outlives a sign-out and a reload | |
 | D3964 | The heading's "N new" in "N pending"'s look on all three pages; the window's NEW tags, the clock's number and the gold dot unchanged | |
 | D3960 (look only) | The Day details panel: "N new" when something is new to you, otherwise no count | |
-| D3958 (look only) | The window's "New to you" tab counts its lines, not matched to the heading | |
+| D3958 (look only) | The window's "New to you" tab counts its lines, not matched to the heading | replaced by D4130 (16 Dec 26), not walked |
 | D171 / D3959 / D3962 (look only) | A member opens the window from the day's count or its History button, on View-only's issued face too (iPhone: the clock at the left of the second row; PC: before the version tag; heading no taller, 73 / 42; opens on "All changes"); the admin's top-bar clock on Edit Schedule only | |
 | D3961 (look only) | View-only's "Working draft" chip stays gone | |
 | D3502 (look only) | The History button is the clock alone, in the quiet count's grey, no word | |

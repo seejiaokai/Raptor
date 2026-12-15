@@ -201,3 +201,33 @@ part stands.
 | A meeting made longer by the looker after someone else's change now counts on the added day too (case 35 reads Friday) | design §7.3 (high), R16; test T-D15 |
 | A followed line keeps the words it was written with, naming the old date, while listed NEW under the new day | design §13 ("The line's own words are not changed") — for the host to show him |
 | Only inputs follow; a calendar note changed and then moved stays on the day the change was made for | design §13, R24; J2 |
+
+## After his D4130 to D4139 (16 Dec 26, "all as recommended") — what they change above
+
+D4130: the "New to you" tab shows the day's "N new" (replaces D3958). D4131: a withdrawal overtaken by a later publish
+still counts and stays NEW. D4132: "Sign-offs cleared" before a publish goes with it. D4133: an unseen change and its
+Undo, and a publish's unseen Undo and Redo, are never NEW. D4134: an OIL setting change that clears signatures writes
+a line on each such day. D4136, D4137, D4138: design Q3, Q5, Q8 as built. D4139: the smaller points.
+
+| Finding above | What the rulings do to it |
+|---|---|
+| Q1 — the tab's number against the heading's (the D4077 table's last row) | **Answered, D4130.** The tab shows the count. With D4133 it reads 0 exactly when it lists nothing (design §6.2); tests T-T1 to T-T4, T-K2 (e). |
+| "Found while revising for D4076" — "Sign-offs cleared" still counts when a publish follows (R3; K3) | **Reversed by his ruling, D4132.** It is used by the publish and spent; a new mark `clr:signs` tells it from the lines alone (design §2 row 5b, §3.7 step 3; H-14, H-15, T-P16). |
+| "Found while revising for D4076" — published, unpublished and published again reads 1 (K2) | **Confirmed, D4131.** Built as it was; test T-P15. |
+| "Found while revising for D4077" — a publish undone and redone leaves two NEW lines under no count (R8); a cancelled pair under Q1's "A" (R10) | **Reversed by his ruling, D4133.** A line is NEW only where the count rests on it (design §3.5 "Which lines wear NEW"); tests T-U3, T-U5, H-17. |
+| "Found while revising for D4077" — which tab the window opens on was not checked (R11) | **Checked.** The History button opens it on "All changes" (`ui/html.ts` ~1972). Nothing to build. |
+| Blind read's finding 1 — a Logic-page change that empties the boxes (Q7); the "Unchanged" row of the D4076 table | **Answered, D4134.** The limit is gone: a writer with two moments (design §8.4); T-K6 replaced by T-O1 to T-O6. |
+| Opus 2 (Q3); reading 3 (Q5); reading 17 (Q8) | **His rule now** — D4136, D4137, D4138. |
+| Astra 10, and the D4077 row on the bookmark | **Comes back for D4133's lines, and is closed again.** A line never shown as new is never marked. It cannot be stepped over one line at a time — a change marked without its Undo counts (D3466) — so a press marks every quiet step whole (design §9, R33; H-19, T-Q4). |
+
+**Found while revising for D4130 to D4139, not in any read**
+
+| What | Where it went |
+|---|---|
+| "Sign-offs cleared" is written with no mark at all (**checked:** `ui/interactions.ts` ~1935) — the count could not tell it from any other line that names no detail | design §5.4 (`clr:signs`); plan step 3b |
+| A box is never emptied by a setting change: it shows empty while what it was signed for no longer matches, and shows the name again if the value is put back (**checked:** `publish.ts signShown`) | design §8.4, R31; test T-O5 |
+| The line for a week nobody had open must name who changed the setting; whether the Logic record keeps that was **not checked** | design §8.4, R30; plan step 1b (report, or BLOCKED), T-O3 |
+| D4138's own example cannot be pressed as told once D4133 holds — with nothing of the move seen, Monday's button is greyed; the result on Tuesday is the same | design §3.5, §13 "For the host to confirm"; test T-U12 |
+| D4133's rule sentence and D4139's "undoing a publish gives 1 new" meet on a publish and its Undo | design §3.5, §13 "For the host to confirm" — D4139 taken for a publish |
+| R7 (a used signature stays not NEW after an Unpublish) is accepted by D4139 only where the signatures had been marked seen | design §13, R7 — still Fable's |
+| D4133 says nothing of a Redo after an unseen change and its Undo, nor of a publish's Redo after a marked Undo | design §13, R25, R26; tests T-Q3, T-U5 |
