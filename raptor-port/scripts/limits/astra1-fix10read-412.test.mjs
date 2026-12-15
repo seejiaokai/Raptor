@@ -53,14 +53,15 @@ test('switch-off line retains the number of recorded results',async()=>{
 test('M1 second sequential reply cannot precede the first',async()=>{
   let pc=10000
   const rows=[],messages=[]
-  const {observations:o}=await scripts.M1({now:()=>pc,skewMs:0,messages,
-    create:(table,title)=>({data:{title}}),
+  const {observations:o}=await scripts.M1({event:'event',now:()=>pc,skewMs:0,messages,
+    create:(table,title)=>({table,data:{title}}),
     write(a,row){
       const sentAt=pc
+      row={...row,id:rows.length}
       rows.push(row)
       messages.push({recipient:'C',text:row.data.title,at:sentAt+500})
       pc+=rows.length===1?100:10
-      return {status:'success',row,sentAt,replyAt:pc}
+      return {status:'success',id:row.id,row,sentAt,replyAt:pc}
     },
     fresh(){pc-=90;return rows[0]},reopen(){},scan:()=>rows,deliver(){pc+=500},flowEvidence(){}})
   assert.equal(o.replyTimes[0],100)
@@ -69,12 +70,13 @@ test('M1 second sequential reply cannot precede the first',async()=>{
 
 test('M1 equal arrival and pinned creation cannot prove a zero delay',async()=>{
   const rows=[],messages=[],pc=10500
-  const {observations:o}=await scripts.M1({now:()=>pc,skewMs:0,messages,
-    create:(table,title)=>({data:{title}}),
+  const {observations:o}=await scripts.M1({event:'event',now:()=>pc,skewMs:0,messages,
+    create:(table,title)=>({table,data:{title}}),
     write(a,row){
+      row={...row,id:rows.length}
       rows.push(row)
       messages.push({recipient:'C',text:row.data.title,at:pc})
-      return {status:'success',row,sentAt:pc,replyAt:pc,createdon:'1970-01-01T00:00:10Z'}
+      return {status:'success',id:row.id,row,sentAt:pc,replyAt:pc,createdon:'1970-01-01T00:00:10Z'}
     },
     fresh:()=>rows[0],reopen(){},scan:()=>rows,flowEvidence(){}})
   assert.equal(o.deliveryTime,'unmeasured')

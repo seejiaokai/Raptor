@@ -21,6 +21,17 @@ export class Refusal extends Error {
     if(['A','B','C'].includes(letter)) this.letter=letter
   }
 }
+// Later work gets its own result. Never put a raw error in a result,
+// and never attach cleanup state to an error supplied by the caller.
+export async function after(step,letter='A'){
+  try {await step()}
+  catch(error){
+    const code=error instanceof Refusal?error.code:'INTERNAL'
+    const account=error instanceof Refusal&&['A','B','C'].includes(error.letter)?error.letter:letter
+    const failure=Object.assign(new Refusal(code,account),{status:'FAILED'})
+    return Object.defineProperty(failure,'cause',{value:error})
+  }
+}
 export function need(ok,code,letter) {
   if (!ok) throw new Refusal(code,letter)
 }

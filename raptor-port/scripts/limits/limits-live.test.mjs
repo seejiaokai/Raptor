@@ -1,3 +1,4 @@
+import {after} from './limits-lib.mjs'
 import {beforeKey} from './limits-guard-live.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -818,7 +819,7 @@ test('6a10 standalone '+op+' closes after final read, fails='+fails,async()=>{
   const noop=()=>{}
   const io={signinOption:noop,profileIO:noop,paths:{},session:()=>({user:1,organisation:2})}
   const command=runInNewContext('('+body+')',{
-    visits:[],personalSteps:[],need:assert.ok,matches:assert.ok,
+    after,visits:[],personalSteps:[],need:assert.ok,matches:assert.ok,
     practiceStore:()=>({get:noop}),diskInputs:noop,liveIO:()=>io,
     current:()=>({accounts:{A:{user:1}},destination:{organisation:2}}),
     profileAt:(_,a)=>a==='A'?handle:undefined,
@@ -848,7 +849,7 @@ async function runWithProfiles(args,visit,closeError,mismatch){
   for(const a of 'ABC') pins.accounts[a]={user:a,directory:a}
   const io={signinOption:noop,profileIO:noop,log,session:a=>({...pins.accounts[a],...pins.destination,...(a===mismatch?{user:'wrong'}:{})})}
   await runInNewContext('(async()=>{'+body+'})()',{
-    process,need,Refusal,outcome,log,matches:(ok,a)=>need(ok,'BINDING_MISMATCH',a),equal:(await import('node:util')).isDeepStrictEqual,
+    after,process,need,Refusal,outcome,log,matches:(ok,a)=>need(ok,'BINDING_MISMATCH',a),equal:(await import('node:util')).isDeepStrictEqual,
     practiceStore:()=>({get:noop}),diskInputs:noop,liveIO:(_,profiles)=>{io.profiles=profiles;return io},
     current:()=>pins,profileAt:(_,a)=>io.profiles.get(a),driverIO:()=>io,visit,
     fixture:()=>({openProfile:(_,a)=>({async close(){

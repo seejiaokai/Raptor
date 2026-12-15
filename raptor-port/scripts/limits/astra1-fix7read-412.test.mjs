@@ -11,17 +11,18 @@ import {world,approve,app,pair,id} from './fixtures.mjs'
 test('M1 cannot receive a message before dispatch even with a creation stamp',async()=>{
   const rows=[],messages=[]
   let pc=10900
-  const {observations:o}=await scripts.M1({
+  const {observations:o}=await scripts.M1({event:'event',
     now:()=>pc,skewMs:{low:0,high:1000},messages,
     create:(table,title)=>({table,data:{title}}),
     write(a,row){
       const sentAt=pc
+      row={...row,id:rows.length}
       rows.push(row)
       const at=pc+(rows.length===1?-100:50)
       messages.push({recipient:'C',text:row.data.title,at})
       const createdon=new Date(pc-900).toISOString().replace('.000Z','Z')
       pc+=1000
-      return {status:'success',row,sentAt,replyAt:pc,createdon}
+      return {status:'success',id:row.id,row,sentAt,replyAt:pc,createdon}
     },
     fresh:()=>rows[0],scan:()=>rows,reopen(){},flowEvidence(){}
   })

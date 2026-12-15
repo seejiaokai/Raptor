@@ -355,6 +355,7 @@ export function practiceDriver(io,port) {
     const r=await write('A',cmd)
     need(r.status==='success','ROW','A')
     const after=await fresh('A',table,r.id)
+    io.prove([{command:cmd,id:r.id,row:r.row}],[after],'A')
     need(after&&equal(after,r.row)&&equal(payload(after),payload(cmd))&&(table===day||after.owner===owner),'ROW','A')
     if(fixed) await store.lock(()=>{
       const list=ledger(),entry=list.find(x=>x.id===r.id&&x.kind==='row'&&x.name===table&&!x.removed)
@@ -377,8 +378,8 @@ export function practiceDriver(io,port) {
       need(x,'NO_PRACTICE_ROW',a)
       if(t===day) parent=x.id
       const r=await fresh('A',t,x.id)
-      need(r&&recordMaker(r)==='A'&&r.version===x.version&&(t===day||r.owner===a)&&
-        equal(payload(r),payload(create(t,'fixture '+a,t===day?{}:{owner:a}))),'ROW',a)
+      need(r?.id===x.id&&r.table===t&&recordMaker(r)==='A'&&r.version===x.version&&(t===day||r.owner===a)&&
+        equal(payload(r),payload(create(t,'fixture '+a,t===day?{}:{owner:a}))),'ROW','A')
     }
   }
   async function probe(a,table,op,owner,withDirect=false) {
@@ -399,6 +400,12 @@ export function practiceDriver(io,port) {
     }
     const after=await check('A')
     need(after.status==='success','ROW','A')
+    if(op==='read'||reply.status!=='success') need(equal(after.row,before),'ROW','A')
+    else {
+      const entry={command:cmd,id,owner:want?.owner,before}
+      io.prove([entry],[reply.row],a)
+      io.prove([{...entry,row:reply.row}],[after.row],'A')
+    }
     const opened=await check(a)
     return {actor:a,table,id,before,want,reply:{...reply,id},after:after.row,reopened:{...opened,id},
       adminFresh:true,actorFresh:true,...(withDirect?{direct:await direct(a,table,id)}:{})}
@@ -432,7 +439,7 @@ export function practiceDriver(io,port) {
       const r=await step('A','seed rows',batch)
       need(r.status==='success'&&r.ids.length===batch.length,'ROW','A')
       // The guard matched the ids in order against independently read rows.
-      batch.forEach((row,i)=>seeded.push({id:r.ids.at(i),data:payload(row)}))
+      batch.forEach((row,i)=>seeded.push({table:item,id:r.ids.at(i),data:payload(row)}))
       volume=size
       return {before,after:await port.room(),rate,records:seeded}
     } finally {io.seeding=false}
@@ -480,7 +487,7 @@ export function practiceDriver(io,port) {
         return replies.map(x=>x.value)
       } finally {race=null}
     }),
-    resumeRate(o){if(o?.durations?.length===20) rate=80/o.durations.reduce((a,b)=>a+b)},
+    resumeRate(o){rate=io.timing.rate(o?.durations)??0},
     async begin(id){
       key=id
       parent=fixture(day,'A')?.id
@@ -514,11 +521,17 @@ export function practiceDriver(io,port) {
     async verifyFirst(id,r){
       need(r.status==='success','ROW','B')
       if(id==='M1') {
+        const entry={command:create(event,'first'),id:r.id}
+        io.prove([entry],[r.row],'B')
+        io.prove([{...entry,row:r.row}],[await fresh('A',event,r.id)],'A')
         const rows=await port.messages(1)
         need(rows.length===1&&rows.at(0).recipient==='C'&&rows.at(0).text==='first','ROW','C')
       } else {
         const saved=await fresh('A',day,fixture(day,'A').id)
-        need(r.ids.length===6&&saved?.data.title==='first','ROW','A')
+        const commands=startRows({}).at(0).data.rows
+        const entries=io.groupProof(commands,r,'B')
+        entries.at(0).before=fixture(day,'A')
+        io.prove(entries,[saved,...await scan('A',item,'first '),...await scan('A',event,'first ')],'A')
       }
     }}
 }

@@ -1182,6 +1182,7 @@ test('6a10 the non-browser check accepts the actual M1 maths and refuses other r
   const {readFileSync}=await import('node:fs')
   const harness=readFileSync('D:/raptor-work/398-db-limits/harness-src/tries.mjs','utf8')
   assert.deepEqual(checkNonDriver(harness),[])
+  assert.deepEqual(checkNonDriver(readFileSync('D:/raptor-work/398-db-limits/harness-src/timing.mjs','utf8')),[])
   assert.deepEqual(checkNonDriver('range(other,hi)'),[1])
 })
 

@@ -1,3 +1,4 @@
+// Trusted and unrestricted like limits-guard.mjs. Both files own live browser access.
 // Playwright stays behind limits-guard's single context route. This side
 // knows the approved forms. A host is necessary but never sufficient.
 import { isDeepStrictEqual as equal } from 'node:util'

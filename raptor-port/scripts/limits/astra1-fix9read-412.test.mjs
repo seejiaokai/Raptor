@@ -17,15 +17,16 @@ const source=Object.fromEntries(['index.html','driver.mjs','tries.mjs','live.mjs
 async function timing(back=false){
   const rows=[],messages=[]
   let pc=10000
-  return (await scripts.M1({now:()=>pc,skewMs:{low:0,high:1000},messages,
+  return (await scripts.M1({event:'event',now:()=>pc,skewMs:{low:0,high:1000},messages,
     create:(table,title)=>({table,data:{title}}),
     write(a,row){
       const sentAt=pc,i=rows.length
+      row={...row,id:rows.length}
       rows.push(row)
       messages.push({recipient:'C',text:row.data.title,at:pc+950})
       const createdon=i<2?new Date(pc+(i?850:50)).toISOString():undefined
       pc+=back&&!i?-10:50
-      return {status:'success',row,sentAt,replyAt:pc,createdon}
+      return {status:'success',id:row.id,row,sentAt,replyAt:pc,createdon}
     },
     deliver(){pc+=1000},fresh:()=>rows[0],scan:()=>rows,reopen(){},flowEvidence(){}
   })).observations

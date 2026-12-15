@@ -1,6 +1,6 @@
 import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
-import { Refusal,recordMaker,need,tables,connectionId } from './limits-lib.mjs'
+import { after,Refusal,recordMaker,need,tables,connectionId } from './limits-lib.mjs'
 
 const db='Microsoft Dataverse',teams='Microsoft Teams'
 const connectors=[db,teams,'Office 365 Outlook','Notifications']
@@ -135,43 +135,37 @@ export async function installFlow(io,approved) {
   await confirmed(io,false)
   requireFlow(sheet,await io.read(),await io.bindings())
 }
-export async function runFlow(io,approved,fn) {
+export async function runFlow(io,approved,fn,completed) {
   const sheet=structuredClone(approved),target=structuredClone(io.target)
   need(sheet.state==='off','FLOW_STATE')
   await confirmed(io,false)
   await io.preflight?.()
   requireFlow(sheet,await io.read(),await io.bindings())
   need(equal(io.target,target),'TARGET')
-  let failed=false,primary
+  let primary,failed=false,value
   try {
     await change(io,'switch on')
     await confirmed(io,true)
     const active=await io.read()
     requireFlow({...sheet,state:'on'},active,await io.bindings())
     need(equal(io.target,target),'TARGET')
-    return await fn(active)
+    value=await fn(active)
   } catch(error) {
     failed=true
     primary=error
-    throw error
-  } finally {
-    try {await stop(io)}
-    catch(error) {
-      // Never let cleanup replace an earlier refusal. Keep only the
-      // checked outcome fields for the separate switch-off report.
-      const cleanup=new Refusal(error instanceof Refusal?error.code:'INTERNAL',error?.letter??'A')
-      cleanup.status='FAILED'
-      if(!failed) {
-        cleanup.switchOffOwed=true
-        throw cleanup
-      }
-      if(Object.isExtensible(primary)) primary.switchOffFailure=cleanup
-      else {
-        const failure=new Refusal(primary instanceof Refusal?primary.code:'INTERNAL',primary?.letter)
-        throw Object.assign(failure,{status:primary?.status,cause:primary,switchOffFailure:cleanup})
-      }
-    }
   }
+  const cleanup=await after(()=>stop(io))
+  if(!cleanup) {
+    if(failed) throw primary
+    return value
+  }
+  if(!failed) {
+    cleanup.switchOffOwed=true
+    if(completed) completed(value,cleanup)
+    throw cleanup
+  }
+  const failure=new Refusal(primary instanceof Refusal||primary?.code==='ROW'||primary?.code==='PAIRING'?primary.code:'INTERNAL',primary?.letter)
+  throw Object.assign(failure,{status:primary?.status,cause:primary,switchOffFailure:cleanup})
 }
 export function flowEvidence(sheet,starter,results) {
   need(['B','C'].includes(starter)&&Array.isArray(results),'AUTHORITY',starter)

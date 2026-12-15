@@ -81,13 +81,14 @@ async function m1(special) {
     create: (table, title) => ({ table, data: { title } }),
     write(a, row) {
       const i = rows.length, t = B + 10000 * (i + 1)
+      row={...row,id:rows.length}
       rows.push(row)
       // [dispatch, reply, start of the creation second, message arrival] — PC, PC, Microsoft, Microsoft.
       // An ordinary save fits every difference the clock sample allows (0 to 1000 ms).
       const [sentAt, replyAt, second, arrival] = special[i]?.(t) ?? [t - 50, t + 50, t, t + 1500]
       messages.push({ recipient: 'C', text: row.data.title, at: arrival })
       pc = replyAt
-      return { status: 'success', row, sentAt, replyAt, createdon: new Date(second).toISOString().replace('.000Z', 'Z') }
+      return { status: 'success', id:row.id,row, sentAt, replyAt, createdon: new Date(second).toISOString().replace('.000Z', 'Z') }
     },
     // The messages are collected five seconds after the last reply, so no arrival narrows the clock difference.
     deliver() { pc += 5000 },

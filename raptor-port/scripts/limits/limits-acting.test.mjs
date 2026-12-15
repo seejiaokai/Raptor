@@ -171,7 +171,7 @@ for(const path of ['setup','publish']) for(const fallback of [true,false])
 test('S21 D25 rehearsal '+path+(fallback?' fallback':' ordinary'),async()=>{
   const {makePage}=await import(pathToFileURL(base+'page.mjs'))
   const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
-  const source=Object.fromEntries(['index.html','driver.mjs','tries.mjs','live.mjs','data.mjs','page.mjs'].map(name=>[name,read('@'+name)]))
+  const source=Object.fromEntries(['index.html','driver.mjs','tries.mjs','live.mjs','data.mjs','page.mjs','timing.mjs'].map(name=>[name,read('@'+name)]))
   const offset=path==='setup'?-60000:60000
   const fraction=fallback?900:0
   const skewMs=await sampleClock(offset,fraction)
@@ -218,7 +218,7 @@ test('S21 D25 rehearsal '+path+(fallback?' fallback':' ordinary'),async()=>{
 
 test('D17 the actual guard, driver and harness reject each planted action',()=>{
   for(const file of ['limits-live.mjs','limits-guard.mjs','limits-guard-live.mjs','limits-tries.mjs',
-    '@driver.mjs','@live.mjs','@data.mjs','@page.mjs','@tries.mjs']){
+    '@driver.mjs','@live.mjs','@data.mjs','@page.mjs','@tries.mjs','@timing.mjs']){
     const source=read(file)
     const name=file.replace('@','')
     assert.deepEqual(structure(name,source),[],name)
@@ -633,7 +633,7 @@ test('6a3 F13 no off-state request is a limit only for the recognised answer',as
 async function joinedRefusal(code,install){
   const {makePage}=await import(pathToFileURL(base+'page.mjs'))
   const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
-  const source=Object.fromEntries(['index.html','driver.mjs','tries.mjs','live.mjs','data.mjs','page.mjs'].map(name=>[name,read('@'+name)]))
+  const source=Object.fromEntries(['index.html','driver.mjs','tries.mjs','live.mjs','data.mjs','page.mjs','timing.mjs'].map(name=>[name,read('@'+name)]))
   const join=rehearsal('setup',gateRecord('A','the documented interface'),manual())
   const bind=join.bind
   join.bind=async(w,...args)=>{await bind(w,...args);install(w)}
@@ -772,16 +772,17 @@ test('6a7 M1 pairs each save with its message and permits measured skew only on 
   // Dispatch the first save in time for the recorded creation second.
   // The sixth keeps the old, impossible dispatch as a negative control.
   let pc=now-2000
-  const {observations:o}=await scripts.M1({now:()=>pc,skewMs:1000,messages,
+  const {observations:o}=await scripts.M1({event:'event',now:()=>pc,skewMs:1000,messages,
     create:(table,title)=>({table,data:{title}}),
     write(a,row){
       const i=rows.length
+      row={...row,id:rows.length}
       rows.push(row)
       messages.unshift({recipient:'C',text:row.data.title,at:now+(i===1?1001:i===2?1:1000)})
       const createdon=i===2||i===3?undefined:i===4?'2026-12-15':'2026-12-15T09:00:00Z'
       const sentAt=pc
       if(i) pc=now
-      return {status:'success',row,createdon,sentAt,replyAt:now}
+      return {status:'success',id:row.id,row,createdon,sentAt,replyAt:now}
     },
     fresh:()=>rows[0],reopen(){},scan:()=>rows,flowEvidence(){}})
   assert.deepEqual(o.delayClocks.slice(0,5),['Microsoft','Microsoft','PC','PC','Microsoft'])
@@ -795,13 +796,14 @@ for(const offset of [-60000,60000,NaN,undefined]) test('6a8 M1 converts dispatch
   const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
   const rows=[],messages=[],pc=100000
   let now=pc
-  const {observations:o}=await scripts.M1({now:()=>now,skewMs:offset,messages,
+  const {observations:o}=await scripts.M1({event:'event',now:()=>now,skewMs:offset,messages,
     create:(table,title)=>({table,data:{title}}),
     write(a,row){
       const at=pc+(offset||0)
       messages.push({recipient:'C',text:row.data.title,at:at+30})
+      row={...row,id:rows.length}
       rows.push(row)
-      return {status:'success',row,sentAt:pc,...(rows.length%2?{createdon:new Date(at).toISOString()}:{})}
+      return {status:'success',id:row.id,row,sentAt:pc,...(rows.length%2?{createdon:new Date(at).toISOString()}:{})}
     },
     fresh:()=>rows[0],deliver(){now+=30},reopen(){},scan:()=>rows,flowEvidence(){}})
   const measured=Number.isFinite(offset)
@@ -816,16 +818,17 @@ test('6a10 M1 intersects all messages once, retaining an inclusive constraint be
   const batch=async(last,whole=false)=>{
     const messages=[],rows=[]
     let pc=10000
-    const {observations}=await scripts.M1({now:()=>pc,skewMs:{low:0,high:1000},messages,
+    const {observations}=await scripts.M1({event:'event',now:()=>pc,skewMs:{low:0,high:1000},messages,
       create:(table,title)=>({table,data:{title}}),
       write(a,row){
         const sentAt=pc
+        row={...row,id:rows.length}
         rows.push(row)
         pc+=1000
         const at=sentAt+(whole?1200:rows.length===151?1000+last:300)
         messages.push({recipient:'C',text:row.data.title,at})
         const createdon=whole?new Date(sentAt).toISOString().replace('.000Z','Z'):undefined
-        return {status:'success',row,createdon,sentAt,replyAt:pc}
+        return {status:'success',id:row.id,row,createdon,sentAt,replyAt:pc}
       },
       fresh:()=>rows[0],reopen(){},scan:()=>rows,flowEvidence(){}})
     return observations
@@ -849,12 +852,12 @@ test('6a10 M1 intersects all messages once, retaining an inclusive constraint be
 
 test('6a10 C2 refuses a third reply before looking up its opposite',async()=>{
   const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
-  const row={id:'chosen',owner:'B',data:{title:'chosen'}}
+  const row={table:'item',id:'chosen',owner:'B',data:{title:'chosen'}}
   const replies=[{},{},{id:'chosen',status:'success'}]
   const lookups=[]
   replies.at=index=>{lookups.push(index);return Array.prototype.at.call(replies,index)}
   await assert.rejects(scripts.C2({
-    chosen:()=>row.id,create:()=>row,write:()=>({status:'success',row,id:row.id}),
+    item:'item',chosen:parts=>parts[0]==='trial'?row.id:'next',create:()=>row,write:()=>({status:'success',row,id:row.id}),
     scan:()=>[row],fresh:()=>row,race:()=>replies
   }),{code:'ROW'})
   assert.deepEqual(lookups,[])
@@ -877,11 +880,11 @@ test('6a10 V1 refuses a negative position before reading the seed list',async()=
 
 test('6a11 C1 uses the later saved version in both orders and labels reply bounds',async()=>{
   const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
-  let now=0,row,reverse,wrong
+  let now=0,row,reverse,wrong,serial=0
   const x={day:'day',capabilities:{conditional:true},now:()=>++now,
     create:(table,title)=>({table,data:{title}}),
     write(a,cmd){
-      const saved={id:1,data:cmd.data,version:(row?.version??0)+1}
+      const saved={table:cmd.table,id:cmd.id??++serial,data:cmd.data,version:(row?.version??0)+1}
       if(wrong&&cmd.action==='change') saved.data={...cmd.data,title:a==='B'?'C':'B'}
       row=saved
       return {status:'success',row:saved,id:saved.id}
@@ -942,14 +945,15 @@ test('6a13 a creation stamp narrows the clock for every PC delay',async()=>{
   const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
   const rows=[],messages=[]
   let pc=10000
-  const {observations:o}=await scripts.M1({now:()=>pc,skewMs:{low:0,high:1000},messages,
+  const {observations:o}=await scripts.M1({event:'event',now:()=>pc,skewMs:{low:0,high:1000},messages,
     create:(table,title)=>({table,data:{title}}),
     write(a,row){
       const sentAt=pc
+      row={...row,id:rows.length}
       rows.push(row)
       messages.push({recipient:'C',text:row.data.title,at:pc+1200})
       pc+=100
-      return {status:'success',row,sentAt,replyAt:pc,
+      return {status:'success',id:row.id,row,sentAt,replyAt:pc,
         createdon:rows.length===1?new Date(sentAt+500).toISOString():undefined}
     },
     deliver(){pc+=2000},fresh:()=>rows[0],reopen(){},scan:()=>rows,flowEvidence(){}})
@@ -987,4 +991,171 @@ test('6a13 a failed flow and its failed switch-off are both reported',async()=>{
   })
   assert.match(lines.at(-2),/^FAILED SENT_UNCONFIRMED B /)
   assert.match(lines.at(-1),/^FAILED HIS_CLICK C .*switch-off/i)
+})
+
+async function practiceHarness(){
+  const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
+  const {makePage}=await import(pathToFileURL(base+'page.mjs'))
+  const source=Object.fromEntries(['index.html','driver.mjs','tries.mjs','live.mjs','data.mjs','page.mjs','timing.mjs'].map(name=>[name,read('@'+name)]))
+  return {scripts,makePage,source}
+}
+
+test('6a14 an invalid harness account retains the pairing refusal',async()=>{
+  const {scripts,makePage,source}=await practiceHarness()
+  const r=await simulate({makePage,source,scripts:{...scripts,G1(){
+    throw Object.assign(Error('private'),{code:'PAIRING',letter:'other'})
+  }}})
+  assert.equal(r.code,'PAIRING')
+  assert.equal(r.letter??'A','A')
+})
+
+test('6a14 a failed record keeps carried time and count, even with two later errors',async()=>{
+  let saved,attempted=false
+  const lines=[]
+  await joinedRefusal('SENT_UNCONFIRMED',w=>{
+    w.log=line=>lines.push(line)
+    const record=w.record
+    w.record=row=>{
+      if(row.id!=='C3') return record(row)
+      attempted=true
+      throw Error('private disk details')
+    }
+    w.scripts={...w.scripts,C3(){
+      saved=()=>w.store.get('driver')
+      throw Object.assign(new Refusal('SENT_UNCONFIRMED','B'),{switchOffFailure:new Refusal('HIS_CLICK','C')})
+    }}
+  })
+  assert.ok(attempted&&saved().calls>0&&saved().duration>0)
+  assert.match(lines.at(-3),/^FAILED SENT_UNCONFIRMED B 4 /)
+  assert.match(lines.at(-2),/^FAILED HIS_CLICK C 4 /)
+  assert.match(lines.at(-1),/^FAILED INTERNAL A 4 /)
+  assert.doesNotMatch(lines.join(' '),/private disk/)
+})
+
+test('6a14 a failed checkpoint keeps the successful result visible',async()=>{
+  const lines=[]
+  await joinedRefusal('INTERNAL',w=>{
+    w.log=line=>lines.push(line)
+    const put=w.store.put.bind(w.store)
+    w.store.put=(key,value)=>{
+      if(key==='driver'&&value.steps.includes('G1')) throw Error('private checkpoint')
+      return put(key,value)
+    }
+  })
+  assert.match(lines.at(-2),/^DONE OK A 1 /)
+  assert.match(lines.at(-1),/^FAILED INTERNAL A 1 /)
+})
+
+test('6a14 an admin failure reading the directory for B is labelled A',async()=>{
+  const {liveReads}=await import('./limits-live.mjs')
+  const {sample}=await import('./limits-live-standin.mjs')
+  const w=prepare(sample()),io=liveReads(w)
+  await io.firstLook()
+  await approve(w)
+  const {beforeKey,complete}=await import('./limits-guard-live.mjs')
+  w.store.put('cBefore',{settings:beforeKey(complete(w)),added:false})
+  const ask=w.ask.bind(w)
+  w.ask=(a,key,...rest)=>{
+    if(key==='systemusers') throw new Refusal('FORM')
+    return ask(a,key,...rest)
+  }
+  await assert.rejects(io.session('B'),{code:'FORM',letter:'A'})
+})
+
+test('6a14 G1 rejects a changed reply differing from the fresh row',async()=>{
+  const {scripts,makePage,source}=await practiceHarness()
+  const r=await simulate({source,makePage,until:'G1',scripts:{...scripts,G1:x=>scripts.G1({...x,async write(a,cmd){
+    const reply=await x.write(a,cmd)
+    if(cmd.action==='change') reply.row.data.title='different'
+    return reply
+  }})}})
+  assert.deepEqual([r.code,r.letter],['ROW','B'])
+})
+test('6a14 C3 rejects a repeated child identity even with the right titles',async()=>{
+  const {scripts,makePage,source}=await practiceHarness()
+  const r=await simulate({source,makePage,until:'C3',scripts:{...scripts,C3:(x,f)=>scripts.C3({...x,async scan(a,t,p){
+    const rows=await x.scan(a,t,p)
+    if(t===x.event&&p==='group good') rows[1].id=rows[0].id
+    return rows
+  }},f)}})
+  assert.deepEqual([r.code,r.letter],['ROW','C'])
+})
+
+test('6a14 missing directory record in the admin read while checking B',async()=>{
+  const {liveReads}=await import('./limits-live.mjs')
+  const {sample}=await import('./limits-live-standin.mjs')
+  const {beforeKey,complete}=await import('./limits-guard-live.mjs')
+  const w=prepare(sample()),io=liveReads(w)
+  await io.firstLook()
+  w.store.put('cBefore',{settings:beforeKey(complete(w)),added:false})
+  w.replies.systemusers.value.pop()
+  await assert.rejects(io.session('B'),{code:'BINDING_MISMATCH',letter:'A'})
+})
+
+test('6a14 C1 cannot credit two separate new days with the same identity',async()=>{
+  const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
+  let now=0,row
+  const x={day:'day',capabilities:{conditional:true},now:()=>++now,
+    create:(table,title)=>({table,action:'create',data:{title}}),
+    write(a,cmd){
+      row={table:'day',id:1,data:cmd.data,version:(row?.version??0)+1}
+      return {status:'success',row,id:row.id}
+    },
+    fresh:()=>row,read:()=>({status:'success',row}),
+    async race(order,read,save) {
+      const before=await Promise.all(order.map(read))
+      return Promise.all(order.map((a,i)=>save(a,before[i])))
+    }}
+  await assert.rejects(scripts.C1(x),{code:'ROW',letter:'A'})
+})
+test('6a14 extra lines preserve the count even for a sign-in stop',async()=>{
+  const {scripts,makePage,source}=await practiceHarness()
+  const r=await simulate({makePage,source,scripts:{...scripts,G1(){
+    throw Object.assign(new Refusal('ROW','B'),{switchOffFailure:new Refusal('DATA_SIGNIN_NEEDED','C')})
+  }}})
+  assert.match(r.cleanupLine,/^FAILED DATA_SIGNIN_NEEDED C 1 results\//)
+})
+
+test('6a14 attribution for an invalid date returned by C',async()=>{
+  const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
+  await assert.rejects(scripts.T1({time:()=>({day:'invalid'}),dateIn:()=>''}),{code:'ROW',letter:'C'})
+})
+
+test('6a14 attribution for a changed admin read in the G1 refusal control',async()=>{
+  const {scripts,makePage,source}=await practiceHarness()
+  const r=await simulate({source,makePage,until:'G1',scripts:{...scripts,G1:x=>scripts.G1({...x,async probe(...args){
+    const e=await x.probe(...args)
+    e.after=null
+    return e
+  }})}})
+  assert.equal(r.code,'ROW')
+  assert.equal(r.letter,'A')
+})
+
+test('6a14 P2 keeps the submitted copy when a read object is reused',async()=>{
+  const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
+  const rows=[]
+  await assert.rejects(scripts.P2({event:'event',create:(table,title)=>({table,data:{title}}),
+    write(a,cmd){
+      if(cmd.action){
+        rows[0].data.title='rewritten'
+        return {status:'privilege'}
+      }
+      const row={...cmd,id:rows.length}
+      rows.push(row)
+      return {status:'success',id:row.id,row}
+    },
+    fresh:(a,t,id)=>rows[id]}),{code:'ROW',letter:'A'})
+})
+
+test('6a14 attribution of an unmeasured page interval keeps both raw readings',async()=>{
+  const {makePage}=await import(pathToFileURL(base+'page.mjs'))
+  const values=[10,20,11,30],events=[]
+  const page=makePage({letter:'B',pin:pagePin(await approve(world()),'B',app.id),
+    observe:()=>pair('B'),enable(){},now:()=>values.shift(),log:event=>events.push(event)})
+  await page.start()
+  await page.call('read',()=>null)
+  await page.call('read',()=>null)
+  assert.equal(events[1].elapsed,'unmeasured')
+  assert.deepEqual(events[1].readings,[11,30])
 })

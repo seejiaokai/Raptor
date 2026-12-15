@@ -24,14 +24,15 @@ test('M1: a fast PC cannot move the collection deadline forward',async()=>{
   }}
   policy.dataSignin(page,values.url)
   await policy.database(page,fixtures.WhoAmI,'WhoAmI')
-  const {observations:o}=await scripts.M1({
+  const {observations:o}=await scripts.M1({event:'event',
     now:()=>pc,skewMs:policy.skew(),messages,
     create:(table,title)=>({table,data:{title}}),
     write(a,row){
+      row={...row,id:rows.length}
       rows.push(row)
       const at=server+(rows.length===151?30000:1000)
       messages.push({recipient:'C',text:row.data.title,at})
-      return {status:'success',row,sentAt:pc,createdon:new Date(pc-ahead).toISOString()}
+      return {status:'success',id:row.id,row,sentAt:pc,createdon:new Date(pc-ahead).toISOString()}
     },
     deliver(){pc+=2000},fresh:()=>rows[0],scan:()=>rows,reopen(){},flowEvidence(){}
   })

@@ -50,14 +50,15 @@ async function m1(skewMs, arrive, createdon) {
   const collected = start + 151 * step
   let pc = start
   const rows = [], messages = []
-  const r = await scripts.M1({ now: () => pc, skewMs, messages,
+  const r = await scripts.M1({event:'event', now: () => pc, skewMs, messages,
     create: (table, title) => ({ table, data: { title } }),
     write(a, row) {
       const sentAt = pc, i = rows.length
+      row={...row,id:rows.length}
       rows.push(row)
       messages.push({ recipient: 'C', text: row.data.title, at: arrive(sentAt, i, collected) })
       pc += step
-      return { status: 'success', row, sentAt, replyAt: pc, createdon: createdon?.(sentAt) }
+      return { status: 'success', id:row.id,row, sentAt, replyAt: pc, createdon: createdon?.(sentAt) }
     },
     fresh: () => rows[0], reopen() {}, scan: () => rows, flowEvidence() {} })
   assert.equal(pc, collected, 'control: collection is where the helper says')

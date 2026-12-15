@@ -128,7 +128,7 @@ test('FIX3F-4 M1 gives a delivery time from the reply the live practice page giv
     now += 1000
     const createdon = new Date(now).toISOString().replace('.000', '')
     driver.noteDispatch(a)
-    return { success: true, data: { ...c.data, talon_eventid: id(now % 100000), createdon,
+    return { success: true, data: { ...c.data, talon_eventid: id(100+rows.length), createdon,
       versionnumber: 1, _createdby_value: pair(a).user, _ownerid_value: pair(a).user, _talon_dayid_value: id(20) } }
   } })
   await driver.begin('M1')

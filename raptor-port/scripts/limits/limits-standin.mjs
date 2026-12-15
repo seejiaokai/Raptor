@@ -189,6 +189,9 @@ async function profile(w,a) {
 
 export async function simulate({scripts,makePage,source,join,offset=0,skewMs=offset,fault,until,interruptRemoval=false,trace,record=()=>{}}) {
   const w=world()
+  const harnessRoot='D:/raptor-work/398-db-limits/harness-src/'
+  const {timing,prove,groupProof}=await import(pathToFileURL(harnessRoot+'tries.mjs'))
+  Object.assign(w,{timing,prove,groupProof})
   const live={app:w.inventory,table:[],role:[],flow:[],connection:[],publisher:[],solution:[],plugin:[],sharing:[]}
   const pages={},enabled={},guards={},views={},assigned={B:[],C:[]}
   w.clock={skewMs}
@@ -519,6 +522,7 @@ export async function simulate({scripts,makePage,source,join,offset=0,skewMs=off
   })
   const limits={cap:20000,remaining:25000}
   const room=()=>fault==='low room'?1:limits.remaining
+  const seeded=[]
   async function seed(size){
     off()
     const last=sizes.at(-1)??0
@@ -527,12 +531,12 @@ export async function simulate({scripts,makePage,source,join,offset=0,skewMs=off
     const before=room()
     await guards.A.write('V1','seed rows',rows,()=>{
       const ids=rows.map(r=>apply('A',r).id)
+      rows.forEach((row,i)=>seeded.push({table:item,id:ids.at(i),data:payload(row)}))
       limits.remaining-=rows.length
       return {ids}
     })
     sizes.push(size)
-    return {before,after:room(),rate,records:[...records.values()]
-      .filter(r=>r.table===item&&r.data.title.startsWith('seed ')).map(r=>({id:r.id,data:payload(r)}))}
+    return {before,after:room(),rate,records:copy(seeded)}
   }
   const api=()=>({day,item,event,create,write,read,fresh,reopen,grouped,scan,seed,probe,checkProbe,flowEvidence,
     async pageOf(view,token){

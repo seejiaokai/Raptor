@@ -3,7 +3,7 @@
 // from the browser so abandoning requires neither settings nor a network.
 import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
-import { recordBinding,recordData,recordMaker,need,digest,fingerprint,Refusal,firstSettings,current,tables } from './limits-lib.mjs'
+import { after,recordBinding,recordData,recordMaker,need,digest,fingerprint,Refusal,firstSettings,current,tables } from './limits-lib.mjs'
 import { rows,shape,matchRequest,pageRows } from './limits-shapes.mjs'
 import { approvedList,beforeKey,beforeRequired,complete,hostKind,browserSource,readPolicy } from './limits-guard-live.mjs'
 import { evidence } from './limits-privacy.mjs'
@@ -253,8 +253,9 @@ export function liveReads(source) {
     if(io.clock.skewMs===undefined) io.clock.skewMs=source.skew?.(letter)??NaN
     const people=await ask('A','systemusers',v)
     const own=people.filter(x=>x.azureactivedirectoryobjectid?.toLowerCase()===directory.toLowerCase())
-    matches(own.length===1&&!own[0].isdisabled&&own[0].systemuserid.toLowerCase()===ids.user.toLowerCase()&&
-      people.filter(x=>x.systemuserid.toLowerCase()===ids.user.toLowerCase()).length===1,letter)
+    matches(own.length===1&&!own[0].isdisabled&&
+      people.filter(x=>x.systemuserid.toLowerCase()===own[0].systemuserid.toLowerCase()).length===1,'A')
+    matches(own[0].systemuserid.toLowerCase()===ids.user.toLowerCase(),letter)
     const result={...s,...ids,url:v.LT_ORG_URL}
     if(letter==='A') established=structuredClone(result)
     return result
@@ -281,7 +282,8 @@ export function liveReads(source) {
       }
     }
     const value=(reading.get(letter)??Promise.resolve()).then(start).catch(error=>{
-      if(error instanceof Refusal) error.letter??=letter
+      // Attribute each queued read before returning to another account.
+      if(error instanceof Refusal&&!users.includes(error.letter)) throw Object.assign(new Refusal(error.code),error,{letter,cause:error})
       throw error
     })
     reading.set(letter,value.then(()=>{},()=>{}))
@@ -812,26 +814,19 @@ async function command(argv) {
   const io=liveIO(diskInputs(store),profiles)
   io.signinOption(flags.length?waitForOwner:undefined)
   const {openProfile,removeMade}=await import('./limits-guard.mjs')
-  const close=async()=>{
-    let first
+  const closeFailures=[]
+  io.closeFailures=closeFailures
+  const close=async(final=false)=>{
+    const first=closeFailures.length
     for(const a of ['A','B','C']) {
-      try {await profileAt(io,a)?.close()}
-      catch(error) {first??={error,letter:a}}
-      finally {profiles.delete(a)}
+      const handle=profileAt(io,a)
+      if(!handle) continue
+      const error=await after(()=>handle.close(),a)
+      profiles.delete(a)
+      if(error) closeFailures.push(error)
     }
-    if(!first) return
-    const {error,letter}=first
-    // Never replace an in-flight refusal. A close required before local
-    // removal still stops that operation immediately.
-    if(refused) return log(outcome('FAILED',error instanceof Refusal?error.code:'INTERNAL',letter))
-    if(!completed) {
-      if(error instanceof Refusal) error.letter??=letter
-      throw error
-    }
-    // Direct callers receive the original error. Only this dispatcher can
-    // supply a completed outcome for the command line to print alongside it.
-    const failure=Object.isExtensible(error)&&!('completion' in error)?error:new Error('INTERNAL')
-    throw Object.assign(failure,{completion:{source:command,completed,letter}})
+    // Removal can proceed only once every open profile has closed.
+    if(!final&&closeFailures.length>first) throw closeFailures.splice(first,1).at(0)
   }
   const {run,publishingRunner}=await import('./limits-send.mjs')
   if(op==='send'||op==='round') {
@@ -947,7 +942,7 @@ async function command(argv) {
         const driver=await driverIO(io,change)
         const result=await round(driver,false)
         const status=result.status??(result.code==='OK'?'DONE':result.failed||result.code==='SENT_UNCONFIRMED'?'FAILED':'STOPPED')
-        return {status,code:result.code,cleanupLine:result.cleanupLine,line:result.line??outcome(status,result.code,result.letter,result.results?.length)}
+        return {status,code:result.code,count:result.results?.length??0,cleanupLines:result.cleanupLines,line:result.line??outcome(status,result.code,result.letter,result.results?.length)}
       }
     }
     return {status:'DONE',code:'OK'}
@@ -958,7 +953,22 @@ async function command(argv) {
   } catch(error) {
     refused=true
     throw error
-  } finally {await close()}
+  } finally {
+    await close(true)
+    if(closeFailures.length) {
+      if(refused) {
+        for(const error of closeFailures) log(outcome('FAILED',error.code,error.letter,0,true))
+      } else {
+        // Direct callers still receive the original exception. Keep the
+        // printable outcome separate, even for a frozen exception.
+        const first=closeFailures.at(0),raw=first.cause
+        const failure=raw&&typeof raw==='object'?raw:first
+        command.completions??=new WeakMap()
+        command.completions.set(failure,{completed,closeFailures})
+        throw failure
+      }
+    }
+  }
 }
 if(import.meta.main) {
   const [op,letter]=process.argv.slice(2)
@@ -967,13 +977,15 @@ if(import.meta.main) {
     if(result.line) log(result.line)
     else if(!result.code||!['send','kit','round'].includes(process.argv.at(2))||['propose','partial'].includes(process.argv.at(3)))
       log(outcome(result.status,result.code??'OK',result.letter??account))
-    if(result.cleanupLine) log(result.cleanupLine)
+    for(const line of result.cleanupLines??[]) log(line)
     process.exitCode=result.status==='DONE'?0:1
   }
   Promise.resolve().then(()=>command(process.argv.slice(2))).then(print).catch(e=>{
-    if(e.completion?.source===command) {
-      print(e.completion.completed)
-      log(outcome('FAILED',e instanceof Refusal?e.code:'INTERNAL',e.completion.letter))
+    const completion=command.completions?.get(e)
+    if(completion) {
+      print(completion.completed)
+      for(const error of completion.closeFailures)
+        log(outcome('FAILED',error.code,error.letter,completion.completed.count,true))
     }
     else if(process.argv.at(2)==='remove'&&e.code==='NO_BINDING') log('STOPPED NO_BINDING. Use abandon-local for the test profiles only.')
     else if(e instanceof Refusal&&e.code==='ROUTE_CLOSED'&&e.line) log('STOPPED '+e.line)

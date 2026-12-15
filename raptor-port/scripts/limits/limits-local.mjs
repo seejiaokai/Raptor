@@ -268,7 +268,7 @@ export function diskInputs(store) {
   }
   const profilesLocal=profileFolders(store)
   const root=dirname(stores.get(store))
-  return {store,profilesLocal,madeHere:profilesLocal.madeHere,realpath:realpathSync.native,now:Date.now,
+  return {store,profilesLocal,madeHere:profilesLocal.madeHere,realpath:realpathSync.native,now:()=>Math.floor(performance.timeOrigin+performance.now()),
     get sitting(){return store.get('console')?.sitting},
     get paths(){return {project:fileURLToPath(new URL('../../../',import.meta.url)),
       hosting:store.get('console')?.hosting,source:join(root,'harness-src'),stage:join(root,'harness'),tools:join(root,'kit-run')}},
@@ -410,9 +410,13 @@ export async function loadTries(io) {
   need(source.clean&&source.local&&review.head===source.head&&review.digest===
     fingerprint(Object.entries(source.files).sort().map(([k,data])=>[k,digest(data)])),'SOURCE_CHANGED')
   const file=join(io.paths.source,'tries.mjs')
-  const {'tries.mjs':reviewed}=source.files
-  need(realpathSync.native(file)===file&&digest(readFileSync(file))===digest(reviewed),'SOURCE_CHANGED')
-  const {scripts}=await import(pathToFileURL(file).href)
-  need(digest(readFileSync(file))===digest(reviewed),'SOURCE_CHANGED')
+  const {'tries.mjs':reviewed,'timing.mjs':clockSource}=source.files
+  const clockFile=join(io.paths.source,'timing.mjs')
+  const verify=()=>need(realpathSync.native(file)===file&&digest(readFileSync(file))===digest(reviewed)&&
+    clockSource&&realpathSync.native(clockFile)===clockFile&&digest(readFileSync(clockFile))===digest(clockSource),'SOURCE_CHANGED')
+  verify()
+  const {scripts,timing,prove,groupProof}=await import(pathToFileURL(file).href)
+  verify()
+  Object.assign(io,{timing,prove,groupProof})
   return scripts
 }

@@ -19,15 +19,16 @@ async function measure(fraction,delay=0) {
   await p.database(page,fixtures.WhoAmI,'WhoAmI')
   pc=Date.parse('2026-12-15T09:00:05Z')
   const rows=[],messages=[]
-  const {observations:o}=await scripts.M1({now:w.now,skewMs:p.skew(),messages,
+  const {observations:o}=await scripts.M1({event:'event',now:w.now,skewMs:p.skew(),messages,
     create:(table,title)=>({table,data:{title}}),
     write(a,row){
       const sentAt=pc
       messages.push({recipient:'C',text:row.data.title,at:sentAt+delay})
+      row={...row,id:rows.length}
       rows.push(row)
       pc+=1000
       const createdon=delay?new Date(sentAt).toISOString():undefined
-      return {status:'success',row,sentAt,replyAt:pc,createdon}
+      return {status:'success',id:row.id,row,sentAt,replyAt:pc,createdon}
     },
     fresh:()=>rows[0],deliver(){pc+=delay},reopen(){},scan:()=>rows,flowEvidence(){}})
   return o
@@ -72,16 +73,17 @@ test('6a9 same clock shift for all 151 saves, including mixed sources',async()=>
   for(const mode of ['dispatch','mixed','early','late']) {
     const rows=[],messages=[]
     let pc=10000
-    const {observations:o}=await scripts.M1({now:()=>pc,skewMs:{low:-900,high:100},messages,
+    const {observations:o}=await scripts.M1({event:'event',now:()=>pc,skewMs:{low:-900,high:100},messages,
       create:(table,title)=>({table,data:{title}}),
       write(a,row){
         const sentAt=pc
+        row={...row,id:rows.length}
         rows.push(row)
         const exact=mode==='mixed'&&rows.length===1
         const delay=exact?2200:mode==='early'?-901:mode==='late'?3100:2000
         messages.unshift({recipient:'C',text:row.data.title,at:pc+delay})
         pc+=3000
-        return {status:'success',row,sentAt,createdon:exact?new Date(sentAt).toISOString():undefined}
+        return {status:'success',id:row.id,row,sentAt,createdon:exact?new Date(sentAt).toISOString():undefined}
       },
       fresh:()=>rows[0],reopen(){},scan:()=>rows,flowEvidence:(active,actor,[m])=>m.text})
     assert.deepEqual(o.evidence,rows.map(r=>r.data.title))
@@ -104,12 +106,13 @@ test('6a9 same clock shift for all 151 saves, including mixed sources',async()=>
 
 test('6a10 equal Microsoft timestamps cannot prove a positive delay',async()=>{
   const rows=[],messages=[],pc=10000
-  const {observations:o}=await scripts.M1({now:()=>pc,skewMs:{low:-900,high:100},messages,
+  const {observations:o}=await scripts.M1({event:'event',now:()=>pc,skewMs:{low:-900,high:100},messages,
     create:(table,title)=>({table,data:{title}}),
     write(a,row){
+      row={...row,id:rows.length}
       rows.push(row)
       messages.push({recipient:'C',text:row.data.title,at:pc})
-      return {status:'success',row,createdon:new Date(pc).toISOString()}
+      return {status:'success',id:row.id,row,createdon:new Date(pc).toISOString()}
     },
     fresh:()=>rows[0],reopen(){},scan:()=>rows,flowEvidence(){}})
   assert.deepEqual(o.delays,Array(151).fill('unmeasured'))

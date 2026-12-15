@@ -25,14 +25,15 @@ async function timing(offset,delay) {
   assert.deepEqual(p.skew(),{low:offset,high:offset+1000},'keep the first sample')
   pc=start
   const rows=[],messages=[]
-  const r=await scripts.M1({now:w.now,skewMs:p.skew(),messages,
+  const r=await scripts.M1({event:'event',now:w.now,skewMs:p.skew(),messages,
     create:(table,title)=>({table,data:{title}}),
     write(a,row){
+      row={...row,id:rows.length}
       rows.push(row)
       const saved=pc+offset
       messages.push({recipient:'C',text:row.data.title,at:saved+delay})
       pc+=1000
-      return {status:'success',row,createdon:new Date(saved).toISOString()}
+      return {status:'success',id:row.id,row,createdon:new Date(saved).toISOString()}
     },
     fresh:()=>rows[0],deliver(){pc+=2000},
     reopen(){},scan:()=>rows,flowEvidence(){}})

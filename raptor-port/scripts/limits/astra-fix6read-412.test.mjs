@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {after} from './limits-lib.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
@@ -7,15 +8,16 @@ import {scripts} from 'file:///D:/raptor-work/398-db-limits/harness-src/tries.mj
 test('M1 needs one possible clock difference for the batch',async()=>{
   let pc=10000
   const rows=[],messages=[]
-  const {observations:o}=await scripts.M1({
+  const {observations:o}=await scripts.M1({event:'event',
     now:()=>pc,skewMs:{low:0,high:1000},messages,
     create:(table,title)=>({table,data:{title}}),
     write(a,row){
       const sentAt=pc
+      row={...row,id:rows.length}
       rows.push(row)
       messages.push({recipient:'C',text:row.data.title,at:pc+(rows.length===1?100:900)})
       pc+=100
-      return {status:'success',row,sentAt,replyAt:pc}
+      return {status:'success',id:row.id,row,sentAt,replyAt:pc}
     },
     fresh:()=>rows[0],reopen(){},scan:()=>rows,flowEvidence(){}
   })
@@ -41,7 +43,7 @@ for(const [op,arg] of [['send','check'],['kit','make']])
     const body=src.slice(src.indexOf('async function command(argv)'),src.indexOf('if(import.meta.main)'))
       .replaceAll('await import(','await fixture(')
     const command=runInNewContext('('+body+')',{
-      visits:[],personalSteps:[],need:assert.ok,matches:assert.ok,
+      after,visits:[],personalSteps:[],need:assert.ok,matches:assert.ok,
       practiceStore:()=>({get:noop}),diskInputs:noop,liveIO:()=>io,
       current:()=>({accounts:{A:{user:1}},destination:{organisation:2}}),
       profileAt:(_,a)=>opened&&a==='A'?handle:undefined,

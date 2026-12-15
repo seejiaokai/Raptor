@@ -1,7 +1,7 @@
 // All driver traffic passes through this context, including a lost C4 reply.
 // The recognised wire forms are deliberately narrow. A new one needs its
 // own made-up capture and refusal tests before it can pass.
-import { getCallSites, isDeepStrictEqual as equal } from 'node:util'
+import { types, getCallSites, isDeepStrictEqual as equal } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'node:net'
 import { channel,checkQuestion,fresh,lifetime,listenReadings,loopback,match,order,random,signed,verify } from './limits-readings.mjs'
@@ -11,7 +11,7 @@ import { parseAst } from 'rolldown/parseAst'
 import { permissionTable } from './limits-perms.mjs'
 import { authorizedFlow, flowsOff } from './limits-flows.mjs'
 import { GUID } from '../pa-publish-lib.mjs'
-import { checkPairing, current, fingerprint, need, Refusal, recordBinding, tables, parseLimitsPrivate, gateOf,
+import { after,checkPairing, current, fingerprint, need, Refusal, recordBinding, tables, parseLimitsPrivate, gateOf,
   connectionId,groups,kinds,same,checkedInventory,remember,recordLocal,installPending } from './limits-lib.mjs'
 import { recorder, tries, canonical } from './limits-privacy.mjs'
 import { limitedLeave, hostKind, states, difference } from './limits-guard-live.mjs'
@@ -50,7 +50,13 @@ function protectPrototypes(holder) {
       if(typeof original!=='function') continue
       saved.set(key,original)
       Object.defineProperty(p,key,{...descriptor,value:function(...args){
-        if(blocked.has(this)) return refuseLocked(this)
+        // Do not ask a proxy for its prototype. This cannot identify a
+        // separate object containing copied private handles, or a method
+        // saved before attachment. The source checks still apply.
+        for(let receiver=this;receiver!=null;receiver=Object.getPrototypeOf(receiver)) {
+          if(types.isProxy(receiver)) throw new Refusal('UNROUTED')
+          if(blocked.has(receiver)) return refuseLocked(receiver)
+        }
         return Reflect.apply(original,this,args)
       }})
     }
@@ -99,14 +105,17 @@ export function checkNonDriver(text) {
     createTextNode append findIndex onInterrupt stringify create fresh checkProbe rate chosen race read
     compareSave compareFlow grouped scan flowEvidence permissionWalk time dateIn seed pageOf burst identity
     reduce replace toISOString isFinite format has add at from reverse encode digest replaceAll fromCharCode`.split(/\s+/))
-  const driverCalls=new Set(['Date.parse','Math.floor','Math.min','Math.max','Object.hasOwn','Number.isInteger','store.lock','io.raceRelease','io.resumeRate','io.retryChange'])
+  const driverCalls=new Set(['Date.parse','Math.floor','Math.min','Math.max','Object.hasOwn','Number.isInteger','store.lock','io.raceRelease','io.resumeRate','io.retryChange',
+    'Array.isArray','timing.clock','timing.elapsed','timing.delivery','io.timing.clock',
+    'io.timing.elapsed','io.timing.total','io.prove','undo.forEach','extra.unshift'])
   // Limit the new non-browser calls to the exact inputs the harness uses.
   const rehearsalCalls=new Set(['recordBinding(waiting)','recordBinding(progress)',
     'recordData(row)','recordMaker(r)','structuredClone(value)',
-    'range(m.at-start-upper,m.at-start-lower)','range(lo,hi)','range(arrival-sentAt-upper,arrival-sentAt-lower)',
-    'range(Math.max(maxLow,last-upper),Math.max(maxHigh,last-lower))',
-    'range(Math.max(0,last-first,maxLow-minHigh,maxLow-(first-lower),last-upper-minHigh),widest)'])
-  const direct=new Set(`recoverRole remember resumeRole validation joined fingerprint batch has checkpoint awaitBatch captureSaves one requirePractice publish publishPath state approvedPush send removalReady captureStart firstRun capture boot Boolean String add allOff baseline btoa call change checkPairing checkPermissionTable
+    'range(arrival-start.raw-upper,arrival-start.raw-lower)','range(lo,hi)',
+    'range(Math.max(0,narrow),wide)',
+    'range(Math.max(maxL,maxB-upper),Math.max(...windows.map(w=>Math.min(w.H,w.a-lower))))'])
+  const direct=new Set(`accepted copy submit matchesWrite prove groupProof deleted identity raceWins scan make
+    tick finite stamp extremes after recoverRole remember resumeRole validation joined fingerprint batch has checkpoint awaitBatch captureSaves one requirePractice publish publishPath state approvedPush send removalReady captureStart firstRun capture boot Boolean String add allOff baseline btoa call change checkPairing checkPermissionTable
     checkProbe checkRoleState checkSwitch cmd compete connectFlow consoleInputs consoleRun control createSet current
     discover diskKit done enable equal erase fileURLToPath flowsOff fn groupReady installFlow interrupt kind log
     losses makePage mark milestone mount must need now observe ok other outcome pair permissionTable privateStore
@@ -176,7 +185,11 @@ export async function openProfile(io,letter,folder) {
     localFolder(io,folder)
     await instance.attach(context)
     return keepProfile(io,letter,context,instance)
-  } catch(e) { await context.close(); throw e }
+  } catch(e) {
+    const closing=await after(()=>context.close(),letter)
+    if(closing) io.closeFailures?.push(closing)
+    throw e
+  }
 }
 const allowedIds=values=>new Set(values.filter(id=>GUID.test(id)).map(id=>id.replaceAll('-','').toLowerCase()))
 function cleanIds(data,allowed,pins) {
@@ -208,7 +221,7 @@ function declaredRows(op,t) {
   return [parent,...children]
 }
 function practice(io,pins,letter,op,t) {
-  const need=(ok,code)=>profileCheck(ok,code,letter)
+  const need=(ok,code,account=letter)=>profileCheck(ok,code,account)
   need(t.letter===letter,'ACCOUNT')
   need(tries.includes(t.try) && equal(io.active(letter),t) && Array.isArray(t.rows) &&
     t.rows.length && fingerprint(t.rows)===t.digest,'ROW')
@@ -409,7 +422,7 @@ export function guard(io,letter) {
 }
 const profileCheck=need
 function createGuard(io,letter,policy) {
-  const need=(ok,code)=>profileCheck(ok,code,letter)
+  const need=(ok,code,account=letter)=>profileCheck(ok,code,account)
   need(['A','B','C'].includes(letter),'ACCOUNT')
   const hosts={...io.hosts}
   const standIn=io.standIn===true
@@ -1579,6 +1592,8 @@ export function structure(name,text) {
     if(n.type==='FunctionDeclaration') owner=n.id?.name
     if(n.type==='Property'&&n.method) owner=n.key.name
     const reject=()=>bad.add(text.slice(0,n.start).split('\n').length)
+    if((n.type==='ImportSpecifier'||n.type==='ExportSpecifier')&&
+      [n.imported,n.local,n.exported].some(key=>key&&key.type!=='Identifier')) reject()
     if(n.type==='Identifier'&&runners.has(n.name)&&!runnerUse(n,parent,grandparent,owner)) reject()
     if(restricted&&n.type) {
       bindings(n,id=>{
@@ -1651,7 +1666,7 @@ export function structure(name,text) {
       const builtin=typeof from==='string'&&from.startsWith('node:')&&from.slice(5)
       const example=offline&&(['assert/strict','events','fs','http','path','os','url'].includes(builtin)||
         ['./fixtures.mjs','./limits-live-standin.mjs'].includes(from)||
-        ["import(pathToFileURL(base+'data.mjs'))","import(pathToFileURL(base+'live.mjs'))"].includes(code(n)))
+        ["import(pathToFileURL(harnessRoot+'tries.mjs'))","import(pathToFileURL(base+'data.mjs'))","import(pathToFileURL(base+'live.mjs'))"].includes(code(n)))
       if(!local&&from!=='node:util'&&!example&&!builtins[name]?.includes(builtin)&&!dependencies[name]?.includes(from)&&
         !(name==='limits-local.mjs'&&owner==='loadTries'&&code(n)==='import(pathToFileURL(file).href)')&&
         !(adapter&&from==='@microsoft/power-apps/app')) reject()

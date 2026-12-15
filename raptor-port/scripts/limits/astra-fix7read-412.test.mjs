@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import {boxed} from './limits-kit-fixture.mjs'
-import {need} from './limits-lib.mjs'
+import {after,need} from './limits-lib.mjs'
 import {keepProfile,readPolicy,makerReadings,profileAt} from './limits-guard-live.mjs'
 import {lifetime} from './limits-readings.mjs'
 
@@ -13,7 +13,7 @@ function dispatcher(io,extra) {
     .replaceAll('await import(','await fixture(')
   const noop=()=>{}
   return runInNewContext('('+body+')',{
-    visits:['bind'],personalSteps:[],need,matches:assert.ok,
+    after,visits:['bind'],personalSteps:[],need,matches:assert.ok,
     practiceStore:()=>io.store,diskInputs:noop,liveIO:()=>io,
     current:()=>({accounts:{A:{user:1}},destination:{organisation:2}}),
     fixture:()=>({}),profileAt,localRemoval:()=>({}),checkMaker:noop,

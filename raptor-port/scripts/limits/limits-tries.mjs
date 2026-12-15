@@ -1,7 +1,7 @@
 // The driver owns the order. None of the thirteen buttons grants permission
 // to skip the milestone, a role switch, or a fresh read after reopening.
 import { isDeepStrictEqual as equal } from 'node:util'
-import { checkPairing,current,need,releaseRace,tables,Refusal } from './limits-lib.mjs'
+import { after,checkPairing,current,need,releaseRace,tables,Refusal } from './limits-lib.mjs'
 import { checkPermissionTable,permissionTable,approximate,checkProbe,checkRoleState,
   checkSwitch,groupReady,singles,roleControls } from './limits-perms.mjs'
 import { flowsOff,installFlow,runFlow,captureStart,firstRun } from './limits-flows.mjs'
@@ -152,7 +152,9 @@ export async function recoverRole(io,live,role) {
 
 export async function round(io,print=true) {
   const result={started:[],milestone:[],results:[]}
-  const {store}=io
+  const {store}=io,extra=[]
+  let completedTry=false
+  const tick=io.timing.clock()
   const mark=async name=>{
     result.milestone.push(name)
     await io.record({step:name})
@@ -173,7 +175,11 @@ export async function round(io,print=true) {
     const latest=await io.inventoryNow()
     if(calls!==undefined) {
       progress.calls=carried+io.count()-calls
-      progress.duration=duration+(io.now()-start)
+      const value=io.timing.total(duration,io.timing.elapsed(start,tick(io.now())))
+      if(value==='unmeasured') {
+        delete progress.duration
+        progress.unmeasured=true
+      } else progress.duration=value
     }
     progress.inventory=fingerprint(latest)
     const {app,sharing,...fixed}=latest
@@ -335,6 +341,15 @@ export async function round(io,print=true) {
           const want=depth==='all'||depth==='own'&&a===owner?'allowed':'refused'
           const e=await io.probe(a,table,op,owner,op==='read')
           if(op==='read') need(e.direct,'NOT_SHOWN',a)
+          if(op==='read'||e.reply.status!=='success') need(equal(e.after,e.before),'ROW','A')
+          else {
+            const command=op==='delete'?{action:op,table,id:e.id}:e.want
+            const entry={command,id:e.id}
+            io.prove([entry],[e.reply.row],a)
+            entry.row=e.reply.row
+            io.prove([entry],[e.after],'A')
+            io.prove([entry],[e.reopened.row],a)
+          }
           ok(checkProbe(op,want,e),a)
           proofs.push({role,actor:a,table,owner,op,want,...(role==='basic'?{label:approximate}:{})})
         }
@@ -353,7 +368,7 @@ export async function round(io,print=true) {
     if(live&&id==='V1') io.resumeRate?.(result.results.find(x=>x.id==='G1')?.observations)
     result.started.push(id)
     const api=io.api(id)
-    const context={...api,permissionWalk,race:(...args)=>compete(io,...args)}
+    const context={...api,tick,permissionWalk,race:(...args)=>compete(io,...args)}
     const run=async active=>{
       try {
         const procedures=io.scripts
@@ -365,7 +380,11 @@ export async function round(io,print=true) {
       catch(e){
         if(id==='C3'&&e?.code==='INCONCLUSIVE')
           return {verdict:'not tested',path:'grouped save',observations:{code:'INCONCLUSIVE'}}
-        if(e?.code==='ROW') throw new Refusal('ROW',e.letter)
+        if(e?.code==='ROW') {
+          const failure=new Refusal('ROW',e.letter)
+          if(e.switchOffFailure) failure.switchOffFailure=e.switchOffFailure
+          throw failure
+        }
         throw e
       }
     }
@@ -396,51 +415,74 @@ export async function round(io,print=true) {
       if(sheet.kind==='data') await connectFlow(io,id)
     }
     await allOff()
-    return runFlow(service,sheet,run)
+    return runFlow(service,sheet,run,(value,error)=>{error.completedTry=value})
   }
   try {
     ok(checkPermissionTable(plan).code)
     await milestone()
     need(result.milestone.length===(live?10:8),'INCOMPLETE')
     for(const id of attempts.slice(result.results.length)){
-      start=io.now()
+      start=tick(io.now())
       calls=io.count()
       carried=progress.calls??0
-      duration=progress.duration??0
-      need(Number.isSafeInteger(carried)&&carried>=0&&Number.isSafeInteger(duration)&&duration>=0,'STATE_MISMATCH')
-      let attempt
+      duration=progress.unmeasured?'unmeasured':progress.duration??0
+      need(Number.isSafeInteger(carried)&&carried>=0&&
+        (progress.unmeasured===true||progress.duration===undefined||Number.isSafeInteger(duration)&&duration>0),'STATE_MISMATCH')
+      let attempt,failure
       try {attempt=await tryOne(id)}
       catch(e) {
-        if(e?.code!=='ROW'&&e?.code!=='SENT_UNCONFIRMED') throw e
-        const failed=tryRecord(id,'none',{verdict:'not shown',status:'FAILED',observations:{code:e.code},
-          duration:duration+(io.now()-start),count:carried+io.count()-calls,...(plan.tries[id].roles.includes('basic')?{label:approximate}:{}),scope:practiceScope})
-        result.results.push(failed)
-        await io.record(failed)
-        // Consume both measurements without advancing past a failed try or
-        // replacing the last checked inventory with a new one.
-        if(live&&progress.calls!==undefined) {
-          const previousCheckpoint=store.get('driver')
-          delete previousCheckpoint.calls
-          delete previousCheckpoint.duration
-          store.put('driver',previousCheckpoint)
+        if(e?.completedTry) {
+          attempt=e.completedTry
+          extra.push({error:e,note:' Flow switch-off still required.'})
+        } else {
+          if(e?.code!=='ROW'&&e?.code!=='SENT_UNCONFIRMED') throw e
+          failure=new Refusal(e.code,e.letter)
+          failure.status='FAILED'
+          failure.cause=e
+          if(e.switchOffFailure) failure.switchOffFailure=e.switchOffFailure
+          attempt={path:'none',verdict:'not shown',status:'FAILED',observations:{code:e.code}}
         }
-        const failure=new Refusal(e.code,e.letter)
-        if(e.switchOffFailure) failure.switchOffFailure=e.switchOffFailure
-        if(e.switchOffOwed) failure.switchOffOwed=true
-        failure.cause=e
-        failure.status='FAILED'
-        throw failure
       }
       const {path,...row}=attempt
-      const basic=plan.tries[id].roles.includes('basic')
-      const detail={...tryRecord(id,path,row),duration:duration+(io.now()-start),count:carried+io.count()-calls,
-        ...(basic?{label:approximate}:{}),scope:practiceScope}
+      const detail=tryRecord(id,path,{...row,...(plan.tries[id].roles.includes('basic')?{label:approximate}:{}),scope:practiceScope})
       result.results.push(detail)
-      await io.record(detail)
-      calls=undefined
-      delete progress.calls
-      delete progress.duration
-      await checkpoint(id)
+      const measurement=await after(()=>{
+        const end=tick(io.now())
+        const value=io.timing.total(duration,io.timing.elapsed(start,end))
+        if(value==='unmeasured') detail.observations={...detail.observations,durationReadings:[start.raw,end.raw],duration:value}
+        else detail.duration=value
+        detail.count=carried+io.count()-calls
+      })
+      if(measurement) extra.push({error:measurement,note:' Measurements incomplete.'})
+      const recording=await after(()=>io.record(detail))
+      if(recording) extra.push({error:recording,note:' Result still needs recording.'})
+      else {
+        calls=undefined
+        // On failure keep the last checked inventory and the current
+        // step. Remove only the measurements we actually recorded.
+        const clear=await after(()=>{
+          if(live&&progress.calls!==undefined) {
+            const previousCheckpoint=store.get('driver')
+            delete previousCheckpoint.calls
+            delete previousCheckpoint.duration
+            delete previousCheckpoint.unmeasured
+            store.put('driver',previousCheckpoint)
+          }
+          delete progress.calls
+          delete progress.duration
+          delete progress.unmeasured
+        })
+        if(clear) extra.push({error:clear,note:' Carried measurements still need clearing.'})
+        if(!failure&&!extra.length) {
+          const saving=await after(()=>checkpoint(id))
+          if(saving) extra.push({error:saving,note:' Checkpoint still needs saving.'})
+        }
+      }
+      if(failure) throw failure
+      if(extra.length) {
+        completedTry=true
+        throw extra.at(0).error
+      }
     }
     result.report=report(result.results.map(({observations,...publicRow})=>
       publicRow.id==='M1'?{...publicRow,successiveSaves:observations.successiveSaves,burst:observations.burst}:publicRow))
@@ -453,26 +495,36 @@ export async function round(io,print=true) {
     }
     result.code='OK'
   } catch(e){
-    result.code=e instanceof Refusal||e?.code==='PAIRING'?e.code:'INTERNAL'
-    if(e.status==='FAILED'||result.code==='SENT_UNCONFIRMED') result.failed=true
-    else if(e.status==='STOPPED'||live&&['DATA_SIGNIN_NEEDED','AWAIT_READ','NOT_APPROVED','HIS_CLICK',
+    result.code=e instanceof Refusal||e?.code==='PAIRING'||e?.code==='ROW'?e.code:'INTERNAL'
+    if(e?.status==='FAILED'||result.code==='SENT_UNCONFIRMED') result.failed=true
+    else if(e?.status==='STOPPED'||live&&['DATA_SIGNIN_NEEDED','AWAIT_READ','NOT_APPROVED','HIS_CLICK',
       'ROUTE_NO_SWITCH','ROUTE_CLOSED'].includes(result.code)) result.stopped=true
-    if(e.letter) result.letter=e.letter
-    const cleanup=e.switchOffFailure
-    if(cleanup instanceof Refusal)
-      result.cleanupLine=outcome('FAILED',cleanup.code,cleanup.letter)+' Flow switch-off still required.'
-    if(e.connectionUnconfirmed) result.notice='The connection could not be confirmed. Stop and tell the owner.'
-    if(e.code==='ROUTE_CLOSED'&&e.line) result.notice='The route record is incomplete or contradicts the answer.'
-    if(e.switchOffOwed) result.notice=(result.notice?result.notice+' ':'')+'Flow switch-off still required.'
-    io.failure?.(e)
+    if(['A','B','C'].includes(e?.letter)) result.letter=e.letter
+    if(e?.switchOffFailure instanceof Refusal)
+      extra.unshift({error:e.switchOffFailure,note:' Flow switch-off still required.'})
+    if(e?.connectionUnconfirmed) result.notice='The connection could not be confirmed. Stop and tell the owner.'
+    if(e?.code==='ROUTE_CLOSED'&&e.line) result.notice='The route record is incomplete or contradicts the answer.'
+    if(e?.switchOffOwed&&!completedTry) result.notice=(result.notice?result.notice+' ':'')+'Flow switch-off still required.'
+    const reporting=await after(()=>io.failure?.(e))
+    if(reporting) extra.push({error:reporting,note:' Failure report incomplete.'})
     const openPages=io.pages
-    for(const p of Object.values(openPages)) p.interrupt()
+    for(const [a,p] of Object.entries(openPages)) {
+      const error=await after(()=>p.interrupt(),a)
+      if(error) extra.push({error,note:' Interruption still required.'})
+    }
   }
   const status=result.code==='OK'?'DONE':result.failed||result.milestone.length&&!result.stopped?'FAILED':'STOPPED'
-  const line=outcome(status,result.code,result.letter??'A',result.results.length)+(result.notice?' '+result.notice:'')
+  const count=result.results.length
+  const line=completedTry?outcome('DONE','OK','A',count):
+    outcome(status,result.code,result.letter??'A',count)+(result.notice?' '+result.notice:'')
+  const cleanupLines=extra.map(({error,note})=>outcome('FAILED',error.code,error.letter,count,true)+note)
+  if(cleanupLines.length) {
+    result.cleanupLine=cleanupLines.at(0)
+    result.cleanupLines=cleanupLines
+  }
   if(print) {
     io.log(line)
-    if(result.cleanupLine) io.log(result.cleanupLine)
+    for(const message of cleanupLines) io.log(message)
   }
   else return {...result,status,line}
   return result

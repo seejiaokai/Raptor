@@ -15,16 +15,17 @@ const source=Object.fromEntries(['index.html','driver.mjs','tries.mjs','live.mjs
 test('M1 two creation seconds require incompatible clock differences',async()=>{
   const rows=[],messages=[]
   let pc=10900
-  const {observations:o}=await scripts.M1({
+  const {observations:o}=await scripts.M1({event:'event',
     messages,now:()=>pc,skewMs:{low:0,high:1000},
     create:(table,title)=>({table,data:{title}}),
     write(a,row){
       const sentAt=pc
       const createdon=['1970-01-01T00:00:10Z','1970-01-01T00:00:12Z'][rows.length]
+      row={...row,id:rows.length}
       rows.push(row)
       messages.push({recipient:'C',text:row.data.title,at:pc+1100})
       pc+=100
-      return {status:'success',row,sentAt,replyAt:sentAt+50,createdon}
+      return {status:'success',id:row.id,row,sentAt,replyAt:sentAt+50,createdon}
     },
     fresh:()=>rows[0],reopen(){},scan:()=>rows,deliver(){pc+=2000},flowEvidence(){}
   })

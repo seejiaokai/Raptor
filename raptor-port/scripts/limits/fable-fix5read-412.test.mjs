@@ -142,15 +142,16 @@ async function timing(part) {
   p.dataSignin(page, values.url)
   await p.database(page, fixtures.WhoAmI, 'WhoAmI')
   const rows = [], messages = []
-  const r = await scripts.M1({ now: w.now, skewMs: p.skew(), messages,
+  const r = await scripts.M1({event:'event', now: w.now, skewMs: p.skew(), messages,
     create: (table, title) => ({ table, data: { title } }),
     write(a, row) {
+      row={...row,id:rows.length}
       rows.push(row)
       const saved = pc
       // The message arrives 400 ms after its save; the reply 100 ms after; collection 500 ms after the last reply.
       messages.push({ recipient: 'C', text: row.data.title, at: saved + 400 })
       pc += 100
-      return { status: 'success', row, createdon: new Date(Math.floor(saved / 1000) * 1000).toISOString() }
+      return { status: 'success', id:row.id,row, createdon: new Date(Math.floor(saved / 1000) * 1000).toISOString() }
     },
     fresh: () => rows[0], deliver() { pc += 500 },
     reopen() {}, scan: () => rows, flowEvidence() {} })

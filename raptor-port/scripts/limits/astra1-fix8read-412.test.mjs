@@ -17,16 +17,17 @@ const run=(id,fn)=>simulate({source,makePage,until:id,scripts:{...scripts,[id]:f
 test('M1 creation cannot precede every possible dispatch',async()=>{
   const rows=[],messages=[]
   let pc=10000
-  const {observations:o}=await scripts.M1({
+  const {observations:o}=await scripts.M1({event:'event',
     now:()=>pc,skewMs:{low:0,high:1000},messages,
     create:(table,title)=>({table,data:{title}}),
     write(a,row){
       const sentAt=pc
+      row={...row,id:rows.length}
       rows.push(row)
       messages.push({recipient:'C',text:row.data.title,at:pc+100})
       const createdon=new Date(pc-(rows.length===1?3000:0)).toISOString()
       pc+=200
-      return {status:'success',row,sentAt,replyAt:pc,createdon}
+      return {status:'success',id:row.id,row,sentAt,replyAt:pc,createdon}
     },
     fresh:()=>rows[0],scan:()=>rows,reopen(){},flowEvidence(){}
   })

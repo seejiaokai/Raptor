@@ -32,14 +32,15 @@ test('C3 keeps an unconfirmed send when recording it fails',async()=>{
 test('M1 one offset limits the spread to one reply window',async()=>{
   let pc=10000
   const rows=[],messages=[]
-  const {observations:o}=await scripts.M1({now:()=>pc,skewMs:{low:0,high:1000},messages,
+  const {observations:o}=await scripts.M1({event:'event',now:()=>pc,skewMs:{low:0,high:1000},messages,
     create:(table,title)=>({table,data:{title}}),
     write(a,row){
       const sentAt=pc,createdon=new Date(pc).toISOString().replace('.000Z','Z')
+      row={...row,id:rows.length}
       rows.push(row)
       messages.push({recipient:'C',text:row.data.title,at:pc+2000})
       pc+=1000
-      return {status:'success',row,createdon,sentAt,replyAt:sentAt+100}
+      return {status:'success',id:row.id,row,createdon,sentAt,replyAt:sentAt+100}
     },
     deliver(){pc+=2000},fresh:()=>rows[0],scan:()=>rows,reopen(){},flowEvidence(){}})
   assert.deepEqual(o.inconsistentSaves,[])
