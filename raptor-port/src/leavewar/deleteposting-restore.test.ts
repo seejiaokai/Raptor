@@ -210,6 +210,21 @@ describe('Redo of a war approval after his posting out is set', () => {
     expect(warDays('bane')).toEqual([])
   })
 
+  it('D1545 D4069 — Redo carries approved leave over a refusal after the Delete posting is set', () => {
+    setCell('bane', BEFORE, 'LL'); approve('bane', BEFORE)
+    setCell('bane', AFTER, 'OL')
+    expect(decideRequests([line('bane', AFTER, 'refused')])[0]!.kind).toBe('done')
+    expect(moveCells([{ personId: 'bane', date: BEFORE }], 4)).toBe('moved')
+    expect(warDays('bane')).toEqual(['Jul 20'])
+    expect(globalUndo().ok).toBe(true)
+    expect(req('bane', AFTER).state).toBe('refused')
+    post()
+    const redo = globalRedo()
+    expect(redo.ok, redo.reason).toBe(true)
+    expect(warDays('bane')).toEqual(['Jul 20'])
+    expect(recordsAt('bane', AFTER)).toEqual([])
+  })
+
   it('a move of his approved leave adds no days: its Redo goes back after the posting is set (as the live Move would)', () => {
     setCell('bane', BEFORE, 'LL'); approve('bane', BEFORE)
     expect(moveCells([{ personId: 'bane', date: BEFORE }], 1)).toBe('moved')
@@ -224,6 +239,21 @@ describe('Redo of a war approval after his posting out is set', () => {
 /* THE SCENARIO DESIGNER'S S1 AND F1 (1 Nov 26): the same day's two halves in one step — his refused morning approved, his
    approved afternoon sent back — must not pass as "the day already held leave" */
 describe('one step: his refused morning approved and his afternoon of the same day sent back', () => {
+  it('D4069 — a refused AM really approved in exchange for a PM is no Move', () => {
+    setCell('bane', AFTER, 'LL*')
+    const [pm] = decideRequests([line('bane', AFTER, 'approved')])
+    if (pm?.kind !== 'done') throw Error('PM was not approved')
+    setCell('bane', AFTER, '*LL')
+    expect(decideRequests([line('bane', AFTER, 'refused')])[0]!.kind).toBe('done')
+    expect(req('bane', AFTER).state).toBe('refused')
+    const pair = decideRequests([line('bane', AFTER, 'approved'), { personId: 'bane', to: 'pending', parts: pm.parts }])
+    expect(pair.map(o => o.kind)).toEqual(['done', 'done'])
+    expect(globalUndo().ok).toBe(true)
+    post()
+    expect(globalRedo().reason).toMatch(REFUSED)
+    expect(req('bane', AFTER)).toMatchObject({ code: '*LL', state: 'refused' })
+  })
+
   it('Undo, the Delete posting set, Redo: refused — the morning is not approved', () => {
     setCell('bane', AFTER, 'LL*')
     const [a] = decideRequests([line('bane', AFTER, 'approved')])

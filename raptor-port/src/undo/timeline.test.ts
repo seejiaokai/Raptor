@@ -42,6 +42,42 @@ function edit(storeKey: any, scope: Scope, mutate: () => void, actor: Actor = A(
   return commitAs(cmd, { actor, origin: 'user' })
 }
 
+describe('only the requested Undo step', () => {
+  it('a mismatch takes nothing and leaves the newer step available', () => {
+    const s = makeStore('S', 'settings')
+    registerUndoStore(s.store, ['settings']); setCutoverModules(['settings'])
+    edit(s.store, { module: 'settings' }, () => s.set('x', { v: 1 }))
+    const first = _timelineEntries()[0]!.seq
+    edit(s.store, { module: 'settings' }, () => s.set('x', { v: 2 }))
+    expect(globalUndo(first)).toEqual({ ok: false })
+    expect(s.get('x')).toEqual({ v: 2 })
+    expect(globalUndo().ok).toBe(true)
+    expect(s.get('x')).toEqual({ v: 1 })
+  })
+
+  it('a match undoes the step as usual and allows Redo', () => {
+    const s = makeStore('S', 'settings')
+    registerUndoStore(s.store, ['settings']); setCutoverModules(['settings'])
+    edit(s.store, { module: 'settings' }, () => s.set('x', { v: 1 }))
+    expect(globalUndo(_timelineEntries()[0]!.seq).ok).toBe(true)
+    expect(s.get('x')).toBeUndefined()
+    expect(globalRedo().ok).toBe(true)
+    expect(s.get('x')).toEqual({ v: 1 })
+  })
+
+  it('D4093 leaves another page’s conflict words unchanged', () => {
+    const s = makeStore('S', 'settings')
+    registerUndoStore(s.store, ['settings']); setCutoverModules(['settings'])
+    setUndoHooks({ currentActor: () => A('admin', 'boss'), nameOf: a => a.personId ?? null })
+    edit(s.store, { module: 'settings' }, () => s.set('x', { v: 1 }))
+    commitAs({ type: 'test.put', scope: { module: 'settings' }, apply: txn => {
+      txn.enlist(s.store); s.set('x', { v: 2 })
+    } }, { actor: A('admin', 'Hex'), origin: 'remote' })
+    expect(globalUndo().reason).toBe('Hex changed this after your action — it can’t be undone now.')
+    expect(s.get('x')).toEqual({ v: 2 })
+  })
+})
+
 describe('basic undo / redo', () => {
   it('undoes an edit back to its prior value and redoes it forward', () => {
     const s = makeStore('S', 'settings'); s.set('x', { v: 1 })

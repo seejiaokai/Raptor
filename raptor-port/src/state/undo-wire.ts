@@ -27,12 +27,12 @@ import { deletedRestoreProblem, postingRestoreProblem } from './person-delete'
 import {
   installUndo, registerUndoStore, setCutoverModules, setUndoHooks, setDescribeNames,
 } from '../undo'
-import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, outOfBandWords, globalUndo, globalRedo, type PendingLanding } from '../undo/timeline'
+import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, outOfBandWords, changedByWords, globalUndo, globalRedo, type PendingLanding } from '../undo/timeline'
 import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
 import { refuse, saidNote, UNSAID, closeOpen, askDiscardAt, closeWarWork, type DiscardWhich } from './guard'
 import type { RecordCtx, UndoEntry } from '../undo/types'
 import type { Change } from '../command'
-import { deferEffect, deriveActor } from '../command'
+import { commandStream, deferEffect, deriveActor } from '../command'
 import { setRecordKeyHook } from '../command/commit'
 import { weekOf, dayKeyOf, recordKeyIn, stampOf } from '../undo/derive'
 import { todayIso } from './units'
@@ -50,13 +50,13 @@ import { PEOPLE } from '../engine/people'
 import { parseVerId, dayIso } from '../engine/verid'
 import { lwStore, LW_COLLS, rawState, selectWar, focusDay, bumpLwHistEpoch, restoreBlocker } from '../leavewar/state/store'
 import { cellParts } from '../leavewar/state/rows'
-import { restoreAbsencesOf, warNoticesReversed, acctNoticesReversed, warDayRefusal, showWarGrid } from '../leavewar/sync'
+import { leaveReplacements, restoreAbsencesOf, warNoticesReversed, acctNoticesReversed, warDayRefusal, showWarGrid } from '../leavewar/sync'
 import { askApprStep, lwPage } from '../leavewar/ui/lwnav'
-import { warHolding } from '../leavewar/engine'
+import { addedLeaveHours, isLeaveCode, overlaps, requestWin, warHolding, winsOf, wouldClear, type RequestRec, type Win } from '../leavewar/engine'
 import { inputDates, warCounts, type InputRead } from '../leavewar/absences'
 import { DATES, inputCoversDate, isSansAvail, namedOf } from '../engine/inputs'
 import { UNIT_ROW_PREFIXES, GRANT_PFX, UNIT_PFX, UNITPLACE_PFX, PLACE_PFX } from './units-model'
-import { noticeLeftBell, isAcctNotice, isPlanLine, NOTICES, type Notice } from './notices'
+import { noticeDay, noticeLeftBell, isAcctNotice, isPlanLine, NOTICES, type Notice } from './notices'
 import { tellMovesFirst, linesMoved } from './acctlines'
 import { UNIT } from '../engine/unitview'
 import { split, localOf, qualify } from '../storage/unitid'
@@ -148,10 +148,93 @@ function lwLandingOf(entry: UndoEntry, offWar = false): WarLanding | null {
   return changed ?? first
 }
 
+// D4093. All the drafts for a refused Undo or Redo live here.
+function leaveConflictWords(date: string, filing: boolean, who?: string): string {
+  const what = filing
+    ? (who ? `${who} filed leave` : 'Leave was filed')
+    : (who ? `${who} refused a bid` : 'A bid was refused')
+  return `${what} on ${noticeDay(date)} after your action — it can't be undone now.`
+}
+
+const callsignOf = (pid?: string): string | undefined => pid ? PEOPLE[pid]?.cs : undefined
+const requests = (value: unknown): RequestRec[] => Array.isArray(value) ? value.filter(r => r?.kind === 'request') : []
+const liveHours = (bids: RequestRec[]) => bids.filter(r => r.state !== 'refused').map(r => requestWin(r.code))
+
+// Only on a conflict, trace who brought leave to these hours. A remark, a
+// split or an approval of a bid already there adds no hours to this day.
+function leaveWriter(key: string, hours: Win[], since: number): string | undefined {
+  const stream = commandStream()
+  for (let i = stream.length - 1; i >= 0; i--) {
+    const env = stream[i]!
+    if (env.seq <= since) break
+    const cell = env.changes.find(c => c.collection === 'lw.cell' && c.id === key && (!env.stamp?.lw || env.stamp.lw === lwUnitNow()))
+    const inputs = env.changes.filter(c => c.collection === 'inputs')
+    if (!cell && !inputs.length) continue
+    const day = leaveReplacements(inputs).days.get(key)
+    const before = [...(day?.before ?? []), ...liveHours(requests(cell?.before))]
+    const after = [...(day?.after ?? []), ...liveHours(requests(cell?.after))]
+    if (addedLeaveHours(after, before).some(w => hours.some(h => overlaps(w, h)))) return callsignOf(env.actor.personId)
+  }
+  return undefined
+}
+
+// Judge the whole step, including changes in the other store. A command
+// closure can write the same row twice. Only its last image will stand.
+function leaveConflict(changes: Change[], since: number, actor?: string): string | null {
+  const cells = new Map<string, Change>(), inputs = new Map<string, Change>()
+  for (const c of changes) {
+    if (c.collection !== 'lw.cell' && c.collection !== 'inputs') continue
+    const rows = c.collection === 'lw.cell' ? cells : inputs
+    const first = rows.get(c.id)
+    rows.set(c.id, first ? { ...c, before: first.before } : c)
+  }
+  if (!cells.size && !inputs.size) return null
+  const rows = [...inputs.values()]
+  const days = leaveReplacements(rows).days
+  const current = restoreAbsencesOf([])
+  let restored: typeof current | undefined
+  let changedBid: string | null = null
+  for (const key of new Set([...cells.keys(), ...days.keys()])) {
+    const { warId, pid, date } = cellParts(key)
+    const war = rawState().wars.find(w => w.period.id === warId)
+    const now = requests(war?.recs[pid]?.[date])
+    const cell = cells.get(key)
+    const before = requests(cell?.before), after = requests(cell?.after)
+    // A newer bid on the same cell is protected by the ordinary record
+    // barrier. Keep it here too, so the more specific refusal wins.
+    const touched = new Set([...before, ...after].map(r => r.id))
+    const result = cell ? [...after, ...now.filter(r => !touched.has(r.id))] : now
+    // On a shared timeline the decision can be a local step of another
+    // person. Pass over the bid he refused just as for a remote decision.
+    for (const r of now) {
+      if (r.state === 'refused' && r.decidedBy && r.decidedBy !== actor &&
+          before.some(b => b.id === r.id && b.state !== 'refused') && !after.some(b => b.id === r.id)) {
+        changedBid = changedByWords(callsignOf(r.decidedBy))
+      }
+    }
+    if (!result.some(r => r.state === 'refused')) continue
+    restored ??= restoreAbsencesOf(rows)
+    const approved = (read: typeof current) => read(pid, date)
+      .filter(c => isLeaveCode(c.code) && (!c.lwU || c.lwU === lwUnitNow())).flatMap(winsOf)
+    const finalHours = [...liveHours(result), ...approved(restored)]
+    const standing = [...liveHours(now), ...approved(current)]
+    for (const bid of wouldClear(result, finalHours)) {
+      const existing = now.find(r => r.id === bid.id && r.state === 'refused')
+      const win = requestWin(bid.code)
+      const clash = finalHours.filter(w => overlaps(w, win)).map(([a, b]): Win => [Math.max(a, win[0]), Math.min(b, win[1])])
+      if (existing) {
+        if (addedLeaveHours(clash, standing).length) return leaveConflictWords(date, false, callsignOf(existing.decidedBy))
+      } else {
+        return leaveConflictWords(date, true, leaveWriter(key, clash, since))
+      }
+    }
+  }
+  return changedBid
+}
+
 /* A credit or notice can change beside an untouched bid. Approvals follows the
    first changed request, even if another cell comes first in the step (D4006). */
 function requestLanding(entry: UndoEntry, dir: 'undo' | 'redo'): WarLanding | null {
-  const requests = (value: unknown) => Array.isArray(value) ? value.filter(r => r.kind === 'request') : []
   let first: WarLanding | null = null, removed: WarLanding | null = null
   const ids: string[] = []
   for (const c of entry.forward) {
@@ -801,14 +884,14 @@ function squadronRefusal(entry: UndoEntry, dir: 'undo' | 'redo'): string | null 
    closes in place is closed quietly once the step is seen taken (`after`: G1-4 part (b)); with none handed, nothing is closed
    after the step. */
 export type UndoAnswer = { entry: UndoEntry; dir: 'undo' | 'redo'; forms: readonly string[]; after?: readonly string[]; at?: unknown }
-type PressBody = { dir: 'undo' | 'redo'; run: () => void; closeForm?: (id: string) => void }
+type PressBody = { dir: 'undo' | 'redo'; run: (onlyStep?: number) => void; closeForm?: (id: string) => void; onlyStep?: number }
 let PRESS: PressBody | null = null
 let ANSWER: (UndoAnswer & { spent: boolean }) | null = null
 /** a press of the one Undo or Redo: its body, handed to the hook for the length of the call */
-export function undoPress(dir: 'undo' | 'redo', run: () => void, closeForm?: (id: string) => void): void {
+export function undoPress(dir: 'undo' | 'redo', run: PressBody['run'], closeForm?: (id: string) => void, onlyStep?: number): void {
   const was = PRESS
-  PRESS = { dir, run, closeForm }
-  try { run() } finally { PRESS = was }
+  PRESS = { dir, run, closeForm, onlyStep }
+  try { run(onlyStep) } finally { PRESS = was }
 }
 /** `fn` run with his answer held — for that call alone */
 export function withAnswer<T>(a: UndoAnswer, fn: () => T): T {
@@ -836,7 +919,7 @@ function askFirst(entry: UndoEntry, dir: 'undo' | 'redo', which: DiscardWhich): 
    the closer the press handed */
 function rerun(a: UndoAnswer, body: PressBody | null): void {
   withAnswer(a, () => {
-    if (body) undoPress(body.dir, body.run, body.closeForm)
+    if (body) undoPress(body.dir, body.run, body.closeForm, body.onlyStep)
     else { if (a.dir === 'undo') globalUndo(); else globalRedo(); notify() }
     const close = body?.closeForm
     if (close && a.after?.length && !!a.entry.undone === (a.dir === 'undo')) for (const id of a.after) close(id)
@@ -1018,6 +1101,7 @@ export function installGlobalUndo(): void {
     reinstallLocks,
     resolvePublishDay,
     postRestore,
+    leaveConflict,
     /* the war's own rules on what a restore may put back — a bid over a medical filed since (W3-F8) */
     /* …and B5 (the change-recording re-test): what a roster or settings restore must re-check — one callsign on the
        roster, the accounts' guards, a man still named somewhere (state/roster-restore.ts) */
@@ -1031,10 +1115,10 @@ export function installGlobalUndo(): void {
       || masterRightRefusal(changes as any)
       /* …and U2's R3 (b): a Plan given or ended by one who may not, asked here too so the gate path agrees */
       || (PLAN_CHECKS && entry && planRestoreStuck(entry, dir) ? outOfBandWords('', () => false) : null)
-      || postingRestoreProblem(changes as any, dir, entry?.scope?.module) || warDayRefusal(changes as any),
+      || postingRestoreProblem(changes as any, dir, entry?.scope?.module, entry?.type) || warDayRefusal(changes as any),
     /* [POST-OUT-OUTCOMES]: a step that would put a deleted man back is passed over, never taken (person-delete.ts) */
     /* the direction and the step's module: a war step's Redo is judged by the leave it adds (person-delete.ts) */
-    deadRefusal: (changes, dir, entry) => deletedRestoreProblem(changes as any, dir, entry?.scope?.module),
+    deadRefusal: (changes, dir, entry) => deletedRestoreProblem(changes as any, dir, entry?.scope?.module, entry?.type),
     /* step K8: an Undo or Redo that would change the squadron in view, asked of the guard before its step (above) */
     squadronRefusal,
     /* D148 — the refusal says who: the callsign he goes by (a rename moves nothing, so it is read live) */

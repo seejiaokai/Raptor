@@ -463,6 +463,21 @@ describe('the narrow read’s finding 2: an Inputs-page edit of his war-approved
 describe('the second narrow read’s finding A: a war move across the posting’s date', () => {
   const postLate = () => { expect(postOut('bane', '2026-07-12', 'delete')).toBe(true); runPoOutcomes(); raptorNotify(); expect((PEOPLE as any).bane.deletedFrom).toBe('2026-07-15') }
   const on = (d: string) => warLeave('bane').some((r: any) => r.date === d)
+  it('D1545 D4069 — Redo carries approved leave onto the refused 13 Jul after the posting ran late', () => {
+    setCell('bane', PAST, 'LL')
+    expect(decideRequests([line('bane', PAST, 'approved')])[0]!.kind).toBe('done')
+    setCell('bane', PAST2, 'OL')
+    expect(decideRequests([line('bane', PAST2, 'refused')])[0]!.kind).toBe('done')
+    expect(moveCells([{ personId: 'bane', date: PAST }], 3)).toBe('moved')
+    expect(globalUndo().ok).toBe(true)
+    expect(req('bane', PAST2).state).toBe('refused')
+    postLate()
+    expect(undoState().canRedo).toBe(true)
+    expect(globalRedo().ok).toBe(true)
+    expect(on('Jul 13')).toBe(true)
+    expect(on('Jul 10')).toBe(false)
+    expect(recordsAt('bane', PAST2)).toEqual([])
+  })
   it('the live door, for comparison: after the posting ran late, his approved 10 Jul moves to 13 Jul', () => {
     setCell('bane', PAST, 'LL'); expect(decideRequests([line('bane', PAST, 'approved')])[0]!.kind).toBe('done')
     postLate()

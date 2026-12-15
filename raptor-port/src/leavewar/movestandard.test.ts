@@ -8,9 +8,9 @@
 // holding approved leave could be moved by no door. The record that can move now travels ALONE — the award, the filed
 // leave, a medical stay where they are — and the day's list picks ONE record by its id (D266). The landing rules are
 // unchanged (D265 (1)): refused whole, with its reason, when a moving record cannot land. Who may move is the store's one
-// rule at every door (D333): the admin; a member on his own row inside the bidding window. A refused bid is a record
-// that can move too, landing undecided — unless a live bid holds its half (it is then history beside a live bid, and
-// moving it would land a second live bid on one half). Scenarios: Fable's list,
+// rule at every door (D333): the admin; a member on his own row inside the bidding window. A refused bid can move too,
+// landing undecided. An overlapping new leave now clears it (D4069), and Undo cannot bring it back underneath (D4093).
+// Scenarios: Fable's list,
 // docs/superpowers/specs/2026-09-27-lw-move-standard-scenarios-fable.md (S1–S8, S27–S32).
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { INPUTS, holds } from '../engine/inputs'
@@ -24,8 +24,12 @@ import {
   setViewer, stayingIn, decideRequestById, absenceDoor, setAbsenceDoor, decidableIn, awardsOnDay,
 } from './state/store'
 import { memoryBackend } from './state/storage'
-import { wireLeaveWarSync } from './sync'
-import { globalUndo } from '../undo'
+import { restoreAbsencesOf, wireLeaveWarSync } from './sync'
+import { clearRecordById } from './state/store'
+import { setMemberTodayForTests } from './engine'
+import { ELOG, elogClear } from '../engine/editlog'
+import { NOTICES, noticesFor, noticeWords } from '../state/notices'
+import { globalRedo, globalUndo } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
 import { installGlobalUndo } from '../state/undo-wire'
 
@@ -195,19 +199,6 @@ describe('a refused bid (the mock-up’s reading, uncorrected — D331)', () => 
     expect(bidsAt('ammo', '2026-02-12')[0]).toMatchObject({ state: 'pending' })
   })
 
-  it('beside a live bid on the same half it is history and stays — the live bid travels (S32)', () => {
-    setCell('ammo', '2026-02-10', '*LL')
-    closeBidding()
-    const refused = bidsAt('ammo', '2026-02-10')[0]!.id
-    expect(decideRequestById('ammo', '2026-02-10', refused, 'refused')).toBe(true)
-    expect(setCell('ammo', '2026-02-10', '*OL')).toBe(true)
-    const m = movableRecords(one('ammo', '2026-02-10'))
-    expect(m).toHaveLength(1)
-    expect(m[0]!.id).not.toBe(refused)
-    expect(moveCells(one('ammo', '2026-02-10'), 2)).toBe('moved')
-    expect(bidsAt('ammo', '2026-02-12').map((r: any) => r.code)).toEqual(['*OL'])
-    expect(bidsAt('ammo', '2026-02-10').map((r: any) => r.id)).toEqual([refused])
-  })
 })
 
 describe('who may move — one rule at every door (D333)', () => {
@@ -305,29 +296,175 @@ describe('FR2 — approved leave landing where a moving bid is leaving (Fable 3,
   })
 })
 
-describe('FR3 — a refused bid beneath approved leave on its half (Fable 2)', () => {
-  const setup = () => {
-    expect(setCell('ammo', '2026-02-10', '*LL')).toBe(true)
-    const refused = bidsAt('ammo', '2026-02-10')[0]!.id
-    expect(decideRequestById('ammo', '2026-02-10', refused, 'refused')).toBe(true)
-    expect(setCell('ammo', '2026-02-10', '*LL')).toBe(true)
-    setBidStates(one('ammo', '2026-02-10'), 'approved')         // the live one — the refused stays as history
-    expect(lwRows('ammo')).toHaveLength(1)
-    expect(bidsAt('ammo', '2026-02-10').map((r: any) => r.id)).toEqual([refused])
-    return refused
+describe('D4093 — FR3 and S32, one timeline across the Inputs page and the war', () => {
+  const p = 'bane', tue = '2026-02-10', mon = '2026-02-09'
+  const as = (id: string | null) => {
+    const member = id === p
+    setSession({ user: id ?? 'ad', role: member ? 'main' : 'admin' })
+    setMe(id); setRole(member ? 'member' : 'admin'); setViewer(id)
   }
-  it('is history and stays — only the leave moves; the landing day holds no bid', () => {
-    const refused = setup()
-    expect(movableRecords(one('ammo', '2026-02-10')).map(m => m.kind)).toEqual(['absence'])
-    expect(moveCells(one('ammo', '2026-02-10'), 2)).toBe('moved')
-    expect(lwRows('ammo').map((r: any) => r.date)).toEqual(['Feb 12'])
-    expect(bidsAt('ammo', '2026-02-12')).toHaveLength(0)
-    expect(bidsAt('ammo', '2026-02-10').map((r: any) => r.id)).toEqual([refused])
+  const hex = () => as('rocky')
+  const saber = () => as('stiff')
+  const ranger = () => as(p)
+  const bids = () => bidsAt(p, tue)
+  const leaves = () => restoreAbsencesOf([])(p, tue).map(c => c.code)
+  const bid = (code = 'LL', day = tue) => {
+    expect(setCell(p, day, code)).toBe(true)
+    return bidsAt(p, day)[0]!.id
+  }
+  const refuse = (id: string) => {
+    hex()
+    expect(decideRequestById(p, tue, id, 'refused')).toBe(true)
+  }
+  const deleteRefusal = () => {
+    ranger()
+    const id = bid()
+    refuse(id)
+    bid('LL', '2026-02-16')
+    expect(clearRecordById(p, tue, id)).toBe(true)
+  }
+  const filed = (type = 'OL', extra = {}) => {
+    expect(file(p, type, 'Feb 10', extra)).toBe(true)
+    return INPUTS[0]!
+  }
+  const remove = (row: typeof INPUTS[number]) => {
+    expect(INPUTS).toContain(row)
+    expect(writeInputs(() => { INPUTS.splice(INPUTS.indexOf(row), 1) })).toBe(true)
+  }
+  const proof = () => {
+    expect(ELOG.rows.some(r => r.sect === 'abs' && r.date === tue && r.lbl.includes('Ranger') && r.lbl.endsWith('refused'))).toBe(true)
+    expect(noticesFor(p).map(noticeWords)).toContainEqual(expect.objectContaining({ day: 'Tue 10 Feb', what: 'LL refused', who: 'Hex' }))
+  }
+  const blocked = (words: string, press = globalUndo) => {
+    const result = press()
+    expect(result.ok).toBe(false)
+    expect(result.reason).toMatch(new RegExp('^' + words + " on Tue 10 Feb after your action — it can't be undone now\\."))
+    proof()
+  }
+  const refusedAlone = () => {
+    expect(leaves()).toEqual([])
+    expect(bids()).toMatchObject([{ state: 'refused', code: 'LL' }])
+  }
+  beforeEach(() => {
+    setMemberTodayForTests('2026-02-01')
+    NOTICES.length = 0
+    elogClear()
   })
-  it('the banner names the refused bid that stays (Astra 3)', () => {
-    setup()
-    const cells = one('ammo', '2026-02-10')
-    expect(stayingIn(cells, movableRecords(cells)).map(s => s.what)).toEqual(['refused'])
+  afterEach(() => setMemberTodayForTests('2000-01-01'))
+
+  it.each(['Inputs', 'bid', 'remark', 'unknown'] as const)('a b l m n — deletion under later leave (%s)', route => {
+    hex()
+    const older = bid('LL', mon)
+    deleteRefusal()
+    ranger()
+    if (route === 'bid') bid('OL')
+    else {
+      if (route === 'unknown') as(null)
+      const row = filed()
+      if (route === 'remark') {
+        saber()
+        expect(writeInputs(() => { row.remarks = 'Trip' })).toBe(true)
+      }
+    }
+    hex()
+    blocked(route === 'unknown' ? 'Leave was filed' : 'Ranger filed leave')
+    expect(leaves()).toEqual(route === 'bid' ? [] : ['OL'])
+    expect(bids()).toMatchObject(route === 'bid' ? [{ code: 'OL', state: 'pending' }] : [])
+    expect(globalUndo().ok).toBe(true)
+    expect(bidsAt(p, '2026-02-16')).toEqual([])
+    expect(bidsAt(p, mon)[0]!.id).toBe(older)
+    proof()
+  })
+
+  it.each([false, true])('c d — own replacement restores just the refusal even after closing (%s)', closed => {
+    ranger()
+    refuse(bid())
+    const before = structuredClone(bids())
+    ranger()
+    bid('OL')
+    expect(bids()).toMatchObject([{ code: 'OL', state: 'pending' }])
+    if (closed) setMemberTodayForTests('2026-02-15')
+    expect(globalUndo().ok).toBe(true)
+    expect(bids()).toEqual(before)
+    proof()
+  })
+
+  it.each(['delete', 'move', 'redo'] as const)('e f h — putting approved OL back over a refusal (%s)', route => {
+    saber()
+    if (route === 'move') {
+      const id = bid('OL')
+      expect(decideRequestById(p, tue, id, 'approved')).toBe(true)
+      expect(moveCells(one(p, tue), 1)).toBe('moved')
+    } else {
+      const row = filed()
+      if (route === 'delete') remove(row)
+      else expect(globalUndo().ok).toBe(true)
+    }
+    ranger()
+    refuse(bid())
+    saber()
+    blocked('Hex refused a bid', route === 'redo' ? globalRedo : globalUndo)
+    refusedAlone()
+    if (route === 'move') expect(lwRows(p).map(r => r.date)).toEqual(['Feb 11'])
+  })
+
+  it('g — his own bid was refused, then his earlier deletion cannot be undone either', () => {
+    ranger()
+    remove(filed())
+    refuse(bid())
+    ranger()
+    expect(globalUndo().reason).toContain('Hex changed this after your action — it can’t be undone now.')
+    refusedAlone()
+    proof()
+    blocked('Hex refused a bid')
+    refusedAlone()
+  })
+
+  it.each(['Undo', 'Redo'])('safety read 1 — %s of a member’s Inputs LL over an admin’s refused LL', direction => {
+    ranger()
+    const row = filed('LL')
+    if (direction === 'Undo') remove(row)
+    else expect(globalUndo().ok).toBe(true)
+    hex()
+    refuse(bid())
+    ranger()
+    blocked('Hex refused a bid', direction === 'Undo' ? globalUndo : globalRedo)
+    refusedAlone()
+    expect(INPUTS).not.toContainEqual(row)
+  })
+
+  it('i — restoring the approved morning leaves a later refused afternoon alone', () => {
+    saber()
+    remove(filed('OL', { allday: false, half: 'am', s: 0, e: 720 }))
+    ranger()
+    refuse(bid('LL*'))
+    saber()
+    expect(globalUndo().ok).toBe(true)
+    expect(leaves()).toEqual(['OL'])
+    expect(bids()).toMatchObject([{ state: 'refused', code: 'LL*' }])
+  })
+
+  it.each([false, true])('j k — names the mover of Monday’s leave, not the placer (approved %s)', approved => {
+    deleteRefusal()
+    ranger()
+    const id = bid('OL', mon)
+    if (approved) {
+      as('ammo')
+      expect(decideRequestById(p, mon, id, 'approved')).toBe(true)
+    }
+    saber()
+    expect(moveCells(one(p, mon), 1)).toBe('moved')
+    hex()
+    blocked('Saber filed leave')
+    expect(bidsAt(p, mon)).toEqual([])
+    expect(leaves()).toEqual(approved ? ['OL'] : [])
+    expect(bids()).toMatchObject(approved ? [] : [{ id, code: 'OL', state: 'pending' }])
+    const cells = one(p, tue)
+    expect(stayingIn(cells, movableRecords(cells))).toEqual([])
+    expect(moveCells(cells, 2)).toBe('moved')
+    expect(bids()).toEqual([])
+    expect(restoreAbsencesOf([])(p, '2026-02-12').map(c => c.code)).toEqual(approved ? ['OL'] : [])
+    expect(bidsAt(p, '2026-02-12')).toMatchObject(approved ? [] : [{ id, code: 'OL' }])
   })
 })
 
@@ -347,17 +484,6 @@ describe('FR3b — the door’s answer at the commit is never thrown away (Fable
   })
 })
 
-describe('FR3 (S32) — the refused bid beside a live one is named as staying (Astra 3)', () => {
-  it('"1 refused bid stays"', () => {
-    setCell('ammo', '2026-02-10', '*LL')
-    closeBidding()
-    const refused = bidsAt('ammo', '2026-02-10')[0]!.id
-    decideRequestById('ammo', '2026-02-10', refused, 'refused')
-    setCell('ammo', '2026-02-10', '*OL')
-    const cells = one('ammo', '2026-02-10')
-    expect(stayingIn(cells, movableRecords(cells)).map(s => s.what)).toEqual(['refused'])
-  })
-})
 
 describe('FR4 — what a Decide over these days would answer (Fable 4, Astra 2 — both, blind)', () => {
   it('counts the days holding something to decide', () => {

@@ -72,6 +72,8 @@ import { saidOf } from './roster-add'
 import { stampChanged, stampWho } from './inputstamp'
 import { deletePersonOnWar, postingOutIds, postingRefusedFrom, postingRestoreWhy, refusedFrom, warIdentityIfHidden } from '../leavewar/sync'
 import { inputDates, takenWindow } from '../leavewar/absences'
+import { overlaps, type Win } from '../leavewar/engine/dayview'
+import { requestWin, type RequestRec } from '../leavewar/engine/warrecs'
 import { HOOKS } from '../engine/hooks'
 import { deferEffect as cmdDeferEffect } from '../command'
 
@@ -324,7 +326,7 @@ function stripOtherCalendars(id: string, cutoff: string): void {
    `postingRestoreProblem`, asked fresh). Moved here whole from `deletedRestoreProblem` (1 Nov 26); what counts as an approval is as its comment says:
    a war step's Redo that adds war-approved days for him overall AND from `from`; an Undo that takes a request of his off the
    war from `from` and writes war-approved leave for him there (the Undo of a send-back). */
-function replaysApproval(changes: any[], dir: 'undo' | 'redo' | undefined, module: string | undefined, id: string, from: string): boolean {
+function replaysApproval(changes: any[], dir: 'undo' | 'redo' | undefined, module: string | undefined, id: string, from: string, type?: string): boolean {
   const lwDays = (row: any): number => (row && row.lw && inInput(row, id) ? inputDates(row).filter(d => d >= from).length : 0)
   /* THE DAYS FROM `from` A REQUEST OF HIS IS TAKEN OFF BY THE STEP — gone from the step altogether, never carried to another
      day (a move carries a bid with its own id). ONE reading for both directions (the fresh code read's finding 1, 1 Nov 26:
@@ -332,16 +334,52 @@ function replaysApproval(changes: any[], dir: 'undo' | 'redo' | undefined, modul
      bid taken off the day it had landed on, beside approved leave written back — refused, though the live Move refuses no
      posting day). */
   const takenDays = (): Set<string> => {
-    const reqsOf = (list: any) => (Array.isArray(list) ? list : []).filter((r: any) => r && r.kind === 'request').map((r: any) => String(r.id))
-    const before = new Map<string, string>(), after = new Set<string>()
+    const reqsOf = (list: unknown): RequestRec[] => Array.isArray(list) ? list.filter(r => r?.kind === 'request') : []
+    const before = new Map<string, { day: string; bid: RequestRec }>(), after = new Set<string>()
+    const landed: { day: string; bid: RequestRec }[] = []
     for (const ch of changes || []) if (ch && ch.collection === 'lw.cell') {
       const parts = String(ch.id || '').split(':')
       if (parts[parts.length - 2] !== id) continue
       const day = parts[parts.length - 1]!
-      for (const r of reqsOf(ch.before)) if (day >= from) before.set(r, day)
-      if (ch.op !== 'delete') for (const r of reqsOf(ch.after)) after.add(r)
+      for (const bid of reqsOf(ch.before)) before.set(bid.id, { day, bid })
+      if (ch.op !== 'delete') for (const bid of reqsOf(ch.after)) {
+        after.add(bid.id)
+        landed.push({ day, bid })
+      }
     }
-    return new Set([...before].filter(([r]) => !after.has(r)).map(([, day]) => day))
+    const removed = [...before.values()].filter(({ day, bid }) => day >= from && !after.has(bid.id))
+    if (dir !== 'redo' || type !== 'lw.move' || !removed.some(r => r.bid.state === 'refused')) return new Set(removed.map(r => r.day))
+
+    // D4069. A move re-files each carried slice with a fresh iid (doorMoveApproved).
+    // Match its original filing, kind and hours. Ignore days still in place, then
+    // require the same number of days, all shifted by the same distance.
+    const carried = new Map<string, Win[]>()
+    const land = (day: string, win: Win) => carried.set(day, [...(carried.get(day) ?? []), win])
+    for (const { day, bid } of landed) {
+      const old = before.get(bid.id)
+      if (old && old.day !== day && bid.state !== 'refused') land(day, requestWin(bid.code))
+    }
+    const filings = new Map<string, { win: Win; lost: Set<string>; gained: Set<string> }>()
+    for (const ch of changes) if (ch?.collection === 'inputs') {
+      for (const side of ['before', 'after'] as const) {
+        const row = ch[side]
+        if (!row?.lw || !inInput(row, id) || (side === 'after' && ch.op === 'delete')) continue
+        const win = takenWindow(row)
+        const key = JSON.stringify([row.lw, row.lwU, row.by, row.at, row.type, win])
+        const part = filings.get(key) ?? { win, lost: new Set<string>(), gained: new Set<string>() }
+        for (const d of inputDates(row)) (side === 'before' ? part.lost : part.gained).add(d)
+        filings.set(key, part)
+      }
+    }
+    for (const { win, lost, gained } of filings.values()) {
+      for (const d of lost) if (gained.delete(d)) lost.delete(d)
+      if (!lost.size || lost.size !== gained.size) continue
+      const a = [...lost].sort(), b = [...gained].sort()
+      const shift = Date.parse(b[0]!) - Date.parse(a[0]!)
+      if (b.every((d, i) => Date.parse(d) - Date.parse(a[i]!) === shift)) for (const d of b) land(d, win)
+    }
+    return new Set(removed.filter(({ day, bid }) => bid.state !== 'refused' ||
+      !carried.get(day)?.some(w => overlaps(w, requestWin(bid.code)))).map(r => r.day))
   }
   if (dir === 'redo') {
     if (module !== 'lw') return false
@@ -404,17 +442,17 @@ function replaysApproval(changes: any[], dir: 'undo' | 'redo' | undefined, modul
    back. The days are the live door's (leavewar/sync.ts postingRefusedFrom); what counts as an approval is
    `replaysApproval`'s, the deleted man's own body: a move, a shortening, a delete or an Inputs-page edit of his leave is no
    approval and passes. (First built for every posting as [LW-POSTED-OUT-RESTORE], 057ca75ab, and reverted under D1541.) */
-export function postingRestoreProblem(changes: any[], dir: 'undo' | 'redo', module?: string): string | null {
+export function postingRestoreProblem(changes: any[], dir: 'undo' | 'redo', module?: string, type?: string): string | null {
   for (const id of postingOutIds()) {
     const from = postingRefusedFrom(id)
     if (!from) continue
-    if (replaysApproval(changes, dir, module, id, from)) return postingRestoreWhy(id, dir)
+    if (replaysApproval(changes, dir, module, id, from, type)) return postingRestoreWhy(id, dir)
   }
   return null
 }
 
 const holds = (v: any, id: string): boolean => { try { return JSON.stringify(v ?? null).includes(`"${id}"`) } catch (_e) { return false } }
-export function deletedRestoreProblem(changes: any[], dir?: 'undo' | 'redo', module?: string): string | null {
+export function deletedRestoreProblem(changes: any[], dir?: 'undo' | 'redo', module?: string, type?: string): string | null {
   const gone = Object.keys(PEOPLE).filter(id => (PEOPLE as any)[id] && (PEOPLE as any)[id].deleted)
   if (!gone.length) return null
   /* the accounts the step would leave — one row per account since [DB-READINESS] group A, phase 4.4: an account row put
@@ -461,7 +499,7 @@ export function deletedRestoreProblem(changes: any[], dir?: 'undo' | 'redo', mod
   for (const id of gone) {
     const from = refusedFrom(id)
     if (from == null) continue
-    if (replaysApproval(changes, dir, module, id, from)) return `${(PEOPLE as any)[id].cs} has been deleted — that change can't be undone`
+    if (replaysApproval(changes, dir, module, id, from, type)) return `${(PEOPLE as any)[id].cs} has been deleted — that change can't be undone`
   }
   for (const ch of changes || []) {
     if (!ch || ch.op !== 'put') continue

@@ -88,6 +88,7 @@ export interface UndoHooks {
   /* (`entry` — the step itself, as deadRefusal has it: a posting out's refusal tells a war step's approval by its module —
      state/person-delete.ts postingRestoreProblem) */
   restoreRefusal?(changes: Change[], dir: 'undo' | 'redo', entry?: UndoEntry): string | null
+  leaveConflict?(changes: Change[], since: number, actor?: string): string | null
   squadronRefusal?(entry: UndoEntry, dir: 'undo' | 'redo'): string | null
   /* [POST-OUT-OUTCOMES] (the plan's Round 2, Astra round-2 2, Fable round-2 1): a step whose restore would put a DELETED
      man back (state/person-delete.ts deletedRestoreProblem) can NEVER be taken — a delete is final — so the dispatcher
@@ -889,6 +890,9 @@ export function outOfBandWords(key: string, by?: (env: CommitEnvelope) => boolea
   const cur = currentActor()
   if (a.personId != null && a.personId === cur.personId) return 'You changed this somewhere else after this action — it can’t be undone now.'
   const nm = hooks.nameOf ? hooks.nameOf(a) : null
+  return changedByWords(nm)
+}
+export function changedByWords(nm?: string | null): string {
   return nm ? `${nm} changed this after your action — it can’t be undone now.` : OUT_OF_BAND
 }
 /* a refusal, and whether it can NEVER pass (a sticky barrier — someone else's, or the app's, change on the same thing):
@@ -906,6 +910,8 @@ function outOfBandConflict(entry: UndoEntry, since: number): Conflict | null {
   return null
 }
 function undoConflictOf(entry: UndoEntry): Conflict | null {
+  const leave = hooks.leaveConflict?.(keptOf(entry, entry.inverse, 'undo'), entry.seq, entry.actor.personId)
+  if (leave) return { text: leave, sticky: true }
   const keys = keySet(entry)
   const oob = outOfBandConflict(entry, entry.seq)
   if (oob) return oob
@@ -943,6 +949,8 @@ function undoConflictOf(entry: UndoEntry): Conflict | null {
 }
 function undoConflict(entry: UndoEntry): string | null { const c = undoConflictOf(entry); return c ? c.text : null }
 function redoConflictOf(entry: UndoEntry): Conflict | null {
+  const leave = hooks.leaveConflict?.(keptOf(entry, entry.forward, 'redo'), entry.undoneSeq ?? entry.seq, entry.actor.personId)
+  if (leave) return { text: leave, sticky: true }
   const keys = keySet(entry)
   /* B6.4 — Redo has a barrier too: a change made by someone else while the step stood undone (Fable 3c-3) */
   const oob = outOfBandConflict(entry, entry.undoneSeq ?? entry.seq)
@@ -1216,9 +1224,10 @@ function refusedFor(entry: UndoEntry, dir: 'undo' | 'redo', reason?: string): st
   return text
 }
 
-export function globalUndo(): UndoResult {
+export function globalUndo(onlyStep?: number): UndoResult {
   if (hooks.tellFirst) hooks.tellFirst()
   const entry = newestUndoable()
+  if (onlyStep !== undefined && entry?.seq !== onlyStep) return { ok: false }
   if (!entry) return { ok: false, reason: nothingToUndoWhy() || 'Nothing to undo.' }
   /* the newest own step of the kind not undone here, if Undo is about to go past it (A2-F3) — read before the apply */
   const passedInelig = LAST_INELIG && LAST_INELIG.seq > entry.seq ? LAST_INELIG : null

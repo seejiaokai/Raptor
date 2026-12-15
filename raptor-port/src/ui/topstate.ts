@@ -457,13 +457,13 @@ const offCaret = (body: () => void) => {
    (state/undo-wire.ts undoPress), so where the hook asks "Discard what you typed?" (his D3413 137 A) Discard runs this very
    body again with his answer — its refusal's note and the page told with it — never the caret's let-go above. All three
    presses come here: the top bar's pair, the board's (ui/SchedBoard.tsx) and the Events window's Undo. */
-const runUndo = (): void => {
+const runUndo = (onlyStep?: number): void => {
   /* (owner D838 + D839, 14 Oct 26: "without undoing" — a reader could not tell whether the undo had been done; this
      press closes the mode and undoes nothing) */
   if (oilUndoBoundary()) { HOOKS.toast('Left OIL Earn without undoing. The next undo would change the day itself.', 'ok'); notify(); return }
   /* (a refusal the guard rail already said under the Undo button — or left unsaid, as while its card stands — is not said
      again: step K8, state/guard.ts saidByGuard; a second note here would move the first off the button, in another face) */
-  const r = globalUndo(); if (r.ok) dropSlide(); else if (r.reason && !saidByGuard(r.reason)) HOOKS.toast(r.reason, 'warn'); notify()
+  const r = globalUndo(onlyStep); if (r.ok) dropSlide(); else if (r.reason && !saidByGuard(r.reason)) HOOKS.toast(r.reason, 'warn'); notify()
 }
 const runRedo = (): void => { const r = globalRedo(); if (r.ok) dropSlide(); else if (r.reason && !saidByGuard(r.reason)) HOOKS.toast(r.reason, 'warn'); notify() }
 /* (after Discard at an Undo or Redo the forms its step closes where they stand are closed quietly first, so none says its own
