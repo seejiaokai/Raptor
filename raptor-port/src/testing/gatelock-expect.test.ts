@@ -90,8 +90,10 @@ describe('manual release', () => {
   it('an old run cannot add a child to a retaken lock', () => {
     const lock = fresh()
     expect(tryTake('a — x', lock, process.pid)).toBe(true)
-    noteChild({ pid: 123 }, lock, process.pid)
-    expect(status(lock)?.owner).toContain('child-pid: 123')
+    // A surely-dead number: a small one like 123 can be a live system process on Linux,
+    // and the live-child refusal then keeps the lock (GitHub's run, 14 Dec 26).
+    noteChild({ pid: 999999998 }, lock, process.pid)
+    expect(status(lock)?.owner).toContain('child-pid: 999999998')
     expect(releaseIfMine(lock)).toBe(true)
     expect(tryTake('b — y', lock, 999999999)).toBe(true)
     const owner = status(lock)!.owner
