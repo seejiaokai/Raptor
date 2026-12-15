@@ -78,6 +78,26 @@ describe('1a — D4069, settling a day’s records', () => {
     expect(grid(list.filter(r => !removed.includes(r)))).toEqual(kept)
   })
 
+  // With overlapping hours a mistaken replacement would take the whole refusal.
+  const live: RequestRec = { id: 'live', kind: 'request', code: '*OL', state: 'pending', placedBy: 'bane', placedAt: 1 }
+  it.each([
+    ['words', [whole, { ...live, remarks: 'new' }]],
+    ['stamps', [whole, { ...live, placedAt: 3 }]],
+    ['order', [live, whole]],
+  ] as const)('changing only %s beside a refusal clears nothing', (_, list) => {
+    const result = settleRefused([whole, live], list)
+    expect(result.removed).toEqual([])
+    expect(result.list).toEqual(list)
+    expect(grid(result.list)).toEqual(['day', 'live'])
+  })
+
+  it('a new refused AM removes the older whole-day refusal in full', () => {
+    const result = settleRefused([whole], [whole, morning])
+    expect(result.removed).toEqual([whole])
+    expect(result.list).toEqual([morning])
+    expect(grid(result.list)).toEqual(['am'])
+  })
+
   it('a newer refusal removes the older one whole, even when the request keeps its id', () => {
     const pending: RequestRec = { id: morning.id, kind: 'request', code: '*LL', state: 'pending' }
     const result = settleRefused([whole, pending], [morning, whole])

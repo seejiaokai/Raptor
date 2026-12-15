@@ -22,7 +22,8 @@ import { globalUndo, globalRedo } from '../undo'
 import { _resetTimeline, verifiedReplay } from '../undo/timeline'
 import { NOTICES } from '../state/notices'
 import { noticeSeenLoad } from '../state/noticeseen'
-import { cmdAuthorize, ownershipViolation, setInputReplayCheck } from '../state/perms'
+import { cmdAuthorize, ownershipViolation, setInputReplayCheck, setStoredRowProbe } from '../state/perms'
+import { Whiteboard } from '../storage/whiteboard'
 import { canBidOn, clearCells, getState, initStore as lwInitStore, lwEditLists, lwHistInit, recordsAt, setBidState, setCell, setPeople, setWarHomeProbe, worldUnit } from './state/store'
 import { memberToday, setMemberTodayForTests, type RequestRec } from './engine'
 import { memoryBackend } from './state/storage'
@@ -82,6 +83,53 @@ describe('1b — D4069, a member replacing a refused bid on a closed day', () =>
   beforeEach(() => { removal = cell([refused], []) })
   const filing = (after = inp(), before: unknown = null) => ({ collection: 'inputs', id: after.iid, op: 'put', before, after })
   const check = (...changes: unknown[]) => ownershipViolation(env(changes, 'inputs.write'))
+
+  const am = req({ id: 'am', code: '*LL', placedBy: 'bane', placedAt: 1 })
+  const refusedPM = { ...refused, code: 'LL*' }
+  const wholeOL = () => filing(inp({ type: 'OL' }))
+  const closed = /a war day not open for bidding/
+
+  it('A3 — whole-day OL may take the pending AM and keep the refused PM unchanged', () => {
+    expect(check(wholeOL(), cell([am, refusedPM], [{ ...refusedPM }]))).toBeNull()
+  })
+
+  it('whole-day OL cannot change the kind of the kept refused PM', () => {
+    expect(check(wholeOL(), cell([am, refusedPM], [{ ...refusedPM, code: 'OL*' }]))).toMatch(closed)
+  })
+
+  it('A2 — whole-day OL cannot add a live bid beside the kept refused PM', () => {
+    const bid = { ...am, id: 'new' }
+    expect(check(wholeOL(), cell([am, refusedPM], [refusedPM, bid]))).toMatch(closed)
+  })
+
+  it('removing a refused bid with leave cannot also add a live bid on a closed day', () => {
+    const bid = req({ id: 'new', placedBy: 'bane', placedAt: Date.now() })
+    expect(check(wholeOL(), cell([refused], [bid]))).toMatch(closed)
+  })
+
+  it('checks the saved whole day again when a shortened before image claims to add PM', () => {
+    const saved = inp({ type: 'OL' })
+    const short = { ...saved, allday: false, half: 'am', s: 0, e: 720 }
+    const change = filing({ ...saved, remarks: 'new' }, short)
+    const dropPM = cell([refusedPM], [])
+    expect(check(change, dropPM)).toBeNull()
+    const wb = new Whiteboard()
+    wb.set('inputs', saved.iid, JSON.stringify(saved))
+    setStoredRowProbe((collection, id) => wb.get(collection, id))
+    try {
+      expect(check(change, dropPM)).toMatch(/a saved record changed.*a war day not open for bidding/)
+    } finally { setStoredRowProbe(null) }
+  })
+
+  it('leave approved on another squadron’s war cannot remove this war’s refused PM', () => {
+    const extend = (lwU: string) => {
+      const leave = inp({ lw: getState().period.id, lwU })
+      return filing(leave, { ...leave, allday: false, half: 'am', s: 0, e: 720 })
+    }
+    const dropPM = cell([refusedPM], [])
+    expect(check(extend(worldUnit()), dropPM)).toBeNull()
+    expect(check(extend('u149'), dropPM)).toMatch(closed)
+  })
 
   it('requires leave added in this command, never a bare removal, a medical or unchanged hours', () => {
     expect(check(removal)).toBeTruthy()
@@ -148,6 +196,16 @@ describe('1b — D4069, a member replacing a refused bid on a closed day', () =>
     expect(reqs('bane', D).map(r => [r.code, r.state]).sort()).toEqual([['*LL', 'pending'], ['LL*', 'refused']])
     return { before, id: reqs('bane', D).find(r => r.state === 'refused')!.id }
   }
+
+  it('A1 — Inputs saves whole-day OL on a closed day, taking pending AM and leaving refused PM intact', () => {
+    const { before, id } = prepare()
+    expect(canBidOn('bane', D)).toBe(false)
+    const kept = structuredClone(before.filter(r => r.id === id))
+    expect(writeInputs(() => { INPUTS.push(inp({ type: 'OL' })) })).toBe(true)
+    expect(INPUTS).toContainEqual(expect.objectContaining({ iid: 'x1', type: 'OL', allday: true }))
+    expect(reqs('bane', D)).toEqual(kept)
+  })
+
   it.each(['whole', 'am', 'pm'] as const)('closed day, pending AM and refused PM — %s OL, Undo and Redo', half => {
     const { before, id } = prepare()
     expect(canBidOn('bane', D)).toBe(false)

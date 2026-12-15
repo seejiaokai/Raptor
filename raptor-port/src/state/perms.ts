@@ -1251,6 +1251,20 @@ function stampForged(env: CommitEnvelope, c: Change, after: unknown, pid: string
   }
   return null
 }
+// The base omits refusals the filing may remove. Keeping one unchanged is lawful
+// too, but a second copy or any edit must still face the closed-day checks.
+function withoutKeptRefusals(before: unknown, base: unknown, after: unknown): unknown {
+  if (!Array.isArray(before) || !Array.isArray(base) || !Array.isArray(after) || before.length === base.length) return after
+  const omitted = new Map(before.filter(r => r?.kind === 'request' && r.state === 'refused').map(r => [r.id, r]))
+  for (const r of base) omitted.delete(r?.id)
+  return after.filter(r => {
+    const old = omitted.get(r?.id)
+    if (!old || !deepEqual(old, r)) return true
+    omitted.delete(old.id)
+    return false
+  })
+}
+
 function onlyTakesPending(before: unknown, after: unknown): boolean {
   const b: any[] = Array.isArray(before) ? before : []
   const a: any[] = Array.isArray(after) ? after : []
@@ -5415,7 +5429,8 @@ function ownershipChecks(env: CommitEnvelope): string | null {
           // refusal first, then require the ordinary closed-day rules for everything else.
           if (!closedBase && LW_CLOSED_BASE) closedBase = LW_CLOSED_BASE(env.changes.filter(isInputChange))
           const base = closedBase ? closedBase(c) : c.before
-          if (onlyTakesPending(base, after) || onlyChangesWords(base, after)) break
+          const rest = withoutKeptRefusals(c.before, base, after)
+          if (onlyTakesPending(base, rest) || onlyChangesWords(base, rest)) break
           if (warRestore === undefined) warRestore = env.origin === 'restore' && LW_RESTORE ? LW_RESTORE(env) : null
           if (!(warRestore && warRestore(c))) return `a war day not open for bidding (${where})`
         }
