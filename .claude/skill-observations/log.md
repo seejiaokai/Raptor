@@ -3624,3 +3624,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** Astra reported the unchanged hosting tests 71/72 FAIL, three runs, because Windows denied its sandbox the right to stop a timed-out test program; the same suite run by the host outside the sandbox passed 72/72. Its lock-folder creation was refused for the same reason. A report taken at its word would have sent a fix after code that is not broken.
 **Suggested improvement:** in the work-order template, say that a failure whose cause is the sandbox (a refused kill, a refused folder) is named as such and left for the host to rerun; the host always reruns every suite outside the sandbox before believing a red or a green.
 **Principle:** a sandboxed builder's test result is evidence about the sandbox as well as the code; the host reruns outside it before acting on either verdict.
+
+### Observation 1372: A watcher matching a failure word in a whole log fires on harmless lines
+
+**Status:** OPEN
+**Date:** 15 Dec 26
+**Session context:** chat 410, [DB-LIMITS-TEST] — a background watcher waiting for four reader copies (numbered past 1368 on this branch and 1366 on main, leaving room for open branches)
+**Skill:** New skill candidate: waiting on background work
+**Type:** open-source
+**Phase/Area:** watching a long-running script for its finish or failure
+
+**Issue:** the watcher looked for the letters "rror" anywhere in the copy script's log to catch a failure. The log also held hundreds of git line-ending warnings, one of which named a file containing "error", so the watcher reported a failure while the script was working normally. Separately, a fresh Astra reading seat said at its start that it would not probe ways around the safety guards — its read was functional only — which a chat must notice and name, so the security seat is known to carry that part alone.
+**Suggested improvement:** match only the script's own failure lines, anchored (its "stop" and "not its own repo" messages, a line starting "fatal"), never a bare word over the whole log; and when a reader states a narrower scope than its brief, record that in the report and the reads' summary.
+**Principle:** a failure signal is the program's own failure message, matched exactly — never a word that ordinary output can contain; and a reviewer's self-declared scope is part of its result.
