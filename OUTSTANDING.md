@@ -377,6 +377,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [OPUS-SECOND-READ-GUIDE] — the checking guide's line on when a second, blind Opus read is run: decided (D595), not written — it waits for Astra's and Sol's reads (D70) when ChatGPT is back, then his approval; and whether it still earns its place then.
 - [ASTRA-BLIND-TEST] — the blind test done (Astra 31.5, Opus's first builds 27.5); his D3941 ("ok B"): a two-week Model B trial from 12 Dec 26 — Astra builds the ordinary and medium jobs; its tally sheet set up (chat 373), the count runs to 26 Dec 26 (chat 363, 12 Dec 26).
 - [ASTRA-RULES-LOADER] — a script puts the right rules pages into every work order for Astra; built before the Model B trial's first Astra job (his D3942, 12 Dec 26). Built by chat 373; the reads, then his "merge live".
+- [D4127-WORDS-RIPPLE] — his D4127: during the Model B trial Astra, not Fable, reviews the app's words; the working guides and documents that still say a fresh Fable does it are brought in line, on his "merge live" with their blind reads (chat 417).
 
 **Documents and guides**
 - [NO-SCREEN-READER-SWEEP] — the guides' lines asking that a screen reader be told things in words, set aside by his D3162 — a working-guide change, read before it goes live.
@@ -441,6 +442,10 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ---
 
 ## Items
+
+### [D4127-WORDS-RIPPLE] The documents that still say a fresh Fable reviews the app's words (his D4127, 16 Dec 26, chat 417) — OPEN
+
+**What:** his D4127 narrows D2441 for the Model B trial: Astra, not Fable, reviews and adjusts the words people read in the app, following the app's wording for the same kind of line or writing its own where none exists, a fresh Fable standing in only when Astra is out of allowance. The How we work page states it (chat 417). These still state D2441 alone and need a pointer or a restated line, each change read as any working-guide change is (Astra first, a fresh Opus second, never the writer — Astra writes the lines under D4037, so a fresh Fable takes Astra's seat as reader): `.claude/rules/ui-design.md` (its short form, item 2), `raptor-port/CLAUDE.md` (its MODELS line), `AGENTS.md`, `raptor-port/docs/codex-guide.md`, `raptor-port/docs/design-practices.md`, `raptor-port/docs/bug-check-order.md`, `raptor-port/docs/guide-full.md`, and the scheduler page's line citing D2441 (search each for "D2441" and for "Fable" beside "words"). A working-guide change merges only on his "merge live". **Until it is done:** the How we work page wins (it is the newer ruling, D90).
 
 ### [ASTRA-RULES-LOADER] Every work order for Astra carries the right rules pages, by script (his D3942, 12 Dec 26, chat 363) — OPEN
 
