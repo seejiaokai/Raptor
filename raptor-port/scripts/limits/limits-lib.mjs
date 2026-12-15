@@ -29,7 +29,7 @@ const base = baseValues => fingerprint(PRIVATE_NAMES.map(k => baseValues[k]))
 const extended = extraValues => fingerprint(extras.map(k => extraValues[k]))
 
 function settings(text,limited,code) {
-  const { values:privateSettings } = parsePrivate(text)
+  const privateSettings = parsePrivate(text).values
   need(privateSettings && extras.every(k => privateSettings[k] || limited && k.startsWith('LT_C_') && !Object.hasOwn(privateSettings,k))
     && Object.keys(privateSettings).every(k => !k.startsWith('LT_') || extras.includes(k)),code)
   const present=x=>x!==undefined

@@ -6,7 +6,7 @@ const codes = new Set(`
   PUBLISH_PATH INERT_NOT_JUSTIFIED IO_INCOMPLETE AWAIT_READ REMOVAL_NOT_READY NO_PRACTICE_ROW
   CALLER_AUTHORITY RIGHTS_INCOMPLETE FORM ROUTE_NO_SWITCH ROUTE_CLOSED NO_SHAPE TARGET_GONE
   PRIVATE_INCOMPLETE FIRST_LOOK_FORM C_BEFORE_RECORD NOT_MADE_HERE HOSTS_CHANGED FIRST_LOOK_CHANGED
-  OBSERVE_ONLY READ_NOT_DUE NOT_ON_READ_LIST REQUEST_UNCERTAIN DEST_NOT_CONFIRMED
+  OBSERVE_ONLY READ_NOT_DUE NOT_ON_READ_LIST REQUEST_UNCERTAIN DEST_NOT_CONFIRMED UNEXPLAINED_DIFFERENCE
   OK INTERNAL LOCKED PRIVATE NO_BINDING BASE_CHANGED BINDING_MISMATCH UNCONFIRMED
   ORGANISATION PAIRING RACE_ACCOUNTS STALE ACCOUNT NOT_APPROVED ARGUMENTS FOLDER TOOL
   DISCOVERY HOSTING_ID HOSTING_MISMATCH ENVIRONMENT BUILD_PATH UNKNOWN_ID ADDRESS
@@ -89,7 +89,9 @@ const contains = (text,list) => list.some(item => {
 })
 const binary = /\.(?:png|gif|webp|jpe?g|bmp|svg|ico|avif|pdf|zip|wasm|woff2?|ttf|webm|mp4)$/i
 const guid = /[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}|[a-f\d]{30}\.?[a-f\d]{2}/i
-export function sweep(files,{ values = [],short,refuse,allow = {} }) {
+export function sweep(files,policy) {
+  const {short,refuse,allow = {}}=policy
+  const values=policy.values===undefined?[]:policy.values
   need(Array.isArray(refuse) && refuse.length && refuse.every(x => typeof x === 'string' && x.trim()),'REFUSAL_LIST')
   const findings = []
   for (const [file,bytes] of Object.entries(files)) {

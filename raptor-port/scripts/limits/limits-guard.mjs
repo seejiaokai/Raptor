@@ -328,7 +328,8 @@ async function serve(io,read,release){
         }
       } catch { /* An unreadable session must never yield a final reading. */ }
       if(!sent) socket?.destroy()
-      server.close(()=>resolve(reason))
+      // Only a sent final answer can end without a refusal.
+      server.close(()=>resolve(reason??(sent?undefined:'NO_READING')))
       release()
       return closed
     }
@@ -361,14 +362,14 @@ async function serve(io,read,release){
           // No authenticated question: keep the reason on the guard's side.
           if(!q) return close(undefined,'READING_ALTERED')
           const error=e instanceof Refusal?e.code:'NO_READING'
-          return close(signed(s,{id:s.id,kind,nonce:q.nonce,error}))
+          return close(signed(s,{id:s.id,kind,nonce:q.nonce,error}),error)
         }
       }
     }
     s.port=await listenReadings(server,loopback)
     server.on('error',()=>close())
     try {store.put('readings',s)} catch(e){close();throw e}
-    timer=setTimeout(close,lifetime)
+    timer=setTimeout(()=>close(undefined,'NO_READING'),lifetime)
     return {close:()=>close(),closed}
   })
 }
@@ -604,19 +605,18 @@ function createGuard(io,letter,policy) {
       for(const stop of stops) stop()
       throw new Refusal('UNROUTED')
     }
-    // Runtime locks block direct route changes, browser access and
-    // unapproved requests through this sender and channel. The structure
-    // test bars private names (including context._browser) and calling
-    // a prototype's route on a page. Those are outside the runtime locks.
-    // Playwright needs access for page creation, Route.fetch and closing.
-    // Its general callback wrapper is not a trusted channel caller.
+    // On attached objects we lock the listed route and context methods,
+    // the request getter, the sender and its channel. Playwright still
+    // needs page creation, Route.fetch and disposal. These locks do not
+    // cover arbitrary prototype calls, private handles or Node networking.
     const clientOnly=(value,channel=false)=>({configurable:false,get(){
-      const [,caller,wrapper,operation]=getCallSites(4,{sourceMap:false})
+      const [,caller,wrapper,operation,starter]=getCallSites(5,{sourceMap:false})
       if(!value||caller?.scriptName!==playwrightCore||caller.functionName==='_wrapApiCall') return refuse()
       // The bundled wrapper can also invoke a callback from an unnamed
       // frame. The sender's own anonymous callback belongs to _innerFetch.
       if(channel&&!caller.functionName&&!(wrapper?.functionName==='_wrapApiCall'&&
-        operation?.scriptName===playwrightCore&&operation.functionName==='_innerFetch')) return refuse()
+        operation?.scriptName===playwrightCore&&operation.functionName==='_innerFetch'&&
+        starter?.scriptName===import.meta.url&&starter.functionName==='checked')) return refuse()
       return value
     }})
     const api=holder===context&&holder.request
@@ -1321,8 +1321,8 @@ export async function removeMade(io) {
 }
 
 // Check the real source, including code outside the short driver snippets.
-// The runtime guard protects the sender and the route. This source check
-// stops private members and alternate spellings outside the reviewed code.
+// A list cannot cover every spelling. These checks supplement the runtime
+// locks on attached route methods, browser access, the sender and its channel.
 export function structure(name,text) {
   const bad=new Set()
   const guard=name==='limits-guard.mjs',live=name==='limits-guard-live.mjs'
@@ -1429,8 +1429,9 @@ export function structure(name,text) {
   const receivers=new Set([...(indexed[name]??[]),...(records[name]??[])])
   const root=expr=>expr.match(/^\w+/)?.[0]
   const listed=new Set([...receivers].map(root)),declared=new Map(),uses=[]
-  const restrictedNames=new Set(['fetch','WebSocket','EventSource','XMLHttpRequest','globalThis',
+  const restrictedNames=new Set(['fetch','WebSocket','EventSource','XMLHttpRequest','globalThis','global',
     'process','Function','eval','require'])
+  const objectKeys=new Set(['assign','defineProperty','defineProperties','entries','values','keys'])
   // Three approved calls: kit discovery, publisher discovery and the
   // local stand-in's read. No alias or indirect invocation is approved.
   function approvedFetch(call,owner) {
@@ -1443,7 +1444,7 @@ export function structure(name,text) {
     if(id.name==='fetch') return parent.type==='CallExpression'&&parent.callee===id&&approvedFetch(parent,owner)
     // Node process members and the two practice-page globals only.
     return parent.type==='MemberExpression'&&parent.object===id&&!parent.computed&&
-      (id.name==='process'||id.name==='globalThis'&&['addEventListener','talonPractice'].includes(parent.property.name))
+      (id.name==='process'&&!['binding','dlopen'].includes(parent.property.name)||id.name==='globalThis'&&['addEventListener','talonPractice'].includes(parent.property.name))
   }
   const scopes=new Set(['Program','BlockStatement','CatchClause','ForStatement','ForOfStatement','ForInStatement',
     'SwitchStatement','FunctionDeclaration','FunctionExpression','ArrowFunctionExpression','ClassExpression','StaticBlock'])
@@ -1513,9 +1514,9 @@ export function structure(name,text) {
     if(key.type==='ConditionalExpression') return stringKey(key.consequent)||stringKey(key.alternate)
     return key.type==='TemplateLiteral'||key.type==='CallExpression'&&key.callee.name==='String'
   }
-  function walk(n,owner='',parent,scope) {
+  function walk(n,owner='',parent,scope,grandparent) {
     if(!n||typeof n!=='object') return
-    if(Array.isArray(n)) {for(const item of n) walk(item,owner,parent,scope);return}
+    if(Array.isArray(n)) {for(const item of n) walk(item,owner,parent,scope,grandparent);return}
     const enclosing=scope
     if(scopes.has(n.type)) scope=n
     const outer=strings
@@ -1538,6 +1539,14 @@ export function structure(name,text) {
           parent.type==='ImportSpecifier'&&parent.imported===n||parent.type==='ExportSpecifier'&&parent.exported===n
         if(!key&&listed.has(n.name)) uses.push(n)
         if(restrictedNames.has(n.name)&&!approvedReference(n,parent,owner)) reject()
+        if(n.name==='Object'&&!(parent.type==='MemberExpression'&&parent.object===n&&!parent.computed&&
+          grandparent?.type==='CallExpression'&&grandparent.callee===parent)) reject()
+      }
+      if(['Property','MethodDefinition','PropertyDefinition'].includes(n.type)&&restrictedNames.has(n.key.value)) {
+        const stub=name==='limits-standin.mjs'&&['perform','step'].includes(owner)&&n.type==='Property'&&
+          n.kind==='init'&&n.key.value==='fetch'&&n.value.type==='ArrowFunctionExpression'&&n.value.async&&
+          grandparent?.type==='CallExpression'&&grandparent.callee.name==='intercept'&&grandparent.arguments[0]===parent
+        if(!stub) reject()
       }
       if(['MethodDefinition','PropertyDefinition'].includes(n.type)&&pageKey(n.key.name??n.key.value)) reject()
       if(n.type==='AssignmentExpression'&&n.left.type==='MemberExpression'&&
@@ -1548,7 +1557,7 @@ export function structure(name,text) {
     if(restricted&&n.type==='Property') {
       const key=n.key.name??n.key.value
       if(n.computed||parent?.type==='ObjectPattern'&&(privateKey(key)||blockedMembers.has(key)||
-        restrictedNames.has(key)||key==='once')) reject()
+        restrictedNames.has(key)||objectKeys.has(key)||key==='once')) reject()
       if(parent?.type==='ObjectExpression'&&!dataField(key,n.value,owner,parent)) reject()
     }
     if(!guard&&!live) {
@@ -1612,8 +1621,8 @@ export function structure(name,text) {
       if(!guard&&!live){
         if(n.computed&&stringKey(n.property)) {
           // Five own-file lookups, the reviewed refit and the offline kit's fixed cache entry.
-          const file=name==='limits-send.mjs'&&parent.type==='LogicalExpression'&&parent.operator==='&&'&&
-            parent.right===n&&code(parent.left)==='Object.hasOwn('+receiver+','+code(n.property)+')'&&
+          const file=name==='limits-send.mjs'&&parent.type==='ConditionalExpression'&&parent.consequent===n&&
+            code(parent)==='Object.hasOwn('+receiver+','+code(n.property)+')?'+code(n)+':undefined'&&
             ['configFiles[config]','manifest[k][shared]','pinFiles[pinFile]','additionState.source[name]',
               'refitSource.files[name]'].includes(code(n))
           const refit=name==='limits-send.mjs'&&owner==='localAddition'&&code(parent)==='additionState.source[name]=digest(data)'
@@ -1672,7 +1681,7 @@ export function structure(name,text) {
       !(live&&n.callee.name==='fetch'&&['database','submit'].includes(owner))&&
       !approvedFetch(n,owner)) reject()
     if(n.type==='NewExpression'&&['WebSocket','XMLHttpRequest','Function','Worker','EventSource'].includes(code(n.callee))) reject()
-    for(const child of Object.values(n)) walk(child,owner,n,scope)
+    for(const child of Object.values(n)) walk(child,owner,n,scope,parent)
     strings=outer
   }
   walk(ast)

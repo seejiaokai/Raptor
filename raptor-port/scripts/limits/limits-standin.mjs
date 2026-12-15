@@ -558,8 +558,7 @@ export async function simulate({scripts,makePage,source,join,offset=0,skewMs=off
     identity:async()=>{
       const context=(await w.session('C')).signin
       const bound=current(w,'E1').accounts.C
-      const users=await w.databaseUsers()
-      return {context,user:users.find(r=>r.user===bound.user)?.email,bound}
+      return {context,bound}
     },
     capabilities:{get conditional(){return !((key==='C1'||key==='K1')&&join?.compareNeeded||key==='C1'&&fault==='compare needed')},interception:fault!=='lost unavailable'},
   })

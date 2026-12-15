@@ -191,16 +191,21 @@ test('S21 D25 rehearsal '+path+(fallback?' fallback':' ordinary'),async()=>{
   assert.equal(timing.arrivals.length,151)
   const start=timing.collected-timing.creationTime-timing.collectionTime
   const lower=Math.max(skewMs.low,...timing.timestamps.map(t=>t.arrival-timing.collected))
+  const upper=Math.min(skewMs.high,...timing.timestamps.map(t=>t.arrival-t.sentAt))
+  assert.ok(upper>=offset&&upper<skewMs.high)
   if(fallback) assert.ok(lower>skewMs.low)
   for(const [i,bounds] of timing.arrivals.entries()){
     const {arrival,createdon}=timing.timestamps[i]
     const actual=arrival-offset-start
     assert.ok(actual>0&&actual<=timing.replyTimes[i])
     assert.equal(arrival-Date.parse(createdon),1)
-    assert.deepEqual(bounds,{low:actual+fraction-1000,high:arrival-start-lower})
+    assert.ok(timing.timestamps[i].sentAt<=arrival-offset)
+    assert.deepEqual(bounds,{low:arrival-start-upper,high:arrival-start-lower})
   }
   assert.deepEqual(timing.delayClocks,Array(151).fill('Microsoft'))
   assert.equal(result.report.find(x=>x.id==='M1').burst,'not tested')
+  assert.equal(measured('E1').verdict,'not tested')
+  assert.equal(measured('E1').observations.directory,'not shown')
   assert.equal(result.code,'OK')
   assert.equal(result.milestone.length,10)
   assert.equal(result.results.length,13)
@@ -855,4 +860,49 @@ test('6a10 V1 refuses a negative position before reading the seed list',async()=
     pageOf:()=>({status:'success',rows:[{id:2000,data:{index:-1,date:-1}}],next:null})
   }),{code:'ROW'})
   assert.deepEqual(lookups,[])
+})
+
+test('6a11 C1 uses the later saved version in both orders and labels reply bounds',async()=>{
+  const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
+  let now=0,row,reverse,wrong
+  const x={day:'day',capabilities:{conditional:true},now:()=>++now,
+    create:(table,title)=>({table,data:{title}}),
+    write(a,cmd){
+      const saved={id:1,data:cmd.data,version:(row?.version??0)+1}
+      if(wrong&&cmd.action==='change') saved.data={...cmd.data,title:a==='B'?'C':'B'}
+      row=saved
+      return {status:'success',row:saved,id:saved.id}
+    },
+    fresh:()=>row,read:()=>({status:'success',row}),
+    async race(order,read,save) {
+      const before=await Promise.all(order.map(read))
+      const [last,first]=await Promise.all([save(order[1],before[1]),save(order[0],before[0])])
+      if(reverse) row=last.row
+      return [first,last]
+    }}
+  const r=await scripts.C1(x)
+  const measured=r.observations.trials.filter(t=>t.gaps)
+  assert.deepEqual(measured.map(t=>t.method),['baseline','conditional','compare'])
+  for(const t of measured){
+    assert.equal(t.lost,2)
+    assert.deepEqual(t.gapSources,Array(4).fill('upper bound'))
+  }
+  reverse=true
+  await assert.rejects(scripts.C1(x),{code:'ROW'})
+  reverse=false
+  wrong=true
+  await assert.rejects(scripts.C1(x),{code:'ROW'})
+})
+
+test('6a11 paired callbacks count only their declared calls in the rehearsal',async()=>{
+  const {makePage}=await import(pathToFileURL(base+'page.mjs'))
+  const p=await approve(world()),log=[]
+  const page=makePage({letter:'C',pin:pagePin(p,'C',app.id),observe:()=>pair('C'),
+    enable(){},log:entry=>log.push(entry.op)})
+  await page.start()
+  await page.arm(()=>page.call('read',()=>1),value=>page.call('change',()=>value+1))
+  await page.confirm()
+  assert.equal(await page.fire(),2)
+  assert.equal(page.count(),2)
+  assert.deepEqual(log,['read','change'])
 })

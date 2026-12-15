@@ -808,10 +808,13 @@ async function command(argv) {
   io.signinOption(flags.length?waitForOwner:undefined)
   const {openProfile,removeMade}=await import('./limits-guard.mjs')
   const close=async()=>{
+    let first
     for(const a of ['A','B','C']) {
-      await profileAt(io,a)?.close()
-      profiles.delete(a)
+      try {await profileAt(io,a)?.close()}
+      catch(error) {first??={error}}
+      finally {profiles.delete(a)}
     }
+    if(first) throw first.error
   }
   const {run,publishingRunner}=await import('./limits-send.mjs')
   if(op==='send'||op==='round') {

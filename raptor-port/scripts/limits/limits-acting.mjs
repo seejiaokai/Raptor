@@ -230,20 +230,21 @@ export function practiceReply(op,answer,table,pins,id) {
 export function practicePage(start,confirm) {
   let epoch=0,ready=false,pending,calls=0
   function interrupt(){epoch++;ready=false;pending=undefined}
-  async function call(op,fn) {
+  // Arm and fire wrap calls already counted by step.
+  async function run(fn,op) {
     const n=epoch
     need(ready,'PAIRING')
-    calls++
+    if(op) calls++
     const result=await fn()
     need(ready&&n===epoch,'PAIRING')
     return result
   }
-  return {call,interrupt,count:()=>calls,
+  return {call:(op,fn)=>run(fn,op),interrupt,count:()=>calls,
     async start(){interrupt();await start();ready=true},
     async arm(read,save){
       need(!pending,'PAIRING')
-      const value=await call('read',read)
-      pending=()=>call('save',()=>save(value))
+      const value=await run(read)
+      pending=()=>run(()=>save(value))
     },
     async confirm(){need(ready&&pending,'PAIRING');await confirm();need(ready&&pending,'PAIRING')},
     waiting:()=>ready&&!!pending,
@@ -447,8 +448,9 @@ export function practiceDriver(io,port) {
       },
       async identity(){
         const bound=current(io,'E1').accounts.C
-        const user=(await io.databaseUsers()).find(x=>x.user===bound.user)?.email
-        return {context:await port.identity(),bound,user}
+        // Only C's answer is evidence for E1. A's user list binds accounts.
+        // A user-list read as C waits for a reviewed 6b row (§13.7).
+        return {context:await port.identity(),bound}
       },
       compareFlow:port.compareFlow,compareSave:(a,r)=>grouped(a,[r],'flow')}
   }

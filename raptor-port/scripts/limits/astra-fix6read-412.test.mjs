@@ -69,5 +69,6 @@ test('makerReadings returns just the completion result',async t=>{
   t.after(()=>handle.close())
   const result=await makerReadings(io,'A')
   assert.equal(typeof result?.close,'undefined')
-  assert.equal(result,undefined)
+  // An explicit shutdown without the exchange is also incomplete (6a.11).
+  assert.equal(result,'NO_READING')
 })

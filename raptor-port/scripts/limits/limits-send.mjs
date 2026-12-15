@@ -15,7 +15,7 @@ import { canonical, sweep, outcome, privateNote } from './limits-privacy.mjs'
 
 const config = 'power.config.json'
 const addFile=(name,data)=>Object.fromEntries([[name,data]])
-const configOf = configFiles => Object.hasOwn(configFiles,config)&&configFiles[config]
+const configOf = configFiles => Object.hasOwn(configFiles,config)?configFiles[config]:undefined
 const title = 'Talon limits'
 const buildPath = './dist'
 const query = 'WhoAmI'
@@ -50,7 +50,7 @@ export function generatedFiles(a,ref,added=sequence.slice(0,sequence.indexOf(a)+
   need(Object.hasOwn(manifest,a)&&added.at(-1)===a&&new Set(added).size===added.length&&
     added.every(k=>Object.hasOwn(manifest,k))&&(!callable.includes(a)||GUID.test(ref)),'GENERATED')
   // Each reviewed fragment contributes one source in installation order.
-  const fragments=added.map(k=>Object.hasOwn(manifest[k],shared)&&manifest[k][shared])
+  const fragments=added.map(k=>Object.hasOwn(manifest[k],shared)?manifest[k][shared]:undefined)
   const generatedSet={...manifest[a],...addFile(shared,'export const dataSourcesInfo = { '+fragments.join(', ')+' };\n')}
   return Object.fromEntries(Object.entries(generatedSet).map(([name,text])=>[name,generatedText(text,pins,ref,app)]))
 }
@@ -203,7 +203,7 @@ function flowId(io,name) {
 }
 function checkPins(s,pinFiles,binding) {
   const app=s.pin||s.created
-  const raw=Object.hasOwn(pinFiles,pinFile)&&pinFiles[pinFile]
+  const raw=Object.hasOwn(pinFiles,pinFile)?pinFiles[pinFile]:undefined
   need(app&&s.pins?.app===app&&digest(raw??'')===s.pins.digest,'PAIRING')
   const text=bytes(raw)
   const pinValues=JSON.parse(text.slice('export default '.length))
@@ -221,8 +221,8 @@ function localAddition(io,op,additionState,tree,pins) {
     name='data.mjs'
     const refitSource=io.reviewed(),review=io.review
     clean(refitSource)
-    const prior=Object.hasOwn(additionState.source,name)&&additionState.source[name]
-    const replacement=Object.hasOwn(refitSource.files,name)&&refitSource.files[name]
+    const prior=Object.hasOwn(additionState.source,name)?additionState.source[name]:undefined
+    const replacement=Object.hasOwn(refitSource.files,name)?refitSource.files[name]:undefined
     need(refitSource.head&&refitSource.head===review.head&&review.digest===hashFiles(refitSource.files)&&
       prior&&equal(Object.keys(refitSource.files).sort(),Object.keys(additionState.source).sort())&&
       Object.entries(refitSource.files).every(([k,value])=>k===name||digest(value)===additionState.source[k]),'SOURCE_CHANGED')
