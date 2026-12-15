@@ -1,7 +1,8 @@
 // The absence rules at the inputs door ([ARCH-STACK] step 4 — clash check B7,
 // H1, H2; design §25, §26; owner answers A–D). Driven through the REAL Raptor
 // inputs door (writeInputs) and the real global undo, over both wired stores.
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { hearGateCuts, inputGate } from '../state/inputgate-hook'
 import { INPUTS, holds, remarksShown } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
@@ -9,11 +10,11 @@ import { initStore as raptorInitStore, writeInputs } from '../state/store'
 import { setMe, setSession } from '../state/auth'
 import { projectPeople } from './state/raptorRoster'
 import {
-  ackReplacement, awardsIn, closeDates, cellProblem, getState, setBidState, initStore as lwInitStore, lwEditLists, lwHistInit, rawState, setCell, setCells, clearCells, setBidStates, setDayAward, setPeople, setRole, setViewer,
+  ackReplacement, awardsIn, closeDates, cellProblem, getState, setBidState, initStore as lwInitStore, lwEditLists, lwHistInit, rawState, setCell, setCells, clearCells, setBidStates, setDayAward, setPeople, setRole, setViewer, setWarHomeProbe,
 } from './state/store'
 import { memoryBackend } from './state/storage'
 import { MAX_CARRIED_REMARK } from './engine/warrecs'
-import { wireLeaveWarSync, sliceInput, syncAbsences } from './sync'
+import { bidHeldWhy, closedDayBase, wireLeaveWarSync, sliceInput, syncAbsences } from './sync'
 import { globalRedo, globalUndo } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
 import { installGlobalUndo } from '../state/undo-wire'
@@ -241,14 +242,138 @@ describe('a clashing input replaces an undecided bid (owner rule, H1, answer B, 
     expect(recsAt('ammo', '2026-02-10').filter(r => r.kind === 'request')).toHaveLength(1)
   })
 
-  it('a refused bid is history and is never replaced', () => {
-    bid('ammo', '2026-02-10')
+  const day = '2026-02-10'
+  const am = { allday: false, half: 'am', s: 0, e: 720 }
+  const refuse = (p = 'ammo', code = 'LL', date = day) => {
+    bid(p, date, code)
+    setBidState(p, date, 'refused')
+    const old = recsAt(p, date).find(r => r.kind === 'request' && r.code === code)!
+    expect(old).toMatchObject({ state: 'refused' })
+    return old
+  }
+
+  it('D4069 Inputs AM leave removes a whole refused day without a notice or cut message', () => {
+    const old = refuse()
     closeBidding()
-    expect(file('ammo', 'LL', 'Feb 11')).toBe(true)   // unrelated day first
-    setBidState('ammo', '2026-02-10', 'refused')
-    expect(file('ammo', 'OL', 'Feb 10')).toBe(true)
-    expect(recsAt('ammo', '2026-02-10').filter(r => r.kind === 'request')).toHaveLength(1)
+    expect(file('ammo', 'LL', 'Feb 11')).toBe(true)
+    expect(recsAt('ammo', day)).toEqual([old])
+    const cuts = hearGateCuts(() => { expect(file('ammo', 'OL', 'Feb 10', am)).toBe(true) })
+    expect(recsAt('ammo', day)).toEqual([])
+    expect(cuts).toEqual([])
+    expect(said.join(' ')).not.toMatch(/replaces/)
+    expect(globalUndo().ok).toBe(true)
+    expect(recsAt('ammo', day)).toEqual([old])
+    expect(globalRedo().ok).toBe(true)
+    expect(recsAt('ammo', day)).toEqual([])
   })
+
+  it('D1544 guard — medical keeps the refusal and gives the window its disabled Approve reason', () => {
+    const old = refuse()
+    expect(file('ammo', 'OML', 'Feb 10')).toBe(true)
+    expect(recsAt('ammo', day)).toEqual([old])
+    expect(bidHeldWhy('ammo', day, old.id)).toBe('OML holds 10 Feb, so the bid can’t be approved')
+  })
+
+  it('D4069 guard — Inputs AM keeps the pending AM notice and leaves the refused PM alone', () => {
+    setMe('stiff')
+    const pm = refuse('ammo', 'LL*')
+    bid('ammo', day, '*LL')
+    expect(file('ammo', 'OL', 'Feb 10', am)).toBe(true)
+    expect(recsAt('ammo', day)).toEqual([pm, expect.objectContaining({ kind: 'notice', code: '*LL', was: 'pending', byType: 'OL' })])
+    expect(said.join(' ')).toBe("This replaces Cinder's LL bid on 10 Feb on the Leave War")
+  })
+
+  it('D4069 closed day — a member’s whole OL is saved over pending AM and refused PM', () => {
+    refuse('bane', 'LL*')
+    bid('bane', day, '*LL')
+    closeBidding()
+    setSession({ user: 'us', role: 'main' })
+    setMe('bane')
+    setRole('member')
+    setViewer('bane')
+    expect(file('bane', 'OL', 'Feb 10')).toBe(true)
+    expect(rowsOf('bane', 'OL').some(r => r.date === 'Feb 10')).toBe(true)
+    expect(recsAt('bane', day)).toEqual([])
+  })
+
+  it('D4069 Inputs change — a re-save and a new id covering the same hours take nothing, crossing noon takes only PM', () => {
+    expect(file('ammo', 'OL', 'Feb 10', { allday: false, s: 540, e: 720 })).toBe(true)
+    // Put the two refusals beside an existing leave to distinguish old from newly covered hours.
+    const morning = { id: 'old-am', kind: 'request', code: '*LL', state: 'refused' } as const
+    const afternoon = { ...morning, id: 'old-pm', code: 'LL*' }
+    lwEditLists([{ personId: 'ammo', date: day, drop: [], add: [morning, afternoon] }])
+    const both = recsAt('ammo', day)
+    expect(both).toMatchObject([morning, afternoon])
+    const row = () => rowsOf('ammo', 'OL').find(r => r.date === 'Feb 10')!
+    expect(writeInputs(() => { row().remarks = 'Re-saved' })).toBe(true)
+    expect(recsAt('ammo', day)).toEqual(both)
+    expect(writeInputs(() => { INPUTS.splice(INPUTS.indexOf(row()), 1, { ...row(), iid: 'new-id' }) })).toBe(true)
+    expect(recsAt('ammo', day)).toEqual(both)
+    expect(writeInputs(() => { row().e = 735 })).toBe(true)
+    expect(recsAt('ammo', day)).toEqual([both[0]])
+  })
+
+  it('D4069 group leave — judge each person and half separately, including a person added later', () => {
+    refuse('ammo', '*LL')
+    const pm = refuse('bane', 'LL*')
+    const next = refuse('rocky')
+    expect(file('ammo', 'OL', 'Feb 10', { ...am, people: [{ p: 'ammo' }, { p: 'bane' }] })).toBe(true)
+    expect(recsAt('ammo', day)).toEqual([])
+    expect(recsAt('bane', day)).toEqual([pm])
+    expect(recsAt('rocky', day)).toEqual([next])
+    expect(writeInputs(() => { INPUTS[0].people.push({ p: 'rocky' }) })).toBe(true)
+    expect(recsAt('rocky', day)).toEqual([])
+    expect(recsAt('bane', day)).toEqual([pm])
+  })
+
+  it('D4069 overnight — take the PM and the real tail on the next date, leaving its PM', () => {
+    refuse('ammo', 'LL*')
+    refuse('ammo', '*LL', '2026-02-11')
+    const pm = refuse('ammo', 'LL*', '2026-02-11')
+    expect(file('ammo', 'OL', 'Feb 10', { allday: false, s: 1320, e: 120 })).toBe(true)
+    expect(recsAt('ammo', day)).toEqual([])
+    expect(recsAt('ammo', '2026-02-11')).toEqual([pm])
+  })
+
+  it('D4069 guard — leave spanning a change of squadron leaves the other squadron’s day alone', () => {
+    const old = refuse()
+    setWarHomeProbe(() => 'u149')
+    try {
+      expect(file('ammo', 'OL', 'Feb 10')).toBe(true)
+      expect(recsAt('ammo', day)).toEqual([old])
+    } finally { setWarHomeProbe(null) }
+  })
+
+  // Observe the write inside the approval door, before it takes its own request away.
+  // Compare the gate's answer on the very same Inputs images to the records actually left.
+  it.each(['closed', 'open', 'medical', 'other squadron', 'other lwU', 'direct approval'])(
+    'D4069 Seat B and the closed-day gate agree by record id — %s', scenario => {
+      const old = refuse('bane')
+      if (scenario === 'closed') closeBidding()
+      if (scenario === 'other squadron') setWarHomeProbe(() => 'u149')
+      const gate = inputGate()!
+      const apply = gate.apply
+      const seen: string[][] = []
+      const prior = new Set(INPUTS.map(r => r.iid))
+      const spy = vi.spyOn(gate, 'apply').mockImplementation(before => {
+        apply(before)
+        const added = INPUTS.filter(r => !prior.has(r.iid))
+        expect(added).toHaveLength(1)
+        const base = closedDayBase(added.map(after => ({ id: String(after.iid), after, op: 'put', collection: 'inputs' })))
+        const id = `${getState().period.id}:bane:${day}`
+        const expected = scenario === 'closed' || scenario === 'open' ? [] : [old]
+        expect(base({ collection: 'lw.cell', id, op: 'delete', before: [old] })).toEqual(expected)
+        seen.push(recsAt('bane', day).map(r => r.id))
+        expect(seen[0]).toEqual(expected.map(r => r.id))
+      })
+      try {
+        if (scenario === 'direct approval') setBidState('bane', day, 'approved')
+        else expect(file('bane', scenario === 'medical' ? 'OML' : 'OL', 'Feb 10',
+          scenario === 'other lwU' ? { lw: getState().period.id, lwU: 'u149' } : {})).toBe(true)
+        expect(seen).toHaveLength(1)
+        if (scenario === 'direct approval') expect(recsAt('bane', day)).toEqual([])
+      } finally { spy.mockRestore(); setWarHomeProbe(null) }
+    })
 })
 
 describe('undo and redo obey the same rules (B7)', () => {

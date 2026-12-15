@@ -122,6 +122,7 @@ import {
   freeHalfFor,
   type Half,
   liveRequestsOn,
+  settleRefused,
   portionOfCode,
   requestWin,
   overlaps,
@@ -3417,8 +3418,11 @@ function removesOnly(before: readonly WarRec[], after: readonly WarRec[]): boole
 function putList(personId: string, date: string, list: readonly WarRec[]): boolean {
   const war = warHolding(state.wars, date)
   if (!war) return false
-  if (notThisWarsDay(personId, date) && !removesOnly(listAt(personId, date), list)) return false
-  updateWar(war.period.id, w => ({ ...w, recs: withList(w.recs, personId, date, list) }))
+  const before = listAt(personId, date)
+  if (notThisWarsDay(personId, date) && !removesOnly(before, list)) return false
+  // D4069 — settle only new writes. Undo and Redo restore the saved list verbatim.
+  const settled = settleRefused(before, list)
+  updateWar(war.period.id, w => ({ ...w, recs: withList(w.recs, personId, date, settled.list) }))
   return true
 }
 
@@ -4537,8 +4541,8 @@ export function changeAbsenceById(personId: string, date: string, iid: string, t
   return r.why[0] ?? 'That leave was filed on the Inputs page — change it there'
 }
 
-/* the plain request-state edit: pending / acknowledged / refused. A refusal
-   replaces an older refusal on the same half (one refused request per half). */
+// A decision keeps its place. Like a new bid, a new refusal displaces any
+// older refusal it overlaps when putList writes the day.
 function decideRequest(personId: string, date: string, recId: string, bid: BidState): boolean {
   if (bid === 'approved') return false
   const list = listAt(personId, date)
@@ -4549,25 +4553,17 @@ function decideRequest(personId: string, date: string, recId: string, bid: BidSt
      pending line must never read "Refused by Hex" */
   if (bid === 'refused') { const who = actorNow(); if (who) next.decidedBy = who; else delete next.decidedBy; next.decidedAt = Date.now() }
   else { delete next.decidedBy; delete next.decidedAt }
-  let rest = list.filter(x => x !== r)
-  if (bid === 'refused') {
-    const halves = portionOfCode(r.code)
-    const older = rest.filter((x): x is RequestRec => x.kind === 'request' && x.state === 'refused' &&
-      (halves === 'full' || portionOfCode(x.code) === 'full' || portionOfCode(x.code) === halves))
-    const olderSet = new Set<WarRec>(older)
-    rest = rest.filter(x => !olderSet.has(x))
-  } else if (r.state === 'refused') {
+  if (bid !== 'refused' && r.state === 'refused') {
     /* reconsidering a refusal: it becomes undecided again, so it must not share
        a half with another undecided request */
-    const clash = liveRequestsOn(rest, portionOfCode(r.code))
+    const clash = liveRequestsOn(list, portionOfCode(r.code))
     if (clash.length) return false
     if (occupiedFor({ id: r.id, kind: 'request', code: parseCell(r.code)!.type, win: requestWin(r.code), state: bid as RequestState }, personId, date, [r])) return false
   }
   /* the decided record keeps ITS PLACE on the day ([DB-READINESS] group A, the group-wide walk — W3 finding 2): moved to
      the end of the list, it put the day out of order and the record beside it was given a new place — its row
      rewritten by a decision about another, and a stale tab's write of it brought back a record someone had deleted */
-  const restSet = new Set(rest)
-  return putList(personId, date, list.filter(x => x === r || restSet.has(x)).map(x => (x === r ? next : x)))
+  return putList(personId, date, list.map(x => x === r ? next : x))
 }
 
 /** "OK, seen" on a replaced-bid notice — the person or an admin. Clears every

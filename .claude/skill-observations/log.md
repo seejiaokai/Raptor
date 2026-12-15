@@ -5239,3 +5239,18 @@ name the files, and make any other file a question, not an edit.
 **Issue:** The opening line told the new chat to "npm ci in raptor-port". The chat's working copy had its packages folder as a link to the main checkout's; `npm ci` deleted the main checkout's packages through the link (stopped part-way on a locked file), breaking every chat using the main folder for minutes. The same happened on 7 Dec 26; a memory note warned of it and was not read in time.
 **Suggested improvement:** In the skill's opening-line template, never write a bare install step: write "install packages only if `raptor-port/node_modules` is a real folder (if it is a link, remove the link first, then install)". Better still, a pre-command guard that refuses `npm ci` / `npm install` when the target's packages folder is a link.
 **Principle:** A setup step copied into a handoff runs with no judgement; any step that deletes must carry its own precondition, or be guarded mechanically, because a reminder elsewhere is not read at the moment it matters.
+
+Met again 15 Dec 26, chat 413: his yes made it ruling D4121; the guard (`.claude/hooks/install-guard.mjs`) built on `claude/install-link-guard-413`, waiting on its reads and his "merge live".
+
+### Observation 1375: The every-branch number search fails silently once the repo has hundreds of branches
+
+**Status:** OPEN
+**Date:** 15 Dec 26
+**Session context:** chat 413, checking a free ruling number and a free skill-note number before using them
+**Skill:** task-observer (the short form's "How to log", step 1) and the recording steps' "check every branch" for ruling numbers
+**Type:** open-source
+**Phase/Area:** finding the next free number across every branch
+
+**Issue:** The short form's one-line search passes every remote branch name to one `git grep`. With 776 branches Git Bash refuses it ("Argument list too long", exit 126); with `2>/dev/null` it prints nothing, which reads as "no such number anywhere". The same shape used for a ruling number said D4111 was free when chat 409 had used it on the build branch; the number was nearly given to a new ruling. A batched form (`xargs -n 100 git grep ...`) also missed a number present on one branch, with no error shown.
+**Suggested improvement:** In the short form's step 1 and the ruling-number check, replace the one-command search with a per-branch loop (`for b in $(git for-each-ref ...); do git show "$b:<file>" | grep ...; done`, with `MSYS_NO_PATHCONV=1` on Windows), and add a positive control: the search must first find a number known to be used (the current branch's highest) before its silence is believed.
+**Principle:** A search whose empty result is the answer must prove it can find a known hit first; never hide its errors, because a failed search and a clean one look the same.

@@ -9,6 +9,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { storeBackend, HOOKS } from '../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../engine/people'
 import { INPUTS, holds } from '../engine/inputs'
+import { ELOG, elogClear } from '../engine/editlog'
 import { initStore as raptorInitStore, notify as raptorNotify, resetSession } from '../state/store'
 import { accountsLoad, signIn, sessionFor } from '../state/accounts'
 import { installGlobalUndo } from '../state/undo-wire'
@@ -19,7 +20,7 @@ import { isUnread, noticeSeenLoad } from '../state/noticeseen'
 import { commitInputEdit, draftOf } from '../ui/inputedit'
 import {
   closeDates, decideRequests, figureCtxOf, getState, initStore as lwInitStore, lwHistInit, moveRecords, openDates, placeApproved,
-  recordsAt, setCell, setCellRange, setPeople, clearCells, decisionTells, type DecideLine, type DecidePart,
+  inOneWarCommand, setBidStates, recordsAt, setCell, setCellRange, setPeople, clearCells, decisionTells, type DecideLine, type DecidePart,
 } from './state/store'
 import { oilLedgerOf, type RequestRec, setMemberTodayForTests } from './engine'
 import { memoryBackend } from './state/storage'
@@ -69,6 +70,51 @@ beforeEach(() => {
   saber()
 })
 afterEach(() => { HOOKS.toast = toast; _resetTimeline(); resetSession(null) })
+
+describe('D4069 direct approval and fresh Auto-approve', () => {
+  const cell = { personId: 'bane', date: DAYS[0]! }
+  const pair = DAYS.slice(0, 2)
+  const doors = ['one-day', 'whole-leave', 'drag', 'fresh Auto-approve'] as const
+  function press(door: typeof doors[number]) {
+    const dates = door === 'whole-leave' ? pair : [cell.date]
+    ranger()
+    for (const date of dates) expect(setCell('bane', date, 'LL', { remarks: 'Wedding', docIds: ['paper'] })).toBe(true)
+    saber()
+    decideRequests([lineOf('bane', dates, 'refused')])
+    const refusal = lines('bane')
+    expect(refusal[0]).toContain('LL refused')
+    elogClear()
+    if (door === 'one-day') setBidStates([cell], 'approved')
+    if (door === 'whole-leave') decideRequests([lineOf('bane', dates, 'approved')])
+    if (door === 'drag') inOneWarCommand('lw.decide', () => setBidStates([cell], 'approved'))
+    if (door === 'fresh Auto-approve') placeApproved([cell], 'LL')
+    return refusal
+  }
+
+  it.each(doors)('%s — bell keeps the refusal and adds just the decision', door => {
+    const refusal = press(door)
+    const now = lines('bane')
+    expect(now.slice(1)).toEqual(refusal)
+    if (door === 'fresh Auto-approve') {
+      expect(now[0]).not.toMatch(/deleted|kind changed|bid taken away/)
+      expect(reqs('bane', cell.date)).toEqual([])
+    } else {
+      const span = door === 'whole-leave' ? 'Tue 3 – Wed 4 Feb' : 'Tue 3 Feb'
+      expect(now[0]).toBe(`Your leave · ${span} · LL approved · Saber`)
+    }
+    expect(globalUndo().ok).toBe(true)
+    expect(lines('bane')).toEqual(refusal)
+  })
+
+  it.each(doors)('%s — Changes shows the approval without a deletion or a kind change', door => {
+    press(door)
+    const labels = ELOG.rows.map(r => r.lbl)
+    expect(labels).toContainEqual(expect.stringMatching(/LL.*approved on the Leave War/))
+    expect(labels.join(' ')).not.toMatch(/deleted|kind changed|bid taken away/)
+    if (door !== 'fresh Auto-approve') expect(labels).toHaveLength(1)
+    expect(reqs('bane', cell.date)).toEqual([])
+  })
+})
 
 describe('a decision on his leave — one line, naming who (9.1, 9.2)', () => {
   it.each([['*LL', 'LL'], ['LL*', 'LL'], ['LL', '*LL'], ['LL', 'LL*']])(

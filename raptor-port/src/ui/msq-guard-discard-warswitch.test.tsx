@@ -422,16 +422,17 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
       }
     })
 
-  it('D4006 — grid path, the OL alone after Undo and Redo', async () => {
+  it('D4006 D4069 — grid path, the OL alone after Undo and Redo', async () => {
     await openGrid(februaryPeriods())
     await doing(() => { expect(setCell(PID.ranger, day, 'LL')).toBe(true) })
     await doing(() => setBidState(PID.ranger, day, 'refused'))
     await doing(() => { expect(setCell(PID.ranger, day, 'OL')).toBe(true) })
+    expect(recs()).toEqual(['OL:pending'])
     await doing(() => setBidState(PID.ranger, day, 'refused'))
     expect(recs()).toEqual(['OL:refused'])
     await press(tid('lw-tab-approvals'))
     await fromNextYear('undo')
-    expect(recs()).toEqual(['LL:refused', 'OL:pending'])
+    expect(recs()).toEqual(['OL:pending'])
     expect.soft(lines('LL').map(seen)).toEqual([])
     expect.soft(lines('OL').map(seen)).toEqual([['Approve', 'Refuse', false, false, '']])
     await fromNextYear('redo')
@@ -453,17 +454,18 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
     expect(lines('LL').map(figures)).toEqual([pending])
   })
 
-  it('Undo and Redo ring the OL alone, even when refusing it displaced a refused LL on the same day', async () => {
+  it('D4069 Undo and Redo ring the OL alone after placing it displaced a refused LL on the same day', async () => {
     await start(false, februaryPeriods())
     await press(button(lines('LL')[0]!, 'refuse'))
     expect(recs()).toEqual(['LL:refused'])
     await doing(() => { expect(setCell(PID.ranger, day, 'OL')).toBe(true) })
+    expect(recs()).toEqual(['OL:pending'])
     expect(lines('OL')).toHaveLength(1)
     await press(button(lines('OL')[0]!, 'refuse'))
     expect(recs()).toEqual(['OL:refused'])
 
     await fromNextYear('undo')
-    expect(recs()).toEqual(['LL:refused', 'OL:pending'])
+    expect(recs()).toEqual(['OL:pending'])
     expect.soft(lines('LL').map(seen)).toEqual([])
     expect.soft(lines('OL').map(seen)).toEqual([['Approve', 'Refuse', false, false, '']])
     expect.soft(lines('OL')[0]?.classList.contains('lw-ring')).toBe(true)

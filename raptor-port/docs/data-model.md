@@ -780,13 +780,19 @@ App change: *(built 30 Sep 26)* the record lists came out of the war record into
 
 Owner: **Leave War**. One of the war's OWN records on one person/date — since
 [ARCH-STACK] step 4 (20 Sep 26) several may share a date (a morning bid and an
-afternoon bid, a worked morning beside an afternoon bid, a refused bid kept as
-history, a replaced-bid notice). It holds **requests** (`pending` /
+afternoon bid, a worked morning beside an afternoon bid, a refused bid beside
+a medical, a replaced-bid notice). It holds **requests** (`pending` /
 `acknowledged` / `refused`), **OIL credits** (`FO`/`HO`, `auto` from the
 published schedule; an OIL AWARD is a `LeaveLedger` row since [OIL-AWARD-IS-A-GRANT], 29 Sep 26), **notices** and **UNA** (an
 admin has put the man out of the manning for a day or a half — D1338, 24 Oct 26; the war's own record, never an `Input`) — never approved leave, which
 is the `Input` alone (with `leaveWarId`). What a day SHOWS is derived from these
 plus the Inputs on read.
+
+New leave or a bid, even one left pending, removes each refused bid it overlaps
+for that person on that date, whole and without a notice. Other dates, a separate
+bid on the other half and refusals under a medical stay. A replacement starts
+without the refused bid's remark or files. Approving that bid keeps both, and
+Undo of a replacement restores both with the bid (D4069, D4090, D4097).
 
 | Field | Type | Req | Meaning |
 |---|---|---|---|

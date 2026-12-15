@@ -180,8 +180,7 @@ describe('1b — D4069, a member replacing a refused bid on a closed day', () =>
     expect(check(night, cell([{ ...refused, code: '*LL' }], [], D2))).toBeNull()
   })
 
-  // Supply the proposed refused removal inside the real Inputs command until 1c wires it.
-  // The pending half still goes through the ordinary Inputs rule, as do Undo and Redo.
+  // Only the refused attempt below supplies its own drop. Successful filings use the real Inputs rule.
   const file = (half: 'am' | 'pm' | 'whole', drop: string[]) => writeInputs(() => {
     const times = half === 'whole' ? {} : { allday: false, half, s: half === 'am' ? 0 : 721, e: half === 'am' ? 720 : 1439 }
     INPUTS.push(inp({ type: 'OL', ...times }))
@@ -197,20 +196,19 @@ describe('1b — D4069, a member replacing a refused bid on a closed day', () =>
     return { before, id: reqs('bane', D).find(r => r.state === 'refused')!.id }
   }
 
-  it('A1 — Inputs saves whole-day OL on a closed day, taking pending AM and leaving refused PM intact', () => {
-    const { before, id } = prepare()
+  it('A1 — D4069 Inputs saves whole-day OL on a closed day, taking pending AM and refused PM', () => {
+    prepare()
     expect(canBidOn('bane', D)).toBe(false)
-    const kept = structuredClone(before.filter(r => r.id === id))
     expect(writeInputs(() => { INPUTS.push(inp({ type: 'OL' })) })).toBe(true)
     expect(INPUTS).toContainEqual(expect.objectContaining({ iid: 'x1', type: 'OL', allday: true }))
-    expect(reqs('bane', D)).toEqual(kept)
+    expect(recordsAt('bane', D)).toEqual([])
   })
 
   it.each(['whole', 'am', 'pm'] as const)('closed day, pending AM and refused PM — %s OL, Undo and Redo', half => {
     const { before, id } = prepare()
     expect(canBidOn('bane', D)).toBe(false)
     if (half === 'am') expect(file(half, [id])).toBe(false)
-    expect(file(half, half === 'am' ? [] : [id])).toBe(true)
+    expect(file(half, [])).toBe(true)
     const after = before.filter(r => r.kind === 'request' && (half === 'am' ? r.id === id : half === 'pm' && r.id !== id))
     const filed = () => INPUTS.some((r: { iid: string }) => r.iid === 'x1')
     expect(filed()).toBe(true)
@@ -225,9 +223,9 @@ describe('1b — D4069, a member replacing a refused bid on a closed day', () =>
 
   it.each(['pm', 'whole'] as const)('D1263 — after closing, Undo of %s OL can restore only a refusal, never a live bid', half => {
     setMemberTodayForTests('2026-02-01')
-    const { before, id } = prepare()
+    const { before } = prepare()
     expect(canBidOn('bane', D)).toBe(true)
-    expect(file(half, [id])).toBe(true)
+    expect(file(half, [])).toBe(true)
     setMemberTodayForTests('2026-02-15')
     expect(canBidOn('bane', D)).toBe(false)
     globalUndo()

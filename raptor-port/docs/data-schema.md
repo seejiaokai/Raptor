@@ -831,6 +831,8 @@ balLock: boolean            // M5a: "Lock for members"
 
 ### Records
 
+New leave or a bid, even one left pending, removes the whole refused request on each date where their hours overlap for that person, without a notice. A medical removes no refusal. A replacement takes none of the refused bid's remarks or files. Direct approval carries them onto the leave, and Undo of a replacement restores them with the bid (D4069, D4090, D4097).
+
 | Record | Fields |
 |---|---|
 | `Person` | `id, callsign, seat: 'pilot' \| 'wso' \| 'gnd', band: 'instructor' \| 'ops', sxo, from, to` (dates in squadron, null = open), `poArchive?, poOutcome?, poDone?, gone?, q?, scd?, scn?, xq?: string[], san?, pers?, label?` — built from the scheduler's PEOPLE, **same ids** |

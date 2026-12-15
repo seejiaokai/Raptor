@@ -10,6 +10,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { storeBackend, HOOKS } from '../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../engine/people'
+import * as quarantine from '../engine/quarantine'
 import { INPUTS } from '../engine/inputs'
 import { initStore as raptorInitStore, notify as raptorNotify, resetSession } from '../state/store'
 import { accountsLoad, signIn, sessionFor } from '../state/accounts'
@@ -314,29 +315,34 @@ describe('the leave behind an Approvals line', () => {
     expect(reqs('bane', TUE)[0]?.state).toBe('pending')
   })
 
-  it('D4013 D1422 — Auto-approve over a refusal leaves that history untouched', () => {
+  it('D4013 D1422 — D4069 Auto-approve replaces a refusal, Undo restores it and Redo clears it', () => {
     bid('LL')
     setBidState('bane', TUE, 'refused')
     const old = reqs('bane', TUE)[0]
     expect(placeApproved([tue], 'OL').approved).toBe(1)
+    expect(reqs('bane', TUE)).toEqual([])
     show()
     undo()
+    expect(reqs('bane', TUE)).toEqual([old])
     expect(lines()).toHaveLength(0)
     redo()
-    expect(lines()).toHaveLength(0)
-    expect(reqs('bane', TUE)).toEqual([old])
+    // Until step 2 removes decided lines, replay shows the OL that replaced the LL.
+    expect(display().map(l => l[4])).toEqual(['Approved'])
+    expect(first().textContent).toContain('OL')
+    expect(reqs('bane', TUE)).toEqual([])
     expect(getState().views.bane![TUE]!.main?.code).toBe('OL')
   })
 
-  it('D4013 D4006 — old refusals restored under a whole bid are history, only the bid is outlined', () => {
+  it('D4013 D4006 — D4069 a whole bid clears both refusals, Undo of its decision outlines only that bid', () => {
     bid('*LL')
     bid('LL*')
     expect(setBidStates([tue], 'refused').decided).toBe(2)
     bid('OL')
+    expect(reqs('bane', TUE).map(r => r.code)).toEqual(['OL'])
     setBidState('bane', TUE, 'refused')
     show()
     undo()
-    expect(reqs('bane', TUE).map(r => r.state)).toEqual(['refused', 'refused', 'pending'])
+    expect(reqs('bane', TUE).map(r => r.state)).toEqual(['pending'])
     expect(display().map(l => l[5])).toEqual(['Refuse'])
     expect(first().textContent).toContain('OL')
     expect(first().classList.contains('lw-ring')).toBe(true)
@@ -997,13 +1003,51 @@ describe('the day’s list (a day with two entries) says who placed each (the sc
         expect(screen.queryByText(/a locked week, or leave or a medical already there/)).toBeNull()
       } finally { setAbsenceDoor(door) }
     })
-    it('R2-4 the drag window, "Approve what I enter" over his days after the date: kept pending with the door’s reason', () => {
+    it.each(['one-day', 'whole-leave', 'drag'])('D4069 Approve in the %s window carries the refused LL’s own words and file', door => {
+      const dates = door === 'whole-leave' ? [THU, FRI] : [THU]
+      ranger()
+      for (const date of dates) expect(setCell('bane', date, 'LL', { remarks: 'Wedding', docIds: ['paper'] })).toBe(true)
+      saber()
+      expect(setBidStates(sel(dates).cells, 'refused').decided).toBe(dates.length)
+      const old = dates.map(d => reqs('bane', d))
+      if (door === 'drag') {
+        render(<SelectSheet sel={sel(dates)} people={() => 'Ranger'} role="admin" canDecide onDone={noop} onMove={noop} onClose={noop} />)
+        fireEvent.click(screen.getByTestId('sel-approve'))
+      } else {
+        render(<Matrix />)
+        fireEvent.click(screen.getByTestId(`cell-bane-${THU}`))
+        fireEvent.click(screen.getByTestId('decide-approve'))
+      }
+      const leave = INPUTS.find(r => r.lw && r.date === 'Feb 12' && r.lwBy === 'bane')
+      expect(leave).toMatchObject({ type: 'LL', remarks: 'Wedding' })
+      expect(leave.docIds ?? [leave.docId]).toEqual(['paper'])
+      for (const date of dates) expect(reqs('bane', date)).toEqual([])
+      act(() => { expect(globalUndo().ok).toBe(true) })
+      expect(dates.map(d => reqs('bane', d))).toEqual(old)
+    })
+    it('D4090 Auto-approve on a locked week replaces the refusal and explains why the bid waits', () => {
+      expect(setCell('bane', THU, 'OL')).toBe(true)
+      setBidState('bane', THU, 'refused')
+      const lock = vi.spyOn(quarantine, 'protectedDates').mockReturnValue(['Feb 12 2026'])
+      try {
+        render(<Matrix />)
+        fireEvent.click(screen.getByTestId(`cell-bane-${THU}`))
+        fireEvent.click(screen.getByTestId('bid-LL'))
+        if (screen.queryByTestId('bid-LL') && !reqs('bane', THU).some(r => r.state === 'pending')) fireEvent.click(screen.getByTestId('bid-LL'))
+        expect(screen.getByText(/kept pending .*locked week/)).toBeTruthy()
+        expect(reqs('bane', THU).map(r => [r.code, r.state])).toEqual([['LL', 'pending']])
+      } finally { lock.mockRestore() }
+    })
+    it('D4090 R2-4 the drag window, "Approve what I enter" over his days after the date: kept pending with the door’s reason', () => {
+      expect(setCell('bane', THU, 'OL')).toBe(true)
+      setBidState('bane', THU, 'refused')
       expect(setPostOut('bane', WED, 'delete')).toBe(true)
       render(<SelectSheet sel={sel([THU, FRI])} people={() => 'Ranger'} role="admin" canDecide onDone={noop} onMove={noop} onClose={noop} />)
       expect(screen.getByTestId('sel-approve-tick').getAttribute('aria-checked')).toBe('true')
       fireEvent.click(screen.getByTestId('sel-LL'))
       expect(screen.getByTestId('sel-note').textContent).toMatch(/kept pending — He post(s|ed) out on 11 Feb: refuse or delete it/)   // a Delete posting since D1541; the tense follows the app's clock
       expect(screen.getByTestId('sel-note').textContent).not.toContain('a locked week')
+      expect(reqs('bane', THU).map(r => [r.code, r.state])).toEqual([['LL', 'pending']])
     })
     /* ROUND 3, R3-3: a Refuse the rules stopped was counted "not approved" — he asked for no approval */
     it('R3-3 a Refuse the rules stop is counted "not changed"', () => {

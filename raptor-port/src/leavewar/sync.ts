@@ -530,10 +530,13 @@ const INPUT_TYPE_FOR: Record<string, string> = { ATTB: 'ATT B', ATTC: 'ATT C' }
 const cmpISO = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 
 /* The war's own Input writes (approve / un-approve / remove / move) manage the
-   requests they touch themselves, so the inputs door's bid replacement (H1)
+   requests they touch themselves, so only the pending-bid rule (H1)
    stands aside for them; the invariant (B7) still applies. */
 let DOOR = 0
 export const inDoor = (): boolean => DOOR > 0
+// Approve writes the Input first. Its own requests belong to that decision
+// until the door takes them away, even when it is approving a refusal.
+let approving: ReadonlySet<string> | undefined
 
 /** The Input a war door may act on for one item — it must BE that person's
  *  war-approved LEAVE covering that date (Codex AS4-R2-002/003): a stale or
@@ -554,9 +557,11 @@ function placerOf(recs: ReadonlyArray<{ placedBy?: string; placedAt?: number }>)
 }
 /* the app's generic refusal, for a change a day now another squadron's refuses that no ruling gives words for (store.ts) */
 const NOT_SAVED = 'This change could not be saved.'
-function doorWrite(fn: () => void): boolean {
+function doorWrite(fn: () => void, approvals?: ReadonlySet<string>): boolean {
+  const outer = approving
+  approving = approvals
   DOOR++
-  try { return writeInputsBatch(fn) } finally { DOOR-- }
+  try { return writeInputsBatch(fn) } finally { DOOR--; approving = outer }
 }
 
 /* WHY `doorApprove` WOULD SKIP ONE ITEM — the one body the door and Approvals' writer ask (M4 8.3: every line is checked
@@ -834,7 +839,7 @@ function doorApprove(items: Array<{ personId: string; date: string; recId: strin
       if (before && after) warInputs().splice(warInputs().indexOf(after), 1)
     }
     ok = true
-  })
+  }, new Set(picks.map(p => `${p.warId}:${p.personId}:${p.date}:${p.rec.id}`)))
   if (!ok) return { done: 0, skipped: skipped + picks.length, why, whyOf }
   lwEditLists(picks.map(p => ({ personId: p.personId, date: p.date, drop: [p.rec.id], add: [] })))
   refreshAbsencesAndRepaint()
@@ -3981,8 +3986,9 @@ export function warCellDay(c: Change): { pid: string; iso: string } | null {
 
 // D4069 — a split, a re-save or a change of kind may leave the hours unchanged.
 // Compare all leave in the command by address, including the real tail after midnight.
-function closedDayBase(inputs: readonly Change[]): (cell: Change) => unknown {
-  const days = new Map<string, { before: Win[]; after: Win[] }>()
+// The writer and the closed-day check use the same hours and exclusions.
+export function leaveReplacements(inputs: readonly Change[]) {
+  const days = new Map<string, { personId: string; date: string; before: Win[]; after: Win[] }>()
   function collect(id: string, image: unknown, side: 'before' | 'after') {
     if (!image || typeof image !== 'object' || Array.isArray(image)) return
     const row = image as WarInput
@@ -3994,7 +4000,7 @@ function closedDayBase(inputs: readonly Change[]): (cell: Change) => unknown {
         const war = warHolding(getState().wars, date)
         if (!war || notThisWarsDay(pid, date)) continue
         const key = `${war.period.id}:${pid}:${date}`
-        const day = days.get(key) ?? { before: [], after: [] }
+        const day = days.get(key) ?? { personId: pid, date, before: [], after: [] }
         day[side].push(...winsOf(c))
         days.set(key, day)
       }
@@ -4004,9 +4010,10 @@ function closedDayBase(inputs: readonly Change[]): (cell: Change) => unknown {
     collect(c.id, c.before, 'before')
     if (c.op === 'put') collect(c.id, c.after, 'after')
   }
-  return cell => {
-    const day = days.get(cell.id)
-    if (!day || !Array.isArray(cell.before)) return cell.before
+  const excluded = approving
+  function removed(key: string, list: readonly WarRec[]): RequestRec[] {
+    const day = days.get(key)
+    if (!day) return []
     let added = day.after
     for (const [start, end] of day.before) {
       added = added.flatMap(([s, e]): Win[] => {
@@ -4017,8 +4024,17 @@ function closedDayBase(inputs: readonly Change[]): (cell: Change) => unknown {
         return rest
       })
     }
-    const removed = new Set(wouldClear(cell.before, added))
-    return cell.before.filter(r => !removed.has(r))
+    return wouldClear(list, added).filter(r => !excluded?.has(`${key}:${r.id}`))
+  }
+  return { days, removed }
+}
+
+export function closedDayBase(inputs: readonly Change[]): (cell: Change) => unknown {
+  const replacements = leaveReplacements(inputs)
+  return cell => {
+    if (!Array.isArray(cell.before)) return cell.before
+    const removed = new Set(replacements.removed(cell.id, cell.before))
+    return removed.size ? cell.before.filter(r => !removed.has(r)) : cell.before
   }
 }
 
