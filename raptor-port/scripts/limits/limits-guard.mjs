@@ -16,7 +16,7 @@ import { checkPairing, current, fingerprint, need, Refusal, tables, parseLimitsP
 import { recorder, tries, canonical } from './limits-privacy.mjs'
 import { limitedLeave, hostKind, states, difference } from './limits-guard-live.mjs'
 
-import {wireOf,submit,keepProfile,whichPage} from './limits-guard-live.mjs'
+import {wireOf,submit,keepProfile,requirePolicy,whichPage} from './limits-guard-live.mjs'
 import {documentedRequest,byRoute,routeGate} from './limits-live.mjs'
 import {documentedReply,pageRows} from './limits-shapes.mjs'
 import {joined,removalReady,requirePractice,practiceRecord,verifyDeletion} from './limits-acting.mjs'
@@ -74,8 +74,9 @@ export function checkNonDriver(text) {
   // Limit the new non-browser calls to the exact inputs the harness uses.
   const rehearsalCalls=new Set(['serverTime(start)','serverTime(collected)','serverTime(saved.sentAt)',
     'recordData(row)','recordMaker(r)','structuredClone(value)',
-    'range(m.at-from.high,m.at-from.low)','range(arrival-at.high,arrival-at.low)',
-    'range(Math.max(b,d-width),Math.max(b,d))','range(Math.max(within,b-c,d-width-a),Math.max(within,b-c+width,d-a))'])
+    'range(m.at-start-upper,m.at-start-lower)','range(lo,hi)','range(arrival-sentAt-upper,arrival-sentAt-lower)',
+    'range(Math.max(maxLow,last-upper),Math.max(maxHigh,last-lower))',
+    'range(Math.max(0,last-first,maxLow-minHigh,maxLow-(first-lower),last-upper-minHigh),widest)'])
   const direct=new Set(`recoverRole remember resumeRole validation joined fingerprint batch has checkpoint awaitBatch captureSaves one requirePractice publish publishPath state approvedPush send removalReady captureStart firstRun capture boot Boolean String add allOff baseline btoa call change checkPairing checkPermissionTable
     checkProbe checkRoleState checkSwitch cmd compete connectFlow consoleInputs consoleRun control createSet current
     discover diskKit done enable equal erase fileURLToPath flowsOff fn groupReady installFlow interrupt kind log
@@ -132,20 +133,17 @@ function localFolder(io,value,resolve=true) {
 }
 export async function openProfile(io,letter,folder) {
   need(!('standIn' in io),'BINDING_MISMATCH')
-  const instance=guard(io,letter)
+  const policy=requirePolicy(io,letter)
+  const instance=createGuard(io,letter,policy)
   localFolder(io,folder,false)
   await io.store.lock(()=>{
-    if(io.policy) io.madeHere(letter,folder)
-    else {
-      // The original in-memory rehearsal has no disk registration service.
-      need(!io.store.disk,'NO_SHAPE')
-      io.store.put('madeHere',[...new Set([...(io.store.get('madeHere')??[]),letter])])
-    }
+    io.madeHere(letter,folder)
     recordLocal(io,{kind:'profile',id:folder,name:letter,operation:'open'})
   })
+  need(requirePolicy(io,letter)===policy,'NO_SHAPE')
   const context=await chromium.launchPersistentContext(folder,{...profileOptions(),headless:false})
   try {
-    need(io.policy,'NO_SHAPE')
+    need(requirePolicy(io,letter)===policy,'NO_SHAPE')
     localFolder(io,folder)
     await instance.attach(context)
     return keepProfile(io,letter,context,instance)
@@ -376,11 +374,13 @@ async function serve(io,read,release){
 }
 
 export function guard(io,letter) {
+  return createGuard(io,letter,io.policy)
+}
+function createGuard(io,letter,policy) {
   need(['A','B','C'].includes(letter),'ACCOUNT')
   const hosts={...io.hosts}
   const standIn=io.standIn===true
   const log=recorder(io.evidence)
-  const policy=io.policy
   need(!io.liveReads||policy,'NO_SHAPE')
   const attempts=[],events=new WeakMap()
   let readingOnly=false,interrupted=false,renewals=0
@@ -604,13 +604,20 @@ export function guard(io,letter) {
       for(const stop of stops) stop()
       throw new Refusal('UNROUTED')
     }
-    // Runtime locks cover routing, the browser, the request sender and
-    // its channel on this context and its watched pages. The source
-    // check below stops other private members and alternate spellings.
-    // Playwright needs request in Page construction, Route.fetch and close.
-    const clientOnly=value=>({configurable:false,get(){
-      if(value&&getCallSites(2,{sourceMap:false})[1]?.scriptName===playwrightCore) return value
-      return refuse()
+    // Runtime locks block direct route changes, browser access and
+    // unapproved requests through this sender and channel. The structure
+    // test bars private names (including context._browser) and calling
+    // a prototype's route on a page. Those are outside the runtime locks.
+    // Playwright needs access for page creation, Route.fetch and closing.
+    // Its general callback wrapper is not a trusted channel caller.
+    const clientOnly=(value,channel=false)=>({configurable:false,get(){
+      const [,caller,wrapper,operation]=getCallSites(4,{sourceMap:false})
+      if(!value||caller?.scriptName!==playwrightCore||caller.functionName==='_wrapApiCall') return refuse()
+      // The bundled wrapper can also invoke a callback from an unnamed
+      // frame. The sender's own anonymous callback belongs to _innerFetch.
+      if(channel&&!caller.functionName&&!(wrapper?.functionName==='_wrapApiCall'&&
+        operation?.scriptName===playwrightCore&&operation.functionName==='_innerFetch')) return refuse()
+      return value
     }})
     const api=holder===context&&holder.request
     let internal
@@ -629,7 +636,7 @@ export function guard(io,letter) {
         return send({request:req,url:ticket.url,maxRedirects:0,maxRetries:0})
       }
       Object.defineProperties(api,{
-        _channel:clientOnly(api._channel),
+        _channel:clientOnly(api._channel,true),
         _innerFetch:{value:checked,writable:false,configurable:false},
         storageState:{get:refuse,configurable:false}
       })
@@ -1376,7 +1383,7 @@ export function structure(name,text) {
     'limits-rehearsal.mjs':['grants','answers','answers[name].value','grants[actor][0]?.rights[logical]',
       'grants[actor][0]?.rights','grants[actor]','current(w).accounts','practice.store','disk','sourcePins.accounts',
       'lengths'],
-    'limits-send.mjs':['fileMap','fields?.accounts[letter]','fields?.accounts','manifest','expected','services',
+    'limits-send.mjs':['configFiles','pinFiles','manifest[k]','refitSource.files','fields?.accounts[letter]','fields?.accounts','manifest','expected','services',
       'folderIO.paths','configRecord','localFiles','reviewedFiles','entries','binding.accounts','pinValues',
       'additionState.source','generation.flows','generatedFilesByName','check','initialTree.files',
       'changedTree.files','targetPins.accounts','previousFlows','nextFlows','registeredFlows','signedAccounts'],
@@ -1421,12 +1428,46 @@ export function structure(name,text) {
   // need only declare the names they use. Reject shadowing and later writes.
   const receivers=new Set([...(indexed[name]??[]),...(records[name]??[])])
   const root=expr=>expr.match(/^\w+/)?.[0]
-  const listed=new Set([...receivers].map(root)),declared=new Set(),used=new Map()
-  function permitted(list,node){
-    if(!node||!list[name]?.includes(code(node))) return false
-    used.set(root(code(node)),node.start)
-    return true
+  const listed=new Set([...receivers].map(root)),declared=new Map(),uses=[]
+  const restrictedNames=new Set(['fetch','WebSocket','EventSource','XMLHttpRequest','globalThis',
+    'process','Function','eval','require'])
+  // Three approved calls: kit discovery, publisher discovery and the
+  // local stand-in's read. No alias or indirect invocation is approved.
+  function approvedFetch(call,owner) {
+    return ['limits-kit.mjs','limits-local.mjs'].includes(name)&&owner==='discover'&&
+      code(call)==="fetch(address,{redirect:'error',credentials:'omit',signal:AbortSignal.timeout(20000)})"||
+      name==='limits-live-standin.mjs'&&owner==='readServer'&&
+      code(call)==="fetch(endpoint,{redirect:'error',headers:{profile:letter}})"
   }
+  function approvedReference(id,parent,owner) {
+    if(id.name==='fetch') return parent.type==='CallExpression'&&parent.callee===id&&approvedFetch(parent,owner)
+    // Node process members and the two practice-page globals only.
+    return parent.type==='MemberExpression'&&parent.object===id&&!parent.computed&&
+      (id.name==='process'||id.name==='globalThis'&&['addEventListener','talonPractice'].includes(parent.property.name))
+  }
+  const scopes=new Set(['Program','BlockStatement','CatchClause','ForStatement','ForOfStatement','ForInStatement',
+    'SwitchStatement','FunctionDeclaration','FunctionExpression','ArrowFunctionExpression','ClassExpression','StaticBlock'])
+  const pageKey=k=>k==='read'||k==='waitForOwner'
+  function dataField(key,value,owner,record) {
+    if(!pageKey(key)) return true
+    if(key==='waitForOwner') return false
+    // Existing non-page data ports and permission flags. No page row
+    // receives a callable from a driver or from the shared library.
+    if(value.type==='Literal') return true
+    const source=code(value)
+    const has=field=>record.properties.some(p=>p.key?.name===field)
+    switch(name) {
+      case 'limits-tries.mjs': return owner==='tryOne'&&source==="has('start '+id)"
+      case 'limits-live.mjs': return owner==='liveReads'&&source==='read'&&has('databaseUsers')
+      case 'limits-acting.mjs': return owner==='api'&&source==='read'&&has('write')
+      case 'limits-rehearsal.mjs': return owner==='readings'&&source==='r.read'&&has('readTables')
+      case 'limits-flows.mjs': return owner==='liveFlow'&&source==='readFlow'&&has('preflight')
+      case 'limits-standin.mjs': return owner==='simulate'&&
+        (source==='read'&&has('write')||source==='readFlow'&&has('inventory'))
+      default: return false
+    }
+  }
+  const permitted=(list,node)=>!!node&&list[name]?.includes(code(node))
   function targets(n,visit) {
     if(!n) return
     if(n.type==='Identifier'||n.type==='MemberExpression') visit(n)
@@ -1472,29 +1513,43 @@ export function structure(name,text) {
     if(key.type==='ConditionalExpression') return stringKey(key.consequent)||stringKey(key.alternate)
     return key.type==='TemplateLiteral'||key.type==='CallExpression'&&key.callee.name==='String'
   }
-  function walk(n,owner='',parent) {
+  function walk(n,owner='',parent,scope) {
     if(!n||typeof n!=='object') return
-    if(Array.isArray(n)) {for(const item of n) walk(item,owner,parent);return}
+    if(Array.isArray(n)) {for(const item of n) walk(item,owner,parent,scope);return}
+    const enclosing=scope
+    if(scopes.has(n.type)) scope=n
     const outer=strings
     if(['BlockStatement','FunctionExpression','FunctionDeclaration','ArrowFunctionExpression'].includes(n.type))
       strings=new Set(strings)
-    if(n.type==='FunctionDeclaration') owner=n.id.name
+    if(n.type==='FunctionDeclaration') owner=n.id?.name
     if(n.type==='Property'&&n.method) owner=n.key.name
     const reject=()=>bad.add(text.slice(0,n.start).split('\n').length)
     if(restricted&&n.type) {
       bindings(n,id=>{
         if(!listed.has(id.name)) return
         if(declared.has(id.name)) reject()
-        declared.add(id.name)
+        else declared.set(id.name,n.type==='FunctionDeclaration'&&n.id===id?enclosing:scope)
       },target=>{
         if(listed.has(target.name)||receivers.has(code(target))) reject()
       })
+      if(n.type==='Identifier') {
+        const key=parent.type==='MemberExpression'&&parent.property===n&&!parent.computed||
+          ['Property','MethodDefinition','PropertyDefinition'].includes(parent.type)&&parent.key===n&&!parent.computed||
+          parent.type==='ImportSpecifier'&&parent.imported===n||parent.type==='ExportSpecifier'&&parent.exported===n
+        if(!key&&listed.has(n.name)) uses.push(n)
+        if(restrictedNames.has(n.name)&&!approvedReference(n,parent,owner)) reject()
+      }
+      if(['MethodDefinition','PropertyDefinition'].includes(n.type)&&pageKey(n.key.name??n.key.value)) reject()
+      if(n.type==='AssignmentExpression'&&n.left.type==='MemberExpression'&&
+        pageKey(n.left.property.name??n.left.property.value)) reject()
       if(n.type==='ForInStatement'&&!permitted(records,n.right)) reject()
-      if(n.type==='Identifier'&&['getOwnPropertyDescriptors','byKind','operationRow'].includes(n.name)) reject()
+      if(n.type==='Identifier'&&['getOwnPropertyDescriptors','byKind','operationRow','fileAt'].includes(n.name)) reject()
     }
     if(restricted&&n.type==='Property') {
       const key=n.key.name??n.key.value
-      if(n.computed||parent?.type==='ObjectPattern'&&(privateKey(key)||blockedMembers.has(key)||key==='once')) reject()
+      if(n.computed||parent?.type==='ObjectPattern'&&(privateKey(key)||blockedMembers.has(key)||
+        restrictedNames.has(key)||key==='once')) reject()
+      if(parent?.type==='ObjectExpression'&&!dataField(key,n.value,owner,parent)) reject()
     }
     if(!guard&&!live) {
       if(n.type==='Identifier'&&['Reflect','getOwnPropertyDescriptor'].includes(n.name)) reject()
@@ -1537,7 +1592,11 @@ export function structure(name,text) {
       const key=n.computed?n.property.value:n.property.name
       const receiver=code(n.object)
       if(restricted) {
-        if(privateKey(key)||blockedMembers.has(key)) reject()
+        if(privateKey(key)||blockedMembers.has(key)||restrictedNames.has(key)) reject()
+        if(receiver==='Object'&&['assign','defineProperty','defineProperties'].includes(key)) {
+          const arg=parent?.callee===n&&parent.arguments[0]
+          if(!arg||listed.has(arg.name)||receivers.has(code(arg))) reject()
+        }
         if(n.computed&&(!(n.property.type==='Identifier'||n.property.type==='Literal'&&typeof key==='number')||
           !permitted(indexed,n.object))) reject()
         const base=n.object.type==='ChainExpression'?n.object.expression:n.object
@@ -1551,7 +1610,15 @@ export function structure(name,text) {
         }
       }
       if(!guard&&!live){
-        if(n.computed&&stringKey(n.property)) reject()
+        if(n.computed&&stringKey(n.property)) {
+          // Five own-file lookups, the reviewed refit and the offline kit's fixed cache entry.
+          const file=name==='limits-send.mjs'&&parent.type==='LogicalExpression'&&parent.operator==='&&'&&
+            parent.right===n&&code(parent.left)==='Object.hasOwn('+receiver+','+code(n.property)+')'&&
+            ['configFiles[config]','manifest[k][shared]','pinFiles[pinFile]','additionState.source[name]',
+              'refitSource.files[name]'].includes(code(n))
+          const refit=name==='limits-send.mjs'&&owner==='localAddition'&&code(parent)==='additionState.source[name]=digest(data)'
+          if(!file&&!refit&&!(name==='limits-kit-fixture.mjs'&&code(parent)==="files[cacheEntry]='checked'")) reject()
+        }
         if(key==='on'&&parent?.callee===n&&!(name==='limits-flows.mjs'&&receiver==='io')&&
           !['limits-kit-files.mjs','limits-kit.mjs','limits-local.mjs','limits-live-standin.mjs'].includes(name)) reject()
         if(recording.includes(key)||forbidden.has(key)||['type','check'].includes(key)&&parent?.callee===n) reject()
@@ -1603,15 +1670,15 @@ export function structure(name,text) {
       !(guard&&owner==='attach'&&code(n.callee.object)==='c')) reject()
     if(n.type==='CallExpression'&&['fetch','eval','require'].includes(n.callee.name)&&
       !(live&&n.callee.name==='fetch'&&['database','submit'].includes(owner))&&
-      !(['limits-kit.mjs','limits-local.mjs'].includes(name)&&owner==='discover'&&
-        code(n)==="fetch(address,{redirect:'error',credentials:'omit',signal:AbortSignal.timeout(20000)})")&&
-      !(name==='limits-live-standin.mjs'&&owner==='readServer'&&
-        code(n)==="fetch(endpoint,{redirect:'error',headers:{profile:letter}})")) reject()
+      !approvedFetch(n,owner)) reject()
     if(n.type==='NewExpression'&&['WebSocket','XMLHttpRequest','Function','Worker','EventSource'].includes(code(n.callee))) reject()
-    for(const child of Object.values(n)) walk(child,owner,n)
+    for(const child of Object.values(n)) walk(child,owner,n,scope)
     strings=outer
   }
   walk(ast)
-  for(const [id,start] of used) if(!declared.has(id)) bad.add(text.slice(0,start).split('\n').length)
+  for(const id of uses) {
+    const scope=declared.get(id.name)
+    if(!scope||id.start<scope.start||id.end>scope.end) bad.add(text.slice(0,id.start).split('\n').length)
+  }
   return [...bad].sort((a,b)=>a-b)
 }

@@ -590,6 +590,8 @@ test('SEC-8 a profile is registered before launch and cannot carry a test flag',
   t.mock.method(chromium,'launchPersistentContext',async()=>{throw Error('stopped')})
   const path='D:/raptor-work/398-db-limits/example/profile-A'
   await assert.rejects(openProfile({...w,standIn:false},'A',path),{code:'BINDING_MISMATCH'})
+  w.policy=readPolicy(w,'A')
+  w.madeHere=()=>{}
   await assert.rejects(openProfile(w,'A',path),/stopped/)
   assert.equal(w.store.get('ledger')?.[0].id,path)
   assert.equal(w.store.get('local')?.[0].name,'A')
@@ -1064,7 +1066,7 @@ test('6a9 walk both guard exports with a real Chromium profile, only data and cl
   // Pure checks and low-level inputs have no profile lookup. Any new export needs classification.
   const other=new Set(('guard checkedInventory remember profileOptions removeMade checkDriver checkNonDriver structure '+
     'addressKey approvedList beforeKey beforeRequired capturedUpdate checkClass complete difference hostKind '+
-    'limitedLeave outline pageDetails pageLoad readPolicy readPost reviewedRequest shapeRecord states submit wireOf keepProfile whichPage').split(' '))
+    'limitedLeave outline pageDetails pageLoad readPolicy readPost reviewedRequest shapeRecord states submit wireOf keepProfile requirePolicy whichPage').split(' '))
   const seen=[]
   const probe=async fn=>{
     let value
@@ -1090,4 +1092,103 @@ test('6a9 walk both guard exports with a real Chromium profile, only data and cl
   for(const name of methods) if(name!=='close') await probe(()=>handle[name]('signin'))
   data(await handle.close())
   assert.equal(live.profileAt(w,'A'),undefined)
+})
+
+test('6a10 policy belongs to one store and letter, checked before launch and retention',async t=>{
+  const {keepProfile}=await import('./limits-guard-live.mjs')
+  const {openProfile}=await import('./limits-guard.mjs')
+  const w=world(),policy=readPolicy(w,'A')
+  let launches=0
+  t.mock.method(chromium,'launchPersistentContext',async()=>{launches++;throw Error('unexpected launch')})
+  for(const candidate of [undefined,{},readPolicy(world(),'A'),readPolicy(w,'B'),{...policy}]) {
+    const io={...w,policy:candidate,madeHere(){}}
+    await assert.rejects(openProfile(io,'A','D:/raptor-work/398-db-limits/example/profile-A'),{code:'NO_SHAPE'})
+    assert.throws(()=>keepProfile(io,'A',{pages:()=>[{}]},{}),{code:'NO_SHAPE'})
+  }
+  assert.equal(launches,0)
+  assert.ok(Object.isFrozen(policy))
+})
+
+test('6a10 listed names belong to their declaration, and page readers belong to the guard',async()=>{
+  const {structure}=await import('./limits-guard.mjs')
+  for(const line of ['Object.assign(pages,{})','Object.defineProperties(pages,{})','Object.defineProperty(pages,k,{})',
+    'const r={read(){}}','const r={waitForOwner:helper}','const r={"read":()=>0}','obj.read=()=>0',
+    'const { "EventSource":e }=obj','obj.require','const fn=XMLHttpRequest','void process','void globalThis']) {
+    assert.deepEqual(structure('limits-live.mjs','const pages={}\n'+line),[2],line)
+  }
+  for(const s of ['function f(pages){}','{const pages={}}','for(const pages of list){}','try{}catch(pages){}']){
+    for(const line of ['void pages','pages[i]','Object.keys(pages)'])
+      assert.deepEqual(structure('limits-live.mjs',s+'\n'+line),[2],s+line)
+  }
+  assert.deepEqual(structure('limits-live.mjs','function f(pages){return ()=>pages[i]}'),[])
+})
+
+test('6a10 walk successful guard helpers, including the private page readers',async()=>{
+  // The real 6b table is empty. Supply only the offline page rows to a
+  // separate module instance. Never add a test option to the live guard.
+  const {registerHooks}=await import('node:module')
+  const url=new URL('./limits-guard-live.mjs?walk',import.meta.url).href
+  const hooks=registerHooks({load(id,context,next){
+    const mod=next(id,context)
+    if(id!==url) return mod
+    const source=String(mod.source).replace('import { pageRows,','import {')
+      .replace('const pageReaders=Object.freeze({})','')+
+      `\nconst pageRows={room:{method:'GET'},app:{method:'GET'},sharing:{method:'GET'},connection:{method:'GET'}}
+      const pageReaders={room:{read:async page=>page.room},app:{read:()=>[]},sharing:{read:()=>[]},
+        connection:{read:()=>[],waitForOwner:async(page,name)=>page.accept(name)}}`
+    return {...mod,source}
+  }})
+  let live
+  try {live=await import(url)} finally {hooks.deregister()}
+  const w=prepare(sample())
+  delete w.standIn
+  await approve(w)
+  const hosts=w.store.get('hosts')
+  hosts.hosts.push({origin:'https://player.invalid',kind:'player'})
+  w.store.put('hosts',hosts)
+  w.store.put('lists',{...w.store.get('lists'),hosts:{by:'Opus',date:'2026-12-15',digest:fingerprint(hosts)}})
+  w.store.put('state',{pin:id(91)})
+  const accepted=[],player={goto(){}},maker={room:{free:8},accept:n=>accepted.push(n),
+    async goto(){},context:()=>context,locator:()=>({evaluateAll:async()=>[]})}
+  const context={pages:()=>[maker],newPage:()=>player,close(){}}
+  const guard={check(){},readStates:()=>[],leave(){},finishPersonal(){},
+    readings:async()=>({closed:Promise.resolve('finished'),close(){}}),
+    act:async()=>true,readAction:async()=>({rows:[]}),approveConnection:(_,fn)=>fn()}
+  w.policy=live.readPolicy(w,'A')
+  const handle=live.keepProfile(w,'A',context,guard)
+  assert.equal(live.profileAt(w,'A'),handle)
+  const service=live.browserSource(w,new Map([['A',handle]]))
+  assert.equal(await live.makerReadings(w,'A'),'finished')
+  assert.deepEqual(await service.makerLists(),{app:[],sharing:[],connection:[]})
+  assert.equal(await live.openWork(w,'A'),undefined)
+  assert.equal(await live.observePages(w,'A'),1)
+  assert.equal(await live.signPage(w,'A',false,()=>{}),undefined)
+  for(const bound of [false,true]) assert.equal(await live.finishSign(w,'A',bound),undefined)
+  assert.equal(await live.checkMaker(w,'A'),undefined)
+  assert.equal(await live.play(w,'A'),undefined)
+  assert.deepEqual(await live.pageStep(w,'A','read',{}),{rows:[]})
+  assert.equal(await live.pageStep(w,'A','create',{}),true)
+  const room=await live.observedValue(w,'A','room')
+  assert.deepEqual(room,{free:8})
+  assert.notEqual(room,maker.room)
+  assert.equal(await live.connectionStep(w,'A','test'),undefined)
+  assert.deepEqual(accepted,['test'])
+  assert.equal(await live.makerAction(w,'A','make role',{}),true)
+  assert.equal(await handle.close(),undefined)
+  assert.equal(live.profileAt(w,'A'),undefined)
+})
+
+test('6a10 the non-browser check accepts the actual M1 maths and refuses other range calls',async()=>{
+  const {checkNonDriver}=await import('./limits-guard.mjs')
+  const {readFileSync}=await import('node:fs')
+  const harness=readFileSync('D:/raptor-work/398-db-limits/harness-src/tries.mjs','utf8')
+  assert.deepEqual(checkNonDriver(harness),[])
+  assert.deepEqual(checkNonDriver('range(other,hi)'),[1])
+})
+
+test('6a10 the permitted data reads cannot be reused as another page row',async()=>{
+  const {structure}=await import('./limits-guard.mjs')
+  for(const [file,line] of [['limits-live.mjs','const extra={read}'],['limits-flows.mjs','const extra={read:readFlow}'],
+    ['limits-rehearsal.mjs','const extra={read:r.read}'],['limits-standin.mjs','const extra={read:readFlow}']])
+    assert.deepEqual(structure(file,line),[1],file)
 })

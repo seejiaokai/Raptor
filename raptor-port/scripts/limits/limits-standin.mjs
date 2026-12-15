@@ -105,7 +105,7 @@ async function profile(w,a) {
       const req={...wire,method:()=>wire.method,url:()=>wire.url,frame:()=>({page:()=>page}),
         postData:()=>wire.body,headers:()=>wire.headers,isNavigationRequest:()=>false}
       context.emit('request',req)
-      await intercept({request:()=>req,fetch:async()=>{
+      await intercept({request:()=>req,'fetch':async()=>{
         answer=fn()
         const admin=!t.rows
         return {status:()=>admin?204:answer?.status==='validation'?400:answer?.status==='privilege'?403:answer?.status==='duplicate'?409:200,
@@ -125,7 +125,7 @@ async function profile(w,a) {
         headers:()=>({'content-type':'application/json'}),isNavigationRequest:()=>false}
       context.emit('request',req)
       let aborted=false
-      await intercept({request:()=>req,fetch:async()=>{
+      await intercept({request:()=>req,'fetch':async()=>{
         answer=fn()
         return {status:()=>answer?.status==='validation'?400:answer?.status==='privilege'?403:answer?.status==='duplicate'?409:200,
           headers:()=>({}),json:()=>answer}
@@ -169,7 +169,7 @@ async function profile(w,a) {
           postData:()=>wire.body,headers:()=>wire.headers,isNavigationRequest:()=>false}
         context.emit('request',req)
         let reply
-        await intercept({request:()=>req,fetch:async()=>{
+        await intercept({request:()=>req,'fetch':async()=>{
           try {reply=await perform()} catch(e){w.pageFailure=e;throw e}
           return {status:()=>reply.success?200:reply.error.status,json:()=>reply,headers:()=>({})}
         },abort:()=>{reply=null},fulfill:()=>{}})
@@ -432,6 +432,14 @@ export async function simulate({scripts,makePage,source,join,offset=0,skewMs=off
       services.set(name,result)
       return result
     }
+    function readFlow(){
+      if(fault==='unlisted flow'&&saved.definition.starters.length){
+        const list=ledger()
+        list.find(x=>x.id===target.id).try='M1'
+        w.store.put('ledger',list)
+      }
+      return copy({...saved.definition,state:saved.on?'on':'off'})
+    }
     const service={
       target,draft:msg,bindings:()=>({live:!!join,...current(w,'switch-on'),connections:connections(),solution:live.solution[0].id}),
       async make(first,token) {
@@ -452,14 +460,7 @@ export async function simulate({scripts,makePage,source,join,offset=0,skewMs=off
         const row=(await guards.A.inventory()).flow.find(x=>x.id===target.id)
         return {exists:!!row,on:row?.on}
       },
-      read:()=>{
-        if(fault==='unlisted flow'&&saved.definition.starters.length){
-          const list=ledger()
-          list.find(x=>x.id===target.id).try='M1'
-          w.store.put('ledger',list)
-        }
-        return copy({...saved.definition,state:saved.on?'on':'off'})
-      },
+      read:readFlow,
       edit:(def,token)=>guards.A.flow('edit flow',{...target,data:def},token,()=>{saved.definition=copy(def);return {}}),
       on:token=>guards.A.flow('switch on',target,token,()=>{saved.on=true;flows.push(name);return {}}),
       switchOff:()=>guards.A.setup('switch off',target,()=>{saved.on=false;return {}})

@@ -786,3 +786,49 @@ test('6a7 lost role recovery bounds the measured clock difference and checks the
     else await assert.rejects(result,{code:'EXISTS'})
   }
 })
+
+test('6a10 no account reads or sign-in records for a missing, partial or unknown letter',async()=>{
+  const {visit,liveReads}=await import('./limits-live.mjs')
+  const w=prepare(sample()),io=liveReads(w)
+  await io.firstLook()
+  const asks=[]
+  w.ask=(...a)=>asks.push(a)
+  for(const letter of [undefined,'','AB','D']) {
+    await assert.rejects(io.read('direct',{letter}),{code:'ACCOUNT'})
+    await assert.rejects(visit(w,new Map(),'signin',letter,()=>assert.fail('opened')),{code:'ACCOUNT'})
+  }
+  assert.deepEqual(asks,[])
+})
+
+for(const [op,arg] of [['send','check'],['kit','make']]) for(const fails of [false,true])
+test('6a10 standalone '+op+' closes after final read, fails='+fails,async()=>{
+  const {runInNewContext}=await import('node:vm')
+  const {readFileSync}=await import('node:fs')
+  const text=readFileSync(new URL('./limits-live.mjs',import.meta.url),'utf8')
+  const body=text.slice(text.indexOf('async function command(argv)'),text.indexOf('if(import.meta.main)'))
+    .replaceAll('await import(','await fixture(')
+  const events=[],failure=Error('inventory failed')
+  const run=async()=>{
+    await new Promise(resolve=>setImmediate(resolve))
+    events.push('last read')
+    if(fails) throw failure
+    return 'done'
+  }
+  let handle
+  const noop=()=>{}
+  const io={signinOption:noop,profileIO:noop,paths:{},session:()=>({user:1,organisation:2})}
+  const command=runInNewContext('('+body+')',{
+    visits:[],personalSteps:[],need:assert.ok,matches:assert.ok,
+    practiceStore:()=>({get:noop}),diskInputs:noop,liveIO:()=>io,
+    current:()=>({accounts:{A:{user:1}},destination:{organisation:2}}),
+    profileAt:(_,a)=>a==='A'?handle:undefined,
+    fixture:()=>({openProfile(){events.push('open');return handle={close(){events.push('close')}}},
+      run,kit:()=>({run}),diskKit:noop}),
+    profileFolder:noop,openWork:noop,checkMaker:noop,localRemoval:()=>({}),
+    sendServices:noop,requireSend:noop,log:noop,results:null,discover:noop
+  })
+  const pending=command([op,arg])
+  if(fails) await assert.rejects(pending,e=>e===failure)
+  else assert.equal(await pending,'done')
+  assert.deepEqual(events,['open','last read','close'])
+})

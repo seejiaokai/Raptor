@@ -193,6 +193,12 @@ function checked(name,result,s) {
   return result
 }
 
+const users=['A','B','C']
+function accountIndex(letter) {
+  const index=users.indexOf(letter)
+  need(index===0||index===1||index===2,'ACCOUNT')
+  return index
+}
 export function liveReads(source) {
   const {store}=source
   need(typeof source.ask==='function'&&typeof source.details==='function','IO_INCOMPLETE')
@@ -200,7 +206,6 @@ export function liveReads(source) {
     names:{role:Object.values(permissionTable().roles).map(x=>x.name),flow:['Talon M1','Talon C3','Talon C1']},
     approve:value=>consume(io,'generated',value),approveBindings:value=>consume(io,'bindings',value)}
   let established
-  const users=['A','B','C']
   function sameSettings(v) {matches(equal(firstSettings(io),v))}
   async function identity(letter,v,org,ask=request) {
     const who=await ask(letter,'WhoAmI',v)
@@ -210,7 +215,7 @@ export function liveReads(source) {
     return {user:who.UserId,organisation:d.OrganizationId,unit:who.BusinessUnitId}
   }
   async function session(letter='A',limited=false,addressOnly=false,ask=request) {
-    need(users.includes(letter),'ACCOUNT')
+    const index=accountIndex(letter)
     beforeRequired(io,letter)
     if(limited) need(!store.get('pins'),'NO_BINDING')
     const v=limited?firstSettings(io):complete(io)
@@ -218,7 +223,7 @@ export function liveReads(source) {
     const env=v.PA_ENVIRONMENT_ID
     const s=await source.details(letter)
     if(store.disk) need(s?.settled&&s.surface==='work'&&s.control===s.directory,'ACCOUNT')
-    const directory=[v.PA_ADMIN_OBJECT_ID,v.PA_MEMBER_OBJECT_ID,v.LT_C_OBJECT_ID].at(users.indexOf(letter))
+    const directory=[v.PA_ADMIN_OBJECT_ID,v.PA_MEMBER_OBJECT_ID,v.LT_C_OBJECT_ID].at(index)
     matches(s?.profile===letter&&s.directory===directory&&s.environment===env&&s.tenant===v.PA_TENANT_ID&&!s.interrupted)
     let org
     if(letter==='A') {
@@ -337,6 +342,8 @@ export function liveReads(source) {
   async function read(name,{letter,table,right,team,id,roleName}={}) {
     const row=Object.hasOwn(rows,name)&&rows[name]
     need(row?.method==='GET'&&row.host==='data','NO_SHAPE')
+    const forUser=row.slots.includes('user')||name==='teamRoles'
+    const index=forUser?accountIndex(letter):undefined
     const ledger=store.get('ledger')??[]
     const target=(kind,test)=>ledger.find(x=>x.kind===kind&&!x.removed&&!x.unconfirmed&&test(x))
     let t=target('table',x=>tables.includes(table)&&x.name===table)
@@ -378,10 +385,10 @@ export function liveReads(source) {
     need(row.requires!=='row'||s.row,'READ_NOT_DUE')
     const v=complete(io)
     need(established,'DEST_NOT_CONFIRMED')
-    if(row.slots.includes('user')||name==='teamRoles') {
-      const people=await databaseUsers()
-      const key=[v.PA_ADMIN_OBJECT_ID,v.PA_MEMBER_OBJECT_ID,v.LT_C_OBJECT_ID].at(users.indexOf(letter))
+    if(forUser) {
+      const key=[v.PA_ADMIN_OBJECT_ID,v.PA_MEMBER_OBJECT_ID,v.LT_C_OBJECT_ID].at(index)
       need(key,'ACCOUNT')
+      const people=await databaseUsers()
       s.user=people.find(x=>x.directory===key.toLowerCase())?.user
       matches(s.user&&(!store.get('pins')||current(io).accounts[letter].user===s.user))
     }
@@ -716,8 +723,9 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
   const first=!bound&&op!=='observe'&&op!=='bind'
   const options={first,mode:'observe',partTwo:op==='observe'&&approvedList(io,false).partTwo===true}
   const stamp=a=>{
+    const index=accountIndex(a)
     const v=firstSettings(io)
-    return fingerprint([addressKey(io),a,[v.PA_ADMIN_OBJECT_ID,v.PA_MEMBER_OBJECT_ID,v.LT_C_OBJECT_ID].at('ABC'.indexOf(a)),
+    return fingerprint([addressKey(io),a,[v.PA_ADMIN_OBJECT_ID,v.PA_MEMBER_OBJECT_ID,v.LT_C_OBJECT_ID].at(index),
       visitStore.get('profileIds')?.[a]])
   }
   const requireSign=(a,both=true)=>{
@@ -725,6 +733,7 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
     need(signed&&recordMaker(signed)===stamp(a)&&(!both||recordData(signed)===stamp(a)),'SIGNIN_NEEDED')
   }
   if(op==='signin'||data) {
+    accountIndex(letter)
     if(data) {
       requireSign(letter,false)
       need(visitStore.get('lookAddress')===addressKey(io),'DEST_NOT_CONFIRMED')
@@ -896,11 +905,10 @@ async function command(argv) {
         matches(a.user===current(io).accounts.A.user&&a.organisation===current(io).destination.organisation)
         await checkMaker(io,'A')
       }
-      if(op==='send') return io.command(...args)
+      if(op==='send') return await io.command(...args)
       if(op==='remove') await removeMade(io)
       if(op==='readings') {
-        const service=await makerReadings(io,'A')
-        const error=await service.closed
+        const error=await makerReadings(io,'A')
         need(!error,error)
         need(store.get('readings')?.spent,'NO_READING')
       }
@@ -911,7 +919,7 @@ async function command(argv) {
         const k=kit(Object.assign(Object.create(io),diskKit(io.paths.tools,results),{log,discover}))
         if(args.at(0)==='propose') await k.propose()
         else if(args.at(0)==='partial') await k.confirmPartial(items=>consume(io,'partial',items))
-        else return k.run(args,args.at(0)==='make'?store.get('console')?.approvedToken:undefined)
+        else return await k.run(args,args.at(0)==='make'?store.get('console')?.approvedToken:undefined)
       }
       if(op==='round') {
         await io.recheck()

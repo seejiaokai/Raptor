@@ -62,7 +62,9 @@ test('makerReadings returns just the completion result',async t=>{
     await service.close()
     return service
   }}
-  const io={store:w.store,policy:{}}
+  const {readPolicy}=await import('./limits-guard-live.mjs')
+  const io={store:w.store}
+  io.policy=readPolicy(io,'A')
   const handle=keepProfile(io,'A',{pages:()=>[w.b.page],close(){}},guard)
   t.after(()=>handle.close())
   const result=await makerReadings(io,'A')

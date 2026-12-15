@@ -34,8 +34,8 @@ async function measure(fraction,delay=0) {
 }
 
 test('M1: matching clocks and simultaneous timestamps cannot prove delivery',async()=>{
-  assert.deepEqual((await measure(0)).deliveryTime,{low:-1000,high:0})
-  assert.deepEqual((await measure(900)).deliveryTime,{low:-100,high:900})
+  assert.equal((await measure(0)).deliveryTime,'unmeasured')
+  assert.deepEqual((await measure(900)).deliveryTime,{low:0,high:900})
 })
 
 test('M1: the sample fraction must not inflate a known two-second arrival',async()=>{
@@ -85,8 +85,12 @@ test('6a9 same clock shift for all 151 saves, including mixed sources',async()=>
       fresh:()=>rows[0],reopen(){},scan:()=>rows,flowEvidence:(active,actor,[m])=>m.text})
     assert.deepEqual(o.evidence,rows.map(r=>r.data.title))
     assert.deepEqual(o.arrivals[0],mode==='mixed'?{low:2100,high:3100}:
-      mode==='early'?{low:-1001,high:-1}:mode==='late'?{low:3000,high:4000}:{low:1900,high:2900})
+      mode==='early'||mode==='late'?'unmeasured':{low:1900,high:2900})
     if(mode==='early'||mode==='late') {
+      assert.match(o.clocks,/inconsistent/i)
+      assert.deepEqual(o.timestamps.map(x=>x.arrival),messages.slice().reverse().map(m=>m.at))
+      assert.deepEqual(o.arrivals,Array(151).fill('unmeasured'))
+      assert.deepEqual(o.delays,Array(151).fill('unmeasured'))
       assert.deepEqual([o.delays.at(-1),o.deliveryTime,o.deliverySpread],Array(3).fill('unmeasured'))
     } else {
       assert.deepEqual(o.delays.at(-1),{low:1900,high:2900})
@@ -96,7 +100,7 @@ test('6a9 same clock shift for all 151 saves, including mixed sources',async()=>
   }
 })
 
-test('6a9 equal Microsoft timestamps have an exact zero difference',async()=>{
+test('6a10 equal Microsoft timestamps cannot prove a positive delay',async()=>{
   const rows=[],messages=[],pc=10000
   const {observations:o}=await scripts.M1({now:()=>pc,skewMs:{low:-900,high:100},messages,
     create:(table,title)=>({table,data:{title}}),
@@ -106,6 +110,6 @@ test('6a9 equal Microsoft timestamps have an exact zero difference',async()=>{
       return {status:'success',row,createdon:new Date(pc).toISOString()}
     },
     fresh:()=>rows[0],reopen(){},scan:()=>rows,flowEvidence(){}})
-  assert.deepEqual(o.delays,Array(151).fill(0))
-  assert.deepEqual([o.deliveryTime,o.deliverySpread],[0,0])
+  assert.deepEqual(o.delays,Array(151).fill('unmeasured'))
+  assert.deepEqual([o.deliveryTime,o.deliverySpread],['unmeasured','unmeasured'])
 })

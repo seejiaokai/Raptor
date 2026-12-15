@@ -189,10 +189,15 @@ test('S21 D25 rehearsal '+path+(fallback?' fallback':' ordinary'),async()=>{
   assert.equal(timing.deliveryTime,1)
   assert.equal(timing.deliverySpread,0)
   assert.equal(timing.arrivals.length,151)
+  const start=timing.collected-timing.creationTime-timing.collectionTime
+  const lower=Math.max(skewMs.low,...timing.timestamps.map(t=>t.arrival-timing.collected))
+  if(fallback) assert.ok(lower>skewMs.low)
   for(const [i,bounds] of timing.arrivals.entries()){
-    const actual=bounds.high-fraction
+    const {arrival,createdon}=timing.timestamps[i]
+    const actual=arrival-offset-start
     assert.ok(actual>0&&actual<=timing.replyTimes[i])
-    assert.equal(bounds.low,actual+fraction-1000)
+    assert.equal(arrival-Date.parse(createdon),1)
+    assert.deepEqual(bounds,{low:actual+fraction-1000,high:arrival-start-lower})
   }
   assert.deepEqual(timing.delayClocks,Array(151).fill('Microsoft'))
   assert.equal(result.report.find(x=>x.id==='M1').burst,'not tested')
@@ -766,7 +771,7 @@ test('6a7 M1 pairs each save with its message and permits measured skew only on 
     },
     fresh:()=>rows[0],reopen(){},scan:()=>rows,flowEvidence(){}})
   assert.deepEqual(o.delayClocks.slice(0,5),['Microsoft','Microsoft','PC','PC','Microsoft'])
-  assert.deepEqual(o.delays.slice(0,5),[2000,'unmeasured','unmeasured','unmeasured','unmeasured'])
+  assert.deepEqual(o.delays.slice(0,5),[{low:1000,high:2000},'unmeasured','unmeasured','unmeasured','unmeasured'])
   assert.equal(o.deliveryTime,'unmeasured')
 })
 
@@ -788,4 +793,66 @@ for(const offset of [-60000,60000,NaN,undefined]) test('6a8 M1 converts dispatch
   assert.deepEqual(o.delays,Array(151).fill(measured?30:'unmeasured'))
   assert.equal(o.deliveryTime,measured?30:'unmeasured')
   assert.equal(o.deliverySpread,measured?0:'unmeasured')
+})
+
+test('6a10 M1 intersects all messages once, retaining an inclusive constraint below the exclusive sample end',async()=>{
+  const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
+  const batch=async(last,whole=false)=>{
+    const messages=[],rows=[]
+    let pc=10000
+    const {observations}=await scripts.M1({now:()=>pc,skewMs:{low:0,high:1000},messages,
+      create:(table,title)=>({table,data:{title}}),
+      write(a,row){
+        const sentAt=pc
+        rows.push(row)
+        pc+=1000
+        const at=sentAt+(whole?1200:rows.length===151?1000+last:300)
+        messages.push({recipient:'C',text:row.data.title,at})
+        const createdon=whole?new Date(sentAt).toISOString().replace('.000Z','Z'):undefined
+        return {status:'success',row,createdon,sentAt,replyAt:pc}
+      },
+      fresh:()=>rows[0],reopen(){},scan:()=>rows,flowEvidence(){}})
+    return observations
+  }
+  const possible=await batch(100)
+  assert.deepEqual(possible.arrivals[0],{low:0,high:200})
+  assert.deepEqual(possible.delays.at(-1),{low:800,high:1000})
+  assert.deepEqual(possible.deliveryTime,{low:800,high:1000})
+  assert.equal(possible.deliverySpread,800)
+  const impossible=await batch(301)
+  assert.match(impossible.clocks,/inconsistent/i)
+  assert.deepEqual(impossible.delays,Array(151).fill('unmeasured'))
+  assert.deepEqual(impossible.timestamps.at(-1),{sentAt:160000,arrival:161301})
+  const coarse=await batch(0,true)
+  assert.deepEqual(coarse.delays[0],{low:200,high:1200})
+  assert.deepEqual(coarse.deliveryTime,{low:200,high:1200})
+  assert.deepEqual(coarse.deliverySpread,{low:0,high:1000})
+})
+
+test('6a10 C2 refuses a third reply before looking up its opposite',async()=>{
+  const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
+  const row={id:'chosen',owner:'B',data:{title:'chosen'}}
+  const replies=[{},{},{id:'chosen',status:'success'}]
+  const lookups=[]
+  replies.at=index=>{lookups.push(index);return Array.prototype.at.call(replies,index)}
+  await assert.rejects(scripts.C2({
+    chosen:()=>row.id,create:()=>row,write:()=>({status:'success',row,id:row.id}),
+    scan:()=>[row],fresh:()=>row,race:()=>replies
+  }),{code:'ROW'})
+  assert.deepEqual(lookups,[])
+})
+
+test('6a10 V1 refuses a negative position before reading the seed list',async()=>{
+  const {scripts}=await import(pathToFileURL(base+'tries.mjs'))
+  const lookups=[]
+  await assert.rejects(scripts.V1({
+    seed(size){
+      const records=Array.from({length:size},(_,id)=>({id}))
+      records.at=index=>{lookups.push(index);return Array.prototype.at.call(records,index)}
+      return {records}
+    },
+    now:()=>1,reopen(){},
+    pageOf:()=>({status:'success',rows:[{id:2000,data:{index:-1,date:-1}}],next:null})
+  }),{code:'ROW'})
+  assert.deepEqual(lookups,[])
 })

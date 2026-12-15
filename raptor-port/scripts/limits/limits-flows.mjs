@@ -262,6 +262,13 @@ export async function liveFlow(io,name,change,codec) {
       live.solution.some(x=>x.id===sheet.solution),'DEFINITION')
     return {...io.bindings(),solution:sheet.solution,connections:approved,live:true}
   }
+  async function readFlow(){
+    const row=await io.read('flow',{id:target.id})
+    need(row.name===target.name&&row.workflowid===target.id&&[0,1].includes(row.statecode),'TARGET')
+    const decoded=await codec.decode(row,sheet)
+    definition(row,JSON.parse(await codec.encode(decoded)))
+    return {...decoded,state:row.statecode===1?'on':'off'}
+  }
   const service={target,bindings,inventory,documented:io.documented&&name==='M1',draft:codec.draft,
     firstProcedure:codec.firstProcedure,
     async make(first,permit) {
@@ -279,13 +286,7 @@ export async function liveFlow(io,name,change,codec) {
       flowEntry(entry().at(0),sheet)
       await bindings()
     },
-    async read(){
-      const row=await io.read('flow',{id:target.id})
-      need(row.name===target.name&&row.workflowid===target.id&&[0,1].includes(row.statecode),'TARGET')
-      const decoded=await codec.decode(row,sheet)
-      definition(row,JSON.parse(await codec.encode(decoded)))
-      return {...decoded,state:row.statecode===1?'on':'off'}
-    }}
+    read:readFlow}
   return {sheet,service}
 }
 

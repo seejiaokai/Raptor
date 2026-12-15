@@ -15,8 +15,7 @@ import { canonical, sweep, outcome, privateNote } from './limits-privacy.mjs'
 
 const config = 'power.config.json'
 const addFile=(name,data)=>Object.fromEntries([[name,data]])
-const fileAt = (fileMap,path) => fileMap[path]
-const configOf = files => fileAt(files,config)
+const configOf = configFiles => Object.hasOwn(configFiles,config)&&configFiles[config]
 const title = 'Talon limits'
 const buildPath = './dist'
 const query = 'WhoAmI'
@@ -50,10 +49,9 @@ export function generatedText(text,fields,ref,app) {
 export function generatedFiles(a,ref,added=sequence.slice(0,sequence.indexOf(a)+1),pins,app) {
   need(Object.hasOwn(manifest,a)&&added.at(-1)===a&&new Set(added).size===added.length&&
     added.every(k=>Object.hasOwn(manifest,k))&&(!callable.includes(a)||GUID.test(ref)),'GENERATED')
-  const generatedSet={...manifest[a]}
   // Each reviewed fragment contributes one source in installation order.
-  const fragments=added.map(k=>fileAt(manifest[k],shared))
-  Object.assign(generatedSet,addFile(shared,'export const dataSourcesInfo = { '+fragments.join(', ')+' };\n'))
+  const fragments=added.map(k=>Object.hasOwn(manifest[k],shared)&&manifest[k][shared])
+  const generatedSet={...manifest[a],...addFile(shared,'export const dataSourcesInfo = { '+fragments.join(', ')+' };\n')}
   return Object.fromEntries(Object.entries(generatedSet).map(([name,text])=>[name,generatedText(text,pins,ref,app)]))
 }
 export function serviceSource(a,ref) {
@@ -203,9 +201,9 @@ function flowId(io,name) {
   }
   return row.id
 }
-function checkPins(s,files,binding) {
+function checkPins(s,pinFiles,binding) {
   const app=s.pin||s.created
-  const raw=fileAt(files,pinFile)
+  const raw=Object.hasOwn(pinFiles,pinFile)&&pinFiles[pinFile]
   need(app&&s.pins?.app===app&&digest(raw??'')===s.pins.digest,'PAIRING')
   const text=bytes(raw)
   const pinValues=JSON.parse(text.slice('export default '.length))
@@ -223,13 +221,14 @@ function localAddition(io,op,additionState,tree,pins) {
     name='data.mjs'
     const refitSource=io.reviewed(),review=io.review
     clean(refitSource)
-    const prior=fileAt(additionState.source,name),replacement=fileAt(refitSource.files,name)
+    const prior=Object.hasOwn(additionState.source,name)&&additionState.source[name]
+    const replacement=Object.hasOwn(refitSource.files,name)&&refitSource.files[name]
     need(refitSource.head&&refitSource.head===review.head&&review.digest===hashFiles(refitSource.files)&&
       prior&&equal(Object.keys(refitSource.files).sort(),Object.keys(additionState.source).sort())&&
       Object.entries(refitSource.files).every(([k,value])=>k===name||digest(value)===additionState.source[k]),'SOURCE_CHANGED')
     data=replacement
     need(digest(data)!==prior,'SOURCE_CHANGED')
-    Object.assign(additionState.source,addFile(name,digest(data)))
+    additionState.source[name]=digest(data)
   } else {
     const app=additionState.pin||additionState.created
     need(app&&app===JSON.parse(configOf(tree.files)).appId,'PUBLISH_PATH')
@@ -252,14 +251,13 @@ function generated(io,generation,generatedFilesByName,pins) {
   sameSource(generatedFilesByName,generation)
   // The generator can rewrite a shared dependency with each addition.
   // Check each step, retaining only the latest reviewed text for each path.
-  const accepted=Object.create(null)
   const added=[]
-  for(const a of generation.added) {
+  const accepted=generation.added.reduce((filesSoFar,a)=>{
     added.push(a)
     const ref=callable.includes(a)?flowId(io,a):undefined
     if(ref) need(ref===generation.flows?.[a],'GENERATED')
-    Object.assign(accepted,generatedFiles(a,ref,added,pins,generation.pin??generation.initialId))
-  }
+    return {...filesSoFar,...generatedFiles(a,ref,added,pins,generation.pin??generation.initialId)}
+  },{})
   const planned=Object.keys(accepted)
   if(generation.pins) {
     checkPins(generation,generatedFilesByName,pins)

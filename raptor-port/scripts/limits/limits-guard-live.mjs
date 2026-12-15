@@ -7,6 +7,16 @@ import { canonical } from './limits-privacy.mjs'
 import { pageRows, firstReads, rows, shape, vocabulary } from './limits-shapes.mjs'
 
 const confirmations=new WeakMap()
+const issued=new WeakMap()
+// Only this module owns the page callbacks. The reviewed rows in the
+// shared library are data. Missing 6b selectors leave the read closed.
+const pageReaders=Object.freeze({})
+export function requirePolicy(io,letter) {
+  const policy=io.policy
+  const owner=issued.get(policy)
+  need(owner&&owner.store===io.store&&owner.letter===letter,'NO_SHAPE')
+  return policy
+}
 const kinds=['maker','api','data','assets','content','player','signin']
 const personalHost=host=>/(^|\.)(live\.com|passport\.net|gfx\.ms)$/.test(host)
 const accounts=v=>({A:v.PA_ADMIN_OBJECT_ID,B:v.PA_MEMBER_OBJECT_ID,C:v.LT_C_OBJECT_ID})
@@ -320,7 +330,7 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
       throw e
     }
   }
-  return {
+  const policy=Object.freeze({
     first,mode,check,record,observed:()=>structuredClone(records),
     silence(){silent=true;confirmed=undefined;initial=undefined;dataPage=makerPage=undefined;replySeen=false;signinOK=false;click=undefined},
     connection(page){need(page&&mode==='act'&&!first&&!click,'HIS_CLICK');click={page,spent:false}},
@@ -464,7 +474,9 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
       need(records.length===n+1&&page&&pages.get(records.at(-1))===page,'NO_SHAPE')
       return records.at(-1)
     },
-  }
+  })
+  issued.set(policy,{store:io.store,letter})
+  return policy
 }
 
 // The selectors and addresses of maker controls are data for 6b. Until
@@ -497,18 +509,19 @@ export function profileAt(io,letter) {
   return sessions.get(io.store)?.get(letter)?.handle
 }
 export function keepProfile(io,letter,context,guard) {
+  const policy=requirePolicy(io,letter)
   need(['A','B','C'].includes(letter)&&!profileAt(io,letter),'ACCOUNT')
   const table=sessions.get(io.store)??new Map()
   sessions.set(io.store,table)
   const maker=context.pages()[0]
-  need(maker&&io.policy,'NO_SHAPE')
+  need(maker,'NO_SHAPE')
   const handle=Object.freeze({letter,hisClick:guard.hisClick,readStates:guard.readStates,
     compareInventory:guard.compareInventory,reason:guard.reason,
     async close(){
       try {await context.close()}
       finally {if(table.get(letter)?.handle===handle) table.delete(letter)}
     }})
-  table.set(letter,{letter,handle,guard,context,maker,policy:io.policy})
+  table.set(letter,{letter,handle,guard,context,maker,policy})
   return handle
 }
 export function whichPage(io,letter,page) {
@@ -568,8 +581,9 @@ export function browserSource(io,profiles) {
       for(const key of ['app','sharing','connection']) {
         const row=pageRows[key]
         if(partial&&!row) {lists[key]='not yet readable';continue}
-        need(row?.method==='GET'&&typeof row.read==='function','NO_SHAPE')
-        lists[key]=structuredClone(await row.read(p.maker))
+        const reader=pageReaders[key]
+        need(row?.method==='GET'&&typeof reader?.read==='function','NO_SHAPE')
+        lists[key]=structuredClone(await reader.read(p.maker))
         await p.guard.readStates()
       }
       return lists
@@ -726,22 +740,22 @@ export async function pageStep(io,letter,operation,target,command,capture) {
 // No generic selector or arbitrary action may come from the command.
 export async function observedValue(io,letter,key,arg) {
   const p=profile(io,letter)
-  const row=pageRows[key]
+  const row=pageRows[key],reader=pageReaders[key]
   need(['messages','room','dateIn','time','identity','flowFacts'].includes(key)&&
-    row?.method==='GET'&&typeof row.read==='function','NO_SHAPE')
+    row?.method==='GET'&&typeof reader?.read==='function','NO_SHAPE')
   const page=key==='flowFacts'||key==='room'?p.maker:p.player
   await p.guard.check(page)
-  const value=await row.read(page,arg)
+  const value=await reader.read(page,arg)
   await p.guard.readStates()
   await p.guard.check(page)
   return structuredClone(value)
 }
 export async function connectionStep(io,letter,name) {
   const p=profile(io,letter)
-  const row=pageRows.connection
-  need(typeof row?.waitForOwner==='function','HIS_CLICK')
+  const reader=pageReaders.connection
+  need(pageRows.connection&&typeof reader?.waitForOwner==='function','HIS_CLICK')
   await p.guard.check(p.maker)
-  await p.guard.approveConnection(p.maker,()=>row.waitForOwner(p.maker,name),name)
+  await p.guard.approveConnection(p.maker,()=>reader.waitForOwner(p.maker,name),name)
   await p.guard.readStates()
 }
 
@@ -753,9 +767,10 @@ export function checkMaker(io,letter) {
   const p=profile(io,letter)
   return p.guard.check(p.maker)
 }
-export function makerReadings(io,letter) {
+export async function makerReadings(io,letter) {
   const p=profile(io,letter)
-  return p.guard.readings(p.maker)
+  const service=await p.guard.readings(p.maker)
+  return await service.closed
 }
 export function makerAction(io,letter,name,t,ticket,route) {
   const p=profile(io,letter)
