@@ -12,7 +12,7 @@ import { storeBackend, HOOKS } from '../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../engine/people'
 import * as quarantine from '../engine/quarantine'
 import { INPUTS } from '../engine/inputs'
-import { initStore as raptorInitStore, notify as raptorNotify, resetSession } from '../state/store'
+import { initStore as raptorInitStore, notify as raptorNotify, resetSession, writeInputs } from '../state/store'
 import { accountsLoad, signIn, sessionFor } from '../state/accounts'
 import { installGlobalUndo } from '../state/undo-wire'
 import { globalUndo, globalRedo } from '../undo'
@@ -1025,9 +1025,36 @@ describe('the day’s list (a day with two entries) says who placed each (the sc
       act(() => { expect(globalUndo().ok).toBe(true) })
       expect(dates.map(d => reqs('bane', d))).toEqual(old)
     })
-    it('D4090 Auto-approve on a locked week replaces the refusal and explains why the bid waits', () => {
-      expect(setCell('bane', THU, 'OL')).toBe(true)
+    it('D1544 — a medical keeps the refusal and disables its Approve button in the day list', () => {
+      expect(setCell('bane', THU, 'LL')).toBe(true)
       setBidState('bane', THU, 'refused')
+      const old = reqs('bane', THU)[0]
+      expect(writeInputs(() => {
+        INPUTS.push({ iid: 'med', person: 'bane', type: 'OML', date: 'Feb 12', yr: 2026, allday: true, remarks: '', mod: '2026-02-01' })
+      })).toBe(true)
+      expect(reqs('bane', THU)).toEqual([old])
+      const st = getState()
+      render(<DayListSheet personId="bane" callsign="Ranger" date={THU} view={st.views.bane![THU]!} role="admin" viewer="stiff" period={st.period} onClose={noop} />)
+      const approve = screen.getByTestId(`dl-approve-${old.id}`)
+      expect(approve).toBeInstanceOf(HTMLButtonElement)
+      expect((approve as HTMLButtonElement).disabled).toBe(true)
+      expect(approve.title).toBe('OML holds 12 Feb, so the bid can’t be approved')
+    })
+    function refuseOL() {
+      expect(setCell('bane', THU, 'OL', { remarks: 'Wedding', docIds: ['paper'] })).toBe(true)
+      setBidState('bane', THU, 'refused')
+      const old = structuredClone(reqs('bane', THU))
+      expect(old).toMatchObject([{ state: 'refused', remarks: 'Wedding', docIds: ['paper'] }])
+      return () => {
+        const pending = structuredClone(reqs('bane', THU))
+        act(() => { expect(globalUndo().ok).toBe(true) })
+        expect(reqs('bane', THU)).toEqual(old)
+        act(() => { expect(globalRedo().ok).toBe(true) })
+        expect(reqs('bane', THU)).toEqual(pending)
+      }
+    }
+    it('D4090 Auto-approve on a locked week replaces the refusal and explains why the bid waits', () => {
+      const checkUndoRedo = refuseOL()
       const lock = vi.spyOn(quarantine, 'protectedDates').mockReturnValue(['Feb 12 2026'])
       try {
         render(<Matrix />)
@@ -1036,11 +1063,11 @@ describe('the day’s list (a day with two entries) says who placed each (the sc
         if (screen.queryByTestId('bid-LL') && !reqs('bane', THU).some(r => r.state === 'pending')) fireEvent.click(screen.getByTestId('bid-LL'))
         expect(screen.getByText(/kept pending .*locked week/)).toBeTruthy()
         expect(reqs('bane', THU).map(r => [r.code, r.state])).toEqual([['LL', 'pending']])
+        checkUndoRedo()
       } finally { lock.mockRestore() }
     })
     it('D4090 R2-4 the drag window, "Approve what I enter" over his days after the date: kept pending with the door’s reason', () => {
-      expect(setCell('bane', THU, 'OL')).toBe(true)
-      setBidState('bane', THU, 'refused')
+      const checkUndoRedo = refuseOL()
       expect(setPostOut('bane', WED, 'delete')).toBe(true)
       render(<SelectSheet sel={sel([THU, FRI])} people={() => 'Ranger'} role="admin" canDecide onDone={noop} onMove={noop} onClose={noop} />)
       expect(screen.getByTestId('sel-approve-tick').getAttribute('aria-checked')).toBe('true')
@@ -1048,6 +1075,7 @@ describe('the day’s list (a day with two entries) says who placed each (the sc
       expect(screen.getByTestId('sel-note').textContent).toMatch(/kept pending — He post(s|ed) out on 11 Feb: refuse or delete it/)   // a Delete posting since D1541; the tense follows the app's clock
       expect(screen.getByTestId('sel-note').textContent).not.toContain('a locked week')
       expect(reqs('bane', THU).map(r => [r.code, r.state])).toEqual([['LL', 'pending']])
+      checkUndoRedo()
     })
     /* ROUND 3, R3-3: a Refuse the rules stopped was counted "not approved" — he asked for no approval */
     it('R3-3 a Refuse the rules stop is counted "not changed"', () => {

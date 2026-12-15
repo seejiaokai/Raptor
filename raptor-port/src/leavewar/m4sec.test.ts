@@ -89,6 +89,76 @@ describe('1b — D4069, a member replacing a refused bid on a closed day', () =>
   const wholeOL = () => filing(inp({ type: 'OL' }))
   const closed = /a war day not open for bidding/
 
+  const pmHours = { allday: false, half: 'pm', s: 721, e: 1439 }
+  it('D4069 — a closed-day leave over his medical cannot take the refusal, at Inputs or at commit', () => {
+    expect(setCell('bane', D, 'LL*')).toBe(true)
+    setBidState('bane', D, 'refused')
+    ranger()
+    expect(canBidOn('bane', D)).toBe(false)
+    const before = recordsAt('bane', D)
+    expect(before).toMatchObject([{ state: 'refused', code: 'LL*' }])
+    expect(writeInputs(() => { INPUTS.push(inp({ iid: 'med', type: 'OML', ...pmHours })) })).toBe(true)
+    const leave = inp(pmHours)
+    expect(writeInputs(() => { INPUTS.push(leave) })).toBe(false)
+    expect(recordsAt('bane', D)).toEqual(before)
+    expect(check(filing(leave), cell([...before], []))).toEqual(expect.stringMatching(closed))
+  })
+
+  it('D4069 — the final hours of a medical changed in this command protect only its new half', () => {
+    const med = inp({ iid: 'med', type: 'OML', ...pmHours })
+    const before = { ...med, half: 'am', s: 0, e: 720 }
+    const moved = filing(med, before)
+    expect(check(moved, wholeOL(), cell([{ ...refused, code: '*LL' }], []))).toBeNull()
+    expect(check(moved, wholeOL(), cell([refusedPM], []))).toEqual(expect.stringMatching(closed))
+  })
+
+  it('D4069 — a second copy of untouched PM leave adds no hours and cannot empty the closed day', () => {
+    ranger()
+    expect(writeInputs(() => { INPUTS.push(inp({ iid: 'existing', ...pmHours })) })).toBe(true)
+    const copy = inp(pmHours)
+    expect(writeInputs(() => { INPUTS.push(copy) })).toBe(false)
+    expect(check(filing(copy), cell([refusedPM], []))).toEqual(expect.stringMatching(closed))
+  })
+
+  it('D1166 — closed-day AM leave takes only the AM refusal beside his PM medical', () => {
+    for (const code of ['*LL', 'LL*']) {
+      expect(setCell('bane', D, code)).toBe(true)
+      setBidState('bane', D, 'refused')
+    }
+    const before = reqs('bane', D)
+    expect(before.map(r => r.state)).toEqual(['refused', 'refused'])
+    ranger()
+    expect(canBidOn('bane', D)).toBe(false)
+    expect(writeInputs(() => { INPUTS.push(inp({ iid: 'med', type: 'OML', ...pmHours })) })).toBe(true)
+    expect(recordsAt('bane', D)).toEqual(before)
+    expect(file('am', [])).toBe(true)
+    expect(recordsAt('bane', D)).toEqual(before.filter(r => r.code === 'LL*'))
+    expect(INPUTS).toContainEqual(expect.objectContaining({ iid: 'med', type: 'OML', ...pmHours }))
+  })
+
+  it('D1166 — his closed Dec 31–Jan 1 filing reaches the next period, a bare removal cannot', () => {
+    const jan = '2027-01-01'
+    setMemberTodayForTests('2027-01-02')
+    expect(setCell('bane', jan, 'LL')).toBe(true)
+    setBidState('bane', jan, 'refused')
+    const old = recordsAt('bane', jan)
+    expect(old).toMatchObject([{ state: 'refused' }])
+    ranger()
+    expect(canBidOn('bane', jan)).toBe(false)
+    expect(canBidOn('bane', '2026-12-31')).toBe(false)
+    const id = getState().wars.find(w => w.period.start === jan)!.period.id
+    const drop = { ...cell([...old], []), id: `${id}:bane:${jan}` }
+    expect(check(drop)).toMatch(closed)
+    const leave = inp({ date: 'Dec 31', endDate: 'Jan 1 2027' })
+    expect(check(filing(leave), drop)).toBeNull()
+    expect(writeInputs(() => { INPUTS.push(leave) })).toBe(true)
+    expect(recordsAt('bane', jan)).toEqual([])
+    expect(globalUndo().ok).toBe(true)
+    expect(recordsAt('bane', jan)).toEqual(old)
+    expect(globalRedo().ok).toBe(true)
+    expect(recordsAt('bane', jan)).toEqual([])
+  })
+
   it('A3 — whole-day OL may take the pending AM and keep the refused PM unchanged', () => {
     expect(check(wholeOL(), cell([am, refusedPM], [{ ...refusedPM }]))).toBeNull()
   })

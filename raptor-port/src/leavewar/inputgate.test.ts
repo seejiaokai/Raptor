@@ -3,6 +3,9 @@
 // inputs door (writeInputs) and the real global undo, over both wired stores.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { hearGateCuts, inputGate } from '../state/inputgate-hook'
+import { onCommit, type CommitEnvelope } from '../command'
+import { ownershipViolation } from '../state/perms'
+import { absencesAt } from './state/merge'
 import { INPUTS, holds, remarksShown } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
@@ -10,7 +13,7 @@ import { initStore as raptorInitStore, writeInputs } from '../state/store'
 import { setMe, setSession } from '../state/auth'
 import { projectPeople } from './state/raptorRoster'
 import {
-  ackReplacement, awardsIn, closeDates, cellProblem, getState, setBidState, initStore as lwInitStore, lwEditLists, lwHistInit, rawState, setCell, setCells, clearCells, setBidStates, setDayAward, setPeople, setRole, setViewer, setWarHomeProbe,
+  ackReplacement, awardsIn, closeDates, cellProblem, fileStraight, getState, setBidState, initStore as lwInitStore, lwEditLists, lwHistInit, rawState, setCell, setCells, clearCells, setBidStates, setDayAward, setPeople, setRole, setViewer, setWarHomeProbe,
 } from './state/store'
 import { memoryBackend } from './state/storage'
 import { MAX_CARRIED_REMARK } from './engine/warrecs'
@@ -274,6 +277,16 @@ describe('a clashing input replaces an undecided bid (owner rule, H1, answer B, 
     expect(bidHeldWhy('ammo', day, old.id)).toBe('OML holds 10 Feb, so the bid can’t be approved')
   })
 
+  for (const [code, type] of [['CSE', 'CSE'], ['OD', 'OD'], ['OTH', 'Other'], ['ATCH', 'Attach']] as const) {
+    it.each(['war', 'Inputs'])(`D4069 rule 10 — ${type} from %s leaves the refusal intact`, route => {
+      const old = refuse()
+      if (route === 'war') expect(fileStraight([{ personId: 'ammo', date: day }], code).done).toBe(1)
+      else expect(file('ammo', type, 'Feb 10', { acc: 'u' })).toBe(true)
+      expect(rowsOf('ammo', type).some(r => r.date === 'Feb 10')).toBe(true)
+      expect(recsAt('ammo', day)).toEqual([old])
+    })
+  }
+
   it('D4069 guard — Inputs AM keeps the pending AM notice and leaves the refused PM alone', () => {
     setMe('stiff')
     const pm = refuse('ammo', 'LL*')
@@ -344,10 +357,64 @@ describe('a clashing input replaces an undecided bid (owner rule, H1, answer B, 
     } finally { setWarHomeProbe(null) }
   })
 
+  it('D4069 — dropping another war’s approval refreshes the absence when the refusal goes, before notification', () => {
+    const old = refuse()
+    expect(file('ammo', 'OL', 'Feb 10', { lw: 'y2026', lwU: 'u149' })).toBe(true)
+    expect(recsAt('ammo', day)).toEqual([old])
+    expect(absencesAt('ammo', day)[0]?.lwU).toBe('u149')
+    const gate = inputGate()!
+    const apply = gate.apply
+    let atApply: ReturnType<typeof absencesAt> = []
+    const spy = vi.spyOn(gate, 'apply').mockImplementation(before => {
+      apply(before)
+      atApply = absencesAt('ammo', day)
+    })
+    try {
+      expect(writeInputs(() => { delete INPUTS[0].lw; delete INPUTS[0].lwU })).toBe(true)
+      expect(spy).toHaveBeenCalledOnce()
+      expect(recsAt('ammo', day)).toEqual([])
+      expect(atApply).toMatchObject([{ code: 'OL' }])
+      expect(atApply[0]?.lwU).toBeUndefined()
+    } finally { spy.mockRestore() }
+  })
+
+  it('D4069 Seat B agrees with the member commit check when AM leave widens over a closed-day refusal', () => {
+    const old = refuse('bane', 'LL*')
+    closeBidding()
+    setSession({ user: 'us', role: 'main' })
+    setMe('bane')
+    setRole('member')
+    setViewer('bane')
+    expect(file('bane', 'OL', 'Feb 10', am)).toBe(true)
+    expect(recsAt('bane', day)).toEqual([old])
+    const commits: CommitEnvelope[] = []
+    const off = onCommit(e => { commits.push(e) })
+    try {
+      expect(writeInputs(() => {
+        const row = rowsOf('bane', 'OL').find(r => r.date === 'Feb 10')!
+        row.allday = true
+        delete row.half
+        delete row.s
+        delete row.e
+      })).toBe(true)
+    } finally { off() }
+    expect(recsAt('bane', day)).toEqual([])
+    const saved = commits.find(e => e.changes.some(c => c.collection === 'lw.cell'))!
+    expect(saved.actor).toMatchObject({ role: 'member', personId: 'bane' })
+    const input = saved.changes.find(c => c.collection === 'inputs')!
+    expect(input.before).toMatchObject({ half: 'am', s: 0, e: 720 })
+    expect(input.after).toMatchObject({ allday: true })
+    const cell = saved.changes.find(c => c.collection === 'lw.cell')!
+    expect(cell.before).toEqual([old])
+    expect(cell.after ?? []).toEqual(recsAt('bane', day))
+    expect(ownershipViolation(saved)).toBeNull()
+    expect(ownershipViolation({ ...saved, changes: [cell] })).toMatch(/a war day not open for bidding/)
+  })
+
   // Observe the write inside the approval door, before it takes its own request away.
   // Compare the gate's answer on the very same Inputs images to the records actually left.
   it.each(['closed', 'open', 'medical', 'other squadron', 'other lwU', 'direct approval'])(
-    'D4069 Seat B and the closed-day gate agree by record id — %s', scenario => {
+    'D4069 Seat B and the closed-day helper agree by record id — %s', scenario => {
       const old = refuse('bane')
       if (scenario === 'closed') closeBidding()
       if (scenario === 'other squadron') setWarHomeProbe(() => 'u149')

@@ -20,7 +20,7 @@ import { HOOKS } from '../engine/hooks'
 import { initStore as raptorInitStore, writeInputs } from '../state/store'
 import { setMe, setSession } from '../state/auth'
 import { projectPeople } from './state/raptorRoster'
-import { getState, initStore as lwInitStore, lwHistInit, setPeople } from './state/store'
+import { getState, initStore as lwInitStore, lwHistInit, recordsAt, setBidState, setCell, setPeople, setRole } from './state/store'
 import { memoryBackend } from './state/storage'
 import { dayPanelData } from './state/daypanel'
 import { wireLeaveWarSync } from './sync'
@@ -310,6 +310,17 @@ describe('through the inputs door', () => {
     return writeInputs(() => { INPUTS.unshift(r) })
   }
   const rowsOf = (person: string, type: string) => INPUTS.filter((r: any) => holds(r, person) && r.type === type)
+  it('D4069 — 10:00–14:00 counts as AM but replaces both refused halves by its actual hours', () => {
+    setRole('admin')
+    for (const code of ['*LL', 'LL*']) {
+      expect(setCell('bane', DAY, code)).toBe(true)
+      setBidState('bane', DAY, 'refused')
+    }
+    expect(recordsAt('bane', DAY)).toMatchObject([{ state: 'refused' }, { state: 'refused' }])
+    expect(file('bane', 'OL', 'Dec 8', { allday: false, s: hm(10), e: hm(14) })).toBe(true)
+    expect(recordsAt('bane', DAY)).toEqual([])
+    expect(getState().grid.bane?.[DAY]).toBe('*OL')
+  })
   const viewAt = (p: string, d: string): DayView | undefined => (getState().wars.find(w => w.period.start <= d && d <= w.period.end) as any)?.views?.[p]?.[d]
 
   it('Ranger\'s LL 10:00–14:00 on Tue 8 Dec, filed on the Inputs page: the grid\'s box a morning LL, half a day charged, half a man away (WAS a whole day)', () => {

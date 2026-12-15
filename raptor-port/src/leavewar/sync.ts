@@ -75,6 +75,7 @@ import {
   portionOfCode,
   portionOf,
   isLeaveCode,
+  isSickCode,
   codeInWords,
   overlaps,
   newRecId,
@@ -4011,11 +4012,22 @@ export function leaveReplacements(inputs: readonly Change[]) {
     if (c.op === 'put') collect(c.id, c.after, 'after')
   }
   const excluded = approving
+  const touched = new Set(inputs.map(c => c.id))
+  let finalAbsences: ReturnType<typeof restoreAbsencesOf> | undefined
   function removed(key: string, list: readonly WarRec[]): RequestRec[] {
     const day = days.get(key)
-    if (!day) return []
+    if (!day?.after.length || !list.some(r => r.kind === 'request' && r.state === 'refused')) return []
+    // Only a refusal needs the wider check. Read untouched Inputs plus this
+    // command's final rows once, even when the leave runs across periods.
+    // The key already selects this war's day and the person's posting.
+    finalAbsences ??= restoreAbsencesOf(inputs)
+    const covered = [...day.before]
+    for (const c of finalAbsences(day.personId, day.date)) {
+      if (c.lwU && c.lwU !== worldUnit()) continue
+      if (isSickCode(c.code) || (isLeaveCode(c.code) && !touched.has(c.id))) covered.push(...winsOf(c))
+    }
     let added = day.after
-    for (const [start, end] of day.before) {
+    for (const [start, end] of covered) {
       added = added.flatMap(([s, e]): Win[] => {
         if (e <= start || s >= end) return [[s, e]]
         const rest: Win[] = []

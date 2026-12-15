@@ -363,6 +363,20 @@ describe('D1263 — a member\'s Undo or Redo never puts his bid back on a day cl
   afterEach(() => { _resetTimeline(); setSession(null); setMe(null as any); setMemberTodayForTests('2000-01-01') })
   const closeByTime = () => { setMemberTodayForTests('2026-02-15'); expect(canBidOn(pid, day)).toBe(false) }
 
+  it('D4069 — after the day closes, Undo of his replacement restores the refusal alone', () => {
+    expect(setCell(pid, day, 'LL', { remarks: 'Wedding', docIds: ['paper'] })).toBe(true)
+    setSession({ user: 'ad', role: 'admin' }); asAdmin()
+    setBidState(pid, day, 'refused')
+    const old = structuredClone(requests(pid, day))
+    expect(old).toMatchObject([{ state: 'refused', remarks: 'Wedding', docIds: ['paper'] }])
+    setSession({ user: 'us', role: 'main' }); setMe(pid); asMember(pid)
+    expect(setCell(pid, day, 'OL')).toBe(true)
+    expect(requests(pid, day)).toMatchObject([{ state: 'pending', code: 'OL' }])
+    closeByTime()
+    expect(globalUndo().ok).toBe(true)
+    expect(requests(pid, day)).toEqual(old)
+  })
+
   it('bid while open, the day closes, his Undo takes the bid off; his Redo is refused and the day stays empty', () => {
     expect(setCell(pid, day, 'LL')).toBe(true)
     closeByTime()

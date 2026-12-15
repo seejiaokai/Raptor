@@ -405,7 +405,7 @@ function snapshot() {
 
 // Compare the final leave rows after any medical cuts. A new id alone does
 // not add any hours. Include the old side of deletions for the same reason.
-function clearRefused({ claims, leaves }: ReturnType<typeof snapshot>): void {
+function clearRefused({ claims, leaves }: ReturnType<typeof snapshot>): boolean {
   const changes: Change[] = []
   for (const after of warInputs()) {
     if (!after?.iid || !isLeave(after.type)) continue
@@ -415,7 +415,7 @@ function clearRefused({ claims, leaves }: ReturnType<typeof snapshot>): void {
     if (before && claims.get(id) === claimKey(after) && (before.lw && before.lwU) === (after.lw && after.lwU)) continue
     changes.push({ collection: 'inputs', id, op: 'put', before, after })
   }
-  if (!changes.length) return
+  if (!changes.length) return false
   for (const [id, before] of leaves) changes.push({ collection: 'inputs', id, op: 'delete', before })
   const { days, removed } = leaveReplacements(changes)
   const edits: Parameters<typeof lwEditLists>[0] = []
@@ -424,6 +424,7 @@ function clearRefused({ claims, leaves }: ReturnType<typeof snapshot>): void {
     if (drop.length) edits.push({ personId, date, drop, add: [] })
   }
   lwEditLists(edits)
+  return edits.length > 0
 }
 
 function apply(before: unknown): void {
@@ -434,7 +435,11 @@ function apply(before: unknown): void {
     inpId(r)
     if (prior.claims.get(String(r.iid)) !== claimKey(r)) changed.push(r)
   }
-  if (!changed.length) return clearRefused(prior)
+  if (!changed.length) {
+    // A change of approving squadron can bring leave onto this war without changing its hours.
+    if (clearRefused(prior)) refreshAbsencesAndRepaint()
+    return
+  }
   const changedIds = new Set(changed.map(r => String(r.iid)))
   const cut = sickCutsLeave(changed, changedIds)
   const overWork = vet(new Set(changed.flatMap(r => namedOf(r).map((e: InputPerson) => String(e.p)))), changedIds, true)

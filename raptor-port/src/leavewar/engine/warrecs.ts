@@ -16,12 +16,13 @@
 //     the schedule's Unavailable list takes its place, an Inputs-page input the war reads; a stored one is dropped on read,
 //     `isRetiredUna`.)
 // Several can sit on one person/date (a morning bid and an afternoon bid, a
-// worked morning beside an afternoon bid, a refused bid kept as history), so a
+// worked morning beside an afternoon bid, a refused AM beside a pending PM), so a
 // date holds a LIST. What the box shows is derived (`dayview.ts`), never stored.
 //
 // Rules per person/date, enforced by `readRecs` on load and by every writer:
 //   - at most one UNDECIDED request per half (a full-day one takes both);
-//   - at most one refused request per half (a newer refusal replaces the older);
+//   - at most one refused request per half. New leave or a bid overlapping
+//     it takes the whole refusal on that date, never a separate other half (D4069);
 //   - at most one (automatic) credit;
 //   - notices unlimited.
 

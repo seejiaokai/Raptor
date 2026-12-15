@@ -16,7 +16,7 @@ import { setSession, setMe } from '../state/auth'
 import { reassignInput, commitInputEdit, draftOf, removeInput } from '../ui/inputedit'
 import { projectPeople } from './state/raptorRoster'
 import {
-  closeDates, clearCells, createWar, getState, initStore as lwInitStore, lwHistInit, moveCells,
+  closeDates, clearCells, createWar, getState, initStore as lwInitStore, lwHistInit, moveCells, movableRecords, moveRecords, recordsAt,
   rawState, setBidStates, setCell, setCellRange, setCells, setPeople, setPostOut, setRole, setViewer,
 } from './state/store'
 
@@ -131,6 +131,33 @@ describe('the OIL pass against absences', () => {
 })
 
 describe('wars and dates', () => {
+  it.each(['move', 'Inputs'])('D4069 — %s from Dec 31 reaches the refused Jan 1 in the next period', route => {
+    setRole('admin')
+    const personId = 'ammo', dec = '2026-12-31', jan = '2027-01-01'
+    expect(setCell(personId, jan, 'LL', { remarks: 'Wedding', docIds: ['paper'] })).toBe(true)
+    expect(setBidStates([{ personId, date: jan }], 'refused').decided).toBe(1)
+    const old = structuredClone(recordsAt(personId, jan))
+    if (route === 'move') {
+      expect(setCell(personId, dec, 'OL')).toBe(true)
+      expect(moveRecords(movableRecords([{ personId, date: dec }]), 1)).toBe('moved')
+    } else {
+      expect(file(personId, 'OL', 'Dec 31', { endDate: 'Jan 1 2027' }).ok).toBe(true)
+    }
+    const check = () => {
+      expect(recordsAt(personId, dec)).toEqual([])
+      if (route === 'move') expect(recordsAt(personId, jan)).toMatchObject([{ code: 'OL', state: 'pending' }])
+      else {
+        expect(recordsAt(personId, jan)).toEqual([])
+        expect(getState().wars.find(w => w.period.start === jan)!.grid.ammo?.[jan]).toBe('OL')
+      }
+    }
+    check()
+    expect(globalUndo().ok).toBe(true)
+    expect(recordsAt(personId, jan)).toEqual(old)
+    expect(globalRedo().ok).toBe(true)
+    check()
+  })
+
   it('leave crossing 31 Dec shows in BOTH wars', () => {
     setRole('admin')
     // the seed already holds 2026 and 2027 wars; a leave across their join

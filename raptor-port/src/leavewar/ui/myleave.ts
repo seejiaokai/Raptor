@@ -8,7 +8,8 @@
      charges it — a weekend or a holiday free, a half day .5 (D1246) — the same count as each request's DAYS in Approvals
      (`approvals.ts ownDays`; the build spec's reading 14). NOT the tiles' Pending: a bid that lengthens a pilot's approved
      run past 15 days makes the run's weekends cost, which the tile's Pending shows and this count does not (reading 24 —
-     §1.5 row 10, the one case the two differ). A refused bid is history and counts nothing.
+     §1.5 row 10, the one case the two differ). A refused bid counts nothing. A new bid or leave that overlaps it
+     removes the whole refusal on that date (D4069).
    - "next" is the first day from today holding leave of his — filed, approved or still pending, never refused — across
      every period, so it is right whatever period is on screen.
    Kept to the ONE person: it walks his own rows of each war, never the whole roster (Chrome repaints on every store
