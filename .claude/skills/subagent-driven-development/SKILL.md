@@ -170,6 +170,10 @@ Before dispatching Task 1, scan the plan once for conflicts:
 - a plan that defers every browser check to its last task — each task that
   changes the screen should run the check that can see it
 - a code block that replaces existing lines and drops a guard they had
+- a task with no **Review during build:** line — never read a missing mark
+  as no: before Task 1, mark it in the plan yourself (yes if it would be hard
+  to undo or later tasks build on it, with the reason) and ledger that you
+  did (D4054, D4082)
 
 Present everything you find to your human partner as one batched question —
 each finding beside the plan text that mandates it, asking which governs —
@@ -274,7 +278,7 @@ Implementer subagents report one of four statuses. Handle each appropriately:
 
 **DONE:** Check the implementer's test results. Follow the plan's review decision (D4054, D4082).
 
-- **No:** Once the tests pass, go to **5. Complete the task**.
+- **No:** Read the report's RED and GREEN evidence (the command, the failing output before, the passing output after). If any is missing or a test fails, resume the implementer to finish it; never complete a task on the summary line alone. Once the tests pass, go to **5. Complete the task**.
 - **Yes:** Generate the review package (`scripts/review-package PLAN_FILE BASE HEAD`, from this skill's directory). It prints the unique file path it wrote. BASE is the commit you recorded before dispatching the implementer — never `HEAD~1`, which silently drops all but the last commit of a multi-commit task. Dispatch the task reviewer with the printed path.
 
 **DONE_WITH_CONCERNS:** Read the concerns before proceeding. Address concerns about correctness or scope. Note observations (e.g., "this file is getting large"). If a concern names a requirement the implementer left undone ("beyond the brief — their call"), resume the implementer to finish and test it. Then follow **DONE** above. For a marked task, review the combined diff (D4054, D4082). An implementer whose measured value disagrees with a number in the brief reports it here; neither the code nor the test is bent to match silently. You settle it: check the measured value against the fixture, correct the brief and the plan, and ledger it — a number is yours to verify, never a question for your human partner.
@@ -448,7 +452,7 @@ a silent discard is forbidden.
 
 ### 5. Complete the task
 
-For an unmarked task, record completion once the implementer's tests pass.
+For a task marked no, record completion once the implementer's tests pass.
 For a marked task, wait until the review comes back clean or every open
 finding is parked with a ruling at the cap (D4054, D4082). Append the
 completion line to the ledger in the same message as your other bookkeeping:

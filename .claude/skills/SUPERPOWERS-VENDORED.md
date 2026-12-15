@@ -109,7 +109,8 @@ did not.
    |---|---|
    | `writing-plans` | Each task says whether it gets a review during the build and briefly why — hard to undo, later tasks build on it, or neither. The task template and execution offer follow that rule. |
    | `subagent-driven-development` | The implementer tests every task. Only marked tasks go through task review and its fix loop. The diagram, report handling, ledger and worked example follow the plan's decision. The final whole-branch review stays. |
-   | `requesting-code-review` | The mandatory task review and its example follow the plan's marks. The major-feature and pre-merge reviews stay. |
+   | `requesting-code-review` | The mandatory task review and its example follow the plan's marks, in either execution route; the example's fix ends in a clean re-review. The major-feature and pre-merge reviews stay. |
+   | `executing-plans` | Step 2: a task the plan marks gets a code review, and its findings fixed, before the next task. |
    | `using-superpowers` | `references/codex-tools.md` closes an implementer when its task is recorded complete, keeping it available through any required review and fix loop. |
    | `writing-skills` | `persuasion-principles.md` uses a marked task in its example of an immediate review. |
 

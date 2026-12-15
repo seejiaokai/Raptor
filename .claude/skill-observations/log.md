@@ -3596,3 +3596,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** D3484 asks each answer to be recorded at once in one quick step with a one-line reply; D4037 has Astra write every rule sentence and page line. Each answer therefore needed a Codex run of several minutes before its row could be written, and he waited between his answer and the next round. Separately, the ruling-number check across branches found D4060-D4062 already taken on another open branch only at the third round; the first two rounds' numbers happened to be free.
 **Suggested improvement:** In the recording steps: during an open questions round, write each answer's full row at once with his words and a placeholder rule sentence marked for Astra, and send one Astra brief for the whole round at its end; check the ruling-number range on all branches once at the round's start for the round's likely count, and again before each commit.
 **Principle:** When an outside writer is required for every line, batch its calls at natural round boundaries and record the human's words immediately, so the record never waits on the writer.
+
+### Observation 1366: A rule that makes a step optional must say what a missing mark means
+
+**Status:** OPEN
+**Date:** 15 Dec 26
+**Session context:** bringing the outside build guides level with D4054/D4082 (review only the tasks the plan marks); numbered past 1365, the highest on any open branch
+**Skill:** subagent-driven-development, writing-plans, executing-plans
+**Type:** open-source
+**Phase/Area:** the per-task review decision; plan pre-flight
+
+**Issue:** The first draft turned "review every task" into "review the tasks the plan marks", with a yes/no branch. Both blind readers found the same hole: every plan written before the change has no marks, and the "no" branch silently took them, so an old heavy plan would run with no mid-build review at all. They also found that only one of the two execution routes (subagent vs inline) acted on the marks.
+**Suggested improvement:** When a mandatory step becomes conditional on a new field, the same change (1) adds a pre-flight check that the field is present, never reading absence as the cheap answer, and (2) greps every route that consumes the plan for the old step, not only the skill named in the request.
+**Principle:** Making a safeguard conditional creates a third state — "not decided" — that must default to the safe side and be caught before work starts; and every consumer of the new field must act on it.

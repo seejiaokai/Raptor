@@ -12,7 +12,7 @@ Dispatch a code reviewer subagent to catch issues before they cascade. The revie
 ## When to Request Review
 
 **Mandatory:**
-- In subagent-driven development, after a task the plan marks for review because it would be hard to undo or later tasks build on it (D4054, D4082)
+- After a task the plan marks for review because it would be hard to undo or later tasks build on it — in subagent-driven-development or executing-plans (D4054, D4082)
 - After completing major feature
 - Before merge to main
 
@@ -79,8 +79,8 @@ HEAD_SHA=$(git rev-parse HEAD)
     Minor: Magic number (100) for reporting interval
   Assessment: Ready to proceed
 
-You: [Fix progress indicators]
-[Continue to Task 3]
+You: [Resume the implementer to fix the progress indicators and rerun covering tests]
+[Obtain a clean scoped re-review, record completion in the ledger, then continue to Task 3]
 ```
 
 ## Common Rationalizations
