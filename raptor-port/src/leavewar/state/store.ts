@@ -123,6 +123,7 @@ import {
   type Half,
   liveRequestsOn,
   settleRefused,
+  replacedRefusals,
   portionOfCode,
   requestWin,
   overlaps,
@@ -3232,6 +3233,15 @@ export function decisionTells(type: string, before: State, after: State, leaveBe
     // accounted for even after the first consumes the one notification.
     const coverage = type === 'lw.placeApproved' ? new Map(gained) : gained
     const dateOf = (k: string) => k.slice(0, 10)
+    // Keep the incoming leave available to its own move or Auto-approve line.
+    // A direct decision approves the very request that left.
+    const replaced = new Set<string>()
+    const dates = new Set([...RB.values()].filter(x => x.rec.state === 'refused' && !RA.has(x.rec.id)).map(x => x.date))
+    for (const date of dates) {
+      const onDay = (rows: typeof RB) => [...rows.values()].filter(x => x.date === date).map(x => x.rec)
+      const leave = type === 'lw.decide' ? [] : [...gained].filter(([k]) => dateOf(k) === date).map(([, code]) => requestWin(code))
+      for (const r of replacedRefusals(onDay(RB), onDay(RA), leave)) replaced.add(r.id)
+    }
     /* the leave of `m` on that date standing on the half a request takes — never the other half's (M2) */
     const onHalf = (m: Map<string, string>, date: string, code: string) =>
       [...m.keys()].find(k => dateOf(k) === date && overlaps(requestWin(m.get(k)!), requestWin(code)))
@@ -3244,6 +3254,7 @@ export function decisionTells(type: string, before: State, after: State, leaveBe
       [...RA].filter(([nid, x]) => !RB.has(nid) && x.date === date && overlaps(requestWin(x.rec.code), requestWin(code))).map(([, x]) => x.rec)
     const kind = (c: string) => c.replace(/\*/g, '')
     for (const [id, { date, rec }] of RB) {
+      if (replaced.has(id)) continue
       const now = RA.get(id)
       if (!now) {
         /* approved: the leave that came is this bid's own kind — leave of ANOTHER kind placed approved over it is the

@@ -15,6 +15,8 @@ import { deletePerson } from '../state/person-delete'
 import { memoryBackend } from './state/storage'
 import { wireLeaveWarSync, postOut, undoPostOut, runPoOutcomes } from './sync'
 import { PEOPLE } from '../engine/people'
+import { commitInput } from '../ui/inputedit'
+import { setCellRange, openDates } from './state/store'
 /* [LW-SPARE-MOVE-DOORS] (28 Sep 26): the old one-bid mover `shiftBid` is RETIRED — every move goes through the one door,
    `moveRecords`, which the grid, the one-day sheet and the day's list all use. These tests keep what they pinned by asking
    that door the way a drag of the day does (`moveCells`, the store's kept cell adapter over it) and answering in the old
@@ -45,6 +47,71 @@ beforeEach(() => {
   elogClear()
 })
 const war = () => ELOG.rows.filter(r => r.sect === 'abs')
+
+describe('D4098 — Changes names each replaced day once', () => {
+  const days = ['2026-02-10', '2026-02-11', '2026-02-12']
+  const start = days[0]!, end = days[2]!
+  const draft = { type: 'OL', allday: true, half: '', start, end: '', sTime: '', eTime: '', remarks: '', sans: null, docIds: [] }
+  function refuse(people: string[], dates: string[]) {
+    resetSession(sessionFor(signIn('ad', 'a')))
+    setRole('admin')
+    openDates(start, end)
+    for (const p of people) for (const date of dates) {
+      expect(setCell(p, date, 'LL')).toBe(true)
+      setBidState(p, date, 'refused')
+    }
+    elogClear()
+  }
+  function replacements() {
+    expect(war().map(r => r.lbl).join(' ')).not.toMatch(/deleted|kind changed|bid taken away/)
+    const rows = war().filter(r => r.lbl.includes('refused bid replaced by new leave'))
+    expect(rows.some(r => r.fld === 'deleted')).toBe(false)
+    return rows
+  }
+  it.each(['war', 'Inputs'])('%s — three days give three lines', door => {
+    refuse(['bane'], days)
+    if (door === 'war') expect(setCellRange('bane', start, end, 'OL').written).toBe(3)
+    else expect(commitInput(null, { ...draft, end }, ['bane'])).toBe(true)
+    const rows = replacements()
+    expect(rows.map(r => r.date).sort()).toEqual(days)
+    for (const r of rows) expect(r.lbl).toContain(`LL ${Number(r.date!.slice(-2))} Feb: refused bid replaced by new leave`)
+    if (door === 'Inputs') expect(ELOG.rows.length).toBeGreaterThan(3)
+  })
+  it.each([true, false])('Inputs group, one person taken out in this save = %s', remove => {
+    const people = ['ammo', 'bane']
+    refuse(people, [start])
+    let row
+    if (remove) {
+      expect(commitInput(null, { ...draft, start: '2026-02-09' }, people)).toBe(true)
+      row = INPUTS.find(r => r.type === 'OL' && holds(r, 'ammo') && r.date === 'Feb 9')
+      expect(row).toBeDefined()
+      elogClear()
+    }
+    const final = remove ? ['ammo'] : people
+    expect(commitInput(row ?? null, draft, final)).toBe(true)
+    expect(replacements().map(r => r.sub).sort()).toEqual(final)
+  })
+  it('keeps the move line beside the replacement', () => {
+    refuse(['bane'], [start])
+    expect(setCell('bane', end, 'OL')).toBe(true)
+    elogClear()
+    expect(moveBidVia('bane', end, start)).toBe('shifted')
+    expect(replacements()).toHaveLength(1)
+    expect(war().filter(r => r.lbl.includes('moved from'))).toHaveLength(1)
+  })
+  it('a whole day covering two refused halves is one replacement', () => {
+    refuse([], [])
+    for (const code of ['*LL', 'OL*']) {
+      expect(setCell('bane', start, code)).toBe(true)
+      setBidState('bane', start, 'refused')
+    }
+    elogClear()
+    expect(setCell('bane', start, 'LL')).toBe(true)
+    const rows = replacements()
+    expect(rows).toHaveLength(1)
+    expect(rows[0]!.lbl).toContain('*LL / OL* 10 Feb')
+  })
+})
 
 describe('a decision on the Leave War', () => {
   it('approve: ONE line, "approved on the Leave War", on the day', () => {

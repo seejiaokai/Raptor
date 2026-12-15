@@ -198,6 +198,35 @@ export function wouldClear(list: readonly WarRec[], wins: readonly Win[]): Reque
     wins.some(w => overlaps(requestWin(r.code), w)))
 }
 
+// Only hours newly covered by leave count, even if one input was split or joined.
+export function addedLeaveHours(after: readonly Win[], covered: readonly Win[]): Win[] {
+  let added = [...after]
+  for (const [start, end] of covered) {
+    added = added.flatMap(([s, e]): Win[] => {
+      if (e <= start || s >= end) return [[s, e]]
+      const rest: Win[] = []
+      if (s < start) rest.push([s, start])
+      if (e > end) rest.push([end, e])
+      return rest
+    })
+  }
+  return added
+}
+
+// D4098 — read one day's command images before pairing decisions. An incoming move
+// is new here even though it kept its id. The caller excludes bids moved elsewhere.
+export function replacedRefusals(before: readonly WarRec[], after: readonly WarRec[], leave: readonly Win[]): RequestRec[] {
+  const wins = [...leave]
+  const prior = new Map(before.filter(isRequest).map(r => [r.id, r]))
+  const kept = new Set(after.map(r => r.id))
+  for (const r of after) {
+    if (!isRequest(r) || r.state === 'refused') continue
+    const old = prior.get(r.id)
+    if (!old || old.state !== r.state || old.code !== r.code) wins.push(requestWin(r.code))
+  }
+  return wouldClear(before, wins).filter(r => !kept.has(r.id))
+}
+
 // A move into the day, a change of hours or a new decision can replace an older refusal.
 // A change of words or stamps cannot. Keep the original records for history and Undo.
 export function settleRefused(before: readonly WarRec[], list: readonly WarRec[]): { list: WarRec[]; removed: RequestRec[] } {

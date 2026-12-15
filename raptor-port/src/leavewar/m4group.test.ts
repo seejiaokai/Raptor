@@ -9,6 +9,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { storeBackend, HOOKS } from '../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../engine/people'
 import { INPUTS, holds, idsOf } from '../engine/inputs'
+import { inputGate } from '../state/inputgate-hook'
 import { initStore as raptorInitStore, notify as raptorNotify, resetSession, tryInputsBatch } from '../state/store'
 import { NOTICES, noticesFor, noticeWords } from '../state/notices'
 import { makeSchema } from '../storage/schema'
@@ -243,11 +244,22 @@ describe('D4069 — a group leave moved onto two refused bids with one man taken
   it('a trial leaves both bids whole during the nested edit and rolls the final decision back', () => {
     const { before, press } = prepare()
     let during: RequestRec[][] = []
-    expect(tryInputsBatch(() => {
-      const ok = press()
-      during = structuredClone(MEN.map(p => reqs(p, TO)))
-      return ok
-    })).toBe(true)
+    let judged: RequestRec[][] = []
+    // The outer write judges the final people after the nested edit, immediately before rollback.
+    const gate = inputGate()!
+    const apply = gate.apply.bind(gate)
+    const watch = vi.spyOn(gate, 'apply').mockImplementation(snapshot => {
+      apply(snapshot)
+      judged = structuredClone(MEN.map(p => reqs(p, TO)))
+    })
+    try {
+      expect(tryInputsBatch(() => {
+        const ok = press()
+        during = structuredClone(MEN.map(p => reqs(p, TO)))
+        return ok
+      })).toBe(true)
+    } finally { watch.mockRestore() }
+    expect(judged).toEqual([[], before.bane])
     expect(group()).toEqual(before.input)
     expect(MEN.map(p => reqs(p, TO))).toEqual([before.ammo, before.bane])
     expect(during).toEqual([before.ammo, before.bane])

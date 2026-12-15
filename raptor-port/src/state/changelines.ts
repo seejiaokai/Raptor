@@ -49,6 +49,9 @@ import { qualColsOf } from '../engine/qualcols'
 import { actorIsAdmin } from './perms'
 import { rowDocIds } from './docs'
 import { localOf, split } from '../storage/unitid'
+import { contribsOfInput, warLines as inputPeople, type WarInput } from '../leavewar/absences'
+import { addedLeaveHours, replacedRefusals, type WarRec } from '../leavewar/engine/warrecs'
+import { winsOf, type Win } from '../leavewar/engine/dayview'
 
 /* ---- the reason a door hands in (inside its command) ---- */
 const REASONS = new Map<string, string>()
@@ -238,7 +241,48 @@ const cellParts = (id: string) => {
   return { date: id.slice(iDate + 1), pid: rest.slice(iPid + 1) }
 }
 const STATE_WORD: Record<string, string> = { pending: 'back to a bid', acknowledged: 'acknowledged', refused: 'refused' }
-function warLines(env: CommitEnvelope, approvedFor: Set<string>, backToBid: Set<string>): void {
+// D4098 wording draft for independent review. Never mark this line as a deletion.
+function replacementLines(env: CommitEnvelope): Set<string> {
+  const replaced = new Set<string>()
+  const kept = new Set<string>()
+  const cells: { pid: string; date: string; before: WarRec[]; after: WarRec[] }[] = []
+  for (const c of env.changes) {
+    if (c.collection !== 'lw.cell') continue
+    const before: WarRec[] = Array.isArray(c.before) ? c.before : []
+    const after: WarRec[] = Array.isArray(c.after) ? c.after : []
+    for (const r of after) kept.add(r.id)
+    if (before.some(r => r.kind === 'request' && r.state === 'refused')) cells.push({ ...cellParts(String(c.id)), before, after })
+  }
+  if (!cells.length) return replaced
+  const hours = new Map<string, { before: Win[]; after: Win[] }>()
+  // A direct approval files the refusal itself. All other doors count the new
+  // hours for each person in the final input, including a tail after midnight.
+  for (const c of env.changes) {
+    if (env.type === 'lw.decide' || c.collection !== 'inputs' || c.id === '__order') continue
+    for (const side of ['before', 'after'] as const) {
+      const row = c[side] as WarInput | undefined
+      if (!row || !isLeave(row.type)) continue
+      for (const line of inputPeople([row])) for (const [date, contribution] of contribsOfInput(line)) {
+        const key = `${line.person}|${date}`
+        const day = hours.get(key) ?? { before: [], after: [] }
+        day[side].push(...winsOf(contribution))
+        hours.set(key, day)
+      }
+    }
+  }
+  for (const { pid, date, before, after } of cells) {
+    const day = hours.get(`${pid}|${date}`)
+    const leave = day ? addedLeaveHours(day.after, day.before) : []
+    const gone = replacedRefusals(before, after, leave).filter(r => !kept.has(r.id))
+    if (!gone.length) continue
+    for (const r of gone) replaced.add(r.id)
+    const code = gone.map(r => r.code).join(' / ')
+    logAction(null, `Leave War · ${cs(pid)} · ${code} ${dayWord(date)}: refused bid replaced by new leave`, { date, sect: 'abs', sub: pid })
+  }
+  return replaced
+}
+
+function warLines(env: CommitEnvelope, approvedFor: Set<string>, backToBid: Set<string>, replaced: Set<string>): void {
   type R = { rec: any; pid: string; date: string }
   const gone = new Map<string, R>(), came = new Map<string, R>(), both: Array<{ was: R; now: R }> = []
   for (const c of env.changes) {
@@ -246,7 +290,7 @@ function warLines(env: CommitEnvelope, approvedFor: Set<string>, backToBid: Set<
     const { date, pid } = cellParts(String(c.id))
     const bl: any[] = Array.isArray(c.before) ? c.before : [], al: any[] = Array.isArray(c.after) ? c.after : []
     const bm = new Map(bl.map(r => [r.id, r])), am = new Map(al.map(r => [r.id, r]))
-    for (const r of bl) if (!am.has(r.id)) gone.set(r.id, { rec: r, pid, date })
+    for (const r of bl) if (!am.has(r.id) && !replaced.has(r.id)) gone.set(r.id, { rec: r, pid, date })
     for (const r of al) if (!bm.has(r.id)) came.set(r.id, { rec: r, pid, date })
     for (const r of al) { const o = bm.get(r.id); if (o && !same(o, r)) both.push({ was: { rec: o, pid, date }, now: { rec: r, pid, date } }) }
   }
@@ -295,7 +339,7 @@ function warLines(env: CommitEnvelope, approvedFor: Set<string>, backToBid: Set<
    plainly "bid removed". What arrives (the half of a bid an input kept, a notice) is not a decision and says nothing; a
    credit the schedule earned (`oil: 'auto'`) is never a line. An OIL award that leaves (a person deleted) is a LEDGER
    entry now, and says so through `ledgerLines`, on its own day ([OIL-AWARD-IS-A-GRANT]). */
-function crossLines(env: CommitEnvelope): void {
+function crossLines(env: CommitEnvelope, replaced: Set<string>): void {
   const covered = new Set<string>()
   for (const c of env.changes) {
     if (c.collection !== 'inputs' || c.id === '__order' || !c.after) continue
@@ -313,7 +357,7 @@ function crossLines(env: CommitEnvelope): void {
        struck line is drawn over the half that stands */
     const kept = al.some(r => r && r.kind === 'request')
     for (const r of bl) {
-      if (am.has(r.id)) continue
+      if (am.has(r.id) || replaced.has(r.id)) continue
       const what = r.kind === 'request' ? (covered.has(`${pid}|${date}`) ? 'bid taken away — an input covers it' : 'bid removed') : ''
       /* …each with the machine mark his person window strikes it through by, its code with its half ('*LL'), so the struck
          line is rebuilt as the bid was (THE MACHINE MARKS, below; the code read's 2, 29 Oct 26) */
@@ -756,6 +800,7 @@ export function changeLinesFor(env: CommitEnvelope): void {
     if (env.origin !== 'user') return
     keepLineUnit(env)
     const war = !!(env.scope && (env.scope as any).module === 'lw')
+    const replaced = replacementLines(env)
     /* in a Leave War decision the approvals are read by the DAYS they cover (warInputLines) — which is also what tells
        the war's own side which request left because it was approved, and which came back because an approval was taken
        back, so neither is said twice */
@@ -804,8 +849,8 @@ export function changeLinesFor(env: CommitEnvelope): void {
         logAction(di, `${keyLabel(n.note)} · view-only`, { key: n.note, from: n.public ? 'scheduler-only' : 'public', to: n.public ? 'public' : 'scheduler-only' })
       }
     }
-    if (war) { warLines(env, wi.approvedFor, wi.backToBid); configLines(env) }
-    else crossLines(env)
+    if (war) { warLines(env, wi.approvedFor, wi.backToBid, replaced); configLines(env) }
+    else crossLines(env, replaced)
     boundaryLines(env)
   } finally {
     REASONS.clear()

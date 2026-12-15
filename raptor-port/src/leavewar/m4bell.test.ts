@@ -17,10 +17,10 @@ import { globalUndo, globalRedo } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
 import { NOTICES, noticePass, noticesFor, noticeWords } from '../state/notices'
 import { isUnread, noticeSeenLoad } from '../state/noticeseen'
-import { commitInputEdit, draftOf } from '../ui/inputedit'
+import { commitInput, commitInputEdit, draftOf } from '../ui/inputedit'
 import {
   closeDates, decideRequests, figureCtxOf, getState, initStore as lwInitStore, lwHistInit, moveRecords, openDates, placeApproved,
-  inOneWarCommand, setBidStates, recordsAt, setCell, setCellRange, setPeople, clearCells, decisionTells, type DecideLine, type DecidePart,
+  inOneWarCommand, setBidStates, recordsAt, setCell, setCells, setCellRange, setPeople, clearCells, decisionTells, type DecideLine, type DecidePart,
 } from './state/store'
 import { oilLedgerOf, type RequestRec, setMemberTodayForTests } from './engine'
 import { memoryBackend } from './state/storage'
@@ -96,7 +96,7 @@ describe('D4069 direct approval and fresh Auto-approve', () => {
     const now = lines('bane')
     expect(now.slice(1)).toEqual(refusal)
     if (door === 'fresh Auto-approve') {
-      expect(now[0]).not.toMatch(/deleted|kind changed|bid taken away/)
+      expect(now[0]).toBe('Your leave · Tue 3 Feb · LL added and approved · Saber')
       expect(reqs('bane', cell.date)).toEqual([])
     } else {
       const span = door === 'whole-leave' ? 'Tue 3 – Wed 4 Feb' : 'Tue 3 Feb'
@@ -112,7 +112,53 @@ describe('D4069 direct approval and fresh Auto-approve', () => {
     expect(labels).toContainEqual(expect.stringMatching(/LL.*approved on the Leave War/))
     expect(labels.join(' ')).not.toMatch(/deleted|kind changed|bid taken away/)
     if (door !== 'fresh Auto-approve') expect(labels).toHaveLength(1)
+    else expect(labels).toContainEqual(expect.stringContaining('LL 3 Feb: refused bid replaced by new leave'))
     expect(reqs('bane', cell.date)).toEqual([])
+  })
+})
+
+describe('D4098 — replacing a refusal leaves its bell line alone', () => {
+  const personId = 'bane', date = DAYS[1]!, from = DAYS[0]!
+  const cell = { personId, date }
+  function refuse() {
+    expect(setCell(personId, date, 'LL')).toBe(true)
+    expect(setBidStates([cell], 'refused').decided).toBe(1)
+    const before = lines(personId)
+    expect(before[0]).toContain('LL refused')
+    T(9)
+    return before
+  }
+  it.each(['day', 'range', 'selection'])('%s — a new bid sends nothing', door => {
+    const before = refuse()
+    if (door === 'day') expect(setCell(personId, date, 'OL')).toBe(true)
+    if (door === 'range') expect(setCellRange(personId, date, DAYS[2]!, 'OL').written).toBe(2)
+    if (door === 'selection') expect(setCells([cell], 'OL').written).toBe(1)
+    expect(req(personId, date)).toMatchObject({ code: 'OL', state: 'pending' })
+    expect(lines(personId)).toEqual(before)
+  })
+  it.each(['request', 'absence'] as const)('moving a %s only reports the move', kind => {
+    const before = refuse()
+    if (kind === 'request') expect(setCell(personId, from, 'LL')).toBe(true)
+    else expect(placeApproved([{ personId, date: from }], 'LL').approved).toBe(1)
+    const id = kind === 'request' ? req(personId, from).id : String(leaveOf(personId)[0]!.iid)
+    const prior = lines(personId)
+    expect(prior).toContain(before[0])
+    T(10)
+    expect(moveRecords([{ personId, date: from, id, kind }], 1)).toBe('moved')
+    const what = kind === 'request' ? 'LL bid' : 'LL'
+    expect(lines(personId)).toEqual([`Your leave · Tue 3 Feb · ${what} moved to Wed 4 Feb · Saber`, ...prior])
+  })
+  it('deliberate Delete still tells him', () => {
+    const before = refuse()
+    expect(clearCells([cell]).written).toBe(1)
+    expect(lines(personId)).toEqual(['Your leave · Wed 4 Feb · LL bid deleted · Saber', ...before])
+  })
+  it('Inputs sends just its ordinary filing line', () => {
+    const before = refuse()
+    expect(commitInput(null, { type: 'OL', allday: true, half: '', start: date, end: '', sTime: '', eTime: '', remarks: '', sans: null, docIds: [] }, [personId])).toBe(true)
+    expect(lines(personId).slice(1)).toEqual(before)
+    expect(lines(personId)[0]).toMatch(/OL.*Saber/)
+    expect(lines(personId)[0]).not.toMatch(/deleted|changed|taken away/)
   })
 })
 

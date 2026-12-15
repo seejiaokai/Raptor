@@ -116,7 +116,7 @@ function viewDocFile(row: any, ids: readonly string[], id: string): void {
 /* A DOCUMENT CHOSEN LATE (the guard rail's plan §5.4 — the one write that did not stop on `held`): `locked` — the window is
    held (his move at midnight, a right ended) — so a file chosen in a chooser opened before is not stored and changes no
    list; the file box is cleared as before. */
-export function DocField({ ids, onIds, viewRow, locked }: { ids: string[], onIds: (ids: string[]) => void, viewRow: () => any, locked?: boolean }) {
+export function DocField({ ids, onIds, viewRow, locked, pick = docPick }: { ids: string[], onIds: (ids: string[]) => void, viewRow: () => any, locked?: boolean, pick?: typeof docPick }) {
   const ref = useRef<HTMLInputElement>(null)
   const have = ids || []
   return <span className="docfield">
@@ -127,7 +127,7 @@ export function DocField({ ids, onIds, viewRow, locked }: { ids: string[], onIds
         if (locked || !fs.length) return
         /* one pick, one note: a file not kept and a file refused said together, the warning first (state/docs.ts docPick
            — his D3457, D3463) */
-        const fresh = docPick(fs, (msg, kind) => HOOKS.toast(msg, kind))
+        const fresh = pick(fs, (msg, kind) => HOOKS.toast(msg, kind))
         if (fresh.length) onIds([...have, ...fresh])
       }} />
     {have.map(id => {

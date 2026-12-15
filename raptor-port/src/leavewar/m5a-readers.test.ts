@@ -30,6 +30,8 @@ import { projectPeople } from './state/raptorRoster'
 import { warIdentityIfHidden, wireLeaveWarSync } from './sync'
 import { figuresOf, linesOfWar, ownDays } from './approvals'
 import { myLeaveOf } from './ui/myleave'
+import { personLeave } from './ui/personleave'
+import { commitInput } from '../ui/inputedit'
 import { nameFigures, nameLines } from './ui/matrixrowparts'
 import { balanceLabel, belowZeroAsk, goesBelow } from './ui/belowzero'
 import { saveTypedFigure } from './ui/balancefigs'
@@ -78,6 +80,17 @@ function row10(typed = 20): void {
   expect(setCellRange('bane', '2026-06-13', '2026-06-21', 'LL').written).toBe(9)
 }
 const lineOf = (pid: string) => linesOfWar(rawState().wars.find(w => w.period.id === 'y2026')!).find(l => l.personId === pid)!
+
+it.each(['war', 'Inputs'])('D4098 — only the new leave in the person window and My leave via %s', door => {
+  const start = '2026-07-16'
+  expect(setCell('bane', start, 'LL')).toBe(true)
+  expect(setBidStates(cells('bane', start, start), 'refused').decided).toBe(1)
+  if (door === 'war') expect(setCell('bane', start, 'OL')).toBe(true)
+  else expect(commitInput(null, { type: 'OL', allday: true, half: '', start, end: '', sTime: '', eTime: '', remarks: '', sans: null, docIds: [] }, ['bane'])).toBe(true)
+  ranger()
+  expect(myLeaveOf(getState().wars, 'bane', TODAY)).toMatchObject({ next: start, pending: door === 'war' ? 1 : 0 })
+  expect(personLeave('bane', 1).filter(l => l.from === start)).toMatchObject([{ code: 'OL', state: door === 'war' ? 'pending' : 'approved' }])
+})
 
 describe('one world, every reader agrees (the build spec §1.6)', () => {
   it('the grid\'s figure, My leave, Approvals\' LVE BAL, a leave button\'s "left" and the engine read one War bal', () => {

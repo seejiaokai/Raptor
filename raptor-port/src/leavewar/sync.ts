@@ -68,6 +68,7 @@ import {
   requestWin,
   winsOf,
   wouldClear,
+  addedLeaveHours,
   type Win,
   barsWrite,
   forbiddenPair,
@@ -4026,16 +4027,7 @@ export function leaveReplacements(inputs: readonly Change[]) {
     for (const c of finalAbsences(day.personId, day.date)) {
       if (isSickCode(c.code) || (isLeaveCode(c.code) && !touched.has(c.id))) covered.push(...winsOf(c))
     }
-    let added = day.after
-    for (const [start, end] of covered) {
-      added = added.flatMap(([s, e]): Win[] => {
-        if (e <= start || s >= end) return [[s, e]]
-        const rest: Win[] = []
-        if (s < start) rest.push([s, start])
-        if (e > end) rest.push([end, e])
-        return rest
-      })
-    }
+    const added = addedLeaveHours(day.after, covered)
     return wouldClear(list, added).filter(r => !excluded?.has(`${key}:${r.id}`))
   }
   return { days, removed }
@@ -5258,7 +5250,7 @@ export function flyMonth(y: number, m: number, unit: string = warUnit()): Record
 export { DocField } from '../ui/InputWindow'
 export { tillOfISO } from '../engine/inputs'
 export { rowDocIds }
-export { docGet } from '../state/docs'
+export { docGet, draftDocuments, type docPick } from '../state/docs'
 
 /* THE SCHEDULE'S OWN PUCK, for the war's day panel and its one-line leave row (M3 6.3 — his lesson 25: never a look-alike) */
 export function puckHtml(id: string, callsign = ''): string {

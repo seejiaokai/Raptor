@@ -15,7 +15,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { WarInput } from '../absences'
-import { addDays, codeInWords, displayCell, formatCell, LEAVE_TYPES, parseCell, warHolding, type BidState, type CounterName, type Half, type Portion, type PostOutcome } from '../engine'
+import { addDays, codeInWords, displayCell, formatCell, LEAVE_TYPES, MAX_REQ_DOCS, parseCell, warHolding, type BidState, type CounterName, type Half, type Portion, type PostOutcome } from '../engine'
 import type { FormCount } from '../../state/guard'
 import { changedBoxes } from './sheetcount'
 import { OutcomeChips, PostAct, PostField, PostLine, PostWarn, UndoPosting, usePostingFocus } from './OutcomeChips'
@@ -46,7 +46,7 @@ import { DayLine } from './DayLine'
 import { dayLineCode } from './daylinecode'
 import { DutyButtons, GrantOilButton, LeaveButtons } from './LeaveButtons'
 import { isPhoneWidth, keepCellAboveSheet } from './cellinsight'
-import { bidHeldWhy, openInputDocs, sayOnWar, dutyFiledNote } from '../sync'
+import { bidHeldWhy, draftDocuments, openInputDocs, sayOnWar, dutyFiledNote } from '../sync'
 import { warBand } from '../../state/typing-hold'
 import { PlacedLine } from './PlacedLine'
 
@@ -452,6 +452,8 @@ export function BidPicker({
      about to be placed, and the leave tap writes them with it. Not on an approved leave — its Note opens its remarks. */
   const [draft, setDraft] = useState<ReqDraft>(emptyDraft)
   const [heldEdit, setHeldEdit] = useState<ReqDraft | null>(null)
+  const replacement = useRef<ReqDraft | null>(null)
+  const [papers] = useState(draftDocuments)
   /* G1-1 — EACH BOX AS THE WINDOW OPENED (his D3613 Q-B: a box counts while it differs from how the form opened): read once,
      from the very values the boxes above were seeded with — a Duration on its own half, the Grant OIL boxes filled from the
      day's award (an auto-filled box is not counted until changed) — so a box put back as it opened counts nothing */
@@ -493,7 +495,9 @@ export function BidPicker({
      holding a morning bid, PM pressed and words typed went onto the MORNING bid ("Am" became "AmPm") and the new afternoon
      bid had none. While Duration covers the held bid's half (its own half, or the whole day, which replaces it and carries
      its words) the box is the held bid's; on the other half it is the new bid's, empty to start. */
-  const heldAny = !span ? heldRequest(personId, date) : null
+  const request = heldRequest(personId, date)
+  const refused = request?.rec.state === 'refused' ? request.rec : null
+  const heldAny = !span ? request : null
   const covers = (p: Portion) => {
     const h = heldAny ? parseCell(heldAny.rec.code)?.portion ?? 'full' : 'full'
     return p === 'full' || h === 'full' || h === p
@@ -512,6 +516,19 @@ export function BidPicker({
   const words = held ? (heldEdit ?? draftOf(held.rec)) : draft
   const onWords = (next: ReqDraft, how: 'type' | 'commit') => {
     if (!held) return setDraft(next)
+    // The box still edits the refusal on close or a decision. A leave press
+    // takes only this opening's typing and additions, even after blur or Enter.
+    if (refused) {
+      const original = draftOf(refused)
+      const inherited = new Set(original.docIds)
+      replacement.current = {
+        remarks: how === 'type' ? next.remarks : replacement.current?.remarks ?? '',
+        till: next.till === original.till ? undefined : next.till,
+        docIds: next.docIds.filter(id => !inherited.has(id)),
+      }
+      setHeldEdit(next)
+      return
+    }
     if (how === 'type') return setHeldEdit(next)
     /* UNDER THE MIDNIGHT BAND THE WORDS ARE KEPT AND SAVED NOWHERE (the fix read of the reshape — astra-3 F4; his D2243 Q7:
        "typed words kept visible, nothing saved into either squadron"): leaving the box saved them into the old squadron's
@@ -525,11 +542,6 @@ export function BidPicker({
     if (patch && !setRequestWords(personId, date, held.rec.id, patch)) return setHeldEdit(next)
     setHeldEdit(null)
   }
-  /* the words a new bid is written with: the window's own on a new bid; on a held one its own carry over by themselves
-     (5.11 — the store keeps a re-typed bid's words) */
-  /* …except a REFUSED bid bid again: the store carries words only from a live bid it replaces, so the words in its box ride
-     with the new bid here (the fresh read's R2 — they stayed on the refused record) */
-  const newWords = !held ? wordsOf(draft) : held.rec.state === 'refused' ? wordsOf(words) : undefined
   /* ROUND 2 (his D1318, D1324 — [LW-FILE-OD-CRS]): a course, an overseas duty or the unforeseen absence filed straight for the
      day or the picked range — no bid, nothing to approve — with the words typed for something new (never a held bid's own,
      which its box speaks for); the window closes on it, as a leave placed does. Where nothing could be filed it says why. */
@@ -563,9 +575,16 @@ export function BidPicker({
   useLayoutEffect(() => {
     /* (under the midnight band nothing is saved by any road — an action's flush, the window's leaving: astra-3 F4, as
        `onWords` above; "not saved" leaves his words in the box) */
-    heldSave.current = held && heldEdit ? () => { if (warBand()) return false; const p = patchOf(draftOf(held.rec), heldEdit); return !p || setRequestWords(personId, date, held.rec.id, p) } : null
+    const rec = refused ?? held?.rec
+    heldSave.current = rec && heldEdit ? () => {
+      if (warBand()) return false
+      const p = patchOf(draftOf(rec), heldEdit)
+      if (p && !setRequestWords(personId, date, rec.id, p)) return false
+      if (refused) papers.keep(heldEdit.docIds.slice(0, MAX_REQ_DOCS))
+      return true
+    } : null
   })
-  useEffect(() => () => { heldSave.current?.() }, [])
+  useEffect(() => () => { heldSave.current?.(); papers.discard() }, [papers])
   const flushWords = () => {
     /* (a save the store refuses leaves his words in the box — W3-F1, as `onWords` above) */
     if (heldSave.current) { const saved = heldSave.current(); heldSave.current = null; if (saved) setHeldEdit(null) }
@@ -616,7 +635,18 @@ export function BidPicker({
        an admin's typed remarks gone. The band across the window is the refusal: nothing is written, nothing asked, the
        window and his words stay until he closes it. (Delete is not held: a removal is never refused, Q3.) */
     if (code && warBand()) return
-    flushWords()   // words still in a box ride with the write (round 3's FULL check)
+    if (!code || !refused) flushWords()
+    // A live bid carries its own words. Only a successful placement takes
+    // the draft away from the close handler and keeps the files for Undo.
+    const newWords = !held ? wordsOf(draft) : refused && replacement.current ? wordsOf(replacement.current) : undefined
+    const placed = (value: string) => {
+      if (refused) {
+        heldSave.current = null
+        setHeldEdit(null)
+        papers.keep(newWords?.docIds?.slice(0, MAX_REQ_DOCS) ?? [])
+      }
+      onWrote?.(value)
+    }
     /* the held half lit (or Whole day, which it greys): no leave is placed over leave the war approved — say which half to pick */
     if (code && heldHalf && portion !== (heldHalf === 'am' ? 'pm' : 'am')) {
       setNoteAt('leave'); confirming.current = null
@@ -684,7 +714,7 @@ export function BidPicker({
       const why1 = !multi ? cellProblem(personId, date, code) : null
       if (why1) return setNote(why1)
       const r = placeApproved(selCells(), code, newWords)
-      if (r.written > 0) onWrote?.(code)
+      if (r.written > 0) placed(code)
       if (!r.pending.length && !r.skipped) return onClose()
       const parts: string[] = []
       if (r.skipped) parts.push(`${r.skipped} day${r.skipped === 1 ? '' : 's'} not written: ${skipWhy('written', getState().role)}`)
@@ -719,8 +749,8 @@ export function BidPicker({
       }
       const why = cellProblem(personId, date, code)
       if (why) return setNote(why)
-      setCell(personId, date, code, newWords)
-      onWrote?.(code)
+      const written = setCell(personId, date, code, newWords)
+      if (written || !refused) placed(code)
       return onClose()
     }
     // A range that crosses a locked day, a Raptor cell or a posting-out date
@@ -733,7 +763,7 @@ export function BidPicker({
        not go — a published war's finished paperwork), exactly as the one-day Clear and a dragged block's Delete do. */
     const { written, skipped } = code ? setCellRange(personId, multi.from, multi.to, code, newWords)
       : clearCells(spanCells(multi), clearAsked ? clearIds.current : awardsIn(spanCells(multi)).map(a => a.id))
-    if (written > 0) onWrote?.(code)
+    if (written > 0) placed(code)
     if (skipped === 0) return onClose()
     const verb = code ? 'written' : 'deleted'
     /* WHY DAYS WERE SKIPPED, in the words of what can refuse a day now (M1's walk, B-N1): the open dates replaced the
@@ -907,7 +937,8 @@ export function BidPicker({
           the Inputs page), or the words of the bid about to be placed */}
       {leaveRow
         ? <LeaveWords row={leaveRow} personId={personId} flushRef={leaveFlush} onRefused={why => { setNoteAt('leave'); setNote(why) }} />
-        : <ReqWordsRows compact value={words} onChange={onWords} start={span ? span.from : !held && whole ? whole.from : date} end={span ? span.to : held ? held.end : whole ? whole.to : date}
+        : <ReqWordsRows compact value={words} onChange={onWords} pick={refused ? papers.pick : undefined}
+            start={span ? span.from : !held && whole ? whole.from : date} end={span ? span.to : held ? held.end : whole ? whole.to : date}
             who={{ personId, code: held?.rec.code ?? '' }} />}
 
       {/* DURATION, with "Pick a range" at its end (round 3's change 5): "Just this day" went — it is always the default,
@@ -929,7 +960,7 @@ export function BidPicker({
             disabled={!!heldHalf && p.portion === 'full'}
             onClick={() => {
               /* words typed on the held bid are saved onto it before the box turns to the other half's new bid */
-              if (held && !covers(p.portion)) flushWords()
+              if (held && !refused && !covers(p.portion)) flushWords()
               setPortion(p.portion); confirming.current = null
             }}
           >
