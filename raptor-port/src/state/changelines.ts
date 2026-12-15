@@ -46,7 +46,7 @@ import { UNIT } from '../engine/unitview'
 import { isOD, dateOrd, INPUTS, inpLabel, inpKindTag, isFly, isLeave, titleOf, toOf, isSansAvail, sansLetters, idsOf, leadOf, namedOf, placeholderOf, remarksTyped, tillShown, tillTurned } from '../engine/inputs'
 import { parseVerId, dayIso } from '../engine/verid'
 import { qualColsOf } from '../engine/qualcols'
-import { actorIsAdmin } from './perms'
+import { actorIsAdmin, lwUnitNow } from './perms'
 import { rowDocIds } from './docs'
 import { localOf, split } from '../storage/unitid'
 import { contribsOfInput, warLines as inputPeople, type WarInput } from '../leavewar/absences'
@@ -255,6 +255,7 @@ function replacementLines(env: CommitEnvelope): Set<string> {
   }
   if (!cells.length) return replaced
   const hours = new Map<string, { before: Win[]; after: Win[] }>()
+  const unit = env.stamp?.lw ?? lwUnitNow() ?? UNIT
   // A direct approval files the refusal itself. All other doors count the new
   // hours for each person in the final input, including a tail after midnight.
   for (const c of env.changes) {
@@ -263,6 +264,8 @@ function replacementLines(env: CommitEnvelope): Set<string> {
       const row = c[side] as WarInput | undefined
       if (!row || !isLeave(row.type)) continue
       for (const line of inputPeople([row])) for (const [date, contribution] of contribsOfInput(line)) {
+        // Match leaveReplacements: another war's approval held no hours here.
+        if (contribution.lwU && contribution.lwU !== unit) continue
         const key = `${line.person}|${date}`
         const day = hours.get(key) ?? { before: [], after: [] }
         day[side].push(...winsOf(contribution))

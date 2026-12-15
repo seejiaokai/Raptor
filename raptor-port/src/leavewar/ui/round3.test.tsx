@@ -9,7 +9,8 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { INPUTS } from '../../engine/inputs'
-import { docAdd, docBoot, docGet, type DocRec } from '../../state/docs'
+import { docAdd, docBoot, docGet, rowDocIds, type DocRec } from '../../state/docs'
+import { freshPageSeam, logOut, setReloadSeam } from '../../ui/logout'
 import { DOCVIEW, setDocView } from '../../ui/pops'
 import { discardStanding } from '../../ui/discard'
 import { awardsOnDay, getState, initStore, lwHistInit, lwUndo, rawState, setBidStates, setCell, setCellRange, setDayAward, setRole, setViewer } from '../state/store'
@@ -698,6 +699,212 @@ describe('round 3 — the fresh read’s finds', () => {
       expect(docGet(preview)?.blob).toBe(remove ? undefined : file)
     } finally { setDocView(null); await docBoot(null) }
   })
+  describe('C1 — held remarks and files in the bid window', () => {
+    const saved: DocRec[] = []
+    beforeEach(async () => {
+      INPUTS.length = 0
+      saved.length = 0
+      await docBoot({ load: async () => [], put: async r => { saved.push(r) } })
+    })
+    afterEach(async () => { await docBoot(null) })
+
+    const target = [{ personId: P, date: tue }]
+    function open(code = 'LL', pending = false) {
+      expect(setCell(P, tue, code, { remarks: 'Wedding' })).toBe(true)
+      lwHistInit()
+      if (!pending) expect(setBidStates(target, 'refused').decided).toBe(1)
+      render(<Matrix />)
+      fireEvent.click(screen.getByTestId(`cell-${P}-${tue}`))
+      offSwitch()
+    }
+    function range() {
+      press('span-range')
+      press('span-day-' + D)
+    }
+    function pick(name = 'dentist.pdf') {
+      const file = pdf(name)
+      fireEvent.change(sheet().querySelector('input[type=file]')!, { target: { files: [file] } })
+      expect(within(sheet()).getByText(name)).toBeTruthy()
+      return file
+    }
+    function stored(ids: readonly string[] | undefined, file: File) {
+      expect(ids).toHaveLength(1)
+      const id = ids?.[0]
+      expect.soft(docGet(id)?.blob).toBe(file)
+      expect(saved.map(r => [r.id, r.name])).toEqual([[id, file.name]])
+      expect(saved[0]!.blob).toBe(file)
+    }
+    function clean(day: string, code: string) {
+      const r = requests(day).find(b => b.code === code)
+      expect(r?.state).toBe('pending')
+      expect(r!.remarks).toBeFalsy()
+      expect(r!.docIds ?? []).toEqual([])
+    }
+
+    it.each(['CSE', 'OD', 'OTH', 'ATCH', 'CSE range'])('F1 — %s keeps the draft file on the filed input', kind => {
+      const span = kind === 'CSE range'
+      open(span ? 'LL' : '*LL')
+      if (span) range()
+      else press('portion-pm')
+      const file = pick()
+      if (kind === 'OTH' || kind === 'ATCH') press('bid-more')
+      press('bid-file-' + (span ? 'CSE' : kind))
+      expect(screen.queryByTestId('bid-picker')).toBeNull()
+      expect(INPUTS).toHaveLength(1)
+      if (span) expect(INPUTS[0]).toMatchObject({ date: 'Feb 10', endDate: 'Feb 11' })
+      stored(rowDocIds(INPUTS[0]), file)
+    })
+
+    it.each(['✕', 'Undo refusal then ✕', 'Enter', 'OL'])('F2 / F2-M — pending again, then %s keeps the file', action => {
+      open()
+      const file = dentist()
+      expect(saved).toHaveLength(0)
+      act(() => {
+        if (action.startsWith('Undo')) lwUndo()
+        else expect(setBidStates(target, 'pending').decided).toBe(1)
+      })
+      expect(requests(tue)[0]!.state).toBe('pending')
+      if (action === 'Enter') {
+        const box = within(sheet()).getByTestId('bid-remarks')
+        act(() => box.focus())
+        fireEvent.keyDown(box, { key: 'Enter' })
+      } else press(action === 'OL' ? 'bid-OL' : 'bid-cancel')
+      expect(requests(tue)).toMatchObject([{ code: action === 'OL' ? 'OL' : 'LL', remarks: 'Dentist' }])
+      stored(requests(tue)[0]!.docIds, file)
+    })
+
+    it.each(['words', 'file'])('F3 — the refused AM keeps its %s when OL takes the free PM', what => {
+      open('*LL')
+      const file = what === 'file' ? pick() : null
+      if (!file) {
+        const box = typeRemark('Dentist')
+        act(() => box.blur())
+      }
+      press('portion-pm')
+      press('bid-OL')
+      clean(tue, 'OL*')
+      const morning = requests(tue).find(r => r.code === '*LL')
+      expect(morning).toMatchObject({ state: 'refused', remarks: file ? 'Wedding' : 'Dentist' })
+      if (file) stored(morning!.docIds, file)
+    })
+
+    it('F4 — a range draft stores on pick as usual, Delete keeps no further file', () => {
+      open()
+      range()
+      const file = pick()
+      expect.soft(saved.map(r => r.name)).toEqual([file.name])
+      press('bid-clear')
+      expect(screen.queryByTestId('bid-picker')).toBeNull()
+      expect(rawState().wars[0]!.recs[P]?.[tue] ?? []).toEqual([])
+      expect(saved.map(r => r.name)).toEqual([file.name])
+    })
+
+    it('an edit made for the old record never reaches its replacement', () => {
+      open()
+      const old = requests(tue)[0]!.id
+      dentist()
+      act(() => { expect(setCell(P, tue, 'OL', { remarks: 'Trip' })).toBe(true) })
+      expect(requests(tue)[0]!.id).not.toBe(old)
+      press('bid-cancel')
+      expect(requests(tue)).toMatchObject([{ code: 'OL', remarks: 'Trip' }])
+      expect(requests(tue)[0]!.docIds ?? []).toEqual([])
+      expect(saved).toHaveLength(0)
+    })
+
+    it('F5 — sign-out saves the held remark and file before reload', async () => {
+      open()
+      const file = dentist()
+      typeRemark('Dentist tomorrow')
+      let reloaded = false
+      const restore = setReloadSeam(() => {
+        reloaded = true
+        expect(requests(tue)).toMatchObject([{ state: 'refused', remarks: 'Dentist tomorrow' }])
+        stored(requests(tue)[0]!.docIds, file)
+      })
+      try {
+        await act(async () => { expect(await logOut()).toBe(true) })
+        expect(reloaded).toBe(true)
+        expect(screen.queryByTestId('bid-picker')).toBeNull()
+      } finally { setReloadSeam(restore); freshPageSeam() }
+    })
+
+    it('guard — the empty range box places two clean bids and drops the refused preview', () => {
+      open()
+      dentist()
+      range()
+      expect((within(sheet()).getByTestId('bid-remarks') as HTMLTextAreaElement).value).toBe('')
+      press('bid-OL')
+      clean(tue, 'OL')
+      clean(D, 'OL')
+      expect(saved).toHaveLength(0)
+    })
+    it('F3 — a range missing the opened day saves the edit only on the surviving refusal', () => {
+      open()
+      const file = dentist()
+      range()
+      press('span-day-' + D)
+      press('span-day-2026-02-12')
+      press('bid-OL')
+      clean(D, 'OL')
+      clean('2026-02-12', 'OL')
+      expect(requests(tue)).toMatchObject([{ code: 'LL', state: 'refused', remarks: 'Dentist' }])
+      stored(requests(tue)[0]!.docIds, file)
+    })
+    it('guard — pending at open, refused before OL, Undo restores only the earlier words and file', () => {
+      open('LL', true)
+      typeRemark('Earlier')
+      const first = pick('before.pdf')
+      act(() => { expect(setBidStates(target, 'refused').decided).toBe(1) })
+      const second = dentist()
+      press('bid-OL')
+      expect(requests(tue)).toMatchObject([{ code: 'OL', remarks: 'Dentist', docIds: [saved[1]!.id] }])
+      act(() => lwUndo())
+      expect(requests(tue)).toMatchObject([{ code: 'LL', state: 'refused', remarks: 'Earlier', docIds: [saved[0]!.id] }])
+      expect(saved).toHaveLength(2)
+      expect(saved[0]!.blob).toBe(first)
+      expect(saved[1]!.blob).toBe(second)
+    })
+    it.each(['Approve', 'lit Refuse', 'Move', 'Grant OIL', 'another day'])('guard — %s saves the refused edit', action => {
+      open()
+      const file = dentist()
+      if (action === 'Approve') {
+        press('decide-approve')
+        expect(INPUTS).toMatchObject([{ remarks: 'Dentist' }])
+        stored(rowDocIds(INPUTS[0]), file)
+        return
+      }
+      if (action === 'lit Refuse') press('decide-refuse')
+      if (action === 'Move') press('decide-shift')
+      if (action === 'Grant OIL') {
+        press('bid-oil')
+        press('oil-give')
+        expect(awardsOnDay(P, tue)).toHaveLength(1)
+      }
+      if (action === 'another day') fireEvent.click(cell())
+      expect(requests(tue)).toMatchObject([{ state: action === 'lit Refuse' ? 'pending' : 'refused', remarks: 'Dentist' }])
+      stored(requests(tue)[0]!.docIds, file)
+    })
+    it('guard — pick, remove, ✕ stores nothing', () => {
+      open()
+      const file = pick()
+      fireEvent.click(within(sheet()).getByText(file.name).parentElement!.querySelector('.docdel')!)
+      press('bid-cancel')
+      expect(saved).toHaveLength(0)
+      expect(requests(tue)[0]!.docIds ?? []).toEqual([])
+    })
+    it('guard — ✕ asks before discarding a free-half draft and leaves the refusal alone', async () => {
+      open('*LL')
+      const before = structuredClone(requests(tue))
+      press('portion-pm')
+      pick()
+      press('bid-cancel')
+      expect(discardStanding()).toBeTruthy()
+      await act(async () => { discardStanding()!.answer(true); await Promise.resolve() })
+      expect(screen.queryByTestId('bid-picker')).toBeNull()
+      expect(requests(tue)).toEqual(before)
+    })
+  })
+
   it('R6: the calendar closed over a one-day pick on another day goes back to the day tapped', () => {
     render(<Matrix />)
     fireEvent.click(cell())

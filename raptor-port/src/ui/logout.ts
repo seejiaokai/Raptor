@@ -20,7 +20,7 @@ import { flushSaves, saveSending, saveWaitingOrSending, onSavesLanded, onlyDocWr
 import { SESSION } from '../state/auth'
 import { pageOffered } from '../state/perms'
 import { noteKeptName } from './signinhold'
-import { askDiscardAt } from '../state/guard'
+import { askDiscardAt, closeWarBidsOnSignOut } from '../state/guard'
 import { guardRow, formsAtRisk, closeNamedForm, closeAsADoor, GUARD_ROWS } from './guard'
 import { toastLeftMs, toastShowing, keepToast, hushToast } from './toast'
 import { docWarning, whoKey } from '../state/docs'
@@ -126,6 +126,8 @@ async function signOut(o: LogOutOpts): Promise<boolean> {
   let go = false
   try { go = await trackerMayLogOut(() => { ASKING = show; show() }) } finally { ASKING = null }
   if (!go) return false
+  // A bid saves its held edits on close. Do that while its author is still signed in.
+  closeWarBidsOnSignOut()
   /* EACH SIGN-OUT STARTS THE GATE'S STATE AFRESH (T1, T5 of chat 352's third read): the reload not yet asked, its
      re-ask wait back at its first length, no note's wait and no owed reload left from an earlier sign-out on this page
      (this one sets its own, below) — and WHO signed out, read before the session ends, with nobody else yet known to

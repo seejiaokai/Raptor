@@ -4,16 +4,20 @@
    TZ), over the full wired sync, the way causal-envelope.test.ts does. */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { INPUTS, holds } from '../engine/inputs'
-import { ELOG, elogClear, rowTouches } from '../engine/editlog'
-import { initStore as raptorInitStore } from '../state/store'
+import { ELOG, elogClear, elogFlush, rowTouches } from '../engine/editlog'
+import { initStore as raptorInitStore, notify, resetSession, writeInputs } from '../state/store'
 import { projectPeople } from './state/raptorRoster'
 import { fileStraight, getState, initStore as lwInitStore, setCell, setBidState, setPeople, setRole, closeDates, setDayAward, clearCells, grantOil, changeAbsenceById, moveCells, moveRecords } from './state/store'
-import { resetSession, writeInputs } from '../state/store'
-import { signIn, sessionFor } from '../state/accounts'
+import { accountsLoad, signIn, sessionFor } from '../state/accounts'
+import { storeBackend } from '../engine/hooks'
+import { homeOn, setHome, unitsLoad } from '../state/units'
 import { inpId } from '../engine/inputs'
 import { deletePerson } from '../state/person-delete'
 import { memoryBackend } from './state/storage'
-import { wireLeaveWarSync, postOut, undoPostOut, runPoOutcomes } from './sync'
+import { wireLeaveWarSync, postOut, undoPostOut, runPoOutcomes, setWarWorldDoor } from './sync'
+import { commandStream } from '../command'
+import { changeLinesFor } from '../state/changelines'
+import { placeApproved, recordsAt, worldUnit } from './state/store'
 import { PEOPLE } from '../engine/people'
 import { commitInput } from '../ui/inputedit'
 import { setCellRange, openDates } from './state/store'
@@ -90,6 +94,78 @@ describe('D4098 — Changes names each replaced day once', () => {
     const final = remove ? ['ammo'] : people
     expect(commitInput(row ?? null, draft, final)).toBe(true)
     expect(replacements().map(r => r.sub).sort()).toEqual(final)
+  })
+  it('a separate removal in the same change is not a replacement for the person taken out', () => {
+    const both = ['ammo', 'bane']
+    refuse(both, [start])
+    expect(commitInput(null, { ...draft, start: '2026-02-09' }, both)).toBe(true)
+    const row = INPUTS.find(r => r.type === 'OL' && holds(r, 'bane') && r.date === 'Feb 9')
+    expect(row).toBeDefined()
+    const from = commandStream().length
+    expect(commitInput(row, draft, ['ammo'])).toBe(true)
+    const edit = commandStream().slice(from).find(e => e.changes.some(c => c.collection === 'inputs' && c.id === row.iid))!
+    expect(edit.changes.some(c => c.collection === 'lw.cell')).toBe(true)
+    expect(clearCells([{ personId: 'bane', date: start }]).written).toBe(1)
+    const removal = commandStream().slice(from).flatMap(e => e.changes).find(c => c.collection === 'lw.cell' && c.id.endsWith(':bane:' + start))!
+    expect(removal.before).toMatchObject([{ state: 'refused' }])
+    // Feed Changes both real deltas together. The group edit alone leaves his bid standing.
+    elogClear()
+    changeLinesFor({ ...edit, changes: [...edit.changes, removal] })
+    elogFlush()
+    expect(replacements().map(r => r.sub)).toEqual(['ammo'])
+    expect(war().filter(r => r.sub === 'bane')).toMatchObject([
+      { lbl: expect.stringContaining('taken out') },
+      { fld: 'deleted', lbl: expect.stringContaining('bid removed') },
+    ])
+  })
+  it.each(['approval', 'Inputs'])('same hours become this war’s leave via %s after approval elsewhere', door => {
+    const worlds = { u142: memoryBackend(), u149: memoryBackend() }
+    const day = '2026-07-27'
+    const login = (name: string, pass: string) => { resetSession(sessionFor(signIn(name, pass))); notify() }
+    const backend = storeBackend.impl
+    const mem: Record<string, string> = {}
+    storeBackend.impl = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v }, keys: () => Object.keys(mem) }
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 6, 15, 9))
+    lwInitStore(worlds.u142)
+    raptorInitStore()
+    accountsLoad()
+    setPeople(projectPeople())
+    wireLeaveWarSync()
+    setWarWorldDoor(unit => ({ backend: worlds[unit as keyof typeof worlds] }))
+    try {
+      login('ad', 'a')
+      expect(worldUnit()).toBe('u142')
+      openDates(day, day)
+      expect(setCell('bane', day, 'LL')).toBe(true)
+      setBidState('bane', day, 'refused')
+      expect(setHome('bane', 'u149').ok).toBe(true)
+      vi.setSystemTime(new Date(2026, 6, 16, 9))
+      unitsLoad()
+      login('ad9', 'a9')
+      expect(worldUnit()).toBe('u149')
+      expect(homeOn('bane', day)).toBe('u149')
+      expect(placeApproved([{ personId: 'bane', date: day }], 'LL').approved).toBe(1)
+      const row = INPUTS.find(r => r.lwU === 'u149' && holds(r, 'bane') && r.date === 'Jul 27')
+      expect(row).toBeDefined()
+      expect(setHome('bane', 'u142').ok).toBe(true)
+      vi.setSystemTime(new Date(2026, 6, 17, 9))
+      unitsLoad()
+      login('ad', 'a')
+      expect(worldUnit()).toBe('u142')
+      expect(homeOn('bane', day)).toBe('u142')
+      expect(recordsAt('bane', day)).toMatchObject([{ state: 'refused' }])
+      elogClear()
+      // Exercise a direct stamp change at the writer, and the member's real
+      // Inputs edit, which drops war approval without moving the hours.
+      if (door === 'approval') expect(writeInputs(() => { row.lwU = 'u142' })).toBe(true)
+      else {
+        login('us', 'us')
+        expect(commitInput(row, { ...draft, start: day }, ['bane'])).toBe(true)
+      }
+      expect(recordsAt('bane', day)).toEqual([])
+      expect(replacements().map(r => r.sub)).toEqual(['bane'])
+    } finally { setWarWorldDoor(null); resetSession(null); storeBackend.impl = backend; unitsLoad(); vi.useRealTimers() }
   })
   it('keeps the move line beside the replacement', () => {
     refuse(['bane'], [start])

@@ -221,7 +221,7 @@ export function rawOnPurpose(): void { installed.checker?.raw() }
    every applied Undo or Redo closes (the panel for a block of picked days: the step's own signal drops the selection), so an
    Undo or Redo asks about it; none — a step leaves it open, or no press of the Undo reaches it while it is up (it blocks the
    page). Never read from the sheet's record: the war's settings record is coarse, and would ask where the sheet stays open */
-export type WarSheet = { showOnly: boolean; close: () => void; key?: object; count?: () => FormCount | null; goesAt?: 'restore' }
+export type WarSheet = { showOnly: boolean; close: () => void; key?: object; count?: () => FormCount | null; goesAt?: 'restore'; closeOnSignOut?: boolean }
 /* HOW MUCH A FORM HOLDS THAT A DOOR WOULD LOSE (G1-1 — ui/guard.ts useGuardCount says what a count is): its boxes filled
    or changed, `always` for a sheet read in or a file picked, and the record it edits where it has one. Here so the war's
    list can carry one with no import of a screen */
@@ -271,6 +271,7 @@ export function closeWarWork(): boolean {
 }
 /** closes every show-only Leave War sheet by its own closer, the unmarked ones left as they are */
 export function closeWarShown(): void { for (const s of [...sheetsNow()]) if (s.showOnly) s.close() }
+export function closeWarBidsOnSignOut(): void { for (const s of sheetsNow()) if (s.closeOnSignOut) s.close() }
 /* EVERY OPEN SHEET OF THE WAR CLOSED, IN A LOOP (step KR — his D2825; the plan docs/superpowers/plans/
    2026-11-27-msq-s1-kr-no-blocks-plan.md §3's `lwsheet` row, §5 step 6c). A door that goes through closes what is open, and a
    sheet of the war is closed by its own close as he can press it today — so what that close keeps (a held bid's words, the

@@ -89,7 +89,10 @@ it.each(['war', 'Inputs'])('D4098 — only the new leave in the person window an
   else expect(commitInput(null, { type: 'OL', allday: true, half: '', start, end: '', sTime: '', eTime: '', remarks: '', sans: null, docIds: [] }, ['bane'])).toBe(true)
   ranger()
   expect(myLeaveOf(getState().wars, 'bane', TODAY)).toMatchObject({ next: start, pending: door === 'war' ? 1 : 0 })
-  expect(personLeave('bane', 1).filter(l => l.from === start)).toMatchObject([{ code: 'OL', state: door === 'war' ? 'pending' : 'approved' }])
+  expect(personLeave('bane', 1).filter(l => l.from === start)).toMatchObject([{
+    code: 'OL', state: door === 'war' ? 'pending' : 'approved',
+    news: { words: `${door === 'war' ? 'placed' : 'added'} by Saber · today 08:00` },
+  }])
 })
 
 describe('one world, every reader agrees (the build spec §1.6)', () => {
