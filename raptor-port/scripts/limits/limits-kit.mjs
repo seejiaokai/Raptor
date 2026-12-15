@@ -233,12 +233,13 @@ function wrapper(io,terminal) {
     const stamp=fingerprint({pins,folder,pin,files:Object.keys(files).sort().map(k=>[k,digest(files[k])])})
     return {folder,stamp,rows,names,target}
   }
+  const inventoryOf=reading=>reading.data
   function approved(input,before,look) {
-    need(before?.data,'INVENTORY')
+    need(before&&inventoryOf(before),'INVENTORY')
     need(ageOK(io.now(),before.time),'STALE')
     need(look?.folder===input.folder && look.passed,'LOOK')
     need(input.stamp===look.stamp,'NOT_APPROVED')
-    available(checkedInventory(before.data),input.names)
+    available(checkedInventory(inventoryOf(before)),input.names)
     return fingerprint({input,before,look,...(joined(io)?{removals:removalReady(io,'kit-batch')}:{})})
   }
   async function propose() {
@@ -251,7 +252,7 @@ function wrapper(io,terminal) {
       const token=approved(input,before,get('look'))
       // The practice installation precedes app setup. Preserve the
       // hosting baseline even if the very first creation is interrupted.
-      if(!get('initial')) put('initial',before.data.app)
+      if(!get('initial')) put('initial',inventoryOf(before).app)
       put('before',before)
       put('approval',{token,used:false})
       return token
@@ -325,14 +326,14 @@ function wrapper(io,terminal) {
       let fresh
       try {
         if(box) state.readings=await connectReadings(io,token,input.folder)
-        fresh=box?await state.readings.ask('before'):await freshInventory(before.data,live)
+        fresh=box?await state.readings.ask('before'):await freshInventory(inventoryOf(before),live)
       }
       catch(e) {
         put('approval',{token,used:true})
         put('look',null)
         throw e
       }
-      if(!equal(fresh,before.data)) {
+      if(!equal(fresh,inventoryOf(before))) {
         put('approval',{token,used:true})
         put('look',null)
         throw new Refusal('INVENTORY_MOVED')
@@ -364,7 +365,7 @@ function wrapper(io,terminal) {
     if(make) {
       state.readings?.ready()
       put('approval',{token,used:true})
-      put('installation',{status:'started',before:before.data,binding,names:input.names,rows:input.rows,token,folder:input.folder})
+      put('installation',{status:'started',before:inventoryOf(before),binding,names:input.names,rows:input.rows,token,folder:input.folder})
     }
     put('look',null)
     // The durable journal writes themselves can stall. Only undo this
@@ -424,7 +425,7 @@ function wrapper(io,terminal) {
       if(!get('installation')) put('look',{folder:input.folder,stamp:input.stamp,passed:true,nonce:randomUUID()})
     }
     if(make) {
-      const additions=changes(before.data,after,input.names)
+      const additions=changes(inventoryOf(before),after,input.names)
       compareTables(input.rows,state.readings?actual:await io.readTables())
       remember(io,additions)
       if(joined(io)) verifyBatch(io,additions)

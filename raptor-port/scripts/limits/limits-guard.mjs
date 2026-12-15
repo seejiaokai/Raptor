@@ -60,19 +60,19 @@ export function checkDriver(text) {
 // collection indexing separately, never as extra powers for a browser driver.
 export function checkNonDriver(text) {
   const calls=new Set(`put find recheck verifyFixtures captureSave captureStart validateBatch acceptBatch firstRun firstEvent firstStart verifyFirst keys fromEntries values entries assign map all resolve every arm confirm waiting fire interrupt
-    ceil deliver padStart armed boot now outside signal command record inventoryNow opened probe roleState reopen bind apps wrongConfig
+    ceil isSafeInteger deliver padStart armed boot now outside signal command record inventoryNow opened probe roleState reopen bind apps wrongConfig
     plantedFolder wrongEnvironment makeTables makeRole startPages fixtures begin api flow count resumeRemoval
     failure log push get start startsWith endsWith some toLowerCase filter includes run setRawMode once pause write
     test toString normalize join isAbsolute timeout text catch then slice querySelector createElement
     createTextNode append findIndex onInterrupt stringify create fresh checkProbe rate chosen race read
     compareSave compareFlow grouped scan flowEvidence permissionWalk time dateIn seed pageOf burst identity
     reduce replace toISOString isFinite format has add at from reverse encode digest replaceAll fromCharCode`.split(/\s+/))
-  const driverCalls=new Set(['store.lock','io.raceRelease','io.resumeRate','io.retryChange'])
+  const driverCalls=new Set(['Date.parse','store.lock','io.raceRelease','io.resumeRate','io.retryChange'])
   const direct=new Set(`recoverRole remember resumeRole validation joined fingerprint batch has checkpoint awaitBatch captureSaves one requirePractice publish publishPath state approvedPush send removalReady captureStart firstRun capture boot Boolean String add allOff baseline btoa call change checkPairing checkPermissionTable
     checkProbe checkRoleState checkSwitch cmd compete connectFlow consoleInputs consoleRun control createSet current
     discover diskKit done enable equal erase fileURLToPath flowsOff fn groupReady installFlow interrupt kind log
     losses makePage mark milestone mount must need now observe ok other outcome pair permissionTable privateStore
-    read readFileSync releaseRace removeMade report requireReady result roleControls run runFlow same save switchTo
+    read readFileSync releaseRace removeMade report requireReady result roleControls run runFlow same sameContents payload save switchTo
     test tryOne tryRecord verify visible wrapper wrongDestination`.split(/\s+/))
   const indexed=new Set(`argv controls.basic controls.none controls controls[role] days entry.roles io.pages
     matches found candidates fresh io.scripts letters order orders originals plan.roles plan.roles[role].rights plan.roles[role].rights[table]
@@ -523,8 +523,10 @@ export function guard(io,letter) {
       if(joined(io)) removalReady(io,'connection')
       const before=await inventory(page)
       let accepted=false
+      const click=fingerprint([letter,connector,before,io.now(),list(io).length])
       try {
         try {
+          remember(io,[{kind:'connection',operation:'approved',unconfirmed:true,click}])
           hisClick('connection')
           policy?.connection(page)
           accepted=await approval()===true
@@ -552,7 +554,7 @@ export function guard(io,letter) {
           } finally {
             if(added.length) remember(io,added.map(({name,id})=>({kind:'connection',name,id,
               operation:'approved',...(!confirmed?{unconfirmed:true}:joined(io)?
-                {account:letter,profile:letter,approvedBy:'owner',approvedAt:new Date(io.now()).toISOString()}:{} )})))
+                {account:letter,profile:letter,approvedBy:'owner',approvedAt:new Date(io.now()).toISOString()}:{} )})),confirmed?click:undefined)
           }
         }
       } catch(error) {
@@ -651,6 +653,14 @@ export function guard(io,letter) {
         need(equal(wire,wireOf(req))&&equal(pins,task.pins)&&checked===task.page&&
           task===active&&!task.sent&&!task.error,'REQUEST')
         task.checking=null
+        // All routed changes need this distinction. An uncertain reply
+        // must never look like an unsent step on the next run.
+        if(!rows.includes(task.op)) {
+          const key='routes:'+fingerprint([task.action.row,task.target])
+          const receipt=io.store.get(key)
+          need(receipt?.route===(name?'documented':'clicking')&&receipt.pending&&!receipt.sent&&!receipt.refused,'REQUEST')
+          io.store.put(key,{...receipt,sent:true})
+        }
         task.sent=true
         event.approved=true
         event.fetched=true
@@ -894,6 +904,9 @@ export function guard(io,letter) {
       if(t.dropReplyOnce) need(rows.includes(op)&&!dropped.has(fingerprint(t)),'REQUEST')
       const make=op.startsWith('make ')
       const before=action?.name||make||op==='seed rows'||op==='start flow'?await inventory(page):null
+      const roleState=action?.name==='set rights'?()=>io.read('RetrieveRolePrivilegesRole',{id:t.id}):
+        ['give role','remove role'].includes(action?.name)?()=>io.read('direct',{letter:t.letter}):null
+      const prior=roleState&&structuredClone(await roleState())
       if(op==='start flow'){
         const state=io.store.get('state')
         need(state?.flows?.[t.try]===t.rows[0].id&&state.verified&&equal(state.verified,state.published)&&
@@ -942,6 +955,8 @@ export function guard(io,letter) {
             const diff=after?.[t.kind].filter(x=>!before[t.kind].some(y=>x.id===y.id))??[]
             const matches=diff.filter(x=>x.name===t.name)
             const id=task.answer?.id?.toLowerCase?.()
+            // A lost documented creation reply needs the separate origin check.
+            if(action?.name==='make role'&&!id) throw new Refusal('SENT_UNCONFIRMED')
             if(matches.length===1) remember(io,[{kind:t.kind,id:matches[0].id,name:t.name,operation:op,...fields,
               ...(id&&id!==matches[0].id?{unconfirmed:true}:{})}])
             else if(GUID.test(id)&&!before[t.kind].some(x=>x.id===id))
@@ -1023,7 +1038,7 @@ export function guard(io,letter) {
         if(task.refused&&task.error==='ROUTE_NO_SWITCH') {
           try {
             const fresh=await inventory(page)
-            if(equal(before[t.kind],fresh[t.kind])&&
+            if((!roleState||equal(prior,await roleState()))&&equal(before[t.kind],fresh[t.kind])&&
               (!action.name.startsWith('delete ')||fresh[t.kind].some(x=>x.id===t.id&&x.name===t.name))) {
               const refused=new Refusal('ROUTE_NO_SWITCH')
               refused.status='STOPPED'
@@ -1065,7 +1080,7 @@ export function guard(io,letter) {
     await readStates()
     return difference(before,after,attempts,evidence)
   }
-  return {attach,check,leave,finishPersonal,inventory,readings,act,operate,readAction,capture,approveConnection,hisClick,requestStates,readStates,compareInventory,
+  return {attach,check,verifyPage:check,leave,finishPersonal,inventory,readings,act,operate,readAction,capture,approveConnection,hisClick,requestStates,readStates,compareInventory,
     reason:()=>reason,message:()=>message,checkedHops:()=>hops}
 }
 
@@ -1188,6 +1203,29 @@ export function structure(name,text) {
   const bad=new Set()
   const guard=name==='limits-guard.mjs',live=name==='limits-guard-live.mjs'
   const adapter=name==='data.mjs'
+  const offline=['limits-standin.mjs','limits-kit-fixture.mjs','limits-live-standin.mjs','limits-rehearsal.mjs'].includes(name)
+  // Built-ins are listed by their Node module names. Only explicit
+  // node: imports in the named files are accepted.
+  const builtins={
+    'fixtures.mjs':['crypto'],
+    'limits-kit.mjs':['path','fs','url','net','crypto'],
+    'limits-kit-files.mjs':['path','child_process','crypto','fs'],
+    'limits-local.mjs':['os','url','net','crypto','path','fs','child_process'],
+    'limits-readings.mjs':['crypto'],'limits-lib.mjs':['crypto'],
+    'limits-send.mjs':['path'],'limits-guard.mjs':['net','path']}
+  const dependencies={'limits-local.mjs':['vite'],'limits-send.mjs':['./limits-generated.json'],
+    'limits-guard.mjs':['playwright','rolldown/parseAst']}
+  const forbidden=new Set(['request','keyboard','mouse','touchscreen','dispatchEvent','dblclick','$eval','$$eval',
+    'evaluateHandle','waitForFunction','exposeFunction','addScriptTag','unrouteAll'])
+  const fakeContext=name==='limits-standin.mjs'||name==='limits-kit-fixture.mjs'
+  const protectedArgument=n=>{
+    if(n.type==='ChainExpression'||n.type==='SpreadElement') return protectedArgument(n.expression??n.argument)
+    return n.type==='MemberExpression'&&['maker','player','data'].includes(n.computed?n.property.value:n.property.name)
+  }
+  const recordKeys={
+    'limits-acting.mjs':['title','parent','owner','rows'],
+    'limits-standin.mjs':['title','parent','expected','owner','id','rows','index','date','unexpected','map','talon_contents'],
+    'limits-lib.mjs':['account','accounts'],'limits-shapes.mjs':['properties']}
   const recording=['screenshot','tracing','pdf','video','recordHar','recordVideo','setContent','mainFrame']
   const code=node=>text.slice(node.start,node.end)
   let ast
@@ -1199,6 +1237,9 @@ export function structure(name,text) {
     if(n.type==='Property'&&n.method) owner=n.key.name
     const reject=()=>bad.add(text.slice(0,n.start).split('\n').length)
     if(!guard&&!live) {
+      // finishSign, checkMaker, makerReadings, makerAction and pageStep
+      // take the profile itself. No raw page argument is needed here.
+      if(n.type==='CallExpression'&&n.arguments.some(protectedArgument)) reject()
       if(n.type==='Property'&&recording.includes(n.key.name??n.key.value)) reject()
       const protectedNames=['maker','player','data','liveIO','browserSource']
       const alias=n.type==='VariableDeclarator'?n.init:n.type==='AssignmentExpression'?n.right:null
@@ -1217,21 +1258,33 @@ export function structure(name,text) {
     if(n.type==='Identifier'&&['sessionStorage','localStorage','indexedDB'].includes(n.name)) reject()
     if(n.type==='ImportDeclaration'||n.type==='ImportExpression') {
       const from=n.source.value
-      if(typeof from!=='string'||/standin|fixture|rehearsal|\.test\./.test(from)||!/^(?:node:util|\.\.?\/[-\w]+\.mjs)$/.test(from)&&
-        !(adapter&&from==='@microsoft/power-apps/app')&&
-        !(guard&&['node:net','node:path','playwright','rolldown/parseAst'].includes(from))) reject()
+      const local=typeof from==='string'&&/^(?:node:util|\.\.?\/[-\w]+\.mjs)$/.test(from)&&
+        !/standin|fixture|rehearsal|\.test\./.test(from)
+      const builtin=typeof from==='string'&&from.startsWith('node:')&&from.slice(5)
+      const example=offline&&(['assert/strict','events','fs','http','path','os','url'].includes(builtin)||
+        ['./fixtures.mjs','./limits-live-standin.mjs'].includes(from)||
+        ["import(pathToFileURL(base+'data.mjs'))","import(pathToFileURL(base+'live.mjs'))"].includes(code(n)))
+      if(!local&&!example&&!builtins[name]?.includes(builtin)&&!dependencies[name]?.includes(from)&&
+        !(name==='limits-local.mjs'&&owner==='loadTries'&&code(n)==='import(pathToFileURL(file).href)')&&
+        !(adapter&&from==='@microsoft/power-apps/app')) reject()
     }
     if(n.type==='MemberExpression') {
       const key=n.computed?n.property.value:n.property.name
       const receiver=code(n.object)
-      if(!guard&&!live&&recording.includes(key)) reject()
+      if(!guard&&!live){
+        if(recording.includes(key)||forbidden.has(key)||['type','check'].includes(key)&&parent?.callee===n) reject()
+        if(n.computed&&n.property.type!=='Literal'&&(/(?:^|\.)(?:profiles|page)(?:[.[]|$)/.test(receiver)||receiver==='p')) reject()
+      }
+      const simulated=fakeContext&&receiver==='context'&&
+        (['pages','route','routeWebSocket','close'].includes(key)&&parent?.left===n||key==='emit'&&parent?.callee===n)
       const dataPage=(receiver==='data'||/\.data$/.test(receiver))&&
+        !recordKeys[name]?.includes(key)&&
         !(name==='tries.mjs'&&['title','parent','date','index','expected'].includes(key))&&
         !(name==='live.mjs'&&receiver==='data'&&['context','identity','create','change','delete','read','scan','grouped'].includes(key))&&
         !(receiver==='t.data'&&key==='solution')
       const browserMember=!guard&&!live&&dataPage||/^(?:page|maker|player|context|dataPage|locator|button|p\.data|action\.source)$|\.(?:maker|player|page)$|\.(?:context|locator|getByRole|page)\(.*\)$/.test(receiver)||
         guard&&owner==='attach'&&receiver==='c'
-      if(browserMember) {
+      if(browserMember&&!simulated&&!(name==='limits-standin.mjs'&&['page.emit','page.start'].includes(code(n))&&parent?.callee===n)) {
         const reads=['url','title','locator','getByRole','count','innerText','isVisible','isEnabled','textContent','getAttribute','mainFrame']
         const allowed=guard?{attach:['on','route','routeWebSocket','newCDPSession','pages','addInitScript'],
           watch:['on'],openProfile:['pages','close'],fail:['close'],act:['context'],route:['goto']}:
@@ -1248,11 +1301,14 @@ export function structure(name,text) {
         if(n.computed||!reads.includes(key)&&!(allowed[owner]?.includes(key)&&(called||field||callback||probe))) reject()
       }
       if(['cookies','storageState','addCookies','localStorage','sessionStorage','cookie','sendBeacon','requestSubmit'].includes(key)) reject()
-      if(['route','routeWebSocket'].includes(key)&&!(guard&&owner==='attach'&&code(n.object)==='c')&&
-        !(key==='route'&&['answer(io)','gate','previous','row','options','receipt'].includes(code(n.object)))) reject()
+      if(['route','routeWebSocket'].includes(key)&&!simulated&&
+        !(key==='route'&&((name==='limits-acting.mjs'&&receiver==='verified')||
+          (name==='limits-privacy.mjs'&&receiver==='r')||name==='limits-rehearsal.mjs'&&receiver==="result.results.find(x=>x.id==='C1')"))&&!(guard&&owner==='attach'&&code(n.object)==='c')&&
+        !(key==='route'&&['answer(io)','gate','previous','row','options','receipt','saved'].includes(code(n.object)))) reject()
       if(!adapter&&/^(?:getAll|Run|WhoAmI)$/.test(key)) reject()
       if(['click','fill','press','evaluate','evaluateAll','goto','fetch'].includes(key)) {
-        const allowed=guard&&owner==='attach'&&code(parent)==='frame.evaluate(restrict)'||
+        const allowed=name==='limits-lib.mjs'&&owner==='remember'&&key==='click'&&
+          ['item','x'].includes(receiver)&&parent?.callee!==n||guard&&owner==='attach'&&code(parent)==='frame.evaluate(restrict)'||
           guard&&owner==='route'&&['handler.fetch','page.goto'].includes(code(n))||
           live&&({outline:['evaluateAll'],database:['goto','evaluate'],ask:['goto'],submit:['evaluate','click'],
             openWork:['goto'],signPage:['goto'],observePages:['goto'],play:['goto','evaluate'],pageStep:['click','evaluate']})[owner]?.includes(key)
@@ -1263,7 +1319,11 @@ export function structure(name,text) {
     if(n.type==='CallExpression'&&!n.callee.computed&&['route','routeWebSocket'].includes(n.callee.property?.name)&&
       !(guard&&owner==='attach'&&code(n.callee.object)==='c')) reject()
     if(n.type==='CallExpression'&&['fetch','eval','require'].includes(n.callee.name)&&
-      !(live&&n.callee.name==='fetch'&&['database','submit'].includes(owner))) reject()
+      !(live&&n.callee.name==='fetch'&&['database','submit'].includes(owner))&&
+      !(['limits-kit.mjs','limits-local.mjs'].includes(name)&&owner==='discover'&&
+        code(n)==="fetch(address,{redirect:'error',credentials:'omit',signal:AbortSignal.timeout(20000)})")&&
+      !(name==='limits-live-standin.mjs'&&owner==='readServer'&&
+        code(n)==="fetch(endpoint,{redirect:'error',headers:{profile:letter}})")) reject()
     if(n.type==='NewExpression'&&['WebSocket','XMLHttpRequest','Function','Worker','EventSource'].includes(code(n.callee))) reject()
     for(const child of Object.values(n)) walk(child,owner,n)
   }

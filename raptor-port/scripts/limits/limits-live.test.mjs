@@ -645,12 +645,16 @@ test('6a5 only a pending documented make can recover a role after a second match
     w.store.put(key,record)
     await assert.rejects(recoverRole(w,[found],role),{code:'EXISTS'})
   }
-  w.store.put(key,{route:'documented',pending:true})
+  await approve(w)
+  const receipt={route:'documented',pending:true,sent:true,written:1000}
+  const origin={roleid:found.id,name:t.name,createdon:new Date(2000).toISOString(),_createdby_value:pair('A').user}
+  w.read=(name,args)=>{assert.equal(name,'roleOrigin');assert.equal(args.id,found.id);return origin}
+  w.store.put(key,receipt)
   await assert.rejects(recoverRole(w,[],role),{code:'EXISTS'})
   await assert.rejects(recoverRole(w,[found,found],role),{code:'EXISTS'})
   await assert.rejects(recoverRole(w,[{...found,id:id(63)}],role),{code:'EXISTS'})
   assert.equal(await recoverRole(w,[found],role),found.id)
-  assert.equal(reads,2)
+  assert.equal(reads,3)
   assert.equal(w.store.get('ledger').at(-1).id,found.id)
   assert.equal(w.store.get(key).pending,false)
 })
@@ -662,4 +666,90 @@ test('6a5 sign-in failure leaves the earlier maker and database record intact',a
   const open=()=>({guard:{hisClick(){}},maker:{goto:async()=>{}}})
   await assert.rejects(visit(w,{},'signin','A',open,()=>{throw Error('cancelled')}),/cancelled/)
   assert.deepEqual(w.store.get('signins'),saved)
+})
+
+test('6a6 documented role reads have independent fixtures and evidence',()=>{
+  for(const name of ['roleOrigin','RetrieveRolePrivilegesRole']){
+    assert.ok(rows[name]?.evidence.length)
+    assert.ok(matchRequest(name,{...values,url},fixtures[name]))
+  }
+})
+test('6a6 a make receipt distinguishes an unsent step and a refusal after dispatch',async()=>{
+  const w=sample(),role=permissionTable().roles.own,t={kind:'role',name:role.name,data:role.rights}
+  const key='routes:'+fingerprint(['make role',t])
+  w.store.put('route',gateRecord('A','the documented interface'))
+  for(const sent of [false,true]){
+    await assert.rejects(byRoute(w,'make role',t,'documented',{documented:()=>{
+      if(sent) w.store.put(key,{...w.store.get(key),sent})
+      throw Object.assign(new Error(),{status:'STOPPED',code:sent?'ROUTE_NO_SWITCH':'ACCOUNT'})
+    }}))
+    assert.equal(w.store.get(key).pending,sent)
+    if(sent) assert.ok(w.store.get(key).refused)
+  }
+})
+
+test('6a6 no unrelated host or change during either database sign-in',()=>{
+  const w=prepare(sample())
+  for(const first of [true,false]){
+    const p=readPolicy(w,'A',{first,mode:first?'observe':'act'})
+    for(const [method,address] of [['GET',maker+home],['POST',maker+home],['GET','https://other.invalid/'],['POST',url+'/roles']]){
+      const req={method:()=>method,url:()=>address,postData:()=>method==='GET'?null:'{}',headers:()=>({}),
+        resourceType:()=>'document',isNavigationRequest:()=>true,frame:()=>({page:()=>({})})}
+      assert.throws(()=>p.check(req,'signin-data'),e=>e.code==='HOST'||e.code==='DEST_NOT_CONFIRMED',address)
+    }
+  }
+})
+
+test('6a6 a pending make needs a sent receipt, creator and later creation date',async()=>{
+  const {recoverRole}=await import('./limits-tries.mjs')
+  const w=sample(),role=permissionTable().roles.own,t={kind:'role',name:role.name,data:role.rights}
+  await approve(w)
+  const key='routes:'+fingerprint(['make role',t]),found={name:t.name,id:id(62)}
+  w.inventoryNow=()=>({role:[found]})
+  for(const [change,patch] of [[{sent:false},{}],[{refused:true},{}],[{},{_createdby_value:pair('B').user}],
+    [{},{createdon:new Date(1000).toISOString()}],[{},{roleid:id(63)}]]){
+    w.store.put(key,{route:'documented',pending:true,sent:true,written:1000,...change})
+    w.read=()=>({roleid:found.id,name:t.name,createdon:new Date(2000).toISOString(),_createdby_value:pair('A').user,...patch})
+    await assert.rejects(recoverRole(w,[found],role),{code:'EXISTS'})
+  }
+  w.inventoryNow=()=>({role:[]})
+  assert.equal(await recoverRole(w,[],role),undefined)
+})
+
+test('6a6 the origin read checks the exact declared role, creator and timestamp',async()=>{
+  const w=prepare(sample()),io=liveReads(w),role=permissionTable().roles.own
+  const target={kind:'role',name:role.name,data:role.rights}
+  const key='routes:'+fingerprint(['make role',target])
+  await io.firstLook()
+  const read=()=>io.read('roleOrigin',{id:id(21),roleName:role.name})
+  await assert.rejects(read(),{code:'READ_NOT_DUE'})
+  w.store.put(key,{route:'documented',pending:true,sent:true,written:1000})
+  const record={roleid:id(21),name:role.name,createdon:new Date(2000).toISOString(),_createdby_value:pair('A').user}
+  w.replies.roleOrigin=record
+  assert.deepEqual(await read(),record)
+  for(const patch of [{createdon:'2027'},{roleid:id(22)},{_createdby_value:null}]){
+    w.replies.roleOrigin={...record,...patch}
+    await assert.rejects(read(),{code:'FORM'})
+  }
+})
+
+test('6a6 every environment id and name must match, including after a nested property',async()=>{
+  const w=prepare(sample()),full=w.store.get('hosts'),page={}
+  await approve(w)
+  full.hisClick=[{method:'PUT',host:'maker',path:'/connect'}]
+  full.hosts.find(x=>x.kind==='maker').changes=true
+  w.store.put('hosts',full)
+  w.store.put('lists',{...w.store.get('lists'),hosts:mark(full)})
+  const p=readPolicy(w,'A',{first:false,mode:'act'})
+  function submit(environmentReference){
+    p.endConnection()
+    p.connection(page)
+    return p.check({method:()=>'PUT',url:()=>maker+'/connect',headers:()=>({}),
+      frame:()=>({page:()=>page}),postData:()=>JSON.stringify({environmentReference})},'connection')
+  }
+  for(const field of [{name:'unrelated'},{id:''},{id:id(2)},{name:null}])
+    assert.throws(()=>submit({details:{},...field}),{code:'ENVIRONMENT'})
+  const short=id(1).replaceAll('-','')
+  assert.ok(submit({details:{},id:id(1),name:id(1)}))
+  assert.ok(submit({name:short.slice(0,30)+'.'+short.slice(30)}))
 })

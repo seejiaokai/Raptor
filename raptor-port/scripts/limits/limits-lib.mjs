@@ -233,11 +233,23 @@ export const groups=Object.freeze(['table','publisher','solution','app','role','
 export const kinds=Object.freeze(['flow','connection','sharing','app','role','table','solution','publisher','windows','tools','profile','build'])
 const list=io=>io.store.get('ledger')??[]
 export const same=(a,b)=>a.kind===b.kind && a.id===b.id && a.name===b.name
-export function remember(io,items) {
+export function remember(io,items,confirmedClick) {
   const ledger=list(io)
   // V1 adds thousands of rows at each boundary.
   const index=new Map(ledger.map(x=>[x.kind+':'+x.id,x]))
+  if(confirmedClick){
+    const at=ledger.findIndex(x=>x.kind==='connection'&&x.unconfirmed&&x.click===confirmedClick)
+    need(at>=0&&items.length===1&&items[0].kind==='connection'&&!items[0].unconfirmed&&
+      !index.has('connection:'+items[0].id),'CONNECTION')
+    ledger.splice(at,1)
+  }
   for(const item of items) {
+    if(item.kind==='connection'&&item.unconfirmed&&item.operation==='approved'&&
+       !item.id&&!item.name&&/^[0-9a-f]{64}$/.test(item.click)){
+      need(!ledger.some(x=>x.click===item.click),'CONNECTION')
+      ledger.push(item)
+      continue
+    }
     need(kinds.includes(item.kind)||item.kind==='row','TARGET')
     need(item.operation && item.name && item.id,'TARGET')
     const key=item.kind+':'+item.id
@@ -272,7 +284,8 @@ export const pageRows=Object.freeze({})
 export function connectionId(id,form=pageRows.connection?.nameForm) {
   if(typeof id!=='string') return false
   if(GUID.test(id)) return true
-  if(!form||!/^[-a-z0-9]+$/.test(form.prefix)||!id.startsWith(form.prefix)) return false
+  if(Array.isArray(form)) return form.some(x=>!Array.isArray(x)&&connectionId(id,x))
+  if(typeof form?.prefix!=='string'||!/^[-a-z0-9]*$/.test(form.prefix)||!id.startsWith(form.prefix)) return false
   const suffix=id.slice(form.prefix.length)
   return form.format==='compact'?/^[a-f0-9]{32}$/.test(suffix):form.format==='guid'&&GUID.test(suffix)
 }

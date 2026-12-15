@@ -122,11 +122,16 @@ export async function recoverRole(io,live,role) {
   return store.lock(async()=>{
     const receipt=store.get(key)
     if(!candidates.length&&!receipt?.pending) return undefined
-    need(receipt?.pending===true&&receipt.route==='documented'&&candidates.length===1&&
+    if(candidates.length) need(receipt?.pending===true&&receipt.route==='documented'&&
+      receipt.sent===true&&!receipt.refused&&Number.isFinite(receipt.written)&&candidates.length===1&&
       candidates[0].name===role.name,'EXISTS')
     const fresh=(await io.inventoryNow()).role.filter(x=>x.name.toLowerCase()===role.name.toLowerCase())
-    const id=candidates[0].id
-    need(fresh.length===1&&fresh[0].name===role.name&&fresh[0].id===id&&
+    if(!fresh.length) return undefined
+    const id=candidates[0]?.id
+    need(fresh.length===1&&fresh[0].name===role.name&&fresh[0].id===id,'EXISTS')
+    const origin=await io.read('roleOrigin',{id,roleName:role.name})
+    need(origin?.roleid===id&&origin.name===role.name&&origin._createdby_value===current(io).accounts.A.user&&
+      Date.parse(origin.createdon)>receipt.written&&
       equal(receipt,store.get(key))&&equal(ledger,store.get('ledger')??[])&&
       !ledger.some(x=>x.id===id),'EXISTS')
     remember(io,[{kind:'role',name:role.name,id,operation:'make role'}])

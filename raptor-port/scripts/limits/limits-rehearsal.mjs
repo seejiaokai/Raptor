@@ -47,6 +47,7 @@ export async function readings(w,assigned) {
       {...answers[name].value[0],ReferencingEntity:s.logical}]}
     if(name==='lengths') return {value:[{LogicalName:'talon_title',MaxLength:300},{LogicalName:'talon_contents',MaxLength:20000}]}
     if(name==='choices'||name==='teams') return {value:[]}
+    if(name==='RetrieveRolePrivilegesRole') return {RolePrivileges:[]}
     if(name==='RetrieveUserPrivileges') return {RolePrivileges:[]}
     if(name==='RetrieveUserPrivilegeByPrivilegeId') {
       const key=rights.find((_,i)=>priv(s.logical,i)===s.privilege)

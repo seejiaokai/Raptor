@@ -75,6 +75,7 @@ async function makeTables(w,ownership) {
 
 // This fake browser implements the same single context interception path as
 // the earlier guard tests. The simulated service can act only inside fetch.
+const payload=r=>r.data
 async function profile(w,a) {
   const context=new EventEmitter(),page=new EventEmitter()
   const view={...pair(a),settled:true,control:pair(a).directory,surface:'work'}
@@ -91,7 +92,7 @@ async function profile(w,a) {
   if(w.liveReads) io.policy=readPolicy(io,a,{first:false,mode:'act'})
   const g=guard(io,a)
   await g.attach(context)
-  await g.check(page)
+  await g.verifyPage(page)
   async function perform(op,t,method,address,body,fn,ticket){
     selection=t.id
     let answer
@@ -137,7 +138,7 @@ async function profile(w,a) {
     if(t.kind==='sharing') body.app=t.app
     if(t.letter) body.principal=pair(t.letter).directory
     if(op.startsWith('switch ')) body.on=op==='switch on'
-    if(t.data) body.data=t.data
+    if(t.data) body.data=payload(t)
     const address=maker+base+'/'+t.kind+(making?'':'/'+t.id)+(t.letter?'/members':'')
     return perform(op,t,method,address,body,fn,ticket)
   }
@@ -177,7 +178,7 @@ async function profile(w,a) {
       return reply
     } finally {active=null}
   }
-  return {step,setup,write,flow,view,reload:async()=>{page.emit('framenavigated');await g.check(page)},
+  return {step,setup,write,flow,view,reload:async()=>{page.emit('framenavigated');await g.verifyPage(page)},
     approveConnection:(fn,name)=>g.approveConnection(page,fn,name),inventory:()=>g.inventory(page)}
 }
 
@@ -200,7 +201,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
     w.approve=()=>true
     w.addFlow=({name,id:flowId})=>{
       const ref=fault==='wrong flow generated'?next():flowId
-      Object.assign(w.files,generatedFiles(name,ref))
+      Object.assign(w.files,generatedFiles(name,ref,[...w.store.get('state').added,name]))
       return {status:0,stdout:'',stderr:''}
     }
     w.after=op=>{
@@ -236,7 +237,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
   const makeRole=async (role,existing)=>{
     const t={kind:'role',name:role.name,data:role.rights}
     if(!existing) await guards.A.setup('make role',t,()=>{
-      const row={id:next(),name:t.name,rights:copy(t.data)}
+      const row={id:next(),name:t.name,rights:copy(payload(t))}
       live.role.push(row)
       return row
     })
@@ -300,7 +301,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
   }
   const read=(a,t,rowId)=>pages[a].call('read',()=>contents(t,a,rowId))
   function apply(a,r,map=records) {
-    const {table,action,data}=r
+    const {table,action}=r,data=payload(r)
     const rowId=(fault==='id dropped'||join?.dropId)&&key==='C2'&&action==='create'&&data.title==='chosen'?next():r.id??next()
     if(fault==='single refused'&&key==='U2'&&a==='B'&&action==='delete') return {status:'privilege',row:null}
     if(a==='B'&&(fault==='day create refused'&&key==='C3'&&table===day&&action==='create'||
@@ -348,7 +349,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
   }
   const probe=async(a,table,op,owner,direct=false)=>{
     const before=op==='create'?null:await fixture(table,owner)
-    const data=create(table,'probe '+w.now()).data
+    const data=payload(create(table,'probe '+w.now()))
     const cmd=op==='create'?{action:op,table,data}:{table,action:op,id:before.id,...(op==='change'?{data}:{})}
     const reply=op==='read'?await read(a,table,before.id):await write(a,cmd)
     const rowId=before?.id??reply.id??'absent'
@@ -409,8 +410,8 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
           live.flow.push(saved)
         }
         if(t.data) {
-          saved.definition=copy(t.data)
-          saved.clientdata=w.encodeFlow(t.data)
+          saved.definition=copy(payload(t))
+          saved.clientdata=w.encodeFlow(payload(t))
         }
         if(op==='switch on'){saved.on=true;flows.push(name)}
         if(op==='switch off') saved.on=false
@@ -515,7 +516,8 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
       return {ids}
     })
     sizes.push(size)
-    return {before,after:room(),rate}
+    return {before,after:room(),rate,records:[...records.values()]
+      .filter(r=>r.table===item&&r.data.title.startsWith('seed ')).map(r=>({id:r.id,title:r.data.title}))}
   }
   const api=()=>({day,item,event,create,write,read,fresh,reopen,grouped,scan,seed,probe,checkProbe,flowEvidence,
     async pageOf(view,token){
@@ -594,8 +596,9 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
     const {adapter}=await import(pathToFileURL(base+'data.mjs'))
     const {sessionFor}=await import(pathToFileURL(base+'live.mjs'))
     const runtime={},requests={}
-    const raw=r=>({[r.table+'id']:r.id,talon_title:r.data.title,talon_contents:JSON.stringify(r.data),
-      versionnumber:r.version,createdon:'2026-12-15T00:00:00Z',_createdby_value:pair(r.maker).user,
+    const creators=Object.fromEntries(['A','B','C'].map(a=>[a,pair(a).user]))
+    const raw=r=>({[r.table+'id']:r.id,talon_title:r.data.title,talon_contents:JSON.stringify(payload(r)),
+      versionnumber:r.version,createdon:'2026-12-15T00:00:00Z',_createdby_value:creators[r.maker],
       ...(r.table===day?{}:{_ownerid_value:pair(r.owner).user,_talon_dayid_value:r.data.parent})})
     w.practiceCalls=new Set()
     w.denied=(letter,table,id)=>letter==='B'&&contents(table,letter,id).status==='privilege'
@@ -649,8 +652,8 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
         return {success:true,data:{ids}}
       } else if(op==='start flow'||op==='grouped save') {
         const flow=op==='start flow'
-        const group=Array.isArray(command.data)?command.data.map(({table,action,id,data})=>({
-          table,action,...(id?{id}:{}),data:JSON.parse(data.talon_contents)})):rows
+        const group=Array.isArray(payload(command))?command.data.map(r=>({
+          table:r.table,action:r.action,...(r.id?{id:r.id}:{}),data:JSON.parse(r.data.talon_contents)})):rows
         assert.deepEqual(group,rows)
         const writes=flow?rows[0].data.rows:group
         const physical=writes[0].children?[writes[0],...writes[0].children]:writes

@@ -24,13 +24,32 @@ const callable = ['C1','C3']
 // different generator output requires a new review of the data file.
 import manifest from './limits-generated.json' with {type:'json'}
 const expected=Object.fromEntries(Object.entries(manifest).map(([a,files])=>[a,Object.keys(files)]))
-export function generatedFiles(a,ref) {
-  need(Object.hasOwn(manifest,a),'GENERATED')
-  if(!callable.includes(a)) return {...manifest[a]}
-  need(GUID.test(ref),'GENERATED')
-  const pin=Buffer.from(digest(ref),'hex').toString('base64url')
-  return Object.fromEntries(Object.entries(manifest[a]).map(([name,text])=>
-    [name,text.replaceAll('{{flowDigest}}',pin)]))
+const shared='.power/appschemas/dataSourcesInfo.ts'
+const sequence=[...additions,...callable]
+// Only reviewed slots can introduce private values, and only in the
+// checked generator output. The served build still gets the full sweep.
+export function generatedText(text,pins,ref,app) {
+  need(typeof text==='string'&&!/:\/\/|[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}|[a-f\d]{30}\.?[a-f\d]{2}/i.test(canonical(text)),'GENERATED')
+  const slots={url:pins?.destination.url,environment:pins?.destination.environment,
+    organisation:pins?.destination.organisation,tenant:pins?.destination.tenant,
+    hosting:pins?.values.LT_HOSTING_APP_ID,app,flow:ref}
+  for(const letter of ['A','B','C']) for(const field of ['user','directory'])
+    slots[letter+'.'+field]=pins?.accounts[letter][field]
+  const filled=text.replace(/\{\{([\w.]+)\}\}/g,(_,key)=>{
+    if(key==='flowDigest'&&GUID.test(ref)) return Buffer.from(digest(ref),'hex').toString('base64url')
+    need(Object.hasOwn(slots,key)&&(key==='url'?!!slots.url:GUID.test(slots[key])),'GENERATED')
+    return slots[key]
+  })
+  need(!filled.includes('{{'),'GENERATED')
+  return filled
+}
+export function generatedFiles(a,ref,added=sequence.slice(0,sequence.indexOf(a)+1),pins,app) {
+  need(Object.hasOwn(manifest,a)&&added.at(-1)===a&&new Set(added).size===added.length&&
+    added.every(k=>Object.hasOwn(manifest,k))&&(!callable.includes(a)||GUID.test(ref)),'GENERATED')
+  const files={...manifest[a]}
+  // Each reviewed fragment contributes one source in installation order.
+  files[shared]='export const dataSourcesInfo = { '+added.map(k=>manifest[k][shared]).join(', ')+' };\n'
+  return Object.fromEntries(Object.entries(files).map(([name,text])=>[name,generatedText(text,pins,ref,app)]))
 }
 export function serviceSource(a,ref) {
   return generatedFiles(a,ref)[expected[a].find(name=>name.startsWith('generated/services/'))]
@@ -222,10 +241,12 @@ function generated(io,s,files,pins) {
   // The generator can rewrite a shared dependency with each addition.
   // Check each step, retaining only the latest reviewed text for each path.
   const accepted=Object.create(null)
+  const added=[]
   for(const a of s.added) {
+    added.push(a)
     const ref=callable.includes(a)?flowId(io,a):undefined
     if(ref) need(ref===s.flows?.[a],'GENERATED')
-    Object.assign(accepted,generatedFiles(a,ref))
+    Object.assign(accepted,generatedFiles(a,ref,added,pins,s.pin??s.initialId))
   }
   const planned=Object.keys(accepted)
   if(s.pins) {
@@ -246,7 +267,12 @@ function generated(io,s,files,pins) {
     // It gets no exception at all in the served build.
     const stripped = text.replaceAll(canonical(pins.destination.url),'')
     need(!stripped.includes('://') && !text.includes(canonical(pins.destination.url)+'.'),'GENERATED')
-    check[name] = raw.replaceAll(pins.destination.url,'')
+    // Exact equality and the literal check above establish the origin
+    // of these substitutions. Do not exempt any other private value.
+    let reviewed=raw.replaceAll(pins.destination.url,'')
+    for(const value of [...policy(io,pins,s).values,...Object.values(s.flows??{})])
+      if(GUID.test(value)) reviewed=reviewed.replaceAll(value,'')
+    check[name]=reviewed
   }
   need(sweep(check,policy(io,pins,s)).length === 0,'GENERATED')
 }

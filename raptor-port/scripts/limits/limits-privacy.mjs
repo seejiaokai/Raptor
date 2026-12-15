@@ -29,7 +29,7 @@ export function outcome(status,code,letter = 'A',count = 0) {
   if (!['DONE','STOPPED','FAILED'].includes(status) || !codes.has(code) || !account(letter) || !number(count)) {
     return 'FAILED INTERNAL A 0 results/'
   }
-  if(code==='DATA_SIGNIN_NEEDED') return status+' '+code+' — run signin-data '+letter+' again.'
+  if(code==='DATA_SIGNIN_NEEDED') return status+' '+code+' — run the same command with --signin.'
   return [status,code,letter,count,'results/'].join(' ')
 }
 

@@ -185,8 +185,35 @@ function clickIds(io,url,body) {
     const text=canonical(value)
     for(const [token] of text.matchAll(/[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}|[a-f\d]{32}/g))
       need(allowed.has(compact(token)),'UNKNOWN_ID')
-    for(const [,token] of text.matchAll(/(?:environments?\/|env(?:ironment)?(?:id)?["']?(?:eq|[:=])(?:guid)?(?:\{["']?id["']?:)?["'{]*)([a-f\d-]{32,36})/g))
-      need(compact(token)===compact(destination.environment),'ENVIRONMENT')
+    const bound=compact(destination.environment)
+    const check=value=>{
+      need(typeof value==='string','ENVIRONMENT')
+      const token=value.split('/').at(-1)
+      need((GUID.test(token)||/^[a-f\d]{30}\.?[a-f\d]{2}$/.test(token))&&
+        compact(token).replace('.','')===bound,'ENVIRONMENT')
+    }
+    need(!text.includes('default-'),'ENVIRONMENT')
+    // Check parsed fields as well as the original text. Nested properties
+    // can precede the id. The raw checks still see repeated keys.
+    if(text.startsWith('{')||text.startsWith('[')){
+      let parsed
+      try {parsed=JSON.parse(text)} catch {throw new Refusal('ENVIRONMENT')}
+      const inspect=(value,environment=false)=>{
+        if(!value||typeof value!=='object') return
+        for(const [k,v] of Object.entries(value)){
+          if(environment&&(k==='id'||k==='name')) check(v)
+          inspect(v,k.startsWith('environment')||environment&&Array.isArray(value))
+        }
+      }
+      inspect(parsed)
+    }
+    for(const [,token] of text.matchAll(/environments?\/([^/"'?&#]+)/g)) check(token)
+    for(const [split] of text.matchAll(/[a-f\d]{30}\.[a-f\d]{2}/g))
+      need(split.replace('.','')===bound,'ENVIRONMENT')
+    for(const [,token] of text.matchAll(/(?:environment[\w.-]*|envid|env)["']?(?:eq|[:=])(?:guid)?["']?([^"'?&#{},]+)/g))
+      check(token)
+    for(const [,object] of text.matchAll(/environment[\w.-]*["']?[:=]\{([^}]*)/g))
+      for(const [,value] of object.matchAll(/["']?(?:id|name)["']?:["']?([^"',}]+)/g)) check(value)
   }
 }
 export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={}) {
@@ -218,6 +245,10 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
     let kind
     try {
       kind=hostKind(io,raw,false,first,personal)
+      if(personal==='signin-data'){
+        need(kind==='signin'||kind==='data'||!dataPage&&signinOK&&kind==='maker'&&plain&&raw===homeOf(io),'HOST')
+        if(kind==='signin') need(dataPage&&req.frame().page()===dataPage,'HIS_CLICK')
+      }
       if(kind==='signin') return {signin:true}
       const connecting=personal==='connection'&&!first&&mode==='act'
       if(connecting&&['api','maker'].includes(kind)) {
@@ -286,6 +317,8 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
     connection(page){need(page&&mode==='act'&&!first&&!click,'HIS_CLICK');click={page,spent:false}},
     endConnection(){click=undefined},
     signedIn:()=>signinOK,
+    completed:()=>signinOK&&replySeen,
+    endData(){need(signinOK,'DEST_NOT_CONFIRMED');dataPage=undefined},
     outlines:()=>io.store.get('outlines:'+pass)?.length??0,
     dataSignin(page,address) {
       need(silent&&address===firstSettings(io).LT_ORG_URL&&io.store.get('lookAddress')===addressKey(io),
@@ -509,9 +542,9 @@ export function browserSource(io,profiles) {
       }
       if(!p.data) p.data=await p.maker.context().newPage()
       need(p.data.context()===p.maker.context(),'ACCOUNT')
-      const value=await p.policy.database(p.data,request,name,slots)
-      await p.guard.readStates()
-      return value
+      // Drain the original request even on expiry, before closing its page.
+      try {return await p.policy.database(p.data,request,name,slots)}
+      finally {await p.guard.readStates()}
     },
   }
 }
@@ -559,14 +592,23 @@ const homeOf=io=>approvedList(io).hosts.find(h=>h.kind==='maker').origin+
 export async function signPage(io,p,data,wait) {
   if(data) {
     const origin=firstSettings(io).LT_ORG_URL
+    if(p.data) await p.data.close()
     p.data=await p.maker.context().newPage()
     p.policy.dataSignin(p.data,origin)
     await p.data.goto(origin+'/').catch(()=>{})
   } else await p.maker.goto(homeOf(io)).catch(()=>{})
-  await wait(p)
+  if(wait) await wait(p)
+  else {
+    // Never act on a sign-in prompt. Only the guarded return from the
+    // identity provider can complete the unattended step.
+    const until=Date.now()+5000
+    while(!p.policy.completed()&&Date.now()<until)
+      await new Promise(resolve=>setTimeout(resolve,25))
+    if(!p.policy.completed()) throw Object.assign(new Refusal('DATA_SIGNIN_NEEDED'),{status:'STOPPED',letter:p.letter})
+  }
   await p.guard.readStates()
   if(data) {
-    need(p.policy.signedIn(),'DEST_NOT_CONFIRMED')
+    p.policy.endData()
     await p.data.close()
     p.data=undefined
     await p.maker.goto(homeOf(io))
@@ -607,6 +649,7 @@ export async function play(io,p) {
 export async function pageStep(p,operation,target,command,capture) {
   const page=p.player
   need(page,'NO_SHAPE')
+  await p.guard.check(page)
   if(capture) return p.guard.capture(page,operation,target,async()=>{
     try {return await submit(page,null,false,command)}
     catch {return} // Only a matching refusal counts as capture.
@@ -636,3 +679,17 @@ export async function connectionStep(p,name) {
   await p.guard.approveConnection(p.maker,()=>row.waitForOwner(p.maker,name),name)
   await p.guard.readStates()
 }
+
+// Keep dynamic profile lookup and every page argument inside the guarded boundary.
+export const profileAt=(profiles,letter)=>profiles[letter]
+export function setProfile(profiles,letter,p) {
+  need(['A','B','C'].includes(letter),'ACCOUNT')
+  if(!p) delete profiles[letter]
+  else profiles[letter]=p
+  return p
+}
+export const finishSign=(p,bound)=>bound?p.guard.finishPersonal(p.maker):p.guard.leave(p.maker)
+export const checkMaker=p=>p.guard.check(p.maker)
+export const makerReadings=p=>p.guard.readings(p.maker)
+export const makerAction=(p,name,t,ticket,route)=>p.guard.act(p.maker,name,t,{ticket,data:p.data,route})
+export const reviewedRequest=row=>typeof row?.request==='function'

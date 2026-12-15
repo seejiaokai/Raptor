@@ -741,6 +741,7 @@ for(const moved of [true,false]) test('6a5 refused role change checks its invent
   const {gateRecord}=await import('./limits-live-standin.mjs')
   w.store.put('route',gateRecord('A','the documented interface'))
   w.policy=readPolicy(w,'A',{first:false,mode:'act'})
+  w.read=()=>[]
   const g=guard(w,'A')
   await g.attach(w.context)
   await g.check(w.page)
@@ -786,4 +787,90 @@ test('6a5 the final connection inventory waits for the approved request to finis
   })
   try {await result} finally {await ending}
   assert.equal(w.store.get('ledger').at(-1).id,connection.id)
+})
+
+for(const op of ['give role','remove role','set rights']) test('6a6 refusal verifies actual state for '+op,async()=>{
+  const w=prepare(await browser())
+  const {gateRecord}=await import('./limits-live-standin.mjs')
+  w.context.removeAllListeners()
+  w.store.put('route',gateRecord('A','the documented interface'))
+  w.policy=readPolicy(w,'A',{first:false,mode:'act'})
+  let moved=false
+  const seen=[]
+  w.read=(name,args)=>{
+    if(name==='EntityDefinitions') return {Privileges:['Create','Read','Write','Delete','Append','AppendTo']
+      .map((PrivilegeType,i)=>({PrivilegeType,PrivilegeId:id(100+10*Object.keys(edit.data).indexOf(args.table)+i)}))}
+    seen.push([name,args])
+    return op==='set rights'?{RolePrivileges:[{PrivilegeId:id(90),Depth:moved?'Global':'Basic'}]}:
+      (moved===(op==='give role')?[{roleid:role.id,name:role.name}]:[])
+  }
+  const g=guard(w,'A')
+  await g.attach(w.context)
+  await g.check(w.page)
+  const perform=async wire=>{
+    const req={method:()=>wire.method,url:()=>wire.url,headers:()=>wire.headers,postData:()=>wire.body,
+      frame:()=>({page:()=>w.page}),isNavigationRequest:()=>false}
+    w.context.emit('request',req)
+    await w.intercept({request:()=>req,abort:()=>{},fetch:()=>{
+      moved=true
+      return {status:()=>403,headers:()=>({}),json:()=>({error:{code:'denied',message:'refused'}})}
+    }})
+    w.context.emit('requestfailed',req)
+  }
+  await assert.rejects(g.act(w.page,op,op==='set rights'?edit:{...role,letter:'C'},{data:w.page,perform}),
+    {code:'SENT_UNCONFIRMED',status:'FAILED'})
+  assert.deepEqual(seen,Array(2).fill(op==='set rights'?['RetrieveRolePrivilegesRole',{id:role.id}]:['direct',{letter:'C'}]))
+  const receipt=w.store.get('routes:'+fingerprint([op,op==='set rights'?edit:{...role,letter:'C'}]))
+  assert.equal(receipt.sent,true)
+  assert.equal(receipt.pending,true)
+  assert.ok(!receipt.refused)
+})
+
+test('6a6 the placeholder precedes the click and survives interruption',async()=>{
+  const w=await browser()
+  let entry
+  await assert.rejects(w.g.approveConnection(w.page,()=>{
+    entry=w.store.get('ledger').at(-1)
+    throw Error()
+  }),{status:'FAILED'})
+  assert.equal(entry.kind,'connection')
+  assert.equal(entry.unconfirmed,true)
+  assert.match(entry.click,/^[a-f0-9]{64}$/)
+  w.profilesLocal={list:()=>[]}
+  const {abandonLocal}=await import('./limits-live.mjs')
+  assert.match((await abandonLocal(w)).line,/owed for .*connection/)
+})
+
+test('6a6 a make receipt changes only as the guard hands on the request',async()=>{
+  const w=prepare(await browser())
+  const {gateRecord}=await import('./limits-live-standin.mjs')
+  w.context.removeAllListeners()
+  w.store.put('route',gateRecord('A','the documented interface'))
+  w.policy=readPolicy(w,'A',{first:false,mode:'act'})
+  w.live.role=[]
+  w.view.selected=undefined
+  w.store.put('ledger',[])
+  w.read=()=>({UserId:pair('A').user,OrganizationId:id(7),BusinessUnitId:id(9)})
+  const g=guard(w,'A')
+  await g.attach(w.context)
+  await g.check(w.page)
+  const target={kind:'role',name:role.name,data:edit.data}
+  const key='routes:'+fingerprint(['make role',target])
+  let before,atSend
+  const perform=async wire=>{
+    before=w.store.get(key)
+    const req={method:()=>wire.method,url:()=>wire.url,headers:()=>wire.headers,postData:()=>wire.body,
+      frame:()=>({page:()=>w.page}),isNavigationRequest:()=>false}
+    w.context.emit('request',req)
+    await w.intercept({request:()=>req,abort:()=>{},fetch:()=>{
+      atSend=w.store.get(key)
+      return {status:()=>403,headers:()=>({}),json:()=>({error:{code:'denied',message:'refused'}})}
+    }})
+    w.context.emit('requestfailed',req)
+  }
+  await assert.rejects(g.act(w.page,'make role',target,{data:w.page,perform}),
+    {code:'ROUTE_NO_SWITCH',status:'STOPPED'})
+  assert.deepEqual(before,{route:'documented',pending:true,written:w.now()})
+  assert.deepEqual(atSend,{...before,sent:true})
+  assert.deepEqual(w.store.get(key),{...atSend,refused:true})
 })

@@ -76,7 +76,7 @@ export function checkProbe(op,expected,e) {
   if(op==='delete'?want!==null:!valid(want)) return no
   if(op==='read'&&!sameRow(want,before)) return no
   if(op==='create'&&e.table!==day&&want.owner!==e.actor) return no
-  if(op==='change' && (e.table!==day&&want.owner!==before.owner || equal(before.data,want.data))) return no
+  if(op==='change' && (e.table!==day&&want.owner!==before.owner || equal({data:before.data},{data:want.data}))) return no
   if(expected==='allowed'){
     if(!sameRow(after,want)||!read(reopened,after)||!read(reply,want)) return no
     if(op==='change'&&after.version<=before.version) return no

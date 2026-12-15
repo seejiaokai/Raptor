@@ -76,9 +76,22 @@ async function chain(t, onward, options={}) {
         ['directory', 'environment', 'tenant', 'control'].map(k => '<div id="' + k + '">' + p[k === 'control' ? 'directory' : k] + '</div>').join('') +
         '<script>fetch("' + fixtures.environment.url + '").catch(()=>{})</script>')
     }
+    if (address === url + '/' && req.method === 'GET' && options.silent) {
+      res.writeHead(302,{location:'https://signin.invalid/reply'})
+      return res.end()
+    }
     if (address === url + '/' && req.method === 'GET') return html('<a href="https://signin.invalid/reply">Continue</a>')
-    if (address === 'https://signin.invalid/reply') return html('<form action="' + url + '/" method="post"><input name="test" value="made-up"></form><script>document.forms[0].submit()</script>')
+    if (address === 'https://signin.invalid/reply') {
+      const probe=options.renew
+        ? 'Promise.allSettled([fetch("'+maker+'/other"),fetch("'+url+'/roles",{method:"POST"})]).then(()=>document.forms[0].submit())'
+        : 'document.forms[0].submit()'
+      return html('<form action="' + url + '/" method="post"><input name="test" value="made-up"></form><script>'+probe+'</script>')
+    }
     if (address === url + '/' && req.method === 'POST') {
+      if(options.renew){
+        if(!options.repeat) options.expired=null
+        options.wrong=options.swap
+      }
       if (!onward) return html('Finished')
       res.writeHead(302, { location: url + '/main.aspx?pagetype=apps' })
       return res.end()
@@ -101,10 +114,26 @@ async function chain(t, onward, options={}) {
   const b = await chromium.launch({ args: [...profileOptions().args, '--disable-background-networking',
     '--host-resolver-rules=MAP *.invalid 127.0.0.1:' + server.address().port + ', MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] })
   t.after(() => b.close())
+  const optionsForRun=options
   async function open(a, options) {
     const src = io.profileIO(a, options), g = guard(src, a)
+    // Ordinary maker loads can produce outlines. Check the whole private
+    // interval separately, including the return to the work page.
+    const enter=g.hisClick,leave=g.leave
+    g.hisClick=kind=>{
+      if(optionsForRun.renew) optionsForRun.start=keys.length
+      return enter(kind)
+    }
+    g.leave=async page=>{
+      await leave(page)
+      if(optionsForRun.renew) optionsForRun.end=keys.length
+    }
     const c = await b.newContext({ ...profileOptions(), ignoreHTTPSErrors: true })
     const page = await c.newPage()
+    c.on('request',r=>{
+      if(optionsForRun.renew&&[maker+'/other',url+'/roles'].includes(r.url()))
+        optionsForRun.probes.push(r.method())
+    })
     page.setDefaultTimeout(3500)
     const route = c.route.bind(c)
     c.route = (pattern, handle) => route(pattern, r => {
@@ -119,13 +148,14 @@ async function chain(t, onward, options={}) {
   const run = async (op, a = 'A') => {
     try {
       return await visit(io, profiles, op, a, open, async p => {
-        if (op !== 'signin-data') return
+        if (op !== 'signin-data' && !options.interactive) return
+        if(options.interactive) options.waited=true
         await p.data.getByText('Continue').click()
         const until = Date.now() + 3000
         while (!arrivals.some(x => x[0] === a && x[1] === 'POST' && x[2] === url + '/') && Date.now() < until)
           await new Promise(r => setTimeout(r, 25))
         await new Promise(r => setTimeout(r, 600))
-      })
+      }, options.interactive?['--signin']:[])
     } finally {
       for (const key of Object.keys(profiles)) { await profiles[key].close(); delete profiles[key] }
     }
@@ -287,4 +317,47 @@ test('6a5 an interrupted approval records every new connection before failing',a
     return false
   }),{status:'FAILED',connectionUnconfirmed:true})
   assert.deepEqual(w.store.get('ledger').slice(-2).map(x=>x.id),[id(72),id(73)])
+})
+
+for(const mode of ['silent','redirect','interactive','wrong','again']) test('6a6 Chromium same-run renewal '+mode,{timeout:60000},async t=>{
+  const options={}
+  const {w,run,arrivals,keys}=await chain(t,true,options)
+  w.replies.more.value=[]
+  await run('signin')
+  await run('first-look')
+  await run('signin-data')
+  arrivals.length=keys.length=0
+  Object.assign(options,{expired:'RetrieveCurrentOrganization',renew:true,probes:[],redirect:mode==='redirect',
+    silent:mode!=='interactive',interactive:mode==='interactive',swap:mode==='wrong',repeat:mode==='again'})
+  const call=run('before-record')
+  if(mode==='wrong') await assert.rejects(call,{code:'BINDING_MISMATCH'})
+  else if(mode==='again') await assert.rejects(call,{code:'DATA_SIGNIN_NEEDED',status:'STOPPED'})
+  else await call
+  assert.deepEqual(options.probes.sort(),['GET','POST'])
+  assert.ok(!arrivals.some(r=>[maker+'/other',url+'/roles'].includes(r[2])))
+  const sent=arrivals.filter(([,m])=>m==='POST')
+  assert.deepEqual(sent,[['A','POST',url+'/']])
+  const after=arrivals.slice(arrivals.indexOf(sent[0])+1).map(r=>r[2])
+  assert.ok(after.includes(fixtures.WhoAmI.url))
+  if(mode==='interactive') assert.ok(options.waited)
+  if(!['wrong','again'].includes(mode)){
+    const users=after.indexOf(fixtures.systemusers.url)
+    assert.ok(users>after.indexOf(fixtures.WhoAmI.url))
+    assert.ok(after.indexOf(fixtures.RetrieveCurrentOrganization.url,users+1)>users)
+  }
+  assert.ok(options.end>=options.start)
+  assert.deepEqual(keys.slice(options.start,options.end),[])
+})
+test('6a6 a waiting sign-in stops and names the same command',async t=>{
+  const options={}
+  const {run,arrivals}=await chain(t,true,options)
+  await run('signin')
+  await run('first-look')
+  await run('signin-data')
+  arrivals.length=0
+  options.expired='WhoAmI'
+  await assert.rejects(run('before-record'),{code:'DATA_SIGNIN_NEEDED',status:'STOPPED'})
+  assert.equal(arrivals.filter(x=>x[2]===url+'/').length,1)
+  const {outcome}=await import('./limits-privacy.mjs')
+  assert.match(outcome('STOPPED','DATA_SIGNIN_NEEDED','A'),/same command with --signin/)
 })

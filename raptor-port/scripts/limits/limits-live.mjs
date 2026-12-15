@@ -23,7 +23,7 @@ function answer(io) {
     lettering[a.literal]!==r.method
   if(contradiction||Object.keys(q).some(k=>!['lettering','sha256','text','put_to_him'].includes(k))||q?.sha256!==questionDigest||typeof q.text!=='string'||digest(q.text)!==questionDigest||
     typeof r.written_by!=='string'||!/^(?:Opus(?: chat)?(?: \d+)?|chat \d+ \(Opus\))$/i.test(r.written_by)&&
-      !/^the Opus chat \(chat \d+\)(?:,|$)/.test(r.written_by)||
+      !/^the Opus chat \(chat \d+\)(?:, by hand from his reply in chat — never by a script of the build)?$/.test(r.written_by)||
     typeof a.date!=='string'||!a.date.trim()||!Array.isArray(r.covers)||r.covers.length!==3||!kinds.every(k=>r.covers.includes(k))||
     Object.keys(a).some(k=>!['literal','date','his_words','his_words_before','told_in_reply'].includes(k))||
     Object.keys(r).some(k=>!['question','his_answer','method','covers','written_by','written_at','ruling','retry_by_clicking'].includes(k)))
@@ -74,8 +74,18 @@ export async function byRoute(io,op,target,choice,steps) {
   if(route==='clicking') need(typeof reviewed==='string'&&/^[a-f0-9]{64}$/.test(reviewed),'NO_SHAPE')
   else need(Object.hasOwn(rows,op)&&rows[op].method!=='GET','NO_SHAPE')
   need(typeof steps[route]==='function','NO_SHAPE')
-  io.store.put(key,{route,pending:true})
-  const result=await steps[route]()
+  const receipt={route,pending:true,written:io.now()}
+  io.store.put(key,receipt)
+  let result
+  try {result=await steps[route]()}
+  catch(error){
+    const saved=io.store.get(key)
+    if(saved?.pending&&saved.route===route&&saved.written===receipt.written){
+      const refused=error.status==='STOPPED'&&error.code==='ROUTE_NO_SWITCH'
+      io.store.put(key,{...saved,pending:saved.sent===true,...(refused?{refused:true}:{})})
+    }
+    throw error
+  }
   need(result===true,'ROUTE_NO_SWITCH')
   io.store.put(key,{route,pending:false})
   return result
@@ -120,6 +130,11 @@ const columns={
 function checked(name,result,s) {
   form(result&&typeof result==='object'&&!array(result)&&!result.error)
   if(name==='WhoAmI') form([result.UserId,result.OrganizationId,result.BusinessUnitId].every(guid))
+  else if(name==='roleOrigin') form(result.roleid===s.role&&string(result.name)&&guid(result._createdby_value)&&
+    string(result.createdon)&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(result.createdon)&&
+    Number.isFinite(Date.parse(result.createdon))&&!array(result.value))
+  else if(name==='RetrieveRolePrivilegesRole') form(array(result.RolePrivileges)&&!array(result.value)&&
+    result.RolePrivileges.every(x=>guid(x?.PrivilegeId)&&depths.includes(x.Depth)))
   else if(name==='RetrieveCurrentOrganization') {
     const d=result.Detail
     form(d&&[d.OrganizationId,d.EnvironmentId,d.TenantId].every(guid))
@@ -178,14 +193,14 @@ export function liveReads(source) {
   let established
   const users=['A','B','C']
   function sameSettings(v) {matches(equal(firstSettings(io),v))}
-  async function identity(letter,v,org) {
-    const who=await request(letter,'WhoAmI',v)
-    const {Detail:d}=await request(letter,'RetrieveCurrentOrganization',v)
+  async function identity(letter,v,org,ask=request) {
+    const who=await ask(letter,'WhoAmI',v)
+    const {Detail:d}=await ask(letter,'RetrieveCurrentOrganization',v)
     matches(d.OrganizationId===who.OrganizationId&&d.TenantId===v.PA_TENANT_ID&&
       d.EnvironmentId===v.PA_ENVIRONMENT_ID&&(!org||org===d.OrganizationId))
     return {user:who.UserId,organisation:d.OrganizationId,unit:who.BusinessUnitId}
   }
-  async function session(letter='A',limited=false,addressOnly=false) {
+  async function session(letter='A',limited=false,addressOnly=false,ask=request) {
     need(users.includes(letter),'ACCOUNT')
     beforeRequired(io,letter)
     if(limited) need(!store.get('pins'),'NO_BINDING')
@@ -218,8 +233,8 @@ export function liveReads(source) {
       store.put('lookAddress',addressKey(io))
       return
     }
-    const ids=await identity(letter,v,org)
-    const people=await request(letter,'systemusers',v)
+    const ids=await identity(letter,v,org,ask)
+    const people=await ask('A','systemusers',v)
     const own=people.filter(x=>x.azureactivedirectoryobjectid?.toLowerCase()===directory.toLowerCase())
     matches(own.length===1&&!own[0].isdisabled&&own[0].systemuserid.toLowerCase()===ids.user.toLowerCase()&&
       people.filter(x=>x.systemuserid.toLowerCase()===ids.user.toLowerCase()).length===1)
@@ -231,7 +246,23 @@ export function liveReads(source) {
   // reads concurrently. A profile has just one pending read slot.
   const reading=new Map()
   function request(letter,name,v,slots={}) {
-    const start=()=>requestPages(letter,name,v,slots)
+    const start=async()=>{
+      try {return await requestPages(letter,name,v,slots)}
+      catch(error){
+        if(error.code!=='DATA_SIGNIN_NEEDED'||!source.renew) throw error
+        sameSettings(v)
+        await source.renew(letter,error)
+        // This profile already owns its read queue. Its account check
+        // cannot queue behind itself or start another renewal.
+        const ask=(a,key,settings)=>a===letter?requestPages(a,key,settings,{}):request(a,key,settings)
+        const pins=store.get('pins')&&current(io)
+        const checked=await session(letter,!pins&&letter==='A',false,ask)
+        if(pins) matches(checked.user===pins.accounts[letter].user&&
+          checked.organisation===pins.destination.organisation&&equal(current(io),pins))
+        sameSettings(v)
+        return requestPages(letter,name,v,slots)
+      }
+    }
     const value=(reading.get(letter)??Promise.resolve()).then(start)
     reading.set(letter,value.then(()=>{},()=>{}))
     return value
@@ -291,7 +322,7 @@ export function liveReads(source) {
       store.put('cBefore',{settings:beforeKey(v),added:false})
     })
   }
-  async function read(name,{letter,table,right,team,id}={}) {
+  async function read(name,{letter,table,right,team,id,roleName}={}) {
     const row=Object.hasOwn(rows,name)&&rows[name]
     need(row?.method==='GET'&&row.host==='data','NO_SHAPE')
     const ledger=store.get('ledger')??[]
@@ -309,7 +340,18 @@ export function liveReads(source) {
       }
     }
     const s={}
-    if(row.requires==='flow') s.flow=target('flow',x=>x.id===id)?.id
+    if(row.requires==='origin'){
+      const role=Object.values(permissionTable().roles).find(r=>{
+        const t={kind:'role',name:r.name,data:r.rights}
+        const receipt=store.get('routes:'+fingerprint(['make role',t]))
+        return receipt?.route==='documented'&&receipt.pending&&receipt.sent&&!receipt.refused&&r.name===roleName
+      })
+      need(role&&guid(id),'READ_NOT_DUE')
+      s.role=id
+    } else if(row.requires==='role'){
+      s.role=target('role',x=>x.id===id)?.id
+      need(s.role,'READ_NOT_DUE')
+    } else if(row.requires==='flow') s.flow=target('flow',x=>x.id===id)?.id
     else if(row.requires) {
       need(t,'READ_NOT_DUE')
       s.table=t.id
@@ -469,7 +511,18 @@ export function liveReads(source) {
 export function liveIO(disk,profiles) {
   const {store}=disk
   const browser=browserSource(disk,profiles)
-  const io=Object.assign(disk,liveReads({...browser,store,readPrivate:disk.readPrivate}))
+  const renewed=new WeakSet()
+  let wait
+  async function renew(letter,error){
+    const p=profileAt(profiles,letter)
+    if(!p||renewed.has(p)||store.get('lookAddress')!==addressKey(disk)) throw error
+    renewed.add(p)
+    p.guard.hisClick('signin-data')
+    await signPage(disk,p,true,wait)
+    await finishSign(p,!!store.get('pins'))
+  }
+  const io=Object.assign(disk,liveReads({...browser,store,renew,readPrivate:disk.readPrivate}))
+  io.signinOption=owner=>{wait=owner}
   const journal='evidence:'+fingerprint([Date.now(),Math.random()])
   io.evidence=row=>store.put(journal,[...(store.get(journal)??[]),evidence(row)])
   function profileIO(letter,options) {
@@ -545,6 +598,7 @@ export async function abandonLocal(io) {
 // Resolve all variable parts again at the guard, apart from the page's
 // submitted request. Operate has already checked the page and taken its
 // lock. The flow encoder belongs to the reviewed connection step in 6a.2.
+const bodyOf=target=>target.data
 const rightNames={C:'Create',R:'Read',W:'Write',D:'Delete',Ap:'Append',ApTo:'AppendTo'}
 export async function documentedRequest(io,name,t,view,wire) {
   const row=Object.hasOwn(rows,name)&&rows[name]
@@ -585,7 +639,7 @@ export async function documentedRequest(io,name,t,view,wire) {
       s.user=pins.accounts[t.letter].user
     }
     if(name==='set rights') {
-      need(equal(role.rights,t.data),'RIGHTS')
+      need(equal(role.rights,bodyOf(t)),'RIGHTS')
       s.rights=[]
       for(const table of tables) {
         const {Privileges}=await io.read('EntityDefinitions',{table})
@@ -608,7 +662,7 @@ export async function documentedRequest(io,name,t,view,wire) {
     }
     if(row.slots.includes('definition')) {
       need(typeof io.encodeFlow==='function','IO_INCOMPLETE')
-      s.definition=await io.encodeFlow(structuredClone(t.data))
+      s.definition=await io.encodeFlow(structuredClone(bodyOf(t)))
     }
   }
   if(row.kind==='update') {
@@ -624,7 +678,8 @@ export async function documentedRequest(io,name,t,view,wire) {
 }
 
 import {checkTablesMade,requireSend,removalReady} from './limits-acting.mjs'
-import {openWork,play,pageStep,signPage,observePages,addressKey} from './limits-guard-live.mjs'
+import {openWork,play,pageStep,signPage,observePages,addressKey,profileAt,setProfile,
+  finishSign,checkMaker,makerReadings,makerAction,reviewedRequest} from './limits-guard-live.mjs'
 import {establish,bind,bindAccounts,checkPairing} from './limits-lib.mjs'
 import {outcome} from './limits-privacy.mjs'
 import {windowsPresent} from './limits-kit-files.mjs'
@@ -635,7 +690,9 @@ import {liveFlow,waitConnections,flowCodec,encodeFlow} from './limits-flows.mjs'
 
 const personalSteps=['signin','signin-data','observe']
 const visits=[...personalSteps,'first-look','before-record','bind']
-export async function visit(io,profiles,op,letter,open,wait) {
+export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
+  need(!flags.length||flags.length===1&&flags[0]==='--signin','ARGUMENTS')
+  io.signinOption?.(flags.length?wait:undefined)
   const {store}=io
   const bound=!!store.get('pins')
   const data=op==='signin-data'
@@ -660,8 +717,7 @@ export async function visit(io,profiles,op,letter,open,wait) {
     const row=data?{maker:prior[letter].maker}:{}
     p.guard.hisClick(op)
     await signPage(io,p,data,wait)
-    if(bound) await p.guard.finishPersonal(p.maker)
-    else await p.guard.leave(p.maker)
+    await finishSign(p,bound)
     if(data) {
       if(letter!=='A') {
         const admin=await open('A',options)
@@ -670,7 +726,7 @@ export async function visit(io,profiles,op,letter,open,wait) {
       }
       if(!bound&&letter==='A') await io.firstLook()
       else await io.session(letter)
-      if(bound) await p.guard.check(p.maker)
+      if(bound) await checkMaker(p)
     }
     store.put('signins',{...prior,[letter]:{...row,[data?'data':'maker']:stamp(letter)}})
     return
@@ -711,7 +767,9 @@ export async function visit(io,profiles,op,letter,open,wait) {
 // Only the process entry constructs a disk sender. No command may supply
 // an approval callback, tool path, browser or alternative settings source.
 async function command(argv) {
-  const [op,...args]=argv
+  const flags=argv.at(-1)==='--signin'?['--signin']:[]
+  const [op,...args]=flags.length?argv.slice(0,-1):argv
+  need(!args.includes('--signin')&&(!flags.length||!['signin','first-look','abandon-local'].includes(op)),'ARGUMENTS')
   const store=practiceStore()
   if(op==='abandon-local'&&!args.length) return abandonLocal(diskInputs(store))
   need([...visits,'remove','readings','send','kit','round'].includes(op)&&
@@ -719,11 +777,12 @@ async function command(argv) {
       ['send','kit'].includes(op)?args.length>0:args.length===0),'ARGUMENTS')
   const profiles={}
   const io=liveIO(diskInputs(store),profiles)
+  io.signinOption(flags.length?waitForOwner:undefined)
   const {openProfile,removeMade}=await import('./limits-guard.mjs')
   const close=async()=>{
     for(const [a,p] of Object.entries(profiles)) {
       await p.close()
-      delete profiles[a]
+      setProfile(profiles,a,null)
     }
   }
   const {run,publishingRunner}=await import('./limits-send.mjs')
@@ -738,16 +797,16 @@ async function command(argv) {
   if(!visits.includes(op)) current(io)
   const create=async(a,options)=>{
     const source=io.profileIO(a,options)
-    return profiles[a]=await openProfile(source,a,profileFolder(a))
+    return setProfile(profiles,a,await openProfile(source,a,profileFolder(a)))
   }
   const open=async a=>{
-    if(!profiles[a]) await openWork(io,await create(a,{first:false,mode:op==='readings'?'observe':'act'}))
+    if(!profileAt(profiles,a)) await openWork(io,await create(a,{first:false,mode:op==='readings'?'observe':'act'}))
   }
   let permit
   io.flowPermit=()=>permit
   async function change(name,t,ticket,token) {
     const p=profiles.A
-    await p.guard.check(p.maker)
+    await checkMaker(p)
     if(t.id) {
       const found=(await io.inventoryNow())[t.kind]
       need(found.filter(x=>x.id===t.id&&x.name===t.name).length===1,'TARGET_GONE')
@@ -759,7 +818,7 @@ async function command(argv) {
       const key=fingerprint([operation,t])
       const {pending,route}=store.get('routes:'+key)??{}
       const retry=pending&&route==='documented'&&store.get('retry:'+key)
-      await p.guard.act(p.maker,name,t,{ticket,data:p.data,route:retry?'clicking':routeGate(io,operation,t)})
+      await makerAction(p,name,t,ticket,retry?'clicking':routeGate(io,operation,t))
     } finally {permit=undefined}
     await p.guard.readStates()
   }
@@ -800,7 +859,7 @@ async function command(argv) {
   }
   try {
     if(visits.includes(op)) {
-      await visit(io,profiles,op,args[0]??'A',create,waitForOwner)
+      await visit(io,profiles,op,args[0]??'A',create,waitForOwner,flags)
       return {status:'DONE',code:'OK'}
     }
     const localOnly=op==='remove'&&store.get('removal')?.hostingChecked&&
@@ -810,12 +869,12 @@ async function command(argv) {
       if(!localOnly) {
         const a=await io.session('A')
         matches(a.user===current(io).accounts.A.user&&a.organisation===current(io).destination.organisation)
-        await profiles.A.guard.check(profiles.A.maker)
+        await checkMaker(profiles.A)
       }
       if(op==='send') return io.command(...args)
       if(op==='remove') await removeMade(io)
       if(op==='readings') {
-        const service=await profiles.A.guard.readings(profiles.A.maker)
+        const service=await makerReadings(profiles.A)
         const error=await service.closed
         need(!error,error)
         need(store.get('readings')?.spent,'NO_READING')
@@ -868,23 +927,22 @@ async function driverIO(io,profiles,change) {
   const facts=approvedList(io,false).roleFacts
   need(facts?.unit&&facts.base,'ROLE_STATE')
   const pages={}
-  const observe=(a,key,arg)=>observedValue(profiles[a],key,arg)
+  const observe=(a,key,arg)=>observedValue(profileAt(profiles,a),key,arg)
   const location=()=>store.get('state').pin
   async function start(a) {
-    await play(io,profiles[a])
+    await play(io,profileAt(profiles,a))
     checkPairing(current(io),a,location(),await io.outside(a))
     return io.now()
   }
   async function step(a,op,t,command) {
-    const p=profiles[a]
-    await p.guard.check(p.player)
+    const p=profileAt(profiles,a)
     const result=await pageStep(p,op,t,command,t.capture)
     await p.guard.readStates()
     return result
   }
   const matchesBatch=waiting=>need(waiting.records.every(x=>{
     const row=pageRows[x.op??'start flow']
-    return typeof row?.request==='function'&&row.matches?.(x,waiting.name)===true
+    return reviewedRequest(row)&&row.matches?.(x,waiting.name)===true
   }),'NO_SHAPE')
   const reopen=async a=>{await pages[a].start();return io.now()}
   const port={step,capabilities:{conditional:pageRows.change?.conditional===true,interception:true},
@@ -931,7 +989,7 @@ async function driverIO(io,profiles,change) {
     },
     acceptBatch:matchesBatch,
     async flow(name) {
-      await waitConnections(io,(a,connector)=>connectionStep(profiles[a],connector))
+      await waitConnections(io,(a,connector)=>connectionStep(profileAt(profiles,a),connector))
       const codec=flowCodec(id=>observe('A','flowFacts',id),pageRows.offStart?.firstProcedure===true)
       return liveFlow(io,name,change,codec)
     },

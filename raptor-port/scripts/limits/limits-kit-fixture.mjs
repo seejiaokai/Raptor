@@ -128,7 +128,7 @@ async function readingBrowser(w) {
   const g=guard({...w,hosts:{maker},observe:()=>structuredClone(view),
     list:()=>w.inventoryNow(),readTables:()=>w.readTables()},'A')
   await g.attach(context)
-  await g.check(page)
+  await g.verifyPage(page)
   const change=()=>g.operate(page,'make role',{kind:'role',name:'Talon own',data:{}},()=>{w.clicked=true})
   return {g,page,view,change,open:()=>g.readings(page)}
 }

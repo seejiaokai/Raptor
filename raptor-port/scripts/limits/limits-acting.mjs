@@ -121,11 +121,12 @@ const [day,item,event]=tables
 const bind='@odata.bind'
 const parentKey='talon_dayid'+bind
 const ownerKey='ownerid'+bind
+const payload=row=>row.data
 const form=ok=>need(ok,'FORM')
 export function pageData(r,pins,cut) {
   need(tables.includes(r.table),'TABLE')
   if(r.action==='delete') return
-  const data=r.data
+  const data=payload(r)
   need(data&&typeof data.title==='string'&&data.title.length<=(cut===r?301:300),'ROW')
   const result={talon_title:data.title,talon_contents:JSON.stringify(data)}
   if(data.parent) result[parentKey]='/talon_days('+data.parent+')'
@@ -192,7 +193,7 @@ export function practiceReply(op,answer,table,pins,id) {
     if(status==='missing'&&op==='read') return {status:'success',id,row:null}
     return {status,id,row:null}
   }
-  const raw=answer.data
+  const raw=payload(answer)
   if(op==='scan') {
     form(Array.isArray(raw)&&(!answer.skipToken||typeof answer.skipToken==='string')&&!answer.nextLink)
     return {status:'success',rows:raw.map(x=>practiceRecord(table,x,pins)),next:answer.skipToken??null}
@@ -266,7 +267,11 @@ export function practiceDriver(io,port) {
         const trial=key==='C2'&&op==='create'&&rows[0].data.title==='chosen'
         const reply=practiceReply(op,result,rows[0].table,pins(),trial?undefined:rows[0].id)
         if(dispatched[a]!==undefined) reply.sentAt=dispatched[a]
-        if(key==='M1'&&op==='create') reply.savedAt=dispatched[a]??result.savedAt??io.now()
+        if(key==='M1'&&op==='create') {
+          reply.replyAt=dispatched[a]??io.now()
+          reply.savedAt=result.savedAt
+          delete reply.sentAt
+        }
         return reply
       } finally {delete active[a]}
     }
@@ -308,10 +313,10 @@ export function practiceDriver(io,port) {
     do {
       need(!seen.has(token),'ROW')
       seen.add(token)
-      const page=await scanPage(a,table,prefix,token)
-      need(page.status==='success'&&page.rows.every(x=>x.data.title.startsWith(prefix)),'ROW')
-      all.push(...page.rows)
-      token=page.next
+      const part=await scanPage(a,table,prefix,token)
+      need(part.status==='success'&&part.rows.every(x=>x.data.title.startsWith(prefix)),'ROW')
+      all.push(...part.rows)
+      token=part.next
     } while(token!==null)
     need(new Set(all.map(x=>x.id)).size===all.length,'ROW')
     return all
@@ -321,7 +326,7 @@ export function practiceDriver(io,port) {
     const r=await write('A',cmd)
     need(r.status==='success','ROW')
     const after=await fresh('A',table,r.id)
-    need(after&&equal(after,r.row)&&equal(after.data,cmd.data)&&(table===day||after.owner===owner),'ROW')
+    need(after&&equal(after,r.row)&&equal(payload(after),payload(cmd))&&(table===day||after.owner===owner),'ROW')
     if(fixed) await store.lock(()=>{
       const list=ledger(),entry=list.find(x=>x.id===r.id&&x.kind==='row'&&x.name===table&&!x.removed)
       need(entry&&!entry.unconfirmed,'ROW')
@@ -344,12 +349,12 @@ export function practiceDriver(io,port) {
       if(t===day) parent=x.id
       const r=await fresh('A',t,x.id)
       need(r?.maker==='A'&&r.version===x.version&&(t===day||r.owner===a)&&
-        equal(r.data,create(t,'fixture '+a,t===day?{}:{owner:a}).data),'ROW')
+        equal(payload(r),payload(create(t,'fixture '+a,t===day?{}:{owner:a}))),'ROW')
     }
   }
   async function probe(a,table,op,owner,withDirect=false) {
     const before=op==='create'?null:await sample(table,owner)
-    const data=create(table,'probe '+(++serial)).data
+    const data=payload(create(table,'probe '+(++serial)))
     const cmd={table,action:op,...(before?{id:before.id}:{}),...(op==='delete'?{}:{data})}
     const reply=op==='read'?await read(a,table,before.id):await write(a,cmd)
     const id=before?.id??reply.id??'absent'
@@ -384,6 +389,7 @@ export function practiceDriver(io,port) {
     const id=store.get('state').flows[key]
     return step(a,'start flow',[{action:'start flow',id,table:day,data:{rows}}],opts)
   }
+  const seeded=[]
   async function seed(size) {
     const before=await port.room()
     need(rate>0&&[2001,5001,20000][[0,2001,5001].indexOf(volume)]===size&&before>=size-volume,'CAP')
@@ -394,8 +400,10 @@ export function practiceDriver(io,port) {
         {index:volume+i,date:(volume+i)%730}))
       const r=await step('A','seed rows',batch)
       need(r.status==='success'&&r.ids.length===batch.length,'ROW')
+      // The guard matched the ids in order against independently read rows.
+      batch.forEach((row,i)=>seeded.push({id:r.ids[i],title:row.data.title}))
       volume=size
-      return {before,after:await port.room(),rate}
+      return {before,after:await port.room(),rate,records:seeded}
     } finally {io.seeding=false}
   }
   let observing=Promise.resolve()

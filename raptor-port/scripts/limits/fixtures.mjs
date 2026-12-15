@@ -51,7 +51,8 @@ export function world() {
     parents: () => false, realpath: p => p, now: () => 10000,
     readPrivate() { events.push('private'); return Object.entries(privateValues).map(([k,v]) => k+'='+v).join('\n') },
     readHostingId() { return id(6) },
-    session: letter => structuredClone(profiles[letter]),
+    session: letter => structuredClone(letter==='A'?io.profiles.A:letter==='B'?io.profiles.B:
+      letter==='C'?io.profiles.C:undefined),
     databaseUsers: () => structuredClone(users),
     approve: () => false,
     apps() { events.push('inventory'); return structuredClone(apps) },
@@ -88,10 +89,10 @@ export function world() {
       if (op === 'init') files[cfg] = JSON.stringify(conf)
       if (op === 'data-source') {
         const table = args.at(-1)
-        Object.assign(files,generatedFiles(table))
+        Object.assign(files,generatedFiles(table,undefined,[...store.get('state').added,table]))
       }
       if (op === 'dataverse-api') {
-        Object.assign(files,generatedFiles('WhoAmI'))
+        Object.assign(files,generatedFiles('WhoAmI',undefined,[...store.get('state').added,'WhoAmI']))
       }
       if (op === 'push') {
         const c = JSON.parse(files[cfg])

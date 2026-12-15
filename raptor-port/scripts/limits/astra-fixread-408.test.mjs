@@ -54,7 +54,7 @@ test('ASTRAFIX408 M1 immediate delivery takes zero time even with slow saves',as
   }
   const r=await scripts.M1({now:()=>now,messages,
     create:(table,title)=>({table,data:{title}}),
-    write:(a,r)=>({status:'success',id:0,row:save(r)}),
+    write:(a,r)=>({status:'success',id:0,row:save(r),savedAt:now}),
     fresh:()=>saved[0],burst:rows=>rows.map(save),
     reopen(){},scan:()=>saved,flowEvidence(){}})
   assert.equal(r.observations.creationTime,1510)
@@ -73,11 +73,40 @@ test('6a5 M1 pairs out-of-order delivery and names missing arrival times',async(
       return row
     }
     const r=await scripts.M1({now:()=>clock,messages,create:(table,title)=>({table,data:{title}}),
-      write:(a,r)=>({status:'success',id:saved.length,row:save(r)}),fresh:()=>saved[0],
+      write:(a,r)=>({status:'success',id:saved.length,row:save(r),savedAt:clock}),fresh:()=>saved[0],
       burst:rows=>rows.map(save),scan:()=>saved,reopen(){},flowEvidence(){}})
     const o=r.observations
     assert.equal(o.deliveryTime,missing?'unmeasured':150)
     assert.equal(o.deliverySpread,missing?'unmeasured':150)
     assert.deepEqual(o.delays,saved.map(r=>missing&&!r.id?'unmeasured':r.id))
   }
+})
+
+test('6a6 M1 never treats a reply or unrelated clock as the save',async()=>{
+  for(const savedAt of [undefined,-1000,Number.NaN]){
+    const messages=[],rows=[]
+    let now=0
+    const result=await scripts.M1({messages,now:()=>now,create:(table,title)=>({data:{title}}),
+      write(a,row){
+        rows.push(row)
+        messages.push({recipient:'C',text:row.data.title,at:++now})
+        return {status:'success',row,savedAt}
+      },fresh:()=>rows[0],scan:()=>rows,reopen(){},flowEvidence(){}})
+    assert.equal(result.observations.deliveryTime,'unmeasured')
+    assert.equal(result.observations.replyTimes.length,151)
+    assert.match(result.observations.clocks,/PC.*message/)
+  }
+})
+
+test('6a6 K1 equal versions cannot decide a double',async()=>{
+  let doubles=0
+  const r=await run({K1:x=>scripts.K1({...x,capabilities:{conditional:false},async race(...args){
+    const replies=await x.race(...args)
+    assert.ok(replies.every(r=>r.status==='success'))
+    doubles++
+    const version=Math.max(...replies.map(r=>r.row.version))
+    return replies.map(r=>({...r,row:{...r.row,version}}))
+  }})},'K1')
+  assert.equal(doubles,1)
+  assert.equal(r.results.at(-1).observations.code,'ROW')
 })

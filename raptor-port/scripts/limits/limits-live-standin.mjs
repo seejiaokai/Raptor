@@ -83,6 +83,8 @@ export const fixtures={
   solutions:get('solutions?$select=solutionid,uniquename'),
   publishers:get('publishers?$select=publisherid,uniquename,customizationprefix'),
   roles:get('roles?$select=roleid,name'),
+  roleOrigin:get(roles+'?$select=roleid,name,_createdby_value,createdon'),
+  RetrieveRolePrivilegesRole:get('RetrieveRolePrivilegesRole(RoleId='+id(21)+')'),
   workflows:get('workflows?$select=workflowid,name,statecode&$filter=category%20eq%205'),
   practiceRows:get('talon_items'),
   practiceOne:get('talon_items?$filter=talon_itemid%20eq%20'+id(24)),

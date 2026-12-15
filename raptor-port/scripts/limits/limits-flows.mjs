@@ -101,8 +101,9 @@ async function change(io,op,definition) {
 export function authorizedFlow(token,op,target) {
   const grant=permits.get(token)
   if(!grant?.target||grant.op!==op) return false
-  const {data,...identity}=target
-  return equal(identity,grant.target)&&equal(data,grant.body)
+  const identity={...target}
+  delete identity.data
+  return equal(identity,grant.target)&&equal({body:target.data},{body:grant.body})
 }
 async function confirmed(io,on) {
   const f=await io.inventory()
@@ -338,7 +339,7 @@ export function encodeFlow(sheet) {
       'body/messageBody':"@triggerOutputs()?['body/talon_title']"})}
   } else {
     need(sheet.try==='C3'&&sheet.trigger.operation==='code app','DEFINITION')
-    const steps=[[tables[0],'change'],[tables[1],'create'],...Array(5).fill([tables[2],'create'])]
+    const steps=[[tables[0],'change'],[tables[1],'create'],...Array.from({length:5},()=>[tables[2],'create'])]
     need(equal(sheet.actions.map(x=>[x.table,x.operation]),steps),'ACTIONS')
     connectionReferences[database]=reference(database,{},'invoker')
     definition.triggers.manual={metadata:{},type:'Request',kind:'PowerAppV2',

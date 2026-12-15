@@ -657,7 +657,9 @@ test('6a3 D11 a mixed group must carry the destination and intent of every row',
 })
 
 test('6a5 reviewed services match the adapter and every relative import has accepted text',()=>{
-  const manifest=JSON.parse(read('limits-generated.json'))
+  const text=read('limits-generated.json')
+  assert.doesNotMatch(text,/:\/\/|[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}|[a-f\d]{30}\.?[a-f\d]{2}/i)
+  const manifest=JSON.parse(text)
   const adapter=read('@data.mjs')
   const services=[]
   for(const [addition,files] of Object.entries(manifest)){
@@ -677,4 +679,41 @@ test('6a5 reviewed services match the adapter and every relative import has acce
     }
   }
   assert.deepEqual(services.sort(),[...adapter.matchAll(/files\['\.\/(.*?)'\]/g)].map(m=>m[1]).sort())
+})
+
+test('6a6 every non-test module has its browser actions checked',async()=>{
+  const {readdirSync}=await import('node:fs')
+  for(const name of readdirSync(new URL('.',import.meta.url)).filter(n=>n.endsWith('.mjs')&&!n.endsWith('.test.mjs'))){
+    const text=read(name)
+    assert.deepEqual(structure(name,text),[],name)
+    if(!['limits-guard.mjs','limits-guard-live.mjs'].includes(name))
+      assert.deepEqual(structure(name,text+'\ntab.request'),[text.split('\n').length+1],name)
+  }
+})
+for(const key of ['request','keyboard','mouse','touchscreen','dispatchEvent','dblclick','$eval','$$eval',
+  'evaluateHandle','waitForFunction','exposeFunction','addScriptTag','unrouteAll','type','check'])
+  test('6a6 ordinary receivers cannot call '+key,()=>{
+    assert.deepEqual(structure('limits-live.mjs','tab.'+key+'()'),[1])
+  })
+test('6a6 page arguments only go to the named helpers',()=>{
+  for(const s of ['profiles[letter]','holder.profiles[letter]','profiles.A[key]','page[key]','other(p.maker)','other(p.player)','other(p.data)'])
+    assert.deepEqual(structure('limits-live.mjs',s),[1],s)
+})
+test('6a6 generated texts reject literal addresses and identifiers and resolve approved pins',async()=>{
+  const {generatedText}=await import('./limits-send.mjs')
+  const w=world()
+  await approve(w)
+  const pins=current(w)
+  for(const text of ['x://example.invalid',id(22),id(23).replaceAll('-',''),'{{unknown}}'])
+    assert.throws(()=>generatedText(text,pins),{code:'GENERATED'})
+  assert.equal(generatedText('{{url}} {{environment}} {{A.user}}',pins),
+    [pins.destination.url,id(1),pair('A').user].join(' '))
+})
+test('6a6 the shared dependency follows the actual flow additions in order',async()=>{
+  const {generatedFiles}=await import('./limits-send.mjs')
+  for(const flows of [['C3'],['C1','C3'],['C3','C1']]){
+    const files=generatedFiles(flows.at(-1),id(80),[...tables,'WhoAmI',...flows])
+    const shared=files['.power/appschemas/dataSourcesInfo.ts']
+    assert.deepEqual(shared.match(/talonc[13]/g),flows.map(x=>'talon'+x.toLowerCase()))
+  }
 })
