@@ -5200,3 +5200,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** The How we work page's limit stands in two tables of `raptor-port/scripts/docsize.mjs` — the size tripwire list and the hard-limit list (D1932). Raising only the first let `backlog-archive.mjs --rulings` run two minutes, then put every file back with only "the inventory was not clean afterwards"; the reason ("50715 of 50650 bytes — 65 OVER") showed only in `docsize.mjs --inventory`.
 **Suggested improvement:** DECISIONS.md's converted-page steps (or the limit rule's line) say "raise BOTH entries for the page in docsize.mjs"; or docsize reads one limit for both lists. backlog-archive, on a refusal, prints the inventory's first failing line.
 **Principle:** One number kept in two places drifts; a tool that refuses should print the line that made it refuse.
+
+### Observation 1367: An opening line sent the next chat into the outgoing chat's own folder
+
+**Status:** OPEN
+**Date:** 15 Dec 26
+**Session context:** chat 409 picking up round 15 from chat 405's handoff (numbered past 1366, the highest on any open branch)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the ready-to-paste opening line — which folder the next chat works in
+
+**Issue:** The opening line told the next chat to work in the outgoing chat's worktree. The new chat was started by the app in a worktree of its own, so writes into the named folder would be refused by the one-checkout guard; the outgoing chat was still live there; and archiving the outgoing chat deletes that folder. The outgoing chat noticed afterwards and had to message the new chat to move, while the new chat had already lent the old folder's installed packages to a helper's drawing run, so the archive had to wait.
+**Suggested improvement:** In the skill's opening-line section: the line never names the outgoing chat's folder as the place to work; it says "in your own folder: fetch, switch to <branch>, install the packages", and names the outgoing chat's folder only as a read-only place for its kept files, adding that it disappears when that chat is archived.
+**Principle:** A handoff must not point the successor at a workspace whose life is tied to the predecessor; give it its own, and say which shared resources vanish when the predecessor closes.
