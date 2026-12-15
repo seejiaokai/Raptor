@@ -3728,3 +3728,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** each round found 48 findings (v3, v4, v5), with no fall; each revision added new mechanisms that the next round broke. Only when the host asked the writer outright "is this converging?" did it say no and sketch a smaller design — after three rounds' allowance was spent. The earlier fix rounds of the same feature had shown the same pattern.
 **Suggested improvement:** in the red-team loop, record each round's finding count and the share found in parts added by the last revision; if a round's count does not fall by about half, or most findings sit in new parts, stop and put a simpler alternative to the owner before another round — and ask the writer for that alternative in every revision brief, not only at the end.
 **Principle:** a review loop is converging only if its finding count falls; flat counts mean the design's premise, not its details, is the problem — offer a simpler premise instead of another patch round.
+
+### Observation 1367: A literal file list read as overriding a ruling that relaxes it
+
+**Status:** OPEN
+**Date:** 15 Dec 26
+**Session context:** chat 406, bringing three rulings to main on a small branch (numbered past 1366 on another branch)
+**Skill:** New skill candidate: shipping-check (which merges need his word)
+**Type:** internal
+**Phase/Area:** deciding whether a pull request is notes only
+
+**Issue:** the chat told him a rulings-only pull request needed his "merge live" because it raised a page's size limit in `raptor-port/scripts/docsize.mjs`, a file the shipping steps' notes-only list does not name. His D3601 and D3603 say a limit raise needs no approval and only a line in the report, and pull request 979 had gone live as notes with the same file. The chat had cited D3601 itself minutes earlier when raising the limit, but did not search his rulings or past merges before telling him what needed his word. He caught it.
+**Suggested improvement:** in the shipping steps' notes-only list, name the size-limit lines of `docsize.mjs` changed under D3601 as notes; and before telling him anything needs his word, search the rulings for the subject (here "limit" and "merge"), as record-decisions.md already requires before saying something is undecided.
+**Principle:** before telling the owner a step needs his approval, search his rulings for that step; a general list is not the whole rule when a later ruling relaxes it.
