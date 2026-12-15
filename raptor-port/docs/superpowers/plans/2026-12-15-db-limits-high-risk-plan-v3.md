@@ -1695,6 +1695,8 @@ P9–P11, D13–D16, D19–D21, D24; 6a.2 — S16 again, S18–S21, B7, D17, D18
 
 ### 13.7 The blind reads of Order 6
 
+**The seats, from the read of 6a.7 on (his D4111, 15 Dec 26):** a fresh Astra session for the general read (in place of the fresh Opus), a fresh Fable, the security reader as a fresh Opus, and a second fresh Astra session — the two Astra sessions separate from each other and from the builder. Where the table below says "a fresh Opus" for this job's reads, read Astra.
+
 Each part one fixed commit; every claim a failing test first; the host reproduces each. A reader that cannot run is
 the Opus chat's call under the standing rule, named to him — never passed over in silence.
 
