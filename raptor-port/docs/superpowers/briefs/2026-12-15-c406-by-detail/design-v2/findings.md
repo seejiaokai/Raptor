@@ -151,3 +151,26 @@ still count; an Unpublish before you look reads "1 new". It replaces D3957 and n
 | "Sign-offs cleared" is a line that names no detail, not a signature — it still counts when a publish follows | design §3.7 R3; K3; test T-P10 |
 | The publish and its signatures still wear NEW in the window while the heading shows no count | design §6.2 R5; K1 — it bears on Q1 |
 | Published, unpublished and published again reads 1 on a day that is out | design §7.3; K2; test T-P10 |
+
+## After his D4077 (15 Dec 26) — what it changes above
+
+D4077 ("K1 B"): the publish and the signatures it used are never marked NEW and never sit in "New to you"; "All
+changes" lists them. It narrows D170 and D4047 and replaces the design's reading R5.
+
+| Finding above | What D4077 does to it |
+|---|---|
+| "Found while revising for D4076" — the publish and its signatures still wear NEW in the window while the heading shows no count (R5; K1) | **Reversed by his ruling.** They are never NEW. Built as design §3.7 "Spent lines" and §6.2; tests T-P1, T-P12, T-P13, H-15. |
+| Opus "Sound" and the D4076 row on a publish undone (R6) | **Narrowed.** The publish line is never NEW, undone or not; the Undo's own line is what shows as new and what the button clears (design §3.5, §7.2; test T-U5). |
+| Astra 10 — the bookmark's cost when the oldest line is unseen and later ones are marked one by one | **Would have come back.** A line that is never marked stops the bookmark for good. The bookmark now steps over those lines (design §9; plan step 3c; test T-P14). |
+| Q1 — the tab's number against the heading's | **Unchanged, one case fewer.** On a day that went out the two agree whichever way he answers. Still differing: several lines on one detail (Q1 itself), and a change and its Undo that cancel (design §13, R10). |
+
+**Found while revising for D4077, not in any read**
+
+| What | Where it went |
+|---|---|
+| "Mark all as seen" moves the bookmark only until it meets an unmarked line of someone else's (**checked:** `state/changes.ts markSeen`) — a never-NEW line would hold it back for good | design §9; plan step 3c, T-P14 |
+| Neither a signature's line nor the publish line carries a key (**checked:** `oilsign.ts` 61, `changelines.ts` 628), and the History bubble asks of no line whether it is new — so no dot or bubble needs its own change | design §6.1 |
+| After an Unpublish or an Undo the four boxes are empty, so his reason (the boxes show who signed) does not hold there; the used signatures are read as staying seen | design §13, R7; tests T-P7, H-15 |
+| A publish undone and redone leaves two ordinary lines, the Undo and the Redo, NEW under a heading with no count | design §13, R8; case 58; test T-U5 |
+| Under Q1's "A", a change and its Undo that cancel would read nothing on the tab above two NEW lines — the picture he called weird | design §13, R10; §12 Q1's note |
+| The window on a day that just went out shows an empty "New to you"; which tab it opens on was not checked | design §13, R11 |

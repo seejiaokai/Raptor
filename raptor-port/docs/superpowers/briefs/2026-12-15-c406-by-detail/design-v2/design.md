@@ -22,6 +22,21 @@ rows of D4076, D4073, D4074, D4049 and D3957; the scheduler page §History and u
 same kind of line as "The Original withdrawn"); the comment at `sched-commit.ts schedPostRestore` (**checked:** an
 undone publish empties the boxes of every saved plan of the day, "the same as the Unpublish button"). Nothing was run.
 
+**Revised a fourth time, 15 Dec 26, for his D4077** (a fresh Fable helper, for chat 418). His answer to K1 was "B": the
+publish and the signatures it used are never marked NEW and never sit in "New to you"; they are listed under "All
+changes" only. He asked why anyone would need to see who signed when the day's four sign-off boxes already show it,
+and called "New to you 0" above five lines marked NEW weird. It narrows D170 and D4047 (someone else's change stays
+new to you until "Mark all as seen" — not these lines) and replaces this design's reading R5. Changed for it: §1,
+§3.5 (a publish undone), §3.7 (its examples, R4, R5 and a new part, "Spent lines"), §6.1, §6.2, §6.3, §7.1, §7.2,
+§7.3, §9, §10, §11 (cases 22, 23, 49–55 and the new 56–58), §12 (its opening, Q1's note, the closing line) and §13
+(R4, R5, R6; K1 answered, kept for the record; K2 and K3; and a new part — what D4077 leaves open, R7 to R11). Opened
+for it: D4077's full row (its rule cell was still being written); `state/changes.ts` whole (**checked:** `isNewToMe`
+is the one test of a line being new, and `markSeen` moves the bookmark forward only until it meets a line of someone
+else's that is not marked); `ui/ChangesWindow.tsx` lines 240–330 (**checked:** the tab's number is the number of its
+lines, an empty tab reads "Nothing new to you on ‹day›.", and the button is greyed when the tab lists nothing);
+`ui/oilsign.ts` line 61 and `state/changelines.ts` line 628 (**checked:** neither a signature's line nor the publish
+line carries a key). **Not checked:** which tab the window opens on. Nothing was run.
+
 **What changed against the first design, in short**
 - His D4074: your own later change never settles someone else's. §3.6 is gone whole, and with it every settle key,
   every "set by you" test, the input's start-and-end split (§5.3) and the plan wall.
@@ -71,8 +86,10 @@ day has someone else touched?**
      (D4076);**
    - your own changes never count for you;
    - a change counts on the day written on its own line (D4049).
-5. The changes window lists every line the count rests on, so "Mark all as seen" always brings the count to nothing
-   (D4047, D4073).
+5. The changes window lists every line the count rests on as new, so "Mark all as seen" always brings the count to
+   nothing (D4047, D4073).
+6. **The publish and the signatures it used are never new to anyone: never marked NEW, never under "New to you",
+   listed under "All changes" only — the day's four sign-off boxes already show who signed (D4077).**
 
 Nothing is saved for the count. It never reads the schedule as it stands, and never a copy of the sign-off boxes.
 
@@ -293,14 +310,17 @@ This design reads the two alike: a publish taken back with Undo reads 1, under t
 has, so the two are never counted twice. Reason: undoing a publish empties the four sign-off boxes of every saved plan
 of the day and writes no line for them, as the Unpublish button does **(checked:** the comment at
 `state/sched-commit.ts schedPostRestore`**)** — so the day is not as you knew it.
-- It counts while one of its own lines on the day — the publish, its Undo — is unseen and later than the latest one
-  you saw; and when you saw none of them. This is the one step that does not cancel with its own Undo.
-- A Redo puts the publish back: it stands, and counts nothing again — also when you had seen the publish and saw
-  neither the Undo nor the Redo (against Q3's rule for every other change; §13, R6).
+- It counts while its Undo's line is unseen. The publish line itself is never new to anyone (D4077, §3.7), so it is
+  read as a line you have seen: this is the second case above — a seen change, an unseen Undo — and it is why this one
+  step does not cancel with its own Undo. The Undo's line is an ordinary line: it wears NEW, "New to you" lists it,
+  and "Mark all as seen" clears the count (§7.2).
+- A Redo puts the publish back: it stands, and counts nothing again — also when you saw neither the Undo nor the Redo
+  (against Q3's rule for every other change; §13, R6). The Undo's and the Redo's own lines stay ordinary lines and
+  wear NEW until marked, as any change and its Undo that cancel do (D3462) — Fable's reading, R8 of §13.
 - The signatures that publish used stay out of the count, as they do after an Unpublish (D4076: Unpublish **alone**
-  gives "1 new").
-Cases: Hex signs four, publishes and presses Undo, none of it seen → 1. Saber saw four signatures; Hex publishes and
-presses Undo → 1.
+  gives "1 new") — and they stay never NEW (D4077 as read; R7 of §13).
+Cases: Hex signs four, publishes and presses Undo, none of it seen → 1; "New to you" lists one line, the Undo. Saber
+saw four signatures; Hex publishes and presses Undo → 1, the same one line.
 
 A withdrawal and its Undo cancel as any step does — its Undo is said to give the published day back **(not checked;**
 the plan has a test confirm it, T-U8, and if the day does not come back as it was, the withdrawal's Undo counts as
@@ -355,7 +375,7 @@ box is read.**
 
 What that reads:
 - Hex signs four boxes and publishes → **nothing**. The heading shows ORIG and, with nothing else to show, the History
-  button. The window lists all five lines.
+  button. The window lists all five lines under "All changes"; "New to you" is empty (D4077, below).
 - …and Hex also made two other changes Saber has not seen → **2**.
 - Hex signs four, publishes, then presses Unpublish → **1** — the Unpublish alone.
 - Hex signs four; Saber, who has not pressed "Mark all as seen", publishes the day herself → **nothing** (his page's
@@ -364,6 +384,30 @@ What that reads:
 - Hex signs four, publishes, presses Unpublish; then Pike signs CUR CK again → 2: the Unpublish, and a signature no
   publish has used.
 - Hex changes a start after the day went out → it counts as any change does (and reads "pending" on that day too).
+
+**Spent lines — never new to anyone (his D4077, 15 Dec 26, "K1 B").** The lines this step takes out of the count
+are never shown as new either. Call them the day's **spent lines**: every publish line (`ver:pub`), and every
+signature line a publish used (step 3). A spent line is treated as already seen by everyone, on every surface:
+- it never wears NEW in the changes window and is never listed under "New to you" — the day's window or the week's;
+- "All changes" lists it, as before (D4076: the day's history still lists the publish and the signatures);
+- "Mark all as seen" has nothing to do for it. A day whose only unseen lines are spent shows "New to you 0", the
+  window's own "Nothing new to you on Monday.", and the button greyed **(checked:** that is how the window already
+  shows an empty tab**)**;
+- it lights no gold dot and no History bubble shows it as new (§6.1);
+- it never holds the bookmark back (§9).
+
+Your own publish does the same for the signatures it used: Hex's four lines stop being NEW for Saber the moment she
+publishes, and for everyone else. A signature no publish has used is an ordinary line — NEW, counted, cleared by the
+button (D4049). So a line can stop being NEW with no press of the button: Saber sees "4 new" on Monday evening and
+does not press; on Tuesday someone publishes; the day shows no count and the four lines are no longer NEW.
+
+His reason, in his words: why would anyone need to see who signed, when the published day's four sign-off boxes
+already show it — and "New to you 0" above five lines marked NEW is weird. It narrows D170 and D4047: someone else's
+change stays new to you until "Mark all as seen" — not these lines.
+
+How it is done: one set of line ids, made from the lines alone by the same pass that finds the used signatures, and
+**one test — "new to me, and not spent" — asked by the count, both tabs, the button and the week's window**
+(`build-plan.md` step 2.1 item 7 and step 3c). Nothing is saved, and no bookmark is written for a spent line.
 
 **Readings inside this step — Fable's, none of them his rule (§13 says each to him):**
 - **Which signatures a publish "used" (R1).** Every line on the four boxes before that publish, back to the day's last
@@ -377,8 +421,10 @@ What that reads:
   also when a publish follows it. Put to him as K3.
 - **An amendment going out is a publish too (R4).** It writes the same "Published — …" line, so it counts nothing and
   so do the signatures it used; the tag then reads the amendment's number where the Original's reads ORIG. "AL n
-  withdrawn" counts once, as an Unpublish does, though the day stays out at its earlier version.
-- **The lines stay listed as new (R5).** §6.2.
+  withdrawn" counts once, as an Unpublish does, though the day stays out at its earlier version. Its line and the
+  signatures it used are spent lines too — never NEW (D4077 as read; R9 of §13).
+- **R5 — replaced by his D4077.** It read: the lines stay listed as new. He ruled the other way — "Spent lines",
+  above.
 
 Not a question:
 - signed, then that box cleared, unseen, no publish → 1 (one detail, D4049);
@@ -534,9 +580,16 @@ counts.
   waiting, "N new" from this count. **Reading (the agent's):** D4073 speaks of a day not yet published; one count is
   used for both, so the two can never disagree and nothing of the old count is kept alive. A day that has just gone
   out, with nothing else unseen on it, shows no count at all: the publish and the signatures it used add nothing
-  (D4076). Changes made before it went out that you have not seen still count there ("2 new" beside ORIG).
+  (D4076), and its window's "New to you" is empty (D4077). Changes made before it went out that you have not seen
+  still count there ("2 new" beside ORIG).
 - The ⓘ Day details panel reads the same function (D3960).
-- The window's day picker dots: each day's own number.
+- The window's day picker dots: each day's own number — so a day whose only unseen lines are spent shows no dot.
+- **Gold dots and the History bubble (D4077).** No gold dot is lit by a spent line, and no bubble shows one as new.
+  As the app is built this follows from the one test of §3.7 and needs nothing more: the heading's dot, the picker's
+  dots and the clock all go by this count, which a spent line never enters; a signature's line and the publish line
+  carry no key **(checked:** `oilsign.ts` 61, `changelines.ts` 628**)**, so no box of the day gets a dot or a bubble
+  from them; and the bubble asks of no line whether it is new **(checked:** `histbubble.ts` has no such test**)**. Any
+  surface that later asks "is this line new" asks the one test, never the bookmark by itself.
 - **The admin's clock on Edit Schedule:** the lines that count on any day of the loaded week, taken together and
   grouped once — a line or an input covering several days counts once there. It is worked out from the days' own
   answers, never by running §3.5 again over the week as if it were one long day (Astra 1's second case: a move seen,
@@ -552,12 +605,18 @@ counts.
 - Both tabs list **lines**, as built; nothing is hidden, a change and its Undo included (D338, D3462).
 - "Mark all as seen" marks every line the tab lists as new, for that day or week, for you alone; it is enabled whenever
   one line is new — so also on a day whose heading shows only the History button because a change and its Undo cancel.
-- **A publish and the signatures it used stay listed (D4076: "the day's history still lists the publish and the
-  signatures"). Reading (Fable's, R5): they wear NEW until marked seen, like the cancelled pair above** — the heading
-  shows no count, "New to you" lists them, and the button is enabled. The other way — they never wear NEW — is K1
-  (§13); it bears on Q1.
+- **A publish and the signatures it used are listed under "All changes" only — his D4077 (K1, "B").** D4076 keeps
+  them in the day's history; D4077 says they are never marked NEW and never sit in "New to you". They are the spent
+  lines of §3.7. On a day that went out with nothing else unseen: the heading shows no count, "New to you" reads 0
+  over "Nothing new to you on ‹day›.", the button is greyed, and "All changes" lists the five lines without NEW. The
+  week's window is the same. Your own publish does the same for the signatures it used. This replaces reading R5.
+- "Mark all as seen" never marks a spent line and never needs to: none is listed as new.
 - The tab's number: **stays a count of lines (D3958). Nothing is built ahead of Q1.** If he picks "match the heading",
   the number becomes the day's (or the week's) "N new" — one line in `ChangesWindow.tsx`; the list does not change.
+  **Since D4077 the two numbers agree on a day that went out, whichever way Q1 goes** — no count on the heading, 0 on
+  the tab; in every publish case of §11 (22, 23, 49–57) they are the same number. Where they still differ: several
+  lines on one detail (case 1: 1 against 5), which is Q1 itself; and a change and its Undo that cancel (case 6:
+  nothing against 2) — §13, R10.
 
 ### 6.3 Gap 11 — the heading and the window agree on the day of a new line
 
@@ -565,8 +624,8 @@ Today the window also lists an input's detail lines on the days the input covers
 shows **as new**: the day on its own line.
 
 **The list stays as built. Only the NEW mark changes** (Fable 6, Opus 10; the first design cut the list instead):
-a line wears NEW in a day's window only when it is unseen **and touches that day** by `rowTouches`. The "New to you"
-tab lists the lines that wear NEW, so it too follows the line's own day.
+a line wears NEW in a day's window only when it is unseen **and touches that day** by `rowTouches` — **and is not a
+spent line (D4077, §3.7)**. The "New to you" tab lists the lines that wear NEW, so it too follows the line's own day.
 
 - Hex adds a remark to Ranger's Tuesday meeting; Saber moves it to Thursday. Tuesday: "1 new"; its window lists Hex's
   remark as NEW, and Saber's move. Thursday: nothing new; "All changes" there still lists the remark and the move, the
@@ -602,6 +661,8 @@ seen", except for what you changed yourself — with the stated limits below.
    where an Undo leaves more behind — a publish, which empties the sign-off boxes — never cancels.
    **And one exception that is his ruling (D4076):** a publish that stands, and the signature lines a publish used,
    are not in E. The day did change — it went out, and its four boxes are spent — and the ORIG tag is what says so.
+   By D4077 these same lines are never listed as new either: the tag, and the four boxes on the day and on its
+   print, are what show them, and "All changes" keeps them.
 3. **Every seen line whose step has since been undone or redone without your seeing it is in E** (§3.5).
 4. **Every line in E counts, in exactly one detail**: its own address, the item or input or wholesale change it folds
    into, the move it is a leg of, or itself when it names none (the last branch).
@@ -627,8 +688,9 @@ says (D4076).
 ### 7.2 "Mark all as seen" always clears
 
 1. The heading's count for a day rests only on lines that touch that day by `rowTouches`. The window's "New to you" tab
-   for that day lists exactly the unseen lines that touch it by the same function (§6.3) — every one, because the
-   window's list holds every line that touches the day, and more.
+   for that day lists exactly the unseen lines that touch it by the same function, less the spent lines (§6.3, D4077)
+   — every one, because the window's list holds every line that touches the day, and more. "Unseen" below means
+   unseen and not spent: a spent line is read as seen by everyone (§3.7).
 2. Every counted detail needs at least one **unseen** line on that day:
    - a line in E that is itself unseen is that line;
    - a seen line is in E only while an Undo or Redo line of its step, on that day, later than the latest event you
@@ -639,8 +701,11 @@ says (D4076).
 4. After the press no unseen line is on the day. By 2, nothing counts. In §3.5's words: every event is now seen, the
    latest seen event is the last one, and nothing comes after it.
 
-D4076's step (§3.7) only takes lines out of E and adds no detail, so every step above stands. A publish that was
-undone (§3.5) counts only while one of its own lines on the day is unseen, so the press clears it too.
+D4076's step (§3.7) only takes lines out of E and adds no detail, so every step above stands. **D4077 takes the same
+lines out of "New to you", so the proof needs every counted detail to rest on an unseen line that is not spent — and
+it does.** A spent line is never in E by itself: a used signature is out for good, and a publish that stands is out.
+The one counted thing a publish line carries is a publish that was undone (§3.5), and that counts only while its
+Undo's line is unseen — an ordinary line, listed as new, which the press marks. So the press clears it too.
 
 Nothing in this proof rests on settling; there is none. The same holds for the week's window and the clock's number:
 the week's count is made of the days' own counted lines, and the week's press marks every unseen line of the week.
@@ -687,7 +752,7 @@ the week's count is made of the days' own counted lines, and the week's press ma
 | A publish you had seen; then its Undo and its Redo, neither seen | nothing, where Q3's rule gives any other change 1 | A publish that stands counts nothing (D4076). Fable's reading, R6. |
 
 **Nothing, by his ruling — not a limit:** four boxes signed and the day published (D4076). The first two revisions of
-this design read 5 here, and Q2's first recommendation read 1.
+this design read 5 here, and Q2's first recommendation read 1. By D4077 the window shows nothing new there either.
 
 ---
 
@@ -752,6 +817,14 @@ way — the Logic change writing a line on each day whose signatures it empties 
   every line. With the oldest change unseen and 1,999 later ones marked, that is some four million comparisons a pass,
   for the count **and for the window's list**. The build makes one set of that list per pass and asks the set. The cost
   test measures this case as well as an empty bookmark.
+- **Spent lines and the bookmark (D4077).** The spent set is made in the same pass, from the lines, and kept on the
+  same key. One thing has to be built for it. "Mark all as seen" moves the bookmark forward over the history until it
+  meets a line of someone else's that is not marked **(checked:** `state/changes.ts markSeen`**)**. A spent line is
+  never marked. Left alone, it would stop the bookmark at the oldest publish in the history for good, and every line
+  marked after it would be kept one by one — up to 2,000 ids saved for each person, and the cost of the bullet above
+  on every pass. So the bookmark steps over a spent line as it already steps over your own lines. That is safe
+  because spent is for good: a publish line is always spent, and a used signature stays used (§3.7). Nothing is saved
+  for a spent line, and nothing extra for the count.
 - **Size.** 2,000 lines, a handful of map and set operations each. Earlier estimates (well under a few milliseconds)
   were not phone measurements. The plan's cost test gates on **work done** — how many lines were filed, and that a
   second read files none — not on a stopwatch, which wobbles on GitHub's machines (Opus 11); it prints the time, and
@@ -778,7 +851,8 @@ way — the Logic change writing a line on each day whose signatures it empties 
 | Your own change someone else puts back: 1 | D3954, D3466 |
 | A change shows as new on the day it was made for, even if the input moves | D4049 |
 | "The day it was made for" is the dates stored on the change's own line | **the agent's reading**, recorded as such in D4049's own row — reading 16 below |
-| Opening marks nothing; the button marks what the window lists as new, for you alone | D4047 |
+| Opening marks nothing; the button marks what the window lists as new, for you alone | D4047, as D4077 narrowed it (a spent line is never listed as new) |
+| The publish and the signatures it used are never NEW and never in "New to you"; "All changes" lists them; your own publish does the same for the signatures it used | **D4077** (narrowing D170 and D4047; answering K1; replacing reading R5) |
 | A publish counts nothing; the signatures it used stop counting, your own publish included; other unseen changes still count; an Unpublish before you look reads 1 | **D4076** (replacing D3957; narrowing D4049 and D4074; answering D4073's open total) |
 | Four signatures and a publish: nothing | **D4076** — his answer to Q2 |
 | The tab goes on counting lines | D3958 |
@@ -826,9 +900,13 @@ way — the Logic change writing a line on each day whose signatures it empties 
     new item (§3.3). Told.
 19. Until he answers Q7, a Logic-page change that empties a day's sign-off boxes is a named limit: nothing new shows
     (§8.4) — **Q7**.
-20. to 25. **The six readings D4076 brings — R1 to R6 of §13** (which signatures a publish used; the whole box; "Sign-offs
-    cleared"; an amendment going out; the lines staying listed as new; a publish undone, or undone and redone). Each
-    is Fable's; told to him with the design, three of them with a question (K1–K3).
+20. to 25. **The six readings D4076 brought — R1 to R6 of §13** (which signatures a publish used; the whole box; "Sign-offs
+    cleared"; an amendment going out; the lines staying listed as new; a publish undone, or undone and redone).
+    **R5 is replaced by his D4077 — no longer a reading:** the lines are never NEW. The other five are Fable's, R4
+    and R6 reworded for D4077; told to him with the design, two of them with a question still open (K2, K3).
+26. to 30. **The five readings D4077 brings — R7 to R11 of §13** (a used signature stays seen after an Unpublish or
+    an Undo; a publish's own Undo and Redo lines are ordinary lines; an amendment's lines go the same way; where the
+    tab and the heading still differ; the window opening on an empty tab). Each is Fable's.
 
 ---
 
@@ -862,8 +940,8 @@ change the first number, never the list). **Bold** rows are the ones D4074 or th
 | **19** | **Hex adds a remark to Ranger's Tuesday meeting; Saber moves it to Thursday** | — | Tue 1, Thu nothing (D4049) | Tue 1; Thu 0 | Tue 2; **Thu 2, the remark without NEW** (Q4) |
 | 20 | Hex signs all four boxes | counted in neither | 4 | 4 | 4 |
 | 21 | Hex signs CUR CK, then clears it | — | 1 (D4049) | 2 | 2 |
-| **22** | **Hex signs four boxes and publishes** | — | **nothing — the heading shows ORIG and the History button (D4076; the earlier revisions read 5)** | 5, each NEW until marked (R5) | 5 |
-| 23 | Saber saw the four signatures; Hex publishes, then presses Undo | — | 1 (Fable's reading, §3.5: as an Unpublish reads) | 2 | 6 |
+| **22** | **Hex signs four boxes and publishes** | — | **nothing — the heading shows ORIG and the History button (D4076; the earlier revisions read 5)** | **0 — "Nothing new to you on Monday.", the button greyed (D4077; the third revision read 5)** | 5, none NEW |
+| **23** | **Saber saw the four signatures; Hex publishes, then presses Undo** | — | 1 (Fable's reading, §3.5: as an Unpublish reads) | **1 — the Undo; the publish is never NEW (D4077; was 2)** | 6 |
 | 24 | Hex switches the day to a saved plan | — | 1 | 1 | 1 |
 | 25 | Hex puts a red box on a programme item (today: no line at all) | 1 (not measured) | 1 | 1 | 1 |
 | 26 | Hex drags a programme row to a new place twice (today: no line) | 1 (not measured) | 1 | 2 | 2 |
@@ -889,13 +967,16 @@ change the first number, never the list). **Bold** rows are the ones D4074 or th
 | **43** | **Hex applies a day template that copies three Blue/Red answers** | — | **1** (the first design: 4) | 4 | 4 |
 | **44** | **Hex renames a saved plan, or deletes one (today: no line)** | — | 1 each | 1 | 1 |
 | **45** | **Hex drags two of a wave's in-time lines into the other order** | 1 | 1 — the box's own line, no second "order" line | 1 | 1 |
-| **49** | **Hex makes two changes, signs four boxes and publishes; Saber has seen none of it** | — | **2 — the two changes; the signatures and the publish nothing (D4076)** | 7 | 7 |
-| **50** | **Hex signs four, publishes, then presses Unpublish before Saber looks** | — | **1 — the Unpublish alone (D4076)** | 6 | 6 |
-| **51** | **Hex signs four; Saber, who has not pressed "Mark all as seen", publishes the day herself** | — | **nothing (D4076; the earlier revisions read 4 — Q6)** | 4 | 5 |
-| **52** | **Hex gets Plan A signed, switches the day to Plan B, gets B signed and publishes** | — | **5 — A's four signatures and the plan switch; B's four and the publish nothing (R1)** | 10 | 10 |
-| **53** | **Hex publishes, presses Unpublish, gets the day signed again and publishes again** | — | **1 — the Unpublish, on a day that is out (K2)** | all of them | the same |
-| **54** | **Hex signs four, publishes and presses Undo; Saber saw none of it** | — | **1 (Fable's reading, §3.5)** | 6 | 6 |
-| **55** | **Hex signs four, presses "Sign-offs cleared", gets four signed again and publishes** | — | **1 — the "Sign-offs cleared" line (K3)** | 10 | 10 |
+| **49** | **Hex makes two changes, signs four boxes and publishes; Saber has seen none of it** | — | **2 — the two changes; the signatures and the publish nothing (D4076)** | **2 — the two changes (D4077; was 7)** | 7 |
+| **50** | **Hex signs four, publishes, then presses Unpublish before Saber looks** | — | **1 — the Unpublish alone (D4076)** | **1 — the Unpublish (D4077, R7; was 6)** | 6 |
+| **51** | **Hex signs four; Saber, who has not pressed "Mark all as seen", publishes the day herself** | — | **nothing (D4076; the earlier revisions read 4 — Q6)** | **0 — Hex's four lines stop being NEW when she publishes (D4077; was 4)** | 5 |
+| **52** | **Hex gets Plan A signed, switches the day to Plan B, gets B signed and publishes** | — | **5 — A's four signatures and the plan switch; B's four and the publish nothing (R1)** | **5 — the same five lines (D4077; was 10)** | 10 |
+| **53** | **Hex publishes, presses Unpublish, gets the day signed again and publishes again** | — | **1 — the Unpublish, on a day that is out (K2)** | **1 — the Unpublish (D4077; was all of them)** | all of them |
+| **54** | **Hex signs four, publishes and presses Undo; Saber saw none of it** | — | **1 (Fable's reading, §3.5)** | **1 — the Undo (D4077, R6; was 6)** | 6 |
+| **55** | **Hex signs four, presses "Sign-offs cleared", gets four signed again and publishes** | — | **1 — the "Sign-offs cleared" line (K3)** | **1 — that line (D4077; was 10)** | 10 |
+| **56** | **Hex signs four on Monday evening; Saber sees "4 new" and does not press the button; on Tuesday Hex publishes** | — | **4, then nothing (D4049, D4076)** | **4, then 0 — the four lines stop being NEW with no press (D4077)** | 4, then 5 |
+| **57** | **On a published day Hex changes a start, gets the amendment signed and publishes it (AL1)** | — | **1 — the changed start (R4)** | **1 — the changed start; the amendment's publish and its signatures never NEW (D4077 as read, R9)** | 6 |
+| **58** | **Hex signs four, publishes, presses Undo, then Redo; Saber saw none of it** | — | **nothing — the publish stands (R6)** | **2 — the Undo and the Redo, ordinary lines, NEW until marked; the button enabled (R8)** | 7 |
 
 More, for the tests: a row added then deleted (1); a new wave with three lines added (1); an existing line cancelled
 then restored (1); an OIL item switched off and on (2); "Sign-offs cleared" after four signatures (5); Hex's change on
@@ -909,7 +990,7 @@ an admin (the same numbers, his own bookmark).
 
 Eight were written. **Q2 and Q6 are answered by his D4076 (15 Dec 26)** and are kept below, marked, for the record.
 Six stay open: Q1, Q3, Q4, Q5, Q7, Q8 — and the words of the new history lines (§5.1). Three new ones that D4076
-brings are K1–K3 in §13. Each is one decision, has a worked example, and does not depend on another. Astra rewords them before they
+brought are K1–K3 in §13; **K1 is answered by his D4077 (15 Dec 26)**, K2 and K3 stay open. Each is one decision, has a worked example, and does not depend on another. Astra rewords them before they
 reach him (D4038); each needs its picture on the real app (D853) — the host's step. Q1 and Q7 are open choices.
 Q3 to Q5 and Q8 are readings the reads said he must be told: the build follows the recommendation, and each is one
 small change if he says otherwise.
@@ -927,6 +1008,11 @@ The heading says "1 new". The tab says "New to you 5", and lists the five lines 
   the heading is the higher one (an Undo of a two-box change you had seen reads "2 new" over one listed line).
 
 He leaned to a grouped tab when choosing D4073. D3958 stands, and nothing is built, until he answers.
+
+**Since D4077 (Fable's note, not part of the question as he saw it):** a day that went out with nothing else unseen
+reads 0 on the tab under A and under B, so that case no longer bears on this question. Under A one case is left where
+the tab would read nothing above lines marked NEW: a change and its Undo that cancel (case 6) — the picture he called
+weird in K1's case. It is R10 of §13, and the host may want to put it to him beside Q1.
 
 **Q2 — a day someone signed and published while you were away. — ANSWERED 15 Dec 26 by D4076 ("Q2 D"): no count.**
 *His answer:* on his questions page the choices had grown to four; he chose D. Monday shows Saber no count for the
@@ -1017,13 +1103,13 @@ opens Monday's window and presses "Mark all as seen", which marks that Undo line
   one of them.
 
 **Not questions — told to him with the design, for him to strike:** readings 2, 4–8, 11–13, 16 and 18 of §10, and
-R1–R6 of §13. **For his look
+R1–R4 and R6–R11 of §13 (R5 is replaced by D4077). **For his look
 before they are built:** the new history lines of §5.1, once the host has their words drafted and reviewed, with the
 gold dot and bubble they bring.
 
 ---
 
-## 13. What D4076 leaves open — Fable's readings, and three new questions
+## 13. What D4076 and D4077 leave open — Fable's readings, and the questions (K1 answered by D4077)
 
 None of this is his rule. Each reading is what the build does until he says otherwise; each is one small change if he
 strikes it. Astra rewords the questions before they reach him (D4038); each needs its picture on the real app (D853).
@@ -1040,13 +1126,19 @@ strikes it. Astra rewords the questions before they reach him (D4038); each need
 - **R4 — an amendment going out is a publish too.** It counts nothing, and neither do the signatures it used; the
   tag then shows the amendment's number. Changes that went out in it and that you had not seen still count, as "other
   unseen changes" do. "AL n withdrawn" counts once, as an Unpublish does, though the day stays out. D4076's own words
-  are about the white ORIG tag and a day going out for the first time.
-- **R5 — the publish and its signatures stay listed as new.** His ruling says the history still lists them. Read
-  here: they wear NEW in the window until "Mark all as seen" is pressed, as a change and its Undo that cancel do
-  (D3462). So a day can show no count while "New to you" lists five lines. Goes to him as K1.
+  are about the white ORIG tag and a day going out for the first time. **With D4077:** the amendment's "Published — …"
+  line and the signatures it used are never NEW either, and "AL n withdrawn" is an ordinary line, NEW until marked
+  (R9).
+- **R5 — replaced by his D4077 (15 Dec 26); no longer a reading.** It read: the publish and its signatures stay listed
+  as new until "Mark all as seen" is pressed, so a day could show no count while "New to you" listed five lines. He
+  ruled the other way (K1, "B"): they are never NEW and never in "New to you"; "All changes" lists them (§3.7 "Spent
+  lines", §6.2).
 - **R6 — a publish taken back with Undo, not with the Unpublish button.** Read as an Unpublish: "1 new", the
   signatures it used still not counting (§3.5). And a publish undone and then redone stands again and counts nothing,
-  even if you had seen it before — where Q3's rule gives every other change "1 new".
+  even if you had seen it before — where Q3's rule gives every other change "1 new". **With D4077:** the publish line
+  is never NEW, undone or not. What shows as new, and what the button clears, is the Undo's own line — as the
+  Unpublish line is after an Unpublish. The signatures it used stay never NEW (R7). After a Redo the day is out and
+  shows no count; the Undo's and the Redo's own lines are still ordinary lines (R8).
 
 **What D4076 does not change, checked against it**
 
@@ -1065,7 +1157,12 @@ strikes it. Astra rewords the questions before they reach him (D4038); each need
 
 **New questions (K) — each one decision**
 
-**K1 — do the publish and its signatures still show as new in the window?**
+**K1 — do the publish and its signatures still show as new in the window? — ANSWERED 15 Dec 26 by D4077 ("K1 B"):
+never NEW, never in "New to you"; under "All changes" only.**
+*His answer:* B. Before answering he asked why anyone would need to see who signed or checked the schedule, when the
+published schedule shows it, and said that "New to you 0" above five lines is weird. The host had recommended A and
+changed to B after his question. Built as §3.7 "Spent lines" and §6.2. The question as it was written here, for the
+record — its A, which the build did until now, is **not** what he ruled:
 *When it happens:* every day that goes out while another scheduler is away.
 *Example:* Hex gets Monday signed and publishes it. Saber opens Monday. The heading shows ORIG and no count. She opens
 the changes window from the History button.
@@ -1087,6 +1184,11 @@ Saber was off for all of it.
 - B: "1 new" — only the changed start. The day is out, the ORIG tag says so, and an Unpublish that a later publish has
   overtaken counts nothing.
 
+*Still open. What D4077 means for it (Fable's reading):* under A, as built, the Unpublish line is an ordinary line —
+NEW, counted, cleared by the button — and the tab and the heading agree (case 53). If he answers B, the overtaken
+Unpublish line should go the way D4077 sends the publish: never NEW, under "All changes" only. Otherwise the window
+would again show a line marked NEW that the heading has no count for.
+
 **K3 — "Sign-offs cleared" on a day that then went out.**
 *When it happens:* rarely — a scheduler clears all four boxes to have the day signed afresh, then publishes.
 *Example:* Hex gets Monday's four boxes signed, presses "Sign-offs cleared", gets them signed again and publishes.
@@ -1095,3 +1197,46 @@ Saber was off for all of it.
   detail counts once (D4073).
 - **B (recommended): nothing — clearing the boxes is part of the signing that the publish used.** Cost: one more kind
   of line in §3.7's step.
+
+*Still open. What D4077 means for it:* under A, as built, the "Sign-offs cleared" line is an ordinary line — NEW,
+counted once, cleared by the button (case 55). If he answers B, that line becomes one of the lines the publish used,
+so by D4077 it is a spent line too: never NEW, never in "New to you", under "All changes" only. One line of §3.7's
+step 3 does both.
+
+**What D4077 leaves open — Fable's readings (R7 to R11; none is his rule)**
+
+D4077 names the publish and the signatures it used. Each reading below is what the build does until he says
+otherwise.
+
+- **R7 — once used, seen for good.** A signature a publish used stays never NEW after that publish is unpublished or
+  undone, as it stays out of the count (D4076: Unpublish alone gives "1 new"). His reason — the four boxes already
+  show who signed — does not hold then: the boxes are empty again. "All changes" still lists who had signed, and the
+  Unpublish (or the Undo) is the one line that shows as new. The other way — they turn NEW again when the day comes
+  back to draft — would read "1 new" above five lines marked NEW, the thing he called weird (cases 50, 54).
+- **R8 — a publish's own Undo and Redo lines are ordinary lines.** Publish, Undo, Redo, none of it seen: the day is
+  out, no count; "New to you" lists two lines, the Undo and the Redo, and the button is enabled (case 58) — as for any
+  change and its Undo that cancel (D3462, case 6). The other way: they go with the publish and are never NEW. Rare.
+- **R9 — an amendment going out goes the same way.** R4 reads an amendment's publish as a publish; so its line and the
+  signatures it used are never NEW (case 57). D4077's own words, like D4076's, are about the day going out and its
+  four boxes.
+- **R10 — where the tab and the heading still do not agree.** On a day that went out they now agree whichever way Q1
+  goes. Two cases are left, neither decided by D4077: (a) several lines on one detail — "1 new" over "New to you 5"
+  (case 1) — which is Q1 itself; (b) a change and its Undo that cancel, neither seen — no count over "New to you 2",
+  both NEW (case 6), which D3462 and D338 keep listed. If he answers Q1 with A, (b) becomes a tab reading nothing above
+  two lines marked NEW — his own word for that picture was "weird". Not built either way; for the host to put to him
+  with Q1 or after it.
+- **R11 — the window on a day that just went out.** Opened from the History button, it shows "New to you 0" and
+  "Nothing new to you on Monday."; the five lines are one tap away under "All changes". Which tab the window opens on
+  is as built (**not checked**). D4077 makes this the everyday view of a day that went out while you were away;
+  whether the window should open on "All changes" when nothing is new is a look for him, not built.
+
+**What follows from D4077 without a reading**
+
+- **A line can stop being NEW with no press.** Four signatures read "4 new" and wear NEW; once a publish uses them
+  they are seen for everyone (case 56).
+- **Your own publish:** Hex's signatures stop being NEW for you and for everyone else (case 51).
+- **A member, the week's window, the clock:** the same one test everywhere; a member's bookmark is his own, and a
+  spent line is new to no member either.
+- **"All changes" is unchanged:** every line, a spent one included, without NEW. "Group by: Item / Who" still shows
+  who signed.
+- **The bookmark:** steps over spent lines (§9) — built, nothing saved.
