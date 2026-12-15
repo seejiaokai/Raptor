@@ -1,3 +1,4 @@
+import {beforeKey} from './limits-guard-live.mjs'
 // Proofs for the fresh Fable read of commit 546e7ddf9 (chat 408). Each fails on that commit for its stated reason.
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -76,7 +77,7 @@ test('FABLE2-2 an ordinary page request still on its way does not end the sessio
   await page.goto(origin + home, { waitUntil: 'load' })      // what openWork() does
   await new Promise(r => setTimeout(r, 300))
   let code = 'none'
-  try { g.readStates() } catch (e) { code = e.code }          // what openWork() does next
+  try { await g.readStates() } catch (e) { code = e.code }          // what openWork() does next
   assert.equal(code, 'none', 'a page-load picture still in flight ended the run FAILED and closed the browser')
 })
 
@@ -91,12 +92,12 @@ test('FABLE2-3 the live entry has a step that lets him sign in to a profile', ()
 test('FABLE2-4 a hiccup straight after the approval of the accounts does not lock the approval out for good', async () => {
   const w = prepare(sample()), io = liveReads(w)
   await io.firstLook()
-  w.store.put('cBefore', { settings: fingerprint(trial), added: false })
+  w.store.put('cBefore', { settings:beforeKey(trial), added: false })
   const binding = await bind(io, await establish(io))
   const apply = () => bindAccounts(io, binding, { approve: io.approveBindings })
   const put = w.store.put.bind(w.store)
   let key, fail = false
-  w.store.put = (k, v) => { if (k.startsWith('pending:')) key = k; if (k.startsWith('used:')) fail = true; put(k, v) }
+  w.store.put = (k, v) => { if (k.startsWith('pending:')) key = k; if (k.startsWith('used:')&&v.attempt===0) fail = true; put(k, v) }
   await assert.rejects(apply(), { code: 'NOT_APPROVED' })
   const proposal = w.store.get(key)
   put('given:' + fingerprint(proposal), mark(proposal))
@@ -104,7 +105,13 @@ test('FABLE2-4 a hiccup straight after the approval of the accounts does not loc
   w.details = l => { if (fail) { fail = false; throw new Error('lost reply') } return details(l) }
   await assert.rejects(apply(), /lost reply/)                  // approved, then one read fails
   assert.equal(w.store.get('pins'), undefined)
-  await assert.doesNotReject(apply(), 'the approval is spent and the same true set can never be approved again')
+  await assert.rejects(apply(),{code:'NOT_APPROVED'})
+  const again=w.store.get(key)
+  assert.equal(again.attempt,1)
+  assert.notEqual(fingerprint(again),fingerprint(proposal))
+  assert.deepEqual(again.value,proposal.value)
+  put('given:'+fingerprint(again),mark(again))
+  await assert.doesNotReject(apply())
 })
 
 // R2-5 — the structure test of the real files (D17) is still a short deny-list; the allow-list is used on snippets only.
@@ -123,7 +130,7 @@ for (const line of ['profiles.A.maker.locator("button").dblclick()', 'profiles.A
 // name) shuts B's and C's profiles out for good: the record is write-once and no command renews it.
 test('FABLE2-6 a corrected typing mistake after the before-record does not shut B and C out for good', () => {
   const w = prepare(sample())
-  w.store.put('cBefore', { settings: fingerprint(trial), added: false })
+  w.store.put('cBefore', { settings:beforeKey(trial), added: false })
   const view = { tenant: trial.PA_TENANT_ID, environment: trial.PA_ENVIRONMENT_ID, directory: trial.LT_C_OBJECT_ID,
     profile: 'C', settled: true, surface: 'work' }
   limitedLeave(w, 'C', 'https://maker.invalid' + home, view)   // control: passes before the correction
@@ -140,4 +147,108 @@ test('FABLE2-7 the generated files the send approves are the files the page read
   assert.ok(data.includes("import.meta.glob('./generated/services/*.ts'"), 'control: the adapter reads generated/services/*.ts')
   assert.ok(!send.includes("['generated/'+t+'.ts']"),
     'limits-send approves generated/<table>.ts holding one fixed line; data.mjs reads generated/services/<Name>Service.ts')
+})
+
+import {gateRecord} from './limits-live-standin.mjs'
+import {decideRoute,abandonLocal} from './limits-live.mjs'
+import {readersFor,documentedReply} from './limits-shapes.mjs'
+import {id,approve} from './fixtures.mjs'
+import {checkedInventory} from './limits-lib.mjs'
+import {removalReady} from './limits-acting.mjs'
+
+test('408 A leaves data flow setup to clicks and covers every flow delete',()=>{
+  const w=sample()
+  const gate=gateRecord('A','the documented interface')
+  gate.question.put_to_him='2026-12-15'
+  w.store.put('route',gate)
+  for(const name of ['Talon C3','Talon C1']) {
+    const target={kind:'flow',name}
+    for(const op of ['make flow','edit flow','switch on','switch off']) {
+      assert.equal(decideRoute(w,op,'clicking',{target}),'clicking')
+      assert.throws(()=>decideRoute(w,op,'documented',{target}),{code:'ROUTE_CLOSED'})
+    }
+    assert.equal(decideRoute(w,'delete flow','documented',{target}),'documented')
+  }
+  assert.equal(decideRoute(w,'switch on','documented',{target:{kind:'flow',name:'Talon M1'}}),'documented')
+})
+test('408 only a clear documented refusal may stop without uncertainty',()=>{
+  const reply=(status,error)=>documentedReply('make role',trial.LT_ORG_URL,{status,headers:{},body:{error}})
+  assert.throws(()=>reply(403,{code:'denied',message:'refused'}),{code:'ROUTE_NO_SWITCH'})
+  for(const [status,error] of [[403,{}],[500,{code:'other',message:'other'}]])
+    assert.throws(()=>reply(status,error),{code:'FORM'})
+})
+test('408 real rows decide the readers',()=>{
+  const base={pageRows:{},hosts:[],vocabulary:[]}
+  const row={operation:'create',table:'talon_day'}
+  const after={...base,pageRows:{create:row}}
+  assert.deepEqual(readersFor(base,after),['Opus','Astra','Fable'])
+  for(const delta of [{hosts:['maker']},{vocabulary:['word']},{pageRows:{create:{...row,headers:['more']}}}])
+    assert.ok(readersFor(after,{...after,...delta}).includes('security'))
+})
+test('408 removal of sharing must be ready once app exists',()=>{
+  const w=sample(),mark={by:'Opus',date:'2026-12-15'}
+  const procedure={...mark,who:'owner',steps:['Choose the item.']}
+  w.store.put('procedure:sharing',procedure)
+  w.store.put('ledger',[{kind:'app',id:id(10)}])
+  assert.throws(()=>removalReady(w,'sharing'),{code:'REMOVAL_NOT_READY'})
+  w.store.put('procedure:sharing',{...procedure,captureUnreadable:mark})
+  assert.equal(removalReady(w,'sharing').who,'owner')
+})
+for(const [key,record,word] of [
+  ['removal',{status:'started'},/removal/i],['routes:'+fingerprint('op'),{pending:true},/change/i],
+  ['installation',{status:'partial-confirmed'},/kit/i],['pins',{},/owed|check/i],
+  ['ledger',[{kind:'windows'},{kind:'tools'},{kind:'build'}],/Windows.*kit.*build/i]
+]) test('408 owed detail '+key,async()=>{
+  const w=sample()
+  w.store.put(key,record)
+  w.profilesLocal={list:()=>[]}
+  assert.match((await abandonLocal(w)).line,word)
+})
+test('408 connection names stay exact and scoped to connections',()=>{
+  const name='shared-teams-'+ 'a'.repeat(32)
+  const inv={app:[],role:[],flow:[],publisher:[],table:[],solution:[],plugin:[],connection:[{name:'Teams',id:name}]}
+  assert.equal(checkedInventory(inv).connection[0].id,name)
+  for(const bad of [name+'z','../'+name,name.slice(1),'shared-unknown-'+ 'a'.repeat(32)])
+    assert.throws(()=>checkedInventory({...inv,connection:[{name:'Teams',id:bad}]}))
+  assert.throws(()=>checkedInventory({...inv,role:inv.connection}))
+})
+test('408 a request held open after its reply is still uncertain at timeout',async()=>{
+  const {states}=await import('./limits-guard-live.mjs')
+  assert.throws(()=>states([{reply:true,fetched:true,approved:true,open:true}]),{code:'REQUEST_UNCERTAIN'})
+})
+test('408 his click list must contain the exact origin as a list entry',()=>{
+  const w=prepare(sample()),full=w.store.get('hosts')
+  full.hisClick='https://maker.invalid.extra'
+  w.store.put('hosts',full)
+  w.store.put('lists',{...w.store.get('lists'),hosts:mark(full)})
+  const req={method:()=> 'POST',url:()=> 'https://maker.invalid/connect',postData:()=> '{}',headers:()=>({})}
+  assert.throws(()=>readPolicy(w,'A',{first:false,mode:'act'}).check(req,'connection'))
+})
+test('408 capture is void when another page supplies the only refusal',async()=>{
+  const w=prepare(sample())
+  await approve(w)
+  const p=readPolicy(w,'A',{first:false,mode:'act'})
+  p.resume()
+  const page={},other={}
+  const press=()=>p.record({method:'POST',url:'https://maker.invalid/save'},'maker',other)
+  await assert.rejects(p.captureOne({},press,page),{code:'NO_SHAPE'})
+})
+test('408 his connection approval permits only its reviewed host during his step',()=>{
+  const w=prepare(sample()),full=w.store.get('hosts')
+  const req={method:()=> 'POST',url:()=> 'https://maker.invalid/connect',postData:()=> '{}',headers:()=>({})}
+  const p=readPolicy(w,'A',{first:false,mode:'act'})
+  assert.throws(()=>p.check(req,'connection'))
+  full.hisClick=['https://maker.invalid']
+  w.store.put('hosts',full)
+  w.store.put('lists',{...w.store.get('lists'),hosts:mark(full)})
+  assert.ok(p.check(req,'connection'))
+  assert.throws(()=>p.check(req,true))
+  assert.deepEqual(p.observed(),[])
+})
+test('408 evidence and security review required for a part two observe post',async()=>{
+  const {readPost}=await import('./limits-guard-live.mjs')
+  const row={kind:'read-post',method:'POST',evidence:{noChange:'List items',reader:'security'},matches:()=>true}
+  const permitted=(patch,mode='observe',partTwo=true)=>readPost([{...row,...patch}],{method:'POST'},'A',{},mode,partTwo)
+  assert.ok(permitted({}))
+  assert.ok(!permitted({evidence:{noChange:'List items'}})&&!permitted({},'act')&&!permitted({},'observe',false))
 })

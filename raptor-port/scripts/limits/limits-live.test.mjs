@@ -1,3 +1,4 @@
+import {beforeKey} from './limits-guard-live.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { id,url,trial,mail,approve,pair } from './fixtures.mjs'
@@ -265,12 +266,14 @@ test('D20 equal records need separate evidence',()=>{
   assert.throws(()=>checkRow({record,choice:'on'},[{record,choice:'off'}]),{code:'AMBIGUOUS_SHAPE'})
 })
 test('D24 mixed batches use the widest reader set',()=>{
-  assert.deepEqual(readersFor([{readForm:'systemusers'}]),['Opus','Astra'])
-  assert.ok(readersFor([{readForm:'make role'}]).includes('security'))
+  const base={pageRows:{systemusers:{method:'GET',form:[]}},hosts:[],vocabulary:[]}
+  const compare=pageRows=>readersFor(base,{...base,pageRows:{...base.pageRows,...pageRows}})
+  assert.deepEqual(compare({systemusers:{method:'GET',form:['name']}}),['Opus','Astra'])
+  assert.ok(compare({'make role':{method:'POST'}}).includes('security'))
   const practice={table:'talon_day',operation:'create'}
-  assert.deepEqual(readersFor([practice]),['Opus','Astra','Fable'])
+  assert.deepEqual(compare({practice}),['Opus','Astra','Fable'])
   for(const key of ['signin','host','roles','sharing','starters','vocabulary','kept','changes'])
-    assert.deepEqual(readersFor([practice,{label:'fixture',[key]:true}]),['Opus','Astra','Fable','security'])
+    assert.deepEqual(compare({practice,other:{label:'fixture',[key]:true}}),['Opus','Astra','Fable','security'])
 })
 
 test('D21 exact wording and both answers across all three operations',()=>{
@@ -287,13 +290,15 @@ test('D21 exact wording and both answers across all three operations',()=>{
     for(const record of cases) {
       w.store.put('route',record)
       assert.throws(()=>decideRoute(w,op,'documented'),{code:'ROUTE_CLOSED'})
-      assert.equal(decideRoute(w,op,'clicking'),'clicking')
+      if(record===undefined||record===cases[1]) assert.equal(decideRoute(w,op,'clicking'),'clicking')
+      else assert.throws(()=>decideRoute(w,op,'clicking'),{code:'ROUTE_CLOSED'})
     }
     w.store.put('route',cases[2])
     assert.throws(()=>decideRoute(w,op,'documented'),e=>e.line.includes('contradict'))
     w.store.put('route',good)
-    assert.equal(decideRoute(w,op,'documented'),'documented')
-    assert.throws(()=>decideRoute(w,op,'clicking'),{code:'ROUTE_NO_SWITCH'})
+    const target={kind:'flow',name:'Talon M1'}
+    assert.equal(decideRoute(w,op,'documented',{target}),'documented')
+    assert.throws(()=>decideRoute(w,op,'clicking',{target}),{code:'ROUTE_NO_SWITCH'})
   }
 })
 test('D21 a restart does not switch routes, retry is scoped, read and spent',async()=>{
@@ -310,7 +315,7 @@ test('D21 a restart does not switch routes, retry is scoped, read and spent',asy
     w.store.put(key,{...retry,...patch})
     await assert.rejects(attempt('clicking'),{code:'ROUTE_NO_SWITCH'})
   }
-  const approval=mark({kind:'retry',value:{op,target,reviewed,inventory:retry.inventory}})
+  const approval=mark({kind:'retry',value:{op,target,reviewed,inventory:retry.inventory},attempt:0})
   w.store.put('given:'+approval.digest,approval)
   assert.ok(await attempt('clicking'))
   w.store.put('route',gateRecord('B','clicking'))
@@ -328,7 +333,7 @@ test('D21 P10 disk records protect the external decisions and profile contents',
   assert.throws(()=>store.put('owed',{file:'profiles/A/Cookies'}),{code:'EVIDENCE'})
   assert.throws(()=>store.put('shapes:../folder',[]),{code:'PRIVATE'})
   writeFileSync(join(dir,'route-gate.json'),'{"method":"one","method":"two"}')
-  assert.equal(routeGate({store}),'clicking')
+  assert.throws(()=>routeGate({store}),{code:'ROUTE_CLOSED'})
   store.put('cBefore',{record:1})
   assert.throws(()=>store.put('cBefore',{}),{code:'C_BEFORE_RECORD'})
   assert.deepEqual(store.get('cBefore'),{record:1})
@@ -407,7 +412,9 @@ test('D14 guarded sources for roles, principals and removal, D21 closed by defau
   w.read=name=>name==='WhoAmI'?w.replies.WhoAmI:answers[name].value
   const role={kind:'role',id:id(21),name:'Talon own'}
   const table={kind:'table',id:id(23),name:'talon_item'}
-  const flow={kind:'flow',id:id(22),name:'Talon sample'}
+  const flow={kind:'flow',id:id(22),name:'Talon M1'}
+  w.read=name=>name==='workflows'?[{workflowid:flow.id,name:flow.name}]:
+    name==='WhoAmI'?w.replies.WhoAmI:answers[name].value
   const made=[role,table,flow]
   w.store.put('ledger',made)
   const admin={...pair('A'),control:id(3),settled:true,surface:'work'}
@@ -471,13 +478,13 @@ test('P10 no driver may inspect a profile',()=>{
   }
 })
 test('P11 disk cleanup verifies the exact directory, even after replacement',async t=>{
-  const root=mkdtempSync('D:/raptor-work/398-db-limits/results/red/order6a1/scratch-')
+  const root=mkdtempSync(join(tmpdir(),'limits-scratch-'))
   const dir=join(root,'private'),profiles=join(root,'profiles')
   t.after(()=>rmSync(root,{recursive:true}))
   mkdirSync(dir)
   mkdirSync(join(dir,'approvals'))
   writeFileSync(join(dir,'approvals','console.json'),JSON.stringify({profiles}))
-  const store=privateStore(dir),disk=profileFolders(store)
+  const store=privateStore(dir),disk=profileFolders(store,root)
   const path=join(profiles,'A')
   assert.throws(()=>disk.madeHere('A',root),{code:'NOT_MADE_HERE'})
   disk.madeHere('A',path)
@@ -522,7 +529,7 @@ test('B6 new table ids come from the after-list before the kit records them',asy
 })
 test('D19 only a positive absence record permits the next profile',()=>{
   const w=prepare(sample())
-  w.store.put('cBefore',{settings:fingerprint(trial),added:true})
+  w.store.put('cBefore',{settings:beforeKey(trial),added:true})
   assert.throws(()=>leave(w,'C'),{code:'C_BEFORE_RECORD'})
 })
 test('B8 proof of a maker read cannot be supplied by the caller',()=>{
@@ -535,7 +542,7 @@ test('B6 direct roles, team roles, shares and per-right reads reach the role che
   const w=prepare(sample()),io=liveReads(w)
   await io.firstLook()
   await approve(w)
-  w.store.put('cBefore',{settings:fingerprint(trial),added:false})
+  w.store.put('cBefore',{settings:beforeKey(trial),added:false})
   const roleFacts={base:['Open'],unit:id(9),directory:{B:'none'}}
   const hosts={...w.store.get('hosts'),roleFacts}
   w.store.put('hosts',hosts)

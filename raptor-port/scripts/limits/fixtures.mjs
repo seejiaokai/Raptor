@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { establish, bind, bindAccounts } from './limits-lib.mjs'
-import { run } from './limits-send.mjs'
+import { run,serviceSource } from './limits-send.mjs'
 
 // All external reads, including the reviewed local git trees, are separate copies.
 export const id = n => 'fa000000-0000-4000-8000-' + String(n).padStart(12, '0')
@@ -27,6 +27,7 @@ export function world() {
   const events = [], sends = [], logs = [], results = [], records = new Map()
   let taken = false
   const store = {
+    entries(kind) { return [...records].filter(([k])=>k.startsWith(kind+':')).map(([,v])=>structuredClone(v)) },
     get(key) { return structuredClone(records.get(key)) },
     put(key,value) { records.set(key, structuredClone(value)) },
     async lock(fn) {
@@ -87,10 +88,10 @@ export function world() {
       if (op === 'init') files[cfg] = JSON.stringify(conf)
       if (op === 'data-source') {
         const table = args.at(-1)
-        files['generated/'+table+'.ts'] = 'export const table = "'+table+'"'
+        files['generated/services/Talon_'+table.slice(6)+'sService.ts'] = serviceSource(table)
       }
       if (op === 'dataverse-api') {
-        files['generated/WhoAmI.ts'] = 'export const action = "WhoAmI"'
+        files['generated/services/WhoAmIService.ts'] = serviceSource('WhoAmI')
         files['descriptions/WhoAmI.json'] = '{"name":"WhoAmI"}'
       }
       if (op === 'push') {

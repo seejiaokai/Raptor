@@ -151,12 +151,12 @@ test('S16 a failed repeat verification must revoke the earlier proof',async () =
 })
 test('S16 a fourth table outside the prefix in an approved path',async () => {
   const w = await staged('bring-in')
-  w.after = () => { w.files['generated/talon_day.ts'] += '\nexport const extraTable = "unrelated"' }
+  w.after = () => { w.files['generated/services/Talon_daysService.ts'] += '\nexport const extraTable = "unrelated"' }
   assert.equal((await w.command('add-table','talon_day')).code,'GENERATED','fourth table was accepted')
 })
 test('S16 address with a deceptive authority inside generated files',async () => {
   const w = await staged('bring-in')
-  w.after = () => { w.files['generated/talon_day.ts'] += '// '+url+'-other.invalid' }
+  w.after = () => { w.files['generated/services/Talon_daysService.ts'] += '// '+url+'-other.invalid' }
   assert.equal((await w.command('add-table','talon_day')).code,'GENERATED','different host accepted')
 })
 test('S2 a second account in bare hex cannot pass the strong check',async () => {

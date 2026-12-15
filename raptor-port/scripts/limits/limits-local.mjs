@@ -1,5 +1,6 @@
 // Disk side of the same interface as the offline tests. No sign-in, tool
 // lookup, hosting settings, browser or publish operation is started on import.
+import { tmpdir } from 'node:os'
 import { fileURLToPath,pathToFileURL } from 'node:url'
 import { createServer } from 'node:net'
 import { randomUUID } from 'node:crypto'
@@ -19,6 +20,7 @@ const records = {'limit:C3':'journal/first-start-C3.json','limit:C1':'journal/fi
   built:'approvals/built.json',download:'journal/download.json',look:'approvals/look.json',
   readings:'approvals/readings.json',approval:'approvals/make.json',installation:'journal/creation.json',removal:'journal/removal.json',
   before:'inventories/before.json',after:'inventories/after.json',
+  signins:'journal/signins.json',lookAddress:'journal/look-address.json',observations:'journal/observations.json',
   madeHere:'made-here.json',owed:'owed.json',profileListing:'journal/profiles.json',profileIds:'journal/profile-ids.json',
   cBefore:'inventories/c-before.json',firstLook:'first-look.json',hosts:'hosts.json',
   lists:'approvals/lists.json',review:'approvals/review.json',release:'approvals/release.json',
@@ -45,6 +47,13 @@ export function privateStore(folder) {
   }
   const store={
     disk:true,
+    entries(kind) {
+      need(['routes','used'].includes(kind),'PRIVATE')
+      const folder=join(root,folders[kind])
+      if(!existsSync(folder)) return []
+      return readdirSync(folder).filter(x=>/^[a-f0-9]{64}\.json$/.test(x))
+        .map(x=>store.get(kind+':'+x.slice(0,-5)))
+    },
     async lock(fn) {
       const server = createServer(socket => socket.destroy())
       await new Promise((accept,reject) => {
@@ -185,15 +194,15 @@ export function localStage(paths,gitProgram) {
 
 // Profile contents are opaque. Only the parent is enumerated. A directory
 // identity survives a restart, unlike a name that someone else could reuse.
-export function profileFolders(store) {
+export function profileFolders(store,scratch) {
   const location=stores.get(store)
   need(location,'NOT_MADE_HERE')
   const root=dirname(location)
   const expected=resolve('D:/raptor-work/398-db-limits')
-  // Test directories are isolated under the results tree. They can never
-  // supply a record for the real profiles, even with a forged console path.
-  need(location===join(root,'private')&&(root===expected||
-    dirname(root)===join(expected,'results','red','order6a1')&&/[/\\\\]scratch-[a-z0-9]+$/i.test(root)),'NOT_MADE_HERE')
+  // Only a test explicitly supplying its isolated temp root may use it.
+  need(location===join(root,'private')&&(scratch===undefined?root===expected:
+    root===resolve(scratch)&&dirname(root)===realpathSync.native(tmpdir())&&
+    /[/\\]limits-scratch-[a-z0-9]+$/i.test(root)),'NOT_MADE_HERE')
   const parent=join(root,'profiles')
   const code='NOT_MADE_HERE'
   function exact(folder) {
@@ -270,6 +279,24 @@ const root=resolve('D:/raptor-work/398-db-limits')
 export const practiceStore=()=>privateStore(join(root,'private'))
 export const profileFolder=a=>join(root,'profiles',a)
 export const results=join(root,'results')
+export function waitForOwner() {
+  need(process.stdin.isTTY,'HIS_CLICK')
+  log('Please complete this step yourself and press Enter.')
+  return new Promise((resolve,reject)=>{
+    const input=process.stdin
+    const end=()=>{input.off('data',done);reject(new Refusal('HIS_CLICK'))}
+    function done(chunk) {
+      if(!/[\r\n]/.test(String(chunk))) return
+      input.off('data',done)
+      input.off('end',end)
+      input.pause()
+      resolve()
+    }
+    input.on('data',done)
+    input.once('end',end)
+    input.resume()
+  })
+}
 export const log=line=>process.stdout.write(line+'\n')
 export async function discover(address) {
   const result=await fetch(address,{redirect:'error',credentials:'omit',signal:AbortSignal.timeout(20000)})

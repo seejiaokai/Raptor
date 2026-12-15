@@ -101,6 +101,15 @@ export async function captureSaves(io,stage) {
   return records
 }
 
+export function resumeRole(live,ledger,role) {
+  const matches=live.filter(x=>x.name.toLowerCase()===role.name.toLowerCase())
+  const saved=ledger.filter(x=>x.kind==='role'&&!x.removed&&x.name===role.name)
+  if(!saved.length) {need(!matches.length,'EXISTS');return}
+  need(saved.length===1&&!saved[0].unconfirmed&&matches.length===1&&
+    matches[0].name===role.name&&matches[0].id===saved[0].id,'INVENTORY_MOVED')
+  return saved[0].id
+}
+
 export async function round(io) {
   const result={started:[],milestone:[],results:[]}
   const {store}=io
@@ -223,10 +232,10 @@ export async function round(io) {
       need(await io.plantedFolder()==='ZONE'&&await io.wrongEnvironment()==='ENVIRONMENT','TARGET')
       await mark('refused')
       const inventory=await io.inventoryNow()
-      for(const role of Object.values(plan.roles))
-        need(!inventory.role.some(x=>x.name.toLowerCase()===role.name.toLowerCase()),'EXISTS')
+      const roles=Object.values(plan.roles).map(role=>({
+        role,existing:resumeRole(inventory.role,store.get('ledger')??[],role)}))
       await io.makeTables(plan.ownership)
-      for(const role of Object.values(plan.roles)) await io.makeRole(role)
+      for(const entry of roles) await io.makeRole(entry.role,entry.existing)
       await mark('tables and roles')
       await checkpoint('prepared')
     }
@@ -304,6 +313,8 @@ export async function round(io) {
         return result
       }
       catch(e){
+        if(id==='C3'&&e?.code==='INCONCLUSIVE')
+          return {verdict:'not tested',path:'grouped save',observations:{code:'INCONCLUSIVE'}}
         if(e?.code==='ROW') throw new Refusal('ROW')
         throw e
       }
@@ -351,6 +362,7 @@ export async function round(io) {
         result.results.push(failed)
         await io.record(failed)
         const failure=new Refusal(e.code)
+        failure.cause=e
         failure.status='FAILED'
         throw failure
       }
@@ -373,10 +385,14 @@ export async function round(io) {
     result.code='OK'
   } catch(e){
     result.code=e instanceof Refusal||e?.code==='PAIRING'?e.code:'INTERNAL'
-    if(live&&['AWAIT_READ','NOT_APPROVED','HIS_CLICK'].includes(result.code)) result.stopped=true
+    if(live&&['AWAIT_READ','NOT_APPROVED','HIS_CLICK','ROUTE_NO_SWITCH','ROUTE_CLOSED'].includes(result.code)) result.stopped=true
+    if(e.status==='FAILED') result.failed=true
+    if(e.connectionUnconfirmed) result.notice='The connection could not be confirmed. Stop and tell the owner.'
+    if(e.code==='ROUTE_CLOSED'&&e.line) result.notice='The route record is incomplete or contradicts the answer.'
     io.failure?.(e)
     for(const p of Object.values(io.pages)) p.interrupt()
   }
-  io.log(outcome(result.code==='OK'?'DONE':result.milestone.length&&!result.stopped?'FAILED':'STOPPED',result.code,'A',result.results.length))
+  const status=result.code==='OK'?'DONE':result.failed||result.milestone.length&&!result.stopped?'FAILED':'STOPPED'
+  io.log(outcome(status,result.code,'A',result.results.length)+(result.notice?' '+result.notice:''))
   return result
 }

@@ -110,7 +110,7 @@ export function outline(controls,silent=false) {
     label:known.has(label)?label:'unknown label'}))
 }
 export function states(attempts) {
-  const result=attempts.map(x=>x.reply&&x.fetched?'confirmed':x.aborted&&x.failed&&!x.fetched?'refused':'uncertain')
+  const result=attempts.map(x=>x.open?'uncertain':x.reply&&x.fetched?'confirmed':x.aborted&&x.failed&&!x.fetched?'refused':'uncertain')
   if(result.includes('uncertain')||attempts.some((x,i)=>result[i]==='confirmed'&&!x.approved)) {
     const e=new Refusal(result.includes('uncertain')?'REQUEST_UNCERTAIN':'UNROUTED')
     e.status='FAILED'
@@ -131,11 +131,12 @@ export function difference(before,after,attempts,evidence) {
 export function complete(io) {
   try{return parseLimitsPrivate(io.readPrivate())}catch{throw new Refusal('PRIVATE_INCOMPLETE')}
 }
+export const beforeKey=v=>fingerprint([v.PA_TENANT_ID,v.PA_ENVIRONMENT_ID,v.LT_C_OBJECT_ID])
 export function beforeRequired(io,letter) {
   if(letter==='A') return
   const v=complete(io)
   const record=io.store.get('cBefore')
-  need(record?.settings===fingerprint(v)&&record.added===false,'C_BEFORE_RECORD')
+  need(record?.settings===beforeKey(v)&&record.added===false,'C_BEFORE_RECORD')
 }
 export function limitedLeave(io,letter,url,session) {
   beforeRequired(io,letter)
@@ -153,6 +154,7 @@ export function limitedLeave(io,letter,url,session) {
 export function wireOf(req) {
   const headers={}
   for(const [key,value] of Object.entries(req.headers())) {
+    if(/^cookie$/i.test(key)||/^upgrade-insecure-requests$/i.test(key)&&req.isNavigationRequest()) continue
     if(/^(?:accept(?:-language|-encoding)?|origin|referer|user-agent|sec-[a-z-]+|cache-control|pragma|connection|host|content-length)$/i.test(key)) continue
     headers[key.toLowerCase()]=value
   }
@@ -166,12 +168,18 @@ export function pageLoad(req,kind,v) {
   for(const [id] of canonical(u.pathname+u.search+u.hash).replace(/[.{}-]/g,'').matchAll(/[a-f\d]{32}/g))
     need(allowed.includes(id),'UNKNOWN_ID')
 }
-export function readPolicy(io,letter,{first=true,mode='observe'}={}) {
+export function readPost(rows,wire,letter,pins,mode,partTwo) {
+  return mode==='observe'&&partTwo===true&&wire.method==='POST'&&
+    rows.filter(r=>r.kind==='read-post'&&r.method==='POST'&&r.evidence?.reader==='security'&&
+      typeof r.evidence.noChange==='string'&&r.evidence.noChange.trim()&&r.matches(wire,letter,pins)===true).length===1
+}
+export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={}) {
   need(['observe','act'].includes(mode)&&(!first||mode==='observe'),'OBSERVE_ONLY')
-  let pending,confirmed,initial,silent=true,capture
+  let pending,confirmed,initial,silent=true,capture,dataPage,replySeen=false
   const pass=fingerprint([Date.now(),Math.random(),letter])
   const records=[]
-  function record(r,kind) {
+  const pages=new WeakMap()
+  function record(r,kind,page) {
     if(silent||kind==='signin') return
     const host=new URL(r.url).hostname
     const list=approvedList(io,first)
@@ -182,6 +190,8 @@ export function readPolicy(io,letter,{first=true,mode='observe'}={}) {
     const pins=io.store.get('pins')
     records.push(shapeRecord(r,kind,{environment:v.PA_ENVIRONMENT_ID,organisation:pins?.destination?.organisation,
       accounts:Object.values(accounts(v)),ledger:(io.store.get('ledger')??[]).map(x=>x.id),names:[capture?.name]}))
+    // Page identity is private to this pass, never serialised.
+    pages.set(records.at(-1),page)
     io.store.put('shapes:'+pass,records)
   }
   function check(req,personal) {
@@ -192,15 +202,31 @@ export function readPolicy(io,letter,{first=true,mode='observe'}={}) {
     try {
       kind=hostKind(io,raw,false,first,personal)
       if(kind==='signin') return {signin:true}
+      if(personal==='connection'&&!first&&mode==='act'&&!plain&&['api','maker'].includes(kind)&&
+        Array.isArray(approvedList(io,false).hisClick)&&approvedList(io,false).hisClick.includes(new URL(raw).origin)) return {}
       if(kind==='assets') need(!Object.hasOwn(req.headers(),'cookie'),'HOST')
       if(kind==='assets'&&approvedList(io,first).hosts.find(x=>x.origin===new URL(raw).origin).playerOnly)
         need(hostKind(io,req.frame().page().url(),false,first)==='player','HOST')
       const v=firstSettings(io)
+      if(kind==='data'&&personal==='signin-data') {
+        need(confirmed===v.LT_ORG_URL&&raw===confirmed+'/'&&req.isNavigationRequest()&&
+          req.frame()===dataPage.mainFrame(),'DEST_NOT_CONFIRMED')
+        if(!plain) {
+          const headers=req.headers()
+          need(!replySeen&&req.method()==='POST'&&
+            /^application\/x-www-form-urlencoded(?:;|$)/i.test(headers['content-type'])&&
+            approvedList(io,first).hosts.some(x=>x.kind==='signin'&&x.origin===headers.origin),'HIS_CLICK')
+          replySeen=true
+        }
+        return {signin:true}
+      }
       if(kind==='data') need(!personal&&confirmed===v.LT_ORG_URL,'DEST_NOT_CONFIRMED')
       // Player reads have their own exact, reviewed 6b rows. They do
       // not confer permission to make a change during capture.
       if(!first&&!personal&&plain&&kind!=='data'&&pageRows.reads?.some(r=>
         r.method==='GET'&&r.matches(wireOf(req),letter,current(io)))) return {}
+      if(!first&&!personal&&!capture&&kind!=='data'&&partTwo&&
+        readPost(pageRows.reads??[],wireOf(req),letter,complete(io),mode,partTwo)) return {}
       need(plain,'OBSERVE_ONLY')
       if(kind==='api'&&initial) {
         need(!personal&&initial?.ready&&!initial.seen&&raw===initial.request.url,'FIRST_LOOK_FORM')
@@ -217,14 +243,20 @@ export function readPolicy(io,letter,{first=true,mode='observe'}={}) {
       pageLoad(req,kind,{...v,app:io.store.get('state')?.pin})
       return {}
     } catch(e) {
-      if(!personal) record({url:raw,method:req.method(),body:req.postData()},kind)
+      if(!personal) record({url:raw,method:req.method(),body:req.postData()},kind,req.frame?.().page())
       if(e.code==='FIRST_LOOK_FORM'&&initial) initial.error=e.code
       throw e
     }
   }
   return {
     first,mode,check,record,observed:()=>structuredClone(records),
-    silence(){silent=true;confirmed=undefined;initial=undefined},
+    silence(){silent=true;confirmed=undefined;initial=undefined;dataPage=undefined;replySeen=false},
+    dataSignin(page,address) {
+      need(silent&&address===firstSettings(io).LT_ORG_URL&&io.store.get('lookAddress')===addressKey(io),
+        'DEST_NOT_CONFIRMED')
+      dataPage=page
+      confirmed=address
+    },
     resume(){silent=false},
     async outline(page) {
       if(silent||mode!=='observe') return
@@ -296,7 +328,7 @@ export function readPolicy(io,letter,{first=true,mode='observe'}={}) {
         return answer
       } finally {pending=undefined}
     },
-    async captureOne(target,press) {
+    async captureOne(target,press,page) {
       need(mode==='act'&&!capture&&!silent,'OBSERVE_ONLY')
       current(io)
       capture=target
@@ -307,7 +339,7 @@ export function readPolicy(io,letter,{first=true,mode='observe'}={}) {
       if(records.length===n&&target.on===false&&target.capture===true&&target.letter===letter&&
         target.rows?.[0]?.action==='start flow'&&answer?.success===false&&off?.firstProcedure===true&&
         off.offResponse?.(answer)===true) return null
-      need(records.length===n+1,'NO_SHAPE')
+      need(records.length===n+1&&page&&pages.get(records.at(-1))===page,'NO_SHAPE')
       return records.at(-1)
     },
   }
@@ -332,7 +364,8 @@ export async function pageDetails(page,letter,fields) {
   return result
 }
 export function browserSource(io,profiles) {
-  need(!('standIn' in io)&&io.store.disk,'IO_INCOMPLETE')
+  need(!('standIn' in io)&&(io.store.disk||approvedList(io).hosts.every(x=>
+    new URL(x.origin).hostname.endsWith('.invalid'))),'IO_INCOMPLETE')
   let ticket
   const context=letter=>{
     beforeRequired(io,letter)
@@ -363,7 +396,8 @@ export function browserSource(io,profiles) {
       s.app=parts[5]
       const proof=fields.player
       need(proof.commit&&proof.matched,'NO_SHAPE')
-      const mark=(await page.locator(proof.commit).textContent())?.trim()
+      const content=await page.locator(proof.commit).textContent()
+      const mark=content?.trim()
       need(typeof mark==='string'&&/^[a-zA-Z0-9_-]{27}$/.test(mark),'VERIFY_FAILED')
       s.commit=Buffer.from(mark,'base64url').toString('hex')
       s.matched=await page.locator(proof.matched).isVisible()
@@ -372,14 +406,15 @@ export function browserSource(io,profiles) {
   }
   return {
     details,observe,
-    async makerLists() {
+    async makerLists(partial=false) {
       const p=context('A')
       const lists={}
       for(const key of ['app','sharing','connection']) {
         const row=pageRows[key]
+        if(partial&&!row) {lists[key]='not yet readable';continue}
         need(row?.method==='GET'&&typeof row.read==='function','NO_SHAPE')
         lists[key]=await row.read(p.maker)
-        p.guard.readStates()
+        await p.guard.readStates()
       }
       return lists
     },
@@ -402,7 +437,7 @@ export function browserSource(io,profiles) {
           } catch {throw new Refusal('FIRST_LOOK_FORM')}
         })
         need(equal(before,await details(letter)),'ACCOUNT')
-        p.guard.readStates()
+        await p.guard.readStates()
         need(before.environment===result.id&&before.tenant===result.tenantId&&GUID.test(result.dataverseId),'BINDING_MISMATCH')
         ticket={}
         confirmations.set(ticket,{store:io.store,url:result.url,id:result.id,tenantId:result.tenantId})
@@ -411,7 +446,7 @@ export function browserSource(io,profiles) {
       if(!p.data) p.data=await p.maker.context().newPage()
       need(p.data.context()===p.maker.context(),'ACCOUNT')
       const value=await p.policy.database(p.data,request,name,slots)
-      p.guard.readStates()
+      await p.guard.readStates()
       return value
     },
   }
@@ -451,12 +486,44 @@ export async function submit(page,wire,documented,command) {
   },wire)
 }
 
+export function addressKey(io) {
+  const v=firstSettings(io)
+  return fingerprint([v.PA_TENANT_ID,v.PA_ENVIRONMENT_ID,v.PA_ADMIN_OBJECT_ID,v.LT_ORG_URL])
+}
+const homeOf=io=>approvedList(io).hosts.find(h=>h.kind==='maker').origin+
+  '/environments/'+firstSettings(io).PA_ENVIRONMENT_ID+'/home'
+export async function signPage(io,p,data,wait) {
+  if(data) {
+    const origin=firstSettings(io).LT_ORG_URL
+    p.data=await p.maker.context().newPage()
+    p.policy.dataSignin(p.data,origin)
+    await p.data.goto(origin+'/').catch(()=>{})
+  } else await p.maker.goto(homeOf(io)).catch(()=>{})
+  await wait(p)
+  await p.guard.readStates()
+  if(data) {
+    need(new URL(p.data.url()).origin===firstSettings(io).LT_ORG_URL,'DEST_NOT_CONFIRMED')
+    await p.data.close()
+    p.data=undefined
+    await p.maker.goto(homeOf(io))
+  }
+}
+export async function observePages(io,p) {
+  const list=approvedList(io,false)
+  for(const url of [homeOf(io),...(list.pages??[])]) {
+    need(['maker','player','content'].includes(hostKind(io,url,false,false)),'HOST')
+    await p.maker.goto(url,{waitUntil:'load'})
+    await p.guard.readStates()
+    await p.policy.outline(p.maker)
+  }
+  await openWork(io,p)
+}
 export async function openWork(io,p) {
   const home=approvedList(io).hosts.find(h=>h.kind==='maker').origin
   const url=home+'/environments/'+firstSettings(io).PA_ENVIRONMENT_ID+'/home'
   p.policy.resume()
   await p.maker.goto(url,{waitUntil:'load'})
-  p.guard.readStates()
+  await p.guard.readStates()
 }
 export async function play(io,p) {
   const origin=approvedList(io,false).hosts.find(h=>h.kind==='player')?.origin
@@ -467,7 +534,7 @@ export async function play(io,p) {
   p.player??=await p.maker.context().newPage()
   await p.player.goto(url,{waitUntil:'load'})
   await p.guard.check(p.player)
-  p.guard.readStates()
+  await p.guard.readStates()
 }
 export async function pageStep(p,operation,target,command,capture) {
   const page=p.player
@@ -490,7 +557,7 @@ export async function observedValue(p,key,arg) {
   const page=key==='flowFacts'||key==='room'?p.maker:p.player
   await p.guard.check(page)
   const value=await row.read(page,arg)
-  p.guard.requestStates()
+  await p.guard.readStates()
   await p.guard.check(page)
   return value
 }
@@ -499,5 +566,5 @@ export async function connectionStep(p,name) {
   need(typeof row?.waitForOwner==='function','HIS_CLICK')
   await p.guard.check(p.maker)
   await p.guard.approveConnection(p.maker,()=>row.waitForOwner(p.maker,name),name)
-  p.guard.requestStates()
+  await p.guard.readStates()
 }

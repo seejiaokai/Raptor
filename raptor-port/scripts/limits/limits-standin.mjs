@@ -1,4 +1,5 @@
 // In-memory services only. No live adapter, settings file or network fallback.
+import {serviceSource} from './limits-send.mjs'
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 import { isDeepStrictEqual as equal } from 'node:util'
@@ -78,7 +79,7 @@ async function profile(w,a) {
   const context=new EventEmitter(),page=new EventEmitter()
   const view={...pair(a),settled:true,control:pair(a).directory,surface:'work'}
   let intercept,active,selection,approved
-  const io={...w,observe:()=>({...view,selected:selection}),list:()=>copy(w.live),active:()=>active,
+  const io={...w,noteDispatch:a=>w.noteDispatch?.(a),observe:()=>({...view,selected:selection}),list:()=>copy(w.live),active:()=>active,
     hosts:{maker,data:url,flow:maker},evidence:r=>w.evidence.push(r),
     names:{role:Object.values(roles).map(x=>x.name),flow:['Talon M1','Talon C3','Talon C1']},
     flowPermit:()=>approved}
@@ -101,7 +102,7 @@ async function profile(w,a) {
       await intercept({request:()=>req,fetch:async()=>{
         answer=fn()
         const admin=!t.rows
-        return {status:()=>admin?204:answer?.status==='privilege'?403:answer?.status==='duplicate'?409:200,
+        return {status:()=>admin?204:answer?.status==='validation'?400:answer?.status==='privilege'?403:answer?.status==='duplicate'?409:200,
           headers:()=>op.startsWith('make ')?{'odata-entityid':wire.url+'('+answer.id+')'}:{},json:()=>answer}
       },abort:async()=>{answer={status:'lost'}},fulfill:async()=>{}})
       context.emit(t.capture?'requestfailed':'requestfinished',req)
@@ -119,7 +120,7 @@ async function profile(w,a) {
       context.emit('request',req)
       await intercept({request:()=>req,fetch:async()=>{
         answer=fn()
-        return {status:()=>answer?.status==='privilege'?403:answer?.status==='duplicate'?409:200,
+        return {status:()=>answer?.status==='validation'?400:answer?.status==='privilege'?403:answer?.status==='duplicate'?409:200,
           headers:()=>({}),json:()=>answer}
       },abort:()=>{answer={status:'lost'}},fulfill:()=>{}})
       context.emit('requestfinished',req)
@@ -186,7 +187,6 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
   let clock=10000,serial=1000,key='G1',signals=0,resumed=false,interrupted=false,rate
   const next=()=>id(++serial)
   const switches=[],flows=[],messages=[],sizes=[],records=new Map(),deleted=[]
-  let queued
   const hosts=copy(w.inventory)
   const ledger=()=>w.store.get('ledger')??[]
   const off=()=>flowsOff(ledger(),live.flow)
@@ -199,7 +199,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
     w.approve=()=>true
     w.addFlow=({name,id:flowId})=>{
       const ref=fault==='wrong flow generated'?next():flowId
-      w.files['generated/'+name+'.ts']='export const flow = "'+Buffer.from(digest(ref),'hex').toString('base64url')+'"'
+      w.files['generated/services/Talon'+name+'Service.ts']=serviceSource(name,ref)
       return {status:0,stdout:'',stderr:''}
     }
     w.after=op=>{
@@ -232,15 +232,15 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
     try {await guards.A.setup('make role',{kind:'role',name:roles.own.name,data:roles.own.rights},()=>{},undefined,true)}
     catch(e){return e.code}
   }
-  const makeRole=async role=>{
+  const makeRole=async (role,existing)=>{
     const t={kind:'role',name:role.name,data:role.rights}
-    await guards.A.setup('make role',t,()=>{
+    if(!existing) await guards.A.setup('make role',t,()=>{
       const row={id:next(),name:t.name,rights:copy(t.data)}
       live.role.push(row)
       return row
     })
     if(join) {
-      const row=live.role.at(-1)
+      const row=live.role.find(x=>x.name===role.name)
       await guards.A.setup('set rights',{...t,id:row.id},()=>({}))
     }
   }
@@ -300,7 +300,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
   const read=(a,t,rowId)=>pages[a].call('read',()=>contents(t,a,rowId))
   function apply(a,r,map=records) {
     const {table,action,data}=r
-    const rowId=fault==='id dropped'&&key==='C2'&&action==='create'?next():r.id??next()
+    const rowId=(fault==='id dropped'||join?.dropId)&&key==='C2'&&action==='create'&&data.title==='chosen'?next():r.id??next()
     if(fault==='single refused'&&key==='U2'&&a==='B'&&action==='delete') return {status:'privilege',row:null}
     if(a==='B'&&(fault==='day create refused'&&key==='C3'&&table===day&&action==='create'||
       fault==='delete refused'&&key==='C4'&&action==='delete')) return {status:'privilege',row:null}
@@ -322,18 +322,11 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
     if(table!==day) row.owner=a==='A'?data.owner??a:owner
     map.set(rowId,row)
     if(table===event&&action==='create'&&live.flow.some(x=>x.on&&x.name==='Talon M1'))
-      (queued??messages).push({sender:'A',recipient:'C',text:data.title,at:w.now()})
+      messages.push({sender:'A',recipient:'C',text:data.title,at:w.now()})
     return {status:'success',id:rowId,row:copy(row)}
   }
   const write=(a,r,lost=false)=>pages[a].call(r.action,async()=>{
-    let reply
-    try {return await guards[a].write(key,r.action,[r],()=>reply=apply(a,r),lost)}
-    catch(e){
-      // The guard refused to adopt the different id. This cannot turn
-      // into a successful create, even when the row actually landed.
-      if(e.cause?.code==='ROW'&&key==='C2'&&r.id&&reply?.id&&r.id!==reply.id) return {status:'unavailable'}
-      throw e
-    }
+    return guards[a].write(key,r.action,[r],()=>apply(a,r),lost)
   })
   let parent
   const create=(table,title,more={})=>({table,action:'create',data:{title,...(table===day?{}:{parent}),...more}})
@@ -458,6 +451,11 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
     return {service,sheet}
   }
   async function grouped(actor,rows,mode,failAt){
+    if(!join&&failAt!==undefined) {
+      rows=copy(rows)
+      const writes=rows[0].children?[rows[0],...rows[0].children]:rows
+      writes[failAt].data.title=writes[failAt].data.title.padEnd(301,'x')
+    }
     const viaFlow=mode==='flow'
     const active=live.flow.find(x=>x.on)
     let declared=rows
@@ -477,9 +475,10 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
       const deep=rows[0].children
       const batch=deep?[rows[0],...deep]:rows
       for(const [i,r] of batch.entries()){
-        if(i===failAt) {
+        if(r.data.title.length>300) {
+          need(i===failAt,'ROW')
           if(deep&&i&&fault==='partial new day') records.set(results[0].id,results[0].row)
-          return {status:'privilege',row:null}
+          return {status:'validation',code:'StringLengthTooLong'}
         }
         const value=deep&&i?{...r,data:{...r.data,parent:fault==='wrong new parent'?parent:results[0].id}}:r
         const reply=apply(actor,value,draft)
@@ -518,7 +517,8 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
     async pageOf(view,token){
       return pages.B.call('read',()=>{
         const all=[...records.values()].filter(r=>r.table===item&&r.data.title.startsWith('seed ')&&
-          (view!=='week'||r.data.date<7))
+          (view==='week'?r.data.date<7:view==='grid'?r.data.index<100:view==='history'?
+            r.data.index>=sizes.at(-1)-50:view==='search'?r.data.index===sizes.at(-1)-1:true))
         if(view==='history') all.reverse()
         const end=token+2000
         const rows=all.slice(token,end).map(r=>contents(item,'B',r.id).row)
@@ -526,20 +526,9 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
       })
     },
     async burst(commands){
-      // Stage each approved create separately. Release the resulting 150
-      // triggers together without allowing a multi-row M1 operation.
-      queued=[]
-      try {
-        const rows=[]
-        for(const cmd of commands) rows.push((await write('B',cmd)).row)
-        const at=w.now()
-        messages.push(...queued.map(m=>({...m,at})))
-        return rows
-      } finally {queued=null}
-    },
-    async compareSave(a,cmd){
-      const r=await grouped(a,[cmd],'flow')
-      return r.results?.[0]??r
+      const rows=[]
+      for(const cmd of commands) rows.push((await write('B',cmd)).row)
+      return rows
     },
     now:w.now,rate:value=>{rate=value},parent,messages,
     chosen:value=>{
@@ -559,15 +548,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
       const users=await w.databaseUsers()
       return {context,user:users.find(r=>r.user===bound.user)?.email,bound}
     },
-    capabilities:{conditional:fault!=='compare needed',interception:fault!=='lost unavailable'},
-    async compareFlow(fn){
-      off()
-      const {service,sheet}=await flow('C1')
-      await installFlow(service,sheet)
-      await connectFlow(w,'C1')
-      off()
-      return runFlow(service,sheet,fn)
-    },
+    capabilities:{get conditional(){return key!=='C1'||!(fault==='compare needed'||join?.compareNeeded)},interception:fault!=='lost unavailable'},
   })
   function armed(){
     if(signals) return
@@ -649,8 +630,15 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
       else if(op==='scan') {
         if(!permits(a,table,'R',a)) return {success:false,error:{status:403}}
         const {filter,orderBy,skipToken,maxPageSize}=command.options
-        const prefix=filter.slice("startswith(talon_title,'".length,-2).replaceAll("''","'")
-        const all=w.practiceRows(a,table).filter(x=>x.talon_title.startsWith(prefix))
+        const [base,extra]=filter.split(' and ')
+        const prefix=base.slice("startswith(talon_title,'".length,-2).replaceAll("''","'")
+        const all=w.practiceRows(a,table).filter(({talon_title:title})=>{
+          if(!title.startsWith(prefix)) return false
+          if(!extra) return true
+          if(extra==="endswith(talon_title,' week')") return title.endsWith(' week')
+          const [,op,value]=/^talon_title (lt|ge) '([^']+)'$/.exec(extra)
+          return op==='lt'?title<value:title>=value
+        })
         if(orderBy) all.sort((x,y)=>x.talon_title.localeCompare(y.talon_title))
         if(orderBy?.[0].endsWith(' desc')) all.reverse()
         const start=Number(skipToken??0),end=start+maxPageSize
@@ -673,6 +661,7 @@ export async function simulate({scripts,makePage,source,join,fault,until,interru
         if(reply.status==='success') return {success:true,data:flow?null:{ids:reply.ids}}
       } else reply=apply(a,rows[0])
       if(reply.status==='success'&&(reply.row||op==='delete')) return {success:true,data:reply.row?raw(reply.row):null}
+      if(reply.status==='validation') return {success:false,error:{status:400,code:reply.code,field:'talon_title'}}
       return {success:false,error:{status:({duplicate:409,privilege:403,stale:412,missing:404})[reply.status]??404}}
     }
     for(const a of ['A','B','C']) {

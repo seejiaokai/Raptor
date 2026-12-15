@@ -1,3 +1,4 @@
+import {beforeKey} from './limits-guard-live.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { EventEmitter, once } from 'node:events'
@@ -713,7 +714,7 @@ test('D13 one declared capture in act mode, later change refused',async t=>{
   const w=prepare(sample(),origin)
   await approve(w)
   w.store.put('state',{pin:pair('B').app})
-  w.store.put('cBefore',{settings:fingerprint(trial),added:false})
+  w.store.put('cBefore',{settings:beforeKey(trial),added:false})
   w.policy=readPolicy(w,'B',{first:false,mode:'act'})
   w.hosts={data:url}
   w.evidence=()=>{}

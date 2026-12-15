@@ -1,6 +1,6 @@
 import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
-import { need,tables } from './limits-lib.mjs'
+import { need,tables,connectionId } from './limits-lib.mjs'
 
 const db='Microsoft Dataverse',teams='Microsoft Teams'
 const connectors=[db,teams,'Office 365 Outlook','Notifications']
@@ -25,7 +25,7 @@ function inspect(s,b) {
   for(const c of s.connections){
     if(!connectors.includes(c?.connector)) return 'CONNECTOR'
     if(c.approvedBy!=='owner'||typeof c.approvedAt!=='string'||!Number.isFinite(Date.parse(c.approvedAt))) return 'APPROVAL'
-    if(!keys(c,'connector','account','id','approvedBy','approvedAt')||!GUID.test(c.id)||byId.has(c.id)||
+    if(!keys(c,'connector','account','id','approvedBy','approvedAt')||!connectionId(c.id)||byId.has(c.id)||
       (msg?(!person(c.account)||!b.accounts[c.account]):(c.connector!==db||(split?!['B','C'].includes(c.account):c.account!=='caller')))||!equal(b.connections.filter(x=>x.id===c.id),[c])) return 'CONNECTION'
     byId.set(c.id,c.connector)
   }
@@ -180,7 +180,7 @@ export function connections(ledger,live) {
     const code=account==='A'?'CONNECTION':'CALLER_AUTHORITY'
     need(found.length===1,code)
     const x=found[0]
-    need(GUID.test(x.id)&&!approved.some(y=>x.id===y.id)&&live?.filter(y=>y.id===x.id).length===1&&
+    need(connectionId(x.id)&&!approved.some(y=>x.id===y.id)&&live?.filter(y=>y.id===x.id).length===1&&
       live.some(y=>y.id===x.id&&y.name===connector&&y.account===account),code)
     need(x.approvedBy==='owner'&&Number.isFinite(Date.parse(x.approvedAt))&&x.profile===account,'APPROVAL')
     approved.push({connector,id:x.id,account,approvedAt:x.approvedAt,approvedBy:x.approvedBy})
@@ -259,7 +259,7 @@ export async function liveFlow(io,name,change,codec) {
       live.solution.some(x=>x.id===sheet.solution),'DEFINITION')
     return {...io.bindings(),solution:sheet.solution,connections:approved,live:true}
   }
-  const service={target,bindings,inventory,documented:io.documented,draft:codec.draft,
+  const service={target,bindings,inventory,documented:io.documented&&name==='M1',draft:codec.draft,
     firstProcedure:codec.firstProcedure,
     async make(first,permit) {
       await change('make flow',{...target,data:first},undefined,permit)
@@ -389,7 +389,7 @@ export function flowCodec(facts,firstProcedure=false) {
 
 export function checkConnection(letter,name,row) {
   need(row?.account===letter,'CALLER_AUTHORITY')
-  need([db,teams].includes(name)&&row.name===name&&GUID.test(row.id),'CONNECTION')
+  need([db,teams].includes(name)&&row.name===name&&connectionId(row.id),'CONNECTION')
 }
 export async function waitConnections(io,observe) {
   const ledger=()=>io.store.get('ledger')??[]

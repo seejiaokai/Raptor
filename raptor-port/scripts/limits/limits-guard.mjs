@@ -11,7 +11,7 @@ import { permissionTable } from './limits-perms.mjs'
 import { authorizedFlow, flowsOff } from './limits-flows.mjs'
 import { GUID } from '../pa-publish-lib.mjs'
 import { checkPairing, current, fingerprint, need, Refusal, tables, parseLimitsPrivate, gateOf,
-  groups,kinds,same,checkedInventory,remember,recordLocal,installPending } from './limits-lib.mjs'
+  connectionId,groups,kinds,same,checkedInventory,remember,recordLocal,installPending } from './limits-lib.mjs'
 import { recorder, tries, canonical } from './limits-privacy.mjs'
 import { limitedLeave, hostKind, states, difference } from './limits-guard-live.mjs'
 
@@ -60,7 +60,7 @@ export function checkDriver(text) {
 // collection indexing separately, never as extra powers for a browser driver.
 export function checkNonDriver(text) {
   const calls=new Set(`put find recheck verifyFixtures captureSave captureStart validateBatch acceptBatch firstRun firstEvent firstStart verifyFirst keys fromEntries values entries assign map all resolve every arm confirm waiting fire interrupt
-    armed boot now outside signal command record inventoryNow opened probe roleState reopen bind apps wrongConfig
+    ceil deliver padStart armed boot now outside signal command record inventoryNow opened probe roleState reopen bind apps wrongConfig
     plantedFolder wrongEnvironment makeTables makeRole startPages fixtures begin api flow count resumeRemoval
     failure log push get start startsWith endsWith some toLowerCase filter includes run setRawMode once pause write
     test toString normalize join isAbsolute timeout text catch then slice querySelector createElement
@@ -68,14 +68,14 @@ export function checkNonDriver(text) {
     compareSave compareFlow grouped scan flowEvidence permissionWalk time dateIn seed pageOf burst identity
     reduce replace toISOString isFinite format has add at from reverse encode digest replaceAll fromCharCode`.split(/\s+/))
   const driverCalls=new Set(['io.raceRelease','io.resumeRate','io.retryChange'])
-  const direct=new Set(`joined fingerprint batch has checkpoint awaitBatch captureSaves one requirePractice publish publishPath state approvedPush send removalReady captureStart firstRun capture boot Boolean String add allOff baseline btoa call change checkPairing checkPermissionTable
+  const direct=new Set(`resumeRole validation joined fingerprint batch has checkpoint awaitBatch captureSaves one requirePractice publish publishPath state approvedPush send removalReady captureStart firstRun capture boot Boolean String add allOff baseline btoa call change checkPairing checkPermissionTable
     checkProbe checkRoleState checkSwitch cmd compete connectFlow consoleInputs consoleRun control createSet current
     discover diskKit done enable equal erase fileURLToPath flowsOff fn groupReady installFlow interrupt kind log
     losses makePage mark milestone mount must need now observe ok other outcome pair permissionTable privateStore
     read readFileSync releaseRace removeMade report requireReady result roleControls run runFlow same save switchTo
     test tryOne tryRecord verify visible wrapper wrongDestination`.split(/\s+/))
   const indexed=new Set(`argv controls.basic controls.none controls controls[role] days entry.roles io.pages
-    io.scripts letters order orders originals plan.roles plan.roles[role].rights plan.roles[role].rights[table]
+    matches found io.scripts letters order orders originals plan.roles plan.roles[role].rights plan.roles[role].rights[table]
     plan.tries replies roleOf rows saved screens scripts singles steps timings`.split(/\s+/))
   const lines=new Set()
   const source=node=>text.slice(node.start,node.end)
@@ -100,7 +100,7 @@ export function checkNonDriver(text) {
   visit(ast)
   return [...lines].sort((a,b)=>a-b)
 }
-export const profileOptions=()=>({serviceWorkers:'block',acceptDownloads:false,args:['--disable-shared-workers']})
+export const profileOptions=()=>({serviceWorkers:'block',acceptDownloads:false,args:['--disable-shared-workers','--disable-features=WebTransport']})
 const root=path.normalize('D:/raptor-work/398-db-limits')
 function localFolder(io,value,resolve=true) {
   const inside=(child,parent)=>{
@@ -246,7 +246,7 @@ function expected(io,pins,letter,op,t,view) {
   if(making) {
     need(!t.id && /^Talon .+/.test(t.name) && io.names[kind].includes(t.name),'TARGET')
   } else {
-    need(GUID.test(t.id) && view.selected===t.id && t.id!==pins.values.LT_HOSTING_APP_ID &&
+    need((kind==='connection'?connectionId(t.id):GUID.test(t.id)) && view.selected===t.id && t.id!==pins.values.LT_HOSTING_APP_ID &&
       list(io).some(x=>same(x,t)&&!x.removed),'TARGET')
     allowed.push(t.id)
   }
@@ -488,6 +488,13 @@ export function guard(io,letter) {
     policy?.resume()
     log.resume({settled:true,accountChecked:true})
   }
+  async function finishPersonal(page) {
+    need(personal&&!closed&&pages.has(page),'INTERRUPTED')
+    const p=current(io),s=await io.details(letter,page)
+    need(s.settled&&s.surface==='work'&&s.control===p.accounts[letter].directory&&
+      s.directory===s.control&&s.tenant===p.destination.tenant&&s.environment===p.destination.environment,'ACCOUNT')
+    personal=false
+  }
   async function leave(page) {
     need(policy?.mode==='observe'&&personal&&!closed&&pages.has(page)&&!io.store.get('pins'),'INTERRUPTED')
     const version=epoch
@@ -506,13 +513,16 @@ export function guard(io,letter) {
     await inspect(page)
     return found
   }
-  const hisClick=()=>interrupt(true)
+  const hisClick=(kind='signin')=>{
+    interrupt(true)
+    personal=kind
+  }
   async function approveConnection(page,approval,connector) {
     return io.store.lock(async()=>{
       need(!installPending(io),'INSTALL_OUTSTANDING')
       if(joined(io)) removalReady(io,'connection')
       const before=await inventory(page)
-      hisClick()
+      hisClick('connection')
       need(await approval()===true,'APPROVAL')
       if(io.store.disk) {
         // Leave his surface only after the maker page again shows
@@ -526,6 +536,7 @@ export function guard(io,letter) {
         need(fresh.user===p.accounts[letter].user&&equal(p,current(io)),'ACCOUNT')
       }
       await check(page)
+      try {
       const after=await inventory(page)
       const added=after.connection.filter(x=>!before.connection.some(y=>x.id===y.id))
       need(added.length===1,'CONNECTION')
@@ -537,6 +548,12 @@ export function guard(io,letter) {
       }
       remember(io,[row])
       need(equal({...after,connection:after.connection.filter(x=>x.id!==id)},before),'CONNECTION')
+      } catch(e) {
+        e.status='FAILED'
+        message='The connection could not be confirmed. Stop and tell the owner.'
+        e.connectionUnconfirmed=true
+        throw e
+      }
     })
   }
   function watch(page) {
@@ -544,7 +561,7 @@ export function guard(io,letter) {
     page.on('framenavigated',frame=>{ if(!frame||!frame.parentFrame()) interrupt() })
     page.on('download',d=>{ void d.cancel(); fail() })
     page.on('close',()=>interrupt())
-    page.on('worker',()=>interrupt())
+    page.on('worker',fail)
   }
   async function attach(c) {
     need(!context,'REQUEST')
@@ -568,12 +585,12 @@ export function guard(io,letter) {
     c.on('serviceworker',fail)
     c.on('request',r=>{
       pending.add(r)
-      const event={}
+      const event={open:true}
       events.set(r,event)
       if(!personal) attempts.push(event)
       if(r.redirectedFrom?.()) fail()
     })
-    const end=r=>{ if(!routed.has(r)) fail(); pending.delete(r) }
+    const end=r=>{ if(!routed.has(r)) fail(); if(events.has(r)) events.get(r).open=false; pending.delete(r) }
     c.on('requestfinished',end)
     c.on('requestfailed',r=>{if(events.has(r)) events.get(r).failed=true;end(r)})
     await c.routeWebSocket('**/*',async socket=>{
@@ -623,6 +640,7 @@ export function guard(io,letter) {
         task.sent=true
         event.approved=true
         event.fetched=true
+        if(task.target.try==='C1'&&task.op==='change') io.noteDispatch?.(letter)
         const response=await handler.fetch({maxRedirects:0,maxRetries:0})
         event.reply=true
         const status=response.status()
@@ -636,7 +654,7 @@ export function guard(io,letter) {
           task.status=status
           if(status>=200&&status<300) {
             task.success=true
-            if(createdRows(task.op,task.target).length&&status!==204) {
+            if(rows.includes(task.op)&&status!==204&&createdRows(task.op,task.target).length) {
               const body=await response.json()
               task.answer=body?.data??body
             }
@@ -754,7 +772,10 @@ export function guard(io,letter) {
       await handler.fulfill({response:reply})
     } catch(e) {
       reason=e instanceof Refusal?e.code:'REQUEST'
-      if(task) task.error=reason
+      if(task) {
+        if(task.sent&&task.action?.name&&reason==='ROUTE_NO_SWITCH'&&!task.error) task.refused=true
+        task.error=reason
+      }
       if(reason==='UNROUTED') fail()
       if(policy&&reason==='INTERRUPTED') interrupt()
       try {if(log.ticket()!==null) log.record('request',{account:letter,count:0})}
@@ -781,13 +802,18 @@ export function guard(io,letter) {
       return rows.includes(op)?reply:true
     }
     if(rows.includes(op)) return run(false)
-    return byRoute(io,name,t,options.route??routeGate(io),{
+    return byRoute(io,name,t,options.route??routeGate(io,name,t),{
       documented:()=>run(true),clicking:()=>run(false),
-      reviewed:()=>pageRows[name]&&fingerprint(pageRows[name])})
+      reviewed:()=>io.store.disk?pageRows[name]&&fingerprint(pageRows[name]):
+        io.reviewedRow?.(letter,op,t)&&fingerprint([op,t])})
   }
   async function capture(page,op,target,fn) {
     need(policy?.mode==='act','OBSERVE_ONLY')
-    const action=()=>policy.captureOne(target,fn)
+    const action=()=>policy.captureOne(target,async()=>{
+      const result=await fn()
+      await readStates()
+      return result
+    },page)
     captures.add(action)
     return operate(page,op,target,action)
   }
@@ -901,7 +927,8 @@ export function guard(io,letter) {
             else if(GUID.test(id)&&!before[t.kind].some(x=>x.id===id))
               remember(io,[{kind:t.kind,id,name:t.name,operation:op,...fields}])
           }
-          const id=task.answer?.id?.toLowerCase?.()
+          const id=task.answer?.id?.toLowerCase?.()??(!action?.name&&task.success?
+            after[t.kind].find(x=>x.name===t.name&&!before[t.kind].some(y=>y.id===x.id))?.id:undefined)
           need(equal({...after,[t.kind]:after[t.kind].filter(x=>x.id!==id)},before),'INVENTORY')
           need(GUID.test(id)&&after[t.kind].some(x=>x.id===id&&x.name===t.name),'INVENTORY')
         } else if(guarded&&task.success&&createdRows(op,t).length) {
@@ -926,7 +953,7 @@ export function guard(io,letter) {
             const saved=practiceRecord(r.table,candidates.pop(),pins)
             const data={...r.data}
             if(t.rows[0].children&&r.table!==tables[0]) data.parent=found[0].id
-            need(equal(saved.data,data)&&(!r.id||r.id===saved.id)&&saved.maker===letter&&
+            need(equal(saved.data,data)&&(!r.id||r.id===saved.id||t.try==='C2'&&op==='create'&&r.data.title==='chosen')&&saved.maker===letter&&
               (r.table===tables[0]||saved.owner===(data.owner??letter)),'ROW')
             found.push({kind:'row',name:r.table,id:saved.id,try:t.try,operation:op,
               ...(t.try==='C4'?{creator:letter}:{})})
@@ -936,7 +963,8 @@ export function guard(io,letter) {
         } else if(task.answer) {
           const created=createdRows(op,t)
           const ids=task.answer.ids??[task.answer.id]
-          need(ids.length===created.length && ids.every((v,i)=>GUID.test(v)&&(!created[i].id||created[i].id===v)),'ROW')
+          need(ids.length===created.length && ids.every((v,i)=>GUID.test(v)&&(!created[i].id||created[i].id===v||
+            t.try==='C2'&&op==='create'&&created[i].data.title==='chosen')),'ROW')
           remember(io,created.map((r,i)=>({kind:'row',name:r.table,id:ids[i],try:t.try,operation:op,
             ...(t.try==='C4'?{creator:letter}:{})})))
         }
@@ -972,6 +1000,17 @@ export function guard(io,letter) {
         return reply
       } catch(error) {
         if(!task.sent) throw error
+        if(task.refused&&task.error==='ROUTE_NO_SWITCH') {
+          try {
+            const fresh=await inventory(page)
+            if(!before||equal(before,fresh)) {
+              const refused=new Refusal('ROUTE_NO_SWITCH')
+              refused.status='STOPPED'
+              throw refused
+            }
+          } catch(e) { if(e.status==='STOPPED'&&e.code==='ROUTE_NO_SWITCH') throw e }
+          // An ambiguous inventory is not evidence of a refusal.
+        }
         if(!recorded) {
           try {await recordChanges()} catch { /* A failed inventory is itself inconclusive. */ }
         }
@@ -983,7 +1022,17 @@ export function guard(io,letter) {
     }
     return action?.read||step||rows.includes(op)&&(!joined(io)||io.racing?.(letter))?run():io.store.lock(run)
   }
-  function readStates() {
+  async function readStates() {
+    const until=Date.now()+10000
+    while([...pending].some(req=>events.get(req)!==active?.checking)&&Date.now()<until)
+      await new Promise(resolve=>setTimeout(resolve,10))
+    if([...pending].some(req=>events.get(req)!==active?.checking)) {
+      fail()
+      reason='REQUEST_UNCERTAIN'
+      const error=new Refusal(reason)
+      error.status='FAILED'
+      throw error
+    }
     if(!active?.checking) return requestStates()
     return states(attempts.filter(x=>x!==active.checking))
   }
@@ -991,11 +1040,11 @@ export function guard(io,letter) {
     try {return states(attempts)}
     catch(e) {fail();reason=e.code;throw e}
   }
-  function compareInventory(before,after,evidence) {
-    requestStates()
+  async function compareInventory(before,after,evidence) {
+    await readStates()
     return difference(before,after,attempts,evidence)
   }
-  return {attach,check,leave,inventory,readings,act,operate,readAction,capture,approveConnection,hisClick,requestStates,readStates,compareInventory,
+  return {attach,check,leave,finishPersonal,inventory,readings,act,operate,readAction,capture,approveConnection,hisClick,requestStates,readStates,compareInventory,
     reason:()=>reason,message:()=>message,checkedHops:()=>hops}
 }
 
@@ -1081,7 +1130,10 @@ export async function removeMade(io) {
         const ticket={}
         removalSteps.set(ticket,{store:io.store,item,op:op==='off'?'switch off':'delete made'})
         try {await io.remove(op,structuredClone(item),ticket)}
-        catch {throw new Refusal('REMOVAL_INTERRUPTED')}
+        catch(e) {
+          if(e instanceof Refusal&&['ROUTE_NO_SWITCH','ROUTE_CLOSED','SENT_UNCONFIRMED'].includes(e.code)) throw e
+          throw new Refusal('REMOVAL_INTERRUPTED')
+        }
         finally {removalSteps.delete(ticket)}
       }
       const folder=['profile','build','tools'].includes(item.kind)
@@ -1118,20 +1170,43 @@ export function structure(name,text) {
   const code=node=>text.slice(node.start,node.end)
   let ast
   try {ast=parseAst(text)}catch{return [1]}
-  function walk(n,owner='') {
+  function walk(n,owner='',parent) {
     if(!n||typeof n!=='object') return
+    if(Array.isArray(n)) {for(const item of n) walk(item,owner,parent);return}
     if(n.type==='FunctionDeclaration') owner=n.id.name
     if(n.type==='Property'&&n.method) owner=n.key.name
     const reject=()=>bad.add(text.slice(0,n.start).split('\n').length)
+    if(n.type==='CallExpression'&&['liveIO','browserSource'].includes(n.callee.name)&&
+      !(name==='limits-live.mjs'&&(owner==='command'&&code(n)==='liveIO(diskInputs(store),profiles)'||
+        owner==='liveIO'&&code(n)==='browserSource(disk,profiles)'))) reject()
     if(n.type==='Identifier'&&['sessionStorage','localStorage','indexedDB'].includes(n.name)) reject()
     if(n.type==='ImportDeclaration'||n.type==='ImportExpression') {
       const from=n.source.value
-      if(typeof from!=='string'||!/^(?:node:util|\.\.?\/[-\w]+\.mjs)$/.test(from)&&
+      if(typeof from!=='string'||/standin|fixture|rehearsal|\.test\./.test(from)||!/^(?:node:util|\.\.?\/[-\w]+\.mjs)$/.test(from)&&
         !(adapter&&from==='@microsoft/power-apps/app')&&
         !(guard&&['node:net','node:path','playwright','rolldown/parseAst'].includes(from))) reject()
     }
     if(n.type==='MemberExpression') {
       const key=n.computed?n.property.value:n.property.name
+      const receiver=code(n.object)
+      const browserMember=/^(?:page|maker|context|dataPage|locator|button|p\.data|action\.source)$|\.(?:maker|player|page)$|\.(?:context|locator|getByRole|page)\(.*\)$/.test(receiver)||
+        guard&&owner==='attach'&&receiver==='c'
+      if(browserMember) {
+        const reads=['url','title','locator','getByRole','count','innerText','isVisible','isEnabled','textContent','getAttribute','mainFrame']
+        const allowed=guard?{attach:['on','route','routeWebSocket','newCDPSession','pages','addInitScript'],
+          watch:['on'],openProfile:['pages','close'],fail:['close'],act:['context'],route:['goto']}:
+          live?{ask:['context','newPage','waitForResponse','goto'],observe:['context'],letterOf:['context'],
+            outline:['evaluateAll'],signPage:['context','newPage','close','goto'],database:['goto','evaluate'],
+            submit:['evaluate','click'],play:['context','newPage','goto'],openWork:['goto'],observePages:['goto'],
+            classify:['environment','organisation','accounts','ledger','names']}:
+          {opened:['app','commit'],V1:['rows','next','status'],mount:['start','interrupt'],run:['call'],boot:['interrupt']}
+        const called=parent?.type==='CallExpression'&&parent.callee===n
+        const field=live&&owner==='classify'||!guard&&!live&&['opened','V1'].includes(owner)
+        const callback=name==='driver.mjs'&&owner==='mount'&&code(parent)==='session.onInterrupt(page.interrupt)'||
+          name==='live.mjs'&&owner==='boot'&&code(parent)==="globalThis.addEventListener('pagehide',page.interrupt)"
+        const probe=guard&&owner==='attach'&&receiver==='c'&&['newCDPSession','addInitScript'].includes(key)
+        if(n.computed||!reads.includes(key)&&!(allowed[owner]?.includes(key)&&(called||field||callback||probe))) reject()
+      }
       if(['cookies','storageState','addCookies','localStorage','sessionStorage','cookie','sendBeacon','requestSubmit'].includes(key)) reject()
       if(['route','routeWebSocket'].includes(key)&&!(guard&&owner==='attach'&&code(n.object)==='c')&&
         !(key==='route'&&['answer(io)','gate','previous','row','options'].includes(code(n.object)))) reject()
@@ -1139,7 +1214,7 @@ export function structure(name,text) {
       if(['click','fill','press','evaluate','evaluateAll','goto','fetch'].includes(key)) {
         const allowed=guard&&owner==='route'&&['handler.fetch','page.goto'].includes(code(n))||
           live&&({outline:['evaluateAll'],database:['goto','evaluate'],ask:['goto'],submit:['evaluate','click'],
-            openWork:['goto'],play:['goto','evaluate'],pageStep:['click','evaluate']})[owner]?.includes(key)
+            openWork:['goto'],signPage:['goto'],observePages:['goto'],play:['goto','evaluate'],pageStep:['click','evaluate']})[owner]?.includes(key)
         if(!allowed) reject()
       }
       if(!adapter&&/Service$/.test(code(n.object))) reject()
@@ -1149,7 +1224,7 @@ export function structure(name,text) {
     if(n.type==='CallExpression'&&['fetch','eval','require'].includes(n.callee.name)&&
       !(live&&n.callee.name==='fetch'&&['database','submit'].includes(owner))) reject()
     if(n.type==='NewExpression'&&['WebSocket','XMLHttpRequest','Function','Worker','EventSource'].includes(code(n.callee))) reject()
-    for(const child of Object.values(n)) walk(child,owner)
+    for(const child of Object.values(n)) walk(child,owner,n)
   }
   walk(ast)
   return [...bad].sort((a,b)=>a-b)

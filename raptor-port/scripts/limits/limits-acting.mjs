@@ -53,7 +53,13 @@ export function removalReady(io,kind,item) {
   if(routeGate(io)==='documented'&&rows[op]?.method==='DELETE') return op
   if(Object.hasOwn(pageRows,op)&&pageRows[op].method==='DELETE') return op
   const manual=io.store.get('procedure:'+kind)
+  if(valid(manual)&&manual.tool?.operation===op&&manual.tool.help&&
+    Array.isArray(manual.tool.command)&&manual.tool.command.length&&
+    manual.tool.command.every(x=>typeof x==='string'&&x.trim())) return manual
   need(written(manual),ready)
+  const exists=(io.store.get('ledger')??[]).some(x=>!x.removed&&
+    (x.kind===kind||kind==='sharing'&&x.kind==='app'))
+  if(exists) need(manual.who==='owner'&&valid(manual.captureUnreadable),ready)
   return manual
 }
 export function retryProof(ledger,t) {
@@ -176,6 +182,11 @@ export function practiceRecord(table,raw,pins) {
 export function practiceReply(op,answer,table,pins,id) {
   form(typeof answer?.success==='boolean')
   if(!answer.success) {
+    if(['grouped save','start flow'].includes(op)&&answer.error?.status===400&&
+      answer.error.code==='StringLengthTooLong'&&answer.error.field==='talon_title')
+      return {status:'validation',code:answer.error.code}
+    if(['grouped save','start flow'].includes(op)&&answer.error?.status===400)
+      return {status:'unrelated'}
     const status=({'403':'privilege','404':'missing','409':'duplicate','412':'stale'})[answer.error?.status]
     form(status&&typeof answer.error?.status==='number')
     if(status==='missing'&&op==='read') return {status:'success',id,row:null}
@@ -228,7 +239,7 @@ export function practicePage(start,confirm) {
 export function practiceDriver(io,port) {
   const {store,pages}=io
   let key='G1',serial=0,rate=0,volume=0,physical,parent
-  const active={},queues={},messages=[]
+  const active={},queues={},messages=[],dispatched={}
   const pins=()=>current(io)
   const ledger=()=>store.get('ledger')??[]
   const fixture=(table,owner)=>ledger().find(x=>x.kind==='row'&&x.name===table&&
@@ -246,12 +257,16 @@ export function practiceDriver(io,port) {
     const run=async()=>{
       need(!active[a],'REQUEST')
       active[a]=t
+      delete dispatched[a]
       try {
         const command=practiceCommand(op,t,pins())
         const result=await port.step(a,op,t,command)
         if(t.capture) return result
         if(t.dropReplyOnce) return {status:'lost'}
-        return practiceReply(op,result,rows[0].table,pins(),rows[0].id)
+        const trial=key==='C2'&&op==='create'&&rows[0].data.title==='chosen'
+        const reply=practiceReply(op,result,rows[0].table,pins(),trial?undefined:rows[0].id)
+        if(dispatched[a]!==undefined) reply.sentAt=dispatched[a]
+        return reply
       } finally {delete active[a]}
     }
     // A page may have just one declared operation. Independent profiles
@@ -275,7 +290,12 @@ export function practiceDriver(io,port) {
     return result
   }
   const scanPage=(a,table,prefix,skipToken,view)=>{
-    const filter="startswith(talon_title,'"+prefix.replaceAll("'","''")+"')"
+    const title=n=>'seed '+String(n).padStart(5,'0')
+    let filter="startswith(talon_title,'"+prefix.replaceAll("'","''")+"')"
+    if(view==='week') filter+=" and endswith(talon_title,' week')"
+    if(view==='grid') filter+=" and talon_title lt '"+title(100)+"'"
+    if(view==='history') filter+=" and talon_title ge '"+title(volume-50)+"'"
+    if(view==='search') filter="startswith(talon_title,'"+title(volume-1)+"')"
     const options={filter,maxPageSize:2000,...(skipToken?{skipToken}:{}),
       ...(view?{orderBy:['talon_title '+(view==='history'?'desc':'asc')]}:{})}
     return step(a,'scan',[{action:'scan',table}],{options})
@@ -368,7 +388,7 @@ export function practiceDriver(io,port) {
     flowsOff(ledger(),(await io.inventoryNow()).flow)
     io.seeding=true
     try {
-      const batch=Array.from({length:size-volume},(_,i)=>create(item,'seed '+String(volume+i).padStart(5,'0'),
+      const batch=Array.from({length:size-volume},(_,i)=>create(item,'seed '+String(volume+i).padStart(5,'0')+((volume+i)%730<7?' week':''),
         {index:volume+i,date:(volume+i)%730}))
       const r=await step('A','seed rows',batch)
       need(r.status==='success'&&r.ids.length===batch.length,'ROW')
@@ -386,16 +406,15 @@ export function practiceDriver(io,port) {
       },
       async pageOf(view,token) {
         const r=await scanPage('B',item,'seed ',token,view)
-        if(view==='week'&&r.rows) r.rows=r.rows.filter(x=>x.data.date<7)
         return r
       },
       async interrupt(a){pages[a].interrupt();await reopen(a)},
       async burst(commands){
         const saved=[]
         for(const r of commands) saved.push((await write('B',r)).row)
-        messages.push(...await port.messages(151))
         return saved
       },
+      async deliver(){messages.push(...await port.messages(151))},
       time:port.time,
       dateIn(zone){
         // T1 asks for three dates together. Each observation checks
@@ -412,7 +431,7 @@ export function practiceDriver(io,port) {
       compareFlow:port.compareFlow,compareSave:(a,r)=>grouped(a,[r],'flow')}
   }
   let race
-  return {active:a=>active[a],fixtures,verifyFixtures,probe,api,
+  return {noteDispatch:a=>{dispatched[a]=io.now()},active:a=>active[a],fixtures,verifyFixtures,probe,api,
     racing:a=>race?.includes(a),
     raceRelease:(letters,fire)=>store.lock(async()=>{
       need(!race&&['C1','C2','K1'].includes(key)&&[...letters].sort().join('')==='BC','RACE_ACCOUNTS')

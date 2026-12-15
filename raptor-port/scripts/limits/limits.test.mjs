@@ -379,6 +379,20 @@ test('S14 all sends use the fresh checks in order',async () => {
     }
   }
 })
+test('408 generated table and identity services have the names and calls used by the adapter',async()=>{
+  const w=await staged('add-identity-query')
+  for(const name of ['Talon_days','Talon_items','Talon_events','WhoAmI']) {
+    const code=w.files['generated/services/'+name+'Service.ts']
+    assert.ok(code?.includes('export class '+name+'Service {'),name)
+    assert.ok(code.includes('Promise<IOperationResult<'))
+    if(name!=='WhoAmI') {
+      assert.ok(code.includes('retrieveMultipleRecordsAsync<'+name+'>('))
+      assert.ok(code.includes("Omit<"+name+", '"+name.slice(0,-1).toLowerCase()+"id'>"))
+    }
+    for(const method of name==='WhoAmI'?['WhoAmI']:['create','update','delete','get','getAll'])
+      assert.ok(code.includes('public static async '+method+'('))
+  }
+})
 test('S16 altered outside description cannot be approved',async () => {
   const w = await staged('add-identity-query')
   w.files['descriptions/WhoAmI.json'] = '{"name":"other"}'
@@ -387,7 +401,7 @@ test('S16 altered outside description cannot be approved',async () => {
 })
 test('S16 an extra table inside an expected file',async () => {
   const w = await staged('bring-in')
-  w.after = () => { w.files['generated/talon_item.ts'] += ' talon_fourth' }
+  w.after = () => { w.files['generated/services/Talon_itemsService.ts'] += ' talon_fourth' }
   await fail(w,['add-table','talon_item'],'GENERATED','extra table accepted')
 })
 test('S16 reviewed commit does not match bytes',async () => {

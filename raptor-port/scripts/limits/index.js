@@ -11,3 +11,8 @@ require('./fable-proofs.test.mjs')
 require('./fable-controls.test.mjs')
 require('./limits-live.test.mjs')
 require('./limits-acting.test.mjs')
+
+require('./opus-read-408.test.mjs')
+require('./security-read-408.test.mjs')
+require('./astra-read-408.test.mjs')
+require('./fable-read-408.test.mjs')

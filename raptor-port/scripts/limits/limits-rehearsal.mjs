@@ -1,3 +1,4 @@
+import {beforeKey} from './limits-guard-live.mjs'
 // Offline only. The browser and the publishing program share the same
 // fictional environment. Only the approval inbox uses a temporary disk.
 import {mkdtempSync,mkdirSync,writeFileSync} from 'node:fs'
@@ -7,7 +8,7 @@ import assert from 'node:assert/strict'
 import {id,app,trial,pair,tables} from './fixtures.mjs'
 import {sample,prepare,answers,mark} from './limits-live-standin.mjs'
 import {encodeFlow} from './limits-flows.mjs'
-import {liveReads} from './limits-live.mjs'
+import {liveReads,proposalFor} from './limits-live.mjs'
 import {privateStore} from './limits-local.mjs'
 import {current,fingerprint,need,Refusal} from './limits-lib.mjs'
 import {removalOrder,practiceCommand} from './limits-acting.mjs'
@@ -21,7 +22,7 @@ export async function readings(w,assigned) {
   hosts.hosts=hosts.hosts.map(h=>h.origin==='https://maker.invalid'?{...h,changes:true}:h)
   w.store.put('hosts',hosts)
   w.store.put('lists',{...w.store.get('lists'),hosts:mark(hosts)})
-  w.store.put('cBefore',{settings:fingerprint(trial),added:false})
+  w.store.put('cBefore',{settings:beforeKey(trial),added:false})
   const priv=(table,i)=>id(100+tables.indexOf(table)*10+i)
   fake.ask=(letter,name,request,s)=>{
     const actor=['B','C'].find(x=>pair(x).user===s?.user)
@@ -73,6 +74,7 @@ export function rehearsal(path,gate,manual) {
   const given=join(folder,'approvals','given')
   mkdirSync(given,{recursive:true})
   return {
+    dropId:true,compareNeeded:true,
     async bind(w,assigned) {
       for(const fn of ['get','put']) {
         const memory=w.store[fn].bind(w.store)
@@ -81,6 +83,8 @@ export function rehearsal(path,gate,manual) {
           return /^(given|pending|used):/.test(k)?disk[fn](k,...args):memory(k,...args)
         }
       }
+      const entries=w.store.entries
+      w.store.entries=kind=>kind==='used'?disk.entries(kind):entries(kind)
       w.store.put('route',gate)
       for(const k of ['app','sharing','connection']) w.store.put('procedure:'+k,manual)
       w.store.put('procedure:kit-batch',{...manual,partial:removalOrder,toldHim:{date:manual.date,message:'All five may require manual removal.'},
@@ -92,6 +96,10 @@ export function rehearsal(path,gate,manual) {
       // grant just the named actor, table and operation. No other
       // method, host, account or field can match the wire comparison.
       w.reviewedRow=(a,op,t)=>{
+        if(!t.rows&&a==='A'&&t.name==='Talon C3'&&['make flow','switch on','switch off','edit flow'].includes(op))
+          return {request:(target,pins)=>({method:'POST',
+            url:'https://maker.invalid/environments/'+pins.destination.environment+'/flow',
+            headers:{'content-type':'application/json'},body:JSON.stringify({op,target})})}
         const [r]=t.rows
         const table=op==='grouped save'?day:r.table
         const key=op==='start flow'?'start '+t.try:
@@ -180,7 +188,7 @@ export function rehearsal(path,gate,manual) {
         const waiting=w.store.get('driver').waiting
         stops.push(waiting.name)
         assert.ok(w.live.flow.every(f=>!f.on))
-        const digest=fingerprint({kind:'capture',value:waiting})
+        const digest=fingerprint(proposalFor(w,'capture',waiting))
         assert.ok(disk.get('pending:'+digest))
         assert.equal((await run()).code,'AWAIT_READ')
         writeFileSync(join(given,digest+'.json'),JSON.stringify({digest,by:'Opus',date:'2026-12-15'}),{flag:'wx'})
@@ -207,6 +215,10 @@ export function rehearsal(path,gate,manual) {
         ['B',item,'read','C'],['B',item,'change','C'],['B',item,'create','B'])
       assert.deepEqual(probes,expected)
       assert.equal(w.store.get('limit:C3')?.offStart,path==='publish'?true:undefined)
+      assert.equal(result.results.find(x=>x.id==='C1').observations.code,'C1_FLOW_NOT_READY')
+      assert.equal(result.results.find(x=>x.id==='C2').observations.substitution,'confirmed')
+      assert.ok(ledger().some(x=>x.kind==='row'&&x.try==='C2'))
+      assert.equal(result.results.find(x=>x.id==='M1').observations.burst,'not tested')
       const c4=result.results.find(x=>x.id==='C4').observations
       assert.deepEqual(c4.physicalDelete,['lost','missing','missing'])
       assert.equal(c4.changeRetry,'TARGET_GONE')

@@ -64,7 +64,7 @@ test('S408-4 the live entry has a guarded step for his sign-in',()=>{
 // LOW. The guard deletes WebTransport from the page's main world only. A
 // dedicated worker, which the guard allows, still has it; WebTransport (HTTP/3)
 // is not seen by the context route.
-test('S408-5 no WebTransport constructor inside a dedicated worker of a guarded page',async t=>{
+test('S408-5 no WebTransport constructor inside a dedicated worker of a guarded page or the context closes',{timeout:12000},async t=>{
   const s=createServer((_,res)=>{res.setHeader('content-type','text/html');res.end('<p>ok</p>')})
   s.listen(0,'127.0.0.1')
   await once(s,'listening')
@@ -87,7 +87,17 @@ test('S408-5 no WebTransport constructor inside a dedicated worker of a guarded 
   }))
   const inPage=await page.evaluate(()=>typeof WebTransport)
   assert.equal(inPage,'undefined')
-  assert.equal(inWorker,'undefined','a dedicated worker can still open WebTransport outside the route')
+  assert.ok(options.args.includes('--disable-features=WebTransport'))
+  if(inWorker!=='undefined') {
+    const live=await b.newContext(options),p=await live.newPage()
+    const attached=guard({standIn:true,hosts:{maker:origin},store:{get:()=>undefined},evidence:()=>{}},'A')
+    await attached.attach(live)
+    const closed=once(live,'close')
+    await p.evaluate(()=>{new Worker(URL.createObjectURL(new Blob(['postMessage(typeof WebTransport)'])))})
+      .catch(()=>{})
+    await closed
+    assert.equal(attached.reason(),'UNROUTED')
+  }
 })
 
 // MEDIUM (a reading of D4100, for the Opus chat). His "A" replaced clicking for

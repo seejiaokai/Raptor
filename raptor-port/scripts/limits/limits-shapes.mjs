@@ -131,18 +131,21 @@ export function matchRequest(name,slots,wire) {
   need(equal(expected,wire),'REQUEST')
   return true
 }
-export function readersFor(part) {
-  const readers=['Opus','Astra']
-  for(const item of part) {
-    const keys=Object.keys(item).filter(k=>k!=='label')
-    if(keys.length===1&&typeof item[keys[0]]==='string'&&
-      (keys[0]==='fixture'||keys[0]==='refit'||keys[0]==='readForm'&&Object.hasOwn(rows,item.readForm)&&
-        rows[item.readForm].method==='GET')) continue
-    if(!readers.includes('Fable')) readers.push('Fable')
-    if(keys.length===2&&tables.includes(item.table)&&['create','change','delete','grouped save'].includes(item.operation)) continue
-    return [...readers,'security']
+export function readersFor(before,after) {
+  const ordinary=['Opus','Astra'],practice=[...ordinary,'Fable'],full=[...practice,'security']
+  if(!before?.pageRows||!after?.pageRows||!equal(before.hosts,after.hosts)||
+    !equal(before.vocabulary,after.vocabulary)) return full
+  let result=ordinary
+  for(const key of new Set([...Object.keys(before.pageRows),...Object.keys(after.pageRows)])) {
+    const a=before.pageRows[key],b=after.pageRows[key]
+    if(equal(a,b)) continue
+    if(a?.method==='GET'&&b?.method==='GET'&&equal({...a,form:null,fixture:null},{...b,form:null,fixture:null})) continue
+    if(![a,b].filter(Boolean).every(row=>tables.includes(row.table)&&
+      ['create','change','delete','grouped save'].includes(row.operation)&&
+      Object.keys(row).every(k=>['operation','table','fixture','body','slots','evidence'].includes(k)))) return full
+    result=practice
   }
-  return readers
+  return result
 }
 
 // Page operations enter this table only in a reviewed observation part.
@@ -152,6 +155,10 @@ export const pageRows=Object.freeze({})
 export function documentedReply(name,origin,reply) {
   const row=Object.hasOwn(rows,name)&&rows[name]
   need(row&&row.method!=='GET','NO_SHAPE')
+  const error=reply?.body?.error
+  if(Number.isInteger(reply?.status)&&reply.status>=400&&reply.status<500&&
+    typeof error?.code==='string'&&error.code.trim()&&typeof error.message==='string'&&error.message.trim())
+    need(false,'ROUTE_NO_SWITCH')
   need(reply?.status===204&&reply.body===null&&reply.headers,'FORM')
   const field=Object.keys(reply.headers).filter(k=>k.toLowerCase()==='odata-entityid')
   if(!row.created) {

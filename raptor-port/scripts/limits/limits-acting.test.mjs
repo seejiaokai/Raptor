@@ -31,7 +31,7 @@ const setup=async (path='publish')=>{
   for(const op of ['init','bring-in']) assert.equal((await w.command(op)).code,'OK')
   return w
 }
-const manual=()=>({by:'Opus',date:'2026-12-15',who:'owner',steps:['Select the test entry and remove it.']})
+const manual=()=>({by:'Opus',date:'2026-12-15',who:'owner',captureUnreadable:{by:'Opus',date:'2026-12-15'},steps:['Select the test entry and remove it.']})
 async function give(w) {
   const put=w.store.put.bind(w.store)
   let hash
@@ -255,6 +255,24 @@ test('S19 refit changes only the reviewed adapter before approval',async()=>{
   assert.equal((await w.command('refit')).code,'NOT_APPROVED')
 })
 const inventory=w=>({app:w.inventory,table:[],role:[],flow:[],connection:[],publisher:[],solution:[],plugin:[],sharing:[]})
+for(const code of ['ROUTE_NO_SWITCH','SENT_UNCONFIRMED']) test('408 removal preserves '+code,async()=>{
+  const w=await setup()
+  const role={kind:'role',name:'Talon own',id:id(62),operation:'make role'}
+  w.store.put('ledger',[role])
+  w.inventoryNow=()=>({...inventory(w),role:[role]})
+  const status=code==='ROUTE_NO_SWITCH'?'STOPPED':'FAILED'
+  w.remove=()=>{throw Object.assign(new Refusal(code),{status})}
+  await assert.rejects(removeMade(w),{code,status})
+  assert.equal(w.store.get('removal').status,'started')
+})
+test('408 a contradictory record is named even if caught by the sender',async()=>{
+  const fresh=prepare(world())
+  await approve(fresh)
+  fresh.liveReads=true
+  fresh.store.put('route',gateRecord('A','clicking'))
+  assert.equal((await fresh.command('init')).code,'ROUTE_CLOSED')
+  assert.match(fresh.logs.at(-1),/contradict/)
+})
 test('D18 interrupted profile cleanup and a Windows entry still present',async()=>{
   const w=await setup()
   const local=[{kind:'windows',name:'A',id:pair('A').directory,operation:'signin'},

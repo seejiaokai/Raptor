@@ -20,8 +20,49 @@ const query = 'WhoAmI'
 const pinFile='generated/pins.mjs'
 const additions = [...tables,query]
 const callable = ['C1','C3']
-const expected = Object.fromEntries([...tables,...callable].map(t => [t,['generated/'+t+'.ts']]))
-expected[query] = ['generated/WhoAmI.ts','descriptions/WhoAmI.json']
+// The adapter imports only these six named exports. Recognise one narrow
+// offline service form. Extra statements and unreviewed variants stop here.
+const models={talon_day:'Talon_days',talon_item:'Talon_items',talon_event:'Talon_events',
+  WhoAmI:'WhoAmI',C1:'TalonC1',C3:'TalonC3'}
+const expected=Object.fromEntries(Object.entries(models).map(([a,name])=>
+  [a,['generated/services/'+name+'Service.ts']]))
+expected[query].push('descriptions/WhoAmI.json')
+export function serviceSource(a,ref) {
+  const model=models[a],service=model+'Service',source=service+'.dataSourceName'
+  const imports=["import { dataSourcesInfo } from '../../.power/appschemas/dataSourcesInfo';",
+    "import { getClient } from '@microsoft/power-apps/data';",
+    "import type { IOperationResult } from '@microsoft/power-apps/data';"]
+  const methods=[]
+  const method=(name,args,result,operation,params)=>methods.push('',
+    '  public static async '+name+'('+args+'): Promise<IOperationResult<'+result+'>> {',
+    '    const result = await '+service+'.client.'+operation+'(',
+    ...params.map((v,i)=>'      '+v+(i<params.length-1?',':'')),
+    '    );','    return result;','  }')
+  if(tables.includes(a)) {
+    imports.push("import type { IGetOptions, IGetAllOptions } from '../models/CommonModels';",
+      "import type { "+model+" } from '../models/"+model+"Model';")
+    const insert="Omit<"+model+", '"+a+"id'>",update='Partial<'+insert+'>'
+    method('create','record: '+insert,model,'createRecordAsync<'+insert+', '+model+'>',[source,'record'])
+    method('update','id: string, changedFields: '+update,model,'updateRecordAsync<'+update+', '+model+'>',
+      [source,'id','changedFields'])
+    methods.push('','  public static async delete(id: string): Promise<IOperationResult<void>> {',
+      '    const result = await '+service+'.client.deleteRecordAsync(',
+      '      '+source+',','      id);','    return result;','  }')
+    method('get','id: string, options?: IGetOptions',model,'retrieveRecordAsync<'+model+'>',[source,'id','options'])
+    method('getAll','options?: IGetAllOptions',model+'[]','retrieveMultipleRecordsAsync<'+model+'>',[source,'options'])
+  } else if(a===query) {
+    method('WhoAmI','','unknown','executeAsync<void, unknown>',
+      ["{ dataverseRequest: { action: 'customapi', parameters: { operationName: 'WhoAmI', tableName: "+source+' } } }'])
+  } else {
+    need(callable.includes(a)&&GUID.test(ref),'GENERATED')
+    methods.push('  // reviewed flow '+Buffer.from(digest(ref),'hex').toString('base64url'))
+    method('Run','params: { text: string }','unknown','executeAsync<{ text: string }, unknown>',
+      ["{ connectorOperation: { tableName: "+source+", operationName: 'Run', parameters: params } }"])
+  }
+  return [...imports.sort(),'','export class '+service+' {',
+    "  private static readonly dataSourceName = '"+model.toLowerCase()+"';",'',
+    '  private static readonly client = getClient(dataSourcesInfo);',...methods,'}',''].join('\n')
+}
 const hashFiles = files => fingerprint(Object.entries(files).sort().map(([name,data]) => [name,digest(data)]))
 const bytes = value => typeof value === 'string' ? value : new TextDecoder('utf8',{ fatal:true }).decode(value)
 const flatId = v => canonical(v).replace(/[.{}-]/g,'')
@@ -220,16 +261,10 @@ function generated(io,s,files,pins) {
     // narrow shapes must be extended from reviewed made-up captures when
     // the generator first runs. Unknown code cannot earn approval.
     const text = canonical(raw)
-    if(callable.includes(a)) {
-      const ref=flowId(io,a)
-      need(ref===s.flows?.[a]&&raw==='export const flow = "'+Buffer.from(digest(ref),'hex').toString('base64url')+'"','GENERATED')
-      check[name]=raw
-      continue
-    }
-    const declaration = a === query ? 'action' : 'table'
-    const body = name.endsWith('.json') ? JSON.stringify({ name:a }) : 'export const '+declaration+' = "'+a+'"'
-    need(raw === body || raw === body+'\n// '+pins.destination.url,'GENERATED')
-    need(raw.includes(a) && [...raw.matchAll(/\btalon_\w+/gi)].every(m => s.added.includes(m[0])),'GENERATED')
+    const ref=callable.includes(a)?flowId(io,a):undefined
+    if(ref) need(ref===s.flows?.[a],'GENERATED')
+    const body=name.endsWith('.json')?JSON.stringify({name:a}):serviceSource(a,ref)
+    need(raw===body||!ref&&raw===body+'\n// '+pins.destination.url,'GENERATED')
     // Only the bound origin is permitted in private generated material.
     // It gets no exception at all in the served build.
     const stripped = text.replaceAll(canonical(pins.destination.url),'')
@@ -675,7 +710,7 @@ async function execute(io,cmd,ctx) {
 }
 
 export async function run(argv,io) {
-  let status = 'DONE', code = 'OK', letter = 'A'
+  let status = 'DONE', code = 'OK', letter = 'A', notice = ''
   const ctx = { started:false, privateValues:[] }
   try {
     const cmd = argsOf(argv)
@@ -694,10 +729,11 @@ export async function run(argv,io) {
     })
   } catch (e) {
     code = e instanceof Refusal || e?.code === 'LOCKED' ? e.code : 'INTERNAL'
+    if(code==='ROUTE_CLOSED'&&e.line) notice=' The route record is incomplete or contradicts the answer.'
     status = ctx.started || (argv?.[0] === 'reconcile' && code === 'APP_DELTA') ? 'FAILED' : 'STOPPED'
     try { io.save(privateNote(e?.message,ctx.privateValues)) } catch { code = 'INTERNAL' }
   }
-  io.log(outcome(status,code,letter,0))
+  io.log(outcome(status,code,letter,0)+notice)
   return { status,code }
 }
 

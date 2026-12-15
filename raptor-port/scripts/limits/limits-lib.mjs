@@ -266,12 +266,14 @@ export function recordLocal(io,item) {
   } else remember(io,[item])
 }
 
+export const connectionId=id=>typeof id==='string'&&(GUID.test(id)||
+  /^(?:[a-f0-9]{32}|shared-(?:teams|commondataserviceforapps)-[a-f0-9]{32})$/.test(id))
 export function checkedInventory(raw,onlyApps=false) {
   const copy=structuredClone(raw)
   for(const key of onlyApps?['app']:groups) {
     const code=onlyApps?'APP_DELTA':'INVENTORY'
     const set=copy?.[key]
-    need(Array.isArray(set) && set.every(x=>typeof x?.id==='string' && GUID.test(x.id) && typeof x.name==='string' && x.name.trim()
+    need(Array.isArray(set) && set.every(x=>typeof x?.id==='string' && (key==='connection'?connectionId(x.id):GUID.test(x.id)) && typeof x.name==='string' && x.name.trim()
       && (key!=='app'||(GUID.test(x.owner)&&x.version!=null&&x.modified!=null))
       && (key!=='flow'||typeof x.on==='boolean')),code)
     for(const x of set) x.id=x.id.toLowerCase()
