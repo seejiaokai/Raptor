@@ -340,7 +340,7 @@ describe('D4093 — FR3 and S32, one timeline across the Inputs page and the war
   const blocked = (words: string, press = globalUndo) => {
     const result = press()
     expect(result.ok).toBe(false)
-    expect(result.reason).toMatch(new RegExp('^' + words + ' on Tue 10 Feb after your action — it can’t be undone now\\.'))
+    expect(result.reason).toMatch(new RegExp('^' + words + ' for Tue 10 Feb after your action — it can’t be undone now\\.'))
     proof()
   }
   const refusedAlone = () => {
@@ -382,7 +382,7 @@ describe('D4093 — FR3 and S32, one timeline across the Inputs page and the war
       if (direction === 'Redo') expect(undoState().canRedo).toBe(true)
       const result = direction === 'Undo' ? globalUndo() : globalRedo()
       expect(result.ok).toBe(false)
-      expect(result.reason).toContain('Saber approved the bid on Tue 10 Feb after your action — it can’t be undone now.')
+      expect(result.reason).toContain('Saber approved the bid for Tue 10 Feb after your action — it can’t be undone now.')
       expect(bids()).toEqual([])
       expect(leaves()).toEqual(['LL'])
       if (direction === 'Redo') expect(undoState().canRedo).toBe(false)
@@ -394,7 +394,7 @@ describe('D4093 — FR3 and S32, one timeline across the Inputs page and the war
       saber()
       expect(placeApproved(one(p, tue), code).approved).toBe(1)
       hex()
-      const words = code === 'LL' ? 'Saber approved the bid on Tue 10 Feb' : 'Saber changed this'
+      const words = code === 'LL' ? 'Saber approved the bid for Tue 10 Feb' : 'Saber changed this'
       expect(globalUndo().reason).toContain(`${words} after your action — it can’t be undone now.`)
       expect(leaves()).toEqual([code])
     })
@@ -418,7 +418,7 @@ describe('D4093 — FR3 and S32, one timeline across the Inputs page and the war
       saber()
       expect(decideRequestById(p, tue, id, 'approved')).toBe(true)
       hex()
-      blocked('Ranger filed leave')
+      blocked('Ranger added leave')
       expect(leaves()).toEqual(['OL'])
     })
 
@@ -471,7 +471,7 @@ describe('D4093 — FR3 and S32, one timeline across the Inputs page and the war
       }
     }
     hex()
-    blocked(route === 'unknown' ? 'Leave was filed' : 'Ranger filed leave')
+    blocked(route === 'unknown' ? 'Leave was added' : 'Ranger added leave')
     expect(leaves()).toEqual(route === 'bid' ? [] : ['OL'])
     expect(bids()).toMatchObject(route === 'bid' ? [{ code: 'OL', state: 'pending' }] : [])
     expect(globalUndo().ok).toBe(true)
@@ -559,7 +559,7 @@ describe('D4093 — FR3 and S32, one timeline across the Inputs page and the war
     saber()
     expect(moveCells(one(p, mon), 1)).toBe('moved')
     hex()
-    blocked('Saber filed leave')
+    blocked('Saber added leave')
     expect(bidsAt(p, mon)).toEqual([])
     expect(leaves()).toEqual(approved ? ['OL'] : [])
     expect(bids()).toMatchObject(approved ? [] : [{ id, code: 'OL', state: 'pending' }])

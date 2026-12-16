@@ -154,11 +154,11 @@ function leaveConflictWords(date: string, { action, by }: LeaveWriter): LeaveCon
   const who = callsignOf(by)
   if (action === 'changed') return { by, text: changedByWords(who) }
   const what = {
-    filed: who ? `${who} filed leave` : 'Leave was filed',
+    filed: who ? `${who} added leave` : 'Leave was added',
     approved: who ? `${who} approved the bid` : 'The bid was approved',
     refused: who ? `${who} refused a bid` : 'A bid was refused',
   }[action]
-  return { by, text: `${what} on ${noticeDay(date)} after your action — it can’t be undone now.` }
+  return { by, text: `${what} for ${noticeDay(date)} after your action — it can’t be undone now.` }
 }
 
 const callsignOf = (pid?: string): string | undefined => pid ? PEOPLE[pid]?.cs : undefined

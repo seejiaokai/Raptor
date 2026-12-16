@@ -402,7 +402,7 @@ describe('fix D1', () => {
       admin('stiff')
       expect(setCell(p, day, '*OL')).toBe(true)
       admin('rocky')
-      expect(globalUndo().reason).toContain('Saber filed leave on Tue 10 Feb after your action — it can’t be undone now.')
+      expect(globalUndo().reason).toContain('Saber added leave for Tue 10 Feb after your action — it can’t be undone now.')
       expect(bidsAt(p, day)).toMatchObject([{ code: '*OL', state: 'pending' }])
       expect(ELOG.rows.some(r => r.date === day && r.lbl.includes('Ranger') && r.lbl.endsWith('refused'))).toBe(true)
       expect(noticesFor(p).map(noticeWords)).toContainEqual(expect.objectContaining({ what: 'LL (AM) refused', who: 'Hex' }))
