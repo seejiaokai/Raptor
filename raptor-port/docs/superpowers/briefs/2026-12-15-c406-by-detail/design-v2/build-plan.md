@@ -1,5 +1,9 @@
 # "N new" as A by detail — the build plan, revised (for Astra; his D4073, D4074, D4076, D4077, D4079, D4130–D4139, D4141–D4143, D4144, D4146–D4150, D4070)
 
+**Not yet taken in — D4151 (M1 "A", 16 Dec 26):** a calendar note reworded and dragged by the same person counts once
+on the day it is on now (the day it left counts the move away), as a meeting does (D4147); R40 narrowed. Not built from
+this plan until the next designer revises T-D25 and step 2.1 item 8 for it (chat 419's handoff, OWED (c)).
+
 **Revised 16 Dec 26 for his D4144 and D4146 to D4150** (a fresh Fable helper, for chat 419): he answered round 10 of
 his questions page "all as recommended". **D4144** (look only) — the note's words are `‹name› was on ‹days›`;
 **the hold on drawing the note is dropped — it is drawn in this build.** **D4146** (J2 "B") — a calendar note's

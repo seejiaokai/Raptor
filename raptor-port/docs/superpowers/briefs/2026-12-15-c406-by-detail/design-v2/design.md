@@ -169,6 +169,10 @@ width takes a second line under an item. Nothing was run.
   open now: only Fable's new readings R40 to R46 (§13) and the OIL-setting line's words (D4134). J2 is answered by
   D4146, the note's words by D4144, and every reading from R7 to R39 is his rule, replaced or not taken
   (D4147–D4150).
+- **Not yet taken in — D4151 (M1 "A", 16 Dec 26):** a calendar note reworded and dragged by the same person counts
+  once on the day it is on now, and the day it left counts the move away — the same as a meeting (D4147); it narrows
+  R40 (a note's wording and its move are no longer two counts when one person does both). The next designer takes it
+  into §2 row 15b, §3.1, §13 and the build plan (chat 419's handoff, OWED (c)).
 - The build order is new: every step ends building and green (`build-plan.md`).
 
 **What I opened for this revision:** the first design, its plan and brief; the three reads and their brief; the three
