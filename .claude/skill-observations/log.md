@@ -73,6 +73,32 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Suggested improvement:** In the clean-up step, keep the highest-numbered note in the live log (or write the next free number in its header) and have the numbering step read past both the log and the newest archive file.
 **Principle:** When a counter is derived from a store, any clean-up that moves items out of that store must leave the counter's maximum behind.
 
+### Observation 1388: Test fixtures built by a helper hid the real file's shape, so the fix missed the commonest case
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** chat 443, [RECORDS-MERGE-SAME-ADD] — the records settle step kept a skill note twice when both sides of a merge added it word for word (numbered past 1387, the highest on any open branch)
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** writing the failing test first — choosing the fixture
+
+**Issue:** The host wrote the failing tests first with the test file's own note builder, which always ends a note with a blank line. The real log ends with a single line end, so its last note differs from the same note placed mid-file by one blank line. Round 1's fix compared notes byte for byte and passed every test, yet in the commonest real shape (main's newest note is the log's last; the branch took it earlier and wrote more after it) the note was still kept twice. Two later blind readers each found it by first checking how the live file actually ends; a third round and a design rethink followed.
+**Suggested improvement:** In the skill's "write the failing test" step, add: before writing the fixture, open the real data the code will meet (its ending, line endings, the first and last records) and build at least one test from that exact shape, not only from the suite's helpers; name the shape in the test title.
+**Principle:** A test helper encodes one shape of the data; a fix that passes helper-built tests may still miss the shape real data has. Write at least one fixture from the real file's actual bytes, especially its edges.
+
+### Observation 1533: A guard's blind readers escalate into sabotage cases unless the brief states the threat model
+
+**Status:** OPEN
+**Date:** 2026-12-16
+**Session context:** Chat 442, a test guard that GitHub's split run loses no leg, share or browser file ([TEST-DIET]); three read rounds (numbered past 1532, the highest on the other open branches)
+**Skill:** requesting-code-review (and the project's reader briefs for checks and guards)
+**Type:** open-source
+**Phase/Area:** writing the reviewer's brief for a guard or check
+
+**Issue:** Each read round of a guard test found new ways round it, and by the second round half were sabotage-shaped (an env-conditional ignore that only fires in one CI job, a shell variable that remaps which part is planned, an early `exit 0`). The host had to decide scope after the fact, round by round, costing a round of reads each time. Separately, the host's own repro harness treated "returned a non-empty list" as "red", which made one misread case look caught until checked by hand.
+**Suggested improvement:** In a reviewer brief for any guard, state its threat model up front — "catches an honest edit that loses X; deliberate concealment is out of scope, and why (another check or review covers it)" — and ask readers to label each finding honest-edit or sabotage. In repro harnesses, assert the specific expected outcome (refused, or the named item present), never "any non-empty result".
+**Principle:** A guard has no natural stopping point for an adversarial reader; name what it defends against before the read, not after, and make each reproduction assert the exact outcome it claims.
+
 ### Observation 1392: Re-ask "is this design still worth its weight?" when fix rounds keep finding faults in the machinery itself
 
 **Status:** OPEN
@@ -151,7 +177,7 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Suggested improvement:** In the recording steps (DECISIONS.md head), before taking a number: also ask the live chats (one ListAgents message) and take the highest of branch search and their replies; and add a "renumbering your own new ruling" step — rename the row, fix every page citation, edit the map line by hand, commit with `Docs-guard-allow: D<old>` and a sentence saying whose the old number is.
 **Principle:** A counter shared by parallel writers needs a claim step that reaches unpushed claims, and a documented undo for when two claims collide.
 
-### Observation 1533: A builder's sandbox makes some tests fail falsely — the order must say so, and the host reruns outside
+### Observation 1535: A builder's sandbox makes some tests fail falsely — the order must say so, and the host reruns outside
 
 **Status:** OPEN
 **Date:** 16 Dec 26

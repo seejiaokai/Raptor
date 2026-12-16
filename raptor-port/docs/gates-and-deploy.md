@@ -398,8 +398,12 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
 - **Bringing `main` in: the settle step for the record files** ([MERGE-ONCE-RECORDS], 8 Nov 26, his D1930). After
   `git merge --no-commit --no-ff origin/main`, clashed or not, `node raptor-port/scripts/records-merge.mjs` settles
   `HANDOFF.md` block by block, the skill log note by note (a number both sides used renumbered on this branch's side —
-  its heading only, never a citation, each citing line listed by file and line; a day heading added, removed, reworded
-  or moved on either side, or a code block that never closes, leaves the whole log), and in the walk ledger, the file
+  its heading only, never a citation, each citing line listed by file and line; a note both sides added word for word —
+  its trailing blank lines aside — kept once, under main's number, a line citing this branch's old number listed
+  ([RECORDS-MERGE-SAME-ADD], 16 Dec 26); a day heading added, removed, reworded or moved on either side, a code block
+  that never closes, such a shared note at a different place on each side or in a different order, or one note added
+  twice on one side, leaves the whole log — a log git merged with no clash is not read, so a note both sides added
+  there can still stand twice, [RECORDS-MERGE-READS-443]), and in the walk ledger, the file
   map, the backlog and the two archives the places where both sides only added text that cannot be confused — at an
   entry's boundary, no line the two share, no heading, no table head, no indented first line, whole rows, list items or
   paragraphs (rounds 3 and 4 of its reads: fewer settled, never silently wrong). It
