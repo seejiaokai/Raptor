@@ -55,3 +55,12 @@ until he has chosen.
     to new? We can use symbols, words, up to you."* — a fresh Fable designer asked; his "scroll marks it seen" question
     reopens the standing rule that opening or reading marks nothing (D172 and the No hand-over button line) — not yet a
     choice. The history question (12) is still unanswered.
+14. Fable's answer (`2026-12-17-draft-count-r1-read-button-fable.md`), put to him: scrolling should not mark seen; the
+    button "● Mark seen" opening "New on Tuesday" with "Mark 2 as seen"; Astra draws it as R1, with R2 (where the gold
+    dot sits on "N pending") and R3 (scroll counts as seen?).
+15. He asked: *"person's current name rather than the name they had at the time what do u mean"* — told, with a
+    picture: a renamed callsign shows its new name on old history lines today; his 3 Nov ruling keeps the name at the
+    time; filed for the database step.
+16. *"astra what if u want to focus on what affects the schedule only because u are mainly planning the schedule
+    right? to see the history. what do u think can be segregated?"* — a question, not yet a choice; Astra asked
+    (`D:/raptor-work/451/seg-ask.md`).
