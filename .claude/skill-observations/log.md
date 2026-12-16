@@ -283,3 +283,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** A fresh reader rightly asked for NARROWED and READING ANSWERED notes on four older rows. Once written, the document check demanded the new numbers beside the old one on nine more page lines (about 80 bytes past a page's hard size limit, already raised once that round), and it refused the reading note until it took the set form `**READING, ANSWERED BY D<n> (<date>): ...**`. The rule writer had been told neither, so it took a third round. (Renumbered from 1382 to 1391 at merge, past 1390 on all checked branches. The 16 Dec archive already has a different 1382.)
 **Suggested improvement:** In the order to the rule writer, before any mark: list the page lines that cite the ruling being marked (grep the page for its number), say each will take the new number, budget those bytes, and give the exact mark formats from DECISIONS.md step 2 and "A reading".
 **Principle:** A record that cascades by rule (a mark forcing citations elsewhere) should be sized and shaped before the first write, not discovered from the check afterwards.
+
+### Observation 1398: The handoff's "changes you did not make" test always fires in a lean chat folder
+
+**Status:** OPEN
+**Date:** 2026-12-16
+**Session context:** Chat 448, picking up chat 438's handoff (draft-count round 12 rulings). Numbered past 1397, the highest on the other open branches.
+**Skill:** session-handoff
+**Type:** internal
+**Phase/Area:** The ready-to-paste opening line — its "where are you" check
+
+**Issue:** The opening line says: if `git status --short --untracked-files=no` shows changes you did not make, add a separate worktree and work only there. A chat folder made by the lean copy leaves out the walk pictures by design (D2290), so git status always lists thousands of deleted pictures under `raptor-port/docs/img/` — about 30,000 lines here. Read literally, every new chat in such a folder must move out, to a folder outside its own session where the one-checkout hook refuses its writes. Chat 448 judged the pictures to be the lean copy's and stayed, but the line gave no way to tell.
+**Suggested improvement:** In the skill's opening-line template, make the check `git status --short --untracked-files=no -- . ':!raptor-port/docs/img'` (or say "changes other than the left-out walk pictures"), so only real edits trigger the move.
+**Principle:** A check written into a handoff must exclude what the environment changes on purpose, or the next reader either obeys a false alarm or learns to ignore the check.

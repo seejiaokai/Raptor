@@ -1,5 +1,7 @@
 # Build plan v3 — one unit for both counts, "new" by comparison (for Astra; his D4151, D4161–D4168, D4070)
 
+> **Not yet taken in — round 12 (16 Dec 26, chat 448):** his D4189, D4190, D4191, D4192, D4193, D4194, D4195, D4196, D4197, D4198, D4199 (scheduler rulings page, §History and undo) replace D4049, D4076, D4131, D4132, D4134, D4137, D4146, D4151 and D4168 and narrow others; where this plan follows one of those, the rulings page wins. The plan takes them before the blind reads of step (d).
+
 From `design.md` beside this file (sections cited as §n). High risk: the published record's pending count, new saved
 data. Astra builds; a fresh Fable finds causes; Opus hosts and checks every result against the files.
 v2's plan (`…/2026-12-15-c406-by-detail/design-v2/build-plan.md`) is kept by reference only where a step says so.

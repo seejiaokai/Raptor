@@ -32,7 +32,7 @@ rows: `.claude/decisions-full/scheduler.md`. No clash between them found: D3501 
 | D3954 | Your own change that someone else puts back shows "1 new" | |
 | D3955 | A place someone else changed that you change yourself before seeing theirs is not new; the place their change left still counts | replaced by D4074 (15 Dec 26), not walked |
 | D3956 | One changed input counts once, as "pending" does | |
-| D3957 | A day someone else published that you have not looked at since shows "1 new" | replaced by D4076 (15 Dec 26), not walked |
+| D3957 | A day someone else published that you have not looked at since shows "1 new" | replaced by D4076 (15 Dec 26), itself replaced by D4196 (16 Dec 26), not walked |
 | D170 / D118 / D3461 / D3462 | A move counts one; a change and its Undo, or a move put back, count nothing whoever made them — no "N new", no gold dot; the window still lists both lines; "Mark all as seen" clears your own "new" only | |
 | D338 / D3501 | One count a day in one place: "N pending", else "N new", else the History button; never "N changes"; the history outlives a sign-out and a reload | |
 | D3964 | The heading's "N new" in "N pending"'s look on all three pages; the window's NEW tags, the clock's number and the gold dot unchanged | |
