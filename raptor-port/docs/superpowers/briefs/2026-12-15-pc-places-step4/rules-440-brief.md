@@ -1,3 +1,5 @@
+> **Renumbered after this was written (chat 440, 16 Dec 26):** the ruling called D4185 here is **D4188** — D4185 is chat 439's. The text below is kept as written.
+
 # Write three rule sentences and the page wording for the owner's answers (chat 440, 16 Dec 26)
 
 You are Astra, the writer of every line stating one of the owner's rulings (his D4037). Change no file. Give your whole

@@ -1,3 +1,5 @@
+> **Renumbered after this was written (chat 440, 16 Dec 26):** the ruling called D4185 here is **D4188** — D4185 is chat 439's. The text below is kept as written.
+
 **Model — Codex, GPT-6 (Astra), chat 440.**
 
 ## 1. Rule sentences
