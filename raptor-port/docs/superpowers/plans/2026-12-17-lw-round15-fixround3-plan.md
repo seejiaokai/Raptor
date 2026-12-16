@@ -187,3 +187,27 @@ Lesson kinds for §7.11:
 - "A window's exits checked one door at a time, with no table of every exit against everything the window holds (words, file, tick) — the count that says 'kept' included."
 - "A message worked out from before-and-after pictures where the act itself was known; tested only with one leave on the row, never with a neighbour of the same kind beside it or with part of a leave moved."
 - "A warning line checked for surviving the press that raised it, not for leaving once the thing it warned about succeeds."
+---
+
+## The host's check against the files (chat 455, Opus 5.5, 17 Dec 26)
+
+Read against the branch at `54e9c5ab85`, with the trial patch (`D:/raptor-work/453/trial.diff`) as a reference only.
+
+**Family 2 - holds.**
+- `doorMoveApproved` (`leavewar/sync.ts`) is reached only from `moveRecords` inside `gesture('lw.move')` (`store.ts`), once per move, after the requests have landed; it pushes only when its own `doorWrite` succeeded. A move the commit refuses rolls back with its bell lines (they are written inside the same command), so a buffer left full is harmless.
+- `MOVED` is emptied at the start of every outermost gesture, before `fn()`. A nested gesture (`cmdIsCommitting()`) runs inline and neither clears nor reads it; `decisionTells` reads it only for an outer `lw.move`. Undo and Redo replay stored changes and never re-run `tellDecisions`, so the buffer cannot leak into them. A refused door pushes nothing.
+- `WAR_MOVED` follows the proven pattern of `REASONS` in the same file: filled inside the command, read synchronously by `changeLinesFor` at the commit (`onCommit`), dropped by a microtask if no commit comes, and also emptied at the end of a war envelope.
+- The keys agree: `notationOf(contrib.code, contrib.win)` is exactly what `warLeaveNow` writes after `|`; the grouping key in `warInputLines` is `leadOf(ref)` and `ref.type`, the same person and the same `warLeaveRow(it).type` the door reads.
+- `nearestFirst` has one caller, `decisionTells`. `person-delete.ts` calls `carriedShift(lost, gained)` with no options, so removing the option leaves the posting guard's order untouched. Remove the `opts` parameter with it.
+- A pairing whose notation changed on landing (not seen) fails the acceptance check and falls back to today's lines, the same failure mode as before. Accepted.
+
+**Family 1 - holds, with one addition.**
+- `keepWords` writes only real changes (`setRemarksOn` compares each field; the approved-leave branch compares remarks, files and till), so the second call `doneOut` makes after a press that already carried the words changes nothing.
+- `lw.file` and `lw.award` both have a command permission (`store.ts` lines 1744 and 1751) and no type-specific rule in the commit gate (`state/perms.ts`). Precedent for an approved leave's words (an `inputs` change) riding inside a war command: `decide` in `lw.decide`.
+- `selFlushRef` is set only by this window (`flushRef`), reassigned every render, and guarded by `selRef.current`, so `closeSel()` is safe where no drag window is open (the day list's and one-day window's Move hand-overs).
+- `doneOut` keeps both `onDone` shapes; Matrix's handler is `(_changed, keepOpen) => ...`.
+- **Addition (host):** after a leave press that fills every day (approving or plain) and closes the window, `doneOut` runs `keepWords`, which also writes typed words, a file or the till onto other entries on the dragged days (the other half's bid, an approved leave), as D1341 says. Today the fill and that write would be two Undo steps. Required: one Undo takes back the press and every word it wrote, whatever the days held. Prove it with a red-first test (typed words, a full-day fill of one half over days whose other half holds a bid; one Undo restores both), then make it one command if red, with the least change (for example by running the fill and the keeper inside one `inOneWarCommand` of the fill's own type).
+
+**Family 3 - holds; the day's list is built in this round.** The same "could not be saved" line in the day's list (`DayList.tsx`, `onRefused={setMsg}`) is fixed here as the plan's roll-call describes (export the sentence from `ReqWords.tsx`; `onSaved` clears it only if it is that sentence), with its own red-first test - the same fault on a sibling surface (D850, D1307), cheaper now than a later round.
+
+**N1** is filed as its own backlog item and roll-call, not built here.
