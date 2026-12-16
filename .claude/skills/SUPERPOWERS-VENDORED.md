@@ -102,11 +102,42 @@ did not.
    | `test-driven-development` | Verify RED "Read the red": a premise asserted, never behind an `if`; a fixture read back through the app's own loader; a failing control sends you to the fixture first, then to the code. GREEN "Which other tests?": the whole-output tests of a builder whose output changed. Verify GREEN: a new or changed test file passes the pipeline's own type check, confirmed to include it, or is named not type-checked |
    | `subagent-driven-development` | "What rides along": each finding stated as the case, the wrong and the right result, a mechanism only a suggestion |
 
+9. **Local change of 15 Dec 26** (his D4054 and D4082; the drafts written by Astra under D4037 and read by a
+   fresh, blind Opus reader and a fresh Astra session, each blind to the other; the same rules as changes 3 to 8).
+
+   | Skill | What changed |
+   |---|---|
+   | `writing-plans` | Each task says whether it gets a review during the build and briefly why — hard to undo, later tasks build on it, or neither. The task template and execution offer follow that rule. |
+   | `subagent-driven-development` | The implementer tests every task. Only marked tasks go through task review and its fix loop. The diagram, report handling, ledger and worked example follow the plan's decision. The final whole-branch review stays. |
+   | `requesting-code-review` | The mandatory task review and its example follow the plan's marks, in either execution route; the example's fix ends in a clean re-review. The major-feature and pre-merge reviews stay. |
+   | `executing-plans` | Step 2: a task the plan marks gets a code review, and its findings fixed, before the next task. |
+   | `using-superpowers` | `references/codex-tools.md` closes an implementer when its task is recorded complete, keeping it available through any required review and fix loop. |
+   | `writing-skills` | `persuasion-principles.md` uses a marked task in its example of an immediate review. |
+
+10. **Local changes of 16 Dec 26 (draft, D4170).** Reapply both on refresh.
+    - `executing-plans` Step 1 catches missing review marks before work starts (D4054, D4082).
+    - `brainstorming/mockups-on-the-real-app.md` checks the original state, matched pictures, live values,
+      marks, cleanup, publication and final wording.
+
+    **Where to read changes 3–8.** Open the local checks below for the task in hand. Project rulings and
+    the current method win over upstream instructions on readers, checks, approvals and commits.
+
+    | When | Open in this folder |
+    |---|---|
+    | Design | brainstorming, Working in existing codebases and design checks. For pictures use its mockups-on-the-real-app.md. |
+    | Plan | writing-plans, Task Right-Sizing and Self-Review. Check sources and decisions the plan made itself. |
+    | Start | executing-plans Step 1. For a new copy also using-git-worktrees on linked dependencies. |
+    | Delegate | dispatching-parallel-agents, Common Mistakes and sharing a machine. For builders also subagent-driven-development on preflight, briefs, concerns and fixes. |
+    | Test | test-driven-development, Verify RED and Verify GREEN, plus writing-good-tests.md for fixtures and substitutes. Verify that the pipeline type-checks changed tests or name the gap. |
+    | Diagnose | systematic-debugging, Phases 1, 3 and 4 and flaky tests. For timing or device issues see condition-based-waiting.md or device-only-bugs.md. |
+    | Review | requesting-code-review on line endings and code-reviewer.md on shared data and testing. On return, receiving-code-review on separate claims and sibling cases. |
+    | Finish | verification-before-completion, Common Failures and long runs. For browser evidence also browser-checks.md. |
+
 ## Updating
 
 There is no auto-update. Re-clone upstream, copy `skills/` over, and re-apply
-change 1 — then changes 3 to 8: `cp -a` overwrites every edited file (and keeps
-the added reference files), so diff each skill in the tables of changes 3 to 8
+change 1 — then changes 3 to 10: `cp -a` overwrites every edited file (and keeps
+the added reference files), so diff each skill in the tables of changes 3 to 10
 against the pre-refresh commit and carry the local lines forward:
 
 ```sh
