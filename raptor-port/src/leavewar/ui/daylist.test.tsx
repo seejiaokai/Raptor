@@ -118,6 +118,48 @@ describe('the tap list', () => {
     expect(screen.getByTestId(`dl-${am.iid}-remarks`)).toBeTruthy()   // his own leave's Remarks to change (D1307)
   })
 
+  it('D850: the day list clears "could not be saved" once the same Remarks box is saved', () => {
+    setRole('admin')
+    const am = fileAbsence(P, '*LL', D, D, { lw: true })
+    fileAbsence(P, 'OL*', D, D, { lw: true })
+    render(<Matrix />)
+    fireEvent.click(cell())
+    const box = screen.getByTestId(`dl-${am.iid}-remarks`)
+    /* Lose the leave for the first save only. Restore it before the list redraws so the same box stays open. */
+    const at = INPUTS.findIndex(row => row.iid === am.iid)
+    expect(at).toBeGreaterThanOrEqual(0)
+    fireEvent.change(box, { target: { value: 'Wedding' } })
+    act(() => {
+      const [row] = INPUTS.splice(at, 1)
+      fireEvent.blur(box)
+      INPUTS.splice(at, 0, row!)
+    })
+    expect(screen.getByTestId('daylist-msg').textContent).toContain('could not be saved')
+    expect(screen.getByTestId(`dl-${am.iid}-remarks`)).toBe(box)
+    fireEvent.change(box, { target: { value: 'Wedding day' } })
+    fireEvent.blur(box)
+    expect(INPUTS.find(r => r.iid === am.iid)?.remarks).toBe('Wedding day')
+    expect(screen.queryByTestId('daylist-msg')).toBeNull()
+  })
+
+  it('D850: saving leave remarks keeps the day list’s warning about the award', () => {
+    setRole('admin')
+    const leave = fileAbsence(P, 'LL', D, D, { lw: true })
+    expect(setDayAward(P, D, 1, { note: 'Recovery', givenBy: 'CO' })).toBeNull()
+    const award = awardsOnDay(P, D)[0]!
+    render(<Matrix />)
+    fireEvent.click(cell())
+    fireEvent.click(screen.getByTestId(`dl-oil-edit-${award.id}`))
+    fireEvent.change(screen.getByTestId(`oil-edit-days-${award.id}`), { target: { value: '' } })
+    fireEvent.click(screen.getByTestId(`oil-edit-save-${award.id}`))
+    expect(screen.getByTestId('daylist-msg').textContent).toBe('Type how many days')
+    const box = screen.getByTestId(`dl-${leave.iid}-remarks`)
+    fireEvent.change(box, { target: { value: 'Wedding' } })
+    fireEvent.blur(box)
+    expect(INPUTS.find(r => r.iid === leave.iid)?.remarks).toBe('Wedding')
+    expect(screen.getByTestId('daylist-msg').textContent).toBe('Type how many days')
+  })
+
   it('leave filed on the Inputs page says so and offers no war action', () => {
     const a = fileAbsence(P, '*LL', D)
     fileAbsence(P, 'CSE', D)

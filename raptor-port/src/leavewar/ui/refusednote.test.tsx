@@ -644,6 +644,31 @@ describe('D1307 — a refused save of an approved leave’s remarks', () => {
     expect(line()).toContain('could not be saved')
   })
 
+  it('D850: the "could not be saved" line goes once the same box is saved', () => {
+    expect(setCell(R, TUE, 'LL*')).toBe(true)
+    expect(setBidStates([{ personId: R, date: TUE }], 'approved').decided).toBe(1)
+    const leave = leaveInputAt(R, TUE)!
+    open()
+    const box = within(sheet()).getByTestId('bid-remarks')
+    /* The leave goes missing under the open window, then comes back before the second try. */
+    const at = INPUTS.findIndex(row => row.iid === leave.iid)
+    expect(at).toBeGreaterThanOrEqual(0)
+    const [row] = INPUTS.splice(at, 1)
+    fireEvent.change(box, { target: { value: 'Wedding' } })
+    fireEvent.blur(box)
+    expect(line()).toContain('could not be saved')
+    INPUTS.splice(at, 0, row!)
+    fireEvent.change(box, { target: { value: 'Wedding day' } })
+    expect(line()).toContain('could not be saved')
+    fireEvent.blur(box)
+    expect(leaveInputAt(R, TUE)!.remarks).toBe('Wedding day')
+    expect(line()).toBeNull()
+    const chip = within(sheet()).getAllByRole('button').find(b =>
+      /^(AM|PM)$/.test(b.textContent ?? '') && !(b as HTMLButtonElement).disabled)!
+    fireEvent.click(chip)
+    expect(line() ?? '').not.toContain('could not be saved')
+  })
+
   it('D1307 D850: the next leave press replaces the refused save with its own warning', () => {
     const box = typeOnRemovedLeave('LL*')
     fireEvent.blur(box)

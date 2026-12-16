@@ -20,7 +20,7 @@ import { ackReplacement, getState, canBidOn,ownPendingOnClosedDay, changeAbsence
 import { bidHeldWhy, docGet, openInputDocs, openRequestDocs, replacedCarry, rowDocIds } from '../sync'
 import { setLeaveRemarks } from '../../ui/inputedit'
 import { EntryBox } from './BidBits'
-import { LeaveWords, ReqWordsRows, type FlushRef } from './ReqWords'
+import { LEAVE_WORDS_REFUSED, LeaveWords, ReqWordsRows, type FlushRef } from './ReqWords'
 import { draftOf, patchOf, runEnd, type ReqDraft } from './reqdraft'
 import { DecideMark, DeleteChip, MoveChip } from './SheetActions'
 import { decideLook } from './bidhelpers'
@@ -323,9 +323,11 @@ export function DayListSheet({
       }
       /* ITS REMARKS AND DOCUMENT (his D1315, D1307 — "Note" went): a leave the war approved, for whoever may change its words
          (D418 narrowed by D1177: the member his own, an admin any), saved onto the leave on the Inputs page; anything else —
-         filed on the Inputs page, or another man's — its remarks and documents read only */
+         filed on the Inputs page, or another man's — its remarks and documents read only.
+         The list shares one message, so a good save clears only the refusal about the words (D850). */
       const words = row && isLeave && warOwned && (role === 'admin' || own)
-        ? <LeaveWords row={row} personId={personId} testPrefix={`dl-${c.id}`} onRefused={setMsg} flushRef={fr(c.id)} />
+        ? <LeaveWords row={row} personId={personId} testPrefix={`dl-${c.id}`} flushRef={fr(c.id)}
+            onRefused={setMsg} onSaved={() => setMsg(m => m === LEAVE_WORDS_REFUSED ? '' : m)} />
         : row ? readOnly(c.id, row) : null
       const box = <EntryBox code={c.code} fill={fillOf(c)} place={placeOfWin(c.win)} marks={[offWar(c) ? 'raptor' : '', (c as { movedFrom?: string }).movedFrom ? 'moved' : ''].filter(Boolean).join(' ')} />
       return { key: `a-${c.id}`, cls: isLeave ? 'appr' : '', box, text, sub: '', actions, words }
@@ -414,7 +416,7 @@ export function DayListSheet({
     /* WHAT THE BID CARRIED (M4 9.3a — M3's leftover (7)): its remarks and its documents, kept on the notice, each document
        opening read only; and, where the leave that replaced it is his and still stands, one tap puts them onto it */
     const carry = n && (role === 'admin' || own) ? replacedCarry(personId, n) : null
-    if (carry) actions.push(<button key="carry" className="dchip" data-testid={`dl-carry-${c.id}`} onClick={() => act(() => setLeaveRemarks(carry.row, carry.remarks, personId, carry.docIds), 'That could not be saved — change it on the Inputs page.')}>Add to the {String(carry.row.type)}</button>)
+    if (carry) actions.push(<button key="carry" className="dchip" data-testid={`dl-carry-${c.id}`} onClick={() => act(() => setLeaveRemarks(carry.row, carry.remarks, personId, carry.docIds), LEAVE_WORDS_REFUSED)}>Add to the {String(carry.row.type)}</button>)
     if (n && (role === 'admin' || own)) actions.push(<button key="ok" className="dchip ack" data-testid={`dl-seen-${c.id}`} onClick={() => act(() => ackReplacement(personId, n.id))}>OK, seen</button>)
     const kept = n && (n.remarks || n.docIds?.length) ? (
       <span className="dl-ro" data-testid={`dl-kept-${c.id}`}>

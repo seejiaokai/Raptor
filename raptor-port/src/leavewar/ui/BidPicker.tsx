@@ -973,7 +973,9 @@ export function BidPicker({
           date, the app's one Document button — the held bid's own, the approved leave's own (D1307, saved onto the leave on
           the Inputs page), or the words of the bid about to be placed */}
       {leaveRow
-        ? <LeaveWords row={leaveRow} personId={personId} flushRef={leaveFlush} onRefused={why => { setNoteAt('words'); setNote(why) }} />
+        ? <LeaveWords row={leaveRow} personId={personId} flushRef={leaveFlush}
+            onRefused={why => { setNoteAt('words'); setNote(why) }}
+            onSaved={() => { if (noteAt === 'words') setNote('') }} />
         : <ReqWordsRows compact value={words} onChange={onWords} pick={refused && !span ? papers.pick : undefined}
             start={span ? span.from : !held && whole ? whole.from : date} end={span ? span.to : held ? held.end : whole ? whole.to : date}
             who={{ personId, code: held?.rec.code ?? '' }} />}
