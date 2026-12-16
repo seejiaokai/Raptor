@@ -61,7 +61,7 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 
 **Example:**
 ```markdown
-✅ After completing a task, IMMEDIATELY request code review before proceeding.
+✅ After completing a task the plan marks for review, request code review before proceeding (D4054, D4082).
 ❌ You can review code when convenient.
 ```
 

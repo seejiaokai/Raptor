@@ -7,13 +7,17 @@ check on every message he sends.
 ## The lapse this exists to stop
 
 A ruling stated mid-task is absorbed into the work and feels handled: the lapse is misclassifying, not forgetting (D13,
-D137). The story — two misses of one evening, 21 Sep 26 — is kept whole in `raptor-port/docs/guide-full.md` §Write his
+D137; in a round of questions his words are saved at once, the rules at the round's end, D4172). The story — two misses of one evening, 21 Sep 26 — is kept whole in `raptor-port/docs/guide-full.md` §Write his
 rulings down at the moment (D1556).
 
 ## The rule
 
-- **The moment he states something that outlives the current task, add it to its area's rulings file before doing the
-  work it implies** — not after the work, not at the end of the session, not "once I see where it lands" (D13, D137).
+- **Except during a round of questions, the moment he states something that outlives the current task, add it to its
+  area’s rulings file before doing the work it implies** — not after the work, not at the end of the session, not "once I
+  see where it lands" (D13, D137, D4172). During a round of questions, save his exact words in the project at once after
+  each answer. At the round’s end Astra writes all the rules together. Finish recording them before handing over to a
+  new chat, before saving the chat to free room (about 80% full) and before using any answer. After a sudden stop, the
+  next chat finishes the rules first (D4172).
   The three steps — and, for an area converted to a page, its own steps — are at the head of `DECISIONS.md`.
 - Ask it of every message he sends: the hook asks it each time, and without hooks (Codex) you ask it yourself.
 - What counts: a ruling, a product decision, a correction to how you work, a preference, a "leave it", an explicit no,

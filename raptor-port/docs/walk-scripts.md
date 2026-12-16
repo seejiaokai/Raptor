@@ -14,12 +14,21 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   since gained a second use, a helper borrowed from an older walk that names a field by its old id — goes into the
   walkers' brief by name ("Known traps in the drivers"). A walk's private helper file is evidence of that day's screen,
   not a library: prove a borrowed helper's first step against the present screen before building a fixture on it.
+- For the browser checks open the Finish row of `.claude/skills/SUPERPOWERS-VENDORED.md` change 10.
+  Verify a reused build against its source revision and local changes. If uncertain, rebuild under shipping rules.
+  Read quoted labels from that build.
+- Check readiness and that the assigned port belongs to the process and folder started. Give blind judges neutral
+  addresses. Log and stop only your own servers after trials and runs, checking leftovers before starting again.
+- Run a frozen copy when editing the next script. Bound each run and browser shutdown. Print counts and exit
+  status, treating hangs and zero completed samples as failures.
+- For date-sensitive work specify today relative to the fixture at sizing, how to advance a day in the brief,
+  and log the app's own date before starting.
 - **One served folder a round** (the order's §4). A server found already running is used only once it is proved to
   serve this build: the hashed bundle name in the index page it serves equals the local build's. Check a port is free
   before pointing a run at it (`docs/gates-and-deploy.md`). Better still, serve the frozen folder from inside the test
   browser, as §8 does — no port and no server to start, and several walkers share one build. **Every new walk library
-  takes its build folder and its picture folder from settings from its first line**, so an old script re-runs unchanged
-  into a new folder and never over the run it is compared with (3 Nov 26).
+  takes its build folder, expected bundle name and picture folder from the round's settings.** Never hard-code
+  a bundle name. On mismatch print both names and stop. Re-run unchanged into a fresh picture folder (3 Nov 26).
 - **Book each local browser** ([PC-PLACES] D3994, D4000). From `raptor-port`, build, set `HP_SHOTS`, clear
   `HP_URL`, set `WALK_PORT=auto` and use `node --import ./scripts/pc-browser.mjs scripts/handpass/<script>.mjs`.
   The shared drivers (`lib.mjs`, `trk-lib.mjs`, `tf-walk-c-lib.mjs`) use `launchWalk`. Each open books one place.
@@ -52,6 +61,8 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
 
 ## 2. The walker's brief
 
+- Supply roll-call ids. Return each id with what showed, worked and was painted, the scenario and picture.
+  After restart verify ownership and resume required refreshes or reacquire before resuming work.
 - **It names this file, and carries the machine's traps itself** — a helper loads none of the host's memory. A script
   is written to a file with the file tool and run from there, never passed inline to the shell: backslashes are lost
   and an apostrophe fails to parse, often with no error. The file is saved as UTF-8 — never through a tool that writes
@@ -66,8 +77,9 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   the brief's take-off button was not on the board, and the card with "Accept" sat in a folded panel; the host's own
   browser test of the route failed three times on exactly those steps before anything of the app was wrong).
 - **Scope and stopping:** the number of scenarios; one picture per assertion that matters; "stop and report after N
-  failed attempts at one gesture"; "send your report ONCE, after stopping every script and browser you started". The
-  report goes to a named file, and the hand-back message is a short summary. A walker's cost is its own token count
+  failed attempts at one gesture"; "send your report ONCE, after stopping every script and browser you started".
+  Return the whole report in the final reply. Also write it to the named file where permitted. The host saves
+  the reply if necessary and verifies the saved report before counting it. A walker's cost is its own token count
   (the harness's figure): a reading of his allowance needs the host silent for the whole window, so promise one only
   when it can be.
 - **A window that opens on a filtered view** names, in the brief, the view it opens on and the one to press to see
@@ -88,6 +100,9 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
 
 ## 3. Fixtures
 
+- Set the form date when the real clock could land outside the intended period. Verify the actual destination.
+  Record all settings, including the selected mode, before a change. Restore the opening state exactly.
+  Frame a disappearing mark by row text that will remain.
 - **A fixture that will be SAVED and reopened** — at another size, as another role, by another walker — and any script
   that reloads, checks that something is kept, or uses a test switch that works on the browser's store (`?savefail`,
   D1666), is built on real storage in a fresh browser context, never on the app's "start fresh" address (`?fresh=1`),
@@ -124,6 +139,12 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
 
 ## 4. Steps, and what they assert
 
+- Use a unique control or exact label. Log the actual name and verify the outcome. Walker and host check the
+  name and replay any mismatch before calling a control inert. For week comparisons start each independent
+  case fresh, use real navigation after arrow presses and verify both dates.
+- Compare screen coordinates before and after: neighbours above and below, window, content and foot controls.
+  Record heights and row counts at each affected width, including the owner's. Explain regressions against
+  the ruling. Assert required alignment and fit, never incidental wrapping.
 - **The words a person SEES are the parts with a width, never `innerText`** (met 16 Oct 26, Quals' one row, D935). A label
   that keeps its full words for a screen reader (clipped to 1px) beside a short form still counts both in `innerText`
   and `textContent`: read the children whose box is wider than 1px. The walk and the browser test both tripped on it;
@@ -245,6 +266,9 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
 
 ## 5. Pictures
 
+- A native hover title may be absent from the picture. Read it and label a separate caption as the walker's.
+  Clean up only named disposable outputs this run created. Check tracked paths from the root before touching
+  a folder and preserve every tracked file and required picture.
 - **Where a walk's pictures go (his D3391, 7 Dec 26, restating D3374; [WALK-PICS-TO-D]).** A walk still takes every picture it needs —
   a walk with no picture did not happen, and a phone tap still gets its own — but none is saved into the project. They
   are written to the chat's folder on D, `D:/raptor-work/<chat>/walks/<date>-<job>/` (a helper's under it, by its
@@ -335,6 +359,8 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
 
 ## 6. The re-walk
 
+- Find scripts by old wording and route. Brief the changes since their revision. Check every stored key and
+  expected outcome against current rulings before rerunning.
 - **The first walk's pictures are the defect's evidence: keep that run's folder on D as it is, copy those that show
   the fault to `docs/handpass/kept/<date>-<job>/` (§5) before the re-walk, and give the re-walk its own folder on D.** A re-walk is nearly always launched by reusing the first walk's command line, so a script takes its folder
   from the environment only when none is already set (`process.env.HP_SHOTS ||= '<folder>'`, on a line that runs BEFORE
@@ -359,6 +385,8 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   but passed on the suite's own phone, so a green suite said nothing of the walker's phone, turned sideways and back).
 
 ## 7. Reading a FAIL — the script's world first
+
+Open the Diagnose row of `.claude/skills/SUPERPOWERS-VENDORED.md` change 10 for the failing case.
 
 Before a FAIL is a finding, ask: what does the world really hold (the seed, the page — is the "bid and award" day
 really both)? What is the phone's own route to that surface (a menu, a folded panel — take one picture at the failing
@@ -392,6 +420,9 @@ presses it lands its click on whatever lies on top, so desktop and phone "differ
 press its own pair, `#sbUndo` / `#sbRedo`, and any control under `#schedBoard`.
 
 ## 8. When nothing on screen should change
+
+For load comparisons, repeat the unloaded baseline minutes apart. Flag natural variation for human judgment,
+never silently discard it. Repeat a changed group unloaded before attributing it to load.
 
 A refactor, a storage-only change, "leave the other sizes exactly as they are":
 
@@ -435,6 +466,11 @@ A refactor, a storage-only change, "leave the other sizes exactly as they are":
 The rule is the order's §8, item 4. The runners are `scripts/handpass/breaks.mjs` and `breaks-browser.mjs`, each fed a
 list.
 
+- Use the project's actual runner and options. Give a hidden backstop a direct test. Restore in a finally
+  step and verify the original bytes.
+- Isolate timed-out files under the same break. Inspect individual timings and leftovers before blaming speed.
+  For repeat claims compare matched assertions. A break caught only by the candidate disproves removal.
+  A stronger survivor alone does not prove a repeat. Keep all of D3950's checks and show him the list first.
 - **`breaks.mjs` first runs the chosen breaks' guard tests unbroken, and counts a break CAUGHT only from vitest's own
   report:** a test that failed, other than by timing out, and had passed unbroken — check it failed at the assertion
   that matters (the order's §8 item 4). A run cut by its time limit, tests that failed only by timing out, a file that

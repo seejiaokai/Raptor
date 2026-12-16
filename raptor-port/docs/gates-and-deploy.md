@@ -17,6 +17,11 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
 
 ## Now (24 Sep 26) — how the checks and the deploy run today
 
+- Before a wide local run state why GitHub cannot cover it. Keep required affected-area runs (D1086, D4128).
+  For notes-only classification inspect the complete diff from the merge base to the pushed tip, both paths of
+  renames included. A capped file list cannot establish eligibility. Apply shipping-steps including D4072.
+- Rehearse a guarded operation through the same approved entry point as real work. Prepare separately, invoke
+  the guarded action on its own and verify the outcome. Record what actually passed through the guard.
 - **The browser jobs run in Playwright's own image (12 Nov 26, [CI-BROWSER-DEPS-DOWNLOAD]):** the eight `geometry` (seven until 11 Dec 26, [CI-SPEED]) and two
   `tracker (smoke)` jobs on GitHub no longer run `npx playwright install --with-deps chromium`, which fetched the browser's
   system libraries and fonts from Ubuntu's package servers on every run — 8 to 16 minutes in 9 of the 20 runs before
@@ -72,7 +77,7 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   - **The GitHub job** (pull requests only; on GitHub's machines whether the repo is public or private, like the Docs guard
     — a private repo bills about two minutes a pull request): the pull request's merge commit with its two parents, `main`
     taken as the first parent — exactly what the pull request lands on — the pictures, zips and pdfs under
-    `raptor-port/docs` left behind, the walk scripts laid down (React Doctor reads them, as the local run does); `main`'s
+    `raptor-port/docs` left behind. Walk scripts are excluded from React Doctor (D2752). `main`'s
     side of the changed files fetched in one go with the run's read-only token passed to those git commands alone. No
     `npm ci`: the whole check gave the same 952 findings, line for line, with and without the packages (31 Oct 26). A path
     filter skips it with the other `deploy.yml` legs on a notes-only pull request — so it must never be made a required
@@ -377,6 +382,14 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   on GitHub); since D1407 (27 Oct 26) a
   change of notes only merges by itself once its run is green, and any other docs change still waits for his "merge
   live" (`.claude/rules/shipping.md`).
+- **Before joining branches**, check mergeability if runs are absent. Compare all new ruling numbers on
+  both sides. Commit this branch's necessary renumbering before the records merge reads the tip.
+  Check the combined size against each shared limit. Commit the merge with every limit as `main` had it.
+  Rerun the document check after the merge commit. Then raise any rulings page limit the joined lines need
+  in a separate notes-only commit (D29, D3601, D4072). Check again.
+- For code clashes resolve the hunk, never `--ours` or `--theirs` on a whole file. Compare the result
+  against both branches' intended changes.
+  Test affected files before cutting reader copies. Restage later fixes and check the staged diff and status.
 - **Bringing `main` in: the settle step for the record files** ([MERGE-ONCE-RECORDS], 8 Nov 26, his D1930). After
   `git merge --no-commit --no-ff origin/main`, clashed or not, `node raptor-port/scripts/records-merge.mjs` settles
   `HANDOFF.md` block by block, the skill log note by note (a number both sides used renumbered on this branch's side —
@@ -404,6 +417,21 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   is dropped without a word.
 
 ## How the gates lie — moved whole from `HANDOFF.md` §Gate status (24 Sep 26)
+
+- Prove a new environment through the actual creator and run matching checks inside it. Confirm workflow
+  availability from the intended branch, permissions, container shell and failure exit before relying on it.
+  On Windows pass test names as single arguments and verify selected cases.
+- For timing failures inspect elapsed-time reads. Reproduce a threshold crossing with controlled time,
+  then pin only the test gesture if appropriate. Keep the real threshold.
+- For build variants compare normal output hashes to a clean baseline after each wiring change. Check
+  imports for side effects. Prove inclusion by unique content in the loaded file and a build without it.
+  Check all outputs for dummy private values. Never use real ones or expose private settings as public.
+- Before an irreversible filter derive the keep list from references. Verify retained paths independently by
+  content and inspect each intervening commit for bulk additions.
+- For external output require exact known identities and agreement with documented output. Refuse unknown
+  shapes. For a coverage list match the exact path within the entry meant to record it. Test overlapping
+  names, identical names in different folders and names appearing only in historical notes. For heuristic
+  checks replay history and current examples after every fix, recording misses and false alarms.
 
 **A simulated finger can focus an empty box without its caret (20 Oct 26, [CI-E2E-FLAKES-1020]).** On some of GitHub's
 Linux machines Playwright's `touchscreen.tap` on an EMPTY text box gave it the focus but left the typing caret in the box
@@ -433,6 +461,10 @@ whose text holds the store's name `INPUTS`, and `src/state/perms-scan.test.ts` s
 place: a capitals heading in a comment ("… AS THE INPUTS / SANS / MEDICAL TABS ARE") turned GitHub's unit share red. Run
 both with the touched tests whenever a change adds or edits a source file, and keep a store's name out of capitals in
 prose.
+
+Also run `src/engine/inputsfor-readers.test.ts`. Search for other source scans by file reads and the changed
+subject. For changed browser tests check discovery by listing the file's tests, avoid `import.meta` there and
+verify every dependency exists in that job's actual checkout. Listing proves loading only.
 
 **The document check run in the middle of a merge reads the other side's changes as yours (13 Oct 26).** With a merge
 resolved but not committed it reported "a size marker changed in a change that also touches the app's code" — the marker
@@ -810,6 +842,9 @@ and ride along with the next real change or the merge; the merge itself earns on
 
 ## Vercel's daily build limit and build billing (8 Nov 26, D1794)
 
+Check the provider's current counting rule before promising savings. Verify the actual usage event after
+an authorised run. A successful skip command alone proves no saving.
+
 - **The free plan allows 100 builds a day,** over a rolling 24 hours. Past it, a build fails with "Deployment rate limited
   — retry in 24 hours" and gets through only when an older one ages out. On the morning of 8 Nov 26 the repo had made 144
   in 24 hours, and the production build of a notes merge on `main` was refused, so the live app did not update. Check
@@ -843,6 +878,10 @@ and ride along with the next real change or the merge; the merge itself earns on
   "Pause Production Deployments" stays off, since it takes the live app down.
 
 ## Lean working copies — helpers' copies leave out the walk pictures (his D2290, 22 Nov 26; chats' own copies too, D2292)
+
+Derive paths from this checkout's verified root and confirm its branch before editing. Name the root in each
+helper brief. Isolate writers from shared restores, then verify their reported changes survived. Open the
+Start row of `.claude/skills/SUPERPOWERS-VENDORED.md` change 10 before using linked packages (D4121).
 
 `scripts/lean-copy.mjs` ([HELPER-COPIES-NO-PICTURES]): a NEW copy of the project made for a helper, a reviewer or a
 chat leaves out the picture files under `raptor-port/docs/img/handpass/` — 8.0 GB of the project's 8.6 GB on 22 Nov 26

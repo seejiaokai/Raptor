@@ -26,7 +26,7 @@ lands on the short form, which names the section here. The rulings behind each l
   the picture folders) and the other reference documents under `raptor-port/docs/` — never a working guide, and never
   the unscoped `.claude/rules/*.md` (this merge rule among them), `.claude/hooks/`, `.claude/settings*.json`,
   `.claude/skills/`, `.claude/agents/`, `.claude/launch.json`, `AGENTS.md`, `raptor-port/CLAUDE.md` or anything under
-  `.github/` (D1407, D1980).
+  `.github/` (D1407, D1980, D4072). A raise of the size limit of a rulings page under `.claude/rules/decisions/` counts as notes when a line needs the room, never ahead (D3601, D4072). Before merging, check the diff of `raptor-port/scripts/docsize.mjs` line by line. Only that page's new limit in each list holding it, its `by` mark set to D3601 and the note of the raise qualify. Any other change to the script, including a check, a message or another file's row, waits for his "merge live". Name each raise in the closing report (D3601). Vercel builds this change, so wait for READY as under "Done" below.
 - Before such a merge — since a few checks read documents (the permissions table in `raptor-port/docs/data-model.md`
   §11, `engine-rules.md`, `remarks-vocabulary.md`, the behaviour registers) and the gates skip a notes-only pull
   request — the agent runs `npm run rulecheck` and the unit tests that read documents on his PC, until
@@ -145,8 +145,8 @@ lands on the short form, which names the section here. The rulings behind each l
   area still run (D1089).
 - While the repo is public, on his PC run only the tests of what you change and the build the walk drives — no full
   gate run there (D1086).
-- Nothing merges until GitHub's run is green and he has said "merge live" (a notes-only pull request: D1407, a
-  rules-diet step's rewording of his rulings among them, D3603 — never on an unattended run, D1980); a red run is fixed before his look is asked for (D1086).
+- Nothing merges until GitHub's run is green. Fix a red run before asking for his look (D1086).
+  For when his "merge live" is needed, follow `.claude/rules/shipping.md` §"Push" and "merge live" (D4063).
 - GitHub's machines download the project without the walks' pictures, which no check reads (D1091).
 - GitHub's run holds the six adapted browser probes and the speed check too, in one step of its Tracker job
   (`scripts/ci/probes-gate.mjs`; either failing turns that job red) — no longer only on his PC, by hand. The break
