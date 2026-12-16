@@ -1530,6 +1530,9 @@ pressed — `operate` refuses, and a page is opened by its address only. **Captu
       against the database's own answer instead of the account control; only approved reads leave the browser, every
       other stop unchanged; designed by a fresh Fable helper, built by Astra, read under the high-risk rule;
    b. the maker side's own record of that environment gives the database's address — it must equal `LT_ORG_URL`.
+      **— changed by his D4180 (16 Dec 26, chat 427):** the address is read from the same Session details box's
+      "Instance url" line, by its label, not from a background read of the environment's record, which leaves the
+      first look; until it matches, every request to the database's host stays aborted; later checks unchanged.
       **Until this passes, every request to the database's host is aborted** (`DEST_NOT_CONFIRMED`);
    c. only then the database's identity reads at that address — who is signed in, the organisation.
    Nothing here needs a binding, an ordinary approved shape, the full host table or any value of the third
