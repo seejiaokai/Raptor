@@ -80,3 +80,9 @@ until he has chosen.
     Quals ticks, a plan created, a day template applied; NOT recorded today — a member's own bid (D263), Tracker results
     (its own stamps), account changes, calendar day titles, calendar note reordering, Logic page settings. Astra's
     "everything else" list mixed both; H2's order corrected.
+20. He asked: *"so With this, what goes to the schedule and which one stays out?"* — told the H2 A sort (Astra's
+    proposal, sorted by the host onto what is recorded today): Schedule only — the schedule itself, inputs that change
+    who is away or busy, Leave War approvals and approvals taken back, Quals ticks only where a day's print changes, a
+    day template applied, undo lines with what they reversed; Everything only — leave balances, grades, OIL awards given
+    by hand, refusals of bids never approved, Inputs calendar notes, documents, the LATE mark, other Quals ticks, a plan
+    created.
