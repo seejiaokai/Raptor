@@ -1,5 +1,7 @@
 # "N new" by comparison, one unit for both counts — design v3 (his D4151, D4161–D4168)
 
+> **Not yet taken in — round 13 (17 Dec 26, chat 451):** his D4200, D4201, D4202, D4203, D4204, D4205, D4206, D4207, D4208, D4209, D4210 (scheduler rulings page, §History and undo) restate D4196 and D4189 in full and narrow or extend others; where this design follows one of those, the rulings page wins. This design takes them before the blind reads of step (d).
+
 > **Not yet taken in — round 12 (16 Dec 26, chat 448):** his D4189, D4190, D4191, D4192, D4193, D4194, D4195, D4196, D4197, D4198, D4199 (scheduler rulings page, §History and undo) replace D4049, D4076, D4131, D4132, D4134, D4137, D4146, D4151 and D4168 and narrow others; where this design follows one of those, the rulings page wins. This design takes them before the blind reads of step (d).
 
 Written 16 Dec 26 by a fresh Fable helper (Fable 5.2) for chat 438, from the brief

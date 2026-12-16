@@ -143,3 +143,7 @@ until he has chosen.
     (what is out is what she last saw; Hex's unseen edits still count); (2) H2 on the Scheduler Board's changes clock —
     opens on "Affects schedule", as Edit Schedule; (3) S11 and S14 when "new" falls back to counting from history — the
     same answers either way. **His answer: *"All as recommended"*.**
+
+## Recorded (17 Dec 26, chat 451)
+
+The rules, written by Astra (D4037, `2026-12-17-draft-count-round13-rules-draft.md`), recorded on the scheduler page, §History and undo: S10 (items 1–6, 34) D4200; R1 (items 25–26) D4201; R3 (item 33) D4202; H1 (items 10–12, 33) D4203; H2 (items 16–24, 34) D4204; P3 (items 27–32) D4205; S11 (items 33–34) D4206; S12 (item 33) D4207; S13 (item 33) D4208; S14 (items 33–34) D4209; P1, P2 and P4–P8 (item 33) D4210.
