@@ -39,12 +39,17 @@ This structure informs the task decomposition. Each task should produce self-con
 
 ## Task Right-Sizing
 
-A task is the smallest unit that carries its own test cycle and is worth a
-fresh reviewer's gate. When drawing task boundaries: fold setup,
+A task is the smallest unit that carries its own test cycle. Fold setup,
 configuration, scaffolding, and documentation steps into the task whose
-deliverable needs them; split only where a reviewer could meaningfully
+deliverable needs them. Split only where a reviewer could meaningfully
 reject one task while approving its neighbor. Each task ends with an
 independently testable deliverable.
+
+Decide during planning which tasks get a review during the build.
+Give each task a yes or no and a short reason. Mark yes if the task
+would be hard to undo or later tasks build on it. Otherwise mark no.
+The implementer tests every task. The final review stays unchanged
+(D4054, D4082).
 
 A task whose change shows on screen ends with the browser check that can SEE
 it (the affected browser project or spec), not only its unit tests. The last
@@ -119,6 +124,8 @@ chore, and never "the N files known to carry X".
 ### Task N: [Component Name]
 
 **Model:** [model · thinking level · why, one line — the task's completion report repeats it]
+
+**Review during build:** [Yes — what would be hard to undo or which later tasks depend on it. No — neither applies.] (D4054, D4082)
 
 **Files:**
 - Create: `exact/path/to/file.py`
@@ -286,7 +293,7 @@ After saving the plan, offer execution choice:
 
 **"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Two execution options:**
 
-**1. Subagent-Driven (recommended)** - I dispatch a fresh subagent per task, review between tasks, fast iteration
+**1. Subagent-Driven (recommended)** - I dispatch a fresh subagent to build and test each task, request reviews where the plan marks them, then request a final review of the whole branch (D4054, D4082).
 
 **2. Inline Execution** - Execute tasks in this session using executing-plans, batch execution with checkpoints
 
@@ -294,7 +301,7 @@ After saving the plan, offer execution choice:
 
 **If Subagent-Driven chosen:**
 - **REQUIRED SUB-SKILL:** Use subagent-driven-development
-- Fresh subagent per task + two-stage review
+- Fresh implementer and tests per task + review of marked tasks + final whole-branch review (D4054, D4082)
 
 **If Inline Execution chosen:**
 - **REQUIRED SUB-SKILL:** Use executing-plans

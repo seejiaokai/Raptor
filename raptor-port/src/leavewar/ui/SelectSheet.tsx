@@ -237,16 +237,16 @@ export function SelectSheet({
   const different = entries.some(e => e.remark !== entries[0]!.remark)
   const listed = different ? entries.filter(e => !e.refused && e.remark) : []
   const prefill = different ? '' : entries.find(e => !e.refused)?.remark ?? ''
-  /* WHAT A LEAVE FILL SENDS (the second narrow read of the code read's fixes, its question 1): over ONE entry its words
-     go with the fill as they always did — the entry stretched keeps its words; over SEVERAL entries their shared words are
-     only shown (Q11), so left as they opened they are not written onto the days between — that would make two separate
-     entries one run, and entries never join by themselves (D1346); typed words go everywhere (D1341) */
-  const fillWords = () => (entries.length > 1 && prefill && words.remarks.trim() === prefill ? { ...words, remarks: '' } : words)
   /* a request's Document and Remarks (M3 5.9, 5.10): written with the fill, where the drag holds ONE person — across
      several, each man's paper is his own (the agent's reading, M3 §7 point 2) */
   const [words, setWords] = useState<ReqDraft>(() => ({ ...emptyDraft(), remarks: prefill }))
-  /* G1-1 — the words and the two posting dates as the window opened, read once from the values they were seeded with */
-  const [opened] = useState(() => ({ words, poDate, piDate }))
+  /* A partial fill can replace a refused bid and change which entries agree while the window stays open (D4097).
+     Only a difference from the opening words counts as typing, even after that redraw (D3613). */
+  const [opened] = useState(() => ({ words, poDate, piDate, several: entries.length > 1 }))
+  const ownRemark = words.remarks.trim() !== opened.words.remarks.trim()
+  /* Stretching one entry keeps its words (D1362). Several entries' shared words are only shown, since filling
+     the gaps with them would join separate entries (D1346). Typed words go everywhere (D1341). */
+  const fillWords = () => (opened.several && !ownRemark ? { ...words, remarks: '' } : words)
   /* a tap on a grid day closes it — keeping the typed words, as ✕ and Escape do (`closeKeeping`, below) */
   useCloseOnCellClick(() => closeKeeping())
 
@@ -341,7 +341,7 @@ export function SelectSheet({
        The ONE entry's words the box opened with (D1362) are that entry's, not a new filing's (the M3 code read's Q6 — a
        leave's "Wedding" was filed onto a course over the same drag): left as they opened, they are not sent; words he
        typed are (D1341). */
-    const own = prefill && words.remarks.trim() === prefill ? { ...words, remarks: '' } : words
+    const own = ownRemark ? words : { ...words, remarks: '' }
     const r = fileStraight(sel.cells, code, nPeople === 1 ? wordsOf(own) : undefined, code === 'OTH' || code === 'ATCH' ? portion : 'full')
     if (!r.skipped) { onDone(r.done > 0); return }
     setNote(r.why[0] ?? skipNote('written', r.done, r.skipped))
@@ -373,14 +373,12 @@ export function SelectSheet({
      save (`setLeaveRemarks`, as its own window saves them). An empty box typed nothing and changes nothing. */
   const keepWords = () => {
     if (nPeople !== 1) return
-    /* the whole draft (the night's code read, R2): the remark, trimmed as every other window trims it, the documents, and
-       the till where the window holds a choice — nothing at all, nothing written */
-    const t = words.remarks.trim()
+    /* Adding a file (D3249) or choosing till (D953) saves that change on its own. Neither makes the opening
+       remark his to write onto a replacement bid (D4097). */
+    const t = ownRemark ? words.remarks.trim() : ''
     const docs = words.docIds
     const till = typeof words.till === 'boolean' ? words.till : undefined
     if (!t && !docs.length && till === undefined) return
-    /* the one entry's own words, opened in the box and left as they were, change nothing (D1362) */
-    if (t === prefill && !docs.length && till === undefined) return
     const pid = sel.people[0]!
     inOneWarCommand('lw.reqmeta', () => {
       setRemarksOn(sel.cells, { ...(t ? { remarks: t } : {}), ...(docs.length ? { docIds: docs } : {}), ...(till !== undefined ? { till } : {}) })

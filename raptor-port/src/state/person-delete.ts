@@ -58,7 +58,8 @@ import { UNIT } from '../engine/unitview'
 import { qualify, localOf } from '../storage/unitid'
 import { stripPersonFromDay, hisLanded } from '../engine/overlay'
 import { validate } from '../engine/validate'
-import { addDays, localToday } from '../leavewar/engine/period'
+import { localToday } from '../leavewar/engine/period'
+import { carriedShift } from '../leavewar/engine/carried'
 import { PLANPUCKS, stripGoneFrom } from './plan'
 import { storedCalendar, storedPlan } from './plan-foreign'
 import { units } from './units'
@@ -323,24 +324,7 @@ function stripOtherCalendars(id: string, cutoff: string): void {
    `<wk>#<di>` (a saved week's day row — state/weekrows.ts; its other rows name no day he could be put back on). */
 // D4069. A date present both before and after may be a landing, as when 20–21 moves to 21–22.
 export function _carriedDays(lost: ReadonlySet<string>, gained: ReadonlySet<string>): Set<string> {
-  if (lost.size !== gained.size) return new Set()
-  const gone = [...lost].filter(day => !gained.has(day)).sort()
-  if (!gone.length) return new Set()
-  const first = Date.parse(gone[0]!)
-  for (const target of gained) {
-    const shift = (Date.parse(target) - first) / 86_400_000
-    const moved = new Set(gone), landings = new Set<string>()
-    // Set iteration visits each displaced day added here, following the whole chain.
-    for (const day of moved) {
-      const to = addDays(day, shift)
-      if (!gained.has(to)) break
-      landings.add(to)
-      if (lost.has(to)) moved.add(to)
-    }
-    // Every other day stayed, and no landing overlaps it. Equal counts then account for all of gained.
-    if (landings.size === moved.size) return landings
-  }
-  return new Set()
+  return new Set(carriedShift(lost, gained).values())
 }
 
 /* DOES THIS STEP REPLAY A WAR APPROVAL OF HIS LEAVE, FROM `from` ON — the one body both restore refusals ask: a deleted
