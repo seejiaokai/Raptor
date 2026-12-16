@@ -64,3 +64,11 @@ until he has chosen.
 16. *"astra what if u want to focus on what affects the schedule only because u are mainly planning the schedule
     right? to see the history. what do u think can be segregated?"* — a question, not yet a choice; Astra asked
     (`D:/raptor-work/451/seg-ask.md`).
+17. Astra's answer (`D:/raptor-work/451/seg-report.md`), put to him: a test — does the change alter what the schedule
+    says or publishes, who is available or qualified, a warning, or which version is out / signed; three groups
+    (the schedule itself; changes that affect it — leave, medical, meetings, courses, postings, Quals and Logic changes
+    that change a day; everything else — Leave War bids, grades, balances, manual OIL awards, Tracker, accounts,
+    calendar notes, documents, LATE marks, spare-plan housekeeping); keep the window's three tabs and add "Schedule
+    only / Everything" to "All changes", Schedule only by default on Edit Schedule, Everything by default on View-only
+    Sched; later the per-page History buttons ([HIST-PER-PAGE]); nothing is lost; the hard part is knowing which days a
+    Quals or Logic change touches (more recording needed).
