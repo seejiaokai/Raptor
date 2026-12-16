@@ -1965,3 +1965,16 @@ high-risk process on it.
 **Issue:** (1) The old-code copy was exported as `src` and `e2e` only. The test runner failed at once, because its config, global-setup scripts, sample data and reference files were missing. It took three tries to find what to copy across. (2) The previous chat had found a tie in a shared "which shift explains these days" search, and fixed it by making the notification caller try the nearest shift first. Three of the four blind readers then proved this wrong in three different shapes. Telling the member what moved cannot be recovered from the before-and-after days at all. The action already knew the real distance.
 **Suggested improvement:** (1) Make the old-code copy the same way as the readers' copy: the whole tree without pictures, or at least the runner's config, its setup scripts and the data folders. Prove it once with a single known test before relying on it. Label every reproduced finding "regression" (passes before, fails now) or "older" (fails on both). (2) In a plan check, when a caller shows a person "what happened", first ask whether the action that happened can hand the facts over, before reconstructing them from results.
 **Principle:** A reproduction environment is only as good as its ability to run the same test unchanged. And when a reconstruction from results is ambiguous, the cure is usually to carry the original facts forward, not a better guess.
+
+### Observation 1536: A builder run in the chat's own working folder ties the handoff to that folder
+
+**Status:** OPEN
+**Date:** 17 Dec 26
+**Session context:** chat 455 — a high-risk fix round where Astra (Codex) builds in the hosting chat's worktree while the chat nears its context limit.
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** choosing the handoff point while an outside builder is mid-run
+
+**Issue:** The chat reached about 75% full while Astra was building step 2 in the chat's own worktree, uncommitted. A successor chat cannot write into another session's worktree (a hook refuses it), so the handoff had to wait for the build to finish and be reviewed and committed here, spending the last of the context on that review.
+**Suggested improvement:** In the handoff skill (and the Astra build steps of the codex guide): before starting an outside builder's stage, check the context left; if one stage's review would cross about 80%, commit and hand off first, and start the stage from the successor's folder. Record the builder's thread id and folder in the handoff either way.
+**Principle:** Uncommitted work by an outside agent belongs to the folder it runs in; plan handoffs around where that work will land, not only around the chat's own steps.
