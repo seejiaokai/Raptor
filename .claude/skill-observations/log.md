@@ -5280,3 +5280,16 @@ Met again 15 Dec 26, chat 413: his yes made it ruling D4121; the guard (`.claude
 **Issue:** A reader listed five points it could not run, each with a one-line "to prove" set-up. Written as tests asserting the right behaviour (the app untouched), three failed — one of them a way an unattended sign-in could open an admin's account on a shared computer. The points had sat as "unproven" through earlier rounds; nothing in the review method asked for them to be run before the reader's report was closed.
 **Suggested improvement:** In the review skill's "what to do with what comes back", add: every unproven claim that carries a concrete set-up is turned into a test asserting the right behaviour before the round closes — a failing test is a finding, a passing one is closed with its test kept.
 **Principle:** An unproven claim with a concrete set-up is cheap to settle by a test of the expected behaviour; leaving it as prose lets real faults survive several review rounds.
+
+### Observation 1386: A drawing check's part list must measure each state in the browser the drawing was drawn in
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** Chat 434, round 15 step 5's drawing check (Leave War bid window's note); numbered past 1385, which another open branch holds.
+**Skill:** New skill candidate: drawing-check (the project's `raptor-port/docs/walk-scripts.md` §10)
+**Type:** open-source
+**Phase/Area:** Writing the part list (`scripts/drawcheck/specs/<screen>.mjs`) and its `reach`
+
+**Issue:** The part list written by the step's builder set no browser for its phone states, so the check measured them in Chromium while the approved pictures were drawn in WebKit. The first run reported 75 differences, most of them a 4px-taller line and a 16px-taller window that existed only because of the browser's letters; the `reach` also placed bids and refusals by other doors than the drawing script's. Run 2, with `engine: 'webkit'` and the drawing's own doors, fell to 24 differences with two real causes.
+**Suggested improvement:** §10 "Bring the build to the drawing's own world": add "the same browser engine — a phone drawn in WebKit is measured in WebKit (`engine: 'webkit'` on each such state)"; and have `check.mjs` refuse a state whose record says WebKit when the state runs another engine.
+**Principle:** A pixel comparison is only as fair as its two renderers; record the engine with the drawing and make the checker refuse a mismatch rather than trust the part list's author to remember it.
