@@ -266,11 +266,11 @@ Written by the host (chat 434, Opus) on 16 Dec 26, after the roll-call and befor
 
 None counted in any walker's lot (G1, G2, G4 — every lot's ERRORS row 0 console errors, 0 page errors, 0 4xx). The
 test WebKit's "Couldn't save that document" note on a phone is the test browser's (walk-scripts §7 (a)), listed, never
-counted. G3 still walking when this was written (chat 435).
+counted. G3 the same (every final lot 0).
 
 ## What was NOT walked, and why
 
-Written so far by chat 435 (G3 still walking): every [2TAB] row (G1-15, G2-31, G2-32, G3-27–G3-34) — two tabs of one
+Chat 435, all four walkers in: every [2TAB] row (G1-15, G2-31, G2-32, G3-27–G3-33) — two tabs of one
 browser context do not show each other's war changes without a reload, so each is NOT WALKED and carried by the test on
 its line; Approvals' blocked-line rows (G2-07, part of G2-13/14) — no door made a refused Approve in the demo world
 (to retry in the re-walk with a Delete-outcome posting, D1541); Move from Approvals (G2-19) and per-day splits (G2-16,
@@ -285,7 +285,7 @@ undone in a tab; U2/U5 carry it); G1-23's closed day / held day / posting sheet 
 **Chat 435's walk (frozen build of `b6b3e8a9e9` at `D:/raptor-work/435/build-b6b3e8a9e9`, served inside the test
 browser; host route probe `scripts/handpass/r435/r15-host.mjs` PASS both sizes; walkers' scripts `scripts/handpass/r435/`
 g1-/g2-/g3-/g4-; reports `D:/raptor-work/435/walks/<g>/report.md`; pictures there, D3374).** G1 (Sonnet, 38 rows, ~6 h),
-G2 (Sonnet, 34, ~2 h), G4 (Astra, 31, ~43 min) done; **G3 still walking** at the save. Each finding, as the host
+G2 (Sonnet, 34, ~2 h), G4 (Astra, 31, ~43 min), G3 (Sonnet, 35, ~3 h 20 min) — the walk DONE, the checks lock released. Each finding, as the host
 reproduced or judged it (host notes `D:/raptor-work/435/host-notes.md`):
 - **G2-04 (FAIL as walked) — not a fault.** A second click 31 px away at 650/800 ms decided a second line. Host run
   `host-g204.mjs`: sent as a click the browser counts as a double (detail 2) it is refused at 650 and 800 ms; sent as a
@@ -309,12 +309,40 @@ reproduced or judged it (host notes `D:/raptor-work/435/host-notes.md`):
 - **G1 F3 (the bell's "LL refused" line opened no window) — RECORD:** D1142 has a tap take the grid to the day, not open a
   window; whether the grid landed on the day with its ring was not recorded — to the re-walk.
 - **G1 F4 (on the sign-out question, Discard closed the window but the person stayed signed in; a second Logout signed
-  out) — NOT YET REPRODUCED by the host** (chat 435 saved state at 79% first). `ui/logout.ts signOut` goes on after
-  Discard (closes the forms, the Tracker's question, `closeWarBidsOnSignOut`, the session end), so the next chat
-  reproduces it first: G1's `g1-e.mjs` rows G1-27a (desktop and phone), then the cause by a fresh Fable if it holds.
+  out) — REPRODUCED by the host on desktop** (`g1-e.mjs` re-run into `D:/raptor-work/435/walks/host/f4/`: Logout with
+  words and a file on a refused day → "Discard what you typed?" → Keep editing → Logout → Discard: 2.4 s later still
+  signed in, the window closed, nothing changed; a second Logout signs out at once, no question). Not yet run: Discard on
+  the FIRST question (no Keep editing before it) and the phone. `ui/logout.ts signOut` reads as going on after Discard
+  (the forms closed, the Tracker's question, `closeWarBidsOnSignOut`, the session end), so the cause is not plain:
+  **a fresh Fable finds it, Astra fixes, red first (sign-in is high risk, D3991, D4128)** — a FAULT of fix H's area.
 - Also recorded, not faults by any ruling found: G1-14 (S's typed words and picked file gone when he taps the lit
   "Refused" — the bid goes back to pending with its own "Wedding"); G1-27b (words typed in a pending bid's box saved on
   sign-out, no question); G1-26 (the window gone after midnight, nothing placed — clock jumped, not real time).
+- **G3 (all four walkers in).** PASS as walked: Move onto a refused day by all three kinds (G3-01), Inputs filings
+  over refused halves (G3-02), a group leave moved with a man taken out, Undo, Redo, reload (G3-05), a member's own
+  later leave never touching another man's refused bid (G3-13), the person window and My leave (G3-18), the bell's
+  refusal kept with no removal line (G3-19, G3-12), Undo and Redo of a replacement (G3-23, G3-25), Undo from Inputs
+  (G3-24). Judged:
+  - **G3-34 (FAIL as walked, both sizes) — two live tabs:** tab 2 opened before tab 1 replaced Ranger's refused LL by
+    OL; tab 2, never reloaded, typed in the refused bid's box and pressed Approve; after a reload the day holds OL AND
+    an approved LL, the war's clash line "The input is OL, but the bid is approved LL." The legend's rule 4 says a FAIL
+    seen with two live tabs is reproduced in one tab before it is filed — by its nature it cannot be; two tabs are two
+    devices that never sync (walk-scripts §3). **Not filed as this round's fault by the host; put to the four readers
+    in their past-misses list, and to the next chat to judge beside the earlier "stale tab brings back a deleted
+    record" fault's disposition (the database step's one-editor model, [DB-SYNC-MODEL]).**
+  - **G3-10(a) (no "replaces your LL bid" bell line when Ranger files leave himself over his own waiting bid) — RECORD,
+    not a fault on the walk's evidence:** D2957's line is for a bid another person's filing replaces; nobody is told of
+    his own act (the agent's reading, as D148's "the one who pressed Undo gets nothing"). For the readers to confirm.
+  - **G3-03 (set hours 08:00–12:02 over a refused AM and PM: both refusals go, the new leave drawn as AM only)** — as
+    ruled: any overlap of hours clears the whole refused bid on that half (D4069, D4097), and a leave of six hours or
+    less counts a half on the side of noon its middle falls on (D2968). Shown to him as a case of the rule, a picture.
+  - **G3-22 B (the day's list lets an admin edit a refused bid's remark; the single window shows it read-only)** — the
+    roll-call's doubt 4 confirmed on screen: **a question for him**, with G4 F3 above.
+  - **G3-35 (a tap outside the Inputs window closes nothing; an Undo on Inputs brought the Leave War forward)** — as
+    ruled: those windows leave the page working (D641, D642); an Undo pressed on another page brings the war forward at
+    the day undone (D3610).
+  - NOT WALKED, with carrying tests named in G3's report: G3-06–G3-08, G3-09 (b)–(d), G3-14–G3-16, G3-26–G3-33; the
+    "Changes" lines (G3-01, G3-02, G3-12, G3-17 — no Leave War line found in the Changes window; to the re-walk).
 - **Chat 425's known faults:** (ii) checked landed before the walk — `src/ui/msq-guard-discard-warswitch.test.tsx`'s
   `earlier()` stands an earlier pending line on Approvals in every February case and the July one. (i) fix H walked as
   fixed: G1-29/G1-31 PASS (sign-in held with its words for 20 s, never signed in by itself), G4 G1-29/30 the same.

@@ -5293,3 +5293,16 @@ Met again 15 Dec 26, chat 413: his yes made it ruling D4121; the guard (`.claude
 **Issue:** The part list written by the step's builder set no browser for its phone states, so the check measured them in Chromium while the approved pictures were drawn in WebKit. The first run reported 75 differences, most of them a 4px-taller line and a 16px-taller window that existed only because of the browser's letters; the `reach` also placed bids and refusals by other doors than the drawing script's. Run 2, with `engine: 'webkit'` and the drawing's own doors, fell to 24 differences with two real causes.
 **Suggested improvement:** §10 "Bring the build to the drawing's own world": add "the same browser engine — a phone drawn in WebKit is measured in WebKit (`engine: 'webkit'` on each such state)"; and have `check.mjs` refuse a state whose record says WebKit when the state runs another engine.
 **Principle:** A pixel comparison is only as fair as its two renderers; record the engine with the drawing and make the checker refuse a mismatch rather than trust the part list's author to remember it.
+
+### Observation 1388: Two-tab walk rows are designed every round and cannot be walked in this test setup
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** chat 435, round 15's FULL walk on `claude/msq-s1-guard-340` (number past 1387, the highest on any branch)
+**Skill:** New skill candidate: walk-scenario-design (the scenario designers' brief and walk-scripts §3)
+**Type:** open-source
+**Phase/Area:** scenario design; the walkers' set-up
+
+**Issue:** The blind designers wrote about 20 "[2TAB]" rows (two people in two tabs of one browser). All four walkers proved first that an edit in tab 1 does not reach tab 2 without a reload, so every such row came back NOT WALKED, and each walker spent time proving the same thing. The one two-tab row that was pressed anyway (a stale tab deciding a record the other tab had cleared) produced a FAIL the host could not file, because the legend's own rule says a two-tab FAIL must be reproduced in one tab first.
+**Suggested improvement:** In the scenario designers' brief, state up front that two tabs of one browser context do not sync war changes live, so a two-person case is written as a unit-test case (named) or as sign-out / sign-in in one tab, never as [2TAB]; and give walkers a one-line note so no walker re-proves it. Add a decision on how stale-tab FAILs are disposed of (a database-step item, or a guard to build).
+**Principle:** When a test environment cannot reproduce a class of scenario, tell the scenario designers before they design, not the walkers after; otherwise every round pays for designing, briefing and re-proving rows that can only come back unwalked.
