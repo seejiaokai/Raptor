@@ -102,3 +102,7 @@ until he has chosen.
     The Leave War History (H3) he reads as too big a job — asked whether to keep it off this round, filed.
 24. **His answer:** *"Yes, drop H3"* — the Leave War History leaves this round; it stays filed as [HIST-PER-PAGE], with
     Fable's design and its cost noted there.
+25. On R1, with a crop of the drawn heading ("2 new ▾" beside "● Mark seen"): *"so if i click on 2 new and mark seen, i
+    see the same thing?"* — told: nearly — "2 new" opens the full changes window (its "New to you" tab lists the same
+    lines, "Mark all as seen" at its foot, plus "All changes" and "To go out"); "Mark seen" opens only the short list of
+    those lines with "Mark 2 as seen"; the overlap is real; three ways out put to him.
