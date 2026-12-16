@@ -1952,3 +1952,16 @@ high-risk process on it.
 **Issue:** The plan moved a "which single shift explains these before-and-after days" search from a guard into a shared helper so a notification could use it too, "same candidate order". Where the days overlap, several shifts explain the same sets; the guard only needed any valid one, but the notification's words depend on which one is picked, and the order it inherited picked the wrong one for a backward move ("Wed 22 moved to Mon 20" for a two-day leave moved back a day) — the very kind of fault the fix existed to cure. Caught only by working one backward case by hand; neither the plan's tests nor its brute-force proof (which checked validity, not which answer) covered it.
 **Suggested improvement:** In the plan check, for every helper a plan shares between callers, ask: can it return more than one valid answer, and does each caller care which? If yes, make the choice explicit per caller (an option), and order a test of the case where the callers' answers differ.
 **Principle:** "Same behaviour" for a shared search is not enough when it has ties: a caller that only needs a valid answer and a caller that shows the answer to a person need the tie broken on purpose.
+
+### Observation 1535: A source-only copy of the old code cannot run its tests — and a host correction that breaks a tie can still be the wrong cure
+
+**Status:** OPEN
+**Date:** 17 Dec 26
+**Session context:** Chat 453 — the four blind reads of round 15's second fix round (Leave War Undo landing gaps); the host re-ran each reader's failing test on the new code and on a copy of the code before the round. (Numbered past 1534, which another branch holds.)
+**Skill:** New skill candidate: running a fix round's blind reads (the host's reproduction step)
+**Type:** open-source
+**Phase/Area:** Reproducing findings; telling a regression from an older fault
+
+**Issue:** (1) The old-code copy was exported as `src` and `e2e` only. The test runner failed at once, because its config, global-setup scripts, sample data and reference files were missing. It took three tries to find what to copy across. (2) The previous chat had found a tie in a shared "which shift explains these days" search, and fixed it by making the notification caller try the nearest shift first. Three of the four blind readers then proved this wrong in three different shapes. Telling the member what moved cannot be recovered from the before-and-after days at all. The action already knew the real distance.
+**Suggested improvement:** (1) Make the old-code copy the same way as the readers' copy: the whole tree without pictures, or at least the runner's config, its setup scripts and the data folders. Prove it once with a single known test before relying on it. Label every reproduced finding "regression" (passes before, fails now) or "older" (fails on both). (2) In a plan check, when a caller shows a person "what happened", first ask whether the action that happened can hand the facts over, before reconstructing them from results.
+**Principle:** A reproduction environment is only as good as its ability to run the same test unchanged. And when a reconstruction from results is ambiguous, the cure is usually to carry the original facts forward, not a better guess.
