@@ -3,7 +3,7 @@
 Laid down by chat 417 on 15 Dec 26 before the rest of the build (the checklist's step 4); filled during the walk.
 The job: `OUTSTANDING.md` [LW-UNDO-LANDING-GAPS] round 15; the plan
 `docs/superpowers/plans/2026-12-15-lw-undo-landing-round15-d4069-plan.md`; his rulings D4036, D4061, D4062, D4069,
-D4090–D4098, D4111–D4120 (the Leave War page). Branch `claude/msq-s1-guard-340`.
+D4090–D4098, D4184, D4112–D4120 (the Leave War page). Branch `claude/msq-s1-guard-340`.
 
 ## The eight answers and the tier
 
@@ -36,7 +36,7 @@ THE THING: a refused bid that new leave replaces (and the leave that replaces it
 | # | Surface | SHOWS the result | Gesture USABLE | What else is PAINTED there |
 |---|---|---|---|---|
 | 1 | Grid day cell (phone, desktop) | YES. `engine/dayview.ts dayView` reads the list `state/store.ts putList → engine/warrecs.ts settleRefused` wrote. The struck box goes; the new dashed or filled box shows (`ui/matrixrowparts.ts entryFill`). | YES. Tap opens the bid window only when the refused bid is alone (mark `''`). Drag opens `SelectSheet`. Move goes through `moveRecords` → `putList` (seat A). No note on drag or Move, by his ruling (plan §4). | Corner mark from `dayView` `more`. **A refused bid beside any other record gives "+1", so `ui/Matrix.tsx listOpen` sends the tap to the day's list, not the bid window.** Also the cyan ring and the drag outline. |
-| 2 | One-day bid window (note D4111–D4116) | YES. `ui/BidPicker.tsx` `standing = refusedNote(noteFacts(replacedBids(...)))` in `.bp-refnote` above Duration. `ui/PlacedLine.tsx PlacedLed` and `RefusedWordsLine` (D4113–D4115, D4119). | YES. Leave → `setCell` → `bidLanding` → `putList`. Combined below-zero line: `refusedBelowZero`, `noteAt 'top'` (D4112). A Duration press clears a press line. `ui/keepbelow.ts useKeepBelowStill` holds the row. No note on a posting or no-leave window (`noteCells`). | Same amber `note warn` line: a press line (`pressLine`) takes its place. Also the midnight band (`warBand`), the D1544 greyed Approve, and the D2881 lit Refuse. Remarks and Document are now the new bid's (`papers.pick`, preview store `state/docs.ts draftDocuments`). |
+| 2 | One-day bid window (note D4184–D4116) | YES. `ui/BidPicker.tsx` `standing = refusedNote(noteFacts(replacedBids(...)))` in `.bp-refnote` above Duration. `ui/PlacedLine.tsx PlacedLed` and `RefusedWordsLine` (D4113–D4115, D4119). | YES. Leave → `setCell` → `bidLanding` → `putList`. Combined below-zero line: `refusedBelowZero`, `noteAt 'top'` (D4112). A Duration press clears a press line. `ui/keepbelow.ts useKeepBelowStill` holds the row. No note on a posting or no-leave window (`noteCells`). | Same amber `note warn` line: a press line (`pressLine`) takes its place. Also the midnight band (`warBand`), the D1544 greyed Approve, and the D2881 lit Refuse. Remarks and Document are now the new bid's (`papers.pick`, preview store `state/docs.ts draftDocuments`). |
 | 3 | Drag window (picked block, several people) | YES. `ui/SelectSheet.tsx` `standing` note. `refusedLines` uses `PlacedLed` with the name first (D4120), only for men whose bid goes (D4116). | YES. `setCells` / `placeApproved` → `writeMany` → `setCell` (seat A). Combined line. **Not marked `closeOnSignOut`** (see §3). | D4120 lines above `DayLine`. Note above Duration, held by `useKeepBelowStill`. Words-box only when one person. |
 | 4 | Whole-leave window ("All n days") | YES. Same `BidPicker`; `noteCells = selCells()` covers every day of the leave; words "all n days of …" (`ui/refusedwords.ts replacedWords`). | YES. `setCellRange` → `setCell` per day; skips match `bidLanding`. | `PlacedLine` is drawn for the tapped day only, while the note speaks for all n days (doubt 10). |
 | 5 | The day's list (several entries) | YES. `ui/DayList.tsx` lists `recordsAt`, so the refused bid is gone after a replacement. `PlacedOne`, no leave lead (READING D4114). | NO-because the list has no leave buttons and no note. Leave over its refused bid comes only by drag, by Move (`onMove` → `moveRecords`, seat A, YES) or by the Inputs page. Approve of a refused bid → `doorApprove` (seat B told to skip). Refuse toggled back → `decideRequest` → `putList`. | Struck `ref` line, lit Refuse, greyed Approve. **`BidWords` lets an admin edit a refused bid's remark and files** (`canWords = deciding`), against D4115's read-only line in the bid window (doubt 4). |
@@ -91,7 +91,7 @@ THE THING: a refused bid that new leave replaces (and the leave that replaces it
   - a bid, list or person window (`[role=dialog]`, `.floatwin`, z 79+): observer closes it;
   - the OIL tracker: `isOilUp` pings via `lwnav`.
   - **MISSING: a real-browser `elementFromPoint` test on each surface beneath** (§6). The existing tests (`e2e/leavewar.spec.ts` ~9777–9842) check the last row clears the note and that Undo is tappable, not each layer.
-- **Bid-window note**: in-flow inside the sheet, not its own layer. It pushes what is above it upward (D2030). When the window is full height it scrolls the contents (`keepbelow.ts`). It sits over the grid, and over the grid with the slim bar when opened from Approvals' dates. **The sheet versus the slim bar at the foot (z 79/80 vs 70) is not walked.** Tests: `e2e/refusednote-leavewar.spec.ts` (D4111, D4112, D4113–D4116, D4119, D4120).
+- **Bid-window note**: in-flow inside the sheet, not its own layer. It pushes what is above it upward (D2030). When the window is full height it scrolls the contents (`keepbelow.ts`). It sits over the grid, and over the grid with the slim bar when opened from Approvals' dates. **The sheet versus the slim bar at the foot (z 79/80 vs 70) is not walked.** Tests: `e2e/refusednote-leavewar.spec.ts` (D4184, D4112, D4113–D4116, D4119, D4120).
 
 **b. Wording / one writer**
 
@@ -376,7 +376,7 @@ build that go at the move to the database is ACCEPTED with its reason, never fix
 - **A2-6 (Medium):** Undo on Approvals opens the refused bid's year, not the restored pending request's — `undo-wire.ts
   requestLanding`; D4006, D4013.
 - **A2-7 (Medium):** a Duration change leaves the old below-zero line beside the new one — `BidPicker.tsx`, `SelectSheet.tsx`;
-  D4111, D4112, D2994.
+  D4184, D4112, D2994.
 - **A1-5 (Low):** two refused halves give one selected man two Placed / Refused lines in the drag window — D4120.
 - **A1-2, A1-3 (Medium as read, low in effect):** a document left in storage with no record using it (a refused
   Auto-approve — no routine press found; a range bid closed after picking a file — "stored at the pick", as filed before).

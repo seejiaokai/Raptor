@@ -70,7 +70,7 @@ Every F, H and A id is placed. Sign-in fix H moved from G3 to G1 so the groups c
   - No gap when the note is absent.
   - The Duration row, the 8 leave buttons and the CSE row move 0 px as the note comes, goes or changes length. Only what is above it moves.
   - The drawing check shows no difference over 2 px, or names it.
-- SOURCE: D4111, D4118, D1494, D1424.
+- SOURCE: D4184, D4118, D1494, D1424.
 - Disproof: other words; any movement below the note; room kept for an absent note.
 - Lessons: 8, 22, 23b, 26, 27, 28 · WALK.
 
@@ -152,7 +152,7 @@ Every F, H and A id is placed. Sign-in fix H moved from G3 to G1 so the groups c
 - Setup: the range calendar open, so the window is at full height.
 - Action: make the note appear, change and go; then scroll the window by hand and change Duration again.
 - EXPECTED: the Duration row and leave buttons stay still; the contents slip up inside the window (about one line); his own scroll is not undone.
-- SOURCE: D4118 (tall window), D4111.
+- SOURCE: D4118 (tall window), D4184.
 - Disproof: the button under the thumb moves.
 - Lessons: 6, 13, 21, 26, 47 · WALK. The sheet names the iPhone look as owed.
 

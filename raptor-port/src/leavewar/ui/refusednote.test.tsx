@@ -94,8 +94,8 @@ const callsigns: Record<string, string> = { [R]: 'Ranger', [PISTON]: 'Piston', [
 const drag = (people: string[], dates: string[], props: Partial<Parameters<typeof SelectSheet>[0]> = {}) =>
   render(<SelectSheet sel={selOf(people, dates)} people={id => callsigns[id] ?? id} role="admin" canDecide onDone={noop} onMove={noop} onClose={noop} {...props} />)
 
-describe('the note shows, before he taps a leave, when a tap would replace a refused bid (D4069, D4111)', () => {
-  it('D4069, D4111 — the one-day window on a day holding his refused bid, Whole day lit: one amber line of its own directly above the Duration row', () => {
+describe('the note shows, before he taps a leave, when a tap would replace a refused bid (D4069, D4184)', () => {
+  it('D4069, D4184 — the one-day window on a day holding his refused bid, Whole day lit: one amber line of its own directly above the Duration row', () => {
     refuse()
     ranger()
     open()
@@ -108,7 +108,7 @@ describe('the note shows, before he taps a leave, when a tap would replace a ref
     expect(row.querySelector('button')).toBeNull()
   })
 
-  it('D4111 — with no refused bid the window is exactly as before: no line and no room kept above the Duration row', () => {
+  it('D4184 — with no refused bid the window is exactly as before: no line and no room kept above the Duration row', () => {
     ranger()
     open()
     expect(note()).toBeNull()

@@ -1,4 +1,4 @@
-/* THE DURATION ROW AND THE LEAVE BUTTONS STAY PUT WHEN THE NOTE ABOVE THEM COMES, GOES OR CHANGES LENGTH (his D4111, D2031 —
+/* THE DURATION ROW AND THE LEAVE BUTTONS STAY PUT WHEN THE NOTE ABOVE THEM COMES, GOES OR CHANGES LENGTH (his D4184, D2031 —
    round 15, step 5; the approved drawing's "Tall window" picture, D4118).
 
    A bid window stands on the screen's foot and grows upward (bidpicker.css `.bidsheet`, D2030), so a line that appears

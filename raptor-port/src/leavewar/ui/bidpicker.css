@@ -2111,10 +2111,10 @@
 .bidsheet .oil-picks { display: inline-flex; gap: 6px; }
 .bidsheet .oil-amount .oil-other { min-width: 0; }
 
-/* ROUND 15, STEP 5 — THE NOTE ABOUT A REFUSED BID A LEAVE WOULD REPLACE (his D4111–D4116, D4118–D4120; the approved
+/* ROUND 15, STEP 5 — THE NOTE ABOUT A REFUSED BID A LEAVE WOULD REPLACE (his D4184–D4116, D4118–D4120; the approved
    drawing docs/mock/2026-12-15-lw-refused-note/).
    · the note's own line, directly above the Duration row: the window's one amber line (`.note.warn`), a row of its own,
-     no room kept when it is absent (D4111);
+     no room kept when it is absent (D4184);
    · a Placed / Decided line starts with its leave as the grid's own box (D4113, D4114, D4119): the box sits on the words'
      line — never a taller line because of it — and in the several-people window the man's name leads it (D4120);
    · the refused bid's remark and files, read only, on one quiet line under its line (D4115): the words at the left in the

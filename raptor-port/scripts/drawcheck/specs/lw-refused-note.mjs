@@ -1,5 +1,5 @@
 // The drawing check's part list for the Leave War bid windows' note about a refused bid a leave would replace — round 15
-// of [LW-UNDO-LANDING-GAPS], step 5 (his D4111–D4116, D4119, D4120; the drawing approved by D4118).
+// of [LW-UNDO-LANDING-GAPS], step 5 (his D4184–D4116, D4119, D4120; the drawing approved by D4118).
 // Drawn by docs/mock/2026-12-15-lw-refused-note/ — r5/current.mjs (the one-day window's pictures, `now-<case>-<look>-<size>`),
 // r6/capture.mjs and r9/capture.mjs (the several-people window) — by changing the page of a build of the app as it stood
 // BEFORE this step (the drawing's commit is kept at f41291f6de).
