@@ -27,3 +27,6 @@ One of the three fixes (about 25 new lines) stops a chat from giving up its rese
 
 - [ ] **A — Recommended by the planner and the host.** Skip the extra review. Your PC check includes a step that tries exactly this.
 - [ ] **B —** Have a fresh Astra review just this fix before your PC check (about 15 minutes).
+## His answers, word for word (saved at once, D4172)
+
+- 16 Dec 26, to chat 444: *"why 2 no B first? its cheap\n1A"* — question 1: **A**. Question 2: not answered yet; he asked why not B.
