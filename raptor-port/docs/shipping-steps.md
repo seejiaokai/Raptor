@@ -215,7 +215,9 @@ lands on the short form, which names the section here. The rulings behind each l
   group even if the script catches it. Rerun with the combined peak or split the group.
   For saved worlds and scripts needing the address before launch, reserve it with `node scripts/gatelock.mjs port`,
   serve with `npx vite preview --port <number> --strictPort` and set `WALK_PORT` to that number (4600–4649).
-  Stop that server and run `node scripts/gatelock.mjs port --release <number>` when done.
+  Stop that server and run `node scripts/gatelock.mjs port --release <number>` when done; while a booked walk uses the
+  port it cannot be released or expire, and a script naming a number this chat did not reserve is refused (not
+  inside a heavy check or when running uncounted).
   Repeat any group marked late (over 250 ms on the driver's clock).
 - **Known gaps in the browser count (D4021).** The shared walk starters, the test runner's settings and the
   counter loaded into Node scripts count browsers. A command written on the spot that calls another script,

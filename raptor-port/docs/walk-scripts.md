@@ -39,7 +39,10 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
 - **Saved world or address needed before opening** — reserve with `node scripts/gatelock.mjs port --who "<branch> — <walk>"`,
   serve with `npx vite preview --port <p> --strictPort` and set `WALK_PORT=<p>`. Keep the same port for saving and
   loading. An explicit `HP_URL` must agree. Afterwards stop the server and run `node scripts/gatelock.mjs port --release <p>`.
-  Idle reservations expire after 12 hours. There is no default port.
+  A reservation expires 12 hours after it was made, but a booked walk using it (a booking renewed in the last 15
+  minutes) keeps it until the walk ends. While that walk runs the port cannot be released, and a script whose
+  `WALK_PORT` (4600–4649) this chat did not reserve is refused. A walk inside a heavy check or running uncounted gets
+  neither. There is no default port.
 - **Multiple browsers and live walks** (D4020) — set `WALK_BROWSERS` to the peak simultaneous count before
   the first open, even if the second opens later. One script takes the whole group together. Live walks refresh
   like scripted ones. A stopped driver's booking expires after 15 minutes. For a finished desktop walk use the
