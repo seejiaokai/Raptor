@@ -21,6 +21,11 @@ out of `setCell` whole so the note asks the write's own checks).
 and route probe `host/host-probe.mjs`, and the walkers' own scripts by folder `g1/` (a Plan holder, the grants, a third
 squadron), `g2/` (View holders, member view, accounts), `g3/` (a member, a person waiting, a request), `g4/` (Astra's walk
 of the saved record); evidence `docs/handpass/2026-12-16-lookback-fable-441.md`, pictures on D (D3374).
+17 Dec 26, same branch (chat 457 — the review's third walk round and group B's questions page): **new**
+`scripts/handpass/l457/` — `w3/` (the posting route and the Tracker, desktop; its runner `w3-run.sh`), `w4/` (a member
+on the phone: the Tracker, an OIL award), `a2/` (Astra's walk of the saved record), `qp/` (Astra's questions-page
+scripts); **new** `docs/handpass/kept/2026-12-17-lookback-fable-457/` — four deciding pictures and Astra's two student
+exports that prove [TRACKER-ATTEMPT-MARKER].
 
 16 Dec 26 on `claude/msq-s1-guard-340` (chat 435 — round 15's FULL walk): **new** `scripts/handpass/r435/` — the host's
 route probe `r15-host.mjs` and reproduction `host-g204.mjs` (over `../r375/rr-lib.mjs`), and the walkers' own scripts by

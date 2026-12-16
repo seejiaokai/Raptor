@@ -213,3 +213,24 @@ kept in `docs/handpass/kept/2026-12-16-lookback-fable-452/`.
 Walk: chat 441's FULL, round 2 — 2 Sonnet walkers + Astra on the frozen `4a3c1370c9`, desktop 125% and phone WebKit; 0 new faults (F13 held by D1388; a1's FAIL known, [SEL-JUMP]); 4 scenarios not exercised (A30, A40, F17, F6/A27 phone).
 
 The tidiness note (D489): not asked of these readers — no changed lines (a review of a built state).
+
+### Chat 457 — the third walk round (17 Dec 26, his opening line's step 3)
+
+Same frozen build, scenarios and lessons (`D:/raptor-work/457/walk3-brief.md` over chats 441's and 452's briefs). The
+checks lock held for the walk. Two Sonnet walkers (w3 desktop, w4 phone) and Astra (a2, the saved record), each in its own
+world and port; reports saved whole in `D:/raptor-work/457/walks/{w3,w4,a2}/report.md`. **w3's pictures were wiped by its
+driver** (the copied library empties its picture folder at each start unless `SC_KEEP=1`; one folder for all its
+scripts): the host re-ran w3's own 31 scripts in their order with `SC_KEEP=1` (`D:/raptor-work/457/w3-rerun.sh`) —
+every result line the same, only elapsed times and retry counts differ — 105 pictures in `walks/w3-rerun/`. The host
+opened the deciding pictures (the last-admin wait, the archive after a new admin, the member's award sheet, the phone
+Export) and reproduced a2's finding from its two saved student exports; six kept in
+`docs/handpass/kept/2026-12-17-lookback-fable-457/`.
+
+| Id | Who | Result | Disposition |
+|---|---|---|---|
+| A30 the posting route | w3, a2 | PASS: a dated Post out set through the Leave War; before its date the man stays on People, Quals and signs in; the last admin's posting waits, whole ("Kestrel is 149's last admin. The posting waits until 149 has another admin." on the sheet, the toast and his row), and runs once the moment another admin is made — archived and suspended once, a reload runs nothing twice, one bell line each to 149's admin and the Plan holder; a Delete posting's "Delete Gannet now?" cancelled keeps its date; "Undo post out" clears it; nothing in 142 | Reading for him (a2): during the wait the Leave War already draws PO and counts manning without him from the posting's date while his account and archive wait — whether "waits, whole" (D306) also holds the manning back. |
+| A40 the Tracker | w3, w4, a2 | PASS: a member marks and edits chart details on his own squadron only; Hunter's unsaved chart question at a pick and at the member-view switch (Stay / Discard them / Save them, each right, 149 untouched); Export and Import by a member, Plan holder and master admin, only the squadron in view changed, marks kept; a View holder has no Tracker; bell chips and Help reports per squadron right | **NEW, accepted:** a later "done" by another person overwrites who marked the earlier failure (one marker per event; D979 says each attempt is stamped) — reproduced from the saved exports; harm only in the web build's stored marks → **accepted under D4182**, filed [TRACKER-ATTEMPT-MARKER] for the database step's tables. Chat 441's "no Export file" was the native save window (Chromium) and a missed event (phone WebKit) — closed. Readings: a member's press on "Track flex" refuses silently; the posting sheets show no saved note after Post out. A waiting access request lights the bell and counts, not a bell line — as ruled (D216, D2325). |
+| F17 the Tracker on the phone as a member | w4 | PASS: the ☰ list, the read-only flex window (Escape, ✕, reload), File → Export (the file arrived, "Exported as … It contains 1 of 4 charts — no student names or marks.") and Import ("Brought in 2026. Everyone's marks are untouched. It is saved.") | clean |
+| F6 / A27 a member's own OIL award on the phone | w4 | PASS: the FO box, "OIL 1", the OIL tab's "+1 19 Dec Worked the weekend duty"; a tap opens his day sheet with "Awarded by hand by an admin.", the reason, "Entered by Saber", no Grant / Move / Delete; Undo greyed; nothing saved by the taps | Reading for him: the sheet says "Given by: Not given" beside "Entered by: Saber" — "not recorded" would read truer. |
+
+Walk: chat 441's FULL, round 3 — 2 Sonnet walkers + Astra on the frozen `4a3c1370c9`, desktop 125% and phone WebKit (w3's pictures re-made by re-running its own scripts); 0 new faults on screen; 1 new saved-record gap (the Tracker's attempt marker), accepted under D4182 and filed; every scenario of chat 441's list now walked except the two-live-tab and squadron-move cases (D4182; no screen moves a man).

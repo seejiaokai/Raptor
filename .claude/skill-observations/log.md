@@ -2046,3 +2046,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** Of the twelve deferred questions, six had been settled since: four by later rulings on unsaved typing and the Discard question, Logout's as a whole by a ruling that it goes at the move to the database, and the "five small cases" by the rule that nothing is refused at a pick. Redrawing the old page as it stood would have re-asked settled points and shown "today" pictures that are no longer true.
 **Suggested improvement:** Before redrawing deferred questions, search the full rulings rows for each question's subject (not its number) dated after the deferral, list per question "settled by D…" or "still open", and put only the open ones, with one line naming what was left off and why; every "today" fact is seen again on the current build.
 **Principle:** A deferred question is a snapshot; check it against everything decided since before spending his attention on it.
+
+### Observation 1541: A copied walk driver wipes its picture folder at each start unless a keep switch is set — a walk lost every picture but one
+
+**Status:** OPEN
+**Date:** 17 Dec 26
+**Session context:** chat 457 — the third short walk round of a permissions review; a Sonnet walker copied the project's proved walk driver (`host-lib`, itself a copy of an older `sc-lib`) and ran about 30 scripts into one picture folder
+**Skill:** New skill candidate: briefing walkers (the walk brief's driver section); `raptor-port/docs/walk-scripts.md`
+**Type:** open-source
+**Phase/Area:** the driver library's start-up; the walker's runner script
+
+**Issue:** The driver deletes every PNG in its output folder at the start of any run unless `SC_KEEP=1` is set — sensible when each run has its own folder, fatal when a runner points every script at one folder. The walker opened each picture as it went and reported PASSes citing about 40 pictures, but only the last script's one picture survived. The host found it only by listing the folder before writing the evidence sheet; the walk had to be re-run from its scripts to get the pictures back.
+**Suggested improvement:** In the walk brief (and walk-scripts.md §5), say: give each script its own picture folder, or set `SC_KEEP=1` when several scripts share one; the walker's report lists the picture count per folder from a directory listing taken after the last script. Better, as a default that costs nothing: change the driver to wipe only the files of the run it is starting (its own name prefix), never the whole folder.
+**Principle:** A clean-up step that deletes by folder is safe only when each run owns its folder; when callers can share it, delete by what the run itself made — and check the deliverable on disk after the run, not from memory of having seen it.
