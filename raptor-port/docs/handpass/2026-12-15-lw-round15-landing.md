@@ -405,6 +405,55 @@ revision check at commit (the one-editor model, [DB-SYNC-MODEL]).
 four probes held; tests rewritten only where a ruling says (D4036, D4069, D4097, D4115), save `signin-hold`'s (Opus F1,
 accepted). Opus F2 (D1263 narrowed for refused bids) — the plan's §6 item 11 says it was told him; the host to confirm.
 
+## The fix round's four blind reads (D4128) — A2-1 to A2-7's fixes (chat 447, 16 Dec 26)
+
+**The fix:** `9da364bfd6` (chat 439, Astra from a fresh Fable's plan `docs/superpowers/plans/2026-12-16-lw-round15-fixround-plan.md`),
+13 files. **Readers** (blind to each other and to the walk, given ONLY the fix — D4128; all four seats, as the round
+touches a guard and a refusal): the readers' copy `D:/r447c` (the branch after `main` came in, every handoff block, this
+sheet, the walk and re-walk lists, chat 425's held review and the item's progress line withheld), the fix's start
+`D:/r447b` (`4f807b6c47`'s `src` and `e2e`); brief `D:/raptor-work/447/read-brief.md`; past misses
+`D:/raptor-work/447/past-misses.md` (chat 435's list plus §The four blind reads above), each reader given it only after
+its open read. Reports saved whole in `D:/raptor-work/447/reads/`. Every finding below REPRODUCED by the host on the
+branch's code (the copy) before it counted.
+
+| Fix | Astra 1 (saved record) | Astra 2 (every route) | Fable (safety, design) | Opus (security) | The host |
+|---|---|---|---|---|---|
+| A2-1 papers join | fixed | fixed | fixed — a change he will see (Q below) | fixed | fixed; Q to him |
+| A2-2 drag window's words | **still broken** | **still broken** | fixed (a design note) | fixed | **still broken — came back (D4128: a fresh Fable rethinks the design)** |
+| A2-3 Approve all armed | fixed | fixed | fixed | fixed | fixed |
+| A2-4 slow double-click | fixed | fixed | fixed | fixed | fixed |
+| A2-5 Redo after a Delete posting | fixed; a neighbour (R2) | fixed | fixed | fixed | fixed; R2 to fix |
+| A2-6 Undo across New Year | fixed | fixed | fixed for Undo; Redo mirror open (R4) | fixed | fixed; R4 to fix |
+| A2-7 stale below-zero line | fixed | fixed | **fixed but broke something else** (R3) | fixed | fixed but broke R3 |
+
+**To fix (all survive the move to the database):**
+- **R1 (High — A2-2 back; Astra 1 and Astra 2, two routes):** the drag window over a refused bid "Trip" and another
+  entry "Trip" (pending, or approved with Auto-approve on), a day skipped so the window stays open: LL untouched files a
+  blank new bid, then Close writes "Trip" onto it as a second command (one Undo leaves it pending). `SelectSheet.tsx`
+  `prefill` is recomputed after the partial write while the box keeps the opening words, so `keepWords` takes them as
+  typed. Tests: `zz-scratch-astra1/record.test.tsx` "partial fill", `zz-scratch-astra2/routes.test.tsx` "partial".
+- **R2 (High — Astra 1):** moving approved leave onto a refused bid tells the member "deleted" or the wrong day; Redo and
+  reload keep the wrong bell lines. `store.ts decisionTells` drops the common days before working out the move — the
+  date mistake `_carriedDays` just fixed. Test: `zz-scratch-astra1/record.test.tsx` "tell the member".
+- **R3 (Low–medium — Fable; a break the A2-7 fix made, proved from its diff):** the bid window's Duration press now
+  clears the line at "leave" too, wiping "That could not be saved — change it on the Inputs page." raised by the same
+  press's blur — a typed remark lost without a word. Test: `zz-scratch-fable/leavewords-note.test.tsx`.
+- **R4 (Low — Fable):** Redo across New Year pressed on Approvals switches to the refused bid's year
+  (`undo-wire.ts requestLanding`, the `removed` fallback lacks the pending preference). Test:
+  `zz-scratch-fable/redo-newyear.test.tsx`.
+
+**For him (his look):** A2-1's change — two approved leaves next to each other now stay separate when their documents
+differ; D1346's line says a join keeps the kept leave's document. The fix plan's decision 1, accepted by chat 439 on the
+host's word, not his: put to him (Fable's `zz-scratch-fable/extend-with-paper.test.ts` pins today's D1346 reading).
+Fable's design note (a mixed drag shows "Trip" in the box that is not saved on the new days) joins the grey-lines
+question with A1-5 and Fable F1.
+
+**Checked and sound:** no security finding, no rights hole, no test weakened (Opus, every changed test file compared);
+nothing new from any past-misses pass. Test gap (Fable): the New Year Undo tests have one pending line only. Astra 1
+asks the host again to confirm D1263's reading (Opus F2 above). Readers' tidiness notes, filed: the sorted-papers key
+written twice in `same()` and compared two ways beside the run grouping; the Duration line identical in two windows; the
+dead papers union in `doorApprove`; `remember` exported as `pressed`; `_carriedDays` adds to a Set while looping it.
+
 ## Before the build — the faults found during it (for the record)
 
 - **Astra's HIGH (the blind Astra read of 1a–1c and fix B1, chat 413):** a group leave moved onto a day where two men

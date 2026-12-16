@@ -1926,3 +1926,16 @@ not assumed; (2) is the behaviour new, or built that way on purpose before. Wher
 note" as the recommendation.
 **Principle:** The value of a fix is how long the fixed thing lives; check the part's lifetime before spending a
 high-risk process on it.
+
+### Observation 1532: A rules loader's backlog-item section carried a round's conclusions into a blind reader's order
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** chat 447 — preparing four blind code reads of a fix round; the readers' copy was scrubbed of the handoff, the evidence sheet and the walk lists, but the Astra orders were built by the rules loader with `--item`.
+**Skill:** requesting-code-review
+**Type:** open-source
+**Phase/Area:** preparing a blind reader's brief (exclusions)
+
+**Issue:** The blind copy was scrubbed, but the work order the loader wrote included the backlog item's text whole — one paragraph of it summarised the round's earlier check and pointed at the evidence sheet. Caught only by grepping the finished order for the sheet's name before launch.
+**Suggested improvement:** After building any order or brief for a blind reader, grep the FINAL text (not only the copy) for the withheld files' names and the round's finding ids, and stop on any hit; or have the loader take an exclusion list.
+**Principle:** Blinding a reader means checking every channel that reaches it — the copy, the brief and any generated order — not only the folder it reads.
