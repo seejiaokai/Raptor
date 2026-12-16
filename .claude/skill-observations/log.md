@@ -59,3 +59,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** The document check was run with its output sent to a file and its exit printed, then `git add` and `git commit` ran in the same command regardless; the check had failed (a file one line over its line ceiling), and the commit landed red. A follow-up commit fixed it before any push.
 **Suggested improvement:** In the recording steps, make the commit conditional on the check's own exit in the same command (`check > file; r=$?; [ $r = 0 ] && commit`), never "run check; commit".
 **Principle:** A gate whose result is only printed is not a gate; chain the action on the check's exit code.
+
+### Observation 1387: A review's clean-up that archives every resolved note leaves the log's highest number low
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** chat 431, the skill-notes review's clean-up (numbered past 1386, the highest on any open branch; chat 434's branch also holds a different 1383)
+**Skill:** task-observer
+**Type:** open-source
+**Phase/Area:** references/weekly-review.md, clean-up; the short form's numbering step
+
+**Issue:** The review resolved every note but two old ones (120, 122). Moving all resolved notes to the archive would have left 122 as the log's highest number, and the numbering step reads the next number from the live log only, so the next note would have been 123, a number already used in the archive. The host kept the last note (1383) in the log as an anchor and added a header line saying so.
+**Suggested improvement:** In the clean-up step, keep the highest-numbered note in the live log (or write the next free number in its header) and have the numbering step read past both the log and the newest archive file.
+**Principle:** When a counter is derived from a store, any clean-up that moves items out of that store must leave the counter's maximum behind.
