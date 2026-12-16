@@ -3,14 +3,15 @@
 // walk's log and exit status, so step 3 can compare the original logs.
 import { appendFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
-import { bookWalk, ownExclusive, endWalks, servedBuild, hasWalk } from '../pc-places.mjs'
+import { bookWalk, ownExclusive, endWalks, walkCrashed, servedBuild, hasWalk } from '../pc-places.mjs'
 
 // End a walk: close its browsers, return its places, then exit with the code
 // (ownership plan R3, D4030). Unlike process.exit with browsers still open,
 // nothing is left holding places, and no line after it runs.
 export async function finishWalk(code) {
   const final = code ?? process.exitCode ?? 0
-  try { await endWalks(final) } finally { process.exit(final) }
+  // A crash while the browsers close must override an earlier success.
+  try { await endWalks(final) } finally { process.exit(walkCrashed() ? (final || 1) : final) }
 }
 
 const addresses = new WeakMap()

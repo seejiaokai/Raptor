@@ -600,9 +600,20 @@ function releaseAtExit(code) {
 // group lives, so no other process's crash handling changes. Another
 // uncaughtException listener means that listener decides: do nothing.
 let crashing = false
+export const walkCrashed = () => crashing
 function crashRoute(error) {
   if (process.listenerCount('uncaughtException') > 1) return
+  // Closing a browser can reject a Playwright step still waiting on it.
+  // Excuse only that error, and only once shutdown has started.
+  if ([...live].some(group => group.ending) && (error?.name === 'TargetClosedError' ||
+      (typeof error?.message === 'string' && error.message.includes('Target page, context or browser has been closed')))) {
+    console.error(error?.stack ?? error, '(ignored: the walk was closing its browsers)')
+    return
+  }
   console.error(error?.stack ?? error)
+  // A normal shutdown already in progress may have started with exit code 0.
+  // It must see the failure before it records a pass.
+  for (const group of live) group.failed = true
   // A second error (closing browsers can make other steps throw) is printed and
   // the bounded shutdown is let finish: cutting it short could only hold places.
   if (crashing) return

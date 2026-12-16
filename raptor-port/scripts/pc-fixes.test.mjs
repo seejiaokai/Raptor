@@ -3654,3 +3654,52 @@ test('Launcher keeps the command result when final lock removal throws', t => {
   assert.doesNotMatch(said, /gatelock: released/)
   assert.match(said, /gatelock: release could not be confirmed \(removal refused\) — check status/)
 })
+
+test('Blind 4 crash during finishWalk zero prevents a pass', t => {
+  const { pc, root } = fixture(t)
+  const r = runWalk(`
+    const { finishWalk } =
+      await import('./scripts/handpass/walk-late.mjs')
+    await open('slow')
+    setTimeout(() => { throw Error('crash during normal finish') }, 10)
+    await finishWalk(0)
+  `, { preload: true })
+
+  assert.match(r.stderr, /crash during normal finish/)
+  assert.equal(r.status, 1, r.stdout + r.stderr)
+  assert.equal(pc.snapshot().free, 12)
+  assert.equal(passedRuns(root), 0)
+})
+
+test('Blind 4 unhandled rejection during finishWalk zero prevents a pass', t => {
+  const { pc, root } = fixture(t)
+  const r = runWalk(`
+    const { finishWalk } =
+      await import('./scripts/handpass/walk-late.mjs')
+    await open('slow')
+    setTimeout(() => Promise.reject(Error('late')), 10)
+    await finishWalk(0)
+  `, { preload: true })
+
+  assert.match(r.stderr, /Error: late/)
+  assert.equal(r.status, 1, r.stdout + r.stderr)
+  assert.equal(pc.snapshot().free, 12)
+  assert.equal(passedRuns(root), 0)
+})
+
+test('Blind 4 TargetClosedError during finishWalk zero is printed and leaves the pass alone', t => {
+  const { pc, root } = fixture(t)
+  const r = runWalk(`
+    const { finishWalk } =
+      await import('./scripts/handpass/walk-late.mjs')
+    await open('slow')
+    setTimeout(() => { throw Object.assign(Error('pending step'), { name: 'TargetClosedError' }) }, 10)
+    await finishWalk(0)
+  `, { preload: true })
+
+  assert.match(r.stderr, /TargetClosedError: pending step/)
+  assert.equal(r.status, 0, r.stdout + r.stderr)
+  assert.equal(pc.snapshot().free, 12)
+  assert.equal(passedRuns(root), 1)
+  assert.match(r.stderr, /\(ignored: the walk was closing its browsers\)/)
+})
