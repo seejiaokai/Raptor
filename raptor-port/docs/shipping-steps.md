@@ -13,7 +13,7 @@ lands on the short form, which names the section here. The rulings behind each l
   change is notes only has none);
   Vercel builds `main` only (D3355, D3356), so it needs no permission; `main` stays gated behind his "merge live" —
   "push" and "merge live" are not the same thing (D60, D1407, D3603, D1980).
-- Nothing reaches `main` without his explicit "merge live", whatever the change that touches the app — but a pull
+- Nothing reaches `main` without his explicit "merge live" (or his "auto merge live" for the run, D1093, D4063), whatever the change that touches the app — but a pull
   request that changes only notes goes live by itself once its run is green: the agent checks the file list, merges and
   says so in its report. A rules-diet step that only rewrites or shortens his rulings is notes too, once its blind reads find
   no meaning changed, he told what it rewrote or shortened (D60, D1407, D3603, D1980); an unattended run's notes wait for the morning unless he gave "auto merge live" (D1093).
@@ -26,7 +26,7 @@ lands on the short form, which names the section here. The rulings behind each l
   the picture folders) and the other reference documents under `raptor-port/docs/` — never a working guide, and never
   the unscoped `.claude/rules/*.md` (this merge rule among them), `.claude/hooks/`, `.claude/settings*.json`,
   `.claude/skills/`, `.claude/agents/`, `.claude/launch.json`, `AGENTS.md`, `raptor-port/CLAUDE.md` or anything under
-  `.github/` (D1407, D1980).
+  `.github/` (D1407, D1980, D4072). A raise of the size limit of a rulings page under `.claude/rules/decisions/` counts as notes when a line needs the room, never ahead (D3601, D4072). Before merging, check the diff of `raptor-port/scripts/docsize.mjs` line by line. Only that page's new limit in each list holding it, its `by` mark set to D3601 and the note of the raise qualify. Any other change to the script, including a check, a message or another file's row, waits for his "merge live". Name each raise in the closing report (D3601). Vercel builds this change, so wait for READY as under "Done" below.
 - Before such a merge — since a few checks read documents (the permissions table in `raptor-port/docs/data-model.md`
   §11, `engine-rules.md`, `remarks-vocabulary.md`, the behaviour registers) and the gates skip a notes-only pull
   request — the agent runs `npm run rulecheck` and the unit tests that read documents on his PC, until
@@ -76,7 +76,7 @@ lands on the short form, which names the section here. The rulings behind each l
 - The pull request's checks finish after each push: read their results on your next turn and fix a red one then —
   never discover it at "merge live".
 - A green pull request sitting open is the intended resting state, not a thing to finish. The link never gates the
-  merge — only his "merge live" does.
+  merge. For when his "merge live" is needed, follow `.claude/rules/shipping.md` (D4063).
 - Where the link is (D3356): `https://seejiaokai.github.io/Raptor/pr/<number>/`, built by the pull request's run of the
   "GitHub link and previews" workflow (`.github/workflows/pages.yml`), whose summary names the link, the commit and its
   page's bundle file. Before sending it, check the run's summary names the pushed head commit — a pull request that
@@ -145,8 +145,8 @@ lands on the short form, which names the section here. The rulings behind each l
   area still run (D1089).
 - While the repo is public, on his PC run only the tests of what you change and the build the walk drives — no full
   gate run there (D1086).
-- Nothing merges until GitHub's run is green and he has said "merge live" (a notes-only pull request: D1407, a
-  rules-diet step's rewording of his rulings among them, D3603 — never on an unattended run, D1980); a red run is fixed before his look is asked for (D1086).
+- Nothing merges until GitHub's run is green. Fix a red run before asking for his look (D1086).
+  For when his "merge live" is needed, follow `.claude/rules/shipping.md` §"Push" and "merge live" (D4063).
 - GitHub's machines download the project without the walks' pictures, which no check reads (D1091).
 - GitHub's run holds the six adapted browser probes and the speed check too, in one step of its Tracker job
   (`scripts/ci/probes-gate.mjs`; either failing turns that job red) — no longer only on his PC, by hand. The break

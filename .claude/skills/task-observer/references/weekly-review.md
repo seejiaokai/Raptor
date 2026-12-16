@@ -89,6 +89,8 @@ observation has no Status line at all.** Concretely:
 
 1. Enumerate all `### Observation N:` headers first — this is the
    authoritative list of entries in the log.
+   Include a number missing its colon or title. Report malformed headings
+   and stop on ambiguous or repeated identifiers.
 2. For each header, classify the entry's status by looking for a
    `**Status:**` line within its body. Treat a missing, blank, or any
    non-ACTIONED / non-DECLINED status as OPEN.
@@ -133,6 +135,11 @@ and record where the next review will read it — where lessons land (fork with
 a register of local changes, a companion skill, or project docs). Build skill
 → [relevant observations]. Interactive: present all of it and await approval.
 Autonomous: apply the approval policy above and continue.
+
+For parallel sorting, group by destination, one writer per file. Return
+cross-file wording to the coordinator, who numbers shared additions once
+and checks references. Put late notes in the coordinator's group and
+reconcile again. Verify how each lesson is reached at the point of use.
 
 **Step 4 — cross-check principles.** Flag every skill that doesn't yet
 comply with each active cross-cutting principle.
@@ -193,6 +200,10 @@ is good.
 - Treat internal observations with the same rigour as open-source.
 
 ## Delivering updated skills
+
+In a versioned project, stage approved files individually from the install
+list, including records and cleanup. Inspect the staged list for unrelated
+files before committing.
 
 Save each updated skill to
 `[workspace folder]/skill-updates/[date]/[skill-name]/` — the FULL skill

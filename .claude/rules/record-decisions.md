@@ -7,13 +7,17 @@ check on every message he sends.
 ## The lapse this exists to stop
 
 A ruling stated mid-task is absorbed into the work and feels handled: the lapse is misclassifying, not forgetting (D13,
-D137). The story — two misses of one evening, 21 Sep 26 — is kept whole in `raptor-port/docs/guide-full.md` §Write his
+D137; in a round of questions his words are saved at once, the rules at the round's end, D4172). The story — two misses of one evening, 21 Sep 26 — is kept whole in `raptor-port/docs/guide-full.md` §Write his
 rulings down at the moment (D1556).
 
 ## The rule
 
-- **The moment he states something that outlives the current task, add it to its area's rulings file before doing the
-  work it implies** — not after the work, not at the end of the session, not "once I see where it lands" (D13, D137).
+- **Except during a round of questions, the moment he states something that outlives the current task, add it to its
+  area’s rulings file before doing the work it implies** — not after the work, not at the end of the session, not "once I
+  see where it lands" (D13, D137, D4172). During a round of questions, save his exact words in the project at once after
+  each answer. At the round’s end Astra writes all the rules together. Finish recording them before handing over to a
+  new chat, before saving the chat to free room (about 80% full) and before using any answer. After a sudden stop, the
+  next chat finishes the rules first (D4172).
   The three steps — and, for an area converted to a page, its own steps — are at the head of `DECISIONS.md`.
 - Ask it of every message he sends: the hook asks it each time, and without hooks (Codex) you ask it yourself.
 - What counts: a ruling, a product decision, a correction to how you work, a preference, a "leave it", an explicit no,
@@ -28,20 +32,21 @@ rulings down at the moment (D1556).
   needs it (`doc-structure.md`).
 - **Never `OUTSTANDING.md` alone:** the backlog is where finished work leaves from, so a ruling homed only there is one
   archive pass from lost (D29 rule 2, D137) — a look-only design choice aside, next.
-- **A look-only design choice is kept off the pages (D3241, D3243):** how one screen looks, for one piece of work — a
-  size, a place, a word, a count — goes, with its number, in that work's backlog item and its plan, if it has one, its
-  row's last cell opening `Look only: [ITEM-ID]`; who may do what, what is saved or recorded, how every screen behaves,
-  what a fresh model would get wrong untold, and one in doubt, go on the page; a build is finished only when a test
-  holds each such choice, naming its ruling (`DECISIONS.md`). A ruling that only settles how one built thing behaves
-  leaves its page once a test holds it whole, for the register of rules held by tests (D3380, D3393 — `DECISIONS.md`).
+- **A look-only design choice stays off the pages** (D3241, D3243, D4065). Record how one screen looks for one job —
+  a size, a place, a word, a count — with its number in the backlog item and any plan. Start the full row's last cell
+  with `Look only: [ITEM-ID]`.
+  The document check still fails a ruling written nowhere a builder will read, and counts the job's item and plan as such a place (D3243). Keep existing unbuilt lines, standing rules, who may do what, what is
+  saved or recorded, how every screen behaves, what a fresh model would get wrong untold and doubtful cases on the page.
+  A build is finished only when a test holds each choice and names its ruling (`DECISIONS.md`). A ruling only on how one built thing behaves
+  moves from its page to the register of rules held by tests once a test holds it whole (D3380, D3393 — `DECISIONS.md`).
 - **Put it where it belongs, not where you happen to be working** — the error both misses shared.
 
 ## Two catches, because the moment will sometimes be missed
 
-1. **The checkpoint sweep.** Before any handoff, any commit that closes a piece of work, and any report that calls
-   something done: re-read what he actually said this session, list every ruling, and check each one is in its area's
-   rulings file **and** in its real home — and that every ruling it replaced or restates in full (D971, D3244), and every
-   one-off permission it spent, is marked and archived (`DECISIONS.md` step 2; a spent one-off needs no fresh reader, D3398).
+1. **The checkpoint sweep (D4058).** Before the first closing commit, done report or handoff, re-read all he said this
+   session, then at each later checkpoint only his messages since the last check. List each ruling. Check its area's
+   rulings file **and** its real home for it. Check that rulings it replaced or restated in full (D971, D3244) and one-off
+   permissions it spent are marked and archived (`DECISIONS.md` step 2, no fresh reader for a spent one-off, D3398).
 2. **The report line.** Every closing report carries, beside Status / Changes / Checks / Walk:
    `Rulings: <n> recorded → <area file(s)> (D<x>–D<y>)` — or `Rulings: none this session`. A field that cannot be
    filled without doing the thing makes a miss visible to him, not just to you — the same shape as the `Walk:` line.

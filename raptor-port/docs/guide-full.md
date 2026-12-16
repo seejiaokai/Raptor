@@ -26,10 +26,12 @@ note down. I dont see u noting them down."*). The cause is not forgetting, it is
 a ruling stated mid-task gets absorbed into the WORK, executed correctly, and that feels handled.
 It is not. File it in its area's rulings file BEFORE doing the work it implies, name the file that will
 carry it, then make that file carry it — **where it belongs, not where you happen to be working**,
-which is the error that keeps recurring. The rulings are an index, never the only home. Sweep
-for missed rulings before any handoff or closing report, and carry a `Rulings:` line in that
-report. Full rule and the two worked misses: `../.claude/rules/record-decisions.md`; the check
-fires on every message via `../.claude/hooks/record-decisions.sh`.
+which is the error that keeps recurring. The rulings are an index, never the only home. Before
+the first closing commit, done report or handoff, check everything he said this session for
+missed rulings. At each later checkpoint check only his messages since the last check (D4058).
+Every closing report carries a `Rulings:` line. Full rule and the two worked misses:
+`../.claude/rules/record-decisions.md`. The check fires on every message via
+`../.claude/hooks/record-decisions.sh`.
 
 #### The lapse this exists to stop — moved whole from `.claude/rules/record-decisions.md` (D1556, 2 Nov 26; its paths are from the repo root)
 
@@ -145,18 +147,21 @@ the behaviour can.
 
 ### The bug-check standing order
 
-**THE BUG-CHECK STANDING ORDER IS `docs/bug-check-order.md` (adopted 21 Sep 26).** Read it before
+**Do everything the chosen size of check requires** (D4064). The bug-check standing order is
+`docs/bug-check-order.md` (adopted 21 Sep 26). Read it before
 any bug check — by its checklist, `docs/bug-check-checklist.md`, each section it names read whole when its step comes
 (D1735, 7 Nov 26) — and follow its tier rule. It absorbs and REPLACES the 16 Sep scenario rule, the
 20 Sep rules sweep above, and the 21 Sep "test like a human" rule — all three live inside it. The
 short form, because it is the one that keeps being broken: **a code review plus green tests is NOT
 a bug check.** Two frontier models reviewed the OIL build and passed it; the owner then found three
 defects by opening the app, all of them surfaces that were never wired up, which reading code
-cannot find. Every bug check now needs a ROLL-CALL (every place the app draws the thing, each with
-a written yes / no-because / MISSING), a WALK of the running app across those surfaces, sized for
-the change (the order's §7.0 — D607, D608), with every required order accounted for, and an evidence
-sheet with pictures. The closing report carries a
-mandatory `Walk:` line; without it a change cannot be reported ready for "merge live". §4 of that
+cannot find. NONE adds no standard checks; a check the kind of change requires (the checklist, step 8; the order, §6) applies at any size. LOOK needs the gates, one before-and-after picture at phone and
+desktop and a two-line evidence sheet. FULL needs everything. WALK and FULL both need a walk of
+the running app. Make the roll-call table first for every FULL check and for WALK with a shared
+drawer. In that table list every place the app draws the thing, each with a written yes / no-because / MISSING.
+Walk the affected surfaces, sized for the change (the order's §7.0 — D607, D608), with every required order
+accounted for and an evidence sheet with pictures. The closing report carries a mandatory
+`Walk:` line. Without it a change cannot be reported ready for "merge live". §4 of that
 file says which jobs to spend Fable and Codex on, and — just as important — which jobs are a waste
 of them.
 
@@ -190,10 +195,12 @@ under the heaviest one.** Medium is: understand the ask, build it, have one
 reviewer check the finished work, report. No separate spec document, no
 task-by-task plan, no per-step sign-off. Drop to LIGHT — just build it and
 run the gates — for cosmetic work, copy, a new column, a filter. Escalate
-to HEAVY (spec → plan → task-by-task with a review and fix loop on each)
-only where a defect would be SILENT rather than obvious: persisted data,
+to HEAVY (spec, plan, tests and independent final reviews) only where a
+defect would be silent rather than obvious: persisted data,
 roles and permissions, the validation engine, anything the byte-exact
-reference parity or the perf ceilings sit on top of. Say at the time that
+reference parity or the perf ceilings sit on top of. During a HEAVY build,
+run the review and fix loop only after a step that would be hard to undo or that the rest
+depends on (D4054). Say at the time that
 you are escalating, and why. A visual change across many surfaces is still
 MEDIUM (the 6–7 Sep 26 drag-lift build ran HEAVY at about an hour a task and
 the owner called it extreme); whichever path is chosen, state the expected

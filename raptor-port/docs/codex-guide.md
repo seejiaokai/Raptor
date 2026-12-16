@@ -6,57 +6,63 @@ until 2 Nov 26 and were moved here whole, byte for byte, by `backlog-archive.mjs
 when you review, and when you build. **Read this file before any review or build.** Paths inside them are from the repo
 root.
 
-**Who does what now (D67, D590, D601).** Opus 5.5, in Claude Code, plans and builds (Fable the high-risk work; it designs every walk's scenarios beside Astra and adjusts the app's words: D2440, D2441, D2443). Codex is called as the REVIEWER:
-Astra reviews what Opus or Fable wrote — the standing reviewer again since D1770 (8 Nov 26), first of two where two are required
-(OIL, published records, permissions, saved data, an important plan, a changed working guide); a fresh, blind Opus read of
-finished code stays beside his on every code read (D790); where two are required, Sol 6.1 is the second only on his call,
-otherwise the fresh, blind Opus reader (D1760, D1761); each reads independently and never reads the other's report first. **Codex BUILDS only on his word, each time.** For a build, follow his instruction for it and the
-current rulings; what Codex writes, Opus 5.5 reviews, and the writer never approves its own artifact (D67). The
-arrangement that ran until Monday 5 Oct 26 (D494, D496 — Codex planning and building by itself) is over; its text is
-kept whole in `raptor-port/docs/archive/codex-arrangement-2026-10-07.md`.
+**Who does what now.** Use How we work §Models and readers, including exceptions and stand-ins
+(D4070, D4128). Codex builds only on his authority. Opus hosts. No session reviews its own work.
+Keep the independent reads of important plans and guide changes (D1761, D1770). The October arrangement
+remains in `raptor-port/docs/archive/codex-arrangement-2026-10-07.md`.
 
 ## When you review
 
-- Your brief names what to read; read the live files it points at, whole, and nothing of the other reader's.
+- Read the brief's live sources whole. Keep other reports out except for medium-risk Opus (D4128).
 - A claim is a finding only with a concrete failure, its cause and its exact fix (D489). A problem that lives only in
   data already stored is not a finding (D56).
-- Read-only: change no file. You never review, inspect or approve an artifact your own model wrote (D67).
+- Read-only: change no file. Never judge your own work. A separate fresh Astra session may read an Astra build (D4128).
 
 ## Reading a commit that is not the branch head
 
-The recipe for the exported copy the bug-check order §4 calls for, when the version under review is not the branch
-head or the branch already holds another reader's report (7 Nov 26). A handoff or brief that names a read points here,
+The recipe for the exported copy the bug-check order §4 calls for, for each blind read or a read off the branch head
+(7 Nov 26). A handoff or brief that names a read points here,
 never a shortened copy (16 Nov 26: a copy made without step 3 refused to start). Until `[CHECK-TOOLS-HARDEN]` (g)'s
 script is built, in Git Bash:
+
+Prepare one folder per blind reader under the job's D folder. For comparisons take the patch between the
+named commits and check its paths against their changes. Never include working edits.
 
 1. **Export without the pictures**, from the repo root, into a new, empty folder at a short absolute path outside the
    checkout — `<copy>` names it in every step below; stop if it already holds files: `mkdir -p <copy> && git archive
    <commit> -- . ':(exclude,glob)**/*.png' ':(exclude,glob)**/*.jpg' ':(exclude,glob)**/*.gif'
    ':(exclude,glob)**/*.mp4' ':(exclude,glob)**/*.webm' | tar -x -C <copy>` — seconds; the whole tree ran past five
    minutes (19 Nov 26).
-2. **Take out what the reader must not see:** the branch's `HANDOFF.md` block, and any builder brief, report or
-   evidence sheet of this round, each replaced in the copy by one line saying so — the start-up reads (`AGENTS.md`:
-   the handoff first) reach them before the brief's "do not read" (19 Nov 26, twice); the brief's first line says so.
+2. **Remove excluded conclusions before startup.** In the exported commit itself locate every job block in
+   `HANDOFF.md`. Replace each with one line saying it was withheld. Do the same for every current or earlier
+   report, evidence sheet, builder brief or summary revealing conclusions the reader must not see, including
+   the reviser's account. Preserve required sources separately. Resolve any conflict with the host first.
+   Verify the exclusions. Stop on a missing expected block, a remaining one or any leak. Start the brief with
+   the exclusions because startup reads reach the handoff first. Give medium-risk Opus the two completed
+   Astra reports separately (D4128).
 3. **Make the copy a repo** — every git command here names the copy, never the checkout: `git -C <copy> init -q`,
    `git -C <copy> -c core.longpaths=true add -A`, `git -C <copy> -c core.hooksPath=/dev/null commit -qm copy`, each
    only if the one before succeeded; then `git -C <copy> rev-parse --show-toplevel` must name the copy and
    `git -C <copy> log --oneline -1` print its new commit — Codex refuses a folder that is not a repo, and the `add`
    failed silently on a long leftover name (19 Nov 26). To run the repo's scripts there, junction `node_modules` with
    PowerShell (`gates-and-deploy.md`, the four traps met running the checks by hand).
-4. **Start it with the model named and its input closed:** `codex exec -m gpt-6.3-astra -c model_reasoning_effort=high
-   -s read-only -C <copy> -o <report> "<prompt>" < /dev/null > <log> 2>&1` — without `-m` his PC's default model reads
+   Start each independent reader as its own copy passes these checks. Give each its own link, never install
+   through it (D4121). Keep the time spent preparing the copy.
+4. **Read back the saved brief, then launch separately with its file as input.** `codex exec -m gpt-6.3-astra -c model_reasoning_effort=high
+   -s read-only -C <copy> -o <report> - < "<brief-file>" > <log> 2>&1` — without `-m` his PC's default model reads
    (D3907; the Codex tool 0.177.3 or later — 0.160 refused the name); with its input open, a backgrounded run waited
    80 minutes on "Reading additional input from stdin" (20 Nov 26). About 90 seconds in, check the log has grown past
-   its first lines before waiting on it.
-5. The saved report's head says it read an exported copy, and of which commit.
+   its first lines before waiting on it. Prove each new generated-brief route once before relying on it.
+   Have the reader quote identifying text from both the beginning and the end.
+5. The saved report's opening says it read an exported copy, naming the revision, preparation time, exclusions
+   and any exposure. The host verifies those statements before accepting the read.
+   After live merge remove only this job's verified disposable copies, unlinking dependencies first. Preserve written results (D3373).
 
 ## When you build — only on his word
 
-- **The Model B trial (his D3941, 12–26 Dec 26):** Astra builds the ordinary and medium-risk jobs, a Claude chat
-  running each; high-risk work stays Fable's; no trial build starts until the rules loader below is live on `main`
-  (his D3942). A fresh, blind Opus reads every Astra build, Astra never its own — where a build needs two readers a
-  fresh, blind Fable takes Astra's seat, and whenever its walk needs scenarios, a fresh, blind Fable and a fresh, blind
-  Opus design them, each blind to the other (the agent's readings). The chat keeps the bug check, the records and the
+- **The Model B trial (D3941, 12–26 Dec 26):** Astra builds ordinary and medium-risk jobs. For high risk
+  Opus hosts and Astra builds from a fresh Fable design and plan (D4070). Keep the rules loader (D3942),
+  the required fresh readers by risk (D4128) and both scenario designers (D4056). The chat keeps the bug check, records and
   questions to him (as he was told), and the trial's count of the faults he finds and each job's allowance: before the
   build starts it opens `raptor-port/docs/superpowers/plans/2026-12-12-model-b-trial-tally.md` §Who writes what, and
   when. The agent's readings, for a trial build only: the chat's work order is his word for it; Astra builds in the
@@ -64,6 +70,10 @@ script is built, in Git Bash:
   it changed, what it checked and any read still owed; the chat reads the diff, commits and pushes. For any other
   build `AGENTS.md`'s `codex/` branch and "When you stop", and the bug check, the questions and the `OWED` line in the
   bullets below, stand as written.
+- For a blind repeat, compare the order to later findings and remove hindsight. Keep original requirements
+  intact. Give later cases only to the judge. For builds and fixes list allowed files, failures to reverse
+  and checks by file, including type and changed-code checks. Name the host's re-walk and GitHub's checks.
+  Stop and report before editing any unlisted file. The host compares all changed paths to the list before reading the diff.
 - **Every work order for Astra carries its rules pages (his D3942).** The Claude chat, in Git Bash at the root of the
   job's working folder, keeps the order and its full form in its own folder under `D:\raptor-work\` (D3373) — `375-x`
   in the examples, which are a screen job's:
@@ -95,13 +105,11 @@ script is built, in Git Bash:
      any. Those pages, and what the chat's search of the rulings finds for each such file, go into the reader's
      brief and back to Astra, to check its build against (the agent's readings).
 
-  The fresh Opus reader still checks the build against the rulings (the agent's reading). A build order without its
+  The assigned readers check the rulings under D4128. A build order without its
   "The rules for this job" section: stop and say so before you change anything (the agent's reading).
-- For that job, take the builder's tasks. What Codex writes, Opus 5.5 reviews; the arrangement of 2–5 Oct 26 (D496)
-  stays over. Keep every independent read the rules require: for high-consequence code Codex wrote, the checking order's
-  §4a has Opus read it beside a fresh Codex inspector whose model did not write it. The writer never counts as a
-  reader, and two Opus reads never count as two independent readers. Write every read still owed in your `HANDOFF.md`
-  block and in the bug check's evidence sheet as `OWED: Claude's read`, naming the branch.
+- Take the assigned tasks only. Follow the independent review rules above. Two Opus reads cannot substitute for
+  different required readers. Outside the trial name the branch and every read owed in the handoff and evidence
+  sheet, including `OWED: Claude's read` when due.
 - The bug-check order (`raptor-port/docs/bug-check-order.md`) is yours to run in full EXCEPT those reads: state the
   tier, the roll-call, the sizing step (§7.0), the walk of the RUNNING app with pictures, the gates, the evidence
   sheet with its `Walk:` line. In Codex only, the proportional-checks addendum applies (D499,

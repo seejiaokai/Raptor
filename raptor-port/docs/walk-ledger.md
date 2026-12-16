@@ -14,8 +14,9 @@ reads, his look), and it never replaces driving the app where a change needs it 
 ## Before any walk — the sizing step (D607)
 
 Opus — the planning model: the host when the host is Opus, an Opus helper otherwise — writes these five lines into the
-bug check's evidence sheet BEFORE a walker is started, and says the fourth to him in the tier block (`bug-check.md`,
-step 3). A walk started without them is a walk nobody sized.
+bug check's evidence sheet BEFORE a walker is started. Give him a first estimate of size and time in the tier block.
+Once all affected places are listed, tell him the fourth line, why and how long the walk should take, before it starts
+(`bug-check.md`, steps 3 and 4, D4059). A walk started without the five lines is a walk nobody sized.
 
 1. **The type of change** — from the list below, with the reason; a change can be several.
 2. **What only a walk could find here** — the surfaces that DRAW the thing separately, the new controls or modes, the
