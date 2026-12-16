@@ -30,3 +30,4 @@ One of the three fixes (about 25 new lines) stops a chat from giving up its rese
 ## His answers, word for word (saved at once, D4172)
 
 - 16 Dec 26, to chat 444: *"why 2 no B first? its cheap\n1A"* — question 1: **A**. Question 2: not answered yet; he asked why not B.
+- 16 Dec 26, to chat 444, after being told B is cheap and the one fix where a mistake is silent (setting D4184 aside for that fix only): *"2 B"* — question 2: **B**.
