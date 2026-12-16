@@ -2463,7 +2463,13 @@ so nothing made elsewhere is lost; what a per-page button would add is a view FI
 look (who approved or refused my leave, who changed my quals — D169's transparency). It would also need changes the window
 does not record today (an account change on Admin, a rule on the Logic page) if those pages were included. **To do:** a
 mock-up first (the Leave War and Quals first; Admin and Logic only if he wants them), then his word. **Place:** after the
-change-recording re-test; none blocking.
+change-recording re-test; none blocking. **17 Dec 26 (chat 451):** a fresh Fable's design for the Leave War's
+(`raptor-port/docs/superpowers/briefs/2026-12-17-draft-count-history-sort-fable.md` §2): one record seen through a
+filter — a clock button on the Leave War's own row beside its Undo and Redo opening the same changes window on "Leave War
+· Everything", members read only; its main cost is recording a member placing his own bid (today only decisions, D263 —
+his call when drawn). He judged it too big for the draft-count round and dropped it from round 13 ("Yes, drop H3",
+`…/2026-12-16-draft-count-round13-answers.md` 23–24); the draft count's "Affects schedule · Everything" choice tags each
+line with its page, which this button reuses.
 
 ### [PLAN-BANNER-DOOR] The preview banner's "Switch to this plan" has no screen route — low (filed 28 Sep 26)
 Found by the small-fixes batch's walk (`raptor-port/scripts/handpass/sf/sf-f-banner.mjs`) while walking `[REQ-DOOR-WORDS]` 1, which made that button say the switch in the plans menu's own words. The button is drawn only on an EDIT surface (`html.ts`, `vsel`) over a PLAN preview ('d:'), and no screen reaches one: Edit Schedule's plans menu previews issued versions only and switches plans directly, View-only Sched's plan picker shows the plan's banner read-only (no Switch), and that preview does not carry over to Edit Schedule. So the button, its handler (`interactions.ts` `data-draftgo`) and the wording fix are reachable only by a test. **To decide:** retire the door (as `[LW-SPARE-MOVE-DOORS]` retired the war's unused move doors), or give it a route (a plan preview on the edit surfaces). Not a defect a person can meet today. **Place:** low, with the next change to the plans menu or the preview bar.

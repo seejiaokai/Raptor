@@ -100,3 +100,5 @@ until he has chosen.
     when the schedule prints or checks it (CAT, seat, AAR, SC — the host's correction told to him), an OIL day off in and
     an OIL award given by hand out. **Reading (the host's, to confirm):** this also chooses H2 A, the filter itself.
     The Leave War History (H3) he reads as too big a job — asked whether to keep it off this round, filed.
+24. **His answer:** *"Yes, drop H3"* — the Leave War History leaves this round; it stays filed as [HIST-PER-PAGE], with
+    Fable's design and its cost noted there.
