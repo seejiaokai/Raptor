@@ -137,4 +137,15 @@ No gate run: no code changed (GitHub's run of the branch covers its records).
 
 ## What the readers found, and each disposition
 
-## What the readers found, and each disposition
+Four blind readers after the walk, on the exported copy `D:/r441c` (earlier reviews blanked), each with its own main job
+(D4128); after each open read the host's list of past misses (`D:/raptor-work/441/past-misses.md`). Every claim was a
+failing test, re-run by the host. Reports saved whole in `D:/raptor-work/441/read-*-report.md` and `read-*-pastmisses.md`.
+
+| Seat | Finds (host-reproduced) | Past misses | Disposition |
+|---|---|---|---|
+| Fable 5.2 (lead: safety, lost work, his rulings; the screens' guards first) | F1 — the new squadron's admin refused taking off leave across a man's move (red) · F2 — a master admin's row offers live controls that each refuse (red) | none OPEN; 11 tests pass | F1: D2847 unbuilt, filed with the Transfer build; reached only through code; `data-model.md` §11 and `ui/msq-fix2-delete-across-move.test.ts` still state the older D2261 rule — to correct with that build (told to the branch holder). F2: no ruling broken (D2205 held at the doors); a design question for him, drawn first (D1625) — the same find as walker G2 and the Opus reader |
+| Opus 5.5 (security, D1411) | none; 8 probes pass | 7 HOLD, 1 named, 2 not checked | clean |
+| Astra 1 (the saved record) | see the line added when its report lands | — | — |
+| Astra 2 (every route) | none — its service's safety filter stopped it before it read code | — | READ OWED, [NO-ASTRA-LIST], his call (D3464) |
+
+The tidiness note (D489): not asked of these readers — no changed lines (a review of a built state).

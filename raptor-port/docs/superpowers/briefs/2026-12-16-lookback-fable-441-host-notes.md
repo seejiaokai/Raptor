@@ -72,3 +72,26 @@
 - F13 — a member and a scheduler-moved input.
 - F12 / A34 on the phone (the Inputs filter select hidden at phone width stopped the run — check whether that is itself a
   fault: lesson 28).
+
+## The reads
+- **Astra 2** — stopped at once by its service's safety filter ("the security safeguard stopped the requested
+  access-control investigation"); read no code; no finding. Not reworded, no stand-in (its own report cites D2232); by
+  D3464 a stop other than allowance is a READ OWED — to [NO-ASTRA-LIST], for his call.
+- **Opus (security)** — no proved finding; 8 probe tests, all pass (re-run by the host: 3 files, 8 passed). Past misses:
+  7 HOLD, 1 named (K2/K3 gate memory, database step), item 5 (K5 balance) and item 10 (refused change leaving lines —
+  part read) NOT CHECKED. Flags the master admin's row (live controls that refuse) as a design question.
+- **Fable (lead)** — two failing tests, both re-run RED by the host:
+  - F1 `zz-scratch-fable/f1-leave-across-move.test.ts`: the new squadron's admin is refused taking off leave that
+    crosses a man's move — D2847 (27 Nov 26) unbuilt; reached only through code (no screen moves a man). Known: filed
+    with the Transfer build (OUTSTANDING, "27 Nov 26, his D2845–D2847"). Record lag (D201): `data-model.md` §11 and the
+    test `ui/msq-fix2-delete-across-move.test.ts` still state the older D2261 rule ("an admin of both 142 and 149") —
+    to be corrected with the Transfer build; told to the branch holder.
+  - F2 `zz-scratch-fable/f2-master-row-offers.test.tsx`: a master admin's row, opened by an admin who is not one: the
+    sign-in box, Suspend, Archive, Delete live, each refusing on press; nothing saved. No ruling broken (D2205 holds at the
+    doors) — a design question: grey them under one line, as D2998 chose for a 149 admin's sign-in? Found independently by
+    THREE seats (walker G2, Opus, Fable). New words he would see → drawn for him first (D1625). For him.
+  - Everything else Fable pressed matches its table (ten sign-in states × every page; rights that must not come back;
+    Admin → Users rows; Squadrons, config, Data). Help's report line already reads master admins only (C6 closed).
+- **Fable's past misses** — none OPEN: 7 HOLD where pressed (incl. K5 the balance door — Opus had not checked it), 2 hold
+  in part (Undo: one case; the bell: Plan taken, not the moved man), 1 named (gate memory). Its 11 tests pass (re-run by
+  the host: 2 files, 11 passed). Every refusal it pressed compared the whole saved store before and after: nothing saved.
