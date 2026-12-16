@@ -363,6 +363,51 @@ describe('pending requests only', () => {
       expect(ringed()).toEqual([first()])
     })
 
+  it.each(['Delete', 'Inputs writer'])('D4006 D4013: Redo across New Year stays in the period of the request that waited (%s)', via => {
+    const start = '2026-12-31', end = '2027-01-01'
+    bid('LL', start)
+    setBidState('bane', start, 'refused')
+    bid('OL', end)
+    if (via === 'Delete') {
+      expect(clearCells([{ personId: 'bane', date: start }, { personId: 'bane', date: end }]).written).toBe(2)
+    } else {
+      expect(writeInputs(() => INPUTS.push({
+        iid: 'over', person: 'bane', type: 'OL', date: 'Dec 31', endDate: 'Jan 1 2027', yr: 2026,
+        allday: true, remarks: '', mod: '2026-07-15',
+      }))).toBe(true)
+    }
+    show()
+    undo()
+    expect(getState().period.id).toBe('y2027')
+    expect(reqs('bane', start)[0].state).toBe('refused')
+    expect(reqs('bane', end)[0].state).toBe('pending')
+    expect(lines()).toHaveLength(1)
+    expect(ringed()).toEqual([first()])
+    redo()
+    expect(reqs('bane', end)).toHaveLength(0)
+    expect(apprMode()).toBe('page')
+    expect(getState().period.id).toBe('y2027')
+    expect(lines()).toHaveLength(0)
+    expect(ringed()).toHaveLength(0)
+  })
+
+  it('D4006 D4013: Redo removing only a refusal returns to its period without an outline', () => {
+    bid('LL')
+    setBidState('bane', TUE, 'refused')
+    expect(clearCells([tue]).written).toBe(1)
+    show()
+    undo()
+    expect(reqs('bane', TUE)[0].state).toBe('refused')
+    act(() => selectWar('y2027'))
+    expect(getState().period.id).toBe('y2027')
+    redo()
+    expect(getState().period.id).toBe('y2026')
+    expect(apprMode()).toBe('page')
+    expect(reqs('bane', TUE)).toHaveLength(0)
+    expect(pendingCount()).toBe(0)
+    expect(ringed()).toHaveLength(0)
+  })
+
   it('D4013 D4036: Undo restoring only a refusal stays on Approvals without an outline', () => {
     bid('LL')
     setBidState('bane', TUE, 'refused')

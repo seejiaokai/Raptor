@@ -536,6 +536,46 @@ describe('with a balance below zero: one amber line, two taps at most (D4112, D2
   })
 })
 
+describe('D1307 — a refused save of an approved leave’s remarks', () => {
+  const line = () => within(sheet()).queryByTestId('span-note')?.textContent ?? null
+
+  function typeOnRemovedLeave(code: string) {
+    expect(setCell(R, TUE, code)).toBe(true)
+    expect(setBidStates([{ personId: R, date: TUE }], 'approved').decided).toBe(1)
+    const leave = leaveInputAt(R, TUE)
+    expect(leave).toBeTruthy()
+    open()
+    const box = within(sheet()).getByTestId('bid-remarks')
+    /* Another admin has removed the leave while the window was open. The real save now refuses it (D850). */
+    const index = INPUTS.findIndex(row => row.iid === leave!.iid)
+    expect(index).toBeGreaterThanOrEqual(0)
+    INPUTS.splice(index, 1)
+    fireEvent.change(box, { target: { value: 'Wedding' } })
+    return box
+  }
+
+  it.each(['LL*', 'LL'])('D1307: the "could not be saved" line survives the Duration press that blurred the box (%s)', code => {
+    const box = typeOnRemovedLeave(code)
+    const chip = within(sheet()).getAllByRole('button').find(b =>
+      /^(AM|PM)$/.test(b.textContent ?? '') && !(b as HTMLButtonElement).disabled)!
+    expect(chip).toBeTruthy()
+    /* Pressing Duration blurs the box and saves the remark before the click reaches the button. */
+    fireEvent.blur(box)
+    expect(line()).toContain('could not be saved')
+    fireEvent.click(chip)
+    expect(line()).toContain('could not be saved')
+  })
+
+  it('D1307 D850: the next leave press replaces the refused save with its own warning', () => {
+    const box = typeOnRemovedLeave('LL*')
+    fireEvent.blur(box)
+    expect(line()).toContain('could not be saved')
+    press('bid-OL')
+    expect(line()).toBe('The afternoon is LL. Pick AM to place the morning.')
+    expect(within(sheet()).queryByText(/could not be saved/)).toBeNull()
+  })
+})
+
 describe.each(['day', 'drag'])('changing Duration in the %s window', route => {
   const day = route === 'day'
   const tap = (id: string) => fireEvent.click(screen.getByTestId((day ? '' : 'sel-') + id))

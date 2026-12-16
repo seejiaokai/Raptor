@@ -449,12 +449,12 @@ export function BidPicker({
   /* the awards the confirm NAMED — the Delete takes these and no other (Astra's round-2 read, R2-02: an award given on
      one of these days after the confirm stays) */
   const clearIds = useRef<string[]>([])   // a ref: never drawn, read only by the Delete that follows the confirm
-  /* where the sheet's one note is drawn: under the Selected row for a Delete's confirm, under the leave chips for a
-     leave's (the negative-balance ask, a refused write) — beside the button that raised it */
+  /* The sheet's one note stands under Selected for a Delete, above the leave buttons for a leave press (D2031).
+     A refused save of an approved leave's words stands there too, but belongs to the edit (D1307, D850). */
   /* …or, on a day whose refused bid a leave would replace, in the note's own place above the Duration row (`'top'` — his
      D4185, D4112: the one combined line, and any line a leave press raises there, takes the note's place, so the Duration
      row and the leave buttons never move) */
-  const [noteAt, setNoteAt] = useState<'sel' | 'leave' | 'top'>('leave')
+  const [noteAt, setNoteAt] = useState<'sel' | 'leave' | 'words' | 'top'>('leave')
   /* A REQUEST'S DOCUMENT AND REMARKS (M3 5.9, 5.10 — D1210, D1226, D1159): on a day holding one bid (and no range picked)
      the rows speak for THAT bid and save to it as they change (`lw.reqmeta`); otherwise they hold the words of the bid
      about to be placed, and the leave tap writes them with it. Not on an approved leave — its Note opens its remarks. */
@@ -973,7 +973,7 @@ export function BidPicker({
           date, the app's one Document button — the held bid's own, the approved leave's own (D1307, saved onto the leave on
           the Inputs page), or the words of the bid about to be placed */}
       {leaveRow
-        ? <LeaveWords row={leaveRow} personId={personId} flushRef={leaveFlush} onRefused={why => { setNoteAt('leave'); setNote(why) }} />
+        ? <LeaveWords row={leaveRow} personId={personId} flushRef={leaveFlush} onRefused={why => { setNoteAt('words'); setNote(why) }} />
         : <ReqWordsRows compact value={words} onChange={onWords} pick={refused && !span ? papers.pick : undefined}
             start={span ? span.from : !held && whole ? whole.from : date} end={span ? span.to : held ? held.end : whole ? whole.to : date}
             who={{ personId, code: held?.rec.code ?? '' }} />}
@@ -1004,10 +1004,11 @@ export function BidPicker({
             aria-pressed={portion === p.portion}
             disabled={!!heldHalf && p.portion === 'full'}
             onClick={() => {
+              /* Clear the previous Duration's warning first (D4112). A refusal raised as the box loses focus
+                 or saves here must survive the press that caused it (D850). */
+              if (noteAt === 'top' || noteAt === 'leave') setNote('')
               /* words typed on the held bid are saved onto it before the box turns to the other half's new bid */
               if (held && !covers(p.portion)) flushWords()
-              /* A leave press belongs to the previous Duration wherever its line stood. Keep Delete's own line. */
-              if (noteAt === 'top' || noteAt === 'leave') setNote('')
               setPortion(p.portion); confirming.current = null
             }}
           >
@@ -1082,7 +1083,7 @@ export function BidPicker({
       {/* NO LEAVE BUTTONS WHERE THE WAR REFUSES LEAVE (his D1552): a day held whole by leave or a medical filed on the Inputs
           page — absent, not dimmed (greyed, eight of them read as "no balance left"); a range picked brings them back, the
           held day skipped with its reason. A note meant for this row (a filing refused) stands on its own row instead. */}
-      {noLeave && !span && note && noteAt === 'leave' && (
+      {noLeave && !span && note && (noteAt === 'leave' || noteAt === 'words') && (
         <div className="bidsheet-row"><span className="note warn" data-testid="span-note">{note}</span></div>
       )}
       {!(noLeave && !span) && <div className="bidsheet-row" role="group" aria-label="Which leave">
@@ -1098,7 +1099,7 @@ export function BidPicker({
         {/* the line stands ABOVE the buttons (his D2030): this window stands on the screen's foot and grows upward, so a
             line under them lifted the leave just tapped out from under the second tap it asks for (SelectSheet.tsx has the
             same line in the same place) */}
-        {note && noteAt === 'leave' && <span className="note warn" data-testid="span-note">{note}</span>}
+        {note && (noteAt === 'leave' || noteAt === 'words') && <span className="note warn" data-testid="span-note">{note}</span>}
         <LeaveButtons portion={portion} onPick={write} filled={approving} lit={lit}
           figure={wouldLeave ? (() => { const ds = selCells().map(c => c.date); return (code: string) => { const r = wouldLeave(code, ds); return r ? (r.notTyped ? 'nt' : r.after) : null } })() : undefined} />
       </div>}

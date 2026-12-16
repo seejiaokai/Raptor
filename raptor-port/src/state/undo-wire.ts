@@ -259,6 +259,7 @@ function leaveConflict(changes: Change[], since: number, actor?: string): LeaveC
 function requestLanding(entry: UndoEntry, dir: 'undo' | 'redo'): WarLanding | null {
   let pending: WarLanding | null = null
   let first: WarLanding | null = null, removed: WarLanding | null = null
+  let removedPending: WarLanding | null = null
   const ids: string[] = []
   for (const c of entry.forward) {
     if (c.collection !== 'lw.cell') continue
@@ -268,15 +269,19 @@ function requestLanding(entry: UndoEntry, dir: 'undo' | 'redo'): WarLanding | nu
     // A move lands at its restored end. A removal has no line to ring (D672).
     const [restored, other] = dir === 'undo' ? [before, after] : [after, before]
     const changed = restored.filter(r => !other.some(o => sameImage(o, r)))
+    const gone = other.filter(o => !restored.some(r => sameImage(r, o)))
     const requestIds = changed.map(r => r.id)
     const landing = { date, person: pid, requestIds }
     ids.push(...requestIds)
     if (changed.some(r => r.state === 'pending')) pending ??= landing
     if (requestIds.length || entry.type === 'lw.decide') first ??= landing
+    // D4006, D4013 — when nothing comes back, follow the request that waited on Approvals.
+    // A refusal removed in another period had no line there (D4036).
+    if (gone.some(r => r.state === 'pending')) removedPending ??= landing
     removed ??= landing
   }
   const target = pending ?? first
-  return target ? { ...target, requestIds: ids } : removed
+  return target ? { ...target, requestIds: ids } : (removedPending ?? removed)
 }
 
 /* ---- the hooks (UndoHooks) ------------------------------------------------- */
