@@ -73,6 +73,19 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Suggested improvement:** In the clean-up step, keep the highest-numbered note in the live log (or write the next free number in its header) and have the numbering step read past both the log and the newest archive file.
 **Principle:** When a counter is derived from a store, any clean-up that moves items out of that store must leave the counter's maximum behind.
 
+### Observation 1388: Test fixtures built by a helper hid the real file's shape, so the fix missed the commonest case
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** chat 443, [RECORDS-MERGE-SAME-ADD] — the records settle step kept a skill note twice when both sides of a merge added it word for word (numbered past 1387, the highest on any open branch)
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** writing the failing test first — choosing the fixture
+
+**Issue:** The host wrote the failing tests first with the test file's own note builder, which always ends a note with a blank line. The real log ends with a single line end, so its last note differs from the same note placed mid-file by one blank line. Round 1's fix compared notes byte for byte and passed every test, yet in the commonest real shape (main's newest note is the log's last; the branch took it earlier and wrote more after it) the note was still kept twice. Two later blind readers each found it by first checking how the live file actually ends; a third round and a design rethink followed.
+**Suggested improvement:** In the skill's "write the failing test" step, add: before writing the fixture, open the real data the code will meet (its ending, line endings, the first and last records) and build at least one test from that exact shape, not only from the suite's helpers; name the shape in the test title.
+**Principle:** A test helper encodes one shape of the data; a fix that passes helper-built tests may still miss the shape real data has. Write at least one fixture from the real file's actual bytes, especially its edges.
+
 ### Observation 1533: A guard's blind readers escalate into sabotage cases unless the brief states the threat model
 
 **Status:** OPEN
