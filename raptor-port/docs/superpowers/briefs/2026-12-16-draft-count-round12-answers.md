@@ -73,6 +73,13 @@ line; whether each traffic line also counts once put to him.)
 (His lean, not yet a ruling: once a day has passed "new" need not track it; 1–2 weeks only if room allows. Astra asked
 for the best approach, `D:/raptor-work/438/keep-report.md`.)
 
+> ok i guess we need to refresh the list before bookmarking it right? lets say the app is 1 minute old and someone
+> adds more things to it. then the version u saw is outdated but because based on timing it assumes u saw those items
+
+(Answered: the bookmark holds the last change the person's screen had shown, never the clock time, so a change that
+reached the database but not their screen stays new — as "Mark all as seen" already marks only the lines the list
+showed (scheduler page, History and undo). For the design: design-v3's bookmark is to record the last version shown.)
+
 ## Open in this round
 
 - His question on AL1 withdrawn, changed and republished — answered in chat, with a question back (Q-K below).
