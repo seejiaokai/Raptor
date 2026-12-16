@@ -42,7 +42,7 @@ is red-teamed by Astra and a fresh Opus before anything is built (D3402).
   (his yes, D4034, 14 Dec 26).
 - Pin and record the library, CLI and player versions; the connector rules as D3387; the iPhone for every phone try.
 
-## The tries — 39, grouped
+## The tries — 39, grouped (and N1 and E3, added 16 Dec 26 for two other chats; their hours are chat 436's guesses)
 
 Priority: **must** (shapes the tables or a feature), **should**, **could**. Hours are the designers' guesses
 (Astra's ran about a third of Fable's); the higher is shown.
@@ -94,6 +94,7 @@ Priority: **must** (shapes the tables or a feature), **should**, **could**. Hour
 |---|---|---|---|---|
 | E1 | Does Microsoft give the app the email, the sign-in name or only the fixed ID (D3455); a user whose mail differs from his sign-in name; reading the mail from the database's own user list | A:I1, F:E1–E3 | must | 4 |
 | E2 | Joining: the admin picks the account from a list (is a person in it before his first sign-in?); the first admin of an empty database; two admins handling one access request | A:I2, F:E4, F:E6 | must | 2.5 |
+| E3 | **Round 2, added 16 Dec 26 for the Leave War sign-out chat (his ask there: "i think we need to ask the DB chat test it"; his D2205, D4181).** Changing account in one browser window: signed in as account 1, the app open with a change made (words typed in a Leave War bid window; a save left waiting with the connection off); he signs out of Microsoft and signs in as account 2 in the same window — the agent never signs in or out itself. (1) Does the app load fresh for account 2 — nothing of account 1 in memory: no open window, no typed words, no Undo list? (2) A save of account 1's still waiting: lost, sent later under account 2, or sent under account 1? (3) Does Microsoft's sign-out itself reload or leave the app page, or can the old page stay on screen until the next sign-in? If the platform always opens fresh, the web build's sign-out cases (D2205) need not move to the database step. The harness keeps one account per browser profile, so this try needs its own profile and his hands at each sign-in | Leave War chat | must | 2 |
 
 ### Speed and cost
 
@@ -129,6 +130,7 @@ Priority: **must** (shapes the tables or a feature), **should**, **could**. Hour
 | F4 | Two squadrons edit one shared line | A:F4 | must | 1 |
 | F5 | A Tracker import interrupted halfway; the first saved chart order while another adds a chart | A:F5 | must | 1.5 |
 | F6 | Medical documents kept in the database: an 8 MB photo and a PDF opened on another account and the iPhone | A:F6, F:X2 | must | 3 |
+| N1 | **Round 2, added 16 Dec 26 for chat 433 (his D4161–D4163).** A versions table for "N new" — one shared record of each item's past versions, a bookmark per person: each version saved in the same save as the change (all or nothing); a day or week rebuilt as it stood at a person's bookmark, at a realistic size (a busy week, repeated edits, every scheduler and member holding a bookmark); how fast the rows grow, and clearing old versions no live bookmark needs; whether occasional whole-day copies are needed. **Pass mark (D4162):** the time per save and to open a week with the versions table, beside the same actions without it — if it would slow either, he is told before any build. C3 and V1 answer part; W4 covers the database's own change record. Background: `D:/raptor-work/433/fable/review.md`, `storage-fable.md`, `storage-astra.md` | chat 433 | must | 4 |
 
 ### Table shape (Fable's)
 
@@ -143,7 +145,8 @@ own guess for its list was about 40 hours in all.
 
 **Round 1 (decides how saving works and the table shapes; about 57 hours by the higher guess):** G1, C1, C2, C3, C4,
 K1, P2, U2, W1, E1, V1, T1, M1 — then a short report to him, the feature designs not yet built checked against it.
-**Round 2:** the rest, in the order above; a try made pointless by round 1 is dropped and named.
+**Round 2:** the rest, in the order above; a try made pointless by round 1 is dropped and named. N1 (added 16 Dec 26,
+his D4161–D4163) and E3 (added 16 Dec 26, the account change in one window) are round 2's; round 1 is unchanged.
 
 ## What a pass on his test account cannot prove — questions for the IT side later (nothing goes to them now, D3402)
 
