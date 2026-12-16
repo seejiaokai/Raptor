@@ -37,3 +37,7 @@ until he has chosen.
 10. *"actually do we need to track inputs calendar history? what else u think that is outside the scope that we dont
     need to track in history? astra could u help me find out."* — a question, not yet a choice; Astra asked
     (`D:/raptor-work/451/hist-ask.md`).
+11. He asked: *"also does history help with the undo button functioning? like it relies on it"* — told (host checked
+    the code: the undo timeline, `state/history.ts` and `state/undo-wire.ts`, keeps its own record and never reads the
+    change history, `engine/editlog.ts`; it only writes an undo line into it): no — Undo does not rely on it; what does
+    rely on the history is the "new" count's fallback and the "who did what" lines.
