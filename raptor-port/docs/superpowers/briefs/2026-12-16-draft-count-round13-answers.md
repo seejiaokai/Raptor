@@ -72,3 +72,11 @@ until he has chosen.
     only / Everything" to "All changes", Schedule only by default on Edit Schedule, Everything by default on View-only
     Sched; later the per-page History buttons ([HIST-PER-PAGE]); nothing is lost; the hard part is knowing which days a
     Quals or Logic change touches (more recording needed).
+18. Asked whether both history questions go on the page with pictures: *"Yes, on the page"* — H1 (the Inputs calendar
+    notes' history) and H2 (a "Schedule only / Everything" choice in "All changes") added by Astra after R1–R3.
+19. He asked: *"confirm the everything else is accurate that what its currently tracking?"* — the host checked the
+    code (`state/changelines.ts`, `engine/editlog.ts` callers): recorded today — Leave War decisions, leave balances,
+    grades and the grades list, OIL awards given by hand, Inputs calendar notes, documents on inputs, the LATE mark,
+    Quals ticks, a plan created, a day template applied; NOT recorded today — a member's own bid (D263), Tracker results
+    (its own stamps), account changes, calendar day titles, calendar note reordering, Logic page settings. Astra's
+    "everything else" list mixed both; H2's order corrected.
