@@ -110,6 +110,10 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [ROUND3-SMALL-BUILDS] — five small builds from round 3's small points (his D2858): the export's draft words, the day's figures, the crew list by the day, the SANS counts by the day, an offer's window.
 
 **OIL**
+- [MASTER-ROW-GREYED] — a master admin's account controls greyed for an admin who is not one, with "Only a master admin can change a master admin's account." (his D4217).
+- [DATA-CLEAR-NAMES-SQN] — Admin → Data's clear names the squadron in view (his D4218).
+- [LW-PH-EVENT-WARNS] — the Leave War's public-holiday event warns of published working days before Save (his D4219).
+- [OWN-ROW-PHONE-LINE] — a phone tap on one's own row on Admin → Users shows why it does not open (his D4221).
 - [HOLIDAY-WARNING-WORDS] — the holiday warning on the Holidays form gets his D4215 words ("Mon 21 Dec was published as a working day. Publish it again so the crew earn OIL."); words only.
 - [OIL-UNANSWERED-NOTE-OVERRIDE] — the publish note says "nobody on it earns OIL" for an unanswered input a scheduler switched a man on for; reword only where true, drawn first.
 - [OIL-LIST-EMPTIED-HOLD] — the OIL list emptied behind a held name signs nothing and says nothing; drawn first, put to him.
@@ -4193,6 +4197,26 @@ with those in place before it is asked again (D1301's step 4). **Place:** after 
 
 ### [OIL-LIST-EMPTIED-HOLD] The OIL list emptied behind a held name signs nothing and says nothing (the fresh Fable code read, F3, 28 Nov 26 — chat 210)
 A scheduler presses CUR CK on a day with an unanswered OIL question; the list opens holding his name ("waiting for your answer"). He opens the input from its card in the list and answers there (or another door answers it). Back at the list: "Nothing left to answer.", only Close, the held box gone, no foot line; Close leaves CUR CK unsigned without a word, and he must press the box again (it then signs at once). Cause: `ui/OilDayList.tsx Body` — the held box needs rows, and the foot offers only Close when none is left; closing throws the hold away. Older than [OIL-LATER-PASSES-ON]; since his D2800 the list asks at every box, so this path is commoner. Fix to put to him, drawn first (D1625 — he would see it): with no row left and the hold still standing, either Close writes the held name (Later's path) or the held box stays with a Sign button. Proof: the Fable read's P9 (`raptor-port/docs/superpowers/briefs/2026-11-28-oil-later-code-read-fable.md` on `claude/oil-later-209`).
+
+### [MASTER-ROW-GREYED] A master admin's account controls greyed for an admin who is not one, with "Only a master admin can change a master admin's account." (his D4217) (17 Dec 26, chat 452) — OPEN, to build
+**What:** On Admin → Users a master admin's row offers the sign-in box, Suspend, Archive and Delete live to an admin who is not a master admin (a Plan holder too), an archived master admin's Restore and Quals' callsign box likewise; each refuses only when pressed. His D4217: grey them (Save too), one line "Only a master admin can change a master admin's account."; a save still refused in those words.
+**To do:** build as drawn on the questions page (P1, `D:/raptor-work/452/qpage/img/p1-a.png`, `p1-quals.png`), red first — the proofs: chat 441's `fable-f2-master-row-offers.test.tsx.txt` and chat 452's `astra2-master.test.tsx.txt`, `astra2-past.test.tsx.txt` (`raptor-port/docs/superpowers/briefs/2026-12-16-lookback-fable-4{41,52}-proofs/`); who may do what — a FULL check with the security read.
+**Where:** People & accounts — `ui/UsersPanel.tsx` (`rowLocks`, `PersonEditor`, `ArchivedEditor`), `ui/QualsPage.tsx`; with the guard batch (pull request 826).
+
+### [DATA-CLEAR-NAMES-SQN] Admin → Data's clear names the squadron in view (his D4218) (17 Dec 26, chat 452) — OPEN, to build
+**What:** Admin → Data's "Clear edit history…" clears only the squadron in view but never names it. His D4218: "Clear 149's edit history…" then "Tap again to clear 3 entries from 149's edit history", until the button goes at the database step (D1752).
+**To do:** change the two labels, red first; words only.
+**Where:** People & accounts — `ui/AdminPage.tsx` (`ClearControl`); with the guard batch.
+
+### [LW-PH-EVENT-WARNS] The Leave War's public-holiday event warns of published working days before Save (his D4219) (17 Dec 26, chat 452) — OPEN, to build
+**What:** Making a public holiday from the Leave War (Grid → a date → New event, PH) writes the same holiday as the Holidays form but says nothing before Save. His D4219: the same green warning, in D4215's words.
+**To do:** show `outOfDateSaid` (`ui/oilday.ts`) in the Leave War's event sheet above Save, red first, after or with [HOLIDAY-WARNING-WORDS]; drawn on the questions page (P3, `p3-a.png`, which shows the older words); OIL — a WALK.
+**Where:** OIL — the Leave War's event sheet (`leavewar/ui/`), `ui/oilday.ts`.
+
+### [OWN-ROW-PHONE-LINE] A phone tap on one's own row on Admin → Users shows why it does not open (his D4221) (17 Dec 26, chat 452) — OPEN, to build
+**What:** One's own row explains itself only by a desktop hover ("Your own account — another admin can change it"); on a phone a tap does nothing, and on a master admin's row "another admin" is untrue. His D4221: on a phone a tap shows the line under the row; a master admin's reads "another master admin".
+**To do:** build as drawn (P4, `p4-a.png`), red first; the desktop hover's words for a master admin to match; a LOOK at both sizes.
+**Where:** People & accounts — `ui/UsersPanel.tsx` (the own row, line about 1196).
 
 ### [HOLIDAY-WARNING-WORDS] The holiday warning's new words (his D4215, 17 Dec 26, chat 452) — OPEN, to build
 **What:** adding a public holiday on a day its squadron already published as a working day, the Holidays form says before Save "Already published as a working day: Mon 21 Dec. Publish it again so the crew on it earn OIL for the holiday." (D2207). His D4215 replaces those words: "Mon 21 Dec was published as a working day. Publish it again so the crew earn OIL." — several days: "Wed 15 Jul and Thu 16 Jul were published as working days. Publish them again so the crews earn OIL." The green, and naming only the form's own squadron's days, stay.
