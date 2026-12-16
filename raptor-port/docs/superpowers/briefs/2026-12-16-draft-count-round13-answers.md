@@ -138,3 +138,8 @@ until he has chosen.
     (the printed brief time and kept warnings: "pending" only, never "new"); S14 A ("Mark all as seen" on a day a meeting
     covers clears it on its other days too); P1, P2, P4–P8 as written. **The round is closed.** Answered in it: S10,
     R1 (R2 falls away), R3, H1, H2, P3, S11–S14, P1–P8; H3 dropped.
+34. Astra's rule drafts (`D:/raptor-work/451/rules/2026-12-17-draft-count-round13-rules-draft.md`) left three points
+    unsettled, put to him with recommendations: (1) S10 when Saber never saw AL1 issued — the withdrawal adds nothing
+    (what is out is what she last saw; Hex's unseen edits still count); (2) H2 on the Scheduler Board's changes clock —
+    opens on "Affects schedule", as Edit Schedule; (3) S11 and S14 when "new" falls back to counting from history — the
+    same answers either way. **His answer: *"All as recommended"*.**
