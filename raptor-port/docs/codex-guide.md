@@ -49,7 +49,8 @@ named commits and check its paths against their changes. Never include working e
    Start each independent reader as its own copy passes these checks. Give each its own link, never install
    through it (D4121). Keep the time spent preparing the copy.
 4. **Read back the saved brief, then launch separately with its file as input.** `codex exec -m gpt-6.3-astra -c model_reasoning_effort=high
-   -s read-only -C <copy> -o <report> - < "<brief-file>" > <log> 2>&1` — without `-m` his PC's default model reads
+   -s read-only -C <copy> -o <report> - < "<brief-file>" > <log> 2>&1` — the effort set by the job's difficulty and
+   risk, `high` here only as the example, and named in the brief or report (D4226); without `-m` his PC's default model reads
    (D3907; the Codex tool 0.177.3 or later — 0.160 refused the name); with its input open, a backgrounded run waited
    80 minutes on "Reading additional input from stdin" (20 Nov 26). About 90 seconds in, check the log has grown past
    its first lines before waiting on it. Prove each new generated-brief route once before relying on it.
