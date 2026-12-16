@@ -349,3 +349,12 @@ So the blind readers see the plan as built. Each was checked by the planner befo
 - **Off Windows the command leads its own process group** and the stop signals the group — signalling the shell alone left the command running on GitHub's Linux run (piece 6, agreed in the planner's piece 7 check; checked by the fresh planner, chat 407).
 - **The heavy key** is refused by the guard when typed in either shell; `export`/`env` forms get no membership and are refused as "needs the lock" (piece 7).
 - **List D's amendments:** the line-177 D4020 test carries a diagnostic only (its child's output in the failure message), watched, no tolerance; `inFolder`'s clean-up retries (`maxRetries: 5, retryDelay: 100`); 'direct Chromium launches share the declared group…' watched as a load flake (if it fails again, its child gets `pc-test-cpu.mjs`, authorised in advance); P6 F2 applies its time bound only once the command has started (on Linux the stop can land first); P7 G3's second step lingers so the lock is read while it runs; 'an old run cannot add a child to a retaken lock' (the lock's unit file) records a surely-dead child number, 999999998, in place of 123, which was a live system process on GitHub's Linux machine (the fresh planner's call, chat 407).
+
+## E2. Amendments from step 4's fix round (the host, chat 444, 16 Dec 26 — from the planner's rewrite, `briefs/2026-12-15-pc-places-step4/planner-440-rewrite.md` §4, and its checks of pieces 1–3)
+
+- **A walk's shutdown starts at the first minute check at or after 14 minutes; an overdue booking is not renewed** (piece 5).
+- **The test runner's own build is not registered** in the lock (accepted, very-rare list item 4, his D4187).
+- **The heavy run only stops, never registers, a direct build.**
+- **An interrupt releases only once the command is confirmed stopped**, polling for up to 2 seconds on the real clock; it starts no further gate, records no pass and exits 130; a release it cannot confirm is said so (piece 1).
+- **A crash during a walk's ending fails the walk**, except Playwright's own closed error while the walk is ending of its own accord — never after a forced ending (a lost booking, a dropped child connection: an ending with no numeric code marks the group forced). Real Playwright's client error carries the message, not the name (piece 2 and its fix, found by the planner's check).
+- **Mixed openings share one booking:** a numbered request joins an automatic group only on a port this chat reserved; a numbered group's address is returned without a second server (piece 3).

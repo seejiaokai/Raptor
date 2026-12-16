@@ -182,9 +182,9 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   A build waits for a live holder with a fresh heartbeat until it finishes or loses that status. The build
   has no two-hour cut-off. A fifth light job waits for a place. Older branches can miss jobs during the changeover.
   A command carrying the running holder's process number retries an unreadable owner, then warns and uses
-  that number. A holder waiting for the PC to empty cannot admit members. A manual key alone cannot hold
-  off a build. The manual command must confirm its owner and record its process while the PC is still free.
-  If ownership stays unknown, a build warns and continues. Other jobs report the problem and stop.
+  that number. A holder waiting for the PC to empty cannot admit members. Only a launcher's own process
+  number admits a job: an old hand-typed key gives nothing, and the guard refuses a typed key (D4032, [PC-PLACES]
+  step 4). If ownership stays unknown, a build warns and continues. Other jobs report the problem and stop.
   A delayed heartbeat checks the owner before refreshing. An expired hold cannot complete handover.
   When a writer's process number is still in use, compare its start time with the recorded start. A failed
   enquiry is reported. Never remove a writer just because it is old. A delayed grant keeps its identity
@@ -228,9 +228,12 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   `gatelock.mjs exec "<branch> — <what>" -- <command>`. It waits for the PC, then releases the
   hold and passes the command's exit code on (one quoted string after `--` goes to Windows' own shell,
   not bash: `"cmd1 > f1; cmd2 > f2"` ran something else and reported a clean exit, 31 Oct 26 — for more than one
-  command, write them to a script and pass `-- bash <script>`); an interrupt releases it too, and a run killed outright
-  (a tool timeout, a stop) leaves a `holder-pid:` line the next `take` sees is gone and breaks at once, not after two
-  hours. A full run outlasts the tool's 2-minute default — run it in the background or with a 10-minute timeout. The
+  command, write them to a script and pass `-- bash <script>`). An interrupt starts no further check, records no pass
+  and exits 130; it releases the hold only once the command is confirmed stopped — otherwise it keeps it (trap (2) of
+  "Three holds that outlast their command", below) — and a release it cannot confirm is said so, never announced as
+  done ([PC-PLACES] step 4, piece 1). A run killed outright (a tool timeout, a stop) leaves a `holder-pid:` line the
+  next `take` sees is gone and breaks at once, not after two hours — except a launcher killed between its "starting"
+  line and its command's number (trap (3) there). A full run outlasts the tool's 2-minute default — run it in the background or with a 10-minute timeout. The
   guard reads a command as a shell does (quotes, `$( … )`, heredoc bodies), so a commit message or a pull request's
   text that only NAMES a check or a push is not refused. Anything the guard cannot read is let through.
   **Since `[PUSH-GUARD-LEFTOVERS]` (17 Oct 26)** it also reads: a target held in a shell variable an earlier step set
