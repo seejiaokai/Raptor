@@ -1,7 +1,7 @@
 import {keepProfile} from './limits-guard-live.mjs'
 // Blind Opus read, chat 408, of commit 546e7ddf9. Made-up values only.
 // Each test states the safe behaviour and fails on the current code.
-import {localTransport} from './limits-live-standin.mjs'
+import {localTransport,makerPage,api} from './limits-live-standin.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -134,7 +134,7 @@ test('408 only the tested disk construction is reachable from the command',()=>{
   for(const line of ['liveIO(fake,profiles)','browserSource(fake,profiles)','import "./limits-live-standin.mjs"'])
     assert.deepEqual(structure('limits-live.mjs',source+'\n'+line),[source.split('\n').length+1])
 })
-test('408 Chromium on local https through both sign-ins, observation and binding',async t=>{
+test('B19 B22 408 Chromium on local https through both sign-ins, observation and binding',async t=>{
   const {visit,liveIO}=await import('./limits-live.mjs')
   const w=prepare(sample()),profiles=new Map(), contexts=new Map(),arrivals=[],records=[]
   delete w.standIn
@@ -153,10 +153,7 @@ test('408 Chromium on local https through both sign-ins, observation and binding
     arrivals.push([actor,req.method,address])
     const html=body=>{res.setHeader('content-type','text/html');res.end('<link rel="icon" href="data:,">'+body)}
     if(address===maker+home) {
-      const p=pair(actor)
-      return html('<div id="home" role="heading">Private label</div>'+
-        ['directory','environment','tenant','control'].map(k=>'<div id="'+k+'">'+p[k==='control'?'directory':k]+'</div>').join('')+
-        '<script>fetch("'+fixtures.environment.url+'").catch(()=>{})</script>')
+      return html(makerPage(actor)+'<script>Promise.allSettled([fetch("'+fixtures.environment.url+'"),fetch("'+api+'/other")])</script>')
     }
     if(address===url+'/'&&req.method==='GET') return html('<a href="https://signin.invalid/reply">Continue</a>')
     if(address==='https://signin.invalid/reply') return html('<form action="'+url+'/" method="post"><input name="test" value="made-up"></form><script>document.forms[0].submit()</script>')
@@ -176,10 +173,27 @@ test('408 Chromium on local https through both sign-ins, observation and binding
   const b=await chromium.launch({args:[...profileOptions().args,'--disable-background-networking',
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']})
   t.after(()=>b.close())
+  const counts=[],apiAttempts=[]
   async function open(a,options) {
     const src=io.profileIO(a,options),g=guard(src,a)
     const c=await b.newContext({...profileOptions(),proxy:await transport.proxy(a),ignoreHTTPSErrors:true})
     const page=await c.newPage()
+    // Each new document, window or navigation starts a new interval.
+    // Count actual gear presses from the page, independently of the policy.
+    let count
+    const start=()=>{count={a,presses:0};counts.push(count)}
+    start()
+    const watch=tab=>{
+      tab.on('framenavigated',f=>{if(f===tab.mainFrame()) start()})
+      tab.on('close',start)
+    }
+    watch(page)
+    c.on('page',tab=>{start();watch(tab)})
+    c.on('request',r=>{if(r.url().startsWith(api+'/')) apiAttempts.push(r.url())})
+    await page.exposeFunction('countGear',()=>{count.presses++})
+    await page.addInitScript(()=>document.addEventListener('click',e=>{
+      if(e.target.id==='gear') window.countGear()
+    },true))
     page.setDefaultTimeout(3500)
     await g.attach(c)
     contexts.set(a,c)
@@ -207,11 +221,13 @@ test('408 Chromium on local https through both sign-ins, observation and binding
     }
   }
   await assert.rejects(run('first-look'),{code:'SIGNIN_NEEDED'})
-  await run('signin')
+  await assert.doesNotReject(run('signin'),'B19 maker sign-in must read the box')
   await assert.rejects(run('signin-data'),{code:'DEST_NOT_CONFIRMED'})
   assert.equal(records.length,0)
   assert.ok(!arrivals.some(x=>x[2].startsWith(url)))
   await run('first-look')
+  assert.ok(apiAttempts.includes(fixtures.environment.url)&&apiAttempts.includes(api+'/other'))
+  assert.deepEqual(arrivals.filter(x=>x[2].startsWith(api+'/')),[])
   assert.ok(!arrivals.some(x=>x[2].startsWith(url)))
   const signData=async a=>{
     const n=records.length
@@ -236,5 +252,8 @@ test('408 Chromium on local https through both sign-ins, observation and binding
   put('given:'+mark(proposal).digest,mark(proposal))
   await run('bind')
   assert.equal(w.store.get('pins').accounts.C.user,pair('C').user)
+  assert.equal((await run('observe','A')).difference,'unchanged')
+  assert.deepEqual(new Set(counts.filter(x=>x.presses).map(x=>x.a)),new Set(['A','B','C']))
+  assert.ok(counts.every(x=>x.presses<=1),'more than one gear press between interruptions')
   assert.ok(arrivals.every(x=>x[1]==='GET'||x[2]===url+'/'))
 })

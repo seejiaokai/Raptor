@@ -83,7 +83,7 @@ async function makeTables(tableWorld,ownership) {
 const payload=r=>({...recordData(r)})
 async function profile(w,a) {
   const context=new EventEmitter(),page=new EventEmitter()
-  const view={...pair(a),settled:true,control:pair(a).directory,surface:'work'}
+  const view={...pair(a),settled:true,surface:'work'}
   let intercept,active,selection,approved
   const io={...w,noteDispatch:a=>w.noteDispatch?.(a),observe:()=>({...view,selected:selection}),list:()=>copy(w.live),active:()=>active,
     hosts:{maker,data:url,flow:maker},evidence:r=>w.evidence.push(r),

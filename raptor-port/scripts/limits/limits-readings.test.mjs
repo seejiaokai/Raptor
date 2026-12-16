@@ -6,7 +6,7 @@ import { mkdtempDisposableSync,readFileSync,readdirSync } from 'node:fs'
 import { createHmac } from 'node:crypto'
 import { Server,Socket } from 'node:net'
 import { once } from 'node:events'
-import { id,mail } from './fixtures.mjs'
+import { id,mail,pair } from './fixtures.mjs'
 import { tables } from './limits-lib.mjs'
 import { boxed,definitions,installed,modes,names,ok,spec } from './limits-kit-fixture.mjs'
 import { consoleRun } from './limits-kit.mjs'
@@ -242,10 +242,10 @@ for(const [label,plant,code] of [
   await spent(w)
 })
 for(const when of ['before','during']) test('K25 wrong account '+when,async t=>{
-  const w=await boxed(t)
-  await w.open()
+  let w
+  await assert.doesNotReject(async()=>{w=await boxed(t);await w.open()},'the bound database user must start readings without a control')
   if(when==='before') w.b.view.directory=id(4)
-  else w.inventoryNow=()=>{w.b.view.control=id(4);return w.live}
+  else w.inventoryNow=()=>{w.b.view.user=pair('B').user;return w.live}
   await stop(w,'ACCOUNT')
   await spent(w)
 })

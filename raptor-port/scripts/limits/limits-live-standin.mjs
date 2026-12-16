@@ -16,7 +16,7 @@ export function sample() {
     systemusers:{value:userRows.slice(0,2),'@odata.nextLink':url+'/api/data/v9.2/systemusers?$select=systemuserid,azureactivedirectoryobjectid,domainname,internalemailaddress,isdisabled&$skiptoken=more'},
     more:{value:userRows.slice(2)}
   }
-  return Object.assign(w,{clock:{skewMs:0},skew:()=>0,received,replies:structuredClone(replies),standIn:true,details:l=>pair(l),
+  return Object.assign(w,{clock:{skewMs:0},skew:()=>0,received,replies:structuredClone(replies),standIn:true,details:l=>({...pair(l),address:url,settled:true,surface:'work'}),
     async ask(letter,name,request){
       const fixture=fixtures[name]
       if(request.method!=='GET'||request.body!==null||!(request.url===fixture.url||
@@ -49,7 +49,7 @@ export const mark=value=>({by:'Opus',date:'2026-12-15',digest:fingerprint(value)
 export function prepare(w,origin=maker) {
   const hosts=[{origin,kind:'maker'},{origin:api,kind:'api'},{origin:url,kind:'data'},
     {origin:'https://signin.invalid',kind:'signin'},{origin:'https://assets.invalid',kind:'assets'}]
-  const firstLook={hosts,reads:firstReads,initial:rows.environment,fields:{look:lookStep}}
+  const firstLook={hosts,reads:firstReads,fields:{look:lookStep}}
   const full={hosts:hosts.map(x=>({...x,changes:x.kind==='data'})),reads:Object.keys(rows).filter(k=>rows[k].method==='GET')}
   w.store.put('firstLook',firstLook)
   w.store.put('hosts',full)

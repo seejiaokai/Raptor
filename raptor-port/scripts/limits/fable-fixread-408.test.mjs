@@ -1,7 +1,7 @@
-import {keepProfile} from './limits-guard-live.mjs'
+import {keepProfile,browserSource,beforeKey,openWork,finishSign,pageStep,makerAction} from './limits-guard-live.mjs'
 // Proofs for the fresh Fable read of the fix, commit 3b5c91c36 (chat 408, Order 6a.4). Made-up values only.
 // Each test states the safe behaviour and fails on that commit for its stated reason.
-import {localTransport} from './limits-live-standin.mjs'
+import {localTransport,makerPage,api} from './limits-live-standin.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs'
@@ -12,11 +12,11 @@ import { EventEmitter, once } from 'node:events'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
-import { world, approve, id, pair, url, app } from './fixtures.mjs'
+import { world, approve, id, pair, url, app, trial } from './fixtures.mjs'
 import { sample, gateRecord, prepare, fixtures, answers, mark, home, maker } from './limits-live-standin.mjs'
 import { routeGate } from './limits-live.mjs'
 import { removalReady } from './limits-acting.mjs'
-import { pageRows } from './limits-shapes.mjs'
+import { pageRows,lookStep,rows } from './limits-shapes.mjs'
 import { guard, profileOptions, structure } from './limits-guard.mjs'
 import { serviceSource } from './limits-send.mjs'
 
@@ -74,10 +74,9 @@ async function chain(t, onward, options={}) {
     arrivals.push([actor, req.method, address])
     const html = body => { res.setHeader('content-type', 'text/html'); res.end('<link rel="icon" href="data:,">' + body) }
     if (address === maker + home) {
-      const p = pair(actor)
-      return html('<div id="home" role="heading">Private label</div>' +
-        ['directory', 'environment', 'tenant', 'control'].map(k => '<div id="' + k + '">' + p[k === 'control' ? 'directory' : k] + '</div>').join('') +
-        '<script>fetch("' + fixtures.environment.url + '").catch(()=>{})</script>')
+      const extra=options.background?',fetch("'+api+'/extra")':''
+      return html(makerPage(actor,options)+'<div id="selected">'+id(71)+'</div>'+
+        '<script>Promise.allSettled([fetch("'+fixtures.environment.url+'")'+extra+'])</script>')
     }
     if (address === url + '/' && req.method === 'GET' && options.silent) {
       res.writeHead(302,{location:'https://signin.invalid/reply'})
@@ -116,7 +115,9 @@ async function chain(t, onward, options={}) {
   const b = await chromium.launch({ args: [...profileOptions().args, '--disable-background-networking',
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] })
   t.after(() => b.close())
-  const optionsForRun=options
+  const optionsForRun=options,opened=[]
+  let admin
+  open.admin=()=>admin
   async function open(a, options) {
     const src = io.profileIO(a, options), g = guard(src, a)
     // Ordinary maker loads can produce outlines. Check the whole private
@@ -130,6 +131,7 @@ async function chain(t, onward, options={}) {
       await leave(page)
       if(optionsForRun.renew) optionsForRun.end=keys.length
     }
+    opened.push(a)
     const c = await b.newContext({ ...profileOptions(),proxy:await transport.proxy(a),ignoreHTTPSErrors:true })
     const page = await c.newPage()
     c.on('request',r=>{
@@ -139,6 +141,7 @@ async function chain(t, onward, options={}) {
     page.setDefaultTimeout(3500)
     await g.attach(c)
     contexts.set(a,c)
+    if(a==='A') admin={g,page,policy:src.policy,context:c}
     const handle=keepProfile(src,a,c,g)
     profiles.set(a,handle)
     return handle
@@ -161,7 +164,7 @@ async function chain(t, onward, options={}) {
       contexts.clear()
     }
   }
-  return { w, run, arrivals, keys }
+  return { w, run, arrivals, keys, io, open, opened, source:browserSource(io,profiles) }
 }
 
 // F2 — signin-data lets the page ask for exactly one address of the database: its root. A real site answers the
@@ -304,12 +307,14 @@ test('6a5 a later database read cannot renew through the sign-in host',async t=>
   await assert.rejects(run('before-record'),{code:'DATA_SIGNIN_NEEDED',status:'STOPPED',letter:'A'})
   assert.ok(!arrivals.some(([, ,url])=>url.endsWith('/renew')))
 })
-test('6a5 the database account is checked before signin-data can succeed',async t=>{
-  const {run,w}=await chain(t,false,{wrong:true})
-  await run('signin')
+test('B17 6a5 the database account is checked before signin-data can succeed',async t=>{
+  const {run,w,arrivals}=await chain(t,false,{wrong:true})
+  assert.equal(await outcomeOf(()=>run('signin')),'DONE')
   await run('first-look')
   await assert.rejects(run('signin-data'),{code:'BINDING_MISMATCH'})
   assert.equal(w.store.get('signins').A.data,undefined)
+  assert.ok(arrivals.some(x=>x[2]===fixtures.WhoAmI.url))
+  for(const op of ['before-record','bind']) await assert.rejects(run(op),{code:'SIGNIN_NEEDED'})
 })
 test('6a5 an interrupted approval records every new connection before failing',async()=>{
   const w=await browser()
@@ -361,4 +366,199 @@ test('6a6 a waiting sign-in stops and names the same command',async t=>{
   assert.equal(arrivals.filter(x=>x[2]===url+'/').length,1)
   const {outcome}=await import('./limits-privacy.mjs')
   assert.match(outcome('STOPPED','DATA_SIGNIN_NEEDED','A'),/same command with --signin/)
+})
+
+// Exercise the real callers against the same fictional HTTPS listeners as the
+// sign-in tests. Only the server sees arrivals. Only the page counts inputs.
+const outcomeOf=async step=>{
+  try {await step();return 'DONE'} catch(e){return e.code??e.name}
+}
+const external=arrivals=>arrivals.filter(([, ,u])=>u.startsWith(api+'/')||u.startsWith(url+'/'))
+const trace=page=>page.evaluate(()=>window.trace)
+const clicks=['Settings','Session details']
+const fullFields={maker:{look:lookStep,selected:'#selected'},player:{commit:'#commit',matched:'#matched'}}
+function revise(w,key,change) {
+  const list=w.store.get(key)
+  change(list)
+  w.store.put(key,list)
+  w.store.put('lists',{...w.store.get('lists'),[key]:mark(list)})
+}
+
+for(const key of ['tenant','environment','directory']) test('B14 wrong '+key+' at leave and in session',async t=>{
+  const options={reading:{[key]:id(88)}}
+  const {run,arrivals,io,open}=await chain(t,false,options)
+  assert.equal(await outcomeOf(()=>run('signin')),'ACCOUNT')
+  assert.deepEqual(external(arrivals),[])
+  const {page}=await openMaker(io,open)
+  assert.equal(await outcomeOf(()=>io.confirmAddress()),'BINDING_MISMATCH')
+  assert.deepEqual((await trace(page)).clicks,clicks)
+  assert.deepEqual(external(arrivals),[])
+})
+
+test('B20 another Instance url stops the first look before any data request or stamp',async t=>{
+  const {run,arrivals,w,keys}=await chain(t,false,{reading:{address:'https://another.invalid'}})
+  assert.equal(await outcomeOf(async()=>{await run('signin');await run('first-look')}),'BINDING_MISMATCH')
+  assert.deepEqual(external(arrivals),[])
+  assert.equal(w.store.get('lookAddress'),undefined)
+  assert.ok(!keys.includes('lookAddress'))
+})
+
+test('B21 the database must agree with the box even when both database replies agree',async t=>{
+  const {run,arrivals,w}=await chain(t,false,{reading:{organisation:id(88)}})
+  assert.equal(await outcomeOf(async()=>{await run('signin');await run('first-look');await run('signin-data')}),'BINDING_MISMATCH')
+  assert.ok(arrivals.some(x=>x[2]===fixtures.RetrieveCurrentOrganization.url))
+  assert.equal(w.store.get('signins').A.data,undefined)
+})
+
+test('B21 B and C must name the established organisation and address before any identity read',async t=>{
+  const options={}
+  const {io,w,open,arrivals}=await chain(t,false,options)
+  w.store.put('cBefore',{settings:beforeKey(trial),added:false})
+  await openMaker(io,open)
+  assert.equal(await outcomeOf(()=>io.session('A')),'DONE')
+  arrivals.length=0
+  for(const letter of ['B','C']){
+    await open(letter,{})
+    for(const reading of [{organisation:id(88)},{address:'https://another.invalid'}]) {
+      options.reading=reading
+      await openWork(io,letter)
+      await assert.rejects(io.session(letter),{code:'BINDING_MISMATCH',letter})
+    }
+  }
+  assert.deepEqual(external(arrivals),[])
+})
+
+test('B22 both loading API reads stay unsent and classified through first-look',async t=>{
+  const {run,arrivals,w}=await chain(t,false,{background:true})
+  assert.equal(await outcomeOf(async()=>{await run('signin');await run('first-look')}),'DONE')
+  assert.deepEqual(external(arrivals),[])
+  assert.deepEqual(w.store.entries('shapes').flat().map(x=>x.host),['api','api'])
+})
+
+for(const old of [true,false]) test(old?'B24 approved initial key stops before launch':'D32 missing look stops before launch',async t=>{
+  const {run,w,arrivals,opened}=await chain(t,false)
+  revise(w,'firstLook',list=>{if(old) list.initial=rows.environment;else delete list.fields.look})
+  assert.equal(await outcomeOf(()=>run('signin')),'FIRST_LOOK_CHANGED')
+  assert.equal(opened.length,0)
+  assert.deepEqual(arrivals,[])
+})
+
+async function openMaker(io,open,options={}) {
+  await open('A',options)
+  await openWork(io,'A')
+  return open.admin()
+}
+
+test('B16 a successful look alone permits neither a database request nor the old environment read',async t=>{
+  const {io,open,source,arrivals}=await chain(t,false)
+  const {page}=await openMaker(io,open)
+  assert.equal(await outcomeOf(()=>source.details('A')),'DONE')
+  assert.deepEqual((await trace(page)).clicks,clicks)
+  await assert.rejects(source.ask('A','WhoAmI',fixtures.WhoAmI),{code:'DEST_NOT_CONFIRMED'})
+  await assert.rejects(source.ask('A','environment',fixtures.environment),{code:'NOT_ON_READ_LIST'})
+  assert.deepEqual(external(arrivals),[])
+})
+
+test('B23 confirmation needs this profile’s current matching look',async t=>{
+  const options={}
+  const {io,w,open,source,arrivals}=await chain(t,false,options)
+  const {page,policy,context}=await openMaker(io,open)
+  const denied=(letter='A',address=url)=>assert.throws(()=>source.confirm(letter,address),{code:'DEST_NOT_CONFIRMED'})
+  denied()
+  assert.equal(await outcomeOf(()=>source.details('A')),'DONE')
+  denied('A','https://another.invalid')
+  w.store.put('cBefore',{settings:beforeKey(trial),added:false})
+  await open('B',{})
+  denied('B')
+  await page.reload()
+  denied()
+  await source.details('A')
+  await context.newPage()
+  denied()
+  for(const reading of [{address:'https://another.invalid'},{directory:id(4)},{environment:id(89)},{tenant:id(88)}]){
+    options.reading=reading
+    await openWork(io,'A')
+    await source.details('A')
+    denied()
+  }
+  options.reading={}
+  await openWork(io,'A')
+  await source.details('A')
+  source.confirm('A',url)
+  policy.silence()
+  denied()
+  await assert.rejects(source.ask('A','WhoAmI',fixtures.WhoAmI),{code:'DEST_NOT_CONFIRMED'})
+  assert.deepEqual(external(arrivals),[])
+})
+
+test('B25 every LOOK_BOX stop leaves all further input to the owner',async t=>{
+  const options={}
+  const {io,open,source,arrivals}=await chain(t,false,options)
+  const {page,policy}=await openMaker(io,open)
+  for(const fault of ['navigate','duplicate','other','alert','panels','stuck','panel-stuck']){
+    options.fault=fault
+    await openWork(io,'A')
+    assert.equal(await outcomeOf(()=>source.details('A')),'LOOK_BOX',fault)
+    assert.equal(policy.lookNow(),undefined)
+    const keys=fault==='stuck'?['Escape']:fault==='panel-stuck'?['Escape','Escape']:[]
+    const expected={clicks,keys,copies:0}
+    assert.deepEqual(await trace(page),expected,fault)
+    if(fault==='navigate') await page.evaluate(()=>history.replaceState({},'',location.pathname))
+    assert.equal((await source.details('A')).surface,'his')
+    assert.deepEqual(await trace(page),expected,fault)
+  }
+  assert.deepEqual(external(arrivals),[])
+})
+
+test('D28 observation refuses operate, pageStep and makerAction without pressing',async t=>{
+  const {open,io,arrivals}=await chain(t,false)
+  const {g,page}=await openMaker(io,open)
+  for(const step of [()=>g.operate(page,'create',{},()=>assert.fail()),()=>pageStep(io,'A','create',{}),
+    ()=>makerAction(io,'A','make role',{})]) assert.equal(await outcomeOf(step),'OBSERVE_ONLY')
+  assert.deepEqual((await trace(page)).clicks,[])
+  assert.deepEqual(external(arrivals),[])
+})
+
+test('D31 wrong Object ID cannot leave either kind of personal step',async t=>{
+  const options={reading:{directory:id(4)}}
+  const {open,io,arrivals,w}=await chain(t,false,options)
+  const {g,page}=await openMaker(io,open)
+  for(const bound of [false,true]){
+    if(bound) await approve(w)
+    const before=await trace(page)
+    g.hisClick()
+    for(let n=0;n<2;n++) assert.equal(await outcomeOf(()=>finishSign(io,'A',bound)),'ACCOUNT')
+    assert.deepEqual((await trace(page)).clicks,[...before.clicks,...clicks])
+    assert.deepEqual(external(arrivals),[])
+  }
+})
+
+test('D29 each interruption expires the look and only a full check presses afresh',async t=>{
+  const {io,w,open,arrivals,source}=await chain(t,false)
+  await approve(w)
+  revise(w,'hosts',list=>{list.fields=fullFields})
+  const {g,page,policy,context}=await openMaker(io,open,{first:false,mode:'act'})
+  assert.equal(await outcomeOf(()=>io.session('A')),'DONE')
+  await g.check(page)
+  assert.equal((await source.observe('A','maker')).selected,id(71))
+  const owner=()=>g.hisClick()
+  for(const interrupt of [()=>page.reload(),()=>context.newPage(),
+    ()=>page.evaluate(()=>fetch('https://signin.invalid/reply').catch(()=>{})),owner]){
+    await interrupt()
+    await g.readStates()
+    assert.equal(policy.lookNow(),undefined)
+    const before=await trace(page)
+    const count=arrivals.length
+    await assert.rejects(g.inventory(page),{code:'INTERRUPTED'})
+    assert.equal(arrivals.length,count)
+    assert.deepEqual(await trace(page),before)
+    await assert.rejects(g.act(page,'create',{}),{code:'INTERRUPTED'})
+    if(interrupt===owner){
+      await finishSign(io,'A',true)
+      await io.session('A')
+      before.clicks=(await trace(page)).clicks
+    }
+    await g.check(page)
+    assert.deepEqual((await trace(page)).clicks,[...before.clicks,...clicks])
+  }
 })

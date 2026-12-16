@@ -215,7 +215,7 @@ export function liveReads(source) {
     const who=await ask(letter,'WhoAmI',v)
     const {Detail:d}=await ask(letter,'RetrieveCurrentOrganization',v)
     matches(d.OrganizationId===who.OrganizationId&&d.TenantId===v.PA_TENANT_ID&&
-      d.EnvironmentId===v.PA_ENVIRONMENT_ID&&(!org||org===d.OrganizationId),letter)
+      d.EnvironmentId===v.PA_ENVIRONMENT_ID&&org===d.OrganizationId,letter)
     return {user:who.UserId,organisation:d.OrganizationId,unit:who.BusinessUnitId}
   }
   async function session(letter='A',limited=false,addressOnly=false,ask=request) {
@@ -223,25 +223,21 @@ export function liveReads(source) {
     beforeRequired(io,letter)
     if(limited) need(!store.get('pins'),'NO_BINDING')
     const v=limited?firstSettings(io):complete(io)
-    const list=approvedList(io)
+    approvedList(io)
     const env=v.PA_ENVIRONMENT_ID
     const s=await source.details(letter)
-    if(store.disk) need(s?.settled&&s.surface==='work'&&s.control===s.directory,'ACCOUNT',letter)
+    if(store.disk) need(s?.settled&&s.surface==='work','ACCOUNT',letter)
     const directory=[v.PA_ADMIN_OBJECT_ID,v.PA_MEMBER_OBJECT_ID,v.LT_C_OBJECT_ID].at(index)
     matches(s?.profile===letter&&s.directory===directory&&s.environment===env&&s.tenant===v.PA_TENANT_ID&&!s.interrupted,letter)
     let org
     if(letter==='A') {
       established=undefined
-      const address=list.hosts.find(x=>x.kind==='api').origin
-      const req=shape('environment',{url:address,environment:env})
-      hostKind(io,req.url)
-      const record=await source.ask(letter,'environment',req)
-      need(record&&[record.id,record.tenantId,record.dataverseId].every(guid)&&string(record.url),'FIRST_LOOK_FORM','A')
-      matches(record.id===env&&record.tenantId===s.tenant&&record.url===v.LT_ORG_URL,letter)
-      org=record.dataverseId
+      matches(s.address===v.LT_ORG_URL&&GUID.test(s.organisation),letter)
+      org=s.organisation
     } else {
       need(established,'DEST_NOT_CONFIRMED')
-      matches(established.url===v.LT_ORG_URL&&established.environment===env,letter)
+      matches(established.url===v.LT_ORG_URL&&established.environment===env&&
+        s.address===established.url&&s.organisation===established.organisation,letter)
       org=established.organisation
     }
     sameSettings(v)
@@ -558,11 +554,13 @@ export function liveIO(disk,profiles) {
   function profileIO(letter,options) {
     need(['A','B','C'].includes(letter),'ACCOUNT')
     beforeRequired(io,letter)
+    approvedList(io)
     const policy=readPolicy(io,letter,options)
     return Object.assign(Object.create(io),{policy,details:browser.details})
   }
-  async function observe(letter,tab) {
-    const s=await browser.observe(letter,tab)
+  async function observe(letter,tab,fresh=false) {
+    const s=await browser.observe(letter,tab,fresh)
+    if(s.surface==='his') return s
     const identity=await io.identityAtPage(letter)
     matches(equal(s,await browser.observe(letter,tab))&&s.directory===identity.directory&&
       s.environment===identity.environment&&s.tenant===identity.tenant,letter)
@@ -642,7 +640,7 @@ export async function documentedRequest(io,name,t,view,wire) {
   decideRoute(io,name,'documented',{target:t})
   const requestPins=current(io,name==='switch on'?'switch-on':undefined)
   const a=requestPins.accounts.A,d=requestPins.destination
-  need(view?.profile==='A'&&view.directory===a.directory&&view.control===a.directory&&
+  need(view?.profile==='A'&&view.directory===a.directory&&
     view.user===a.user&&view.tenant===d.tenant&&view.environment===d.environment&&
     view.organisation===d.organisation&&view.surface==='work'&&view.settled===true&&!view.interrupted,'ACCOUNT','A')
   const kind=['switch on','switch off'].includes(name)?'flow':name==='set rights'?'role':name.split(' ').at(1)

@@ -443,6 +443,7 @@ function createGuard(io,letter,policy) {
   let context,checked,active,reason,message,personal=false,hops=0,epoch=0,closed=false
   const routed=new WeakSet(),pending=new Set(),pages=new WeakSet()
   function interrupt(his=false) {
+    policy?.expire()
     if(his) policy?.silence()
     checked=null
     interrupted=true
@@ -501,25 +502,27 @@ function createGuard(io,letter,policy) {
     const pins=current(io)
     address(page.url(),true)
     let s
-    try { s=await io.observe(letter,whichPage(io,letter,page)) }
+    try { s=await io.observe(letter,whichPage(io,letter,page),reset) }
     catch(e) {
       interrupt()
       if(e?.code==='DATA_SIGNIN_NEEDED') throw e
       throw translated(e,'ACCOUNT',letter)
     }
     const a=pins.accounts[letter],d=pins.destination
-    if(!(s?.settled===true && s.profile===letter && s.directory===a.directory && s.control===a.directory &&
-      s.tenant===d.tenant && s.environment===d.environment && s.organisation===d.organisation &&
-      (!s.user||s.user===a.user) && !s.interrupted)) {
-      interrupt()
-      throw new Refusal('ACCOUNT',letter)
-    }
-    if(io.store.get('state')?.pin && s.app && s.app!==io.store.get('state').pin) throw new Refusal('PAIRING',letter)
-    if(s.surface!=='work') {
+    function needsOwner() {
       interrupt(true)
       message='This step needs you. Please handle the sign-in or approval yourself.'
       throw new Refusal('HIS_CLICK',letter)
     }
+    if(s?.surface==='his') needsOwner()
+    if(!(s?.settled===true && s.profile===letter && s.directory===a.directory &&
+      s.tenant===d.tenant && s.environment===d.environment && s.organisation===d.organisation &&
+      s.user===a.user && !s.interrupted)) {
+      interrupt()
+      throw new Refusal('ACCOUNT',letter)
+    }
+    if(io.store.get('state')?.pin && s.app && s.app!==io.store.get('state').pin) throw new Refusal('PAIRING',letter)
+    if(s.surface!=='work') needsOwner()
     need(version===epoch,'INTERRUPTED')
     address(page.url(),true)
     return {pins,s}
@@ -568,8 +571,8 @@ function createGuard(io,letter,policy) {
   async function finishPersonal(page) {
     need(personal&&!closed&&pages.has(page),'INTERRUPTED')
     const p=current(io),s=await io.details(letter)
-    need(s.settled&&s.surface==='work'&&s.control===p.accounts[letter].directory&&
-      s.directory===s.control&&s.tenant===p.destination.tenant&&s.environment===p.destination.environment,'ACCOUNT')
+    need(s.settled&&s.surface==='work'&&s.directory===p.accounts[letter].directory&&
+      s.tenant===p.destination.tenant&&s.environment===p.destination.environment,'ACCOUNT')
     if(personal==='signin-data') renewals++
     personal=false
   }
@@ -1265,7 +1268,16 @@ function createGuard(io,letter,policy) {
     await readStates()
     return difference(before,after,attempts,evidence,letter)
   }
-  return {attach,check,verifyPage:check,leave,finishPersonal,inventory,readings,act,operate,readAction,capture,approveConnection,hisClick,requestStates,readStates,compareInventory,
+  // Include pre-send inspections and read actions, which can run without an active change.
+  let inFlight=0
+  const tracked=operation=>async (...args)=>{
+    inFlight++
+    try {return await operation(...args)} finally {inFlight--}
+  }
+  const busy=()=>inFlight>0||!!active||readingOnly||pending.size>0
+  return {busy,attach,check,verifyPage:check,leave,finishPersonal,inventory:tracked(inventory),readings,
+    act:tracked(act),operate:tracked(operate),readAction:tracked(readAction),capture:tracked(capture),
+    approveConnection,hisClick,requestStates,readStates,compareInventory,
     reason:()=>reason,message:()=>message,checkedHops:()=>hops}
 }
 

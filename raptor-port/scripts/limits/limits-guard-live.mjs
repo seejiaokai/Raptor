@@ -7,7 +7,6 @@ import { after, withLater, translated, followedBy, current, fingerprint, firstSe
 import { canonical } from './limits-privacy.mjs'
 import { pageRows, firstReads, rows, shape, vocabulary, checkLook, readSession } from './limits-shapes.mjs'
 
-const confirmations=new WeakMap()
 const issued=new WeakMap()
 // Only this module owns the page callbacks. The reviewed rows in the
 // shared library are data. Missing 6b selectors leave the read closed.
@@ -29,7 +28,7 @@ export function approvedList(io,first=true) {
   need(list&&approved(marks?.[first?'firstLook':'hosts'],list)&&Array.isArray(list.hosts),code)
   need(approved(marks?.vocabulary,vocabulary),'NOT_APPROVED')
   if(first) {
-    need(equal(list.reads,firstReads)&&equal(list.initial,rows.environment)&&
+    need(equal(list.reads,firstReads)&&!Object.hasOwn(list,'initial')&&
       list.hosts.every(x=>['maker','api','data','signin','assets'].includes(x.kind))&&
       ['maker','api','data'].every(k=>list.hosts.filter(x=>x.kind===k).length===1),code)
     checkLook(list.fields?.look)
@@ -244,7 +243,7 @@ const profileCheck=need
 export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={}) {
   const need=(ok,code)=>profileCheck(ok,code,letter)
   need(['observe','act'].includes(mode)&&(!first||mode==='observe'),'OBSERVE_ONLY')
-  let pending,identityRequest,confirmed,initial,silent=true,capture,dataPage,replySeen=false
+  let pending,identityRequest,confirmed,silent=true,capture,dataPage,replySeen=false
   let click,makerPage,sentAt,skewMs,signinOK=false
   const pass=fingerprint([Date.now(),Math.random(),letter])
   const records=[]
@@ -255,7 +254,7 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
   function permitted(page) {
     const p=profile(io,letter)
     // An acting guard must positively report that there is no operation in flight.
-    return p.policy===policy&&p.maker===page&&!capture&&!click&&!pending&&!initial&&!dataPage&&
+    return p.policy===policy&&p.maker===page&&!capture&&!click&&!pending&&!dataPage&&
       (p.guard.busy?p.guard.busy()===false:mode==='observe')
   }
   function lookStart(page,actor,step) {
@@ -375,11 +374,6 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
       if(!first&&!personal&&!capture&&kind!=='data'&&partTwo&&
         readPost(pageRows.reads??[],wireOf(req),letter,complete(io),mode,partTwo)) return {}
       need(plain,'OBSERVE_ONLY')
-      if(kind==='api'&&initial) {
-        need(!personal&&initial?.ready&&!initial.seen&&raw===initial.request.url,'FIRST_LOOK_FORM')
-        initial.seen=true
-        return {initial}
-      }
       if(kind==='data') {
         need(pending&&!pending.seen&&pending.url===raw,'NOT_ON_READ_LIST')
         need(equal(wireOf(req),pending),'REQUEST')
@@ -394,14 +388,13 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
     } catch(e) {
       const later=[]
       if(!personal) after(()=>record({url:raw,method:req.method(),body:req.postData()},kind,req.frame?.().page()),letter,later)
-      if(e.code==='FIRST_LOOK_FORM'&&initial) initial.error=e.code
       throw later.length?withLater(e,later,letter):e
     }
   }
   const policy=Object.freeze({
     first,mode,check,record,observed:()=>structuredClone(records),
     lookStart,keepLook,lookNow,expire,
-    silence(){expire();silent=true;confirmed=undefined;initial=undefined;dataPage=makerPage=undefined;replySeen=false;signinOK=false;click=undefined},
+    silence(){expire();silent=true;confirmed=undefined;dataPage=makerPage=undefined;replySeen=false;signinOK=false;click=undefined},
     connection(page){need(page&&mode==='act'&&!first&&!click,'HIS_CLICK');click={page,spent:false}},
     endConnection(){click=undefined},
     signedIn:()=>signinOK,
@@ -456,31 +449,14 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
           return true
         }
       }
-      if(info.initial&&initial===info.initial) {
-        need(response.status()===200,'FIRST_LOOK_FORM')
-        const data=await response.json()
-        need(initial===info.initial,'FIRST_LOOK_FORM')
-        info.initial.value=data
-      }
     },
-    async environment(request,open) {
-      const list=approvedList(io)
-      const expected=shape('environment',{url:list.hosts.find(x=>x.kind==='api').origin,
-        environment:firstSettings(io).PA_ENVIRONMENT_ID})
-      need(letter==='A'&&equal(request,expected),'FIRST_LOOK_FORM')
-      const ticket=initial={ready:true,request}
-      confirmed=undefined
-      try {
-        await open()
-        need(initial===ticket&&!ticket.error&&ticket.value,'FIRST_LOOK_FORM')
-        return ticket.value
-      } finally {initial=undefined}
-    },
-    confirm(address,ticket) {
-      const proof=confirmations.get(ticket)
+    // D4180. Only this profile's uninterrupted maker look can prove the destination.
+    confirm(address) {
+      const reading=lookNow()
       const v=firstSettings(io)
-      need(proof&&proof.store===io.store&&proof.url===address&&address===v.LT_ORG_URL&&
-        proof.tenantId===v.PA_TENANT_ID&&proof.id===v.PA_ENVIRONMENT_ID,'DEST_NOT_CONFIRMED')
+      need(reading?.profile===letter&&reading.address===address&&address===v.LT_ORG_URL&&
+        reading.tenant===v.PA_TENANT_ID&&reading.environment===v.PA_ENVIRONMENT_ID&&
+        reading.directory===accounts(v)[letter],'DEST_NOT_CONFIRMED')
       confirmed=address
     },
     async database(page,request,name,slots) {
@@ -548,10 +524,8 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
   return policy
 }
 
-// D4160. The run belongs to the profile, not to the caller. The old callers
-// still supply fields instead of a declared step and must stop before input.
+// D4160. Only the trusted reader can complete a look for its profile.
 const lookRuns=new WeakMap()
-const pageDetails=sessionLook
 export async function sessionLook(page,letter,look,policy) {
   checkLook(look)
   need(issued.get(policy)?.letter===letter,'NO_SHAPE',letter)
@@ -670,7 +644,6 @@ export function whichPage(io,letter,page) {
 export function browserSource(io,profiles) {
   need(!('standIn' in io)&&(io.store.disk||approvedList(io).hosts.every(x=>
     new URL(x.origin).hostname.endsWith('.invalid'))),'IO_INCOMPLETE')
-  let ticket
   const context=letter=>{
     beforeRequired(io,letter)
     const p=profile(io,letter)
@@ -679,23 +652,36 @@ export function browserSource(io,profiles) {
   }
   const details=async letter=>{
     const p=context(letter)
-    const initial=approvedList(io)
-    const origin=initial.hosts.find(x=>x.kind==='maker').origin
-    const url=origin+'/environments/'+firstSettings(io).PA_ENVIRONMENT_ID+'/home'
-    const maker=p.maker
-    need(maker.url()===url,'ENVIRONMENT',letter)
-    return pageDetails(maker,letter,initial.fields)
+    // A return from database sign-in can still have page-load requests
+    // settling. Drain them before a fresh look, just as openWork does.
+    if(!p.policy.lookNow()) await p.guard.readStates()
+    need(p.maker.url()===homeOf(io),'ENVIRONMENT',letter)
+    return p.policy.lookNow()??sessionLook(p.maker,letter,approvedList(io).fields.look,p.policy)
   }
-  async function observe(letter,tab) {
+  async function observe(letter,tab,fresh=false) {
     const p=context(letter)
     const page=tab==='maker'?p.maker:tab==='player'?p.player:null
     need(page,'NO_SHAPE',letter)
     const {fields}=approvedList(io,false)
     need(fields,'NO_SHAPE',letter)
+    const {maker:makerFields}=fields
     const u=new URL(page.url())
     const kind=hostKind(io,u.href,false,false)
     need(page.context()===p.context&&kind===tab,'ACCOUNT',letter)
-    const s=await pageDetails(page,letter,fields[kind])
+    // A full check always reads the maker tab, even when checking the player.
+    // An inspection inside an operation must never open the box.
+    const reading=fresh?await sessionLook(p.maker,letter,makerFields.look,p.policy):p.policy.lookNow()
+    need(reading,'INTERRUPTED',letter)
+    if(reading.surface==='his') return reading
+    need(reading.address===firstSettings(io).LT_ORG_URL,'ACCOUNT',letter)
+    const s={...reading}
+    if(kind==='maker'&&makerFields.selected) {
+      const locator=page.locator(makerFields.selected)
+      need(await locator.count()===1&&await locator.isVisible(),'ACCOUNT',letter)
+      const selected=(await locator.innerText()).trim()
+      need(GUID.test(selected),'ACCOUNT',letter)
+      s.selected=selected
+    }
     if(kind==='player') {
       const parts=u.pathname.split('/')
       need(parts[1]==='play'&&parts[2]==='e'&&parts[3]===s.environment&&parts[4]==='a'&&GUID.test(parts[5]),'PAIRING',letter)
@@ -730,25 +716,9 @@ export function browserSource(io,profiles) {
       need(page,'NO_SHAPE',letter)
       return io.observe(letter,'player')
     },
-    confirm(letter,address){context(letter).policy.confirm(address,ticket)},
+    confirm(letter,address){context(letter).policy.confirm(address)},
     async ask(letter,name,request,slots) {
       const p=context(letter)
-      if(name==='environment') {
-        need(letter==='A','ACCOUNT',letter)
-        ticket=undefined
-        const before=await details(letter)
-        const result=await p.policy.environment(request,async()=>{
-          try {
-            await Promise.all([p.maker.waitForResponse(request.url),p.maker.goto(p.maker.url(),{waitUntil:'load'})])
-          } catch(e) {throw translated(e,'FIRST_LOOK_FORM',letter)}
-        })
-        need(equal(before,await details(letter)),'ACCOUNT',letter)
-        await p.guard.readStates()
-        need(before.environment===result.id&&before.tenant===result.tenantId&&GUID.test(result.dataverseId),'BINDING_MISMATCH',letter)
-        ticket={}
-        confirmations.set(ticket,{store:io.store,url:result.url,id:result.id,tenantId:result.tenantId})
-        return result
-      }
       if(!p.data) p.data=await p.maker.context().newPage()
       need(p.data.context()===p.maker.context(),'ACCOUNT',letter)
       // Drain the original request even on expiry, before closing its page.
@@ -860,6 +830,7 @@ export async function play(io,letter) {
 }
 export async function pageStep(io,letter,operation,target,command,capture) {
   const p=profile(io,letter)
+  need(p.policy.mode==='act','OBSERVE_ONLY',letter)
   const page=p.player
   need(page,'NO_SHAPE',letter)
   await p.guard.check(page)

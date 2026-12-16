@@ -163,8 +163,8 @@ async function setup(t,{acting=false,silent=false}={}) {
   const g=guard(w,'A')
   await g.attach(context)
   let busy=false
-  // The guard supplies this signal in part 2. No operations are dispatched by this test.
-  live.keepProfile(w,'A',context,{...g,busy:()=>busy})
+  // D26 can also force a busy interval between requests.
+  live.keepProfile(w,'A',context,{...g,busy:()=>busy||g.busy?.()===true})
   if(!silent) policy.resume()
   const open=async (opts={},address=main.origin+home)=>{
     options={...opts,endpoint:opts.request?api.origin+'/sample':''}
@@ -239,7 +239,7 @@ test('B12 leave refuses ACCOUNT and a full check needs HIS_CLICK for a pre-exist
   const a=await setup(t,{acting:true})
   await a.open({fault:'consent'})
   // Supply the existing full check with its other, already verified inputs.
-  a.w.observe=async()=>({...pair('A'),control:id(3),...(await a.look()).value})
+  a.w.observe=async()=>({...pair('A'),...(await a.look()).value})
   await assert.rejects(a.g.check(a.page),{code:'HIS_CLICK'})
   assert.deepEqual(await a.trace(),none)
 })

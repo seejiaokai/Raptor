@@ -21,11 +21,11 @@ test('B8 first check accepts the settings before the third person exists',()=>{
 test('B8 no request to the unconfirmed database',async t=>{
   const w=prepare(limited())
   const arrivals=await readServer(t,w)
-  w.replies.environment.url='https://other.invalid'
+  w.details=l=>({...pair(l),address:'https://other.invalid'})
   const result=liveReads(w)
   await code(()=>result.firstLook(),'BINDING_MISMATCH','the typed address was believed and the database asked')
   assert.ok(!w.received.some(x=>x.startsWith(url)))
-  assert.deepEqual(arrivals,[fixtures.environment.url.slice(api.length)])
+  assert.deepEqual(arrivals,[])
 })
 test('B6 page two counts in full',async t=>{
   const w=prepare(sample())
@@ -155,8 +155,8 @@ test('B8 from empty through one ordinary operation with a separate one-use appro
   const io=liveReads(w)
   leave(w,'A')
   await io.firstLook()
-  assert.equal(arrivals.length,5)
-  assert.deepEqual(w.received,[fixtures.environment.url,fixtures.WhoAmI.url,fixtures.RetrieveCurrentOrganization.url,
+  assert.equal(arrivals.length,4)
+  assert.deepEqual(w.received,[fixtures.WhoAmI.url,fixtures.RetrieveCurrentOrganization.url,
     fixtures.systemusers.url,fixtures.systemusers.url+'&$skiptoken=more'])
   assert.equal(w.store.get('pins'),undefined)
   assert.throws(()=>current(io),{code:'PRIVATE_INCOMPLETE'})
@@ -188,7 +188,7 @@ test('B8 from empty through one ordinary operation with a separate one-use appro
 })
 for(const key of ['environment','tenant','directory']) test('B8 maker mismatch '+key,async()=>{
   const w=prepare(limited())
-  w.details=l=>({...pair(l),[key]:id(42)})
+  w.details=l=>({...pair(l),address:url,[key]:id(42)})
   await assert.rejects(liveReads(w).firstLook(),{code:'BINDING_MISMATCH'})
   assert.deepEqual(w.received,[])
 })
@@ -398,19 +398,20 @@ test('D19 independent evidence and uncertain or off-list arrivals',()=>{
   assert.throws(()=>difference([],['new'],[{fetched:true,reply:true}]),{status:'FAILED',code:'UNROUTED'})
   assert.throws(()=>difference([],['new'],[{fetched:true,approved:true}]),{status:'FAILED',code:'REQUEST_UNCERTAIN'})
 })
-test('B8 initial maker form, early database access and sign-in silence',async()=>{
+test('B8 no environment window, early database access and sign-in silence',async()=>{
   const w=prepare(limited()),p=readPolicy(w,'A')
   const req=(url,method='GET')=>({method:()=>method,url:()=>url,postData:()=>null,resourceType:()=>'fetch'})
   assert.throws(()=>p.check(req(url),true),{code:'DEST_NOT_CONFIRMED'})
   assert.throws(()=>p.check(req(maker,'POST'),true),{code:'OBSERVE_ONLY'})
   assert.throws(()=>p.check(req(url),false),{code:'DEST_NOT_CONFIRMED'})
   const wire=fixtures.environment
-  await assert.rejects(p.environment(wire,()=>p.check(req(wire.url+'&extra=1'),false)),{code:'FIRST_LOOK_FORM'})
-  const value=await p.environment(wire,async()=>{
-    const info=p.check(req(wire.url),false)
-    await p.reply(info,{status:()=>200,json:()=>w.replies.environment})
-  })
-  assert.equal(value.url,url)
+  assert.deepEqual(p.observed(),[])
+  assert.equal('environment' in p,false,'no window can authorise an API read')
+  p.resume()
+  for(const address of [wire.url+'&extra=1',wire.url])
+    assert.throws(()=>p.check(req(address),false),{code:'FIRST_LOOK_FORM'})
+  assert.deepEqual(p.observed().map(r=>r.host),['api','api'])
+  await assert.rejects(p.database(null,wire,'environment'),{code:'NOT_ON_READ_LIST'})
   assert.throws(()=>limitedLeave(w,'A',maker+home,{...pair('B'),settled:true,surface:'work'}),{code:'ACCOUNT'})
 })
 
@@ -429,13 +430,17 @@ test('D14 guarded sources for roles, principals and removal, D21 closed by defau
     name==='WhoAmI'?w.replies.WhoAmI:answers[name].value
   const made=[role,table,flow]
   w.store.put('ledger',made)
-  const admin={...pair('A'),control:id(3),settled:true,surface:'work'}
+  const admin={...pair('A'),settled:true,surface:'work'}
   for(const [op,target] of [['make role',{kind:'role',name:role.name}],['switch off',flow],['delete table',table]]) {
     const view={...admin,selected:target.id}
     w.store.put('route',undefined)
     await assert.rejects(documentedRequest(w,op,target,view),{code:'ROUTE_CLOSED'})
     w.store.put('route',gateRecord('A','the documented interface'))
-    assert.deepEqual(await documentedRequest(w,op,target,view),fixtures[op])
+    for(const user of [pair('B').user,undefined])
+      await assert.rejects(documentedRequest(w,op,target,{...view,user}),{code:'ACCOUNT'})
+    let request
+    await assert.doesNotReject(async()=>{request=await documentedRequest(w,op,target,view)})
+    assert.deepEqual(request,fixtures[op])
   }
   const view={...admin,selected:role.id}
   for(const op of ['give role','remove role']) {
@@ -546,7 +551,7 @@ test('D19 only a positive absence record permits the next profile',()=>{
 })
 test('B8 proof of a maker read cannot be supplied by the caller',()=>{
   const w=prepare(sample())
-  assert.throws(()=>readPolicy(w,'A').confirm(url,w.replies.environment),{code:'DEST_NOT_CONFIRMED'})
+  assert.throws(()=>readPolicy(w,'A').confirm(url,{...pair('A'),address:url}),{code:'DEST_NOT_CONFIRMED'})
 })
 
 

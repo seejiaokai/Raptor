@@ -124,7 +124,7 @@ async function readingBrowser(w) {
   const {guard}=await import('./limits-guard.mjs')
   const page=new EventEmitter(),context=new EventEmitter()
   const maker='https://maker.invalid'
-  const view={...pair('A'),settled:true,surface:'work',control:id(3)}
+  const view={...pair('A'),settled:true,surface:'work'}
   page.url=()=>maker+'/environments/'+id(1)+'/home'
   context.pages=()=>[page]
   context.route=()=>{}

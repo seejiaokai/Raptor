@@ -1,7 +1,7 @@
 import {keepProfile} from './limits-guard-live.mjs'
 // Third fix read (Opus seat), chat 410, of commit 28c4136474. Made-up values only; nothing leaves 127.0.0.1.
 // Each test states the safe or intended behaviour and fails on that commit for its stated reason. Not in index.js.
-import {localTransport} from './limits-live-standin.mjs'
+import {localTransport,makerPage} from './limits-live-standin.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -55,12 +55,8 @@ async function scriptedChain(t) {
     if (address === maker + home) return html('<div id="home" role="heading">Private label</div><script src="/app.js"></script>')
     if (address === maker + '/app.js') {
       // The page draws the account details the way a script-built maker portal does.
-      const p = pair(actor)
       res.setHeader('content-type', 'text/javascript')
-      return res.end('for (const [k, v] of ' + JSON.stringify(Object.entries({ directory: p.directory,
-        environment: p.environment, tenant: p.tenant, control: p.directory })) +
-        ') { const d = document.createElement("div"); d.id = k; d.textContent = v; document.body.append(d) }\n' +
-        'fetch("' + fixtures.environment.url + '").catch(()=>{})')
+      return res.end('document.write('+JSON.stringify(makerPage(actor))+');fetch("' + fixtures.environment.url + '").catch(()=>{})')
     }
     if (address === url + '/' && req.method === 'GET') return html('<a href="https://signin.invalid/reply">Continue</a>')
     if (address === 'https://signin.invalid/reply')

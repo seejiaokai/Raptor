@@ -1,7 +1,7 @@
 import {beforeKey} from './limits-guard-live.mjs'
 import test from 'node:test'
-import assert from 'node:assert/strict'
 import { EventEmitter, once } from 'node:events'
+import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { chromium } from 'playwright'
 import { world, approve, id, pair, url, app } from './fixtures.mjs'
@@ -32,7 +32,7 @@ async function browser(letter='A',origin=url,attach=true) {
   const context=new EventEmitter(), page=new EventEmitter()
   w.store.put('state',{pin:app.id})
   w.store.put('ledger',[role])
-  const view={...pair(letter),control:pair(letter).directory,selected:role.id,surface:'work',settled:true}
+  const view={...pair(letter),selected:role.id,surface:'work',settled:true}
   const inventory=Object.fromEntries(groups.map(k=>[k,[]]))
   inventory.role.push(role)
   inventory.app=w.inventory
@@ -49,7 +49,7 @@ async function browser(letter='A',origin=url,attach=true) {
   if(!attach) return w
   w.g=guard(w,letter)
   await w.g.attach(context)
-  await w.g.check(page)
+  await assert.doesNotReject(w.g.check(page),'the bound database user must suffice without a control')
   w.request=async r=>{
     const req={url:()=>r.url,method:()=>r.method,postData:()=>JSON.stringify(r.body),
       headers:()=>({'content-type':'application/json',...w.header}),frame:()=>({page:()=>page}),isNavigationRequest:()=>false}
@@ -75,9 +75,9 @@ for(const [label,plant,code] of [
   ['different path',w=>w.address=maker+'/environments/'+id(2),'ENVIRONMENT'],
   ['query only',w=>w.address=maker+'/?environment='+id(1),'ENVIRONMENT'],
   ['default',w=>w.address=maker+'/environments/Default-'+id(1),'ENVIRONMENT'],
-  ['wrong control',w=>w.view.control=id(4),'ACCOUNT'],
+  ['wrong database user',w=>w.view.user=pair('B').user,'ACCOUNT'],
   ['wrong session',w=>w.view.directory=id(4),'ACCOUNT'],
-  ['unreadable',w=>w.view.control=null,'ACCOUNT'],
+  ['unreadable user',w=>w.view.user=null,'ACCOUNT'],
   ['popup',w=>w.context.emit('page',new EventEmitter()),'INTERRUPTED'],
   ['reload',w=>w.page.emit('framenavigated'),'INTERRUPTED'],
   ['login',w=>w.g.hisClick(),'INTERRUPTED'],
@@ -345,11 +345,60 @@ test('D5 change refused when the pinned application and page disagree',async()=>
   await refuses(()=>w.act('create',w.attempt,save(w.attempt)),'PAIRING')
   assert.equal(w.sent.length,0)
 })
+test('D29 the guard is busy from the first inspection until an operation returns',async()=>{
+  const w=await browser()
+  const observe=w.observe
+  const inspections=[]
+  w.observe=()=>{
+    inspections.push(w.g.busy())
+    return observe()
+  }
+  assert.equal(w.g.busy(),false)
+  await w.act()
+  assert.ok(inspections.length>=3)
+  assert.ok(inspections.every(Boolean),'the pre-send inspection left the box available')
+  assert.equal(w.g.busy(),false)
+})
+for(const user of [undefined,pair('C').user]) test('D30 held B change, database user '+(user?'C':'absent'),async t=>{
+  const w=await browser('B')
+  const send=w.request
+  w.request=async request=>{
+    w.view.user=user
+    assert.equal(w.g.busy(),true)
+    await send(request)
+  }
+  await refuses(()=>w.act('create',w.attempt,save(w.attempt)),'ACCOUNT')
+  assert.equal(w.hits,1)
+  assert.equal(w.aborted,true)
+  assert.deepEqual(w.sent,[])
+  assert.equal(w.g.busy(),false)
+
+  // Repeat with a real held POST. The server would accept it if it arrived.
+  const {origin,received}=await localServer(t)
+  const b=await chromium.launch({args:[...profileOptions().args,'--disable-background-networking',
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']})
+  t.after(()=>b.close())
+  const context=await b.newContext(profileOptions()),page=await context.newPage()
+  const account=await browser('B',origin,false)
+  account.standIn=true
+  const g=guard(account,'B')
+  await g.attach(context)
+  await page.goto(origin+home)
+  await g.check(page)
+  const posted=page.waitForRequest(r=>r.method()==='POST')
+  await assert.rejects(g.operate(page,'create',account.attempt,async()=>{
+    account.view.user=user
+    return page.evaluate(r=>fetch(r.url,{method:r.method,headers:{'content-type':'application/json'},
+      body:JSON.stringify(r.body)}).catch(()=>false),save(account.attempt,'create',origin))
+  }),{code:'ACCOUNT'})
+  await posted
+  assert.deepEqual(received,['GET '+home])
+})
 test('D3 failed recheck invalidates the old approval',async()=>{
   const w=await browser()
-  w.view.control=id(5)
+  w.view.user=pair('C').user
   await refuses(()=>w.g.check(w.page),'ACCOUNT')
-  w.view.control=id(3)
+  w.view.user=pair('A').user
   await refuses(()=>w.act(),'INTERRUPTED')
 })
 test('D6 movement in an unrelated inventory during setup is refused',async()=>{
@@ -465,11 +514,11 @@ test('D1 a read redirect to a lookalike environment is refused',async()=>{
   assert.equal(w.g.reason(),'ENVIRONMENT')
   assert.equal(w.sent.length,0)
 })
-test('D4 account confirmation cannot be reused after an unreadable selection',async()=>{
+test('D4 account confirmation cannot be reused after an unreadable user',async()=>{
   const w=await browser()
-  w.view.control=null
+  w.view.user=null
   await refuses(()=>w.act(),'ACCOUNT')
-  w.view.control=id(3)
+  w.view.user=pair('A').user
   await refuses(()=>w.act(),'INTERRUPTED')
 })
 test('D9 a setup edit cannot request a dropped reply',async()=>{
@@ -736,14 +785,18 @@ test('D13 one declared capture in act mode, later change refused',async t=>{
   w.policy=readPolicy(w,'B',{first:false,mode:'act'})
   w.hosts={data:url}
   w.evidence=()=>{}
-  w.observe=()=>({...pair('B'),control:id(4),settled:true,surface:'work'})
+  const view={...pair('B'),settled:true,surface:'work'}
+  w.observe=()=>({...view})
   const rows=[{action:'create',table:'talon_item',data:{title:'demo'}}]
   const target={try:'G1',letter:'B',rows,digest:fingerprint(rows)}
   w.active=()=>target
   const g=guard(w,'B')
   await g.attach(c)
   await page.goto(origin+home)
-  await g.check(page)
+  view.user=pair('C').user
+  await assert.rejects(g.check(page),{code:'ACCOUNT'})
+  view.user=pair('B').user
+  await assert.doesNotReject(g.check(page))
   const attempt=()=>page.evaluate(()=>fetch('/save',{method:'POST',body:'{}'}).catch(()=>false))
   const captured=await g.capture(page,'create',target,attempt)
   assert.equal(captured.method,'POST')
@@ -1065,7 +1118,7 @@ test('6a9 walk both guard exports with a real Chromium profile, only data and cl
   // Pure checks and low-level inputs have no profile lookup. Any new export needs classification.
   const other=new Set(('guard checkedInventory remember profileOptions removeMade checkDriver checkNonDriver structure '+
     'addressKey approvedList beforeKey beforeRequired capturedUpdate checkClass complete difference hostKind '+
-    'limitedLeave outline pageDetails pageLoad readPolicy readPost reviewedRequest shapeRecord states submit wireOf keepProfile requirePolicy whichPage').split(' '))
+    'limitedLeave outline sessionLook pageLoad readPolicy readPost reviewedRequest shapeRecord states submit wireOf keepProfile requirePolicy whichPage').split(' '))
   const seen=[]
   const probe=async fn=>{
     let value
@@ -1165,6 +1218,12 @@ test('6a10 walk successful guard helpers, including the private page readers',as
   for(const bound of [false,true]) assert.equal(await live.finishSign(w,'A',bound),undefined)
   assert.equal(await live.checkMaker(w,'A'),undefined)
   assert.equal(await live.play(w,'A'),undefined)
+  for(const op of ['read','create']) await assert.rejects(live.pageStep(w,'A',op,{}),{code:'OBSERVE_ONLY'})
+  assert.equal(await handle.close(),undefined)
+  assert.equal(live.profileAt(w,'A'),undefined)
+  w.policy=live.readPolicy(w,'A',{first:false,mode:'act'})
+  const acting=live.keepProfile(w,'A',context,guard)
+  assert.equal(await live.play(w,'A'),undefined)
   assert.deepEqual(await live.pageStep(w,'A','read',{}),{rows:[]})
   assert.equal(await live.pageStep(w,'A','create',{}),true)
   const room=await live.observedValue(w,'A','room')
@@ -1173,7 +1232,7 @@ test('6a10 walk successful guard helpers, including the private page readers',as
   assert.equal(await live.connectionStep(w,'A','test'),undefined)
   assert.deepEqual(accepted,['test'])
   assert.equal(await live.makerAction(w,'A','make role',{}),true)
-  assert.equal(await handle.close(),undefined)
+  assert.equal(await acting.close(),undefined)
   assert.equal(live.profileAt(w,'A'),undefined)
 })
 
