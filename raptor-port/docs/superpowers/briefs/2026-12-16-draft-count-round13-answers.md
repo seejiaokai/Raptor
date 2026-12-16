@@ -17,3 +17,8 @@ until he has chosen.
    "1 new" for the withdrawal; withdrawn and put out again unchanged before she returns → nothing new; withdrawn, one
    time changed and put out again → "1 new" for the time (his earlier example). Its reason: the crew on View-only Sched
    now see the original again, while Saber's working copy still looks like what she checked.
+5. He asked: *"what does the dot mean"* — told: the gold dot beside "N pending" means something on the day was changed
+   by someone else and not yet marked seen; one number per heading (pending first, else new); A = no dot, B = the dot,
+   "AL1 withdrawn" under "New to you".
+6. **His answer: *"B kept narrow"*** — Astra's narrow B as in point 4 (the replaced D4076 had given "1 new" for a
+   withdrawal left in place; D4196's "even if it stays withdrawn" to be restated at the round's end).
