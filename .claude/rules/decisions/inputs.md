@@ -199,7 +199,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - The scheduler's one rule of a row that came from an input, and its people: D755, D756, D757, D776, D2772, D2773.
 - The schedule's one row for a shared input — its pucks, time, remark and window: D734, D735, D736, D2777, D739, D740, D742, D743, D748, D776.
 - A cancelled row's CX cancels the input: D760.
-- One row on the schedule, the changes window, the Unavailable list: D661, D2777, D662, D663, D736.
+- One row on the schedule, the changes window, the Unavailable list: D661, D2777, D662, D663, D736, D4165, D4166.
 - What an input is filed for — ALL, ALL AVAIL, Event, Personal, its title: D702, D711, D713, D714, D716, D717, D778.
 - A cancelled input's look on its card, the list and the month's bar: D767.
 - The small choices of these pages, answered "yes to all", the document viewer's foot since losing Close and keeping one height once the one file window is built: D731, D762, D3156, D3252, D3218, D3240, D3242.

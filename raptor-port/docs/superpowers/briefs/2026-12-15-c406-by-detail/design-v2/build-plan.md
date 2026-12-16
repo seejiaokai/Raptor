@@ -1,5 +1,8 @@
 # "N new" as A by detail — the build plan, revised (for Astra; his D4073, D4074, D4076, D4077, D4079, D4130–D4139, D4141–D4143, D4144, D4146–D4150, D4070)
 
+**Not yet taken in — D4161–D4168 (16 Dec 26):** The next design helper switches "new" to comparison (D4163) once the shared record and personal bookmarks pass the database test (D4161). Use history if it fails. If saving or opening slows, tell him before building so he can decide whether to keep "new" (D4162).
+Both counts group changes by who, when and what (D4165), count one replacement once (D4166) and each difference on a plan switch (D4167). Count changed sign-off boxes only in "new" (D4168) and include the low-priority OIL cause line if it costs no more than expected (D4164).
+
 **Not yet taken in — D4151 (M1 "A", 16 Dec 26):** a calendar note reworded and dragged by the same person counts once
 on the day it is on now (the day it left counts the move away), as a meeting does (D4147); R40 narrowed. Not built from
 this plan until the next designer revises T-D25 and step 2.1 item 8 for it (chat 419's handoff, OWED (c)).

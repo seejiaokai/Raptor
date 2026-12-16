@@ -169,6 +169,8 @@ width takes a second line under an item. Nothing was run.
   open now: only Fable's new readings R40 to R46 (§13) and the OIL-setting line's words (D4134). J2 is answered by
   D4146, the note's words by D4144, and every reading from R7 to R39 is his rule, replaced or not taken
   (D4147–D4150).
+- **Not yet taken in — D4161–D4168 (16 Dec 26):** The next design helper switches "new" to comparison (D4163) once the shared record and personal bookmarks pass the database test (D4161). Use history if it fails. If saving or opening slows, tell him before building so he can decide whether to keep "new" (D4162).
+  Both counts group changes by who, when and what (D4165), count one replacement once (D4166) and each difference on a plan switch (D4167). Count changed sign-off boxes only in "new" (D4168) and include the low-priority OIL cause line if it costs no more than expected (D4164).
 - **Not yet taken in — D4151 (M1 "A", 16 Dec 26):** a calendar note reworded and dragged by the same person counts
   once on the day it is on now, and the day it left counts the move away — the same as a meeting (D4147); it narrows
   R40 (a note's wording and its move are no longer two counts when one person does both). The next designer takes it
