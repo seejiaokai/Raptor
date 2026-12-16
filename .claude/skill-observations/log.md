@@ -2007,3 +2007,42 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** Each read round of a guard test found new ways round it, and by the second round half were sabotage-shaped (an env-conditional ignore that only fires in one CI job, a shell variable that remaps which part is planned, an early `exit 0`). The host had to decide scope after the fact, round by round, costing a round of reads each time. Separately, the host's own repro harness treated "returned a non-empty list" as "red", which made one misread case look caught until checked by hand.
 **Suggested improvement:** In a reviewer brief for any guard, state its threat model up front — "catches an honest edit that loses X; deliberate concealment is out of scope, and why (another check or review covers it)" — and ask readers to label each finding honest-edit or sabotage. In repro harnesses, assert the specific expected outcome (refused, or the named item present), never "any non-empty result".
 **Principle:** A guard has no natural stopping point for an adversarial reader; name what it defends against before the read, not after, and make each reproduction assert the exact outcome it claims.
+
+### Observation 1538: A records branch cut from a feature branch: bring that branch in before main, not main straight in
+
+**Status:** OPEN
+**Date:** 17 Dec 26
+**Session context:** chat 457 — bringing `main` into a records-only branch that had been cut from the guard branch (which itself had brought `main` in a day earlier); numbered past 1537, the highest on any branch
+**Skill:** session-handoff (the "bring main in" step a handoff names) and the records-merge route in `raptor-port/docs/gates-and-deploy.md`
+**Type:** open-source
+**Phase/Area:** bringing `main` into a branch that is not cut from `main`
+
+**Issue:** The handoff said "bring main into the branch". Merging `main` straight in raised twelve clashes, among them two unscoped rule files whose two sides cited different newer rulings — clashes the parent branch's holder had already settled when it brought `main` in. Merging the parent branch first (four record clashes), then `main` (three record clashes) took a fraction of the work and reused the holder's decisions instead of re-deciding them.
+**Suggested improvement:** In the bring-in step, first check how far behind `main` the branch's parent is (`git rev-list --count <parent>..origin/main`); if the parent has brought `main` in more recently than this branch, merge the parent first, then `main`. The handoff line names the parent branch when the branch is not cut from `main`.
+**Principle:** A merge that someone upstream has already settled should be inherited, not redone: take the settled branch first and only the remainder from the source.
+
+### Observation 1539: Remote branch refs are shared between worktrees — a check measured "from origin/<branch>" can move under you
+
+**Status:** OPEN
+**Date:** 17 Dec 26
+**Session context:** chat 457 — measuring the document check against the branch being merged in (`DOCSGUARD_BASE=$(git rev-parse origin/<branch>)`), per the gates guide's trap note
+**Skill:** New skill candidate: bringing main into a branch (the records-merge route)
+**Type:** open-source
+**Phase/Area:** choosing the base for a check run during a merge
+
+**Issue:** Between the merge and the check, another chat pushed to the branch being merged in and some session fetched, so `origin/<branch>` named a newer commit than the one merged. The check then reported a backlog item "GONE" that the merged commit never held. Measuring from `MERGE_HEAD` gave the true picture.
+**Suggested improvement:** In the trap note, measure from `MERGE_HEAD` (or the exact commit id merged), never from a remote-tracking ref, while a merge is in progress; after the commit, from `origin/main` fetched once and pinned by id.
+**Principle:** In a repository several sessions share, a remote-tracking ref is a moving target; pin a check's base to a commit id.
+
+### Observation 1540: Questions deferred for weeks must be checked against every ruling since before they go back to him
+
+**Status:** OPEN
+**Date:** 17 Dec 26
+**Session context:** chat 457 — putting group B of the guard rail's questions (deferred on 25 Nov 26 by his D2636) back to him on 17 Dec 26
+**Skill:** brainstorming (questions pages: what is put to him is checked before he sees it)
+**Type:** open-source
+**Phase/Area:** before a deferred round of questions is redrawn
+
+**Issue:** Of the twelve deferred questions, six had been settled since: four by later rulings on unsaved typing and the Discard question, Logout's as a whole by a ruling that it goes at the move to the database, and the "five small cases" by the rule that nothing is refused at a pick. Redrawing the old page as it stood would have re-asked settled points and shown "today" pictures that are no longer true.
+**Suggested improvement:** Before redrawing deferred questions, search the full rulings rows for each question's subject (not its number) dated after the deferral, list per question "settled by D…" or "still open", and put only the open ones, with one line naming what was left off and why; every "today" fact is seen again on the current build.
+**Principle:** A deferred question is a snapshot; check it against everything decided since before spending his attention on it.
