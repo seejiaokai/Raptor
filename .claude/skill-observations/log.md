@@ -309,3 +309,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** The design's open-questions list gave an example of today's behaviour (a removed qualification tick makes a published day read "pending" through its warning) that the code does not do. The builder was told "state nothing as fact you have not checked in the app or the code" and to report anything that contradicts. It set the case up, saw the count come from a different source, read the code, reworded the question and said so. The host confirmed in the code and sent one small fix (the picture still mixed in an already-settled case).
 **Suggested improvement:** Every work order for a decision page carries the two lines as standing text: set each "today" case up through the app and check it in the code; report any claim of the source that the app or code contradicts instead of wording it. The host then confirms each such report in the code before publishing, and corrects the design note in the same change.
 **Principle:** A decision page is only as true as the examples it shows; the builder who drives the real app is the cheapest place to catch a designer's wrong claim about today, if the order makes checking and reporting part of the job.
+
+### Observation 1542: A designer's proposal that changes a standing ruling must reach the owner as a decision, not be held back
+
+**Status:** OPEN
+**Date:** 17 Dec 26
+**Session context:** Chat 459, the draft-count handover's round-14 questions page (numbered past 1541, the highest on the other open branches).
+**Skill:** brainstorming (mockups-on-the-real-app.md, the work order for a questions page)
+**Type:** open-source
+**Phase/Area:** Writing the builder's order for a questions page from a designer's list of open points
+
+**Issue:** The host's order told the page builder: "if any line contradicts the rulings, do not word it on the page — say so in your final message". The designer had filed one point (an Undo of a publish counting like a withdrawal) as a "tell me only if you disagree" smaller point, though it reversed one sentence of a ruling. The builder obeyed and printed "T13 · Set aside. No reply needed." — a real design question would have silently vanished had the host not read the builder's report closely.
+**Suggested improvement:** In the questions-page order, split the instruction: a line that merely misstates a ruling is held back and reported; a proposal that would CHANGE a ruling is turned into a decision card of its own (choices, recommendation, its cost, which ruling it changes) — never a smaller point and never dropped. The host checks the designer's smaller points for this before ordering the page.
+**Principle:** "Contradicts the rules" covers two different things — an error and a proposal. Treat errors by holding them back; treat proposals by asking the decision-maker explicitly, so a deliberate design change is neither waved through as trivia nor lost as a fault.
