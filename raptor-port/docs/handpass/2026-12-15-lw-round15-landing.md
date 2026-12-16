@@ -24,25 +24,168 @@ D4090–D4098, D4111–D4120 (the Leave War page). Branch `claude/msq-s1-guard-3
 
 Each cell YES / NO-because / MISSING, no blanks at the close.
 
-| Surface | SHOWS the result (refused bid gone / kept, new leave, pending line) | The gesture USABLE | What else is PAINTED there |
+Drafted from the code by a fresh Opus helper for chat 434 (16 Dec 26), read only; the host checked three of its
+claims against the code (the bid window never holds a refused bid's box — `BidPicker.tsx` `heldAny`; the day's list lets an
+admin edit a refused bid's words — `DayList.tsx` `canWords`; only the bid window is marked `closeOnSignOut`). A cell's
+YES here is the code's answer; each row still gets its mark by being SEEN and OPERATED on its own surface in the walk
+(§7.3) — the walk column is added as the walk fills it.
+
+### 1. Main roll-call
+THE THING: a refused bid that new leave replaces (and the leave that replaces it), and a pending request on Approvals.
+
+| # | Surface | SHOWS the result | Gesture USABLE | What else is PAINTED there |
+|---|---|---|---|---|
+| 1 | Grid day cell (phone, desktop) | YES. `engine/dayview.ts dayView` reads the list `state/store.ts putList → engine/warrecs.ts settleRefused` wrote. The struck box goes; the new dashed or filled box shows (`ui/matrixrowparts.ts entryFill`). | YES. Tap opens the bid window only when the refused bid is alone (mark `''`). Drag opens `SelectSheet`. Move goes through `moveRecords` → `putList` (seat A). No note on drag or Move, by his ruling (plan §4). | Corner mark from `dayView` `more`. **A refused bid beside any other record gives "+1", so `ui/Matrix.tsx listOpen` sends the tap to the day's list, not the bid window.** Also the cyan ring and the drag outline. |
+| 2 | One-day bid window (note D4111–D4116) | YES. `ui/BidPicker.tsx` `standing = refusedNote(noteFacts(replacedBids(...)))` in `.bp-refnote` above Duration. `ui/PlacedLine.tsx PlacedLed` and `RefusedWordsLine` (D4113–D4115, D4119). | YES. Leave → `setCell` → `bidLanding` → `putList`. Combined below-zero line: `refusedBelowZero`, `noteAt 'top'` (D4112). A Duration press clears a press line. `ui/keepbelow.ts useKeepBelowStill` holds the row. No note on a posting or no-leave window (`noteCells`). | Same amber `note warn` line: a press line (`pressLine`) takes its place. Also the midnight band (`warBand`), the D1544 greyed Approve, and the D2881 lit Refuse. Remarks and Document are now the new bid's (`papers.pick`, preview store `state/docs.ts draftDocuments`). |
+| 3 | Drag window (picked block, several people) | YES. `ui/SelectSheet.tsx` `standing` note. `refusedLines` uses `PlacedLed` with the name first (D4120), only for men whose bid goes (D4116). | YES. `setCells` / `placeApproved` → `writeMany` → `setCell` (seat A). Combined line. **Not marked `closeOnSignOut`** (see §3). | D4120 lines above `DayLine`. Note above Duration, held by `useKeepBelowStill`. Words-box only when one person. |
+| 4 | Whole-leave window ("All n days") | YES. Same `BidPicker`; `noteCells = selCells()` covers every day of the leave; words "all n days of …" (`ui/refusedwords.ts replacedWords`). | YES. `setCellRange` → `setCell` per day; skips match `bidLanding`. | `PlacedLine` is drawn for the tapped day only, while the note speaks for all n days (doubt 10). |
+| 5 | The day's list (several entries) | YES. `ui/DayList.tsx` lists `recordsAt`, so the refused bid is gone after a replacement. `PlacedOne`, no leave lead (READING D4114). | NO-because the list has no leave buttons and no note. Leave over its refused bid comes only by drag, by Move (`onMove` → `moveRecords`, seat A, YES) or by the Inputs page. Approve of a refused bid → `doorApprove` (seat B told to skip). Refuse toggled back → `decideRequest` → `putList`. | Struck `ref` line, lit Refuse, greyed Approve. **`BidWords` lets an admin edit a refused bid's remark and files** (`canWords = deciding`), against D4115's read-only line in the bid window (doubt 4). |
+| 6 | Approvals page | YES. `approvals.ts linesOfWar` lists pending only; a refused bid is never listed and the replacing bid comes in as a pending line. Note: `ui/apprnote.ts useDecisionNote`. Slide: `ui/apprmotion.ts useListMotion`. Dimmed chips: `ApprovalsPage keptMonths/monthShown`. Card: `emptyPeriodWords`. | YES. Approve / Refuse → `apply` → `decideRequests` (`lw.decide`). Note Undo → `ui/topstate.ts undoDecision(step)` → `globalUndo(onlyStep)`. Guard: `apprmotion` window capture. | Note is fixed, z 70, at the foot. List keeps 96px padding (`approvals.css`). Also the red `.appr-why`, the ring, the New dot, the header `appr-elsewhere` links and the Pick dates popover. |
+| 7 | Slim Approvals bar and Back | YES. `SlimBar` reads `VISIT.pending` (rows of the period). | YES. Back → `setApprMode('page')`; on Back the layout effect runs `trip.current` (filter All, ring, recheck red reasons); `guardRows()` on coming up. | Same fixed place as the note (z 70, bottom 22). Never both up: the note needs `shown`, the bar needs page hidden. A bid sheet (z 79/80) covers it. |
+| 8 | My leave | YES. `ui/myleave.ts` counts non-refused leave; the new leave counts, a refusal never did. | NO-because read-only. | NO-because nothing else is drawn on its figures. |
+| 9 | Person window (his leave list) | YES. `ui/personleave.ts` builds runs from records, so only the new leave shows. The replacement "Changes" line has no `fld`, so no struck line (`state/changelines.ts replacementLines`; `markCands` reads `fld` only). | YES. A leave line → `Matrix onGo` → grid ring (bar mode if Approvals is up). | Struck "deleted" lines for real deletes. **An admin's newer refusal over an older refused bid still writes `fld:'deleted'`** (`warLines`), and the overlap test is now by hours (doubt 9). |
+| 10 | The bell (his line; the admin's Undo line) | YES. His "refused" notice is untouched. Removal sends nothing: `leavewar/state/store.ts decisionTells` skips `replaced` (`replacedRefusals`), and seat B's `lwEditLists` runs no tells. Door lines unchanged. The admin's Undo refusal is a toast (`runUndo`), not a bell line. | YES. Line → `sync.ts` go → grid ring. The day it opens now shows the new leave, not the refusal it names (D4098 keeps the line). | NO-because nothing new is drawn on a bell line. |
+| 11 | "Changes" | YES. `state/changelines.ts replacementLines`: one line a day, "refused bid(s) replaced by new leave". `warLines` / `crossLines` skip `replaced`. | NO-because read-only history. | The door's own line stays beside it (plan §3 reading). |
+| 12 | Inputs page — the list | YES. The new input row. The refused bid is a war record the Inputs list never draws (no `ui/` file reads `kind==='request'`). Nothing said for a refused bid; "This replaces …" stays pending-only (`inputgate.ts replaceBids`). | YES. File or edit → `state/store.ts runInputWrite` → `inputgate.ts apply` → `clearRefused` → `sync.ts leaveReplacements` (seat B). Member on a closed day: `state/perms.ts closedDayBase` + `withoutKeptRefusals`. | Cut / over-work / replace warnings unchanged. |
+| 13 | Inputs page — the input's own window (group leave) | NO-because no note here, the agent's reading (plan §6 item 5: D4069 names the bid window); open for his answer. The result still lands. | YES. Nested writes judged once, from the outer write's first rows to its last (`runInputWrite` `inputWriteDepth`, fix B2); seat B per man and day. | Its own warnings. `ui/InputWindow.tsx DocField` defaults to `docPick`, unchanged. |
+| 14 | Inputs calendar — the day | YES for the new leave (`ui/InputsCal.tsx` reads inputs and `unitDayFacts`). NO-because a refused bid is never drawn there. | YES. Day → input window (seat B). | Unchanged. |
+| 15 | The schedule — Unavailable, the day's leave | YES for leave that lands approved (an Input). NO-because pending and refused war bids are never read by the schedule. | YES. The board's + Add files an Input → seat B. | Unchanged. |
+| 16 | Balances (War bal, Pending) | YES. `engine/leaveyear.ts isApprovedOrPending`: a refusal counts nothing; new pending goes to Pending, approved to War bal. | NO-because no new gesture; the name and OIL links are unchanged. | Unchanged. |
+| 17 | Undo / Redo in the top bar (refusal line, D4093) | YES. `undo/timeline.ts recordConflict` → `hooks.leaveConflict` (`state/undo-wire.ts leaveConflict / leaveWriter / leaveConflictWords`). Sticky pass-over; his own change is `OWN_CHANGE`, not sticky. A restore skips both seats (`applyLwRecord`). | YES. `topstate runUndo/runRedo`, shared by the top bar, the board and the Events window. **The note's Undo skips `oilUndoBoundary`** (doubt 5). | The refusal toast takes the Approvals note down (`toast.ts onToast`); `saidByGuard`. |
+| 18 | ClosedNoteSheet (member's closed day) | NO-because pending bids' words only and no leave buttons; no note by plan §4. | NO-because nothing can be placed; his door after close is the Inputs page (perms closed-day rule). | Unchanged. |
+| 19 | Grid joined bar of a several-day refused leave | YES. A run by `reqRunKey`; one day replaced splits it (rule 2). The note's days come from `ui/refusedfacts.ts runOf`. | as row 1 | as row 1 |
+| 20 | Manning / Avail counts, day panel | YES. `dayview` `removing` / `payers` leave refused out; `state/daypanel.ts` main skips refused. New leave lowers manning. | NO-because read-only. | Unchanged. |
+| 21 | Refused bid's files, opened from its quiet line | YES. `PlacedLine RefusedWordsLine` → `openInputDocs(requestDocRow)`, read only. | YES | Opens over the bid window; layer not walked (doubt 11). |
+| 22 | Approvals "Also since you last looked" | NO-because it reads `fld:'withdrawn'` only; a replacement is nobody's news (D4098). | — NO-because no line | — |
+| 23 | Undo landing on Approvals | YES. `undo-wire requestLanding / askApprStep` outlines a restored pending request; a restored refusal outlines nothing (plan §5). | YES | Ring for 6s; period switch (D4006). |
+
+### Doors that can put leave over a refused bid
+
+| Door | Seat / check | Note before | Who may |
 |---|---|---|---|
-| Leave War grid — the day's cell (phone, desktop) | | | |
-| One-day bid window (its note, D4111–D4116) | | | |
-| Drag window (a picked block, its note) | | | |
-| Whole-leave window ("All n days") | | | |
-| The day's list (several entries) | | | |
-| Approvals page (pending-only, the note, the slide, chips, card) | | | |
-| The slim Approvals bar and Back | | | |
-| My leave | | | |
-| The person window (his leave list) | | | |
-| The bell (his line; the admin's Undo line) | | | |
-| "Changes" (the change history) | | | |
-| Inputs page — the list | | | |
-| Inputs page — the input's own window (a group leave) | | | |
-| Inputs calendar — the day | | | |
-| The schedule — Unavailable / the day's leave | | | |
-| Balances page (War bal, Pending) | | | |
-| Undo / Redo in the top bar (the refusal's line, D4093) | | | |
+| One-day window, Pick a range, re-type, half widened | A: `setCell → bidLanding → putList` | YES (`BidPicker`) | `canEditRow`, `dayWritable` |
+| Drag window | A: `setCells` / `placeApproved` | YES (`SelectSheet`) | same |
+| Whole-leave window | A: `setCellRange` | YES | same |
+| Auto-approve | A at the bid (`placeApproved` writes first), then `doorApprove` | YES ("Placing leave…") | admin |
+| Move or drag of a bid | A: `moveRecords` | NO-because no window (his ruling) | as today |
+| Move of approved leave | B: `doorMoveApproved` → inputs gate | NO-because no window | admin |
+| Inputs page / input window / group leave | B: `apply → clearRefused`; closed day `perms closedDayBase` | NO-because reading §6 item 5 | member's own (D-closed-day) or admin |
+| Approved leave back to pending | A: `doorDecideApproved` → `lwEditLists`; `decideApprovedWhy` no longer blocks on a refused bid | NO-because no leave tap | admin |
+| Approve a refused bid | `doorApprove` passes `approving` ids, so seat B skips them | n/a: an approval, not a replacement | admin |
+| Undo / Redo | neither seat (verbatim); `leaveConflict` refuses an overlap; `perms` + `timeline verifiedWarRestore restoresOnlyRefused` for a member after close | — | — |
+| Redo of a Move onto a Delete-posting day | `person-delete.ts replaysApproval(type 'lw.move')`, only a proven Move | — | — |
+| Day's list | NO-because no leave door; Move only | — | — |
+| Medical / CSE / OD / OTH / ATCH / OIL | none (`bidLanding` `isMedical`; `fileStraight`) | NO-because removes nothing | — |
+
+### 2. Rows by kind of change
+
+**a. Floating surfaces**
+- **Approvals note** (`.appr-note`: fixed, z 70). It shows only while `shown && !isOilUp()`. What it can open over:
+  - the Approvals list (desktop scroll card, phone page): padding 96px both;
+  - the slim bar's place: never both;
+  - the phone home indicator: safe-area inset;
+  - a toast: `replaceToast` on show, `onToast` closes it;
+  - the Pick dates popover: the click closes the note;
+  - the top bar and the phone Drawer menu: is the Drawer a `[role=dialog]`? unknown;
+  - the bell list (`[data-testid=bell-list]`): MutationObserver closes it;
+  - a bid, list or person window (`[role=dialog]`, `.floatwin`, z 79+): observer closes it;
+  - the OIL tracker: `isOilUp` pings via `lwnav`.
+  - **MISSING: a real-browser `elementFromPoint` test on each surface beneath** (§6). The existing tests (`e2e/leavewar.spec.ts` ~9777–9842) check the last row clears the note and that Undo is tappable, not each layer.
+- **Bid-window note**: in-flow inside the sheet, not its own layer. It pushes what is above it upward (D2030). When the window is full height it scrolls the contents (`keepbelow.ts`). It sits over the grid, and over the grid with the slim bar when opened from Approvals' dates. **The sheet versus the slim bar at the foot (z 79/80 vs 70) is not walked.** Tests: `e2e/refusednote-leavewar.spec.ts` (D4111, D4112, D4113–D4116, D4119, D4120).
+
+**b. Wording / one writer**
+
+| Words | The one writer | Every place drawing them |
+|---|---|---|
+| Replacement line in "Changes" | `state/changelines.ts replacementLines` | Changes page (log rows). Not the person window (no `fld`). Not alsoSince. Tests: `changelines-lw.test.ts`, `m4bell.test.ts`. No other copy in `scripts/`. |
+| Undo refusal lines | `state/undo-wire.ts leaveConflictWords` (filed / approved / refused / changed), `undo/timeline.ts changedByWords`, `OUT_OF_BAND`, `OWN_CHANGE` | Toast from `topstate runUndo/runRedo` (top bar, SchedBoard, Events window), the note's Undo. `scripts/handpass/n199/words-s2q.mjs` also holds "can't be undone now": check it is not stale. |
+| Bid-window note and combined line | `ui/refusedwords.ts refusedNote / refusedBelowZero` | `BidPicker` and `SelectSheet` `.bp-refnote` (being reworded by the other worker) |
+| Approvals note and empty card | `ui/apprnote.ts decisionWords / emptyPeriodWords` | `ApprovalsPage` only (being reworded by the other worker) |
+
+**c. Navigating actions** (is he still on the page he started from?)
+- Request dates `appr-dates` → `openAt`: NO, the grid and slim bar by design (8.5).
+- "Also since" dates: the same.
+- Paperclip → `openRequestDocs`: YES.
+- Period link `appr-elsewhere` → `askWarSwitch` → `selectWar`: YES. The visit resets (`setVisit`), the note's visit key changes so the note retires.
+- The empty-period card: **no link of its own**; it relies on the header's links (doubt 6).
+- Back ▴: back to Approvals. Slim ✕: leaves.
+- Note Undo → `undoDecision` → landing via `askApprStep`: YES, may switch period (D4006).
+- Openers of the page: the tab (`Chrome` 165), the clash note "Decide it in Approvals ›" (`Chrome` 352). Each of these leaves Approvals: the person window's leave line (`Matrix` 4732, bar), the bell line (`sync.ts` go, off), `showWarGrid` from an Undo on another page (off), Events move and Rearrange (`Matrix` 4815/4867, off).
+
+**d. Removed / replaced control** (Approvals' old list, admin only, phone and desktop)
+
+| Old behaviour (removed code) | What gives it now |
+|---|---|
+| Decided line stays lit; a second tap sends it back to pending (D1421) | Line leaves; the note's one-step Undo (D4062) |
+| The other button on a lit line changes his mind (D1428) | Undo then decide again, or the grid window / day's list (lit Refuse toggles back) |
+| Stale line saying what happened (B8, `lineStale`) | Gone by ruling (D4036, plan §7): it just leaves |
+| Approved / Refused words, lit box (`s-a` / `s-r`), `aria-pressed` | Gone (D4036; D3162 for the spoken state) |
+| Grid decision greys the line across Back (D1467) | Off the list after Back (D4062) |
+| Undo landing outlines the decided line (`decisionRows`) | Restored pending only (plan §5) |
+| Month chip kept while a line of it stands (`monthOnPage`) | `keptMonths` (D4091) |
+
+- Below a removed line: the lines slide up and are guarded (`apprmotion`).
+- Pop-ups placed against the screen: the note.
+- What else ran on the old commit listener: replaced by `onWarCommit` (measure, trip ids, disarm on coverage change, clear stale red reasons).
+
+**e. Listeners above their own component**
+- `apprnote`: document `click` capture, body MutationObserver, `subscribeUndo`, `onToast`, 6s timer. Alive only while `current` (shown, not OIL, same visit).
+- `apprmotion`: window `pointerdown`, `pointercancel`, `keydown`, `click` capture. Alive whenever `shown`, also while a bid or person window, the bell list, a toast or the Pick dates popover covers the page. It acts only on buttons inside the page (`el.contains`), so a modal sheet portaled elsewhere is untouched.
+- Its repeat-Enter refusal covers `.appr-ok`, `.appr-no`, `.appr-all`, `.appr-undo` only.
+- **A test is owed for each covered state** (§6): the bell list open, a person window open from a no-row man, and Pick dates open.
+
+**f. Storage writers** (on first write, does each write only what its own action changed?)
+- `putList` + `settleRefused`: the day's list row and the removed bids' `rec:` rows. Yes, plus the displaced refusal, which is the action's own effect by D4069. **Not a plain yes, so a two-tab step is owed:** tab 2 opened before tab 1's replacement, then tab 2 edits or refuses on that day (the old W3-2 "stale tab brings back a deleted record" shape).
+- Seat B `clearRefused` → `lwEditLists` drop: yes.
+- `decideRequest` (now the whole list through `putList`): yes.
+- `applyLwRecord`: verbatim.
+- `logAction` replacement line: yes.
+- `draftDocuments.keep` → `savePick`: only the attached files; the rest discarded on unmount.
+- Fix H `noteKeptName` at `askReload`: the name only.
+
+**g. New answer to an existing question**
+- "Is this bid refused / does this leave clear it?"
+  - **Same overlap test** (`wouldClear` over `requestWin`) in: `settleRefused`, `refusedToClear` (via `bidLanding`), `leaveReplacements.removed` (seat B and `closedDayBase`), `replacedRefusals` (bell and Changes), `leaveConflict` (Undo).
+  - **Answers on their own:** `perms withoutKeptRefusals`, `sync decideApprovedWhy` (no longer blocks on a refusal), `person-delete takenDays`.
+- "Is the box held for the refused bid?"
+  - BidPicker: NO (`refused` excluded from `heldAny`, D4115).
+  - SelectSheet keepWords: NO (non-refused only).
+  - **DayList `BidWords`: YES for an admin.** That is two answers, so MISSING until he rules (doubt 4).
+
+**h. Skipped calls** (each with what the skip leaves out)
+- Restore skips `putList` and its settle: the comment is there; `leaveConflict` does the check.
+- `doorApprove` skips seat B for its own ids: comment present.
+- `apply` with no changed claim runs only `clearRefused` and skips the cut / vet / replace warnings: comment present.
+- `decisionTells`, `warLines` and `crossLines` skip `replaced`: comments present.
+- **`runUndo(onlyStep)` skips `oilUndoBoundary`:** the comment does not say OIL Earn stays armed after the note's Undo.
+- **`closeWarBidsOnSignOut` reaches only sheets marked `closeOnSignOut`** (BidPicker); SelectSheet, DayList and ClosedNoteSheet are not marked.
+
+### 3. The sign-in card after a sign-out (fix H)
+
+| Way in | What the card shows while a save waits | Press usable? | What else is painted |
+|---|---|---|---|
+| Top bar Logout (`Shell #logout`), phone Drawer Logout, AccessScreen Sign out: all go through `ui/logout.ts logOut → signOut` | A press takes `ui/Login.tsx submit` `signedOutHere() && changeSettling()`: "Signing in…" greyed, line `HELD_WAITING`, or `HELD_NOT_YET` once refused (`saveRefused`). On `onReloadAsked` → `release`: the kept card (name, empty password, "Saved. Press Sign in again."). | NO while held (D2205, D2322). YES after release: a fresh press re-asks the gate (`signInWaitsForReload` → `reAskReload`). | "Not saved" band with Retry (`useBandUp`). The document warning kept for its time (`keepToast`), hushed once someone else presses (`otherPressed`). **While held with no save settling but `signOutStillWaiting()` (sending, owed, warning timer), the greyed button has no line under it** (doubt 8). Before the card: `closeWarBidsOnSignOut` saves a bid window's held words under its author. |
+| A second tab | NO-because sessions live in memory per page (`state/auth.ts SESSION`). One tab's sign-out never signs the other out; that tab's card has `SIGNED_OUT` false and is never held. | YES | Unchanged |
+| A reload | A fresh page: `SIGNED_OUT` false, so `signedOutHere()` is false. A save waiting at startup never holds Sign in (D2205). The kept name from `askReload` gives the kept card. | YES | The band if a startup save failed |
+| Idle | NO-because there is no idle sign-out (only `logout.ts` and `powerapps/signin.ts` call `resetSession(null)`). | — | — |
+| Power Apps build | NO-because `logOut` returns false there. | — | — |
+| Sign-out stopped (Keep editing, Tracker Stay) | NO-because he stays signed in. | — | — |
+
+### Every MISSING and doubt, most serious first
+1. **MISSING, two-tab step for `putList`'s settle:** the writer removes refusals beyond the bid it writes (§6 storage rule).
+2. **MISSING, layering tests for the Approvals note:** one `elementFromPoint` test per surface beneath it (list, slim bar place, toast, Pick dates, Drawer, bell list, sheets, OIL tracker).
+3. **A day holding a refused bid plus any other record** (a pending half, an OIL award) opens the day's list on a tap: no leave buttons, no note. The replacement then comes only by drag, Move or Inputs, never by the note's window. Plan §4 does not name it; a question for him or the walk.
+4. **MISSING until ruled:** the day's list lets an admin edit a refused bid's remark and files; the bid window makes them read-only (D4115). Two answers to one question (§6, lesson 32).
+5. **The note's Undo skips the OIL Earn boundary**, and the comment beside the skip does not say what it leaves out (§6 skipped-call rule).
+6. **Empty-period card (D4096):** no link inside it; the plan says "beside the link to each such period". Check against the drawing.
+7. **`closeOnSignOut` is only on the bid window.** Whether the drag window, day's list or closed-day window can lose typed words at sign-out (F5's shape) is unchecked.
+8. **Fix H:** the held button can stand greyed with no words while sign-out is still sending, owed or waiting on the warning, but no save is settling.
+9. **An admin's newer refusal over an older refused bid** writes "deleted" with the struck mark in his person window. Before this round the same happened half by half; the overlap test is now by hours. The "Changes" words for this case are not stated in plan item 6.
+10. **Whole-leave window:** the Placed line shows the tapped day only, while the note names all n days.
+11. **Not walked:** the refused bid's file viewer layered over a raised bid window; the bid window against the slim bar.
+12. **No note on the Inputs page window** is the agent's reading (plan §6 item 5), still open for his answer.
+13. **The bell's "refused" line opens a day now showing the new leave.** This matches D4098; noted for the walk's eye only.
+
 
 ## The five sizing lines (§7.0)
 
@@ -113,3 +256,10 @@ Each cell YES / NO-because / MISSING, no blanks at the close.
   named ("Saber approved the bid on Tue 10 Feb after your action — it can’t be undone now."), his own later change
   refused for now and never passed over, a named conflict preferred to a nameless one, the curly apostrophe, the guard
   made real; the host ran its tests on the old code — they fail — and they pass on the fix.
+- **The fresh Astra review of steps 4's and 5's words (his D4127, chat 434, `D:/raptor-work/434/astra/report-words.md`):**
+  every line kept — Approvals' note ("Approved Ranger's LL · Thu 12 Feb", the half, "Approved 3 bids", "Approved 2 of 3
+  bids"), the empty card ("Nothing pending in JAN - DEC 26."), and the builder's lines of the bid window's note not in
+  the drawing ("Placing AM leave replaces…", "N days of Ranger's refused LL (…)", "Their remarks and Documents won't
+  carry over.", "Refused bid’s Document / Documents", "his" in the combined line); no objection to any approved word;
+  no file changed; `refusednote.test.tsx` 29 passed, `m4list.test.tsx` 88 passed. One read of this round's wording
+  (D3470): this one.
