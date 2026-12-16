@@ -3664,3 +3664,29 @@ name the files, and make any other file a question, not an edit.
 **Suggested improvement:** In session-handoff's step for work still running: name whose process it is; if it is this chat's own background command, say it stops when this chat closes, and give the resume command (for Codex: `codex exec resume <thread id>` from the same folder, with the same model and sandbox settings, the thread id read from the log's first line). Better still, hand off only after the run finishes, or start long builder runs detached from the chat.
 **Principle:** A handoff that says "wait for X" must also say whether X can outlive the chat writing it, and how to restart X if it did not.
 
+
+### Observation 1377: Blind fix rounds that fix only the named instances keep finding the same kinds elsewhere
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** chat 421, [DB-LIMITS-TEST] fix rounds 6a.12–6a.16 (four blind readers per round)
+**Skill:** claudex-loop
+**Type:** open-source
+**Phase/Area:** the build-and-inspect loop — writing the next work order from the readers' findings
+
+**Issue:** For several rounds each order fixed exactly the faults the readers named, and each read then found 3–8 new medium faults of the same kinds (a write credited from its reply, an exact figure where only a range is proven, a later step replacing an outcome) in places no fix had touched. One order that fixed each kind once, everywhere, with the builder listing every place it applied the fix, cut the next read's findings sharply; the remaining ones were places that list had missed (other commands), found because the readers were told to check the list against the code.
+**Suggested improvement:** In the loop's "next order" step: when a finding's kind has already appeared in an earlier round, order a fix by kind (one shared helper or rule), require the builder to list every place it applies, and brief the readers to check that list for gaps. Also set a stopping rule at the start (for example: stop open-hunt reads once the safety seats find nothing of their own kind; then one narrow check of the last fixes), so the owner is not asked mid-stream.
+**Principle:** Fix the kind, not the instance, once a kind repeats; make coverage a checkable list.
+
+### Observation 1378: A fixture change can make an old proof pass for another reason — counting removed assertions misses it
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** chat 421, [DB-LIMITS-TEST] 6a.14's stricter write proof changed 20 earlier proof files' fake data
+**Skill:** verification-before-completion
+**Type:** open-source
+**Phase/Area:** checking that changed tests still prove what they proved (D25-style check)
+
+**Issue:** The host checked a large fixture change by counting removed assertion lines (none). The next read found two old proofs now passing for another reason — the stricter code refused the fake data before reaching the check the proof was written for. The builder's next order fixed it by mutation: reverting each fix in memory and confirming each changed proof still fails at its own assertion (66 cases).
+**Suggested improvement:** When a change touches the fixtures of existing proof tests, the check is a mutation check per proof (revert the fix, the proof must fail at its intended assertion), not a count of removed assertions; put it in the builder's order so it arrives with the build.
+**Principle:** A test proves something only if it fails for the right reason; check the reason, not just the assertion count.
