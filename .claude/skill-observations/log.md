@@ -1955,9 +1955,10 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Suggested improvement:** After building any order or brief for a blind reader, grep the FINAL text (not only the copy) for the withheld files' names and the round's finding ids, and stop on any hit; or have the loader take an exclusion list.
 **Principle:** Blinding a reader means checking every channel that reaches it — the copy, the brief and any generated order — not only the folder it reads.
 
-### Observation 1533: A search moved into a shared helper for a second caller — check whether its candidate order matters to the new caller
+### Observation 1537: A search moved into a shared helper for a second caller — check whether its candidate order matters to the new caller
 
 **Status:** OPEN
+**Renumbered:** was Observation 1533 on `claude/msq-s1-guard-340` (chat 450); `main` holds its own 1533 — re-numbered past every branch's highest (1536) at the bring-in of `main` into `claude/lookback-fable-441` (chat 457, 17 Dec 26).
 **Date:** 16 Dec 26
 **Session context:** Chat 450 — round 15's second fix round of the Leave War's Undo landing gaps; checking a fresh Fable design plan against the files before Astra built it.
 **Skill:** New skill candidate: checking a design plan against the files (the host's check before a build)
@@ -1980,3 +1981,29 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** (1) The old-code copy was exported as `src` and `e2e` only. The test runner failed at once, because its config, global-setup scripts, sample data and reference files were missing. It took three tries to find what to copy across. (2) The previous chat had found a tie in a shared "which shift explains these days" search, and fixed it by making the notification caller try the nearest shift first. Three of the four blind readers then proved this wrong in three different shapes. Telling the member what moved cannot be recovered from the before-and-after days at all. The action already knew the real distance.
 **Suggested improvement:** (1) Make the old-code copy the same way as the readers' copy: the whole tree without pictures, or at least the runner's config, its setup scripts and the data folders. Prove it once with a single known test before relying on it. Label every reproduced finding "regression" (passes before, fails now) or "older" (fails on both). (2) In a plan check, when a caller shows a person "what happened", first ask whether the action that happened can hand the facts over, before reconstructing them from results.
 **Principle:** A reproduction environment is only as good as its ability to run the same test unchanged. And when a reconstruction from results is ambiguous, the cure is usually to carry the original facts forward, not a better guess.
+
+### Observation 1388: Test fixtures built by a helper hid the real file's shape, so the fix missed the commonest case
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** chat 443, [RECORDS-MERGE-SAME-ADD] — the records settle step kept a skill note twice when both sides of a merge added it word for word (numbered past 1387, the highest on any open branch)
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** writing the failing test first — choosing the fixture
+
+**Issue:** The host wrote the failing tests first with the test file's own note builder, which always ends a note with a blank line. The real log ends with a single line end, so its last note differs from the same note placed mid-file by one blank line. Round 1's fix compared notes byte for byte and passed every test, yet in the commonest real shape (main's newest note is the log's last; the branch took it earlier and wrote more after it) the note was still kept twice. Two later blind readers each found it by first checking how the live file actually ends; a third round and a design rethink followed.
+**Suggested improvement:** In the skill's "write the failing test" step, add: before writing the fixture, open the real data the code will meet (its ending, line endings, the first and last records) and build at least one test from that exact shape, not only from the suite's helpers; name the shape in the test title.
+**Principle:** A test helper encodes one shape of the data; a fix that passes helper-built tests may still miss the shape real data has. Write at least one fixture from the real file's actual bytes, especially its edges.
+
+### Observation 1533: A guard's blind readers escalate into sabotage cases unless the brief states the threat model
+
+**Status:** OPEN
+**Date:** 2026-12-16
+**Session context:** Chat 442, a test guard that GitHub's split run loses no leg, share or browser file ([TEST-DIET]); three read rounds (numbered past 1532, the highest on the other open branches)
+**Skill:** requesting-code-review (and the project's reader briefs for checks and guards)
+**Type:** open-source
+**Phase/Area:** writing the reviewer's brief for a guard or check
+
+**Issue:** Each read round of a guard test found new ways round it, and by the second round half were sabotage-shaped (an env-conditional ignore that only fires in one CI job, a shell variable that remaps which part is planned, an early `exit 0`). The host had to decide scope after the fact, round by round, costing a round of reads each time. Separately, the host's own repro harness treated "returned a non-empty list" as "red", which made one misread case look caught until checked by hand.
+**Suggested improvement:** In a reviewer brief for any guard, state its threat model up front — "catches an honest edit that loses X; deliberate concealment is out of scope, and why (another check or review covers it)" — and ask readers to label each finding honest-edit or sabotage. In repro harnesses, assert the specific expected outcome (refused, or the named item present), never "any non-empty result".
+**Principle:** A guard has no natural stopping point for an adversarial reader; name what it defends against before the read, not after, and make each reproduction assert the exact outcome it claims.
