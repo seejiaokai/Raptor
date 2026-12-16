@@ -41,3 +41,11 @@ until he has chosen.
     the code: the undo timeline, `state/history.ts` and `state/undo-wire.ts`, keeps its own record and never reads the
     change history, `engine/editlog.ts`; it only writes an undo line into it): no — Undo does not rely on it; what does
     rely on the history is the "new" count's fallback and the "who did what" lines.
+12. Astra's answer to 10 (`D:/raptor-work/451/hist-report.md`), put to him: simplify the Inputs calendar notes' history
+    (keep who changed what and when; earlier lines stay on the day they happened, the move recorded — changes D4193's
+    "history still follows them"); drop the calendar's day titles and pure reorders of notes and of people in them
+    (D4135, D4199 parts); keep everything else (schedule, notes, versions, sign-offs, inputs, documents, Quals, hidden
+    warnings, OIL, people, Leave War, Undo lines); simplify Logic and account changes (admins and IT only) and the
+    Tracker (inside the Tracker). Saves build and test work, no noticeable speed. Its side note — the history prints a
+    person's current name, not the name at the time — is already filed for the database step ([DB-ONE-MASTER-FIXES],
+    "history names", D1589); the host checked `engine/editlog.ts elogWho`.
