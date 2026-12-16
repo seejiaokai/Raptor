@@ -106,3 +106,7 @@ until he has chosen.
     see the same thing?"* — told: nearly — "2 new" opens the full changes window (its "New to you" tab lists the same
     lines, "Mark all as seen" at its foot, plus "All changes" and "To go out"); "Mark seen" opens only the short list of
     those lines with "Mark 2 as seen"; the overlap is real; three ways out put to him.
+26. **His answer: *"Ok 1 door"*** — R1 is C: no separate read button; tapping the day's count opens the changes window
+    straight on "New to you", with "Mark N as seen" (the number named) at the TOP of that list instead of "Mark all as
+    seen" at its foot. R2 falls away with it (no button, so the gold dot stays beside "N pending" as today). A drawing
+    of C comes before any build (D1625), with the other drawings owed. R3 still open.
