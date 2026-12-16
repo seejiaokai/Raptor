@@ -115,3 +115,10 @@ until he has chosen.
     confirmed; told: it changes today's "pending" too (one entry per day for the printed people marks, frozen warnings
     and brief lead together — `engine/publish.ts warnDelta`), both counts would read 2, in line with his S2 answer (each
     line counted once); asked to confirm.
+28. He asked: *"If I say count each person. Which means 2. What else would change"* — told the knock-ons (the bundle
+    splits into each person, the brief time, the kept warnings; per person not per mark; a Quals clean-up of ten
+    printed people reads "10 pending"; one line per person; "new" moves with it; signatures still clear).
+29. He asked: *"Why is printed brief time bundled with 1?"* — told: how it was built (one check for "the printed day
+    changed without a schedule edit": warnings first, then people marks and the brief time added to it), never put to
+    him; split, the brief time would still be 1 per day, one cause.
+30. *"Fable what do u recommend and what do u think each type should count?"* — a fresh Fable asked; P3 not yet chosen.
