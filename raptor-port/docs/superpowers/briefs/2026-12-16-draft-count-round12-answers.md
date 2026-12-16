@@ -56,6 +56,10 @@ line; whether each traffic line also counts once put to him.)
 
 (Told: yes — S5 drops; sign-off boxes count in neither.)
 
+> 1 yes
+
+(Each changed traffic line counts once too, as an in-time line does.)
+
 ## Open in this round
 
 - His question on AL1 withdrawn, changed and republished — answered in chat, with a question back (Q-K below).
