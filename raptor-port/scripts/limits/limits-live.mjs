@@ -278,6 +278,7 @@ export function liveReads(source) {
         if(renewedPins) matches(checked.user===renewedPins.accounts[letter].user&&
           checked.organisation===renewedPins.destination.organisation&&equal(current(io),renewedPins),letter)
         sameSettings(v)
+        source.renewed?.(letter)
         return requestPages(letter,name,v,slots)
       }
     }
@@ -524,9 +525,9 @@ export function liveReads(source) {
     return records
   }
   return Object.assign(io,{confirmAddress:()=>session('A',true,true),firstLook:()=>session('A',true),session:l=>session(l),beforeRecord,databaseUsers,read,
-    async identityAtPage(letter) {
+    async identityAtPage(letter,reading) {
       const identityPins=current(io)
-      const details=await source.details(letter)
+      const details=reading??await source.details(letter)
       const fresh=await identity(letter,identityPins.values,identityPins.destination.organisation)
       matches(details.directory===identityPins.accounts[letter].directory&&fresh.user===identityPins.accounts[letter].user,letter)
       return {...details,...fresh}
@@ -538,16 +539,37 @@ export function liveIO(disk,profiles) {
   const {store}=disk
   const browser=browserSource(disk,profiles)
   const renewed=new WeakSet()
+  // A failed renewal must leave only the maker sign-in on disk. Keep the
+  // prior data stamp private to this handle until the account checks pass.
+  const held=new WeakMap()
+  function dataStamp(p,letter,back) {
+    if(!p||back&&!held.has(p)) return
+    const stamps=store.get('signins')??{}
+    const entry=stamps[letter]
+    if(!entry) return
+    const maker=recordMaker(entry)
+    if(back) {
+      stamps[letter]={maker,data:held.get(p)}
+      held.delete(p)
+    } else {
+      const data=recordData(entry)
+      if(data) held.set(p,data)
+      stamps[letter]={maker}
+    }
+    store.put('signins',stamps)
+  }
   let wait
   async function renew(letter,error){
     const p=profileAt(io,letter)
     if(!p||renewed.has(p)||store.get('lookAddress')!==addressKey(disk)) throw error
     renewed.add(p)
+    dataStamp(p,letter,false)
     p.hisClick('signin-data')
     await signPage(disk,letter,true,wait)
     await finishSign(io,letter,!!store.get('pins'))
   }
-  const io=Object.assign(disk,liveReads({...browser,store,renew,readPrivate:disk.readPrivate}))
+  const restore=letter=>dataStamp(profileAt(io,letter),letter,true)
+  const io=Object.assign(disk,liveReads({...browser,store,renew,renewed:restore,readPrivate:disk.readPrivate}))
   io.signinOption=owner=>{wait=owner}
   const journal='evidence:'+fingerprint([Date.now(),Math.random()])
   io.evidence=row=>store.put(journal,[...(store.get(journal)??[]),evidence(row)])
@@ -555,14 +577,17 @@ export function liveIO(disk,profiles) {
     need(['A','B','C'].includes(letter),'ACCOUNT')
     beforeRequired(io,letter)
     approvedList(io)
+    if(options?.first===false) approvedList(io,false)
     const policy=readPolicy(io,letter,options)
     return Object.assign(Object.create(io),{policy,details:browser.details})
   }
-  async function observe(letter,tab,fresh=false) {
-    const s=await browser.observe(letter,tab,fresh)
+  async function observe(letter,tab,mayLook=false) {
+    const s=await browser.observe(letter,tab,mayLook)
     if(s.surface==='his') return s
-    const identity=await io.identityAtPage(letter)
-    matches(equal(s,await browser.observe(letter,tab))&&s.directory===identity.directory&&
+    const identity=await io.identityAtPage(letter,s)
+    const again=await browser.observe(letter,tab)
+    if(again.surface==='his') return again
+    matches(equal(s,again)&&s.directory===identity.directory&&
       s.environment===identity.environment&&s.tenant===identity.tenant,letter)
     return {...identity,...s}
   }
@@ -755,6 +780,10 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
     }
     const p=await open(letter,options)
     const prior=visitStore.get('signins')??{}
+    if(data&&prior[letter]) {
+      prior[letter]={maker:recordMaker(prior[letter])}
+      visitStore.put('signins',prior)
+    }
     p.hisClick(op)
     await signPage(io,letter,data,wait)
     await finishSign(io,letter,bound)
@@ -773,6 +802,8 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
     return
   }
   requireSign('A',op!=='first-look')
+  // A repeat first look must earn its confirmation again, even if opening fails.
+  if(op==='first-look'&&visitStore.get('lookAddress')!=null) visitStore.put('lookAddress',null)
   const admin=await open('A',options)
   await openWork(io,'A')
   if(op==='first-look') return io.confirmAddress()

@@ -1,4 +1,6 @@
 // Node resolves a directory argument through its index.
+// Install the reader's fixture exports before either test module is cached.
+require('./astra-look-436.test.mjs')
 require('./limits.test.mjs')
 require('./limits-extra.test.mjs')
 require('./limits-guard.test.mjs')
@@ -67,3 +69,6 @@ require('./fable-fix11read-412.test.mjs')
 require('./security-fix11read-412.test.mjs')
 require('./astra1-fix12read-412.test.mjs')
 require('./astra-fix12read-412.test.mjs')
+require('./astra1-look-436.test.mjs')
+require('./fable-look-436.test.mjs')
+require('./security-look-436.test.mjs')

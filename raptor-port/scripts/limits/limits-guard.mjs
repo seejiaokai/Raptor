@@ -442,15 +442,20 @@ function createGuard(io,letter,policy) {
   let readingOnly=false,interrupted=false,renewals=0
   let context,checked,active,reason,message,personal=false,hops=0,epoch=0,closed=false
   const routed=new WeakSet(),pending=new Set(),pages=new WeakSet()
-  function interrupt(his=false) {
-    policy?.expire()
-    if(his) policy?.silence()
+  // A full check revokes permission to act while it checks again. A real
+  // interruption also invalidates the maker page's reading.
+  function disarm() {
     checked=null
     interrupted=true
-    personal ||= his
     epoch++
     log.silence()
     if(active) active.error='INTERRUPTED'
+  }
+  function interrupt(his=false) {
+    policy?.expire()
+    if(his) policy?.silence()
+    personal ||= his
+    disarm()
   }
   function fail() {
     if(closed) return
@@ -505,7 +510,7 @@ function createGuard(io,letter,policy) {
     try { s=await io.observe(letter,whichPage(io,letter,page),reset) }
     catch(e) {
       interrupt()
-      if(e?.code==='DATA_SIGNIN_NEEDED') throw e
+      if(['DATA_SIGNIN_NEEDED','LOOK_CONTROL','LOOK_BOX','LOOK_LABEL'].includes(e?.code)) throw e
       throw translated(e,'ACCOUNT',letter)
     }
     const a=pins.accounts[letter],d=pins.destination
@@ -553,13 +558,13 @@ function createGuard(io,letter,policy) {
   async function check(page) {
     need(!readingOnly,'READINGS_ONLY')
     const prior=renewals
-    interrupt()
+    disarm()
     try {await inspect(page,true)}
     catch(error) {
       // Only the completion of this profile's database sign-in can
       // restart a check. An ordinary interruption still disarms it.
       if(error.code!=='INTERRUPTED'||renewals!==prior+1||personal||closed) throw error
-      interrupt()
+      disarm()
       await inspect(page,true)
     }
     checked=page
@@ -1274,7 +1279,9 @@ function createGuard(io,letter,policy) {
     inFlight++
     try {return await operation(...args)} finally {inFlight--}
   }
-  const busy=()=>inFlight>0||!!active||readingOnly||pending.size>0
+  // Approved page loads can overlap a look. Held changes and operations
+  // still block it, and the policy separately tracks its database read.
+  const busy=()=>inFlight>0||!!active||readingOnly
   return {busy,attach,check,verifyPage:check,leave,finishPersonal,inventory:tracked(inventory),readings,
     act:tracked(act),operate:tracked(operate),readAction:tracked(readAction),capture:tracked(capture),
     approveConnection,hisClick,requestStates,readStates,compareInventory,
@@ -1409,7 +1416,8 @@ export async function removeMade(io) {
 // locks on attached route methods, browser access, the sender and its channel.
 export function structure(name,text) {
   const bad=new Set()
-  const lookCalls=new Set(['settings.click()','item.click()', "box.press('Escape')", "panel.press('Escape')"])
+  const lookCalls=new Set(['settings.click({timeout:10000})','item.click({timeout:10000})',
+    "box.press('Escape',{timeout:10000})","panel.press('Escape',{timeout:10000})"])
   const guard=name==='limits-guard.mjs',live=name==='limits-guard-live.mjs'
   const adapter=name==='data.mjs'
   const offline=['limits-standin.mjs','limits-kit-fixture.mjs','limits-live-standin.mjs','limits-rehearsal.mjs'].includes(name)
@@ -1428,6 +1436,15 @@ export function structure(name,text) {
     'evaluateHandle','waitForFunction','exposeFunction','addScriptTag','unrouteAll',
     'tap','pressSequentially','setChecked','uncheck','clear','dragTo','dragAndDrop','selectOption',
     'setInputFiles','hover','focus','addInitScript','reload','newPage','newContext','content','exposeBinding'])
+  // In the live reader, refuse these even as references. Inside the look
+  // allow only the specific operations needed for its four pinned inputs.
+  const liveForbidden=new Set(['keyboard','mouse','touchscreen','dispatchEvent','dblclick','tap','pressSequentially',
+    'setChecked','uncheck','dragTo','dragAndDrop','selectOption','selectText','setInputFiles','hover',
+    'scrollIntoViewIfNeeded','$eval','$$eval','evaluateHandle','waitForFunction','exposeFunction','exposeBinding',
+    'addScriptTag','addStyleTag','setContent','getByText','getByLabel','getByTitle','getByPlaceholder',
+    'getByAltText','getByTestId','frameLocator','contentFrame','nth'])
+  const lookMethods=new Set(['getByRole','or','waitFor','count','isVisible','isEnabled','innerText','click','press',
+    'check','finish','get','lookStart','keepLook'])
   const restricted=!guard&&!live&&!adapter
   const privateKey=key=>typeof key==='string'&&key.startsWith('_')&&!/^_\w+_value$/.test(key)
   // Limit direct process references to the members these files actually use.
@@ -1460,7 +1477,7 @@ export function structure(name,text) {
       'renewedPins.accounts','current(io).accounts','inventoryRows','item','roleFacts?.directory',
       'rolePins.accounts','rights','tableRights','roleFacts.directory','identityPins.accounts','labels',
       'requestPins.accounts','assignedRole.rights','rightNames','made',"visitStore.get('profileIds')",
-      "visitStore.get('signins')",'prior','observations','observedInventory','currentItems',
+      "visitStore.get('signins')",'prior','stamps','observations','observedInventory','currentItems',
       'permissionTable().roles','checkedPins.accounts','pages'],
     'limits-local.mjs':['folders','records','collected',"profileStore.get('profileIds')",'profileIds','folderIds',
       "removal.store.get('folderIds')"],
@@ -1713,7 +1730,15 @@ export function structure(name,text) {
     if(n.type==='MemberExpression') {
       const key=n.computed?n.property.value:n.property.name
       const receiver=code(n.object)
-      if(live&&key==='keyboard') reject()
+      if(live) {
+        const called=parent?.callee===n
+        if(liveForbidden.has(key)||called&&['type','clear','focus','blur'].includes(key)) reject()
+        if(called&&key==='check'&&receiver!=='run'&&receiver!=='p.guard') reject()
+        if(owner==='sessionLook') {
+          if(n.computed&&typeof key!=='number') reject()
+          if(called&&!lookMethods.has(key)) reject()
+        }
+      }
       if(key==='binding'||key==='dlopen') reject()
       if(restricted) {
         if(privateKey(key)||blockedMembers.has(key)||restrictedNames.has(key)) reject()
@@ -1761,7 +1786,8 @@ export function structure(name,text) {
         const reads=['url','title','locator','getByRole','count','innerText','isVisible','isEnabled','textContent','getAttribute','mainFrame']
         const allowed=guard?{attach:['on','route','routeWebSocket','newCDPSession','pages','addInitScript'],
           watch:['on'],openProfile:['pages','close'],fail:['close'],act:['context'],route:['goto']}:
-          live?{sessionLook:['waitFor','or'],keepProfile:['pages'],close:['close'],ask:['context','newPage','waitForResponse','goto'],observe:['context'],letterOf:['context'],
+          live?{sessionLook:['waitFor','or'],settingsPanel:['or'],surfacesOf:['or'],keepProfile:['pages'],close:['close'],
+            ask:['context','newPage','waitForResponse','goto'],observe:['context'],letterOf:['context'],
             outline:['evaluateAll'],signPage:['context','newPage','close','goto'],database:['goto','evaluate'],
             submit:['evaluate','click'],play:['context','newPage','goto'],openWork:['goto'],observePages:['goto'],
             classify:['environment','organisation','accounts','ledger','names']}:

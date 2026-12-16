@@ -73,6 +73,12 @@ async function chain(t, onward, options={}) {
     const address = 'https://' + originhost + req.url
     arrivals.push([actor, req.method, address])
     const html = body => { res.setHeader('content-type', 'text/html'); res.end('<link rel="icon" href="data:,">' + body) }
+    if(options.player&&address.startsWith(options.player+'/play/')) {
+      return html('<div id="commit">'+Buffer.alloc(20).toString('base64url')+'</div><div id="matched">Ready</div>'+
+        '<script>window.trace={clicks:[],keys:[],copies:0};'+
+        'document.addEventListener("click",e=>trace.clicks.push(e.target.id));'+
+        'document.addEventListener("keydown",e=>trace.keys.push(e.key))</script>')
+    }
     if (address === maker + home) {
       const extra=options.background?',fetch("'+api+'/extra")':''
       return html(makerPage(actor,options)+'<div id="selected">'+id(71)+'</div>'+
@@ -108,6 +114,11 @@ async function chain(t, onward, options={}) {
       address.endsWith('=more') ? w.replies.more : w.replies[name] ?? answers[name]
     res.setHeader('access-control-allow-origin', maker)
     res.setHeader('content-type', 'application/json')
+    if(name==='WhoAmI'&&options.holdWho) {
+      const hold=options.holdWho
+      options.holdWho=null
+      return hold(()=>res.end(JSON.stringify(result)))
+    }
     res.end(JSON.stringify(result ?? {}))
   })
   const transport=localTransport(t,server)
@@ -533,7 +544,7 @@ test('D31 wrong Object ID cannot leave either kind of personal step',async t=>{
   }
 })
 
-test('D29 each interruption expires the look and only a full check presses afresh',async t=>{
+test('D29 page interruptions require one look at the next check, an owner step at finishSign',async t=>{
   const {io,w,open,arrivals,source}=await chain(t,false)
   await approve(w)
   revise(w,'hosts',list=>{list.fields=fullFields})
@@ -553,12 +564,183 @@ test('D29 each interruption expires the look and only a full check presses afres
     assert.equal(arrivals.length,count)
     assert.deepEqual(await trace(page),before)
     await assert.rejects(g.act(page,'create',{}),{code:'INTERRUPTED'})
+    assert.deepEqual(await trace(page),before)
+    const expected={clicks:[...before.clicks,...clicks],keys:[...before.keys,'Escape','Escape'],copies:0}
     if(interrupt===owner){
       await finishSign(io,'A',true)
+      assert.deepEqual(await trace(page),expected)
       await io.session('A')
-      before.clicks=(await trace(page)).clicks
+      assert.deepEqual(await trace(page),expected)
     }
     await g.check(page)
-    assert.deepEqual((await trace(page)).clicks,[...before.clicks,...clicks])
+    assert.deepEqual(await trace(page),expected)
   }
+})
+
+// Chat 436, fix round 1. Use the same loopback server for both tabs and
+// the database so its arrival log is independent of the guard's decisions.
+import {play} from './limits-guard-live.mjs'
+import {fingerprint} from './limits-lib.mjs'
+
+test('fix1 2b repeated data sign-in must retire the last stamp before checking again',async t=>{
+  const options={}
+  const {w,run,arrivals}=await chain(t,false,options)
+  w.replies.more.value=[]
+  await run('signin')
+  await run('first-look')
+  await run('signin-data')
+  const {maker,data}=w.store.get('signins').A
+  assert.ok(maker&&data)
+  options.wrong=true
+  arrivals.length=0
+  await assert.rejects(run('signin-data'),{code:'BINDING_MISMATCH'})
+  assert.ok(arrivals.some(x=>x[2]===fixtures.WhoAmI.url))
+  arrivals.length=0
+  const code=await outcomeOf(()=>run('before-record'))
+  assert.deepEqual([code,arrivals.some(x=>x[2]===fixtures.WhoAmI.url)],['SIGNIN_NEEDED',false])
+  assert.deepEqual(w.store.get('signins').A,{maker})
+})
+
+async function checkedTabs(t) {
+  const options={player:'https://player.invalid'}
+  const s=await chain(t,false,options)
+  const {w,io,open}=s
+  await approve(w)
+  revise(w,'hosts',list=>{
+    list.fields=fullFields
+    list.hosts.push({origin:options.player,kind:'player'})
+  })
+  w.store.put('state',{pin:app.id})
+  const admin=await openMaker(io,open,{first:false,mode:'act',partTwo:true})
+  await io.session('A')
+  await play(io,'A')
+  const player=admin.context.pages().find(p=>p.url().startsWith(options.player+'/'))
+  assert.ok(player)
+  io.list=()=>Object.fromEntries(groups.map(k=>[k,[]]))
+  return {...s,...admin,player,options}
+}
+
+const oneLook={clicks,keys:['Escape','Escape'],copies:0}
+const noInput={clicks:[],keys:[],copies:0}
+const inputs=async s=>[await trace(s.page),await trace(s.player)]
+const show=(page,role,name)=>page.evaluate(([role,name])=>{
+  const box=document.createElement('div')
+  box.id='owner'
+  box.setAttribute('role',role)
+  box.setAttribute('aria-label',name)
+  box.textContent=name
+  document.body.append(box)
+},[role,name])
+
+test('fix1 L1 twenty full checks across maker and player reuse a look but each asks WhoAmI',async t=>{
+  const s=await checkedTabs(t)
+  const {page,player,arrivals,g,w}=s
+  await g.check(page)
+  const before=await inputs(s),rows=w.store.entries('looks').flat().length
+  assert.deepEqual(before[1],noInput)
+  arrivals.length=0
+  for(let i=0;i<20;i++) {
+    const n=arrivals.length
+    await g.check(i%2?player:page)
+    assert.equal(arrivals.slice(n).filter(x=>x[2]===fixtures.WhoAmI.url).length,1)
+  }
+  assert.deepEqual(await inputs(s),before)
+  assert.equal(w.store.entries('looks').flat().length,rows)
+  await page.reload()
+  await g.readStates()
+  assert.deepEqual(await trace(page),noInput)
+  await g.check(player)
+  assert.deepEqual(await inputs(s),[oneLook,noInput])
+  assert.equal(w.store.entries('looks').flat().length,rows+1)
+})
+
+for(const tab of ['maker','player']) for(const step of ['check','inventory'])
+  test('fix1 S2 '+tab+' surface stops '+step+' without input and recovery takes one look',async t=>{
+    const s=await checkedTabs(t)
+    const {page,player,g,policy,io,arrivals}=s
+    const target=tab==='maker'?page:player
+    await g.check(target)
+    assert.ok(policy.lookNow())
+    if(tab==='maker') await show(page,'complementary','Settings')
+    else await show(player,'dialog','Consent')
+    const before=await inputs(s)
+    arrivals.length=0
+    const result=await outcomeOf(()=>g[step](target))
+    assert.deepEqual([result,arrivals.length,policy.lookNow()],['HIS_CLICK',0,undefined])
+    assert.deepEqual(await inputs(s),before)
+    await target.evaluate(()=>document.getElementById('owner').remove())
+    // HIS_CLICK entered sign-in silence and cleared confirmation. Leave the
+    // personal step and confirm the address again before the full check.
+    await finishSign(io,'A',true)
+    await io.session('A')
+    await g.check(target)
+    assert.deepEqual(await inputs(s),[{
+      clicks:[...before[0].clicks,...clicks],keys:[...before[0].keys,...oneLook.keys],copies:0
+    },noInput])
+  })
+
+test('fix1 S5 the stopped inventory cannot confirm the address with its old look',async t=>{
+  const {page,player,source,g,arrivals}=await checkedTabs(t)
+  source.confirm('A',url)
+  await show(page,'complementary','Settings')
+  arrivals.length=0
+  const result=await outcomeOf(()=>g.inventory(player))
+  assert.throws(()=>source.confirm('A',url),{code:'DEST_NOT_CONFIRMED'})
+  assert.deepEqual([result,arrivals.length],['HIS_CLICK',0])
+})
+
+for(const held of [false,true]) test('fix1 S3 dialog during WhoAmI stops '+(held?'a held change':'a full check'),async t=>{
+  const s=await checkedTabs(t)
+  const {player,g,options,arrivals,io}=s
+  const before=await inputs(s)
+  const waiting=Promise.withResolvers()
+  const hold=()=>{options.holdWho=waiting.resolve}
+  const rows=[{table:'talon_day',action:'create',data:{title:'sample'}}]
+  const target={letter:'A',try:'G1',rows,digest:fingerprint(rows)}
+  const wire={method:'POST',url:url+'/rows',headers:{'content-type':'text/plain;charset=UTF-8'},body:'sample'}
+  io.active=()=>target
+  io.hosts={data:url}
+  io.reviewedRow=()=>({request:()=>wire})
+  arrivals.length=0
+  let posted=false
+  async function perform(request) {
+    // Arm the delay only after the initial inspection. The next WhoAmI
+    // must come from the route holding the browser's real POST.
+    hold()
+    const sent=player.waitForRequest(r=>r.method()==='POST'&&r.url()===wire.url)
+    const result=player.evaluate(r=>fetch(r.url,{method:r.method,body:r.body}).then(r=>r.ok,()=>false),request)
+    await sent
+    posted=true
+    return result
+  }
+  if(!held) hold()
+  const result=outcomeOf(()=>held?g.act(player,'create',target,{perform}):g.check(player))
+  const release=await Promise.race([waiting.promise,result])
+  assert.equal(typeof release,'function','identity read never reached the server: '+release)
+  try {
+    assert.ok(arrivals.some(x=>x[2]===fixtures.WhoAmI.url))
+    await show(player,'alertdialog','Consent')
+  } finally {release()}
+  const code=await result
+  assert.equal(posted,held)
+  assert.deepEqual([code,arrivals.filter(x=>x[1]==='POST')],['HIS_CLICK',[]])
+  assert.deepEqual(await inputs(s),before)
+})
+
+for(const step of ['leave','finishPersonal','session']) test('fix1 S4 dialog at '+step+' stops before the database',async t=>{
+  const {w,open,io,source,arrivals}=await chain(t,false)
+  if(step!=='leave') await approve(w)
+  const {page,policy,g}=await openMaker(io,open,{first:step==='leave'})
+  if(step!=='session') g.hisClick()
+  await source.details('A')
+  assert.ok(policy.lookNow())
+  const before=await trace(page)
+  await show(page,'dialog','Welcome')
+  arrivals.length=0
+  const result=await outcomeOf(()=>step==='session'?io.session('A'):g[step](page))
+  assert.deepEqual(external(arrivals),[])
+  if(step==='session') assert.notEqual(result,'DONE')
+  else assert.equal(result,'ACCOUNT')
+  assert.equal(policy.lookNow(),undefined)
+  assert.deepEqual(await trace(page),before)
 })

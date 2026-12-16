@@ -116,18 +116,35 @@ test('B18 approved lists refuse the old selectors, altered words, roles and extr
 const file='limits-guard-live.mjs'
 test('D27 only the two exact clicks and two exact Escape calls pass, once each',()=>{
   const source=readFileSync(new URL(file,import.meta.url),'utf8')
-  const calls=['settings.click()','item.click()', "box.press('Escape')", "panel.press('Escape')"]
+  const calls=['settings.click({timeout:10000})','item.click({timeout:10000})',
+    "box.press('Escape',{timeout:10000})","panel.press('Escape',{timeout:10000})"]
   const start=source.indexOf('async function sessionLook(')
   assert.ok(start>=0,'no sessionLook owns the pinned calls')
   assert.deepEqual(structure(file,source),[])
   for(const call of calls) assert.ok(source.includes(call),call)
-  for(const planted of [...calls,"box.press('Enter')",'other.click()', "item.fill('x')",
+  for(const planted of [...calls,'settings.click()','item.click()', "box.press('Escape')", "panel.press('Escape')",
+    "box.press('Enter')",'other.click()', "item.fill('x')",
     "page.keyboard.press('Escape')",'const keys=page.keyboard',"page.locator('a').click()"]) {
     const n=source.indexOf('\n',source.indexOf(calls.at(-1),start))
     const line=source.slice(0,n).split('\n').length+1
     assert.ok(structure(file,source.slice(0,n)+'\n  '+planted+source.slice(n)).includes(line),planted)
   }
   assert.deepEqual(structure(file,source+'\nfunction elsewhere(){settings.click()}'),[source.split('\n').length+1])
+})
+
+for(const [owner,planted] of [
+  ['sessionLook','item.focus()'],
+  ['sessionLook',"box.filter({hasText:'x'}).first().click()"],
+  ['sessionLook',"box.filter({hasText:'x'}).first()"],
+  ['sessionLook','settings.hover()'],
+  ['observe',"page.getByText('x').dispatchEvent('click')"],
+]) test('D27 refuses '+planted+' in '+owner,()=>{
+  const source=readFileSync(new URL(file,import.meta.url),'utf8')
+  const start=source.indexOf('async function '+owner+'(')
+  assert.ok(start>=0)
+  const at=source.indexOf('\n',start)
+  const line=source.slice(0,at).split('\n').length+1
+  assert.ok(structure(file,source.slice(0,at)+'\n    '+planted+source.slice(at)).includes(line))
 })
 
 async function listener(t,body) {

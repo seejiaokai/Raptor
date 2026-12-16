@@ -248,7 +248,7 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
   const pass=fingerprint([Date.now(),Math.random(),letter])
   const records=[]
   const pages=new WeakMap()
-  const looks=[]
+  let looks=[],refusals=0
   let looking,kept
   function expire(){looking=kept=undefined}
   function permitted(page) {
@@ -269,20 +269,27 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
     const env=firstSettings(io).PA_ENVIRONMENT_ID
     need(first?address===homeOf(io):new URL(address).pathname.split('/').some((x,i,a)=>
       x==='environments'&&a[i+1]===env),'ENVIRONMENT')
-    const count=records.length,quiet=silent
-    const labels={tenant:'missing',directory:'missing',environment:'missing',organisation:'missing',address:'missing'}
+    const count=refusals,quiet=silent
+    // Only the box reader can say a label was missing.
+    const labels={}
+    let done=false
     const token=Object.freeze({})
     looking={token,page,address}
     // Only the trusted reader can supply the fixed words. No raw text goes to the record.
     lookRuns.set(token,{labels,check(){
       need(looking?.token===token&&permitted(page)&&page.url()===address,'LOOK_BOX')
     },finish(stage,code){
+      // A write failure must neither publish a result nor start a second one.
+      if(done) return false
+      done=true
       if(looking?.token===token) looking=undefined
       lookRuns.delete(token)
       if(!quiet&&!silent) {
-        looks.push({letter,stage,code,labels,refused:records.length-count})
-        io.store.put('looks:'+pass,looks)
+        const next=[...looks,{letter,stage,code,labels,refused:refusals-count}]
+        io.store.put('looks:'+pass,next)
+        looks=next
       }
+      return true
     }})
     return token
   }
@@ -300,6 +307,8 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
     return kept?.reading
   }
   function record(r,kind,page) {
+    // Sockets come straight here. HTTP refusals count even without a stored shape.
+    if(r.method==='WS') refusals++
     if(silent||kind==='signin') return
     const host=new URL(r.url).hostname
     const list=approvedList(io,first)
@@ -386,6 +395,7 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
       pageLoad(req,kind,{...v,app:io.store.get('state')?.pin})
       return {}
     } catch(e) {
+      refusals++
       const later=[]
       if(!personal) after(()=>record({url:raw,method:req.method(),body:req.postData()},kind,req.frame?.().page()),letter,later)
       throw later.length?withLater(e,later,letter):e
@@ -524,6 +534,19 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
   return policy
 }
 
+// Use the same roles before pressing and when reusing a previous reading.
+function settingsPanel(page) {
+  const settings={name:'Settings',exact:true}
+  return page.getByRole('dialog',settings).or(page.getByRole('complementary',settings))
+}
+function surfacesOf(page) {
+  return page.getByRole('dialog').or(page.getByRole('alertdialog')).or(settingsPanel(page))
+}
+async function hisSurface(...tabs) {
+  for(const tab of new Set(tabs)) if(await surfacesOf(tab).count()) return true
+  return false
+}
+
 // D4160. Only the trusted reader can complete a look for its profile.
 const lookRuns=new WeakMap()
 export async function sessionLook(page,letter,look,policy) {
@@ -536,11 +559,10 @@ export async function sessionLook(page,letter,look,policy) {
     const named=(root,{role,name})=>root.getByRole(role,{name,exact:true})
     const {press,within}=look
     const settings=named(within?page.getByRole('banner'):page,press[0])
-    const panel=named(page,{role:'dialog',name:'Settings'}).or(named(page,{role:'complementary',name:'Settings'}))
+    const panel=settingsPanel(page)
     const item=named(panel,press[1])
     const box=named(page,look.box)
-    const dialogs=page.getByRole('dialog').or(page.getByRole('alertdialog'))
-    const surfaces=dialogs.or(panel)
+    const surfaces=surfacesOf(page)
     const visible=async (target,timeout=5000)=>{
       await target.waitFor({state:'visible',timeout})
       need(await target.count()===1&&await target.isVisible(),code)
@@ -558,7 +580,7 @@ export async function sessionLook(page,letter,look,policy) {
     need(await settings.isEnabled(),code)
     if(await surfaces.count()) return his()
     run.check()
-    await settings.click()
+    await settings.click({timeout:10000})
     stage='details'
     let reading,failed
     try {
@@ -570,7 +592,7 @@ export async function sessionLook(page,letter,look,policy) {
       need(await item.isEnabled()&&await named(page,press[1]).count()===1,code)
       run.check()
       need(await alone(panel),'LOOK_BOX')
-      await item.click()
+      await item.click({timeout:10000})
       stage='box'
       code='LOOK_BOX'
       await visible(box)
@@ -582,7 +604,7 @@ export async function sessionLook(page,letter,look,policy) {
       try {reading=readSession(text,run.labels)}
       catch {failed='LOOK_LABEL'}
       run.check()
-      await box.press('Escape')
+      await box.press('Escape',{timeout:10000})
       await closed(box)
     } catch(e) {
       if(code!=='LOOK_CONTROL'||e?.code==='LOOK_BOX') throw e
@@ -593,7 +615,7 @@ export async function sessionLook(page,letter,look,policy) {
     run.check()
     if(await panel.count()) {
       need(await alone(panel),code)
-      await panel.press('Escape')
+      await panel.press('Escape',{timeout:10000})
       await closed(panel)
     }
     need(await surfaces.count()===0,code)
@@ -604,7 +626,7 @@ export async function sessionLook(page,letter,look,policy) {
     return result
   } catch(e) {
     const reason=e instanceof Refusal?e.code:code
-    run.finish(stage,reason)
+    if(!run.finish(stage,reason)) throw e
     throw new Refusal(reason,letter)
   }
 }
@@ -650,15 +672,24 @@ export function browserSource(io,profiles) {
     need(p.handle===profiles.get(letter),'IO_INCOMPLETE',letter)
     return p
   }
+  async function keptLook(p,page) {
+    if(await hisSurface(p.maker,page)) {
+      p.policy.expire()
+      return {profile:p.letter,settled:true,surface:'his'}
+    }
+    // An interruption during the surface check also ends the look.
+    return p.policy.lookNow()
+  }
   const details=async letter=>{
     const p=context(letter)
     // A return from database sign-in can still have page-load requests
     // settling. Drain them before a fresh look, just as openWork does.
     if(!p.policy.lookNow()) await p.guard.readStates()
     need(p.maker.url()===homeOf(io),'ENVIRONMENT',letter)
-    return p.policy.lookNow()??sessionLook(p.maker,letter,approvedList(io).fields.look,p.policy)
+    if(!p.policy.lookNow()) return sessionLook(p.maker,letter,approvedList(io).fields.look,p.policy)
+    return keptLook(p,p.maker)
   }
-  async function observe(letter,tab,fresh=false) {
+  async function observe(letter,tab,mayLook=false) {
     const p=context(letter)
     const page=tab==='maker'?p.maker:tab==='player'?p.player:null
     need(page,'NO_SHAPE',letter)
@@ -668,9 +699,13 @@ export function browserSource(io,profiles) {
     const u=new URL(page.url())
     const kind=hostKind(io,u.href,false,false)
     need(page.context()===p.context&&kind===tab,'ACCOUNT',letter)
-    // A full check always reads the maker tab, even when checking the player.
-    // An inspection inside an operation must never open the box.
-    const reading=fresh?await sessionLook(p.maker,letter,makerFields.look,p.policy):p.policy.lookNow()
+    // Only a full check can open the box here. Even a fresh maker look
+    // cannot tell us whether a dialog is covering the player.
+    let reading=p.policy.lookNow()
+    if(!reading&&mayLook) reading=await sessionLook(p.maker,letter,makerFields.look,p.policy)
+    need(reading,'INTERRUPTED',letter)
+    if(reading.surface==='his') return reading
+    reading=await keptLook(p,page)
     need(reading,'INTERRUPTED',letter)
     if(reading.surface==='his') return reading
     need(reading.address===firstSettings(io).LT_ORG_URL,'ACCOUNT',letter)
