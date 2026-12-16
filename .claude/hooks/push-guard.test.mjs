@@ -146,6 +146,29 @@ test('Fix2 12 waiting pid cannot admit a heavy command',()=>{
   assert.ok(refused(verdict(call('RAPTOR_GATE_HOLDER=123 npx vitest run'),world({lock}))))
 })
 
+test('P4 D1 draining holds a build even with the launcher number inherited', t => {
+  heavyCommand(t)
+  const lock = { owner: 'claude/job — unit\nholder-pid: ' + process.pid + '\nwaiting: drain', ageMs: 1 }
+  assert.ok(refused(verdict(call('npm run build'), world({ lock }))))
+})
+test('P4 D1 a dead launcher caught at starting still holds a build', () => {
+  const dead = spawnSync(process.execPath, ['-e', ''])
+  assert.equal(dead.status, 0)
+  const lock = { owner: 'claude/job — unit\nholder-pid: ' + dead.pid + '\nchild-pid: starting', ageMs: 1 }
+  assert.ok(refused(verdict(call('npm run build'), world({ lock }))))
+})
+test('P4 D1 an old lock with a live command holds a build', () => {
+  const lock = { owner: 'claude/job — unit\nchild-pid: ' + process.pid, ageMs: 1 }
+  assert.ok(refused(verdict(call('npm run build'), world({ lock }))))
+})
+test('P4 D1 an unreadable owner with an inherited number admits the command', t => {
+  heavyCommand(t)
+  const deps = { ...world(), lock: () => { throw Error('unreadable owner') } }
+  assert.equal(verdict(call('npm run build'), deps), null)
+  // A build alone can continue on a failed read even without inheritance.
+  assert.equal(verdict(call('npx vitest run'), deps), null)
+})
+
 test('as the hook: refuses with exit 2 and its reason; lets the rest through with exit 0', t => {
   const dir = mkdtempSync(join(tmpdir(),'hook-'))
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
@@ -606,4 +629,25 @@ test('Fix4 10 nested commands get insertion instructions only',()=>{
   const advice=verdict(call('export PORT=4838; bash -c "node scripts/handpass/a.mjs"'),walkDeps).refuse
   assert.doesNotMatch(advice,/WALK GUARD: run /)
   assert.match(advice,/add --import=.*pc-browser\.mjs .*after node/i)
+})
+
+test('Blind 3 executable holder assignments are refused', () => {
+  const key = 'RAPTOR_GATE_HOLDER=' + process.pid
+  for (const input of [
+    call('export ' + key + '; npm run build'),
+    call('env ' + key + ' npm run build'),
+  ]) {
+    const v = verdict(input, world())
+    assert.ok(refused(v), input.tool_input.command)
+    assert.match(v.refuse, /inherited|never typed/i)
+  }
+  assert.equal(verdict(call('echo "' + key + '"'), world()), null)
+  assert.equal(verdict(ps('Write-Output "' + key + '"'), world()), null)
+})
+
+test('READ 4 a key set by export or env is refused too', () => {
+  const lock = { owner: 'claude/other — unit\nholder-pid: ' + process.pid, ageMs: 60000 }
+  for (const c of ['export RAPTOR_GATE_HOLDER=' + process.pid + '; node --import ./scripts/pc-browser.mjs scripts/handpass/x.mjs',
+    'env RAPTOR_GATE_HOLDER=' + process.pid + ' node --import ./scripts/pc-browser.mjs scripts/handpass/x.mjs'])
+    assert.ok(refused(verdict(call(c), world({ lock }))), c)
 })

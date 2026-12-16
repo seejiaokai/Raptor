@@ -360,25 +360,36 @@ export function createPC(options = {}) {
   }
 
   async function book(job) {
-    let report = 0, failures = 0
+    const counted = job.type !== 'light'
+    const temporary = e => e.code === 'EBUSY' || e.code === 'EPERM'
+    let report = 0, failures = 0, refusedSince
     const end = now() + STALE_MS
     for (;;) {
-      let ticket
+      let ticket, waitingForRecord = false
       try {
         const retryUntil = performance.now()+450
         ticket = await retryIO(()=>request(job,true,retryUntil),550)
-        if (ticket.writer && failures >= 3) ticket = await fallback(job,Error(ticket.problem))
+        // A busy writer is still working. Only a continuous minute of
+        // sharing errors can send a walk ahead uncounted (D4188).
+        refusedSince = undefined
+        if (ticket.writer && counted) waitingForRecord = true
+        else if (ticket.writer && failures >= 3) ticket = await fallback(job,Error(ticket.problem))
       } catch (e) {
         if (e instanceof InvalidBooking) throw e
-        ticket = await fallback(job,e)
+        if (counted && temporary(e)) refusedSince ??= now()
+        else refusedSince = undefined
+        if (refusedSince != null && now()-refusedSince < MINUTE) {
+          waitingForRecord = true
+          ticket = admission(job) ?? { answer:'WAIT', problem:'PC record unavailable: '+e.message }
+        } else ticket = await fallback(job,e)
       }
       if (ticket.answer !== 'WAIT') {
         if (ticket.id && ticket.places) log('GRANTED ' + ticket.places + ' places, port ' + ticket.port)
         return ticket
       }
-      failures = ticket.problem ? failures+1 : 0
+      failures = ticket.problem && !waitingForRecord ? failures+1 : 0
       if (failures >= 4) throw new InvalidBooking('Cannot verify '+ticket.problem+'. Check the heavy owner and retry.')
-      if (job.type !== 'light' && now() >= end) throw new InvalidBooking('PC still occupied. Retry the command.')
+      if (counted && now() >= end) throw new InvalidBooking('PC still occupied. Retry the command.')
       if (now() >= report || failures === 1) {
         log('WAIT — '+(job.kind || job.type)+' waiting for '+(ticket.who || ticket.problem || 'a free place'))
         report = now()+MINUTE
@@ -506,21 +517,24 @@ export async function startJob(job, pc = createPC(), lost) {
   }
   if (!ticket.id) return { ...ticket, finish(){} }
   let confirmed = ticket.last, interrupted = false
+  function expire() {
+    interrupted = true
+    clearInterval(timer)
+    pc.log('Browser booking expired. Retry the whole group.')
+    return lost()
+  }
   const timer = setInterval(() => {
     if (!ticket || interrupted) return
     const time = pc.now()
+    // A late timer must not renew a booking already in its shutdown minute.
+    if (lost && time-confirmed >= EXPIRY-MINUTE) return expire()
     let renewed
     try {
       renewed = pc.touch(ticket.id)
       if (renewed) confirmed = time
     } catch (e) { pc.log('Could not refresh place: ' + e.message) }
     // Leave a minute to stop workers even if every remaining read fails.
-    if (lost && (renewed===false || pc.now()-confirmed >= EXPIRY-MINUTE)) {
-      interrupted = true
-      clearInterval(timer)
-      pc.log('Browser booking expired. Retry the whole group.')
-      return lost()
-    }
+    if (lost && (renewed===false || pc.now()-confirmed >= EXPIRY-MINUTE)) return expire()
   }, MINUTE)
   timer.unref()
   const exit = code => finishNow(job.type === 'light' && code === 0)

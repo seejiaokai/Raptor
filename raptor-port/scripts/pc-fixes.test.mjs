@@ -1301,7 +1301,7 @@ test('Fix4 1 a surviving shared browser hold cannot queue a build',async t=>{
   const finish=await startLightJob('build',pc)
   try {
     assert.equal(waits,0)
-    assert.match(messages.join(),/shared/i)
+    assert.match(messages.join(),/Cannot confirm a heavy run/)
     assert.equal(pc.snapshot().light.length,1)
   } finally {finish?.()}
 })
@@ -1830,7 +1830,7 @@ for(const mode of ['full','grid','test cap','partial','sharing']) test('R5 2 por
 })
 
 for(const mode of ['few places','test cap','full walk'])test('R5 2 unreadable writer respects known capacity — '+mode,async t=>{
-  const {pc,file,messages}=fixture(t)
+  const {pc,file,messages,advance}=fixture(t)
   const a=await pc.request(mode==='test cap'?browserRequest([geometry],8):{...walk,places:mode==='few places'?9:12})
   let denied=true
   patch(t,fs,'renameSync',orig=>(from,to)=>{
@@ -1841,11 +1841,16 @@ for(const mode of ['few places','test cap','full walk'])test('R5 2 unreadable wr
     if(denied && String(path).endsWith('writer.lock'))throw sharing()
     return orig(path,...args)
   })
-  const waits=onWait(t,async()=>{denied=false;await pc.close(a.id)})
+  const waits=onWait(t,async()=>{
+    if(mode==='few places')return advance(61000)
+    denied=false
+    await pc.close(a.id)
+  })
   const job=mode==='full walk'?walk:browserRequest([geometry],8)
   const result=await pc.book(job)
   denied=false
   if(mode==='few places'){
+    assert.equal(waits(),1)
     assert.equal(result.answer,'UNCOUNTED')
     assert.equal(result.places,3)
     assert.match(messages.join(),/uncounted/i)
@@ -2680,6 +2685,18 @@ for (const [label, age, admitted] of [['14 minutes', 14*60000, false], ['14 minu
     else await assert.rejects(second, /expired/i)
     await first.close()
   })
+test('P2 B6 a child opening at exactly 14 minutes is refused before launch', async t => {
+  const { pc, opts, advance } = fixture(t)
+  process.env.WALK_BROWSERS = '2'
+  patch(t, globalThis, 'setInterval', () => () => ({ unref(){} }))
+  const parent = await launchWalk(null, engine, {}, pc, preview)
+  const original = pc.snapshot().held[0]
+  advance(14*60000)
+  const child = { launch: async () => assert.fail('opened on an expired booking') }
+  await assert.rejects(launchWalk(null, child, {}, createPC(opts), preview), /Retry with WALK_BROWSERS/)
+  assert.deepEqual(pc.snapshot().held, [original])
+  await parent.close()
+})
 test('P2 B7 a build with an unconfirmable delayed grant runs uncounted', async t => {
   const { pc, file, advance, messages } = fixture(t)
   delayedRecord(t, file, advance, { fail: true })
@@ -2871,6 +2888,20 @@ test('P3 C12 two groups in one process: each returns on exit only if its browser
   assert.equal(pc.snapshot().free, 11)
   assert.match(r.stderr, /not confirmed closed/)
 })
+test('P3 C12 two closed groups in one process both return and record a pass on exit', t => {
+  const { pc, root } = fixture(t)
+  const r = runWalk(`const other=createPC({sample:async()=>0,busy:async()=>false})
+    const a=await open()
+    delete process.env.RAPTOR_WALK_GROUP
+    const b=await launchWalk(null,{launch:async()=>make()},{},other,async()=>({close:async()=>{}}))
+    await a.close()
+    await b.close()
+    process.exit(0)`)
+  assert.equal(r.status, 0, r.stderr)
+  assert.equal(pc.snapshot().free, 12)
+  assert.deepEqual(pc.snapshot().ports, [])
+  assert.equal(passedRuns(root), 2)
+})
 
 // Ownership plan (D4030), piece 3b C10: with no build in the folder, the owner refuses
 // with "Build first" before any browser opens, never serving an empty 404 preview.
@@ -2984,6 +3015,7 @@ const appendChild = (lock, pid) => fs.appendFileSync(join(lock, 'owner.txt'), 'c
 const rows = [
   ['1 no lock', () => {}, { walk: 'GRANTED', build: 'GRANTED', unit: 'GRANTED', install: 'GRANTED' }],
   ['2 a live launcher', (t, lock) => tryTake('heavy', lock, process.pid), 'WAIT'],
+  ['2b a dead launcher caught at "starting"', (t, lock) => { tryTake('heavy', lock, deadPid()); fs.appendFileSync(join(lock, 'owner.txt'), 'child-pid: starting\n') }, 'WAIT'],
   ['3 a dead launcher with its command alive', (t, lock) => { tryTake('heavy', lock, deadPid()); appendChild(lock, liveChild(t)) }, 'WAIT'],
   ['4 launcher and command both dead', (t, lock) => { tryTake('heavy', lock, deadPid()); appendChild(lock, deadPid()) }, 'GRANTED'],
   ['5 a draining launcher', (t, lock) => tryTake('heavy', lock, process.pid, null, 'one', true), 'WAIT'],
@@ -3830,4 +3862,61 @@ test('Blind 7 after adopting a port the group refuses even another port we own',
   await assert.rejects(launchWalk('http://localhost:4602', engine, {}, pc), /Use one reserved preview port for the group/)
   await second.close()
   await first.close()
+})
+
+test('READ 1 a walk waits on a busy writer; it is not sent off uncounted', async t => {
+  const { pc, root, messages } = fixture(t)
+  const release = tryWriter(root, 'writer')            // another job is mid-write and stays there
+  const booking = pc.book(walk)
+  const first = await Promise.race([booking, sleep(6000).then(() => null)])
+  release()
+  const ticket = first ?? await booking
+  try {
+    assert.equal(first, null, 'the walk went ahead while the record was busy: ' + JSON.stringify(first) + '\n' + messages.join('\n'))
+    assert.ok(ticket.id, 'the walk was not counted once the writer was free')
+  } finally { if (ticket.id) await pc.close(ticket.id, false) }
+})
+
+for (const lasting of [false, true]) test('D4188 a walk ' + (lasting
+  ? 'warns and runs uncounted only after a full minute of sharing refusal'
+  : 'is counted when sharing refusal clears after two rounds'), async t => {
+  const { pc, file, messages, advance } = fixture(t)
+  let denied = true
+  patch(t, fs, 'renameSync', orig => (from, to) => {
+    if (denied && to === file) throw Object.assign(Error('sharing violation'), { code: lasting ? 'EPERM' : 'EBUSY' })
+    return orig(from, to)
+  })
+  const waits = onWait(t, n => {
+    advance(n === 1 ? 59000 : 2000)
+    if (!lasting && n === 2) denied = false
+  })
+  const ticket = await pc.book(walk)
+  assert.equal(waits(), 2)
+  if (lasting) {
+    assert.equal(ticket.answer, 'UNCOUNTED')
+    assert.match(messages.join(), /uncounted.*sharing violation/i)
+  } else {
+    assert.equal(ticket.answer, 'GRANTED')
+    assert.equal(pc.snapshot().held[0].id, ticket.id)
+    assert.doesNotMatch(messages.join(), /uncounted/i)
+    await pc.close(ticket.id, false)
+  }
+})
+
+test('Blind 5b a late timer cannot revive an overdue grant', async t => {
+  const { pc, advance } = fixture(t)
+  let tick, stopped = 0
+  patch(t, globalThis, 'setInterval', () => fn => {
+    tick = fn
+    return { unref() {} }
+  })
+  const h = await startJob(walk, pc, () => { stopped++ })
+  try {
+    advance(14 * 60000)
+    await tick()
+    assert.equal(stopped, 1)
+    assert.equal(h.valid(), false)
+  } finally {
+    await h.finish(false)
+  }
 })

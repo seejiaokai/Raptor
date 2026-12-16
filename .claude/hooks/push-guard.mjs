@@ -175,7 +175,9 @@ function steps(cmd, cwd, tool, depth = 0, vars = {}) {
     // a variable set by an earlier step is remembered, so `B=main; git push origin $B` is read as the push to main it is
     // (PowerShell's names ignore case: $b and $B are one variable — the fix's read)
     const a = assignment(w);
-    if (a) { vars[ps ? a[0].toLowerCase() : a[0]] = a[1]; continue; }
+    // A typed holder assignment must reach the refusal even as a separate export.
+    const keyed = a && a[0] === 'RAPTOR_GATE_HOLDER';
+    if (a && !keyed) { vars[ps ? a[0].toLowerCase() : a[0]] = a[1]; continue; }
     if (MOVE.test(w[0])) {
       const target = w.slice(1).find((x) => !/^-/.test(x));
       if (target && here) here = isAbsolute(nativePath(target)) ? nativePath(target) : resolve(here, target);
@@ -192,11 +194,11 @@ function steps(cmd, cwd, tool, depth = 0, vars = {}) {
     // The heavy key is inherited from `exec`, never typed (ownership plan piece 7, his D4032): a typed
     // assignment, in either shell, is refused outright; an argument that only names it counts for nothing.
     const member = gateHolder
-    let typedKey = false
+    let typedKey = !!keyed
     if (ps) {
       if (/^\$env:RAPTOR_GATE_HOLDER\s*=/i.test(w.join(' '))) typedKey = true
     } else {
-      for (const arg of w) {
+      for (const arg of w[0] === 'env' ? w.slice(1) : w) {
         if (!/^[A-Za-z_]\w*=/.test(arg)) break
         if (arg.startsWith('RAPTOR_GATE_HOLDER=')) typedKey = true
       }
@@ -468,7 +470,6 @@ function lockVerdict(step, deps, tool, warn) {
   const owner = live && /^session: (.+)$/m.exec(live.owner)?.[1];
   const mine = !!(member && cur && first.split(' — ')[0].trim() === cur &&
     (!session || !owner || owner === 'unknown' || session === owner));
-  // Counted commands re-read FULL's bookings and retire only the shared hold.
   // FULL's shared lock is held like any other chat's (ownership plan piece 4, D4030).
   if (need === 'free' && (!live || mine)) return null;
   if (need === 'held' && mine) return null;
