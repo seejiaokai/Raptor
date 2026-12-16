@@ -130,3 +130,11 @@ until he has chosen.
     posted out 1; the brief setting 1 for the day; each kept warning appearing, disappearing or reworded 1; each published
     day counts on its own; in "pending" and "new" alike, switched on with the new "new"; today's one bundled entry ends.
     Whether the warnings and the brief count as "new" at all is still S13.
+33. **His answer: *"All as recommended"*** — to the rest of round 13, put to him as: R3 A (only a press marks seen;
+    scrolling past never does); H1 A (Inputs calendar notes: who and when kept, earlier lines stay on the day they
+    happened, the move recorded; day titles and pure reordering not recorded — P1's "stays in history" gives way to it);
+    S11 A (deleting a meeting another changed before you looked: nothing new); S12 A (if the database test fails, the
+    new "pending" switches on together with the grouped "new" from history — and alone if "new" is ever dropped); S13 A
+    (the printed brief time and kept warnings: "pending" only, never "new"); S14 A ("Mark all as seen" on a day a meeting
+    covers clears it on its other days too); P1, P2, P4–P8 as written. **The round is closed.** Answered in it: S10,
+    R1 (R2 falls away), R3, H1, H2, P3, S11–S14, P1–P8; H3 dropped.
