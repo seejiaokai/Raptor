@@ -20,6 +20,11 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/test-coverage-442 -->
+### CHAT 442 — the split-run coverage guard ([TEST-DIET], chat 425's §R2b) — written 16 Dec 26 evening — verify before use
+- **Done, waiting for his look (17 Dec 26 ~00:30):** round 4's reads and the fresh Opus last-round read — "ready to merge, nothing blocks"; its leftovers (tagsFilter / allowOnly first) filed under [TEST-DIET] (d), each to be reproduced before building; the tally row added. Reader briefs forbid encoded inline Node loaders (his antivirus; memory note). **Pull request 997, branch `claude/test-coverage-442`, waiting for his "merge live"** (it changes a check, so not notes-only). Only `raptor-port/scripts/ci/e2e-parts.test.mjs`, the new `scripts/ci/pw-config-reporter.mjs` and one `docs/file-map.md` line change; no workflow, config or app line. Chat 440 / 441 told: no overlap with pull request 978. **What it guards:** every Playwright project (from Playwright's own resolved config, a reporter under `--list`) and every vitest project (`createVitest`) has its legs in `deploy.yml` as one bare leg, parts 1..N or shards 1..N, never mixed, none unknown; no grep / grepInvert / shard / testIgnore / testNamePattern; every browser test file on disk is in a project; both test steps pinned line for line. Each of chat 425's breaks (lw-phone 2/2, the Leave War set, a unit share, an unlisted spec) proved red on the real files.
+- **Reads (his D4128, medium):** Astra built; two fresh blind Astras every round (build + four fix rounds); the fresh Opus on the build and on the last round; a fix that came back still broken (round 1) → a fresh Fable rethought the design (resolved configs, whole-step pins), adopted. Round 4 also fixes the time planner itself (`e2e-parts.mjs`): a test declared by a shared helper was filed under the helper, so a new spec could run nowhere. Reports, repros and copies: `D:/raptor-work/442/`. Every finding reproduced by the host before it counted. Threat model set by the host: an honest edit, not concealment — what that leaves is filed in [TEST-DIET]. **Rulings:** none. **Walk:** none — tier NONE, no app change. **Skill note:** 1533. **Model:** Opus 5.5 (host), Astra gpt-6.3-astra (build, reads), Opus and Fable helpers. **Next free:** chat 447 (444–446 waiting with 425's briefs); ruling D4189 (last seen taken D4188).
+<!-- /now -->
 <!-- now:claude/duplicate-notes-443 -->
 ### CHAT 443 — [RECORDS-MERGE-SAME-ADD]: the records settle step keeps a note both sides added word for word once — written 16 Dec 26 about 22:45 his time — verify before use
 - **Pull request 998 — MERGED on his own typed "merge live" in chat 443 (16 Dec 26); this block can go at the next handoff, its residue filed as [RECORDS-MERGE-READS-443]; the finished item archived by `claude/duplicate-notes-443-close`.** Started by chat 425 on his word. `raptor-port/scripts/records-merge.mjs` now keeps such a note once, under main's number, wherever it sits (a note's trailing blank lines are its place, not its words), lists lines citing this branch's old number, and leaves the whole log where the two sides place the shared note differently, in a different order, or hold one twice. 96 tests in `records-merge.test.mjs`, 22 new: the first 3 red before round 1, every finding's test red before its fix.
@@ -35,9 +40,6 @@ the later merge keeps both (D78).
 - **Later — chat 447, the seven walks:** `D:/raptor-work/425/prompt-447-walks.md`, which he pastes himself once 444–446 and the batch's 13 fixes have landed. Correct its fix-chat numbers first (see the pending file).
 - **Rulings:** D4140 → How we work. **Walk:** none — no app change. **Model:** Opus 5.5, high; Astra for each survey and the rule lines. **Next free:** chat 448 (444–447 kept); ruling D4189 (as told by chats 439 and 440, 16 Dec 26 — check every branch).
 <!-- /now -->
-
-
-
 
 <!-- now:claude/chains-inputs-330 -->
 ### CHAT 330 — [RULES-CHAINS-RESTATE] on the Inputs page, on his go D3454, DONE; pull request 933 waits for his "merge live" — written 9 Dec 26, about 03:45 — verify before use
