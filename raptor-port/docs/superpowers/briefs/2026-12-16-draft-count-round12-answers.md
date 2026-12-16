@@ -46,6 +46,12 @@ case reads "1 new") and the worked examples above. Q-L and Q-M still open.
 in "pending". S2 as written would give 1 — both lines the wave's times, together; put back to him with "each in-time
 line counts once" recommended.)
 
+> ok S2 changed. each line should be counted individually.
+
+(S2 changed: each in-time line counts once — two formations' in-time lines changed give 2 pending, and 2 new once
+out unseen; a wave's name and night setting stay its words. Host's reading to confirm: "each line" means each in-time
+line; whether each traffic line also counts once put to him.)
+
 ## Open in this round
 
 - His question on AL1 withdrawn, changed and republished — answered in chat, with a question back (Q-K below).
