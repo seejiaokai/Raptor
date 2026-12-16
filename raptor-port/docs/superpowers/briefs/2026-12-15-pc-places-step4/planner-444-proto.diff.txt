@@ -1,0 +1,145 @@
+diff -u '--exclude=*.test.mjs*' -r copy0/raptor-port/scripts/gatelock.mjs copy/raptor-port/scripts/gatelock.mjs
+--- copy0/raptor-port/scripts/gatelock.mjs	2026-12-16 23:10:49.000000000 +0800
++++ copy/raptor-port/scripts/gatelock.mjs	2026-12-16 23:20:28.383959100 +0800
+@@ -243,7 +243,11 @@
+     if (byBranch && status(lock)?.owner !== owner.trim()) return refuse('the lock changed. Check its owner.')
+   }
+   // No more file work before removal: a waiter could have taken over a stale lock during a history write.
+-  rmSync(lock, { recursive: true, force: true })
++  // One atomic step, as breakLock does: a refused rename leaves the lock whole (and recoverable, its launcher
++  // gone); a refused delete leaves only a stray set-aside folder — never a lock folder with no owner file.
++  const aside = `${lock}.released-${process.pid}-${Date.now()}`
++  renameSync(lock, aside)
++  try { rmSync(aside, { recursive: true, force: true }) } catch {}
+   if (record) recordHold(lock, { owner })
+   return true
+ }
+diff -u '--exclude=*.test.mjs*' -r copy0/raptor-port/scripts/handpass/walk-late.mjs copy/raptor-port/scripts/handpass/walk-late.mjs
+--- copy0/raptor-port/scripts/handpass/walk-late.mjs	2026-12-16 23:10:49.000000000 +0800
++++ copy/raptor-port/scripts/handpass/walk-late.mjs	2026-12-16 23:17:46.410152000 +0800
+@@ -11,7 +11,12 @@
+ export async function finishWalk(code) {
+   const final = code ?? process.exitCode ?? 0
+   // A crash while the browsers close must override an earlier success.
+-  try { await endWalks(final) } finally { process.exit(walkCrashed() ? (final || 1) : final) }
++  try {
++    await endWalks(final)
++    // One turn of the event loop, so an error raised at the last disconnect is
++    // reported (by the crash route, or by Node itself) before the exit code is chosen.
++    await new Promise(resolve => setImmediate(resolve))
++  } finally { process.exit(walkCrashed() ? (final || 1) : final) }
+ }
+ 
+ const addresses = new WeakMap()
+diff -u '--exclude=*.test.mjs*' -r copy0/raptor-port/scripts/pc-places.mjs copy/raptor-port/scripts/pc-places.mjs
+--- copy0/raptor-port/scripts/pc-places.mjs	2026-12-16 23:10:49.000000000 +0800
++++ copy/raptor-port/scripts/pc-places.mjs	2026-12-16 23:20:27.816532500 +0800
+@@ -487,6 +487,17 @@
+     return null
+   }
+   return { request, book, snapshot, drain, touch, close, closeNow, estimate, log, lock, branch, record, now, sample,
++    // A second reserved port a walk group takes up: ownership is checked and
++    // the number written on the group's own booking in one step, so releasePort
++    // refuses it while the booking lives. A thrown read is the caller's to retry.
++    adoptPort(id, port) {
++      return update(held => {
++        const t = held.find(t => t.id === id)
++        if (!t || !ownedPort(root, port, { session, branch })) return false
++        t.adopted = port
++        return true
++      })
++    },
+     ownsPort(port) {
+       try { return !!ownedPort(root, port, { session, branch }) }
+       catch { return false }
+@@ -621,13 +632,8 @@
+ export const walkCrashed = () => crashing
+ function crashRoute(error) {
+   if (process.listenerCount('uncaughtException') > 1) return
+-  // Closing a browser can reject a Playwright step still waiting on it.
+-  // A forced shutdown interrupts the script, so that error still fails the walk.
+-  if ([...live].some(group => group.ending && !group.forced) && (error?.name === 'TargetClosedError' ||
+-      (typeof error?.message === 'string' && error.message.includes('Target page, context or browser has been closed')))) {
+-    console.error(error?.stack ?? error, '(ignored: the walk was closing its browsers)')
+-    return
+-  }
++  // No error is excused at any moment: a step still waiting when the browsers
++  // close fails the walk, exactly as it does under plain Node.
+   console.error(error?.stack ?? error)
+   // A normal shutdown already in progress may have started with exit code 0.
+   // It must see the failure before it records a pass.
+@@ -877,10 +883,7 @@
+       const key = (process.platform === 'win32' ? '\\\\.\\pipe\\' : tmpdir()+'/')+'walk-'+randomUUID()
+       group.ticket = ticket
+       const pipe = createServer(socket=>acceptChild(group,socket))
+-      function end(code) {
+-        if (!group.ending && typeof code !== 'number') group.forced = true
+-        return group.ending ??= shutdown(code)
+-      }
++      function end(code) { return group.ending ??= shutdown(code) }
+       async function shutdown(code) {
+         const exitCode = (typeof code === 'number' ? code : process.exitCode) ?? 0
+         group.stopped = true
+@@ -909,8 +912,8 @@
+         // still open is a pass once that browser has closed (ownership plan).
+         const passed = !exitCode && !group.failed && !group.uncertain && ticket.valid?.() !== false
+         if (passed) ticket.completed?.()
+-        groupEnded(group)
+-        return ticket.finish(false,group.uncertain)
++        // The group, and with it the crash route, lives until its places are back.
++        try { return await ticket.finish(false,group.uncertain) } finally { groupEnded(group) }
+       }
+       group.end = end
+       groupStarted(group)
+@@ -928,22 +931,30 @@
+   } else if (port) {
+     // A direct launch can come first. Keep the later reservation separate
+     // so children still get the automatic preview from the original booking.
+-    const reserved = group.port || group.adoptedPort
++    const reserved = group.port || group.adoption?.port
+     if (reserved && reserved !== port) {
+       group.failed = true
+       throw new InvalidBooking('Use one reserved preview port for the group.')
+     }
+-    if (!reserved) {
+-      if (!pc.ownsPort(port)) {
+-        group.failed = true
+-        throw new InvalidBooking('Check the port reservation for ' + port)
+-      }
+-      group.adoptedPort = port
+-    }
+   }
+   const slot = await enter(group)
+   const ticket = await group.ready
+-  try { validate(group) } catch (e) { slot.finish(); throw e }
++  try {
++    validate(group)
++    if (port && !group.port) {
++      if (group.adoption && group.adoption.port !== port)
++        throw new InvalidBooking('Use one reserved preview port for the group.')
++      // Checked and written on the booking in one step under the record's
++      // writer, so the port cannot be released or given away under the walk.
++      group.adoption ??= { port, done: (async () => {
++        let owned
++        try { owned = await retryIO(() => ticket.id ? pc.adoptPort(ticket.id, port) : pc.ownsPort(port), 2000) }
++        catch (e) { throw new InvalidBooking('Cannot read the port reservation for ' + port + ': ' + e.message + '. Retry the walk.') }
++        if (!owned) throw new InvalidBooking('Check the port reservation for ' + port)
++      })() }
++      await group.adoption.done
++    }
++  } catch (e) { slot.finish(); throw e }
+   async function track(opened,event) {
+     slot.close = monitor(opened,event,slot.finish)
+     try { validate(group) }
+diff -u '--exclude=*.test.mjs*' -r copy0/raptor-port/scripts/pc-record.mjs copy/raptor-port/scripts/pc-record.mjs
+--- copy0/raptor-port/scripts/pc-record.mjs	2026-12-16 23:10:49.000000000 +0800
++++ copy/raptor-port/scripts/pc-record.mjs	2026-12-16 23:20:28.079139200 +0800
+@@ -168,7 +168,7 @@
+     const branch = branchName(process.cwd(), 'unknown', 500)
+     return atomic(root(), () => {
+       try {
+-        if (read(folder('places.json')).tickets.some(t => t.port === port)) return false
++        if (read(folder('places.json')).tickets.some(t => t.port === port || t.adopted === port)) return false
+       } catch (e) { if (e.code !== 'ENOENT') throw e }
+       return removePort(portFile(port), t => {
+         if (force) return true
