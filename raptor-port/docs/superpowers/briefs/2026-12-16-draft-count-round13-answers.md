@@ -110,3 +110,8 @@ until he has chosen.
     straight on "New to you", with "Mark N as seen" (the number named) at the TOP of that list instead of "Mark all as
     seen" at its foot. R2 falls away with it (no button, so the gold dot stays beside "N pending" as today). A drawing
     of C comes before any build (D1625), with the other drawings owed. R3 still open.
+27. On P3 ("Two printed CATs change on Tuesday. Count one change for the day in both counts and name both people."):
+    *"P3 should count the amount of changes yeah?"* — a leaning to count each person's changed CAT (2), not yet
+    confirmed; told: it changes today's "pending" too (one entry per day for the printed people marks, frozen warnings
+    and brief lead together — `engine/publish.ts warnDelta`), both counts would read 2, in line with his S2 answer (each
+    line counted once); asked to confirm.
