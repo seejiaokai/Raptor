@@ -95,3 +95,8 @@ until he has chosen.
     `engine/inputs.ts` type 'OIL', group leave); a Leave War History as a view of the one record, beside its Undo and
     Redo, members read only; the cost is recording members' own bids (today only decisions, D263). Put on the page as
     H2's changes and a new card H3.
+23. **His answer:** *"seems like its abit too much of a job correct? for leave war? anyway i agree with fable 1-3
+    points"* — Fable's points 1–3 on H2 agreed: the label "Affects schedule · Everything", Quals shown on the day made
+    when the schedule prints or checks it (CAT, seat, AAR, SC — the host's correction told to him), an OIL day off in and
+    an OIL award given by hand out. **Reading (the host's, to confirm):** this also chooses H2 A, the filter itself.
+    The Leave War History (H3) he reads as too big a job — asked whether to keep it off this round, filed.
