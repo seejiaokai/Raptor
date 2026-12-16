@@ -20,6 +20,13 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/skill-notes-review-431 -->
+### CHAT 431 — the skill-notes review of 16 Dec 26, all Astra's work (his D4170, spent), installed on his "approve. merge live" (D4174) — written 16 Dec 26 — verify before use
+- **Done:** 213 notes sorted by Astra (166 guide changes, 10 already covered, 30 backlog, 7 closed); 14 guides changed; read blind by a fresh Astra session and a fresh Opus (both REVISE; 32 of 33 findings fixed by Astra, the 33rd the host's — chats 434 and 407 told of the shared guides); installed; resolved notes moved whole to `.claude/skill-observations/archive/log-2026-12-16.md` (120, 122 open by D73; 1383 kept as the numbering anchor); backlog additions in `raptor-port/docs/superpowers/briefs/2026-12-16-skill-notes-review-backlog.md`, a dated pointer in each item. Holding folder deleted (git keeps it). Work files: `D:/raptor-work/431-skill-review/`.
+- **Left:** after the merge, D4174 is spent — mark and archive it at the next tidy. The two readers' and the fix round's finds are the tally's (D4122): Astra's read H1–H2, M1–M8; Opus's M1–M6.
+- **Rulings:** D4170–D4174 → How we work; D4172 also the recording rule. Limits raised: the general page 52930 → 53500, `record-decisions.md` 95 → 100 lines (D3601). **Model:** Opus 5.5 hosting; Astra built, read and fixed.
+<!-- /now -->
+
 <!-- now:claude/held-reviews-425 -->
 ### CHAT 425 — the four held reviews of Astra-alone work, by his D4128 — written 16 Dec 26 about 02:15 his time — verify before use
 - **Pull request 988 (his D4128):** merged by chat 415 on his own typed "ok merge live when green" (checked in chat 415's transcript); the live chats were told. Chat 415's block removed here as merged; its open residue — the chats he will start, now 426–430, and the D4009 / D4111 clashes for joiners — is in its prompts file, `D:/raptor-work/415/chats-to-start.md`; the old readers' guides in [MODEL-RULES-RIPPLE].
@@ -28,7 +35,7 @@ the later merge keeps both (D78).
   - Fable, GitHub's machines in a public project: safe today; his PC's runner still registered while a second account can write (high, latent) and five safeguards → [REPO-PRIVATE]; **his answers, D4140:** the account is his IT side's, and the runner stays registered and stopped — leave it; the four other safeguards not yet put to him.
   - Opus, the test split ([CI-SPEED]): a dropped Leave War browser part goes unseen (medium), a future share split (low), an unlisted browser test file runs nowhere (low, proved by the host) → [TEST-DIET].
   - Opus, the guard's faster tests (`7077cbfdc0`): the landing tests no longer tell the right line from the first (low) — proved on a copy of the branch's tip with the fault put in; the set-up fix `D:/raptor-work/425/r4-host-patch.diff` → chat 420, which holds the branch.
-- **The score (D4122, D4125):** a row in the tally's §Model mix. **Rulings:** D4140 → How we work (rule lines Astra's). **Walk:** none — no app change. **Model:** Opus 5.5, high. **Next free:** chat 431 (426–430 kept for his prompts); ruling D4151 (D4145 chat 421's; D4141–D4144 and D4146–D4150 chat 419's — told by each, 16 Dec 26).
+- **The score (D4122, D4125):** a row in the tally's §Model mix. **Rulings:** D4140 → How we work (rule lines Astra's). **Walk:** none — no app change. **Model:** Opus 5.5, high. **Next free:** chat 432 (426–430 kept for his prompts; 431 the skill-notes review, set by chat 431); ruling D4181 (D4151 and D4161–D4169 chat 433's, D4160 and D4180 chat 427's, D4170–D4179 chat 431's; D4145 chat 421's; D4141–D4144 and D4146–D4150 chat 419's — told by each, 16 Dec 26).
 <!-- /now -->
 
 
