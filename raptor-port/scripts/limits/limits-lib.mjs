@@ -23,14 +23,47 @@ export class Refusal extends Error {
 }
 // Later work gets its own result. Never put a raw error in a result,
 // and never attach cleanup state to an error supplied by the caller.
-export async function after(step,letter='A'){
-  try {await step()}
-  catch(error){
+export function after(step,letter='A',failures){
+  // The request policy must also be able to refuse synchronously.
+  const capture=error=>{
     const code=error instanceof Refusal?error.code:'INTERNAL'
     const account=error instanceof Refusal&&['A','B','C'].includes(error.letter)?error.letter:letter
     const failure=Object.assign(new Refusal(code,account),{status:'FAILED'})
-    return Object.defineProperty(failure,'cause',{value:error})
+    Object.defineProperty(failure,'cause',{value:error})
+    if(error instanceof Refusal&&error.later&&!failures) failure.later=error.later
+    failures?.push(failure,...(error instanceof Refusal&&error.later||[]))
+    return failure
   }
+  try {
+    const value=step()
+    if(value&&typeof value.then==='function') return Promise.resolve(value).then(()=>{},capture)
+  } catch(error){return capture(error)}
+}
+// Preserve the first refusal even if it is frozen. Only the closed outcome
+// vocabulary is printed. Never copy arbitrary properties from a thrown value.
+export function withLater(error,later,letter,otherwise='INTERNAL'){
+  const known=error instanceof Refusal||['ROW','PAIRING','LOCKED'].includes(error?.code)
+  const account=['A','B','C'].includes(error?.letter)?error.letter:letter
+  const failure=new Refusal(known?error.code:otherwise,account)
+  failure.status=error?.status
+  failure.cause=error
+  if(error instanceof Refusal){
+    if(error.connectionUnconfirmed) failure.connectionUnconfirmed=true
+    if(error.switchOffFailure) failure.switchOffFailure=error.switchOffFailure
+    if(error.switchOffOwed) failure.switchOffOwed=true
+    if(error.line) failure.line=error.line
+  }
+  failure.later=[...(error instanceof Refusal&&error.later||[]),...later]
+  return failure
+}
+export async function followedBy(step,finish,letter='A',otherwise){
+  let value,primary,failed=false
+  try {value=await step()} catch(error){primary=error;failed=true}
+  const later=[]
+  const error=await after(finish,letter,later)
+  if(failed) throw error?withLater(primary,later,letter,otherwise):primary
+  if(error) throw error.cause
+  return value
 }
 export function need(ok,code,letter) {
   if (!ok) throw new Refusal(code,letter)

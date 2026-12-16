@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto'
 import { join, dirname, resolve } from 'node:path'
 import { rmSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { digest, fingerprint, need, Refusal } from './limits-lib.mjs'
+import { followedBy, digest, fingerprint, need, Refusal } from './limits-lib.mjs'
 
 const records = {'limit:C3':'journal/first-start-C3.json','limit:C1':'journal/first-start-C1.json',
   folderIds:'journal/folder-ids.json','sheet:C1':'flows/C1.json','sheet:C3':'flows/C3.json','sheet:M1':'flows/M1.json',publishPath:'journal/path.json',batchChecked:'journal/batch.json',
@@ -61,8 +61,7 @@ export function privateStore(folder) {
         server.once('error',e => reject(new Refusal(e.code==='EADDRINUSE'?'LOCKED':'PRIVATE')))
         server.listen({ path:name, exclusive:true },accept)
       })
-      try { return await fn() }
-      finally { await new Promise(done => server.close(done)) }
+      return followedBy(fn,()=>new Promise((done,fail)=>server.close(e=>e?fail(e):done())))
     },
     get(key) {
       const file = pathOf(key)
@@ -286,11 +285,11 @@ export async function waitForOwner() {
   const input=process.stdin
   need(input.isTTY,'HIS_CLICK')
   log('Please complete this step yourself and press Enter.')
-  try {
+  return followedBy(async()=>{
     for await(const chunk of input.iterator({destroyOnReturn:false}))
       if(/[\r\n]/.test(String(chunk))) return
     throw new Refusal('HIS_CLICK')
-  } finally {input.pause()}
+  },()=>input.pause())
 }
 export const log=line=>process.stdout.write(line+'\n')
 export async function discover(address) {

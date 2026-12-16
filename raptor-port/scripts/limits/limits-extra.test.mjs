@@ -367,3 +367,18 @@ test('6a5 a shared generated file must match its latest reviewed addition',async
   assert.equal(stale.status,'FAILED')
   assert.equal(stale.code,'GENERATED')
 })
+
+test('6a15 timeout survives note and ledger failures',async()=>{
+  const {staged,app}=await import('./fixtures.mjs')
+  const w=await staged(),put=w.store.put.bind(w.store)
+  w.before=()=>{
+    w.save=()=>{throw Error('private')}
+    w.store.put=(k,v)=>{if(k==='ledger') throw Error('private');put(k,v)}
+    w.inventory.push(app)
+    return {status:1,timedOut:true}
+  }
+  const r=await w.command('push','--first')
+  assert.equal(r.code,'SEND_FAILED')
+  assert.equal(w.store.get('journal').status,'started')
+  assert.equal(w.logs.filter(l=>l.startsWith('FAILED INTERNAL A ')).length,3)
+})

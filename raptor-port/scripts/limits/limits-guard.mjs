@@ -11,7 +11,7 @@ import { parseAst } from 'rolldown/parseAst'
 import { permissionTable } from './limits-perms.mjs'
 import { authorizedFlow, flowsOff } from './limits-flows.mjs'
 import { GUID } from '../pa-publish-lib.mjs'
-import { after,checkPairing, current, fingerprint, need, Refusal, recordBinding, tables, parseLimitsPrivate, gateOf,
+import { after,followedBy,withLater,checkPairing, current, fingerprint, need, Refusal, recordBinding, tables, parseLimitsPrivate, gateOf,
   connectionId,groups,kinds,same,checkedInventory,remember,recordLocal,installPending } from './limits-lib.mjs'
 import { recorder, tries, canonical } from './limits-privacy.mjs'
 import { limitedLeave, hostKind, states, difference } from './limits-guard-live.mjs'
@@ -115,7 +115,7 @@ export function checkNonDriver(text) {
     'range(Math.max(0,narrow),wide)',
     'range(Math.max(maxL,maxB-upper),Math.max(...windows.map(w=>Math.min(w.H,w.a-lower))))'])
   const direct=new Set(`accepted copy submit matchesWrite prove groupProof deleted identity raceWins scan make
-    tick finite stamp extremes after recoverRole remember resumeRole validation joined fingerprint batch has checkpoint awaitBatch captureSaves one requirePractice publish publishPath state approvedPush send removalReady captureStart firstRun capture boot Boolean String add allOff baseline btoa call change checkPairing checkPermissionTable
+    tick contender finite stamp extremes after recoverRole remember resumeRole validation joined fingerprint batch has checkpoint awaitBatch captureSaves one requirePractice publish publishPath state approvedPush send removalReady captureStart firstRun capture boot Boolean String add allOff baseline btoa call change checkPairing checkPermissionTable
     checkProbe checkRoleState checkSwitch cmd compete connectFlow consoleInputs consoleRun control createSet current
     discover diskKit done enable equal erase fileURLToPath flowsOff fn groupReady installFlow interrupt kind log
     losses makePage mark milestone mount must need now observe ok other outcome pair permissionTable privateStore
@@ -186,8 +186,10 @@ export async function openProfile(io,letter,folder) {
     await instance.attach(context)
     return keepProfile(io,letter,context,instance)
   } catch(e) {
-    const closing=await after(()=>context.close(),letter)
-    if(closing) io.closeFailures?.push(closing)
+    const later=[]
+    await after(()=>context.close(),letter,later)
+    if(io.closeFailures) io.closeFailures.push(...later)
+    else if(later.length) throw withLater(e,later,letter)
     throw e
   }
 }
@@ -357,22 +359,26 @@ async function serve(io,read,release){
       void respond(peer).catch(()=>close())
     })
     const {promise:closed,resolve}=Promise.withResolvers()
+    const later=[]
     function close(last,reason){
       if(finished) return closed
       finished=true
       clearTimeout(timer)
       let sent=false
-      try {
+      after(()=>{
         if(store.get('readings')?.id===s.id) store.put('readings',{...s,spent:true})
         if(typeof last==='string'&&socket&&!socket.destroyed){
           socket.write(last)
           socket.end()
           sent=true
         }
-      } catch { /* An unreadable session must never yield a final reading. */ }
+      },'A',later)
       if(!sent) socket?.destroy()
       // Only a sent final answer can end without a refusal.
-      server.close(()=>resolve(reason??(sent?undefined:'NO_READING')))
+      server.close(error=>{
+        if(error) after(()=>{throw error},'A',later)
+        resolve(reason??(sent&&!later.length?undefined:'NO_READING'))
+      })
       release()
       return closed
     }
@@ -404,6 +410,7 @@ async function serve(io,read,release){
         } catch(e) {
           // No authenticated question: keep the reason on the guard's side.
           if(!q) return close(undefined,'READING_ALTERED')
+          if(e instanceof Refusal&&e.later) later.push(...e.later)
           const error=e instanceof Refusal?e.code:'NO_READING'
           return close(signed(s,{id:s.id,kind,nonce:q.nonce,error}),error)
         }
@@ -411,9 +418,12 @@ async function serve(io,read,release){
     }
     s.port=await listenReadings(server,loopback)
     server.on('error',()=>close())
-    try {store.put('readings',s)} catch(e){close();throw e}
+    try {store.put('readings',s)} catch(e){
+      await close()
+      throw later.length?withLater(e,later,'A'):e
+    }
     timer=setTimeout(()=>close(undefined,'NO_READING'),lifetime)
-    return {close:()=>close(),closed}
+    return {close:()=>close(),closed,later}
   })
 }
 
@@ -447,7 +457,7 @@ function createGuard(io,letter,policy) {
     interrupt()
     reason='UNROUTED'
     message='An unchecked request left the browser. Stop and tell the owner.'
-    try {void Promise.resolve(context.close()).catch(()=>{})} catch { /* already failed */ }
+    void after(()=>context.close(),letter,io.closeFailures)
   }
   function address(raw,full=false) {
     if(policy) {
@@ -589,18 +599,17 @@ function createGuard(io,letter,policy) {
       let accepted=false,waited=false
       const click=fingerprint([letter,connector,before,io.now(),list(io).length])
       try {
-        try {
+        await followedBy(async()=>{
           remember(io,[{kind:'connection',operation:'approved',unconfirmed:true,click}])
           hisClick('connection')
           policy?.connection(page)
           accepted=await approval()===true
           waited=true
-        } finally {
+          need(accepted,'CONNECTION',letter)
+        },async()=>{
           try {
-            policy?.endConnection()
-            // Close the one-change window before waiting for a request
-            // already sent by the page. Only then read the inventory.
-            await readStates()
+            // End the click window and drain requests even on a refusal.
+            await followedBy(()=>policy?.endConnection(),readStates,letter)
             if(io.store.disk) await finishPersonal(page)
           } finally {personal=false}
           if(io.store.disk) {
@@ -608,32 +617,31 @@ function createGuard(io,letter,policy) {
             need(fresh.user===pins.accounts[letter].user&&equal(pins,current(io)),'ACCOUNT')
           }
           await check(page)
-          const after=await inventory(page)
-          if(waited&&equal(before,after)) {
-            // Settle only this click, never an earlier uncertain one.
-            const ledger=list(io)
-            const index=ledger.findIndex(({kind,unconfirmed,click:token})=>kind==='connection'&&unconfirmed&&token===click)
-            need(index>=0,'CONNECTION')
-            ledger.splice(index,1)
-            io.store.put('ledger',ledger)
-          }
-          const added=after.connection.filter(x=>!before.connection.some(y=>x.id===y.id))
+          const latest=await inventory(page)
+          const added=latest.connection.filter(x=>!before.connection.some(y=>x.id===y.id))
           let confirmed=false
-          try {
-            need(accepted&&added.length===1,'CONNECTION')
+          await followedBy(()=>{
+            if(!accepted) return
+            need(added.length===1,'CONNECTION')
             if(joined(io)) checkConnection(letter,connector??added[0].name,added[0])
-            need(equal({...after,connection:after.connection.filter(x=>x.id!==added[0].id)},before),'CONNECTION')
+            need(equal({...latest,connection:latest.connection.filter(x=>x.id!==added[0].id)},before),'CONNECTION')
             confirmed=true
-          } finally {
+          },()=>{
+            if(waited&&equal(before,latest)) {
+              const ledger=list(io)
+              const index=ledger.findIndex(({kind,unconfirmed,click:token})=>kind==='connection'&&unconfirmed&&token===click)
+              need(index>=0,'CONNECTION')
+              ledger.splice(index,1)
+              io.store.put('ledger',ledger)
+            }
             if(added.length) remember(io,added.map(({name,id})=>({kind:'connection',name,id,
               operation:'approved',...(!confirmed?{unconfirmed:true}:joined(io)?
                 {account:letter,profile:letter,approvedBy:'owner',approvedAt:new Date(io.now()).toISOString()}:{} )})),confirmed?click:undefined)
-          }
-        }
+          },letter)
+        },letter,'CONNECTION')
       } catch(error) {
-        const e=error instanceof Refusal?error:new Refusal('CONNECTION',letter)
-        e.letter??=letter
-        e.status='FAILED'
+        const e=withLater(error,[],letter,'CONNECTION')
+        e.status??='FAILED'
         message='The connection could not be confirmed. Stop and tell the owner.'
         e.connectionUnconfirmed=true
         throw e
@@ -808,7 +816,7 @@ function createGuard(io,letter,policy) {
         if(task.target.try==='C1'&&task.op==='change'||task.target.try==='M1'&&task.op==='create')
           io.noteDispatch?.(letter)
         const response=await fetchChecked()
-        if(task.target.try==='M1'&&task.op==='create') task.replyAt=io.now()
+        if(task.target.try==='M1'&&task.op==='create'||task.target.try==='C1'&&task.op==='change') task.replyAt=io.now()
         event.reply=true
         const status=response.status()
         if(name?.startsWith('make ')) {
@@ -954,11 +962,13 @@ function createGuard(io,letter,policy) {
       }
       if(reason==='UNROUTED') fail()
       if(policy&&reason==='INTERRUPTED') interrupt()
-      try {if(log.ticket()!==null) log.record('request',{account:letter,count:0})}
-      finally {
-        if(event&&!event.fetched) event.aborted=true
-        await Promise.resolve(handler.abort()).catch(()=>{if(event) event.aborted=false})
-      }
+      const later=task?(task.later??=[]):io.closeFailures
+      if(e instanceof Refusal&&e.later) later?.push(...e.later)
+      await after(()=>{
+        if(log.ticket()!==null) return log.record('request',{account:letter,count:0})
+      },letter,later)
+      if(event&&!event.fetched) event.aborted=true
+      if(await after(()=>handler.abort(),letter,later)&&event) event.aborted=false
     }
   }
   const navigations=new WeakMap(),dropped=new Set()
@@ -1106,8 +1116,7 @@ function createGuard(io,letter,policy) {
         if(make) {
           const fields=joined(io)&&t.kind==='flow'?flowFields(io.store.get('sheet:'+t.data.try)):{}
           let after
-          try {after=await inventory(page)}
-          finally {
+          await followedBy(async()=>{after=await inventory(page)},()=>{
             const diff=after?.[t.kind].filter(x=>!before[t.kind].some(y=>x.id===y.id))??[]
             const matches=diff.filter(x=>x.name===t.name)
             const id=task.answer?.id?.toLowerCase?.()
@@ -1117,7 +1126,7 @@ function createGuard(io,letter,policy) {
               ...(id&&id!==matches[0].id?{unconfirmed:true}:{})}])
             else if(GUID.test(id)&&!before[t.kind].some(x=>x.id===id))
               remember(io,[{kind:t.kind,id,name:t.name,operation:op,...fields}])
-          }
+          },letter)
           const id=task.answer?.id?.toLowerCase?.()??(!action?.name&&task.success?
             after[t.kind].find(x=>x.name===t.name&&!before[t.kind].some(y=>y.id===x.id))?.id:undefined)
           need(equal({...after,[t.kind]:after[t.kind].filter(x=>x.id!==id)},before),'INVENTORY')
@@ -1173,13 +1182,18 @@ function createGuard(io,letter,policy) {
         }
         let reply
         try { reply=await fn() } catch(e) { if(!task.error && !(task.finished && t.dropReplyOnce)) throw e }
-        need(!task.error,task.error)
+        if(task.error){
+          const failure=new Refusal(task.error,letter)
+          failure.later=task.later
+          throw failure
+        }
         need(task.sent && task.finished,'REQUEST')
         await inspect(page)
         recorded=true
         await recordChanges()
         if(guarded&&!t.dropReplyOnce) {
           need(reply?.success===!!task.success,'FORM')
+          if(t.try==='C1'&&op==='change') reply={...reply,replyAt:task.replyAt}
           if(!task.success) need(reply.error?.status===task.status,'FORM')
           if(task.ids) {
             // An app-started flow with no response action may only
@@ -1194,22 +1208,27 @@ function createGuard(io,letter,policy) {
         return reply
       } catch(error) {
         if(!task.sent) throw error
+        const later=error instanceof Refusal&&error.later?[...error.later]:[]
         if(task.refused&&task.error==='ROUTE_NO_SWITCH') {
-          try {
+          let unchanged=false
+          await after(async()=>{
             const fresh=await inventory(page)
             if(equal(prior,await roleState())&&equal(before[t.kind],fresh[t.kind])&&
               (!action.name.startsWith('delete ')||fresh[t.kind].some(x=>x.id===t.id&&x.name===t.name))) {
-              const refused=new Refusal('ROUTE_NO_SWITCH',letter)
-              refused.status='STOPPED'
-              throw refused
+              unchanged=true
             }
-          } catch(e) { if(e.status==='STOPPED'&&e.code==='ROUTE_NO_SWITCH') throw e }
+          },letter,later)
+          if(unchanged) {
+            const refused=new Refusal('ROUTE_NO_SWITCH',letter)
+            refused.status='STOPPED'
+            refused.later=later
+            throw refused
+          }
           // An ambiguous inventory is not evidence of a refusal.
         }
-        if(!recorded) {
-          try {await recordChanges()} catch { /* A failed inventory is itself inconclusive. */ }
-        }
         const failure=new Refusal('SENT_UNCONFIRMED',letter)
+        failure.later=later
+        if(!recorded) await after(recordChanges,letter,failure.later)
         failure.cause=error
         failure.status='FAILED'
         throw failure

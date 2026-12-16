@@ -779,9 +779,9 @@ test('6a7 M1 pairs each save with its message and permits measured skew only on 
       row={...row,id:rows.length}
       rows.push(row)
       messages.unshift({recipient:'C',text:row.data.title,at:now+(i===1?1001:i===2?1:1000)})
-      const createdon=i===2||i===3?undefined:i===4?'2026-12-15':'2026-12-15T09:00:00Z'
+      const createdon=i===1?new Date(now+1000).toISOString():i===2||i===3?undefined:i===4?'2026-12-15':'2026-12-15T09:00:00Z'
       const sentAt=pc
-      if(i) pc=now
+      pc=now
       return {status:'success',id:row.id,row,createdon,sentAt,replyAt:now}
     },
     fresh:()=>rows[0],reopen(){},scan:()=>rows,flowEvidence(){}})
@@ -789,6 +789,7 @@ test('6a7 M1 pairs each save with its message and permits measured skew only on 
   assert.deepEqual(o.delays.slice(0,5),[{low:1000,high:2000},'unmeasured','unmeasured','unmeasured','unmeasured'])
   assert.equal(o.delays[5],'unmeasured')
   assert.ok(o.inconsistentSaves.includes(5))
+  assert.equal(o.inconsistentSaves.includes(1),false)
   assert.equal(o.deliveryTime,'unmeasured')
 })
 
@@ -1042,7 +1043,7 @@ test('6a14 a failed checkpoint keeps the successful result visible',async()=>{
       return put(key,value)
     }
   })
-  assert.match(lines.at(-2),/^DONE OK A 1 /)
+  assert.match(lines.at(-2),/^FAILED INTERNAL A 1 /)
   assert.match(lines.at(-1),/^FAILED INTERNAL A 1 /)
 })
 
@@ -1158,4 +1159,124 @@ test('6a14 attribution of an unmeasured page interval keeps both raw readings',a
   await page.call('read',()=>null)
   assert.equal(events[1].elapsed,'unmeasured')
   assert.deepEqual(events[1].readings,[11,30])
+})
+
+for(const order of [['B','C'],['C','B']]) test('6a15 competing failures '+order.join(''),async()=>{
+  const lines=[]
+  await joinedRefusal('SENT_UNCONFIRMED',w=>{
+    w.log=line=>lines.push(line)
+    w.scripts={...w.scripts,C1:()=>w.raceRelease(order,()=>order.map(a=>
+      Promise.reject(new Refusal(a==='B'?'PAIRING':'SENT_UNCONFIRMED',a))))}
+  })
+  assert.match(lines.at(-2),/^FAILED SENT_UNCONFIRMED C 3 /)
+  assert.match(lines.at(-1),/^FAILED PAIRING B 3 /)
+})
+
+test('6a15 switch-off does not hide the unconfirmed connection notice',async()=>{
+  const lines=[]
+  await joinedRefusal('CONNECTION',w=>{
+    w.log=line=>lines.push(line)
+    const flow=w.flow
+    let running=false
+    w.flow=async id=>{
+      const f=await flow(id),off=f.service.switchOff
+      f.service.switchOff=()=>{
+        if(running) throw new Refusal('HIS_CLICK','C')
+        return off()
+      }
+      return f
+    }
+    w.scripts={...w.scripts,C3(){
+      running=true
+      throw Object.assign(new Refusal('CONNECTION','B'),{status:'FAILED',connectionUnconfirmed:true})
+    }}
+  })
+  assert.match(lines.at(-2),/^FAILED CONNECTION B .*connection could not be confirmed/i)
+  assert.match(lines.at(-1),/^FAILED HIS_CLICK C .*switch-off/i)
+})
+
+test('6a15 a recorded G1 is not recorded twice after checkpoint failure',async()=>{
+  let world,count=0
+  await joinedRefusal('INTERNAL',w=>{
+    world=w
+    const put=w.store.put.bind(w.store),record=w.record
+    let fail=true
+    w.store.put=(k,v)=>{
+      if(fail&&k==='driver'&&v.steps.includes('G1')){fail=false;throw Error('disk')}
+      put(k,v)
+    }
+    w.record=row=>{
+      if(row.id==='G1') count++
+      return record(row)
+    }
+  })
+  assert.equal(count,1)
+  const {round}=await import('./limits-tries.mjs')
+  const next=await round(world,false)
+  assert.equal(count,1)
+  assert.ok(next.results.some(r=>r.id==='G1'),next.code)
+  assert.equal(next.code,'AWAIT_READ')
+})
+
+test('6a15 a refused live read survives a failed drain',async()=>{
+  const {readPolicy,keepProfile,browserSource}=await import('./limits-guard-live.mjs')
+  const w=prepare(world())
+  w.policy=readPolicy(w,'A')
+  const context={pages:()=>[{context:()=>context}],newPage:()=>({context:()=>context}),close(){}}
+  const handle=keepProfile(w,'A',context,{readStates(){throw new Refusal('REQUEST_UNCERTAIN','A')}})
+  const service=browserSource(w,new Map([['A',handle]]))
+  await assert.rejects(service.ask('A','missing',{}),e=>{
+    assert.equal(e.code,'NOT_ON_READ_LIST')
+    assert.equal(e.later.at(0).code,'REQUEST_UNCERTAIN')
+    return true
+  })
+  await handle.close()
+})
+
+test('6a15 C1 reads its run clock once after each race and catches a backwards reply',async()=>{
+  const {scripts,timing}=await import(pathToFileURL(base+'tries.mjs'))
+  let pc=0,row,id=0,races=0,samples=0
+  const tick=timing.clock()
+  const {observations:o}=await scripts.C1({day:'day',capabilities:{},now:()=>++pc,
+    tick:n=>{samples++;return tick(n)},
+    create:(table,title)=>({table,data:{title}}),
+    write(a,c){
+      row={...c,id:c.id??++id,version:++pc}
+      const sentAt=++pc
+      return {status:'success',id:row.id,row,sentAt,replyAt:a==='B'?sentAt-1:++pc}
+    },
+    fresh:()=>row,read:()=>({status:'success',row}),
+    async race(order,read,save){
+      const before=await Promise.all(order.map(read))
+      const replies=await Promise.all(order.map((a,i)=>save(a,before[i])))
+      races++
+      return replies
+    }})
+  assert.equal(samples,races)
+  for(const t of o.trials.filter(t=>t.gaps))
+    assert.deepEqual(t.gaps.map(Number.isFinite),[false,true,true,false])
+})
+
+test('6a15 nested sends leave printing to the round and a failed receipt stops fallback',async()=>{
+  const w=await setup('setup')
+  const {run}=await import('./limits-send.mjs')
+  const {publish}=await import('./limits-tries.mjs')
+  const put=w.store.put.bind(w.store),commands=[]
+  w.log=line=>commands.push(line)
+  w.before=()=>({status:1,requiresApp:true})
+  w.store.put=(key,v)=>{
+    if(key==='state'&&v.requiresApp) throw Error('disk')
+    put(key,v)
+  }
+  w.command=(...args)=>{
+    commands.push(args.at(0))
+    return run(args,w,false)
+  }
+  await assert.rejects(publish(w),e=>{
+    assert.equal(e.code,'APP_REQUIRED')
+    assert.equal(e.status,'FAILED')
+    assert.equal(e.later[0].code,'INTERNAL')
+    return true
+  })
+  assert.deepEqual(commands,['add-table'])
 })

@@ -11,7 +11,7 @@ import { createConnection } from 'node:net'
 import { answer,channel,fresh as freshSession,lifetime,loopback,match,question,signed,verify } from './limits-readings.mjs'
 import { randomUUID } from 'node:crypto'
 import { checkDiscovery, discoveryUrl, signinDomain } from '../pa-publish-lib.mjs'
-import { recordBinding, recordData, current, digest, fingerprint, need, Refusal, tables, gateOf, checkedInventory, remember, recordLocal, installPending } from './limits-lib.mjs'
+import { after,followedBy,recordBinding, recordData, current, digest, fingerprint, need, Refusal, tables, gateOf, checkedInventory, remember, recordLocal, installPending } from './limits-lib.mjs'
 import { outcome, privateNote, sweep, canonical } from './limits-privacy.mjs'
 import { rootOf, readZones, feedFor, checkLock, settings, checkSettings } from './limits-kit-files.mjs'
 export { settings, checkSettings, runDirect } from './limits-kit-files.mjs'
@@ -193,24 +193,27 @@ function wrapper(io,terminal) {
   const pending=()=>installPending(io)
   async function noPartial() {
     if(!pending()) return
-    put('after',await live())
-    throw new Refusal('INSTALL_OUTSTANDING')
+    await followedBy(()=>{throw new Refusal('INSTALL_OUTSTANDING')},async()=>put('after',await live()))
   }
   async function report(fn) {
-    const state={started:false}
+    const state={started:false,later:[]}
+    state.follow=step=>after(step,'A',state.later)
     let status='DONE',code='OK',letter
     try {
       await store.lock(async()=>{
-        try {await fn(state)}
-        finally {state.readings?.close()}
+        await followedBy(()=>fn(state),()=>state.readings?.close())
       })
     }
     catch(e) {
-      if(e instanceof Refusal) letter=e.letter
-      code=e instanceof Refusal||e.code==='LOCKED'?e.code:'INTERNAL'
+      if(e instanceof Refusal) {
+        letter=e.letter
+        if(e.later) state.later.push(...e.later)
+      }
+      code=e instanceof Refusal||e?.code==='LOCKED'?e.code:'INTERNAL'
       status=state.started?'FAILED':'STOPPED'
     }
     io.log(outcome(status,code,letter))
+    for(const f of state.later) io.log(outcome('FAILED',f.code,f.letter,0,true))
     return {status,code,tell:status==='FAILED'||code==='WINDOWS_DEFAULT_CHANGED'}
   }
   function inputs(inputSpec,inputPins,make=false) {
@@ -326,20 +329,9 @@ function wrapper(io,terminal) {
       look=get('look')
       need(token===approved(input,before,look),'NOT_APPROVED')
       let fresh
-      try {
-        if(box) state.readings=await connectReadings(io,token,input.folder)
-        fresh=box?await state.readings.ask('before'):await freshInventory(inventoryOf(before),live)
-      }
-      catch(e) {
-        put('approval',{token,used:true})
-        put('look',null)
-        throw e
-      }
-      if(!equal(fresh,inventoryOf(before))) {
-        put('approval',{token,used:true})
-        put('look',null)
-        throw new Refusal('INVENTORY_MOVED')
-      }
+      if(box) state.readings=await connectReadings(io,token,input.folder)
+      fresh=box?await state.readings.ask('before'):await freshInventory(inventoryOf(before),live)
+      need(equal(fresh,inventoryOf(before)),'INVENTORY_MOVED')
       need(equal(look,get('look'))&&equal(before,get('before'))&&
         token===approved(inputs(get('spec'),current(io),true),before,look),'NOT_APPROVED')
     }
@@ -380,49 +372,56 @@ function wrapper(io,terminal) {
         state.readings?.ready()
       }
     } catch(e) {
-      if(make) put('installation',previous??null)
+      if(make) await state.follow(()=>put('installation',previous??null))
       throw e
     }
     state.started=true
     let result,after,error,actual
     try { result=await direct(args) } catch { error=new Refusal(make?'INSTALL_INTERRUPTED':'TOOL') }
-    // Retire the silent path even if a later read or private write fails.
+    if(result?.timedOut) error=new Refusal('TOOL')
+    else if(op==='offline' && (error||result?.status!==0)) {
+      state.started=false
+      error=new Refusal('RUNTIME_MISSING')
+    } else if(!error) {
+      try { checkOutput(result,pins,s,op,!get('installation')&&!launch) }
+      catch(e) { error=e }
+    }
+    // Even an interrupted program may have changed the installation.
+    // Only complete it when every independent check succeeded.
     if(signed&&!probe&&result&&result.status!==0&&!result.timedOut&&
       (result.stdout+'\n'+(result.stderr??'')).split(/\r?\n/).some(line=>line.trim()===s.needed)) {
-      put('launch',{binding,probed:true})
-      put('gate',{...gate,laterCalls:'unknown',laterCallsSeenOn:io.now()})
+      await state.follow(()=>put('launch',{binding,probed:true}))
+      await state.follow(()=>put('gate',{...gate,laterCalls:'unknown',laterCallsSeenOn:io.now()}))
+    }
+    if(probe&&error?.code==='SIGNIN_NEEDED') {
+      state.started=false
+      await state.follow(()=>put('gate',{...gate,laterCalls:'box-each-call',laterCallsSeenOn:io.now()}))
     }
     if(make) {
-      if(state.readings) {
-        try {
-          after=await state.readings.ask('after')
-          actual=await state.readings.ask('tables')
-        } catch {throw new Refusal('AFTER_READING')}
-      } else after=await live()
-      put('after',after)
+      await state.follow(async()=>{
+        if(state.readings) {
+          try {
+            after=await state.readings.ask('after')
+            actual=await state.readings.ask('tables')
+          } catch { throw new Refusal('AFTER_READING') }
+        } else after=await live()
+      })
+      if(after) await state.follow(()=>put('after',after))
     }
-    if(signed) need(windows(io)===device,'DEVICE_CHANGED')
-    const {target:targetFile}=s
-    const checkedFiles=readZones(io,s,get('built')).files
-    need(text(checkedFiles[targetFile])===input.target,'TARGET_CHANGED')
-    need(inputs(s,pins,true).stamp===input.stamp,'ZONE')
-    if(result?.timedOut) throw new Refusal('TOOL')
-    if(op==='offline' && (error||result?.status!==0)) {
-      state.started=false
-      throw new Refusal('RUNTIME_MISSING')
-    }
+    if(signed) await state.follow(()=>need(windows(io)===device,'DEVICE_CHANGED'))
+    await state.follow(()=>{
+      const {target:targetFile}=s
+      const checkedFiles=readZones(io,s,get('built')).files
+      need(text(checkedFiles[targetFile])===input.target,'TARGET_CHANGED')
+      need(inputs(s,pins,true).stamp===input.stamp,'ZONE')
+    })
+    if(result) await state.follow(()=>{
+      const raw=result.stdout+'\n'+(result.stderr??'')
+      const hidden=pins.values,destinationFields=pins.destination
+      return io.saveKit(privateNote(raw,[...Object.values(hidden),...Object.values(destinationFields)]))
+    })
     if(error) throw error
-    const raw=result.stdout+'\n'+(result.stderr??'')
-    const hidden=pins.values,destinationFields=pins.destination
-    io.saveKit(privateNote(raw,[...Object.values(hidden),...Object.values(destinationFields)]))
-    try { checkOutput(result,pins,s,op,!get('installation')&&!launch) }
-    catch(e) {
-      if(probe && e.code==='SIGNIN_NEEDED') {
-        put('gate',{...gate,laterCalls:'box-each-call',laterCallsSeenOn:io.now()})
-        state.started=false
-      }
-      throw e
-    }
+    if(state.later.length) throw state.later.shift()
     if(launch) put('launch',{binding,probed:false})
     else if(op==='look') {
       if(probe) put('gate',{...gate,laterCalls:'held',laterCallsSeenOn:io.now()})
@@ -453,9 +452,16 @@ function wrapper(io,terminal) {
       catch(e) {
         // A detected substitution must not become good by restoring the
         // old bytes. Re-approval requires a new look, even after a stop.
-        if(op==='make' && token && token===get('approval')?.token && !get('approval').used) {
-          put('approval',{token,used:true})
-          put('look',null)
+        if(op==='make'&&token) {
+          let invalidate=false
+          await state.follow(()=>{
+            const approval=get('approval')
+            invalidate=token===approval?.token&&!approval.used
+          })
+          if(invalidate) {
+            await state.follow(()=>put('approval',{token,used:true}))
+            await state.follow(()=>put('look',null))
+          }
         }
         throw e
       }
@@ -479,11 +485,16 @@ function wrapper(io,terminal) {
       const direct=programs(io,s,true)
       const outside=structuredClone(await io.outside())
       async function tool(args) {
-        const result=await direct(args)
-        need(equal(outside,await io.outside()),'OUTSIDE')
-        io.saveKit(privateNote(result.stdout+'\n'+(result.stderr??''),Object.values(toolPins.values)))
-        if(result.timedOut) state.started=true
-        need(result.status===0&&!result.stderr?.trim()&&!result.timedOut,'TOOL')
+        let result,error
+        try {
+          result=await direct(args)
+          if(result.timedOut) state.started=true
+          need(result.status===0&&!result.stderr?.trim()&&!result.timedOut,'TOOL')
+        } catch(e) { error=e }
+        await state.follow(async()=>need(equal(outside,await io.outside()),'OUTSIDE'))
+        if(result) await state.follow(()=>io.saveKit(privateNote(result.stdout+'\n'+(result.stderr??''),Object.values(toolPins.values))))
+        if(error) throw error
+        if(state.later.length) throw state.later.shift()
         return result.stdout
       }
       const sdk=await tool(['--list-sdks']),runtime=await tool(['--list-runtimes'])
@@ -532,12 +543,21 @@ async function confirmKey() {
   const input=process.stdin
   need(input.isTTY&&process.stdout.isTTY,'CONSOLE')
   const previous=input.isRaw
-  try {
+  const errors=[]
+  await after(async()=>{
     input.setRawMode(true)
     process.stdout.write('Press Y to start. Any other key cancels.\n')
     const key=await new Promise(resolve=>input.once('data',resolve))
-    return /^y$/i.test(key.toString())
-  } finally {input.setRawMode(Boolean(previous));input.pause()}
+    need(/^y$/i.test(key.toString()),'CONSOLE')
+  },'A',errors)
+  await after(()=>input.setRawMode(Boolean(previous)),'A',errors)
+  await after(()=>input.pause(),'A',errors)
+  const [primary,...later]=errors
+  if(primary){
+    primary.later=later
+    throw primary
+  }
+  return true
 }
 function consoleInputs() {
   need(process.platform==='win32' && process.stdin.isTTY && process.stdout.isTTY,'CONSOLE')

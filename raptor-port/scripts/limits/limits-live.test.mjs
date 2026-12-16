@@ -855,7 +855,7 @@ async function runWithProfiles(args,visit,closeError,mismatch){
     fixture:()=>({openProfile:(_,a)=>({async close(){
       closed.push(a)
       if(a==='B'&&closeError) throw closeError
-    }}),round:async()=>{events.push('round');return {failed:true,code:'SENT_UNCONFIRMED',results:[]}}}),
+    }}),round:async()=>{events.push('round');return {status:'FAILED',line:outcome('FAILED','SENT_UNCONFIRMED','A',0),code:'SENT_UNCONFIRMED',results:[]}}}),
     profileFolder:noop,openWork:noop,checkMaker:noop,localRemoval:()=>({}),
     sendServices:noop,requireSend:noop,waitForOwner:noop
   })
@@ -898,4 +898,39 @@ test('6a13 round recheck names the account that changed',async()=>{
     assert.equal(exit,1)
     assert.deepEqual(events,['STOPPED BINDING_MISMATCH '+a+' 0 results/'])
   }
+})
+
+test('6a15 local refusal survives a broken final listing',async()=>{
+  const {Refusal}=await import('./limits-lib.mjs')
+  const w=prepare(sample())
+  w.store.put('madeHere',['B'])
+  let tried=false
+  w.profilesLocal={
+    list(){if(tried) throw Error('disk');return ['B']},
+    remove(){tried=true;throw new Refusal('NOT_MADE_HERE','B')}
+  }
+  await assert.rejects(abandonLocal(w),e=>{
+    assert.equal(e.code,'NOT_MADE_HERE')
+    assert.equal(e.letter,'B')
+    assert.equal(e.later?.[0].code,'INTERNAL')
+    return true
+  })
+  assert.ok(w.store.get('owed'))
+})
+
+test('6a15 the initial round check comes before the profile close error',async()=>{
+  const {events}=await runWithProfiles(['round'],undefined,Error('private'),'B')
+  assert.deepEqual(events,['STOPPED BINDING_MISMATCH B 0 results/','FAILED INTERNAL B 0 results/'])
+})
+
+test('6a15 a failed shape note leaves the read refusal intact',()=>{
+  const w=prepare(limited()),policy=readPolicy(w,'A')
+  policy.resume()
+  const put=w.store.put.bind(w.store)
+  w.store.put=(key,v)=>{if(key.startsWith('shapes:'))throw Error('disk');put(key,v)}
+  assert.throws(()=>policy.check({method:()=>'GET',url:()=>url,postData:()=>null},false),e=>{
+    assert.equal(e.code,'DEST_NOT_CONFIRMED')
+    assert.equal(e.later?.[0].code,'INTERNAL')
+    return true
+  })
 })

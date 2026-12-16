@@ -529,3 +529,11 @@ test('K25 the account recheck cannot refresh a minute-old reading',async t=>{
   await stop(w,'READING_STALE')
   await spent(w)
 })
+
+test('6a15 an empty session reports a failed closing receipt too',async t=>{
+  const w=await boxed(t),service=await w.open()
+  const put=w.store.put.bind(w.store)
+  w.store.put=(key,v)=>{if(key==='readings')throw Error('disk');put(key,v)}
+  assert.equal(await service.close(),'NO_READING')
+  assert.equal(service.later?.[0].code,'INTERNAL')
+})

@@ -93,8 +93,12 @@ test('408 C1 compares afresh and reports the remaining gap without running a flo
   assert.equal(r.verdict,'not tested')
 })
 test('408 C2 an unaccounted substitution is a failure',async()=>{
-  await assert.rejects(scripts.C2({chosen:()=>1,create:()=>({}),write:()=>({status:'success',id:2}),
-    fresh:()=>null,scan:()=>[]}),{code:'ROW'})
+  let scanned=false
+  const row={table:'item',owner:'B',data:{title:'chosen'},id:2}
+  await assert.rejects(scripts.C2({item:'item',chosen:()=>1,create:(table,title)=>({table,data:{title}}),
+    write:()=>({status:'success',id:row.id,row}),
+    fresh:()=>null,scan:()=>{scanned=true;return []}}),{code:'ROW'})
+  assert.ok(scanned)
 })
 test('408 M1 successive saves cannot establish a burst',async()=>{
   const messages=[],saved=[]

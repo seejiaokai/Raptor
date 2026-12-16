@@ -3,7 +3,7 @@
 // is no default to the hosting folder.
 import {joined,publishPath,removalReady,requireSend} from './limits-acting.mjs'
 import {consume} from './limits-live.mjs'
-import {recordBinding,pagePin} from './limits-lib.mjs'
+import {after as follow,followedBy,recordBinding,pagePin} from './limits-lib.mjs'
 import {connections,flowEntry} from './limits-flows.mjs'
 import { isDeepStrictEqual as equal } from 'node:util'
 import { win32 as path } from 'node:path'
@@ -295,7 +295,7 @@ function checkWrites(io,s,initialTree,changedTree,addition,pins) {
   s.added.push(addition)
   generated(io,s,changedTree.files,pins)
 }
-function inspectBuild(io,pins,s,buildFiles) {
+async function inspectBuild(io,pins,s,buildFiles) {
   need(buildFiles && Object.hasOwn(buildFiles,'index.html') && Object.keys(buildFiles).every(readableName),'PRIVATE_BUILD')
   const hits = sweep(buildFiles,policy(io,pins,s))
   for (const [name,data] of Object.entries(buildFiles)) {
@@ -304,8 +304,8 @@ function inspectBuild(io,pins,s,buildFiles) {
     need(!canonical(name+' '+bytes(data)).includes(address),'ADDRESS_IN_BUILD')
   }
   if (hits.length) {
-    io.save(privateNote(JSON.stringify(hits),policy(io,pins,s).values))
-    throw new Refusal('PRIVATE_BUILD')
+    await followedBy(()=>{throw new Refusal('PRIVATE_BUILD')},
+      ()=>io.save(privateNote(JSON.stringify(hits),policy(io,pins,s).values)))
   }
 }
 
@@ -488,23 +488,26 @@ async function send(io,ctx,tool,args) {
     if(state?.head) publishPath(io,state)
   }
   ctx.started = true
-  let reply, error
+  let reply, error, raw, tree
   try { reply = await tool.call(args) } catch (e) { error = e }
-  // Always perform ALL three postconditions, even on timeout or error.
-  let problem, raw, tree
-  try { verifyBuild(io,ctx) }
-  catch {
-    problem = new Refusal(moved)
-    if(ctx.journal) io.store.put('journal',{...ctx.journal,changedBuild:true})
-  }
-  try { await tool.account() } catch (e) { problem ??= e }
-  try { raw = io.config() } catch { problem ??= new Refusal(change) }
-  try { tree = io.git() } catch { problem ??= new Refusal(moved) }
-  io.save(privateNote(error ? error.message : JSON.stringify(reply),ctx.privateValues))
-  if (problem) throw problem
-  need(tree.local && tree.head === ctx.head,moved)
-  need(equal(configOf(tree.files),raw),change)
-  return { raw,tree,reply }
+  const {later,letter}=ctx
+  const postcondition=step=>follow(step,letter,later)
+  // A timeout already has an outcome. Still check each independent source.
+  if(await postcondition(()=>{
+    try { verifyBuild(io,ctx) } catch { throw new Refusal(moved) }
+  }) && ctx.journal) await postcondition(()=>io.store.put('journal',{...ctx.journal,changedBuild:true}))
+  await postcondition(()=>tool.account())
+  const configError=await postcondition(()=>{
+    try { raw=io.config() } catch { throw new Refusal(change) }
+  })
+  await postcondition(()=>{
+    try { tree=io.git() } catch { throw new Refusal(moved) }
+    need(tree.local && tree.head===ctx.head,moved)
+    if(!configError) need(equal(configOf(tree.files),raw),change)
+  })
+  await postcondition(()=>io.save(privateNote(error ? error.message : JSON.stringify(reply),ctx.privateValues)))
+  if(reply?.status===0&&!reply.timedOut&&later.length) throw later.shift()
+  return {raw,tree,reply}
 }
 
 async function execute(io,cmd,ctx) {
@@ -609,7 +612,7 @@ async function execute(io,cmd,ctx) {
     const folder=path.join(paths.at(0),'dist')
     recordLocal(io,{kind:'build',name:'dist',id:folder,operation:'build'})
     const built = await io.build(tree.head)
-    inspectBuild(io,pins,s,built)
+    await inspectBuild(io,pins,s,built)
     ctx.build=hashFiles(built)
     const again = current(io)
     need(equal(pins,again) && equal(s,io.store.get('state')),moved)
@@ -672,19 +675,19 @@ async function execute(io,cmd,ctx) {
   let sent
   try { sent = await send(io,ctx,sender,args) }
   catch (e) {
-    if (journal && !ctx.started) io.store.put('journal',j ?? { status:'not sent' })
+    if (journal && !ctx.started) await follow(()=>io.store.put('journal',j ?? { status:'not sent' }),ctx.letter,ctx.later)
     throw e
   }
   const { tree:after,raw:result,reply } = sent
   const success = reply?.status === 0 && !reply.timedOut
   if (!success) {
     if (first && reply?.refusedBeforeCreation === true && !reply.timedOut) {
-      io.store.put('journal',{ ...journal,refused:true })
+      if(!ctx.later.length) await follow(()=>io.store.put('journal',{ ...journal,refused:true }),ctx.letter,ctx.later)
     }
-    if (addition && reply?.requiresApp === true && !reply.timedOut && !s.added.length && !s.pin
+    if (!ctx.later.length && addition && reply?.requiresApp === true && !reply.timedOut && !s.added.length && !s.pin
       && result === raw && hashFiles(after.files) === s.tree && after.clean) {
       s.requiresApp = true
-      io.store.put('state',s)
+      await follow(()=>io.store.put('state',s),ctx.letter,ctx.later)
       throw new Refusal('APP_REQUIRED')
     }
     throw new Refusal('SEND_FAILED')
@@ -728,20 +731,22 @@ async function execute(io,cmd,ctx) {
   }
 }
 
-export async function run(argv,io) {
+export async function run(argv,io,print=true) {
   let status = 'DONE', code = 'OK', letter = 'A', notice = ''
-  const ctx = { started:false, privateValues:[] }
+  const ctx = { started:false, privateValues:[], later:[],letter }
   try {
     const cmd = argsOf(argv)
-    if (cmd.op === 'share') letter = cmd.arg
+    if (cmd.op === 'share') ctx.letter = letter = cmd.arg
     await io.store.lock(async()=>{
       try {await execute(io,cmd,ctx)}
       catch(e) {
         if(ctx.started && ctx.journal) {
           const j=ctx.journal
           // Leave the attempt open even when this inventory cannot be read.
-          const after=appList(await io.apps())
-          ledger(io,after.filter(a=>!find(j.before,a.id)&&ours(a,j.admin)),j.op)
+          await follow(async()=>{
+            const after=appList(await io.apps())
+            ledger(io,after.filter(a=>!find(j.before,a.id)&&ours(a,j.admin)),j.op)
+          },letter,ctx.later)
         }
         throw e
       }
@@ -751,10 +756,16 @@ export async function run(argv,io) {
     if(e instanceof Refusal&&e.letter) letter=e.letter
     if(code==='ROUTE_CLOSED'&&e.line) notice=' The route record is incomplete or contradicts the answer.'
     status = ctx.started || (argv?.at(0) === 'reconcile' && code === 'APP_DELTA') ? 'FAILED' : 'STOPPED'
-    try { io.save(privateNote(e?.message,ctx.privateValues)) } catch { code = 'INTERNAL' }
+    if(e instanceof Refusal&&e.later) ctx.later.push(...e.later)
+    await follow(()=>io.save(privateNote(e?.message,ctx.privateValues)),letter,ctx.later)
   }
-  io.log(outcome(status,code,letter,0)+notice)
-  return { status,code,...(status!=='DONE'&&letter!=='A'?{letter}:{}) }
+  const result={status,code,...(status!=='DONE'&&letter!=='A'?{letter}:{})}
+  if(ctx.later.length) result.later=ctx.later.map(({code,letter})=>new Refusal(code,letter))
+  if(print) {
+    io.log(outcome(status,code,letter,0)+notice)
+    for(const f of ctx.later) io.log(outcome('FAILED',f.code,f.letter,0,true))
+  } else if(notice) result.line=notice
+  return result
 }
 
 // These are negative controls, run locally through the same target checks.

@@ -2,7 +2,7 @@
 // Only fresh inventory can establish what was created or removed.
 import {isDeepStrictEqual as equal} from 'node:util'
 import {GUID} from '../pa-publish-lib.mjs'
-import {recordData,recordMaker,current,need,fingerprint,tables,Refusal} from './limits-lib.mjs'
+import {after,withLater,recordData,recordMaker,current,need,fingerprint,tables,Refusal} from './limits-lib.mjs'
 import {rows as operationsByName,pageRows,shape} from './limits-shapes.mjs'
 import {routeGate,consume,practiceId} from './limits-live.mjs'
 
@@ -294,6 +294,7 @@ export function practiceDriver(io,port) {
         const trial=key==='C2'&&op==='create'&&rows.at(0).data.title==='chosen'
         const reply=practiceReply(op,result,rows.at(0).table,pins(),trial?undefined:rows.at(0).id)
         if(dispatched[a]!==undefined) reply.sentAt=dispatched[a]
+        if(key==='C1'&&op==='change') reply.replyAt=result.replyAt??io.now()
         if(key==='M1'&&op==='create') {
           reply.replyAt=result.replyAt??io.now()
           reply.createdon=result.createdon??reply.createdon
@@ -482,8 +483,15 @@ export function practiceDriver(io,port) {
       race=[...letters]
       try {
         const replies=await Promise.allSettled(fire())
-        const error=replies.find(x=>x.status==='rejected')
-        if(error) throw error.reason
+        const failures=[]
+        for(const [i,reply] of replies.entries()) if(reply.status==='rejected')
+          failures.push(withLater(reply.reason,[],letters.at(i)))
+        if(failures.length){
+          const primary=failures.find(e=>e.code==='SENT_UNCONFIRMED')??failures.at(0)
+          for(const error of failures) if(error!==primary)
+            await after(()=>{throw error},error.letter,primary.later)
+          throw primary
+        }
         return replies.map(x=>x.value)
       } finally {race=null}
     }),

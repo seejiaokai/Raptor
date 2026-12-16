@@ -3,7 +3,7 @@
 // knows the approved forms. A host is necessary but never sufficient.
 import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
-import { current, fingerprint, firstSettings, need, parseLimitsPrivate, Refusal } from './limits-lib.mjs'
+import { after, withLater, followedBy, current, fingerprint, firstSettings, need, parseLimitsPrivate, Refusal } from './limits-lib.mjs'
 import { canonical } from './limits-privacy.mjs'
 import { pageRows, firstReads, rows, shape, vocabulary } from './limits-shapes.mjs'
 
@@ -328,9 +328,10 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
       pageLoad(req,kind,{...v,app:io.store.get('state')?.pin})
       return {}
     } catch(e) {
-      if(!personal) record({url:raw,method:req.method(),body:req.postData()},kind,req.frame?.().page())
+      const later=[]
+      if(!personal) after(()=>record({url:raw,method:req.method(),body:req.postData()},kind,req.frame?.().page()),letter,later)
       if(e.code==='FIRST_LOOK_FORM'&&initial) initial.error=e.code
-      throw e
+      throw later.length?withLater(e,later,letter):e
     }
   }
   const policy=Object.freeze({
@@ -618,8 +619,7 @@ export function browserSource(io,profiles) {
       if(!p.data) p.data=await p.maker.context().newPage()
       need(p.data.context()===p.maker.context(),'ACCOUNT',letter)
       // Drain the original request even on expiry, before closing its page.
-      try {return await p.policy.database(p.data,request,name,slots)}
-      finally {await p.guard.readStates()}
+      return followedBy(()=>p.policy.database(p.data,request,name,slots),()=>p.guard.readStates(),letter)
     },
   }
 }
@@ -773,7 +773,13 @@ export function checkMaker(io,letter) {
 export async function makerReadings(io,letter) {
   const p=profile(io,letter)
   const service=await p.guard.readings(p.maker)
-  return await service.closed
+  const reason=await service.closed
+  if(service.later?.length){
+    const failure=new Refusal(reason??'NO_READING',letter)
+    failure.later=service.later
+    throw failure
+  }
+  return reason
 }
 export function makerAction(io,letter,name,t,ticket,route) {
   const p=profile(io,letter)

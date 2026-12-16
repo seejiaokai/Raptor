@@ -3,7 +3,7 @@
 // from the browser so abandoning requires neither settings nor a network.
 import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
-import { after,recordBinding,recordData,recordMaker,need,digest,fingerprint,Refusal,firstSettings,current,tables } from './limits-lib.mjs'
+import { after,withLater,recordBinding,recordData,recordMaker,need,digest,fingerprint,Refusal,firstSettings,current,tables } from './limits-lib.mjs'
 import { rows,shape,matchRequest,pageRows } from './limits-shapes.mjs'
 import { approvedList,beforeKey,beforeRequired,complete,hostKind,browserSource,readPolicy } from './limits-guard-live.mjs'
 import { evidence } from './limits-privacy.mjs'
@@ -83,12 +83,15 @@ export async function byRoute(io,op,target,choice,steps) {
   let result
   try {result=await steps[route]()}
   catch(error){
-    const saved=io.store.get(key)
-    if(saved?.pending&&saved.route===route&&saved.written===receipt.written){
-      const refused=error.status==='STOPPED'&&error.code==='ROUTE_NO_SWITCH'
-      io.store.put(key,{...saved,pending:saved.sent===true,...(refused?{refused:true}:{})})
-    }
-    throw error
+    const later=[]
+    await after(()=>{
+      const saved=io.store.get(key)
+      if(saved?.pending&&saved.route===route&&saved.written===receipt.written){
+        const refused=error.status==='STOPPED'&&error.code==='ROUTE_NO_SWITCH'
+        io.store.put(key,{...saved,pending:saved.sent===true,...(refused?{refused:true}:{})})
+      }
+    },'A',later)
+    throw later.length?withLater(error,later):error
   }
   need(result===true,'ROUTE_NO_SWITCH')
   io.store.put(key,{route,pending:false})
@@ -267,7 +270,7 @@ export function liveReads(source) {
     const start=async()=>{
       try {return await requestPages(letter,name,v,slots)}
       catch(error){
-        if(error.code!=='DATA_SIGNIN_NEEDED'||!source.renew) throw error
+        if(error.code!=='DATA_SIGNIN_NEEDED'||error.later?.length||!source.renew) throw error
         sameSettings(v)
         await source.renew(letter,error)
         // This profile already owns its read queue. Its account check
@@ -600,21 +603,29 @@ export async function abandonLocal(io) {
     if(!leftKinds.size&&io.store.get('pins')) leftKinds.add('check the bound inventory')
     const reasons=[...leftKinds]
     io.store.put('owed',{ledger,reasons,remote:reasons.length?'owed':'nothing made yet'})
-    let refused=false,failedProfile
+    let refused
+    const later=[]
     for(const letter of entries) {
-      if(!['A','B','C'].includes(letter)){refused=true;continue}
-      if(disk.list().includes(letter)) {
-        try {disk.remove(letter)}catch(e){
-          if(e.code!=='NOT_MADE_HERE') throw e
-          failedProfile??=letter
-          refused=true
-        }
-      }
+      if(!['A','B','C'].includes(letter)){refused??=new Refusal('NOT_MADE_HERE');continue}
+      const failure=await after(()=>{
+        if(disk.list().includes(letter)) disk.remove(letter)
+      },letter)
+      if(!failure) continue
+      if(!refused&&failure.code!=='NOT_MADE_HERE') throw failure.cause
+      if(refused) later.push(failure)
+      else refused=failure
+      if(failure.code!=='NOT_MADE_HERE') break
     }
-    const left=disk.list()
-    io.store.put('profileListing',profileRecord(left.filter(x=>entries.includes(x)&&['A','B','C'].includes(x))))
-    need(!refused&&left.every(x=>entries.includes(x)),'NOT_MADE_HERE',failedProfile)
-    need(!left.length,'REMOVAL_INTERRUPTED',left.at(0))
+    const listing=await after(()=>{
+      const left=disk.list()
+      io.store.put('profileListing',profileRecord(left.filter(x=>entries.includes(x)&&['A','B','C'].includes(x))))
+      if(!refused){
+        need(left.every(x=>entries.includes(x)),'NOT_MADE_HERE')
+        need(!left.length,'REMOVAL_INTERRUPTED',left.at(0))
+      }
+    })
+    if(refused) throw withLater(refused,listing?[...later,listing]:later)
+    if(listing) throw listing.cause
     return {status:'DONE',line:reasons.length?'Local profiles removed. Clean-up owed for '+reasons.join(', ')+'.':
       'Local profiles removed. Nothing made yet.'}
   })
@@ -821,9 +832,8 @@ async function command(argv) {
     for(const a of ['A','B','C']) {
       const handle=profileAt(io,a)
       if(!handle) continue
-      const error=await after(()=>handle.close(),a)
+      await after(()=>handle.close(),a,closeFailures)
       profiles.delete(a)
-      if(error) closeFailures.push(error)
     }
     // Removal can proceed only once every open profile has closed.
     if(!final&&closeFailures.length>first) throw closeFailures.splice(first,1).at(0)
@@ -833,7 +843,7 @@ async function command(argv) {
     Object.assign(io,sendServices(io,publishingRunner))
     const proof=io.proof
     io.proof=async()=>{await play(io,'A');return proof()}
-    io.command=(...words)=>run(words,io)
+    io.command=(...words)=>run(words,io,op!=='round')
     requireSend(io)
   }
   if(op==='remove') need(store.get('pins')&&store.get('initial'),'NO_BINDING')
@@ -941,8 +951,8 @@ async function command(argv) {
         const {round}=await import('./limits-tries.mjs')
         const driver=await driverIO(io,change)
         const result=await round(driver,false)
-        const status=result.status??(result.code==='OK'?'DONE':result.failed||result.code==='SENT_UNCONFIRMED'?'FAILED':'STOPPED')
-        return {status,code:result.code,count:result.results?.length??0,cleanupLines:result.cleanupLines,line:result.line??outcome(status,result.code,result.letter,result.results?.length)}
+        const {status,code,line,cleanupLines}=result
+        return {status,code,line,cleanupLines,count:result.results.length}
       }
     }
     return {status:'DONE',code:'OK'}
@@ -952,11 +962,22 @@ async function command(argv) {
     return completed
   } catch(error) {
     refused=true
+    if(op==='round'&&error instanceof Refusal) {
+      // A refusal before the driver starts still leads the round's output.
+      const failure=new Refusal(error.code,error.letter)
+      failure.status=error.status
+      failure.line=error.line
+      failure.connectionUnconfirmed=error.connectionUnconfirmed
+      failure.later=[...(error.later??[])]
+      refused=failure
+      throw failure
+    }
     throw error
   } finally {
     await close(true)
     if(closeFailures.length) {
-      if(refused) {
+      if(typeof refused==='object') refused.later.push(...closeFailures)
+      else if(refused) {
         for(const error of closeFailures) log(outcome('FAILED',error.code,error.letter,0,true))
       } else {
         // Direct callers still receive the original exception. Keep the
@@ -990,6 +1011,10 @@ if(import.meta.main) {
     else if(process.argv.at(2)==='remove'&&e.code==='NO_BINDING') log('STOPPED NO_BINDING. Use abandon-local for the test profiles only.')
     else if(e instanceof Refusal&&e.code==='ROUTE_CLOSED'&&e.line) log('STOPPED '+e.line)
     else log(outcome(e.status==='FAILED'?'FAILED':'STOPPED',e instanceof Refusal?e.code:'INTERNAL',e.letter??account))
+    if(e instanceof Refusal){
+      if(e.connectionUnconfirmed) log('The connection could not be confirmed. Stop and tell the owner.')
+      for(const error of e.later??[]) log(outcome('FAILED',error.code,error.letter,0,true))
+    }
     process.exitCode=1
   })
 }

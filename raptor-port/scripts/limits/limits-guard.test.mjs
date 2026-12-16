@@ -1200,3 +1200,45 @@ test('6a13 reject native process members on any receiver, remote exports and sta
   for(const arg of ['start','collected','saved.sentAt'])
     assert.deepEqual(checkNonDriver('serverTime('+arg+')'),[1])
 })
+
+test('6a15 approval refusal survives a failed inventory and remains owed',async()=>{
+  const {Refusal}=await import('./limits-lib.mjs')
+  const w=await browser()
+  await assert.rejects(w.g.approveConnection(w.page,()=>{
+    w.list=()=>{throw new Refusal('INVENTORY','A')}
+    throw new Refusal('HIS_CLICK','B')
+  }),e=>{
+    assert.equal(e.code,'HIS_CLICK')
+    assert.equal(e.letter,'B')
+    assert.equal(e.later.at(0).code,'INVENTORY')
+    return true
+  })
+  assert.ok(w.store.get('ledger').at(-1).unconfirmed)
+})
+
+test('6a15 evidence failure is separate from the request refusal',async()=>{
+  const w=await browser()
+  w.seen.push=()=>{throw Error('disk')}
+  const request=setupRequest()
+  request.body.environment=id(99)
+  await assert.rejects(w.act('edit role',edit,request),e=>{
+    assert.equal(e.code,'ENVIRONMENT')
+    assert.equal(e.later?.[0].code,'INTERNAL')
+    return true
+  })
+  assert.ok(w.aborted)
+  assert.equal(w.sent.length,0)
+})
+
+test('6a15 a broken approval keeps its connection outcome when the recheck fails',async()=>{
+  const w=await browser()
+  await assert.rejects(w.g.approveConnection(w.page,()=>{
+    w.list=()=>{throw Error('disk')}
+    throw Error('interrupted')
+  }),e=>{
+    assert.equal(e.code,'CONNECTION')
+    assert.equal(e.later?.[0].code,'INTERNAL')
+    return true
+  })
+  assert.ok(w.store.get('ledger').at(-1).unconfirmed)
+})

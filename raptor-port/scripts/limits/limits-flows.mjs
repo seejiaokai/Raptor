@@ -1,6 +1,6 @@
 import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
-import { after,Refusal,recordMaker,need,tables,connectionId } from './limits-lib.mjs'
+import { after,withLater,Refusal,recordMaker,need,tables,connectionId } from './limits-lib.mjs'
 
 const db='Microsoft Dataverse',teams='Microsoft Teams'
 const connectors=[db,teams,'Office 365 Outlook','Notifications']
@@ -164,8 +164,9 @@ export async function runFlow(io,approved,fn,completed) {
     if(completed) completed(value,cleanup)
     throw cleanup
   }
-  const failure=new Refusal(primary instanceof Refusal||primary?.code==='ROW'||primary?.code==='PAIRING'?primary.code:'INTERNAL',primary?.letter)
-  throw Object.assign(failure,{status:primary?.status,cause:primary,switchOffFailure:cleanup})
+  const failure=withLater(primary,[])
+  failure.switchOffFailure=cleanup
+  throw failure
 }
 export function flowEvidence(sheet,starter,results) {
   need(['B','C'].includes(starter)&&Array.isArray(results),'AUTHORITY',starter)
