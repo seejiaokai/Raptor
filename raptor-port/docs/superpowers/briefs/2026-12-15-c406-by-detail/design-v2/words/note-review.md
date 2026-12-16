@@ -1,3 +1,5 @@
+**His D4144 (16 Dec 26, look only): his card N answered A — the words below, "Planning was on Tue 14 Jul", as adjusted here.**
+
 Fresh Fable review of the "where it was" note's words (D4141–D4143). Read only; no file changed.
 
 ## Verdict on the draft

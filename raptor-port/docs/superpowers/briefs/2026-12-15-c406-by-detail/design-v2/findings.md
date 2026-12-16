@@ -256,3 +256,32 @@ filing too.
 | After two moves the first move's line is listed on the day it left and the day the meeting is on now — the middle day lists only the move away | design §6.3 rule 3, R34; test T-D7 |
 | The note is new on screen: its picture and words come before its drawing is built; where a line is listed does not wait | design §5.1; plan "Open, and not built ahead" |
 | D3501 ("every line of the window stays") and D4073 ("changes the heading's count alone") beside D4141 | design §13 "For the host to confirm" — said, not settled |
+
+## After his D4144 and D4146 to D4150 (16 Dec 26, round 10, "all as recommended") — what they change above
+
+D4144 (look only): the note's words, `‹name› was on ‹days›` — the hold on drawing the note is dropped. D4146 (J2
+"B"): a calendar note's change follows the note; its lines carry the note's id. D4147 (R14), D4148 (R22 — the bubble
+shows the whole history with the same note; R38 not taken), D4149 (R35), D4150 (every other folded reading from R7
+to R39, as worded on his page).
+
+| Finding above | What the rulings do to it |
+|---|---|
+| The D4079 table — "only an input follows its moves" (R24), and J2 | **Narrowed by D4146:** a calendar note follows too. Design §2 row 15b, §3.1 "A calendar note follows its moves", §5.4; plan step 2.1 item 8, step 3b, H-16 (p), T-D25. |
+| The D4141 table — "the note is new on screen: its picture and words come before its drawing is built" | **Closed by D4144.** The note is drawn in this build; T-D27 holds the words for a titled input, an untitled one and a calendar note. |
+| The D4141 table — the note not in the History bubble (R38) | **Reversed by D4148.** `histbubble.ts` draws the note; T-D24. |
+| Every row above that ends "Fable's reading" for R7 or R12 to R39 | His rule, replaced or not taken — design §13 marks each with its ruling. |
+
+**Found while revising for round 10, not in any read**
+
+| What | Where it went |
+|---|---|
+| A calendar note's lines carry no id, no key and no `pl` today (**checked:** `noteLines`), and a note has never been one detail — each line counts by itself | design §3.1, R40: the mark is for following, not an address. Hex rewording and dragging a note himself reads 2 where a meeting reads 1 (D4147) — said to the host, not settled |
+| Whether every door moves a calendar note by changing its date in place (**not checked**) | plan T-D25 asserts the lines first; BLOCKED if a door takes the note away and adds it again |
+| "A mark on lines already written" can be read two ways | design §13, R42 and "For the host to confirm" |
+| The bubble grows by a line for each note; D4144's pictures were of the window | plan step 3c (geometry gate, report the height); design §13 "For the host to confirm" (D1625) |
+| A moved-then-deleted input has no live name for the note | design §13, R46; T-D27 |
+| No row D4145 in the full rows on this branch | said to the host |
+
+New readings, each Fable's: R40 (a calendar note's mark is no address), R41 (which of a note's lines follow), R42 (a
+note's line written before the mark), R43 (the plain word "Note"), R44 (the note in every state of the bubble), R45
+(a note's Undo, other week and removal as an input's), R46 (the name of an input that is gone).
