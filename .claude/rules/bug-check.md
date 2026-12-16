@@ -32,11 +32,11 @@ Then, before you execute anything:
 ## A fault he finds that the walk missed (D4057, D4182)
 
 - The same day, without asking him, show the fault in a failing test, fix it and log why the walk missed it in the
-  order's §7.11. Name the kind of gap, never just the screen; one fresh reader checks each lesson says what was missed (the agent's readings under D4057).
+  order's §7.11. Name the kind of gap, never just the screen; one fresh reader checks each lesson says what was missed (the agent's readings under D4057; D4182).
 - When sizing each later walk, check the scenarios against all lessons once. Give each walker only the lessons for
   its part. Check the combined results cover every lesson. A lesson that cannot apply counts as covered once the
-  sizing step says why (D4057).
-- Every closing report names the lessons added, and he may strike any (D4057; the agent's reading).
+  sizing step says why (D4057, D4182).
+- Every closing report names the lessons added, and he may strike any (D4057, D4182; the agent's reading).
 - If it can cause harm only in parts of the web build that go at the move to the database on Microsoft's platform, do
   not fix it or build a check for it. Mark it accepted, with the reason, where it is recorded (D4182).
 
