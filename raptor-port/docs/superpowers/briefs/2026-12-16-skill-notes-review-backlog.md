@@ -1,4 +1,6 @@
-# Backlog text for the host · 16 Dec 2026
+# Backlog additions of the skill-notes review of 16 Dec 26 (his D4170, approved D4174)
+
+Filed by chat 431: the backlog stood at its line limit, so each item carries a dated pointer here (this file is the review's `_docs/OUTSTANDING-items.md`, moved whole).
 
 Apply by hand with the approved installation. All 30 filed notes fit existing jobs. No new item or new priority row.
 The base has 3,820 of 3,820 lines. Check current room first. If still full, preserve the detail below as a linked

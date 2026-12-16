@@ -139,6 +139,12 @@ where that procedure's defaults do not fit a git repo with vendored skills:
   longer text read from a file (a host's size cap, a control character, the fallback and the four test cases). The
   short form, `SHORT-FORM.md`, is unchanged.
 
+- **16 Dec 26 review (all Astra's work, D4170; read by a fresh Astra session and a fresh, blind Opus reader; approved
+  D4174):** `references/weekly-review.md` steps 1 and 3 and Delivery cover malformed
+  headings, separate file ownership, late notes, a route to each lesson and staging by exact path. Here
+  use the project guides to reach local lessons at the task step (Superpowers register, change 10).
+  Keep D73's two notes open during cleanup.
+
 ## Known caveats (not bugs)
 
 - **The skill's default log location does not persist on web/phone** — an

@@ -21,10 +21,10 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/skill-notes-review-431 -->
-### CHAT 431 — the skill-notes review, Astra doing all its work (his D4170) — written 16 Dec 26 — verify before use
-- **Why:** no review since 20 Nov 26; 196 notes open. On his word Astra (GPT-6.3 Astra, Codex CLI) does the whole review — sorts every open note, drafts the guide changes in `.claude/skill-updates/2026-12-16/`, the backlog additions and note statuses, and writes his questions; this chat hosts, checks against the files and commits. Branch `claude/skill-notes-review-431`; Astra's order, log and report in `D:/raptor-work/431-skill-review/`.
-- **Next:** Astra's run finishes → the host checks its dispositions and drafts against the log and the live guides → his questions in rounds of at most four → two blind readers of the drafts (a fresh Astra session, a fresh Opus) → his final approval → install → his "merge live".
-- **Rulings:** D4170 → How we work (rule sentence Astra's, D4037); the page's limit raised 52930 → 53000 for it (D3601). **Model:** Opus 5.5 hosting; Astra builds.
+### CHAT 431 — the skill-notes review of 16 Dec 26, all Astra's work (his D4170, spent), installed on his "approve. merge live" (D4174) — written 16 Dec 26 — verify before use
+- **Done:** 213 notes sorted by Astra (166 guide changes, 10 already covered, 30 backlog, 7 closed); 14 guides changed; read blind by a fresh Astra session and a fresh Opus (both REVISE; 32 of 33 findings fixed by Astra, the 33rd the host's — chats 434 and 407 told of the shared guides); installed; resolved notes moved whole to `.claude/skill-observations/archive/log-2026-12-16.md` (120, 122 open by D73; 1383 kept as the numbering anchor); backlog additions in `raptor-port/docs/superpowers/briefs/2026-12-16-skill-notes-review-backlog.md`, a dated pointer in each item. Holding folder deleted (git keeps it). Work files: `D:/raptor-work/431-skill-review/`.
+- **Left:** after the merge, D4174 is spent — mark and archive it at the next tidy. The two readers' and the fix round's finds are the tally's (D4122): Astra's read H1–H2, M1–M8; Opus's M1–M6.
+- **Rulings:** D4170–D4174 → How we work; D4172 also the recording rule. Limits raised: the general page 52930 → 53500, `record-decisions.md` 95 → 100 lines (D3601). **Model:** Opus 5.5 hosting; Astra built, read and fixed.
 <!-- /now -->
 
 <!-- now:claude/held-reviews-425 -->
@@ -35,7 +35,7 @@ the later merge keeps both (D78).
   - Fable, GitHub's machines in a public project: safe today; his PC's runner still registered while a second account can write (high, latent) and five safeguards → [REPO-PRIVATE]; **his answers, D4140:** the account is his IT side's, and the runner stays registered and stopped — leave it; the four other safeguards not yet put to him.
   - Opus, the test split ([CI-SPEED]): a dropped Leave War browser part goes unseen (medium), a future share split (low), an unlisted browser test file runs nowhere (low, proved by the host) → [TEST-DIET].
   - Opus, the guard's faster tests (`7077cbfdc0`): the landing tests no longer tell the right line from the first (low) — proved on a copy of the branch's tip with the fault put in; the set-up fix `D:/raptor-work/425/r4-host-patch.diff` → chat 420, which holds the branch.
-- **The score (D4122, D4125):** a row in the tally's §Model mix. **Rulings:** D4140 → How we work (rule lines Astra's). **Walk:** none — no app change. **Model:** Opus 5.5, high. **Next free:** chat 432 (426–430 kept for his prompts; 431 the skill-notes review, set by chat 431); ruling D4152 (D4170 chat 419's, D4160 chat 427's, D4170 chat 431's - renumbered from D4170 on chat 427's word; D4145 chat 421's; D4141–D4144 and D4146–D4150 chat 419's — told by each, 16 Dec 26).
+- **The score (D4122, D4125):** a row in the tally's §Model mix. **Rulings:** D4140 → How we work (rule lines Astra's). **Walk:** none — no app change. **Model:** Opus 5.5, high. **Next free:** chat 432 (426–430 kept for his prompts; 431 the skill-notes review, set by chat 431); ruling D4181 (D4151 and D4161–D4169 chat 433's, D4160 and D4180 chat 427's, D4170–D4179 chat 431's; D4145 chat 421's; D4141–D4144 and D4146–D4150 chat 419's — told by each, 16 Dec 26).
 <!-- /now -->
 
 

@@ -27,6 +27,9 @@ Load plan, review critically, execute all tasks, report when complete.
      (what it is missing). Read the state of any pull request it mentions.
    - If the work already landed, stop and say so instead of rebuilding it.
 3. Read plan file
+   Before Task 1, fill any missing review mark and record it. Give each task
+   a reason: yes if hard to undo or later tasks depend on it, no otherwise.
+   Missing never means no. Keep the final review (D4054, D4082).
 4. Review critically - identify any questions or concerns about the plan
 5. If concerns: Raise them with your human partner before starting
 6. If no concerns: Create todos for the plan items and proceed

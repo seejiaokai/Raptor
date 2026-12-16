@@ -9,6 +9,10 @@ tier that gates its step.** A step that does not apply to the tier is passed, sa
 find its heading or bold start (`grep -n '^## 6\.\|^\*\*7\.0 ' docs/bug-check-order.md`) and read from there to the
 next. Never from memory — the order changes.
 
+At the corresponding step open the local checks named in `.claude/skills/SUPERPOWERS-VENDORED.md`
+change 10: Plan and Start before the work, Delegate or Review at handoff, Test before tests, Diagnose
+on failure and Finish before reporting. Use the project rules for roles and approvals.
+
 ## The steps
 
 1. **It has fired** (`.claude/rules/bug-check.md`, the order §0a): a bug check, a test, a "make sure it works", a
@@ -38,6 +42,8 @@ next. Never from memory — the order changes.
    host combining the lists, whatever the risk (D2443), their brief naming the screen's job item, its plan and its
    `Look only` rows — a look-only choice is on no page, and is a scenario too (D3241, D3243) — open **§4** (who reads now, the finder wording, what is not a finding, "before a brief
    leaves").
+   Before building, open §6's saved-write and wait/reload checks where applicable. Put the required tables
+   in the builder's brief.
 7. **Build, then open the pull request into `main`** — GitHub's run is the gates while the repo is public (§5, D1086).
 8. **The roll-call** — open **§6**. **Its table** (WALK with a shared drawer, and FULL), with **§2a** opened whole
    (its table for the kind of work): name the thing; list every place the app draws it; three columns — does it SHOW,
@@ -46,7 +52,8 @@ next. Never from memory — the order changes.
    them a floating surface, a wording or one writer of a record, a navigating action (one row per opener), a changed
    quantity, a removed or replaced control, form, event or way out (its list sizes the check), a removed, renamed or
    moved selector (what scrolls among them), a writer's "nothing happened", a listener above its own component, a
-   component's second home, a storage writer, a skipped call, a dry-run save, a new kind of record, every reader of a
+   component's second home, competing paint states, replaced record addresses, immediate or deferred writers,
+   waiting and reloading across actors and orders, a skipped call, a dry-run save, a new kind of record, every reader of a
    changed input or setting (who counts as away, the settings a day keeps), a part drawn in several copies, a part
    drawn inside another surface by a different owner, a second answer to a question the app already answers.
 9. **The door check** (a new gesture or mode): every action the data allows → the control that does it, in every state
@@ -80,9 +87,9 @@ next. Never from memory — the order changes.
     assertion: search `docs/held-by-tests.md` for its file first — one the register names gets proved cover in the
     same change, or its rule's line goes back on its rulings page (§8, its point 9; D3306).
 17. **The reads, after the walk** (FULL, and any job that needs a code read) — open **§4** ("Who reads the finished code
-    now", the brief, "What to do with what they hand back") and **§4a**. §4's current arrangement wins: the fresh Opus
-    reader gets the same brief and the finished code, and has seen neither the walk's report nor another reader's (D790);
-    any evidence handed to a reader follows §4's blindness rules. Readers are asked for what is
+    now", the brief, "What to do with what they hand back") and **§4a**. Follow How we work §Models and readers.
+    Give the same brief and each reader's role. No walk report. Only medium-risk Opus sees both Astra reports (D4128).
+    Any evidence handed to a reader follows §4’s blindness rules. Readers are asked for what is
     missing; before the sheet goes to anyone, every test or file a "proved by" cell names is checked to exist (§9). **Whatever the tier:** a change that touches sign-in, who may do or see what, or what one
     person can see of another gets the security read too (§5, D1411).
 18. **Fix, then re-walk what the fixes touched** (§5: the re-walk, a fix is new code, the touched suite between rounds).
