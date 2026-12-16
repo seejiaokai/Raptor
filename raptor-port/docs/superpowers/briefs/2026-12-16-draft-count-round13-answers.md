@@ -49,3 +49,9 @@ until he has chosen.
     Tracker (inside the Tracker). Saves build and test work, no noticeable speed. Its side note — the history prints a
     person's current name, not the name at the time — is already filed for the database step ([DB-ONE-MASTER-FIXES],
     "history names", D1589); the host checked `engine/editlog.ts elogWho`.
+13. On R1 (before choosing A or B): *"fable do u have a better design for R1 that is more intuitive? Is there a way for
+    the app to register when the person scrolls and it registers that whatever they are seeing on their screen is seen?
+    Another question is, how do I make it intuitive to the person to know that I have to click this button to clear the
+    to new? We can use symbols, words, up to you."* — a fresh Fable designer asked; his "scroll marks it seen" question
+    reopens the standing rule that opening or reading marks nothing (D172 and the No hand-over button line) — not yet a
+    choice. The history question (12) is still unanswered.
