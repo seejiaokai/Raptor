@@ -56,6 +56,11 @@ export function withLater(error,later,letter,otherwise='INTERNAL'){
   failure.later=[...(error instanceof Refusal&&error.later||[]),...later]
   return failure
 }
+// A translation owns its code and account. Only a refusal can supply later failures.
+export function translated(error,code,letter){
+  const refusal=new Refusal(code,letter)
+  return error instanceof Refusal&&error.later?.length?withLater(refusal,error.later):refusal
+}
 export async function followedBy(step,finish,letter='A',otherwise){
   let value,primary,failed=false
   try {value=await step()} catch(error){primary=error;failed=true}

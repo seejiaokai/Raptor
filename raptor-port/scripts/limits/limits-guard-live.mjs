@@ -3,7 +3,7 @@
 // knows the approved forms. A host is necessary but never sufficient.
 import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
-import { after, withLater, followedBy, current, fingerprint, firstSettings, need, parseLimitsPrivate, Refusal } from './limits-lib.mjs'
+import { after, withLater, translated, followedBy, current, fingerprint, firstSettings, need, parseLimitsPrivate, Refusal } from './limits-lib.mjs'
 import { canonical } from './limits-privacy.mjs'
 import { pageRows, firstReads, rows, shape, vocabulary } from './limits-shapes.mjs'
 
@@ -140,7 +140,7 @@ export function difference(before,after,attempts,evidence,letter) {
 }
 
 export function complete(io) {
-  try{return parseLimitsPrivate(io.readPrivate())}catch{throw new Refusal('PRIVATE_INCOMPLETE')}
+  try{return parseLimitsPrivate(io.readPrivate())}catch(e){throw translated(e,'PRIVATE_INCOMPLETE')}
 }
 export const beforeKey=v=>fingerprint([v.PA_TENANT_ID,v.PA_ENVIRONMENT_ID,v.LT_C_OBJECT_ID])
 export function beforeRequired(io,letter) {
@@ -607,7 +607,7 @@ export function browserSource(io,profiles) {
         const result=await p.policy.environment(request,async()=>{
           try {
             await Promise.all([p.maker.waitForResponse(request.url),p.maker.goto(p.maker.url(),{waitUntil:'load'})])
-          } catch {throw new Refusal('FIRST_LOOK_FORM',letter)}
+          } catch(e) {throw translated(e,'FIRST_LOOK_FORM',letter)}
         })
         need(equal(before,await details(letter)),'ACCOUNT',letter)
         await p.guard.readStates()

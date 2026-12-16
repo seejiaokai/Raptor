@@ -687,3 +687,13 @@ test('K20 confirmation cannot outlive his card',async()=>{
   w.confirmKey=()=>{w.clock+=1800000;return true}
   await stopped(w,consoleRun(['signin'],w),'CARD')
 })
+
+test('6a16 a failed offline start retains the additional failure through both translations',async()=>{
+  const {Refusal}=await import('./limits-lib.mjs')
+  const w=await fixture()
+  w.effect=cmd=>{
+    if(cmd===modes.offline) throw Object.assign(new Refusal('TOOL'),{later:[new Refusal('INTERNAL','A')]})
+  }
+  await w.k.prepare()
+  assert.deepEqual(w.logs.slice(-2),['STOPPED RUNTIME_MISSING A 0 results/','FAILED INTERNAL A 0 results/'])
+})

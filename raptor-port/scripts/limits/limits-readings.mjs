@@ -2,7 +2,7 @@
 // Neither the key nor an instruction for the program goes over the connection.
 import { createHmac,randomBytes,timingSafeEqual } from 'node:crypto'
 import { isDeepStrictEqual as equal } from 'node:util'
-import { recordBinding,checkedInventory,current,fingerprint,groups,need,Refusal } from './limits-lib.mjs'
+import { recordBinding,checkedInventory,current,fingerprint,groups,need,Refusal,translated } from './limits-lib.mjs'
 
 export const lifetime=30*60*1000
 export const loopback='127.0.0.1'
@@ -80,7 +80,7 @@ function inventory(inventoryData) {
     for(const set of Object.values(inventoryData)) need(Array.isArray(set)&&set.every(row=>
       Object.entries(row).every(([k,v])=>allowed.includes(k)&&['string','number','boolean'].includes(typeof v))),altered)
     return checkedInventory(inventoryData)
-  } catch {throw new Refusal(altered)}
+  } catch(e) {throw translated(e,altered)}
 }
 export function answer(io,s,q,sent,reply) {
   const fields=['id','kind','nonce']

@@ -1201,6 +1201,24 @@ test('6a13 reject native process members on any receiver, remote exports and sta
     assert.deepEqual(checkNonDriver('serverTime('+arg+')'),[1])
 })
 
+test('6a16 a sign-in stop after a possible approval click is a failed confirmation',async()=>{
+  const {Refusal}=await import('./limits-lib.mjs')
+  const w=await browser()
+  await assert.rejects(w.g.approveConnection(w.page,()=>{
+    throw Object.assign(new Refusal('DATA_SIGNIN_NEEDED','A'),{status:'STOPPED'})
+  }),e=>{
+    assert.equal(e.code,'DATA_SIGNIN_NEEDED')
+    assert.equal(e.letter,'A')
+    assert.equal(e.connectionUnconfirmed,true)
+    assert.match(w.g.message(),/The connection could not be confirmed/)
+    const entry=w.store.get('ledger').at(-1)
+    assert.equal(entry.kind,'connection')
+    assert.equal(entry.unconfirmed,true)
+    assert.equal(e.status,'FAILED')
+    return true
+  })
+})
+
 test('6a15 approval refusal survives a failed inventory and remains owed',async()=>{
   const {Refusal}=await import('./limits-lib.mjs')
   const w=await browser()

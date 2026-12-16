@@ -537,3 +537,28 @@ test('6a15 an empty session reports a failed closing receipt too',async t=>{
   assert.equal(await service.close(),'NO_READING')
   assert.equal(service.later?.[0].code,'INTERNAL')
 })
+
+test('6a16 the reading session keeps the failed request check through both account translations',async t=>{
+  const {Refusal}=await import('./limits-lib.mjs')
+  const w=await boxed(t),service=await w.open()
+  Object.defineProperty(w.b.view,'settled',{enumerable:true,get(){
+    throw Object.assign(new Refusal('FORM','B'),{later:[new Refusal('REQUEST_UNCERTAIN','C')]})
+  }})
+  await stop(w,'ACCOUNT')
+  assert.equal(await service.closed,'ACCOUNT')
+  assert.deepEqual(service.later.map(e=>[e.code,e.letter]),[['REQUEST_UNCERTAIN','C']])
+})
+
+test('6a16 reading gate translation keeps a second failure',async t=>{
+  const {Refusal}=await import('./limits-lib.mjs')
+  const w=await boxed(t),get=w.store.get.bind(w.store)
+  w.store.get=key=>{
+    if(key==='gate') throw Object.assign(new Refusal('PRIVATE'),{later:[new Refusal('INTERNAL','B')]})
+    return get(key)
+  }
+  await assert.rejects(w.b.open(),e=>{
+    assert.equal(e.code,'READINGS_ONLY')
+    assert.equal(e.later?.[0].letter,'B')
+    return true
+  })
+})

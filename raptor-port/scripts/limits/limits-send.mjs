@@ -3,7 +3,7 @@
 // is no default to the hosting folder.
 import {joined,publishPath,removalReady,requireSend} from './limits-acting.mjs'
 import {consume} from './limits-live.mjs'
-import {after as follow,followedBy,recordBinding,pagePin} from './limits-lib.mjs'
+import {after as follow,followedBy,translated,recordBinding,pagePin} from './limits-lib.mjs'
 import {connections,flowEntry} from './limits-flows.mjs'
 import { isDeepStrictEqual as equal } from 'node:util'
 import { win32 as path } from 'node:path'
@@ -94,7 +94,7 @@ function folders(folderIO) {
 
 function hosting(io,v) {
   let id
-  try { id = io.readHostingId() } catch { throw new Refusal('HOSTING_MISMATCH') }
+  try { id = io.readHostingId() } catch(e) { throw translated(e,'HOSTING_MISMATCH') }
   need(typeof id === 'string' && id.toLowerCase() === v.LT_HOSTING_APP_ID.toLowerCase(),'HOSTING_MISMATCH')
 }
 
@@ -419,7 +419,7 @@ function toolArgs({ op,arg },targetPins) {
 async function prepare(tools,pins,paths) {
   const v = pins.values
   let raw
-  try { raw = await tools.discover(discoveryUrl(signinDomain(v))) } catch { raw = null }
+  try { raw = await tools.discover(discoveryUrl(signinDomain(v))) } catch(e) { throw translated(e,'DISCOVERY') }
   need(checkDiscovery(raw,v).ok,'DISCOVERY')
   const found = await tools.locate()
   for (const candidate of found.split(/\r?\n/).filter(Boolean)) {
@@ -440,7 +440,7 @@ async function prepare(tools,pins,paths) {
       const words = await call(['auth','status'])
       need([json,words].every(r => r.status === 0 && !r.timedOut && !r.stderr?.trim()),'ACCOUNT','A')
       checkAuthStrong(json.stdout,words.stdout,v)
-    } catch { throw new Refusal('ACCOUNT','A') }
+    } catch(e) { throw translated(e,'ACCOUNT','A') }
   }
   return { call,account }
 }
@@ -491,23 +491,26 @@ async function send(io,ctx,tool,args) {
   let reply, error, raw, tree
   try { reply = await tool.call(args) } catch (e) { error = e }
   const {later,letter}=ctx
+  if(error instanceof Refusal&&error.later) later.push(...error.later)
   const postcondition=step=>follow(step,letter,later)
   // A timeout already has an outcome. Still check each independent source.
   if(await postcondition(()=>{
-    try { verifyBuild(io,ctx) } catch { throw new Refusal(moved) }
+    try { verifyBuild(io,ctx) } catch(e) { throw translated(e,moved) }
   }) && ctx.journal) await postcondition(()=>io.store.put('journal',{...ctx.journal,changedBuild:true}))
   await postcondition(()=>tool.account())
   const configError=await postcondition(()=>{
-    try { raw=io.config() } catch { throw new Refusal(change) }
+    try { raw=io.config() } catch(e) { throw translated(e,change) }
   })
-  await postcondition(()=>{
-    try { tree=io.git() } catch { throw new Refusal(moved) }
+  const treeError=await postcondition(()=>{
+    try { tree=io.git() } catch(e) { throw translated(e,moved) }
     need(tree.local && tree.head===ctx.head,moved)
     if(!configError) need(equal(configOf(tree.files),raw),change)
   })
+  // A failed note cannot change the verified reply, but still bars fallback.
+  const verified=!configError&&!treeError
   await postcondition(()=>io.save(privateNote(error ? error.message : JSON.stringify(reply),ctx.privateValues)))
   if(reply?.status===0&&!reply.timedOut&&later.length) throw later.shift()
-  return {raw,tree,reply}
+  return {raw,tree,reply,verified}
 }
 
 async function execute(io,cmd,ctx) {
@@ -543,7 +546,7 @@ async function execute(io,cmd,ctx) {
   let apps
   try { apps = appList(await io.apps()) }
   catch (e) {
-    if (op === 'reconcile') throw new Refusal(outstanding)
+    if (op === 'reconcile') throw translated(e,outstanding)
     throw e
   }
   if (op === 'reconcile') {
@@ -647,7 +650,7 @@ async function execute(io,cmd,ctx) {
       try {
         need(proof.commit === s.approved.commit,'VERIFY_FAILED')
         checkPairing(pins,'A',s.pin,proof)
-      } catch { throw new Refusal('VERIFY_FAILED') }
+      } catch(e) { throw translated(e,'VERIFY_FAILED') }
       s.verified = s.published
       io.store.put('state',s)
     }
@@ -684,10 +687,12 @@ async function execute(io,cmd,ctx) {
     if (first && reply?.refusedBeforeCreation === true && !reply.timedOut) {
       if(!ctx.later.length) await follow(()=>io.store.put('journal',{ ...journal,refused:true }),ctx.letter,ctx.later)
     }
-    if (!ctx.later.length && addition && reply?.requiresApp === true && !reply.timedOut && !s.added.length && !s.pin
+    if (sent.verified && addition && reply?.requiresApp === true && !reply.timedOut && !s.added.length && !s.pin
       && result === raw && hashFiles(after.files) === s.tree && after.clean) {
-      s.requiresApp = true
-      await follow(()=>io.store.put('state',s),ctx.letter,ctx.later)
+      if(!ctx.later.length) {
+        s.requiresApp = true
+        await follow(()=>io.store.put('state',s),ctx.letter,ctx.later)
+      }
       throw new Refusal('APP_REQUIRED')
     }
     throw new Refusal('SEND_FAILED')

@@ -3,7 +3,7 @@
 // from the browser so abandoning requires neither settings nor a network.
 import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
-import { after,withLater,recordBinding,recordData,recordMaker,need,digest,fingerprint,Refusal,firstSettings,current,tables } from './limits-lib.mjs'
+import { after,withLater,translated,recordBinding,recordData,recordMaker,need,digest,fingerprint,Refusal,firstSettings,current,tables } from './limits-lib.mjs'
 import { rows,shape,matchRequest,pageRows } from './limits-shapes.mjs'
 import { approvedList,beforeKey,beforeRequired,complete,hostKind,browserSource,readPolicy } from './limits-guard-live.mjs'
 import { evidence } from './limits-privacy.mjs'
@@ -15,11 +15,12 @@ export const questionDigest=['5a7da676de0d1216','50c172743064b8af','c1a7eff8cbcd
 const lettering={A:'the documented interface',B:'clicking'}
 const kinds=['roles','flows','removal']
 function answer(io) {
+  let cause
   const getRoute=()=>{
-    try {return io.store.get('route')} catch {return {contradiction:true}}
+    try {return io.store.get('route')} catch(error) {cause=error;return {contradiction:true}}
   }
   const routeRecord=getRoute()
-  if(routeRecord?.contradiction) return {contradiction:true}
+  if(routeRecord?.contradiction) return {contradiction:true,error:cause}
   if(!routeRecord) return {}
   const q=routeRecord.question,replyChoice=routeRecord.his_answer
   const literal=replyChoice?.literal
@@ -38,7 +39,7 @@ const flowChange=op=>['make flow','edit flow','switch on'].includes(op)
 export function routeGate(io,op,target) {
   const gate=answer(io)
   if(gate.contradiction) {
-    const error=new Refusal('ROUTE_CLOSED')
+    const error=translated(gate.error,'ROUTE_CLOSED')
     error.line='ROUTE_CLOSED — the route record is incomplete or contradicts the answer.'
     throw error
   }
@@ -338,7 +339,7 @@ export function liveReads(source) {
     return store.lock(async()=>{
       need(established&&!store.get('cBefore')&&!store.get('pins'),'C_BEFORE_RECORD','C')
       let v
-      try {v=complete(io)}catch{throw new Refusal('C_BEFORE_RECORD','C')}
+      try {v=complete(io)}catch(e){throw translated(e,'C_BEFORE_RECORD','C')}
       await session('A')
       const people=await databaseUsers()
       need(!people.some(p=>p.directory===v.LT_C_OBJECT_ID.toLowerCase()||
@@ -475,7 +476,7 @@ export function liveReads(source) {
         need(found.length===1,'RIGHTS_INCOMPLETE',actor)
         const id=found.at(0).PrivilegeId
         const answer=await read('RetrieveUserPrivilegeByPrivilegeId',{letter:actor,table,right}).catch(error=>{
-          if(['FORM','REQUEST','NOT_ON_READ_LIST'].includes(error.code)) throw new Refusal('RIGHTS_INCOMPLETE',actor)
+          if(['FORM','REQUEST','NOT_ON_READ_LIST'].includes(error.code)) throw translated(error,'RIGHTS_INCOMPLETE',actor)
           throw error
         })
         const depth=effectiveDepth(answer,id,actor)
@@ -609,11 +610,10 @@ export async function abandonLocal(io) {
       if(!['A','B','C'].includes(letter)){refused??=new Refusal('NOT_MADE_HERE');continue}
       const failure=await after(()=>{
         if(disk.list().includes(letter)) disk.remove(letter)
-      },letter)
+      },letter,refused?later:undefined)
       if(!failure) continue
       if(!refused&&failure.code!=='NOT_MADE_HERE') throw failure.cause
-      if(refused) later.push(failure)
-      else refused=failure
+      if(!refused) refused=withLater(failure.cause,[],letter)
       if(failure.code!=='NOT_MADE_HERE') break
     }
     const listing=await after(()=>{
@@ -623,8 +623,8 @@ export async function abandonLocal(io) {
         need(left.every(x=>entries.includes(x)),'NOT_MADE_HERE')
         need(!left.length,'REMOVAL_INTERRUPTED',left.at(0))
       }
-    })
-    if(refused) throw withLater(refused,listing?[...later,listing]:later)
+    },'A',refused?later:undefined)
+    if(refused) throw withLater(refused,later)
     if(listing) throw listing.cause
     return {status:'DONE',line:reasons.length?'Local profiles removed. Clean-up owed for '+reasons.join(', ')+'.':
       'Local profiles removed. Nothing made yet.'}
@@ -962,8 +962,9 @@ async function command(argv) {
     return completed
   } catch(error) {
     refused=true
-    if(op==='round'&&error instanceof Refusal) {
-      // A refusal before the driver starts still leads the round's output.
+    if(op==='round') {
+      // Keep the startup outcome first, without trusting an unexpected error's fields.
+      if(!(error instanceof Refusal)) error=new Refusal('INTERNAL','A')
       const failure=new Refusal(error.code,error.letter)
       failure.status=error.status
       failure.line=error.line

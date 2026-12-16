@@ -11,7 +11,7 @@ import { parseAst } from 'rolldown/parseAst'
 import { permissionTable } from './limits-perms.mjs'
 import { authorizedFlow, flowsOff } from './limits-flows.mjs'
 import { GUID } from '../pa-publish-lib.mjs'
-import { after,followedBy,withLater,checkPairing, current, fingerprint, need, Refusal, recordBinding, tables, parseLimitsPrivate, gateOf,
+import { after,followedBy,withLater,translated,checkPairing, current, fingerprint, need, Refusal, recordBinding, tables, parseLimitsPrivate, gateOf,
   connectionId,groups,kinds,same,checkedInventory,remember,recordLocal,installPending } from './limits-lib.mjs'
 import { recorder, tries, canonical } from './limits-privacy.mjs'
 import { limitedLeave, hostKind, states, difference } from './limits-guard-live.mjs'
@@ -167,7 +167,7 @@ function localFolder(io,value,resolve=true) {
       need(path.relative(real,other)!==''&&!inside(real,other)&&!inside(other,real),'TARGET')
     }
     return real
-  } catch {throw new Refusal('TARGET')}
+  } catch(e) {throw translated(e,'TARGET')}
 }
 export async function openProfile(io,letter,folder) {
   need(!('standIn' in io),'BINDING_MISMATCH',letter)
@@ -327,16 +327,16 @@ async function requireLock(store){
   catch(e){if(e.code==='LOCKED') return; throw e}
   throw new Refusal('NO_LOCK')
 }
-function boxGate(io){
+function boxGate(io,code){
   try {return gateOf(io).laterCalls==='box-each-call'}
-  catch {return false}
+  catch(e) {throw translated(e,code)}
 }
 async function serve(io,read,release){
   const {store}=io
   return store.lock(async()=>{
     need(store.get('installation')?.status!=='started','INSTALL_OUTSTANDING')
     const approval=store.get('approval'),look=store.get('look')
-    need(boxGate(io)&&approval?.token&&approval.used===false&&io.sitting&&look?.passed,'READINGS_ONLY')
+    need(boxGate(io,'READINGS_ONLY')&&approval?.token&&approval.used===false&&io.sitting&&look?.passed,'READINGS_ONLY')
     // OS-picked ports don't exclude a second listener for this folder.
     // Check the active session under the lock even if the approval changed.
     const previous=store.get('readings')
@@ -388,7 +388,7 @@ async function serve(io,read,release){
       need(equal(store.get('readings'),s),'READING_FOREIGN')
       const a=store.get('approval'),j=store.get('installation')
       match(io,s,a?.token,store.get('look')?.folder??j?.folder)
-      need(boxGate(io)&&a.used===(index!==0)&&
+      need(boxGate(io,'READING_FOREIGN')&&a.used===(index!==0)&&
         (index===0?j?.status!=='started':j?.status==='started'&&j.token===s.token&&recordBinding(j)===recordBinding(s)),'READING_FOREIGN')
     }
     async function respond(peer){
@@ -502,7 +502,11 @@ function createGuard(io,letter,policy) {
     address(page.url(),true)
     let s
     try { s=await io.observe(letter,whichPage(io,letter,page)) }
-    catch(e) { interrupt(); if(e.code==='DATA_SIGNIN_NEEDED') throw e; throw new Refusal('ACCOUNT',letter) }
+    catch(e) {
+      interrupt()
+      if(e?.code==='DATA_SIGNIN_NEEDED') throw e
+      throw translated(e,'ACCOUNT',letter)
+    }
     const a=pins.accounts[letter],d=pins.destination
     if(!(s?.settled===true && s.profile===letter && s.directory===a.directory && s.control===a.directory &&
       s.tenant===d.tenant && s.environment===d.environment && s.organisation===d.organisation &&
@@ -531,7 +535,7 @@ function createGuard(io,letter,policy) {
         try {
           need(epoch===opening&&readingOnly,'ACCOUNT')
           await inspect(page)
-        } catch {throw new Refusal('ACCOUNT',letter)}
+        } catch(e) {throw translated(e,'ACCOUNT',letter)}
       }
       await account()
       const result=await (kind==='tables'?io.readTables():io.list())
@@ -641,7 +645,7 @@ function createGuard(io,letter,policy) {
         },letter,'CONNECTION')
       } catch(error) {
         const e=withLater(error,[],letter,'CONNECTION')
-        e.status??='FAILED'
+        e.status='FAILED'
         message='The connection could not be confirmed. Stop and tell the owner.'
         e.connectionUnconfirmed=true
         throw e
@@ -1171,7 +1175,7 @@ function createGuard(io,letter,policy) {
             ...(t.try==='C4'?{creator:letter}:{})})))
         }
       }
-      let recorded=false
+      let recording='pending'
       try {
         if(capturing) {
           const record=await fn()
@@ -1189,8 +1193,9 @@ function createGuard(io,letter,policy) {
         }
         need(task.sent && task.finished,'REQUEST')
         await inspect(page)
-        recorded=true
+        recording='started'
         await recordChanges()
+        recording='done'
         if(guarded&&!t.dropReplyOnce) {
           need(reply?.success===!!task.success,'FORM')
           if(t.try==='C1'&&op==='change') reply={...reply,replyAt:task.replyAt}
@@ -1208,7 +1213,9 @@ function createGuard(io,letter,policy) {
         return reply
       } catch(error) {
         if(!task.sent) throw error
-        const later=error instanceof Refusal&&error.later?[...error.later]:[]
+        const later=[]
+        if(recording==='started') after(()=>{throw error},letter,later)
+        else if(error instanceof Refusal&&error.later) later.push(...error.later)
         if(task.refused&&task.error==='ROUTE_NO_SWITCH') {
           let unchanged=false
           await after(async()=>{
@@ -1227,8 +1234,8 @@ function createGuard(io,letter,policy) {
           // An ambiguous inventory is not evidence of a refusal.
         }
         const failure=new Refusal('SENT_UNCONFIRMED',letter)
-        failure.later=later
-        if(!recorded) await after(recordChanges,letter,failure.later)
+        if(recording==='pending') await after(recordChanges,letter,later)
+        failure.later=later.filter(f=>f.code!==failure.code||f.letter!==letter)
         failure.cause=error
         failure.status='FAILED'
         throw failure
@@ -1356,7 +1363,7 @@ export async function removeMade(io) {
         try {await io.remove(op,structuredClone(item),ticket)}
         catch(e) {
           if(e instanceof Refusal&&['DATA_SIGNIN_NEEDED','ROUTE_NO_SWITCH','ROUTE_CLOSED','SENT_UNCONFIRMED'].includes(e.code)) throw e
-          throw new Refusal('REMOVAL_INTERRUPTED',e.letter??account)
+          throw translated(e,'REMOVAL_INTERRUPTED',e?.letter??account)
         }
         finally {removalSteps.delete(ticket)}
       }

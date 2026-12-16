@@ -7,7 +7,7 @@ import { readdirSync, readFileSync, lstatSync, realpathSync, writeFileSync, mkdi
 import { isDeepStrictEqual as equal } from 'node:util'
 import { isInside } from '../pa-publish-lib.mjs'
 import { GUID } from '../pa-publish-lib.mjs'
-import { digest, fingerprint, need } from './limits-lib.mjs'
+import { digest, fingerprint, need, translated } from './limits-lib.mjs'
 
 const switches={
   DOTNET_GENERATE_ASPNET_CERTIFICATE:'false',DOTNET_ADD_GLOBAL_TOOLS_TO_PATH:'false',
@@ -152,7 +152,7 @@ export function windowsRead(args,run=spawnSync,values) {
   try {
     result=run(path.join(process.env.SystemRoot,'System32','dsregcmd.exe'),[word],
       {shell:false,windowsHide:true,encoding:'utf8',timeout:15000})
-  } catch {need(false,code)}
+  } catch(e) {throw translated(e,code)}
   need(result&&!result.error&&result.status===0&&!result.stderr&&typeof result.stdout==='string',code)
   return word==='/status'?result.stdout:listed(result.stdout,values)
 }

@@ -27,7 +27,9 @@ const codes = new Set(`
 `.trim().split(/\s+/))
 const number = n => Number.isSafeInteger(n) && n >= 0
 const account = a => ['A','B','C'].includes(a)
-export function outcome(status,code,letter = 'A',count = 0,extra = false) {
+export function outcome(status,code,letter = 'A',count,extra = false) {
+  const counted=count!==undefined
+  if(!counted) count=0
   if(extra){
     if(!account(letter)) letter='A'
     if(!codes.has(code)) code='INTERNAL'
@@ -35,7 +37,7 @@ export function outcome(status,code,letter = 'A',count = 0,extra = false) {
   if (!['DONE','STOPPED','FAILED'].includes(status) || !codes.has(code) || !account(letter) || !number(count)) {
     return 'FAILED INTERNAL A 0 results/'
   }
-  if(!extra&&code==='DATA_SIGNIN_NEEDED') return status+' '+code+' '+letter+' — run the same command with --signin.'
+  if(!extra&&code==='DATA_SIGNIN_NEEDED') return status+' '+code+' '+letter+(counted?' '+count:'')+' — run the same command with --signin.'
   return [status,code,letter,count,'results/'].join(' ')
 }
 

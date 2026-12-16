@@ -382,3 +382,39 @@ test('6a15 timeout survives note and ledger failures',async()=>{
   assert.equal(w.store.get('journal').status,'started')
   assert.equal(w.logs.filter(l=>l.startsWith('FAILED INTERNAL A ')).length,3)
 })
+
+for(const [source,code] of [['readHostingId','HOSTING_MISMATCH'],['discover','DISCOVERY'],['run','ACCOUNT']])
+  test('6a16 '+source+' keeps added failures in the printed refusal',async()=>{
+    const {Refusal,followedBy}=await import('./limits-lib.mjs')
+    const w=await staged()
+    const error=await followedBy(()=>{throw new Refusal('FORM','B')},
+      ()=>{throw new Refusal('REQUEST_UNCERTAIN','C')}).catch(e=>e)
+    w[source]=()=>{throw error}
+    await w.command(...first)
+    assert.deepEqual(w.logs,['STOPPED '+code+' A 0 results/','FAILED REQUEST_UNCERTAIN C 0 results/'])
+    assert.equal(w.sends.length,0)
+  })
+
+test('6a16 route record failure keeps its notice and request check',async()=>{
+  const {routeGate}=await import('./limits-live.mjs')
+  const {Refusal}=await import('./limits-lib.mjs')
+  const store={get(){throw Object.assign(new Refusal('PRIVATE'),{later:[new Refusal('INTERNAL','B')]})}}
+  assert.throws(()=>routeGate({store}),e=>{
+    assert.equal(e.code,'ROUTE_CLOSED')
+    assert.match(e.line,/route record/)
+    assert.equal(e.later?.[0].letter,'B')
+    return true
+  })
+})
+
+test('6a16 Windows status translation keeps a second failure',async()=>{
+  const {windowsRead}=await import('./limits-kit-files.mjs')
+  const {Refusal}=await import('./limits-lib.mjs')
+  assert.throws(()=>windowsRead(['/status'],()=>{
+    throw Object.assign(new Refusal('TOOL'),{later:[new Refusal('INTERNAL','A')]})
+  }),e=>{
+    assert.equal(e.code,'WINDOWS_DEFAULT_CHANGED')
+    assert.equal(e.later?.[0].code,'INTERNAL')
+    return true
+  })
+})

@@ -11,7 +11,7 @@ import { createConnection } from 'node:net'
 import { answer,channel,fresh as freshSession,lifetime,loopback,match,question,signed,verify } from './limits-readings.mjs'
 import { randomUUID } from 'node:crypto'
 import { checkDiscovery, discoveryUrl, signinDomain } from '../pa-publish-lib.mjs'
-import { after,followedBy,recordBinding, recordData, current, digest, fingerprint, need, Refusal, tables, gateOf, checkedInventory, remember, recordLocal, installPending } from './limits-lib.mjs'
+import { after,followedBy,translated,recordBinding, recordData, current, digest, fingerprint, need, Refusal, tables, gateOf, checkedInventory, remember, recordLocal, installPending } from './limits-lib.mjs'
 import { outcome, privateNote, sweep, canonical } from './limits-privacy.mjs'
 import { rootOf, readZones, feedFor, checkLock, settings, checkSettings } from './limits-kit-files.mjs'
 export { settings, checkSettings, runDirect } from './limits-kit-files.mjs'
@@ -73,7 +73,7 @@ function windows(io) {
     }
     need(seen.size===3,code)
     return fingerprint(device)
-  } catch { throw new Refusal(code) }
+  } catch(e) { throw translated(e,code) }
 }
 function argsFor(op,pins,toolSpec,box) {
   const a=pins.accounts.A
@@ -377,11 +377,11 @@ function wrapper(io,terminal) {
     }
     state.started=true
     let result,after,error,actual
-    try { result=await direct(args) } catch { error=new Refusal(make?'INSTALL_INTERRUPTED':'TOOL') }
+    try { result=await direct(args) } catch(e) { error=translated(e,make?'INSTALL_INTERRUPTED':'TOOL') }
     if(result?.timedOut) error=new Refusal('TOOL')
     else if(op==='offline' && (error||result?.status!==0)) {
       state.started=false
-      error=new Refusal('RUNTIME_MISSING')
+      error=translated(error,'RUNTIME_MISSING')
     } else if(!error) {
       try { checkOutput(result,pins,s,op,!get('installation')&&!launch) }
       catch(e) { error=e }
@@ -403,7 +403,7 @@ function wrapper(io,terminal) {
           try {
             after=await state.readings.ask('after')
             actual=await state.readings.ask('tables')
-          } catch { throw new Refusal('AFTER_READING') }
+          } catch(e) { throw translated(e,'AFTER_READING') }
         } else after=await live()
       })
       if(after) await state.follow(()=>put('after',after))
