@@ -4,10 +4,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
-import { isAbsolute, join } from 'node:path'
+import { isAbsolute, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { listingPrefix } from './pw-config-reporter.mjs'
-import { planParts, parsePart, fileFilter, filesOfReport, readTimes, SPLIT_BY_TIME } from './e2e-parts.mjs'
+import { planParts, parsePart, fileFilter, filesOfReport, listedFiles, readTimes, SPLIT_BY_TIME } from './e2e-parts.mjs'
 
 const names = (parts) => parts.map((p) => p.files)
 
@@ -65,8 +65,17 @@ test('the filter names one file and no other: its dots escaped, after a separato
 })
 
 test('the files of a report are read from every nested suite, once each', () => {
-  const report = { suites: [{ file: 'a.spec.ts', specs: [{ file: 'a.spec.ts' }, { file: 'a.spec.ts' }], suites: [{ specs: [{ file: 'b.spec.ts' }], suites: [] }] }] }
+  const report = { suites: [
+    { file: 'a.spec.ts', specs: [{ file: 'a.spec.ts' }, { file: 'a.spec.ts' }], suites: [{ specs: [{ file: 'b.spec.ts' }], suites: [] }] },
+    { file: 'b.spec.ts', specs: [], suites: [{ specs: [{ file: 'b.spec.ts' }], suites: [] }] },
+  ] }
   assert.deepEqual(filesOfReport(report), ['a.spec.ts', 'b.spec.ts'])
+  report.suites.push(
+    { file: 'sub\\shared.spec.ts', suites: [{ file: 'app.ts', suites: [{ specs: [{ file: 'app.ts' }] }] }] },
+    { file: 'empty.spec.ts', specs: [], suites: [{ specs: [] }] },
+  )
+  assert.deepEqual(filesOfReport(report), ['a.spec.ts', 'b.spec.ts', 'sub/shared.spec.ts'])
+  assert.throws(() => filesOfReport({ suites: [{ specs: [{ file: 'app.ts' }] }] }), /file suite/)
 })
 
 test('the times file holds every project split by time, each file a time in milliseconds', () => {
@@ -232,6 +241,7 @@ export function commandsPassSplit(yml) {
       if (start < 0 || start !== steps.lastIndexOf(expected[0])) throw new Error('expected one ' + expected[0].trim())
       const next = steps.findIndex((line, i) => i > start && line.startsWith('      - '))
       const actual = steps.slice(start, next < 0 ? undefined : next)
+      while (actual.length && !actual.at(-1).trim()) actual.pop()
       if (actual.length !== expected.length || expected.some((line, i) => line !== actual[i])) {
         problems.push(job + ': ' + pinMessage)
       }
@@ -250,10 +260,17 @@ export function isBrowserTestFile(name) {
   return /\.(test|spec)\.[cm]?[jt]sx?$/i.test(name)
 }
 
-function specFiles() {
+const browserHelpers = new Set([join(e2e, 'app.ts')])
+
+function needsBrowserProject(file) {
+  return isBrowserTestFile(file) || (/\.[cm]?[jt]sx?$/i.test(file) && !browserHelpers.has(file))
+}
+
+function browserFiles() {
   return readdirSync(e2e, { recursive: true, withFileTypes: true })
-    .filter(entry => entry.isFile() && isBrowserTestFile(entry.name))
+    .filter(entry => entry.isFile())
     .map(entry => join(entry.parentPath, entry.name))
+    .filter(needsBrowserProject)
 }
 
 function browserProjects(report, ci) {
@@ -274,7 +291,7 @@ function browserProjects(report, ci) {
     assert.deepEqual(project.testIgnore, [], name + ': unexpected testIgnore')
     assert.equal(project.testDir, e2e, name + ': unexpected testDir')
     assert.ok(Array.isArray(files) && files.every(file => isAbsolute(file)), name + ': invalid file list')
-    return { name, files: new Set(files) }
+    return { name, files: new Set(files), helperOnly: project.helperOnly }
   })
 }
 
@@ -299,6 +316,14 @@ function readListing(stdout) {
   const lines = stdout.split(/\r?\n/).filter(line => line.startsWith(listingPrefix))
   assert.equal(lines.length, 1, 'expected exactly one ' + listingPrefix + 'line')
   return JSON.parse(lines[0].slice(listingPrefix.length))
+}
+
+// The guard tolerates config logs before Playwright's JSON report. The planner
+// commands keep their strict JSON input. Both use listedFiles for the inventory.
+function readPlannerReport(stdout) {
+  const start = stdout.search(/^\{\s*"config"\s*:/m)
+  assert.notEqual(start, -1, 'missing Playwright JSON report')
+  return JSON.parse(stdout.slice(start))
 }
 
 // In playwright/lib/runner/index.js, runAllTestsWithConfig's listMode runs
@@ -341,27 +366,62 @@ function unitProjectNames(projects, diskFiles) {
 
 // Resolve the actual test-mode config without starting a test run. Keep
 // Vite's handles in a child, with a deadline even if a plugin fails to close.
-function vitestProjects() {
+function vitestProjects(legs) {
   const script = `
+    import assert from 'node:assert/strict'
     import { relative, sep } from 'node:path'
     import { createVitest } from 'vitest/node'
-    const vitest = await createVitest('test', { watch: false, run: false })
-    try {
-      const specs = await vitest.globTestSpecifications()
-      const projects = vitest.projects.map(project => ({
+    const legs = JSON.parse(process.argv[1])
+    const fileOf = spec => relative(process.cwd(), spec.moduleId).split(sep).join('/')
+
+    // vitest/dist/chunks/cli-api.BK8pd4xc.js:13445,11430–11432,11485–11498:
+    // the run filters the glob by changed/related sources before sequencing.
+    async function inspect(options, read) {
+      const vitest = await createVitest('test', { watch: false, run: false, ...options })
+      try {
+        for (const { config } of [vitest, ...vitest.projects]) {
+          assert.ok(!config.related, 'unexpected Vitest related filter')
+          assert.ok(!config.changed, 'unexpected Vitest changed filter')
+        }
+        return await read(vitest, await vitest.getRelevantTestSpecifications())
+      } finally {
+        await vitest.close()
+      }
+    }
+
+    const projects = await inspect({}, (vitest, specs) =>
+      vitest.projects.map(project => ({
         name: project.name,
         testNamePattern: project.config.testNamePattern ?? vitest.config.testNamePattern ?? null,
-        files: specs.filter(spec => spec.project === project)
-          .map(spec => relative(process.cwd(), spec.moduleId).split(sep).join('/')),
+        files: specs.filter(spec => spec.project === project).map(fileOf),
       }))
-      console.log('${listingPrefix}' + JSON.stringify(projects, (_, value) => value instanceof RegExp ? String(value) : value))
-    } finally {
-      await vitest.close()
+    )
+
+    // Each job starts with its own --project and optional --shard=k/n.
+    // coverage.DM_a_rWm.js:208–219 resolves k/n. cli-api.BK8pd4xc.js:3615–3626
+    // constructs the configured sequencer, shards a copy, then sorts even on a bare leg.
+    for (const { name, files } of projects) {
+      const group = legs.filter(leg => leg.project === name)
+      assert.ok(group.length, name + ': no leg is listed')
+      const assigned = []
+      for (const { kind, k, n } of group) {
+        const options = { project: [name] }
+        if (kind === 'shard') options.shard = k + '/' + n
+        await inspect(options, async (vitest, specs) => {
+          const sequencer = new vitest.config.sequence.sequencer(vitest)
+          const share = vitest.config.shard ? await sequencer.shard([...specs]) : specs
+          const sorted = await sequencer.sort(share)
+          assert.ok(sorted.length, name + ': empty unit share ' + k + '/' + n)
+          assigned.push(...sorted.map(fileOf))
+        })
+      }
+      assert.deepEqual(assigned.sort(), [...files].sort(), name + ': unit shares must run each file exactly once')
     }
+    console.log('${listingPrefix}' + JSON.stringify(projects, (_, value) => value instanceof RegExp ? String(value) : value))
   `
   // prepareVitest sets these before createVitest (node_modules/vitest/dist/chunks/cli-api.BK8pd4xc.js:14581–14583).
   const env = { ...process.env, TEST: 'true', VITEST: 'true', NODE_ENV: process.env.NODE_ENV ?? 'test' }
-  const stdout = execFileSync(process.execPath, ['--input-type=module', '-e', script],
+  const stdout = execFileSync(process.execPath, ['--input-type=module', '-e', script, JSON.stringify(legs)],
     { cwd: port, env, encoding: 'utf8', stdio: 'pipe', timeout: 60_000 })
   return unitProjectNames(readListing(stdout), unitFiles())
 }
@@ -406,6 +466,9 @@ test('each child must report exactly once even when the config logs other lines'
   const line = 'E2E-GUARD-JSON ["a"]\n'
   assert.deepEqual(readListing('Preparing config\r\n' + line + 'Finished\n'), ['a'])
   for (const bad of ['[]', line + line, 'E2E-GUARD-JSON unreadable']) assert.throws(() => readListing(bad))
+  const report = '{\n  "config": {}, "suites": []\n}\n'
+  assert.deepEqual(readPlannerReport('Preparing config\r\n' + report), { config: {}, suites: [] })
+  for (const bad of ['Preparing config', report + report]) assert.throws(() => readPlannerReport(bad))
 })
 
 test('Vitest must return named, unfiltered projects with files', () => {
@@ -428,6 +491,10 @@ test('the disk check includes browser tests in each supported file format and le
     assert.equal(isBrowserTestFile(file), true, file)
   }
   for (const file of ['app.ts', 'x.spec.ts.bak', 'spec.js']) assert.equal(isBrowserTestFile(file), false, file)
+  for (const file of ['x.e2e.ts', 'sub/app.ts', 'x.jsx', 'x.mtsx', 'x.cjs', 'spec.js']) {
+    assert.equal(needsBrowserProject(join(e2e, file)), true, file)
+  }
+  for (const file of ['app.ts', 'x.spec.ts.bak', 'notes.txt']) assert.equal(needsBrowserProject(join(e2e, file)), false)
 })
 
 test('Playwright must report default filters for the run and for each project', () => {
@@ -490,17 +557,29 @@ const workflow = readFileSync(new URL('../../../.github/workflows/deploy.yml', i
 
 test('geometry runs every Playwright project in full', () => {
   const projects = playwrightProjects()
-  const files = specFiles()
+  const files = browserFiles()
   assert.ok(files.length > 0)
+  const missing = unmatchedSpecs(files, projects)
+  assert.deepEqual(missing, [], 'browser files no project lists: ' + missing.join(', ') +
+    ' — give each file a test name or add it to the helper list in the same pull request')
   checkBrowserFiles(files, projects)
   assert.deepEqual(legsComplete(matrixLegs(workflow, 'geometry'), projects.map(p => p.name)), [])
-  assert.deepEqual(unmatchedSpecs(files, projects), [], 'browser files no project lists')
   assert.deepEqual(emptyProjects(projects), [], 'projects listing no files')
+  for (const name of SPLIT_BY_TIME) {
+    const project = projects.find(p => p.name === name)
+    const reported = [...project.files].map(file => relative(e2e, file).split(sep).join('/')).sort()
+    assert.deepEqual(listedFiles(name, readPlannerReport), reported, name + ': the time planner must list exactly the reported files')
+    // e2e-times and held-by-runners still credit declarations. A helper-only
+    // file gets no results in its own name even though the planner assigns it.
+    assert.deepEqual(project.helperOnly, [], name + ': browser files with all results credited to helpers: ' +
+      project.helperOnly.join(', '))
+  }
 })
 
 test('unit runs every Vitest project in full', () => {
-  const projects = vitestProjects()
-  assert.deepEqual(legsComplete(matrixLegs(workflow, 'unit'), projects), [])
+  const legs = matrixLegs(workflow, 'unit')
+  const projects = vitestProjects(legs)
+  assert.deepEqual(legsComplete(legs, projects), [])
 })
 
 test('the unit and geometry commands pass the matrix project and split unchanged', () => {
@@ -566,6 +645,14 @@ test('comments and spaces on the enclosing keys leave the pinned steps unchanged
   assert.deepEqual(commandsPassSplit(commented), [])
   assert.deepEqual(commandsPassSplit(commented.replaceAll('# split jobs', '')), [])
   assert.deepEqual(commandsPassSplit(commented.replace('run: |', 'run: |  ')), ['geometry: ' + pinMessage])
+})
+
+test('blank lines after a pinned step are harmless, blank lines inside still change it', () => {
+  for (const [job, step] of [['unit', unitStep], ['geometry', geometryStep]]) {
+    const last = step.at(-1)
+    assert.deepEqual(commandsPassSplit(edit(last, last + '\n\n   ')), [])
+    assert.deepEqual(commandsPassSplit(edit(last, '\n' + last)), [job + ': ' + pinMessage])
+  }
 })
 
 test('missing, changed, extra and misplaced test commands are refused', () => {

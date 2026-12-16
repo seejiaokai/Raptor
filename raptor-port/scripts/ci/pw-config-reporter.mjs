@@ -7,11 +7,16 @@ export default class ConfigReporter {
 
   onBegin(config, suite) {
     const files = new Map(config.projects.map(p => [p.name, new Set()]))
+    const helperOnly = new Map(config.projects.map(p => [p.name, []]))
     for (const projectSuite of suite.suites) {
-      const projectFiles = files.get(projectSuite.project().name)
+      const { name } = projectSuite.project()
       // A helper can declare a test on behalf of a file. Count the file Playwright loaded.
       for (const fileSuite of projectSuite.suites) {
-        if (fileSuite.allTests().length) projectFiles.add(fileSuite.location.file)
+        const tests = fileSuite.allTests()
+        if (!tests.length) continue
+        const file = fileSuite.location.file
+        files.get(name).add(file)
+        if (tests.every(test => test.location.file !== file)) helperOnly.get(name).push(file)
       }
     }
 
@@ -21,6 +26,7 @@ export default class ConfigReporter {
       // Playwright resolves sharding for the run as a whole.
       shard: p.shard ?? shard,
       testIgnore: p.testIgnore, testDir: p.testDir, files: [...files.get(p.name)],
+      helperOnly: helperOnly.get(p.name),
     }))
     process.stdout.write(listingPrefix + JSON.stringify({ grep, grepInvert, shard, forbidOnly, projects },
       (_, value) => value instanceof RegExp ? { source: value.source, flags: value.flags } : value) + '\n')
