@@ -46,7 +46,13 @@ if (process.env.CI === undefined && /\/npm-cli\.js$/i.test(entry)) {
           try {
             const { ownExclusive, bookWalk, hasWalk } = await import('./pc-places.mjs')
             // The group answers first: no lock read for a walk's next browser (D4030).
-            if (hasWalk() || !ownExclusive()) ticket = await bookWalk()
+            if (hasWalk() || !ownExclusive()) {
+              // A direct launch may be the only chance to protect the preview
+              // from release. In the reserved range this chat must own the port.
+              const port = Number(process.env.WALK_PORT)
+              ticket = Number.isInteger(port) && port >= 4600 && port <= 4649
+                ? await bookWalk(undefined, port) : await bookWalk()
+            }
           } catch (e) {
             if (e.code === 'INVALID_BOOKING') throw e
             warn(e)

@@ -100,6 +100,14 @@ export default async function setup(project, pc) {
 const portFile = port => join(folder('ports'), port + '.json')
 const expired = ticket => Date.now() - ticket.given >= 12 * 60 * minute
 
+// A walk can still be using the preview when its reservation reaches 12 hours.
+// Keep the port if we cannot read the bookings to rule that out.
+const names = (t, port) => (t.port === port || t.adopted === port) && Date.now() - t.last < 15 * minute
+function booked(base, port) {
+  try { return read(join(base, 'places.json')).tickets.some(t => names(t, port)) }
+  catch (e) { return e.code !== 'ENOENT' }
+}
+
 // Only one remover may judge a given port at a time. A second stale scan
 // must never unlink the next chat's fresh ticket, even on a forced release.
 function removePort(file, allowed) {
@@ -127,9 +135,8 @@ export function livePorts(base = root()) {
       try {
         const t = read(file)
         if (t.port + '.json' !== name || !Number.isFinite(t.given)) throw Error('Invalid port reservation')
-        // Any port not tied to a live automatic booking expires at 12 hours,
-        // FULL's old ones too (ownership plan piece 4, D4030).
-        if (!t.automatic && expired(t)) removePort(file, expired)
+        // Idle reservations expire at 12 hours, FULL's old ones too (D4030).
+        if (!t.automatic && expired(t) && !booked(base, t.port)) removePort(file, expired)
         else ports.push(t)
       } catch (e) { if (e.code !== 'ENOENT') throw e }
     }
@@ -168,7 +175,7 @@ export function releasePort(port, force = false) {
     const branch = branchName(process.cwd(), 'unknown', 500)
     return atomic(root(), () => {
       try {
-        if (read(folder('places.json')).tickets.some(t => t.port === port || t.adopted === port)) return false
+        if (read(folder('places.json')).tickets.some(t => names(t, port))) return false
       } catch (e) { if (e.code !== 'ENOENT') throw e }
       return removePort(portFile(port), t => {
         if (force) return true

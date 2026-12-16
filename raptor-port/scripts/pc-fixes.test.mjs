@@ -10,9 +10,10 @@ import { promisify } from 'node:util'
 import { tmpdir } from 'node:os'
 import { EventEmitter, once } from 'node:events'
 import { setTimeout as sleep } from 'node:timers/promises'
-import setupBrowser, { createPC, browserRequest, startJob, startLightJob, ownExclusive, tryWriter } from './pc-places.mjs'
+import setupBrowser, { bookWalk, createPC, browserRequest, startJob, startLightJob, ownExclusive, tryWriter } from './pc-places.mjs'
 import { tryTake, status, take } from './gatelock.mjs'
 import { launchWalk, walkAddress } from './handpass/walk-late.mjs'
+import { givePort, releasePort } from './pc-record.mjs'
 
 test('R2 M7 PR build runs both suites with the walk driver', () => {
   const workflow = fs.readFileSync('../.github/workflows/deploy.yml', 'utf8')
@@ -4169,4 +4170,126 @@ test('FXR 2 a final lock removal that deletes the owner file and then throws mus
   const ticket = await pc.book(walk)
   assert.ok(ticket.id, 'the walk was not booked: ' + JSON.stringify(ticket))
   await pc.close(ticket.id, false)
+})
+
+const HOURS12 = 12 * 60 * 60_000
+const base = 'http://localhost:4601'
+
+// A reservation can reach its twelfth hour while a walk's booking names it.
+for (const adopted of [true, false]) test('FB1 a reserved port ' + (adopted ? 'adopted by' : 'first named by') +
+  ' a running walk is not expired and handed to another chat at 12 hours', async t => {
+  const { pc, root } = fixture(t)
+  process.env.CLAUDE_CODE_HOST_SESSION_ID = 'one'
+  process.env.WALK_BROWSERS = '3'
+  reserve(root, 4601, { session: 'one', given: Date.now() - HOURS12 + 1500 })
+  const first = adopted ? await directFirst(pc) : await launchWalk(base, engine, {}, pc)
+  const second = await launchWalk(base, engine, {}, pc)
+  const booking = pc.snapshot().held[0]
+  assert.equal(adopted ? booking.adopted : booking.port, 4601)
+  await sleep(1700)                                   // the twelfth hour passes mid-walk
+  const ports = pc.snapshot().ports.map(p => p.port)  // any chat's next booking or status runs this scan
+  // This chat's preview on 4601 has stopped (crash, rebuild); another chat asks for a port.
+  process.env.CLAUDE_CODE_HOST_SESSION_ID = 'two'
+  const other = await givePort('second chat', async p => p !== 4601)
+  process.env.CLAUDE_CODE_HOST_SESSION_ID = 'one'
+  let third
+  try { third = await launchWalk(base, engine, {}, pc) } catch (e) { third = e }
+  const reached = third instanceof Error ? 'refused' : walkAddress(third)
+  await second.close(); await first.close(); if (!(third instanceof Error)) await third.close()
+  assert.deepEqual({ listed: ports.includes(4601), givenToOther: other?.port === 4601 && other.session, reached },
+    { listed: true, givenToOther: false, reached: base })
+})
+
+// A killed walk leaves its booking in the file until some chat's next booking or status rewrites it.
+test('FB2 a booking past its 15 minutes no longer blocks the release of the port it adopted', async t => {
+  const { root, file } = fixture(t)
+  process.env.CLAUDE_CODE_HOST_SESSION_ID = 'one'
+  reserve(root, 4601, { session: 'one' })
+  const dead = Date.now() - 16 * 60_000
+  fs.writeFileSync(file, JSON.stringify({ tickets: [{ id: 'dead-walk', branch: 'test', session: 'one', kind: 'walk x.mjs',
+    type: 'walk', grid: false, places: 1, numbers: [1], started: dead, last: dead, pid: 1, port: 4600, adopted: 4601 }] }))
+  assert.equal(releasePort(4601) || releasePort(4601, true), true, 'a walk dead for 16 minutes still holds the port, even against --force')
+})
+
+// Install the stand-in before the preload wraps Chromium so the direct launch books for real.
+// The guard scans this file for browser launches and would mistake a dotted call for a real one.
+test('FB3 a direct-only walk on WALK_PORT keeps its reserved port from being released mid-walk', t => {
+  const { dir, root } = fixture(t)
+  reserve(root, 4601, { session: 'one' })
+  const fake = join(dir, 'stand-in.cjs')
+  fs.writeFileSync(fake, "require(" + JSON.stringify(createRequire(import.meta.url).resolve('playwright-core')) +
+    ").chromium.launch=async()=>new (require('node:events').EventEmitter)()")
+  const r = runWalk(`
+    import { chromium } from 'playwright'
+    import { releasePort } from './scripts/pc-record.mjs'
+    const a = await chromium['launch']()
+    const released = releasePort(4601)
+    a.emit('disconnected')
+    console.log(released)
+  `, { preload: true, env: {
+    CLAUDE_CODE_HOST_SESSION_ID: 'one', WALK_PORT: '4601',
+    NODE_OPTIONS: '--require="' + fake.replaceAll('\\', '/') + '" --import=./scripts/pc-test-cpu.mjs'
+  } })
+  assert.equal(r.status, 0, r.stderr)
+  const released = JSON.parse(r.stdout)
+  assert.equal(released, false, 'the port the walk is photographing was released under it')
+})
+
+// Start the booking before either starter runs. The import in directFirst
+// yields first, letting a starter name the port before the direct launch.
+async function directNow(pc) {
+  const direct = await bookWalk(pc)
+  const browser = makeBrowser()
+  await direct.track(browser, 'disconnected')
+  return browser
+}
+
+test('FBN1 three starters at once agree on one adoption, written once on the booking', async t => {
+  const { pc, root } = fixture(t)
+  process.env.CLAUDE_CODE_HOST_SESSION_ID = 'one'
+  process.env.WALK_BROWSERS = '3'
+  reserve(root, 4601, { session: 'one' })
+  const [a, b, c] = await Promise.all([directNow(pc), launchWalk(base, engine, {}, pc), launchWalk(base, engine, {}, pc)])
+  assert.equal(pc.snapshot().held.length, 1)
+  assert.equal(pc.snapshot().held[0].adopted, 4601)
+  assert.equal(releasePort(4601, true), false)
+  for (const x of [a, b, c]) await x.close()
+  await pc.endWalk()
+  assert.equal(pc.snapshot().held.length, 0)
+  assert.equal(releasePort(4601), true)
+})
+test('FBN2 two starters at once naming different ports: one is refused, the other adopted', async t => {
+  const { pc, root } = fixture(t)
+  process.env.CLAUDE_CODE_HOST_SESSION_ID = 'one'
+  process.env.WALK_BROWSERS = '3'
+  reserve(root, 4601, { session: 'one' }); reserve(root, 4602, { session: 'one' })
+  const r = await Promise.allSettled([directNow(pc), launchWalk(base, engine, {}, pc), launchWalk('http://localhost:4602', engine, {}, pc)])
+  assert.deepEqual(r.map(x => x.status), ['fulfilled', 'fulfilled', 'rejected'])
+  assert.match(r[2].reason.message, /Use one reserved preview port/)
+  assert.equal(pc.snapshot().held[0].adopted, 4601)
+  assert.equal(releasePort(4602), true)                // the refused one is on no booking
+  await r[1].value.close(); await r[0].value.close()
+})
+test('FBN3 a refused adoption writes nothing on the booking and the renewal keeps a good one', async t => {
+  const { pc, root } = fixture(t)
+  process.env.CLAUDE_CODE_HOST_SESSION_ID = 'one'
+  process.env.WALK_BROWSERS = '3'
+  reserve(root, 4601, { session: 'two' })
+  const a = await directFirst(pc)
+  await assert.rejects(launchWalk(base, engine, {}, pc), /Check the port reservation for 4601/)
+  assert.equal(pc.snapshot().held[0].adopted, undefined)
+  await a.close()
+})
+test('FBN4 the minute renewal keeps the adopted port on the booking', async t => {
+  const { pc, root } = fixture(t)
+  process.env.CLAUDE_CODE_HOST_SESSION_ID = 'one'
+  process.env.WALK_BROWSERS = '2'
+  reserve(root, 4601, { session: 'one' })
+  const a = await directFirst(pc)
+  const b = await launchWalk(base, engine, {}, pc)
+  const id = pc.snapshot().held[0].id
+  assert.equal(pc.touch(id), true)
+  assert.equal(pc.snapshot().held[0].adopted, 4601)
+  assert.equal(releasePort(4601, true), false)
+  await b.close(); await a.close()
 })
