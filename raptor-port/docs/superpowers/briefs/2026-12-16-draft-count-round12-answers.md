@@ -39,6 +39,13 @@ people, the time listed under "New to you"; once those go out unseen as AL2, "3 
 **The host's reading, to confirm with him:** this agrees Q-K A (a withdrawal itself counts nothing in "new"; D4131's
 case reads "1 new") and the worked examples above. Q-L and Q-M still open.
 
+> Q-L A. yeah we should also count scheduler note.  s2 so just to confirm if there are 2 in times for 2 formations.
+> and each of the in time changed. is it 2 pending and also 2 new?
+
+(Host's reading: "scheduler note" = the schedule's scheduler notes, scheduler-only ones included, counted in "new" as
+in "pending". S2 as written would give 1 — both lines the wave's times, together; put back to him with "each in-time
+line counts once" recommended.)
+
 ## Open in this round
 
 - His question on AL1 withdrawn, changed and republished — answered in chat, with a question back (Q-K below).
