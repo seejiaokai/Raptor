@@ -86,7 +86,7 @@ where that procedure's defaults do not fit a git repo with vendored skills:
   Fable; the two reads it goes without are on `OUTSTANDING.md` `[NO-ASTRA-LIST]`.)* *(D1414, 27 Oct 26 — the same for
   the review of 27 Oct 26 ONLY: one fresh, blind Opus reader, then the drafts put to him grouped by guide, in rounds of
   at most four.)* *(D1761, 8 Nov 26 — "call in Astra": every guide change, a skill's included, is read by Astra, beside a
-  fresh, blind Opus reader, each blind to the other; Sol 6.1 only on his call.)* *(D4151, 16 Dec 26 — for the review
+  fresh, blind Opus reader, each blind to the other; Sol 6.1 only on his call.)* *(D4170, 16 Dec 26 — for the review
   begun that day ONLY: Astra does the whole review's work — sorts every open note, drafts the guide changes in the
   holding folder, the backlog additions and the note statuses, and writes the questions; the Claude chat hosts, checks
   and commits; the readers stay two who did not write the drafts: a fresh Astra session and a fresh, blind Opus reader.)*
