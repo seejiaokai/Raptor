@@ -2125,9 +2125,11 @@ test('R5 3 test interruption holds places until worker teardown',async t=>{
 
 for(const mode of ['overflow','child overflow','wrong port'])test('R5 7 caught refusal invalidates success — '+mode,async t=>{
   const {pc,opts,root}=fixture(t)
+  if(mode==='wrong port')process.env.WALK_BROWSERS='2'
   const first=await launchWalk(null,engine,{},pc,preview)
   const other=mode==='child overflow'?createPC(opts):pc
-  await assert.rejects(launchWalk(mode==='wrong port'?'http://localhost:4601':null,engine,{},other,preview),/retry|port/i)
+  await assert.rejects(launchWalk(mode==='wrong port'?'http://localhost:4601':null,engine,{},other,preview),
+    mode==='wrong port'?/port reservation/:/retry|port/i)
   await first.close()
   await pc.endWalk()
   for(const fn of process.listeners('exit'))if(fn.name==='recordPassedWalk')fn(0)
@@ -3733,4 +3735,99 @@ test('Blind 4 the real closed message during finishWalk zero is printed and leav
   assert.equal(pc.snapshot().free, 12)
   assert.equal(passedRuns(root), 1)
   assert.match(r.stderr, /\(ignored: the walk was closing its browsers\)/)
+})
+
+// A direct launch asks for no preview. A later starter can supply a number
+// only when this chat reserved it, and the whole group must agree on it.
+test('Blind 7 a direct launch joins a reserved-preview group', async t => {
+  const { pc, root } = fixture(t)
+  const { bookWalk } = await import('./pc-places.mjs')
+  reserve(root, 4600, { session: 'one' })
+  process.env.WALK_BROWSERS = '2'
+
+  const first = await launchWalk('http://localhost:4600', engine, {}, pc)
+  try {
+    const direct = await bookWalk(pc)
+    const second = makeBrowser()
+    await direct.track(second, 'disconnected')
+    assert.equal(pc.snapshot().free, 10)
+    assert.equal(pc.snapshot().held.length, 1)
+    await second.close()
+  } finally {
+    await first.close()
+  }
+})
+
+async function directFirst(pc) {
+  const { bookWalk } = await import('./pc-places.mjs')
+  const direct = await bookWalk(pc)
+  const browser = makeBrowser()
+  await direct.track(browser, 'disconnected')
+  return browser
+}
+
+test('Blind 7 direct first, then a starter on our reserved port shares the booking', async t => {
+  const { pc, root } = fixture(t)
+  process.env.WALK_BROWSERS = '2'
+  reserve(root, 4601, { session: 'one' })
+  const first = await directFirst(pc)
+  const second = await launchWalk('http://localhost:4601', engine, {}, pc)
+  assert.equal(walkAddress(second), 'http://localhost:4601')
+  assert.equal(pc.snapshot().held.length, 1)
+  assert.equal(pc.snapshot().free, 10)
+  await second.close()
+  await first.close()
+})
+
+for (const foreign of [true, false]) test('Blind 7 direct first refuses ' +
+  (foreign ? 'another session’s port' : 'an unreserved port'), async t => {
+  const { pc, root } = fixture(t)
+  process.env.WALK_BROWSERS = '2'
+  if (foreign) reserve(root, 4601, { session: 'two' })
+  const first = await directFirst(pc)
+  await assert.rejects(launchWalk('http://localhost:4601', engine, {}, pc), /Check the port reservation for 4601/)
+  await first.close()
+})
+
+test('Blind 7 a starter without an address reuses the numbered preview in the same process', async t => {
+  const { pc, root } = fixture(t)
+  process.env.WALK_BROWSERS = '2'
+  reserve(root, 4600, { session: 'one' })
+  const first = await launchWalk('http://localhost:4600', engine, {}, pc)
+  const second = await launchWalk(null, engine, {}, pc, () => assert.fail('second preview'))
+  assert.equal(walkAddress(second), 'http://localhost:4600')
+  assert.equal(pc.snapshot().held.length, 1)
+  await second.close()
+  await first.close()
+})
+
+test('Blind 7 a child opening directly joins a numbered group', async t => {
+  const { pc, root } = fixture(t)
+  process.env.WALK_BROWSERS = '2'
+  reserve(root, 4601, { session: 'one' })
+  const first = await launchWalk('http://localhost:4601', engine, {}, pc)
+  const { stdout } = await promisify(cp.execFile)(process.execPath, ['--input-type=module', '-e', childHead + `
+    const { bookWalk } = await import('./scripts/pc-places.mjs')
+    const ticket = await bookWalk()
+    const browser = make()
+    await ticket.track(browser, 'disconnected')
+    console.log(ticket.port)
+    await browser.close()
+  `], { timeout: 20000, windowsHide: true })
+  assert.equal(stdout.trim(), '4601')
+  assert.equal(pc.snapshot().held.length, 1)
+  assert.equal(pc.snapshot().free, 10)
+  await first.close()
+})
+
+test('Blind 7 after adopting a port the group refuses even another port we own', async t => {
+  const { pc, root } = fixture(t)
+  process.env.WALK_BROWSERS = '3'
+  reserve(root, 4601, { session: 'one' })
+  reserve(root, 4602, { session: 'one' })
+  const first = await directFirst(pc)
+  const second = await launchWalk('http://localhost:4601', engine, {}, pc)
+  await assert.rejects(launchWalk('http://localhost:4602', engine, {}, pc), /Use one reserved preview port for the group/)
+  await second.close()
+  await first.close()
 })

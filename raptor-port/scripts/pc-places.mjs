@@ -13,7 +13,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renam
   rmdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { LOCK, STALE_MS, status, branchName, mySession, membership, portBusy, childAlive,
   take, keepBeating, releaseIfMine, typicalMs, readHistory } from './gatelock.mjs'
-import { livePorts, liveLight, claimPort, returnPort } from './pc-record.mjs'
+import { livePorts, liveLight, claimPort, ownedPort, returnPort } from './pc-record.mjs'
 
 const PLACES = 12, RESERVE = 2, LIGHT = 4, TEST = 8
 const MINUTE = 60_000
@@ -476,6 +476,10 @@ export function createPC(options = {}) {
     return null
   }
   return { request, book, snapshot, drain, touch, close, closeNow, estimate, log, lock, branch, record, now, sample,
+    ownsPort(port) {
+      try { return !!ownedPort(root, port, { session, branch }) }
+      catch { return false }
+    },
     endWalk() { return groups.get(this)?.end?.() } }
 }
 
@@ -783,6 +787,8 @@ async function enter(group) {
 
 async function servePreview(group,serve) {
   validate(group)
+  // A numbered booking already has a server. Its owner keeps it running.
+  if (group.port) return {httpServer:{address:()=>({port:group.port})}}
   group.preview ??= serve().then(server=>{
     server.httpServer?.unref()
     group.address = server.httpServer?.address().port ?? group.ticket.port
@@ -905,10 +911,21 @@ export async function bookWalk(pc = (local ??= createPC()), port) {
       groups.delete(pc)
       throw new InvalidBooking(e.message)
     })
-  }
-  if (group.port !== port) {
-    group.failed = true
-    throw new InvalidBooking('Use one reserved preview port for the group.')
+  } else if (port) {
+    // A direct launch can come first. Keep the later reservation separate
+    // so children still get the automatic preview from the original booking.
+    const reserved = group.port || group.adoptedPort
+    if (reserved && reserved !== port) {
+      group.failed = true
+      throw new InvalidBooking('Use one reserved preview port for the group.')
+    }
+    if (!reserved) {
+      if (!pc.ownsPort(port)) {
+        group.failed = true
+        throw new InvalidBooking('Check the port reservation for ' + port)
+      }
+      group.adoptedPort = port
+    }
   }
   const slot = await enter(group)
   const ticket = await group.ready

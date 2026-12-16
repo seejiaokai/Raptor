@@ -179,20 +179,22 @@ export function releasePort(port, force = false) {
   } catch { return false }
 }
 
+// A later starter must prove the same ownership as the first one.
+export function ownedPort(base, port, t) {
+  const found = livePorts(base).find(p => p.port === port)
+  if (found && !found.id && !found.automatic) {
+    if (found.session !== 'unknown' && t.session !== 'unknown'
+      ? found.session !== t.session : !found.branch || found.branch === 'unknown' || found.branch !== t.branch) return
+    return found
+  }
+}
+
 // An automatic port lasts for its ticket. A port given separately to
 // an idle preview stays with that server across successive launches.
 export function claimPort(base, candidates, t) {
   const dir = join(base, 'ports')
   mkdirSync(dir, { recursive: true })
-  if (t.port) {
-    const found = livePorts(base).find(p => p.port === t.port)
-    if (found && !found.id && !found.automatic) {
-      if (found.session !== 'unknown' && t.session !== 'unknown'
-        ? found.session !== t.session : !found.branch || found.branch === 'unknown' || found.branch !== t.branch) return
-      return found
-    }
-    return
-  }
+  if (t.port) return ownedPort(base, t.port, t)
   for (const port of candidates) {
     const ticket = { automatic: true, id: t.id, branch: t.branch, session: t.session, port, who: t.who, given: Date.now() }
     try { create(join(dir, port + '.json'), ticket); return ticket }
