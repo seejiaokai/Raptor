@@ -1523,6 +1523,12 @@ pressed — `operate` refuses, and a page is opened by its address only. **Captu
    His sign-in is left by the limited leave check (§2.4). Then:
    a. the test environment's maker page, its address built from the private file: its session details give the
       tenant, the environment and the admin's directory id — each must equal the private file's (stage 1);
+      **— to be changed before the sitting, his D4160 (16 Dec 26, chat 427):** Microsoft shows these ids only in its
+      Session details box, opened from the Settings gear, and the account control shows a name, not an id; as built,
+      the first look reads them off the page with nothing pressed and would stop here. The fix: one declared,
+      look-only step — Settings, then Session details — the ids read there by their labels, and the account checked
+      against the database's own answer instead of the account control; only approved reads leave the browser, every
+      other stop unchanged; designed by a fresh Fable helper, built by Astra, read under the high-risk rule;
    b. the maker side's own record of that environment gives the database's address — it must equal `LT_ORG_URL`.
       **Until this passes, every request to the database's host is aborted** (`DEST_NOT_CONFIRMED`);
    c. only then the database's identity reads at that address — who is signed in, the organisation.
