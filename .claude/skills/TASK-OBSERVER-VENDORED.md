@@ -89,7 +89,7 @@ where that procedure's defaults do not fit a git repo with vendored skills:
   fresh, blind Opus reader, each blind to the other; Sol 6.1 only on his call.)* *(D4170, 16 Dec 26 — for the review
   begun that day ONLY: Astra does the whole review's work — sorts every open note, drafts the guide changes in the
   holding folder, the backlog additions and the note statuses, and writes the questions; the Claude chat hosts, checks
-  and commits; the readers stay two who did not write the drafts: a fresh Astra session and a fresh, blind Opus reader.)*
+  and commits; the readers stay two who did not write the drafts: a fresh Astra session and a fresh, blind Opus reader.)* *(D4173, 16 Dec 26 — lessons from past reviews stay in one place each; every working guide points a chat to just the lessons for the step at hand, nothing extra loading at the start of every chat.)*
 - **Clean up when the review ends (owner, D69):** after installing, delete the
   holding folder (git keeps the drafts), move the resolved entries to
   `archive/` the same day, and delete the review's handoff note once merged.
