@@ -3690,3 +3690,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** The host checked a large fixture change by counting removed assertion lines (none). The next read found two old proofs now passing for another reason — the stricter code refused the fake data before reaching the check the proof was written for. The builder's next order fixed it by mutation: reverting each fix in memory and confirming each changed proof still fails at its own assertion (66 cases).
 **Suggested improvement:** When a change touches the fixtures of existing proof tests, the check is a mutation check per proof (revert the fix, the proof must fail at its intended assertion), not a count of removed assertions; put it in the builder's order so it arrives with the build.
 **Principle:** A test proves something only if it fails for the right reason; check the reason, not just the assertion count.
+
+### Observation 1385: A tool's help names its flags, not the environment variables a script sets for it — read the installed package
+
+**Status:** OPEN
+**Date:** 2026-12-16
+**Session context:** chat 427, [DB-LIMITS-TEST] pre-sitting records: checking the publishing tool's own help against the command words the test sends it (numbered past 1384, the highest on the other open branches)
+**Skill:** New skill candidate: checking a command-line tool's interface before a live run
+**Type:** open-source
+**Phase/Area:** before a first real run of an external tool from a script
+
+**Issue:** The test's sender passes the publishing tool five settings as environment variables. The tool's help listed every flag the sender uses, but named none of the environment variables. Only a search of the installed package's own code showed it reads any `<prefix><NAME>` from each option's declared `envVar`, which confirmed all five names and that the value "off" really switches telemetry off. The help also showed there is no delete command for the app or its sharing, which changes what removal must have on file.
+**Suggested improvement:** When a script's tool calls are checked "against the tool's help", check three things: each flag in the help, each environment variable in the installed package's code (its option table), and, for each thing the script will make, whether the help offers a matching remove command.
+**Principle:** Help text documents what a person types; a script's hidden inputs (environment variables, defaults) and the absence of an undo command are only visible in the tool's code or by their missing entry in the help.
