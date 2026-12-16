@@ -29,3 +29,6 @@ until he has chosen.
    space in some situations. cus most ppl thought that once i scroll and see means i saw whats new. but just asking is
    there such a feature thats possible in our database in code apps?"* — today's rule: "Mark all as seen" is inside the
    changes window, and opening or reading marks nothing (the scheduler page, No hand-over button line).
+8. Told: possible on the platform (it saves only the bookmark "Mark all as seen" already saves); the risk is clearing
+   "new" unseen; the host's recommendation — the ✓ beside the count, its first tap a small bubble listing the day's new
+   changes with "Mark seen" inside. Asked whether to draw it: *"Yes, draw it"* — Astra draws it (D4071, D1625).
