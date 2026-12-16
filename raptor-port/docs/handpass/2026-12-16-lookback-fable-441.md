@@ -115,6 +115,11 @@ None in any walker's run (console, page and network), save one blank-page Securi
   the walkers ran out of time — listed for a short second round after the reads (host-notes).
 - Phone halves of G3's Inputs and Tracker rows (the phone run stopped at the Inputs filter, which the phone layout does
   not show).
+- **Chat 452's second round (16 Dec 26, his "yes") walked:** A22, F16, A26, A24's "Later" half (w1, Sonnet, desktop and the
+  phone once, with Astra a1 beside it on the saved record), F13 and the phone halves of F12/A34 (w2, Sonnet). Its results:
+  "Chat 452 — the second walk round" below. **Still not walked:** A30 (the posting route), A40 (the Tracker's marking,
+  Import, the chart question, the bell choices), F17 and F6/A27 on the phone (w2 out of time); A26's OIL Earn "switch one
+  off and publish" by w1 (Astra a1 walked it, PASS); the moves and two live tabs as above.
 
 ## The gate counts
 
@@ -146,6 +151,65 @@ failing test, re-run by the host. Reports saved whole in `D:/raptor-work/441/rea
 | Fable 5.2 (lead: safety, lost work, his rulings; the screens' guards first) | F1 — the new squadron's admin refused taking off leave across a man's move (red) · F2 — a master admin's row offers live controls that each refuse (red) | none OPEN; 11 tests pass | F1: D2847 unbuilt, filed with the Transfer build; reached only through code; `data-model.md` §11 and `ui/msq-fix2-delete-across-move.test.ts` still state the older D2261 rule — to correct with that build (told to the branch holder). F2: no ruling broken (D2205 held at the doors); a design question for him, drawn first (D1625) — the same find as walker G2 and the Opus reader |
 | Opus 5.5 (security, D1411) | none; 8 probes pass | 7 HOLD, 1 named, 2 not checked | clean |
 | Astra 1 (the saved record; reported itself as "Codex, GPT-6", run with `-m gpt-6.3-astra`) | 13 red tests in 4 groups, all re-run red by the host (`…-proofs/astra1-record.test.ts.txt`): (a) a brand-new admin, added or approved in one step, gets no "Made an admin" bell line · (b) Undo / Redo of a combined Users save named by one part only ("Hunter's role") · (c) a Quals edit of initials, flight or a Personnel row's remarks saved with NO change-history line, while its Undo and Redo log theirs · (d) "+ New squadron" saves a six-character number | not sent (no open-read dispute) | (a) D3328, filed [SIGNIN-ADMIN-TOLD] — known; (b) D2402, filed [MSQ-NIGHT-153-OPEN] — known; (d) D3330, filed [NEW-SQN-NUMBER-TEXT] — known; **(c) NEW: against D338(7) ("a Quals change is a line dated the day it was made") — cause `state/changelines.ts PERSON_FIELDS` leaves out initials, flight, remarks; affects new edits (not D56); no schedule, OIL or rights consequence — handed to the branch holder (chat 450) as the failing tests, 16 Dec 26** · 4,180 existing tests in 228 files run singly, 0 failed |
-| Astra 2 (every route) | none — its service's safety filter stopped it before it read code | — | READ OWED, [NO-ASTRA-LIST], his call (D3464) |
+| Astra 2 (every route) | none — its service's safety filter stopped it before it read code | — | READ OWED, [NO-ASTRA-LIST], his call (D3464) — **retried by chat 452 under his D4220: see below** |
+
+### Chat 452 — Astra 2's retry under his D4220 (16 Dec 26)
+
+**What the first stop was:** the run's log holds no service error — the model itself declined a brief worded as "show
+that no route skips the gate", then cited the project's rule that a safeguard stop is never re-run. **The retry:** a
+fresh Astra session (run with `-m gpt-6.3-astra`; it named itself "GPT-6 Codex"), a fresh blind copy `D:/r452c` (a clone
+of chat 441's blanked copy, no other reader's scratch tests in it), the brief reworded as D4220 says — "for each kind of
+person, does each screen follow his rulings", the same screens, kinds of person and finding rules
+(`raptor-port/docs/superpowers/briefs/2026-12-16-lookback-fable-452-proofs/astra2-retry-order.md`). It ran whole: 482
+existing tests passed across 40 files; **21 failing tests, every one re-run red by the host** on the same copy and each
+failing on its own claim (`…-452-proofs/astra2-*.test.tsx.txt`, its test set-up `astra2-review.config.ts.txt`; its two
+reports saved whole beside them). No Opus stand-in was needed; D4220 is spent and the [NO-ASTRA-LIST] line closed.
+
+| # | Find (host-reproduced) | Disposition |
+|---|---|---|
+| 1 | Undo / Redo on 149 changes 142's records: a View grant saved on 142, a Quals edit (Undo and Redo), a meeting a Plan holder filed on 142 | Against D2593 — group B, deferred by his D2636; **known, W22a** under [MSQ-PICK-GUARD]. New detail for W22a: Quals edits, a filed meeting and Redo cross too (chat 441 had leave and access steps). |
+| 2 | The greyed Undo says only "Undo" when the step waits on the other squadron | Group B (D2593's words) — known, with W22a. |
+| 3 | A master admin's row offers a live sign-in box, Suspend, Archive, Delete; an archived master admin's Restore is live — each refused at the press, nothing saved | Chat 441's F2 — **question P1 on his page**; widened by this find. |
+| 4 | Quals: a master admin's callsign box takes typing, then puts the old name back, "Only a master admin can do that" | Same class — **in P1**. |
+| 5 | The Leave War's "Undo post out" on a master admin's posting says "That did not save" | **Known: [LW-UNDO-POSTOUT-MASTER-WORDS]**, OPEN. |
+| 6 | Give access, a request matching a 149 admin's callsign: the note tells a Plan holder to "change the sign-in on Kestrel's row", which he may not (D2998, D2806) | **NEW** — words that send a man to a change he cannot make; handed to the branch holder (chat 450) as the failing test `astra2-accounts.test.tsx.txt` "D2998 Give access directs a Plan holder…". |
+| 7 | Quals: "Osprey is back — Check his quals / Later", made on 149, stays on 142 after the switch; its button looks for a man not on that roster | **NEW** — against D2622 (each squadron its own view) with D284/D307; handed to chat 450 as `astra2-screens.test.tsx.txt` "D2622 Enable in 149 keeps Check his quals on 149". |
+| 8 | A brand-new admin, by + Add a person or Give access → New person, gets no bell line | **Known: D3328**, [SIGNIN-ADMIN-TOLD] (chat 441's Astra 1 found it too). |
+| 9 | + Add a person on 149 with a callsign 142 holds for an archived man: no "Is this him?" step; Give access advises a local restore | **Known: [MSQ-S2-U7]** (D2632, D2633, D2655), ready, not built. |
+| 10 | A one-squadron bell drops the Plan holder's home number "142" | **Known: D3326** (5 Dec 26, to build). |
+| 11 | "+ New squadron" takes "ABC123" | **Known: [NEW-SQN-NUMBER-TEXT]** (D3330). |
+| 12 | No colour choice on "+ New squadron" or Admin → Squadrons | **Known: D3331** (to draw, then build). |
+| past 1 | A Plan holder on 149 opening a 149 **master** admin's row: the sign-in box is live, refused at Save | Same class as #3 — **in P1** (added to its card). |
+| past 2–5, 7–9 | HOLD (member view, the mark, a moved admin, a balance outside the loaded war, moving oneself or a master admin, Undo restoring a right, bell lines after a move) | clean |
+| past 6, 10 | NOT CHECKED — the page's own memory (the database step's, as chat 441); refusals leaving lines checked where pressed, not everywhere | named |
+
+### Chat 452 — the questions page (his "draw for me the questions with astra", D4071)
+
+Astra drew it on the frozen build, the chat checked each picture and line against his rulings and sent three fixes back
+(P1 widened by Astra 2's finds, Save greyed in P1's drawing, P4's words wrong for a master admin — "another admin can
+change it" is untrue where only a master admin may, D2205). Published privately for him: P1 a master admin's row greyed
+for others; P2 Admin → Data's clear naming its squadron; P3 the Leave War's PH event giving the published-day warning;
+P4 one's own row explaining itself on a phone; P5 what a View holder sees of another squadron's Insights and Changes
+(Ranger with View saw exactly what 149's member Osprey saw). Page files: `D:/raptor-work/452/qpage/`.
+
+### Chat 452 — the second walk round (16 Dec 26, his "yes")
+
+Same frozen build, same scenarios, briefs and lessons (`D:/raptor-work/452/walk2-brief.md` over chat 441's common brief;
+lessons 1, 3, 16, 22, 25, 32, 33, phone 28, 30, 19, bells 12, 23). The checks lock held for the walk. Two Sonnet walkers
+and Astra, each in its own world and port; reports saved whole in `D:/raptor-work/452/walks/{w1,w2,a1}/`; pictures there
+(his D3374). The host opened the deciding pictures (F13's three, the phone Filters button, w1's published day); four
+kept in `docs/handpass/kept/2026-12-16-lookback-fable-452/`.
+
+| Id | Who | Result | Disposition |
+|---|---|---|---|
+| A22 a member's late input on a published 149 day | w1, a1 | PASS: marked LATE, the four sign-offs fall, "Publish AL1" greyed until re-signed; the issued Original kept, AL1 then AL2 each issue only the change; the saved issues match their first copy; Undo / Redo of the filing and the extension right; nothing in 142 | a1's one FAIL — a member cannot open AL1 once AL2 is out — is **known**, D3134 under [SEL-JUMP]. Reading for him: no admin's bell line for a late input (the LATE mark and the count are the only signs; no ruling asks for one). |
+| F16 a Plan holder of 149 deciding 149's leave | w1, a1 | PASS: Hunter opens 149's bidding and approves Osprey's LL; Osprey's bell "approved · Hunter", balance down once (Undo / Redo right); Kestrel sees it; nothing in 142; Hunter has no row of his own on 149; the phone's Approvals right | clean |
+| A26 a shared duty, one OIL answer | w1, a1 | PASS: one answer for all; "Only Ranger — who filed it — or an admin can change this for everyone."; after the scheduler's change "A scheduler has changed who is in this — ask an admin to change it for everyone."; Take me out; OIL Earn's switch-off, publish, Undo / Redo (a1) right, only 142 credited | a1's lead: a Ground Programme mark `acc:"g"` absent after Redo (and on first filing) with no change on screen — not a finding (no failure shown), noted for the Undo work |
+| A24's "Later" half | w1 | PASS: the left-over OIL question's bell line reached 149's admin and the Plan holder only; its tap switched to 149 and opened only that question | clean |
+| F13 a moved Other retyped by the member | w2 | Hunter filed it under Unavailable; Ranger's window shows the lock words, both Goes-to buttons greyed; he retypes it LL and it saves, staying under Unavailable (f13g-6, -8, -9) | **Not a fault:** D1388 keeps a moved input where the scheduler put it; D1400's refusal is for a kind that would land elsewhere (`ui/inputedit.tsx`, the `held` check) — LL stands under Unavailable already. |
+| F12/A34 on the phone | w2 | PASS: a member filters Inputs on a phone through the "Filters" button (p2-1-filters); another man's leave opens read-only with "Only Ace or an admin can change this." | Chat 441's "no filter at phone width" was its walker missing the button — closed. The read-only remark box still takes typing (saves nothing) — chat 441's low point, as before. |
+| A30, A40, F17, F6/A27 phone | — | NOT EXERCISED (w2 out of time) | open — a third round is the next chat's call |
+
+Walk: chat 441's FULL, round 2 — 2 Sonnet walkers + Astra on the frozen `4a3c1370c9`, desktop 125% and phone WebKit; 0 new faults (F13 held by D1388; a1's FAIL known, [SEL-JUMP]); 4 scenarios not exercised (A30, A40, F17, F6/A27 phone).
 
 The tidiness note (D489): not asked of these readers — no changed lines (a review of a built state).
