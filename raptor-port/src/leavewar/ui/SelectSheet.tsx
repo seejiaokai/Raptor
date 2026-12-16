@@ -60,7 +60,6 @@ import { ReqWordsRows } from './ReqWords'
 import { emptyDraft, wordsOf, type ReqDraft } from './reqdraft'
 import { getState, recordsAt, reqRunKey, type WhyOf } from '../state/store'
 import { addDays } from '../engine'
-import type { RequestRec } from '../engine/warrecs'
 import { leaveInputsAt, rowDocIds } from '../sync'
 import { remarksTyped, tillShown } from '../../engine/inputs'
 import { setLeaveRemarks } from '../../ui/inputedit'
@@ -210,17 +209,22 @@ export function SelectSheet({
   /* THE ENTRIES THE DRAG COVERS AND THEIR REMARKS (his D1347, D1362 — "A grey line each", 25 Oct 26; drawn in
      docs/img/handpass/2026-10-25-lw-drawings/drag-remarks/): over one man's days, each separate entry — a run of bids
      with one set of words (the store's own run, `reqRunKey`), or one leave approved on the war (one input) — with its
-     remark and its dates. Where they hold different remarks, each is listed read only as a grey line above an empty box,
-     an entry with no remark left out; over ONE entry the box opens with its words. Typing still replaces them all (D1341). */
+     remark and its dates. A refused bid counts as a separate entry so another entry's remark cannot be carried onto
+     its replacement (D4097). Only a live entry supplies words for the box or the grey lines. Typing replaces them all (D1341). */
   const st0 = getState()
   const entries = useMemo(() => {
-    if (sel.people.length !== 1) return [] as { key: string; remark: string; from: string; to: string }[]
+    type Entry = { key: string; remark: string; refused: boolean }
+    const out: (Entry & { from: string; to: string })[] = []
+    if (sel.people.length !== 1) return out
     const pid = sel.people[0]!
-    const out: { key: string; remark: string; from: string; to: string }[] = []
     for (const d of [...new Set(sel.cells.map(c => c.date))].sort()) {
-      const here: { key: string; remark: string }[] = []
-      for (const r of recordsAt(pid, d)) if (r.kind === 'request' && r.state !== 'refused') here.push({ key: `b${reqRunKey(r as RequestRec)}`, remark: String((r as RequestRec).remarks ?? '').trim() })
-      for (const row of leaveInputsAt(pid, d)) if (row.lw) here.push({ key: `a${row.iid}`, remark: String(remarksTyped(row.remarks, row) ?? '').trim() })
+      const here: Entry[] = []
+      for (const r of recordsAt(pid, d)) if (r.kind === 'request') {
+        here.push({ key: `b${reqRunKey(r)}`, remark: String(r.remarks ?? '').trim(), refused: r.state === 'refused' })
+      }
+      for (const row of leaveInputsAt(pid, d)) if (row.lw) {
+        here.push({ key: `a${row.iid}`, remark: String(remarksTyped(row.remarks, row) ?? '').trim(), refused: false })
+      }
       for (const h of here) {
         const last = [...out].reverse().find(e => e.key === h.key)
         if (last && addDays(last.to, 1) === d) last.to = d
@@ -230,11 +234,9 @@ export function SelectSheet({
     return out
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sel, st0])
-  const listed = entries.length > 1 && new Set(entries.map(e => e.remark)).size > 1 ? entries.filter(e => e.remark) : []
-  /* over one entry its words; over several that all say the same, those words (the M3 code read's Q11 — no grey line is
-     drawn for one set of words, and the box stood empty, so they were nowhere); left as they opened they change nothing
-     and travel to no new filing (keepWords, fileDuty) */
-  const prefill = entries.length && entries.every(e => e.remark === entries[0]!.remark) ? entries[0]!.remark : ''
+  const different = entries.some(e => e.remark !== entries[0]!.remark)
+  const listed = different ? entries.filter(e => !e.refused && e.remark) : []
+  const prefill = different ? '' : entries.find(e => !e.refused)?.remark ?? ''
   /* WHAT A LEAVE FILL SENDS (the second narrow read of the code read's fixes, its question 1): over ONE entry its words
      go with the fill as they always did — the entry stretched keeps its words; over SEVERAL entries their shared words are
      only shown (Q11), so left as they opened they are not written onto the days between — that would make two separate
@@ -548,7 +550,10 @@ export function SelectSheet({
               <button key={p.portion} data-testid={p.testid}
                 className={`pchip${portion === p.portion ? ' on' : ''}`}
                 aria-pressed={portion === p.portion}
-                onClick={() => { if (noteAt === 'top') setNote(''); setPortion(p.portion); confirming.current = null }}>
+                onClick={() => {
+                  if (noteAt === 'top' || noteAt === 'leave') setNote('')
+                  setPortion(p.portion); confirming.current = null
+                }}>
                 {p.label}
               </button>
             ))}

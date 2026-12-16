@@ -799,16 +799,17 @@ function doorApprove(items: Array<{ personId: string; date: string; recId: strin
          type and part of the day, EXTENDS that Input (design §1: "creates (or
          extends) an Input") — a day-by-day approval stays one record */
       const start = labelToISO(r.date, r.yr)!, end = r.endDate ? labelToISO(r.endDate, r.yr)! : start
-      /* …and only when the remark (without its date tail) matches, so an
-         extension never swallows the run's own carried remark (Fable #7) */
+      /* One leave has one remark and one set of papers. Check both neighbours
+         so a clean replacement cannot inherit a refused bid's file (D4097). */
       const body = (x: WarInput) => remarksTyped(x.remarks, x)
+      const documents = rowDocIds(r).sort().join('|')
       const same = (x: WarInput) => x !== r && idsOf(x).length === 1 && String(leadOf(x)) === String(leadOf(r)) && x.lw === r.lw && x.type === r.type &&
         !!x.allday === !!r.allday && (x.half ?? '') === (r.half ?? '') && body(x) === body(r) &&
         /* …and only leave of the SAME squadron's war (W2-F2): 149's approval never joins leave 142's war approved */
         (!r.lwU || (x.lwU ?? unstampedUnit(x)) === r.lwU) &&
-        /* a request that carries its own till choice (M3 7.2) joins only a leave that shows the same; one with none takes
-           its neighbour's, as before (D953) */
-        (typeof r.till !== 'boolean' || tillShown(x) === r.till)
+        /* A request without its own till choice still takes its neighbour's (D953). */
+        (typeof r.till !== 'boolean' || tillShown(x) === r.till) &&
+        rowDocIds(x).sort().join('|') === documents
       const before = warInputs().find(x => same(x) && addDays(inputDates(x).slice(-1)[0] ?? '', 1) === start)
       /* …and a day that would BRIDGE a leave whose till date is unticked and one whose is not joins the one before only:
          one record holds one tick, so a bridge would drop one of the two choices (owner D953 — the scenario designer's 8,
@@ -822,7 +823,7 @@ function doorApprove(items: Array<{ personId: string; date: string; recId: strin
       const merged = sliceInput({ ...keep, lwMoved: { ...(before?.lwMoved ?? {}), ...(r.lwMoved ?? {}), ...(after?.lwMoved ?? {}) } }, from, to, true)
       merged.remarks = remarksTyped(keep.remarks, keep)
       if (r.lwU) merged.lwU = r.lwU
-      /* …the papers of every piece it joins (M3 7.2): none is lost to a join */
+      /* The same papers on every piece, kept once in the surviving leave's order. */
       const papers = [...new Set([...rowDocIds(keep), ...rowDocIds(r), ...(before && after ? rowDocIds(after) : [])])]
       delete merged.docId; delete merged.docIds
       Object.assign(merged, docFields(papers))

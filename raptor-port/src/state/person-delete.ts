@@ -58,7 +58,7 @@ import { UNIT } from '../engine/unitview'
 import { qualify, localOf } from '../storage/unitid'
 import { stripPersonFromDay, hisLanded } from '../engine/overlay'
 import { validate } from '../engine/validate'
-import { localToday } from '../leavewar/engine/period'
+import { addDays, localToday } from '../leavewar/engine/period'
 import { PLANPUCKS, stripGoneFrom } from './plan'
 import { storedCalendar, storedPlan } from './plan-foreign'
 import { units } from './units'
@@ -321,6 +321,28 @@ function stripOtherCalendars(id: string, cutoff: string): void {
    before it restores. The record names are the command layer's (state/sched-commit.ts decompose): `days` `<wk>#<di>`,
    `sched.book` `<wk>#<di>` (that day's `sg` sign-offs and `dr` parked plans), `inputs` `<iid>`, `plan` `pp:<id>`, `weekstash`
    `<wk>#<di>` (a saved week's day row — state/weekrows.ts; its other rows name no day he could be put back on). */
+// D4069. A date present both before and after may be a landing, as when 20–21 moves to 21–22.
+export function _carriedDays(lost: ReadonlySet<string>, gained: ReadonlySet<string>): Set<string> {
+  if (lost.size !== gained.size) return new Set()
+  const gone = [...lost].filter(day => !gained.has(day)).sort()
+  if (!gone.length) return new Set()
+  const first = Date.parse(gone[0]!)
+  for (const target of gained) {
+    const shift = (Date.parse(target) - first) / 86_400_000
+    const moved = new Set(gone), landings = new Set<string>()
+    // Set iteration visits each displaced day added here, following the whole chain.
+    for (const day of moved) {
+      const to = addDays(day, shift)
+      if (!gained.has(to)) break
+      landings.add(to)
+      if (lost.has(to)) moved.add(to)
+    }
+    // Every other day stayed, and no landing overlaps it. Equal counts then account for all of gained.
+    if (landings.size === moved.size) return landings
+  }
+  return new Set()
+}
+
 /* DOES THIS STEP REPLAY A WAR APPROVAL OF HIS LEAVE, FROM `from` ON — the one body both restore refusals ask: a deleted
    man's (below, decided once and kept) and a man whose Delete posting has not yet run ([LW-DELETE-POSTING-RESTORE],
    `postingRestoreProblem`, asked fresh). Moved here whole from `deletedRestoreProblem` (1 Nov 26); what counts as an approval is as its comment says:
@@ -351,8 +373,7 @@ function replaysApproval(changes: any[], dir: 'undo' | 'redo' | undefined, modul
     if (dir !== 'redo' || type !== 'lw.move' || !removed.some(r => r.bid.state === 'refused')) return new Set(removed.map(r => r.day))
 
     // D4069. A move re-files each carried slice with a fresh iid (doorMoveApproved).
-    // Match its original filing, kind and hours. Ignore days still in place, then
-    // require the same number of days, all shifted by the same distance.
+    // Match its original filing, kind and hours, then require one shift for all moved days.
     const carried = new Map<string, Win[]>()
     const land = (day: string, win: Win) => carried.set(day, [...(carried.get(day) ?? []), win])
     for (const { day, bid } of landed) {
@@ -372,11 +393,7 @@ function replaysApproval(changes: any[], dir: 'undo' | 'redo' | undefined, modul
       }
     }
     for (const { win, lost, gained } of filings.values()) {
-      for (const d of lost) if (gained.delete(d)) lost.delete(d)
-      if (!lost.size || lost.size !== gained.size) continue
-      const a = [...lost].sort(), b = [...gained].sort()
-      const shift = Date.parse(b[0]!) - Date.parse(a[0]!)
-      if (b.every((d, i) => Date.parse(d) - Date.parse(a[i]!) === shift)) for (const d of b) land(d, win)
+      for (const d of _carriedDays(lost, gained)) land(d, win)
     }
     return new Set(removed.filter(({ day, bid }) => bid.state !== 'refused' ||
       !carried.get(day)?.some(w => overlaps(w, requestWin(bid.code)))).map(r => r.day))

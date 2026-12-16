@@ -18,7 +18,7 @@ import {
 } from './state/store'
 import type { RequestRec } from './engine/warrecs'
 import { memoryBackend } from './state/storage'
-import { wireLeaveWarSync } from './sync'
+import { leaveInputAt, wireLeaveWarSync } from './sync'
 import { globalUndo } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
 import { installGlobalUndo } from '../state/undo-wire'
@@ -151,14 +151,71 @@ describe('approval carries them onto the leave, and back (7.2)', () => {
     expect(rows).toHaveLength(2)
     expect(rows.map(r => r.till).sort()).toEqual([false, undefined])
   })
-  it('a leave approved next to one with other papers joins it and keeps both papers', () => {
+  it('D4097 D1346: a leave approved next to one with other papers stays its own leave, each keeping its paper', () => {
     setCell('ammo', '2026-02-17', 'LL', { docIds: ['doc-1'] })
     setBidStates([{ personId: 'ammo', date: '2026-02-17' }], 'approved')
     setCell('ammo', '2026-02-18', 'LL', { docIds: ['doc-2'] })
     setBidStates([{ personId: 'ammo', date: '2026-02-18' }], 'approved')
     const rows = leaveOf('ammo')
-    expect(rows).toHaveLength(1)
-    expect(rowDocIds(rows[0]).sort()).toEqual(['doc-1', 'doc-2'])
+    expect(rows).toHaveLength(2)
+    expect(rowDocIds(leaveInputAt('ammo', '2026-02-17'))).toEqual(['doc-1'])
+    expect(rowDocIds(leaveInputAt('ammo', '2026-02-18'))).toEqual(['doc-2'])
+  })
+
+  const days = ['2026-02-16', '2026-02-17', '2026-02-18'].map(date => ({ personId: 'ammo', date }))
+  const first = days[0]!, middle = days[1]!, last = days[2]!
+  const file = ['doc-p']
+  function refuseThree() {
+    expect(setCellRange('ammo', first.date, last.date, 'LL', { docIds: file }).written).toBe(3)
+    expect(setBidStates(days, 'refused').decided).toBe(3)
+  }
+  function papersByDay() {
+    return days.map(({ date }) => {
+      const row = leaveInputAt('ammo', date)
+      expect(row).toBeTruthy()
+      return rowDocIds(row)
+    })
+  }
+  it('D4097: a clean day approved beside the day of a refused bid approved alone takes none of its file', () => {
+    refuseThree()
+    expect(setBidStates([first], 'approved').decided).toBe(1)
+    expect(placeApproved([middle], 'LL').approved).toBe(1)
+    expect(leaveInputAt('ammo', middle.date)).toBeTruthy()
+    expect(rowDocIds(leaveInputAt('ammo', middle.date))).toEqual([])
+    expect(rowDocIds(leaveInputAt('ammo', first.date))).toEqual(file)
+    expect(reqs('ammo', last.date)).toMatchObject([{ state: 'refused', docIds: file }])
+    expect(globalUndo().ok).toBe(true)
+    expect(reqs('ammo', middle.date)).toMatchObject([{ state: 'refused', docIds: file }])
+    expect(rowDocIds(leaveInputAt('ammo', first.date))).toEqual(file)
+  })
+  it('D4097: approving the refused day second leaves the next day clean', () => {
+    refuseThree()
+    expect(placeApproved([middle], 'LL').approved).toBe(1)
+    expect(setBidStates([first], 'approved').decided).toBe(1)
+    expect(leaveInputAt('ammo', middle.date)).toBeTruthy()
+    expect(rowDocIds(leaveInputAt('ammo', middle.date))).toEqual([])
+    expect(rowDocIds(leaveInputAt('ammo', first.date))).toEqual(file)
+    expect(reqs('ammo', last.date)).toMatchObject([{ state: 'refused', docIds: file }])
+  })
+  it('D4097: a clean middle day joins neither neighbour carrying the file', () => {
+    refuseThree()
+    expect(setBidStates([first, last], 'approved').decided).toBe(2)
+    expect(placeApproved([middle], 'LL').approved).toBe(1)
+    expect(leaveOf('ammo')).toHaveLength(3)
+    expect(papersByDay()).toEqual([file, [], file])
+  })
+  it('D1346: matching papers in either order still bridge both neighbours', () => {
+    const docIds = ['doc-1', 'doc-2']
+    expect(placeApproved([first, last], 'LL', { docIds }).approved).toBe(2)
+    expect(leaveOf('ammo')).toHaveLength(2)
+    expect(placeApproved([middle], 'LL', { docIds: [...docIds].reverse() }).approved).toBe(1)
+    expect(leaveOf('ammo')).toHaveLength(1)
+    expect(papersByDay()).toEqual([docIds, docIds, docIds])
+  })
+  it('D1346: three days without papers approved one by one stay one leave', () => {
+    for (const day of days) expect(placeApproved([day], 'LL').approved).toBe(1)
+    expect(leaveOf('ammo')).toHaveLength(1)
+    expect(papersByDay()).toEqual([[], [], []])
   })
 })
 

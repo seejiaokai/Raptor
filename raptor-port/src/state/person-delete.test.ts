@@ -25,7 +25,7 @@ import { HOOKS } from '../engine/hooks'
 import { accountsLoad, accountByName, signIn, sessionFor, ACCOUNTS_LIST } from './accounts'
 import { PLANPUCKS, addPlanPuck } from './plan'
 import { newPersonProblem } from './roster-add'
-import { deletePerson, deleteCutoff, personKeysOnDay, effectiveToday, deletedRestoreProblem } from './person-delete'
+import { _carriedDays, deletePerson, deleteCutoff, personKeysOnDay, effectiveToday, deletedRestoreProblem } from './person-delete'
 import { loadVersionToWorkingCopy, ROWSLEFT, rowsLeftSentences } from '../engine/drafts'
 
 
@@ -292,6 +292,36 @@ describe('PO5 — kept underneath, gone from every list; his callsign free; his 
    Undo takes roster and settings steps ([UNDO-ROSTER-SETTINGS]), an older step whose image holds him un-deleted, or an
    accounts list holding his account, would put him back; a delete of a man the war does not hold writes no posting record,
    so nothing else would keep it dead (Fable's red team 10 — built BEFORE the cutover). */
+describe('D1545 D4069 — days carried by one move of approved leave', () => {
+  const july = (...days: number[]) => new Set(days.map(day => '2026-07-' + day))
+
+  it('20, 21, 23 to 21, 22, 24 carries all three days', () => {
+    expect(_carriedDays(july(20, 21, 23), july(21, 22, 24))).toEqual(july(21, 22, 24))
+  })
+
+  it('moving only 22–23 of 20–23 by three days carries 25–26', () => {
+    expect(_carriedDays(july(20, 21, 22, 23), july(20, 21, 25, 26))).toEqual(july(25, 26))
+  })
+
+  it('20, 23 to 22, 24 has no common shift', () => {
+    expect(_carriedDays(july(20, 23), july(22, 24))).toEqual(july())
+  })
+
+  it('unequal day counts carry nothing', () => {
+    expect(_carriedDays(july(20, 21), july(22, 23, 24))).toEqual(july())
+  })
+
+  it('unchanged dates carry nothing', () => {
+    expect(_carriedDays(july(20, 21), july(21, 20))).toEqual(july())
+  })
+
+  it('a backward move across New Year carries the overlapping day too', () => {
+    const before = new Set(['2027-01-01', '2027-01-02', '2027-01-04'])
+    const after = new Set(['2026-12-31', '2027-01-01', '2027-01-03'])
+    expect(_carriedDays(before, after)).toEqual(after)
+  })
+})
+
 describe('B4 — undo and redo never put a deleted man, or his account, back', () => {
   /* one row per account since [DB-READINESS] group A, phase 4.4: a step holds a change per account ROW */
   const rowsOf = (list: any[]) => list.map(a => ({ op: 'put', collection: 'settings', id: `account:${a.id}`, after: clone(a) }))

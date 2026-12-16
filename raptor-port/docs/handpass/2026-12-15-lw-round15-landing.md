@@ -364,6 +364,8 @@ the design), a fresh Opus (security, his rulings, weakened tests). Reports, save
 this branch) before it counts, in the next chat. His D4182 (16 Dec 26): a fault whose harm lives only in parts of the web
 build that go at the move to the database is ACCEPTED with its reason, never fixed.
 
+**Chat 439 (16 Dec 26): every to-fix finding below REPRODUCED by the host** — each reader's scratch test run on this branch fails at the assertion its reader named (Astra 2's D4091 case is not a finding: its own reader excluded it, the rule not asking for it). **The seven A2 findings FIXED by Astra, red first**, from a fresh Fable's plan (`raptor-port/docs/superpowers/plans/2026-12-16-lw-round15-fixround-plan.md`): sessions S1/S1b (A2-1, A2-5), S2 (A2-2, A2-7), S3 (A2-3, A2-4, A2-6); reports `D:/raptor-work/438/astra/report-S*.md`. The fix round's reads and the re-walk (`raptor-port/docs/superpowers/briefs/2026-12-16-lw-round15-fixround-rewalk-scenarios.md`) are next. A1-5 and Fable F1 go to him as questions; A1-2 (to the database step) and A1-3 to be filed.
+
 **To fix (the harm survives the move):**
 - **A2-1 (High, saved data):** a refused bid's PDF comes back on a new Auto-approved leave next to a day approved alone —
   `leavewar/sync.ts doorApprove` (the adjoining-leave join ignores documents). D4097, D4115.

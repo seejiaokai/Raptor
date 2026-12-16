@@ -254,9 +254,10 @@ function leaveConflict(changes: Change[], since: number, actor?: string): LeaveC
   return changedBid
 }
 
-/* A credit or notice can change beside an untouched bid. Approvals follows the
-   first changed request, even if another cell comes first in the step (D4006). */
+/* Approvals can only show pending requests. Prefer the first one restored by
+   this step, ignoring untouched bids beside a changed credit or notice. */
 function requestLanding(entry: UndoEntry, dir: 'undo' | 'redo'): WarLanding | null {
+  let pending: WarLanding | null = null
   let first: WarLanding | null = null, removed: WarLanding | null = null
   const ids: string[] = []
   for (const c of entry.forward) {
@@ -266,13 +267,16 @@ function requestLanding(entry: UndoEntry, dir: 'undo' | 'redo'): WarLanding | nu
     const { pid, date } = cellParts(c.id)
     // A move lands at its restored end. A removal has no line to ring (D672).
     const [restored, other] = dir === 'undo' ? [before, after] : [after, before]
-    const requestIds = restored.filter(r => !other.some(o => sameImage(o, r))).map(r => r.id)
+    const changed = restored.filter(r => !other.some(o => sameImage(o, r)))
+    const requestIds = changed.map(r => r.id)
     const landing = { date, person: pid, requestIds }
     ids.push(...requestIds)
+    if (changed.some(r => r.state === 'pending')) pending ??= landing
     if (requestIds.length || entry.type === 'lw.decide') first ??= landing
     removed ??= landing
   }
-  return first ? { ...first, requestIds: ids } : removed
+  const target = pending ?? first
+  return target ? { ...target, requestIds: ids } : removed
 }
 
 /* ---- the hooks (UndoHooks) ------------------------------------------------- */

@@ -16,14 +16,14 @@ import { installGlobalUndo } from '../../state/undo-wire'
 import { _resetTimeline } from '../../undo/timeline'
 import { NOTICES } from '../../state/notices'
 import { noticeSeenLoad } from '../../state/noticeseen'
-import { docAdd } from '../../state/docs'
+import { docAdd, docGet, rowDocIds } from '../../state/docs'
 import { discardStanding } from '../../ui/discard'
 import { initStore as lwInitStore, lwHistInit, recordsAt, setBidStates, setCell, setCellRange, setPeople, setPostOut, setTypedBalance } from '../state/store'
 import { refusedToClear } from '../state/refusednote'
 import { setMemberTodayForTests } from '../engine'
 import { memoryBackend } from '../state/storage'
 import { projectPeople } from '../state/raptorRoster'
-import { wireLeaveWarSync } from '../sync'
+import { leaveInputAt, wireLeaveWarSync } from '../sync'
 import { BidPicker } from './BidPicker'
 import { Matrix } from './Matrix'
 import { SelectSheet } from './SelectSheet'
@@ -278,6 +278,67 @@ describe('no note where no refused bid would be replaced', () => {
   })
 })
 
+describe('remarks on a drag over a refused bid', () => {
+  const remarks = () => screen.getByTestId('sel-remarks') as HTMLTextAreaElement
+  function mixedDrag(refusedRemark = 'Wedding') {
+    refuse('LL', [TUE], R, { remarks: refusedRemark })
+    expect(setCell(R, WED, 'OL', { remarks: 'Trip' })).toBe(true)
+    drag([R], [TUE, WED])
+  }
+  function bidLL() {
+    const tick = screen.getByTestId('sel-approve-tick')
+    if (tick.getAttribute('aria-checked') === 'true') fireEvent.click(tick)
+    fireEvent.click(screen.getByTestId('sel-LL'))
+  }
+
+  it('D1362 D4097: a mixed drag left untouched writes no remark on the new bid; the kept entry keeps its own', () => {
+    mixedDrag()
+    bidLL()
+    expect(reqs(R, WED)).toMatchObject([{ code: 'LL', state: 'pending', remarks: 'Trip' }])
+    expect(reqs(R, TUE)).toMatchObject([{ code: 'LL', state: 'pending' }])
+    expect(reqs(R, TUE)[0].remarks ?? '').toBe('')
+  })
+
+  it('D1362 D4097: over a refused bid and a pending bid with different remarks the box opens empty', () => {
+    mixedDrag()
+    expect(remarks().value).toBe('')
+    expect(screen.getByTestId('sel-remark-line').textContent).toContain('Trip')
+  })
+
+  it('D4097: a drag over a refused bid alone opens an empty box and a leave tapped starts clean', () => {
+    const id = docAdd(new File(['pdf'], 'wedding.pdf', { type: 'application/pdf' })).id
+    refuse('LL', [TUE, WED], R, { remarks: 'Wedding', docIds: [id] })
+    drag([R], [TUE, WED])
+    expect(screen.getByTestId('bid-placed-line').textContent).toContain('Refused')
+    expect(remarks().value).toBe('')
+    bidLL()
+    for (const date of [TUE, WED]) {
+      const bids = reqs(R, date)
+      expect(bids).toMatchObject([{ code: 'LL', state: 'pending' }])
+      expect(bids[0].remarks ?? '').toBe('')
+      expect(bids[0].docIds ?? []).toEqual([])
+    }
+  })
+
+  it('D1362 D4097: matching remarks show in the box but stay off the new bid when untouched', () => {
+    mixedDrag('Trip')
+    expect(remarks().value).toBe('Trip')
+    bidLL()
+    expect(reqs(R, WED)).toMatchObject([{ code: 'LL', state: 'pending', remarks: 'Trip' }])
+    expect(reqs(R, TUE)).toMatchObject([{ code: 'LL', state: 'pending' }])
+    expect(reqs(R, TUE)[0].remarks ?? '').toBe('')
+  })
+
+  it('D1341: typing Dentist over a mixed drag gives both days that remark', () => {
+    mixedDrag()
+    fireEvent.change(remarks(), { target: { value: 'Dentist' } })
+    bidLL()
+    for (const date of [TUE, WED]) {
+      expect(reqs(R, date)).toMatchObject([{ code: 'LL', state: 'pending', remarks: 'Dentist' }])
+    }
+  })
+})
+
 describe('with a balance below zero: one amber line, two taps at most (D4112, D2994)', () => {
   it('D4112, D2994 — the one combined line takes the note’s place above the Duration row; the second tap does both', () => {
     refuse()
@@ -322,6 +383,64 @@ describe('with a balance below zero: one amber line, two taps at most (D4112, D2
     fireEvent.click(screen.getByTestId('sel-CL'))
     expect(onDone).toHaveBeenCalledWith(true)
     expect(reqs(R, TUE).some(r => r.state === 'refused')).toBe(false)
+  })
+})
+
+describe.each(['day', 'drag'])('changing Duration in the %s window', route => {
+  const day = route === 'day'
+  const tap = (id: string) => fireEvent.click(screen.getByTestId((day ? '' : 'sel-') + id))
+  const cl = () => tap(day ? 'bid-CL' : 'CL')
+  const warnings = () => Array.from(document.querySelectorAll('.note.warn'), line => line.textContent)
+
+  function openAtZero() {
+    if (day) {
+      expect(setTypedBalance(R, 'CL', 0)).toBe(true)
+      ranger()
+      open()
+    } else {
+      drag([PISTON, R], [TUE], {
+        wouldLeave: (_, __, code) => ({ counter: 'cl', before: 0, after: code === 'CL' ? -1 : -0.5 }),
+      })
+      const tick = screen.getByTestId('sel-approve-tick')
+      if (tick.getAttribute('aria-checked') === 'true') fireEvent.click(tick)
+    }
+  }
+
+  it('D4112 D2994: changing Duration retires the old below-zero line — one warning, for the current choice', () => {
+    refuse('LL*')
+    openAtZero()
+    tap('portion-am')
+    cl()
+    expect(warnings()).toEqual([expect.stringContaining('−0.5 CL')])
+    tap('portion-full')
+    expect(warnings().join(' ')).toContain('refused LL')
+    expect(warnings()).toHaveLength(1)
+  })
+
+  it('D4112: without a refusal, Whole day clears the AM warning and CL asks afresh before writing', () => {
+    openAtZero()
+    const people = day ? [R] : [PISTON, R]
+    tap('portion-am')
+    cl()
+    expect(warnings()).toEqual([expect.stringContaining('−0.5 CL')])
+    tap('portion-full')
+    expect(warnings()).toEqual([])
+    cl()
+    expect(warnings()).toEqual([expect.stringContaining('−1 CL')])
+    for (const person of people) expect(reqs(person, TUE)).toEqual([])
+    cl()
+    for (const person of people) expect(reqs(person, TUE)).toMatchObject([{ code: 'CL', state: 'pending' }])
+  })
+
+  it('D4112: changing to AM clears the combined warning above Duration for a refused PM', () => {
+    refuse('LL*')
+    openAtZero()
+    tap('portion-full')
+    cl()
+    expect(warnings()).toEqual([expect.stringMatching(/−1 CL.*refused LL/)])
+    tap('portion-am')
+    expect(warnings()).toEqual([])
+    expect(reqs(R, TUE)).toMatchObject([{ code: 'LL*', state: 'refused' }])
   })
 })
 
@@ -381,6 +500,24 @@ describe('the refused bid’s remark and files, read only, on one quiet line; th
     refuse('LL', [TUE], R, { remarks: 'Wedding', docIds: [id] })
     return id
   }
+
+  it('D4097 D4115: Auto-approve beside a day approved alone starts without the refused bid\'s Document', () => {
+    const file = pdf('wedding.pdf')
+    const id = docAdd(file).id
+    expect(docGet(id).blob).toBe(file)
+    refuse('LL', [MON, TUE, WED], R, { docIds: [id] })
+    open(MON)
+    press('scope-day')
+    press('decide-approve')
+    expect(rowDocIds(leaveInputAt(R, MON))).toEqual([id])
+    fireEvent.click(screen.getByTestId(`cell-${R}-${TUE}`))
+    press('scope-day')
+    expect(note()).toContain('Document')
+    expect(within(sheet()).getByTestId('bid-approve-tick').getAttribute('aria-checked')).toBe('true')
+    press('bid-LL')
+    expect(leaveInputAt(R, TUE)).toBeTruthy()
+    expect(rowDocIds(leaveInputAt(R, TUE))).toEqual([])
+  })
 
   it('D4115 — one quiet line under the Placed / Refused line: its remark in quotes and a paperclip with the count; the Remarks box and Document empty', () => {
     refusedWedding()

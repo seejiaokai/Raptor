@@ -11,10 +11,11 @@ import { installGlobalUndo } from '../state/undo-wire'
 import { globalUndo, globalRedo, setUndoHooks, undoMark } from '../undo'
 import { CmdRefused } from '../command'
 import { globalUndoEngine, undoDecision } from '../ui/topstate'
+import { commitInput, commitNewInput } from '../ui/inputedit'
 import { toggleOilMode, oilModeOn } from '../ui/oilmode'
 import { clearToast, toast as toastMessage, toastShowing } from '../ui/toast'
 import { setOilUp } from './ui/lwnav'
-import { openDates } from './state/store'
+import { openDates, setRequestWords, type ReqWordsPatch } from './state/store'
 import { _resetTimeline } from '../undo/timeline'
 import { NOTICES } from '../state/notices'
 import { noticeSeenLoad } from '../state/noticeseen'
@@ -331,6 +332,63 @@ describe('pending requests only', () => {
     expect(lines()).toHaveLength(0)
     for (const d of [TUE, WED]) expect(getState().views.bane![d]!.main?.kind).toBe('absence')
     expect(leaveInputAt('bane', TUE)?.lwAt).toBe(earliest)
+  })
+
+  it.each(['one Save', 'group Save', 'Move', 'Inputs writer'])(
+    'D4006 D4013 D4036: Undo across New Year opens the period of the request that now waits, outlined (%s)', via => {
+      const start = '2026-12-31', end = '2027-01-01'
+      bid('LL', start)
+      setBidState('bane', start, 'refused')
+      bid('OL', end)
+      if (via === 'Move') move(end, -1)
+      else if (via === 'Inputs writer') {
+        expect(writeInputs(() => INPUTS.push({
+          iid: 'over', person: 'bane', type: 'OL', date: 'Dec 31', endDate: 'Jan 1 2027', yr: 2026,
+          allday: true, remarks: '', mod: '2026-07-15',
+        }))).toBe(true)
+      } else {
+        const draft = { person: 'bane', type: 'OL', allday: true, half: '', start, end, sTime: '', eTime: '', remarks: '', sans: null, docIds: [] }
+        expect(via === 'one Save' ? commitNewInput(draft) : commitInput(null, draft, ['bane', 'ammo'])).toBe(true)
+      }
+      expect(reqs('bane', start).some(r => r.state === 'refused')).toBe(false)
+      expect(reqs('bane', end)).toHaveLength(0)
+      show()
+      expect(getState().period.id).toBe('y2026')
+      undo()
+      expect(reqs('bane', start)[0].state).toBe('refused')
+      expect(reqs('bane', end)[0].state).toBe('pending')
+      expect(apprMode()).toBe('page')
+      expect(getState().period.id).toBe('y2027')
+      expect(first().textContent).toContain('1 Jan')
+      expect(ringed()).toEqual([first()])
+    })
+
+  it('D4013 D4036: Undo restoring only a refusal stays on Approvals without an outline', () => {
+    bid('LL')
+    setBidState('bane', TUE, 'refused')
+    expect(clearCells([tue]).written).toBe(1)
+    show()
+    undo()
+    expect(reqs('bane', TUE)[0].state).toBe('refused')
+    expect(apprMode()).toBe('page')
+    expect(pendingCount()).toBe(0)
+    expect(ringed()).toHaveLength(0)
+  })
+
+  it('D4013 D4036: Undo restoring a refusal and a pending bid here stays and outlines the pending bid', () => {
+    other()
+    bid('LL')
+    setBidState('bane', TUE, 'refused')
+    bid('OL', WED)
+    move(WED, -1)
+    show()
+    undo()
+    expect(reqs('bane', TUE)[0].state).toBe('refused')
+    expect(reqs('bane', WED)[0].state).toBe('pending')
+    expect(apprMode()).toBe('page')
+    expect(getState().period.id).toBe('y2026')
+    expect(first().textContent).toContain('11 Feb')
+    expect(ringed()).toEqual([first()])
   })
 
   describe('D4062 decisions on a stepped clock', () => {
@@ -671,6 +729,72 @@ describe('pending requests only', () => {
       fireEvent.pointerDown(bulk()); fireEvent.click(bulk(), { detail: 1 })
       expect(lines()).toHaveLength(0)
     })
+
+    it.each([
+      ['a remark changes', { remarks: 'Different reason' }],
+      ['a document changes', { docIds: ['new-paper'] }],
+      ['a remark and document change', { remarks: 'Different reason', docIds: ['new-paper'] }],
+      ['the till choice changes', { till: false }],
+      ['a remark changes and changes back', { remarks: 'Different reason' }],
+    ] satisfies [string, ReqWordsPatch][])('D1420 D4062: after %s, Approve all asks for both presses again', (change, patch) => {
+      pair()
+      press('approve-all')
+      expect(bulk().textContent).toContain('tap again')
+      const id = reqs('bane', TUE)[0].id
+      act(() => asOtherAdmin(() => {
+        expect(setRequestWords('bane', TUE, id, patch)).toBe(true)
+        expect(reqs('bane', TUE)[0]).toMatchObject(patch)
+        if (change === 'a remark changes and changes back') {
+          expect(setRequestWords('bane', TUE, id, { remarks: '' })).toBe(true)
+          expect(reqs('bane', TUE)[0].remarks).toBeUndefined()
+        }
+      }))
+      if ('docIds' in patch) expect(within(first()).getByTestId('appr-clip')).toBeTruthy()
+      step(1500)
+      press('approve-all')
+      expect(pendingCount()).toBe(2)
+      expect(bulk().textContent).toContain('tap again')
+      step(650)
+      press('approve-all')
+      expect(pendingCount()).toBe(0)
+    })
+
+    function bulkClick(detail: number, dx = 0, hold = 0) {
+      fireEvent.pointerDown(bulk(), { pointerId: 1 })
+      if (hold) step(hold)
+      fireEvent.pointerUp(bulk(), { pointerId: 1 })
+      fireEvent.click(bulk(), { detail, clientX: 220 + dx, clientY: 110 })
+    }
+
+    it('D4062: a click the browser counts as a double never confirms Approve all', () => {
+      pair(); bulkClick(1); step(650); bulkClick(2)
+      expect(pendingCount()).toBe(2)
+      expect(bulk().textContent).toContain('tap again')
+    })
+
+    it('D4062: four clicks 450 ms apart only arm Approve all', () => {
+      pair(); bulkClick(1)
+      for (const detail of [2, 3, 4]) {
+        step(450); bulkClick(detail)
+        expect(pendingCount()).toBe(2)
+      }
+    })
+
+    it('D4062: a fresh click at 650 ms confirms Approve all', () => {
+      pair(); bulkClick(1); step(650); bulkClick(1)
+      expect(pendingCount()).toBe(0)
+    })
+
+    it('D4062: a press from 400 to 900 ms cannot confirm Approve all', () => {
+      pair(); bulkClick(1); step(400); bulkClick(1, 0, 500)
+      expect(pendingCount()).toBe(2)
+    })
+
+    it('D4062: a second click 33 px away after the guard confirms Approve all', () => {
+      pair(); bulkClick(1); step(650); bulkClick(2, 33)
+      expect(pendingCount()).toBe(0)
+    })
+
     it('21 Back protects every line without a slide', () => {
       layout(); other(); bid('LL'); show(); grid(); back()
       click(first(), 'refuse')

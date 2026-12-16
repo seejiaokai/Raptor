@@ -14,6 +14,7 @@ import * as quarantine from '../engine/quarantine'
 import { INPUTS } from '../engine/inputs'
 import { initStore as raptorInitStore, notify as raptorNotify, resetSession, writeInputs } from '../state/store'
 import { accountsLoad, signIn, sessionFor } from '../state/accounts'
+import { rowDocIds } from '../state/docs'
 import { installGlobalUndo } from '../state/undo-wire'
 import { globalUndo, globalRedo } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
@@ -25,7 +26,7 @@ import { clearCells, absenceDoor, getState, initStore as lwInitStore, lwHistInit
 import { setMemberTodayForTests } from './engine'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
-import { dayFacts, wireLeaveWarSync } from './sync'
+import { dayFacts, leaveInputAt, wireLeaveWarSync } from './sync'
 import { ApprovalsPage, SlimBar } from './ui/ApprovalsPage'
 import { PHONE_QUERY } from './ui/phone'
 import { rangeWords } from './ui/approvaldates'
@@ -72,7 +73,7 @@ const MON = '2026-02-09', TUE = '2026-02-10', WED = '2026-02-11'
 const linesOf = (p: string) => screen.queryAllByTestId(`appr-line-${p}`)
 
 // Inspect the saved entry in its day window, including each half independently.
-function checkDay(date: string, state: 'approved' | 'refused' | 'pending', action?: 'approve' | 'refuse' | 'clip', index = 0) {
+function checkDay(date: string, state: 'approved' | 'refused' | 'pending', action?: 'approve' | 'refuse' | 'clip' | 'no clip', index = 0) {
   const st = getState()
   const sheet = render(<DayListSheet personId="bane" callsign="Ranger" date={date}
     view={st.views.bane![date]!} role="admin" viewer="stiff" period={st.period} onClose={() => {}} />)
@@ -82,6 +83,7 @@ function checkDay(date: string, state: 'approved' | 'refused' | 'pending', actio
     const rf = row.querySelector<HTMLButtonElement>('.refuse')!
     expect([ap.textContent, rf.textContent]).toEqual([state === 'approved' ? 'Approved' : 'Approve', state === 'refused' ? 'Refused' : 'Refuse'])
     if (action === 'clip') fireEvent.click(row.querySelector('.docname')!)
+    else if (action === 'no clip') expect(row.querySelector('.docchip')).toBeNull()
     else if (action) {
       const target = action === 'approve' ? ap : rf
       expect(target.disabled).toBe(false)
@@ -261,22 +263,53 @@ describe('the leave behind an Approvals line', () => {
     expect(reqs('bane', '2026-03-12')[0].state).toBe('pending')
   })
 
-  it.each([[9, 11, 10], [11, 9, 10], [11, 10, 9]])(
-    'D1421 D1428 D1178 — join in order %i %i %i, split, rejoin and open both papers', (a, b, c) => {
+  const orders = [[9, 11, 10], [11, 9, 10], [11, 10, 9]]
+  it.each(orders)(
+    'D1421 D1428 D1178 D1346 D4097 — approve in order %i %i %i, each day keeps only its own papers', (a, b, c) => {
       cells.forEach(({ date }, i) => expect(setCell('bane', date, 'LL', {
         docIds: i === 1 ? [] : [i === 0 ? 'left' : 'right'], remarks: 'family',
       })).toBe(true))
       show()
       for (const n of [a, b, c]) click(feb(n), 'approve')
       expect(lines()).toHaveLength(0)
-      checkDay(TUE, 'approved', 'refuse')
       for (const date of [MON, WED]) {
         checkDay(date, 'approved', 'clip')
-        expect(DOCVIEW.row.docIds.sort()).toEqual(['left', 'right'])
+        expect(rowDocIds(DOCVIEW.row)).toEqual([date === MON ? 'left' : 'right'])
+        expect(DOCVIEW.row.remarks).toBe('family')
+        setDocView(null)
+      }
+      checkDay(TUE, 'approved', 'no clip')
+      expect(rowDocIds(leaveInputAt('bane', TUE))).toEqual([])
+    })
+
+  it.each(orders)(
+    'D1421 D1428 D1178 D1346 D4097 — matching papers join in order %i %i %i, split, rejoin and open both papers', (a, b, c) => {
+      // Matching pending days would already be one line. Place each just before approving it.
+      show()
+      for (const n of [a, b, c]) {
+        act(() => {
+          expect(setCell('bane', cells[n - 9]!.date, 'LL', { docIds: ['left', 'right'], remarks: 'family' })).toBe(true)
+        })
+        click(feb(n), 'approve')
+        expect(lines()).toHaveLength(0)
+      }
+      const leaveIds = () => cells.map(({ date }) => leaveInputAt('bane', date)?.iid)
+      const checkJoined = () => {
+        const id = leaveInputAt('bane', MON)!.iid
+        expect(leaveIds()).toEqual([id, id, id])
+      }
+      checkJoined()
+      checkDay(TUE, 'approved', 'refuse')
+      expect(leaveInputAt('bane', TUE)).toBeNull()
+      expect(leaveInputAt('bane', MON)!.iid).not.toBe(leaveInputAt('bane', WED)!.iid)
+      for (const date of [MON, WED]) {
+        checkDay(date, 'approved', 'clip')
+        expect(rowDocIds(DOCVIEW.row).sort()).toEqual(['left', 'right'])
         expect(DOCVIEW.row.remarks).toBe('family')
         setDocView(null)
       }
       checkDay(TUE, 'refused', 'approve')
+      checkJoined()
       checkDay(WED, 'approved', 'approve')
       expect(reqs('bane', WED)[0]).toMatchObject({ state: 'pending', remarks: 'family', docIds: expect.arrayContaining(['left', 'right']) })
       expect(getState().views.bane![TUE]!.main?.kind).toBe('absence')

@@ -43,8 +43,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     allRows.current = Date.now() + GUARD
   }
 
-  // Only a successful press can set the double-click origin. Remember which
-  // column to return the keyboard to before its button leaves the document.
+  // Remember which column to return the keyboard to before its button leaves the document.
   function decided(button: HTMLElement, event: MouseEvent) {
     remember(event)
     if (!event.detail && document.activeElement === button) {
@@ -106,6 +105,11 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       const prev = last.current
       const double = e.detail >= 2 && prev && Date.now() - prev.at <= 1000 &&
         Math.hypot(e.clientX - prev.x, e.clientY - prev.y) <= 32
+      // Keep the whole click sequence from confirming, even past the arming guard.
+      if (double && p.button.matches('.appr-all')) {
+        remember(e)
+        return stop(e)
+      }
       if (p.refused || from?.refused || stale ||
           (double && (p.button.closest(ROW) || p.button.matches('.appr-undo')))) stop(e)
     }
@@ -164,5 +168,5 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       }
     }
   })
-  return { measure, decided, protect, guardRows }
+  return { measure, decided, protect, guardRows, pressed: remember }
 }

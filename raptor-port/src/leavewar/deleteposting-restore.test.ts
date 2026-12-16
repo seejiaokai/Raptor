@@ -26,13 +26,14 @@ import { installGlobalUndo } from '../state/undo-wire'
 import { globalUndo, globalRedo } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
 import {
-  changeAbsenceById, decideRequests, initStore as lwInitStore, lwHistInit, moveCells, placeApproved, recordsAt, setCell, setPeople, setPostOut, type DecideLine,
+  changeAbsenceById, clearCells, decideRequests, initStore as lwInitStore, lwHistInit, movableRecords, moveCells, moveRecords,
+  placeApproved, recordsAt, setBidStates, setCell, setPeople, setPostOut, type DecideLine,
 } from './state/store'
 import type { RequestRec } from './engine'
 import { setMemberTodayForTests } from './engine/opendates'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
-import { postOut, runPoOutcomes, undoPostOut, wireLeaveWarSync } from './sync'
+import { leaveInputAt, postOut, runPoOutcomes, undoPostOut, wireLeaveWarSync } from './sync'
 
 const mem: Record<string, string> = {}
 let PEOPLE0 = ''
@@ -223,6 +224,35 @@ describe('Redo of a war approval after his posting out is set', () => {
     expect(redo.ok, redo.reason).toBe(true)
     expect(warDays('bane')).toEqual(['Jul 20'])
     expect(recordsAt('bane', AFTER)).toEqual([])
+  })
+
+  const cells = (...dates: string[]) => dates.map(date => ({ personId: 'bane', date }))
+  function redoOverRefusal(days: string[], target: string, expected: string[]) {
+    expect(setCell('bane', target, 'OL')).toBe(true)
+    expect(setBidStates(cells(target), 'refused').decided).toBe(1)
+    const moving = movableRecords(cells(...days))
+    expect(moving).toHaveLength(expected.length)
+    expect(moveRecords(moving, 1)).toBe('moved')
+    expect(globalUndo().ok).toBe(true)
+    expect(req('bane', target).state).toBe('refused')
+    post()
+    const redo = globalRedo()
+    expect(redo.ok, redo.reason).toBe(true)
+    expect([...days, target].filter(date => leaveInputAt('bane', date))).toEqual(expected)
+    expect(recordsAt('bane', target)).toEqual([])
+  }
+
+  it('D1545 D4069: Redo of a Move of leave with a gap, over a refused bid, is not an approval', () => {
+    const days = [AFTER, AFTER2, '2026-07-22', '2026-07-23']
+    expect(placeApproved(cells(...days), 'LL').approved).toBe(4)
+    expect(clearCells(cells('2026-07-22')).written).toBe(1)
+    redoOverRefusal(days, '2026-07-24', [AFTER2, '2026-07-22', '2026-07-24'])
+  })
+
+  it('D1545 D4069: Redo moves 20–21 Jul onto a refused bid on 22 Jul after a Delete posting', () => {
+    const days = [AFTER, AFTER2]
+    expect(placeApproved(cells(...days), 'LL').approved).toBe(2)
+    redoOverRefusal(days, '2026-07-22', [AFTER2, '2026-07-22'])
   })
 
   it('a move of his approved leave adds no days: its Redo goes back after the posting is set (as the live Move would)', () => {

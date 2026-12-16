@@ -1006,9 +1006,8 @@ export function BidPicker({
             onClick={() => {
               /* words typed on the held bid are saved onto it before the box turns to the other half's new bid */
               if (held && !covers(p.portion)) flushWords()
-              /* (a press's line standing in the note's place was about the Duration it was pressed on: the note follows
-                 the window again) */
-              if (noteAt === 'top') setNote('')
+              /* A leave press belongs to the previous Duration wherever its line stood. Keep Delete's own line. */
+              if (noteAt === 'top' || noteAt === 'leave') setNote('')
               setPortion(p.portion); confirming.current = null
             }}
           >

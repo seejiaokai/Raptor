@@ -64,8 +64,9 @@ function currentLines() {
   return war ? linesOfWar(war) : []
 }
 
-// A move may keep the record id. The code includes the portion of the day.
-const coverage = (lines: ApprLine[]) => JSON.stringify(lines.map(l => [l.warId, l.personId, l.parts]))
+// A move or an edit to the request's words or papers may keep the record id.
+const coverage = (lines: ApprLine[]) => JSON.stringify(lines.map(l =>
+  [l.warId, l.personId, l.parts, l.remarks ?? '', l.till ?? null, l.docIds]))
 
 // A cell change also carries the other half and any awards. Follow only the
 // requests actually added, moved, retyped or returned to waiting on the grid.
@@ -411,7 +412,12 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   }
   const press = (r: Row, to: Decision, e: ButtonClick<HTMLButtonElement>) => apply([r], to, e)
   const approveAll = (e: ButtonClick<HTMLButtonElement>) => {
-    if (!isArmed) { motion.protect(e.currentTarget); setArmed(sig); return }
+    if (!isArmed) {
+      motion.protect(e.currentTarget)
+      motion.pressed(e.nativeEvent)
+      setArmed(sig)
+      return
+    }
     apply(toApprove, 'approved', e)
   }
   /* A REQUEST RINGED ON ASK (his D1542 — the clash note's "Decide it in Approvals ›" for a man with no row on the grid): the
