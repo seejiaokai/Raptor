@@ -31,3 +31,13 @@ his D4184.
 design question for him, pinned today by `D4020 old lock closes admission first…` and `P4 D1 row 5`; Fable 6 (an own
 stuck writer entry blocks exit release) was given no test; Fable 7 and Astra §3 are missing promised tests, not faults
 (Fable's 7 row "should pass today"). The planner judges these too.
+
+**Fable 6, proved by chat 444 (16 Dec 26), the rewrite's piece 7 step 1.** The test, `FABLE6 an own stuck writer entry
+blocks the release at exit`, is kept beside this sheet (`repro-444-fable6-append.mjs.txt`), appended to a scratch copy of
+`pc-fixes.test.mjs` on the branch head `abcdf0dbea` (code under test unchanged since `5f9796376`) and run alone, then the
+scratch copy deleted; not kept in the suite. A child walk opens and closes one stand-in browser, then every delete inside
+the writer area is refused (EPERM) until exit, one ordinary record write is made (it publishes, its entry's removal is
+left to a timer), and it calls `process.exit(0)`. **Result: fails today as claimed** — the child exits 0, prints "Could
+not return place: PC record busy", the place is still held straight after (11 free of 12, expected 12), and it is free
+once the fake clock moves 16 minutes on. So Fable 6 stands as accepted, rare-list item 6, under his D4187 (a delay,
+never an overlap).
