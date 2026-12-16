@@ -1,5 +1,7 @@
 // Used by e2e-parts.test.mjs with --list. Playwright's JSON report loses
 // the filters, and even a filtered project can still list every file.
+export const listingPrefix = 'E2E-GUARD-JSON '
+
 export default class ConfigReporter {
   printsToStdio() { return true }
 
@@ -20,7 +22,7 @@ export default class ConfigReporter {
       shard: p.shard ?? shard,
       testIgnore: p.testIgnore, testDir: p.testDir, files: [...files.get(p.name)],
     }))
-    process.stdout.write(JSON.stringify({ grep, grepInvert, shard, forbidOnly, projects },
+    process.stdout.write(listingPrefix + JSON.stringify({ grep, grepInvert, shard, forbidOnly, projects },
       (_, value) => value instanceof RegExp ? { source: value.source, flags: value.flags } : value) + '\n')
   }
 }
