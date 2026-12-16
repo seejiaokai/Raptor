@@ -15,6 +15,30 @@ D4189 on (D4181–D4188 taken by chats 437, 407, 439, 440; 440 renumbered its D4
 Context he had just read: Astra's list of what the history records and what "N new" / "pending" count
 (`D:/raptor-work/438/track-report.md`, with the host's pending column in chat).
 
+## His follow-ups, 16 Dec 26, word for word
+
+> So new is only shown on a published schedule if a scheduler withdrawn it changed it and republishes it? Any other
+> changes on the live working copy will only show pending?
+
+(Told: one count per heading, D3501 — a draft day "N new"; a published day with changes waiting "N pending", unseen
+ones listed under "New to you"; a published day with nothing waiting whose changes went out unseen "N new".)
+
+> So in a situation where in Al1 was published by a scheduler then I have seen it, but the scheduler withdraw the
+> published AL1 and made one change to a timing and then republishes as Al1. Right now, when I revisit the schedule,
+> at the top of the view schedule day that was published, I will see one new. Is that right? However, in the same
+> situation, which means that the scheduler publishes AL1, I have seen it, and he unpublishes AL1, he made a change to
+> a timing, then publishes, and he added one more person to a meeting, and he added another person to another meeting.
+> When I come back to see the AL1, I will see 2 pending. Is that right?
+
+(Told: yes to both — "1 new" for the time with Q-K A (D4131 as it stands gives 2), shown on Edit Schedule and the
+Scheduler Board, the issued face on View-only Sched showing only the History button (D3501); "2 pending" for the two
+people, the time listed under "New to you"; once those go out unseen as AL2, "3 new".)
+
+> Okay, I agree with how this should be shown.
+
+**The host's reading, to confirm with him:** this agrees Q-K A (a withdrawal itself counts nothing in "new"; D4131's
+case reads "1 new") and the worked examples above. Q-L and Q-M still open.
+
 ## Open in this round
 
 - His question on AL1 withdrawn, changed and republished — answered in chat, with a question back (Q-K below).
