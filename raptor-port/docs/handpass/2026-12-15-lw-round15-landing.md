@@ -189,11 +189,74 @@ THE THING: a refused bid that new leave replaces (and the leave that replaces it
 
 ## The five sizing lines (§7.0)
 
-(to be written before the walk)
+Written by the host (chat 434, Opus) on 16 Dec 26, after the roll-call and before any walker starts.
+
+1. **The type of change:** G (saved data and Undo — refused bids removed in the same step as the leave, restored by one
+   Undo, the refusal line), D (the replacement drawn by many screens, each by its own code: grid, bid windows, day's
+   list, person window, My leave, bell, "Changes", Inputs, Balances, the schedule), B (new surfaces: the bid window's
+   note, Approvals' note and empty card), C (new controls: the note's Undo, the slide's guard, dimmed chips, the card's
+   links, the keyboard on Approvals) and H (the closed-day permission; the sign-in card's hold, fix H).
+2. **What only a walk could find here:** the note in each bid window at his iPhone's size in WebKit and a desktop's,
+   against what stands over it; every door that can land leave on a refused bid pressed on screen (one-day, drag,
+   whole-leave, Pick a range, Move, the Inputs page, a group leave, Auto-approve); every other screen telling the same
+   story after it; Approvals' slide and 0.6 s guard under real presses, the note's layers, Back, the chips, the card;
+   Undo across two people in two tabs; the sign-in hold on one shared computer. **Already covered:** the rule's table
+   and the seats (`m4decide`, `m4group`, `m4sec`, `inputgate`, `movestandard`), the note's words and cases
+   (`refusednote.test.tsx`, `e2e/refusednote-leavewar.spec.ts`), Approvals (`m4list.test.tsx`, `e2e/leavewar.spec.ts`),
+   fix H (`signout-join.test.tsx`); the code reads come after the walk.
+3. **What the ledger says:** walks of a mark drawn in several places (D) found a fault every time (10 of 10); new controls
+   (C) 8 of 15; saved data and Undo (G) 4 of 7; who may do what (H) 2 of 2. A measured Sonnet walker cost 360–613
+   thousand tokens.
+4. **The walk chosen:** the combined scenario list `docs/superpowers/briefs/2026-12-16-lw-round15-walk-scenarios.md`
+   (Astra's 86 and a fresh Fable's 81, designed blind to each other, merged by a fresh Opus helper and checked by the
+   host; 59 merged, 18 Fable's alone, 26 Astra's alone, 5 added from the roll-call). **Three Sonnet walkers, each its own
+   port and world:** G1 the bid windows, their note and sign-in (38), G2 Approvals (34), G3 the rule across doors and
+   every other screen with Undo / Redo (35), each with its plain-user round (§7.0a); **an Astra walker** to its own brief,
+   G4 (31 — the saved-data, permission and Undo-across-people subset), Sonnet's walk signing off (D4001). Sizes: WebKit
+   402 × 874 and Chromium 1440 × 900 everywhere; a desktop browser started at 125% for Approvals' list and note (lesson
+   31); 360 wide for the bid window (plan §9). Two-person scenarios are [2TAB] — two tabs in one context, the edit
+   proved to reach the other tab first, else RECORDED and carried by the test named on its line, never a hook in place
+   of the press. **Carried by tests only** (no control reaches them): TC-1 to TC-4 in that list, each with its test and
+   what it proves. The approved drawing of step 5 gets the drawing check as well (its record made 16 Dec 26 from the
+   drawing's own build; see the drawing check below). **Estimate:** about 3–4 hours with the four walkers at once.
+   Every §7.11 lesson is placed in the list's lessons table (c), with a scenario or why it cannot apply.
+5. **After the walk:** its row in `docs/walk-ledger.md`, before the closing report.
 
 ## The orders walked — what the screen said, what the counts said
 
 ## The cases carried by a test — each with its test and what it proves
+
+## The drawing check — step 5's note beside his approved drawing (D1494, D4118)
+
+- **The record (chat 434, 16 Dec 26):** made from the drawing's own build — `f41291f6de` archived and built, byte for byte
+  the build the pictures were drawn on — by the drawing's own scripts (r5, r9; scratch copies with this PC's paths); all
+  15 states (open, morning, admin, document, all, balance at phone and desktop; tall-phone; pair at both) replayed
+  IDENTICAL to the approved pictures. The part list's drawing selectors were corrected to the drawn nodes (three fixes,
+  named in its header). Records: `docs/mock/2026-12-15-lw-refused-note/drawcheck/`.
+- **The comparing fixed:** the words measure joined every text node with a space, so the quiet line read "“ Wedding ”"
+  where the screen draws "“Wedding”" — a new `drawn` measure joins text the way the browser draws it (`lib.mjs`,
+  `compare.mjs`); four self-test cases added, `selftest.mjs` 29 PASS. M5a's report cannot change (its records carry no
+  `drawn`; the old words check still counts its one kept difference).
+- **The world brought to the drawing's:** run 1 (75 differences) measured the phone in Chromium and reached the states by
+  other doors; every state's `reach` now copies the drawing's — the phone in WebKit, the bid placed by the window's own
+  leave button, refused on Approvals, the demo's own balances, the tall window's and the pair's own scenes. One
+  departure: the drawing attached the document to the refused bid after the refusal, a door the build no longer has
+  (D4115), so the phone attaches it before bidding as the desktop does.
+- **Run 2 (build of `aa71720b67`'s app code, 16 Dec 26 14:13): RED, 24 differences, 0 kept, 0 not checked.** All words
+  match; 11 states match whole (open, morning, admin, all, balance at both sizes; tall-phone). The 24 come from two
+  causes, each a few pixels: **D (document, both sizes)** — the quiet line sits 6px under the Placed line where the
+  drawing has 3px (`bidpicker.css` `.bidsheet .bp-placed { gap: 2px }` plus `.bp-refwords { margin-top: 4px }`), and its
+  paperclip is 30 tall where the drawing's is 28 (`.bp-refclip { min-height: 30px }`, the Add button's height): the
+  window about 5px taller; **P (two people, both sizes)** — the drawing keeps 6px under the refused person's line before
+  the day line, the build none: the window about 6px shorter. Every part below moves with them; the note keeps its
+  place against Duration. **Seen but not measured:** in the several-people window on the phone the drawing keeps
+  "Refused Saber · Mon 5 Jan, 09:15" together on one line; the build breaks it between "Refused" and "Saber".
+  Report and pictures: `D:/raptor-work/434/drawcheck/run2/` (to copy into `docs/img/handpass/2026-12-16-lw-refused-note/drawcheck/`
+  for his look). **Disposition:** each goes to him side by side at his look (D1426) — the host's recommendation: build
+  D and P and the kept-together refusal to the drawing (a few pixels; the drawing is his approved look), unless he keeps
+  the build's.
+- **Not drawn by the drawing, so carried by the walk:** the 360-wide window, a desktop at 125%, every press in each state
+  (§7.0: a drawing proves appearance, never reachability).
 
 ## The pictures
 

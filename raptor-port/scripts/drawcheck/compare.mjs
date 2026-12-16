@@ -104,8 +104,14 @@ export function compare(part, D, B, Drel, Brel, TOL = 2) {
     } else if (c === 'letters') {
       if (D.look.font !== B.look.font) out.push({ check: c, what: 'its letters (weight and size)', drawing: D.look.font, build: B.look.font, by: '' })
     } else if (c === 'text') {
-      const norm = s => s.replace(/\s+/g, ' ').trim()
-      if (norm(D.text) !== norm(B.text)) out.push({ check: c, what: 'its words', drawing: D.text, build: B.text, by: '' })
+      const norm = s => String(s ?? '').replace(/\s+/g, ' ').trim()
+      // the words as drawn (lib.mjs `drawn`: text nodes in one line of words joined with nothing, as the browser draws
+      // them — a remark in its own text node between two quote marks is "“Wedding”", never "“ Wedding ”"). A record made
+      // before `drawn` existed is read with the ruler it was made with: no difference while the build's words match it
+      // either as drawn or joined the old way (chat 434, 16 Dec 26)
+      const dT = D.drawn ?? D.text, bT = B.drawn ?? B.text
+      const same = norm(dT) === norm(bT) || (D.drawn === undefined && norm(D.text) === norm(B.text))
+      if (!same) out.push({ check: c, what: 'its words', drawing: dT, build: bT, by: '' })
     } else throw new Error(`${part.name}: no such check "${c}"`)
   }
   return out

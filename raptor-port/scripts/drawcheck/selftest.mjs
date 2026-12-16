@@ -65,6 +65,19 @@ const cases = [
     D: part({ x: 37, y: 98 }), B: part({ x: 37, y: 140 }), Drel: part({ x: 37, y: 0, h: 80 }), Brel: part({ x: 37, y: 0, h: 116 }) },
   { name: 'U6: from the top (no relFoot) the grown row still moves the line', want: ['place'], p: { check: ['place'], rel: 'top' },
     D: part({ x: 37, y: 98 }), B: part({ x: 37, y: 134 }), Drel: part({ x: 37, y: 0, h: 80 }), Brel: part({ x: 37, y: 0, h: 116 }) },
+  // words as drawn (16 Dec 26, chat 434 — step 5's quiet line): React draws `“{remarks}”` as three text nodes in one line
+  // of words; the old join put a space at each node's edge ("“ Wedding ”") the screen never draws
+  { name: 'a remark in its own text node between quote marks, both sides measured as drawn — the same', want: [], p: { check: ['text'] },
+    D: { ...part({}, { text: 'Refused bid’s remarks: “Wedding” 1' }), drawn: 'Refused bid’s remarks: “Wedding” 1' },
+    B: { ...part({}, { text: 'Refused bid’s remarks: “ Wedding ” 1' }), drawn: 'Refused bid’s remarks: “Wedding” 1' } },
+  { name: 'the same, against a record made before the words-as-drawn measure — the same', want: [], p: { check: ['text'] },
+    D: part({}, { text: 'Refused bid’s remarks: “Wedding” 1' }),
+    B: { ...part({}, { text: 'Refused bid’s remarks: “ Wedding ” 1' }), drawn: 'Refused bid’s remarks: “Wedding” 1' } },
+  { name: 'a space the build really lost between two words, measured as drawn — counts', want: ['text'], p: { check: ['text'] },
+    D: { ...part({}, { text: 'Refused bid’s remarks: “Wedding” 1' }), drawn: 'Refused bid’s remarks: “Wedding” 1' },
+    B: { ...part({}, { text: 'Refused bid’s remarks: “Wedding” 1' }), drawn: 'Refused bid’s remarks:“Wedding” 1' } },
+  { name: 'a hyphen for the en dash against an old record, the build measured as drawn — counts', want: ['text'], p: { check: ['text'] },
+    D: part({}, { text: 'JAN – DEC 26' }), B: { ...part({}, { text: 'JAN - DEC 26' }), drawn: 'JAN - DEC 26' } },
 ]
 let bad = 0
 for (const c of cases) {

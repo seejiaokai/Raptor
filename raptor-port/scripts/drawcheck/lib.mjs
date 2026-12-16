@@ -95,12 +95,24 @@ export function measureParts(parts) {
     // the words drawn: every text node under it whose own element has a width, unioned
     const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
     let t, ink = null; const words = []
+    // THE WORDS AS THE BROWSER DRAWS THEM (`drawn`, 16 Dec 26 — chat 434, step 5's quiet line): `text` joins every text
+    // node with a space, so React's `“{remarks}”` — three text nodes in one line of words — read "“ Wedding ”" where the
+    // screen draws "“Wedding”". `drawn` joins two text nodes with NOTHING when they run on in the same line of words (the
+    // same nearest box that is not `display: inline` — a flex item counts as its own box, as the browser blockifies it)
+    // and nothing but hidden text lies between them; a space where a blank text node, or another box, stands between.
+    // `text` is kept as it was, so a record made before `drawn` existed is still compared with the same ruler
+    // (compare.mjs 'text').
+    const runOf = n => { let e = n.parentElement; while (e && e !== el && getComputedStyle(e).display === 'inline') e = e.parentElement; return e }
+    let drawn = '', lastRun = null, gap = false
     while ((t = tw.nextNode())) {
-      if (!t.textContent.trim()) continue
+      if (!t.textContent.trim()) { if (t.parentElement && vis(t.parentElement)) gap = true; continue }
       const pe = t.parentElement; if (!pe || !vis(pe)) continue
       // a drawing's own tag (scripts/handpass/drawmark.mjs) is the drawing's pointer, never the part's words (742)
       if (pe.closest('[data-drawmark-tag]')) continue
       const pr = pe.getBoundingClientRect(); if (pr.width <= 1) continue
+      const run = runOf(t)
+      drawn += (lastRun && (gap || run !== lastRun) ? ' ' : '') + t.textContent
+      lastRun = run; gap = false
       const rg = document.createRange(); rg.selectNodeContents(t)
       for (const r of rg.getClientRects()) {
         if (r.width <= 0) continue
@@ -128,6 +140,7 @@ export function measureParts(parts) {
       ink: ink ? R({ left: ink.l, top: ink.t, width: ink.r - ink.l, height: ink.b - ink.t }) : null,
       // a typed box's words stand in its value, which no text node holds (walk-scripts.md §4)
       text: (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) ? (el.tagName === 'SELECT' ? el.selectedOptions[0]?.textContent || '' : el.value) + ' ' : '') + words.join(' ').replace(/\s+/g, ' ').trim(),
+      drawn: ((/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) ? (el.tagName === 'SELECT' ? el.selectedOptions[0]?.textContent || '' : el.value) + ' ' : '') + drawn).replace(/\s+/g, ' ').trim(),
       typed: /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName),
       // whether the drawing marked this part with the helper's ring (scripts/handpass/drawmark.mjs): only then is a
       // shadow or edge in the marker colour the drawing's pointer, not its design (compare.mjs, the fix round of 14 Nov
