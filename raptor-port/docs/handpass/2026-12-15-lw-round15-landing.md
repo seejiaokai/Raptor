@@ -280,6 +280,12 @@ undone in a tab; U2/U5 carry it); G1-23's closed day / held day / posting sheet 
 
 ## The gate counts
 
+**After the second fix round (chat 450, 16 Dec 26, head `9c4798e6bc`, on his PC under the checks lock):** build and
+type check green; unit suite 1357 files, 23,123 tests passed, 1 failed — `ui/quals.test.tsx` "dropping it moves the
+column and flashes the frame where the column landed", which passes alone on this code and on the code before the fix
+(83/83 each: a timing failure under load, nothing the fix touches); the original app's checks (`reference/tfin.js`) 728
+passed, 0 failed; React Doctor no new finding (Astra, each stage). GitHub's run: none — the branch has no pull request.
+
 ## What the walk found, and each disposition
 
 **Chat 435's walk (frozen build of `b6b3e8a9e9` at `D:/raptor-work/435/build-b6b3e8a9e9`, served inside the test
@@ -453,6 +459,41 @@ nothing new from any past-misses pass. Test gap (Fable): the New Year Undo tests
 asks the host again to confirm D1263's reading (Opus F2 above). Readers' tidiness notes, filed: the sorted-papers key
 written twice in `same()` and compared two ways beside the run grouping; the Duration line identical in two windows; the
 dead papers union in `doorApprove`; `remember` exported as `pressed`; `_carriedDays` adds to a Set while looping it.
+
+## The second fix round — R1 to R4 built (chat 450, 16 Dec 26)
+
+**Why a redesign:** R1 was A2-2 coming back, so under D4128 the patching stopped and a fresh Fable (5.2) rethought the
+design and wrote the build plan, saved whole: `docs/superpowers/plans/2026-12-16-lw-round15-fixround2-plan.md`. The host
+checked it against the files (every cause confirmed in the code) and added one correction (below). GPT-6.3 Astra built it
+in three stages (step 1; step 2; steps 3–4), the host reviewing and committing each and re-running every new test on the
+old code (`23b8e29a7b`, a copy) — all red there.
+
+| Fault | The fix | Tests red on the old code (all green now) |
+|---|---|---|
+| R1 — the drag window wrote the untouched opening words after a partial fill (A2-2 back) | `SelectSheet.tsx`: "typed" is judged against the words the window opened with (`ownRemark`), and "several entries" is an opening fact; `fillWords`, `fileDuty`, `keepWords` all ask it (D3613, D4097, D1341, D1362, D1346) | 9 in `ui/refusednote.test.tsx` (Close + Undo/Redo/reload; pending and Auto-approve; second press; Refuse + one Undo; Move; till unticked; a file added; a course filed) |
+| R2 — a Move onto its own old days told "deleted" or the wrong day | new pure `leavewar/engine/carried.ts carriedShift` (the guard's search moved whole); `store.ts decisionTells` asks it per notation over the whole before/after days; `person-delete.ts _carriedDays` calls it unchanged (D1142, D1545) | 7 in `m4bell.test.ts` (over a refused bid ± gap, with Redo; forward; gapped; back one day; three days forward two; both halves) |
+| R3 — the Duration press wiped "That could not be saved…" | `BidPicker.tsx`: the words refusal has its own place (`'words'`), and the old Duration line is cleared before the press's own save (D1307, D850, D4112) | 2 in `ui/refusednote.test.tsx` (LL and LL*) |
+| R4 — Redo across New Year on Approvals landed in the refused bid's year | `undo-wire.ts requestLanding`: with nothing restored, the cell where a pending request was taken away wins (D4006's Redo reading — the agent's, to name to him; D4013, D672) | 2 in `m4list.test.tsx` (Delete; the Inputs writer) |
+
+**The host's correction to the plan (step 2):** where leave overlaps its own old days, more than one single shift can
+explain the same days, and the guard's search takes the first in the order it is handed. A two-day LL on Tue 21 – Wed 22
+moved back one day would have read "Wed 22 Jul LL moved to Mon 20 Jul" — the very kind of wrong line R2 is. So the bell
+tries the nearest shift first (`nearestFirst`); the posting guard keeps its exact order, and its six cases and the
+brute-force proof pass unchanged (`engine/carried.test.ts`).
+
+**Guards, green before and after:** the bids' run and the approved leaves' join agree on remarks and documents
+(`reqwords.test.ts`, D1346 / D953 — the merge of the two tests stays a filed tidiness item); an Undo with the drag window
+open writes nothing as it closes and leaves Redo; a refusal-only Redo lands as before; D4112's three Duration-line cases
+in both windows. Every "must pass" file the plan names passed in Astra's runs (single files); the host's build, whole unit
+suite and the original's checks: §The gate counts.
+
+**Left for his look (both scenario designers raised it):** when the same final days could come from different moves —
+two separate one-day leaves side by side with only one moved, or one day of a longer leave moved away — the bell
+describes the nearest shift; he still holds the days it names. Shown to him with both wordings; the walk RECORDs it.
+**The re-walk's added rows** (a fresh Fable and Astra, blind; combined by a fresh Opus — 30 rows):
+`docs/superpowers/briefs/2026-12-16-lw-round15-fixround2-rewalk-additions.md`, walked with the first fix round's list.
+**Still to do:** the fix's four blind reads (all four seats — a refusal line and a fault that came back, D4128), the
+re-walk, the records, his look.
 
 ## Before the build — the faults found during it (for the record)
 

@@ -1939,3 +1939,16 @@ high-risk process on it.
 **Issue:** The blind copy was scrubbed, but the work order the loader wrote included the backlog item's text whole — one paragraph of it summarised the round's earlier check and pointed at the evidence sheet. Caught only by grepping the finished order for the sheet's name before launch.
 **Suggested improvement:** After building any order or brief for a blind reader, grep the FINAL text (not only the copy) for the withheld files' names and the round's finding ids, and stop on any hit; or have the loader take an exclusion list.
 **Principle:** Blinding a reader means checking every channel that reaches it — the copy, the brief and any generated order — not only the folder it reads.
+
+### Observation 1533: A search moved into a shared helper for a second caller — check whether its candidate order matters to the new caller
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** Chat 450 — round 15's second fix round of the Leave War's Undo landing gaps; checking a fresh Fable design plan against the files before Astra built it.
+**Skill:** New skill candidate: checking a design plan against the files (the host's check before a build)
+**Type:** open-source
+**Phase/Area:** The host's plan check, before the build order goes out
+
+**Issue:** The plan moved a "which single shift explains these before-and-after days" search from a guard into a shared helper so a notification could use it too, "same candidate order". Where the days overlap, several shifts explain the same sets; the guard only needed any valid one, but the notification's words depend on which one is picked, and the order it inherited picked the wrong one for a backward move ("Wed 22 moved to Mon 20" for a two-day leave moved back a day) — the very kind of fault the fix existed to cure. Caught only by working one backward case by hand; neither the plan's tests nor its brute-force proof (which checked validity, not which answer) covered it.
+**Suggested improvement:** In the plan check, for every helper a plan shares between callers, ask: can it return more than one valid answer, and does each caller care which? If yes, make the choice explicit per caller (an option), and order a test of the case where the callers' answers differ.
+**Principle:** "Same behaviour" for a shared search is not enough when it has ties: a caller that only needs a valid answer and a caller that shows the answer to a person need the tie broken on purpose.
