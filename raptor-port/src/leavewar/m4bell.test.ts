@@ -13,6 +13,10 @@ import { ELOG, elogClear } from '../engine/editlog'
 import { initStore as raptorInitStore, notify as raptorNotify, resetSession } from '../state/store'
 import { accountsLoad, signIn, sessionFor } from '../state/accounts'
 import { installGlobalUndo } from '../state/undo-wire'
+import { hydrate, wireRows, writeSeedRows } from '../state/persist'
+import { Whiteboard } from '../storage/whiteboard'
+import { makeSchema } from '../storage/schema'
+import { SCHEMA_VERSION } from '../storage/reset'
 import { globalUndo, globalRedo } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
 import { NOTICES, noticePass, noticesFor, noticeWords } from '../state/notices'
@@ -28,6 +32,7 @@ import { projectPeople } from './state/raptorRoster'
 import { leaveInputAt, postOut, wireLeaveWarSync } from './sync'
 
 const mem: Record<string, string> = {}
+let db: ReturnType<typeof memoryBackend>
 let PEOPLE0 = ''
 const ISNAP = JSON.stringify(INPUTS)
 const toast = HOOKS.toast
@@ -59,7 +64,8 @@ beforeEach(() => {
   Object.assign(PEOPLE, p0); indexCallsigns()
   INPUTS.length = 0; JSON.parse(ISNAP).forEach((r: any) => INPUTS.push(r))
   NOTICES.length = 0
-  lwInitStore(memoryBackend())
+  db = memoryBackend()
+  lwInitStore(db)
   raptorInitStore()
   accountsLoad()
   noticeSeenLoad()
@@ -214,6 +220,58 @@ describe('D1142 — approved leave moved onto its own old days', () => {
   })
   it('D1142: moving three days forward two days tells the whole run', () => {
     expect(move([20, 21, 22], 2).first).toEqual(['Mon 20 – Wed 22 Jul LL moved to Wed 22 – Fri 24 Jul'])
+  })
+
+  it('D1142: one leave moved past a separate leave beside it names only the day that moved', () => {
+    expect(placeApproved(cells(19), 'LL', { remarks: 'Sun' }).approved).toBe(1)
+    expect(placeApproved(cells(20, 21), 'LL', { remarks: 'Trip' }).approved).toBe(2)
+    expect(leaveInputAt(personId, '2026-07-19')?.iid).not.toBe(leaveInputAt(personId, '2026-07-20')?.iid)
+    const prior = bells()
+    T(9)
+    expect(moveRecords(movableRecords(cells(19)), 3)).toBe('moved')
+    expect(leaveInputAt(personId, '2026-07-22')?.remarks).toBe('Sun')
+    expect(leaveInputAt(personId, '2026-07-20')?.remarks).toBe('Trip')
+    expect(bells().slice(0, bells().length - prior.length)).toEqual(['Sun 19 Jul LL moved to Wed 22 Jul'])
+  })
+
+  it('D1142: Move of 20 to 24 leaves an independent 22 alone', () => {
+    for (const day of [20, 22]) expect(placeApproved(cells(day), 'LL').approved).toBe(1)
+    const id = leaveInputAt(personId, '2026-07-22')!.iid
+    expect(id).toBeTruthy()
+    const count = bells().length
+    expect(moveRecords(movableRecords(cells(20)), 4)).toBe('moved')
+    expect(leaveInputAt(personId, '2026-07-22')!.iid).toBe(id)
+    expect(leaveInputAt(personId, '2026-07-24')).toBeTruthy()
+    expect(bells().slice(0, bells().length - count)).toEqual(['Mon 20 Jul LL moved to Fri 24 Jul'])
+  })
+
+  it('D1142: only Monday moved, including after Undo, Redo and reload', () => {
+    const wb = new Whiteboard()
+    wb.set('settings', 'schema', JSON.stringify(makeSchema(SCHEMA_VERSION, true)))
+    wireRows(wb)
+    writeSeedRows(wb)
+    expect(placeApproved(cells(20, 21), 'LL').approved).toBe(2)
+    const prior = lines(personId)
+    T(9)
+    expect(moveRecords(movableRecords(cells(20)), 2)).toBe('moved')
+    const first = lines(personId)
+    expect(cells(20, 21, 22).map(c => !!leaveInputAt(personId, c.date))).toEqual([false, true, true])
+    expect(globalUndo().ok).toBe(true)
+    expect(lines(personId)).toEqual(prior)
+    expect(globalRedo().ok).toBe(true)
+    expect(lines(personId)).toEqual(first)
+
+    _resetTimeline()
+    INPUTS.length = 0
+    NOTICES.length = 0
+    hydrate(wb)
+    lwInitStore(db)
+    raptorInitStore()
+    setPeople(projectPeople())
+    wireLeaveWarSync()
+    saber()
+    expect(lines(personId)).toEqual(first)
+    expect(first).toEqual(['Your leave · Mon 20 Jul · LL moved to Wed 22 Jul · Saber', ...prior])
   })
 })
 
@@ -556,13 +614,26 @@ describe('the scenario designer’s faults (★5, ★6, ★7)', () => {
 describe('the bell\u2019s one body for a war command (decisionTells)', () => {
   const day = '2026-02-03'
   const war = (recs: any): any => ({ wars: [{ period: { id: 'w1' }, recs }] })
+  it('D1142: tells the day that moved, not the untouched leave beside it', () => {
+    const state = war({})
+    const leave = (...days: number[]) => new Map([['bane', new Map(days.map(d => [`2026-07-${d}|LL`, 'LL'] as const))]])
+    const tells = decisionTells('lw.move', state, state, leave(19, 20, 21), leave(20, 21, 22), 'stiff', [
+      { personId: 'bane', code: 'LL', from: '2026-07-19', to: '2026-07-22' },
+    ])
+    expect(tells.map(t => [t.from, t.to, t.destFrom, t.destTo])).toEqual([
+      ['2026-07-19', '2026-07-19', '2026-07-22', '2026-07-22'],
+    ])
+  })
   it('D1142: moving both halves together tells each half with its own full dates', () => {
     const state = war({})
     const halves = (dates: string[]) => new Map([['bane', new Map(dates.flatMap(date =>
       ['*LL', 'LL*'].map(code => [`${date}|${code}`, code] as const)))]])
     const before = halves(['2026-07-20', '2026-07-21'])
     const after = halves(['2026-07-21', '2026-07-22'])
-    expect(decisionTells('lw.move', state, state, before, after, 'stiff')).toEqual(['*LL', 'LL*'].map(code => ({
+    expect(decisionTells('lw.move', state, state, before, after, 'stiff', ['*LL', 'LL*'].flatMap(code => [
+      { personId: 'bane', code, from: '2026-07-20', to: '2026-07-21' },
+      { personId: 'bane', code, from: '2026-07-21', to: '2026-07-22' },
+    ]))).toEqual(['*LL', 'LL*'].map(code => ({
       personId: 'bane', d: 'moved', code, from: '2026-07-20', to: '2026-07-21', destFrom: '2026-07-21', destTo: '2026-07-22',
     })))
   })
@@ -571,7 +642,10 @@ describe('the bell\u2019s one body for a war command (decisionTells)', () => {
     const bid = (date: string) => war({ bane: { [date]: [{ id: 'r1', kind: 'request', code: 'LL', state: 'pending' }] } })
     const leave = (...days: number[]) => new Map([['bane', new Map(days.map(d => [`2026-07-${d}|LL`, 'LL']))]])
     const tells = (before: ReturnType<typeof war>, after: ReturnType<typeof war>) =>
-      decisionTells('lw.move', before, after, leave(20, 23), leave(21, 24), 'stiff').map(t => [t.d, t.from])
+      decisionTells('lw.move', before, after, leave(20, 23), leave(21, 24), 'stiff', [
+        { personId: 'bane', code: 'LL', from: '2026-07-20', to: '2026-07-21' },
+        { personId: 'bane', code: 'LL', from: '2026-07-23', to: '2026-07-24' },
+      ]).map(t => [t.d, t.from])
     expect(tells(bid('2026-07-24'), empty)).toEqual([
       ['approved', '2026-07-24'], ['deleted', '2026-07-20'], ['deleted', '2026-07-23'],
     ])

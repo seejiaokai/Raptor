@@ -4,7 +4,15 @@
    TZ), over the full wired sync, the way causal-envelope.test.ts does. */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { INPUTS, holds } from '../engine/inputs'
-import { ELOG, elogClear, elogFlush, rowTouches } from '../engine/editlog'
+import { ELOG, elogClear, elogFlush, elogLoad, rowTouches } from '../engine/editlog'
+import { hydrate, wireRows, writeSeedRows } from '../state/persist'
+import { Whiteboard } from '../storage/whiteboard'
+import { makeSchema } from '../storage/schema'
+import { SCHEMA_VERSION } from '../storage/reset'
+import { installGlobalUndo } from '../state/undo-wire'
+import { globalUndo, globalRedo } from '../undo'
+import { _resetTimeline } from '../undo/timeline'
+import { NOTICES, noticesFor, noticeWords } from '../state/notices'
 import { initStore as raptorInitStore, notify, resetSession, writeInputs } from '../state/store'
 import { projectPeople } from './state/raptorRoster'
 import { fileStraight, getState, initStore as lwInitStore, setCell, setBidState, setPeople, setRole, closeDates, setDayAward, clearCells, grantOil, changeAbsenceById, moveCells, moveRecords } from './state/store'
@@ -14,10 +22,10 @@ import { homeOn, setHome, unitsLoad } from '../state/units'
 import { inpId } from '../engine/inputs'
 import { deletePerson } from '../state/person-delete'
 import { memoryBackend } from './state/storage'
-import { wireLeaveWarSync, postOut, undoPostOut, runPoOutcomes, setWarWorldDoor } from './sync'
+import { wireLeaveWarSync, postOut, undoPostOut, runPoOutcomes, setWarWorldDoor, leaveInputAt } from './sync'
 import { commandStream } from '../command'
 import { changeLinesFor } from '../state/changelines'
-import { placeApproved, recordsAt, worldUnit } from './state/store'
+import { lwHistInit, movableRecords, placeApproved, recordsAt, worldUnit } from './state/store'
 import { PEOPLE } from '../engine/people'
 import { commitInput } from '../ui/inputedit'
 import { setCellRange, openDates } from './state/store'
@@ -316,6 +324,63 @@ describe('an approved leave changed on the Leave War', () => {
     expect(rows[0]!.lbl).not.toMatch(/approved on the Leave War/)
     expect(rowTouches(rows[0]!, '2026-02-02')).toBe(true)
     expect(rowTouches(rows[0]!, '2026-02-03')).toBe(true)
+  })
+  it('D263: Changes covers both days moved as two adjacent leaves', () => {
+    const backend = storeBackend.impl
+    const mem: Record<string, string> = {}
+    const db = memoryBackend()
+    const wb = new Whiteboard()
+    // The deletion case above can already have removed the first member.
+    const personId = 'ammo'
+    const dates = ['2026-07-20', '2026-07-21', '2026-07-22']
+    const cells = dates.slice(0, 2).map(date => ({ personId, date }))
+    const history = () => ELOG.rows.filter(r => r.fld === 'moved').map(r => [r.wdate, r.wend, r.date, r.end])
+    function start() {
+      lwInitStore(db)
+      raptorInitStore()
+      accountsLoad()
+      setPeople(projectPeople())
+      wireLeaveWarSync()
+      resetSession(sessionFor(signIn('ad', 'a')))
+      notify()
+    }
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(new Date(2026, 6, 15, 8))
+      storeBackend.impl = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v }, keys: () => Object.keys(mem) }
+      NOTICES.length = 0
+      start()
+      _resetTimeline()
+      lwHistInit()
+      installGlobalUndo()
+      wb.set('settings', 'schema', JSON.stringify(makeSchema(SCHEMA_VERSION, true)))
+      wireRows(wb)
+      writeSeedRows(wb)
+      for (const cell of cells) expect(placeApproved([cell], 'LL', { remarks: cell.date }).approved).toBe(1)
+      expect(leaveInputAt(personId, dates[0]!)!.iid).not.toBe(leaveInputAt(personId, dates[1]!)!.iid)
+      vi.setSystemTime(new Date(2026, 6, 15, 9))
+      elogClear()
+      expect(moveRecords(movableRecords(cells), 1)).toBe('moved')
+      const saved = history()
+      expect(globalUndo().ok).toBe(true)
+      expect(globalRedo().ok).toBe(true)
+      const w = noticeWords(noticesFor(personId)[0]!)
+      expect(`${w.day} · ${w.what}`).toContain('Mon 20 – Tue 21 Jul · LL moved to Tue 21 – Wed 22 Jul')
+      elogFlush()
+      _resetTimeline()
+      INPUTS.length = 0
+      NOTICES.length = 0
+      hydrate(wb)
+      start()
+      elogLoad()
+      expect(history()).toEqual(saved)
+      expect(saved).toEqual([[dates[0], dates[1], dates[1], dates[2]]])
+    } finally {
+      _resetTimeline()
+      resetSession(null)
+      storeBackend.impl = backend
+      vi.useRealTimers()
+    }
   })
 })
 

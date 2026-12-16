@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { _carriedDays } from '../../state/person-delete'
 import { carriedShift } from './carried'
+import { addDays } from './period'
 
 const iso = (n: number) => new Date(Date.UTC(2026, 6, n)).toISOString().slice(0, 10)
 function perms<T>(a: T[]): T[][] {
@@ -49,21 +50,14 @@ describe('D1545 D4069 — a move pairs each carried day with its landing', () =>
     expect(pairs).toEqual(new Map([[iso(22), iso(20)]]))
     expect(new Set(pairs.values())).toEqual(_carriedDays(before, after))
   })
-  it('D1142: nearest first carries both days back one day in either order', () => {
-    for (const after of [july(20, 21), july(21, 20)]) {
-      expect(carriedShift(july(21, 22), after, { nearestFirst: true })).toEqual(new Map([
-        [iso(21), iso(20)], [iso(22), iso(21)],
-      ]))
-    }
-  })
 })
 
-/* D1545, D1142 — try all subsets and shifts below, independently of how a candidate is chosen.
+/* D1545 — try all subsets and shifts below, independently of how a candidate is chosen.
    A mapping must reproduce the dates after the move with every unpaired day left in place. */
-describe.each(['posting guard', 'given order', 'nearest first'])('small moves through %s', mode => {
+describe.each(['posting guard', 'given order'])('small moves through %s', mode => {
   function landings(before: Set<string>, after: Set<string>) {
     if (mode === 'posting guard') return _carriedDays(before, after)
-    const pairs = carriedShift(before, after, { nearestFirst: mode === 'nearest first' })
+    const pairs = carriedShift(before, after)
     if (pairs.size) {
       const shifts = new Set([...pairs].map(([from, to]) => Date.parse(to) - Date.parse(from)))
       const result = new Set([...before].map(day => pairs.get(day) ?? day))
@@ -116,5 +110,94 @@ describe.each(['posting guard', 'given order', 'nearest first'])('small moves th
       if (!ok) bad.push(JSON.stringify({ lost, gained, got: [...got] }))
     }
     expect(bad.slice(0, 5)).toEqual([])
+  })
+})
+
+/* D1541, D1545 — the posting guard before the bell shared its calculation. Keep this independent of
+   carriedShift so a different choice between two possible moves cannot change both sides of the test. */
+function oldCarried(lost: ReadonlySet<string>, gained: ReadonlySet<string>): Set<string> {
+  if (lost.size !== gained.size) return new Set()
+  const gone = [...lost].filter(day => !gained.has(day)).sort()
+  if (!gone.length) return new Set()
+  const first = Date.parse(gone[0]!)
+  for (const target of gained) {
+    const shift = (Date.parse(target) - first) / 86_400_000
+    const moved = new Set(gone), landings = new Set<string>()
+    for (const day of moved) {
+      const to = addDays(day, shift)
+      if (!gained.has(to)) break
+      landings.add(to)
+      if (lost.has(to)) moved.add(to)
+    }
+    if (landings.size === moved.size) return landings
+  }
+  return new Set()
+}
+
+describe('D1545 — the posting guard across New Year', () => {
+  const days = Array.from({ length: 9 }, (_, i) => addDays('2026-12-27', i))
+  const subsets = Array.from({ length: 1 << days.length }, (_, mask) => days.filter((_, i) => mask & (1 << i)))
+  const small = subsets.filter(set => set.length <= 5)
+  function checkOrder(before: Set<string>, after: Set<string>) {
+    const expected = [...oldCarried(before, after)], actual = [..._carriedDays(before, after)]
+    if (expected.join() !== actual.join()) {
+      throw new Error(JSON.stringify({ before: [...before], after: [...after], expected, actual }))
+    }
+    return actual
+  }
+
+  it('agrees with the old guard on every equal-size pair of subsets in both landing orders', () => {
+    let count = 0
+    for (const b of subsets) for (const a of subsets) {
+      if (b.length !== a.length) continue
+      const before = new Set(b)
+      checkOrder(before, new Set(a))
+      checkOrder(before, new Set([...a].reverse()))
+      count += 2
+    }
+    expect(count).toBe(97_240)
+  })
+
+  it('keeps the same landings in the same order for four orders of each side through five days', () => {
+    const rank = (d: string) => (d.charCodeAt(9) * 7 + d.charCodeAt(8)) % 5
+    const orders = small.flatMap(a => [
+      new Set(a), new Set([...a].reverse()), new Set([...a.slice(1), ...a.slice(0, 1)]),
+      new Set([...a].sort((x, y) => rank(x) - rank(y))),
+    ])
+    let count = 0
+    for (const before of orders) for (const after of orders) {
+      checkOrder(before, after)
+      count++
+    }
+    expect(count).toBe(2_334_784)
+  })
+
+  it('every answer reproduces the dates with a single shift and all other days left in place', () => {
+    const sets = small.map(a => new Set(a))
+    for (const before of sets) for (const after of sets) {
+      const pairs = carriedShift(before, after)
+      if (!pairs.size) continue
+      const shifts = new Set([...pairs].map(([from, to]) => Date.parse(to) - Date.parse(from)))
+      const rebuilt = new Set([...before].map(day => pairs.get(day) ?? day))
+      if (shifts.size !== 1 || shifts.has(0) || [...pairs.keys()].some(day => !before.has(day)) ||
+          rebuilt.size !== after.size || [...rebuilt].some(day => !after.has(day))) {
+        throw new Error(JSON.stringify({ before: [...before], after: [...after], pairs: [...pairs] }))
+      }
+    }
+  })
+
+  it('explains every shift of any subset landing clear of the days that stay', () => {
+    for (const b of small) for (let mask = 1; mask < 1 << b.length; mask++) {
+      const moving = b.filter((_, i) => mask & (1 << i)), stay = b.filter(d => !moving.includes(d))
+      const before = new Set(b)
+      for (let shift = -8; shift <= 8; shift++) {
+        if (!shift) continue
+        const land = moving.map(d => addDays(d, shift))
+        if (land.some(d => stay.includes(d))) continue
+        if (!checkOrder(before, new Set([...stay, ...land])).length) {
+          throw new Error(JSON.stringify({ before: b, moving, shift }))
+        }
+      }
+    }
   })
 })

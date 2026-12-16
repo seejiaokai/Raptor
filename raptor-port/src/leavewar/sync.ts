@@ -49,6 +49,7 @@ import { stashUnitKeys, stashGet, isPreservedWeek } from '../engine/weekstash'
 import { CURWEEK } from '../engine/waves'
 import { validate } from '../engine/validate'
 import { notify as raptorNotify, subscribe as raptorSubscribe, getVersion as raptorVersion, writeInputsBatch, setSessionWorldHook } from '../state/store'
+import { elogWarMoved } from '../state/changelines'
 import { DAYSWIN, setDaysWin, setDocView, setInpEdit, setOilAsk, setOilList } from '../ui/pops'
 import { puck } from '../ui/html'
 import type { DayWhatIf } from './engine/whatif'
@@ -164,6 +165,8 @@ import {
   postedOutBy,
   initStore as lwInitStore,
   lwHistInit,
+  noteLeaveMoved,
+  type MovedDay,
   notThisWarsDay,
   worldUnit,
   readStoredPeriods,
@@ -1082,6 +1085,8 @@ function doorRemoveApproved(items: Array<{ personId: string; date: string; iid: 
    was refused though the result fits; leaving them out of the landing check makes the preview the move's own picture. The
    commit passes none: by then the requests have already left and landed, so the door judges the day as it will be. */
 function doorMoveApproved(items: Array<{ personId: string; date: string; iid: string }>, delta: number, tracked: boolean, check: boolean, skip?: ReadonlySet<string>): { reason: 'occupied' | 'window' | 'nothing' | 'away'; at?: string } | null {
+  // D1142, D263 — only Move knows which days went when the same leave also stands beside them.
+  const carried: Array<MovedDay & { type: string }> = []
   const leaving = new Set(items.map(i => `${i.iid}|${i.date}`))
   const prot = new Set(protectedDates().map(d => labelToISO(d)).filter(Boolean) as string[])
   for (const it of items) {
@@ -1103,6 +1108,9 @@ function doorMoveApproved(items: Array<{ personId: string; date: string; iid: st
     const reqs = recContribs(landing)
     if ([...here, ...reqs].some(o => barsWrite({ ...contrib, id: 'moving' }, o))) return { reason: 'occupied', at: to }
     if (liveRequestsOn(landing, portionOf(contrib.win)).length) return { reason: 'occupied', at: to }
+    if (!check) carried.push({
+      personId: it.personId, type: String(row.type), code: notationOf(contrib.code, contrib.win), from: it.date, to,
+    })
   }
   if (check) return null
   /* group per Input: cut the moved dates, re-file them shifted */
@@ -1151,7 +1159,11 @@ function doorMoveApproved(items: Array<{ personId: string; date: string; iid: st
     for (const r of refile) warInputs().push(r)
     ok = true
   })
-  if (ok) refreshAbsencesAndRepaint()
+  if (ok) {
+    noteLeaveMoved(carried)
+    elogWarMoved(carried)
+    refreshAbsencesAndRepaint()
+  }
   return ok ? null : { reason: 'window' }
 }
 

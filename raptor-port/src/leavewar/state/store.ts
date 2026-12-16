@@ -7,7 +7,6 @@
 // that skips these is invisible and unsaved.
 
 import { dayWhatIf, standingWhatIf, type DayWhatIf, type WhatIfLevel, type WhatIfWar } from '../engine/whatif'
-import { carriedShift } from '../engine/carried'
 import {
   addDays,
   isNonWorkingDay,
@@ -3173,7 +3172,8 @@ export function filedSince(since: number): 'CSE' | 'OD' | 'OTH' | 'ATCH' | null 
    and tell nobody — and written INSIDE the command (through the sync's hook, as the scheduler's own record), so the
    decision's Undo takes the line with it (9.3's follow-up says "taken back" where he had read it). Whoever did it is
    never told; nor is anyone of a change to his own row (a member's own move or delete). What is DONE with the news —
-   the notices, who is still here to be told — is the sync's. */
+   the notices, who is still here to be told — is the sync's. Move names only the days it carried, leaving the
+   bell to work out the lines from the leave before and after. */
 export interface WarTell {
   personId: string
   d: 'approved' | 'refused' | 'repend' | 'putback' | 'moved' | 'deleted' | 'added' | 'bidmoved' | 'biddel' | 'retyped'
@@ -3185,6 +3185,16 @@ export interface WarTell {
   destFrom?: string; destTo?: string
 }
 export interface OpenTell { from: string; to: string; open: boolean }
+export interface MovedDay {
+  personId: string
+  code: string
+  from: string
+  to: string
+}
+let MOVED: MovedDay[] = []
+export function noteLeaveMoved(days: readonly MovedDay[]): void {
+  MOVED.push(...days)
+}
 export interface TellHooks {
   /** each man's war-approved leave as it stands: person → "date|notation" → the leave's notation (LL, *LL) — one entry a
    *  half, so a day holding two war-approved halves keeps both (M2) */
@@ -3208,7 +3218,7 @@ function requestsOf(s: State, pid: string): Map<string, { date: string; rec: Req
 const dayGap = (a: string, b: string): number =>
   Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 86_400_000)
 
-export function decisionTells(type: string, before: State, after: State, leaveBefore: Map<string, Map<string, string>>, leaveAfter: Map<string, Map<string, string>>, actor: string | undefined): WarTell[] {
+export function decisionTells(type: string, before: State, after: State, leaveBefore: Map<string, Map<string, string>>, leaveAfter: Map<string, Map<string, string>>, actor: string | undefined, moved: readonly MovedDay[] = []): WarTell[] {
   /* the men whose war rows or approved leave moved — nobody else is looked at */
   const who = new Set<string>()
   const was = new Map(before.wars.map(w => [w.period.id, w] as const))
@@ -3299,16 +3309,19 @@ export function decisionTells(type: string, before: State, after: State, leaveBe
       evs.push({ d: rec.state === 'refused' ? 'refused' : 'putback', code: rec.code, date })
       lost.delete(l)
     }
-    /* D1142 — a move can land on its own days. Follow the whole leave of each kind and half, including
-       days held both before and after. A request already told above cannot also supply a move. */
-    if (type === 'lw.move' && lost.size && gained.size) {
+    /* D1142 — a day held both before and after may have moved or simply stayed beside the move.
+       Check every pair Move supplied for this kind and half against the leave at both ends.
+       A request already told above cannot also supply a move. */
+    const mine = type === 'lw.move' ? moved.filter(m => m.personId === pid) : []
+    if (mine.length && lost.size && gained.size) {
       const notation = (key: string) => key.slice(11)
       const daysOf = (leave: Map<string, string>, code: string) =>
         new Set([...leave.keys()].filter(k => notation(k) === code).map(dateOf))
-      for (const code of new Set([...lost.keys()].map(notation))) {
+      for (const code of new Set(mine.map(m => m.code))) {
         const beforeDays = daysOf(LB, code), afterDays = daysOf(LA, code)
-        const pairs = carriedShift(beforeDays, afterDays, { nearestFirst: true })
-        if (![...pairs].every(([from, to]) =>
+        const pairs = mine.filter(m => m.code === code).map(m => [m.from, m.to] as const)
+        if (!pairs.every(([from, to]) =>
+          beforeDays.has(from) && afterDays.has(to) &&
           (afterDays.has(from) || lost.has(`${from}|${code}`)) &&
           (beforeDays.has(to) || gained.has(`${to}|${code}`)))) continue
         for (const [from, to] of pairs) {
@@ -3338,7 +3351,7 @@ export function decisionTells(type: string, before: State, after: State, leaveBe
 }
 function tellDecisions(type: string, before: State, leaveBefore: Map<string, Map<string, string>>): void {
   if (!TELL) return
-  const tells = decisionTells(type, before, state, leaveBefore, TELL.leave(), actorNow())
+  const tells = decisionTells(type, before, state, leaveBefore, TELL.leave(), actorNow(), MOVED)
   if (tells.length) TELL.decisions(tells)
 }
 
@@ -3387,6 +3400,7 @@ function gesture<T>(type: string, fn: () => T, opts: { warId?: string; note?: st
       const before = LW_BASELINE
       /* (the war-approved leave as it stood — a man's approved leave is an Input, outside this store — for the bell, M4) */
       const leaveBefore = TELL && TELLS.has(type) ? TELL.leave() : null
+      MOVED = []
       out = fn()
       tellHolidays(before)                       // [OIL-ASK-NOTIFY]: inside this command — its Undo takes the notices too
       if (leaveBefore) tellDecisions(type, before, leaveBefore)       // M4 batch 9: the same — his line goes with its Undo

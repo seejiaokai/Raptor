@@ -65,6 +65,20 @@ export function elogReason(iid: string | null | undefined, why: string) {
   if (!REASON_DROP) { REASON_DROP = true; queueMicrotask(() => { REASON_DROP = false; REASONS.clear() }) }
 }
 
+/* D263 — Move knows which days landed, even where two leaves trade the same date. Keep those days
+   through this war command alone. As with a reason, a refused command may have no commit to clear them. */
+interface WarMovedDay {
+  personId: string
+  type: string
+  from: string
+  to: string
+}
+const WAR_MOVED: WarMovedDay[] = []
+export function elogWarMoved(days: readonly WarMovedDay[]): void {
+  WAR_MOVED.push(...days)
+  queueMicrotask(() => { WAR_MOVED.length = 0 })
+}
+
 const pad = (n: number) => String(n).padStart(2, '0')
 const isoOfLabel = (lbl: any, yr?: any): string | null => {
   const o = dateOrd(lbl, yr)
@@ -445,12 +459,18 @@ function warInputLines(env: CommitEnvelope): WarInputs {
     const at = (ds: string[]) => ({ date: ds[0]!, end: ds[ds.length - 1]! })
     const base = { iid, iids, sect: 'abs', sub: g.p, itype: g.t }
     if (gone.length && fresh.length) {
-      /* what MOVED is the whole of each piece that landed on new days, and what it left is where those days were — so a
-         two-day leave slid one day reads "2 Feb–3 Feb → 3 Feb–4 Feb", not "2 Feb → 4 Feb" (Fable's round-3 read, G1) */
-      const isFresh = new Set(fresh)
-      const landed = g.changes.filter(x => !x.c.before && x.a.some(d => isFresh.has(d)))
-      const toDays = [...new Set([...fresh, ...landed.flatMap(x => x.a)])].sort()
-      const fromDays = [...new Set([...gone, ...toDays.filter(d => g.was.has(d))])].sort()
+      const told = env.type === 'lw.move' ? WAR_MOVED.filter(m => String(m.personId) === g.p && m.type === g.t) : []
+      let fromDays: string[], toDays: string[]
+      if (told.length) {
+        fromDays = [...new Set(told.map(m => m.from))].sort()
+        toDays = [...new Set(told.map(m => m.to))].sort()
+      } else {
+        // Without Move's dates, include the whole of each new piece that reached a fresh day.
+        const isFresh = new Set(fresh)
+        const landed = g.changes.filter(x => !x.c.before && x.a.some(d => isFresh.has(d)))
+        toDays = [...new Set([...fresh, ...landed.flatMap(x => x.a)])].sort()
+        fromDays = [...new Set([...gone, ...toDays.filter(d => g.was.has(d))])].sort()
+      }
       const was = at(fromDays), now = at(toDays)
       logAction(null, `${who} moved on the Leave War · ${runsWords(fromDays)} → ${runsWords(toDays)}`,
         { ...base, fld: 'moved', date: now.date, end: now.end, wdate: was.date, wend: was.end, days: exact(toDays), wdays: exact(fromDays) })
@@ -852,8 +872,11 @@ export function changeLinesFor(env: CommitEnvelope): void {
         logAction(di, `${keyLabel(n.note)} · view-only`, { key: n.note, from: n.public ? 'scheduler-only' : 'public', to: n.public ? 'public' : 'scheduler-only' })
       }
     }
-    if (war) { warLines(env, wi.approvedFor, wi.backToBid, replaced); configLines(env) }
-    else crossLines(env, replaced)
+    if (war) {
+      warLines(env, wi.approvedFor, wi.backToBid, replaced)
+      configLines(env)
+      WAR_MOVED.length = 0
+    } else crossLines(env, replaced)
     boundaryLines(env)
   } finally {
     REASONS.clear()
