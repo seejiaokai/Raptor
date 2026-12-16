@@ -35,20 +35,20 @@ One row per surface where a right is decided or shown. Each cell YES / NO-becaus
 
 | Surface | SHOW (right things shown, wrong things hidden) | USABLE (permitted change lands; refused leaves nothing) | PAINTED (greyed reason, other places agree) |
 |---|---|---|---|
-| Schedule — the week | | | |
-| Edit Schedule, publish, amendments, sign-off boxes | | | |
-| Inputs (own, another's, the calendar) | | | |
-| Quals | | | |
-| Logic | | | |
-| Balances / OIL | | | |
-| Leave War — grid, Approvals, leave | | | |
-| Tracker | | | |
-| The bell | | | |
-| Admin → Users (accounts, access, Plan / View, posting, archive, restore, delete, master admin) | | | |
-| Admin → Data | | | |
-| The waiting screen | | | |
-| Undo / Redo | | | |
-| The squadron switcher | | | |
+| Schedule — the week | YES (G2 F2/A4/F10/F11: View holders see 149's week and medical rows, nothing editable, both sizes) | YES (no press on a puck saved; G2 fingerprint unchanged) | NO-because older versions cannot be reopened by a member or View holder — D3134 unbuilt, filed [SEL-JUMP] (G4 A21) |
+| Edit Schedule, publish, amendments, sign-off boxes | YES (G1 F1/A21, G4 F1/A20/A21: a Plan holder publishes 149; CUR CK never offers him) | YES (149 published, 142 untouched, after reload) | YES ("Saber · 142" on the Signed line) |
+| Inputs (own, another's, the calendar) | YES (G3 F12/A34/A35: another's leave and medical read only, "Only Ace or an admin can change this.") | YES (nothing saved after reload) | MISSING-then-checked: the remark box of a read-only window takes typing (G3 obs. 2) — low, to the reads |
+| Quals | YES (G3 F14, G4 F14, both sizes) | YES (refusals left cells unchanged after reload) | YES (refusal words shown) |
+| Logic | YES (G4 A23: a member reads only; View holder not offered) | YES | YES |
+| Balances / OIL | YES (G3 A39, G4 F15: own row only; lock removes the boxes) | YES | MISSING: the box open when the lock lands — two live tabs, not exercised (D4182) |
+| Leave War — grid, Approvals, leave | YES (G3 F15/A37/A38, G4 F15: no Approvals for a member; closed and past days refuse) | YES | YES (bell "LL approved · Hunter") |
+| Tracker | YES (G3 F17: the member's flex gear says admin only; a View holder gets no 149 Tracker) | MISSING: the member's chart import (the export file never arrived) | YES |
+| The bell | YES (G1 F20/F24, G2 F23: grant and end lines reach 149's admins and the man; never the actor) | YES | open reading: a waiting request lights the bell with no line (G3 obs. 1) |
+| Admin → Users (accounts, access, Plan / View, posting, archive, restore, delete, master admin) | YES (G1 F19/F20/F21/A5–A10, G2 F9/F22/F26/F27/F28/A28/A29: every refusal shown with its words) | YES (each refusal left the row after reload; demotion's Undo refused for good) | NO-because one's own row says why only in a hover title — none on a phone (G2 F22, open reading); a master admin's row looks live and refuses on press (open reading). The posting route was not exercised (A30, F21's posting half) |
+| Admin → Data | YES (G1 F36: clears the squadron in view only) | YES | open reading: the screen never names which squadron; the count "3" unexplained (Fable G3) |
+| The waiting screen | YES (G3 A1, both sizes: card and Sign out only) | YES | YES |
+| Undo / Redo | NO-because Undo crosses squadrons (G1 F30/A32) — D2593's Undo is group B, deferred by his D2636, filed as W22a | YES within one squadron (G4 F15, A8) | NO-because the greyed Undo gives no reason — group B's draft words, deferred |
+| The squadron switcher | YES (G1 A10, G2 F10, G3: "Your squadron", "Full access", "View only"; a third squadron 150 made through the app) | YES (G1 F31/A33: half-typed work asks "Discard what you typed?") | YES |
 
 ## The five sizing lines (§7.0)
 
@@ -74,18 +74,67 @@ One row per surface where a right is decided or shown. Each cell YES / NO-becaus
 
 ## The orders walked
 
+Four walkers in their own worlds on one frozen production build (`D:/raptor-work/441/build-4a3c1370c9`, bundle
+`index-BRN-UQP_.js`), 16 Dec 26 about 20:20–21:20 MPST, the checks lock held throughout. The host first drove the shared
+driver itself (`scripts/handpass/l441/host/host-probe.mjs`, both sizes: the five seeded sign-ins, their pages and the
+squadron picker — PASS). Reports, each saved whole: `D:/raptor-work/441/walks/<g1|g2|g3|g4>/report*.md`; the host's
+dispositions `D:/raptor-work/441/host-notes.md`.
+
+| Group | Walker | Walked | PASS | FAIL | Open reading | Not exercised |
+|---|---|---|---|---|---|---|
+| G1 Plan holder, grants, a third squadron | Sonnet | 21 | 14 | 2 (one cause: F30/A32) | 3 | F16, A24, halves of F1, F21, A6, A12, A33 |
+| G2 View holders, member view, accounts | Sonnet | 19 | 15 | 0 | 4 | A30, cross-device F23/A13, the version selector |
+| G3 member, waiting, request | Sonnet | 24 | 12 (some desktop only) | 0 | 3 | F13, F29, A22, A26, halves of A36, A37, A40, phone halves |
+| G4 the saved record | Astra | 11 | 8 | 2 (both known, filed) | 1 | F8 (no screen moves a man) |
+
 ## The cases carried by a test
+
+- The squadron move cases (F32–F35, A15–A19, F8): no screen moves a man in this build (`setHome` is called by no screen) —
+  carried by the move tests (`state/signin-kinds-fixes.test.ts` K3/K4, `ui/msq-fix2-*`), never walked.
+- The gate's cells for each kind: `state/signin-kinds-{proof,fixes,cells,gate}.test.ts` (held, not re-walked cell by cell).
 
 ## The pictures
 
+`D:/raptor-work/441/walks/` (host, g1, g2, g3, g4), kept two weeks past merge (D3391); none yet copied to `kept/`.
+
 ## The break tests
+
+None written: this review changes no code. Each proved gap goes to its owner as a failing test (below).
 
 ## Errors seen
 
+None in any walker's run (console, page and network), save one blank-page SecurityError of G2's own browser-Back test.
+
 ## What was NOT walked, and why
+
+- The squadron move cases — no screen moves a man (above).
+- Two people at once, on two live tabs or devices (F23, F29, A12, A13, A39's lock) — two tabs never sync in this web
+  build; the database step's (D4182).
+- The posting route (A30, F21's posting half), a Plan holder deciding 149's leave (F16), OIL answers on a shared duty
+  (A24, A26), a member's late input on a published day (A22), a scheduler-moved input (F13), the Tracker's import (A40):
+  the walkers ran out of time — listed for a short second round after the reads (host-notes).
+- Phone halves of G3's Inputs and Tracker rows (the phone run stopped at the Inputs filter, which the phone layout does
+  not show).
 
 ## The gate counts
 
+No gate run: no code changed (GitHub's run of the branch covers its records).
+
 ## What the walk found, and each disposition
+
+| Find | Who | Disposition |
+|---|---|---|
+| Undo reaches across squadrons: a 142 Users step undone with 149 in view; a 149 access step undone from 142; the greyed Undo gives no reason | G1 F30/A32 | Against D2593 — but D2593's Undo is the guard rail's group B, which his D2636 defers until he has answered group B's questions; filed as W22a under [MSQ-PICK-GUARD]. Known, deferred by his ruling. New detail for W22a: access steps on Admin → Users cross too, not only leave. |
+| A member and a View holder cannot reopen an earlier issued version | G4 A21 | D3134, filed with [SEL-JUMP], OPEN (not built). Known. |
+| The Undo of "made a member, Plan ended" says only "Undid: Ghost's role" | G1 F24, G4 F24 | D2402's words not built — filed: [MSQ-NIGHT-153-OPEN] carries his D2402, "the Undo words … seven sets, to build". Known. |
+| The Leave War's own "New event" PH form says nothing about published days before Save | G1 F5 | D2193/D2207 name the Inputs page's Holidays form only; open reading for him (two doors make one holiday, one warns). |
+| Admin → Data clears the squadron in view but never says which; its count "3" unexplained | G1 F36 | Open reading (Fable G3), for him. |
+| One's own row says why only in a hover title — nothing on a phone; a master admin's row looks live and refuses on press | G2 F22 | Open readings, low (lesson 33). |
+| A View holder opens 149's Insights and its Changes list | G2, G4 | Open readings (Fable S3, S11), for him. |
+| A waiting request lights the bell with no line in it | G3 | Open reading (D216's reading). |
+| A read-only window's remark box takes typing (nothing saved) | G3 | Low; to the code reads. |
+| The member's award card reads "Given by: Not given" | G3 | Words; passed to the OIL look-back (chat 444). |
+
+## What the readers found, and each disposition
 
 ## What the readers found, and each disposition

@@ -1,0 +1,16 @@
+// g3-explore3 v1 - Saber on Users: the page, the add form, a member's open row
+import { mk, done, closeAll, say, shot, sleep, vis, signIn, users, map, compact, hit, rowTap, openRow, J } from './g3-lib.mjs'
+say('g3-explore3 v1')
+const s = await mk({})
+await signIn(s, 'ad')
+await users(s)
+say(compact(await map(s)))
+await hit(s, '#accAddOpen', 600)
+say(await s.page.evaluate(() => [...document.querySelectorAll('#accAddBlock button,#accAddBlock input,#accAddBlock select')].map(e => e.tagName + '#' + e.id + '|' + (e.textContent || e.placeholder || e.value || '').trim().slice(0, 50) + '|' + (e.disabled ? 'OFF' : '')).join('\n')))
+await shot(s, 'x3-add')
+await hit(s, '#accAddCancel', 400)
+const pid = await rowTap(s, 'Ranger', 'p')
+say('row', pid, J(await openRow(s)))
+await shot(s, 'x3-ranger')
+say(await s.page.evaluate(() => document.querySelector('#page-admin .acc-edit')?.innerText))
+await done(s); await closeAll()
