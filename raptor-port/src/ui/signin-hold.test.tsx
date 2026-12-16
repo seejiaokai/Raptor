@@ -4,11 +4,11 @@
    saving; the next person presses Sign in:
    - held: the button "Signing in…", greyed, one line under it — "Waiting for the last change on this page to save."
      (picture 10); a save that failed — "The last change has not saved yet — check the connection. Sign in waits until it
-     saves." (f6b) — so the save goes under the first person's name, never the second's;
+     saves." (f6b) — so the page never reloads over the last person's change;
    - once it lands, the sign-out's owed reload runs first (the next person gets a fresh Tracker — ui/logout.ts), and the
      page after it shows his typed name kept, the password empty, "Saved. Press Sign in again." (f6a) — never the
      password kept;
-   - with no reload owed, he is signed in by himself once it lands.
+   - if nobody signed out here, the press signs him in at once, even while a save waits.
    Red first on the code before the change. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act } from 'react'
@@ -205,13 +205,14 @@ describe('picture 10 — the sign-in held while the last change saves', () => {
     expect((host.querySelector('#luser') as HTMLInputElement).value).toBe('')
     expect(text()).not.toContain(SAVED)
   })
-  it('no reload owed (nobody signed out on this page): held, then signed in by himself once it lands', async () => {
+  it('nobody signed out here: signed in at once, the save still waiting', async () => {
     const sv = saver('unsaved')
     watchSaves(sv.s as any)
     await mount()
     await press('ad9', 'a9')
-    expect(auth.SESSION).toBeNull()
-    expect(text()).toContain(WAITING)
+    expect(auth.SESSION?.name).toBe('ad9')
+    expect(sv.s.status).toBe('unsaved')
+    expect(text()).not.toContain(WAITING)
     await sv.land()
     expect(reloads).toEqual([])
     expect(auth.SESSION?.user).toBeTruthy()

@@ -1,5 +1,13 @@
 # The file map — where each source file lives and what it does
 
+16 Dec 26 on `claude/msq-s1-guard-340` (chat 426 — [SIGNOUT-JOIN-UNPROVEN], fix H by Astra from a fresh Fable's cause
+report). **New:** `src/ui/signout-join.test.tsx` (U1–U5 of chat 425's held read, U2's matrix case, U3 by its two late-send
+roads and the pending document, the belt). **Changed:** `src/ui/Login.tsx` (Sign in is held only after a sign-out on this
+page, `signedOutHere`; a held press never signs anyone in — no password kept in memory; the hold ends when sign-out asks
+the reload, `onReloadAsked`, or falls back to the same card when nothing is left to wait for), `src/ui/logout.ts`
+(`signedOutHere`, `onReloadAsked`, `signOutStillWaiting`; `reloadOwed` and `signedInHere` removed), `src/storage/savewait.ts`
+(its comment), `src/ui/signin-hold.test.tsx` (a page with no sign-out signs in at once).
+
 15 Dec 26 on `claude/msq-s1-guard-340` (chats 409 and 411 — [LW-UNDO-LANDING-GAPS] round 15, his D4110, D4118). **New:**
 `docs/mock/2026-12-15-lw-refused-note/` — the approved drawing of the bid window's note when a refused bid will be
 replaced: the page `index.html` he approved (D4118), its pictures in `r4/`–`r9/`, the drawing scripts `make.mjs`,
