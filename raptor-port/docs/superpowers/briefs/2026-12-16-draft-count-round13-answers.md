@@ -122,3 +122,11 @@ until he has chosen.
     changed without a schedule edit": warnings first, then people marks and the brief time added to it), never put to
     him; split, the brief time would still be 1 per day, one cause.
 30. *"Fable what do u recommend and what do u think each type should count?"* — a fresh Fable asked; P3 not yet chosen.
+31. Fable's table (`2026-12-17-draft-count-printed-day-counts-fable.md`) put to him, with: what a kept warning is; what
+    differs from today's "pending" (only several on one day: today 1 for the lot); "pending" changes too, at the joint
+    switch with "new" (D4189).
+32. **His answer: *"ok count each change as fable's table"*** — P3 changed: on a published day, each person whose printed
+    marks changed counts 1 (all of one person's marks together 1; "pers" — the ground-crew flag — is one of them); a person
+    posted out 1; the brief setting 1 for the day; each kept warning appearing, disappearing or reworded 1; each published
+    day counts on its own; in "pending" and "new" alike, switched on with the new "new"; today's one bundled entry ends.
+    Whether the warnings and the brief count as "new" at all is still S13.
