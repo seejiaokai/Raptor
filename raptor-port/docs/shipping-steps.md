@@ -204,7 +204,8 @@ lands on the short form, which names the section here. The rulings behind each l
   browser to reuse its place. The script keeps all its places and its automatic preview until it ends.
   End every walk with `await finishWalk(code)` from `walk-late.mjs` or the shared driver (`lib.mjs`,
   `trk-lib.mjs` or `tf-walk-c-lib.mjs`). It closes the browsers, returns the places and exits (D4030).
-  A step still waiting, or any error, up to the exit fails the walk; nothing is excused.
+  Any uncaught error up to the exit fails the walk, including one from a step still waiting when the browsers
+  close; nothing is excused — await or catch every step before `finishWalk`.
   A plain `process.exit` returns the places only if every browser is already closed. Otherwise the script
   warns that the places stay booked for up to 15 minutes. With the preload, a crash closes the browsers
   and returns the places before exiting 1. A child sharing the group ends the same way.
