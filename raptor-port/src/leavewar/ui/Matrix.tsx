@@ -262,6 +262,12 @@ export function Matrix() {
   const selRef = useRef<Selection | null>(null)
   useLayoutEffect(() => { selRef.current = sel })
   const selFlushRef = useRef<(() => void) | null>(null)
+  /* D1339 — a drag on another row or a Move started from another window can replace this panel
+     without going through its own closer. Give it the same chance to keep what he typed. */
+  const closeSel = (how: 'keep' | 'drop' = 'keep') => {
+    if (how === 'keep' && selRef.current) selFlushRef.current?.()
+    setSel(null)
+  }
   const [moveSel, setMoveSel] = useState<Selection | null>(null)
   const [moveErr, setMoveErr] = useState('')
   // Phone move-mode: the day a tap has STAGED, awaiting a Confirm (there is no
@@ -666,6 +672,8 @@ export function Matrix() {
   /* keyed on the OPEN DATES since the stages went (D1177): opening or closing days under an open panel ends it, as a stage
      move did — a panel built on days since closed must not act on them (the scenario designer's S29) */
   const openSig = period.open.map(s => `${s.from}~${s.to}`).join(',')
+  /* This exit cannot keep the words. After a restore, a period switch or a change of open dates
+     the panel's old selection can no longer safely write to the days now on screen. */
   useEffect(() => { setSel(null); setMoveSel(null); setMovePreview(null); setMoveErr(''); setEventMoveSel(null); setEventMovePreview(null); setEventMoveErr('') }, [openSig, period.id, histEpoch])
   /* ...and a WAR change closes the sheet open on the old war (the absence-record re-test, W5-F3, 26 Sep 26): left open,
      its controls still wrote to the day it was opened on — in the war no longer on screen. The Sheet now holds the
@@ -3932,11 +3940,11 @@ export function Matrix() {
     // along one event line opens the event sheet pre-set to that date span
     // (owner, 27 Aug 26). from === to (a one-cell drag) opens on the single day.
     eventsEnabled: () => role === 'admin' && !arranging && !moveSel && !eventMoveSel,
-    onEventSelect: s => { flyPickRef.current?.close(); setSel(null); setEventEdit({ line: s.line, date: s.from, to: s.from === s.to ? undefined : s.to }) },
+    onEventSelect: s => { flyPickRef.current?.close(); closeSel(); setEventEdit({ line: s.line, date: s.from, to: s.from === s.to ? undefined : s.to }) },
     // The Required rows are the admin's to type (the scheduler's command gate refuses a member anyway); a drag over
     // them opens the Required panel for the picked block (owner, D636, D637), and closes the people's-days panel.
     reqEnabled: () => role === 'admin' && !arranging && !moveSel && !eventMoveSel,
-    onReqSelect: s => { setSel(null); flyPickRef.current?.pick(s) },
+    onReqSelect: s => { closeSel(); flyPickRef.current?.pick(s) },
     // The days begin past the frozen block — the name/counter pair.
     //   No wrap means nothing to measure, and `0` would be a LIE the band could
     // act on — a real client-x at the screen's left edge. `-Infinity` is the
@@ -4503,7 +4511,7 @@ export function Matrix() {
              closes and the grid's move mode carries exactly that record — no date box — by the same machine and landing
              rules as a single chip and a block (D262) */
           onMove={rec => {
-            setSel(null)
+            closeSel()
             close()
             setEventMoveSel(null); setEventMovePreview(null)
             setMoveSel({ people: [rec.personId], from: rec.date, to: rec.date, cells: [{ personId: rec.personId, date: rec.date }], only: [rec] })
@@ -4605,7 +4613,8 @@ export function Matrix() {
           onMove={s => { setEventMoveSel(null); setEventMovePreview(null); setMoveSel(s) }}
           /* a PARTIAL write keeps the sheet up (keepOpen) so its "N written,
              M skipped" note is actually read — closing here killed the note
-             in the same tap that set it (27 Aug 26 overnight find) */
+             in the same tap that set it (27 Aug 26 overnight find). On either
+             exit below the sheet itself has already kept the words. */
           onDone={(_changed, keepOpen) => { if (!keepOpen) setSel(null) }}
           onClose={() => setSel(null)}
         />
@@ -4812,7 +4821,7 @@ export function Matrix() {
           // the Events list shuts too: Move… hands the grid over, and the list drawn again over it would take the landing
           // tap (the code read's R1, 29 Oct 26)
           // …and the grid comes up: a move lands on it, whatever page the list was opened over
-          onMove={m => { setEventEdit(null); setEventsOpen(false); if (apprMode() === 'page') setApprMode('off'); setBalancesUp(false); setSel(null); setMoveSel(null); setMovePreview(null); setEventMoveSel(m) }}
+          onMove={m => { setEventEdit(null); setEventsOpen(false); if (apprMode() === 'page') setApprMode('off'); setBalancesUp(false); closeSel(); setMoveSel(null); setMovePreview(null); setEventMoveSel(m) }}
         />,
       )}
       {/* THE EVENTS LIST (D1500) — an admin's, as ⚙ Settings is; hidden while an event's window opened from it (or from
@@ -4960,7 +4969,7 @@ export function Matrix() {
                whole leave's own records (D1461 — `only`, as the day's list moves one record by its id, D266) */
             if (!movableRecords(cells, only).length) return 'There is nothing here that can be moved.'
             const dates = cells.map(c => c.date).sort()
-            setSel(null)
+            closeSel()
             close()
             setEventMoveSel(null); setEventMovePreview(null)
             setMoveSel({ people: [open.id], from: dates[0]!, to: dates[dates.length - 1]!, cells, ...(only ? { only: [...only] } : {}) })

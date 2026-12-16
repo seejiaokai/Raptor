@@ -3809,7 +3809,7 @@ export function setRemarksOn(cells: { personId: string; date: string }[], patch:
 /** A drag window's press and the words typed with it as ONE command, one Undo (the night's code read, R1: the words, the
  *  approved leaves' words and the decision had been three commands — one Undo took the decision back and left the days'
  *  remarks replaced). The nested commands run inside it (`gesture` runs a call made while committing inline). */
-export function inOneWarCommand<T>(type: 'lw.reqmeta' | 'lw.decide', fn: () => T): T {
+export function inOneWarCommand<T>(type: 'lw.reqmeta' | 'lw.decide' | 'lw.file' | 'lw.award' | 'lw.edit' | 'lw.placeApproved', fn: () => T): T {
   return gesture(type, fn)
 }
 

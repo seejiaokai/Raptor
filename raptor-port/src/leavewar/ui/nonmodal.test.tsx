@@ -12,9 +12,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { storeBackend } from '../../engine/hooks'
-import { initStore as raptorInitStore } from '../../state/store'
+import { initStore as raptorInitStore, notify, resetSession, writeInputs } from '../../state/store'
+import { accountsLoad, signIn, sessionFor } from '../../state/accounts'
+import { INPUTS } from '../../engine/inputs'
 import { setSession } from '../../state/auth'
-import { getState, initStore as lwInitStore, setCell, setPeople, setRole } from '../state/store'
+import { getState, initStore as lwInitStore, recordsAt, setBidStates, setCell, setDayEvent, setPeople, setRole } from '../state/store'
+import { wireLeaveWarSync } from '../sync'
+import { askLw } from './lwnav'
 import { memoryBackend } from '../state/storage'
 import { projectPeople } from '../state/raptorRoster'
 import { Matrix } from './Matrix'
@@ -177,5 +181,101 @@ describe('the panel for a picked block of people’s days stays up, and the grid
     fireEvent.click(screen.getByTestId('sel-move'))
     expect(sheet()).toBeNull()
     expect(screen.getByTestId('move-banner')).toBeTruthy()
+  })
+})
+
+/* D1339, D3249 — the grid can replace the panel without a click on one of its buttons. Use the
+   real selection handlers, including the click swallowed at the end of a drag. */
+describe('the grid takes over from a partial leave press', () => {
+  const personId = 'bane'
+  const first = '2026-02-10', second = '2026-02-11'
+  const id = screen.getByTestId
+  const bid = (day: string) => recordsAt(personId, day).find(r => r.kind === 'request')
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 0, 5, 9))
+    INPUTS.length = 0
+    lwInitStore(memoryBackend())
+    raptorInitStore()
+    accountsLoad()
+    setPeople(projectPeople())
+    wireLeaveWarSync()
+    resetSession(sessionFor(signIn('ad', 'a')))
+    notify()
+    expect(setCell(personId, first, 'LL', { remarks: 'Trip' })).toBe(true)
+    expect(setBidStates([{ personId, date: first }], 'refused').decided).toBe(1)
+    expect(setCell(personId, second, 'OL', { remarks: 'Trip' })).toBe(true)
+    expect(writeInputs(() => {
+      INPUTS.push({ iid: 'med', person: personId, type: 'OML', date: 'Feb 12', yr: 2026, allday: true, remarks: '', mod: '2026-02-01' })
+    })).toBe(true)
+  })
+  afterEach(() => {
+    cleanup()
+    resetSession(null)
+    vi.useRealTimers()
+  })
+  async function drag(row: string, a: number, b: number) {
+    const from = id(`${row}-2026-02-${a}`), to = id(`${row}-2026-02-${b}`)
+    document.elementFromPoint = () => to
+    await act(async () => {
+      const ev = { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 5, clientY: 5, shiftKey: true }
+      from.dispatchEvent(new PointerEvent('pointerdown', { ...ev, bubbles: true }))
+      window.dispatchEvent(new PointerEvent('pointermove', { ...ev, clientX: 40 }))
+      window.dispatchEvent(new PointerEvent('pointerup', { ...ev, clientX: 40 }))
+      fireEvent.click(to)
+    })
+  }
+  async function partial() {
+    render(<Matrix />)
+    await drag('cell-bane', 10, 12)
+    const approve = id('sel-approve-tick')
+    if (approve.getAttribute('aria-checked') === 'true') fireEvent.click(approve)
+    expect(approve.getAttribute('aria-checked')).toBe('false')
+    fireEvent.click(id('sel-LL'))
+    expect(recordsAt(personId, first)).toMatchObject([{ kind: 'request', state: 'pending' }])
+    const box = id('sel-remarks')
+    fireEvent.change(box, { target: { value: 'Dentist' } })
+    return box
+  }
+  function addFileAndTill() {
+    fireEvent.click(id('sel-till'))
+    const file = new File(['pdf'], 'check.pdf', { type: 'application/pdf' })
+    fireEvent.change(id('sel-doc-row').querySelector('input[type=file]')!, { target: { files: [file] } })
+  }
+  function check() {
+    for (const day of [first, second]) {
+      const r = bid(day)
+      expect.soft(r?.remarks, day).toBe('Dentist')
+      expect.soft(r?.docIds?.length, day).toBe(1)
+      expect.soft(r?.till, day).toBe(false)
+    }
+  }
+  it.each(['cell-bane', 'event-0', 'req-p', 'req-w', 'put-back'])('D1339: a new drag keeps what the panel held (%s)', async row => {
+    const box = await partial()
+    if (row === 'put-back') {
+      fireEvent.change(box, { target: { value: 'Trip' } })
+      await drag('cell-bane', 16, 17)
+      expect(box.isConnected).toBe(false)
+      expect(bid(first)?.remarks ?? '').toBe('')
+      return
+    }
+    addFileAndTill()
+    await drag(row, 16, 17)
+    expect(box.isConnected).toBe(false)
+    check()
+  })
+
+  it('D1339: Move from the Events window keeps the open panel’s words, file and till', async () => {
+    expect(setDayEvent('2026-03-16', 0, 'SC')).toBe(true)
+    const box = await partial()
+    addFileAndTill()
+    act(() => { askLw({ kind: 'settings' }) })
+    fireEvent.click(id('settings-events'))
+    fireEvent.click(id('evline-0-2026-03-16'))
+    expect(box.isConnected).toBe(true)
+    fireEvent.click(id('event-move'))
+    expect(id('event-move-banner')).toBeTruthy()
+    expect(box.isConnected).toBe(false)
+    check()
   })
 })

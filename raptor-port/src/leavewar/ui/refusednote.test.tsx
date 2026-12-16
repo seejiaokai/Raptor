@@ -19,12 +19,12 @@ import { NOTICES } from '../../state/notices'
 import { noticeSeenLoad } from '../../state/noticeseen'
 import { docAdd, docGet, rowDocIds } from '../../state/docs'
 import { discardStanding } from '../../ui/discard'
-import { initStore as lwInitStore, lwHistInit, recordsAt, setBidStates, setCell, setCellRange, setPeople, setPostOut, setTypedBalance } from '../state/store'
+import { initStore as lwInitStore, lwHistInit, recordsAt, setBidStates, setCell, setCellRange, setPeople, setPostIn, setPostOut, setTypedBalance } from '../state/store'
 import { refusedToClear } from '../state/refusednote'
 import { setMemberTodayForTests } from '../engine'
 import { memoryBackend } from '../state/storage'
 import { projectPeople } from '../state/raptorRoster'
-import { leaveInputAt, wireLeaveWarSync } from '../sync'
+import { leaveInputAt, postOut, wireLeaveWarSync } from '../sync'
 import { BidPicker } from './BidPicker'
 import { Matrix } from './Matrix'
 import { SelectSheet } from './SelectSheet'
@@ -316,6 +316,84 @@ describe('remarks on a drag over a refused bid', () => {
     expect(reqs(R, TUE)[0].remarks ?? '').toBe('')
     return { onClose, onMove }
   }
+
+  it('D4097: a stretch’s words do not outlive the entry being refused in the same window — Undo, Redo and reload', () => {
+    expect(setCell(R, TUE, 'LL', { remarks: 'Trip' })).toBe(true)
+    expect(writeInputs(() => {
+      INPUTS.push({ iid: 'med', person: R, type: 'OML', date: 'Feb 12', yr: 2026, allday: true, remarks: '', mod: '2026-02-01' })
+    })).toBe(true)
+    const sel = selOf([R], [TUE, WED, THU])
+    const done = vi.fn()
+    function Live() {
+      useVersion()
+      return <SelectSheet sel={sel} people={() => 'Ranger'} role="admin" canDecide onDone={done} onClose={noop} onMove={noop} />
+    }
+    render(<Live />)
+    expect(remarks().value).toBe('Trip')
+    bidLL()
+    expect(done).toHaveBeenLastCalledWith(true, true)
+    expect(reqs(R, WED)).toMatchObject([{ remarks: 'Trip' }])
+    fireEvent.click(screen.getByTestId('sel-refuse'))
+    expect(done).toHaveBeenLastCalledWith(true, true)
+    expect(reqs(R, TUE)).toMatchObject([{ state: 'refused' }])
+    fireEvent.click(screen.getByTestId('sel-OL'))
+    expect(reqs(R, TUE)).toMatchObject([{ code: 'OL' }])
+    const saved = () => [TUE, WED].map(d => reqs(R, d)[0].remarks ?? '')
+    const placed = saved()
+    cleanup()
+    expect(globalUndo().ok).toBe(true)
+    expect(reqs(R, TUE)).toMatchObject([{ state: 'refused', remarks: 'Trip' }])
+    expect(globalRedo().ok).toBe(true)
+    const redone = saved()
+    _resetTimeline()
+    lwInitStore(warDB)
+    setPeople(projectPeople())
+    wireLeaveWarSync()
+    saber()
+    expect([placed, redone, saved()]).toEqual([['', ''], ['', ''], ['', '']])
+  })
+
+  it.each([
+    'LL', 'OL', 'OIL', 'CCL', 'EL', 'CL', 'FCL', 'PL', 'approve', 'refuse', 'move', 'cancel', 'escape',
+    'outside', 'newpick', 'postin', 'postout', 'CSE', 'OD', 'ATCH', 'OTH',
+  ])('D4097: untouched after a partial fill then %s', action => {
+    partialDays()
+    const flushRef: { current: (() => void) | null } = { current: null }
+    const onDone = vi.fn()
+    const click = (id: string) => fireEvent.click(screen.getByTestId(`sel-${id}`))
+    drag([R], [TUE, WED, THU], {
+      flushRef, onDone,
+      onPostIn: (p, d) => { expect(setPostIn(p, d)).toBe(true) },
+      onPostOut: (p, d, o) => { expect(postOut(p, d, o)).toBe(true) },
+    })
+    bidLL()
+    expect(onDone).toHaveBeenCalledWith(true, true)
+    if (action === 'escape') fireEvent.keyDown(document, { key: 'Escape' })
+    else if (action === 'newpick') act(() => flushRef.current!())
+    else if (action === 'outside') {
+      const table = document.createElement('table')
+      table.className = 'mx'
+      const cell = table.insertRow().insertCell()
+      cell.dataset.testid = 'cell-test'
+      document.body.append(table)
+      try { fireEvent.click(cell) } finally { table.remove() }
+    } else if (action === 'postin' || action === 'postout') {
+      click('more')
+      click(action)
+      click(action === 'postin' ? 'pi-confirm' : 'po-confirm')
+      expect(onDone).toHaveBeenLastCalledWith(true)
+    } else if (['CSE', 'OD', 'ATCH', 'OTH'].includes(action)) {
+      if (action === 'ATCH' || action === 'OTH') click('more')
+      const ids = new Set(INPUTS.map(x => x.iid))
+      click(`file-${action}`)
+      const filed = INPUTS.filter(x => !ids.has(x.iid))
+      expect(filed.length).toBeGreaterThan(0)
+      expect(filed.every(x => !x.remarks)).toBe(true)
+    } else click(action)
+    const saved = action === 'approve' ? leaveInputAt(R, TUE) : recordsAt(R, TUE).find(r => r.kind === 'request')
+    expect(saved).toBeTruthy()
+    expect(saved?.remarks ?? '').toBe('')
+  })
 
   it('D4097: Undo with the partial fill still open closes it without a write, leaving Redo the clean bid', () => {
     partialDays()

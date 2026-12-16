@@ -5,21 +5,31 @@
    replace whatever remarks those days held, so the dragged days end with one remark. Nothing typed leaves each entry's own
    words. Before this, the box held the words of a NEW leave only: typed over days that already held bids, then Approve,
    Refuse or Move pressed, they went nowhere (round 3's Q3 picture, `q3-today-typed-*.png`). Red first. */
-import { act, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { INPUTS } from '../../engine/inputs'
 import { closeDates, initStore, lwHistInit, placeApproved, recordsAt, setBidState, setCell, setPeople, setRemarksOn, setRole, setViewer } from '../state/store'
-import { globalUndo } from '../../undo'
-import { initStore as raptorInitStore } from '../../state/store'
+import { awardsOnDay, movableRecords, moveRecords, setPostIn } from '../state/store'
+import { globalRedo, globalUndo } from '../../undo'
+import { initStore as raptorInitStore, notify, resetSession, writeInputs } from '../../state/store'
+import { accountsLoad, sessionFor, signIn } from '../../state/accounts'
+import { storeBackend } from '../../engine/hooks'
+import { hydrate, wireRows, writeSeedRows } from '../../state/persist'
+import { NOTICES } from '../../state/notices'
+import { rowDocIds } from '../../state/docs'
+import { Whiteboard } from '../../storage/whiteboard'
+import { makeSchema } from '../../storage/schema'
+import { SCHEMA_VERSION } from '../../storage/reset'
 import { setMe, setSession } from '../../state/auth'
 import { projectPeople } from '../state/raptorRoster'
-import { wireLeaveWarSync } from '../sync'
-import { _resetTimeline } from '../../undo/timeline'
+import { leaveInputAt, leaveInputsAt, postOut, wireLeaveWarSync } from '../sync'
+import { _resetTimeline, _timelineEntries } from '../../undo/timeline'
 import { installGlobalUndo } from '../../state/undo-wire'
 import { holds } from '../../engine/inputs'
 import type { RequestRec } from '../engine'
 import { memoryBackend } from '../state/storage'
 import { SelectSheet } from './SelectSheet'
+import { useVersion } from './useStore'
 
 const ISNAP = JSON.stringify(INPUTS)
 const P = 'dusk'
@@ -200,4 +210,318 @@ describe('the drag window\'s typed words are kept, replacing the days\' own (D13
     fireEvent.click(screen.getByTestId('sel-refuse'))
     expect(reqs(D1)[0]?.remarks ?? '').toBe('Wedding')
   })
+})
+
+/* D1339, D1341 — keep the same window through its own saves, as the grid does. A medical on the
+   third day makes a leave press partial, so the next press sees the result of the first one. */
+describe('words in a drag window that stays open', () => {
+  const personId = 'bane'
+  const dates = ['2026-07-20', '2026-07-21', '2026-07-22']
+  const firstTwo = dates.slice(0, 2)
+  const cells = (days: string[]) => days.map(date => ({ personId, date }))
+  const bids = (day: string) => recordsAt(personId, day).filter((r): r is RequestRec => r.kind === 'request')
+  const bid = (day: string) => {
+    const rows = bids(day)
+    expect(rows, day).toHaveLength(1)
+    return rows[0]!
+  }
+  const click = (id: string) => fireEvent.click(screen.getByTestId(`sel-${id}`))
+  const tick = (on: boolean) => {
+    if ((screen.getByTestId('sel-approve-tick').getAttribute('aria-checked') === 'true') !== on) click('approve-tick')
+  }
+  const escape = () => fireEvent.keyDown(document, { key: 'Escape' })
+  const box = () => screen.getByTestId('sel-remarks') as HTMLTextAreaElement
+  function editAll() {
+    type('New')
+    const input = screen.getByTestId('sel-doc-row').querySelector('input[type=file]')!
+    fireEvent.change(input, { target: { files: [new File(['pdf'], 'trip.pdf', { type: 'application/pdf' })] } })
+    click('till')
+  }
+
+  const backend = storeBackend.impl
+  let db: ReturnType<typeof memoryBackend>
+  let wb: Whiteboard
+  function start() {
+    initStore(db)
+    raptorInitStore()
+    accountsLoad()
+    setPeople(projectPeople())
+    wireLeaveWarSync()
+    resetSession(sessionFor(signIn('ad', 'a')))
+    notify()
+  }
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 6, 15, 8))
+    const mem: Record<string, string> = {}
+    storeBackend.impl = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v }, keys: () => Object.keys(mem) }
+    NOTICES.length = 0
+    db = memoryBackend()
+    start()
+    _resetTimeline()
+    lwHistInit()
+    installGlobalUndo()
+    wb = new Whiteboard()
+    wb.set('settings', 'schema', JSON.stringify(makeSchema(SCHEMA_VERSION, true)))
+    wireRows(wb)
+    writeSeedRows(wb)
+  })
+  afterEach(() => {
+    cleanup()
+    resetSession(null)
+    storeBackend.impl = backend
+    vi.useRealTimers()
+  })
+  function reload() {
+    _resetTimeline()
+    INPUTS.length = 0
+    NOTICES.length = 0
+    hydrate(wb)
+    start()
+  }
+  function live(days: string[]) {
+    const selection = { people: [personId], from: days[0]!, to: days[days.length - 1]!, cells: cells(days) }
+    const done = vi.fn()
+    const flushRef: { current: (() => void) | null } = { current: null }
+    function Live() {
+      useVersion()
+      return <SelectSheet sel={selection} people={() => 'Ranger'} role="admin" canDecide flushRef={flushRef}
+        onPostIn={(p, d) => { setPostIn(p, d) }} onPostOut={(p, d, o) => { postOut(p, d, o) }}
+        onDone={done} onMove={() => {}} onClose={() => {}} />
+    }
+    render(<Live />)
+    return { done, flushRef }
+  }
+  function medical() {
+    expect(writeInputs(() => {
+      INPUTS.push({ iid: 'med', person: personId, type: 'OML', date: 'Jul 22', yr: 2026, allday: true, remarks: '', mod: '2026-07-15' })
+    })).toBe(true)
+  }
+  function partial() {
+    expect(setCell(personId, dates[0]!, 'LL', { remarks: 'Trip' })).toBe(true)
+    medical()
+    const sheet = live(dates)
+    expect(box().value).toBe('Trip')
+    tick(false)
+    click('LL')
+    expect(sheet.done).toHaveBeenLastCalledWith(true, true)
+    return sheet
+  }
+
+  /* D4097 — also start with two matching remarks, one on a refused bid. The first press replaces
+     that bid without copying its words. The next press must keep what he typed since then. */
+  function mixedPartial() {
+    expect(setCell(personId, dates[0]!, 'LL', { remarks: 'Trip' })).toBe(true)
+    setBidState(personId, dates[0]!, 'refused')
+    expect(bid(dates[0]!).state).toBe('refused')
+    expect(setCell(personId, dates[1]!, 'OL', { remarks: 'Trip' })).toBe(true)
+    medical()
+    const sheet = live(dates)
+    tick(false)
+    click('LL')
+    expect(sheet.done).toHaveBeenCalledWith(true, true)
+    expect(bid(dates[0]!).remarks ?? '').toBe('')
+    return sheet
+  }
+
+  describe.each(['stretched', 'mixed'])('%s partial fill', setup => {
+    it.each(['CSE', 'OD', 'ATCH', 'OTH', 'Grant OIL'])(
+      'D1339 D3249 D953: %s keeps words, a file and the till on surviving bids in one Undo', action => {
+        const { done } = setup === 'stretched' ? partial() : mixedPartial()
+        const before = firstTwo.map(d => bid(d))
+        const ids = new Set(INPUTS.map(r => r.iid))
+        editAll()
+        const count = _timelineEntries().length
+        if (action === 'Grant OIL') {
+          click('oil')
+          fireEvent.change(screen.getByTestId('sel-oil-why'), { target: { value: 'Duty' } })
+          click('oil-give')
+        } else {
+          if (action === 'ATCH' || action === 'OTH') click('more')
+          click(`file-${action}`)
+        }
+        expect(done).toHaveBeenLastCalledWith(true)
+        cleanup()
+        const filed = INPUTS.filter(r => !ids.has(r.iid))
+        if (action !== 'Grant OIL') {
+          expect(filed.length).toBeGreaterThan(0)
+          for (const r of filed) {
+            expect(r.remarks).toBe('New')
+            expect(rowDocIds(r)).toHaveLength(1)
+            expect(r.till).toBe(false)
+          }
+        }
+        const present = () => action === 'Grant OIL'
+          ? dates.every(d => awardsOnDay(personId, d).some(e => e.reason === 'Duty' && e.amount === 1))
+          : filed.every(row => INPUTS.some(r => r.iid === row.iid && r.remarks === 'New' && rowDocIds(r).length === 1))
+        const read = () => firstTwo.map(day => {
+          const r = bid(day)
+          return [r.remarks, rowDocIds(r).length, r.till]
+        })
+        expect(present()).toBe(true)
+        const saved = read()
+        expect(_timelineEntries().length - count).toBe(1)
+        expect(globalUndo().ok).toBe(true)
+        expect(firstTwo.map(d => bid(d))).toEqual(before)
+        expect(INPUTS.filter(r => !ids.has(r.iid))).toEqual([])
+        for (const d of dates) expect(awardsOnDay(personId, d)).toHaveLength(0)
+        expect(globalRedo().ok).toBe(true)
+        expect(present()).toBe(true)
+        const redone = read()
+        reload()
+        expect(present()).toBe(true)
+        const want = [['New', 1, false], ['New', 1, false]]
+        expect([saved, redone, read()]).toEqual([want, want, want])
+      },
+    )
+  })
+
+  /* D1341, D3249 — filling every morning closes the window. Its words also reach the afternoons,
+     so one Undo must bring the old afternoons back as well as removing the mornings. */
+  describe.each(['bid', 'approved leave'])('the other half holds %s', other => {
+    it.each([false, true])('one Undo takes back the whole press with Auto-approve %s', approve => {
+      if (other === 'bid') {
+        for (const day of firstTwo) expect(setCell(personId, day, 'LL*', { remarks: 'Trip' })).toBe(true)
+      } else {
+        expect(placeApproved(cells(firstTwo), 'LL*', { remarks: 'Trip' }).approved).toBe(2)
+      }
+      const records = () => firstTwo.map(day => [...bids(day), ...leaveInputsAt(personId, day)])
+      const before = structuredClone(records())
+      const { done } = live(firstTwo)
+      tick(approve)
+      click('portion-am')
+      editAll()
+      const count = _timelineEntries().length
+      click('OL')
+      expect(done).toHaveBeenCalledWith(true)
+      cleanup()
+      for (const day of firstTwo) {
+        const am = approve ? leaveInputAt(personId, day, '*OL') : bids(day).find(r => r.code === '*OL')
+        const pm = other === 'bid' ? bids(day).find(r => r.code === 'LL*') : leaveInputAt(personId, day, 'LL*')
+        expect(am).toMatchObject({ remarks: 'New', till: false })
+        expect(rowDocIds(am)).toHaveLength(1)
+        expect(pm).toMatchObject({ remarks: 'New', till: false })
+        expect(rowDocIds(pm)).toEqual(rowDocIds(am))
+      }
+      expect(_timelineEntries().length - count).toBe(1)
+      expect(globalUndo().ok).toBe(true)
+      expect(records()).toEqual(before)
+    })
+  })
+
+  it('D1339 D1341: after Refuse saves Dentist, typing Trip again saves the opening words', () => {
+    expect(setCell(personId, dates[0]!, 'LL', { remarks: 'Trip' })).toBe(true)
+    live(firstTwo)
+    expect(box().value).toBe('Trip')
+    type('Dentist')
+    click('refuse')
+    expect(screen.getByTestId('select-sheet')).toBeTruthy()
+    expect(bid(dates[0]!)).toMatchObject({ state: 'refused', remarks: 'Dentist' })
+    type('Trip')
+    escape()
+    expect(bid(dates[0]!).remarks).toBe('Trip')
+  })
+
+  it('D1339 D1341: after a partial leave press saves Dentist, typing Trip again replaces both remarks', () => {
+    expect(setCell(personId, dates[1]!, 'OL', { remarks: 'Trip' })).toBe(true)
+    medical()
+    live(dates)
+    expect(box().value).toBe('Trip')
+    type('Dentist')
+    tick(false)
+    click('LL')
+    expect(screen.getByTestId('sel-note').textContent).toContain('skipped')
+    expect(bid(dates[0]!).remarks).toBe('Dentist')
+    type('Trip')
+    escape()
+    expect(firstTwo.map(d => bid(d).remarks)).toEqual(['Trip', 'Trip'])
+  })
+
+  it('D1341: typed words go with the replacement after Refuse', () => {
+    partial()
+    type('Dentist')
+    click('refuse')
+    click('OL')
+    expect(firstTwo.map(d => bid(d).remarks)).toEqual(['Dentist', 'Dentist'])
+  })
+
+  it('D3613: typing back the opening words before any save adds no Undo step', () => {
+    expect(setCell(personId, dates[0]!, 'LL', { remarks: 'Trip' })).toBe(true)
+    live(firstTwo)
+    tick(false)
+    type('X')
+    type('Trip')
+    const n = _timelineEntries().length
+    escape()
+    expect(_timelineEntries()).toHaveLength(n)
+  })
+
+  it('D1339: closing after Refuse has saved the words adds no Undo step', () => {
+    partial()
+    type('New')
+    click('refuse')
+    const n = _timelineEntries().length
+    escape()
+    expect(_timelineEntries()).toHaveLength(n)
+  })
+
+  it.each([[false, 'OL'], [true, 'LL'], [true, 'OL']] as const)(
+    'D1339: a full fill with typed words adds one Undo step (Auto-approve %s, %s)', (approve, code) => {
+      expect(setCell(personId, dates[0]!, 'LL', { remarks: 'Trip' })).toBe(true)
+      live(firstTwo)
+      tick(approve)
+      editAll()
+      const n = _timelineEntries().length
+      click(code)
+      expect(_timelineEntries()).toHaveLength(n + 1)
+    },
+  )
+
+  it('D1339: Delete adds one Undo step with no extra write of typed words', () => {
+    expect(setCell(personId, dates[0]!, 'LL', { remarks: 'Trip' })).toBe(true)
+    live(firstTwo)
+    editAll()
+    const n = _timelineEntries().length
+    click('delete')
+    click('delete')
+    expect(_timelineEntries()).toHaveLength(n + 1)
+    expect(bids(dates[0]!)).toEqual([])
+  })
+
+  it.each(['cancel', 'approve', 'refuse', 'move', 'OL', 'postin', 'postout', 'newDrag'])(
+    'D1341 D3249: edited partial fill then %s, Undo, Redo and reload', route => {
+      const { flushRef } = partial()
+      const previous = firstTwo.map(d => bid(d).id)
+      editAll()
+      if (route === 'postin' || route === 'postout') {
+        click('more')
+        click(route)
+        click(route === 'postout' ? 'po-confirm' : 'pi-confirm')
+        expect(db.read(`profile:${personId}`)).toBeTruthy()
+      } else if (route === 'newDrag') act(() => flushRef.current!())
+      else click(route)
+      cleanup()
+      function check() {
+        for (const day of firstTwo) {
+          const row = route === 'approve' ? leaveInputAt(personId, day)! : bid(day)
+          expect(row.remarks).toBe('New')
+          expect(rowDocIds(row)).toHaveLength(1)
+          expect(row.till).toBe(false)
+        }
+      }
+      check()
+      if (route === 'move') {
+        expect(moveRecords(movableRecords(cells(firstTwo)), 5)).toBe('moved')
+        expect(globalUndo().ok).toBe(true)
+        check()
+      }
+      expect(globalUndo().ok).toBe(true)
+      expect(firstTwo.map(d => bid(d).id)).toEqual(previous)
+      for (const d of firstTwo) expect(bid(d).remarks).toBe('Trip')
+      expect(globalRedo().ok).toBe(true)
+      check()
+      reload()
+      check()
+    },
+  )
 })
