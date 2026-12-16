@@ -1,0 +1,23 @@
+// g3-probe3 v1 — the Inputs window's controls, the bell, Changes (setup only)
+import * as G from './g3-lib2.mjs'
+const { sleep, say, press, T } = G
+console.log('g3-probe3 v1')
+const phone = process.argv.includes('--phone')
+G.lot('probe3-' + (phone ? 'p' : 'd'), 'g3-probe3 v1')
+const p = await G.mkP(phone)
+const s = await G.win(p)
+await G.signIn(s, 'ad')
+await G.goTo(s, 'inputs'); await sleep(1500)
+await press(s, '#icNext', null, 700)
+say('month', await G.pageText(s, '[data-testid="ic-mon"]'))
+say('days on screen', await s.page.evaluate(() => [...document.querySelectorAll('[data-icday]')].length))
+await press(s, '[data-icday="2026-02-10"]', 'p3-01', 700)
+say('popup', await G.outsideLW(s))
+await press(s, '#icPopAdd', 'p3-02', 900)
+say('WIN', (await G.within(s, '.floatwin.inpedwin')).join(' ;; '))
+say('persons', await s.page.evaluate(() => [...document.querySelectorAll('#inpEditPerson option')].map(o => o.value + '=' + o.textContent.trim()).slice(0, 8)))
+say('types', await s.page.evaluate(() => [...document.querySelectorAll('#inpEditType option')].map(o => o.value)))
+await G.shot(s, 'p3-03-window')
+// bell + changes
+say('top controls', await s.page.evaluate(() => [...document.querySelectorAll('#topbar button, .topbar button, #sbBell, #notifyBell, #insightBtn')].map(e => e.id + '|' + (e.title || '') + '|' + e.textContent.trim().slice(0, 20)).join(' ;; ')))
+await G.finish()

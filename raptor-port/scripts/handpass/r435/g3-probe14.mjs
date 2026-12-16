@@ -1,0 +1,17 @@
+// g3-probe14 v1 — why a bid on Thu 12 Feb reaches Fri 13 Feb too (setup only)
+import * as G from './g3-world.mjs'
+const { sleep, say, press, T } = G
+console.log('g3-probe14 v1')
+G.lot('probe14-d', 'g3-probe14 v1')
+const p = await G.mkP(false); const s = await G.win(p)
+await G.signIn(s, 'us'); await G.lw(s, '2026-02-12')
+const pid = await G.gridPid(s, 'Ranger')
+for (const iso of ['2026-02-11', '2026-02-12', '2026-02-13', '2026-02-14']) say(iso, 'head', await G.pageText(s, T('head-' + iso)))
+await G.tapCell(s, pid, '2026-02-12', 'p14-tap')
+say('window', (await G.sheetText(s) || '').slice(0, 300))
+await press(s, T('bid-LL'), 'p14-LL', 1200)
+await G.closeSheet(s)
+for (const iso of ['2026-02-11', '2026-02-12', '2026-02-13', '2026-02-14']) say(iso, 'cell', await G.cellText(s, pid, iso))
+await G.tapCell(s, pid, '2026-02-12', 'p14-reopen')
+say('reopened', (await G.sheetText(s) || '').slice(0, 300))
+await G.finish()

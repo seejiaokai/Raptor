@@ -264,11 +264,60 @@ Written by the host (chat 434, Opus) on 16 Dec 26, after the roll-call and befor
 
 ## Errors seen
 
+None counted in any walker's lot (G1, G2, G4 — every lot's ERRORS row 0 console errors, 0 page errors, 0 4xx). The
+test WebKit's "Couldn't save that document" note on a phone is the test browser's (walk-scripts §7 (a)), listed, never
+counted. G3 still walking when this was written (chat 435).
+
 ## What was NOT walked, and why
+
+Written so far by chat 435 (G3 still walking): every [2TAB] row (G1-15, G2-31, G2-32, G3-27–G3-34) — two tabs of one
+browser context do not show each other's war changes without a reload, so each is NOT WALKED and carried by the test on
+its line; Approvals' blocked-line rows (G2-07, part of G2-13/14) — no door made a refused Approve in the demo world
+(to retry in the re-walk with a Delete-outcome posting, D1541); Move from Approvals (G2-19) and per-day splits (G2-16,
+G2-24); the phone's on-screen keyboard (G1-25), the document warning at sign-out (G1-32–G1-36: no warning arises in the
+test browsers; `signout-join.test.tsx` U3/U4 carry it); `?savefail` retry and put-back (G1-29: the switch cannot be
+undone in a tab; U2/U5 carry it); G1-23's closed day / held day / posting sheet set-up.
 
 ## The gate counts
 
 ## What the walk found, and each disposition
+
+**Chat 435's walk (frozen build of `b6b3e8a9e9` at `D:/raptor-work/435/build-b6b3e8a9e9`, served inside the test
+browser; host route probe `scripts/handpass/r435/r15-host.mjs` PASS both sizes; walkers' scripts `scripts/handpass/r435/`
+g1-/g2-/g3-/g4-; reports `D:/raptor-work/435/walks/<g>/report.md`; pictures there, D3374).** G1 (Sonnet, 38 rows, ~6 h),
+G2 (Sonnet, 34, ~2 h), G4 (Astra, 31, ~43 min) done; **G3 still walking** at the save. Each finding, as the host
+reproduced or judged it (host notes `D:/raptor-work/435/host-notes.md`):
+- **G2-04 (FAIL as walked) — not a fault.** A second click 31 px away at 650/800 ms decided a second line. Host run
+  `host-g204.mjs`: sent as a click the browser counts as a double (detail 2) it is refused at 650 and 800 ms; sent as a
+  separate click (detail 1) it goes through. Plan §8 refuses only "a click the browser counts as a double"; the walk's
+  EXPECTED dropped those words.
+- **G4 F1 / G1 phone viewer ("No document on file") — not a finding:** Windows WebKit keeps no file (walk-scripts §7 (a));
+  desktop opened both originals after Delete and Undo (G1-17 PASS on desktop, G4 picture i/654, i/657).
+- **G4 F2 ("C (AM) holds 10 Feb, so the bid can't be approved", row expected "ATT C …") — not a fault:** host opened
+  `D:/raptor-work/435/c-f2.png` — Approve greyed, Refuse and Delete stay, the day's list draws the medical as the war's
+  own "C" box; D1544 names what holds the day in the war's code ("OML holds 11 Nov…"), D1525 the half.
+- **G4 F3 / G1-10b, G1-10d (RECORD) — a question for him:** a drag of Tue–Wed over a Mon–Wed refused LL, words and a
+  file typed, then ✕ (no question), Approve or Move: the refused bid's remark and files change on MONDAY too (one entry,
+  one remark, D1339) while the bid window keeps a refused bid's remark read-only (D4115) and words typed apply to the
+  days dragged (D1341, D1362). Same family as the roll-call's doubt 4 (the day's list lets an admin edit a refused bid's
+  remark and files — seen in c-f2.png). Two answers to one question (lesson 32): to him with pictures, not fixed unasked.
+- **G1 F1 (typed words only, then ✕ / Escape / a tap outside, on a refused day: no question, words gone) — as ruled:**
+  one changed box closes quietly, two ask (D3349, D3613); a file plus words asked, as the walk showed.
+- **G1 F2 (Delete of a refused bid on one press, no "Delete — sure?") — not a fault:** the bid window's Delete asks
+  twice only where the day holds an OIL award it names (D260; `SheetActions.tsx DeleteChip armed`), else one press and
+  Undo, as built before this round; the row's "two steps" had no ruling behind it.
+- **G1 F3 (the bell's "LL refused" line opened no window) — RECORD:** D1142 has a tap take the grid to the day, not open a
+  window; whether the grid landed on the day with its ring was not recorded — to the re-walk.
+- **G1 F4 (on the sign-out question, Discard closed the window but the person stayed signed in; a second Logout signed
+  out) — NOT YET REPRODUCED by the host** (chat 435 saved state at 79% first). `ui/logout.ts signOut` goes on after
+  Discard (closes the forms, the Tracker's question, `closeWarBidsOnSignOut`, the session end), so the next chat
+  reproduces it first: G1's `g1-e.mjs` rows G1-27a (desktop and phone), then the cause by a fresh Fable if it holds.
+- Also recorded, not faults by any ruling found: G1-14 (S's typed words and picked file gone when he taps the lit
+  "Refused" — the bid goes back to pending with its own "Wedding"); G1-27b (words typed in a pending bid's box saved on
+  sign-out, no question); G1-26 (the window gone after midnight, nothing placed — clock jumped, not real time).
+- **Chat 425's known faults:** (ii) checked landed before the walk — `src/ui/msq-guard-discard-warswitch.test.tsx`'s
+  `earlier()` stands an earlier pending line on Approvals in every February case and the July one. (i) fix H walked as
+  fixed: G1-29/G1-31 PASS (sign-in held with its words for 20 s, never signed in by itself), G4 G1-29/30 the same.
 
 ## Before the build — the faults found during it (for the record)
 
