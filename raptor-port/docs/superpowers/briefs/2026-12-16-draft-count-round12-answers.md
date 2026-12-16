@@ -2,7 +2,7 @@
 
 Page: https://claude.ai/artifact/36s4vkkn48jycj9CDnokG1 (Q-F to Q-J, S1–S9; source `design-v3/open.md`).
 Saved word for word at once under D4172; the rules are written together at the round's end (Astra, D4037), from
-D4186 on (D4181–D4185 taken by chats 437, 407, 439).
+D4188 on (D4181–D4187 taken by chats 437, 407, 439, 440 — D4185 claimed by both 439 and 440, told).
 
 ## His message, 16 Dec 26, word for word
 
