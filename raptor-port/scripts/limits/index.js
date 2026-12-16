@@ -10,6 +10,7 @@ require('./security-proof.test.mjs')
 require('./fable-proofs.test.mjs')
 require('./fable-controls.test.mjs')
 require('./limits-live.test.mjs')
+require('./limits-look.test.mjs')
 require('./limits-acting.test.mjs')
 
 require('./opus-read-408.test.mjs')

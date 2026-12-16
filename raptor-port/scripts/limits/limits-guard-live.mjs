@@ -5,7 +5,7 @@ import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
 import { after, withLater, translated, followedBy, current, fingerprint, firstSettings, need, parseLimitsPrivate, Refusal } from './limits-lib.mjs'
 import { canonical } from './limits-privacy.mjs'
-import { pageRows, firstReads, rows, shape, vocabulary } from './limits-shapes.mjs'
+import { pageRows, firstReads, rows, shape, vocabulary, checkLook, readSession } from './limits-shapes.mjs'
 
 const confirmations=new WeakMap()
 const issued=new WeakMap()
@@ -32,6 +32,19 @@ export function approvedList(io,first=true) {
     need(equal(list.reads,firstReads)&&equal(list.initial,rows.environment)&&
       list.hosts.every(x=>['maker','api','data','signin','assets'].includes(x.kind))&&
       ['maker','api','data'].every(k=>list.hosts.filter(x=>x.kind===k).length===1),code)
+    checkLook(list.fields?.look)
+    need(equal(list.fields,{look:list.fields.look}),code)
+  } else if(Object.hasOwn(list,'fields')) {
+    const {maker:makerFields,player:playerFields}=list.fields??{}
+    const selector=s=>typeof s==='string'&&s.trim()
+    checkLook(makerFields?.look,code)
+    need(equal(makerFields.look,approvedList(io).fields.look)&&selector(playerFields?.commit)&&selector(playerFields.matched),code)
+    const expected={look:makerFields.look}
+    if(Object.hasOwn(makerFields,'selected')) {
+      need(selector(makerFields.selected),code)
+      expected.selected=makerFields.selected
+    }
+    need(equal(list.fields,{maker:expected,player:{commit:playerFields.commit,matched:playerFields.matched}}),code)
   }
   return list
 }
@@ -236,6 +249,57 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
   const pass=fingerprint([Date.now(),Math.random(),letter])
   const records=[]
   const pages=new WeakMap()
+  const looks=[]
+  let looking,kept
+  function expire(){looking=kept=undefined}
+  function permitted(page) {
+    const p=profile(io,letter)
+    // An acting guard must positively report that there is no operation in flight.
+    return p.policy===policy&&p.maker===page&&!capture&&!click&&!pending&&!initial&&!dataPage&&
+      (p.guard.busy?p.guard.busy()===false:mode==='observe')
+  }
+  function lookStart(page,actor,step) {
+    need(actor===letter&&!looking&&permitted(page),'NO_SHAPE')
+    kept=undefined
+    beforeRequired(io,letter)
+    const list=approvedList(io)
+    need(equal(list.fields.look,step),'FIRST_LOOK_CHANGED')
+    const address=page.url()
+    const origin=list.hosts.find(h=>h.kind==='maker').origin
+    need(address.startsWith(origin+'/')&&hostKind(io,address,false,first)==='maker','NO_SHAPE')
+    const env=firstSettings(io).PA_ENVIRONMENT_ID
+    need(first?address===homeOf(io):new URL(address).pathname.split('/').some((x,i,a)=>
+      x==='environments'&&a[i+1]===env),'ENVIRONMENT')
+    const count=records.length,quiet=silent
+    const labels={tenant:'missing',directory:'missing',environment:'missing',organisation:'missing',address:'missing'}
+    const token=Object.freeze({})
+    looking={token,page,address}
+    // Only the trusted reader can supply the fixed words. No raw text goes to the record.
+    lookRuns.set(token,{labels,check(){
+      need(looking?.token===token&&permitted(page)&&page.url()===address,'LOOK_BOX')
+    },finish(stage,code){
+      if(looking?.token===token) looking=undefined
+      lookRuns.delete(token)
+      if(!quiet&&!silent) {
+        looks.push({letter,stage,code,labels,refused:records.length-count})
+        io.store.put('looks:'+pass,looks)
+      }
+    }})
+    return token
+  }
+  function keepLook(token,reading) {
+    need(looking&&looking.token===token,'LOOK_BOX')
+    const run=lookRuns.get(token)
+    need(reading&&reading===run.reading,'LOOK_BOX')
+    run.check()
+    const {page,address}=looking
+    run.finish('closed','OK')
+    kept={page,address,reading:Object.freeze({...reading})}
+  }
+  function lookNow() {
+    if(kept&&kept.page.url()!==kept.address) kept=undefined
+    return kept?.reading
+  }
   function record(r,kind,page) {
     if(silent||kind==='signin') return
     const host=new URL(r.url).hostname
@@ -336,7 +400,8 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
   }
   const policy=Object.freeze({
     first,mode,check,record,observed:()=>structuredClone(records),
-    silence(){silent=true;confirmed=undefined;initial=undefined;dataPage=makerPage=undefined;replySeen=false;signinOK=false;click=undefined},
+    lookStart,keepLook,lookNow,expire,
+    silence(){expire();silent=true;confirmed=undefined;initial=undefined;dataPage=makerPage=undefined;replySeen=false;signinOK=false;click=undefined},
     connection(page){need(page&&mode==='act'&&!first&&!click,'HIS_CLICK');click={page,spent:false}},
     endConnection(){click=undefined},
     signedIn:()=>signinOK,
@@ -483,23 +548,91 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
   return policy
 }
 
-// The selectors and addresses of maker controls are data for 6b. Until
-// observed, a missing control leaves the page read-only. Session details
-// are read on the page, never inferred from the environment record.
-export async function pageDetails(page,letter,fields) {
-  need(fields&&['directory','environment','tenant','control','work'].every(k=>typeof fields[k]==='string'&&fields[k]),'FIRST_LOOK_FORM',letter)
-  const result={profile:letter,settled:true}
-  for(const k of ['directory','environment','tenant','control','selected']) {
-    if(k==='selected'&&!fields[k]) continue
-    const locator=page.locator(fields[k])
-    need(await locator.count()===1&&await locator.isVisible(),'ACCOUNT',letter)
-    const id=(await locator.innerText()).trim()
-    need(GUID.test(id),'ACCOUNT',letter)
-    result[k]=id
+// D4160. The run belongs to the profile, not to the caller. The old callers
+// still supply fields instead of a declared step and must stop before input.
+const lookRuns=new WeakMap()
+const pageDetails=sessionLook
+export async function sessionLook(page,letter,look,policy) {
+  checkLook(look)
+  need(issued.get(policy)?.letter===letter,'NO_SHAPE',letter)
+  const token=policy.lookStart(page,letter,look)
+  const run=lookRuns.get(token)
+  let stage='surface',code='LOOK_BOX'
+  try {
+    const named=(root,{role,name})=>root.getByRole(role,{name,exact:true})
+    const {press,within}=look
+    const settings=named(within?page.getByRole('banner'):page,press[0])
+    const panel=named(page,{role:'dialog',name:'Settings'}).or(named(page,{role:'complementary',name:'Settings'}))
+    const item=named(panel,press[1])
+    const box=named(page,look.box)
+    const dialogs=page.getByRole('dialog').or(page.getByRole('alertdialog'))
+    const surfaces=dialogs.or(panel)
+    const visible=async (target,timeout=5000)=>{
+      await target.waitFor({state:'visible',timeout})
+      need(await target.count()===1&&await target.isVisible(),code)
+    }
+    const alone=async target=>await target.count()===1&&await surfaces.or(target).count()===1
+    const closed=async target=>target.waitFor({state:'hidden',timeout:5000})
+    const his=()=>{
+      run.finish(stage,'ACCOUNT')
+      return {profile:letter,settled:true,surface:'his'}
+    }
+    if(await surfaces.count()) return his()
+    stage='settings'
+    code='LOOK_CONTROL'
+    await visible(settings,15000)
+    need(await settings.isEnabled(),code)
+    if(await surfaces.count()) return his()
+    run.check()
+    await settings.click()
+    stage='details'
+    let reading,failed
+    try {
+      await visible(panel)
+      code='LOOK_BOX'
+      need(await alone(panel),code)
+      code='LOOK_CONTROL'
+      await visible(item)
+      need(await item.isEnabled()&&await named(page,press[1]).count()===1,code)
+      run.check()
+      need(await alone(panel),'LOOK_BOX')
+      await item.click()
+      stage='box'
+      code='LOOK_BOX'
+      await visible(box)
+      run.check()
+      const panels=await panel.count()
+      need(panels<=1&&await surfaces.count()===panels+1,code)
+      stage='labels'
+      const text=await box.innerText({timeout:5000})
+      try {reading=readSession(text,run.labels)}
+      catch {failed='LOOK_LABEL'}
+      run.check()
+      await box.press('Escape')
+      await closed(box)
+    } catch(e) {
+      if(code!=='LOOK_CONTROL'||e?.code==='LOOK_BOX') throw e
+      failed=code
+    }
+    // The same single Escape site handles a missing item after the gear opened.
+    code='LOOK_BOX'
+    run.check()
+    if(await panel.count()) {
+      need(await alone(panel),code)
+      await panel.press('Escape')
+      await closed(panel)
+    }
+    need(await surfaces.count()===0,code)
+    run.check()
+    if(failed) throw new Refusal(failed)
+    const result=run.reading={profile:letter,settled:true,surface:'work',...reading}
+    policy.keepLook(token,result)
+    return result
+  } catch(e) {
+    const reason=e instanceof Refusal?e.code:code
+    run.finish(stage,reason)
+    throw new Refusal(reason,letter)
   }
-  need(result.control===result.directory,'ACCOUNT',letter)
-  result.surface=await page.locator(fields.work).isVisible()?'work':'his'
-  return result
 }
 // One private table per run. The public handle never contains a Playwright
 // object, and no callback from the driver receives a page.

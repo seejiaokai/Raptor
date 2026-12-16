@@ -4,6 +4,57 @@ import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
 import { need, tables } from './limits-lib.mjs'
 
+// D4160, D4180. A list may describe the roles it found, never choose new words.
+export const lookStep=Object.freeze({
+  host:'maker',within:'banner',
+  press:Object.freeze([Object.freeze({role:'button',name:'Settings'}),
+    Object.freeze({role:'link',name:'Session details'})]),
+  box:Object.freeze({role:'dialog',name:'Session details'}),close:'Escape',
+  labels:Object.freeze({tenant:'Tenant ID',environment:'Environment ID',directory:'Object ID',
+    address:'Instance url',organisation:'Organization ID'})
+})
+export function checkLook(look,code='FIRST_LOOK_CHANGED') {
+  const {within,press}=look??{}
+  need(Array.isArray(press),code)
+  const gear=press.at(0)?.role,item=press.at(1)?.role
+  need((within===null||within==='banner')&&['button','menuitem'].includes(gear)&&
+    ['link','button','menuitem'].includes(item)&&equal(look,{...lookStep,within,
+      press:[{role:gear,name:'Settings'},{role:item,name:'Session details'}]}),code)
+}
+
+// Inspect the literal origin too. URL alone silently removes :443, dot paths and empty user parts.
+function instance(value) {
+  if(!/^https:\/\/(?:[a-z0-9.-]+|\[[a-f0-9:.]+\])\/?$/i.test(value)) return
+  try {
+    const origin=new URL(value).origin
+    if(origin===value.toLowerCase().replace(/\/$/,'')) return origin
+  } catch { /* never propagate the URL or the parser's error */ }
+}
+export function readSession(text,status={}) {
+  need(typeof text==='string','LOOK_LABEL')
+  const lines=text.split(/[\r\n\u2028\u2029]/).map(line=>line.trim())
+  const read=(label,address=false)=>{
+    const found=lines.filter(line=>line.split(':',1).at(0).trim().toLowerCase()===label.toLowerCase())
+    if(found.length!==1) return {state:found.length?'doubled':'missing'}
+    const line=found.at(0)
+    const raw=line.includes(':')?line.slice(line.indexOf(':')+1).trim():''
+    const value=address?instance(raw):GUID.test(raw)?raw.toLowerCase():undefined
+    return {value,state:value?'read':address?'not an address':'not an id'}
+  }
+  const labels=lookStep.labels
+  const tenant=read(labels.tenant),environment=read(labels.environment),directory=read(labels.directory)
+  const address=read(labels.address,true),organisation=read(labels.organisation)
+  status.tenant=tenant.state
+  status.environment=environment.state
+  status.directory=directory.state
+  status.address=address.state
+  status.organisation=organisation.state
+  need(tenant.value&&environment.value&&directory.value&&address.value&&organisation.value&&
+    new Set([tenant.value,environment.value,directory.value]).size===3,'LOOK_LABEL')
+  return {tenant:tenant.value,environment:environment.value,directory:directory.value,
+    address:address.value,organisation:organisation.value}
+}
+
 export const root='/api/data/v9.2/'
 const crm='Microsoft.Dynamics.CRM.'
 const rolePage='role EntityType'

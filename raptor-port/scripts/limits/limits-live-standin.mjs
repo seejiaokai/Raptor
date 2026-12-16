@@ -43,19 +43,90 @@ export async function localServer(t) {
   return {origin:'http://127.0.0.1:'+server.address().port,received}
 }
 
-import { rows, vocabulary, firstReads } from './limits-shapes.mjs'
+import { rows, vocabulary, firstReads, lookStep } from './limits-shapes.mjs'
 import { fingerprint } from './limits-lib.mjs'
 export const mark=value=>({by:'Opus',date:'2026-12-15',digest:fingerprint(value)})
 export function prepare(w,origin=maker) {
   const hosts=[{origin,kind:'maker'},{origin:api,kind:'api'},{origin:url,kind:'data'},
     {origin:'https://signin.invalid',kind:'signin'},{origin:'https://assets.invalid',kind:'assets'}]
-  const firstLook={hosts,reads:firstReads,initial:rows.environment,
-    fields:{directory:'#directory',control:'#control',tenant:'#tenant',environment:'#environment',work:'#home'}}
+  const firstLook={hosts,reads:firstReads,initial:rows.environment,fields:{look:lookStep}}
   const full={hosts:hosts.map(x=>({...x,changes:x.kind==='data'})),reads:Object.keys(rows).filter(k=>rows[k].method==='GET')}
   w.store.put('firstLook',firstLook)
   w.store.put('hosts',full)
   w.store.put('lists',{firstLook:mark(firstLook),hosts:mark(full),vocabulary:mark(vocabulary)})
   return w
+}
+
+// D4160, D4180. Only the local test server serves this page. The panel and the
+// thirteen lines follow the owner's look, independently of the reader's constants.
+export function makerPage(letter,{panel='dialog',keep=true,fault='',endpoint='',reading={}}={}) {
+  const values={...pair(letter),address:url,...reading}
+  return `<!doctype html><link rel="icon" href="data:,">
+<header><button id="gear" aria-label="Settings">⚙</button></header>
+<aside hidden id="settings" role="${panel}" aria-label="Settings" tabindex="-1">
+  <h2>Settings</h2><button aria-label="Close Settings">×</button><h3>Power Apps</h3>
+  <a href="#">Admin center</a><a href="#">Plan(s)</a><a href="#">Advanced settings</a>
+  <a href="#" id="details">Session details</a><a href="#">Developer resources</a>
+  <a href="#">Power Apps settings</a><a href="#">Set preferred solution</a>
+  <h3>Themes</h3>${['purple','blue','orange','green','red'].map(c=>
+    '<button aria-label="'+c+'" style="background:'+c+'">■</button>').join('')}
+</aside>
+<section hidden id="box" role="dialog" aria-label="Session details" tabindex="-1">
+<h2>Session details</h2><pre>
+Timestamp: 2026-12-16T00:00:00Z
+Session ID: ${id(19)}
+Tenant ID: ${values.tenant.toUpperCase()}
+Object ID: ${values.directory.toUpperCase()}
+Build name: SampleBuild
+Organization ID: ${values.organisation.toUpperCase()}
+Unique name: SamplePrivateName
+Instance url: ${values.address}/
+Environment ID: ${values.environment.toUpperCase()}
+Cluster environment: SampleCluster
+Cluster category: SampleCategory
+Cluster geo name: SampleGeo
+Cluster URI suffix: example.invalid</pre>
+<button id="copy">Copy details</button><button>Close</button></section>
+<script>
+const fault=${JSON.stringify(fault)}, endpoint=${JSON.stringify(endpoint)}
+const gear=document.querySelector('#gear'), panel=document.querySelector('#settings')
+const item=document.querySelector('#details'), box=document.querySelector('#box')
+window.trace={clicks:[],keys:[],copies:0}
+document.addEventListener('click',e=>{
+  e.preventDefault()
+  trace.clicks.push(e.target.getAttribute('aria-label')||e.target.textContent)
+},true)
+document.querySelector('#copy').onclick=()=>trace.copies++
+const extra=(role,name)=>document.body.insertAdjacentHTML('beforeend','<div role="'+role+'" aria-label="'+name+'">Other</div>')
+if(fault==='welcome'||fault==='consent') extra(fault==='welcome'?'dialog':'alertdialog',fault)
+if(fault==='rename') gear.setAttribute('aria-label','My Settings')
+if(fault==='double') gear.after(gear.cloneNode(true))
+if(fault==='disabled') gear.disabled=true
+if(fault==='missing') item.remove()
+if(fault==='twice') item.after(item.cloneNode(true))
+if(fault==='unavailable') item.setAttribute('aria-disabled','true')
+gear.onclick=()=>{panel.hidden=false}
+item.onclick=async()=>{
+  if(!${keep}) panel.hidden=true
+  if(endpoint) {
+    try {await fetch(endpoint,{method:fault==='post'?'POST':'GET'})}
+    catch {if(fault==='needed') box.querySelector('pre').textContent='Unavailable'}
+  }
+  if(fault==='navigate') history.pushState({},'',location.pathname+'#elsewhere')
+  if(fault==='other') extra('dialog','Other')
+  if(fault==='duplicate') extra('dialog','Session details')
+  if(fault==='panels') extra('complementary','Settings')
+  if(fault==='alert') extra('alertdialog','Consent')
+  if(fault==='label') box.querySelector('pre').textContent+='\\nTenant ID: repeated'
+  box.hidden=false
+}
+document.addEventListener('keydown',e=>{
+  trace.keys.push(e.key)
+  if(e.key!=='Escape') return
+  if(!box.hidden) {if(fault!=='stuck') box.hidden=true}
+  else if(fault!=='panel-stuck') panel.hidden=true
+},true)
+</script>`
 }
 
 // Independent examples, including the exact options, redirect-free body,

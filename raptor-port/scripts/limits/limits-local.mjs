@@ -27,7 +27,7 @@ const records = {'limit:C3':'journal/first-start-C3.json','limit:C1':'journal/fi
   route:'route-gate.json',refusal:'refusal-list.json',driver:'journal/driver.json' }
 const environment=process.env
 const external=new Set(['sheet','procedure','console','route','hosts','firstLook','lists','review','release','refusal','given','retry'])
-const folders={pending:'approvals/pending',given:'approvals/given',used:'journal/used',
+const folders={looks:'looks',pending:'approvals/pending',given:'approvals/given',used:'journal/used',
   retry:'approvals/retries',routes:'journal/routes',evidence:'../results/observe/evidence',shapes:'shapes',outlines:'../results/observe'}
 
 // This lock answers no requests. The OS drops the exclusive name on a

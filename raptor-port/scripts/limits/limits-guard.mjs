@@ -1397,6 +1397,7 @@ export async function removeMade(io) {
 // locks on attached route methods, browser access, the sender and its channel.
 export function structure(name,text) {
   const bad=new Set()
+  const lookCalls=new Set(['settings.click()','item.click()', "box.press('Escape')", "panel.press('Escape')"])
   const guard=name==='limits-guard.mjs',live=name==='limits-guard-live.mjs'
   const adapter=name==='data.mjs'
   const offline=['limits-standin.mjs','limits-kit-fixture.mjs','limits-live-standin.mjs','limits-rehearsal.mjs'].includes(name)
@@ -1700,6 +1701,7 @@ export function structure(name,text) {
     if(n.type==='MemberExpression') {
       const key=n.computed?n.property.value:n.property.name
       const receiver=code(n.object)
+      if(live&&key==='keyboard') reject()
       if(key==='binding'||key==='dlopen') reject()
       if(restricted) {
         if(privateKey(key)||blockedMembers.has(key)||restrictedNames.has(key)) reject()
@@ -1747,7 +1749,7 @@ export function structure(name,text) {
         const reads=['url','title','locator','getByRole','count','innerText','isVisible','isEnabled','textContent','getAttribute','mainFrame']
         const allowed=guard?{attach:['on','route','routeWebSocket','newCDPSession','pages','addInitScript'],
           watch:['on'],openProfile:['pages','close'],fail:['close'],act:['context'],route:['goto']}:
-          live?{keepProfile:['pages'],close:['close'],ask:['context','newPage','waitForResponse','goto'],observe:['context'],letterOf:['context'],
+          live?{sessionLook:['waitFor','or'],keepProfile:['pages'],close:['close'],ask:['context','newPage','waitForResponse','goto'],observe:['context'],letterOf:['context'],
             outline:['evaluateAll'],signPage:['context','newPage','close','goto'],database:['goto','evaluate'],
             submit:['evaluate','click'],play:['context','newPage','goto'],openWork:['goto'],observePages:['goto'],
             classify:['environment','organisation','accounts','ledger','names']}:
@@ -1766,7 +1768,8 @@ export function structure(name,text) {
         !(key==='route'&&['answer(io)','gate','previous','row','options','receipt','saved'].includes(code(n.object)))) reject()
       if(!adapter&&/^(?:getAll|Run|WhoAmI)$/.test(key)) reject()
       if(['click','fill','press','evaluate','evaluateAll','goto','fetch'].includes(key)) {
-        const allowed=name==='limits-lib.mjs'&&owner==='remember'&&key==='click'&&
+        const allowed=live&&owner==='sessionLook'&&parent?.callee===n&&lookCalls.delete(code(parent))||
+          name==='limits-lib.mjs'&&owner==='remember'&&key==='click'&&
           ['item','x'].includes(receiver)&&parent?.callee!==n||guard&&owner==='attach'&&code(parent)==='frame.evaluate(restrict)'||
           guard&&owner==='route'&&['handler.fetch','page.goto'].includes(code(n))||
           live&&({outline:['evaluateAll'],database:['goto','evaluate'],ask:['goto'],submit:['evaluate','click'],
