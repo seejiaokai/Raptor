@@ -82,7 +82,7 @@ for(const planted of [
   const at=source.indexOf('\n',start)
   const line=source.slice(0,at).split('\n').length+1
   assert.deepEqual(structure(file,source),[],'control: the real file passes')
-  assert.ok(structure(file,source.slice(0,at)+'\n    '+planted+source.slice(at)).includes(line),
+  assert.ok(structure(file,source.slice(0,at)+'\n    '+planted+source.slice(at),null).includes(line),
     'a press other than the two pinned clicks and two Escapes passed the structure check')
 })
 

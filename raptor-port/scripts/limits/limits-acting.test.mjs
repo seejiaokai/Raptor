@@ -101,7 +101,7 @@ test('F14 the admin cannot supply both callers',async()=>{
 })
 test('D17 real files and a second route',()=>{
   const source=read('limits-guard-live.mjs')
-  assert.deepEqual(structure('limits-guard-live.mjs',source+'\ncontext.route("**",fn)'),[source.split('\n').length+1],'a second browser route was accepted')
+  assert.deepEqual(structure('limits-guard-live.mjs',source+'\ncontext.route("**",fn)',null),[source.split('\n').length+1],'a second browser route was accepted')
 })
 test('D18 a delete with no approved operation is still owed',async()=>{
   const w=await setup()
@@ -226,7 +226,7 @@ test('D17 the actual guard, driver and harness reject each planted action',()=>{
         'document.cookie','browser.cookies()','context.storageState()','sessionStorage.getItem("session")',
         ...(name==='limits-guard.mjs'?[]:['import {chromium} from "playwright"']),
         ...(name==='data.mjs'?[]:['OtherService.create({})'])])
-      assert.deepEqual(structure(name,source+'\n'+line),[source.split('\n').length+1],name+' '+line)
+      assert.deepEqual(structure(name,source+'\n'+line,null),[source.split('\n').length+1],name+' '+line)
   }
 })
 test('S18 the binding is checked again after the tool account check',async()=>{

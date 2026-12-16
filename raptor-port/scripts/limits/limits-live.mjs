@@ -780,6 +780,23 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
     if(!handles.has(a)) handles.set(a,await open(a,options))
     return handles.get(a)
   }
+  // A prompt can outlive either window. Attribute a browser close to the
+  // window being used, without reopening it or replacing an earlier refusal.
+  const inWindow=async(handle,step)=>{
+    try {return await step()}
+    catch(error) {
+      if(error instanceof Refusal||typeof error?.message!=='string'||
+        !error.message.includes('Target page, context or browser has been closed')) throw error
+      // Only these two reasons record the guard itself failing.
+      const reason=handle.reason()
+      if(reason==='UNROUTED'||reason==='REQUEST_UNCERTAIN') {
+        const failure=new Refusal(reason,handle.letter)
+        failure.status='FAILED'
+        throw failure
+      }
+      throw new Refusal('INTERRUPTED',handle.letter)
+    }
+  }
   const sign=async(a,database)=>{
     accountIndex(a)
     if(database) {
@@ -793,12 +810,11 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
       visitStore.put('signins',prior)
     }
     p.hisClick(database?'signin-data':'signin')
-    await signPage(io,a,database,wait)
+    await inWindow(p,()=>signPage(io,a,database,wait))
     await finishSign(io,a,bound)
     if(database) {
       if(a!=='A') {
-        await once('A')
-        await openWork(io,'A',false)
+        await inWindow(await once('A'),()=>openWork(io,'A',false))
         await io.session('A')
       }
       if(!bound&&a==='A') await io.firstLook()

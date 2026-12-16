@@ -1417,10 +1417,115 @@ export async function removeMade(io) {
   })
 }
 
+// A method name cannot tell us what a press will do. Pin each reviewed
+// declaration, including its leading comments, so a later edit must show
+// exactly which entries need another read. The lists still check those edits.
+const approvedTexts=Object.freeze({
+  __proto__:null,
+  'limits-guard-live.mjs':Object.freeze({
+    'import node:util':'d4430329e174247c',
+    'import ../pa-publish-lib.mjs':'787a33bb8eef6fcb',
+    'import ./limits-lib.mjs':'c35e837c19549cda',
+    'import ./limits-privacy.mjs':'772dbfd97a109bd9',
+    'import ./limits-shapes.mjs':'72199ea388b571fa',
+    issued:'c3b0ad08c8aaf2c6',
+    pageReaders:'0dae70570d086d77',
+    requirePolicy:'35d551a350e239fd',
+    kinds:'b01a63f20aacf670',
+    personalHost:'afc68fa2c117476d',
+    accounts:'9ed527b0b4b113e0',
+    approved:'1b53163b1a8632e3',
+    approvedList:'ff6efbd393d72084',
+    catalogDigest:'2671d0aba5aeeb9f',
+    checkClass:'a93414dd14bad653',
+    hostKind:'1c5a0d6ea4ee955c',
+    known:'02d251733cd0aee9',
+    classify:'33ee32dd0d213206',
+    shapeRecord:'8689801dae875eff',
+    roles:'4a2edd9a6bb03cb0',
+    outline:'5e5ae283226b9f97',
+    states:'4d6d03c826cb2a68',
+    difference:'34b73c1efde82d15',
+    complete:'bd80af161b054290',
+    beforeKey:'6aef47d213c5a4cb',
+    beforeRequired:'246424fc6e6fe45f',
+    limitedLeave:'8c4a10ce1094efc4',
+    wireOf:'ab2c6bfde013b369',
+    pageLoad:'bc6bb3971788d2e5',
+    readPost:'363bfaba1d79ed88',
+    clickIds:'0ad3df67a2ef484a',
+    profileCheck:'1aabd5eb7938c354',
+    readPolicy:'8435bd98f9a3c048',
+    settingsPanel:'321f5561c12bd1dd',
+    surfacesOf:'8e8376ebb7f56c9d',
+    hisSurface:'121fab8517de4627',
+    lookRuns:'ed65390b1d135809',
+    sessionLook:'6822a84d61fb4237',
+    sessions:'ca2982b0eabf69e0',
+    profile:'b54fb1f67bd3fcf2',
+    profileAt:'e5004559c7658486',
+    keepProfile:'bdcb18fe46b9efc6',
+    whichPage:'64775ece35699602',
+    browserSource:'0727bb0418727d30',
+    capturedUpdate:'1723b4ddde8eedf5',
+    submit:'b78a8f3539c189e3',
+    addressKey:'70fd2ba57d7acdc6',
+    homeOf:'84e14b16e32a326d',
+    signPage:'922daf1adeb8c072',
+    observePages:'10d832a11eaa0cee',
+    openWork:'4e8a15131a747af9',
+    play:'c6e46615e86f850f',
+    pageStep:'b796ab8bc32798a7',
+    observedValue:'645db5abf3c8744c',
+    connectionStep:'ff1fed636d9b6be2',
+    finishSign:'05ad170a12b4d846',
+    checkMaker:'0e28122f87bc5f71',
+    makerReadings:'1ed91de7d58e1ed6',
+    makerAction:'7ce63d1994bf07bd',
+    reviewedRequest:'7bfd7830a3daa4cd'
+  })
+})
+
+function approvedParts(text,approved,body) {
+  function keyOf(statement) {
+    const node=statement.type==='ExportNamedDeclaration'?statement.declaration:statement
+    if(node?.type==='ImportDeclaration') return 'import '+node.source.value
+    if(node?.type==='FunctionDeclaration') return node.id.name
+    if(node?.type==='VariableDeclaration'&&node.declarations.every(d=>d.id.type==='Identifier'))
+      return node.declarations.map(d=>d.id.name).join(',')
+    return null
+  }
+
+  const lines=[],seen=new Set(),keys=Object.keys(approved)
+  const lineAt=offset=>text.slice(0,offset).split('\n').length
+  function report(part,end) {
+    const first=lineAt(end-part.trimStart().length),last=lineAt(end)
+    for(let line=first;line<=last;line++) lines.push(line)
+  }
+  // Moving whole parts preserves their fingerprints but can change execution order.
+  let from=0,lastIndex=-1
+  for(const statement of body) {
+    const key=keyOf(statement)
+    const part=text.slice(from,statement.end)
+    const index=keys.indexOf(key)
+    if(index<=lastIndex||
+      fingerprint(part.replaceAll('\r\n','\n')).slice(0,16)!==approved[key]) report(part,statement.end)
+    if(index>lastIndex) lastIndex=index
+    seen.add(key)
+    from=statement.end
+  }
+  const tail=text.slice(from).trimEnd()
+  if(tail) report(tail,from+tail.length)
+  // A missing declaration has no line to point to.
+  if(keys.some(key=>!seen.has(key))) lines.push(1)
+  return lines
+}
+
 // Check the real source, including code outside the short driver snippets.
 // A list cannot cover every spelling. These checks supplement the runtime
 // locks on attached route methods, browser access, the sender and its channel.
-export function structure(name,text) {
+// Planted-line tests pass null to exercise the lists on their own.
+export function structure(name,text,approved=approvedTexts[name]) {
   const bad=new Set()
   const lookCalls=new Set(['settings.click({timeout:10000})','item.click({timeout:10000})',
     "box.press('Escape',{timeout:10000})","panel.press('Escape',{timeout:10000})"])
@@ -1636,6 +1741,7 @@ export function structure(name,text) {
   const code=node=>text.slice(node.start,node.end)
   let ast
   try {ast=parseAst(text)}catch{return [1]}
+  if(approved) for(const line of approvedParts(text,approved,ast.body)) bad.add(line)
   // A record may also have fields named data and maker. These two
   // exact readers return copies, never a live reference to a page.
   const recordReader=n=>['limits-lib.mjs','tries.mjs'].includes(name)&&n?.type==='FunctionDeclaration'&&

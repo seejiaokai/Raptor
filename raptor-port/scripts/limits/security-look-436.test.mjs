@@ -21,5 +21,5 @@ for(const planted of [
   const line=source.slice(0,at).split('\n').length
   const text=source.slice(0,at)+planted+'\n      '+source.slice(at)
   assert.deepEqual(structure(file,source),[],'the real file must pass')
-  assert.ok(structure(file,text).includes(line),'a press other than the two pinned clicks and two Escapes passed the structure check')
+  assert.ok(structure(file,text,null).includes(line),'a press other than the two pinned clicks and two Escapes passed the structure check')
 })

@@ -24,5 +24,5 @@ for(const [owner,lines] of [
 ]) test('security-fix1-436 structure refuses a planted check() in '+owner+': '+lines[0].trim(),()=>{
   assert.deepEqual(structure(file,source),[],'the real file must pass')
   const {line,text}=plant(owner,lines)
-  assert.ok(structure(file,text).includes(line),'a planted check() press passed the structure check')
+  assert.ok(structure(file,text,null).includes(line),'a planted check() press passed the structure check')
 })

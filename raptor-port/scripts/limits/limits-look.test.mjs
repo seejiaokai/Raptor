@@ -127,9 +127,9 @@ test('D27 only the two exact clicks and two exact Escape calls pass, once each',
     "page.keyboard.press('Escape')",'const keys=page.keyboard',"page.locator('a').click()"]) {
     const n=source.indexOf('\n',source.indexOf(calls.at(-1),start))
     const line=source.slice(0,n).split('\n').length+1
-    assert.ok(structure(file,source.slice(0,n)+'\n  '+planted+source.slice(n)).includes(line),planted)
+    assert.ok(structure(file,source.slice(0,n)+'\n  '+planted+source.slice(n),null).includes(line),planted)
   }
-  assert.deepEqual(structure(file,source+'\nfunction elsewhere(){settings.click()}'),[source.split('\n').length+1])
+  assert.deepEqual(structure(file,source+'\nfunction elsewhere(){settings.click()}',null),[source.split('\n').length+1])
 })
 
 for(const [owner,planted] of [
@@ -150,7 +150,7 @@ for(const [owner,planted] of [
   assert.ok(start>=0)
   const at=source.indexOf('\n',start)
   const line=source.slice(0,at).split('\n').length+1
-  assert.ok(structure(file,source.slice(0,at)+'\n    '+planted+source.slice(at)).includes(line))
+  assert.ok(structure(file,source.slice(0,at)+'\n    '+planted+source.slice(at),null).includes(line))
 })
 
 async function listener(t,body) {
