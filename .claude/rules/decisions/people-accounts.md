@@ -76,8 +76,8 @@ Loads by itself with any accounts, sign-in, Admin → Users, Quals, one-door or 
 
 ## Admin → Users — the one door
 - His direction, built as proposed: one door — Admin → Users shows each person's whole state, sign-in and roster, and carries every action on him, his postings too — post out and post in, in an interface of its own, beside the Leave War's sheets, which stay — until [PLAN-AHEAD-ACTIVE] makes it their main door too, one sheet [D309, D310, D2345, D2634].
-- One row a person, A to Z, a search box; a Sign-in dot and a Roster dot — green on, red off, grey no sign-in; a tap opens his sign-in, role and the buttons for his state — never an admin's or master admin's own row ("Your own row can't be opened"); the list never reorders itself [D322, D310, D2634, D4216].
-- On a phone, a tap on an admin's own row in Admin → Users leaves it shut and shows "Your own account — another admin can change it" under the row, or, for a master admin, "Your own account — another master admin can change it" [D4216, D2205, D4221].
+- One row a person, A to Z, a search box; a Sign-in dot and a Roster dot — green on, red off, grey no sign-in; a tap opens his sign-in, role and the buttons for his state — never an admin's or master admin's own row ("Your own row can't be opened"); the list never reorders itself [D322, D310, D2634].
+- On a phone, a tap on an admin's own row in Admin → Users leaves it shut and shows "Your own account — another admin can change it" under the row, or, for a master admin, "Your own account — another master admin can change it" [D322, D2205, D4221].
 - An archived row opens his callsign box — a rename, "Restore as …" when a roster man holds his callsign — a Post in date opening on today, Restore and Delete [D322, D295, D310, D2634, D308].
 - His row shows a posting waiting and "posted out <date>" once a posting out has run and left him on the roster [D326, D322].
 - An archived row says how and when, one line [D329].

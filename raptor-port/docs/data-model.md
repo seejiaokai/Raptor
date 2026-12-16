@@ -1038,7 +1038,7 @@ Relationships: 1 `Person`; referenced by every `createdBy`/`updatedBy`.
 From today: one row per account, `settings/account:<id>` (since 30 Sep 26 — it was the one `accounts` settings record), `state/accounts.ts` (`[ACCOUNTS]`, 26 Sep 26), managed on Admin → Users.
 **No password is ever stored in this model — nor in the app today** (the two seeded demo sign-ins' passwords live in code
 only). The auth provider owns credentials; this table maps a signed-in principal to a role and a person. **Two guards the
-server keeps too:** at least one enabled admin always remains; an admin never changes his own account (his D4216: every admin and master admin).
+server keeps too:** at least one enabled admin always remains; an admin never changes his own account.
 
 ### AccessRequest
 
