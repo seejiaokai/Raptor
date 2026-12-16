@@ -3450,7 +3450,8 @@ line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
   swap two; a man only taken off or only added one; a crowd re-ordered one — and a man taken off a list WHILE the rest
   are re-ordered two (the survivors' order compared on its own, each occurrence apart; a list merely closing up adds
   nothing — Astra's code read, 25 Sep 26); a replacement in one seat one (owner, D113,
-  25 Sep 26); a request's row and its filing one (✕ on an accepted request's row, or Accept onto a published day —
+  25 Sep 26; restated in D4165 and D4166, 16 Dec 26 — a replacement in a crowd one too and a shared input's times and
+  words apart, not built — [DRAFT-COUNT-HANDOVER]); a request's row and its filing one (✕ on an accepted request's row, or Accept onto a published day —
   owner, D114: `dayPendingItemsIn` pairs the filing with the ground row whose `src` is that request; a filing with no
   row of its own on the day stays its own item; an issued AL also stores its per-kind split, `ukinds`; the load's "Discard N edits"
   — `dayDiscardCount` — pairs the row it puts back with the filing it puts back through the SAME body, `requestRowUnit`,

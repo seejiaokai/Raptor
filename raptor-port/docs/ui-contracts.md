@@ -1354,7 +1354,7 @@ and put on another of the SAME day is ONE ("Warden: MET + NOTAM BRIEF → SODB")
 only added one, times / areas / remarks one per box, a crowd re-ordered one, a man taken off while the rest are
 re-ordered two. When the crowds behind SEVERAL placeholders changed it is still one change (what the day earns), and
 its line lists each row on its own, each its own tap (Astra's code read, 25 Sep 26). A desk's holder and its extras are two
-places. What goes out (the stored diff) and the marks are unchanged. A replacement in one seat counts one (D113). Taking an accepted request off a published day (✕ on its row) — or
+places. What goes out (the stored diff) and the marks are unchanged. A replacement in one seat counts one (D113; restated in D4166 and D4165, 16 Dec 26, which make a replacement in a crowd one too and count an item's times and words apart — not built). Taking an accepted request off a published day (✕ on its row) — or
 accepting one onto it — is one change, one line naming the request ("Bane · Meeting: on the programme → taken off"),
 and the issued AL's line reads "1 item · 1 removal" (D114). A request DELETED on the Inputs page is named from its row
 (whose and what — the landing minted the row from the request) and reads "on the programme → deleted"; after a load puts its
