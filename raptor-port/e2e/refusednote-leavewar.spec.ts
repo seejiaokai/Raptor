@@ -2,7 +2,7 @@
    step 5 (the approved drawing docs/mock/2026-12-15-lw-refused-note/, his D4118). What only a browser can see: the note
    stands on a line of its own directly above the Duration row, and when it comes, goes or changes length NOTHING below it
    moves — the Duration row and the leave button under his finger are in the same place before and after, to the pixel
-   (D4184, D2031); the one combined line with a balance below zero takes the note's place, so the leave tapped twice never
+   (D4185, D2031); the one combined line with a balance below zero takes the note's place, so the leave tapped twice never
    moves (D4112); a window already at its full height scrolls its contents instead of pushing the buttons down (the
    drawing's "Tall window"); the Placed line starts with its leave's box on the words' own line (D4113, D4114, D4119); the
    refused bid's remark and files stand on one quiet line, the paperclip at its right (D4115); the several-people window
@@ -84,7 +84,7 @@ test.beforeEach(async ({ page }) => {
   TUE = free!.day; OTHER = free!.other
 })
 
-test('D4184, D2031 — the note stands on its own amber line directly above Duration; when it changes length, goes and comes back, the Duration row and the leave button stay where they were (0 px)', async ({ page }) => {
+test('D4185, D2031 — the note stands on its own amber line directly above Duration; when it changes length, goes and comes back, the Duration row and the leave button stay where they were (0 px)', async ({ page }) => {
   await refuse(page, 'LL*')
   await openDay(page)
   /* Whole day is lit: the note is there */
@@ -109,7 +109,7 @@ test('D4184, D2031 — the note stands on its own amber line directly above Dura
   expect((await places(page, 'bid-picker', 'portion-full', 'bid-LL')).leave).toEqual(at.leave)
 })
 
-test('D4184 — a note long enough to take two lines on a phone still moves nothing below it', async ({ page }) => {
+test('D4185 — a note long enough to take two lines on a phone still moves nothing below it', async ({ page }) => {
   await refuse(page, 'LL', P, 'Wedding')
   await openDay(page)
   const at = await places(page, 'bid-picker', 'portion-full', 'bid-LL')
@@ -165,7 +165,7 @@ test('D4113, D4114, D4119, D4115 — the Placed line starts with its leave\'s bo
   await expect(page.locator(`${T('bid-doc-row')} .docchip`)).toHaveCount(0)
 })
 
-test('D4184 — a window already at its full height on a phone: the note appearing scrolls the contents up inside it, the Duration row and the leave buttons unmoved', async ({ page }) => {
+test('D4185 — a window already at its full height on a phone: the note appearing scrolls the contents up inside it, the Duration row and the leave buttons unmoved', async ({ page }) => {
   test.skip(!isPhone(), 'a phone\'s full-height window')
   /* a shorter phone than his, so the window with its range calendar open is surely at its full height */
   await page.setViewportSize({ width: 402, height: 780 })

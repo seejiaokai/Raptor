@@ -157,7 +157,7 @@ export function SelectSheet({
   /* WHERE THE ONE NOTE IS DRAWN — beside the button that raised it, as on the one-day sheet (D264, one format and one
      look): a Delete's confirm under the Selected row, a leave's (the below-zero ask, a partial write) under Which leave,
      and a decision's or a posting's at the foot, where they always were */
-  /* …or, where a leave would replace a refused bid, in the note's own place above the Duration row (`'top'` — his D4184,
+  /* …or, where a leave would replace a refused bid, in the note's own place above the Duration row (`'top'` — his D4185,
      D4112, as on the one-day window) */
   const [noteAt, setNoteAt] = useState<'sel' | 'leave' | 'end' | 'top'>('end')
   /* the awards the confirm NAMED — the Delete takes these and no other (Astra's round-2 read, R2-02) */
@@ -300,7 +300,7 @@ export function SelectSheet({
     /* ASK ONCE BEFORE TAKING ANYONE BELOW ZERO (D418): the first tap names each man and writes nothing; the same leave
        again goes ahead. A different leave (or a different half) asks afresh, as on the one-day sheet. */
     setConfirmDel(false)
-    /* a leave's line takes the note's place above the Duration row while that note stands (D4184, D4112) */
+    /* a leave's line takes the note's place above the Duration row while that note stands (D4185, D4112) */
     setNoteAt(standing ? 'top' : 'leave')
     const below = code ? belowZero(code) : []
     const token = `${code}|${JSON.stringify(below)}`
@@ -448,7 +448,7 @@ export function SelectSheet({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [posting])
   const poForm = usePostingFocus(posting)
-  /* THE NOTE BEFORE A LEAVE IS TAPPED (his D4069, D4184, D4116 — round 15, step 5): one amber line directly above the
+  /* THE NOTE BEFORE A LEAVE IS TAPPED (his D4069, D4185, D4116 — round 15, step 5): one amber line directly above the
      Duration row while a leave placed now would replace a refused bid on any picked day of any picked man — naming only
      those whose bid goes, nothing of the others. The store's one question (state/refusednote.ts), so it never promises
      what the fill would not do; it follows the Duration and asks for no second tap. */
@@ -537,7 +537,7 @@ export function SelectSheet({
             </div>
           )}
           {nPeople === 1 && <ReqWordsRows compact value={words} onChange={w => setWords(w)} start={sel.from} end={sel.to} testPrefix="sel" who={{ personId: sel.people[0]! }} />}
-          {/* the note's line, directly above the Duration row (D4184) — no room kept for it, no `aria-live` (D3071) */}
+          {/* the note's line, directly above the Duration row (D4185) — no room kept for it, no `aria-live` (D3071) */}
           {topLine && (
             <div className="bidsheet-row bp-refnote" data-testid="sel-refnote-row">
               <span className="note warn" data-testid={pressLine ? 'sel-note' : 'sel-refused-note'}>{topLine}</span>

@@ -1,7 +1,7 @@
 # The file map — where each source file lives and what it does
 
 16 Dec 26 on `claude/msq-s1-guard-340` (chat 426's step-5 helper — [LW-UNDO-LANDING-GAPS] round 15, step 5: the bid
-windows' note about a refused bid a leave would replace, his D4184–D4116, D4119, D4120). **New:**
+windows' note about a refused bid a leave would replace, his D4185–D4116, D4119, D4120). **New:**
 `src/leavewar/state/refusednote.ts` (`refusedToClear` — the one store question the note is drawn from: the days a leave
 can really reach, by `store.ts bidLanding`, the very checks `setCell` writes by, then `wouldClear`),
 `src/leavewar/ui/refusedwords.ts` (the note's words and the combined below-zero line's, the one place they are written),
@@ -1602,9 +1602,9 @@ Empty since 10 Dec 26 (chat 339): every one of the 172 has its row. The heading 
 | `ui/placedfacts.ts` | `placedFacts` — who placed and who decided each entry on a day, for the "Placed · Decided" line and the day's list (moved whole out of its component file on 31 Oct 26 so that file exports only components — React Doctor, D1534). |
 | `ui/apprnote.ts` | Round 15 step 4 (D4036, D4062). The note after a decision on Approvals: its words (`decisionWords`, `emptyPeriodWords` — drafts for the D4127 review), its six-second life, and the Undo bound to the one step it names. |
 | `ui/apprmotion.ts` | Round 15 step 4 (plan §8). The slide of the lines below a decided one (about 0.2 s, none with reduced motion), the 0.6 s guard against a press on a line that just moved, and where the keyboard goes next. |
-| `ui/refusedwords.ts` | Round 15 step 5 (D4069, D4184, D4112, D4116). The bid window's note when a tap would replace his refused bid, and the combined below-zero line — the one place their words are written. |
+| `ui/refusedwords.ts` | Round 15 step 5 (D4069, D4185, D4112, D4116). The bid window's note when a tap would replace his refused bid, and the combined below-zero line — the one place their words are written. |
 | `ui/refusedfacts.ts` | Round 15 step 5. Turns the store's answer (`state/refusednote.ts`) into what the note's words need: the man, the leave, the run of days, its remark and files. |
-| `ui/keepbelow.ts` | Round 15 step 5 (D4184). A window already at full height scrolls its contents by the note's height, so the Duration row and the leave buttons never move. |
+| `ui/keepbelow.ts` | Round 15 step 5 (D4185). A window already at full height scrolls its contents by the note's height, so the Duration row and the leave buttons never move. |
 | `inputgate.ts` | **[ARCH-STACK] step 4.** The owner's clash rules at the Raptor inputs door (hook `src/state/inputgate-hook.ts`): sick cuts leave in half-day steps, no overlapping leave / leave over a medical / leave over recorded work (and on undo/redo), a clashing leave or ATT C/HL/OML replaces an undecided bid (notice when someone else did it). `replaceClashingBids` is shared with the publish door. Each leave cut and bid replaced is also said, one line each, to whoever listens (`gateCuts` → the hook's `hearGateCuts` — the upchit sheet, D1023). |
 | `ui/DayList.tsx` | **[ARCH-STACK] step 4.** The tap list: every record on a marked day, each with its own permission-checked actions (approve / acknowledge / refuse / clear a bid, back-to-bid / refuse / delete war-approved leave, clear a hand-typed credit, "OK, seen", the published note). |
 | `test-setup.ts` + `testkit.ts` | The Leave War suite's per-test Inputs reset (seed absences filed as Inputs) and `fileAbsence()` — how a test plants a filed / approved absence. |

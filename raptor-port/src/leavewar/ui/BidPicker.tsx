@@ -452,7 +452,7 @@ export function BidPicker({
   /* where the sheet's one note is drawn: under the Selected row for a Delete's confirm, under the leave chips for a
      leave's (the negative-balance ask, a refused write) — beside the button that raised it */
   /* …or, on a day whose refused bid a leave would replace, in the note's own place above the Duration row (`'top'` — his
-     D4184, D4112: the one combined line, and any line a leave press raises there, takes the note's place, so the Duration
+     D4185, D4112: the one combined line, and any line a leave press raises there, takes the note's place, so the Duration
      row and the leave buttons never move) */
   const [noteAt, setNoteAt] = useState<'sel' | 'leave' | 'top'>('leave')
   /* A REQUEST'S DOCUMENT AND REMARKS (M3 5.9, 5.10 — D1210, D1226, D1159): on a day holding one bid (and no range picked)
@@ -678,7 +678,7 @@ export function BidPicker({
     /* THE ONE WORD IS "DELETE" (owner, D332, 27 Sep 26 — "2 yes"): this was the bid sheet's Clear, a leave chip at the end
        of Which leave; it is now the Selected row's Delete, the same button and word as the drag-selection sheet's and the
        day's list's. What it takes and how it asks are unchanged (D260). */
-    /* …a leave's line takes the note's place above the Duration row while that note stands (D4184, D4112), so the leave
+    /* …a leave's line takes the note's place above the Duration row while that note stands (D4185, D4112), so the leave
        under his finger never moves; with no note it stands above the leave buttons, as before (D2030) */
     setNoteAt(code ? (replacedBids(selCells(), portion, () => callsign).length ? 'top' : 'leave') : 'sel')
     /* DELETE ON "ALL" TAKES THE LEAVE AND NOTHING ELSE ON ITS DAYS (D1461 — the spec's reading R3): its own records, in one
@@ -849,7 +849,7 @@ export function BidPicker({
      D1332), "All n days" or the day, Grant OIL's reason, giver and amount (the pick and its "other" box one box), Post out's
      outcome and date, Post in's date. The record it edits: a held bid's day, in the change stream's names (store.ts
      lwDecompose — `lw.cell`, `<war>:<person>:<date>`, the list setRequestWords writes) */
-  /* THE NOTE BEFORE HE TAPS A LEAVE (his D4069, D4184 — round 15, step 5): one amber line on its own, directly above the
+  /* THE NOTE BEFORE HE TAPS A LEAVE (his D4069, D4185 — round 15, step 5): one amber line on its own, directly above the
      Duration row, while a leave tapped now would replace a refused bid of his — for the Duration lit and the days the
      window acts on (the day, the range picked, "All n days" or the day tapped). Asked of the store's one question
      (state/refusednote.ts — the days the leave can really reach, then `wouldClear`), so it never promises what the write
@@ -981,7 +981,7 @@ export function BidPicker({
       {/* DURATION, with "Pick a range" at its end (round 3's change 5): "Just this day" went — it is always the default,
           and a range picked back to the day tapped is the one day again. The range stays the exception, one extra tap
           (the owner's ask: a fortnight of leave is one selection, not fourteen taps). */}
-      {/* THE NOTE'S LINE, directly above the Duration row (D4184): no room is kept for it — with no note the window is
+      {/* THE NOTE'S LINE, directly above the Duration row (D4185): no room is kept for it — with no note the window is
           exactly as before; the window grows upward, so only what is above it moves (keepbelow.ts for a window already
           at its full height). No `role="status"`, no `aria-live` (D3071). */}
       {topLine && (
