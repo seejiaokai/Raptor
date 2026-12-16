@@ -3780,3 +3780,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** A fresh reader rightly asked for NARROWED and READING ANSWERED notes on four older rows. Once written, the document check demanded the new numbers beside the old one on nine more page lines (about 80 bytes past a page's hard size limit, already raised once that round), and it refused the reading note until it took the set form `**READING, ANSWERED BY D<n> (<date>): ...**`. The rule writer had been told neither, so it took a third round. (Numbered 1382, past 1381 on another branch.)
 **Suggested improvement:** In the order to the rule writer, before any mark: list the page lines that cite the ruling being marked (grep the page for its number), say each will take the new number, budget those bytes, and give the exact mark formats from DECISIONS.md step 2 and "A reading".
 **Principle:** A record that cascades by rule (a mark forcing citations elsewhere) should be sized and shaped before the first write, not discovered from the check afterwards.
+
+### Observation 1390: A handoff that names a helper's model never checked that model's weekly allowance
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** Chat 438 opened on a handoff line asking for a fresh Fable design helper (draft-count step c); get_usage showed Fable's weekly allowance at 98% on this account, so the step could not run as written. (Numbered past 1388, the highest found on main and the open draft/msq/db-limits/skill branches; 1389 left as a buffer for a parallel writer.)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the opening line it writes for the next chat
+
+**Issue:** The outgoing chat wrote an opening line whose first real step needed a specific model (Fable) without reading that model's weekly allowance or the account rota. The next chat found the model out of allowance only after setup, and had to stop and ask.
+**Suggested improvement:** In the opening-line step: when the next step names a helper model, read get_usage for that model's weekly figure and the account rota, and write into the line which account/day it can run on, or the named stand-in if it cannot.
+**Principle:** A handoff that hands over a step tied to a scarce resource should check the resource first and say when it is available, so the next session does not discover the block after paying its setup cost.
