@@ -3705,3 +3705,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** The test's sender passes the publishing tool five settings as environment variables. The tool's help listed every flag the sender uses, but named none of the environment variables. Only a search of the installed package's own code showed it reads any `<prefix><NAME>` from each option's declared `envVar`, which confirmed all five names and that the value "off" really switches telemetry off. The help also showed there is no delete command for the app or its sharing, which changes what removal must have on file.
 **Suggested improvement:** When a script's tool calls are checked "against the tool's help", check three things: each flag in the help, each environment variable in the installed package's code (its option table), and, for each thing the script will make, whether the help offers a matching remove command.
 **Principle:** Help text documents what a person types; a script's hidden inputs (environment variables, defaults) and the absence of an undo command are only visible in the tool's code or by their missing entry in the help.
+
+### Observation 1543: A helper's thinking level is left to the tool's default unless the call sets it
+
+**Status:** OPEN
+**Date:** 17 Dec 26
+**Session context:** chat 456, [DB-LIMITS-TEST] — a fresh Fable started to rethink a safety check (high-risk design) without an effort setting; numbered past 1542 on other branches (this branch's log ends at 1385)
+**Skill:** dispatching-parallel-agents (and every brief that starts a helper or a Codex run)
+**Type:** open-source
+**Phase/Area:** starting a helper — the call's parameters
+
+**Issue:** The helper-starting tool's own description says to set the effort only when instructions ask, so a host that does not think of it gets the default level silently. The owner noticed ("we dont use fable on high usually?"), the helper was restarted, and he ruled that every helper's level is chosen per job (D4227). A Codex default can sit above the intended ceiling, so an unset run can also go too high.
+**Suggested improvement:** In the skill's "how to start a helper" step, add: set the thinking level on every call, chosen by the job's difficulty and risk, and name it in the brief; for Codex pass the reasoning effort on every run, resume included.
+**Principle:** A setting that defaults silently should be set explicitly every time; a default chosen by the tool is not a decision.
