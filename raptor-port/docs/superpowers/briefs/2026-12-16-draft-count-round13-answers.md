@@ -1,0 +1,19 @@
+# Draft count — his round-13 answers, word for word (D4172)
+
+His questions page round 13: https://claude.ai/artifact/36s4vkkn48jycj9CDnokG1 (version 1797431453-5133), chat 451,
+16 Dec 26. Saved the moment each is said; the rules are written by Astra at the round's end. Nothing here is a ruling
+until he has chosen.
+
+## S10 — an amendment withdrawn and left withdrawn
+
+1. He asked: *"So s10 is no changes and published AL1 from original then retracted?"* — told the sequence (ORIG out;
+   Hex issues AL1 with SODB's new start; Saber marks it seen; Hex withdraws AL1 and does nothing else; "1 pending";
+   the question is only whether the withdrawal itself is "1 new").
+2. He asked: *"astra what do u think for S10. do u think it makes sense?"* — Astra asked for its own view (order
+   `D:/raptor-work/451/s10-ask.md`).
+3. He said, before Astra answered: *"Imagine if u are a user and u saw AL1. then suddenly u see a previous version.
+   wouldnt u questions?"* — a leaning towards B (count the withdrawal), not yet a choice.
+4. Astra's view (`D:/raptor-work/451/s10-report.md`), put to him: B, kept narrow — still withdrawn when Saber returns →
+   "1 new" for the withdrawal; withdrawn and put out again unchanged before she returns → nothing new; withdrawn, one
+   time changed and put out again → "1 new" for the time (his earlier example). Its reason: the crew on View-only Sched
+   now see the original again, while Saber's working copy still looks like what she checked.
