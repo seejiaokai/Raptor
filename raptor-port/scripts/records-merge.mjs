@@ -32,10 +32,15 @@
  *     are text. The gate baseline changed on both sides is ALWAYS left, even where the lines merge: which count is newer,
  *     and where the other goes, is a judgement (D1733; Astra 7). A block given a new marker is one removed and one added.
  *   The skill log — the head, each `## <day>` heading, each `### Observation N:` entry (to the next heading of either
- *     kind). A note both sides added word for word apart from its heading number stays once, under main's number
- *     [RECORDS-MERGE-SAME-ADD] — for placing, this branch's copy stands as main's note, so this branch's own notes
- *     keep their side of it (round 2); the two sides holding such notes in different orders leaves the log, and so
- *     does a match with several copies on either side. A number too large to count exactly leaves the log too.
+ *     kind). A note both sides added word for word stays once, as main's [RECORDS-MERGE-SAME-ADD]. "Word for word" is
+ *     the heading from its colon on and every line after it, apart from the heading number and the line ends and
+ *     blank lines that END the note — those say where the note stood (the file's last note ends without a blank
+ *     line), not what it says (round 3; one definition, wordsOf, for this, for a pair under one number and for a
+ *     second run knowing its own renumbering). For placing, this branch's copy stands as main's note, number and
+ *     text, so this branch's own notes keep their side of it (round 2). It is settled only where it cannot be wrong:
+ *     the whole log is left when a note both sides added follows a different earlier record on each side (another
+ *     day, or another place in one day — round 3), when the two sides hold such notes in different orders, or when
+ *     a match has several copies on either side. A number too large to count exactly leaves the log too.
  *     Two different entries with one number, added on both sides since the base: this branch's is renumbered past
  *     the highest number on this branch, main, the log's archive and every branch, local and remote (the skill notes' short form,
  *     step 1); only the heading changes — a citation is NEVER rewritten (round 3: which note it means cannot be known);
@@ -262,11 +267,17 @@ function readHighest(refs) {
   return { max, titles }
 }
 const titleOf = text => OBS_HEAD.exec(text.split('\n', 1)[0].replace(/\r$/, ''))[2].trim()
-/* Keep the colon and everything after it, including spaces and the exact line endings. Count even a same-number
-   match before deciding whether a different-number match is unique. */
+/* ROUND 3 (readers C 2, D 1): what a note says is its heading from the colon on and every line after it, spaces and
+   line endings kept — apart from the line ends and blank lines that END it. Those are its place, not its words: the
+   live log's last note ends with one line end and no blank line, the same note with another written after it ends
+   with a blank line, and the end of mergeRecords already sets them as the place needs. Matched on its exact bytes, a
+   note that was the last of the file on one side was a different note from its own copy, and was kept twice */
+const wordsOf = text => text.slice(text.indexOf(':')).replace(/(\r?\n)+$/, '')
+/* Count even a same-number match before deciding whether a different-number match is unique. A pair under ONE
+   number that differs only in how it ends is a copy too — it stands as main's, with nothing to report (round 3,
+   reader C 2: it was renumbered against itself and kept twice). */
 function sharedCopies(baseObs, O, T, ctx) {
-  const additions = side => Map.groupBy(side.filter(r => r.key.startsWith('obs:') && !baseObs.has(r.key)),
-    r => r.text.slice(r.text.indexOf(':')))
+  const additions = side => Map.groupBy(side.filter(r => r.key.startsWith('obs:') && !baseObs.has(r.key)), r => wordsOf(r.text))
   const main = additions(T), copies = new Map()
   for (const [text, ours] of additions(O)) {
     const theirs = main.get(text)
@@ -276,9 +287,8 @@ function sharedCopies(baseObs, O, T, ctx) {
       throw new Leave(`the same note was added more than once — this branch has ${names(ours)} and main has ${names(theirs)}`)
     }
     const [copy] = ours, [original] = theirs
-    if (copy.key === original.key) continue
     copies.set(copy.key, original)
-    ctx.changes.push({ from: copy.key.slice(4), to: original.key.slice(4), title: titleOf(copy.text), dropped: true })
+    if (copy.key !== original.key) ctx.changes.push({ from: copy.key.slice(4), to: original.key.slice(4), title: titleOf(copy.text), dropped: true })
   }
   return copies
 }
@@ -292,22 +302,27 @@ const countable = n => {
 }
 /* ROUND 2 (reader A 5, reader B 3): the notes in the working copy, each with its text apart from its heading number —
    cut at the next heading or conflict mark, so a note an earlier run renumbered is known by its whole text, never by
-   its title alone (two renumbered notes may share a title) */
-const CONFLICT_MARK = /^(<{7}|\|{7}|={7}|>{7})( |$)/
+   its title alone (two renumbered notes may share a title).
+   ROUND 3 (reader C 4): a conflict's dividing and closing marks are marks only inside a conflict, between its
+   `<<<<<<<` and its `>>>>>>>` — a note's own line of seven `=` cut the note short here, so a second run did not
+   know its own renumbering and refused its own file as edited */
+const MARK_OPEN = /^<{7}( |$)/, MARK_CLOSE = /^>{7}( |$)/, MARK_INSIDE = /^(\|{7}|={7})( |$)/
 function notesOnDisk(disk) {
   const ls = linesOf(disk || ''), fenced = closedFencedFlags(ls), out = []
-  let cur = null
+  let cur = null, inConflict = false
   for (const [i, line] of ls.entries()) {
     const bare = line.replace(/\r?\n$/, ''), m = !fenced[i] && OBS_HEAD.exec(bare)
     if (m) out.push(cur = { n: m[1], body: line.slice(line.indexOf(':')) })
-    else if (!fenced[i] && (/^## /.test(bare) || CONFLICT_MARK.test(bare))) cur = null
+    else if (!fenced[i] && MARK_OPEN.test(bare)) { cur = null; inConflict = true }
+    else if (!fenced[i] && inConflict && MARK_CLOSE.test(bare)) { cur = null; inConflict = false }
+    else if (!fenced[i] && (/^## /.test(bare) || (inConflict && MARK_INSIDE.test(bare)))) cur = null
     else if (cur) cur.body += line
   }
   return out
 }
 /* a note set before another gains its line ending and one blank line (the end of mergeRecords), and the file's last
-   keeps its own ending — so two texts are one note whatever blank lines end them */
-const sameNote = (a, b) => a.replace(/(\r?\n)+$/, '') === b.replace(/(\r?\n)+$/, '')
+   keeps its own ending — so two texts are one note whatever blank lines end them (wordsOf) */
+const sameNote = (a, b) => wordsOf(a) === wordsOf(b)
 function renumber(B, O, T, ctx) {
   const bk = new Set(B.map(r => r.key)), mt = new Map(T.map(r => [r.key, r.text]))
   const clash = O.filter(r => r.key.startsWith('obs:') && !bk.has(r.key) && mt.has(r.key) && mt.get(r.key) !== r.text)
@@ -316,16 +331,18 @@ function renumber(B, O, T, ctx) {
      word for word (round 2: by title alone, two renumbered notes sharing a title were each in doubt, and the step
      refused its own result as edited), and no number either side holds, nor any branch under another title — is kept,
      each number once, so a run after a fetch that brought a higher number writes the same file and is seen as that
-     earlier run, not as a hand edit (Opus 5 of the code read). Two matches, or none: a fresh number */
+     earlier run, not as a hand edit (Opus 5 of the code read). No match: a fresh number. Several matches are notes
+     word for word the same (twins), each number handed out once, so the first still free is taken (round 3, reader
+     C 3: two matches meant a fresh number, and the step refused its own result as edited) */
   const used = new Set([...O, ...T, ...B].filter(r => r.key.startsWith('obs:')).map(r => r.key.slice(4)))
   // A dropped number is still taken, even for a same-title heading in git's conflicted working copy.
   for (const change of ctx.changes) used.add(change.from)
   const onDisk = notesOnDisk(ctx.disk), elsewhere = branchNumbers(ctx.refs).titles
   const map = new Map()
   for (const r of clash) {
-    const title = titleOf(r.text), body = r.text.slice(r.text.indexOf(':'))
-    const kept = onDisk.filter(h => sameNote(h.body, body) && !used.has(h.n) && ![...map.values()].includes(h.n) && [...(elsewhere.get(h.n) || [])].every(x => x === title))
-    if (kept.length === 1) map.set(r.key.slice(4), kept[0].n)
+    const title = titleOf(r.text)
+    const kept = onDisk.find(h => sameNote(h.body, r.text) && !used.has(h.n) && ![...map.values()].includes(h.n) && [...(elsewhere.get(h.n) || [])].every(x => x === title))
+    if (kept) map.set(r.key.slice(4), kept.n)
   }
   let next = Math.max(countable(highestNumber(ctx.refs)), ...[...used].map(countable), ...[...map.values()].map(countable)) + 1
   for (const r of clash) if (!map.has(r.key.slice(4))) map.set(r.key.slice(4), String(countable(next++)))
@@ -499,6 +516,16 @@ function settle(f, st, labels, ctx) {
       /* the notes new on both sides, in each side's order: where the two differ, which order is meant is not known */
       const tk = new Set(T.map(r => r.key)), both = S => S.filter(r => r.key.startsWith('obs:') && !baseObs.has(r.key) && keys.has(r.key) && tk.has(r.key)).map(r => r.key).join(' ')
       if (both(O) !== both(T)) throw new Leave('both sides hold the same new notes in different orders — which order is meant is yours to judge')
+    }
+    /* ROUND 3 (readers C 1, D 2): a note both sides added is placed where main put it, and this branch's own notes
+       after it go with it — so where the two sides put it after a different earlier record (under another day, or
+       elsewhere in one day), following it would move this branch's notes to a place nobody wrote them. Which place is
+       meant is not known: the whole log is left */
+    const inBase = new Set(B.map(r => r.key))
+    const baseBefore = S => { const m = new Map(); let last; for (const r of S) { if (inBase.has(r.key)) last = r.key; else m.set(r.key, last) } return m }
+    const mainBefore = baseBefore(T)
+    for (const [k, at] of baseBefore(O)) {
+      if (k.startsWith('obs:') && mainBefore.has(k) && mainBefore.get(k) !== at) throw new Leave(`both sides added ${describe(k)}${copies.size ? ' (this branch perhaps under another number)' : ''} — after ${describe(at)} on this branch, after ${describe(mainBefore.get(k))} on main's side; where it and the notes around it go is yours to judge`)
     }
     const res = mergeRecords(B, O, T, { labels, first: 'theirs', leaveNewHeadings: true })
     logCitations(B, O0, res.text, ctx)
