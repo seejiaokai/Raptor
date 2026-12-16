@@ -32,8 +32,10 @@
  *     are text. The gate baseline changed on both sides is ALWAYS left, even where the lines merge: which count is newer,
  *     and where the other goes, is a judgement (D1733; Astra 7). A block given a new marker is one removed and one added.
  *   The skill log — the head, each `## <day>` heading, each `### Observation N:` entry (to the next heading of either
- *     kind). A note both sides added word for word apart from its heading number stays once, in main's place under
- *     main's number [RECORDS-MERGE-SAME-ADD]. A match with several copies on either side leaves the log for the chat.
+ *     kind). A note both sides added word for word apart from its heading number stays once, under main's number
+ *     [RECORDS-MERGE-SAME-ADD] — for placing, this branch's copy stands as main's note, so this branch's own notes
+ *     keep their side of it (round 2); the two sides holding such notes in different orders leaves the log, and so
+ *     does a match with several copies on either side. A number too large to count exactly leaves the log too.
  *     Two different entries with one number, added on both sides since the base: this branch's is renumbered past
  *     the highest number on this branch, main, the log's archive and every branch, local and remote (the skill notes' short form,
  *     step 1); only the heading changes — a citation is NEVER rewritten (round 3: which note it means cannot be known);
@@ -262,10 +264,10 @@ function readHighest(refs) {
 const titleOf = text => OBS_HEAD.exec(text.split('\n', 1)[0].replace(/\r$/, ''))[2].trim()
 /* Keep the colon and everything after it, including spaces and the exact line endings. Count even a same-number
    match before deciding whether a different-number match is unique. */
-function dropCopies(baseObs, O, T, ctx) {
+function sharedCopies(baseObs, O, T, ctx) {
   const additions = side => Map.groupBy(side.filter(r => r.key.startsWith('obs:') && !baseObs.has(r.key)),
     r => r.text.slice(r.text.indexOf(':')))
-  const main = additions(T), dropped = new Set()
+  const main = additions(T), copies = new Map()
   for (const [text, ours] of additions(O)) {
     const theirs = main.get(text)
     if (!theirs) continue
@@ -275,30 +277,58 @@ function dropCopies(baseObs, O, T, ctx) {
     }
     const [copy] = ours, [original] = theirs
     if (copy.key === original.key) continue
-    dropped.add(copy.key)
+    copies.set(copy.key, original)
     ctx.changes.push({ from: copy.key.slice(4), to: original.key.slice(4), title: titleOf(copy.text), dropped: true })
   }
-  return O.filter(r => !dropped.has(r.key))
+  return copies
 }
+/* ROUND 2 (reader B 4): the numbers are counted as plain numbers, and past 9007199254740991 adding one gives the same
+   number again — two notes under one heading, one silently overwriting the other. So any number met or made that
+   cannot be counted exactly leaves the whole log */
+const countable = n => {
+  const v = Number(n)
+  if (!Number.isSafeInteger(v)) throw new Leave(`a note's number (${n}) is too large for this step to count past exactly — renumber this branch's clashing notes by hand`)
+  return v
+}
+/* ROUND 2 (reader A 5, reader B 3): the notes in the working copy, each with its text apart from its heading number —
+   cut at the next heading or conflict mark, so a note an earlier run renumbered is known by its whole text, never by
+   its title alone (two renumbered notes may share a title) */
+const CONFLICT_MARK = /^(<{7}|\|{7}|={7}|>{7})( |$)/
+function notesOnDisk(disk) {
+  const ls = linesOf(disk || ''), fenced = closedFencedFlags(ls), out = []
+  let cur = null
+  for (const [i, line] of ls.entries()) {
+    const bare = line.replace(/\r?\n$/, ''), m = !fenced[i] && OBS_HEAD.exec(bare)
+    if (m) out.push(cur = { n: m[1], body: line.slice(line.indexOf(':')) })
+    else if (!fenced[i] && (/^## /.test(bare) || CONFLICT_MARK.test(bare))) cur = null
+    else if (cur) cur.body += line
+  }
+  return out
+}
+/* a note set before another gains its line ending and one blank line (the end of mergeRecords), and the file's last
+   keeps its own ending — so two texts are one note whatever blank lines end them */
+const sameNote = (a, b) => a.replace(/(\r?\n)+$/, '') === b.replace(/(\r?\n)+$/, '')
 function renumber(B, O, T, ctx) {
   const bk = new Set(B.map(r => r.key)), mt = new Map(T.map(r => [r.key, r.text]))
   const clash = O.filter(r => r.key.startsWith('obs:') && !bk.has(r.key) && mt.has(r.key) && mt.get(r.key) !== r.text)
   if (!clash.length) return O
-  /* a number an earlier run of this step already gave the note — in the working copy, under the note's own title, and
-     no number either side holds, nor any branch under another title — is kept, so a run after a fetch that brought a
-     higher number writes the same file and is seen as that earlier run, not as a hand edit (Opus 5 of the code read) */
+  /* a number an earlier run of this step already gave the note — in the working copy, heading the note's own text
+     word for word (round 2: by title alone, two renumbered notes sharing a title were each in doubt, and the step
+     refused its own result as edited), and no number either side holds, nor any branch under another title — is kept,
+     each number once, so a run after a fetch that brought a higher number writes the same file and is seen as that
+     earlier run, not as a hand edit (Opus 5 of the code read). Two matches, or none: a fresh number */
   const used = new Set([...O, ...T, ...B].filter(r => r.key.startsWith('obs:')).map(r => r.key.slice(4)))
   // A dropped number is still taken, even for a same-title heading in git's conflicted working copy.
   for (const change of ctx.changes) used.add(change.from)
-  const onDisk = observationHeads(ctx.disk || ''), elsewhere = branchNumbers(ctx.refs).titles
+  const onDisk = notesOnDisk(ctx.disk), elsewhere = branchNumbers(ctx.refs).titles
   const map = new Map()
   for (const r of clash) {
-    const title = titleOf(r.text)
-    const kept = onDisk.filter(h => h.title === title && !used.has(h.n) && ![...map.values()].includes(h.n) && [...(elsewhere.get(h.n) || [])].every(x => x === title))
+    const title = titleOf(r.text), body = r.text.slice(r.text.indexOf(':'))
+    const kept = onDisk.filter(h => sameNote(h.body, body) && !used.has(h.n) && ![...map.values()].includes(h.n) && [...(elsewhere.get(h.n) || [])].every(x => x === title))
     if (kept.length === 1) map.set(r.key.slice(4), kept[0].n)
   }
-  let next = Math.max(highestNumber(ctx.refs), ...[...used].map(Number), ...[...map.values()].map(Number)) + 1
-  for (const r of clash) if (!map.has(r.key.slice(4))) map.set(r.key.slice(4), String(next++))
+  let next = Math.max(countable(highestNumber(ctx.refs)), ...[...used].map(countable), ...[...map.values()].map(countable)) + 1
+  for (const r of clash) if (!map.has(r.key.slice(4))) map.set(r.key.slice(4), String(countable(next++)))
   return O.map(r => {
     const from = r.key.slice(4)
     if (!r.key.startsWith('obs:') || !map.has(from)) return r
@@ -439,7 +469,9 @@ function settle(f, st, labels, ctx) {
        side closes the other's across real notes and hides them — so any such block, in the base or either side, leaves
        the whole log (the document check names it) */
     for (const [side, x] of [['the base', b], ['this branch', o], ["main's side", t]]) {
-      const at = unclosedFences(x.split('\n'))
+      /* ROUND 2 (reader A 3): the lines as the cutter reads them — split on the line feed alone, a line ending in a
+         carriage return kept it, and a stray fence on such a line was not seen as one */
+      const at = unclosedFences(linesOf(x))
       if (at.length) throw new Leave(`${side} holds a code block that never closes (its line ${at[0] + 1}) — joined with the other side, it could hide real notes; close it, then settle the log by hand`)
     }
     const [B, O0, T] = [b, o, t].map(x => cut(x, notesKey, true))
@@ -453,8 +485,21 @@ function settle(f, st, labels, ctx) {
       const held = new Set(S.map(r => r.key))
       if (layout(S, held) !== layout(B, held)) throw new Leave(`${side} changed the day headings (added, removed, reworded or moved one, or moved a note across one) — which note goes under which day is yours to judge`)
     }
-    const unique = dropCopies(baseObs, O0, T, ctx)
-    const O = renumber(B, unique, T, ctx)
+    /* ROUND 2 (reader A 1): this branch's copy of a note main also added is not taken out — it stands in its place as
+       main's note, key and text, so the records merge reads it as the same on both sides and places this branch's own
+       notes on their side of it (taken out, a note between two shared notes lost its place) */
+    const copies = sharedCopies(baseObs, O0, T, ctx)
+    const own = renumber(B, O0.filter(r => !copies.has(r.key)), T, ctx)
+    let nth = 0
+    const O = O0.map(r => copies.get(r.key) ?? own[nth++])
+    /* ROUND 2 (reader B 4): after the renumbering, no two of this branch's records may share a number */
+    const keys = new Set()
+    for (const r of O) { if (keys.has(r.key)) throw new Leave(`renumbering would give this branch ${describe(r.key)} twice — renumber its clashing notes by hand`); keys.add(r.key) }
+    if (copies.size) {
+      /* the notes new on both sides, in each side's order: where the two differ, which order is meant is not known */
+      const tk = new Set(T.map(r => r.key)), both = S => S.filter(r => r.key.startsWith('obs:') && !baseObs.has(r.key) && keys.has(r.key) && tk.has(r.key)).map(r => r.key).join(' ')
+      if (both(O) !== both(T)) throw new Leave('both sides hold the same new notes in different orders — which order is meant is yours to judge')
+    }
     const res = mergeRecords(B, O, T, { labels, first: 'theirs', leaveNewHeadings: true })
     logCitations(B, O0, res.text, ctx)
     return res
