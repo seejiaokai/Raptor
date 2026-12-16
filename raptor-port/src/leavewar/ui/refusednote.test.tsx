@@ -13,6 +13,7 @@ import { INPUTS } from '../../engine/inputs'
 import { initStore as raptorInitStore, notify as raptorNotify, resetSession, writeInputs } from '../../state/store'
 import { accountsLoad, signIn, sessionFor } from '../../state/accounts'
 import { installGlobalUndo } from '../../state/undo-wire'
+import { globalUndo, globalRedo } from '../../undo'
 import { _resetTimeline } from '../../undo/timeline'
 import { NOTICES } from '../../state/notices'
 import { noticeSeenLoad } from '../../state/noticeseen'
@@ -27,9 +28,11 @@ import { leaveInputAt, wireLeaveWarSync } from '../sync'
 import { BidPicker } from './BidPicker'
 import { Matrix } from './Matrix'
 import { SelectSheet } from './SelectSheet'
+import { useVersion } from './useStore'
 import { refusedBelowZero, refusedNote, type NoteFacts, type ReplacedBid } from './refusedwords'
 
 const mem: Record<string, string> = {}
+let warDB: ReturnType<typeof memoryBackend>
 let PEOPLE0 = ''
 const ISNAP = JSON.stringify(INPUTS)
 const toast = HOOKS.toast
@@ -53,7 +56,8 @@ beforeEach(() => {
   Object.assign(PEOPLE, p0); indexCallsigns()
   INPUTS.length = 0; JSON.parse(ISNAP).forEach((r: any) => INPUTS.push(r))
   NOTICES.length = 0
-  lwInitStore(memoryBackend())
+  warDB = memoryBackend()
+  lwInitStore(warDB)
   raptorInitStore()
   accountsLoad()
   noticeSeenLoad()
@@ -290,6 +294,118 @@ describe('remarks on a drag over a refused bid', () => {
     if (tick.getAttribute('aria-checked') === 'true') fireEvent.click(tick)
     fireEvent.click(screen.getByTestId('sel-LL'))
   }
+
+  /* Both entries say Trip as the window opens. Thursday's medical keeps it open after LL replaces Tuesday's
+     refused bid, so the two entries no longer agree. That redraw must not count as typing (D3613, D4097). */
+  function partialLL(untick = false) {
+    refuse('LL', [TUE], R, { remarks: 'Trip' })
+    expect(setCell(R, WED, 'OL', { remarks: 'Trip' })).toBe(true)
+    expect(writeInputs(() => {
+      INPUTS.push({ iid: 'med', person: R, type: 'OML', date: 'Feb 12', yr: 2026, allday: true, remarks: '', mod: '2026-02-01' })
+    })).toBe(true)
+    const onDone = vi.fn(), onClose = vi.fn(), onMove = vi.fn()
+    drag([R], [TUE, WED, THU], { onDone, onClose, onMove })
+    expect(remarks().value).toBe('Trip')
+    if (untick) fireEvent.click(screen.getByTestId('sel-till'))
+    bidLL()
+    expect(onDone).toHaveBeenCalledWith(true, true)
+    expect(reqs(R, TUE)[0].remarks ?? '').toBe('')
+    return { onClose, onMove }
+  }
+
+  it('D4097 D1341: Close after a partial fill writes nothing he did not type — one Undo brings the refused bid back', () => {
+    const { onClose } = partialLL()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(onClose).toHaveBeenCalled()
+    const result = reqs(R, TUE)[0].remarks ?? ''
+    expect(globalUndo().ok).toBe(true)
+    const oneUndo = reqs(R, TUE)[0]
+    expect(globalRedo().ok).toBe(true)
+    const redone = reqs(R, TUE)[0].remarks ?? ''
+    cleanup()
+    lwInitStore(warDB)
+    expect([result, oneUndo.state, reqs(R, TUE)[0].remarks ?? '']).toEqual(['', 'refused', ''])
+    expect(oneUndo.remarks).toBe('Trip')
+    expect(redone).toBe('')
+    expect(reqs(R, TUE)).toMatchObject([{ code: 'LL', state: 'pending' }])
+  })
+
+  it.each(['pending', 'Auto-approve'])('D4097: an untouched remark is not written after a partial fill (%s)', mode => {
+    const auto = mode === 'Auto-approve'
+    refuse('LL', [TUE], R, { remarks: 'Trip' })
+    expect(setCell(R, WED, 'LL', { remarks: 'Trip' })).toBe(true)
+    if (auto) expect(setBidStates([{ personId: R, date: WED }], 'approved').decided).toBe(1)
+    const sel = selOf([R], [TUE, WED])
+    function Live() {
+      useVersion()
+      return <SelectSheet sel={sel} people={() => 'Ranger'} role="admin" canDecide onDone={noop} onMove={noop} onClose={noop} />
+    }
+    render(<Live />)
+    const tick = screen.getByTestId('sel-approve-tick')
+    if (tick.getAttribute('aria-checked') !== String(auto)) fireEvent.click(tick)
+    expect(remarks().value).toBe('Trip')
+    fireEvent.click(screen.getByTestId('sel-LL'))
+    expect(screen.getByTestId('sel-note').textContent).toContain('skipped')
+    const remarkAt = (date: string) => auto ? leaveInputAt(R, date)!.remarks : reqs(R, date)[0].remarks
+    expect(remarkAt(TUE) ?? '').toBe('')
+    fireEvent.click(screen.getByTestId('sel-cancel'))
+    expect(remarkAt(WED)).toBe('Trip')
+    expect(remarkAt(TUE) ?? '').toBe('')
+  })
+
+  it('D4097: a second leave press after a partial fill keeps the new bid free of the opening remark', () => {
+    partialLL()
+    fireEvent.click(screen.getByTestId('sel-OL'))
+    expect(reqs(R, TUE)[0].code).toBe('OL')
+    expect(reqs(R, TUE)[0].remarks ?? '').toBe('')
+  })
+
+  it('D4097: Refuse after a partial fill adds no remark and one Undo restores the clean pending bid', () => {
+    partialLL()
+    fireEvent.click(screen.getByTestId('sel-refuse'))
+    expect(reqs(R, TUE)[0].state).toBe('refused')
+    const result = reqs(R, TUE)[0].remarks ?? ''
+    expect(globalUndo().ok).toBe(true)
+    expect(reqs(R, TUE)).toMatchObject([{ code: 'LL', state: 'pending' }])
+    expect(reqs(R, TUE)[0].remarks ?? '').toBe('')
+    expect(result).toBe('')
+  })
+
+  it('D4097: Move after a partial fill adds no remark to the new bid', () => {
+    const { onMove } = partialLL()
+    fireEvent.click(screen.getByTestId('sel-move'))
+    expect(onMove).toHaveBeenCalled()
+    expect(reqs(R, TUE)[0].remarks ?? '').toBe('')
+  })
+
+  it('D4097 D953: unticking till, filling partly and closing keeps the tick choice alone', () => {
+    partialLL(true)
+    fireEvent.click(screen.getByTestId('sel-cancel'))
+    expect(reqs(R, TUE)[0].till).toBe(false)
+    expect(reqs(R, TUE)[0].remarks ?? '').toBe('')
+  })
+
+  it('D4097 D3249: a file added after a partial fill reaches both bids without copying the remark', () => {
+    partialLL()
+    const file = new File(['pdf'], 'trip.pdf', { type: 'application/pdf' })
+    const input = screen.getByTestId('sel-doc-row').querySelector('input[type=file]')!
+    fireEvent.change(input, { target: { files: [file] } })
+    fireEvent.click(screen.getByTestId('sel-cancel'))
+    const ids = reqs(R, TUE)[0].docIds
+    expect(ids).toHaveLength(1)
+    expect(docGet(ids[0]).blob).toBe(file)
+    expect(reqs(R, WED)[0]).toMatchObject({ docIds: ids, remarks: 'Trip' })
+    expect(reqs(R, TUE)[0].remarks ?? '').toBe('')
+  })
+
+  it('D1362 D1341: a course filed after a partial fill takes no untouched remark', () => {
+    partialLL()
+    const before = new Set(INPUTS.map(row => row.iid))
+    fireEvent.click(screen.getByTestId('sel-file-CSE'))
+    const courses = INPUTS.filter(row => row.type === 'CSE' && !before.has(row.iid))
+    expect(courses.length).toBeGreaterThan(0)
+    for (const course of courses) expect(course.remarks ?? '').toBe('')
+  })
 
   it('D1362 D4097: a mixed drag left untouched writes no remark on the new bid; the kept entry keeps its own', () => {
     mixedDrag()

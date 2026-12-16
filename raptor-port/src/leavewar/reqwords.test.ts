@@ -14,7 +14,7 @@ import { rowDocIds } from '../state/docs'
 import { projectPeople } from './state/raptorRoster'
 import {
   clearCells, closeDates, initStore, isDayOpen, lwHistInit, movableRecords, moveRecords, placeApproved, recordsAt, setBidStates, setCell, setCellRange, setPeople,
-  setRequestWords, setRole, setViewer,
+  reqRunKey, setRequestWords, setRole, setViewer,
 } from './state/store'
 import type { RequestRec } from './engine/warrecs'
 import { memoryBackend } from './state/storage'
@@ -164,6 +164,23 @@ describe('approval carries them onto the leave, and back (7.2)', () => {
 
   const days = ['2026-02-16', '2026-02-17', '2026-02-18'].map(date => ({ personId: 'ammo', date }))
   const first = days[0]!, middle = days[1]!, last = days[2]!
+
+  /* Till has its own rule (D953). Approval can take a neighbour's choice where a bid made none,
+     while the bid's run distinguishes no choice from a tick. */
+  it.each([
+    { field: 'matching remarks', left: { remarks: 'Trip' }, right: { remarks: 'Trip' }, same: true },
+    { field: 'different remarks', left: { remarks: 'Trip' }, right: { remarks: 'Perth' }, same: false },
+    { field: 'matching documents', left: { docIds: ['doc-a'] }, right: { docIds: ['doc-a'] }, same: true },
+    { field: 'different documents', left: { docIds: ['doc-a'] }, right: { docIds: ['doc-b'] }, same: false },
+  ])("D1346 D4097: the bids' run and the approved leaves' join agree for $field", ({ left, right, same }) => {
+    expect(setCell('ammo', first.date, 'LL', left)).toBe(true)
+    expect(setCell('ammo', middle.date, 'LL', right)).toBe(true)
+    const a = reqs('ammo', first.date)[0]!, b = reqs('ammo', middle.date)[0]!
+    expect(reqRunKey(a) === reqRunKey(b)).toBe(same)
+    expect(setBidStates([first, middle], 'approved').decided).toBe(2)
+    expect(leaveOf('ammo')).toHaveLength(same ? 1 : 2)
+  })
+
   const file = ['doc-p']
   function refuseThree() {
     expect(setCellRange('ammo', first.date, last.date, 'LL', { docIds: file }).written).toBe(3)
