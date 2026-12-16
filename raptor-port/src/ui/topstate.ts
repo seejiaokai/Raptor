@@ -460,7 +460,7 @@ const offCaret = (body: () => void) => {
 const runUndo = (onlyStep?: number): void => {
   /* (owner D838 + D839, 14 Oct 26: "without undoing" — a reader could not tell whether the undo had been done; this
      press closes the mode and undoes nothing) */
-  if (oilUndoBoundary()) { HOOKS.toast('Left OIL Earn without undoing. The next undo would change the day itself.', 'ok'); notify(); return }
+  if (onlyStep === undefined && oilUndoBoundary()) { HOOKS.toast('Left OIL Earn without undoing. The next undo would change the day itself.', 'ok'); notify(); return }
   /* (a refusal the guard rail already said under the Undo button — or left unsaid, as while its card stands — is not said
      again: step K8, state/guard.ts saidByGuard; a second note here would move the first off the button, in another face) */
   const r = globalUndo(onlyStep); if (r.ok) dropSlide(); else if (r.reason && !saidByGuard(r.reason)) HOOKS.toast(r.reason, 'warn'); notify()
@@ -482,6 +482,10 @@ const closeNamed = (id: string): void => { namedCloser?.(id) }
    nothing. A line that opens nothing keeps it (his D3368 — openNotice). The row's own quiet close (closeNamedForm, handed in
    above): the squadron closed, nothing written, nothing said. A function, so the two presses above can name it */
 function dropSlide(): void { closeNamed('dispslide') }
+/** The Approvals note names one decision, even if Discard has to repeat this press. */
+export function undoDecision(step: number): void {
+  undoPress('undo', runUndo, closeNamed, step)
+}
 export function globalUndoEngine(): UndoEngine {
   const us = undoState()
   return {

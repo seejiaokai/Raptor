@@ -276,6 +276,7 @@ const rep = (n: number, label: string): string[] => Array.from({ length: n }, ()
 const DEF = 'no the hook\'s own definition'
 const OWN = 'no the question component\'s own file — each use is counted where it is drawn'
 const FRAMES: Record<string, string[]> = {
+  'leavewar/ui/apprnote.ts': ['no a selector — what counts as a window opening over Approvals, which ends the decision note (round 15 step 4)'],
   'leavewar/ui/BidPicker.tsx': ['row lwsheet', 'in lwsheet', 'row lwshow', 'row lwshow', 'row lwsheet', 'in lwsheet', 'row lwsheet'],
   'leavewar/ui/Chrome.tsx': ['no the under-manned list — a list over its own scrim, a tap outside closes it (§3.2 (f))', 'no the Legend — a list over its own scrim, a tap outside closes it (§3.2 (f), H2)'],
   'leavewar/ui/ClosedNoteSheet.tsx': ['row lwsheet'],

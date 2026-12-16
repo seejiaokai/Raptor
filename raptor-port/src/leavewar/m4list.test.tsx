@@ -1,5 +1,5 @@
 /* D4036, D4062, D4092, D4094. A real visit, with a clock we can advance between presses. */
-import { useSyncExternalStore } from 'react'
+import { Profiler, useLayoutEffect, useSyncExternalStore } from 'react'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { storeBackend, HOOKS } from '../engine/hooks'
@@ -8,7 +8,13 @@ import { INPUTS } from '../engine/inputs'
 import { initStore as raptorInitStore, notify as raptorNotify, resetSession, writeInputs } from '../state/store'
 import { accountsLoad, signIn, sessionFor } from '../state/accounts'
 import { installGlobalUndo } from '../state/undo-wire'
-import { globalUndo, globalRedo } from '../undo'
+import { globalUndo, globalRedo, setUndoHooks, undoMark } from '../undo'
+import { CmdRefused } from '../command'
+import { globalUndoEngine, undoDecision } from '../ui/topstate'
+import { toggleOilMode, oilModeOn } from '../ui/oilmode'
+import { clearToast, toast as toastMessage, toastShowing } from '../ui/toast'
+import { setOilUp } from './ui/lwnav'
+import { openDates } from './state/store'
 import { _resetTimeline } from '../undo/timeline'
 import { NOTICES } from '../state/notices'
 import { noticeSeenLoad } from '../state/noticeseen'
@@ -21,6 +27,8 @@ import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
 import { leaveInputAt, wireLeaveWarSync } from './sync'
 import { ApprovalsPage, SlimBar } from './ui/ApprovalsPage'
+import { LeaveWarPage } from './LeaveWarPage'
+import { isLwOnScreen } from './state/screen'
 import { apprMode, setApprMode, subscribeLwNav } from './ui/lwnav'
 
 const mem: Record<string, string> = {}
@@ -33,7 +41,7 @@ const T = (h: number, day = 15): number => { const d = new Date(2026, 6, day, h,
 const signInAs = (name: string, pass = 'x') => { resetSession(sessionFor(signIn(name, pass))); raptorNotify() }
 const saber = () => signInAs('ad', 'a')
 
-beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'] }); PEOPLE0 = JSON.stringify(PEOPLE) })
+beforeAll(() => { vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] }); PEOPLE0 = JSON.stringify(PEOPLE) })
 afterAll(() => { vi.useRealTimers(); storeBackend.impl = null })
 beforeEach(() => {
   T(8)
@@ -101,6 +109,37 @@ describe('pending requests only', () => {
     setSession(other); setMe(other.pid)
     try { body() } finally { setSession(session); setMe(person) }
   }
+
+  it('a period picked on Approvals does not force another layout pass over the hidden grid', () => {
+    const phases: string[] = []
+    render(<Profiler id="list" onRender={(_, phase) => phases.push(phase)}><ApprovalsPage shown /></Profiler>)
+    phases.length = 0
+    act(() => selectWar('y2027'))
+    expect(phases).not.toContain('nested-update')
+  })
+
+  it('Grid wakes in the first visible layout after a period change on Approvals, without a scroll', () => {
+    const frames: boolean[] = []
+    function Observe() {
+      const mode = useSyncExternalStore(subscribeLwNav, apprMode, apprMode)
+      useLayoutEffect(() => {
+        if (mode === 'off') frames.push(isLwOnScreen())
+      }, [mode])
+      return null
+    }
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    try {
+      setPage('leavewar')
+      render(<><LeaveWarPage /><Observe /></>)
+      act(() => setApprMode('page'))
+      act(() => selectWar('y2027'))
+      act(() => selectWar('y2026'))
+      expect(isLwOnScreen()).toBe(false)
+      frames.length = 0
+      act(() => setApprMode('off'))
+      expect(frames).toEqual([true])
+    } finally { scroll.mockRestore() }
+  })
 
   it.each(['approve', 'refuse'])('%s leaves immediately and only Undo brings it back', choice => {
     bid('LL')
@@ -269,7 +308,7 @@ describe('pending requests only', () => {
     })
     back()
     expect(lines()).toHaveLength(choice === 'approve' ? 0 : 1)
-    grid(); undo(); back()
+    tick(); grid(); undo(); back()
     expect(lines()).toHaveLength(0)
     if (choice === 'refuse') expect(reqs('bane', TUE)[0].state).toBe('refused')
     else expect(getState().views.bane![TUE]!.main?.kind).toBe('absence')
@@ -292,6 +331,445 @@ describe('pending requests only', () => {
     expect(lines()).toHaveLength(0)
     for (const d of [TUE, WED]) expect(getState().views.bane![d]!.main?.kind).toBe('absence')
     expect(leaveInputAt('bane', TUE)?.lwAt).toBe(earliest)
+  })
+
+  describe('D4062 decisions on a stepped clock', () => {
+    const by = (id: string) => screen.getByTestId('appr-' + id)
+    const note = () => screen.queryByTestId('appr-note')
+    const words = () => by('note-words').textContent
+    const rewind = () => by('note-undo')
+    const button = (i = 0, name = 'approve') => within(lines()[i]!).getByTestId('appr-' + name)
+    const step = (ms: number) => act(() => { vi.advanceTimersByTime(ms) })
+    const phone = (less = false) => vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q.includes('700px') || less && q.includes('reduced-motion'), addEventListener() {}, removeEventListener() {},
+    }))
+    const slides = vi.fn(() => ({ cancel: vi.fn() }))
+    let original: typeof HTMLElement.prototype.animate
+    beforeEach(() => {
+      original = HTMLElement.prototype.animate
+      slides.mockClear()
+      HTMLElement.prototype.animate = function (this: HTMLElement, ...args) {
+        if (this.matches('.appr-line, .appr-aline')) return Reflect.apply(slides, this, args)
+        return { cancel: vi.fn() }
+      } as typeof original
+    })
+    afterEach(() => {
+      HTMLElement.prototype.animate = original
+      vi.restoreAllMocks()
+      vi.unstubAllGlobals()
+      setOilUp(false)
+      clearToast()
+    })
+    // Real lines, with the layout jsdom lacks. At the foot the browser clamps
+    // the scroll, so the earlier lines move DOWN when the last one goes.
+    function layout(foot = false) {
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+        const rows = [...document.querySelectorAll('.appr-line, .appr-aline')]
+        const index = rows.indexOf(this)
+        if (index < 0) return new DOMRect(0, 0, 400, this.matches('.appr-scroll') ? 800 : 0)
+        const higher = rows.slice(0, index).filter(l => l.querySelector('.appr-why')).length
+        return new DOMRect(0, (foot ? 700 - rows.length * 60 : 120) + index * 60 + higher * 20, 400, 60)
+      })
+    }
+    function pair() {
+      bid('LL'); T(9); bid('OL', WED); show()
+    }
+    const decide = () => { bid('LL'); show(); click(first(), 'approve') }
+
+    it.each(['approve', 'refuse', 'dates', 'clip'])('1 a second tap on the moved %s does nothing and leaves the original six seconds', name => {
+      layout()
+      bid('LL'); T(9); expect(setCell('bane', WED, 'OL', { docIds: ['d'] })).toBe(true)
+      show()
+      click(first(), 'approve')
+      step(599)
+      expect(fireEvent.click(button(0, name))).toBe(false)
+      expect(apprMode()).toBe('page')
+      expect(lines()).toHaveLength(1)
+      step(5400)
+      expect(words()).toBe("Approved Ranger's LL · Tue 10 Feb")
+      step(1)
+      expect(note()).toBeNull()
+    })
+
+    it('2 a finger held from 400 to 900 ms still cannot decide', () => {
+      layout(); pair(); click(first(), 'approve'); step(400)
+      fireEvent.pointerDown(button(), { pointerType: 'touch' })
+      step(500)
+      fireEvent.pointerUp(button())
+      fireEvent.click(button(), { detail: 1 })
+      expect(lines()).toHaveLength(1)
+      fireEvent.pointerDown(button())
+      fireEvent.click(button(), { detail: 1 })
+      expect(lines()).toHaveLength(0)
+    })
+
+    it.each([[31, 999, 1], [33, 700, 0], [0, 1001, 0]])('3 mouse double click %i px away at %i ms leaves %i', (dx, ms, n) => {
+      pair()
+      fireEvent.click(button(), { detail: 1, clientX: 101, clientY: 72 })
+      step(ms)
+      fireEvent.click(button(), { detail: 2, clientX: 101 + dx, clientY: 72 })
+      expect(lines()).toHaveLength(n)
+    })
+
+    it.each(['approve', 'refuse'])('4 keyboard %s follows its column without scrolling, then All. Repeat never acts', name => {
+      pair()
+      const next = button(1, name)
+      const focus = vi.spyOn(next, 'focus')
+      button(0, name).focus()
+      fireEvent.keyDown(button(0, name), { key: 'Enter' })
+      fireEvent.click(button(0, name))
+      expect(focus).toHaveBeenCalledWith({ preventScroll: true })
+      expect(document.activeElement).toBe(next)
+      expect(fireEvent.keyDown(next, { key: 'Enter' })).toBe(false)
+      fireEvent.click(next)
+      step(700)
+      expect(fireEvent.keyDown(next, { key: 'Enter', repeat: true })).toBe(false)
+      fireEvent.keyDown(next, { key: 'Enter' })
+      fireEvent.click(next)
+      expect(document.activeElement).toBe(by('all'))
+    })
+
+    it('4 keyboard on the last row goes back one. Only its focused button is guarded if still', () => {
+      pair()
+      button(1).focus()
+      fireEvent.click(button(1))
+      expect(document.activeElement).toBe(button())
+      expect(fireEvent.click(button())).toBe(false)
+      click(first(), 'refuse')
+      expect(lines()).toHaveLength(0)
+    })
+
+    it('5 the previous line moving down at the foot is protected, no pointer focus transfer', () => {
+      layout(true); pair()
+      fireEvent.click(button(1), { detail: 1 })
+      expect(document.activeElement).not.toBe(button())
+      click(first(), 'refuse')
+      expect(lines()).toHaveLength(1)
+      expect(slides).toHaveBeenCalledWith([{ transform: 'translateY(-60px)' }, { transform: 'none' }], expect.objectContaining({ duration: 200 }))
+    })
+
+    it.each([true, false])('6 AM and PM twins, reduced motion %s', reduced => {
+      phone(reduced); layout()
+      bid('*LL'); T(9); bid('LL*'); show()
+      click(first(), 'approve')
+      expect(words()).toBe("Approved Ranger's LL (AM) · Tue 10 Feb")
+      expect(slides).toHaveBeenCalledTimes(reduced ? 0 : 1)
+      click(first(), 'refuse')
+      expect(lines()).toHaveLength(1)
+      step(600)
+      click(first(), 'refuse')
+      expect(words()).toBe("Refused Ranger's LL (PM) · Tue 10 Feb")
+    })
+
+    it('also since you last looked protects a withdrawn request’s moving dates', () => {
+      openDates(MON, WED)
+      show().unmount()
+      T(9); signInAs('us', 'us'); bid('LL'); bid('OL', WED)
+      T(10); expect(clearCells([tue]).written).toBe(1)
+      T(11); saber(); layout(); show(); press('new')
+      const dates = by('also-dates')
+      click(first(), 'approve')
+      fireEvent.click(dates)
+      expect(apprMode()).toBe('page')
+      step(600); fireEvent.click(dates)
+      expect(apprMode()).toBe('bar')
+    })
+
+    it('7 a taller red reason protects lower lines', () => {
+      layout(); pair()
+      const door = absenceDoor()!
+      setAbsenceDoor({ ...door, approveWhy: q => q.date === TUE ? 'Held' : null })
+      try {
+        click(first(), 'approve')
+        expect(by('why').textContent).toBe('Held')
+        click(lines()[1]!, 'refuse')
+        expect(lines()).toHaveLength(2)
+        expect(slides).toHaveBeenCalledTimes(1)
+      } finally { setAbsenceDoor(door) }
+    })
+
+    it('8 Undo is protected both at the click and at the start of a long press', () => {
+      decide()
+      fireEvent.click(rewind())
+      expect(lines()).toHaveLength(0)
+      step(500); fireEvent.pointerDown(rewind()); step(400); fireEvent.click(rewind(), { detail: 1 })
+      expect(lines()).toHaveLength(0)
+      fireEvent.pointerDown(rewind()); fireEvent.click(rewind(), { detail: 1 })
+      expect(lines()).toHaveLength(1)
+    })
+    it('9 the second tap after note Undo cannot decide even a stationary row', () => {
+      pair(); click(lines()[1]!, 'refuse'); step(600); fireEvent.click(rewind())
+      expect(note()).toBeNull()
+      expect(ringed()).toEqual([lines()[1]])
+      click(first(), 'approve'); click(lines()[1]!, 'approve')
+      expect(lines()).toHaveLength(2)
+    })
+
+    it('9 a browser double at the note Undo spot is still refused just beyond the row guard', () => {
+      decide(); step(700)
+      const spot = { clientX: 220, clientY: 550 }
+      fireEvent.click(rewind(), { detail: 1, ...spot })
+      step(720)
+      fireEvent.click(button(), { detail: 2, ...spot })
+      expect(lines()).toHaveLength(1)
+      step(300)
+      fireEvent.click(button(), { detail: 2, ...spot })
+      expect(lines()).toHaveLength(0)
+    })
+
+    it.each(['mouse', 'touch', 'Space'])('10 a %s press on the old Undo cannot take the replacement', kind => {
+      pair(); click(lines()[1]!, 'refuse'); step(700)
+      const old = rewind()
+      if (kind === 'Space') { old.focus(); fireEvent.keyDown(old, { key: ' ' }) }
+      else fireEvent.pointerDown(old, { pointerType: kind })
+      // A separate press makes the replacement while the first remains down.
+      if (kind !== 'Space') fireEvent.keyDown(button(), { key: 'Enter' })
+      fireEvent.click(button(), { detail: kind === 'Space' ? 1 : 0 })
+      expect(rewind()).not.toBe(old)
+      step(700)
+      if (kind === 'Space') fireEvent.keyUp(old, { key: ' ' })
+      else {
+        fireEvent.pointerUp(rewind(), { pointerType: kind })
+        fireEvent.click(rewind(), { detail: 1 })
+      }
+      fireEvent.click(old)
+      expect(lines()).toHaveLength(0)
+      expect(words()).toContain('Approved')
+    })
+
+    it('11 two quick decisions on unmoved lines replace the note and restart both clocks', () => {
+      layout(); pair(); click(lines()[1]!, 'refuse'); step(350); click(first(), 'approve')
+      expect(words()).toBe("Approved Ranger's LL · Tue 10 Feb")
+      step(300); fireEvent.click(rewind())
+      expect(lines()).toHaveLength(0)
+      step(5400); expect(note()).toBeTruthy()
+      step(300); expect(note()).toBeNull()
+    })
+
+    it('12 even an intervening change reversed in the same turn retires the note for good', () => {
+      decide(); expect(note()).toBeTruthy()
+      act(() => { other(); expect(globalUndo().ok).toBe(true) })
+      expect(note()).toBeNull()
+      expect(lines()).toHaveLength(0)
+    })
+
+    it.each(['match', 'stale', 'ordinary'])('12 OIL Earn armed at the boundary, %s Undo', mode => {
+      bid('LL'); show(); click(first(), 'approve')
+      const seq = undoMark()
+      if (mode === 'stale') act(other)
+      expect(toggleOilMode(1)).toBe(true)
+      try {
+        if (mode === 'ordinary') act(() => globalUndoEngine().undo())
+        else act(() => undoDecision(seq))
+        expect(oilModeOn(1)).toBe(mode !== 'ordinary')
+        expect(lines()).toHaveLength(mode === 'match' ? 1 : 0)
+        expect(linesOf('splice')).toHaveLength(mode === 'stale' ? 1 : 0)
+      } finally { if (oilModeOn(1)) toggleOilMode(1) }
+    })
+
+    it.each(['top', 'note'])('13 overlapping Undo presses, %s finishes first', which => {
+      pair(); click(lines()[1]!, 'refuse'); click(first(), 'approve'); step(700)
+      const down = rewind()
+      const top = globalUndoEngine().undo
+      fireEvent.pointerDown(down)
+      if (which === 'top') act(top)
+      fireEvent.click(down)
+      if (which === 'note') act(top)
+      expect(lines()).toHaveLength(which === 'top' ? 1 : 2)
+      expect(first().textContent).toContain('10 Feb')
+    })
+
+    it('14 refusal is said once and retires the note before another try', () => {
+      decide(); step(700)
+      const say = vi.fn()
+      HOOKS.toast = say
+      setUndoHooks({ stuck: () => 'Cannot undo this change.' })
+      try {
+        fireEvent.click(rewind())
+        expect(note()).toBeNull()
+        expect(say).toHaveBeenCalledTimes(1)
+        expect(say.mock.calls[0]![0]).toContain('Cannot undo this change.')
+        expect(lines()).toHaveLength(0)
+      } finally { installGlobalUndo() }
+    })
+    it('15 a passing note and a decision take each other down', () => {
+      toastMessage('Before', '')
+      const previous = document.getElementById('toastEl')!
+      decide()
+      expect(words()).toContain('Approved')
+      expect(toastShowing()).toBeNull()
+      // A fading box over the new Undo still shows for another 220 ms.
+      expect(previous.isConnected && previous.style.transition.includes('opacity')).toBe(false)
+      act(() => toastMessage('After', ''))
+      expect(note()).toBeNull()
+      expect(toastShowing()?.msg).toBe('After')
+    })
+
+    it('16 the restored line just under the Undid note is brought clear', () => {
+      decide(); step(700)
+      const scroll = vi.fn()
+      vi.stubGlobal('innerHeight', 800)
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+        if (this.matches('.appr-line')) { this.scrollIntoView = scroll; return new DOMRect(0, 712, 400, 60) }
+        if (this.id === 'toastEl') return new DOMRect(0, 730, 400, 44)
+        return new DOMRect(0, 0, 400, this.matches('.appr-scroll') ? 800 : 0)
+      })
+      fireEvent.click(rewind())
+      expect(toastShowing()?.msg).toContain('Undid')
+      expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ block: 'center' }))
+    })
+
+    it('17 a blocked press on the only row leaves the reason, no note or slide (guard)', () => {
+      layout(); bid('LL'); show()
+      const door = absenceDoor()!
+      setAbsenceDoor({ ...door, approveWhy: () => 'Held' })
+      try {
+        click(first(), 'approve')
+        expect(by('why').textContent).toBe('Held')
+        expect(note()).toBeNull()
+        expect(slides).not.toHaveBeenCalled()
+      } finally { setAbsenceDoor(door) }
+    })
+    it('18 a command rolled back leaves no note and no bell line (guard)', () => {
+      bid('LL'); show()
+      const before = NOTICES.slice()
+      const door = absenceDoor()!
+      let ran = false
+      setAbsenceDoor({ ...door, approve: q => {
+        door.approve(q)
+        ran = true
+        throw new CmdRefused('Stop after the write')
+      } })
+      try {
+        click(first(), 'approve')
+        expect(ran).toBe(true)
+        expect(lines()).toHaveLength(1)
+        expect(NOTICES).toEqual(before)
+        expect(note()).toBeNull()
+      } finally { setAbsenceDoor(door) }
+    })
+
+    it.each([false, true])('19 bulk note from outcomes, partial %s. Undo restores just the successes', partial => {
+      other(); bid('LL'); bid('OL', WED)
+      const door = absenceDoor()!
+      if (partial) setAbsenceDoor({ ...door, approveWhy: q => q.date === TUE ? 'Held' : null })
+      try {
+        show(); press('approve-all'); step(600); press('approve-all')
+        expect(words()).toBe(partial ? 'Approved 2 of 3 bids' : 'Approved 3 bids')
+        if (partial) expect(by('why').textContent).toBe('Held')
+        step(600); fireEvent.click(rewind())
+        count(3)
+        if (partial) expect(by('why').textContent).toBe('Held')
+      } finally { setAbsenceDoor(door) }
+    })
+
+    it('20 a double tap and a hold begun inside 600 ms only arm Approve all', () => {
+      pair(); press('approve-all'); press('approve-all')
+      expect(bulk().textContent).toContain('tap again')
+      step(450); fireEvent.pointerDown(bulk()); step(400); fireEvent.click(bulk(), { detail: 1 })
+      expect(lines()).toHaveLength(2)
+      fireEvent.pointerDown(bulk()); fireEvent.click(bulk(), { detail: 1 })
+      expect(lines()).toHaveLength(0)
+    })
+    it('21 Back protects every line without a slide', () => {
+      layout(); other(); bid('LL'); show(); grid(); back()
+      click(first(), 'refuse')
+      expect(lines()).toHaveLength(1)
+      expect(apprMode()).toBe('page')
+      expect(slides).not.toHaveBeenCalled()
+      step(600); click(first(), 'refuse')
+      expect(lines()).toHaveLength(0)
+    })
+    it.each(['another control', 'period', 'person', 'grid', 'leave', 'OIL', 'window'])('the note survives a scroll, goes on %s', async why => {
+      other(); bid('LL'); show(); click(first(), 'approve')
+      fireEvent.scroll(window)
+      expect(words()).toContain('Approved')
+      if (why === 'another control') press('all')
+      if (why === 'period') act(() => selectWar('y2027'))
+      if (why === 'person') act(() => signInAs('ad2', 'a2'))
+      if (why === 'grid') grid()
+      if (why === 'leave') act(() => setApprMode('off'))
+      if (why === 'OIL') act(() => setOilUp(true))
+      if (why === 'window') {
+        const win = document.createElement('div')
+        win.setAttribute('role', 'dialog')
+        await act(async () => { document.body.append(win) })
+        win.remove()
+      }
+      expect(note()).toBeNull()
+    })
+
+    it('an outside deletion, Undo and Redo measure before redraw. A filter and a hidden page do not slide', () => {
+      layout(); pair()
+      act(() => setBidState('bane', TUE, 'refused'))
+      expect(slides).toHaveBeenCalledTimes(1)
+      undo()
+      expect(slides).toHaveBeenCalledTimes(2)
+      redo()
+      expect(slides).toHaveBeenCalledTimes(3)
+      feb(); press('all'); step(700)
+      click(first(), 'dates')
+      act(other)
+      back()
+      expect(slides).toHaveBeenCalledTimes(3)
+    })
+
+    const june = '2026-06-10'
+    const chip = () => screen.queryByTestId('appr-m-2026-06')
+    const dim = () => expect(chip()?.classList.contains('dim')).toBe(true)
+    function juneVisit() {
+      phone(); other(); bid('LL', june); show(); picked('all')
+      expect(chip()?.classList.contains('dim')).toBe(false)
+    }
+    it.each(['decision', 'withdrawal', 'another admin', 'Undo', 'grid decision'])('D4091 All, June emptied by %s keeps its chip', via => {
+      juneVisit()
+      const withdraw = () => expect(setCell('bane', june, '')).toBe(true)
+      if (via === 'decision') click(first(), 'refuse')
+      if (via === 'withdrawal') act(withdraw)
+      if (via === 'another admin') act(() => asOtherAdmin(withdraw))
+      if (via === 'Undo') undo()
+      if (via === 'grid decision') { grid(); act(() => setBidState('bane', june, 'approved')); back() }
+      picked('all'); dim()
+      if (via === 'Undo') redo()
+      else if (via !== 'another admin') undo()
+      else act(() => bid('LL', june))
+      expect(chip()?.classList.contains('dim')).toBe(false)
+    })
+    it.each(['All', 'New', 'February', 'completed dates', 'automatic All', 'period', 'leave'])('D4091 look-only Back and cancelled dates keep June until %s', via => {
+      juneVisit(); click(first(), 'approve'); dim()
+      grid(); back(); dim(); step(600)
+      press('pick'); fireEvent.keyDown(document, { key: 'Escape' }); dim()
+      if (via === 'All') press('all')
+      if (via === 'New') press('new')
+      if (via === 'February') feb()
+      if (via === 'completed dates') {
+        press('pick')
+        const days = () => by('range-grid').querySelectorAll('button:not([disabled])')
+        fireEvent.click(days()[0]!); dim(); fireEvent.click(days()[2]!)
+      }
+      if (via === 'automatic All') { grid(); act(() => bid('OL', WED)); back(); picked('all') }
+      if (via === 'period') { act(() => selectWar('y2027')); act(() => selectWar('y2026')) }
+      if (via === 'leave') { cleanup(); show() }
+      expect(chip()).toBeNull()
+    })
+
+    it.each([false, true])('D4096 empty period with two other links, after last decision %s', last => {
+      expect(loadWars([26, 27, 28].map(y => makeWar('y' + y, 'JAN - DEC ' + y, '20' + y + '-01-01', '20' + y + '-12-31')), 'y28')).toBe(true)
+      bid('LL', '2028-02-10'); bid('OL', '2028-02-13')
+      selectWar('y27'); bid('LL', '2027-02-10')
+      selectWar('y26')
+      if (last) bid('LL')
+      show()
+      if (last) click(first(), 'approve')
+      expect(by('empty').textContent).toBe('Nothing pending in JAN - DEC 26.')
+      expect(screen.getAllByTestId('appr-elsewhere').map(e => e.textContent)).toEqual(['+1 pending in JAN - DEC 27 ›', '+2 pending in JAN - DEC 28 ›'])
+    })
+    it('D4096 nothing anywhere and empty filter keep their own words (guard)', () => {
+      show()
+      expect(by('empty').textContent).toBe('Nothing waiting for a decision.')
+      act(other); press('m-2026-01')
+      expect(screen.getByText('Nothing here for these dates.')).toBeTruthy()
+    })
   })
 
   it('round 14.8 a grid approval removes the restored outline', () => {

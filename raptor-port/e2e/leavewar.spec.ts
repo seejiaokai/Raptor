@@ -8796,6 +8796,7 @@ test('pending buttons keep both edges as requests leave (D1435)', async ({ page 
   await ok.click()
   await expect(rows).toHaveCount(count - 1)
   expect(await edges()).toEqual(before)
+  await page.waitForFunction(at => Date.now() >= at, await page.evaluate(() => Date.now() + 601))
   await no.click()
   await expect(rows).toHaveCount(count - 2)
   expect(await edges()).toEqual(before)
@@ -8844,7 +8845,7 @@ test('D1444 (B) on a phone only the months holding requests show, on the row of 
   expect(rows.month, 'the months on the row of New and All').toBe(rows.newRow)
   expect(rows.pick, 'Pick dates… and Approve all keep their row').toBe(rows.all)
 })
-test('D1444 (B) on a phone a month’s chip comes with its first request and goes with its last', async ({ page }) => {
+test('D1444 (B) D4091 a phone month arrives with its first request and stays dim after withdrawal and cancelled dates', async ({ page }) => {
   test.skip(!isPhone(), 'the phone’s months')
   await lwRole(page, 'admin')
   await page.setViewportSize({ width: 402, height: 874 })
@@ -8855,6 +8856,11 @@ test('D1444 (B) on a phone a month’s chip comes with its first request and goe
   await expect.poll(() => chipMonths(page), 'a request in June: its chip comes').toContain('Jun')
   expect(await page.evaluate(() => (window as any).lwSetCell('bane', '2026-06-10', ''))).toBe(true)
   await expect(page.getByTestId('appr-m-2026-06'), 'its last request gone: the chip stays dimmed until All').toHaveClass(/\bdim\b/)
+  await page.getByTestId('appr-pick').tap()
+  await expect(page.getByTestId('appr-range')).toBeVisible()
+  await page.getByTestId('appr-pick').tap()
+  await expect(page.getByTestId('appr-range')).toHaveCount(0)
+  await expect(page.getByTestId('appr-m-2026-06')).toHaveClass(/\bdim\b/)
   await page.getByTestId('appr-all').click()
   await expect.poll(() => chipMonths(page), 'the rows afresh: the chip goes').not.toContain('Jun')
 })
@@ -8908,6 +8914,9 @@ test('D1444 D4091 deciding the last August request leaves its chip in place unti
   expect(Math.abs(pressed!.y - top)).toBeLessThanOrEqual(1)
   expect(Math.abs(settled!.y - top)).toBeLessThanOrEqual(1)
   expect(await chipMonths(page)).toContain('Aug')
+  await page.getByTestId('appr-dates').first().tap()
+  await page.getByTestId('appr-back').tap()
+  await expect(chip).toHaveClass(/\bdim\b/)
   await page.getByTestId('appr-all').click()
   await expect.poll(() => chipMonths(page), 'All starts the rows afresh: the chip goes').not.toContain('Aug')
 })
@@ -9728,6 +9737,174 @@ test('on a PC a short list keeps the card at the foot of the screen, so its edge
   expect(shortSeen, 'a month whose list does not fill the card (the precondition)').toBe(true)
 })
 
+// D4062. Hold Date only, so the browser still lays out, animates and delivers real input.
+async function decisionList(page: Page, less = false) {
+  await lwRole(page, 'admin')
+  await page.setViewportSize(isPhone() ? { width: 402, height: 874 } : { width: 1536, height: 733 })
+  await page.emulateMedia({ reducedMotion: less ? 'reduce' : 'no-preference' })
+  await page.evaluate(() => {
+    for (let d = 1; d <= 29; d += 2) (window as any).lwSetCell('bane', '2026-06-' + String(d).padStart(2, '0'), 'LL')
+  })
+  await page.getByTestId('lw-tab-approvals').click()
+  const rows = page.locator('.appr-line')
+  const ok = (i: number) => rows.nth(i).getByTestId('appr-approve')
+  await expect(ok(0)).toBeVisible()
+  const start = await page.evaluate(() => Date.now())
+  const at = (ms: number) => page.clock.setFixedTime(start + ms)
+  await at(0)
+  const count = await rows.count()
+  expect(count).toBeGreaterThan(14)
+  const spot = async (el: Locator) => {
+    const b = (await el.boundingBox())!
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+  }
+  const tap = ({ x, y }: { x: number; y: number }) => isPhone() ? page.touchscreen.tap(x, y) : page.mouse.click(x, y)
+  const settle = async () => {
+    await rows.evaluateAll(async els => {
+      await Promise.all(els.flatMap(el => el.getAnimations().map(a => a.finished)))
+    })
+  }
+  return { at, rows, count, ok, spot, tap, settle }
+}
+
+test('D4062 1 and 3 double tap or mouse double-click on Approve decides only one', async ({ page }) => {
+  const { rows, ok, count, spot, tap, at, settle } = await decisionList(page)
+  const p = await spot(ok(0))
+  if (isPhone()) {
+    await tap(p); await settle(); await tap(p)
+  } else await page.mouse.dblclick(p.x, p.y)
+  await expect(rows).toHaveCount(count - 1)
+  await expect(page.getByTestId('appr-note')).toBeVisible()
+  await settle()
+  await at(1100)
+  await tap(await spot(ok(0)))
+  await expect(rows).toHaveCount(count - 2)
+})
+
+test('D4062 2 a press begun at 400 ms and lifted at 900 ms cannot decide', async ({ page }) => {
+  const { rows, ok, count, spot, tap, at, settle } = await decisionList(page)
+  await tap(await spot(ok(0)))
+  await expect(rows).toHaveCount(count - 1)
+  await settle()
+  const p = await spot(ok(0))
+  await at(400)
+  if (isPhone()) {
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p] })
+    await at(900)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await cdp.detach()
+  } else {
+    await page.mouse.move(p.x, p.y)
+    await page.mouse.down(); await at(900); await page.mouse.up()
+  }
+  await expect(rows).toHaveCount(count - 1)
+  await expect(page.getByTestId('appr-note')).toBeVisible()
+})
+
+test('D4062 4 Enter follows the column without scrolling, repeated and held keys are inert, then All', async ({ page }) => {
+  test.skip(isPhone(), 'desktop keyboard')
+  const { rows, ok, count, at } = await decisionList(page)
+  const place = () => page.getByTestId('appr-scroll').evaluate(e => [e.scrollTop, scrollY])
+  await ok(0).focus()
+  const before = await place()
+  await page.keyboard.press('Enter')
+  await expect(ok(0)).toBeFocused()
+  await page.keyboard.down('Enter')
+  await at(1200); await page.keyboard.down('Enter'); await page.keyboard.up('Enter')
+  await expect(rows).toHaveCount(count - 1)
+  expect(await place()).toEqual(before)
+  await page.getByTestId('appr-m-2026-06').click()
+  const all = page.getByTestId('appr-approve-all')
+  await all.press('Enter')
+  await at(2000); await all.press('Enter')
+  await expect(rows).toHaveCount(0)
+  await expect(page.getByTestId('appr-all')).toBeFocused()
+})
+
+test('D4062 5 the line above a last decision at the foot is protected and clears the note', async ({ page }) => {
+  const { rows, ok, count, spot, tap, settle, at } = await decisionList(page)
+  await rows.last().evaluate(e => {
+    const sc = e.closest('.appr-scroll')
+    if (sc) sc.scrollTop = sc.scrollHeight
+    else window.scrollTo(0, document.body.scrollHeight)
+  })
+  const p = await spot(ok(-1))
+  await tap(p)
+  await expect(rows).toHaveCount(count - 1)
+  await settle()
+  const last = await spot(ok(-1))
+  expect(Math.abs(last.y - p.y)).toBeLessThan(3)
+  await tap(last)
+  await expect(rows).toHaveCount(count - 1)
+  expect((await rows.last().boundingBox())!.y + (await rows.last().boundingBox())!.height).toBeLessThanOrEqual((await page.getByTestId('appr-note').boundingBox())!.y)
+  await at(1100)
+  await tap(await spot(page.getByTestId('appr-note-undo')))
+  await expect(rows).toHaveCount(count)
+  const restored = page.locator('.appr-line.lw-ring')
+  await expect(restored).toBeInViewport({ ratio: 1 })
+  const undid = page.locator('#toastEl')
+  await expect(undid).toContainText('Undid')
+  const b = (await restored.boundingBox())!
+  expect(b.y + b.height).toBeLessThanOrEqual((await undid.boundingBox())!.y + 1)
+})
+
+test('D4062 20 Approve all twice only arms, an arrival and withdrawal disarm for good', async ({ page }) => {
+  const { rows, count, spot, tap, at } = await decisionList(page)
+  const all = page.getByTestId('appr-approve-all')
+  await tap(await spot(all)); await tap(await spot(all))
+  await expect(rows).toHaveCount(count)
+  await expect(all).toContainText('tap again')
+  expect(await page.evaluate(() => ['LL', ''].map(code => (window as any).lwSetCell('bane', '2026-08-12', code)))).toEqual([true, true])
+  await expect(all).toHaveText('Approve all ' + count)
+  await at(1100)
+  await tap(await spot(all))
+  await expect(rows).toHaveCount(count)
+  await expect(all).toContainText('tap again')
+})
+
+test('D4062 21 Back twice cannot decide, and Back slides nothing', async ({ page }) => {
+  const { rows, count, ok, spot, tap, at } = await decisionList(page)
+  await tap(await spot(rows.first().getByTestId('appr-dates')))
+  const back = page.getByTestId('appr-back')
+  await expect(back).toBeVisible()
+  const p = await spot(back)
+  await tap(p)
+  await expect(ok(0)).toBeVisible()
+  await tap(p)
+  await tap(await spot(ok(0)))
+  await expect(rows).toHaveCount(count)
+  expect(await rows.evaluateAll(els => els.flatMap(e => e.getAnimations()).length)).toBe(0)
+  await at(650); await tap(await spot(ok(0)))
+  await expect(rows).toHaveCount(count - 1)
+})
+
+for (const less of [false, true]) {
+  test('D4062 scroll then decide, only lower lines slide, reduced motion ' + less, async ({ page }) => {
+    const { rows, ok, count, spot, tap, settle } = await decisionList(page, less)
+    await rows.nth(9).evaluate(e => e.scrollIntoView({ block: 'center' }))
+    // Record each animation when it starts, even on a busy PC where it may
+    // finish before the browser can report back.
+    await rows.evaluateAll(els => els.forEach(el => {
+      const start = el.animate.bind(el)
+      el.animate = (...args) => {
+        const a = start(...args)
+        el.setAttribute('data-slide-ms', String(a.effect?.getTiming().duration))
+        return a
+      }
+    }))
+    await tap(await spot(ok(9)))
+    await expect(rows).toHaveCount(count - 1)
+    await settle()
+    const durations = await rows.evaluateAll(els => els.map(el => el.getAttribute('data-slide-ms')))
+    expect(durations).toEqual(durations.map((_, i) => less || i < 9 ? null : '200'))
+    await tap(await spot(ok(9)))
+    await expect(rows).toHaveCount(count - 1)
+    await tap(await spot(ok(8)))
+    await expect(rows).toHaveCount(count - 2)
+  })
+}
+
 test('on a PC Back keeps the list position and the decided line stays gone (D2006, D4062)', async ({ page }) => {
   test.skip(isPhone(), 'a PC’s page')
   await lwRole(page, 'admin')
@@ -9750,6 +9927,11 @@ test('on a PC Back keeps the list position and the decided line stays gone (D200
   await line.getByTestId('appr-approve').click()
   await expect(rows).toHaveCount(count - 1)
   expect(await line.innerText()).toBe(next)
+  // D4062 keeps the place he LEFT. The shorter list may already have reached its foot.
+  await page.waitForFunction(at => Date.now() >= at, await page.evaluate(() => Date.now() + 601))
+  const scroller = page.getByTestId('appr-scroll')
+  const leftAt = await scroller.evaluate(e => ({ y: e.scrollTop, max: e.scrollHeight - e.clientHeight }))
+  expect(leftAt.y).toBe(Math.min(150, leftAt.max))
   const before = await line.evaluate((e: HTMLElement) => e.getBoundingClientRect().top)
   await line.getByTestId('appr-dates').click()
   await expect(page.getByTestId('appr-slim')).toBeVisible()
@@ -9757,7 +9939,7 @@ test('on a PC Back keeps the list position and the decided line stays gone (D200
   await page.getByTestId('appr-back').click()
   await expect(page.getByTestId('approvals-page')).toBeVisible()
   await page.waitForTimeout(200)
-  expect(await page.getByTestId('appr-scroll').evaluate((e: HTMLElement) => e.scrollTop), 'the list where he left it').toBe(150)
+  expect(await scroller.evaluate(e => e.scrollTop), 'the list where he left it').toBe(leftAt.y)
   expect(Math.abs(await line.evaluate((e: HTMLElement) => e.getBoundingClientRect().top) - before), 'the line in its place').toBeLessThanOrEqual(0.5)
   await expect(rows).toHaveCount(count - 1)
   expect(await line.innerText()).toBe(next)

@@ -27,7 +27,7 @@
    globals (copied FROM Raptor by design), so inside Raptor they were pure
    duplicates. Every remaining Leave War stylesheet is scoped under
    #page-leavewar — see the comment at the top of each. */
-import { memo, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Topbar } from './ui/Chrome'
 import { Matrix } from './ui/Matrix'
 import { WarSheet } from './ui/WarSheet'
@@ -88,7 +88,9 @@ function Body() {
   const daysUp = useDaysWinUp()
   useGuardOnClose((mode === 'bar' ? 1 : 0) | (daysUp ? 2 : 0))
   const apprY = useRef(0), was = useRef(page)
-  useEffect(() => {
+  // Wake the grid and replay a hidden period landing before its first visible
+  // paint. A phone need not send any scroll event after the reveal.
+  useLayoutEffect(() => {
     const from = was.current
     was.current = page
     /* Approvals left from its slim bar (the grid already up): the visit is over, its place forgotten */

@@ -104,6 +104,7 @@ describe('the leave behind an Approvals line', () => {
   const display = () => lines().map(l => ['dates', 'days', 'bal', 'avail .appr-n', 'ok', 'no'].map(s => l.querySelector('.appr-' + s)?.textContent))
   const approveAll = () => {
     fireEvent.click(screen.getByTestId('appr-approve-all'))
+    vi.setSystemTime(Date.now() + 601)
     fireEvent.click(screen.getByTestId('appr-approve-all'))
   }
   function Visit() {
@@ -399,6 +400,7 @@ describe('the leave behind an Approvals line', () => {
     fireEvent.click(screen.getByTestId('appr-back'))
     expect(lines()).toHaveLength(0)
     checkDay(TUE, 'approved')
+    vi.setSystemTime(Date.now() + 601)
     otherDates()
     undo()
     fireEvent.click(screen.getByTestId('appr-back'))
@@ -465,6 +467,7 @@ describe('the leave behind an Approvals line', () => {
       checkDay(WED, 'approved', 'refuse')
     } else {
       expect(display().map(l => l[0])).toEqual(['Mon 9 Feb ›', 'Wed 11 Feb ›'])
+      vi.setSystemTime(Date.now() + 601)
       click(feb(11), 'refuse')
       expect(display().map(l => l[0])).toEqual(['Mon 9 Feb ›'])
     }
@@ -530,6 +533,7 @@ describe('the leave behind an Approvals line', () => {
     fireEvent.click(screen.getByTestId('appr-back'))
     if (state === 'refused') { expect(lines()).toHaveLength(0); checkDay(TUE, 'refused') }
     else expect(display().map(l => l.slice(-2))).toEqual([['Approve', 'Refuse']])
+    vi.setSystemTime(Date.now() + 601)
     otherDates()
     undo()
     fireEvent.click(screen.getByTestId('appr-back'))
@@ -802,6 +806,7 @@ describe('the Approvals page’s rows', () => {
     expect(all().textContent, 'a new request disarms it').toBe(`Approve all ${n0 + 1}`)
     fireEvent.click(all())
     expect(reqs('bane', MON).concat(reqs('bane', WED)).map(r => r.state), 'that tap only armed it again').toEqual(['pending', 'pending'])
+    vi.setSystemTime(Date.now() + 601)
     fireEvent.click(all())
     expect(reqs('bane', MON).concat(reqs('bane', WED)), 'both approved').toEqual([])
   })

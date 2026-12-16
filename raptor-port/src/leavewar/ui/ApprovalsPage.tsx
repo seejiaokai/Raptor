@@ -19,7 +19,11 @@
 
    NEW (D1231's reading, 8.4): the moment he OPENED the tab is stored (state/apprseen.ts) and the previous one kept for the
    visit: a request placed since wears the cyan dot, and "New N" shows only those. The dots go when he leaves Approvals. */
-import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent as ButtonClick } from 'react'
+import { decisionWords, emptyPeriodWords, useDecisionNote } from './apprnote'
+import { useListMotion } from './apprmotion'
+import { noteTop } from '../../ui/toast'
+import { isOilUp } from './lwnav'
 import { boxText, kindOf } from '../engine'
 import { decideRequests, decideWhy, getState, getVersion, postedOutBy, selectWar, worldUnit, type DecideTo } from '../state/store'
 import { cellParts } from '../state/rows'
@@ -188,7 +192,6 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
      its period, since two squadrons' periods with the same dates share an id — kept by the period alone, a pick of the
      other squadron left the old one's rows, filter and armed Approve all on the page */
   const periodId = `${war}|${st.period.id}`
-  useEffect(() => { setFilterRaw({ kind: 'all' }); setPicking(false); setArmed(null) }, [periodId])
   /* …and the box back to the new list's first request before the frame is drawn, never one frame at the old place (the fix
      read, 13 Nov 26). On the page's first showing this wipes nothing: the page is made anew for each visit (LeaveWarPage.tsx). */
   // eslint-disable-next-line react-hooks/exhaustive-deps -- runs only when the period changes: listTop reads the box and its place from refs and the PC/phone split as it stands then, so a re-run on those would throw away the list's place mid-visit
@@ -243,6 +246,11 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   const rowsRef = useRef<Row[]>([])
   const trip = useRef({ changed: false, ids: new Set<string>() })
   const fresh = useMemo(currentLines, [version, periodId])
+  // D4091: remember months across the entire visit, including a trip to
+  // the grid. A fresh filter starts with just the months pending now.
+  const pendingMonths = useMemo(() => new Set(fresh.flatMap(l => l.parts.map(p => p.date.slice(0, 7)))), [fresh])
+  const [keptMonths, setKeptMonths] = useState(pendingMonths)
+  if ([...pendingMonths].some(m => !keptMonths.has(m))) setKeptMonths(new Set([...keptMonths, ...pendingMonths]))
   const step = apprStepAsked()
   const landing = shown && step?.warId === st.period.id ? step : null
   const people = st.people
@@ -256,11 +264,19 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     })
   }, [fresh, people, blocked])
   useLayoutEffect(() => { rowsRef.current = rows }, [rows])
-  useLayoutEffect(() => {
-    trip.current = { changed: false, ids: new Set() }
+  // Reset the visit in this render. A layout update here forces a second
+  // commit and flushes the sibling grid's effects while it is still hidden.
+  const [visit, setVisit] = useState(periodId)
+  if (visit !== periodId) {
+    setVisit(periodId)
+    setKeptMonths(pendingMonths)
+    setFilterRaw({ kind: 'all' })
+    setPicking(false)
+    setArmed(null)
     setRing(null)
     setBlocked(new Map())
-  }, [periodId])
+  }
+  useLayoutEffect(() => { trip.current = { changed: false, ids: new Set() } }, [periodId])
   useLayoutEffect(() => {
     if (!shown) {
       setArmed(null)
@@ -273,6 +289,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     const keys = rowsRef.current.filter(({ line }) => line.parts.some(p =>
       ids.has(JSON.stringify([line.warId, line.personId, p.recId])))).map(r => r.key)
     if (keys.length) {
+      setKeptMonths(pendingMonths)
       setFilterRaw({ kind: 'all' })
       setPicking(false)
       setRing({ keys: new Set(keys), center: true })
@@ -285,8 +302,8 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
       const why = decideWhy({ personId: line.personId, parts: line.parts, to: reason.to })
       if (why) next.set(line.key, { ...reason, why })
     }
-    setBlocked(next)
-  }, [shown, blocked])
+    if (blocked.size) setBlocked(next)
+  }, [shown, blocked, pendingMonths])
 
   const seen = prev ?? Number.MAX_SAFE_INTEGER
   const mePid = pid != null ? String(pid) : null
@@ -313,7 +330,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     const el = sc?.querySelectorAll<HTMLElement>('.appr-line')[index]
     if (!sc || !el) return
     const top = (phone ? document.querySelector('.topbar') : sc.querySelector('.appr-cols'))?.getBoundingClientRect().bottom ?? 0
-    const bottom = phone ? window.innerHeight : sc.getBoundingClientRect().bottom
+    const bottom = Math.min(phone ? window.innerHeight : sc.getBoundingClientRect().bottom, noteTop(window.innerHeight) ?? Infinity)
     const r = el.getBoundingClientRect()
     if (!verticallyInView(r, top, bottom)) el.scrollIntoView?.({ block: 'center', inline: 'nearest' })
   }, [landing, filter.kind, picking, row, shownRows, phone])
@@ -322,8 +339,17 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   const isArmed = armed !== null && armed === sig && shownRows.length > 0
   if (armed !== null && !isArmed) setArmed(null)
 
+  const motion = useListMotion(pageRef, shown, periodId, filter, picking)
+  const { current: note, button: undoButton, show: showNote, take: takeNote } = useDecisionNote(
+    JSON.stringify([periodId, pid]), shown && !isOilUp())
+  const protectNote = useEffectEvent(() => { if (undoButton.current) motion.protect(undoButton.current) })
+  useLayoutEffect(() => { if (note) protectNote() }, [note])
+  const decisionStep = useRef<number | null>(null)
+
   const onWarCommit = useEffectEvent((env: CommitEnvelope) => {
     if (env.stamp?.lw && env.stamp.lw !== war) return
+    if (env.type === 'lw.decide' && env.actor.personId === pid) decisionStep.current = env.seq
+    if (shown && env.changes.some(c => c.collection === 'lw.cell' || c.collection === 'inputs')) motion.measure()
     if (!shown) {
       trip.current.changed = true
       if (pid && env.actor.personId === pid) collectPending(env, trip.current.ids)
@@ -356,14 +382,22 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
      `keepPlace`: a range's first day pressed, the calendar still open — nothing moves under the finger (2 Sep 26). */
   const setFilter = (f: Filter, keepPlace = false) => {
     setFilterRaw(f); setArmed(null)
+    if (!keepPlace) setKeptMonths(pendingMonths)
     if (!keepPlace) listTop()
   }
 
-  const apply = (targets: Row[], to: Decision) => {
+  const apply = (targets: Row[], to: Decision, e: ButtonClick<HTMLButtonElement>) => {
     const drawn = new Set(rowsRef.current)
     if (!targets.every(r => drawn.has(r))) return
+    motion.measure()
+    decisionStep.current = null
     const out = decideRequests(targets.map(r => ({ personId: r.line.personId, parts: r.line.parts, to })))
-    if (out.some(o => o.kind === 'done')) setRing(old => old?.center ? old : null)
+    const done = targets.filter((_, i) => out[i]?.kind === 'done').map(r => r.line)
+    if (done.length) {
+      setRing(old => old?.center ? old : null)
+      motion.decided(e.currentTarget, e.nativeEvent)
+      if (decisionStep.current !== null) showNote(decisionStep.current, decisionWords(done, targets.length, to))
+    }
     setBlocked(previous => {
       const next = new Map(previous)
       targets.forEach(({ key, line }, i) => {
@@ -375,10 +409,10 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     })
     setArmed(null)
   }
-  const press = (r: Row, to: Decision) => apply([r], to)
-  const approveAll = () => {
-    if (!isArmed) { setArmed(sig); return }
-    apply(toApprove, 'approved')
+  const press = (r: Row, to: Decision, e: ButtonClick<HTMLButtonElement>) => apply([r], to, e)
+  const approveAll = (e: ButtonClick<HTMLButtonElement>) => {
+    if (!isArmed) { motion.protect(e.currentTarget); setArmed(sig); return }
+    apply(toApprove, 'approved', e)
   }
   /* A REQUEST RINGED ON ASK (his D1542 — the clash note's "Decide it in Approvals ›" for a man with no row on the grid): the
      line holding his request on that day wears the war's just-added ring (the cyan of D1449, as the grid's ringed day does)
@@ -434,17 +468,17 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     }
     return out
   }, [st.period.start, st.period.end])
-  const monthHas = (ym: string) => rows.some(r => r.line.parts.some(p => p.date.slice(0, 7) === ym))
+  const monthHas = (ym: string) => pendingMonths.has(ym)
 
   /* (each chip keyed by what it stands for — the month chips are drawn from a list; with D1444, 28 Oct 26) */
   const fchip = (on: boolean, label: React.ReactNode, onClick: () => void, opts: { dim?: boolean; testid?: string } = {}) => (
     <button key={opts.testid} type="button" className={`appr-f${on ? ' on' : ''}${opts.dim ? ' dim' : ''}`} aria-pressed={on} onClick={onClick} data-testid={opts.testid}>{label}</button>
   )
   /* HIS D1444 (28 Oct 26 — D1439 built as drawn, scripts/handpass/lw-m4-d1439-mock.mjs): on a phone only the months holding
-     requests show, on the row of New and All in the grid's own columns — a month's chip comes with its first request and
-     goes with its last, and Pick dates… still reaches any date; the month he has picked stays while it is picked, so the
+     requests show on entry, on the row of New and All. D4091 keeps a newly empty chip dimmed until he picks dates.
+     Pick dates… still reaches any date; the month he has picked stays while it is picked, so the
      choice he made never vanishes under him. The desktop keeps every month, a month with nothing pending dimmed (D1430). */
-  const monthShown = (ym: string) => !phone || monthHas(ym) || (filter.kind === 'month' && filter.ym === ym)
+  const monthShown = (ym: string) => !phone || keptMonths.has(ym) || (filter.kind === 'month' && filter.ym === ym)
   const filterRow = (
     <div className="appr-filters" role="group" aria-label="Which requests to show">
       {fchip(filter.kind === 'new', <><span className={`appr-dot${newCount ? '' : ' none'}`} aria-hidden="true" />New {newCount}</>, () => setFilter({ kind: 'new' }), { testid: 'appr-new' })}
@@ -495,6 +529,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   const body = (
     <>
       {total === 0 && rows.length === 0 && <div className="appr-empty" data-testid="appr-empty">Nothing waiting for a decision.</div>}
+      {rows.length === 0 && elsewhere.length > 0 && <div className="appr-empty" data-testid="appr-empty">{emptyPeriodWords(st.period.name)}</div>}
       {rows.length > 0 && shownRows.length === 0 && !(filter.kind === 'new' && also.length) && <div className="appr-empty">Nothing here for these dates.</div>}
       {!phone && cols}
       {shownRows.length > 0 && (
@@ -539,13 +574,18 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
           {pickPop}{body}
         </div>
       </div>
+      {note && <div className="appr-note" data-testid="appr-note" key={note.step}>
+        <span data-testid="appr-note-words">{note.words}</span>
+        <button type="button" ref={undoButton} className="appr-undo" data-testid="appr-note-undo"
+          onClick={e => { motion.guardRows(e.nativeEvent); takeNote() }}>Undo</button>
+      </div>}
     </section>
   )
 }
 const isoOf = (ms: number) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function -- one request's line, its phone and desktop layouts built from the same parts side by side; split, the two layouts could drift apart
-function Line({ r, phone, fresh, ringed, onPress, onDates }: { r: Row; phone: boolean; fresh: boolean; ringed: boolean; onPress: (r: Row, to: 'approved' | 'refused') => void; onDates: (r: Row) => void }) {
+function Line({ r, phone, fresh, ringed, onPress, onDates }: { r: Row; phone: boolean; fresh: boolean; ringed: boolean; onPress: (r: Row, to: Decision, e: ButtonClick<HTMLButtonElement>) => void; onDates: (r: Row) => void }) {
   const l = r.line
   const p = getState().people.find(x => x.id === l.personId)
   const cs = p?.callsign || rosterCallsign(l.personId) || l.personId
@@ -596,9 +636,9 @@ function Line({ r, phone, fresh, ringed, onPress, onDates }: { r: Row; phone: bo
   const btns = (
     <span className="appr-btns">
       <button type="button" className="appr-ok" data-testid="appr-approve"
-        onClick={() => onPress(r, 'approved')}>{!phone && <DecideMark kind="approve" />}{word('Approve', 'Approved')}</button>
+        onClick={e => onPress(r, 'approved', e)}>{!phone && <DecideMark kind="approve" />}{word('Approve', 'Approved')}</button>
       <button type="button" className="appr-no" data-testid="appr-refuse"
-        onClick={() => onPress(r, 'refused')}>{!phone && <DecideMark kind="refuse" />}{word('Refuse', 'Refused')}</button>
+        onClick={e => onPress(r, 'refused', e)}>{!phone && <DecideMark kind="refuse" />}{word('Refuse', 'Refused')}</button>
     </span>
   )
   if (phone) {

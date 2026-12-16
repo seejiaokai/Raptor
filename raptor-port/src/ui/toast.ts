@@ -333,11 +333,24 @@ function blockedFace(t:HTMLElement,msg:string){
    (ui/seen.ts; the fresh read of the leftovers batch, 14 Oct 26 — F3) */
 let SHOWN=0;
 export function toastCount():number{ return SHOWN }
+// The Approvals decision note gives way to any passing note that actually shows.
+const listeners = new Set<() => void>()
+export function onToast(fn: () => void) {
+  listeners.add(fn)
+  return () => { listeners.delete(fn) }
+}
+// Another note is taking the same place. Do not leave the fading words on top of it.
+export function replaceToast() {
+  clearToast()
+  const t = document.getElementById('toastEl')
+  if (t?.style.opacity === '0') t.remove()
+}
 export function toast(msg:any,kind:any,part?:ToastPart){
   /* hushed (hushToast, below — U1 of chat 352's fourth read): nothing is drawn, said to a reader or counted as shown */
   if(HUSH)return;
   if(BATCH){ BATCH.push({msg:String(msg==null?'':msg).trim(),kind,part}); return; }
   SHOWN++;
+  for (const fn of listeners) fn()
   let t=$('toastEl'); if(!t){t=document.createElement('div');t.id='toastEl';
     /* above the scheduler board (400) and the drag ghost (520) — a toast raised
    from inside the board used to render behind it */

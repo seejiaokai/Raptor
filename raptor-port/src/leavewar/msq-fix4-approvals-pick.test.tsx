@@ -9,11 +9,12 @@
    - the page keeps its drawn rows across changes by the period's id, and two squadrons' periods with the same dates share
      an id, so the old squadron's rows stayed beside the new one's (Astra's shape).
    Red first: the old squadron's lines stayed on the page. */
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, cleanup, act } from '@testing-library/react'
 import { useMsqWorld, signInAs, PID } from '../test-support/msq-world'
 import { enterSquadron, notify } from '../state/store'
-import { getState, getVersion, setCell, worldUnit } from './state/store'
+import { getState, getVersion, loadWars, setCell, worldUnit } from './state/store'
+import { makeWar } from './engine'
 import { swapWarWorld } from './sync'
 import { ApprovalsPage } from './ui/ApprovalsPage'
 
@@ -29,6 +30,23 @@ function bid(who: 'ranger' | 'osprey', pid: string): void {
 }
 
 describe('Approvals open, the other squadron picked: the page shows the picked squadron\'s war at once (A2, N1)', () => {
+  it('D4091 a switch to the same dates in a second squadron retires the note and emptied month', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('700px'), addEventListener() {}, removeEventListener() {} }))
+    try {
+      signInAs('saber')
+      const { id, name, start, end } = getState().period
+      expect(loadWars([makeWar(id, name, start, end)], id)).toBe(true)
+      expect(setCell(PID.ranger, '2026-06-10', 'LL')).toBe(true)
+      const page = render(<ApprovalsPage shown />)
+      act(() => page.getByTestId('appr-refuse').click())
+      expect(page.getByTestId('appr-m-2026-06').classList.contains('dim')).toBe(true)
+      expect(page.getByTestId('appr-note')).toBeTruthy()
+      act(() => { enterSquadron('u149'); notify() })
+      expect(worldUnit()).toBe('u149')
+      expect(page.queryByTestId('appr-m-2026-06')).toBeNull()
+      expect(page.queryByTestId('appr-note')).toBeNull()
+    } finally { vi.unstubAllGlobals() }
+  })
   it('Astra\'s shape — the same period dates in both wars: 142\'s rows go when 149 is picked', () => {
     bid('ranger', PID.ranger)
     bid('osprey', PID.osprey)

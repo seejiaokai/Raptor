@@ -688,6 +688,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
       setCell(PID.ranger, '2026-03-12', 'OL')
     })
     await press(tid('appr-approve-all'))
+    vi.setSystemTime(Date.now() + 601)
     await press(tid('appr-approve-all'))
     await press(tid('appr-m-2026-01'))
 
@@ -1314,6 +1315,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     const lines = pending().map(l => l.getAttribute('data-testid'))
     expect(lines.length).toBeGreaterThanOrEqual(3)
     await press(tid('appr-approve-all'))
+    vi.setSystemTime(Date.now() + 601)
     await press(tid('appr-approve-all'))
     expect(pending()).toHaveLength(0)
     await press($('#undoBtn'))

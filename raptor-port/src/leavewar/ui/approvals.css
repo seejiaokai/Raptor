@@ -35,6 +35,17 @@
   .appr-pickpop { margin: 10px 0; max-width: 360px; }
   .appr-empty { padding: 28px 4px; color: var(--ink-3); }
 
+  /* D4062. Keep the space even while there is no note. Like the slim Back
+     bar the note sits above the phone's home indicator, outside the list. */
+  .appr-note { position: fixed; z-index: 70; left: 12px; right: 12px; bottom: 22px; margin: 0 auto; max-width: 480px;
+    display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 6px 8px 6px 16px;
+    background: var(--panel-2); border: 1px solid var(--edge-2); border-radius: 10px; color: var(--ink);
+    font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; box-shadow: 0 12px 32px -12px rgba(0,0,0,.8); }
+  .appr-undo { flex: none; min-height: 36px; padding: 0 10px; cursor: pointer; font: inherit; font-weight: 700;
+    color: var(--accent); background: none; border: 0; border-radius: 6px; }
+  .appr-undo:focus-visible { outline: 2px solid var(--accent); }
+  .appr-page.ph .appr-note { max-width: none; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+
   /* ON A PC THE PAGE FILLS THE SCREEN AND ONLY THE LIST SCROLLS, AS THE BALANCES PAGE DOES (his D2006, D2008 — the drawings
      docs/superpowers/specs/2026-11-12-approvals-scroll-drawings.md, pictures 1–4, whose laid-over rules these are; the page's
      height set by ApprovalsPage.tsx from the screen's true height). The page: its foot 8px off the screen's, as Balances'.
@@ -47,7 +58,7 @@
      lock, as .bp-scroll); it reaches the card's right edge, so its scroll bar stands at the card's edge and not across the
      lines' eye-span; its foot clear of the card's fade; the keyboard's focus never left under the pinned headings or the fade */
   .appr-page:not(.ph) .appr-card > .appr-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; max-width: none;
-    margin-right: -18px; padding-right: 18px; padding-bottom: 28px; scroll-padding: 40px 0 28px; }
+    margin-right: -18px; padding-right: 18px; padding-bottom: 96px; scroll-padding: 40px 0 96px; }
   .appr-scroll > * { max-width: 1240px; }
   /* on a phone the same box draws nothing of its own: its parts stand in the card as they always did (ApprovalsPage.tsx) */
   .appr-flow { display: contents; }
@@ -129,7 +140,7 @@
 
   /* ON A PHONE (A11; r22-5-phone): two lines a request — puck · box · dates · paperclip · Approve · Refuse; then the four
      figures under headings drawn once */
-  .appr-page.ph { padding: 0 8px 96px; }
+  .appr-page.ph { padding: 0 8px calc(96px + env(safe-area-inset-bottom, 0px)); }
   .appr-page.ph .appr-card { padding: 14px 12px 6px; }
   /* the title's line carries the other period's link where it fits, a line of its own where it does not (his D1444, as drawn) */
   .appr-page.ph .appr-head { row-gap: 2px; }
